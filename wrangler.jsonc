@@ -1,0 +1,17 @@
+// Pubblicazione su Cloudflare (opzione A, docs/DECISIONI.md): un Worker che serve le pagine costruite (dist/) e
+// le stanze della segnalazione (Durable Object «Room», uno per stanza, con storage SQLite).
+// Comando di build: npm ci && npm run build · comando di deploy: npx wrangler deploy
+{
+  "name": "simulatorhub",
+  "main": "services/signal/src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true }
+}
