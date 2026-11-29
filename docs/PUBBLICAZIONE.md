@@ -7,6 +7,11 @@ password passa dall'agente.
 
 Stato: **configurazione pronta, sito non ancora pubblicato** (serve l'account dell'utente).
 
+Account: lo stesso già usato per il simulatore di tennis (29/11, l'utente). Il Worker `simulatorhub` è nuovo e separato:
+non usa né modifica i Worker, i bucket e i siti del tennis (decisione D1). Diversamente dal tennis non c'è uno zip da
+caricare a mano: il servizio di abbinamento è un Durable Object, che non si carica con uno zip di pagine statiche;
+lo pubblica Cloudflare da GitHub.
+
 ## 1. Collegare il repository (una volta sola, lo fa l'utente)
 
 I nomi dei menu possono cambiare leggermente (italiano o inglese).
