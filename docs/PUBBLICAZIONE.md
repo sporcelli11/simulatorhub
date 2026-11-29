@@ -24,7 +24,9 @@ I nomi dei menu possono cambiare leggermente (italiano o inglese).
 4. Scegli `simulatorhub` e imposta:
    - **Nome del progetto**: `simulatorhub` (deve essere uguale al `name` di `wrangler.jsonc`);
    - **Branch di produzione**: `claude/vibrant-cerf-nvguw5` (finché non c'è `main`);
-   - **Comando di build**: `npm ci && npm run build`;
+   - **Comando di build**: `npm run build` (facoltativo: Cloudflare esegue sempre `npm clean-install`, e lo script
+     `prepare` di `package.json` costruisce già `dist/`; al primo deploy il campo era vuoto e il deploy falliva per la
+     cartella `dist` mancante: da qui lo script `prepare`);
    - **Comando di deploy**: `npx wrangler deploy` (quello predefinito);
    - **Cartella principale**: `/`.
 5. Avvia la prima pubblicazione. Alla fine Cloudflare mostra l'indirizzo, del tipo

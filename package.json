@@ -11,13 +11,14 @@
     "test": "node --test test/*/*.test.mjs",
     "check": "node --test test/*/*.test.mjs && for f in packages/*/src/*.js services/*/src/*.js apps/*/src/*.js; do node --input-type=module --check < \"$f\" || exit 1; done",
     "build": "vite build",
+    "prepare": "vite build",
     "serve": "node services/signal/src/dev-server.js",
     "dev": "vite build && node services/signal/src/dev-server.js",
     "e2e": "vite build && node tools/e2e/m1-controller.mjs"
   },
   "devDependencies": {
     "vite": "8.3.8",
-    "ws": "8.19.0"
+    "ws": "8.22.2"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4"
