@@ -51,6 +51,20 @@ e `docs/MOTION_CONTROLLER_SPEC.md` §1.2). Finché non c'è un iPhone restano ap
 | I7 | Blocco dell'orientamento e schermo intero | non disponibili su iPhone per le pagine | la pagina funziona in verticale e in orizzontale; i sensori non dipendono dalla rotazione dello schermo | DA VERIFICARE SU IPHONE |
 | I8 | Pagina aperta dal QR in un browser interno di un'app | i browser interni possono non concedere i sensori | rilevamento e messaggio «Apri in Safari» | DA VERIFICARE SU IPHONE |
 | I9 | Modalità risparmio energetico | possibile riduzione della frequenza (non documentata) | misura della frequenza e avviso | DA VERIFICARE SU IPHONE |
+| I10 | Orologio dei campioni | `event.timeStamp` di devicemotion e `performance.now()` dovrebbero avere la stessa origine (High Resolution Time) | la latenza e l'orologio usano entrambi; se su Safari differiscono la latenza mostrata è sbagliata (il riconoscimento no) | DA VERIFICARE SU IPHONE |
+
+## Da verificare sul servizio pubblicato (Cloudflare)
+
+Non riproducibili in locale: si controllano al primo deploy (`docs/PUBBLICAZIONE.md`).
+
+| # | Punto | Come si vede |
+|---|---|---|
+| C1 | Il Worker parte con la configurazione (`wrangler.jsonc`, Durable Object SQLite) | deploy riuscito, `/health` risponde «ok» |
+| C2 | `/` mostra la pagina dello schermo; `/controller/` la pagina del telefono | apertura delle due pagine |
+| C3 | Stanze: abbinamento, ripresa, sostituzione del collegamento vecchio, posto «assente» | prova MS-V-01 |
+| C4 | Battito del WebSocket servito dall'auto-risposta (`ping` → `pong`) senza svegliare l'oggetto | strumenti per sviluppatori del browser, scheda Rete |
+| C5 | `getWebSockets()` dopo una chiusura dal servizio, allarme di pulizia dopo `deleteAll` | log del Worker (osservabilità attiva) |
+| C6 | Intestazioni di `_headers` anche su `/` (servita passando dal Worker) | strumenti per sviluppatori, intestazioni della risposta |
 
 ## Diario delle prove
 
@@ -58,4 +72,5 @@ e `docs/MOTION_CONTROLLER_SPEC.md` §1.2). Finché non c'è un iPhone restano ap
 |---|---|---|---|---|---|
 | 29/11/2026 | L0 | prove della piattaforma | 55/55 | — | `1bde0c4` |
 | 29/11/2026 | L0 | protocollo, abbinamento, rete, rilevazione degli assi | 99/99 | le prove hanno trovato un difetto (un collegamento sostituito riceveva ancora i messaggi): corretto | vedi `git log` |
+| 29/11/2026 | L0 · L1 | revisione indipendente del codice di M1: 11 rilievi (collegamento diretto che fallisce prima di aprirsi senza nuovo tentativo, posti mai liberati, ricollegamenti inutili, stato vecchio dopo la ricarica del telefono, testo del telefono inserito nello schermo senza escape, posto fermo in «collegato» dopo 10 s di silenzio, server locale che cade con un messaggio enorme, QR invalidato appena rinnovato, chiusure nel Durable Object, origine non controllata e limiti, telefono senza giroscopio bloccato in calibrazione) | tutti corretti, ognuno con una prova; 109/109 e `npm run e2e` OK con tre casi nuovi (gesti dopo la ricarica, ricarica dello schermo, telefono senza giroscopio) | la prova nuova ha trovato un altro difetto: l'avviso «senza giroscopio» spariva all'apertura del collegamento (corretto) | vedi `git log` |
 | 29/11/2026 | L1 | `npm run e2e`: schermo e due telefoni simulati in Chromium 158, servizio locale, WebRTC vero | OK: assi rilevati (errore 0,4° contro 8,1°), «pronto», ~60 Hz ricevuti, picco 917 °/s dal telefono, schermo spento/riacceso visto, ricarica con ripresa come giocatore 1, secondo telefono come giocatore 2 con assi z,x,y e segno −, QR già usato rifiutato | Chromium chiede il permesso dei sensori (vedi nota) | vedi `git log` |

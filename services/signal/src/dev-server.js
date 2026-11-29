@@ -8,7 +8,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { isRoomId, ROLES } from '../../../packages/protocol/src/signal.js';
+import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
@@ -46,12 +46,21 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     const m = url.pathname.match(/^\/ws\/([A-Za-z0-9_-]{22})$/);
     const role = url.searchParams.get('role');
     if (!m || !isRoomId(m[1]) || !ROLES.includes(role)){ socket.destroy(); return; }
+    // come online: solo le pagine servite da qui (Origin uguale all'host della richiesta)
+    const origin = req.headers.origin;
+    if (!origin || new URL(origin).host !== req.headers.host){ socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+    const existing = rooms.get(m[1]);
+    if (existing && [...existing.conns].filter(c => !c.att.gone).length >= (roomOpts.maxConns ?? ROOM_DEFAULTS.maxConns)){
+      socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n'); socket.destroy(); return;
+    }
     wss.handleUpgrade(req, socket, head, ws => {
       const r = roomOf(m[1]);
       const conn = { ws, att: { role }, send: t => ws.send(t), close: (code, why) => ws.close(code, why) };
       r.conns.add(conn);
+      ws.on('error', e => log('errore del WebSocket', e.code || e.message));   // messaggio troppo grande o non valido: niente crash
       ws.on('message', (data, isBinary) => {
         if (isBinary){ ws.close(4000, 'binario'); return; }
+        if (data.toString() === WS_PING){ ws.send(WS_PONG); return; }
         r.serial(async () => {
           try {
             const conns = [...r.conns];
@@ -66,8 +75,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         r.serial(async () => {
           r.conns.delete(conn);
           try {
-          const conns = [...r.conns];
-          deliver(handleClose(r.room, conn.att, liveOf(conns)), conn, conns);
+            const conns = [...r.conns];
+            deliver(handleClose(r.room, conn.att, liveOf(conns), Date.now()), conn, conns);
             if (isExpired(r.room, Date.now(), r.conns.size, roomOpts)) rooms.delete(m[1]);
           } catch (e){ log('errore', e); }
         });

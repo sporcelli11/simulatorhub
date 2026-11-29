@@ -6,6 +6,8 @@ export const SIGNAL_VERSION = 1;
 export const SEATS = Object.freeze(['p1', 'p2', 'p3', 'p4']);
 export const ROLES = Object.freeze(['screen', 'ctl']);
 export const MAX_SIGNAL_TEXT = 16384;            // caratteri: un'offerta SDP sta sotto i 10 kB
+// battito del WebSocket: testo semplice (non JSON) perché il Durable Object possa rispondere senza svegliarsi
+export const WS_PING = 'ping', WS_PONG = 'pong';
 const B64U = /^[A-Za-z0-9_-]{22}$/;              // 16 byte casuali in base64url (128 bit)
 export const isRoomId = s => typeof s === 'string' && B64U.test(s);
 export const isToken = s => typeof s === 'string' && B64U.test(s);
@@ -60,10 +62,11 @@ export function parseClientMessage(text, role){
 
 // Messaggi dal servizio ai client (costruttori: un solo posto dove sono definiti i campi).
 export const S = Object.freeze({
-  hosted: ({ k, exp, seats }) => ({ t: 'hosted', v: SIGNAL_VERSION, k, exp, seats }),  // seats: posti occupati [{ seat, live }]
-  code: ({ k, exp }) => ({ t: 'code', k, exp }),
+  // ttl: millisecondi di validità del codice (relativo: lo schermo non si fida del proprio orologio); seats: [{ seat, live }]
+  hosted: ({ k, exp, ttl, seats }) => ({ t: 'hosted', v: SIGNAL_VERSION, k, exp, ttl, seats }),
+  code: ({ k, exp, ttl }) => ({ t: 'code', k, exp, ttl }),
   joined: ({ seat, r, resumed }) => ({ t: 'joined', v: SIGNAL_VERSION, seat, r, resumed: !!resumed }),
-  peer: ({ seat, ev }) => ({ t: 'peer', seat, ev }),          // ev: 'join' | 'resume' | 'away' | 'leave'
+  peer: ({ seat, ev }) => ({ t: 'peer', seat, ev }),          // ev: 'join' | 'resume' | 'away' | 'leave' | 'back' (schermo)
   sig: ({ from, data }) => ({ t: 'sig', from, data }),
   err: ({ why }) => ({ t: 'err', why }),                      // why: vedi ERR
   closed: () => ({ t: 'closed' }),
@@ -81,7 +84,9 @@ export const ERR = Object.freeze({
   taken: 'Questa stanza è già aperta su un altro schermo.',
   codice: 'Codice scaduto o già usato: inquadra il QR nuovo sullo schermo.',
   chiave: 'Sessione scaduta: inquadra di nuovo il QR sullo schermo.',
-  pieno: 'Tutti i posti sono occupati.',
+  pieno: 'Tutti i posti sono occupati: riprova tra un minuto.',
+  troppi: 'Troppi collegamenti a questa stanza.',
+  origine: 'Collegamento non ammesso da questa pagina.',
   lento: 'Troppi tentativi: aspetta un minuto e riprova.',
   stato: 'Operazione non ammessa in questo momento.',
 });

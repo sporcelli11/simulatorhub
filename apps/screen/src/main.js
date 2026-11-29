@@ -38,41 +38,45 @@ const sig = createSignalClient({
 function onSignal(m){
   switch (m.t){
     case 'hosted':
-      showCode(m.k, m.exp);
-      for (const s of m.seats) if (s.live) startLink(seatOf(s.seat));
+      showCode(m.k, m.ttl);
+      // schermo riconnesso: si rifà il collegamento diretto solo dove non funziona già
+      for (const x of m.seats) if (x.live){ const s = seatOf(x.seat); s.sigLive = true; ensureLink(s); }
       break;
-    case 'code': showCode(m.k, m.exp); break;
+    case 'code': showCode(m.k, m.ttl); break;
     case 'peer': {
-      if (m.ev === 'join' || m.ev === 'resume'){ const s = seatOf(m.seat); s.sigLive = true; startLink(s); }
+      if (m.ev === 'join'){ const s = seatOf(m.seat); s.sigLive = true; startLink(s); }
+      if (m.ev === 'resume'){ const s = seatOf(m.seat); s.sigLive = true; ensureLink(s); }
       if (m.ev === 'away'){ const s = seats.get(m.seat); if (s) s.sigLive = false; }
       if (m.ev === 'leave') dropSeat(m.seat);
       break;
     }
-    case 'sig': seats.get(m.from)?.rtc?.handleSignal(m.data).catch(() => {}); break;
+    case 'sig': seats.get(m.from)?.rtc?.handleSignal(m.data).catch(() => {}); break;   // lid diverso: ignorato
     case 'err':
       if (m.why === 'taken'){ sessionStorage.removeItem(STORE); location.reload(); }
       else $('qr-exp').textContent = ERR[m.why] || m.why;
       break;
   }
 }
-function showCode(k, exp){
+function showCode(k, ttl){
   app.qrUrl = `${location.origin}/controller/#s=${saved.room}&k=${k}`;
-  app.codeExp = exp;
+  // scadenza sull'orologio di questa pagina (ttl relativo dal servizio: l'orologio del computer può essere sbagliato)
+  app.codeExp = now() + (Number.isFinite(ttl) ? ttl : 10*60e3);
   const qr = qrcode(0, 'M');
   qr.addData(app.qrUrl);
   qr.make();
   $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   $('qr').dataset.url = app.qrUrl;
 }
-// codice scaduto: se ne chiede uno nuovo (Date.now: la scadenza la dà il server in tempo assoluto)
-setInterval(() => { if (app.codeExp && Date.now() > app.codeExp - 30e3) { app.codeExp = 0; sig.send({ t: 'newcode' }); } }, 5000);
+// codice in scadenza: se ne chiede uno nuovo (il precedente resta valido fino alla sua scadenza)
+setInterval(() => { if (app.codeExp && now() > app.codeExp - 60e3) { app.codeExp = 0; sig.send({ t: 'newcode' }); } }, 5000);
 
 // ── posti ──
 function seatOf(id){
   let s = seats.get(id);
   if (!s){
     s = { id, rtc: null, sigLive: true, health: createLinkHealth(), clock: createClock(), session: createControllerSession(),
-      caps: null, cal: null, frames: [], lat: [], cands: [], fresh: createDedupe(), path: null, pingId: 0, retry: null };
+      caps: null, cal: null, frames: [], lat: [], cands: [], fresh: createDedupe(), path: null, pingId: 0, retry: null,
+      linkN: 0, fails: 0, linkError: '' };
     s.session.send('pair', { t: now(), reason: 'telefono nella stanza' });
     seats.set(id, s);
     if (!app.focus) app.focus = id;
@@ -88,17 +92,43 @@ function dropSeat(id){
   seats.delete(id);
   if (app.focus === id) app.focus = seats.keys().next().value || null;
 }
+// attese tra un tentativo di collegamento diretto e l'altro (ms)
+const RETRY_MS = [1500, 3000, 6000, 10000];
+function ensureLink(s){
+  if (s.rtc?.open && s.health.status(now()).linkUp) return;   // funziona già: non si abbatte un collegamento sano
+  startLink(s);
+}
+function retryLink(s){
+  clearTimeout(s.retry);
+  const wait = RETRY_MS[Math.min(s.fails, RETRY_MS.length - 1)];
+  s.retry = setTimeout(() => { if (seats.get(s.id) === s && s.sigLive && !s.rtc?.open) startLink(s); }, wait);
+}
+// stato per collegamento: un telefono ricaricato riparte da zero (numeri dei candidati, sequenza, orologio)
+function resetLinkState(s){
+  s.fresh = createDedupe(); s.frames = []; s.lat = []; s.clock.reset();
+  const vis = s.health.status(now()).visible;
+  s.health = createLinkHealth(); s.health.visibility(vis);
+}
 function startLink(s){
   clearTimeout(s.retry);
-  s.rtc?.close();
+  const old = s.rtc;
+  s.rtc = null;                         // prima di chiudere: il vecchio onClose non deve programmare altri tentativi
+  old?.close();
   const rtc = createRtcLink({
     offerer: true,
+    lid: `${++s.linkN}.${Math.random().toString(36).slice(2, 8)}`,
     sendSignal: data => sig.send({ t: 'sig', to: s.id, data }),
-    onOpen: () => { s.health.message(now()); },
+    onOpen: () => { s.fails = 0; s.linkError = ''; resetLinkState(s); s.health.message(now()); },
     onClose: () => {
       if (s.rtc !== rtc) return;
       // collegamento diretto caduto: nuova offerta se il telefono è ancora nella stanza
-      s.retry = setTimeout(() => { if (seats.get(s.id) === s && s.sigLive && !s.rtc?.open) startLink(s); }, 1500);
+      retryLink(s);
+    },
+    onFail: why => {
+      if (s.rtc !== rtc) return;
+      s.fails++;
+      s.linkError = `collegamento diretto non riuscito (${s.fails}° tentativo, ${why === 'tempo' ? 'tempo scaduto' : why === 'ice' ? 'rete' : why})`;
+      retryLink(s);
     },
     onCtl: text => onPeer(s, text),
     onFast: data => (typeof data === 'string' ? onPeer(s, data) : onFrame(s, data)),
@@ -118,6 +148,7 @@ function onPeer(s, text){
       const v = negotiate(m.v, [PEER_VERSION]);
       if (!v.ok){ s.rtc.sendCtl({ t: 'deny', why: 'version' }); return; }
       s.caps = m.caps;
+      s.session.observe(s.health.status(t));   // dopo un silenzio lungo: «perso» → «collegato» prima di andare avanti
       if (s.session.state === 'pairing') s.session.send('paired', { t, reason: 'hello' });
       if (s.session.state === 'connected') s.session.send('calibrate', { t, reason: 'calibrazione comune' });
       if (s.session.state === 'calibrating' && m.caps.axisOrder && m.caps.accSign) s.session.send('calibrated', { t, reason: 'assi e segno rilevati' });
@@ -142,8 +173,10 @@ function onFrame(s, data){
   if (!r.ok) return;
   const t = now(), f = r.frame;
   s.health.frame(t, f.seq);
+  // orologio del telefono tornato indietro (pagina ricaricata senza nuovo collegamento): si riparte
+  if (s.frames.length && f.t < s.frames[s.frames.length - 1].t - 1000) s.frames = [];
   s.frames.push(f);
-  while (s.frames.length && f.t - s.frames[0].t > 4000) s.frames.shift();
+  while (s.frames.length && (f.t - s.frames[0].t > 4000 || s.frames.length > 600)) s.frames.shift();
   const local = s.clock.toLocal(f.t);
   if (local != null){ s.lat.push(t - local); if (s.lat.length > 240) s.lat.shift(); }
 }
@@ -159,6 +192,8 @@ setInterval(() => {
 setInterval(async () => { for (const s of seats.values()) s.path = s.rtc?.open ? await s.rtc.path() : null; renderSeats(); }, 1000);
 
 // ── disegno ──
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d) : '—');
 const q = (a, p) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(p*(b.length - 1) + .5))]; };
 const pathName = t => ({ host: 'rete locale', srflx: 'attraverso il router', prflx: 'attraverso il router', relay: 'server TURN' }[t] || '—');
 const STATE_IT = { unpaired: 'non abbinato', pairing: 'abbinamento', connected: 'collegato', calibrating: 'calibrazione', ready: 'pronto',
@@ -173,10 +208,10 @@ function renderSeats(){
     return `<div class="seat" data-seat="${s.id}" data-state="${st}">
       <h3>Giocatore ${s.id.slice(1)} <span class="state ${st}">${STATE_IT[st] || st}</span></h3>
       <dl class="kv small">
-        <dt>Telefono</dt><dd>${c.platform || '—'} · ${c.browser || '—'}</dd>
-        <dt>Sensori</dt><dd>${c.hz ? `${c.hz} Hz sul telefono` : '—'} · ricevuti ${rate.hz.toFixed(1)} Hz${rate.lost ? ` · persi ${rate.lost}` : ''}</dd>
-        <dt>Assi</dt><dd>${c.axisOrder ? `ordine ${c.axisOrder}, segno ${c.accSign > 0 ? '+' : '−'}` : 'non verificati'}</dd>
-        <dt>Rete</dt><dd>${s.rtc?.open ? `${pathName(s.path?.local)}${s.path?.rttMs != null ? ` · ${s.path.rttMs} ms` : ''}` : 'collegamento in corso'}</dd>
+        <dt>Telefono</dt><dd>${esc(c.platform || '—')} · ${esc(c.browser || '—')}</dd>
+        <dt>Sensori</dt><dd>${c.hz ? `${num(c.hz, 1)} Hz sul telefono` : '—'} · ricevuti ${rate.hz.toFixed(1)} Hz${rate.lost ? ` · persi ${rate.lost}` : ''}</dd>
+        <dt>Assi</dt><dd>${c.axisOrder ? `ordine ${esc(c.axisOrder)}, segno ${c.accSign > 0 ? '+' : '−'}` : 'non verificati'}</dd>
+        <dt>Rete</dt><dd>${s.rtc?.open ? `${pathName(s.path?.local)}${s.path?.rttMs != null ? ` · ${s.path.rttMs} ms` : ''}` : esc(s.linkError || 'collegamento in corso')}</dd>
         <dt>Campione → schermo</dt><dd>${lat50 != null ? `p50 ${lat50.toFixed(0)} ms · p90 ${lat90.toFixed(0)} ms` : '—'}${rtt ? ` · giro ${rtt.min.toFixed(0)} ms` : ''}</dd>
         <dt>Stato</dt><dd>${h.visible ? '' : 'schermo del telefono spento · '}${h.healthy ? 'dati regolari' : 'dati fermi'}</dd>
       </dl></div>`;
@@ -185,8 +220,8 @@ function renderSeats(){
   const f = seats.get(app.focus);
   $('live-seat').textContent = f ? `· giocatore ${f.id.slice(1)}` : '';
   const items = (f?.cands || []).slice(0, 12).map(c => c.phase === 'cancel'
-    ? `<li class="cancel">${c.kind} scartato: ${c.reasons.join(', ')} (${c.data.peakDps ?? '—'} °/s)</li>`
-    : `<li>${c.kind} · picco ${c.data.peakDps} °/s · ${c.data.angleDeg}° · ${c.data.durMs} ms</li>`).join('');
+    ? `<li class="cancel">${esc(c.kind)} scartato: ${esc(c.reasons.join(', '))} (${num(c.data.peakDps)} °/s)</li>`
+    : `<li>${esc(c.kind)} · picco ${num(c.data.peakDps)} °/s · ${num(c.data.angleDeg)}° · ${num(c.data.durMs)} ms</li>`).join('');
   if ($('cands').innerHTML !== items) $('cands').innerHTML = items;
 }
 

@@ -59,7 +59,7 @@ Inoltre: `createAxisDetector` (platform); `parseClientMessage`, `S`, `ERR`, `ran
 `createSignalClient`, `signalUrl`, `createRtcLink`, `createClock`, `createLinkHealth` (net); `handleMessage`,
 `handleClose`, `deliver`, `liveOf` (signal/rooms); `startDevServer`.
 
-Prove: `npm test` → **99/99**; `npm run e2e` → OK (29/11/2026, Node 22, Chromium 158). Livelli in `docs/VALIDAZIONE.md`:
+Prove: `npm test` → **109/109**; `npm run e2e` → OK (29/11/2026, Node 22, Chromium 158). Livelli in `docs/VALIDAZIONE.md`:
 L0 per la logica, L1 per le pagine con telefono simulato; nulla ancora a L2.
 
 ## 5. Decisioni
@@ -127,3 +127,4 @@ la versione se accetta.
 | 29/11/2026 | Studio multisport nel repository del tennis (audit, base comune, documenti, due revisioni indipendenti) | `f378272d`…`8aca56fb` su `fitp-simulator` (branch `claude/vibrant-cerf-nvguw5`, non unito) | 56 prove della base comune |
 | 29/11/2026 | Nascita di SimulatorHub: base comune ricopiata e resa indipendente (niente import dal tennis, riferimento congelato nei dati), documenti riallineati alla piattaforma web domestica (decisioni D1–D8, validazione L0–L5, architettura con segnalazione e WebRTC, backlog per milestone, rischi domestici, prove a casa), quattro GDD riallineati | `1bde0c4` | `npm test` 55/55 |
 | 29/11/2026 | M1 «il controller parla»: protocollo, abbinamento (locale e Cloudflare), rete WebRTC, rilevazione degli assi, pagina del telefono, pagina dello schermo, prova nel browser, configurazione di Cloudflare (decisione D9) | `cc1b1cd`, `0d6aa0e` e seguenti | `npm test` 99/99 · `npm run e2e` OK (L1) |
+| 29/11/2026 | Revisione indipendente di M1: 11 rilievi corretti con prove (tra cui collegamento diretto che non si riapriva, posti mai liberati, XSS sullo schermo, origine non controllata); battito del WebSocket; identificativo del collegamento nei messaggi di segnalazione | vedi `git log` | `npm test` 109/109 · `npm run e2e` OK (L1) |

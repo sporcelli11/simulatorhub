@@ -10,9 +10,9 @@ import http from 'node:http';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { randomToken } from '../../packages/protocol/src/signal.js';
 
-function client(url){
-  const ws = new WebSocket(url), inbox = [], waiters = [];
-  ws.on('message', d => { const m = JSON.parse(d.toString()); const w = waiters.findIndex(x => x.t === m.t); if (w >= 0) waiters.splice(w, 1)[0].ok(m); else inbox.push(m); });
+function client(url, origin = url.replace(/^ws/, 'http').replace(/\/ws\/.*$/, '')){
+  const ws = new WebSocket(url, { origin }), inbox = [], waiters = [];
+  ws.on('message', d => { let m; try { m = JSON.parse(d.toString()); } catch { return; } const w = waiters.findIndex(x => x.t === m.t); if (w >= 0) waiters.splice(w, 1)[0].ok(m); else inbox.push(m); });
   const closed = new Promise(ok => ws.on('close', (code, why) => ok({ code, why: why.toString() })));
   return { ws, closed, open: new Promise((ok, ko) => { ws.on('open', ok); ws.on('error', ko); }),
     send: m => ws.send(JSON.stringify(m)),
@@ -57,13 +57,25 @@ test('server di sviluppo: pagine, abbinamento, inoltro, ripresa con sostituzione
   } finally { await srv.close(); await rm(dist, { recursive: true }); }
 });
 
-test('server di sviluppo: percorsi e ruoli non validi rifiutati all\'apertura', async () => {
+test('server di sviluppo: percorsi, ruoli e origini non validi rifiutati; battito; messaggio enorme senza crash', async () => {
   const srv = await startDevServer({ port: 0, dist: tmpdir() });
   try {
     const ws = srv.url.replace('http', 'ws');
-    for (const u of [`${ws}/ws/corto?role=ctl`, `${ws}/ws/${randomToken()}?role=admin`]){
-      const c = new WebSocket(u);
-      await new Promise(ok => { c.on('error', ok); c.on('close', ok); });
-    }
+    const refused = async (u, origin) => {
+      const c = new WebSocket(u, origin ? { origin } : {});
+      return new Promise(ok => { c.on('open', () => ok(false)); c.on('error', () => ok(true)); });
+    };
+    assert.equal(await refused(`${ws}/ws/corto?role=ctl`, srv.url), true);
+    assert.equal(await refused(`${ws}/ws/${randomToken()}?role=admin`, srv.url), true);
+    assert.equal(await refused(`${ws}/ws/${randomToken()}?role=ctl`, 'https://altro-sito.example'), true);
+    assert.equal(await refused(`${ws}/ws/${randomToken()}?role=ctl`), true);
+
+    const c = client(`${ws}/ws/${randomToken()}?role=screen`); await c.open;
+    const pong = new Promise(ok => c.ws.on('message', d => { if (d.toString() === 'pong') ok(true); }));
+    c.ws.send('ping');
+    assert.equal(await pong, true);
+    c.ws.send('x'.repeat(70*1024));                 // oltre il limite: il server chiude quel collegamento e resta vivo
+    await c.closed;
+    assert.equal(await (await fetch(srv.url + '/health')).text(), 'ok');
   } finally { await srv.close(); }
 });

@@ -69,8 +69,8 @@ test('ripresa con la chiave: stesso posto, il vecchio collegamento viene sostitu
 
 test('quattro posti al massimo; il quinto telefono riceve «pieno»', async () => {
   const d = deps();
-  const { room } = await hosted(d);
-  let code = room.code;
+  const { room, code: first } = await hosted(d);
+  let code = first;
   for (const seat of ['p1', 'p2', 'p3', 'p4']){
     const r = await handleMessage(room, { role: 'ctl' }, J({ t: 'join', v: 1, k: code }), { screen: true, seats: [] }, d);
     assert.equal(r.out[0].msg.seat, seat);
@@ -97,6 +97,7 @@ test('un altro schermo con un segreto diverso non prende la stanza; lo stesso sc
   const again = await handleMessage(room, { role: 'screen' }, J({ t: 'host', v: 1, secret: SECRET }), { screen: true, seats: [] }, d);
   assert.equal(again.out[0].msg.t, 'hosted');
   assert.equal(again.closeOthers, 'screen');
+  assert.deepEqual(again.out[1], { to: 'ctl', msg: { t: 'peer', seat: 'screen', ev: 'back' } });   // i telefoni lo sanno
 });
 
 test('senza stanza aperta il telefono riceve «noroom»; versione sbagliata chiude', async () => {
@@ -169,4 +170,50 @@ test('coda: i messaggi di una stanza si gestiscono uno alla volta, anche se uno 
 
 test('hash SHA-256 in base64url (Web Crypto)', async () => {
   assert.equal(await sha256('abc'), 'ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0');
+});
+
+test('il codice precedente resta valido fino alla scadenza dopo un rinnovo; il messaggio porta la durata relativa', async () => {
+  const d = deps();
+  const { room, screen, code: old, r } = await hosted(d);
+  assert.equal(r.out[0].msg.ttl, ROOM_DEFAULTS.codeTtlMs);
+  d.tick(ROOM_DEFAULTS.codeTtlMs - 30e3);
+  const nc = await handleMessage(room, screen, J({ t: 'newcode' }), { screen: true, seats: [] }, d);
+  assert.equal(nc.out[0].msg.ttl, ROOM_DEFAULTS.codeTtlMs);
+  // chi ha inquadrato il QR vecchio un attimo prima del rinnovo entra lo stesso
+  assert.equal((await handleMessage(room, { role: 'ctl' }, J({ t: 'join', v: 1, k: old }), { screen: true, seats: [] }, d)).out[0].msg.t, 'joined');
+  d.tick(30e3);
+  assert.equal((await handleMessage(room, { role: 'ctl' }, J({ t: 'join', v: 1, k: old }), { screen: true, seats: [] }, d)).out[0].msg.why, 'codice');
+});
+
+test('stanza piena: il posto senza telefono da più di un minuto si libera per il nuovo; quello appena uscito no', async () => {
+  const d = deps();
+  const { room, code: first } = await hosted(d);
+  let code = first;
+  const phones = [];
+  for (let i = 0; i < 4; i++){
+    const att = { role: 'ctl' };
+    const r = await handleMessage(room, att, J({ t: 'join', v: 1, k: code }), { screen: true, seats: [] }, d);
+    phones.push(att); code = r.out[2].msg.k;
+  }
+  // p2 chiude la scheda senza «Esci»
+  handleClose(room, phones[1], { screen: true, seats: ['p1', 'p3', 'p4'] }, d.now());
+  assert.ok(room.seats.p2.awaySince != null);
+  const live = { screen: true, seats: ['p1', 'p3', 'p4'] };
+  assert.equal((await handleMessage(room, { role: 'ctl' }, J({ t: 'join', v: 1, k: code }), live, d)).out[0].msg.why, 'pieno');
+  d.tick(ROOM_DEFAULTS.reclaimAwayMs);
+  const r = await handleMessage(room, { role: 'ctl' }, J({ t: 'join', v: 1, k: code }), live, d);
+  assert.deepEqual(r.out.map(o => `${o.to}:${o.msg.t}:${o.msg.seat ?? ''}${o.msg.ev ?? ''}`), ['screen:peer:p2leave', 'self:joined:p2', 'screen:peer:p2join', 'screen:code:']);
+});
+
+test('ripresa con la chiave: azzera l\'assenza e non è bloccata dai codici sbagliati di altri', async () => {
+  const d = deps();
+  const { room, code } = await hosted(d);
+  const att = { role: 'ctl' };
+  const key = (await handleMessage(room, att, J({ t: 'join', v: 1, k: code }), { screen: true, seats: [] }, d)).out[0].msg.r;
+  handleClose(room, att, { screen: true, seats: [] }, d.now());
+  for (let i = 0; i < ROOM_DEFAULTS.maxAttempts + 2; i++)
+    await handleMessage(room, { role: 'ctl' }, J({ t: 'join', v: 1, k: 'w'.repeat(22) }), { screen: true, seats: [] }, d);
+  const back = await handleMessage(room, { role: 'ctl' }, J({ t: 'join', v: 1, r: key }), { screen: true, seats: [] }, d);
+  assert.equal(back.out[0].msg.t, 'joined');
+  assert.equal(room.seats.p1.awaySince, null);
 });

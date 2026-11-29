@@ -5,7 +5,7 @@
 // La logica è in rooms.js, la stessa del server di sviluppo. Classe in stile «fetch» (senza import di
 // cloudflare:workers) perché si possa provare anche con Node (test/signal/worker.test.mjs).
 
-import { isRoomId, ROLES } from '../../../packages/protocol/src/signal.js';
+import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
@@ -18,6 +18,8 @@ export default {
       if (!isRoomId(m[1])) return new Response('stanza non valida', { status: 400 });
       if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
       if (!ROLES.includes(url.searchParams.get('role'))) return new Response('ruolo non valido', { status: 400 });
+      // solo le pagine di questo sito possono aprire stanze (i browser mandano sempre Origin con i WebSocket)
+      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
       return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(request);
     }
     if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
@@ -27,12 +29,22 @@ export default {
   },
 };
 
+/** Origine ammessa: la stessa del sito, più quelle elencate in ALLOWED_ORIGINS (separate da virgole), se c'è. */
+export function originAllowed(origin, url, env = {}){
+  if (!origin) return false;
+  if (origin === url.origin) return true;
+  return String(env.ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean).includes(origin);
+}
+
 export class Room {
   constructor(ctx, env){
     this.ctx = ctx;
     this.env = env;
     this.room = null;           // si ricarica dallo storage dopo l'ibernazione
     this.serial = createSerial();
+    // battito del WebSocket servito senza svegliare l'oggetto (tiene vivi i NAT e i proxy sulle connessioni mute)
+    if (typeof ctx.setWebSocketAutoResponse === 'function' && typeof globalThis.WebSocketRequestResponsePair === 'function')
+      ctx.setWebSocketAutoResponse(new globalThis.WebSocketRequestResponsePair(WS_PING, WS_PONG));
   }
   async load(){
     if (!this.room) this.room = (await this.ctx.storage.get('room')) || createRoom();
@@ -51,8 +63,10 @@ export class Room {
       retire(){ ws.serializeAttachment({ ...this.att, gone: true }); },
     }));
   }
+  liveCount(){ return this.conns().filter(c => !c.att.gone).length; }
   async fetch(request){
     const role = new URL(request.url).searchParams.get('role');
+    if (this.liveCount() >= ROOM_DEFAULTS.maxConns) return new Response('troppi collegamenti', { status: 429 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -61,6 +75,7 @@ export class Room {
   }
   async webSocketMessage(ws, message){
     if (typeof message !== 'string'){ ws.close(4000, 'binario'); return; }
+    if (message === WS_PING){ ws.send(WS_PONG); return; }   // di solito risponde già l'auto-risposta
     return this.serial(async () => {
       const room = await this.load();
       const conns = this.conns();
@@ -73,19 +88,25 @@ export class Room {
       deliver(result, self, conns);
     });
   }
-  async webSocketClose(ws){
+  async webSocketClose(ws, code){
+    try { ws.close(1000, 'chiuso'); } catch { /* già chiuso */ }   // completa la chiusura dal lato del servizio
     return this.serial(async () => {
+      const att = ws.deserializeAttachment() || {};
+      if (att.gone) return;                                    // errore seguito da chiusura: si avvisa una volta sola
+      try { ws.serializeAttachment({ ...att, gone: true }); } catch { /* */ }
       const room = await this.load();
       const conns = this.conns();
-      const self = conns.find(c => c.ws === ws) || { ws, att: ws.deserializeAttachment() || {}, send(){}, close(){} };
-      deliver(handleClose(room, self.att, liveOf(conns, self)), self, conns);
+      const self = conns.find(c => c.ws === ws) || { ws, att, send(){}, close(){} };
+      self.att = { ...att, gone: true };
+      const result = handleClose(room, att, liveOf(conns, self));
+      if (!result.reset) await this.save();
+      deliver(result, self, conns);
     });
   }
-  async webSocketError(ws){ return this.webSocketClose(ws); }
+  async webSocketError(ws){ return this.webSocketClose(ws, 1011); }
   async alarm(){
     const room = await this.load();
-    const live = this.ctx.getWebSockets().length;
-    if (isExpired(room, Date.now(), live)){ await this.ctx.storage.deleteAll(); this.room = createRoom(); }
+    if (isExpired(room, Date.now(), this.liveCount())){ await this.ctx.storage.deleteAll(); this.room = createRoom(); }
     else await this.ctx.storage.setAlarm(Date.now() + ROOM_DEFAULTS.idleTtlMs);
   }
 }

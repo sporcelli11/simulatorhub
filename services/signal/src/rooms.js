@@ -4,18 +4,22 @@
 //
 // Chi è collegato si descrive con un «aggancio» (att): { role: 'screen' | 'ctl', hosted?: true, seat?: 'p1'… }.
 // Il servizio non conserva campioni né dati personali: solo hash del segreto dello schermo e delle chiavi di ripresa,
-// il codice monouso corrente e i tentativi recenti (per limitarli).
+// i codici monouso validi, quando un posto è rimasto senza telefono e i tentativi recenti (per limitarli).
 
 import { parseClientMessage, S, SEATS, randomToken } from '../../../packages/protocol/src/signal.js';
 
 export const ROOM_DEFAULTS = Object.freeze({
   codeTtlMs: 10*60e3,      // durata del codice del QR [I: punto di partenza, da rivedere dopo le prove a casa]
   idleTtlMs: 30*60e3,      // stanza senza nessuno collegato da tanto: si cancella
-  maxAttempts: 10,         // tentativi sbagliati (codice o chiave) ammessi nella finestra
+  maxAttempts: 10,         // codici sbagliati ammessi nella finestra (le chiavi di ripresa, a 128 bit, non contano)
   attemptWindowMs: 60e3,
+  reclaimAwayMs: 60e3,     // a stanza piena, un posto senza telefono collegato da tanto si libera per uno nuovo
+  maxConns: 12,            // collegamenti aperti per stanza (schermo, quattro telefoni, ricariche in corso)
 });
 
-export const createRoom = () => ({ screen: null, code: null, codeExp: 0, seats: {}, attempts: [], touched: 0 });
+// codes: codici validi (il corrente e il precedente, finché non scadono: chi ha appena inquadrato il QR non resta
+// fuori se nel frattempo il codice si rinnova)
+export const createRoom = () => ({ screen: null, codes: [], seats: {}, attempts: [], touched: 0 });
 
 /** SHA-256 in base64url (Web Crypto: c'è sia in Node ≥ 20 sia nei Workers). */
 export async function sha256(text){
@@ -28,10 +32,13 @@ export async function sha256(text){
 const defaultDeps = () => ({ now: () => Date.now(), token: () => randomToken(), hash: sha256 });
 
 function issueCode(room, deps, C){
-  room.code = deps.token();
-  room.codeExp = deps.now() + C.codeTtlMs;
-  return S.code({ k: room.code, exp: room.codeExp });
+  const now = deps.now();
+  const k = deps.token(), exp = now + C.codeTtlMs;
+  room.codes = [...(room.codes || []).filter(c => now < c.exp).slice(-1), { k, exp }];
+  // ttl relativo: lo schermo non deve fidarsi del proprio orologio (può essere avanti o indietro)
+  return S.code({ k, exp, ttl: C.codeTtlMs });
 }
+const currentCode = room => (room.codes || [])[(room.codes || []).length - 1] || null;
 function tooMany(room, now, C){
   room.attempts = room.attempts.filter(t => now - t < C.attemptWindowMs);
   return room.attempts.length >= C.maxAttempts;
@@ -53,6 +60,7 @@ export async function handleMessage(room, att, text, live = { screen: false, sea
   if (!r.ok) return { out: [{ to: 'self', msg: S.err({ why: r.why }) }], closeSelf: r.why === 'versione' ? 'versione' : undefined };
   const m = r.msg;
   room.touched = now;
+  room.codes = (room.codes || []).filter(c => now < c.exp);
   const err = (why, close = true) => ({ out: [{ to: 'self', msg: S.err({ why }) }], closeSelf: close ? why : undefined });
 
   switch (m.t){
@@ -62,31 +70,43 @@ export async function handleMessage(room, att, text, live = { screen: false, sea
       const first = !room.screen;
       room.screen = h;
       att.hosted = true;
-      if (!room.code || now >= room.codeExp) issueCode(room, deps, C);
+      if (!room.codes.length) issueCode(room, deps, C);
+      const cur = currentCode(room);
       const seats = Object.keys(room.seats).map(seat => ({ seat, live: live.seats.includes(seat) }));
-      return { out: [{ to: 'self', msg: S.hosted({ k: room.code, exp: room.codeExp, seats }) }], closeOthers: first ? undefined : 'screen' };
+      const out = [{ to: 'self', msg: S.hosted({ k: cur.k, exp: cur.exp, ttl: cur.exp - now, seats }) }];
+      if (!first) out.push({ to: 'ctl', msg: S.peer({ seat: 'screen', ev: 'back' }) });   // lo schermo è tornato
+      return { out, closeOthers: first ? undefined : 'screen' };
     }
     case 'join': {
       if (att.seat) return err('stato', false);
       if (!room.screen) return err('noroom');
-      if (tooMany(room, now, C)) return err('lento');
       if (m.k){
-        if (!room.code || m.k !== room.code || now >= room.codeExp){ room.attempts.push(now); return err('codice'); }
-        const seat = SEATS.find(s => !room.seats[s]);
-        if (!seat) return err('pieno');
+        if (tooMany(room, now, C)) return err('lento');
+        const used = room.codes.find(c => c.k === m.k);
+        if (!used){ room.attempts.push(now); return err('codice'); }
+        let seat = SEATS.find(s => !room.seats[s]);
+        const out = [];
+        if (!seat){
+          // stanza piena: si libera il posto rimasto senza telefono da più tempo (scheda chiusa senza «Esci»)
+          const stale = SEATS.filter(s => !live.seats.includes(s) && room.seats[s].awaySince != null && now - room.seats[s].awaySince >= C.reclaimAwayMs)
+            .sort((a, b) => room.seats[a].awaySince - room.seats[b].awaySince);
+          if (!stale.length) return err('pieno');
+          seat = stale[0];
+          delete room.seats[seat];
+          out.push({ to: 'screen', msg: S.peer({ seat, ev: 'leave' }) });
+        }
+        room.codes = room.codes.filter(c => c !== used);          // il codice usato non vale più
         const key = deps.token();
-        room.seats[seat] = { rHash: await deps.hash(key), since: now };
+        room.seats[seat] = { rHash: await deps.hash(key), since: now, awaySince: null };
         att.seat = seat;
-        const code = issueCode(room, deps, C);   // il codice usato non vale più: uno nuovo per un altro telefono
-        return { out: [
-          { to: 'self', msg: S.joined({ seat, r: key }) },
-          { to: 'screen', msg: S.peer({ seat, ev: 'join' }) },
-          { to: 'screen', msg: code },
-        ] };
+        const code = issueCode(room, deps, C);                     // codice nuovo per un altro telefono
+        out.push({ to: 'self', msg: S.joined({ seat, r: key }) }, { to: 'screen', msg: S.peer({ seat, ev: 'join' }) }, { to: 'screen', msg: code });
+        return { out };
       }
       const h = await deps.hash(m.r);
       const seat = SEATS.find(s => room.seats[s]?.rHash === h);
-      if (!seat){ room.attempts.push(now); return err('chiave'); }
+      if (!seat) return err('chiave');
+      room.seats[seat].awaySince = null;
       att.seat = seat;
       return { out: [
         { to: 'self', msg: S.joined({ seat, r: m.r, resumed: true }) },
@@ -123,9 +143,11 @@ export async function handleMessage(room, att, text, live = { screen: false, sea
 }
 
 /** Un collegamento si è chiuso (senza `leave`): il posto resta per la ripresa, chi resta viene avvisato. */
-export function handleClose(room, att, live = { screen: false, seats: [] }){
-  if (att.role === 'ctl' && att.seat && room.seats[att.seat] && !live.seats.includes(att.seat))
+export function handleClose(room, att, live = { screen: false, seats: [] }, now = Date.now()){
+  if (att.role === 'ctl' && att.seat && room.seats[att.seat] && !live.seats.includes(att.seat)){
+    room.seats[att.seat].awaySince = now;
     return { out: [{ to: 'screen', msg: S.peer({ seat: att.seat, ev: 'away' }) }] };
+  }
   if (att.role === 'screen' && att.hosted && !live.screen)
     return { out: [{ to: 'ctl', msg: S.peer({ seat: 'screen', ev: 'away' }) }] };
   return { out: [] };

@@ -101,3 +101,14 @@ test('collegamento: versione decisa dallo schermo; doppioni dei candidati tolti'
   const fresh = createDedupe(3);
   assert.deepEqual([1, 1, 2, 3, 4, 1].map(fresh), [true, false, true, true, true, true]);  // 1 dimenticato dopo 3 nuovi
 });
+
+test('collegamento: candidato validato come contratto e ripulito (niente testo arbitrario da mostrare)', () => {
+  const c = { v: 1, kind: 'angular-peak', phase: 'peak', t: 100, confidence: .5, reasons: ['peak>=minPeak'],
+    data: { peakDps: 900, axis: [0, 1, 0], html: '<img src=x onerror=alert(1)>', nested: { a: 1 } } };
+  const r = parsePeerMessage(JSON.stringify({ t: 'gc', n: 1, c }));
+  assert.ok(r.ok);
+  assert.deepEqual(r.msg.c.data, { peakDps: 900, axis: [0, 1, 0] });
+  assert.equal(parsePeerMessage(JSON.stringify({ t: 'gc', n: 1, c: { ...c, kind: '<b>' } })).why, 'campi');
+  assert.equal(parsePeerMessage(JSON.stringify({ t: 'gc', n: 1, c: { ...c, reasons: ['x'.repeat(41)] } })).why, 'campi');
+  assert.equal(parsePeerMessage(JSON.stringify({ t: 'gc', n: 1, c: { ...c, reasons: [] } })).why, 'campi');
+});

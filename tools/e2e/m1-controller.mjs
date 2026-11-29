@@ -41,6 +41,11 @@ const playMotion = samples => {
     accelerationIncludingGravity: { x: s.accG[0], y: s.accG[1], z: s.accG[2] } });
   window.__motionTimer = setInterval(() => { window.dispatchEvent(ev(samples[i])); i = (i + 1) % samples.length; }, 1000/60);
 };
+// telefono senza giroscopio: solo accelerazioni
+const playNoGyro = () => {
+  window.__motionTimer = setInterval(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { interval: 16.7,
+    acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: .3, y: 9.6, z: 1.2 } })), 1000/60);
+};
 const setHidden = hidden => {
   Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
   Object.defineProperty(document, 'visibilityState', { value: hidden ? 'hidden' : 'visible', configurable: true });
@@ -109,7 +114,10 @@ try {
   await phone.click('#go');
   await phone.waitForFunction(() => window.__simhubCtl?.seat === 'p1' && window.__simhubCtl?.welcomed, null, { timeout: 20000 });
   assert.equal(await screen.evaluate(() => window.__simhubScreen.seats.size), 1);
-  step('telefono ricaricato: rientrato come giocatore 1 con la chiave di ripresa');
+  const reloadAt = await screen.evaluate(() => performance.now());
+  // i gesti dopo la ricarica arrivano (la numerazione dei candidati riparte da 0: lo schermo non li deve scartare)
+  await screen.waitForFunction(at => window.__simhubScreen.seats.get('p1').cands.some(c => c.phase === 'peak' && c.at > at), reloadAt, { timeout: 20000 });
+  step('telefono ricaricato: rientrato come giocatore 1 con la chiave di ripresa, e i suoi gesti arrivano ancora');
 
   // secondo telefono con assi «come un browser diverso» (ordine z,x,y e segno opposto): posto p2, assi rilevati
   const qr2 = await screen.getAttribute('#qr', 'data-url');
@@ -123,6 +131,21 @@ try {
   assert.equal(axes2.order, 'zxy'); assert.equal(axes2.sign, -1);
   await screen.waitForSelector('.seat[data-seat="p2"][data-state="ready"]', { timeout: 15000 });
   step(`secondo telefono: giocatore 2, assi rilevati ordine ${axes2.order} e segno ${axes2.sign}`);
+
+  // lo schermo ricarica la pagina: stessa stanza, i due telefoni si ricollegano da soli
+  await screen.reload();
+  await screen.waitForSelector('.seat[data-seat="p1"][data-state="ready"]', { timeout: 20000 });
+  await screen.waitForSelector('.seat[data-seat="p2"][data-state="ready"]', { timeout: 20000 });
+  step('schermo ricaricato: stessa stanza, giocatori 1 e 2 di nuovo «pronti» senza nuovo QR');
+
+  // telefono senza giroscopio: niente calibrazione infinita, avviso chiaro, assi «non verificati»
+  const phone4 = await (await browser.newContext({ ...devices['Pixel 7'], permissions: SENSORS })).newPage();
+  await phone4.goto(await screen.getAttribute('#qr', 'data-url'));
+  await phone4.evaluate(playNoGyro);
+  await phone4.click('#go');
+  await phone4.waitForSelector('#v-ready:not([hidden])', { timeout: 8000 });
+  assert.match(await phone4.textContent('#warn'), /giroscopio/);
+  step('telefono senza giroscopio: avviso chiaro e calibrazione chiusa come «assi non verificati»');
 
   // il QR vecchio (già usato) non fa entrare
   const phone3 = await (await browser.newContext({ ...devices['Pixel 7'], permissions: SENSORS })).newPage();

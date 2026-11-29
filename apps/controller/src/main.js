@@ -18,6 +18,8 @@ const $ = id => document.getElementById(id);
 const VIEWS = ['v-intro', 'v-safety', 'v-cal', 'v-ready', 'v-error'];
 const show = v => VIEWS.forEach(id => { $(id).hidden = id !== v; });
 const banner = (text, kind = 'warn') => { const b = $('banner'); b.hidden = !text; b.textContent = text || ''; b.className = `banner ${kind}`; };
+// avvisi che restano (telefono senza giroscopio, browser interno, pagina non sicura): banner() non li cancella
+const warn = text => { const w = $('warn'); w.hidden = !text; w.textContent = text || ''; };
 const fail = (title, text, retry = true) => { $('err-title').textContent = title; $('err-text').textContent = text; $('retry').hidden = !retry; show('v-error'); };
 
 const params = new URLSearchParams(location.hash.slice(1));
@@ -39,8 +41,8 @@ if (!isRoomId(room) || (code && !isToken(code))){
 } else {
   show('v-safety');
   const blockers = sensorBlockers(window, device);
-  if (blockers.includes('inapp')) banner('Sembra un browser interno a un\'app: se i sensori non partono, apri la pagina in Chrome o Safari.');
-  else if (blockers.includes('insicuro')) banner('Pagina non sicura (serve HTTPS): i sensori non partiranno.', 'bad');
+  if (blockers.includes('inapp')) warn('Sembra un browser interno a un\'app: se i sensori non partono, apri la pagina in Chrome o Safari.');
+  else if (blockers.includes('insicuro')) warn('Pagina non sicura (serve HTTPS): i sensori non partiranno.');
 }
 
 $('go').addEventListener('click', () => {
@@ -59,7 +61,11 @@ $('go').addEventListener('click', () => {
     setTimeout(() => {
       if (!state.sensors?.count) fail('Nessun dato dai sensori',
         'Il telefono non manda dati di movimento. Controlla di usare Chrome o Safari (non un browser dentro un\'app) e che la pagina sia in HTTPS.');
-      else if (!state.sensors.hasGyro) banner('Questo telefono non ha il giroscopio (o il browser non lo dà): i giochi non potranno riconoscere i gesti.', 'bad');
+      else if (!state.sensors.hasGyro){
+        warn('Questo telefono non ha il giroscopio (o il browser non lo dà): i giochi non potranno riconoscere i gesti.');
+        // senza giroscopio la calibrazione non può finire: si chiude subito come «assi non verificati»
+        if (state.calibrating) finishCalibration(state.detector.result());
+      }
     }, 2500);
   });
 });
@@ -133,12 +139,18 @@ function tickCalibration(){
 }
 function finishCalibration(r){
   state.calibrating = false;
+  state.calDone = true;
   $('cal-skip')?.remove();
   state.axes = { order: r.order, sign: r.sign, signFrom: r.signFrom, scores: r.scores };
   state.peak = createAngularPeakDetector();
-  if (state.rtc?.open){ sendHello(); state.rtc.sendCtl({ t: 'cal', step: 'done', data: { ...state.axes.scores, order: r.order, sign: r.sign } }); }
+  if (state.rtc?.open){ sendHello(); sendCalDone(); }
   show('v-ready');
   renderInfo();
+}
+
+function sendCalDone(){
+  const a = state.axes;
+  state.rtc?.sendCtl({ t: 'cal', step: 'done', data: { ...(a.scores || {}), order: a.order, sign: a.sign } });
 }
 
 // ── abbinamento e collegamento ──
@@ -169,16 +181,18 @@ function onSignal(m){
       $('seat').textContent = `Giocatore ${m.seat.slice(1)}`;
       break;
     case 'sig':
-      if (m.data?.sdp?.type === 'offer'){ state.rtc?.close(); state.rtc = newLink(); }
+      // un'offerta con un identificativo nuovo apre un collegamento nuovo; i messaggi dei collegamenti vecchi si ignorano
+      if (m.data?.sdp?.type === 'offer' && m.data.lid !== state.rtc?.lid){ const old = state.rtc; state.rtc = null; old?.close(); state.rtc = newLink(m.data.lid); }
       state.rtc?.handleSignal(m.data).catch(() => {});
       break;
     case 'peer':
       if (m.seat === 'screen' && m.ev === 'away') banner('Lo schermo si è scollegato: aspetto che torni…');
+      if (m.seat === 'screen' && m.ev === 'back') banner('');
       break;
     case 'err':
       // chiave di ripresa non più valida ma c'è ancora il codice del QR: si riprova con quello
       if (m.why === 'chiave' && code && state.mode === 'resume'){ sessionStorage.removeItem(keyR); setTimeout(connectSignal, 0); return; }
-      fail('Collegamento non riuscito', ERR[m.why] || 'Errore sconosciuto.', m.why !== 'pieno');
+      fail('Collegamento non riuscito', ERR[m.why] || 'Errore sconosciuto.');
       break;
     case 'closed':
       sessionStorage.removeItem(keyR);
@@ -186,12 +200,14 @@ function onSignal(m){
       break;
   }
 }
-function newLink(){
+function newLink(lid){
   const link = createRtcLink({
     offerer: false,
+    lid,
     sendSignal: data => state.sig?.send({ t: 'sig', data }),
-    onOpen: () => { banner(''); sendHello(); },
-    onClose: () => { state.welcomed = false; if (!document.hidden) banner('Collegamento con lo schermo perso: riprovo…'); renderInfo(); },
+    onOpen: () => { banner(''); sendHello(); if (state.calDone) sendCalDone(); },
+    onClose: () => { if (state.rtc !== link) return; state.welcomed = false; if (!document.hidden) banner('Collegamento con lo schermo perso: riprovo…'); renderInfo(); },
+    onFail: () => { if (state.rtc !== link) return; state.welcomed = false; banner('Collegamento diretto non riuscito: lo schermo riprova…'); },
     onCtl: onPeer,
     onFast: () => {},
   });

@@ -7,7 +7,7 @@ import worker, { Room } from '../../services/signal/src/worker.js';
 
 class FakeWS {
   constructor(){ this.sent = []; this.closed = null; this.att = null; }
-  send(t){ if (this.closed) throw new Error('chiuso'); this.sent.push(JSON.parse(t)); }
+  send(t){ if (this.closed) throw new Error('chiuso'); this.sent.push(t.startsWith('{') ? JSON.parse(t) : t); }
   close(code, why){ this.closed = { code, why }; }
   serializeAttachment(a){ this.att = structuredClone(a); }
   deserializeAttachment(){ return this.att && structuredClone(this.att); }
@@ -75,13 +75,42 @@ test('Worker: /ws/ con stanza e ruolo validi va al Durable Object; il resto alle
     ROOMS: { idFromName: n => `id:${n}`, get: id => ({ fetch: req => { calls.push(['room', id]); return 'ok'; } }) },
     ASSETS: { fetch: req => { calls.push(['assets', new URL(req.url).pathname]); return 'page'; } },
   };
-  const req = (path, up = 'websocket') => new Request(`https://sito.example${path}`, { headers: up ? { Upgrade: up } : {} });
+  const req = (path, up = 'websocket', origin = 'https://sito.example') => new Request(`https://sito.example${path}`, { headers: up ? { Upgrade: up, Origin: origin } : {} });
   assert.equal(await worker.fetch(req('/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl'), env), 'ok');
   assert.equal((await worker.fetch(req('/ws/AAAAAAAAAAAAAAAAAAAAAA?role=boh'), env)).status, 400);
   assert.equal((await worker.fetch(req('/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl', ''), env)).status, 426);
+  assert.equal((await worker.fetch(req('/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl', 'websocket', 'https://altro.example'), env)).status, 403);
+  assert.equal(await worker.fetch(req('/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl', 'websocket', 'https://anteprima.example'), { ...env, ALLOWED_ORIGINS: 'https://anteprima.example' }), 'ok');
+  calls.pop();
   assert.equal(await worker.fetch(req('/ws/corto?role=ctl'), env), 'page');      // non è una stanza: va alle pagine
   await worker.fetch(req('/', ''), env);
   await worker.fetch(req('/controller/', ''), env);
   assert.deepEqual(calls, [['room', 'id:AAAAAAAAAAAAAAAAAAAAAA'], ['assets', '/ws/corto'], ['assets', '/screen/'], ['assets', '/controller/']]);
   assert.equal(await (await worker.fetch(req('/health', ''), env)).text(), 'ok');
 });
+
+test('Durable Object: battito senza toccare la stanza; errore seguito da chiusura avvisa una sola volta; posto segnato assente', () => withFakes(async () => {
+  const ctx = fakeCtx();
+  const room = new Room(ctx, {});
+  await room.fetch({ url: 'https://x/ws/AAAAAAAAAAAAAAAAAAAAAA?role=screen' });
+  const screen = ctx.sockets[0];
+  await room.webSocketMessage(screen, 'ping');
+  assert.deepEqual(screen.sent, ['pong']);
+  assert.equal(ctx.store.has('room'), false);                // il battito non scrive nulla
+  await room.webSocketMessage(screen, J({ t: 'host', v: 1, secret: 's'.repeat(22) }));
+  await room.fetch({ url: 'https://x/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl' });
+  const phone = ctx.sockets[1];
+  await room.webSocketMessage(phone, J({ t: 'join', v: 1, k: screen.last().k }));
+  phone.closed = { code: 1006 };
+  await room.webSocketError(phone);
+  await room.webSocketClose(phone, 1006);
+  assert.equal(screen.sent.filter(m => m.t === 'peer' && m.ev === 'away').length, 1);
+  assert.ok(ctx.store.get('room').seats.p1.awaySince > 0);   // salvato: a stanza piena il posto si potrà liberare
+}));
+
+test('Durable Object: oltre il massimo di collegamenti per stanza risponde 429', () => withFakes(async () => {
+  const ctx = fakeCtx();
+  const room = new Room(ctx, {});
+  for (let i = 0; i < 12; i++) assert.equal((await room.fetch({ url: 'https://x/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl' })).status, 101);
+  assert.equal((await room.fetch({ url: 'https://x/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl' })).status, 429);
+}));

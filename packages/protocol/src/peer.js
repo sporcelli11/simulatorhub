@@ -1,6 +1,8 @@
 // Protocollo · messaggi tra telefono e schermo sul collegamento diretto (canale «ctl», JSON),
 // docs/MULTISPORT_ARCHITECTURE.md §6. I campioni viaggiano a parte, in binario (frame.js). Modulo puro.
 
+import { checkGestureCandidate } from '../../platform/src/motion-contracts.js';
+
 export const PEER_VERSION = 1;
 export const MAX_PEER_TEXT = 8192;
 export const PHASES = Object.freeze(['menu', 'calibrate', 'address', 'aim', 'play', 'pause', 'over']);
@@ -38,8 +40,18 @@ const V = {
   welcome: m => Number.isInteger(m.v) && GAMES.includes(m.game) && str(m.role, 4) && (m.cfg == null || plain(m.cfg))
     ? { t: 'welcome', v: m.v, game: m.game, role: m.role, cfg: m.cfg ?? {} } : null,
   deny: m => str(m.why, 32) ? { t: 'deny', why: m.why } : null,
-  // candidato di una primitiva calcolata sul telefono; n per togliere i doppioni (1 copia affidabile + copie veloci)
-  gc: m => Number.isInteger(m.n) && m.n >= 0 && plain(m.c) && typeof m.c.kind === 'string' ? { t: 'gc', n: m.n, c: m.c } : null,
+  // candidato di una primitiva calcolata sul telefono; n per togliere i doppioni (1 copia affidabile + copie veloci).
+  // Validato come contratto (GestureCandidate) e ripulito: lo schermo lo mostra, quindi niente testo arbitrario.
+  gc: m => {
+    if (!Number.isInteger(m.n) || m.n < 0 || !plain(m.c) || checkGestureCandidate(m.c).length || m.c.reasons.length > 8) return null;
+    const data = {};
+    for (const [k, x] of Object.entries(plain(m.c.data) ? m.c.data : {}).slice(0, 24)){
+      if (k.length > 24) continue;
+      if (Number.isFinite(x) || typeof x === 'boolean' || x === null) data[k] = x;
+      else if (Array.isArray(x) && x.length <= 4 && x.every(Number.isFinite)) data[k] = [...x];
+    }
+    return { t: 'gc', n: m.n, c: { v: m.c.v, kind: m.c.kind, phase: m.c.phase, t: m.c.t, confidence: m.c.confidence, reasons: [...m.c.reasons], data } };
+  },
   // passi della calibrazione comune: step ('pose', 'axes', 'done'), con i numeri misurati
   cal: m => str(m.step, 16) && (m.data == null || plain(m.data)) ? { t: 'cal', step: m.step, data: m.data ?? {} } : null,
   fb: m => ['status', 'error', 'hint', 'confirm'].includes(m.kind) && str(m.code, 32) && str(m.text ?? '', 80)

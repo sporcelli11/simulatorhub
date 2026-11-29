@@ -43,6 +43,8 @@ function fakeTimers(){
   let now = 0, q = [];
   return { setTimeout: (f, ms) => { const id = Symbol(); q.push({ id, at: now + ms, f }); return id; },
     clearTimeout: id => { q = q.filter(x => x.id !== id); },
+    setInterval(f, ms){ const id = Symbol(); const tick = () => { f(); q.push({ id, at: now + ms, f: tick }); }; q.push({ id, at: now + ms, f: tick }); return id; },
+    clearInterval: id => { q = q.filter(x => x.id !== id); },
     run(ms){ now += ms; const due = q.filter(x => x.at <= now); q = q.filter(x => x.at > now); due.forEach(x => x.f()); } };
 }
 function fakeWsFactory(){
@@ -126,9 +128,9 @@ function fakeRtc(){
 test('WebRTC: offerta dallo schermo, risposta dal telefono, ICE tenuti finché non c\'è la descrizione remota, due canali', async () => {
   const { PC, peers, connect } = fakeRtc();
   const toPhone = [], toScreen = [], log = [];
-  const screen = createRtcLink({ offerer: true, sendSignal: d => toPhone.push(d), RTCPeerConnectionImpl: PC,
+  const screen = createRtcLink({ offerer: true, sendSignal: d => toPhone.push(d), RTCPeerConnectionImpl: PC, timers: fakeTimers(),
     onOpen: () => log.push('screen open'), onCtl: t => log.push(`screen ctl ${t}`), onFast: b => log.push(`screen fast ${b.byteLength}`) });
-  const phone = createRtcLink({ offerer: false, sendSignal: d => toScreen.push(d), RTCPeerConnectionImpl: PC,
+  const phone = createRtcLink({ offerer: false, sendSignal: d => toScreen.push(d), RTCPeerConnectionImpl: PC, timers: fakeTimers(),
     onOpen: () => log.push('phone open'), onCtl: t => log.push(`phone ctl ${t}`) });
   await screen.start();
   assert.deepEqual(peers[0].channels.map(c => [c.label, c.opts]), [['ctl', { ordered: true }], ['fast', { ordered: false, maxRetransmits: 0 }]]);
@@ -150,7 +152,7 @@ test('WebRTC: offerta dallo schermo, risposta dal telefono, ICE tenuti finché n
 test('WebRTC: canale veloce saturo → campione scartato; niente invii prima dell\'apertura; chiusura avvisa una volta', async () => {
   const { PC, peers, connect } = fakeRtc();
   const closes = [];
-  const screen = createRtcLink({ offerer: true, sendSignal: () => {}, RTCPeerConnectionImpl: PC, onClose: w => closes.push(w) });
+  const screen = createRtcLink({ offerer: true, sendSignal: () => {}, RTCPeerConnectionImpl: PC, timers: fakeTimers(), onClose: w => closes.push(w) });
   const phone = createRtcLink({ offerer: false, sendSignal: () => {}, RTCPeerConnectionImpl: PC });
   assert.equal(screen.sendCtl({ t: 'x' }), false);
   await screen.start();
@@ -162,6 +164,59 @@ test('WebRTC: canale veloce saturo → campione scartato; niente invii prima del
   assert.equal(screen.sendFast(new ArrayBuffer(52)), true);
   screen.close();
   screen.close();
-  assert.deepEqual(closes, ['canale']);      // il primo canale chiuso basta: un solo avviso
+  assert.deepEqual(closes, ['chiuso']);      // chiusura voluta: un solo avviso, con il motivo giusto
   assert.equal(phone.open, false);
+});
+
+test('WebRTC: fallimento prima dell\'apertura (ICE) → onFail una volta sola, e niente onClose', async () => {
+  const { PC, peers } = fakeRtc();
+  const ev = [];
+  const link = createRtcLink({ offerer: true, lid: 'a', sendSignal: () => {}, RTCPeerConnectionImpl: PC, timers: fakeTimers(),
+    onFail: w => ev.push(`fail ${w}`), onClose: w => ev.push(`close ${w}`) });
+  await link.start();
+  peers[0].connectionState = 'failed'; peers[0].onconnectionstatechange();
+  peers[0].onconnectionstatechange();
+  assert.deepEqual(ev, ['fail ice']);
+});
+
+test('WebRTC: senza apertura entro il tempo → onFail(tempo); aperto in tempo → nessun fallimento', async () => {
+  const { PC, peers, connect } = fakeRtc();
+  const t1 = fakeTimers(), ev = [];
+  const slow = createRtcLink({ offerer: true, lid: 'x', sendSignal: () => {}, RTCPeerConnectionImpl: PC, timers: t1, openTimeoutMs: 1000, onFail: w => ev.push(w) });
+  await slow.start();
+  t1.run(999); assert.deepEqual(ev, []);
+  t1.run(1); assert.deepEqual(ev, ['tempo']);
+  const t2 = fakeTimers(), ev2 = [];
+  const ok = createRtcLink({ offerer: true, lid: 'y', sendSignal: () => {}, RTCPeerConnectionImpl: PC, timers: t2, openTimeoutMs: 1000, onFail: w => ev2.push(w) });
+  createRtcLink({ offerer: false, lid: 'y', sendSignal: () => {}, RTCPeerConnectionImpl: PC, timers: fakeTimers() });
+  await ok.start();
+  connect(peers[1], peers[2]);
+  t2.run(5000);
+  assert.deepEqual(ev2, []);
+  assert.ok(ok.open);
+});
+
+test('WebRTC: i messaggi di un altro collegamento (lid diverso) sono ignorati; descrizione rifiutata → onFail', async () => {
+  const { PC, peers } = fakeRtc();
+  const sent = [], ev = [];
+  const phone = createRtcLink({ offerer: false, lid: 'nuovo', sendSignal: d => sent.push(d), RTCPeerConnectionImpl: PC, timers: fakeTimers(), onFail: w => ev.push(w) });
+  assert.equal(await phone.handleSignal({ lid: 'vecchio', sdp: { type: 'answer', sdp: 'x' } }), false);
+  assert.equal(peers[0].remote, null);
+  assert.equal(await phone.handleSignal({ lid: 'nuovo', sdp: { type: 'offer', sdp: 'o' } }), true);
+  assert.deepEqual(sent[0], { lid: 'nuovo', sdp: { type: 'answer', sdp: 'risposta' } });   // ogni messaggio porta il lid
+  peers[0].setRemoteDescription = async () => { throw new Error('InvalidStateError'); };
+  await phone.handleSignal({ lid: 'nuovo', sdp: { type: 'offer', sdp: 'o2' } });
+  assert.deepEqual(ev, ['descrizione']);
+});
+
+test('segnalazione: battito «ping» ogni 25 s solo a collegamento aperto', () => {
+  const { FakeWS, made } = fakeWsFactory(), timers = fakeTimers();
+  createSignalClient({ url: 'ws://x', WebSocketImpl: FakeWS, timers });
+  made[0].send = function(t){ this.sent.push(t); };
+  made[0].open();
+  timers.run(25000); timers.run(25000);
+  assert.deepEqual(made[0].sent, ['ping', 'ping']);
+  made[0].drop();
+  timers.run(25000);
+  assert.deepEqual(made[0].sent, ['ping', 'ping']);
 });
