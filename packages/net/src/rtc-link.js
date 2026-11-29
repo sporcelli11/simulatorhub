@@ -7,13 +7,16 @@
 // tempo scaduto) parte onFail una volta sola: chi lo usa decide se riprovare (prima era un'attesa infinita).
 
 export const DEFAULT_ICE = Object.freeze([{ urls: 'stun:stun.cloudflare.com:3478' }]);
-const FAST_BUFFER_MAX = 64*1024;     // byte in coda sul canale veloce oltre cui un campione si scarta (è comunque «perdibile»)
+// byte in coda sul canale veloce oltre cui un campione si scarta: ~2 KB = ~40 campioni (~0,7 s). Prova L2 del 29/11:
+// con 64 KB, dopo lo stacco della Wi-Fi arrivavano campioni vecchi di 7–8 s (in coda per ~20 s); un campione vecchio
+// non serve a niente, meglio perderlo.
+export const FAST_BUFFER_MAX = 2048;
 
 export const OPEN_TIMEOUT_MS = 15000;
 
 export function createRtcLink({ offerer, lid, sendSignal, iceServers = DEFAULT_ICE,
   onOpen = () => {}, onClose = () => {}, onFail = () => {}, onCtl = () => {}, onFast = () => {}, onState = () => {},
-  RTCPeerConnectionImpl = globalThis.RTCPeerConnection, timers = globalThis, openTimeoutMs = OPEN_TIMEOUT_MS } = {}){
+  RTCPeerConnectionImpl = globalThis.RTCPeerConnection, timers = globalThis, openTimeoutMs = OPEN_TIMEOUT_MS, fastBufferMax = FAST_BUFFER_MAX } = {}){
   const pc = new RTCPeerConnectionImpl({ iceServers });
   let ctl = null, fast = null, open = false, everOpen = false, closed = false, failed = false, remoteSet = false, pendingIce = [];
   const signal = data => sendSignal({ lid, ...data });
@@ -101,7 +104,7 @@ export function createRtcLink({ offerer, lid, sendSignal, iceServers = DEFAULT_I
     get state(){ return pc.connectionState; },
     sendCtl(obj){ if (ctl?.readyState !== 'open') return false; try { ctl.send(JSON.stringify(obj)); return true; } catch { return false; } },
     sendFast(buf){
-      if (fast?.readyState !== 'open' || fast.bufferedAmount > FAST_BUFFER_MAX) return false;
+      if (fast?.readyState !== 'open' || fast.bufferedAmount > fastBufferMax) return false;
       try { fast.send(buf); return true; } catch { return false; }
     },
     close(){ timers.clearTimeout(timer); const was = open; open = false; shutdown(); if (was) onClose('chiuso'); },

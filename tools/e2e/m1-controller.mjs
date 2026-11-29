@@ -110,6 +110,12 @@ try {
   await screen.waitForFunction(() => window.__simhubScreen.seats.get('p1').health.status(performance.now()).visible);
   step('telefono nascosto e di nuovo visibile: lo schermo lo vede (vis)');
 
+  // collegamento diretto «muto» (come dopo uno stacco della Wi-Fi): il telefono non manda più nulla ma resta visibile
+  await phone.evaluate(() => { const r = window.__simhubCtl.rtc; r.sendFast = () => false; r.sendCtl = () => false; });
+  await screen.waitForFunction(() => (window.__simhubScreen.seats.get('p1').mutes || 0) >= 1, null, { timeout: 10000 });
+  await screen.waitForFunction(() => { const s = window.__simhubScreen.seats.get('p1'); return s.rtc?.open && s.health.rate(performance.now()).hz > 40; }, null, { timeout: 20000 });
+  step('collegamento diretto muto: lo schermo lo rifà da solo e i campioni ripartono');
+
   // il telefono ricarica la pagina: rientra nello stesso posto con la chiave di ripresa, senza QR nuovo
   await phone.reload();
   await phone.waitForSelector('#v-safety:not([hidden])');

@@ -118,7 +118,7 @@ function startLink(s){
     offerer: true,
     lid: `${++s.linkN}.${Math.random().toString(36).slice(2, 8)}`,
     sendSignal: data => sig.send({ t: 'sig', to: s.id, data }),
-    onOpen: () => { s.fails = 0; s.linkError = ''; resetLinkState(s); s.health.message(now()); },
+    onOpen: () => { s.fails = 0; s.linkError = ''; resetLinkState(s); s.openedAt = now(); s.lastMsgAt = now(); s.health.message(now()); },
     onClose: () => {
       if (s.rtc !== rtc) return;
       // collegamento diretto caduto: nuova offerta se il telefono è ancora nella stanza
@@ -139,6 +139,7 @@ function startLink(s){
 
 // ── messaggi dal telefono ──
 function onPeer(s, text){
+  s.lastMsgAt = now();
   s.health.message(now());
   const r = parsePeerMessage(text);
   if (!r.ok || r.unknown) return;
@@ -172,21 +173,32 @@ function onFrame(s, data){
   const r = decodeFrame(data);
   if (!r.ok) return;
   const t = now(), f = r.frame;
+  s.lastMsgAt = t;
   s.health.frame(t, f.seq);
   // orologio del telefono tornato indietro (pagina ricaricata senza nuovo collegamento): si riparte
   if (s.frames.length && f.t < s.frames[s.frames.length - 1].t - 1000) s.frames = [];
   s.frames.push(f);
   while (s.frames.length && (f.t - s.frames[0].t > 4000 || s.frames.length > 600)) s.frames.shift();
   const local = s.clock.toLocal(f.t);
-  if (local != null){ s.lat.push(t - local); if (s.lat.length > 240) s.lat.shift(); }
+  if (local != null){ s.lat.push(t - local); if (s.lat.length > 120) s.lat.shift(); }   // ultimi ~2 s
 }
 
 // ── battito: orologio, salute, percorso ──
+// collegamento diretto «muto»: aperto per WebRTC ma senza nulla dal telefono, che non si è dichiarato nascosto.
+// Succede quando la rete del telefono cambia (Wi-Fi spenta e riaccesa): ICE se ne accorge solo dopo ~30 s. Si rifà
+// l'offerta subito (prova L2 del 29/11: 0 Hz ricevuti mentre il telefono si credeva collegato).
+const MUTE_MS = 2500;
 setInterval(() => {
   const t = now();
   for (const s of seats.values()){
     if (s.rtc?.open) s.rtc.sendCtl({ t: 'ping', id: ++s.pingId, a: t });
-    s.session.observe(s.health.status(t));
+    const h = s.health.status(t);
+    s.session.observe(h);
+    if (s.rtc?.open && s.sigLive && h.visible && s.lastMsgAt != null && t - s.lastMsgAt > MUTE_MS && t - s.openedAt > MUTE_MS){
+      s.linkError = 'collegamento diretto muto: lo rifaccio';
+      s.mutes = (s.mutes || 0) + 1;
+      startLink(s);
+    }
   }
 }, 1000);
 setInterval(async () => { for (const s of seats.values()) s.path = s.rtc?.open ? await s.rtc.path() : null; renderSeats(); }, 1000);
@@ -213,7 +225,7 @@ function renderSeats(){
         <dt>Assi</dt><dd>${c.axisOrder ? `ordine ${esc(c.axisOrder)}, segno ${c.accSign > 0 ? '+' : '−'}` : 'non verificati'}</dd>
         <dt>Rete</dt><dd>${s.rtc?.open ? `${pathName(s.path?.local)}${s.path?.rttMs != null ? ` · ${s.path.rttMs} ms` : ''}` : esc(s.linkError || 'collegamento in corso')}</dd>
         <dt>Campione → schermo</dt><dd>${lat50 != null ? `p50 ${lat50.toFixed(0)} ms · p90 ${lat90.toFixed(0)} ms` : '—'}${rtt ? ` · giro ${rtt.min.toFixed(0)} ms` : ''}</dd>
-        <dt>Stato</dt><dd>${h.visible ? '' : 'schermo del telefono spento · '}${h.healthy ? 'dati regolari' : 'dati fermi'}</dd>
+        <dt>Stato</dt><dd>${h.visible ? '' : 'schermo del telefono spento · '}${h.healthy ? 'dati regolari' : s.lastMsgAt != null ? `nessun dato da ${((t - s.lastMsgAt)/1000).toFixed(1)} s` : 'dati fermi'}${s.mutes ? ` · collegamento rifatto ${s.mutes} volte` : ''}</dd>
       </dl></div>`;
   }).join('');
   if ($('seat-list').innerHTML !== html) $('seat-list').innerHTML = html;

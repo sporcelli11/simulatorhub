@@ -162,6 +162,9 @@ test('WebRTC: canale veloce saturo → campione scartato; niente invii prima del
   assert.equal(screen.sendFast(new ArrayBuffer(52)), false);
   fast.bufferedAmount = 0;
   assert.equal(screen.sendFast(new ArrayBuffer(52)), true);
+  fast.bufferedAmount = 2100;                 // poco più di 2 KB in coda (~0,7 s di campioni): si scarta, non si accoda
+  assert.equal(screen.sendFast(new ArrayBuffer(52)), false);
+  fast.bufferedAmount = 0;
   screen.close();
   screen.close();
   assert.deepEqual(closes, ['chiuso']);      // chiusura voluta: un solo avviso, con il motivo giusto

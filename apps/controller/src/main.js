@@ -205,7 +205,7 @@ function newLink(lid){
     offerer: false,
     lid,
     sendSignal: data => state.sig?.send({ t: 'sig', data }),
-    onOpen: () => { banner(''); sendHello(); if (state.calDone) sendCalDone(); },
+    onOpen: () => { banner(''); state.lastPingAt = performance.now(); sendHello(); if (state.calDone) sendCalDone(); },
     onClose: () => { if (state.rtc !== link) return; state.welcomed = false; if (!document.hidden) banner('Collegamento con lo schermo perso: riprovo…'); renderInfo(); },
     onFail: () => { if (state.rtc !== link) return; state.welcomed = false; banner('Collegamento diretto non riuscito: lo schermo riprova…'); },
     onCtl: onPeer,
@@ -236,6 +236,7 @@ function onPeer(text){
       fail('Pagina da aggiornare', ERR.versione);
       break;
     case 'ping':
+      state.lastPingAt = performance.now();
       state.rtc?.sendCtl({ t: 'pong', id: m.id, a: m.a, b: performance.now() });
       break;
     case 'fb':
@@ -244,6 +245,14 @@ function onPeer(text){
       break;
   }
 }
+
+// rete tornata (Wi-Fi riaccesa, cambio di rete): si riprova subito con il server
+window.addEventListener('online', () => state.sig?.kick());
+// lo schermo manda un ping al secondo: se non arriva niente da 4 s il collegamento diretto è muto (lo schermo lo rifà)
+setInterval(() => {
+  if (state.welcomed && state.rtc?.open && !document.hidden && state.lastPingAt && performance.now() - state.lastPingAt > 4000)
+    banner('Collegamento con lo schermo instabile: lo sto rifacendo…');
+}, 1000);
 
 // ── pagina nascosta e ritorno ──
 document.addEventListener('visibilitychange', () => {
