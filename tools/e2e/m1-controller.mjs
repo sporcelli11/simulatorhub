@@ -53,7 +53,7 @@ const browser = await chromium.launch({ args: ['--disable-features=WebRtcHideLoc
 let ok = false;
 try {
   if (SHOTS) await mkdir(SHOTS, { recursive: true });
-  const screenCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const screenCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   const screen = await screenCtx.newPage();
   screen.on('pageerror', e => console.error('errore nello schermo:', e.message));
   await screen.goto(srv.url + '/');
@@ -93,7 +93,7 @@ try {
   assert.ok(info.peaks.length >= 1);
   assert.equal(info.caps.axisOrder, 'xyz');
   step(`schermo: ${info.hz.toFixed(1)} Hz ricevuti, picchi dal telefono ${info.peaks.join(', ')} °/s, percorso ${info.path?.local ?? '—'}, giro ${info.rtt?.min?.toFixed(1)} ms`);
-  if (SHOTS){ await screen.screenshot({ path: `${SHOTS}/schermo-collegato.png` }); await phone.screenshot({ path: `${SHOTS}/telefono-pronto.png` }); }
+  if (SHOTS){ await screen.waitForTimeout(700); await screen.screenshot({ path: `${SHOTS}/schermo-collegato.png`, fullPage: true }); await phone.screenshot({ path: `${SHOTS}/telefono-pronto.png` }); }
 
   // schermo del telefono spento e riacceso
   await phone.evaluate(setHidden, true);
