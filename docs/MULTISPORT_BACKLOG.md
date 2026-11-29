@@ -30,8 +30,12 @@ Abbreviazioni dei moduli: `PLT` = `packages/platform/src/`, `PRO` = `packages/pr
 | MS-P3-03 | fatto in parte: posti p1…p4, ripresa con chiave, stanza dello schermo conservata nella scheda | L1 |
 | MS-W-02 | fatto | L1 |
 | MS-P3-04 | base: curve dei tre assi, candidati con motivi, frequenza, latenza, percorso | L1 |
-| MS-W-03, MS-N-03 | configurazione pronta (`wrangler.jsonc`, `docs/PUBBLICAZIONE.md`); deploy da fare con l'account dell'utente | — |
-| MS-V-01 | scaletta pronta (`docs/PUBBLICAZIONE.md` §2) | in attesa |
+| MS-V-01 | fatto: due prove sul telefono dell'utente (29/11) | L2 |
+| MS-W-03, MS-N-03 (aggiornamento) | sito pubblicato su Cloudflare, aggiornato da GitHub a ogni push | L2 |
+| MS-P3-05 | fatto: registrazione con consenso sullo schermo, file JSON Lines scaricato dall'utente (`packages/platform/src/recording.js`) | L1 |
+| MS-P3-06 | fatto da riga di comando (`tools/lab/analizza.mjs`): rigioca, misura per gesto, confronta parametri; interfaccia nel browser da fare | L0 |
+| MS-P3-08 | fatto: laboratorio sullo schermo con 5 piani (4 giochi + movimenti normali), segnale «ORA!» con suono e sul telefono | L1 |
+| MS-P3-11 | in attesa: le registrazioni le fa l'utente quando ha tempo (`docs/PUBBLICAZIONE.md` §3) | — |
 
 ## M1 · «Il controller parla» (prima prova insieme a casa)
 

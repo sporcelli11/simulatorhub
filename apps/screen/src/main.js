@@ -12,6 +12,7 @@ import { createRtcLink } from '../../../packages/net/src/rtc-link.js';
 import { createClock } from '../../../packages/net/src/clock.js';
 import { createLinkHealth } from '../../../packages/net/src/health.js';
 import { createControllerSession } from '../../../packages/platform/src/controller-session.js';
+import { createLab } from './lab.js';
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -165,6 +166,7 @@ function onPeer(s, text){
     case 'gc':
       if (!s.fresh(m.n)) return;
       s.cands = [{ ...m.c, at: t }, ...s.cands].slice(0, 30);
+      if (app.recorder?.seat === s.id){ app.recorder.rec.cand(m.c, t); if (m.c.phase === 'peak') app.recorder.onPeak(m.c); }
       break;
     case 'pong': s.clock.add({ a: m.a, b: m.b, c: t }); break;
     case 'vis': s.health.visibility(m.on); break;
@@ -175,6 +177,7 @@ function onFrame(s, data){
   if (!r.ok) return;
   const t = now(), f = r.frame;
   s.lastMsgAt = t;
+  if (app.recorder?.seat === s.id) app.recorder.rec.frame(f, t);
   s.health.frame(t, f.seq);
   // orologio del telefono tornato indietro (pagina ricaricata senza nuovo collegamento): si riparte
   if (s.frames.length && f.t < s.frames[s.frames.length - 1].t - 1000) s.frames = [];
@@ -224,7 +227,7 @@ function renderSeats(){
   const html = [...seats.values()].map(s => {
     const t = now(), st = s.session.state, rate = s.health.rate(t), h = s.health.status(t);
     const c = s.caps || {}, lat50 = q(s.lat, .5), lat90 = q(s.lat, .9), rtt = s.clock.stats();
-    return `<div class="seat" data-seat="${s.id}" data-state="${st}">
+    return `<div class="seat${app.focus === s.id ? ' focus' : ''}" data-seat="${s.id}" data-state="${st}" title="Mostra questo telefono">
       <h3>Giocatore ${s.id.slice(1)} <span class="state ${st}">${STATE_IT[st] || st}</span></h3>
       <dl class="kv small">
         <dt>Telefono</dt><dd>${esc(c.platform || '—')} · ${esc(c.browser || '—')}</dd>
@@ -244,6 +247,9 @@ function renderSeats(){
     : `<li>${esc(c.kind)} · picco ${num(c.data.peakDps)} °/s · ${num(c.data.angleDeg)}° · ${num(c.data.durMs)} ms</li>`).join('');
   if ($('cands').innerHTML !== items) $('cands').innerHTML = items;
 }
+
+// clic su un giocatore: le curve, i gesti e il laboratorio seguono quel telefono
+$('seat-list').addEventListener('click', e => { const id = e.target.closest('.seat')?.dataset.seat; if (id && seats.has(id)) app.focus = id; renderSeats(); });
 
 const canvas = $('plot'), ctx = canvas.getContext('2d');
 const COLORS = ['#d1495b', '#2e86ab', '#e0a100'];
@@ -268,3 +274,6 @@ function draw(){
 }
 requestAnimationFrame(draw);
 setInterval(renderSeats, 500);
+
+// ── laboratorio delle registrazioni ──
+createLab({ $, app, now, sendFb: (s, kind, code, text, haptic = []) => s.rtc?.sendCtl({ t: 'fb', kind, code, text: text.slice(0, 80), haptic }) });

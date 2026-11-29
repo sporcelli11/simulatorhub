@@ -26,3 +26,15 @@ canvas { width: 100%; height: auto; background: var(--bg); border-radius: 10px; 
 .cands .cancel { color: var(--muted); }
 .pair.compact .qr { width: 150px; padding: 8px; }
 .pair.compact .steps { display: none; }
+.lab { grid-column: 1 / -1; }
+.plans { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 10px; }
+.plan { display: inline-flex; gap: 6px; align-items: center; }
+.consent { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 12px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.run { text-align: center; padding: 16px 0; }
+.say { font-size: clamp(1.4rem, 3vw, 2.4rem); font-weight: 700; margin: 0; }
+.cue { font-size: clamp(2.2rem, 7vw, 5rem); font-weight: 800; min-height: 1.3em; margin: 8px 0; }
+.cue.go { color: var(--accent); }
+.cue.wait { color: var(--muted); font-size: clamp(1.2rem, 3vw, 2rem); }
+.seat { cursor: pointer; border-radius: 10px; padding-left: 10px; padding-right: 10px; margin: 0 -10px; }
+.seat.focus { background: var(--bg); }

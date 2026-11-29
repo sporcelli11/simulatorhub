@@ -68,3 +68,29 @@ Serve: il computer e il Samsung Galaxy S24 Ultra sulla **stessa Wi-Fi**, 15 minu
 | 10 | (facoltativo) Ripeti dal punto 2 con il telefono su rete mobile | si collega «attraverso il router» o non si collega | il risultato |
 
 L'agente registra gli esiti in `docs/VALIDAZIONE.md` (livello L2) con i numeri e i problemi trovati.
+
+## 3. Registrazioni dei gesti (milestone M3, quando c'è tempo)
+
+Servono a misurare quanto bene la piattaforma riconosce i gesti chiave dei quattro giochi, e quindi a scegliere il
+primo gioco con i numeri (decisione E6). Ogni sessione dura pochi minuti.
+
+1. Collega il telefono come al solito, fino a «pronto».
+2. In fondo allo schermo, **Laboratorio: registra i gesti**: scegli il gioco, leggi presa e spazio, metti la spunta del
+   consenso e premi **Inizia la registrazione**.
+3. Per ogni gesto lo schermo scrive che cosa fare, conta «Preparati…» e poi **ORA!** con un suono; lo stesso testo
+   compare sul telefono. 10 ripetizioni per gesto; «Ferma dopo questo gesto» interrompe.
+4. Alla fine compare il riepilogo (riconosciuti, doppi, tempo di reazione) e **Scarica il file**: un file
+   `simulatorhub-<gioco>-<data>.jsonl` nella cartella dei download. Nessun dato personale, nulla va a un server.
+5. Manda i file all'agente (allegati nella chat). Ordine consigliato: tennis tavolo, pickleball, golf, bowling,
+   «movimenti normali» (30 secondi senza colpi, per contare i falsi positivi).
+
+Analisi (agente):
+
+```bash
+node tools/lab/analizza.mjs simulatorhub-table-tennis-2026-11-29.jsonl
+```
+
+```bash
+node tools/lab/analizza.mjs simulatorhub-table-tennis-2026-11-29.jsonl --confronta=minPeak=200,on=120
+```
+

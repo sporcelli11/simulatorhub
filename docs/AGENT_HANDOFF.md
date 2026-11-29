@@ -101,8 +101,11 @@ le primitive `orientation-hold`,
 1. Sito pubblicato e verificato con telefoni simulati: `https://simulatorhub.s-porcelli.workers.dev` (29/11).
 2. Prima prova insieme a casa con il telefono dell'utente (MS-V-01, scaletta in `docs/PUBBLICAZIONE.md` §2); esiti in
    `docs/VALIDAZIONE.md`.
-3. Con i risultati: correzioni, poi TURN e ripiego (MS-N-04, MS-N-05), codice breve da digitare, CI (MS-I-04); poi M3
-   (registrazioni etichettate).
+3. M3: il laboratorio delle registrazioni è pronto (`docs/PUBBLICAZIONE.md` §3); l'utente registra quando ha tempo e
+   manda i file; l'agente li analizza con `tools/lab/analizza.mjs` e propone il primo gioco (MS-P3-13).
+4. Intanto, senza l'utente: primitive `pendulum`, `release`, `orientation-hold`, `swing-sequence` (MS-P2-03…07) per
+   analizzare anche golf e bowling; poi TURN e ripiego (MS-N-04, MS-N-05, servono una chiave TURN dell'utente), codice
+   breve da digitare, CI (MS-I-04).
 
 ## 8. Aree di scrittura
 
@@ -131,3 +134,4 @@ la versione se accetta.
 | 29/11/2026 | Pubblicazione su Cloudflare (stesso account del tennis, Worker separato `simulatorhub`, Workers Builds da GitHub); primo deploy fallito per `dist` mancante, corretto con `prepare`; `ws` aggiornato (avviso di sicurezza); prova nel browser contro il sito pubblicato | vedi `git log` | `npm test` 109/109 · `BASE=… npm run e2e` OK |
 | 29/11/2026 | **Prima prova L2** con il telefono dell'utente: funziona (assi x,y,z/+, 60 Hz, rete locale 27 ms, gesti); dopo lo stacco della Wi-Fi campioni in ritardo di 7–8 s e 0 Hz: coda del canale veloce ridotta a 2 KB, collegamento muto rifatto dallo schermo, prova nuova nel browser | vedi `git log` | `npm test` 109/109 · `npm run e2e` OK |
 | 29/11/2026 | Seconda prova L2: ripresa dopo lo stacco della Wi-Fi verificata (62,7 Hz, p50 13 ms, p90 63 ms); avanzamento della calibrazione mostrato sullo schermo | vedi `git log` | `npm test` 109/109 · `npm run e2e` OK |
+| 29/11/2026 | Laboratorio delle registrazioni (M3): formato JSON Lines con consenso, 5 piani, segnale «ORA!» su schermo e telefono, riepilogo e file da scaricare; analisi da riga di comando; scelta del telefono con un clic | vedi `git log` | `npm test` 112/112 · `npm run e2e` OK |

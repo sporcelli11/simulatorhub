@@ -39,6 +39,26 @@
       <h3>Gesti riconosciuti sul telefono</h3>
       <ol id="cands" class="cands small"></ol>
     </section>
+    <section class="card lab">
+      <h2>Laboratorio: registra i gesti</h2>
+      <p class="muted small">Lo schermo ti chiede gesti noti e registra i movimenti del telefono in un file che scarichi tu.
+        Nessun dato personale; nulla viene inviato a un server. Usa il laccio da polso.</p>
+      <div id="lab-plans" class="plans"></div>
+      <p id="lab-info" class="small"></p>
+      <label class="consent small"><input type="checkbox" id="lab-consent"> Acconsento a registrare i movimenti del telefono in un file che scarico io.</label>
+      <div class="row"><button id="lab-start" class="btn" type="button" disabled>Inizia la registrazione</button> <span id="lab-hint" class="muted small"></span></div>
+      <div id="lab-run" class="run" hidden>
+        <p id="lab-say" class="say"></p>
+        <p id="lab-count" class="muted"></p>
+        <p id="lab-cue" class="cue" aria-live="assertive"></p>
+        <button id="lab-stop" class="btn secondary" type="button">Ferma dopo questo gesto</button>
+      </div>
+      <div id="lab-result" hidden>
+        <h3>Riepilogo</h3>
+        <ul id="lab-summary" class="small"></ul>
+        <div class="row"><button id="lab-download" class="btn" type="button">Scarica il file</button> <span id="lab-file" class="muted small"></span></div>
+      </div>
+    </section>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>

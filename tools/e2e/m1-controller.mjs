@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { simulate, rng, gauss } from '../../test/helpers/sim.mjs';
 import { deviceToGyro, unit } from '../../packages/platform/src/motion-frames.js';
+import { parseRecording } from '../../packages/platform/src/recording.js';
+import { readFile } from 'node:fs/promises';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -64,7 +66,7 @@ try {
   const screenCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   const screen = await screenCtx.newPage();
   screen.on('pageerror', e => console.error('errore nello schermo:', e.message));
-  await screen.goto(srv.url + '/');
+  await screen.goto(srv.url + '/?labfast');
   await screen.waitForSelector('#qr[data-url]');
   const qrUrl = await screen.getAttribute('#qr', 'data-url');
   assert.match(qrUrl, /\/controller\/#s=[\w-]{22}&k=[\w-]{22}$/);
@@ -155,6 +157,24 @@ try {
   await phone4.waitForSelector('#v-ready:not([hidden])', { timeout: 8000 });
   assert.match(await phone4.textContent('#warn'), /giroscopio/);
   step('telefono senza giroscopio: avviso chiaro e calibrazione chiusa come «assi non verificati»');
+
+  // laboratorio: senza consenso non parte; con il consenso chiede i gesti, registra e dà il file da scaricare
+  await screen.evaluate(() => { window.__simhubScreen.focus = 'p1'; });
+  await screen.waitForSelector('.seat[data-seat="p1"][data-state="ready"]');
+  assert.equal(await screen.isDisabled('#lab-start'), true);
+  await screen.check('#lab-consent');
+  await screen.waitForFunction(() => !document.getElementById('lab-start').disabled);
+  await screen.click('#lab-start');
+  await phone.waitForFunction(() => /ORA!/.test(document.getElementById('fb').textContent), null, { timeout: 10000 });
+  await screen.waitForSelector('#lab-result:not([hidden])', { timeout: 40000 });
+  const [dl] = await Promise.all([screen.waitForEvent('download'), screen.click('#lab-download')]);
+  const rec = parseRecording(await readFile(await dl.path(), 'utf8'));
+  assert.equal(rec.meta.plan.game, 'table-tennis');
+  assert.equal(rec.labels.length, 4);
+  assert.ok(rec.frames.length > 300, `campioni ${rec.frames.length}`);
+  assert.match(dl.suggestedFilename(), /^simulatorhub-table-tennis-\d{4}-\d{2}-\d{2}\.jsonl$/);
+  if (SHOTS) await screen.screenshot({ path: `${SHOTS}/schermo-laboratorio.png`, fullPage: true });
+  step(`laboratorio: consenso obbligatorio, istruzioni anche sul telefono, file ${dl.suggestedFilename()} con ${rec.frames.length} campioni e ${rec.labels.length} etichette`);
 
   // il QR vecchio (già usato) non fa entrare
   const phone3 = await (await browser.newContext({ ...devices['Pixel 7'], permissions: SENSORS })).newPage();
