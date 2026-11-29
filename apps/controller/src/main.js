@@ -127,7 +127,14 @@ function tickCalibration(){
     $('cal-text').textContent = 'Inclinalo avanti, indietro e di lato, lentamente, per 2–3 secondi.';
     $('cal-bar').style.width = `${Math.round(50 + 50*Math.min(1, (r.scores.steps || 0)/AXIS_DETECT_DEFAULTS.needSteps))}%`;
   }
-  $('cal-step').textContent = elapsed > 15000 ? 'Non riesco a riconoscere gli assi. Riprova più lentamente, oppure continua: lo schermo mostrerà «assi non verificati».' : '';
+  const sc = r.scores, f = x => (x == null ? '—' : `${String(x).replace('.', ',')}°`);
+  const diag = `posa ${r.sign == null ? 'no' : 'sì'} · rotazione ${sc.steps}/${AXIS_DETECT_DEFAULTS.needSteps} · x,y,z ${f(sc.xyz)} · z,x,y ${f(sc.zxy)}`;
+  $('cal-step').textContent = (elapsed > 15000 ? 'Non riesco a riconoscere gli assi. Riprova più lentamente, oppure continua: lo schermo mostrerà «assi non verificati». ' : '') + diag;
+  // avanzamento allo schermo ogni ~0,5 s: si vede da lontano dove si ferma la calibrazione (prova L2 del 29/11)
+  if (state.rtc?.open && performance.now() - (state.calSentAt || 0) > 500){
+    state.calSentAt = performance.now();
+    state.rtc.sendCtl({ t: 'cal', step: 'progress', data: { need: r.need, sign: r.sign, steps: sc.steps, xyz: sc.xyz, zxy: sc.zxy, ms: Math.round(elapsed) } });
+  }
   if (elapsed > 15000 && !$('cal-skip')){
     const b = document.createElement('button');
     b.id = 'cal-skip'; b.className = 'btn secondary wide'; b.type = 'button'; b.textContent = 'Continua senza';

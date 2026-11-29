@@ -158,7 +158,8 @@ function onPeer(s, text){
       break;
     }
     case 'cal':
-      s.cal = m.data;
+      if (m.step === 'progress'){ s.calProgress = m.data; break; }
+      s.cal = m.data; s.calProgress = null;
       if (m.step === 'done' && s.session.state === 'calibrating') s.session.send('calibrated', { t, reason: m.data.order ? 'assi rilevati' : 'assi non verificati' });
       break;
     case 'gc':
@@ -206,6 +207,12 @@ setInterval(async () => { for (const s of seats.values()) s.path = s.rtc?.open ?
 // ── disegno ──
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d) : '—');
+// avanzamento della calibrazione mandato dal telefono: che cosa manca e quanto sono lontani i due ordini degli assi
+const calText = p => {
+  const need = p.need === 'posa' ? 'serve la posa ferma (telefono dritto)' : p.need === 'rotazione' ? 'serve una rotazione lenta' : 'quasi fatto';
+  const deg = x => (Number.isFinite(x) ? `${x.toFixed(1)}°` : '—');
+  return `${need} · ${num(p.ms/1000)} s · passi ${num(p.steps)} · x,y,z ${deg(p.xyz)} · z,x,y ${deg(p.zxy)}`;
+};
 const q = (a, p) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(p*(b.length - 1) + .5))]; };
 const pathName = t => ({ host: 'rete locale', srflx: 'attraverso il router', prflx: 'attraverso il router', relay: 'server TURN' }[t] || '—');
 const STATE_IT = { unpaired: 'non abbinato', pairing: 'abbinamento', connected: 'collegato', calibrating: 'calibrazione', ready: 'pronto',
@@ -223,6 +230,7 @@ function renderSeats(){
         <dt>Telefono</dt><dd>${esc(c.platform || '—')} · ${esc(c.browser || '—')}</dd>
         <dt>Sensori</dt><dd>${c.hz ? `${num(c.hz, 1)} Hz sul telefono` : '—'} · ricevuti ${rate.hz.toFixed(1)} Hz${rate.lost ? ` · persi ${rate.lost}` : ''}</dd>
         <dt>Assi</dt><dd>${c.axisOrder ? `ordine ${esc(c.axisOrder)}, segno ${c.accSign > 0 ? '+' : '−'}` : 'non verificati'}</dd>
+        ${st === 'calibrating' && s.calProgress ? `<dt>Calibrazione</dt><dd>${calText(s.calProgress)}</dd>` : ''}
         <dt>Rete</dt><dd>${s.rtc?.open ? `${pathName(s.path?.local)}${s.path?.rttMs != null ? ` · ${s.path.rttMs} ms` : ''}` : esc(s.linkError || 'collegamento in corso')}</dd>
         <dt>Campione → schermo</dt><dd>${lat50 != null ? `p50 ${lat50.toFixed(0)} ms · p90 ${lat90.toFixed(0)} ms` : '—'}${rtt ? ` · giro ${rtt.min.toFixed(0)} ms` : ''}</dd>
         <dt>Stato</dt><dd>${h.visible ? '' : 'schermo del telefono spento · '}${h.healthy ? 'dati regolari' : s.lastMsgAt != null ? `nessun dato da ${((t - s.lastMsgAt)/1000).toFixed(1)} s` : 'dati fermi'}${s.mutes ? ` · collegamento rifatto ${s.mutes} volte` : ''}</dd>
