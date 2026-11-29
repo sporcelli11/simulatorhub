@@ -1,0 +1,62 @@
+# SimulatorHub
+
+Piattaforma **web** di giochi sportivi in cui lo **smartphone è il controller di movimento**. Si gioca da casa: il
+computer (anche collegato alla TV) apre il sito, il telefono inquadra un QR e, dal browser, diventa racchetta, pala,
+mazza o braccio del bowling. Niente da installare, nessuna app, nessun account per giocare.
+
+Primi giochi in progetto: **tennis tavolo, pickleball, golf, bowling**. Il primo da sviluppare si sceglie con i dati
+delle prove sul telefono (`docs/SPORTS_COMPARISON.md` §4.1).
+
+## Stato (29/11/2026)
+
+| Parte | Stato | Validazione |
+|---|---|---|
+| Base comune del movimento (`packages/platform/`): contratti, riferimenti e assi, 3 primitive, sessione del controller, parametri a strati, replay | scritta e provata (55 prove, dati veri Android come riferimento) | L0 |
+| Pagina del controller, schermo, segnalazione e collegamento WebRTC | progetto (`docs/MULTISPORT_ARCHITECTURE.md`) | — |
+| Giochi | progetto (`docs/*_GAME_DESIGN.md`) | — |
+
+Livelli di validazione: L0 prove automatiche · L1 browser in sviluppo · L2 Android dell'utente a casa · L3 altri
+Android · L4 iPhone (in attesa di un dispositivo) · L5 altre persone. Dettaglio e diario in `docs/VALIDAZIONE.md`.
+**Niente è considerato validato perché funziona in sviluppo.**
+
+## Come provare
+
+Serve Node.js 22 o successivo; nessuna dipendenza da installare per ora.
+
+```bash
+npm test
+```
+
+```bash
+npm run check
+```
+
+`npm test` esegue le prove della piattaforma; `npm run check` aggiunge il controllo di sintassi dei moduli.
+
+## Struttura
+
+```text
+packages/platform/   base comune (moduli puri, senza DOM)    → README del pacchetto
+test/                prove e dati veri di riferimento
+docs/                progetto, decisioni, validazione, giochi → docs/README.md
+```
+
+In arrivo (milestone M1, `docs/MULTISPORT_ROADMAP.md`): `packages/protocol`, `packages/net`, `apps/controller`,
+`apps/screen`, `services/signal`.
+
+## Principi
+
+- Il telefono decide, lo schermo mostra: i gesti si riconoscono sul telefono con tutti i campioni a 60 Hz.
+- Nessuna supposizione sui dispositivi: ordine degli assi e segno si rilevano dai dati; iPhone progettato dalle
+  specifiche e dichiarato «in prova» finché non è verificato.
+- Sicurezza d'uso: laccio da polso sempre raccomandato con un avviso chiaro, mai un blocco; nessun gioco chiede di
+  lanciare il telefono.
+- Privacy: nessun dato personale per giocare; telemetria anonima e solo con consenso.
+
+Per chi sviluppa (persone o agenti): `CLAUDE.md` e `docs/AGENT_HANDOFF.md`.
+
+## Rapporto con il simulatore di tennis
+
+SimulatorHub è un progetto **indipendente** dal simulatore di tennis NATPF (`sporcellifitp/fitp-simulator`, prodotto per
+la fiera): non ne importa codice e non lo modifica. Da quel progetto vengono solo lezioni, misure e alcuni campioni veri
+dei sensori, riscritti qui con la provenienza (`docs/MULTISPORT_AUDIT.md`).

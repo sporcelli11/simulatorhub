@@ -1,0 +1,39 @@
+# Decisioni dell'utente · SimulatorHub
+
+Registro delle decisioni di prodotto che vincolano architettura e sviluppo. Si aggiunge in fondo, non si riscrive. Ogni
+voce dice data, decisione, motivo e conseguenze pratiche.
+
+## 29/11/2026 · Nascita di SimulatorHub e nuova visione
+
+| # | Decisione | Conseguenze pratiche |
+|---|---|---|
+| D1 | **Progetto separato.** SimulatorHub (`sporcellifitp/simulatorhub`) è il riferimento esclusivo. Il simulatore di tennis della fiera (`sporcellifitp/fitp-simulator`) non si tocca e non si unisce | nessun codice importato dal tennis; il tennis resta una **fonte di lezioni** in sola lettura (`docs/riferimenti/audit-simulatore-tennis/`); dati e idee riprese si riscrivono qui con la provenienza |
+| D2 | **Piattaforma web online, aperta a tutti, multi-gioco, per uso domestico.** Niente eseguibile, niente installazione locale, niente infrastruttura di fiera | due pagine web: lo **schermo** (browser del computer, anche collegato alla TV) e il **controller** (browser dello smartphone); servizio online di segnalazione per collegarle; giochi caricati su richiesta; scelte orientate a prestazioni, compatibilità tra dispositivi, semplicità d'accesso e affidabilità |
+| D3 | **Laccio da polso: obbligatorio come indicazione di sicurezza, mai come blocco tecnico** per il gioco online | avviso chiaro all'inizio della sessione (e prima dei giochi con swing ampi: golf, bowling) con la raccomandazione e il pulsante per continuare; nessuna funzione si disattiva senza laccio; la modalità immersiva del golf resta dietro una **presa d'atto dello spazio libero** (anche questa con «Continua», non un blocco) |
+| D4 | **iPhone**: nessun dispositivo disponibile per le prove | si progetta per iOS secondo specifiche e documentazione ufficiale; ogni punto non verificabile è marcato «DA VERIFICARE SU IPHONE (L4)» in `docs/VALIDAZIONE.md`; ordine degli assi e segni del sensore si rilevano dai dati all'avvio, mai per supposizione |
+| D5 | **Niente app Android dedicata.** Tutto accessibile dal browser | 60 Hz su tutti i browser (tetto di Chrome, Safari e Firefox): progettazione dei gesti a 60 Hz; un'app nativa si considera **solo** se una misura dimostra un limite reale del web per prestazioni, latenza o affidabilità (porta di decisione qui sotto) |
+| D6 | **Test e validazione insieme, progressivi.** Nulla è validato perché funziona in sviluppo | livelli L0–L5 in `docs/VALIDAZIONE.md`; ogni funzione e ogni criterio di accettazione dichiarano il livello raggiunto; problemi trovati e aspetti da validare sempre scritti |
+| D7 | **Niente funzioni di fiera o stand** (postazioni fisiche, multi-stand, schermi condivisi, ledwall, gestione visitatori, LAN dedicata) | escluse da architettura, roadmap e backlog; potranno essere valutate in futuro senza condizionare la piattaforma online |
+| D8 | Lingua: documenti e interfaccia in italiano | inglese da aggiungere in seguito (traduttore con dizionari per gioco) |
+
+### Porta di decisione per un'app nativa (D5)
+
+Si apre una valutazione di app nativa solo se, con misure al livello L2 o superiore, vale almeno una di queste condizioni
+e nessuna soluzione web la risolve:
+1. un gesto chiave di uno sport non raggiunge la precisione minima fissata nella sua baseline a 60 Hz (es. ripetibilità
+   dello swing del golf, colpi corti del tennis tavolo);
+2. la latenza fine a fine misurata in casa resta oltre il limite dello sport anche sul percorso diretto in rete locale;
+3. l'affidabilità della sessione (cadute, sensori fermi) resta sotto la soglia della baseline per cause del browser.
+La decisione si documenta qui con i numeri.
+
+## Decisioni ereditate dal lavoro precedente (ancora valide)
+
+| # | Decisione | Origine |
+|---|---|---|
+| E1 | Confine tra piattaforma e giochi sulle **primitive di movimento**: la piattaforma riconosce picchi, pause, inversioni, pendoli…; ogni gioco li interpreta | progetto del 29/11 |
+| E2 | Ogni primitiva che decide un'azione gira **sul telefono**; il flusso dei campioni serve a presentazione, debug, registrazione e replay | lezione del tennis: niente dipendenza dalla perdita di pacchetti |
+| E3 | Riferimento del giocatore destra, alto, indietro (avanti = −z); mondi dei giochi destrorsi | revisione indipendente del 29/11 |
+| E4 | Parametri a strati `defaults < sport < device < player < player.sports < difficulty < session` | revisione indipendente del 29/11 |
+| E5 | Nessuna taratura senza campioni grezzi veri; i dati sintetici da soli non bastano | lezione del tennis (assi sbagliati scoperti dopo un mese) |
+| E6 | Il primo gioco da sviluppare si sceglie con i dati delle prove con il telefono dell'utente | richiesta del progetto multisport |
+| E7 | **Da confermare con l'utente**: voce del gioco in inglese (testi a schermo in italiano) e niente clip video generate per mostrare i gesti (foto vere e animazione 3D verificata) | preferenze dell'utente nel progetto del tennis, adottate come punto di partenza nei GDD; non ancora decise per SimulatorHub |

@@ -1,0 +1,109 @@
+# Passaggio di consegne · SimulatorHub
+
+File di ripresa per ogni agente: stato, decisioni, domande aperte, prossimo passo, richieste di contratto, diario. Si
+aggiorna a ogni passo (diario in fondo). Leggere anche `docs/DECISIONI.md` e `docs/VALIDAZIONE.md`.
+
+## 1. Obiettivo
+
+Piattaforma **web** multi-gioco, online, aperta a tutti, per uso **domestico**: il computer (anche collegato alla TV)
+apre il sito, lo smartphone inquadra un QR e diventa il controller di movimento dal browser. Primi giochi: tennis tavolo,
+pickleball, golf, bowling. Priorità: scalabilità, accesso da ovunque, prestazioni, compatibilità tra dispositivi,
+semplicità d'accesso, affidabilità.
+
+## 2. Origine e stato del repository
+
+- Il progetto è nato il 29/11/2026 come studio «multisport» dentro il simulatore di tennis NATPF
+  (`sporcellifitp/fitp-simulator`, branch `claude/vibrant-cerf-nvguw5` di quel repository, commit da `f378272d` a
+  `8aca56fb`: solo file nuovi, mai uniti). Lo stesso giorno l'utente ha chiesto un **repository dedicato e separato**
+  (decisione D1): il lavoro è stato ricopiato qui, reso indipendente e riallineato alla visione web domestica. Il branch
+  nel repository del tennis **non si tocca più**; si può cancellare solo se l'utente lo chiede.
+- Repository: `sporcellifitp/simulatorhub`, vuoto alla creazione. Branch di lavoro: `claude/vibrant-cerf-nvguw5` (primo
+  branch, quindi predefinito su GitHub finché non si crea `main`, MS-D-01).
+- Contenuto: `packages/platform/src/` (6 moduli puri), `test/` (55 prove, dati veri del 28/10 con provenienza), `docs/`
+  (progetto, decisioni, validazione, riferimenti al tennis), `CLAUDE.md`, `AGENTS.md`, `package.json` senza dipendenze.
+
+## 3. File
+
+| Percorso | Che cosa | Origine |
+|---|---|---|
+| `packages/platform/src/motion-frames.js` | riferimenti, assi, mano, quaternioni, filtro d'orientamento, `scoreGyroOrder` | ricopiato dallo studio, provenienza annotata |
+| `packages/platform/src/motion-contracts.js` | contratti v1; tolti gli adattatori dai campioni del tennis (`frameFromTennisSample`, `frameFromSensorPacket`); resta `frameFromRawMotion` | idem |
+| `packages/platform/src/motion-primitives.js` | picco, pausa, inversione | idem |
+| `packages/platform/src/controller-session.js`, `tuning.js`, `replay.js` | sessione, parametri a strati, replay | idem |
+| `test/platform/*.test.mjs`, `test/helpers/sim.mjs` | prove, telefono simulato | idem, senza import dal tennis |
+| `test/fixtures/campioni-reali-2026-10-28.mjs` | campioni veri Android (Chrome) e **riferimento congelato** del rilevatore del tennis (6 colpi, istanti e picchi) | dati del tennis con provenienza |
+| `docs/*.md` | progetto riallineato | riscritti il 29/11 |
+| `docs/riferimenti/audit-simulatore-tennis/A1…A6` | rapporti dell'audit (percorsi = repository del tennis) | copiati in sola lettura |
+
+## 4. Interfacce e prove
+
+API pubbliche (dettaglio nei commenti dei moduli e in `MULTISPORT_ARCHITECTURE.md` §8): `MOTION_CONTRACT_VERSION`,
+`QUALITY`, `FULL_SCALE`, `PRIMITIVES`, `SPORTS`, `makeSensorFrame`, `frameFromRawMotion`, `makeGestureCandidate`,
+`makeSportAction`, `makeControllerFeedback`, `makeCalibrationProfile`, `withSportCalibration`, `sanitizeTelemetry`;
+`gyroToDevice`, `accelToDevice`, `playerBasis`, `toPlayer`, `forHand`, `createOrientationFilter`, `scoreGyroOrder`;
+`createAngularPeakDetector`, `createStillDetector`, `createReversalDetector`, `runDetector`, `runPrimitives`; `createControllerSession`; `resolveTuning`,
+`diffTuning`; `rowsToFrames`, `matchEvents`, `compareConfigs`.
+
+Prove: `npm test` → **55/55** (29/11/2026, Node 22). Livello di tutto il codice: **L0** (`docs/VALIDAZIONE.md`).
+
+## 5. Decisioni
+
+Registro completo in `docs/DECISIONI.md`: D1 progetto separato; D2 web online domestico; D3 laccio raccomandato, mai
+bloccante; D4 iPhone da specifiche, verifica L4 in attesa; D5 niente app nativa salvo porta di decisione; D6
+validazione progressiva insieme; D7 niente funzioni di fiera; D8 italiano. Decisioni tecniche ereditate E1–E6.
+
+Scelte di questo riallineamento (dell'agente, motivate nei documenti):
+- segnalazione propria con stanze (raccomandata l'opzione Cloudflare Workers + Durable Objects, protocollo indipendente
+  dal fornitore) e WebRTC diretto in casa, TURN e ripiego WebSocket (`MULTISPORT_ARCHITECTURE.md` §5);
+- monorepo `packages/` + `apps/screen` + `apps/controller` + `services/signal` (§4);
+- ID del backlog mantenuti dove il task continua, perché i GDD li citano.
+
+## 6. Domande aperte per l'utente (bloccanti)
+
+1. **Hosting e segnalazione** (MS-D-01): fornitore (raccomandato Cloudflare: Pages + Workers + Durable Objects),
+   account, dominio. Nessun costo è stato verificato: va controllato sul piano scelto.
+2. **TURN**: servizio gestito o server proprio; limiti e costi.
+3. **Branch `main`**: crearlo come branch d'integrazione (lo può fare l'agente su richiesta).
+4. **Prese con lo schermo verso il palmo** (tennis tavolo, pickleball): serve una prova di 10 minuti sul telefono
+   dell'utente prima di foto e animazioni (buchi da tocco).
+5. **Privacy**: chi rivede informativa, consenso e regola per i minori prima dell'apertura pubblica (MS-S-01).
+6. **Prove oltre l'utente**: quale altro Android (L3), quando un iPhone (L4), quali persone (L5).
+7. **Preferenze ereditate dal tennis** (E7 di `docs/DECISIONI.md`, non bloccante fino ai giochi): voce in inglese e
+   niente clip video generate per i gesti valgono anche qui?
+
+Domande che si chiudono con i dati (nessuna risposta dell'utente): precisione della faccia nel golf, convenzione del
+tempo nel bowling, indizio primario del lato nel tennis tavolo, ripetibilità dello swing a 60 Hz.
+
+Limitazioni conosciute: nessuna prova su telefono vero in SimulatorHub; nulla oltre L0; le primitive `orientation-hold`,
+`wrist-roll`, `pendulum`, `swing-sequence`, `release`, lineari sono solo specificate; i quattro GDD sono progetti.
+
+## 7. Prossimo passo consigliato
+
+1. L'utente risponde alle domande 1–3 del §6 (le altre possono aspettare).
+2. M1 «Il controller parla» (`MULTISPORT_ROADMAP.md`): MS-W-01 (monorepo e HTTPS in sviluppo), MS-P2-01/02 (protocollo),
+   MS-N-01/02 (segnalazione locale e WebRTC), MS-A-01 (assi e segno), MS-P3-02 (pagina del controller), MS-W-02 (schermo
+   minimo), MS-P3-04 (motion debugger).
+3. MS-V-01: prima prova insieme a casa con il telefono dell'utente; esiti in `docs/VALIDAZIONE.md`.
+
+## 8. Aree di scrittura
+
+`MULTISPORT_ARCHITECTURE.md` §12.1 (orchestratore, A controller e strumenti, N rete, B–E giochi). Al più due agenti di
+sviluppo insieme.
+
+## 9. Richieste di contratto (per gli agenti dei giochi)
+
+Formato: data, agente, contratto, cambiamento chiesto, motivo, prova che lo dimostra. L'orchestratore risponde qui e alza
+la versione se accetta.
+
+| Data | Da | Richiesta | Risposta dell'orchestratore |
+|---|---|---|---|
+| 29/11 | B (tennis tavolo), C (pickleball, R-PB-1) | orientamento al picco nei dati di `angular-peak` (alto del dispositivo al picco e all'inizio, normale dello schermo) | **accettata** come task MS-P2-10 (campi facoltativi in `data`: nessun cambio di versione) |
+| 29/11 | C (pickleball, R-PB-2) | primitiva `orientation-hold` | già prevista: MS-P2-03 |
+| 29/11 | D (golf) | il candidato `swing-sequence` dell'impatto porta in `data` le grandezze calcolate sul telefono (angolo del backswing, ritmo, velocità angolare, rotazione sul manico, saturazione) | **accettata** dentro MS-P2-06 |
+
+## 10. Diario
+
+| Data | Passo | Commit | Prove |
+|---|---|---|---|
+| 29/11/2026 | Studio multisport nel repository del tennis (audit, base comune, documenti, due revisioni indipendenti) | `f378272d`…`8aca56fb` su `fitp-simulator` (branch `claude/vibrant-cerf-nvguw5`, non unito) | 56 prove della base comune |
+| 29/11/2026 | Nascita di SimulatorHub: base comune ricopiata e resa indipendente (niente import dal tennis, riferimento congelato nei dati), documenti riallineati alla piattaforma web domestica (decisioni D1–D8, validazione L0–L5, architettura con segnalazione e WebRTC, backlog per milestone, rischi domestici, prove a casa), quattro GDD riallineati | primo commit di questo repository | `npm test` 55/55 |

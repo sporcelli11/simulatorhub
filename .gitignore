@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+# credenziali e chiavi
+.env
+.env.*
+*.key
+*-key.pem
+.dev.vars

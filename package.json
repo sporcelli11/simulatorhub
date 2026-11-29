@@ -1,0 +1,12 @@
+{
+  "name": "simulatorhub",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Piattaforma web multi-gioco: lo smartphone è il controller di movimento, il browser del computer è lo schermo.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/**/*.test.mjs",
+    "check": "node --test test/**/*.test.mjs && for f in packages/platform/src/*.js; do node --input-type=module --check < \"$f\" || exit 1; done"
+  }
+}
