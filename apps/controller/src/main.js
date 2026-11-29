@@ -3,6 +3,8 @@
 // → campioni a 60 Hz e candidati delle primitive calcolati qui (il telefono decide, lo schermo mostra).
 // docs/MULTISPORT_ARCHITECTURE.md §5, docs/MOTION_CONTROLLER_SPEC.md §1, §4.
 
+import '@fontsource-variable/big-shoulders';
+import '@fontsource-variable/atkinson-hyperlegible-next';
 import { isRoomId, isToken, ERR } from '../../../packages/protocol/src/signal.js';
 import { parsePeerMessage, PEER_VERSION } from '../../../packages/protocol/src/peer.js';
 import { encodeFrame } from '../../../packages/protocol/src/frame.js';
@@ -12,6 +14,7 @@ import { frameFromRawMotion } from '../../../packages/platform/src/motion-contra
 import { createAngularPeakDetector } from '../../../packages/platform/src/motion-primitives.js';
 import { createAxisDetector, AXIS_DETECT_DEFAULTS } from '../../../packages/platform/src/axis-detect.js';
 import { deviceClass } from '../../shared/device.js';
+import { GAME_LOOK } from '../../shared/games.js';
 import { requestMotionPermission, startSensors, createWakeLock, sensorBlockers } from './sensors.js';
 
 const $ = id => document.getElementById(id);
@@ -30,7 +33,7 @@ const wake = createWakeLock();
 const state = {
   sensors: null, sig: null, rtc: null, seat: null, welcomed: false, mode: null,
   axes: { order: null, sign: null, signFrom: null, scores: null }, calibrating: false, detector: null, calStart: 0,
-  seq: 0, gcN: 0, peak: createAngularPeakDetector(), lastPeak: null,
+  seq: 0, gcN: 0, peak: createAngularPeakDetector(), lastPeak: null, recent: [],
 };
 // per le prove nel browser (tools/e2e): stato leggibile, nessun dato personale
 window.__simhubCtl = state;
@@ -87,6 +90,7 @@ function startMotion(){
 }
 function onSample(s){
   if (state.calibrating) state.detector.feed(s);
+  if (s.rot){ state.recent.push({ t: s.t, g: s.rot }); while (state.recent.length && s.t - state.recent[0].t > 3000) state.recent.shift(); }
   if (!s.rot && !s.accG) return;
   const frame = frameFromRawMotion(s, { seq: state.seq++, order: state.axes.order || 'xyz', accSign: state.axes.sign || 1 });
   if (!frame) return;
@@ -246,6 +250,12 @@ function onPeer(text){
       state.lastPingAt = performance.now();
       state.rtc?.sendCtl({ t: 'pong', id: m.id, a: m.a, b: performance.now() });
       break;
+    case 'ph':
+      if (m.game && GAME_LOOK[m.game]){
+        document.documentElement.style.setProperty('--game', GAME_LOOK[m.game].color);
+        $('game-name').textContent = `Campo scelto: ${GAME_LOOK[m.game].name}`;
+      }
+      break;
     case 'fb':
       $('fb').textContent = m.text;
       if (m.haptic.length && typeof navigator.vibrate === 'function') navigator.vibrate(m.haptic);
@@ -281,3 +291,28 @@ async function renderInfo(){
 }
 const pathName = t => ({ host: 'rete locale', srflx: 'attraverso il router', prflx: 'attraverso il router', relay: 'tramite server (TURN)' }[t] || t);
 setInterval(renderInfo, 1000);
+
+// «la tua linea» sul telefono: gli ultimi 3 s di movimento (velocità angolare grezza, l'ordine degli assi qui non conta)
+const lineCanvas = $('line'), lctx = lineCanvas.getContext('2d');
+function drawLine(){
+  if (!$('v-ready').hidden){
+    const W = lineCanvas.width, H = lineCanvas.height, fr = state.recent;
+    lctx.clearRect(0, 0, W, H);
+    lctx.lineWidth = 6; lctx.lineCap = 'round'; lctx.lineJoin = 'round'; lctx.strokeStyle = '#F2F5F8';
+    lctx.beginPath();
+    if (fr.length > 1){
+      const t1 = fr[fr.length - 1].t;
+      let y = 0;
+      fr.forEach((f, i) => {
+        const v = Math.tanh((f.g[0]*.3 + f.g[1]*.3 + f.g[2]*.7)/500);
+        y = i ? y*.6 + v*.4 : v;
+        const x = W - (t1 - f.t)/3000*W, Y = H/2 - y*(H/2 - 12);
+        i ? lctx.lineTo(x, Y) : lctx.moveTo(x, Y);
+      });
+    } else { lctx.moveTo(0, H/2); lctx.lineTo(W, H/2); }
+    lctx.stroke();
+  }
+  requestAnimationFrame(drawLine);
+}
+requestAnimationFrame(drawLine);
+

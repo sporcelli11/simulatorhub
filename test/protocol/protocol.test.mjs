@@ -90,6 +90,8 @@ test('collegamento: tipi sconosciuti ignorati, campi sbagliati rifiutati, testi 
   assert.deepEqual(parsePeerMessage(JSON.stringify({ t: 'nuovo', x: 1 })), { ok: true, unknown: true, t: 'nuovo' });
   assert.equal(parsePeerMessage(JSON.stringify({ t: 'fb', kind: 'status', code: 'ok', text: 'x'.repeat(81) })).why, 'campi');
   assert.equal(parsePeerMessage(JSON.stringify({ t: 'ph', p: 'boh' })).why, 'campi');
+  assert.deepEqual(parsePeerMessage(JSON.stringify({ t: 'ph', p: 'menu', game: 'golf' })).msg, { t: 'ph', p: 'menu', game: 'golf' });
+  assert.equal(parsePeerMessage(JSON.stringify({ t: 'ph', p: 'menu', game: 'calcio' })).why, 'campi');
   assert.deepEqual(parsePeerMessage(JSON.stringify({ t: 'pong', id: 3, a: 10, b: 20 })).msg, { t: 'pong', id: 3, a: 10, b: 20 });
   assert.deepEqual(parsePeerMessage(JSON.stringify({ t: 'vis', on: false })).msg, { t: 'vis', on: false });
   assert.equal(parsePeerMessage(JSON.stringify({ t: 'fb', kind: 'confirm', code: 'x', haptic: [1, 2, 3, 4, 5, 6, 7] })).msg.haptic.length, 5);

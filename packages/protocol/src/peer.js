@@ -56,7 +56,8 @@ const V = {
   cal: m => str(m.step, 16) && (m.data == null || plain(m.data)) ? { t: 'cal', step: m.step, data: m.data ?? {} } : null,
   fb: m => ['status', 'error', 'hint', 'confirm'].includes(m.kind) && str(m.code, 32) && str(m.text ?? '', 80)
     ? { t: 'fb', kind: m.kind, code: m.code, text: m.text ?? '', haptic: Array.isArray(m.haptic) ? m.haptic.slice(0, 5) : [] } : null,
-  ph: m => PHASES.includes(m.p) ? { t: 'ph', p: m.p } : null,
+  // fase del gioco; game (facoltativo): il campo scelto nell'hub, che il telefono mostra con il suo colore
+  ph: m => PHASES.includes(m.p) && (m.game == null || GAMES.includes(m.game)) ? { t: 'ph', p: m.p, ...(m.game ? { game: m.game } : {}) } : null,
   // orologio: lo schermo manda ping { id, a: suo tempo }, il telefono risponde pong { id, a, b: suo tempo }
   ping: m => Number.isInteger(m.id) && Number.isFinite(m.a) ? { t: 'ping', id: m.id, a: m.a } : null,
   pong: m => Number.isInteger(m.id) && Number.isFinite(m.a) && Number.isFinite(m.b) ? { t: 'pong', id: m.id, a: m.a, b: m.b } : null,

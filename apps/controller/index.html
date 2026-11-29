@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f6f5c">
+  <meta name="theme-color" content="#1F3F66">
   <title>SimulatorHub · Controller</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="./src/controller.css">
@@ -11,44 +11,68 @@
 <body>
   <main class="wrap">
     <header class="top">
-      <span class="brand">SimulatorHub</span>
+      <span class="brand display">SimulatorHub</span>
       <span id="seat" class="pill" hidden></span>
     </header>
 
     <div id="warn" class="banner bad" role="alert" hidden></div>
-    <div id="banner" class="banner" role="status" hidden></div>
+    <div id="banner" class="banner warn" role="status" hidden></div>
 
     <!-- aperto senza QR -->
-    <section id="v-intro" class="card" hidden>
-      <h1>Usa il telefono come controller</h1>
-      <p>Apri SimulatorHub sul computer e inquadra il QR che compare sullo schermo con la fotocamera del telefono.</p>
+    <section id="v-intro" class="view" hidden>
+      <h1 class="display big">Usa il telefono come controller</h1>
+      <p class="lead">Apri SimulatorHub sul computer o sulla TV e inquadra il codice che compare sullo schermo con la fotocamera del telefono.</p>
     </section>
 
     <!-- avviso di sicurezza: sempre, mai bloccante (decisione D3) -->
-    <section id="v-safety" class="card" hidden>
-      <h1>Prima di iniziare</h1>
+    <section id="v-safety" class="view" hidden>
+      <svg class="strap-art" viewBox="0 0 342 170" role="img" aria-label="Telefono legato al polso con il laccio">
+        <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="150" y="14" width="64" height="122" rx="12" stroke="#F2F5F8"></rect>
+          <path d="M170 28 H194" stroke="#F2F5F8"></path>
+          <path d="M182 136 C 182 150, 166 158, 150 156 C 128 153, 118 140, 126 128" stroke="#F2F5F8"></path>
+          <path d="M30 120 C 70 112, 100 118, 126 128 C 150 137, 176 146, 214 140 C 250 134, 290 126, 318 132" stroke="#A9BBD0" stroke-width="3"></path>
+          <ellipse cx="132" cy="132" rx="16" ry="24" stroke="#FF7A66"></ellipse>
+        </g>
+      </svg>
+      <h1 class="display big">Prima di iniziare</h1>
       <ul class="safety">
-        <li><strong>Usa il laccio da polso.</strong> Il telefono resta legato al polso anche se ti sfugge.</li>
-        <li><strong>Libera lo spazio attorno a te</strong>: almeno 1,5 m, lontano da TV, vetri, persone e animali.</li>
-        <li><strong>Tieni il telefono ben saldo.</strong> Nessun gioco ti chiede di lanciarlo.</li>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#FF7A66" stroke-width="3" stroke-linecap="round"><ellipse cx="11" cy="20" rx="7" ry="9"></ellipse><rect x="16" y="3" width="12" height="22" rx="3"></rect></g></svg>
+          <div><strong>Usa il laccio da polso</strong><span>Il telefono resta legato anche se ti sfugge.</span></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#F2CC4D" stroke-width="3" stroke-linecap="round"><circle cx="16" cy="16" r="13" stroke-dasharray="3 5"></circle><circle cx="16" cy="16" r="3"></circle></g></svg>
+          <div><strong>Libera 1,5 m attorno a te</strong><span>Lontano da TV, vetri, persone e animali.</span></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#5FD39B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="3" width="12" height="22" rx="3"></rect><path d="M6 18 C 6 26, 10 29, 16 29 C 22 29, 26 26, 26 18"></path></g></svg>
+          <div><strong>Tieni il telefono ben saldo</strong><span>Nessun gioco ti chiede di lanciarlo.</span></div>
+        </li>
       </ul>
-      <p class="muted small">Il laccio è raccomandato: puoi continuare anche senza.</p>
-      <button id="go" class="btn wide" type="button">Continua e attiva i sensori</button>
+      <div class="foot">
+        <p class="note">Il laccio è consigliato: puoi continuare anche senza.</p>
+        <button id="go" class="btn wide" type="button">Continua e attiva i sensori</button>
+      </div>
     </section>
 
     <!-- calibrazione comune: posa neutra (segno) e rotazione lenta (ordine degli assi) -->
-    <section id="v-cal" class="card" hidden>
-      <h1 id="cal-title">Tieni il telefono dritto</h1>
-      <p id="cal-text">Davanti a te, schermo verso di te, fermo per un secondo.</p>
+    <section id="v-cal" class="view" hidden>
+      <h1 id="cal-title" class="display big">Tieni il telefono dritto</h1>
+      <p id="cal-text" class="lead">Davanti a te, schermo verso di te, fermo per un secondo.</p>
       <div class="meter" aria-hidden="true"><span id="cal-bar"></span></div>
-      <p id="cal-step" class="muted small"></p>
+      <p id="cal-step" class="note"></p>
     </section>
 
     <!-- pronto / in gioco -->
-    <section id="v-ready" class="card" hidden>
-      <h1 id="ready-title">Collegato</h1>
+    <section id="v-ready" class="view" hidden>
+      <p id="ready-title" class="lead">Collegato allo schermo</p>
+      <p class="display huge">Pronto</p>
+      <p id="game-name" class="display game-name"></p>
+      <canvas id="line" class="line" width="684" height="260" aria-label="La tua linea: il movimento del telefono negli ultimi secondi"></canvas>
+      <p class="note">La tua linea: muovi il telefono e la vedi anche sulla TV.</p>
       <p id="fb" class="fb">Guarda lo schermo.</p>
-      <dl class="kv small">
+      <dl class="kv">
         <dt>Sensori</dt><dd id="i-hz">—</dd>
         <dt>Assi</dt><dd id="i-axes">—</dd>
         <dt>Collegamento</dt><dd id="i-link">—</dd>
@@ -61,10 +85,10 @@
     </section>
 
     <!-- errore che chiede un'azione -->
-    <section id="v-error" class="card" hidden>
-      <h1 id="err-title">Qualcosa non va</h1>
-      <p id="err-text"></p>
-      <button id="retry" class="btn" type="button">Riprova</button>
+    <section id="v-error" class="view" hidden>
+      <h1 id="err-title" class="display big">Qualcosa non va</h1>
+      <p id="err-text" class="lead"></p>
+      <button id="retry" class="btn wide" type="button">Riprova</button>
     </section>
   </main>
   <script type="module" src="./src/main.js"></script>

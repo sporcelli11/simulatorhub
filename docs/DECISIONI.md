@@ -17,6 +17,9 @@ voce dice data, decisione, motivo e conseguenze pratiche.
 | D8 | Lingua: documenti e interfaccia in italiano | inglese da aggiungere in seguito (traduttore con dizionari per gioco) |
 | D9 | **Hosting: opzione A, Cloudflare** (29/11, risposta «Va bene la A») | un solo Worker serve le pagine (static assets) e le stanze dell'abbinamento (Durable Object con storage SQLite, disponibile anche nel piano gratuito); pubblicazione automatica da GitHub con Workers Builds a ogni push; l'account Cloudflare lo crea l'utente e collega il repository; nessuna chiave o credenziale passa dall'agente. Configurazione in `wrangler.jsonc`. TURN ancora da scegliere (serve solo quando il collegamento diretto non riesce) |
 
+Proposte dell'agente in attesa di conferma (29/11/2026): sistema visivo «il pavimento del palazzetto» (`docs/DESIGN.md`,
+tavole del concept in un artifact privato dell'utente); scelta del gioco inclinando il telefono e «Gioca» con un colpo.
+
 ### Porta di decisione per un'app nativa (D5)
 
 Si apre una valutazione di app nativa solo se, con misure al livello L2 o superiore, vale almeno una di queste condizioni

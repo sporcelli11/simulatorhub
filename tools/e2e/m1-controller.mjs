@@ -48,6 +48,14 @@ const playNoGyro = () => {
   window.__motionTimer = setInterval(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { interval: 16.7,
     acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: .3, y: 9.6, z: 1.2 } })), 1000/60);
 };
+// telefono fermo con la cima inclinata di deg gradi a destra (negativo: a sinistra), senza rotazione
+const playPose = deg => {
+  clearInterval(window.__motionTimer);
+  const r = deg*Math.PI/180, g = 9.81;
+  window.__motionTimer = setInterval(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { interval: 16.7,
+    rotationRate: { alpha: 0, beta: 0, gamma: 0 }, acceleration: { x: 0, y: 0, z: 0 },
+    accelerationIncludingGravity: { x: -g*Math.sin(r), y: g*Math.cos(r), z: 0 } })), 1000/60);
+};
 const setHidden = hidden => {
   Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
   Object.defineProperty(document, 'visibilityState', { value: hidden ? 'hidden' : 'visible', configurable: true });
@@ -103,7 +111,20 @@ try {
   assert.ok(info.peaks.length >= 1);
   assert.equal(info.caps.axisOrder, 'xyz');
   step(`schermo: ${info.hz.toFixed(1)} Hz ricevuti, picchi dal telefono ${info.peaks.join(', ')} °/s, percorso ${info.path?.local ?? '—'}, giro ${info.rtt?.min?.toFixed(1)} ms`);
-  if (SHOTS){ await screen.waitForTimeout(700); await screen.screenshot({ path: `${SHOTS}/schermo-collegato.png`, fullPage: true }); await phone.screenshot({ path: `${SHOTS}/telefono-pronto.png` }); }
+  // hub: campo scelto inclinando il telefono; un colpo vale «Gioca»
+  assert.equal(await screen.evaluate(() => window.__simhubScreen.game), 'pickleball');
+  await phone.evaluate(playPose, 0); await phone.waitForTimeout(400);
+  await phone.evaluate(playPose, 35); await phone.waitForTimeout(800);
+  await phone.evaluate(playPose, 0);
+  await screen.waitForFunction(() => window.__simhubScreen.game === 'table-tennis', null, { timeout: 5000 });
+  await phone.waitForFunction(() => /Tennis tavolo/.test(document.getElementById('game-name').textContent), null, { timeout: 5000 });
+  await screen.keyboard.press('ArrowLeft');
+  assert.equal(await screen.evaluate(() => window.__simhubScreen.game), 'pickleball');
+  await phone.evaluate(playMotion, motionScript({ seed: 6 }));
+  await screen.waitForSelector('#toast:not([hidden])', { timeout: 15000 });
+  assert.match(await screen.textContent('#toast'), /in arrivo/);
+  step('hub: campo cambiato inclinando il telefono (anche il telefono lo mostra), frecce della tastiera, un colpo vale «Gioca»');
+  if (SHOTS){ await screen.waitForTimeout(700); await screen.screenshot({ path: `${SHOTS}/schermo-collegato.png` }); await phone.screenshot({ path: `${SHOTS}/telefono-pronto.png` }); }
 
   // schermo del telefono spento e riacceso
   await phone.evaluate(setHidden, true);
@@ -161,6 +182,7 @@ try {
   // laboratorio: senza consenso non parte; con il consenso chiede i gesti, registra e dà il file da scaricare
   await screen.evaluate(() => { window.__simhubScreen.focus = 'p1'; });
   await screen.waitForSelector('.seat[data-seat="p1"][data-state="ready"]');
+  await screen.click('#tools-toggle');
   assert.equal(await screen.isDisabled('#lab-start'), true);
   await screen.check('#lab-consent');
   await screen.waitForFunction(() => !document.getElementById('lab-start').disabled);
@@ -173,7 +195,8 @@ try {
   assert.equal(rec.labels.length, 4);
   assert.ok(rec.frames.length > 300, `campioni ${rec.frames.length}`);
   assert.match(dl.suggestedFilename(), /^simulatorhub-table-tennis-\d{4}-\d{2}-\d{2}\.jsonl$/);
-  if (SHOTS) await screen.screenshot({ path: `${SHOTS}/schermo-laboratorio.png`, fullPage: true });
+  if (SHOTS) await screen.screenshot({ path: `${SHOTS}/schermo-laboratorio.png` });
+  await screen.click('#tools-close');
   step(`laboratorio: consenso obbligatorio, istruzioni anche sul telefono, file ${dl.suggestedFilename()} con ${rec.frames.length} campioni e ${rec.labels.length} etichette`);
 
   // il QR vecchio (già usato) non fa entrare

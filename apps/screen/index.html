@@ -3,63 +3,123 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f6f5c">
+  <meta name="theme-color" content="#172F4D">
   <title>SimulatorHub</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="./src/screen.css">
 </head>
 <body>
-  <header class="bar">
-    <span class="brand">SimulatorHub</span>
-    <span class="muted">Prova del controller · versione di sviluppo</span>
-    <span id="sig" class="dot" title="Collegamento con il server">server…</span>
-  </header>
-  <main class="grid">
-    <section class="card pair">
-      <h1>Collega il telefono</h1>
-      <ol class="steps">
-        <li>Inquadra il QR con la fotocamera del telefono.</li>
-        <li>Leggi l'avviso e tocca «Continua».</li>
-        <li>Segui le istruzioni sul telefono.</li>
-      </ol>
-      <div id="qr" class="qr" aria-label="QR per collegare il telefono"></div>
-      <p class="muted small">Telefono e computer possono essere sulla stessa Wi-Fi o su reti diverse.
-        Usa il laccio da polso: il telefono resta legato anche se ti sfugge.</p>
-      <p id="qr-exp" class="muted small"></p>
-    </section>
-    <section class="card seats">
-      <h2>Telefoni collegati</h2>
-      <p id="no-seat" class="muted">Nessun telefono ancora.</p>
-      <div id="seat-list"></div>
-    </section>
-    <section class="card live">
-      <h2>Movimento in tempo reale <span id="live-seat" class="muted"></span></h2>
-      <canvas id="plot" width="900" height="260" aria-label="Velocità angolare sui tre assi"></canvas>
-      <p class="legend small"><span class="lx">x</span> <span class="ly">y</span> <span class="lz">z</span> <span class="lm">|ω|</span> · °/s, ultimi 4 s</p>
-      <h3>Gesti riconosciuti sul telefono</h3>
-      <ol id="cands" class="cands small"></ol>
-    </section>
-    <section class="card lab">
-      <h2>Laboratorio: registra i gesti</h2>
-      <p class="muted small">Lo schermo ti chiede gesti noti e registra i movimenti del telefono in un file che scarichi tu.
-        Nessun dato personale; nulla viene inviato a un server. Usa il laccio da polso.</p>
-      <div id="lab-plans" class="plans"></div>
-      <p id="lab-info" class="small"></p>
-      <label class="consent small"><input type="checkbox" id="lab-consent"> Acconsento a registrare i movimenti del telefono in un file che scarico io.</label>
-      <div class="row"><button id="lab-start" class="btn" type="button" disabled>Inizia la registrazione</button> <span id="lab-hint" class="muted small"></span></div>
-      <div id="lab-run" class="run" hidden>
-        <p id="lab-say" class="say"></p>
-        <p id="lab-count" class="muted"></p>
-        <p id="lab-cue" class="cue" aria-live="assertive"></p>
-        <button id="lab-stop" class="btn secondary" type="button">Ferma dopo questo gesto</button>
+  <div class="hub">
+    <aside class="bench">
+      <header class="brand">
+        <h1 class="wordmark">SimulatorHub</h1>
+        <p class="tagline">Il telefono è la racchetta, la mazza, la palla.</p>
+        <p id="sig" class="sig" role="status">Collegamento al server…</p>
+      </header>
+
+      <section class="pair" aria-labelledby="pair-title">
+        <div id="qr" class="qr" role="img" aria-label="Codice QR per collegare il telefono"></div>
+        <div class="pair-text">
+          <p id="pair-title" class="pair-title">Inquadra il codice con la fotocamera del telefono</p>
+          <p class="pair-sub">Telefono e computer possono essere anche su reti diverse.</p>
+          <p id="qr-exp" class="pair-sub"></p>
+        </div>
+      </section>
+
+      <section class="players" aria-labelledby="players-title">
+        <h2 id="players-title" class="small-title">In campo</h2>
+        <p id="no-seat" class="muted">Nessun telefono ancora.</p>
+        <div id="seat-list" class="seat-list"></div>
+      </section>
+
+      <section class="chosen" aria-labelledby="chosen-label">
+        <p id="chosen-label" class="small-title">Campo scelto</p>
+        <p id="chosen-name" class="chosen-name display"></p>
+        <div class="chosen-row">
+          <button id="play" class="btn play" type="button">Gioca</button>
+          <p id="chosen-hint" class="chosen-hint">Inclina il telefono per cambiare campo, fai un colpo per entrare.</p>
+        </div>
+        <p id="toast" class="toast" role="status" hidden></p>
+        <p class="safety">Usa il laccio da polso e libera lo spazio attorno a te.</p>
+        <button id="tools-toggle" class="linklike" type="button" aria-controls="tools" aria-expanded="false">Strumenti di prova e laboratorio</button>
+      </section>
+    </aside>
+
+    <main class="floor">
+      <div class="court-map">
+        <svg id="floor-art" viewBox="0 0 1000 810" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <pattern id="planks" width="1000" height="54" patternUnits="userSpaceOnUse"><path d="M0 53.5 H1000" class="plank"></path></pattern>
+          </defs>
+          <rect x="0" y="0" width="1000" height="810" fill="url(#planks)"></rect>
+          <g class="court" data-game="pickleball">
+            <rect x="90" y="150" width="560" height="280"></rect>
+            <path d="M370 150 V430 M281 150 V430 M459 150 V430 M90 290 H281 M459 290 H650"></path>
+          </g>
+          <g class="court" data-game="table-tennis">
+            <rect x="520" y="440" width="360" height="200"></rect>
+            <path d="M700 428 V652 M520 540 H880"></path>
+          </g>
+          <g class="court" data-game="bowling">
+            <rect x="900" y="60" width="80" height="640"></rect>
+            <path d="M900 600 H980 M920 520 l 8 -16 l 8 16 M952 520 l 8 -16 l 8 16 M936 488 l 8 -16 l 8 16"></path>
+            <circle cx="913" cy="92" r="5"></circle><circle cx="931" cy="92" r="5"></circle><circle cx="949" cy="92" r="5"></circle><circle cx="967" cy="92" r="5"></circle>
+            <circle cx="922" cy="110" r="5"></circle><circle cx="940" cy="110" r="5"></circle><circle cx="958" cy="110" r="5"></circle>
+            <circle cx="931" cy="128" r="5"></circle><circle cx="949" cy="128" r="5"></circle>
+            <circle cx="940" cy="146" r="5"></circle>
+          </g>
+          <g class="court" data-game="golf">
+            <path d="M80 640 C 80 540 220 500 320 520 C 430 540 470 620 430 690 C 390 760 250 772 170 742 C 108 718 80 690 80 640 Z"></path>
+            <circle cx="300" cy="650" r="10"></circle>
+            <path d="M300 650 V560 L 346 576 L 300 592"></path>
+          </g>
+          <path id="trace" class="trace" d="M60 56 H820"></path>
+        </svg>
+        <p class="trace-label">La tua linea: il movimento del telefono, in tempo reale</p>
+        <div id="court-buttons"></div>
       </div>
-      <div id="lab-result" hidden>
-        <h3>Riepilogo</h3>
-        <ul id="lab-summary" class="small"></ul>
-        <div class="row"><button id="lab-download" class="btn" type="button">Scarica il file</button> <span id="lab-file" class="muted small"></span></div>
-      </div>
-    </section>
-  </main>
+    </main>
+  </div>
+
+  <div id="tools" class="tools" role="dialog" aria-modal="false" aria-labelledby="tools-title" hidden>
+    <header class="tools-head">
+      <h2 id="tools-title" class="display">Strumenti di prova</h2>
+      <button id="tools-close" class="btn secondary" type="button">Chiudi</button>
+    </header>
+    <div class="tools-grid">
+      <section class="panel">
+        <h3>Telefoni collegati</h3>
+        <div id="seat-detail"></div>
+      </section>
+      <section class="panel live">
+        <h3>Movimento in tempo reale <span id="live-seat" class="muted"></span></h3>
+        <canvas id="plot" width="900" height="240" aria-label="Velocità angolare sui tre assi"></canvas>
+        <p class="legend"><span class="lx">x</span> <span class="ly">y</span> <span class="lz">z</span> <span class="lm">|ω|</span> in °/s, ultimi 4 s</p>
+        <h3>Gesti riconosciuti sul telefono</h3>
+        <ol id="cands" class="cands"></ol>
+      </section>
+      <section class="panel lab">
+        <h3>Laboratorio: registra i gesti</h3>
+        <p class="muted">Lo schermo ti chiede gesti noti e registra i movimenti del telefono in un file che scarichi tu.
+          Nessun dato personale; nulla viene inviato a un server. Usa il laccio da polso.</p>
+        <div id="lab-plans" class="plans"></div>
+        <p id="lab-info"></p>
+        <label class="consent"><input type="checkbox" id="lab-consent"> Acconsento a registrare i movimenti del telefono in un file che scarico io.</label>
+        <div class="row"><button id="lab-start" class="btn" type="button" disabled>Inizia la registrazione</button> <span id="lab-hint" class="muted"></span></div>
+        <div id="lab-run" class="run" hidden>
+          <p id="lab-say" class="say display"></p>
+          <p id="lab-count" class="muted"></p>
+          <p id="lab-cue" class="cue display" aria-live="assertive"></p>
+          <button id="lab-stop" class="btn secondary" type="button">Ferma dopo questo gesto</button>
+        </div>
+        <div id="lab-result" hidden>
+          <h3>Riepilogo</h3>
+          <ul id="lab-summary"></ul>
+          <div class="row"><button id="lab-download" class="btn" type="button">Scarica il file</button> <span id="lab-file" class="muted"></span></div>
+        </div>
+      </section>
+    </div>
+  </div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>
