@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "description": "Piattaforma web multi-gioco: lo smartphone è il controller di movimento, il browser del computer è lo schermo.",
   "type": "module",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "test": "node --test test/*/*.test.mjs",
     "check": "node --test test/*/*.test.mjs && for f in packages/*/src/*.js services/*/src/*.js apps/*/src/*.js; do node --input-type=module --check < \"$f\" || exit 1; done",
@@ -16,5 +18,8 @@
   "devDependencies": {
     "vite": "8.3.8",
     "ws": "8.19.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
   }
 }

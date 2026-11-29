@@ -96,8 +96,10 @@ test/                    FATTO · prove della piattaforma; dati veri in test/fix
 docs/                    progetto, decisioni, validazione, riferimenti al tennis
 ```
 
-Gestione: **npm workspaces** (PROPOSTA) con una sola installazione alla radice; JavaScript moderno con JSDoc (come la base
-già scritta); Vite per le due pagine; `node:test` per le prove. Niente framework dell'interfaccia finché non serve: la
+Gestione (FATTO il 29/11): una sola installazione alla radice, import relativi tra le cartelle (le npm workspaces
+servono solo quando un pacchetto avrà dipendenze proprie); JavaScript moderno con JSDoc; Vite per le due pagine
+(`vite.config.js`, uscita in `dist/`: `/screen/` è anche la pagina principale, `/controller/` è la pagina del
+telefono); `node:test` per le prove; `npm run e2e` per la prova nel browser (L1). Niente framework dell'interfaccia finché non serve: la
 pagina del controller deve caricarsi in fretta anche con rete mobile.
 
 Motore 3D dello schermo: **three.js** (PROPOSTA; è la libreria su cui il progetto ha già esperienza dal tennis). Si
@@ -115,7 +117,7 @@ sequenceDiagram
   participant S as Segnalazione
   participant T as Telefono (browser)
   P->>S: crea stanza (WebSocket) → id stanza (128 bit casuali) + codice monouso a tempo
-  P->>P: mostra il QR https://<dominio>/c#s=<stanza>&k=<codice> e il codice breve da digitare
+  P->>P: mostra il QR https://<dominio>/controller/#s=<stanza>&k=<codice> (il codice breve da digitare è ancora da fare)
   T->>T: inquadra il QR con la fotocamera (o digita il codice sulla pagina del controller)
   T->>T: avviso di sicurezza: laccio da polso raccomandato, spazio libero → «Continua»
   T->>T: «Attiva i sensori» (su iPhone: permesso dentro questo tocco)
@@ -211,7 +213,7 @@ sito aperto a tutti [I]; con un servizio proprio protocollo, limiti e privacy so
 | B · piccolo server Node con WebSocket su un VPS + hosting statico qualsiasi | portabile, semplice da capire | server da tenere aggiornato, certificati, scalabilità e disponibilità a carico nostro |
 | C · servizio gestito di terze parti (realtime/pub-sub) | rapido | dati che passano da terzi, costi per messaggio, dipendenza |
 
-Raccomandazione: **A** per la semplicità di gestione e perché lo stato per stanza è il modello naturale; il protocollo
+Decisione dell'utente del 29/11: **A** (D9 di `docs/DECISIONI.md`). Motivi della raccomandazione: la semplicità di gestione e perché lo stato per stanza è il modello naturale; il protocollo
 resta indipendente dal fornitore (`packages/net` parla un protocollo di segnalazione suo), così si può passare a B. Per
 lo sviluppo e le prove a casa serve comunque un **server di segnalazione locale** (`services/signal` eseguibile con Node)
 identico nel protocollo. Costi, account e dominio: decide l'utente (nessun costo è stato verificato).
@@ -273,7 +275,7 @@ mancante.
 | Contratto | Campi principali e unità | Dato mancante |
 |---|---|---|
 | `ControllerSession` | stato, `since`, storia con motivi, `interrupted`, `profileKept` | eventi non ammessi rifiutati e registrati |
-| `SensorFrame` | `t` ms (orologio monotono del telefono), `seq`, `gyro` [x,y,z] °/s nel riferimento del dispositivo, `accel` e `accelG` m/s² (segno di Android), `source` (`web`; `app` riservato a una possibile app futura), `quality` (bit: saturazione, buco, istante stimato) | vettore assente = `null` + bit di qualità; campione senza vettori rifiutato |
+| `SensorFrame` | `t` ms (orologio monotono del telefono), `seq`, `gyro` [x,y,z] °/s nel riferimento del dispositivo, `accel` e `accelG` m/s² (segno di Android), `source` (`browser`; `app` riservato a una possibile app futura; `replay`, `synthetic` per le prove), `quality` (bit: saturazione, buco, istante stimato) | vettore assente = `null` + bit di qualità; campione senza vettori rifiutato |
 | Riferimenti (`playerBasis`, `toPlayer`, `forHand`, `createOrientationFilter`) | riferimento del giocatore destra, alto, indietro (avanti = −z) dalla posa neutra; orientamento; mancino come riflessione esplicita | senza gravità valida nessuna base: il gioco chiede la posa neutra |
 | `CalibrationProfile` | mano, presa, gravità e avanti unitari, deriva ≤ 5 °/s, rumore p90 0–60 °/s, ampiezza 0,2–3, sensibilità 0,5–2, modalità semplificata, `sports[id]` isolati | valori fuori limite rifiutati; un gioco non tocca la calibrazione di un altro |
 | `GestureCandidate` | `kind` (una delle 10 primitive), `phase` (start/peak/end/cancel), `t`, `confidence` 0–1, `reasons` (almeno uno), `data` | un rifiuto è un candidato `cancel` con il motivo |

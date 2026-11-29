@@ -14,17 +14,26 @@ validato perché funziona in sviluppo**; ogni funzione dichiara il livello più 
 | **L4** | **iPhone** (Safari) | **in attesa di un dispositivo** | permessi, assi, segni, schermo acceso su iOS |
 | **L5** | persone diverse dall'utente, da casa loro | piccolo gruppo | primo utilizzo, comprensione, divertimento |
 
-## Stato attuale (29/11/2026)
+## Stato attuale (29/11/2026, traguardo M1 «il controller parla»)
 
 | Funzione | Livello | Prove / note | Da verificare |
 |---|---|---|---|
-| Riferimenti, assi, mano, quaternioni, filtro d'orientamento (`motion-frames.js`) | L0 | `test/platform/frames.test.mjs`; ordine degli assi di Chrome confermato su 5 finestre di campioni veri (Android, 28/10) | L2 sul telefono dell'utente; L4 ordine e segno su iPhone |
-| Contratti (`motion-contracts.js`) | L0 | `contracts.test.mjs` (validazioni, congelamento, saturazione con fondo scala del dispositivo, telemetria senza dati personali) | — |
-| Primitive: picco, pausa, inversione (`motion-primitives.js`) | L0 | `primitives.test.mjs`; sui campioni veri ritrova i 6 colpi del riferimento del tennis con lo stesso istante e lo stesso picco | L2 con gesti dei quattro sport |
-| Sessione del controller (`controller-session.js`) | L0 | `session.test.mjs` (nessun ciclo «pronto ↔ perso», ripresa solo con salute stabile) | L2 con schermo spento, rete che cade, app in background |
-| Parametri a strati (`tuning.js`), replay (`replay.js`) | L0 | `tuning.test.mjs`, `replay.test.mjs` | — |
-| Pagina del controller, schermo, segnalazione online | — | non ancora costruiti | tutto |
+| Riferimenti, assi, mano, quaternioni, filtro d'orientamento (`motion-frames.js`) | L0 | `test/platform/frames.test.mjs`; ordine degli assi di Chrome confermato su 5 finestre di campioni veri (Android, 28/10) | L2 sul telefono dell'utente; L4 su iPhone |
+| Contratti (`motion-contracts.js`) | L0 | `contracts.test.mjs` | — |
+| Primitive: picco, pausa, inversione (`motion-primitives.js`) | L0 · L1 | sui campioni veri ritrova i 6 colpi del riferimento del tennis; nel browser il picco gira sul telefono simulato e arriva allo schermo | L2 con gesti veri |
+| Rilevazione di ordine degli assi e segno (`axis-detect.js`, MS-A-01) | L0 · L1 | 4 casi ordine × segno su dati sintetici realistici; sui campioni veri (colpi veloci) non decide mai l'ordine sbagliato; nel browser rileva x,y,z/+ e z,x,y/− su due telefoni simulati | **L2**: posa e rotazione con la mano vera; **L4**: risultato su Safari |
+| Sessione del controller (`controller-session.js`) | L0 · L1 | nel browser: abbinamento → calibrazione → pronto | L2 con schermo spento e rete che cade davvero |
+| Protocollo (`packages/protocol`) | L0 | `test/protocol/` | — |
+| Abbinamento: logica delle stanze, server locale | L0 | `test/signal/` (anche WebSocket veri in locale): codice monouso, ripresa, quattro posti, tentativi limitati, sostituzione | — |
+| Abbinamento online (Worker + Durable Object) | L0 | involucro provato con un finto ambiente Cloudflare | **non ancora pubblicato**: prova sul servizio vero dopo il deploy |
+| Rete del browser (segnalazione, WebRTC, orologio, salute) | L0 · L1 | finti in Node; WebRTC vero tra due pagine Chromium: percorso «rete locale», giro ~1 ms, ~60 Hz ricevuti | **L2**: Wi-Fi di casa, rete mobile, TURN (non ancora configurato) |
+| Pagina del controller (avviso di sicurezza, permessi, sensori, calibrazione, ripresa) | L1 | telefono **simulato** (eventi devicemotion sintetici) in Chromium con emulazione di un Android e di un iPhone: avviso mai bloccante, assi rilevati, ricarica con ripresa nello stesso posto, QR usato rifiutato | **L2**: tutto sul telefono vero; **L4**: permesso e assi su iPhone |
+| Pagina dello schermo (QR, posti, dati in tempo reale, gesti, percorso, latenza) | L1 | Chromium 158 | L2 con computer e TV veri |
 | Giochi | — | solo progetto (`docs/*_GAME_DESIGN.md`) | tutto |
+
+Nota del 29/11 (L1): Chromium 158 espone anche lui `DeviceMotionEvent.requestPermission()`; senza permesso concesso
+risponde «negato». La pagina lo chiede già dentro il tocco su «Continua» (stesso flusso di iPhone). Se su Chrome Android
+compaia davvero una richiesta all'utente è da vedere sul telefono (L2).
 
 ## Punti iOS da verificare su iPhone (L4)
 
@@ -48,3 +57,5 @@ e `docs/MOTION_CONTROLLER_SPEC.md` §1.2). Finché non c'è un iPhone restano ap
 | Data | Livello | Che cosa | Esito | Problemi | Commit |
 |---|---|---|---|---|---|
 | 29/11/2026 | L0 | prove della piattaforma | 55/55 | — | `1bde0c4` |
+| 29/11/2026 | L0 | protocollo, abbinamento, rete, rilevazione degli assi | 99/99 | le prove hanno trovato un difetto (un collegamento sostituito riceveva ancora i messaggi): corretto | vedi `git log` |
+| 29/11/2026 | L1 | `npm run e2e`: schermo e due telefoni simulati in Chromium 158, servizio locale, WebRTC vero | OK: assi rilevati (errore 0,4° contro 8,1°), «pronto», ~60 Hz ricevuti, picco 917 °/s dal telefono, schermo spento/riacceso visto, ricarica con ripresa come giocatore 1, secondo telefono come giocatore 2 con assi z,x,y e segno −, QR già usato rifiutato | Chromium chiede il permesso dei sensori (vedi nota) | vedi `git log` |

@@ -15,6 +15,7 @@ voce dice data, decisione, motivo e conseguenze pratiche.
 | D6 | **Test e validazione insieme, progressivi.** Nulla è validato perché funziona in sviluppo | livelli L0–L5 in `docs/VALIDAZIONE.md`; ogni funzione e ogni criterio di accettazione dichiarano il livello raggiunto; problemi trovati e aspetti da validare sempre scritti |
 | D7 | **Niente funzioni di fiera o stand** (postazioni fisiche, multi-stand, schermi condivisi, ledwall, gestione visitatori, LAN dedicata) | escluse da architettura, roadmap e backlog; potranno essere valutate in futuro senza condizionare la piattaforma online |
 | D8 | Lingua: documenti e interfaccia in italiano | inglese da aggiungere in seguito (traduttore con dizionari per gioco) |
+| D9 | **Hosting: opzione A, Cloudflare** (29/11, risposta «Va bene la A») | un solo Worker serve le pagine (static assets) e le stanze dell'abbinamento (Durable Object con storage SQLite, disponibile anche nel piano gratuito); pubblicazione automatica da GitHub con Workers Builds a ogni push; l'account Cloudflare lo crea l'utente e collega il repository; nessuna chiave o credenziale passa dall'agente. Configurazione in `wrangler.jsonc`. TURN ancora da scegliere (serve solo quando il collegamento diretto non riesce) |
 
 ### Porta di decisione per un'app nativa (D5)
 

@@ -19,8 +19,11 @@ semplicità d'accesso, affidabilità.
   nel repository del tennis **non si tocca più**; si può cancellare solo se l'utente lo chiede.
 - Repository: `sporcellifitp/simulatorhub`, vuoto alla creazione. Branch di lavoro: `claude/vibrant-cerf-nvguw5` (primo
   branch, quindi predefinito su GitHub finché non si crea `main`, MS-D-01).
-- Contenuto: `packages/platform/src/` (6 moduli puri), `test/` (55 prove, dati veri del 28/10 con provenienza), `docs/`
-  (progetto, decisioni, validazione, riferimenti al tennis), `CLAUDE.md`, `AGENTS.md`, `package.json` senza dipendenze.
+- Contenuto (sera del 29/11): `packages/platform/src/` (7 moduli puri, compresa la rilevazione degli assi),
+  `packages/protocol/`, `packages/net/`, `services/signal/` (abbinamento: logica comune, server Node, Worker e Durable
+  Object), `apps/controller/` e `apps/screen/` (le due pagine del traguardo M1), `tools/e2e/` (prova nel browser),
+  `test/` (99 prove), `wrangler.jsonc` (Cloudflare), `docs/`. Dipendenze: `qrcode-generator` (pagina dello schermo);
+  sviluppo: `vite`, `ws`.
 
 ## 3. File
 
@@ -34,6 +37,13 @@ semplicità d'accesso, affidabilità.
 | `test/fixtures/campioni-reali-2026-10-28.mjs` | campioni veri Android (Chrome) e **riferimento congelato** del rilevatore del tennis (6 colpi, istanti e picchi) | dati del tennis con provenienza |
 | `docs/*.md` | progetto riallineato | riscritti il 29/11 |
 | `docs/riferimenti/audit-simulatore-tennis/A1…A6` | rapporti dell'audit (percorsi = repository del tennis) | copiati in sola lettura |
+| `packages/platform/src/axis-detect.js` | ordine degli assi (rotazione lenta) e segno (posa, con controllo da beta) dai dati | nuovo, MS-A-01 |
+| `packages/protocol/src/{signal,peer,frame}.js` | messaggi con il servizio, messaggi sul collegamento diretto, frame binario da 52 byte | nuovo |
+| `packages/net/src/{signal-client,rtc-link,clock,health}.js` | WebSocket con riconnessione, WebRTC a due canali, orologio, salute | nuovo |
+| `services/signal/src/{rooms,dev-server,worker}.js` | stanze (pure), server locale, Worker + Durable Object | nuovo |
+| `apps/controller/`, `apps/screen/`, `apps/shared/` | pagina del telefono, pagina dello schermo, stile e classe del dispositivo | nuovo |
+| `tools/e2e/m1-controller.mjs` | prova L1: schermo e due telefoni simulati in Chromium | nuovo |
+| `wrangler.jsonc`, `.node-version`, `apps/public/_headers`, `docs/PUBBLICAZIONE.md` | pubblicazione su Cloudflare | nuovo |
 
 ## 4. Interfacce e prove
 
@@ -44,13 +54,20 @@ API pubbliche (dettaglio nei commenti dei moduli e in `MULTISPORT_ARCHITECTURE.m
 `createAngularPeakDetector`, `createStillDetector`, `createReversalDetector`, `runDetector`, `runPrimitives`; `createControllerSession`; `resolveTuning`,
 `diffTuning`; `rowsToFrames`, `matchEvents`, `compareConfigs`.
 
-Prove: `npm test` → **55/55** (29/11/2026, Node 22). Livello di tutto il codice: **L0** (`docs/VALIDAZIONE.md`).
+Inoltre: `createAxisDetector` (platform); `parseClientMessage`, `S`, `ERR`, `randomToken` (protocol/signal);
+`parsePeerMessage`, `checkCaps`, `negotiate`, `createDedupe` (protocol/peer); `encodeFrame`, `decodeFrame`;
+`createSignalClient`, `signalUrl`, `createRtcLink`, `createClock`, `createLinkHealth` (net); `handleMessage`,
+`handleClose`, `deliver`, `liveOf` (signal/rooms); `startDevServer`.
+
+Prove: `npm test` → **99/99**; `npm run e2e` → OK (29/11/2026, Node 22, Chromium 158). Livelli in `docs/VALIDAZIONE.md`:
+L0 per la logica, L1 per le pagine con telefono simulato; nulla ancora a L2.
 
 ## 5. Decisioni
 
 Registro completo in `docs/DECISIONI.md`: D1 progetto separato; D2 web online domestico; D3 laccio raccomandato, mai
 bloccante; D4 iPhone da specifiche, verifica L4 in attesa; D5 niente app nativa salvo porta di decisione; D6
-validazione progressiva insieme; D7 niente funzioni di fiera; D8 italiano. Decisioni tecniche ereditate E1–E6.
+validazione progressiva insieme; D7 niente funzioni di fiera; D8 italiano; D9 hosting su Cloudflare (opzione A).
+Decisioni tecniche ereditate E1–E6; E7 da confermare.
 
 Scelte di questo riallineamento (dell'agente, motivate nei documenti):
 - segnalazione propria con stanze (raccomandata l'opzione Cloudflare Workers + Durable Objects, protocollo indipendente
@@ -60,8 +77,8 @@ Scelte di questo riallineamento (dell'agente, motivate nei documenti):
 
 ## 6. Domande aperte per l'utente (bloccanti)
 
-1. **Hosting e segnalazione** (MS-D-01): fornitore (raccomandato Cloudflare: Pages + Workers + Durable Objects),
-   account, dominio. Nessun costo è stato verificato: va controllato sul piano scelto.
+1. **Cloudflare** (D9, scelta fatta): l'utente crea l'account e collega il repository (`docs/PUBBLICAZIONE.md` §1),
+   poi comunica l'indirizzo del sito. Costi e limiti del piano gratuito: da controllare nel pannello.
 2. **TURN**: servizio gestito o server proprio; limiti e costi.
 3. **Branch `main`**: crearlo come branch d'integrazione (lo può fare l'agente su richiesta).
 4. **Prese con lo schermo verso il palmo** (tennis tavolo, pickleball): serve una prova di 10 minuti sul telefono
@@ -74,16 +91,18 @@ Scelte di questo riallineamento (dell'agente, motivate nei documenti):
 Domande che si chiudono con i dati (nessuna risposta dell'utente): precisione della faccia nel golf, convenzione del
 tempo nel bowling, indizio primario del lato nel tennis tavolo, ripetibilità dello swing a 60 Hz.
 
-Limitazioni conosciute: nessuna prova su telefono vero in SimulatorHub; nulla oltre L0; le primitive `orientation-hold`,
+Limitazioni conosciute: nessuna prova su telefono vero in SimulatorHub (pagine provate solo con un telefono simulato,
+L1); sito non ancora pubblicato; codice breve da digitare non ancora fatto; TURN e ripiego WebSocket non ancora fatti;
+le primitive `orientation-hold`,
 `wrist-roll`, `pendulum`, `swing-sequence`, `release`, lineari sono solo specificate; i quattro GDD sono progetti.
 
 ## 7. Prossimo passo consigliato
 
-1. L'utente risponde alle domande 1–3 del §6 (le altre possono aspettare).
-2. M1 «Il controller parla» (`MULTISPORT_ROADMAP.md`): MS-W-01 (monorepo e HTTPS in sviluppo), MS-P2-01/02 (protocollo),
-   MS-N-01/02 (segnalazione locale e WebRTC), MS-A-01 (assi e segno), MS-P3-02 (pagina del controller), MS-W-02 (schermo
-   minimo), MS-P3-04 (motion debugger).
-3. MS-V-01: prima prova insieme a casa con il telefono dell'utente; esiti in `docs/VALIDAZIONE.md`.
+1. L'utente collega Cloudflare (`docs/PUBBLICAZIONE.md` §1) e manda l'indirizzo del sito.
+2. Verifica del sito pubblicato (pagine, `/health`, stanza aperta dallo schermo) e prima prova insieme a casa con il
+   telefono dell'utente (MS-V-01, scaletta in `docs/PUBBLICAZIONE.md` §2); esiti in `docs/VALIDAZIONE.md`.
+3. Con i risultati: correzioni, poi TURN e ripiego (MS-N-04, MS-N-05), codice breve da digitare, CI (MS-I-04); poi M3
+   (registrazioni etichettate).
 
 ## 8. Aree di scrittura
 
@@ -107,3 +126,4 @@ la versione se accetta.
 |---|---|---|---|
 | 29/11/2026 | Studio multisport nel repository del tennis (audit, base comune, documenti, due revisioni indipendenti) | `f378272d`…`8aca56fb` su `fitp-simulator` (branch `claude/vibrant-cerf-nvguw5`, non unito) | 56 prove della base comune |
 | 29/11/2026 | Nascita di SimulatorHub: base comune ricopiata e resa indipendente (niente import dal tennis, riferimento congelato nei dati), documenti riallineati alla piattaforma web domestica (decisioni D1–D8, validazione L0–L5, architettura con segnalazione e WebRTC, backlog per milestone, rischi domestici, prove a casa), quattro GDD riallineati | `1bde0c4` | `npm test` 55/55 |
+| 29/11/2026 | M1 «il controller parla»: protocollo, abbinamento (locale e Cloudflare), rete WebRTC, rilevazione degli assi, pagina del telefono, pagina dello schermo, prova nel browser, configurazione di Cloudflare (decisione D9) | `cc1b1cd`, `0d6aa0e` e seguenti | `npm test` 99/99 · `npm run e2e` OK (L1) |

@@ -5,8 +5,9 @@ Per riprendere il lavoro: `AGENT_HANDOFF.md` (stato e prossimo passo), poi `DECI
 | Documento | Contenuto |
 |---|---|
 | `AGENT_HANDOFF.md` | stato, file, prove, decisioni, domande aperte, prossimo passo, richieste di contratto, diario |
-| `DECISIONI.md` | decisioni dell'utente (D1–D8) e tecniche ereditate (E1–E6); porta di decisione per un'app nativa |
+| `DECISIONI.md` | decisioni dell'utente (D1–D9) e tecniche ereditate (E1–E6); porta di decisione per un'app nativa |
 | `VALIDAZIONE.md` | livelli L0–L5, stato di ogni funzione, punti iOS da verificare (I1–I9), diario delle prove |
+| `PUBBLICAZIONE.md` | come collegare Cloudflare al repository e scaletta della prima prova a casa (MS-V-01) |
 | `MULTISPORT_ARCHITECTURE.md` | piattaforma web: schermo e controller nel browser, segnalazione, WebRTC, protocollo, registro dei giochi, contratti, parametri, sicurezza d'uso e privacy, compatibilità, aree degli agenti |
 | `MOTION_CONTROLLER_SPEC.md` | sensori del browser, iPhone, coordinate, calibrazione, filtri, primitive, latenza, robustezza, strumenti, matrice dei dispositivi |
 | `SPORTS_COMPARISON.md` | matrice del movimento, primitive per gioco, matrice di priorità per l'uso domestico, ordine proposto |

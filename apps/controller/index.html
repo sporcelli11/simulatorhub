@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6f5c">
+  <title>SimulatorHub · Controller</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./src/controller.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <span class="brand">SimulatorHub</span>
+      <span id="seat" class="pill" hidden></span>
+    </header>
+
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <!-- aperto senza QR -->
+    <section id="v-intro" class="card" hidden>
+      <h1>Usa il telefono come controller</h1>
+      <p>Apri SimulatorHub sul computer e inquadra il QR che compare sullo schermo con la fotocamera del telefono.</p>
+    </section>
+
+    <!-- avviso di sicurezza: sempre, mai bloccante (decisione D3) -->
+    <section id="v-safety" class="card" hidden>
+      <h1>Prima di iniziare</h1>
+      <ul class="safety">
+        <li><strong>Usa il laccio da polso.</strong> Il telefono resta legato al polso anche se ti sfugge.</li>
+        <li><strong>Libera lo spazio attorno a te</strong>: almeno 1,5 m, lontano da TV, vetri, persone e animali.</li>
+        <li><strong>Tieni il telefono ben saldo.</strong> Nessun gioco ti chiede di lanciarlo.</li>
+      </ul>
+      <p class="muted small">Il laccio è raccomandato: puoi continuare anche senza.</p>
+      <button id="go" class="btn wide" type="button">Continua e attiva i sensori</button>
+    </section>
+
+    <!-- calibrazione comune: posa neutra (segno) e rotazione lenta (ordine degli assi) -->
+    <section id="v-cal" class="card" hidden>
+      <h1 id="cal-title">Tieni il telefono dritto</h1>
+      <p id="cal-text">Davanti a te, schermo verso di te, fermo per un secondo.</p>
+      <div class="meter" aria-hidden="true"><span id="cal-bar"></span></div>
+      <p id="cal-step" class="muted small"></p>
+    </section>
+
+    <!-- pronto / in gioco -->
+    <section id="v-ready" class="card" hidden>
+      <h1 id="ready-title">Collegato</h1>
+      <p id="fb" class="fb">Guarda lo schermo.</p>
+      <dl class="kv small">
+        <dt>Sensori</dt><dd id="i-hz">—</dd>
+        <dt>Assi</dt><dd id="i-axes">—</dd>
+        <dt>Collegamento</dt><dd id="i-link">—</dd>
+        <dt>Ultimo gesto</dt><dd id="i-peak">—</dd>
+      </dl>
+      <div class="row">
+        <button id="recal" class="btn secondary" type="button">Ricalibra</button>
+        <button id="leave" class="btn secondary" type="button">Esci</button>
+      </div>
+    </section>
+
+    <!-- errore che chiede un'azione -->
+    <section id="v-error" class="card" hidden>
+      <h1 id="err-title">Qualcosa non va</h1>
+      <p id="err-text"></p>
+      <button id="retry" class="btn" type="button">Riprova</button>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

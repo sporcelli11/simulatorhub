@@ -16,6 +16,23 @@ Abbreviazioni dei moduli: `PLT` = `packages/platform/src/`, `PRO` = `packages/pr
 `SIG` = `services/signal/`, `CTL` = `apps/controller/`, `SCR` = `apps/screen/`, `SCR/<id>` =
 `apps/screen/src/sports/<id>/`, `TL` = `tools/`, `T` = `test/`.
 
+## Stato al 29/11/2026 (sera)
+
+| Task | Stato | Livello raggiunto |
+|---|---|---|
+| MS-D-01 | in parte: hosting deciso (Cloudflare, D9); restano TURN, `main`, prese, privacy | — |
+| MS-W-01 | fatto con una variante: import relativi senza npm workspaces; HTTPS per il telefono dal sito su Cloudflare (niente certificato locale) | L1 |
+| MS-P2-01, MS-P2-02 | fatti (`packages/protocol`) | L0 |
+| MS-N-01 | fatto (logica comune + server Node + Worker/Durable Object) | L0 |
+| MS-N-02 | fatto (`packages/net`) | L1 |
+| MS-A-01 | fatto (`packages/platform/src/axis-detect.js`) | L0 · L1 (in attesa di L2 e L4) |
+| MS-P3-02 | fatto, senza il codice breve da digitare (manca anche lato servizio) | L1 |
+| MS-P3-03 | fatto in parte: posti p1…p4, ripresa con chiave, stanza dello schermo conservata nella scheda | L1 |
+| MS-W-02 | fatto | L1 |
+| MS-P3-04 | base: curve dei tre assi, candidati con motivi, frequenza, latenza, percorso | L1 |
+| MS-W-03, MS-N-03 | configurazione pronta (`wrangler.jsonc`, `docs/PUBBLICAZIONE.md`); deploy da fare con l'account dell'utente | — |
+| MS-V-01 | scaletta pronta (`docs/PUBBLICAZIONE.md` §2) | in attesa |
+
 ## M1 · «Il controller parla» (prima prova insieme a casa)
 
 | ID | Titolo | Descrizione | Motivazione | Moduli | Dipende da | Pri. | Taglia | Accettazione | Test | Livello | Assegn. |

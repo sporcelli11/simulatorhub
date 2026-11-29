@@ -1,0 +1,215 @@
+// Schermo · pagina del computer per il traguardo M1 «il controller parla» (MS-W-02 + base del motion debugger MS-P3-04).
+// Apre una stanza sul servizio di abbinamento, mostra il QR, per ogni telefono apre il collegamento diretto WebRTC
+// (lo schermo fa l'offerta), tiene la macchina a stati del controller e mostra campioni, frequenza, latenza, percorso di
+// rete e i gesti riconosciuti SUL TELEFONO. Nessun gioco ancora. docs/MULTISPORT_ARCHITECTURE.md §5.
+
+import qrcode from 'qrcode-generator';
+import { randomToken, isRoomId, isToken, ERR } from '../../../packages/protocol/src/signal.js';
+import { parsePeerMessage, negotiate, createDedupe, PEER_VERSION } from '../../../packages/protocol/src/peer.js';
+import { decodeFrame } from '../../../packages/protocol/src/frame.js';
+import { createSignalClient, signalUrl } from '../../../packages/net/src/signal-client.js';
+import { createRtcLink } from '../../../packages/net/src/rtc-link.js';
+import { createClock } from '../../../packages/net/src/clock.js';
+import { createLinkHealth } from '../../../packages/net/src/health.js';
+import { createControllerSession } from '../../../packages/platform/src/controller-session.js';
+
+const $ = id => document.getElementById(id);
+const now = () => performance.now();
+const STORE = 'simhub:screen';
+
+// stanza e segreto: restano nella scheda (sessionStorage) così un ricaricamento riprende la stessa stanza
+let saved = null;
+try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch { /* */ }
+if (!saved || !isRoomId(saved.room) || !isToken(saved.secret)) saved = { room: randomToken(), secret: randomToken() };
+sessionStorage.setItem(STORE, JSON.stringify(saved));
+
+const seats = new Map();          // 'p1' → stato del posto
+const app = { qrUrl: null, codeExp: 0, seats, focus: null };
+window.__simhubScreen = app;      // per le prove nel browser (tools/e2e): nessun dato personale
+
+// ── segnalazione ──
+const sig = createSignalClient({
+  url: signalUrl(location.href, saved.room, 'screen'),
+  onOpen: () => sig.send({ t: 'host', v: 1, secret: saved.secret }),
+  onMessage: onSignal,
+  onState: s => { const d = $('sig'); d.className = `dot ${s === 'open' ? 'on' : s === 'closed' ? 'off' : ''}`; d.textContent = s === 'open' ? 'server collegato' : s === 'closed' ? 'server non raggiungibile' : 'server: riprovo…'; },
+});
+
+function onSignal(m){
+  switch (m.t){
+    case 'hosted':
+      showCode(m.k, m.exp);
+      for (const s of m.seats) if (s.live) startLink(seatOf(s.seat));
+      break;
+    case 'code': showCode(m.k, m.exp); break;
+    case 'peer': {
+      if (m.ev === 'join' || m.ev === 'resume'){ const s = seatOf(m.seat); s.sigLive = true; startLink(s); }
+      if (m.ev === 'away'){ const s = seats.get(m.seat); if (s) s.sigLive = false; }
+      if (m.ev === 'leave') dropSeat(m.seat);
+      break;
+    }
+    case 'sig': seats.get(m.from)?.rtc?.handleSignal(m.data).catch(() => {}); break;
+    case 'err':
+      if (m.why === 'taken'){ sessionStorage.removeItem(STORE); location.reload(); }
+      else $('qr-exp').textContent = ERR[m.why] || m.why;
+      break;
+  }
+}
+function showCode(k, exp){
+  app.qrUrl = `${location.origin}/controller/#s=${saved.room}&k=${k}`;
+  app.codeExp = exp;
+  const qr = qrcode(0, 'M');
+  qr.addData(app.qrUrl);
+  qr.make();
+  $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  $('qr').dataset.url = app.qrUrl;
+}
+// codice scaduto: se ne chiede uno nuovo (Date.now: la scadenza la dà il server in tempo assoluto)
+setInterval(() => { if (app.codeExp && Date.now() > app.codeExp - 30e3) { app.codeExp = 0; sig.send({ t: 'newcode' }); } }, 5000);
+
+// ── posti ──
+function seatOf(id){
+  let s = seats.get(id);
+  if (!s){
+    s = { id, rtc: null, sigLive: true, health: createLinkHealth(), clock: createClock(), session: createControllerSession(),
+      caps: null, cal: null, frames: [], lat: [], cands: [], fresh: createDedupe(), path: null, pingId: 0, retry: null };
+    s.session.send('pair', { t: now(), reason: 'telefono nella stanza' });
+    seats.set(id, s);
+    if (!app.focus) app.focus = id;
+  }
+  return s;
+}
+function dropSeat(id){
+  const s = seats.get(id);
+  if (!s) return;
+  clearTimeout(s.retry);
+  s.rtc?.close();
+  s.session.send('unpair', { t: now(), reason: 'uscito' });
+  seats.delete(id);
+  if (app.focus === id) app.focus = seats.keys().next().value || null;
+}
+function startLink(s){
+  clearTimeout(s.retry);
+  s.rtc?.close();
+  const rtc = createRtcLink({
+    offerer: true,
+    sendSignal: data => sig.send({ t: 'sig', to: s.id, data }),
+    onOpen: () => { s.health.message(now()); },
+    onClose: () => {
+      if (s.rtc !== rtc) return;
+      // collegamento diretto caduto: nuova offerta se il telefono è ancora nella stanza
+      s.retry = setTimeout(() => { if (seats.get(s.id) === s && s.sigLive && !s.rtc?.open) startLink(s); }, 1500);
+    },
+    onCtl: text => onPeer(s, text),
+    onFast: data => (typeof data === 'string' ? onPeer(s, data) : onFrame(s, data)),
+  });
+  s.rtc = rtc;
+  rtc.start().catch(() => {});
+}
+
+// ── messaggi dal telefono ──
+function onPeer(s, text){
+  s.health.message(now());
+  const r = parsePeerMessage(text);
+  if (!r.ok || r.unknown) return;
+  const m = r.msg, t = now();
+  switch (m.t){
+    case 'hello': {
+      const v = negotiate(m.v, [PEER_VERSION]);
+      if (!v.ok){ s.rtc.sendCtl({ t: 'deny', why: 'version' }); return; }
+      s.caps = m.caps;
+      if (s.session.state === 'pairing') s.session.send('paired', { t, reason: 'hello' });
+      if (s.session.state === 'connected') s.session.send('calibrate', { t, reason: 'calibrazione comune' });
+      if (s.session.state === 'calibrating' && m.caps.axisOrder && m.caps.accSign) s.session.send('calibrated', { t, reason: 'assi e segno rilevati' });
+      s.rtc.sendCtl({ t: 'welcome', v: v.v, game: 'debug', role: s.id, cfg: {} });
+      s.rtc.sendCtl({ t: 'fb', kind: 'status', code: 'ready', text: 'Muovi il telefono e guarda lo schermo.', haptic: [40] });
+      break;
+    }
+    case 'cal':
+      s.cal = m.data;
+      if (m.step === 'done' && s.session.state === 'calibrating') s.session.send('calibrated', { t, reason: m.data.order ? 'assi rilevati' : 'assi non verificati' });
+      break;
+    case 'gc':
+      if (!s.fresh(m.n)) return;
+      s.cands = [{ ...m.c, at: t }, ...s.cands].slice(0, 30);
+      break;
+    case 'pong': s.clock.add({ a: m.a, b: m.b, c: t }); break;
+    case 'vis': s.health.visibility(m.on); break;
+  }
+}
+function onFrame(s, data){
+  const r = decodeFrame(data);
+  if (!r.ok) return;
+  const t = now(), f = r.frame;
+  s.health.frame(t, f.seq);
+  s.frames.push(f);
+  while (s.frames.length && f.t - s.frames[0].t > 4000) s.frames.shift();
+  const local = s.clock.toLocal(f.t);
+  if (local != null){ s.lat.push(t - local); if (s.lat.length > 240) s.lat.shift(); }
+}
+
+// ── battito: orologio, salute, percorso ──
+setInterval(() => {
+  const t = now();
+  for (const s of seats.values()){
+    if (s.rtc?.open) s.rtc.sendCtl({ t: 'ping', id: ++s.pingId, a: t });
+    s.session.observe(s.health.status(t));
+  }
+}, 1000);
+setInterval(async () => { for (const s of seats.values()) s.path = s.rtc?.open ? await s.rtc.path() : null; renderSeats(); }, 1000);
+
+// ── disegno ──
+const q = (a, p) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(p*(b.length - 1) + .5))]; };
+const pathName = t => ({ host: 'rete locale', srflx: 'attraverso il router', prflx: 'attraverso il router', relay: 'server TURN' }[t] || '—');
+const STATE_IT = { unpaired: 'non abbinato', pairing: 'abbinamento', connected: 'collegato', calibrating: 'calibrazione', ready: 'pronto',
+  active: 'in gioco', paused: 'in pausa', resuming: 'ripresa', lost: 'perso', closed: 'chiuso' };
+
+function renderSeats(){
+  $('no-seat').hidden = seats.size > 0;
+  document.querySelector('.pair').classList.toggle('compact', seats.size > 0);   // QR più piccolo quando c'è già un telefono
+  const html = [...seats.values()].map(s => {
+    const t = now(), st = s.session.state, rate = s.health.rate(t), h = s.health.status(t);
+    const c = s.caps || {}, lat50 = q(s.lat, .5), lat90 = q(s.lat, .9), rtt = s.clock.stats();
+    return `<div class="seat" data-seat="${s.id}" data-state="${st}">
+      <h3>Giocatore ${s.id.slice(1)} <span class="state ${st}">${STATE_IT[st] || st}</span></h3>
+      <dl class="kv small">
+        <dt>Telefono</dt><dd>${c.platform || '—'} · ${c.browser || '—'}</dd>
+        <dt>Sensori</dt><dd>${c.hz ? `${c.hz} Hz sul telefono` : '—'} · ricevuti ${rate.hz.toFixed(1)} Hz${rate.lost ? ` · persi ${rate.lost}` : ''}</dd>
+        <dt>Assi</dt><dd>${c.axisOrder ? `ordine ${c.axisOrder}, segno ${c.accSign > 0 ? '+' : '−'}` : 'non verificati'}</dd>
+        <dt>Rete</dt><dd>${s.rtc?.open ? `${pathName(s.path?.local)}${s.path?.rttMs != null ? ` · ${s.path.rttMs} ms` : ''}` : 'collegamento in corso'}</dd>
+        <dt>Campione → schermo</dt><dd>${lat50 != null ? `p50 ${lat50.toFixed(0)} ms · p90 ${lat90.toFixed(0)} ms` : '—'}${rtt ? ` · giro ${rtt.min.toFixed(0)} ms` : ''}</dd>
+        <dt>Stato</dt><dd>${h.visible ? '' : 'schermo del telefono spento · '}${h.healthy ? 'dati regolari' : 'dati fermi'}</dd>
+      </dl></div>`;
+  }).join('');
+  if ($('seat-list').innerHTML !== html) $('seat-list').innerHTML = html;
+  const f = seats.get(app.focus);
+  $('live-seat').textContent = f ? `· giocatore ${f.id.slice(1)}` : '';
+  const items = (f?.cands || []).slice(0, 12).map(c => c.phase === 'cancel'
+    ? `<li class="cancel">${c.kind} scartato: ${c.reasons.join(', ')} (${c.data.peakDps ?? '—'} °/s)</li>`
+    : `<li>${c.kind} · picco ${c.data.peakDps} °/s · ${c.data.angleDeg}° · ${c.data.durMs} ms</li>`).join('');
+  if ($('cands').innerHTML !== items) $('cands').innerHTML = items;
+}
+
+const canvas = $('plot'), ctx = canvas.getContext('2d');
+const COLORS = ['#d1495b', '#2e86ab', '#e0a100'];
+function draw(){
+  const W = canvas.width, H = canvas.height, s = seats.get(app.focus);
+  ctx.clearRect(0, 0, W, H);
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000';
+  const mid = H/2, scale = (H/2 - 10)/1000;   // ±1000 °/s
+  ctx.globalAlpha = .25; ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(W, mid); ctx.stroke(); ctx.globalAlpha = 1;
+  const fr = s?.frames || [];
+  if (fr.length > 1){
+    const t1 = fr[fr.length - 1].t, x = t => W - (t1 - t)/4000*W;
+    const series = [0, 1, 2].map(i => ({ color: COLORS[i], v: f => f.gyro ? f.gyro[i] : 0 }));
+    series.push({ color: ink, v: f => (f.gyro ? Math.hypot(...f.gyro) : 0) });
+    for (const { color, v } of series){
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+      fr.forEach((f, i) => { const X = x(f.t), Y = mid - Math.max(-1100, Math.min(1100, v(f)))*scale; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      ctx.stroke();
+    }
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+setInterval(renderSeats, 500);

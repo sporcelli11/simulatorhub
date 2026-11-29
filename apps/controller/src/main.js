@@ -1,0 +1,251 @@
+// Controller · pagina del telefono (MS-P3-02). Flusso: QR → avviso di sicurezza (mai bloccante) → sensori →
+// abbinamento → calibrazione comune (segno dalla posa, ordine degli assi da una rotazione lenta) → collegamento diretto
+// → campioni a 60 Hz e candidati delle primitive calcolati qui (il telefono decide, lo schermo mostra).
+// docs/MULTISPORT_ARCHITECTURE.md §5, docs/MOTION_CONTROLLER_SPEC.md §1, §4.
+
+import { isRoomId, isToken, ERR } from '../../../packages/protocol/src/signal.js';
+import { parsePeerMessage, PEER_VERSION } from '../../../packages/protocol/src/peer.js';
+import { encodeFrame } from '../../../packages/protocol/src/frame.js';
+import { createSignalClient, signalUrl } from '../../../packages/net/src/signal-client.js';
+import { createRtcLink } from '../../../packages/net/src/rtc-link.js';
+import { frameFromRawMotion } from '../../../packages/platform/src/motion-contracts.js';
+import { createAngularPeakDetector } from '../../../packages/platform/src/motion-primitives.js';
+import { createAxisDetector, AXIS_DETECT_DEFAULTS } from '../../../packages/platform/src/axis-detect.js';
+import { deviceClass } from '../../shared/device.js';
+import { requestMotionPermission, startSensors, createWakeLock, sensorBlockers } from './sensors.js';
+
+const $ = id => document.getElementById(id);
+const VIEWS = ['v-intro', 'v-safety', 'v-cal', 'v-ready', 'v-error'];
+const show = v => VIEWS.forEach(id => { $(id).hidden = id !== v; });
+const banner = (text, kind = 'warn') => { const b = $('banner'); b.hidden = !text; b.textContent = text || ''; b.className = `banner ${kind}`; };
+const fail = (title, text, retry = true) => { $('err-title').textContent = title; $('err-text').textContent = text; $('retry').hidden = !retry; show('v-error'); };
+
+const params = new URLSearchParams(location.hash.slice(1));
+const room = params.get('s'), code = params.get('k');
+const keyR = `simhub:r:${room}`;
+const device = deviceClass();
+const wake = createWakeLock();
+const state = {
+  sensors: null, sig: null, rtc: null, seat: null, welcomed: false, mode: null,
+  axes: { order: null, sign: null, signFrom: null, scores: null }, calibrating: false, detector: null, calStart: 0,
+  seq: 0, gcN: 0, peak: createAngularPeakDetector(), lastPeak: null,
+};
+// per le prove nel browser (tools/e2e): stato leggibile, nessun dato personale
+window.__simhubCtl = state;
+
+// ── avvio ──
+if (!isRoomId(room) || (code && !isToken(code))){
+  show('v-intro');
+} else {
+  show('v-safety');
+  const blockers = sensorBlockers(window, device);
+  if (blockers.includes('inapp')) banner('Sembra un browser interno a un\'app: se i sensori non partono, apri la pagina in Chrome o Safari.');
+  else if (blockers.includes('insicuro')) banner('Pagina non sicura (serve HTTPS): i sensori non partiranno.', 'bad');
+}
+
+$('go').addEventListener('click', () => {
+  // iPhone: il permesso va chiesto per primo, dentro il tocco, prima di ogni await (R-SEN-4)
+  const perm = requestMotionPermission();
+  wake.request();
+  $('go').disabled = true;
+  perm.then(async r => {
+    if (r === 'denied') return fail('Sensori non consentiti', device.platform === 'ios'
+      ? 'Il browser ha negato l\'accesso al movimento. Ricarica la pagina e tocca «Consenti»; se non compare: Impostazioni › Safari › Movimento e orientamento.'
+      : 'Il browser ha negato l\'accesso al movimento. Tocca il lucchetto accanto all\'indirizzo › Autorizzazioni › Sensori di movimento: consenti, poi ricarica.');
+    if (r === 'unsupported') return fail('Sensori non disponibili', 'Questo browser non dà i sensori di movimento. Prova con Chrome (Android) o Safari (iPhone).', false);
+    startMotion();
+    connectSignal();
+    startCalibration();
+    setTimeout(() => {
+      if (!state.sensors?.count) fail('Nessun dato dai sensori',
+        'Il telefono non manda dati di movimento. Controlla di usare Chrome o Safari (non un browser dentro un\'app) e che la pagina sia in HTTPS.');
+      else if (!state.sensors.hasGyro) banner('Questo telefono non ha il giroscopio (o il browser non lo dà): i giochi non potranno riconoscere i gesti.', 'bad');
+    }, 2500);
+  });
+});
+$('retry').addEventListener('click', () => location.reload());
+$('recal').addEventListener('click', () => startCalibration());
+$('leave').addEventListener('click', () => {
+  state.sig?.send({ t: 'leave' });
+  state.rtc?.close();
+  sessionStorage.removeItem(keyR);
+  state.sensors?.stop();
+  wake.release();
+  fail('Sei uscito', 'Per giocare di nuovo inquadra il QR sullo schermo.', false);
+});
+
+// ── sensori, campioni e primitive ──
+function startMotion(){
+  state.sensors?.stop();
+  state.sensors = startSensors({ onSample });
+}
+function onSample(s){
+  if (state.calibrating) state.detector.feed(s);
+  if (!s.rot && !s.accG) return;
+  const frame = frameFromRawMotion(s, { seq: state.seq++, order: state.axes.order || 'xyz', accSign: state.axes.sign || 1 });
+  if (!frame) return;
+  // la primitiva usa |ω|: non dipende dall'ordine degli assi né dalla mano
+  for (const c of state.peak.feed(frame)){
+    if (c.phase === 'peak') state.lastPeak = c;
+    sendCandidate(c);
+  }
+  if (state.welcomed && state.rtc?.open) state.rtc.sendFast(encodeFrame(frame));
+}
+function sendCandidate(c){
+  if (!state.welcomed || !state.rtc?.open) return;
+  const msg = { t: 'gc', n: state.gcN++, c };
+  state.rtc.sendCtl(msg);
+  // copie veloci (0, 8, 24 ms): arrivano anche se il canale affidabile ritarda; lo schermo toglie i doppioni
+  const text = JSON.stringify(msg);
+  for (const ms of [0, 8, 24]) setTimeout(() => state.rtc?.sendFast(text), ms);
+}
+
+// ── calibrazione comune ──
+function startCalibration(){
+  state.detector = createAxisDetector();
+  state.calibrating = true;
+  state.calStart = performance.now();
+  show('v-cal');
+  tickCalibration();
+}
+function tickCalibration(){
+  if (!state.calibrating) return;
+  const r = state.detector.result();
+  const elapsed = performance.now() - state.calStart;
+  if (r.need === 'posa'){
+    $('cal-title').textContent = 'Tieni il telefono dritto';
+    $('cal-text').textContent = 'Davanti a te, schermo verso di te, fermo per un secondo.';
+    $('cal-bar').style.width = '10%';
+  } else if (r.need === 'rotazione'){
+    $('cal-title').textContent = 'Ora ruotalo piano';
+    $('cal-text').textContent = 'Inclinalo avanti, indietro e di lato, lentamente, per 2–3 secondi.';
+    $('cal-bar').style.width = `${Math.round(50 + 50*Math.min(1, (r.scores.steps || 0)/AXIS_DETECT_DEFAULTS.needSteps))}%`;
+  }
+  $('cal-step').textContent = elapsed > 15000 ? 'Non riesco a riconoscere gli assi. Riprova più lentamente, oppure continua: lo schermo mostrerà «assi non verificati».' : '';
+  if (elapsed > 15000 && !$('cal-skip')){
+    const b = document.createElement('button');
+    b.id = 'cal-skip'; b.className = 'btn secondary wide'; b.type = 'button'; b.textContent = 'Continua senza';
+    b.addEventListener('click', () => finishCalibration(state.detector.result()));
+    $('v-cal').append(b);
+  }
+  if (!r.need){ finishCalibration(r); return; }
+  setTimeout(tickCalibration, 150);
+}
+function finishCalibration(r){
+  state.calibrating = false;
+  $('cal-skip')?.remove();
+  state.axes = { order: r.order, sign: r.sign, signFrom: r.signFrom, scores: r.scores };
+  state.peak = createAngularPeakDetector();
+  if (state.rtc?.open){ sendHello(); state.rtc.sendCtl({ t: 'cal', step: 'done', data: { ...state.axes.scores, order: r.order, sign: r.sign } }); }
+  show('v-ready');
+  renderInfo();
+}
+
+// ── abbinamento e collegamento ──
+function connectSignal(){
+  const r = sessionStorage.getItem(keyR);
+  state.mode = isToken(r) ? 'resume' : 'code';
+  if (state.mode === 'code' && !code) return fail('Sessione scaduta', ERR.chiave, false);
+  state.sig?.close();
+  const sig = createSignalClient({
+    url: signalUrl(location.href, room, 'ctl'),
+    onOpen: () => sig.send(state.mode === 'resume' ? { t: 'join', v: 1, r: sessionStorage.getItem(keyR) } : { t: 'join', v: 1, k: code }),
+    onMessage: onSignal,
+    onState: (s, last) => {
+      if (s === 'waiting') banner('Collegamento con il server perso: riprovo…');
+      if (s === 'open') banner('');
+      if (s === 'closed' && last?.reason === 'replaced') fail('Aperto altrove', 'Il controller è stato aperto in un\'altra pagina o scheda.', false);
+    },
+  });
+  state.sig = sig;
+}
+function onSignal(m){
+  switch (m.t){
+    case 'joined':
+      state.seat = m.seat;
+      state.mode = 'resume';
+      sessionStorage.setItem(keyR, m.r);
+      $('seat').hidden = false;
+      $('seat').textContent = `Giocatore ${m.seat.slice(1)}`;
+      break;
+    case 'sig':
+      if (m.data?.sdp?.type === 'offer'){ state.rtc?.close(); state.rtc = newLink(); }
+      state.rtc?.handleSignal(m.data).catch(() => {});
+      break;
+    case 'peer':
+      if (m.seat === 'screen' && m.ev === 'away') banner('Lo schermo si è scollegato: aspetto che torni…');
+      break;
+    case 'err':
+      // chiave di ripresa non più valida ma c'è ancora il codice del QR: si riprova con quello
+      if (m.why === 'chiave' && code && state.mode === 'resume'){ sessionStorage.removeItem(keyR); setTimeout(connectSignal, 0); return; }
+      fail('Collegamento non riuscito', ERR[m.why] || 'Errore sconosciuto.', m.why !== 'pieno');
+      break;
+    case 'closed':
+      sessionStorage.removeItem(keyR);
+      fail('Stanza chiusa', 'Lo schermo ha chiuso la sessione. Inquadra il QR nuovo per giocare.', false);
+      break;
+  }
+}
+function newLink(){
+  const link = createRtcLink({
+    offerer: false,
+    sendSignal: data => state.sig?.send({ t: 'sig', data }),
+    onOpen: () => { banner(''); sendHello(); },
+    onClose: () => { state.welcomed = false; if (!document.hidden) banner('Collegamento con lo schermo perso: riprovo…'); renderInfo(); },
+    onCtl: onPeer,
+    onFast: () => {},
+  });
+  return link;
+}
+function sendHello(){
+  state.rtc?.sendCtl({ t: 'hello', v: PEER_VERSION, caps: {
+    hz: state.sensors?.hz() || null, platform: device.platform, browser: device.browser,
+    axisOrder: state.axes.order, accSign: state.axes.sign, gyroFS: null, accelFS: null,
+    wakeLock: wake.supported, vibrate: typeof navigator.vibrate === 'function',
+  } });
+}
+function onPeer(text){
+  const r = parsePeerMessage(text);
+  if (!r.ok || r.unknown) return;
+  const m = r.msg;
+  switch (m.t){
+    case 'welcome':
+      state.welcomed = true;
+      banner('');
+      $('ready-title').textContent = 'Collegato allo schermo';
+      if (!state.calibrating) show('v-ready');
+      renderInfo();
+      break;
+    case 'deny':
+      fail('Pagina da aggiornare', ERR.versione);
+      break;
+    case 'ping':
+      state.rtc?.sendCtl({ t: 'pong', id: m.id, a: m.a, b: performance.now() });
+      break;
+    case 'fb':
+      $('fb').textContent = m.text;
+      if (m.haptic.length && typeof navigator.vibrate === 'function') navigator.vibrate(m.haptic);
+      break;
+  }
+}
+
+// ── pagina nascosta e ritorno ──
+document.addEventListener('visibilitychange', () => {
+  const on = !document.hidden;
+  state.rtc?.sendCtl({ t: 'vis', on });
+  if (on){ wake.request(); state.sig?.kick(); }
+});
+
+// ── informazioni a schermo ──
+async function renderInfo(){
+  if ($('v-ready').hidden) return;
+  const hz = state.sensors?.hz() || 0;
+  $('i-hz').textContent = state.sensors?.hasGyro ? `${hz} Hz` : hz ? `${hz} Hz, senza giroscopio` : 'nessun dato';
+  const a = state.axes;
+  $('i-axes').textContent = a.order ? `ordine ${a.order}, segno ${a.sign > 0 ? '+' : '−'} (${a.signFrom})` : 'non verificati';
+  const path = state.rtc?.open ? await state.rtc.path() : null;
+  $('i-link').textContent = !state.rtc?.open ? 'in attesa' : path ? `${pathName(path.local)}${path.rttMs != null ? `, ${path.rttMs} ms` : ''}` : 'diretto';
+  $('i-peak').textContent = state.lastPeak ? `${state.lastPeak.data.peakDps} °/s` : '—';
+}
+const pathName = t => ({ host: 'rete locale', srflx: 'attraverso il router', prflx: 'attraverso il router', relay: 'tramite server (TURN)' }[t] || t);
+setInterval(renderInfo, 1000);

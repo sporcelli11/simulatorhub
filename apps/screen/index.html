@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6f5c">
+  <title>SimulatorHub</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./src/screen.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="brand">SimulatorHub</span>
+    <span class="muted">Prova del controller · versione di sviluppo</span>
+    <span id="sig" class="dot" title="Collegamento con il server">server…</span>
+  </header>
+  <main class="grid">
+    <section class="card pair">
+      <h1>Collega il telefono</h1>
+      <ol class="steps">
+        <li>Inquadra il QR con la fotocamera del telefono.</li>
+        <li>Leggi l'avviso e tocca «Continua».</li>
+        <li>Segui le istruzioni sul telefono.</li>
+      </ol>
+      <div id="qr" class="qr" aria-label="QR per collegare il telefono"></div>
+      <p class="muted small">Telefono e computer possono essere sulla stessa Wi-Fi o su reti diverse.
+        Usa il laccio da polso: il telefono resta legato anche se ti sfugge.</p>
+      <p id="qr-exp" class="muted small"></p>
+    </section>
+    <section class="card seats">
+      <h2>Telefoni collegati</h2>
+      <p id="no-seat" class="muted">Nessun telefono ancora.</p>
+      <div id="seat-list"></div>
+    </section>
+    <section class="card live">
+      <h2>Movimento in tempo reale <span id="live-seat" class="muted"></span></h2>
+      <canvas id="plot" width="900" height="260" aria-label="Velocità angolare sui tre assi"></canvas>
+      <p class="legend small"><span class="lx">x</span> <span class="ly">y</span> <span class="lz">z</span> <span class="lm">|ω|</span> · °/s, ultimi 4 s</p>
+      <h3>Gesti riconosciuti sul telefono</h3>
+      <ol id="cands" class="cands small"></ol>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

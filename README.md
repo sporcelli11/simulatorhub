@@ -12,7 +12,9 @@ delle prove sul telefono (`docs/SPORTS_COMPARISON.md` §4.1).
 | Parte | Stato | Validazione |
 |---|---|---|
 | Base comune del movimento (`packages/platform/`): contratti, riferimenti e assi, 3 primitive, sessione del controller, parametri a strati, replay | scritta e provata (55 prove, dati veri Android come riferimento) | L0 |
-| Pagina del controller, schermo, segnalazione e collegamento WebRTC | progetto (`docs/MULTISPORT_ARCHITECTURE.md`) | — |
+| Protocollo dei messaggi, servizio di abbinamento (locale e Cloudflare), rete del browser (WebRTC) | scritti e provati | L0 · L1 |
+| Pagina del telefono (avviso di sicurezza, sensori, rilevazione degli assi) e pagina dello schermo (QR, dati in tempo reale) | scritte e provate nel browser con un telefono **simulato** | L1 |
+| Sito online su Cloudflare | configurazione pronta, non ancora pubblicato (`docs/PUBBLICAZIONE.md`) | — |
 | Giochi | progetto (`docs/*_GAME_DESIGN.md`) | — |
 
 Livelli di validazione: L0 prove automatiche · L1 browser in sviluppo · L2 Android dell'utente a casa · L3 altri
@@ -21,17 +23,27 @@ Android · L4 iPhone (in attesa di un dispositivo) · L5 altre persone. Dettagli
 
 ## Come provare
 
-Serve Node.js 22 o successivo; nessuna dipendenza da installare per ora.
+Serve Node.js 22.12 o successivo.
+
+```bash
+npm ci
+```
 
 ```bash
 npm test
 ```
 
 ```bash
-npm run check
+npm run dev
 ```
 
-`npm test` esegue le prove della piattaforma; `npm run check` aggiunge il controllo di sintassi dei moduli.
+```bash
+npm run e2e
+```
+
+`npm test` esegue le prove automatiche (L0); `npm run dev` costruisce le pagine e apre il sito in locale su
+`http://127.0.0.1:8787` (il telefono vero ha bisogno dell'HTTPS: usa il sito online); `npm run e2e` prova nel browser
+lo schermo con due telefoni simulati (L1, serve Chromium con Playwright).
 
 ## Struttura
 
@@ -41,8 +53,9 @@ test/                prove e dati veri di riferimento
 docs/                progetto, decisioni, validazione, giochi → docs/README.md
 ```
 
-In arrivo (milestone M1, `docs/MULTISPORT_ROADMAP.md`): `packages/protocol`, `packages/net`, `apps/controller`,
-`apps/screen`, `services/signal`.
+Inoltre: `packages/protocol` (messaggi), `packages/net` (collegamento nel browser), `apps/controller` (pagina del
+telefono), `apps/screen` (pagina dello schermo), `services/signal` (abbinamento), `tools/e2e` (prove nel browser),
+`wrangler.jsonc` (Cloudflare).
 
 ## Principi
 
