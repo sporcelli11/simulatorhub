@@ -47,4 +47,4 @@ e `docs/MOTION_CONTROLLER_SPEC.md` §1.2). Finché non c'è un iPhone restano ap
 
 | Data | Livello | Che cosa | Esito | Problemi | Commit |
 |---|---|---|---|---|---|
-| 29/11/2026 | L0 | prove della piattaforma | 55/55 | — | primo commit del branch |
+| 29/11/2026 | L0 | prove della piattaforma | 55/55 | — | `1bde0c4` |
