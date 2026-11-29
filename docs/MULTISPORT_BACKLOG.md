@@ -36,6 +36,10 @@ Abbreviazioni dei moduli: `PLT` = `packages/platform/src/`, `PRO` = `packages/pr
 | MS-P3-06 | fatto da riga di comando (`tools/lab/analizza.mjs`): rigioca, misura per gesto, confronta parametri; interfaccia nel browser da fare | L0 |
 | MS-P3-08 | fatto: laboratorio sullo schermo con 5 piani (4 giochi + movimenti normali), segnale «ORA!» con suono e sul telefono | L1 |
 | MS-P3-11 | in attesa: le registrazioni le fa l'utente quando ha tempo (`docs/PUBBLICAZIONE.md` §3) | — |
+| MS-P3-01 | fatto: ciclo a passo fisso, numeri casuali con seme, punteggio a punti (`apps/screen/src/shared/`); camera, audio e HUD con il primo gioco | L0 |
+| MS-P2-09 | fatto: registro statico con manifest validati (`apps/screen/src/sports/index.js`), giochi «in arrivo» nell'hub | L0 · L1 |
+| MS-I-04 | fatto: GitHub Actions con prove, sintassi e build a ogni push (primo giro verde il 29/11) | L0 |
+| Design | concept e sistema visivo applicati (`docs/DESIGN.md`); scelta del campo inclinando il telefono | L1 |
 
 ## M1 · «Il controller parla» (prima prova insieme a casa)
 
