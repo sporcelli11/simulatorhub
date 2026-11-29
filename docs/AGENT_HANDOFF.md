@@ -98,9 +98,9 @@ le primitive `orientation-hold`,
 
 ## 7. Prossimo passo consigliato
 
-1. L'utente collega Cloudflare (`docs/PUBBLICAZIONE.md` §1) e manda l'indirizzo del sito.
-2. Verifica del sito pubblicato (pagine, `/health`, stanza aperta dallo schermo) e prima prova insieme a casa con il
-   telefono dell'utente (MS-V-01, scaletta in `docs/PUBBLICAZIONE.md` §2); esiti in `docs/VALIDAZIONE.md`.
+1. Sito pubblicato e verificato con telefoni simulati: `https://simulatorhub.s-porcelli.workers.dev` (29/11).
+2. Prima prova insieme a casa con il telefono dell'utente (MS-V-01, scaletta in `docs/PUBBLICAZIONE.md` §2); esiti in
+   `docs/VALIDAZIONE.md`.
 3. Con i risultati: correzioni, poi TURN e ripiego (MS-N-04, MS-N-05), codice breve da digitare, CI (MS-I-04); poi M3
    (registrazioni etichettate).
 
@@ -128,3 +128,4 @@ la versione se accetta.
 | 29/11/2026 | Nascita di SimulatorHub: base comune ricopiata e resa indipendente (niente import dal tennis, riferimento congelato nei dati), documenti riallineati alla piattaforma web domestica (decisioni D1–D8, validazione L0–L5, architettura con segnalazione e WebRTC, backlog per milestone, rischi domestici, prove a casa), quattro GDD riallineati | `1bde0c4` | `npm test` 55/55 |
 | 29/11/2026 | M1 «il controller parla»: protocollo, abbinamento (locale e Cloudflare), rete WebRTC, rilevazione degli assi, pagina del telefono, pagina dello schermo, prova nel browser, configurazione di Cloudflare (decisione D9) | `cc1b1cd`, `0d6aa0e` e seguenti | `npm test` 99/99 · `npm run e2e` OK (L1) |
 | 29/11/2026 | Revisione indipendente di M1: 11 rilievi corretti con prove (tra cui collegamento diretto che non si riapriva, posti mai liberati, XSS sullo schermo, origine non controllata); battito del WebSocket; identificativo del collegamento nei messaggi di segnalazione | vedi `git log` | `npm test` 109/109 · `npm run e2e` OK (L1) |
+| 29/11/2026 | Pubblicazione su Cloudflare (stesso account del tennis, Worker separato `simulatorhub`, Workers Builds da GitHub); primo deploy fallito per `dist` mancante, corretto con `prepare`; `ws` aggiornato (avviso di sicurezza); prova nel browser contro il sito pubblicato | vedi `git log` | `npm test` 109/109 · `BASE=… npm run e2e` OK |

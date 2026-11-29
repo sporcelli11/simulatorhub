@@ -5,7 +5,8 @@ Decisione D9 (`docs/DECISIONI.md`): il sito e il servizio di abbinamento stanno 
 piano gratuito). Cloudflare ricostruisce e pubblica il sito da GitHub a ogni push (Workers Builds): nessuna chiave o
 password passa dall'agente.
 
-Stato: **configurazione pronta, sito non ancora pubblicato** (serve l'account dell'utente).
+Stato: **pubblicato il 29/11/2026** su `https://simulatorhub.s-porcelli.workers.dev`; si aggiorna da solo a ogni push sul
+branch di produzione.
 
 Account: lo stesso già usato per il simulatore di tennis (29/11, l'utente). Il Worker `simulatorhub` è nuovo e separato:
 non usa né modifica i Worker, i bucket e i siti del tennis (decisione D1). Diversamente dal tennis non c'è uno zip da
@@ -42,7 +43,12 @@ Da sapere:
   aziendale), il collegamento non parte. Si aggiunge dopo la prima prova, se serve.
 - Costi e limiti del piano gratuito: da controllare nel pannello di Cloudflare; l'agente non li ha verificati.
 
-Indirizzo pubblicato: _(da compilare dopo il primo deploy)_
+Indirizzo pubblicato: **`https://simulatorhub.s-porcelli.workers.dev`** (primo deploy riuscito il 29/11/2026 dopo
+l'aggiunta dello script `prepare`). Prova nel browser contro il sito pubblicato:
+
+```bash
+BASE=https://simulatorhub.s-porcelli.workers.dev npm run e2e
+```
 
 ## 2. Prima prova insieme a casa (MS-V-01, livello L2)
 

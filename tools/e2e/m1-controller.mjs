@@ -53,8 +53,11 @@ const setHidden = hidden => {
 };
 
 const step = (name) => console.log(`· ${name}`);
-const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] });
+// BASE=https://… prova il sito pubblicato (servizio di abbinamento vero su Cloudflare) invece del server locale
+const BASE = process.env.BASE || '';
+const srv = BASE ? { url: BASE.replace(/\/$/, ''), close: async () => {} } : await startDevServer({ port: 0 });
+const proxy = BASE && (process.env.HTTPS_PROXY || process.env.https_proxy) ? { server: process.env.HTTPS_PROXY || process.env.https_proxy } : undefined;
+const browser = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'], ...(proxy ? { proxy } : {}) });
 let ok = false;
 try {
   if (SHOTS) await mkdir(SHOTS, { recursive: true });

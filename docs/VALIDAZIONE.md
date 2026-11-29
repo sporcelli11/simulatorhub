@@ -59,12 +59,12 @@ Non riproducibili in locale: si controllano al primo deploy (`docs/PUBBLICAZIONE
 
 | # | Punto | Come si vede |
 |---|---|---|
-| C1 | Il Worker parte con la configurazione (`wrangler.jsonc`, Durable Object SQLite) | deploy riuscito, `/health` risponde «ok» |
-| C2 | `/` mostra la pagina dello schermo; `/controller/` la pagina del telefono | apertura delle due pagine |
-| C3 | Stanze: abbinamento, ripresa, sostituzione del collegamento vecchio, posto «assente» | prova MS-V-01 |
+| C1 | Il Worker parte con la configurazione (`wrangler.jsonc`, Durable Object SQLite) | **verificato il 29/11**: deploy riuscito, `/health` risponde «ok» |
+| C2 | `/` mostra la pagina dello schermo; `/controller/` la pagina del telefono | **verificato il 29/11** |
+| C3 | Stanze: abbinamento, ripresa, sostituzione del collegamento vecchio, posto «assente» | **verificato il 29/11 con telefoni simulati** (`BASE=… npm run e2e` contro il Durable Object vero: tutti i passi OK; origine estranea rifiutata con 403); col telefono vero: MS-V-01 |
 | C4 | Battito del WebSocket servito dall'auto-risposta (`ping` → `pong`) senza svegliare l'oggetto | strumenti per sviluppatori del browser, scheda Rete |
 | C5 | `getWebSockets()` dopo una chiusura dal servizio, allarme di pulizia dopo `deleteAll` | log del Worker (osservabilità attiva) |
-| C6 | Intestazioni di `_headers` anche su `/` (servita passando dal Worker) | strumenti per sviluppatori, intestazioni della risposta |
+| C6 | Intestazioni di `_headers` anche su `/` (servita passando dal Worker) | **verificato il 29/11**: presenti su `/` e su `/controller/` |
 
 ## Diario delle prove
 
@@ -74,3 +74,4 @@ Non riproducibili in locale: si controllano al primo deploy (`docs/PUBBLICAZIONE
 | 29/11/2026 | L0 | protocollo, abbinamento, rete, rilevazione degli assi | 99/99 | le prove hanno trovato un difetto (un collegamento sostituito riceveva ancora i messaggi): corretto | vedi `git log` |
 | 29/11/2026 | L0 · L1 | revisione indipendente del codice di M1: 11 rilievi (collegamento diretto che fallisce prima di aprirsi senza nuovo tentativo, posti mai liberati, ricollegamenti inutili, stato vecchio dopo la ricarica del telefono, testo del telefono inserito nello schermo senza escape, posto fermo in «collegato» dopo 10 s di silenzio, server locale che cade con un messaggio enorme, QR invalidato appena rinnovato, chiusure nel Durable Object, origine non controllata e limiti, telefono senza giroscopio bloccato in calibrazione) | tutti corretti, ognuno con una prova; 109/109 e `npm run e2e` OK con tre casi nuovi (gesti dopo la ricarica, ricarica dello schermo, telefono senza giroscopio) | la prova nuova ha trovato un altro difetto: l'avviso «senza giroscopio» spariva all'apertura del collegamento (corretto) | vedi `git log` |
 | 29/11/2026 | L1 | `npm run e2e`: schermo e due telefoni simulati in Chromium 158, servizio locale, WebRTC vero | OK: assi rilevati (errore 0,4° contro 8,1°), «pronto», ~60 Hz ricevuti, picco 917 °/s dal telefono, schermo spento/riacceso visto, ricarica con ripresa come giocatore 1, secondo telefono come giocatore 2 con assi z,x,y e segno −, QR già usato rifiutato | Chromium chiede il permesso dei sensori (vedi nota) | vedi `git log` |
+| 29/11/2026 | L1 (servizio vero) | primo deploy su Cloudflare; `BASE=https://simulatorhub.s-porcelli.workers.dev npm run e2e`: schermo e telefoni simulati in Chromium, abbinamento e stanze sul Durable Object vero | OK, tutti i passi (assi, «pronto», gesti, ricariche, secondo telefono, senza giroscopio, QR usato rifiutato); origine estranea rifiutata (403) | il primo deploy era fallito (comando di build vuoto, `dist` mancante): corretto con lo script `prepare` | vedi `git log` |
