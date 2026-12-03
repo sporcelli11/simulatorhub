@@ -14,8 +14,8 @@ export const GAMES = Object.freeze([
     safety: { strap: 'raccomandato', spaceM: 1.5 }, gdd: 'docs/PICKLEBALL_GAME_DESIGN.md' },
   { id: 'table-tennis', name: L['table-tennis'].name, color: L['table-tennis'].color, stage: 'in-arrivo', tagline: 'Scambi veloci, tutto di polso.', needs: { latency: 'veloce' },
     safety: { strap: 'raccomandato', spaceM: 1 }, gdd: 'docs/TABLE_TENNIS_GAME_DESIGN.md' },
-  { id: 'bowling', name: L['bowling'].name, color: L['bowling'].color, stage: 'in-arrivo', needs: { latency: 'ritmo-proprio' },
-    tagline: 'Dieci birilli, un braccio, un pendolo.',   // in arrivo: il gioco è in costruzione in sports/bowling/
+  { id: 'bowling', name: L['bowling'].name, color: L['bowling'].color, stage: 'beta', needs: { latency: 'ritmo-proprio' },
+    tagline: 'Dieci birilli, un braccio, un pendolo.', load: () => import('./bowling/index.js'),
     safety: { strap: 'raccomandato', spaceM: 2 }, gdd: 'docs/BOWLING_GAME_DESIGN.md' },
   // gioco di prova del framework: non compare nell'hub, si apre solo con ?gioco=prova
   { id: 'prova', name: 'Prova', color: '#C9D6E4', stage: 'prototipo', needs: { latency: 'ritmo-proprio' }, needsController: false,

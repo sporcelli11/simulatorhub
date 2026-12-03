@@ -10,7 +10,7 @@ const upright = deg => [-G*Math.sin(rad(deg)), G*Math.cos(rad(deg)), 0];
 
 test('registro: i quattro giochi validi, laccio sempre «raccomandato», ordine dei campi da sinistra a destra', () => {
   assert.deepEqual(GAMES.map(g => g.id), ['golf', 'pickleball', 'table-tennis', 'bowling', 'prova']);
-  assert.deepEqual(GAMES.filter(playable).map(g => g.id), ['prova']);
+  assert.deepEqual(GAMES.filter(playable).map(g => g.id), ['bowling', 'prova']);
   for (const g of GAMES) assert.deepEqual(checkManifest(g), [], g.id);
   assert.deepEqual(checkManifest({ ...GAMES[0], safety: { strap: 'obbligatorio', spaceM: 1 } }), ['safety.strap']);
   assert.deepEqual(checkManifest({ ...GAMES[0], color: 'verde', stage: 'boh' }).sort(), ['color', 'stage']);
