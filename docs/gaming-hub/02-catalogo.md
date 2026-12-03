@@ -45,8 +45,8 @@ vincono (FE §1, PI §5.2). Che questi giochi stiano in un prodotto aperto ai mi
 |---|---|---|
 | Briscola | **giocabile** (`games/briscola`) | L1 nel browser; L2 su telefoni e TV veri da fare (`07-roadmap.md`) |
 | Tombola | **giocabile** (`games/tombola`) | idem; il motore cita FE §2 come fonte |
-| Scopa | in costruzione (`games/scopa`) | non ancora nel catalogo come «gioca» |
-| Sette e mezzo | in costruzione (`games/sette-e-mezzo`) | ⚑ dipende dalla decisione sui gettoni |
+| Scopa | giocabile (`games/scopa`), provata nel browser | fatta dal 03/12 |
+| Sette e mezzo | costruito e provato nel browser, **spento nel catalogo** (`games/sette-e-mezzo`) | ⚑ dipende dalla decisione sui gettoni |
 | Tutti gli altri | non iniziati | `games/catalog.js` ne annuncia 14 come «presto»: da riallineare a questo documento (§10) |
 
 ## 3. Famiglie di motori
@@ -78,8 +78,8 @@ copre 6 ma è il motore più costoso; banco e vite coprono i giochi da tavolata 
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **Briscola** (fatta) | CI presa | 2, 3, 4, 6 (in 5 è la chiamata) | 40 carte | 5–10' a smazzata | B / B | A S O | presa, briscola, tallone, punti · mano | no | segni tra compagni: dal vivo restano, online no; ordine di pesca | basso | alto | V | CI §1 |
 | **Tombola** ⚐ (fatta) | ES | 2–30+ | 90 numeri, cartelle 3×9 in serie da 6, cartellone | 15–30' a giro | B / B | S O (A non serve) | cartellone, numero estratto, premi · cartelle (1–6), chiamata del premio | sì: tombolaro (giocatore o sistema) | serie valide; la chiamata ferma l'estrazione; 30 telefoni insieme | basso-medio (marchio UE: solo uso descrittivo) | massimo | V (cartelle, premi) · P (Smorfia, cartellone) | FE §2 · IT C35 |
-| **Scopa** (in costruzione) | CI pesca | 2, 3, 4 (6 a squadre) | 40 carte | 15–25' a 11 punti | B / B-M | A S O | tavolo, scope, carte prese, punti · mano, scelta fra prese | no | enumerazione delle prese per somma; primiera; dettaglio dei punti | basso | alto | V | CI §19 |
-| **Sette e mezzo** ⚑ (in costruzione) | CI banco | 2–12 | 40 carte, gettoni | 1–3' a mano | B / B | A S O | banco, carte scoperte, puntate · carta coperta, puntata, carta/sto, valore della matta | **sì: banco** (giocatore a turno o sistema) | passaggio del banco; «reale» definito in modo diverso dalle fonti; matta | basso-medio (possibile lettura «azzardo simulato») | altissimo | V | CI §35 · FE §3 |
+| **Scopa** (giocabile) | CI pesca | 2, 3, 4 (6 a squadre) | 40 carte | 15–25' a 11 punti | B / B-M | A S O | tavolo, scope, carte prese, punti · mano, scelta fra prese | no | enumerazione delle prese per somma; primiera; dettaglio dei punti | basso | alto | V | CI §19 |
+| **Sette e mezzo** ⚑ (costruito, spento) | CI banco | 2–12 | 40 carte, gettoni | 1–3' a mano | B / B | A S O | banco, carte scoperte, puntate · carta coperta, puntata, carta/sto, valore della matta | **sì: banco** (giocatore a turno o sistema) | passaggio del banco; «reale» definito in modo diverso dalle fonti; matta | basso-medio (possibile lettura «azzardo simulato») | altissimo | V | CI §35 · FE §3 |
 | **Scopa d'assi / Asso pigliatutto** | CI pesca | 2–4 | 40 carte | come la scopa | B / B | A S O | come la scopa | no | solo opzioni: la presa con l'asso conta o no come scopa (fonti divergono) | basso | alto | V | CI §21 |
 | **Scopone** (9+4 e 10 carte) | CI pesca | 4 in coppia | 40 carte | 30–40' | A / B | A S O | come la scopa; prese **coperte**, niente storico · mano | no | nessun aiuto che snaturi la memoria; nessun segnale | basso | alto | V (nomi discordi) | CI §20 |
 | **Rubamazzo** | CI pesca | 2 (3–4) | 40 carte | 5–15' | B / B | A S O | tavolo, cima di ogni mazzetto · mano | no | nessuna | basso | alto (bambini) | P | CI §24 · FE §5.8 |
@@ -93,8 +93,8 @@ copre 6 ma è il motore più costoso; banco e vite coprono i giochi da tavolata 
 
 1. **Briscola**: c'è già; il gioco più noto; fonda il motore di presa.
 2. **Tombola**: c'è già; il gioco delle feste; regge 30 persone.
-3. **Scopa**: in costruzione; l'altro gioco che tutti sanno; fonda la pesca dal tavolo.
-4. **Sette e mezzo** ⚑: in costruzione; il gioco di Natale; motore piccolo; fino a 12. **Dipende dalla decisione sui gettoni.**
+3. **Scopa**: giocabile; l'altro gioco che tutti sanno; fonda la pesca dal tavolo.
+4. **Sette e mezzo** ⚑: costruito, spento nel catalogo; il gioco di Natale; motore piccolo; fino a 12. **Dipende dalla decisione sui gettoni.**
 5. **Scopa d'assi**: un'opzione del motore scopa; molto amata in famiglia; costo quasi nullo.
 6. **Scopone**: solo un'altra distribuzione della scopa; copre «siamo in quattro, a coppie».
 7. **Rubamazzo**: scopa ridotta; porta dentro i bambini; costa poco se la scopa esiste (FE §5.8).
@@ -107,7 +107,7 @@ copre 6 ma è il motore più costoso; banco e vite coprono i giochi da tavolata 
 Insieme coprono: due giocatori, coppie, tavolate da 6 a 30, bambini, chi non gioca a carte. Motori nuovi: pesca dal
 tavolo, banco, vite, asta, coppie, parole, dadi. Giochi ⚑ da segnalare all'utente: **Sette e mezzo, Mercante in fiera**.
 
-### 4.2 Fascia 2 · seconda fase (45 giochi)
+### 4.2 Fascia 2 · seconda fase (44 giochi)
 
 | Gioco | Cat. | Giocatori | Materiali | Durata | Regole / interf. | Modi | TV mostra · telefono mostra | Banco o arbitro | Criticità tecniche | Rischio IP | Feste | Fonti | Scheda |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -334,8 +334,8 @@ del prodotto e degli scaffali non coincide mai con il nome di un gioco; «Tavola
 |---|---|---|---|
 | 1 | Tombola | fatta | Smorfia di famiglia e voce del tombolaro, tombolino, opzione «il cartellone gioca» |
 | 2 | Briscola | fatta | prova L2 |
-| 3 | Scopa (+ Rubamazzo per i piccoli) | in costruzione | Rubamazzo costa poco dopo la scopa |
-| 4 | Sette e mezzo ⚑ | in costruzione | gettoni di partita; opzioni su «reale» e passaggio del banco |
+| 3 | Scopa (+ Rubamazzo per i piccoli) | Scopa giocabile | Rubamazzo costa poco dopo la scopa |
+| 4 | Sette e mezzo ⚑ | costruito, spento | gettoni di partita; opzioni su «reale» e passaggio del banco |
 | 5 | Cucù | da fare | prova con 20 telefoni |
 | 6 | Nomi, cose, città | da fare | confronto dei doppioni, voto |
 | 7 | Mercante in fiera ⚑ | da fare | 40 figure originali + verifica del nome; se non pronte slitta a Capodanno e al suo posto entra il **Gioco dell'oca** con tabellone natalizio |
@@ -396,19 +396,19 @@ indipendenti (PI §6.3), e si riscrivono con parole nostre.
 
 ## 9. Conteggi
 
-Unità di conto: una **voce** = una riga delle tabelle del §4 (150 in tutto). Le voci raggruppano circa 175 schede di
+Unità di conto: una **voce** = una riga delle tabelle del §4 (149 in tutto). Le voci raggruppano circa 175 schede di
 ricerca (61 CI + 95 IT + una ventina di FE), molte delle quali doppie fra i documenti. Gli esclusi del §5 non sono contati.
 
 | Categoria | Fascia 1 | Fascia 2 | Fascia 3 | Fascia 4 | Totale |
 |---|---|---|---|---|---|
 | Carte italiane | 9 | 11 | 12 | 21 | 53 |
-| Carte dal mondo | 0 | 10 | 19 | 5 | 34 |
+| Carte dal mondo | 0 | 9 | 19 | 5 | 33 |
 | Solitari | 0 | 4 | 10 | 4 | 18 |
 | Tavolo (tavolieri e tessere) | 0 | 10 | 9 | 4 | 23 |
 | Dadi e percorso | 1 | 7 | 2 | 0 | 10 |
 | Parole e società | 1 | 3 | 4 | 1 | 9 |
 | Estrazione | 1 | 0 | 2 | 0 | 3 |
-| **Totale** | **12** | **45** | **58** | **35** | **150** |
+| **Totale** | **12** | **44** | **58** | **35** | **149** |
 
 Giochi che hanno bisogno dei gettoni (⚑): 2 in fascia 1 (Sette e mezzo, Mercante in fiera), 0 in fascia 2, 3 in
 fascia 3 (Bestia, Glückshaus, Dreidel), 9 voci in fascia 4. Già giocabili: 2. In costruzione: 2.
