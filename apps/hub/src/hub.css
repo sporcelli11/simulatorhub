@@ -226,3 +226,17 @@ p.tv-gioco { display: block; margin-top: 1em; }
 .tv .tb-tabellone { gap: .7vh; } .tv .tb-n { font-size: 1.25em; }
 .tv .tb-lato h3 { font-size: 1.2em; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* trasmissione: lo schermo che si manda sulla TV (telefono, tablet o computer) */
+.tv-trasmetti { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2vw; border-top: 2px solid rgba(253,253,251,.25); padding-top: 2vh; }
+.tv-trasmetti p { margin: 0; flex: 1 1 30ch; } .tv-trasmetti .btn { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); min-height: 44px; font-size: .9em; }
+.passi-tv div { display: block; } .passi-tv dt { font-weight: 800; }
+@media (orientation: portrait) and (max-width: 700px) {
+  body[data-pagina="tv"]::before { content: "Gira lo schermo in orizzontale: così il tavolo riempie la TV."; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; text-align: center; padding: 28px; background: var(--panno); color: var(--carta); font: 800 1.5rem var(--titoli); }
+}
+.passi-tv dd { text-align: left; margin: 0; }
+@media (max-height: 560px) {
+  .tv-salotto { padding: 3vh 4vw; gap: 2vh 3vw; height: auto; min-height: 100vh; overflow: visible; }
+  .tv-salotto h1 { font-size: 2em; } .tv-salotto .tv-codice { font-size: 3.4em; } .tv-salotto .tv-qr { max-width: 21vw; justify-self: center; }
+  .tv-salotto .tv-passi { max-width: none; font-size: 1em; }
+}

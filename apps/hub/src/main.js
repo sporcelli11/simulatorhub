@@ -69,14 +69,14 @@ function home(){
         <p>Scrivilo qui per sederti al tavolo.</p>
         <div class="riga"><input name="code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="5" placeholder="ABCDE" aria-label="Codice del tavolo" required>
         <button class="btn" type="submit">Entra</button></div>
-        <button class="link" type="button" data-act="tv-codice">Questo schermo è la TV: mostra qui il tavolo</button>
+        <button class="link" type="button" data-act="tv-codice">Trasmetti questo tavolo sulla TV</button>
         <p class="errore" role="alert" hidden></p>
       </form>
       <div class="ingresso">
         <h2>Apri un tavolo</h2>
-        <p>Sulla TV o sul computer: compare un codice e gli altri entrano dal telefono.</p>
-        <button class="btn" type="button" data-act="apri-tv">Usa questo schermo come tavolo</button>
-        <button class="btn chiaro" type="button" data-act="apri-telefono">Apri dal telefono</button>
+        <p>Apri il tavolo da un telefono, un tablet o un computer e trasmettilo sulla TV. In trasmissione si vede solo il tavolo: le carte in mano restano sui telefoni di chi gioca.</p>
+        <button class="btn" type="button" data-act="apri-tv">Apri il tavolo da trasmettere</button>
+        <button class="btn chiaro" type="button" data-act="apri-telefono">Gioca senza TV</button>
       </div>
     </section>
     <section class="scaffale" aria-labelledby="cat-ora"><h2 id="cat-ora">Si gioca adesso</h2><div class="scaffale-giochi">${ready.map(tile).join('')}</div></section>
@@ -183,6 +183,10 @@ function renderTV(r, st){
       <div class="tv-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(url)}</div>
       <div class="tv-seduti"><h2>${st.table.members.length ? 'Al tavolo' : 'Ancora nessuno'}</h2><ul class="membri">${memberList({ ...st, me: null })}</ul>
         <p class="tv-gioco">${g ? `Si gioca a <b>${g.name}</b>. Il capotavola dà il via dal telefono.` : 'Il primo che entra è il capotavola e sceglie il gioco.'}</p></div>
+      <div class="tv-trasmetti"><p><b>Trasmissione.</b> Questo schermo mostra solo il tavolo, mai le carte in mano: mandalo sulla TV.</p>
+        <button class="btn chiaro" type="button" data-act="come-tv">Come si manda sulla TV</button>
+        ${window.PresentationRequest ? '<button class="btn chiaro" type="button" data-act="cast">Trasmetti</button>' : ''}
+        ${document.documentElement.requestFullscreen ? '<button class="btn chiaro" type="button" data-act="pieno">Schermo intero</button>' : ''}</div>
     </div>`);
   }
   const over = st.table.phase === 'fine';
@@ -191,6 +195,22 @@ function renderTV(r, st){
     <main class="tv-tavolo">${ui.table(st)}</main>
     ${over ? `<div class="tv-fine"><div class="fine">${ui.result(st)}<p>Il capotavola può ridare le carte dal telefono.</p></div></div>` : ''}
   </div>`);
+}
+
+/** Come si manda il tavolo sulla TV: duplicazione dello schermo o trasmissione, secondo il dispositivo. */
+function castHelp(){
+  let d = document.getElementById('aiuto-tv');
+  if (!d){ d = document.createElement('dialog'); d.id = 'aiuto-tv'; d.className = 'scheda'; document.body.append(d); }
+  d.innerHTML = `<form method="dialog"><button class="chiudi" aria-label="Chiudi">Chiudi</button></form>
+    <h2>Manda il tavolo sulla TV</h2>
+    <p>Trasmetti <b>questo</b> schermo: mostra solo il tavolo. Chi gioca tiene le carte sul proprio telefono.</p>
+    <dl class="dati passi-tv">
+      <div><dt>iPhone, iPad, Mac</dt><dd>Centro di Controllo, «Duplica schermo», poi scegli la Apple TV o la TV con AirPlay.</dd></div>
+      <div><dt>Android</dt><dd>Impostazioni rapide, «Trasmetti» (o «Smart View», «Trasmetti schermo»), poi scegli la TV o il Chromecast.</dd></div>
+      <div><dt>Computer con Chrome</dt><dd>Menu con i tre puntini, «Trasmetti, salva e condividi», «Trasmetti», poi scegli la TV.</dd></div>
+    </dl>
+    <p class="nota">Tieni lo schermo in orizzontale. Non trasmettere il telefono con cui giochi: si vedrebbero le tue carte.</p>`;
+  d.showModal();
 }
 
 // ---------- telefono ----------
@@ -231,7 +251,7 @@ function lobby(r, st, g){
     <h2>Al tavolo (${n})</h2><ul class="membri">${memberList(st)}</ul>
     ${capo && g && GAMES[g.id].bot ? '<button class="btn chiaro" type="button" data-act="bot">Aggiungi il computer</button>' : ''}
     ${capo ? `<button class="btn grande" type="button" data-act="via" ${ok ? '' : 'disabled'}>Dai il via</button>${g && !ok ? `<p class="nota">A ${g.name} si gioca in ${need}: ora siete ${n}.</p>` : ''}` : ''}
-    <p class="nota">Per far entrare gli altri: aprono <b>${location.host}</b> e scrivono <b>${r.code}</b>.<br>Per il tavolo sulla TV: stesso indirizzo, poi «Questo schermo è la TV».</p>
+    <p class="nota">Per far entrare gli altri: aprono <b>${location.host}</b> e scrivono <b>${r.code}</b>.<br>Per la TV: da un altro telefono, tablet o computer, stesso indirizzo, il codice e poi «Trasmetti questo tavolo sulla TV».</p>
     <a class="link" href="#/">Lascia il tavolo</a>
   </div>`;
 }
@@ -267,6 +287,13 @@ app.addEventListener('click', (e) => {
     const f = a.closest("form"), code = f.elements.code.value.trim().toUpperCase();
     if (CODE_RE.test(code)) return go(`#/tv/${code}`);
     const box = f.querySelector('.errore'); box.textContent = 'Scrivi prima le cinque lettere del codice.'; box.hidden = false; return;
+  }
+  if (act === 'come-tv') return castHelp();
+  if (act === 'pieno') return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  if (act === 'cast'){
+    // dove il browser lo permette (Chrome sul computer) la TV apre da sola la pagina del tavolo; altrimenti le istruzioni
+    try { new window.PresentationRequest([location.href]).start().catch((err) => { if (err?.name !== 'NotAllowedError') castHelp(); }); } catch { castHelp(); }
+    return;
   }
   if (!conn) return;
   if (act === 'gioco') return conn.send({ t: 'gioco', game: id });
