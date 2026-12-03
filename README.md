@@ -1,3 +1,12 @@
+# Tavolata (repository SimulatorHub)
+
+Gaming hub web di giochi di carte e da tavolo tradizionali: **il telefono è la tua mano, la TV è il tavolo**.
+Si apre il sito su una TV o un computer, compare un codice; ognuno entra dal proprio telefono, senza installare niente.
+Oggi si gioca a Briscola e Tombola. Progetto, catalogo e roadmap: `docs/gaming-hub/`. Istruzioni per chi sviluppa:
+`CLAUDE.md`. Il testo che segue descrive il vecchio concept sportivo, conservato come archivio.
+
+---
+
 # SimulatorHub
 
 Piattaforma **web** di giochi sportivi in cui lo **smartphone è il controller di movimento**. Si gioca da casa: il

@@ -1,7 +1,26 @@
-# Passaggio di consegne · SimulatorHub
+# Passaggio di consegne · Tavolata (repository SimulatorHub)
 
-File di ripresa per ogni agente: stato, decisioni, domande aperte, prossimo passo, richieste di contratto, diario. Si
-aggiorna a ogni passo (diario in fondo). Leggere anche `docs/DECISIONI.md` e `docs/VALIDAZIONE.md`.
+File di ripresa per ogni agente. **Dal 03/12/2026 il progetto è un Gaming Hub di giochi di carte e da tavolo**
+(richiesta dell'utente: «abbandonare il concept attuale e riposizionarlo completamente»). Le sezioni 1-9 qui sotto
+descrivono il vecchio concept sportivo e restano come storia; lo stato vero è in questa sezione e nel diario.
+
+## 0. Stato del Gaming Hub (aggiornare a ogni passo)
+
+- **Pubblicato**: la pagina principale del sito è l'hub «Tavolata» (`apps/hub`). I giochi di movimento restano
+  raggiungibili in `/screen/` come archivio. Sito: https://simulatorhub.s-porcelli.workers.dev
+- **Si gioca**: Briscola (2, 3, 4 giocatori, computer a tre livelli) e Tombola (fino a 30, cartelle a serie valide).
+- **Come**: TV/computer apre un tavolo (codice di 5 lettere + QR), i telefoni entrano con il nome; il primo è il
+  capotavola. Stato della partita sul server (Durable Object `Table`); viste private per telefono, TV senza mani.
+- **Verificato**: L0 (prove automatiche), L1 (`npm run e2e:hub`: briscola completa TV + 2 telefoni, tombola, partita
+  contro il computer, rientro dopo ricarica). Sul sito vero: una partita intera contro il computer via WebSocket da
+  script (03/12). **Non verificato**: telefoni veri, TV vere, iPhone, più di due persone, rete di casa.
+- **Documenti**: `docs/gaming-hub/` 01 audit · 02 catalogo · 03 strategia · 04 percorsi · 05 identità · 06 architettura
+  · 07 roadmap · `ricerca/` (carte italiane, internazionali e tavolo, feste, proprietà intellettuale, fattibilità).
+- **Decisioni che aspettano l'utente**: `docs/gaming-hub/03-strategia.md` §8 (nome, giochi con puntata, giochi
+  d'autore, «senza Internet», destino dei giochi di movimento).
+- **Prossimo passo**: pacchetto delle feste (Sette e mezzo, Scopa, poi Cucù e Mercante in fiera) e prova in casa.
+- **Archivio sportivo**: `apps/screen`, `apps/controller`, `packages/platform|net|protocol`, `archivio/sport-incompiuti`.
+  Non si cancella senza conferma dell'utente; non si sviluppa.
 
 ## 1. Obiettivo
 
@@ -140,3 +159,10 @@ la versione se accetta.
 | 03/12/2026 | Brief «hub videoludico + giochi autonomi»: `docs/PRODOTTO.md`, framework dei giochi (`apps/screen/src/framework/`), hub 3D (`hub/hub3d.js`, `shell.js`), bowling (`sports/bowling/`), gioco di prova (`?gioco=prova`). Decisioni dell'utente: bowling per primo, hub 3D, casa ora e locali dopo, grafica in codice. Prossimo: prova L2 del bowling, secondo gioco, audio | vedi `git log` | `npm test` 149/149 · partita intera nel browser (L1) |
 | 03/12/2026 | Prova L2 del bowling (calibrazione guidata in tre passi, effetto letto anche dopo il picco, suoni sintetizzati) e secondo gioco: tennis tavolo (`sports/table-tennis/`) collegato all'hub in stage `beta`. Prossimo: riprova L2 del bowling (gradi del polso e verso della curva), prima prova L2 del tennis tavolo (finestra del tempo, latenza), poi pickleball o golf | vedi `git log` | `npm test` 187/187 · cambio di gioco hub ↔ tennis tavolo ↔ bowling nel browser (L1) |
 | 03/12/2026 | Dopo la seconda prova L2: calibrazione guidata dal movimento (`packages/platform/src/cal-guide.js`); tennis tavolo rifatto nella scena (`scene.js`, `ui.js`, css: «Piazza delle Lanterne») e nei colpi (`input/swing.js`, `sim/rally.js`: regole riprese dalle lezioni di fiera del simulatore di tennis, riscritte qui; costanti in testa a `input/swing.js`). Prossimo: prova L2 di calibrazione, bowling (effetto) e tennis tavolo (lato dritto/rovescio, tempi) | vedi `git log` | `npm test` 214/214 · `npm run e2e` OK · cambio di gioco nel browser (L1) |
+
+- **03/12/2026 · riposizionamento a Gaming Hub.** Richiesta dell'utente: da piattaforma sportiva a hub di giochi di
+  carte e da tavolo (telefono = mano, TV = tavolo). Fatto: golf e pickleball incompiuti in `archivio/`; audit e quattro
+  ricerche con fonti (`docs/gaming-hub/`); motore (`packages/engine`), tavolo autorevole (`services/table`, Durable
+  Object `Table`, migrazione v2), Briscola e Tombola con prove, app `apps/hub` con identità «la tovaglia e il panno»,
+  prova nel browser `npm run e2e:hub`. La radice del sito ora serve l'hub. Prove: 246 verdi. Deploy riuscito e
+  provato con una partita vera contro il computer. Non provato su dispositivi reali.

@@ -41,3 +41,14 @@ La decisione si documenta qui con i numeri.
 | E5 | Nessuna taratura senza campioni grezzi veri; i dati sintetici da soli non bastano | lezione del tennis (assi sbagliati scoperti dopo un mese) |
 | E6 | Il primo gioco da sviluppare si sceglie con i dati delle prove con il telefono dell'utente | richiesta del progetto multisport |
 | E7 | **Da confermare con l'utente**: voce del gioco in inglese (testi a schermo in italiano) e niente clip video generate per mostrare i gesti (foto vere e animazione 3D verificata) | preferenze dell'utente nel progetto del tennis, adottate come punto di partenza nei GDD; non ancora decise per SimulatorHub |
+
+## Riposizionamento del 03/12/2026: Gaming Hub
+
+| # | Decisione | Origine |
+|---|---|---|
+| G1 | Il concept sportivo (telefono come controller di movimento) è **abbandonato**. Il progetto diventa un hub di giochi di carte e da tavolo tradizionali: telefono = area personale, TV = tavolo condiviso; modi Party, Online, Solo | utente, 03/12/2026 |
+| G2 | Regole originali, varianti documentate e selezionabili; niente giochi proprietari; architettura modulare; catalogo espandibile; sezione stagionale «Christmas Games» dentro l'hub | utente, 03/12/2026 |
+| G3 | Stesso repository; codice sportivo archiviato e non cancellato; stato delle partite sul server; nessun account nella prima fase; nome di lavoro «Tavolata» | scelte dell'agente, reversibili: da confermare |
+| G4 | Le decisioni D3 (laccio, movimento) ed E1-E7 valgono solo per l'archivio sportivo | conseguenza di G1 |
+
+Aperte: `docs/gaming-hub/03-strategia.md` §8.
