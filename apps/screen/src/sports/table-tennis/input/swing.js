@@ -12,7 +12,7 @@ export const WINDOW = Object.freeze({
   // ritardo medio atteso tra il picco sul telefono e l'arrivo sullo schermo (rete di casa), tolto dallo scarto.
   // 0 finché non c'è una misura: il tempo si giudica sull'ora di arrivo del candidato.
   latencyMs: 0,
-  whiffCooldownMs: 280,// dopo uno swing fuori tempo, per tanto gli swing non contano (poi si può riprovare)
+  whiffCooldownMs: 450,// dopo uno swing fuori tempo, per tanto gli swing non contano: era 280, ma agitando a caso si vinceva 11 a 0 (prova L1 del 03/12)
   queueLeadMs: 25,     // uno swing buono arrivato prima del rimbalzo colpisce subito dopo il rimbalzo
 });
 

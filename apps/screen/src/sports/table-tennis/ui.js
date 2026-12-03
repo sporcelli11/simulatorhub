@@ -207,7 +207,7 @@ export function createUi({ el, scope, act }){
         you.serve.hidden = cpu.serve.hidden = true; mid.textContent = '';
         return;
       }
-      you.name.textContent = 'Tu'; cpu.name.textContent = `Avversario ${LEVELS[s.level].name.toLowerCase()}`;
+      you.name.textContent = 'Tu'; cpu.name.textContent = 'Avversario';
       you.pts.textContent = String(s.points[0]); cpu.pts.textContent = String(s.points[1]);
       you.serve.hidden = s.serverSide !== 0; cpu.serve.hidden = s.serverSide !== 1;
       const need = Math.floor(s.gamesTotal/2) + 1;

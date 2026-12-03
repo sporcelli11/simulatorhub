@@ -21,12 +21,12 @@ const SHOTS = process.env.SHOTS || '';
 const SENSORS = ['accelerometer', 'gyroscope'];
 
 // sessione sintetica: fermo in posa neutra, rotazione lenta (calibrazione), poi 3 colpi veloci e movimento leggero
-function motionScript({ order = 'xyz', sign = 1, seed = 5 } = {}){
+function motionScript({ order = 'xyz', sign = 1, seed = 5, calm = false } = {}){   // calm: niente oscillazione prima dei colpi (non sposta la scelta nell'hub)
   const swing = (t, at) => { const d = (t - at)/90; return Math.abs(d) < 3 ? 900*Math.exp(-d*d) : 0; };
   const frames = simulate({ durationMs: 9000, gravity0: unit([.05, .98, .15]), seed, jitterMs: 1,
     omega: t => {
       if (t < 900) return [0, 0, 0];
-      if (t < 3600) return [80*Math.sin(t/260), 65*Math.cos(t/330), 55*Math.sin(t/410)];
+      if (t < 3600) return calm ? [0, 0, 0] : [80*Math.sin(t/260), 65*Math.cos(t/330), 55*Math.sin(t/410)];
       const s = swing(t, 5000) - swing(t, 6200) + swing(t, 7400);
       return [8*Math.sin(t/300) + .2*s, s, 6*Math.cos(t/250)];
     } });
@@ -36,6 +36,7 @@ function motionScript({ order = 'xyz', sign = 1, seed = 5 } = {}){
 }
 // nella pagina: manda i campioni come DeviceMotionEvent a 60 Hz, in ciclo
 const playMotion = samples => {
+  clearInterval(window.__motionTimer);                                         // una sola simulazione alla volta
   let i = 0;
   const ev = s => new DeviceMotionEvent('devicemotion', { interval: 16.7,
     rotationRate: { alpha: s.rot[0], beta: s.rot[1], gamma: s.rot[2] },
@@ -113,8 +114,8 @@ try {
   step(`schermo: ${info.hz.toFixed(1)} Hz ricevuti, picchi dal telefono ${info.peaks.join(', ')} °/s, percorso ${info.path?.local ?? '—'}, giro ${info.rtt?.min?.toFixed(1)} ms`);
   // hub: ci si sposta tra gli impianti inclinando il telefono; un colpo fa entrare; il gioco prende lo schermo,
   // riceve i colpi, e all'uscita si torna al centro sportivo con il telefono ancora collegato
-  assert.equal(await screen.evaluate(() => window.__simhubScreen.venue), 'bowling');
-  // i colpi già fatti hanno aperto il bowling (l'ultimo impianto scelto): si torna al centro sportivo, telefono fermo
+  assert.equal(await screen.evaluate(() => window.__simhubScreen.venue), 'table-tennis');
+  // i colpi già fatti hanno aperto il primo impianto giocabile (il tennis tavolo): si torna al centro sportivo, telefono fermo
   await phone.evaluate(playMotion, motionScript({ seed: 5 }));                   // nuovi colpi, se quelli di prima sono finiti durante la calibrazione
   await screen.waitForFunction(() => document.body.dataset.life !== 'hub' && document.body.dataset.life !== 'loading', null, { timeout: 30000 });
   await phone.evaluate(playPose, 0); await phone.waitForTimeout(600);
@@ -127,8 +128,8 @@ try {
     await phone.evaluate(playPose, 35); await phone.waitForTimeout(1200);
   }
   await phone.evaluate(playPose, 0);
-  assert.equal(await screen.evaluate(() => window.__simhubScreen.venue), 'prova', `vita ${await screen.evaluate(() => document.body.dataset.life)}`);
-  await phone.evaluate(playMotion, motionScript({ seed: 6 }));
+  assert.equal(await screen.evaluate(() => window.__simhubScreen.venue), 'prova', `vita ${await screen.evaluate(() => document.body.dataset.life + ' ' + JSON.stringify(window.__simhubScreen.life.history.map(h => h.ev + (h.ok ? '' : '!') + '>' + (h.to || h.from))) + ' ' + window.__simhubScreen.venue)}`);
+  await phone.evaluate(playMotion, motionScript({ seed: 6, calm: true }));
   await screen.waitForFunction(() => document.body.dataset.life === 'title', null, { timeout: 20000 });
   assert.equal(await screen.isVisible('#hub'), false);
   await screen.click('[data-a="start"]');

@@ -15,7 +15,7 @@ export const LOOK = Object.freeze({
   line: '#FFFFFF', floor: '#CBD8DE', barrier: '#17345A', sky: '#BFE3F7', ok: '#19C37D',
 });
 
-const BALL_SCALE = 2.1;          // la pallina è disegnata più grande del vero: si deve leggere da tre metri
+const BALL_SCALE = 2.3;          // la pallina è disegnata più grande del vero: si deve leggere da tre metri
 const FLOOR_Y = -TABLE.height;
 
 function netTexture(own){

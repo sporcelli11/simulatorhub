@@ -99,5 +99,5 @@ obbligatorio con conferma: prevista nel manifest `safety`, non costruita), suoni
 ## 8. Problemi noti e prossimi passi
 
 - Bowling e hub provati solo nel browser con telefono simulato o tastiera (L1): soglie del tiro da provare a casa (L2).
-- Il secondo gioco non c'è ancora: il cambio di disciplina è provato con il gioco di prova del framework (`?gioco=prova`).
+- Il secondo gioco è il tennis tavolo (03/12): il cambio di disciplina hub ↔ tennis tavolo ↔ bowling è provato nel browser (L1), non ancora con un telefono vero.
 - Niente audio. Niente modalità per locali. iPhone non verificato. TURN assente (telefono su rete mobile).
