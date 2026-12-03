@@ -23,11 +23,14 @@ const SENSORS = ['accelerometer', 'gyroscope'];
 // sessione sintetica: fermo in posa neutra, rotazione lenta (calibrazione), poi 3 colpi veloci e movimento leggero
 function motionScript({ order = 'xyz', sign = 1, seed = 5, calm = false } = {}){   // calm: niente oscillazione prima dei colpi (non sposta la scelta nell'hub)
   const swing = (t, at) => { const d = (t - at)/90; return Math.abs(d) < 3 ? 900*Math.exp(-d*d) : 0; };
-  const frames = simulate({ durationMs: 9000, gravity0: unit([.05, .98, .15]), seed, jitterMs: 1,
+  // calibrazione guidata dal movimento: avanti, dritto, indietro, dritto, destra, dritto, sinistra, dritto
+  // (ogni tratto 500 ms a 80 °/s = 40°, poi 250 ms fermo). Rotazione +x = cima verso chi gioca, +z = cima a sinistra.
+  const SEG = [[-1, 0], [1, 0], [1, 0], [-1, 0], [0, -1], [0, 1], [0, 1], [0, -1]];
+  const frames = simulate({ durationMs: 12000, gravity0: unit([.03, .995, .06]), seed, jitterMs: 1,
     omega: t => {
       if (t < 900) return [0, 0, 0];
-      if (t < 3600) return calm ? [0, 0, 0] : [80*Math.sin(t/260), 65*Math.cos(t/330), 55*Math.sin(t/410)];
-      const s = swing(t, 5000) - swing(t, 6200) + swing(t, 7400);
+      if (t < 6900){ if (calm) return [0, 0, 0]; const k = Math.floor((t - 900)/750), u = (t - 900) % 750; return u < 500 ? [80*SEG[k][0], 0, 80*SEG[k][1]] : [0, 0, 0]; }
+      const s = swing(t, 8000) - swing(t, 9200) + swing(t, 10400);
       return [8*Math.sin(t/300) + .2*s, s, 6*Math.cos(t/250)];
     } });
   const r = rng(seed), r1 = x => Math.round(x*10)/10;
