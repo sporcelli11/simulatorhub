@@ -115,9 +115,16 @@ function startCalibration(){
   state.detector = createAxisDetector();
   state.calibrating = true;
   state.calStart = performance.now();
+  state.calStep = null;
   show('v-cal');
   tickCalibration();
 }
+const CAL_STEP_MS = 2200;
+const CAL_STEPS = [
+  ['Inclinalo in avanti', 'Piano: la cima del telefono si allontana da te. Poi torna dritto.'],
+  ['Ora inclinalo indietro', 'Piano: la cima del telefono viene verso di te. Poi torna dritto.'],
+  ['Ora di lato', 'Piano: prima verso destra, poi verso sinistra.'],
+];
 function tickCalibration(){
   if (!state.calibrating) return;
   const r = state.detector.result();
@@ -126,26 +133,35 @@ function tickCalibration(){
     $('cal-title').textContent = 'Tieni il telefono dritto';
     $('cal-text').textContent = 'Davanti a te, schermo verso di te, fermo per un secondo.';
     $('cal-bar').style.width = '10%';
-  } else if (r.need === 'rotazione'){
-    $('cal-title').textContent = 'Ora ruotalo piano';
-    $('cal-text').textContent = 'Inclinalo avanti, indietro e di lato, lentamente, per 2–3 secondi.';
-    $('cal-bar').style.width = `${Math.round(50 + 50*Math.min(1, (r.scores.steps || 0)/AXIS_DETECT_DEFAULTS.needSteps))}%`;
+  } else {
+    // un movimento alla volta, con calma (richiesta dell'utente del 03/12: prima era «avanti, indietro e di lato» tutto
+    // insieme). Ogni passo resta almeno CAL_STEP_MS; l'ultimo aspetta che gli assi siano riconosciuti.
+    const now = performance.now();
+    if (state.calStep == null){ state.calStep = 0; state.calStepAt = now; }
+    if (state.calStep < CAL_STEPS.length - 1 && now - state.calStepAt >= CAL_STEP_MS){ state.calStep++; state.calStepAt = now; if (typeof navigator.vibrate === 'function') navigator.vibrate(30); }
+    const st = CAL_STEPS[state.calStep];
+    $('cal-title').textContent = st[0];
+    $('cal-text').textContent = st[1];
+    const k = (state.calStep + Math.min(1, (now - state.calStepAt)/CAL_STEP_MS))/CAL_STEPS.length;
+    $('cal-bar').style.width = `${Math.round(15 + 85*k)}%`;
   }
+  const guided = state.calStep === CAL_STEPS.length - 1 && performance.now() - state.calStepAt >= CAL_STEP_MS;
   const sc = r.scores, f = x => (x == null ? '—' : `${String(x).replace('.', ',')}°`);
   const diag = `posa ${r.sign == null ? 'no' : 'sì'} · rotazione ${sc.steps}/${AXIS_DETECT_DEFAULTS.needSteps} · x,y,z ${f(sc.xyz)} · z,x,y ${f(sc.zxy)}`;
-  $('cal-step').textContent = (elapsed > 15000 ? 'Non riesco a riconoscere gli assi. Riprova più lentamente, oppure continua: lo schermo mostrerà «assi non verificati». ' : '') + diag;
+  $('cal-step').textContent = (elapsed > 24000 ? 'Non riesco a riconoscere gli assi. Riprova più lentamente, oppure continua: lo schermo mostrerà «assi non verificati». ' : '');
+  void diag;
   // avanzamento allo schermo ogni ~0,5 s: si vede da lontano dove si ferma la calibrazione (prova L2 del 29/11)
   if (state.rtc?.open && performance.now() - (state.calSentAt || 0) > 500){
     state.calSentAt = performance.now();
     state.rtc.sendCtl({ t: 'cal', step: 'progress', data: { need: r.need, sign: r.sign, steps: sc.steps, xyz: sc.xyz, zxy: sc.zxy, ms: Math.round(elapsed) } });
   }
-  if (elapsed > 15000 && !$('cal-skip')){
+  if (elapsed > 24000 && !$('cal-skip')){
     const b = document.createElement('button');
     b.id = 'cal-skip'; b.className = 'btn secondary wide'; b.type = 'button'; b.textContent = 'Continua senza';
     b.addEventListener('click', () => finishCalibration(state.detector.result()));
     $('v-cal').append(b);
   }
-  if (!r.need){ finishCalibration(r); return; }
+  if (!r.need && guided){ finishCalibration(r); return; }
   setTimeout(tickCalibration, 150);
 }
 function finishCalibration(r){

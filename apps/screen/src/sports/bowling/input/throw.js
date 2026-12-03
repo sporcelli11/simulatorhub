@@ -6,8 +6,11 @@ import { rollDeg } from '../../../hub/tilt-menu.js';
 export const THROW = Object.freeze({
   minDps: 230, maxDps: 900,          // picco dello swing in °/s → velocità della palla (lineare, limitata)
   minSpeed: 4.5, maxSpeed: 9.5,      // m/s (16–34 km/h)
-  twistWindowMs: 300,                // finestra prima del picco in cui si integra la rotazione attorno all'asse lungo (y)
-  twistDeadDeg: 12, twistFullDeg: 70,// sotto 12° niente effetto; a 70° effetto pieno
+  // rotazione del polso attorno all'asse lungo (y): si integra da 250 ms prima a 180 ms DOPO il picco. Prova L2 del
+  // 03/12: con la sola finestra prima del picco e soglie 12°–70° l'effetto non usciva mai (il polso gira al rilascio e
+  // nell'accompagnamento, non prima). Soglie abbassate: sotto 8° niente effetto, a 40° effetto pieno. Da riprovare.
+  twistWindowMs: 250, twistAfterMs: 180,
+  twistDeadDeg: 8, twistFullDeg: 40,
   upMinG: 3,                         // |accelG.y| medio oltre cui si sa se la cima del telefono guarda in alto o in basso
   aimDeadDeg: 3, aimFullDeg: 28,     // rollio → posizione di partenza
   aimMaxX: .44,                      // m dal centro della pista (mezza pista: 0,527 m)
@@ -67,8 +70,9 @@ export function createThrowInput(opts = {}){
       let deg = 0, ay = 0, n = 0;
       for (let i = 1; i < buf.length; i++){
         const a = buf[i - 1], b = buf[i];
-        if (b.t <= t - C.twistWindowMs || a.t >= t) continue;
-        const dt = Math.min(b.t, t) - Math.max(a.t, t - C.twistWindowMs);
+        const end = t + (C.twistAfterMs || 0);
+        if (b.t <= t - C.twistWindowMs || a.t >= end) continue;
+        const dt = Math.min(b.t, end) - Math.max(a.t, t - C.twistWindowMs);
         if (dt <= 0 || dt > 120) continue;                       // buco di rete: non si inventa rotazione
         deg += .5*(a.gy + b.gy)*dt/1000;
         if (b.ay != null){ ay += b.ay; n++; }

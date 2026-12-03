@@ -20,17 +20,17 @@ test('velocità: crescente con il picco e limitata', () => {
 });
 
 test('effetto: zona morta, segno della rotazione, limite', () => {
-  assert.equal(hookFromTwist(0), 0); assert.equal(hookFromTwist(10), 0); assert.equal(hookFromTwist(-10), 0);
+  assert.equal(hookFromTwist(0), 0); assert.equal(hookFromTwist(7), 0); assert.equal(hookFromTwist(-7), 0);
   assert.ok(hookFromTwist(40) > 0); assert.ok(hookFromTwist(-40) < 0);
   assert.equal(hookFromTwist(40), -hookFromTwist(-40));
   assert.equal(hookFromTwist(200), 1); assert.equal(hookFromTwist(-200), -1);
-  assert.ok(hookFromTwist(60) > hookFromTwist(30));
+  assert.ok(hookFromTwist(30) > hookFromTwist(15));
 });
 
 test('il segno dell\'effetto segue il segno della rotazione attorno a y integrata prima del picco', () => {
   const run = (gy, top = 1) => { const i = createThrowInput(); swing(i, { gy, top }); i.arm(); return i.release(peak(500)); };
   const ccw = run(200), cw = run(-200), none = run(0);
-  assert.ok(ccw.twistDeg > 50 && ccw.twistDeg < 70, `300 ms a 200 °/s ≈ 60°, letto ${ccw.twistDeg}`);
+  assert.ok(ccw.twistDeg > 40 && ccw.twistDeg < 60, `250 ms a 200 °/s ≈ 50°, letto ${ccw.twistDeg}`);
   assert.ok(Math.abs(cw.twistDeg + ccw.twistDeg) < 1e-9);
   assert.equal(Math.sign(ccw.hook), -Math.sign(cw.hook));
   assert.ok(ccw.hook < 0, 'cima in alto, rotazione positiva (antioraria vista dall\'alto) → la palla curva a sinistra');

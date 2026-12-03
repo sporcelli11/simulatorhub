@@ -115,15 +115,19 @@ try {
   // riceve i colpi, e all'uscita si torna al centro sportivo con il telefono ancora collegato
   assert.equal(await screen.evaluate(() => window.__simhubScreen.venue), 'bowling');
   // i colpi già fatti hanno aperto il bowling (l'ultimo impianto scelto): si torna al centro sportivo, telefono fermo
-  await screen.waitForFunction(() => document.body.dataset.life !== 'hub' && document.body.dataset.life !== 'loading', null, { timeout: 20000 });
+  await phone.evaluate(playMotion, motionScript({ seed: 5 }));                   // nuovi colpi, se quelli di prima sono finiti durante la calibrazione
+  await screen.waitForFunction(() => document.body.dataset.life !== 'hub' && document.body.dataset.life !== 'loading', null, { timeout: 30000 });
   await phone.evaluate(playPose, 0); await phone.waitForTimeout(600);
   await screen.evaluate(() => window.__simhubScreen.exitGame());
   await screen.waitForFunction(() => document.body.dataset.life === 'hub', null, { timeout: 15000 });
   assert.equal(await screen.isVisible('#pair'), false);                       // con un telefono collegato il codice si ritira
-  await phone.waitForTimeout(400);
-  await phone.evaluate(playPose, 35); await phone.waitForTimeout(800);
+  // inclinazione a destra tenuta: l'impianto successivo (riprova se il primo tentativo cade in un momento morto)
+  for (let k = 0; k < 4 && await screen.evaluate(() => window.__simhubScreen.venue) !== 'prova'; k++){
+    await phone.evaluate(playPose, 0); await phone.waitForTimeout(700);
+    await phone.evaluate(playPose, 35); await phone.waitForTimeout(1200);
+  }
   await phone.evaluate(playPose, 0);
-  await screen.waitForFunction(() => window.__simhubScreen.venue === 'prova', null, { timeout: 5000 });
+  assert.equal(await screen.evaluate(() => window.__simhubScreen.venue), 'prova', `vita ${await screen.evaluate(() => document.body.dataset.life)}`);
   await phone.evaluate(playMotion, motionScript({ seed: 6 }));
   await screen.waitForFunction(() => document.body.dataset.life === 'title', null, { timeout: 20000 });
   assert.equal(await screen.isVisible('#hub'), false);

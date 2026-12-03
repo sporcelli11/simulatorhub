@@ -227,6 +227,7 @@ export default {
       throwIn.feed(f, aiming);
       if (aiming && throwIn.aim !== before) play.aimX = throwIn.aim;
     });
+    let pendingSwing = false;
     ctx.on('cand', (seat, c) => {
       if (disposed || !mine(seat) || c?.kind !== 'angular-peak' || c.phase !== 'peak') return;
       if (ui.screen){
@@ -240,8 +241,15 @@ export default {
         return;
       }
       if (shown !== 'playing' || !play || play.phase !== 'aim') return;       // fuori dalla mira (birilli in posa, palla in corsa) lo swing non conta
-      const r = throwIn.release(c);
-      if (r) release({ speed: r.speed, hook: r.hook });
+      // si aspetta l'accompagnamento del braccio (la rotazione del polso continua dopo il picco), poi parte la palla
+      if (pendingSwing) return;
+      pendingSwing = true;
+      ctx.scope.timeout(() => {
+        pendingSwing = false;
+        if (shown !== 'playing' || !play || play.phase !== 'aim') return;
+        const r = throwIn.release(c);
+        if (r){ release({ speed: r.speed, hook: r.hook }); ui.setHint(`Tiro da ${r.kmh} km/h, polso ruotato di ${Math.abs(Math.round(r.twistDeg))}°${r.hook ? (r.hook < 0 ? ': effetto a sinistra' : ': effetto a destra') : ': dritto'}`); }
+      }, THROW.twistAfterMs + 20);
     });
     ctx.on('life', () => sync());
 
