@@ -1,7 +1,12 @@
-// Tennis tavolo · schermate e sovrimpressioni (DOM e SVG). Titolo, preparazione, tabellone, barra del tempo, pausa,
-// risultati. Nessuna logica di gioco: riceve dati e chiama le azioni. Tutti gli ascoltatori passano dallo scope.
+// Tennis tavolo · schermate e sovrimpressioni (DOM e SVG). Titolo, preparazione, tabellone compatto in alto a sinistra,
+// chiamate brevi al centro, pausa, risultati. Nessuna logica di gioco: riceve dati e chiama le azioni. Tutti gli
+// ascoltatori passano dallo scope. In campo l'interfaccia è discreta: il tempo del colpo si legge nella scena (anello sul
+// punto di contatto), qui resta solo una riga sottile. L'interfaccia avvisa la scena con eventi sul canvas
+// ('tt-cheer', 'tt-stamp', 'tt-callout'): applausi e scritte sospese non chiedono altri fili a chi lega il gioco.
 import { LEVELS, LEVEL_IDS } from './sim/cpu.js';
-import { WINDOW } from './input/swing.js';
+import * as SWING from './input/swing.js';
+
+const CENTER_U = Number.isFinite(SWING.WINDOW?.centerU) ? SWING.WINDOW.centerU : .35;
 
 const SVG = 'http://www.w3.org/2000/svg';
 const SVG_TAGS = new Set(['svg', 'g', 'circle', 'rect', 'path', 'line', 'ellipse', 'text']);
@@ -65,7 +70,7 @@ export function createUi({ el, scope, act }){
   scope.listen(levelBtn, 'click', () => act('level'));
   const title = h('section', { class: 'tt-screen tt-title', hidden: true, 'aria-label': 'Tennis tavolo, menu del gioco' },
     h('header', { class: 'tt-brand' },
-      h('p', { class: 'tt-kicker', text: 'Circolo del martedì sera' }),
+      h('p', { class: 'tt-kicker', text: 'SimulatorHub Open · Piazza delle Lanterne' }),
       h('h1', { class: 'tt-logo' }, h('span', { text: 'Tennis' }), h('span', { class: 'tt-logo-2', text: 'tavolo' })),
       h('p', { class: 'tt-tagline', text: 'Scambi veloci, tutto di polso. Il telefono è la racchetta.' })),
     h('aside', { class: 'tt-card tt-records-card', 'aria-label': 'I tuoi record' }, h('h2', { class: 'tt-card-h', text: 'I tuoi record' }), records),
@@ -89,32 +94,34 @@ export function createUi({ el, scope, act }){
       trial,
       h('div', { class: 'tt-menu tt-actions' }, btn('Inizia', 'begin', 'tt-btn tt-primary'), btn('Menu del gioco', 'menu', 'tt-btn'))));
 
-  // --- in campo ---
+  // --- in campo: tabellone compatto in alto a sinistra, scambio sotto, chiamata al centro, una riga discreta in basso ---
   const tag = h('p', { class: 'tt-tag' });
-  const mkSide = cls => { const serve = h('i', { class: 'tt-serve', title: 'Al servizio' }), name = h('span', { class: 'tt-side-name' }), pts = h('strong', { class: 'tt-pts' }), games = h('span', { class: 'tt-games' }); return { node: h('div', { class: `tt-side ${cls}` }, h('div', { class: 'tt-side-top' }, serve, name), pts, games), serve, name, pts, games }; };
+  const mkSide = cls => {
+    const serve = h('i', { class: 'tt-serve', title: 'Al servizio' }), name = h('span', { class: 'tt-side-name' }), pts = h('strong', { class: 'tt-pts' }), games = h('span', { class: 'tt-games' });
+    return { node: h('div', { class: `tt-side ${cls}` }, serve, name, games, pts), serve, name, pts, games };
+  };
   const you = mkSide('is-you'), cpu = mkSide('is-cpu');
-  const mid = h('div', { class: 'tt-mid' });
-  const board = h('div', { class: 'tt-board', role: 'status', 'aria-label': 'Punteggio' }, you.node, mid, cpu.node);
+  const mid = h('span', { class: 'tt-mid' });
+  const board = h('div', { class: 'tt-board', role: 'status', 'aria-label': 'Punteggio' }, h('div', { class: 'tt-board-head' }, tag, mid), you.node, cpu.node);
   const rallyN = h('strong'), rallyCap = h('span');
   const rally = h('div', { class: 'tt-rally' }, rallyCap, rallyN);
   const callBig = h('strong'), callSmall = h('span');
   const call = h('div', { class: 'tt-call', role: 'status', 'aria-live': 'polite' }, callBig, callSmall);
   const marker = h('i', { class: 'tt-marker' }), stamp = h('i', { class: 'tt-stamp', hidden: true });
-  const cU = WINDOW.centerU*100/3;      // la barra mostra u da −1,5 a +1,5
+  const cU = CENTER_U*100/3;      // la riga mostra u da −1,5 a +1,5
   const timing = h('div', { class: 'tt-timing', 'aria-hidden': 'true' },
     h('div', { class: 'tt-bar' },
       h('span', { class: 'tt-zone is-l', style: `left:${50 - 100/3}%;width:${100/3 - cU}%` }),
       h('span', { class: 'tt-zone is-c', style: `left:${50 - cU}%;width:${cU*2}%` }),
       h('span', { class: 'tt-zone is-r', style: `left:${50 + cU}%;width:${100/3 - cU}%` }),
-      stamp, marker),
-    h('div', { class: 'tt-bar-labs' }, h('span', { text: 'Presto · sinistra' }), h('span', { text: 'A tempo · centro' }), h('span', { text: 'Tardi · destra' })));
+      stamp, marker));
   const hint = h('p', { class: 'tt-hint' });
   const powerFill = h('i'), powerVal = h('b'), spinVal = h('b');
   const power = h('div', { class: 'tt-power', hidden: true },
     h('span', { text: 'Forza' }), h('div', { class: 'tt-power-bar' }, h('em', { class: 'is-soft' }), h('em', { class: 'is-long' }), powerFill), powerVal, spinVal);
   const pauseBtn = h('button', { type: 'button', class: 'tt-pause-btn', tabindex: -1, text: 'Pausa' });
   scope.listen(pauseBtn, 'click', e => { e.stopPropagation(); act('pause'); });
-  const hud = h('div', { class: 'tt-hud', hidden: true }, tag, board, h('div', { class: 'tt-corner' }, rally, pauseBtn), call, h('div', { class: 'tt-low' }, hint, timing, power));
+  const hud = h('div', { class: 'tt-hud', hidden: true }, h('div', { class: 'tt-score' }, board, rally), h('div', { class: 'tt-corner' }, pauseBtn), call, h('div', { class: 'tt-low' }, hint, timing), power);
 
   // --- pausa ---
   const pauseTitle = h('h2', { class: 'tt-h2' }), pauseNote = h('p', { class: 'tt-note' });
@@ -136,7 +143,8 @@ export function createUi({ el, scope, act }){
   scope.defer(() => root.remove());
 
   const screens = { title, setup, pause, results };
-  let current = null, lastMarker = '', stampTimer = 0;
+  let current = null, lastMarker = '', stampTimer = 0, lastRally = 0;
+  const tell = (type, detail) => { try { canvas.dispatchEvent(new CustomEvent(type, { detail })); } catch { /* la scena può non esserci */ } };
   const menuOf = name => [...(screens[name]?.querySelectorAll('.tt-menu button') || [])];
   const dl = (node, rows) => node.replaceChildren(...rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
 
@@ -204,26 +212,31 @@ export function createUi({ el, scope, act }){
       if (s.training){
         you.name.textContent = 'Serie'; you.pts.textContent = String(s.streak); you.games.textContent = '';
         cpu.name.textContent = 'Migliore'; cpu.pts.textContent = String(s.best); cpu.games.textContent = '';
-        you.serve.hidden = cpu.serve.hidden = true; mid.textContent = '';
+        you.serve.classList.add('is-off'); cpu.serve.classList.add('is-off'); mid.textContent = 'Risposte di fila';
         return;
       }
       you.name.textContent = 'Tu'; cpu.name.textContent = 'Avversario';
       you.pts.textContent = String(s.points[0]); cpu.pts.textContent = String(s.points[1]);
-      you.serve.hidden = s.serverSide !== 0; cpu.serve.hidden = s.serverSide !== 1;
+      you.serve.classList.toggle('is-off', s.serverSide !== 0); cpu.serve.classList.toggle('is-off', s.serverSide !== 1);
       const need = Math.floor(s.gamesTotal/2) + 1;
       const dots = n => (need > 1 ? Array.from({ length: need }, (_, i) => h('i', { class: `tt-game-dot${i < n ? ' is-won' : ''}` })) : []);
       you.games.replaceChildren(...dots(s.games[0])); cpu.games.replaceChildren(...dots(s.games[1]));
       mid.textContent = s.deuce ? 'Vantaggi' : need > 1 ? `Game ${s.games[0] + s.games[1] + 1}` : 'Game unico';
     },
-    setRally(n, cap = 'Scambio'){ rallyCap.textContent = cap; rallyN.textContent = String(n); rally.classList.toggle('is-hot', n >= 6); },
+    setRally(n, cap = 'Scambio'){
+      rallyCap.textContent = cap; rallyN.textContent = String(n); rally.classList.toggle('is-hot', n >= 6); rally.classList.toggle('is-zero', !(n > 0));
+      if (n !== lastRally){ lastRally = n; if (n > 0 && n % 10 === 0){ tell('tt-callout', { text: `${cap} ${n}!`, tone: 'win' }); tell('tt-cheer', .6); } }
+    },
     /** chiamata dell'arbitro: big, small, tono 'win' | 'lose' | 'info' */
     call(big, small = '', tone = 'info'){
       callBig.textContent = big || ''; callSmall.textContent = small || '';
       call.className = `tt-call is-${tone}`;
       if (big){ void call.offsetWidth; call.classList.add('is-on'); }
+      tell('tt-call', !!big);                                                     // con la chiamata a schermo la scritta sospesa della scena tace
+      if (big && tone !== 'info') tell('tt-cheer', tone === 'win' ? 1 : .45);      // il pubblico applaude i punti
     },
     setHint(t){ if (hint.textContent !== t) hint.textContent = t; },
-    /** barra del tempo: u in unità di finestra (null: nessuna pallina in arrivo) */
+    /** riga del tempo: u in unità di finestra (null: nessuna pallina in arrivo) */
     setTiming(u){
       const key = u == null ? '' : `${Math.round((50 + Math.max(-1.5, Math.min(1.5, u))*100/3)*5)/5}`;
       if (key === lastMarker) return;
@@ -232,8 +245,9 @@ export function createUi({ el, scope, act }){
       timing.classList.toggle('is-in', u != null && Math.abs(u) <= 1);
       if (u != null) marker.style.left = `${key}%`;
     },
-    /** segno lasciato dallo swing sulla barra: dentro (ok) o fuori dalla finestra */
+    /** segno lasciato dallo swing: sulla riga e, nella scena, un lampo sul punto di contatto (fuori finestra: «Fuori tempo») */
     stamp(u, ok){
+      tell('tt-stamp', { u, ok: !!ok });
       stamp.hidden = false; stamp.style.left = `${50 + Math.max(-1.5, Math.min(1.5, u))*100/3}%`;
       stamp.className = `tt-stamp ${ok ? 'is-ok' : 'is-bad'}`;
       clearTimeout(stampTimer); stampTimer = scope.timeout(() => { stamp.hidden = true; }, 1100);

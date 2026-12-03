@@ -1,8 +1,10 @@
 // Tennis tavolo · secondo gioco di SimulatorHub. Questo modulo lega ciclo di vita (ctx.life), ingressi (telefono,
 // tastiera, mouse), scambio a passo fisso, scena 3D e schermate. Lo stato della partita vive qui; lo stato del gioco
 // (titolo, preparazione, partita, pausa, risultati) è quello della piattaforma: le schermate seguono ctx.life.state.
-// Chi gioca non si sposta: la racchetta va da sola sulla pallina. Conta QUANDO si fa lo swing (direzione) e QUANTO è
-// deciso (profondità). Soglie in input/swing.js: da tarare con il telefono vero (L2).
+// Chi gioca non si sposta: la racchetta va da sola sulla pallina. Lo swing in anticipo resta in attesa e la pallina parte
+// al contatto; direzione = tempo × lato (dritto/rovescio) × mano; forza relativa al colpo tipico di chi gioca.
+// Regole e numeri in input/swing.js (ripresi dal simulatore di tennis NATPF, dati di fiera): da verificare con il
+// telefono vero (L2).
 import './table-tennis.css';
 import { createFixedLoop } from '../../shared/loop.js';
 import { createRng, seedFrom } from '../../shared/rng.js';
@@ -11,7 +13,7 @@ import { createTiltMenu } from '../../hub/tilt-menu.js';
 import { STEP_S } from './sim/physics.js';
 import { createRally, reasonText, REASON_WORD, RALLY } from './sim/rally.js';
 import { createCpu, LEVELS, LEVEL_IDS } from './sim/cpu.js';
-import { WINDOW, SWING, DIR_TEXT, strengthText, createSwingInput } from './input/swing.js';
+import { WINDOW, SWING, DIR_TEXT, GRADE_TEXT, SIDE_TEXT, HANDS, strengthText, forehandDirOf, sideFromTurn, createSwingInput, createRhythm, createPowerModel, createClockMap } from './input/swing.js';
 import { createScene } from './scene.js';
 import { createUi, MODES } from './ui.js';
 
@@ -24,6 +26,9 @@ const T = Object.freeze({
   resultsGuardMs: 2500,
   resumeHoldMs: 900,    // dopo una pausa il gioco riparte dopo un attimo, per rimettersi in posizione
   keySpin: .45,
+  calloutS: 1.1,        // la parola dell'evento (Perfetto, Presto, Rete…) resta nella vista per tanto
+  tiltAlpha: .25,       // inclinazione del telefono per la racchetta: filtro leggero a ogni campione
+  tiltBaseAlpha: .004,  // …rispetto alla posa abituale, che si segue lentamente
 });
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const now = () => performance.now();
@@ -43,7 +48,13 @@ export default {
     const fit = () => scene?.resize(ctx.el.clientWidth || innerWidth, ctx.el.clientHeight || innerHeight);
     scope.listen(window, 'resize', fit); fit();
 
-    const swingIn = createSwingInput();
+    const swingIn = createSwingInput(), clockMap = createClockMap();
+    // ritmo e colpo tipico di chi gioca: si imparano giocando e restano per tutta la permanenza nel gioco
+    const rhythm = createRhythm(), powerModel = createPowerModel();
+    let hand = HANDS.includes(ctx.store.get('hand', 'right')) ? ctx.store.get('hand', 'right') : 'right';
+    let callout = null, paddle = null, tiltBase = null, lastSide = 1;
+    const say = (text, tone = 'info') => { callout = { text, tone, at: now() }; };
+    const HAND_NAME = { right: 'destra', left: 'sinistra' };
     const tilt = createTiltMenu({ count: 99, index: 49, onMove: (i, s) => { tilt.index = 49; if (ui.move(s)) sfx.tick(); } });
     let mode = 'match', level = LEVEL_IDS.includes(ctx.store.get('level', 'facile')) ? ctx.store.get('level', 'facile') : 'facile';
     let match = null, play = null, plays = 0;
@@ -85,6 +96,8 @@ export default {
     const actions = {
       match: pick('match'), short: pick('short'), training: pick('training'),
       level: () => { level = LEVEL_IDS[(LEVEL_IDS.indexOf(level) + 1) % LEVEL_IDS.length]; ctx.store.set('level', level); ui.setLevel(level); sfx.tick(); screenSince = now() - T.menuGuardMs + 350; },
+      // mano: destra / sinistra. Vale dal punto successivo (il lato del colpo si specchia in un punto solo: forehandDirOf)
+      hand: () => { hand = hand === 'left' ? 'right' : 'left'; ctx.store.set('hand', hand); sfx.tick(); if (shown === 'setup') refreshSetup(); if (shown === 'playing') ui.setHint(`Mano: ${HAND_NAME[hand]} (dal prossimo punto)`); ctx.phone(`Mano: ${HAND_NAME[hand]}`, [20], 'confirm'); },
       begin: () => go('start'),
       again: () => go('start'),
       menu: () => go('menu'),
@@ -101,7 +114,7 @@ export default {
     }
     function refreshSetup(){
       const phone = phoneOn();
-      ui.setSetup({ mode, level, phone, trialOk: !!trial,
+      ui.setSetup({ mode, level, phone, hand, trialOk: !!trial,
         trialText: !phone ? 'Nessun telefono collegato: si gioca con mouse e tastiera.'
           : trial ? `Swing letto: colpo ${trial}. Quando vuoi, inizia.` : 'Fai uno swing di prova, come un colpo di polso. Puoi anche iniziare subito.' });
     }
@@ -119,12 +132,12 @@ export default {
       plays++;
       const seed = seedFrom(`${Date.now()}:${plays}`), rng = createRng(seed), tr = mode === 'training';
       match = {
-        mode, level, seed, cpu: createCpu({ level, rng }), halfMs: tr ? WINDOW.trainingHalfMs : WINDOW.halfMs[level],
+        mode, level, seed, cpu: createCpu({ level, rng }), winLevel: tr ? 'facile' : level,
         pm: tr ? null : createPointsMatch({ players: ['p1', 'cpu'], target: 11, winBy: 2, games: MODES[mode].games, serveEvery: 2, deuceServeEvery: 1, firstServer: 0 }),
         games: [], longest: 0, pointsWon: 0, pointsTotal: 0, streak: 0, best: records().streak || 0, final: null,
       };
       play = { phase: 'intro', timer: T.introS, rally: null, strength: SWING.keyStrength, shift: false, spinKey: 0, mySwing: -9, cpuSwing: -9, next: null, lastServer: null };
-      lastOver = null; lastSwing = null; holdUntil = 0; needReset = false; loop.resetClock(); powerKey = '';
+      lastOver = null; lastSwing = null; callout = null; holdUntil = 0; needReset = false; loop.resetClock(); powerKey = '';
       ui.show(null, { hud: true }); showBoard();
       ui.setTag(tr ? 'Allenamento' : `${MODES[mode].name} · ${LEVELS[level].name}`);
       ui.setRally(0, tr ? 'Colpi' : 'Scambio'); ui.setTiming(null);
@@ -134,13 +147,13 @@ export default {
     }
     function startPoint(){
       const server = training() ? 1 : match.pm.state.serverSide;
-      play.rally = createRally({ server, cpu: match.cpu, feeder: training(), halfMs: match.halfMs });
+      play.rally = createRally({ server, cpu: match.cpu, feeder: training(), level: match.winLevel, rhythm, forehandDir: forehandDirOf(hand) });
       play.phase = 'rally'; play.next = null;
       ui.call(''); ui.setRally(0, training() ? 'Colpi' : 'Scambio');
       const mineServe = server === 0;
-      ui.setHint(training() ? (phoneOn() ? 'Swing quando la pallina è in alto dopo il rimbalzo.' : 'Spazio o clic quando la pallina è in alto dopo il rimbalzo.')
-        : mineServe ? 'Servizio tuo: colpisci la pallina quando è in alto.' : 'Serve l\'avversario: preparati a rispondere.');
-      if (!training() && play.lastServer !== server){ play.lastServer = server; ctx.phone(mineServe ? 'Servizio tuo: colpisci quando è in alto' : 'Serve l\'avversario', [], 'hint'); }
+      ui.setHint(training() ? (phoneOn() ? 'Un solo swing per pallina, mentre arriva: in anticipo va incrociata.' : 'Spazio o clic mentre la pallina arriva: un solo colpo per pallina.')
+        : mineServe ? 'Servizio tuo: uno swing e la pallina parte dal punto più alto.' : 'Serve l\'avversario: preparati a rispondere.');
+      if (!training() && play.lastServer !== server){ play.lastServer = server; ctx.phone(mineServe ? 'Servizio tuo: fai uno swing deciso' : 'Serve l\'avversario: un solo swing per pallina', [], 'hint'); }
     }
 
     function onEvent(ev){
@@ -151,14 +164,24 @@ export default {
         sfx.bat(ev.side);
         scene?.pulse(r.ball);
         if (ev.side === 0){
-          ui.setHint(`${DIR_TEXT[ev.dir]} · colpo ${strengthText(ev.strength)}${ev.spin > 0 ? ' · topspin' : ev.spin < 0 ? ' · taglio' : ''}`);
-          ctx.phone(DIR_TEXT[ev.dir], [25], 'confirm');
+          // la pallina parte adesso (anche se lo swing era in attesa): voto sul tempo corretto, direzione, lato
+          play.mySwing = now(); lastSide = ev.stroke;
+          const grade = ev.serve ? 'Servizio' : GRADE_TEXT[ev.grade];
+          say(grade, ev.serve || ev.grade === 'perfetto' ? 'ok' : 'info'); ui.stamp(ev.u, true);
+          ui.setHint(ev.extra > 0 ? 'Troppi swing: un colpo solo per pallina, o va fuori.'
+            : `${grade} · ${SIDE_TEXT[ev.stroke]} ${DIR_TEXT[ev.dir].toLowerCase()} · colpo ${strengthText(ev.strength)}${ev.spin > 0 ? ' · topspin' : ev.spin < 0 ? ' · taglio' : ''}`);
+          ctx.phone(ev.extra > 0 ? 'Troppi swing: uno solo per pallina' : `${grade}: ${SIDE_TEXT[ev.stroke]} ${DIR_TEXT[ev.dir].toLowerCase()}`, [25], 'confirm');
         } else play.cpuSwing = r.t;
         if (!training()) ui.setRally(r.hits); else if (ev.side === 0) ui.setRally(r.hits - 1);
       }
     }
+    const CALL = { net: 'Rete', long: 'Lungo', wide: 'Fuori', short: 'Corta', timing: 'Fuori tempo', missed: 'Mancata' };
     function pointOver(over){
       lastOver = { ...over };
+      // il verdetto si dice quando la pallina cade, non al colpo (lezione del tennis)
+      if (over.reason === 'returned') say('Buona', 'ok');
+      else if (over.winner === 0) say('Punto!', 'win');
+      else say(over.by === 0 ? CALL[over.reason] : 'Punto perso', 'lose');
       if (training()){
         if (over.reason === 'returned'){
           match.streak++;
@@ -255,6 +278,12 @@ export default {
       frameWall = t;                                                     // l'orologio dello scambio è fermo a questo istante dello schermo
       const inGame = (shown === 'playing' || shown === 'paused') && play;
       const view = { mode: inGame ? 'play' : 'beauty', training: inGame && training(), ball: null, mine: null, theirs: null, ring: null, spot: null, aimU: null };
+      // campi facoltativi per la scena: lato atteso o giocato, inclinazione viva del telefono, parola dell'evento
+      const co = callout && wall - callout.at < T.calloutS*1000 ? callout : null;
+      view.side = inGame && play.rally ? play.rally.side : lastSide;
+      view.paddle = phoneOn() ? paddle : null;
+      view.callout = inGame && co ? co.text : null; view.calloutTone = co?.tone ?? null;
+      view.cheer = co?.tone === 'win' ? 1 : 0;
       let u = null;
       const r = inGame ? play.rally : null;
       if (r){
@@ -267,7 +296,8 @@ export default {
           if (u > 1.6) u = null;
           if (!r.pending && u != null){
             view.ring = { x: inc.apex.x, y: inc.apex.y, z: inc.apex.z, u };
-            view.aimU = u;
+            // dove andrebbe la pallina con uno swing adesso (−1 sinistra … +1 destra): tempo × lato × mano
+            view.aimU = r.aimAt(tNow, 0, phoneOn() ? WINDOW.anticipationS : WINDOW.keyAnticipationS)?.aim ?? null;
           }
           view.spot = inc.bounce && tNow < inc.tBounce ? inc.bounce : null;
           view.mine = inc.serve ? { x: 0, y: RALLY.servePos[0].y - .03, z: Math.max(RALLY.servePos[0].z, view.ball.z - .1) }
@@ -291,33 +321,40 @@ export default {
     });
 
     // ---------- lo swing, da qualunque ingresso ----------
-    function swingAt(wallMs, { strength, spin }){
+    function swingAt(wallMs, { power, force = null, spin = 0, side = 0, key = false }){
       if (shown !== 'playing' || !play || play.phase !== 'rally' || !play.rally || now() < holdUntil) return null;   // fuori dagli scambi lo swing non conta
-      const r = play.rally, res = r.swing({ t: rallyTimeAt(wallMs), strength, spin });
+      const r = play.rally, res = r.swing({ t: rallyTimeAt(wallMs), power, force, spin, side, anticipationS: key ? WINDOW.keyAnticipationS : WINDOW.anticipationS });
+      lastSwing = { hit: !!res.hit, ignored: !!res.ignored, held: !!res.held, kept: !!res.kept, errMs: res.errS != null ? Math.round(res.errS*1000) : null, grade: res.grade ?? null, power, side };
       if (res.ignored) return res;
-      play.mySwing = now(); lastSwing = { hit: !!res.hit, dtMs: Math.round(res.dtMs), dir: res.dir ?? null, strength };
-      ui.stamp(res.hit ? res.u : res.dtMs/match.halfMs, !!res.hit);
-      if (!res.hit){
-        sfx.whiff();
-        const txt = res.early ? 'Troppo presto' : 'Troppo tardi';
-        ui.setHint(`${txt}: aspetta il punto più alto.`); ctx.phone(txt, [], 'status');
-      }
+      if (res.hit){ if (res.held) play.mySwing = now(); return res; }       // preso: la pallina parte al contatto (o subito, se in ritardo)
+      play.mySwing = now(); ui.stamp(res.u, false); sfx.whiff(); say('Fuori tempo', 'bad');
+      const txt = res.early ? 'Troppo presto' : 'Troppo tardi';
+      ui.setHint(res.early ? 'Troppo presto: aspetta che la pallina arrivi, poi riprova.' : 'Troppo tardi: la pallina è passata.'); ctx.phone(txt, [], 'status');
       return res;
     }
     const keySwing = e => swingAt(Number.isFinite(e?.timeStamp) && Math.abs(e.timeStamp - now()) < 400 ? e.timeStamp : now(),
-      { strength: play.shift ? Math.max(play.strength, SWING.keyStrong) : play.strength, spin: play.spinKey });
+      { power: play.shift ? Math.max(play.strength, SWING.keyStrong) : play.strength, spin: play.spinKey, key: true });   // lato: lo decide la posizione della pallina
 
     // ---------- telefono: si ascolta solo quello che comanda ----------
     const mine = seat => { const f = ctx.focus(); return f != null && seat === f; };
-    ctx.on('frame', (seat, f) => {
+    ctx.on('frame', (seat, f, tWall) => {
       if (disposed || !mine(seat) || !f) return;
-      swingIn.feed(f);
+      swingIn.feed(f); clockMap.feed(f.t, tWall);
+      const tl = swingIn.tilt();
+      if (tl){
+        // inclinazione rispetto alla posa abituale (seguita lentamente): la racchetta in scena mostra gli scostamenti
+        const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+        tiltBase = tiltBase ? { roll: tiltBase.roll + wrap(tl.roll - tiltBase.roll)*T.tiltBaseAlpha, pitch: tiltBase.pitch + (tl.pitch - tiltBase.pitch)*T.tiltBaseAlpha } : { ...tl };
+        const d = { roll: wrap(tl.roll - tiltBase.roll), pitch: tl.pitch - tiltBase.pitch };
+        paddle = paddle ? { roll: paddle.roll + (d.roll - paddle.roll)*T.tiltAlpha, pitch: paddle.pitch + (d.pitch - paddle.pitch)*T.tiltAlpha } : d;
+      }
       if (ui.screen) tilt.feed(f);
     });
     ctx.on('cand', (seat, c, tMs) => {
       if (disposed || !mine(seat) || c?.kind !== 'angular-peak' || c.phase !== 'peak') return;
       const read = swingIn.read(c);
       if (ui.screen){
+        if (read?.recovery) return;
         if (now() - screenSince < (shown === 'results' ? T.resultsGuardMs : T.menuGuardMs)) return;
         if (shown === 'setup' && !trial && read){
           trial = `${strengthText(read.strength)} (${Math.round(read.peakDps)} °/s)`; refreshSetup(); screenSince = now();
@@ -327,8 +364,12 @@ export default {
         ui.confirm();
         return;
       }
-      if (!read) return;
-      swingAt(Number.isFinite(tMs) ? tMs : now(), { strength: read.strength, spin: read.spin });
+      if (!read || read.recovery) return;                                // il rientro della mano non è un colpo
+      // tempo dello swing = istante del PICCO sul telefono, portato sull'orologio dello schermo (non l'arrivo del messaggio)
+      const arrive = Number.isFinite(tMs) ? tMs : now();
+      const at = clockMap.toWall(c.t, arrive) ?? arrive - Math.max(0, Math.min(150, Number(c.data?.detectMs) || 0));
+      const res = swingAt(at, { power: powerModel.power(read.peakDps).power, force: read.peakDps, spin: read.spin, side: sideFromTurn(read.turnSign, forehandDirOf(hand)) });
+      if (res && !res.ignored) powerModel.add(read.peakDps);              // il colpo tipico si impara dagli swing giocati
     });
     ctx.on('life', () => sync());
 
@@ -336,6 +377,7 @@ export default {
     scope.listen(window, 'keydown', e => {
       if (disposed || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (k === 'm' && !e.repeat){ e.preventDefault(); actions.hand(); return; }   // mano destra / sinistra, in ogni schermata
       if (shown === 'playing' && play){
         let used = true;
         if (k === 'Escape' || k === 'p') actions.pause();
@@ -377,7 +419,7 @@ export default {
         return {
           shown, mode: match?.mode ?? mode, level, phase: play?.phase ?? null, rallyPhase: r?.phase ?? null, t: r ? r.t + alpha*STEP_S : 0,
           incoming: r?.incoming ? { t0: r.incoming.t0, tBounce: r.incoming.tBounce, tEnd: r.incoming.tEnd, serve: r.incoming.serve } : null,
-          u: r && r.incoming ? r.u(r.t + alpha*STEP_S) : null, halfMs: match?.halfMs ?? null, pending: !!r?.pending, holding: now() < holdUntil,
+          u: r && r.incoming ? r.u(r.t + alpha*STEP_S) : null, halfMs: r?.incoming ? Math.round(r.incoming.dirS*1000) : null, hand, side: r?.side ?? lastSide, rhythmMs: Math.round(rhythm.value*1000), powerRef: Math.round(powerModel.ref), swings: r?.swings ?? 0, callout: callout?.text ?? null, pending: !!r?.pending, holding: now() < holdUntil,
           points: s ? s.points : null, games: s ? s.games : null, serverSide: s ? s.serverSide : null, hits: r?.hits ?? 0, lastHitter: r?.lastHitter ?? null,
           streak: match?.streak ?? 0, best: match?.best ?? 0, lastOver, lastSwing, strength: play?.strength ?? null, ball: r ? { ...r.ball } : null,
         };

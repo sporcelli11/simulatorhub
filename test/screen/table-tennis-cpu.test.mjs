@@ -59,12 +59,12 @@ test('probabilità di errore: cresce con velocità, distanza, effetto e durata d
 function tally(level, seed, rallies = 300, noiseMs = 0){
   const cpu = createCpu({ level, rng: createRng(seed) }), noise = createRng(seed + 1), out = { cpuHits: 0, cpuErrors: 0, won: 0, kinds: {}, hits: 0 };
   for (let k = 0; k < rallies; k++){
-    const r = createRally({ server: k % 2, cpu, halfMs: WINDOW.halfMs[level] }); let seen = null, at = 0;
+    const r = createRally({ server: k % 2, cpu, level }); let seen = null, at = 0;
     for (let i = 0; i < 240*120 && !r.over; i++){
       for (const e of r.step()) if (e.type === 'hit' && e.side === 1) out.cpuHits++;
       const inc = r.incoming;
-      if (inc && inc !== seen){ seen = inc; at = inc.t0 + noise.normal(0, noiseMs)/1000; }
-      if (inc && !r.pending && r.t >= at) r.swing({ t: at, strength: noiseMs ? noise.range(.2, .8) : .5 });
+      if (inc && inc !== seen){ seen = inc; at = inc.t0 - WINDOW.anticipationS + noise.normal(0, noiseMs)/1000; }   // le persone anticipano di 0,1 s
+      if (inc && inc === seen && !r.pending && r.t >= at){ r.swing({ t: at, power: noiseMs ? noise.range(.2, .8) : .5 }); seen = r.incoming ? inc : seen; at = Infinity; }
     }
     assert.ok(r.over, 'ogni scambio finisce');
     out.hits += r.over.hits;
