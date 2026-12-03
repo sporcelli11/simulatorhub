@@ -1,0 +1,121 @@
+// Prove dei due ospiti del tavolo: server di sviluppo (WebSocket veri) e Durable Object (ambiente finto, L0).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { WebSocket } from 'ws';
+import { startDevServer } from '../../services/signal/src/dev-server.js';
+import worker, { Table } from '../../services/signal/src/worker.js';
+
+function client(url, origin){
+  const ws = new WebSocket(url, { origin });
+  const got = []; let wake = null;
+  ws.on('message', (d) => { got.push(JSON.parse(d.toString())); wake?.(); });
+  const until = async (pred, ms = 3000) => {
+    const end = Date.now() + ms;
+    for (;;){
+      const hit = got.findLast(pred); if (hit) return hit;
+      if (Date.now() > end) throw new Error('attesa scaduta');
+      await new Promise((ok) => { wake = ok; setTimeout(ok, 50); });
+    }
+  };
+  return { ws, got, until, send: (m) => ws.send(JSON.stringify(m)), open: () => new Promise((ok, no) => { ws.on('open', ok); ws.on('error', no); }) };
+}
+
+test('server di sviluppo: TV e due telefoni giocano una briscola intera; ognuno vede solo le sue carte', async () => {
+  const srv = await startDevServer({ port: 0 });
+  try {
+    const { code } = await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json();
+    const wsUrl = `${srv.url.replace('http', 'ws')}/api/tavoli/${code}/ws`;
+    const tv = client(`${wsUrl}?role=tv`, srv.url); await tv.open();
+    const a = client(`${wsUrl}?role=p`, srv.url); await a.open();
+    const b = client(`${wsUrl}?role=p`, srv.url); await b.open();
+    a.send({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) });
+    await a.until((m) => m.me?.name === 'Anna');
+    b.send({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) });
+    await tv.until((m) => m.table?.members.length === 2);
+    b.send({ t: 'via' });
+    assert.equal((await b.until((m) => m.t === 'errore')).code, 'capotavola');
+    a.send({ t: 'gioco', game: 'briscola' }); a.send({ t: 'via' });
+    await tv.until((m) => m.table?.phase === 'partita');
+    let guard = 0;
+    for (;;){
+      const sa = await a.until((m) => m.t === 'stato' && m.view), sb = await b.until((m) => m.t === 'stato' && m.view);
+      if (sa.table.phase === 'fine') break;
+      const [who, s] = sa.legal.length ? [a, sa] : [b, sb];
+      if (!s.legal.length){ await new Promise((ok) => setTimeout(ok, 5)); continue; }
+      assert.ok(!JSON.stringify(sa.view).includes(`"${sb.view.hand[0]}"`) || sb.view.hand[0] === sa.view.briscola || sa.view.trick.some((x) => x.card === sb.view.hand[0]) === false);
+      const n = who.got.length;
+      who.send({ t: 'mossa', action: s.legal[0] });
+      await who.until(() => who.got.length > n);
+      assert.ok(++guard < 400);
+    }
+    const end = await tv.until((m) => m.table?.phase === 'fine');
+    assert.equal(end.view.hand, undefined);
+    assert.equal(end.status.result.points.reduce((x, y) => x + y, 0), 120);
+    const bad = new WebSocket(`${srv.url.replace('http', 'ws')}/api/tavoli/ZZZZZ/ws?role=p`, { origin: srv.url });
+    await new Promise((ok) => { bad.on('error', ok); bad.on('unexpected-response', ok); });
+    for (const c of [tv, a, b]) c.ws.terminate();
+  } finally { await srv.close(); }
+});
+
+class FakeWS {
+  constructor(){ this.sent = []; this.closed = null; this.att = null; }
+  send(t){ if (this.closed) throw new Error('chiuso'); this.sent.push(t.startsWith('{') ? JSON.parse(t) : t); }
+  close(code, why){ this.closed = { code, why }; }
+  serializeAttachment(a){ this.att = structuredClone(a); }
+  deserializeAttachment(){ return this.att && structuredClone(this.att); }
+  last(pred = () => true){ return this.sent.findLast(pred); }
+}
+function fakeCtx(){
+  const store = new Map(), sockets = [];
+  return { sockets, store,
+    storage: { get: async (k) => structuredClone(store.get(k)), put: async (k, v) => { store.set(k, structuredClone(v)); }, deleteAll: async () => store.clear(), setAlarm: async (t) => { store.set('__alarm', t); } },
+    acceptWebSocket: (ws) => sockets.push(ws), getWebSockets: () => sockets.filter((ws) => !ws.closed) };
+}
+
+test('Durable Object Table: creazione, vista privata, stato salvato, il computer gioca con l’allarme', async () => {
+  const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response;
+  globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
+  globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
+  try {
+    const ctx = fakeCtx();
+    let obj = new Table(ctx, {});
+    assert.equal((await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' })).status, 404, 'tavolo mai creato');
+    assert.equal((await obj.fetch({ url: 'https://x/crea?code=ABCDE' })).status, 201);
+    assert.equal((await obj.fetch({ url: 'https://x/crea?code=ABCDE' })).status, 409);
+    assert.ok((await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' })).fake101);
+    assert.ok((await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv' })).fake101);
+    const [phone, tv] = ctx.sockets;
+    assert.equal(tv.last().table.code, 'ABCDE');
+    await obj.webSocketMessage(phone, JSON.stringify({ t: 'ciao', name: 'Anna', key: 'k'.repeat(32) }));
+    await obj.webSocketMessage(phone, JSON.stringify({ t: 'gioco', game: 'briscola' }));
+    await obj.webSocketMessage(phone, JSON.stringify({ t: 'bot' }));
+    obj = new Table(ctx, {});                                  // dopo l'ibernazione lo stato si ricarica
+    await obj.webSocketMessage(phone, JSON.stringify({ t: 'via' }));
+    assert.equal(tv.last().table.phase, 'partita');
+    assert.equal(tv.last().view.hand, undefined);
+    assert.equal(phone.last().view.hand.length, 3);
+    let guard = 0;
+    while (phone.last((m) => m.t === 'stato').table.phase === 'partita'){
+      const s = phone.last((m) => m.t === 'stato');
+      if (s.legal.length) await obj.webSocketMessage(phone, JSON.stringify({ t: 'mossa', action: s.legal[0] }));
+      else {
+        const t = ctx.store.get('table'); assert.ok(t.botAt != null);
+        assert.equal(ctx.store.get('__alarm'), t.botAt, 'l’allarme è puntato sulla mossa del computer');
+        const realNow = Date.now; Date.now = () => t.botAt; try { await obj.alarm(); } finally { Date.now = realNow; }
+      }
+      assert.ok(++guard < 200);
+    }
+    assert.equal(tv.last().status.over, true);
+    await obj.webSocketMessage(phone, 'x'.repeat(5000));
+    assert.equal(phone.closed.code, 4000);
+  } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
+});
+
+test('Worker: /api/tavoli crea un tavolo solo dalle pagine del sito', async () => {
+  const made = [];
+  const env = { TABLES: { idFromName: (n) => n, get: (id) => ({ fetch: async () => { made.push(id); return new Response('{}', { status: made.length < 2 ? 409 : 201 }); } }) }, ASSETS: { fetch: async () => new Response('pagina') } };
+  const r = await worker.fetch(new Request('https://sito.example/api/tavoli', { method: 'POST', headers: { Origin: 'https://sito.example' } }), env);
+  assert.equal(r.status, 201); assert.equal(made.length, 2, 'codice occupato: ne prova un altro');
+  assert.equal((await worker.fetch(new Request('https://sito.example/api/tavoli', { method: 'POST', headers: { Origin: 'https://altro.example' } }), env)).status, 403);
+  assert.equal((await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDE/ws', { headers: { Origin: 'https://sito.example' } }), env)).status, 426);
+});

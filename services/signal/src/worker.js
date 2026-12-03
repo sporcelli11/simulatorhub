@@ -7,6 +7,8 @@
 
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
+import { isCode, newCode } from '../../table/src/table.js';
+export { Table } from '../../table/src/durable.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
 
@@ -21,6 +23,23 @@ export default {
       // solo le pagine di questo sito possono aprire stanze (i browser mandano sempre Origin con i WebSocket)
       if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
       return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(request);
+    }
+    // Gaming Hub: tavoli di gioco (uno per Durable Object «Table»)
+    if (url.pathname === '/api/tavoli' && request.method === 'POST'){
+      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+      for (let i = 0; i < 6; i++){
+        const code = newCode();
+        const r = await env.TABLES.get(env.TABLES.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST' }));
+        if (r.status === 201) return r;
+      }
+      return new Response('nessun codice libero', { status: 503 });
+    }
+    const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
+    if (tm){
+      if (!isCode(tm[1])) return new Response('codice non valido', { status: 400 });
+      if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
+      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+      return env.TABLES.get(env.TABLES.idFromName(tm[1])).fetch(request);
     }
     if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     // la pagina dello schermo è anche la pagina principale del sito

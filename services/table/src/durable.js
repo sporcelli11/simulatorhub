@@ -1,0 +1,79 @@
+// Tavolo online · Durable Object «Table»: un oggetto per tavolo, stato autorevole nello storage, WebSocket in
+// hibernation. La logica è in table.js (la stessa del server di sviluppo e del gioco in solitaria nel browser).
+// Un solo allarme serve due scopi: far giocare il computer (botAt) e chiudere i tavoli abbandonati.
+import { createTable, handle, stateFor, tick, isExpired, TABLE_LIMITS } from './table.js';
+import { GAMES } from '../../../games/index.js';
+
+const PING = 'ping', PONG = 'pong';
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+export class Table {
+  constructor(ctx, env){
+    this.ctx = ctx; this.env = env; this.table = undefined; this.queue = Promise.resolve();
+    if (typeof ctx.setWebSocketAutoResponse === 'function' && typeof globalThis.WebSocketRequestResponsePair === 'function')
+      ctx.setWebSocketAutoResponse(new globalThis.WebSocketRequestResponsePair(PING, PONG));
+  }
+  serial(fn){ const run = this.queue.then(fn, fn); this.queue = run.catch(() => {}); return run; }
+  async load(){ if (this.table === undefined) this.table = (await this.ctx.storage.get('table')) || null; return this.table; }
+  async save(){
+    await this.ctx.storage.put('table', this.table);
+    const idle = this.table.touchedAt + TABLE_LIMITS.idleTtlMs;
+    await this.ctx.storage.setAlarm(this.table.botAt != null ? Math.min(this.table.botAt, idle) : idle);
+  }
+  sockets(){ return this.ctx.getWebSockets().map((ws) => ({ ws, att: ws.deserializeAttachment() || {} })).filter((c) => !c.att.gone); }
+  broadcast(){
+    const all = this.sockets();
+    const online = new Set(all.map((c) => c.att.id).filter(Boolean));
+    for (const c of all){ try { c.ws.send(JSON.stringify(stateFor(this.table, c.att, { games: GAMES, online }))); } catch { /* collegamento caduto */ } }
+  }
+  async fetch(request){
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/crea')) return this.serial(async () => {
+      if (await this.load()) return json({ error: 'occupato' }, 409);
+      this.table = createTable(url.searchParams.get('code'));
+      await this.save();
+      return json({ code: this.table.code }, 201);
+    });
+    if (!(await this.load())) return json({ error: 'non-trovato' }, 404);
+    const role = url.searchParams.get('role') === 'tv' ? 'tv' : 'p';
+    const live = this.sockets();
+    if (role === 'tv' && live.filter((c) => c.att.role === 'tv').length >= TABLE_LIMITS.tvs) return json({ error: 'troppe-tv' }, 429);
+    if (live.length >= TABLE_LIMITS.members * 2 + TABLE_LIMITS.tvs) return json({ error: 'troppi' }, 429);
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ role });
+    server.send(JSON.stringify(stateFor(this.table, { role }, { games: GAMES, online: new Set(live.map((c) => c.att.id).filter(Boolean)) })));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async webSocketMessage(ws, message){
+    if (typeof message !== 'string' || message.length > 4096){ ws.close(4000, 'messaggio non valido'); return; }
+    if (message === PING){ ws.send(PONG); return; }
+    return this.serial(async () => {
+      if (!(await this.load())) return;
+      let msg; try { msg = JSON.parse(message); } catch { return; }
+      const att = ws.deserializeAttachment() || {};
+      const r = await handle(this.table, att, msg, { games: GAMES });
+      ws.serializeAttachment(att);
+      if (!r.ok){ try { ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg })); } catch { /* */ } }
+      await this.save();
+      if (r.changed) this.broadcast();
+    });
+  }
+  async webSocketClose(ws){
+    try { ws.serializeAttachment({ ...(ws.deserializeAttachment() || {}), gone: true }); } catch { /* */ }
+    try { ws.close(1000, 'chiuso'); } catch { /* già chiuso */ }
+    return this.serial(async () => { if (await this.load()) this.broadcast(); });
+  }
+  async webSocketError(ws){ return this.webSocketClose(ws); }
+  async alarm(){
+    return this.serial(async () => {
+      if (!(await this.load())) return;
+      const now = Date.now();
+      if (isExpired(this.table, now, this.sockets().length)){ await this.ctx.storage.deleteAll(); this.table = null; return; }
+      const changed = tick(this.table, { games: GAMES, now });
+      await this.save();
+      if (changed) this.broadcast();
+    });
+  }
+}

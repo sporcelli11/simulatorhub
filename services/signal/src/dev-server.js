@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
+import { createTable, handle as tableHandle, stateFor, tick, newCode, isCode, isExpired as tableExpired, TABLE_LIMITS } from '../../table/src/table.js';
+import { GAMES } from '../../../games/index.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -23,9 +25,27 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     return r;
   };
 
+  // Gaming Hub: tavoli di gioco in memoria, con la stessa logica del Durable Object «Table»
+  const tables = new Map();         // codice → { table, conns: Set, queue, timer }
+  const tableSend = (t) => {
+    const online = new Set([...t.conns].map((c) => c.att.id).filter(Boolean));
+    for (const c of t.conns){ try { c.ws.send(JSON.stringify(stateFor(t.table, c.att, { games: GAMES, online }))); } catch { /* caduto */ } }
+  };
+  const tableWake = (t) => {
+    clearTimeout(t.timer);
+    if (t.table.botAt == null) return;
+    t.timer = setTimeout(() => { t.queue = t.queue.then(() => { if (tick(t.table, { games: GAMES })) tableSend(t); tableWake(t); }).catch((e) => log('errore', e)); }, Math.max(0, t.table.botAt - Date.now()));
+    t.timer.unref?.();
+  };
+
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://x');
+      if (url.pathname === '/api/tavoli' && req.method === 'POST'){
+        let code; do { code = newCode(); } while (tables.has(code));
+        tables.set(code, { table: createTable(code), conns: new Set(), queue: Promise.resolve(), timer: null });
+        res.writeHead(201, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ code }));
+      }
       if (url.pathname === '/health'){ res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
       let path = url.pathname === '/' ? '/screen/' : decodeURIComponent(url.pathname);
       if (path.endsWith('/')) path += 'index.html';
@@ -43,6 +63,32 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   const wss = new WebSocketServer({ noServer: true, maxPayload: 64*1024 });
   server.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
+    const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
+    if (tm){
+      const t = isCode(tm[1]) && tables.get(tm[1]);
+      const origin = req.headers.origin;
+      if (!origin || new URL(origin).host !== req.headers.host){ socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+      if (!t){ socket.write('HTTP/1.1 404 Not Found\r\n\r\n'); socket.destroy(); return; }
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        const conn = { ws, att: { role: url.searchParams.get('role') === 'tv' ? 'tv' : 'p' } };
+        t.conns.add(conn);
+        ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
+        ws.send(JSON.stringify(stateFor(t.table, conn.att, { games: GAMES, online: new Set([...t.conns].map((c) => c.att.id).filter(Boolean)) })));
+        ws.on('message', (data, isBinary) => {
+          const text = data.toString();
+          if (isBinary || text.length > 4096){ ws.close(4000, 'messaggio non valido'); return; }
+          if (text === 'ping'){ ws.send('pong'); return; }
+          t.queue = t.queue.then(async () => {
+            let msg; try { msg = JSON.parse(text); } catch { return; }
+            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES });
+            if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
+            if (r.changed){ tableSend(t); tableWake(t); }
+          }).catch((e) => log('errore', e));
+        });
+        ws.on('close', () => { t.conns.delete(conn); tableSend(t); });
+      });
+      return;
+    }
     const m = url.pathname.match(/^\/ws\/([A-Za-z0-9_-]{22})$/);
     const role = url.searchParams.get('role');
     if (!m || !isRoomId(m[1]) || !ROLES.includes(role)){ socket.destroy(); return; }
@@ -87,13 +133,14 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   // stanze dimenticate: pulizia ogni minuto
   const sweep = setInterval(() => {
     for (const [id, r] of rooms) if (isExpired(r.room, Date.now(), r.conns.size, roomOpts)) rooms.delete(id);
+    for (const [code, t] of tables) if (tableExpired(t.table, Date.now(), t.conns.size)){ clearTimeout(t.timer); tables.delete(code); }
   }, Math.min(60e3, ROOM_DEFAULTS.idleTtlMs));
   sweep.unref();
 
   return new Promise(ok => server.listen(port, host, () => {
     const a = server.address();
-    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms,
-      close: () => new Promise(done => { clearInterval(sweep); for (const c of wss.clients) c.terminate(); wss.close(); server.close(() => done()); }) });
+    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables,
+      close: () => new Promise(done => { clearInterval(sweep); for (const t of tables.values()) clearTimeout(t.timer); for (const c of wss.clients) c.terminate(); wss.close(); server.close(() => done()); }) });
   }));
 }
 
