@@ -52,3 +52,9 @@ La decisione si documenta qui con i numeri.
 | G4 | Le decisioni D3 (laccio, movimento) ed E1-E7 valgono solo per l'archivio sportivo | conseguenza di G1 |
 
 Aperte: `docs/gaming-hub/03-strategia.md` §8.
+
+## G5 · 03/12/2026 · Niente puntate, monete virtuali, nomi nostri (decisione dell'utente)
+
+- Sette e mezzo: «nessun gioco d'azzardo, non bisogna puntare al momento»: posta fissa di 1 moneta virtuale a mano.
+- Il gioco del mercante si chiama «Mercante in rete», con figure nostre e monete virtuali senza valore.
+- Carte: stile napoletano disegnato da noi, più altri mazzi a scelta di chi gioca.

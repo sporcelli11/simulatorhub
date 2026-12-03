@@ -17,7 +17,7 @@ export const CATALOG = Object.freeze([
     blurb: 'Il tabellone sulla TV, le cartelle sul telefono. Ambo, terno, quaterna, cinquina e tombola.' },
   { id: 'scopa', name: 'Scopa', cats: ['carte', 'feste'], players: '2, 3 o 4', minutes: 15, seme: 'D', stato: 'gioca', computer: true, blurb: 'Prendi le carte dal tavolo. Sette bello, primiera, denari e scope.' },
   { id: 'sette-e-mezzo', name: 'Sette e mezzo', cats: ['feste', 'carte'], players: 'da 2 a 12', minutes: 15, seme: 'C', stato: 'gioca', computer: true, blurb: 'Avvicinati a sette e mezzo senza sballare. Niente puntate: una moneta virtuale a mano, senza alcun valore.' },
-  { id: 'mercante-in-fiera', name: 'Mercante in fiera', cats: ['feste'], players: 'da 3 a 30', minutes: 30, seme: 'D', stato: 'presto', blurb: 'Compra, vendi e spera: alla fine vincono solo poche carte.' },
+  { id: 'mercante-in-rete', name: 'Mercante in rete', cats: ['feste'], players: 'da 3 a 20', minutes: 30, seme: 'D', stato: 'gioca', computer: false, blurb: 'L’asta delle feste: compra, vendi e spera. Alla fine vincono solo poche figure. Monete virtuali, senza alcun valore.' },
   { id: 'scopone', name: 'Scopone', cats: ['carte'], players: '4 in coppia', minutes: 25, seme: 'S', stato: 'presto', blurb: 'La scopa dei maestri: tutte le carte in mano dall’inizio.' },
   { id: 'tressette', name: 'Tressette', cats: ['carte'], players: '4 in coppia', minutes: 25, seme: 'S', stato: 'presto', blurb: 'Si risponde al seme e si dichiara: busso, striscio, volo.' },
   { id: 'burraco', name: 'Burraco', cats: ['carte'], players: '2 o 4', minutes: 40, seme: 'C', stato: 'presto', blurb: 'Scale e combinazioni, due pozzetti, e il burraco da chiudere.' },

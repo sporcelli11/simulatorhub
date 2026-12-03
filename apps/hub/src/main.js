@@ -12,10 +12,12 @@ import scopaUI from '../../../games/scopa/ui.js';
 import '../../../games/scopa/style.css';
 import setteEMezzoUI from '../../../games/sette-e-mezzo/ui.js';
 import '../../../games/sette-e-mezzo/style.css';
+import mercanteUI from '../../../games/mercante-in-rete/ui.js';
+import '../../../games/mercante-in-rete/style.css';
 import { installCardSymbols, cardHTML, esc, setDeck, deckPickerHTML } from './cards.js';
 import { connectTable, createTableOnline, savedName } from './net.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 const festive = (() => { const d = new Date(), m = d.getMonth() + 1, g = d.getDate(); return (m === 12) || (m === 1 && g <= 6); })();

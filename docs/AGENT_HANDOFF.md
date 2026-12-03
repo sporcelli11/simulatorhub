@@ -173,3 +173,24 @@ la versione se accetta.
   partita (2 telefoni + TV). Sette e mezzo provato nel browser (3 telefoni + 2 computer) ma lasciato spento. Il tavolo
   ora fa muovere il computer anche nelle fasi senza turno. Non provato su dispositivi veri; forza dei computer non
   misurata contro persone.
+
+### 03/12/2026 · MVP da provare: mazzi a scelta, Sette e mezzo senza puntate, Mercante in rete
+
+Richiesta dell'utente: un MVP per provare a giocare; carte in stile napoletano senza plagio oppure più mazzi a scelta;
+Sette e mezzo senza gioco d'azzardo (niente puntate per ora, solo monete virtuali); stesso criterio per il mercante,
+con nome diverso («Mercante in rete»).
+
+- **Mazzi** (`apps/hub/src/cards.js`, `hub.css`): Napoletano (predefinito, disegno nostro: semi ripetuti, fante,
+  cavallo, re; numero piccolo negli angoli per leggere da lontano), Moderno, Francese. Scelta per dispositivo
+  (`localStorage` `tavolata.mazzo`), dalla home e dal salotto.
+- **Sette e mezzo**: posta fissa di 1 moneta a mano, nessuna fase di puntata; la posta libera resta nel motore come
+  parametro interno non esposto. Acceso nel catalogo.
+- **Mercante in rete** (`games/mercante-in-rete/`): 40 figure nostre (emoji provvisorie: illustrazioni da fare), asta
+  con offerte contemporanee chiusa dal mercante, estrazione, vendita semplice tra giocatori, premi. Fonti, punti in cui
+  le fonti tacciono e adattamenti sono in testa a `rules.js`. Da 3 a 20 giocatori, senza computer.
+- Prove: `npm test` 310 verdi; `npm run e2e:hub` superato; percorsi completi in Chromium simulato per Sette e mezzo
+  (TV + 3 telefoni + 2 computer) e Mercante in rete (TV + 4 telefoni), schermate `tools/e2e/out/hub-sm-*`, `hub-mr-*`,
+  `foglio-*`, `mazzi-*`.
+- **Non verificato**: telefoni e TV veri, iPhone, 20 giocatori sulla TV, resa delle emoji sui televisori, il nome
+  «Mercante in rete» come marchio, ripartizione dei premi (scelta nostra: le fonti non danno proporzioni).
+- Prossimo passo: prova dell'utente con dispositivi veri (L2); poi illustrazioni delle 40 figure e Cucù.
