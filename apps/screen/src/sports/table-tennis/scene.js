@@ -605,7 +605,9 @@ export function createScene({ canvas, scope, reducedMotion = false }){
     }
     // indicatori
     const ring = play ? view.ring : null;
-    ringBase.visible = ringMove.visible = !!ring;
+    // richiesta dell'utente del 03/12: niente cerchi sul punto di contatto (troppo invasivi). Il tempo si legge dalla
+    // pallina e dal segno del rimbalzo sul tavolo; la posizione serve ancora al lampo del colpo.
+    ringBase.visible = ringMove.visible = false;
     if (ring){
       const u = ring.u, inside = Math.abs(u) <= 1;
       ringBase.position.set(ring.x, ring.z, -ring.y); ringMove.position.copy(ringBase.position); lastRing.copy(ringBase.position);
@@ -626,7 +628,7 @@ export function createScene({ canvas, scope, reducedMotion = false }){
     }
     pulseT += dt;
     pulseRing.visible = pulseT < .3;
-    if (pulseRing.visible){ pulseRing.scale.setScalar(.6 + pulseT*7); mPulse.opacity = 1 - pulseT/.3; pulseRing.quaternion.copy(camera.quaternion); }
+    if (pulseRing.visible){ pulseRing.scale.setScalar(.5 + pulseT*2.2); mPulse.opacity = .55*(1 - pulseT/.3); pulseRing.quaternion.copy(camera.quaternion); }
 
     // pubblico: un dondolio leggero, un salto quando c'è un punto
     const wantCheer = clamp(Number(view.cheer) || 0, 0, 1); if (wantCheer > cheer) cheer = wantCheer;
