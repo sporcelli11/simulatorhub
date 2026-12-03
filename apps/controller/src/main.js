@@ -14,6 +14,7 @@ import { frameFromRawMotion } from '../../../packages/platform/src/motion-contra
 import { createAngularPeakDetector } from '../../../packages/platform/src/motion-primitives.js';
 import { createAxisDetector } from '../../../packages/platform/src/axis-detect.js';
 import { createCalGuide } from '../../../packages/platform/src/cal-guide.js';
+import { phoneDemo, setPhoneDemo } from '../../shared/phone-demo.js';
 import { deviceClass } from '../../shared/device.js';
 import { GAME_LOOK } from '../../shared/games.js';
 import { requestMotionPermission, startSensors, createWakeLock, sensorBlockers } from './sensors.js';
@@ -123,12 +124,18 @@ function startCalibration(){
 }
 // Passi guidati dal movimento (richiesta dell'utente del 03/12, seconda prova: «graduale, non a countdown»): nessun
 // tempo che scorre, la barra si riempie quanto si inclina davvero il telefono (packages/platform/src/cal-guide.js).
+// Parole semplici e un telefono animato che mostra il movimento (richiesta dell'utente del 03/12: «non so cosa sia la
+// cima di un telefono»). [titolo, testo, movimento del telefono animato]
 const CAL_TEXT = {
-  avanti: ['Inclinalo in avanti', 'Piano: la cima del telefono si allontana da te. La barra si riempie mentre lo inclini.'],
-  indietro: ['Ora inclinalo indietro', 'Piano: la cima del telefono viene verso di te.'],
-  destra: ['Ora verso destra', 'Piano: la cima del telefono scende verso destra.'],
-  sinistra: ['Ora verso sinistra', 'Piano: la cima del telefono scende verso sinistra.'],
+  avanti: ['Piegalo in avanti', 'Piano, come nel disegno: lo schermo guarda verso il soffitto.', 'tilt-forward'],
+  indietro: ['Ora piegalo verso di te', 'Piano, come nel disegno: lo schermo guarda verso il pavimento.', 'tilt-back'],
+  destra: ['Ora piegalo a destra', 'Piano, come una lancetta che scende verso destra.', 'tilt-right'],
+  sinistra: ['Ora piegalo a sinistra', 'Piano, come una lancetta che scende verso sinistra.', 'tilt-left'],
 };
+function calDemo(kind){
+  if (!state.calDemo){ state.calDemo = phoneDemo(kind, { size: 170 }); $('cal-demo').replaceChildren(state.calDemo); }
+  else setPhoneDemo(state.calDemo, kind);
+}
 function tickCalibration(){
   if (!state.calibrating) return;
   const r = state.detector.result();
@@ -137,8 +144,9 @@ function tickCalibration(){
   const g = state.guide.state;
   if (r.need === 'posa'){
     $('cal-title').textContent = 'Tieni il telefono dritto';
-    $('cal-text').textContent = 'Davanti a te, schermo verso di te, fermo per un secondo.';
+    $('cal-text').textContent = 'In piedi davanti a te, con lo schermo verso di te. Fermo un attimo.';
     $('cal-bar').style.width = '0%';
+    calDemo('hold');
   } else if (!state.guide.done){
     if (state.calShown !== g.step + g.phase){
       if (state.calShown != null && typeof navigator.vibrate === 'function') navigator.vibrate(30);
@@ -146,12 +154,14 @@ function tickCalibration(){
     }
     const tx = CAL_TEXT[g.step];
     $('cal-title').textContent = g.phase === 'back' ? 'Bene. Torna dritto' : tx[0];
-    $('cal-text').textContent = g.phase === 'back' ? 'Riportalo davanti a te, con calma. Non c\'è fretta.' : tx[1];
+    $('cal-text').textContent = g.phase === 'back' ? 'Riportalo dritto davanti a te, con calma. Non c\'è fretta.' : tx[1];
     $('cal-bar').style.width = `${Math.round(100*g.progress)}%`;
+    calDemo(g.phase === 'back' ? 'hold' : tx[2]);
   } else {
     // movimenti fatti ma assi non ancora riconosciuti: si continua a muoverlo piano finché i dati bastano
     $('cal-title').textContent = 'Ancora un momento';
-    $('cal-text').textContent = 'Continua a inclinarlo piano, avanti e di lato.';
+    $('cal-text').textContent = 'Continua a piegarlo piano, in avanti e di lato.';
+    calDemo('tilt-forward');
     $('cal-bar').style.width = '100%';
   }
   document.querySelectorAll('#cal-dots i').forEach((d, k) => { d.className = k < g.index ? 'done' : k === g.index && r.need !== 'posa' ? 'now' : ''; });
