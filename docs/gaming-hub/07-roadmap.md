@@ -1,0 +1,31 @@
+# Tavolata · roadmap
+
+Ogni fase si chiude solo con i suoi criteri di accettazione. Livelli di prova come in `docs/VALIDAZIONE.md`:
+L0 automatiche · L1 browser in sviluppo · L2 telefoni e TV dell'utente · L5 altre persone.
+
+| Fase | Contenuto | Criteri di accettazione | Stato al 03/12/2026 |
+|---|---|---|---|
+| 0 Fondamenta | motore, tavolo autorevole, viste private, server | prove L0 verdi; una vista non contiene mai carte altrui | **fatto** (L0) |
+| 1 Hub e catalogo | pagina principale, scaffali, scheda del gioco, stagione delle feste | dal sito a una partita in meno di un minuto | **fatto** (L1); schede complete delle regole da fare |
+| 2 Primo nucleo | Briscola, Tombola | partite complete TV + telefoni, rivincita, cambio gioco, rientro | **fatto** (L1); **L2 da fare** |
+| 3 Pacchetto delle feste | Sette e mezzo, Scopa, Cucù, Mercante in fiera; gettoni di gioco; voce dei numeri della tombola | ogni gioco con prove di regole e partita nel browser; tavolata da 10 persone provata davvero | da fare |
+| 4 Party curato | condivisione del link, turno segnalato con vibrazione, computer al posto di chi si alza, conto della serata, regole in un minuto | una serata vera senza aiuto esterno (L5) | da fare |
+| 5 TV | indirizzo breve, prova su TV Samsung/LG e Fire TV, guida; valutazione Cast | tavolo leggibile a 3 metri su tre TV diverse | da fare |
+| 6 Da soli | motore nel browser senza rete, app installabile, solitario | partita senza rete dopo la prima visita | da fare |
+| 7 Carte di coppia | Scopone, Tressette con dichiarazioni, Briscola chiamata | regole verificate sulle fonti federali | da fare |
+| 8 Famiglia del ramino | Scala 40, Burraco (mano lunga sul telefono) | prova d'uso della mano da 13 carte su telefoni veri prima di scrivere le regole | da fare |
+| 9 Account e profili | ospite → account, statistiche, storico | parere su dati personali e minorenni; accesso senza password | da fare |
+| 10 Online | stanze con tempo di mossa, abbinamento, abbandoni, segnalazioni | 100 partite simulate senza stati incoerenti; rientro dopo caduta | da fare |
+| 11 Classifiche e traguardi | classificate, per gioco e tra amici, traguardi sobri | risultati ricontrollabili dal registro | da fare |
+| 12 Tavolo | Dama, Scacchi, Backgammon, Domino, giochi di dadi | anche su un solo schermo | da fare |
+| 13 Senza Internet in casa | programma di casa che fa da tavolo | **DECISIONE** dell'utente | da decidere |
+
+Il più piccolo insieme che dimostra il valore è la somma delle fasi 0-2: **c'è già**, manca la prova con telefoni e
+TV veri. Prossimo passo consigliato: provarlo in casa (fase 2, L2) e intanto costruire il pacchetto delle feste.
+
+## Come si prova adesso
+
+Sul sito pubblicato: aprire la pagina principale su TV o computer → «Usa questo schermo come tavolo» → con due
+telefoni inquadrare il QR, scrivere il nome, scegliere Briscola o Tombola, «Dai il via».
+In sviluppo: `npm test` (prove), `npm run e2e:hub` (TV e telefoni simulati, screenshot in `tools/e2e/out/`),
+`npm run dev` (sito in locale su `http://127.0.0.1:8787`).
