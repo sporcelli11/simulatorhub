@@ -1,0 +1,150 @@
+// Tombola · regole tradizionali (tombola napoletana a 90 numeri). Fonti: docs/gaming-hub/ricerca/giochi-delle-feste.md.
+// Cartelle di 3 righe × 9 colonne con 15 numeri (5 per riga); prima colonna 1–9, poi 10–19 … ultima 80–90.
+// Le cartelle nascono a serie di sei: una serie contiene tutti i 90 numeri una volta sola.
+// Premi, nell'ordine: ambo, terno, quaterna, cinquina (numeri sulla stessa riga) e tombola (tutta la cartella).
+// Ogni premio si assegna una volta; se più giocatori lo fanno con lo stesso numero, lo dividono.
+// Chi tiene il banco estrae i numeri (posto 0); gli altri segnano. Lo stato tiene l'ordine di estrazione deciso alla
+// mescolata: nessuno può sapere il prossimo numero tranne chi detiene lo stato (server o dispositivo-tavolo).
+import { shuffle } from '../../packages/engine/src/rng.js';
+import { RuleError } from '../../packages/engine/src/match.js';
+
+export const PRIZES = Object.freeze(['ambo', 'terno', 'quaterna', 'cinquina', 'tombola']);
+const NEED = { ambo: 2, terno: 3, quaterna: 4, cinquina: 5 };
+const colOf = (n) => (n === 90 ? 8 : Math.floor(n / 10));
+
+/** Quanti numeri riceve ogni cartella della serie in ogni colonna: 6×9, somma 15 per cartella, da 1 a 3 per casella. */
+function seriesCounts(rng){
+  const extraPerCol = [3, 4, 4, 4, 4, 4, 4, 4, 5];
+  for (let attempt = 0; attempt < 500; attempt++){
+    const counts = Array.from({ length: 6 }, () => Array(9).fill(1));
+    const need = Array(6).fill(6);
+    let ok = true;
+    for (const col of shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], rng)){
+      for (let e = 0; e < extraPerCol[col]; e++){
+        const open = [0, 1, 2, 3, 4, 5].filter((c) => need[c] > 0 && counts[c][col] < 3);
+        if (!open.length){ ok = false; break; }
+        const most = Math.max(...open.map((c) => need[c]));               // prima chi ha più posti da riempire
+        const pool = open.filter((c) => need[c] === most);
+        const c = pool[rng.int(pool.length)];
+        counts[c][col]++; need[c]--;
+      }
+      if (!ok) break;
+    }
+    if (ok && need.every((x) => x === 0)) return counts;
+  }
+  throw new Error('serie di cartelle non generata');
+}
+
+/** Dispone le caselle piene di una cartella: 5 per riga, rispettando i conteggi per colonna. */
+function layout(colCounts, rng){
+  for (let attempt = 0; attempt < 200; attempt++){
+    const rows = [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)];
+    const left = [5, 5, 5];
+    let ok = true;
+    const order = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], rng).sort((a, b) => colCounts[b] - colCounts[a]);
+    for (const col of order){
+      const pick = shuffle([0, 1, 2], rng).sort((a, b) => left[b] - left[a]).slice(0, colCounts[col]);
+      for (const r of pick){ if (left[r] === 0){ ok = false; break; } rows[r][col] = true; left[r]--; }
+      if (!ok) break;
+    }
+    if (ok && left.every((x) => x === 0)) return rows;
+  }
+  throw new Error('cartella non disposta');
+}
+
+/** Una serie di sei cartelle valide. Cartella = 3 righe di 9 caselle, 0 = casella vuota. */
+export function makeSeries(rng){
+  const counts = seriesCounts(rng);
+  const byCol = Array.from({ length: 9 }, () => []);
+  for (let n = 1; n <= 90; n++) byCol[colOf(n)].push(n);
+  const pools = byCol.map((list) => shuffle(list, rng));
+  return counts.map((colCounts) => {
+    const cells = layout(colCounts, rng);
+    const card = [Array(9).fill(0), Array(9).fill(0), Array(9).fill(0)];
+    for (let col = 0; col < 9; col++){
+      const nums = pools[col].splice(0, colCounts[col]).sort((a, b) => a - b);
+      for (let r = 0; r < 3; r++) if (cells[r][col]) card[r][col] = nums.shift();
+    }
+    return card;
+  });
+}
+
+const rowHits = (row, drawn) => row.reduce((t, n) => t + (n && drawn.has(n) ? 1 : 0), 0);
+export const cardHits = (card, drawn) => card.reduce((t, row) => t + rowHits(row, drawn), 0);
+
+/** Chi fa il premio con il numero appena uscito: [{ seat, card }]. */
+function winnersOf(prize, s, drawn, last){
+  const out = [];
+  s.cards.forEach((cards, seat) => cards.forEach((card, i) => {
+    const hit = prize === 'tombola'
+      ? cardHits(card, drawn) === 15 && card.some((row) => row.includes(last))
+      : card.some((row) => row.includes(last) && rowHits(row, drawn) >= NEED[prize]);
+    if (hit) out.push({ seat, card: i });
+  }));
+  return out;
+}
+
+export default {
+  id: 'tombola',
+  players: { min: 2, max: 30 },
+  options: {
+    cartelle: { default: 2, values: [1, 2, 3, 4, 6], label: 'Cartelle per giocatore' },
+    // Tradizione diffusa: dopo la tombola si continua per una seconda tombola più piccola, il «tombolino».
+    tombolino: { default: false, values: [false, true], label: 'Si continua per il tombolino (seconda tombola)' },
+  },
+
+  setup({ seats, options, rng }){
+    const perSeat = options.cartelle;
+    const all = [];
+    while (all.length < seats * perSeat) all.push(...makeSeries(rng));
+    const cards = Array.from({ length: seats }, (_, p) => all.slice(p * perSeat, (p + 1) * perSeat));
+    const bag = shuffle(Array.from({ length: 90 }, (_, i) => i + 1), rng);
+    return { n: seats, options, phase: 'play', banco: 0, bag, drawnCount: 0, cards, prizes: [] };
+  },
+
+  legal(s, seat){
+    return s.phase === 'play' && seat === s.banco ? [{ type: 'estrai' }] : [];
+  },
+
+  apply(state, seat, action){
+    if (state.phase !== 'play') throw new RuleError('la partita è finita', 'finita');
+    if (seat !== state.banco || action?.type !== 'estrai') throw new RuleError('estrae solo chi tiene il banco', 'turno');
+    const s = structuredClone(state);
+    const last = s.bag[s.drawnCount++];
+    const drawn = new Set(s.bag.slice(0, s.drawnCount));
+    const done = s.prizes.map((p) => p.prize);
+    const next = PRIZES.find((p) => !done.includes(p)) || (s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null);
+    if (next){
+      let win = winnersOf(next === 'tombolino' ? 'tombola' : next, s, drawn, last);
+      if (next === 'tombolino'){                       // il tombolino non va a una cartella che ha già fatto tombola
+        const first = s.prizes.find((p) => p.prize === 'tombola').winners;
+        win = win.filter((w) => !first.some((f) => f.seat === w.seat && f.card === w.card));
+      }
+      if (win.length) s.prizes.push({ prize: next, number: last, draw: s.drawnCount, winners: win });
+    }
+    const closing = s.options.tombolino ? 'tombolino' : 'tombola';
+    if (s.prizes.some((p) => p.prize === closing) || s.drawnCount === 90) s.phase = 'over';
+    return s;
+  },
+
+  /** seat null = tavolo comune (TV): tabellone, ultimo numero, premi. Le cartelle stanno sui telefoni. */
+  view(s, seat){
+    const drawnList = s.bag.slice(0, s.drawnCount);
+    const drawn = new Set(drawnList);
+    const done = s.prizes.map((p) => p.prize);
+    const v = {
+      phase: s.phase, seats: s.n, banco: s.banco,
+      drawn: drawnList, last: drawnList.at(-1) ?? null, left: 90 - s.drawnCount,
+      prizes: s.prizes, nextPrize: PRIZES.find((p) => !done.includes(p)) || (s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null),
+      // quanto manca a ciascuno per la tombola (la cartella migliore): tiene viva la serata sulla TV
+      missing: s.cards.map((cards) => Math.min(...cards.map((c) => 15 - cardHits(c, drawn)))),
+    };
+    if (seat != null){ v.seat = seat; v.cards = s.cards[seat]; }
+    return v;
+  },
+
+  status(s){
+    if (s.phase !== 'over') return { over: false, turn: s.banco };
+    return { over: true, turn: null, result: { prizes: s.prizes, winners: [...new Set((s.prizes.find((p) => p.prize === 'tombola')?.winners || []).map((w) => w.seat))] } };
+  },
+};
