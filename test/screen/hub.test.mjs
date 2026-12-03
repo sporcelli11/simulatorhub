@@ -1,7 +1,7 @@
 // Prove dell'hub dello schermo: registro dei giochi e scelta del campo inclinando il telefono.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GAMES, checkManifest, visibleGames } from '../../apps/screen/src/sports/index.js';
+import { GAMES, checkManifest, visibleGames, playable } from '../../apps/screen/src/sports/index.js';
 import { createTiltMenu, rollDeg } from '../../apps/screen/src/hub/tilt-menu.js';
 
 const G = 9.81, rad = d => d*Math.PI/180;
@@ -9,7 +9,8 @@ const G = 9.81, rad = d => d*Math.PI/180;
 const upright = deg => [-G*Math.sin(rad(deg)), G*Math.cos(rad(deg)), 0];
 
 test('registro: i quattro giochi validi, laccio sempre «raccomandato», ordine dei campi da sinistra a destra', () => {
-  assert.deepEqual(GAMES.map(g => g.id), ['golf', 'pickleball', 'table-tennis', 'bowling']);
+  assert.deepEqual(GAMES.map(g => g.id), ['golf', 'pickleball', 'table-tennis', 'bowling', 'prova']);
+  assert.deepEqual(GAMES.filter(playable).map(g => g.id), ['prova']);
   for (const g of GAMES) assert.deepEqual(checkManifest(g), [], g.id);
   assert.deepEqual(checkManifest({ ...GAMES[0], safety: { strap: 'obbligatorio', spaceM: 1 } }), ['safety.strap']);
   assert.deepEqual(checkManifest({ ...GAMES[0], color: 'verde', stage: 'boh' }).sort(), ['color', 'stage']);

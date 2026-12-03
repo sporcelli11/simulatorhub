@@ -253,7 +253,8 @@ function onPeer(text){
     case 'ph':
       if (m.game && GAME_LOOK[m.game]){
         document.documentElement.style.setProperty('--game', GAME_LOOK[m.game].color);
-        $('game-name').textContent = `Campo scelto: ${GAME_LOOK[m.game].name}`;
+        $('game-name').textContent = GAME_LOOK[m.game].name;
+        $('ready-title').textContent = m.p === 'menu' ? 'Collegato allo schermo' : m.p === 'pause' ? 'In pausa' : 'In gioco';
       }
       break;
     case 'fb':

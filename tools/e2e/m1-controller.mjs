@@ -74,7 +74,7 @@ try {
   const screenCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   const screen = await screenCtx.newPage();
   screen.on('pageerror', e => console.error('errore nello schermo:', e.message));
-  await screen.goto(srv.url + '/?labfast');
+  await screen.goto(srv.url + '/?labfast&gioco=prova');
   await screen.waitForSelector('#qr[data-url]');
   const qrUrl = await screen.getAttribute('#qr', 'data-url');
   assert.match(qrUrl, /\/controller\/#s=[\w-]{22}&k=[\w-]{22}$/);
@@ -97,7 +97,7 @@ try {
   assert.equal(axes.order, 'xyz'); assert.equal(axes.sign, 1);
   step(`telefono: assi rilevati dai dati (ordine ${axes.order}, segno ${axes.sign}, da ${axes.signFrom}; errori ${JSON.stringify(axes.scores)})`);
 
-  await screen.waitForSelector('.seat[data-seat="p1"][data-state="ready"]', { timeout: 15000 });
+  await screen.waitForSelector('.chip[data-seat="p1"][data-state="ready"]', { timeout: 15000 });
   await phone.waitForSelector('#v-ready:not([hidden])');
   step('schermo: giocatore 1 «pronto» (sessione del controller: abbinamento → calibrazione → pronto)');
 
@@ -111,19 +111,36 @@ try {
   assert.ok(info.peaks.length >= 1);
   assert.equal(info.caps.axisOrder, 'xyz');
   step(`schermo: ${info.hz.toFixed(1)} Hz ricevuti, picchi dal telefono ${info.peaks.join(', ')} °/s, percorso ${info.path?.local ?? '—'}, giro ${info.rtt?.min?.toFixed(1)} ms`);
-  // hub: campo scelto inclinando il telefono; un colpo vale «Gioca»
-  assert.equal(await screen.evaluate(() => window.__simhubScreen.game), 'pickleball');
-  await phone.evaluate(playPose, 0); await phone.waitForTimeout(400);
+  // hub: ci si sposta tra gli impianti inclinando il telefono; un colpo fa entrare; il gioco prende lo schermo,
+  // riceve i colpi, e all'uscita si torna al centro sportivo con il telefono ancora collegato
+  assert.equal(await screen.evaluate(() => window.__simhubScreen.venue), 'bowling');
+  // i colpi già fatti hanno aperto il bowling (l'ultimo impianto scelto): si torna al centro sportivo, telefono fermo
+  await screen.waitForFunction(() => document.body.dataset.life !== 'hub' && document.body.dataset.life !== 'loading', null, { timeout: 20000 });
+  await phone.evaluate(playPose, 0); await phone.waitForTimeout(600);
+  await screen.evaluate(() => window.__simhubScreen.exitGame());
+  await screen.waitForFunction(() => document.body.dataset.life === 'hub', null, { timeout: 15000 });
+  assert.equal(await screen.isVisible('#pair'), false);                       // con un telefono collegato il codice si ritira
+  await phone.waitForTimeout(400);
   await phone.evaluate(playPose, 35); await phone.waitForTimeout(800);
   await phone.evaluate(playPose, 0);
-  await screen.waitForFunction(() => window.__simhubScreen.game === 'table-tennis', null, { timeout: 5000 });
-  await phone.waitForFunction(() => /Tennis tavolo/.test(document.getElementById('game-name').textContent), null, { timeout: 5000 });
-  await screen.keyboard.press('ArrowLeft');
-  assert.equal(await screen.evaluate(() => window.__simhubScreen.game), 'pickleball');
+  await screen.waitForFunction(() => window.__simhubScreen.venue === 'prova', null, { timeout: 5000 });
   await phone.evaluate(playMotion, motionScript({ seed: 6 }));
-  await screen.waitForSelector('#toast:not([hidden])', { timeout: 15000 });
-  assert.match(await screen.textContent('#toast'), /in arrivo/);
-  step('hub: campo cambiato inclinando il telefono (anche il telefono lo mostra), frecce della tastiera, un colpo vale «Gioca»');
+  await screen.waitForFunction(() => document.body.dataset.life === 'title', null, { timeout: 20000 });
+  assert.equal(await screen.isVisible('#hub'), false);
+  await screen.click('[data-a="start"]');
+  await screen.waitForFunction(() => /colpi [1-9]/.test(document.getElementById('prova-state')?.textContent || ''), null, { timeout: 15000 });
+  await screen.click('[data-a="finish"]');
+  assert.equal(await screen.evaluate(() => document.body.dataset.life), 'results');
+  await phone.evaluate(playPose, 0);                                             // telefono fermo: niente colpi nell'hub
+  await screen.waitForTimeout(400);
+  await screen.click('[data-a="exit"]');
+  await screen.waitForFunction(() => document.body.dataset.life === 'hub', null, { timeout: 10000 });
+  assert.deepEqual(await screen.evaluate(() => [window.__provaDisposed, document.getElementById('stage').childElementCount]), [true, 0]);
+  await screen.waitForSelector('.chip[data-seat="p1"][data-state="ready"]');
+  await phone.evaluate(playPose, 0);
+  await screen.keyboard.press('ArrowLeft');
+  assert.equal(await screen.evaluate(() => window.__simhubScreen.venue), 'bowling');
+  step('hub: impianto scelto inclinando il telefono, un colpo fa entrare nel gioco, i colpi arrivano al gioco, uscita con rilascio di tutto e ritorno al centro sportivo');
   if (SHOTS){ await screen.waitForTimeout(700); await screen.screenshot({ path: `${SHOTS}/schermo-collegato.png` }); await phone.screenshot({ path: `${SHOTS}/telefono-pronto.png` }); }
 
   // schermo del telefono spento e riacceso
@@ -149,6 +166,12 @@ try {
   const reloadAt = await screen.evaluate(() => performance.now());
   // i gesti dopo la ricarica arrivano (la numerazione dei candidati riparte da 0: lo schermo non li deve scartare)
   await screen.waitForFunction(at => window.__simhubScreen.seats.get('p1').cands.some(c => c.phase === 'peak' && c.at > at), reloadAt, { timeout: 20000 });
+  // i colpi della calibrazione possono aver fatto entrare in un gioco: telefono fermo, si aspetta che un eventuale
+  // ingresso in corso (tuffo + caricamento) finisca, poi si torna al centro sportivo
+  await phone.evaluate(playPose, 0);
+  await screen.waitForTimeout(2500);
+  await screen.evaluate(() => (document.body.dataset.life !== 'hub' ? window.__simhubScreen.exitGame() : null));
+  await screen.waitForFunction(() => document.body.dataset.life === 'hub', null, { timeout: 15000 });
   step('telefono ricaricato: rientrato come giocatore 1 con la chiave di ripresa, e i suoi gesti arrivano ancora');
 
   // secondo telefono con assi «come un browser diverso» (ordine z,x,y e segno opposto): posto p2, assi rilevati
@@ -161,13 +184,15 @@ try {
   await phone2.waitForFunction(() => window.__simhubCtl?.axes?.order, null, { timeout: 15000 });
   const axes2 = await phone2.evaluate(() => window.__simhubCtl.axes);
   assert.equal(axes2.order, 'zxy'); assert.equal(axes2.sign, -1);
-  await screen.waitForSelector('.seat[data-seat="p2"][data-state="ready"]', { timeout: 15000 });
+  await screen.waitForSelector('.chip[data-seat="p2"][data-state="ready"]', { timeout: 15000, state: 'attached' });
+  assert.equal(await screen.evaluate(() => document.body.dataset.life), 'hub', 'il secondo telefono non comanda: si resta nel centro sportivo');
   step(`secondo telefono: giocatore 2, assi rilevati ordine ${axes2.order} e segno ${axes2.sign}`);
 
   // lo schermo ricarica la pagina: stessa stanza, i due telefoni si ricollegano da soli
+  await phone2.evaluate(playPose, 0);
   await screen.reload();
-  await screen.waitForSelector('.seat[data-seat="p1"][data-state="ready"]', { timeout: 20000 });
-  await screen.waitForSelector('.seat[data-seat="p2"][data-state="ready"]', { timeout: 20000 });
+  await screen.waitForSelector('.chip[data-seat="p1"][data-state="ready"]', { timeout: 20000 });
+  await screen.waitForSelector('.chip[data-seat="p2"][data-state="ready"]', { timeout: 20000 });
   step('schermo ricaricato: stessa stanza, giocatori 1 e 2 di nuovo «pronti» senza nuovo QR');
 
   // telefono senza giroscopio: niente calibrazione infinita, avviso chiaro, assi «non verificati»
@@ -181,7 +206,7 @@ try {
 
   // laboratorio: senza consenso non parte; con il consenso chiede i gesti, registra e dà il file da scaricare
   await screen.evaluate(() => { window.__simhubScreen.focus = 'p1'; });
-  await screen.waitForSelector('.seat[data-seat="p1"][data-state="ready"]');
+  await screen.waitForSelector('.chip[data-seat="p1"][data-state="ready"]');
   await screen.click('#tools-toggle');
   assert.equal(await screen.isDisabled('#lab-start'), true);
   await screen.check('#lab-consent');

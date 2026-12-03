@@ -9,77 +9,47 @@
   <link rel="stylesheet" href="./src/screen.css">
 </head>
 <body>
-  <div class="hub">
-    <aside class="bench">
-      <header class="brand">
-        <h1 class="wordmark">SimulatorHub</h1>
-        <p class="tagline">Il telefono è la racchetta, la mazza, la palla.</p>
-        <p id="sig" class="sig" role="status">Collegamento al server…</p>
-      </header>
+  <canvas id="hub-canvas" class="hub-canvas" aria-label="Il centro sportivo di SimulatorHub: un impianto per ogni disciplina"></canvas>
 
-      <section class="pair" aria-labelledby="pair-title">
-        <div id="qr" class="qr" role="img" aria-label="Codice QR per collegare il telefono"></div>
-        <div class="pair-text">
-          <p id="pair-title" class="pair-title">Inquadra il codice con la fotocamera del telefono</p>
-          <p class="pair-sub">Telefono e computer possono essere anche su reti diverse.</p>
-          <p id="qr-exp" class="pair-sub"></p>
-        </div>
-      </section>
-
-      <section class="players" aria-labelledby="players-title">
-        <h2 id="players-title" class="small-title">In campo</h2>
-        <p id="no-seat" class="muted">Nessun telefono ancora.</p>
-        <div id="seat-list" class="seat-list"></div>
-      </section>
-
-      <section class="chosen" aria-labelledby="chosen-label">
-        <p id="chosen-label" class="small-title">Campo scelto</p>
-        <p id="chosen-name" class="chosen-name display"></p>
-        <div class="chosen-row">
-          <button id="play" class="btn play" type="button">Gioca</button>
-          <p id="chosen-hint" class="chosen-hint">Inclina il telefono per cambiare campo, fai un colpo per entrare.</p>
-        </div>
-        <p id="toast" class="toast" role="status" hidden></p>
-        <p class="safety">Usa il laccio da polso e libera lo spazio attorno a te.</p>
-        <button id="tools-toggle" class="linklike" type="button" aria-controls="tools" aria-expanded="false">Strumenti di prova e laboratorio</button>
-      </section>
-    </aside>
-
-    <main class="floor">
-      <div class="court-map">
-        <svg id="floor-art" viewBox="0 0 1000 810" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <defs>
-            <pattern id="planks" width="1000" height="54" patternUnits="userSpaceOnUse"><path d="M0 53.5 H1000" class="plank"></path></pattern>
-          </defs>
-          <rect x="0" y="0" width="1000" height="810" fill="url(#planks)"></rect>
-          <g class="court" data-game="pickleball">
-            <rect x="90" y="150" width="560" height="280"></rect>
-            <path d="M370 150 V430 M281 150 V430 M459 150 V430 M90 290 H281 M459 290 H650"></path>
-          </g>
-          <g class="court" data-game="table-tennis">
-            <rect x="520" y="440" width="360" height="200"></rect>
-            <path d="M700 428 V652 M520 540 H880"></path>
-          </g>
-          <g class="court" data-game="bowling">
-            <rect x="900" y="60" width="80" height="640"></rect>
-            <path d="M900 600 H980 M920 520 l 8 -16 l 8 16 M952 520 l 8 -16 l 8 16 M936 488 l 8 -16 l 8 16"></path>
-            <circle cx="913" cy="92" r="5"></circle><circle cx="931" cy="92" r="5"></circle><circle cx="949" cy="92" r="5"></circle><circle cx="967" cy="92" r="5"></circle>
-            <circle cx="922" cy="110" r="5"></circle><circle cx="940" cy="110" r="5"></circle><circle cx="958" cy="110" r="5"></circle>
-            <circle cx="931" cy="128" r="5"></circle><circle cx="949" cy="128" r="5"></circle>
-            <circle cx="940" cy="146" r="5"></circle>
-          </g>
-          <g class="court" data-game="golf">
-            <path d="M80 640 C 80 540 220 500 320 520 C 430 540 470 620 430 690 C 390 760 250 772 170 742 C 108 718 80 690 80 640 Z"></path>
-            <circle cx="300" cy="650" r="10"></circle>
-            <path d="M300 650 V560 L 346 576 L 300 592"></path>
-          </g>
-          <path id="trace" class="trace" d="M60 56 H820"></path>
-        </svg>
-        <p class="trace-label">La tua linea: il movimento del telefono, in tempo reale</p>
-        <div id="court-buttons"></div>
+  <div id="hub" class="hub">
+    <header class="hub-top">
+      <h1 class="wordmark display">SimulatorHub</h1>
+      <div class="phones">
+        <div id="seat-chips" class="chips" aria-live="polite"></div>
+        <button id="pair-toggle" class="chip-btn" type="button" aria-controls="pair" aria-expanded="true">Collega un telefono</button>
       </div>
-    </main>
+    </header>
+
+    <section id="pair" class="pair" aria-labelledby="pair-title">
+      <div id="qr" class="qr" role="img" aria-label="Codice QR per collegare il telefono"></div>
+      <div>
+        <p id="pair-title" class="pair-title">Il telefono è il tuo controller</p>
+        <p class="pair-sub">Inquadra il codice con la fotocamera. Niente da installare.</p>
+        <p id="sig" class="pair-sub" role="status">Collegamento al server…</p>
+        <p id="qr-exp" class="pair-sub"></p>
+      </div>
+    </section>
+
+    <nav class="venue" aria-label="Scegli una disciplina">
+      <button id="prev" class="arrow" type="button" aria-label="Impianto precedente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <div class="venue-main">
+        <p id="venue-state" class="venue-state"></p>
+        <h2 id="venue-name" class="venue-name display" aria-live="polite"></h2>
+        <p id="venue-tag" class="venue-tag"></p>
+        <button id="enter" class="btn enter" type="button">Entra</button>
+        <p id="hub-hint" class="hub-hint"></p>
+      </div>
+      <button id="next" class="arrow" type="button" aria-label="Impianto successivo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </nav>
+    <button id="tools-toggle" class="tools-link" type="button" aria-controls="tools" aria-expanded="false">Strumenti di prova</button>
   </div>
+
+  <div id="stage" class="stage" hidden></div>
+  <div id="veil" class="veil" aria-live="polite"><p class="veil-name display"></p><p class="veil-sub"></p></div>
 
   <div id="tools" class="tools" role="dialog" aria-modal="false" aria-labelledby="tools-title" hidden>
     <header class="tools-head">

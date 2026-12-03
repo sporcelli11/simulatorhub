@@ -8,14 +8,18 @@ export const STAGES = Object.freeze(['in-arrivo', 'prototipo', 'beta', 'pronto']
 const LATENCY = ['veloce', 'ritmo-proprio'];
 
 export const GAMES = Object.freeze([
-  { id: 'golf', name: L['golf'].name, color: L['golf'].color, stage: 'in-arrivo', needs: { latency: 'ritmo-proprio' },
+  { id: 'golf', name: L['golf'].name, color: L['golf'].color, stage: 'in-arrivo', tagline: 'Uno swing, il green, la buca.', needs: { latency: 'ritmo-proprio' },
     safety: { strap: 'raccomandato', spaceM: 1.5 }, gdd: 'docs/GOLF_GAME_DESIGN.md' },
-  { id: 'pickleball', name: L['pickleball'].name, color: L['pickleball'].color, stage: 'in-arrivo', needs: { latency: 'veloce' },
+  { id: 'pickleball', name: L['pickleball'].name, color: L['pickleball'].color, stage: 'in-arrivo', tagline: 'Colpi morbidi e colpi decisi, a rete.', needs: { latency: 'veloce' },
     safety: { strap: 'raccomandato', spaceM: 1.5 }, gdd: 'docs/PICKLEBALL_GAME_DESIGN.md' },
-  { id: 'table-tennis', name: L['table-tennis'].name, color: L['table-tennis'].color, stage: 'in-arrivo', needs: { latency: 'veloce' },
+  { id: 'table-tennis', name: L['table-tennis'].name, color: L['table-tennis'].color, stage: 'in-arrivo', tagline: 'Scambi veloci, tutto di polso.', needs: { latency: 'veloce' },
     safety: { strap: 'raccomandato', spaceM: 1 }, gdd: 'docs/TABLE_TENNIS_GAME_DESIGN.md' },
   { id: 'bowling', name: L['bowling'].name, color: L['bowling'].color, stage: 'in-arrivo', needs: { latency: 'ritmo-proprio' },
+    tagline: 'Dieci birilli, un braccio, un pendolo.',   // in arrivo: il gioco è in costruzione in sports/bowling/
     safety: { strap: 'raccomandato', spaceM: 2 }, gdd: 'docs/BOWLING_GAME_DESIGN.md' },
+  // gioco di prova del framework: non compare nell'hub, si apre solo con ?gioco=prova
+  { id: 'prova', name: 'Prova', color: '#C9D6E4', stage: 'prototipo', needs: { latency: 'ritmo-proprio' }, needsController: false,
+    tagline: 'Gioco di prova del framework.', load: () => import('./prova/index.js'), safety: { strap: 'raccomandato', spaceM: 1 } },
 ]);
 
 /** Errori di un manifest (vuoto = valido). */
@@ -38,4 +42,7 @@ export function visibleGames(search = ''){
   return GAMES.filter(g => g.stage === 'pronto' || g.stage === 'beta' || g.stage === 'in-arrivo' || g.id === want);
 }
 
-export const STAGE_TEXT = Object.freeze({ 'in-arrivo': 'In arrivo', prototipo: 'Prototipo', beta: 'In prova', pronto: 'Pronto' });
+/** Un gioco si può aprire se ha un modulo da caricare ed è almeno un prototipo. */
+export const playable = g => typeof g.load === 'function' && g.stage !== 'in-arrivo';
+
+export const STAGE_TEXT = Object.freeze({ 'in-arrivo': 'In arrivo', prototipo: 'Prototipo', beta: 'Si gioca · in prova', pronto: 'Pronto' });

@@ -15,8 +15,8 @@ import { createClock } from '../../../packages/net/src/clock.js';
 import { createLinkHealth } from '../../../packages/net/src/health.js';
 import { createControllerSession } from '../../../packages/platform/src/controller-session.js';
 import { createLab } from './lab.js';
-import { visibleGames, STAGE_TEXT } from './sports/index.js';
-import { createTiltMenu } from './hub/tilt-menu.js';
+import { createBus } from './framework/scope.js';
+import { startShell } from './shell.js';
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -29,7 +29,8 @@ if (!saved || !isRoomId(saved.room) || !isToken(saved.secret)) saved = { room: r
 sessionStorage.setItem(STORE, JSON.stringify(saved));
 
 const seats = new Map();          // 'p1' → stato del posto
-const app = { qrUrl: null, codeExp: 0, seats, focus: null };
+const bus = createBus();
+const app = { qrUrl: null, codeExp: 0, seats, focus: null, bus };
 window.__simhubScreen = app;      // per le prove nel browser (tools/e2e): nessun dato personale
 
 // ── segnalazione ──
@@ -160,7 +161,7 @@ function onPeer(s, text){
       if (s.session.state === 'calibrating' && m.caps.axisOrder && m.caps.accSign) s.session.send('calibrated', { t, reason: 'assi e segno rilevati' });
       s.rtc.sendCtl({ t: 'welcome', v: v.v, game: 'debug', role: s.id, cfg: {} });
       s.rtc.sendCtl({ t: 'fb', kind: 'status', code: 'ready', text: 'Muovi il telefono e guarda lo schermo.', haptic: [40] });
-      s.rtc.sendCtl({ t: 'ph', p: 'menu', game: hub.games[hub.menu.index].id });
+      bus.emit('hello', s);
       break;
     }
     case 'cal':
@@ -172,8 +173,7 @@ function onPeer(s, text){
       if (!s.fresh(m.n)) return;
       s.cands = [{ ...m.c, at: t }, ...s.cands].slice(0, 30);
       if (app.recorder?.seat === s.id){ app.recorder.rec.cand(m.c, t); if (m.c.phase === 'peak') app.recorder.onPeak(m.c); }
-      // un colpo del telefono scelto, con l'hub in vista, vale «Gioca»
-      else if (m.c.phase === 'peak' && s.id === app.focus && s.session.state === 'ready' && $('tools').hidden && t - hub.lastPlay > 1500){ hub.lastPlay = t; play(); }
+      bus.emit('cand', s.id, m.c, t);
       break;
     case 'pong': s.clock.add({ a: m.a, b: m.b, c: t }); break;
     case 'vis': s.health.visibility(m.on); break;
@@ -190,8 +190,7 @@ function onFrame(s, data){
   if (s.frames.length && f.t < s.frames[s.frames.length - 1].t - 1000) s.frames = [];
   s.frames.push(f);
   while (s.frames.length && (f.t - s.frames[0].t > 4000 || s.frames.length > 600)) s.frames.shift();
-  // solo a calibrazione finita: durante la rotazione lenta della calibrazione il campo non deve cambiare
-  if (s.id === app.focus && s.session.state === 'ready' && $('tools').hidden && !app.recorder) hub.menu.feed(f);
+  bus.emit('frame', s.id, f, t);
   const local = s.clock.toLocal(f.t);
   if (local != null){ s.lat.push(t - local); if (s.lat.length > 120) s.lat.shift(); }   // ultimi ~2 s
 }
@@ -230,24 +229,7 @@ const pathName = t => ({ host: 'rete locale', srflx: 'attraverso il router', prf
 const STATE_IT = { unpaired: 'non abbinato', pairing: 'abbinamento', connected: 'collegato', calibrating: 'calibrazione', ready: 'pronto',
   active: 'in gioco', paused: 'in pausa', resuming: 'ripresa', lost: 'perso', closed: 'chiuso' };
 
-// panchina: una riga per telefono, con lo stato in parole
-function renderSeats(){
-  $('no-seat').hidden = seats.size > 0;
-  document.querySelector('.bench').classList.toggle('has-players', seats.size > 0);   // QR più piccolo con un telefono collegato
-  const rows = [...seats.values()].map(s => {
-    const st = s.session.state;
-    const line = st === 'ready' || st === 'active'
-      ? '<path d="M1 9 C 8 1, 14 13, 21 6 S 33 2, 39 8" stroke="currentColor"></path>'
-      : '<path d="M1 7 L39 7" stroke="currentColor" stroke-dasharray="2 6"></path>';
-    return `<button type="button" class="seat${app.focus === s.id ? ' focus' : ''}" data-seat="${s.id}" data-state="${st}" aria-pressed="${app.focus === s.id}">
-      <svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round">${line}</svg>
-      <span class="who">Giocatore ${s.id.slice(1)}</span><span class="state">${STATE_PLAYER[st] || STATE_IT[st] || st}</span></button>`;
-  }).join('');
-  if ($('seat-list').innerHTML !== rows) $('seat-list').innerHTML = rows;
-  if (!$('tools').hidden) renderDetail();
-}
-const STATE_PLAYER = { pairing: 'Si collega…', connected: 'Collegato', calibrating: 'Calibra il telefono', ready: 'Pronto', active: 'In gioco',
-  paused: 'In pausa', resuming: 'Riprende…', lost: 'Collegamento perso' };
+function renderSeats(){ bus.emit('seats'); if (!$('tools').hidden) renderDetail(); }
 
 // strumenti di prova: tutti i numeri per ogni telefono, curve e gesti del telefono scelto
 function renderDetail(){
@@ -275,82 +257,22 @@ function renderDetail(){
   if ($('cands').innerHTML !== items) $('cands').innerHTML = items;
 }
 
-// clic su un giocatore: la linea, le curve, i gesti e il laboratorio seguono quel telefono
-$('seat-list').addEventListener('click', e => { const id = e.target.closest('.seat')?.dataset.seat; if (id && seats.has(id)) app.focus = id; renderSeats(); });
-
-// ── hub: campi sul pavimento, campo scelto, «Gioca» ──
-// posizione (in unità del disegno 1000×810) dell'etichetta di ogni campo
-// [x, y] in alto a sinistra; con 'r' x è il bordo destro (etichetta allineata a destra)
-const LABEL_AT = { pickleball: [86, 100], 'table-tennis': [516, 650], golf: [96, 452], bowling: [990, 712, 'r'] };
-const hub = { games: visibleGames(location.search), lastPlay: -1e9, toastTimer: null };
-hub.menu = createTiltMenu({ count: hub.games.length, index: Math.max(0, hub.games.findIndex(g => g.id === 'pickleball')), onMove: i => select(i) });
-$('court-buttons').innerHTML = hub.games.map((g, i) => {
-  const [x, y, align] = LABEL_AT[g.id] || [40, 40 + 60*i];
-  const pos = align === 'r' ? `right:${(1000 - x)/10}%` : `left:${x/10}%`;
-  return `<button type="button" class="court-btn${align === 'r' ? ' r' : ''}" data-game="${g.id}" data-i="${i}" style="${pos};top:${y/8.1}%;--c:${g.color}">${esc(g.name)}<small>${STAGE_TEXT[g.stage]}</small></button>`;
-}).join('');
-$('court-buttons').addEventListener('click', e => { const b = e.target.closest('.court-btn'); if (b){ const i = Number(b.dataset.i); if (i === hub.menu.index) play(); else { hub.menu.index = i; select(i); } } });
-function select(i){
-  const g = hub.games[i];
-  document.querySelectorAll('.court').forEach(c => c.classList.toggle('sel', c.dataset.game === g.id));
-  document.querySelectorAll('.court-btn').forEach(b => b.classList.toggle('sel', b.dataset.game === g.id));
-  document.documentElement.style.setProperty('--game', g.color);
-  $('chosen-name').textContent = g.name;
-  for (const s of seats.values()) s.rtc?.sendCtl({ t: 'ph', p: 'menu', game: g.id });
-  app.game = g.id;
-}
-function play(){
-  const g = hub.games[hub.menu.index];
-  const text = g.stage === 'pronto' || g.stage === 'beta'
-    ? `${g.name}: si parte!`
-    : `${g.name} è in arrivo. Intanto puoi aiutarci a costruirlo: registra i gesti nel laboratorio, negli strumenti di prova.`;
-  toast(text);
-  for (const s of seats.values()) s.rtc?.sendCtl({ t: 'fb', kind: 'hint', code: 'play', text: `${g.name} è in arrivo: guarda lo schermo.`.slice(0, 80), haptic: [30, 60, 30] });
-}
-function toast(text){
-  $('toast').textContent = text;
-  $('toast').hidden = false;
-  clearTimeout(hub.toastTimer);
-  hub.toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
-}
-$('play').addEventListener('click', play);
-document.addEventListener('keydown', e => {
-  if (!$('tools').hidden || e.target.closest?.('input, button:not(.court-btn):not(.play)')) return;
-  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ hub.menu.index += e.key === 'ArrowRight' ? 1 : -1; select(hub.menu.index); }
-});
-select(hub.menu.index);
-
 // strumenti di prova
 function openTools(open){
   $('tools').hidden = !open;
   $('tools-toggle').setAttribute('aria-expanded', String(open));
   if (open){ renderDetail(); $('tools-close').focus(); } else $('tools-toggle').focus();
+  bus.emit('tools', open);
 }
 $('tools-toggle').addEventListener('click', () => openTools(true));
 $('tools-close').addEventListener('click', () => openTools(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tools').hidden && !app.recorder) openTools(false); });
-
-// «la tua linea»: il movimento del telefono scelto negli ultimi 4 s, come una linea di gesso sul pavimento
-function traceD(fr){
-  if (fr.length < 2) return 'M60 56 H820';
-  const t1 = fr[fr.length - 1].t;
-  let d = '', y0 = 0;
-  fr.forEach((f, i) => {
-    const g = f.gyro || [0, 0, 0];
-    const v = Math.tanh((g[1]*.7 + g[0]*.3 + g[2]*.3)/500);
-    y0 = i ? y0*.6 + v*.4 : v;                                   // un po' di morbidezza, come un tratto a mano
-    const x = 820 - (t1 - f.t)/4000*760;
-    if (x >= 60) d += `${d ? 'L' : 'M'}${x.toFixed(1)} ${(56 - 26*y0).toFixed(1)}`;
-  });
-  return d || 'M60 56 H820';
-}
 
 const canvas = $('plot'), ctx = canvas.getContext('2d');
 const COLORS = ['#FF7A66', '#7FB8FF', '#F2CC4D'];
 function draw(){
   const s = seats.get(app.focus);
   const fr = s?.frames || [];
-  $('trace').setAttribute('d', traceD(fr));
   if (!$('tools').hidden){
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
@@ -374,3 +296,11 @@ setInterval(renderSeats, 500);
 
 // ── laboratorio delle registrazioni ──
 createLab({ $, app, now, sendFb: (s, kind, code, text, haptic = []) => s.rtc?.sendCtl({ t: 'fb', kind, code, text: text.slice(0, 80), haptic }) });
+
+// ── hub e giochi ──
+app.toolsOpen = () => !$('tools').hidden;
+app.send = (id, msg) => seats.get(id)?.rtc?.sendCtl(msg);
+app.sendAll = msg => { for (const s of seats.values()) s.rtc?.sendCtl(msg); };
+app.players = () => [...seats.values()].map(s => { const h = s.health.status(now()); return { id: s.id, state: s.session.state, ready: s.session.state === 'ready', healthy: !!s.rtc?.open && h.healthy && h.visible }; });
+startShell(app);
+
