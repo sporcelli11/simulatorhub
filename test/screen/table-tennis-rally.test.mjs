@@ -129,17 +129,17 @@ test('swing in attesa: lo sostituisce uno ≥ 1,15× più forte, o uno più vici
 });
 
 test('agitare a caso: gli swing in più dello scambio (anche con la pallina dall\'altra parte) mandano il colpo fuori', () => {
-  // due swing per scambio sono puliti (preparazione + colpo)
+  // tre swing per scambio sono puliti (uno di prova, preparazione, colpo)
   const ok = fromCpu(), t0 = ok.incoming.t0;
   ok.swing({ t: t0 - .35, force: 300, side: 1 }); run(ok, x => x.t >= t0 - A); ok.swing({ t: t0 - A, force: 600, side: 1 });
   const h = hitEv(run(ok, x => x.lastHitter === 0));
   assert.equal(h.extra, 0); assert.equal(h.grade, 'perfetto'); assert.equal(h.dir, 0);
-  // cinque swing: tre in più → una finestra e mezza verso l'esterno → fuori di lato, anche con l'ultimo a tempo
+  // sei swing: tre in più → una finestra e mezza verso l'esterno → fuori di lato, anche con l'ultimo a tempo
   const m = createRally({ server: 1, cpu: null });
-  for (let i = 0; i < 3; i++) assert.equal(m.swing().ignored, true);  // mentre serve l'avversario
+  for (let i = 0; i < 4; i++) assert.equal(m.swing().ignored, true);  // mentre serve l'avversario
   m.hit(1, solveShot(m.ball, { x: .1, y: -.9 }, .66));
   const tm = m.incoming.t0; m.swing({ t: tm - .3, side: 1 }); run(m, x => x.t >= tm - A); m.swing({ t: tm - A, side: 1 });
-  assert.equal(m.swings, 5);
+  assert.equal(m.swings, 6);
   const hm = hitEv(run(m, x => x.lastHitter === 0));
   assert.equal(hm.extra, 3); assert.equal(m.swings, 0, 'il conto riparte dal proprio colpo');
   run(m); assert.deepEqual([m.over.winner, m.over.reason, m.over.by], [1, 'wide', 0]);

@@ -165,7 +165,7 @@ export default {
         scene?.pulse(r.ball);
         if (ev.side === 0){
           // la pallina parte adesso (anche se lo swing era in attesa): voto sul tempo corretto, direzione, lato
-          play.mySwing = now(); lastSide = ev.stroke;
+          play.mySwing = now(); play.struckAt = play.mySwing; lastSide = ev.stroke;
           const grade = ev.serve ? 'Servizio' : GRADE_TEXT[ev.grade];
           say(grade, ev.serve || ev.grade === 'perfetto' ? 'ok' : 'info'); ui.stamp(ev.u, true);
           ui.setHint(ev.extra > 0 ? 'Troppi swing: un colpo solo per pallina, o va fuori.'
@@ -364,7 +364,9 @@ export default {
         ui.confirm();
         return;
       }
-      if (!read || read.recovery) return;                                // il rientro della mano non è un colpo
+      // il rientro della mano non è un colpo, ma solo subito dopo un colpo andato a segno: altrimenti la preparazione
+      // (movimento all'indietro) farebbe scartare il colpo vero, l'errore n. 1 visto in fiera sul simulatore di tennis
+      if (!read || (read.recovery && play?.struckAt != null && now() - play.struckAt < 800)) return;
       // tempo dello swing = istante del PICCO sul telefono, portato sull'orologio dello schermo (non l'arrivo del messaggio)
       const arrive = Number.isFinite(tMs) ? tMs : now();
       const at = clockMap.toWall(c.t, arrive) ?? arrive - Math.max(0, Math.min(150, Number(c.data?.detectMs) || 0));

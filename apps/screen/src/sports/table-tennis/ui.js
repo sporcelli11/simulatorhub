@@ -40,7 +40,7 @@ function gripArt(){
 }
 // la regola del tempo: l'arco dopo il rimbalzo, tre momenti, tre direzioni
 function timingArt(){
-  return h('svg', { class: 'tt-art tt-art-rule', viewBox: '0 0 420 150', role: 'img', 'aria-label': 'Dopo il rimbalzo la pallina sale e scende: colpita presto va a sinistra, nel punto più alto va al centro, tardi va a destra' },
+  return h('svg', { class: 'tt-art tt-art-rule', viewBox: '0 0 420 150', role: 'img', 'aria-label': 'Dopo il rimbalzo la pallina sale e scende: colpita presto va incrociata, nel punto più alto va al centro, tardi va lungo la linea' },
     h('line', { class: 'tt-art-table', x1: 14, y1: 126, x2: 406, y2: 126 }),
     h('path', { class: 'tt-art-arc', d: 'M 40 122 Q 210 -60 380 122' }),
     h('circle', { class: 'tt-art-ball is-early', cx: 112, cy: 66, r: 13 }),
@@ -49,9 +49,9 @@ function timingArt(){
     h('text', { class: 'tt-art-lab', x: 112, y: 112, 'text-anchor': 'middle', text: 'Presto' }),
     h('text', { class: 'tt-art-lab is-now', x: 210, y: 84, 'text-anchor': 'middle', text: 'A tempo' }),
     h('text', { class: 'tt-art-lab', x: 308, y: 112, 'text-anchor': 'middle', text: 'Tardi' }),
-    h('text', { class: 'tt-art-dir', x: 112, y: 146, 'text-anchor': 'middle', text: 'sinistra' }),
+    h('text', { class: 'tt-art-dir', x: 112, y: 146, 'text-anchor': 'middle', text: 'incrociato' }),
     h('text', { class: 'tt-art-dir', x: 210, y: 146, 'text-anchor': 'middle', text: 'centro' }),
-    h('text', { class: 'tt-art-dir', x: 308, y: 146, 'text-anchor': 'middle', text: 'destra' }));
+    h('text', { class: 'tt-art-dir', x: 308, y: 146, 'text-anchor': 'middle', text: 'lungolinea' }));
 }
 
 export function createUi({ el, scope, act }){
@@ -82,6 +82,7 @@ export function createUi({ el, scope, act }){
   // --- preparazione ---
   const setupMode = h('p', { class: 'tt-kicker' });
   const setupSteps = h('ol', { class: 'tt-steps' });
+  const handBtn = btn('Mano: destra', 'hand', 'tt-btn');
   const trial = h('p', { class: 'tt-trial', role: 'status' });
   const setup = h('section', { class: 'tt-screen tt-setup', hidden: true, 'aria-label': 'Preparazione' },
     h('div', { class: 'tt-card tt-brief' },
@@ -92,7 +93,7 @@ export function createUi({ el, scope, act }){
         h('div', { class: 'tt-rule' }, h('h3', { class: 'tt-h3', text: 'Il tempo decide la direzione' }), timingArt())),
       h('p', { class: 'tt-safety', text: 'Laccio da polso consigliato. Tieni 1 metro libero attorno a te.' }),
       trial,
-      h('div', { class: 'tt-menu tt-actions' }, btn('Inizia', 'begin', 'tt-btn tt-primary'), btn('Menu del gioco', 'menu', 'tt-btn'))));
+      h('div', { class: 'tt-menu tt-actions' }, btn('Inizia', 'begin', 'tt-btn tt-primary'), handBtn, btn('Menu del gioco', 'menu', 'tt-btn'))));
 
   // --- in campo: tabellone compatto in alto a sinistra, scambio sotto, chiamata al centro, una riga discreta in basso ---
   const tag = h('p', { class: 'tt-tag' });
@@ -187,11 +188,13 @@ export function createUi({ el, scope, act }){
         ['Allenamento', rec?.streak ? `${rec.streak} risposte di fila` : 'ancora nessuna serie'],
       ]);
     },
-    setSetup({ mode, level, phone, trialText, trialOk }){
+    setSetup({ mode, level, phone, hand, trialText, trialOk }){
+      const hn = handBtn.querySelector('.tt-b-name'); if (hn) hn.textContent = `Mano: ${hand === 'left' ? 'sinistra' : 'destra'}`;
       setupMode.textContent = mode === 'training' ? MODES[mode].name : `${MODES[mode].name} · avversario ${LEVELS[level].name.toLowerCase()}`;
       const steps = phone ? [
         ['Impugna', 'Stringi il telefono in basso, come per una stretta di mano: è il manico della racchetta.'],
-        ['Colpisci', 'La racchetta si sposta da sola. Tu fai lo swing quando la pallina è nel punto più alto dopo il rimbalzo.'],
+        ['Colpisci', 'La racchetta si sposta da sola. Fai lo swing quando la pallina rimbalza dalla tua parte: se parti un po\' prima, il colpo aspetta la pallina.'],
+        ['Direzione', 'Dritto o rovescio li sceglie il verso del tuo swing. Presto va incrociato, tardi lungo la linea.'],
         ['Forza', 'Swing deciso: colpo profondo. Troppo piano resta corta, troppo forte va lunga.'],
         ['Servizio', 'La pallina si alza da sola: colpiscila quando è in alto. Il telefono resta sempre in mano.'],
       ] : [

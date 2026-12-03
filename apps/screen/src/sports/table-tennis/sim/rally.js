@@ -200,7 +200,8 @@ export function createRally({ server = 0, cpu = null, feeder = false, level = 'f
       S.queued = sw; return { hit: true, held: true, queued: true, serve: true };
     }
     // ogni swing dello scambio conta, anche con la pallina dall'altra parte: chi agita a caso si riconosce da lì
-    if (S.phase === 'live' || (S.phase === 'ready' && S.server === 1)) S.swings++;
+    // (corretto il 03/12: contano solo gli swing con la pallina in arrivo; uno swing di prova a pallina lontana non costa)
+    if ((S.phase === 'live' && S.lastHitter === 1) || (S.phase === 'ready' && S.server === 1)) S.swings++;
     const mine = S.phase === 'toss' || (S.phase === 'live' && S.lastHitter === 1);
     if (!mine || !S.incoming) return { ignored: true };
     if (t < S.coolUntil) return { ignored: true, cooling: true };
