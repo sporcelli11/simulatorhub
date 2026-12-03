@@ -87,6 +87,7 @@ function winnersOf(prize, s, drawn, last){
 export default {
   id: 'tombola',
   players: { min: 2, max: 30 },
+  rotateDeal: false,          // il banco resta a chi apre la partita (il capotavola)
   options: {
     cartelle: { default: 2, values: [1, 2, 3, 4, 6], label: 'Cartelle per giocatore' },
     // Tradizione diffusa: dopo la tombola si continua per una seconda tombola più piccola, il «tombolino».

@@ -2,7 +2,7 @@
   "name": "simulatorhub",
   "private": true,
   "version": "0.1.0",
-  "description": "Piattaforma web multi-gioco: lo smartphone è il controller di movimento, il browser del computer è lo schermo.",
+  "description": "Tavolata: gaming hub di giochi di carte e da tavolo. Il telefono è la mano del giocatore, la TV è il tavolo condiviso.",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -14,7 +14,8 @@
     "prepare": "vite build",
     "serve": "node services/signal/src/dev-server.js",
     "dev": "vite build && node services/signal/src/dev-server.js",
-    "e2e": "vite build && node tools/e2e/m1-controller.mjs"
+    "e2e": "vite build && node tools/e2e/m1-controller.mjs",
+    "e2e:hub": "vite build && node tools/e2e/hub-tavolo.mjs"
   },
   "devDependencies": {
     "vite": "8.3.8",
@@ -23,6 +24,7 @@
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
     "@fontsource-variable/big-shoulders": "5.3.0",
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
     "qrcode-generator": "2.0.4",
     "three": "0.187.0"
   }

@@ -1,0 +1,201 @@
+/* Tavolata · sistema visivo «la tovaglia e il panno» (docs/gaming-hub/06-brand-design-system.md).
+   Fuori dalla partita: una tovaglia gialla, i giochi sono carte bianche. In partita: il panno verde del tavolo.
+   Quattro colori dei semi (denari, coppe, spade, bastoni) solo sulle carte e sui dettagli. Titoli in Bricolage
+   Grotesque, testi in Atkinson Hyperlegible Next (si leggono dal divano). Niente CSS recente: i browser delle TV
+   del 2021-2024 sono fermi a Chromium 94-108. */
+:root {
+  --tovaglia: #FFC53D; --su-tovaglia: #15202B; --tovaglia-2: #F2B21F;
+  --panno: #0E5A4F; --panno-2: #0A463D; --panno-3: #137064;
+  --carta: #FDFDFB; --inchiostro: #15202B; --grigio: #5B6672; --riga: #E4E6E1;
+  --denari: #FFC53D; --coppe: #F0524B; --spade: #3F7CF0; --bastoni: #2FA66A;
+  --titoli: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  --testi: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r-1: 10px; --r-2: 18px; --r-3: 28px; --cw: 84px;
+}
+:root[data-stagione="feste"] { --tovaglia: #C8362F; --su-tovaglia: #FFF8EC; --tovaglia-2: #A92A25; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--tovaglia); color: var(--su-tovaglia); font: 400 17px/1.45 var(--testi); -webkit-text-size-adjust: 100%; }
+body[data-pagina="tv"], body[data-pagina="telefono"] { background: var(--panno); color: var(--carta); }
+h1, h2, h3 { font-family: var(--titoli); line-height: 1.05; margin: 0 0 .4em; letter-spacing: -.01em; }
+h1 { font-size: 2.1rem; font-weight: 800; } h2 { font-size: 1.35rem; font-weight: 750; } h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0 0 .7em; }
+[hidden] { display: none !important; }
+.marchio { font: 800 1.25rem/1 var(--titoli); letter-spacing: -.02em; margin: 0 0 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 2px solid var(--inchiostro);
+  background: var(--inchiostro); color: var(--carta); font: 700 1.05rem var(--testi); cursor: pointer; text-decoration: none; touch-action: manipulation; }
+.btn.chiaro { background: var(--carta); color: var(--inchiostro); }
+.btn.grande { min-height: 64px; font-size: 1.25rem; width: 100%; }
+.btn:disabled { opacity: .45; cursor: default; }
+body[data-pagina="telefono"] .btn { background: var(--denari); color: var(--inchiostro); border-color: var(--denari); }
+body[data-pagina="telefono"] .btn.chiaro { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
+.link { background: none; border: 0; padding: 8px 0; color: inherit; font: 600 1rem var(--testi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+:focus-visible { outline: 3px solid var(--spade); outline-offset: 3px; }
+input, select { font: 600 1.1rem var(--testi); color: var(--inchiostro); background: var(--carta); border: 2px solid var(--inchiostro); border-radius: var(--r-1); min-height: 52px; padding: 0 14px; }
+.errore, .avviso-errore { color: #8A1410; font-weight: 700; }
+body[data-pagina="telefono"] .errore, .avviso-errore { background: var(--coppe); color: var(--inchiostro); border-radius: var(--r-1); padding: 10px 14px; }
+.avviso-rete { background: var(--denari); color: var(--inchiostro); border-radius: var(--r-1); padding: 8px 14px; font-weight: 700; margin: 0 0 8px; }
+.nota { font-size: .95rem; opacity: .85; }
+
+/* ---- carte ---- */
+.carta { position: relative; flex: none; width: var(--cw); height: calc(var(--cw) * 1.6); padding: 0; background: var(--carta); color: var(--inchiostro);
+  border: max(1.5px, calc(var(--cw) * .022)) solid var(--inchiostro); border-radius: calc(var(--cw) * .12); display: flex; align-items: center; justify-content: center;
+  font-family: var(--titoli); box-shadow: 0 calc(var(--cw) * .045) 0 rgba(0,0,0,.22); }
+.carta-angolo { position: absolute; top: 5%; left: 8%; display: flex; flex-direction: column; align-items: center; font-size: calc(var(--cw) * .27); font-weight: 800; line-height: .95; }
+.seme.piccolo { width: calc(var(--cw) * .19); height: calc(var(--cw) * .19); margin-top: calc(var(--cw) * .03); }
+.seme.grande { width: 54%; height: auto; margin-top: 8%; }
+.carta.figura .seme.grande { width: 46%; margin-top: 0; }
+.carta-figura { position: absolute; bottom: 7%; left: 0; right: 0; text-align: center; font-size: calc(var(--cw) * .17); font-weight: 750; }
+.carta.dorso { background: var(--inchiostro); background-image: repeating-linear-gradient(45deg, rgba(255,197,61,.9) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(240,82,75,.8) 0 2px, transparent 2px 9px);
+  border-color: var(--carta); box-shadow: inset 0 0 0 calc(var(--cw) * .06) var(--inchiostro), 0 calc(var(--cw) * .045) 0 rgba(0,0,0,.22); }
+.carta.mini { --cw: 22px; box-shadow: none; margin-right: -12px; }
+.carta.mini-faccia { --cw: 44px; display: inline-flex; vertical-align: middle; margin: 0 3px; box-shadow: none; }
+
+/* ---- home ---- */
+.home { max-width: 1120px; margin: 0 auto; padding: 22px 18px 60px; }
+.testata { position: relative; padding: 8px 0 26px; }
+.testata h1 { font-size: clamp(2.1rem, 6.4vw, 4.4rem); max-width: 14ch; }
+.sotto { max-width: 46ch; font-size: 1.1rem; }
+.ventaglio { display: flex; margin: 22px 0 0 30px; }
+.home { overflow-x: hidden; }
+.ventaglio .carta { --cw: 74px; margin-left: -18px; transform-origin: 50% 120%; }
+.ventaglio .carta:nth-child(1) { transform: rotate(-14deg); } .ventaglio .carta:nth-child(2) { transform: rotate(-5deg); }
+.ventaglio .carta:nth-child(3) { transform: rotate(5deg); } .ventaglio .carta:nth-child(4) { transform: rotate(14deg); }
+.ingressi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 6px 0 34px; }
+.ingresso { background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-3); padding: 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; box-shadow: 0 6px 0 rgba(21,32,43,.9); }
+.ingresso p { margin: 0; }
+.ingresso .riga { display: flex; gap: 10px; width: 100%; }
+.ingresso input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .3em; font: 800 1.5rem var(--titoli); }
+.scaffale { margin: 0 0 30px; }
+.scaffale h2 { font-size: 1.5rem; }
+.scaffale-giochi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.gioco-carta { position: relative; text-align: left; background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 14px 14px 16px; min-height: 196px;
+  display: flex; flex-direction: column; gap: 6px; cursor: pointer; font: inherit; box-shadow: 0 5px 0 rgba(21,32,43,.9); transition: transform .12s ease, box-shadow .12s ease; }
+.gioco-carta:hover, .gioco-carta:focus-visible { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 8px 0 rgba(21,32,43,.9); }
+.gioco-carta:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(21,32,43,.9); }
+.gioco-seme { width: 54px; height: 54px; }
+.gioco-nome { font: 800 1.35rem/1.05 var(--titoli); margin-top: auto; }
+.gioco-dati { font-size: .9rem; color: var(--grigio); }
+.gioco-carta.presto { background: transparent; color: var(--su-tovaglia); border-style: dashed; box-shadow: none; }
+.gioco-carta.presto .gioco-dati { color: inherit; opacity: .8; }
+.gioco-carta.presto .gioco-seme { opacity: .75; }
+.gioco-presto { position: absolute; top: 12px; right: 12px; font-size: .8rem; font-weight: 700; border: 1.5px solid currentColor; border-radius: 99px; padding: 2px 9px; }
+.piede { border-top: 2px solid var(--su-tovaglia); padding-top: 16px; font-size: .95rem; }
+.piede a { color: inherit; }
+.scheda { border: 2px solid var(--inchiostro); border-radius: var(--r-3); padding: 24px; width: min(460px, calc(100vw - 28px)); background: var(--carta); color: var(--inchiostro); }
+.scheda::backdrop { background: rgba(21,32,43,.6); }
+.scheda .chiudi { float: right; background: none; border: 0; font: 700 1rem var(--testi); text-decoration: underline; cursor: pointer; min-height: 44px; color: inherit; }
+.scheda h2 { font-size: 2rem; margin-top: 8px; }
+.dati { display: grid; gap: 8px; margin: 14px 0 18px; }
+.dati div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1.5px solid var(--riga); padding-bottom: 6px; }
+.dati dt { color: var(--grigio); } .dati dd { margin: 0; font-weight: 700; text-align: right; }
+.azioni { display: grid; gap: 10px; }
+@media (min-width: 760px) { .ingressi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ventaglio { position: absolute; right: 4%; top: 18%; } .ventaglio .carta { --cw: 120px; margin-left: -30px; }
+  .scaffale-giochi { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); } }
+
+/* ---- telefono: nome, salotto ---- */
+.centro { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px; max-width: 460px; margin: 0 auto; }
+.centro input { width: 100%; }
+.salotto { max-width: 520px; margin: 0 auto; padding: 18px 18px 40px; display: flex; flex-direction: column; gap: 12px; }
+.salotto header { display: flex; justify-content: space-between; align-items: baseline; }
+.salotto-codice b { font: 800 1.5rem var(--titoli); letter-spacing: .12em; }
+.scelta-gioco { display: flex; flex-wrap: wrap; gap: 8px; }
+.pillola { min-height: 48px; padding: 0 18px; border-radius: 99px; border: 2px solid rgba(253,253,251,.55); background: transparent; color: var(--carta); font: 700 1rem var(--testi); cursor: pointer; }
+.pillola.attiva { background: var(--carta); color: var(--inchiostro); border-color: var(--carta); }
+.varianti { background: var(--panno-2); border-radius: var(--r-2); padding: 12px 14px; }
+.varianti summary { font-weight: 700; cursor: pointer; min-height: 32px; }
+.variante { display: grid; gap: 6px; margin-top: 12px; }
+.variante select { width: 100%; }
+.membri { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.membri li { display: flex; align-items: center; gap: 10px; background: var(--panno-2); border-radius: var(--r-2); padding: 8px 12px; min-height: 52px; }
+.membri li.via { opacity: .6; }
+.membri small { margin-left: auto; opacity: .85; }
+.pallino { width: 34px; height: 34px; border-radius: 50%; background: var(--denari); color: var(--inchiostro); display: grid; place-items: center; font: 800 1.05rem var(--titoli); flex: none; }
+.membri li:nth-child(4n+2) .pallino { background: var(--coppe); } .membri li:nth-child(4n+3) .pallino { background: #8DB4FF; } .membri li:nth-child(4n+4) .pallino { background: #7FD6A8; }
+
+/* ---- telefono: partita ---- */
+.tel { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.tel-barra { display: flex; justify-content: space-between; padding: 10px 16px 6px; font-weight: 700; font-size: .95rem; }
+.tel-tavolo { flex: 1 1 46%; min-height: 0; padding: 0 8px; --cw: min(17vw, 9.5vh); }
+.tel-mano { flex: none; background: var(--panno-2); border-radius: var(--r-3) var(--r-3) 0 0; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); }
+.mano-avviso { text-align: center; font-weight: 700; margin: 0 0 10px; min-height: 1.5em; }
+.mano-avviso.tocca { color: var(--denari); }
+.mano { display: flex; justify-content: center; gap: 10px; }
+.mano .carta { --cw: min(27vw, 118px); cursor: pointer; transition: transform .12s ease; }
+.mano .carta.ferma { cursor: default; }
+.mano .carta.scelta { transform: translateY(-16px); outline: 4px solid var(--denari); outline-offset: 2px; }
+.mano-compagno { text-align: center; margin-bottom: 8px; font-size: .9rem; }
+.mano-compagno span { display: block; margin-bottom: 4px; }
+.tel-fine { flex: none; background: var(--carta); color: var(--inchiostro); border-radius: var(--r-3) var(--r-3) 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.tel-fine .btn { background: var(--inchiostro) !important; color: var(--carta) !important; border-color: var(--inchiostro) !important; }
+.tel-fine .btn.chiaro { background: var(--carta) !important; color: var(--inchiostro) !important; }
+.fine-titolo { font-size: 2rem; }
+.fine-punti { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.fine-punti li { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1.5px solid var(--riga); padding-bottom: 6px; }
+.fine-punti b { font: 800 1.2rem var(--titoli); }
+
+/* ---- briscola: il tavolo ---- */
+.bt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }
+.bt-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; border-radius: var(--r-2); }
+.bt-posto.p-alto { grid-area: 1 / 2; } .bt-posto.p-basso { grid-area: 3 / 2; } .bt-posto.p-sinistra { grid-area: 2 / 1; } .bt-posto.p-destra { grid-area: 2 / 3; }
+.bt-nome { font: 750 1.05em var(--titoli); }
+.bt-posto.turno .bt-nome { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
+.bt-posto.prende .bt-nome { background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
+.bt-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
+.bt-prese, .bt-squadra { font-size: .85em; opacity: .9; }
+.bt-squadra.sq-0 { color: var(--denari); } .bt-squadra.sq-1 { color: #9CC0FF; }
+.bt-badge { font-size: .85em; font-weight: 700; }
+.bt-posto.turno .bt-badge { color: var(--denari); }
+.bt-centro { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; gap: calc(var(--cw) * .5); min-height: 0; }
+.bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * 1.6); flex: none; }
+.bt-mazzo .briscola { position: absolute; left: calc(var(--cw) * .75); top: 0; transform: rotate(90deg); }
+.bt-mazzo .pila { position: absolute; left: 0; top: 0; }
+.bt-conta { position: absolute; left: 0; right: 0; top: calc(100% + 10px); text-align: center; font-size: .85em; font-weight: 700; white-space: nowrap; }
+.bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; }
+.bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
+.bt-giocata { position: absolute; left: 50%; top: 50%; margin: calc(var(--cw) * -.8) 0 0 calc(var(--cw) * -.5); animation: cala .22s ease-out; }
+.bt-giocata.p-basso { transform: translate(0, 34%) rotate(-3deg); } .bt-giocata.p-alto { transform: translate(0, -34%) rotate(4deg); }
+.bt-giocata.p-sinistra { transform: translate(-78%, 0) rotate(-8deg); } .bt-giocata.p-destra { transform: translate(78%, 0) rotate(7deg); }
+@keyframes cala { from { opacity: 0; margin-top: calc(var(--cw) * -1.1); } }
+
+/* ---- tombola ---- */
+.tb { height: 100%; display: grid; gap: 14px; grid-template-columns: 1fr; align-content: start; }
+.tb-ultimo { display: flex; align-items: center; gap: 14px; }
+.tb-numero { font: 800 4.2rem/1 var(--titoli); background: var(--denari); color: var(--inchiostro); border-radius: 50%; width: 1.7em; height: 1.7em; display: grid; place-items: center; border: 3px solid var(--inchiostro); flex: none; }
+.tb-etichetta { font: 750 1.2rem var(--titoli); } .tb-restano { margin-left: auto; font-size: .9rem; opacity: .9; text-align: right; }
+.tb-tabellone { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.tb-n { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; background: var(--panno-2); color: rgba(253,253,251,.55); font: 700 .8rem var(--titoli); }
+.tb-n.uscito { background: var(--carta); color: var(--inchiostro); } .tb-n.ultimo { background: var(--denari); outline: 2px solid var(--carta); }
+.tb-lato h3 { margin: 10px 0 6px; }
+.tb-premi, .tb-vicini { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tb-premi li, .tb-vicini li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 10px; border-radius: var(--r-1); background: var(--panno-2); }
+.tb-premi li.prossimo { outline: 2px solid var(--denari); } .tb-premi li.fatto { background: var(--carta); color: var(--inchiostro); }
+.tel.gioco-tombola { overflow: auto; height: auto; min-height: 100dvh; }
+.tel.gioco-tombola .tel-tavolo { flex: none; } .tel.gioco-tombola .tb-tabellone, .tel.gioco-tombola .tb-vicini, .tel.gioco-tombola .tb-lato h3:last-of-type { display: none; }
+.cartelle { display: grid; gap: 12px; margin-top: 12px; }
+.cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--carta); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 7px; }
+.cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: 800 1.05rem var(--titoli); color: var(--inchiostro); }
+.cartella .vuoto { background: #EEF0EA; } .cartella .num { background: var(--carta); border: 1.5px solid var(--riga); }
+.cartella .segnato { background: var(--bastoni); border-color: var(--inchiostro); color: var(--carta); } .cartella .ora { outline: 3px solid var(--denari); }
+
+/* ---- TV ---- */
+.tv { height: 100vh; overflow: hidden; font-size: clamp(16px, 1.55vw, 34px); }
+.tv .marchio { font-size: 1.4em; }
+.tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 4vw; align-items: center; padding: 5vh 5vw; }
+.tv-salotto h1 { font-size: 3.6em; } .tv-passi { font-size: 1.15em; max-width: 22ch; }
+.tv-codice { font: 800 6.2em/1 var(--titoli); letter-spacing: .08em; margin: .1em 0 0; color: var(--denari); }
+.tv-qr { background: var(--carta); border-radius: var(--r-3); padding: 1.2vw; } .tv-qr svg { display: block; width: 100%; height: auto; }
+.tv-seduti h2 { font-size: 1.6em; } .tv-seduti .membri li { font-size: 1.1em; min-height: 2.6em; } .tv-seduti .pallino { width: 1.9em; height: 1.9em; font-size: 1em; }
+.tv-gioco { display: flex; flex-direction: column; }
+p.tv-gioco { display: block; margin-top: 1em; }
+.tv-barra { display: flex; justify-content: space-between; align-items: baseline; padding: 2vh 3vw 0; font-weight: 700; } .tv-barra .marchio { margin: 0; }
+.tv-tavolo { flex: 1; min-height: 0; padding: 1vh 3vw 3vh; --cw: 15vh; }
+.tv-tavolo .carta.mini { --cw: 3.4vh; margin-right: -1.8vh; } .tv-tavolo .bt-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
+.tv-fine { position: fixed; inset: 0; background: rgba(10,70,61,.82); display: grid; place-items: center; }
+.tv-fine .fine { background: var(--carta); color: var(--inchiostro); border-radius: var(--r-3); padding: 4vh 4vw; min-width: 44vw; border: 3px solid var(--inchiostro); }
+.tv-fine .fine-titolo { font-size: 3em; } .tv-fine .fine-punti { font-size: 1.3em; }
+.tv .tb { grid-template-columns: 1fr 2.1fr 1.2fr; grid-template-rows: 1fr; align-items: center; gap: 3vw; }
+.tv .tb-ultimo { flex-direction: column; text-align: center; } .tv .tb-numero { font-size: 11em; } .tv .tb-etichetta { font-size: 1.6em; } .tv .tb-restano { margin: 0; font-size: 1em; }
+.tv .tb-tabellone { gap: .7vh; } .tv .tb-n { font-size: 1.25em; }
+.tv .tb-lato h3 { font-size: 1.2em; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

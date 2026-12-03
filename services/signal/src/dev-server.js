@@ -47,7 +47,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         res.writeHead(201, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ code }));
       }
       if (url.pathname === '/health'){ res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
-      let path = url.pathname === '/' ? '/screen/' : decodeURIComponent(url.pathname);
+      let path = url.pathname === '/' ? '/hub/' : decodeURIComponent(url.pathname);
       if (path.endsWith('/')) path += 'index.html';
       const file = normalize(join(dist, path));
       if (!file.startsWith(dist + sep)){ res.writeHead(403); return res.end(); }

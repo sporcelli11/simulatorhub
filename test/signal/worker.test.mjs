@@ -69,7 +69,7 @@ test('Durable Object: messaggi binari rifiutati; allarme cancella la stanza solo
   assert.equal(ctx.store.has('room'), false);
 }));
 
-test('Worker: /ws/ con stanza e ruolo validi va al Durable Object; il resto alle pagine; / porta allo schermo', async () => {
+test('Worker: /ws/ con stanza e ruolo validi va al Durable Object; il resto alle pagine; / porta all’hub', async () => {
   const calls = [];
   const env = {
     ROOMS: { idFromName: n => `id:${n}`, get: id => ({ fetch: req => { calls.push(['room', id]); return 'ok'; } }) },
@@ -85,7 +85,7 @@ test('Worker: /ws/ con stanza e ruolo validi va al Durable Object; il resto alle
   assert.equal(await worker.fetch(req('/ws/corto?role=ctl'), env), 'page');      // non è una stanza: va alle pagine
   await worker.fetch(req('/', ''), env);
   await worker.fetch(req('/controller/', ''), env);
-  assert.deepEqual(calls, [['room', 'id:AAAAAAAAAAAAAAAAAAAAAA'], ['assets', '/ws/corto'], ['assets', '/screen/'], ['assets', '/controller/']]);
+  assert.deepEqual(calls, [['room', 'id:AAAAAAAAAAAAAAAAAAAAAA'], ['assets', '/ws/corto'], ['assets', '/hub/'], ['assets', '/controller/']]);
   assert.equal(await (await worker.fetch(req('/health', ''), env)).text(), 'ok');
 });
 

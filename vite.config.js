@@ -14,6 +14,7 @@ export default defineConfig({
       input: {
         screen: resolve(import.meta.dirname, 'apps/screen/index.html'),
         controller: resolve(import.meta.dirname, 'apps/controller/index.html'),
+        hub: resolve(import.meta.dirname, 'apps/hub/index.html'),
       },
     },
   },

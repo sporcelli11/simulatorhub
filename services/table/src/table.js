@@ -115,7 +115,7 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       if (!seatsAllowed(g.rules, n)) return fail('giocatori', 'Il numero di giocatori non va bene per questo gioco.');
       // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo
       const order = table.members.map((m) => m.id);
-      const shift = table.played % n;
+      const shift = g.rules.rotateDeal === false ? 0 : table.played % n;   // nei giochi con il banco, lo tiene il capotavola
       table.seats = [...order.slice(shift), ...order.slice(0, shift)];
       const m = createMatch(g.rules, { seats: n, options: table.options });
       table.phase = 'partita';

@@ -22,7 +22,7 @@ function client(url, origin = url.replace(/^ws/, 'http').replace(/\/ws\/.*$/, ''
 
 test('server di sviluppo: pagine, abbinamento, inoltro, ripresa con sostituzione del vecchio collegamento', async () => {
   const dist = await mkdtemp(join(tmpdir(), 'simhub-'));
-  await mkdir(join(dist, 'screen')); await writeFile(join(dist, 'screen', 'index.html'), '<h1>schermo</h1>');
+  await mkdir(join(dist, 'hub')); await writeFile(join(dist, 'hub', 'index.html'), '<h1>schermo</h1>');
   const srv = await startDevServer({ port: 0, dist });
   try {
     assert.equal(await (await fetch(srv.url + '/')).text(), '<h1>schermo</h1>');

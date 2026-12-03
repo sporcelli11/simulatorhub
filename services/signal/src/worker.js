@@ -43,7 +43,7 @@ export default {
     }
     if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     // la pagina dello schermo è anche la pagina principale del sito
-    if (url.pathname === '/' || url.pathname === '/index.html') return env.ASSETS.fetch(new Request(new URL('/screen/', url), request));
+    if (url.pathname === '/' || url.pathname === '/index.html') return env.ASSETS.fetch(new Request(new URL('/hub/', url), request));
     return env.ASSETS.fetch(request);
   },
 };
