@@ -78,3 +78,4 @@ canvas { width: 100%; height: auto; background: var(--floor); border-radius: 10p
 .cue { font-size: clamp(48px, 8vw, 120px); min-height: 1.1em; margin: 8px 0; line-height: 1; }
 .cue.go { color: var(--c-pickleball); }
 .cue.wait { color: var(--line-2); font-size: clamp(28px, 3vw, 44px); }
+.chip-btn.ghost { background: #FBFAF5; color: #14263A; }

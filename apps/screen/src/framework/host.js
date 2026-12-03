@@ -2,9 +2,12 @@
 // Il gioco è un modulo con `export default { create(ctx) → { dispose?() } }` e disegna dentro ctx.el come vuole: il
 // framework non impone schermate. Regole: tutto ciò che il gioco accende passa da ctx.scope; lo stato passa da ctx.life.
 import { createScope } from './scope.js';
+import { createAudio } from './audio.js';
 
 export function createGameHost({ stage, veil, lifecycle, platform }){
   let current = null;       // { manifest, scope, game }
+  const audio = createAudio();
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => audio.unlock(), { passive: true });
   const showVeil = (m, text) => {
     veil.style.setProperty('--veil', m?.color || '#172F4D');
     veil.querySelector('.veil-name').textContent = m?.name || '';
@@ -69,6 +72,8 @@ export function createGameHost({ stage, veil, lifecycle, platform }){
     Object.defineProperty(life, 'state', { get: () => lifecycle.state });
     return {
       manifest, el: stage, scope, life,
+      /** suoni sintetizzati: audio.tone, audio.noise, audio.tune, audio.muted, audio.setMuted (framework/audio.js) */
+      audio,
       /** eventi del controller: 'frame' (seat, frame, t), 'cand' (seat, candidate, t); e 'life' ({state, from, ev}) */
       on(type, fn){ scope.sub(platform.bus.on(type, fn)); },
       /** giocatori collegati: [{ id, ready, healthy }]; focus = chi comanda */
@@ -92,5 +97,5 @@ export function createGameHost({ stage, veil, lifecycle, platform }){
     if (f && !f.healthy) lifecycle.send('pause');
   }, 500);
 
-  return { launch, exit, get current(){ return current?.manifest || null; } };
+  return { launch, exit, audio, get current(){ return current?.manifest || null; } };
 }

@@ -43,6 +43,7 @@ export async function startShell(app){
     $('enter').hidden = !can;
     $('prev').disabled = index === 0; $('next').disabled = index === games.length - 1;
     hub3d?.select(index, ms);
+    if (ms !== 0) host.audio.tone(can ? 620 : 420, .09, { type: 'triangle', gain: .25 });      // passo tra gli impianti
     app.game = null; app.venue = g.id;
     app.sendAll({ t: 'ph', p: 'menu', game: g.id });
     hint();
@@ -57,6 +58,7 @@ export async function startShell(app){
     if (entering || life.state !== 'hub' || !playable(g)) return;
     entering = true;
     try { localStorage.setItem(LAST, g.id); } catch { /* */ }
+    host.audio.tune([[523, .08], [784, .16]], { gain: .3 });
     await hub3d?.dive();
     hub3d?.setVisible(false);
     await host.launch(g);
@@ -101,6 +103,11 @@ export async function startShell(app){
   $('pair-toggle').addEventListener('click', () => { pairWanted = $('pair').hidden; renderChips(); });
   $('seat-chips').addEventListener('click', e => { const id = e.target.closest('.chip')?.dataset.seat; if (id){ app.focus = id; renderChips(); } });
   app.bus.on('seats', () => { if (app.players().length && pairWanted === true && app.players().every(p => p.ready)) pairWanted = null; renderChips(); });
+  // suoni: un pulsante solo, vale per l'hub e per i giochi
+  const mute = $('mute');
+  const paintMute = () => { mute.textContent = host.audio.muted ? 'Suoni spenti' : 'Suoni accesi'; mute.setAttribute('aria-pressed', String(!host.audio.muted)); };
+  mute.addEventListener('click', () => { host.audio.setMuted(!host.audio.muted); paintMute(); });
+  paintMute();
   renderChips();
   select(index, 0);
 

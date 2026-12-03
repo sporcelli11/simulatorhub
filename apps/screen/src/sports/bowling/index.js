@@ -122,6 +122,8 @@ export default {
       const kmh = Math.round(speed*3.6);
       ui.announce(''); ui.setHint(`Tiro da ${kmh} km/h${hook ? (hook < 0 ? ', effetto a sinistra' : ', effetto a destra') : ''}`);
       ctx.phase('play'); ctx.phone(`Tiro da ${kmh} km/h`, [30], 'confirm');
+      // rotolio sulla pista: rumore basso, lungo quanto la corsa (18 m alla velocità del tiro)
+      ctx.audio?.noise(Math.min(3.2, 18/speed), { gain: .35, freq: 140 + speed*14, q: .7, type: 'lowpass' });
       return true;
     }
     function settled(){
@@ -136,6 +138,13 @@ export default {
       ui.announce(big, small); ui.setRack(res.standing);
       if (scored()) ui.setScore(scoreGame(match.rolls, match.frames), play.next.over ? -1 : play.next.frame);
       ctx.phone(big, haptic, haptic.length ? 'confirm' : 'status');
+      const a = ctx.audio;
+      if (a){
+        if (n) for (let k = 0; k < Math.min(6, n); k++) a.noise(.09, { gain: .5, freq: 1700 + k*230, q: 3, delay: k*.035 });   // birilli che cadono
+        if (big === 'Strike') a.tune([[523, .1], [659, .1], [784, .1], [1047, .28]], { gain: .35 });
+        else if (big === 'Spare') a.tune([[523, .1], [784, .22]], { gain: .3 });
+        else if (res.gutter) a.tone(180, .35, { type: 'sawtooth', gain: .18, slideTo: 90 });
+      }
       play.phase = 'show'; play.timer = big === 'Strike' ? T.strikeS : T.showS;
     }
     function afterShow(){
@@ -155,6 +164,7 @@ export default {
       ui.setResults({ mode: match.mode, ...match.final });
       ui.show('results'); scene?.cut(); ctx.phase('over');
       ctx.phone(`Partita finita: ${match.final.score.total} punti`, [40], 'status');
+      ctx.audio?.tune([[392, .12], [523, .12], [659, .12], [784, .3]], { gain: .3 });
     }
     function enterPause(){
       throwIn.disarm();
