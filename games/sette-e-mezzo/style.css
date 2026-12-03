@@ -1,0 +1,68 @@
+/* Sette e mezzo · solo classi .sm-. Niente CSS recente (TV ferme a Chromium ~100): niente nesting, :has, color-mix.
+   Le carte si dimensionano con --cw: .sm legge quella del contenitore (--sm-w) e la riduce per banco e giocatori. */
+.sm { --sm-w: var(--cw); height: 100%; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.sm-testa { flex: none; display: flex; align-items: stretch; justify-content: center; gap: 12px; }
+.sm-banco { --cw: calc(var(--sm-w) * .7); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 18px; min-width: 34%;
+  border: 3px solid var(--denari); border-radius: var(--r-2); background: var(--panno-2); text-align: center; }
+.sm-etichetta { font: 800 .8em var(--titoli); text-transform: uppercase; letter-spacing: .08em; background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 1px 12px; }
+.sm-nome { font: 750 1.05em var(--titoli); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-gettoni, .sm-puntata { font-size: .85em; }
+.sm-puntata { font-weight: 700; color: var(--denari); min-height: 1.3em; }
+.sm-stato { font-size: .9em; font-weight: 700; min-height: 1.3em; }
+.sm-carte { display: flex; justify-content: center; min-height: calc(var(--cw) * 1.6); padding-left: calc(var(--cw) * .45); }
+.sm-carte .carta { margin-left: calc(var(--cw) * -.45); }
+.sm-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 46%; }
+.sm-info p { margin: 0; }
+.sm-mano { font-size: .9em; opacity: .9; }
+.sm-momento { font: 750 1.25em var(--titoli); color: var(--denari); }
+.sm-nota { font-size: .8em; opacity: .8; margin: 0; }
+
+.sm-giocatori { flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: auto; }
+.sm-c1 .sm-giocatori { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.sm-c2 .sm-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sm-c4 .sm-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sm-c5 .sm-giocatori { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.sm-c6 .sm-giocatori { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sm-posto { --cw: calc(var(--sm-w) * .55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 6px;
+  border: 2px solid rgba(253,253,251,.25); border-radius: var(--r-2); text-align: center; }
+.sm-molti .sm-posto { --cw: calc(var(--sm-w) * .45); }
+.sm-turno { border-color: var(--denari); background: var(--panno-3); }
+.sm-turno .sm-nome { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 1px 12px; }
+.sm-st-sballato .sm-carte, .sm-st-fuori { opacity: .5; }
+.sm-st-sballato .sm-stato, .sm-es-perde .sm-stato { color: #FFB4AE; }
+.sm-st-settemezzo .sm-stato, .sm-es-vince .sm-stato, .sm-es-doppio .sm-stato { color: var(--denari); }
+.sm-es-vince, .sm-es-doppio { border-color: var(--denari); }
+
+/* ---- TV ---- */
+.tv-tavolo .sm { gap: 1.5vh; }
+.tv-tavolo .sm-testa { gap: 3vw; }
+.tv-tavolo .sm-nome { font-size: 1.3em; }
+.tv-tavolo .sm-momento { font-size: 2em; }
+.tv-tavolo .sm-giocatori { gap: 1.2vh 1vw; overflow: hidden; }
+
+/* ---- telefono: tavolo in piccolo ---- */
+.tel-tavolo .sm { font-size: .8rem; gap: 6px; }
+.tel-tavolo .sm-banco { --cw: calc(var(--sm-w) * .5); padding: 4px 10px; }
+.tel-tavolo .sm-posto { --cw: calc(var(--sm-w) * .34); padding: 3px; border-width: 1.5px; }
+.tel-tavolo .sm-molti .sm-posto { --cw: calc(var(--sm-w) * .28); }
+.tel-tavolo .sm-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 5px; }
+.tel-tavolo .sm-c1 .sm-giocatori, .tel-tavolo .sm-c2 .sm-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tel-tavolo .sm-molti .sm-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tel-tavolo .sm-nota { display: none; }
+.tel-tavolo .sm-momento { font-size: 1.1em; }
+
+/* ---- telefono: la propria mano ---- */
+.sm-mie { display: flex; justify-content: center; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+.sm-mia { --cw: min(18vw, 76px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sm-mia.sm-coperta { --cw: min(30vw, 124px); }
+.sm-mia.sm-coperta .carta { outline: 4px solid var(--denari); outline-offset: 2px; }
+.sm-mia span { font-size: .75rem; opacity: .9; max-width: calc(var(--cw) + 16px); text-align: center; line-height: 1.15; }
+.sm-totale { text-align: center; font-size: 1.15rem; margin: 0 0 10px; }
+.sm-totale b { font: 800 1.5rem var(--titoli); color: var(--denari); }
+.sm-azioni { display: flex; gap: 10px; }
+.sm-azioni .btn { flex: 1 1 0; width: auto; min-height: 72px; font-size: 1.45rem; }
+.sm-puntate { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.sm-btn-punta { min-width: 72px; min-height: 64px; font-size: 1.4rem; }
+.sm-btn-chiudi { width: 100%; margin-top: 10px; }
+.sm-miei-gettoni { text-align: center; margin: 10px 0 0; font-size: .95rem; }
+.sm-fine-nota { font-size: .9em; margin: 0 0 .6em; }

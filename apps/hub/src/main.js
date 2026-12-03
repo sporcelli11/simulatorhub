@@ -8,10 +8,14 @@ import { GAMES } from '../../../games/index.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import briscolaUI from '../../../games/briscola/ui.js';
 import tombolaUI from '../../../games/tombola/ui.js';
+import scopaUI from '../../../games/scopa/ui.js';
+import '../../../games/scopa/style.css';
+import setteEMezzoUI from '../../../games/sette-e-mezzo/ui.js';
+import '../../../games/sette-e-mezzo/style.css';
 import { installCardSymbols, cardHTML, esc } from './cards.js';
 import { connectTable, createTableOnline, savedName } from './net.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 const festive = (() => { const d = new Date(), m = d.getMonth() + 1, g = d.getDate(); return (m === 12) || (m === 1 && g <= 6); })();
@@ -200,7 +204,7 @@ function renderPhone(r, st){
   const over = st.table.phase === 'fine';
   paint('gioco', `<div class="tel gioco-${st.table.game}">${linkBar()}${errBar()}
     <header class="tel-barra"><span>${g.name}</span><span>Tavolo ${r.code}</span></header>
-    <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st)}</section>
+    <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, sel)}</section>
     ${over ? `<section class="tel-fine fine">${ui.result(st)}
         ${st.me.capo ? '<button class="btn" type="button" data-act="ancora">Un’altra partita</button><button class="btn chiaro" type="button" data-act="salotto">Cambia gioco</button>' : '<p>Il capotavola decide se giocare ancora.</p>'}</section>`
       : `<section class="tel-mano" aria-label="Le tue carte">${ui.hand(st, sel)}</section>`}

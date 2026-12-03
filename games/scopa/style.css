@@ -1,0 +1,69 @@
+/* Scopa · solo le classi del gioco (prefisso .sc-). Carte, mano (.mano…) e fine partita (.fine…) sono in hub.css.
+   Niente CSS recente (nesting, :has, color-mix): i browser delle TV sono fermi a Chromium ~100.
+   Le misure delle carte seguono --cw, che il contenitore (.tv-tavolo, .tel-tavolo) fissa come per la briscola. */
+.sc { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }
+.sc.n2 { grid-template-columns: minmax(0, 1fr); }
+.sc-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; padding: 6px; border-radius: var(--r-2); min-width: 0; }
+.sc-posto.p-alto { grid-area: 1 / 2; } .sc-posto.p-basso { grid-area: 3 / 2; } .sc-posto.p-sinistra { grid-area: 2 / 1; } .sc-posto.p-destra { grid-area: 2 / 3; }
+.sc.n2 .sc-posto.p-alto { grid-area: 1 / 1; } .sc.n2 .sc-posto.p-basso { grid-area: 3 / 1; }
+.sc.n2 .sc-posto { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
+.sc-nome { font: 750 1.05em var(--titoli); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-posto.turno .sc-nome { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
+.sc-posto.prende .sc-nome { background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
+.sc-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
+.sc-prese, .sc-squadra { font-size: .85em; opacity: .9; }
+.sc-squadra.sq-0 { color: var(--denari); } .sc-squadra.sq-1 { color: #9CC0FF; }
+.sc-punti { font: 800 .95em var(--titoli); border: 1.5px solid rgba(253,253,251,.55); border-radius: 99px; padding: 1px 10px; }
+.sc-badge { font-size: .85em; font-weight: 700; }
+.sc-posto.turno .sc-badge, .sc-posto.prende .sc-badge { color: var(--denari); }
+
+.sc-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cw) * .14); min-height: 0; min-width: 0; }
+.sc.n2 .sc-centro { grid-area: 2 / 1; }
+.sc-tavola { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--cw) * .12); max-width: 100%; }
+.sc-tavola .carta { animation: sc-cala .22s ease-out; }
+.sc-tavola.sc-fitte { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .3); }
+.sc-tavola.sc-fitte .carta { margin-left: calc(var(--cw) * -.3); }
+.sc-tavola .carta.sc-ultima { outline: 3px solid rgba(253,253,251,.75); outline-offset: 2px; }
+.sc-tavola .carta.sc-presa { outline: 4px solid var(--denari); outline-offset: 2px; transform: translateY(calc(var(--cw) * -.12)); animation: none; }
+.sc-tavola .carta.sc-scelta { outline: 4px dashed var(--denari); outline-offset: 2px; animation: none; }
+.sc-vuota { font: 700 1em var(--titoli); opacity: .7; border: 2px dashed rgba(253,253,251,.45); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
+.sc-mazzo { display: flex; align-items: center; gap: 14px; font-size: .85em; font-weight: 700; }
+.sc-mazzo .carta.mini { margin-right: 0; }
+.sc-mossa { display: flex; align-items: center; gap: calc(var(--cw) * .16); }
+.sc-mossa .carta { animation: sc-cala .22s ease-out; }
+.sc-etichetta { font: 800 1.1em var(--titoli); }
+.sc-mossa.sc-scopa .sc-etichetta { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 4px 16px; font-size: 1.35em; }
+@keyframes sc-cala { from { opacity: 0; transform: translateY(calc(var(--cw) * -.3)); } }
+
+/* riepilogo di smazzata (sul tavolo comune e nella schermata di fine partita) */
+.sc-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; }
+.sc-centro .sc-riepilogo { background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 10px 14px; }
+.sc-titolo { margin: 0 0 6px; font: 800 1.15em var(--titoli); }
+.sc-conti { width: 100%; border-collapse: collapse; font-size: .95em; }
+.sc-conti th, .sc-conti td { padding: 4px 6px; border-bottom: 1.5px solid var(--riga); text-align: center; }
+.sc-conti tbody th { text-align: left; font-weight: 700; }
+.sc-conti thead th { font: 800 1em var(--titoli); }
+.sc-conti td.sc-vince { font-weight: 800; background: rgba(255,197,61,.35); }
+.sc-punto { font-size: .8em; font-weight: 800; white-space: nowrap; }
+.sc-conti .sc-somma th, .sc-conti .sc-somma td { font-weight: 800; border-top: 2px solid var(--inchiostro); }
+.sc-conti .sc-partita th, .sc-conti .sc-partita td { font: 800 1.15em var(--titoli); border-bottom: 0; }
+.sc-nota { margin: 6px 0 0; font-size: .9em; }
+
+/* telefono: scelta della presa sopra le carte della mano */
+.sc-prendi { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 12px; }
+.sc-presa-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 52px; padding: 6px 12px; border-radius: var(--r-2); border: 2px solid var(--denari); background: var(--denari); color: var(--inchiostro); font: 800 1rem var(--titoli); cursor: pointer; }
+.sc-presa-btn .carta.mini-faccia { --cw: 38px; }
+.sc-presa-testo { margin-right: 6px; }
+.sc-presa-btn.sc-lascia { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
+.sc-avanti { display: flex; justify-content: center; }
+
+/* misure per contenitore */
+.tel-tavolo .sc { font-size: .8rem; }
+.tel-tavolo .sc-tavola .carta, .tel-tavolo .sc-mossa .carta { --cw: min(13.5vw, 7.4vh); }
+.tel-tavolo .sc-dorsi { min-height: 30px; }
+.tel-tavolo .sc-centro .sc-riepilogo { padding: 6px 8px; }
+.tv-tavolo .sc-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
+.tv-tavolo .sc-tavola .carta, .tv-tavolo .sc-mossa .carta { --cw: 14vh; }
+.tv-tavolo .sc-tavola.sc-fitte .carta { --cw: 12vh; }
+.tv-tavolo .sc-mazzo .carta.mini { margin-right: 0; }
+.tv-tavolo .sc-centro .sc-riepilogo { font-size: 1.25em; padding: 2vh 2vw; }

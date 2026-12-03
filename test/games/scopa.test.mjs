@@ -1,0 +1,397 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import scopa, { captures, primiera, scoreDeal } from '../../games/scopa/rules.js';
+import { chooseMove } from '../../games/scopa/bot.js';
+import ui from '../../games/scopa/ui.js';
+import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
+import { createRng } from '../../packages/engine/src/rng.js';
+import { deck40, rankOf } from '../../packages/engine/src/cards.js';
+
+const SEED = '0123456789abcdef0123456789abcdef';
+const seedOf = (k) => k.toString(16).padStart(32, '0');
+const play = (card, ...take) => ({ type: 'gioca', card, take });
+
+/** Stato costruito a mano (due giocatori, mazzo finito se non detto altrimenti). */
+const state = (over = {}) => ({ n: 2, options: { punti: 11, treRe: true }, phase: 'play', dealer: 1, turn: 0, dealNo: 1, moveNo: 0,
+  stock: [], hands: [[], []], table: [], won: [[], []], sweeps: [0, 0], lastTaker: null, last: null,
+  scores: [0, 0], summary: null, rng: [1, 2, 3, 4], ...over });
+
+const allCards = (s) => [...s.stock, ...s.hands.flat(), ...s.table, ...s.won.flat()];
+function checkCards(s){
+  const all = allCards(s);
+  assert.equal(all.length, 40, 'le carte sono sempre 40');
+  assert.equal(new Set(all).size, 40, 'nessuna carta doppia');
+}
+
+/** Gioca fino alla fine; pick(legal, seat) sceglie la mossa. Tra le smazzate il posto 0 dà le carte. */
+function playOut(m, pick = (legal) => legal[0], each = () => {}){
+  let guard = 0;
+  while (!m.status().over){
+    const turn = m.status().turn;
+    if (turn == null) m.act(0, { type: 'avanti' }); else m.act(turn, pick(m.legal(turn), turn));
+    each(m);
+    assert.ok(++guard < 5000, 'la partita non finisce');
+  }
+  return m.status().result;
+}
+
+test('scopa: prese — la carta uguale è obbligatoria rispetto alla somma', () => {
+  assert.deepEqual(captures('D7', ['C7', 'S3', 'B4']), [['C7']]);
+  assert.deepEqual(captures('D7', ['C7', 'S7', 'B4', 'B3']), [['C7'], ['S7']], 'due carte uguali: se ne sceglie una');
+  assert.deepEqual(captures('D10', ['C10', 'S4', 'B6']), [['C10']]);
+});
+
+test('scopa: prese — somme, scelte multiple, nessuna presa', () => {
+  assert.deepEqual(captures('D7', ['S3', 'B4']), [['B4', 'S3']]);
+  assert.deepEqual(captures('D7', ['S3', 'B4', 'C5', 'C2']), [['B4', 'S3'], ['C2', 'C5']]);
+  assert.deepEqual(captures('D10', ['C1', 'C2', 'C3', 'C4']), [['C1', 'C2', 'C3', 'C4']], 'il re prende quattro carte');
+  assert.deepEqual(captures('D9', ['C1', 'C2', 'S6', 'B8']), [['B8', 'C1'], ['C1', 'C2', 'S6']]);
+  assert.deepEqual(captures('D2', ['C5', 'S6']), []);
+  assert.deepEqual(captures('D8', ['C9', 'C10']), [], 'fante 8: non prende cavallo e re');
+  for (const take of captures('D10', ['C1', 'C2', 'C3', 'C4', 'S5', 'S6', 'B7', 'B9'])){
+    assert.equal(take.reduce((t, c) => t + rankOf(c), 0), 10);
+    assert.deepEqual(take, take.slice().sort(), 'presa in ordine alfabetico');
+  }
+});
+
+test('scopa: mosse valide — chi può prendere deve prendere, altrimenti la carta resta in tavola', () => {
+  const s = state({ hands: [['D7', 'D2', 'S10'], ['C1']], table: ['S3', 'B4', 'C5', 'C2'], stock: ['B1'] });
+  assert.deepEqual(scopa.legal(s, 0), [play('D7', 'B4', 'S3'), play('D7', 'C2', 'C5'), play('D2', 'C2'), play('S10', 'C2', 'C5', 'S3')]);
+  assert.deepEqual(scopa.legal(s, 1), []);
+  assert.throws(() => scopa.apply(s, 0, play('D7')), RuleError, 'non si lascia una carta che prende');
+  assert.throws(() => scopa.apply(s, 0, play('D7', 'S3')), RuleError, 'somma sbagliata');
+  assert.throws(() => scopa.apply(s, 0, play('C1')), RuleError, 'carta di un altro');
+  assert.throws(() => scopa.apply(s, 1, play('C1')), RuleError, 'non è il suo turno');
+  const s2 = state({ hands: [['D8'], ['C1']], table: ['S3', 'B9'], stock: ['B1'] });
+  assert.deepEqual(scopa.legal(s2, 0), [play('D8')]);
+  assert.throws(() => scopa.apply(s2, 0, play('D8', 'S3')), RuleError);
+  const after = scopa.apply(s2, 0, play('D8'));
+  assert.deepEqual(after.table, ['S3', 'B9', 'D8']);
+  assert.deepEqual(s2.table, ['S3', 'B9'], 'apply non modifica lo stato in ingresso');
+  assert.equal(after.turn, 1);
+});
+
+test('scopa: chi svuota la tavola fa scopa; non con l’ultima carta della smazzata', () => {
+  const s = state({ hands: [['D7'], ['C1']], table: ['S3', 'B4'] });
+  const a = scopa.apply(s, 0, play('D7', 'B4', 'S3'));
+  assert.deepEqual(a.sweeps, [1, 0]);
+  assert.equal(a.last.sweep, true);
+  assert.deepEqual(a.table, []);
+  assert.deepEqual(a.won[0], ['D7', 'B4', 'S3']);
+  // ultima carta dell'ultima mano: prende tutto ma non è scopa
+  const fin = state({ hands: [[], ['C7']], turn: 1, table: ['S3', 'B4'], won: [deck40().filter((c) => !['C7', 'S3', 'B4'].includes(c)), []], lastTaker: 0 });
+  const b = scopa.apply(fin, 1, play('C7', 'B4', 'S3'));
+  assert.deepEqual(b.sweeps, [0, 0]);
+  assert.equal(b.last.sweep, false);
+  assert.equal(b.summary.sweeps[1], 0);
+  assert.notEqual(b.phase, 'play');
+  // con il mazzo ancora da dare l'ultima carta della mano fa scopa
+  const mid = state({ hands: [[], ['C7']], turn: 1, table: ['S3', 'B4'], stock: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6'] });
+  const c = scopa.apply(mid, 1, play('C7', 'B4', 'S3'));
+  assert.deepEqual(c.sweeps, [0, 1]);
+  assert.deepEqual(c.hands.map((h) => h.length), [3, 3], 'finite le carte se ne danno altre tre');
+  assert.deepEqual(c.hands[0], ['D1', 'D3', 'D5'], 'una carta a testa cominciando da chi segue il mazziere');
+});
+
+test('scopa: a fine smazzata le carte in tavola vanno a chi ha preso per ultimo (non è scopa)', () => {
+  const rest = ['C7', 'S3', 'B9', 'B10'];
+  const s = state({ hands: [[], ['C7']], turn: 1, table: ['S3', 'B9', 'B10'], lastTaker: 0, won: [deck40().filter((c) => !rest.includes(c)), []] });
+  const a = scopa.apply(s, 1, play('C7'));
+  assert.equal(a.won[0].length, 40);
+  assert.deepEqual(a.table, []);
+  assert.deepEqual(a.sweeps, [0, 0]);
+  assert.deepEqual(a.summary.rest, { seat: 0, cards: ['S3', 'B9', 'B10', 'C7'] });
+  checkCards(a);
+});
+
+test('scopa: primiera — valori, carta migliore per seme, seme mancante', () => {
+  assert.equal(primiera(['D7', 'C7', 'S7', 'B7']).total, 84);
+  assert.equal(primiera(['D7', 'C6', 'S1', 'B5', 'B2', 'D10']).total, 21 + 18 + 16 + 15);
+  assert.equal(primiera(['D8', 'C9', 'S10', 'B2']).total, 10 + 10 + 10 + 12);
+  assert.equal(primiera(['D4', 'C3', 'S2', 'B1']).total, 14 + 13 + 12 + 16);
+  assert.deepEqual(primiera(['D1', 'D6', 'D5', 'C2']).best, { D: 'D6', C: 'C2' }, 'il sei batte l’asso, l’asso batte il cinque');
+  assert.equal(primiera(['D7', 'C7', 'S7']).total, null, 'senza un seme la primiera non si fa');
+  assert.equal(primiera([]).total, null);
+});
+
+test('scopa: punteggio di smazzata e parità', () => {
+  const D = deck40();
+  // 20 pari di carte, 5 pari di denari, primiera pari: solo settebello e scope
+  const a = ['D1', 'D2', 'D3', 'D4', 'D7', 'C7', 'S7', 'B6', 'C1', 'C2', 'C3', 'C4', 'C5', 'S1', 'S2', 'S3', 'S4', 'S5', 'B1', 'B2'];
+  const b = D.filter((c) => !a.includes(c));
+  assert.equal(primiera(a).total, 21 * 3 + 18);
+  assert.equal(primiera(b).total, 18 * 3 + 21);
+  const r = scoreDeal({ won: [a, b], sweeps: [0, 2] });
+  assert.deepEqual(r.cards, [20, 20]);
+  assert.deepEqual(r.coins, [5, 5]);
+  assert.deepEqual(r.winners, { cards: null, coins: null, settebello: 0, primiera: 0 });
+  assert.deepEqual(r.points, [2, 2]);
+  // primiera pari: nessuno
+  const p = scoreDeal({ won: [['D7', 'C7', 'S6', 'B6'], ['D6', 'C6', 'S7', 'B7']], sweeps: [0, 0] });
+  assert.equal(p.winners.primiera, null);
+  assert.deepEqual(p.points, [1, 0], 'solo il settebello');
+  // cappotto: tutte le carte a uno
+  const all = scoreDeal({ won: [D, []], sweeps: [3, 0] });
+  assert.deepEqual(all.points, [7, 0]);
+  assert.equal(all.primiera[1], null);
+  // chi non ha un seme non fa primiera anche con più sette
+  const miss = scoreDeal({ won: [['D7', 'C7', 'S7'], ['D2', 'C2', 'S2', 'B2']], sweeps: [0, 0] });
+  assert.equal(miss.winners.primiera, 1);
+  // nessuno ha i quattro semi: il punto non si assegna
+  assert.equal(scoreDeal({ won: [['D7'], ['C7']], sweeps: [0, 0] }).winners.primiera, null);
+  // in tre: parità tra i primi due, nessun punto di carte
+  const tre = scoreDeal({ won: [D.slice(0, 15), D.slice(15, 30), D.slice(30)], sweeps: [0, 0, 0] });
+  assert.equal(tre.winners.cards, null);
+  assert.equal(tre.winners.coins, 0);
+});
+
+test('scopa: distribuzione a due, tre e quattro giocatori; comincia chi segue il mazziere', () => {
+  for (const [n, stock] of [[2, 30], [3, 27], [4, 24]]){
+    const s = createMatch(scopa, { seats: n, seed: SEED }).state();
+    assert.deepEqual(s.hands.map((h) => h.length), Array(n).fill(3));
+    assert.equal(s.table.length, 4);
+    assert.equal(s.stock.length, stock);
+    assert.equal(s.dealer, n - 1);
+    assert.equal(s.turn, 0);
+    checkCards(s);
+  }
+});
+
+test('scopa: numero di giocatori e varianti non previste sono rifiutati', () => {
+  assert.throws(() => createMatch(scopa, { seats: 5, seed: SEED }), RuleError);
+  assert.throws(() => createMatch(scopa, { seats: 1, seed: SEED }), RuleError);
+  assert.throws(() => createMatch(scopa, { seats: 2, seed: SEED, options: { punti: 12 } }), RuleError);
+  assert.throws(() => createMatch(scopa, { seats: 2, seed: SEED, options: { scopaDAssi: true } }), RuleError);
+  assert.equal(createMatch(scopa, { seats: 2, seed: SEED, options: { punti: 21 } }).view(null).target, 21);
+});
+
+test('scopa: con tre o quattro re in tavola si ridanno le carte (variante)', () => {
+  const kings = (s) => s.table.filter((c) => rankOf(c) === 10).length;
+  let found = null;
+  for (let k = 0; k < 20000 && !found; k++){
+    const seed = seedOf(k * 31 + 5);
+    if (kings(createMatch(scopa, { seats: 2, seed, options: { treRe: false } }).state()) >= 3) found = seed;
+  }
+  assert.ok(found, 'nessun seme con tre re in tavola tra quelli provati');
+  const s = createMatch(scopa, { seats: 2, seed: found }).state();
+  assert.ok(kings(s) < 3);
+  checkCards(s);
+});
+
+test('scopa: fine smazzata — riepilogo, «avanti» da qualunque posto, il mazziere gira', () => {
+  const m = createMatch(scopa, { seats: 3, seed: SEED });
+  let guard = 0;
+  while (m.state().phase === 'play'){ const t = m.status().turn; m.act(t, m.legal(t)[0]); assert.ok(++guard < 100); }
+  assert.equal(guard, 36, 'in tre si giocano 36 carte');
+  const s = m.state();
+  if (s.phase === 'smazzata'){
+    assert.equal(m.status().turn, null);
+    assert.deepEqual(m.status().over, false);
+    for (const seat of [0, 1, 2]) assert.deepEqual(m.legal(seat), [{ type: 'avanti' }]);
+    const v = m.view(null);
+    assert.deepEqual(v.summary.points, s.summary.points);
+    assert.deepEqual(v.scores, s.summary.points, 'dopo la prima smazzata i punti di partita sono quelli della smazzata');
+    assert.equal(v.summary.cards.reduce((a, b) => a + b, 0) + s.table.length, 40);
+    assert.throws(() => m.act(1, play('D1')), RuleError);
+    m.act(2, { type: 'avanti' });
+    const n = m.state();
+    assert.equal(n.phase, 'play');
+    assert.equal(n.dealer, 0);
+    assert.equal(n.turn, 1, 'gioca per primo chi segue il mazziere');
+    assert.equal(n.dealNo, 2);
+    assert.deepEqual(n.scores, s.scores, 'i punti di partita restano');
+    assert.deepEqual(n.sweeps, [0, 0, 0]);
+    assert.equal(m.view(0).summary, null);
+    assert.notDeepEqual(n.hands, createMatch(scopa, { seats: 3, seed: SEED }).state().hands, 'la nuova smazzata è mescolata di nuovo');
+    checkCards(n);
+  }
+});
+
+test('scopa: partita a più smazzate fino al punteggio; in parità si continua', () => {
+  // 10 pari, poi la smazzata dà 1 punto a testa (settebello e una scopa): 11 pari, si gioca ancora
+  const rest = ['C5', 'S5'];
+  const a = ['D1', 'D2', 'D3', 'D4', 'D7', 'C7', 'S7', 'B6', 'C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'S4', 'B1', 'B2', 'B3'];
+  const b = deck40().filter((c) => !a.includes(c) && !rest.includes(c));
+  const mk = (scores, sweeps) => state({ scores, sweeps, hands: [[], ['C5']], turn: 1, table: ['S5'], won: [a.slice(), b.slice()], lastTaker: 0 });
+  const even = scopa.apply(mk([9, 9], [0, 1]), 1, play('C5', 'S5'));
+  assert.deepEqual(even.summary.cards, [19, 21]);
+  assert.deepEqual(even.summary.points, [2, 2], 'settebello e primiera contro carte e una scopa');
+  assert.deepEqual(even.scores, [11, 11]);
+  assert.equal(even.phase, 'smazzata', '11 pari: un’altra smazzata');
+  assert.equal(scopa.status(even).over, false);
+  const next = scopa.apply(even, 0, { type: 'avanti' });
+  assert.equal(next.phase, 'play');
+  checkCards(next);
+  // entrambi oltre la soglia: vince chi ne ha di più
+  const both = scopa.apply(mk([10, 9], [0, 1]), 1, play('C5', 'S5'));
+  assert.deepEqual(both.scores, [12, 11]);
+  assert.equal(both.phase, 'over');
+  assert.deepEqual(scopa.status(both).result.winners, [0]);
+  assert.deepEqual(scopa.legal(both, 0), []);
+  // sotto la soglia non finisce
+  assert.equal(scopa.apply(mk([3, 4], [0, 0]), 1, play('C5', 'S5')).phase, 'smazzata');
+  // variante a 21: a 12 non è finita
+  const long = { ...mk([10, 9], [0, 1]), options: { punti: 21, treRe: true } };
+  assert.equal(scopa.apply(long, 1, play('C5', 'S5')).phase, 'smazzata');
+});
+
+test('scopa: partite complete casuali a 2, 3 e 4 giocatori, 40 carte sempre contate', () => {
+  for (const n of [2, 3, 4]) for (let k = 0; k < 12; k++){
+    const seed = seedOf(k * 7919 + n);
+    const rng = createRng(seed);
+    const m = createMatch(scopa, { seats: n, seed, options: { punti: k % 3 === 0 ? 16 : 11 } });
+    let moves = 0;
+    const r = playOut(m, (legal) => legal[rng.int(legal.length)], (mm) => {
+      const s = mm.state();
+      checkCards(s);
+      moves++;
+      assert.equal(s.sweeps.length, n === 4 ? 2 : n);
+      if (s.phase === 'play') assert.ok(s.hands[s.turn].length > 0, 'chi è di turno ha carte');
+    });
+    const s = m.state();
+    assert.equal(r.points.length, n === 4 ? 2 : n);
+    const top = Math.max(...r.points);
+    assert.ok(top >= m.options.punti);
+    assert.equal(r.points.filter((p) => p === top).length, 1, 'un solo vincitore');
+    assert.equal(r.points[r.winners[0]], top);
+    assert.equal(s.won.flat().length + s.table.length, 40);
+    assert.ok(moves > 36);
+    assert.throws(() => m.act(0, { type: 'avanti' }), RuleError, 'a partita finita non si gioca');
+  }
+});
+
+test('scopa: le viste non mostrano le carte degli altri, il mazzo, i mazzetti o il generatore', () => {
+  for (const n of [2, 3, 4]){
+    const seed = seedOf(n * 97 + 3);
+    const rng = createRng(seed);
+    const m = createMatch(scopa, { seats: n, seed });
+    for (let step = 0; step < 60 && !m.status().over; step++){
+      const s = m.state();
+      const tv = JSON.stringify(m.view(null));
+      assert.equal(m.view(null).hand, undefined);
+      const hidden = [...s.stock, ...s.won.flat()];
+      for (let seat = 0; seat < n; seat++){
+        const v = m.view(seat), json = JSON.stringify(v);
+        assert.deepEqual(v.hand, s.hands[seat]);
+        const visible = new Set([...s.table, ...s.hands[seat], ...(s.last ? [s.last.card, ...s.last.take] : []), ...(v.summary ? [...Object.values(v.summary.primieraCards).flatMap((b) => Object.values(b)), ...(v.summary.rest?.cards || [])] : [])]);
+        for (const c of [...s.hands.flatMap((h, i) => (i === seat ? [] : h)), ...hidden]) if (!visible.has(c)) assert.ok(!json.includes(`"${c}"`), `la vista del posto ${seat} contiene ${c}`);
+        for (const c of s.hands[seat]) assert.ok(!tv.includes(`"${c}"`), `la vista della TV contiene ${c}`);
+        for (const key of ['"stock"', '"rng"', '"hands"', '"won"']) assert.ok(!json.includes(key) && !tv.includes(key), `la vista contiene ${key}`);
+      }
+      const t = m.status().turn;
+      if (t == null) m.act(0, { type: 'avanti' }); else { const l = m.legal(t); m.act(t, l[rng.int(l.length)]); }
+    }
+  }
+});
+
+test('scopa: stessa partita dal seme e dal registro (anche oltre una smazzata), ripresa da salvataggio', () => {
+  const m = createMatch(scopa, { seats: 2, seed: SEED });
+  while (m.state().dealNo < 2 || m.state().moveNo % 36 < 7){
+    const t = m.status().turn;
+    if (t == null) m.act(1, { type: 'avanti' }); else m.act(t, m.legal(t).at(-1));
+    assert.ok(!m.status().over);
+  }
+  const snap = JSON.parse(JSON.stringify(m.snapshot()));
+  assert.deepEqual(snap.state, m.state(), 'lo stato è solo JSON');
+  const again = replay(scopa, snap);
+  assert.deepEqual(again.state(), m.state());
+  const other = createMatch(scopa, { seats: 2, seed: seedOf(99) });
+  assert.notDeepEqual(other.state().hands, createMatch(scopa, { seats: 2, seed: SEED }).state().hands);
+  const resumed = createMatch(scopa, { saved: snap });
+  assert.deepEqual(playOut(resumed), playOut(m));
+  assert.deepEqual(resumed.state(), m.state());
+});
+
+test('scopa: il computer gioca solo mosse valide e batte mosse a caso', () => {
+  let wins = 0;
+  const games = 40;
+  for (let k = 0; k < games; k++){
+    const seed = seedOf(k * 104729 + 17);
+    const rng = createRng(seed);
+    const m = createMatch(scopa, { seats: 2, seed });
+    const bot = k % 2;                                   // una volta di mano, una volta mazziere
+    const r = playOut(m, (legal, seat) => (seat === bot ? chooseMove(m.view(bot), legal, { level: k % 4 < 2 ? 'normale' : 'bravo', rnd: rng.next }) : legal[rng.int(legal.length)]));
+    if (r.winners[0] === bot) wins++;
+  }
+  assert.ok(wins >= games * 0.7, `il computer ha vinto ${wins}/${games} contro mosse a caso`);
+  // tutti i livelli, a 3 e 4 giocatori: createMatch.act rifiuta le mosse non valide
+  for (const n of [3, 4]) for (const level of ['facile', 'normale', 'bravo']){
+    const seed = seedOf(n * 1000 + level.length);
+    const rng = createRng(seed);
+    const m = createMatch(scopa, { seats: n, seed });
+    playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { level, rnd: rng.next }));
+  }
+});
+
+test('scopa: il computer fa scopa, prende il settebello, non regala la scopa', () => {
+  const view = (over) => ({ seats: 2, seat: 0, teams: [0, 1], stockCount: 20, handCounts: [3, 3], table: [], hand: [], ...over });
+  const legalOf = (v) => v.hand.flatMap((card) => { const c = captures(card, v.table); return c.length ? c.map((take) => ({ type: 'gioca', card, take })) : [{ type: 'gioca', card, take: [] }]; });
+  let v = view({ table: ['S3', 'B4'], hand: ['C7', 'B3', 'S10'] });
+  assert.deepEqual(chooseMove(v, legalOf(v)), play('C7', 'B4', 'S3'), 'scopa');
+  v = view({ table: ['D7', 'C5', 'S2', 'B10'], hand: ['C7', 'B5', 'S9'] });
+  assert.deepEqual(chooseMove(v, legalOf(v)), play('C7', 'D7'), 'settebello');
+  v = view({ table: ['C5', 'S2', 'B10', 'B9'], hand: ['D7', 'S10', 'C1'] });
+  assert.deepEqual(chooseMove(v, legalOf(v)), play('D7', 'C5', 'S2'), 'con il settebello in mano prende appena può');
+  v = view({ table: [], hand: ['C2', 'S10', 'B9'] });
+  assert.equal(rankOf(chooseMove(v, legalOf(v)).card) <= 10, true);
+  v = view({ table: ['B10'], hand: ['C2', 'S4', 'B8'] });
+  assert.ok(chooseMove(v, legalOf(v)).take.length === 0);
+  v = view({ table: ['S3'], hand: ['C2', 'S9', 'B8'] });
+  assert.notEqual(chooseMove(v, legalOf(v)).card, 'C2', 'tre più due fa cinque: regala la scopa');
+  assert.deepEqual(chooseMove(v, [{ type: 'avanti' }]), { type: 'avanti' });
+  assert.equal(chooseMove(v, []), null);
+});
+
+test('scopa: interfaccia — tocchi, scelta della presa, fotogrammi', () => {
+  const members = [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Pino <b>' }];
+  const m = createMatch(scopa, { seats: 2, seed: SEED });
+  const base = scopa.view(state({ hands: [['D7', 'D2', 'S10', 'B8'], ['C1']], table: ['S3', 'B4', 'C5', 'C2'], stock: ['B1'] }), 0);
+  const s0 = state({ hands: [['D7', 'D2', 'S10', 'B8'], ['C1']], table: ['S3', 'B4', 'C5', 'C2'], stock: ['B1'] });
+  const st = { table: { members, phase: 'partita' }, me: { seat: 0 }, view: base, legal: scopa.legal(s0, 0), status: scopa.status(s0) };
+  // una sola mossa: primo tocco sceglie, secondo gioca
+  assert.deepEqual(ui.tap(st, 'D2', null), { sel: 'D2' });
+  assert.deepEqual(ui.tap(st, 'D2', 'D2'), { action: play('D2', 'C2'), sel: null });
+  assert.deepEqual(ui.tap(st, 'B8', 'B8'), { action: play('B8', 'C5', 'S3'), sel: null });
+  // più prese: il secondo tocco non gioca, serve la scelta
+  assert.deepEqual(ui.tap(st, 'D7', 'D7'), { sel: 'D7' });
+  assert.deepEqual(ui.tap(st, 'D7#1', 'D7'), { action: play('D7', 'C2', 'C5'), sel: null });
+  assert.deepEqual(ui.tap(st, 'D7#1', null), { sel: 'D7' }, 'una presa di una carta non scelta non si gioca');
+  assert.deepEqual(ui.tap(st, 'D7#9', 'D7'), { sel: 'D7' });
+  assert.deepEqual(ui.tap(st, 'C1', null), { sel: null }, 'carta non mia');
+  const hand = ui.hand(st, 'D7');
+  assert.ok(hand.includes('data-play="D7#0"') && hand.includes('data-play="D7#1"'));
+  assert.ok(ui.hand(st, 'D2').includes('Tocca di nuovo'));
+  assert.ok(ui.hand(st, null).includes('Tocca a te'));
+  const html = ui.table(st);
+  assert.ok(html.includes('Pino &lt;b&gt;') && !html.includes('Pino <b>'), 'i nomi sono protetti');
+  for (const c of base.table) assert.ok(html.includes(`data-card="${c}"`));
+  assert.ok(ui.table({ ...st, me: null, legal: [], view: m.view(null) }).includes('sc-tavola'));
+  // fotogrammi: dopo una presa si rivede la tavola di prima con la presa in evidenza
+  const s1 = scopa.apply(s0, 0, play('D7', 'C2', 'C5'));
+  const next = { ...st, view: scopa.view(s1, 0), legal: scopa.legal(s1, 0), status: scopa.status(s1) };
+  const fr = ui.frames(st, next);
+  assert.equal(fr.length, 2);
+  assert.ok(fr[0].ms > 0 && fr[1].state === next);
+  assert.deepEqual(fr[0].state.view.table, base.table);
+  assert.ok(ui.table(fr[0].state).includes('sc-presa'));
+  assert.equal(ui.frames(next, next).length, 1, 'stesso stato: nessuna attesa');
+  const drop = scopa.apply(state({ hands: [['B8'], ['C1']], table: ['S3'], stock: ['B1'] }), 0, play('B8'));
+  assert.equal(ui.frames(st, { ...st, view: scopa.view(drop, 0) }).length, 1, 'senza presa nessuna attesa');
+  assert.equal(ui.frames(null, next).length, 1);
+  // fine smazzata: riepilogo sul tavolo, «avanti» sul telefono
+  const end = createMatch(scopa, { seats: 2, seed: SEED });
+  while (end.state().phase === 'play'){ const t = end.status().turn; end.act(t, end.legal(t)[0]); }
+  const es = { table: { members, phase: end.status().over ? 'fine' : 'partita' }, me: { seat: 1 }, view: end.view(1), legal: end.legal(1), status: end.status() };
+  const sum = ui.table(es);
+  for (const word of ['Carte', 'Denari', 'Settebello', 'Primiera', 'Scope']) assert.ok(sum.includes(word), word);
+  if (!end.status().over){
+    assert.ok(ui.hand(es, null).includes('data-act="avanti"'));
+    assert.deepEqual(ui.act(es, 'avanti'), { type: 'avanti' });
+    assert.equal(ui.act(st, 'avanti'), null);
+  }
+  const fin = createMatch(scopa, { seats: 4, seed: SEED });
+  playOut(fin);
+  const four = [0, 1, 2, 3].map((seat) => ({ seat, name: `G${seat}` }));
+  const res = ui.result({ table: { members: four, phase: 'fine' }, me: { seat: fin.status().result.winners[0] }, view: fin.view(0), legal: [], status: fin.status() });
+  assert.ok(res.includes('Avete vinto') && res.includes('G0 e G2'));
+});

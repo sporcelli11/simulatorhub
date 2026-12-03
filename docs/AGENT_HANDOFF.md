@@ -8,7 +8,9 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 - **Pubblicato**: la pagina principale del sito è l'hub «Tavolata» (`apps/hub`). I giochi di movimento restano
   raggiungibili in `/screen/` come archivio. Sito: https://simulatorhub.s-porcelli.workers.dev
-- **Si gioca**: Briscola (2, 3, 4 giocatori, computer a tre livelli) e Tombola (fino a 30, cartelle a serie valide).
+- **Si gioca**: Briscola (2, 3, 4 giocatori, computer a tre livelli) e Tombola (fino a 30, cartelle a serie valide), Scopa (2, 3, 4,
+  più smazzate fino a 11/16/21, computer). **Sette e mezzo** è costruito e provato nel browser ma **spento nel catalogo**
+  in attesa della decisione dell'utente sui giochi con puntata (si accende in `games/catalog.js`).
 - **Come**: TV/computer apre un tavolo (codice di 5 lettere + QR), i telefoni entrano con il nome; il primo è il
   capotavola. Stato della partita sul server (Durable Object `Table`); viste private per telefono, TV senza mani.
 - **Verificato**: L0 (prove automatiche), L1 (`npm run e2e:hub`: briscola completa TV + 2 telefoni, tombola, partita
@@ -18,7 +20,7 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
   · 07 roadmap · `ricerca/` (carte italiane, internazionali e tavolo, feste, proprietà intellettuale, fattibilità).
 - **Decisioni che aspettano l'utente**: `docs/gaming-hub/03-strategia.md` §8 (nome, giochi con puntata, giochi
   d'autore, «senza Internet», destino dei giochi di movimento).
-- **Prossimo passo**: pacchetto delle feste (Sette e mezzo, Scopa, poi Cucù e Mercante in fiera) e prova in casa.
+- **Prossimo passo**: prova in casa (L2); poi Cucù, Scopone, Tressette. Mercante in fiera fermo: nome a rischio marchio.
 - **Archivio sportivo**: `apps/screen`, `apps/controller`, `packages/platform|net|protocol`, `archivio/sport-incompiuti`.
   Non si cancella senza conferma dell'utente; non si sviluppa.
 
@@ -166,3 +168,8 @@ la versione se accetta.
   Object `Table`, migrazione v2), Briscola e Tombola con prove, app `apps/hub` con identità «la tovaglia e il panno»,
   prova nel browser `npm run e2e:hub`. La radice del sito ora serve l'hub. Prove: 246 verdi. Deploy riuscito e
   provato con una partita vera contro il computer. Non provato su dispositivi reali.
+- **03/12/2026 · Scopa e Sette e mezzo.** Scritti da due agenti sul contratto del motore, regole rilette su pagat e
+  Wikipedia (differenze annotate in testa ai `rules.js`). Scopa accesa nel catalogo e provata nel browser fino a fine
+  partita (2 telefoni + TV). Sette e mezzo provato nel browser (3 telefoni + 2 computer) ma lasciato spento. Il tavolo
+  ora fa muovere il computer anche nelle fasi senza turno. Non provato su dispositivi veri; forza dei computer non
+  misurata contro persone.

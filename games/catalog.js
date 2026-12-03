@@ -1,3 +1,5 @@
+// Sette e mezzo è costruito e provato (games/sette-e-mezzo) ma resta 'presto' finché l'utente non decide sui giochi
+// con puntata (docs/gaming-hub/03-strategia.md §8, punto 2): per accenderlo basta mettere stato: 'gioca'.
 // Catalogo mostrato nell'hub. stato: 'gioca' = si può giocare adesso; 'presto' = in arrivo (regole già studiate in
 // docs/gaming-hub/). Le schede complete, con varianti e fonti, sono in docs/gaming-hub/02-catalogo.md.
 export const CATEGORIES = Object.freeze([
@@ -13,8 +15,8 @@ export const CATALOG = Object.freeze([
     blurb: 'Tre carte in mano, una briscola sul tavolo. Chi supera 60 punti vince.' },
   { id: 'tombola', name: 'Tombola', cats: ['feste'], players: 'da 2 a 30', minutes: 20, seme: 'D', stato: 'gioca', computer: false,
     blurb: 'Il tabellone sulla TV, le cartelle sul telefono. Ambo, terno, quaterna, cinquina e tombola.' },
-  { id: 'scopa', name: 'Scopa', cats: ['carte', 'feste'], players: '2, 3 o 4', minutes: 15, seme: 'D', stato: 'presto', blurb: 'Prendi le carte dal tavolo. Sette bello, primiera, denari e scope.' },
-  { id: 'sette-e-mezzo', name: 'Sette e mezzo', cats: ['feste', 'carte'], players: 'da 2 a 12', minutes: 15, seme: 'C', stato: 'presto', blurb: 'Avvicinati a sette e mezzo senza sballare. La TV tiene il banco.' },
+  { id: 'scopa', name: 'Scopa', cats: ['carte', 'feste'], players: '2, 3 o 4', minutes: 15, seme: 'D', stato: 'gioca', computer: true, blurb: 'Prendi le carte dal tavolo. Sette bello, primiera, denari e scope.' },
+  { id: 'sette-e-mezzo', name: 'Sette e mezzo', cats: ['feste', 'carte'], players: 'da 2 a 12', minutes: 15, seme: 'C', stato: 'presto', computer: true, blurb: 'Avvicinati a sette e mezzo senza sballare. Si punta con gettoni di gioco, senza valore.' },
   { id: 'mercante-in-fiera', name: 'Mercante in fiera', cats: ['feste'], players: 'da 3 a 30', minutes: 30, seme: 'D', stato: 'presto', blurb: 'Compra, vendi e spera: alla fine vincono solo poche carte.' },
   { id: 'scopone', name: 'Scopone scientifico', cats: ['carte'], players: '4 in coppia', minutes: 25, seme: 'S', stato: 'presto', blurb: 'La scopa dei maestri: tutte le carte in mano dall’inizio.' },
   { id: 'tressette', name: 'Tressette', cats: ['carte'], players: '4 in coppia', minutes: 25, seme: 'S', stato: 'presto', blurb: 'Si risponde al seme e si dichiara: busso, striscio, volo.' },
