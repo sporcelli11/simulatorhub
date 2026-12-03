@@ -1,0 +1,105 @@
+// Briscola · regole tradizionali (2 giocatori, 3 giocatori, 4 in coppia). Fonti: docs/gaming-hub/ricerca/carte-italiane.md.
+// 40 carte; tre a testa e una scoperta sul tavolo che indica la briscola; non c'è obbligo di rispondere al seme;
+// prende la briscola più alta, altrimenti la carta più alta del seme d'uscita; chi prende pesca per primo e gioca
+// per primo; l'ultima carta pescata è la briscola scoperta. Punti: asso 11, tre 10, re 4, cavallo 3, fante 2
+// (120 in tutto): vince chi supera 60; 60 pari è patta.
+// Posti in ordine di gioco (0, 1, 2…): nel gioco dal vivo si gira in senso antiorario. In quattro i compagni sono
+// 0+2 e 1+3. In tre si toglie un due (variante: quale) e ognuno gioca per sé.
+import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
+import { shuffle } from '../../packages/engine/src/rng.js';
+import { RuleError } from '../../packages/engine/src/match.js';
+
+const POINTS = { 1: 11, 3: 10, 10: 4, 9: 3, 8: 2 };
+const STRENGTH = [0, 10, 1, 9, 2, 3, 4, 5, 6, 7, 8];   // forza di presa per valore: asso, tre, re, cavallo, fante, 7…2
+export const cardPoints = (card) => POINTS[rankOf(card)] || 0;
+export const teamOf = (state, seat) => (state.n === 4 ? seat % 2 : seat);
+const teams = (n) => (n === 4 ? 2 : n);
+
+/** Chi prende la mano: indice dentro trick (carte in ordine di gioco). */
+export function trickWinner(trick, briscolaSuit){
+  let best = 0;
+  for (let i = 1; i < trick.length; i++){
+    const a = trick[best].card, b = trick[i].card;
+    const sa = suitOf(a), sb = suitOf(b);
+    if (sb === sa){ if (STRENGTH[rankOf(b)] > STRENGTH[rankOf(a)]) best = i; }
+    else if (sb === briscolaSuit) best = i;
+  }
+  return best;
+}
+
+function finishTrick(s){
+  const w = s.trick[trickWinner(s.trick, suitOf(s.briscola))].seat;
+  s.won[teamOf(s, w)].push(...s.trick.map((t) => t.card));
+  s.lastTrick = { cards: s.trick, winner: w };
+  s.trick = [];
+  // si pesca una carta a testa cominciando da chi ha preso; l'ultima del mazzo è la briscola scoperta
+  if (s.stock.length) for (let k = 0; k < s.n; k++) s.hands[(w + k) % s.n].push(s.stock.shift());
+  s.leader = w; s.turn = w;
+  if (s.hands.every((h) => h.length === 0)){ s.phase = 'over'; s.turn = null; }
+}
+
+export default {
+  id: 'briscola',
+  players: { allowed: [2, 3, 4] },
+  options: {
+    // In tre si gioca con 39 carte: per tradizione si toglie un due; quale cambia da tavolo a tavolo.
+    dueTolto: { default: 'C', values: ['D', 'C', 'S', 'B'], label: 'In tre: il due che si toglie' },
+    // In quattro, all'ultima mano (mazzo finito) i compagni si mostrano le carte: uso diffuso, non universale.
+    carteDelCompagno: { default: true, values: [true, false], label: 'In quattro: all’ultima mano i compagni vedono le carte l’uno dell’altro' },
+  },
+
+  setup({ seats, options, rng }){
+    let cards = deck40();
+    if (seats === 3) cards = cards.filter((c) => c !== `${options.dueTolto}2`);
+    const stock = shuffle(cards, rng);
+    const hands = Array.from({ length: seats }, () => []);
+    for (let r = 0; r < 3; r++) for (let p = 0; p < seats; p++) hands[p].push(stock.shift());
+    const briscola = stock.shift();
+    stock.push(briscola);                                  // resta scoperta sotto il mazzo: è l'ultima carta pescata
+    return { n: seats, options, phase: 'play', stock, briscola, hands, trick: [], leader: 0, turn: 0,
+      won: Array.from({ length: teams(seats) }, () => []), lastTrick: null };
+  },
+
+  legal(s, seat){
+    if (s.phase !== 'play' || s.turn !== seat) return [];
+    return s.hands[seat].map((card) => ({ type: 'gioca', card }));
+  },
+
+  apply(state, seat, action){
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('carta non in mano');
+    const s = structuredClone(state);
+    s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
+    s.trick.push({ seat, card: action.card });
+    if (s.trick.length === s.n) finishTrick(s);
+    else s.turn = (seat + 1) % s.n;
+    return s;
+  },
+
+  /** seat null = tavolo comune (TV): nessuna carta in mano. I punti si contano alla fine, come al tavolo. */
+  view(s, seat){
+    const over = s.phase === 'over';
+    const v = {
+      phase: s.phase, turn: s.turn, leader: s.leader, seats: s.n,
+      briscola: s.briscola, stockCount: s.stock.length,
+      trick: s.trick, lastTrick: s.lastTrick,
+      handCounts: s.hands.map((h) => h.length),
+      wonCounts: s.won.map((w) => w.length),
+      teams: Array.from({ length: s.n }, (_, i) => teamOf(s, i)),
+    };
+    if (over){ v.points = s.won.map((w) => w.reduce((t, c) => t + cardPoints(c), 0)); v.won = s.won; }
+    if (seat != null){
+      v.seat = seat; v.hand = s.hands[seat];
+      if (s.n === 4 && s.options.carteDelCompagno && s.stock.length === 0 && !over) v.partnerHand = s.hands[(seat + 2) % 4];
+    }
+    return v;
+  },
+
+  status(s){
+    if (s.phase !== 'over') return { over: false, turn: s.turn };
+    const points = s.won.map((w) => w.reduce((t, c) => t + cardPoints(c), 0));
+    const top = Math.max(...points);
+    const winners = points.flatMap((p, i) => (p === top ? [i] : []));
+    return { over: true, turn: null, result: { points, winners: winners.length === 1 ? winners : [], draw: winners.length > 1 } };
+  },
+};

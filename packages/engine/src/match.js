@@ -1,0 +1,94 @@
+// Motore · una partita. Tiene insieme le regole di un gioco (funzioni pure) e il registro delle mosse.
+// Lo stesso codice gira dovunque viva lo stato autorevole: sul server (partite online), sul dispositivo che fa da
+// tavolo (partite nella stessa stanza) o nel browser di chi gioca da solo. L'interfaccia non applica regole: chiede
+// le mosse valide, ne manda una, riceve la propria vista.
+//
+// Contratto di un gioco (games/<id>/rules.js, export default):
+//   id                     nome tecnico
+//   players                { min, max } oppure { allowed: [2, 4] }
+//   options                { chiave: { default, values: [...], label } } varianti riconosciute, scelte prima di iniziare
+//   setup({ seats, options, rng }) → stato (solo dati JSON)
+//   legal(stato, posto)    → elenco di mosse valide per quel posto (vuoto se non tocca a lui)
+//   apply(stato, posto, mossa) → nuovo stato; lancia RuleError se la mossa non è valida. Non modifica lo stato dato.
+//   view(stato, posto)     → ciò che quel posto può vedere; posto null = il tavolo comune (TV): mai carte private
+//   status(stato)          → { over, turn: posto | null, result? }
+import { createRng, isSeed, newSeed } from './rng.js';
+
+export class RuleError extends Error {
+  constructor(message, code = 'mossa-non-valida'){ super(message); this.name = 'RuleError'; this.code = code; }
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export function seatsAllowed(game, n){
+  const p = game.players || {};
+  if (Array.isArray(p.allowed)) return p.allowed.includes(n);
+  return Number.isInteger(n) && n >= (p.min ?? 1) && n <= (p.max ?? p.min ?? 1);
+}
+
+/** Varianti: valori dati + predefiniti; rifiuta chiavi o valori che il gioco non prevede. */
+export function resolveOptions(game, given = {}){
+  const spec = game.options || {};
+  const out = {};
+  for (const [k, def] of Object.entries(spec)) out[k] = def.default;
+  for (const [k, v] of Object.entries(given)){
+    if (!(k in spec)) throw new RuleError(`variante sconosciuta: ${k}`, 'variante');
+    if (spec[k].values && !spec[k].values.some((x) => same(x, v))) throw new RuleError(`valore non previsto per ${k}`, 'variante');
+    out[k] = v;
+  }
+  return out;
+}
+
+export function validateGame(game){
+  const miss = ['id', 'players', 'setup', 'legal', 'apply', 'view', 'status'].filter((k) => game?.[k] == null);
+  if (miss.length) throw new TypeError(`gioco incompleto: manca ${miss.join(', ')}`);
+  return game;
+}
+
+/**
+ * Crea (o riprende) una partita. saved = risultato di snapshot() per riprendere dopo un'interruzione.
+ * Restituisce: seats, options, state(), view(posto), legal(posto), act(posto, mossa), status(), log(), snapshot().
+ */
+export function createMatch(game, { seats, options, seed, saved } = {}){
+  validateGame(game);
+  let state, log, opts, n, sd;
+  if (saved){
+    ({ seats: n, options: opts, seed: sd } = saved);
+    if (saved.game !== game.id) throw new TypeError('partita salvata di un altro gioco');
+    state = saved.state; log = saved.log.slice();
+  } else {
+    n = seats; sd = seed || newSeed();
+    if (!isSeed(sd)) throw new TypeError('seme non valido');
+    if (!seatsAllowed(game, n)) throw new RuleError(`numero di giocatori non previsto: ${n}`, 'giocatori');
+    opts = resolveOptions(game, options);
+    state = game.setup({ seats: n, options: opts, rng: createRng(sd) });
+    log = [];
+  }
+  const checkSeat = (seat) => { if (!Number.isInteger(seat) || seat < 0 || seat >= n) throw new RuleError('posto inesistente', 'posto'); };
+  return {
+    game: game.id, seats: n, options: opts,
+    state: () => state,
+    status: () => game.status(state),
+    view(seat){ if (seat != null) checkSeat(seat); return game.view(state, seat ?? null); },
+    legal(seat){ checkSeat(seat); return game.legal(state, seat); },
+    /** Applica una mossa solo se è tra quelle valide. Restituisce lo stato della partita dopo la mossa. */
+    act(seat, action){
+      checkSeat(seat);
+      if (game.status(state).over) throw new RuleError('la partita è finita', 'finita');
+      if (!game.legal(state, seat).some((a) => same(a, action))) throw new RuleError('mossa non valida in questo momento');
+      state = game.apply(state, seat, action);
+      log.push([seat, action]);
+      return game.status(state);
+    },
+    log: () => log.slice(),
+    /** Tutto ciò che serve per riprendere o rigiocare la partita. Contiene carte coperte: non va mai ai giocatori. */
+    snapshot: () => ({ game: game.id, seats: n, options: opts, seed: sd, state, log: log.slice() }),
+  };
+}
+
+/** Rigioca una partita dal seme e dal registro: serve a verificare che il risultato dichiarato sia quello vero. */
+export function replay(game, { seats, options, seed, log }){
+  const m = createMatch(game, { seats, options, seed });
+  for (const [seat, action] of log) m.act(seat, action);
+  return m;
+}
