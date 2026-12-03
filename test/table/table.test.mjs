@@ -128,3 +128,26 @@ test('tavolo: uscire dal salotto libera il posto, durante la partita no; il capo
   await send(table, atts[1], { t: 'salotto' });
   assert.equal(table.phase, 'salotto'); assert.equal(table.match, null);
 });
+
+test('tavolo: nelle fasi senza turno i computer muovono uno alla volta, ma «avanti» resta ai giocatori veri', async () => {
+  // gioco finto: tutti «puntano» insieme, poi chiunque può premere «avanti»
+  const finto = { id: 'finto', players: { min: 2, max: 4 },
+    setup: ({ seats }) => ({ n: seats, bets: Array(seats).fill(0), phase: 'punta' }),
+    legal: (s, seat) => (s.phase === 'punta' ? (s.bets[seat] ? [] : [{ type: 'punta' }]) : s.phase === 'riepilogo' ? [{ type: 'avanti' }] : []),
+    apply: (s, seat, a) => { const t = structuredClone(s); if (a.type === 'punta'){ t.bets[seat] = 1; if (t.bets.every(Boolean)) t.phase = 'riepilogo'; } else t.phase = 'over'; return t; },
+    view: (s) => ({ phase: s.phase }), status: (s) => ({ over: s.phase === 'over', turn: null }) };
+  const gs = { finto: { rules: finto, bot: (view, legal) => legal[0] } };
+  const table = createTable('ABCDE', 0); const att = { role: 'p' };
+  const go = (msg, now) => handle(table, att, msg, { games: gs, now });
+  await go({ t: 'ciao', name: 'Anna', key: key(1) }, 0); await go({ t: 'gioco', game: 'finto' }, 0);
+  await go({ t: 'bot' }, 0); await go({ t: 'bot' }, 0); await go({ t: 'via' }, 0);
+  assert.ok(table.botAt != null);
+  assert.ok(tick(table, { games: gs, now: table.botAt })); assert.ok(tick(table, { games: gs, now: table.botAt }));
+  assert.deepEqual(table.match.state.bets.filter(Boolean).length, 2);
+  assert.equal(table.botAt, null, 'i computer hanno puntato: si aspetta Anna');
+  await go({ t: 'mossa', action: { type: 'punta' } }, 9000);
+  assert.equal(table.match.state.phase, 'riepilogo');
+  assert.equal(table.botAt, null, 'il computer non preme «avanti» al posto di Anna');
+  await go({ t: 'mossa', action: { type: 'avanti' } }, 9500);
+  assert.equal(table.phase, 'fine');
+});

@@ -37,14 +37,29 @@ const memberOf = (t, att) => (att?.role === 'p' ? t.members.find((m) => m.id ===
 const BOT_NAMES = ['Nonna Ada', 'Zio Pino', 'Lella', 'Tonino', 'Rosa', 'Gigi'];
 
 function matchOf(t, games){ return t.match ? createMatch(games[t.game].rules, { saved: t.match }) : null; }
+// Quale computer deve muovere adesso: il posto di turno, oppure (fasi senza turno, come le puntate) il primo
+// computer che ha una mossa. Le mosse «di servizio» (avanti, chiudi) restano ai giocatori veri, se ce ne sono
+// che possono farle: altrimenti il riepilogo sparirebbe prima che qualcuno lo legga.
+const SERVICE = new Set(['avanti', 'chiudi']);
+function botMove(t, m, games){
+  if (!games[t.game].bot) return null;
+  const st = m.status();
+  if (st.over) return null;
+  const isBot = (seat) => !!t.members.find((x) => x.id === t.seats[seat])?.bot;
+  const all = t.seats.map((_, i) => i);
+  const humanService = all.some((seat) => !isBot(seat) && m.legal(seat).some((a) => SERVICE.has(a.type)));
+  for (const seat of (st.turn != null ? [st.turn] : all)){
+    if (!isBot(seat)) continue;
+    const legal = m.legal(seat).filter((a) => !(humanService && SERVICE.has(a.type)));
+    if (legal.length) return { seat, legal };
+  }
+  return null;
+}
 function scheduleBot(t, games, now){
   t.botAt = null;
   const m = matchOf(t, games);
   if (!m || t.phase !== 'partita') return;
-  const st = m.status();
-  if (st.over || st.turn == null) return;
-  const member = t.members.find((x) => x.id === t.seats[st.turn]);
-  if (member?.bot && games[t.game].bot) t.botAt = now + TABLE_LIMITS.botDelayMs;
+  if (botMove(t, m, games)) t.botAt = now + TABLE_LIMITS.botDelayMs;
 }
 function afterMove(t, m, games, now){
   t.match = m.snapshot();
@@ -150,12 +165,11 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
 export function tick(table, { games, now = Date.now(), rnd = Math.random } = {}){
   if (table.botAt == null || now < table.botAt || table.phase !== 'partita') return false;
   const m = matchOf(table, games);
-  const st = m.status();
-  const member = st.turn != null ? table.members.find((x) => x.id === table.seats[st.turn]) : null;
-  if (!member?.bot){ table.botAt = null; return false; }
-  const legal = m.legal(st.turn);
-  const action = games[table.game].bot(m.view(st.turn), legal, { level: member.bot, rnd }) || legal[0];
-  m.act(st.turn, action);
+  const bm = botMove(table, m, games);
+  if (!bm){ table.botAt = null; return false; }
+  const member = table.members.find((x) => x.id === table.seats[bm.seat]);
+  const action = games[table.game].bot(m.view(bm.seat), bm.legal, { level: member.bot, rnd }) || bm.legal[0];
+  m.act(bm.seat, action);
   afterMove(table, m, games, now);
   return true;
 }
