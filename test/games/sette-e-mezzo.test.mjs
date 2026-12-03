@@ -27,12 +27,24 @@ function playOut(m, pick, { each, seatPick = (seats) => seats[0] } = {}){
 }
 
 /** Stato preparato: carte coperte e mazzo decisi dalla prova; tutti puntano `bet`. hidden[posto] = carta coperta. */
-function rigged({ seats = 3, options = {}, hidden, stock, bet = 5, bets }){
-  const m = createMatch(game, { seats, seed: SEED, options });
-  let s = structuredClone(m.state());
+const LIBERA = { posta: 'libera', monete: 100, puntataMassima: 10 };   // parametri interni: non sono tra le varianti
+/** Partita guidata chiamando le regole direttamente (per i parametri interni che createMatch rifiuta). */
+function direct({ seats, options = {}, seed = SEED }){
+  let s = game.setup({ seats, options: { ...resolveOptions(game, {}), ...options }, rng: createRng(seed) });
+  return { seats, options: s.options, state: () => s, status: () => game.status(s), legal: (i) => game.legal(s, i), view: (i) => game.view(s, i ?? null),
+    act(i, a){
+      if (game.status(s).over) throw new RuleError('la partita è finita', 'finita');
+      if (!game.legal(s, i).some((x) => JSON.stringify(x) === JSON.stringify(a))) throw new RuleError('mossa non valida in questo momento');
+      s = game.apply(s, i, a); return game.status(s);
+    } };
+}
+
+/** Stato preparato (posta libera, 100 monete, salvo `fixed`): carte coperte e mazzo decisi dalla prova. */
+function rigged({ seats = 3, options = {}, hidden, stock, bet = 5, bets, fixed = false }){
+  let s = structuredClone(direct({ seats, options: fixed ? options : { ...LIBERA, ...options } }).state());
   hidden.forEach((c, i) => { s.hands[i].cards = [c]; });
   s.stock = stock.slice();
-  for (const p of s.order) s = game.apply(s, p, { type: 'punta', amount: bets?.[p] ?? bet });
+  if (!fixed) for (const p of s.order) s = game.apply(s, p, { type: 'punta', amount: bets?.[p] ?? bet });
   return s;
 }
 const run = (s, moves) => moves.reduce((st, [seat, type]) => game.apply(st, seat, { type }), s);
@@ -88,14 +100,18 @@ test('sette e mezzo: distribuzione, una carta coperta a testa, banco al posto 0'
     assert.ok(s.hands.every((h) => h.cards.length === 1));
     assert.equal(s.stock.length, 40 - n);
     assert.equal(new Set([...s.stock, ...s.hands.flatMap((h) => h.cards)]).size, 40);
-    assert.deepEqual(s.chips, Array(n).fill(100));
+    assert.deepEqual(s.chips, Array(n).fill(20), '20 monete a testa');
+    assert.equal(s.phase, 'giro', 'posta fissa: niente puntate, si comincia dal giro');
+    assert.equal(s.turn, 1);
+    assert.deepEqual(s.bets, [null, ...Array(n - 1).fill(1)], 'una moneta a testa, il banco non mette niente');
   }
   assert.throws(() => createMatch(game, { seats: 13, seed: SEED }), RuleError);
   assert.throws(() => createMatch(game, { seats: 1, seed: SEED }), RuleError);
 });
 
 test('sette e mezzo: puntate contemporanee in qualunque ordine; il banco non punta', () => {
-  const m = createMatch(game, { seats: 5, seed: SEED });
+  const m = direct({ seats: 5, options: LIBERA });
+  assert.equal(m.state().phase, 'puntate');
   assert.deepEqual(m.legal(0), [], 'il banco non punta');
   for (const p of [1, 2, 3, 4]) assert.deepEqual(m.legal(p).map((a) => a.amount), [1, 2, 5, 10]);
   assert.throws(() => m.act(2, { type: 'carta' }), RuleError, 'prima si punta');
@@ -119,7 +135,7 @@ test('sette e mezzo: puntate contemporanee in qualunque ordine; il banco non pun
 test('sette e mezzo: apply non modifica lo stato in ingresso', () => {
   const m = createMatch(game, { seats: 3, seed: SEED });
   const before = JSON.stringify(m.state());
-  const after = game.apply(m.state(), 1, { type: 'punta', amount: 5 });
+  const after = game.apply(m.state(), 1, { type: 'carta' });
   assert.equal(JSON.stringify(m.state()), before);
   assert.notEqual(JSON.stringify(after), before);
   assert.deepEqual(JSON.parse(JSON.stringify(after)), after, 'stato solo JSON');
@@ -157,7 +173,7 @@ test('sette e mezzo: pagamento semplice, parità al banco, banco che sballa', ()
   assert.deepEqual(s.chips, [100, 105, 95]);
 
   // variante: a parità la puntata torna al giocatore
-  s = rigged({ hidden: ['B6', 'C7', 'S6'], stock: ['C4'], options: { pari: 'puntata restituita' } });
+  s = rigged({ hidden: ['B6', 'C7', 'S6'], stock: ['C4'], options: { pari: 'nessuno paga' } });
   s = run(s, [[1, 'sto'], [2, 'sto'], [0, 'sto']]);
   assert.deepEqual(s.summary.esiti, [null, 'vince', 'pari']);
   assert.deepEqual(s.chips, [95, 105, 100]);
@@ -257,14 +273,14 @@ test('sette e mezzo: fine dopo il numero di mani, chiusura, un solo giocatore co
   let hands = 0;
   const r = playOut(m, (legal) => { const a = legal.find((x) => x.type === 'avanti'); if (a) hands++; return a || legal[0]; });
   assert.ok(hands <= 10 && r.hands <= 10);
-  assert.equal(sum(r.chips), 200);
+  assert.equal(sum(r.chips), 40);
   assert.equal(r.ranking.length, 2);
   assert.ok(r.chips[r.ranking[0]] >= r.chips[r.ranking[1]]);
   assert.throws(() => m.act(0, { type: 'avanti' }), RuleError, 'a partita finita non si gioca');
 
   // «finché si vuole»: chiude il banco o il capotavola, solo dal riepilogo
   const f = createMatch(game, { seats: 3, seed: SEED, options: { mani: 0 } });
-  assert.deepEqual(f.legal(0).filter((a) => a.type === 'chiudi'), []);
+  assert.deepEqual(seatsOf(f).flatMap((i) => f.legal(i)).filter((a) => a.type === 'chiudi'), []);
   let s = rigged({ hidden: ['B5', 'C7', 'S6'], stock: ['C9', 'S1', 'B1'], options: { mani: 0 } });
   s = run(s, [[1, 'carta'], [2, 'sto'], [0, 'sto']]);
   s = game.apply(s, 0, { type: 'avanti' });         // ora il banco è il posto 1
@@ -326,8 +342,8 @@ test('sette e mezzo: la propria carta coperta si vede, quella degli altri no; a 
   assert.deepEqual(game.view(s, null).players.map((p) => p.total), [5, 7, 7]);
 });
 
-test('sette e mezzo: variante «si punta prima di vedere la carta»', () => {
-  const m = createMatch(game, { seats: 3, seed: SEED, options: { puntata: 'prima di vedere la carta' } });
+test('sette e mezzo: posta libera (interna), si punta prima di vedere la carta', () => {
+  const m = direct({ seats: 3, options: { ...LIBERA, puntata: 'prima di vedere la carta' } });
   assert.deepEqual(m.view(1).players[1].cards, [null]);
   assert.ok(!JSON.stringify(m.view(1)).includes(`"${m.state().hands[1].cards[0]}"`));
   m.act(1, { type: 'punta', amount: 1 }); m.act(2, { type: 'punta', amount: 1 });
@@ -339,8 +355,11 @@ test('sette e mezzo: variante «la matta da sola vale mezzo» e varianti sconosc
   assert.equal(game.view(s, 1).players[1].total, 0.5);
   s = rigged({ hidden: ['B5', MATTA, 'S6'], stock: ['C1'] });
   assert.equal(game.view(s, 1).players[1].total, 7);
-  assert.throws(() => resolveOptions(game, { gettoni: 75 }), RuleError);
+  assert.throws(() => resolveOptions(game, { monete: 75 }), RuleError);
   assert.throws(() => resolveOptions(game, { tripla: true }), RuleError);
+  assert.deepEqual(Object.keys(game.options), ['monete', 'mani', 'pari', 'reale', 'mattaDaSola'], 'solo le varianti utili con la posta fissa');
+  for (const k of ['posta', 'puntataMassima', 'puntata']) assert.throws(() => createMatch(game, { seats: 3, seed: SEED, options: { [k]: 'libera' } }), RuleError, `${k} non si può scegliere`);
+  assert.deepEqual(resolveOptions(game, {}), { monete: 20, mani: 10, pari: 'vince il banco', reale: 'sette e figura', mattaDaSola: 'da 1 a 7' });
 });
 
 test('sette e mezzo: mazzo finito, non si può più chiedere carta', () => {
@@ -354,10 +373,10 @@ test('sette e mezzo: partite complete casuali da 2 a 12 giocatori, i gettoni si 
   for (let n = 2; n <= 12; n++) for (let k = 0; k < 6; k++){
     const seed = seedOf(n * 100 + k);
     const rng = createRng(seed);
-    const options = { gettoni: [50, 100, 200][k % 3], puntataMassima: [5, 10, 20, 50][k % 4], mani: k === 5 ? 0 : 10,
-      pari: k % 2 ? 'puntata restituita' : 'vince il banco' };
-    const m = createMatch(game, { seats: n, seed, options });
-    const total = n * options.gettoni;
+    const options = { monete: [10, 20, 50][k % 3], mani: k === 5 ? 0 : 10, pari: k % 2 ? 'nessuno paga' : 'vince il banco' };
+    // metà con la posta fissa (come si gioca), metà con la posta libera (parametro interno)
+    const m = k % 2 ? direct({ seats: n, seed, options: { ...options, posta: 'libera', puntataMassima: [5, 10, 20, 50][k % 4] } }) : createMatch(game, { seats: n, seed, options });
+    const total = n * options.monete;
     let steps = 0;
     const r = playOut(m, (legal) => {
       // «finché si vuole»: si chiude dopo un po', altrimenti le mosse a caso possono durare a lungo
@@ -369,6 +388,7 @@ test('sette e mezzo: partite complete casuali da 2 a 12 giocatori, i gettoni si 
       assert.equal(sum(s.chips), total, 'la somma dei gettoni non cambia mai');
       assert.ok(s.chips.every((c) => Number.isInteger(c) && c >= 0), 'nessuno va sotto zero');
       assert.equal(sum(s.deltas), 0);
+      if (k % 2 === 0){ assert.notEqual(s.phase, 'puntate'); assert.ok(s.bets.every((b) => b == null || b === 1), 'posta fissa: sempre 1'); assert.ok(seatsOf(mm).every((i) => mm.legal(i).every((a) => a.type !== 'punta'))); }
       if (s.phase !== 'over') assert.equal(new Set([...s.stock, ...s.hands.flatMap((h) => (h ? h.cards : []))]).size, s.stock.length + s.hands.reduce((t, h) => t + (h ? h.cards.length : 0), 0), 'nessuna carta doppia');
     } });
     assert.equal(sum(r.chips), total);
@@ -406,7 +426,15 @@ test('sette e mezzo: il computer fa solo mosse valide, usa solo la vista e non c
       assert.notEqual(a.type, 'chiudi');
       return a;
     }, { seatPick: () => m.status().turn });          // come fa il tavolo: gioca il posto indicato da status().turn
-    assert.equal(sum(r.chips), n * 100);
+    assert.equal(sum(r.chips), n * 20);
+    // posta libera (interna): il computer punta solo valori validi
+    const f = direct({ seats: n, seed, options: LIBERA });
+    playOut(f, (legal, seat) => {
+      const a = chooseMove(f.view(seat), legal, { level, rnd: rng.next });
+      assert.ok(legal.some((x) => JSON.stringify(x) === JSON.stringify(a)), `mossa non valida: ${JSON.stringify(a)}`);
+      return a;
+    }, { seatPick: () => f.status().turn });
+    assert.equal(sum(f.state().chips), n * 100);
   }
   assert.equal(chooseMove({}, []), null);
   assert.equal(chooseMove({}, [{ type: 'chiudi' }]), null, 'il capotavola-computer non chiude');
@@ -423,36 +451,105 @@ test('sette e mezzo: il computer sta a 7, chiede carta a 2, da banco chiede se p
   assert.equal(chooseMove(bank, legal).type, 'carta', 'il giocatore ha almeno 7 e mezzo scoperto');
 });
 
-test('sette e mezzo: interfaccia, azioni dei pulsanti e testi', () => {
-  const members = [0, 1, 2].map((seat) => ({ id: `g${seat}`, name: ['Ada', 'Pino', '<b>Lella'][seat], seat, bot: null }));
-  const stFor = (m, seat) => ({ table: { members, options: m.options, game: 'sette-e-mezzo' }, me: seat == null ? null : { seat, id: `g${seat}` },
-    view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() });
-  const m = createMatch(game, { seats: 3, seed: SEED, options: { mani: 10 } });
-  assert.deepEqual(ui.act(stFor(m, 1), 'punta:5'), { type: 'punta', amount: 5 });
-  assert.equal(ui.act(stFor(m, 1), 'punta:3'), null);
-  assert.equal(ui.act(stFor(m, 1), 'carta'), null, 'non è una mossa valida adesso');
-  assert.equal(ui.act(stFor(m, 0), 'punta:5'), null, 'il banco non punta');
-  assert.match(ui.hand(stFor(m, 1)), /data-act="punta:10"/);
-  assert.ok(ui.table(stFor(m, null)).includes('&lt;b&gt;Lella') && !ui.table(stFor(m, null)).includes('<b>Lella'), 'i nomi sono protetti');
-  const hidden = m.state().hands.map((h) => h.cards[0]);
-  for (const c of hidden) assert.ok(!ui.table(stFor(m, null)).includes(`data-card="${c}"`), 'la TV non disegna carte coperte');
-  assert.ok(ui.hand(stFor(m, 1)).includes(`data-card="${hidden[1]}"`), 'il telefono mostra la propria carta');
-  assert.deepEqual(ui.tap(), { sel: null });
-  assert.equal(pointsText(0.5), 'mezzo'); assert.equal(pointsText(7.5), '7 e mezzo'); assert.equal(pointsText(4), '4');
+test('sette e mezzo: posta fissa, una moneta a mano: semplice, doppio, banco che passa, chi finisce le monete', () => {
+  // banco 5; posto 1 fa il reale (7 + figura), posto 2 sta a 6, posto 3 sballa
+  let s = rigged({ seats: 4, fixed: true, hidden: ['B5', 'C7', 'S6', 'B4'], stock: ['C9', 'S5', 'B1'] });
+  assert.equal(s.phase, 'giro');
+  assert.throws(() => game.apply(s, 1, { type: 'punta', amount: 1 }), RuleError, 'con la posta fissa non si punta');
+  s = run(s, [[1, 'carta'], [2, 'sto'], [3, 'carta']]);
+  assert.deepEqual(s.chips, [21, 20, 20, 19], 'chi sballa lascia subito la sua moneta');
+  s = run(s, [[0, 'sto']]);
+  assert.deepEqual(s.summary.esiti, [null, 'doppio', 'vince', 'sballato']);
+  assert.deepEqual(s.chips, [18, 22, 21, 19], 'reale: 2 monete; chi vince: 1');
+  assert.equal(s.summary.passa, 1);
+  s = game.apply(s, 0, { type: 'avanti' });
+  assert.equal(s.banco, 1);
+  assert.equal(s.phase, 'giro', 'la mano nuova comincia subito dal giro');
+  assert.equal(s.turn, 2);
+  assert.deepEqual(s.bets, [1, null, 1, 1]);
 
+  // l'ultima moneta: chi la perde esce dal giro; la partita continua finché due ne hanno
+  s = rigged({ seats: 3, fixed: true, hidden: ['B7', 'C5', 'S6'], stock: ['C1'] });
+  s.chips = [30, 1, 29];
+  s = run(s, [[1, 'sto'], [2, 'sto'], [0, 'sto']]);
+  assert.deepEqual(s.chips, [32, 0, 28]);
+  s = game.apply(s, 0, { type: 'avanti' });
+  assert.equal(s.hands[1], null);
+  assert.deepEqual(s.order, [2]);
+  assert.equal(game.view(s, 1).players[1].state, 'fuori');
+  assert.equal(game.status(s).over, false);
+});
+
+test('sette e mezzo: posta fissa, fine dopo N mani e classifica per monete', () => {
+  for (const mani of [10, 20]){
+    const m = createMatch(game, { seats: 5, seed: seedOf(mani), options: { mani } });
+    let deals = 1;
+    const r = playOut(m, (legal) => { const a = legal.find((x) => x.type === 'avanti'); if (a && !m.view(null).last) deals++; return a || legal.find((x) => x.type === 'sto'); },
+      { each(mm){ assert.ok(mm.state().hand <= mani); } });
+    assert.equal(deals, mani, 'si giocano tutte le mani');
+    assert.equal(r.hands, mani);
+    assert.equal(sum(r.chips), 100);
+    for (let i = 1; i < r.ranking.length; i++) assert.ok(r.chips[r.ranking[i - 1]] >= r.chips[r.ranking[i]], 'classifica in ordine di monete');
+  }
+});
+
+const members = [0, 1, 2].map((seat) => ({ id: `g${seat}`, name: ['Ada', 'Pino', '<b>Lella'][seat], seat, bot: null }));
+const stFor = (m, seat) => ({ table: { members, options: m.options, game: 'sette-e-mezzo' }, me: seat == null ? null : { seat, id: `g${seat}` },
+  view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() });
+/** Gioca tutta la partita raccogliendo ciò che disegnano TV e telefoni, e controlla i nomi dei pulsanti. */
+function drawAll(m){
   const html = [];
+  const snap = (mm) => { for (const seat of [null, 0, 1, 2]){ const st = stFor(mm, seat); html.push(ui.table(st), mm.status().over ? ui.result(st) : ui.hand(st)); } };
+  snap(m);
   playOut(m, (legal) => legal.find((a) => a.type === 'avanti') || legal[0], { each(mm){
-    for (const seat of [null, 0, 1, 2]){
-      const st = stFor(mm, seat);
-      html.push(ui.table(st));
-      if (mm.status().over) html.push(ui.result(st)); else html.push(ui.hand(st));
-    }
+    snap(mm);
     const st = stFor(mm, mm.status().turn ?? 0);
     for (const a of st.legal) assert.deepEqual(ui.act(st, a.type === 'punta' ? `punta:${a.amount}` : a.type), a);
   } });
   const all = html.join('\n');
   assert.ok(!/undefined|NaN|\[object/.test(all), 'testi incompleti');
-  assert.ok(!/denaro|soldi|euro|scommess|vincita/i.test(all), 'solo gettoni e puntate');
+  assert.ok(!/denaro|soldi|euro|scommess|vincita|azzardo|getton/i.test(all), 'solo monete virtuali');
+  return all;
+}
+
+test('sette e mezzo: interfaccia con la posta fissa: monete, nessuna puntata, pulsanti', () => {
+  const m = createMatch(game, { seats: 3, seed: SEED, options: { mani: 10 } });
+  assert.equal(m.view(null).posta, 'fissa');
+  assert.equal(ui.act(stFor(m, 1), 'punta:1'), null, 'non esiste la mossa di puntata');
+  assert.deepEqual(ui.act(stFor(m, 1), 'carta'), { type: 'carta' });
+  assert.equal(ui.act(stFor(m, 2), 'carta'), null, 'non è il suo turno');
+  assert.ok(ui.table(stFor(m, null)).includes('&lt;b&gt;Lella') && !ui.table(stFor(m, null)).includes('<b>Lella'), 'i nomi sono protetti');
+  const hidden = m.state().hands.map((h) => h.cards[0]);
+  for (const c of hidden) assert.ok(!ui.table(stFor(m, null)).includes(`data-card="${c}"`), 'la TV non disegna carte coperte');
+  assert.ok(ui.hand(stFor(m, 1)).includes(`data-card="${hidden[1]}"`), 'il telefono mostra la propria carta');
+  assert.match(ui.table(stFor(m, null)), /Monete virtuali, senza alcun valore/);
+  assert.deepEqual(ui.tap(), { sel: null });
+  assert.equal(pointsText(0.5), 'mezzo'); assert.equal(pointsText(7.5), '7 e mezzo'); assert.equal(pointsText(4), '4');
+  const all = drawAll(m);
+  const text = all.replace(/<[^>]*>/g, ' ');
+  assert.ok(!/punt(a|o|i|ate|ata|are|ato)\b/i.test(text), `con la posta fissa non si parla di puntate: ${text.match(/.{30}punt.{20}/i)}`);
+  assert.ok(!/data-act="punta/.test(all), 'nessun pulsante di puntata');
   assert.match(all, /data-act="carta"/); assert.match(all, /data-act="sto"/); assert.match(all, /data-act="avanti"/);
+  assert.match(text, /1 moneta/); assert.match(text, /monete/);
   assert.deepEqual(ui.frames(null, stFor(m, null)).map((f) => f.ms), [0]);
+
+  // il reale: «paga doppio: 2 monete»
+  let s = rigged({ fixed: true, hidden: ['B6', 'C7', 'S6'], stock: ['C9', 'S1'] });
+  s = run(s, [[1, 'carta'], [2, 'sto'], [0, 'sto']]);
+  const fake = { seats: 3, options: s.options, view: (i) => game.view(s, i ?? null), legal: (i) => game.legal(s, i), status: () => game.status(s) };
+  assert.match(ui.table(stFor(fake, null)), /paga doppio: 2 monete/);
+  assert.match(ui.table(stFor(fake, null)), /perde 1 moneta/);
+  assert.match(ui.hand(stFor(fake, 1)), /paga doppio: prendi 2 monete e il banco passa a te/);
+  assert.match(ui.hand(stFor(fake, 2)), /perdi 1 moneta/);
+});
+
+test('sette e mezzo: interfaccia con la posta libera (interna): pulsanti di puntata', () => {
+  const m = direct({ seats: 3, options: LIBERA });
+  assert.equal(m.view(null).posta, 'libera');
+  assert.deepEqual(ui.act(stFor(m, 1), 'punta:5'), { type: 'punta', amount: 5 });
+  assert.equal(ui.act(stFor(m, 1), 'punta:3'), null);
+  assert.equal(ui.act(stFor(m, 1), 'carta'), null, 'non è una mossa valida adesso');
+  assert.equal(ui.act(stFor(m, 0), 'punta:5'), null, 'il banco non punta');
+  assert.match(ui.hand(stFor(m, 1)), /data-act="punta:10"/);
+  assert.match(drawAll(m), /data-act="punta:1"/);
 });

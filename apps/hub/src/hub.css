@@ -46,6 +46,33 @@ body[data-pagina="telefono"] .errore, .avviso-errore { background: var(--coppe);
 .seme.grande { width: 54%; height: auto; margin-top: 8%; }
 .carta.figura .seme.grande { width: 46%; margin-top: 0; }
 .carta-figura { position: absolute; bottom: 7%; left: 0; right: 0; text-align: center; font-size: calc(var(--cw) * .17); font-weight: 750; }
+/* mazzi a scelta: napoletano (disegno nostro) e francese */
+.carta.m-napoletano, .carta.m-francese { display: block; }
+.carta.m-napoletano { background: #FBF3DC; border-color: #2A1F14; color: #2A1F14; }
+.carta.m-napoletano::after { content: ""; position: absolute; top: 3.5%; right: 5.5%; bottom: 3.5%; left: 5.5%; border: max(1px, calc(var(--cw) * .012)) solid #C8362F; border-radius: calc(var(--cw) * .07); pointer-events: none; }
+.carta.m-napoletano .carta-angolo, .carta.m-francese .carta-angolo { top: 4.5%; left: 9%; font-size: calc(var(--cw) * .18); z-index: 1; }
+.carta.m-francese .carta-angolo { left: 6%; font-size: calc(var(--cw) * .2); }
+.carta-angolo.sotto { top: auto !important; left: auto !important; bottom: 4.5%; right: 9%; transform: rotate(180deg); }
+.carta.m-francese .carta-angolo.sotto { right: 6%; }
+.carta.m-francese.seme-D, .carta.m-francese.seme-C { color: #D62B2B; }
+.carta .semi { position: absolute; top: 15%; right: 14%; bottom: 15%; left: 14%; display: block; }
+.carta.m-francese .semi { left: 27%; right: 27%; top: 13%; bottom: 13%; }
+.carta .pip { position: absolute; width: 46%; transform: translate(-50%, -50%); display: block; line-height: 0; }
+.carta .pip .seme { width: 100%; height: auto; display: block; }
+.carta .semi.n1 .pip { width: 84%; } .carta .semi.n2 .pip, .carta .semi.n3 .pip { width: 50%; }
+.carta.m-francese .pip { width: 46%; } .carta.m-francese .semi.n1 .pip { width: 90%; }
+.carta.m-francese .semi.n2 .pip, .carta.m-francese .semi.n3 .pip { width: 52%; }
+.figura-disegno { position: absolute; top: 13%; left: 10%; width: 80%; height: 76%; }
+.carta .lettera { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; font-size: calc(var(--cw) * .5); font-weight: 800; line-height: 1; }
+.carta .lettera .seme { width: calc(var(--cw) * .34); height: auto; margin-top: calc(var(--cw) * .04); }
+.carta.mini-faccia .carta-angolo.sotto { display: none; }
+.mazzi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mazzo-scelta { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px 10px; background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-2); font: 700 1rem var(--testi); cursor: pointer; text-align: center; }
+.mazzo-scelta small { font-weight: 500; font-size: .78rem; line-height: 1.25; color: var(--grigio); }
+.mazzo-scelta.attivo { outline: 4px solid var(--inchiostro); outline-offset: 2px; background: #FFF6DA; }
+.mazzo-carte { display: flex; --cw: 40px; margin-bottom: 4px; } .mazzo-carte .carta { box-shadow: none; margin: 0 -3px; } .mazzo-carte .carta:nth-child(1) { transform: rotate(-7deg); } .mazzo-carte .carta:nth-child(3) { transform: rotate(7deg); }
+.salotto .mazzi-box { margin: 6px 0; } .salotto .mazzi-box summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+@media (min-width: 760px) { .mazzo-carte { --cw: 64px; } .scaffale .mazzi { max-width: 760px; } }
 .carta.dorso { background: var(--inchiostro); background-image: repeating-linear-gradient(45deg, rgba(255,197,61,.9) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(240,82,75,.8) 0 2px, transparent 2px 9px);
   border-color: var(--carta); box-shadow: inset 0 0 0 calc(var(--cw) * .06) var(--inchiostro), 0 calc(var(--cw) * .045) 0 rgba(0,0,0,.22); }
 .carta.mini { --cw: 22px; box-shadow: none; margin-right: -12px; }

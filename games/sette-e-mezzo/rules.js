@@ -4,8 +4,8 @@
 //
 // 40 carte; asso 1, dal 2 al 7 il loro numero, figure mezzo punto. La «matta» è il re di denari: vale mezzo oppure
 // un intero da 1 a 7, a scelta di chi la tiene (qui: sempre il valore più conveniente senza sballare).
-// Una carta coperta a testa, banco compreso. Ognuno punta, poi a turno (dal primo dopo il banco) chiede carta
-// (scoperta) o sta. Chi supera 7 e mezzo sballa, scopre le carte e il banco ritira subito la puntata; chi fa 7 e
+// Una carta coperta a testa, banco compreso. Ognuno mette la posta, poi a turno (dal primo dopo il banco) chiede carta
+// (scoperta) o sta. Chi supera 7 e mezzo sballa, scopre le carte e il banco ritira subito la posta; chi fa 7 e
 // mezzo scopre le carte e si ferma. Per ultimo il banco scopre la sua carta e gioca. Il banco che sballa paga tutti i
 // rimasti; altrimenti incassa da chi ha un punto pari o inferiore (a parità vince il banco) e paga alla pari chi ha
 // di più. Sette e mezzo «reale» (o legittimo, d'emblée): fatto con due carte, un sette e una figura (o con la matta).
@@ -13,12 +13,12 @@
 // il banco (allora vale la parità). Se lo fanno in più, il banco va al primo in ordine di gioco (pagat).
 //
 // DOVE LE FONTI DIFFERISCONO (scelta fatta → variante, se c'è):
-// - Quando si punta: pagat (regola base) prima di ricevere la carta; uso italiano corrente e richiesta di progetto
-//   dopo averla guardata (pagat lo riporta come regola brasiliana; Wikipedia è ambigua). Predefinito: dopo. Variante.
+// - Quando si punta (solo con la posta libera, vedi sotto): pagat (regola base) prima di ricevere la carta; uso
+//   italiano corrente dopo averla guardata. Parametro interno `puntata`, predefinito: dopo.
 // - Matta da sola: Wikipedia «da sola vale mezzo punto»; pagat non pone il limite. Predefinito: da 1 a 7. Variante.
 // - Reale: pagat un sette e una figura qualsiasi; Wikipedia dello stesso seme (o matta e figura). Variante.
 // - Banco con il reale: pagat incassa la posta semplice da chi ha pari o meno; Wikipedia incassa il doppio. Qui pagat
-//   (il doppio potrebbe superare i gettoni di chi paga). NON c'è la variante.
+//   (il doppio potrebbe superare le monete di chi paga). NON c'è la variante.
 // - Più reali: pagat banco al primo in ordine di gioco; Wikipedia a quello del seme più alto. Qui pagat.
 // - Wikipedia: il 7 e mezzo del banco con più carte batte il reale fatto con la matta. Qui no (pagat: il reale
 //   batte sempre il 7 e mezzo con più carte).
@@ -28,13 +28,19 @@
 //   banco che passa a mazzo finito, banco venduto, carte chieste coperte (Spagna).
 //
 // ADATTAMENTI DEL PROGETTO (non sono regole tradizionali, le fonti non ne parlano):
-// - La posta sono gettoni di gioco senza alcun valore. Ognuno parte con lo stesso numero di gettoni.
-// - Chi resta senza gettoni esce dal giro e guarda. Se resta senza il banco, il banco passa al primo dopo di lui che
-//   ne ha ancora. Il banco paga finché ha gettoni, in ordine di gioco: chi viene dopo può ricevere meno del dovuto
-//   («banco saltato»). Così i gettoni non vanno mai sotto zero e il totale non cambia mai.
+// - NESSUN GIOCO D'AZZARDO (decisione dell'utente del 03/12/2026: «non bisogna puntare al momento, ipotizza solo
+//   delle monete virtuali»). La posta è FISSA: ogni giocatore mette da solo 1 moneta virtuale a mano, non c'è la
+//   fase delle puntate e la mano comincia dal giro dei giocatori. Le monete non hanno alcun valore, non si comprano e
+//   non si vincono: servono solo a fare la classifica. Ognuno parte con lo stesso numero di monete.
+//   La posta libera (fase «puntate», mossa `punta`, da 1 al massimo) resta nel motore ma NON è tra le varianti che si
+//   possono scegliere: parametri interni `posta: 'libera'`, `puntataMassima`, `puntata`, passati solo dalle prove
+//   chiamando setup() direttamente (createMatch li rifiuta perché non sono in `options`).
+// - Chi resta senza monete esce dal giro e guarda. Se resta senza il banco, il banco passa al primo dopo di lui che
+//   ne ha ancora. Il banco paga finché ha monete, in ordine di gioco: chi viene dopo può ricevere meno del dovuto
+//   («banco saltato»). Così le monete non vanno mai sotto zero e il totale non cambia mai.
 // - Se il mazzo finisce durante una mano (raro, con molti giocatori) non si può più chiedere carta.
-// - La partita finisce dopo il numero di mani scelto, quando resta un solo giocatore con i gettoni, oppure quando
-//   il banco o il capotavola (posto 0) la chiudono dal riepilogo di una mano. Classifica per gettoni.
+// - La partita finisce dopo il numero di mani scelto, quando resta un solo giocatore con le monete, oppure quando
+//   il banco o il capotavola (posto 0) la chiudono dal riepilogo di una mano. Classifica per monete.
 // Posti in ordine di gioco (0, 1, 2…): dal vivo si gira in senso antiorario, cominciando alla destra del banco.
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
@@ -45,11 +51,14 @@ export const TARGET = 7.5;
 const ZERO_SEED = '0'.repeat(32);
 const BET_STEPS = [1, 2, 5, 10, 20, 50];
 const OPT = {
-  pariRimborso: 'puntata restituita',
+  pariRimborso: 'nessuno paga',
   stessoSeme: 'sette e figura dello stesso seme',
   prima: 'prima di vedere la carta',
   mattaMezzo: 'mezzo punto',
+  libera: 'libera',
 };
+const FIXED_STAKE = 1;
+const free = (s) => s.options.posta === OPT.libera;
 
 const plain = (card) => (rankOf(card) <= 7 ? rankOf(card) : 0.5);
 
@@ -77,7 +86,7 @@ const strength = (s, h) => (h.state === 'sballato' ? -1 : realeOf(s, h.cards) ? 
 const alive = (s) => s.chips.reduce((t, c) => t + (c > 0 ? 1 : 0), 0);
 const lastHand = (s) => (s.options.mani > 0 && s.hand >= s.options.mani) || alive(s) < 2;
 
-/** Puntate possibili: 1, 2, 5, 10… fino al massimo scelto e ai gettoni che si hanno (il tetto è sempre compreso). */
+/** Puntate possibili: 1, 2, 5, 10… fino al massimo scelto e alle monete che si hanno (il tetto è sempre compreso). */
 export function betChoices(max, chips){
   const cap = Math.min(max, chips);
   if (cap < 1) return [];
@@ -96,7 +105,10 @@ function deal(s){
   for (const p of [...s.order, s.banco]) s.hands[p] = { cards: [s.stock.shift()], state: 'gioca', shown: false };
   s.bets = Array(s.n).fill(null);
   s.deltas = Array(s.n).fill(0);
-  s.phase = 'puntate'; s.turn = null; s.summary = null;
+  s.summary = null;
+  if (free(s)){ s.phase = 'puntate'; s.turn = null; return; }
+  for (const p of s.order) s.bets[p] = FIXED_STAKE;                      // posta fissa: una moneta a testa, senza puntare
+  s.phase = 'giro'; s.turn = s.order[0];
 }
 
 function move(s, from, to, amount){
@@ -147,18 +159,16 @@ export default {
   players: { min: 2, max: 12 },
   rotateDeal: false,          // il primo banco è il posto 0 (il capotavola); poi passa secondo le regole
   options: {
-    gettoni: { default: 100, values: [50, 100, 200], label: 'Gettoni di gioco a testa (senza valore)' },
-    puntataMassima: { default: 10, values: [5, 10, 20, 50], label: 'Puntata massima (la minima è 1)' },
+    monete: { default: 20, values: [10, 20, 50], label: 'Monete virtuali a testa (senza alcun valore)' },
     mani: { default: 10, values: [10, 20, 0], label: 'Numero di mani (0 = finché si vuole: chiude il banco o il capotavola)' },
     pari: { default: 'vince il banco', values: ['vince il banco', OPT.pariRimborso], label: 'A parità con il banco' },
     reale: { default: 'sette e figura', values: ['sette e figura', OPT.stessoSeme], label: 'Sette e mezzo reale (due carte, pagato doppio)' },
     mattaDaSola: { default: 'da 1 a 7', values: ['da 1 a 7', OPT.mattaMezzo], label: 'La matta (re di denari) da sola vale' },
-    puntata: { default: 'dopo aver visto la carta', values: ['dopo aver visto la carta', OPT.prima], label: 'Si punta' },
   },
 
   setup({ seats, options, rng }){
     const s = { n: seats, options, phase: 'puntate', hand: 1, banco: 0, turn: null,
-      chips: Array(seats).fill(options.gettoni), rng: rng.state(),
+      chips: Array(seats).fill(options.monete), rng: rng.state(),
       stock: [], order: [], hands: [], bets: [], deltas: [], summary: null };
     deal(s);
     return s;
@@ -167,7 +177,7 @@ export default {
   legal(s, seat){
     if (s.phase === 'puntate'){
       if (!s.order.includes(seat) || s.bets[seat] != null) return [];
-      return betChoices(s.options.puntataMassima, s.chips[seat]).map((amount) => ({ type: 'punta', amount }));
+      return betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).map((amount) => ({ type: 'punta', amount }));
     }
     if (s.phase === 'giro' || s.phase === 'banco'){
       if (s.turn !== seat) return [];
@@ -190,7 +200,7 @@ export default {
       if (s.phase !== 'puntate') throw new RuleError('non è il momento di puntare', 'turno');
       if (!s.order.includes(seat)) throw new RuleError('in questa mano non punti', 'turno');
       if (s.bets[seat] != null) throw new RuleError('hai già puntato');
-      if (!betChoices(s.options.puntataMassima, s.chips[seat]).includes(action.amount)) throw new RuleError('puntata non prevista');
+      if (!betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).includes(action.amount)) throw new RuleError('puntata non prevista');
       s.bets[seat] = action.amount;
       if (s.order.every((p) => s.bets[p] != null)){ s.phase = 'giro'; s.turn = s.order[0]; }
       return s;
@@ -218,7 +228,7 @@ export default {
       if (type === 'chiudi' && seat !== s.banco && seat !== 0) throw new RuleError('chiude il banco o il capotavola', 'turno');
       if (type === 'chiudi' || lastHand(s)){ s.phase = 'over'; s.turn = null; return s; }
       let b = s.summary.passa ?? s.banco;
-      while (s.chips[b] <= 0) b = (b + 1) % s.n;                        // banco senza gettoni: passa al primo che ne ha
+      while (s.chips[b] <= 0) b = (b + 1) % s.n;                        // banco senza monete: passa al primo che ne ha
       s.banco = b; s.hand++;
       deal(s);
       return s;
@@ -240,7 +250,7 @@ export default {
         reale: see && realeOf(s, h.cards) };
     });
     const v = {
-      phase: s.phase, seats: s.n, hand: s.hand, hands: s.options.mani, last: lastHand(s),
+      phase: s.phase, posta: free(s) ? 'libera' : 'fissa', seats: s.n, hand: s.hand, hands: s.options.mani, last: lastHand(s),
       banco: s.banco, turn: s.turn, order: s.order,
       chips: s.chips, bets: s.bets, deltas: s.deltas,
       waiting: s.phase === 'puntate' ? s.order.filter((p) => s.bets[p] == null) : [],

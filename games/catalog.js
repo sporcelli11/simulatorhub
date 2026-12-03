@@ -16,7 +16,7 @@ export const CATALOG = Object.freeze([
   { id: 'tombola', name: 'Tombola', cats: ['feste'], players: 'da 2 a 30', minutes: 20, seme: 'D', stato: 'gioca', computer: false,
     blurb: 'Il tabellone sulla TV, le cartelle sul telefono. Ambo, terno, quaterna, cinquina e tombola.' },
   { id: 'scopa', name: 'Scopa', cats: ['carte', 'feste'], players: '2, 3 o 4', minutes: 15, seme: 'D', stato: 'gioca', computer: true, blurb: 'Prendi le carte dal tavolo. Sette bello, primiera, denari e scope.' },
-  { id: 'sette-e-mezzo', name: 'Sette e mezzo', cats: ['feste', 'carte'], players: 'da 2 a 12', minutes: 15, seme: 'C', stato: 'presto', computer: true, blurb: 'Avvicinati a sette e mezzo senza sballare. Si punta con gettoni di gioco, senza valore.' },
+  { id: 'sette-e-mezzo', name: 'Sette e mezzo', cats: ['feste', 'carte'], players: 'da 2 a 12', minutes: 15, seme: 'C', stato: 'gioca', computer: true, blurb: 'Avvicinati a sette e mezzo senza sballare. Niente puntate: una moneta virtuale a mano, senza alcun valore.' },
   { id: 'mercante-in-fiera', name: 'Mercante in fiera', cats: ['feste'], players: 'da 3 a 30', minutes: 30, seme: 'D', stato: 'presto', blurb: 'Compra, vendi e spera: alla fine vincono solo poche carte.' },
   { id: 'scopone', name: 'Scopone', cats: ['carte'], players: '4 in coppia', minutes: 25, seme: 'S', stato: 'presto', blurb: 'La scopa dei maestri: tutte le carte in mano dall’inizio.' },
   { id: 'tressette', name: 'Tressette', cats: ['carte'], players: '4 in coppia', minutes: 25, seme: 'S', stato: 'presto', blurb: 'Si risponde al seme e si dichiara: busso, striscio, volo.' },

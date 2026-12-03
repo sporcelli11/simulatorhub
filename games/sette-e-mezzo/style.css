@@ -6,7 +6,7 @@
   border: 3px solid var(--denari); border-radius: var(--r-2); background: var(--panno-2); text-align: center; }
 .sm-etichetta { font: 800 .8em var(--titoli); text-transform: uppercase; letter-spacing: .08em; background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 1px 12px; }
 .sm-nome { font: 750 1.05em var(--titoli); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sm-gettoni, .sm-puntata { font-size: .85em; }
+.sm-monete, .sm-puntata { font-size: .85em; }
 .sm-puntata { font-weight: 700; color: var(--denari); min-height: 1.3em; }
 .sm-stato { font-size: .9em; font-weight: 700; min-height: 1.3em; }
 .sm-carte { display: flex; justify-content: center; min-height: calc(var(--cw) * 1.6); padding-left: calc(var(--cw) * .45); }
@@ -64,5 +64,5 @@
 .sm-puntate { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .sm-btn-punta { min-width: 72px; min-height: 64px; font-size: 1.4rem; }
 .sm-btn-chiudi { width: 100%; margin-top: 10px; }
-.sm-miei-gettoni { text-align: center; margin: 10px 0 0; font-size: .95rem; }
+.sm-mie-monete { text-align: center; margin: 10px 0 0; font-size: .95rem; }
 .sm-fine-nota { font-size: .9em; margin: 0 0 .6em; }

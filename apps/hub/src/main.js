@@ -12,7 +12,7 @@ import scopaUI from '../../../games/scopa/ui.js';
 import '../../../games/scopa/style.css';
 import setteEMezzoUI from '../../../games/sette-e-mezzo/ui.js';
 import '../../../games/sette-e-mezzo/style.css';
-import { installCardSymbols, cardHTML, esc } from './cards.js';
+import { installCardSymbols, cardHTML, esc, setDeck, deckPickerHTML } from './cards.js';
 import { connectTable, createTableOnline, savedName } from './net.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI };
@@ -78,6 +78,7 @@ function home(){
       </div>
     </section>
     <section class="scaffale" aria-labelledby="cat-ora"><h2 id="cat-ora">Si gioca adesso</h2><div class="scaffale-giochi">${ready.map(tile).join('')}</div></section>
+    <section class="scaffale" aria-labelledby="cat-mazzo"><h2 id="cat-mazzo">Il tuo mazzo</h2><p class="sotto">Ognuno vede le carte come preferisce, sul proprio schermo. Si può cambiare quando si vuole.</p>${deckPickerHTML()}</section>
     ${rows}
     <footer class="piede"><p>Tavolata è in costruzione: ogni settimana arrivano giochi nuovi. Nessun denaro, nessun premio: si gioca per il gusto di giocare.</p>
     <p><a href="/screen/">Archivio: i vecchi giochi di movimento</a></p></footer>
@@ -224,6 +225,7 @@ function lobby(r, st, g){
     <h1>${g ? g.name : capo ? 'Scegli il gioco' : 'Tra poco si gioca'}</h1>
     ${capo ? pick : `<p>${g ? `Il capotavola ha scelto ${g.name}.` : 'Il capotavola sta scegliendo il gioco.'}</p>`}
     ${opts ? `<details class="varianti"><summary>Varianti delle regole</summary>${opts}</details>` : ''}
+    <details class="varianti mazzi-box"><summary>Il tuo mazzo di carte</summary>${deckPickerHTML()}</details>
     <h2>Al tavolo (${n})</h2><ul class="membri">${memberList(st)}</ul>
     ${capo && g && GAMES[g.id].bot ? '<button class="btn chiaro" type="button" data-act="bot">Aggiungi il computer</button>' : ''}
     ${capo ? `<button class="btn grande" type="button" data-act="via" ${ok ? '' : 'disabled'}>Dai il via</button>${g && !ok ? `<p class="nota">A ${g.name} si gioca in ${need}: ora siete ${n}.</p>` : ''}` : ''}
@@ -243,6 +245,14 @@ app.addEventListener('click', (e) => {
     sel = res.sel;
     if (res.action){ conn.send({ t: 'mossa', action: res.action }); navigator.vibrate?.(15); }
     return render();
+  }
+  const mz = e.target.closest('[data-mazzo]');
+  if (mz){
+    const open = !!mz.closest('details[open]');
+    setDeck(mz.dataset.mazzo); screenKey = '';
+    if (route().page === 'home') home(); else render();
+    if (open) document.querySelector('.mazzi-box')?.setAttribute('open', '');
+    return;
   }
   const a = e.target.closest('[data-act]');
   if (!a) return;

@@ -28,7 +28,7 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
   const bets = legal.filter((a) => a.type === 'punta').sort((a, b) => a.amount - b.amount);
   if (bets.length){
     if (level === 'facile') return bets[Math.floor(rnd() * bets.length)];
-    const prudent = bets.filter((a) => a.amount <= Math.max(1, view.chips[view.seat] / 5));   // mai più di un quinto dei gettoni
+    const prudent = bets.filter((a) => a.amount <= Math.max(1, view.chips[view.seat] / 5));   // mai più di un quinto delle monete
     const list = prudent.length ? prudent : [bets[0]];
     const q = Math.min(1, Math.max(0, promise(me.cards[0]) + (rnd() - 0.5) * 0.2));
     return list[Math.min(list.length - 1, Math.floor(q * list.length))];
