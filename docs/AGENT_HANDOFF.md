@@ -52,7 +52,9 @@ della piattaforma online.
   `hub-tocchi` verde, `hub-gesti` verde, `hub-giochi` verde (11 giochi), `hub-partita` **840 controlli verdi, 0 rossi**.
 - `hub-gesti-giochi` (partita intera solo trascinando e solo toccando per gioco): Briscola, Tressette, Rubamazzo verdi;
   la prima corsa si è interrotta durante la Scopa perché il browser si è chiuso (nessun controllo fallito, «Target page,
-  context or browser has been closed»); seconda corsa su Scopa, Scopone, Sette e mezzo, Cucù, Mercante: ESITO_GESTI.
+  context or browser has been closed»); seconda corsa su Scopa, Scopone, Sette e mezzo, Cucù, Mercante: **verdi** («OK: gesti nei giochi»). Quindi tutti gli 8 giochi con i gesti
+  passano una partita intera solo trascinando e una solo toccando (telefono 412 px; a 360 px provati solo Scopa e
+  Scopone, sul ramo `pl-b`).
 - **Non verificato**: telefoni veri (Android), **iPhone e Safari (DA VERIFICARE SU IPHONE**: trascinamento,
   scorrimento della pagina, clic sintetico), vibrazione, soglia del lancio con dita vere, TV vere, Chromecast vero,
   telecomando, più di due persone vere, rete di casa.
