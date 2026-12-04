@@ -57,6 +57,45 @@ test('server di sviluppo: TV e due telefoni giocano una briscola intera; ognuno 
   } finally { await srv.close(); }
 });
 
+test('server di sviluppo: le carte le ridà il capotavola; se chiude il telefono, il primo collegato', async () => {
+  const srv = await startDevServer({ port: 0 });
+  try {
+    const { code } = await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json();
+    const wsUrl = `${srv.url.replace('http', 'ws')}/api/tavoli/${code}/ws?role=p`;
+    const a = client(wsUrl, srv.url); await a.open();
+    const b = client(wsUrl, srv.url); await b.open();
+    a.send({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) });
+    await a.until((m) => m.me?.name === 'Anna');
+    b.send({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) });
+    await a.until((m) => m.table?.members.length === 2);
+    a.send({ t: 'gioco', game: 'scopa' }); a.send({ t: 'via' });
+    await b.until((m) => m.table?.phase === 'partita' && m.view);
+    let guard = 0;
+    for (;;){
+      const sa = a.got.findLast((m) => m.t === 'stato'), sb = b.got.findLast((m) => m.t === 'stato');
+      if (sa.view.phase === 'smazzata' && sb.view.phase === 'smazzata') break;
+      const [who, s] = sa.legal.length ? [a, sa] : [b, sb];
+      if (!s.legal.length || s.view.phase === 'smazzata'){ await new Promise((ok) => setTimeout(ok, 5)); assert.ok(++guard < 2000); continue; }
+      const n = who.got.length;
+      who.send({ t: 'mossa', action: s.legal[0] });
+      await who.until(() => who.got.length > n);
+      assert.ok(++guard < 2000);
+    }
+    assert.deepEqual(a.got.findLast((m) => m.t === 'stato').legal, [{ type: 'avanti' }], 'Anna, capotavola collegata, ridà le carte');
+    assert.deepEqual(b.got.findLast((m) => m.t === 'stato').legal, [], 'Bruno no');
+    b.send({ t: 'mossa', action: { type: 'avanti' } });
+    assert.equal((await b.until((m) => m.t === 'errore')).msg, 'Le carte le dà Anna.');
+    const n = b.got.length;
+    a.ws.close();                                              // Anna chiude il telefono
+    const now = await b.until((m, i) => m.t === 'stato' && b.got.indexOf(m) >= n);
+    assert.deepEqual(now.legal, [{ type: 'avanti' }], 'ora le carte le dà Bruno, il primo collegato');
+    assert.equal(now.table.members.find((m) => m.name === 'Anna').capo, true, 'prima dei 60 s il capotavola resta Anna');
+    b.send({ t: 'mossa', action: { type: 'avanti' } });
+    await b.until((m) => m.t === 'stato' && m.view?.phase === 'play');
+    b.ws.terminate();
+  } finally { await srv.close(); }
+});
+
 class FakeWS {
   constructor(){ this.sent = []; this.closed = null; this.att = null; }
   send(t){ if (this.closed) throw new Error('chiuso'); this.sent.push(t.startsWith('{') ? JSON.parse(t) : t); }

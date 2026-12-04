@@ -252,6 +252,22 @@ servizio) e i due ospiti.
 - **Verifiche**: `npm test` 447 verdi, 1 da fare (C9), 0 rosse (11,1 s).
 - **Non verificato**: le fonti non le ho rilette io; riporto la lettura di 02 con il suo marchio.
 
+### Verifiche finali
+
+- Ripresa dopo il riavvio del container: alla ripartenza `git status` era pulito (solo `node_modules`, il collegamento
+  simbolico, fuori dai commit) e `npm test` dava 433 su 433 (12,8 s).
+- Prova in più per il server di sviluppo, con WebSocket veri (`test/table/hosts.test.mjs`): Scopa fino alla fine della
+  mano; Anna (capotavola collegata) ha «avanti», Bruno no e se lo manda riceve «Le carte le dà Anna.»; Anna chiude il
+  telefono: Bruno riceve subito uno stato con «avanti» e ridà le carte; prima dei 60 s il capotavola resta Anna.
+  Così il passaggio di `online` dal server a `handle` e `stateFor` è provato davvero (0,13 s).
+- `npm test`: 448 verdi, 1 da fare (C9, Burraco), 0 rosse, in 12,7 s (base 421 in 10,3 s; la macchina era carica,
+  con due agenti che usavano Chromium).
+- `npx vite build` nel worktree: riuscita.
+- `node tools/e2e/hub-giochi.mjs`: **11 su 11** («OK: 11 giochi provati nel browser», 5 min 27 s sotto carico).
+- `node tools/e2e/hub-tavolo.mjs`: **verde** («OK: Gaming Hub, prova nel browser superata», 2 min).
+- Le schermate rigenerate in `tools/e2e/out/` sono state rimesse com'erano (`git checkout`), come chiede il brief.
+- Nessun processo del browser lasciato aperto dal mio worktree (quelli che restavano erano di PL-A e PL-B).
+
 ## Richieste agli altri pacchetti
 
 1. **PL-A (`main.js`, passo A8)**: con PL-C, `ciao` in fase `fine` riesce. Chi arriva a partita finita ha `st.me`
@@ -299,4 +315,7 @@ servizio) e i due ospiti.
 | C-4 | fatto e verificato (C6, prove «le carte le ridà il capotavola…» e Sette e mezzo in `test/table/table.test.mjs`) |
 | C-5 | fatto e verificato (C7, prove «il capotavola scollegato da più di 60 s…» e Durable Object con l'allarme) |
 | C-6 | fatto e verificato (C8, `test/games/vincolo.test.mjs`; le prove esistenti sulle carte altrui sono verdi) |
-| C-7 | non ancora fatto |
+| C-7 | fatto e verificato: `npm test` 448 verdi e 1 da fare (il Burraco di C9, che non è un criterio di C-7); `hub-giochi` 11 su 11 e `hub-tavolo` verdi nel worktree |
+
+Fuori dai criteri, ma chiesto in C9: «bravo» batte «facile» nel 55% regge per Briscola (64%) e Scopa (76,5%), **non**
+per il Burraco (53,5% su 600 mani, 48% su 200 partite a 505). Vedi C9 e le domande per il supervisore.
