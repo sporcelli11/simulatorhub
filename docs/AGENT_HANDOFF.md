@@ -276,3 +276,13 @@ fuori dal repository (il repository è pubblico).
   Natale solo decorazione), mappa e percorsi approvati, guscio della partita, default delle regole, tre pacchetti di
   lavoro paralleli (PL-A hub, PL-B partita, PL-C regole e tavolo) con contratti fissi, mappa dei file, criteri di
   accettazione e lista di controllo finale. Tre decisioni restano all'utente (§11.2). Nessun codice cambiato.
+- Passo 10 (Fase 3, in corso): passo 0 sul ramo locale `redesign/base` (`965d553`, non pubblicato): `tokens.css`
+  (blocchi 1-11 di 05 §4.2, importato per primo), `componenti.css` (classi non ancora usate, importato per ultimo),
+  `tv-salotto.js` (TV in attesa fuori da `tv.js`), `ICON.altro` e `ICON.regole`, `html[data-schermo]`,
+  `tools/e2e/lib/misure.mjs` (`pageAudit`, `problemi`). Nessun cambio visibile: stessi pixel su 8 pagine del menu e
+  stessi stili calcolati su salotto, TV e partita; 421 prove, `e2e:hub` e `e2e:giochi` 11/11 verdi. Poi tre agenti in
+  worktree separati (`redesign/pl-a` hub, `pl-b` partita, `pl-c` regole e tavolo), senza push fino all'unione
+  (ordine C, A, B). Un riavvio del container li ha interrotti una volta: PL-C aveva già committato i P0 (Burraco
+  semipulito, chi arriva tardi, testi delle opzioni, messaggi d'errore), PL-A e PL-B avevano lavoro su disco; ripresi.
+  Pagina privata del benchmark con le schermate dei concorrenti (fuori dal repository): artifact «Benchmark di
+  Tavolata».
