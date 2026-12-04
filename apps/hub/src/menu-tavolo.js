@@ -95,7 +95,6 @@ export function chiediNome(nome = ''){
   d.innerHTML = `${chiudiX}<h2 id="foglio-nome-titolo">Il tuo nome</h2>
     <form class="modulo-nome" data-form="rinomina" novalidate>
       <label class="campo"><span>Come ti chiami?</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(nome)}"></label>
-      <p class="nota">Lo vedono tutti al tavolo. Resta ricordato su questo telefono.</p>
       <button class="btn" type="submit">Salva</button>
       <p class="errore" role="alert" hidden></p></form>`;
   apri(d);
@@ -111,7 +110,7 @@ export function scegliModo(id){
   const d = finestra('foglio-modi', 'foglio-modi');
   d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">Come giocate a ${esc(g.name)}?</h2>
     <div class="modi-scelta">${MODI.map((m) => (m.id === 'computer' && !g.computer
-    ? `<p class="modo-nota">Qui il computer non gioca: servono almeno ${minimo} persone.</p>`
+    ? `<p class="modo-nota">Senza computer: da ${minimo} persone</p>`
     : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}">${ICON[m.icon]}<b>${m.nome}</b><span>${m.serve}</span></button>`)).join('')}</div>`;
   apri(d);
 }

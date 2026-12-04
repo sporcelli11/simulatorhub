@@ -226,3 +226,14 @@ File: `apps/hub/src/main.js`, `apps/hub/src/menu.js`, `apps/hub/src/menu-tavolo.
   gioca (3 tocchi dall'Inizio); foglio dei modi da un link; Tombola senza «Da solo»; modo telefoni senza passo TV.
 - Non verificato: telefoni veri e TV (L2); iPhone («DA VERIFICARE SU IPHONE»). `hub-tavolo`, `hub-giochi` e
   `hub-trasmissione` partono ancora dai percorsi vecchi: si aggiornano al passo A2-6.
+
+### Indicazione del coordinamento (04/12): veste grafica in arrivo, qui logica e dati
+
+All'utente la veste di oggi non piace ancora (troppo testo, poche icone, poco «gioco», tutto stretto): il coordinamento
+prepara una direzione visiva nuova. Fino alla scelta i passi A2 restano sulla logica e sui dati: etichette corte (1-3
+parole), niente paragrafi di spiegazione nuovi (al massimo dietro «?»), niente rifiniture di CSS oltre a ciò che serve
+alle prove, nomi delle classi e `data-act` stabili (la veste nuova ci si appoggia sopra).
+
+- Subito dopo A2-2: tolte le due note sotto «Apri il tavolo» e la nota del foglio del nome; «Qui il computer non
+  gioca: servono almeno N persone» diventa «Senza computer: da N persone», «Gioca con altre persone» diventa «Gioca con
+  altri». `npm test` 467 (466 verdi, 1 «todo»).

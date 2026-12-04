@@ -131,7 +131,7 @@ test('contro il computer: la scelta di partenza ha i posti del catalogo e il liv
   assert.match(html, /data-form="computer"/);
   assert.match(html, /data-act="livello"/);
   assert.equal(sceltaComputer('tombola'), null, 'senza computer non c\'è preparazione');
-  assert.match(menuScreen({ view: 'computer', id: 'tombola' }).html, /Qui il computer non gioca/);
+  assert.match(menuScreen({ view: 'computer', id: 'tombola' }).html, /Senza computer: da 2 persone/);
 });
 
 // la scheda (08 S8, S9, S16): un'azione sola che segue il modo; il nome si chiede una volta
@@ -161,7 +161,7 @@ test('scheda in modo computer (08 S9): il riquadro dentro la scheda; senza compu
   const riquadro = (h) => h.slice(h.indexOf('<aside'), h.indexOf('</aside>'));
   assert.equal(riquadro(menuScreen({ view: 'computer', id: 'scopa' }).html), riquadro(html), 'la rotta /computer mostra lo stesso riquadro');
   const tombola = conModo('computer', () => menuScreen({ view: 'gioco', id: 'tombola' }).html);
-  assert.match(tombola, /Qui il computer non gioca/);
+  assert.match(tombola, /Senza computer: da 2 persone/);
   assert.match(tombola, /data-act="scegli-modo"/);
 });
 test('nome una volta (08 S9, S16): con il nome ricordato «Giochi come Sara · Cambia», senza campo', () => {

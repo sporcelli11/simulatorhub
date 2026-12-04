@@ -139,11 +139,10 @@ function azioneScheda(g, modo, prep){
   const m = modoDi(modo);
   const cambia = '<a class="btn testo" href="#/" data-nav>Cambia modo</a>';
   if (modo === 'computer' && g.computer && prep) return boxComputer(g.id, prep);
-  if (modo === 'computer') return `<p class="modo-nota">Qui il computer non gioca: servono almeno ${minimo(g.id)} persone.</p>
-    <button class="btn grande" type="button" data-act="scegli-modo" data-id="${g.id}">Gioca con altre persone</button>`;
+  if (modo === 'computer') return `<p class="modo-nota">Senza computer: da ${minimo(g.id)} persone</p>
+    <button class="btn grande" type="button" data-act="scegli-modo" data-id="${g.id}">Gioca con altri</button>`;
   if (m) return `<p class="modo-attivo">${ICON[m.icon]}<span><b>${m.nome}</b></span>${cambia}</p>
-    <button class="btn grande" type="button" data-act="apri-tavolo" data-id="${g.id}">Apri il tavolo</button>
-    <p class="nota">${modo === 'tv' ? 'Il tavolo si apre sul tuo telefono; poi colleghi la TV e gli altri entrano con il codice.' : 'Il tavolo si apre sul tuo telefono; gli altri entrano con il codice o il link.'}</p>`;
+    <button class="btn grande" type="button" data-act="apri-tavolo" data-id="${g.id}">Apri il tavolo</button>`;
   return '<button class="btn grande" type="button" data-act="scegli-modo" data-id="' + g.id + '">Gioca</button>';
 }
 
