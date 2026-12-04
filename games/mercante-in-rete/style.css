@@ -66,7 +66,7 @@
   background: var(--incasso); text-align: center; }
 .mr-minis { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-height: 3.4em; overflow: hidden; }
 .mr-mini { position: relative; font-size: 1.05em; line-height: 1.3; }
-.mr-mini.mr-vende { background: var(--crema-50); border-radius: 6px; padding: 0 3px; }
+.mr-mini.mr-vende { background: var(--crema-50); color: var(--inchiostro-900); border-radius: 6px; padding: 0 3px; }
 .mr-mini small { font: 400 .6em var(--font-titoli); color: var(--inchiostro-900); margin-left: 1px; }
 /* chi offre di più: anello d'oro; a chi è uscita la carta: anello rosso chiaro */
 .mr-posto.mr-offre { border-color: var(--oro-400); }

@@ -8,6 +8,14 @@ import { capotavola } from './frasi.js';
 
 /** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
 const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
+/** La fine sulla TV: con i dettagli (la tabella dell'ultima smazzata, i premi) in due colonne, a sinistra titolo,
+ *  classifica e nota, a destra i dettagli; così entra tutto nello schermo, che non si può scorrere. */
+function fineTV(html, nota){
+  const det = html.match(/<details class="dettagli"[^>]*>[\s\S]*?<\/details>/g);
+  if (!det) return `<div class="tv-fine"><div class="fine">${html}${nota}</div></div>`;
+  const resto = det.reduce((h, d) => h.replace(d, ''), html);
+  return `<div class="tv-fine"><div class="fine due"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div>`;
+}
 
 /**
  * r: rotta { code }, st: vista della TV, ui: interfaccia del gioco. → { key, html, moving }
@@ -23,7 +31,7 @@ export function tvScreen(r, st, ui, { bars = '' } = {}){
     <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span><span class="tv-codicino">Tavolo ${r.code}</span></header>
     <main class="tv-tavolo">${aperti(ui.table(st))}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${frase}</span></p>` : ''}
-    ${over ? `<div class="tv-fine"><div class="fine">${aperti(ui.result(st))}<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide ${capotavola(st)}</span></p></div></div>` : ''}
+    ${over ? fineTV(aperti(ui.result(st)), `<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide ${capotavola(st)}</span></p>`) : ''}
     ${mineLink(r.code)}
   </div>` };
 }

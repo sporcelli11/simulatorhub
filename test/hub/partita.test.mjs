@@ -112,6 +112,13 @@ for (const id of Object.keys(SEATS)){
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
     assert.match(fin, /class="tv-fine"/);
     assert.match(fin, /class="tv-fine-nota"><svg[^]*?<\/svg><span>Ancora\? Decide [^<]+<\/span>/);
+    // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
+    const fine = fin.slice(fin.indexOf('class="tv-fine"'));
+    if (fine.includes('class="dettagli"')){
+      assert.match(fine, /<div class="fine due"><div class="fine-col">/);
+      const destra = fine.slice(fine.indexOf('fine-col-dettagli'));
+      assert.equal((fine.match(/<details class="dettagli" open>/g) || []).length, (destra.match(/<details class="dettagli" open>/g) || []).length);
+    } else assert.match(fine, /<div class="fine"><h2 class="fine-titolo">/);
   });
 }
 

@@ -551,6 +551,23 @@ sotto, nessun pulsante TV in partita né a fine partita.
   rossi** (B-1…B-10, B9, S21, M, S28, P). Parole in partita in questo giro: Briscola, Scopa, Scopone, Rubamazzo,
   Tressette 4; Tombola 6; Cucù 7; Sette e mezzo, Mercante, Scala 40, Burraco 12.
 
+### P3 · 4. Schermate guardate: pedine del salotto, fine sulla TV in due colonne, un contrasto del Mercante
+
+- **Pedine** (trovato guardando le schermate dopo l'unione dc39c38): `salotto.css` di PL-A ha `.pedina { position:
+  absolute; transform: translate(-50%, -50%) }` per l'ovale, senza contenitore; nella partita le pedine uscivano dal
+  posto e coprivano il nome. In `partita.css` la regola della partita è ora `.pedina.avatar` con `position: static;
+  transform: none` (più specifica). Richiesta a PL-A sotto: limitare la sua regola all'ovale.
+- **Fine sulla TV**: con i dettagli (tabella dell'ultima smazzata, premi) il riquadro andava oltre i 92vh e la tabella
+  era tagliata (Scopone: mancavano Primiera, Scope e i punti). `tv.js` (`fineTV`) ora mette titolo, classifica e nota a
+  sinistra e i dettagli a destra; senza dettagli resta una colonna. Prova in `test/hub/partita.test.mjs`.
+- **Mercante, TV**: la figura piccola in vendita (`.mr-mini.mr-vende`, fondo crema) aveva il testo crema: 1,04:1. Ora
+  inchiostro.
+- **Schermate guardate** (fogli di confronto, 6 telefoni, 4 computer, 4 TV per gioco): Briscola tutte; Scopa telefono e
+  TV; Scopone telefono e TV (prima e dopo le due colonne); Mercante telefono e TV. Le altre sono controllate dalle misure
+  di V (contrasti, testi ≥ 13 px, niente trabocco, niente sovrapposizioni), non ancora a occhio.
+- **Verifiche**: `npm test` 585 prove, 584 verdi, 1 da fare; build ok; `hub-partita.mjs V` per 9 giochi: 234 verdi,
+  0 rossi (prima del contrasto del Mercante: 282 verdi, 4 rossi su 11 giochi).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -591,6 +608,8 @@ sotto, nessun pulsante TV in partita né a fine partita.
    `test/games/sette-e-mezzo.test.mjs` 512 (messaggio: le classi sono `.sm-gettoni`), 537-544 («il reale dà il
    doppio: 2 gettoni», l'esito ai posti con l'icona: `perde <span class="sm-delta" …>`, «Il reale dà il doppio
    <small>Prendi 2 gettoni · il banco passa a te»).
+5. **PL-A, `.pedina` in `salotto.css`**: la regola è assoluta e spostata per l'ovale ma vale in tutta l'app; nella
+   partita la pedina è `.pedina.avatar` e PL-B la rimette nel flusso. Meglio `.ovale .pedina` (o una classe propria).
 4. **PL-C, `view.vincolo` per carta** (facoltativo, P2): una frase per turno basta quasi sempre; nel Burraco, quando
    nello stesso turno sono ferme la carta raccolta e una calata per la chiusura, il tocco sulla carta raccolta mostra
    la frase della chiusura. Se serve, una mappa `view.vincoli[carta]` per le carte ferme da sole.
