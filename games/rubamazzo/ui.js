@@ -65,7 +65,7 @@ export default {
       const turn = v.turn === seat, takes = mv?.seat === seat, robbed = mv?.ruba === seat;
       const badge = takes ? `<span class="rm-badge">${mv.ruba != null ? 'Ruba!' : 'prende'}</span>`
         : robbed ? '<span class="rm-badge">derubato</span>' : '';
-      const mark = robbed ? 'rm-rubato' : hint?.ruba === seat ? 'rm-scelta' : '';
+      const mark = robbed ? 'rm-rubato' : hint?.ruba === seat ? 'rm-scelta bersaglio' : '';
       const top = pile.top ? cardHTML(pile.top, { extra: `rm-cima ${mark}` }) : '<span class="rm-vuoto" aria-hidden="true"></span>';
       const backs = mine ? '' : `<span class="rm-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="rm-posto p-${placeOf(seat, viewer, n)} ${turn ? 'turno' : ''} ${takes ? 'prende' : ''}" data-k="rm-posto-${seat}">
@@ -80,7 +80,7 @@ export default {
       centre = `<div class="rm-finito"><p class="rm-finito-titolo">Mazzo finito</p>${rest ? `<p>${rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${rest.cards.length} carte`} in tavola ${esc(aNome(nameOf(st, rest.seat)))}, che ha preso per ultimo.</p>` : ''}</div>`;
     } else {
       const takeHint = hint?.take || [];
-      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'rm-presa' : ''} ${takeHint.includes(c) ? 'rm-scelta' : ''} ${!mv && v.last?.card === c ? 'rm-ultima' : ''}` })).join('');
+      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'rm-presa presa' : ''} ${takeHint.includes(c) ? 'rm-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'rm-ultima ultima' : ''}` })).join('');
       const label = mv ? (mv.ruba != null ? `${esc(nameOf(st, mv.seat))} ruba il mazzetto di ${esc(nameOf(st, mv.ruba))} con` : `${esc(nameOf(st, mv.seat))} prende con`) : '';
       const move = mv ? `<div class="rm-mossa ${mv.ruba != null ? 'rm-furto' : ''}"><span class="rm-etichetta">${label}</span>${cardHTML(mv.card, { extra: 'rm-giocata' })}</div>` : '';
       const stock = `<span class="rm-mazzo">${v.stockCount > 0 ? `${backHTML({ extra: 'mini' })} ${count(v.stockCount, 'carta', 'carte')} nel mazzo` : 'Mazzo finito: ultima mano'}</span>`;

@@ -241,6 +241,43 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   poi clic su `.carta.scelta`), e con «Un tocco» la carta parte al primo clic. La versione di PL-A (`39ed49a`, A10) gioca
   già «un tocco o due»: si sistema all'unione, non l'ho toccato. Da verificare dopo l'unione.
 
+### B8 · carte: rapporto dal token, indici leggibili, tavolo del telefono mai sotto 56 px, stati comuni
+
+- **File**: `apps/hub/src/cards.css`, `apps/hub/src/partita.css` (`.bt-mazzo`), `games/{burraco,scala-40,cucu,
+  mercante-in-rete,rubamazzo,sette-e-mezzo,tressette,scopa,scopone}/style.css`, `games/{scopa,scopone,rubamazzo}/ui.js`,
+  `tools/e2e/hub-partita.mjs` (B-8 e un controllo nuovo sulla mano).
+- **Che cosa**:
+  - **rapporto**: `.carta`, `.carta.m-napoletano` e il dorso napoletano leggono `--carta-rapporto` (1,6; 1,7 sulle
+    napoletane, da `tokens.css`); i posti che tengono il posto di una carta (`.bt-mazzo`, `.cu-carta-vuota`,
+    `.rm-vuoto`, `.sm-carte`, anche `.s4-vuoto`) moltiplicano per il token, che con il mazzo napoletano passa a 1,7 su
+    di loro (una regola in `cards.css`, al posto delle quattro altezze scritte a mano);
+  - **indice**: `max(var(--indice-min), .22 × cw)` (`.24` sulle `.mini-faccia`, `.27` per l'angolo del mazzo
+    moderno), con `--indice-min` 12 px e 26 px sotto `html[data-schermo="tv"]` (definito in `cards.css`, non in
+    `tokens.css`, che non è di PL-B);
+  - **tavolo del telefono**: carte di almeno 56 px (`max(56px, …)`) in Burraco (tallone, pozzetti, scarti), Scala 40
+    (tallone e pozzo), Cucù (posti e taglio), Rubamazzo (tavola, mosse, cima dei mazzetti), Sette e mezzo (banco e
+    posti: carte sovrapposte del 70%, resta una striscia di 17 px con l'indice; colonne da 120 px, 2 a 360 e 3 a 412),
+    Tressette (centro). **Facce piccole di 40 px** dove §8 le ammette, cioè dove conta quale carta è: giochi calati di
+    Burraco e Scala 40, ultima presa del Tressette (`.ts-pila`), premi del Mercante, `.mini-faccia` (Scala 40 a fine
+    mano, scelte del Rubamazzo da 38 a 40 px). In più la **carta pescata** del Tressette (`.ts-pescata`) a 40 px: è
+    un'informazione come l'ultima presa, e a 56 px spingeva la presa fuori dal tavolo (scelta da segnalare);
+  - **TV**: l'ultima presa del Tressette a 10vh (era 5,5vh, indice 10 px); il Sette e mezzo passa da 25 a 32 px di
+    indice con la formula nuova;
+  - **stati comuni**: Scopa, Scopone e Rubamazzo aggiungono `.presa`, `.ultima` e `.bersaglio` (carte che la carta
+    scelta prenderebbe) alle loro classi (`sc-presa`… restano: le prove di PL-C le cercano) e tolgono i loro contorni:
+    il disegno viene da `cards.css`, uguale in tutti i giochi;
+  - **Burraco**, trovato guardando le schermate: con 8 carte in 4 gruppi la prima fila della mano era larga 346 px a
+    360 e il cassetto la tagliava ai due lati (errore di B3). Lo stacco tra i gruppi nelle file sovrapposte ora è più
+    piccolo: 311 px.
+- **Verifiche**: `npm test` 517 prove, 516 verdi, 1 da fare. `hub-partita.mjs B-8 B-2`: **178 controlli verdi, 0
+  rossi** (11 giochi a 360×640 e 412×915 e TV 1920×1080: carte del tavolo ≥ 56 px, facce piccole ≥ 40 px, indici ≥ 12
+  px sul telefono e ≥ 26 px sulla TV; nuovo: nessuna carta della mano fuori dai lati dello schermo). Prima di B8: 20
+  rossi. Schermate guardate: Burraco, Tressette, Sette e mezzo sul telefono; Tressette e Sette e mezzo sulla TV.
+- **Non verificato**: mazzo moderno e francese per i giochi italiani nel browser (le prove usano il napoletano); il
+  dorso sulla TV a 1920 per lo sfarfallio delle righe sotto i 3 px (§8): non guardato da vicino.
+- **Visto e lasciato a B9**: il tavolo del telefono del Tressette è stretto (la presa e il posto di Anna si vedono solo
+  scorrendo); sulla TV del Sette e mezzo i nomi di Bruno e Carla sono tagliati in alto dal riquadro del posto.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -248,6 +285,9 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   può toccare) controllano `ui.tap` con il doppio tocco («Tocca di nuovo», `tap(st,'D2',null) → { sel: 'D2' }`): in
   node non c'è un dispositivo, quindi vale la forma esplicita a due tocchi e quelle prove restano vere. Il tocco unico
   è provato in `test/hub/frasi.test.mjs` (con un finto `window.localStorage`) e nel browser (B-4).
+- **Carta pescata del Tressette come faccia piccola (40 px)** sul telefono (B8): §8 elenca le facce piccole per
+  «Attacca a», ultima presa e giochi calati; la carta pescata è dello stesso tipo (si vede quale carta è) e a 56 px
+  spingeva la presa fuori dal tavolo. Sulla TV resta grande.
 
 ## Richieste agli altri pacchetti
 

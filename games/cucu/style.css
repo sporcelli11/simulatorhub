@@ -19,7 +19,7 @@
 .cu-posto { --cw: calc(var(--cu-w) * var(--cu-k)); display: flex; align-items: center; gap: .7em; min-width: 0; min-height: 0; padding: 6px 12px;
   border: 2px solid rgba(253,253,251,.22); border-radius: var(--r-2); }
 .cu-carta { flex: none; line-height: 0; }
-.cu-carta-vuota { display: block; width: var(--cw); height: calc(var(--cw) * 1.6); border: 2px dashed rgba(253,253,251,.25); border-radius: calc(var(--cw) * .12); }
+.cu-carta-vuota { display: block; width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); border: 2px dashed rgba(253,253,251,.25); border-radius: calc(var(--cw) * .12); }
 .cu-dati { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .cu-nome { font: 750 1.15em/1.1 var(--titoli); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cu-etichetta { font: 800 .72em var(--titoli); text-transform: uppercase; letter-spacing: .06em; background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 1px 9px; }
@@ -49,13 +49,13 @@
 .tel-tavolo .cu-nota { display: none; }
 .tel-tavolo .cu-ultima { font-size: var(--fs-2); }
 .tel-tavolo .cu-giocatori { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)) !important; grid-auto-rows: auto; gap: 4px; overflow: auto; align-content: start; }
-.tel-tavolo .cu-posto { --cw: calc(var(--cu-w) * .5); flex-direction: column; gap: 2px; padding: 4px 2px; text-align: center; border-width: 1.5px; }
-.tel-tavolo .cu-r1 .cu-posto, .tel-tavolo .cu-r2 .cu-posto { --cw: calc(var(--cu-w) * .7); }
+.tel-tavolo .cu-posto { --cw: 56px; flex-direction: column; gap: 2px; padding: 4px 2px; text-align: center; border-width: 1.5px; }
+.tel-tavolo .cu-r1 .cu-posto, .tel-tavolo .cu-r2 .cu-posto { --cw: max(56px, calc(var(--cu-w) * .7)); }
 .tel-tavolo .cu-dati { align-items: center; gap: 2px; max-width: 100%; }
 .tel-tavolo .cu-nome { font-size: 1em; }
 .tel-tavolo .cu-etichetta { font-size: .62rem; }
 .tel-tavolo .cu-vita { width: .7em; height: .7em; border-width: 1.5px; }
-.tel-tavolo .cu-taglio { --cw: calc(var(--cu-w) * .45); }
+.tel-tavolo .cu-taglio { --cw: 56px; }
 
 /* ---- telefono: la propria carta ---- */
 .cu-mia { --cw: min(34vw, 19vh, 150px); display: flex; justify-content: center; margin: 2px 0 10px; line-height: 0; }

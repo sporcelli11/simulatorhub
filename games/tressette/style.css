@@ -78,11 +78,11 @@
 .tel-tavolo .ts-squadra { display: none; }
 .tel-tavolo .ts-posto.sq-0 .ts-nome { color: var(--denari); } .tel-tavolo .ts-posto.sq-1 .ts-nome { color: #9CC0FF; }
 .tel-tavolo .ts-posto.turno .ts-nome, .tel-tavolo .ts-posto.prende .ts-nome { color: var(--inchiostro); }
-.tel-tavolo .ts-centro { --cw: min(15vw, 8.2vh); }
+.tel-tavolo .ts-centro { --cw: max(56px, min(15vw, 8.2vh)); }
 .tel-tavolo .ts-dorsi { min-height: 26px; padding-right: 10px; }
 .tel-tavolo .ts-dorsi .carta.mini { --cw: 16px; margin-right: -11px; }
-.tel-tavolo .ts-pila .carta { --cw: 7vw; margin-right: -4.2vw; }
-.tel-tavolo .ts-pescata .carta { --cw: 9vw; }
+.tel-tavolo .ts-pila .carta { --cw: 40px; margin-right: -24px; }   /* ultima presa: facce piccole, mai sotto 40 px */
+.tel-tavolo .ts-pescata .carta { --cw: 40px; }   /* la carta pescata dall'altro: faccia piccola, come l'ultima presa */
 .tel-tavolo .ts-monte .carta.mini { --cw: 8vw; }
 .tel-tavolo .ts-centro .ts-riepilogo { padding: 6px 8px; }
 .tel-tavolo .ts-parte { padding: 2px 10px; }
@@ -91,7 +91,7 @@
 .tv-tavolo .ts { gap: 1vh 1vw; }
 .tv-tavolo .ts-centro { --cw: 19vh; }
 .tv-tavolo .ts-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
-.tv-tavolo .ts-pila .carta { --cw: 5.5vh; margin-right: -3.3vh; }
+.tv-tavolo .ts-pila .carta { --cw: 10vh; margin-right: -6vh; }   /* indice di 26 px leggibile da 3 m */
 .tv-tavolo .ts-pescata .carta { --cw: 9vh; }
 .tv-tavolo .ts-monte .carta.mini { --cw: 8vh; margin-right: 0; }
 .tv-tavolo .ts-centro .ts-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }

@@ -93,7 +93,7 @@ export default {
     else {
       const selMoves = sel ? movesOf(st, sel) : [];
       const hint = selMoves.length === 1 ? selMoves[0].take : [];
-      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa' : ''} ${hint.includes(c) ? 'sn-scelta' : ''} ${!mv && v.last?.card === c ? 'sn-ultima' : ''}` })).join('');
+      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa presa' : ''} ${hint.includes(c) ? 'sn-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sn-ultima ultima' : ''}` })).join('');
       const move = mv ? `<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-etichetta">${mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `${esc(nameOf(st, mv.seat))} prende con`}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
       centre = `${move}<div class="sn-tavola ${v.table.length > 8 ? 'sn-fitte' : v.table.length > 5 ? 'sn-molte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>`;
     }

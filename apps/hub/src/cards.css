@@ -1,25 +1,29 @@
 /* Tavolata · carte da gioco (i disegni sono in cards.js, carte-napoletane.js, carte-francesi.js).
    Separato da hub.css, che tiene i colori di base (--carta, --inchiostro, --denari…). Compatibile con i browser delle
    TV (Chromium 94-108): niente nesting, :has, color-mix, container queries. Tutte le misure seguono --cw, la
-   larghezza della carta. Proporzioni: napoletane 1 : 1,7 (come le carte vere), francesi e moderne 1 : 1,6. */
-.carta { position: relative; flex: none; width: var(--cw); height: calc(var(--cw) * 1.6); padding: 0; background: var(--carta); color: var(--inchiostro);
+   larghezza della carta. Proporzioni dal token --carta-rapporto (tokens.css): napoletane 1 : 1,7 (come le carte vere),
+   francesi e moderne 1 : 1,6. */
+/* indice (numero piccolo in alto): mai sotto 12 px sul telefono e 26 px sulla TV (00-direzione-creativa §8, B-8) */
+:root { --indice-min: 12px; }
+html[data-schermo="tv"] { --indice-min: 26px; }
+.carta { position: relative; flex: none; width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); padding: 0; background: var(--carta); color: var(--inchiostro);
   border: max(1.5px, calc(var(--cw) * .022)) solid var(--inchiostro); border-radius: calc(var(--cw) * .12); display: flex; align-items: center; justify-content: center;
   font-family: var(--titoli); box-shadow: 0 calc(var(--cw) * .03) calc(var(--cw) * .09) rgba(0,0,0,.2); }
 /* la faccia disegnata (un <svg> con un <use>) riempie la carta */
 .carta .faccia { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 
 /* ---- napoletano: cartoncino bianco caldo, senza cornice, angoli tondi, niente numeri (vedi l'indice sotto) ---- */
-.carta.m-napoletano { display: block; height: calc(var(--cw) * 1.7); background: #FFFDF6; color: #1F1A16; border: max(1px, calc(var(--cw) * .011)) solid rgba(31,26,22,.5);
+.carta.m-napoletano { display: block; height: calc(var(--cw) * var(--carta-rapporto)); background: #FFFDF6; color: #1F1A16; border: max(1px, calc(var(--cw) * .011)) solid rgba(31,26,22,.5);
   border-radius: calc(var(--cw) * .09); overflow: hidden; }
 /* indice: un numero piccolo in alto a sinistra, del colore del seme. Non è della tradizione: <html data-carte-indici>
    «auto» lo mostra solo sulle carte piccole o coperte in parte, «si» sempre, «no» mai (setIndici in cards.js) */
-.carta-indice { display: none; position: absolute; top: 1.4%; left: 5%; z-index: 1; font: 800 calc(var(--cw) * .17)/1 var(--titoli); letter-spacing: -.04em;
+.carta-indice { display: none; position: absolute; top: 1.4%; left: 5%; z-index: 1; font: 800 max(var(--indice-min), calc(var(--cw) * .22))/1 var(--titoli); letter-spacing: -.04em;
   text-shadow: 0 0 2px #FFFDF6, 0 0 3px #FFFDF6; pointer-events: none; }
 .seme-D .carta-indice { color: #8A6000; } .seme-C .carta-indice { color: #B3261E; } .seme-S .carta-indice { color: #24357F; } .seme-B .carta-indice { color: #24502A; }
 :root[data-carte-indici="si"] .carta-indice { display: block; }
 :root[data-carte-indici="auto"] .carta.mini-faccia .carta-indice, :root[data-carte-indici="auto"] [class*="-fitte"] .carta-indice,
 :root[data-carte-indici="auto"] .sm-carte .carta-indice, :root[data-carte-indici="auto"] .ts-pila .carta-indice { display: block; }
-.carta.mini-faccia .carta-indice { font-size: calc(var(--cw) * .24); top: 1%; left: 6%; }
+.carta.mini-faccia .carta-indice { font-size: max(var(--indice-min), calc(var(--cw) * .24)); top: 1%; left: 6%; }
 
 /* ---- francese (52 + jolly, e le 40 italiane con i semi francesi): carta bianca, indici negli angoli ---- */
 .carta.m-francese { display: block; background: #FFFFFF; color: #16181C; border: max(1px, calc(var(--cw) * .011)) solid rgba(22,24,28,.45);
@@ -27,7 +31,7 @@
 .carta.m-francese.rosso, .carta.m-francese.seme-D, .carta.m-francese.seme-C { color: #C8202F; }
 
 /* ---- moderno: un seme grande e il numero ---- */
-.carta-angolo { position: absolute; top: 5%; left: 8%; display: flex; flex-direction: column; align-items: center; font-size: calc(var(--cw) * .27); font-weight: 800; line-height: .95; }
+.carta-angolo { position: absolute; top: 5%; left: 8%; display: flex; flex-direction: column; align-items: center; font-size: max(var(--indice-min), calc(var(--cw) * .27)); font-weight: 800; line-height: .95; }
 .seme.piccolo { width: calc(var(--cw) * .19); height: calc(var(--cw) * .19); margin-top: calc(var(--cw) * .03); }
 .seme.grande { width: 54%; height: auto; margin-top: 8%; }
 .carta.figura .seme.grande { width: 46%; margin-top: 0; }
@@ -36,7 +40,7 @@
 /* ---- dorso: cornice bianca e motivo a rombi a due colori (rosso; blu per il mazzo francese da 52) ---- */
 .carta.dorso { display: block; background: #FFFDF6; border: max(1px, calc(var(--cw) * .011)) solid rgba(31,26,22,.5); border-radius: calc(var(--cw) * .09);
   box-shadow: 0 calc(var(--cw) * .03) calc(var(--cw) * .09) rgba(0,0,0,.2); overflow: hidden; }
-.carta.dorso.m-napoletano { height: calc(var(--cw) * 1.7); }
+.carta.dorso.m-napoletano { height: calc(var(--cw) * var(--carta-rapporto)); }
 .carta.dorso::before { content: ""; position: absolute; top: 5.5%; right: 7.5%; bottom: 5.5%; left: 7.5%; border: max(1px, calc(var(--cw) * .018)) solid #A8262B;
   border-radius: calc(var(--cw) * .04); background: #FFFDF6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='none' stroke='%23A8262B' stroke-width='.8'/%3E%3Cpath d='M5 3.3L6.7 5L5 6.7L3.3 5Z' fill='%23A8262B'/%3E%3Ccircle r='1' fill='%23A8262B'/%3E%3Ccircle cx='10' r='1' fill='%23A8262B'/%3E%3Ccircle cy='10' r='1' fill='%23A8262B'/%3E%3Ccircle cx='10' cy='10' r='1' fill='%23A8262B'/%3E%3C/svg%3E") center / calc(var(--cw) * .15) calc(var(--cw) * .15); }
 .carta.dorso.fr52::before { border-color: #24408E; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='none' stroke='%2324408E' stroke-width='.8'/%3E%3Cpath d='M5 3.3L6.7 5L5 6.7L3.3 5Z' fill='%2324408E'/%3E%3Ccircle r='1' fill='%2324408E'/%3E%3Ccircle cx='10' r='1' fill='%2324408E'/%3E%3Ccircle cy='10' r='1' fill='%2324408E'/%3E%3Ccircle cx='10' cy='10' r='1' fill='%2324408E'/%3E%3C/svg%3E"); }
@@ -53,10 +57,10 @@
 .carta.bersaglio { outline: var(--bordo-3) solid var(--testo); outline-offset: 4px; }
 .vuoto { width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); border-radius: calc(var(--cw) * var(--carta-raggio)); border: var(--bordo-2) dashed var(--linea-forte); }
 
-/* ---- posti che misurano l'altezza di una carta (hub.css e giochi contano 1,6): con le napoletane si allungano ---- */
-:root[data-carte-mazzo="napoletano"] .bt-mazzo:not(.finito), :root[data-carte-mazzo="napoletano"] .cu-carta-vuota { height: calc(var(--cw) * 1.7); }
-:root[data-carte-mazzo="napoletano"] .rm-vuoto { height: calc(var(--rm-cima, 64px) * 1.7); }
-:root[data-carte-mazzo="napoletano"] .sm-carte { min-height: calc(var(--cw) * 1.7); }
+/* ---- posti che misurano l'altezza di una carta senza essere una carta: leggono --carta-rapporto (1,6 di base); con
+   le napoletane il rapporto passa a 1,7, come quello delle carte che contengono o di cui tengono il posto ---- */
+:root[data-carte-mazzo="napoletano"] .bt-mazzo:not(.finito), :root[data-carte-mazzo="napoletano"] .cu-carta-vuota,
+:root[data-carte-mazzo="napoletano"] .rm-vuoto, :root[data-carte-mazzo="napoletano"] .sm-carte { --carta-rapporto: 1.7; }
 
 /* ---- scelta del mazzo ---- */
 .mazzi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

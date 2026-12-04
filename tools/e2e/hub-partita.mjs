@@ -140,8 +140,13 @@ const shot = (p, name) => p.screenshot({ path: `${OUT}partita-${name}.png` });
 async function misuraTelefono(p, crit, label){
   const m = await p.evaluate(pageAudit);
   if (want('B-8')){
-    const small = m.cards.filter((c) => c.ctx === 'tavolo-tel' && !/\bmini\b|mini-faccia/.test(c.cls) && c.w < 56);
-    check('B-8', `${label}: carte del tavolo ≥ 56 px`, !small.length, small.map((c) => `${c.cls} ${c.w}`).join(', '));
+    // §8: carte del tavolo ≥ 56 px; facce piccole (giochi calati, ultima presa, premi del Mercante, .mini-faccia) ≥ 40 px;
+    // i dorsi accanto ai nomi (.mini, senza indice) non contano
+    const tav = await p.evaluate(() => [...document.querySelectorAll('.tel-tavolo :is(.carta, .mr-fig)')].filter((el) => el.getClientRects().length).map((el) => ({
+      cls: [...el.classList].filter((c) => !/^seme-|^m-/.test(c)).join(' '), w: Math.round(el.getBoundingClientRect().width),
+      tipo: el.matches('.mini') ? 'mini' : el.matches('.mini-faccia') || el.closest('.bu-gioco, .s4-gioco, .ts-pila, .ts-pescata, .mr-premio') ? 'piccola' : 'tavolo' })));
+    const small = tav.filter((c) => (c.tipo === 'tavolo' && c.w < 56) || (c.tipo === 'piccola' && c.w < 40));
+    check('B-8', `${label}: carte del tavolo ≥ 56 px, facce piccole ≥ 40 px`, !small.length, small.map((c) => `${c.tipo} ${c.cls} ${c.w}`).join(', '));
     const idx = m.cards.filter((c) => c.corner != null && c.ctx !== 'menu' && c.cornerFont < 12);
     check('B-8', `${label}: indici ≥ 12 px`, !idx.length, idx.map((c) => `${c.ctx} ${c.cornerFont}`).join(', '));
   }
@@ -157,6 +162,10 @@ async function misuraTelefono(p, crit, label){
     check('B-6', `${label}: nessun pulsante spento visibile`, !bar.dis.length, bar.dis.join(' | '));
   }
   check(crit, `${label}: niente trabocco orizzontale`, m.scrollW <= m.vw, `${m.scrollW} su ${m.vw}`);
+  // le carte della mano non escono dai lati (una fila troppo larga viene tagliata dal cassetto, senza barra)
+  const fuori = await p.evaluate(() => [...document.querySelectorAll('.tel-mano .carta')].filter((el) => el.getClientRects().length)
+    .map((el) => el.getBoundingClientRect()).filter((r) => r.left < -.5 || r.right > innerWidth + .5).map((r) => `${Math.round(r.left)}…${Math.round(r.right)}`));
+  check(crit, `${label}: carte della mano dentro lo schermo`, !fuori.length, fuori.slice(0, 4).join(', '));
   const pb = problemi(m, { schermo: 'telefono', sovrapposizioni: true }).filter((x) => !/^bersaglio|^contrasto/.test(x));
   if (pb.length) console.log(`  · ${label}: ${pb.slice(0, 6).join(' · ')}`);
   return m;

@@ -29,9 +29,7 @@
 .sn-tavola { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--cw) * .12); max-width: 100%; }
 .sn-tavola.sn-fitte { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .25); }
 .sn-tavola.sn-fitte .carta { margin-left: calc(var(--cw) * -.25); }
-.sn-tavola .carta.sn-ultima { outline: 3px solid rgba(253,253,251,.75); outline-offset: 2px; }
-.sn-tavola .carta.sn-presa { outline: 4px solid var(--denari); outline-offset: 2px; transform: translateY(calc(var(--cw) * -.12)); }
-.sn-tavola .carta.sn-scelta { outline: 4px dashed var(--denari); outline-offset: 2px; }
+/* stati della carta (.presa, .ultima, .bersaglio): in cards.css, uguali in tutti i giochi (B8) */
 .sn-vuota { font: 700 1em var(--titoli); opacity: .7; border: 2px dashed rgba(253,253,251,.45); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
 .sn-mossa { display: flex; align-items: center; gap: calc(var(--cw) * .16); }
 .sn-etichetta { font: 800 1.15em var(--titoli); }

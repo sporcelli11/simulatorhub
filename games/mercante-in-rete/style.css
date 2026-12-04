@@ -92,10 +92,10 @@
 
 /* ---- telefono: tavolo in piccolo, scorre dentro di sé (molte carte, molti giocatori) ---- */
 .tel-tavolo .mr { font-size: .8rem; height: auto; gap: 6px; }
-.tel-tavolo .mr-premio { --fw: 30px; padding: 3px 5px; }
-.tel-tavolo .mr-piccola { --fw: 30px; }
+.tel-tavolo .mr-premio { --fw: 40px; padding: 3px 5px; }
+.tel-tavolo .mr-piccola { --fw: 40px; }
 .tel-tavolo .mr-grande { --fw: 78px; }
-.tel-tavolo .mr-media { --fw: 48px; }
+.tel-tavolo .mr-media { --fw: 56px; }
 .tel-tavolo .mr-monte { padding: 4px 10px; }
 .tel-tavolo .mr-monte b { font-size: 1.7em; }
 .tel-tavolo .mr-centro { padding: 6px 0; }

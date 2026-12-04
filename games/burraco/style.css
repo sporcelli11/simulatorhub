@@ -83,8 +83,8 @@
 .tv-tavolo .bu-centro .bu-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }
 .tel-tavolo .bu { font-size: .8rem; grid-template-rows: auto auto auto; align-content: start; overflow-y: auto; gap: 6px; }
 .tel-tavolo .bu-lato { padding: 6px 8px; gap: 4px; }
-.tel-tavolo .bu-giochi { --cw: min(8.6vw, 5.2vh); overflow: visible; }
-.tel-tavolo .bu-centro { --cw: min(9vw, 5.6vh); gap: 8px 14px; }
+.tel-tavolo .bu-giochi { --cw: max(40px, min(8.6vw, 5.2vh)); overflow: visible; }   /* giochi calati: facce piccole, mai sotto 40 px */
+.tel-tavolo .bu-centro { --cw: max(56px, min(9vw, 5.6vh)); gap: 8px 14px; }
 .tel-tavolo .bu-centro .bu-riepilogo { padding: 6px 8px; }
 .tel-tavolo .bu-ultima { min-width: 0; }
 
@@ -94,7 +94,10 @@
 .tel-tavolo .bu-giochi { flex: none; }
 .bu-fila + .bu-fila { margin-top: calc(var(--cw) * -.42); }
 /* stacco tra due gruppi (semi, valori, matte) nella stessa riga */
-.bu-fila .carta.bu-stacco, .bu-fila.bu-media .carta.bu-stacco, .bu-fila.bu-stretta .carta.bu-stacco { margin-left: calc(var(--cw) * .14); }
+.bu-fila .carta.bu-stacco { margin-left: calc(var(--cw) * .14); }
+/* nelle file sovrapposte lo stacco è più piccolo: 8 carte in 4 gruppi stanno in 311 px a 360 (prima 346, uscivano dai lati) */
+.bu-fila.bu-media .carta.bu-stacco { margin-left: 0; }
+.bu-fila.bu-stretta .carta.bu-stacco { margin-left: calc(var(--cw) * -.28); }
 .bu-mano { --cw: max(56px, min(16.5vw, 72px, 11vh)); padding-top: calc(var(--cw) * .3); }
 /* più di 16 carte: un po' più piccole, mai sotto 56 px (striscia visibile ≥ 28 px anche nelle file strette, B-2) */
 .bu-mano.bu-tante { --cw: max(56px, min(14vw, 62px, 9.5vh)); }

@@ -9,7 +9,7 @@
 .sm-monete, .sm-puntata { font-size: .85em; }
 .sm-puntata { font-weight: 700; color: var(--denari); min-height: 1.3em; }
 .sm-stato { font-size: .9em; font-weight: 700; min-height: 1.3em; }
-.sm-carte { display: flex; justify-content: center; min-height: calc(var(--cw) * 1.6); padding-left: calc(var(--cw) * .45); }
+.sm-carte { display: flex; justify-content: center; min-height: calc(var(--cw) * var(--carta-rapporto)); padding-left: calc(var(--cw) * .45); }
 .sm-carte .carta { margin-left: calc(var(--cw) * -.45); }
 .sm-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 46%; }
 .sm-info p { margin: 0; }
@@ -41,12 +41,12 @@
 
 /* ---- telefono: tavolo in piccolo ---- */
 .tel-tavolo .sm { font-size: .8rem; gap: 6px; }
-.tel-tavolo .sm-banco { --cw: calc(var(--sm-w) * .5); padding: 4px 10px; }
-.tel-tavolo .sm-posto { --cw: calc(var(--sm-w) * .34); padding: 3px; border-width: 1.5px; }
-.tel-tavolo .sm-molti .sm-posto { --cw: calc(var(--sm-w) * .28); }
-.tel-tavolo .sm-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 5px; }
-.tel-tavolo .sm-c1 .sm-giocatori, .tel-tavolo .sm-c2 .sm-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tel-tavolo .sm-molti .sm-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tel-tavolo .sm-banco { --cw: 56px; padding: 4px 10px; }
+.tel-tavolo .sm-posto { --cw: 56px; padding: 3px; border-width: 1.5px; }
+/* carte di 56 px sovrapposte del 70% (resta una striscia di 17 px con l'indice): 4 carte in 107 px; colonne da 120 px */
+.tel-tavolo .sm-giocatori { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); grid-auto-rows: auto; gap: 5px; }
+.tel-tavolo .sm-carte { padding-left: calc(var(--cw) * .7); }
+.tel-tavolo .sm-carte .carta { margin-left: calc(var(--cw) * -.7); }
 .tel-tavolo .sm-nota { display: none; }
 
 /* ---- telefono: la propria mano ---- */

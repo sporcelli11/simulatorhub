@@ -15,8 +15,7 @@
 .rm-mazzetto { display: flex; align-items: center; gap: 10px; }
 .rm-mazzetto .carta { --cw: var(--rm-cima, 64px); box-shadow: 3px 3px 0 var(--panno-2), 6px 6px 0 rgba(0,0,0,.25); }
 .rm-mazzetto .carta.rm-rubato { outline: 4px solid var(--coppe); outline-offset: 3px; }
-.rm-mazzetto .carta.rm-scelta { outline: 4px dashed var(--denari); outline-offset: 3px; }
-.rm-vuoto { display: block; width: var(--rm-cima, 64px); height: calc(var(--rm-cima, 64px) * 1.6); border: 2px dashed rgba(253,253,251,.35); border-radius: calc(var(--rm-cima, 64px) * .12); }
+.rm-vuoto { display: block; width: var(--rm-cima, 64px); height: calc(var(--rm-cima, 64px) * var(--carta-rapporto)); border: 2px dashed rgba(253,253,251,.35); border-radius: calc(var(--rm-cima, 64px) * .12); }
 .rm-posto.p-sinistra .rm-mazzetto, .rm-posto.p-destra .rm-mazzetto { flex-direction: column; gap: 4px; }
 .rm-conta { font: 800 1em var(--titoli); text-align: center; }
 .rm-dorsi { display: flex; padding-right: 12px; min-height: 30px; }
@@ -27,9 +26,7 @@
 .rm-tavola { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--cw) * .12); max-width: 100%; }
 .rm-tavola.rm-fitte { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .25); }
 .rm-tavola.rm-fitte .carta { margin-left: calc(var(--cw) * -.25); }
-.rm-tavola .carta.rm-ultima { outline: 3px solid rgba(253,253,251,.75); outline-offset: 2px; }
-.rm-tavola .carta.rm-presa { outline: 4px solid var(--denari); outline-offset: 2px; transform: translateY(calc(var(--cw) * -.12)); }
-.rm-tavola .carta.rm-scelta { outline: 4px dashed var(--denari); outline-offset: 2px; }
+/* stati della carta (.presa, .ultima, .bersaglio): in cards.css, uguali in tutti i giochi (B8) */
 .rm-vuota { font: 700 1em var(--titoli); opacity: .7; border: 2px dashed rgba(253,253,251,.45); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
 .rm-mazzo { display: flex; align-items: center; gap: 14px; font-size: .85em; font-weight: 700; }
 .rm-mazzo .carta.mini { margin-right: 0; }
@@ -45,14 +42,14 @@
 .rm-scelta-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 52px; padding: 6px 12px; border-radius: var(--r-2); border: 2px solid var(--denari); background: var(--denari); color: var(--inchiostro); font: 800 1rem var(--titoli); cursor: pointer; }
 .rm-scelta-btn.rm-ruba { background: var(--coppe); border-color: var(--coppe); }
 .rm-scelta-btn.rm-lascia { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
-.rm-scelta-btn .carta.mini-faccia { --cw: 38px; }
+.rm-scelta-btn .carta.mini-faccia { --cw: 40px; }
 .rm-scelta-testo { margin-right: 6px; }
 
 /* misure per contenitore */
 .tel-tavolo .rm { font-size: .8rem; gap: 4px; }
-.tel-tavolo .rm-tavola .carta, .tel-tavolo .rm-mossa .carta { --cw: min(14vw, 8vh); }
-.tel-tavolo .rm-tavola.rm-fitte .carta { --cw: min(12vw, 7vh); }
-.tel-tavolo .rm { --rm-cima: min(11vw, 6.4vh); }
+.tel-tavolo .rm-tavola .carta, .tel-tavolo .rm-mossa .carta { --cw: max(56px, min(14vw, 8vh)); }
+.tel-tavolo .rm-tavola.rm-fitte .carta { --cw: 56px; }
+.tel-tavolo .rm { --rm-cima: max(56px, min(11vw, 6.4vh)); }
 .tel-tavolo .rm-dorsi { min-height: 24px; }
 .tv-tavolo .rm { --rm-cima: 11vh; }
 .tv-tavolo .rm-dorsi { min-height: 5vh; padding-right: 1.8vh; }

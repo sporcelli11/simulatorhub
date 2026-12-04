@@ -116,7 +116,7 @@
 .bt-badge { font-size: .85em; font-weight: 700; }
 .bt-posto.turno .bt-badge { color: var(--denari); }
 .bt-centro { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; gap: calc(var(--cw) * .5); min-height: 0; }
-.bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * 1.6); flex: none; }
+.bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * var(--carta-rapporto)); flex: none; }
 .bt-mazzo .briscola { position: absolute; left: calc(var(--cw) * .75); top: 0; transform: rotate(90deg); }
 .bt-mazzo .pila { position: absolute; left: 0; top: 0; }
 .bt-conta { position: absolute; left: 0; right: 0; top: calc(100% + 10px); text-align: center; font-size: .85em; font-weight: 700; white-space: nowrap; }
