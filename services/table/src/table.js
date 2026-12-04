@@ -6,9 +6,18 @@
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
 //   via · mossa { action } · ancora · salotto · esci
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
-import { createMatch, resolveOptions, seatsAllowed, RuleError } from '../../../packages/engine/src/match.js';
+// Chi ospita sa chi è collegato (online: insieme degli id dei giocatori) e lo passa a handle e stateFor; quando i
+// collegamenti cambiano chiama presence(), e punta la sveglia su wakeAt() (mossa del computer, capotavola assente).
+//
+// Il capotavola è il primo giocatore vero arrivato, finché non esce o non resta scollegato più di
+// TABLE_LIMITS.capoAwayMs: allora il ruolo passa al primo giocatore vero collegato, e resta a lui.
+// Le mosse «di servizio» (avanti: ridare le carte; chiudi: chiudere la partita) che le regole danno a più posti le fa
+// uno solo, come al tavolo vero dove le carte le dà uno: il capotavola se è collegato, altrimenti il primo giocatore
+// vero collegato. Se le regole le danno a un posto solo (il banco del Sette e mezzo), restano a quel posto.
+import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 
-export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100 });
+export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
+  botServiceDelayMs: 4000, capoAwayMs: 60 * 1000 });
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';          // senza I e O, facili da confondere sulla TV
 export const CODE_LENGTH = 5;
 export const isCode = (c) => typeof c === 'string' && c.length === CODE_LENGTH && [...c].every((x) => CODE_ALPHABET.includes(x));
@@ -25,32 +34,81 @@ export async function hashKey(key){
 }
 
 export function createTable(code, now = Date.now()){
-  return { v: 1, code, phase: 'salotto', members: [], nextId: 1, game: null, options: {}, match: null, seats: [], botAt: null, played: 0, createdAt: now, touchedAt: now };
+  return { v: 1, code, phase: 'salotto', members: [], nextId: 1, game: null, options: {}, match: null, seats: [], botAt: null, played: 0,
+    capo: null, away: null, createdAt: now, touchedAt: now };
 }
 
 const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, TABLE_LIMITS.nameMax);
 const fail = (error, msg) => ({ ok: false, error, msg, changed: false });
 const done = () => ({ ok: true, changed: true });
 const humans = (t) => t.members.filter((m) => !m.bot);
-export const capoOf = (t) => humans(t)[0] || null;
+// t.capo manca nei tavoli salvati prima del passaggio del ruolo, ed è vecchio se il capotavola è uscito: allora vale
+// il primo giocatore vero, come sempre.
+export const capoOf = (t) => humans(t).find((m) => m.id === t.capo) || humans(t)[0] || null;
 const memberOf = (t, att) => (att?.role === 'p' ? t.members.find((m) => m.id === att.id) : null);
 const BOT_NAMES = ['Nonna Ada', 'Zio Pino', 'Lella', 'Tonino', 'Rosa', 'Gigi'];
 
+/**
+ * Chi è collegato. Da chiamare quando i collegamenti cambiano (e alla sveglia di wakeAt): segna da quando il
+ * capotavola è scollegato e, passati TABLE_LIMITS.capoAwayMs, dà il ruolo al primo giocatore vero collegato. Se non
+ * c'è nessuno collegato aspetta: il ruolo passa appena qualcuno torna. Restituisce true se il capotavola è cambiato.
+ */
+export function presence(table, online, now = Date.now()){
+  const capo = capoOf(table);
+  if (!capo || online.has(capo.id)){ table.away = null; return false; }
+  if (table.away?.id !== capo.id){ table.away = { id: capo.id, since: now }; return false; }
+  if (now - table.away.since < TABLE_LIMITS.capoAwayMs) return false;
+  const next = humans(table).find((m) => online.has(m.id));
+  if (!next) return false;
+  table.capo = next.id; table.away = null;
+  return true;
+}
+
+/** Quando chi ospita deve richiamare il tavolo (tick e presence): la mossa del computer o la scadenza del capotavola. */
+export function wakeAt(table, now = Date.now()){
+  const capoAt = table.away ? table.away.since + TABLE_LIMITS.capoAwayMs : null;
+  const due = [table.botAt, capoAt != null && capoAt > now ? capoAt : null].filter((x) => x != null);
+  return due.length ? Math.min(...due) : null;
+}
+
 function matchOf(t, games){ return t.match ? createMatch(games[t.game].rules, { saved: t.match }) : null; }
-// Quale computer deve muovere adesso: il posto di turno, oppure (fasi senza turno, come le puntate) il primo
-// computer che ha una mossa. Le mosse «di servizio» (avanti, chiudi) restano ai giocatori veri, se ce ne sono
-// che possono farle: altrimenti il riepilogo sparirebbe prima che qualcuno lo legga.
 const SERVICE = new Set(['avanti', 'chiudi']);
+
+/** Il giocatore che fa le mosse di servizio: il capotavola se è collegato, altrimenti il primo giocatore vero seduto e
+ *  collegato; se non c'è nessuno collegato (o chi ospita non lo dice), il capotavola. */
+function serviceMember(t, online){
+  const seated = humans(t).filter((m) => t.seats.includes(m.id));
+  const capo = capoOf(t);
+  const capoSeated = capo && t.seats.includes(capo.id) ? capo : null;
+  return [capoSeated, ...seated].find((m) => m && online?.has(m.id)) || capoSeated || seated[0] || null;
+}
+/** Se la mossa di servizio `type` spetta a un altro posto, il giocatore a cui spetta; altrimenti null. Spetta a un
+ *  altro solo se le regole la danno anche a lui: quelle date a un posto solo (il banco) restano dove sono. */
+function serviceOwner(t, m, seat, type, online){
+  if (!SERVICE.has(type)) return null;
+  const owner = serviceMember(t, online);
+  const ownerSeat = owner ? t.seats.indexOf(owner.id) : -1;
+  if (ownerSeat < 0 || ownerSeat === seat) return null;
+  return m.legal(ownerSeat).some((a) => a.type === type) ? owner : null;
+}
+/** Le mosse valide di un posto al tavolo: quelle delle regole, meno le mosse di servizio che spettano a un altro. */
+function legalAt(t, m, seat, online){
+  return m.legal(seat).filter((a) => !serviceOwner(t, m, seat, a.type, online));
+}
+
+// Quale computer deve muovere adesso: il posto di turno, oppure (fasi senza turno, come le puntate) il primo
+// computer che ha una mossa. Una mossa di servizio il computer la fa solo se nessun giocatore vero può fare la stessa
+// (il banco del Sette e mezzo ridà le carte): altrimenti il riepilogo sparirebbe prima che qualcuno lo legga.
 function botMove(t, m, games){
   if (!games[t.game].bot) return null;
   const st = m.status();
   if (st.over) return null;
   const isBot = (seat) => !!t.members.find((x) => x.id === t.seats[seat])?.bot;
   const all = t.seats.map((_, i) => i);
-  const humanService = all.some((seat) => !isBot(seat) && m.legal(seat).some((a) => SERVICE.has(a.type)));
+  const humanTypes = new Set(all.filter((seat) => !isBot(seat)).flatMap((seat) => m.legal(seat).map((a) => a.type)).filter((x) => SERVICE.has(x)));
   for (const seat of (st.turn != null ? [st.turn] : all)){
     if (!isBot(seat)) continue;
-    const legal = m.legal(seat).filter((a) => !(humanService && SERVICE.has(a.type)));
+    const legal = m.legal(seat).filter((a) => !humanTypes.has(a.type));
     if (legal.length) return { seat, legal };
   }
   return null;
@@ -59,7 +117,9 @@ function scheduleBot(t, games, now){
   t.botAt = null;
   const m = matchOf(t, games);
   if (!m || t.phase !== 'partita') return;
-  if (botMove(t, m, games)) t.botAt = now + TABLE_LIMITS.botDelayMs;
+  const bm = botMove(t, m, games);
+  // il riepilogo di una mano che chiude il computer (banco) resta un po' di più, per leggerlo
+  if (bm) t.botAt = now + (bm.legal.every((a) => SERVICE.has(a.type)) ? TABLE_LIMITS.botServiceDelayMs : TABLE_LIMITS.botDelayMs);
 }
 function afterMove(t, m, games, now){
   t.match = m.snapshot();
@@ -67,19 +127,21 @@ function afterMove(t, m, games, now){
   else scheduleBot(t, games, now);
 }
 
-/** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto). */
-export async function handle(table, att, msg, { games, now = Date.now() } = {}){
-  if (!msg || typeof msg !== 'object') return fail('messaggio', 'messaggio non valido');
+/** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
+ *  online: id dei giocatori collegati (per le mosse di servizio); senza, le mosse di servizio sono del capotavola. */
+export async function handle(table, att, msg, { games, now = Date.now(), online } = {}){
+  if (!msg || typeof msg !== 'object') return fail('messaggio', 'Messaggio non valido.');
   table.touchedAt = now;
   if (msg.t === 'ciao'){
-    if (att.role !== 'p') return fail('ruolo', 'solo i giocatori si presentano');
-    if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'chiave non valida');
+    if (att.role !== 'p') return fail('ruolo', 'Si presentano solo i giocatori.');
+    if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'Chiave non valida.');
     const keyHash = await hashKey(msg.key);
     let me = table.members.find((m) => m.keyHash === keyHash);
     const name = cleanName(msg.name);
     if (!me){
-      if (table.phase !== 'salotto') return fail('iniziata', 'La partita è già iniziata: aspetta la prossima.');
-      if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', 'Il tavolo è pieno.');
+      // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
+      if (table.phase === 'partita') return fail('iniziata', 'La partita è già iniziata: entri appena finisce.');
+      if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name, bot: null };
       table.members.push(me);
@@ -118,7 +180,7 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const before = table.members.length;
       table.members = table.members.filter((m) => !(m.bot && m.id === msg.id));
-      return before === table.members.length ? fail('bot', 'Non c’è.') : done();
+      return before === table.members.length ? fail('bot', 'Questo computer non è al tavolo.') : done();
     }
     case 'via':
     case 'ancora': {
@@ -127,8 +189,9 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       const g = games[table.game];
       if (!g) return fail('gioco', 'Scegli prima un gioco.');
       const n = table.members.length;
-      if (!seatsAllowed(g.rules, n)) return fail('giocatori', 'Il numero di giocatori non va bene per questo gioco.');
-      // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo
+      if (!seatsAllowed(g.rules, n)) return fail('giocatori', seatsMessage(g.rules, n));
+      // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo. Si siedono tutti i
+      // presenti, anche chi è arrivato a partita finita.
       const order = table.members.map((m) => m.id);
       const shift = g.rules.rotateDeal === false ? 0 : table.played % n;   // nei giochi con il banco, lo tiene il capotavola
       table.seats = [...order.slice(shift), ...order.slice(0, shift)];
@@ -142,6 +205,8 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       const seat = table.seats.indexOf(me.id);
       if (seat < 0) return fail('posto', 'Non sei seduto a questa partita.');
       const m = matchOf(table, games);
+      const owner = serviceOwner(table, m, seat, msg.action?.type, online);
+      if (owner) return fail('capotavola', msg.action.type === 'chiudi' ? `La partita la chiude ${owner.name}.` : `Le carte le dà ${owner.name}.`);
       try { m.act(seat, msg.action); } catch (e){ if (e instanceof RuleError) return fail(e.code, e.message); throw e; }
       afterMove(table, m, games, now);
       return done();
@@ -157,7 +222,7 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       att.id = null;
       return done();
     }
-    default: return fail('messaggio', 'messaggio sconosciuto');
+    default: return fail('messaggio', 'Messaggio sconosciuto.');
   }
 }
 
@@ -190,7 +255,7 @@ export function stateFor(table, att, { games, online = new Set() } = {}){
     const m = matchOf(table, games);
     const seat = me ? table.seats.indexOf(me.id) : -1;
     out.view = m.view(seat >= 0 ? seat : null);
-    out.legal = seat >= 0 ? m.legal(seat) : [];
+    out.legal = seat >= 0 ? legalAt(table, m, seat, online) : [];
     out.status = m.status();
     if (out.me) out.me.seat = seat >= 0 ? seat : null;
   }

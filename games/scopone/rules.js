@@ -120,18 +120,33 @@ function legalMoves(s, seat){
 
 export default {
   id: 'scopone',
+  name: 'Scopone',
   players: { allowed: [4] },
   options: {
-    carte: { default: 10, values: [10, 9], label: 'Carte a testa (con 9 se ne mettono 4 in tavola)' },
-    punti: { default: 11, values: [11, 16, 21], label: 'Si vince a (punti)' },
-    reBello: { default: false, values: [false, true], label: 'Re bello: il re di denari vale un punto' },
-    napola: { default: false, values: [false, true], label: 'Napola: asso, due e tre di denari, più la scala che segue' },
-    napoleone: { default: false, values: [false, true], label: 'Napoleone: chi prende tutti i denari vince la partita' },
-    treRe: { default: true, values: [true, false], label: 'Con 9 carte: tre o quattro re in tavola, si ridanno le carte' },
+    // Di base 10 (decisione dell'utente aperta: 00-direzione-creativa.md §11.2, punto 1); il nome lo scrive per intero.
+    carte: { default: 10, values: [10, 9], advanced: false,
+      label: 'Come si danno le carte?',
+      names: { 10: '10 a testa, tavola vuota (scopone scientifico)', 9: '9 a testa e 4 in tavola' },
+      help: 'Con 10 carte la prima mossa non prende niente; con 9 si comincia con quattro carte da prendere.' },
+    punti: { default: 11, values: [11, 16, 21], advanced: false,
+      label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
+      help: 'Più punti, partita più lunga.' },
+    reBello: { default: false, values: [false, true], advanced: true,
+      label: 'Re bello?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: chi prende il re di denari fa un punto, come per il settebello.' },
+    napola: { default: false, values: [false, true], advanced: true,
+      label: 'Napola?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: chi prende asso, due e tre di denari fa tanti punti quanto è lunga la fila di denari che parte dall’asso.' },
+    napoleone: { default: false, values: [false, true], advanced: true,
+      label: 'Napoleone?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: la coppia che prende tutti e dieci i denari vince la partita (si conta a fine smazzata).' },
+    treRe: { default: true, values: [true, false], advanced: true, when: { options: { carte: 9 } },
+      label: 'Tre o quattro re in tavola?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
+      help: 'Vale solo con 9 carte a testa, quando ci sono carte in tavola: con tre o quattro re si rimescola e si ridà.' },
   },
 
   setup({ seats, options, rng }){
-    if (seats !== 4) throw new RuleError('lo scopone si gioca in quattro', 'giocatori');
+    if (seats !== 4) throw new RuleError('Allo Scopone si gioca in 4.', 'giocatori');
     const s = { n: 4, options, phase: 'play', dealer: 3, turn: 0, dealNo: 0, moveNo: 0,
       hands: [], table: [], won: [], sweeps: [], lastTaker: null, last: null,
       scores: [0, 0], summary: null, winner: null, rng: null };
@@ -143,17 +158,17 @@ export default {
 
   apply(state, seat, action){
     if (state.phase === 'smazzata'){
-      if (action?.type !== 'avanti') throw new RuleError('la smazzata è finita: si danno le carte');
+      if (action?.type !== 'avanti') throw new RuleError('La mano è finita: ora si danno le carte.');
       const s = structuredClone(state);
       s.dealer = (s.dealer + 1) % 4;
       newDeal(s, createRng(ZERO_SEED, s.rng));
       return s;
     }
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
-    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('carta non in mano');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
     const caps = captures(action.card, state.table);
     const take = Array.isArray(action.take) ? action.take : null;
-    if (!take || (caps.length ? !caps.some((c) => sameCards(c, take)) : take.length > 0)) throw new RuleError('presa non valida');
+    if (!take || (caps.length ? !caps.some((c) => sameCards(c, take)) : take.length > 0)) throw new RuleError('Con questa carta non si prende così.');
     const s = structuredClone(state);
     s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
     const lastCard = s.hands.every((h) => h.length === 0);

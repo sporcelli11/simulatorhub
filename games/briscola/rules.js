@@ -40,12 +40,21 @@ function finishTrick(s){
 
 export default {
   id: 'briscola',
+  name: 'Briscola',
   players: { allowed: [2, 3, 4] },
   options: {
-    // In tre si gioca con 39 carte: per tradizione si toglie un due; quale cambia da tavolo a tavolo.
-    dueTolto: { default: 'C', values: ['D', 'C', 'S', 'B'], label: 'In tre: il due che si toglie' },
-    // In quattro, all'ultima mano (mazzo finito) i compagni si mostrano le carte: uso diffuso, non universale.
-    carteDelCompagno: { default: true, values: [true, false], label: 'In quattro: all’ultima mano i compagni vedono le carte l’uno dell’altro' },
+    // In tre si gioca con 39 carte: per tradizione si toglie un due; quale cambia da tavolo a tavolo (WP: «il 2 di coppe
+    // o fiori»; pagat: si toglie un 2. docs/gaming-hub/redesign/02-benchmark-regole.md §3.1).
+    dueTolto: { default: 'C', values: ['D', 'C', 'S', 'B'], advanced: true, when: { seats: [3] },
+      label: 'In tre: quale due si toglie?',
+      names: { D: 'Il due di denari', C: 'Il due di coppe', S: 'Il due di spade', B: 'Il due di bastoni' },
+      help: 'In tre si gioca con 39 carte, così ognuno ne ha lo stesso numero. Cambia solo quale carta resta fuori.' },
+    // In quattro, all'ultima mano (mazzo finito) i compagni si mostrano le carte: uso diffuso, non universale (Briscola
+    // Più: «i compagni si scambiano le carte per qualche istante»; WP: secondo gli usi, silenzio oppure scambio; 02 §3.1).
+    carteDelCompagno: { default: true, values: [true, false], advanced: true, when: { seats: [4] },
+      label: 'In quattro: all’ultima mano vedi le carte del compagno?',
+      names: { true: 'Sì', false: 'No' },
+      help: 'Sì: finito il mazzo vedi le carte del compagno e potete giocare d’accordo. No: ognuno vede solo le sue.' },
   },
 
   setup({ seats, options, rng }){
@@ -66,8 +75,8 @@ export default {
   },
 
   apply(state, seat, action){
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
-    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('carta non in mano');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
     const s = structuredClone(state);
     s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
     s.trick.push({ seat, card: action.card });

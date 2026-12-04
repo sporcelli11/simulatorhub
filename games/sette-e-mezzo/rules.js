@@ -15,6 +15,8 @@
 // DOVE LE FONTI DIFFERISCONO (scelta fatta → variante, se c'è):
 // - Quando si punta (solo con la posta libera, vedi sotto): pagat (regola base) prima di ricevere la carta; uso
 //   italiano corrente dopo averla guardata. Parametro interno `puntata`, predefinito: dopo.
+// - Parità con il banco: pagat «the dealer wins all ties», Wikipedia incassa da chi ha «inferiore o uguale»: vince il
+//   banco (predefinito). Variante `pari`: i «pari rimborsati» della scheda 35 (varianti): nessuno cede il gettone.
 // - Matta da sola: Wikipedia «da sola vale mezzo punto»; pagat non pone il limite. Predefinito: da 1 a 7. Variante.
 // - Reale: pagat un sette e una figura qualsiasi; Wikipedia dello stesso seme (o matta e figura). Variante.
 // - Banco con il reale: pagat incassa la posta semplice da chi ha pari o meno; Wikipedia incassa il doppio. Qui pagat
@@ -156,14 +158,26 @@ const ACTIONS = { carta: true, sto: true };
 
 export default {
   id: 'sette-e-mezzo',
+  name: 'Sette e mezzo',
   players: { min: 2, max: 12 },
   rotateDeal: false,          // il primo banco è il posto 0 (il capotavola); poi passa secondo le regole
   options: {
-    monete: { default: 20, values: [10, 20, 50], label: 'Monete virtuali a testa (senza alcun valore)' },
-    mani: { default: 10, values: [10, 20, 0], label: 'Numero di mani (0 = finché si vuole: chiude il banco o il capotavola)' },
-    pari: { default: 'vince il banco', values: ['vince il banco', OPT.pariRimborso], label: 'A parità con il banco' },
-    reale: { default: 'sette e figura', values: ['sette e figura', OPT.stessoSeme], label: 'Sette e mezzo reale (due carte, pagato doppio)' },
-    mattaDaSola: { default: 'da 1 a 7', values: ['da 1 a 7', OPT.mattaMezzo], label: 'La matta (re di denari) da sola vale' },
+    // La chiave interna resta `monete` (stati salvati e prove); nei testi sono «gettoni» (CLAUDE.md: mai denaro).
+    monete: { default: 20, values: [10, 20, 50], advanced: false,
+      label: 'Gettoni a testa', names: { 10: '10 gettoni', 20: '20 gettoni', 50: '50 gettoni' },
+      help: 'Gettoni di gioco senza valore: ogni mano ne mette in gioco uno. Servono solo per la classifica.' },
+    mani: { default: 10, values: [10, 20, 0], advanced: false,
+      label: 'Quante mani?', names: { 10: '10 mani', 20: '20 mani', 0: 'Finché volete' },
+      help: 'Finché volete: la partita la chiude il banco o il capotavola dal riepilogo di una mano.' },
+    pari: { default: 'vince il banco', values: ['vince il banco', OPT.pariRimborso], advanced: true,
+      label: 'A parità con il banco', names: { 'vince il banco': 'Vince il banco', [OPT.pariRimborso]: 'Ognuno tiene il suo gettone' },
+      help: 'Con gli stessi punti del banco: di solito vince il banco; con l’altra scelta nessuno cede il suo gettone.' },
+    reale: { default: 'sette e figura', values: ['sette e figura', OPT.stessoSeme], advanced: true,
+      label: 'Sette e mezzo reale', names: { 'sette e figura': 'Sette e una figura', [OPT.stessoSeme]: 'Sette e figura dello stesso seme' },
+      help: 'Il reale (sette e mezzo con due carte) vale doppio e fa passare il banco a chi lo fa.' },
+    mattaDaSola: { default: 'da 1 a 7', values: ['da 1 a 7', OPT.mattaMezzo], advanced: true,
+      label: 'La matta da sola vale', names: { 'da 1 a 7': 'Da 1 a 7', [OPT.mattaMezzo]: 'Mezzo punto' },
+      help: 'Il re di denari, se è la tua unica carta, vale quanto ti conviene oppure solo mezzo punto.' },
   },
 
   setup({ seats, options, rng }){
@@ -193,24 +207,24 @@ export default {
 
   apply(state, seat, action){
     const type = action?.type;
-    if (state.phase === 'over') throw new RuleError('la partita è finita', 'finita');
+    if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     const s = structuredClone(state);
 
     if (type === 'punta'){
-      if (s.phase !== 'puntate') throw new RuleError('non è il momento di puntare', 'turno');
-      if (!s.order.includes(seat)) throw new RuleError('in questa mano non punti', 'turno');
-      if (s.bets[seat] != null) throw new RuleError('hai già puntato');
-      if (!betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).includes(action.amount)) throw new RuleError('puntata non prevista');
+      if (s.phase !== 'puntate') throw new RuleError('Ora non si mettono gettoni.', 'turno');
+      if (!s.order.includes(seat)) throw new RuleError('In questa mano tu non metti gettoni.', 'turno');
+      if (s.bets[seat] != null) throw new RuleError('Hai già messo i tuoi gettoni.');
+      if (!betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).includes(action.amount)) throw new RuleError('Scegli uno dei numeri di gettoni proposti.');
       s.bets[seat] = action.amount;
       if (s.order.every((p) => s.bets[p] != null)){ s.phase = 'giro'; s.turn = s.order[0]; }
       return s;
     }
 
     if (ACTIONS[type]){
-      if ((s.phase !== 'giro' && s.phase !== 'banco') || s.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+      if ((s.phase !== 'giro' && s.phase !== 'banco') || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
       const h = s.hands[seat], banker = s.phase === 'banco';
       if (type === 'carta'){
-        if (!s.stock.length) throw new RuleError('il mazzo è finito: non si può chiedere carta');
+        if (!s.stock.length) throw new RuleError('Il mazzo è finito: non si chiedono altre carte.');
         h.cards.push(s.stock.shift());
         const total = valueOf(s, h.cards);
         if (total < TARGET) return s;                                   // può chiedere ancora
@@ -223,9 +237,9 @@ export default {
     }
 
     if (type === 'avanti' || type === 'chiudi'){
-      if (s.phase !== 'riepilogo') throw new RuleError('la mano non è finita', 'turno');
-      if (type === 'avanti' && seat !== s.banco) throw new RuleError('la mano successiva la dà il banco', 'turno');
-      if (type === 'chiudi' && seat !== s.banco && seat !== 0) throw new RuleError('chiude il banco o il capotavola', 'turno');
+      if (s.phase !== 'riepilogo') throw new RuleError('La mano non è ancora finita.', 'turno');
+      if (type === 'avanti' && seat !== s.banco) throw new RuleError('Le carte della prossima mano le dà il banco.', 'turno');
+      if (type === 'chiudi' && seat !== s.banco && seat !== 0) throw new RuleError('La partita la chiude il banco o chi ha aperto il tavolo.', 'turno');
       if (type === 'chiudi' || lastHand(s)){ s.phase = 'over'; s.turn = null; return s; }
       let b = s.summary.passa ?? s.banco;
       while (s.chips[b] <= 0) b = (b + 1) % s.n;                        // banco senza monete: passa al primo che ne ha
@@ -233,7 +247,7 @@ export default {
       deal(s);
       return s;
     }
-    throw new RuleError('mossa sconosciuta');
+    throw new RuleError('Questa mossa non esiste nel Sette e mezzo.');
   },
 
   /** seat null = tavolo comune (TV): nessuna carta coperta. A fine mano le carte coperte si scoprono per tutti. */

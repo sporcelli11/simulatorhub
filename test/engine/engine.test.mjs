@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRng, isSeed, newSeed, shuffle } from '../../packages/engine/src/rng.js';
 import { cardName, deck40, deck52 } from '../../packages/engine/src/cards.js';
-import { createMatch, resolveOptions, seatsAllowed, validateGame } from '../../packages/engine/src/match.js';
+import { createMatch, resolveOptions, seatsAllowed, seatsPhrase, validateGame } from '../../packages/engine/src/match.js';
 
 test('motore: semi validi e sequenza riproducibile', () => {
   const s = newSeed();
@@ -44,4 +44,12 @@ test('motore: contratto del gioco, posti e varianti', () => {
   assert.deepEqual(resolveOptions(g, {}), { a: 1 });
   assert.deepEqual(resolveOptions(g, { a: 2 }), { a: 2 });
   assert.throws(() => createMatch({ id: 'x', players: { min: 1 }, setup(){}, legal(){}, apply(){}, view(){}, status(){} }, { seats: 1, seed: 'no' }), TypeError);
+});
+
+test('motore: quanti giocatori, in parole', () => {
+  assert.equal(seatsPhrase({ players: { allowed: [4] } }), 'in 4');
+  assert.equal(seatsPhrase({ players: { allowed: [2, 4] } }), 'in 2 o 4');
+  assert.equal(seatsPhrase({ players: { allowed: [2, 3, 4] } }), 'in 2, 3 o 4');
+  assert.equal(seatsPhrase({ players: { min: 3, max: 20 } }), 'da 3 a 20');
+  assert.equal(seatsPhrase({ players: { min: 2, max: 2 } }), 'in 2');
 });

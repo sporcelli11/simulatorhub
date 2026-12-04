@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTable, handle, stateFor, tick, newCode, isCode, capoOf } from '../../services/table/src/table.js';
+import { createTable, handle, stateFor, tick, newCode, isCode, capoOf, presence, wakeAt, TABLE_LIMITS } from '../../services/table/src/table.js';
 import { GAMES as games } from '../../games/index.js';
 
 const key = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
@@ -86,6 +86,71 @@ test('tavolo: mosse validate dal tavolo, partita fino alla fine, rivincita con i
   assert.notEqual(table.seats[0], first, 'alla rivincita comincia un altro');
 });
 
+/** Gioca la partita in corso fino alla fine con la prima mossa valida di chi può muovere. */
+async function playToEnd(table, atts){
+  let guard = 0;
+  while (table.phase === 'partita'){
+    for (const att of atts){
+      const s = stateFor(table, att, { games });
+      if (s.legal.length) assert.ok((await send(table, att, { t: 'mossa', action: s.legal[0] })).ok);
+    }
+    assert.ok(++guard < 400, 'la partita non finisce');
+  }
+}
+
+test('tavolo: chi arriva tardi aspetta durante la partita, entra a partita finita e si siede alla prossima', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  await send(table, atts[0], { t: 'gioco', game: 'briscola' });
+  await send(table, atts[0], { t: 'via' });
+  const carla = { role: 'p' };
+  const r = await send(table, carla, { t: 'ciao', name: 'Carla', key: key(7) });
+  assert.equal(r.error, 'iniziata');
+  assert.equal(r.msg, 'La partita è già iniziata: entri appena finisce.');
+  assert.equal(table.members.length, 2, 'durante la partita nessuno si aggiunge');
+  await playToEnd(table, atts);
+  assert.equal(table.phase, 'fine');
+  assert.ok((await send(table, carla, { t: 'ciao', name: 'Carla', key: key(7) })).ok, 'a partita finita si entra');
+  assert.equal(table.members.length, 3);
+  const waiting = stateFor(table, carla, { games });
+  assert.equal(waiting.me.name, 'Carla');
+  assert.equal(waiting.me.seat, null, 'non era seduta alla partita appena finita');
+  assert.deepEqual(waiting.legal, []);
+  assert.equal(waiting.view.hand, undefined, 'vede il tavolo come la TV, nessuna mano');
+  assert.ok((await send(table, atts[0], { t: 'ancora' })).ok);
+  assert.equal(table.phase, 'partita');
+  assert.ok(table.seats.includes(carla.id), 'alla partita dopo Carla è seduta');
+  assert.equal(stateFor(table, carla, { games }).view.hand.length, 3);
+  // e con la partita di nuovo in corso il prossimo arrivato aspetta ancora
+  assert.equal((await send(table, { role: 'p' }, { t: 'ciao', name: 'Dario', key: key(8) })).error, 'iniziata');
+});
+
+test('tavolo: il messaggio sul numero di giocatori dice il gioco e i numeri', async () => {
+  const two = await seated(['Anna', 'Bruno']);
+  await send(two.table, two.atts[0], { t: 'gioco', game: 'scopone' });
+  const r = await send(two.table, two.atts[0], { t: 'via' });
+  assert.equal(r.error, 'giocatori');
+  assert.equal(r.msg, 'A Scopone si gioca in 4: ora siete 2.');
+  const one = await seated(['Anna']);
+  await send(one.table, one.atts[0], { t: 'gioco', game: 'briscola' });
+  assert.equal((await send(one.table, one.atts[0], { t: 'via' })).msg, 'A Briscola si gioca in 2, 3 o 4: ora ci sei solo tu.');
+  await send(one.table, one.atts[0], { t: 'gioco', game: 'mercante-in-rete' });
+  assert.equal((await send(one.table, one.atts[0], { t: 'via' })).msg, 'A Mercante in rete si gioca da 3 a 20: ora ci sei solo tu.');
+  // chi arriva a partita finita può far saltare il numero: la rivincita lo dice
+  const four = await seated(['Anna', 'Bruno', 'Carla', 'Dario']);
+  await send(four.table, four.atts[0], { t: 'gioco', game: 'briscola' });
+  await send(four.table, four.atts[0], { t: 'via' });
+  await playToEnd(four.table, four.atts);
+  assert.ok((await send(four.table, { role: 'p' }, { t: 'ciao', name: 'Elsa', key: key(9) })).ok);
+  const again = await send(four.table, four.atts[0], { t: 'ancora' });
+  assert.equal(again.error, 'giocatori');
+  assert.equal(again.msg, 'A Briscola si gioca in 2, 3 o 4: ora siete 5.');
+  assert.equal(four.table.phase, 'fine', 'la partita non riparte');
+});
+
+test('tavolo: ogni gioco ha il suo nome per le frasi', () => {
+  for (const [id, g] of Object.entries(games)) assert.ok(typeof g.rules.name === 'string' && g.rules.name.length > 2, id);
+});
+
 test('tavolo: il computer gioca quando tocca a lui, con la sua sola vista', async () => {
   const { table, atts } = await seated(['Anna']);
   await send(table, atts[0], { t: 'gioco', game: 'briscola' });
@@ -150,4 +215,155 @@ test('tavolo: nelle fasi senza turno i computer muovono uno alla volta, ma «ava
   assert.equal(table.botAt, null, 'il computer non preme «avanti» al posto di Anna');
   await go({ t: 'mossa', action: { type: 'avanti' } }, 9500);
   assert.equal(table.phase, 'fine');
+});
+
+/** Gioca con la prima mossa valida (e i computer quando tocca a loro) finché `stop` non è vero. online: chi è collegato. */
+async function playUntil(table, atts, stop, online, now = 3000){
+  let guard = 0;
+  while (!stop(table)){
+    let did = false;
+    for (const att of atts){
+      const s = stateFor(table, att, { games, online });
+      if (s.legal.length && !stop(table)){ assert.ok((await handle(table, att, { t: 'mossa', action: s.legal[0] }, { games, now, online })).ok); did = true; }
+    }
+    if (!did && table.botAt != null){ now = table.botAt; tick(table, { games, now, rnd: () => 0.5 }); did = true; }
+    assert.ok(did, 'nessuno può muovere');
+    assert.ok(++guard < 600, 'non ci si arriva');
+  }
+  return now;
+}
+
+test('tavolo: le carte le ridà il capotavola; se è scollegato il primo collegato; mai il computer (C-4)', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  const [anna, bruno] = atts;
+  await send(table, anna, { t: 'gioco', game: 'scopa' });
+  await send(table, anna, { t: 'bot', level: 'facile' });
+  await send(table, anna, { t: 'via' });
+  const both = new Set([anna.id, bruno.id]);
+  const now = await playUntil(table, atts, (t) => t.match.state.phase === 'smazzata', both);
+  // tutti e due collegati: solo Anna ha «avanti»; Bruno no, e se lo manda riceve «capotavola»
+  assert.deepEqual(stateFor(table, anna, { games, online: both }).legal, [{ type: 'avanti' }]);
+  assert.deepEqual(stateFor(table, bruno, { games, online: both }).legal, []);
+  assert.equal(table.botAt, null, 'il computer non ridà le carte al posto delle persone');
+  const r = await handle(table, bruno, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: both });
+  assert.equal(r.error, 'capotavola');
+  assert.equal(r.msg, 'Le carte le dà Anna.');
+  assert.equal(table.match.state.phase, 'smazzata', 'la mano non riparte');
+  // la TV e chi non è seduto non hanno mosse
+  assert.deepEqual(stateFor(table, { role: 'tv' }, { games, online: both }).legal, []);
+  // Anna scollegata: «avanti» passa a Bruno, il primo collegato
+  const onlyBruno = new Set([bruno.id]);
+  assert.deepEqual(stateFor(table, bruno, { games, online: onlyBruno }).legal, [{ type: 'avanti' }]);
+  assert.deepEqual(stateFor(table, anna, { games, online: onlyBruno }).legal, []);
+  assert.equal((await handle(table, anna, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: onlyBruno })).msg, 'Le carte le dà Bruno.');
+  // nessuno collegato (o chi ospita non lo dice): resta il capotavola
+  assert.deepEqual(stateFor(table, anna, { games }).legal, [{ type: 'avanti' }]);
+  assert.deepEqual(stateFor(table, bruno, { games }).legal, []);
+  assert.ok((await handle(table, bruno, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: onlyBruno })).ok);
+  assert.equal(table.match.state.phase, 'play', 'Bruno ha dato le carte');
+  assert.equal(capoOf(table).id, anna.id, 'il capotavola resta Anna');
+});
+
+test('tavolo: Sette e mezzo, le carte le dà il banco anche se è il computer; chiude la partita il capotavola', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  const [anna, bruno] = atts;
+  await send(table, anna, { t: 'gioco', game: 'sette-e-mezzo' });
+  await send(table, anna, { t: 'bot' });
+  await send(table, anna, { t: 'via' });
+  const all = new Set([anna.id, bruno.id]);
+  const now = await playUntil(table, atts, (t) => t.match.state.phase === 'riepilogo', all);
+  const S = table.match.state;
+  assert.equal(S.banco, 0, 'alla prima mano il banco è del capotavola');
+  assert.deepEqual(stateFor(table, anna, { games, online: all }).legal, [{ type: 'avanti' }, { type: 'chiudi' }]);
+  // banco a Bruno (non capotavola): ridà le carte lui, come vogliono le regole; chiudere la partita spetta ad Anna
+  S.banco = 1;
+  assert.deepEqual(stateFor(table, bruno, { games, online: all }).legal, [{ type: 'avanti' }]);
+  assert.deepEqual(stateFor(table, anna, { games, online: all }).legal, [{ type: 'chiudi' }]);
+  assert.equal((await handle(table, bruno, { t: 'mossa', action: { type: 'chiudi' } }, { games, now, online: all })).msg, 'La partita la chiude Anna.');
+  // banco al computer: prima di questa correzione il tavolo si fermava (al capotavola restava solo «chiudi»)
+  S.banco = 2;
+  table.botAt = now;
+  assert.ok(tick(table, { games, now }), 'il computer di banco ridà le carte');
+  assert.equal(table.match.state.hand, 2);
+  assert.equal(table.match.state.phase, 'giro');
+});
+
+test('tavolo: il computer che ridà le carte aspetta di più, perché il riepilogo si legga', async () => {
+  // gioco finto: al riepilogo le carte le dà il posto 1 (un computer), il posto 0 può solo chiudere
+  const finto = { id: 'finto', players: { min: 2, max: 2 },
+    setup: () => ({ phase: 'gioca', hand: 1 }),
+    legal: (s, seat) => (s.phase === 'gioca' ? (seat === 0 ? [{ type: 'gioca' }] : []) : seat === 1 ? [{ type: 'avanti' }, { type: 'chiudi' }] : [{ type: 'chiudi' }]),
+    apply: (s, seat, a) => (a.type === 'gioca' ? { ...s, phase: 'riepilogo' } : a.type === 'avanti' ? { phase: 'gioca', hand: s.hand + 1 } : { ...s, phase: 'over' }),
+    view: (s) => ({ ...s }), status: (s) => ({ over: s.phase === 'over', turn: null }) };
+  const gs = { finto: { rules: finto, bot: (view, legal) => (legal.every((a) => a.type === 'chiudi') ? null : legal[0]) } };
+  const table = createTable('ABCDE', 0); const att = { role: 'p' };
+  const go = (msg, now) => handle(table, att, msg, { games: gs, now });
+  await go({ t: 'ciao', name: 'Anna', key: key(1) }, 0); await go({ t: 'gioco', game: 'finto' }, 0);
+  await go({ t: 'bot' }, 0); await go({ t: 'via' }, 0);
+  assert.equal(table.botAt, null);
+  await go({ t: 'mossa', action: { type: 'gioca' } }, 1000);
+  assert.equal(table.botAt, 1000 + TABLE_LIMITS.botServiceDelayMs);
+  assert.ok(TABLE_LIMITS.botServiceDelayMs > TABLE_LIMITS.botDelayMs);
+  assert.deepEqual(stateFor(table, att, { games: gs }).legal, [{ type: 'chiudi' }]);
+  assert.ok(tick(table, { games: gs, now: table.botAt }));
+  assert.equal(table.match.state.hand, 2, 'il computer ha dato le carte, non ha chiuso la partita');
+});
+
+test('tavolo: il capotavola scollegato da più di 60 s passa il ruolo al primo collegato; se torna prima resta lui (C-5)', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno', 'Carla']);
+  const [anna, bruno, carla] = atts;
+  const AWAY = TABLE_LIMITS.capoAwayMs;
+  assert.equal(AWAY, 60000);
+  const on = (...xs) => new Set(xs.map((a) => a.id));
+  assert.equal(presence(table, on(anna, bruno, carla), 0), false);
+  assert.equal(wakeAt(table, 0), null, 'niente da aspettare');
+  // Anna cade, torna dopo 50 s: resta lei
+  assert.equal(presence(table, on(bruno, carla), 1000), false);
+  assert.equal(wakeAt(table, 1000), 1000 + AWAY, 'chi ospita si sveglia alla scadenza');
+  assert.equal(presence(table, on(bruno, carla), 1000 + AWAY - 1), false);
+  assert.equal(presence(table, on(anna, bruno, carla), 51000), false);
+  assert.equal(capoOf(table).id, anna.id);
+  assert.equal(table.away, null);
+  // Anna cade di nuovo, e anche Bruno: dopo 60 s il ruolo va a Carla, la prima collegata
+  presence(table, on(bruno, carla), 100000);
+  assert.equal(presence(table, on(carla), 100000 + AWAY - 1), false);
+  assert.equal(presence(table, on(carla), 100000 + AWAY), true);
+  assert.equal(capoOf(table).id, carla.id);
+  assert.equal(wakeAt(table, 100000 + AWAY), null);
+  // Anna torna: il ruolo resta a Carla, e solo Carla sceglie e dà il via
+  assert.equal(presence(table, on(anna, bruno, carla), 200000), false);
+  assert.equal(capoOf(table).id, carla.id);
+  const s = stateFor(table, anna, { games, online: on(anna, bruno, carla) });
+  assert.equal(s.me.capo, false);
+  assert.deepEqual(s.table.members.filter((m) => m.capo).map((m) => m.name), ['Carla']);
+  assert.equal((await send(table, anna, { t: 'gioco', game: 'briscola' })).error, 'capotavola');
+  assert.ok((await send(table, carla, { t: 'gioco', game: 'briscola' })).ok);
+  // se nessuno è collegato il ruolo aspetta: passa appena qualcuno torna, e niente sveglie a vuoto
+  presence(table, on(), 300000);
+  assert.equal(presence(table, on(), 300000 + AWAY * 2), false);
+  assert.equal(capoOf(table).id, carla.id);
+  assert.equal(wakeAt(table, 300000 + AWAY * 2), null, 'scadenza passata: non si richiama il tavolo di continuo');
+  assert.equal(presence(table, on(bruno), 300000 + AWAY * 2 + 5), true);
+  assert.equal(capoOf(table).id, bruno.id);
+  // chi esce dal salotto lascia il ruolo al primo giocatore vero, come prima
+  await send(table, bruno, { t: 'esci' });
+  assert.equal(capoOf(table).id, anna.id);
+});
+
+test('tavolo: in partita il capotavola che non torna passa il ruolo, e con il ruolo le carte da ridare', async () => {
+  // durante la partita: Anna (capotavola) cade, dopo 60 s Bruno diventa capotavola e ridà le carte
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  const [anna, bruno] = atts;
+  await send(table, anna, { t: 'gioco', game: 'scopa' });
+  await send(table, anna, { t: 'via' });
+  const both = new Set([anna.id, bruno.id]), onlyBruno = new Set([bruno.id]);
+  const now = await playUntil(table, atts, (t) => t.match.state.phase === 'smazzata', both);
+  presence(table, onlyBruno, now);
+  assert.equal(wakeAt(table, now), now + TABLE_LIMITS.capoAwayMs);
+  assert.ok(presence(table, onlyBruno, now + TABLE_LIMITS.capoAwayMs));
+  assert.equal(capoOf(table).id, bruno.id);
+  // Anna rientra: ora le carte le dà Bruno, che è il capotavola
+  assert.deepEqual(stateFor(table, anna, { games, online: both }).legal, []);
+  assert.deepEqual(stateFor(table, bruno, { games, online: both }).legal, [{ type: 'avanti' }]);
+  assert.equal((await handle(table, anna, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: both })).msg, 'Le carte le dà Bruno.');
 });
