@@ -4,5 +4,7 @@ export const ICON = {
   specchio: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="17" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   indietro: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   stella: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17.3l-6.2 3.6 1.6-6.9L2.1 9.3l7-.7z" fill="currentColor"/></svg>',
+  altro: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.1" fill="currentColor"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><circle cx="19" cy="12" r="2.1" fill="currentColor"/></svg>',
+  regole: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C10.3 4.8 7.6 4.3 3.5 4.5v14c4.1-.2 6.8.3 8.5 1.7 1.7-1.4 4.4-1.9 8.5-1.7v-14c-4.1-.2-6.8.3-8.5 1.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6.2v14" stroke="currentColor" stroke-width="2"/></svg>',
   carte: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="11" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-10 8.5 13)"/><rect x="10" y="3" width="11" height="16" rx="2" fill="currentColor"/></svg>',
 };

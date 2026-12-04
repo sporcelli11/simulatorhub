@@ -1,0 +1,37 @@
+/* Tavolata · componenti comuni v2 (docs/gaming-hub/redesign/05-design-system.md, Appendice A; contratti in
+   00-direzione-creativa.md §9.1). Usano solo i ruoli di tokens.css, così valgono sia sulla carta crema sia sul panno.
+   Importato per ultimo in hub.css. Al passo 0 contiene solo le classi che nessuno usa ancora: le altre dell'Appendice A
+   (.btn, .pillola, .gioco, .posto, .momento, .conti, .barra-azioni, .cassetto, stati delle carte) arrivano con i
+   pacchetti che migrano le schermate. CSS per i browser delle TV: niente nesting, :has, color-mix, @layer. */
+
+/* schede di categoria */
+.schede { display: flex; gap: var(--sp-1); padding: var(--sp-1); border-radius: var(--r-pillola); background: var(--superficie-bassa); }
+.schede a { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--bersaglio); border-radius: var(--r-pillola);
+  color: var(--testo-2); text-decoration: none; font: var(--peso-titolo) var(--fs-3) var(--font-titoli); }
+.schede a[aria-current="page"] { background: var(--superficie); color: var(--testo); box-shadow: var(--ombra-1); }
+
+/* pannello e dialogo */
+.pannello { background: var(--superficie); color: var(--testo); border-radius: var(--r-3); padding: var(--sp-5); box-shadow: var(--ombra-1); }
+.pannello-testa { display: flex; align-items: center; gap: var(--sp-3); margin: calc(var(--sp-5) * -1) calc(var(--sp-5) * -1) var(--sp-4); padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-3) var(--r-3) 0 0; background: var(--tinta-gioco); color: var(--crema-50); }
+dialog.dialogo { max-width: 28rem; width: calc(100% - 2 * var(--margine-pagina)); padding: var(--sp-5); border: 0; border-radius: var(--r-3);
+  background: var(--superficie); color: var(--testo); box-shadow: var(--ombra-3); }
+dialog.dialogo::backdrop { background: var(--velo); }
+
+/* etichetta */
+.etichetta { display: inline-flex; align-items: center; gap: var(--sp-1); padding: .125rem var(--sp-2); border-radius: var(--r-1); background: var(--superficie-bassa); color: var(--testo);
+  font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); }
+.etichetta.forte { background: var(--attenzione); color: var(--su-attenzione); }
+
+/* avatar e riga del giocatore */
+.avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--giocatore-1); color: var(--inchiostro-900);
+  font: var(--peso-display) var(--fs-3)/1 var(--font-titoli); }
+.riga { display: flex; align-items: center; gap: var(--sp-3); min-height: 3.25rem; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-2); background: var(--superficie); }
+.riga .ruolo { margin-left: auto; color: var(--testo-2); font-size: var(--fs-2); }
+
+/* avvisi brevi */
+.toast { position: fixed; left: 50%; bottom: calc(var(--sp-5) + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); max-width: calc(100% - 2rem);
+  padding: var(--sp-3) var(--sp-5); border-radius: var(--r-pillola); background: var(--inchiostro-900); color: var(--crema-50); font-weight: var(--peso-forte); box-shadow: var(--ombra-2); }
+.suggerimento { position: relative; display: inline-block; max-width: 18rem; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-1); background: var(--crema-50); color: var(--inchiostro-900);
+  font-size: var(--fs-2); box-shadow: var(--ombra-2); z-index: var(--z-suggerimento); }
+.suggerimento::after { content: ""; position: absolute; left: 1.25rem; bottom: -.4rem; border: .4rem solid transparent; border-bottom: 0; border-top-color: var(--crema-50); }

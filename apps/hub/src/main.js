@@ -120,6 +120,8 @@ function follow(st){
 function enter(r){
   conn?.close(); conn = null; shown = null; queue = []; clearTimeout(timer); timer = null; sel = null; link = 'ok'; lastError = '';
   document.getElementById('aiuto-tv')?.close?.();
+  // che schermo è: la pagina della TV (letta da lontano) o un telefono/computer in mano. Il CSS lo userà (PL-B, B7).
+  document.documentElement.dataset.schermo = r.page === 'tv' ? 'tv' : 'telefono';
   if (r.page === 'menu'){ document.body.dataset.pagina = 'home'; renderMenu(r); return; }
   screenKey = '';
   document.body.dataset.pagina = r.page;
