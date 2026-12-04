@@ -261,3 +261,8 @@ fuori dal repository (il repository è pubblico).
   Burraco/Scala 40 con molte azioni spingono la mano fuori dallo schermo, «Contro il computer» per Scopone e Cucù.
   Modello proposto: guscio comune della partita (posti, ultima mossa, frase del turno, mano, barra delle azioni con al
   massimo 2 pulsanti e un elenco per le altre scelte, fine che scorre), carte non giocabili spente da `st.legal`.
+- Passo 6: `redesign/01a-benchmark-italia.md` (agente 1, parte A): WhatWapp, Spaghetti Interactive «Più», Dal Negro
+  (DigitalMoka), cardgames.io, Board Game Arena; 7 partite o pezzi di partita su 5 giochi (WhatWapp e Dal Negro solo
+  app: [da fonte]). Convenzioni: contatori sempre visibili, mazzi regionali a scelta con le Napoletane in evidenza,
+  carte italiane senza numeri negli angoli, regole a un tocco, fine con la tabella dei conti e un pulsante, 3 livelli
+  del computer, configurazione in una schermata con i default già scelti.
