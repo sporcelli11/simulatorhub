@@ -72,9 +72,11 @@
 .tel-tavolo .sc-posto.p-sinistra .carta.mini, .tel-tavolo .sc-posto.p-destra .carta.mini { --cw: 15px; margin-right: -10px; }
 .tel-tavolo .sc-posto.p-sinistra .sc-dorsi, .tel-tavolo .sc-posto.p-destra .sc-dorsi { padding-right: 10px; }
 .tel-tavolo .sc-dorsi { min-height: 30px; }
+/* mai sotto 56 px, la misura minima delle carte del tavolo (B-8): dove l'altezza non basta (360×640 con quattro carte
+   o più) le carte restano intere e il tavolo del telefono scorre in verticale; dove manca la larghezza vanno a capo */
 .tel-tavolo .sc-centro.sc-gioco { --fila: 3; --righe: 1; --piede: 48px; --file: var(--righe);
   --sc-fuori: calc(238px + 2 * min(var(--cw-mano), 15vh));
-  --cw: max(34px, min(96px, calc((100vw - 2 * var(--margine-pagina) - var(--lati) - 2px) / (var(--fila) * 1.12 - .12)),
+  --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - var(--lati) - 2px) / (var(--fila) * 1.12 - .12)),
     calc((100vh - var(--sc-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
 .tel-tavolo .sc-centro.sc-con-mossa { --piede: 16px; --file: calc(var(--righe) + 1); }
 .tel-tavolo .sc-centro.sc-k4, .tel-tavolo .sc-centro.sc-k5, .tel-tavolo .sc-centro.sc-k6 { --righe: 2; }

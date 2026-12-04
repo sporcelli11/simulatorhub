@@ -82,9 +82,11 @@
 /* la tavola: la misura più grande che sta in larghezza (--fila carte) e in altezza (--righe file, più la presa in
    mostra alta una carta). --sn-fuori: l'altezza che non è tavola: barra 66, margini 24, posto in alto 48, l'altra
    coppia 48, spazi 8, e la mano (momento e cassetto 84, lo spazio sopra le carte, una fila di carte o due) */
+/* mai sotto 56 px, la misura minima delle carte del tavolo (B-8): dove l'altezza non basta (360×640 con quattro carte
+   o più) le carte restano intere e il tavolo del telefono scorre in verticale; dove manca la larghezza vanno a capo */
 .tel-tavolo .sn-centro.sn-gioco { --fila: 3; --righe: 1; --piede: 0px; --file: var(--righe);
   --sn-fuori: calc(278px + .3 * min(var(--cw-mano), 15vh) + 1.7 * min(18.5vw, 118px, 15vh));
-  --cw: max(34px, min(96px, calc((100vw - 2 * var(--margine-pagina) - 7rem - 12px - 2px) / (var(--fila) * 1.12 - .12)),
+  --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - 7rem - 12px - 2px) / (var(--fila) * 1.12 - .12)),
     calc((100vh - var(--sn-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
 .tel-tavolo .sn.sn-mano-lunga .sn-centro.sn-gioco { --sn-fuori: calc(286px + .3 * min(var(--cw-mano), 15vh) + 3.4 * min(calc((100vw - 2 * var(--margine-pagina) - 24px) / 5 - .5px), 92px, 10.5vh)); }
 .tel-tavolo .sn-centro.sn-con-mossa { --piede: 16px; --file: calc(var(--righe) + 1); }
