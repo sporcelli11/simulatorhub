@@ -1,53 +1,65 @@
-// Prove del tavolo sul telefono prima della partita (PL-A, 08 S10-S14): passi secondo il modo, «Collega la TV» che si
-// chiude con table.tv, il secondo gioco senza passi, quanti mancano in parole, regole in una riga sopra «Dai il via».
+// Prove del tavolo sul telefono prima della partita (PL-A, 08 S10-S14, 09 §4): l'ovale con le pedine (corona, la
+// propria pedina, i computer, i posti liberi con il «+»), «Collega la TV» che si chiude con table.tv, il secondo gioco
+// senza passi, quanti mancano in parole nella riga di stato, Invita · Regole · Computer, «Via!», e le parole contate.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../../games/index.js';
 import { gameInfo } from '../../games/catalog.js';
 
 globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
-const { lobbyHTML, mancano } = await import('../../apps/hub/src/salotto.js');
+const { lobbyHTML, mancano, postiTavolo, pedineHTML } = await import('../../apps/hub/src/salotto.js');
 
 const r = { code: 'ABCDE' };
 const persona = (id, name, capo = false) => ({ id, name, capo, on: true, seat: null, bot: null });
-function stato({ game = 'briscola', tv = 0, played = 0, n = 2, me = 'g1' } = {}){
+function stato({ game = 'briscola', tv = 0, played = 0, n = 2, me = 'g1', options = {} } = {}){
   const members = [persona('g1', 'Anna', true), persona('g2', 'Bruno'), persona('g3', 'Carla'), persona('g4', 'Dario')].slice(0, n);
-  return { table: { code: r.code, game, phase: 'salotto', played, tv, options: {}, members }, me: members.find((m) => m.id === me) };
+  return { table: { code: r.code, game, phase: 'salotto', played, tv, options, members }, me: members.find((m) => m.id === me) };
 }
 const salotto = (opts, modo) => lobbyHTML(r, stato(opts), gameInfo(opts.game || 'briscola'), { modo });
 const conta = (html, re) => (html.match(re) || []).length;
+/** Il testo che si vede: senza icone e senza attributi. */
+const visibile = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ');
+/** Le parole (09 §2): pezzi con almeno una lettera; «2», «4» e «!» non sono parole. */
+const parole = (html) => visibile(html).split(/\s+/).filter((t) => /\p{L}/u.test(t));
 
-test('con la TV (S10, S11): «Collega la TV» una volta, poi «TV collegata»; per invitare solo il link', () => {
+test('con la TV (S10, S11): «Collega la TV» una volta, poi «TV collegata»; codice e QR stanno sulla TV', () => {
   const html = salotto({ tv: 0 }, 'tv');
   assert.equal(conta(html, /data-act="cast"/g), 1, 'la TV compare una volta sola (R1)');
-  assert.ok(!/tel-tv/.test(html), 'niente pulsante TV nella testata (R1)');
+  assert.match(html, /class="bt btn-tv\s*"[^>]*data-act="cast"[^>]*>[\s\S]*?<span>Collega la TV<\/span>/);
+  assert.ok(!/tel-tv/.test(html), 'niente pulsante TV nella barra (R1)');
   assert.ok(!/invita-qr/.test(html), 'codice e QR stanno sulla TV');
-  assert.match(html, /data-act="condividi"/);
-  assert.equal(conta(html, /ABCDE/g), 2, 'il codice: piccolo nella testata e nel link da condividere (R4)');
+  assert.ok(!/ABCDE/.test(visibile(html)), 'il codice non si legge sul telefono (R4): sta sulla TV e nel link');
+  assert.match(html, /data-act="condividi" data-code="ABCDE"/, '«Invita» condivide il link');
   const dopo = salotto({ tv: 1 }, 'tv');
   assert.ok(!/data-act="cast"/.test(dopo), 'con la TV collegata il passo si chiude');
-  assert.match(dopo, /class="passo fatto"[^>]*><h3>TV collegata</);
+  assert.match(dopo, /class="stato" id="via-perche" role="status">TV collegata</);
 });
 
-test('con i telefoni (S11): niente TV; codice grande, QR e link insieme', () => {
-  const html = salotto({}, 'telefoni');
+test('con i telefoni (S11): niente TV; «Invita» apre il foglio con codice grande, QR e link', async () => {
+  const html = salotto({ n: 1 }, 'telefoni');
   assert.ok(!/data-act="cast"/.test(html));
-  assert.match(html, /invita-qr/);
-  assert.match(html, /class="invita-codice"><b>ABCDE<\/b>/);
-  assert.match(html, /data-act="condividi"/);
+  assert.match(html, /class="bt" type="button" data-act="invita" data-code="ABCDE">[\s\S]*?<span>Invita<\/span>/, 'da soli al tavolo: «Invita» grande');
+  assert.equal(conta(html, /<span>Invita<\/span>/g), 1, '«Invita» una volta sola');
+  assert.ok(!/<span>Invita<\/span>/.test(salotto({ n: 2 }, 'telefoni').replace(/class="tondo"[^>]*data-act="invita"[\s\S]*?<\/button>/, '')), 'in due: «Invita» resta tra i tondi');
+  const { invitaHTML } = await import('../../apps/hub/src/menu-tavolo.js');
+  const foglio = invitaHTML('ABCDE');
+  assert.match(foglio, /invita-qr/);
+  assert.match(foglio, /class="invita-codice"><b>ABCDE<\/b>/);
+  assert.match(foglio, /data-act="condividi" data-code="ABCDE"/);
 });
 
 test('il secondo gioco salta la preparazione (S14)', () => {
   const tv = salotto({ tv: 1, played: 1, n: 4 }, 'tv');
-  assert.ok(!/<ol class="passi-tavolo">/.test(tv), 'niente passi');
-  assert.match(tv, /✓ TV collegata · 4 al tavolo · <button[^>]*data-act="condividi"[^>]*>Invita</);
+  assert.ok(!/data-act="cast"/.test(tv), 'niente passo della TV');
+  assert.match(tv, /id="via-perche" role="status">TV collegata</);
+  assert.match(tv, /data-act="via"\s*>/, '«Via!» pronto');
   const tel = salotto({ played: 2, n: 3 }, 'telefoni');
-  assert.match(tel, /class="riassunto-tavolo"[^>]*>3 al tavolo · /);
+  assert.ok(!/class="bt" type="button" data-act="invita"/.test(tel), 'in tre niente «Invita» grande');
   const senzaTv = salotto({ tv: 0, played: 1 }, 'tv');
   assert.match(senzaTv, /data-act="cast"/, 'se la TV non c\'è più, il passo torna');
 });
 
-test('chi manca in parole (S12) e regole in una riga sopra «Dai il via» (S13)', () => {
+test('chi manca in parole (S12) nella riga di stato; Regole (S13) e Computer sopra «Via!»', () => {
   const rb = GAMES.briscola.rules, rs = GAMES.scopone.rules;
   assert.equal(mancano(rb, 1), 'Serve ancora 1 giocatore');
   assert.equal(mancano(rb, 2), '');
@@ -55,22 +67,64 @@ test('chi manca in parole (S12) e regole in una riga sopra «Dai il via» (S13)'
   assert.match(mancano(rb, 5), /^Siete troppi: si gioca/);
   const solo = salotto({ n: 1 }, 'tv');
   assert.match(solo, /data-act="via" disabled aria-describedby="via-perche"/);
-  assert.match(solo, /id="via-perche">Serve ancora 1 giocatore</);
-  assert.match(solo, /data-act="bot"/, '«Aggiungi il computer» dove il gioco lo ha');
+  assert.match(solo, /id="via-perche" role="status">Serve ancora 1 giocatore</);
+  assert.match(solo, /data-act="foglio-computer"/, '«Computer» dove il gioco lo ha');
   const scopa = salotto({ game: 'scopa' }, 'telefoni');
-  const iRegole = scopa.indexOf('Regole: classiche · Cambia'), iVia = scopa.indexOf('data-act="via"');
-  assert.ok(iRegole > 0 && iRegole < iVia, '«Regole: classiche · Cambia» sopra «Dai il via»');
-  assert.ok(!/data-act="bot"/.test(salotto({ game: 'tombola' }, 'telefoni')), 'Tombola: niente computer');
+  const iRegole = scopa.indexOf('data-act="regole-tavolo"'), iVia = scopa.indexOf('data-act="via"');
+  assert.ok(iRegole > 0 && iRegole < iVia, '«Regole» sopra «Via!»');
+  assert.ok(!/tondo-segno/.test(scopa), 'regole classiche: niente segno');
+  const op = Object.entries(GAMES.scopa.rules.options).find(([, o]) => !o.advanced);
+  const cambiata = salotto({ game: 'scopa', options: { [op[0]]: op[1].values.find((v) => JSON.stringify(v) !== JSON.stringify(op[1].default)) } }, 'telefoni');
+  assert.match(cambiata, /aria-label="Regole \(cambiate\)"/, 'regole cambiate: il pallino d\'oro, detto anche a parole');
+  assert.ok(!/data-act="foglio-computer"/.test(salotto({ game: 'tombola' }, 'telefoni')), 'Tombola: niente computer');
 });
 
-test('ospite: il gioco, chi c\'è, le regole in una riga; niente via, niente TV', () => {
+test('ospite: il gioco, chi c\'è, una riga di stato, le regole da leggere; niente via, niente TV', () => {
   const html = salotto({ me: 'g2', tv: 0 }, 'tv');
   assert.ok(!/data-act="via"/.test(html));
   assert.ok(!/data-act="cast"/.test(html));
-  assert.ok(!/data-act="bot"/.test(html));
-  assert.match(html, /Pronti: il via lo dà Anna/);
-  assert.match(html, /Regole: <b>classiche<\/b>/);
+  assert.ok(!/data-act="(bot|foglio-computer)"/.test(html));
+  assert.ok(!/data-act="cambia-gioco"/.test(html), 'il gioco lo cambia il capotavola');
+  assert.match(html, /role="status">Pronti: il via lo dà Anna</);
+  assert.match(html, /data-act="regole"/);
   assert.match(html, /data-act="menu-tavolo"/);
+});
+
+test('ovale con le pedine (09 §4): corona, la propria pedina, i computer, i posti liberi con il «+»', () => {
+  assert.equal(postiTavolo(GAMES.briscola.rules, 2), 4);
+  assert.equal(postiTavolo(GAMES.scopone.rules, 1), 4);
+  assert.equal(postiTavolo(GAMES.tombola.rules, 3), 4, 'tanti posti: chi c\'è più uno');
+  assert.equal(postiTavolo(GAMES.tombola.rules, 12), 8, 'al massimo 8 pedine');
+  const st = stato({ n: 3 });
+  st.table.members.push({ id: 'b1', name: 'Pino', capo: false, on: true, seat: null, bot: 'bravo' });
+  const html = pedineHTML(st, { posti: 4, modo: 'telefoni', code: 'ABCDE' });
+  assert.equal(conta(html, /class="corona"/g), 1, 'una corona, sul capotavola');
+  assert.match(html, /class="pedina-tondo g1 io" data-act="cambia-nome" aria-label="Tu, Anna, capotavola: cambia nome"/);
+  assert.match(html, /data-act="via-bot" data-id="b1" aria-label="Togli Pino \(computer bravo\)"/, 'il capotavola toglie il computer toccandolo');
+  assert.equal(conta(html, /class="pedina vuota"/g), 0, 'quattro posti, quattro seduti');
+  const due = pedineHTML(stato({ n: 2 }), { posti: 4, modo: 'telefoni', code: 'ABCDE' });
+  assert.equal(conta(due, /class="pedina vuota"[^>]*>[^]*?data-act="invita" data-code="ABCDE" aria-label="Invita"/g), 2, 'due posti liberi: il «+» invita');
+  assert.equal(conta(pedineHTML(stato({ n: 2 }), { posti: 4, modo: 'tv', code: 'ABCDE' }), /data-act="condividi"/g), 2, 'con la TV il «+» condivide il link');
+  const ospite = stato({ n: 3, me: 'g2' });
+  ospite.table.members.push({ id: 'b1', name: 'Pino', capo: false, on: true, seat: null, bot: 'bravo' });
+  assert.ok(!/via-bot/.test(pedineHTML(ospite, { posti: 4 })), 'l\'ospite non toglie i computer');
+  const tanti = stato({ n: 1 });
+  for (let i = 0; i < 11; i++) tanti.table.members.push(persona(`x${i}`, `Ospite ${i}`));
+  const folla = pedineHTML(tanti, { posti: 8 });
+  assert.equal(conta(folla, /<li class="pedina /g), 8, '7 pedine e «+N»');
+  assert.match(folla, /aria-label="e altri 5">\+5</);
+  for (const m of pedineHTML(stato({ n: 4 }), { posti: 4 }).matchAll(/left:([\d.]+)%;top:([\d.]+)%/g)){
+    assert.ok(m[1] >= 9 && m[1] <= 91 && m[2] >= 7 && m[2] <= 93, `pedina dentro il tavolo: ${m[0]}`);
+  }
+});
+
+test('parole del tavolo (09 §2): al massimo 20 su ogni schermata del telefono', () => {
+  const casi = [['capo, TV da collegare', { n: 1 }, 'tv'], ['capo, TV collegata', { tv: 1, n: 3 }, 'tv'], ['capo, telefoni', { n: 1 }, 'telefoni'],
+    ['ospite', { me: 'g2', n: 2 }, 'tv'], ['scopone, mancano 2', { game: 'scopone', n: 2 }, 'telefoni']];
+  for (const [nome, opts, modo] of casi){
+    const p = parole(salotto(opts, modo));
+    assert.ok(p.length <= 20, `${nome}: ${p.length} parole (${p.join(' ')})`);
+  }
 });
 
 const { cambiaGiocoHTML } = await import('../../apps/hub/src/menu-tavolo.js');
@@ -93,7 +147,17 @@ test('cambia gioco (S27): il catalogo del modo, prima i giochi che vanno, gli al
   const pc = righe(cambiaGiocoHTML({ st: stato({ n: 1 }), modo: 'computer' }));
   assert.equal(pc.length, 8, 'contro il computer: gli altri 8 giochi con il computer');
   assert.ok(pc.every((x) => !x.off && gameInfo(x.id).computer));
-  assert.match(salotto({ played: 1 }, 'telefoni'), /data-act="cambia-gioco"/, 'nel tavolo il pulsante apre il foglio');
+  assert.match(salotto({ played: 1 }, 'telefoni'), /class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="Briscola: cambia gioco"/, 'nel tavolo il chip del gioco apre il foglio');
+});
+
+const { computerHTML } = await import('../../apps/hub/src/menu-tavolo.js');
+test('foglio Computer (09 §4): tre livelli, il conto dei posti, spento a tavolo pieno', () => {
+  const html = computerHTML(stato({ n: 2 }));
+  assert.deepEqual([...html.matchAll(/data-act="bot" data-val="([a-z]+)"\s*>/g)].map((m) => m[1]), ['facile', 'normale', 'bravo']);
+  assert.match(html, /<span>2 di 4<\/span>/);
+  const pieno = computerHTML(stato({ n: 4 }));
+  assert.equal(conta(pieno, /data-act="bot"[^>]*disabled/g), 3);
+  assert.match(pieno, /Tavolo pieno/);
 });
 
 const { menuTavoloHTML } = await import('../../apps/hub/src/menu-tavolo.js');
@@ -109,7 +173,7 @@ test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e 
   assert.match(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' }), /data-act="cast"[^>]*>[\s\S]*?<span>Ricollega la TV<\/span>/);
   assert.ok(!/data-act="(cast|ferma-tv)"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni' })), 'con i telefoni niente TV');
   st.table.phase = 'salotto';
-  assert.ok(!/data-act="cast"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })), 'nel salotto c\'è già il passo «Collega la TV»');
+  assert.ok(!/data-act="cast"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })), 'nel salotto c\'è già «Collega la TV»');
   st.table.phase = 'partita';
   const ospite = stato({ me: 'g2' }); ospite.table.phase = 'partita';
   assert.ok(!/interrompi/.test(menuTavoloHTML({ code: 'ABCDE', st: ospite, modo: 'tv' })), 'Interrompi solo per il capotavola');
@@ -131,4 +195,14 @@ test('movimento dell\'hub (08 §7.3): niente animazioni infinite, «chiama» una
   const tx = await readFile(new URL('../../apps/hub/src/trasmissione.css', import.meta.url), 'utf8');
   assert.match(tx, /\.btn-tv\.invito \{ animation: chiama [^;]* 1; \}/);
   assert.match(tx, /@keyframes chiama \{ 50% \{ transform: scale\(1\.04\); \} \}/);
+});
+test('CSS dell\'hub per i browser delle TV (Chromium 94-108): niente annidamento, :has, color-mix, zoom, light-dark()', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const f of ['tokens.css', 'base.css', 'menu.css', 'salotto.css', 'componenti.css']){
+    const css = (await readFile(new URL(`../../apps/hub/src/${f}`, import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [re, cosa] of [[/:has\(/, ':has'], [/color-mix\(/, 'color-mix'], [/light-dark\(/, 'light-dark()'], [/(^|[;{\s])zoom\s*:/, 'zoom'],
+      [/@container|\bcqw\b|@layer/, 'container/layer'], [/(^|[;{\s])(translate|scale|rotate)\s*:/, 'translate/scale/rotate separati'], [/\{[^}]*\{/, 'annidamento']]){
+      assert.ok(!re.test(css.replace(/@media[^{]*\{/g, '').replace(/@keyframes[^{]*\{([^{}]*\{[^}]*\})*[^}]*\}/g, '').replace(/@supports[^{]*\{/g, '').replace(/@font-face/g, '')), `${f}: ${cosa}`);
+    }
+  }
 });

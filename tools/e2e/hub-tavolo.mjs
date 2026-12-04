@@ -40,13 +40,10 @@ async function giocaCarta(p){
 const testi = (p, sel) => p.$$eval(sel, (els) => els.map((e) => e.textContent.trim()));
 /** Il codice del tavolo dall'indirizzo (#/t/CODICE): il telefono non lo scrive nella testata (08 R4). */
 const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
-/** Inizio → un modo: la carta del modo (un tocco) e, se l'Inizio ha il pulsante «Gioca …» sotto la mano, anche quello. */
+/** Inizio → un modo: un tocco sulla carta del modo la sceglie e, dopo la pioggia di semi, porta al catalogo (09 §4). */
 async function scegliModo(p, modo){
-  const link = p.locator(`.inizio a[href="#/modo/${modo}"][data-modo="${modo}"]`);
-  if (await link.count()){ await link.first().click(); return 1; }
-  await p.click(`.inizio [data-modo="${modo}"]`);
-  await p.click(`.inizio a[href="#/modo/${modo}"]`);
-  return 2;
+  await p.click(`.inizio .carta-modo[data-modo="${modo}"]`);
+  await p.waitForSelector(`.catalogo[data-modo="${modo}"]`);
 }
 const nomeTavolo = (p) => p.evaluate(() => document.querySelector('.salotto')?.textContent || '');
 try {
@@ -54,15 +51,30 @@ try {
   const anna = await page({ ...devices['Pixel 7'] }, 'anna');
   const bruno = await page({ ...devices['iPhone 13'] }, 'bruno');
 
-  step('Inizio: «Come giocate?» con i tre modi e «Hai un codice?» (08 S4-S5)');
+  step('Inizio: «Come giocate?» con la mano dei tre modi e «Hai un codice?» (08 S4-S5, 09 §4)');
   await anna.goto(srv.url); await anna.waitForSelector('.inizio');
   await shot(anna, '01-inizio');
   assert.equal(await anna.locator('#come-giocate').count(), 1);
   for (const m of ['tv', 'telefoni', 'computer']) assert.equal(await anna.locator(`.inizio [data-modo="${m}"]`).count(), 1, `modo ${m}`);
   assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
+  // con le frecce (telecomando, tastiera) la scelta si sposta senza andare avanti; «Gioca …» segue la scelta
+  await anna.focus('.inizio .carta-modo[aria-checked="true"]');
+  await anna.keyboard.press('ArrowRight');
+  assert.equal(await anna.getAttribute('.inizio .carta-modo[data-modo="telefoni"]', 'aria-checked'), 'true');
+  assert.equal(await anna.evaluate(() => document.activeElement?.dataset.modo), 'telefoni', 'il fuoco segue la scelta');
+  assert.equal(await anna.getAttribute('.inizio .gioca-modo', 'href'), '#/modo/telefoni');
+  assert.equal((await anna.textContent('.inizio .gioca-modo')).trim(), 'Gioca sui telefoni');
+  assert.equal(new URL(anna.url()).hash || '#/', '#/', 'con le frecce si resta sull\'Inizio');
+  await anna.keyboard.press('ArrowLeft');
+  assert.equal(await anna.getAttribute('.inizio .carta-modo[data-modo="tv"]', 'aria-checked'), 'true');
+  // le caselle del codice: il campo è uno, le lettere maiuscole compaiono nelle caselle
+  await anna.fill('.inizio input[name="code"]', 'ab1c');
+  assert.deepEqual(await testi(anna, '.inizio .casella'), ['A', 'B', 'C', '', '']);
+  assert.equal(await anna.inputValue('.inizio input[name="code"]'), 'ABC');
+  await anna.fill('.inizio input[name="code"]', '');
 
   step('«Con la TV» → catalogo del modo: Classici prima, poi Natale (S7)');
-  await scegliModo(anna, 'tv'); await anna.waitForSelector('.catalogo[data-modo="tv"]');
+  await scegliModo(anna, 'tv');
   const scaffali = await testi(anna, '.catalogo .scaffale h2');
   assert.match(scaffali[0], /^Classici/, `primo scaffale: ${scaffali[0]}`);
   assert.ok(scaffali.findIndex((t) => /Natale/.test(t)) > 0, `Natale dopo i Classici: ${scaffali.join(' | ')}`);
@@ -98,7 +110,9 @@ try {
 
   step('Bruno entra con il codice e il nome');
   await bruno.goto(`${srv.url}/#/entra`);
-  await bruno.fill('input[name="code"]', code.toLowerCase()); await bruno.click('[data-form="codice"] button[type="submit"]');
+  await bruno.fill('input[name="code"]', code.toLowerCase());
+  assert.equal((await testi(bruno, '.casella')).join(''), code, 'le caselle mostrano il codice in maiuscolo');
+  await bruno.click('[data-form="codice"] button[type="submit"]');
   await bruno.fill('input[name="name"]', 'Bruno'); await bruno.click('[data-form="nome"] button[type="submit"]');
   await bruno.waitForSelector('.salotto');
   await tv.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 2);
@@ -195,7 +209,7 @@ try {
   step('da soli contro il computer: Inizio → «Da solo» → Briscola → «Inizia» (S9, A-3)');
   const solo = await page({ ...devices['Pixel 7'] }, 'solo');
   await solo.goto(srv.url); await solo.waitForSelector('.inizio');
-  await scegliModo(solo, 'computer'); await solo.waitForSelector('.catalogo[data-modo="computer"]');
+  await scegliModo(solo, 'computer');
   assert.equal(await solo.locator('.catalogo [data-game="tombola"]').count(), 0, 'contro il computer solo i giochi con il computer');
   await solo.click('.catalogo [data-game="briscola"]'); await solo.waitForSelector('[data-form="computer"]');
   await solo.click('[data-act="livello"][data-val="bravo"]');
