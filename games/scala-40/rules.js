@@ -391,6 +391,27 @@ function legal(s, seat){
   return out;
 }
 
+/**
+ * Perché una carta o un'azione è ferma nel turno di seat (view.vincolo), in una frase; null se non c'è niente di
+ * fermo. In ordine: lo scarto che non si può prendere; la carta da usare subito (art. 5.3 e 5.4); l'apertura da 40
+ * (art. 4: prima non si attacca e non si sostituisce il jolly); gli scarti che si attaccano (art. 5.4).
+ */
+function vincoloOf(s, seat){
+  if (s.turn !== seat) return null;
+  const opened = s.opened[seat];
+  if (s.phase === 'pesca'){
+    if (!s.pozzo.length || canTakePozzo(s, seat)) return null;
+    if (opened) return 'Lo scarto si prende solo se lo usi subito in un gioco.';
+    return s.options.aperturaConScarto ? 'Lo scarto si prende solo se apri subito usandolo.' : 'Lo scarto si prende solo dopo aver aperto.';
+  }
+  if (s.phase !== 'gioca') return null;
+  if (s.must && !stagedIds(s).has(s.must)) return isJolly(s.must) ? 'Devi usare subito il jolly: calalo o attaccalo.' : 'Devi usare subito la carta presa dal pozzo: calala o attaccala.';
+  if (!opened) return `Prima devi aprire con ${OPENING} punti${s.options.aperturaSenzaJolly ? ' senza jolly' : ''}.`;
+  const pool = poolOf(s, seat);
+  if (discards(s, seat, pool).length < canonical(pool).length) return 'Non si scarta una carta che si attacca a un gioco in tavola.';
+  return null;
+}
+
 const removeIds = (list, ids) => { for (const id of ids) list.splice(list.indexOf(id), 1); };
 const toTable = (s, seat, m) => {
   const meld = { id: `m${s.nextMeld++}`, owner: seat, kind: m.kind, ...(m.kind === 'tris' ? { rank: m.rank } : { suit: m.suit }), cards: m.cards.map((c) => ({ ...c })) };
@@ -400,13 +421,24 @@ const toTable = (s, seat, m) => {
 
 export default {
   id: 'scala-40',
+  name: 'Scala 40',
   players: { min: 2, max: 6 },
   options: {
-    uscita: { default: 101, values: [101, 201, UNA_MANO], label: 'Si esce a (punti), oppure una mano sola' },
-    aperturaConScarto: { default: false, values: [false, true], label: 'Chi non ha aperto può prendere lo scarto se apre subito con quella carta' },
-    chiusuraInMano: { default: false, values: [false, true], label: 'Chi apre e chiude nello stesso turno fa contare doppio' },
-    aperturaSenzaJolly: { default: false, values: [false, true], label: 'Apertura senza jolly (salvo 40 punti puliti)' },
-    nonApertoCento: { default: false, values: [false, true], label: 'Chi non ha aperto paga 100 punti' },
+    uscita: { default: 101, values: [101, 201, UNA_MANO], advanced: false,
+      label: 'Si esce a', names: { 101: '101 punti', 201: '201 punti', [UNA_MANO]: 'Una mano sola' },
+      help: 'Chi arriva a questi punti è fuori; vince l’ultimo rimasto. Una mano sola: vince chi chiude.' },
+    aperturaConScarto: { default: false, values: [false, true], advanced: true,
+      label: 'Prendere lo scarto per aprire?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: chi non ha ancora aperto può prendere l’ultimo scarto, ma solo se apre subito usandolo.' },
+    chiusuraInMano: { default: false, values: [false, true], advanced: true,
+      label: 'Chiusura in mano conta doppio?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: se apri e chiudi nello stesso turno, gli altri contano doppio le carte in mano; chi non ha ancora aperto conta 100.' },
+    aperturaSenzaJolly: { default: false, values: [false, true], advanced: true,
+      label: 'Apertura senza jolly?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: i 40 punti dell’apertura si fanno con giochi senza jolly; i giochi con il jolly si possono calare ma non contano.' },
+    nonApertoCento: { default: false, values: [false, true], advanced: true,
+      label: 'Chi non ha aperto conta 100?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.' },
   },
 
   setup({ seats, options, rng }){
@@ -421,9 +453,9 @@ export default {
   legal,
 
   apply(state, seat, action){
-    if (state.phase === 'over') throw new RuleError('la partita è finita', 'finita');
+    if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     if (!legal(state, seat).some((a) => same(a, action))){
-      throw new RuleError(state.turn !== seat && state.phase !== 'riepilogo' ? 'non è il tuo turno' : 'mossa non valida', state.turn !== seat ? 'turno' : 'mossa-non-valida');
+      throw new RuleError(state.turn !== seat && state.phase !== 'riepilogo' ? 'Non è il tuo turno.' : 'Questa mossa ora non si può fare.', state.turn !== seat ? 'turno' : 'mossa-non-valida');
     }
     const s = structuredClone(state);
     const hand = s.hands[seat];
@@ -504,14 +536,15 @@ export default {
         s.turn = nextAlive(s, seat); s.phase = 'pesca';
         return s;
       }
-      default: throw new RuleError('mossa sconosciuta');
+      default: throw new RuleError('Questa mossa non esiste nella Scala 40.');
     }
   },
 
   /**
    * seat null = tavolo comune (TV): giochi calati, ultima carta del pozzo, quante carte ha ognuno. Mai il tallone, le
    * carte sotto l'ultima del pozzo o le mani; a fine mano le mani si mostrano (FISCA art. 7.1). Il posto vede la
-   * propria mano e, nel suo turno, i giochi che sta preparando per l'apertura.
+   * propria mano e, nel suo turno, i giochi che sta preparando per l'apertura. vincolo: perché qualcosa è fermo nel
+   * suo turno (vedi vincoloOf), solo per chi è di turno; per tutti gli altri null.
    */
   view(s, seat){
     const open = s.phase === 'riepilogo' || s.phase === 'over';
@@ -523,6 +556,7 @@ export default {
       pozzo: s.pozzo[s.pozzo.length - 1] || null, pozzoCount: s.pozzo.length, talloneCount: s.tallone.length,
       last: s.last, summary: open ? s.summary : null, final: open ? s.final : false,
       canClose: s.turns.map((t) => t >= 1),
+      vincolo: seat != null ? vincoloOf(s, seat) : null,
     };
     if (seat != null){
       v.seat = seat;

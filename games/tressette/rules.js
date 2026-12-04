@@ -57,7 +57,7 @@
 // povera [W, formulazione ambigua]; codice alternativo di segnali (ribusso, «la meglio», «tutto fuori») [P];
 // tressette a 36 carte piemontese [W]; tressette in due «a pizzichino» con i pacchetti scoperti [PS]; tressette in
 // tre (col morto), terziglio, a perdere: altri giochi.
-import { deck40, rankOf, suitOf, IT_SUITS } from '../../packages/engine/src/cards.js';
+import { deck40, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
 
@@ -91,6 +91,15 @@ export function playable(hand, trick){
   const lead = suitOf(trick[0].card);
   const same = hand.filter((c) => suitOf(c) === lead);
   return same.length ? same : hand.slice();
+}
+
+/** Perché alcune carte sono ferme nel turno di seat (view.vincolo): chi ha il seme d'uscita deve rispondere. Solo se
+ *  almeno una carta della mano è ferma; altrimenti null. */
+function vincoloOf(s, seat){
+  if (s.phase !== 'play' || s.turn !== seat || !s.trick.length) return null;
+  const hand = s.hands[seat];
+  if (playable(hand, s.trick).length === hand.length) return null;
+  return `Devi rispondere a ${IT_SUIT_NAMES[suitOf(s.trick[0].card)]}.`;
 }
 
 /**
@@ -194,11 +203,20 @@ function finishDeal(s, lastWinner){
 
 export default {
   id: 'tressette',
+  name: 'Tressette',
   players: { allowed: [2, 4] },
   options: {
-    punti: { default: 31, values: [21, 31, 41], label: 'Si vince a (punti)' },
-    accuse: { default: ACCUSE.obbligatorie, values: [ACCUSE.obbligatorie, ACCUSE.facoltative, ACCUSE.no], label: 'Accuse (tre assi, due o tre; napoletana)' },
-    segnali: { default: SEGNALI.tutti, values: [SEGNALI.tutti, SEGNALI.senzaStriscio, SEGNALI.nessuno], label: 'In quattro, segnali di chi esce' },
+    punti: { default: 31, values: [21, 31, 41], advanced: false,
+      label: 'Si gioca fino a', names: { 21: '21 punti', 31: '31 punti', 41: '41 punti' },
+      help: 'A 31 nessuno vince con una sola smazzata.' },
+    accuse: { default: ACCUSE.obbligatorie, values: [ACCUSE.obbligatorie, ACCUSE.facoltative, ACCUSE.no], advanced: false,
+      label: 'Le accuse (tre assi, tre due o tre tre; la napoletana)',
+      names: { [ACCUSE.obbligatorie]: 'Le segna il gioco', [ACCUSE.facoltative]: 'Le dichiari tu', [ACCUSE.no]: 'Senza accuse' },
+      help: 'Le accuse danno punti a chi ha certe carte all’inizio. Le segna il gioco: le conta da solo alla tua prima carta. Le dichiari tu: tocca «Accusa» prima di giocare, se no le perdi.' },
+    segnali: { default: SEGNALI.tutti, values: [SEGNALI.tutti, SEGNALI.senzaStriscio, SEGNALI.nessuno], advanced: true, when: { seats: [4] },
+      label: 'Segnali al compagno',
+      names: { [SEGNALI.tutti]: 'Busso, striscio e volo', [SEGNALI.senzaStriscio]: 'Busso e volo', [SEGNALI.nessuno]: 'Nessuno' },
+      help: 'Chi apre la mano può dire qualcosa al compagno sulle sue carte. Si vedono sulla TV, come al tavolo dove si dicono ad alta voce.' },
   },
 
   setup({ seats, options, rng }){
@@ -224,26 +242,26 @@ export default {
 
   apply(state, seat, action){
     if (state.phase === 'smazzata'){
-      if (action?.type !== 'avanti') throw new RuleError('la smazzata è finita: si danno le carte');
+      if (action?.type !== 'avanti') throw new RuleError('La mano è finita: ora si danno le carte.');
       const s = structuredClone(state);
       s.dealer = (s.dealer + 1) % s.n;
       newDeal(s, createRng(ZERO_SEED, s.rng));
       return s;
     }
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     if (action?.type === 'accusa'){
-      if (state.options.accuse !== ACCUSE.facoltative) throw new RuleError('in questa partita le accuse non si dichiarano a mano');
+      if (state.options.accuse !== ACCUSE.facoltative) throw new RuleError('In questa partita le accuse non si dichiarano a mano.');
       const c = eligible(state, seat).find((x) => x.id === action.combo);
-      if (!c) throw new RuleError('accusa non valida adesso');
+      if (!c) throw new RuleError('Questa accusa ora non si può fare.');
       const s = structuredClone(state);
       declare(s, seat, c);
       return s;
     }
-    if (action?.type !== 'gioca') throw new RuleError('mossa sconosciuta');
+    if (action?.type !== 'gioca') throw new RuleError('Questa mossa non esiste nel Tressette.');
     const hand = state.hands[seat];
-    if (!hand.includes(action.card)) throw new RuleError('carta non in mano');
-    if (!playable(hand, state.trick).includes(action.card)) throw new RuleError('devi rispondere al seme', 'seme');
-    if (action.segnale !== undefined && (state.trick.length || !signalsFor(state, hand, action.card).includes(action.segnale))) throw new RuleError('segnale non ammesso');
+    if (!hand.includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
+    if (!playable(hand, state.trick).includes(action.card)) throw new RuleError('Devi rispondere al seme della prima carta, se ce l’hai.', 'seme');
+    if (action.segnale !== undefined && (state.trick.length || !signalsFor(state, hand, action.card).includes(action.segnale))) throw new RuleError('Questo segnale ora non si può fare.');
     const s = structuredClone(state);
     if (s.options.accuse === ACCUSE.obbligatorie) for (const c of eligible(s, seat)) declare(s, seat, c);
     s.acc[seat] = { open: false, need: null, done: [] };     // giocata la carta, la finestra delle accuse si chiude
@@ -258,7 +276,8 @@ export default {
    * seat null = tavolo comune (TV): nessuna carta in mano, mai il monte, le prese per parte o il generatore.
    * played: carte delle prese già chiuse in questa smazzata (le hanno viste tutti). draws: in due, le carte appena
    * pescate, che per regola si mostrano. accuse: ciò che è stato dichiarato. pending: solo nella vista del
-   * giocatore, le accuse che il tavolo segnerà quando gioca la carta (variante «obbligatorie»).
+   * giocatore, le accuse che il tavolo segnerà quando gioca la carta (variante «obbligatorie»). vincolo: una frase
+   * («Devi rispondere a coppe.») solo per chi è di turno e ha carte ferme; per tutti gli altri null.
    */
   view(s, seat){
     const v = {
@@ -269,6 +288,7 @@ export default {
       scores: s.scores, target: s.options.punti, options: s.options,
       teams: Array.from({ length: s.n }, (_, i) => teamOf(s.n, i)),
       summary: s.phase === 'play' ? null : s.summary,
+      vincolo: seat != null ? vincoloOf(s, seat) : null,
     };
     if (seat != null){
       v.seat = seat; v.hand = s.hands[seat];

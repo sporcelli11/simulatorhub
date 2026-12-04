@@ -6,7 +6,11 @@
 //  [F] Codice di gara FITAB in vigore dal 01/01/2017 (Federazione Italiana Associate Burraco), PDF scansionato letto
 //      pagina per pagina: https://cru.unitn.it/sites/cru.unitn.it/files/6517/fitab_codice_gara_burraco_2017_.pdf
 //  [B] https://www.burraconline.com/en/how-to-play/ — regolamento di un sito di gioco, solo per confronto.
-//  Il codice di gara FIBUR NON si trova in rete (né testo né PDF): «FIBUR» qui vuol dire ciò che ne riporta [P].
+//  [FB] Codice di gara F.I.Bur. in vigore dal 1° marzo 2019 (aggiornato al 15/05/2019), PDF letto per il redesign del
+//      04/12/2026 (docs/gaming-hub/redesign/02-benchmark-regole.md §1.1 e §3.5):
+//      https://www.burraconetwork.com/file/fibur/upload_documenti/MVA4bGMxdFhcPjpcYHVHOzcoRV4I.pdf
+//  [PIU] https://www.burracopiu.it/regole-del-gioco-del-burraco — regole di un'app italiana molto usata (02 §1.1).
+//  Prima del 04/12/2026 il codice FIBur non si trovava: dove sotto è scritto «FIBUR» senza [FB] vale ciò che ne riporta [P].
 //
 // Regola per regola (fonte · scelta):
 // - Mazzo: 2 mazzi da 52 + 4 jolly = 108 carte [P][W][F art. 1]. Le carte doppie hanno un'identità: 'H13#1' e
@@ -34,10 +38,13 @@
 //   da matta per allungare in alto [P]; la natura del burraco si guarda al momento del conteggio [F art. 13].
 // - Attaccare («legare»): solo ai giochi propri; in coppia a quelli della coppia [F definizioni][P].
 // - Burraco: gioco di almeno 7 carte. Pulito (nessuna matta, salvo la pinella al posto del 2) 200 punti; sporco 100
-//   [P][W][F art. 13 e 18][B]. Variante `premi`: «semipulito» 150 = sette naturali di fila (o sette uguali) più la
-//   matta [P variante][W][F]; «completi» aggiunge super burraco 250 (otto carte uguali senza matta) e burraco reale 300
-//   (scala di 13 naturali, dall'asso al re o dal 2 all'asso) [F art. 13 e 18]. [W] cita anche altri premi (400 per la
-//   scala completa): non adottati.
+//   [P][W][F art. 13 e 18][FB art. 13 e 18][B]. Semipulito 150 = sette naturali di fila (o sette uguali) più la matta:
+//   è nel codice ordinario [FB art. 13 e 18], nei punti standard di [PIU], «la più diffusa» delle aggiunte per [W]; [F] lo
+//   conta, [P] lo dà come variante («some play»), [B] non lo ha. Variante `premi`: «semipulito» (DI BASE dal 04/12/2026,
+//   decisione §7 di docs/gaming-hub/redesign/00-direzione-creativa.md: tre fonti indipendenti concordano); «base» solo
+//   pulito e sporco, come [P] e [B]; «completi» aggiunge super burraco 250 (otto carte uguali senza matta) e burraco
+//   reale 300 (scala di 13 naturali, dall'asso al re o dal 2 all'asso) [F art. 13 e 18]. [W] cita anche altri premi (400
+//   per la scala completa): non adottati.
 // - Pozzetto: chi resta senza carte prende il primo pozzetto libero (uno per coppia). «Al volo» (in diretta) calando
 //   tutto: lo gioca subito e il turno continua fino allo scarto. «Con lo scarto» scartando l'ultima carta: lo vede e lo
 //   gioca al turno dopo; in coppia lo guarda dopo lo scarto del compagno [P][F art. 22.3][W]. A 2 le fonti non lo
@@ -52,13 +59,16 @@
 //   aggiunge che se nessuno ha preso il pozzetto la mano si ridà: non è in [P] né in [F], non adottato.
 // - Stallo: se tutti, uno dopo l'altro, raccolgono il monte di una carta e scartano senza fare altro, la mano finisce e
 //   si conta [P][F art. 16]. La variante di [P] (dopo lo stallo si pesca per forza) non è fatta.
-// - Valori: jolly 30, pinella 20, asso 15, dal re all'8 10, dal 7 al 3 5 [P][W][B]. DIVERGENZA: la tabella di [F art. 1]
-//   dà 5 punti al 2; non adottata (tutte le altre fonti dicono 20).
+// - Valori: jolly 30, pinella 20, asso 15, dal re all'8 10, dal 7 al 3 5 [P][W][B][FB art. 1]. DIVERGENZA: la tabella
+//   di [F art. 1] dà 5 punti al 2; non adottata (tutte le altre fonti, compreso [FB], dicono 20).
 // - Conto di ogni parte: carte calate + premi dei burrachi + 100 per la chiusura − carte rimaste in mano − 100 se non ha
 //   preso il pozzetto; il pozzetto preso e non ancora visto conta come carte in mano, cioè il valore delle sue carte
-//   [P][F art. 18]. I punteggi possono essere negativi.
+//   [P][F art. 18]. I punteggi possono essere negativi. DIVERGENZA: per [FB art. 18] se nessuna delle due parti ha
+//   preso il pozzetto la penalità non si conta; qui −100 sempre, come [P] e [PIU] (l'opzione `pozzettoNonPreso` è
+//   prevista dopo l'unione del redesign, insieme al riepilogo dell'interfaccia).
 // - Partita: vince chi a fine mano raggiunge il traguardo con più punti degli altri; a pari punti si gioca un'altra mano.
-//   Traguardi 505, 1005, 2005 [W], «oltre 2000» [P], 1505 ([W], nel gioco a tre); «una mano sola» per giocare poco.
+//   Traguardi 505, 1005, 2005 [W][PIU], «oltre 2000» [P], 1505 ([W], nel gioco a tre); «una mano sola» per giocare
+//   poco. [FB] fa i tornei a smazzate e victory points: non realizzato.
 //
 // NON realizzato: 3, 5 e 6 giocatori; burraco internazionale, «Revolution» e altri codici; irregolarità e penalità del
 // codice di gara (servono al tavolo vero: qui le mosse non valide non si possono fare); tempi di gioco, time-out e
@@ -192,7 +202,7 @@ export function seqInfo(cards){
 export const meldInfo = (cards) => groupInfo(cards) || seqInfo(cards);
 
 /** Tipo di burraco (null se il gioco ha meno di 7 carte), secondo la variante dei premi. */
-export function burracoType(info, premi = 'base'){
+export function burracoType(info, premi = 'semipulito'){
   if (!info || info.size < 7) return null;
   if (!info.wild){
     if (premi === 'completi' && info.kind === 'gruppo' && info.naturals === 8) return 'super';
@@ -353,26 +363,42 @@ const teamMelds = (s, team) => s.melds.filter((m) => m.team === team);
 const hasBurraco = (s, team) => teamMelds(s, team).some((m) => m.cards.length >= 7);
 const pozzettoTaken = (s, team) => s.pozzetto[team] != null;
 
-/** Dopo aver calato o attaccato cards (al gioco meld, o nuovo), al giocatore resta una mossa valida? */
-function afterOk(s, seat, cards, meld){
+// Perché una mossa non va per i vincoli di fine turno: sono anche le frasi di view.vincolo.
+const WHY = Object.freeze({
+  burraco: 'Per chiudere serve almeno un burraco.',
+  giro: 'Nel primo giro non si chiude.',
+  matta: 'Non si chiude scartando una matta.',
+  scarto: 'Per chiudere devi tenere una carta da scartare.',
+  raccolta: 'La carta presa dagli scarti non si scarta in questo turno.',
+});
+
+/** Dopo aver calato o attaccato cards (al gioco meld, o nuovo), al giocatore resta una mossa valida? null se sì,
+ *  altrimenti il motivo (una frase di WHY). */
+function afterWhy(s, seat, cards, meld){
   const hand = s.hands[seat], team = teamOf(s, seat);
   const left = hand.length - cards.length;
-  if (left === 0) return !pozzettoTaken(s, team) && s.pozzetti.length > 0;   // al volo
-  if (left > 1) return true;
+  if (left === 0) return !pozzettoTaken(s, team) && s.pozzetti.length > 0 ? null : WHY.scarto;   // al volo
+  if (left > 1) return null;
   const last = hand.find((c) => !cards.includes(c));
-  if (last === s.blocked) return false;
-  if (!pozzettoTaken(s, team)) return true;              // scarterà l'ultima e prenderà il pozzetto
-  if (isWild(last) || !closingRound(s)) return false;
-  return hasBurraco(s, team) || (meld ? meld.cards.length : 0) + cards.length >= 7;
+  if (last === s.blocked) return WHY.raccolta;
+  if (!pozzettoTaken(s, team)) return null;              // scarterà l'ultima e prenderà il pozzetto
+  if (!closingRound(s)) return WHY.giro;
+  if (isWild(last)) return WHY.matta;
+  return hasBurraco(s, team) || (meld ? meld.cards.length : 0) + cards.length >= 7 ? null : WHY.burraco;
 }
+const afterOk = (s, seat, cards, meld) => !afterWhy(s, seat, cards, meld);
 
-function discardOk(s, seat, card){
+/** Lo scarto di card (che è in mano) chiude il turno secondo le regole? null se sì, altrimenti il motivo. */
+function discardWhy(s, seat, card){
   const hand = s.hands[seat], team = teamOf(s, seat);
-  if (!hand.includes(card) || card === s.blocked) return false;
-  if (hand.length > 1) return true;
-  if (!pozzettoTaken(s, team)) return s.pozzetti.length > 0;
-  return !isWild(card) && closingRound(s) && hasBurraco(s, team);
+  if (card === s.blocked) return WHY.raccolta;
+  if (hand.length > 1) return null;
+  if (!pozzettoTaken(s, team)) return s.pozzetti.length > 0 ? null : WHY.scarto;
+  if (!closingRound(s)) return WHY.giro;
+  if (isWild(card)) return WHY.matta;
+  return hasBurraco(s, team) ? null : WHY.burraco;
 }
+const discardOk = (s, seat, card) => s.hands[seat].includes(card) && !discardWhy(s, seat, card);
 
 /** Tutte le calate valide (prima dei vincoli di fine turno), come elenchi canonici di carte. */
 export function meldOptions(hand, { teamGroupRanks = [], blocked = null } = {}){
@@ -385,6 +411,35 @@ export function meldOptions(hand, { teamGroupRanks = [], blocked = null } = {}){
 export function attachOptions(hand, meld, { blocked = null } = {}){
   const by = poolOf(hand, blocked);
   return meld.kind === 'gruppo' ? groupAdds(meld.rank, meld.cards, by) : seqAdds(meld.suit, meld.cards, by);
+}
+
+/** Calate e attacchi che le carte di seat permettono, prima dei vincoli di fine turno: [{ move, cards, meld }]. */
+function meldMoves(s, seat, by){
+  const team = teamOf(s, seat), out = [];
+  const groupRanks = new Set(teamMelds(s, team).filter((m) => m.kind === 'gruppo').map((m) => m.rank));
+  for (const r of GROUP_RANKS){
+    if (groupRanks.has(r)) continue;
+    for (const cards of groupAdds(r, [], by)) out.push({ move: { type: 'cala', cards }, cards, meld: null });
+  }
+  for (const suit of SUITS) for (const cards of seqAdds(suit, [], by)) out.push({ move: { type: 'cala', cards }, cards, meld: null });
+  for (const m of teamMelds(s, team)){
+    const adds = m.kind === 'gruppo' ? groupAdds(m.rank, m.cards, by) : seqAdds(m.suit, m.cards, by);
+    for (const cards of adds) out.push({ move: { type: 'attacca', meld: m.id, cards }, cards, meld: m });
+  }
+  return out;
+}
+
+/**
+ * Perché qualcosa è fermo nel turno di seat (view.vincolo): la prima regola di chiusura che toglie a seat una calata,
+ * un attacco o uno scarto che le carte permetterebbero (serve un burraco, non nel primo giro, non con una matta, una
+ * carta da scartare), poi la carta appena raccolta dagli scarti. null se non c'è niente di fermo.
+ */
+function vincoloOf(s, seat){
+  if (s.phase !== 'play' || s.turn !== seat || !s.drawn || s.covered[seat]) return null;
+  const by = poolOf(s.hands[seat], s.blocked);
+  const why = new Set(meldMoves(s, seat, by).map((c) => afterWhy(s, seat, c.cards, c.meld)));
+  for (const list of by.values()) for (const card of list) why.add(discardWhy(s, seat, card));
+  return [WHY.burraco, WHY.giro, WHY.matta, WHY.scarto, WHY.raccolta].find((w) => why.has(w)) || null;
 }
 
 // ---------- mano ----------
@@ -452,11 +507,17 @@ function afterMeld(s, seat, last){
 
 export default {
   id: 'burraco',
+  name: 'Burraco',
   players: { allowed: [2, 4] },
   options: {
-    punti: { default: 1005, values: [505, 1005, 1505, 2005, 0], label: 'Si vince a (punti)', names: { 0: 'Una mano sola' } },
-    premi: { default: 'base', values: ['base', 'semipulito', 'completi'], label: 'Premi dei burrachi',
-      names: { base: 'Pulito 200, sporco 100', semipulito: 'Anche semipulito 150', completi: 'Anche semipulito, super burraco e burraco reale' } },
+    punti: { default: 1005, values: [505, 1005, 1505, 2005, 0], advanced: false,
+      label: 'Si gioca fino a',
+      names: { 505: '505 punti', 1005: '1005 punti', 1505: '1505 punti', 2005: '2005 punti', 0: 'Una mano sola' },
+      help: 'Una mano sola: partita breve. A 2005: una serata intera.' },
+    premi: { default: 'semipulito', values: ['base', 'semipulito', 'completi'], advanced: true,
+      label: 'Quanto valgono i burrachi?',
+      names: { base: 'Pulito 200, sporco 100', semipulito: 'Pulito 200, semipulito 150, sporco 100', completi: 'Anche super burraco 250 e burraco reale 300' },
+      help: 'Pulito: senza matte. Sporco: con una matta. Semipulito: con la matta, ma con almeno sette carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.' },
   },
 
   setup({ seats, options, rng }){
@@ -475,19 +536,8 @@ export default {
       if (s.pile.length) out.push({ type: 'raccogli' });
       return out;
     }
-    const hand = s.hands[seat], team = teamOf(s, seat);
-    const by = poolOf(hand, s.blocked);
-    const out = [];
-    const groupRanks = new Set(teamMelds(s, team).filter((m) => m.kind === 'gruppo').map((m) => m.rank));
-    for (const r of GROUP_RANKS){
-      if (groupRanks.has(r)) continue;
-      for (const cards of groupAdds(r, [], by)) if (afterOk(s, seat, cards, null)) out.push({ type: 'cala', cards });
-    }
-    for (const suit of SUITS) for (const cards of seqAdds(suit, [], by)) if (afterOk(s, seat, cards, null)) out.push({ type: 'cala', cards });
-    for (const m of teamMelds(s, team)){
-      const adds = m.kind === 'gruppo' ? groupAdds(m.rank, m.cards, by) : seqAdds(m.suit, m.cards, by);
-      for (const cards of adds) if (afterOk(s, seat, cards, m)) out.push({ type: 'attacca', meld: m.id, cards });
-    }
+    const by = poolOf(s.hands[seat], s.blocked);
+    const out = meldMoves(s, seat, by).filter((c) => afterOk(s, seat, c.cards, c.meld)).map((c) => c.move);
     for (const list of by.values()){
       const card = list.find((c) => c !== s.blocked);
       if (card && discardOk(s, seat, card)) out.push({ type: 'scarta', card });
@@ -497,17 +547,17 @@ export default {
 
   apply(state, seat, action){
     if (state.phase === 'smazzata'){
-      if (action?.type !== 'avanti') throw new RuleError('la mano è finita: si danno le carte');
+      if (action?.type !== 'avanti') throw new RuleError('La mano è finita: ora si danno le carte.');
       const s = structuredClone(state);
       s.dealer = (s.dealer + 1) % s.n;
       newDeal(s, createRng(ZERO_SEED, s.rng));
       return s;
     }
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     const type = action?.type;
     if (!state.drawn){
       if (type === 'pesca'){
-        if (state.stock.length <= 2) throw new RuleError('il tallone è finito');
+        if (state.stock.length <= 2) throw new RuleError('Il tallone è finito.');
         const s = structuredClone(state);
         const c = s.stock.shift();
         s.hands[seat] = sortCards([...s.hands[seat], c]);
@@ -517,7 +567,7 @@ export default {
         return s;
       }
       if (type === 'raccogli'){
-        if (!state.pile.length) throw new RuleError('il monte degli scarti è vuoto');
+        if (!state.pile.length) throw new RuleError('Non ci sono scarti da raccogliere.');
         const s = structuredClone(state);
         const taken = s.pile;
         s.hands[seat] = sortCards([...s.hands[seat], ...taken]);
@@ -526,16 +576,16 @@ export default {
         s.moveNo++; s.last = { seat, type: 'raccogli', cards: taken.slice(), n: s.moveNo };
         return s;
       }
-      throw new RuleError('prima si pesca o si raccoglie il monte degli scarti');
+      throw new RuleError('Prima peschi una carta o raccogli gli scarti.');
     }
     const hand = state.hands[seat], team = teamOf(state, seat);
     if (type === 'cala'){
       const cards = action.cards;
-      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('carte non in mano');
+      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Queste carte non sono tutte nella tua mano.');
       const info = meldInfo(cards);
-      if (!info) throw new RuleError('queste carte non formano un gioco valido');
-      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('c’è già un gruppo di questo valore: attacca a quello');
-      if (!afterOk(state, seat, cards, null)) throw new RuleError('poi non potresti chiudere il turno: tieni almeno una carta da scartare');
+      if (!info) throw new RuleError('Queste carte non fanno un gioco: almeno tre carte in scala dello stesso seme o dello stesso valore, con una matta al massimo.');
+      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('Avete già un gruppo di questo valore: attacca le carte a quello.');
+      if (!afterOk(state, seat, cards, null)) throw new RuleError('Così non ti resta una carta da scartare per finire il turno.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], cards);
       const d = describe(info.kind, cards);
@@ -548,12 +598,12 @@ export default {
     }
     if (type === 'attacca'){
       const meld = state.melds.find((m) => m.id === action.meld);
-      if (!meld || meld.team !== team) throw new RuleError('si attacca solo ai giochi propri');
+      if (!meld || meld.team !== team) throw new RuleError('Puoi attaccare solo ai giochi tuoi (in quattro, anche a quelli del compagno).');
       const cards = action.cards;
-      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('carte non in mano');
+      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Queste carte non sono tutte nella tua mano.');
       const d = describe(meld.kind, [...meld.cards, ...cards]);
-      if (!d || (meld.kind === 'gruppo' && d.info.rank !== meld.rank) || (meld.kind === 'scala' && d.info.suit !== meld.suit)) throw new RuleError('queste carte non si attaccano a quel gioco');
-      if (!afterOk(state, seat, cards, meld)) throw new RuleError('poi non potresti chiudere il turno: tieni almeno una carta da scartare');
+      if (!d || (meld.kind === 'gruppo' && d.info.rank !== meld.rank) || (meld.kind === 'scala' && d.info.suit !== meld.suit)) throw new RuleError('Queste carte non si attaccano a quel gioco.');
+      if (!afterOk(state, seat, cards, meld)) throw new RuleError('Così non ti resta una carta da scartare per finire il turno.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], cards);
       const m = s.melds.find((x) => x.id === meld.id);
@@ -564,9 +614,9 @@ export default {
     }
     if (type === 'scarta'){
       const card = action.card;
-      if (typeof card !== 'string' || !hand.includes(card)) throw new RuleError('carta non in mano');
-      if (card === state.blocked) throw new RuleError('non si scarta la carta appena raccolta dal monte di una carta');
-      if (!discardOk(state, seat, card)) throw new RuleError(pozzettoTaken(state, team) ? 'per chiudere servono un burraco e uno scarto che non sia una matta' : 'scarto non valido');
+      if (typeof card !== 'string' || !hand.includes(card)) throw new RuleError('Questa carta non è nella tua mano.');
+      if (card === state.blocked) throw new RuleError('Non puoi scartare la carta che hai appena raccolto dagli scarti.');
+      if (!discardOk(state, seat, card)) throw new RuleError(pozzettoTaken(state, team) ? 'Per chiudere servono un burraco e uno scarto che non sia una matta.' : 'Questo scarto ora non si può fare.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], [card]);
       s.pile.push(card);
@@ -588,10 +638,11 @@ export default {
       else endTurn(s, seat);
       return s;
     }
-    throw new RuleError('mossa sconosciuta');
+    throw new RuleError('Questa mossa non esiste nel Burraco.');
   },
 
-  /** seat null = tavolo comune (TV): nessuna carta in mano. Mai il tallone, i pozzetti, le mani altrui o il generatore. */
+  /** seat null = tavolo comune (TV): nessuna carta in mano. Mai il tallone, i pozzetti, le mani altrui o il generatore.
+   *  vincolo: perché qualcosa è fermo nel turno (vedi vincoloOf), solo per chi è di turno; per tutti gli altri null. */
   view(s, seat){
     const v = {
       phase: s.phase, turn: s.turn, dealer: s.dealer, seats: s.n, deal: s.dealNo, turnNo: s.turnNo, drawn: s.drawn,
@@ -602,6 +653,7 @@ export default {
       handCounts: s.hands.map((h) => h.length),
       lastTurn: s.lastTurn, stall: s.stall, closingRound: closingRound(s),
       last: s.last, summary: s.phase === 'play' ? null : s.summary,
+      vincolo: seat != null ? vincoloOf(s, seat) : null,
     };
     if (seat != null){
       v.seat = seat;
