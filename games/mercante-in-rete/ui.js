@@ -186,7 +186,8 @@ export default {
     }
 
     // durante l'estrazione le carte in vendita stanno sul banco (si trascinano in mano o si toccano per ritirarle),
-    // le altre in mano (si trascinano sul banco o si toccano per venderle)
+    // le altre in mano (si trascinano sul banco o si toccano per venderle). Il banco ha il gettone, non «In vendita»:
+    // con le due parole il telefono passava le 12 (09 §2.5; hub-partita P, Mercante con «Asta finita» e «Compra»)
     const onSale = (c) => v.offers.find((x) => x.card === c);
     const live = v.hands[seat].filter((c) => !(trade && onSale(c))).map((c) => {
       const o = onSale(c);
@@ -194,7 +195,7 @@ export default {
       const inner = `${figHTML(c)}${tag}`;
       return trade ? `<button class="mr-mia ${sel === c ? 'mr-scelta' : ''}" type="button" data-play="${c}" aria-pressed="${sel === c}">${inner}</button>` : `<div class="mr-mia">${inner}</div>`;
     }).join('');
-    const banco = trade && v.hands[seat].length ? `<div class="mr-banco" data-drop="${BANCO}"><span class="mr-banco-nome">In vendita</span>${v.hands[seat].filter(onSale).map((c) => {
+    const banco = trade && v.hands[seat].length ? `<div class="mr-banco" data-drop="${BANCO}"><span class="mr-banco-nome" role="img" aria-label="In vendita">${icona('gettone')}</span>${v.hands[seat].filter(onSale).map((c) => {
       const o = onSale(c), togli = mossaDi(st, 'togli', c);
       const tag = `<span class="mr-cartellino">${gett(o.price)}</span>`;
       return togli ? `<button class="mr-mia mr-vende" type="button" data-trascina="${c}" data-act="togli:${c}" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}: ritirala">${figHTML(c)}${tag}</button>`
@@ -204,8 +205,11 @@ export default {
     const won = v.prizes.filter((p) => p.open && p.seat === seat).map((p) => `<div class="mr-mia mr-vinta" aria-label="${nomeFigura(p.card)}: premio">${figHTML(p.card)}<span class="mr-cartellino">+${p.amount}</span></div>`).join('');
     // le tue carte sono il punto d'arrivo di quelle che si ritirano dal banco
     const grid = live || gone || won || banco ? `<div class="mr-mie"${banco ? ` data-drop="${MANO}"` : ''}>${won}${live}${gone}</div>` : '<p class="mr-piccolo">Nessuna carta</p>';
-    return `${momento(hint, { turno: go })}${buttons}
-      <div class="mano-scorre">${banco}${sell}${grid}${market}</div>${azioni(btns)}`;
+    // il banco (o, scelta la carta, i prezzi) sta fuori dalle carte che scorrono: si vede sempre, anche con la mano
+    // scorsa fino in fondo per prendere l'ultima carta (prima scorreva via insieme a loro e il dito non sapeva dove
+    // andare, 04/12)
+    return `${momento(hint, { turno: go })}${buttons}${sell || banco}
+      <div class="mano-scorre">${grid}${market}</div>${azioni(btns)}`;
   },
 
   /** La scelta resta solo su una carta che si può ancora vendere: messa in vendita (o comprata, o estratta) si lascia. */

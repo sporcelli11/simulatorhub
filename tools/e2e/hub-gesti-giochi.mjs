@@ -184,6 +184,21 @@ async function centro(p, sel, { scorri = true } = {}){
   if (!b) throw new Error(`manca ${sel}`);
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 }
+/** Dove lasciare: il centro del punto d'arrivo se lì si vede, se no il punto visibile più vicino al centro (un punto
+ *  d'arrivo in una parte che scorre può essere tagliato). null se non se ne vede niente: il dito non saprebbe dove andare. */
+async function visibile(p, sel){
+  return p.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return null;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const qui = (x, y) => { if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false; const e = document.elementFromPoint(x, y); return !!e && el.contains(e); };
+    if (qui(cx, cy)) return { x: cx, y: cy };
+    const punti = [];
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++){ const x = r.left + r.width * (i + .5) / 9, y = r.top + r.height * (j + .5) / 9; if (qui(x, y)) punti.push({ x, y }); }
+    punti.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+    return punti[0] || null;
+  }, sel);
+}
 /** Un dito vero (CDP): posato, mossi i punti, alzato. */
 async function dito(cdp, punti, pausa = 16){
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [punti[0]] });
@@ -203,7 +218,10 @@ async function trascina(p, passo, su, { lancio = false } = {}){
     await dito(p.cdp, [a, { x: a.x, y: a.y - 70 }, { x: a.x, y: a.y - 160 }, { x: a.x, y: a.y - 250 }], 0);
     return true;
   }
-  const b = await centro(p, `[data-drop="${su}"]`, { scorri: false });
+  // il punto d'arrivo deve vedersi con la partenza in vista (prima del 04/12 il banco del Mercante scorreva via con la
+  // mano e la carta si lasciava sopra il tavolo, dove il banco non si vedeva)
+  const b = await visibile(p, `[data-drop="${su}"]`);
+  if (!b) throw new Error(`il punto d'arrivo ${su} non si vede con ${passo.carta ?? passo.sorgente} in vista`);
   const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const su1 = passo.sorgente != null ? { x: a.x + (b.x - a.x) * 24 / d, y: a.y + (b.y - a.y) * 24 / d } : { x: a.x, y: a.y - 24 };
   let acceso = false;
