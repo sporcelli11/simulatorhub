@@ -3,14 +3,18 @@
 // delle coppie, ultima presa accanto a chi l'ha fatta, riepilogo a fine smazzata.
 // hand(): sul telefono le carte ordinate per seme (giocabili accese, le altre spente per l'obbligo di seme), le
 // accuse da dichiarare e, scelta la carta d'uscita, i segnali al compagno.
-// Valori dei pulsanti: data-play="<carta>" (primo tocco sceglie, secondo gioca), data-play="<carta>#busso|striscio|volo"
-// (gioca la carta scelta con il segnale), data-act="accusa:<id>" (accusa), data-act="avanti" (smazzata successiva).
+// Valori dei pulsanti: data-play="<carta>" (le carte della mano), data-act="accusa:<id>" (accusa), data-act="avanti"
+// (smazzata successiva). Gesti (10 §4): la carta si trascina sul tavolo (data-drop="tavolo", la radice del tavolo) o
+// si lancia verso l'alto; un tocco la gioca. Alzata la carta d'uscita, i segnali al compagno sono tre gettoni sopra la
+// mano (data-drop="segnale:busso|striscio|volo"): ci si trascina la carta o li si tocca; un secondo tocco sulla carta
+// la gioca senza segnale.
 // Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
 // Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
+import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -30,6 +34,16 @@ const SIGNALS = {
   volo: ['Volo', 'è l’ultima'],
 };
 const PLURAL = { 1: 'assi', 2: 'due', 3: 'tre' };
+/** Il punto d'arrivo di un segnale: il gettone. */
+const SEGNALE = 'segnale:';
+// le icone dei gettoni (stesso disegno di icone-partita.js: viewBox 24, tratto 2,2, estremi tondi): busso, le nocche
+// che bussano (il pugno e il colpo); striscio, la carta che striscia; volo, la carta che vola via
+const svg = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONE_SEGNALI = {
+  busso: svg('<rect x="3.5" y="6.5" width="10" height="11" rx="3"/><path d="M3.5 10.5h10M3.5 14h10"/><path d="M17 9a5 5 0 0 1 0 6M20 6.5a8.5 8.5 0 0 1 0 11"/>'),
+  striscio: svg('<rect x="11" y="5" width="9" height="13" rx="2"/><path d="M3 9h5M2 12h6M3 15h5"/>'),
+  volo: svg('<rect x="3" y="10" width="9" height="11" rx="2"/><path d="M14 10 20 4M15 4h5v5"/>'),
+};
 
 /** Un'accusa in breve, per il posto al tavolo: «Napoletana», «Tre assi», «Quattro tre» (il resto nell'etichetta). */
 const accusaBreve = (a) => (a.kind === 'napoletana' ? 'Napoletana' : `${a.kind === 'quattro' ? 'Quattro' : 'Tre'} ${PLURAL[a.rank]}`);
@@ -159,7 +173,7 @@ export default {
       centre = `<div class="ts-giocate">${played}</div>`;
     }
     const stock = n === 2 ? `<div class="ts-monte">${v.stockCount ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel monte`, { piccola: true }) : '<span>Monte finito</span>'}</div>` : '';
-    return `<div class="ts n${n} ${summary ? 'ts-fine' : ''}">${score}${seats}<div class="ts-centro">${centre}</div>${stock}</div>`;
+    return `<div class="ts n${n} ${summary ? 'ts-fine' : ''}" ${DROP_TAVOLO}>${score}${seats}<div class="ts-centro">${centre}</div>${stock}</div>`;
   },
 
   hand(st, sel){
@@ -183,7 +197,6 @@ export default {
     let hint;
     if (!myTurn) hint = v.showWinner != null ? `Prende ${esc(nameOf(st, v.showWinner))}` : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
     else if (picked && !picked.length) hint = perche(st);
-    else if (picked && sigs.length) hint = 'Scegli il segnale';
     else if (picked) hint = 'Tocca di nuovo';
     else if (v.vincolo) hint = `${tuoTurno()} <small>${esc(v.vincolo)}</small>`;
     else hint = tuoTurno();
@@ -196,28 +209,35 @@ export default {
     }).join('')}</div>` : '';
     const pending = (v.pending || []).length && myTurn
       ? `<p class="ts-avviso-accusa">${v.pending.map((a) => accusaPillola(a, `Accusi giocando: ${accusaText(a)}`)).join('')}</p>` : '';
-    // i segnali: una parola per pulsante; che cosa vogliono dire sta nell'etichetta e nelle regole
-    const sigHTML = sigs.length ? `<div class="ts-azioni" role="group" aria-label="Segnali al compagno">
-        <button class="ts-pulsante ts-chiaro" type="button" data-play="${sel}" aria-label="Gioca senza segnale">Gioca</button>
-        ${sigs.map((a) => `<button class="ts-pulsante" type="button" data-play="${sel}#${a.segnale}" aria-label="${SIGNALS[a.segnale][0]}: ${SIGNALS[a.segnale][1]}">${SIGNALS[a.segnale][0]}</button>`).join('')}</div>` : '';
+    // i segnali: tre gettoni d'oro con l'icona e una parola, punti d'arrivo della carta alzata (10 §4); che cosa
+    // vogliono dire sta nell'etichetta e nelle regole. Senza segnale: un secondo tocco sulla carta, o la carta sul tavolo.
+    const sigHTML = sigs.length ? `<div class="ts-segnali" role="group" aria-label="Segnali al compagno">${sigs.map((a) => `<button class="ts-gettone" type="button" data-drop="${SEGNALE}${a.segnale}" aria-label="${SIGNALS[a.segnale][0]}: ${SIGNALS[a.segnale][1]}">${ICONE_SEGNALI[a.segnale]}<span>${SIGNALS[a.segnale][0]}</span></button>`).join('')}</div>` : '';
     return `<div class="ts-mano ${accHTML || sigHTML || pending ? 'ts-con-azioni' : ''}">${momento(hint, { turno: myTurn })}${accHTML}${pending}${sigHTML}
       <div class="mano ts-carte n${hand.length}">${cards}</div></div>`;
   },
 
   /**
-   * Tocco su una carta (key = carta) o su un segnale (key = carta#segnale), §6.3. Senza segnali possibili «Un tocco»
-   * gioca subito («Due tocchi»: il primo alza, il secondo gioca). Con i segnali la carta si alza: si gioca con un
-   * segnale o con «Gioca e basta» (o con un secondo tocco). Una carta ferma si alza e il momento dice perché.
+   * Tocco su una carta, §6.3. Senza segnali possibili «Un tocco» gioca subito («Due tocchi»: il primo alza, il secondo
+   * gioca). Con i segnali la carta si alza e compaiono i gettoni: si gioca toccando un gettone (lascia) o, senza
+   * segnale, con un secondo tocco sulla carta. Una carta ferma si alza e il momento dice perché.
    */
-  tap(st, key, sel){
-    const [card, sig] = String(key).split('#');
+  tap(st, card, sel){
     const moves = playsOf(st, card);
-    if (sig){
-      if (!moves.length) return { sel: null };
-      const action = sel === card ? moves.find((a) => a.segnale === sig) : null;
-      return action ? { action, sel: null } : { sel: card };
-    }
     return toccoCarta(st, card, sel, { mosse: moves, secondo: moves.find((a) => !a.segnale) });
+  },
+
+  /** Gesti (10 §3): una carta che si può giocare va sul tavolo (senza segnale) o su uno dei suoi gettoni. */
+  bersagli(st, carte){
+    const moves = carte.length === 1 ? playsOf(st, carte[0]) : [];
+    return moves.length ? [TAVOLO, ...moves.filter((a) => a.segnale).map((a) => SEGNALE + a.segnale)] : [];
+  },
+
+  /** Lasciata (o toccato il punto d'arrivo con la carta alzata): sul tavolo senza segnale, sul gettone con quel segnale. */
+  lascia(st, carte, chiave){
+    const moves = carte.length === 1 ? playsOf(st, carte[0]) : [];
+    const k = String(chiave);
+    const action = k === TAVOLO ? moves.find((a) => !a.segnale) : k.startsWith(SEGNALE) ? moves.find((a) => a.segnale === k.slice(SEGNALE.length)) : null;
+    return action ? { action, sel: null } : null;
   },
 
   /** Pulsanti che non sono carte: «avanti» (smazzata successiva) e «accusa:<id>». */

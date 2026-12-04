@@ -96,10 +96,14 @@ try {
     assert.ok(await p.evaluate(() => document.querySelector('.gesti-aiuto').getAnimations().length > 0), 'la mano si muove');
     assert.equal(await p.locator('[data-drop="tavolo"].acceso').count(), 1, 'durante l\'aiuto il tavolo è acceso');
     assert.equal(await p.locator('.gesti-aiuto').evaluate((el) => el.innerText.trim()), '', 'nessun testo');
+    // tre passi con i tempi dei token (09 §6): appare, va al punto d'arrivo, svanisce; nessuno oltre --dur-4
+    const via = () => document.querySelector('.gesti-aiuto')?.getAnimations().find((a) => a.id === 'aiuto-via');
+    await p.waitForFunction(via, null, { timeout: 2000 });
     // a metà del gesto mostrato, per la schermata
-    await p.evaluate(() => { const a = document.querySelector('.gesti-aiuto').getAnimations()[0]; a.pause(); a.currentTime = 760; });
+    const tempo = await p.evaluate(() => { const a = document.querySelector('.gesti-aiuto').getAnimations().find((x) => x.id === 'aiuto-via'); a.pause(); a.currentTime = a.effect.getTiming().duration / 2; return a.effect.getTiming().duration; });
+    assert.equal(tempo, 480, 'la mano va al punto d\'arrivo in --dur-4');
     await foto(p, 'aiuto');
-    await p.evaluate(() => document.querySelector('.gesti-aiuto').getAnimations()[0].play());
+    await p.evaluate(() => document.querySelector('.gesti-aiuto').getAnimations().find((x) => x.id === 'aiuto-via').play());
     await p.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 3000 });
     assert.equal(await p.evaluate(() => localStorage.getItem('tavolata.aiuto.trascina')), '1');
     await p.reload(); await p.waitForSelector('.finto-mano [data-play]');
