@@ -312,6 +312,30 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   si toccano; il controllo non le vede perché si toccano senza sovrapporsi.
 - **Non verificato**: contrasti sulla TV (il passo misura solo il telefono), schermi reali.
 
+### B10 · Sette e mezzo: «Chiudi la partita» con conferma; «gettoni» in tutti gli `ui.js`
+
+- **File**: `games/sette-e-mezzo/ui.js`, `games/mercante-in-rete/ui.js`, `test/hub/partita.test.mjs`,
+  `tools/e2e/hub-partita.mjs` (B-10), righe di `test/games/{sette-e-mezzo,mercante-in-rete}.test.mjs` (vedi richieste).
+- **Che cosa**:
+  - **conferma**: «Chiudi la partita» (`data-act="chiudi"`, invariato) al primo tocco non manda nulla: `act` rende
+    `{ sel: 'chiudi' }` e il cassetto mostra il momento «Chiudi la partita per tutti?» con due pulsanti, «Chiudi»
+    (`data-act="chiudi"`, con la conferma aperta manda la mossa) e «Continua» (`data-act="chiudi-no"`). `keep` tiene
+    aperta la conferma se arriva uno stato nuovo, finché chiudere si può;
+  - **gettoni**: nel Sette e mezzo e nel Mercante in rete «moneta/monete» diventano «gettone/gettoni»; la nota è
+    «Gettoni di gioco, senza valore.»; nel Sette e mezzo con la posta libera (interna) niente «punta», «puntata»,
+    «hai puntato»: «Quanti gettoni metti?», «5 in gioco», «sceglie i gettoni». Le classi (`.sm-monete`, `.mr-monete`,
+    `.sm-puntata`…) e i `data-act` (`punta:5`) restano: non sono testo e il coordinatore chiede classi stabili. Testi
+    toccati scritti corti (messaggio del coordinatore del 04/12: momento in al massimo 5 parole).
+- **Verifiche**: `npm test` 531 prove, 530 verdi, 1 da fare (nuove: 11 prove B-11, una per gioco, sul testo visibile e
+  sugli `aria-label` di telefoni, TV e fine; una prova B-10 sul Sette e mezzo). `grep -riE "monet|puntat|soldi|scommess|
+  vincit" games/*/ui.js`: restano solo nomi di classe e la fase interna `puntate`, nessun testo visibile (B-11).
+  `hub-partita.mjs B-10`: **6 verdi, 0 rossi** (riepilogo raggiunto, conferma aperta senza mosse, «Continua», «Chiudi»
+  chiude per tutti, nessun errore). `hub-partita.mjs B9 B-1 B-7 --giochi mercante-in-rete,sette-e-mezzo`: 102 verdi, 0
+  rossi. Schermata guardata: `partita-sette-e-mezzo-chiudi.png`.
+- **Non fatto**: «Montepremi» (Mercante) e «paga doppio» (Sette e mezzo) restano: B-11 non li elenca e le prove dei
+  giochi cercano «Montepremi»; le prove nuove di PL-C sui messaggi d'errore li considerano parole di denaro (vedi
+  richieste).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -331,7 +355,15 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
      nessuna mossa al secondo tocco (B5);
    - `test/games/mercante-in-rete.test.mjs:514`: chi non siede vede il momento comune
      (`<p class="momento" aria-live="polite">…`) al posto di `.mano-avviso` (B6).
-2. **PL-C, `view.vincolo` per carta** (facoltativo, P2): una frase per turno basta quasi sempre; nel Burraco, quando
+   - B10, «gettoni» al posto di «monete» (il contratto lo chiede, le prove dicevano il contrario):
+     `test/games/mercante-in-rete.test.mjs` righe 503 (parole vietate cercate nel testo senza i tag, `getton` tolto e
+     `monet` aggiunto), 505, 525, 527, 529, 534, 552, 558 («gettoni» al posto di «monete»);
+     `test/games/sette-e-mezzo.test.mjs` righe 507 (`chiudi` saltato nel confronto `act` → mossa: ora chiede
+     conferma, la prova è in `test/hub/partita.test.mjs`), 511 (come sopra per il Mercante), 525, 533, 536, 540-543.
+3. **PL-C, «Montepremi» e «paga doppio»**: `messaggi.test.mjs` e `opzioni.test.mjs` contano `montepremi` e `paga` tra
+   le parole di denaro, ma le interfacce del Mercante e del Sette e mezzo le usano e le prove dei giochi cercano
+   «Montepremi». Da decidere insieme (es. «Premi in palio», «il banco dà il doppio»); PL-B non li ha cambiati.
+4. **PL-C, `view.vincolo` per carta** (facoltativo, P2): una frase per turno basta quasi sempre; nel Burraco, quando
    nello stesso turno sono ferme la carta raccolta e una calata per la chiusura, il tocco sulla carta raccolta mostra
    la frase della chiusura. Se serve, una mappa `view.vincoli[carta]` per le carte ferme da sole.
 

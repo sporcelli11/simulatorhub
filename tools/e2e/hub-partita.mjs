@@ -1,4 +1,4 @@
-// Prova nel browser della partita (PL-B, criteri B-1…B-8 di docs/gaming-hub/redesign/00-direzione-creativa.md §9.3).
+// Prova nel browser della partita (PL-B, criteri B-1…B-8 e B-10 di docs/gaming-hub/redesign/00-direzione-creativa.md §9.3).
 // I giocatori sono collegamenti WebSocket «finti» (in node) con la stessa chiave del telefono: giocano mosse valide a
 // caso (seme fisso) fino alla situazione che serve, poi si fermano e il browser apre il telefono o la TV di quel posto.
 // Così si arriva in fretta alla fine di ogni gioco, a un Burraco con molti giochi in tavola o a un Tressette con carte
@@ -508,7 +508,41 @@ async function provaScopaTV(){
   }
 }
 
+// ---------- B-10: Sette e mezzo, «Chiudi la partita» con la conferma ----------
+// Si arriva al riepilogo di una mano (non l'ultima) dove Anna, capotavola, può chiudere. Il primo tocco apre la conferma
+// e non manda nulla (la partita resta al riepilogo); «Continua» la richiude; «Chiudi» chiude la partita per tutti.
+async function provaChiudi(){
+  const T = await tavolo('sette-e-mezzo', { n: 3, options: { mani: 10, monete: 10 }, seed: 4 });
+  try {
+    // tutti stanno subito; ci si ferma al primo riepilogo (con calma, così nessuno fa in tempo a dare la mano dopo)
+    const scegli = (st, legal) => legal.find((a) => a.type === 'sto') || null;
+    const ok = await T.avanza((t) => t.st.view?.phase === 'riepilogo' && !t.st.view.last && t.st.legal.some((a) => a.type === 'chiudi'), { scegli, ritardo: 40, ms: 30000 });
+    check('B-10', 'sette e mezzo: riepilogo con «Chiudi la partita» raggiunto', ok && T.st.view.phase === 'riepilogo');
+    if (!ok) return;
+    const p = await apri(T);
+    const label = 'sette e mezzo 360×640';
+    await p.click('.barra-azioni [data-act="chiudi"]');
+    await p.waitForSelector('[data-act="chiudi-no"]', { timeout: 3000 });
+    await p.waitForTimeout(400);
+    const aperta = await p.evaluate(() => ({ momento: document.querySelector('.momento')?.textContent.trim(), btn: [...document.querySelectorAll('.barra-azioni .btn')].map((b) => b.textContent.trim()) }));
+    check('B-10', `${label}: il primo tocco apre la conferma`, /Chiudi la partita per tutti\?/.test(aperta.momento) && aperta.btn.join('|') === 'Chiudi|Continua', JSON.stringify(aperta));
+    check('B-10', `${label}: senza conferma non si manda nulla`, T.st.table.phase === 'partita' && T.st.view.phase === 'riepilogo', `${T.st.table.phase}/${T.st.view.phase}`);
+    await shot(p, 'sette-e-mezzo-chiudi');
+    await p.click('[data-act="chiudi-no"]');
+    await p.waitForSelector('.barra-azioni [data-act="avanti"]', { timeout: 3000 });
+    check('B-10', `${label}: «Continua» richiude la conferma`, T.st.view.phase === 'riepilogo' && !(await p.$('[data-act="chiudi-no"]')));
+    await p.click('.barra-azioni [data-act="chiudi"]');
+    await p.click('[data-act="chiudi"]:not(.sm-btn-chiudi)');
+    const t0 = Date.now();
+    while (T.st.table.phase !== 'fine' && Date.now() - t0 < 5000) await sleep(50);
+    check('B-10', `${label}: «Chiudi» chiude la partita`, T.st.table.phase === 'fine', T.st.table.phase);
+    check('B-10', `${label}: nessun errore nella pagina`, !p.errori.length, p.errori.join(' · '));
+    await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
 try {
+  if (want('B-10')) await provaChiudi();
   if (want('B-4')) await provaTocchi();
   if (want('B-3')) await provaTressette();
   if (want('B-5')) await provaMomento();

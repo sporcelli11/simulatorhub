@@ -500,9 +500,9 @@ test('mercante in rete: l’interfaccia disegna tutta la partita, senza carte co
     playRandom(m, rnd, snap);
     const all = html.join('\n');
     assert.ok(!/undefined|NaN|\[object|null/.test(all), 'testi incompleti');
-    assert.ok(!/denaro|soldi|euro|scommess|vincit|azzardo|getton|puntat|in fiera/i.test(all), 'solo monete virtuali, nome nostro');
+    assert.ok(!/denaro|soldi|euro|scommess|vincit|azzardo|monet|puntat|in fiera/i.test(all.replace(/<[^>]*>/g, ' ')), 'solo gettoni di gioco nel testo (PL-B, B10; le classi .mr-monete restano), nome nostro');
     assert.ok(!all.includes('<b>Lella') && all.includes('&lt;b&gt;Lella'), 'i nomi sono protetti');
-    assert.match(all, /Monete virtuali, senza alcun valore/);
+    assert.match(all, /Gettoni di gioco, senza valore/);
     for (const word of ['Montepremi', 'In vendita', 'Estratta', 'Estrai la prossima', 'Scopri il 1° premio', 'Classifica', 'mercante']) assert.ok(all.includes(word), `manca «${word}»`);
   }
 });
@@ -522,16 +522,16 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   assert.match(ui.hand(stFor(m, 0)), /data-act="ritira"/);
   assert.match(ui.table(stFor(m, null)), /Nessuna offerta/);
   m.act(1, { type: 'offri', amount: 5 });
-  assert.match(ui.hand(stFor(m, 1)), /L’offerta più alta è la tua: 5 monete/);
+  assert.match(ui.hand(stFor(m, 1)), /L’offerta più alta è la tua: 5 gettoni/);
   assert.ok(!ui.hand(stFor(m, 1)).includes('data-act="offri'));
-  assert.match(ui.hand(stFor(m, 2)), /Pino offre 5 monete/);
+  assert.match(ui.hand(stFor(m, 2)), /Pino offre 5 gettoni/);
   assert.match(ui.hand(stFor(m, 0)), /data-act="aggiudica">Aggiudica a Pino per 5</);
-  assert.match(ui.table(stFor(m, null)), /5 monete<\/b><span>offerta più alta: Pino/);
+  assert.match(ui.table(stFor(m, null)), /5 gettoni<\/b><span>offerta più alta: Pino/);
   assert.equal(ui.act(stFor(m, 2), 'offri:6').amount, 6);
   assert.equal(ui.act(stFor(m, 2), 'offri:5'), null);
   assert.equal(ui.act(stFor(m, 2), 'aggiudica'), null);
   m.act(0, { type: 'aggiudica' });
-  assert.match(ui.table(stFor(m, null)), /Pino compra per 5 monete/);
+  assert.match(ui.table(stFor(m, null)), /Pino compra per 5 gettoni/);
   skipAuction(m);
   // estrazione e vendita: tocco su una propria carta
   const mine = m.state().hands[2][0];
@@ -549,13 +549,13 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   assert.ok(ui.hand(stFor(m, 3)).includes(`data-act="compra:${mine}">Compra a 5<`));
   assert.match(ui.table(stFor(m, null)), /In vendita tra giocatori: .* di &lt;b&gt;Lella a 5/);
   m.act(3, { type: 'compra', card: mine });
-  assert.match(ui.table(stFor(m, null)), /Tonino compra .* da &lt;b&gt;Lella per 5 monete/);
+  assert.match(ui.table(stFor(m, null)), /Tonino compra .* da &lt;b&gt;Lella per 5 gettoni/);
   m.act(0, { type: 'estrai' });
   const s = m.state(), card = s.deckB[0], loser = s.lost.findIndex((h) => h.includes(card));
   const tv = ui.table(stFor(m, null));
   assert.ok(tv.includes(`data-fig="${card}"`) && tv.includes(loser >= 0 ? 'La perde ' : 'Non era di nessuno'));
   if (loser >= 0) assert.match(ui.hand(stFor(m, loser)), /l’avevi tu, è persa/);
-  assert.equal(coinsText(1), '1 moneta'); assert.equal(coinsText(12), '12 monete');
+  assert.equal(coinsText(1), '1 gettone'); assert.equal(coinsText(12), '12 gettoni');
   assert.deepEqual(ui.frames(null, stFor(m, null)).map((f) => f.ms), [0]);
   while (!m.status().over) m.act(0, service(m.legal(0)));
   const fine = ui.result(stFor(m, null));

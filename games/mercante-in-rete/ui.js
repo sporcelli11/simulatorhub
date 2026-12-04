@@ -1,6 +1,7 @@
 // Mercante in rete · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono): montepremi, carte premio coperte con il loro valore, la
-//   carta in asta o la carta appena estratta, i giocatori (fino a 20) con monete e carte.
+//   carta in asta o la carta appena estratta, i giocatori (fino a 20) con gettoni e carte. Gettoni di gioco senza valore
+//   (B10): nei testi solo «gettoni».
 // hand(): sul telefono, le proprie figure, i pulsanti d'offerta, la compravendita, i comandi del mercante.
 // Le figure sono disegnate con un'emoji: PROVVISORIO (figure illustrate da fare, vedi figure.js).
 // Tocchi: data-play="<figura>" sceglie una propria carta da vendere; data-act="offri:6", "lotto:2",
@@ -12,9 +13,9 @@ import { figura, nomeFigura } from './figure.js';
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
 const who = (st, seat) => esc(nameOf(st, seat));
-export const coinsText = (n) => (n === 1 ? '1 moneta' : `${n} monete`);
+export const coinsText = (n) => (n === 1 ? '1 gettone' : `${n} gettoni`);
 const cardsText = (n) => (n === 1 ? '1 carta' : `${n} carte`);
-const NOTE = 'Monete virtuali, senza alcun valore.';
+const NOTE = 'Gettoni di gioco, senza valore.';
 const colsFor = (n) => (n <= 5 ? n : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 14 ? 7 : n <= 16 ? 8 : n <= 18 ? 9 : 10);
 /** Nome del premio: il più ricco è il primo. index 0 = il più piccolo. */
 const prizeName = (v, index) => `${v.prizes.length - index}° premio`;
@@ -35,7 +36,7 @@ function centre(st){
   const boss = who(st, v.mercante);
   if (v.phase === 'asta'){
     if (v.lot){
-      const top = v.lot.by == null ? '<b class="mr-offerta">Nessuna offerta</b><span>Si parte da 1 moneta</span>'
+      const top = v.lot.by == null ? '<b class="mr-offerta">Nessuna offerta</b><span>Si parte da 1 gettone</span>'
         : `<b class="mr-offerta">${coinsText(v.lot.bid)}</b><span>offerta più alta: ${who(st, v.lot.by)}</span>`;
       return `<div class="mr-scena mr-asta"><span class="mr-etichetta">In vendita</span><div class="mr-lotto">${figs(v.lot.cards, 'mr-grande')}</div>
         <div class="mr-detto">${top}<span class="mr-poi">${v.auctionLeft ? `Poi ne restano ${v.auctionLeft} da vendere` : 'È l’ultima vendita'}</span></div></div>`;
@@ -92,7 +93,7 @@ export default {
     const sale = v.offers.length ? `<p class="mr-vendite">In vendita tra giocatori: ${v.offers.map((o) => `${figura(o.card).emoji} ${nomeFigura(o.card)} di ${who(st, o.seat)} a ${o.price}`).join(' · ')}</p>` : '';
     return `<div class="mr mr-f-${v.phase} mr-c${colsFor(v.seats)} ${v.seats > 10 ? 'mr-molti' : ''}">
       <div class="mr-testa">
-        <div class="mr-monte"><span class="mr-etichetta">Montepremi</span><b>${v.pot}</b><span>${v.pot === 1 ? 'moneta' : 'monete'}</span></div>
+        <div class="mr-monte"><span class="mr-etichetta">Montepremi</span><b>${v.pot}</b><span>${v.pot === 1 ? 'gettone' : 'gettoni'}</span></div>
         <div class="mr-premi" aria-label="Carte premio">${prizesHTML(st)}</div>
       </div>
       <div class="mr-centro">${centre(st)}</div>
@@ -127,7 +128,7 @@ export default {
       if (bids.length){
         go = true;
         buttons = `<div class="mr-pulsanti" role="group" aria-label="Fai un’offerta">${bids.map((a) => `<button class="btn mr-btn mr-btn-offri" type="button" data-act="offri:${a.amount}"><b>+${a.amount - v.lot.bid}</b><small>offri ${a.amount}</small></button>`).join('')}</div>`;
-      } else if (v.lot.by !== seat) hint += ' Non hai abbastanza monete per offrire di più.';
+      } else if (v.lot.by !== seat) hint += ' Non hai gettoni per offrire di più.';
       if (can('aggiudica')){ go = true; btns.push(`<button class="btn mr-btn-mercante" type="button" data-act="aggiudica">Aggiudica ${esc(aNome(nameOf(st, v.lot.by)))} per ${v.lot.bid}</button>`); }
       else if (can('ritira')) btns.push('<button class="btn chiaro mr-btn-mercante" type="button" data-act="ritira">Nessuno la vuole: ritira</button>');
       else if (!boss) hint += ` Chiude il mercante ${bossName}.`;
@@ -199,7 +200,7 @@ export default {
   result(st){
     const r = st.status.result, me = st.me?.seat;
     const count = r.prizes.length;
-    const title = r.draw ? `Pari in testa: ${r.winners.map((s) => who(st, s)).join(', ')}` : (r.winners[0] === me ? 'Hai più monete di tutti' : `${who(st, r.winners[0])} ha più monete di tutti`);
+    const title = r.draw ? `Pari in testa: ${r.winners.map((s) => who(st, s)).join(', ')}` : (r.winners[0] === me ? 'Hai più gettoni di tutti' : `${who(st, r.winners[0])} ha più gettoni di tutti`);
     const prizes = r.prizes.slice().reverse().map((p) => `<li><span>${count - p.index}° premio · ${figura(p.card).emoji} ${nomeFigura(p.card)}</span><b>${p.seat != null ? `${who(st, p.seat)} +${p.amount}` : 'di nessuno'}</b></li>`).join('');
     const split = r.split ? '<p class="mr-fine-nota">Il premio rimasto senza padrone è stato diviso tra tutti.</p>' : '';
     return `<h2 class="fine-titolo">${title}</h2>
