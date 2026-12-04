@@ -1,38 +1,52 @@
-/* Tavolata · sistema visivo «la tovaglia e il panno» (docs/gaming-hub/05-brand-design-system.md).
-   Fuori dalla partita: una tovaglia gialla, i giochi sono carte bianche. In partita: il panno verde del tavolo.
-   Quattro colori dei semi (denari, coppe, spade, bastoni) solo sulle carte e sui dettagli. Titoli in Bricolage
-   Grotesque, testi in Atkinson Hyperlegible Next (si leggono dal divano). Niente CSS recente: i browser delle TV
-   del 2021-2024 sono fermi a Chromium 94-108. */
+/* Tavolata · basi comuni della pelle «Sul tavolo» (G9, docs/gaming-hub/redesign/09-pelle-sul-tavolo.md).
+   I colori e le misure stanno in tokens.css: qui si usano solo i ruoli (--sfondo, --testo, --marca…). Tutte le pagine
+   stanno sul panno (sfondo radiale fisso sulla radice); il crema resta per le carte e per i dialoghi chiari.
+   La stagione delle feste NON cambia colori né ordine: solo decorazioni (bordo, stellina, nastrino, in menu.css).
+   CSS per i browser delle TV (Chromium 94-108): niente CSS annidato, selettori nuovi, misure dei contenitori. */
+
+/* Nomi vecchi dei colori: li usano ancora i giochi (games/<id>/style.css, partita.css, tv.css) finché non passano ai
+   token (PL-B, B13). Non usarli nelle pagine nuove. */
 :root {
-  --tovaglia: #FFC53D; --su-tovaglia: #15202B; --tovaglia-2: #F2B21F;
   --panno: #0E5A4F; --panno-2: #0A463D; --panno-3: #137064;
   --carta: #FDFDFB; --inchiostro: #15202B; --grigio: #5B6672; --riga: #E4E6E1;
   --denari: #FFC53D; --coppe: #F0524B; --spade: #3F7CF0; --bastoni: #2FA66A;
-  --titoli: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
-  --testi: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --r-1: 10px; --r-2: 18px; --r-3: 28px; --cw: 84px;
+  --titoli: var(--font-titoli); --testi: var(--font-testi);
+  --cw: 84px;
 }
-:root[data-stagione="feste"] { --tovaglia: #C8362F; --su-tovaglia: #FFF8EC; --tovaglia-2: #A92A25; }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-body { background: var(--tovaglia); color: var(--su-tovaglia); font: 400 18px/1.45 var(--testi); -webkit-text-size-adjust: 100%; }
-body[data-pagina="tv"], body[data-pagina="telefono"] { background: var(--panno); color: var(--carta); }
-h1, h2, h3 { font-family: var(--titoli); line-height: 1.05; margin: 0 0 .4em; letter-spacing: -.01em; }
-h1 { font-size: 2.1rem; font-weight: 800; } h2 { font-size: 1.35rem; font-weight: 750; } h3 { font-size: 1rem; font-weight: 700; }
+/* il panno: luce al centro, bordi scuri, fermo mentre la pagina scorre (09 §3.1). Il colore pieno sulla radice copre
+   lo spazio oltre la pagina (ed è il fondo che misurano i controlli del contrasto); la luce è un livello fisso dietro a
+   tutto (html::before, non background-attachment: fixed, che Safari su iPhone ignora). Il corpo resta trasparente. */
+html { background-color: var(--tavolo); color-scheme: dark; }
+html::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; background-image: var(--panno-luce); }
+body { background: transparent; color: var(--testo); font: var(--peso-testo) 18px/var(--interlinea-testo) var(--font-testi); -webkit-text-size-adjust: 100%;
+  font-synthesis: style; }
+body[data-pagina="menu"] { font-size: var(--fs-3); }
+/* titoli in Lilita One: un peso solo (400) e mai grassetto o corsivo finti */
+h1, h2, h3 { font-family: var(--font-titoli); font-weight: var(--peso-titolo); font-synthesis: none; line-height: var(--interlinea-stretta); margin: 0 0 .4em; letter-spacing: 0; }
+h1 { font-size: var(--fs-titolo); } h2 { font-size: 1.375rem; } h3 { font-size: 1.0625rem; }
+/* dentro le carte l'indice resta in Bricolage (09 §3.2) */
+.carta { --titoli: var(--font-carte); }
 p { margin: 0 0 .7em; }
 [hidden] { display: none !important; }
-.marchio { font: 800 1.25rem/1 var(--titoli); letter-spacing: -.02em; margin: 0 0 1rem; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 26px; border-radius: 999px; border: 2px solid var(--inchiostro);
-  background: var(--inchiostro); color: var(--carta); font: 700 1.05rem var(--testi); cursor: pointer; text-decoration: none; touch-action: manipulation; }
-.btn.chiaro { background: var(--carta); color: var(--inchiostro); }
-.btn.grande { min-height: 64px; font-size: 1.25rem; width: 100%; }
-.btn:disabled { opacity: .45; cursor: default; }
-body[data-pagina="telefono"] .btn { background: var(--denari); color: var(--inchiostro); border-color: var(--denari); }
-body[data-pagina="telefono"] .btn.chiaro { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
-.link { background: none; border: 0; padding: 8px 0; color: inherit; font: 600 1rem var(--testi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
-:focus-visible { outline: 3px solid var(--spade); outline-offset: 3px; }
-input, select { font: 600 1.1rem var(--testi); color: var(--inchiostro); background: var(--carta); border: 2px solid var(--inchiostro); border-radius: var(--r-1); min-height: 52px; padding: 0 14px; }
-.errore, .avviso-errore { color: #8A1410; font-weight: 700; }
-body[data-pagina="telefono"] .errore, .avviso-errore { background: var(--coppe); color: var(--inchiostro); border-radius: var(--r-1); padding: 10px 14px; }
-.avviso-rete { background: var(--denari); color: var(--inchiostro); border-radius: var(--r-1); padding: 8px 14px; font-weight: 700; margin: 0 0 8px; }
-.nota { font-size: .95rem; opacity: .85; }
+.marchio { font: var(--peso-display) 1.375rem/1 var(--font-titoli); font-synthesis: none; letter-spacing: 0; margin: 0 0 1rem; }
+.ico { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.22em; }
+
+/* focus per superficie: azzurro scuro su carta, bianco sul panno (05 §6.1 P0-4) */
+:focus-visible { outline: var(--bordo-3) solid var(--fuoco); outline-offset: 2px; }
+
+/* collegamento a forma di testo: bersaglio di almeno 44 px (05 §6.1 P0-6) */
+.link { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--bersaglio); background: none; border: 0; padding: 0 var(--sp-1); color: inherit;
+  font: var(--peso-forte) 1rem var(--font-testi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+
+/* campi: larghi quanto il contenitore e mai oltre (il trabocco di #/entra, 05 §6.1 P0-2) */
+input, select { width: 100%; min-width: 0; min-height: 3.25rem; padding: 0 var(--sp-3); border: var(--bordo-2) solid var(--linea-forte); border-radius: var(--r-1);
+  background: var(--crema-50); color: var(--inchiostro-900); font: var(--peso-forte) 1.1rem var(--font-testi); }
+input::placeholder { color: var(--inchiostro-600); opacity: 1; }
+
+.errore { color: var(--errore); font-weight: var(--peso-forte); }
+.nota { font-size: var(--fs-2); color: var(--testo-2); }
+.centro { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px; max-width: 460px; margin: 0 auto; }
+@keyframes entra { from { opacity: 0; transform: translateX(18px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; } }

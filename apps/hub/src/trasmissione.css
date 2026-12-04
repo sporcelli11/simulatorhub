@@ -1,25 +1,57 @@
-/* ---- trasmissione sul telefono: pulsante sempre a portata, stato «in onda» ---- */
-.salotto-testa { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.salotto-testa .indietro { background: rgba(253,253,251,.12); }
-.btn-tv { gap: 12px; } .btn-tv .ico { width: 30px; height: 30px; }
-.btn-tv.invito { box-shadow: 0 0 0 0 rgba(255,197,61,.7); animation: chiama 1.8s ease-out 3; }
-@keyframes chiama { 70% { box-shadow: 0 0 0 16px rgba(255,197,61,0); } 100% { box-shadow: 0 0 0 0 rgba(255,197,61,0); } }
-.tv-nota { margin: -4px 4px 4px; text-align: center; }
-.link-tv { display: inline-flex; align-items: center; gap: 8px; }
-.in-onda { display: flex; align-items: center; gap: 10px; background: var(--panno-2); border: 2px solid var(--bastoni); border-radius: var(--r-2); padding: 10px 14px; font-weight: 700; }
-.in-onda .link { margin-left: auto; }
-.spia { width: 12px; height: 12px; border-radius: 50%; background: #FF4D4D; flex: none; animation: spia 1.4s ease-in-out infinite; }
-@keyframes spia { 50% { opacity: .35; } }
-.tel-barra { align-items: center; }
-.tel-tv { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid rgba(253,253,251,.5); background: transparent; color: inherit; font: 700 .95rem var(--testi); cursor: pointer; }
-.tel-tv.acceso { border-color: var(--bastoni); background: var(--panno-2); }
-.tel-tv.acceso::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #FF4D4D; animation: spia 1.4s ease-in-out infinite; }
-.invita-corpo { display: flex; gap: 14px; align-items: center; margin-top: 10px; }
-.invita-qr { width: 132px; flex: none; background: var(--carta); border-radius: var(--r-1); padding: 6px; } .invita-qr svg { display: block; width: 100%; height: auto; }
+/* Tavolata · trasmissione sulla TV: pulsante sempre a portata sul telefono, stato «in onda», QR per invitare, aiuto
+   alla trasmissione (dialogo), e la TV in attesa prima della partita (tv-salotto.js). Ruoli del panno o della carta
+   secondo dove sta il pezzo: nessun colore fisso tranne la spia rossa. */
+
+/* telefono: «Trasmetti sulla TV» e stato */
+.btn-tv .ico { width: 1.75rem; height: 1.75rem; }
+/* «Collega la TV» chiama l'attenzione una volta sola, con un impulso (08 §7.3: niente box-shadow animato, niente ripetizioni) */
+.btn-tv.invito { animation: chiama var(--dur-4) var(--curva-esce) 1; }
+@keyframes chiama { 50% { transform: scale(1.04); } }
+.link-tv { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.in-onda { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2); border: var(--bordo-2) solid var(--ok);
+  background: var(--superficie-bassa); color: var(--testo); font-weight: var(--peso-forte); }
+.in-onda span:not(.spia) { flex: 1 1 10rem; }
+/* la spia è ferma (08 §7.3: nessuna animazione infinita) */
+.spia { width: .75rem; height: .75rem; border-radius: 50%; background: #FF4D4D; flex: none; }
+.tel-tv { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--bersaglio); min-width: var(--bersaglio); padding: 0 var(--sp-3); border-radius: var(--r-pillola);
+  border: var(--bordo-2) solid var(--linea-forte); background: transparent; color: var(--testo); font: var(--peso-forte) var(--fs-2) var(--font-testi); cursor: pointer; flex: none; }
+.tel-tv .ico { width: 1.25rem; height: 1.25rem; }
+.tel-tv.acceso { border-color: var(--ok); background: var(--superficie-bassa); }
+.tel-tv.acceso::before { content: ""; width: .5625rem; height: .5625rem; border-radius: 50%; background: #FF4D4D; }
+
+/* QR per invitare (salotto) */
+.invita-corpo { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-top: var(--sp-2); }
+.invita-qr { width: 8.25rem; flex: none; background: var(--crema-50); border-radius: var(--r-1); padding: .375rem; }
+.invita-qr svg { display: block; width: 100%; height: auto; }
 .invita-corpo p { margin: 0; }
-.cambia .scelta-gioco { margin-top: 10px; }
-.tv-trasmetti p { display: flex; align-items: center; gap: 12px; } .tv-trasmetti p .ico { width: 1.6em; height: 1.6em; }
-.tv-mie { position: fixed; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: rgba(10,70,61,.85); color: var(--carta); text-decoration: none; font: 700 .9rem var(--testi); z-index: 20; }
-.tv-trasmetti .tv-mie { position: static; background: transparent; border: 2px solid rgba(253,253,251,.55); min-height: 44px; }
+/* con i telefoni il codice è grande sul telefono (08 S11) */
+.invita-codice { display: grid; gap: var(--sp-1); min-width: 0; }
+.invita-codice b { font: var(--peso-display) var(--fs-6) var(--font-titoli); letter-spacing: .08em; }
+.invita-codice span { font-size: var(--fs-2); color: var(--testo-2); overflow-wrap: anywhere; }
+
+/* aiuto alla trasmissione (dialogo sulla carta) */
+.passo-tv { padding: var(--sp-3) 0; border-top: var(--bordo-1) solid var(--linea); }
+.passo-tv h3 { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-4); }
+.passo-tv h3 .ico { width: 1.5rem; height: 1.5rem; color: var(--marca); }
+.passo-tv .btn { width: 100%; margin: var(--sp-2) 0; }
+
+/* TV in attesa (tv-salotto.js): fascia del gioco, codice, passi per chi entra, QR, chi è seduto, posti che mancano.
+   Misure in em sulla base di .tv (tv.css: 1,55vw, circa 30 px a 1920): mai sotto i 24 px a 1920. */
+.tv-salotto .tv-gioco-fascia { display: flex; align-items: center; gap: 1.2vw; margin-bottom: 2.5vh; padding: 1.4vh 1.4vw; border-radius: var(--r-3); background: var(--tinta-gioco); color: var(--crema-50); }
+.tv-salotto .tv-gioco-fascia h2 { margin: 0; font-size: 1.6em; color: var(--crema-50); }
+.tv-salotto .tv-gioco-fascia p { margin: 0; font-weight: var(--peso-forte); color: var(--crema-50); }
+.tv-salotto .tv-gioco-fascia .emblema { --cw: 5vh; }
+.tv-salotto .tv-gioco-fascia .emblema-scritta .scritta, .tv-salotto .tv-gioco-fascia .tombola-riga { display: none; }
+.tv-salotto .riga .ruolo { font-size: .8em; }
+.tv-salotto .tv-codice { margin-bottom: 3vh; }
+.tv-passi-lista { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; gap: 1.4vh; max-width: none; }
+.tv-passi-lista li { counter-increment: passo; display: flex; align-items: center; gap: 1vw; }
+.tv-passi-lista li::before { content: counter(passo); flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; background: var(--oro-400); color: var(--inchiostro-900);
+  font: var(--peso-display) 1em/1 var(--font-numeri); }
+.tv-mancano { margin-top: 2vh; color: var(--attenzione-testo); font-weight: var(--peso-forte); }
+.tv-trasmetti p { display: flex; align-items: center; gap: var(--sp-3); }
+.tv-trasmetti p .ico { width: 1.6em; height: 1.6em; }
+.tv-mie { position: fixed; left: var(--sp-3); bottom: var(--sp-3); display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--bersaglio); padding: 0 var(--sp-4); border-radius: var(--r-pillola);
+  background: var(--tavolo-basso); color: var(--crema-50); text-decoration: none; font: var(--peso-forte) var(--fs-2) var(--font-testi); z-index: var(--z-barra); }
+.tv-trasmetti .tv-mie { position: static; background: transparent; border: var(--bordo-2) solid var(--linea-forte); }
 :root[data-ricevitore] .tv-mie { display: none; }
-.scheda .btn, body[data-pagina="telefono"] .scheda .btn { background: var(--inchiostro); color: var(--carta); border-color: var(--inchiostro); margin: 4px 0 8px; }

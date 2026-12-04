@@ -1,19 +1,92 @@
-/* ---- telefono: nome, salotto ---- */
-.centro { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px; max-width: 460px; margin: 0 auto; }
-.centro input { width: 100%; }
-.salotto { max-width: 520px; margin: 0 auto; padding: 18px 18px 40px; display: flex; flex-direction: column; gap: 12px; }
-.salotto header { display: flex; justify-content: space-between; align-items: baseline; }
-.salotto-codice b { font: 800 1.5rem var(--titoli); letter-spacing: .12em; }
-.scelta-gioco { display: flex; flex-wrap: wrap; gap: 8px; }
-.pillola { min-height: 48px; padding: 0 18px; border-radius: 99px; border: 2px solid rgba(253,253,251,.55); background: transparent; color: var(--carta); font: 700 1rem var(--testi); cursor: pointer; }
-.pillola.attiva { background: var(--carta); color: var(--inchiostro); border-color: var(--carta); }
-.varianti { background: var(--panno-2); border-radius: var(--r-2); padding: 12px 14px; }
-.varianti summary { font-weight: 700; cursor: pointer; min-height: 32px; }
-.variante { display: grid; gap: 6px; margin-top: 12px; }
-.variante select { width: 100%; }
-.membri { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.membri li { display: flex; align-items: center; gap: 10px; background: var(--panno-2); border-radius: var(--r-2); padding: 8px 12px; min-height: 52px; }
-.membri li.via { opacity: .6; }
-.membri small { margin-left: auto; opacity: .85; }
-.pallino { width: 34px; height: 34px; border-radius: 50%; background: var(--denari); color: var(--inchiostro); display: grid; place-items: center; font: 800 1.05rem var(--titoli); flex: none; }
-.membri li:nth-child(4n+2) .pallino { background: var(--coppe); } .membri li:nth-child(4n+3) .pallino { background: #8DB4FF; } .membri li:nth-child(4n+4) .pallino { background: #7FD6A8; }
+/* Tavolata · il telefono al tavolo fuori dalla partita, sul panno (body[data-pagina="telefono"]): nome, salotto
+   («Prepara il tavolo» a passi), chi arriva a partita iniziata, chi aspetta di sedersi, tavolo non trovato.
+   Colori dai ruoli del panno (tokens.css §3): testo crema, azione principale oro. */
+
+.salotto { max-width: 34rem; margin: 0 auto; padding: var(--sp-3) var(--margine-pagina) calc(var(--sp-7) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--sp-4); }
+.salotto h1 { font-size: var(--fs-6); margin: 0; }
+.salotto h2 { font-size: var(--fs-5); margin: 0 0 var(--sp-3); }
+.salotto h3 { font-size: var(--fs-4); font-weight: var(--peso-titolo); margin: 0 0 var(--sp-2); }
+.salotto p { margin: 0 0 var(--sp-2); }
+.salotto .nota { color: var(--testo-2); }
+
+/* testata: uscita, codice, TV, «⋯» */
+.salotto-testa { display: flex; align-items: center; gap: var(--sp-2); }
+.salotto-codice { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--fs-2); color: var(--testo-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.salotto-codice b { color: var(--testo); font: var(--peso-display) var(--fs-5) var(--font-titoli); letter-spacing: .12em; margin-left: var(--sp-1); }
+
+/* fascia del gioco */
+.salotto-gioco { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); background: var(--tinta-gioco); color: var(--crema-50);
+  box-shadow: inset 0 0 0 var(--bordo-1) rgba(246, 241, 228, .25); }
+.salotto-gioco h1 { color: var(--crema-50); font-size: var(--fs-6); }
+.salotto-dati { margin: var(--sp-1) 0 0; font-weight: var(--peso-forte); font-size: var(--fs-2); color: var(--crema-50); }
+.salotto-emblema { flex: none; width: 5.5rem; display: flex; justify-content: center; }
+.salotto-emblema .emblema { --cw: 2.2rem; }
+.salotto-emblema .emblema.carte-7 { --cw: 1.7rem; }
+.salotto-emblema .emblema-figure { font-size: 1.6rem; }
+.salotto-emblema .figura-mini { width: 2.3rem; height: 2.9rem; }
+.salotto-emblema .emblema-scritta .scritta, .salotto-emblema .tombola-riga { display: none; }
+.salotto-frase { font: var(--peso-titolo) var(--fs-4)/1.3 var(--font-titoli); }
+
+/* pannelli sul panno */
+.pannello-tavolo { background: var(--superficie); border-radius: var(--r-3); padding: var(--sp-4); }
+details.pannello-tavolo > summary { display: flex; align-items: center; min-height: var(--bersaglio); margin: calc(var(--sp-2) * -1) 0; cursor: pointer;
+  font: var(--peso-titolo) var(--fs-4) var(--font-titoli); list-style: none; }
+details.pannello-tavolo > summary::-webkit-details-marker { display: none; }
+details.pannello-tavolo > summary::after { content: "+"; margin-left: auto; font-size: var(--fs-5); line-height: 1; color: var(--testo-2); }
+details.pannello-tavolo[open] > summary { margin-bottom: var(--sp-3); }
+details.pannello-tavolo[open] > summary::after { content: "−"; }
+.pannello-tavolo .btn.secondario { width: 100%; }
+
+/* «Prepara il tavolo»: passi numerati con i cerchi oro */
+.prepara h2 { margin-bottom: var(--sp-3); }
+.passi-tavolo { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.passi-tavolo .passo { counter-increment: passo; position: relative; padding: var(--sp-4) var(--sp-4) var(--sp-4) 3.75rem; border-radius: var(--r-3); background: var(--superficie); }
+.passi-tavolo .passo::before { content: counter(passo); position: absolute; left: var(--sp-4); top: var(--sp-4); width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-display) var(--fs-3)/1 var(--font-numeri); }
+.passi-tavolo .passo.fatto::before { content: "✓"; background: var(--salvia-300); }
+.passi-tavolo .passo h3 { min-height: 2rem; display: flex; align-items: center; }
+.passi-tavolo .passo > * + * { margin-top: var(--sp-3); }
+.passi-tavolo .btn.secondario { width: 100%; }
+/* passi brevi di «Come si gioca» (regole.js passiHTML) sul panno: cerchi oro */
+.salotto .passi li::before { background: var(--oro-400); color: var(--inchiostro-900); }
+.mostra-qr summary { display: inline-flex; align-items: center; min-height: var(--bersaglio); cursor: pointer; font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: .2em; }
+.regole-partita summary { display: inline-flex; align-items: center; min-height: var(--bersaglio); padding: 0 var(--sp-4); border: var(--bordo-2) solid var(--linea-forte); border-radius: var(--r-pillola);
+  cursor: pointer; font-weight: var(--peso-forte); list-style: none; }
+.regole-partita summary::-webkit-details-marker { display: none; }
+.regole-partita[open] summary { margin-bottom: var(--sp-2); }
+.salotto .opzione legend { color: var(--testo); }
+
+/* chi è seduto */
+.membri { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.membri .riga { background: var(--superficie-bassa); flex-wrap: wrap; }
+.membri .riga.via { opacity: .6; }
+.membri .riga-nome { flex: 1 0 auto; max-width: 100%; overflow-wrap: anywhere; font-weight: var(--peso-forte); }
+.membri .btn.testo { margin-left: var(--sp-1); }
+.pallino { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--giocatore-1); color: var(--inchiostro-900);
+  font: var(--peso-display) var(--fs-3) var(--font-titoli); }
+.aggiungi-computer { display: grid; gap: var(--sp-2); }
+.aggiungi-computer > span { font-weight: var(--peso-forte); }
+
+/* «Dai il via» */
+.via { display: grid; gap: var(--sp-2); }
+.via-perche { margin: 0; text-align: center; }
+
+/* cambia gioco */
+.foglio-giochi h3 { font-size: var(--fs-3); margin: var(--sp-4) 0 var(--sp-2); }
+.scelta-gioco { display: grid; gap: var(--sp-2); }
+.gioco-riga { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--bersaglio-grande); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-2);
+  border: var(--bordo-2) solid var(--linea); background: var(--superficie-bassa); color: var(--testo); font: inherit; text-align: left; cursor: pointer; }
+.gioco-riga b { font: var(--peso-display) var(--fs-3) var(--font-titoli); }
+.gioco-riga span { font-size: var(--fs-2); color: var(--testo-2); text-align: right; }
+.gioco-riga.attiva { border-color: var(--oro-400); }
+.gioco-riga.attiva b::before { content: "✓ "; color: var(--oro-400); }
+.gioco-riga:disabled { cursor: default; border-style: dashed; }
+.salotto .cambia-gioco { width: 100%; }
+
+/* nome, partita in corso, attesa, tavolo non trovato */
+.centro-modulo { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-5) 0; }
+.centro-modulo h1 { font-size: var(--fs-6); }
+.pagina-nome .centro-modulo, .pagina-attesa .centro-modulo { min-height: 60vh; justify-content: center; }
+.modulo-nome { display: grid; gap: var(--sp-3); }
+.salotto .campo { display: grid; gap: var(--sp-2); font-weight: var(--peso-forte); }
+.esci-testo { align-self: center; }

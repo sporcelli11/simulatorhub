@@ -1,0 +1,364 @@
+# Diario del pacchetto PL-A «Fondamenta e hub»
+
+Ramo `redesign/pl-a`, worktree `/home/user/wt-pl-a`. Riferimenti: `00-direzione-creativa.md` §9 (pacchetti, contratti
+§9.1, mappa dei file §9.5) e §10 (criteri A-1…A-11), `04-architettura-navigazione.md`, `05-design-system.md`.
+
+## Ripresa (04/12/2026)
+
+Il lavoro dell'agente precedente non era committato: `menu.js` (+316 righe), `store.js`, `icons.js`,
+`games/catalog.js`, e i file nuovi `regole.js` e `games/guide.js`. Giudizio: coerente con il piano (A1-A3, A7, parte
+di A11-A15) e tenuto. Correzioni:
+
+- `guide.js`: commenti con parole di denaro tolti (A-9); Burraco con il semipulito come lo definisce PL-C («con la
+  matta, ma con almeno sette carte di fila senza matta», pulito 200, semipulito 150, sporco 100); Scopone «10 a testa,
+  tavola vuota (scopone scientifico)», con la variante «9 a testa e 4 in tavola»; Scala 40, lo scarto che si attacca.
+- `regole.js`: `opzioniHTML` legge le condizioni `when.options` sulle scelte complete (predefinite + scelte), non
+  solo su quelle cambiate (sulla pagina del computer si vedevano opzioni sbagliate).
+- `menu.js`: la pagina della scheda usava la classe `.scheda`, già del vecchio dialogo: ora `.scheda-gioco`.
+- `main.js` importava `festive` e `WORLDS`, tolti da `menu.js`: la build era rotta. Riscritto `main.js`.
+
+## Passi e commit
+
+### 1 · `679ff00` A1-A8: inizio = catalogo, Classici prima, computer, esci e «⋯», regole, chi arriva tardi
+
+File: `games/catalog.js`, `games/guide.js`, `apps/hub/src/{regole,store,icons,menu,main,menu-tavolo,salotto,cast}.js`,
+`apps/hub/src/{menu,salotto,base,componenti,trasmissione,tokens,hub}.css`, `apps/hub/index.html`.
+
+- Catalogo: `categoria`, `famiglia`, `ordine`, `tagline`, `giocatori`, `durata`, `difficolta`, `mazzo`,
+  `computer: { posti, scelte }`, `emblema`. `giocabili()` = Classici (per `ordine`) poi Natale, in ogni data.
+- Inizio = catalogo: bordo a quadretti, logo (stellina d'oro solo nelle feste), motto e ventaglio, «Hai un codice?»,
+  «Torna al tavolo» (6 ore), scaffali Classici → benvenuto (prima volta) → Natale (nastrino «È tempo di feste» in
+  stagione) → In arrivo → Tre modi → piede «Niente denaro, mai: si gioca per il gusto di giocare.».
+- `#/gioco/<id>/computer`: posti (se più scelte), livello Facile/Normale/Bravo, «Regole: classiche · Cambia», nome se
+  manca, «Inizia». `follow()` manda `gioco` con le opzioni, `bot` × (posti − 1) con il livello, poi `via`. Ricorda la
+  scelta in `tavolata.computer.<id>`.
+- Uscita: freccia del salotto e «Lascia il tavolo» chiedono conferma, mandano `esci`, dimenticano il posto e il
+  tavolo, tornano a `#/` (con 1,5 s di riserva se il server non risponde). In partita il testo onesto: «Lasci la
+  partita?» e il posto resta.
+- Menu «⋯» (`menu-tavolo.js`): Regole, TV, Invita, Il tuo mazzo, Conferma la carta (`tavolata.conferma`), Interrompi
+  (solo il capotavola in partita), Lascia il tavolo. Gestori `menu-tavolo`, `regole`, `esci` in `main.js`.
+- Chi arriva tardi: «Partita in corso» con «Regole di {Gioco}» e «Torna all'inizio»; se il nome manca lo si scrive
+  lì. Quando la fase cambia e non è `partita`, il telefono rimanda `ciao` da solo. Con il server di PL-C (seduto a
+  `null` dopo `fine`): «Aspetti di sederti: entri alla prossima partita».
+- Verifiche: `npm test` 421/421; `npx vite build` ok; screenshot di `#/` a 360×640 e 1920×1080, dicembre e giugno:
+  nessun trabocco, Classici prima, a 360×640 il campo del codice e la prima carta (Briscola) entro 640 px.
+
+### 2 · Prove del catalogo e delle regole (A1, A3, A7, A-9)
+
+File: `test/hub/catalogo.test.mjs` (nuovo), `apps/hub/src/regole.js`, questo diario.
+
+- Prove: Classici prima del Natale e Briscola prima (anche dalla pagina d'inizio al 04/12, 15/06 e 05/01), stagione
+  delle feste 1/12-6/1, campi del catalogo, guida con 3 passi per gli 11 giochi, posti del computer ammessi dal motore
+  (Scopone 4, Cucù 5), niente parole di denaro nel catalogo, nelle guide e nel testo visibile di regole e pillole,
+  decisioni dell'utente (semipulito, «10 a testa», «circa 10 minuti»), nomi delle opzioni con valori di riserva.
+- La prova ha trovato un errore vero: le etichette di oggi in `sette-e-mezzo/rules.js` e `mercante-in-rete/rules.js`
+  («Monete virtuali a testa», «Quota che ognuno versa nel montepremi») arrivavano sullo schermo. `rules.js` non è mio
+  (PL-C le ha già riscritte: «Gettoni a testa», «Gettoni che ognuno mette nei premi»): in `regole.js` un'etichetta
+  con parole di denaro diventa quella di PL-C. Dopo l'unione con PL-C la rete di sicurezza non scatta più.
+- Verifiche: `npm test` 432/432 (11 prove nuove).
+
+### 3 · `hub-tavolo.mjs` sui percorsi nuovi (A3, A4, A6, A7, A10)
+
+File: `tools/e2e/hub-tavolo.mjs`, `apps/hub/src/componenti.css`, `apps/hub/src/salotto.css`, questo diario.
+
+- La prova parte dall'inizio = catalogo (primo scaffale «Classici», prima carta Briscola), passa da `#/giochi/natale`
+  e `#/giochi/classici`, scheda, «Gioca con la TV». Nuovi controlli: menu «⋯» del salotto → «Regole di Briscola» con
+  le sezioni In breve, Come si gioca, Punti e fine, Varianti, Fonti (A-6); Carla apre il tavolo a partita iniziata,
+  vede «Partita in corso» con «Regole di Briscola», freccia e «Torna all'inizio», scrive il nome, e quando Anna torna
+  al salotto è seduta in 6 ms senza ricaricare (A-7); Anna, capotavola, lascia il tavolo dalla freccia del salotto
+  con la conferma: è su `#/`, Bruno è capotavola con «Dai il via» in 29 ms e «Torna al tavolo» non propone più il
+  codice lasciato (A-4); `#/gioco/briscola/computer` con «Bravo» → «Inizia» → mano in 136 ms (A-3 per Briscola).
+- Giocare una carta: un tocco, e un secondo solo se la carta resta «scelta» (vale con il doppio tocco di oggi e con
+  il tocco singolo di PL-B). Le carte si cercano con `[data-play]`, non con le classi della mano.
+- Correzioni viste negli screenshot: nel menu «⋯» le pillole di «Conferma la carta» finivano a destra del titolo
+  flottante, fuori dal foglio (ora sotto); nella fascia del salotto la riga di numeri della Tombola usciva dalla
+  fascia (ora solo il numero).
+- Verifiche: `node tools/e2e/hub-tavolo.mjs` verde; `npm test` 432/432; build ok.
+
+### 4 · `hub-giochi.mjs` sui percorsi nuovi, e A-3 per i 9 giochi con il computer
+
+File: `tools/e2e/hub-giochi.mjs`, questo diario.
+
+- Le azioni del menu «⋯» e dell'uscita (`menu-tavolo`, `regole`, `esci`, `interrompi`, `condividi`, `conferma`…) non
+  contano come mosse. Il computer si aggiunge con `[data-act="bot"][data-val="normale"]`. Le carte si giocano con un
+  tocco, e con un secondo solo se la carta resta `.scelta`: va bene oggi (doppio tocco) e con il tocco singolo di PL-B.
+- Nuovo, per ogni gioco con il computer: `#/gioco/<id>/computer` → «Bravo» → «Inizia»; si misura il tempo fino alla
+  partita sul telefono (`.tel-tavolo`) e si legge lo stato del tavolo con una connessione della TV (pacchetto `ws`,
+  con l'Origin del server): gioco giusto, posti del catalogo, tutti i computer «bravo», fase `partita`.
+- Verifiche: `node tools/e2e/hub-giochi.mjs` 11/11 giochi; da soli 9/9 (Briscola 2 posti, Scopa 2, Burraco 4,
+  Scala 40 4, Tressette 4, Scopone 4, Rubamazzo 2, Cucù 5, Sette e mezzo 4; partita sul telefono in 121-160 ms).
+
+### 5 · A13: la TV in attesa
+
+File: `apps/hub/src/tv-salotto.js`, `apps/hub/src/trasmissione.css`, `tools/e2e/hub-tavolo.mjs`,
+`tools/e2e/hub-trasmissione.mjs`, questo diario.
+
+- La TV prima della partita: codice grande subito sotto «Siediti al tavolo», tre passi numerati in oro («Inquadra il
+  QR, oppure apri … e scrivi il codice», «Scrivi il tuo nome», «{Capotavola} dà il via dal telefono»), QR, fascia del
+  gioco nella tinta della famiglia (emblema, nome, giocatori, durata), chi è seduto, e quanti posti mancano
+  («Serve ancora 1 giocatore», «Servono ancora 2 giocatori, oppure il computer», «Siete troppi…») o «Pronti».
+- Gli stili nuovi stanno in `trasmissione.css` (mio), non in `tv.css` (PL-B): misure in em sulla base di `.tv`.
+  «capotavola» accanto al nome sulla TV era a 15 px (la regola `.riga .ruolo` in rem): ora 0,8 em, 24 px a 1920.
+- Prove: `hub-tavolo` aspetta la fascia del gioco sulla TV; `hub-trasmissione` aggiunge il computer «normale».
+- Verifiche: `hub-tavolo` verde, `hub-trasmissione` verde, `npm test` 432/432, build ok; screenshot della TV a 1920.
+
+### 6 · Unione di `redesign/base` (PL-C) e prova di chi aspetta di sedersi (A8)
+
+- `git merge redesign/base` senza conflitti (PL-C non tocca i miei file). `npm test`: 460 prove, 459 verdi, 1 «todo»
+  di PL-C (livelli del Burraco, domanda al supervisore), 0 rosse. Build ok.
+- Con il server di PL-C, Carla (arrivata durante la briscola) entra al tavolo appena la partita finisce, senza posto,
+  e il telefono mostra «Aspetti di sederti: entri alla prossima partita, quando Anna ridà le carte.»; quando Anna
+  torna al salotto è seduta (9 ms). `hub-tavolo` ora lo controlla. Richieste di PL-C: (1) saluto ripetuto da solo
+  quando la fase non è `partita` — fatto in `follow()`; (2) etichette come domande, `names`, `help`, `advanced`,
+  `when` — lette da `regole.js` con valori di riserva; (3) il capotavola può cambiare — salotto e menu «⋯»
+  (Interrompi) leggono `me.capo` a ogni stato (`aggiornaMenuTavolo` a ogni stato ricevuto).
+
+### 7 · A9 e A10: `design-check.mjs` e le correzioni P0 dell'hub
+
+File: `tools/e2e/design-check.mjs` (nuovo), `package.json` (`npm run e2e:design`), questo diario.
+
+- `design-check.mjs` usa `lib/misure.mjs` (non modificato): contrasto WCAG, testo ≥ 13 px sul telefono e ≥ 24 px
+  sulla TV, bersagli ≥ 44 × 44, trabocco orizzontale, testi sovrapposti. Pagine: inizio, categoria (Classici e
+  Natale), scheda, regole, contro il computer, entra, mazzo, come funziona, nome (chi apre e chi entra), salotto del
+  capotavola e dell'ospite, i fogli sopra il salotto (menu «⋯», regole, conferma dell'uscita: senza il controllo
+  delle sovrapposizioni, perché la libreria non sa che il foglio copre la pagina sotto), TV in attesa. Misure
+  360×640, 412×915, 1366×768, 1920×1080; orologio al 04/12/2026 e al 15/06/2026.
+- Scelta dichiarata: la TV in attesa si misura con le soglie della TV a 1920×1080 e con quelle del telefono a
+  1366×768 (il computer che fa da tavolo); alle misure di telefono la pagina della TV non si apre e non si misura.
+- A9, punto per punto: `#/entra` senza trabocco a 360 (`input` con `min-width: 0`, campo largo quanto il modulo);
+  focus per superficie (`--fuoco`: azzurro su carta e nei fogli, bianco sul panno); bersagli ≥ 44 px per `.tel-tv`,
+  `summary` (pannelli, «Altre regole», «Mostra il QR qui», «Cambia»), `.link`, «Tutti›», fonti; «Dai il via» spento
+  con il perché scritto sotto e collegato con `aria-describedby` («A Scopone si gioca in 4: ora siete 2. Aggiungi
+  il computer o aspetta gli altri.»).
+- Verifiche (dopo l'unione con PL-C): 108 pagine senza problemi, più i 24 fogli senza problemi. Screenshot guardati:
+  inizio a 360×640 e 1920×1080 (dicembre e giugno), scheda a 1920, entra a 360, salotto, menu «⋯», foglio delle
+  regole, conferma dell'uscita, partita in corso, aspetta di sederti, contro il computer, TV in attesa.
+
+## Riepilogo al punto fermo del P0 (prima del documento 08)
+
+Stato dopo `ff4d899`, con PL-C unito. Verifiche finali di questo punto: `npm test` 460 (459 verdi, 1 «todo» di PL-C),
+build ok, `hub-tavolo` verde, `hub-trasmissione` verde, `hub-giochi` 11/11 e 9/9 da soli, `design-check` 132 pagine
+senza problemi.
+
+| Criterio | Stato |
+|---|---|
+| A-1 Classici primi al 04/12 e al 15/06, niente `tavolata.mondo`, niente rosso pieno | **Fatto**: prova `catalogo.test.mjs` (tre date) e `hub-tavolo`; `#C8362F` non c'è più nell'hub; il Natale ha solo bordo, stellina e nastrino |
+| A-2 a 360×640 campo del codice e una carta entro 640 px | **Fatto** (screenshot: codice a 220 px, Briscola a 535 px) |
+| A-3 computer per i 9 giochi, entro 5 s, posti giusti, «bravo» | **Fatto**: `hub-giochi`, 118-160 ms |
+| A-4 il capotavola lascia dal salotto, Bruno capotavola entro 2 s | **Fatto**: `hub-tavolo`, 29-45 ms |
+| A-5 comando ≥ 44 px verso «⋯» o `#/` in ogni fase | **Fatto** per nome, salotto, partita in corso, aspetta (freccia e «⋯» 44×44, `design-check`). **In partita e alla fine dipende da PL-B** (B1/B2 mettono «⋯» nella barra; il mio `main.js` gestisce già `menu-tavolo`, `regole`, `esci`) |
+| A-6 foglio delle regole dalla scheda e da «⋯» | **Fatto** dal salotto (`hub-tavolo` controlla le 5 sezioni) e dalla scheda (pagina `#/gioco/<id>/regole`); in partita e alla fine dipende dal pulsante «⋯» di PL-B |
+| A-7 Carla a partita iniziata, seduta entro 2 s | **Fatto**: 6-9 ms; con PL-C anche «Aspetti di sederti» alla fine |
+| A-8 `design-check` 0 errori | **Fatto**: 132 pagine (TV in attesa misurata a 1366 e 1920, vedi passo 7) |
+| A-9 grep delle parole di denaro | **Fatto** su `apps/hub/src` tranne `carte-napoletane.js:4` (commento «monete» del disegno dei semi, file di PL-B: richiesta sotto) |
+| A-10 grep dei CSS vietati | **Fatto**: 0 righe |
+| A-11 `npm test`, `e2e:hub`, `e2e:giochi` verdi | **Fatto** |
+
+Non verificato: telefono vero, TV vera e Chromecast (L2); iPhone: DA VERIFICARE SU IPHONE.
+
+### Richieste agli altri pacchetti
+
+- **PL-B**: `apps/hub/src/carte-napoletane.js` riga 4, commento con «monete» (il seme dei denari): il controllo A-9
+  lo trova. Basta «denari».
+- **PL-B**: `cards.css`, `.indici-scelta button` con `min-height: 40px`: sotto i 44 px. Nella pagina «Il tuo mazzo» lo
+  correggo da `menu.css` (`.scelta-mazzo .indici-scelta button`), ma la regola giusta sta in `cards.css`.
+- **PL-B**: il pulsante «⋯» nella barra di partita e fine (`data-act="menu-tavolo"`) e `data-act="regole"`,
+  `data-act="esci"` dove servono: i gestori sono in `main.js`.
+
+### Lavoro fermato per il documento 08 (G8)
+
+A11 («Come giocate?» nella scheda) e A12 (salotto a passi per modo) non si fanno come scritti in 00 §9.2: il modo
+si sceglie prima del gioco (08). A13 (TV in attesa) era già fatto (passo 5) e resta.
+
+## Documento 08: il modo prima del gioco (lavoro «A2», 08 §9)
+
+Ripresa del 04/12 dopo la decisione G8 dell'utente. Unito `redesign/base` fino a `39bfb79` (documento 08 e
+`table.tv` nel server), `npm test` 462 (461 verdi, 1 «todo» di PL-C). Valori di `tavolata.modo` e di
+`tavolata.modo.<CODICE>`: `'tv' | 'telefoni' | 'computer'` (08 §8.2); quelli vecchi `'insieme'` e `'solo'` spariscono.
+
+### A2-1 · S4, S5, S7: l'Inizio con i tre modi, `tavolata.modo`, `#/modo/<modo>`
+
+File: `apps/hub/src/menu.js`, `apps/hub/src/menu.css`, `apps/hub/src/main.js`, `test/hub/catalogo.test.mjs`, questo diario.
+
+- Inizio: logo con il ventaglio piccolo e un motto che non ripete i modi («I giochi di carte di sempre, al tavolo di
+  casa.»), «Torna al tavolo» se c'è, «Come giocate?» con tre scelte grandi e la riga di che cosa serve (S5), «Hai un
+  codice?», piede con «Come funziona», «Il tuo mazzo», «Tutti i giochi e le regole» e «Niente denaro, mai». Tolti
+  dall'Inizio il catalogo, il benvenuto, «Tre modi di giocare» e i collegamenti in testata (R6).
+- `#/modo/tv|telefoni|computer`: il modo in testa con «Cambia» (torna all'Inizio), Classici poi Natale (contro il
+  computer solo i 9 giochi con il computer), In arrivo in fondo senza azione. Entrare nella rotta scrive
+  `tavolata.modo`. Gli scaffali non hanno più «Tutti ›» (R8): le categorie restano raggiungibili da `#/giochi`.
+- La scheda torna al catalogo del modo (o a `#/giochi` se il modo non c'è).
+- Prove: i Classici primi nel catalogo dei tre modi in tre date; l'Inizio ha i tre modi e niente carte di gioco;
+  contro il computer 9 giochi.
+- Verifiche: `npm test` 464 (463 verdi, 1 «todo»), build ok, screenshot a 360×640 e 1920×1080 dell'Inizio e del
+  catalogo del computer. `hub-tavolo` e `hub-giochi` passano ai percorsi nuovi al passo A2-6.
+
+### A2-2 · S8, S9, S16: dal catalogo dritti al tavolo, scheda con un'azione sola, nome una volta
+
+File: `apps/hub/src/main.js`, `apps/hub/src/menu.js`, `apps/hub/src/menu-tavolo.js`, `apps/hub/src/menu.css`,
+`apps/hub/src/salotto.js`, `test/hub/catalogo.test.mjs`, `tools/e2e/design-check.mjs`, questo diario.
+
+- S8 (R13): con la TV e con i telefoni il tocco sul gioco del catalogo (`a[data-apri]`) apre subito il tavolo con quel
+  gioco; un secondo tocco mentre il tavolo si apre non ne apre un altro. Contro il computer il tocco porta alla scheda.
+- Tavolo vuoto (solo il capotavola, i computer non contano, partita mai iniziata): la freccia lo lascia senza conferma
+  e riporta al catalogo del modo (`#/modo/<modo>`); anche l'«indietro» del browser o del telefono lascia il tavolo
+  (manda `esci` e lo dimentica, niente «Torna al tavolo» per un tavolo vuoto).
+- Scheda `#/gioco/<id>`: niente «Come giocate?» e niente riga della difficoltà (R7, resta l'etichetta). Un solo
+  pulsante grande secondo `tavolata.modo`: con la TV e con i telefoni «Apri il tavolo» (con il modo e «Cambia modo»);
+  contro il computer il riquadro di S9; senza modo (link diretto, `#/giochi`) «Gioca», che apre il foglio dei tre modi
+  (`#foglio-modi`): «Da solo» mostra il riquadro nella scheda, gli altri aprono il tavolo. Per Tombola e Mercante
+  contro il computer: «Qui il computer non gioca…» e «Gioca con altre persone».
+- S9: il riquadro del computer (posti, livello, «Regole: classiche · Cambia», «Inizia») sta nella scheda;
+  `#/gioco/<id>/computer` mostra lo stesso riquadro (resta per i link). Il vecchio `menuComputer` non c'è più.
+- S16 (R9): con il nome ricordato il riquadro dice «Giochi come Sara · Cambia» senza campo; al tavolo, chi ha il nome
+  ricordato non vede più il modulo del nome nemmeno per un istante («Ti siedi al tavolo ABCDE come Pino…»); se il
+  saluto non passa (tavolo pieno) torna il modulo con l'errore. «Cambia» accanto al proprio nome nell'elenco dei
+  seduti apre il foglio del nome (`#foglio-nome`): il server lo aggiorna con `ciao` (PL-C); a partita iniziata
+  «Entrerai come Pino · Cambia».
+- Modi del tavolo ora `tv | telefoni | computer` (`tavolata.modo.<CODICE>`); il passo della TV del salotto c'è solo
+  con la TV o senza modo (chi diventa capotavola entrando con il codice). Il resto del salotto è A2-3.
+- `design-check`: catalogo del modo (TV, computer), scheda in modo computer, foglio dei modi e foglio del nome; chi
+  apre il tavolo parte dal catalogo con la TV.
+- Verifiche: `npm test` 467 (466 verdi, 1 «todo»); build ok; `design-check` 172 pagine e fogli senza problemi;
+  prova nel browser (script di lavoro, non nel repository) dei percorsi: TV senza nome → tavolo, rinomina, indietro
+  dal tavolo vuoto in 69 ms senza conferma; con il nome ricordato nessun modulo del nome (capotavola e ospite);
+  «indietro» del browser lascia il tavolo vuoto (chi entra dopo è capotavola); computer: modo, gioco, «Inizia» e si
+  gioca (3 tocchi dall'Inizio); foglio dei modi da un link; Tombola senza «Da solo»; modo telefoni senza passo TV.
+- Non verificato: telefoni veri e TV (L2); iPhone («DA VERIFICARE SU IPHONE»). `hub-tavolo`, `hub-giochi` e
+  `hub-trasmissione` partono ancora dai percorsi vecchi: si aggiornano al passo A2-6.
+
+### Indicazione del coordinamento (04/12): veste grafica in arrivo, qui logica e dati
+
+All'utente la veste di oggi non piace ancora (troppo testo, poche icone, poco «gioco», tutto stretto): il coordinamento
+prepara una direzione visiva nuova. Fino alla scelta i passi A2 restano sulla logica e sui dati: etichette corte (1-3
+parole), niente paragrafi di spiegazione nuovi (al massimo dietro «?»), niente rifiniture di CSS oltre a ciò che serve
+alle prove, nomi delle classi e `data-act` stabili (la veste nuova ci si appoggia sopra).
+
+- Subito dopo A2-2: tolte le due note sotto «Apri il tavolo» e la nota del foglio del nome; «Qui il computer non
+  gioca: servono almeno N persone» diventa «Senza computer: da N persone», «Gioca con altre persone» diventa «Gioca con
+  altri». `npm test` 467 (466 verdi, 1 «todo»).
+
+### A2-3 · S10-S14: il tavolo secondo il modo, «Collega la TV» con `table.tv`, il secondo gioco senza passi
+
+File: `apps/hub/src/salotto.js`, `apps/hub/src/tv-salotto.js`, `apps/hub/src/main.js`, `apps/hub/src/salotto.css`,
+`apps/hub/src/trasmissione.css`, `test/hub/salotto.test.mjs` (nuovo), questo diario.
+
+- Testata del tavolo: freccia, «Tavolo ABCDE» piccolo, «⋯». Tolto il pulsante TV (R1, R4). Il gioco in una riga:
+  emblema e nome, senza giocatori e durata (R3).
+- Con la TV (S10, S11): passo «Collega la TV» (`data-act="cast"`, `cast.js` di oggi) che diventa «TV collegata» appena
+  `st.table.tv > 0` e torna se la TV se ne va; per invitare solo «Condividi il link» (codice e QR sulla TV).
+- Con i telefoni (S11): «Invita» con QR, codice grande e indirizzo, e «Condividi il link», in un riquadro solo.
+- Chi c'è (S12): elenco con «capotavola» e «non collegato», «Serve ancora 1 giocatore» / «Servono ancora N giocatori»
+  / «Siete troppi…» (`mancano()` in `salotto.js`, lo stesso testo sulla TV in attesa), «Aggiungi il computer» dove il
+  gioco lo ha. Il motivo di «Dai il via» spento è quella riga (`aria-describedby`).
+- Regole (S13): «Regole: classiche · Cambia» sopra «Dai il via» (il foglio a pulsanti è A12, non fatto).
+- Secondo gioco (S14): con `played > 0` e la TV collegata (o senza TV) niente passi, una riga «✓ TV collegata · 4 al
+  tavolo · Invita».
+- Ospite: il gioco, «Pronti: il via lo dà Anna» o «Anna prepara il tavolo», chi c'è, «Regole: classiche», «Come si
+  gioca»; tolto il «Lascia il tavolo» in fondo (restano la freccia e «⋯»).
+- Modo del tavolo per chi è diventato capotavola entrando con il codice: «con la TV» se c'è una TV collegata,
+  altrimenti «ognuno dal suo telefono».
+- CSS solo per non rompere: codice grande, riquadro dell'invito che va a capo a 360 px, righe dei seduti che vanno a
+  capo invece di schiacciare il nome.
+- Verifiche: `npm test` 472 (471 verdi, 1 «todo»); build ok; `design-check` 172 pagine e fogli senza problemi; prova nel
+  browser (script di lavoro): un solo `cast` al tavolo, passo chiuso 109 ms dopo l'apertura di `#/tv/CODICE`, riaperto
+  quando la TV si chiude; con i telefoni codice e QR senza trabocco a 360 px.
+- Non verificato: Chromecast vero (L2); il secondo gioco nel browser (solo prove di `lobbyHTML`; il percorso intero
+  arriva con il conto dei tocchi in A2-6). `hub-trasmissione` cerca ancora `.tel-tv` e `.in-onda`: si aggiorna in A2-6.
+
+### A2-4 · S27 «Cambia gioco» come foglio, S3 «Torna al tavolo»
+
+File: `apps/hub/src/menu-tavolo.js`, `apps/hub/src/salotto.js`, `apps/hub/src/main.js`, `apps/hub/src/salotto.css`,
+`test/hub/salotto.test.mjs`, `test/hub/catalogo.test.mjs`, `tools/e2e/design-check.mjs`, questo diario.
+
+- `data-act="cambia-gioco"` apre il foglio `#foglio-giochi` (`cambiaGiocoHTML`): il catalogo del modo senza il gioco di
+  adesso; prima i giochi che vanno con le persone sedute (i computer non contano), poi «Altri giochi» spenti con il
+  motivo breve («Servono 2 giocatori», «Al massimo 4»); in ogni gruppo i Classici prima del Natale. Scelto un gioco,
+  il telefono manda `gioco` (`data-act="gioco"`): tutti restano al tavolo con il gioco nuovo.
+- **Scelta da confermare con il coordinamento**: 08 S27 dice «gli altri giochi sono spenti, con il motivo: Servono 4
+  giocatori». Qui un gioco con il computer che vuole più persone di quelle sedute resta acceso con «Con il computer»
+  (in 3 a Scopone il computer prende il quarto posto): spegnerlo obbligherebbe ad aggiungere i computer nel gioco di
+  prima per poterlo scegliere. Spenti solo quelli che non si possono fare (troppi, o pochi e senza computer).
+- Contro il computer il foglio ha solo i giochi con il computer; la scelta lascia il tavolo di prima (lo vedeva solo
+  chi giocava) e porta al riquadro della scheda del gioco nuovo (`#/gioco/<id>`, modo computer).
+- Nel tavolo del capotavola «Cambia gioco» è un pulsante (prima era un elenco a scomparsa); senza gioco «Scegli il
+  gioco» apre lo stesso foglio. A fine partita la barra di PL-B ha ancora «Cambia gioco» con `data-act="salotto"`
+  (tutti al tavolo, poi il foglio): **richiesta a PL-B** di usare `data-act="cambia-gioco"`, così il secondo gioco è
+  fine → foglio → gioco → «Dai il via».
+- S3: «Torna al tavolo ABCDE · Scopa» in cima all'Inizio c'era già (A2-1); ora ha una prova (vivo sì, dopo 7 ore no).
+- Verifiche: `npm test` 474 (473 verdi, 1 «todo»); build ok; `design-check` 180 pagine e fogli senza problemi (con
+  il foglio dei giochi); prova nel browser (script di lavoro): Anna cambia gioco e Bruno vede Scopa in 279 ms,
+  «Torna al tavolo» riporta Anna capotavola; contro il computer 8 giochi nel foglio, la scelta porta al riquadro di
+  Briscola e il tavolo lasciato non si propone più. La partita di oggi non ha ancora «⋯» (PL-B): nella prova
+  «Interrompi» si è toccato da un pulsante aggiunto dallo script.
+
+### A2-5 · Menu «⋯» di S20, R11, movimento M6-M8, via le animazioni infinite (§7.3)
+
+File: `apps/hub/src/menu-tavolo.js`, `apps/hub/src/salotto.js`, `apps/hub/src/main.js`, `apps/hub/src/componenti.css`,
+`apps/hub/src/menu.css`, `apps/hub/src/trasmissione.css`, `test/hub/salotto.test.mjs`, questo diario.
+
+- «⋯» (S20): Regole di {Gioco} · Invita (ABCDE) · Conferma la carta · Il tuo mazzo · Lascia il tavolo · Interrompi la
+  partita (capotavola, in partita) · «Ricollega la TV» (`data-act="cast"`) solo con la TV, solo se `table.tv` è 0 e
+  fuori dal salotto (nel salotto c'è già il passo «Collega la TV»: due volte sarebbe di nuovo R1). Tolta la voce fissa
+  «Trasmetti/Ferma la TV».
+- R11: chi arriva a partita iniziata ha una sola uscita, «Torna all'inizio» (tolta la freccia).
+- M6: il foglio sale dal basso sul telefono, lo sfondo si scurisce; chiudendo (X, «Torna al tavolo», Esc) scende e poi
+  si chiude (`chiudiPiano`, classe `.chiude`, ripiego dopo 320 ms). M7: `html[data-verso]` dice se si va avanti o si
+  torna alla pagina di prima; indietro la pagina entra da sinistra (`entra-indietro`). M8: `.btn` e `.gioco` alla
+  pressione scala .97.
+- §7.3: `spia` ferma (niente lampeggio), `chiama` una volta sola con `transform` (prima `box-shadow` per 3 volte);
+  `galleggia` non c'era più. Resta infinita solo l'attesa a puntini di `.btn.carica` (pochi istanti, mentre il tavolo
+  si apre).
+- Verifiche: `npm test` 477 (476 verdi, 1 «todo»); build ok; `design-check` 180 senza problemi; prova nel browser
+  (script di lavoro): voci del menu nell'ordine di S20 e niente TV nel salotto, foglio che sale e scende con Esc e con
+  la X, verso avanti/indietro (anche dal tavolo vuoto al catalogo); le prove di A2-2, A2-3 e A2-4 di nuovo verdi.
+
+## Pelle «Sul tavolo» (G9, `09-pelle-sul-tavolo.md`)
+
+Il coordinatore: l'utente ha scelto la pelle «Sul tavolo»; la veste grafica non è più sospesa. PL-A fa P1 (fondamenta,
+un commit a sé che il coordinatore unisce subito nella base per PL-B) e poi P2 (schermate dell'hub).
+
+### P1 · fondamenta
+
+File: `package.json`, `package-lock.json`, `apps/hub/src/tokens.css`, `apps/hub/src/base.css`,
+`apps/hub/src/componenti.css`, `apps/hub/src/icons.js`, `apps/hub/src/main.js`, `apps/hub/src/menu.css` (due righe),
+questo diario.
+
+- Carattere: `@fontsource/lilita-one` 5.3.0 (OFL, versione esatta; integrità nel lock uguale allo sha512 del pacchetto),
+  importato in `main.js` accanto agli altri. `--font-titoli` = Lilita One; pesi dei titoli 400 (`--peso-titolo`,
+  `--peso-display`); `font-synthesis: none` sui titoli e `style` sul corpo (mai grassetto finto, anche dove partita e
+  giochi chiedono 800). Bricolage resta solo dentro le carte: `.carta { --titoli: var(--font-carte) }`.
+  **Per il coordinatore**: il `node_modules` condiviso non ha il pacchetto; qui l'ho estratto in
+  `apps/hub/node_modules/@fontsource/lilita-one` (ignorato da git, solo in questo worktree). Nella base serve
+  `npm ci` (o `npm i @fontsource/lilita-one@5.3.0`) nel repository principale.
+- Token (§3): panno `#12594A` / alto `#1E7462` / basso `#0C4136`, avorio, testo 2 `#CFE3DA`, oro con spessore
+  `#A8700E`, rosso `#C8362B` / `#86211A`, azzurro `#3A7BE0`, legno e filo, incasso, anello; famiglie blu, ocra, verde,
+  rosso nelle tinte dei giochi. Misure: titolo 34/26, pulsante 23, nome del gioco 21, conta 19, etichetta 15, stato 16;
+  spazi `--spazio-1..5` = 8·16·24·32·48, margine del telefono 20 px, bersaglio 48, pulsante grande 62, tondo 56/48,
+  pedina 58; movimento 90/260/520 ms con una curva sola, a zero con `prefers-reduced-motion`.
+- Tutte le pagine sul panno: i ruoli «su tavolo» ora sono quelli di `:root`; il crema resta per carte e dialoghi.
+  Lo sfondo radiale è un livello fisso `html::before` (non `background-attachment: fixed`, che Safari su iPhone
+  ignora); la radice ha il panno pieno. Nelle schermate a pagina intera di Playwright la luce copre solo il primo
+  schermo (sotto si vede il panno pieno): è il livello fisso, nel browser resta fermo dietro alla pagina.
+- Contrasto, misurato: avorio 7,8:1 sul panno e 5,3 sul panno alto; testo 2 6,1 sul panno ma **4,2 sul panno alto**
+  (lo dice anche la §3.1). Perciò `--superficie` (pannelli, righe, schede) diventa l'incasso `rgba(0,0,0,.22)` invece
+  del panno alto: prima il testo 2 dei pannelli era a 4,2 (248 frasi del catalogo, note, modi: 338 problemi del
+  controllo del design), ora 6. Testo d'oro (`--attenzione-testo`) `#FFE3A3`: l'oro pieno sul panno è 4,4, va bene
+  solo per fondi e testi grandi. `--azzurro-300` `#99CCFF` (4,9:1; prima 4,49). Emoji delle figure mini in
+  inchiostro sul crema.
+- Componenti (`componenti.css`): `.bt` con `.oro` `.rosso` `.vetro` `.piccolo` (spessore 6 px, premuto 4 px giù in
+  90 ms, spento incassato); **`.bt` vale solo su `button`, `a`, `label`**: la Briscola usa già `div.bt` per il suo
+  tavolo (`partita.css`), un `.bt` nudo lo avrebbe colorato come un pulsante. `.tondo` (+ `.tondo-ico`, `.tondi` con
+  28 px), `.chip`, `.conta`, `.nastro` (code fuori dal nastro, senza `z-index` negativo: restano visibili su qualunque
+  fondo).
+- Icone (§5): tutte a tratto 2,2 con estremi tondi; nuove `aiuto`, `telefono`, `bot`, `gioca`, `entra`, `persone`,
+  `orologio`, `corona`, `piu`, `scopa`; `tv`, `indietro`, `altro`, `regole`, `carte`, `condividi` dal prototipo; le
+  altre ridisegnate allo stesso tratto.
+- `.di-solito` su una riga: con le nuove misure «(di» e «solito)» andavano a capo separati e il controllo vedeva due
+  testi sovrapposti nelle regole del Burraco a 412 px.
+- CSS per le TV: niente `zoom`, `light-dark()`, `:has`, `color-mix`, annidamento, proprietà `translate`/
+  `scale` separate; `clip-path` con il prefisso `-webkit-`.
+- Verifiche: `npm test` 477 (476 verdi, 1 «todo»); build ok (Lilita nel pacchetto: `lilita-one-latin-400-normal`
+  woff2 e woff, il latin-ext entra in linea); `design-check` 180 pagine e fogli, 0 problemi (prima delle correzioni
+  di contrasto 338). Schermate guardate: inizio 412×915 (feste), salotto del capotavola 412×915, menu «⋯», TV in
+  attesa 1920×1080. Non verificato: iPhone (DA VERIFICARE SU IPHONE), browser delle TV vere.
