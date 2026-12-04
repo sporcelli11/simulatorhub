@@ -4,6 +4,7 @@
 // menu.js (fuori dal tavolo), salotto.js (nome, attesa e salotto sul telefono), partita.js (telefono in partita),
 // tv.js (la TV), menu-tavolo.js (fogli sopra il tavolo: «⋯», regole, conferme), cast.js (trasmissione).
 // Le carte in cards.js, il movimento in motion.js. Rotte e percorsi: docs/gaming-hub/redesign/00-direzione-creativa.md §5.
+import '@fontsource/lilita-one';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './cards.css';

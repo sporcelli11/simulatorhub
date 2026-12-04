@@ -312,3 +312,53 @@ File: `apps/hub/src/menu-tavolo.js`, `apps/hub/src/salotto.js`, `apps/hub/src/ma
 - Verifiche: `npm test` 477 (476 verdi, 1 «todo»); build ok; `design-check` 180 senza problemi; prova nel browser
   (script di lavoro): voci del menu nell'ordine di S20 e niente TV nel salotto, foglio che sale e scende con Esc e con
   la X, verso avanti/indietro (anche dal tavolo vuoto al catalogo); le prove di A2-2, A2-3 e A2-4 di nuovo verdi.
+
+## Pelle «Sul tavolo» (G9, `09-pelle-sul-tavolo.md`)
+
+Il coordinatore: l'utente ha scelto la pelle «Sul tavolo»; la veste grafica non è più sospesa. PL-A fa P1 (fondamenta,
+un commit a sé che il coordinatore unisce subito nella base per PL-B) e poi P2 (schermate dell'hub).
+
+### P1 · fondamenta
+
+File: `package.json`, `package-lock.json`, `apps/hub/src/tokens.css`, `apps/hub/src/base.css`,
+`apps/hub/src/componenti.css`, `apps/hub/src/icons.js`, `apps/hub/src/main.js`, `apps/hub/src/menu.css` (due righe),
+questo diario.
+
+- Carattere: `@fontsource/lilita-one` 5.3.0 (OFL, versione esatta; integrità nel lock uguale allo sha512 del pacchetto),
+  importato in `main.js` accanto agli altri. `--font-titoli` = Lilita One; pesi dei titoli 400 (`--peso-titolo`,
+  `--peso-display`); `font-synthesis: none` sui titoli e `style` sul corpo (mai grassetto finto, anche dove partita e
+  giochi chiedono 800). Bricolage resta solo dentro le carte: `.carta { --titoli: var(--font-carte) }`.
+  **Per il coordinatore**: il `node_modules` condiviso non ha il pacchetto; qui l'ho estratto in
+  `apps/hub/node_modules/@fontsource/lilita-one` (ignorato da git, solo in questo worktree). Nella base serve
+  `npm ci` (o `npm i @fontsource/lilita-one@5.3.0`) nel repository principale.
+- Token (§3): panno `#12594A` / alto `#1E7462` / basso `#0C4136`, avorio, testo 2 `#CFE3DA`, oro con spessore
+  `#A8700E`, rosso `#C8362B` / `#86211A`, azzurro `#3A7BE0`, legno e filo, incasso, anello; famiglie blu, ocra, verde,
+  rosso nelle tinte dei giochi. Misure: titolo 34/26, pulsante 23, nome del gioco 21, conta 19, etichetta 15, stato 16;
+  spazi `--spazio-1..5` = 8·16·24·32·48, margine del telefono 20 px, bersaglio 48, pulsante grande 62, tondo 56/48,
+  pedina 58; movimento 90/260/520 ms con una curva sola, a zero con `prefers-reduced-motion`.
+- Tutte le pagine sul panno: i ruoli «su tavolo» ora sono quelli di `:root`; il crema resta per carte e dialoghi.
+  Lo sfondo radiale è un livello fisso `html::before` (non `background-attachment: fixed`, che Safari su iPhone
+  ignora); la radice ha il panno pieno. Nelle schermate a pagina intera di Playwright la luce copre solo il primo
+  schermo (sotto si vede il panno pieno): è il livello fisso, nel browser resta fermo dietro alla pagina.
+- Contrasto, misurato: avorio 7,8:1 sul panno e 5,3 sul panno alto; testo 2 6,1 sul panno ma **4,2 sul panno alto**
+  (lo dice anche la §3.1). Perciò `--superficie` (pannelli, righe, schede) diventa l'incasso `rgba(0,0,0,.22)` invece
+  del panno alto: prima il testo 2 dei pannelli era a 4,2 (248 frasi del catalogo, note, modi: 338 problemi del
+  controllo del design), ora 6. Testo d'oro (`--attenzione-testo`) `#FFE3A3`: l'oro pieno sul panno è 4,4, va bene
+  solo per fondi e testi grandi. `--azzurro-300` `#99CCFF` (4,9:1; prima 4,49). Emoji delle figure mini in
+  inchiostro sul crema.
+- Componenti (`componenti.css`): `.bt` con `.oro` `.rosso` `.vetro` `.piccolo` (spessore 6 px, premuto 4 px giù in
+  90 ms, spento incassato); **`.bt` vale solo su `button`, `a`, `label`**: la Briscola usa già `div.bt` per il suo
+  tavolo (`partita.css`), un `.bt` nudo lo avrebbe colorato come un pulsante. `.tondo` (+ `.tondo-ico`, `.tondi` con
+  28 px), `.chip`, `.conta`, `.nastro` (code fuori dal nastro, senza `z-index` negativo: restano visibili su qualunque
+  fondo).
+- Icone (§5): tutte a tratto 2,2 con estremi tondi; nuove `aiuto`, `telefono`, `bot`, `gioca`, `entra`, `persone`,
+  `orologio`, `corona`, `piu`, `scopa`; `tv`, `indietro`, `altro`, `regole`, `carte`, `condividi` dal prototipo; le
+  altre ridisegnate allo stesso tratto.
+- `.di-solito` su una riga: con le nuove misure «(di» e «solito)» andavano a capo separati e il controllo vedeva due
+  testi sovrapposti nelle regole del Burraco a 412 px.
+- CSS per le TV: niente `zoom`, `light-dark()`, `:has`, `color-mix`, annidamento, proprietà `translate`/
+  `scale` separate; `clip-path` con il prefisso `-webkit-`.
+- Verifiche: `npm test` 477 (476 verdi, 1 «todo»); build ok (Lilita nel pacchetto: `lilita-one-latin-400-normal`
+  woff2 e woff, il latin-ext entra in linea); `design-check` 180 pagine e fogli, 0 problemi (prima delle correzioni
+  di contrasto 338). Schermate guardate: inizio 412×915 (feste), salotto del capotavola 412×915, menu «⋯», TV in
+  attesa 1920×1080. Non verificato: iPhone (DA VERIFICARE SU IPHONE), browser delle TV vere.

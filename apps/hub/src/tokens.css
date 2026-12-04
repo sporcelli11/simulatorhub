@@ -1,5 +1,6 @@
-/* Tavolata · token del design system v2 «carta, panno e vermiglio» (docs/gaming-hub/redesign/05-design-system.md §4.2,
-   approvati in 00-direzione-creativa.md §4). Importato per primo in hub.css; base.css tiene solo i nomi vecchi dei
+/* Tavolata · token della pelle «Sul tavolo» (G9, docs/gaming-hub/redesign/09-pelle-sul-tavolo.md §3, sopra 05 §4.2 e
+   00 §4 dove dicono altro): tutte le pagine sul panno verde, titoli in Lilita One, pulsanti con spessore, spazi doppi.
+   Importato per primo in hub.css; base.css tiene solo i nomi vecchi dei
    colori usati dai giochi. La radice più grande sulla TV (html[data-schermo="tv"]) la aggiunge la partita (PL-B,
    passo B7), non qui: cambierebbe l'aspetto della TV.
    Solo custom properties e selettori semplici: niente CSS annidato, :has, miscele di colori, livelli a cascata, misure dei contenitori
@@ -9,67 +10,60 @@
 :root {
   --crema-50: #FFFDF8;  --crema-100: #FAF5EA; --crema-200: #F1E8D6; --crema-300: #E3D6BD; --crema-600: #7A6F5C;
   --inchiostro-900: #1D2320; --inchiostro-600: #545C57;
-  --verde-950: #072B24; --verde-900: #0A3A31; --verde-800: #0F4B3F; --verde-700: #17604F; --verde-200: #BCD2C8;
+  /* panno (09 §3.1): verde-800 il panno, verde-700 la luce al centro, verde-900 i bordi */
+  --verde-950: #072B24; --verde-900: #0C4136; --verde-800: #12594A; --verde-700: #1E7462; --verde-200: #BCD2C8;
+  --avorio: #FFF8EA;            /* testo sul panno, facce delle carte del modo */
+  --panno-testo-2: #CFE3DA;     /* etichette e didascalie sul panno: 6:1 (non sul panno alto) */
   --vermiglio-700: #A72D1C; --vermiglio-600: #B8321F; --vermiglio-200: #FFB3A3;
-  --oro-400: #F2B33D; --oro-200: #FFE3A3; --oro-800: #8A5A00;
-  --azzurro-300: #8CC4FF; --azzurro-700: #1F57C3;
+  --oro-400: #F2B33D; --oro-spessore: #A8700E; --oro-200: #FFE3A3; --oro-800: #8A5A00;
+  --rosso-500: #C8362B; --rosso-spessore: #86211A;   /* «Via!», «Entra» */
+  --azzurro-300: #99CCFF; --azzurro-500: #3A7BE0; --azzurro-700: #1F57C3;
+  --legno-tavolo: #6B3F22; --legno-filo: #4A2A15;     /* bordo del tavolo ovale */
+  --incasso: rgba(0, 0, 0, .22);                      /* tondi, caselle, chip, schede dei giochi */
+  --anello: rgba(255, 248, 234, .35);                 /* bordo dei tondi e del vetro */
   --salvia-300: #8FE0B0; --verde-ok-700: #1E7A48; --rosso-errore-700: #B3261E;
   --feste-900: #5E1813; --feste-800: #7E211B; --feste-700: #96302A;
   --legno-900: #4A2F1B; --legno-800: #5B3A22;
   --bianco: #FFFFFF; --nero: #000000;
 }
 
-/* ---------- 2. Ruoli sulla superficie «carta» (menu, scheda, pannelli) ---------- */
-:root {
-  --sfondo: var(--crema-100);             /* fondo della pagina fuori dal tavolo */
-  --superficie: var(--crema-50);          /* pannelli, carte del catalogo, dialoghi */
-  --superficie-bassa: var(--crema-200);   /* chip, zone incassate, pulsante disattivato */
-  --testo: var(--inchiostro-900);         /* 14,7:1 sul fondo */
-  --testo-2: var(--inchiostro-600);       /* secondario: 6,3:1 (mai opacity sul testo) */
-  --linea: var(--crema-300);              /* separatori decorativi */
-  --linea-forte: var(--crema-600);        /* bordi di campi e controlli: 4,5:1 */
-  --marca: var(--vermiglio-600);          /* azione principale, logo, link importanti: crema sopra 5,9:1 */
-  --marca-premuto: var(--vermiglio-700);
-  --su-marca: var(--crema-50);
-  --attenzione: var(--oro-400);           /* turno, selezione, «tocca a te» */
-  --su-attenzione: var(--inchiostro-900); /* 8,6:1 sull'oro */
-  --attenzione-testo: var(--oro-800);     /* «oro» come testo su carta: 5,5:1 */
-  --ok: var(--verde-ok-700);
-  --errore: var(--rosso-errore-700);      /* 6:1 su carta */
-  --fuoco: var(--azzurro-700);            /* anello del focus: 6:1 su carta, 3,5:1 sull'oro */
-  --velo: rgba(10, 58, 49, .62);          /* dietro ai dialoghi */
-  --tinta-gioco: var(--verde-800);        /* la mette ogni gioco o famiglia (§4.9) */
-  --carta-bordo: #9C8A66;                 /* bordo delle carte da gioco: 3,1:1 sul crema */
-}
-
-/* ---------- 3. Superficie «tavolo»: stesse variabili, valori per il panno ----------
-   Si applica al contenitore (body della partita e del salotto, pagina della TV, .su-tavolo).
-   Le tovaglie cambiano solo le quattro variabili --tavolo*. */
+/* ---------- 2. Ruoli: tutte le pagine stanno sul panno (09 §3.1) ----------
+   I ruoli che prima valevano solo «su tavolo» (salotto, partita, TV) ora sono quelli di :root. Il crema resta per le
+   facce delle carte e per i dialoghi chiari (componenti.css li ridefinisce su dialog.dialogo).
+   Le tovaglie cambiano solo le quattro variabili --tavolo* e ridichiarano i ruoli sul loro contenitore. */
 :root {
   --tavolo: var(--verde-800); --tavolo-alto: var(--verde-700); --tavolo-basso: var(--verde-900);
-  --tavolo-testo-2: var(--verde-200);
+  --tavolo-testo-2: var(--panno-testo-2);
+  --attenzione: var(--oro-400);           /* turno, selezione, «tocca a te», capotavola */
+  --su-attenzione: var(--inchiostro-900); /* 8,6:1 sull'oro */
+  --velo: rgba(7, 43, 36, .66);           /* dietro ai dialoghi */
+  --tinta-gioco: var(--verde-800);        /* la mette ogni gioco o famiglia */
+  --carta-bordo: #9C8A66;                 /* bordo delle carte da gioco: 3,1:1 sul crema */
+  /* sfondo del panno, fisso sulla pagina (base.css) */
+  --panno-luce: radial-gradient(120% 70% at 50% 28%, var(--tavolo-alto) 0%, var(--tavolo) 48%, var(--tavolo-basso) 100%);
 }
 .tavolo-feste { --tavolo: var(--feste-800); --tavolo-alto: var(--feste-700); --tavolo-basso: var(--feste-900); --tavolo-testo-2: #F2CFC6; }
 .tavolo-legno { --tavolo: var(--legno-800); --tavolo-alto: #6B4529; --tavolo-basso: var(--legno-900); --tavolo-testo-2: #E6D3BF; }
-.su-tavolo, body[data-pagina="tv"], body[data-pagina="telefono"], .tavolo-feste, .tavolo-legno {
+:root, .su-tavolo, body[data-pagina="tv"], body[data-pagina="telefono"], .tavolo-feste, .tavolo-legno {
   --sfondo: var(--tavolo);
-  --superficie: var(--tavolo-alto);
-  --superficie-bassa: var(--tavolo-basso);
-  --testo: #F6F1E4;                        /* 8,9:1 sul panno, 8,8 sulla tovaglia rossa, 9 sul legno */
-  --testo-2: var(--tavolo-testo-2);        /* 6,3:1 sul panno, 6,9 sulla tovaglia rossa, 7 sul legno */
-  --linea: rgba(246, 241, 228, .22);       /* decorativa */
-  --linea-forte: rgba(246, 241, 228, .55); /* controlli: 3,85:1 */
-  --marca: var(--oro-400);                 /* sul tavolo l'azione principale è oro */
+  --superficie: var(--incasso);            /* pannelli e righe: incassati nel panno (09 §3.1), non più chiari */
+  --superficie-bassa: rgba(0, 0, 0, .3);   /* dentro un pannello, o un controllo spento */
+  --testo: var(--avorio);                  /* 7,8:1 sul panno, 5,3 sul panno alto */
+  --testo-2: var(--tavolo-testo-2);        /* 6,1:1 sul panno, 6 sull'incasso; non sul panno alto (4,2) */
+  --linea: rgba(255, 248, 234, .22);       /* decorativa */
+  --linea-forte: rgba(255, 248, 234, .55); /* bordi dei controlli */
+  --marca: var(--oro-400);                 /* sul panno l'azione principale è oro */
   --marca-premuto: #E0A12C;
   --su-marca: var(--inchiostro-900);
-  --attenzione-testo: var(--oro-400);      /* 5,4:1 sul panno (sul panno alto usare la pillola oro) */
+  --attenzione-testo: var(--oro-200);      /* testo d'oro: 6,6:1 sul panno, 4,5 sul panno alto (l'oro pieno è 4,4: solo fondi e testi grandi) */
   --ok: var(--salvia-300);
-  --errore: var(--vermiglio-200);          /* 5,8:1 sul panno */
-  --fuoco: var(--bianco);                  /* 10:1 sul panno, diverso dall'oro della selezione */
+  --errore: var(--vermiglio-200);          /* 4,8:1 sul panno */
+  --fuoco: var(--bianco);                  /* 8,2:1 sul panno, diverso dall'oro della selezione */
   --coppia-a: var(--oro-400);              /* coppia «oro»: pallino ● */
-  --coppia-b: var(--azzurro-300);          /* coppia «azzurra»: quadratino ■ (5,5:1) */
-  background-color: var(--sfondo); color: var(--testo);
+  --coppia-b: var(--azzurro-300);          /* coppia «azzurra»: quadratino ■ (4,9:1) */
 }
+/* i contenitori con una tovaglia propria si colorano da sé; la pagina ha il panno fisso di base.css */
+.su-tavolo, .tavolo-feste, .tavolo-legno { background-color: var(--sfondo); color: var(--testo); }
 
 /* ---------- 4. Giocatori (avatar con l'iniziale in inchiostro: ≥ 6,5:1) ---------- */
 :root {
@@ -77,18 +71,29 @@
   --giocatore-5: #C7A9F2; --giocatore-6: #F3A6C4; --giocatore-7: #6FD0CB; --giocatore-8: #E2CFA6;
 }
 
-/* ---------- 5. Tinte dei giochi (fascia e icona; testo crema sopra ≥ 4,5:1) ---------- */
+/* ---------- 5. Tinte dei giochi: le famiglie della §3.1 di 09 (blu, ocra, verde, rosso) e quelle di riserva ---------- */
 :root {
-  --gioco-verde: #2E7D4F; --gioco-ocra: #A06A0A; --gioco-blu: #2F5FA8; --gioco-rosso: #B8321F;
+  --gioco-verde: #2F8A4E; --gioco-ocra: #B07A12; --gioco-blu: #2456B8; --gioco-rosso: #C8362B;
   --gioco-viola: #6A4C9C; --gioco-petrolio: #1F7272; --gioco-arancio: #B4531B; --gioco-prugna: #7B3F61;
   --gioco-feste: #7E211B;
 }
 
 /* ---------- 6. Tipografia ---------- */
 :root {
-  --font-titoli: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  /* titoli, pulsanti, nomi dei giochi, numeri: Lilita One, un solo peso (400); testi: Atkinson Hyperlegible Next;
+     Bricolage Grotesque solo dentro le carte (indici: base.css lo rimette su .carta) */
+  --font-titoli: 'Lilita One', 'Trebuchet MS', sans-serif;
   --font-testi: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-numeri: var(--font-titoli);   /* punteggi e contatori: zero senza barra */
+  --font-numeri: var(--font-titoli);   /* punteggi e contatori */
+  --font-carte: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  /* misure della pelle (09 §3.2, telefono; sulla TV crescono con la radice) */
+  --fs-titolo: 2.125rem;          /* 34: titolo dello schermo */
+  --fs-titolo-piccolo: 1.625rem;  /* 26: titolo accanto al pulsante indietro */
+  --fs-pulsante: 1.4375rem;       /* 23: pulsante grande */
+  --fs-nome-gioco: 1.3125rem;     /* 21: nome del gioco nella scheda */
+  --fs-conta: 1.1875rem;          /* 19: numero nella pillola dei conti */
+  --fs-etichetta: .9375rem;       /* 15, 700: etichetta sotto un'icona */
+  --fs-stato: 1rem;               /* 16, 700: riga di stato */
   /* scala (telefono e computer con radice 16 px; tra parentesi la TV a 1920 con radice 30 px) */
   --fs-1: .8125rem;  /* 13 (24)  didascalie: mai informazioni di gioco */
   --fs-2: .9375rem;  /* 15 (28)  testo secondario, dati, etichette */
@@ -99,7 +104,8 @@
   --fs-7: 2.75rem;   /* 44 (83)  titolo della scheda, risultato */
   --fs-8: 4rem;      /* 64 (120) logo grande, codice del tavolo, numero della tombola */
   --interlinea-stretta: 1.1; --interlinea-titoli: 1.15; --interlinea-testo: 1.45;
-  --peso-testo: 400; --peso-forte: 700; --peso-titolo: 750; --peso-display: 800;  /* mai 900: i caratteri si fermano a 800 */
+  --peso-testo: 400; --peso-forte: 700;
+  --peso-titolo: 400; --peso-display: 400;  /* Lilita One ha un solo peso: niente grassetto finto (base.css) */
   --spaziatura-maiuscole: .06em;
 }
 html { font-size: 100%; }
@@ -107,11 +113,17 @@ html { font-size: 100%; }
 /* ---------- 7. Spazi (rem: crescono sulla TV) ---------- */
 :root {
   --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem; --sp-5: 1.5rem; --sp-6: 2rem; --sp-7: 3rem; --sp-8: 4rem;
-  --margine-pagina: 1rem;        /* telefono; 1.5rem tablet, 2rem computer (§4.6) */
+  /* scala della pelle (09 §3.3): 8 · 16 · 24 · 32 · 48. 16 tra le cose vicine, 24 tra gli elementi, 32-48 tra le sezioni */
+  --spazio-1: .5rem; --spazio-2: 1rem; --spazio-3: 1.5rem; --spazio-4: 2rem; --spazio-5: 3rem;
+  --margine-pagina: 1.25rem;     /* telefono 20 px (09 §3.3); 1.5rem tablet, 2rem computer */
   --larghezza-testo: 38rem;      /* righe di testo leggibili */
   --larghezza-contenuto: 75rem;  /* 1200 px sul computer */
-  --bersaglio: 2.75rem;          /* 44 px sul telefono; sulla TV 82 px (≥ 66 consigliati da tvOS) */
-  --bersaglio-grande: 3.5rem;    /* 56 px: azioni principali */
+  --bersaglio: 3rem;             /* 48 px sul telefono (09 §8); sulla TV cresce con la radice */
+  --bersaglio-grande: 3.5rem;    /* 56 px */
+  --pulsante-grande: 3.875rem;   /* 62 px: .bt (09 §3.4) */
+  --tondo: 3.5rem;               /* 56 px: .tondo con l'etichetta sotto */
+  --tondo-barra: 3rem;           /* 48 px: tondi della barra in alto */
+  --pedina: 3.625rem;            /* 58 px: avatar al tavolo */
   --area-tv-y: 5.2vh;            /* area sicura della TV (Android TV: 28 dp su 540) */
   --area-tv-x: 6vw;              /* (58 dp su 960) */
 }
@@ -122,6 +134,7 @@ html { font-size: 100%; }
   --r-2: .875rem;   /* 14: carte del catalogo, righe, pulsanti di scelta */
   --r-3: 1.375rem;  /* 22: pannelli, cassetto della mano, dialoghi */
   --r-pillola: 999px;
+  --r-bt: 1.25rem;  /* 20: .bt e schede dei giochi */
   --bordo-1: 1px; --bordo-2: max(2px, .125rem); --bordo-3: max(3px, .1875rem);
   --ombra-appoggio: 0 .25rem 0 rgba(29, 35, 32, .18);  /* la firma: oggetti appoggiati sulla tovaglia */
   --ombra-1: 0 .0625rem .125rem rgba(29, 35, 32, .10), 0 .125rem .5rem rgba(29, 35, 32, .08);
@@ -141,9 +154,12 @@ html { font-size: 100%; }
   --curva-entra: cubic-bezier(.5, 0, .75, 0);    /* parte e se ne va */
   --curva-scambia: cubic-bezier(.45, 0, .2, 1);  /* da un posto all'altro */
   --curva-molla: cubic-bezier(.3, 1.35, .6, 1);  /* la carta scelta si alza */
+  /* pelle (09 §6): pressione 90 ms, scelta 260 ms, pioggia 520 ms, una curva sola */
+  --dur-pressione: 90ms; --dur-scelta: 260ms; --dur-pioggia: 520ms;
+  --curva: cubic-bezier(.2, .8, .2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; }
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; --dur-pressione: 0ms; --dur-scelta: 0ms; --dur-pioggia: 0ms; }
 }
 
 /* ---------- 10. Livelli ---------- */

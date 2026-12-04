@@ -1,6 +1,6 @@
-/* Tavolata · basi comuni (identità «carta, panno e vermiglio», docs/gaming-hub/redesign/00-direzione-creativa.md §4).
-   I colori e le misure stanno in tokens.css: qui si usano solo i ruoli (--sfondo, --testo, --marca…), che valgono
-   sulla carta crema fuori dal gioco e sul panno al tavolo (body[data-pagina="telefono"|"tv"], .su-tavolo).
+/* Tavolata · basi comuni della pelle «Sul tavolo» (G9, docs/gaming-hub/redesign/09-pelle-sul-tavolo.md).
+   I colori e le misure stanno in tokens.css: qui si usano solo i ruoli (--sfondo, --testo, --marca…). Tutte le pagine
+   stanno sul panno (sfondo radiale fisso sulla radice); il crema resta per le carte e per i dialoghi chiari.
    La stagione delle feste NON cambia colori né ordine: solo decorazioni (bordo, stellina, nastrino, in menu.css).
    CSS per i browser delle TV (Chromium 94-108): niente CSS annidato, selettori nuovi, misure dei contenitori. */
 
@@ -15,13 +15,22 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-body { background: var(--sfondo); color: var(--testo); font: var(--peso-testo) 18px/var(--interlinea-testo) var(--font-testi); -webkit-text-size-adjust: 100%; }
+/* il panno: luce al centro, bordi scuri, fermo mentre la pagina scorre (09 §3.1). Il colore pieno sulla radice copre
+   lo spazio oltre la pagina (ed è il fondo che misurano i controlli del contrasto); la luce è un livello fisso dietro a
+   tutto (html::before, non background-attachment: fixed, che Safari su iPhone ignora). Il corpo resta trasparente. */
+html { background-color: var(--tavolo); color-scheme: dark; }
+html::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; background-image: var(--panno-luce); }
+body { background: transparent; color: var(--testo); font: var(--peso-testo) 18px/var(--interlinea-testo) var(--font-testi); -webkit-text-size-adjust: 100%;
+  font-synthesis: style; }
 body[data-pagina="menu"] { font-size: var(--fs-3); }
-h1, h2, h3 { font-family: var(--font-titoli); line-height: var(--interlinea-stretta); margin: 0 0 .4em; letter-spacing: -.01em; }
-h1 { font-size: 2.1rem; font-weight: var(--peso-display); } h2 { font-size: 1.35rem; font-weight: var(--peso-titolo); } h3 { font-size: 1rem; font-weight: var(--peso-forte); }
+/* titoli in Lilita One: un peso solo (400) e mai grassetto o corsivo finti */
+h1, h2, h3 { font-family: var(--font-titoli); font-weight: var(--peso-titolo); font-synthesis: none; line-height: var(--interlinea-stretta); margin: 0 0 .4em; letter-spacing: 0; }
+h1 { font-size: var(--fs-titolo); } h2 { font-size: 1.375rem; } h3 { font-size: 1.0625rem; }
+/* dentro le carte l'indice resta in Bricolage (09 §3.2) */
+.carta { --titoli: var(--font-carte); }
 p { margin: 0 0 .7em; }
 [hidden] { display: none !important; }
-.marchio { font: var(--peso-display) 1.25rem/1 var(--font-titoli); letter-spacing: -.02em; margin: 0 0 1rem; }
+.marchio { font: var(--peso-display) 1.375rem/1 var(--font-titoli); font-synthesis: none; letter-spacing: 0; margin: 0 0 1rem; }
 .ico { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.22em; }
 
 /* focus per superficie: azzurro scuro su carta, bianco sul panno (05 §6.1 P0-4) */
