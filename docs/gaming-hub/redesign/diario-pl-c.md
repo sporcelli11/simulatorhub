@@ -199,6 +199,43 @@ servizio) e i due ospiti.
   445 su 445 (11,4 s).
 - **Non verificato**: come PL-B mostra la frase (B5).
 
+### C9 · I livelli del computer: «bravo» contro «facile» (P1)
+
+- **File**: `test/games/livelli.test.mjs` (nuovo), questo diario. Nessun cambio ai computer (`bot.js`).
+- **Come**: 200 partite a due con seme fisso (`seedOf(i)`), posti alternati (nelle pari «bravo» siede al posto 0, nelle
+  dispari al posto 1), un generatore fisso per ogni computer, ognuno con la sua sola vista. Si conta la vittoria di
+  «bravo»; le partite pari contano come non vinte (scelta prudente). Tra una mano e l'altra il posto 0 ridà le carte.
+  Script di misura fuori dalle prove: `scratchpad/team/pl-c/livelli.mjs` e `livelli2.mjs` (qualunque coppia di livelli).
+- **Misure** (stessi semi della prova):
+
+  | Gioco | Partite | «bravo» vince | Pari | Tempo |
+  |---|---|---|---|---|
+  | Briscola (a 2) | 200 | 128 (64,0%) | 4 | 0,15 s |
+  | Scopa (a 2, a 11) | 200 | 153 (76,5%) | 0 | 0,6 s |
+  | Burraco (a 2, una mano sola) | 200 | 102 (51,0%) | 0 | 3,5 s |
+  | Burraco (a 2, una mano sola) | 600 | 321 (53,5%) | 0 | 9,7 s |
+  | Burraco (a 2, a 505) | 200 | 96 (48,0%); le prime 100: 39 | 0 | 4,3 s |
+  | Burraco, normale contro facile (una mano) | 400 | 213 (53,3%) | 1 | 8,3 s |
+  | Burraco, bravo contro normale (una mano) | 400 | 194 (48,5%) | 2 | 6,9 s |
+
+- **Prove**: Briscola e Scopa con il criterio del 55% su 200 partite (reggono con margine: 64% e 76,5%; il file intero
+  dura 1,0 s, quindi nessuna riduzione del numero di partite). Il Burraco è `test.todo` con le misure nel titolo: la
+  suite dice «todo 1» e non lo nasconde.
+- **Il Burraco non regge il criterio, e non l'ho truccato.** Perché, da quanto misurato e letto in `games/burraco/bot.js`:
+  - «bravo» e «normale» sono quasi lo stesso giocatore: l'unica differenza è che «bravo» scarta più volentieri le carte
+    che valgono molti punti (peso 0,25 invece di 0,08). Su 400 mani «bravo» contro «normale» vince il 48,5%: non si
+    distinguono.
+  - «facile» sbaglia di proposito, ma poco: 30% di scelte a caso tra pescare e raccogliere, 35% di scarti a caso (mai
+    una matta), 30% di calate rinviate quando valgono poco. Contro «normale» perde di poco (53,3% su 400 mani).
+  - Nel Burraco la fortuna della mano (carte, matte, pozzetti) pesa molto: lo scarto di 3-4 punti percentuali si vede
+    solo con centinaia di mani, e a 505 punti (poche mani per partita) sparisce nel rumore (48% su 200, 39% sulle prime
+    100).
+  - Per arrivare al 55% servirebbe cambiare il gioco dei computer: un «facile» che sbaglia di più, oppure un «bravo» che
+    gioca davvero meglio (per esempio che tiene conto delle carte uscite e dei pozzetti). È una scelta di prodotto (quanto
+    deve essere facile il facile), non una correzione: la lascio al supervisore.
+- **Non verificato**: i livelli a quattro giocatori (in coppia «bravo» e «facile» si mescolano) e lo Scopone, la
+  Scala 40, il Tressette, il Rubamazzo e il Sette e mezzo, che il criterio non chiede.
+
 ## Richieste agli altri pacchetti
 
 1. **PL-A (`main.js`, passo A8)**: con PL-C, `ciao` in fase `fine` riesce. Chi arriva a partita finita ha `st.me`
@@ -229,6 +266,12 @@ servizio) e i due ospiti.
    sé per il turno: «Lo scarto si prende solo…» (`scala-40/ui.js` riga 172), «Devi usare subito…» (riga 200), «Questa
    carta l’hai appena presa dagli scarti…», «Per chiudere serve almeno un burraco.» (`burraco/ui.js` righe 213-215).
    Le frasi che riguardano la scelta del momento (tre carte, un gioco non valido) restano dell'interfaccia.
+
+## Domande per il supervisore
+
+1. **Livelli del Burraco (C9)**: «bravo» non batte «facile» nel 55% (53,5% su 600 mani, 48% su 200 partite a 505).
+   Si accetta così, oppure si rendono i livelli più diversi (un «facile» che sbaglia di più, un «bravo» più forte)? Se
+   sì, in quale direzione: è una scelta di prodotto.
 
 ## Criteri di accettazione (§9.4)
 
