@@ -112,3 +112,24 @@ File: `apps/hub/src/tv-salotto.js`, `apps/hub/src/trasmissione.css`, `tools/e2e/
   quando la fase non è `partita` — fatto in `follow()`; (2) etichette come domande, `names`, `help`, `advanced`,
   `when` — lette da `regole.js` con valori di riserva; (3) il capotavola può cambiare — salotto e menu «⋯»
   (Interrompi) leggono `me.capo` a ogni stato (`aggiornaMenuTavolo` a ogni stato ricevuto).
+
+### 7 · A9 e A10: `design-check.mjs` e le correzioni P0 dell'hub
+
+File: `tools/e2e/design-check.mjs` (nuovo), `package.json` (`npm run e2e:design`), questo diario.
+
+- `design-check.mjs` usa `lib/misure.mjs` (non modificato): contrasto WCAG, testo ≥ 13 px sul telefono e ≥ 24 px
+  sulla TV, bersagli ≥ 44 × 44, trabocco orizzontale, testi sovrapposti. Pagine: inizio, categoria (Classici e
+  Natale), scheda, regole, contro il computer, entra, mazzo, come funziona, nome (chi apre e chi entra), salotto del
+  capotavola e dell'ospite, i fogli sopra il salotto (menu «⋯», regole, conferma dell'uscita: senza il controllo
+  delle sovrapposizioni, perché la libreria non sa che il foglio copre la pagina sotto), TV in attesa. Misure
+  360×640, 412×915, 1366×768, 1920×1080; orologio al 04/12/2026 e al 15/06/2026.
+- Scelta dichiarata: la TV in attesa si misura con le soglie della TV a 1920×1080 e con quelle del telefono a
+  1366×768 (il computer che fa da tavolo); alle misure di telefono la pagina della TV non si apre e non si misura.
+- A9, punto per punto: `#/entra` senza trabocco a 360 (`input` con `min-width: 0`, campo largo quanto il modulo);
+  focus per superficie (`--fuoco`: azzurro su carta e nei fogli, bianco sul panno); bersagli ≥ 44 px per `.tel-tv`,
+  `summary` (pannelli, «Altre regole», «Mostra il QR qui», «Cambia»), `.link`, «Tutti›», fonti; «Dai il via» spento
+  con il perché scritto sotto e collegato con `aria-describedby` («A Scopone si gioca in 4: ora siete 2. Aggiungi
+  il computer o aspetta gli altri.»).
+- Verifiche (dopo l'unione con PL-C): 108 pagine senza problemi, più i 24 fogli senza problemi. Screenshot guardati:
+  inizio a 360×640 e 1920×1080 (dicembre e giugno), scheda a 1920, entra a 360, salotto, menu «⋯», foglio delle
+  regole, conferma dell'uscita, partita in corso, aspetta di sederti, contro il computer, TV in attesa.
