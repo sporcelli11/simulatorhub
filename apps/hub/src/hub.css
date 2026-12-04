@@ -75,7 +75,7 @@ body[data-pagina="telefono"] .errore, .avviso-errore { background: var(--coppe);
 .mazzo-scelta small { font-weight: 500; font-size: .78rem; line-height: 1.25; color: var(--grigio); }
 .mazzo-scelta.attivo { outline: 4px solid var(--inchiostro); outline-offset: 2px; background: #FFF6DA; }
 .mazzo-carte { display: flex; --cw: 40px; margin-bottom: 4px; } .mazzo-carte .carta { box-shadow: none; margin: 0 -3px; } .mazzo-carte .carta:nth-child(1) { transform: rotate(-7deg); } .mazzo-carte .carta:nth-child(3) { transform: rotate(7deg); }
-.salotto .mazzi-box { margin: 6px 0; } .salotto .mazzi-box summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.salotto .mazzi-box { margin: 6px 0; } .salotto .mazzi-box summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 @media (min-width: 760px) { .mazzo-carte { --cw: 64px; } .scaffale .mazzi { max-width: 760px; } }
 .carta.dorso { background: var(--inchiostro); background-image: repeating-linear-gradient(45deg, rgba(255,197,61,.9) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(240,82,75,.8) 0 2px, transparent 2px 9px);
   border-color: var(--carta); box-shadow: inset 0 0 0 calc(var(--cw) * .06) var(--inchiostro), 0 calc(var(--cw) * .045) 0 rgba(0,0,0,.22); }

@@ -142,7 +142,7 @@ function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); els
 
 // ---------- menu (come in un gioco: inizia, scegli il mondo, scegli il gioco, scegli come giocare) ----------
 const WORLDS = [
-  { id: 'natale', name: 'Giochi di Natale', icon: 'stella', note: 'Le serate delle feste: tombola, sette e mezzo, mercante in rete.', has: (g) => g.cats[0] === 'feste' },
+  { id: 'natale', name: 'Giochi di Natale', icon: 'stella', note: 'Le serate delle feste: tombola, sette e mezzo, cucù, mercante in rete.', has: (g) => g.cats[0] === 'feste' },
   { id: 'classici', name: 'Classici', icon: 'carte', note: 'I giochi di carte di sempre, da giocare tutto l’anno.', has: (g) => g.cats[0] !== 'feste' },
 ];
 const worldOf = (g) => (WORLDS.find((w) => w.has(g)) || WORLDS[1]).id;
