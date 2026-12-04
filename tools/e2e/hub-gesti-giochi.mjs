@@ -34,6 +34,16 @@ const GIOCHI = {
   'sette-e-mezzo': { n: 3, gesto: (a) => a.type === 'carta', pulsante: (a) => `[data-act="${a.type === 'punta' ? `punta:${a.amount}` : a.type}"]`,
     evita: (a) => a.type === 'chiudi', aiuto: false },
   cucu: { n: 3, options: { vite: 3 }, gesto: (a) => ['tengo', 'scambio', 'mazzo'].includes(a.type) },
+  // Anna è il mercante: più di metà delle volte fa andare avanti la partita (lotti, aste, estrazioni, premi); se no
+  // sceglie a caso prima il tipo di mossa (vendere, ritirare, comprare, offrire) e poi la mossa
+  'mercante-in-rete': { n: 3, options: { premi: 3 }, insieme: true, gesto: (a) => a.type === 'vendi' || a.type === 'togli',
+    pulsante: (a) => `.tel [data-act="${a.type === 'lotto' ? `lotto:${a.n}` : a.type === 'offri' ? `offri:${a.amount}` : a.type === 'compra' ? `compra:${a.card}` : a.type}"]`,
+    scegli: (l, rnd) => {
+      const avanti = l.find((a) => ['lotto', 'aggiudica', 'ritira', 'estrai', 'scopri'].includes(a.type));
+      if (avanti && rnd() < 0.6) return avanti;
+      const tipi = [...new Set(l.map((a) => a.type))], t = tipi[Math.floor(rnd() * tipi.length)], di = l.filter((a) => a.type === t);
+      return di[Math.floor(rnd() * di.length)];
+    } },
 };
 const args = process.argv.slice(2);
 const so = args.indexOf('--solo');
@@ -62,6 +72,10 @@ const PIANI = {
     return rnd() < 0.5 ? { trascina: [{ sorgente: 'mazzo', su: 'mia' }], tocca: [{ act: 'mazzo' }] }
       : { trascina: [{ carta: mia, su: 'mazzo' }], tocca: [{ carta: mia }, { drop: 'mazzo' }] };
   },
+  // vendere: la carta sul banco (o toccata) e il prezzo tra i gettoni; ritirarla: dal banco in mano (o toccata)
+  'mercante-in-rete': (m) => (m.type === 'vendi'
+    ? { trascina: [{ carta: m.card, su: 'banco' }, { act: `vendi:${m.card}:${m.price}` }], tocca: [{ carta: m.card }, { act: `vendi:${m.card}:${m.price}` }] }
+    : { trascina: [{ sorgente: m.card, su: 'mano' }], tocca: [{ act: `togli:${m.card}` }] }),
 };
 /** Che cosa tocca un passo dei tocchi (stringa: la carta della mossa o un punto d'arrivo acceso, come in G2). */
 const toccato = (passo, m) => (typeof passo === 'string'
@@ -93,12 +107,14 @@ async function tavolo(game, { n, options = {} }){
   gs[0].ws.send(JSON.stringify({ t: 'via' }));
   const t0 = Date.now();
   while (!gs.every((g) => g.st?.table.phase === 'partita')){ if (Date.now() - t0 > 5000) throw new Error('la partita non parte'); await sleep(20); }
-  // gli altri giocano a caso appena tocca a loro
+  // gli altri giocano a caso appena tocca a loro (fermi mentre Anna sceglie e fa la sua mossa: T.pausa)
   const rnd = caso(7);
+  const T = { code, gs, pausa: false, chiudi(){ for (const g of gs){ clearTimeout(g.timer); try { g.ws.close(); } catch { /* */ } } } };
   for (const g of gs.slice(1)){
     g.dopo = () => {
       clearTimeout(g.timer);
       g.timer = setTimeout(() => {
+        if (T.pausa) return g.dopo();
         const tutte = (g.st?.table.phase === 'partita' && g.st.legal) || [];
         // niente «Chiudi la partita» (Sette e mezzo) se c'è altro da fare: la partita deve arrivare in fondo
         const l = tutte.some((a) => a.type !== 'chiudi') ? tutte.filter((a) => a.type !== 'chiudi') : tutte;
@@ -107,7 +123,7 @@ async function tavolo(game, { n, options = {} }){
     };
     g.dopo();
   }
-  return { code, gs, chiudi(){ for (const g of gs){ clearTimeout(g.timer); try { g.ws.close(); } catch { /* */ } } } };
+  return T;
 }
 
 async function telefono(T){
@@ -133,9 +149,9 @@ async function telefono(T){
 }
 
 /** Il centro di un elemento nello schermo (la mano può scorrere). */
-async function centro(p, sel){
+async function centro(p, sel, { scorri = true } = {}){
   const l = p.locator(sel).first();
-  await l.scrollIntoViewIfNeeded().catch(() => {});
+  if (scorri) await l.scrollIntoViewIfNeeded().catch(() => {});
   const b = await l.boundingBox();
   if (!b) throw new Error(`manca ${sel}`);
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
@@ -152,13 +168,15 @@ const linea = (a, b, n) => Array.from({ length: n }, (_, i) => ({ x: a.x + (b.x 
  *  invece di portarla, la lancia verso l'alto (vale il tavolo). Un'altra sorgente (passo.sorgente, data-trascina) si
  *  trascina in ogni direzione: parte già verso il punto d'arrivo. → il punto d'arrivo era acceso a metà gesto? */
 async function trascina(p, passo, su, { lancio = false } = {}){
+  // prima in vista il punto d'arrivo, poi la partenza (che nella mano che scorre può spostarlo): si misura dopo
+  if (!lancio) await centro(p, `[data-drop="${su}"]`);
   const a = await centro(p, partenzaDi(passo));
   if (lancio){
     await dito(p.cdp, [a, { x: a.x, y: a.y - 70 }, { x: a.x, y: a.y - 160 }, { x: a.x, y: a.y - 250 }], 0);
     p.lasciata = Date.now();
     return true;
   }
-  const b = await centro(p, `[data-drop="${su}"]`);
+  const b = await centro(p, `[data-drop="${su}"]`, { scorri: false });
   const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const su1 = passo.sorgente != null ? { x: a.x + (b.x - a.x) * 24 / d, y: a.y + (b.y - a.y) * 24 / d } : { x: a.x, y: a.y - 24 };
   let acceso = false;
@@ -181,6 +199,12 @@ async function dopoLasciata(p){
   if (resto > 0) await sleep(resto);
 }
 
+/** Aspetta che il tavolo stia fermo: nessuno stato nuovo per ms (al massimo 3 s). */
+async function calmo(g, ms = 120){
+  const t0 = Date.now();
+  for (let n = -1; n !== g.n && Date.now() - t0 < 3000;){ n = g.n; await sleep(ms); }
+}
+
 /** Aspetta finché cond(stato di Anna) è vera. */
 async function aspetta(g, cond, ms, cosa){
   const t0 = Date.now();
@@ -200,6 +224,13 @@ async function partita(game, modo){
   try {
     while (anna.st.table.phase === 'partita'){
       if (Date.now() - t0 > 600000) throw new Error('partita troppo lunga');
+      if (cfg.insieme){
+        // gli altri muovono insieme ad Anna (il Mercante): un attimo per loro, poi fermi finché Anna non ha fatto la sua
+        // mossa, così Anna sceglie sullo stato che il telefono mostra (un pulsante non cambia sotto il dito)
+        T.pausa = false; await sleep(150);
+        T.pausa = true; await calmo(anna);
+        if (anna.st.table.phase !== 'partita') break;
+      }
       const legal = anna.st.legal || [];
       const avanti = legal.find((a) => a.type === 'avanti');
       if (avanti){
@@ -222,7 +253,7 @@ async function partita(game, modo){
       const m = cfg.scegli?.(possibili, rnd) || possibili[Math.floor(rnd() * possibili.length)];
       const prima = p.mandate.length;
       // G3: lo stato di Anna prima della mossa (la mossa non toglie per forza una carta dalla mano)
-      const n0 = anna.n, st0 = anna.st;
+      const n0 = anna.n;
       if (!gesto(m)){
         await dopoLasciata(p);
         await p.locator(cfg.pulsante(m)).first().click({ timeout: 15000 });
@@ -266,11 +297,8 @@ async function partita(game, modo){
       // Playwright dà la notizia del messaggio mandato un attimo dopo: si aspetta che arrivi
       for (let k = 0; k < 400 && p.mandate.length === prima; k++) await sleep(20);
       // G3: si aspetta lo stato che il tavolo manda dopo la mossa (n0 è contato prima di farla: la notizia del messaggio
-      // mandato può arrivare dopo lo stato nuovo); dove gli altri muovono insieme ad Anna (il Mercante) anche che lo stato
-      // dica la mossa fatta
-      if (cfg.gesto && p.mandate.length > prima){
-        await aspetta(anna, (s) => anna.n > n0 && (!cfg.arrivata || s.table.phase !== 'partita' || cfg.arrivata(m, s, st0)), 8000, `${game} ${modo}: ${JSON.stringify(m)}`);
-      }
+      // mandato può arrivare dopo lo stato nuovo; gli altri, se muovono insieme ad Anna, sono fermi: T.pausa)
+      if (cfg.gesto && p.mandate.length > prima) await aspetta(anna, () => anna.n > n0, 8000, `${game} ${modo}: ${JSON.stringify(m)}`);
       const nuove = p.mandate.slice(prima);
       assert.ok(nuove.length === 1 && stessa(nuove[0], m), `${game} ${modo}: voluta ${JSON.stringify(m)}, mandata ${JSON.stringify(nuove)}`);
       if (gesto(m)) conti.mosse++;

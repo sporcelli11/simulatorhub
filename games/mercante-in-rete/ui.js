@@ -7,6 +7,10 @@
 // Le figure sono disegnate con un'emoji: PROVVISORIO (figure illustrate da fare, vedi figure.js).
 // Tocchi: data-play="<figura>" sceglie una propria carta da vendere; data-act="offri:6", "lotto:2",
 // "vendi:<figura>:<prezzo>", "togli:<figura>", "compra:<figura>", "aggiudica", "ritira", "estrai", "scopri".
+// Gesti (10 §4): durante l'estrazione sopra le tue carte c'è il banco (punto d'arrivo «banco»). Vendere: la carta si
+// trascina sul banco (o si tocca) e si sceglie il prezzo tra i gettoni; le carte in vendita stanno sul banco con il
+// cartellino e si ritirano trascinandole in mano (punto d'arrivo «mano», le tue carte) o toccandole. Niente pulsante
+// «Togli dalla vendita»; restano i gettoni (asta, lotti, prezzi, «Compra»).
 import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
@@ -31,6 +35,10 @@ export function figHTML(id, { tag = 'div', extra = '', attrs = '' } = {}){
 const backHTML = (extra = '') => `<div class="mr-fig mr-dorso ${extra}" aria-hidden="true"></div>`;
 const figs = (cards, extra = '') => cards.map((c) => figHTML(c, { extra })).join('');
 const names = (cards) => cards.map(nomeFigura).join(', ');
+// i punti d'arrivo dei gesti (gesti.js): il banco delle vendite e le tue carte
+export const BANCO = 'banco';
+export const MANO = 'mano';
+const mossaDi = (st, type, card) => (st.legal || []).find((a) => a.type === type && a.card === card) || null;
 /** Un numero di gettoni con l'icona (09 §2.3), senza parole. */
 const gett = (n) => `${icona('gettone')}${n}`;
 
@@ -169,32 +177,62 @@ export default {
             ${ok ? `<button class="btn mr-btn mr-btn-compra" type="button" data-act="compra:${o.card}" aria-label="Compra ${nomeFigura(o.card)} da ${who(st, o.seat)} per ${coinsText(o.price)}">${gett(o.price)}</button>` : `<span class="mr-caro" role="img" aria-label="${coinsText(o.price)}: non ti bastano">${gett(o.price)}</span>`}</div>`;
         }).join('')}</div>`;
       }
-      const mine = sel && v.hands[seat].includes(sel) ? sel : null;
-      const offer = mine ? v.offers.find((o) => o.card === mine) : null;
-      if (offer) sell = `<div class="mr-vendi"><button class="btn chiaro mr-btn" type="button" data-act="togli:${mine}" aria-label="Togli ${nomeFigura(mine)} dalla vendita">Togli dalla vendita</button></div>`;
-      else if (mine){
+      // la carta scelta per venderla (toccata, o lasciata sul banco): il prezzo si sceglie tra i gettoni
+      const mine = sel && v.hands[seat].includes(sel) && !v.offers.some((o) => o.card === sel) ? sel : null;
+      if (mine){
         const prices = legal.filter((a) => a.type === 'vendi' && a.card === mine);
         sell = `<div class="mr-vendi"><p>Vendi a</p><div class="mr-pulsanti" role="group" aria-label="Prezzo di ${nomeFigura(mine)}">${prices.map((a) => `<button class="btn mr-btn mr-btn-prezzo" type="button" data-act="vendi:${mine}:${a.price}" aria-label="Vendi a ${coinsText(a.price)}">${a.price}</button>`).join('')}</div></div>`;
       }
     }
 
-    const live = v.hands[seat].map((c) => {
-      const o = v.offers.find((x) => x.card === c);
+    // durante l'estrazione le carte in vendita stanno sul banco (si trascinano in mano o si toccano per ritirarle),
+    // le altre in mano (si trascinano sul banco o si toccano per venderle)
+    const onSale = (c) => v.offers.find((x) => x.card === c);
+    const live = v.hands[seat].filter((c) => !(trade && onSale(c))).map((c) => {
+      const o = onSale(c);
       const tag = o ? `<span class="mr-cartellino" role="img" aria-label="in vendita a ${coinsText(o.price)}">${gett(o.price)}</span>` : '';
       const inner = `${figHTML(c)}${tag}`;
-      return trade ? `<button class="mr-mia ${sel === c ? 'mr-scelta' : ''} ${o ? 'mr-vende' : ''}" type="button" data-play="${c}" aria-pressed="${sel === c}">${inner}</button>` : `<div class="mr-mia">${inner}</div>`;
+      return trade ? `<button class="mr-mia ${sel === c ? 'mr-scelta' : ''}" type="button" data-play="${c}" aria-pressed="${sel === c}">${inner}</button>` : `<div class="mr-mia">${inner}</div>`;
     }).join('');
+    const banco = trade && v.hands[seat].length ? `<div class="mr-banco" data-drop="${BANCO}"><span class="mr-banco-nome">In vendita</span>${v.hands[seat].filter(onSale).map((c) => {
+      const o = onSale(c), togli = mossaDi(st, 'togli', c);
+      const tag = `<span class="mr-cartellino">${gett(o.price)}</span>`;
+      return togli ? `<button class="mr-mia mr-vende" type="button" data-trascina="${c}" data-act="togli:${c}" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}: ritirala">${figHTML(c)}${tag}</button>`
+        : `<div class="mr-mia mr-vende" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}">${figHTML(c)}${tag}</div>`;
+    }).join('') || '<span class="mr-banco-vuoto" aria-hidden="true"></span>'}</div>` : '';
     const gone = v.lost[seat].map((c) => `<div class="mr-mia mr-persa" aria-label="${nomeFigura(c)}: persa">${figHTML(c)}</div>`).join('');
     const won = v.prizes.filter((p) => p.open && p.seat === seat).map((p) => `<div class="mr-mia mr-vinta" aria-label="${nomeFigura(p.card)}: premio">${figHTML(p.card)}<span class="mr-cartellino">+${p.amount}</span></div>`).join('');
-    const grid = live || gone || won ? `<div class="mr-mie">${won}${live}${gone}</div>` : '<p class="mr-piccolo">Nessuna carta</p>';
+    // le tue carte sono il punto d'arrivo di quelle che si ritirano dal banco
+    const grid = live || gone || won || banco ? `<div class="mr-mie"${banco ? ` data-drop="${MANO}"` : ''}>${won}${live}${gone}</div>` : '<p class="mr-piccolo">Nessuna carta</p>';
     return `${momento(hint, { turno: go })}${buttons}
-      <div class="mano-scorre">${sell}${market}${grid}</div>${azioni(btns)}`;
+      <div class="mano-scorre">${banco}${sell}${grid}${market}</div>${azioni(btns)}`;
   },
 
-  /** Tocco su una propria carta: la sceglie (o la lascia) per la vendita. Non manda mosse. */
+  /** La scelta resta solo su una carta che si può ancora vendere: messa in vendita (o comprata, o estratta) si lascia. */
+  keep(st, sel){
+    return typeof sel === 'string' && (st.legal || []).some((a) => a.type === 'vendi' && a.card === sel) ? sel : null;
+  },
+
+  /** Tocco su una propria carta: la sceglie (o la lascia) per la vendita, e il banco si accende. Non manda mosse. */
   tap(st, key, sel){
-    const mine = (st?.legal || []).some((a) => (a.type === 'vendi' || a.type === 'togli') && a.card === key);
+    const mine = (st?.legal || []).some((a) => a.type === 'vendi' && a.card === key);
     return { sel: mine && sel !== key ? key : null };
+  },
+
+  /** Gesti (10 §3): una carta da vendere va sul banco; una carta in vendita (dal banco) torna in mano. */
+  bersagli(st, carte){
+    if (carte.length !== 1) return [];
+    if (mossaDi(st, 'togli', carte[0])) return [MANO];
+    return (st.legal || []).some((a) => a.type === 'vendi' && a.card === carte[0]) ? [BANCO] : [];
+  },
+
+  /** Sul banco: la carta resta scelta e compaiono i prezzi ({ sel }); in mano dal banco: la ritira. Altrove torna. */
+  lascia(st, carte, chiave){
+    if (carte.length !== 1) return null;
+    const c = carte[0];
+    if (chiave === MANO){ const m = mossaDi(st, 'togli', c); return m ? { action: m, sel: null } : null; }
+    if (chiave === BANCO && (st.legal || []).some((a) => a.type === 'vendi' && a.card === c)) return { sel: c };
+    return null;
   },
 
   /** Nome dell'azione (data-act) → mossa, solo se in questo momento è valida. */

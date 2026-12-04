@@ -15,6 +15,8 @@ import briscola from '../../games/briscola/ui.js';
 import tressette from '../../games/tressette/ui.js';
 import setteEMezzo from '../../games/sette-e-mezzo/ui.js';
 import cucu from '../../games/cucu/ui.js';
+import mercante from '../../games/mercante-in-rete/ui.js';
+import { PRICES } from '../../games/mercante-in-rete/rules.js';
 
 const SEME = '0123456789abcdef0123456789abcdef';
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
@@ -288,7 +290,7 @@ function partitaG3(id, ui, { seats, options = {}, seme = 1, gesto, piano, vietat
 }
 
 test('i giochi di G3 hanno i gesti (bersagli e lascia)', () => {
-  for (const ui of [setteEMezzo, cucu]) assert.ok(conGesti(ui));
+  for (const ui of [setteEMezzo, cucu, mercante]) assert.ok(conGesti(ui));
 });
 
 test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato; niente pulsante «Carta»', () => {
@@ -354,3 +356,38 @@ test('cucù: la carta sul posto del vicino scambia, un tocco la alza e il second
   assert.match(cucu.table(st0), /class="cu-giocatori"><div class="cu-posto[^"]*" data-drop="posto:1"/);
 });
 
+test('mercante in rete: la carta sul banco e il prezzo in gettoni per venderla, dal banco in mano per ritirarla', () => {
+  const piano = (a) => (a.type === 'vendi'
+    ? { trascina: [{ trascina: a.card, su: 'banco' }, { act: `vendi:${a.card}:${a.price}` }], tocca: [{ carta: a.card }, { act: `vendi:${a.card}:${a.price}` }] }
+    : { trascina: [{ trascina: a.card, su: 'mano' }], tocca: [{ act: `togli:${a.card}` }] });
+  // ogni carta da vendere con il prezzo più basso e il più alto (gli altri prezzi sono gli stessi pulsanti); il mercante
+  // fa andare avanti la partita quasi una volta su due (estrae, scopre, chiude l'asta), come nelle prove del gioco
+  const PREZZI = new Set([PRICES[0], PRICES[PRICES.length - 1]]);
+  const SERVIZIO = ['lotto', 'aggiudica', 'ritira', 'estrai', 'scopri'];
+  const scegli = (m, rnd) => {
+    const go = m.legal(0).find((a) => SERVIZIO.includes(a.type));
+    return go && rnd() < 0.45 ? { seat: 0, action: go } : null;
+  };
+  const t0 = Date.now();
+  for (const seats of [3, 5]){
+    const r = partitaG3('mercante-in-rete', mercante, { seats, options: { premi: 3 }, seme: seats, scegli, piano, vietati: [/Togli dalla vendita/],
+      gesto: (a) => (a.type === 'vendi' && PREZZI.has(a.price)) || a.type === 'togli' });
+    assert.ok(r.stati > 10 && r.trascinate === r.mosse, JSON.stringify(r));
+  }
+  assert.ok(Date.now() - t0 < 60000, `troppo lenta: ${Date.now() - t0} ms`);
+  // messa in vendita, la carta non resta scelta (keep): un tocco sulle tue carte poi non la ritirerebbe per sbaglio
+  const m = createMatch(GAMES['mercante-in-rete'].rules, { seats: 3, options: { premi: 3 }, seed: SEME });
+  const members = [0, 1, 2].map((seat) => ({ seat, name: NOMI[seat] }));
+  const stOf = (seat) => ({ table: { phase: 'partita', members }, me: { seat }, view: m.view(seat), legal: m.legal(seat), status: m.status() });
+  for (let k = 0; k < 200 && !m.legal(1).some((a) => a.type === 'vendi'); k++) m.act(0, m.legal(0).find((a) => SERVIZIO.includes(a.type)));
+  const v = m.legal(1).find((a) => a.type === 'vendi');
+  assert.ok(v, 'si arriva all\'estrazione');
+  assert.deepEqual(mercante.lascia(stOf(1), [v.card], 'banco', null), { sel: v.card }, 'sul banco: si sceglie il prezzo');
+  assert.ok(mercante.hand(stOf(1), v.card).includes(`data-act="vendi:${v.card}:${v.price}"`));
+  m.act(1, v);
+  assert.equal(mercante.keep(stOf(1), v.card), null);
+  assert.deepEqual(mercante.bersagli(stOf(1), [v.card]), ['mano']);
+  assert.match(mercante.hand(stOf(1), null), new RegExp(`data-trascina="${v.card}" data-act="togli:${v.card}"`));
+  assert.deepEqual(mercante.lascia(stOf(1), [v.card], 'mano', null), { action: { type: 'togli', card: v.card }, sel: null });
+  assert.equal(mercante.lascia(stOf(1), [v.card], 'banco', null), null, 'già sul banco');
+});

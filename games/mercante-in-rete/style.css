@@ -179,6 +179,18 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 .mr-mia.mr-persa::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; border-top: 4px solid var(--errore); transform: rotate(-35deg); }
 .mr-mia.mr-vinta .mr-fig { outline: 4px solid var(--oro-400); outline-offset: 2px; }
 @media (min-width: 520px) { .mr-mie { --fw: 96px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } }
+/* il banco delle vendite (10 §4), sopra le tue carte: le tue carte in vendita con il cartellino (si trascinano in mano
+   o si toccano per ritirarle); vuoto, un posto tratteggiato. Si accende quando ci si porta una carta (gesti.css): il
+   margine attorno lascia vedere l'anello, che lo scorrimento della mano taglierebbe; quello delle tue carte sta dentro */
+.mr-banco { --fw: min(12vw, 52px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px var(--spazio-1);
+  margin: 10px 10px var(--spazio-1); padding: 6px 8px 8px; border: 2px dashed var(--linea-forte); border-radius: var(--r-3); }
+.mr-banco-nome { flex: 0 0 100%; text-align: center; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+.mr-banco-vuoto { display: block; width: var(--fw); height: calc(var(--fw) * 1.35); border: 2px dashed var(--linea-forte); border-radius: calc(var(--fw) * .12); }
+.mr-banco .mr-mia { cursor: pointer; }
+.mr-banco.acceso { outline-offset: 2px; }
+.mr-banco.acceso.sotto { outline-offset: 5px; }
+.mr-mie.acceso { outline-offset: -3px; }
+.mr-mie.acceso.sotto { outline-offset: -5px; }
 
 /* ---- fine ---- */
 .mr-fine-capo { margin: 0; font: 400 var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
