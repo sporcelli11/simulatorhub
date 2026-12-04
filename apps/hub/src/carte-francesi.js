@@ -75,11 +75,11 @@ function faccia(s, r){
 }
 
 // jolly: un giullare con il berretto a due punte e i sonagli; il primo colorato, il secondo in nero
-const jollyLettere = (c) => `<g ${FONT} font-size="10.4" fill="${c}">${[...'JOLLY'].map((l, i) => `<text x="10" y="${16 + i * 10.4}">${l}</text>`).join('')}</g>`;
+const jollyLettere = (c) => `<g ${FONT} font-size="9.6" fill="${c}">${[...'JOLLY'].map((l, i) => `<text x="10" y="${15 + i * 9.6}">${l}</text>`).join('')}</g>`;
 function jolly(c1, c2){
   const lettere = jollyLettere(c1);
   return `${lettere}<g transform="rotate(180 50 80)">${lettere}</g>
-  <g ${st} transform="translate(0 6)">
+  <g ${st} transform="matrix(.86 0 0 .86 7 17)">
     ${p('M26 140L30 104C34 94 42 90 50 90C58 90 66 94 70 104L74 140Z', c1)}${p('M50 90C58 90 66 94 70 104L74 140H50Z', c2)}
     ${p('M32 92C38 100 62 100 68 92L72 98C64 108 36 108 28 98Z', W)}${ln('M34 98l4 4M42 101l2 4M50 102v4M58 101l-2 4M66 98l-4 4', 1)}
     <ellipse cx="50" cy="76" rx="11" ry="13" fill="${P}"/>${ln('M44.6 73.4q2-1.6 4 0M51.4 73.4q2-1.6 4 0M50 75l-1.4 5h2.6M44 82q6 6 12 0', 1.2)}
