@@ -509,3 +509,99 @@ Non verificato:
 - Chromecast vero.
 - La pioggia vista a occhio: le schermate non mostrano il movimento. Sono misurati solo il numero dei pallini e i
   tempi.
+
+## 04/12 · G1: il livello dei gesti sulle carte (10 §2-§3, §5.1)
+
+Unita prima la base (7e2aaad, G11 e doc 10) in `redesign/pl-a`: merge 5fc3a35. Niente in `games/*`.
+
+- **`apps/hub/src/gesti.js`**: il contratto di 10 §3 (`data-drop`, `ui.bersagli`, `ui.lascia`) più tre aggiunte
+  facoltative, scritte in testa al file:
+  - `ui.alzate(sel)` per i giochi con una scelta fatta in un altro modo (di base: stringa, array, `{ carte }`,
+    `{ cards }`);
+  - `data-trascina="<chiave>"` per le sorgenti che non sono carte della mano (il mazzo, gli scarti di G3). Si
+    trascinano in ogni verso, oppure solo in su con `data-direzione="su"`;
+  - la chiave `tavolo` è il tavolo: il lancio verso l'alto vale come lasciare la carta lì.
+- **Come si comporta**:
+  - Pointer Events e `setPointerCapture` sulla radice.
+  - Parte dopo 8 px, solo se il movimento è più in su che di lato (entro 45°). Di lato la mano scorre
+    (`touch-action: pan-x` sulle carte, solo nei giochi con i gesti: `body[data-gesti]`).
+  - La copia della carta (più carte a ventaglio) sta in uno strato fisso e si muove solo con `transform`, un
+    aggiornamento per `requestAnimationFrame`. I rettangoli dei punti d'arrivo si leggono una volta, alla partenza.
+  - I punti d'arrivo validi prendono l'anello oro. Quello sotto il dito allarga l'anello (5 px a 8 di distanza),
+    e sopra una carta in tavola la copia si stringe alla sua misura, così l'anello si vede.
+  - Lasciata su un punto valido, la mossa parte per la stessa strada del tocco (`esegui()` in `main.js`). La copia
+    resta ferma finché la carta non lascia la mano, poi `motion.js` la fa partire da lì.
+  - Lasciata altrove, torna in mano in 260 ms. Se il tavolo rifiuta, o non risponde entro 4 s, torna anche lei.
+  - Gli stati che arrivano a metà gesto restano in coda (`step()` e `render()` aspettano) e al rilascio vale il più
+    recente.
+  - Il clic che il browser manda dopo un trascinamento non vale.
+  - I punti d'arrivo accesi che non sono pulsanti prendono `tabindex`, `role="button"`, Invio e Spazio.
+- **Scelte mie, da guardare**:
+  1. Una carta che non va da nessuna parte (`bersagli` vuoto, per esempio non è il tuo turno) non si stacca: il
+     tocco dice perché, come oggi.
+  2. Lancio: almeno 1 px/ms, più in su che di lato, salito almeno 40 px. Un dito fermo più di 50 ms prima di
+     alzarsi non lancia (come Android).
+  3. «Si ingrandisce un poco» (10 §2) è fatto con l'anello e la copia che si adatta, non con `scale` sul punto
+     d'arrivo, che cancellerebbe le trasformazioni dei giochi.
+  4. Con `prefers-reduced-motion` la mano disegnata resta ferma sulla carta per 2,4 s, con il punto d'arrivo
+     acceso. Il ritorno e il volo non si animano.
+- **`motion.js`**: un'aggiunta, `partenza(k, rect)`. `snapshot()` la usa al posto del posto in mano finché gesti.js
+  non la toglie; il resto del file non cambia.
+- **`main.js`**:
+  - il tocco e il trascinamento passano da `esegui()`;
+  - `gesti.tocco()` sta prima di `data-play` e `gesti.errore()` in `onError`;
+  - `gesti.azzera()` a ogni cambio di pagina;
+  - `ui()` vale solo sul telefono seduto in partita. Un gioco senza `bersagli`/`lascia` resta al tocco: oggi sono
+    tutti così.
+- **`gesti.css`** (in `hub.css`, ultimo): niente regole vietate per le TV. È aggiunto alla prova del CSS delle TV.
+- **Mano disegnata**: una carta con una mano (SVG disegnato qui) va dalla prima carta giocabile al punto d'arrivo
+  (il tavolo se c'è), 1,8 s, una volta sola (`tavolata.aiuto.trascina`; anche il primo trascinamento riuscito la
+  spegne). Senza testo. Parte 700 ms dopo che serve, così non si sovrappone alla distribuzione.
+- Parole: nessun testo nuovo (0 parole in più su ogni schermata).
+
+Prove:
+- `test/hub/gesti.test.mjs` (11 prove della logica pura): soglia, direzione, bersaglio sotto il dito (il più
+  piccolo che contiene il punto, poi il più vicino entro 16 px), velocità sugli ultimi 100 ms, lancio, carte alzate,
+  ventaglio, misura sopra un bersaglio, gioco senza gesti, la partenza imposta in `motion.js`.
+- `tools/e2e/hub-gesti.mjs` (in `npm run e2e:hub` e `npm run e2e:gesti`): gioco finto in `tools/e2e/gesti/`,
+  collegato ai gesti come `main.js`, costruito con vite in una cartella temporanea e servito con `page.route`
+  (niente server). Tocchi veri con CDP (touch-action e scorrimento come su un telefono). Prova:
+  - la mano disegnata una volta;
+  - la mano che scorre di lato (332 px) senza far partire niente;
+  - un tocco che gioca;
+  - tocco che alza e tocco sul punto acceso;
+  - trascinare su una carta in tavola (anello `sotto`, la copia stretta);
+  - due carte a ventaglio;
+  - la partenza da dove il dito lascia la carta: scarto 0,0 px dalla copia;
+  - il ritorno;
+  - il lancio, e lo stesso tragitto lento che non lo è;
+  - l'aggiornamento a metà gesto (la pagina non cambia, al rilascio la carta torna);
+  - il tavolo che rifiuta;
+  - Invio sul tavolo acceso;
+  - lo stesso gioco senza `bersagli`/`lascia`, solo al tocco;
+  - meno movimento;
+  - 123 quadri con la CPU 4 volte più lenta: mediana 16,7 ms, 95° 16,8 ms, 1 oltre 25 ms. È Chromium senza
+    schermo: misura il ritmo dei quadri, non il disegno di un telefono vero.
+- `npm test`: 492 prove, 491 verdi, 1 da fare.
+- Build ok.
+- hub-tavolo, hub-trasmissione, hub-tocchi e hub-giochi verdi (11 giochi, tutti al solo tocco con il gancio nuovo).
+
+Schermate guardate (cartella `team/pl-a/gesti/` dello scratchpad):
+- la mano disegnata a metà, e ferma con meno movimento;
+- due carte in volo a ventaglio;
+- la carta alzata con i due punti d'arrivo accesi e quello spento;
+- la copia stretta sopra il 6 di denari con l'anello allargato.
+
+Da dire a PL-B per G3 (non tocca G2):
+- `.mano` di `partita.css` è centrata. Con più carte di quante ne stanno, le prime escono a sinistra e non si
+  raggiungono: nel gioco finto è servito `justify-content: flex-start`.
+- `.mano-scorre` scorre in verticale. Con i gesti accesi (`pan-x` sulle carte) una mano lunga non scorre in verticale
+  partendo da una carta. Per Burraco e Scala 40 10 §2 vuole la mano che scorre di lato.
+
+Non verificato:
+- iPhone, DA VERIFICARE SU IPHONE: Safari, lo scorrimento della pagina durante il trascinamento, `touch-action:
+  pan-x` e il tocco lungo.
+- Android vero e la vibrazione.
+- Il telecomando della TV (Invio sui punti d'arrivo è provato solo con la tastiera).
+- Velocità e soglia del lancio con dita vere.
+- I giochi veri: nessuno ha ancora `bersagli`/`lascia` (G2).

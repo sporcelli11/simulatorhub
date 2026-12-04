@@ -2,7 +2,8 @@
    tokens: colori, caratteri, misure del design system v2 (primo) · base: nomi vecchi dei colori per i giochi,
    caratteri, campi · menu: le schermate fuori dal tavolo (inizio = catalogo, scheda, regole, computer) ·
    salotto: nome e salotto sul telefono · partita: telefono in partita (e briscola, tombola) · tv: la pagina del tavolo ·
-   trasmissione: pulsanti e stato «in onda» · componenti: i componenti comuni v2 (ultimi).
+   trasmissione: pulsanti e stato «in onda» · componenti: i componenti comuni v2 · gesti: le carte che si
+   trascinano e i punti d'arrivo accesi (10, ultimi).
    Vite li unisce in un solo file nella build. Le carte e i mazzi stanno in cards.css, importato da main.js. */
 @import './tokens.css';
 @import './base.css';
@@ -12,3 +13,4 @@
 @import './tv.css';
 @import './trasmissione.css';
 @import './componenti.css';
+@import './gesti.css';

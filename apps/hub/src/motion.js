@@ -84,6 +84,13 @@ const MAZZO = '.mazzo-tavolo, .bt-mazzo, .sc-mazzo, .rm-mazzo, .s4-mazzo';
 const centro = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 const rettangolo = (root, sel) => { const r = root.querySelector(sel)?.getBoundingClientRect(); return r && r.width ? r : null; };
 
+
+// Partenze imposte (10 §2, gesti.js): la carta lasciata dal dito su un punto d'arrivo vola al suo posto partendo da
+// dove l'ha lasciata il dito, non dal posto che aveva in mano. Valgono per ogni snapshot finché chi le ha messe non le
+// toglie (gesti.js le toglie quando la carta ha lasciato la mano, o quando torna in mano).
+const partenze = new Map();
+/** La carta k parte da r ({ left, top, width, height }, coordinate dello schermo); r null toglie la partenza. */
+export function partenza(k, r){ if (r) partenze.set(k, r); else partenze.delete(k); }
 /** Dove stanno adesso le carte (per identità), chi doveva giocare, chi prende e che cosa dice il momento. */
 export function snapshot(root){
   const at = new Map();
@@ -96,6 +103,8 @@ export function snapshot(root){
   at.prende = rettangolo(root, '.prende');   // M2: le carte prese vanno da chi prende
   const m = root.querySelector('.momento');
   at.momento = m ? { testo: m.textContent.trim(), tocca: m.classList.contains('tocca') } : null;
+  // partenza imposta dal dito (gesti.js): cambia solo da dove parte, la carta resta quella di prima (el, mano)
+  for (const [k, r] of partenze){ const o = at.get(k); at.set(k, { r, el: o?.el, mano: o ? o.mano : true }); }
   return at;
 }
 

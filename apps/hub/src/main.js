@@ -36,6 +36,7 @@ import { connectTable, createTableOnline, savedName, saveName } from './net.js';
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
 import { pioggia } from './pioggia.js';
+import { installaGesti } from './gesti.js';
 import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML } from './partita.js';
@@ -63,6 +64,23 @@ let nomeRifiutato = false;  // il saluto con il nome ricordato non è passato (t
 let aprendo = false;        // un tavolo si sta aprendo (niente doppio tocco)
 let helloKey = null;        // fase del tavolo in cui ci si è già presentati (chi arriva tardi si ripresenta da solo)
 let lastPhase = null;
+let rinviato = false;       // un disegno chiesto durante un trascinamento: si fa quando il dito si alza
+// i gesti sulle carte (10, gesti.js): prima di ogni disegno, perché render() e step() li chiedono
+const gesti = installaGesti({
+  radice: app,
+  // solo sul telefono seduto in partita; i giochi senza bersagli/lascia restano al solo tocco
+  ui: () => (route().page === 'telefono' && shown?.view && shown.me?.seat != null && shown.table.phase === 'partita' ? UI[shown.table.game] : null),
+  stato: () => shown,
+  ultimo: () => (queue.length ? queue[queue.length - 1].state : shown),
+  sel: () => sel,
+  esegui,
+  // a gesto finito: prima gli stati arrivati nel frattempo, altrimenti un disegno (riaccende i punti d'arrivo)
+  riprendi: () => {
+    rinviato = false;
+    if (queue.length && !timer) return step();
+    render();
+  },
+});
 
 // ---------- percorso ----------
 const route = () => {
@@ -130,6 +148,7 @@ function enqueue(st){
 }
 function step(){
   timer = null;
+  if (gesti.occupato()) return;   // a metà trascinamento la mano non cambia: gli stati aspettano in coda (10 §2)
   const f = queue.shift(); if (!f) return;
   shown = f.state;
   // la scelta sopravvive all'aggiornamento solo se ha ancora senso; i giochi che scelgono più carte decidono da sé (keep)
@@ -177,6 +196,7 @@ function enter(r){
   if (conn && aperto && r.page === 'menu' && !leaving && tavoloVuoto(shown)) chiudiVuoto(aperto);
   aperto = r.page === 'telefono' ? r.code : null;
   nomeRifiutato = false;
+  gesti.azzera();
   conn?.close(); conn = null; shown = null; queue = []; clearTimeout(timer); timer = null; sel = null; link = 'ok'; lastError = '';
   helloKey = null; lastPhase = null;
   if (leaving && leaving !== r.code) leaving = null;
@@ -204,6 +224,7 @@ function enter(r){
       if (e.code === 'iniziata' && !shown?.me) return;
       // il nome ricordato non basta (tavolo pieno, nome vuoto): si mostra il modulo del nome con l'errore
       if (['pieno', 'nome', 'chiave'].includes(e.code) && !shown?.me) nomeRifiutato = true;
+      gesti.errore();   // una carta lasciata dal dito che aspettava il tavolo torna in mano
       lastError = e.msg || 'Non si può fare adesso.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500);
     },
     onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
@@ -216,6 +237,11 @@ const linkBar = () => (link === 'attesa' ? '<p class="avviso avviso-rete" role="
 const errBar = () => (lastError ? `<p class="avviso errore avviso-errore" role="alert">${lastError.replace(/[<>&]/g, '')}</p>` : '');
 
 function render(){
+  if (gesti.occupato()){ rinviato = true; return; }
+  disegna();
+  gesti.dopoDisegno();
+}
+function disegna(){
   const r = route();
   if (r.page === 'menu') return;
   if (link === 'assente') return paint('assente', goneHTML(r.code));
@@ -294,15 +320,19 @@ function avviso(testo){
   clearTimeout(t._timer); t._timer = setTimeout(() => { t.hidden = true; }, 4000);
 }
 
+// ---------- gesti sulle carte (10, gesti.js) ----------
+/** La strada di ogni mossa sulle carte, toccata o trascinata: { action?, sel } → la mossa al tavolo, la scelta, il disegno. */
+function esegui(res){
+  sel = res.sel;
+  if (res.action){ conn.send({ t: 'mossa', action: res.action }); navigator.vibrate?.(15); }
+  render();
+}
+
 // ---------- eventi ----------
 document.addEventListener('click', (e) => {
+  if (shown && gesti.tocco(e)) return;   // tocco su un punto d'arrivo acceso con le carte alzate
   const pl = e.target.closest('[data-play]');
-  if (pl && shown && app.contains(pl)){
-    const res = UI[shown.table.game].tap(shown, pl.dataset.play, sel);
-    sel = res.sel;
-    if (res.action){ conn.send({ t: 'mossa', action: res.action }); navigator.vibrate?.(15); }
-    return render();
-  }
+  if (pl && shown && app.contains(pl)) return esegui(UI[shown.table.game].tap(shown, pl.dataset.play, sel));
   const mz = e.target.closest('[data-mazzo]');
   if (mz){ setDeck(mz.dataset.mazzo); return refresh(); }
   const ix = e.target.closest('[data-indici]');
