@@ -271,3 +271,8 @@ fuori dal repository (il repository è pubblico).
   `test/hub/carte.test.mjs`, documento `redesign/06-mazzo-tradizionale.md`. 421 prove verdi, e2e 11/11.
 - Passo 8: `redesign/01b-benchmark-mondo.md` (agente 1, parte B): cardgames.io, World of Card Games, CardzMania,
   Trickster, Solitaired (+ PlayingCards.io), riferimenti telefono + TV AirConsole e Jackbox; 9 prove su 6 giochi.
+- Passo 9: `redesign/00-direzione-creativa.md` (agente 5, supervisore): matrice unica 10 piattaforme × 10 dimensioni,
+  41 conflitti tra i rapporti risolti con la loro evidenza, identità «carta, panno e vermiglio» (Classici sempre prima,
+  Natale solo decorazione), mappa e percorsi approvati, guscio della partita, default delle regole, tre pacchetti di
+  lavoro paralleli (PL-A hub, PL-B partita, PL-C regole e tavolo) con contratti fissi, mappa dei file, criteri di
+  accettazione e lista di controllo finale. Tre decisioni restano all'utente (§11.2). Nessun codice cambiato.
