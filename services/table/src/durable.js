@@ -26,7 +26,8 @@ export class Table {
   broadcast(){
     const all = this.sockets();
     const online = new Set(all.map((c) => c.att.id).filter(Boolean));
-    for (const c of all){ try { c.ws.send(JSON.stringify(stateFor(this.table, c.att, { games: GAMES, online }))); } catch { /* collegamento caduto */ } }
+    const tvs = all.filter((c) => c.att.role === 'tv').length;
+    for (const c of all){ try { c.ws.send(JSON.stringify(stateFor(this.table, c.att, { games: GAMES, online, tvs }))); } catch { /* collegamento caduto */ } }
   }
   async fetch(request){
     const url = new URL(request.url);
@@ -45,7 +46,8 @@ export class Table {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ role });
-    server.send(JSON.stringify(stateFor(this.table, { role }, { games: GAMES, online: new Set(live.map((c) => c.att.id).filter(Boolean)) })));
+    if (role === 'tv') this.broadcast();   // i telefoni sanno subito che la TV c'è (table.tv)
+    else server.send(JSON.stringify(stateFor(this.table, { role }, { games: GAMES, online: new Set(live.map((c) => c.att.id).filter(Boolean)), tvs: live.filter((c) => c.att.role === 'tv').length })));
     return new Response(null, { status: 101, webSocket: client });
   }
   async webSocketMessage(ws, message){

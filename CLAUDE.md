@@ -44,6 +44,10 @@ unisce, non se ne importa codice**.
   dell'utente · L4 iPhone (nessun dispositivo: «DA VERIFICARE SU IPHONE») · L5 altre persone. Nulla è «validato»
   perché funziona in sviluppo.
 - Non fingere: ciò che non è stato provato si scrive come non verificato.
+- **Decisioni dell'utente: sempre in forma visiva** (richiesta del 04/12/2026). Quando l'utente deve scegliere, gli si
+  mostra che cosa cambia: schermate vere di Tavolata per ogni opzione (o un disegno chiaramente marcato come tale se
+  l'opzione non esiste ancora), esempi delle altre piattaforme, pro e contro brevi, la proposta. In una pagina privata
+  (artifact), mai solo a parole.
 
 ## Come si aggiunge un gioco
 

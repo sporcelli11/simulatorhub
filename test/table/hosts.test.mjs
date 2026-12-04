@@ -189,3 +189,41 @@ test('Worker: /api/tavoli crea un tavolo solo dalle pagine del sito', async () =
   assert.equal((await worker.fetch(new Request('https://sito.example/api/tavoli', { method: 'POST', headers: { Origin: 'https://altro.example' } }), env)).status, 403);
   assert.equal((await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDE/ws', { headers: { Origin: 'https://sito.example' } }), env)).status, 426);
 });
+
+test('server di sviluppo: table.tv dice ai telefoni quante TV sono collegate, anche quando una si scollega', async () => {
+  const srv = await startDevServer({ port: 0 });
+  try {
+    const { code } = await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json();
+    const wsUrl = `${srv.url.replace('http', 'ws')}/api/tavoli/${code}/ws`;
+    const a = client(`${wsUrl}?role=p`, srv.url); await a.open();
+    a.send({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) });
+    assert.equal((await a.until((m) => m.me?.name === 'Anna')).table.tv, 0);
+    const tv = client(`${wsUrl}?role=tv`, srv.url); await tv.open();
+    assert.equal((await a.until((m) => m.table?.tv === 1)).table.tv, 1, 'il telefono lo sa senza fare nulla');
+    assert.equal((await tv.until((m) => m.t === 'stato')).table.tv, 1);
+    tv.ws.close();
+    assert.equal((await a.until((m) => m.table?.tv === 0 && a.got.some((x) => x.table?.tv === 1))).table.tv, 0);
+    a.ws.terminate();
+  } finally { await srv.close(); }
+});
+
+test('Durable Object Table: table.tv conta le TV collegate', async () => {
+  const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response;
+  globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
+  globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
+  try {
+    const ctx = fakeCtx();
+    const obj = new Table(ctx, {});
+    await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' });
+    const [phone] = ctx.sockets;
+    assert.equal(phone.last().table.tv, 0);
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv' });
+    const tv = ctx.sockets[1];
+    assert.equal(phone.last().table.tv, 1, 'il telefono riceve lo stato quando arriva la TV');
+    assert.equal(tv.last().table.tv, 1);
+    tv.closed = { code: 1001 };
+    await obj.webSocketClose(tv);
+    assert.equal(phone.last().table.tv, 0);
+  } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
+});
