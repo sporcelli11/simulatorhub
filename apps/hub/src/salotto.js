@@ -4,7 +4,6 @@
 // Testi: docs/gaming-hub/redesign/04-architettura-navigazione.md §3.7-3.9, §3.16, con le correzioni di 00 §5.
 // Ogni fase ha un comando di almeno 44 × 44 verso «⋯» o verso l'inizio (00 §5.3, criterio A-5).
 import qrcode from 'qrcode-generator';
-import { giocabili } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
@@ -57,14 +56,8 @@ const comeSiGioca = (g, ospite) => {
     ${ospite && prima ? '<p class="nota">Mentre aspetti, ecco come si gioca.</p>' : ''}${passiHTML(g.id, 'passi passi-tavolo')}
     <button class="btn secondario" type="button" data-act="regole">${ICON.regole}Regole complete</button></details>`;
 };
-/** Cambia gioco (04 §3.11): Classici prima, poi Natale; segnati quelli adatti alle persone sedute. */
-function cambiaGioco(g, n){
-  const riga = (x) => { const ok = seatsAllowed(GAMES[x.id].rules, n);
-    return `<button type="button" class="gioco-riga ${x.id === g?.id ? 'attiva' : ''}" data-act="gioco" data-id="${x.id}" aria-pressed="${x.id === g?.id}"><b>${x.name}</b><span>${ok ? '✓ Adatto a voi' : `A ${x.name} si gioca ${siGioca(GAMES[x.id].rules)}`}</span></button>`; };
-  const cl = giocabili().filter((x) => x.categoria === 'classici'), na = giocabili().filter((x) => x.categoria === 'natale');
-  return `<details class="pannello-tavolo cambia" data-k="cambia"><summary>Cambia gioco</summary><p class="nota">Siete ${n}: i giochi adatti sono segnati.</p>
-    <h3>Classici</h3><div class="scelta-gioco">${cl.map(riga).join('')}</div><h3>Giochi di Natale</h3><div class="scelta-gioco">${na.map(riga).join('')}</div></details>`;
-}
+/** «Cambia gioco»: apre il foglio con il catalogo del modo (menu-tavolo.js, 08 S27). */
+const cambiaGioco = () => '<button class="btn secondario cambia-gioco" type="button" data-act="cambia-gioco">Cambia gioco</button>';
 
 /** Il salotto sul telefono (08 S10-S14). invite: «Collega la TV» chiama l'attenzione; modo: tv · telefoni · computer
  *  (main.js lo ricava anche per chi è diventato capotavola entrando con il codice).
@@ -96,7 +89,7 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null } =
       ${g ? comeSiGioca(g, true) : ''}
     </div>`;
   }
-  if (!g) return `<div class="salotto">${bars}${testa(r)}<h1>Scegli il gioco</h1>${cambiaGioco(g, n)}</div>`;
+  if (!g) return `<div class="salotto">${bars}${testa(r)}<h1>Scegli il gioco</h1><button class="btn grande" type="button" data-act="cambia-gioco">Scegli il gioco</button></div>`;
   // il secondo gioco salta la preparazione (S14)
   const rapido = st.table.played > 0 && (!conTv || tvOk);
   const passoTv = `<li class="passo ${tvOk ? 'fatto' : ''}" data-k="passo-tv">${tvOk ? '<h3>TV collegata</h3>'
@@ -114,8 +107,8 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null } =
     ${seduti}
     ${regole}
     <div class="via"><button class="btn grande" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok || !manca ? '' : 'aria-describedby="via-perche"'}>Dai il via</button></div>
+    ${cambiaGioco()}
     ${comeSiGioca(g, false)}
-    ${cambiaGioco(g, n)}
   </div>`;
 }
 

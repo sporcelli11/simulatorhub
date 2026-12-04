@@ -38,7 +38,7 @@ import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML } from './partita.js';
 import { tvScreen } from './tv.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -247,7 +247,7 @@ function renderPhone(r, st){
  *  la TV» se una TV è collegata, altrimenti «ognuno dal suo telefono» (codice e QR sul telefono). */
 const modoTavolo = (code, st) => modoDi(memo.get(`tavolata.modo.${code}`))?.id || (st?.table.tv > 0 ? 'tv' : 'telefoni');
 /** Quello che serve ai fogli del tavolo. */
-const ctxTavolo = () => { const r = route(); return { code: r.code, st: shown, air: r.code ? onAir(r.code) : false }; };
+const ctxTavolo = () => { const r = route(); return { code: r.code, st: shown, air: r.code ? onAir(r.code) : false, modo: r.code ? modoTavolo(r.code, shown) : null }; };
 
 // ---------- uscire (00 §5.3, P5) ----------
 function chiediUscita(){
@@ -333,6 +333,7 @@ document.addEventListener('click', (e) => {
     }
     case 'nome-computer': if (prep){ prep.nome = true; renderMenu(r); app.querySelector('.prepara-computer input[name="name"]')?.focus(); } return;
     case 'cambia-nome': return chiediNome(savedName());
+    case 'cambia-gioco': return apriCambiaGioco(ctxTavolo());
     case 'come-tv': return castHelp(r.code);
     case 'cast': return castTo(r.code);
     case 'ferma-tv': return stopCast();
@@ -362,7 +363,13 @@ document.addEventListener('click', (e) => {
         onSi: () => conn?.send({ t: 'salotto' }) });
   }
   if (!conn) return;
-  if (act === 'gioco') return conn.send({ t: 'gioco', game: id });
+  if (act === 'gioco'){
+    // dal foglio «Cambia gioco» (08 S27): tutti restano al tavolo con il gioco nuovo; contro il computer si torna al
+    // riquadro della scheda del gioco nuovo (il tavolo di prima si lascia: lo vedeva solo chi giocava)
+    document.getElementById('foglio-giochi')?.close();
+    if (modoTavolo(r.code, shown) === 'computer'){ ricordo.set('tavolata.modo', 'computer'); return lascia(`#/gioco/${id}`); }
+    return conn.send({ t: 'gioco', game: id });
+  }
   if (act === 'bot') return conn.send({ t: 'bot', level: a.dataset.val || 'normale' });
   if (act === 'via-bot') return conn.send({ t: 'via-bot', id });
   if (['via', 'ancora', 'salotto'].includes(act)) return conn.send({ t: act });

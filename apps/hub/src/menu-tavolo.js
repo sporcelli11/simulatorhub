@@ -5,10 +5,12 @@
 //   - regole del gioco (#foglio-regole), con le varianti in uso al tavolo;
 //   - conferma (#conferma): una domanda, un sì e un no;
 //   - il nome (#foglio-nome): «Cambia» accanto al proprio nome (08 S16);
-//   - i tre modi (#foglio-modi): «Gioca» sulla scheda aperta da un link, senza modo scelto (08 S8).
+//   - i tre modi (#foglio-modi): «Gioca» sulla scheda aperta da un link, senza modo scelto (08 S8);
+//   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27).
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
-import { gameInfo } from '../../../games/catalog.js';
+import { gameInfo, giocabili } from '../../../games/catalog.js';
+import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleHTML } from './regole.js';
@@ -31,7 +33,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -113,4 +115,37 @@ export function scegliModo(id){
     ? `<p class="modo-nota">Senza computer: da ${minimo} persone</p>`
     : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}">${ICON[m.icon]}<b>${m.nome}</b><span>${m.serve}</span></button>`)).join('')}</div>`;
   apri(d);
+}
+
+// ---------- cambia gioco (08 S27) ----------
+/** Con p persone (i computer non contano): va (✓), va con il computer, o il motivo breve per cui no. */
+function adatto(id, p, computer){
+  const rules = GAMES[id].rules, pl = rules.players;
+  const ok = pl.allowed || Array.from({ length: pl.max - pl.min + 1 }, (_, i) => pl.min + i);
+  if (computer || seatsAllowed(rules, p)) return { si: true, testo: '✓' };
+  const prossimo = ok.find((k) => k > p);
+  if (prossimo == null) return { si: false, testo: `Al massimo ${Math.max(...ok)}` };
+  if (GAMES[id].bot) return { si: true, testo: 'Con il computer' };
+  return { si: false, testo: `Servono ${prossimo} giocatori` };
+}
+/** Il catalogo del modo per cambiare gioco: prima quelli che vanno, poi gli altri spenti con il motivo; in ogni gruppo
+ *  i Classici prima del Natale. Contro il computer solo i giochi con il computer. ctx: { st, modo } → html. */
+export function cambiaGiocoHTML({ st, modo }){
+  const p = st.table.members.filter((m) => !m.bot).length;
+  const computer = modo === 'computer';
+  const lista = giocabili().filter((x) => x.id !== st.table.game && (!computer || x.computer))
+    .sort((a, b) => (a.categoria === 'classici' ? 0 : 1) - (b.categoria === 'classici' ? 0 : 1))
+    .map((x) => ({ x, a: adatto(x.id, p, computer) }));
+  const riga = ({ x, a }) => `<button type="button" class="gioco-riga" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}><b>${x.name}</b><span>${a.testo}</span></button>`;
+  const si = lista.filter((r) => r.a.si), no = lista.filter((r) => !r.a.si);
+  return `${chiudiX}<h2 id="foglio-giochi-titolo">Cambia gioco</h2>
+    <div class="scelta-gioco">${si.map(riga).join('')}</div>
+    ${no.length ? `<h3>Altri giochi</h3><div class="scelta-gioco">${no.map(riga).join('')}</div>` : ''}`;
+}
+export function apriCambiaGioco(ctx){
+  if (!ctx.st) return;
+  const d = finestra('foglio-giochi', 'foglio-giochi');
+  d.innerHTML = cambiaGiocoHTML(ctx);
+  apri(d);
+  d.scrollTop = 0;
 }

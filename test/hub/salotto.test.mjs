@@ -72,3 +72,26 @@ test('ospite: il gioco, chi c\'è, le regole in una riga; niente via, niente TV'
   assert.match(html, /Regole: <b>classiche<\/b>/);
   assert.match(html, /data-act="menu-tavolo"/);
 });
+
+const { cambiaGiocoHTML } = await import('../../apps/hub/src/menu-tavolo.js');
+const righe = (html) => [...html.matchAll(/<button type="button" class="gioco-riga" data-act="gioco" data-id="([^"]+)" (disabled)?><b>[^<]+<\/b><span>([^<]+)<\/span>/g)].map((m) => ({ id: m[1], off: !!m[2], testo: m[3] }));
+test('cambia gioco (S27): il catalogo del modo, prima i giochi che vanno, gli altri spenti con il motivo', () => {
+  const st = stato({ n: 3 });
+  st.table.phase = 'fine';
+  const tv = righe(cambiaGiocoHTML({ st, modo: 'tv' }));
+  assert.ok(!tv.some((x) => x.id === 'briscola'), 'il gioco di adesso non c\'è');
+  const primoSpento = tv.findIndex((x) => x.off);
+  assert.ok(primoSpento < 0 || tv.slice(primoSpento).every((x) => x.off), 'gli spenti stanno in fondo');
+  for (const gruppo of [tv.filter((x) => !x.off), tv.filter((x) => x.off)]){
+    const cat = gruppo.map((x) => gameInfo(x.id).categoria);
+    assert.ok(cat.indexOf('natale') < 0 || cat.slice(cat.indexOf('natale')).every((c) => c === 'natale'), 'Classici prima del Natale');
+  }
+  assert.equal(tv.find((x) => x.id === 'scopone').testo, 'Con il computer', 'in 3 a Scopone: il computer prende il posto');
+  assert.ok(tv.find((x) => x.id === 'tombola' && !x.off), 'Tombola va in 3');
+  const due = righe(cambiaGiocoHTML({ st: stato({ n: 1 }), modo: 'telefoni' }));
+  assert.deepEqual(due.find((x) => x.id === 'tombola'), { id: 'tombola', off: true, testo: 'Servono 2 giocatori' }, 'da solo: Tombola spenta con il motivo');
+  const pc = righe(cambiaGiocoHTML({ st: stato({ n: 1 }), modo: 'computer' }));
+  assert.equal(pc.length, 8, 'contro il computer: gli altri 8 giochi con il computer');
+  assert.ok(pc.every((x) => !x.off && gameInfo(x.id).computer));
+  assert.match(salotto({ played: 1 }, 'telefoni'), /data-act="cambia-gioco"/, 'nel tavolo il pulsante apre il foglio');
+});

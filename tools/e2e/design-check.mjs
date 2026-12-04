@@ -2,7 +2,7 @@
 // contrasto, misure del testo, bersagli da toccare, trabocco orizzontale e testi sovrapposti, con lib/misure.mjs.
 // Pagine: inizio, catalogo del modo (TV e computer), categoria, scheda (senza modo, con il foglio dei modi; in modo
 // computer con il riquadro), regole, contro il computer, entra, nome (chi apre e chi entra), salotto (capotavola e
-// ospite) con i fogli sopra (menu «⋯», regole, conferma dell'uscita, nome), mazzo, come funziona e TV in attesa;
+// ospite) con i fogli sopra (menu «⋯», regole, conferma dell'uscita, nome, cambia gioco), mazzo, come funziona e TV in attesa;
 // a 360×640, 412×915, 1366×768 e 1920×1080; con l'orologio
 // al 04/12/2026 (feste) e al 15/06/2026. La TV in attesa si misura con le soglie della TV (testo ≥ 24 px, niente
 // bersagli) a 1920×1080, con quelle del telefono a 1366×768 (il computer che fa da tavolo, visto da vicino); a misure
@@ -97,6 +97,9 @@ try {
           await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
           await anna.click('.salotto .membri [data-act="cambia-nome"]'); await anna.waitForSelector('#foglio-nome[open]');
           await misura(anna, 'foglio-nome', w, h, stagione, 'telefono', { sovrapposizioni: false });
+          await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+          await anna.click('.salotto [data-act="cambia-gioco"]'); await anna.waitForSelector('#foglio-giochi[open]');
+          await misura(anna, 'foglio-giochi', w, h, stagione, 'telefono', { sovrapposizioni: false });
           await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
           await anna.click('.salotto-testa [data-act="esci"]'); await anna.waitForSelector('#conferma[open]');
           await misura(anna, 'conferma-esci', w, h, stagione, 'telefono', { sovrapposizioni: false });

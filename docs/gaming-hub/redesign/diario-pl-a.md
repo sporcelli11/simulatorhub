@@ -265,3 +265,29 @@ File: `apps/hub/src/salotto.js`, `apps/hub/src/tv-salotto.js`, `apps/hub/src/mai
   quando la TV si chiude; con i telefoni codice e QR senza trabocco a 360 px.
 - Non verificato: Chromecast vero (L2); il secondo gioco nel browser (solo prove di `lobbyHTML`; il percorso intero
   arriva con il conto dei tocchi in A2-6). `hub-trasmissione` cerca ancora `.tel-tv` e `.in-onda`: si aggiorna in A2-6.
+
+### A2-4 · S27 «Cambia gioco» come foglio, S3 «Torna al tavolo»
+
+File: `apps/hub/src/menu-tavolo.js`, `apps/hub/src/salotto.js`, `apps/hub/src/main.js`, `apps/hub/src/salotto.css`,
+`test/hub/salotto.test.mjs`, `test/hub/catalogo.test.mjs`, `tools/e2e/design-check.mjs`, questo diario.
+
+- `data-act="cambia-gioco"` apre il foglio `#foglio-giochi` (`cambiaGiocoHTML`): il catalogo del modo senza il gioco di
+  adesso; prima i giochi che vanno con le persone sedute (i computer non contano), poi «Altri giochi» spenti con il
+  motivo breve («Servono 2 giocatori», «Al massimo 4»); in ogni gruppo i Classici prima del Natale. Scelto un gioco,
+  il telefono manda `gioco` (`data-act="gioco"`): tutti restano al tavolo con il gioco nuovo.
+- **Scelta da confermare con il coordinamento**: 08 S27 dice «gli altri giochi sono spenti, con il motivo: Servono 4
+  giocatori». Qui un gioco con il computer che vuole più persone di quelle sedute resta acceso con «Con il computer»
+  (in 3 a Scopone il computer prende il quarto posto): spegnerlo obbligherebbe ad aggiungere i computer nel gioco di
+  prima per poterlo scegliere. Spenti solo quelli che non si possono fare (troppi, o pochi e senza computer).
+- Contro il computer il foglio ha solo i giochi con il computer; la scelta lascia il tavolo di prima (lo vedeva solo
+  chi giocava) e porta al riquadro della scheda del gioco nuovo (`#/gioco/<id>`, modo computer).
+- Nel tavolo del capotavola «Cambia gioco» è un pulsante (prima era un elenco a scomparsa); senza gioco «Scegli il
+  gioco» apre lo stesso foglio. A fine partita la barra di PL-B ha ancora «Cambia gioco» con `data-act="salotto"`
+  (tutti al tavolo, poi il foglio): **richiesta a PL-B** di usare `data-act="cambia-gioco"`, così il secondo gioco è
+  fine → foglio → gioco → «Dai il via».
+- S3: «Torna al tavolo ABCDE · Scopa» in cima all'Inizio c'era già (A2-1); ora ha una prova (vivo sì, dopo 7 ore no).
+- Verifiche: `npm test` 474 (473 verdi, 1 «todo»); build ok; `design-check` 180 pagine e fogli senza problemi (con
+  il foglio dei giochi); prova nel browser (script di lavoro): Anna cambia gioco e Bruno vede Scopa in 279 ms,
+  «Torna al tavolo» riporta Anna capotavola; contro il computer 8 giochi nel foglio, la scelta porta al riquadro di
+  Briscola e il tavolo lasciato non si propone più. La partita di oggi non ha ancora «⋯» (PL-B): nella prova
+  «Interrompi» si è toccato da un pulsante aggiunto dallo script.

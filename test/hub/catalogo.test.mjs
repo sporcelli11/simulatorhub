@@ -178,3 +178,15 @@ test('nome una volta (08 S9, S16): con il nome ricordato «Giochi come Sara · C
     assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"[^>]*value="Sara"/, '«Cambia»: il campo con il nome di prima');
   } finally { delete globalThis.localStorage; }
 });
+
+test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora vivo', () => {
+  const oggi = new Date('2026-12-04T10:00:00');
+  try {
+    ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
+    const html = menuScreen({ view: 'inizio' }, { oggi }).html;
+    assert.match(html, /class="torna" href="#\/t\/ABCDE"[^>]*>.*Torna al tavolo <b>ABCDE<\/b> · Briscola/s);
+    assert.ok(html.indexOf('class="torna"') < html.indexOf('Come giocate?'), 'prima dei modi');
+    ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
+    assert.ok(!/class="torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');
+  } finally { ricordo.set('tavolata.tavoli', null); }
+});

@@ -72,7 +72,7 @@ details.pannello-tavolo[open] > summary::after { content: "−"; }
 .via-perche { margin: 0; text-align: center; }
 
 /* cambia gioco */
-.cambia h3 { font-size: var(--fs-3); margin-top: var(--sp-3); }
+.foglio-giochi h3 { font-size: var(--fs-3); margin: var(--sp-4) 0 var(--sp-2); }
 .scelta-gioco { display: grid; gap: var(--sp-2); }
 .gioco-riga { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--bersaglio-grande); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-2);
   border: var(--bordo-2) solid var(--linea); background: var(--superficie-bassa); color: var(--testo); font: inherit; text-align: left; cursor: pointer; }
@@ -80,6 +80,8 @@ details.pannello-tavolo[open] > summary::after { content: "−"; }
 .gioco-riga span { font-size: var(--fs-2); color: var(--testo-2); text-align: right; }
 .gioco-riga.attiva { border-color: var(--oro-400); }
 .gioco-riga.attiva b::before { content: "✓ "; color: var(--oro-400); }
+.gioco-riga:disabled { cursor: default; border-style: dashed; }
+.salotto .cambia-gioco { width: 100%; }
 
 /* nome, partita in corso, attesa, tavolo non trovato */
 .centro-modulo { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-5) 0; }
