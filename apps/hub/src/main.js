@@ -5,6 +5,7 @@
 // cast.js (trasmissione). Le carte in cards.js, il movimento in motion.js.
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/atkinson-hyperlegible-next';
+import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
 import briscolaUI from '../../../games/briscola/ui.js';
 import tombolaUI from '../../../games/tombola/ui.js';
@@ -26,7 +27,7 @@ import scala40UI from '../../../games/scala-40/ui.js';
 import '../../../games/scala-40/style.css';
 import burracoUI from '../../../games/burraco/ui.js';
 import '../../../games/burraco/style.css';
-import { installCardSymbols, esc, setDeck } from './cards.js';
+import { installCardSymbols, esc, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { connectTable, createTableOnline, savedName } from './net.js';
 import { initCast, castTo, castHelp, prepareCast, stopCast } from './cast.js';
@@ -174,6 +175,8 @@ document.addEventListener('click', (e) => {
   }
   const mz = e.target.closest('[data-mazzo]');
   if (mz){ setDeck(mz.dataset.mazzo); return refresh(); }
+  const ix = e.target.closest('[data-indici]');
+  if (ix){ setIndici(ix.dataset.indici); return refresh(); }
   const a = e.target.closest('[data-act]');
   if (!a) return;
   const act = a.dataset.act, id = a.dataset.id, r = route();
