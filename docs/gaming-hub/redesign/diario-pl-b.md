@@ -468,4 +468,24 @@ sotto, nessun pulsante TV in partita né a fine partita.
 
 ## Criteri di accettazione (§9.3)
 
-(stato aggiornato a ogni passo)
+Stato al 04/12, dopo e671dac (B1-B10 e B2 di 08: S20, S21, movimento, S28, R12), con `npx vite build` aggiornata.
+
+| # | Stato | Prova |
+|---|---|---|
+| B-1 | verde | `hub-partita.mjs` B-1, 11 giochi a 360×640 |
+| B-2 | verde | B-2, Burraco a 360×640 e 390×844 |
+| B-3 | verde | B-3, Tressette (la carta ferma ora si alza di 4 px e torna, M5) |
+| B-4 | verde | B-4, Briscola uno e due tocchi, Scopa con più prese |
+| B-5 | verde | B-5, 10 turni a 360 e 412 |
+| B-6 | verde | B-6, 11 giochi |
+| B-7 | verde | B-7, TV 1920×1080 e Scopa con 6-8 carte (9-10 non sempre raggiunte: scritto nella prova, non rosso) |
+| B-8 | verde | B-8 |
+| B-9 | verde | `grep -n "ui.hand" apps/hub/src/tv.js`: 0 righe; prove delle viste verdi in `npm test` |
+| B-10 | verde | `partita.test.mjs` e `hub-partita.mjs` B-10 (6 verdi) |
+| B-11 | verde | `partita.test.mjs`, 11 prove sul testo visibile e sugli `aria-label`; il `grep` trova solo classi e la fase `puntate` |
+| B-12 | verde, con una nota | `npm test` 554 prove, 553 verdi, 1 da fare; `hub-giochi.mjs` 11 su 11; `hub-partita.mjs` 788 verdi, 0 rossi. «scala 40 … legal veloce» una volta rosso con la macchina carica, verde da solo |
+| B-13 | non fatto (P1) | esadecimali ancora in Burraco (1), Cucù (1), Mercante (3), Sette e mezzo (1): passa alla pelle P3 |
+
+Altre prove nel browser: `hub-trasmissione.mjs` verde; `hub-tavolo.mjs` rosso come da B4 (aspetta `.scelta` dopo un
+tocco che ora gioca subito): lo sistema la versione di PL-A all'unione. Passi nuovi di `hub-partita.mjs`: B9 (contrasti,
+testi ≥ 13 px, nessuna sovrapposizione), S21 (9 verdi), M (13 verdi), S28 (6 verdi).
