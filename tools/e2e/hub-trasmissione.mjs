@@ -1,7 +1,8 @@
 // Prova nel browser della trasmissione sulla TV (L1), con una Presentation API finta: Chromium senza Chromecast non
 // trova schermi, quindi qui si sostituisce PresentationRequest con un oggetto che «si collega» subito.
-// Controlla: dal salotto «Trasmetti sulla TV» apre la pagina giusta (#/tv/CODE) e mostra «In onda»; durante la partita
-// il pulsante TV dice «In onda» e la mano resta sul telefono; «Ferma» chiude la trasmissione; la pagina ricevente
+// Controlla: dal tavolo «Collega la TV» apre la pagina giusta (#/tv/CODE); quando la TV è collegata il passo si chiude
+// («TV collegata», 08 S10-S11); durante la partita la mano resta sul telefono e la TV non mostra mani; se la barra della
+// partita ha ancora il pulsante TV (prima di B2) «In onda» e «Ferma»; la pagina ricevente
 // (navigator.presentation.receiver) non mostra i comandi di duplicazione.
 // Non prova un Chromecast vero: quello resta DA VERIFICARE con un dispositivo.
 import { createRequire } from 'node:module';
@@ -45,17 +46,22 @@ const page = async (opts, label, init) => {
   p.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
   return p;
 };
+/** Con la TV: #/modo/tv, poi il gioco nel catalogo apre subito il tavolo (08 S8); il codice dall'indirizzo (R4). */
+async function apriConTv(p, id, nome){
+  await p.goto(`${srv.url}/#/modo/tv`);
+  await p.click(`[data-apri="${id}"]`);
+  await p.fill('input[name="name"]', nome);
+  await p.click('[data-form="nome"] button[type="submit"]');
+  await p.waitForSelector('.salotto [data-act="cast"]');
+  return new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
+}
 try {
-  console.log('· dal salotto: Trasmetti sulla TV → la TV apre la pagina del tavolo, il telefono dice «In onda»');
+  console.log('· dal tavolo: «Collega la TV» → la TV apre la pagina del tavolo; collegata, il passo si chiude');
   const anna = await page({ ...devices['Pixel 7'] }, 'Anna', FAKE_SENDER);
-  await anna.goto(`${srv.url}/#/gioco/briscola`);
-  await anna.click('[data-act="gioca-tv"]');
-  await anna.fill('input[name="name"]', 'Anna');
-  await anna.click('[data-form="nome"] button[type="submit"]');
-  await anna.waitForSelector('.salotto [data-act="cast"]');
-  const code = (await anna.textContent('.salotto-codice b')).trim();
+  const code = await apriConTv(anna, 'briscola', 'Anna');
+  assert.ok(code, `rotta inattesa ${anna.url()}`);
   await anna.click('.salotto [data-act="cast"]');
-  await anna.waitForSelector('.in-onda');
+  await anna.waitForFunction(() => window.__aperti?.length > 0);
   const opened = await anna.evaluate(() => window.__aperti);
   assert.equal(opened.length, 1);
   assert.match(opened[0], new RegExp(`#/tv/${code}$`), 'la TV deve aprire la pagina del tavolo');
@@ -69,15 +75,18 @@ try {
   await tv.waitForSelector('.tv-salotto');
   assert.equal(await tv.locator('.tv-trasmetti').count(), 0);
   assert.equal(await tv.locator('.tv-mie').count(), 0);
+  await anna.waitForFunction(() => !document.querySelector('.salotto [data-act="cast"]') && /TV collegata/.test(document.querySelector('.salotto').textContent), null, { timeout: 3000 });
 
-  console.log('· in partita: pulsante TV «In onda», la mano resta sul telefono, la TV non mostra mani');
-  await anna.click('[data-act="bot"][data-val="normale"]');
+  console.log('· in partita: la mano resta sul telefono, la TV non mostra mani');
+  if (!await anna.locator('[data-act="bot"][data-val="normale"]:visible').count()){
+    await anna.click('[data-act="foglio-computer"]'); await anna.waitForSelector('dialog[open] [data-act="bot"][data-val="normale"]');
+  }
+  await anna.locator('[data-act="bot"][data-val="normale"]:visible').first().click();
+  await anna.keyboard.press('Escape');
   await anna.waitForSelector('[data-act="via"]:not([disabled])');
+  await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
   await anna.click('[data-act="via"]');
   await anna.waitForSelector('.tel-mano [data-play]');
-  // PL-B, 04/12: la barra della partita non ha più il pulsante TV («Come giocate» si sceglie prima): in onda = .tel.con-tv
-  await anna.waitForSelector('.tel.con-tv');
-  assert.equal(await anna.locator('.tel-tv, .tel-barra [data-act="cast"], .tel-barra [data-act="ferma-tv"]').count(), 0, 'in partita la barra non ha il pulsante TV');
   await tv.waitForSelector('.tv-tavolo');
   const mine = await anna.locator('.tel-mano [data-card]').evaluateAll((els) => els.map((e) => e.dataset.card));
   assert.ok(mine.length > 0);
@@ -86,13 +95,16 @@ try {
   await anna.waitForTimeout(1200); // dopo la distribuzione
   await anna.screenshot({ path: `${OUT}tx-02-mano-in-onda.png` });
 
+  if (await anna.locator('.tel-tv').count()){
+    console.log('· barra della partita con il pulsante TV (prima di B2): «In onda», poi «Ferma» chiude la trasmissione');
+    await anna.waitForSelector('.tel-tv.acceso');
+    await anna.click('.tel-tv.acceso');
+    await anna.waitForSelector('.tel-tv:not(.acceso)');
+  } else console.log('· barra della partita senza pulsante TV (08 S20, B2)');
+
   console.log('· senza Presentation API (iPhone, Firefox) il pulsante apre l\'aiuto con la duplicazione dello schermo');
   const bruno = await page({ ...devices['iPhone 13'] }, 'Bruno', () => { delete window.PresentationRequest; });
-  await bruno.goto(`${srv.url}/#/gioco/scopa`);
-  await bruno.click('[data-act="gioca-tv"]');
-  await bruno.fill('input[name="name"]', 'Bruno');
-  await bruno.click('[data-form="nome"] button[type="submit"]');
-  await bruno.waitForSelector('.salotto [data-act="cast"]');
+  await apriConTv(bruno, 'scopa', 'Bruno');
   await bruno.click('.salotto [data-act="cast"]');
   await bruno.waitForSelector('#aiuto-tv[open] [data-act="specchio"]');
   await bruno.click('#aiuto-tv [data-act="specchio"]');
