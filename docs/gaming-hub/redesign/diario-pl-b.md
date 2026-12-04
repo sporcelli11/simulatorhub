@@ -336,6 +336,29 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   giochi cercano «Montepremi»; le prove nuove di PL-C sui messaggi d'errore li considerano parole di denaro (vedi
   richieste).
 
+### B2 · 1. S20 barra senza TV
+
+Già fatta prima di B8 (6508eba, sezione «Barra senza pulsante TV» sopra): «⋯» e il nome del gioco con il codice
+sotto, nessun pulsante TV in partita né a fine partita.
+
+### B2 · 2. S21 «La TV si è scollegata · Ricollega»
+
+- **File**: `apps/hub/src/partita.js`, `test/hub/partita.test.mjs`, `tools/e2e/hub-partita.mjs` (passo `S21`).
+- **Che cosa**: `strisciaTV(r, st)` in `partita.js` e `phoneGameHTML` la usa quando chi chiama non passa una striscia
+  (`main.js` non cambia). La striscia `<p class="tel-striscia">La TV si è scollegata<button … data-act="cast">Ricollega
+  </button></p>` sta nel cassetto sopra il momento (e in cima al pannello della fine) solo se: `table.tv` è un numero,
+  vale 0, questo telefono ha già visto `table.tv > 0` per quel tavolo, `me.capo`, e `sessionStorage
+  tavolata.modo.<CODICE>` è `'tv'`. Con `table.tv > 0` sparisce. «Ho visto la TV» resta solo in memoria: dopo un
+  ricaricamento del telefono con la TV spenta la striscia non c'è finché la TV non torna (nessun dato inventato).
+  `modoTavolo(code)` legge il modo (null se non si legge). `data-act="cast"` lo gestisce già `main.js` (`castTo`).
+- **Verifiche**: `npm test` 532 prove, 531 verdi, 1 da fare (nuova: S21 in `partita.test.mjs`: niente striscia senza
+  TV vista, con la TV, per gli ospiti, in modo telefoni o senza modo, senza `table.tv`; sì dopo 1 → 0, anche a fine
+  partita; un solo `cast`). `hub-partita.mjs S21` dopo `npx vite build`: **9 verdi, 0 rossi** (TV vera del tavolo
+  aperta e chiusa: la striscia compare al capotavola sopra il momento, l'ospite non la vede, nessun `cast` fuori dalla
+  striscia, sparisce quando la TV torna). `hub-trasmissione.mjs`: verde. Schermata: `partita-tv-scollegata.png`.
+- **Non verificato**: Chromecast vero (la TV della prova è una pagina `#/tv/` chiusa); «⋯ › Ricollega la TV» è del menu
+  (PL-A, A2).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

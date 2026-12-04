@@ -18,7 +18,7 @@ const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
 const args = process.argv.slice(2);
-const only = args.filter((a) => /^B-?\d+$/.test(a));   // B-1…B-8 (criteri) e B9 (passo: contrasti, testi, sovrapposizioni)
+const only = args.filter((a) => /^(B-?|S)\d+$/.test(a));   // B-1…B-10 (criteri), B9 (passo: contrasti, testi, sovrapposizioni), S21 (storie)
 const gi = args.indexOf('--giochi');
 const onlyGames = gi >= 0 ? args[gi + 1].split(',') : null;
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
@@ -121,11 +121,12 @@ async function tavolo(game, { n, options = {}, seed = 7 } = {}){
   return T;
 }
 
-/** Apre il telefono del giocatore i (stessa chiave) o la TV. conferma: 'due' per il doppio tocco. */
-async function apri(T, { i = 0, tv = false, viewport, conferma = null } = {}){
+/** Apre il telefono del giocatore i (stessa chiave) o la TV. conferma: 'due' per il doppio tocco. modo: il modo del
+ *  tavolo scritto dall'Inizio (sessionStorage tavolata.modo.<CODICE>, 08 §8.2). */
+async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null } = {}){
   const ctx = await browser.newContext({ viewport: viewport || (tv ? TV : TEL[0]), deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv, reducedMotion: 'reduce' });
   const g = T.gs[i];
-  await ctx.addInitScript(([k, nm, c]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); if (c) localStorage.setItem('tavolata.conferma', c); } catch { /* */ } }, [g.key, g.name, conferma]);
+  await ctx.addInitScript(([k, nm, c, code, modo]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); if (c) localStorage.setItem('tavolata.conferma', c); if (modo) sessionStorage.setItem(`tavolata.modo.${code}`, modo); } catch { /* */ } }, [g.key, g.name, conferma, T.code, modo]);
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
   await p.goto(`${srv.url}/#/${tv ? 'tv' : 't'}/${T.code}`);
@@ -541,7 +542,38 @@ async function provaChiudi(){
   } finally { T.chiudi(); }
 }
 
+// ---------- S21: la TV si è scollegata (08 §5) ----------
+// Modo TV: Anna (capotavola) e Bruno sui telefoni, la TV collegata; la TV si chiude (table.tv da 1 a 0) e torna.
+async function provaTVScollegata(){
+  const T = await tavolo('briscola', { n: 2, seed: 5 });
+  try {
+    const anna = await apri(T, { modo: 'tv' }), bruno = await apri(T, { i: 1, modo: 'tv' });
+    const striscia = (p) => p.evaluate(() => { const s = document.querySelector('.tel-striscia'); return s ? { testo: s.textContent.trim(), cast: !!s.querySelector('[data-act="cast"]') } : null; });
+    const castFuori = (p) => p.evaluate(() => [...document.querySelectorAll('[data-act="cast"]')].filter((b) => !b.closest('.tel-striscia')).length);
+    const aspetta = (p, si) => p.waitForFunction((x) => !!document.querySelector('.tel-striscia') === x, si, { timeout: 5000 }).then(() => true, () => false);
+    check('S21', 'senza TV vista: niente striscia', !(await striscia(anna)));
+    let tv = await apri(T, { tv: true });
+    await anna.waitForTimeout(400);
+    check('S21', 'TV collegata: niente striscia', !(await striscia(anna)) && T.st.table.tv === 1, `tv ${T.st.table.tv}`);
+    await tv.ctx.close();
+    check('S21', 'la TV si chiude: la striscia compare al capotavola', await aspetta(anna, true));
+    const s = await striscia(anna);
+    check('S21', '«La TV si è scollegata · Ricollega» con data-act="cast"', s && /La TV si è scollegata\s*Ricollega/.test(s.testo) && s.cast, JSON.stringify(s));
+    const pos = await anna.evaluate(() => { const a = document.querySelector('.tel-striscia').getBoundingClientRect(), m = document.querySelector('.momento').getBoundingClientRect(); return { sopra: a.bottom <= m.top + 1, dentro: !!document.querySelector('.tel-mano .tel-striscia') }; });
+    check('S21', 'nel cassetto, sopra il momento', pos.sopra && pos.dentro, JSON.stringify(pos));
+    await shot(anna, 'tv-scollegata');
+    await bruno.waitForTimeout(300);
+    check('S21', 'l’ospite non la vede', !(await striscia(bruno)));
+    check('S21', 'nessun data-act="cast" fuori dalla striscia (08 §9)', (await castFuori(anna)) === 0 && (await castFuori(bruno)) === 0);
+    tv = await apri(T, { tv: true });
+    check('S21', 'la TV torna: la striscia sparisce', await aspetta(anna, false));
+    check('S21', 'nessun errore nelle pagine', !anna.errori.length && !bruno.errori.length, [...anna.errori, ...bruno.errori].join(' · '));
+    for (const p of [anna, bruno, tv]) await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
 try {
+  if (want('S21')) await provaTVScollegata();
   if (want('B-10')) await provaChiudi();
   if (want('B-4')) await provaTocchi();
   if (want('B-3')) await provaTressette();

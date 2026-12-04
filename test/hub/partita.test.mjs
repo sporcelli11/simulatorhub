@@ -197,6 +197,40 @@ test('striscia del contesto: il posto è sopra il momento, vuoto se nessuno la p
   assert.equal((html.match(/aria-live=/g) || []).length, 1, 'resta una sola zona aria-live');
 });
 
+// S21: «La TV si è scollegata · Ricollega» solo al capotavola, in modo TV, quando table.tv passa da più di 0 a 0
+test('S21: la striscia della TV scollegata compare e sparisce con table.tv, solo per il capotavola in modo TV', () => {
+  const memoria = {};
+  globalThis.sessionStorage = { getItem: (k) => (k in memoria ? memoria[k] : null) };
+  try {
+    const m = play('briscola', { until: (mm, k) => k > 4 && mm.legal(0).length > 0 });
+    const end = play('briscola');
+    const html = (code, seat, tv, phase = 'partita') => {
+      const st = stateFor('briscola', phase === 'fine' ? end : m, seat, phase);
+      return phoneGameHTML({ code }, { ...st, table: { ...st.table, code, tv } }, UI.briscola, null);
+    };
+    const striscia = (h) => /class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button" data-act="cast">Ricollega<\/button><\/p>/.test(h);
+    memoria['tavolata.modo.TVTVA'] = 'tv';
+    assert.ok(!striscia(html('TVTVA', 0, 0)), 'nessuna TV vista ancora: niente striscia');
+    assert.ok(!striscia(html('TVTVA', 0, 1)), 'TV collegata: niente striscia');
+    const giu = html('TVTVA', 0, 0);
+    assert.ok(striscia(giu), 'la TV si è scollegata: la striscia c’è');
+    assert.ok(giu.indexOf('tel-striscia') < giu.indexOf('class="momento'), 'sopra il momento');
+    assert.equal((giu.match(/data-act="cast"/g) || []).length, 1, 'un solo «cast», nella striscia');
+    assert.ok(!striscia(html('TVTVA', 1, 0)), 'gli ospiti non la vedono');
+    assert.ok(striscia(html('TVTVA', 0, 0, 'fine')), 'anche a fine partita');
+    assert.ok(!striscia(html('TVTVA', 0, 2)), 'la TV è tornata: la striscia sparisce');
+    // modo telefoni (o modo sconosciuto): mai
+    memoria['tavolata.modo.TELEF'] = 'telefoni';
+    html('TELEF', 0, 1);
+    assert.ok(!striscia(html('TELEF', 0, 0)), 'modo telefoni: niente striscia');
+    html('NOMOD', 0, 1);
+    assert.ok(!striscia(html('NOMOD', 0, 0)), 'modo non scritto: niente striscia');
+    // senza table.tv (server vecchio): niente
+    const st = stateFor('briscola', m, 0, 'partita');
+    assert.ok(!striscia(phoneGameHTML({ code: 'TVTVA' }, { ...st, table: { ...st.table, code: 'TVTVA' } }, UI.briscola, null)));
+  } finally { delete globalThis.sessionStorage; }
+});
+
 test('piede della fine: capotavola e ospite', () => {
   assert.match(finePiede({ me: { capo: true } }), /data-act="ancora".*data-act="salotto"/);
   assert.match(finePiede({ me: { capo: false } }), /data-act="regole".*data-act="esci"/);
