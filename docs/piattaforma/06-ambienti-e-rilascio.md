@@ -1,8 +1,8 @@
 # Piattaforma online · 06 · Ambienti, segreti e rilascio
 
 Stato: D1 (ambienti e configurazione), aggiornato in D4 (account), D6 (CI, backup, ripristino, pulizia) e con il
-registro delle cancellazioni (migrazione 0002). Si
-rilegge tutto in D7.
+registro delle cancellazioni (migrazione 0002); riletto in D7. I passi da fare una volta, in ordine, sono in
+`09-passi-dell-utente.md`.
 
 ## 1. Tre ambienti
 

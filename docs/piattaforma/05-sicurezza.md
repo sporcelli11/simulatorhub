@@ -1,7 +1,8 @@
 # Piattaforma online · 05 · Sicurezza
 
 Stato: D4 (account), presa di possesso degli account non confermati, D5 (risultati delle partite), D6 (CI,
-dipendenze, backup e pulizia programmati), registro delle cancellazioni (migrazione 0002). Si rilegge tutto in D7. Le scelte e le fonti sono in `02-scelte.md` e in `ricerca-2026-12-04.md`.
+dipendenze, backup e pulizia programmati), registro delle cancellazioni (migrazione 0002); riletto in D7. Le scelte e le fonti sono in `02-scelte.md` e in
+`ricerca-2026-12-04.md`; i dati personali in `07-dati-personali.md`.
 
 Principi: **si gioca senza account** (l'ospite non crea righe); **fallisce chiusa** (configurazione incompleta =
 niente account, risposta 503); **dati minimi**; **il server decide** (il client non manda mai risultati né permessi);
@@ -186,7 +187,8 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
 ## 9. Dimensione e avvio del Worker
 
 Con l'API e Better Auth (`wrangler deploy --dry-run`, 04/12/2026): **3.146,50 KiB, 543,99 KiB compressi**; con i
-risultati delle partite (D5) **3.177,75 KiB, 550,88 KiB compressi**. Sotto i limiti di **tutti e due i piani** (3 MB
+risultati delle partite (D5) **3.177,75 KiB, 550,88 KiB compressi**; con il registro delle cancellazioni **3.179,29 KiB,
+551,22 KiB compressi**. Sotto i limiti di **tutti e due i piani** (3 MB
 compressi con Workers Free, 10 MB con Workers Paid). Prima dell'API erano
 215,35 KiB (54,59 KiB compressi). Le parti più grandi: zod (~850 KiB non compressi, comprese le traduzioni dei
 messaggi), Kysely (~660 KiB), Better Auth (~775 KiB). L'API si carica alla prima richiesta sotto `/api/`; avvio
@@ -220,6 +222,12 @@ può alleggerire.
 - Il registro delle cancellazioni è provato con Node (prove sopra) e su `wrangler dev` (04/12/2026: account creato,
   confermato e cancellato dal Worker; la riga in `deletion_log` è uguale a quella calcolata in Node con la stessa
   chiave). Il ripristino è provato in locale con Postgres 16; non su Neon.
+
+- Trovati rileggendo per D7, da decidere (dettagli in `07-dati-personali.md` §6): il backup della notte fa il dump **in
+  chiaro** per pochi secondi su una macchina di GitHub prima di cifrarlo; i Durable Object dei tavoli (con id
+  dell'utente e impronta della sessione) non sono vincolati all'UE; Workers Logs aggiunge da sé i dati delle richieste
+  (da controllare). Password: minimo 8 caratteri (scelta del coordinatore) contro i 15 della revisione 4 del NIST per
+  una password come unico fattore (`02-scelte.md` §2.5).
 
 ## 11. Dipendenze e controlli automatici
 

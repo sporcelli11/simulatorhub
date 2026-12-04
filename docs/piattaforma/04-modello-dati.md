@@ -1,6 +1,9 @@
 # Piattaforma online · 04 · Modello dei dati
 
-Database: **PostgreSQL 16 o successivo** (provato su 16; `compose.yaml` usa il 17). Schema in
+Stato: D2, aggiornato in D4, D5, D6 (registro delle cancellazioni); riletto in D7.
+
+Database: **PostgreSQL 16 o successivo** (provato su 16 in locale; la CI è pronta per 16 e 17, non ancora girata su
+GitHub; `compose.yaml` usa il 17). Schema in
 `services/db/migrations/` (Kysely Migrator), comandi in `services/db/src/cli.js`. Lo **stato delle partite in corso
 non è qui**: vive nei Durable Object dei tavoli come oggi. Qui stanno account, profili, risultati, statistiche,
 consensi, eventi di sicurezza e il registro delle cancellazioni.
