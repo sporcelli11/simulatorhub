@@ -722,3 +722,107 @@ Schermate guardate (`team/pl-a/g2/`):
 - `gesti-rubamazzo-sopra-t.png`: «Devi prendere», la carta sopra la carta uguale in tavola. Il tavolo è spento e le
   carte ferme sono grigie;
 - le schermate di fine partita.
+
+### G2-3 · Scopa e Scopone
+
+Prima l'unione della base c512608, con i ritocchi dell'impaginazione di PL-B (merge e626f4b, senza conflitti). Restano
+le classi `sc-kN`/`sn-kN` e la riga del piede; il Rubamazzo e3cfbce è entrato nella base con l'unione.
+
+- **`apps/hub/src/arrivi.js`, le prese**: aiuti comuni a Scopa e Scopone. Contiene `bersagliPresa`, `lasciaPresa`,
+  `gruppiPresa`, `tieniPresa`, `alzataPresa`, `inGruppo` e `facceGruppo`. Funziona così (10 §4):
+  - la carta si lascia sulla carta in tavola da prendere (`t:<carta>`). Se quella carta sta in una presa sola, si
+    prende quella;
+  - se sta in più prese, la carta resta alzata con la scelta `{ carta, su }`. Sopra la mano compaiono i gruppi
+    possibili (`g:<i>`, i = l'indice della presa fra le mosse della carta), solo facce e accesi in oro: si tocca un
+    gruppo, oppure ci si porta sopra la carta;
+  - la carta che non prende niente va sul tavolo (`tavolo`, la radice `.sc`/`.sn`, anche con il lancio). Chi può
+    prendere deve prendere: in quel caso il tavolo non si accende.
+- **Scopa e Scopone**:
+  - via «Prendi …», «Lasciala» e i tocchi `carta#i`, con il loro CSS;
+  - i gruppi (`.sc-gruppi`, `.sn-gruppi`) occupano il posto dei vecchi pulsanti, con la stessa misura;
+  - le facce nei gruppi hanno `data-faccia`, non `data-card`;
+  - `keep` tiene la scelta del gruppo se è ancora aperta dopo un aggiornamento; `alzate` dà la carta anche durante
+    la scelta.
+  - Il momento: «Scegli la presa» (più prese), «Tocca di nuovo» (una), «Non prende niente» (si posa).
+- **`apps/hub/src/gesti.js`, un errore trovato dalla prova sulla Scopa**:
+  - dopo un trascinamento si ignorava il primo clic entro 300 ms, anche se era un tocco vero. Così si perdeva «Dai
+    le carte» toccato subito dopo l'ultima carta: la partita «solo trascinando» si fermava lì;
+  - ora un dito posato di nuovo (`pointerdown`) vale sempre. Si ignora solo il clic che il browser manda alla fine
+    del trascinamento, che non ha un suo `pointerdown`;
+  - `hub-gesti` ha una prova nuova («un tocco subito dopo un trascinamento»). Senza la correzione è rossa (provato
+    togliendola), con la correzione è verde.
+- Parole sul telefono:
+  - con più prese: da N pulsanti «Prendi» a 0 parole (gruppi di sole facce, «Prendi …» resta solo
+    nell'`aria-label`);
+  - con una presa sola: da «Prendi» a 0 parole;
+  - con la carta che si posa: da «Lasciala» a 0 parole;
+  - il momento resta di 3-4 parole; in partita sul telefono 4 parole («Scopone Tocca a te», hub-partita).
+
+Prove:
+- `test/games/scopa.test.mjs` e `scopone.test.mjs`: al posto dei tocchi `#` e dei pulsanti, controllano:
+  - `bersagli`;
+  - `lascia` su una carta che distingue la presa e su una che non la distingue (`{ sel: { carta, su } }`);
+  - i gruppi disegnati, con facce senza `data-card`;
+  - `keep` e `alzate`;
+  - la carta che si posa e il tavolo spento quando si deve prendere.
+- `test/hub/gesti-giochi.test.mjs`:
+  - la prova «carta ferma» segue anche la seconda lasciata (sul gruppo);
+  - partite intere: Scopa in 2 (144 stati, 293 mosse), in 3 (216, 451), in 4 (144, 293); Scopone (200, 1129) e
+    Scopone a 9 carte (180, 960);
+  - la scelta del gruppo serve 9, 180, 9, 222 e 678 volte (contate con una copia della prova nello scratchpad).
+- `tools/e2e/hub-gesti-giochi.mjs`:
+  - la carta va su una carta della presa, di preferenza una che sta anche in altre prese, poi sul gruppo se serve;
+  - Scopa in tre a 412 px: solo trascinando 72 mosse (13 lanci, 29 prese, 1 volta il gruppo), solo toccando 60
+    mosse (29 prese, 1 volta il gruppo);
+  - Scopone a 412 px: 40 + 40 mosse, 1 volta il gruppo per modo;
+  - a 360 px (`LARGO=360`, nuovo), solo trascinando: Scopa 48 mosse (3 volte il gruppo), Scopone 40 (1);
+  - la Scopa chiede almeno un gruppo per partita (`almeno`), fino a tre partite.
+- `tools/e2e/hub-partita.mjs`, B-4 della Scopa (prova di PL-B, aggiornata perché i pulsanti non ci sono più):
+  - il clic sull'otto accende le carte da prendere (almeno 3);
+  - il tocco sul tre, che sta nelle due prese, mostra i due gruppi;
+  - nessuna mossa parte. 10 controlli verdi.
+
+Schermate guardate (`team/pl-a/g2/`): `gesti-scopa-sopra-g-412.png` e `-360.png`, `gesti-scopone-sopra-g-412.png` e
+`-360.png` (la carta sopra un gruppo, i gruppi accesi), `partita-scopa-scelte` (360×640, i due gruppi dell'otto).
+Da segnalare a PL-B: Scopone a 360 px con la mano lunga (7 carte su due file) e i gruppi aperti. La tavola si
+stringe: la seconda fila esce dal riquadro e la prima copre la pedina di Carla. La riga è alta come quella dei vecchi
+«Prendi», quindi il problema c'era probabilmente già prima (non verificato).
+
+## 04/12 · Chiusura di G2
+
+Commit di G2:
+- 7ebbe28 (Briscola e Tressette);
+- e3cfbce (Rubamazzo);
+- l'unione e626f4b;
+- il commit di Scopa e Scopone (questo).
+
+Controlli finali (sull'albero di questo commit):
+- `npm test`: 603 prove, 602 verdi, 1 da fare. Build ok. Parole di denaro nell'hub: 0.
+- hub-gesti verde, con la prova nuova del tocco subito dopo un trascinamento.
+- hub-gesti-giochi, tutti e cinque i giochi verdi, solo trascinando e solo toccando:
+  - Briscola 20 + 20;
+  - Tressette 30 + 30 (9 con il segnale);
+  - Rubamazzo 12 + 12 (furti in tutte e due; quella solo toccando l'ha cercato in due partite);
+  - Scopa e Scopone come sopra.
+  Briscola, Tressette e Rubamazzo sono stati rifatti dopo la correzione di gesti.js.
+- hub-giochi verde su tutti gli 11 giochi; verdi hub-tavolo, hub-tocchi e hub-trasmissione.
+- hub-partita, tutti i giochi: 832 controlli verdi e 8 rossi, tutti B-8 (misura delle carte):
+  - Burraco (carte 44 px) e Mercante in rete (dorsi piccoli 30 px): giochi che G2 non tocca;
+  - Scopa 360×640 (47 px) e Scopone 360×640 (34 px), a metà partita. Lo stato dipende dalle mosse a caso: in un
+    altro giro lo Scopone era verde sia con il codice della base sia con il mio. A metà partita senza carta alzata
+    i gesti aggiungono solo attributi `data-drop`, che non cambiano l'impaginazione. Da guardare con PL-B
+    (impaginazione `sc-kN`/`sn-kN` a 360×640).
+
+Non verificato (G2 intero):
+- **DA VERIFICARE SU IPHONE**:
+  - trascinamento con il dito in Safari (pointer events, `touch-action: pan-x` sulle carte, la pagina che non deve
+    scorrere durante il gesto);
+  - il clic che Safari manda (o non manda) alla fine di un trascinamento.
+- Telefoni Android veri (L2): solo Chromium con il profilo Pixel 7 e tocchi CDP; la vibrazione non è provata.
+- Trascinamenti in diagonale verso punti d'arrivo di lato (gettoni del Tressette, mazzetti del Rubamazzo, gruppi
+  della Scopa). Dalla mano il gesto parte solo entro 45° dalla verticale: le prove salgono prima dritte. Un dito che
+  parte in diagonale può far scorrere la mano; il tocco sul punto d'arrivo funziona sempre.
+- La soglia del lancio (1 px/ms) con dita vere.
+- Lettori di schermo (TalkBack, VoiceOver) sui gruppi e sui gettoni: c'è l'`aria-label`, non è provato.
+- La tastiera sui giochi veri: Invio sul punto d'arrivo è provato solo sul gioco finto di hub-gesti.
+- L'impaginazione dello Scopone a 360 px con i gruppi aperti (sopra) e i rossi B-8 di hub-partita.

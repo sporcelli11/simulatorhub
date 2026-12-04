@@ -349,7 +349,9 @@ export function installaGesti(ctx){
     ctx.riprendi();
   }
   radice.addEventListener('pointerdown', giu);
-  // il clic che il browser manda dopo un trascinamento non è un tocco
+  // il clic che il browser manda dopo un trascinamento non è un tocco; quel clic non ha un suo pointerdown: un dito
+  // posato di nuovo (un tocco vero subito dopo, per esempio su «Dai le carte») vale sempre
+  addEventListener('pointerdown', () => { zitto = 0; }, true);
   addEventListener('click', (e) => {
     if (zitto && performance.now() < zitto && radice.contains(e.target)){ e.stopPropagation(); e.preventDefault(); }
     zitto = 0;

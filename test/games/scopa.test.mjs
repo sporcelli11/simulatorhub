@@ -352,14 +352,47 @@ test('scopa: interfaccia — tocchi, scelta della presa, fotogrammi', () => {
   assert.deepEqual(ui.tap(st, 'D2', null), { sel: 'D2' });
   assert.deepEqual(ui.tap(st, 'D2', 'D2'), { action: play('D2', 'C2'), sel: null });
   assert.deepEqual(ui.tap(st, 'B8', 'B8'), { action: play('B8', 'C5', 'S3'), sel: null });
-  // più prese: il secondo tocco non gioca, serve la scelta
+  // più prese: il secondo tocco non gioca; la presa si sceglie lasciando (o toccando) la carta da prendere (10 §4)
   assert.deepEqual(ui.tap(st, 'D7', 'D7'), { sel: 'D7' });
-  assert.deepEqual(ui.tap(st, 'D7#1', 'D7'), { action: play('D7', 'C2', 'C5'), sel: null });
-  assert.deepEqual(ui.tap(st, 'D7#1', null), { sel: 'D7' }, 'una presa di una carta non scelta non si gioca');
-  assert.deepEqual(ui.tap(st, 'D7#9', 'D7'), { sel: 'D7' });
   assert.deepEqual(ui.tap(st, 'C1', null), { sel: null }, 'carta non mia');
+  assert.deepEqual(ui.bersagli(st, ['D7']), ['t:B4', 't:S3', 't:C2', 't:C5', 'g:0', 'g:1']);
+  assert.deepEqual(ui.lascia(st, ['D7'], 't:C5', 'D7'), { action: play('D7', 'C2', 'C5'), sel: null });
+  assert.deepEqual(ui.lascia(st, ['D7'], 't:S3', null), { action: play('D7', 'B4', 'S3'), sel: null }, 'trascinata senza tocco');
+  assert.equal(ui.lascia(st, ['D7'], 'tavolo', null), null, 'chi può prendere deve prendere: sul tavolo torna in mano');
+  assert.equal(ui.lascia(st, ['D7'], 'g:7', null), null);
+  assert.deepEqual(ui.bersagli(st, ['D7', 'D2']), [], 'una carta alla volta');
   const hand = ui.hand(st, 'D7');
-  assert.ok(hand.includes('data-play="D7#0"') && hand.includes('data-play="D7#1"'));
+  assert.ok(!hand.includes('data-play="D7#') && !/>Prendi|Lasciala/.test(hand) && !hand.includes('data-drop'), 'niente pulsanti di presa');
+  assert.ok(hand.includes('Scegli la presa'));
+  const punti = ui.table(st, 'D7');
+  for (const k of ['tavolo', 't:S3', 't:B4', 't:C5', 't:C2']) assert.ok(punti.includes(`data-drop="${k}"`), k);
+  // la carta in tavola sta in più prese: la carta resta alzata e sopra la mano compaiono i gruppi (solo facce)
+  const s2 = state({ hands: [['D7', 'D2'], ['C1']], table: ['S3', 'B4', 'C5', 'C2', 'B1'], stock: ['B9'] });
+  const st2 = { ...st, view: scopa.view(s2, 0), legal: scopa.legal(s2, 0), status: scopa.status(s2) };
+  const scelta = { carta: 'D7', su: 'B4' };
+  assert.deepEqual(ui.lascia(st2, ['D7'], 't:B4', null), { sel: scelta });
+  assert.deepEqual(ui.lascia(st2, ['D7'], 't:B1', null), { action: play('D7', 'B1', 'B4', 'C2'), sel: null }, 'B1 sta in una presa sola');
+  assert.deepEqual(ui.alzate(scelta), ['D7']);
+  const gruppi = ui.hand(st2, scelta);
+  assert.deepEqual([...gruppi.matchAll(/data-drop="(g:\d+)"/g)].map((x) => x[1]), ['g:0', 'g:1'], 'le due prese con il quattro');
+  assert.ok(gruppi.includes('Scegli la presa') && !/>Prendi/.test(gruppi) && gruppi.includes('aria-label="Prendi '));
+  assert.ok(!/mini-faccia[^"]*" data-card/.test(gruppi) && gruppi.includes('data-faccia="B1"'), 'le facce nei gruppi non sono carte');
+  assert.ok(/class="carta[^"]*scelta[^"]*" data-card="D7"/.test(gruppi), 'la carta resta alzata');
+  assert.deepEqual(ui.lascia(st2, ['D7'], 'g:1', scelta), { action: play('D7', 'B4', 'S3'), sel: null });
+  assert.deepEqual(ui.lascia(st2, ['D7'], 'g:0', scelta), { action: play('D7', 'B1', 'B4', 'C2'), sel: null });
+  assert.deepEqual(ui.tap(st2, 'D7', scelta), { sel: 'D7' }, 'toccata di nuovo: via i gruppi, resta alzata');
+  // la scelta dopo un aggiornamento del tavolo
+  assert.deepEqual(ui.keep(st2, scelta), scelta);
+  assert.equal(ui.keep(st, scelta), 'D7', 'il quattro è in una presa sola: resta la carta');
+  assert.equal(ui.keep({ ...st2, legal: [] }, scelta), null);
+  assert.equal(ui.keep(st2, 'D2'), 'D2');
+  // la carta che non prende niente va sul tavolo
+  const s3 = state({ hands: [['B8', 'D2'], ['C1']], table: ['S3'], stock: ['B9'] });
+  const st3 = { ...st, view: scopa.view(s3, 0), legal: scopa.legal(s3, 0), status: scopa.status(s3) };
+  assert.deepEqual(ui.bersagli(st3, ['B8']), ['tavolo']);
+  assert.deepEqual(ui.lascia(st3, ['B8'], 'tavolo', null), { action: play('B8'), sel: null });
+  assert.equal(ui.lascia(st3, ['B8'], 't:S3', null), null);
+  assert.ok(ui.hand(st3, 'B8').includes('Non prende niente'));
   assert.ok(ui.hand(st, 'D2').includes('Tocca di nuovo'));
   assert.ok(ui.hand(st, null).includes('Tocca a te'));
   const html = ui.table(st);

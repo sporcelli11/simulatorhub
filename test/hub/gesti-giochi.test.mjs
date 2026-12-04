@@ -14,6 +14,8 @@ import { carteDi, conGesti, TAVOLO } from '../../apps/hub/src/gesti.js';
 import briscola from '../../games/briscola/ui.js';
 import tressette from '../../games/tressette/ui.js';
 import rubamazzo from '../../games/rubamazzo/ui.js';
+import scopa from '../../games/scopa/ui.js';
+import scopone from '../../games/scopone/ui.js';
 
 const SEME = '0123456789abcdef0123456789abcdef';
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
@@ -31,8 +33,12 @@ function conConferma(modo, f){
   try { return f(); } finally { if (prima === undefined) delete g.window; else g.window = prima; }
 }
 
-/** Le mosse fatte trascinando: la carta ferma, o alzata da un tocco, lasciata sui punti d'arrivo accesi e disegnati. */
-function conGesto(ui, st){
+/**
+ * Le mosse fatte trascinando: la carta ferma, o alzata da un tocco, lasciata sui punti d'arrivo accesi e disegnati;
+ * se serve ancora una scelta ({ sel }, per esempio il gruppo della Scopa) la carta si trascina di nuovo. tocco: false,
+ * solo dalla carta ferma (senza un tocco prima).
+ */
+function conGesto(ui, st, { tocco = true } = {}){
   const out = new Map();
   const dalla = (sel, carte, passi) => {
     const dis = disegnati(ui, st, sel);
@@ -45,6 +51,7 @@ function conGesto(ui, st){
   };
   for (const c of st.view.hand || []){
     dalla(null, [c], 0);
+    if (!tocco) continue;
     const t = ui.tap(st, c, null);
     if (t?.sel != null && !t.action) dalla(t.sel, alzate(ui, t.sel), 0);
   }
@@ -107,8 +114,7 @@ function partita(id, ui, { seats, options = {}, seme = 1, ferme = true } = {}){
         mosse++;
       }
       if (ferme){
-        const sola = new Map();
-        for (const c of st.view.hand || []) for (const k of ui.bersagli(st, [c])) if (disegnati(ui, st, null).has(k)){ const r = ui.lascia(st, [c], k, null); if (r?.action) sola.set(chiave(r.action), r.action); }
+        const sola = conGesto(ui, st, { tocco: false });
         for (const a of carte) assert.ok(sola.has(chiave(a)), `${dove}: ${JSON.stringify(a)} non si fa trascinando la carta ferma`);
       }
     }
@@ -121,7 +127,7 @@ function partita(id, ui, { seats, options = {}, seme = 1, ferme = true } = {}){
 }
 
 test('i giochi di G2 hanno i gesti (bersagli e lascia)', () => {
-  for (const ui of [briscola, tressette, rubamazzo]) assert.ok(conGesti(ui));
+  for (const ui of [briscola, tressette, rubamazzo, scopa, scopone]) assert.ok(conGesti(ui));
 });
 
 test('briscola: ogni carta giocabile va sul tavolo, trascinata o toccata; il lancio è il tavolo', () => {
@@ -156,4 +162,16 @@ test('rubamazzo: la carta va sulla carta da prendere, sul mazzetto da rubare o s
   // «prende tutte le uguali» (variante): una presa con più carte si fa lasciando la carta su una qualunque di loro
   const t = partita('rubamazzo', rubamazzo, { seats: 2, options: { prendeTutte: true }, seme: 7 });
   assert.ok(t.stati > 10, JSON.stringify(t));
+});
+
+test('scopa e scopone: la carta sulla carta da prendere; se sta in più prese si tocca il gruppo; senza prese sul tavolo', () => {
+  for (const seats of [2, 3, 4]){
+    const r = partita('scopa', scopa, { seats, seme: 20 + seats });
+    assert.ok(r.stati > 30 && r.mosse > r.stati, JSON.stringify(r));
+  }
+  const r = partita('scopone', scopone, { seats: 4, seme: 24 });
+  assert.ok(r.stati > 30 && r.mosse > r.stati, JSON.stringify(r));
+  // scopone scientifico a 9 carte (con le tre carte in tavola): altre prese possibili
+  const n = partita('scopone', scopone, { seats: 4, options: { carte: 9 }, seme: 9 });
+  assert.ok(n.stati > 30, JSON.stringify(n));
 });
