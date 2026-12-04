@@ -8,11 +8,12 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 - **Pubblicato**: la pagina principale del sito è l'hub «Tavolata» (`apps/hub`). I giochi di movimento restano
   raggiungibili in `/screen/` come archivio. Sito: https://simulatorhub.s-porcelli.workers.dev
-- **Si gioca**: Briscola (2, 3, 4 giocatori, computer a tre livelli) e Tombola (fino a 30, cartelle a serie valide), Scopa (2, 3, 4,
-  più smazzate fino a 11/16/21, computer). **Sette e mezzo** è costruito e provato nel browser ma **spento nel catalogo**
-  in attesa della decisione dell'utente sui giochi con puntata (si accende in `games/catalog.js`).
-- **Come**: TV/computer apre un tavolo (codice di 5 lettere + QR), i telefoni entrano con il nome; il primo è il
-  capotavola. Stato della partita sul server (Durable Object `Table`); viste private per telefono, TV senza mani.
+- **Si gioca**: Briscola, Scopa, Sette e mezzo (posta fissa di 1 moneta virtuale), Tombola, Mercante in rete; altri
+  giochi in arrivo (vedi diario). Menu: «Inizia a giocare» → Giochi di Natale / Classici → gioco → «Come giocate?».
+- **Come**: un telefono (o tablet o computer) apre il tavolo e lo **trasmette sulla TV** (Chromecast con la
+  Presentation API; altrimenti AirPlay / Duplica schermo, e allora quello schermo diventa il tavolo senza carte). Gli
+  altri entrano con codice di 5 lettere o QR. Stato della partita sul server (Durable Object `Table`); viste private
+  per telefono, TV senza mani. Decisione G6 in `docs/DECISIONI.md`.
 - **Verificato**: L0 (prove automatiche), L1 (`npm run e2e:hub`: briscola completa TV + 2 telefoni, tombola, partita
   contro il computer, rientro dopo ricarica). Sul sito vero: una partita intera contro il computer via WebSocket da
   script (03/12). **Non verificato**: telefoni veri, TV vere, iPhone, più di due persone, rete di casa.
@@ -194,3 +195,23 @@ con nome diverso («Mercante in rete»).
 - **Non verificato**: telefoni e TV veri, iPhone, 20 giocatori sulla TV, resa delle emoji sui televisori, il nome
   «Mercante in rete» come marchio, ripartizione dei premi (scelta nostra: le fonti non danno proporzioni).
 - Prossimo passo: prova dell'utente con dispositivi veri (L2); poi illustrazioni delle 40 figure e Cucù.
+
+### 04/12/2026 · Menu da videogioco, trasmissione sulla TV, mosse che scorrono
+
+Richieste dell'utente: niente browser della TV né HDMI, Chromecast e AirPlay di base, app dedicata in futuro;
+modalità «trasmissione» senza carte sullo schermo trasmesso; menu «Inizia a giocare → scelta del gioco» con i giochi di
+Natale insieme e un contenitore «Classici»; mosse più fluide, grafica più grande e semplice; altri giochi in parallelo,
+Burraco compreso.
+
+- **Menu** (`apps/hub/src/main.js`, `hub.css`): rotte `#/`, `#/giochi[/natale|classici]`, `#/gioco/<id>`, `#/entra`,
+  `#/mazzo`, `#/come`; scheda del gioco con tre modi (sulla TV, insieme sui telefoni, da soli). Frecce della tastiera.
+- **Trasmissione**: `#/tv/CODE` è la pagina del tavolo; `PresentationRequest` la apre sul Chromecast e il telefono resta
+  la mano (pulsante «Trasmetti sulla TV» nel salotto, icona TV durante la partita). Senza API la finestra «Trasmetti il
+  tavolo sulla TV» spiega AirPlay / Duplica schermo e porta questo schermo al tavolo. La pagina trasmessa si riconosce
+  (`navigator.presentation.receiver`) e nasconde i comandi.
+- **Movimento** (`apps/hub/src/motion.js`): aggiornamento per differenze e scorrimento FLIP delle carte (mano → tavolo
+  → prese), distribuzione a ondate; niente animazioni con `prefers-reduced-motion`.
+- **Carte**: più grandi; francesi a 52 e jolly (`'H13#2'` per le carte doppie) per i giochi di ramino.
+- Prove: `npm test` 310 verdi, `npm run e2e:hub` superato (nuovo percorso dal menu). Commit `04fc2b2`.
+- **Non verificato**: Chromecast reale (la Presentation API verso un Chromecast va provata: DA VERIFICARE), AirPlay
+  (DA VERIFICARE SU IPHONE), TV vere. Strada sicura per il futuro: ricevitore Google Cast registrato e app.

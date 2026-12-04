@@ -58,3 +58,15 @@ Aperte: `docs/gaming-hub/03-strategia.md` §8.
 - Sette e mezzo: «nessun gioco d'azzardo, non bisogna puntare al momento»: posta fissa di 1 moneta virtuale a mano.
 - Il gioco del mercante si chiama «Mercante in rete», con figure nostre e monete virtuali senza valore.
 - Carte: stile napoletano disegnato da noi, più altri mazzi a scelta di chi gioca.
+
+## G6 · 04/12/2026 · Il tavolo si trasmette, non si apre sulla TV (decisione dell'utente)
+
+- «1 e 2 non devono esistere, 3 e 4 invece sì di default»: niente browser della smart TV e niente computer con il
+  cavo HDMI come strade proposte. Strade predefinite: **Chromecast / Google TV** (Presentation API da Chrome) e
+  **AirPlay / Duplica schermo**.
+- Modalità «trasmissione»: lo schermo trasmesso è il tavolo e **non mostra le carte di nessuno**. Con Chromecast il
+  telefono di chi trasmette resta la sua mano; con la duplicazione dello schermo il dispositivo che duplica diventa
+  il tavolo e si gioca dagli altri telefoni.
+- La trasmissione deve essere **sempre possibile** (pulsante nel salotto e durante la partita).
+- **In futuro un'app dedicata** da scaricare (ricevitore Google Cast registrato e app per iPhone): solo idea, non ora.
+- Menu «da game designer»: «Inizia a giocare» → mondi (Giochi di Natale tutti insieme, Classici) → gioco → modo.
