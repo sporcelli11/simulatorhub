@@ -113,7 +113,8 @@ Dettagli in `06-ambienti-e-rilascio.md` §7.2.
 
 - ☐ **Informativa** e **termini** (anche per i 14-17enni, linguaggio semplice), base giuridica, età minima: scritti
   o rivisti da un legale (07 §6). Poi l'agente cambia la versione dei testi.
-- ☐ **Indirizzo di contatto** per i dati personali (con il dominio).
+- ☐ **Indirizzo di contatto** per i dati personali (con il dominio). Va nell'informativa; l'avviso «l'email del tuo
+  account è cambiata» manda lì chi non riesce più a entrare.
 - ☐ **DPA** con Cloudflare, Neon, GitHub; registro dei trattamenti.
 
 ## 8. Accendere
@@ -126,7 +127,13 @@ Poi, insieme:
   con nome utente, password dimenticata.
 - ☐ Accesso con il codice, con Google, con Apple (anche con l'email nascosta), collegamento dal profilo.
 - ☐ Una partita con l'account: compare nell'esportazione dei dati.
+- ☐ Cambio dell'email dal profilo: il codice arriva al nuovo indirizzo, l'avviso al vecchio.
 - ☐ Cancellazione dell'account; il giorno dopo il backup della notte e una prova di ripristino: l'account non torna.
+- ☐ **Pannello di Workers Logs** (Cloudflare → Workers → il Worker dello staging → Logs), dopo le prove sopra: aprire
+  qualche riga e guardare che cosa aggiunge Cloudflare a ogni richiesta (indirizzo della pagina, paese, indirizzo IP,
+  altri dati della rete). Nelle nostre righe non devono esserci email, password, codici, token, cookie né indirizzi
+  IP. Dire all'agente che cosa c'è: se Cloudflare tiene l'IP o altro che non serve, si spengono i log delle richieste
+  e restano solo le nostre righe (07 §6).
 - ☐ Telefono Android, iPhone (Safari), TV.
 - ☐ **Tavoli in UE** (lo staging ha `TAVOLI_GIURISDIZIONE=eu`; in locale non si può provare): aprire un tavolo,
   giocare con un telefono e il computer fino alla fine (le mosse del computer passano dall'allarme), mettere il

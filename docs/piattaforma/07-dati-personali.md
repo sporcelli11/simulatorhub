@@ -138,5 +138,6 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
     fuori dall'Europa (non misurato).
 - **Workers Logs** (`observability` acceso in `wrangler.jsonc`): le nostre righe non contengono email, IP, token né
   id degli utenti, ma Cloudflare aggiunge da sé i dati di ogni richiesta (indirizzo della pagina, paese e altri
-  dettagli della rete). Da controllare nel pannello quali sono davvero (non verificato) e, se servisse, spegnere i log
-  delle richieste e tenere solo le nostre righe. Conservazione secondo il piano (al più 7 giorni).
+  dettagli della rete). Da controllare nel pannello quali sono davvero (non verificato; passo dell'utente sullo
+  staging, 09 §8) e, se servisse, spegnere i log delle richieste e tenere solo le nostre righe. Conservazione secondo
+  il piano (al più 7 giorni). Informativa, indirizzo di contatto, DPA e registro dei trattamenti: 09 §7.
