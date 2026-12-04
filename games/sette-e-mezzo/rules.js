@@ -156,6 +156,7 @@ const ACTIONS = { carta: true, sto: true };
 
 export default {
   id: 'sette-e-mezzo',
+  name: 'Sette e mezzo',
   players: { min: 2, max: 12 },
   rotateDeal: false,          // il primo banco è il posto 0 (il capotavola); poi passa secondo le regole
   options: {

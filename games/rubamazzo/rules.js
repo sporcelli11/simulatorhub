@@ -78,6 +78,7 @@ function finish(s){
 
 export default {
   id: 'rubamazzo',
+  name: 'Rubamazzo',
   players: { min: 2, max: 4 },
   options: {
     prendeTutte: { default: false, values: [false, true], label: 'Con più carte uguali in tavola si prendono tutte' },

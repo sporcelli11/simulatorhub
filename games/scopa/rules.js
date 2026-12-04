@@ -137,6 +137,7 @@ function finishDeal(s){
 
 export default {
   id: 'scopa',
+  name: 'Scopa',
   players: { allowed: [2, 3, 4] },
   options: {
     punti: { default: 11, values: [11, 16, 21], label: 'Si vince a (punti)' },

@@ -5,8 +5,12 @@
 //
 // Contratto di un gioco (games/<id>/rules.js, export default):
 //   id                     nome tecnico
+//   name                   (facoltativo) il nome del gioco come si scrive nelle frasi: «Scala 40», «Cucù»
 //   players                { min, max } oppure { allowed: [2, 4] }
-//   options                { chiave: { default, values: [...], label } } varianti riconosciute, scelte prima di iniziare
+//   options                { chiave: { default, values: [...], label, names, help, advanced, when } } varianti
+//                          riconosciute, scelte prima di iniziare. Il motore legge solo default e values; gli altri
+//                          campi sono i testi per chi sceglie (label = la domanda, names = il nome di ogni valore,
+//                          help = che cosa cambia, advanced = secondo livello, when = { seats?, options? } quando vale)
 //   setup({ seats, options, rng }) → stato (solo dati JSON)
 //   legal(stato, posto)    → elenco di mosse valide per quel posto (vuoto se non tocca a lui)
 //   apply(stato, posto, mossa) → nuovo stato; lancia RuleError se la mossa non è valida. Non modifica lo stato dato.
@@ -24,6 +28,17 @@ export function seatsAllowed(game, n){
   const p = game.players || {};
   if (Array.isArray(p.allowed)) return p.allowed.includes(n);
   return Number.isInteger(n) && n >= (p.min ?? 1) && n <= (p.max ?? p.min ?? 1);
+}
+
+/** Quanti giocatori, in parole: «in 4», «in 2 o 4», «in 2, 3 o 4», «da 3 a 20». */
+export function seatsPhrase(game){
+  const p = game.players || {};
+  if (Array.isArray(p.allowed)){
+    const list = p.allowed.map(String);
+    return `in ${list.length > 1 ? `${list.slice(0, -1).join(', ')} o ${list.at(-1)}` : list[0]}`;
+  }
+  const min = p.min ?? 1, max = p.max ?? min;
+  return min === max ? `in ${min}` : `da ${min} a ${max}`;
 }
 
 /** Varianti: valori dati + predefiniti; rifiuta chiavi o valori che il gioco non prevede. */

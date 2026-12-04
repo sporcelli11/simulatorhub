@@ -86,6 +86,7 @@ function winnersOf(prize, s, drawn, last){
 
 export default {
   id: 'tombola',
+  name: 'Tombola',
   players: { min: 2, max: 30 },
   rotateDeal: false,          // il banco resta a chi apre la partita (il capotavola)
   options: {

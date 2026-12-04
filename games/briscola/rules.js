@@ -40,6 +40,7 @@ function finishTrick(s){
 
 export default {
   id: 'briscola',
+  name: 'Briscola',
   players: { allowed: [2, 3, 4] },
   options: {
     // In tre si gioca con 39 carte: per tradizione si toglie un due; quale cambia da tavolo a tavolo.

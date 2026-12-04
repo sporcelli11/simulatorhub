@@ -96,6 +96,7 @@ function finish(s){
 
 export default {
   id: 'mercante-in-rete',
+  name: 'Mercante in rete',
   players: { min: 3, max: 20 },
   rotateDeal: false,          // il mercante è il posto 0 (il capotavola)
   options: {

@@ -194,6 +194,7 @@ function finishDeal(s, lastWinner){
 
 export default {
   id: 'tressette',
+  name: 'Tressette',
   players: { allowed: [2, 4] },
   options: {
     punti: { default: 31, values: [21, 31, 41], label: 'Si vince a (punti)' },

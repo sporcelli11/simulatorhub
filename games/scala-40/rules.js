@@ -400,6 +400,7 @@ const toTable = (s, seat, m) => {
 
 export default {
   id: 'scala-40',
+  name: 'Scala 40',
   players: { min: 2, max: 6 },
   options: {
     uscita: { default: 101, values: [101, 201, UNA_MANO], label: 'Si esce a (punti), oppure una mano sola' },

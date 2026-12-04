@@ -462,6 +462,7 @@ function afterMeld(s, seat, last){
 
 export default {
   id: 'burraco',
+  name: 'Burraco',
   players: { allowed: [2, 4] },
   options: {
     punti: { default: 1005, values: [505, 1005, 1505, 2005, 0], label: 'Si vince a (punti)', names: { 0: 'Una mano sola' } },

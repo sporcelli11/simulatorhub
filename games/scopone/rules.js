@@ -120,6 +120,7 @@ function legalMoves(s, seat){
 
 export default {
   id: 'scopone',
+  name: 'Scopone',
   players: { allowed: [4] },
   options: {
     carte: { default: 10, values: [10, 9], label: 'Carte a testa (con 9 se ne mettono 4 in tavola)' },

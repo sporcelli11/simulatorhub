@@ -114,6 +114,7 @@ function next(s, seat){
 
 export default {
   id: 'cucu',
+  name: 'Cucù',
   players: { min: 3, max: 20 },
   options: {
     vite: { default: 3, values: [3, 5], label: 'Vite a testa (segnalini senza alcun valore)' },

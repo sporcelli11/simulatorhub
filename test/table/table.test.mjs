@@ -86,6 +86,71 @@ test('tavolo: mosse validate dal tavolo, partita fino alla fine, rivincita con i
   assert.notEqual(table.seats[0], first, 'alla rivincita comincia un altro');
 });
 
+/** Gioca la partita in corso fino alla fine con la prima mossa valida di chi può muovere. */
+async function playToEnd(table, atts){
+  let guard = 0;
+  while (table.phase === 'partita'){
+    for (const att of atts){
+      const s = stateFor(table, att, { games });
+      if (s.legal.length) assert.ok((await send(table, att, { t: 'mossa', action: s.legal[0] })).ok);
+    }
+    assert.ok(++guard < 400, 'la partita non finisce');
+  }
+}
+
+test('tavolo: chi arriva tardi aspetta durante la partita, entra a partita finita e si siede alla prossima', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  await send(table, atts[0], { t: 'gioco', game: 'briscola' });
+  await send(table, atts[0], { t: 'via' });
+  const carla = { role: 'p' };
+  const r = await send(table, carla, { t: 'ciao', name: 'Carla', key: key(7) });
+  assert.equal(r.error, 'iniziata');
+  assert.equal(r.msg, 'La partita è già iniziata: entri appena finisce.');
+  assert.equal(table.members.length, 2, 'durante la partita nessuno si aggiunge');
+  await playToEnd(table, atts);
+  assert.equal(table.phase, 'fine');
+  assert.ok((await send(table, carla, { t: 'ciao', name: 'Carla', key: key(7) })).ok, 'a partita finita si entra');
+  assert.equal(table.members.length, 3);
+  const waiting = stateFor(table, carla, { games });
+  assert.equal(waiting.me.name, 'Carla');
+  assert.equal(waiting.me.seat, null, 'non era seduta alla partita appena finita');
+  assert.deepEqual(waiting.legal, []);
+  assert.equal(waiting.view.hand, undefined, 'vede il tavolo come la TV, nessuna mano');
+  assert.ok((await send(table, atts[0], { t: 'ancora' })).ok);
+  assert.equal(table.phase, 'partita');
+  assert.ok(table.seats.includes(carla.id), 'alla partita dopo Carla è seduta');
+  assert.equal(stateFor(table, carla, { games }).view.hand.length, 3);
+  // e con la partita di nuovo in corso il prossimo arrivato aspetta ancora
+  assert.equal((await send(table, { role: 'p' }, { t: 'ciao', name: 'Dario', key: key(8) })).error, 'iniziata');
+});
+
+test('tavolo: il messaggio sul numero di giocatori dice il gioco e i numeri', async () => {
+  const two = await seated(['Anna', 'Bruno']);
+  await send(two.table, two.atts[0], { t: 'gioco', game: 'scopone' });
+  const r = await send(two.table, two.atts[0], { t: 'via' });
+  assert.equal(r.error, 'giocatori');
+  assert.equal(r.msg, 'A Scopone si gioca in 4: ora siete 2.');
+  const one = await seated(['Anna']);
+  await send(one.table, one.atts[0], { t: 'gioco', game: 'briscola' });
+  assert.equal((await send(one.table, one.atts[0], { t: 'via' })).msg, 'A Briscola si gioca in 2, 3 o 4: ora ci sei solo tu.');
+  await send(one.table, one.atts[0], { t: 'gioco', game: 'mercante-in-rete' });
+  assert.equal((await send(one.table, one.atts[0], { t: 'via' })).msg, 'A Mercante in rete si gioca da 3 a 20: ora ci sei solo tu.');
+  // chi arriva a partita finita può far saltare il numero: la rivincita lo dice
+  const four = await seated(['Anna', 'Bruno', 'Carla', 'Dario']);
+  await send(four.table, four.atts[0], { t: 'gioco', game: 'briscola' });
+  await send(four.table, four.atts[0], { t: 'via' });
+  await playToEnd(four.table, four.atts);
+  assert.ok((await send(four.table, { role: 'p' }, { t: 'ciao', name: 'Elsa', key: key(9) })).ok);
+  const again = await send(four.table, four.atts[0], { t: 'ancora' });
+  assert.equal(again.error, 'giocatori');
+  assert.equal(again.msg, 'A Briscola si gioca in 2, 3 o 4: ora siete 5.');
+  assert.equal(four.table.phase, 'fine', 'la partita non riparte');
+});
+
+test('tavolo: ogni gioco ha il suo nome per le frasi', () => {
+  for (const [id, g] of Object.entries(games)) assert.ok(typeof g.rules.name === 'string' && g.rules.name.length > 2, id);
+});
+
 test('tavolo: il computer gioca quando tocca a lui, con la sua sola vista', async () => {
   const { table, atts } = await seated(['Anna']);
   await send(table, atts[0], { t: 'gioco', game: 'briscola' });

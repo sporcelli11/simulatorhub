@@ -6,7 +6,7 @@
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
 //   via · mossa { action } · ancora · salotto · esci
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
-import { createMatch, resolveOptions, seatsAllowed, RuleError } from '../../../packages/engine/src/match.js';
+import { createMatch, resolveOptions, seatsAllowed, seatsPhrase, RuleError } from '../../../packages/engine/src/match.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100 });
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';          // senza I e O, facili da confondere sulla TV
@@ -78,8 +78,9 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
     let me = table.members.find((m) => m.keyHash === keyHash);
     const name = cleanName(msg.name);
     if (!me){
-      if (table.phase !== 'salotto') return fail('iniziata', 'La partita è già iniziata: aspetta la prossima.');
-      if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', 'Il tavolo è pieno.');
+      // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
+      if (table.phase === 'partita') return fail('iniziata', 'La partita è già iniziata: entri appena finisce.');
+      if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name, bot: null };
       table.members.push(me);
@@ -127,8 +128,9 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       const g = games[table.game];
       if (!g) return fail('gioco', 'Scegli prima un gioco.');
       const n = table.members.length;
-      if (!seatsAllowed(g.rules, n)) return fail('giocatori', 'Il numero di giocatori non va bene per questo gioco.');
-      // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo
+      if (!seatsAllowed(g.rules, n)) return fail('giocatori', `A ${g.rules.name || table.game} si gioca ${seatsPhrase(g.rules)}: ${n === 1 ? 'ora ci sei solo tu' : `ora siete ${n}`}.`);
+      // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo. Si siedono tutti i
+      // presenti, anche chi è arrivato a partita finita.
       const order = table.members.map((m) => m.id);
       const shift = g.rules.rotateDeal === false ? 0 : table.played % n;   // nei giochi con il banco, lo tiene il capotavola
       table.seats = [...order.slice(shift), ...order.slice(0, shift)];

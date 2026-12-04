@@ -26,16 +26,49 @@ Base di partenza misurata il 04/12/2026: `npm test` 421 prove verdi in circa 10,
 - **Non verificato**: il PDF FIBur non l'ho riletto io: mi fido della lettura riportata in `02` (marcata
   [verificato] da chi l'ha fatta).
 
+### C2 e C3 · Chi arriva tardi; messaggio sul numero di giocatori (P0)
+
+Un solo commit: i due cambi stanno nelle stesse righe di `table.js` e senza `git add -p` (interattivo) non si dividono.
+
+- **File**: `services/table/src/table.js`, `packages/engine/src/match.js`, `games/*/rules.js` (solo il campo `name`),
+  `test/table/table.test.mjs`, `test/engine/engine.test.mjs`, questo diario.
+- **Che cosa**:
+  - C2. `ciao` di una persona nuova è rifiutato solo in fase `partita`, con il codice `iniziata` e il testo «La partita
+    è già iniziata: entri appena finisce.» In fase `fine` è accettato: chi arriva diventa membro, vede il tavolo
+    finito come la TV (`me.seat === null`, `legal` vuoto, nessuna mano) e con `ancora` si siede, perché a ogni nuova
+    partita si siedono tutti i membri. Il testo del tavolo pieno dice anche quante persone ci sono già (04 §3.16).
+  - C3. Il rifiuto di `via`/`ancora` per il numero di giocatori ora dice «A {Gioco} si gioca {giocatori}: ora siete
+    {n}.»; con una persona sola «… ora ci sei solo tu.» («ora siete 1» non è italiano). I numeri vengono da
+    `seatsPhrase(rules)`, nuovo nel motore: «in 4», «in 2 o 4», «in 2, 3 o 4», «da 3 a 20». Il nome del gioco viene da
+    `rules.name`, campo facoltativo nuovo del contratto (scritto in `match.js`), messo negli 11 `rules.js`: così il
+    server non dipende dal catalogo, che sta cambiando in PL-A.
+  - Il contratto delle opzioni (`label`, `names`, `help`, `advanced`, `when`) è scritto nel commento di `match.js`.
+- **Prove nuove**: chi arriva tardi (rifiutato in partita con il testo giusto, accettato a partita finita, seduto dopo
+  `ancora` con 3 carte in mano, di nuovo rifiutato a partita ripartita); messaggio sul numero (Scopone in 2, Briscola
+  da soli, Mercante da soli, Briscola in 5 dopo un arrivo a fine partita: la rivincita non parte); ogni gioco ha
+  `name`; `seatsPhrase` in cinque casi.
+- **Verifiche**: `node --test test/table/table.test.mjs test/engine/engine.test.mjs` 17 su 17; `npm test` nel commit.
+  Prova a parte (script in `scratchpad/team/pl-c/tardi-ui.mjs`): per gli 11 giochi `ui.table` e `ui.result` con
+  `me.seat === null` a partita finita non si rompono.
+- **Non verificato**: il telefono di chi arriva a partita finita nel browser (oggi `main.js` mostra «Partita in corso»
+  solo a chi non ha ancora un nome; chi ha un nome salvato entra e vede la fine). È il passo A8 di PL-A.
+
 ## Richieste agli altri pacchetti
 
-(nessuna per ora)
+1. **PL-A (`main.js`, passo A8)**: con PL-C, `ciao` in fase `fine` riesce. Chi arriva a partita finita ha `st.me`
+   con `seat: null`, `st.view` è la vista del tavolo (come la TV) e `st.legal` è vuoto. Va mostrato «{Nome} aspetta di
+   sedersi: entra alla prossima partita» invece del risultato «Hai vinto / Hai perso». Durante la partita il server
+   risponde `errore` con `code: 'iniziata'` e il testo «La partita è già iniziata: entri appena finisce.»: quando la
+   fase torna `fine` o `salotto` il telefono deve rimandare `ciao` da solo (oggi lo rimanda solo alla riconnessione).
+2. **PL-A (salotto)**: se serve la frase sul numero di giocatori anche prima di premere «Dai il via», c'è
+   `seatsPhrase(rules)` in `packages/engine/src/match.js` («in 2, 3 o 4», «da 3 a 20») e `rules.name`.
 
 ## Criteri di accettazione (§9.4)
 
 | # | Stato |
 |---|---|
 | C-1 | fatto e verificato (C1) |
-| C-2 | non ancora fatto |
+| C-2 | fatto e verificato (C2, prova «chi arriva tardi…» in `test/table/table.test.mjs`) |
 | C-3 | non ancora fatto |
 | C-4 | non ancora fatto (P1) |
 | C-5 | non ancora fatto (P1) |
