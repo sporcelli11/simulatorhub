@@ -500,17 +500,17 @@ test('mercante in rete: l’interfaccia disegna tutta la partita, senza carte co
     playRandom(m, rnd, snap);
     const all = html.join('\n');
     assert.ok(!/undefined|NaN|\[object|null/.test(all), 'testi incompleti');
-    assert.ok(!/denaro|soldi|euro|scommess|vincit|azzardo|monet|puntat|in fiera/i.test(all.replace(/<[^>]*>/g, ' ')), 'solo gettoni di gioco nel testo (PL-B, B10; le classi .mr-monete restano), nome nostro');
+    assert.ok(!/denaro|soldi|euro|scommess|vincit|azzardo|monet|puntat|in fiera/i.test(all.replace(/<[^>]*>/g, ' ')), 'solo gettoni di gioco nel testo (PL-B, B10; le classi sono .mr-gettoni), nome nostro');
     assert.ok(!all.includes('<b>Lella') && all.includes('&lt;b&gt;Lella'), 'i nomi sono protetti');
     assert.match(all, /Gettoni di gioco, senza valore/);
-    for (const word of ['Montepremi', 'In vendita', 'Estratta', 'Estrai la prossima', 'Scopri il 1° premio', 'Classifica', 'mercante']) assert.ok(all.includes(word), `manca «${word}»`);
+    for (const word of ['In tavola', 'In vendita', 'Estratta', 'Estrai la prossima', 'Scopri il 1° premio', 'Classifica', 'mercante']) assert.ok(all.includes(word), `manca «${word}»`);
   }
 });
 
 test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   const m = createMatch(game, { seats: 4, seed: SEED });
-  assert.match(ui.hand(stFor(m, 0)), /Sei il mercante: quante carte metti in vendita\? Ne restano 4\./);
-  assert.match(ui.hand(stFor(m, 1)), /Il mercante Ada sceglie che cosa vendere/);
+  assert.match(ui.hand(stFor(m, 0)), /Quante carte vendi\? <small>Ne restano 4<\/small>/);
+  assert.match(ui.hand(stFor(m, 1)), /Sceglie Ada/);
   assert.equal(ui.hand(stFor(m, null)), '<p class="momento" aria-live="polite"><span>Guardi la partita.</span></p>', 'il momento comune (PL-B, B6)');
   assert.deepEqual(ui.act(stFor(m, 0), 'lotto:1'), { type: 'lotto', n: 1 });
   assert.equal(ui.act(stFor(m, 1), 'lotto:1'), null);
@@ -522,7 +522,7 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   assert.match(ui.hand(stFor(m, 0)), /data-act="ritira"/);
   assert.match(ui.table(stFor(m, null)), /Nessuna offerta/);
   m.act(1, { type: 'offri', amount: 5 });
-  assert.match(ui.hand(stFor(m, 1)), /L’offerta più alta è la tua: 5 gettoni/);
+  assert.match(ui.hand(stFor(m, 1)), /Sei in testa con 5 gettoni/);
   assert.ok(!ui.hand(stFor(m, 1)).includes('data-act="offri'));
   assert.match(ui.hand(stFor(m, 2)), /Pino offre 5 gettoni/);
   assert.match(ui.hand(stFor(m, 0)), /data-act="aggiudica">Aggiudica a Pino per 5</);
@@ -535,7 +535,7 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   skipAuction(m);
   // estrazione e vendita: tocco su una propria carta
   const mine = m.state().hands[2][0];
-  assert.match(ui.hand(stFor(m, 0)), /data-act="estrai">Estrai la prima carta</);
+  assert.match(ui.hand(stFor(m, 0)), /data-act="estrai" aria-label="Estrai la prima carta">Estrai</);
   assert.ok(!ui.hand(stFor(m, 2)).includes('data-act="estrai"'));
   assert.deepEqual(ui.tap(stFor(m, 2), mine, null), { sel: mine });
   assert.deepEqual(ui.tap(stFor(m, 2), mine, mine), { sel: null }, 'secondo tocco: la lascia');
@@ -546,7 +546,7 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   assert.equal(ui.act(stFor(m, 2), `vendi:${mine}:4`), null);
   m.act(2, { type: 'vendi', card: mine, price: 5 });
   assert.ok(ui.hand(stFor(m, 2), mine).includes(`data-act="togli:${mine}"`));
-  assert.ok(ui.hand(stFor(m, 3)).includes(`data-act="compra:${mine}">Compra a 5<`));
+  assert.match(ui.hand(stFor(m, 3)), new RegExp(`data-act="compra:${mine}" aria-label="Compra [^"]+ da &lt;b&gt;Lella per 5 gettoni"`));
   assert.match(ui.table(stFor(m, null)), /In vendita tra giocatori: .* di &lt;b&gt;Lella a 5/);
   m.act(3, { type: 'compra', card: mine });
   assert.match(ui.table(stFor(m, null)), /Tonino compra .* da &lt;b&gt;Lella per 5 gettoni/);
@@ -554,7 +554,7 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   const s = m.state(), card = s.deckB[0], loser = s.lost.findIndex((h) => h.includes(card));
   const tv = ui.table(stFor(m, null));
   assert.ok(tv.includes(`data-fig="${card}"`) && tv.includes(loser >= 0 ? 'La perde ' : 'Non era di nessuno'));
-  if (loser >= 0) assert.match(ui.hand(stFor(m, loser)), /l’avevi tu, è persa/);
+  if (loser >= 0) assert.match(ui.hand(stFor(m, loser)), /L’avevi tu, è persa/);
   assert.equal(coinsText(1), '1 gettone'); assert.equal(coinsText(12), '12 gettoni');
   assert.deepEqual(ui.frames(null, stFor(m, null)).map((f) => f.ms), [0]);
   while (!m.status().over) m.act(0, service(m.legal(0)));

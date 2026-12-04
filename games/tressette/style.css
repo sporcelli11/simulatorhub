@@ -22,6 +22,10 @@
 .ts-accusa { display: inline-flex; align-items: center; gap: .375rem; max-width: 100%; min-height: 2rem; padding: 0 .75rem; border-radius: var(--r-pillola);
   background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .ts-accusa b { font: 400 1.1em/1 var(--font-titoli); color: var(--attenzione-testo); white-space: nowrap; }
+/* sul telefono l'accusa in cifre («3×1», «1·2·3»), poche parole (09 §2.5); il nome sulla TV e nell'etichetta */
+.ts-accusa-cifre { display: none; font: 400 1.1em/1 var(--font-titoli); font-synthesis: none; }
+.tel .ts-accusa-nome { display: none; }
+.tel .ts-accusa-cifre { display: inline; }
 .ts-pescata { display: inline-flex; align-items: center; }
 .ts-pescata .carta { box-shadow: 0 0 0 3px var(--anello); }
 .ts-pila { display: inline-flex; padding-right: 10px; }
@@ -67,7 +71,7 @@
   cursor: pointer; touch-action: manipulation; transition: transform var(--dur-pressione) ease-out; }
 .ts-pulsante:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--oro-spessore); }
 .ts-pulsante.ts-chiaro { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello), 0 4px 0 rgba(0, 0, 0, .28); }
-.ts-avviso-accusa { text-align: center; margin: 0 0 var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); }
+.ts-avviso-accusa { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); }
 .ts-mano.ts-con-azioni .mano .carta { --cw: min(15vw, 9.4vh, 84px); }
 
 /* telefono: il segnapunti non c'è (i tuoi conti sono nella barra, quelli degli altri ai loro posti); il tavolo scorre

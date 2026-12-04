@@ -475,6 +475,59 @@ sotto, nessun pulsante TV in partita né a fine partita.
   `data-act="cambia-gioco"` (il foglio dei giochi si apre subito) invece di `salotto`. `hub-tocchi.mjs`: «P2 con la
   TV, secondo gioco: 3» (08 §8: 3), tutti i percorsi verdi.
 
+### P3 · 2. Gli altri sei giochi nella pelle, parole contate, correzioni chieste dal coordinatore
+
+- **File**: `games/{sette-e-mezzo,cucu,mercante-in-rete,scala-40,burraco,tombola}/ui.js` e i loro `style.css` (la Tombola
+  in `partita.css`) riscritti sui token nuovi: pedine, pillole icona + numero, `ui.conti` nella barra, il tuo posto non
+  disegnato al tavolo, frasi corte, tabelle nei dettagli. `apps/hub/src/tv.css` (pillole piccole a misura piena sulla
+  TV). Ritocchi a Scopa (TV: in alto e in basso pedina, dorsi e conti su una riga, così 9-10 carte in tavola non toccano
+  le scritte, B-7), Scopone (la coppia negli angoli solo quando ha qualcosa da contare; il pallino dei posti ha
+  l'etichetta «Coppia gialla/blu»), Tressette (accuse in cifre sul telefono: «3×1», «1·2·3»; il nome sulla TV e
+  nell'etichetta). `tools/e2e/hub-partita.mjs`: il conto delle parole salta il contenuto dei `<details>` chiusi (in
+  Chromium ha ancora `getClientRects`) e le iniziali sulle pedine (sono nomi).
+- **Parole decise dal coordinatore**: «montepremi» → «In tavola» (il mucchio di gettoni del Mercante); «paga doppio» →
+  «il reale dà il doppio». Nei file di PL-B non restano «monete», «puntata», «montepremi», «paga»: classi rinominate
+  (`.sm-gettoni`, `.sm-miei-gettoni`, `.sm-posta`, `.sm-scegli-gettoni`, `.mr-gettoni`); resta solo la fase `puntate`
+  delle regole di PL-C.
+- **Mercante**: il mercato è «Compra» e, per ogni carta, figura, pedina di chi vende e il prezzo con l'icona del gettone,
+  che è il pulsante (frase intera nell'`aria-label`); «Estrai» con l'etichetta «Estrai la prima carta / la prossima»;
+  il centro dice «Asta finita» (i premi fissati e chi estrae sono sotto, nascosti sul telefono); tolto il segno
+  «Mercante» sopra la mano (lo dicono il nastro e il pulsante). Sette e mezzo: punti brevi «7½» nelle pillole e ai posti
+  (le frasi restano «7 e mezzo»), stato in una parola («reale», «sta», «sballato»), esito ai posti con l'icona e il
+  segno, «Coperta» solo mentre si gioca, «Chiudi» con l'etichetta «Chiudi la partita». Scala 40: l'apertura in
+  preparazione con l'icona dei punti e × per togliere. Burraco e Scala 40: sul telefono niente «Nessun gioco» e
+  «Scarti N» (il monte si vede). Tombola: sul telefono solo il premio in palio.
+- **Sei richieste del coordinatore (dopo P2 di PL-A)**: 1. «Cambia gioco» manda `cambia-gioco` (già in beca516);
+  2. il «⋯» c'è nella barra della partita (`.tel-menu`, `data-act="menu-tavolo"`, 48 px, icona `altro`); 3. tolto
+  «monete» dal commento di `carte-napoletane.js` (ora «denari»): l'eccezione nel grep A-9 di PL-A non serve più;
+  4. `.indici-scelta button` 48 × 48 px; 5. il tavolo della Briscola è `div.bt` in `partita.css` (anche `.n2`, `.n3`);
+  6. la partita non usa né `.tondo.barra` né `.tondo-barra` (il menu ha la sua classe).
+- **Parole visibili sul telefono a 390×844** (`hub-partita.mjs P`, senza nomi, iniziali, codice e numeri). Prima: misura
+  del 04/12 prima di P3 passo 2 (con il contatore vecchio, che contava anche i dettagli chiusi); dopo: questo passo.
+
+  | Gioco | Partita prima → dopo | Fine capotavola | Fine ospite | Fine con la TV |
+  |---|---|---|---|---|
+  | Briscola | 15 → 4 | 16 → 6 | 20 → 6 | 17 → 7 |
+  | Scopa | 16 → 4 | 70 → 8 | 74 → 8 | 45 → 7 |
+  | Scopone | 18 → 4 | 80 → 10 | 84 → 10 | 51 → 7 |
+  | Rubamazzo | 14 → 4 | 38 → 6 | 42 → 6 | 25 → 6 |
+  | Tressette | 35 → 8 | 77 → 8 | 81 → 8 | 52 → 7 |
+  | Sette e mezzo | 35 → 12 | 40 → 10 | 43 → 9 | 28 → 8 |
+  | Cucù | 31 → 10 | 38 → 13 | 43 → 12 | 25 → 6 |
+  | Mercante in rete | 166 → 12 | 56 → 13 | 60 → 13 | 36 → 11 |
+  | Scala 40 | 28 → 12 | 45 → 9 | 48 → 8 | 32 → 6 |
+  | Burraco | 41 → 12 | 96 → 10 | 100 → 10 | 63 → 6 |
+  | Tombola | 27 → 9 | 47 → 11 | 51 → 11 | 32 → 6 |
+
+  Le partite del server sono mescolate a caso: il momento misurato cambia da un giro all'altro. In tre giri sono
+  usciti stati più pieni (Sette e mezzo con il riepilogo o un «reale», Tressette con tre accuse, Tombola con cinque
+  premi, Scala 40 con l'apertura in preparazione) e li ho accorciati uno per uno. Con più giocatori del giro di prova
+  (Sette e mezzo fino a 8, Mercante fino a 20) ogni posto aggiunge al più una parola di stato («sta», «sballato»).
+- **Verifiche**: `npm test` 581 prove, 580 verdi, 1 da fare; build ok; `hub-partita.mjs` 831 verdi, 1 rosso (Sette e
+  mezzo con un «sette e mezzo reale» a un posto: 15 parole), corretto subito dopo e rimisurato in P; P da solo 44 verdi.
+- **Non verificato**: schermate degli altri sei giochi guardate una per una (le faccio dopo l'unione con la base);
+  iPhone: DA VERIFICARE SU IPHONE.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -507,9 +560,14 @@ sotto, nessun pulsante TV in partita né a fine partita.
 2. **PL-A**: `apps/hub/src/icone-partita.js` aggiunge a `ICON` gettone, vita, punti, mazzo e giro; se servono fuori
    dalla partita si spostano in `icons.js`. `.chi` (pedina + nome) e `.conta.piccola` (32 px) sono in `partita.css`:
    possono diventare componenti comuni.
-3. **PL-C, «Montepremi» e «paga doppio»**: `messaggi.test.mjs` e `opzioni.test.mjs` contano `montepremi` e `paga` tra
-   le parole di denaro, ma le interfacce del Mercante e del Sette e mezzo le usano e le prove dei giochi cercano
-   «Montepremi». Da decidere insieme (es. «Premi in palio», «il banco dà il doppio»); PL-B non li ha cambiati.
+3. **PL-C, «Montepremi» e «paga doppio»: risolto** (decisione del coordinatore in P3): «In tavola» e «il reale dà il
+   doppio». Righe di PL-C cambiate da PL-B: `test/games/mercante-in-rete.test.mjs` 503 (messaggio: le classi sono
+   `.mr-gettoni`), 506 («In tavola» nell'elenco delle parole), 512 («Quante carte vendi? <small>Ne restano 4</small>»),
+   513 («Sceglie Ada»), 525 («Sei in testa con 5 gettoni»), 538 («Estrai» con l'etichetta), 549 (il pulsante
+   «Compra» è il prezzo, la frase nell'`aria-label`), 557 («L’avevi tu, è persa»);
+   `test/games/sette-e-mezzo.test.mjs` 512 (messaggio: le classi sono `.sm-gettoni`), 537-544 («il reale dà il
+   doppio: 2 gettoni», l'esito ai posti con l'icona: `perde <span class="sm-delta" …>`, «Il reale dà il doppio
+   <small>Prendi 2 gettoni · il banco passa a te»).
 4. **PL-C, `view.vincolo` per carta** (facoltativo, P2): una frase per turno basta quasi sempre; nel Burraco, quando
    nello stesso turno sono ferme la carta raccolta e una calata per la chiusura, il tocco sulla carta raccolta mostra
    la frase della chiusura. Se serve, una mappa `view.vincoli[carta]` per le carte ferme da sole.
@@ -532,7 +590,7 @@ Stato al 04/12, dopo e671dac (B1-B10 e B2 di 08: S20, S21, movimento, S28, R12),
 | B-10 | verde | `partita.test.mjs` e `hub-partita.mjs` B-10 (6 verdi) |
 | B-11 | verde | `partita.test.mjs`, 11 prove sul testo visibile e sugli `aria-label`; il `grep` trova solo classi e la fase `puntate` |
 | B-12 | verde, con una nota | `npm test` 554 prove, 553 verdi, 1 da fare; `hub-giochi.mjs` 11 su 11; `hub-partita.mjs` 788 verdi, 0 rossi. «scala 40 … legal veloce» una volta rosso con la macchina carica, verde da solo |
-| B-13 | non fatto (P1) | esadecimali ancora in Burraco (1), Cucù (1), Mercante (3), Sette e mezzo (1): passa alla pelle P3 |
+| B-13 | verde (P3) | nei `style.css` dei giochi nessun esadecimale e nessun token vecchio (`--denari`, `--carta`, `--inchiostro`, `--titoli`, `--panno-2/3`) |
 
 Altre prove nel browser: `hub-trasmissione.mjs` verde; `hub-tavolo.mjs` rosso come da B4 (aspetta `.scelta` dopo un
 tocco che ora gioca subito): lo sistema la versione di PL-A all'unione. Passi nuovi di `hub-partita.mjs`: B9 (contrasti,

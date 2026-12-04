@@ -56,6 +56,8 @@
 .tel-tavolo .sc-tavola.sc-fitte .carta { --cw: min(14.5vw, 8vh); }
 .tel-tavolo .sc-dorsi { min-height: 30px; }
 .tv-tavolo .sc-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
+/* TV: in alto e in basso pedina, dorsi e conti su una riga, così il centro ha l'altezza per 10 carte in tavola (B7) */
+.tv-tavolo .sc-posto.p-alto, .tv-tavolo .sc-posto.p-basso { flex-direction: row; gap: var(--spazio-3); }
 .tv-tavolo .sc-tavola .carta, .tv-tavolo .sc-mossa .carta { --cw: 17vh; }
 .tv-tavolo .sc-tavola.sc-fitte .carta { --cw: 14.5vh; }
 .tv-tavolo .sc-centro .sc-riepilogo { font-size: 1.25em; padding: 2vh 2vw; }

@@ -33,6 +33,11 @@ const PLURAL = { 1: 'assi', 2: 'due', 3: 'tre' };
 
 /** Un'accusa in breve, per il posto al tavolo: «Napoletana», «Tre assi», «Quattro tre» (il resto nell'etichetta). */
 const accusaBreve = (a) => (a.kind === 'napoletana' ? 'Napoletana' : `${a.kind === 'quattro' ? 'Quattro' : 'Tre'} ${PLURAL[a.rank]}`);
+/** Un'accusa in cifre, per il telefono (09 §2.5, poche parole): «1·2·3» la napoletana, «3×1» tre assi, «4×3» quattro tre.
+ *  Il nome intero è nell'etichetta e sulla TV. */
+const accusaCifre = (a) => (a.kind === 'napoletana' ? '1·2·3' : `${a.kind === 'quattro' ? 4 : 3}×${a.rank}`);
+/** La pillola di un'accusa: il nome (TV) o le cifre (telefono), i punti; il testo intero per chi legge con la voce. */
+const accusaPillola = (a, etichetta = accusaText(a)) => `<span class="ts-accusa" role="img" aria-label="${esc(etichetta)}: ${a.points} punti"><span class="ts-accusa-nome">${accusaBreve(a)}</span><span class="ts-accusa-cifre">${accusaCifre(a)}</span> <b>+${a.points}</b></span>`;
 /** Testo di un'accusa: «Napoletana di denari», «Tre assi: manca l’asso di spade», «Quattro tre». */
 export function accusaText(a){
   if (a.kind === 'napoletana') return `Napoletana di ${IT_SUIT_NAMES[a.suit]}`;
@@ -125,7 +130,7 @@ export default {
       const mine = st.me?.seat === seat;
       const team = v.teams[seat];
       const turn = v.turn === seat, wins = v.showWinner === seat;
-      const acc = v.accuse.filter((a) => a.seat === seat).map((a) => `<span class="ts-accusa" role="img" aria-label="${esc(accusaText(a))}: ${a.points} punti">${accusaBreve(a)} <b>+${a.points}</b></span>`).join('');
+      const acc = v.accuse.filter((a) => a.seat === seat).map((a) => accusaPillola(a)).join('');
       const drawn = (v.draws || []).find((d) => d.seat === seat);
       const showDrawn = drawn && !inHand.has(drawn.card) && !onTable.has(drawn.card);
       const pile = lt && lt.winner === seat && v.phase === 'play'
@@ -190,7 +195,7 @@ export default {
       return `<button class="ts-pulsante ts-accusa-btn" type="button" data-act="accusa:${esc(a.combo)}">${esc(accusaText(c))} <b>+${c.points}</b></button>`;
     }).join('')}</div>` : '';
     const pending = (v.pending || []).length && myTurn
-      ? `<p class="ts-avviso-accusa">Accusi giocando: ${v.pending.map((a) => `${esc(accusaBreve(a))} +${a.points}`).join(', ')}</p>` : '';
+      ? `<p class="ts-avviso-accusa">${v.pending.map((a) => accusaPillola(a, `Accusi giocando: ${accusaText(a)}`)).join('')}</p>` : '';
     // i segnali: una parola per pulsante; che cosa vogliono dire sta nell'etichetta e nelle regole
     const sigHTML = sigs.length ? `<div class="ts-azioni" role="group" aria-label="Segnali al compagno">
         <button class="ts-pulsante ts-chiaro" type="button" data-play="${sel}" aria-label="Gioca senza segnale">Gioca</button>

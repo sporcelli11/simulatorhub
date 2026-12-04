@@ -46,11 +46,12 @@ p.tv-gioco { display: block; margin-top: 1em; }
 /* B7 · minimi della TV a 1920 (radice 30 px): nessun testo sotto .8rem (24 px); i punteggi grandi almeno quanto i nomi;
    mai opacity sul testo. Quando un gioco passa ai componenti comuni (B13) la sua riga qui sparisce. */
 .tv .sc-punto, .tv .sn-punto, .tv .s4-conti small, .tv .bu-conti td small { font-size: max(.8em, .8rem); opacity: 1; }
-.tv-tavolo .mr-monete { font-size: 1em; }
-.tv-tavolo .mr-premio-chi, .tv-tavolo .mr-ruolo, .tv-tavolo .cu-etichetta, .tv-tavolo .s4-etichetta { font-size: .8rem; opacity: 1; }
+.tv-tavolo .s4-etichetta { font-size: .8rem; opacity: 1; }
 .tv-tavolo .mr-piccola .mr-fig-nome { display: none; }
 .tv-tavolo .mr-mini small { font-size: .8rem; }
-.tv-tavolo .sm-monete { font-size: 1.3em; }
+/* sulla TV le pillole dei conti hanno sempre la misura piena (le piccole servono al telefono): si leggono da 3 m */
+.tv-tavolo .conta.piccola { height: 2.5rem; padding: 0 .75rem; gap: .375rem; font-size: var(--fs-conta); }
+.tv-tavolo .conta.piccola .ico { width: 1.25rem; height: 1.25rem; }
 /* meno movimento: niente animazioni né transizioni; l'etichetta degli eventi (M9) compare e sparisce senza muoversi */
 @media (prefers-reduced-motion: reduce) { *:not(.evento) { animation: none !important; transition: none !important; } }
 

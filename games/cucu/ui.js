@@ -1,9 +1,12 @@
 // Cucù · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono): tutti i giocatori in griglia (fino a 20, leggibili da
-// lontano), le vite, chi tocca, i re mostrati, la scoperta finale. hand(): la propria carta e due pulsanti grandi.
-// Le vite sono segnalini senza alcun valore. Valori di data-act: tengo, scambio, mazzo, avanti. Nessuna selezione.
+// lontano), le vite a pillola, chi tocca, i re mostrati, la scoperta finale (pelle «Sul tavolo», 09). Sul telefono il
+// tuo posto non c'è: le tue vite e la mano sono nella barra (conti), la tua carta nella mano. hand(): la propria carta
+// e due pulsanti grandi, senza frasi di spiegazione (stanno nelle regole). Le vite sono segnalini senza alcun valore.
+// Valori di data-act: tengo, scambio, mazzo, avanti. Nessuna selezione.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, daLeCarte, azioni, evento, rigaFine } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, daLeCarte, azioni, evento, rigaFine, conta, pedina } from '../../apps/hub/src/frasi.js';
+import { icona } from '../../apps/hub/src/icone-partita.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -14,12 +17,8 @@ const can = (st, type) => (st.legal || []).some((a) => a.type === type);
 /** Colonne della griglia: in 20 restano quattro righe da cinque. */
 export const colsFor = (n) => (n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 4 : 5);
 
-function dots(lives, max){
-  const shown = Math.max(max, lives);
-  let out = '';
-  for (let i = 0; i < shown; i++) out += `<span class="cu-vita ${i < lives ? 'piena' : ''}"></span>`;
-  return `<span class="cu-vite" role="img" aria-label="${livesText(lives)} su ${max}">${out}</span>`;
-}
+/** Le vite di un posto: pillola con il cuore e il numero (09 §2.3); a 0 vite niente pillola (il posto dice «fuori»). */
+const vite = (lives, max, opts = {}) => (lives > 0 ? conta('vita', lives, `${livesText(lives)} su ${max}`, { ...opts, classe: 'cu-vite' }) : '');
 
 /** Che cosa è appena successo, in una frase. */
 function lastText(st){
@@ -76,25 +75,33 @@ export default {
 
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
 
+  /** I tuoi conti nella barra (09 §4): le tue vite e a che mano si è. */
+  conti(st){
+    const v = st.view;
+    return vite(v.players[st.me.seat].lives, v.maxLives) + conta('giro', v.hand, `Mano ${v.hand}`);
+  },
+
   table(st){
     const v = st.view, n = v.seats, me = st.me?.seat, s = v.summary;
-    const cols = colsFor(n), rows = Math.ceil(n / cols);
-    const tiles = Array.from({ length: n }, (_, seat) => {
+    // sul telefono il tuo posto non è al tavolo (la tua carta è nella mano, le tue vite nella barra)
+    const seats = Array.from({ length: n }, (_, seat) => seat).filter((seat) => seat !== me);
+    const cols = colsFor(seats.length), rows = Math.ceil(seats.length / cols);
+    const tiles = seats.map((seat) => {
       const p = v.players[seat];
       const card = !p.in ? '<span class="cu-carta-vuota"></span>' : p.card ? cardHTML(p.card) : backHTML();
       const lost = s && !s.replay && s.delta[seat] < 0, won = s && (s.winners || []).includes(seat);
-      const cls = ['cu-posto', v.turn === seat ? 'cu-turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', seat === v.dealer ? 'cu-mazziere' : ''].filter(Boolean).join(' ');
+      const cls = ['cu-posto', v.turn === seat ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', seat === v.dealer ? 'cu-mazziere' : ''].filter(Boolean).join(' ');
       return `<div class="${cls}">
         <div class="cu-carta">${card}</div>
         <div class="cu-dati">
-          <span class="cu-nome">${esc(nameOf(st, seat))}${seat === me ? ' (tu)' : ''}</span>
-          ${seat === v.dealer && !p.out ? '<span class="cu-etichetta">mazziere</span>' : ''}
-          ${dots(p.lives, v.maxLives)}
+          <span class="cu-chi chi">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span></span>
+          ${seat === v.dealer && !p.out ? '<span class="cu-etichetta">Mazziere</span>' : ''}
+          ${vite(p.lives, v.maxLives, { piccola: true })}
           <span class="cu-stato">${badge(st, seat)}</span>
         </div>${p.shown && !s ? evento('Cucù!', `cu-${v.hand}-${seat}`) : ''}
       </div>`;
     }).join('');
-    const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span>dal mazzo</span></div>` : '';
+    const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span>Dal mazzo</span></div>` : '';
     return `<div class="cu cu-c${cols} cu-r${rows}">
       <div class="cu-testa">
         <div class="cu-info">
@@ -112,45 +119,35 @@ export default {
     if (seat == null) return momento('Guardi la partita.');
     const p = v.players[seat], s = v.summary;
     const mine = `<div class="cu-mia">${v.card ? cardHTML(v.card) : p.in ? backHTML() : ''}</div>`;
-    const life = `<p class="cu-mie-vite">${dots(p.lives, v.maxLives)} <span>Hai <b>${livesText(p.lives)}</b></span></p>`;
     let hint = '', spiega = '', go = false;
     const btns = [];
     if (v.phase === 'giro'){
-      if (!p.in) hint = 'Sei fuori: guardi la partita fino alla fine.';
+      if (!p.in) hint = 'Sei fuori';
       else if (can(st, 'tengo')){
-        go = true;
+        go = true; hint = 'Tocca a te';
         const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
+        btns.push('<button class="btn" type="button" data-act="tengo">Tengo</button>');
         if (seat === v.dealer){
-          hint = 'Tocca a te <small>Sei il mazziere: tieni la carta o la cambi con una del mazzo?</small>';
-          btns.push('<button class="btn" type="button" data-act="tengo">Tengo</button>');
-          if (can(st, 'mazzo')) btns.push('<button class="btn chiaro" type="button" data-act="mazzo">Cambio con il mazzo</button>');
-          spiega = `<p class="cu-spiega">Se dal mazzo esce un re, tieni la tua carta.</p>`;
+          if (can(st, 'mazzo')) btns.push(`<button class="btn chiaro" type="button" data-act="mazzo" aria-label="Cambio con il mazzo">${icona('mazzo')}Dal mazzo</button>`);
         } else {
-          const blocked = v.next != null && v.players[v.next].shown;
-          hint = 'Tocca a te: tieni la carta o la scambi?';
-          btns.push('<button class="btn" type="button" data-act="tengo">Tengo</button>', `<button class="btn chiaro" type="button" data-act="scambio">Scambio con ${nextName}</button>`);
-          spiega = `<p class="cu-spiega">${blocked ? `${nextName} ha già mostrato il re: lo scambio non passerebbe.` : `Se ${nextName} ha un re, dice «cucù» e tieni la tua.`}</p>`;
+          btns.push(`<button class="btn chiaro" type="button" data-act="scambio">Scambio con ${nextName}</button>`);
+          // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
+          if (v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${nextName} ha il re</p>`;
         }
-      } else {
-        const done = { tiene: 'Hai tenuto la tua carta.', scambia: 'Hai scambiato la carta.', bloccato: 'Cucù: hai tenuto la tua carta.', mazzo: 'Hai cambiato con il mazzo.', 'mazzo-re': 'Dal mazzo è uscito un re: tieni la tua.' }[p.act] || '';
-        const wait = `${tocca(st, v.turn)}${v.turn === v.dealer ? ', il mazziere' : ''}`;
-        const asked = v.next === seat ? ' Può scambiare con te.' : '';
-        hint = v.blind ? `${wait} <small>Sei il mazziere: guarderai la carta quando tocca a te.</small>` : `${wait} <small>${`${done}${asked}`.trim()}</small>`;
-        if (p.shown && !p.act) hint = `${wait} <small>Hai mostrato il re: cucù!</small>`;
-      }
+      } else hint = tocca(st, v.turn);
     } else if (s){
       const d = s.delta[seat];
-      if (s.replay) hint = 'Tutti pari all’ultima vita: la mano non conta.';
-      else if (s.together && s.winners.includes(seat)) hint = 'Pari all’ultima vita: vincete insieme!';
-      else if (s.out.includes(seat)) hint = 'Hai finito le vite: sei fuori.';
-      else if (d < 0) hint = d === -2 ? 'L’asso di denari: perdi due vite.' : 'Hai la carta più bassa: perdi una vita.';
-      else if (d > 0) hint = 'Il re di denari: guadagni una vita.';
-      else if (!p.in) hint = 'Sei fuori: guardi la partita.';
-      else hint = s.final && s.winners.includes(seat) ? 'Hai vinto!' : 'Sei salvo.';
-      if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Vedi la classifica' : 'Prossima mano'}</button>`); }
-      else if (!s.final) hint += ` <small>${daLeCarte(st)}.</small>`;
+      if (s.replay) hint = 'Si rigioca la mano';
+      else if (s.together && s.winners.includes(seat)) hint = 'Vincete insieme!';
+      else if (s.out.includes(seat)) hint = 'Sei fuori';
+      else if (d < 0) hint = d === -2 ? 'Perdi due vite' : 'Perdi una vita';
+      else if (d > 0) hint = 'Guadagni una vita';
+      else if (!p.in) hint = 'Sei fuori';
+      else hint = s.final && s.winners.includes(seat) ? 'Hai vinto!' : 'Sei salvo';
+      if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : 'Prossima mano'}</button>`); }
+      else if (!s.final) hint += ` <small>${daLeCarte(st)}</small>`;
     }
-    return `${momento(hint, { turno: go })}<div class="mano-scorre">${mine}${life}${spiega}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go })}<div class="mano-scorre">${mine}${spiega}</div>${azioni(btns)}`;
   },
 
   tap(){ return { sel: null }; },
@@ -165,7 +162,9 @@ export default {
     const title = r.draw ? `Vincono insieme: ${names(st, r.winners)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`;
     const s = v.summary;
     const last = s ? `<p class="cu-fine-nota">Ultima mano: ${(v.order || []).filter((p) => s.cards[p]).map((p) => `${esc(nameOf(st, p))} ${RANK[rankOf(s.cards[p])].replace(/^l’|^il /, '')}`).join(' · ')}</p>` : '';
-    return `<h2 class="fine-titolo">${title}</h2><p class="cu-fine-nota">Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}. Vite: segnalini senza alcun valore.</p>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })}><span>${esc(nameOf(st, p))}${p === me ? ' (tu)' : ''}</span><b>${r.lives[p] > 0 ? livesText(r.lives[p]) : r.winners.includes(p) ? 'ultima vita' : 'fuori'}</b></li>`).join('')}</ol>${last}`;
+    // le vite con il cuore (09 §2.3); per chi legge con la voce, la riga dice «2 vite»
+    const fine = (p) => (r.lives[p] > 0 ? livesText(r.lives[p]) : r.winners.includes(p) ? 'ultima vita' : 'fuori');
+    return `<h2 class="fine-titolo">${title}</h2><p class="cu-fine-nota">Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}</p>
+      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${esc(nameOf(st, p))}: ${fine(p)}"><span>${esc(nameOf(st, p))}</span><b>${r.lives[p] > 0 ? `${icona('vita')}${r.lives[p]}` : fine(p)}</b></li>`).join('')}</ol>${last}`;
   },
 };

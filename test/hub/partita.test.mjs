@@ -169,7 +169,7 @@ test('sette e mezzo: «Chiudi la partita» apre la conferma, solo «Chiudi» man
   const m = play('sette-e-mezzo', { until: (mm) => mm.view(0).phase === 'riepilogo' && !mm.view(0).last && mm.legal(0).some((a) => a.type === 'chiudi') });
   const st = stateFor('sette-e-mezzo', m, 0, 'partita');
   assert.equal(st.view.phase, 'riepilogo');
-  assert.match(ui.hand(st, null), /data-act="chiudi">Chiudi la partita</);
+  assert.match(ui.hand(st, null), /data-act="chiudi" aria-label="Chiudi la partita">Chiudi</);
   assert.deepEqual(ui.act(st, 'chiudi', null), { sel: 'chiudi' }, 'il primo tocco apre la conferma, nessuna mossa');
   const conferma = phoneGameHTML({ code: 'ABCDE' }, st, ui, 'chiudi');
   assert.match(conferma, /class="momento tocca"[^>]*><span[^>]*>Chiudi la partita per tutti\?<\/span>/);

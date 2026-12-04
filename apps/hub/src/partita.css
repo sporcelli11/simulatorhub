@@ -176,42 +176,56 @@
 
 /* ---- briscola: il tavolo. Gli altri come pedine con il nome, i dorsi e le prese (icona + numero); al centro il mazzo
    con la briscola e le carte giocate ---- */
-.bt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--spazio-1); }
+/* il tavolo della Briscola è div.bt: .bt da solo è il pulsante della pelle (button, a, label; 09 §4), che non deve prendere
+   l'altezza del tavolo */
+div.bt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--spazio-1); }
 .bt-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); min-width: 0; text-align: center; padding: 4px; }
 .bt-posto.p-alto { grid-area: 1 / 2; } .bt-posto.p-basso { grid-area: 3 / 2; } .bt-posto.p-sinistra { grid-area: 2 / 1; } .bt-posto.p-destra { grid-area: 2 / 3; }
 .bt-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
 .bt-centro { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; gap: calc(var(--cw) * .5); min-height: 0; }
 /* in due e in tre sul telefono il centro prende tutta la larghezza (ai lati non c'è nessuno) */
-.bt.n2 .bt-centro, .bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
+div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
 .bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * var(--carta-rapporto)); flex: none; }
 .bt-mazzo .briscola { position: absolute; left: calc(var(--cw) * .75); top: 0; transform: rotate(90deg); }
 .bt-mazzo .pila { position: absolute; left: 0; top: 0; }
 .bt-mazzo .bt-conta { position: absolute; left: 0; top: calc(100% + var(--spazio-1)); }
 .bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
-.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
+div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .bt-giocata { position: absolute; left: 50%; top: 50%; margin: calc(var(--cw) * -.8) 0 0 calc(var(--cw) * -.5); }
 .bt-giocata.p-basso { transform: translate(0, 34%) rotate(-3deg); } .bt-giocata.p-alto { transform: translate(0, -34%) rotate(4deg); }
 .bt-giocata.p-sinistra { transform: translate(-78%, 0) rotate(-8deg); } .bt-giocata.p-destra { transform: translate(78%, 0) rotate(7deg); }
 .mano-compagno .chi { margin-bottom: var(--spazio-1); }
 
-/* ---- tombola ---- */
-.tb { height: 100%; display: grid; gap: 14px; grid-template-columns: 1fr; align-content: start; }
-.tb-ultimo { display: flex; align-items: center; gap: 14px; }
-.tb-numero { font: 800 4.2rem/1 var(--titoli); background: var(--denari); color: var(--inchiostro); border-radius: 50%; width: 1.7em; height: 1.7em; display: grid; place-items: center; border: 3px solid var(--inchiostro); flex: none; }
-.tb-etichetta { font: 750 1.2rem var(--titoli); } .tb-restano { margin-left: auto; font-size: .9rem; opacity: .9; text-align: right; }
+/* ---- tombola (pelle «Sul tavolo», 09): il numero uscito su un disco d'oro, tabellone e premi incassati nel panno ---- */
+.tb { height: 100%; display: grid; gap: var(--spazio-2); grid-template-columns: 1fr; align-content: start; }
+.tb-ultimo { display: flex; align-items: center; gap: var(--spazio-2); }
+.tb-numero { display: grid; place-items: center; flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900);
+  box-shadow: 0 6px 0 var(--oro-spessore); font: 400 4.2rem/1 var(--font-titoli); font-synthesis: none; }
+.tb-etichetta { font: 400 var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; }
+.tb-restano { margin-left: auto; font-size: var(--fs-2); color: var(--testo-2); text-align: right; }
 .tb-tabellone { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
-.tb-n { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; background: var(--panno-2); color: rgba(253,253,251,.55); font: 700 .8rem var(--titoli); }
-.tb-n.uscito { background: var(--carta); color: var(--inchiostro); } .tb-n.ultimo { background: var(--denari); outline: 2px solid var(--carta); }
-.tb-lato h3 { margin: 10px 0 6px; }
+.tb-n { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; background: var(--incasso); color: var(--testo-2); font: 400 .8rem var(--font-titoli); }
+.tb-n.uscito { background: var(--crema-50); color: var(--inchiostro-900); } .tb-n.ultimo { background: var(--oro-400); color: var(--inchiostro-900); outline: 2px solid var(--avorio); }
+.tb-lato h3 { margin: var(--spazio-1) 0 6px; font: 400 var(--fs-4)/1.2 var(--font-titoli); }
 .tb-premi, .tb-vicini { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.tb-premi li, .tb-vicini li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 10px; border-radius: var(--r-1); background: var(--panno-2); }
-.tb-premi li.prossimo { outline: 2px solid var(--denari); } .tb-premi li.fatto { background: var(--carta); color: var(--inchiostro); }
+.tb-premi li, .tb-vicini li { display: flex; justify-content: space-between; gap: var(--spazio-1); padding: 6px 12px; border-radius: var(--r-2); background: var(--incasso); }
+.tb-premi li.prossimo { box-shadow: inset 0 0 0 2px var(--oro-400); } .tb-premi li.fatto { background: var(--oro-400); color: var(--inchiostro-900); }
+.tb-con { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; margin-left: 6px; padding: 0 4px; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: 400 .9em/1 var(--font-titoli); }
+/* telefono: il numero e i premi a pillola; tabellone, più vicini e scritte restano sulla TV (il sacchetto è nella barra) */
 .tel.gioco-tombola .tel-tavolo { flex: none; min-height: 0; } .tel.gioco-tombola .tel-mano { flex: 1 1 auto; max-height: none; min-height: 0; }
-.tel.gioco-tombola .tb-tabellone, .tel.gioco-tombola .tb-vicini, .tel.gioco-tombola .tb-lato h3:last-of-type { display: none; }
+.tel.gioco-tombola .tb-tabellone, .tel.gioco-tombola .tb-vicini, .tel.gioco-tombola .tb-lato h3, .tel.gioco-tombola .tb-etichetta, .tel.gioco-tombola .tb-restano, .tel.gioco-tombola .tb-premi b { display: none; }
+.tel.gioco-tombola .tb { gap: var(--spazio-1); }
+.tel.gioco-tombola .tb-ultimo { justify-content: center; }
 .tel.gioco-tombola .tb-numero { font-size: 2.6rem; }
-.cartelle { display: grid; gap: 12px; margin-top: 12px; }
-.cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--carta); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 7px; }
-.cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: 800 1.05rem var(--titoli); color: var(--inchiostro); }
-.cartella .libera { background: #EEF0EA; } .cartella .num { background: var(--carta); border: 1.5px solid var(--riga); }
-.cartella .segnato { background: var(--attenzione); border-color: var(--inchiostro); color: var(--inchiostro); }   /* inchiostro su oro (05 P0-7) */ .cartella .ora { outline: 3px solid var(--denari); }
+.tel.gioco-tombola .tb-premi { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+/* sul telefono solo il premio in palio (i fatti e chi li ha fatti sono sulla TV; i tuoi nel momento) */
+.tel.gioco-tombola .tb-premi li { display: none; }
+.tel.gioco-tombola .tb-premi li.prossimo { display: block; }
+.tel.gioco-tombola .tb-premi li { padding: 4px 12px; border-radius: var(--r-pillola); font: 400 var(--fs-2)/1.4 var(--font-titoli); color: var(--testo-2); }
+.tel.gioco-tombola .tb-premi li.prossimo { color: var(--avorio); } .tel.gioco-tombola .tb-premi li.fatto { color: var(--inchiostro-900); }
+.cartelle { display: grid; gap: var(--spazio-1); margin-top: var(--spazio-1); }
+.cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--crema-50); border-radius: var(--r-2); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); padding: 7px; }
+.cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: 400 1.05rem var(--font-titoli); color: var(--inchiostro-900); }
+.cartella .libera { background: var(--crema-200); } .cartella .num { background: var(--crema-50); border: 1.5px solid var(--crema-300); }
+.cartella .segnato { background: var(--oro-400); border-color: var(--oro-spessore); color: var(--inchiostro-900); }   /* inchiostro su oro: 8,6:1 */ .cartella .ora { outline: 3px solid var(--oro-spessore); }

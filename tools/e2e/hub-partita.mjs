@@ -25,12 +25,12 @@ const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 const TEL = [{ width: 360, height: 640 }, { width: 412, height: 915 }, { width: 1920, height: 1080 }];
 const TV = { width: 1920, height: 1080 };
 // gli 11 giochi: posti e opzioni per arrivare alla fine in poche mosse
-// nomi e punteggi sulla TV, gioco per gioco (B-7: i punteggi grandi almeno quanto i nomi). Cucù (vite a pallini) e
-// Tombola (nessun punteggio) usano solo le classi comuni .posto-nome e .punti.
+// nomi e punteggi sulla TV, gioco per gioco (B-7: i punteggi grandi almeno quanto i nomi). Nella pelle «Sul tavolo» i
+// punteggi sono pillole .conta; la Tombola (nessun punteggio) usa solo le classi comuni .posto-nome e .punti.
 const PUNTI = {
-  briscola: ['.bt-nome', '.bt-prese'], scopa: ['.sc-nome', '.sc-punti'], scopone: ['.sn-nome, .sn-coppia-nome', '.sn-coppia-punti b'],
-  rubamazzo: ['.rm-nome', '.rm-conta'], tressette: ['.ts-nome, .ts-parte-nome', '.ts-parte b'], 'sette-e-mezzo': ['.sm-nome', '.sm-monete'],
-  'mercante-in-rete': ['.mr-nome', '.mr-monete'], 'scala-40': ['.s4-nome', '.s4-punti'], burraco: ['.bu-chi', '.bu-punti'],
+  briscola: ['.bt-nome', '.bt-prese'], scopa: ['.sc-nome', '.sc-punti'], scopone: ['.sn-nome', '.sn-coppia-conti .conta'],
+  rubamazzo: ['.rm-nome', '.rm-conta'], tressette: ['.ts-nome, .ts-parte-nome', '.ts-parte b'], 'sette-e-mezzo': ['.sm-nome', '.sm-gettoni'],
+  cucu: ['.cu-nome', '.cu-vite'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'],
 };
 const GIOCHI = {
   briscola: { n: 2 }, scopa: { n: 2 }, scopone: { n: 4 }, rubamazzo: { n: 2 }, tressette: { n: 2, options: { punti: 21 } },
@@ -669,17 +669,19 @@ async function provaRisultato(){
 
 // ---------- P (09 §2.5): parole visibili sul telefono, in partita ≤ 12 e alla fine ≤ 20, senza i nomi ----------
 // Si contano le parole (con almeno una lettera) dei testi che si vedono nella pagina del telefono senza aprire fogli:
-// anche quelli da scorrere, non quelli nascosti (display, visibility, opacity 0, «Altro…» chiuso). Non contano i nomi
-// dei giocatori, il codice del tavolo, i numeri (hanno la loro icona) e ciò che sta dentro le carte.
+// anche quelli da scorrere, non quelli nascosti (display, visibility, opacity 0, dettagli chiusi: si conta il solo titolo).
+// Non contano i nomi dei giocatori e le loro iniziali sulle pedine, il codice del tavolo, i numeri (hanno la loro icona)
+// e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
 const TETTO = { partita: 12, fine: 20 };
 function testiVisibili(){
-  const vis = (el) => { if (!el.getClientRects().length) return false; for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
+  const chiuso = (el) => { const d = el.closest('details:not([open])'); return !!d && !el.closest('summary'); };
+  const vis = (el) => { if (!el.getClientRects().length || chiuso(el)) return false; for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
   const out = [];
   const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     const el = n.parentElement;
-    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig') || !vis(el)) continue;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina') || !vis(el)) continue;
     out.push(t);
   }
   return out.join(' ');

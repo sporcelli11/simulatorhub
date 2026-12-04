@@ -91,10 +91,11 @@ export default {
       const turn = v.turn === seat, takes = mv?.seat === seat;
       const backs = `<span class="sn-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="sn-posto p-${placeOf(seat, viewer)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}" data-k="sn-posto-${seat}">
-        <span class="sn-chi chi">${pedina(st, seat)}<span class="sn-nome chi-nome"><i class="sn-pallino sq-${team}"></i>${esc(nameOf(st, seat))}</span></span>${backs}</div>`;
+        <span class="sn-chi chi">${pedina(st, seat)}<span class="sn-nome chi-nome"><i class="sn-pallino sq-${team}" role="img" aria-label="Coppia ${COLORE[team]}"></i>${esc(nameOf(st, seat))}</span></span>${backs}</div>`;
     }).join('');
-    const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
-      <i class="sn-pallino sq-${t}"></i>${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>`).join('');
+    // la coppia negli angoli solo quando ha qualcosa da contare (R12): un riquadro con il solo pallino non dice nulla
+    const teams = [0, 1].map((t) => pillole(v, t).some(Boolean) ? `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
+      <i class="sn-pallino sq-${t}"></i>${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>` : '').join('');
     const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone'].filter(Boolean);
     const info = `<div class="sn-info" data-k="sn-info"><span>Smazzata ${v.deal}</span><span>Si vince a ${v.target}</span>${extra.length ? `<span>Con ${extra.join(', ')}</span>` : ''}</div>`;
 

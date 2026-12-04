@@ -509,7 +509,7 @@ function drawAll(m){
   } });
   const all = html.join('\n');
   assert.ok(!/undefined|NaN|\[object/.test(all), 'testi incompleti');
-  assert.ok(!/denaro|soldi|euro|scommess|vincita|azzardo|monet/i.test(all.replace(/<[^>]*>/g, ' ')), 'solo gettoni di gioco nel testo (PL-B, B10; le classi .sm-monete restano)');
+  assert.ok(!/denaro|soldi|euro|scommess|vincita|azzardo|monet/i.test(all.replace(/<[^>]*>/g, ' ')), 'solo gettoni di gioco nel testo (PL-B, B10; le classi sono .sm-gettoni)');
   return all;
 }
 
@@ -534,13 +534,13 @@ test('sette e mezzo: interfaccia con la posta fissa: monete, nessuna puntata, pu
   assert.match(text, /1 gettone/); assert.match(text, /gettoni/);
   assert.deepEqual(ui.frames(null, stFor(m, null)).map((f) => f.ms), [0]);
 
-  // il reale: «paga doppio: 2 gettoni»
+  // il reale: «dà il doppio: 2 gettoni» (decisione del coordinatore per P3)
   let s = rigged({ fixed: true, hidden: ['B6', 'C7', 'S6'], stock: ['C9', 'S1'] });
   s = run(s, [[1, 'carta'], [2, 'sto'], [0, 'sto']]);
   const fake = { seats: 3, options: s.options, view: (i) => game.view(s, i ?? null), legal: (i) => game.legal(s, i), status: () => game.status(s) };
-  assert.match(ui.table(stFor(fake, null)), /paga doppio: 2 gettoni/);
-  assert.match(ui.table(stFor(fake, null)), /perde 1 gettone/);
-  assert.match(ui.hand(stFor(fake, 1)), /paga doppio: prendi 2 gettoni e il banco passa a te/);
+  assert.match(ui.table(stFor(fake, null)), /il reale dà il doppio: 2 gettoni/);
+  assert.match(ui.table(stFor(fake, null)), /perde <span class="sm-delta" role="img" aria-label="1 gettone">/);
+  assert.match(ui.hand(stFor(fake, 1)), /Il reale dà il doppio <small>Prendi 2 gettoni · il banco passa a te/);
   assert.match(ui.hand(stFor(fake, 2)), /perdi 1 gettone/);
 });
 
