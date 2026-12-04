@@ -1,0 +1,435 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import ts, { thirdsOf, trickWinner, playable, combos, comboCards, scoreDeal, STRENGTH } from '../../games/tressette/rules.js';
+import { chooseMove } from '../../games/tressette/bot.js';
+import ui, { accusaText, parseCombo, sortHand } from '../../games/tressette/ui.js';
+import { createMatch, replay, resolveOptions, RuleError } from '../../packages/engine/src/match.js';
+import { createRng } from '../../packages/engine/src/rng.js';
+import { deck40 } from '../../packages/engine/src/cards.js';
+
+const SEED = '0123456789abcdef0123456789abcdef';
+const t = (...cards) => cards.map((card, seat) => ({ seat, card }));
+const seedOf = (k) => (k * 104729 + 31).toString(16).padStart(32, '0');
+
+/** Stato costruito a mano: mani e monte dati, posto 0 di mano. */
+function crafted(n, hands, { options = {}, stock = [] } = {}){
+  const s = ts.setup({ seats: n, options: resolveOptions(ts, options), rng: createRng(SEED) });
+  s.hands = hands.map((h) => h.slice());
+  s.stock = stock.slice();
+  return s;
+}
+/** Le 40 carte divise: il posto 0 riceve `first` più carte in ordine di mazzo, gli altri le successive; il resto è monte. */
+function partition(n, first){
+  const rest = deck40().filter((c) => !first.includes(c));
+  const hands = [first.concat(rest.splice(0, 10 - first.length))];
+  for (let k = 1; k < n; k++) hands.push(rest.splice(0, 10));
+  return { hands, stock: rest };
+}
+const turnOf = (s) => ts.status(s).turn;
+const playFirst = (s) => { const seat = turnOf(s); return ts.apply(s, seat, ts.legal(s, seat).find((a) => a.type === 'gioca' && !a.segnale)); };
+
+/** Gioca fino alla fine; pick(legal, seat). Restituisce risultato e riepiloghi delle smazzate. */
+function playOut(m, pick){
+  const deals = [];
+  let guard = 0;
+  while (!m.status().over){
+    const seat = m.status().turn ?? 0;                 // a fine smazzata «avanti» può premerlo chiunque
+    m.act(seat, pick(m.legal(seat), seat));
+    const s = m.state();
+    if (s.phase !== 'play' && s.summary && deals.at(-1) !== s.summary) deals.push(s.summary);
+    assert.ok(++guard < 6000, 'la partita non finisce');
+  }
+  return { result: m.status().result, deals };
+}
+const random = (rng) => (legal) => legal[rng.int(legal.length)];
+
+test('tressette: forza delle carte e chi prende', () => {
+  const order = [3, 2, 1, 10, 9, 8, 7, 6, 5, 4];
+  for (let i = 1; i < order.length; i++) assert.ok(STRENGTH[order[i - 1]] > STRENGTH[order[i]], `${order[i - 1]} batte ${order[i]}`);
+  assert.equal(trickWinner(t('D4', 'D3', 'D2', 'D1')), 1, 'il tre batte tutto');
+  assert.equal(trickWinner(t('C1', 'C10', 'C2', 'C9')), 2, 'il due batte asso e re');
+  assert.equal(trickWinner(t('S10', 'S9', 'S8', 'S7')), 0, 're, cavallo, fante, sette');
+  assert.equal(trickWinner(t('B5', 'D3', 'C3', 'S3')), 0, 'senza briscola prende solo il seme d’uscita');
+  assert.equal(trickWinner(t('B5', 'B4')), 0);
+  assert.equal(trickWinner(t('B5', 'B6')), 1);
+});
+
+test('tressette: punti in terzi, ultima presa, 11 punti a smazzata', () => {
+  assert.equal(deck40().reduce((a, c) => a + thirdsOf(c), 0), 32, '10 punti e 2/3 nelle carte');
+  assert.deepEqual(['D1', 'D2', 'D3', 'D10', 'D9', 'D8', 'D7', 'D4'].map(thirdsOf), [3, 1, 1, 1, 1, 1, 0, 0]);
+  for (let a = 0; a <= 32; a++){
+    // Wikipedia scarta i terzi e poi aggiunge l'ultima presa, pagat arrotonda il totale: stesso risultato
+    assert.equal(Math.floor(a / 3) + 1, Math.floor((a + 3) / 3));
+    for (const lastTeam of [0, 1]){
+      const won = [[], []];
+      let left = a;
+      for (const c of deck40()){ const th = thirdsOf(c); if (th && left >= th){ won[0].push(c); left -= th; } else won[1].push(c); }
+      if (left) continue;                            // somma non componibile con queste carte
+      const sum = scoreDeal({ won, lastTeam, accuse: [0, 0] });
+      assert.equal(sum.points[0] + sum.points[1], 11, `${a} terzi: in tutto 11`);
+    }
+  }
+  const sum = scoreDeal({ won: [['D1', 'C1', 'D3', 'S10'], deck40().filter((c) => !['D1', 'C1', 'D3', 'S10'].includes(c))], lastTeam: 0, accuse: [3, 4] });
+  assert.deepEqual(sum.thirds, [8, 24]);
+  assert.deepEqual(sum.cards, [3, 8], '8 terzi + ultima presa = 3 punti e 2/3 → 3');
+  assert.deepEqual(sum.points, [6, 12], 'le accuse si sommano');
+});
+
+test('tressette: distribuzione in quattro e in due, comincia chi segue il mazziere', () => {
+  for (const [n, stock] of [[4, 0], [2, 20]]){
+    const s = createMatch(ts, { seats: n, seed: SEED }).state();
+    assert.deepEqual(s.hands.map((h) => h.length), Array(n).fill(10));
+    assert.equal(s.stock.length, stock);
+    assert.equal(new Set([...s.stock, ...s.hands.flat()]).size, 40, 'nessuna carta doppia o mancante');
+    assert.equal(s.dealer, n - 1);
+    assert.equal(ts.status(s).turn, 0);
+  }
+  assert.throws(() => createMatch(ts, { seats: 3, seed: SEED }), RuleError);
+  assert.throws(() => createMatch(ts, { seats: 4, seed: SEED, options: { punti: 25 } }), RuleError);
+  assert.throws(() => createMatch(ts, { seats: 4, seed: SEED, options: { cappotto: true } }), RuleError);
+});
+
+test('tressette: obbligo di rispondere al seme; chi non ha il seme gioca quello che vuole', () => {
+  const s0 = crafted(4, [['D4', 'D5', 'C1'], ['D9', 'S2', 'S3'], ['C10', 'S4', 'B4'], ['B1', 'B2', 'B3']]);
+  assert.equal(ts.legal(s0, 0).filter((a) => !a.segnale).length, 3, 'chi esce gioca qualsiasi carta');
+  assert.deepEqual(ts.legal(s0, 1), [], 'non è il suo turno');
+  const s1 = ts.apply(s0, 0, { type: 'gioca', card: 'D4' });
+  assert.deepEqual(ts.legal(s1, 1), [{ type: 'gioca', card: 'D9' }], 'ha denari: deve rispondere, e non fa segnali');
+  assert.throws(() => ts.apply(s1, 1, { type: 'gioca', card: 'S3' }), (e) => e instanceof RuleError && e.code === 'seme');
+  const s2 = ts.apply(s1, 1, { type: 'gioca', card: 'D9' });
+  assert.equal(ts.legal(s2, 2).length, 3, 'senza denari: qualsiasi carta');
+  const s3 = ts.apply(ts.apply(s2, 2, { type: 'gioca', card: 'C10' }), 3, { type: 'gioca', card: 'B3' });
+  assert.equal(s3.lastTrick.winner, 1, 'il cavallo di denari batte il quattro; il tre di bastoni non conta');
+  assert.equal(turnOf(s3), 1, 'chi prende esce');
+  assert.equal(s0.hands[0].length, 3, 'apply non modifica lo stato dato');
+  assert.deepEqual(playable(['D1', 'C2'], [{ seat: 0, card: 'S4' }]), ['D1', 'C2']);
+});
+
+test('tressette: segnali di chi esce (busso, striscio, volo) e varianti', () => {
+  const hands = [['D4', 'D5', 'C1'], ['D9', 'S2', 'S3'], ['C10', 'S4', 'B4'], ['B1', 'B2', 'B3']];
+  const sig = (s, card) => ts.legal(s, 0).filter((a) => a.card === card && a.segnale).map((a) => a.segnale);
+  const all = crafted(4, hands);
+  assert.deepEqual(sig(all, 'D4'), ['busso', 'striscio'], 'ha altri denari: niente volo');
+  assert.deepEqual(sig(all, 'C1'), ['busso', 'volo'], 'ultima di coppe: niente striscio');
+  assert.deepEqual(sig(crafted(4, hands, { options: { segnali: 'busso e volo' } }), 'D4'), ['busso']);
+  assert.deepEqual(sig(crafted(4, hands, { options: { segnali: 'nessuno' } }), 'C1'), []);
+  assert.throws(() => ts.apply(all, 0, { type: 'gioca', card: 'C1', segnale: 'striscio' }), RuleError, 'segnale falso');
+  const led = ts.apply(all, 0, { type: 'gioca', card: 'D4', segnale: 'busso' });
+  assert.deepEqual(led.trick[0], { seat: 0, card: 'D4', segnale: 'busso' });
+  assert.equal(JSON.stringify(ts.view(led, null).trick).includes('busso'), true, 'il segnale è pubblico');
+  assert.throws(() => ts.apply(led, 1, { type: 'gioca', card: 'D9', segnale: 'volo' }), RuleError, 'solo chi esce');
+  const two = crafted(2, [['D4', 'D5', 'C1'], ['D9', 'S2', 'S3']]);
+  assert.equal(ts.legal(two, 0).some((a) => a.segnale), false, 'in due niente segnali');
+});
+
+test('tressette: accuse possibili in una mano', () => {
+  const ids = (hand) => combos(hand).map((c) => c.id).sort();
+  assert.deepEqual(ids(['D1', 'C1', 'S1', 'B7']), ['tre-1-B']);
+  assert.deepEqual(ids(['D3', 'C3', 'S3', 'B3', 'D2']), ['quattro-3']);
+  assert.deepEqual(ids(['C1', 'C2', 'C3', 'S1']), ['napoletana-C']);
+  assert.deepEqual(ids(['D1', 'D2', 'D3', 'C3', 'S3']), ['napoletana-D', 'tre-3-B'], 'una carta può stare in due accuse');
+  assert.deepEqual(ids(['D1', 'D2', 'C3', 'S10']), []);
+  assert.deepEqual(combos(['D1', 'D2', 'D3', 'C3', 'S3']).map((c) => c.points).sort(), [3, 3]);
+  assert.deepEqual(comboCards({ kind: 'tre', rank: 1, suit: 'B' }), ['D1', 'C1', 'S1']);
+  assert.deepEqual(comboCards({ kind: 'napoletana', suit: 'S' }), ['S1', 'S2', 'S3']);
+});
+
+test('tressette: accuse obbligatorie — le segna il tavolo alla prima giocata e contano a fine smazzata', () => {
+  const { hands } = partition(4, ['D1', 'D2', 'D3', 'C3', 'S3']);   // il posto 3 riceve tutti i bastoni: napoletana
+  let s = crafted(4, hands);
+  assert.deepEqual(ts.view(s, 0).pending.map((a) => a.id).sort(), ['napoletana-D', 'tre-3-B'], 'il giocatore sa che cosa verrà accusato');
+  assert.deepEqual(ts.view(s, null).accuse, [], 'prima di giocare non si sa niente');
+  assert.equal(ts.legal(s, 0).some((a) => a.type === 'accusa'), false, 'nessuna mossa da fare a mano');
+  assert.throws(() => ts.apply(s, 0, { type: 'accusa', combo: 'napoletana-D' }), RuleError);
+  s = playFirst(s);
+  assert.deepEqual(s.accuse.map((a) => [a.seat, a.kind, a.suit, a.points]).sort(), [[0, 'napoletana', 'D', 3], [0, 'tre', 'B', 3]]);
+  while (s.phase === 'play') s = playFirst(s);
+  assert.deepEqual(s.accuse.filter((a) => a.seat === 3).map((a) => a.kind), ['napoletana'], 'anche il posto 3');
+  assert.deepEqual(s.summary.accuse, [6, 3]);
+  assert.equal(s.summary.points[0] + s.summary.points[1], 11 + 9);
+  assert.deepEqual(s.scores, s.summary.points);
+  const none = (() => { let x = crafted(4, hands, { options: { accuse: 'no' } }); while (x.phase === 'play') x = playFirst(x); return x; })();
+  assert.deepEqual(none.accuse, [], 'variante senza accuse');
+  assert.equal(none.summary.points[0] + none.summary.points[1], 11);
+});
+
+test('tressette: accuse facoltative — solo al primo turno, prima di giocare la carta', () => {
+  const { hands } = partition(4, ['D1', 'D2', 'D3', 'C3', 'S3']);
+  let s = crafted(4, hands, { options: { accuse: 'facoltative' } });
+  const acc = (x, seat) => ts.legal(x, seat).filter((a) => a.type === 'accusa').map((a) => a.combo).sort();
+  assert.deepEqual(acc(s, 0), ['napoletana-D', 'tre-3-B']);
+  s = ts.apply(s, 0, { type: 'accusa', combo: 'napoletana-D' });
+  assert.equal(s.turn, 0, 'accusare non passa il turno');
+  assert.deepEqual(acc(s, 0), ['tre-3-B'], 'la stessa accusa non si ripete');
+  assert.throws(() => ts.apply(s, 0, { type: 'accusa', combo: 'napoletana-D' }), RuleError);
+  assert.throws(() => ts.apply(s, 0, { type: 'accusa', combo: 'napoletana-C' }), RuleError, 'accusa che non c’è');
+  s = ts.apply(s, 0, { type: 'gioca', card: 'D4' });
+  assert.deepEqual(s.accuse.map((a) => a.kind), ['napoletana'], 'chi gioca senza accusare ci rinuncia');
+  s = ts.apply(s, 1, { type: 'gioca', card: 'D9' });
+  s = ts.apply(s, 2, ts.legal(s, 2)[0]);
+  assert.deepEqual(acc(s, 3), ['napoletana-B']);
+  s = ts.apply(s, 3, ts.legal(s, 3).find((a) => a.type === 'gioca'));
+  for (let seat = 0; seat < 4; seat++) assert.deepEqual(acc(s, seat), [], 'dopo la prima presa niente accuse in quattro');
+});
+
+test('tressette in due: chi prende pesca per primo, la carta pescata si mostra, accuse con la carta pescata', () => {
+  const hands = [['C3', 'D1', 'D2', 'S1', 'B1', 'S4', 'S5', 'S6', 'B4', 'B5'], ['C4', 'C5', 'S8', 'S9', 'S10', 'B7', 'B8', 'B9', 'B10', 'D4']];
+  const stock = ['D3', 'C10', 'C9', 'C8'];
+  for (const accuse of ['facoltative', 'obbligatorie']){
+    let s = crafted(2, hands, { options: { accuse }, stock });
+    if (accuse === 'facoltative') assert.deepEqual(ts.legal(s, 0).filter((a) => a.type === 'accusa').map((a) => a.combo), ['tre-1-C'], 'tre assi prima della prima presa');
+    s = ts.apply(s, 0, { type: 'gioca', card: 'C3' });         // facoltative: non accusa i tre assi e ci rinuncia
+    assert.deepEqual(ts.legal(s, 1).map((a) => a.card), ['C4', 'C5'], 'anche in due si risponde al seme');
+    s = ts.apply(s, 1, { type: 'gioca', card: 'C4' });
+    assert.equal(s.lastTrick.winner, 0);
+    assert.deepEqual(s.draws, [{ seat: 0, card: 'D3' }, { seat: 1, card: 'C10' }], 'pesca prima chi ha preso');
+    assert.deepEqual(s.stock, ['C9', 'C8']);
+    assert.deepEqual(s.hands.map((h) => h.length), [10, 10]);
+    assert.deepEqual(ts.view(s, 1).draws, s.draws, 'la carta pescata si mostra all’altro');
+    if (accuse === 'facoltative'){
+      assert.deepEqual(ts.legal(s, 0).filter((a) => a.type === 'accusa').map((a) => a.combo), ['napoletana-D'], 'solo accuse con la carta pescata');
+      s = ts.apply(s, 0, { type: 'accusa', combo: 'napoletana-D' });
+    } else {
+      assert.deepEqual(ts.view(s, 0).pending.map((a) => a.id), ['napoletana-D']);
+      assert.deepEqual(ts.view(s, 1).pending, [], 'l’altro non vede le accuse in arrivo');
+      s = ts.apply(s, 0, { type: 'gioca', card: 'S4' });
+    }
+    const expected = [[0, 'napoletana', 'D', 1]];
+    if (accuse === 'obbligatorie') expected.unshift([0, 'tre', 'C', 0]);               // segnata dal tavolo alla prima giocata
+    assert.deepEqual(s.accuse.map((a) => [a.seat, a.kind, a.suit, a.trick]), expected);
+  }
+});
+
+test('tressette: fine smazzata — riepilogo, «avanti» da qualunque posto, il mazziere gira; partita al punteggio', () => {
+  let m = createMatch(ts, { seats: 4, seed: SEED, options: { punti: 41 } });
+  while (m.state().phase === 'play'){ const seat = m.status().turn; m.act(seat, m.legal(seat)[0]); }
+  const s = m.state();
+  assert.equal(s.phase, 'smazzata');
+  assert.equal(m.status().turn, null);
+  assert.equal(s.played.length, 40);
+  assert.deepEqual([0, 1, 2, 3].map((seat) => m.legal(seat)), Array(4).fill([{ type: 'avanti' }]));
+  assert.ok(m.view(null).summary, 'il riepilogo si vede sul tavolo');
+  assert.throws(() => m.act(2, { type: 'gioca', card: 'D1' }), RuleError);
+  m.act(2, { type: 'avanti' });
+  const s2 = m.state();
+  assert.equal(s2.dealer, 0);
+  assert.equal(m.status().turn, 1, 'esce chi segue il nuovo mazziere');
+  assert.equal(s2.dealNo, 2);
+  assert.deepEqual(s2.scores, s.scores, 'i punti restano');
+  assert.notDeepEqual(s2.hands, s.hands);
+
+  // pari sopra il punteggio: si gioca ancora; uno solo sopra: vince
+  let x = createMatch(ts, { seats: 4, seed: SEED }).state();
+  while (x.hands.flat().length > 1) x = playFirst(x);
+  const p = playFirst(x).summary.points;
+  const target = x.options.punti;
+  const tie = playFirst({ ...x, scores: [target - p[0] + 2, target - p[1] + 2] });
+  assert.equal(tie.phase, 'smazzata', 'pari sopra il punteggio: un’altra smazzata');
+  const win = playFirst({ ...x, scores: [target - p[0] + 3, target - p[1] + 2] });
+  assert.equal(win.phase, 'over');
+  assert.deepEqual(ts.status(win).result.winners, [0]);
+  const under = playFirst({ ...x, scores: [target - p[0] - 1, 0] });
+  assert.equal(under.phase, 'smazzata', 'nessuno al punteggio');
+});
+
+test('tressette: partite complete casuali in due e in quattro, con tutte le varianti', () => {
+  let games = 0;
+  for (const n of [2, 4]) for (const accuse of ['obbligatorie', 'facoltative', 'no']) for (const segnali of ['busso, striscio, volo', 'nessuno']) for (let k = 0; k < 4; k++){
+    const seed = seedOf(k + n * 10 + games);
+    const rng = createRng(seed);
+    const m = createMatch(ts, { seats: n, seed, options: { accuse, segnali, punti: 21 } });
+    const { result, deals } = playOut(m, random(rng));
+    for (const d of deals){
+      assert.equal(d.thirds.reduce((a, b) => a + b, 0), 32);
+      assert.equal(d.points.reduce((a, b) => a + b, 0), 11 + d.accuse.reduce((a, b) => a + b, 0), 'in tutto 11 più le accuse');
+      assert.equal(d.tricks.reduce((a, b) => a + b, 0), 40 / n);
+      if (accuse === 'no') assert.deepEqual(d.accuse, [0, 0]);
+    }
+    const totals = deals.reduce((acc, d) => acc.map((x, i) => x + d.points[i]), [0, 0]);
+    assert.deepEqual(result.points, totals, 'il punteggio è la somma delle smazzate');
+    assert.ok(Math.max(...result.points) >= 21);
+    assert.equal(result.points[result.winners[0]], Math.max(...result.points));
+    assert.equal(result.points.filter((p) => p === Math.max(...result.points)).length, 1);
+    assert.throws(() => m.act(0, { type: 'avanti' }), RuleError, 'a partita finita non si gioca');
+    games++;
+  }
+});
+
+test('tressette: le viste non mostrano le carte degli altri, il monte, le prese o il generatore', () => {
+  for (const n of [4, 2]){
+    const rng = createRng(SEED);
+    const m = createMatch(ts, { seats: n, seed: SEED });
+    for (let step = 0; step < 31; step++){
+      const s = m.state();
+      for (const viewer of [null, ...Array.from({ length: n }, (_, i) => i)]){
+        const v = m.view(viewer);
+        const text = JSON.stringify(v);
+        const shown = new Set((v.draws || []).map((d) => d.card));       // in due: la carta pescata si mostra per regola
+        for (let seat = 0; seat < n; seat++){
+          if (seat === viewer) continue;
+          for (const c of s.hands[seat]) if (!shown.has(c)) assert.ok(!text.includes(`"${c}"`), `posto ${viewer}: vede ${c} del posto ${seat}`);
+        }
+        for (const c of s.stock) assert.ok(!text.includes(`"${c}"`), `posto ${viewer}: vede ${c} del monte`);
+        for (const k of ['stock"', 'won"', 'rng"', 'hands"', 'acc"']) assert.ok(!text.includes(`"${k}`), `posto ${viewer}: ${k}`);
+        if (viewer == null) assert.equal(v.hand, undefined); else assert.deepEqual(v.hand, s.hands[viewer]);
+      }
+      const seat = m.status().turn ?? 0;
+      const legal = m.legal(seat);
+      m.act(seat, legal[rng.int(legal.length)]);
+    }
+  }
+});
+
+test('tressette: stessa partita dal seme e dal registro, ripresa da salvataggio', () => {
+  const rng = createRng(SEED);
+  const m = createMatch(ts, { seats: 4, seed: SEED, options: { accuse: 'facoltative' } });
+  for (let i = 0; i < 70; i++){ const seat = m.status().turn ?? 0; const legal = m.legal(seat); m.act(seat, legal[rng.int(legal.length)]); }
+  const snap = JSON.parse(JSON.stringify(m.snapshot()));
+  assert.deepEqual(replay(ts, snap).state(), m.state());
+  const resumed = createMatch(ts, { saved: snap });
+  const a = playOut(resumed, (legal) => legal[0]).result, b = playOut(m, (legal) => legal[0]).result;
+  assert.deepEqual(a, b);
+});
+
+test('tressette: mosse non valide rifiutate', () => {
+  const m = createMatch(ts, { seats: 4, seed: SEED });
+  const s = m.state();
+  assert.throws(() => m.act(1, { type: 'gioca', card: s.hands[1][0] }), RuleError, 'fuori turno');
+  assert.throws(() => m.act(0, { type: 'gioca', card: s.hands[1][0] }), RuleError, 'carta di un altro');
+  assert.throws(() => m.act(0, { type: 'avanti' }), RuleError, 'avanti durante il gioco');
+  assert.throws(() => m.act(0, { type: 'gioca', card: s.hands[0][0], segnale: 'urlo' }), RuleError, 'segnale inventato');
+  assert.throws(() => m.act(0, { type: 'accusa', combo: 'quattro-1' }), RuleError);
+  assert.throws(() => m.act(7, m.legal(0)[0]), RuleError, 'posto inesistente');
+  assert.throws(() => ts.apply(s, 0, { type: 'passo' }), RuleError);
+  m.act(0, m.legal(0)[0]);
+  assert.equal(m.log().length, 1);
+});
+
+test('tressette: il computer gioca solo mosse valide e batte il caso', () => {
+  for (const [n, level, games, min] of [[4, 'normale', 50, 0.75], [4, 'bravo', 30, 0.8], [2, 'normale', 50, 0.62], [2, 'bravo', 40, 0.75]]){
+    let wins = 0;
+    for (let k = 0; k < games; k++){
+      const seed = seedOf(k * 3 + n);
+      const rng = createRng(seed);
+      const m = createMatch(ts, { seats: n, seed, options: { accuse: k % 2 ? 'facoltative' : 'obbligatorie' } });
+      const { result } = playOut(m, (legal, seat) => {
+        if (m.view(seat).teams[seat] !== 0) return legal[rng.int(legal.length)];
+        const move = chooseMove(m.view(seat), legal, { level, rnd: rng.next });
+        assert.ok(legal.some((a) => JSON.stringify(a) === JSON.stringify(move)), 'mossa del computer valida');
+        return move;
+      });
+      if (result.winners[0] === 0) wins++;
+    }
+    assert.ok(wins >= games * min, `in ${n}, livello ${level}: il computer ha vinto ${wins}/${games} contro mosse a caso`);
+  }
+});
+
+test('tressette: il computer accusa, carica il compagno, non regala l’asso, risponde al busso', () => {
+  const base = { seats: 4, seat: 3, teams: [0, 1, 0, 1], played: [] };
+  const g = (...cards) => cards.map((card) => ({ type: 'gioca', card }));
+  assert.equal(chooseMove({ ...base, trick: [], hand: ['D1'] }, [{ type: 'accusa', combo: 'tre-1-B' }, ...g('D1')]).type, 'accusa');
+  // il compagno (posto 1) prende con il tre e io sono l'ultimo: gli do l'asso
+  const carica = { ...base, hand: ['C1', 'C6'], trick: t('C4', 'C3', 'C5') };
+  assert.equal(chooseMove(carica, g('C1', 'C6')).card, 'C1');
+  // prendono gli avversari e non ho coppe: non butto l'asso
+  const scarta = { ...base, hand: ['D1', 'S4'], trick: t('C3', 'C4', 'C5') };
+  assert.equal(chooseMove(scarta, g('D1', 'S4')).card, 'S4');
+  // posso prendere da ultimo con l'asso: lo metto al sicuro
+  const prendi = { ...base, hand: ['B1', 'B2', 'B7'], trick: t('B10', 'B4', 'B5') };
+  assert.equal(chooseMove(prendi, g('B1', 'B2', 'B7')).card, 'B1');
+  // il compagno esce bussando: gioco la mia più alta di quel seme
+  const trick = [{ seat: 1, card: 'S5', segnale: 'busso' }, { seat: 2, card: 'S4' }];
+  const busso = { ...base, hand: ['S2', 'S6'], trick };
+  assert.equal(chooseMove(busso, g('S2', 'S6')).card, 'S2');
+  assert.notEqual(chooseMove({ ...busso, trick: [{ seat: 1, card: 'S5' }, { seat: 2, card: 'S4' }] }, g('S2', 'S6')).card, 'S2', 'senza busso tiene il due');
+  assert.deepEqual(chooseMove({ ...base, trick: [], hand: [] }, [{ type: 'avanti' }]), { type: 'avanti' });
+});
+
+/** Stato per l'interfaccia: quattro giocatori, io al posto 0. */
+function uiState(s, seat = 0){
+  const members = ['Anna', 'Bruno', 'Carla', 'Dario'].slice(0, s.n).map((name, i) => ({ id: `g${i}`, name, seat: i }));
+  return { table: { phase: 'partita', members }, me: seat == null ? null : { seat }, view: ts.view(s, seat), legal: seat == null ? [] : ts.legal(s, seat), status: ts.status(s) };
+}
+
+test('tressette: interfaccia — testi, mano ordinata, tocchi, segnali, accuse', () => {
+  assert.equal(accusaText({ kind: 'tre', rank: 1, suit: 'S' }), 'Tre assi: manca l’asso di spade');
+  assert.equal(accusaText({ kind: 'tre', rank: 2, suit: 'C' }), 'Tre due: manca il due di coppe');
+  assert.equal(accusaText({ kind: 'napoletana', suit: 'D' }), 'Napoletana di denari');
+  assert.equal(accusaText({ kind: 'quattro', rank: 3 }), 'Quattro tre');
+  assert.deepEqual(parseCombo('tre-2-S'), { kind: 'tre', rank: 2, suit: 'S', points: 3 });
+  assert.deepEqual(parseCombo('quattro-1'), { kind: 'quattro', rank: 1, suit: null, points: 4 });
+  assert.deepEqual(sortHand(['B4', 'D1', 'D3', 'C10', 'D10']), ['D3', 'D1', 'D10', 'C10', 'B4']);
+
+  const hands = [['D4', 'D5', 'C1', 'S1', 'S2', 'S3'], ['D9', 'S4', 'S5'], ['C10', 'S6', 'B4'], ['B1', 'B2', 'B3']];
+  const s = crafted(4, hands, { options: { accuse: 'facoltative' } });
+  const st = uiState(s);
+  assert.deepEqual(ui.tap(st, 'D4', null), { sel: 'D4' });
+  assert.deepEqual(ui.tap(st, 'D4', 'D4'), { action: { type: 'gioca', card: 'D4' }, sel: null });
+  assert.deepEqual(ui.tap(st, 'D4#striscio', 'D4'), { action: { type: 'gioca', card: 'D4', segnale: 'striscio' }, sel: null });
+  assert.deepEqual(ui.tap(st, 'D4#volo', 'D4'), { sel: 'D4' }, 'segnale non ammesso: niente mossa');
+  assert.deepEqual(ui.tap(st, 'D4#busso', null), { sel: 'D4' }, 'il segnale vale solo sulla carta scelta');
+  assert.deepEqual(ui.tap(st, 'B1', null), { sel: null }, 'carta non mia');
+  assert.deepEqual(ui.act(st, 'accusa:napoletana-S'), { type: 'accusa', combo: 'napoletana-S' });
+  assert.equal(ui.act(st, 'accusa:napoletana-D'), null);
+  assert.equal(ui.act(st, 'avanti'), null);
+  const h = ui.hand(st, 'C1');
+  assert.ok(h.includes('data-act="accusa:napoletana-S"') && h.includes('Napoletana di spade'));
+  assert.ok(h.includes('data-play="C1#volo"') && h.includes('data-play="C1#busso"') && !h.includes('C1#striscio'));
+  assert.ok(h.indexOf('data-card="D4"') < h.indexOf('data-card="C1"') && h.indexOf('data-card="S3"') < h.indexOf('data-card="S1"'), 'ordinata per seme e forza');
+
+  // chi deve rispondere vede accese solo le carte del seme
+  const s1 = ts.apply(ts.apply(s, 0, { type: 'accusa', combo: 'napoletana-S' }), 0, { type: 'gioca', card: 'S1', segnale: 'striscio' });
+  const st1 = uiState(s1, 1);
+  const h1 = ui.hand(st1, null);
+  assert.ok(/class="[^"]*ts-spenta[^"]*"[^>]*data-card="D9"/.test(h1), 'il nove di denari è spento');
+  assert.ok(!/class="[^"]*ts-spenta[^"]*"[^>]*data-card="S4"/.test(h1));
+  assert.ok(h1.includes('Devi rispondere a spade'));
+  const waiting = ui.hand(uiState(s1, 2), null);
+  assert.ok(!waiting.includes('ts-spenta'), 'quando non tocca a me le carte non si spengono');
+
+  // la TV: niente carte in mano, accuse e segnale in chiaro
+  const tv = ui.table(uiState(s1, null));
+  assert.ok(tv.includes('Napoletana di spade') && tv.includes('Striscio') && tv.includes('data-card="S1"'));
+  for (const seat of [0, 1, 2, 3]) for (const c of s1.hands[seat]) assert.ok(!tv.includes(`data-card="${c}"`), `la TV mostra ${c}`);
+  // nessuna carta disegnata due volte nello stesso schermo del telefono (l'app la riconosce dal data-card)
+  const phone = ui.table(st1) + ui.hand(st1, null);
+  for (const c of deck40()) assert.ok((phone.match(new RegExp(`data-card="${c}"`, 'g')) || []).length <= 1, `${c} doppia`);
+});
+
+test('tressette: interfaccia — fotogrammi della presa, riepilogo, fine partita', () => {
+  const hands = [['D4', 'C1'], ['D9', 'S4'], ['C10', 'B4'], ['B1', 'B3']];
+  let s = crafted(4, hands);
+  s = ts.apply(ts.apply(ts.apply(s, 0, { type: 'gioca', card: 'D4' }), 1, { type: 'gioca', card: 'D9' }), 2, { type: 'gioca', card: 'C10' });
+  const before = uiState(s, 3);
+  const after = uiState(ts.apply(s, 3, { type: 'gioca', card: 'B1' }), 3);
+  const fr = ui.frames(before, after);
+  assert.equal(fr.length, 2);
+  assert.ok(fr[0].ms >= 1000, 'la presa resta in vista');
+  assert.equal(fr[0].state.view.showWinner, 1);
+  assert.deepEqual(fr[0].state.view.trick.map((x) => x.card), ['D4', 'D9', 'C10', 'B1']);
+  assert.ok(ui.table(fr[0].state).includes('prende'));
+  assert.ok(ui.table(after).includes('ts-pila'), 'poi la presa va accanto a chi l’ha fatta');
+  assert.equal(ui.frames(after, after).length, 1, 'stesso stato: nessuna attesa');
+
+  // in due la carta pescata arriva dopo la presa
+  const two = crafted(2, [['C3', 'D1'], ['C4', 'D4']], { stock: ['S1', 'S2', 'S3', 'S4'] });
+  const t1 = ts.apply(two, 0, { type: 'gioca', card: 'C3' });
+  const t2 = ts.apply(t1, 1, { type: 'gioca', card: 'C4' });
+  const f2 = ui.frames(uiState(t1, 1), uiState(t2, 1));
+  assert.deepEqual(f2[0].state.view.hand, ['D4'], 'la carta pescata non è ancora in mano');
+  assert.equal(f2[0].state.view.stockCount, 4);
+  assert.ok(ui.table(uiState(t2, 1)).includes('ha pescato'), 'la carta pescata dall’altro si vede');
+
+  // fine smazzata e fine partita
+  let m = createMatch(ts, { seats: 4, seed: SEED, options: { punti: 21 } });
+  while (m.state().phase === 'play'){ const seat = m.status().turn; m.act(seat, m.legal(seat)[0]); }
+  const sm = uiState(m.state(), 0);
+  assert.ok(ui.table(sm).includes('Fine della smazzata 1'));
+  assert.ok(ui.hand(sm).includes('data-act="avanti"'));
+  assert.deepEqual(ui.act(sm, 'avanti'), { type: 'avanti' });
+  playOut(m, (legal) => legal[0]);
+  const end = uiState(m.state(), 0);
+  const html = ui.result(end);
+  assert.ok(/Avete (vinto|perso)/.test(html) && html.includes('Coppia gialla'));
+  assert.ok(ui.result({ ...end, me: null }).startsWith('<h2 class="fine-titolo">Vince'));
+});

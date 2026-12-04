@@ -1,0 +1,194 @@
+// Scopone · regole tradizionali: quattro giocatori in due coppie fisse, i compagni di fronte (posti 0+2 contro 1+3).
+// Fonti rilette il 04/12/2026:
+//   - pagat.com, «Scopone»: https://www.pagat.com/fishing/scopone.html
+//   - Wikipedia it, «Scopone» (la voce «Scopone scientifico» rimanda qui): https://it.wikipedia.org/wiki/Scopone
+//   - Regole del Chitarrella (ed. 1937) su pagat: https://www.pagat.com/it/fishing/chita.html (regole 6, 8, 9, 11, 12,
+//     15, 20, 23, 24)
+//   - docs/gaming-hub/ricerca/carte-italiane.md, scheda 20 (e scheda 19 per la scopa)
+// Il gioco è la scopa (games/scopa/rules.js, da cui si importano prese, primiera e punti di mazzo), ma tutte le carte
+// si danno all'inizio della smazzata e non si pesca più: conta la memoria.
+//
+// DISTRIBUZIONE (variante `carte`): 10 carte a testa e tavola vuota, oppure 9 a testa e 4 scoperte in tavola.
+// - NOMI DISCORDI: pagat chiama «Scopone» la forma 9+4 e «scientifico» quella a 10; Wikipedia chiama «scientifico» la
+//   9+4 e «a 10 carte» l'altra. Qui non si usa il nome: la variante dice quante carte (scelta della scheda 20).
+//   Predefinita la forma a 10 (scheda del catalogo: «tutte le carte in mano dall'inizio»).
+// - Con 9 carte: 3 a testa, 2 in tavola, 3 a testa, 2 in tavola, 3 a testa (pagat; Chitarrella 8 ammette anche altri
+//   pacchetti). Con 10 la fonte non dice i pacchetti: se ne danno 5 e 5 (con il mazzo mescolato è indifferente).
+// - Tre o quattro re tra le 4 carte in tavola: si ridanno le carte, stesso mazziere (pagat; Chitarrella 9; Wikipedia).
+//   È una variante disattivabile (`treRe`), come nella scopa; con 10 carte non c'è tavola e non si applica.
+// GIOCO: comincia chi sta alla destra del mazziere (Chitarrella 6, pagat), senso antiorario; i posti sono numerati in
+//   ordine di gioco e il mazziere gira a ogni smazzata (pagat). Prese come la scopa: carta uguale, altrimenti somma; se
+//   c'è la carta uguale si prende quella e non la somma (Chitarrella 11, pagat); la PRESA È OBBLIGATORIA per la carta
+//   giocata («Una volta calata la carta, non si può rinunciare alla presa», Chitarrella 11; pagat), resta libera la
+//   scelta della carta. Con l'ultima carta della smazzata non si fa scopa (Chitarrella 15: è sempre la carta del
+//   mazziere). Le carte rimaste vanno a chi ha preso per ultimo (Chitarrella 12).
+// PUNTI DI SMAZZATA: carte, denari, settebello, primiera (1 ciascuno) e 1 per scopa (Chitarrella 23). Wikipedia e il
+//   Chitarrella scrivono «almeno 21 carte» e «almeno 6 denari», pagat «la maggioranza»: in due coppie è la stessa cosa
+//   (20 pari e 5 pari: nessuno). Primiera: serve un seme per tipo, a pari valore nessuno (Chitarrella 20).
+// FINE PARTITA (variante `punti`: 11, 16, 21): vince la coppia che a fine smazzata ha raggiunto il punteggio e ne ha più
+//   dell'altra; se sono pari si gioca un'altra smazzata (pagat; Chitarrella 24: «se entrambe le coppie arrivano
+//   contemporaneamente agli 11, si continua il gioco, finché si verifica un disavanzo»). 11 è il valore delle fonti;
+//   pagat cita 21 come soglia più alta; 16 come nella scopa.
+// VARIANTI DOCUMENTATE (spente di base):
+//   - `reBello`: il re di denari vale un punto, come il settebello (pagat; Wikipedia).
+//   - `napola`: chi ha preso asso, due e tre di denari segna tanti punti quanto è lunga la scala di denari che parte
+//     dall'asso (1-2-3 = 3, 1-2-3-4-5 = 5; senza il tre niente) (pagat; Wikipedia, stessi esempi).
+//   - `napoleone`: la coppia che prende tutti e dieci i denari vince la partita (pagat). Si applica a fine smazzata.
+// SCELTA DEL TAVOLO: le prese restano coperte (scheda 20: «la memoria è il gioco»): durante la smazzata la vista non dà
+//   il numero di carte prese, solo le scope (la carta della scopa si mette di traverso nel mazzetto: si vede).
+// NON REALIZZATE (documentate solo in parte o giochi a sé): «somma undici» e «tavola messa» (Wikipedia, facoltative);
+//   primo di mano che scopre le carte e l'avversario ne sceglie una (Wikipedia); gradi di vittoria (Chitarrella 25);
+//   punto di scopa all'ultima carta del mazziere nella forma a 10 («secondo alcuni», pagat); figure 10/9/8 nella
+//   primiera (pagat, Sud); asso piglia tutto / scopa d'assi (gioco a sé); variante a cinque (Wikipedia).
+import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
+import { createRng, shuffle } from '../../packages/engine/src/rng.js';
+import { RuleError } from '../../packages/engine/src/match.js';
+import { captures, scoreDeal } from '../scopa/rules.js';
+
+const ZERO_SEED = '0'.repeat(32);       // serve solo alla firma di createRng: lo stato salvato decide tutto
+export const RE_BELLO = 'D10';
+export const teamOf = (seat) => seat % 2;
+const sameCards = (a, b) => a.length === b.length && a.every((c, i) => c === b[i]);
+const isCoin = (c) => suitOf(c) === 'D';
+
+/** Napola: lunghezza della scala di denari che parte dall'asso, se arriva almeno al tre; altrimenti 0. */
+export function napolaOf(cards){
+  let k = 0;
+  while (k < 10 && cards.includes(`D${k + 1}`)) k++;
+  return k >= 3 ? k : 0;
+}
+
+/** Punti di una smazzata: quelli della scopa (carte, denari, settebello, primiera, scope) più le varianti scelte. */
+export function scoreScopone({ won, sweeps }, options = {}){
+  const base = scoreDeal({ won, sweeps });
+  const rb = options.reBello ? won.findIndex((w) => w.includes(RE_BELLO)) : -1;
+  const napola = won.map((w) => (options.napola ? napolaOf(w) : 0));
+  const nap = options.napoleone ? won.findIndex((w) => w.filter(isCoin).length === 10) : -1;
+  const points = base.points.map((p, t) => p + (rb === t ? 1 : 0) + napola[t]);
+  return { ...base, reBello: rb < 0 ? null : rb, napola, napoleone: nap < 0 ? null : nap, points };
+}
+
+/** Distribuzione da un mazzo già mescolato: comincia chi segue il mazziere. */
+export function distribute(deck, dealer, perHead){
+  const d = deck.slice(), hands = [[], [], [], []], table = [];
+  const first = (dealer + 1) % 4;
+  const toAll = (k) => { for (let p = 0; p < 4; p++) hands[(first + p) % 4].push(...d.splice(0, k)); };
+  if (perHead === 9){ toAll(3); table.push(...d.splice(0, 2)); toAll(3); table.push(...d.splice(0, 2)); toAll(3); }
+  else { toAll(5); toAll(5); }
+  return { hands, table };
+}
+
+/** Nuova smazzata: mescola con il generatore dato e ne salva lo stato per la smazzata successiva. */
+function newDeal(s, rng){
+  let dealt;
+  do dealt = distribute(shuffle(deck40(), rng), s.dealer, s.options.carte);
+  while (s.options.carte === 9 && s.options.treRe && dealt.table.filter((c) => rankOf(c) === 10).length >= 3);
+  s.hands = dealt.hands; s.table = dealt.table;
+  s.won = [[], []]; s.sweeps = [0, 0];
+  s.lastTaker = null; s.last = null; s.summary = null;
+  s.phase = 'play'; s.turn = (s.dealer + 1) % 4;
+  s.dealNo++;
+  s.rng = rng.state();
+}
+
+function finishDeal(s){
+  let rest = null;
+  if (s.table.length && s.lastTaker != null){
+    rest = { seat: s.lastTaker, cards: s.table };
+    s.won[teamOf(s.lastTaker)].push(...s.table);
+    s.table = [];
+  }
+  const sum = scoreScopone({ won: s.won, sweeps: s.sweeps }, s.options);
+  s.scores = s.scores.map((p, i) => p + sum.points[i]);
+  s.summary = { ...sum, rest, deal: s.dealNo };
+  s.turn = null;
+  if (sum.napoleone != null){ s.winner = sum.napoleone; s.phase = 'over'; return; }
+  const top = Math.max(...s.scores);
+  const first = s.scores.flatMap((p, i) => (p === top ? [i] : []));
+  if (top >= s.options.punti && first.length === 1){ s.winner = first[0]; s.phase = 'over'; }
+  else s.phase = 'smazzata';
+}
+
+function legalMoves(s, seat){
+  if (s.phase === 'smazzata') return [{ type: 'avanti' }];
+  if (s.phase !== 'play' || s.turn !== seat) return [];
+  return s.hands[seat].flatMap((card) => {
+    const caps = captures(card, s.table);
+    return caps.length ? caps.map((take) => ({ type: 'gioca', card, take })) : [{ type: 'gioca', card, take: [] }];
+  });
+}
+
+export default {
+  id: 'scopone',
+  players: { allowed: [4] },
+  options: {
+    carte: { default: 10, values: [10, 9], label: 'Carte a testa (con 9 se ne mettono 4 in tavola)' },
+    punti: { default: 11, values: [11, 16, 21], label: 'Si vince a (punti)' },
+    reBello: { default: false, values: [false, true], label: 'Re bello: il re di denari vale un punto' },
+    napola: { default: false, values: [false, true], label: 'Napola: asso, due e tre di denari, più la scala che segue' },
+    napoleone: { default: false, values: [false, true], label: 'Napoleone: chi prende tutti i denari vince la partita' },
+    treRe: { default: true, values: [true, false], label: 'Con 9 carte: tre o quattro re in tavola, si ridanno le carte' },
+  },
+
+  setup({ seats, options, rng }){
+    if (seats !== 4) throw new RuleError('lo scopone si gioca in quattro', 'giocatori');
+    const s = { n: 4, options, phase: 'play', dealer: 3, turn: 0, dealNo: 0, moveNo: 0,
+      hands: [], table: [], won: [], sweeps: [], lastTaker: null, last: null,
+      scores: [0, 0], summary: null, winner: null, rng: null };
+    newDeal(s, rng);
+    return s;
+  },
+
+  legal: legalMoves,
+
+  apply(state, seat, action){
+    if (state.phase === 'smazzata'){
+      if (action?.type !== 'avanti') throw new RuleError('la smazzata è finita: si danno le carte');
+      const s = structuredClone(state);
+      s.dealer = (s.dealer + 1) % 4;
+      newDeal(s, createRng(ZERO_SEED, s.rng));
+      return s;
+    }
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('carta non in mano');
+    const caps = captures(action.card, state.table);
+    const take = Array.isArray(action.take) ? action.take : null;
+    if (!take || (caps.length ? !caps.some((c) => sameCards(c, take)) : take.length > 0)) throw new RuleError('presa non valida');
+    const s = structuredClone(state);
+    s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
+    const lastCard = s.hands.every((h) => h.length === 0);
+    let sweep = false;
+    if (take.length){
+      s.table = s.table.filter((c) => !take.includes(c));
+      s.won[teamOf(seat)].push(action.card, ...take);
+      s.lastTaker = seat;
+      sweep = s.table.length === 0 && !lastCard;        // con l'ultima carta della smazzata non si fa scopa
+      if (sweep) s.sweeps[teamOf(seat)]++;
+    } else s.table.push(action.card);
+    s.moveNo++;
+    s.last = { seat, card: action.card, take: take.slice(), sweep, n: s.moveNo };
+    if (lastCard) finishDeal(s);
+    else s.turn = (seat + 1) % 4;
+    return s;
+  },
+
+  /** seat null = tavolo comune (TV). Mai le mani degli altri, i mazzetti (né quante carte contengono) o il generatore. */
+  view(s, seat){
+    const o = s.options;
+    const v = {
+      phase: s.phase, turn: s.turn, dealer: s.dealer, seats: 4, deal: s.dealNo,
+      table: s.table, handCounts: s.hands.map((h) => h.length),
+      sweeps: s.sweeps, scores: s.scores, target: o.punti,
+      rules: { carte: o.carte, reBello: o.reBello, napola: o.napola, napoleone: o.napoleone },
+      teams: [0, 1, 0, 1],
+      last: s.last, summary: s.phase === 'play' ? null : s.summary,
+    };
+    if (seat != null){ v.seat = seat; v.hand = s.hands[seat]; }
+    return v;
+  },
+
+  status(s){
+    if (s.phase !== 'over') return { over: false, turn: s.phase === 'play' ? s.turn : null };
+    return { over: true, turn: null, result: { points: s.scores, winners: [s.winner], draw: false, deals: s.dealNo, napoleone: s.summary?.napoleone != null } };
+  },
+};

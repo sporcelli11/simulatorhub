@@ -1,0 +1,316 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import rubamazzo, { movesFor } from '../../games/rubamazzo/rules.js';
+import { chooseMove } from '../../games/rubamazzo/bot.js';
+import ui from '../../games/rubamazzo/ui.js';
+import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
+import { createRng } from '../../packages/engine/src/rng.js';
+import { deck40, rankOf } from '../../packages/engine/src/cards.js';
+
+const SEED = '0123456789abcdef0123456789abcdef';
+const seedOf = (k) => k.toString(16).padStart(32, '0');
+const take = (card, ...cards) => ({ type: 'gioca', card, take: cards, ruba: null });
+const ruba = (card, seat) => ({ type: 'gioca', card, take: [], ruba: seat });
+const lascia = (card) => ({ type: 'gioca', card, take: [], ruba: null });
+
+/** Stato costruito a mano: n giocatori, mazzo vuoto se non detto altrimenti. */
+const state = ({ n = 2, options = {}, ...over } = {}) => ({ n, options: { prendeTutte: false, ...options }, phase: 'play', dealer: n - 1, turn: 0, moveNo: 0,
+  stock: [], hands: Array.from({ length: n }, () => []), table: [], piles: Array.from({ length: n }, () => []),
+  lastTaker: null, last: null, summary: null, ...over });
+
+const allCards = (s) => [...s.stock, ...s.hands.flat(), ...s.table, ...s.piles.flat()];
+function checkCards(s){
+  const all = allCards(s);
+  assert.equal(all.length, 40, 'le carte sono sempre 40');
+  assert.equal(new Set(all).size, 40, 'nessuna carta doppia');
+}
+
+function playOut(m, pick = (legal) => legal[0], each = () => {}){
+  let guard = 0;
+  while (!m.status().over){
+    const t = m.status().turn;
+    m.act(t, pick(m.legal(t), t));
+    each(m);
+    assert.ok(++guard < 200, 'la partita non finisce');
+  }
+  return m.status().result;
+}
+
+test('rubamazzo: distribuzione a 2, 3 e 4 giocatori — 3 carte a testa e 4 in tavola, comincia chi segue il mazziere', () => {
+  for (const n of [2, 3, 4]){
+    const s = createMatch(rubamazzo, { seats: n, seed: SEED }).state();
+    assert.deepEqual(s.hands.map((h) => h.length), Array(n).fill(3));
+    assert.equal(s.table.length, 4);
+    assert.equal(s.stock.length, 40 - 4 - 3 * n);
+    assert.equal(s.dealer, n - 1);
+    assert.equal(s.turn, 0);
+    assert.deepEqual(s.piles, Array.from({ length: n }, () => []));
+    checkCards(s);
+  }
+  for (const n of [1, 5]) assert.throws(() => createMatch(rubamazzo, { seats: n, seed: SEED }), RuleError);
+  assert.throws(() => createMatch(rubamazzo, { seats: 2, seed: SEED, options: { somme: true } }), RuleError);
+  assert.throws(() => createMatch(rubamazzo, { seats: 2, seed: SEED, options: { prendeTutte: 'sì' } }), RuleError);
+});
+
+test('rubamazzo: si prende solo la carta di pari valore, una a scelta; mai per somma', () => {
+  const s = state({ hands: [['D7', 'C9'], ['B1']], table: ['S7', 'B7', 'S4', 'B5'], stock: ['C1', 'C2'] });
+  assert.deepEqual(rubamazzo.legal(s, 0), [take('D7', 'B7'), take('D7', 'S7')], 'il nove non prende quattro più cinque');
+  assert.throws(() => rubamazzo.apply(s, 0, take('C9', 'S4', 'B5')), RuleError, 'niente somme');
+  assert.throws(() => rubamazzo.apply(s, 0, take('D7', 'B7', 'S7')), RuleError, 'una carta sola');
+  const a = rubamazzo.apply(s, 0, take('D7', 'S7'));
+  assert.deepEqual(a.piles[0], ['S7', 'D7'], 'la carta giocata in cima');
+  assert.deepEqual(a.table, ['B7', 'S4', 'B5']);
+  assert.equal(a.lastTaker, 0);
+  assert.equal(a.turn, 1);
+  assert.deepEqual(s.table, ['S7', 'B7', 'S4', 'B5'], 'apply non modifica lo stato in ingresso');
+  // variante: si prendono tutte le carte uguali
+  const all = state({ options: { prendeTutte: true }, hands: [['D7'], ['B1']], table: ['S7', 'B7', 'S4'], stock: ['C1', 'C2'] });
+  assert.deepEqual(rubamazzo.legal(all, 0), [take('D7', 'B7', 'S7')]);
+  assert.deepEqual(rubamazzo.apply(all, 0, take('D7', 'B7', 'S7')).piles[0], ['B7', 'S7', 'D7']);
+  assert.deepEqual(movesFor(all, 0), rubamazzo.legal(all, 0));
+});
+
+test('rubamazzo: obbligo — chi ha una carta uguale a una in tavola deve prendere (anche rubando); altrimenti cala', () => {
+  const s = state({ hands: [['D7', 'C2', 'S9'], ['B1']], table: ['S7', 'B4'], piles: [[], ['C5', 'C9']], stock: ['C1', 'C3'] });
+  assert.deepEqual(rubamazzo.legal(s, 0), [take('D7', 'S7'), ruba('S9', 1)], 'il due non si può calare; il nove ruba');
+  assert.throws(() => rubamazzo.apply(s, 0, lascia('C2')), RuleError, 'deve prendere');
+  assert.throws(() => rubamazzo.apply(s, 0, lascia('D7')), RuleError, 'la carta che prende non si lascia');
+  // nessuna presa dalla tavola: si può calare qualunque carta, e il furto è facoltativo
+  const free = state({ hands: [['D3', 'S9'], ['B1']], table: ['S7', 'B4'], piles: [[], ['C5', 'C9']], stock: ['C1', 'C3'] });
+  assert.deepEqual(rubamazzo.legal(free, 0), [lascia('D3'), ruba('S9', 1), lascia('S9')]);
+  const down = rubamazzo.apply(free, 0, lascia('S9'));
+  assert.deepEqual(down.table, ['S7', 'B4', 'S9']);
+  assert.deepEqual(down.piles[1], ['C5', 'C9'], 'senza furto il mazzetto resta');
+  assert.equal(down.lastTaker, null);
+});
+
+test('rubamazzo: furto del mazzetto — si prende tutto, la carta giocata va in cima; scelta tra tavola e mazzetti', () => {
+  const s = state({ n: 3, turn: 1, hands: [['B1'], ['D9', 'C2'], ['B2']], table: ['S9', 'B4'], piles: [['S1', 'B9'], [], ['C4', 'C3', 'C9']], stock: ['C1', 'C5', 'C6'] });
+  assert.deepEqual(rubamazzo.legal(s, 1), [take('D9', 'S9'), ruba('D9', 2), ruba('D9', 0)], 'tavola, oppure uno dei due mazzetti (nell’ordine di gioco)');
+  const a = rubamazzo.apply(s, 1, ruba('D9', 2));
+  assert.deepEqual(a.piles[1], ['C4', 'C3', 'C9', 'D9']);
+  assert.deepEqual(a.piles[2], []);
+  assert.deepEqual(a.piles[0], ['S1', 'B9'], 'l’altro mazzetto resta');
+  assert.deepEqual(a.table, ['S9', 'B4'], 'la tavola resta');
+  assert.equal(a.lastTaker, 1);
+  assert.deepEqual(a.last, { seat: 1, card: 'D9', take: [], ruba: 2, stolen: 3, stolenTop: 'C9', n: 1 });
+  assert.equal(a.turn, 2);
+  // il mazzetto rubato si può rubare di nuovo: ora la cima è il nove giocato
+  const again = { ...a, hands: [['B1'], ['C2'], ['S9']], table: ['B4'] };
+  assert.deepEqual(rubamazzo.legal(again, 2), [ruba('S9', 0), ruba('S9', 1), lascia('S9')]);
+  const b = rubamazzo.apply(again, 2, ruba('S9', 1));
+  assert.deepEqual(b.piles[2], ['C4', 'C3', 'C9', 'D9', 'S9']);
+  assert.deepEqual(b.piles[1], []);
+  assert.throws(() => rubamazzo.apply(s, 1, ruba('D9', 1)), RuleError, 'non si ruba a se stessi');
+  assert.throws(() => rubamazzo.apply(s, 1, ruba('C2', 2)), RuleError, 'carta diversa dalla cima');
+  assert.throws(() => rubamazzo.apply(state({ hands: [['D9'], ['B1']], table: ['B4'], stock: ['C1', 'C2'] }), 0, ruba('D9', 1)), RuleError, 'mazzetto vuoto');
+  assert.throws(() => rubamazzo.apply(s, 1, { type: 'gioca', card: 'D9', take: ['S9'], ruba: 2 }), RuleError, 'non tutte e due le cose');
+  assert.throws(() => rubamazzo.apply(s, 0, take('B1')), RuleError, 'non è il suo turno');
+  assert.throws(() => rubamazzo.apply(s, 1, take('B2')), RuleError, 'carta non in mano');
+  assert.throws(() => rubamazzo.apply(s, 1, { type: 'avanti' }), RuleError);
+});
+
+test('rubamazzo: finite le carte se ne danno altre tre, niente in tavola', () => {
+  const s = state({ hands: [[], ['B1']], turn: 1, table: ['S3'], stock: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'] });
+  const a = rubamazzo.apply(s, 1, lascia('B1'));
+  assert.deepEqual(a.hands, [['D1', 'D3', 'D5'], ['D2', 'D4', 'D6']], 'una a testa cominciando da chi segue il mazziere');
+  assert.deepEqual(a.table, ['S3', 'B1']);
+  assert.deepEqual(a.stock, ['D7', 'D8']);
+  assert.equal(a.turn, 0);
+});
+
+test('rubamazzo: fine — le carte in tavola a chi ha preso per ultimo (anche rubando), vince chi ha più carte', () => {
+  const D = deck40();
+  const others = D.filter((c) => rankOf(c) !== 4);                     // 36 carte senza i quattro
+  const p0 = [...others.slice(0, 19), 'B4'];                           // 20 carte, in cima il quattro di bastoni
+  const table = others.slice(19, 25);                                  // 6 carte, nessun quattro
+  const p1 = ['D4', 'C4', ...others.slice(25)];                        // 13 carte
+  const s = state({ turn: 1, hands: [[], ['S4']], table, piles: [p0, p1], lastTaker: 0 });
+  checkCards(s);
+  assert.deepEqual(rubamazzo.legal(s, 1), [ruba('S4', 0), lascia('S4')], 'in tavola nessun quattro: ruba oppure cala');
+  // l'ultima presa è un furto: le carte in tavola vanno a chi ha rubato, sotto la cima
+  const after = rubamazzo.apply(s, 1, ruba('S4', 0));
+  assert.equal(after.phase, 'over');
+  assert.deepEqual(after.table, []);
+  assert.equal(after.piles[1].at(-1), 'S4', 'la cima resta la carta giocata');
+  assert.deepEqual(after.piles[1].slice(0, 6), table, 'le carte della tavola vanno sotto');
+  assert.deepEqual(after.summary.rest, { seat: 1, cards: table });
+  assert.deepEqual(after.summary.counts, [0, 40]);
+  assert.deepEqual(rubamazzo.status(after).result, { points: [0, 40], winners: [1], draw: false });
+  assert.deepEqual(rubamazzo.legal(after, 0), []);
+  assert.throws(() => rubamazzo.apply(after, 0, lascia('S4')), RuleError);
+  checkCards(after);
+  // senza il furto le carte in tavola vanno all'ultimo che aveva preso (posto 0)
+  const calm = rubamazzo.apply(s, 1, lascia('S4'));
+  assert.deepEqual(calm.summary.counts, [27, 13]);
+  assert.deepEqual(calm.summary.rest, { seat: 0, cards: [...table, 'S4'] });
+  assert.equal(calm.piles[0].at(-1), 'B4');
+  // parità: patta tra i primi
+  const tie = state({ turn: 1, hands: [[], ['B10']], table: ['C3'], piles: [D.slice(0, 20), D.slice(20, 38)], lastTaker: 1 });
+  const t = rubamazzo.apply(tie, 1, lascia('B10'));
+  assert.deepEqual(t.summary.counts, [20, 20]);
+  assert.deepEqual(rubamazzo.status(t).result, { points: [20, 20], winners: [0, 1], draw: true });
+});
+
+test('rubamazzo: partite complete casuali a 2, 3 e 4 giocatori, 40 carte sempre contate', () => {
+  for (const n of [2, 3, 4]) for (let k = 0; k < 15; k++){
+    const seed = seedOf(k * 7919 + n);
+    const rng = createRng(seed);
+    const m = createMatch(rubamazzo, { seats: n, seed, options: { prendeTutte: k % 3 === 0 } });
+    let moves = 0;
+    const r = playOut(m, (legal) => legal[rng.int(legal.length)], (mm) => {
+      const s = mm.state();
+      checkCards(s);
+      moves++;
+      if (s.phase === 'play') assert.ok(s.hands[s.turn].length > 0, 'chi è di turno ha carte');
+    });
+    assert.equal(moves, 36, 'si giocano 36 carte');
+    assert.equal(r.points.reduce((a, b) => a + b, 0) + m.state().table.length, 40);
+    const top = Math.max(...r.points);
+    assert.deepEqual(r.winners, r.points.flatMap((p, i) => (p === top ? [i] : [])));
+    assert.equal(r.draw, r.winners.length > 1);
+  }
+});
+
+test('rubamazzo: le viste mostrano dei mazzetti solo la cima e quante carte; mai le mani altrui, il mazzo, il generatore', () => {
+  for (const n of [2, 3, 4]){
+    const seed = seedOf(n * 97 + 3);
+    const rng = createRng(seed);
+    const m = createMatch(rubamazzo, { seats: n, seed });
+    while (!m.status().over){
+      const s = m.state();
+      const tvView = m.view(null), tv = JSON.stringify(tvView);
+      assert.equal(tvView.hand, undefined);
+      assert.deepEqual(tvView.piles, s.piles.map((p) => ({ count: p.length, top: p.at(-1) ?? null })));
+      for (let seat = 0; seat < n; seat++){
+        const v = m.view(seat), json = JSON.stringify(v);
+        assert.deepEqual(v.hand, s.hands[seat]);
+        const visible = new Set([...s.table, ...s.hands[seat], ...s.piles.map((p) => p.at(-1)).filter(Boolean),
+          ...(s.last ? [s.last.card, ...s.last.take, s.last.stolenTop].filter(Boolean) : [])]);
+        const hidden = [...s.hands.flatMap((h, i) => (i === seat ? [] : h)), ...s.stock, ...s.piles.flatMap((p) => p.slice(0, -1))];
+        for (const c of hidden) if (!visible.has(c)) assert.ok(!json.includes(`"${c}"`), `la vista del posto ${seat} contiene ${c}`);
+        for (const c of s.hands[seat]) assert.ok(!tv.includes(`"${c}"`), `la vista della TV contiene ${c}`);
+        for (const key of ['"stock"', '"rng"', '"hands"']) assert.ok(!json.includes(key) && !tv.includes(key), `la vista contiene ${key}`);
+      }
+      const t = m.status().turn, l = m.legal(t);
+      m.act(t, l[rng.int(l.length)]);
+    }
+  }
+});
+
+test('rubamazzo: stessa partita dal seme e dal registro, ripresa da salvataggio', () => {
+  const m = createMatch(rubamazzo, { seats: 3, seed: SEED });
+  for (let k = 0; k < 17; k++){ const t = m.status().turn; m.act(t, m.legal(t).at(-1)); }
+  const snap = JSON.parse(JSON.stringify(m.snapshot()));
+  assert.deepEqual(snap.state, m.state(), 'lo stato è solo JSON');
+  assert.deepEqual(replay(rubamazzo, snap).state(), m.state());
+  assert.notDeepEqual(createMatch(rubamazzo, { seats: 3, seed: seedOf(99) }).state().hands, createMatch(rubamazzo, { seats: 3, seed: SEED }).state().hands);
+  const resumed = createMatch(rubamazzo, { saved: snap });
+  assert.deepEqual(playOut(resumed), playOut(m));
+  assert.deepEqual(resumed.state(), m.state());
+});
+
+test('rubamazzo: il computer gioca solo mosse valide e batte mosse a caso', () => {
+  let wins = 0;
+  const games = 80;
+  for (let k = 0; k < games; k++){
+    const seed = seedOf(k * 104729 + 17);
+    const rng = createRng(seed);
+    const m = createMatch(rubamazzo, { seats: 2, seed });
+    const bot = k % 2;
+    const r = playOut(m, (legal, seat) => (seat === bot ? chooseMove(m.view(bot), legal, { level: k % 4 < 2 ? 'normale' : 'bravo', rnd: rng.next }) : legal[rng.int(legal.length)]));
+    if (!r.draw && r.winners[0] === bot) wins++;
+  }
+  // il rubamazzo dipende molto dalle carte (tre in mano, presa obbligatoria): il margine è minore che nella scopa
+  assert.ok(wins >= games * 0.55, `il computer ha vinto ${wins}/${games} contro mosse a caso`);
+  for (const n of [3, 4]) for (const level of ['facile', 'normale', 'bravo']){
+    const seed = seedOf(n * 1000 + level.length);
+    const rng = createRng(seed);
+    const m = createMatch(rubamazzo, { seats: n, seed, options: { prendeTutte: level === 'bravo' } });
+    playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { level, rnd: rng.next }));
+  }
+});
+
+test('rubamazzo: il computer ruba il mazzetto più grosso e cala la carta più sicura', () => {
+  const view = (over) => ({ seats: 3, seat: 0, handCounts: [3, 3, 3], stockCount: 12, table: [], hand: [], piles: [{ count: 0, top: null }, { count: 0, top: null }, { count: 0, top: null }], ...over });
+  const s = (v) => state({ n: 3, hands: [v.hand, ['X1'], ['X2']], table: v.table, piles: v.piles.map((p) => (p.top ? [...Array(p.count - 1).fill('Z'), p.top] : [])) });
+  let v = view({ hand: ['D9', 'C4', 'S2'], table: ['B4'], piles: [{ count: 0, top: null }, { count: 2, top: 'C9' }, { count: 9, top: 'B9' }] });
+  assert.deepEqual(chooseMove(v, movesFor(s(v), 0)), ruba('D9', 2), 'il mazzetto da nove carte');
+  v = view({ hand: ['D9', 'C4', 'S2'], table: ['B4', 'S9'], piles: [{ count: 0, top: null }, { count: 6, top: 'C9' }, { count: 0, top: null }] });
+  assert.deepEqual(chooseMove(v, movesFor(s(v), 0)), ruba('D9', 1), 'meglio rubare sei carte che prenderne una');
+  // da calare: il cinque (tre cinque visti) è più sicuro del sei (nessuno visto)
+  v = view({ hand: ['D5', 'C6'], table: ['B5', 'S5', 'C2'], piles: [{ count: 0, top: null }, { count: 0, top: null }, { count: 0, top: null }] });
+  const legal = [lascia('D5'), lascia('C6')];
+  for (const level of ['normale', 'bravo']) assert.deepEqual(chooseMove(v, legal, { level }), lascia('D5'));
+  assert.equal(chooseMove(v, []), null);
+  assert.deepEqual(chooseMove(v, [lascia('D5')]), lascia('D5'));
+});
+
+test('rubamazzo: interfaccia — tocchi, scelte (prendi, ruba, lascia), fotogrammi, fine', () => {
+  const members = [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Pino <b>' }, { seat: 2, name: 'Lella' }];
+  const s0 = state({ n: 3, hands: [['D9', 'C3', 'S2'], ['B1'], ['B2']], table: ['S9', 'B4'], piles: [[], ['C4', 'C9'], ['B3', 'B9']], stock: ['C1', 'C5', 'C6', 'C7', 'C8', 'C10'] });
+  const st = { table: { members, phase: 'partita' }, me: { seat: 0 }, view: rubamazzo.view(s0, 0), legal: rubamazzo.legal(s0, 0), status: rubamazzo.status(s0) };
+  assert.deepEqual(st.legal, [take('D9', 'S9'), ruba('D9', 1), ruba('D9', 2)], 'deve prendere: il tre e il due restano in mano');
+  assert.deepEqual(ui.tap(st, 'D9', null), { sel: 'D9' });
+  assert.deepEqual(ui.tap(st, 'D9', 'D9'), { sel: 'D9' }, 'più scelte: il secondo tocco non gioca');
+  assert.deepEqual(ui.tap(st, 'D9#2', 'D9'), { action: ruba('D9', 2), sel: null });
+  assert.deepEqual(ui.tap(st, 'D9#0', null), { sel: 'D9' });
+  assert.deepEqual(ui.tap(st, 'C3', null), { sel: null }, 'carta che non si può giocare');
+  const hand = ui.hand(st, 'D9');
+  for (const i of [0, 1, 2]) assert.ok(hand.includes(`data-play="D9#${i}"`));
+  assert.ok(hand.includes('Ruba a Pino &lt;b&gt; (2 carte)') && hand.includes('Prendi'));
+  assert.ok(!/mini-faccia[^"]*" data-card/.test(hand), 'le carte nei pulsanti non hanno data-card');
+  assert.ok(ui.hand(st, null).includes('devi prendere'));
+  assert.ok(ui.hand(st, null).includes('aria-disabled="true"'));
+  const html = ui.table(st);
+  assert.ok(html.includes('Pino &lt;b&gt;') && !html.includes('Pino <b>'), 'i nomi sono protetti');
+  for (const c of ['S9', 'B4', 'C9', 'B9']) assert.ok(html.includes(`data-card="${c}"`), `${c} sul tavolo o in cima a un mazzetto`);
+  for (const c of ['C4', 'B3']) assert.ok(!html.includes(`"${c}"`), `${c} è coperta nel mazzetto`);
+  // una sola mossa: si evidenzia il bersaglio (il quattro deve prendere, quindi il nove può solo rubare)
+  const one = state({ n: 3, hands: [['D9', 'C4'], ['B1'], ['B2']], table: ['B4'], piles: [[], [], ['B3', 'B9']], stock: ['C1', 'C5', 'C6'] });
+  const st1 = { ...st, view: rubamazzo.view(one, 0), legal: rubamazzo.legal(one, 0) };
+  assert.deepEqual(st1.legal, [ruba('D9', 2), take('C4', 'B4')]);
+  assert.ok(/rm-cima rm-scelta/.test(ui.table(st1, 'D9')), 'il mazzetto da rubare');
+  assert.ok(/data-card="B4"/.test(ui.table(st1, 'C4')) && ui.table(st1, 'C4').includes('rm-scelta'), 'la carta da prendere');
+  assert.ok(!ui.table(st1, null).includes('rm-scelta'));
+  assert.deepEqual(ui.tap(st1, 'D9', 'D9'), { action: ruba('D9', 2), sel: null }, 'una sola mossa: il secondo tocco gioca');
+  assert.ok(ui.hand(st1, 'D9').includes('Tocca di nuovo la carta per rubare'));
+  const two = state({ n: 3, hands: [['D9', 'C3'], ['B1'], ['B2']], table: ['B4'], piles: [[], [], ['B3', 'B9']], stock: ['C1', 'C5', 'C6'] });
+  const st2 = { ...st, view: rubamazzo.view(two, 0), legal: rubamazzo.legal(two, 0) };
+  assert.deepEqual(ui.tap(st2, 'D9', 'D9'), { sel: 'D9' }, 'ruba o cala: due scelte');
+  assert.ok(ui.hand(st2, 'D9').includes('Lasciala in tavola'));
+  // fotogrammi: furto e presa si vedono per un attimo, il calo no
+  const stole = rubamazzo.apply(s0, 0, ruba('D9', 2));
+  const next = { ...st, view: rubamazzo.view(stole, 0), legal: [], status: rubamazzo.status(stole) };
+  const fr = ui.frames(st, next);
+  assert.equal(fr.length, 2);
+  assert.ok(fr[0].ms > 0 && fr[1].state === next);
+  assert.deepEqual(fr[0].state.view.piles, st.view.piles, 'nel fotogramma i mazzetti sono quelli di prima');
+  const shown = ui.table(fr[0].state);
+  assert.ok(shown.includes('rm-rubato') && shown.includes('ruba il mazzetto'));
+  const took = rubamazzo.apply(s0, 0, take('D9', 'S9'));
+  const fr2 = ui.frames(st, { ...st, view: rubamazzo.view(took, 0) });
+  assert.equal(fr2.length, 2);
+  assert.ok(ui.table(fr2[0].state).includes('rm-presa'));
+  assert.equal(ui.frames(next, next).length, 1);
+  assert.equal(ui.frames(null, next).length, 1);
+  const drop = rubamazzo.apply(state({ hands: [['C3'], ['B1']], table: ['B4'], stock: ['C1', 'C2'] }), 0, lascia('C3'));
+  assert.equal(ui.frames(st, { ...st, view: rubamazzo.view(drop, 0) }).length, 1);
+  // presa che chiude la mano: nel fotogramma si vedono ancora le mani di prima
+  const last = state({ hands: [['D9'], ['B1']], table: ['S9'], stock: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] });
+  const lv = { table: { members, phase: 'partita' }, me: { seat: 0 }, view: rubamazzo.view({ ...last, turn: 0, hands: [['D9'], []] }, 0), legal: [] };
+  const deal = rubamazzo.apply({ ...last, hands: [['D9'], []] }, 0, take('D9', 'S9'));
+  const fr3 = ui.frames(lv, { ...lv, view: rubamazzo.view(deal, 0) });
+  assert.deepEqual(fr3[0].state.view.hand, []);
+  assert.equal(fr3[0].state.view.stockCount, 6);
+  // fine partita
+  const fin = createMatch(rubamazzo, { seats: 3, seed: SEED });
+  playOut(fin);
+  const r = fin.status().result;
+  const end = (seat) => ui.result({ table: { members, phase: 'fine' }, me: seat == null ? null : { seat }, view: fin.view(seat), legal: [], status: fin.status() });
+  const loser = [0, 1, 2].find((x) => !r.winners.includes(x));
+  assert.ok(end(r.winners[0]).includes(r.draw ? 'Patta' : 'Hai vinto'));
+  assert.ok(end(loser).includes('Hai perso'));
+  assert.ok(end(null).includes(r.draw ? 'Patta tra' : 'Vince'));
+  assert.ok(ui.table({ table: { members, phase: 'fine' }, me: null, view: fin.view(null), legal: [], status: fin.status() }).includes('Mazzo finito'));
+});

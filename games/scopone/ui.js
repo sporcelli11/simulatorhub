@@ -1,0 +1,154 @@
+// Scopone · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
+// table(): il tavolo comune (TV, e in piccolo sul telefono): i quattro posti, le due coppie con punti e scope, la tavola;
+//   a fine smazzata il riepilogo dei punti. Le prese restano coperte: non si mostra quante carte ha preso ogni coppia.
+// hand(): le carte del giocatore (fino a dieci, in ordine di valore, su due file) e la scelta della presa.
+// Mosse dal telefono: data-play="<carta>" sceglie o gioca una carta; data-play="<carta>#<i>" gioca la i-esima mossa
+// valida di quella carta (scelta tra più prese); data-act="avanti" dà le carte della smazzata successiva.
+// sel: la carta scelta sul telefono (stringa, es. 'D7') oppure null.
+import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
+
+const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
+const placeOf = (seat, viewer) => PLACES[(seat - viewer + 4) % 4];
+const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
+const teamName = (st, team) => `${nameOf(st, team)} e ${nameOf(st, team + 2)}`;
+const COLORE = ['gialla', 'blu'];
+const movesOf = (st, card) => (st.legal || []).filter((a) => a.type === 'gioca' && a.card === card);
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// carte disegnate dentro pulsanti e riepiloghi: non sono «la» carta, quindi niente data-card (l'app fa scorrere le
+// carte con lo stesso data-card da un aggiornamento all'altro: una copia la confonderebbe)
+const face = (c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=');
+const faces = (cards) => cards.map(face).join('');
+const SUIT_ORDER = { D: 0, C: 1, S: 2, B: 3 };
+const sorted = (cards) => cards.slice().sort((a, b) => rankOf(a) - rankOf(b) || SUIT_ORDER[suitOf(a)] - SUIT_ORDER[suitOf(b)]);
+
+/** Riepilogo dei punti di una smazzata: una colonna per coppia. */
+function summaryHTML(st, { title = true } = {}){
+  const v = st.view, s = v.summary, rules = v.rules || {};
+  if (!s) return '';
+  const cols = [0, 1];
+  const cell = (text, wins, plus = 1) => `<td class="${wins ? 'sn-vince' : ''}">${text}${wins ? ` <span class="sn-punto">+${plus}</span>` : ''}</td>`;
+  const row = (label, fn) => `<tr><th scope="row">${label}</th>${cols.map(fn).join('')}</tr>`;
+  const rows = [
+    row('Carte', (t) => cell(s.cards[t], s.winners.cards === t)),
+    row('Denari', (t) => cell(s.coins[t], s.winners.coins === t)),
+    row('Settebello', (t) => cell(s.settebello === t ? 'sì' : '—', s.settebello === t)),
+    row('Primiera', (t) => cell(s.primiera[t] == null ? 'manca un seme' : s.primiera[t], s.winners.primiera === t)),
+    rules.reBello ? row('Re bello', (t) => cell(s.reBello === t ? 'sì' : '—', s.reBello === t)) : '',
+    rules.napola ? row('Napola', (t) => cell(s.napola[t] ? `fino al ${s.napola[t]}` : '—', s.napola[t] > 0, s.napola[t])) : '',
+    row('Scope', (t) => cell(s.sweeps[t], s.sweeps[t] > 0, s.sweeps[t])),
+    `<tr class="sn-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
+    `<tr class="sn-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
+  ].join('');
+  const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${s.rest.cards.length} carte`} in tavola: a ${esc(nameOf(st, s.rest.seat))}, che ha preso per ultimo.</p>` : '';
+  const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
+  const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
+  return `<div class="sn-riepilogo">${title ? `<h3 class="sn-titolo">Fine della smazzata ${s.deal}</h3>` : ''}
+    <table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col"><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${nap}${rest}${pari}</div>`;
+}
+
+export default {
+  /** Fotogrammi tra uno stato e il successivo: dopo una presa si vede per un attimo che cosa è stato preso. */
+  frames(prev, next){
+    const last = next.view?.last, before = prev?.view;
+    const fresh = last && before?.last?.n !== last.n && before?.deal === next.view.deal;
+    if (!fresh || !last.take.length || !last.take.every((c) => (before.table || []).includes(c))) return [{ state: next, ms: 0 }];
+    const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' },
+      view: { ...next.view, phase: 'play', summary: null, table: before.table, turn: null, showMove: last } };
+    return [{ state: shown, ms: last.sweep ? 2200 : 1500 }, { state: next, ms: 0 }];
+  },
+
+  /** sel (facoltativo): la carta scelta sul telefono; se ha una sola presa possibile, la presa si evidenzia in tavola. */
+  table(st, sel){
+    const v = st.view;
+    const viewer = st.me?.seat ?? 0;
+    const myTeam = st.me?.seat != null ? v.teams[st.me.seat] : null;
+    const mv = v.showMove || null;
+    const seats = [0, 1, 2, 3].map((seat) => {
+      const mine = st.me?.seat === seat, team = v.teams[seat];
+      const turn = v.turn === seat, takes = mv?.seat === seat;
+      const who = mine ? 'te' : esc(nameOf(st, seat));
+      const badge = takes ? `<span class="sn-badge">${mv.sweep ? 'Scopa!' : 'prende'}</span>` : turn ? `<span class="sn-badge">tocca a ${who}</span>` : '';
+      const backs = mine ? '' : `<span class="sn-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
+      return `<div class="sn-posto p-${placeOf(seat, viewer)} ${turn ? 'turno' : ''} ${takes ? 'prende' : ''}" data-k="sn-posto-${seat}">
+        <span class="sn-nome"><i class="sn-pallino sq-${team}"></i>${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${backs}${badge}</div>`;
+    }).join('');
+    const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t} ${myTeam === t ? 'mia' : ''}" data-k="sn-coppia-${t}">
+      <span class="sn-coppia-nome"><i class="sn-pallino sq-${t}"></i>Coppia ${COLORE[t]}</span>
+      <span class="sn-coppia-punti"><b>${v.scores[t]}</b> ${v.scores[t] === 1 ? 'punto' : 'punti'}</span>
+      <span class="sn-coppia-scope">${count(v.sweeps[t], 'scopa', 'scope')}</span></div>`).join('');
+    const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone'].filter(Boolean);
+    const info = `<div class="sn-info" data-k="sn-info"><span>Smazzata ${v.deal}</span><span>Si vince a ${v.target}</span>${extra.length ? `<span>Con ${extra.join(', ')}</span>` : ''}</div>`;
+
+    let centre;
+    if (v.summary && v.phase !== 'play') centre = summaryHTML(st);
+    else {
+      const selMoves = sel ? movesOf(st, sel) : [];
+      const hint = selMoves.length === 1 ? selMoves[0].take : [];
+      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa' : ''} ${hint.includes(c) ? 'sn-scelta' : ''} ${!mv && v.last?.card === c ? 'sn-ultima' : ''}` })).join('');
+      const move = mv ? `<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-etichetta">${mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `${esc(nameOf(st, mv.seat))} prende con`}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
+      centre = `${move}<div class="sn-tavola ${v.table.length > 8 ? 'sn-fitte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>`;
+    }
+    return `<div class="sn">${teams}${seats}<div class="sn-centro">${centre}</div>${info}</div>`;
+  },
+
+  hand(st, sel){
+    const v = st.view;
+    if (v.phase === 'smazzata'){
+      return `<p class="mano-avviso tocca" role="status">Smazzata finita: guarda i punti, poi si danno le carte</p>
+        <div class="sn-avanti"><button class="btn" type="button" data-act="avanti">Dai le carte</button></div>`;
+    }
+    const hand = sorted(v.hand || []);
+    const can = new Set((st.legal || []).filter((a) => a.type === 'gioca').map((a) => a.card));
+    const cards = hand.map((c) => cardHTML(c, { tag: 'button', extra: `${can.has(c) ? 'gioca' : 'ferma'} ${sel === c ? 'scelta' : ''}`, attrs: `type="button" data-play="${c}" ${can.has(c) ? '' : 'aria-disabled="true"'}` })).join('');
+    const moves = sel ? movesOf(st, sel) : [];
+    let hint, choice = '';
+    if (!can.size) hint = v.turn != null ? `Tocca a ${esc(nameOf(st, v.turn))}` : 'Un attimo…';
+    else if (!moves.length) hint = 'Tocca a te: scegli una carta';
+    else if (moves.length === 1 && !moves[0].take.length){
+      hint = 'Questa carta non prende niente';
+      choice = `<div class="sn-prendi"><button class="sn-presa-btn sn-lascia" type="button" data-play="${sel}#0">Lasciala in tavola</button></div>`;
+    } else if (moves.length === 1){
+      hint = 'Tocca di nuovo la carta per prendere';
+      choice = `<div class="sn-prendi"><button class="sn-presa-btn" type="button" data-play="${sel}#0" aria-label="Prendi ${moves[0].take.map(cardName).join(', ')}"><span class="sn-presa-testo">Prendi</span>${faces(moves[0].take)}</button></div>`;
+    } else {
+      hint = 'Più prese possibili: scegli che cosa prendere';
+      choice = `<div class="sn-prendi" role="group" aria-label="Prese possibili">${moves.map((m, i) => `<button class="sn-presa-btn" type="button" data-play="${sel}#${i}" aria-label="Prendi ${m.take.map(cardName).join(', ')}"><span class="sn-presa-testo">Prendi</span>${faces(m.take)}</button>`).join('')}</div>`;
+    }
+    return `<p class="mano-avviso ${can.size ? 'tocca' : ''}" role="status">${hint}</p>${choice}<div class="mano sn-mano n${hand.length}">${cards}</div>`;
+  },
+
+  /**
+   * Tocco su una carta della mano (key = carta) o su una presa proposta (key = carta#indice).
+   * Il primo tocco sceglie la carta; con una sola mossa possibile il secondo tocco la gioca; con più prese
+   * possibili si gioca solo toccando una delle prese proposte. Restituisce { sel } oppure { action, sel }.
+   */
+  tap(st, key, sel){
+    const [card, idx] = String(key).split('#');
+    const moves = movesOf(st, card);
+    if (!moves.length) return { sel: null };
+    if (idx != null){
+      const action = sel === card ? moves[Number(idx)] : null;
+      return action ? { action, sel: null } : { sel: card };
+    }
+    if (sel === card && moves.length === 1) return { action: moves[0], sel: null };
+    return { sel: card };
+  },
+
+  /** Pulsanti che non sono carte: «avanti» dà le carte della smazzata successiva. */
+  act(st, name){
+    if (name === 'avanti' && (st.legal || []).some((a) => a.type === 'avanti')) return { type: 'avanti' };
+    return null;
+  },
+
+  result(st){
+    const r = st.status.result, v = st.view;
+    const groups = [0, 1].map((team) => ({ team, p: r.points[team], name: teamName(st, team) }));
+    groups.sort((a, b) => (b.team === r.winners[0]) - (a.team === r.winners[0]));
+    const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
+    const title = mine == null ? `Vincono ${esc(groups[0].name)}` : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
+    return `<h2 class="fine-titolo">${title}</h2>${r.napoleone ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
+      <ol class="fine-punti">${groups.map((g) => `<li><span><i class="sn-pallino sq-${g.team}"></i>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
+      <p class="sn-nota">L’ultima smazzata:</p>${summaryHTML(st, { title: false })}`;
+  },
+};

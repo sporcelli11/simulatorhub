@@ -15,11 +15,17 @@ import setteEMezzoUI from '../../../games/sette-e-mezzo/ui.js';
 import '../../../games/sette-e-mezzo/style.css';
 import mercanteUI from '../../../games/mercante-in-rete/ui.js';
 import '../../../games/mercante-in-rete/style.css';
+import scoponeUI from '../../../games/scopone/ui.js';
+import '../../../games/scopone/style.css';
+import rubamazzoUI from '../../../games/rubamazzo/ui.js';
+import '../../../games/rubamazzo/style.css';
+import tressetteUI from '../../../games/tressette/ui.js';
+import '../../../games/tressette/style.css';
 import { installCardSymbols, cardHTML, esc, setDeck, deckPickerHTML } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { connectTable, createTableOnline, savedName } from './net.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 const festive = (() => { const d = new Date(), m = d.getMonth() + 1, g = d.getDate(); return (m === 12) || (m === 1 && g <= 6); })();

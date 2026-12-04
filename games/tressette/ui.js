@@ -1,0 +1,215 @@
+// Tressette · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
+// table(): il tavolo comune (TV, e in piccolo sul telefono): posti, carte giocate con i segnali, accuse, punteggio
+// delle coppie, ultima presa accanto a chi l'ha fatta, riepilogo a fine smazzata.
+// hand(): sul telefono le carte ordinate per seme (giocabili accese, le altre spente per l'obbligo di seme), le
+// accuse da dichiarare e, scelta la carta d'uscita, i segnali al compagno.
+// Valori dei pulsanti: data-play="<carta>" (primo tocco sceglie, secondo gioca), data-play="<carta>#busso|striscio|volo"
+// (gioca la carta scelta con il segnale), data-act="accusa:<id>" (accusa), data-act="avanti" (smazzata successiva).
+// Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
+// Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
+import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
+import { STRENGTH } from './rules.js';
+
+const PLACES = { 2: ['basso', 'alto'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
+const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
+const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
+const TEAM = ['Coppia gialla', 'Coppia blu'];
+const sideName = (st, team) => (st.view.seats === 4 ? TEAM[team] : nameOf(st, team));
+const sidePlayers = (st, team) => st.view.teams.flatMap((t, seat) => (t === team ? [nameOf(st, seat)] : [])).join(' e ');
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const SIGNALS = {
+  busso: ['Busso', 'chiedo la più alta'],
+  striscio: ['Striscio', 'ne ho altre'],
+  volo: ['Volo', 'è l’ultima'],
+};
+const PLURAL = { 1: 'assi', 2: 'due', 3: 'tre' };
+
+/** Testo di un'accusa: «Napoletana di denari», «Tre assi: manca l’asso di spade», «Quattro tre». */
+export function accusaText(a){
+  if (a.kind === 'napoletana') return `Napoletana di ${IT_SUIT_NAMES[a.suit]}`;
+  if (a.kind === 'quattro') return `Quattro ${PLURAL[a.rank]}`;
+  const missing = cardName(`${a.suit}${a.rank}`);
+  return `Tre ${PLURAL[a.rank]}: manca ${a.rank === 1 ? 'l’' : 'il '}${missing}`;
+}
+/** Descrittore di un'accusa dal suo id ('napoletana-D', 'tre-2-S', 'quattro-3'), per i pulsanti del telefono. */
+export function parseCombo(id){
+  const [kind, x, y] = String(id).split('-');
+  if (kind === 'napoletana') return { kind, rank: null, suit: x, points: 3 };
+  return { kind, rank: Number(x), suit: y || null, points: kind === 'quattro' ? 4 : 3 };
+}
+/** Terzi in punti e frazione: 20 → «6 ⅔». */
+function fmtThirds(t){
+  const w = Math.floor(t / 3), r = t % 3;
+  const frac = r === 1 ? '⅓' : r === 2 ? '⅔' : '';
+  return w && frac ? `${w} ${frac}` : frac || String(w);
+}
+/** Mano ordinata per seme (denari, coppe, spade, bastoni) e, nel seme, dalla più forte. */
+export function sortHand(hand){
+  return hand.slice().sort((a, b) => IT_SUITS.indexOf(suitOf(a)) - IT_SUITS.indexOf(suitOf(b)) || STRENGTH[rankOf(b)] - STRENGTH[rankOf(a)]);
+}
+const playsOf = (st, card) => (st.legal || []).filter((a) => a.type === 'gioca' && a.card === card);
+
+/** Riepilogo dei punti di una smazzata: una colonna per coppia (o giocatore, in due). */
+function summaryHTML(st, { title = true } = {}){
+  const v = st.view, s = v.summary;
+  if (!s) return '';
+  const cols = s.points.map((_, t) => t);
+  const row = (label, fn, cls = '') => `<tr class="${cls}"><th scope="row">${label}</th>${cols.map((t) => `<td>${fn(t)}</td>`).join('')}</tr>`;
+  const rows = [
+    row('Prese', (t) => s.tricks[t]),
+    row('Carte', (t) => fmtThirds(s.thirds[t])),
+    row('Ultima presa', (t) => (s.last === t ? '+1' : '—')),
+    row('Accuse', (t) => (s.accuse[t] ? `+${s.accuse[t]}` : '—')),
+    row('Smazzata', (t) => s.points[t], 'ts-somma'),
+    row(`Totale (a ${v.target})`, (t) => v.scores[t], 'ts-partita'),
+  ].join('');
+  const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
+  return `<div class="ts-riepilogo">${title ? `<h3 class="ts-titolo">Fine della smazzata ${s.deal}</h3>` : ''}
+    <table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+    <p class="ts-nota">Carte: l’asso vale 1, tre, due e figure un terzo. I terzi che avanzano non si contano.</p>${tie}</div>`;
+}
+
+export default {
+  /** Fotogrammi tra uno stato e il successivo: la presa completa resta in tavola un attimo, poi va a chi l'ha fatta. */
+  frames(prev, next){
+    const v = next.view, lt = v?.lastTrick;
+    const key = (x) => (x?.view?.lastTrick ? `${x.view.deal}:${x.view.lastTrick.n}` : '');
+    if (!lt || key(prev) === key(next)) return [{ state: next, ms: 0 }];
+    const pv = prev?.view || {};
+    const draws = v.draws || [];
+    const mine = draws.filter((d) => d.seat === v.seat).map((d) => d.card);
+    // le carte pescate (in due) arrivano dopo: prima si vede la presa intera
+    const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' },
+      view: { ...v, phase: 'play', summary: null, trick: lt.cards, turn: null, showWinner: lt.winner, draws: [],
+        lastTrick: pv.deal === v.deal ? pv.lastTrick : null,
+        hand: v.hand ? v.hand.filter((c) => !mine.includes(c)) : v.hand,
+        handCounts: v.handCounts.map((k, seat) => k - draws.filter((d) => d.seat === seat).length),
+        stockCount: v.stockCount + draws.length, pending: [] } };
+    return [{ state: shown, ms: 1600 }, { state: next, ms: 0 }];
+  },
+
+  table(st){
+    const v = st.view, n = v.seats;
+    const viewer = st.me?.seat ?? 0;
+    const inHand = new Set(v.hand || []);
+    const onTable = new Set(v.trick.map((t) => t.card));
+    const lt = v.lastTrick;
+    const seats = Array.from({ length: n }, (_, seat) => {
+      const where = placeOf(seat, viewer, n);
+      const mine = st.me?.seat === seat;
+      const team = v.teams[seat];
+      const turn = v.turn === seat, wins = v.showWinner === seat;
+      const who = mine ? 'te' : esc(nameOf(st, seat));
+      const label = n === 4 ? `<span class="ts-squadra sq-${team}">${TEAM[team]}</span>` : '';
+      const badge = wins ? '<span class="ts-badge">prende</span>' : turn ? `<span class="ts-badge">tocca a ${who}</span>` : '';
+      const acc = v.accuse.filter((a) => a.seat === seat).map((a) => `<span class="ts-accusa">${esc(accusaText(a))} <b>+${a.points}</b></span>`).join('');
+      const drawn = (v.draws || []).find((d) => d.seat === seat);
+      const showDrawn = drawn && !inHand.has(drawn.card) && !onTable.has(drawn.card);
+      const pile = lt && lt.winner === seat && v.phase === 'play'
+        ? `<span class="ts-pila" aria-label="Ultima presa">${lt.cards.map((t) => cardHTML(t.card)).join('')}</span>` : '';
+      return `<div class="ts-posto p-${where} ${n === 4 ? `sq-${team}` : ''} ${turn ? 'turno' : ''} ${wins ? 'prende' : ''}">
+        <span class="ts-nome">${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${label}${badge}
+        ${mine ? '' : `<span class="ts-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
+        ${acc ? `<span class="ts-accuse">${acc}</span>` : ''}
+        ${showDrawn ? `<span class="ts-pescata"><span>ha pescato</span>${cardHTML(drawn.card)}</span>` : ''}${pile}
+      </div>`;
+    }).join('');
+
+    const score = `<div class="ts-punteggio">${v.scores.map((p, t) => `<span class="ts-parte sq-${t}"><span class="ts-parte-nome">${esc(sideName(st, t))}</span><b>${p}</b><small>${count(v.tricks[t], 'presa', 'prese')}</small></span>`).join('')}
+      <span class="ts-meta">Si vince a ${v.target} · smazzata ${v.deal}${v.phase === 'play' ? ` · presa ${Math.min(v.trickNo + 1, v.tricksPerDeal)} di ${v.tricksPerDeal}` : ''}</span></div>`;
+
+    let centre;
+    const summary = !!(v.summary && v.phase !== 'play');
+    if (summary) centre = summaryHTML(st);
+    else {
+      const played = v.trick.map((t) => {
+        const sig = t.segnale ? `<span class="ts-segnale">${SIGNALS[t.segnale][0]}</span>` : '';
+        return `<div class="ts-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}${sig}</div>`;
+      }).join('');
+      const empty = !v.trick.length && v.turn != null ? `<span class="ts-esce">${v.turn === st.me?.seat ? 'Esci tu' : `Esce ${esc(nameOf(st, v.turn))}`}</span>` : '';
+      centre = `<div class="ts-giocate">${played}${empty}</div>`;
+    }
+    const stock = n === 2 ? `<div class="ts-monte">${v.stockCount ? `${backHTML({ extra: 'mini' })}<span>${count(v.stockCount, 'carta', 'carte')} nel monte</span>` : '<span>Monte finito</span>'}</div>` : '';
+    return `<div class="ts n${n} ${summary ? 'ts-fine' : ''}">${score}${seats}<div class="ts-centro">${centre}</div>${stock}</div>`;
+  },
+
+  hand(st, sel){
+    const v = st.view;
+    if (v.phase === 'smazzata'){
+      return `<div class="ts-mano"><p class="mano-avviso tocca" role="status">Smazzata finita: guarda i punti, poi si ridanno le carte</p>
+        <div class="ts-azioni"><button class="btn" type="button" data-act="avanti">Dai le carte</button></div></div>`;
+    }
+    const legal = st.legal || [];
+    const can = new Set(legal.filter((a) => a.type === 'gioca').map((a) => a.card));
+    const myTurn = can.size > 0;
+    const hand = sortHand(v.hand || []);
+    const drawn = (v.draws || []).find((d) => d.seat === v.seat)?.card;
+    const cards = hand.map((c, i) => {
+      const cls = [can.has(c) ? 'gioca' : 'ferma', myTurn && !can.has(c) ? 'ts-spenta' : '', sel === c ? 'scelta' : '',
+        c === drawn ? 'ts-nuova' : '', i && suitOf(hand[i - 1]) !== suitOf(c) ? 'ts-stacco' : ''].join(' ');
+      return cardHTML(c, { tag: 'button', extra: cls, attrs: `type="button" data-play="${c}" ${can.has(c) ? '' : 'aria-disabled="true"'}` });
+    }).join('');
+
+    const lead = v.trick[0]?.card;
+    const sigs = sel ? playsOf(st, sel).filter((a) => a.segnale) : [];
+    let hint;
+    if (!myTurn) hint = v.turn != null ? `Tocca a ${esc(nameOf(st, v.turn))}` : 'Un attimo…';
+    else if (sel && sigs.length) hint = 'Tocca di nuovo la carta, o scegli un segnale';
+    else if (sel) hint = 'Tocca di nuovo la carta per giocarla';
+    else if (lead && can.size < hand.length) hint = `Devi rispondere a ${IT_SUIT_NAMES[suitOf(lead)]}`;
+    else if (lead && !hand.some((c) => suitOf(c) === suitOf(lead))) hint = `Non hai ${IT_SUIT_NAMES[suitOf(lead)]}: gioca la carta che vuoi`;
+    else hint = lead ? 'Tocca a te: scegli una carta' : 'Tocca a te: esci con una carta';
+
+    const accs = legal.filter((a) => a.type === 'accusa');
+    if (accs.length && !sel) hint = 'Tocca a te: prima accusa, poi gioca';
+    const accHTML = accs.length ? `<div class="ts-azioni" role="group" aria-label="Accuse">${accs.map((a) => {
+      const c = parseCombo(a.combo);
+      return `<button class="ts-pulsante ts-accusa-btn" type="button" data-act="accusa:${esc(a.combo)}">Accusa: ${esc(accusaText(c))} <b>+${c.points}</b></button>`;
+    }).join('')}</div>` : '';
+    const pending = (v.pending || []).length && myTurn
+      ? `<p class="ts-avviso-accusa">Quando giochi, il tavolo accusa per te: ${v.pending.map((a) => `${esc(accusaText(a))} +${a.points}`).join(', ')}</p>` : '';
+    const sigHTML = sigs.length ? `<div class="ts-azioni" role="group" aria-label="Segnali al compagno">
+        <button class="ts-pulsante ts-chiaro" type="button" data-play="${sel}">Gioca e basta</button>
+        ${sigs.map((a) => `<button class="ts-pulsante" type="button" data-play="${sel}#${a.segnale}">${SIGNALS[a.segnale][0]}<small>${SIGNALS[a.segnale][1]}</small></button>`).join('')}</div>` : '';
+    return `<div class="ts-mano ${accHTML || sigHTML || pending ? 'ts-con-azioni' : ''}"><p class="mano-avviso ${myTurn ? 'tocca' : ''}" role="status">${hint}</p>${accHTML}${pending}${sigHTML}
+      <div class="mano ts-carte n${hand.length}">${cards}</div></div>`;
+  },
+
+  /**
+   * Tocco su una carta (key = carta) o su un segnale (key = carta#segnale). Il primo tocco sceglie la carta, il
+   * secondo la gioca senza segnale; il segnale si gioca solo sulla carta già scelta. Restituisce { sel } o { action, sel }.
+   */
+  tap(st, key, sel){
+    const [card, sig] = String(key).split('#');
+    const moves = playsOf(st, card);
+    if (!moves.length) return { sel: null };
+    if (sig){
+      const action = sel === card ? moves.find((a) => a.segnale === sig) : null;
+      return action ? { action, sel: null } : { sel: card };
+    }
+    if (sel === card) return { action: moves.find((a) => !a.segnale), sel: null };
+    return { sel: card };
+  },
+
+  /** Pulsanti che non sono carte: «avanti» (smazzata successiva) e «accusa:<id>». */
+  act(st, name){
+    const legal = st.legal || [];
+    if (name === 'avanti') return legal.find((a) => a.type === 'avanti') || null;
+    if (String(name).startsWith('accusa:')){
+      const id = String(name).slice('accusa:'.length);
+      return legal.find((a) => a.type === 'accusa' && a.combo === id) || null;
+    }
+    return null;
+  },
+
+  result(st){
+    const r = st.status.result, v = st.view, n = v.seats;
+    const groups = r.points.map((p, team) => ({ p, team, name: n === 4 ? `${TEAM[team]}: ${sidePlayers(st, team)}` : sideName(st, team) }));
+    groups.sort((a, b) => b.p - a.p);
+    const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
+    const title = mine == null ? `Vince ${esc(groups[0].name)}` : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li><span>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
+      <p class="ts-nota">L’ultima smazzata:</p>${summaryHTML(st, { title: false })}`;
+  },
+};

@@ -8,6 +8,12 @@ import setteEMezzo from './sette-e-mezzo/rules.js';
 import { chooseMove as setteEMezzoBot } from './sette-e-mezzo/bot.js';
 import mercanteInRete from './mercante-in-rete/rules.js';
 import { chooseMove as scopaBot } from './scopa/bot.js';
+import scopone from './scopone/rules.js';
+import { chooseMove as scoponeBot } from './scopone/bot.js';
+import rubamazzo from './rubamazzo/rules.js';
+import { chooseMove as rubamazzoBot } from './rubamazzo/bot.js';
+import tressette from './tressette/rules.js';
+import { chooseMove as tressetteBot } from './tressette/bot.js';
 
 export const GAMES = Object.freeze({
   briscola: { rules: briscola, bot: briscolaBot },
@@ -15,4 +21,7 @@ export const GAMES = Object.freeze({
   scopa: { rules: scopa, bot: scopaBot },
   'sette-e-mezzo': { rules: setteEMezzo, bot: setteEMezzoBot },
   'mercante-in-rete': { rules: mercanteInRete, bot: null },
+  scopone: { rules: scopone, bot: scoponeBot },
+  rubamazzo: { rules: rubamazzo, bot: rubamazzoBot },
+  tressette: { rules: tressette, bot: tressetteBot },
 });
