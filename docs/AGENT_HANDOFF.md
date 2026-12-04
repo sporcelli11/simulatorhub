@@ -286,3 +286,7 @@ fuori dal repository (il repository è pubblico).
   semipulito, chi arriva tardi, testi delle opzioni, messaggi d'errore), PL-A e PL-B avevano lavoro su disco; ripresi.
   Pagina privata del benchmark con le schermate dei concorrenti (fuori dal repository): artifact «Benchmark di
   Tavolata».
+- Decisioni dell'utente (G7 in `docs/DECISIONI.md`), mostrate in una pagina visiva con schermate vere: Scopone 10 a
+  testa di base, Briscola al meglio di 3 di base (Fase 5, dopo l'unione), rami separati con pubblicazione all'unione.
+  Nuova regola in `CLAUDE.md`: le decisioni dell'utente si mostrano sempre in forma visiva.
+
