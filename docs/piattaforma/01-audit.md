@@ -73,13 +73,14 @@ Va bene in casa (il codice si legge sulla TV); per l'online: limite di frequenza
 nel link per i tavoli privati, possibilità per il capotavola di allontanare qualcuno, eventualmente risposta uguale
 per «non esiste» e «pieno».
 
-### 3.3 Le intestazioni di `_headers` forse non arrivano sulla pagina principale · media
+### 3.3 Le intestazioni di `_headers` sulla pagina principale · verificato: arrivano (D3)
 
 `/` non corrisponde a un file in `dist/` e passa dal Worker, che chiama `env.ASSETS.fetch('/hub/')`. La
 documentazione di Cloudflare dice che le regole di `_headers` «non si applicano alle risposte generate dal codice del
-Worker». Se vale anche per `env.ASSETS.fetch`, la pagina aperta più spesso (`/`) è servita senza
-`X-Frame-Options` e le altre. Da verificare con `wrangler dev` (lo faccio in D3) e in ogni caso da coprire mettendo le
-intestazioni anche nella risposta del Worker.
+Worker». Il dubbio era se valesse anche per `env.ASSETS.fetch`. **Verificato in D3: le intestazioni arrivano** sia con
+`wrangler dev` sia in produzione (`curl -I` su `/`, anche sulla risposta 304). Le risposte scritte dal Worker stesso
+(`/health`, errori dei tavoli e delle stanze, tavolo creato) ora ricevono le intestazioni di sicurezza dell'API
+(`services/signal/src/worker.js`, funzione `protetta`); le pagine restano a `_headers`.
 
 ### 3.4 Niente Content-Security-Policy e niente HSTS · media
 
@@ -130,7 +131,7 @@ delle password non sta nei 10 ms di CPU del piano gratuito: `ricerca/fattibilita
 |---|---|---|
 | 3.1 limite di frequenza | limitatore pronto e usato dalla nuova API | applicarlo a `/api/tavoli` e ai WebSocket dei tavoli: proposta al coordinatore |
 | 3.2 codice del tavolo | — | decisione di prodotto (lunghezza, allontanare) |
-| 3.3, 3.4 intestazioni | CSP (prima in sola segnalazione), HSTS, intestazioni anche sulla risposta di `/` | allargare la CSP se arriva l'SDK di Cast |
+| 3.3, 3.4 intestazioni | CSP (prima in sola segnalazione), HSTS, intestazioni sulle risposte del Worker; `/` verificato | allargare la CSP se arriva l'SDK di Cast |
 | 3.5 nomi | — | prova di PL-A/PL-B; `cleanName` più severo |
 | 3.6 dev server | errori senza dettagli nella nuova API | il vecchio percorso resta com'è |
 | 3.7 archivio | — | decisione dell'utente |

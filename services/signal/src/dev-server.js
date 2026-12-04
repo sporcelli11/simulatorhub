@@ -17,7 +17,14 @@ const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
-export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {} } = {}){
+export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {}, apiEnv = process.env } = {}){
+  // API della piattaforma (services/api) sotto /api/, tranne i tavoli qui sotto. Configurazione controllata all'avvio:
+  // se non è valida l'API risponde 503 (fallisce chiusa) e il resto del server funziona come prima.
+  const api = import('../../api/src/index.js').then((m) => m.apiPer('node'));
+  import('../../api/src/config.js').then(({ statoConfig }) => {
+    const s = statoConfig(apiEnv, { runtime: 'node' });
+    if (!s.ok) log('API: configurazione non valida, risponde 503:', s.problemi.join(' · '));
+  }).catch((e) => log('errore', e));
   const rooms = new Map();          // id → { room, conns: Set, serial }
   const roomOf = id => {
     let r = rooms.get(id);
@@ -54,6 +61,10 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         let code; do { code = newCode(); } while (tables.has(code));
         tables.set(code, { table: createTable(code), conns: new Set(), queue: Promise.resolve(), timer: null });
         res.writeHead(201, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ code }));
+      }
+      if (url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/tavoli/')){
+        const { serviConApi } = await import('../../api/src/node.js');
+        return await serviConApi(await api, req, res, apiEnv);
       }
       if (url.pathname === '/health'){ res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
       let path = url.pathname === '/' ? '/hub/' : decodeURIComponent(url.pathname);

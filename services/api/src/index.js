@@ -1,0 +1,14 @@
+// API della piattaforma: le rotte di tutti i moduli in un router solo. Il Worker la carica alla prima richiesta a
+// /api/ (import dinamico: chi apre solo le pagine o i tavoli non paga l'avvio dell'API).
+import { creaApi } from './router.js';
+import { ROTTE_BASE } from './rotte-base.js';
+
+export const ROTTE = Object.freeze([...ROTTE_BASE]);
+
+const istanze = new Map();
+/** Un router per runtime ('worker' usa i binding; 'node' DATABASE_URL e limiti in memoria). */
+export function apiPer(runtime = 'worker', opzioni = {}){
+  if (Object.keys(opzioni).length) return creaApi({ rotte: ROTTE, runtime, ...opzioni });
+  if (!istanze.has(runtime)) istanze.set(runtime, creaApi({ rotte: ROTTE, runtime }));
+  return istanze.get(runtime);
+}

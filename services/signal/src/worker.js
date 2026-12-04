@@ -8,45 +8,66 @@
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
 import { isCode, newCode } from '../../table/src/table.js';
+import { conIntestazioni } from '../../api/src/http.js';
 export { Table } from '../../table/src/durable.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
 
 export default {
-  async fetch(request, env){
+  async fetch(request, env, ctx){
+    const r = await instrada(request, env, ctx);
+    if (r) return protetta(r, request);
+    // le pagine: intestazioni da apps/public/_headers, anche per «/» (verificato con wrangler dev e in produzione).
+    // Il Worker non le tocca: una 304 senza intestazioni riceverebbe la CSP dell'API e romperebbe la pagina in cache.
     const url = new URL(request.url);
-    const m = url.pathname.match(WS_PATH);
-    if (m){
-      if (!isRoomId(m[1])) return new Response('stanza non valida', { status: 400 });
-      if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
-      if (!ROLES.includes(url.searchParams.get('role'))) return new Response('ruolo non valido', { status: 400 });
-      // solo le pagine di questo sito possono aprire stanze (i browser mandano sempre Origin con i WebSocket)
-      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
-      return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(request);
-    }
-    // Gaming Hub: tavoli di gioco (uno per Durable Object «Table»)
-    if (url.pathname === '/api/tavoli' && request.method === 'POST'){
-      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
-      for (let i = 0; i < 6; i++){
-        const code = newCode();
-        const r = await env.TABLES.get(env.TABLES.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST' }));
-        if (r.status === 201) return r;
-      }
-      return new Response('nessun codice libero', { status: 503 });
-    }
-    const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
-    if (tm){
-      if (!isCode(tm[1])) return new Response('codice non valido', { status: 400 });
-      if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
-      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
-      return env.TABLES.get(env.TABLES.idFromName(tm[1])).fetch(request);
-    }
-    if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     // la pagina dello schermo è anche la pagina principale del sito
     if (url.pathname === '/' || url.pathname === '/index.html') return env.ASSETS.fetch(new Request(new URL('/hub/', url), request));
     return env.ASSETS.fetch(request);
   },
 };
+
+/** Le risposte scritte dal Worker (errori, /health, tavolo creato) ricevono le intestazioni di sicurezza dell'API;
+ * l'API le mette da sé, i WebSocket (101) non ne hanno bisogno. */
+function protetta(r, request){
+  if (!(r instanceof Response) || r.status === 101 || r.webSocket || r.headers.has('x-content-type-options')) return r;
+  return conIntestazioni(r, { https: request.url.startsWith('https:') });
+}
+
+/** Le richieste che il Worker serve da sé; null per le pagine (static assets). */
+
+async function instrada(request, env, ctx){
+  const url = new URL(request.url);
+  const m = url.pathname.match(WS_PATH);
+  if (m){
+    if (!isRoomId(m[1])) return new Response('stanza non valida', { status: 400 });
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
+    if (!ROLES.includes(url.searchParams.get('role'))) return new Response('ruolo non valido', { status: 400 });
+    // solo le pagine di questo sito possono aprire stanze (i browser mandano sempre Origin con i WebSocket)
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(request);
+  }
+  // Gaming Hub: tavoli di gioco (uno per Durable Object «Table»)
+  if (url.pathname === '/api/tavoli' && request.method === 'POST'){
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    for (let i = 0; i < 6; i++){
+      const code = newCode();
+      const r = await env.TABLES.get(env.TABLES.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST' }));
+      if (r.status === 201) return r;
+    }
+    return new Response('nessun codice libero', { status: 503 });
+  }
+  const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
+  if (tm){
+    if (!isCode(tm[1])) return new Response('codice non valido', { status: 400 });
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    return env.TABLES.get(env.TABLES.idFromName(tm[1])).fetch(request);
+  }
+  // API della piattaforma (stato, account, profilo): services/api, caricata alla prima richiesta che la usa
+  if (url.pathname.startsWith('/api/')) return (await import('../../api/src/index.js')).apiPer('worker').fetch(request, env, ctx);
+  if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+  return null;
+}
 
 /** Origine ammessa: la stessa del sito, più quelle elencate in ALLOWED_ORIGINS (separate da virgole), se c'è. */
 export function originAllowed(origin, url, env = {}){

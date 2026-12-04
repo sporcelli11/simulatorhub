@@ -1,0 +1,136 @@
+// Router dell'API della piattaforma: fetch puro (Request → Response), montato sotto /api/ nel Worker
+// (services/signal/src/worker.js) e nel server di sviluppo Node (services/signal/src/dev-server.js).
+//
+// Ogni richiesta passa, in quest'ordine:
+//  1. rotta e metodo (404 / 405)            5. tipo del corpo: solo JSON salvo eccezioni dichiarate (415)
+//  2. configurazione valida (503)            6. corpo entro CORPO_MAX byte (413), JSON leggibile (400)
+//  3. interruttore degli account (503)       7. autenticazione (401) e permesso della rotta (403)
+//  4. limite di frequenza (429), origine     8. convalida dei dati con zod (400), poi il gestore
+//     per i metodi che cambiano qualcosa (403)
+// Ogni risposta, anche d'errore, è JSON con le intestazioni di sicurezza; un errore inatteso diventa 500 con un
+// riferimento (rif) da citare, senza dettagli: i dettagli vanno nel registro.
+import { statoConfig } from './config.js';
+import { json, errore, ErroreApi, rispostaErrore, conIntestazioni, tipoDi, leggiTesto, daJson, CORPO_MAX } from './http.js';
+import { limitatori } from './limiti.js';
+import { creaRegistro, perRegistro } from './registro.js';
+import { haPermesso, PUBBLICO, PERMESSI } from './permessi.js';
+import { ipDi } from './ip.js';
+
+export const METODI = Object.freeze(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
+const SICURI = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/** Percorso con parametri («/api/x/:id») o coda («/api/auth/*») → espressione regolare. */
+export function compila(percorso){
+  const coda = percorso.endsWith('/*');
+  const base = coda ? percorso.slice(0, -2) : percorso;
+  const nomi = [];
+  const re = base.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/:([a-z]+)/g, (_, n) => { nomi.push(n); return '([^/]+)'; });
+  return { re: new RegExp(`^${re}${coda ? '(?:/.*)?' : ''}$`), nomi };
+}
+
+/** Controlla la tabella delle rotte: metodo, percorso, permesso dichiarato e noto, limite. Lancia se qualcosa manca. */
+export function controllaRotte(rotte){
+  const visti = new Set();
+  for (const r of rotte){
+    const chi = `${r.metodo} ${r.percorso}`;
+    if (!METODI.includes(r.metodo) && r.metodo !== '*') throw new Error(`${chi}: metodo non valido`);
+    if (!r.percorso?.startsWith('/api/')) throw new Error(`${chi}: il percorso deve iniziare con /api/`);
+    if (!r.permesso || !(r.permesso in PERMESSI)) throw new Error(`${chi}: permesso mancante o sconosciuto («${r.permesso}»)`);
+    if (!['api', 'sensibile'].includes(r.limite)) throw new Error(`${chi}: limite di frequenza mancante`);
+    if (typeof r.gestore !== 'function') throw new Error(`${chi}: manca il gestore`);
+    if (visti.has(chi)) throw new Error(`${chi}: rotta doppia`);
+    visti.add(chi);
+  }
+  return rotte;
+}
+
+const segnalati = new WeakSet();
+
+/**
+ * @param {{ rotte: object[], servizi?: (c: object) => Promise<object>, scrivi?: (riga: string) => void, adesso?: () => number, runtime?: 'worker'|'node' }} opzioni
+ * servizi: crea per la richiesta ciò che serve agli account (database, Better Auth, sessione); lo dà services/api/src/servizi.js.
+ */
+export function creaApi({ rotte, servizi = null, scrivi, adesso, runtime = 'worker' }){
+  const tabella = controllaRotte(rotte).map((r) => ({ ...r, ...compila(r.percorso) }));
+  const registroBase = creaRegistro({ scrivi, base: { servizio: 'api' } });
+  const limitiPerConfig = new WeakMap();
+
+  async function gestisci(request, env, ctx, rif, log){
+    const url = new URL(request.url);
+    const metodo = request.method.toUpperCase();
+    const candidate = tabella.filter((r) => r.re.test(url.pathname));
+    if (!candidate.length) throw errore('non-trovato');
+    const rotta = candidate.find((r) => r.metodo === metodo || r.metodo === '*');
+    if (!rotta) throw errore('metodo', { ammessi: [...new Set(candidate.map((r) => r.metodo))] });
+    const params = Object.fromEntries(rotta.nomi.map((n, i) => [n, decodeURIComponent(url.pathname.match(rotta.re)[i + 1])]));
+
+    const stato = statoConfig(env, { runtime });
+    if (!stato.ok){
+      if (env && typeof env === 'object' && !segnalati.has(env)){ segnalati.add(env); log.errore('configurazione-non-valida', { problemi: stato.problemi }); }
+      throw errore('configurazione');
+    }
+    const config = stato.config;
+    if (rotta.account && !config.account.attivi) throw errore('account-spenti');
+
+    if (!limitiPerConfig.has(config)) limitiPerConfig.set(config, limitatori(config, { adesso }));
+    const ip = ipDi(request, ctx);
+    if (!(await limitiPerConfig.get(config)[rotta.limite].prova(`${rotta.limite}:${ip}`))){
+      log.avviso('limite-superato', { rotta: rotta.percorso, gruppo: rotta.limite });
+      throw errore('troppe-richieste', { riprovaTra: 60 });
+    }
+
+    const cambia = !SICURI.has(metodo);
+    if (cambia && rotta.origine !== false){
+      const origin = request.headers.get('origin');
+      const ammesse = new Set([url.origin, ...config.origini, ...(config.auth?.url ? [config.auth.url] : []), ...(rotta.origini || [])]);
+      if (!origin || !ammesse.has(origin)){ log.avviso('origine-rifiutata', { rotta: rotta.percorso, origine: origin || null }); throw errore('origine'); }
+    }
+
+    let testo = '', corpo = {};
+    if (cambia){
+      testo = await leggiTesto(request, rotta.corpoMax || CORPO_MAX);
+      if (testo.length){
+        const tipi = rotta.tipi || ['application/json'];
+        if (!tipi.includes(tipoDi(request))) throw errore('tipo');
+        if (tipoDi(request) === 'application/json') corpo = daJson(testo);
+      }
+    }
+
+    const c = { request, url, params, config, env, ctx, ip, rif, log, testo, corpo, metodo, rotta, sessione: null, utente: null, ruoli: [], servizi: null };
+    try {
+      if (rotta.account && servizi) c.servizi = await servizi(c);
+      if (rotta.permesso !== PUBBLICO){
+        const s = c.servizi ? await c.servizi.sessione() : null;
+        if (!s) throw errore('non-autenticato');
+        Object.assign(c, { sessione: s.sessione, utente: s.utente, ruoli: s.ruoli || [] });
+        if (!haPermesso(c.ruoli, rotta.permesso)) throw errore('vietato');
+      }
+      if (rotta.corpo){
+        const r = rotta.corpo.safeParse(corpo);
+        if (!r.success) throw errore('dati-non-validi', { campi: r.error.issues.slice(0, 10).map((i) => ({ campo: i.path.join('.'), messaggio: i.message })) });
+        c.corpo = r.data;
+      }
+      return await rotta.gestore(c);
+    } finally {
+      if (c.servizi?.chiudi){ const p = c.servizi.chiudi(); if (ctx?.waitUntil) ctx.waitUntil(p); else await p; }
+    }
+  }
+
+  return {
+    rotte: tabella,
+    async fetch(request, env = {}, ctx = {}){
+      const rif = crypto.randomUUID().slice(0, 8);
+      const log = registroBase.figlio({ rif });
+      const https = new URL(request.url).protocol === 'https:';
+      let risposta;
+      try { risposta = await gestisci(request, env, ctx, rif, log); }
+      catch (e){
+        if (e instanceof ErroreApi) risposta = rispostaErrore(e, e.status >= 500 ? rif : undefined);
+        else { log.errore('errore-interno', { ...perRegistro(e), percorso: new URL(request.url).pathname }); risposta = rispostaErrore(errore('errore-interno'), rif); }
+      }
+      return conIntestazioni(risposta, { https });
+    },
+  };
+}
+
+export { json, errore };
