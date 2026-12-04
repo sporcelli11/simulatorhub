@@ -14,7 +14,8 @@ import { schemaConsensi } from './consensi.js';
 import { verificaTurnstile } from './turnstile.js';
 import { volteCompromessa } from './password.js';
 import { chiaveConto, bloccato, segnaErrore, azzera, contaUso } from './blocco-accessi.js';
-import { prendiPossesso, contoDaEmail } from './auth.js';
+import { prendiPossesso, contoDaEmail, sessioneFresca, DURATE } from './auth.js';
+import { emailCambiata } from './email.js';
 
 const BASE = '/api/auth';
 const PROVIDER = z.enum(['google', 'apple']);
@@ -32,6 +33,8 @@ const schemaSocial = z.looseObject({ provider: PROVIDER });
 const schemaNuovaPassword = z.looseObject({ newPassword: testoCorto(256) });
 const schemaReimposta = z.looseObject({ email: testoCorto(254), password: testoCorto(256) });
 const schemaEntraCodice = z.looseObject({ email: testoCorto(254), otp: testoCorto(12) });
+const schemaChiediEmail = z.looseObject({ newEmail: testoCorto(254), turnstile: testoCorto(2048).optional() });
+const schemaCambiaEmail = z.looseObject({ newEmail: testoCorto(254), otp: testoCorto(12) });
 
 const modoAcceso = (config, modo) => config.auth.accessi.includes(modo);
 
@@ -99,10 +102,28 @@ async function contaEsito(c, r, chiave){
   else if (r.ok) await azzera(c.servizi.db, chiave);
 }
 
-/** Al più 5 codici all'ora per la stessa email. */
-async function limiteCodici(c){
-  const chiave = await chiaveConto('codici', c.corpo.email, c.config.auth.segreto);
+/** Al più 5 codici all'ora per la stessa email (per il cambio dell'email: il nuovo indirizzo). */
+async function limiteCodici(c, campo = 'email'){
+  const chiave = await chiaveConto('codici', c.corpo[campo], c.config.auth.segreto);
   if (!(await contaUso(c.servizi.db, chiave))){ c.log.avviso('codici-troppi'); throw errore('troppe-richieste', { riprovaTra: 3600 }); }
+}
+
+/** Cambio dell'email, primo passo: sessione fresca (come per cancellare l'account: chi trova un telefono sbloccato
+ * non si porta via l'account cambiandone l'email), poi gli stessi limiti degli altri codici. La risposta è la stessa
+ * anche se il nuovo indirizzo è di un altro account (Better Auth non manda il codice e risponde { success: true }). */
+async function chiediCambioEmail(c){
+  if (!sessioneFresca(c.sessione)) throw errore('riverifica', { minuti: DURATE.frescaMinuti });
+  await limiteCodici(c, 'newEmail');
+}
+
+/** Cambio dell'email riuscito: evento e avviso al VECCHIO indirizzo (se non è stato il titolare, lo sa subito). Se
+ * l'avviso non parte il cambio resta fatto: lo si scrive nel registro, senza indirizzi. */
+async function avvisaVecchiaEmail(c, r, vecchia){
+  if (!r.ok) return;
+  c.servizi.evento('email_cambiata', c.utente.id);
+  const invio = c.servizi.postino.invia({ a: vecchia, tipo: 'email-cambiata', ...emailCambiata(c.corpo.newEmail.toLowerCase()) })
+    .catch((e) => c.log.errore('avviso-email-cambiata-non-inviato', { codice: e?.code || e?.name || 'sconosciuto' }));
+  if (c.servizi.inSottofondo) c.servizi.inSottofondo(invio); else await invio;
 }
 
 const evento = (kind) => async (c, r) => {
@@ -135,6 +156,10 @@ export const ROTTE_AUTH = Object.freeze([
   rotta('POST', '/sign-in/username', { modo: 'password', corpo: schemaEntraNome, prima: controllaBlocco('username'), dopo: contaEsito }),
   rotta('POST', '/is-username-available', { modo: 'password', corpo: z.looseObject({ username: testoCorto(40) }) }),
   rotta('POST', '/change-password', { modo: 'password', permesso: 'io:modifica', corpo: schemaNuovaPassword, prima: controllaPassword('newPassword'), dopo: evento('password_cambiata') }),
+  // cambio dell'email (art. 16 GDPR, rettifica): codice al nuovo indirizzo, poi avviso al vecchio. Vale con qualunque
+  // modo di entrare: è un diritto, non un modo di entrare
+  rotta('POST', '/email-otp/request-email-change', { permesso: 'io:modifica', corpo: schemaChiediEmail, turnstile: true, prima: chiediCambioEmail, dopo: evento('cambio_email_chiesto') }),
+  rotta('POST', '/email-otp/change-email', { permesso: 'io:modifica', corpo: schemaCambiaEmail, prima: (c) => c.utente.email, dopo: avvisaVecchiaEmail }),
   // codici di 6 cifre via email: entrare senza password, confermare l'email, scegliere una nuova password
   rotta('POST', '/email-otp/send-verification-otp', { corpo: schemaCodice, turnstile: true, prima: limiteCodici,
     modo: (c) => (c.corpo.type === 'sign-in' ? 'codice' : c.corpo.type === 'forget-password' ? 'password' : null) }),

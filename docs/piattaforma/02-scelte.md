@@ -30,7 +30,7 @@ Prese dal coordinatore o dall'agente (PL-D) dentro le decisioni qui sopra. Ognun
   utenti), Supabase Auth (sensato solo se Supabase fosse anche il database), scrivere tutto a mano (gli avvisi qui
   sotto sono proprio gli errori che si farebbero).
 - **Solo i plugin che servono**: `username` ed `emailOTP`. Niente `anonymous` (gli ospiti non creano righe), niente
-  amministrazione, organizzazioni, chiavi API, link magici (al loro posto il codice di 6 cifre). **Solo 21 rotte**
+  amministrazione, organizzazioni, chiavi API, link magici (al loro posto il codice di 6 cifre). **Solo 23 rotte**
   aperte, tutte le altre 404 (`08-api.md` §3).
 - **Un'istanza per richiesta** sopra il client Postgres della richiesta (nei Workers un pool non può stare fra una
   richiesta e l'altra); Better Auth usa internamente **Kysely**, che usiamo anche noi (vedi §2.4).

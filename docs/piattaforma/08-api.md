@@ -93,7 +93,7 @@ Sempre disponibile, anche con gli account spenti. Dice all'interfaccia che cosa 
 
 ## 3. Entrare e uscire · `/api/auth/*`
 
-Solo queste 21 rotte di Better Auth sono aperte (elenco in `services/api/src/rotte-auth.js`, prova in
+Solo queste 23 rotte di Better Auth sono aperte (elenco in `services/api/src/rotte-auth.js`, prova in
 `test/api/account.test.mjs`); tutte le altre rispondono 404. Una rotta di un modo di entrare spento risponde 404.
 
 | Rotta | Modo | Corpo | Note |
@@ -110,6 +110,8 @@ Solo queste 21 rotte di Better Auth sono aperte (elenco in `services/api/src/rot
 | `POST /api/auth/email-otp/request-password-reset` | password | `{ email, turnstile }` | manda il codice per la nuova password |
 | `POST /api/auth/email-otp/reset-password` | password | `{ email, otp, password }` | nuova password; **chiude tutte le sessioni** |
 | `POST /api/auth/change-password` | password | `{ currentPassword, newPassword }` | da entrati |
+| `POST /api/auth/email-otp/request-email-change` | tutti | `{ newEmail, turnstile }` | da entrati, con una sessione **fresca** (sennò 403 `riverifica`): manda il codice al nuovo indirizzo. Sempre `{ success: true }`, anche se l'indirizzo è di un altro account (§3.1) |
+| `POST /api/auth/email-otp/change-email` | tutti | `{ newEmail, otp }` | da entrati: con il codice giusto l'email cambia (già confermata); al vecchio indirizzo va un avviso |
 | `POST /api/auth/sign-in/social` | google, apple | `{ provider, callbackURL }` | risponde `{ url, redirect: true }`: il browser va a `url` |
 | `GET /api/auth/callback/google`, `GET\|POST /api/auth/callback/apple` | | | ritorno dal provider (non li chiama l'interfaccia) |
 | `POST /api/auth/link-social` | google, apple | `{ provider, callbackURL }` | dal profilo: collega un altro modo di entrare |
@@ -160,6 +162,19 @@ minuti: 429 `bloccato` per 15 minuti (vale anche per le email che non esistono).
 
 **Collegare dal profilo**: `POST /api/auth/link-social` da entrati, stesso giro. Funziona anche con un'email diversa
 e con l'email nascosta di Apple (lo chiede chi è già entrato).
+
+**Cambiare l'email** (dal profilo, con qualunque modo di entrare):
+
+1. Se la sessione ha più di 10 minuti la risposta è 403 `riverifica`: si fa rientrare l'utente («Per sicurezza
+   conferma di nuovo chi sei») e si riparte.
+2. `POST /api/auth/email-otp/request-email-change` con `{ newEmail, turnstile }`: risposta sempre `{ success: true }`.
+   Testo: «Ti abbiamo mandato un codice al nuovo indirizzo. Se non arriva, controlla lo spam: se l'indirizzo è già
+   usato da un altro account Tavolata, il codice non arriva.» (frase generica: non dice se quell'indirizzo è
+   iscritto). Al più 5 codici all'ora per lo stesso indirizzo (429 `troppe-richieste`).
+3. `POST /api/auth/email-otp/change-email` con `{ newEmail, otp }`: l'email cambia ed è già confermata; la sessione
+   resta aperta. Errori come per gli altri codici (`INVALID_OTP`, `OTP_EXPIRED`, `TOO_MANY_ATTEMPTS`).
+4. Al vecchio indirizzo arriva un avviso (il nuovo mostrato a metà, `a•••@esempio.it`) con che cosa fare se non è
+   stato il titolare.
 
 **Account non confermato preso da qualcun altro** (pre-dirottamento): se qualcuno aveva registrato l'email di un altro
 e il vero titolare entra con Google, Apple, il codice o la nuova password, l'account riparte da zero per il
@@ -241,8 +256,8 @@ registro va solo un riassunto senza dati personali. L'interfaccia non la chiama.
 | Che cosa | Quanto |
 |---|---|
 | Sessione | 30 giorni, rinnovata al più una volta al giorno |
-| Sessione «fresca» per cancellare l'account | 10 minuti |
-| Codice via email | 6 cifre, 10 minuti, 5 tentativi; al più 5 codici all'ora per email |
+| Sessione «fresca» per cancellare l'account o cambiarne l'email | 10 minuti |
+| Codice via email | 6 cifre, 10 minuti, 5 tentativi; al più 5 codici all'ora per email (per il cambio: per il nuovo indirizzo) |
 | Password | da 15 a 128 caratteri, nessuna regola di composizione; 10 errori in 15 minuti → 15 minuti di blocco |
 | Limiti di frequenza | sensibile 10/minuto, api 120/minuto, per IP e per utente |
 | Corpo | 16 KiB (CSP 8 KiB) |

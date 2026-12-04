@@ -17,11 +17,12 @@ export function creaServizi({ fetch = globalThis.fetch } = {}){
     const { db, chiudi: chiudiDb } = creaDb(c.config.db.connectionString, { max: 1 });
     const stato = { consensi: null, eventi: [] };
     const inSottofondo = c.ctx?.waitUntil ? (p) => c.ctx.waitUntil(p) : undefined;
-    let auth = null, sessione;
+    let auth = null, sessione, postino = null;
     const s = {
-      db, stato, fetch,
+      db, stato, fetch, inSottofondo,
+      get postino(){ return (postino ??= creaPostino({ config: c.config, env: c.env, log: c.log })); },
       get auth(){
-        auth ??= creaAuth({ config: c.config, db, postino: creaPostino({ config: c.config, env: c.env, log: c.log }), log: c.log, stato, inSottofondo });
+        auth ??= creaAuth({ config: c.config, db, postino: s.postino, log: c.log, stato, inSottofondo });
         return auth;
       },
       /** { sessione, utente, ruoli } oppure null; letta dal database una volta per richiesta. */

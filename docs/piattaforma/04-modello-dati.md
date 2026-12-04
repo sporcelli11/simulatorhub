@@ -47,7 +47,7 @@ database (`\dt+` in psql). Tempi sempre `timestamptz`.
 | `users` («user») | un utente registrato | `id`, `name`, `email` (minuscola, unica), `email_verified`, `username` (unico, `[a-z0-9_.]{3,20}`), `display_username`, `image` | `name` è il nome che arriva dalla registrazione o dal provider (solo il nome di battesimo, vedi `auth.js`); il nome mostrato al tavolo è in `profiles` |
 | `sessions` («session») | una sessione aperta | `user_id`, `token` (unico), `expires_at`, `user_agent` | `ip_address` resta vuoto: non registriamo l'IP |
 | `auth_accounts` («account») | un modo di entrare | `user_id`, `provider_id` (`credential`, `google`, `apple`), `account_id`, `password` (solo impronta scrypt, solo per `credential`), token del provider (cifrati) | unico `(provider_id, account_id)` |
-| `verifications` («verification») | codici a scadenza | `identifier`, `value`, `expires_at` | reimpostazione della password, stato dei ritorni OAuth |
+| `verifications` («verification») | codici a scadenza | `identifier`, `value`, `expires_at` | codici via email (conferma, accesso, nuova password, cambio dell'email: l'identificativo contiene l'email, o l'id e il nuovo indirizzo), stato dei ritorni OAuth |
 
 Corrispondenza dei campi di Better Auth (camelCase) con le colonne: `SCHEMA_AUTH` in `services/api/src/auth.js`.
 

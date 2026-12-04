@@ -39,7 +39,7 @@ il perché sono in `02-scelte.md`; tabelle in `04-modello-dati.md`; contratto pe
 | `services/api/src/router.js`, `http.js`, `index.js` | router dell'API: controlli in ordine fisso, errori JSON, intestazioni | Worker, Node |
 | `services/api/src/config.js` | configurazione letta e convalidata tutta insieme; fallisce chiusa | Worker, Node |
 | `services/api/src/servizi.js` | per ogni richiesta: client Postgres (una connessione, chiusa alla fine), Better Auth, sessione, eventi | Worker, Node |
-| `services/api/src/auth.js`, `rotte-auth.js` | Better Auth (password, codice, Google, Apple), le 21 rotte aperte, presa di possesso | Worker, Node |
+| `services/api/src/auth.js`, `rotte-auth.js` | Better Auth (password, codice, Google, Apple), le 23 rotte aperte, presa di possesso, cambio dell'email | Worker, Node |
 | `services/api/src/rotte-io.js`, `consensi.js`, `registro-cancellazioni.js` | profilo, consensi, esportazione, cancellazione con il registro | Worker, Node |
 | `services/api/src/password.js`, `blocco-accessi.js`, `limiti.js`, `turnstile.js`, `ip.js` | impronte delle password, password compromesse, blocchi per account, limiti di frequenza, Turnstile, impronte degli IP | Worker, Node |
 | `services/api/src/sessione-tavolo.js`, `partite.js`, `partite-tavolo.js` | chi apre il tavolo (dalla sessione), scrittura dei risultati dal tavolo | Worker, Node |

@@ -108,9 +108,22 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
 - Ordine dei controlli del router: rotta e metodo → configurazione valida → interruttore degli account → limite per IP
   → `Origin` → tipo del corpo (solo JSON, salvo il modulo di Apple) → dimensione (16 KiB) → sessione e permesso →
   limite per utente → convalida con zod → gestore.
-- Di Better Auth sono esposte **solo 21 rotte** (elenco in `services/api/src/rotte-auth.js` e nella prova
-  `test/api/account.test.mjs`): amministrazione, organizzazioni, utenti anonimi, cancellazione e cambio email di
-  Better Auth rispondono 404. Ogni modo di entrare si accende da `ACCESSI`.
+- Di Better Auth sono esposte **solo 23 rotte** (elenco in `services/api/src/rotte-auth.js` e nella prova
+  `test/api/account.test.mjs`): amministrazione, organizzazioni, utenti anonimi, cancellazione e cambio email con il
+  link di Better Auth rispondono 404. Ogni modo di entrare si accende da `ACCESSI`.
+- **Cambio dell'email** (rettifica, art. 16; 04/12/2026), con il codice del plugin `emailOTP`:
+  - il primo passo chiede una **sessione fresca** (meno di 10 minuti, come per cancellare l'account: chi trova un
+    telefono sbloccato non si porta via l'account cambiandone l'email), Turnstile e gli stessi limiti degli altri
+    codici (al più 5 all'ora per il nuovo indirizzo, limite «sensibile» per IP e per utente);
+  - il codice va al **nuovo** indirizzo; se l'indirizzo è già di un altro account il codice non parte e la risposta
+    è **la stessa** (non si scopre chi è iscritto), e un codice tirato a indovinare ha la risposta di un codice
+    sbagliato;
+  - dopo il cambio va un **avviso al vecchio indirizzo**, con il nuovo mostrato a metà (`a•••@esempio.it`);
+    eventi di sicurezza `cambio_email_chiesto` ed `email_cambiata`; la cancellazione dell'account toglie anche i
+    codici del cambio in sospeso;
+  - limite noto: se il nuovo indirizzo ha un account **non confermato** (registrato da qualcuno e mai confermato),
+    il cambio non parte finché la pulizia non lo cancella (al più un giorno).
+  Prove in `test/db/auth-email.db-test.mjs`.
 - I dati dell'utente sono sempre quelli della sessione, mai un id preso dalla richiesta.
 - Registro JSON: email, password, token, cookie, chiavi e IP **oscurati** (anche le email dentro i messaggi). L'IP va nel
   database solo come impronta con chiave della rete ridotta (/24, /48).

@@ -30,7 +30,7 @@ sicurezza come interesse legittimo, art. 6.1.f).
 | Email, email confermata sì/no, nome utente, nome (facoltativo; dal provider solo il nome di battesimo), date di creazione e modifica | `users` | entrare, mandare i codici, riconoscere l'account | finché l'account esiste. Mai confermato: **1 giorno**. Senza consensi: **7 giorni** |
 | Modi di entrare: identificativo del provider; per la password solo l'impronta scrypt | `auth_accounts` | entrare | finché l'account esiste (o finché si stacca quel modo) |
 | Sessioni: token, scadenza, user agent del browser (per l'elenco «dove sei entrato»), **nessun IP** | `sessions` | restare entrati | 30 giorni dall'ultimo rinnovo; le scadute si cancellano ogni giorno |
-| Codici via email (impronta), stati del giro con Google e Apple | `verifications` | confermare l'email, entrare, nuova password | 10 minuti; cancellati ogni giorno |
+| Codici via email (impronta; per il cambio dell'email anche il nuovo indirizzo), stati del giro con Google e Apple | `verifications` | confermare l'email, entrare, nuova password, cambiare l'email | 10 minuti; cancellati ogni giorno e con l'account |
 | Nome al tavolo, avatar (da una lista), lingua, preferenze | `profiles` | mostrarli al tavolo e nel profilo | finché l'account esiste |
 | Consensi: tipo (informativa, termini, età), versione del testo, data, eventuale ritiro | `consents` | dimostrare che sono stati dati | finché l'account esiste |
 | Ruoli (moderatore, amministratore) | `user_roles` | permessi | finché l'account esiste |
@@ -60,7 +60,7 @@ giorno, eventi di sicurezza dopo 90 giorni, registro delle cancellazioni dopo 35
 | Diritto | Come | Stato |
 |---|---|---|
 | Accesso e portabilità (art. 15, 20) | «Scarica i miei dati»: `GET /api/io/dati`, un file JSON con utente, modi di entrare, sessioni, profilo, consensi, ruoli, statistiche, partite, eventi di sicurezza | fatto (API); manca la schermata |
-| Rettifica (art. 16) | nome al tavolo, avatar, lingua, preferenze: `PATCH /api/io/profilo`; password: `change-password` | fatto (API). **Cambio dell'email: non c'è** (la rotta di Better Auth è chiusa): oggi si cancella l'account e se ne crea uno nuovo, oppure si scrive al contatto (§6) |
+| Rettifica (art. 16) | nome al tavolo, avatar, lingua, preferenze: `PATCH /api/io/profilo`; password: `change-password`; **email**: `request-email-change` e `change-email`, con il codice al nuovo indirizzo e l'avviso al vecchio | fatto (API); manca la schermata |
 | Cancellazione (art. 17) | «Cancella il mio account»: `DELETE /api/io` (sessione di meno di 10 minuti e la parola CANCELLA) | fatto (API); manca la schermata |
 | Ritiro del consenso | i consensi registrati sono la presa visione dell'informativa, i termini e la dichiarazione dell'età, che servono per avere l'account: si «ritirano» cancellando l'account | da confermare con il legale |
 | Opposizione, limitazione | per ora con una richiesta al contatto (§6) | da organizzare |

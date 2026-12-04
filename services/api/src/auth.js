@@ -41,10 +41,14 @@ export const SCHEMA_AUTH = Object.freeze({
 export const DURATE = Object.freeze({
   sessioneGiorni: 30,          // poi si rientra
   rinnovoOre: 24,              // la scadenza si sposta al più una volta al giorno
-  frescaMinuti: 10,            // per cancellare l'account serve essere entrati da poco
+  frescaMinuti: 10,            // per cancellare l'account o cambiarne l'email serve essere entrati da poco
   codiceMinuti: 10,            // validità di un codice via email
   tentativiCodice: 5,          // tentativi per ogni codice
 });
+
+/** La sessione è stata aperta da meno di DURATE.frescaMinuti? (cancellare l'account, cambiarne l'email: chi trova un
+ * telefono sbloccato non può farlo senza rientrare). */
+export const sessioneFresca = (sessione, adesso = Date.now()) => adesso - new Date(sessione?.createdAt).getTime() < DURATE.frescaMinuti * 60_000;
 
 const NOME_UTENTE = /^[A-Za-z0-9_.]+$/;
 const CONTROLLO = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩<>]/g;
@@ -202,6 +206,9 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
         storeOTP: 'hashed',
         disableSignUp: !accesi.has('codice'),
         overrideDefaultEmailVerification: true,
+        // cambio dell'email (art. 16 GDPR): codice al NUOVO indirizzo; se l'indirizzo è di un altro account il codice
+        // non parte e la risposta è la stessa (non si scopre chi è iscritto). Avviso al vecchio indirizzo: rotte-auth.js
+        changeEmail: { enabled: true, verifyCurrentEmail: false },
         async sendVerificationOTP({ email, otp, type }){
           await postino.invia({ a: email, tipo: type, ...emailCodice(type, otp) });
         },

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { improntaPassword, verificaPassword, volteCompromessa, PROFILO_SCRYPT, profiloVecchio } from '../../services/api/src/password.js';
 import { verificaTurnstile, SITEVERIFY } from '../../services/api/src/turnstile.js';
-import { creaPostino, emailCodice, postaInviata } from '../../services/api/src/email.js';
+import { creaPostino, emailCodice, emailCambiata, mascheraEmail, postaInviata } from '../../services/api/src/email.js';
 import { ROTTE } from '../../services/api/src/index.js';
 import { ROTTE_AUTH } from '../../services/api/src/rotte-auth.js';
 import { primoNome, nomeAlTavolo, emailNascostaApple, SCHEMA_AUTH } from '../../services/api/src/auth.js';
@@ -71,7 +71,14 @@ test('email: il codice non sta nell\'oggetto; registro in memoria; Cloudflare Em
   const conferma = emailCodice('email-verification', '482913');
   assert.match(conferma.testo, /Non dare questo codice a nessuno\. Se non hai chiesto tu un account, ignora questa email: senza codice l'account si cancella da solo dopo un giorno\./);
   assert.ok(conferma.html.includes('Non dare questo codice a nessuno.'));
-  for (const tipo of ['sign-in', 'forget-password']) assert.match(emailCodice(tipo, '1').testo, /Non dare questo codice a nessuno\. Se non l'hai chiesto tu/);
+  for (const tipo of ['sign-in', 'forget-password', 'change-email']) assert.match(emailCodice(tipo, '1').testo, /Non dare questo codice a nessuno\. Se non l'hai chiesto tu/);
+  assert.match(emailCodice('change-email', '1').testo, /usare questo indirizzo nel tuo account Tavolata:\n\n1\n/);
+  // avviso al vecchio indirizzo dopo il cambio: il nuovo solo a metà, nessun codice, nessun collegamento
+  assert.equal(mascheraEmail('bruno.rossi@esempio.it'), 'b•••@esempio.it');
+  const avviso = emailCambiata('bruno.rossi@esempio.it');
+  assert.match(avviso.testo, /adesso è b•••@esempio\.it\./);
+  assert.match(avviso.testo, /Se non sei stato tu/);
+  assert.ok(!/bruno\.rossi|https?:|\b\d{6}\b/.test(avviso.testo + avviso.html), 'niente indirizzo intero, collegamenti o codici');
   const righe = [];
   const log = creaRegistro({ scrivi: (r) => righe.push(JSON.parse(r)) });
   const registro = creaPostino({ config: { ambiente: 'prova', email: { fornitore: 'registro' } }, env: {}, log });
@@ -95,12 +102,13 @@ test('rotte di Better Auth: solo un elenco chiuso; quelle che toccano l\'account
   const percorsi = ROTTE_AUTH.map((r) => `${r.metodo} ${r.percorso.replace('/api/auth', '')}`);
   assert.deepEqual(percorsi, [
     'GET /get-session', 'POST /sign-out', 'POST /sign-up/email', 'POST /sign-in/email', 'POST /sign-in/username',
-    'POST /is-username-available', 'POST /change-password', 'POST /email-otp/send-verification-otp', 'POST /email-otp/verify-email',
+    'POST /is-username-available', 'POST /change-password', 'POST /email-otp/request-email-change', 'POST /email-otp/change-email',
+    'POST /email-otp/send-verification-otp', 'POST /email-otp/verify-email',
     'POST /sign-in/email-otp', 'POST /email-otp/request-password-reset', 'POST /email-otp/reset-password', 'POST /sign-in/social',
     'GET /callback/:id', 'POST /callback/:id', 'POST /link-social', 'GET /list-accounts', 'POST /unlink-account',
     'GET /list-sessions', 'POST /revoke-session', 'POST /revoke-other-sessions',
   ]);
-  const conSessione = ['/change-password', '/link-social', '/list-accounts', '/unlink-account', '/list-sessions', '/revoke-session', '/revoke-other-sessions'];
+  const conSessione = ['/change-password', '/email-otp/request-email-change', '/email-otp/change-email', '/link-social', '/list-accounts', '/unlink-account', '/list-sessions', '/revoke-session', '/revoke-other-sessions'];
   for (const r of ROTTE_AUTH){
     assert.equal(r.account, true);
     assert.equal(r.permesso !== 'pubblico', conSessione.includes(r.percorso.replace('/api/auth', '')), r.percorso);
