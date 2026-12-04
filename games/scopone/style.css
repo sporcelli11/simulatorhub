@@ -11,7 +11,7 @@
 .sn-posto.prende .sn-nome { background: var(--carta); color: var(--inchiostro); }
 .sn-pallino { display: inline-block; flex: none; width: .75em; height: .75em; border-radius: 50%; border: 2px solid var(--carta); vertical-align: -.05em; margin-right: 6px; }
 .sn-nome .sn-pallino, .sn-coppia-nome .sn-pallino { margin-right: 0; }
-.sn-pallino.sq-0 { background: var(--denari); } .sn-pallino.sq-1 { background: #6FA2FF; }
+.sn-pallino.sq-0 { background: var(--coppia-a); } .sn-pallino.sq-1 { background: var(--coppia-b); }
 .sn-posto.turno .sn-pallino, .sn-posto.prende .sn-pallino { border-color: var(--inchiostro); }
 .sn-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
 .sn-badge { font-size: .9em; font-weight: 700; color: var(--denari); }
@@ -23,7 +23,7 @@
 .sn-coppia-nome { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9em; white-space: nowrap; }
 .sn-coppia-punti { font: 800 1em/1.05 var(--titoli); white-space: nowrap; } .sn-coppia-punti b { font-size: 2em; }
 .sn-coppia-scope { font-size: .85em; opacity: .9; }
-.sn-info { grid-area: 3 / 1; align-self: end; display: flex; flex-direction: column; gap: 2px; font-size: .8em; opacity: .85; min-width: 0; }
+.sn-info { grid-area: 3 / 1; align-self: end; display: flex; flex-direction: column; gap: 2px; font-size: max(var(--fs-1), .8em); color: var(--testo-2); min-width: 0; }
 
 .sn-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cw) * .14); min-height: 0; min-width: 0; }
 .sn-tavola { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--cw) * .12); max-width: 100%; }
@@ -45,7 +45,7 @@
 .sn-conti tbody th { text-align: left; font-weight: 700; }
 .sn-conti thead th { font: 800 1em var(--titoli); }
 .sn-conti td.sn-vince { font-weight: 800; background: rgba(255,197,61,.35); }
-.sn-punto { font-size: .8em; font-weight: 800; white-space: nowrap; }
+.sn-punto { font-size: max(var(--fs-1), .8em); font-weight: 800; white-space: nowrap; }
 .sn-conti .sn-somma th, .sn-conti .sn-somma td { font-weight: 800; border-top: 2px solid var(--inchiostro); }
 .sn-conti .sn-partita th, .sn-conti .sn-partita td { font: 800 1.15em var(--titoli); border-bottom: 0; }
 .sn-nota { margin: 6px 0 0; font-size: .9em; }
@@ -64,7 +64,7 @@
 .sn-avanti { display: flex; justify-content: center; }
 
 /* misure per contenitore */
-.tel-tavolo .sn { font-size: .78rem; gap: 4px; }
+.tel-tavolo .sn { font-size: 1rem; gap: 4px; }
 .tel-tavolo .sn-tavola .carta, .tel-tavolo .sn-mossa .carta { --cw: min(14vw, 8vh); }
 .tel-tavolo .sn-tavola.sn-fitte .carta { --cw: min(12vw, 7vh); }
 .tel-tavolo .sn-dorsi { min-height: 26px; }

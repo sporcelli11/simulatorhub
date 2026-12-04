@@ -46,7 +46,7 @@
 .rm-scelta-testo { margin-right: 6px; }
 
 /* misure per contenitore */
-.tel-tavolo .rm { font-size: .8rem; gap: 4px; }
+.tel-tavolo .rm { font-size: 1rem; gap: 4px; }
 .tel-tavolo .rm-tavola .carta, .tel-tavolo .rm-mossa .carta { --cw: max(56px, min(14vw, 8vh)); }
 .tel-tavolo .rm-tavola.rm-fitte .carta { --cw: 56px; }
 .tel-tavolo .rm { --rm-cima: max(56px, min(11vw, 6.4vh)); }

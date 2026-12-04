@@ -107,12 +107,12 @@
 .bt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }
 .bt-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; border-radius: var(--r-2); }
 .bt-posto.p-alto { grid-area: 1 / 2; } .bt-posto.p-basso { grid-area: 3 / 2; } .bt-posto.p-sinistra { grid-area: 2 / 1; } .bt-posto.p-destra { grid-area: 2 / 3; }
-.bt-nome { font: 750 1.05em var(--titoli); }
+.bt-nome { font: 750 1.05em var(--titoli); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bt-posto.turno .bt-nome { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
 .bt-posto.prende .bt-nome { background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
 .bt-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
-.bt-prese, .bt-squadra { font-size: .85em; opacity: .9; }
-.bt-squadra.sq-0 { color: var(--denari); } .bt-squadra.sq-1 { color: #9CC0FF; }
+.bt-prese, .bt-squadra { font-size: max(var(--fs-1), .85em); }
+.bt-squadra.sq-0 { color: var(--coppia-a); } .bt-squadra.sq-1 { color: var(--coppia-b); }
 .bt-badge { font-size: .85em; font-weight: 700; }
 .bt-posto.turno .bt-badge { color: var(--denari); }
 .bt-centro { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; gap: calc(var(--cw) * .5); min-height: 0; }
@@ -145,4 +145,4 @@
 .cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--carta); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 7px; }
 .cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: 800 1.05rem var(--titoli); color: var(--inchiostro); }
 .cartella .libera { background: #EEF0EA; } .cartella .num { background: var(--carta); border: 1.5px solid var(--riga); }
-.cartella .segnato { background: var(--bastoni); border-color: var(--inchiostro); color: var(--carta); } .cartella .ora { outline: 3px solid var(--denari); }
+.cartella .segnato { background: var(--attenzione); border-color: var(--inchiostro); color: var(--inchiostro); }   /* inchiostro su oro (05 P0-7) */ .cartella .ora { outline: 3px solid var(--denari); }

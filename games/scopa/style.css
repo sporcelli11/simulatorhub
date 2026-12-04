@@ -12,7 +12,7 @@
 .sc-posto.prende .sc-nome { background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
 .sc-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
 .sc-prese, .sc-squadra { font-size: .85em; opacity: .9; }
-.sc-squadra.sq-0 { color: var(--denari); } .sc-squadra.sq-1 { color: #9CC0FF; }
+.sc-squadra.sq-0 { color: var(--coppia-a); } .sc-squadra.sq-1 { color: var(--coppia-b); }
 .sc-punti { font: 800 .95em var(--titoli); border: 1.5px solid rgba(253,253,251,.55); border-radius: 99px; padding: 1px 10px; }
 .sc-badge { font-size: .85em; font-weight: 700; }
 .sc-posto.turno .sc-badge, .sc-posto.prende .sc-badge { color: var(--denari); }
@@ -39,7 +39,7 @@
 .sc-conti tbody th { text-align: left; font-weight: 700; }
 .sc-conti thead th { font: 800 1em var(--titoli); }
 .sc-conti td.sc-vince { font-weight: 800; background: rgba(255,197,61,.35); }
-.sc-punto { font-size: .8em; font-weight: 800; white-space: nowrap; }
+.sc-punto { font-size: max(var(--fs-1), .8em); font-weight: 800; white-space: nowrap; }
 .sc-conti .sc-somma th, .sc-conti .sc-somma td { font-weight: 800; border-top: 2px solid var(--inchiostro); }
 .sc-conti .sc-partita th, .sc-conti .sc-partita td { font: 800 1.15em var(--titoli); border-bottom: 0; }
 .sc-nota { margin: 6px 0 0; font-size: .9em; }
@@ -53,7 +53,7 @@
 .sc-avanti { display: flex; justify-content: center; }
 
 /* misure per contenitore */
-.tel-tavolo .sc { font-size: .8rem; }
+.tel-tavolo .sc { font-size: 1rem; }
 .tel-tavolo .sc-tavola .carta, .tel-tavolo .sc-mossa .carta { --cw: min(17vw, 9.4vh); }
 .tel-tavolo .sc-tavola.sc-fitte .carta { --cw: min(14.5vw, 8vh); }
 .tel-tavolo .sc-dorsi { min-height: 30px; }

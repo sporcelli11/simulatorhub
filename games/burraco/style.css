@@ -14,7 +14,7 @@
 .bu-stato.bu-fatto { border-style: solid; border-color: var(--carta); opacity: 1; }
 .bu-punti { margin-left: auto; font: 800 1.2em var(--titoli); }
 .bu-giochi { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: calc(var(--cw) * .22) calc(var(--cw) * .34); }
-.bu-vuoto { opacity: .6; font-size: .9em; align-self: center; }
+.bu-vuoto { color: var(--testo-2); font-size: max(var(--fs-1), .9em); align-self: center; }
 
 /* un gioco calato: carte sovrapposte in fila, l'angolo di ognuna resta leggibile */
 .bu-gioco { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: calc(var(--cw) * .08); border-radius: calc(var(--cw) * .16); }
@@ -50,7 +50,7 @@
 .bu-conti th, .bu-conti td { padding: 4px 8px; border-bottom: 1.5px solid var(--riga); text-align: center; }
 .bu-conti tbody th { text-align: left; font-weight: 700; }
 .bu-conti thead th { font: 800 1em var(--titoli); }
-.bu-conti td small { display: block; font-size: .75em; font-weight: 600; opacity: .75; }
+.bu-conti td small { display: block; font-size: max(var(--fs-1), .75em); font-weight: 600; }
 .bu-conti .bu-somma th, .bu-conti .bu-somma td { font-weight: 800; border-top: 2px solid var(--inchiostro); }
 .bu-conti .bu-partita th, .bu-conti .bu-partita td { font: 800 1.15em var(--titoli); border-bottom: 0; }
 
@@ -81,7 +81,7 @@
 .tv-tavolo .bu-fitto .bu-giochi { --cw: 5.8vh; }
 .tv-tavolo .bu-centro { --cw: 8.4vh; }
 .tv-tavolo .bu-centro .bu-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }
-.tel-tavolo .bu { font-size: .8rem; grid-template-rows: auto auto auto; align-content: start; overflow-y: auto; gap: 6px; }
+.tel-tavolo .bu { font-size: 1rem; grid-template-rows: auto auto auto; align-content: start; overflow-y: auto; gap: 6px; }
 .tel-tavolo .bu-lato { padding: 6px 8px; gap: 4px; }
 .tel-tavolo .bu-giochi { --cw: max(40px, min(8.6vw, 5.2vh)); overflow: visible; }   /* giochi calati: facce piccole, mai sotto 40 px */
 .tel-tavolo .bu-centro { --cw: max(56px, min(9vw, 5.6vh)); gap: 8px 14px; }
@@ -101,3 +101,7 @@
 .bu-mano { --cw: max(56px, min(16.5vw, 72px, 11vh)); padding-top: calc(var(--cw) * .3); }
 /* più di 16 carte: un po' più piccole, mai sotto 56 px (striscia visibile ≥ 28 px anche nelle file strette, B-2) */
 .bu-mano.bu-tante { --cw: max(56px, min(14vw, 62px, 9.5vh)); }
+
+/* ---- B9 · telefono: nessun testo sotto 13 px (--fs-1), contrasti senza opacità (05 P0-7, P0-8) ---- */
+.tel-tavolo .bu-tipo { font-size: var(--fs-1); }
+.bu-gioco.bu-burraco .bu-tipo { color: var(--testo); }   /* l'oro sullo sfondo dorato del burraco era 4,3:1 */

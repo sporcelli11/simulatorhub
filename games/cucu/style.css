@@ -6,7 +6,7 @@
 .cu-testa { flex: none; display: flex; align-items: center; gap: 16px; }
 .cu-info { flex: 1 1 auto; min-width: 0; }
 .cu-info p { margin: 0; }
-.cu-mano { font-size: .9em; opacity: .9; }
+.cu-mano { font-size: .9em; color: var(--testo-2); }
 .cu-ultima { font: var(--peso-forte) 1.05em/1.3 var(--font-testi); color: var(--testo); margin: 2px 0 !important; }
 .cu-nota { font-size: .8em; opacity: .8; }
 .cu-taglio { --cw: calc(var(--cu-w) * .5); flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .8em; font-weight: 700; }
@@ -28,10 +28,12 @@
 .cu-vita.piena { background: var(--denari); border-color: var(--denari); }
 .cu-stato { font-size: .9em; font-weight: 700; min-height: 1.2em; }
 .cu-turno { border-color: var(--denari); background: var(--panno-3); }
-.cu-turno .cu-nome { color: var(--denari); }
+.cu-turno .cu-nome { background: var(--attenzione); color: var(--inchiostro); border-radius: var(--r-pillola); padding: 0 .5em; }   /* pillola oro (05 P0-7) */
 .cu-mostra .carta { outline: 4px solid var(--denari); outline-offset: 2px; }
 .cu-mostra .cu-stato { color: var(--denari); }
-.cu-fuori { opacity: .42; }
+/* fuori dalla partita: testo secondario e carte spente, niente opacità (05 P0-7) */
+.cu-fuori .cu-nome, .cu-fuori .cu-stato { color: var(--testo-2); }
+.cu-fuori .carta { filter: brightness(.62) saturate(.7); }
 .cu-perde { border-color: var(--coppe); background: rgba(240,82,75,.16); }
 .cu-perde .cu-stato { color: #FFB4AE; }
 .cu-vince { border-color: var(--denari); }
@@ -45,7 +47,7 @@
 .tv-tavolo .cu-r4 .cu-posto { font-size: .86em; padding: .6vh .8vw; }
 
 /* ---- telefono: tavolo in piccolo ---- */
-.tel-tavolo .cu { font-size: .78rem; gap: 6px; }
+.tel-tavolo .cu { font-size: 1rem; gap: 6px; }
 .tel-tavolo .cu-nota { display: none; }
 .tel-tavolo .cu-ultima { font-size: var(--fs-2); }
 .tel-tavolo .cu-giocatori { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)) !important; grid-auto-rows: auto; gap: 4px; overflow: auto; align-content: start; }
@@ -53,7 +55,7 @@
 .tel-tavolo .cu-r1 .cu-posto, .tel-tavolo .cu-r2 .cu-posto { --cw: max(56px, calc(var(--cu-w) * .7)); }
 .tel-tavolo .cu-dati { align-items: center; gap: 2px; max-width: 100%; }
 .tel-tavolo .cu-nome { font-size: 1em; }
-.tel-tavolo .cu-etichetta { font-size: .62rem; }
+.tel-tavolo .cu-etichetta { font-size: var(--fs-1); }
 .tel-tavolo .cu-vita { width: .7em; height: .7em; border-width: 1.5px; }
 .tel-tavolo .cu-taglio { --cw: 56px; }
 

@@ -17,7 +17,7 @@
 .s4-aperto { font-size: .85em; opacity: .8; }
 .s4-aperto.si { color: var(--denari); opacity: 1; font-weight: 700; }
 .s4-turno { border-color: var(--denari); background: var(--panno-3); }
-.s4-turno .s4-nome { color: var(--denari); }
+.s4-turno .s4-nome { background: var(--attenzione); color: var(--inchiostro); border-radius: var(--r-pillola); padding: 0 .5em; }   /* pillola oro (05 P0-7) */
 .s4-fuori { opacity: .45; }
 
 /* centro: giochi calati e mazzi */
@@ -47,7 +47,7 @@
 .s4-conti { width: 100%; border-collapse: collapse; }
 .s4-conti th, .s4-conti td { padding: 6px 8px; border-bottom: 1px solid rgba(253,253,251,.2); text-align: left; vertical-align: middle; }
 .s4-conti thead th { font-size: .85em; opacity: .85; }
-.s4-conti small { display: block; font-size: .78em; font-weight: 600; opacity: .85; }
+.s4-conti small { display: block; font-size: max(var(--fs-1), .78em); font-weight: 600; }
 .s4-resto { line-height: 0; }
 .s4-resto .carta.mini-faccia { --cw: calc(var(--s4-w) * .3); margin: 2px 1px; }
 .s4-num { text-align: right !important; white-space: nowrap; font-weight: 700; }
@@ -61,7 +61,7 @@
 .tv-tavolo .s4-calate { overflow: hidden; }
 
 /* ---- telefono: il tavolo in piccolo ---- */
-.tel-tavolo .s4 { font-size: .78rem; gap: 6px; overflow: auto; }
+.tel-tavolo .s4 { font-size: 1rem; gap: 6px; overflow: auto; }
 .tel-tavolo .s4-giocatori { overflow-x: auto; gap: 4px; }
 .tel-tavolo .s4-posto { flex: 1 0 auto; padding: 3px 8px; gap: 0 6px; border-width: 1.5px; }
 .tel-tavolo .s4-aperto, .tel-tavolo .s4-regola { display: none; }
@@ -92,3 +92,6 @@
 .s4-preparato .s4-gioco { --cw: 34px; }
 .s4-btn-piccolo { min-height: 44px !important; width: auto !important; padding: 0 14px; font-size: .95rem; margin-left: auto; }
 .s4-fine-nota { font-size: .9em; margin: 0 0 .6em; }
+
+/* ---- B9 · telefono: nessun testo sotto 13 px (--fs-1), contrasti senza opacità (05 P0-7, P0-8) ---- */
+.tel-tavolo .s4-etichetta { font-size: var(--fs-1); }

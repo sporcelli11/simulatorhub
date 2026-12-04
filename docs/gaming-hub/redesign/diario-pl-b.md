@@ -278,6 +278,40 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
 - **Visto e lasciato a B9**: il tavolo del telefono del Tressette è stretto (la presa e il posto di Anna si vedono solo
   scorrendo); sulla TV del Sette e mezzo i nomi di Bruno e Carla sono tagliati in alto dal riquadro del posto.
 
+### Seconda unione con `redesign/base` (storie e percorso, `table.tv`)
+
+- `git merge redesign/base` (0c21843): arrivano `08-storie-e-percorso.md` e `table.tv` dal server, senza conflitti.
+  `npm test` 519 prove, 518 verdi, 1 da fare.
+
+### B9 · contrasti, testi del telefono ≥ 13 px, nessun testo sovrapposto (05 P0-7, P0-8)
+
+- **File**: `apps/hub/src/partita.css`, `games/{burraco,scopa,scopone,rubamazzo,tressette,sette-e-mezzo,cucu,
+  mercante-in-rete,scala-40}/style.css`, `games/sette-e-mezzo/ui.js`, `tools/e2e/hub-partita.mjs` (passo `B9`).
+- **Che cosa**:
+  - **testi del telefono**: il tavolo di ogni gioco parte da `1rem` (era .78-.8rem) e le scritte piccole (etichette,
+    conti, nomi dei premi, «coperta», squadre) usano `max(var(--fs-1), …)`: nessun testo sotto 13 px;
+  - **contrasti senza opacità**: chi è fuori (Sette e mezzo, Cucù), i conti secondari (Burraco, Scala 40, Mercante) e i
+    giochi vuoti usano `--testo-2` al posto di `opacity`; squadre e coppie (Scopa, Scopone, Tressette, Briscola) usano
+    `--coppia-a/b`; i nomi di chi ha il turno (Cucù, Scala 40, Sette e mezzo) stanno in una pillola oro con l'inchiostro;
+    i numeri segnati della Tombola sono inchiostro su `--attenzione`; i tipi dei burraco sono crema (l'oro sul fondo oro
+    non si leggeva); i nomi delle figure del Mercante su una fascia crema (nascosti sulle facce piccole);
+  - **sovrapposizioni**: il Tressette non taglia più il tavolo (`overflow: hidden` tolto, scorre); il Sette e mezzo
+    centra il contenuto del posto in modo «sicuro» (margini `auto` sul primo e sull'ultimo figlio) e sulla TV i nomi non
+    sono più tagliati; nomi lunghi con i puntini (Briscola, Tressette);
+  - **Sette e mezzo**: le carte di chi ha sballato sono `.ferma` (lo stato comune di B5) e la riga di stato non comincia
+    più con «·» quando manca un pezzo.
+  - **Prova**: il passo `B9` di `hub-partita.mjs` misura su telefono a 360×640 e 412×915, a metà partita e alla fine:
+    contrasto dei testi (`problemi` di `lib/misure.mjs`, tranne le emoji del Mercante che hanno i loro colori), testi ≥
+    13 px e testi sovrapposti nella parte visibile (ritagliati dai contenitori che scorrono; non conta chi è coperto da
+    un pulsante fisso sopra). Il filtro della riga di comando accetta anche `B9` (prima solo `B-n`).
+- **Verifiche**: `npm test` 519 prove, 518 verdi, 1 da fare. `hub-partita.mjs B9`: prima 54 rossi, ora 0. Tutta
+  `hub-partita.mjs` dopo `npx vite build`: **752 controlli verdi, 0 rossi** (2 min 18 s). Schermate guardate sul
+  telefono: Scopa, Cucù, Mercante.
+- **Visto e non sistemato** (la veste cambierà, messaggio del coordinatore del 04/12: niente ritocchi di spazi, colori
+  e stili dei testi): sul telefono a 360 le cifre dei premi del Mercante («8 monete», «5 monete») escono dai riquadri e
+  si toccano; il controllo non le vede perché si toccano senza sovrapporsi.
+- **Non verificato**: contrasti sulla TV (il passo misura solo il telefono), schermi reali.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

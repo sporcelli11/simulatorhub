@@ -22,12 +22,16 @@
 .sm-c4 .sm-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sm-c5 .sm-giocatori { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .sm-c6 .sm-giocatori { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.sm-posto { --cw: calc(var(--sm-w) * .55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 6px;
+.sm-posto { --cw: calc(var(--sm-w) * .55); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0; padding: 6px;
   border: 2px solid rgba(253,253,251,.25); border-radius: var(--r-2); text-align: center; }
+/* centrato «sicuro»: se il posto è più basso del contenuto, il nome resta in vista (sulla TV veniva tagliato in alto;
+   justify-content: safe center non c'è nei browser delle TV) */
+.sm-posto > :first-child { margin-top: auto; } .sm-posto > :last-child { margin-bottom: auto; }
 .sm-molti .sm-posto { --cw: calc(var(--sm-w) * .45); }
 .sm-turno { border-color: var(--denari); background: var(--panno-3); }
 .sm-turno .sm-nome { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 1px 12px; }
-.sm-st-sballato .sm-carte, .sm-st-fuori { opacity: .5; }
+/* chi ha sballato: carte .ferma (ui.js); chi è senza gettoni: testo secondario, niente opacità (05 P0-7) */
+.sm-st-fuori .sm-nome, .sm-st-fuori .sm-monete, .sm-st-fuori .sm-stato { color: var(--testo-2); }
 .sm-st-sballato .sm-stato, .sm-es-perde .sm-stato { color: #FFB4AE; }
 .sm-st-settemezzo .sm-stato, .sm-es-vince .sm-stato, .sm-es-doppio .sm-stato { color: var(--denari); }
 .sm-es-vince, .sm-es-doppio { border-color: var(--denari); }
@@ -40,7 +44,7 @@
 .tv-tavolo .sm-giocatori { gap: 1.2vh 1vw; overflow: hidden; }
 
 /* ---- telefono: tavolo in piccolo ---- */
-.tel-tavolo .sm { font-size: .8rem; gap: 6px; }
+.tel-tavolo .sm { font-size: 1rem; gap: 6px; }
 .tel-tavolo .sm-banco { --cw: 56px; padding: 4px 10px; }
 .tel-tavolo .sm-posto { --cw: 56px; padding: 3px; border-width: 1.5px; }
 /* carte di 56 px sovrapposte del 70% (resta una striscia di 17 px con l'indice): 4 carte in 107 px; colonne da 120 px */
@@ -54,7 +58,7 @@
 .sm-mia { --cw: max(56px, min(18vw, 76px, 11vh)); display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sm-mia.sm-coperta { --cw: max(64px, min(26vw, 104px, 15vh)); }
 .sm-mia.sm-coperta .carta { outline: 4px solid var(--denari); outline-offset: 2px; }
-.sm-mia span { font-size: .75rem; opacity: .9; max-width: calc(var(--cw) + 16px); text-align: center; line-height: 1.15; }
+.sm-mia span { font-size: var(--fs-1); max-width: calc(var(--cw) + 16px); text-align: center; line-height: 1.15; }
 .sm-totale { text-align: center; font-size: 1.15rem; margin: 0 0 10px; }
 .sm-totale b { font: 800 1.5rem var(--titoli); color: var(--denari); }
 .sm-azioni { display: flex; gap: 10px; }
@@ -68,3 +72,6 @@
 .tv-tavolo .sm-banco { --cw: calc(var(--sm-w) * .85); }
 .tv-tavolo .sm-posto { --cw: calc(var(--sm-w) * .8); }
 .tv-tavolo .sm-molti .sm-posto { --cw: calc(var(--sm-w) * .5); }
+
+/* ---- B9 · telefono: nessun testo sotto 13 px (--fs-1), contrasti senza opacità (05 P0-7, P0-8) ---- */
+.tel-tavolo .sm-etichetta { font-size: var(--fs-1); }

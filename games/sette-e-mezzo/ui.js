@@ -21,7 +21,10 @@ const STATE = { sta: 'sta', sballato: 'sballato', settemezzo: 'sette e mezzo', f
 const stateText = (p) => (p.reale ? 'sette e mezzo reale' : p.state === 'gioca' ? '' : STATE[p.state] || '');
 const OUTCOME = { vince: 'vince', doppio: 'paga doppio', perde: 'perde', pari: 'pari', sballato: 'sballato' };
 const signed = (n) => (n > 0 ? `+${n}` : String(n));
-const cardsHTML = (p) => p.cards.map((c) => (c ? cardHTML(c) : backHTML())).join('');
+// chi ha sballato: carte spente come le carte ferme (.ferma), non trasparenti (05 P0-7)
+const cardsHTML = (p) => p.cards.map((c) => (c ? cardHTML(c, { extra: p.state === 'sballato' ? 'ferma' : '' }) : backHTML())).join('');
+/** Stato e punti in una riga, senza il « · » davanti quando lo stato è vuoto. */
+const riga = (...parti) => parti.filter(Boolean).join(' · ');
 const colsFor = (n) => (n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6);
 
 /** Il momento della TV (tv.js), e sul telefono di chi non siede: una frase su che cosa succede al tavolo. */
@@ -62,7 +65,7 @@ export default {
         <span class="sm-monete">${chipsText(v.chips[seat])}</span>
         ${free ? `<span class="sm-puntata">${bet}</span>` : ''}
         <div class="sm-carte">${cardsHTML(p)}</div>
-        <span class="sm-stato">${badge}${p.in && p.total != null && p.state !== 'gioca' && !p.reale ? ` · ${pointsText(p.total)}` : ''}</span>
+        <span class="sm-stato">${riga(badge, p.in && p.total != null && p.state !== 'gioca' && !p.reale ? pointsText(p.total) : '')}</span>
       </div>`;
     };
     const bankState = sum ? `${signed(sum.deltas[v.banco])} in questa mano${sum.saltato ? ' · banco senza monete' : ''}` : stateText(bank);
@@ -74,7 +77,7 @@ export default {
           <span class="sm-nome">${esc(nameOf(st, v.banco))}${v.banco === me ? ' (tu)' : ''}</span>
           <span class="sm-monete">${chipsText(v.chips[v.banco])}</span>
           <div class="sm-carte">${cardsHTML(bank)}</div>
-          <span class="sm-stato">${bankState}${bank.total != null && (sum || v.phase === 'banco') ? ` · ${pointsText(bank.total)}` : ''}</span>
+          <span class="sm-stato">${riga(bankState, bank.total != null && (sum || v.phase === 'banco') ? pointsText(bank.total) : '')}</span>
         </div>
         <div class="sm-info">
           <p class="sm-mano">${hands}</p>

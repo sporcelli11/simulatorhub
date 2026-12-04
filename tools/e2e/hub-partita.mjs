@@ -18,7 +18,7 @@ const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
 const args = process.argv.slice(2);
-const only = args.filter((a) => /^B-\d+$/.test(a));
+const only = args.filter((a) => /^B-?\d+$/.test(a));   // B-1…B-8 (criteri) e B9 (passo: contrasti, testi, sovrapposizioni)
 const gi = args.indexOf('--giochi');
 const onlyGames = gi >= 0 ? args[gi + 1].split(',') : null;
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
@@ -166,9 +166,56 @@ async function misuraTelefono(p, crit, label){
   const fuori = await p.evaluate(() => [...document.querySelectorAll('.tel-mano .carta')].filter((el) => el.getClientRects().length)
     .map((el) => el.getBoundingClientRect()).filter((r) => r.left < -.5 || r.right > innerWidth + .5).map((r) => `${Math.round(r.left)}…${Math.round(r.right)}`));
   check(crit, `${label}: carte della mano dentro lo schermo`, !fuori.length, fuori.slice(0, 4).join(', '));
-  const pb = problemi(m, { schermo: 'telefono', sovrapposizioni: true }).filter((x) => !/^bersaglio|^contrasto/.test(x));
-  if (pb.length) console.log(`  · ${label}: ${pb.slice(0, 6).join(' · ')}`);
+  if (want('B9')){
+    // 05 P0-7 e P0-8: contrasti dei testi, testi del telefono ≥ 13 px, nessun testo sovrapposto. Le sovrapposizioni si
+    // misurano sulla parte che si vede: ogni testo è ritagliato dai contenitori che scorrono (tavolo, cassetto, fine)
+    const pb = problemi(m, { schermo: 'telefono', sovrapposizioni: false, bersagli: false });
+    // le emoji delle figure del Mercante hanno i loro colori: il contrasto del colore del testo non le riguarda
+    const con = pb.filter((x) => /^contrasto/.test(x) && !/mr-emoji/.test(x)), pic = pb.filter((x) => /^testo di/.test(x));
+    check('B9', `${label}: contrasti dei testi`, !con.length, con.slice(0, 5).join(' · '));
+    check('B9', `${label}: testi ≥ 13 px`, !pic.length, pic.slice(0, 5).join(' · '));
+    const sov = await p.evaluate(sovrapposti);
+    check('B9', `${label}: nessun testo sovrapposto`, !sov.length, sov.slice(0, 5).join(' · '));
+  } else {
+    const pb = problemi(m, { schermo: 'telefono', sovrapposizioni: true }).filter((x) => !/^bersaglio|^contrasto/.test(x));
+    if (pb.length) console.log(`  · ${label}: ${pb.slice(0, 6).join(' · ')}`);
+  }
   return m;
+}
+
+/** Testi che si sovrappongono nella parte visibile (nel browser). → ['«a» e «b» 12×8', …] */
+function sovrapposti(){
+  const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
+  const clip = (el, r) => {
+    let { left, top, right, bottom } = r;
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement){
+      const cs = getComputedStyle(e);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible'){ const q = e.getBoundingClientRect(); left = Math.max(left, q.left); top = Math.max(top, q.top); right = Math.min(right, q.right); bottom = Math.min(bottom, q.bottom); }
+    }
+    return { left, top, right, bottom, w: right - left, h: bottom - top };
+  };
+  const boxes = [];
+  const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()){
+    const t = n.textContent.trim();
+    if (!t || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('.carta, svg, .mr-fig')) continue;
+    const range = document.createRange(); range.selectNodeContents(n);
+    for (const r of range.getClientRects()){ const c = clip(n.parentElement, r); if (c.w > 1 && c.h > 1) boxes.push({ el: n.parentElement, t: t.slice(0, 30), ...c }); }
+  }
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++){
+    const a = boxes[i], b = boxes[j];
+    if (a.el === b.el) continue;
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 2 && h > 2){
+      // chi sta sopra copre l'altro (un pulsante fisso sopra il pannello che scorre): conta solo se si vedono tutti e due
+      const x = Math.max(a.left, b.left) + w / 2, y = Math.max(a.top, b.top) + h / 2;
+      const top = document.elementFromPoint(x, y);
+      const sopraA = top && (a.el.contains(top) || top.contains(a.el)), sopraB = top && (b.el.contains(top) || top.contains(b.el));
+      if (sopraA && sopraB || (!sopraA && !sopraB)) out.push(`«${a.t}» e «${b.t}» ${Math.round(w)}×${Math.round(h)}`);
+    }
+  }
+  return out;
 }
 
 // ---------- B-1: la fine di ogni gioco ----------
@@ -467,8 +514,8 @@ try {
   if (want('B-5')) await provaMomento();
   if (want('B-2')) await provaBurraco();
   if (want('B-7')) await provaScopaTV();
-  if (want('B-5') || want('B-6') || want('B-7') || want('B-8')) for (const g of giochi) await provaMeta(g);
-  if (want('B-1') || want('B-7')) for (const g of giochi) await provaFine(g);
+  if (want('B-5') || want('B-6') || want('B-7') || want('B-8') || want('B9')) for (const g of giochi) await provaMeta(g);
+  if (want('B-1') || want('B-7') || want('B9')) for (const g of giochi) await provaFine(g);
 } catch (e){
   fails.push(`errore: ${e.stack || e.message}`);
   console.error(e);

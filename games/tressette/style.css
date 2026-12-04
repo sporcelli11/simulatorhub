@@ -8,7 +8,7 @@
 .ts-punteggio { grid-area: 1 / 1 / 2 / 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
 .ts-parte { display: inline-flex; align-items: baseline; gap: .45em; padding: 3px 16px; border-radius: 99px; background: var(--panno-2); }
 .ts-parte-nome { font-weight: 700; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ts-parte.sq-0 .ts-parte-nome { color: var(--denari); } .ts-parte.sq-1 .ts-parte-nome { color: #9CC0FF; }
+.ts-parte.sq-0 .ts-parte-nome { color: var(--coppia-a); } .ts-parte.sq-1 .ts-parte-nome { color: var(--coppia-b); }
 .ts-parte b { font: 800 1.45em/1 var(--titoli); }
 .ts-parte small { font-size: .8em; opacity: .85; }
 .ts-meta { font-size: .85em; opacity: .85; }
@@ -21,7 +21,7 @@
 .ts-posto.turno .ts-nome { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
 .ts-posto.prende .ts-nome { background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
 .ts-squadra { font-size: .85em; opacity: .9; }
-.ts-squadra.sq-0 { color: var(--denari); } .ts-squadra.sq-1 { color: #9CC0FF; }
+.ts-squadra.sq-0 { color: var(--coppia-a); } .ts-squadra.sq-1 { color: var(--coppia-b); }
 .ts-badge { font-size: .85em; font-weight: 700; color: var(--denari); }
 .ts-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
 .ts-accuse { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
@@ -74,9 +74,10 @@
 .ts-mano.ts-con-azioni .mano .carta { --cw: min(15vw, 9.4vh, 84px); }
 
 /* misure per contenitore: telefono (il colore del nome dice la coppia, al posto della scritta) */
-.tel-tavolo .ts { font-size: .8rem; gap: 4px; overflow: hidden; }
+/* il tavolo del telefono scorre (prima overflow: hidden tagliava la presa e il posto di chi guarda) */
+.tel-tavolo .ts { font-size: 1rem; gap: 4px; height: auto; min-height: 100%; }
 .tel-tavolo .ts-squadra { display: none; }
-.tel-tavolo .ts-posto.sq-0 .ts-nome { color: var(--denari); } .tel-tavolo .ts-posto.sq-1 .ts-nome { color: #9CC0FF; }
+.tel-tavolo .ts-posto.sq-0 .ts-nome { color: var(--coppia-a); } .tel-tavolo .ts-posto.sq-1 .ts-nome { color: var(--coppia-b); }
 .tel-tavolo .ts-posto.turno .ts-nome, .tel-tavolo .ts-posto.prende .ts-nome { color: var(--inchiostro); }
 .tel-tavolo .ts-centro { --cw: max(56px, min(15vw, 8.2vh)); }
 .tel-tavolo .ts-dorsi { min-height: 26px; padding-right: 10px; }
@@ -98,3 +99,7 @@
 .tv-tavolo .ts-segnale { font-size: 1.1em; }
 /* telefono: i nomi ai lati vanno a capo invece di tagliarsi */
 .tel-tavolo .ts-nome { white-space: normal; text-align: center; line-height: 1.1; }
+
+/* ---- B9 · telefono: nessun testo sotto 13 px (--fs-1), contrasti senza opacità (05 P0-7, P0-8) ---- */
+.tel-tavolo .ts-parte small { font-size: var(--fs-1); }
+.ts-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
