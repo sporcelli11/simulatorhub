@@ -1,12 +1,14 @@
 // Tavolata · app del Gaming Hub. Una sola pagina con tre volti: menu (#/, #/giochi, #/gioco/ID…), telefono al tavolo
 // (#/t/CODICE), TV come tavolo comune (#/tv/CODICE: la pagina che si trasmette). Le regole stanno sul tavolo
 // autorevole: qui si disegna e si propone. Questo file tiene lo stato, i percorsi e gli eventi; le schermate sono in
-// menu.js (fuori dal tavolo), salotto.js (attesa sul telefono), partita.js (telefono in partita), tv.js (la TV),
-// cast.js (trasmissione). Le carte in cards.js, il movimento in motion.js.
+// menu.js (fuori dal tavolo), salotto.js (nome, attesa e salotto sul telefono), partita.js (telefono in partita),
+// tv.js (la TV), menu-tavolo.js (fogli sopra il tavolo: «⋯», regole, conferme), cast.js (trasmissione).
+// Le carte in cards.js, il movimento in motion.js. Rotte e percorsi: docs/gaming-hub/redesign/00-direzione-creativa.md §5.
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
+import { GAMES } from '../../../games/index.js';
 import briscolaUI from '../../../games/briscola/ui.js';
 import tombolaUI from '../../../games/tombola/ui.js';
 import scopaUI from '../../../games/scopa/ui.js';
@@ -27,19 +29,23 @@ import scala40UI from '../../../games/scala-40/ui.js';
 import '../../../games/scala-40/style.css';
 import burracoUI from '../../../games/burraco/ui.js';
 import '../../../games/burraco/style.css';
-import { installCardSymbols, esc, setDeck, setIndici } from './cards.js';
+import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
-import { connectTable, createTableOnline, savedName } from './net.js';
-import { initCast, castTo, castHelp, prepareCast, stopCast } from './cast.js';
-import { festive, WORLDS, menuScreen } from './menu.js';
-import { lobbyHTML } from './salotto.js';
+import { connectTable, createTableOnline, savedName, saveName } from './net.js';
+import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
+import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer } from './menu.js';
+import { opzioniValide } from './regole.js';
+import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML } from './partita.js';
 import { tvScreen } from './tv.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli } from './menu-tavolo.js';
+import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
-if (festive) document.documentElement.dataset.stagione = 'feste';
+// la stagione delle feste cambia solo le decorazioni (bordo, stellina, nastrino): MAI l'ordine, Classici sempre prima
+if (stagioneFeste()) document.documentElement.dataset.stagione = 'feste';
 installCardSymbols();
 
 let conn = null;            // collegamento al tavolo corrente
@@ -47,14 +53,23 @@ let shown = null;           // ultimo stato disegnato
 let queue = [], timer = null;
 let sel = null;             // carta scelta sul telefono
 let link = 'ok', lastError = '', intent = null, screenKey = '', tvHint = false;
+let prep = null;            // preparazione «contro il computer» della pagina aperta
+let leaving = null;         // codice del tavolo che si sta lasciando (aspetta la conferma del server)
+let helloKey = null;        // fase del tavolo in cui ci si è già presentati (chi arriva tardi si ripresenta da solo)
+let lastPhase = null;
 
 // ---------- percorso ----------
 const route = () => {
   const h = location.hash.replace(/^#\/?/, '').split('/');
   if (h[0] === 't' && CODE_RE.test(h[1] || '')) return { page: 'telefono', code: h[1] };
   if (h[0] === 'tv' && CODE_RE.test(h[1] || '')) return { page: 'tv', code: h[1] };
-  if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', world: WORLDS.some((w) => w.id === h[1]) ? h[1] : null };
-  if (h[0] === 'gioco' && gameInfo(h[1])) return { page: 'menu', view: 'gioco', id: h[1] };
+  if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', cat: ['classici', 'natale'].includes(h[1]) ? h[1] : null };
+  if (h[0] === 'gioco' && gameInfo(h[1])){
+    const g = gameInfo(h[1]);
+    if (h[2] === 'regole' && GAMES[h[1]]) return { page: 'menu', view: 'regole', id: h[1] };
+    if (h[2] === 'computer' && g.stato === 'gioca') return { page: 'menu', view: 'computer', id: h[1] };
+    return { page: 'menu', view: 'gioco', id: h[1] };
+  }
   if (['entra', 'mazzo', 'come'].includes(h[0])) return { page: 'menu', view: h[0] };
   return { page: 'menu', view: 'inizio' };
 };
@@ -73,19 +88,22 @@ function paint(key, html, moving = false){
   app.innerHTML = html;
   if (moving && fresh) play(app, null, { deal: true });
 }
-function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); }
+function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); aggiornaMenuTavolo(ctxTavolo()); }
 initCast({ refresh, route });
 
 // ---------- menu ----------
-function renderMenu(r){ const { key, html } = menuScreen(r); paint(key, html); }
+function renderMenu(r){ const { key, html } = menuScreen(r, { prep }); paint(key, html); }
+/** Apre un tavolo nuovo e ci entra. extra: { game, modo: 'tv' | 'insieme' | 'solo', opzioni?, solo?: { posti, livello } } */
 async function openTable(extra){
+  const box = app.querySelector('.errore');
   try {
     const code = await createTableOnline();
     intent = extra || null;
-    tvHint = !!extra?.tv;
+    tvHint = extra?.modo === 'tv';
+    if (extra?.modo) memo.set(`tavolata.modo.${code}`, extra.modo);
+    ricordaTavolo(code, extra?.game);
     go(`#/t/${code}`);
   } catch (e){
-    const box = app.querySelector('.errore');
     if (box){ box.textContent = e.message; box.hidden = false; }
   }
 }
@@ -106,44 +124,80 @@ function step(){
   if (kept) sel = kept(shown, sel);
   else if (sel && typeof sel === 'string' && !shown.legal?.some((a) => a.card === sel)) sel = null;
   render();
+  aggiornaMenuTavolo(ctxTavolo());
   if (f.ms > 0 || queue.length) timer = setTimeout(step, f.ms);
 }
 function follow(st){
-  // intenzione presa dal menu: il capotavola sceglie subito il gioco (e, da solo, chiama il computer e parte)
+  const r = route();
+  // «Lascia il tavolo»: appena il server conferma (non c'è più il proprio posto) si torna all'inizio
+  if (leaving && leaving === r.code && !st.me) return esciDavvero();
+  // intenzione presa dal menu: il capotavola sceglie subito il gioco (con le regole scelte) e, contro il computer,
+  // chiama i computer che servono con il livello scelto e dà il via (00 §5.3, P1)
   if (intent && st.me?.capo && st.table.phase === 'salotto'){
     const it = intent; intent = null;
-    conn.send({ t: 'gioco', game: it.game });
-    if (it.solo){ conn.send({ t: 'bot', level: 'normale' }); conn.send({ t: 'via' }); }
+    const opts = it.opzioni && Object.keys(it.opzioni).length ? { options: it.opzioni } : {};
+    conn.send({ t: 'gioco', game: it.game, ...opts });
+    if (it.solo){
+      for (let i = 1; i < it.solo.posti; i++) conn.send({ t: 'bot', level: it.solo.livello });
+      conn.send({ t: 'via' });
+    }
   }
+  // chi arriva tardi: quando la partita non è più in corso si ripresenta da solo (con il server di oggi entra nel
+  // salotto; con quello nuovo anche a partita finita). Nella fase del primo stato il saluto l'ha già mandato net.js.
+  const fase = `${st.table.phase}:${st.table.played}`;
+  if (helloKey == null) helloKey = fase;
+  else if (!st.me && st.table.phase !== 'partita' && savedName() && !leaving && helloKey !== fase){ helloKey = fase; conn.hello(savedName()); }
+  if (st.me){
+    ricordaTavolo(r.code, st.table.game);
+    // aiuti che si spengono dopo la prima partita (04 §5.2: O1, O3)
+    if (st.table.phase === 'fine' && lastPhase === 'partita' && st.me.seat != null){
+      ricordo.set('tavolata.intro', '1');
+      ricordo.set(`tavolata.giocato.${st.table.game}`, (Number(ricordo.get(`tavolata.giocato.${st.table.game}`)) || 0) + 1);
+    }
+  }
+  lastPhase = st.table.phase;
   enqueue(st);
 }
 function enter(r){
   conn?.close(); conn = null; shown = null; queue = []; clearTimeout(timer); timer = null; sel = null; link = 'ok'; lastError = '';
+  helloKey = null; lastPhase = null;
+  if (leaving && leaving !== r.code) leaving = null;
   document.getElementById('aiuto-tv')?.close?.();
-  // che schermo è: la pagina della TV (letta da lontano) o un telefono/computer in mano. Il CSS lo userà (PL-B, B7).
+  chiudiFogli();
+  // che schermo è: la pagina della TV (letta da lontano) o un telefono/computer in mano (05 §4.3, PL-B B7)
   document.documentElement.dataset.schermo = r.page === 'tv' ? 'tv' : 'telefono';
-  if (r.page === 'menu'){ document.body.dataset.pagina = 'home'; renderMenu(r); return; }
+  if (r.page === 'menu'){
+    document.body.dataset.pagina = 'menu';
+    prep = r.view === 'computer' ? sceltaComputer(r.id) : null;
+    screenKey = '';
+    renderMenu(r);
+    scrollTo(0, 0);
+    return;
+  }
   screenKey = '';
   document.body.dataset.pagina = r.page;
   conn = connectTable({
     code: r.code, role: r.page === 'tv' ? 'tv' : 'p', name: r.page === 'tv' ? '' : savedName(),
     onState: follow,
-    onError: (e) => { lastError = e.msg || 'Non si può fare adesso.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500); },
-    onLink: (s) => { link = s; render(); },
+    onError: (e) => {
+      // chi arriva tardi riceve «la partita è già iniziata»: la pagina lo dice già, niente avviso
+      if (e.code === 'iniziata' && !shown?.me) return;
+      lastError = e.msg || 'Non si può fare adesso.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500);
+    },
+    onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
   });
   if (r.page === 'tv') navigator.wakeLock?.request?.('screen').catch(() => {});
   if (r.page === 'telefono') prepareCast(r.code);
   render();
 }
-const linkBar = () => (link === 'attesa' ? '<p class="avviso-rete" role="status">Collegamento perso: riprovo…</p>' : '');
-const errBar = () => (lastError ? `<p class="avviso-errore" role="alert">${esc(lastError)}</p>` : '');
-const gone = () => `<div class="centro"><h1>Tavolo non trovato</h1><p>Controlla il codice, oppure apri un tavolo nuovo.</p><a class="btn" href="#/giochi">Scegli un gioco</a></div>`;
+const linkBar = () => (link === 'attesa' ? '<p class="avviso avviso-rete" role="status">Collegamento perso: riprovo…</p>' : '');
+const errBar = () => (lastError ? `<p class="avviso errore avviso-errore" role="alert">${lastError.replace(/[<>&]/g, '')}</p>` : '');
 
 function render(){
   const r = route();
   if (r.page === 'menu') return;
-  if (link === 'assente') return paint('assente', gone());
-  if (!shown) return paint('attesa', `<div class="centro"><p class="marchio">Tavolata</p><p>Mi collego al tavolo ${r.code}…</p></div>`);
+  if (link === 'assente') return paint('assente', goneHTML(r.code));
+  if (!shown) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Mi collego al tavolo ${r.code}…</p></div>`);
   if (r.page === 'tv'){
     const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar() });
     return paint(key, html, moving);
@@ -154,23 +208,64 @@ function render(){
 // ---------- telefono ----------
 function renderPhone(r, st){
   const g = gameInfo(st.table.game), ui = UI[st.table.game];
+  const bars = linkBar() + errBar();
   if (!st.me){
-    if (st.table.phase !== 'salotto') return paint('fermo:iniziata', `<div class="centro"><h1>Partita in corso</h1><p>Al tavolo ${r.code} stanno giocando. Entrerai alla prossima partita: resta qui.</p><a class="btn chiaro" href="#/">Torna al menu</a></div>`);
-    return paint('fermo:nome', `<form class="centro" data-form="nome">${errBar()}
-      <p class="marchio">Tavolata</p><h1>Come ti chiami?</h1><p>Il nome compare sul tavolo ${r.code}, lo vedono gli altri giocatori.</p>
-      <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" aria-label="Il tuo nome" value="${esc(savedName())}" required>
-      <button class="btn grande" type="submit">Siediti</button><p class="errore" role="alert" ${lastError ? '' : 'hidden'}>${esc(lastError)}</p></form>`);
+    // chi arriva a partita iniziata (00 §5.3, P4): testo onesto, regole e ritorno all'inizio; si siede da solo dopo
+    if (st.table.phase !== 'salotto') return paint(savedName() ? 'iniziata' : 'fermo:iniziata', iniziataHTML(r, st, g, { bars, nome: savedName() }));
+    return paint('fermo:nome', nomeHTML(r, st, intent ? gameInfo(intent.game) : g, { bars, apre: !!intent, error: lastError }));
   }
-  if (st.table.phase === 'salotto' || !ui || !st.view) return paint('salotto', lobbyHTML(r, st, g, { bars: linkBar() + errBar(), invite: tvHint }));
-  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars: linkBar() + errBar() }), true);
+  // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
+  if (st.me.seat == null && st.table.phase !== 'salotto') return paint('aspetta', aspettaHTML(r, st, g, { bars }));
+  if (st.table.phase === 'salotto' || !ui || !st.view){
+    return paint('salotto', lobbyHTML(r, st, g, { bars, invite: tvHint, modo: memo.get(`tavolata.modo.${r.code}`) }));
+  }
+  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars }), true);
 }
 
+/** Quello che serve ai fogli del tavolo. */
+const ctxTavolo = () => { const r = route(); return { code: r.code, st: shown, air: r.code ? onAir(r.code) : false }; };
+
+// ---------- uscire (00 §5.3, P5) ----------
+function chiediUscita(){
+  const r = route(), st = shown;
+  if (r.page !== 'telefono' || !st?.me){ conn?.close(); return go('#/'); }
+  if (st.table.phase === 'partita' && st.me.seat != null){
+    return chiediConferma({ titolo: 'Lasci la partita?', testo: `Il tuo posto resta: quando tocca a te gli altri ti aspettano. Rientri con il codice ${r.code} o dalla pagina d’inizio.`,
+      si: 'Esci lo stesso', no: 'Resta', onSi: () => go('#/') });
+  }
+  const next = st.me.capo ? altroCapo(st) : null;
+  chiediConferma({ titolo: 'Lascia il tavolo', testo: [`Lasci il tavolo ${r.code}? Potrai rientrare con il codice.`, ...(next ? [`Il ruolo di capotavola passa a ${next.name}.`] : [])],
+    si: 'Lascia', no: 'Resta', onSi: lascia });
+}
+function lascia(){
+  const code = route().code;
+  leaving = code;
+  conn?.send({ t: 'esci' });
+  forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null);
+  setTimeout(() => { if (leaving === code) esciDavvero(); }, 1500);
+}
+function esciDavvero(){ leaving = null; conn?.close(); conn = null; go('#/'); }
+
+/** Invita: il sistema di condivisione del telefono, oppure il link copiato. */
+async function condividi(code){
+  const g = gameInfo(shown?.table.game), url = joinUrl(code);
+  const text = g ? `Vieni a giocare a ${g.name}: ${url}` : `Vieni al tavolo ${code}: ${url}`;
+  try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text, url }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato: mandalo a chi vuoi.'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
+}
+/** Avviso breve (toast) in basso, 4 s. */
+function avviso(testo){
+  let t = document.getElementById('toast');
+  if (!t){ t = document.createElement('p'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.append(t); }
+  t.textContent = testo; t.hidden = false;
+  clearTimeout(t._timer); t._timer = setTimeout(() => { t.hidden = true; }, 4000);
+}
 
 // ---------- eventi ----------
 document.addEventListener('click', (e) => {
-  const play = e.target.closest('[data-play]');
-  if (play && shown && app.contains(play)){
-    const res = UI[shown.table.game].tap(shown, play.dataset.play, sel);
+  const pl = e.target.closest('[data-play]');
+  if (pl && shown && app.contains(pl)){
+    const res = UI[shown.table.game].tap(shown, pl.dataset.play, sel);
     sel = res.sel;
     if (res.action){ conn.send({ t: 'mossa', action: res.action }); navigator.vibrate?.(15); }
     return render();
@@ -179,20 +274,49 @@ document.addEventListener('click', (e) => {
   if (mz){ setDeck(mz.dataset.mazzo); return refresh(); }
   const ix = e.target.closest('[data-indici]');
   if (ix){ setIndici(ix.dataset.indici); return refresh(); }
+  const salta = e.target.closest('[data-salta]');
+  if (salta){ document.getElementById(salta.dataset.salta)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const op = e.target.closest('[data-opt]');
+  if (op && !op.disabled) return sceltaRegola(op.dataset.opt, JSON.parse(op.dataset.val));
   const a = e.target.closest('[data-act]');
   if (!a) return;
   const act = a.dataset.act, id = a.dataset.id, r = route();
-  if (act === 'gioca-tv') return openTable({ game: id, tv: true });
-  if (act === 'gioca-insieme') return openTable({ game: id });
-  if (act === 'gioca-solo') return openTable({ game: id, solo: true });
-  if (act === 'come-tv') return castHelp(r.code);
-  if (act === 'cast') return castTo(r.code);
-  if (act === 'ferma-tv') return stopCast();
-  if (act === 'specchio'){ document.getElementById('aiuto-tv')?.close(); return go(`#/tv/${a.dataset.code}`); }
-  if (act === 'pieno') return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
+  if (a.closest('#menu-tavolo') && act !== 'conferma') document.getElementById('menu-tavolo')?.close();
+  switch (act){
+    case 'gioca-tv': return openTable({ game: id, modo: 'tv' });
+    case 'gioca-insieme': return openTable({ game: id, modo: 'insieme' });
+    case 'come-tv': return castHelp(r.code);
+    case 'cast': return castTo(r.code);
+    case 'ferma-tv': return stopCast();
+    case 'specchio': document.getElementById('aiuto-tv')?.close(); return go(`#/tv/${a.dataset.code}`);
+    case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    case 'ho-capito': ricordo.set('tavolata.intro', '1'); return refresh();
+    case 'rivedi-aiuti': ricordo.azzera('tavolata.aiuto.'); ricordo.azzera('tavolata.intro'); ricordo.azzera('tavolata.guida.'); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
+    case 'posti': if (prep){ prep.posti = Number(a.dataset.val); renderMenu(r); } return;
+    case 'livello': if (prep){ prep.livello = a.dataset.val; renderMenu(r); } return;
+    case 'regole-computer': if (prep){ prep.aperte = !prep.aperte; renderMenu(r); } return;
+    case 'regole-classiche':
+      if (r.page === 'menu' && prep){ prep.opzioni = {}; return renderMenu(r); }
+      if (conn && shown?.me?.capo) conn.send({ t: 'gioco', game: shown.table.game });
+      return;
+    case 'menu-tavolo': return apriMenuTavolo(ctxTavolo());
+    case 'regole': {
+      const gid = shown?.table.game || r.id;
+      if (gid) apriRegole(gid, shown?.table.game ? shown.table.options : null);
+      return;
+    }
+    case 'esci': return chiediUscita();
+    case 'conferma-si': return confermato();
+    case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());
+    case 'condividi': return condividi(a.dataset.code || r.code);
+    case 'interrompi':
+      return chiediConferma({ titolo: 'Interrompi la partita', testo: 'La partita finisce per tutti e tornate al salotto. Interrompere?', si: 'Interrompi', no: 'Continua a giocare',
+        onSi: () => conn?.send({ t: 'salotto' }) });
+  }
   if (!conn) return;
   if (act === 'gioco') return conn.send({ t: 'gioco', game: id });
-  if (act === 'bot') return conn.send({ t: 'bot', level: 'normale' });
+  if (act === 'bot') return conn.send({ t: 'bot', level: a.dataset.val || 'normale' });
   if (act === 'via-bot') return conn.send({ t: 'via-bot', id });
   if (['via', 'ancora', 'salotto'].includes(act)) return conn.send({ t: act });
   // act(stato, nome, scelta) → mossa, oppure { action?, sel } per i giochi che scelgono più carte (es. «Cala»)
@@ -204,27 +328,42 @@ document.addEventListener('click', (e) => {
   if (action){ conn.send({ t: 'mossa', action }); navigator.vibrate?.(15); }
   if (wrapped) render();
 });
-app.addEventListener('change', (e) => {
-  const s = e.target.closest('[data-opt]');
-  if (s && conn && shown) conn.send({ t: 'gioco', game: shown.table.game, options: { ...shown.table.options, [s.dataset.opt]: JSON.parse(s.value) } });
-});
+/** Una scelta delle regole: nella preparazione contro il computer resta qui; nel salotto la manda il capotavola. */
+function sceltaRegola(k, v){
+  const r = route();
+  if (r.page === 'menu' && prep){ prep.opzioni = opzioniValide(GAMES[prep.id]?.rules, { ...prep.opzioni, [k]: v }); return renderMenu(r); }
+  if (conn && shown?.me?.capo && shown.table.game) conn.send({ t: 'gioco', game: shown.table.game, options: { ...shown.table.options, [k]: v } });
+}
 app.addEventListener('submit', (e) => {
   const f = e.target.closest('[data-form]'); if (!f) return;
   e.preventDefault();
+  const err = (t) => { const box = f.querySelector('.errore'); if (box){ box.textContent = t; box.hidden = false; } };
   if (f.dataset.form === 'codice'){
     const code = f.elements.code.value.trim().toUpperCase();
     if (CODE_RE.test(code)) return go(`#/t/${code}`);
-    const box = f.querySelector('.errore'); box.textContent = 'Il codice ha cinque lettere, come ABCDE.'; box.hidden = false;
+    if (/O/.test(code)) return err('Nei codici non c’è la lettera O: forse è una Q?');
+    if (/I/.test(code)) return err('Nei codici non c’è la lettera I: forse è una J o una L?');
+    return err('Il codice ha cinque lettere, come ABCDE.');
   }
   if (f.dataset.form === 'nome'){
     const name = f.elements.name.value.trim();
-    if (name){ screenKey = ''; conn.hello(name); }
+    if (!name) return err('Scrivi il tuo nome.');
+    screenKey = ''; helloKey = shown ? `${shown.table.phase}:${shown.table.played}` : helloKey;
+    conn.hello(name);
+    if (shown && !shown.me && shown.table.phase !== 'salotto') render();
+  }
+  if (f.dataset.form === 'computer' && prep){
+    const field = f.elements.name;
+    if (field){ const name = field.value.trim(); if (!name){ field.focus(); return err('Scrivi il tuo nome: lo vedono i computer al tavolo.'); } saveName(name); }
+    ricordaComputer(prep);
+    f.querySelector('button[type="submit"]')?.classList.add('carica');
+    return openTable({ game: prep.id, modo: 'solo', opzioni: prep.opzioni, solo: { posti: prep.posti, livello: prep.livello } });
   }
 });
 // nel menu le frecce (anche del telecomando) spostano la scelta, come nel menu di un videogioco
 addEventListener('keydown', (e) => {
-  if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.target.matches?.('input, select, textarea')) return;
-  const items = [...app.querySelectorAll('[data-nav], .modo, .mazzo-scelta')].filter((el) => el.offsetParent);
+  if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.target.matches?.('input, select, textarea') || document.querySelector('dialog[open]')) return;
+  const items = [...app.querySelectorAll('[data-nav], .modo, .mazzo-scelta, .pillola, button.btn')].filter((el) => el.offsetParent);
   if (!items.length) return;
   const i = items.indexOf(document.activeElement), d = /Down|Right/.test(e.key) ? 1 : -1;
   items[(i < 0 ? (d > 0 ? 0 : items.length - 1) : (i + d + items.length) % items.length)].focus();
