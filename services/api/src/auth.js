@@ -9,9 +9,11 @@
 // chiavi API, anonymous: gli ospiti non creano righe).
 //
 // Collegamento degli account (stessa email da due modi di entrare):
-// - automatico solo se il provider dice che l'email è verificata E l'account che c'è già ha l'email verificata
-//   (requireLocalEmailVerified: così chi registra l'email di un altro con una password non si prende l'account
-//   quando il vero titolare entra con Google: «pre-hijacking»);
+// - automatico solo se il provider dice che l'email è verificata (Google, Apple);
+// - se l'account che c'è già NON ha l'email confermata, chi entra con Google o Apple (email verificata) ne prende
+//   possesso come di un account nuovo (prendiPossesso, qui sotto): tutto ciò che c'era l'ha messo qualcuno che non ha
+//   mai dimostrato di avere l'email («pre-hijacking»). Lo stesso con il codice via email e con la nuova password
+//   scelta con il codice (rotte-auth.js);
 // - con l'email nascosta di Apple (…@privaterelay.appleid.com) MAI automatico: solo dal profilo, da chi è già entrato
 //   (user.validateUserInfo qui sotto; prova in test/db/auth-oauth.db-test.mjs);
 // - dal profilo (link-social) anche con un'email diversa: lo chiede chi è già entrato, che controlla tutti e due.
@@ -62,6 +64,38 @@ export function nomeAlTavolo(...candidati){
 export const emailNascostaApple = (email, profilo) =>
   profilo?.is_private_email === true || profilo?.is_private_email === 'true' || /@privaterelay\.appleid\.com$/i.test(String(email || ''));
 
+/**
+ * Chi ha davvero l'email prende possesso di un account che NON era confermato (entrato con Google o Apple con l'email
+ * verificata, con il codice via email, o scegliendo una nuova password con il codice): si tratta come un account
+ * nuovo. Si chiudono le sessioni, si tolgono i modi di entrare messi da altri (la password solo se non l'ha appena
+ * scelta il titolare), si azzerano nome utente, nome, profilo e preferenze, si cancellano i consensi (si chiedono di
+ * nuovo). Partite e statistiche non ci sono: il tavolo le scrive solo per account confermati (D5).
+ * @param {import('kysely').Kysely<any>} db
+ * @param {string} userId
+ * @param {{ chiudiSessioni?: boolean, tieniPassword?: boolean, nome?: string }} [o]
+ */
+export async function prendiPossesso(db, userId, { chiudiSessioni = true, tieniPassword = false, nome = '' } = {}){
+  const nomeVero = primoNome(nome);
+  await db.transaction().execute(async (t) => {
+    const { email } = (await sql`SELECT email FROM users WHERE id = ${userId} FOR UPDATE`.execute(t)).rows[0] || {};
+    if (!email) return;
+    // codici ancora validi chiesti per questa email prima della presa di possesso (anche quello della registrazione)
+    await sql`DELETE FROM verifications WHERE identifier = ANY(${['sign-in', 'email-verification', 'forget-password'].map((x) => `${x}-otp-${email}`)})`.execute(t);
+    if (chiudiSessioni) await sql`DELETE FROM sessions WHERE user_id = ${userId}`.execute(t);
+    await sql`DELETE FROM auth_accounts WHERE user_id = ${userId} AND (${!tieniPassword} OR provider_id <> 'credential')`.execute(t);
+    await sql`UPDATE users SET username = NULL, display_username = NULL, name = ${nomeVero}, image = NULL, updated_at = now() WHERE id = ${userId}`.execute(t);
+    await sql`DELETE FROM consents WHERE user_id = ${userId}`.execute(t);
+    await sql`DELETE FROM profiles WHERE user_id = ${userId}`.execute(t);
+    await sql`INSERT INTO profiles (user_id, display_name) VALUES (${userId}, ${nomeAlTavolo(nomeVero)})`.execute(t);
+  });
+}
+
+/** Lo stato dell'account con questa email, se c'è (per capire se chi entra ne prende possesso). */
+export async function contoDaEmail(db, email){
+  const r = await sql`SELECT id, email_verified FROM users WHERE email = ${String(email || '').trim().toLowerCase()}`.execute(db);
+  return r.rows[0] ? { id: r.rows[0].id, confermato: r.rows[0].email_verified } : null;
+}
+
 const senzaToken = (a) => ({ ...a, accessToken: null, refreshToken: null, idToken: null, accessTokenExpiresAt: null, refreshTokenExpiresAt: null });
 
 /**
@@ -93,13 +127,23 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
       ...SCHEMA_AUTH.user,
       deleteUser: { enabled: false },          // DELETE /api/io, con la nuova verifica
       changeEmail: { enabled: false },
+      // Prima di collegare Google o Apple a un account che c'è già (stessa email): l'email nascosta di Apple solo dal
+      // profilo; un account non confermato passa a chi ha l'email verificata, come un account nuovo.
       async validateUserInfo({ user, source }, ctx){
-        if (source?.action !== 'link-account' || source?.oauth?.providerId !== 'apple') return;
-        if (!emailNascostaApple(user.email, source.oauth.profile)) return;
+        if (source?.action !== 'link-account') return;
+        const provider = source?.oauth?.providerId;
         const s = await getSessionFromCtx(ctx).catch(() => null);
         if (s?.user?.id && s.user.id === user.id) return;               // dal profilo, da chi è già entrato
-        stato.eventi.push({ kind: 'collegamento_rifiutato', user_id: user.id, detail: { provider: 'apple', motivo: 'email-nascosta' } });
-        return { error: 'collega_dal_profilo', errorDescription: 'Con l’email nascosta di Apple il collegamento si fa dal profilo, dopo essere entrati.' };
+        if (provider === 'apple' && emailNascostaApple(user.email, source.oauth.profile)){
+          stato.eventi.push({ kind: 'collegamento_rifiutato', user_id: user.id, detail: { provider: 'apple', motivo: 'email-nascosta' } });
+          return { error: 'collega_dal_profilo', errorDescription: 'Con l’email nascosta di Apple il collegamento si fa dal profilo, dopo essere entrati.' };
+        }
+        const r = await sql`SELECT email, email_verified FROM users WHERE id = ${user.id}`.execute(db);
+        const locale = r.rows[0];
+        if (locale && !locale.email_verified && user.emailVerified === true && String(user.email).toLowerCase() === locale.email){
+          await prendiPossesso(db, user.id, { nome: user.name });
+          stato.eventi.push({ kind: 'presa_di_possesso', user_id: user.id, detail: { modo: provider } });
+        }
       },
     },
     session: {
@@ -112,7 +156,8 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
     account: {
       ...SCHEMA_AUTH.account,
       updateAccountOnSignIn: false,
-      accountLinking: { enabled: true, trustedProviders: [], requireLocalEmailVerified: true, allowDifferentEmails: true, updateUserInfoOnLink: false },
+      // requireLocalEmailVerified: false perché l'account non confermato non si collega: lo si azzera prima (validateUserInfo)
+      accountLinking: { enabled: true, trustedProviders: [], requireLocalEmailVerified: false, allowDifferentEmails: true, updateUserInfoOnLink: false },
     },
     verification: { ...SCHEMA_AUTH.verification },
     emailAndPassword: {

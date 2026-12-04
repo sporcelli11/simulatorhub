@@ -2,6 +2,7 @@
 // che tiene i cookie, e i servizi esterni finti: Pwned Passwords, Turnstile, i token di Google e Apple.
 // Le chiamate ai servizi esterni non escono mai dalla macchina: fetch è sostituito (globale, per Better Auth, e
 // iniettato, per Turnstile e Pwned Passwords) e una chiamata non prevista fa fallire la prova.
+import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { apiPer } from '../../services/api/src/index.js';
 import { postaInviata } from '../../services/api/src/email.js';
@@ -106,3 +107,25 @@ export function ultimoCodice(email){
 }
 
 export const consensi = { privacy: true, termini: true, eta: true };
+
+/**
+ * Il giro completo con Google o Apple: avvio dal sito → (provider finto) → ritorno. Restituisce la risposta finale
+ * (302). collega: dal profilo (link-social); nome: il modulo che Apple manda solo al primo accesso.
+ */
+export async function entraCon(b, esterni, provider, profilo, { collega = false, nome } = {}){
+  const avvio = await b.json(collega ? '/api/auth/link-social' : '/api/auth/sign-in/social', { metodo: 'POST', corpo: { provider, callbackURL: '/' } });
+  assert.equal(avvio.status, 200, JSON.stringify(avvio.corpo));
+  const u = new URL(avvio.corpo.url);
+  assert.equal(u.searchParams.get('redirect_uri'), `${SITO}/api/auth/callback/${provider}`, 'ritorno costruito da AUTH_URL');
+  const state = u.searchParams.get('state');
+  esterni.prossimo[provider] = profilo;
+  if (provider === 'apple'){
+    // Apple torna con un modulo in POST da appleid.apple.com: il browser non manda i cookie (SameSite=Lax)
+    const modulo = { code: 'codice-apple', state, ...(nome ? { user: JSON.stringify({ name: nome }) } : {}) };
+    const post = await b.chiedi('/api/auth/callback/apple', { metodo: 'POST', modulo, origine: 'https://appleid.apple.com', senzaCookie: true });
+    assert.equal(post.status, 302);
+    return b.chiedi(post.headers.get('location'));
+  }
+  return b.chiedi(`/api/auth/callback/${provider}?code=codice-google&state=${encodeURIComponent(state)}`);
+}
+export const erroreDi = (r) => new URL(r.headers.get('location'), SITO).searchParams.get('error');

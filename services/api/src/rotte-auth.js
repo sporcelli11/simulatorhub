@@ -14,6 +14,7 @@ import { schemaConsensi } from './consensi.js';
 import { verificaTurnstile } from './turnstile.js';
 import { volteCompromessa } from './password.js';
 import { chiaveConto, bloccato, segnaErrore, azzera, contaUso } from './blocco-accessi.js';
+import { prendiPossesso, contoDaEmail } from './auth.js';
 
 const BASE = '/api/auth';
 const PROVIDER = z.enum(['google', 'apple']);
@@ -30,6 +31,7 @@ const schemaEmailTurnstile = z.looseObject({ email: testoCorto(254), turnstile: 
 const schemaSocial = z.looseObject({ provider: PROVIDER });
 const schemaNuovaPassword = z.looseObject({ newPassword: testoCorto(256) });
 const schemaReimposta = z.looseObject({ email: testoCorto(254), password: testoCorto(256) });
+const schemaEntraCodice = z.looseObject({ email: testoCorto(254), otp: testoCorto(12) });
 
 const modoAcceso = (config, modo) => config.auth.accessi.includes(modo);
 
@@ -109,6 +111,15 @@ const evento = (kind) => async (c, r) => {
   c.servizi.evento(kind, s?.utente?.id ?? null);
 };
 
+/** Presa di possesso (vedi prendiPossesso in auth.js): prima si guarda se l'account c'è e non è confermato (solo una
+ * lettura: con un codice sbagliato non cambia nulla), dopo il codice giusto lo si tratta come un account nuovo. */
+const guardaConto = async (c) => contoDaEmail(c.servizi.db, c.corpo.email);
+const possesso = (modo, opzioni) => async (c, r, conto) => {
+  if (!r.ok || !conto || conto.confermato) return;
+  await prendiPossesso(c.servizi.db, conto.id, opzioni);
+  c.servizi.evento('presa_di_possesso', conto.id, { modo });
+};
+
 async function registrazione(c){
   await controllaPassword('password')(c);
   c.corpo.name ??= '';                                    // il nome non serve per registrarsi (Better Auth lo vuole)
@@ -128,9 +139,14 @@ export const ROTTE_AUTH = Object.freeze([
   rotta('POST', '/email-otp/send-verification-otp', { corpo: schemaCodice, turnstile: true, prima: limiteCodici,
     modo: (c) => (c.corpo.type === 'sign-in' ? 'codice' : c.corpo.type === 'forget-password' ? 'password' : null) }),
   rotta('POST', '/email-otp/verify-email'),
-  rotta('POST', '/sign-in/email-otp', { modo: 'codice' }),
+  // codice giusto su un account non confermato: Better Auth toglie già modi di entrare e sessioni vecchie (e apre quella
+  // del titolare); qui si azzera il resto
+  rotta('POST', '/sign-in/email-otp', { modo: 'codice', corpo: schemaEntraCodice, prima: guardaConto, dopo: possesso('codice', { chiudiSessioni: false }) }),
   rotta('POST', '/email-otp/request-password-reset', { modo: 'password', corpo: schemaEmailTurnstile, turnstile: true, prima: limiteCodici }),
-  rotta('POST', '/email-otp/reset-password', { modo: 'password', corpo: schemaReimposta, prima: controllaPassword('password'), dopo: async (c, r) => { if (r.ok) c.servizi.evento('password_reimpostata'); } }),
+  // nuova password con il codice: su un account non confermato resta solo la password appena scelta dal titolare
+  rotta('POST', '/email-otp/reset-password', { modo: 'password', corpo: schemaReimposta,
+    prima: async (c) => { await controllaPassword('password')(c); return guardaConto(c); },
+    dopo: async (c, r, conto) => { if (r.ok) c.servizi.evento('password_reimpostata', conto?.id ?? null); await possesso('nuova-password', { tieniPassword: true })(c, r, conto); } }),
   // Google e Apple
   rotta('POST', '/sign-in/social', { modo: (c) => c.corpo.provider, corpo: schemaSocial }),
   rotta('GET', '/callback/:id', { modo: (c) => (PROVIDER.safeParse(c.params.id).success ? c.params.id : 'nessuno') }),
