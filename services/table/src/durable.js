@@ -1,7 +1,7 @@
 // Tavolo online · Durable Object «Table»: un oggetto per tavolo, stato autorevole nello storage, WebSocket in
 // hibernation. La logica è in table.js (la stessa del server di sviluppo e del gioco in solitaria nel browser).
 // Un solo allarme serve due scopi: far giocare il computer (botAt) e chiudere i tavoli abbandonati.
-import { createTable, handle, stateFor, tick, isExpired, TABLE_LIMITS } from './table.js';
+import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, TABLE_LIMITS } from './table.js';
 import { GAMES } from '../../../games/index.js';
 
 const PING = 'ping', PONG = 'pong';
@@ -18,9 +18,11 @@ export class Table {
   async save(){
     await this.ctx.storage.put('table', this.table);
     const idle = this.table.touchedAt + TABLE_LIMITS.idleTtlMs;
-    await this.ctx.storage.setAlarm(this.table.botAt != null ? Math.min(this.table.botAt, idle) : idle);
+    const wake = wakeAt(this.table, Date.now());   // mossa del computer, oppure il capotavola scollegato da troppo
+    await this.ctx.storage.setAlarm(wake != null ? Math.min(wake, idle) : idle);
   }
   sockets(){ return this.ctx.getWebSockets().map((ws) => ({ ws, att: ws.deserializeAttachment() || {} })).filter((c) => !c.att.gone); }
+  online(){ return new Set(this.sockets().map((c) => c.att.id).filter(Boolean)); }
   broadcast(){
     const all = this.sockets();
     const online = new Set(all.map((c) => c.att.id).filter(Boolean));
@@ -53,17 +55,23 @@ export class Table {
       if (!(await this.load())) return;
       let msg; try { msg = JSON.parse(message); } catch { return; }
       const att = ws.deserializeAttachment() || {};
-      const r = await handle(this.table, att, msg, { games: GAMES });
+      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online() });
       ws.serializeAttachment(att);
       if (!r.ok){ try { ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg })); } catch { /* */ } }
+      const moved = presence(this.table, this.online(), Date.now());   // chi rientra ferma l'orologio del capotavola
       await this.save();
-      if (r.changed) this.broadcast();
+      if (r.changed || moved) this.broadcast();
     });
   }
   async webSocketClose(ws){
     try { ws.serializeAttachment({ ...(ws.deserializeAttachment() || {}), gone: true }); } catch { /* */ }
     try { ws.close(1000, 'chiuso'); } catch { /* già chiuso */ }
-    return this.serial(async () => { if (await this.load()) this.broadcast(); });
+    return this.serial(async () => {
+      if (!(await this.load())) return;
+      presence(this.table, this.online(), Date.now());               // da adesso conta l'assenza del capotavola
+      await this.save();
+      this.broadcast();
+    });
   }
   async webSocketError(ws){ return this.webSocketClose(ws); }
   async alarm(){
@@ -72,8 +80,9 @@ export class Table {
       const now = Date.now();
       if (isExpired(this.table, now, this.sockets().length)){ await this.ctx.storage.deleteAll(); this.table = null; return; }
       const changed = tick(this.table, { games: GAMES, now });
+      const moved = presence(this.table, this.online(), now);
       await this.save();
-      if (changed) this.broadcast();
+      if (changed || moved) this.broadcast();
     });
   }
 }

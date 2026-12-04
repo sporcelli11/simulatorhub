@@ -111,6 +111,37 @@ test('Durable Object Table: creazione, vista privata, stato salvato, il computer
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
 });
 
+test('Durable Object Table: il capotavola che chiude il telefono passa il ruolo dopo 60 s, con l’allarme', async () => {
+  const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response, realNow = Date.now;
+  globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
+  globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
+  let clock = 1_000_000; Date.now = () => clock;
+  try {
+    const ctx = fakeCtx();
+    let obj = new Table(ctx, {});
+    await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' });
+    const [anna, bruno] = ctx.sockets;
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) }));
+    await obj.webSocketMessage(bruno, JSON.stringify({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) }));
+    assert.equal(bruno.last().me.capo, false);
+    const idle = ctx.store.get('table').touchedAt + 6 * 3600 * 1000;
+    assert.equal(ctx.store.get('__alarm'), idle, 'nessuna attesa: solo la chiusura del tavolo abbandonato');
+    clock += 1000;
+    await obj.webSocketClose(anna);
+    assert.equal(ctx.store.get('__alarm'), clock + 60000, 'l’allarme è puntato sulla scadenza del capotavola');
+    obj = new Table(ctx, {});                                  // anche dopo l'ibernazione
+    clock += 30000;
+    await obj.alarm();
+    assert.equal(bruno.last().me?.capo, false, 'dopo 30 s il capotavola è ancora Anna');
+    clock += 30000;
+    await obj.alarm();
+    assert.equal(bruno.last().me.capo, true, 'dopo 60 s il capotavola è Bruno');
+    assert.equal(ctx.store.get('__alarm'), idle, 'poi di nuovo solo la chiusura del tavolo abbandonato');
+  } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; Date.now = realNow; }
+});
+
 test('Worker: /api/tavoli crea un tavolo solo dalle pagine del sito', async () => {
   const made = [];
   const env = { TABLES: { idFromName: (n) => n, get: (id) => ({ fetch: async () => { made.push(id); return new Response('{}', { status: made.length < 2 ? 409 : 201 }); } }) }, ASSETS: { fetch: async () => new Response('pagina') } };

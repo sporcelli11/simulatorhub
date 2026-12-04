@@ -109,6 +109,54 @@ Un solo commit: i due cambi stanno nelle stesse righe di `table.js` e senza `git
 - **Verifiche**: `npm test` 433 su 433 (9,9 s). Nessuna prova esistente controllava i testi (solo i codici).
 - **Non verificato**: come il telefono mostra queste frasi (oggi `main.js` scrive `e.msg` in un avviso): lo vedrà PL-A.
 
+### C6 e C7 · Il capotavola ridà le carte; il capotavola che non torna (P1)
+
+Un solo commit: i due passi cambiano le stesse funzioni di `table.js` (`capoOf`, il calcolo di chi fa le mosse di
+servizio) e i due ospiti.
+
+- **File**: `services/table/src/table.js`, `services/table/src/durable.js`, `services/signal/src/dev-server.js` (solo le
+  righe del tavolo: nessun altro pacchetto tocca `services/`), `test/table/table.test.mjs`, `test/table/hosts.test.mjs`,
+  questo diario.
+- **Che cosa**:
+  - C6. Le mosse di servizio (`avanti`, `chiudi`) che le regole danno a più posti le fa uno solo: il capotavola se è
+    collegato, altrimenti il primo giocatore vero seduto e collegato; se non è collegato nessuno (o chi ospita non lo
+    dice), il capotavola. Per gli altri spariscono da `legal` in `stateFor`; `mossa` le rifiuta con il codice
+    `capotavola` e la frase «Le carte le dà Anna.» (per `chiudi`: «La partita la chiude Anna.»). La forma di
+    `stateFor` non cambia. `handle` riceve `online` come `stateFor`, e i due ospiti glielo passano.
+  - **Le mosse che le regole danno a un posto solo restano a quel posto.** Nel Sette e mezzo `avanti` è solo del banco
+    («Le carte della prossima mano le dà il banco»): se il banco è Bruno, ridà le carte Bruno; `chiudi` (banco o posto
+    0) resta al capotavola. Applicare la regola alla lettera avrebbe fermato il tavolo con il banco a un ospite.
+  - **Difetto trovato e corretto** (Sette e mezzo con il computer): quando il banco passava a un computer (con un sette
+    e mezzo reale) il tavolo si fermava: il computer non ridava le carte, perché il vecchio controllo escludeva i
+    computer da *ogni* mossa di servizio appena un umano ne aveva *una* (qui `chiudi`), e al capotavola restava solo
+    «Chiudi la partita». Misurato con uno script (`scratchpad/team/pl-c/sm-banco.mjs`, Anna più due computer, 40
+    partite): prima 20 tavoli fermi su 40, dopo 0. Ora il computer è escluso da una mossa di servizio solo se un
+    giocatore vero può fare *la stessa* mossa: «nessun computer fa `avanti` se un umano può farlo» resta vero.
+  - Il computer che ridà le carte aspetta `botServiceDelayMs` (4 s) invece di 1,1 s, così il riepilogo della mano si
+    legge. È una scelta del tavolo, non una regola; succede solo con il banco del Sette e mezzo al computer.
+  - C7. `capoOf` legge `table.capo` (nuovo; nei tavoli salvati prima manca e vale il primo giocatore vero, come
+    sempre). `presence(table, online, now)` (nuova) segna in `table.away` da quando il capotavola è scollegato; passati
+    `TABLE_LIMITS.capoAwayMs` (60 s) il ruolo va al primo giocatore vero collegato e **resta a lui** anche quando il
+    vecchio capotavola torna (un ruolo che va e viene toglierebbe i comandi a chi li sta usando). Se non c'è nessuno
+    collegato si aspetta: il ruolo passa appena qualcuno torna. `wakeAt(table, now)` (nuova) dice agli ospiti quando
+    richiamare il tavolo (mossa del computer o scadenza del capotavola, solo se è nel futuro: niente sveglie a vuoto).
+  - Ospiti: il Durable Object chiama `presence` dopo ogni messaggio, alla chiusura di un collegamento (ora salva, per
+    ricordare da quando manca il capotavola) e all'allarme, che punta su `wakeAt`; il server di sviluppo la chiama
+    prima di mandare gli stati e punta il timer su `wakeAt`. La chiusura nel server di sviluppo ora passa dalla coda
+    del tavolo, come i messaggi.
+- **Prove nuove** (6): C-4 sulla Scopa vera (solo Anna ha «avanti»; Bruno riceve `capotavola` e «Le carte le dà
+  Anna.»; nessuna sveglia del computer; con Anna scollegata «avanti» passa a Bruno; senza `online` resta ad Anna);
+  Sette e mezzo vero (banco a Bruno: lui ridà, Anna chiude; banco al computer: `tick` ridà le carte); gioco finto per
+  il ritardo del computer che ridà; C-5 con `presence` e `wakeAt` (torna dopo 50 s e resta lei; dopo 60 s passa alla
+  prima collegata, saltando chi è scollegato; chi torna non riprende il ruolo; nessuno collegato: il ruolo aspetta;
+  `esci` come prima); in partita il ruolo passa e con lui «avanti»; Durable Object con l'orologio finto (allarme
+  puntato a +60 s, a 30 s nulla, a 60 s Bruno è capotavola, anche dopo l'ibernazione).
+- **Verifiche**: `node --test test/table/*.test.mjs` 21 su 21; `npm test` 439 su 439 (12,6 s; la macchina è carica).
+- **Non verificato**: il server di sviluppo con un'assenza vera di 60 s (la logica è la stessa, provata con
+  l'orologio finto); il Durable Object su Cloudflare (provato solo con l'ambiente finto delle prove). Sul telefono,
+  oggi i giochi mostrano ancora «Dai le carte» a tutti: il pulsante degli ospiti non manda nulla (`ui.act` controlla
+  `legal`), la frase «Le carte le dà Anna» è di PL-B (B6).
+
 ## Richieste agli altri pacchetti
 
 1. **PL-A (`main.js`, passo A8)**: con PL-C, `ciao` in fase `fine` riesce. Chi arriva a partita finita ha `st.me`
@@ -123,6 +171,17 @@ Un solo commit: i due cambi stanno nelle stesse righe di `table.js` e senza `git
    passarli da `esc()` come i nomi.
 3. **PL-A (salotto)**: se serve la frase sul numero di giocatori anche prima di premere «Dai il via», c'è
    `seatsPhrase(rules)` in `packages/engine/src/match.js` («in 2, 3 o 4», «da 3 a 20») e `rules.name`.
+4. **PL-B (B6, `games/*/ui.js` di Scopa, Scopone, Tressette, Burraco, Scala 40, Cucù)**: dopo C6 `avanti` è in `legal`
+   solo per chi ridà le carte (il capotavola, o il primo collegato). Scopa, Scopone e Tressette oggi disegnano «Dai le
+   carte» per tutti, anche quando `avanti` manca: il tocco non manda nulla. Va mostrato il pulsante solo se `avanti` è
+   in `st.legal`, e agli altri «Le carte le dà {Nome}». Il nome: il membro con `capo: true` se `on`, altrimenti il
+   primo membro non computer con `on` e un posto (`seat !== null`): è la stessa regola del server. Burraco, Scala 40 e
+   Cucù controllano già `legal` («Si aspetta la prossima mano.»): basta la frase. Sette e mezzo: «Dai la prossima mano»
+   resta del banco; «Chiudi la partita» ora la vede solo il capotavola (o il banco, se il capotavola non è collegato).
+   Se un ospite manda lo stesso `avanti`, il server risponde `errore` con `code: 'capotavola'` e il testo «Le carte le
+   dà Anna.».
+5. **PL-A (salotto e fine)**: il capotavola può cambiare durante il tavolo (dopo 60 s di assenza, C7): `st.me.capo` e
+   `members[].capo` lo dicono già a ogni stato. Il telefono che perde il ruolo deve solo ridisegnare (oggi lo fa).
 
 ## Criteri di accettazione (§9.4)
 
@@ -131,7 +190,7 @@ Un solo commit: i due cambi stanno nelle stesse righe di `table.js` e senza `git
 | C-1 | fatto e verificato (C1) |
 | C-2 | fatto e verificato (C2, prova «chi arriva tardi…» in `test/table/table.test.mjs`) |
 | C-3 | fatto e verificato (C4, `test/games/opzioni.test.mjs`) |
-| C-4 | non ancora fatto (P1) |
-| C-5 | non ancora fatto (P1) |
+| C-4 | fatto e verificato (C6, prove «le carte le ridà il capotavola…» e Sette e mezzo in `test/table/table.test.mjs`) |
+| C-5 | fatto e verificato (C7, prove «il capotavola scollegato da più di 60 s…» e Durable Object con l'allarme) |
 | C-6 | non ancora fatto (P1) |
 | C-7 | non ancora fatto |

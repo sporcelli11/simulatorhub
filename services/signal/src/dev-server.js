@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { createTable, handle as tableHandle, stateFor, tick, newCode, isCode, isExpired as tableExpired, TABLE_LIMITS } from '../../table/src/table.js';
+import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, TABLE_LIMITS } from '../../table/src/table.js';
 import { GAMES } from '../../../games/index.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
@@ -27,14 +27,22 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
 
   // Gaming Hub: tavoli di gioco in memoria, con la stessa logica del Durable Object «Table»
   const tables = new Map();         // codice → { table, conns: Set, queue, timer }
+  const onlineOf = (t) => new Set([...t.conns].map((c) => c.att.id).filter(Boolean));
   const tableSend = (t) => {
-    const online = new Set([...t.conns].map((c) => c.att.id).filter(Boolean));
+    const online = onlineOf(t);
+    presence(t.table, online, Date.now());          // il capotavola scollegato da troppo passa il ruolo
     for (const c of t.conns){ try { c.ws.send(JSON.stringify(stateFor(t.table, c.att, { games: GAMES, online }))); } catch { /* caduto */ } }
   };
   const tableWake = (t) => {
     clearTimeout(t.timer);
-    if (t.table.botAt == null) return;
-    t.timer = setTimeout(() => { t.queue = t.queue.then(() => { if (tick(t.table, { games: GAMES })) tableSend(t); tableWake(t); }).catch((e) => log('errore', e)); }, Math.max(0, t.table.botAt - Date.now()));
+    const at = wakeAt(t.table, Date.now());
+    if (at == null) return;
+    t.timer = setTimeout(() => { t.queue = t.queue.then(() => {
+      const now = Date.now();
+      const moved = tick(t.table, { games: GAMES, now });
+      if (moved || presence(t.table, onlineOf(t), now)) tableSend(t);
+      tableWake(t);
+    }).catch((e) => log('errore', e)); }, Math.max(0, at - Date.now()));
     t.timer.unref?.();
   };
 
@@ -80,12 +88,12 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
           if (text === 'ping'){ ws.send('pong'); return; }
           t.queue = t.queue.then(async () => {
             let msg; try { msg = JSON.parse(text); } catch { return; }
-            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES });
+            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t) });
             if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
             if (r.changed){ tableSend(t); tableWake(t); }
           }).catch((e) => log('errore', e));
         });
-        ws.on('close', () => { t.conns.delete(conn); tableSend(t); });
+        ws.on('close', () => { t.conns.delete(conn); t.queue = t.queue.then(() => { tableSend(t); tableWake(t); }).catch((e) => log('errore', e)); });
       });
       return;
     }
