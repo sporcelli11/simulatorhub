@@ -11,6 +11,13 @@ html[data-schermo="tv"] { --dur-1: 150ms; --dur-2: 250ms; --dur-3: 400ms; --dur-
 .tv-salotto h1 { font-size: 3.6em; } .tv-passi { font-size: 1.15em; max-width: 22ch; }
 .tv-codice { font: 800 6.2em/1 var(--titoli); letter-spacing: .08em; margin: .1em 0 0; color: var(--denari); }
 .tv-qr { background: var(--carta); border-radius: var(--r-3); padding: 1.2vw; } .tv-qr svg { display: block; width: 100%; height: auto; }
+/* TV in attesa: nella fascia del gioco persone e minuti come nelle schede del catalogo (icona + cifre); «2 di 4» quando
+   si può cominciare (chi dà il via lo dice il passo 3) */
+.tv-salotto .tv-gioco-dati { display: flex; align-items: center; gap: .4em; font: 400 1.2em/1.1 var(--font-titoli); font-synthesis: none; }
+.tv-salotto .tv-gioco-dati .ico { width: 1.1em; height: 1.1em; flex: none; }
+.tv-salotto .tv-gioco-dati span + .ico { margin-left: .6em; }
+.tv-salotto .tv-pronti { display: flex; align-items: center; gap: .4em; font: 400 1.4em/1.1 var(--font-titoli); font-synthesis: none; }
+.tv-salotto .tv-pronti .ico { width: 1.1em; height: 1.1em; flex: none; }
 .tv-seduti h2 { font-size: 1.6em; } .tv-seduti .membri li { font-size: 1.1em; min-height: 2.6em; } .tv-seduti .pallino { width: 1.9em; height: 1.9em; font-size: 1em; }
 /* la partita sulla TV, pelle «Sul tavolo» (09): il panno della pagina, barra in Lilita One, misure in rem */
 .tv-gioco { display: flex; flex-direction: column; }

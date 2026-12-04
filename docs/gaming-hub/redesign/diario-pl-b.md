@@ -528,6 +528,18 @@ sotto, nessun pulsante TV in partita né a fine partita.
 - **Non verificato**: schermate degli altri sei giochi guardate una per una (le faccio dopo l'unione con la base);
   iPhone: DA VERIFICARE SU IPHONE.
 
+### Sesta unione con `redesign/base` (dc39c38, P2 di PL-A) e TV in attesa
+
+- `git merge dc39c38` (4f86e14) senza conflitti; `npm test` 585 prove, 584 verdi, 1 da fare.
+- **TV in attesa** (richiesta del coordinatore, due ritocchi): nella fascia del gioco persone e minuti come nelle
+  schede del catalogo (icona + cifre: «2-4», «15-25'», con `giocatoriCifre` e `minutiCifre` di `menu.js`; la frase
+  intera nell'`aria-label`); quando si può cominciare, al posto di «Pronti: Anna dà il via dal telefono.» (uguale al
+  passo 3) l'icona delle persone e «2 di 4». **File di PL-A toccato su richiesta**: `apps/hub/src/tv-salotto.js` (due
+  righe di markup e l'import); il CSS è in `tv.css` (mio), `trasmissione.css` non è toccato. Commit separato, così
+  all'unione si può tenere o lasciare da solo.
+- **Verifiche**: `design-check.mjs tv`: 4 pagine (1366 e 1920, feste ed estate) senza problemi; schermate guardate:
+  1920 feste e 1366 estate.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
