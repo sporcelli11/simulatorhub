@@ -266,3 +266,8 @@ fuori dal repository (il repository è pubblico).
   app: [da fonte]). Convenzioni: contatori sempre visibili, mazzi regionali a scelta con le Napoletane in evidenza,
   carte italiane senza numeri negli angoli, regole a un tocco, fine con la tabella dei conti e un pulsante, 3 livelli
   del computer, configurazione in una schermata con i default già scelti.
+- Passo 7: mazzo tradizionale (agente 4, parte B, ramo locale `lavoro/mazzo` unito): napoletane e francesi ridisegnate
+  da zero in SVG (`carte-napoletane.js`, `carte-francesi.js`, `cards.css`), numero nell'angolo «dove serve», prova
+  `test/hub/carte.test.mjs`, documento `redesign/06-mazzo-tradizionale.md`. 421 prove verdi, e2e 11/11.
+- Passo 8: `redesign/01b-benchmark-mondo.md` (agente 1, parte B): cardgames.io, World of Card Games, CardzMania,
+  Trickster, Solitaired (+ PlayingCards.io), riferimenti telefono + TV AirConsole e Jackbox; 9 prove su 6 giochi.
