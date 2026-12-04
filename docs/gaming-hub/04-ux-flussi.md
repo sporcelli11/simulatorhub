@@ -16,11 +16,17 @@ Il telefono mostra sempre anche un **tavolo in piccolo**: così si gioca anche s
 
 ## 2. Percorsi
 
-1. **Ospite, stessa stanza, con TV (F)**. TV: sito → «Usa questo schermo come tavolo» → codice di 5 lettere e QR.
-   Telefono: QR (o sito + codice) → nome → salotto. Il primo che entra è il **capotavola**: sceglie gioco e varianti
-   e dà il via. Fine partita: risultato su entrambi; «Un'altra partita» o «Cambia gioco».
-2. **Stessa stanza, senza TV (F in parte)**. «Apri dal telefono» → codice da dire agli altri. Chi vuole può aprire
-   il tavolo su un tablet con «Questo schermo è la TV». *P*: modalità tavolo su telefono appoggiato al centro.
+0. **Menu (F, 04/12)**. «Inizia a giocare» → due mondi: **Giochi di Natale** (tutti i giochi delle feste insieme) e
+   **Classici** → scheda del gioco → «Come giocate?»: *Con la TV*, *Solo telefoni*, *Contro il computer*. Dal menu
+   anche «Entra con un codice», «Il tuo mazzo», «Come funziona». Si naviga anche con le frecce (telecomando).
+1. **Stessa stanza, con la TV (F; decisione G6)**. Un telefono apre il tavolo («Con la TV») → nome → salotto con il
+   grande pulsante **«Trasmetti sulla TV»**: con Chromecast / Google TV (Presentation API di Chrome) la TV mostra il
+   tavolo e il telefono resta la mano privata. Dove l'API non c'è (iPhone, Firefox) la finestra «Trasmetti il tavolo
+   sulla TV» spiega AirPlay / Duplica schermo e porta **questo** schermo al tavolo, dove non si vedono le carte di
+   nessuno: si gioca dagli altri telefoni. Il pulsante TV resta anche durante la partita. Gli altri entrano con QR o
+   codice di 5 lettere. Il primo è il **capotavola**: sceglie varianti e dà il via. Non si propongono più il browser
+   della smart TV né il computer con il cavo. *Futuro*: app dedicata (ricevitore Google Cast registrato, app iPhone).
+2. **Stessa stanza, senza TV (F)**. «Solo telefoni»: ognuno vede il tavolo in piccolo e le sue carte.
 3. **Da soli contro il computer (F)**. Scheda del gioco → «Gioca contro il computer» → nome → si gioca subito.
    *P*: senza rete, con il motore nel browser.
 4. **Privata a distanza (F tecnicamente, P come percorso)**. È lo stesso tavolo: si manda il codice o il link.
@@ -50,8 +56,9 @@ Il telefono mostra sempre anche un **tavolo in piccolo**: così si gioca anche s
 - **Tocco sbagliato**: una carta si gioca con due tocchi (il primo la solleva, il secondo la gioca).
 - **«Tocca a me?»**: frase sopra la mano, nome evidenziato sul tavolo, vibrazione al proprio turno (*P*).
 - **La mano completa scompare subito**: la presa resta visibile un secondo e mezzo con il nome di chi prende.
-- **Portare il tavolo sulla TV**: la strada sicura è il browser della TV o un computer collegato; il codice breve
-  evita di scrivere indirizzi lunghi. Cast e mirroring sono fasi successive (vedi `06-architettura.md` §4).
+- **Portare il tavolo sulla TV** (G6, 04/12): pulsante «Trasmetti sulla TV» sempre a portata; se il telefono non
+  trova la TV, la finestra d'aiuto spiega le due strade (Chromecast con Chrome; AirPlay / Duplica schermo) senza
+  parole tecniche. **DA VERIFICARE** con un Chromecast vero e su iPhone.
 - **Mani lunghe (Burraco, Scala 40: 11-20 carte)**: è il problema d'interfaccia più difficile del catalogo; va
   progettato e provato su telefoni veri prima di promettere quei giochi (ventaglio scorrevole, ordinamento automatico
   per seme o per valore, selezione multipla).

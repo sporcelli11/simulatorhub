@@ -215,3 +215,9 @@ Burraco compreso.
 - Prove: `npm test` 310 verdi, `npm run e2e:hub` superato (nuovo percorso dal menu). Commit `04fc2b2`.
 - **Non verificato**: Chromecast reale (la Presentation API verso un Chromecast va provata: DA VERIFICARE), AirPlay
   (DA VERIFICARE SU IPHONE), TV vere. Strada sicura per il futuro: ricevitore Google Cast registrato e app.
+- **Stesso giorno, poco dopo**: Scopone, Rubamazzo e Tressette (scritti da agenti in parallelo, regole rilette su
+  pagat e Wikipedia, differenze in testa ai `rules.js`) accesi nel catalogo, tutti nei Classici e tutti con il
+  computer. Nuova prova `npm run e2e:giochi` (`tools/e2e/hub-giochi.mjs`): ogni gioco acceso, dal menu alla partita
+  con TV, telefoni e computer, mosse a caso, nessun errore nella pagina (8 su 8). Carte più grandi in Scopa e Sette e
+  mezzo; «Lasciala in tavola» non copre più la carta scelta. Prove: `npm test` 369 verdi (con le prove del Cucù, non
+  ancora acceso). In arrivo: Burraco, Cucù, Scala 40.
