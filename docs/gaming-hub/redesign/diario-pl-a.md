@@ -1,0 +1,58 @@
+# Diario del pacchetto PL-A «Fondamenta e hub»
+
+Ramo `redesign/pl-a`, worktree `/home/user/wt-pl-a`. Riferimenti: `00-direzione-creativa.md` §9 (pacchetti, contratti
+§9.1, mappa dei file §9.5) e §10 (criteri A-1…A-11), `04-architettura-navigazione.md`, `05-design-system.md`.
+
+## Ripresa (04/12/2026)
+
+Il lavoro dell'agente precedente non era committato: `menu.js` (+316 righe), `store.js`, `icons.js`,
+`games/catalog.js`, e i file nuovi `regole.js` e `games/guide.js`. Giudizio: coerente con il piano (A1-A3, A7, parte
+di A11-A15) e tenuto. Correzioni:
+
+- `guide.js`: commenti con parole di denaro tolti (A-9); Burraco con il semipulito come lo definisce PL-C («con la
+  matta, ma con almeno sette carte di fila senza matta», pulito 200, semipulito 150, sporco 100); Scopone «10 a testa,
+  tavola vuota (scopone scientifico)», con la variante «9 a testa e 4 in tavola»; Scala 40, lo scarto che si attacca.
+- `regole.js`: `opzioniHTML` legge le condizioni `when.options` sulle scelte complete (predefinite + scelte), non
+  solo su quelle cambiate (sulla pagina del computer si vedevano opzioni sbagliate).
+- `menu.js`: la pagina della scheda usava la classe `.scheda`, già del vecchio dialogo: ora `.scheda-gioco`.
+- `main.js` importava `festive` e `WORLDS`, tolti da `menu.js`: la build era rotta. Riscritto `main.js`.
+
+## Passi e commit
+
+### 1 · `679ff00` A1-A8: inizio = catalogo, Classici prima, computer, esci e «⋯», regole, chi arriva tardi
+
+File: `games/catalog.js`, `games/guide.js`, `apps/hub/src/{regole,store,icons,menu,main,menu-tavolo,salotto,cast}.js`,
+`apps/hub/src/{menu,salotto,base,componenti,trasmissione,tokens,hub}.css`, `apps/hub/index.html`.
+
+- Catalogo: `categoria`, `famiglia`, `ordine`, `tagline`, `giocatori`, `durata`, `difficolta`, `mazzo`,
+  `computer: { posti, scelte }`, `emblema`. `giocabili()` = Classici (per `ordine`) poi Natale, in ogni data.
+- Inizio = catalogo: bordo a quadretti, logo (stellina d'oro solo nelle feste), motto e ventaglio, «Hai un codice?»,
+  «Torna al tavolo» (6 ore), scaffali Classici → benvenuto (prima volta) → Natale (nastrino «È tempo di feste» in
+  stagione) → In arrivo → Tre modi → piede «Niente denaro, mai: si gioca per il gusto di giocare.».
+- `#/gioco/<id>/computer`: posti (se più scelte), livello Facile/Normale/Bravo, «Regole: classiche · Cambia», nome se
+  manca, «Inizia». `follow()` manda `gioco` con le opzioni, `bot` × (posti − 1) con il livello, poi `via`. Ricorda la
+  scelta in `tavolata.computer.<id>`.
+- Uscita: freccia del salotto e «Lascia il tavolo» chiedono conferma, mandano `esci`, dimenticano il posto e il
+  tavolo, tornano a `#/` (con 1,5 s di riserva se il server non risponde). In partita il testo onesto: «Lasci la
+  partita?» e il posto resta.
+- Menu «⋯» (`menu-tavolo.js`): Regole, TV, Invita, Il tuo mazzo, Conferma la carta (`tavolata.conferma`), Interrompi
+  (solo il capotavola in partita), Lascia il tavolo. Gestori `menu-tavolo`, `regole`, `esci` in `main.js`.
+- Chi arriva tardi: «Partita in corso» con «Regole di {Gioco}» e «Torna all'inizio»; se il nome manca lo si scrive
+  lì. Quando la fase cambia e non è `partita`, il telefono rimanda `ciao` da solo. Con il server di PL-C (seduto a
+  `null` dopo `fine`): «Aspetti di sederti: entri alla prossima partita».
+- Verifiche: `npm test` 421/421; `npx vite build` ok; screenshot di `#/` a 360×640 e 1920×1080, dicembre e giugno:
+  nessun trabocco, Classici prima, a 360×640 il campo del codice e la prima carta (Briscola) entro 640 px.
+
+### 2 · Prove del catalogo e delle regole (A1, A3, A7, A-9)
+
+File: `test/hub/catalogo.test.mjs` (nuovo), `apps/hub/src/regole.js`, questo diario.
+
+- Prove: Classici prima del Natale e Briscola prima (anche dalla pagina d'inizio al 04/12, 15/06 e 05/01), stagione
+  delle feste 1/12-6/1, campi del catalogo, guida con 3 passi per gli 11 giochi, posti del computer ammessi dal motore
+  (Scopone 4, Cucù 5), niente parole di denaro nel catalogo, nelle guide e nel testo visibile di regole e pillole,
+  decisioni dell'utente (semipulito, «10 a testa», «circa 10 minuti»), nomi delle opzioni con valori di riserva.
+- La prova ha trovato un errore vero: le etichette di oggi in `sette-e-mezzo/rules.js` e `mercante-in-rete/rules.js`
+  («Monete virtuali a testa», «Quota che ognuno versa nel montepremi») arrivavano sullo schermo. `rules.js` non è mio
+  (PL-C le ha già riscritte: «Gettoni a testa», «Gettoni che ognuno mette nei premi»): in `regole.js` un'etichetta
+  con parole di denaro diventa quella di PL-C. Dopo l'unione con PL-C la rete di sicurezza non scatta più.
+- Verifiche: `npm test` 432/432 (11 prove nuove).
