@@ -542,6 +542,17 @@ test('sette e mezzo: interfaccia con la posta fissa: monete, nessuna puntata, pu
   assert.match(ui.table(stFor(fake, null)), /perde <span class="sm-delta" role="img" aria-label="1 gettone">/);
   assert.match(ui.hand(stFor(fake, 1)), /Il reale dà il doppio <small>Prendi 2 gettoni · il banco passa a te/);
   assert.match(ui.hand(stFor(fake, 2)), /perdi 1 gettone/);
+  // nei posti stretti della TV con molti giocatori c'è anche la forma breve (style.css sceglie quale si vede)
+  assert.match(ui.table(stFor(fake, null)), /<span class="sm-breve">doppio <span class="sm-delta" role="img" aria-label="2 gettoni">/);
+});
+
+test('sette e mezzo: sulla TV fino a 6 posti in una fila, da 7 a 11 in due file compatte; le carte dicono quante sono', () => {
+  for (const [n, cls] of [[3, 'sm-c2 '], [5, 'sm-c4 '], [7, 'sm-c6 '], [8, 'sm-c4 sm-molti'], [10, 'sm-c5 sm-molti'], [12, 'sm-c6 sm-molti']]){
+    const m = createMatch(game, { seats: n, seed: SEED, options: { mani: 10 } });
+    const html = ui.table(stFor(m, null));
+    assert.ok(html.includes(`class="sm ${cls}`), `${n} giocatori: ${html.match(/class="sm [^"]*"/)}`);
+    assert.equal((html.match(/class="sm-carte sm-k1"/g) || []).length, n, `${n} giocatori: una carta a testa, banco compreso`);
+  }
 });
 
 test('sette e mezzo: interfaccia con la posta libera (interna): pulsanti di puntata', () => {

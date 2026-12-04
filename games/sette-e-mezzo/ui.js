@@ -39,7 +39,10 @@ const riga = (...parti) => parti.filter(Boolean).join(' · ');
 const gettoni = (v, seat, opts = {}) => conta('gettone', v.chips[seat], chipsText(v.chips[seat]), opts);
 /** Pedina e nome di un posto. */
 const chi = (st, seat) => `<span class="sm-chi chi">${pedina(st, seat)}<span class="sm-nome chi-nome">${esc(nameOf(st, seat))}</span></span>`;
-const colsFor = (n) => (n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6);
+// colonne della griglia dei posti sulla TV: fino a 6 in una fila sola; da 7 a 11 due file (.sm-molti, più compatte)
+const colsFor = (n) => (n <= 6 ? Math.max(n, 1) : n <= 8 ? 4 : n <= 10 ? 5 : 6);
+/** Le carte di un posto, con la classe del loro numero (sm-k1…sm-k8): sulla TV si sovrappongono di più quando sono tante. */
+const carteBox = (p) => `<div class="sm-carte sm-k${Math.min(Math.max(p.cards.length, 1), 8)}">${cardsHTML(p)}</div>`;
 
 /** Il momento della TV (tv.js), e sul telefono di chi non siede: una frase su che cosa succede al tavolo. */
 function moment(st){
@@ -80,12 +83,14 @@ export default {
       const p = v.players[seat], turn = v.turn === seat && (v.phase === 'giro');
       const out = sum?.esiti[seat];
       const d = sum ? sum.deltas[seat] : 0;
-      const badge = sum && out ? (out === 'doppio' ? `il reale dà il doppio: ${chipsText(d)}` : `${OUTCOME[out]}${d ? ` <span class="sm-delta" role="img" aria-label="${chipsText(Math.abs(d))}">${icona('gettone')}${signed(d)}</span>` : ''}`) : stateText(p);
+      const delta = d ? ` <span class="sm-delta" role="img" aria-label="${chipsText(Math.abs(d))}">${icona('gettone')}${signed(d)}</span>` : '';
+      // il reale: la frase intera; sulla TV con 8-12 giocatori (posti stretti, style.css) la forma breve «doppio +2»
+      const badge = sum && out ? (out === 'doppio' ? `<span class="sm-lungo">il reale dà il doppio: ${chipsText(d)}</span><span class="sm-breve">doppio${delta}</span>` : `${OUTCOME[out]}${delta}`) : stateText(p);
       const bet = free && p.in ? (v.bets[seat] != null ? `${v.bets[seat]} in gioco` : 'sceglie i gettoni') : '';
       return `<div class="sm-posto${turn ? ' turno' : ''} sm-st-${p.state}${out ? ` sm-es-${out}` : ''}">
         ${chi(st, seat)}${gettoni(v, seat, { piccola: true, classe: 'sm-gettoni' })}
         ${free ? `<span class="sm-posta">${bet}</span>` : ''}
-        <div class="sm-carte">${cardsHTML(p)}</div>${settemezzo(v, seat)}
+        ${carteBox(p)}${settemezzo(v, seat)}
         <span class="sm-stato">${riga(badge, p.in && p.total != null && p.state !== 'gioca' ? puntiBrevi(p.total) : '')}</span>
       </div>`;
     };
@@ -96,7 +101,7 @@ export default {
         ${v.banco === me ? '' : `<div class="sm-banco${v.phase === 'banco' ? ' turno' : ''} sm-st-${bank.state}">
           <span class="sm-etichetta">Banco</span>
           ${chi(st, v.banco)}${gettoni(v, v.banco, { piccola: true, classe: 'sm-gettoni' })}
-          <div class="sm-carte">${cardsHTML(bank)}</div>${settemezzo(v, v.banco)}
+          ${carteBox(bank)}${settemezzo(v, v.banco)}
           <span class="sm-stato">${riga(bankState, bank.total != null && (sum || v.phase === 'banco') ? puntiBrevi(bank.total) : '')}</span>
         </div>`}
         <div class="sm-info">

@@ -78,10 +78,23 @@
 
 /* ---- telefono: la mano (momento, carte che scorrono, barra delle azioni: partita.css) ----
    Carte di almeno 56 px, sovrapposte di un quarto in orizzontale (striscia visibile ≥ 28 px) e di più di un terzo in
-   verticale: l'indice in alto a sinistra resta sempre leggibile. 14 carte stanno in due file a 360 px. */
-.s4-mano { --cw: max(56px, min(16.5vw, 72px, 11vh)); display: flex; flex-wrap: wrap; justify-content: center;
-  padding: calc(var(--cw) * .3) 0 calc(var(--cw) * .62) calc(var(--cw) * .25); }
-.s4-mano .carta { margin: 0 0 calc(var(--cw) * -.62) calc(var(--cw) * -.25); cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+   verticale: l'indice in alto a sinistra resta sempre leggibile. Al massimo due file (ui.js: oltre 7 carte metà per
+   fila, 10 §2): 14 carte sono due file da 7, che stanno da 360 px in su (la misura viene da lì: 7 carte = 5,5 larghezze).
+   Se una fila non sta la mano scorre di lato, dalla prima carta: le carte hanno touch-action: pan-x (gesti.css) e la
+   mano non scorre in verticale. .s4-righe è larga quanto la fila più lunga; i margini automatici la centrano quando
+   sta e la fanno partire dal bordo quando non sta (justify-content: safe center non c'è in Chromium 94). */
+.s4-mano { --cw: max(56px, min(calc((100vw - 2 * var(--margine-pagina) - 4px) / 5.5), 72px, 11vh));
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding: calc(var(--cw) * .3) 0 4px; }
+.s4-righe { width: max-content; margin: 0 auto; }
+.s4-fila { display: flex; justify-content: center; }
+.s4-fila + .s4-fila { margin-top: calc(var(--cw) * -.62); }
+.s4-mano .carta { cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.s4-mano .carta + .carta { margin-left: calc(var(--cw) * -.25); }
+/* computer e schermi larghi: le due file una dopo l'altra, in una riga sola */
+@media (orientation: landscape) {
+  .s4-righe { display: flex; }
+  .s4-fila + .s4-fila { margin: 0 0 0 calc(var(--cw) * -.25); }
+}
 /* la carta presa dal pozzo che si deve usare subito (view.must): la frase è nel momento (view.vincolo) */
 .s4-mano .carta.s4-presa { box-shadow: 0 0 0 3px var(--azzurro-300), 0 2px 0 rgba(0, 0, 0, .25); }
 .barra-azioni .s4-btn-gioco { font-size: var(--fs-conta); }

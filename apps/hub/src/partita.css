@@ -11,7 +11,10 @@
   transition: transform var(--dur-pressione) ease-out; }
 .tel-menu .ico { width: 1.5rem; height: 1.5rem; }
 .tel-menu:active { transform: scale(.94); }
-.tel-gioco { flex: 1 1 auto; min-width: 0; font: 400 1.375rem/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* il nome del gioco va a capo su due righe invece di tagliarsi («Mercante / in rete» accanto a due pillole); due righe
+   da 1.05 stanno nei 48 px del tondo, oltre ci sono i puntini */
+.tel-gioco { flex: 1 1 auto; min-width: 0; font: 400 1.375rem/1.05 var(--font-titoli); font-synthesis: none; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: break-word; }
 /* i tuoi conti in alto a destra: pillole icona + numero (.conta di componenti.css) */
 .tel-conti { flex: none; display: flex; gap: var(--spazio-1); }
 /* nei posti degli altri le pillole sono più piccole (32 px) */

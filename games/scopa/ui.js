@@ -92,7 +92,7 @@ export default {
       </div>`;
     }).join('');
 
-    let centre;
+    let centre, gioco = '';
     if (v.summary && v.phase !== 'play') centre = summaryHTML(st);
     else {
       const selMoves = sel ? movesOf(st, sel) : [];
@@ -100,11 +100,15 @@ export default {
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sc-presa presa' : ''} ${hint.includes(c) ? 'sc-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sc-ultima ultima' : ''}` })).join('');
       // M9: «Scopa!» o «Settebello» sul tavolo, solo nel fotogramma della presa
       const ev = !mv ? '' : mv.sweep ? evento('Scopa!', `sc-${v.deal}-${mv.n}`) : [mv.card, ...mv.take].includes('D7') ? evento('Settebello', `sc-${v.deal}-${mv.n}`) : '';
-      const move = mv ? `${ev}<div class="sc-mossa ${mv.sweep ? 'sc-scopa' : ''}"><span class="sc-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sc-giocata' })}</div>` : '';
+      const move = mv ? `<div class="sc-mossa ${mv.sweep ? 'sc-scopa' : ''}"><span class="sc-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sc-giocata' })}</div>` : '';
       const stock = `<span class="sc-mazzo">${v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { piccola: true }) : 'Ultima mano'}</span>`;
-      centre = `${move}<div class="sc-tavola ${v.table.length > 8 ? 'sc-fitte' : v.table.length > 5 ? 'sc-molte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sc-vuota">Tavola vuota</span>'}</div>${stock}`;
+      // sc-kN: quante carte ci sono in tavola (15 = 15 o più): lo stile ne ricava file e misura, perché si vedano tutte
+      // intere; la presa in mostra e il mazzo stanno nel piede (sul telefono una riga sotto la tavola, sulla TV la
+      // presa va a sinistra della tavola e il mazzo sotto)
+      gioco = ` sc-gioco sc-k${Math.min(v.table.length, 15)}${mv ? ' sc-con-mossa' : ''}`;
+      centre = `${ev}<div class="sc-tavola" aria-label="Carte in tavola">${cards || '<span class="sc-vuota">Tavola vuota</span>'}</div><div class="sc-piede">${move}${stock}</div>`;
     }
-    return `<div class="sc n${n}">${seats}<div class="sc-centro">${centre}</div></div>`;
+    return `<div class="sc n${n}">${seats}<div class="sc-centro${gioco}">${centre}</div></div>`;
   },
 
   hand(st, sel){

@@ -115,7 +115,7 @@ for (const id of Object.keys(SEATS)){
     // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
     const fine = fin.slice(fin.indexOf('class="tv-fine"'));
     if (fine.includes('class="dettagli"')){
-      assert.match(fine, /<div class="fine due"><div class="fine-col">/);
+      assert.match(fine, /<div class="fine due"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
       const destra = fine.slice(fine.indexOf('fine-col-dettagli'));
       assert.equal((fine.match(/<details class="dettagli" open>/g) || []).length, (destra.match(/<details class="dettagli" open>/g) || []).length);
     } else assert.match(fine, /<div class="fine"><h2 class="fine-titolo">/);
@@ -310,4 +310,23 @@ test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «n
 test('piede della fine: capotavola e ospite', () => {
   assert.match(finePiede({ me: { capo: true } }), /data-act="ancora".*data-act="cambia-gioco"/);
   assert.match(finePiede({ me: { capo: false } }), /data-act="regole".*data-act="esci"/);
+});
+
+test('10 §2: le mani lunghe di Burraco e Scala 40 stanno in due file al massimo (poi scorrono di lato)', async () => {
+  const { rowsOf, ROW_MAX } = await import('../../games/burraco/ui.js');
+  const m = createMatch(GAMES.burraco.rules, { seats: 2, seed: '00000000000000000000000000000005' });
+  const s = m.state(), mazzo = [...s.stock, ...s.hands.flat()];
+  for (const n of [5, 11, 14, 18, 24, 30, 40]) for (const o of ['seme', 'valore']) for (let k = 0; k < 10; k++){
+    const hand = mazzo.slice(k * 4, k * 4 + n);
+    const { rows, gaps } = rowsOf(hand, o);
+    assert.ok(rows.length <= 2, `burraco, ${n} carte per ${o}: ${rows.map((r) => r.length).join('+')}`);
+    assert.deepEqual(rows.flat().slice().sort(), hand.slice().sort(), 'nessuna carta persa o doppia');
+    if (n <= ROW_MAX) assert.equal(rows.length, 1, `${n} carte: una fila`);
+    for (const r of rows) assert.ok(!gaps.has(r[0]), 'lo stacco non apre mai una fila');
+  }
+  // Scala 40: oltre 7 carte due file (metà per fila), fino a 7 una
+  const s4 = createMatch(GAMES['scala-40'].rules, { seats: 2, seed: '00000000000000000000000000000005', options: resolveOptions(GAMES['scala-40'].rules, OPTS['scala-40']) });
+  const html = UI['scala-40'].hand(stateFor('scala-40', s4, 1, 'partita'));
+  assert.equal((html.match(/class="s4-fila"/g) || []).length, 2, '13 carte in due file');
+  assert.match(html, /<div class="s4-mano"><div class="s4-righe"><div class="s4-fila">/);
 });

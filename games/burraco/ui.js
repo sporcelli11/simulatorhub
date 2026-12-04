@@ -53,9 +53,18 @@ function choices(st, cards){
 
 /** Righe della mano: per seme o per valore, le matte (jolly e pinelle) sempre in fondo. I gruppi (un seme, un valore,
  *  le matte) restano interi e vicini; più gruppi piccoli stanno nella stessa riga, separati da uno stacco, così la mano
- *  occupa poche righe e sul telefono resta spazio per il tavolo. Restituisce le righe e le carte che aprono un gruppo. */
+ *  occupa poche righe e sul telefono resta spazio per il tavolo. Al massimo due righe (10 §2): se con ROW_MAX carte per
+ *  riga ne servono di più, le righe si allungano e la mano scorre di lato (style.css). Restituisce le righe e le carte
+ *  che aprono un gruppo. */
 export const ROW_MAX = 8;
+export const RIGHE_MAX = 2;
 export function rowsOf(hand, order){
+  for (let max = Math.max(ROW_MAX, Math.ceil(hand.length / RIGHE_MAX)); ; max++){
+    const r = packRows(hand, order, max);
+    if (r.rows.length <= RIGHE_MAX || max >= hand.length) return r;
+  }
+}
+function packRows(hand, order, rowMax){
   const wild = hand.filter(isWild).sort((a, b) => Number(isJoker(a)) - Number(isJoker(b)) || cmpCards(a, b));
   const nat = hand.filter((c) => !isWild(c));
   let groups = [];
@@ -70,9 +79,9 @@ export function rowsOf(hand, order){
   const rows = [], gaps = new Set();
   let row = [];
   for (const g of groups.filter((x) => x.length)){
-    for (let i = 0; i < g.length; i += ROW_MAX){
-      const part = g.slice(i, i + ROW_MAX);
-      if (row.length && row.length + part.length > ROW_MAX){ rows.push(row); row = []; }
+    for (let i = 0; i < g.length; i += rowMax){
+      const part = g.slice(i, i + rowMax);
+      if (row.length && row.length + part.length > rowMax){ rows.push(row); row = []; }
       if (row.length) gaps.add(part[0]);
       row.push(...part);
     }
