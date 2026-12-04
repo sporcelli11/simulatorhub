@@ -653,8 +653,8 @@ Chromecast vero.
   - «Ognuno dal suo telefono» · «Senza TV: ognuno vede il tavolo in piccolo e le sue carte. Funziona anche a
     distanza: basta mandare il codice o il link.»
   - «Contro il computer» · «Da solo: scegli quanti avversari e quanto sono bravi.»
-- «Il capotavola» · «Chi apre il tavolo è il capotavola: sceglie il gioco e le regole, dà il via e decide la
-  rivincita. Se lascia il tavolo, il ruolo passa a chi è entrato dopo.»
+- «Il capotavola» · «Chi apre il tavolo è il capotavola: sceglie il gioco e le regole, dà il via e decide se
+  giocare ancora. Se lascia il tavolo, il ruolo passa a chi è entrato dopo.»
 - «Le tue carte restano tue» · «La TV e gli altri telefoni non ricevono mai le tue carte: le vede solo il tuo
   telefono.»
 - «I giochi» · «Classici: i giochi di carte di sempre. Giochi di Natale: per le feste, in tanti. Ogni gioco ha le sue
@@ -662,7 +662,7 @@ Chromecast vero.
 - «Domande»: «Ho un iPhone: posso usare la TV?» → «Sì, duplicando lo schermo con AirPlay: quel telefono diventa il
   tavolo e si gioca dagli altri.» · «La TV non compare nell'elenco» → «TV e telefono devono essere sulla stessa rete
   Wi‑Fi; con Chrome su Android funziona meglio.» · «Qualcuno è uscito durante la partita» → «Il suo posto resta: può
-  rientrare con il codice.» · «Ci sono soldi in gioco?» → no: questa domanda si scrive «C'è denaro in gioco?» → «No,
+  rientrare con il codice.» · «C'è denaro in gioco?» → «No,
   mai. Dove la tradizione usa le monete, qui sono virtuali e senza alcun valore.»
 - Pulsanti «Inizia a giocare» · «Rivedi i suggerimenti» (§5.4).
 
@@ -843,7 +843,7 @@ livello), `when` (es. `{ seats: [3] }`, `{ carte: 9 }`). I nomi dei valori non u
 | Scopone · `punti` | base | — | «Si gioca fino a» | ★11 · 16 · 21 punti | «Più punti, partita più lunga.» |
 | Scopone · `reBello` | avanzata | — | «Re bello?» | ★No · Sì | «Sì: chi prende il re di denari fa un punto, come per il settebello.» |
 | Scopone · `napola` | avanzata | — | «Napola?» | ★No · Sì | «Sì: chi prende asso, due e tre di denari fa tanti punti quanto è lunga la fila di denari che parte dall'asso.» |
-| Scopone · `napoleone` | avanzata | — | «Napoleone?» | ★No · Sì | «Sì: la coppia che prende tutti e dieci i denari vince subito la partita.» |
+| Scopone · `napoleone` | avanzata | — | «Napoleone?» | ★No · Sì | «Sì: la coppia che prende tutti e dieci i denari vince la partita (si conta a fine smazzata).» |
 | Scopone · `treRe` | avanzata | con 9 carte | «Tre o quattro re in tavola?» | ★Si ridanno le carte · Si gioca lo stesso | «Vale solo con 9 carte a testa, quando ci sono carte in tavola.» |
 | Tressette · `punti` | base | — | «Si gioca fino a» | 21 · ★31 · 41 punti | «A 31 nessuno vince con una sola smazzata.» |
 | Tressette · `accuse` | base | — | «Le accuse (tre assi, due o tre; napoletana)» | ★Le segna il gioco · Le dichiari tu · Senza accuse | «Le accuse danno punti a chi ha certe carte all'inizio. Le segna il gioco: le conta da solo alla tua prima carta. Le dichiari tu: tocca «Accusa» prima di giocare, se no le perdi.» |
@@ -960,7 +960,7 @@ togliere: `tavolata.mondo`. Esistenti e invariate: `tavolata.chiave`, `tavolata.
 | P0-7 | **Scheda del gioco completa**: frase, dati (giocatori, durata, difficoltà, mazzo), modi con i testi nuovi, 3 passi, «Regole complete», riassunto delle regole | `main.js` (`menuGioco`), `games/catalog.js` (campi §4.1-4.3), `hub.css` | Per ognuno degli 11 giochi la scheda ha 3 passi, la fila dei dati e un collegamento a `#/gioco/<id>/regole`; prova di unità: ogni gioco `stato: 'gioca'` ha `tagline`, `passi.length === 3`, `durata`, `difficolta`, `mazzo`, `famiglia`, `categoria` |
 | P0-8 | **Regole sempre raggiungibili**: pagina `#/gioco/<id>/regole` e foglio dal salotto e dalla partita (In breve, Come si gioca, Da sapere, Varianti in uso, Fonti) | `main.js`, `games/catalog.js` (`daSapere`), fonti già in testa a `games/<id>/rules.js` | Dal salotto e dalla partita su telefono «Regole» apre il foglio e, chiudendolo, la rotta è ancora `#/t/CODICE` e la mano è la stessa (collegamento non chiuso) |
 | P0-9 | **Salotto a passi** («Prepara il tavolo») che segue il modo scelto; invito visibile senza tendina nel modo «Ognuno dal suo telefono»; riassunto delle regole visibile all'ospite; frase del via corretta | `main.js` (`lobby`, `intent`), `hub.css` | In «Ognuno dal suo telefono» il codice e il QR sono visibili senza toccare niente; l'ospite vede «Regole della partita: …»; per Cucù con 2 persone la frase è «A Cucù si gioca da 3 a 20: ora siete 2. Aggiungi il computer o aspetta gli altri.» |
-| P0-10 | Testi: «Ognuno dal suo telefono», piede senza «nessun premio», blurb di Tressette e Burraco | `main.js`, `games/catalog.js` | Ricerca nel codice: nessun «Solo telefoni», nessun «nessun premio»; le tre parole vietate dal `CLAUDE.md` non compaiono nei testi dell'hub |
+| P0-10 | Testi: «Ognuno dal suo telefono», piede senza «nessun premio», blurb di Tressette e Burraco | `main.js`, `games/catalog.js` | Ricerca nel codice: nessun «Solo telefoni», nessun «nessun premio»; le tre parole vietate dal `CLAUDE.md` non compaiono nei testi dell'hub, nemmeno dentro altre parole («rivincita» → «un'altra partita») |
 
 ### 6.2 P1
 

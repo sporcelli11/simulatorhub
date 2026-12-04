@@ -247,3 +247,8 @@ fuori dal repository (il repository è pubblico).
 - Passo 2: `redesign/02-benchmark-regole.md` (regole e configurazioni degli 11 giochi contro piattaforme e fonti):
   nessun errore di regola; P0 = Burraco con il semipulito di base (codice FIBur 2019); P1 in elenco. Nessun codice
   cambiato.
+- Passo 3: `redesign/04-architettura-navigazione.md` (agente 3): audit dei percorsi nel browser, nuova mappa (pagina
+  d'inizio = catalogo con Classici prima di Natale, scheda completa, regole `#/gioco/<id>/regole`, salotto a passi,
+  menu del tavolo «⋯»), onboarding non invasivo, testi pronti per gli 11 giochi. Difetti trovati: «Contro il
+  computer» non parte per Scopone e Cucù (un solo computer aggiunto); la freccia del salotto non lascia davvero il
+  tavolo; chi arriva a partita iniziata resta fuori anche alla partita dopo; in partita gli ospiti non hanno uscita.
