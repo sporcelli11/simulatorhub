@@ -256,3 +256,8 @@ fuori dal repository (il repository è pubblico).
   delle carte di 4-6 px sul telefono, 122 testi sotto soglia di contrasto, 30 colori e 64 misure di testo scritti a
   mano, `#/entra` più larga dello schermo a 360 px), tre direzioni d'identità con raccomandata «Tavolata: carta, panno
   e vermiglio», token CSS e 20 componenti, piano di migrazione P0-P2. Nessun codice cambiato.
+- Passo 5: `redesign/03-ux-partita.md` (agente 2): 19 partite giocate toccando l'interfaccia su 11 giochi, 574
+  schermate (fuori dal repository). Bloccanti: fine partita non raggiungibile a 360×640 (la pagina non scorre),
+  Burraco/Scala 40 con molte azioni spingono la mano fuori dallo schermo, «Contro il computer» per Scopone e Cucù.
+  Modello proposto: guscio comune della partita (posti, ultima mossa, frase del turno, mano, barra delle azioni con al
+  massimo 2 pulsanti e un elenco per le altre scelte, fine che scorre), carte non giocabili spente da `st.legal`.
