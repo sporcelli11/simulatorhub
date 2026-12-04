@@ -30,7 +30,7 @@ export default {
     const banco = st.me?.seat === v.banco;
     const cards = (v.cards || []).map((card, i) => {
       const hits = card.flat().filter((n) => n && drawn.has(n)).length;
-      return `<div class="cartella" aria-label="Cartella ${i + 1}: ${hits} numeri su 15">${card.map((row) => row.map((n) => `<span class="${n ? (drawn.has(n) ? 'num segnato' : 'num') : 'vuoto'} ${n && v.last === n ? 'ora' : ''}">${n || ''}</span>`).join('')).join('')}</div>`;
+      return `<div class="cartella" aria-label="Cartella ${i + 1}: ${hits} numeri su 15">${card.map((row) => row.map((n) => `<span class="${n ? (drawn.has(n) ? 'num segnato' : 'num') : 'libera'} ${n && v.last === n ? 'ora' : ''}">${n || ''}</span>`).join('')).join('')}</div>`;
     }).join('');
     const mine = v.prizes.filter((p) => p.winners.some((w) => w.seat === st.me?.seat)).map((p) => PRIZE_NAMES[p.prize]);
     const draw = banco && st.legal.length ? '<button class="btn grande" type="button" data-act="estrai">Estrai un numero</button>' : '';

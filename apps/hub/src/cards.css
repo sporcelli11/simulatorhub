@@ -43,6 +43,16 @@
 .carta.mini { --cw: 22px; box-shadow: none; margin-right: -12px; }
 .carta.mini-faccia { --cw: 44px; display: inline-block; vertical-align: middle; margin: 0 3px; box-shadow: none; }
 
+/* ---- stati: li mette l'interfaccia, la carta non li conosce (05 §5.4). Anelli e contorni stanno fuori dalla carta ---- */
+.carta { transition: transform var(--dur-2) var(--curva-molla), filter var(--dur-2) ease, box-shadow var(--dur-2) ease; }
+.carta.scelta { transform: translateY(calc(var(--cw) * -.28)); box-shadow: var(--ombra-carta-alzata), 0 0 0 var(--bordo-3) var(--attenzione); z-index: var(--z-carta-alzata); }
+.carta.ferma { filter: brightness(.62) saturate(.7); }
+.carta.ultima { box-shadow: var(--ombra-carta), 0 0 0 var(--bordo-3) var(--testo); }
+.carta.suggerita { outline: var(--bordo-3) dashed var(--attenzione); outline-offset: 2px; }
+.carta.presa { outline: var(--bordo-3) solid var(--attenzione); outline-offset: 2px; transform: translateY(calc(var(--cw) * -.1)); }
+.carta.bersaglio { outline: var(--bordo-3) solid var(--testo); outline-offset: 4px; }
+.vuoto { width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); border-radius: calc(var(--cw) * var(--carta-raggio)); border: var(--bordo-2) dashed var(--linea-forte); }
+
 /* ---- posti che misurano l'altezza di una carta (hub.css e giochi contano 1,6): con le napoletane si allungano ---- */
 :root[data-carte-mazzo="napoletano"] .bt-mazzo:not(.finito), :root[data-carte-mazzo="napoletano"] .cu-carta-vuota { height: calc(var(--cw) * 1.7); }
 :root[data-carte-mazzo="napoletano"] .rm-vuoto { height: calc(var(--rm-cima, 64px) * 1.7); }

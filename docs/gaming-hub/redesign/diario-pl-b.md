@@ -1,0 +1,61 @@
+# Diario PL-B · «Partita»
+
+Pacchetto PL-B della Fase 3 (00-direzione-creativa.md §9.3). Worktree `/home/user/wt-pl-b`, ramo `redesign/pl-b`,
+nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cosa non è verificato.
+
+## Strumenti di verifica
+
+- `npm test` (node:test): prove del gioco e del tavolo (di PL-C, invariate) più le nuove `test/hub/frasi.test.mjs` e
+  `test/hub/partita.test.mjs` (il guscio in tutti gli 11 giochi, a metà partita e alla fine, giocati a caso).
+- `tools/e2e/hub-partita.mjs` (nuovo): i criteri B-1…B-8 nel browser. I giocatori sono collegamenti WebSocket in node
+  con la stessa chiave del telefono (`tavolata.chiave`): giocano mosse valide a caso con seme fisso fino alla
+  situazione che serve (fine partita, Burraco con 6 giochi e 14 carte, Tressette con carte ferme, Scopa con 2 prese o
+  con 6-10 carte in tavola), poi si fermano e Chromium apre il telefono o la TV di quel posto. Schermate in
+  `tools/e2e/out/partita-*.png` (non committate). Uso: `npx vite build && node tools/e2e/hub-partita.mjs [B-1 …]
+  [--giochi briscola,scopa]`.
+
+## Passi
+
+### B1 · guscio della partita
+
+- **File**: `apps/hub/src/partita.js`, `apps/hub/src/partita.css`, `apps/hub/src/frasi.js` (nuovo), `apps/hub/src/cards.css`
+  (stati delle carte), `games/tombola/ui.js` (la casella vuota della cartella diventa `.libera`, per non scontrarsi con
+  il `.vuoto` comune), `test/hub/frasi.test.mjs`, `test/hub/partita.test.mjs`, `tools/e2e/hub-partita.mjs` (prima
+  versione).
+- **Che cosa**:
+  - barra di 48 px: «⋯» (`data-act="menu-tavolo"`, `ICON.altro`, 44 × 44, `aria-label="Menu del tavolo"`) · nome del
+    gioco con «Tavolo ABCDE» piccolo sotto · «TV» / «In onda»;
+  - tavolo `flex: 1 1 0` con `min-height: 32%`, scorre dentro di sé; carte del tavolo `max(56px, min(19vw, 10.5vh))`;
+  - cassetto (`.tel-mano.cassetto`, panno scuro): non si stringe sotto il suo contenuto; oltre il 62% dello schermo
+    scorre dentro di sé, mai la pagina;
+  - componenti in `partita.css` sui token: `.posto`, `.posto-nome` (ellissi), `.posto-dati`, `.posto.turno` (pillola
+    oro con il puntino), `.posto.fuori`, `.squadra` (`.b`), `.momento` (una frase, `--fs-4`, pillola oro nel tuo turno,
+    altezza fissa di due righe perché non salti), `.conti` (`td.vince`, `tr.totale`), `.barra-azioni` (altezza
+    riservata, «Altro…» come `<details>` che si apre verso l'alto), `.cassetto`; `.mano` con lo spazio riservato per
+    la carta alzata (`.3 × cw`);
+  - stati delle carte in `cards.css`: `.scelta` (si alza di `.28 × cw`, anello oro), `.ferma` (`filter`), `.ultima`,
+    `.suggerita`, `.presa`, `.bersaglio`, `.vuoto`;
+  - `frasi.js`: `tocca(st, seat)` («Tocca a te», «Tocca ad Anna», «Tocca a Bruno», nome passato da `esc`), `aNome`,
+    `nomeDi`, `coppia` («Noi» / «Loro»), `daLeCarte` («Le carte le dà Anna»), `conferma()`, `mosseDi`, `unTocco`,
+    `perche` (`view.vincolo` o «Questa carta ora non si può giocare.»), `momento()`, `azioni()` (al massimo 2 pulsanti
+    più «Altro…»).
+- **Verifiche**: `npm test` 461 verdi, 0 rosse (421 + 40 nuove). Schermate a 360×640 di Briscola e Burraco guardate: barra,
+  tavolo e cassetto al loro posto; il Burraco ha ancora il tavolo schiacciato e la mano che scorre (B3).
+- **Non verificato**: telefono vero, iPhone (DA VERIFICARE SU IPHONE), `env(safe-area-inset-bottom)` su un telefono con
+  la barra dei gesti.
+
+## Scelte da segnalare
+
+- **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
+  browser (anche quando la memoria non si legge). Le prove dei giochi di PL-C (`test/games/*.test.mjs`, che PL-B non
+  può toccare) controllano `ui.tap` con il doppio tocco («Tocca di nuovo», `tap(st,'D2',null) → { sel: 'D2' }`): in
+  node non c'è un dispositivo, quindi vale la forma esplicita a due tocchi e quelle prove restano vere. Il tocco unico
+  è provato in `test/hub/frasi.test.mjs` (con un finto `window.localStorage`) e nel browser (B-4).
+
+## Richieste agli altri pacchetti
+
+(in fondo, aggiornate a ogni passo)
+
+## Criteri di accettazione (§9.3)
+
+(stato aggiornato a ogni passo)
