@@ -9,6 +9,7 @@ import { GAMES } from '../../games/index.js';
 import { seatsAllowed } from '../../packages/engine/src/match.js';
 import { optName, predefinite, classiche, riassuntoRegole, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
 import { menuScreen, stagioneFeste, sceltaComputer } from '../../apps/hub/src/menu.js';
+import { ricordo } from '../../apps/hub/src/store.js';
 
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
 const testi = (o) => JSON.stringify(o);
@@ -129,4 +130,51 @@ test('contro il computer: la scelta di partenza ha i posti del catalogo e il liv
   const { html } = menuScreen({ view: 'computer', id: 'cucu' }, { prep: sceltaComputer('cucu') });
   assert.match(html, /data-form="computer"/);
   assert.match(html, /data-act="livello"/);
+  assert.equal(sceltaComputer('tombola'), null, 'senza computer non c\'è preparazione');
+  assert.match(menuScreen({ view: 'computer', id: 'tombola' }).html, /Qui il computer non gioca/);
+});
+
+// la scheda (08 S8, S9, S16): un'azione sola che segue il modo; il nome si chiede una volta
+const conModo = (modo, fn) => { ricordo.set('tavolata.modo', modo); try { return fn(); } finally { ricordo.set('tavolata.modo', null); } };
+const azioni = (html) => (html.match(/class="btn grande"/g) || []).length;
+test('scheda (08 S8): niente «Come giocate?», un solo pulsante principale secondo il modo', () => {
+  for (const id of ['briscola', 'tombola', 'burraco']){
+    const senza = menuScreen({ view: 'gioco', id }).html;
+    assert.ok(!/Come giocate\?/.test(senza), `${id}: la scheda non chiede più il modo`);
+    assert.ok(!/si impara|Facile:/.test(senza), `${id}: niente riga della difficoltà (R7)`);
+    assert.match(senza, /data-act="scegli-modo"[^>]*>Gioca</, `${id}: senza modo «Gioca» apre il foglio dei modi`);
+    assert.equal(azioni(senza), 1);
+    for (const modo of ['tv', 'telefoni']){
+      const html = conModo(modo, () => menuScreen({ view: 'gioco', id }).html);
+      assert.match(html, /data-act="apri-tavolo"[^>]*>Apri il tavolo</, `${id} ${modo}: «Apri il tavolo»`);
+      assert.match(html, /href="#\/modo\/(tv|telefoni)"/, `${id} ${modo}: si torna al catalogo del modo`);
+      assert.equal(azioni(html), 1);
+    }
+  }
+});
+test('scheda in modo computer (08 S9): il riquadro dentro la scheda; senza computer si dice perché', () => {
+  const html = conModo('computer', () => menuScreen({ view: 'gioco', id: 'scopa' }).html);
+  assert.match(html, /data-form="computer"/);
+  assert.match(html, /data-act="posti"/);
+  assert.match(html, /Regole: <b>classiche<\/b>/);
+  assert.equal(azioni(html), 1, 'il solo pulsante grande è «Inizia»');
+  const riquadro = (h) => h.slice(h.indexOf('<aside'), h.indexOf('</aside>'));
+  assert.equal(riquadro(menuScreen({ view: 'computer', id: 'scopa' }).html), riquadro(html), 'la rotta /computer mostra lo stesso riquadro');
+  const tombola = conModo('computer', () => menuScreen({ view: 'gioco', id: 'tombola' }).html);
+  assert.match(tombola, /Qui il computer non gioca/);
+  assert.match(tombola, /data-act="scegli-modo"/);
+});
+test('nome una volta (08 S9, S16): con il nome ricordato «Giochi come Sara · Cambia», senza campo', () => {
+  const ls = new Map();
+  globalThis.localStorage = { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) };
+  try {
+    const prep = sceltaComputer('briscola');
+    assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"/, 'senza nome si chiede');
+    ls.set('tavolata.nome', 'Sara');
+    const html = menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html;
+    assert.match(html, /Giochi come <b>Sara<\/b> · <button[^>]*data-act="nome-computer"[^>]*>Cambia</);
+    assert.ok(!/name="name"/.test(html), 'con il nome ricordato niente campo');
+    prep.nome = true;
+    assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"[^>]*value="Sara"/, '«Cambia»: il campo con il nome di prima');
+  } finally { delete globalThis.localStorage; }
 });

@@ -3,7 +3,9 @@
 //   - menu «⋯» (#menu-tavolo): Regole, TV, Invita, Il tuo mazzo, Conferma la carta, Lascia il tavolo, Interrompi
 //     (solo il capotavola, in partita);
 //   - regole del gioco (#foglio-regole), con le varianti in uso al tavolo;
-//   - conferma (#conferma): una domanda, un sì e un no.
+//   - conferma (#conferma): una domanda, un sì e un no;
+//   - il nome (#foglio-nome): «Cambia» accanto al proprio nome (08 S16);
+//   - i tre modi (#foglio-modi): «Gioca» sulla scheda aperta da un link, senza modo scelto (08 S8).
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
 import { gameInfo } from '../../../games/catalog.js';
@@ -11,6 +13,8 @@ import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleHTML } from './regole.js';
 import { conferma } from './store.js';
+import { MODI } from './menu.js';
+import { GAMES } from '../../../games/index.js';
 
 /** La finestra con quell'id (creata la prima volta, in fondo al body). */
 function finestra(id, extra = ''){
@@ -27,7 +31,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -83,3 +87,31 @@ export function chiediConferma({ titolo, testo, si = 'Sì', no = 'No', onSi }){
 }
 /** Il «sì» della conferma: chiude e fa. */
 export function confermato(){ const d = document.getElementById('conferma'); d?.close(); const f = siFn; siFn = null; f?.(); }
+
+// ---------- nome ----------
+/** «Cambia» il nome (08 S16): il modulo data-form="rinomina" lo gestisce main.js. */
+export function chiediNome(nome = ''){
+  const d = finestra('foglio-nome', 'foglio-nome');
+  d.innerHTML = `${chiudiX}<h2 id="foglio-nome-titolo">Il tuo nome</h2>
+    <form class="modulo-nome" data-form="rinomina" novalidate>
+      <label class="campo"><span>Come ti chiami?</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(nome)}"></label>
+      <p class="nota">Lo vedono tutti al tavolo. Resta ricordato su questo telefono.</p>
+      <button class="btn" type="submit">Salva</button>
+      <p class="errore" role="alert" hidden></p></form>`;
+  apri(d);
+  d.querySelector('input')?.select();
+}
+
+// ---------- i tre modi ----------
+/** «Gioca» sulla scheda senza modo (link diretto, 08 S8): l'unico caso in cui il modo si sceglie dopo il gioco. */
+export function scegliModo(id){
+  const g = gameInfo(id);
+  if (!g) return;
+  const p = GAMES[id]?.rules.players, minimo = p ? (p.allowed ? Math.min(...p.allowed) : p.min) : 2;
+  const d = finestra('foglio-modi', 'foglio-modi');
+  d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">Come giocate a ${esc(g.name)}?</h2>
+    <div class="modi-scelta">${MODI.map((m) => (m.id === 'computer' && !g.computer
+    ? `<p class="modo-nota">Qui il computer non gioca: servono almeno ${minimo} persone.</p>`
+    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}">${ICON[m.icon]}<b>${m.nome}</b><span>${m.serve}</span></button>`)).join('')}</div>`;
+  apri(d);
+}

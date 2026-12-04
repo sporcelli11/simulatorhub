@@ -133,38 +133,47 @@ function menuCategoria(id){
   return `<div class="pagina categoria" data-categoria="${id}">${testa(scaffaleDi(id).name)}<main class="contenuto">${parte(id, false)}</main></div>`;
 }
 
-/** Scheda del gioco: capire (emblema, frase, dati, 3 passi, regole) e scegliere come giocare (tre modi). */
-function menuGioco(id){
+/** Azione della scheda secondo il modo (08 S8, S9): con la TV e con i telefoni «Apri il tavolo»; contro il computer il
+ *  riquadro della preparazione; senza modo (link diretto) «Gioca», che apre il foglio dei tre modi. */
+function azioneScheda(g, modo, prep){
+  const m = modoDi(modo);
+  const cambia = '<a class="btn testo" href="#/" data-nav>Cambia modo</a>';
+  if (modo === 'computer' && g.computer && prep) return boxComputer(g.id, prep);
+  if (modo === 'computer') return `<p class="modo-nota">Qui il computer non gioca: servono almeno ${minimo(g.id)} persone.</p>
+    <button class="btn grande" type="button" data-act="scegli-modo" data-id="${g.id}">Gioca con altre persone</button>`;
+  if (m) return `<p class="modo-attivo">${ICON[m.icon]}<span><b>${m.nome}</b></span>${cambia}</p>
+    <button class="btn grande" type="button" data-act="apri-tavolo" data-id="${g.id}">Apri il tavolo</button>
+    <p class="nota">${modo === 'tv' ? 'Il tavolo si apre sul tuo telefono; poi colleghi la TV e gli altri entrano con il codice.' : 'Il tavolo si apre sul tuo telefono; gli altri entrano con il codice o il link.'}</p>`;
+  return '<button class="btn grande" type="button" data-act="scegli-modo" data-id="' + g.id + '">Gioca</button>';
+}
+
+/** Scheda del gioco (08 S8): testata, frase, dati, 3 passi, «Regole complete» e un'azione sola secondo il modo.
+ *  forza: la rotta #/gioco/<id>/computer mostra il riquadro del computer qualunque sia il modo. */
+function menuGioco(id, { prep = null, forza = false } = {}){
   const g = gameInfo(id), ready = g.stato === 'gioca', rules = GAMES[id]?.rules;
   const cat = scaffaleDi(g.categoria);
   const base = Object.entries(rules?.options || {}).filter(([, o]) => !o.advanced);
-  const modi = ready ? `<aside class="pannello modi-pannello" aria-labelledby="come-giocate"><h2 id="come-giocate">Come giocate?</h2>
-      <div class="modi">
-        <button class="modo primario" type="button" data-act="gioca-tv" data-id="${g.id}">${ICON.tv}<b>Con la TV</b><span>Il tavolo sulla TV, le carte sul telefono di ognuno.</span><small>Con Chromecast o Google TV. Con iPhone si duplica lo schermo.</small></button>
-        <button class="modo" type="button" data-act="gioca-insieme" data-id="${g.id}">${ICON.specchio}<b>Ognuno dal suo telefono</b><span>Senza TV: ognuno vede il tavolo in piccolo e le sue carte. Anche da lontano: mandate il codice.</span></button>
-        ${g.computer ? `<a class="modo" href="#/gioco/${g.id}/computer" data-nav>${ICON.computer}<b>Contro il computer</b><span>Da solo: il computer prende gli altri posti. Si comincia subito.</span></a>`
-    : `<p class="nota modo-nota">Qui il computer non gioca: servono almeno ${minimo(id)} persone.</p>`}
-      </div>
-      <a class="btn secondario" href="#/gioco/${g.id}/regole" data-nav>${ICON.regole}Regole complete</a>
+  const modo = forza ? 'computer' : modoScelto();
+  if (modo === 'computer' && ready && !prep) prep = sceltaComputer(id);
+  const azione = ready ? `<aside class="pannello modi-pannello" aria-label="Gioca a ${g.name}">${azioneScheda(g, modo, prep)}
       <p class="errore" role="alert" hidden></p></aside>`
     : '<aside class="pannello modi-pannello"><p>In arrivo: le regole sono già studiate, stiamo preparando il tavolo.</p></aside>';
-  const modo = modoScelto();
-  return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}">${testa(modo ? 'Che gioco?' : cat.name, modo ? `#/modo/${modo}` : '#/giochi', 'p')}
+  const indietro = modoScelto() ? `#/modo/${modoScelto()}` : '#/giochi';
+  return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}">${testa(modoScelto() ? 'Che gioco?' : cat.name, indietro, 'p')}
   <main class="contenuto scheda-griglia">
     <div class="scheda-capire">
       <div class="scheda-fascia" aria-hidden="true">${emblemaHTML(g)}</div>
       <h1>${g.name}</h1>
       <p class="scheda-frase">${esc(g.tagline)}</p>
-      ${ready ? `<ul class="dati"><li>${giocatoriTesto(g)}</li><li>${durataTesto(g, true)}</li><li>${DIFFICOLTA[g.difficolta].name}</li><li>${MAZZI[g.mazzo]}</li></ul>
-      <p class="nota">${DIFFICOLTA[g.difficolta].name}: ${DIFFICOLTA[g.difficolta].nota.replace(/^./, (c) => c.toLowerCase())}</p>` : `<ul class="dati"><li>${giocatoriTesto(g)}</li></ul>`}
+      <ul class="dati"><li>${giocatoriTesto(g)}</li>${ready ? `<li>${durataTesto(g, true)}</li><li>${DIFFICOLTA[g.difficolta].name}</li><li>${MAZZI[g.mazzo]}</li>` : ''}</ul>
     </div>
-    ${modi}
+    ${azione}
     ${ready ? `<div class="scheda-dettagli">
       <section aria-labelledby="come-si-gioca"><h2 id="come-si-gioca">Come si gioca</h2>${passiHTML(id)}
-        <a class="btn secondario" href="#/gioco/${g.id}/regole" data-nav>Regole complete</a></section>
+        <a class="btn secondario" href="#/gioco/${g.id}/regole" data-nav>${ICON.regole}Regole complete</a></section>
       <section aria-labelledby="regole-partita"><h2 id="regole-partita">Regole della partita</h2>
-        <p>Si gioca con le regole più diffuse. Il capotavola può cambiarle nel salotto, prima del via.</p>
-        ${base.length ? `<ul class="elenco">${base.map(([k, o]) => `<li>${esc(optLabel(o, k))}: ${esc(optName(o, o.default))}</li>`).join('')}</ul>` : ''}</section>
+        <p>Si gioca con le regole più diffuse. Il capotavola può cambiarle al tavolo, prima del via.</p>
+        ${base.length ? `<ul class="elenco">${base.map(([k, o]) => `<li>${esc(optLabel(o, k))} ${esc(optName(o, o.default))}</li>`).join('')}</ul>` : ''}</section>
       <section aria-labelledby="il-mazzo"><h2 id="il-mazzo">Il mazzo</h2>
         <p>${g.mazzo === 'francese2' ? 'Si gioca con due mazzi francesi e quattro jolly.' : g.mazzo === 'napoletano' ? 'Le carte si vedono con il mazzo che hai scelto in «Il tuo mazzo».' : g.mazzo === 'numeri' ? 'Si gioca con i 90 numeri e le cartelle: niente carte.' : 'Due mazzi uguali di 40 figure disegnate per Tavolata.'}</p>
         ${g.mazzo === 'napoletano' ? '<a class="btn testo" href="#/mazzo" data-nav>Il tuo mazzo</a>' : ''}</section>
@@ -189,29 +198,32 @@ export const LIVELLI = [
 const COPPIE = new Set(['briscola', 'scopa', 'scopone', 'tressette', 'burraco']);
 /** La scelta ricordata per questo gioco (tavolata.computer.<id>), controllata contro catalogo e regole. */
 export function sceltaComputer(id){
-  const g = gameInfo(id), saved = ricordo.json(`tavolata.computer.${id}`, {}) || {};
+  const g = gameInfo(id);
+  if (!g?.computer) return null;
+  const saved = ricordo.json(`tavolata.computer.${id}`, {}) || {};
   return {
     id,
     posti: g.computer.scelte.includes(saved.posti) ? saved.posti : g.computer.posti,
     livello: LIVELLI.some((l) => l.id === saved.livello) ? saved.livello : 'normale',
     opzioni: opzioniValide(GAMES[id]?.rules, saved.opzioni),
     aperte: false,
+    nome: false,   // «Cambia» accanto al nome: si riscrive
   };
 }
 export const ricordaComputer = (s) => ricordo.set(`tavolata.computer.${s.id}`, JSON.stringify({ posti: s.posti, livello: s.livello, opzioni: s.opzioni }));
 const pill = (act, val, on, text) => `<button type="button" class="pillola" role="radio" aria-checked="${on}" data-act="${act}" data-val="${val}">${text}</button>`;
 
-function menuComputer(id, prep){
+/** Riquadro «contro il computer» (08 S9): posti, livello, regole, nome solo se manca («Giochi come Sara · Cambia»),
+ *  «Inizia». Sta nella scheda in modo computer e nella rotta #/gioco/<id>/computer. */
+function boxComputer(id, prep){
   const g = gameInfo(id), rules = GAMES[id]?.rules;
-  if (!g.computer) return `<div class="pagina computer" data-famiglia="${tintaDi(g)}">${testa(`${g.name} contro il computer`, `#/gioco/${id}`)}
-    <main class="contenuto stretto"><div class="pannello"><p>Qui il computer non gioca: servono almeno ${minimo(id)} persone.</p><a class="btn" href="#/gioco/${id}" data-nav>Torna a ${g.name}</a></div></main></div>`;
   const coppia = (n) => n === 4 && COPPIE.has(id);
   const nome = savedName();
   const liv = LIVELLI.find((l) => l.id === prep.livello);
-  return `<div class="pagina computer" data-famiglia="${tintaDi(g)}">${testa(`${g.name} contro il computer`, `#/gioco/${id}`)}
-  <main class="contenuto stretto"><form class="pannello prepara-computer" data-form="computer" novalidate>
-    <h2 id="cp-posti">Quanti giocatori?</h2>
-    <div class="pillole" role="radiogroup" aria-labelledby="cp-posti">${g.computer.scelte.map((n) => pill('posti', n, n === prep.posti, coppia(n) ? '4 in coppia' : String(n))).join('')}</div>
+  const scelte = g.computer.scelte.length > 1 ? `<h2 id="cp-posti">Quanti giocatori?</h2>
+    <div class="pillole" role="radiogroup" aria-labelledby="cp-posti">${g.computer.scelte.map((n) => pill('posti', n, n === prep.posti, coppia(n) ? '4 in coppia' : String(n))).join('')}</div>` : '<h2 id="cp-posti">Giocatori</h2>';
+  return `<form class="prepara-computer" data-form="computer" novalidate>
+    ${scelte}
     <p class="frase-posti">${coppia(prep.posti) ? 'In coppia: il tuo compagno è un computer.' : `Tu e ${prep.posti - 1} computer.`}</p>
     <h2 id="cp-livello">Quanto è bravo?</h2>
     <div class="pillole" role="radiogroup" aria-labelledby="cp-livello">${LIVELLI.map((l) => pill('livello', l.id, l.id === prep.livello, l.name)).join('')}</div>
@@ -219,10 +231,10 @@ function menuComputer(id, prep){
     <div class="regole-riga"><p>Regole: <b>${esc(riassuntoRegole(rules, prep.opzioni))}</b></p>
       <button type="button" class="btn testo" data-act="regole-computer" aria-expanded="${prep.aperte}">${prep.aperte ? 'Chiudi' : 'Cambia'}</button></div>
     ${prep.aperte ? opzioniHTML(rules, prep.opzioni, { seats: prep.posti }) : ''}
-    ${nome ? `<p class="nota">Giochi come <b>${esc(nome)}</b>.</p>` : '<label class="campo"><span>Come ti chiami?</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome"></label>'}
+    ${nome && !prep.nome ? `<p class="chi-sei">Giochi come <b>${esc(nome)}</b> · <button type="button" class="btn testo" data-act="nome-computer">Cambia</button></p>`
+    : `<label class="campo"><span>Come ti chiami?</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(nome || '')}"></label>`}
     <button class="btn grande" type="submit">Inizia</button>
-    <p class="errore" role="alert" hidden></p>
-  </form></main></div>`;
+  </form>`;
 }
 
 function menuEntra(){
@@ -267,8 +279,8 @@ function menuCome(){
 /** Rotta del menu ({ view, cat, id }) → { key, html } da disegnare. oggi: la data (le prove la fissano); prep: contro il computer. */
 export function menuScreen(r, { oggi = new Date(), prep = null } = {}){
   const v = r.view;
-  const html = v === 'modo' ? menuModo(r.modo, oggi) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
-    : v === 'computer' ? menuComputer(r.id, prep || sceltaComputer(r.id)) : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
+  const html = v === 'modo' ? menuModo(r.modo, oggi) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id, { prep }) : v === 'regole' ? menuRegole(r.id)
+    : v === 'computer' ? menuGioco(r.id, { prep, forza: true }) : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
       : v === 'come' ? menuCome() : menuInizio(oggi);
   return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || r.modo || ''}`, html };
 }

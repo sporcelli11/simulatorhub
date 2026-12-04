@@ -111,17 +111,21 @@ body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
 .dati { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-2); padding: 0; }
 .dati li { padding: .125rem var(--sp-3); border-radius: var(--r-1); background: var(--superficie-bassa); font: var(--peso-forte) var(--fs-2)/1.6 var(--font-testi); }
 .modi-pannello h2 { font-size: var(--fs-5); }
-.modi { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-4); }
-.modo { display: grid; grid-template-columns: auto 1fr; column-gap: var(--sp-3); row-gap: var(--sp-1); align-items: center; padding: var(--sp-3) var(--sp-4); min-height: 4.5rem;
-  border-radius: var(--r-2); border: var(--bordo-2) solid var(--linea-forte); background: var(--superficie); color: var(--testo); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
-  transition: transform var(--dur-1) ease; touch-action: manipulation; }
-.modo .ico { grid-row: 1 / 4; width: 2rem; height: 2rem; color: var(--marca); }
-.modo b { font: var(--peso-display) var(--fs-4)/1.15 var(--font-titoli); }
-.modo span, .modo small { grid-column: 2; font-size: var(--fs-2); color: var(--testo-2); line-height: 1.35; }
-.modo.primario { background: var(--marca); color: var(--su-marca); border-color: var(--marca); box-shadow: var(--ombra-appoggio); }
-.modo.primario .ico, .modo.primario span, .modo.primario small { color: var(--su-marca); }
-.modo:active { transform: translateY(.125rem); box-shadow: none; }
-.modo-nota { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2); background: var(--superficie-bassa); color: var(--testo); }
+/* un'azione sola secondo il modo (08 S8): il modo in una riga con «Cambia modo», poi il pulsante */
+.modo-attivo { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.modo-attivo .ico { width: 1.75rem; height: 1.75rem; color: var(--marca); flex: none; }
+.modo-attivo span { flex: 1 1 auto; }
+.modi-pannello .nota { margin: var(--sp-3) 0 0; }
+.modo-nota { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2); background: var(--superficie-bassa); color: var(--testo); }
+/* «Giochi come Sara · Cambia» (S9, S16) */
+.chi-sei { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-1); margin: 0; }
+/* i tre modi nel foglio della scheda senza modo: le stesse carte dell'Inizio, come pulsanti */
+button.modo-scelta { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.foglio-modi .modi-scelta { grid-template-columns: 1fr; }
+.foglio-modi .modo-scelta { grid-template-columns: auto 1fr; min-height: 4.75rem; padding: var(--sp-3) var(--sp-4); }
+.foglio-modi .modo-scelta .ico { grid-row: 1 / 3; width: 2.25rem; height: 2.25rem; }
+.foglio-modi .modo-scelta span { grid-column: 2; }
+.foglio-modi .modo-nota { margin: 0; }
 .modi-pannello .btn.secondario { width: 100%; }
 .modi-pannello .errore { margin: var(--sp-3) 0 0; }
 .scheda-dettagli { display: grid; gap: var(--sp-5); }

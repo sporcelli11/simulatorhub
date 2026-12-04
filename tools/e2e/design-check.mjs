@@ -1,7 +1,9 @@
 // Controllo del design delle pagine dell'hub (criterio A-8, docs/gaming-hub/redesign/00-direzione-creativa.md §10):
 // contrasto, misure del testo, bersagli da toccare, trabocco orizzontale e testi sovrapposti, con lib/misure.mjs.
-// Pagine: inizio, categoria, scheda, regole, contro il computer, entra, nome (chi apre e chi entra), salotto
-// (capotavola e ospite) con i fogli sopra (menu «⋯», regole, conferma dell'uscita), mazzo, come funziona e TV in attesa; a 360×640, 412×915, 1366×768 e 1920×1080; con l'orologio
+// Pagine: inizio, catalogo del modo (TV e computer), categoria, scheda (senza modo, con il foglio dei modi; in modo
+// computer con il riquadro), regole, contro il computer, entra, nome (chi apre e chi entra), salotto (capotavola e
+// ospite) con i fogli sopra (menu «⋯», regole, conferma dell'uscita, nome), mazzo, come funziona e TV in attesa;
+// a 360×640, 412×915, 1366×768 e 1920×1080; con l'orologio
 // al 04/12/2026 (feste) e al 15/06/2026. La TV in attesa si misura con le soglie della TV (testo ≥ 24 px, niente
 // bersagli) a 1920×1080, con quelle del telefono a 1366×768 (il computer che fa da tavolo, visto da vicino); a misure
 // di telefono la pagina della TV non si apre.
@@ -19,8 +21,9 @@ await mkdir(OUT, { recursive: true });
 
 const MISURE = [[360, 640], [412, 915], [1366, 768], [1920, 1080]];
 const STAGIONI = { feste: '2026-12-04T10:00:00', estate: '2026-06-15T10:00:00' };
-const MENU = { inizio: '/', categoria: '/giochi/classici', natale: '/giochi/natale', scheda: '/gioco/briscola', regole: '/gioco/burraco/regole',
-  computer: '/gioco/scopone/computer', entra: '/entra', mazzo: '/mazzo', come: '/come' };
+// pagina: rotta, oppure [rotta, modo ricordato in tavolata.modo]
+const MENU = { inizio: '/', 'modo-tv': ['/modo/tv', 'tv'], 'modo-pc': ['/modo/computer', 'computer'], categoria: '/giochi/classici', natale: '/giochi/natale',
+  scheda: '/gioco/briscola', 'scheda-pc': ['/gioco/scopa', 'computer'], regole: '/gioco/burraco/regole', computer: '/gioco/scopone/computer', entra: '/entra', mazzo: '/mazzo', come: '/come' };
 const wanted = new Set(process.argv.slice(2));
 const vuoi = (p) => !wanted.size || wanted.has(p);
 
@@ -29,9 +32,10 @@ const browser = await pw.chromium.launch();
 const esito = [];
 let totale = 0;
 
-async function contesto(w, h, quando){
+async function contesto(w, h, quando, modo = null){
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800, isMobile: w < 800 });
   await ctx.clock.setFixedTime(new Date(quando));
+  if (modo) await ctx.addInitScript((m) => localStorage.setItem('tavolata.modo', m), modo);
   return ctx;
 }
 async function misura(p, pagina, w, h, stagione, schermo = 'telefono', opts = {}){
@@ -49,21 +53,28 @@ try {
   for (const [stagione, quando] of Object.entries(STAGIONI)){
     for (const [w, h] of MISURE){
       // pagine del menu
-      for (const [pagina, rotta] of Object.entries(MENU)){
-        if (!vuoi(pagina)) continue;
-        const ctx = await contesto(w, h, quando);
+      for (const [pagina, voce] of Object.entries(MENU)){
+        if (!vuoi(pagina) && !(pagina === 'scheda' && vuoi('fogli'))) continue;
+        const [rotta, modo] = Array.isArray(voce) ? voce : [voce, null];
+        const ctx = await contesto(w, h, quando, modo);
         try {
           const p = await ctx.newPage();
           await p.goto(`${srv.url}/#${rotta}`); await p.waitForSelector('.pagina');
-          await misura(p, pagina, w, h, stagione);
+          if (vuoi(pagina)) await misura(p, pagina, w, h, stagione);
+          if (pagina === 'scheda' && vuoi('fogli')){
+            // scheda aperta da un link, senza modo: «Gioca» apre il foglio dei tre modi (08 S8)
+            await p.click('[data-act="scegli-modo"]'); await p.waitForSelector('#foglio-modi[open]');
+            await misura(p, 'foglio-modi', w, h, stagione, 'telefono', { sovrapposizioni: false });
+          }
         } finally { await ctx.close(); }
       }
       // al tavolo: nome di chi apre, salotto del capotavola, nome di chi entra, salotto dell'ospite, TV in attesa
       if (!['nome', 'salotto', 'fogli', 'ospite', 'tv'].some(vuoi)) continue;
-      const cAnna = await contesto(w, h, quando), cBruno = await contesto(w, h, quando);
+      const cAnna = await contesto(w, h, quando, 'tv'), cBruno = await contesto(w, h, quando);
       try {
         const anna = await cAnna.newPage();
-        await anna.goto(`${srv.url}/#/gioco/scopa`); await anna.click('[data-act="gioca-tv"]');
+        // con la TV il tocco sul gioco del catalogo apre subito il tavolo (08 S8)
+        await anna.goto(`${srv.url}/#/modo/tv`); await anna.click('[data-apri="scopa"]');
         await anna.waitForSelector('[data-form="nome"]');
         if (vuoi('nome')) await misura(anna, 'nome-apre', w, h, stagione);
         await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
@@ -83,6 +94,9 @@ try {
           await misura(anna, 'menu-tavolo', w, h, stagione, 'telefono', { sovrapposizioni: false });
           await anna.click('#menu-tavolo [data-act="regole"]'); await anna.waitForSelector('#foglio-regole[open]');
           await misura(anna, 'foglio-regole', w, h, stagione, 'telefono', { sovrapposizioni: false });
+          await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+          await anna.click('.salotto .membri [data-act="cambia-nome"]'); await anna.waitForSelector('#foglio-nome[open]');
+          await misura(anna, 'foglio-nome', w, h, stagione, 'telefono', { sovrapposizioni: false });
           await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
           await anna.click('.salotto-testa [data-act="esci"]'); await anna.waitForSelector('#conferma[open]');
           await misura(anna, 'conferma-esci', w, h, stagione, 'telefono', { sovrapposizioni: false });

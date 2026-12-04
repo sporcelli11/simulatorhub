@@ -33,12 +33,12 @@ import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { connectTable, createTableOnline, savedName, saveName } from './net.js';
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
-import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi } from './menu.js';
+import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
 import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML } from './partita.js';
 import { tvScreen } from './tv.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -55,6 +55,10 @@ let sel = null;             // carta scelta sul telefono
 let link = 'ok', lastError = '', intent = null, screenKey = '', tvHint = false;
 let prep = null;            // preparazione «contro il computer» della pagina aperta
 let leaving = null;         // codice del tavolo che si sta lasciando (aspetta la conferma del server)
+let leavingTo = '#/';       // dove si va dopo averlo lasciato (il catalogo, se il tavolo era vuoto: 08 S8)
+let aperto = null;          // codice del tavolo di questa pagina (per chiudere il tavolo vuoto quando si torna indietro)
+let nomeRifiutato = false;  // il saluto con il nome ricordato non è passato (tavolo pieno…): si chiede il nome
+let aprendo = false;        // un tavolo si sta aprendo (niente doppio tocco)
 let helloKey = null;        // fase del tavolo in cui ci si è già presentati (chi arriva tardi si ripresenta da solo)
 let lastPhase = null;
 
@@ -94,9 +98,11 @@ initCast({ refresh, route });
 
 // ---------- menu ----------
 function renderMenu(r){ const { key, html } = menuScreen(r, { prep }); paint(key, html); }
-/** Apre un tavolo nuovo e ci entra. extra: { game, modo: 'tv' | 'insieme' | 'solo', opzioni?, solo?: { posti, livello } } */
+/** Apre un tavolo nuovo e ci entra. extra: { game, modo: 'tv' | 'telefoni' | 'computer', opzioni?, solo?: { posti, livello } } */
 async function openTable(extra){
   const box = app.querySelector('.errore');
+  if (aprendo) return;
+  aprendo = true;
   try {
     const code = await createTableOnline();
     intent = extra || null;
@@ -105,9 +111,13 @@ async function openTable(extra){
     ricordaTavolo(code, extra?.game);
     go(`#/t/${code}`);
   } catch (e){
-    if (box){ box.textContent = e.message; box.hidden = false; }
-  }
+    if (box){ box.textContent = e.message; box.hidden = false; } else avviso(e.message);
+  } finally { aprendo = false; }
 }
+/** Il tavolo è vuoto: solo il capotavola (i computer non contano), partita mai iniziata (08 S8). */
+const tavoloVuoto = (st) => !!st?.me?.capo && st.table.phase === 'salotto' && !st.table.played && st.table.members.filter((m) => !m.bot).length === 1;
+/** Il catalogo del modo di questo tavolo (o dell'ultimo scelto), per tornarci da un tavolo vuoto. */
+const catalogo = (code) => { const m = modoDi(memo.get(`tavolata.modo.${code}`))?.id || modoScelto(); return m ? `#/modo/${m}` : '#/'; };
 
 // ---------- tavolo: comune ----------
 function enqueue(st){
@@ -160,6 +170,10 @@ function follow(st){
   enqueue(st);
 }
 function enter(r){
+  // tornare indietro (anche con il tasto del telefono) da un tavolo vuoto lo chiude, senza domande (08 S8)
+  if (conn && aperto && r.page === 'menu' && !leaving && tavoloVuoto(shown)) chiudiVuoto(aperto);
+  aperto = r.page === 'telefono' ? r.code : null;
+  nomeRifiutato = false;
   conn?.close(); conn = null; shown = null; queue = []; clearTimeout(timer); timer = null; sel = null; link = 'ok'; lastError = '';
   helloKey = null; lastPhase = null;
   if (leaving && leaving !== r.code) leaving = null;
@@ -170,7 +184,8 @@ function enter(r){
   if (r.page === 'menu'){
     document.body.dataset.pagina = 'menu';
     if (r.view === 'modo') ricordo.set('tavolata.modo', r.modo);   // l'ultimo modo scelto (08 S4)
-    prep = r.view === 'computer' ? sceltaComputer(r.id) : null;
+    // la preparazione contro il computer: nella rotta /computer e nella scheda in modo computer (08 S9)
+    prep = r.view === 'computer' || (r.view === 'gioco' && modoScelto() === 'computer') ? sceltaComputer(r.id) : null;
     screenKey = '';
     renderMenu(r);
     scrollTo(0, 0);
@@ -184,6 +199,8 @@ function enter(r){
     onError: (e) => {
       // chi arriva tardi riceve «la partita è già iniziata»: la pagina lo dice già, niente avviso
       if (e.code === 'iniziata' && !shown?.me) return;
+      // il nome ricordato non basta (tavolo pieno, nome vuoto): si mostra il modulo del nome con l'errore
+      if (['pieno', 'nome', 'chiave'].includes(e.code) && !shown?.me) nomeRifiutato = true;
       lastError = e.msg || 'Non si può fare adesso.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500);
     },
     onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
@@ -214,6 +231,8 @@ function renderPhone(r, st){
   if (!st.me){
     // chi arriva a partita iniziata (00 §5.3, P4): testo onesto, regole e ritorno all'inizio; si siede da solo dopo
     if (st.table.phase !== 'salotto') return paint(savedName() ? 'iniziata' : 'fermo:iniziata', iniziataHTML(r, st, g, { bars, nome: savedName() }));
+    // con il nome ricordato ci si siede da soli (il saluto parte con il collegamento): niente modulo che lampeggia (S16)
+    if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Ti siedi al tavolo ${r.code} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
     return paint('fermo:nome', nomeHTML(r, st, intent ? gameInfo(intent.game) : g, { bars, apre: !!intent, error: lastError }));
   }
   // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
@@ -231,6 +250,7 @@ const ctxTavolo = () => { const r = route(); return { code: r.code, st: shown, a
 function chiediUscita(){
   const r = route(), st = shown;
   if (r.page !== 'telefono' || !st?.me){ conn?.close(); return go('#/'); }
+  if (tavoloVuoto(st)) return lascia(catalogo(r.code));
   if (st.table.phase === 'partita' && st.me.seat != null){
     return chiediConferma({ titolo: 'Lasci la partita?', testo: `Il tuo posto resta: quando tocca a te gli altri ti aspettano. Rientri con il codice ${r.code} o dalla pagina d’inizio.`,
       si: 'Esci lo stesso', no: 'Resta', onSi: () => go('#/') });
@@ -239,14 +259,19 @@ function chiediUscita(){
   chiediConferma({ titolo: 'Lascia il tavolo', testo: [`Lasci il tavolo ${r.code}? Potrai rientrare con il codice.`, ...(next ? [`Il ruolo di capotavola passa a ${next.name}.`] : [])],
     si: 'Lascia', no: 'Resta', onSi: lascia });
 }
-function lascia(){
+function lascia(dove = '#/'){
   const code = route().code;
-  leaving = code;
+  leaving = code; leavingTo = dove;
   conn?.send({ t: 'esci' });
   forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null);
   setTimeout(() => { if (leaving === code) esciDavvero(); }, 1500);
 }
-function esciDavvero(){ leaving = null; conn?.close(); conn = null; go('#/'); }
+function esciDavvero(){ const dove = leavingTo; leaving = null; leavingTo = '#/'; conn?.close(); conn = null; go(dove); }
+/** Chiude il tavolo vuoto che si sta lasciando con «indietro» del browser: il capotavola se ne va e lo dimentica. */
+function chiudiVuoto(code){
+  conn?.send({ t: 'esci' });
+  forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null);
+}
 
 /** Invita: il sistema di condivisione del telefono, oppure il link copiato. */
 async function condividi(code){
@@ -278,6 +303,12 @@ document.addEventListener('click', (e) => {
   if (ix){ setIndici(ix.dataset.indici); return refresh(); }
   const salta = e.target.closest('[data-salta]');
   if (salta){ document.getElementById(salta.dataset.salta)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  // catalogo con la TV o con i telefoni: il tocco sul gioco apre subito il tavolo (08 S8, R13)
+  const ap = e.target.closest('a[data-apri]');
+  if (ap && route().page === 'menu' && !e.metaKey && !e.ctrlKey && !e.shiftKey && ['tv', 'telefoni'].includes(modoScelto())){
+    e.preventDefault();
+    return openTable({ game: ap.dataset.apri, modo: modoScelto() });
+  }
   const op = e.target.closest('[data-opt]');
   if (op && !op.disabled) return sceltaRegola(op.dataset.opt, JSON.parse(op.dataset.val));
   const a = e.target.closest('[data-act]');
@@ -286,8 +317,19 @@ document.addEventListener('click', (e) => {
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
   if (a.closest('#menu-tavolo') && act !== 'conferma') document.getElementById('menu-tavolo')?.close();
   switch (act){
-    case 'gioca-tv': return openTable({ game: id, modo: 'tv' });
-    case 'gioca-insieme': return openTable({ game: id, modo: 'insieme' });
+    case 'apri-tavolo': return openTable({ game: id, modo: modoScelto() });
+    case 'scegli-modo': return scegliModo(id);
+    case 'modo-gioco': {
+      // dal foglio dei modi della scheda (link diretto, senza modo): si ricorda il modo e si va avanti
+      const m = a.dataset.modo;
+      document.getElementById('foglio-modi')?.close();
+      ricordo.set('tavolata.modo', m);
+      if (m !== 'computer') return openTable({ game: id, modo: m });
+      prep = sceltaComputer(id); renderMenu(r);
+      return app.querySelector('.prepara-computer')?.scrollIntoView({ block: 'nearest' });
+    }
+    case 'nome-computer': if (prep){ prep.nome = true; renderMenu(r); app.querySelector('.prepara-computer input[name="name"]')?.focus(); } return;
+    case 'cambia-nome': return chiediNome(savedName());
     case 'come-tv': return castHelp(r.code);
     case 'cast': return castTo(r.code);
     case 'ferma-tv': return stopCast();
@@ -336,7 +378,7 @@ function sceltaRegola(k, v){
   if (r.page === 'menu' && prep){ prep.opzioni = opzioniValide(GAMES[prep.id]?.rules, { ...prep.opzioni, [k]: v }); return renderMenu(r); }
   if (conn && shown?.me?.capo && shown.table.game) conn.send({ t: 'gioco', game: shown.table.game, options: { ...shown.table.options, [k]: v } });
 }
-app.addEventListener('submit', (e) => {
+document.addEventListener('submit', (e) => {
   const f = e.target.closest('[data-form]'); if (!f) return;
   e.preventDefault();
   const err = (t) => { const box = f.querySelector('.errore'); if (box){ box.textContent = t; box.hidden = false; } };
@@ -354,18 +396,26 @@ app.addEventListener('submit', (e) => {
     conn.hello(name);
     if (shown && !shown.me && shown.table.phase !== 'salotto') render();
   }
+  if (f.dataset.form === 'rinomina'){
+    // «Cambia» il nome (08 S16): al tavolo il server lo aggiorna (ciao con il nome nuovo); fuori, si ricorda e basta
+    const name = f.elements.name.value.trim();
+    if (!name) return err('Scrivi il tuo nome.');
+    f.closest('dialog')?.close();
+    if (conn && route().page === 'telefono') conn.hello(name); else saveName(name);
+    return refresh();
+  }
   if (f.dataset.form === 'computer' && prep){
     const field = f.elements.name;
     if (field){ const name = field.value.trim(); if (!name){ field.focus(); return err('Scrivi il tuo nome: lo vedono i computer al tavolo.'); } saveName(name); }
     ricordaComputer(prep);
     f.querySelector('button[type="submit"]')?.classList.add('carica');
-    return openTable({ game: prep.id, modo: 'solo', opzioni: prep.opzioni, solo: { posti: prep.posti, livello: prep.livello } });
+    return openTable({ game: prep.id, modo: 'computer', opzioni: prep.opzioni, solo: { posti: prep.posti, livello: prep.livello } });
   }
 });
 // nel menu le frecce (anche del telecomando) spostano la scelta, come nel menu di un videogioco
 addEventListener('keydown', (e) => {
   if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.target.matches?.('input, select, textarea') || document.querySelector('dialog[open]')) return;
-  const items = [...app.querySelectorAll('[data-nav], .modo, .mazzo-scelta, .pillola, button.btn')].filter((el) => el.offsetParent);
+  const items = [...app.querySelectorAll('[data-nav], .modo-scelta, .mazzo-scelta, .pillola, button.btn')].filter((el) => el.offsetParent);
   if (!items.length) return;
   const i = items.indexOf(document.activeElement), d = /Down|Right/.test(e.key) ? 1 : -1;
   items[(i < 0 ? (d > 0 ? 0 : items.length - 1) : (i + d + items.length) % items.length)].focus();

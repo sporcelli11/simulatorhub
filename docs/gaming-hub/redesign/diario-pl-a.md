@@ -192,3 +192,37 @@ File: `apps/hub/src/menu.js`, `apps/hub/src/menu.css`, `apps/hub/src/main.js`, `
   contro il computer 9 giochi.
 - Verifiche: `npm test` 464 (463 verdi, 1 «todo»), build ok, screenshot a 360×640 e 1920×1080 dell'Inizio e del
   catalogo del computer. `hub-tavolo` e `hub-giochi` passano ai percorsi nuovi al passo A2-6.
+
+### A2-2 · S8, S9, S16: dal catalogo dritti al tavolo, scheda con un'azione sola, nome una volta
+
+File: `apps/hub/src/main.js`, `apps/hub/src/menu.js`, `apps/hub/src/menu-tavolo.js`, `apps/hub/src/menu.css`,
+`apps/hub/src/salotto.js`, `test/hub/catalogo.test.mjs`, `tools/e2e/design-check.mjs`, questo diario.
+
+- S8 (R13): con la TV e con i telefoni il tocco sul gioco del catalogo (`a[data-apri]`) apre subito il tavolo con quel
+  gioco; un secondo tocco mentre il tavolo si apre non ne apre un altro. Contro il computer il tocco porta alla scheda.
+- Tavolo vuoto (solo il capotavola, i computer non contano, partita mai iniziata): la freccia lo lascia senza conferma
+  e riporta al catalogo del modo (`#/modo/<modo>`); anche l'«indietro» del browser o del telefono lascia il tavolo
+  (manda `esci` e lo dimentica, niente «Torna al tavolo» per un tavolo vuoto).
+- Scheda `#/gioco/<id>`: niente «Come giocate?» e niente riga della difficoltà (R7, resta l'etichetta). Un solo
+  pulsante grande secondo `tavolata.modo`: con la TV e con i telefoni «Apri il tavolo» (con il modo e «Cambia modo»);
+  contro il computer il riquadro di S9; senza modo (link diretto, `#/giochi`) «Gioca», che apre il foglio dei tre modi
+  (`#foglio-modi`): «Da solo» mostra il riquadro nella scheda, gli altri aprono il tavolo. Per Tombola e Mercante
+  contro il computer: «Qui il computer non gioca…» e «Gioca con altre persone».
+- S9: il riquadro del computer (posti, livello, «Regole: classiche · Cambia», «Inizia») sta nella scheda;
+  `#/gioco/<id>/computer` mostra lo stesso riquadro (resta per i link). Il vecchio `menuComputer` non c'è più.
+- S16 (R9): con il nome ricordato il riquadro dice «Giochi come Sara · Cambia» senza campo; al tavolo, chi ha il nome
+  ricordato non vede più il modulo del nome nemmeno per un istante («Ti siedi al tavolo ABCDE come Pino…»); se il
+  saluto non passa (tavolo pieno) torna il modulo con l'errore. «Cambia» accanto al proprio nome nell'elenco dei
+  seduti apre il foglio del nome (`#foglio-nome`): il server lo aggiorna con `ciao` (PL-C); a partita iniziata
+  «Entrerai come Pino · Cambia».
+- Modi del tavolo ora `tv | telefoni | computer` (`tavolata.modo.<CODICE>`); il passo della TV del salotto c'è solo
+  con la TV o senza modo (chi diventa capotavola entrando con il codice). Il resto del salotto è A2-3.
+- `design-check`: catalogo del modo (TV, computer), scheda in modo computer, foglio dei modi e foglio del nome; chi
+  apre il tavolo parte dal catalogo con la TV.
+- Verifiche: `npm test` 467 (466 verdi, 1 «todo»); build ok; `design-check` 172 pagine e fogli senza problemi;
+  prova nel browser (script di lavoro, non nel repository) dei percorsi: TV senza nome → tavolo, rinomina, indietro
+  dal tavolo vuoto in 69 ms senza conferma; con il nome ricordato nessun modulo del nome (capotavola e ospite);
+  «indietro» del browser lascia il tavolo vuoto (chi entra dopo è capotavola); computer: modo, gioco, «Inizia» e si
+  gioca (3 tocchi dall'Inizio); foglio dei modi da un link; Tombola senza «Da solo»; modo telefoni senza passo TV.
+- Non verificato: telefoni veri e TV (L2); iPhone («DA VERIFICARE SU IPHONE»). `hub-tavolo`, `hub-giochi` e
+  `hub-trasmissione` partono ancora dai percorsi vecchi: si aggiornano al passo A2-6.

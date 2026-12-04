@@ -20,7 +20,7 @@ export function qrSvg(text){
 }
 const ruolo = (m, st) => (m.capo ? 'capotavola' : m.bot ? `computer${m.bot !== 'normale' ? ` · ${m.bot}` : ''}` : m.on ? '' : 'non collegato');
 export const memberList = (st) => st.table.members.map((m, i) => `<li class="riga ${m.on ? '' : 'via'}" data-k="m${m.id}"><span class="pallino avatar g${(i % 8) + 1}" aria-hidden="true">${esc(m.name[0] || '?').toUpperCase()}</span><span class="riga-nome">${esc(m.name)}${m.id === st.me?.id ? ' (tu)' : ''}</span>
-  <small class="ruolo">${ruolo(m, st)}</small>${m.bot && st.me?.capo && st.table.phase === 'salotto' ? `<button class="btn testo" type="button" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${esc(m.name)}">Togli</button>` : ''}</li>`).join('');
+  <small class="ruolo">${ruolo(m, st)}</small>${m.id === st.me?.id ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>' : ''}${m.bot && st.me?.capo && st.table.phase === 'salotto' ? `<button class="btn testo" type="button" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${esc(m.name)}">Togli</button>` : ''}</li>`).join('');
 
 /** Chi diventa capotavola se l'attuale lascia: il primo umano dopo di lui. */
 export const altroCapo = (st) => st.table.members.find((m) => !m.bot && !m.capo) || null;
@@ -68,14 +68,15 @@ function cambiaGioco(g, n){
     <h3>Classici</h3><div class="scelta-gioco">${cl.map(riga).join('')}</div><h3>Giochi di Natale</h3><div class="scelta-gioco">${na.map(riga).join('')}</div></details>`;
 }
 
-/** Il salotto sul telefono. bars: avvisi già pronti; invite: il pulsante TV chiama l'attenzione; modo: tv · insieme · solo. */
+/** Il salotto sul telefono. bars: avvisi già pronti; invite: il pulsante TV chiama l'attenzione; modo: tv · telefoni · computer
+ *  (08 §3; senza modo, per chi è diventato capotavola entrando con il codice, come con la TV). */
 export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null } = {}){
   const capo = st.me.capo;
   const rules = g ? GAMES[g.id].rules : null;
   const n = st.table.members.length;
   const ok = rules && seatsAllowed(rules, n);
   const air = onAir(r.code);
-  const conTv = modo !== 'insieme';
+  const conTv = modo !== 'telefoni' && modo !== 'computer';
   const nomeCapo = st.table.members.find((m) => m.capo)?.name || 'Il capotavola';
   const riass = rules ? riassuntoRegole(rules, st.table.options) : '';
   const seduti = `<h3>Al tavolo (${n})</h3><ul class="membri">${memberList(st)}</ul>`;
@@ -135,7 +136,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '' } = {}){
     <header class="salotto-testa"><a class="btn icona" href="#/" aria-label="Torna all'inizio">${ICON.indietro}</a><p class="salotto-codice">Tavolo <b>${r.code}</b></p></header>
     <div class="centro-modulo"><h1>Partita in corso</h1>
       <p>Al tavolo ${r.code} si gioca${g ? ` a ${g.name}` : ''}. Ti siedi appena finisce questa partita: lascia aperta questa pagina.</p>
-      ${nome ? `<p class="nota">Entrerai come <b>${esc(nome)}</b>.</p>` : `<form class="modulo-nome" data-form="nome" novalidate><label class="campo"><span>Intanto scrivi il tuo nome</span>
+      ${nome ? `<p class="nota chi-sei">Entrerai come <b>${esc(nome)}</b> · <button class="btn testo" type="button" data-act="cambia-nome">Cambia</button></p>` : `<form class="modulo-nome" data-form="nome" novalidate><label class="campo"><span>Intanto scrivi il tuo nome</span>
         <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" required></label><button class="btn" type="submit">Aspetto qui</button><p class="errore" role="alert" hidden></p></form>`}
       ${g ? `<button class="btn secondario" type="button" data-act="regole">${ICON.regole}Regole di ${g.name}</button>` : ''}
       <a class="btn testo" href="#/">Torna all’inizio</a></div></div>`;
