@@ -88,7 +88,7 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
 |---|---|---|---|
 | **Cloudflare** | Worker, Durable Object, Hyperdrive, R2 (backup), Email Service, Turnstile, Workers Logs | tutto ciò che passa dal sito; le email con i codici; per Turnstile i segnali del browser | rete mondiale; R2 con giurisdizione UE; Durable Object non vincolati (§6) |
 | **Neon** | database PostgreSQL | tutte le tabelle | Francoforte (UE) |
-| **GitHub** (Microsoft) | CI e flusso notturno: backup e pulizia girano su una macchina di GitHub | durante il backup il dump **in chiaro** sta per pochi secondi sul disco della macchina di GitHub, poi si cifra e si cancella; la pulizia manda solo comandi SQL | macchine di GitHub (regione non scelta da noi: §6) |
+| **GitHub** (Microsoft) | CI e flusso notturno: backup e pulizia girano su una macchina di GitHub | durante il backup il dump passa **in memoria** dalla macchina di GitHub e si cifra mentre passa: in chiaro non tocca il disco; la pulizia manda solo comandi SQL | macchine di GitHub (regione non scelta da noi) |
 | **Google**, **Apple** | accesso, solo per chi lo sceglie | identificativo, email, nome | loro (sono titolari autonomi del loro accesso) |
 | **Have I Been Pwned** | controllo delle password compromesse | solo i primi 5 caratteri dell'impronta SHA-1 della password (k-anonimità): non è un dato personale | |
 
@@ -102,9 +102,9 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
 - **DPA** da firmare o accettare: Cloudflare, Neon, GitHub; Google e Apple secondo le loro condizioni per gli
   sviluppatori.
 - **Registro dei trattamenti** (art. 30): da scrivere con questa tabella.
-- **Backup su GitHub**: il dump in chiaro passa per pochi secondi da una macchina di GitHub, fuori dal nostro
-  controllo sulla regione. Alternative se il legale lo chiede: una macchina nostra in UE (runner self-hosted), oppure
-  un dump cifrato già alla fonte. Da decidere prima di accendere il backup.
+- **Backup su GitHub** (risolto il 04/12/2026): il dump va da `pg_dump` ad age in un flusso e in chiaro non tocca il
+  disco della macchina di GitHub; passa solo dalla sua memoria mentre si cifra. GitHub resta fra i fornitori (§5,
+  DPA). Se il legale volesse che neanche la memoria sia fuori dall'UE: una macchina nostra in UE (runner self-hosted).
 - **Durable Object in UE**: oggi i tavoli si creano dove Cloudflare decide; si possono vincolare all'UE (giurisdizione
   `eu`), ma vale per i tavoli nuovi e va provato con il gioco (latenza fuori dall'Europa). Da decidere con il
   coordinatore.

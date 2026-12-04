@@ -95,8 +95,8 @@ Dettagli in `06-ambienti-e-rilascio.md` §7.2.
   `MIGRATION_DATABASE_URL` (collegamento diretto del proprietario), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
   Variabili del repository: `BACKUP_CHIAVE_PUBBLICA` (la riga «public key: age1…»), `R2_ACCOUNT_ID`, `R2_BUCKET`,
   `R2_GIURISDIZIONE=eu`.
-- ☐ Prima decidere con il legale dove gira il backup (07 §6: oggi su una macchina di GitHub). Poi accendere:
-  `PULIZIA_ATTIVA=si` e `BACKUP_ATTIVO=si`. **La pulizia va accesa prima degli account** (l'email di conferma promette
+- ☐ Accendere: `PULIZIA_ATTIVA=si` e `BACKUP_ATTIVO=si` (il backup gira su una macchina di GitHub: il dump passa
+  solo dalla sua memoria, già cifrato prima di toccare il disco; GitHub va nei DPA, §7). **La pulizia va accesa prima degli account** (l'email di conferma promette
   che un account non confermato sparisce dopo un giorno).
 - ☐ **Prima prova**: Actions → Database → Run workflow. Nel registro: `backup: r2://… · N tabelle · … byte` e
   `cancellati: …`; nel bucket il file.

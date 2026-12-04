@@ -135,8 +135,11 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
   `tools/db/controlla-hyperdrive.mjs` sulla configurazione vera (`06-ambienti-e-rilascio.md` §5).
 - Un client Postgres per richiesta, chiuso alla fine; nessun pool globale nel Worker.
 - Backup ogni giorno **cifrato** con age verso una chiave pubblica: la chiave privata non sta né su GitHub né su
-  Cloudflare, quindi chi ruba un segreto della CI o del bucket R2 non legge i backup. Il ripristino va sempre in un
-  database nuovo e vuoto (`06-ambienti-e-rilascio.md` §7).
+  Cloudflare, quindi chi ruba un segreto della CI o del bucket R2 non legge i backup. Il dump va da `pg_dump` ad age
+  in un flusso: in chiaro **non tocca il disco** della macchina che fa il backup (prova in
+  `test/db/backup.db-test.mjs`: un age finto guarda la cartella temporanea a flusso finito e non ci trova file
+  `PGDMP`; con lo script di prima la prova fallisce). Il ripristino va sempre in un database nuovo e vuoto
+  (`06-ambienti-e-rilascio.md` §7).
 - **Cancellazioni e backup** (diritto alla cancellazione): un account cancellato può restare nei backup finché
   scadono (30 giorni), ma non torna in uso. Alla cancellazione resta in `deletion_log` solo l'impronta HMAC-SHA-256
   dell'id, con una chiave che non sta nel database (`CANCELLAZIONI_CHIAVE`, segreto del Worker), e la data; dopo un
@@ -223,8 +226,7 @@ può alleggerire.
   confermato e cancellato dal Worker; la riga in `deletion_log` è uguale a quella calcolata in Node con la stessa
   chiave). Il ripristino è provato in locale con Postgres 16; non su Neon.
 
-- Trovati rileggendo per D7, da decidere (dettagli in `07-dati-personali.md` §6): il backup della notte fa il dump **in
-  chiaro** per pochi secondi su una macchina di GitHub prima di cifrarlo; i Durable Object dei tavoli (con id
+- Trovati rileggendo per D7, da decidere (dettagli in `07-dati-personali.md` §6): i Durable Object dei tavoli (con id
   dell'utente e impronta della sessione) non sono vincolati all'UE; Workers Logs aggiunge da sé i dati delle richieste
   (da controllare). Password: minimo 8 caratteri (scelta del coordinatore) contro i 15 della revisione 4 del NIST per
   una password come unico fattore (`02-scelte.md` §2.5).

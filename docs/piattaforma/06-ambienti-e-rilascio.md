@@ -143,10 +143,14 @@ Due livelli:
 
 `.github/workflows/database.yml`, alle 02:17 UTC (e a mano con «Run workflow»):
 
-1. **backup** (`tools/db/backup.sh`): `pg_dump` in formato «custom» → controllo che `pg_restore --list` legga il file
-   e che ci siano i dati delle tabelle principali → cifratura con **age** verso la chiave pubblica → R2
-   (`giornalieri/tavolata-AAAAMMGGTHHMMSSZ.dump.age`) → controllo della dimensione arrivata. Nel registro solo nome,
-   numero di tabelle, byte e impronta SHA-256: mai il collegamento.
+1. **backup** (`tools/db/backup.sh`): `pg_dump` in formato «custom» **in un flusso** direttamente nella cifratura con
+   **age** verso la chiave pubblica: il dump in chiaro **non tocca mai il disco** della macchina di GitHub (passa in
+   memoria). Sullo stesso flusso (`tee` e una fifo) `pg_restore --list` legge l'indice, che nel formato custom sta
+   all'inizio anche quando l'uscita non è un file, e controlla che ci siano i dati delle tabelle principali. Poi R2
+   (`giornalieri/tavolata-AAAAMMGGTHHMMSSZ.dump.age`) e controllo della dimensione arrivata. Nel registro solo nome,
+   numero di tabelle, byte e impronta SHA-256: mai il collegamento. Un dump scritto in un flusso non ha nell'indice le
+   posizioni dei dati: `pg_restore` li trova leggendo il file in ordine (provato: stesso SQL di un dump scritto su
+   file, a parte la riga `\restrict` che cambia a ogni lettura).
 2. **pulizia** (`npm run db:pulizia`): account non confermati dopo 1 giorno, senza consensi dopo 7, sessioni e codici
    scaduti, tentativi di accesso dopo 1 giorno, eventi di sicurezza dopo 90 giorni, registro delle cancellazioni dopo
    35 giorni. Gira anche se il backup non è

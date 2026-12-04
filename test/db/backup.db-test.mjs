@@ -2,13 +2,13 @@
 // chiave pubblica, ripristino in un database nuovo con il registro delle cancellazioni del database in uso (gli account
 // cancellati dopo il backup non tornano), tutte le tabelle uguali riga per riga, permessi dell'app tornati (lettura e
 // scrittura sì, DDL no), rifiuti giusti: database non vuoto, chiave age sbagliata, chiave pubblica non valida, registro
-// mancante, chiave delle cancellazioni mancante o sbagliata. Servono age, pg_dump e pg_restore (PG_BIN se non sono nel
-// PATH) di versione >= a quella del server: se mancano la prova si salta dicendo perché; con BACKUP_PROVA_OBBLIGATORIA=1
-// (la CI) saltarla è un errore.
+// mancante, chiave delle cancellazioni mancante o sbagliata; il dump in chiaro non tocca il disco. Servono age,
+// pg_dump e pg_restore (PG_BIN se non sono nel PATH) di versione >= a quella del server: se mancano la prova si salta
+// dicendo perché; con BACKUP_PROVA_OBBLIGATORIA=1 (la CI) saltarla è un errore.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,8 +87,24 @@ test('backup cifrato e ripristino in un database nuovo: tutto uguale, cancellazi
     assert.notEqual(male.status, 0);
     assert.match(male.stderr, /non è una chiave pubblica age/);
 
-    const b = esegui(join(RADICE, 'tools/db/backup.sh'), [], { BACKUP_DATABASE_URL: db.urlProprietario, BACKUP_CHIAVE_PUBBLICA: pubblica, BACKUP_DESTINAZIONE: 'cartella', BACKUP_CARTELLA: join(cartella, 'uscita') });
+    // il dump in chiaro non tocca il disco: un age finto davanti nel PATH lascia cifrare quello vero e, a flusso finito
+    // (prima che il backup cancelli la sua cartella), cerca nella cartella temporanea file che iniziano con «PGDMP»
+    const finto = join(cartella, 'finto'), temporanea = join(cartella, 'tmp'), visti = join(cartella, 'visti.txt');
+    mkdirSync(finto); mkdirSync(temporanea);
+    const ageVero = esegui('sh', ['-c', 'command -v age']).stdout.trim();
+    writeFileSync(join(finto, 'age'), `#!/usr/bin/env bash
+"${ageVero}" "$@"; s=$?
+find "${temporanea}" -type f | while read -r f; do echo "$f $(head -c 5 "$f")"; done >> "${visti}"
+exit $s
+`);
+    chmodSync(join(finto, 'age'), 0o755);
+    const b = esegui(join(RADICE, 'tools/db/backup.sh'), [], { BACKUP_DATABASE_URL: db.urlProprietario, BACKUP_CHIAVE_PUBBLICA: pubblica, BACKUP_DESTINAZIONE: 'cartella', BACKUP_CARTELLA: join(cartella, 'uscita'),
+      PATH: `${finto}:${process.env.PATH}`, TMPDIR: temporanea });
     assert.equal(b.status, 0, b.stderr);
+    const fileVisti = readFileSync(visti, 'utf8').trim().split('\n');
+    assert.ok(fileVisti.some((r) => /\.dump\.age age-e$/.test(r)), `l'age finto ha guardato mentre cifrava: ${fileVisti}`);
+    assert.deepEqual(fileVisti.filter((r) => r.endsWith(' PGDMP')), [], 'nessun dump in chiaro sul disco durante il backup');
+    assert.deepEqual(readdirSync(temporanea), [], 'la cartella temporanea del backup è cancellata');
     assert.ok(!(b.stdout + b.stderr).includes('prova-tavolata'), 'la password non si stampa');
     const [nome] = readdirSync(join(cartella, 'uscita'));
     assert.match(nome, /^tavolata-\d{8}T\d{6}Z\.dump\.age$/);
