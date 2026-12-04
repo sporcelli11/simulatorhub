@@ -120,3 +120,48 @@ tavolo», B «Sala giochi»); scelta **A «Sul tavolo»**:
 
 Specifica, token, componenti, icone e divisione del lavoro: `docs/gaming-hub/redesign/09-pelle-sul-tavolo.md` (vale
 sopra 05 e 00 §4 dove dicono altro).
+
+
+## G10 · 04/12/2026 · Piattaforma online: PostgreSQL, accessi, nome prima del dominio, account dai 14 anni (decisione dell'utente)
+
+Richiesta: fondamenta solide, sicure e scalabili per portare Tavolata online (database, backend, account e
+autenticazione, sicurezza, ambienti), in parallelo ai giochi e senza rallentarli. Analisi e benchmark con le fonti in
+`docs/piattaforma/` (ramo `infra/fondamenta`, ricerca del 04/12/2026). Mostrate in forma visiva (pagina privata
+«Account e database», con disegni delle schermate nella nuova pelle e le pagine di accesso di sei piattaforme) e
+scelte dall'utente, tutte come proposte:
+
+- **Database: PostgreSQL su Neon (Francoforte)**, raggiunto dal Worker con Cloudflare Hyperdrive (senza cache per
+  sessioni, account e statistiche); PlanetScale Postgres quando il traffico è costante. Lo stato delle partite resta
+  nei Durable Object. D1 scartato per un solo filo di scrittura, 10 GB per database e nessun permesso separato.
+- **Accessi: Google, email (codice di 6 cifre o password con nome utente) e Apple** al lancio; Facebook dopo le
+  prove con persone vere; passkey in seguito. Più modi, un solo account: collegamento automatico solo con email
+  verificata da provider fidati, altrimenti dal profilo (sempre per l'email nascosta di Apple). Autenticazione con
+  la libreria Better Auth nel Worker: dati nel nostro database in UE, nessun costo per utente.
+- **Prima il nome definitivo, poi il dominio**: «Tavolata» resta nome di lavoro; intanto si sviluppa in locale e
+  sullo staging. Il dominio si compra (in Cloudflare) quando il nome è deciso e controllato.
+- **Account dai 14 anni** (consenso digitale, art. 2-quinquies del Codice privacy), casella salvata con data e
+  versione; da ospite si gioca a qualunque età. Da far verificare a un legale prima del lancio.
+- Conseguenze accettate: piano Workers Paid (5 $ al mese) quando si accendono gli account, Apple Developer Program
+  (99 $ l'anno). Gli account restano spenti nel sito pubblicato finché database e chiavi non ci sono.
+- Regola di prodotto aggiornata in `CLAUDE.md`: l'account è facoltativo, l'ospite resta senza dati personali.
+- **Ordine di lavoro** (richiesta dell'utente dello stesso giorno: «prima di integrare tutto su piattaforma online,
+  fammi provare prima un MVP appena finisce ciò a cui stai lavorando»): quando la nuova pelle è finita (P2 e P3),
+  PL-A e PL-B si uniscono, si verificano e si pubblicano sul sito come **MVP da provare**; il ramo
+  `infra/fondamenta` continua a parte e **si unisce solo dopo la prova dell'utente e il suo via**.
+
+
+## G11 · 04/12/2026 · Sulle carte si trascina o si tocca, niente pulsanti (richiesta dell'utente)
+
+Richiesta: «Trattandosi di carte, secondo me devi prevedere che molte delle azioni sulle carte siano di trascinamento
+oppure di touch. Non affidarti a pulsanti che indichino i tocchi che magari possono essere abbastanza scomodi o meno
+usuali.»
+
+- Ogni mossa che riguarda una carta si fa sulla carta: la si trascina dove deve andare (tavolo, carta da prendere,
+  combinazione, pozzo, posto del vicino) oppure la si tocca e si tocca il punto d'arrivo acceso. Spariscono i
+  pulsanti «Gioca», «Prendi», «Cala», «Attacca», «Scarta», «Pesca», «Scambio».
+- Il tocco resta sempre e fa la stessa cosa del trascinamento (telecomando, tastiera, accessibilità); un tocco gioca
+  quando la carta ha una sola mossa valida, come oggi.
+- Restano pulsanti, con icona, solo le scelte che non muovono una carta (ordina, dai le carte, puntate e asta in
+  gettoni, «Sto», accuse).
+- Sostituisce 00 §9 e §11 e 03 §3 e §6 dove escludevano il trascinamento. Specifica, contratto con i giochi e ordine di
+  lavoro (G1 livello dei gesti, G2 giochi a prese, G3 giochi con combinazioni): `docs/gaming-hub/redesign/10-gesti-sulle-carte.md`.
