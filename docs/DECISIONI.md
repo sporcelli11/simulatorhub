@@ -165,3 +165,19 @@ usuali.»
   gettoni, «Sto», accuse).
 - Sostituisce 00 §9 e §11 e 03 §3 e §6 dove escludevano il trascinamento. Specifica, contratto con i giochi e ordine di
   lavoro (G1 livello dei gesti, G2 giochi a prese, G3 giochi con combinazioni): `docs/gaming-hub/redesign/10-gesti-sulle-carte.md`.
+
+
+## G12 · 04/12/2026 · Tavolo e carte leggibili a colpo d'occhio, sul modello dei concorrenti (richiesta dell'utente)
+
+Richiesta: «In parallelo devi migliorare la visione degli elementi di gioco come carte e tavolo che attualmente mi
+sembrano molto casuali e in ordine sparso e poco comprensibili a primo impatto. Studia e implementa le best practices
+dei competitors.»
+
+- In parallelo ai gesti (G11), senza fermarli: prima uno studio delle app di carte italiane e internazionali e dei
+  giochi da TV con il telefono (posti, tavolo, mazzo, scarti, prese, turno, punteggi), con le prove raccolte; poi un
+  **sistema del tavolo** uguale in tutti i giochi (zone fisse, un solo disegno del posto di gioco, centro a caselle,
+  un posto fisso per mazzo e scarti, misure minime), con disegni per famiglia di giochi e un prototipo con le carte
+  vere; infine l'applicazione gioco per gioco, con prove di geometria.
+- Le zone del tavolo coincidono con i punti d'arrivo dei gesti (doc 10).
+- Le immagini dei concorrenti restano fuori dal repository (è pubblico); niente disegni copiati.
+- Specifica: `docs/gaming-hub/redesign/11-tavolo-leggibile.md` (in preparazione).
