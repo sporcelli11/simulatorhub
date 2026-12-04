@@ -81,6 +81,20 @@ export function bersaglioSotto(rects, x, y, margine = MARGINE){
   return dentro ?? vicino;
 }
 
+/**
+ * La parte che si vede del rettangolo r ({ left, top, right, bottom }) dentro tutti i ritagli: i contenitori che non
+ * lasciano vedere fuori (overflow diverso da visible: la tavola che scorre, la mano che scorre) e lo schermo.
+ * → il rettangolo ritagliato, oppure null se non se ne vede niente (un punto d'arrivo scorso fuori: non si accende).
+ */
+export function ritaglia(r, ritagli = []){
+  let { left, top, right, bottom } = r;
+  for (const q of ritagli){
+    left = Math.max(left, q.left); top = Math.max(top, q.top);
+    right = Math.min(right, q.right); bottom = Math.min(bottom, q.bottom);
+  }
+  return right > left && bottom > top ? { left, top, right, bottom } : null;
+}
+
 /** Velocità (px/ms; vy negativa verso l'alto) fra l'ultimo campione e il più vecchio entro finestra ms. campioni: [{ t, x, y }] */
 export function velocita(campioni, finestra = FINESTRA){
   const n = campioni.length;
@@ -158,6 +172,18 @@ export function installaGesti(ctx){
   const carta = (k) => radice.querySelector(`[data-play="${CSS.escape(k)}"]`) || radice.querySelector(`[data-trascina="${CSS.escape(k)}"]`);
   const nellaMano = (k) => !!radice.querySelector(`[data-play="${CSS.escape(k)}"]`);
   const centro = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  /** I ritagli di el: lo schermo e ogni contenitore sopra di lui che taglia quello che esce (overflow non visible). */
+  function ritagliDi(el){
+    const out = [{ left: 0, top: 0, right: innerWidth, bottom: innerHeight }];
+    for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement){
+      const s = getComputedStyle(p);
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') out.push(p.getBoundingClientRect());
+      if (s.position === 'fixed') break;   // sopra un elemento fisso i contenitori che scorrono non lo tagliano più
+    }
+    return out;
+  }
+  /** La parte di el che si vede nello schermo, o null. */
+  const visibile = (el) => ritaglia(el.getBoundingClientRect(), ritagliDi(el));
 
   // ---- punti d'arrivo ----
   function spegni(){
@@ -167,10 +193,11 @@ export function installaGesti(ctx){
   }
   function nascondi(k){ nascoste.add(k); carta(k)?.classList.add('in-volo'); }
   function mostra(k){ nascoste.delete(k); partenza(k, null); carta(k)?.classList.remove('in-volo'); }
-  function accendi(chiavi){
+  /** Accende i punti d'arrivo con queste chiavi. solo(d), se c'è, sceglie quali (durante il trascinamento: quelli che si vedono). */
+  function accendi(chiavi, solo = null){
     const out = [];
     for (const d of radice.querySelectorAll('[data-drop]')){
-      if (!chiavi.includes(d.dataset.drop)) continue;
+      if (!chiavi.includes(d.dataset.drop) || (solo && !solo(d))) continue;
       d.classList.add('acceso');
       if (!d.matches('button, a[href], input, select, textarea') && !d.hasAttribute('tabindex')){ d.tabIndex = 0; d.setAttribute('role', 'button'); resi.add(d); }
       out.push(d);
@@ -179,6 +206,27 @@ export function installaGesti(ctx){
   }
 
   // ---- la carta che segue il dito ----
+  /** Una copia di una sorgente (una carta, il mazzo, un gioco preparato) che non è più un pulsante né una carta del gioco. */
+  function copia(el){
+    const c = el.cloneNode(true);
+    for (const a of ['data-play', 'data-trascina', 'data-act', 'data-card', 'data-drop', 'id', 'aria-disabled', 'aria-pressed']) c.removeAttribute(a);
+    for (const x of c.querySelectorAll('[data-play], [data-trascina], [data-act], [data-card], [data-drop], [id]')){
+      for (const a of ['data-play', 'data-trascina', 'data-act', 'data-card', 'data-drop', 'id']) x.removeAttribute(a);
+    }
+    c.classList.remove('scelta');
+    c.classList.add('gesti-copia');
+    c.tabIndex = -1;
+    return c;
+  }
+  /**
+   * Le misure che la copia, staccata dal suo posto, deve portarsi dietro: una carta è larga quanto la carta (--cw);
+   * un'altra sorgente (il mazzo, un gioco preparato con le sue carte piccole) tiene la --cw e il carattere che aveva lì.
+   */
+  function misureDi(el, w){
+    if (el.classList.contains('carta')) return `--cw:${w}px;`;
+    const s = getComputedStyle(el), cw = s.getPropertyValue('--cw').trim();
+    return `${cw ? `--cw:${cw};` : ''}font-size:${s.fontSize};color:${s.color};`;
+  }
   function voloDi(carte, els, presa, gx, gy){
     const strato = document.createElement('div');
     strato.className = 'gesti-volo'; strato.setAttribute('aria-hidden', 'true');
@@ -187,14 +235,12 @@ export function installaGesti(ctx){
     const base = centro(presa.getBoundingClientRect());
     const copie = els.map((el, i) => {
       const w = el.offsetWidth, h = el.offsetHeight;
-      const c = el.cloneNode(true);
-      for (const a of ['data-play', 'data-trascina', 'data-card', 'data-drop', 'id', 'aria-disabled']) c.removeAttribute(a);
-      c.classList.remove('scelta', 'in-volo', 'acceso', 'sotto');
-      c.tabIndex = -1;
+      const c = copia(el);
+      c.classList.remove('in-volo', 'acceso', 'sotto');
       // una carta sola resta dov'era; più carte si raccolgono a ventaglio attorno a quella presa dal dito
       const v = els.length > 1 ? ventaglio(i, els.length) : { dx: 0, rot: 0 };
       const p = els.length > 1 ? { x: base.x + v.dx * w, y: base.y } : centro(el.getBoundingClientRect());
-      c.style.cssText = `--cw:${w}px;width:${w}px;height:${h}px;left:${p.x - w / 2}px;top:${p.y - h / 2}px;transform:rotate(${v.rot}deg)`;
+      c.style.cssText = `${misureDi(el, w)}width:${w}px;height:${h}px;left:${p.x - w / 2}px;top:${p.y - h / 2}px;transform:rotate(${v.rot}deg)`;
       braccio.append(c);
       return c;
     });
@@ -259,11 +305,18 @@ export function installaGesti(ctx){
     removeEventListener('pointercancel', annulla);
     if (gesto?.raf) cancelAnimationFrame(gesto.raf);
     if (gesto?.fase === 'trascina'){
+      removeEventListener('touchmove', fermaScorrimento, { passive: false });
       try { radice.releasePointerCapture(gesto.id); } catch { /* già rilasciato */ }
       document.documentElement.classList.remove('gesti-in-corso');
     }
     gesto = null;
   }
+  // durante un trascinamento il browser non scorre e non «lancia» niente: se il dito si alza ancora in corsa Chrome fa
+  // partire un lancio (fling) anche dove touch-action non lascia scorrere, e il tocco che ferma un lancio non diventa
+  // un clic: si perdeva il tocco subito dopo (prova di PL-A: un tocco 80-350 ms dopo un trascinamento in diagonale, 12
+  // su 12 persi; con questo, 0 su 96). Il gestore non passivo c'è solo durante il trascinamento: fuori, lo scorrimento
+  // della pagina e della mano non aspetta nessuno.
+  function fermaScorrimento(e){ if (e.cancelable) e.preventDefault(); }
   function campione(e){
     const c = gesto.campioni;
     c.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
@@ -285,15 +338,22 @@ export function installaGesti(ctx){
     const u = ui(); if (!u) return false;
     const carte = gesto.mano ? daTrascinare(gesto.chiave, alzate(u)).filter(nellaMano) : [gesto.chiave];
     if (!carte.includes(gesto.chiave)) carte.push(gesto.chiave);
-    const chiavi = bersagliDi(u, ctx.stato(), carte);
-    if (!chiavi.length) return false;
+    // si accendono e valgono solo i punti d'arrivo che si vedono, ritagliati alla parte visibile (un gioco scorso
+    // fuori dalla tavola non si accende e non prende la carta da sotto la mano)
+    const chiavi = bersagliDi(u, ctx.stato(), carte), viste = new Map();
+    for (const d of radice.querySelectorAll('[data-drop]')){
+      const r = chiavi.includes(d.dataset.drop) && visibile(d);
+      if (r) viste.set(d, r);
+    }
+    if (!viste.size) return false;
     try { radice.setPointerCapture(e.pointerId); } catch { /* il dito è già andato */ }
+    addEventListener('touchmove', fermaScorrimento, { passive: false });
     document.documentElement.classList.add('gesti-in-corso');
     // le originali: la presa per prima (è quella sotto il dito), poi le altre nell'ordine della mano
     const els = carte.map(carta).filter(Boolean);
     gesto.carte = carte;
-    gesto.chiavi = chiavi;
-    gesto.rects = accendi(chiavi).map((d) => { const r = d.getBoundingClientRect(); return { chiave: d.dataset.drop, left: r.left, top: r.top, right: r.right, bottom: r.bottom, el: d }; });
+    gesto.rects = accendi(chiavi, (d) => viste.has(d)).map((d) => ({ chiave: d.dataset.drop, ...viste.get(d), el: d }));
+    gesto.chiavi = [...new Set(gesto.rects.map((r) => r.chiave))];
     gesto.volo = voloDi(carte, els, gesto.el, gesto.x0, gesto.y0);
     gesto.sotto = null;
     gesto.fase = 'trascina';
@@ -352,6 +412,9 @@ export function installaGesti(ctx){
   // il clic che il browser manda dopo un trascinamento non è un tocco; quel clic non ha un suo pointerdown: un dito
   // posato di nuovo (un tocco vero subito dopo, per esempio su «Dai le carte») vale sempre
   addEventListener('pointerdown', () => { zitto = 0; }, true);
+  // durante un trascinamento il browser non scorre e non «lancia» niente: se il dito si alza ancora in corsa Chrome
+  // fa partire un lancio (fling) anche dove touch-action non lo lascia scorrere, e il tocco che ferma un lancio non
+  // diventa un clic: si perdeva il tocco subito dopo (prova: un tocco 80-350 ms dopo il trascinamento, 12 su 12 persi)
   addEventListener('click', (e) => {
     if (zitto && performance.now() < zitto && radice.contains(e.target)){ e.stopPropagation(); e.preventDefault(); }
     zitto = 0;
@@ -401,12 +464,14 @@ export function installaGesti(ctx){
     const u = ui();
     if (!u || gesto || attesa || ricordo.get(AIUTO)) return;
     const st = ctx.stato();
-    for (const el of radice.querySelectorAll('[data-play]')){
-      const chiavi = bersagliDi(u, st, [el.dataset.play]);
+    // una carta della mano o un'altra sorgente (il mazzo da cui si pesca): la prima che ha un punto d'arrivo; tutte e
+    // due si devono vedere nello schermo
+    for (const el of radice.querySelectorAll('[data-play], [data-trascina]')){
+      if (!visibile(el)) continue;
+      const chiavi = bersagliDi(u, st, [el.dataset.play ?? el.dataset.trascina]);
       const k = chiavi.includes(TAVOLO) ? TAVOLO : chiavi[0];
-      const d = k != null ? radice.querySelector(`[data-drop="${CSS.escape(k)}"]`) : null;
-      const ra = el.getBoundingClientRect();
-      if (!d || !ra.width) continue;
+      const d = k != null ? [...radice.querySelectorAll(`[data-drop="${CSS.escape(k)}"]`)].find(visibile) : null;
+      if (!d) continue;
       aiutoFatto = true;
       ricordo.set(AIUTO, '1');
       return disegnaAiuto(el, d);
@@ -417,11 +482,8 @@ export function installaGesti(ctx){
     const strato = document.createElement('div');
     strato.className = 'gesti-aiuto'; strato.setAttribute('aria-hidden', 'true');
     const w = el.offsetWidth, h = el.offsetHeight;
-    const c = el.cloneNode(true);
-    for (const x of ['data-play', 'data-card', 'id', 'aria-disabled']) c.removeAttribute(x);
-    c.classList.remove('scelta');
-    c.tabIndex = -1;
-    c.style.cssText = `--cw:${w}px;width:${w}px;height:${h}px;left:${a.x - w / 2}px;top:${a.y - h / 2}px`;
+    const c = copia(el);
+    c.style.cssText = `${misureDi(el, w)}width:${w}px;height:${h}px;left:${a.x - w / 2}px;top:${a.y - h / 2}px`;
     const mano = document.createElement('span');
     mano.className = 'gesti-mano';
     mano.innerHTML = MANO_SVG;

@@ -9,7 +9,9 @@
 // G3 (10 §4): nei giochi in cui le mosse dei gesti non hanno una carta (il mazzo del Sette e mezzo, la carta del Cucù)
 // il gioco dice quali mosse si fanno con i gesti (gesto) e quali con un pulsante che resta (pulsante: «Sto», i
 // gettoni); il piano può partire da una sorgente che non è una carta della mano (sorgente: data-trascina) e i tocchi
-// possono essere su una carta, su un punto d'arrivo acceso o su un pulsante ({ carta }, { drop }, { act }).
+// possono essere su una carta, su un punto d'arrivo acceso o su un pulsante ({ carta }, { drop }, { act }). Nella Scala 40
+// le carte di un gioco si alzano con un tocco ciascuna anche quando si trascina ({ carta } senza su), poi se ne trascina
+// una e partono tutte; gli altri posti giocano con il computer «bravo» (altri), perché la mano finisca.
 // Uso: node tools/e2e/hub-gesti-giochi.mjs [giochi…] [--solo trascina|tocca]   (dopo `npx vite build`; DEBUG=1 stampa i
 // tocchi che arrivano alla pagina; LARGO=360 usa un telefono largo 360 px invece di 412)
 // Durata: qualche minuto (le prese restano in tavola un attimo, come nel gioco).
@@ -17,6 +19,8 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import scala40 from '../../games/scala-40/ui.js';
+import { chooseMove as botScala40 } from '../../games/scala-40/bot.js';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
@@ -34,10 +38,9 @@ const GIOCHI = {
   // in tre la tavola è più piena: più spesso la carta in tavola sta in più prese e si sceglie il gruppo
   scopa: { n: 3, almeno: { gruppi: 1 }, volte: 3 },
   scopone: { n: 4 },
-  // la mano disegnata (gesti.js) parte solo dalle carte della mano (data-play): qui la sorgente è il mazzo, quindi
-  // non compare (richiesta a PL-A nel diario di PL-B): si controlla solo che non compaia più di una volta
+  // la mano disegnata (gesti.js) parte anche dalle sorgenti che non sono carte della mano: qui dal mazzo (aiutoSu)
   'sette-e-mezzo': { n: 3, gesto: (a) => a.type === 'carta', pulsante: (a) => `[data-act="${a.type === 'punta' ? `punta:${a.amount}` : a.type}"]`,
-    evita: (a) => a.type === 'chiudi', aiuto: false },
+    evita: (a) => a.type === 'chiudi', aiutoSu: 'sm-mazzo' },
   cucu: { n: 3, options: { vite: 3 }, gesto: (a) => ['tengo', 'scambio', 'mazzo'].includes(a.type) },
   // Anna è il mercante: più di metà delle volte fa andare avanti la partita (lotti, aste, estrazioni, premi); se no
   // sceglie a caso prima il tipo di mossa (vendere, ritirare, comprare, offrire) e poi la mossa
@@ -49,6 +52,18 @@ const GIOCHI = {
       const tipi = [...new Set(l.map((a) => a.type))], t = tipi[Math.floor(rnd() * tipi.length)], di = l.filter((a) => a.type === t);
       return di[Math.floor(rnd() * di.length)];
     } },
+  // Scala 40: una mano sola. Anna fa di solito la mossa del computer «bravo» (la mano finisce), a volte una rara (una
+  // mossa che si fa in più modi e si sceglie la variante, prendere il jolly, riprendere un gioco preparato, prendere lo
+  // scarto), a volte una a caso. La mano disegnata compare sul mazzo: è la prima cosa da fare nel turno.
+  'scala-40': { n: 2, options: { uscita: 'una mano sola' }, gesto: (a) => a.type !== 'avanti', aiutoSu: 's4-pila',
+    altri: (st, l, rnd) => botScala40(st.view, l, { level: 'bravo', rnd }),
+    scegli: (l, rnd, st) => {
+      const rare = l.filter((a) => ['sostituisci', 'togli'].includes(a.type) || a.da === 'pozzo' || varianteScala40(a, st));
+      if (rare.length && rnd() < 0.35) return rare[Math.floor(rnd() * rare.length)];
+      const bot = botScala40(st.view, st.legal, { level: 'bravo', rnd });
+      return (rnd() < 0.85 && l.find((a) => bot && stessa(a, bot))) || l[Math.floor(rnd() * l.length)];
+    },
+    almeno: { varianti: 1 }, volte: 3 },
 };
 const args = process.argv.slice(2);
 const so = args.indexOf('--solo');
@@ -73,6 +88,27 @@ function presa(m, rnd, carte){
   const x = fra[Math.floor(rnd() * fra.length)];
   const passi = [{ carta: m.card, su: `t:${x}` }, ...(condivise.includes(x) ? [{ carta: m.card, su: `g:${i}` }] : [])];
   return { trascina: passi, tocca: [m.card, ...passi.map((q) => q.su)] };
+}
+
+/**
+ * Scala 40: la variante di una mossa che le stesse carte fanno in più modi sullo stesso punto d'arrivo (il jolly prima o
+ * dopo, l'asso 1 o 14): la chiave <punto d'arrivo>:<n> del gioco come verrebbe, oppure null.
+ */
+function varianteScala40(a, st){
+  const { carte, su } = doveScala40(a);
+  if (!su) return null;
+  const res = scala40.lascia(st, carte, su, null);
+  if (!res || res.action) return null;
+  return scala40.bersagli(st, carte).filter((k) => k.startsWith(`${su}:`))
+    .find((k) => { const r = scala40.lascia(st, carte, k, res.sel); return r?.action && stessa(r.action, a); }) ?? null;
+}
+/** Scala 40: le carte da alzare e il punto d'arrivo di una mossa con le carte (gioco nuovo, attacco, jolly, scarto). */
+function doveScala40(a){
+  if (a.type === 'prepara' || a.type === 'cala') return { carte: a.cards, su: 'nuovo' };
+  if (a.type === 'attacca') return { carte: [a.card], su: `m:${a.meld}` };
+  if (a.type === 'sostituisci') return { carte: [a.card], su: `j:${a.meld}` };
+  if (a.type === 'scarta') return { carte: [a.card], su: 'pozzo' };
+  return { carte: [], su: null };
 }
 
 const PIANI = {
@@ -101,6 +137,21 @@ const PIANI = {
   'mercante-in-rete': (m) => (m.type === 'vendi'
     ? { trascina: [{ carta: m.card, su: 'banco' }, { act: `vendi:${m.card}:${m.price}` }], tocca: [{ carta: m.card }, { act: `vendi:${m.card}:${m.price}` }] }
     : { trascina: [{ sorgente: m.card, su: 'mano' }], tocca: [{ act: `togli:${m.card}` }] }),
+  // il mazzo e lo scarto sulle tue carte; i giochi preparati sulle carte (riprenderli) o i punti dell'apertura sul «+»;
+  // le carte alzate (un tocco ciascuna) sul «+», su un gioco, sul suo jolly o sul pozzo, poi sulla variante se serve.
+  // Il jolly in un gioco è coperto per metà dalla carta dopo: si tocca la sua striscia a sinistra (punto)
+  'scala-40': (m, rnd, carte, st) => {
+    if (m.type === 'pesca') return { trascina: [{ sorgente: m.da === 'tallone' ? 'mazzo' : 'pozzo', su: 'mano' }], tocca: [{ act: m.da }] };
+    if (m.type === 'togli') return { trascina: [{ sorgente: `prep:${m.i}`, su: 'mano' }], tocca: [{ act: `togli|${m.i}` }] };
+    if (m.type === 'apri') return { trascina: [{ sorgente: 'apertura', su: 'nuovo' }], tocca: [{ act: 'apri' }] };
+    const { carte: alza, su } = doveScala40(m);
+    const come = varianteScala40(m, st);
+    const tocchi = alza.length > 1 ? alza.map((c) => ({ carta: c })) : [];
+    return {
+      trascina: [...tocchi, { carta: alza[0], su }, ...(come ? [{ carta: alza[0], su: come }] : [])],
+      tocca: [...alza.map((c) => ({ carta: c })), { drop: su, ...(su.startsWith('j:') ? { punto: { x: 6, y: 30 } } : {}) }, ...(come ? [{ drop: come }] : [])],
+    };
+  },
 };
 /** Che cosa tocca un passo dei tocchi (stringa: la carta della mossa o un punto d'arrivo acceso, come in G2). */
 const toccato = (passo, m) => (typeof passo === 'string'
@@ -114,7 +165,7 @@ const browser = await chromium.launch();
 const fallite = [];
 
 /** I giocatori finti (e Anna, per leggere le sue mosse con la stessa chiave del telefono). */
-async function tavolo(game, { n, options = {} }){
+async function tavolo(game, { n, options = {}, altri = null }){
   const { code } = await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json();
   const gs = [];
   for (let i = 0; i < n; i++){
@@ -143,7 +194,7 @@ async function tavolo(game, { n, options = {} }){
         const tutte = (g.st?.table.phase === 'partita' && g.st.legal) || [];
         // niente «Chiudi la partita» (Sette e mezzo) se c'è altro da fare: la partita deve arrivare in fondo
         const l = tutte.some((a) => a.type !== 'chiudi') ? tutte.filter((a) => a.type !== 'chiudi') : tutte;
-        if (l.length) g.ws.send(JSON.stringify({ t: 'mossa', action: l[Math.floor(rnd() * l.length)] }));
+        if (l.length) g.ws.send(JSON.stringify({ t: 'mossa', action: (altri && altri(g.st, l, rnd)) || l[Math.floor(rnd() * l.length)] }));
       }, 30);
     };
     g.dopo();
@@ -167,8 +218,8 @@ async function telefono(T){
   await p.goto(`${srv.url}/#/t/${T.code}`);
   await p.waitForSelector('.tel-tavolo', { timeout: 10000 });
   await p.evaluate(() => {
-    window.__aiuti = 0;
-    new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.classList?.contains('gesti-aiuto')) window.__aiuti++; })
+    window.__aiuti = 0; window.__aiutoSu = [];
+    new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.classList?.contains('gesti-aiuto')){ window.__aiuti++; window.__aiutoSu.push(nd.querySelector('.gesti-copia')?.className || ''); } })
       .observe(document.body, { childList: true });
   });
   p.cdp = await ctx.newCDPSession(p);
@@ -263,7 +314,7 @@ async function partita(game, modo){
   p.gioco = game; p.foto = new Set();
   const anna = T.gs[0];
   const rnd = caso(game.length * 31 + (modo === 'tocca' ? 1 : 2));
-  const conti = { mosse: 0, lanci: 0, doppie: 0, dai: 0, spenti: 0, segnali: 0, furti: 0, prese: 0, gruppi: 0, pulsanti: 0 };
+  const conti = { mosse: 0, lanci: 0, doppie: 0, dai: 0, spenti: 0, segnali: 0, furti: 0, prese: 0, gruppi: 0, pulsanti: 0, varianti: 0 };
   const gesto = cfg.gesto || ((a) => a.card != null);
   let aiutoVisto = false;
   const t0 = Date.now();
@@ -300,7 +351,7 @@ async function partita(game, modo){
       const condivisa = (a) => a.take?.length && carte.some((b) => b !== a && b.card === a.card && b.take?.some((c) => a.take.includes(c)));
       const rare = possibili.filter((a) => a.ruba != null || a.segnale || condivisa(a));
       const tra = rare.length && rnd() < 0.7 ? rare : possibili;
-      const m = cfg.scegli?.(possibili, rnd) || tra[Math.floor(rnd() * tra.length)];
+      const m = cfg.scegli?.(possibili, rnd, anna.st) || tra[Math.floor(rnd() * tra.length)];
       const prima = p.mandate.length;
       // G3: lo stato di Anna prima della mossa (la mossa non toglie per forza una carta dalla mano)
       const n0 = anna.n;
@@ -325,18 +376,24 @@ async function partita(game, modo){
         for (let i = 0; i < passi.length; i++){
           // G3: dopo la carta lasciata, una scelta che resta un pulsante (il prezzo in gettoni del Mercante)
           if (passi[i].act != null){ await p.locator(`.tel [data-act="${passi[i].act}"]`).first().tap({ timeout: 5000 }); continue; }
+          // Scala 40: le carte di un gioco si alzano con un tocco, poi se ne trascina una e partono tutte
+          if (passi[i].su == null){ await p.locator(`.tel-mano [data-play="${passi[i].carta}"]`).first().tap({ timeout: 5000 }); await sleep(120); continue; }
+          // la carta lasciata prima (una scelta: la variante) torna in mano volando; finché vola il suo posto non si tocca
+          await p.waitForFunction(() => !document.querySelector('.gesti-volo'), null, { timeout: 3000 });
           const lancia = passi.length === 1 && passi[0].su === 'tavolo' && rnd() < 0.3;
           const acceso = await trascina(p, passi[i], passi[i].su, { lancio: lancia });
           if (!acceso) conti.spenti++;
           if (lancia) conti.lanci++;
           if (i < passi.length - 1){ conti.doppie++; await p.waitForSelector(passi[i + 1].act != null ? `.tel [data-act="${passi[i + 1].act}"]` : `[data-drop="${passi[i + 1].su}"]`, { timeout: 3000 }); }
           if (passi[i].su?.startsWith('g:')) conti.gruppi++;
+          if (/:\d+$/.test(passi[i].su) && game === 'scala-40') conti.varianti++;
         }
       } else {
         for (const passo of come.tocca){
           if (p.mandate.length > prima) break;   // il tocco di prima ha già giocato
           if (typeof passo === 'string' && passo.startsWith('g:')) conti.gruppi++;
-          await p.locator(toccato(passo, m)).first().tap({ timeout: 5000 });
+          if (/:\d+$/.test(passo.drop ?? '') && game === 'scala-40') conti.varianti++;
+          await p.locator(toccato(passo, m)).first().tap({ timeout: 5000, ...(passo.punto ? { position: passo.punto } : {}) });
           await sleep(120);
         }
       }
@@ -353,6 +410,7 @@ async function partita(game, modo){
       const nuove = p.mandate.slice(prima);
       assert.ok(nuove.length === 1 && stessa(nuove[0], m), `${game} ${modo}: voluta ${JSON.stringify(m)}, mandata ${JSON.stringify(nuove)}`);
       if (gesto(m)) conti.mosse++;
+      if (cfg.altri) conti[m.type] = (conti[m.type] || 0) + 1;
       if (m.segnale) conti.segnali++;
       if (m.ruba != null) conti.furti++;
       if (m.take?.length) conti.prese++;
@@ -361,11 +419,13 @@ async function partita(game, modo){
     const aiuti = await p.evaluate(() => window.__aiuti);
     if (modo === 'trascina' && cfg.aiuto !== false) assert.equal(aiuti, 1, 'la mano disegnata una volta sola');
     else if (modo === 'trascina') assert.ok(aiuti <= 1, `la mano disegnata ${aiuti} volte`);
+    // la mano disegnata parte anche da una sorgente che non è una carta della mano (il mazzo): la copia è quella
+    if (modo === 'trascina' && cfg.aiutoSu){ const su = await p.evaluate(() => window.__aiutoSu[0]); assert.ok(su.split(' ').includes(cfg.aiutoSu), `la mano disegnata parte da «${su}», non da ${cfg.aiutoSu}`); }
     assert.equal(conti.spenti, 0, `${conti.spenti} punti d'arrivo spenti a metà gesto`);
     assert.deepEqual(p.errori, [], 'errori nella pagina');
     await p.waitForSelector('.tel-fine', { timeout: 10000 });
     await p.screenshot({ path: `${OUT}gesti-${game}-${modo}-fine.png` });
-    console.log(`· ${game}, solo ${modo === 'trascina' ? 'trascinando' : 'toccando'}: ${conti.mosse} mosse${conti.lanci ? ` (${conti.lanci} ${conti.lanci === 1 ? 'lancio' : 'lanci'})` : ''}${conti.segnali ? ` (${conti.segnali} con il segnale)` : ''}${conti.furti ? ` (${conti.furti} ${conti.furti === 1 ? 'mazzetto rubato' : 'mazzetti rubati'})` : ''}${conti.prese ? ` (${conti.prese} prese)` : ''}${conti.doppie ? ` (${conti.doppie} in due lasciate)` : ''}${conti.gruppi ? ` (${conti.gruppi} ${conti.gruppi === 1 ? 'volta' : 'volte'} il gruppo)` : ''}${conti.dai ? `, ${conti.dai} volte «Dai le carte»` : ''}${conti.pulsanti ? `, ${conti.pulsanti} con i pulsanti` : ''}, mano disegnata ${aiuti} ${aiuti === 1 ? 'volta' : 'volte'}, ${Math.round((Date.now() - t0) / 1000)} s`);
+    console.log(`· ${game}, solo ${modo === 'trascina' ? 'trascinando' : 'toccando'}: ${conti.mosse} mosse${conti.lanci ? ` (${conti.lanci} ${conti.lanci === 1 ? 'lancio' : 'lanci'})` : ''}${conti.segnali ? ` (${conti.segnali} con il segnale)` : ''}${conti.furti ? ` (${conti.furti} ${conti.furti === 1 ? 'mazzetto rubato' : 'mazzetti rubati'})` : ''}${conti.prese ? ` (${conti.prese} prese)` : ''}${conti.doppie ? ` (${conti.doppie} in due lasciate)` : ''}${conti.gruppi ? ` (${conti.gruppi} ${conti.gruppi === 1 ? 'volta' : 'volte'} il gruppo)` : ''}${conti.dai ? `, ${conti.dai} volte «Dai le carte»` : ''}${conti.pulsanti ? `, ${conti.pulsanti} con i pulsanti` : ''}${conti.varianti ? `, ${conti.varianti} varianti` : ''}${cfg.altri ? ` (${['pesca', 'prepara', 'togli', 'apri', 'cala', 'attacca', 'sostituisci', 'scarta'].filter((k) => conti[k]).map((k) => `${k} ${conti[k]}`).join(', ')})` : ''}, mano disegnata ${aiuti} ${aiuti === 1 ? 'volta' : 'volte'}, ${Math.round((Date.now() - t0) / 1000)} s`);
     return conti;
   } catch (e){
     fallite.push(`${game} ${modo}: ${e.message}`);

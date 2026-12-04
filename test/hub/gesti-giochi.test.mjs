@@ -20,6 +20,8 @@ import setteEMezzo from '../../games/sette-e-mezzo/ui.js';
 import cucu from '../../games/cucu/ui.js';
 import mercante from '../../games/mercante-in-rete/ui.js';
 import { PRICES } from '../../games/mercante-in-rete/rules.js';
+import scala40 from '../../games/scala-40/ui.js';
+import { chooseMove as botScala40 } from '../../games/scala-40/bot.js';
 
 const SEME = '0123456789abcdef0123456789abcdef';
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
@@ -319,7 +321,7 @@ function partitaG3(id, ui, { seats, options = {}, seme = 1, gesto, piano, vietat
 }
 
 test('i giochi di G3 hanno i gesti (bersagli e lascia)', () => {
-  for (const ui of [setteEMezzo, cucu, mercante]) assert.ok(conGesti(ui));
+  for (const ui of [setteEMezzo, cucu, mercante, scala40]) assert.ok(conGesti(ui));
 });
 
 test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato; niente pulsante «Carta»', () => {
@@ -419,4 +421,62 @@ test('mercante in rete: la carta sul banco e il prezzo in gettoni per venderla, 
   assert.match(mercante.hand(stOf(1), null), new RegExp(`data-trascina="${v.card}" data-act="togli:${v.card}"`));
   assert.deepEqual(mercante.lascia(stOf(1), [v.card], 'mano', null), { action: { type: 'togli', card: v.card }, sel: null });
   assert.equal(mercante.lascia(stOf(1), [v.card], 'banco', null), null, 'già sul banco');
+});
+
+/**
+ * Scala 40 (10 §4): il piano di una mossa. Le carte alzate (un tocco ciascuna) vanno sul «+» (nuovo gioco o apertura
+ * preparata), su un gioco in tavola (m:<id>, attaccare), sul suo jolly (j:<id>, prenderlo) o sul pozzo (scartare); se la
+ * stessa mossa si fa in più modi (il jolly prima o dopo, l'asso 1 o 14) si sceglie la variante (<chiave>:<n>). Il mazzo
+ * e lo scarto si trascinano sulle tue carte, i giochi preparati sulle carte (riprenderli) o sul «+» (aprire).
+ * Si trascina la prima carta alzata: partono tutte le alzate (gesti.js).
+ */
+function pianoScala40(a, st){
+  if (a.type === 'pesca') return { trascina: [{ trascina: a.da === 'tallone' ? 'mazzo' : 'pozzo', su: 'mano' }], tocca: [{ act: a.da }] };
+  if (a.type === 'togli') return { trascina: [{ trascina: `prep:${a.i}`, su: 'mano' }], tocca: [{ act: `togli|${a.i}` }] };
+  if (a.type === 'apri') return { trascina: [{ trascina: 'apertura', su: 'nuovo' }], tocca: [{ act: 'apri' }] };
+  const carte = a.type === 'prepara' || a.type === 'cala' ? a.cards : [a.card];
+  const su = a.type === 'prepara' || a.type === 'cala' ? 'nuovo' : a.type === 'attacca' ? `m:${a.meld}` : a.type === 'sostituisci' ? `j:${a.meld}` : 'pozzo';
+  // la variante: l'indice della mossa fra quelle che le stesse carte fanno su quel punto d'arrivo (lascia → { sel })
+  const res = scala40.lascia(st, carte, su, null);
+  let come = null;
+  if (res && !res.action){
+    const tutte = scala40.bersagli(st, carte).filter((k) => k.startsWith(`${su}:`));
+    come = tutte.find((k) => { const r = scala40.lascia(st, carte, k, res.sel); return r?.action && chiave(r.action) === chiave(a); }) ?? null;
+  }
+  const alza = carte.map((c) => ({ carta: c }));
+  return {
+    trascina: [...(carte.length > 1 ? alza : []), { trascina: carte[0], su }, ...(come ? [{ trascina: carte[0], su: come }] : [])],
+    tocca: [...alza, { drop: su }, ...(come ? [{ drop: come }] : [])],
+  };
+}
+
+test('scala 40: le carte sul «+», su un gioco, sul jolly o sul pozzo; il mazzo e lo scarto sulle tue carte; niente pulsanti', () => {
+  // i pulsanti di testo che 10 §4 toglie (restano «Dai le carte» e «Classifica»)
+  const vietati = [/>\s*(Pesca|Prendi|Apri|Cala|Attacca|Scarta|Togli)\b/, /data-act="(cala|attacca|sostituisci|scarta|prepara)/, /s4-btn-|s4-togli|s4-mini/];
+  // quasi sempre la mossa del computer «bravo» (la partita va avanti e si chiude), a volte una a caso
+  const scegli = (m, rnd) => {
+    if (rnd() < 0.25) return null;
+    for (let seat = 0; seat < m.seats; seat++){
+      const legal = m.legal(seat);
+      if (legal.length) return { seat, action: botScala40(m.view(seat), legal, { level: 'bravo', rnd }) || legal[0] };
+    }
+    return null;
+  };
+  const conti = { prepara: 0, cala: 0, attacca: 0, sostituisci: 0, togli: 0, apri: 0, pozzo: 0, varianti: 0 };
+  const gesto = (a, st) => {
+    if (a.type === 'avanti') return false;
+    if (a.type in conti) conti[a.type]++;
+    if (a.type === 'pesca' && a.da === 'pozzo') conti.pozzo++;
+    if (pianoScala40(a, st).tocca.some((p) => /:\d+$/.test(p.drop ?? ''))) conti.varianti++;
+    return true;
+  };
+  const t0 = Date.now();
+  for (const [seats, seme] of [[2, 2], [4, 4], [6, 6]]){
+    const r = partitaG3('scala-40', scala40, { seats, options: { uscita: 'una mano sola' }, seme, gesto, piano: pianoScala40, vietati,
+      evita: (a) => a.type === 'togli', scegli });
+    assert.ok(r.stati > 20 && r.trascinate === r.mosse, JSON.stringify(r));
+  }
+  // ogni tipo di mossa è passato almeno una volta (con il seme fisso: 2 + 4 + 6 giocatori)
+  for (const [k, n] of Object.entries(conti)) assert.ok(n > 0, `${k}: mai (${JSON.stringify(conti)})`);
+  assert.ok(Date.now() - t0 < 60000, `troppo lenta: ${Date.now() - t0} ms`);
 });
