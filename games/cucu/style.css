@@ -49,7 +49,9 @@
 /* ---- telefono: tavolo in piccolo (il tuo posto non c'è: vite e mano nella barra; com'è andata lo dicono i posti) ---- */
 .tel-tavolo .cu { font-size: 1rem; gap: 6px; }
 .tel-tavolo .cu-info { display: none; }
-.tel-tavolo .cu-giocatori { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important; grid-auto-rows: auto; gap: 6px; overflow: auto; align-content: start; }
+/* righe alte quanto il contenuto (con «auto» e posti a min-height 0, da 5 giocatori le righe si schiacciavano e i posti
+   finivano uno sotto l'altro): quando non stanno, la griglia scorre */
+.tel-tavolo .cu-giocatori { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important; grid-auto-rows: max-content; gap: 6px; overflow: auto; align-content: start; }
 .tel-tavolo .cu-posto { --cw: 56px; flex-direction: column; gap: 4px; padding: 6px 4px; text-align: center; }
 .tel-tavolo .cu-r1 .cu-posto, .tel-tavolo .cu-r2 .cu-posto { --cw: max(56px, calc(var(--cu-w) * .7)); }
 .tel-tavolo .cu-dati { align-items: center; }
@@ -57,8 +59,24 @@
 .tel-tavolo .cu-nome { white-space: normal; text-align: center; line-height: 1.1; }
 .tel-tavolo .cu-taglio { --cw: 56px; }
 
-/* ---- telefono: la propria carta ---- */
-.cu-mia { --cw: min(34vw, 19vh, 150px); display: flex; justify-content: center; margin: 2px 0 var(--spazio-2); line-height: 0; }
+/* ---- telefono: la propria carta ----
+   Nel tuo turno la carta si tocca o si trascina sul posto del vicino (il primo del tavolo); il mazziere ha il mazzo
+   accanto (10 §4). Lo spazio sopra la carta lascia posto alla carta alzata e agli anelli accesi, che lo scorrimento
+   della mano taglierebbe. */
+.cu-gioco { display: flex; justify-content: center; align-items: center; gap: var(--spazio-3); padding: 0 10px; margin-bottom: var(--spazio-2); }
+.cu-mia { --cw: min(34vw, 19vh, 150px); display: flex; justify-content: center; padding-top: calc(var(--cw) * .25); line-height: 0; border-radius: var(--r-2); }
 .cu-mia .carta { outline: 4px solid var(--oro-400); outline-offset: 3px; }
+.cu-mia button.carta { cursor: pointer; }
+.cu-mia.acceso { outline-offset: 2px; }
+.cu-mia.acceso.sotto { outline-offset: 4px; }
+/* il mazzo del mazziere: due dorsi in pila, un pulsante senza scritte; acceso quando ci si porta la carta */
+.cu-mazzo { --cw: min(22vw, 13vh, 96px); position: relative; flex: none; margin: 0 0 0 4px; padding: 0; border: 0; background: none; line-height: 0;
+  border-radius: calc(var(--cw) * .1); cursor: pointer; }
+.cu-mazzo .carta { box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.cu-mazzo .carta + .carta { position: absolute; left: -4px; top: -4px; }
+.cu-mazzo:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+/* sul tavolo del telefono il posto del vicino, punto d'arrivo della tua carta: l'anello dentro (la griglia scorre) */
+.tel-tavolo .cu-posto.acceso { outline-offset: -3px; }
+.tel-tavolo .cu-posto.acceso.sotto { outline-offset: -5px; }
 .cu-spiega { text-align: center; font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); color: var(--attenzione-testo); margin: 0 0 var(--spazio-1); }
 .cu-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }

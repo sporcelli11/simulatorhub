@@ -104,14 +104,16 @@
    compagno), il centro (tallone, pozzetti, scarti), gli avversari in alto. Quando c'è posto tutto sale in cima (margine
    automatico); quando non c'è, a scorrere è la parte degli avversari, in alto: la tua parte e i pozzetti restano sopra
    la piega, accanto alla mano (prima finivano sotto, a 390 e a 1366). column-reverse fa partire lo scorrimento dal
-   basso. Pedine dei riquadri e carte del centro più piccole: la stessa altezza tiene una fila di giochi in più. */
+   basso. Pedine dei riquadri più piccole: la stessa altezza tiene una fila di giochi in più. Le carte del centro
+   (tallone, pozzetti, scarti) restano di 56 px, la misura minima delle carte del tavolo (B-8): sono anche le sorgenti
+   da cui si trascina (10 §4), da prendere bene con il dito. */
 .tel-tavolo .bu { display: flex; flex-direction: column-reverse; }
 .tel-tavolo .bu > .bu-nostri { order: 1; margin-bottom: auto; }
 .tel-tavolo .bu > .bu-centro { order: 2; }
 .tel-tavolo .bu > .bu-loro { order: 3; }
 .tel-tavolo .bu-testa { gap: 4px 10px; }
 .tel-tavolo .bu-testa .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
-.tel-tavolo .bu-centro { --cw: 44px; gap: 4px 18px; }
+.tel-tavolo .bu-centro { --cw: 56px; gap: 4px 18px; }
 .tel-tavolo .bu-mucchio { gap: 2px; }
 /* computer e schermi larghi: avversari, centro e la tua parte affiancati; i giochi vanno a capo nella loro colonna */
 @media (orientation: landscape) {
