@@ -13,8 +13,10 @@ const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details c
 function fineTV(html, nota){
   const det = html.match(/<details class="dettagli"[^>]*>[\s\S]*?<\/details>/g);
   if (!det) return `<div class="tv-fine"><div class="fine">${html}${nota}</div></div>`;
-  const resto = det.reduce((h, d) => h.replace(d, ''), html);
-  return `<div class="tv-fine"><div class="fine due"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div>`;
+  // il titolo sopra le due colonne, largo quanto il riquadro: in colonna andava a capo («Vincono Anna / e Carla»)
+  const titolo = html.match(/<h2 class="fine-titolo">[\s\S]*?<\/h2>/)?.[0] || '';
+  const resto = [...det, titolo].filter(Boolean).reduce((h, d) => h.replace(d, ''), html);
+  return `<div class="tv-fine"><div class="fine due">${titolo}<div class="fine-colonne"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div></div>`;
 }
 
 /**

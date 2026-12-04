@@ -115,7 +115,7 @@ for (const id of Object.keys(SEATS)){
     // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
     const fine = fin.slice(fin.indexOf('class="tv-fine"'));
     if (fine.includes('class="dettagli"')){
-      assert.match(fine, /<div class="fine due"><div class="fine-col">/);
+      assert.match(fine, /<div class="fine due"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
       const destra = fine.slice(fine.indexOf('fine-col-dettagli'));
       assert.equal((fine.match(/<details class="dettagli" open>/g) || []).length, (destra.match(/<details class="dettagli" open>/g) || []).length);
     } else assert.match(fine, /<div class="fine"><h2 class="fine-titolo">/);
