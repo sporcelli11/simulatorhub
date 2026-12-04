@@ -73,7 +73,15 @@
 .mr-posto.mr-colpito { border-color: var(--errore); }
 
 /* ---- TV ---- */
-.tv-tavolo .mr { gap: 1.4vh; }
+/* in alto a sinistra gettoni e premi, a destra che cosa succede; sotto le vendite (tutte, vanno a capo), i posti e la
+   nota. In colonna il centro restava schiacciato tra testa e vendite: a 1366×768 le sue righe si accavallavano e le
+   vendite si tagliavano a due righe */
+.tv-tavolo .mr { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.4vh 3vw; }
+.tv-tavolo .mr-testa { grid-area: 1 / 1; align-self: center; }
+.tv-tavolo .mr-centro { grid-area: 1 / 2; justify-content: flex-start; }
+.tv-tavolo .mr-vendite { grid-area: 2 / 1 / 3 / -1; max-height: none; overflow: visible; }
+.tv-tavolo .mr-giocatori { grid-area: 3 / 1 / 4 / -1; align-self: end; }
+.tv-tavolo .mr-nota { grid-area: 4 / 1 / 5 / -1; }
 .tv-tavolo .mr-testa { gap: 2vw; }
 .tv-tavolo .mr-monte { padding: 1vh 2vw; }
 .tv-tavolo .mr-monte b { font-size: 3em; }
@@ -107,15 +115,37 @@
 .tel-tavolo .mr-detto span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
 .tel-tavolo .mr-detto .mr-perde, .tel-tavolo .mr-detto .mr-incassa { display: block; }
 .tel-tavolo .mr-piccola { --fw: 40px; }
-.tel-tavolo .mr-grande { --fw: 78px; }
 .tel-tavolo .mr-media { --fw: 56px; }
 .tel-tavolo .mr-monte { padding: 6px 12px; }
 .tel-tavolo .mr-monte b { font-size: 1.7em; }
-.tel-tavolo .mr-centro { padding: 6px 0; }
+/* i posti: una fascia su una fila che scorre di lato (03 §3.8, da 5 posti in su), così non finisce mai sotto la piega;
+   posti compatti: pedina e nome su una riga, sotto gettoni e carte, «Mercante» un nastrino sul bordo in alto. I margini
+   automatici del primo e dell'ultimo posto li centrano quando c'è spazio e li fanno partire dal bordo quando scorrono
+   (justify-content: safe center non c'è in Chromium 94) */
 .tel-tavolo .mr-giocatori, .tel-tavolo .mr-c5 .mr-giocatori, .tel-tavolo .mr-c6 .mr-giocatori, .tel-tavolo .mr-c7 .mr-giocatori,
-.tel-tavolo .mr-c8 .mr-giocatori, .tel-tavolo .mr-c9 .mr-giocatori, .tel-tavolo .mr-c10 .mr-giocatori { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
-.tel-tavolo .mr-chi { flex-direction: column; gap: 4px; }
-.tel-tavolo .mr-nome { white-space: normal; text-align: center; line-height: 1.1; }
+.tel-tavolo .mr-c8 .mr-giocatori, .tel-tavolo .mr-c9 .mr-giocatori, .tel-tavolo .mr-c10 .mr-giocatori { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior-x: contain; padding: 10px 0 2px; }
+.tel-tavolo .mr-posto { flex: none; position: relative; padding: 8px 10px 6px; }
+.tel-tavolo .mr-posto:first-child { margin-left: auto; }
+.tel-tavolo .mr-posto:last-child { margin-right: auto; }
+.tel-tavolo .mr-chi { gap: 6px; }
+.tel-tavolo .mr-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+.tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; }
+.tel-tavolo .mr-premio .mr-fig { --fw: 30px; }
+.tel-tavolo .mr-premio { gap: 2px; padding: 4px 8px; }
+.tel-tavolo .mr-monte { gap: 2px; padding: 4px 12px; }
+.tel-tavolo .mr-grande { --fw: 60px; }
+.tel-tavolo .mr-centro { padding: 2px 0; }
+.tel-tavolo .mr-scena { gap: var(--spazio-1) var(--spazio-2); }
+/* la mano (le tue figure, il mercato, le offerte) scorre dentro di sé: qualcosa meno del 62% comune lascia al tavolo
+   l'altezza per testa, centro e posti anche durante l'asta (a 390×844 servono 297 px) */
+.tel.gioco-mercante-in-rete .tel-mano { max-height: 57%; }
+/* computer e schermi larghi: testa e centro su una riga, i posti sotto */
+@media (orientation: landscape) {
+  .tel-tavolo .mr { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--spazio-3); }
+  .tel-tavolo .mr-centro { flex: 0 1 auto; }
+  .tel-tavolo .mr-giocatori { flex: 1 0 100%; }
+}
 
 /* ---- telefono: le proprie carte e i pulsanti ---- */
 .mr-pulsanti { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin-bottom: var(--spazio-1); }

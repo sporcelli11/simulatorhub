@@ -621,6 +621,74 @@ sotto, nessun pulsante TV in partita né a fine partita.
 - **Verifiche**: `npm test` 585 prove, 584 verdi, 1 da fare; build ok.
 - **Non verificato**: telefoni e TV veri, Chromecast; iPhone: DA VERIFICARE SU IPHONE.
 
+### Dopo P3 · richieste A e B del coordinatore: tavoli interi, posti in vista, mani in due file
+
+Base: unione di `redesign/base` 2ab279a (G1, livello dei gesti di PL-A) in e4ceac0. Un passo per commit:
+
+- **085192f, B-4 senza fortuna**: `hub-partita.mjs` fissa il seme della partita del server di sviluppo (la Scopa con
+  una presa multipla nasce sempre). B-4 due volte di fila: 8 verdi.
+- **1ba733e, Scopa e Scopone** (richiesta B 1-3): sul telefono la tavola prende la misura più grande che sta in
+  larghezza e in altezza secondo il numero di carte (classe `sc-kN`/`sn-kN` del centro), i posti ai lati stretti, la
+  presa in mostra in una riga sotto la tavola. Prima a 390 e 412 la Scopa in quattro scorreva (581 px in 491) e le
+  carte uscivano sopra il posto in alto. Sulla TV niente ventaglio: una fila fino a 5 carte, poi due o tre file più
+  piccole; la presa in mostra a sinistra, il mazzo sotto la tavola (non più sul nome di Anna), l'etichetta non più
+  sotto la carta giocata. Scopone: la mano di 9-10 carte in due file anche a 390. **La seconda pedina «N»** non è un
+  posto doppio: è la pedina di `.sc-mossa`, il segno voluto di «chi prende» nel fotogramma della mossa (1,5-2,2 s);
+  ora sulla TV sta sopra la carta giocata, a sinistra della tavola.
+- **a54708f, nomi interi** (richiesta A 4-5): il nome del gioco nella barra del telefono va su due righe invece di
+  tagliarsi; sulla TV il titolo della fine con i dettagli sta sopra le due colonne, su una riga.
+- **038a30b, Mercante in rete** (richiesta A 2-3): sul telefono i posti sono una fascia su una fila che scorre di lato
+  (03 §3.8), compatti, sempre sopra la piega a 390, 412 e 1366; la mano scende al 57% per lasciare al tavolo l'altezza
+  dell'asta. TV: gettoni e premi in alto a sinistra, il momento a destra, sotto le vendite intere, i posti e la nota;
+  a 1366 le tre righe del centro non si accavallano più.
+- **afd4c63, Burraco** (richiesta A 2): sul telefono il tavolo è appoggiato alla mano (`column-reverse`): dal basso la
+  propria parte (giochi del compagno compresi), il centro con i pozzetti, gli avversari in alto, che sono la parte che
+  scorre quando non c'è posto. Sul computer le tre parti affiancate.
+- **e798155, Tressette**: la mano in cinque carte per fila (a 390 erano tre file) e in due l'avversario in alto su una
+  riga.
+- **9edb797, Sette e mezzo con 5-12 giocatori sulla TV** (richiesta A 6): non era solo da 8 in su. Da 6 giocatori i
+  posti andavano su due file con le carte della fila sola (147 px): le carte della prima fila coprivano nomi e stato
+  della seconda, la seconda usciva dallo schermo (V12: 610 px in 527). Ora fino a 6 posti in una fila; da 8 a 12
+  (`.sm-molti`) due file compatte, pedina più piccola, il banco in una riga; le carte di un posto si sovrappongono di
+  più quando sono tante (`sm-kN`) e non escono dal posto. «il reale dà il doppio: 2 gettoni» nei posti stretti andava
+  su tre righe: lì si vede la forma breve «doppio +2», come «vince +1» (la frase intera resta nell'HTML e altrove).
+  V12 usava la soglia della TV (24 px) anche sul computer a 1366, dove il rem è 21 px: ora come V.
+- **475146e, mani lunghe in due file** (richiesta B 4, nota 2 di PL-A): Scala 40 e Burraco al massimo due
+  file (10 §2), poi la mano scorre di lato: le carte hanno `touch-action: pan-x` (gesti.css) e una mano che scorre in
+  verticale non si poteva più scorrere da una carta. Scala 40: oltre 7 carte metà per fila (14 = 7 + 7, stanno da
+  360 px in su; sul computer le due file in una riga); Burraco: `rowsOf` allarga le file finché sono due, i gruppi di
+  seme o valore restano interi. Lo scorrimento parte dalla prima carta: margini automatici (`safe center` non c'è in
+  Chromium 94). B-2 controlla anche «in due file al massimo»; prova nuova in `test/hub/partita.test.mjs`.
+
+Come ho verificato: un banco di prova fuori dal repository (scratchpad, pagine che disegnano `table()` e `hand()` di un
+gioco con uno stato preparato, poi Chromium) misura per ogni caso le carte sovrapposte, le carte fuori dal tavolo, i
+contenitori che tagliano o scorrono e i contenuti che escono dal proprio posto. Scopa e Scopone da 4 a 15 carte in
+tavola, con e senza presa in mostra, a 360, 390, 412, 1366 e sulla TV a 1920 e 1366: puliti. Sette e mezzo da 4 a 12
+giocatori, in gioco, al banco e nel riepilogo, a 1920 e 1366: 63 casi puliti (esce dal posto solo la scritta animata
+«Sette e mezzo!», voluta). Mani di Scala 40 e Burraco da 14 a 30 carte a 360, 390, 412 e 1366: sempre due file al
+massimo, nessuna prima carta fuori, nessuno scorrimento verticale.
+
+Verifiche (dopo `npm run build`, una prova alla volta): `npm test` 598 prove, 597 verdi, 1 da fare; `hub-partita.mjs`
+B-7 B-4 V su scopa, scopa-4 e scopone 215 verdi; V su mercante-in-rete, burraco, tressette e scala-40 183 verdi (i 9
+rossi della stessa corsa erano V12, corretti in 9edb797); V e V12 su sette-e-mezzo 66 verdi, 0 rossi; B-2 e V su
+burraco e scala-40 dopo 475146e 95 verdi, 0 rossi. La riga informativa «testi sovrapposti «Burraco» e «Bruno»» di
+B-2 a 390 non è una sovrapposizione vista: «Bruno» è nella parte degli avversari scorsa sotto la barra (il tavolo la
+taglia); la prova B9/V dei testi sovrapposti, che guarda solo il testo visibile, è verde.
+
+Una nota sulle schermate «nuove» del coordinatore: le `hub-*.png` tracciate in `tools/e2e/out` erano quelle del
+repository (uguali byte per byte), non una corsa nuova; per questo le schermate prima e dopo di questo passo sono nella
+scratchpad di PL-B (fogli per gioco a 390 + 412, 1366 e 1920).
+
+Non corretto, da rivedere: a 360×740 (non tra le misure richieste) l'asta del Mercante e il Tressette in due con le
+accuse scorrono ancora; Sette e mezzo sul telefono con 12 giocatori: il banco in colonna è alto 260 px e i posti
+hanno una striscia di 81 px che scorre (03 §4 vuole la fascia che scorre, ma è stretta); il telefono in orizzontale
+(844×390) non è stato guardato; la Scopa con il pannello «Prendi» aperto stringe la tavola. Nota 1 di PL-A (`.mano`
+centrata che taglia le prime carte): dopo questi passi nessuna `.mano` va oltre lo schermo (Scopone e Tressette
+cinque per fila, le mani di 3 carte stanno da 273 px); Burraco e Scala 40 hanno il loro scorrimento che parte dalla
+prima carta. Non ho cambiato `.mano` in `partita.css`: farla scorrere taglierebbe gli anelli delle carte scelte.
+
+Non verificato: telefoni e TV veri, gesti con il dito vero su una mano che scorre; iPhone: DA VERIFICARE SU IPHONE.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -645,6 +713,8 @@ sotto, nessun pulsante TV in partita né a fine partita.
      `monet` aggiunto), 505, 525, 527, 529, 534, 552, 558 («gettoni» al posto di «monete»);
      `test/games/sette-e-mezzo.test.mjs` righe 507 (`chiudi` saltato nel confronto `act` → mossa: ora chiede
      conferma, la prova è in `test/hub/partita.test.mjs`), 511 (come sopra per il Mercante), 525, 533, 536, 540-543.
+   - Dopo P3: `test/games/sette-e-mezzo.test.mjs` riga 546 (la forma breve «doppio» nei posti stretti della TV) e
+     la prova nuova «sulla TV fino a 6 posti in una fila, da 7 a 11 in due file compatte» (9edb797).
    - M10, riga di chi vince: `test/games/mercante-in-rete.test.mjs:563` conta `<li[ >]` invece di `<li>` (la riga
      di chi vince ora è `<li class="vince">`).
    - P3 (pelle «Sul tavolo»): `test/games/rubamazzo.test.mjs` righe 262 («Ruba» con l'`aria-label`), 264 («Devi

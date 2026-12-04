@@ -99,7 +99,7 @@ export default {
     const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone'].filter(Boolean);
     const info = `<div class="sn-info" data-k="sn-info"><span>Smazzata ${v.deal}</span><span>Si vince a ${v.target}</span>${extra.length ? `<span>Con ${extra.join(', ')}</span>` : ''}</div>`;
 
-    let centre;
+    let centre, gioco = '';
     if (v.summary && v.phase !== 'play') centre = summaryHTML(st);
     else {
       const selMoves = sel ? movesOf(st, sel) : [];
@@ -107,10 +107,14 @@ export default {
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa presa' : ''} ${hint.includes(c) ? 'sn-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sn-ultima ultima' : ''}` })).join('');
       // M9: «Scopa!» o «Settebello» sul tavolo, solo nel fotogramma della presa
       const ev = !mv ? '' : mv.sweep ? evento('Scopa!', `sn-${v.deal}-${mv.n}`) : [mv.card, ...mv.take].includes('D7') ? evento('Settebello', `sn-${v.deal}-${mv.n}`) : '';
-      const move = mv ? `${ev}<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
-      centre = `${move}<div class="sn-tavola ${v.table.length > 8 ? 'sn-fitte' : v.table.length > 5 ? 'sn-molte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>`;
+      const move = mv ? `<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
+      // sn-kN: quante carte ci sono in tavola (15 = 15 o più): lo stile ne ricava file e misura, perché si vedano tutte
+      // intere; la presa in mostra sta sotto la tavola sul telefono, a sinistra sulla TV
+      gioco = ` sn-gioco sn-k${Math.min(v.table.length, 15)}${mv ? ' sn-con-mossa' : ''}`;
+      centre = `${ev}<div class="sn-tavola" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}`;
     }
-    return `<div class="sn">${teams}${seats}<div class="sn-centro">${centre}</div>${info}</div>`;
+    // sn-mano-lunga: sul telefono la mano va su due file (più di 5 carte) e al tavolo resta meno altezza
+    return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}">${teams}${seats}<div class="sn-centro${gioco}">${centre}</div>${info}</div>`;
   },
 
   hand(st, sel){

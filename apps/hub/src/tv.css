@@ -41,11 +41,13 @@ p.tv-gioco { display: block; margin-top: 1em; }
   box-shadow: inset 0 0 0 .1875rem var(--anello), var(--ombra-3); }
 .tv-fine .fine > * { margin: 0; }
 /* con i dettagli: due colonne (titolo, classifica e nota; i dettagli), perché la TV non si scorre */
-.tv-fine .fine.due { flex-direction: row; align-items: center; gap: 3rem; max-width: 94vw; }
+.tv-fine .fine.due { max-width: 94vw; }
+.tv-fine .fine-colonne { display: flex; align-items: center; gap: 3rem; }
 .tv-fine .fine-col { display: flex; flex-direction: column; gap: 1.5rem; flex: 1 1 0; min-width: 0; }
 .tv-fine .fine-col > * { margin: 0; }
 .tv-fine .fine-col-dettagli { flex-grow: 1.3; }
-.tv-fine .fine-titolo { font-size: 2.75rem; }
+/* il nastro su una riga: il riquadro si allarga fino a 80vw (94vw con i dettagli) invece di mandarlo a capo */
+.tv-fine .fine-titolo { font-size: 2.75rem; white-space: nowrap; }
 .tv-fine .fine-punti { font-size: 1.3em; } .tv-fine .fine-punti li { min-height: 3.25rem; }
 .tv-fine .dettagli > summary { display: none; }
 .tv-fine-nota { display: flex; align-items: center; justify-content: center; gap: .5rem; font: var(--peso-forte) 1rem/1.2 var(--font-testi); color: var(--testo); }
