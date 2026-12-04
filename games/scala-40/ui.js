@@ -174,9 +174,13 @@ export default {
     const turn = myTurn(st);
     const pool = myPool(v);
     const ids = turn ? parseSel(sel).filter((id) => pool.includes(id)) : [];
-    const cardsRow = `<div class="s4-mano">${pool.map((id) => (turn
+    // la mano in due file al massimo (10 §2): oltre 7 carte metà per fila; se una fila non sta, la mano scorre di lato
+    const cardOf = (id) => (turn
       ? cardHTML(id, { tag: 'button', extra: [ids.includes(id) ? 'scelta' : '', id === v.must ? 's4-presa' : ''].filter(Boolean).join(' '), attrs: `type="button" data-play="${id}" aria-pressed="${ids.includes(id)}"` })
-      : cardHTML(id))).join('')}</div>`;
+      : cardHTML(id));
+    const half = pool.length > 7 ? Math.ceil(pool.length / 2) : pool.length;
+    const cardsRow = `<div class="s4-mano"><div class="s4-righe">${[pool.slice(0, half), pool.slice(half)].filter((f) => f.length)
+      .map((f) => `<div class="s4-fila">${f.map(cardOf).join('')}</div>`).join('')}</div></div>`;
     let hint = '', btns = [], extra = '', go = false;
 
     if (v.phase === 'riepilogo'){

@@ -385,6 +385,8 @@ async function provaBurraco(){
         return { n: cards.length, rows: rows.size, bad, scrollW: document.documentElement.scrollWidth, vw: innerWidth, scorre: scroller.scrollHeight > scroller.clientHeight };
       });
       check('B-2', `${label}: ${r.n} carte in ${r.rows} file, ognuna con almeno 28 px visibili e nello schermo`, r.n >= 14 && !r.bad.length, r.bad.slice(0, 5).join(', ') || `${r.n} carte`);
+      // 10 §2: le mani lunghe stanno in due file al massimo e scorrono di lato (le carte hanno touch-action: pan-x)
+      check('B-2', `${label}: la mano in due file al massimo`, r.rows <= 2, `${r.rows} file`);
       check('B-2', `${label}: nessuna barra orizzontale`, r.scrollW === r.vw, `${r.scrollW} su ${r.vw}`);
       await shot(p, `burraco-mano-${vp.width}`);
       await misuraTelefono(p, 'B-2', label);

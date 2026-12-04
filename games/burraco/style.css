@@ -129,4 +129,9 @@
 .bu-mano { --cw: max(56px, min(16.5vw, 72px, 11vh)); padding-top: calc(var(--cw) * .3); }
 /* più di 16 carte: un po' più piccole, mai sotto 56 px (striscia visibile ≥ 28 px anche nelle file strette, B-2) */
 .bu-mano.bu-tante { --cw: max(56px, min(14vw, 62px, 9.5vh)); }
+/* al massimo due file (rowsOf, 10 §2): quando una fila è più larga dello schermo la mano scorre di lato. Le carte hanno
+   touch-action: pan-x (gesti.css), quindi la mano non scorre più in verticale. I margini automatici centrano la fila
+   quando sta e la fanno partire dal bordo, dalla prima carta, quando non sta (safe center non c'è in Chromium 94) */
+.tel-mano > .mano-scorre.bu-mano { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; align-items: flex-start; padding-bottom: 4px; }
+.bu-mano .bu-fila { flex: none; max-width: none; margin-left: auto; margin-right: auto; }
 
