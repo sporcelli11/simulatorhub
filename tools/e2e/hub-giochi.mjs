@@ -117,6 +117,11 @@ async function runGame(id){
           await p.waitForTimeout(60);
           const scelta = p.locator(`[data-play="${play}"].scelta`);
           if (await scelta.count()) await scelta.first().click().catch(() => {});
+          // più mosse con la stessa carta (10 §4): la carta resta alzata e si tocca uno dei punti d'arrivo accesi
+          await p.waitForTimeout(60);
+          const accesi = p.locator('.tel [data-drop].acceso');
+          const na = (await scelta.count()) ? await accesi.count() : 0;
+          if (na) await accesi.nth(Math.floor(Math.random() * na)).click().catch(() => {});
         } else {
           await buttons[Math.floor(Math.random() * buttons.length)].click().catch(() => {});
         }

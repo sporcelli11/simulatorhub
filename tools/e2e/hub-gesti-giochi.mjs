@@ -25,6 +25,8 @@ const OUT = new URL('./out/', import.meta.url).pathname;
 const GIOCHI = {
   briscola: { n: 2 },
   tressette: { n: 4, options: { punti: 21 } },
+  // almeno: le mosse rare da provare (se in una partita non capitano se ne gioca un'altra, fino a volte)
+  rubamazzo: { n: 3, almeno: { furti: 1 }, volte: 4 },
 };
 const args = process.argv.slice(2);
 const so = args.indexOf('--solo');
@@ -43,6 +45,11 @@ const PIANI = {
   tressette: (m, rnd) => m.segnale
     ? { trascina: null, tocca: [m.card, `segnale:${m.segnale}`] }
     : { trascina: [{ carta: m.card, su: 'tavolo' }], tocca: [m.card, rnd() < 0.5 ? m.card : 'tavolo'] },
+  // sul mazzetto da rubare, su una carta da prendere (a caso fra quelle della presa) o sul tavolo per lasciarla
+  rubamazzo: (m, rnd) => {
+    const su = m.ruba != null ? `p:${m.ruba}` : m.take.length ? `t:${m.take[Math.floor(rnd() * m.take.length)]}` : 'tavolo';
+    return { trascina: [{ carta: m.card, su }], tocca: [m.card, su] };
+  },
 };
 
 const srv = await startDevServer({ port: 0 });
@@ -139,6 +146,9 @@ async function trascina(p, carta, su, { lancio = false } = {}){
   }
   await sleep(60);
   acceso = await p.evaluate((k) => !!document.querySelector(`[data-drop="${k}"].acceso`), su);
+  // la prima volta su ogni tipo di punto d'arrivo (tavolo, carta, mazzetto…), la foto a metà gesto con l'anello acceso
+  const tipo = su.split(':')[0];
+  if (!p.foto.has(tipo)){ p.foto.add(tipo); await p.screenshot({ path: `${OUT}gesti-${p.gioco}-sopra-${tipo}.png` }); }
   await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   return acceso;
 }
@@ -153,9 +163,10 @@ async function partita(game, modo){
   const cfg = GIOCHI[game];
   const T = await tavolo(game, cfg);
   const p = await telefono(T);
+  p.gioco = game; p.foto = new Set();
   const anna = T.gs[0];
   const rnd = caso(game.length * 31 + (modo === 'tocca' ? 1 : 2));
-  const conti = { mosse: 0, lanci: 0, doppie: 0, dai: 0, spenti: 0, segnali: 0 };
+  const conti = { mosse: 0, lanci: 0, doppie: 0, dai: 0, spenti: 0, segnali: 0, furti: 0, prese: 0 };
   const t0 = Date.now();
   try {
     while (anna.st.table.phase === 'partita'){
@@ -174,7 +185,10 @@ async function partita(game, modo){
       if (!carte.length){ await sleep(20); continue; }
       const piano = (m) => PIANI[game](m, rnd);
       const possibili = modo === 'trascina' ? carte.filter((m) => piano(m).trascina) : carte;
-      const m = possibili[Math.floor(rnd() * possibili.length)];
+      // le mosse rare (rubare un mazzetto, il segnale) si preferiscono, perché si provino davvero
+      const rare = possibili.filter((a) => a.ruba != null || a.segnale);
+      const tra = rare.length && rnd() < 0.7 ? rare : possibili;
+      const m = tra[Math.floor(rnd() * tra.length)];
       const come = piano(m);
       // il telefono deve mostrare il turno con quella carta giocabile (dopo i fotogrammi delle prese)
       await p.waitForSelector(`.tel-mano [data-play="${m.card}"].gioca`, { timeout: 15000 });
@@ -211,6 +225,8 @@ async function partita(game, modo){
       assert.ok(nuove.length === 1 && stessa(nuove[0], m), `${game} ${modo}: voluta ${JSON.stringify(m)}, mandata ${JSON.stringify(nuove)}`);
       conti.mosse++;
       if (m.segnale) conti.segnali++;
+      if (m.ruba != null) conti.furti++;
+      if (m.take?.length) conti.prese++;
     }
     assert.equal(anna.st.table.phase, 'fine', `${game} ${modo}: la partita non è finita`);
     const aiuti = await p.evaluate(() => window.__aiuti);
@@ -219,7 +235,8 @@ async function partita(game, modo){
     assert.deepEqual(p.errori, [], 'errori nella pagina');
     await p.waitForSelector('.tel-fine', { timeout: 10000 });
     await p.screenshot({ path: `${OUT}gesti-${game}-${modo}-fine.png` });
-    console.log(`· ${game}, solo ${modo === 'trascina' ? 'trascinando' : 'toccando'}: ${conti.mosse} mosse${conti.lanci ? ` (${conti.lanci} lanci)` : ''}${conti.segnali ? ` (${conti.segnali} con il segnale)` : ''}${conti.doppie ? ` (${conti.doppie} in due lasciate)` : ''}${conti.dai ? `, ${conti.dai} volte «Dai le carte»` : ''}, mano disegnata ${aiuti} ${aiuti === 1 ? 'volta' : 'volte'}, ${Math.round((Date.now() - t0) / 1000)} s`);
+    console.log(`· ${game}, solo ${modo === 'trascina' ? 'trascinando' : 'toccando'}: ${conti.mosse} mosse${conti.lanci ? ` (${conti.lanci} ${conti.lanci === 1 ? 'lancio' : 'lanci'})` : ''}${conti.segnali ? ` (${conti.segnali} con il segnale)` : ''}${conti.furti ? ` (${conti.furti} ${conti.furti === 1 ? 'mazzetto rubato' : 'mazzetti rubati'})` : ''}${conti.prese ? ` (${conti.prese} prese)` : ''}${conti.doppie ? ` (${conti.doppie} in due lasciate)` : ''}${conti.dai ? `, ${conti.dai} volte «Dai le carte»` : ''}, mano disegnata ${aiuti} ${aiuti === 1 ? 'volta' : 'volte'}, ${Math.round((Date.now() - t0) / 1000)} s`);
+    return conti;
   } catch (e){
     fallite.push(`${game} ${modo}: ${e.message}`);
     console.error(`✗ ${game} ${modo}: ${e.message}`);
@@ -233,7 +250,17 @@ async function partita(game, modo){
 try {
   for (const game of lista){
     // le due partite dello stesso gioco insieme (due tavoli, due telefoni)
-    await Promise.all(MODI.map((modo) => partita(game, modo)));
+    await Promise.all(MODI.map(async (modo) => {
+      const { almeno = {}, volte = 1 } = GIOCHI[game];
+      for (let v = 1; v <= volte; v++){
+        const c = await partita(game, modo);
+        if (!c) return;   // fallita: è già in fallite
+        const mai = Object.keys(almeno).filter((k) => c[k] < almeno[k]);
+        if (!mai.length) return;
+        if (v === volte) fallite.push(`${game} ${modo}: in ${v} partite mai ${mai.join(', ')}`);
+        else console.log(`  ${game} ${modo}: nessuna mossa «${mai.join(', ')}», si gioca un'altra partita`);
+      }
+    }));
   }
 } finally {
   await browser.close();

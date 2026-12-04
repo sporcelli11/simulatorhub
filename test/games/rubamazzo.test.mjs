@@ -246,22 +246,29 @@ test('rubamazzo: il computer ruba il mazzetto più grosso e cala la carta più s
   assert.deepEqual(chooseMove(v, [lascia('D5')]), lascia('D5'));
 });
 
-test('rubamazzo: interfaccia — tocchi, scelte (prendi, ruba, lascia), fotogrammi, fine', () => {
+test('rubamazzo: interfaccia — tocchi, gesti (prendi, ruba, lascia: punti d\'arrivo sul tavolo), fotogrammi, fine', () => {
   const members = [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Pino <b>' }, { seat: 2, name: 'Lella' }];
   const s0 = state({ n: 3, hands: [['D9', 'C3', 'S2'], ['B1'], ['B2']], table: ['S9', 'B4'], piles: [[], ['C4', 'C9'], ['B3', 'B9']], stock: ['C1', 'C5', 'C6', 'C7', 'C8', 'C10'] });
   const st = { table: { members, phase: 'partita' }, me: { seat: 0 }, view: rubamazzo.view(s0, 0), legal: rubamazzo.legal(s0, 0), status: rubamazzo.status(s0) };
   assert.deepEqual(st.legal, [take('D9', 'S9'), ruba('D9', 1), ruba('D9', 2)], 'deve prendere: il tre e il due restano in mano');
   assert.deepEqual(ui.tap(st, 'D9', null), { sel: 'D9' });
   assert.deepEqual(ui.tap(st, 'D9', 'D9'), { sel: 'D9' }, 'più scelte: il secondo tocco non gioca');
-  assert.deepEqual(ui.tap(st, 'D9#2', 'D9'), { action: ruba('D9', 2), sel: null });
-  assert.deepEqual(ui.tap(st, 'D9#0', null), { sel: 'D9' });
+  // gesti (10 §4): la carta si lascia sulla carta da prendere, sul mazzetto da rubare o sul tavolo; niente pulsanti
+  assert.deepEqual(ui.bersagli(st, ['D9']), ['t:S9', 'p:1', 'p:2']);
+  assert.deepEqual(ui.lascia(st, ['D9'], 'p:2', 'D9'), { action: ruba('D9', 2), sel: null }, 'toccato il mazzetto con la carta alzata');
+  assert.deepEqual(ui.lascia(st, ['D9'], 'p:1', null), { action: ruba('D9', 1), sel: null });
+  assert.deepEqual(ui.lascia(st, ['D9'], 't:S9', null), { action: take('D9', 'S9'), sel: null });
+  for (const k of ['t:B4', 'tavolo', 'p:0']) assert.equal(ui.lascia(st, ['D9'], k, null), null, `${k}: torna in mano`);
+  assert.deepEqual(ui.bersagli(st, ['C3']), [], 'carta ferma: niente si accende');
+  assert.deepEqual(ui.bersagli(st, ['D9', 'C3']), [], 'una carta alla volta');
   assert.deepEqual(ui.tap(st, 'C3', null), { sel: 'C3' }, 'carta che non si può giocare: si alza (PL-B, B5), nessuna mossa');
   assert.ok(!('action' in ui.tap(st, 'C3', 'C3')), 'nemmeno al secondo tocco');
   const hand = ui.hand(st, 'D9');
-  for (const i of [0, 1, 2]) assert.ok(hand.includes(`data-play="D9#${i}"`));
-  // pelle «Sul tavolo» (PL-B, P3): nel pulsante due parole, il numero delle carte nell'etichetta per chi legge con la voce
-  assert.ok(hand.includes('>Ruba a Pino &lt;b&gt;<') && hand.includes('aria-label="Ruba il mazzetto di Pino &lt;b&gt; (2 carte)"') && hand.includes('Prendi'));
-  assert.ok(!/mini-faccia[^"]*" data-card/.test(hand), 'le carte nei pulsanti non hanno data-card');
+  assert.ok(!hand.includes('data-play="D9#') && !hand.includes('Prendi') && !hand.includes('Ruba'), 'niente pulsanti di scelta');
+  assert.ok(hand.includes('Scegli che cosa fare'));
+  const punti = ui.table(st, 'D9');
+  for (const k of ['tavolo', 't:S9', 't:B4', 'p:1', 'p:2']) assert.ok(punti.includes(`data-drop="${k}"`), `${k} disegnato`);
+  assert.ok(!punti.includes('data-drop="p:0"'), 'il proprio mazzetto non è un punto d\'arrivo');
   assert.ok(ui.hand(st, null).includes('Devi prendere'));
   assert.ok(ui.hand(st, null).includes('aria-disabled="true"'));
   const html = ui.table(st);
@@ -280,7 +287,9 @@ test('rubamazzo: interfaccia — tocchi, scelte (prendi, ruba, lascia), fotogram
   const two = state({ n: 3, hands: [['D9', 'C3'], ['B1'], ['B2']], table: ['B4'], piles: [[], [], ['B3', 'B9']], stock: ['C1', 'C5', 'C6'] });
   const st2 = { ...st, view: rubamazzo.view(two, 0), legal: rubamazzo.legal(two, 0) };
   assert.deepEqual(ui.tap(st2, 'D9', 'D9'), { sel: 'D9' }, 'ruba o cala: due scelte');
-  assert.ok(ui.hand(st2, 'D9').includes('Lasciala in tavola'));
+  assert.deepEqual(ui.bersagli(st2, ['D9']), ['p:2', 'tavolo']);
+  assert.deepEqual(ui.lascia(st2, ['D9'], 'tavolo', 'D9'), { action: lascia('D9'), sel: null }, 'sul tavolo: la carta si lascia');
+  assert.ok(ui.hand(st2, 'D9').includes('Scegli che cosa fare'));
   // fotogrammi: furto e presa si vedono per un attimo, il calo no
   const stole = rubamazzo.apply(s0, 0, ruba('D9', 2));
   const next = { ...st, view: rubamazzo.view(stole, 0), legal: [], status: rubamazzo.status(stole) };

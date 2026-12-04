@@ -677,3 +677,48 @@ Schermate guardate (`team/pl-a/g2/` dello scratchpad):
 - Briscola dopo la mossa;
 - Tressette in quattro con la carta alzata, i due gettoni e il tavolo acceso, a 412 e a 360 px;
 - Tressette con la carta sul gettone «Busso», e la presa con il nastro «Busso».
+
+### G2-2 · Rubamazzo
+
+PL-B non tocca il Rubamazzo, quindi viene prima di Scopa e Scopone (che aspettano la base con le correzioni di PL-B).
+
+- **Punti d'arrivo** (10 §4):
+  - ogni carta in tavola: `data-drop="t:<carta>"`, per prenderla. Con «prende tutte le uguali» la presa ha più carte
+    e vale una qualunque di loro;
+  - il mazzetto di ogni avversario: `data-drop="p:<posto>"`, per rubarlo. Il proprio mazzetto no;
+  - la radice del tavolo (`.rm`): `data-drop="tavolo"`, per lasciare la carta (anche il lancio verso l'alto).
+- `bersagli` accende solo i punti d'arrivo delle mosse di `st.legal` per quella carta; `lascia` dà la mossa che ha lì
+  il suo punto d'arrivo. Con «Devi prendere» il tavolo non si accende: la carta lasciata lì torna in mano.
+- **Via i pulsanti di scelta** «Prendi», «Ruba a …», «Lasciala» (con le facce piccole dentro) e i tocchi
+  `carta#indice`; via il loro CSS. Con più mosse per la stessa carta, la carta si alza e si tocca il punto d'arrivo
+  acceso. Con una mossa sola il tocco resta com'era (`toccoCarta`).
+- Il momento resta: «Scegli che cosa fare», «Tocca di nuovo», «Non prende niente», «Devi prendere».
+- Parole: con la carta alzata e più scelte, da 3 pulsanti (fino a 5 parole) a 0. Momento di 3-4 parole come prima.
+  Sul telefono, in partita: 4 parole («Rubamazzo Tocca a te», conto di hub-partita).
+
+Prove:
+- `test/games/rubamazzo.test.mjs`: i tocchi `#` e i testi dei pulsanti lasciano il posto a `bersagli` e `lascia`.
+  Controlla: prendere, rubare l'uno o l'altro mazzetto, lasciare; carta ferma spenta; il proprio mazzetto non è un
+  punto d'arrivo; niente «Prendi» né «Ruba» nella mano.
+- `test/hub/gesti-giochi.test.mjs`: Rubamazzo in 2 (36 stati, 60 mosse), in 3 (36, 58), in 4 (36, 67) e in 2 con
+  «prende tutte le uguali» (36, 57). Le partite contengono furti, carte con più scelte e una presa di due carte
+  (contate a parte con uno script nello scratchpad, `g2/rm-copertura.mjs`).
+- `tools/e2e/hub-gesti-giochi.mjs`, in tre:
+  - la carta va sul mazzetto (`p:`), su una carta della presa scelta a caso (`t:`) o sul tavolo;
+  - le mosse rare (furti, segnali del Tressette) si scelgono di preferenza. Se in una partita non c'è un furto se ne
+    gioca un'altra, fino a quattro (`almeno`, `volte`);
+  - la prima volta su ogni tipo di punto d'arrivo si fa una foto a metà gesto.
+  Risultati dell'ultimo giro completo: Rubamazzo solo trascinando 12 mosse (6 mazzetti rubati, 2 prese, 1 lancio),
+  44 s; solo toccando 12 mosse (2 mazzetti rubati, 4 prese), 30 s. Nello stesso giro di nuovo verdi Briscola (20 + 20)
+  e Tressette (30 + 30, 4 con il segnale).
+- `tools/e2e/hub-giochi.mjs`: se la carta resta alzata dopo il secondo tocco, tocca un punto d'arrivo acceso a caso.
+  Prima con più scelte non giocava; ora gioca. Verde su Briscola, Tressette e Rubamazzo, 24 mosse ciascuno.
+- hub-partita (Rubamazzo): 152 controlli verdi.
+- `npm test`: 600 prove, 599 verdi, 1 da fare.
+
+Schermate guardate (`team/pl-a/g2/`):
+- `gesti-rubamazzo-sopra-p.png`: la carta sopra il mazzetto di Bruno, con l'anello largo. Il tavolo è acceso,
+  perché la regola permette di lasciare la carta;
+- `gesti-rubamazzo-sopra-t.png`: «Devi prendere», la carta sopra la carta uguale in tavola. Il tavolo è spento e le
+  carte ferme sono grigie;
+- le schermate di fine partita.

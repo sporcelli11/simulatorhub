@@ -13,6 +13,7 @@ import { GAMES } from '../../games/index.js';
 import { carteDi, conGesti, TAVOLO } from '../../apps/hub/src/gesti.js';
 import briscola from '../../games/briscola/ui.js';
 import tressette from '../../games/tressette/ui.js';
+import rubamazzo from '../../games/rubamazzo/ui.js';
 
 const SEME = '0123456789abcdef0123456789abcdef';
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
@@ -120,7 +121,7 @@ function partita(id, ui, { seats, options = {}, seme = 1, ferme = true } = {}){
 }
 
 test('i giochi di G2 hanno i gesti (bersagli e lascia)', () => {
-  for (const ui of [briscola, tressette]) assert.ok(conGesti(ui));
+  for (const ui of [briscola, tressette, rubamazzo]) assert.ok(conGesti(ui));
 });
 
 test('briscola: ogni carta giocabile va sul tavolo, trascinata o toccata; il lancio è il tavolo', () => {
@@ -145,4 +146,14 @@ test('tressette: carta sul tavolo; con la carta d\'uscita alzata i segnali sono 
   // «carta ferma» per le mosse con il segnale, che quindi si prova a parte
   const b = partita('tressette', tressette, { seats: 4, options: { punti: 21, accuse: 'facoltative' }, seme: 4, ferme: false });
   assert.ok(b.stati > 20, JSON.stringify(b));
+});
+
+test('rubamazzo: la carta va sulla carta da prendere, sul mazzetto da rubare o sul tavolo; niente scelte a pulsanti', () => {
+  for (const seats of [2, 3, 4]){
+    const r = partita('rubamazzo', rubamazzo, { seats, seme: 10 + seats });
+    assert.ok(r.stati > 10 && r.mosse > r.stati, JSON.stringify(r));
+  }
+  // «prende tutte le uguali» (variante): una presa con più carte si fa lasciando la carta su una qualunque di loro
+  const t = partita('rubamazzo', rubamazzo, { seats: 2, options: { prendeTutte: true }, seme: 7 });
+  assert.ok(t.stati > 10, JSON.stringify(t));
 });
