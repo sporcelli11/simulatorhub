@@ -23,18 +23,40 @@ test('i Classici vengono prima del Natale, e Briscola è la prima', () => {
 });
 
 for (const oggi of ['2026-12-04T10:00:00', '2026-06-15T10:00:00', '2027-01-05T10:00:00']){
-  test(`pagina d'inizio al ${oggi.slice(0, 10)}: «Classici» è il primo scaffale`, () => {
-    const { html } = menuScreen({ view: 'inizio' }, { oggi: new Date(oggi) });
-    const titoli = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((m) => m[1].trim());
-    const iCl = titoli.findIndex((t) => /^Classici/.test(t)), iNa = titoli.findIndex((t) => /Natale/.test(t));
-    assert.ok(iCl >= 0 && iNa > iCl, `titoli: ${titoli.join(' | ')}`);
-    assert.ok(html.indexOf('data-game="briscola"') < html.indexOf('data-game="tombola"'));
-    assert.ok(/Hai un codice\?/.test(html));
-    assert.ok(/Niente denaro, mai/.test(html));
-    assert.ok(!DENARO.test(html));
-    assert.equal(/È tempo di feste/.test(html), stagioneFeste(new Date(oggi)));
+  test(`catalogo del modo al ${oggi.slice(0, 10)}: «Classici» è il primo scaffale, Briscola la prima carta`, () => {
+    for (const modo of ['tv', 'telefoni', 'computer']){
+      const { html } = menuScreen({ view: 'modo', modo }, { oggi: new Date(oggi) });
+      const titoli = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((m) => m[1].trim());
+      const iCl = titoli.findIndex((t) => /^Classici/.test(t)), iNa = titoli.findIndex((t) => /Natale/.test(t));
+      assert.ok(iCl >= 0 && iNa > iCl, `${modo}: ${titoli.join(' | ')}`);
+      assert.ok(html.indexOf('data-game="') === html.indexOf('data-game="briscola"'), `${modo}: prima carta`);
+      assert.ok(!DENARO.test(html));
+      assert.equal(/È tempo di feste/.test(html), stagioneFeste(new Date(oggi)));
+    }
   });
 }
+
+test('inizio (08 S1-S5): «Come giocate?» con i tre modi e che cosa serve, «Hai un codice?», niente catalogo', () => {
+  const { html } = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-04T10:00:00') });
+  assert.match(html, /Come giocate\?/);
+  for (const m of ['tv', 'telefoni', 'computer']) assert.match(html, new RegExp(`href="#/modo/${m}"`));
+  assert.match(html, /Chromecast o Google TV\. Con iPhone si duplica lo schermo\./);
+  assert.match(html, /Nella stessa stanza o a distanza, con un link\./);
+  assert.match(html, /Hai un codice\?/);
+  assert.match(html, /Niente denaro, mai/);
+  assert.equal((html.match(/data-game=/g) || []).length, 0, 'il catalogo sta in #/modo/<modo>');
+  assert.ok(html.indexOf('Come giocate?') < html.indexOf('Hai un codice?'));
+});
+
+test('catalogo contro il computer: solo i 9 giochi con il computer; con la TV e i telefoni il tocco apre il tavolo', () => {
+  const pc = menuScreen({ view: 'modo', modo: 'computer' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
+  const ids = [...pc.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.length, 9);
+  assert.ok(!ids.includes('tombola') && !ids.includes('mercante-in-rete'));
+  assert.ok(!/data-apri=/.test(pc), 'contro il computer il tocco porta alla scheda');
+  const tv = menuScreen({ view: 'modo', modo: 'tv' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
+  assert.equal((tv.match(/data-apri="/g) || []).length, 11);
+});
 
 test('la stagione delle feste va dal 1° dicembre al 6 gennaio', () => {
   assert.equal(stagioneFeste(new Date('2026-11-30T12:00:00')), false);

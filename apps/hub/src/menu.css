@@ -37,32 +37,44 @@ body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
 .testata-nav a { display: inline-flex; align-items: center; min-height: var(--bersaglio); padding: 0 var(--sp-2); color: var(--testo); font: var(--peso-forte) var(--fs-2) var(--font-testi);
   text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--linea-forte); border-radius: var(--r-1); }
 
-/* ---------- inizio: eroe (ventaglio e motto) e «Hai un codice?» ---------- */
-.eroe { display: grid; gap: var(--sp-4); margin-bottom: var(--sp-5); }
-.eroe-motto { display: flex; align-items: center; gap: var(--sp-4); }
-.ventaglio { display: flex; flex: none; padding: var(--sp-3) calc(var(--cw) * .6) 0; --cw: 2.5rem; }
+/* ---------- inizio (08 S1-S5): motto piccolo, «Come giocate?» con i tre modi, «Hai un codice?» ---------- */
+.testata-inizio { justify-content: space-between; flex-wrap: wrap; row-gap: 0; }
+.eroe-motto { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.ventaglio { display: flex; flex: none; padding: var(--sp-2) calc(var(--cw) * .6) 0; --cw: 1.5rem; }
 .ventaglio .carta { flex: none; margin: 0 calc(var(--cw) * -.22); transform-origin: 50% 120%; box-shadow: var(--ombra-carta); }
-.ventaglio .carta:nth-child(1) { transform: rotate(-14deg); } .ventaglio .carta:nth-child(2) { transform: rotate(-5deg) translateY(-3px); }
-.ventaglio .carta:nth-child(3) { transform: rotate(5deg) translateY(-3px); } .ventaglio .carta:nth-child(4) { transform: rotate(14deg); }
-.motto { margin: 0; font: var(--peso-display) var(--fs-4)/1.2 var(--font-titoli); letter-spacing: -.01em; }
-.sotto-motto { display: none; margin: var(--sp-2) 0 0; color: var(--testo-2); }
-.codice { padding: var(--sp-4); }
+.ventaglio .carta:nth-child(1) { transform: rotate(-14deg); } .ventaglio .carta:nth-child(2) { transform: rotate(-5deg) translateY(-2px); }
+.ventaglio .carta:nth-child(3) { transform: rotate(5deg) translateY(-2px); } .ventaglio .carta:nth-child(4) { transform: rotate(14deg); }
+.motto { margin: 0; font: var(--peso-titolo) var(--fs-2)/1.3 var(--font-titoli); color: var(--testo-2); }
+.torna { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--bersaglio-grande); margin: 0 0 var(--sp-4); padding: 0 var(--sp-4); border-radius: var(--r-2);
+  background: var(--attenzione); color: var(--su-attenzione); text-decoration: none; font-weight: var(--peso-forte); }
+.torna .ico { width: 1.25rem; height: 1.25rem; order: 2; margin-left: auto; }
+.come-giocate { margin: 0 0 var(--sp-5); }
+.come-giocate h1 { font-size: var(--fs-6); margin-bottom: var(--sp-3); }
+.modi-scelta { display: grid; gap: var(--sp-3); }
+.modo-scelta { display: grid; grid-template-columns: auto 1fr; column-gap: var(--sp-3); row-gap: .125rem; align-items: center; min-height: 4.75rem; padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-2); border: var(--bordo-2) solid var(--linea-forte); background: var(--superficie); color: var(--testo); text-decoration: none; box-shadow: var(--ombra-appoggio);
+  transition: transform var(--dur-1) var(--curva-esce); touch-action: manipulation; }
+.modo-scelta .ico { grid-row: 1 / 3; width: 2.25rem; height: 2.25rem; color: var(--marca); }
+.modo-scelta b { font: var(--peso-display) var(--fs-4)/1.15 var(--font-titoli); }
+.modo-scelta span { grid-column: 2; font-size: var(--fs-2); line-height: 1.35; color: var(--testo-2); }
+.modo-scelta:active { transform: scale(.97); }
+.codice { padding: var(--sp-4); margin-bottom: var(--sp-6); }
 .codice h2 { font-size: var(--fs-4); margin-bottom: var(--sp-2); }
 .codice-riga { display: flex; gap: var(--sp-2); }
 .codice-riga input { flex: 1 1 auto; text-transform: uppercase; letter-spacing: .2em; font: var(--peso-display) var(--fs-4) var(--font-titoli); text-align: center; }
 .codice-riga .btn { flex: none; }
 .codice .nota { margin: var(--sp-2) 0 0; }
 .codice .errore { margin: var(--sp-2) 0 0; }
-.torna { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--bersaglio); margin-top: var(--sp-3); padding: 0 var(--sp-3); border-radius: var(--r-2);
-  background: var(--superficie-bassa); color: var(--testo); text-decoration: none; font-weight: var(--peso-forte); }
-.torna .ico { width: 1.25rem; height: 1.25rem; }
+/* catalogo del modo: il modo scelto in testa, con «Cambia» */
+.modo-testa { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-1); font-size: var(--fs-3); }
+.modo-testa .ico { width: 1.75rem; height: 1.75rem; color: var(--marca); }
+.modo-testa a { display: inline-flex; align-items: center; min-height: var(--bersaglio); padding: 0 var(--sp-1); color: var(--testo); font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: .2em; }
+.catalogo .contenuto > .nota { margin: 0 0 var(--sp-5); }
 
 /* ---------- scaffali ---------- */
 .scaffale { margin: 0 0 var(--sp-6); }
 .scaffale-testa { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; }
 .scaffale-testa h2 { margin: 0; }
-.scaffale-testa .tutti { margin-left: auto; display: inline-flex; align-items: center; min-height: var(--bersaglio); padding: 0 var(--sp-2); color: var(--testo);
-  font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: .2em; border-radius: var(--r-1); }
 .scaffale > .nota { margin: var(--sp-1) 0 var(--sp-3); }
 .nastrino { display: inline-flex; align-items: center; padding: .125rem var(--sp-3); border-radius: var(--r-pillola); background: var(--feste-800); color: var(--crema-50);
   font: var(--peso-forte) var(--fs-2)/1.4 var(--font-testi); }
@@ -71,16 +83,15 @@ body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
 .presto .presto-gruppo { margin: 0 0 var(--sp-1); }
 .presto h2 { margin-bottom: var(--sp-1); }
 
-/* benvenuto (la prima volta, 04 §5.2 O1): scheda in linea, mai una finestra */
-.benvenuto { margin: 0 0 var(--sp-6); border-left: .375rem solid var(--marca); }
-.benvenuto h2 { font-size: var(--fs-4); }
 
-/* tre modi di giocare */
-.tre-modi { margin: 0 0 var(--sp-6); }
+.piede { margin-top: var(--sp-6); padding-top: var(--sp-3); border-top: var(--bordo-1) solid var(--linea); color: var(--testo-2); font-size: var(--fs-2); }
+.piede p { margin: var(--sp-2) 0 0; }
+.piede-nav { display: flex; flex-wrap: wrap; column-gap: var(--sp-4); }
+.piede-nav a { display: inline-flex; align-items: center; min-height: var(--bersaglio); color: var(--testo); font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: .2em; }
+/* «Come funziona»: l'elenco dei tre modi */
 .modi-lista { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }
 .modi-lista li { display: flex; gap: var(--sp-3); align-items: flex-start; }
 .modi-lista .ico { width: 1.75rem; height: 1.75rem; color: var(--marca); margin-top: .05rem; }
-.piede { padding-top: var(--sp-4); border-top: var(--bordo-1) solid var(--linea); color: var(--testo-2); font-size: var(--fs-2); }
 
 /* ---------- pagina di categoria ---------- */
 .titolo-scaffale { margin-top: var(--sp-6); }
@@ -164,17 +175,16 @@ body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
 @media (min-width: 600px) {
   :root { --margine-pagina: 1.5rem; }
   .griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
-  .ventaglio { --cw: 3.25rem; }
-  .motto { font-size: var(--fs-5); }
-  .sotto-motto { display: block; }
-  .eroe { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+  .ventaglio { --cw: 1.75rem; }
 }
 @media (min-width: 1024px) {
   :root { --margine-pagina: 2rem; }
   .griglia { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ventaglio { --cw: 4rem; }
-  .motto { font-size: var(--fs-6); }
-  .eroe { margin-bottom: var(--sp-6); }
+  .modi-scelta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .modo-scelta { grid-template-columns: 1fr; align-content: start; row-gap: var(--sp-2); min-height: 9rem; padding: var(--sp-4) var(--sp-5); }
+  .modo-scelta .ico { grid-row: auto; width: 2.5rem; height: 2.5rem; }
+  .modo-scelta span { grid-column: 1; }
+  .codice { max-width: 34rem; }
   .gioco-fascia { height: 6.5rem; }
   .emblema { --cw: 3rem; }
   .scheda-griglia { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; column-gap: var(--sp-6); }

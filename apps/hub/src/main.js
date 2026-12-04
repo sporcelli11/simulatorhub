@@ -33,7 +33,7 @@ import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { connectTable, createTableOnline, savedName, saveName } from './net.js';
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
-import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer } from './menu.js';
+import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi } from './menu.js';
 import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML } from './partita.js';
@@ -63,6 +63,7 @@ const route = () => {
   const h = location.hash.replace(/^#\/?/, '').split('/');
   if (h[0] === 't' && CODE_RE.test(h[1] || '')) return { page: 'telefono', code: h[1] };
   if (h[0] === 'tv' && CODE_RE.test(h[1] || '')) return { page: 'tv', code: h[1] };
+  if (h[0] === 'modo' && modoDi(h[1])) return { page: 'menu', view: 'modo', modo: h[1] };
   if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', cat: ['classici', 'natale'].includes(h[1]) ? h[1] : null };
   if (h[0] === 'gioco' && gameInfo(h[1])){
     const g = gameInfo(h[1]);
@@ -168,6 +169,7 @@ function enter(r){
   document.documentElement.dataset.schermo = r.page === 'tv' ? 'tv' : 'telefono';
   if (r.page === 'menu'){
     document.body.dataset.pagina = 'menu';
+    if (r.view === 'modo') ricordo.set('tavolata.modo', r.modo);   // l'ultimo modo scelto (08 S4)
     prep = r.view === 'computer' ? sceltaComputer(r.id) : null;
     screenKey = '';
     renderMenu(r);

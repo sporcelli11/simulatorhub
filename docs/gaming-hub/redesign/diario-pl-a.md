@@ -169,3 +169,26 @@ Non verificato: telefono vero, TV vera e Chromecast (L2); iPhone: DA VERIFICARE 
 
 A11 («Come giocate?» nella scheda) e A12 (salotto a passi per modo) non si fanno come scritti in 00 §9.2: il modo
 si sceglie prima del gioco (08). A13 (TV in attesa) era già fatto (passo 5) e resta.
+
+## Documento 08: il modo prima del gioco (lavoro «A2», 08 §9)
+
+Ripresa del 04/12 dopo la decisione G8 dell'utente. Unito `redesign/base` fino a `39bfb79` (documento 08 e
+`table.tv` nel server), `npm test` 462 (461 verdi, 1 «todo» di PL-C). Valori di `tavolata.modo` e di
+`tavolata.modo.<CODICE>`: `'tv' | 'telefoni' | 'computer'` (08 §8.2); quelli vecchi `'insieme'` e `'solo'` spariscono.
+
+### A2-1 · S4, S5, S7: l'Inizio con i tre modi, `tavolata.modo`, `#/modo/<modo>`
+
+File: `apps/hub/src/menu.js`, `apps/hub/src/menu.css`, `apps/hub/src/main.js`, `test/hub/catalogo.test.mjs`, questo diario.
+
+- Inizio: logo con il ventaglio piccolo e un motto che non ripete i modi («I giochi di carte di sempre, al tavolo di
+  casa.»), «Torna al tavolo» se c'è, «Come giocate?» con tre scelte grandi e la riga di che cosa serve (S5), «Hai un
+  codice?», piede con «Come funziona», «Il tuo mazzo», «Tutti i giochi e le regole» e «Niente denaro, mai». Tolti
+  dall'Inizio il catalogo, il benvenuto, «Tre modi di giocare» e i collegamenti in testata (R6).
+- `#/modo/tv|telefoni|computer`: il modo in testa con «Cambia» (torna all'Inizio), Classici poi Natale (contro il
+  computer solo i 9 giochi con il computer), In arrivo in fondo senza azione. Entrare nella rotta scrive
+  `tavolata.modo`. Gli scaffali non hanno più «Tutti ›» (R8): le categorie restano raggiungibili da `#/giochi`.
+- La scheda torna al catalogo del modo (o a `#/giochi` se il modo non c'è).
+- Prove: i Classici primi nel catalogo dei tre modi in tre date; l'Inizio ha i tre modi e niente carte di gioco;
+  contro il computer 9 giochi.
+- Verifiche: `npm test` 464 (463 verdi, 1 «todo»), build ok, screenshot a 360×640 e 1920×1080 dell'Inizio e del
+  catalogo del computer. `hub-tavolo` e `hub-giochi` passano ai percorsi nuovi al passo A2-6.
