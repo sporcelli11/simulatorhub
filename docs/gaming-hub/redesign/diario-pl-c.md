@@ -236,6 +236,22 @@ servizio) e i due ospiti.
 - **Non verificato**: i livelli a quattro giocatori (in coppia «bravo» e «facile» si mescolano) e lo Scopone, la
   Scala 40, il Tressette, il Rubamazzo e il Sette e mezzo, che il criterio non chiede.
 
+### C10 · Commenti superati in Rubamazzo e Mercante in rete (P1)
+
+- **File**: `games/rubamazzo/rules.js` (commenti delle righe 16-18 e 37 di prima), `games/mercante-in-rete/rules.js`
+  (commento della riga 23 di prima), questo diario. Nessuna riga di codice cambiata.
+- **Che cosa** (02 P2-15, parte delle regole):
+  - Rubamazzo: non è più vero che la presa per somma «non ha una fonte». Ora il commento cita Rubamazzo Più
+    («versione classica», [verificato] in 02 §3.7) e l'app OutOfTheBit ([da fonte]), dice che qui non si prende per
+    somma e che la variante `somma` (spenta di base) arriva dopo l'unione (§7). Aggiunto pagat tra le fonti della carta
+    uguale (02 §3.7: «PG-RB: rank uguale»).
+  - Mercante: non è più vero che «nessuna fonte» dice quante carte a testa. Ora il commento cita Studentville (da 1 a
+    3 a testa, «3/4 del mazzo» all'asta, [verificato] in 02 §3.10) e iMercanteInFiera (due a testa, [da fonte]), e
+    dice che la variante «poche a testa» è rimandata (§7). Il predefinito non cambia.
+  - La parte di P2-15 su `games/catalog.js` (righe 1-2) è di PL-A; quella sul Burraco l'ho fatta in C1.
+- **Verifiche**: `npm test` 447 verdi, 1 da fare (C9), 0 rosse (11,1 s).
+- **Non verificato**: le fonti non le ho rilette io; riporto la lettura di 02 con il suo marchio.
+
 ## Richieste agli altri pacchetti
 
 1. **PL-A (`main.js`, passo A8)**: con PL-C, `ciao` in fase `fine` riesce. Chi arriva a partita finita ha `st.me`

@@ -20,8 +20,13 @@
 // DOVE LE FONTI DIVERGONO O TACCIONO (scelta fatta):
 // - Giocatori: Wikipedia «un numero qualsiasi»; le ricerche «da 3–4 in su» e «da 4 a 30». Qui da 3 a 20 (con 20 resta
 //   almeno una carta a testa e un'asta).
-// - Quante carte a testa: nessuna fonte lo dice (solo «lo stesso numero»). Qui in parti uguali, il più possibile; se
-//   non avanzerebbe niente per l'asta, una in meno a testa (variante `carte`: si può anche rinunciare all'asta).
+// - Quante carte a testa: Wikipedia dice solo «lo stesso numero». Altre fonti, lette per
+//   docs/gaming-hub/redesign/02-benchmark-regole.md §3.10, danno poche carte a testa e quasi tutto all'asta:
+//   Studentville (https://www.studentville.it/guide/mercante-in-fiera-regole-del-gioco/, verificato in 02) da 1 a 3
+//   carte a testa e «3/4 del mazzo» all'asta; l'app iMercanteInFiera due a testa (dalla scheda dello store). Qui, per
+//   ora, in parti uguali, il più possibile; se non avanzerebbe niente per l'asta, una in meno a testa (variante
+//   `carte`: si può anche rinunciare all'asta). La variante «poche a testa, il resto all'asta» è rimandata
+//   (docs/gaming-hub/redesign/00-direzione-creativa.md §7).
 // - Ripartizione dei premi: nessuna proporzione nelle fonti. SCELTA NOSTRA: il premio più piccolo vale una parte, il
 //   successivo due, e così via (con 3 premi: 1/6, 2/6, 3/6 del montepremi); gli arrotondamenti vanno al più ricco.
 // - Quanti premi: la fonte dice da 3 a 6 «in base al numero di partecipanti», senza tabella. Qui lo sceglie il
