@@ -362,3 +362,46 @@ questo diario.
   woff2 e woff, il latin-ext entra in linea); `design-check` 180 pagine e fogli, 0 problemi (prima delle correzioni
   di contrasto 338). Schermate guardate: inizio 412×915 (feste), salotto del capotavola 412×915, menu «⋯», TV in
   attesa 1920×1080. Non verificato: iPhone (DA VERIFICARE SU IPHONE), browser delle TV vere.
+
+## 04/12 · A2-6: prove nel browser sui percorsi nuovi e conto dei tocchi (08 §8, §9 A2-6)
+
+Il coordinatore ha chiesto A2-6 **prima** di P2: nella base (merge `c6870d1`) `hub-giochi` e `hub-tavolo` erano rossi
+perché cercavano ancora i percorsi di prima (`[data-act="gioca-tv"]` nella scheda, il catalogo sull'Inizio, il codice
+nella testata). Il lavoro di P2 già fatto (menu, catalogo, pagina del gioco, tavolo) è messo da parte fuori dal
+repository e torna dopo questo commit; qui si parte da `1829ee8` (P1).
+
+- `hub-giochi.mjs`: Anna apre il tavolo da `#/modo/tv` toccando il gioco nel catalogo (`[data-apri]`, S8); il codice
+  si legge dall'indirizzo `#/t/CODICE` (il telefono non lo scrive più nella testata, R4); i computer si aggiungono dal
+  pulsante del tavolo o, se c'è, dal foglio «Computer» (P2); chi siede si conta senza i posti liberi; nuove azioni che
+  non sono mosse (`cambia-gioco`, `cambia-nome`, `invita`, `foglio-computer`, `regole-tavolo`…). La partita da soli
+  resta da `#/gioco/<id>/computer` (la rotta resta per i link, §8.1).
+- `hub-tavolo.mjs` riscritto sui percorsi di §8: Inizio con i tre modi e «Hai un codice?» → «Con la TV» → catalogo
+  del modo (Classici prima, poi Natale; la Tombola nel Natale) → tocco sulla Briscola = tavolo aperto → «Collega la
+  TV» (una sola volta, R1) → la TV si collega e il passo si chiude («TV collegata») → Bruno con il codice → menu «⋯» e
+  foglio delle regole → via → Carla a partita iniziata (una sola uscita, R11) → fine con 120 punti → «Cambia gioco»
+  (foglio S27) → Tombola → Anna lascia il tavolo e Bruno diventa capotavola → da solo: Inizio → «Da solo» → Briscola
+  → riquadro → «Inizia» (S9). Anche `#/giochi` (Classici prima del Natale) e la scheda con «Apri il tavolo».
+- `hub-trasmissione.mjs`: apre il tavolo dal catalogo del modo TV; dopo «Collega la TV» controlla che, con la TV
+  collegata, il passo si chiuda. Il pulsante TV nella barra della partita si prova solo se c'è ancora (prima di B2);
+  quando PL-B lo toglie la prova lo dice e va avanti.
+- Nuova `hub-tocchi.mjs` (in `npm run e2e:hub`): conta i tocchi dall'Inizio alla prima carta in mano, senza il nome,
+  da telefoni nuovi. La TV è la Presentation API finta di `hub-trasmissione`.
+
+| Percorso | Tocchi | 08 §8 |
+|---|---|---|
+| P1 da solo | 3 | 3 |
+| P2 con la TV, prima partita | 3 + 1 la TV | 3 + la TV |
+| P2 con la TV, secondo gioco | **4** | 3 |
+| P2b ospite con il link | 1 gesto | 1 |
+| P2b ospite con il codice | 5 lettere + 1 | 5 lettere + «Entra» |
+| P3 sui telefoni | 3 | 3 |
+
+Il secondo gioco è a 4 perché la fine della partita (`partita.js`, PL-B) ha ancora «Cambia gioco» con
+`data-act="salotto"`: torna al tavolo e il foglio si apre da lì. La prova accetta 4 solo in quel caso; quando la fine
+manderà `cambia-gioco` (richiesta a PL-B, B2) passa da sola a 3 e lo pretende.
+
+Verifiche (build fresca, una prova alla volta con `timeout`): `npm test` 477 (476 verdi, 1 «todo»); `hub-tavolo` ok;
+`hub-trasmissione` ok; `hub-tocchi` ok (tabella sopra); `hub-giochi` ok: 11 giochi con TV e telefoni, 9 da soli
+(partita sul telefono in 117-180 ms). Tolta la copia di Lilita One in `apps/hub/node_modules`: il `node_modules`
+condiviso ora ha `@fontsource/lilita-one` 5.3.0. Non verificato: Chromecast vero (la TV è finta), iPhone (DA
+VERIFICARE SU IPHONE).
