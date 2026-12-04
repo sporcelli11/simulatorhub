@@ -405,3 +405,107 @@ Verifiche (build fresca, una prova alla volta con `timeout`): `npm test` 477 (47
 (partita sul telefono in 117-180 ms). Tolta la copia di Lilita One in `apps/hub/node_modules`: il `node_modules`
 condiviso ora ha `@fontsource/lilita-one` 5.3.0. Non verificato: Chromecast vero (la TV è finta), iPhone (DA
 VERIFICARE SU IPHONE).
+
+## 04/12 · P2: le schermate dell'hub con la pelle «Sul tavolo» (09 §2, §4)
+
+La logica del percorso di 08 non cambia: stesse rotte, stessi `data-act` (più quattro nuovi per i fogli del tavolo),
+stessi tocchi di §8 (la prova `hub-tocchi` li conta sulle schermate nuove: P1 3, P2 3 + la TV, P3 3, ospite 1).
+
+- **Inizio** (`menu.js`, `menu.css`): barra con il marchio (o il chip «Torna al tavolo» con il gioco e il codice) e il
+  «?» per «Come funziona»; «Come giocate?»; la **mano dei modi**: tre carte avorio a ventaglio (−6°, 0, +6°; tondo oro
+  TV, azzurro Telefoni, rosso Da solo), `radiogroup` con `aria-checked`, la scelta alzata di 18 px, dritta, 1,07 e
+  anello d'oro; sotto «Gioca con la TV / sui telefoni / da solo»; in fondo «Hai un codice?» con cinque caselle
+  incassate e il tasto rosso (un campo vero, trasparente, sopra le caselle: `main.js` copia le lettere in maiuscolo,
+  la casella successiva ha l'anello). La mano parte dall'ultimo modo scelto (TV se non ce n'è).
+  **Scelta da far vedere all'utente**: nel prototipo il tocco su una carta la sceglie e basta, poi serve «Gioca …».
+  Così il modo costerebbe 2 tocchi invece di 1 (P1 e P3 a 4). Qui il tocco con il dito sceglie la carta, fa la
+  pioggia e dopo 320 ms porta al catalogo (un tocco, come in 08 §8). Con le frecce o il telecomando la scelta si
+  sposta senza andare avanti, e «Gioca …» va avanti. Se l'utente vuole il comportamento del prototipo, basta una riga
+  in `manoModo`.
+- **Pioggia di semi** (`pioggia.js`): 12 pallini nei colori dei semi, distanza 60 + (i·37 mod 40) px, 520 ms con la
+  curva unica, Web Animations API, pallini fissi nel body e tolti alla fine. Con `prefers-reduced-motion` non c'è e il
+  catalogo si apre subito. Misurato nel browser: 12 pallini, catalogo 327 ms dopo il tocco, nessun pallino dopo 1 s;
+  ridotto: 0 pallini, 15 ms. Anche sulle carte dei giochi del catalogo.
+- **Catalogo** («Che gioco?»): barra con indietro, titolo e chip del modo (tocco = cambia modo); scaffali «Classici»
+  e «Natale» (stellina d'oro nelle feste, «È tempo di feste» per chi non vede); **schede-mazzo**: fascia del colore
+  della famiglia con due carte vere a ventaglio (−9°, +8°) che escono dal fondo, nome in Lilita 21, persone + «2-4»,
+  orologio + «15'». Niente frase nella scheda: sta nella pagina del gioco. In fondo «Tutti i giochi».
+- **Pagina del gioco**: fascia con le due carte grandi, nome, frase, dati con le icone (giocatori, «circa 10 minuti»,
+  mazzo), un'azione sola secondo il modo (`.bt` d'oro «Apri il tavolo» o «Gioca», il riquadro del computer con i chip
+  e «Inizia» rosso), «Come si gioca» in tre passi e «Regole» (`.bt.vetro`). Sul computer due colonne.
+- **Tavolo** (`salotto.js`, `salotto.css`): barra con «indietro» (lascia il tavolo), il chip del gioco (per il
+  capotavola: tocco = «Cambia gioco», S27) e «⋯»; l'**ovale** di panno con il bordo di legno e le pedine ai posti: corona
+  d'oro sul capotavola, la propria pedina con l'anello d'oro (tocco = cambia nome), i computer con l'icona e la «×»
+  (tocco del capotavola = togli), i posti liberi tratteggiati con il «+» (tocco = invita: il foglio con i telefoni, il
+  link con la TV), al centro persone + «2 di 4»; oltre 8 persone 7 pedine e «+N». Posti: il massimo del gioco fino a
+  6, altrimenti chi c'è più uno (al massimo 8). Una **riga di stato** («TV collegata · Serve ancora 1 giocatore»),
+  il pulsante d'oro «Collega la TV» finché la TV non c'è (con i telefoni, da soli al tavolo: «Invita»), i **tondi**
+  Invita · Regole · Computer (Regole con il pallino d'oro se non sono le classiche) e «Via!» rosso, spento con il
+  perché (`aria-describedby`). Ospite: la stessa barra senza cambio gioco, l'ovale, «Pronti: il via lo dà Anna»,
+  Invita e Regole. L'altezza dell'ovale segue lo schermo (13-17 rem): a 360×640 «Via!» sta nel primo schermo.
+  Il codice non si legge più sul telefono nel modo TV (sta sulla TV, nel menu «⋯» e nel link, R4).
+- **Fogli** (`menu-tavolo.js`): nuovi **Invita** (codice grande, QR, host, «Condividi il link»), **Computer** (Facile,
+  Normale, Bravo; il conto «2 di 4»; resta aperto per aggiungerne due; spento a tavolo pieno) e per il capotavola
+  **Regole** con «Le vostre regole» in cima (le scelte di S13, che si ridisegnano quando il tavolo cambia:
+  `aggiornaFogli`) e il regolamento sotto. Conferma con `.bt` (sì) e `.bt.vetro` (no); nome con `.bt`; il foglio dei
+  modi con tre carte piccole (icona + una parola).
+- Nome, partita in corso, attesa, tavolo non trovato: una riga sola, `.bt` e chip del gioco. Nell'attesa tolta la
+  seconda uscita in fondo (c'è già la freccia in alto).
+- Trovati e corretti: `.tondo.barra` prendeva le regole del contenitore `.barra` (margini automatici: il «?» stava in
+  mezzo alla barra). Ora il modificatore è `.tondo-barra` e il contenitore è solo `header.barra`; `.tondo.barra` resta
+  valido come misura, se PL-B lo usa. Poi `.bt { height: 100% }` di `partita.css` (il tavolo della Briscola) faceva
+  «Regole» alto 404 px nella pagina del gioco: `button.bt, a.bt, label.bt` hanno `height: auto`. Poi i chip «2» e «3»
+  erano larghi 37 px: ora `.chip` ha `min-width` 48 px.
+- Prove: `catalogo.test` e `salotto.test` riscritti sul markup nuovo con lo stesso scopo, più l'ovale (corona, pedine,
+  posti, «+N», pedine dentro il tavolo), il foglio Computer, il foglio Invita, le parole del tavolo (≤ 20 in cinque
+  casi) e una prova del CSS per le TV (niente `:has`, `color-mix`, `light-dark()`, `zoom`, annidamento,
+  `translate`/`scale`/`rotate` separati, `@container`/`@layer`). Le stringhe di «chiama» in `trasmissione.css` restano.
+  Prove nel browser aggiornate: la carta del modo, frecce e caselle in `hub-tavolo`; il foglio Computer nelle altre.
+  In `design-check` il codice viene dall'indirizzo; misura anche il tavolo con i telefoni e i fogli Invita, Computer
+  e regole del capotavola.
+
+Parole per schermata del telefono (390×844, contate nel browser, `parole.mjs`: pezzi con almeno una lettera, niente
+icone né carte, uguali nelle due stagioni salvo dove detto):
+
+| Schermata | Prima | Dopo | Limite |
+|---|---|---|---|
+| Inizio | 89 | **14** | 15 |
+| Che gioco? con la TV | 289 (estate 285) | **25** | 40 |
+| Che gioco? da solo | 250 (estate 246) | **22** | 40 |
+| Gioco, modo TV | 140 | 92 | — |
+| Gioco, da solo (con il riquadro) | 170 | 117 | — |
+| Gioco da un link | 132 | 89 | — |
+| Tavolo del capotavola, TV | 117 | **13** | 20 |
+| Tavolo dell'ospite | 109 | **14** | 20 |
+| Tavolo con i telefoni | 114 | **10** | 20 |
+
+La pagina del gioco non ha un limite in 09 §2: è il posto della descrizione e dei tre passi.
+
+Verifiche (build fresca, una prova alla volta con `timeout`):
+- `npm test`: 481 prove, 480 verdi, 1 da fare.
+- Build ok.
+- `design-check`: 212 pagine e fogli a 360×640, 412×915, 1366×768 e 1920×1080, nelle due stagioni, 0 problemi.
+  Prima delle correzioni sopra i problemi erano 16: i chip larghi 37 px.
+- `hub-tavolo`, `hub-trasmissione` e `hub-tocchi` verdi; `hub-giochi` verde (11 giochi con TV e telefoni, 9 da soli).
+- Grep A-9 sulle parole del denaro: 0. Ho riscritto un commento: «puntatore» faceva scattare il controllo.
+
+Schermate guardate una per una (le altre delle 212 sono controllate solo dalle misure di `design-check`):
+- Inizio: 390 nelle due stagioni, 412, 1366 d'estate e nelle feste.
+- Catalogo TV: 390 nelle feste, 412, 1920 d'estate (Natale dopo i Classici, senza stellina). Catalogo da solo: 390.
+- Pagina del gioco: 412 e 1366 (due colonne); quella da solo a 412.
+- Nome di chi apre: 412.
+- Tavolo del capotavola: 360, 390 nelle feste, 412, 1366 d'estate e nelle feste.
+- Tavolo dell'ospite: 390 d'estate e 412. Tavolo con i telefoni: 360 e 390.
+- Fogli a 412: Computer, regole del capotavola, Invita, conferma dell'uscita, modi. Il foglio Computer anche a 1366.
+  «Fatto» aveva il triangolo di «Gioca», che fa pensare a una partenza: tolto.
+- Entra a 412; TV in attesa a 1920.
+- Nelle schermate a pagina intera (`fullPage`) a 844 px si vede uno scalino nel fondo. È il panno di `html::before`,
+  che è fisso e Playwright lo disegna solo nel primo schermo. Nella pagina vera il panno sta dietro anche scorrendo:
+  non è un difetto.
+
+Non verificato:
+- iPhone: DA VERIFICARE SU IPHONE.
+- Browser delle TV vere (Chromium 94-108): ci sono solo le regole del CSS.
+- Chromecast vero.
+- La pioggia vista a occhio: le schermate non mostrano il movimento. Sono misurati solo il numero dei pallini e i
+  tempi.

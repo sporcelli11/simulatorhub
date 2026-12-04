@@ -35,11 +35,12 @@ import { morph, snapshot, play } from './motion.js';
 import { connectTable, createTableOnline, savedName, saveName } from './net.js';
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
+import { pioggia } from './pioggia.js';
 import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML } from './partita.js';
 import { tvScreen } from './tv.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -94,7 +95,7 @@ function paint(key, html, moving = false){
   app.innerHTML = html;
   if (moving && fresh) play(app, null, { deal: true });
 }
-function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); aggiornaMenuTavolo(ctxTavolo()); }
+function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); aggiornaMenuTavolo(ctxTavolo()); aggiornaFogli(ctxTavolo()); }
 initCast({ refresh, route });
 
 // ---------- menu ----------
@@ -137,6 +138,7 @@ function step(){
   else if (sel && typeof sel === 'string' && !shown.legal?.some((a) => a.card === sel)) sel = null;
   render();
   aggiornaMenuTavolo(ctxTavolo());
+  aggiornaFogli(ctxTavolo());
   if (f.ms > 0 || queue.length) timer = setTimeout(step, f.ms);
 }
 function follow(st){
@@ -308,8 +310,11 @@ document.addEventListener('click', (e) => {
   const salta = e.target.closest('[data-salta]');
   if (salta){ document.getElementById(salta.dataset.salta)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   // catalogo con la TV o con i telefoni: il tocco sul gioco apre subito il tavolo (08 S8, R13)
+  const gi = e.target.closest('a.gioco');
+  const nuova = e.metaKey || e.ctrlKey || e.shiftKey;
+  if (gi && route().page === 'menu' && !nuova) pioggia(gi.querySelector('.gioco-fascia') || gi);   // 09 §4
   const ap = e.target.closest('a[data-apri]');
-  if (ap && route().page === 'menu' && !e.metaKey && !e.ctrlKey && !e.shiftKey && ['tv', 'telefoni'].includes(modoScelto())){
+  if (ap && route().page === 'menu' && !nuova && ['tv', 'telefoni'].includes(modoScelto())){
     e.preventDefault();
     return openTable({ game: ap.dataset.apri, modo: modoScelto() });
   }
@@ -321,6 +326,9 @@ document.addEventListener('click', (e) => {
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
   if (a.closest('#menu-tavolo') && act !== 'conferma') document.getElementById('menu-tavolo')?.close();
   switch (act){
+    // la mano dei modi (09 §4): un tocco sceglie e porta al catalogo; da tastiera o telecomando (il click arriva con detail 0)
+    // sceglie soltanto, e «Gioca …» va avanti
+    case 'mano-modo': return manoModo(a, e.detail > 0);
     case 'apri-tavolo': return openTable({ game: id, modo: modoScelto() });
     case 'scegli-modo': return scegliModo(id);
     case 'modo-gioco': {
@@ -359,6 +367,9 @@ document.addEventListener('click', (e) => {
     case 'conferma-si': return confermato();
     case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());
     case 'condividi': return condividi(a.dataset.code || r.code);
+    case 'invita': return apriInvita(a.dataset.code || r.code);
+    case 'foglio-computer': return apriComputer(ctxTavolo());
+    case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
     case 'interrompi':
       return chiediConferma({ titolo: 'Interrompi la partita', testo: 'La partita finisce per tutti e tornate al salotto. Interrompere?', si: 'Interrompi', no: 'Continua a giocare',
         onSi: () => conn?.send({ t: 'salotto' }) });
@@ -382,6 +393,30 @@ document.addEventListener('click', (e) => {
   if (wrapped) sel = res.sel ?? null;
   if (action){ conn.send({ t: 'mossa', action }); navigator.vibrate?.(15); }
   if (wrapped) render();
+});
+/** Sceglie una carta della mano dei modi: anello, pioggia, «Gioca …» che cambia; avanti: va al catalogo dopo la pioggia. */
+let manoTimer = null;
+function manoModo(carta, avanti){
+  const mano = carta.closest('.mano-modi'), m = modoDi(carta.dataset.modo);
+  if (!mano || !m) return;
+  for (const c of mano.querySelectorAll('.carta-modo')){ const si = c === carta; c.setAttribute('aria-checked', String(si)); c.tabIndex = si ? 0 : -1; }
+  const bt = app.querySelector('.gioca-modo');
+  if (bt){ bt.setAttribute('href', `#/modo/${m.id}`); bt.querySelector('span').textContent = m.gioca; }
+  pioggia(carta);
+  clearTimeout(manoTimer);
+  if (avanti){
+    const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    manoTimer = setTimeout(() => { if (route().view === 'inizio') go(`#/modo/${m.id}`); }, fermo ? 0 : 320);
+  }
+}
+/** Le caselle del codice (09 §4): il campo vero è uno, sotto; le lettere si copiano nelle caselle, la prossima è accesa. */
+document.addEventListener('input', (e) => {
+  const f = e.target.closest?.('[data-form="codice"]');
+  if (!f || e.target.name !== 'code') return;
+  const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
+  if (e.target.value !== v) e.target.value = v;
+  f.querySelectorAll('.casella').forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('attiva', i === Math.min(v.length, 4)); });
+  const err = f.querySelector('.errore'); if (err) err.hidden = true;
 });
 /** Una scelta delle regole: nella preparazione contro il computer resta qui; nel salotto la manda il capotavola. */
 function sceltaRegola(k, v){
@@ -426,10 +461,18 @@ document.addEventListener('submit', (e) => {
     return openTable({ game: prep.id, modo: 'computer', opzioni: prep.opzioni, solo: { posti: prep.posti, livello: prep.livello } });
   }
 });
-// nel menu le frecce (anche del telecomando) spostano la scelta, come nel menu di un videogioco
+// nel menu le frecce (anche del telecomando) spostano la scelta, come nel menu di un videogioco; nella mano dei modi
+// destra e sinistra cambiano la carta scelta (radiogroup), su e giù escono dalla mano
 addEventListener('keydown', (e) => {
   if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.target.matches?.('input, select, textarea') || document.querySelector('dialog[open]')) return;
-  const items = [...app.querySelectorAll('[data-nav], .modo-scelta, .mazzo-scelta, .pillola, button.btn')].filter((el) => el.offsetParent);
+  const carta = document.activeElement?.closest?.('.mano-modi .carta-modo');
+  if (carta && /Left|Right/.test(e.key)){
+    const carte = [...carta.parentElement.querySelectorAll('.carta-modo')];
+    const prossima = carte[(carte.indexOf(carta) + (e.key === 'ArrowRight' ? 1 : -1) + carte.length) % carte.length];
+    manoModo(prossima, false); prossima.focus(); e.preventDefault();
+    return;
+  }
+  const items = [...app.querySelectorAll('[data-nav], .carta-modo[aria-checked="true"], .modo-scelta, .mazzo-scelta, .pillola, .chip, button.btn, button.bt, .caselle input')].filter((el) => el.offsetParent);
   if (!items.length) return;
   const i = items.indexOf(document.activeElement), d = /Down|Right/.test(e.key) ? 1 : -1;
   items[(i < 0 ? (d > 0 ? 0 : items.length - 1) : (i + d + items.length) % items.length)].focus();
