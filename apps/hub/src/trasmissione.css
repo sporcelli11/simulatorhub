@@ -30,16 +30,20 @@
 .passo-tv h3 .ico { width: 1.5rem; height: 1.5rem; color: var(--marca); }
 .passo-tv .btn { width: 100%; margin: var(--sp-2) 0; }
 
-/* TV in attesa (tv-salotto.js): QR, codice, chi è seduto, passi per chi entra */
-.tv-salotto .tv-gioco-fascia { display: flex; align-items: center; gap: 1.2vw; padding: 1vh 1.4vw; border-radius: var(--r-3); background: var(--tinta-gioco); color: var(--crema-50); }
-.tv-salotto .tv-gioco-fascia h2 { margin: 0; color: var(--crema-50); }
-.tv-salotto .tv-gioco-fascia p { margin: 0; color: var(--crema-50); }
-.tv-salotto .tv-gioco-fascia .emblema { --cw: 4vh; }
-.tv-passi-lista { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; gap: 1vh; }
+/* TV in attesa (tv-salotto.js): fascia del gioco, codice, passi per chi entra, QR, chi è seduto, posti che mancano.
+   Misure in em sulla base di .tv (tv.css: 1,55vw, circa 30 px a 1920): mai sotto i 24 px a 1920. */
+.tv-salotto .tv-gioco-fascia { display: flex; align-items: center; gap: 1.2vw; margin-bottom: 2.5vh; padding: 1.4vh 1.4vw; border-radius: var(--r-3); background: var(--tinta-gioco); color: var(--crema-50); }
+.tv-salotto .tv-gioco-fascia h2 { margin: 0; font-size: 1.6em; color: var(--crema-50); }
+.tv-salotto .tv-gioco-fascia p { margin: 0; font-weight: var(--peso-forte); color: var(--crema-50); }
+.tv-salotto .tv-gioco-fascia .emblema { --cw: 5vh; }
+.tv-salotto .tv-gioco-fascia .emblema-scritta .scritta, .tv-salotto .tv-gioco-fascia .tombola-riga { display: none; }
+.tv-salotto .riga .ruolo { font-size: .8em; }
+.tv-salotto .tv-codice { margin-bottom: 3vh; }
+.tv-passi-lista { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; gap: 1.4vh; max-width: none; }
 .tv-passi-lista li { counter-increment: passo; display: flex; align-items: center; gap: 1vw; }
 .tv-passi-lista li::before { content: counter(passo); flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; background: var(--oro-400); color: var(--inchiostro-900);
   font: var(--peso-display) 1em/1 var(--font-numeri); }
-.tv-mancano { color: var(--attenzione-testo); font-weight: var(--peso-forte); }
+.tv-mancano { margin-top: 2vh; color: var(--attenzione-testo); font-weight: var(--peso-forte); }
 .tv-trasmetti p { display: flex; align-items: center; gap: var(--sp-3); }
 .tv-trasmetti p .ico { width: 1.6em; height: 1.6em; }
 .tv-mie { position: fixed; left: var(--sp-3); bottom: var(--sp-3); display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--bersaglio); padding: 0 var(--sp-4); border-radius: var(--r-pillola);

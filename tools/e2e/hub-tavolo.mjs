@@ -84,7 +84,7 @@ try {
 
   step('il capotavola dà il via');
   await anna.waitForSelector('[data-act="via"]:not([disabled])');
-  await shot(anna, '04-salotto-telefono'); await tv.waitForFunction(() => document.querySelector('.tv-gioco b')); await shot(tv, '05-salotto-tv');
+  await shot(anna, '04-salotto-telefono'); await tv.waitForSelector('.tv-gioco-fascia h2'); await shot(tv, '05-salotto-tv');
   await anna.click('[data-act="via"]');
   await tv.waitForSelector('.bt'); await anna.waitForSelector('.tel-mano [data-play]'); await bruno.waitForSelector('.tel-mano [data-play]');
   assert.equal(await tv.locator('[data-play]').count(), 0, 'la TV non mostra mani');

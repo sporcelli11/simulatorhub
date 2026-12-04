@@ -87,3 +87,17 @@ File: `tools/e2e/hub-giochi.mjs`, questo diario.
   con l'Origin del server): gioco giusto, posti del catalogo, tutti i computer «bravo», fase `partita`.
 - Verifiche: `node tools/e2e/hub-giochi.mjs` 11/11 giochi; da soli 9/9 (Briscola 2 posti, Scopa 2, Burraco 4,
   Scala 40 4, Tressette 4, Scopone 4, Rubamazzo 2, Cucù 5, Sette e mezzo 4; partita sul telefono in 121-160 ms).
+
+### 5 · A13: la TV in attesa
+
+File: `apps/hub/src/tv-salotto.js`, `apps/hub/src/trasmissione.css`, `tools/e2e/hub-tavolo.mjs`,
+`tools/e2e/hub-trasmissione.mjs`, questo diario.
+
+- La TV prima della partita: codice grande subito sotto «Siediti al tavolo», tre passi numerati in oro («Inquadra il
+  QR, oppure apri … e scrivi il codice», «Scrivi il tuo nome», «{Capotavola} dà il via dal telefono»), QR, fascia del
+  gioco nella tinta della famiglia (emblema, nome, giocatori, durata), chi è seduto, e quanti posti mancano
+  («Serve ancora 1 giocatore», «Servono ancora 2 giocatori, oppure il computer», «Siete troppi…») o «Pronti».
+- Gli stili nuovi stanno in `trasmissione.css` (mio), non in `tv.css` (PL-B): misure in em sulla base di `.tv`.
+  «capotavola» accanto al nome sulla TV era a 15 px (la regola `.riga .ruolo` in rem): ora 0,8 em, 24 px a 1920.
+- Prove: `hub-tavolo` aspetta la fascia del gioco sulla TV; `hub-trasmissione` aggiunge il computer «normale».
+- Verifiche: `hub-tavolo` verde, `hub-trasmissione` verde, `npm test` 432/432, build ok; screenshot della TV a 1920.
