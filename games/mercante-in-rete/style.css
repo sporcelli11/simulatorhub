@@ -1,51 +1,60 @@
-/* Mercante in rete · solo classi .mr-. Niente CSS recente (TV ferme a Chromium ~100): niente nesting, :has, color-mix.
-   Le figure si dimensionano con --fw (larghezza della carta). Il disegno è un'emoji: provvisorio. */
-.mr { --fw: 64px; height: 100%; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+/* Mercante in rete · solo classi .mr-, nella pelle «Sul tavolo» (09): i gettoni in tavola come un disco d'oro,
+   premi e posti incassati nel panno, pedine, gettoni e carte a pillola. Pedine (.chi), conti (.conta), momento e fine
+   (.fine…) sono in partita.css. Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has,
+   color-mix, :is, ombre interne. Le figure si dimensionano con --fw (larghezza della carta). Il disegno è un'emoji:
+   provvisorio. */
+.mr { --fw: 64px; height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
 
 /* ---- figura ---- */
 .mr-fig { position: relative; flex: none; box-sizing: border-box; width: var(--fw); height: calc(var(--fw) * 1.35); padding: calc(var(--fw) * .05);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--fw) * .03);
-  color: #15202B; border: max(1.5px, calc(var(--fw) * .025)) solid #15202B; border-radius: calc(var(--fw) * .12);
-  box-shadow: 0 calc(var(--fw) * .045) 0 rgba(0,0,0,.22); text-align: center; overflow: hidden; }
+  color: var(--inchiostro-900); border: max(1.5px, calc(var(--fw) * .025)) solid var(--inchiostro-900); border-radius: calc(var(--fw) * .12);
+  box-shadow: 0 calc(var(--fw) * .045) 0 rgba(0, 0, 0, .22); text-align: center; overflow: hidden; }
 .mr-emoji { font-size: calc(var(--fw) * .5); line-height: 1.1; }
-.mr-fig-nome { font: 750 calc(var(--fw) * .135)/1.05 var(--titoli); max-width: 100%; }
-.mr-dorso { background: #15202B; border-color: #FDFDFB;
-  background-image: repeating-linear-gradient(45deg, rgba(255,197,61,.9) 0, rgba(255,197,61,.9) 2px, transparent 2px, transparent 9px), repeating-linear-gradient(-45deg, rgba(63,124,240,.85) 0, rgba(63,124,240,.85) 2px, transparent 2px, transparent 9px); }
-.mr-fuori { opacity: .55; }
+/* il nome della figura su una fascia crema: sui colori delle figure l'inchiostro scendeva a 4,2:1 (05 P0-7) */
+.mr-fig-nome { font: 400 calc(var(--fw) * .135)/1.05 var(--font-titoli); font-synthesis: none; max-width: 100%; background: var(--crema-50); color: var(--inchiostro-900); border-radius: 4px; padding: 0 .2em; }
+.mr-dorso { background: var(--inchiostro-900); border-color: var(--avorio);
+  background-image: repeating-linear-gradient(45deg, rgba(242, 179, 61, .9) 0, rgba(242, 179, 61, .9) 2px, transparent 2px, transparent 9px), repeating-linear-gradient(-45deg, rgba(153, 204, 255, .85) 0, rgba(153, 204, 255, .85) 2px, transparent 2px, transparent 9px); }
+.mr-fuori { filter: brightness(.62) saturate(.7); }
 
-/* ---- testa: montepremi e premi ---- */
-.mr-testa { flex: none; display: flex; align-items: stretch; justify-content: center; gap: 12px; }
-.mr-etichetta { font: 800 .8em var(--titoli); text-transform: uppercase; letter-spacing: .08em; background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 1px 12px; }
-.mr-monte { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 16px; border: 3px solid var(--denari); border-radius: var(--r-2); background: var(--panno-2); text-align: center; }
-.mr-monte b { font: 800 2.2em/1 var(--titoli); color: var(--denari); }
-.mr-monte span { font-size: .85em; }
-.mr-premi { display: flex; align-items: stretch; justify-content: center; gap: 8px; min-width: 0; }
-.mr-premio { --fw: 40px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; border: 2px solid rgba(253,253,251,.25); border-radius: var(--r-2); text-align: center; min-width: 0; }
-.mr-premio-nome { font: 750 .8em var(--titoli); white-space: nowrap; }
-.mr-premio b { font-size: .9em; color: var(--denari); white-space: nowrap; }
-.mr-premio-chi { font-size: .75em; opacity: .9; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mr-premio.mr-prossimo { border-color: var(--denari); background: var(--panno-3); }
-.mr-premio.mr-aperto { background: var(--carta); color: var(--inchiostro); border-color: var(--carta); }
-.mr-premio.mr-aperto b { color: var(--inchiostro); }
+/* ---- testa: gettoni in tavola e premi ---- */
+.mr-testa { flex: none; display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-2); }
+/* etichette («In tavola», «In vendita», «Estratta», «Mercante»): un piccolo nastro d'oro */
+.mr-etichetta, .mr-ruolo { padding: 2px .625rem; border-radius: .375rem; background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore);
+  font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
+.mr-monte { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: var(--spazio-1) var(--spazio-2);
+  border: 3px solid var(--oro-400); border-radius: var(--r-3); background: var(--incasso); text-align: center; }
+.mr-monte b { display: inline-flex; align-items: center; gap: .3em; font: 400 2.2em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.mr-monte b .ico, .mr-premio b .ico, .mr-caro .ico, .mr-cartellino .ico, .mr-btn-offri small .ico, .mr-fine-classifica b .ico, .mr-fine-premi b .ico { width: .9em; height: .9em; color: var(--oro-400); }
+.mr-premi { display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-1); min-width: 0; }
+.mr-premio { --fw: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 8px; border: 2px solid transparent; border-radius: var(--r-2);
+  background: var(--incasso); text-align: center; min-width: 0; }
+.mr-premio-nome { font: 400 var(--fs-2)/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
+.mr-premio b { display: inline-flex; align-items: center; gap: .25em; font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
+.mr-premio-chi { font-size: var(--fs-2); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--testo-2); }
+.mr-premio.mr-prossimo { border-color: var(--oro-400); }
+.mr-premio.mr-aperto { border-color: var(--anello); }
 
 /* ---- centro: che cosa succede ---- */
 .mr-centro { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.mr-scena { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; text-align: center; }
-.mr-lotto { display: flex; gap: 8px; justify-content: center; }
+.mr-scena { display: flex; align-items: center; justify-content: center; gap: var(--spazio-2); flex-wrap: wrap; text-align: center; }
+.mr-lotto { display: flex; gap: var(--spazio-1); justify-content: center; }
 .mr-grande { --fw: 96px; }
 .mr-media { --fw: 60px; }
 .mr-piccola { --fw: 40px; }
-.mr-detto { display: flex; flex-direction: column; gap: 3px; align-items: center; }
-.mr-detto b { font: 800 1.35em/1.1 var(--titoli); }
-.mr-offerta { color: var(--denari); }
-.mr-perde { color: #FFB4AE; font-weight: 700; }
-.mr-incassa { color: var(--denari); font-weight: 700; }
-.mr-poi, .mr-affare { font-size: .85em; opacity: .9; }
-.mr-vendite { flex: none; margin: 0; font-size: .85em; text-align: center; max-height: 2.9em; overflow: hidden; }
-.mr-nota { flex: none; font-size: .8em; opacity: .8; margin: 0; text-align: center; }
+.mr-detto { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.mr-detto b { font: 400 1.35em/1.1 var(--font-titoli); font-synthesis: none; }
+.mr-offerta { color: var(--attenzione-testo); }
+.mr-perde { color: var(--errore); font-weight: var(--peso-forte); }
+.mr-incassa { color: var(--attenzione-testo); font-weight: var(--peso-forte); }
+.mr-poi, .mr-affare { font-size: var(--fs-2); color: var(--testo-2); }
+.mr-vendite { flex: none; margin: 0; font-size: var(--fs-2); text-align: center; max-height: 2.9em; overflow: hidden; }
+.mr-nota { flex: none; font-size: var(--fs-2); color: var(--testo-2); margin: 0; text-align: center; }
 
 /* ---- giocatori (fino a 20) ---- */
-.mr-giocatori { flex: none; display: grid; gap: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mr-giocatori { flex: none; display: grid; gap: var(--spazio-1); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mr-c1 .mr-giocatori { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.mr-c2 .mr-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mr-c3 .mr-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mr-c5 .mr-giocatori { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .mr-c6 .mr-giocatori { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -53,18 +62,15 @@
 .mr-c8 .mr-giocatori { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .mr-c9 .mr-giocatori { grid-template-columns: repeat(9, minmax(0, 1fr)); }
 .mr-c10 .mr-giocatori { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-.mr-posto { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 5px 4px; border: 2px solid rgba(253,253,251,.25); border-radius: var(--r-1); text-align: center; }
-.mr-nome { font: 750 1em var(--titoli); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mr-ruolo { font: 800 .65em var(--titoli); text-transform: uppercase; letter-spacing: .06em; background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 0 8px; }
-.mr-monete { font-size: .85em; font-weight: 700; color: var(--denari); white-space: nowrap; }
-.mr-conta { font-size: .8em; opacity: .9; white-space: nowrap; }
+.mr-posto { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 4px; border: 2px solid transparent; border-radius: var(--r-2);
+  background: var(--incasso); text-align: center; }
 .mr-minis { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-height: 3.4em; overflow: hidden; }
 .mr-mini { position: relative; font-size: 1.05em; line-height: 1.3; }
-.mr-mini.mr-vende { background: var(--carta); border-radius: 6px; padding: 0 3px; }
-.mr-mini small { font: 800 .6em var(--titoli); color: var(--inchiostro); margin-left: 1px; }
-.mr-posto.mr-offre { border-color: var(--denari); background: var(--panno-3); }
-.mr-posto.mr-colpito { border-color: var(--coppe); }
-.mr-posto.mr-senza .mr-conta { opacity: .55; }
+.mr-mini.mr-vende { background: var(--crema-50); color: var(--inchiostro-900); border-radius: 6px; padding: 0 3px; }
+.mr-mini small { font: 400 .6em var(--font-titoli); color: var(--inchiostro-900); margin-left: 1px; }
+/* chi offre di più: anello d'oro; a chi è uscita la carta: anello rosso chiaro */
+.mr-posto.mr-offre { border-color: var(--oro-400); }
+.mr-posto.mr-colpito { border-color: var(--errore); }
 
 /* ---- TV ---- */
 .tv-tavolo .mr { gap: 1.4vh; }
@@ -86,59 +92,72 @@
 .tv-tavolo .mr-molti .mr-minis { max-height: 2.8em; }
 .tv-fine .mr-fine-classifica { column-count: 2; column-gap: 3vw; display: block; }
 .tv-fine .mr-fine-classifica li { break-inside: avoid; margin-bottom: 6px; }
+/* TV, fine: le figure dei premi grandi come sul tavolo; il nome dentro la figura piccola non si legge e si toglie (B7) */
+.tv-fine .mr-piccola { --fw: 7.5vh; }
+.tv-fine .mr-piccola .mr-fig-nome { display: none; }
 .gioco-mercante-in-rete .tv-fine .fine { max-height: 94vh; overflow: auto; padding: 2.5vh 3vw; }
 .gioco-mercante-in-rete .tv-fine .fine-titolo { font-size: 2.2em; }
 .gioco-mercante-in-rete .tv-fine .fine-punti { font-size: 1em; }
 
-/* ---- telefono: tavolo in piccolo; la pagina scorre (molte carte, molti giocatori) ---- */
-.tel.gioco-mercante-in-rete { overflow: auto; height: auto; min-height: 100vh; }
-.tel.gioco-mercante-in-rete .tel-tavolo { flex: none; }
-.tel-tavolo .mr { font-size: .8rem; height: auto; gap: 6px; }
-.tel-tavolo .mr-premio { --fw: 30px; padding: 3px 5px; }
-.tel-tavolo .mr-piccola { --fw: 30px; }
+/* ---- telefono: tavolo in piccolo, scorre dentro di sé; il tuo posto non c'è, le spiegazioni sono nella TV e nelle
+   regole (restano chi perde la carta e chi incassa il premio) ---- */
+.tel-tavolo .mr { font-size: 1rem; height: auto; gap: 6px; }
+.tel-tavolo .mr-premio { --fw: 40px; padding: 4px 6px; }
+.tel-tavolo .mr-premio-nome, .tel-tavolo .mr-premio-chi, .tel-tavolo .mr-minis, .tel-tavolo .mr-nota, .tel-tavolo .mr-vendite { display: none; }
+.tel-tavolo .mr-detto span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
+.tel-tavolo .mr-detto .mr-perde, .tel-tavolo .mr-detto .mr-incassa { display: block; }
+.tel-tavolo .mr-piccola { --fw: 40px; }
 .tel-tavolo .mr-grande { --fw: 78px; }
-.tel-tavolo .mr-media { --fw: 48px; }
-.tel-tavolo .mr-monte { padding: 4px 10px; }
+.tel-tavolo .mr-media { --fw: 56px; }
+.tel-tavolo .mr-monte { padding: 6px 12px; }
 .tel-tavolo .mr-monte b { font-size: 1.7em; }
 .tel-tavolo .mr-centro { padding: 6px 0; }
-.tel-tavolo .mr-giocatori, .tel-tavolo .mr-c3 .mr-giocatori, .tel-tavolo .mr-c5 .mr-giocatori, .tel-tavolo .mr-c6 .mr-giocatori, .tel-tavolo .mr-c7 .mr-giocatori,
-.tel-tavolo .mr-c8 .mr-giocatori, .tel-tavolo .mr-c9 .mr-giocatori, .tel-tavolo .mr-c10 .mr-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.tel-tavolo .mr-c3 .mr-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tel-tavolo .mr-posto { padding: 3px 2px; border-width: 1.5px; }
-.tel-tavolo .mr-minis, .tel-tavolo .mr-nota { display: none; }
+.tel-tavolo .mr-giocatori, .tel-tavolo .mr-c5 .mr-giocatori, .tel-tavolo .mr-c6 .mr-giocatori, .tel-tavolo .mr-c7 .mr-giocatori,
+.tel-tavolo .mr-c8 .mr-giocatori, .tel-tavolo .mr-c9 .mr-giocatori, .tel-tavolo .mr-c10 .mr-giocatori { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.tel-tavolo .mr-chi { flex-direction: column; gap: 4px; }
+.tel-tavolo .mr-nome { white-space: normal; text-align: center; line-height: 1.1; }
 
 /* ---- telefono: le proprie carte e i pulsanti ---- */
-.mr-pulsanti { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 10px; }
+.mr-pulsanti { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin-bottom: var(--spazio-1); }
 .mr-btn { min-width: 72px; min-height: 56px; }
 .mr-btn-offri { flex: 1 1 0; flex-direction: column; min-height: 72px; line-height: 1.1; }
-.mr-btn-offri b { font-size: 1.6rem; }
-.mr-btn-offri small { font-size: .8rem; font-weight: 600; }
+.mr-btn-offri b { font: 400 1.6rem/1 var(--font-titoli); }
+.mr-btn-offri small { display: inline-flex; align-items: center; gap: .2em; font: 400 var(--fs-2)/1 var(--font-titoli); }
+.mr-btn-offri small .ico { color: currentColor; }
 .mr-btn-prezzo { min-width: 56px; padding: 0 12px; }
-.mr-btn-mercante { width: 100%; margin-bottom: 10px; }
-.mr-mie-monete { text-align: center; margin: 4px 0 10px; font-size: .95rem; }
-.mr-mie-monete b { color: var(--denari); }
-.mr-piccolo { text-align: center; font-size: .85rem; opacity: .9; margin: 6px 0; }
-.mr-vendi { background: var(--panno-3); border-radius: var(--r-2); padding: 10px; margin-bottom: 10px; text-align: center; }
-.mr-vendi p { margin: 0 0 8px; font-weight: 700; }
-.mr-vendi .mr-pulsanti { margin-bottom: 0; gap: 8px; }
-.mr-mercato { margin-bottom: 10px; }
-.mr-mercato h3 { margin: 0 0 6px; font-size: 1rem; }
-.mr-voce { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1.5px solid rgba(253,253,251,.2); }
-.mr-voce > span { flex: 1 1 auto; min-width: 0; font-weight: 700; }
-.mr-voce small { display: block; font-weight: 400; opacity: .9; }
-.mr-caro { font-size: .8rem; font-weight: 400; opacity: .85; text-align: right; }
-.mr-mie { --fw: 21vw; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; justify-items: center; margin-top: 8px; }
-.mr-mia { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+/* il prezzo è il pulsante: icona del gettone e numero (la frase intera nell'aria-label) */
+.mr-btn-compra { gap: .3em; font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; }
+.mr-btn-compra .ico { width: .9em; height: .9em; }
+.mr-btn-mercante { width: 100%; margin-bottom: var(--spazio-1); }
+.mr-piccolo { display: flex; justify-content: center; text-align: center; font-size: var(--fs-2); color: var(--testo-2); margin: 6px 0; }
+.mr-vendi { background: var(--incasso); border-radius: var(--r-3); padding: var(--spazio-2); margin-bottom: var(--spazio-1); text-align: center; }
+.mr-vendi p { margin: 0 0 var(--spazio-1); font-weight: var(--peso-forte); }
+.mr-vendi .mr-pulsanti { margin-bottom: 0; }
+.mr-mercato { margin-bottom: var(--spazio-1); }
+.mr-mercato h3 { margin: 0 0 6px; font: 400 var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
+.mr-voce { display: flex; align-items: center; gap: var(--spazio-1); padding: 6px 0; border-top: var(--bordo-1) solid var(--linea); }
+.mr-voce > .mr-chi { flex: 1 1 auto; min-width: 0; }
+.mr-caro { display: inline-flex; align-items: center; gap: .25em; font: 400 var(--fs-conta)/1 var(--font-titoli); color: var(--testo-2); }
+.mr-mie { --fw: 21vw; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; justify-items: center; margin-top: var(--spazio-1); }
+.mr-mia { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 button.mr-mia { cursor: pointer; touch-action: manipulation; }
 .mr-mia .mr-fig { max-width: 100%; }
-.mr-mia.mr-scelta .mr-fig { outline: 4px solid var(--denari); outline-offset: 2px; }
-.mr-cartellino { font-size: .7rem; font-weight: 700; background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 0 6px; white-space: nowrap; }
-.mr-mia.mr-persa .mr-fig { opacity: .4; filter: grayscale(1); }
+.mr-mia.mr-scelta .mr-fig { outline: 4px solid var(--oro-400); outline-offset: 2px; }
+.mr-cartellino { display: inline-flex; align-items: center; gap: .2em; font: 400 var(--fs-2)/1.3 var(--font-titoli); background: var(--crema-50); color: var(--inchiostro-900); border-radius: var(--r-pillola); padding: 0 8px; white-space: nowrap; }
+.mr-cartellino .ico { color: var(--oro-800); }
+.mr-mia.mr-persa .mr-fig { filter: grayscale(1) brightness(.6); }
 .mr-mia.mr-persa .mr-fig-nome { text-decoration: line-through; }
-.mr-mia.mr-persa::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; border-top: 4px solid var(--coppe); transform: rotate(-35deg); }
-.mr-mia.mr-vinta .mr-fig { outline: 4px solid var(--denari); outline-offset: 2px; }
+.mr-mia.mr-persa::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; border-top: 4px solid var(--errore); transform: rotate(-35deg); }
+.mr-mia.mr-vinta .mr-fig { outline: 4px solid var(--oro-400); outline-offset: 2px; }
 @media (min-width: 520px) { .mr-mie { --fw: 96px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } }
 
 /* ---- fine ---- */
-.mr-fine-capo { margin: .6em 0 .3em; font-size: 1.1em; }
-.mr-fine-nota { font-size: .85em; margin: .4em 0 0; }
+.mr-fine-capo { margin: 0; font: 400 var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
+.mr-fine-classifica b, .mr-fine-premi b { display: inline-flex; align-items: center; gap: .25em; }
+.mr-fine-premi li > span { display: inline-flex; align-items: center; gap: var(--spazio-1); }
+.mr-fine-nota { font-size: var(--fs-2); color: var(--testo-2); margin: 0; text-align: center; }
+.tel .mr-solo-tv { display: none; }
+
+/* figure piccole (premi, elenchi): il nome sta nell'etichetta; dentro la figura sarebbe di 5 px */
+.tel .mr-piccola .mr-fig-nome { display: none; }
+.tel .mr-fig-nome { font-size: max(var(--fs-1), calc(var(--fw) * .135)); }

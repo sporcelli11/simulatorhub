@@ -28,9 +28,10 @@ span.chip-gioco { cursor: default; }
   font: 400 var(--fs-pulsante)/1 var(--font-titoli); color: var(--avorio); white-space: nowrap; }
 .ovale-centro .ico { width: 1.75rem; height: 1.75rem; }
 
-.pedine { list-style: none; margin: 0; padding: 0; position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
-.pedina { position: absolute; width: var(--pedina); height: var(--pedina); transform: translate(-50%, -50%); }
-.pedina.via { opacity: .55; }
+.ovale .pedine { list-style: none; margin: 0; padding: 0; position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+/* solo nell'ovale: .pedina è anche la pedina della partita (frasi.js, .pedina.avatar di PL-B) */
+.ovale .pedina { position: absolute; width: var(--pedina); height: var(--pedina); transform: translate(-50%, -50%); }
+.ovale .pedina.via { opacity: .55; }
 .pedina-tondo { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%;
   background: var(--giocatore-1); color: var(--inchiostro-900); font: 400 1.625rem/1 var(--font-titoli);
   box-shadow: 0 4px 0 rgba(0, 0, 0, .35), inset 0 0 0 3px rgba(255, 255, 255, .35); }
@@ -48,8 +49,8 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .pedina-togli .ico { width: .875rem; height: .875rem; }
 .pedina-nome { position: absolute; top: 100%; left: 50%; width: 5.25rem; margin: .375rem 0 0 -2.625rem; text-align: center;
   font: 700 .875rem/1.2 var(--font-testi); color: var(--avorio); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pedina.vuota .pedina-tondo { background: rgba(0, 0, 0, .22); color: var(--avorio); box-shadow: none; border: 2px dashed rgba(255, 248, 234, .55); }
-.pedina.altri .pedina-tondo { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); font-size: 1.25rem; }
+.ovale .pedina.vuota .pedina-tondo { background: rgba(0, 0, 0, .22); color: var(--avorio); box-shadow: none; border: 2px dashed rgba(255, 248, 234, .55); }
+.ovale .pedina.altri .pedina-tondo { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); font-size: 1.25rem; }
 
 /* una riga di stato, il pulsante d'oro, i tondi, «Via!» */
 .salotto .stato { min-height: 1.5rem; text-align: center; font: 700 var(--fs-stato)/1.35 var(--font-testi); color: var(--avorio); }
@@ -102,4 +103,4 @@ dialog.dialogo .livelli .bt + .bt { margin-top: 0; }
 .membri .btn.testo { margin-left: var(--sp-1); }
 .pallino { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--giocatore-1); color: var(--inchiostro-900);
   font: 400 var(--fs-3) var(--font-titoli); }
-.pedine.membri { display: block; }
+.ovale .pedine.membri { display: block; }

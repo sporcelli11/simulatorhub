@@ -1,0 +1,313 @@
+// Prove del guscio della partita (apps/hub/src/partita.js, tv.js): le zone del §6.1 in ogni gioco, la fine con il
+// piede fisso, la TV senza mani. Si gioca ogni gioco con mosse valide a caso fino a metà e fino alla fine.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { GAMES } from '../../games/index.js';
+import { createMatch, resolveOptions } from '../../packages/engine/src/match.js';
+
+const { phoneGameHTML, finePiede } = await import('../../apps/hub/src/partita.js');
+const { tvScreen } = await import('../../apps/hub/src/tv.js');
+const UI = {};
+for (const id of Object.keys(GAMES)) UI[id] = (await import(`../../games/${id}/ui.js`)).default;
+const UI_ESC = await import('../../apps/hub/src/cards.js');
+
+const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
+const SEATS = { briscola: 2, scopa: 2, scopone: 4, rubamazzo: 2, tressette: 2, 'sette-e-mezzo': 3, cucu: 3, 'mercante-in-rete': 3, 'scala-40': 2, burraco: 4, tombola: 2 };
+const OPTS = { tressette: { punti: 21 }, 'scala-40': { uscita: 'una mano sola' }, burraco: { punti: 0 }, 'sette-e-mezzo': { monete: 10 }, 'mercante-in-rete': { monete: 30 }, tombola: { cartelle: 1 } };
+const rng = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+
+/** Lo stato come lo manda il tavolo (stateFor) a chi siede al posto seat (null: la TV). */
+function stateFor(id, m, seat, phase){
+  const n = SEATS[id];
+  const members = Array.from({ length: n }, (_, i) => ({ id: `g${i}`, name: NAMES[i], bot: null, capo: i === 0, on: true, seat: i }));
+  return { t: 'stato', table: { code: 'ABCDE', phase, game: id, options: m.options, members },
+    me: seat == null ? null : { id: `g${seat}`, name: NAMES[seat], capo: seat === 0, seat },
+    view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() };
+}
+function play(id, { until = () => false, max = 20000 } = {}){
+  const g = GAMES[id], n = SEATS[id];
+  const m = createMatch(g.rules, { seats: n, options: resolveOptions(g.rules, OPTS[id] || {}) });
+  const rnd = rng(17);
+  for (let k = 0; k < max && !m.status().over && !until(m, k); k++){
+    const who = Array.from({ length: n }, (_, s) => s).filter((s) => m.legal(s).length);
+    if (!who.length) break;
+    const s = who[Math.floor(rnd() * who.length)], legal = m.legal(s);
+    m.act(s, legal[Math.floor(rnd() * legal.length)]);
+  }
+  return m;
+}
+
+for (const id of Object.keys(SEATS)){
+  test(`${id}: il guscio della partita ha barra, tavolo e cassetto`, () => {
+    const m = play(id, { until: (mm, k) => k > 12 && mm.legal(0).length > 0 });
+    const html = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 0, 'partita'), UI[id], null);
+    assert.match(html, /<header class="tel-barra">\s*<button class="tel-menu" type="button" data-act="menu-tavolo"/);
+    // la barra ha «⋯», il nome del gioco e i tuoi conti (09 §4): il codice sta nel menu «⋯»; «Come giocate» si sceglie
+    // prima, in partita niente pulsante TV
+    const barra = html.match(/<header class="tel-barra">[\s\S]*?<\/header>/)[0];
+    assert.match(barra, /<span class="tel-gioco">[^<]+<\/span>/);
+    assert.doesNotMatch(barra, /<small>|>Tavolo|ABCDE</, 'niente codice scritto nella barra');
+    assert.match(barra, /aria-label="Menu del tavolo ABCDE"/);
+    assert.doesNotMatch(html, /tel-tv|data-act="(cast|ferma-tv)"/);
+    assert.match(html, /<section class="tel-tavolo"/);
+    assert.match(html, /<section class="tel-mano cassetto"/);
+  });
+
+  test(`${id}: un solo momento con aria-live in ogni momento della partita, mai «a lui» né «a» davanti a vocale`, () => {
+    const seen = new Set();
+    play(id, { max: 4000, until: (mm, k) => {
+      if (k % 3) return false;
+      for (const seat of [0, 1]){
+        const st = stateFor(id, mm, seat, mm.status().over ? 'fine' : 'partita');
+        if (st.table.phase === 'fine') return true;
+        const html = phoneGameHTML({ code: 'ABCDE' }, st, UI[id], null);
+        assert.equal((html.match(/class="momento[ "]/g) || []).length, 1, `un .momento: ${html.match(/class="momento[^>]*>.{0,60}/g)}`);
+        assert.equal((html.match(/aria-live=/g) || []).length, 1, 'una sola zona aria-live sul telefono');
+        assert.doesNotMatch(html, /role="status"|mano-avviso/);
+        const testo = html.match(/class="momento[^"]*" aria-live="polite"><span[^>]*>(.*?)<\/span><\/p>/s)?.[1].replace(/<[^>]+>/g, ' ') || '';
+        seen.add(testo.split(' ')[0]);
+        assert.doesNotMatch(testo, /a lui|a lei|\ba [AEIOUÈ]/, testo);
+        assert.doesNotMatch(html, /tocca a (lui|lei)|tocca al mazziere/i, 'niente «tocca a» nei posti');
+      }
+      const tv = tvScreen({ code: 'ABCDE' }, stateFor(id, mm, null, 'partita'), UI[id]).html;
+      assert.ok((tv.match(/aria-live=/g) || []).length <= 1, 'al massimo una zona aria-live sulla TV');
+      assert.doesNotMatch(tv, /\ba [AEIOUÈ]|a lui/);
+      return false;
+    } });
+    assert.ok(seen.size > 0);
+  });
+
+  test(`${id}: la fine ha il pannello che scorre e il piede con le due azioni giuste`, () => {
+    const m = play(id);
+    assert.ok(m.status().over, 'la partita finisce');
+    const capo = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 0, 'fine'), UI[id], null);
+    assert.match(capo, /<div class="tel-fine-corpo fine">/);
+    assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora"><svg[^]*?<\/svg>Ancora<\/button><button class="btn chiaro" type="button" data-act="cambia-gioco"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
+    const ospite = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 1, 'fine'), UI[id], null);
+    assert.match(ospite, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/);
+    assert.match(ospite, /class="tel-fine-nota"><svg[^]*?<\/svg><span>Decide Anna<\/span>/, 'chi decide: la corona e il nome del capotavola');
+    assert.doesNotMatch(ospite, /data-act="ancora"/);
+  });
+
+  test(`${id}: chi arriva senza posto (seat null, legal vuoto) vede il tavolo e la fine, nessuna mano`, () => {
+    const senzaPosto = (m, phase) => ({ ...stateFor(id, m, null, phase), me: { id: 'g9', name: 'Zoe', capo: false, seat: null }, legal: [] });
+    const m = play(id, { until: (mm, k) => k > 12 });
+    const html = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(m, 'partita'), UI[id], null);
+    assert.match(html, /<section class="tel-tavolo"/);
+    assert.doesNotMatch(html, /data-play=/, 'nessuna carta da toccare');
+    assert.match(html, /class="momento"[^>]*>.*Guardi la partita/);
+    const end = play(id);
+    const fin = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(end, 'fine'), UI[id], null);
+    assert.match(fin, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci/);
+    assert.match(fin, /Entri alla prossima/);
+  });
+
+  test(`${id}: la TV disegna il tavolo e la fine, mai una mano`, () => {
+    const m = play(id, { until: (mm, k) => k > 12 });
+    const st = stateFor(id, m, null, 'partita');
+    const { html } = tvScreen({ code: 'ABCDE' }, st, UI[id]);
+    assert.match(html, /<main class="tv-tavolo">/);
+    assert.doesNotMatch(html, /tel-mano|data-play=/);
+    const end = play(id);
+    const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
+    assert.match(fin, /class="tv-fine"/);
+    assert.match(fin, /class="tv-fine-nota"><svg[^]*?<\/svg><span>Ancora\? Decide [^<]+<\/span>/);
+    // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
+    const fine = fin.slice(fin.indexOf('class="tv-fine"'));
+    if (fine.includes('class="dettagli"')){
+      assert.match(fine, /<div class="fine due"><div class="fine-col">/);
+      const destra = fine.slice(fine.indexOf('fine-col-dettagli'));
+      assert.equal((fine.match(/<details class="dettagli" open>/g) || []).length, (destra.match(/<details class="dettagli" open>/g) || []).length);
+    } else assert.match(fine, /<div class="fine"><h2 class="fine-titolo">/);
+  });
+}
+
+// view.vincolo (PL-C, C8): perché qualcosa è fermo lo scrivono le regole; il momento lo mostra senza riscriverlo.
+for (const id of ['tressette', 'scala-40', 'burraco']){
+  test(`${id}: il momento mostra view.vincolo a chi è di turno, e solo a lui`, () => {
+    const { esc } = UI_ESC;
+    let visti = 0;
+    play(id, { max: 4000, until: (mm) => {
+      for (let seat = 0; seat < SEATS[id]; seat++){
+        const st = stateFor(id, mm, seat, 'partita');
+        const v = st.view.vincolo;
+        if (!v) continue;
+        assert.ok(st.legal.length > 0, 'il vincolo c\'è solo nel proprio turno');
+        const h = UI[id].hand(st, null);
+        // Tressette: «Prima accusa, poi gioca» viene prima (le accuse si fanno giocando la prima carta)
+        if (id === 'tressette' && st.legal.some((a) => a.type === 'accusa')) continue;
+        assert.ok(h.includes(esc(v)), `${seat}: «${v}» nel momento`);
+        visti++;
+        if (id === 'scala-40' && st.view.phase === 'pesca' && !st.legal.some((a) => a.da === 'pozzo')){
+          // lo scarto fermo: la frase è nell'etichetta di «Prendi»; il tocco la fa dire al momento, un altro la toglie
+          assert.ok(h.includes(`data-play="pozzo"`) && !h.includes(`<small>${esc(v)}</small>`));
+          assert.deepEqual(UI[id].tap(st, 'pozzo', null), { sel: 'pozzo' });
+          assert.ok(UI[id].hand(st, 'pozzo').includes(`<small>${esc(v)}</small>`));
+          assert.deepEqual(UI[id].tap(st, 'pozzo', 'pozzo'), { sel: null });
+        }
+        if (id === 'tressette'){
+          // il tocco su una carta ferma la alza e il momento ripete il vincolo
+          const ferma = st.view.hand.find((c) => !st.legal.some((a) => a.card === c));
+          assert.ok(ferma, 'con il vincolo c\'è almeno una carta ferma');
+          assert.deepEqual(UI[id].tap(st, ferma, null), { sel: ferma });
+          assert.ok(UI[id].hand(st, ferma).includes(esc(v)));
+        }
+      }
+      return false;
+    } });
+    assert.ok(visti > 0, 'almeno un vincolo visto in partita');
+  });
+}
+
+// B-11: gettoni di gioco, mai parole di denaro in ciò che si legge (testo e aria-label), su telefoni, TV e fine
+const DENARO = /monet|puntat|soldi|scommess|vincit/i;
+const leggibile = (html) => `${html.replace(/<[^>]*>/g, ' ')} ${[...html.matchAll(/aria-label="([^"]*)"/g)].map((x) => x[1]).join(' ')}`;
+for (const id of Object.keys(SEATS)){
+  test(`${id}: nessuna parola di denaro nel testo visibile (B-11)`, () => {
+    const visto = (html, dove) => assert.doesNotMatch(leggibile(html), DENARO, `${dove}: ${leggibile(html).match(new RegExp(`.{0,30}(${DENARO.source}).{0,20}`, 'i'))?.[0]}`);
+    const m = play(id, { max: 3000, until: (mm, k) => {
+      if (k % 5) return false;
+      for (let seat = 0; seat < SEATS[id]; seat++) visto(phoneGameHTML({ code: 'ABCDE' }, stateFor(id, mm, seat, 'partita'), UI[id], null), `telefono ${seat}`);
+      visto(tvScreen({ code: 'ABCDE' }, stateFor(id, mm, null, 'partita'), UI[id]).html, 'TV');
+      return false;
+    } });
+    if (!m.status().over) return;
+    for (const seat of [0, 1]) visto(phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, seat, 'fine'), UI[id], null), `fine ${seat}`);
+    visto(tvScreen({ code: 'ABCDE' }, stateFor(id, m, null, 'fine'), UI[id]).html, 'fine sulla TV');
+  });
+}
+
+// B-10: «Chiudi la partita» del Sette e mezzo chiede conferma; senza conferma non si manda nulla
+test('sette e mezzo: «Chiudi la partita» apre la conferma, solo «Chiudi» manda la mossa (B-10)', () => {
+  const ui = UI['sette-e-mezzo'];
+  const m = play('sette-e-mezzo', { until: (mm) => mm.view(0).phase === 'riepilogo' && !mm.view(0).last && mm.legal(0).some((a) => a.type === 'chiudi') });
+  const st = stateFor('sette-e-mezzo', m, 0, 'partita');
+  assert.equal(st.view.phase, 'riepilogo');
+  assert.match(ui.hand(st, null), /data-act="chiudi" aria-label="Chiudi la partita">Chiudi</);
+  assert.deepEqual(ui.act(st, 'chiudi', null), { sel: 'chiudi' }, 'il primo tocco apre la conferma, nessuna mossa');
+  const conferma = phoneGameHTML({ code: 'ABCDE' }, st, ui, 'chiudi');
+  assert.match(conferma, /class="momento tocca"[^>]*><span[^>]*>Chiudi la partita per tutti\?<\/span>/);
+  assert.match(conferma, /<div class="barra-azioni"><button class="btn sm-btn-chiudi-si" type="button" data-act="chiudi">Chiudi<\/button><button class="btn chiaro sm-btn-chiudi-no" type="button" data-act="chiudi-no">Continua<\/button><\/div>/);
+  assert.doesNotMatch(conferma, /data-act="avanti"/, 'con la conferma aperta non c’è altro da toccare');
+  assert.deepEqual(ui.act(st, 'chiudi-no', 'chiudi'), { sel: null }, '«Continua» chiude la conferma');
+  assert.deepEqual(ui.act(st, 'chiudi', 'chiudi'), { action: { type: 'chiudi' }, sel: null }, '«Chiudi» manda la mossa');
+  assert.equal(ui.keep(st, 'chiudi'), 'chiudi', 'la conferma resta aperta se arriva uno stato nuovo');
+  // chi non può chiudere: nessuna conferma e nessuna mossa
+  const altro = stateFor('sette-e-mezzo', m, 2, 'partita');
+  if (!altro.legal.some((a) => a.type === 'chiudi')){
+    assert.equal(ui.act(altro, 'chiudi', 'chiudi'), null);
+    assert.equal(ui.keep(altro, 'chiudi'), null);
+  }
+  // la mano dopo: chiudere ora non si può, la scelta si perde
+  m.act(m.view(0).banco, { type: 'avanti' });
+  const dopo = stateFor('sette-e-mezzo', m, 0, 'partita');
+  if (!dopo.legal.some((a) => a.type === 'chiudi')) assert.equal(ui.keep(dopo, 'chiudi'), null);
+});
+
+test('striscia del contesto: il posto è sopra il momento, vuoto se nessuno la passa', () => {
+  const m = play('briscola', { until: (mm, k) => k > 4 && mm.legal(0).length > 0 });
+  const st = stateFor('briscola', m, 0, 'partita');
+  const vuota = phoneGameHTML({ code: 'ABCDE' }, st, UI.briscola, null);
+  assert.doesNotMatch(vuota, /tel-striscia/);
+  const s = '<p class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button">Ricollega</button></p>';
+  const html = phoneGameHTML({ code: 'ABCDE' }, st, UI.briscola, null, { striscia: s });
+  assert.ok(html.indexOf('tel-striscia') < html.indexOf('class="momento'), 'la striscia sta sopra il momento');
+  assert.ok(html.indexOf('tel-mano cassetto') < html.indexOf('tel-striscia'), 'dentro il cassetto');
+  assert.equal((html.match(/aria-live=/g) || []).length, 1, 'resta una sola zona aria-live');
+});
+
+// S21: «La TV si è scollegata · Ricollega» solo al capotavola, in modo TV, quando table.tv passa da più di 0 a 0
+test('S21: la striscia della TV scollegata compare e sparisce con table.tv, solo per il capotavola in modo TV', () => {
+  const memoria = {};
+  globalThis.sessionStorage = { getItem: (k) => (k in memoria ? memoria[k] : null) };
+  try {
+    const m = play('briscola', { until: (mm, k) => k > 4 && mm.legal(0).length > 0 });
+    const end = play('briscola');
+    const html = (code, seat, tv, phase = 'partita') => {
+      const st = stateFor('briscola', phase === 'fine' ? end : m, seat, phase);
+      return phoneGameHTML({ code }, { ...st, table: { ...st.table, code, tv } }, UI.briscola, null);
+    };
+    const striscia = (h) => /class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button" data-act="cast">Ricollega<\/button><\/p>/.test(h);
+    memoria['tavolata.modo.TVTVA'] = 'tv';
+    assert.ok(!striscia(html('TVTVA', 0, 0)), 'nessuna TV vista ancora: niente striscia');
+    assert.ok(!striscia(html('TVTVA', 0, 1)), 'TV collegata: niente striscia');
+    const giu = html('TVTVA', 0, 0);
+    assert.ok(striscia(giu), 'la TV si è scollegata: la striscia c’è');
+    assert.ok(giu.indexOf('tel-striscia') < giu.indexOf('class="momento'), 'sopra il momento');
+    assert.equal((giu.match(/data-act="cast"/g) || []).length, 1, 'un solo «cast», nella striscia');
+    assert.ok(!striscia(html('TVTVA', 1, 0)), 'gli ospiti non la vedono');
+    assert.ok(striscia(html('TVTVA', 0, 0, 'fine')), 'anche a fine partita');
+    assert.ok(!striscia(html('TVTVA', 0, 2)), 'la TV è tornata: la striscia sparisce');
+    // modo telefoni (o modo sconosciuto): mai
+    memoria['tavolata.modo.TELEF'] = 'telefoni';
+    html('TELEF', 0, 1);
+    assert.ok(!striscia(html('TELEF', 0, 0)), 'modo telefoni: niente striscia');
+    html('NOMOD', 0, 1);
+    assert.ok(!striscia(html('NOMOD', 0, 0)), 'modo non scritto: niente striscia');
+    // senza table.tv (server vecchio): niente
+    const st = stateFor('briscola', m, 0, 'partita');
+    assert.ok(!striscia(phoneGameHTML({ code: 'TVTVA' }, { ...st, table: { ...st.table, code: 'TVTVA' } }, UI.briscola, null)));
+  } finally { delete globalThis.sessionStorage; }
+});
+
+// S28: in modo TV, con la TV collegata, il telefono mostra il tuo risultato in una riga e le azioni; la TV la classifica
+const { rigaRisultato } = await import('../../apps/hub/src/partita.js');
+for (const id of Object.keys(SEATS)){
+  test(`${id}: fine in modo TV, una riga sul telefono e la classifica sulla TV (S28); riga di chi vince (M10)`, () => {
+    const memoria = { 'tavolata.modo.FINTV': 'tv', 'tavolata.modo.FINTE': 'telefoni' };
+    globalThis.sessionStorage = { getItem: (k) => (k in memoria ? memoria[k] : null) };
+    try {
+      const m = play(id);
+      assert.ok(m.status().over);
+      const st = (code, seat, tv) => { const s = stateFor(id, m, seat, 'fine'); return { ...s, table: { ...s.table, code, tv } }; };
+      for (const seat of [0, 1]){
+        const corta = phoneGameHTML({ code: 'FINTV' }, st('FINTV', seat, 1), UI[id], null);
+        assert.match(corta, /<section class="tel-fine corta"[^>]*>\s*<div class="tel-fine-corpo fine"><h2 class="fine-titolo">[^<]+<\/h2><\/div>\s*<div class="tel-fine-piede">/, 'una riga e le azioni');
+        assert.doesNotMatch(corta.slice(corta.indexOf('<section class="tel-fine')), /fine-punti|<table/, 'niente classifica nella fine del telefono');
+        assert.match(corta, /class="tel [^"]*fine-corta/);
+        const riga = corta.match(/<h2 class="fine-titolo">([^<]+)<\/h2>/)[1];
+        assert.ok(riga.split(/\s+/).length <= 8, `una riga corta: «${riga}»`);
+        // TV scollegata, modo telefoni o modo non scritto: il telefono mostra tutto
+        for (const [code, tv] of [['FINTV', 0], ['FINTE', 1], ['NOMOD', 1]]) assert.match(phoneGameHTML({ code }, st(code, seat, tv), UI[id], null), /<div class="tel-fine-corpo fine">[\s\S]*fine-punti/);
+      }
+      const tv = tvScreen({ code: 'FINTV' }, st('FINTV', null, 1), UI[id]).html;
+      assert.match(tv, /class="tv-fine"[\s\S]*fine-punti/, 'la TV mostra la classifica completa');
+      // M10: c'è una riga che si accende (salvo la patta), e al più una riga «mio» per lista
+      const full = UI[id].result(stateFor(id, m, 0, 'fine'));
+      const r = m.status().result;
+      if (!r.draw && id !== 'tombola') assert.match(full, /<li class="vince/, 'la riga di chi vince');
+      for (const [, lista] of full.matchAll(/<ol class="fine-punti[^"]*">([\s\S]*?)<\/ol>/g)) if (id !== 'tombola') assert.ok((lista.match(/\bmio\b/g) || []).length <= 1);
+    } finally { delete globalThis.sessionStorage; }
+  });
+}
+
+test('S28: la riga del risultato con i punti quando le righe sono due', () => {
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Avete perso</h2><ol class="fine-punti"><li class="vince"><span>Loro</span><b>89</b></li><li class="mio"><span>Noi</span><b>31</b></li></ol>'), 'Avete perso 31 a 89');
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Hai vinto</h2><ol class="fine-punti"><li class="vince mio"><span>Anna</span><b>3 vite</b></li><li><span>Bruno</span><b>fuori</b></li></ol>'), 'Hai vinto');
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Patta: 60 pari</h2><ol class="fine-punti"><li class="mio"><b>60</b></li><li><b>60</b></li></ol>'), 'Patta: 60 pari');
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince"><b>9</b></li><li class="mio"><b>5</b></li><li><b>2</b></li></ol>'), 'Vince Bruno');
+});
+
+// R12: i contatori solo quando valgono più di 0, i punti una volta
+test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «nessuna presa» sul tavolo', () => {
+  const ZERO = /(^|[^\d])0 (carte prese|carta presa|scope|scopa|punti|punto|prese|presa)\b|nessuna presa|<b>0<\/b>/;
+  for (const id of ['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'scala-40', 'burraco']){
+    const m = createMatch(GAMES[id].rules, { seats: SEATS[id], options: resolveOptions(GAMES[id].rules, OPTS[id] || {}) });
+    for (const seat of [0, null]){
+      const html = UI[id].table(stateFor(id, m, seat, 'partita'));
+      assert.doesNotMatch(html.replace(/<[^>]*aria-label="[^"]*"/g, ''), ZERO, `${id}: ${html.replace(/<[^>]*>/g, ' ').match(ZERO)?.[0]}`);
+    }
+  }
+  // a metà partita i contatori ci sono, ciascuno una volta per posto o coppia
+  // (sul telefono il tuo posto non è al tavolo: si aspetta che l'altro abbia preso qualcosa)
+  const m = play('scopa', { until: (mm) => mm.view(0).wonCounts[1] > 0 });
+  const html = UI.scopa.table(stateFor('scopa', m, 0, 'partita'));
+  // 09 §2.3: i conti sono pillole icona + numero, con il testo intero per chi non vede l'icona
+  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
+  assert.doesNotMatch(html, /aria-label="0 /);
+});
+
+test('piede della fine: capotavola e ospite', () => {
+  assert.match(finePiede({ me: { capo: true } }), /data-act="ancora".*data-act="cambia-gioco"/);
+  assert.match(finePiede({ me: { capo: false } }), /data-act="regole".*data-act="esci"/);
+});

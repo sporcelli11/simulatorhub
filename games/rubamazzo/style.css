@@ -1,64 +1,59 @@
-/* Rubamazzo · solo le classi del gioco (prefisso .rm-). Carte, mano (.mano…) e fine partita (.fine…) sono in hub.css.
-   Niente CSS recente (nesting, :has, color-mix): i browser delle TV sono fermi a Chromium 94-108. Niente animazioni
-   CSS: le carte le fa scorrere l'app (data-card), qui solo posizioni e misure.
+/* Rubamazzo · solo le classi del gioco (prefisso .rm-), nella pelle «Sul tavolo» (09): pedine, mazzetti con il numero a
+   pillola, pulsanti di scelta con lo spessore. Carte, mano (.mano…), pedine (.chi), conti (.conta) e fine partita
+   (.fine…) sono in partita.css e cards.css. Solo token; niente CSS recente (nesting, :has, color-mix): i browser delle
+   TV sono fermi a Chromium 94-108. Niente animazioni CSS: le carte le fa scorrere l'app (data-card).
    Disposizione: griglia 3×3 come la scopa (in due: una colonna). A ogni posto il mazzetto: la carta in cima è
-   l'informazione che conta, quindi è grande; sotto, quante carte ci sono. */
-.rm { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }
+   l'informazione che conta, quindi è grande; accanto, quante carte ci sono. */
+.rm { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--spazio-1); }
 .rm.n2 { grid-template-columns: minmax(0, 1fr); }
-.rm-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 4px; min-width: 0; }
+.rm-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); text-align: center; padding: 4px; min-width: 0; }
 .rm-posto.p-alto { grid-area: 1 / 2; } .rm-posto.p-basso { grid-area: 3 / 2; } .rm-posto.p-sinistra { grid-area: 2 / 1; } .rm-posto.p-destra { grid-area: 2 / 3; }
-.rm.n2 .rm-posto { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
+.rm.n2 .rm-posto { flex-direction: row; flex-wrap: wrap; gap: var(--spazio-1) var(--spazio-2); }
 .rm.n2 .rm-posto.p-alto { grid-area: 1 / 1; } .rm.n2 .rm-posto.p-basso { grid-area: 3 / 1; }
-.rm-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 750 1.1em var(--titoli); border-radius: 99px; padding: 3px 14px; }
-.rm-posto.turno .rm-nome { background: var(--denari); color: var(--inchiostro); }
-.rm-posto.prende .rm-nome { background: var(--carta); color: var(--inchiostro); }
-.rm-mazzetto { display: flex; align-items: center; gap: 10px; }
-.rm-mazzetto .carta { --cw: var(--rm-cima, 64px); box-shadow: 3px 3px 0 var(--panno-2), 6px 6px 0 rgba(0,0,0,.25); }
-.rm-mazzetto .carta.rm-rubato { outline: 4px solid var(--coppe); outline-offset: 3px; }
-.rm-mazzetto .carta.rm-scelta { outline: 4px dashed var(--denari); outline-offset: 3px; }
-.rm-vuoto { display: block; width: var(--rm-cima, 64px); height: calc(var(--rm-cima, 64px) * 1.6); border: 2px dashed rgba(253,253,251,.35); border-radius: calc(var(--rm-cima, 64px) * .12); }
+.rm-mazzetto { display: flex; align-items: center; gap: .625rem; }
+.rm-mazzetto .carta { --cw: var(--rm-cima, 64px); box-shadow: 3px 3px 0 var(--tavolo-basso), 6px 6px 0 rgba(0, 0, 0, .25); }
+.rm-mazzetto .carta.rm-rubato { outline: 4px solid var(--vermiglio-200); outline-offset: 3px; }
+.rm-vuoto { display: block; width: var(--rm-cima, 64px); height: calc(var(--rm-cima, 64px) * var(--carta-rapporto)); border: var(--bordo-2) dashed var(--linea-forte); border-radius: calc(var(--rm-cima, 64px) * .12); }
 .rm-posto.p-sinistra .rm-mazzetto, .rm-posto.p-destra .rm-mazzetto { flex-direction: column; gap: 4px; }
-.rm-conta { font: 800 1em var(--titoli); text-align: center; }
 .rm-dorsi { display: flex; padding-right: 12px; min-height: 30px; }
-.rm-badge { font-size: .9em; font-weight: 700; color: var(--denari); }
+/* chi è stato derubato: la pedina prende un anello rosso chiaro */
+.rm-posto.derubato .pedina { box-shadow: 0 0 0 3px var(--vermiglio-200), 0 3px 0 3px rgba(0, 0, 0, .25); }
 
-.rm-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cw) * .14); min-height: 0; min-width: 0; }
+.rm-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); min-height: 0; min-width: 0; }
 .rm.n2 .rm-centro { grid-area: 2 / 1; }
 .rm-tavola { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--cw) * .12); max-width: 100%; }
 .rm-tavola.rm-fitte { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .25); }
 .rm-tavola.rm-fitte .carta { margin-left: calc(var(--cw) * -.25); }
-.rm-tavola .carta.rm-ultima { outline: 3px solid rgba(253,253,251,.75); outline-offset: 2px; }
-.rm-tavola .carta.rm-presa { outline: 4px solid var(--denari); outline-offset: 2px; transform: translateY(calc(var(--cw) * -.12)); }
-.rm-tavola .carta.rm-scelta { outline: 4px dashed var(--denari); outline-offset: 2px; }
-.rm-vuota { font: 700 1em var(--titoli); opacity: .7; border: 2px dashed rgba(253,253,251,.45); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
-.rm-mazzo { display: flex; align-items: center; gap: 14px; font-size: .85em; font-weight: 700; }
-.rm-mazzo .carta.mini { margin-right: 0; }
-.rm-mossa { display: flex; align-items: center; gap: calc(var(--cw) * .16); }
-.rm-etichetta { font: 800 1.15em var(--titoli); }
-.rm-mossa.rm-furto .rm-etichetta { background: var(--coppe); color: var(--inchiostro); border-radius: 99px; padding: 4px 18px; }
-.rm-finito { text-align: center; }
-.rm-finito-titolo { font: 800 1.4em var(--titoli); margin-bottom: .3em; }
-.rm-nota { margin: 6px 0 0; font-size: .9em; }
+/* stati della carta (.presa, .ultima, .bersaglio): in cards.css, uguali in tutti i giochi (B8) */
+.rm-vuota { font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); border: var(--bordo-2) dashed var(--linea-forte); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
+.rm-mazzo { display: flex; align-items: center; gap: var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
+.rm-mossa { display: flex; align-items: center; gap: var(--spazio-2); }
+.rm-finito { display: grid; justify-items: center; gap: var(--spazio-1); text-align: center; }
+.rm-finito-titolo { font: 400 var(--fs-5)/1.1 var(--font-titoli); margin: 0; }
+.rm-ultime { margin: 0; }
 
-/* telefono: le tre carte e la scelta (prendere, rubare, lasciare) */
-.rm-scegli { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 12px; }
-.rm-scelta-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 52px; padding: 6px 12px; border-radius: var(--r-2); border: 2px solid var(--denari); background: var(--denari); color: var(--inchiostro); font: 800 1rem var(--titoli); cursor: pointer; }
-.rm-scelta-btn.rm-ruba { background: var(--coppe); border-color: var(--coppe); }
-.rm-scelta-btn.rm-lascia { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
-.rm-scelta-btn .carta.mini-faccia { --cw: 38px; }
+/* telefono: le tre carte e la scelta (prendere, rubare, lasciare), pulsanti con lo spessore della pelle */
+.rm-scegli { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-2); }
+.rm-scelta-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 3.25rem; padding: .375rem .75rem; border: 0; border-radius: 1rem;
+  background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 4px 0 var(--oro-spessore); font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none;
+  cursor: pointer; touch-action: manipulation; transition: transform var(--dur-pressione) ease-out; }
+.rm-scelta-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--oro-spessore); }
+.rm-scelta-btn.rm-ruba { background: var(--rosso-500); color: var(--bianco); box-shadow: 0 4px 0 var(--rosso-spessore); }
+.rm-scelta-btn.rm-lascia { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello), 0 4px 0 rgba(0, 0, 0, .28); }
+.rm-scelta-btn .carta.mini-faccia { --cw: 40px; }
 .rm-scelta-testo { margin-right: 6px; }
 
 /* misure per contenitore */
-.tel-tavolo .rm { font-size: .8rem; gap: 4px; }
-.tel-tavolo .rm-tavola .carta, .tel-tavolo .rm-mossa .carta { --cw: min(14vw, 8vh); }
-.tel-tavolo .rm-tavola.rm-fitte .carta { --cw: min(12vw, 7vh); }
-.tel-tavolo .rm { --rm-cima: min(11vw, 6.4vh); }
+.tel-tavolo .rm { font-size: 1rem; gap: 4px; }
+.tel-tavolo .rm-tavola .carta, .tel-tavolo .rm-mossa .carta { --cw: max(56px, min(14vw, 8vh)); }
+.tel-tavolo .rm-tavola.rm-fitte .carta { --cw: 56px; }
+.tel-tavolo .rm { --rm-cima: max(56px, min(11vw, 6.4vh)); }
 .tel-tavolo .rm-dorsi { min-height: 24px; }
+/* telefono: i posti ai lati mettono la pedina sopra il nome, che va a capo invece di tagliarsi */
+.tel-tavolo .rm-posto.p-sinistra .chi, .tel-tavolo .rm-posto.p-destra .chi { flex-direction: column; gap: 4px; }
+.tel-tavolo .rm-posto.p-sinistra .rm-nome, .tel-tavolo .rm-posto.p-destra .rm-nome { white-space: normal; text-align: center; line-height: 1.1; }
 .tv-tavolo .rm { --rm-cima: 11vh; }
 .tv-tavolo .rm-dorsi { min-height: 5vh; padding-right: 1.8vh; }
 .tv-tavolo .rm-tavola .carta { --cw: 15vh; }
 .tv-tavolo .rm-tavola.rm-fitte .carta { --cw: 12.5vh; }
 .tv-tavolo .rm-mossa .carta { --cw: 13vh; }
-.tv-tavolo .rm-conta { font-size: 1.2em; }
-/* telefono: i nomi ai lati vanno a capo invece di tagliarsi */
-.tel-tavolo .rm-nome { white-space: normal; text-align: center; line-height: 1.1; padding: 3px 10px; }

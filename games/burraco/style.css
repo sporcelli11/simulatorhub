@@ -1,78 +1,70 @@
-/* Burraco · solo le classi del gioco (prefisso .bu-). Carte, pulsanti (.btn), avviso della mano (.mano-avviso) e fine
-   partita (.fine…) sono in hub.css. Niente CSS recente (nesting, :has, color-mix): i browser delle TV sono fermi a
-   Chromium ~100. Indicazione dell'utente: grafica grande, semplice, pochi elementi e molto spazio. Nessuna animazione
-   qui: le carte le anima l'app (stesso data-card tra un aggiornamento e l'altro). */
+/* Burraco · solo le classi del gioco (prefisso .bu-), nella pelle «Sul tavolo» (09): le due parti incassate nel panno,
+   pedine con le carte a pillola, i burrachi con l'anello d'oro, il riepilogo incassato. Pedine (.chi), conti (.conta),
+   momento e fine (.fine…) sono in partita.css. Solo token; niente CSS recente (nesting, :has, color-mix): i browser
+   delle TV sono fermi a Chromium 94-108. Indicazione dell'utente: grafica grande, semplice, pochi elementi e molto
+   spazio. Nessuna animazione qui: le carte le anima l'app (stesso data-card tra un aggiornamento e l'altro). */
 
 /* ---- tavolo: due parti e il centro ---- */
-.bu { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; }
-.bu-lato { min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: var(--r-2); background: rgba(10, 70, 61, .7); }
+.bu { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--spazio-1); }
+.bu-lato { min-height: 0; display: flex; flex-direction: column; gap: var(--spazio-1); padding: var(--spazio-1) var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); }
 .bu-testa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.bu-chi { display: inline-flex; align-items: baseline; gap: 8px; padding: 2px 12px; border-radius: 99px; font: 750 1.05em var(--titoli); }
-.bu-chi small { font: 600 .8em var(--testi); opacity: .85; }
-.bu-chi.bu-turno { background: var(--denari); color: var(--inchiostro); }
-.bu-stato { font-size: .85em; padding: 1px 10px; border-radius: 99px; border: 1.5px dashed rgba(253, 253, 251, .5); opacity: .85; }
-.bu-stato.bu-fatto { border-style: solid; border-color: var(--carta); opacity: 1; }
-.bu-punti { margin-left: auto; font: 800 1.2em var(--titoli); }
+.bu-chi .conta { margin-left: 2px; }
+/* pozzetto e burraco: una pillola piena quando sono fatti, tratteggiata quando mancano (sul telefono solo i fatti) */
+.bu-stato { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); padding: 4px 10px; border-radius: var(--r-pillola); border: 2px dashed var(--linea-forte); color: var(--testo-2); }
+.bu-stato.bu-fatto { border: 2px solid var(--oro-400); color: var(--attenzione-testo); }
+.bu-punti { margin-left: auto; }
 .bu-giochi { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: calc(var(--cw) * .22) calc(var(--cw) * .34); }
-.bu-vuoto { opacity: .6; font-size: .9em; align-self: center; }
+.bu-vuoto { color: var(--testo-2); font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); align-self: center; }
 
 /* un gioco calato: carte sovrapposte in fila, l'angolo di ognuna resta leggibile */
-.bu-gioco { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: calc(var(--cw) * .08); border-radius: calc(var(--cw) * .16); }
+.bu-gioco { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: calc(var(--cw) * .08); border-radius: calc(var(--cw) * .16); }
 .bu-fila-gioco { display: flex; }
 .bu-gioco .carta { box-shadow: none; }
 .bu-fila-gioco .carta + .carta { margin-left: calc(var(--cw) * -.62); }
 .bu-gioco.bu-lungo .bu-fila-gioco .carta + .carta { margin-left: calc(var(--cw) * -.68); }
-.bu-gioco.bu-burraco { background: rgba(255, 197, 61, .2); box-shadow: inset 0 0 0 3px var(--denari); }
-.bu-gioco.bu-recente { box-shadow: inset 0 0 0 3px rgba(253, 253, 251, .7); }
-.bu-gioco.bu-burraco.bu-recente { box-shadow: inset 0 0 0 3px var(--denari), 0 0 0 3px rgba(253, 253, 251, .7); }
-.bu-gioco.bu-bersaglio { cursor: pointer; background: rgba(253, 253, 251, .18); box-shadow: inset 0 0 0 4px var(--carta); }
-.bu-tipo { padding-left: 4px; font: 800 .8em var(--titoli); color: var(--denari); white-space: nowrap; }
+.bu-gioco.bu-burraco { background: var(--incasso); box-shadow: inset 0 0 0 3px var(--oro-400); }
+.bu-gioco.bu-recente { box-shadow: inset 0 0 0 3px var(--anello); }
+.bu-gioco.bu-burraco.bu-recente { box-shadow: inset 0 0 0 3px var(--oro-400), 0 0 0 3px var(--anello); }
+.bu-gioco.bu-bersaglio { cursor: pointer; box-shadow: inset 0 0 0 4px var(--avorio); }
+.bu-tipo { padding-left: 4px; font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); white-space: nowrap; }
 
 /* centro: tallone, pozzetti, monte degli scarti, turno */
 .bu-centro { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 3vw; }
-.bu-mucchio { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .85em; font-weight: 700; }
+.bu-mucchio { display: flex; flex-direction: column; align-items: center; gap: 6px; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bu-pozzetti { flex-direction: column; }
 .bu-pozzetti .carta + .carta { margin-top: calc(var(--cw) * -1.45); transform: translateX(calc(var(--cw) * .14)); }
 .bu-fila-scarti { display: flex; }
 .bu-fila-scarti .carta { box-shadow: none; }
 .bu-fila-scarti .carta + .carta { margin-left: calc(var(--cw) * -.66); }
 .bu-fitti .bu-fila-scarti .carta + .carta { margin-left: calc(var(--cw) * -.8); }
-.bu-fila-scarti .carta.bu-cima { outline: 3px solid var(--denari); outline-offset: 2px; }
-.bu-momento { margin: 0; min-width: 11em; text-align: center; font: 700 1.1em var(--titoli); }
-.bu-momento small { font: 600 .82em var(--testi); opacity: .9; }
+.bu-fila-scarti .carta.bu-cima { outline: 3px solid var(--oro-400); outline-offset: 2px; }
+.bu-ultima { margin: 0; min-width: 11em; max-width: 22em; text-align: center; font: var(--peso-forte) .95em/1.3 var(--font-testi); color: var(--testo-2); }
 
-/* riepilogo della mano (sul tavolo e a fine partita) */
+/* riepilogo della mano (sul tavolo e a fine partita): incassato; in vista i punti, il conto nei dettagli */
 .bu-centro.bu-fine { padding: 0; }
-.bu-riepilogo { width: 100%; max-width: 44em; }
-.bu-centro .bu-riepilogo { background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 10px 14px; }
-.bu-titolo { margin: 0 0 4px; font: 800 1.15em var(--titoli); }
-.bu-nota { margin: 4px 0; font-size: .9em; }
-.bu-conti { width: 100%; border-collapse: collapse; font-size: .95em; }
-.bu-conti th, .bu-conti td { padding: 4px 8px; border-bottom: 1.5px solid var(--riga); text-align: center; }
-.bu-conti tbody th { text-align: left; font-weight: 700; }
-.bu-conti thead th { font: 800 1em var(--titoli); }
-.bu-conti td small { display: block; font-size: .75em; font-weight: 600; opacity: .75; }
-.bu-conti .bu-somma th, .bu-conti .bu-somma td { font-weight: 800; border-top: 2px solid var(--inchiostro); }
-.bu-conti .bu-partita th, .bu-conti .bu-partita td { font: 800 1.15em var(--titoli); border-bottom: 0; }
+.bu-riepilogo { width: 100%; max-width: 44em; display: grid; gap: var(--spazio-2); }
+.bu-centro .bu-riepilogo { background: var(--incasso); border-radius: var(--r-3); box-shadow: inset 0 0 0 2px var(--linea); padding: var(--spazio-2); }
+.bu-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
+.bu-smazzata { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-1); }
+.bu-smazzata li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
+.bu-nota { margin: 4px 0; font-size: var(--fs-2); color: var(--testo-2); }
+.bu-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
+.bu-conti th, .bu-conti td { padding: 4px 8px; border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
+.bu-conti tbody th { text-align: left; font-weight: var(--peso-forte); }
+.bu-conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); }
+.bu-conti td small { display: block; font-size: max(var(--fs-1), .75em); font-weight: var(--peso-forte); color: var(--testo-2); }
+.bu-conti .bu-somma th, .bu-conti .bu-somma td { font-weight: var(--peso-forte); border-top: var(--bordo-2) solid var(--testo); }
+.bu-conti .bu-partita th, .bu-conti .bu-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
 
-/* ---- telefono: la mano ---- */
-.bu-azioni { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 0 0 10px; }
-.bu-azioni.bu-una { grid-template-columns: minmax(0, 1fr); }
-.bu-azioni .btn.grande { width: 100%; min-height: 60px; padding: 0 10px; }
-.bu-azioni .btn:disabled { opacity: .35; }
-.bu-mete { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 10px; }
-.bu-meta { display: inline-flex; align-items: center; gap: 2px; min-height: 58px; padding: 6px 14px; border-radius: var(--r-2); border: 2px solid var(--carta); background: var(--carta); color: var(--inchiostro); font: 800 1rem var(--titoli); cursor: pointer; touch-action: manipulation; }
-.bu-meta > span { margin-right: 6px; }
+/* ---- telefono: la mano (momento, ordine, carte che scorrono, barra delle azioni: partita.css) ---- */
+.barra-azioni .bu-meta { flex-direction: column; gap: 2px; padding: var(--sp-1) var(--sp-2); }
+.bu-meta > span:first-child { font-size: var(--fs-1); }
+.bu-meta-carte { display: inline-flex; align-items: center; gap: 2px; }
 .bu-meta b { padding: 0 2px; }
-.bu-meta .carta.mini-faccia { --cw: 34px; }
-.bu-obiettivo { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 8px; font-size: .85rem; }
-.bu-obiettivo span { padding: 2px 10px; border-radius: 99px; border: 1.5px dashed rgba(253, 253, 251, .5); }
-.bu-obiettivo .bu-fatto { border-style: solid; border-color: var(--carta); }
-.bu-obiettivo .bu-ultimo-giro { background: var(--coppe); color: var(--inchiostro); border: 1.5px solid var(--coppe); font-weight: 800; }
-.bu-ordina { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 6px; }
-.bu-pillola { min-height: 42px; padding: 0 14px; border-radius: 99px; border: 2px solid rgba(253, 253, 251, .55); background: transparent; color: var(--carta); font: 700 .95rem var(--testi); cursor: pointer; touch-action: manipulation; }
-.bu-pillola.attiva { background: var(--carta); color: var(--inchiostro); border-color: var(--carta); }
-.bu-conta { font-size: .9rem; opacity: .85; }
+.bu-meta .carta.mini-faccia { --cw: 40px; margin: 0; }
+.bu-pillola { min-height: var(--bersaglio); padding: 0 16px; border-radius: var(--r-pillola); border: 0; background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); color: var(--avorio);
+  font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; cursor: pointer; touch-action: manipulation; }
+.bu-pillola.attiva { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
 
 /* le carte in righe: per seme una riga per seme, le matte in fondo; righe e carte si sovrappongono quando sono tante */
 .bu-mano { --cw: min(15vw, 66px); display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--cw) * .22); }
@@ -83,8 +75,7 @@
 .bu-fila .carta + .carta { margin-left: calc(var(--cw) * -.06); }
 .bu-fila.bu-media .carta + .carta { margin-left: calc(var(--cw) * -.3); }
 .bu-fila.bu-stretta .carta + .carta { margin-left: calc(var(--cw) * -.48); }
-.bu-fila .carta.bu-nuova { box-shadow: 0 0 0 3px #9CC0FF; }
-.bu-fila .carta.bu-scelta { transform: translateY(calc(var(--cw) * -.22)); outline: 4px solid var(--denari); outline-offset: 1px; }
+.bu-fila .carta.bu-nuova { box-shadow: 0 0 0 3px var(--azzurro-300); }
 
 /* ---- misure per contenitore ---- */
 .tv-tavolo .bu { gap: 1.4vh; }
@@ -93,12 +84,17 @@
 .tv-tavolo .bu-fitto .bu-giochi { --cw: 5.8vh; }
 .tv-tavolo .bu-centro { --cw: 8.4vh; }
 .tv-tavolo .bu-centro .bu-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }
-.tel-tavolo .bu { font-size: .8rem; grid-template-rows: auto auto auto; align-content: start; overflow-y: auto; gap: 6px; }
+.tel-tavolo .bu { font-size: 1rem; grid-template-rows: auto auto auto; align-content: start; overflow-y: auto; gap: 6px; }
 .tel-tavolo .bu-lato { padding: 6px 8px; gap: 4px; }
-.tel-tavolo .bu-giochi { --cw: min(8.6vw, 5.2vh); overflow: visible; }
-.tel-tavolo .bu-centro { --cw: min(9vw, 5.6vh); gap: 8px 14px; }
+.tel-tavolo .bu-giochi { --cw: max(40px, min(8.6vw, 5.2vh)); overflow: visible; }   /* giochi calati: facce piccole, mai sotto 40 px */
+.tel-tavolo .bu-centro { --cw: max(56px, min(9vw, 5.6vh)); gap: 8px 14px; }
 .tel-tavolo .bu-centro .bu-riepilogo { padding: 6px 8px; }
-.tel-tavolo .bu-momento { min-width: 0; }
+.tel-tavolo .bu-ultima { display: none; }
+.tel-tavolo .bu-scarti-n, .tel-tavolo .bu-giochi .bu-vuoto { display: none; }   /* sul telefono il monte degli scarti si vede: il numero è nell'aria-label */
+/* telefono: di pozzetto e burraco solo ciò che è fatto; i punti della tua parte sono nella barra */
+.tel-tavolo .bu-stato { display: none; }
+.tel-tavolo .bu-stato.bu-fatto { display: inline-block; }
+.tel-tavolo .bu-nostri .bu-punti { display: none; }
 
 /* telefono (correzioni dopo la prova nel browser): i riquadri delle coppie crescono con il contenuto, così il centro
    non li copre; le righe della mano si sovrappongono meno, così l'angolo di ogni carta si legge bene */
@@ -106,6 +102,11 @@
 .tel-tavolo .bu-giochi { flex: none; }
 .bu-fila + .bu-fila { margin-top: calc(var(--cw) * -.42); }
 /* stacco tra due gruppi (semi, valori, matte) nella stessa riga */
-.bu-fila .carta.bu-stacco, .bu-fila.bu-media .carta.bu-stacco, .bu-fila.bu-stretta .carta.bu-stacco { margin-left: calc(var(--cw) * .14); }
-.bu-mano { --cw: min(16.5vw, 72px, 11vh); }
-.bu-mano.bu-tante { --cw: min(14vw, 62px, 9.5vh); }
+.bu-fila .carta.bu-stacco { margin-left: calc(var(--cw) * .14); }
+/* nelle file sovrapposte lo stacco è più piccolo: 8 carte in 4 gruppi stanno in 311 px a 360 (prima 346, uscivano dai lati) */
+.bu-fila.bu-media .carta.bu-stacco { margin-left: 0; }
+.bu-fila.bu-stretta .carta.bu-stacco { margin-left: calc(var(--cw) * -.28); }
+.bu-mano { --cw: max(56px, min(16.5vw, 72px, 11vh)); padding-top: calc(var(--cw) * .3); }
+/* più di 16 carte: un po' più piccole, mai sotto 56 px (striscia visibile ≥ 28 px anche nelle file strette, B-2) */
+.bu-mano.bu-tante { --cw: max(56px, min(14vw, 62px, 9.5vh)); }
+

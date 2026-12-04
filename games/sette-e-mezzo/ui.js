@@ -1,12 +1,18 @@
 // Sette e mezzo · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono): banco in evidenza, giocatori in griglia (fino a 11 più
-// il banco). hand(): la carta coperta, il totale e i pulsanti, solo sul telefono. Monete virtuali senza alcun valore; con la posta
-// fissa (l'unica che si può scegliere) nei testi non compare mai la parola «puntata».
+// il banco), ognuno con la pedina, il nome e i gettoni a pillola (pelle «Sul tavolo», 09). Sul telefono il tuo posto
+// non c'è: i tuoi gettoni e la mano sono nella barra (conti), le tue carte nella mano. hand(): la carta coperta, il
+// totale e i pulsanti, solo sul telefono, senza frasi di spiegazione (stanno nelle regole). Gettoni di gioco senza
+// alcun valore (nei testi solo «gettoni», B10); con la posta fissa (l'unica che si può scegliere) nei testi non si parla
+// di quanto si mette. Il sette e mezzo reale «dà il doppio».
+// «Chiudi la partita» chiede conferma (B10): il primo tocco sceglie 'chiudi' (sel), il secondo «Chiudi» manda la mossa.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { momento, tocca, azioni, aNome, evento, rigaFine, conta, pedina } from '../../apps/hub/src/frasi.js';
+import { icona } from '../../apps/hub/src/icone-partita.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
-const chipsText = (n) => (n === 1 ? '1 moneta' : `${n} monete`);
+const chipsText = (n) => (n === 1 ? '1 gettone' : `${n} gettoni`);
 const names = (st, seats) => seats.map((s) => esc(nameOf(st, s))).join(', ');
 
 /** Punti in parole: 0.5 «mezzo», 7.5 «7 e mezzo». */
@@ -15,24 +21,39 @@ export function pointsText(total){
   const whole = Math.floor(total), half = total !== whole;
   return half ? (whole ? `${whole} e mezzo` : 'mezzo') : String(whole);
 }
+/** Punti in breve, per le pillole e i posti (09 §2.5, poche parole): 7.5 «7½», 0.5 «½». Le frasi usano pointsText. */
+const puntiBrevi = (total) => (total == null ? '' : total % 1 ? `${Math.floor(total) || ''}½` : String(total));
 
-const STATE = { sta: 'sta', sballato: 'sballato', settemezzo: 'sette e mezzo', fuori: 'senza monete' };
-const stateText = (p) => (p.reale ? 'sette e mezzo reale' : p.state === 'gioca' ? '' : STATE[p.state] || '');
-const OUTCOME = { vince: 'vince', doppio: 'paga doppio', perde: 'perde', pari: 'pari', sballato: 'sballato' };
+// lo stato di un posto in una parola; il sette e mezzo lo dicono i punti accanto («7½»), il reale la sua parola
+const STATE = { sta: 'sta', sballato: 'sballato', settemezzo: '', fuori: 'senza gettoni' };
+const stateText = (p) => (p.reale ? 'reale' : p.state === 'gioca' ? '' : STATE[p.state] || '');
+const OUTCOME = { vince: 'vince', perde: 'perde', pari: 'pari', sballato: 'sballato' };
 const signed = (n) => (n > 0 ? `+${n}` : String(n));
-const cardsHTML = (p) => p.cards.map((c) => (c ? cardHTML(c) : backHTML())).join('');
+// chi ha sballato: carte spente come le carte ferme (.ferma), non trasparenti (05 P0-7)
+const cardsHTML = (p) => p.cards.map((c) => (c ? cardHTML(c, { extra: p.state === 'sballato' ? 'ferma' : '' }) : backHTML())).join('');
+/** M9: «Sette e mezzo!» sul tavolo quando un posto ci arriva (una volta per mano e posto). */
+const settemezzo = (v, seat) => (v.players[seat]?.state === 'settemezzo' ? evento(v.players[seat].reale ? 'Sette e mezzo reale!' : 'Sette e mezzo!', `sm-${v.hand}-${seat}`) : '');
+/** Stato e punti in una riga, senza il « · » davanti quando lo stato è vuoto. */
+const riga = (...parti) => parti.filter(Boolean).join(' · ');
+/** I gettoni di un posto: pillola con l'icona e il numero; il testo intero per chi legge con la voce. */
+const gettoni = (v, seat, opts = {}) => conta('gettone', v.chips[seat], chipsText(v.chips[seat]), opts);
+/** Pedina e nome di un posto. */
+const chi = (st, seat) => `<span class="sm-chi chi">${pedina(st, seat)}<span class="sm-nome chi-nome">${esc(nameOf(st, seat))}</span></span>`;
 const colsFor = (n) => (n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6);
 
+/** Il momento della TV (tv.js), e sul telefono di chi non siede: una frase su che cosa succede al tavolo. */
 function moment(st){
   const v = st.view;
-  if (v.phase === 'puntate') return `Si punta. ${v.waiting.length === 1 ? 'Manca' : 'Mancano'}: ${names(st, v.waiting)}`;
-  if (v.phase === 'giro') return `Tocca a ${esc(nameOf(st, v.turn))}`;
-  if (v.phase === 'banco') return `Gioca il banco: ${esc(nameOf(st, v.banco))}`;
-  if (v.phase === 'riepilogo') return v.summary.passa != null ? `Mano finita. Il banco passa a ${esc(nameOf(st, v.summary.passa))}` : 'Mano finita';
+  if (v.phase === 'puntate') return `Si scelgono i gettoni <small>${v.waiting.length === 1 ? 'Manca' : 'Mancano'}: ${names(st, v.waiting)}</small>`;
+  if (v.phase === 'giro') return tocca(st, v.turn);
+  if (v.phase === 'banco') return `${tocca(st, v.banco)} <small>il banco</small>`;
+  if (v.phase === 'riepilogo') return v.summary.passa != null ? `Mano finita <small>Il banco passa ${esc(aNome(nameOf(st, v.summary.passa)))}</small>` : 'Mano finita';
   return 'Partita finita';
 }
 
 export default {
+  moment,
+
   /** Se il banco è il computer, il riepilogo della mano resta visibile qualche secondo prima della mano nuova. */
   frames(prev, next){
     const pv = prev?.view, nv = next.view;
@@ -42,92 +63,127 @@ export default {
     return [{ state: next, ms: 0 }];
   },
 
+  /** I tuoi conti nella barra (09 §4): i tuoi gettoni e a che mano si è. */
+  conti(st){
+    const v = st.view;
+    return gettoni(v, st.me.seat, { classe: 'sm-miei-gettoni' })
+      + conta('giro', v.hands > 0 ? `${v.hand}/${v.hands}` : v.hand, v.hands > 0 ? `Mano ${v.hand} di ${v.hands}` : `Mano ${v.hand}`);
+  },
+
   table(st){
     const v = st.view, sum = v.phase === 'riepilogo' || v.phase === 'over' ? v.summary : null;
     const me = st.me?.seat, free = v.posta === 'libera';
     const bank = v.players[v.banco];
-    const others = Array.from({ length: v.seats - 1 }, (_, k) => (v.banco + 1 + k) % v.seats);
+    // sul telefono il tuo posto non è al tavolo (le tue carte sono nella mano, i tuoi gettoni nella barra)
+    const others = Array.from({ length: v.seats - 1 }, (_, k) => (v.banco + 1 + k) % v.seats).filter((s) => s !== me);
     const seatBox = (seat) => {
       const p = v.players[seat], turn = v.turn === seat && (v.phase === 'giro');
       const out = sum?.esiti[seat];
       const d = sum ? sum.deltas[seat] : 0;
-      const badge = sum && out ? (out === 'doppio' ? `paga doppio: ${chipsText(d)}` : `${OUTCOME[out]}${d ? ` ${chipsText(Math.abs(d))}` : ''}`) : stateText(p);
-      const bet = free && p.in ? (v.bets[seat] != null ? `punta ${v.bets[seat]}` : 'deve puntare') : '';
-      return `<div class="sm-posto ${turn ? 'sm-turno' : ''} sm-st-${p.state} ${out ? `sm-es-${out}` : ''}">
-        <span class="sm-nome">${esc(nameOf(st, seat))}${seat === me ? ' (tu)' : ''}</span>
-        <span class="sm-monete">${chipsText(v.chips[seat])}</span>
-        ${free ? `<span class="sm-puntata">${bet}</span>` : ''}
-        <div class="sm-carte">${cardsHTML(p)}</div>
-        <span class="sm-stato">${badge}${p.in && p.total != null && p.state !== 'gioca' && !p.reale ? ` · ${pointsText(p.total)}` : ''}</span>
+      const badge = sum && out ? (out === 'doppio' ? `il reale dà il doppio: ${chipsText(d)}` : `${OUTCOME[out]}${d ? ` <span class="sm-delta" role="img" aria-label="${chipsText(Math.abs(d))}">${icona('gettone')}${signed(d)}</span>` : ''}`) : stateText(p);
+      const bet = free && p.in ? (v.bets[seat] != null ? `${v.bets[seat]} in gioco` : 'sceglie i gettoni') : '';
+      return `<div class="sm-posto${turn ? ' turno' : ''} sm-st-${p.state}${out ? ` sm-es-${out}` : ''}">
+        ${chi(st, seat)}${gettoni(v, seat, { piccola: true, classe: 'sm-gettoni' })}
+        ${free ? `<span class="sm-posta">${bet}</span>` : ''}
+        <div class="sm-carte">${cardsHTML(p)}</div>${settemezzo(v, seat)}
+        <span class="sm-stato">${riga(badge, p.in && p.total != null && p.state !== 'gioca' ? puntiBrevi(p.total) : '')}</span>
       </div>`;
     };
-    const bankState = sum ? `${signed(sum.deltas[v.banco])} in questa mano${sum.saltato ? ' · banco senza monete' : ''}` : stateText(bank);
+    const bankState = sum ? `${signed(sum.deltas[v.banco])}${sum.saltato ? ' · senza gettoni' : ''}` : stateText(bank);
     const hands = v.hands > 0 ? `Mano ${v.hand} di ${v.hands}` : `Mano ${v.hand}`;
     return `<div class="sm sm-c${colsFor(others.length)} ${others.length > 6 ? 'sm-molti' : ''}">
       <div class="sm-testa">
-        <div class="sm-banco ${v.phase === 'banco' ? 'sm-turno' : ''} sm-st-${bank.state}">
+        ${v.banco === me ? '' : `<div class="sm-banco${v.phase === 'banco' ? ' turno' : ''} sm-st-${bank.state}">
           <span class="sm-etichetta">Banco</span>
-          <span class="sm-nome">${esc(nameOf(st, v.banco))}${v.banco === me ? ' (tu)' : ''}</span>
-          <span class="sm-monete">${chipsText(v.chips[v.banco])}</span>
-          <div class="sm-carte">${cardsHTML(bank)}</div>
-          <span class="sm-stato">${bankState}${bank.total != null && (sum || v.phase === 'banco') ? ` · ${pointsText(bank.total)}` : ''}</span>
-        </div>
+          ${chi(st, v.banco)}${gettoni(v, v.banco, { piccola: true, classe: 'sm-gettoni' })}
+          <div class="sm-carte">${cardsHTML(bank)}</div>${settemezzo(v, v.banco)}
+          <span class="sm-stato">${riga(bankState, bank.total != null && (sum || v.phase === 'banco') ? puntiBrevi(bank.total) : '')}</span>
+        </div>`}
         <div class="sm-info">
           <p class="sm-mano">${hands}</p>
-          <p class="sm-momento" aria-live="polite">${moment(st)}</p>
-          <p class="sm-nota">${free ? '' : 'Ogni mano vale 1 moneta. '}Monete virtuali, senza alcun valore.</p>
+          <p class="sm-nota">${free ? '' : '1 gettone a mano. '}Gettoni di gioco, senza valore.</p>
         </div>
       </div>
       <div class="sm-giocatori">${others.map(seatBox).join('')}</div>
     </div>`;
   },
 
-  hand(st){
+  /** La conferma di «Chiudi la partita» resta aperta finché chiudere si può ancora. */
+  keep(st, sel){ return sel === 'chiudi' && (st.legal || []).some((a) => a.type === 'chiudi') ? 'chiudi' : null; },
+
+  hand(st, sel){
     const v = st.view, seat = st.me?.seat;
-    if (seat == null) return '<p class="mano-avviso" role="status">Guardi la partita.</p>';
+    if (seat == null) return momento('Guardi la partita.');
     const p = v.players[seat], banco = seat === v.banco, free = v.posta === 'libera';
     const can = (type) => st.legal.some((a) => a.type === type);
-    const chips = `<p class="sm-mie-monete">Hai <b>${chipsText(v.chips[seat])}</b>${free && v.bets[seat] != null ? ` · puntata <b>${v.bets[seat]}</b>` : ''}${banco ? ' · tieni il banco' : ''}</p>`;
-    if (!p.in) return `<p class="mano-avviso" role="status">Hai finito le monete: guardi il resto della partita.</p>${chips}`;
+    if (!p.in) return momento('Gettoni finiti');
 
-    const cards = p.cards.map((c, i) => `<div class="sm-mia ${i === 0 ? 'sm-coperta' : ''}">${c ? cardHTML(c) : backHTML()}<span>${i === 0 ? (c ? 'coperta: la vedi solo tu' : 'coperta') : 'scoperta'}</span></div>`).join('');
-    const total = p.total != null ? `<p class="sm-totale">Hai <b>${pointsText(p.total)}</b>${p.reale ? ' · sette e mezzo reale' : ''}</p>` : '<p class="sm-totale">Si punta prima di vedere la carta</p>';
-    let hint = '', buttons = '', go = false;
+    // la coperta la vedi solo tu: si riconosce dal filo d'oro e dalla parola sotto
+    // a mano finita si vede tutto: la parola «Coperta» serve solo mentre si gioca
+    const coperta = v.phase !== 'riepilogo';
+    const cards = p.cards.map((c, i) => `<div class="sm-mia${i === 0 ? ' sm-coperta' : ''}">${c ? cardHTML(c) : backHTML()}${i === 0 && coperta ? '<span>Coperta</span>' : ''}</div>`).join('');
+    // il totale a pillola (09 §2.3), poi i segni: reale, quanto hai in gioco (posta libera), il banco se lo tieni tu
+    const segni = [p.total != null && conta('punti', puntiBrevi(p.total), `Hai ${pointsText(p.total)}`, { classe: 'sm-tuo-totale' }),
+      p.reale && '<span class="sm-segno">Reale</span>', free && v.bets[seat] != null && `<span class="sm-segno">${icona('gettone')}${v.bets[seat]} in gioco</span>`,
+      banco && '<span class="sm-segno">Banco</span>'].filter(Boolean).join('');
+    const total = segni ? `<p class="sm-totale">${segni}</p>` : '';
+    let hint = '', extra = '', go = false;
+    const btns = [];
 
     if (v.phase === 'puntate'){
       const bets = st.legal.filter((a) => a.type === 'punta');
       if (bets.length){
-        go = true; hint = 'Quante monete punti?';
-        buttons = `<div class="sm-puntate" role="group" aria-label="Scegli la puntata">${bets.map((a) => `<button class="btn sm-btn-punta" type="button" data-act="punta:${a.amount}">${a.amount}</button>`).join('')}</div>`;
-      } else hint = `${banco ? 'Tieni il banco: aspetta le puntate.' : 'Hai puntato: aspetta gli altri.'} ${v.waiting.length === 1 ? 'Manca' : 'Mancano'}: ${names(st, v.waiting)}`;
+        go = true; hint = 'Quanti gettoni?';
+        extra = `<div class="sm-scegli-gettoni" role="group" aria-label="Quanti gettoni">${bets.map((a) => `<button class="btn sm-btn-punta" type="button" data-act="punta:${a.amount}">${a.amount}</button>`).join('')}</div>`;
+      } else hint = `${v.waiting.length === 1 ? 'Manca' : 'Mancano'} ${names(st, v.waiting)}`;
     } else if (v.phase === 'giro' || v.phase === 'banco'){
       if (can('sto')){
-        go = true; hint = banco ? 'Tocca a te, banco: carta o stai?' : 'Tocca a te: carta o stai?';
-        buttons = `<div class="sm-azioni">${can('carta') ? '<button class="btn grande sm-btn-carta" type="button" data-act="carta">Carta</button>' : ''}<button class="btn grande chiaro sm-btn-sto" type="button" data-act="sto">Sto</button></div>${can('carta') ? '' : '<p class="sm-nota">Il mazzo è finito: non si può chiedere carta.</p>'}`;
-      } else if (p.state === 'sballato') hint = `Hai sballato: ${free ? 'la puntata' : 'la tua moneta'} va al banco. Aspetta la fine della mano.`;
-      else if (p.state === 'settemezzo') hint = 'Sette e mezzo! Aspetta il banco.';
-      else if (p.state === 'sta') hint = `Stai. ${v.phase === 'banco' ? 'Ora gioca il banco.' : `Tocca a ${esc(nameOf(st, v.turn))}.`}`;
-      else hint = v.phase === 'banco' ? 'Gioca il banco.' : `Tocca a ${esc(nameOf(st, v.turn))}. Poi ${banco ? 'giochi tu per ultimo' : 'arriva il tuo turno'}.`;
+        go = true; hint = 'Tocca a te';
+        if (can('carta')) btns.push('<button class="btn sm-btn-carta" type="button" data-act="carta">Carta</button>');
+        btns.push('<button class="btn chiaro sm-btn-sto" type="button" data-act="sto">Sto</button>');
+        if (!can('carta')) extra = '<p class="sm-nota">Mazzo finito</p>';
+      } else if (p.state === 'sballato') hint = 'Hai sballato';
+      else if (p.state === 'settemezzo') hint = 'Sette e mezzo!';
+      else hint = v.phase === 'banco' ? 'Gioca il banco' : tocca(st, v.turn);
+    } else if (v.phase === 'riepilogo' && sel === 'chiudi' && can('chiudi')){
+      // B10: chiudere finisce la partita per tutti, quindi si chiede conferma; il secondo «Chiudi» manda la mossa
+      go = true; hint = 'Chiudi la partita per tutti?';
+      btns.push('<button class="btn sm-btn-chiudi-si" type="button" data-act="chiudi">Chiudi</button>',
+        '<button class="btn chiaro sm-btn-chiudi-no" type="button" data-act="chiudi-no">Continua</button>');
     } else if (v.phase === 'riepilogo'){
       const d = v.summary.deltas[seat], out = v.summary.esiti[seat];
-      hint = banco ? (d > 0 ? `Il banco prende ${chipsText(d)}.` : d < 0 ? `Il banco paga ${chipsText(-d)}.` : 'Il banco fa pari.')
-        : out === 'doppio' ? `Sette e mezzo reale, paga doppio: prendi ${chipsText(d)}${v.summary.passa === seat ? ' e il banco passa a te' : ''}.`
-        : out === 'vince' ? `Hai vinto la mano: prendi ${chipsText(d)}.`
-        : out === 'pari' ? `Pari con il banco: tieni ${free ? 'la puntata' : 'la tua moneta'}.`
-        : out === 'sballato' ? `Hai sballato: perdi ${chipsText(-d)}.` : `Vince il banco: perdi ${chipsText(-d)}.`;
-      if (v.summary.saltato) hint += ' Il banco ha finito le monete.';
-      if (can('avanti')){ go = true; buttons = `<button class="btn grande" type="button" data-act="avanti">${v.last ? 'Vedi la classifica' : 'Dai la prossima mano'}</button>`; }
-      else hint += ` ${esc(nameOf(st, v.banco))} dà la prossima mano.`;
-      if (can('chiudi') && !v.last) buttons += '<button class="btn chiaro sm-btn-chiudi" type="button" data-act="chiudi">Chiudi la partita</button>';
+      // una riga: com'è andata e quanti gettoni; il resto (chi passa il banco, chi dà la mano) piccolo sotto
+      const sotto = [];
+      hint = banco ? (d > 0 ? `Prendi ${chipsText(d)}` : d < 0 ? `Dai ${chipsText(-d)}` : 'Pari')
+        : out === 'doppio' ? 'Il reale dà il doppio'
+        : out === 'vince' ? `Hai vinto: prendi ${chipsText(d)}`
+        : out === 'pari' ? 'Pari con il banco'
+        : out === 'sballato' ? `Sballato: perdi ${chipsText(-d)}` : `Vince il banco: perdi ${chipsText(-d)}`;
+      if (out === 'doppio') sotto.push(`Prendi ${chipsText(d)}`);
+      if (!banco && v.summary.passa === seat) sotto.push('il banco passa a te');
+      if (v.summary.saltato) sotto.push('banco senza gettoni');
+      if (can('avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${v.last ? 'Classifica' : 'Prossima mano'}</button>`); }
+      else sotto.push(`dà le carte ${esc(nameOf(st, v.banco))}`);
+      if (sotto.length) hint += ` <small>${sotto.join(' · ')}</small>`;
+      if (can('chiudi') && !v.last) btns.push('<button class="btn chiaro sm-btn-chiudi" type="button" data-act="chiudi" aria-label="Chiudi la partita">Chiudi</button>');
     }
-    return `<p class="mano-avviso ${go ? 'tocca' : ''}" role="status">${hint}</p>
-      <div class="sm-mie">${cards}</div>${total}${buttons}${chips}`;
+    return `${momento(hint, { turno: go })}
+      <div class="mano-scorre"><div class="sm-mie">${cards}</div>${total}${extra}</div>${azioni(btns)}`;
   },
 
   tap(){ return { sel: null }; },
 
-  /** Nome dell'azione (data-act) → mossa, solo se in questo momento è valida. Le puntate arrivano come «punta:5». */
-  act(st, act){
+  /**
+   * Nome dell'azione (data-act) → mossa, solo se in questo momento è valida. I gettoni scelti arrivano come «punta:5».
+   * «chiudi» non manda nulla al primo tocco: apre la conferma ({ sel: 'chiudi' }); con la conferma aperta manda la mossa.
+   */
+  act(st, act, sel){
+    if (act === 'chiudi-no') return { sel: null };
+    if (act === 'chiudi'){
+      const move = (st.legal || []).find((a) => a.type === 'chiudi');
+      if (!move) return null;
+      return sel === 'chiudi' ? { action: move, sel: null } : { sel: 'chiudi' };
+    }
     const [type, arg] = String(act).split(':');
     const wanted = type === 'punta' ? { type, amount: Number(arg) } : { type };
     return (st.legal || []).find((a) => a.type === wanted.type && (type !== 'punta' || a.amount === wanted.amount)) || null;
@@ -136,7 +192,8 @@ export default {
   result(st){
     const r = st.status.result, me = st.me?.seat;
     const title = r.draw ? `Pari in testa: ${names(st, r.winners)}` : (me == null ? `Vince ${esc(nameOf(st, r.winners[0]))}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`));
-    return `<h2 class="fine-titolo">${title}</h2><p class="sm-fine-nota">Classifica dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}. Monete virtuali, senza alcun valore.</p>
-      <ol class="fine-punti">${r.ranking.map((s) => `<li><span>${esc(nameOf(st, s))}${s === me ? ' (tu)' : ''}</span><b>${chipsText(r.chips[s])}</b></li>`).join('')}</ol>`;
+    // i gettoni con l'icona (09 §2.3); per chi legge con la voce, la riga dice «12 gettoni»
+    return `<h2 class="fine-titolo">${title}</h2><p class="sm-fine-nota">Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}</p>
+      <ol class="fine-punti">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${esc(nameOf(st, s))}: ${chipsText(r.chips[s])}"><span>${esc(nameOf(st, s))}</span><b>${icona('gettone')}${r.chips[s]}</b></li>`).join('')}</ol>`;
   },
 };

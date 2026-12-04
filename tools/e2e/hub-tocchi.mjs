@@ -137,15 +137,7 @@ try {
     await anna.waitForSelector('.tel-fine', { timeout: 40000 });
 
     const c2 = contatore();
-    const diretto = await anna.locator('.tel-fine [data-act="cambia-gioco"]').count();
-    if (diretto) await c2.tocca(anna, '.tel-fine [data-act="cambia-gioco"]');
-    else {
-      // la fine di oggi: «Cambia gioco» torna al tavolo e il foglio si apre da lì (un tocco in più finché B2 non manda
-      // cambia-gioco dalla fine)
-      await c2.tocca(anna, '.tel-fine [data-act="salotto"]');
-      await anna.waitForSelector('.salotto [data-act="cambia-gioco"]');
-      await c2.tocca(anna, '.salotto [data-act="cambia-gioco"]');
-    }
+    await c2.tocca(anna, '.tel-fine [data-act="cambia-gioco"]');   // la fine manda cambia-gioco (B2)
     await anna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="scopa"]');
     await c2.tocca(anna, '#foglio-giochi [data-act="gioco"][data-id="scopa"]');
     await anna.waitForFunction(() => /Scopa/.test(document.querySelector('.salotto')?.textContent || ''));
@@ -153,8 +145,8 @@ try {
     assert.equal(await anna.locator('.salotto [data-act="cast"]').count(), 0, 'la TV resta: nessun passo in più (S14)');
     await c2.tocca(anna, '[data-act="via"]');
     await anna.waitForSelector('.tel-mano [data-play]');
-    segna('P2 con la TV, secondo gioco', c2.n, '3', diretto ? '' : 'la fine torna al tavolo: 3 quando la fine manderà cambia-gioco (B2)');
-    assert.ok(c2.n <= (diretto ? 3 : 4), `secondo gioco: ${c2.n} tocchi`);
+    segna('P2 con la TV, secondo gioco', c2.n, '3');
+    assert.equal(c2.n, 3, `secondo gioco: ${c2.n} tocchi`);
   }
 
   // P3 · ognuno dal suo telefono

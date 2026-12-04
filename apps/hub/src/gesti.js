@@ -326,7 +326,7 @@ export function installaGesti(ctx){
       chiudiAttesa(false);
       for (let i = 0; i < g.carte.length; i++){
         const r = g.volo.copie[i]?.getBoundingClientRect();
-        if (r) partenza(g.carte[i], { left: r.left, top: r.top, width: r.width, height: r.height });
+        if (r) partenza(g.carte[i], { left: r.left, top: r.top, width: r.width, height: r.height }, g.volo.copie[i]);
       }
       attesa = { carte: g.carte, volo: g.volo, timer: setTimeout(() => chiudiAttesa(true), ATTESA_TAVOLO) };
       ricordo.set(AIUTO, '1');

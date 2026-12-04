@@ -418,13 +418,13 @@ test('tressette: interfaccia — fotogrammi della presa, riepilogo, fine partita
   const f2 = ui.frames(uiState(t1, 1), uiState(t2, 1));
   assert.deepEqual(f2[0].state.view.hand, ['D4'], 'la carta pescata non è ancora in mano');
   assert.equal(f2[0].state.view.stockCount, 4);
-  assert.ok(ui.table(uiState(t2, 1)).includes('ha pescato'), 'la carta pescata dall’altro si vede');
+  assert.ok(ui.table(uiState(t2, 1)).includes('ts-pescata'), 'la carta pescata dall’altro si vede');
 
   // fine smazzata e fine partita
   let m = createMatch(ts, { seats: 4, seed: SEED, options: { punti: 21 } });
   while (m.state().phase === 'play'){ const seat = m.status().turn; m.act(seat, m.legal(seat)[0]); }
   const sm = uiState(m.state(), 0);
-  assert.ok(ui.table(sm).includes('Fine della smazzata 1'));
+  assert.ok(ui.table(sm).includes('Smazzata 1'));
   assert.ok(ui.hand(sm).includes('data-act="avanti"'));
   assert.deepEqual(ui.act(sm, 'avanti'), { type: 'avanti' });
   playOut(m, (legal) => legal[0]);
