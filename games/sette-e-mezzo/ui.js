@@ -6,6 +6,8 @@
 // alcun valore (nei testi solo «gettoni», B10); con la posta fissa (l'unica che si può scegliere) nei testi non si parla
 // di quanto si mette. Il sette e mezzo reale «dà il doppio».
 // «Chiudi la partita» chiede conferma (B10): il primo tocco sceglie 'chiudi' (sel), il secondo «Chiudi» manda la mossa.
+// Gesti (10 §4): «Carta» non è un pulsante. Nel tuo turno accanto alle tue carte c'è il mazzo: lo si trascina sulle
+// carte (punto d'arrivo «mano») o lo si tocca. Restano pulsanti le scelte che non sono una carta: gettoni, «Sto», «Chiudi».
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, azioni, aNome, evento, rigaFine, conta, pedina } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
@@ -43,6 +45,13 @@ const chi = (st, seat) => `<span class="sm-chi chi">${pedina(st, seat)}<span cla
 const colsFor = (n) => (n <= 6 ? Math.max(n, 1) : n <= 8 ? 4 : n <= 10 ? 5 : 6);
 /** Le carte di un posto, con la classe del loro numero (sm-k1…sm-k8): sulla TV si sovrappongono di più quando sono tante. */
 const carteBox = (p) => `<div class="sm-carte sm-k${Math.min(Math.max(p.cards.length, 1), 8)}">${cardsHTML(p)}</div>`;
+
+// i punti dei gesti (gesti.js): il mazzo (sorgente data-trascina) e le tue carte (punto d'arrivo)
+export const MAZZO = 'mazzo';
+export const MANO = 'mano';
+const cartaDalMazzo = (st) => (st.legal || []).find((a) => a.type === 'carta') || null;
+/** Il mazzo da cui si chiede carta: due dorsi in pila; un pulsante (si tocca, si raggiunge con la tastiera). */
+const mazzoHTML = () => `<button class="sm-mazzo" type="button" data-trascina="${MAZZO}" data-act="carta" aria-label="Carta dal mazzo">${backHTML({ extra: 'pila' })}${backHTML()}</button>`;
 
 /** Il momento della TV (tv.js), e sul telefono di chi non siede: una frase su che cosa succede al tavolo. */
 function moment(st){
@@ -127,12 +136,13 @@ export default {
     // a mano finita si vede tutto: la parola «Coperta» serve solo mentre si gioca
     const coperta = v.phase !== 'riepilogo';
     const cards = p.cards.map((c, i) => `<div class="sm-mia${i === 0 ? ' sm-coperta' : ''}">${c ? cardHTML(c) : backHTML()}${i === 0 && coperta ? '<span>Coperta</span>' : ''}</div>`).join('');
+    const nCarte = Math.min(Math.max(p.cards.length, 1), 8);
     // il totale a pillola (09 §2.3), poi i segni: reale, quanto hai in gioco (posta libera), il banco se lo tieni tu
     const segni = [p.total != null && conta('punti', puntiBrevi(p.total), `Hai ${pointsText(p.total)}`, { classe: 'sm-tuo-totale' }),
       p.reale && '<span class="sm-segno">Reale</span>', free && v.bets[seat] != null && `<span class="sm-segno">${icona('gettone')}${v.bets[seat]} in gioco</span>`,
       banco && '<span class="sm-segno">Banco</span>'].filter(Boolean).join('');
     const total = segni ? `<p class="sm-totale">${segni}</p>` : '';
-    let hint = '', extra = '', go = false;
+    let hint = '', extra = '', go = false, mazzo = '';
     const btns = [];
 
     if (v.phase === 'puntate'){
@@ -144,7 +154,8 @@ export default {
     } else if (v.phase === 'giro' || v.phase === 'banco'){
       if (can('sto')){
         go = true; hint = 'Tocca a te';
-        if (can('carta')) btns.push('<button class="btn sm-btn-carta" type="button" data-act="carta">Carta</button>');
+        // la carta si chiede dal mazzo: trascinandolo sulle tue carte o toccandolo (10 §4)
+        if (can('carta')) mazzo = mazzoHTML();
         btns.push('<button class="btn chiaro sm-btn-sto" type="button" data-act="sto">Sto</button>');
         if (!can('carta')) extra = '<p class="sm-nota">Mazzo finito</p>';
       } else if (p.state === 'sballato') hint = 'Hai sballato';
@@ -172,11 +183,23 @@ export default {
       if (sotto.length) hint += ` <small>${sotto.join(' · ')}</small>`;
       if (can('chiudi') && !v.last) btns.push('<button class="btn chiaro sm-btn-chiudi" type="button" data-act="chiudi" aria-label="Chiudi la partita">Chiudi</button>');
     }
+    // le tue carte sono il punto d'arrivo del mazzo (si accendono quando lo si trascina); il mazzo sta alla loro destra
     return `${momento(hint, { turno: go })}
-      <div class="mano-scorre"><div class="sm-mie">${cards}</div>${total}${extra}</div>${azioni(btns)}`;
+      <div class="mano-scorre"><div class="sm-gioco${mazzo ? ' sm-con-mazzo' : ''}"><div class="sm-mie sm-n${nCarte}" data-drop="${MANO}">${cards}</div>${mazzo}</div>${total}${extra}</div>${azioni(btns)}`;
   },
 
   tap(){ return { sel: null }; },
+
+  /** Gesti (10 §3): il mazzo, nel tuo turno, va sulle tue carte. Le carte della mano non si muovono. */
+  bersagli(st, carte){
+    return carte.length === 1 && carte[0] === MAZZO && cartaDalMazzo(st) ? [MANO] : [];
+  },
+
+  /** Il mazzo lasciato sulle tue carte (o toccato: data-act) chiede una carta. */
+  lascia(st, carte, chiave){
+    const m = carte.length === 1 && carte[0] === MAZZO && chiave === MANO ? cartaDalMazzo(st) : null;
+    return m ? { action: m, sel: null } : null;
+  },
 
   /**
    * Nome dell'azione (data-act) → mossa, solo se in questo momento è valida. I gettoni scelti arrivano come «punta:5».

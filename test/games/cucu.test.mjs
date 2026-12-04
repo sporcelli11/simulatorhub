@@ -274,8 +274,10 @@ test('cucù: interfaccia — TV senza carte coperte, telefono con la propria, pu
   assert.ok(ui.hand(stFor(m, 2)).includes(`data-card="${st.cards[2]}"`), 'il telefono mostra la propria carta');
   assert.ok(!ui.hand(stFor(m, 5)).includes(`data-card="${st.cards[5]}"`), 'il mazziere non la vede ancora');
   const h0 = ui.hand(stFor(m, 0));
-  assert.match(h0, /data-act="tengo"/);
-  assert.match(h0, /data-act="scambio"/);
+  // 10 §4: niente pulsanti «Tengo» e «Scambio»: la carta si tocca e si trascina sul posto del vicino
+  assert.ok(h0.includes(`data-play="${st.cards[0]}"`), 'la propria carta si tocca e si trascina');
+  assert.ok(!/data-act="(tengo|scambio)"/.test(h0));
+  assert.match(ui.table(stFor(m, 0)), /data-drop="posto:1"/, 'il posto del vicino è il punto d\'arrivo dello scambio');
   assert.deepEqual(ui.act(stFor(m, 0), 'scambio'), { type: 'scambio' });
   assert.equal(ui.act(stFor(m, 1), 'scambio'), null, 'non è il suo turno');
   assert.equal(ui.act(stFor(m, 0), 'mazzo'), null);

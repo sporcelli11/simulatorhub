@@ -13,6 +13,8 @@ import { GAMES } from '../../games/index.js';
 import { carteDi, conGesti, TAVOLO } from '../../apps/hub/src/gesti.js';
 import briscola from '../../games/briscola/ui.js';
 import tressette from '../../games/tressette/ui.js';
+import setteEMezzo from '../../games/sette-e-mezzo/ui.js';
+import cucu from '../../games/cucu/ui.js';
 
 const SEME = '0123456789abcdef0123456789abcdef';
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
@@ -146,3 +148,209 @@ test('tressette: carta sul tavolo; con la carta d\'uscita alzata i segnali sono 
   const b = partita('tressette', tressette, { seats: 4, options: { punti: 21, accuse: 'facoltative' }, seme: 4, ferme: false });
   assert.ok(b.stati > 20, JSON.stringify(b));
 });
+
+// ---------- G3 (10 §4): Sette e mezzo, Cucù, Mercante, Scala 40, Burraco ----------
+// Qui le sorgenti non sono solo carte della mano (il mazzo, gli scarti, la carta sul banco: data-trascina) e le mosse
+// spesso non hanno una carta (type 'carta', 'tengo', 'pesca'…). Ogni gioco dice quali mosse di st.legal si fanno con i
+// gesti (gesto) e, per ognuna, come (piano): la via del trascinamento e quella dei soli tocchi, passo per passo.
+// La prova esegue i passi sulle viste vere, come main.js e gesti.js:
+//   { carta: c }        tocco su una carta (data-play disegnata) → ui.tap
+//   { act: nome }       tocco su un pulsante o una sorgente che si tocca (data-act disegnato) → ui.act
+//   { drop: k }         tocco sul punto d'arrivo k, disegnato e acceso per le carte alzate → ui.lascia
+//   { trascina: s, su: k } la sorgente s (data-play o data-trascina disegnata; se è alzata partono tutte le alzate)
+//                       lasciata su k, disegnato e acceso → ui.lascia
+// e controlla che arrivi proprio la mossa (dopo un passo che ha già mandato la mossa si smette, come nel browser).
+// In più, in ogni stato: ogni punto d'arrivo acceso da una sorgente disegnata dà solo mosse valide (o una scelta), ogni
+// tocco su una carta disegnata dà solo mosse valide, fuori turno non si accende niente e i pulsanti che 10 §4 toglie
+// non ci sono.
+
+/** Le sorgenti disegnate con la scelta sel: carte (data-play) e altre sorgenti (data-trascina). */
+function sorgenti(ui, st, sel){
+  const html = ui.table(st, sel) + ui.hand(st, sel);
+  return { play: [...new Set([...html.matchAll(/data-play="([^"]*)"/g)].map((m) => m[1]))], trascina: [...new Set([...html.matchAll(/data-trascina="([^"]*)"/g)].map((m) => m[1]))], html };
+}
+/** Le carte che partono trascinando la sorgente s con la scelta sel (gesti.js: le alzate a ventaglio, se s è fra loro). */
+function inVolo(ui, st, s, sel){
+  const su = alzate(ui, sel);
+  return su.includes(s) ? su : [s];
+}
+
+/** Esegue i passi di un piano. → la mossa mandata (o null), con i passi fatti; lancia se un passo non si può fare. */
+function esegui(ui, st, passi, dove){
+  let sel = null;
+  for (const [i, p] of passi.entries()){
+    const { html, play, trascina } = sorgenti(ui, st, sel);
+    const tag = `${dove}, passo ${i + 1} ${JSON.stringify(p)}`;
+    let res;
+    if (p.carta != null){
+      assert.ok(play.includes(p.carta), `${tag}: la carta non è disegnata`);
+      res = ui.tap(st, p.carta, sel);
+    } else if (p.act != null){
+      assert.ok(html.includes(`data-act="${p.act}"`), `${tag}: il pulsante non è disegnato`);
+      res = ui.act(st, p.act, sel);
+      if (res && !('sel' in res) && !('action' in res)) res = { action: res, sel: null };   // act può dare la mossa sola
+    } else if (p.drop != null){
+      const carte = alzate(ui, sel);
+      assert.ok(carte.length, `${tag}: nessuna carta alzata`);
+      assert.ok(ui.bersagli(st, carte).includes(p.drop), `${tag}: il punto d'arrivo non è acceso`);
+      assert.ok(disegnati(ui, st, sel).has(p.drop), `${tag}: il punto d'arrivo non è disegnato`);
+      res = ui.lascia(st, carte, p.drop, sel);
+    } else {
+      assert.ok(play.includes(p.trascina) || trascina.includes(p.trascina), `${tag}: la sorgente non è disegnata`);
+      const carte = inVolo(ui, st, p.trascina, sel);
+      assert.ok(ui.bersagli(st, carte).includes(p.su), `${tag}: il punto d'arrivo non si accende`);
+      assert.ok(disegnati(ui, st, sel).has(p.su), `${tag}: il punto d'arrivo non è disegnato`);
+      res = ui.lascia(st, carte, p.su, sel);
+    }
+    assert.ok(res, `${tag}: niente`);
+    if (res.action) return res.action;
+    sel = res.sel;
+  }
+  return null;
+}
+
+/** Ogni punto d'arrivo acceso dalle sorgenti disegnate (con la scelta sel) e ogni tocco su una carta danno mosse valide. */
+function soloValide(ui, st, sel, validi, dove){
+  const { play, trascina } = sorgenti(ui, st, sel);
+  const dis = disegnati(ui, st, sel);
+  for (const s of [...play, ...trascina]){
+    const carte = inVolo(ui, st, s, sel);
+    for (const k of ui.bersagli(st, carte)){
+      if (!dis.has(k)) continue;
+      const r = ui.lascia(st, carte, k, sel);
+      if (r?.action) assert.ok(validi.has(chiave(r.action)), `${dove}: ${s} su ${k} dà una mossa non valida ${JSON.stringify(r.action)}`);
+    }
+  }
+  for (const c of play){
+    const r = ui.tap(st, c, sel);
+    if (r?.action) assert.ok(validi.has(chiave(r.action)), `${dove}: il tocco su ${c} dà una mossa non valida ${JSON.stringify(r.action)}`);
+  }
+}
+
+/**
+ * Una partita intera (seme fisso, mosse a caso) con i gesti di G3 provati in ogni stato e per ogni posto.
+ * gesto(a, st): la mossa si fa con i gesti · piano(a, st) → { trascina: passi | null, tocca: passi } · vietati: le
+ * espressioni che non devono comparire nella mano o nel tavolo del telefono (i pulsanti tolti da 10 §4) · evita(a): mosse
+ * da non scegliere a caso quando ce ne sono altre (per esempio chiudere la partita) · scegli(m, rnd): una mossa
+ * { seat, action } che fa andare avanti la partita, oppure null (si sceglie a caso). → quanti stati e mosse provate.
+ */
+function partitaG3(id, ui, { seats, options = {}, seme = 1, gesto, piano, vietati = [], evita = () => false, scegli = () => null } = {}){
+  const m = createMatch(GAMES[id].rules, { seats, options, seed: SEME });
+  const rnd = caso(seme);
+  const members = NOMI.concat(['Elena', 'Franco', 'Gina', 'Ugo']).slice(0, seats).map((name, seat) => ({ id: `g${seat}`, name, seat }));
+  let stati = 0, mosse = 0, trascinate = 0;
+  for (let giro = 0; giro < 5000 && !m.status().over; giro++){
+    const chi = [];
+    for (let seat = 0; seat < seats; seat++){
+      const legal = m.legal(seat);
+      if (legal.length) chi.push(seat);
+      const st = { table: { phase: 'partita', game: id, members }, me: { seat }, view: m.view(seat), legal, status: m.status() };
+      const dove = `${id} in ${seats}, mossa ${giro}, posto ${seat}`;
+      const html = ui.table(st, null) + ui.hand(st, null);
+      for (const re of vietati) assert.ok(!re.test(html), `${dove}: c'è ancora ${re}`);
+      const conGesto = legal.filter((a) => gesto(a, st));
+      if (!conGesto.length){
+        // niente da fare con i gesti: nessuna sorgente disegnata si accende
+        const { play, trascina } = sorgenti(ui, st, null);
+        for (const s of [...play, ...trascina]) assert.deepEqual(ui.bersagli(st, [s]), [], `${dove}: ${s} si accende senza mosse da fare`);
+        continue;
+      }
+      stati++;
+      const validi = new Set(legal.map(chiave));
+      soloValide(ui, st, null, validi, dove);
+      for (const a of conGesto){
+        const k = chiave(a);
+        for (const modo of ['uno', 'due']){
+          const p = conConferma(modo, () => piano(a, st));
+          const fatta = conConferma(modo, () => esegui(ui, st, p.tocca, `${dove}, ${JSON.stringify(a)} toccando (${modo})`));
+          assert.ok(fatta && chiave(fatta) === k, `${dove}: toccando (${modo}) voluta ${JSON.stringify(a)}, fatta ${JSON.stringify(fatta)}`);
+          if (p.trascina){
+            const t = conConferma(modo, () => esegui(ui, st, p.trascina, `${dove}, ${JSON.stringify(a)} trascinando (${modo})`));
+            assert.ok(t && chiave(t) === k, `${dove}: trascinando (${modo}) voluta ${JSON.stringify(a)}, fatta ${JSON.stringify(t)}`);
+            if (modo === 'uno') trascinate++;
+          }
+          // le scelte a metà piano (carte alzate) danno anche loro solo mosse valide
+          conConferma(modo, () => { let sel = null; for (const q of p.tocca){ if (q.carta == null) break; const r = ui.tap(st, q.carta, sel); if (!r || r.action) break; sel = r.sel; soloValide(ui, st, sel, validi, `${dove}, con ${JSON.stringify(sel)} alzata`); } });
+        }
+        mosse++;
+      }
+    }
+    assert.ok(chi.length, `${id}: nessuno può muovere`);
+    const avanti = scegli(m, rnd);
+    if (avanti){ m.act(avanti.seat, avanti.action); continue; }
+    const seat = chi[Math.floor(rnd() * chi.length)];
+    const legal = m.legal(seat);
+    const scelte = legal.some((a) => !evita(a)) ? legal.filter((a) => !evita(a)) : legal;
+    m.act(seat, scelte[Math.floor(rnd() * scelte.length)]);
+  }
+  assert.ok(m.status().over, `${id} in ${seats}: la partita non finisce`);
+  return { stati, mosse, trascinate };
+}
+
+test('i giochi di G3 hanno i gesti (bersagli e lascia)', () => {
+  for (const ui of [setteEMezzo, cucu]) assert.ok(conGesti(ui));
+});
+
+test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato; niente pulsante «Carta»', () => {
+  const piano = () => ({ trascina: [{ trascina: 'mazzo', su: 'mano' }], tocca: [{ act: 'carta' }] });
+  for (const seats of [2, 4, 7]){
+    const r = partitaG3('sette-e-mezzo', setteEMezzo, { seats, seme: seats, gesto: (a) => a.type === 'carta', piano,
+      vietati: [/sm-btn-carta|>Carta</], evita: (a) => a.type === 'chiudi' });
+    assert.ok(r.stati > 10 && r.mosse === r.stati && r.trascinate === r.mosse, JSON.stringify(r));
+  }
+  // il mazzo c'è solo quando si può chiedere carta; le tue carte sono il punto d'arrivo; altrove il mazzo torna
+  const m = createMatch(GAMES['sette-e-mezzo'].rules, { seats: 2, seed: SEME });
+  const members = [{ seat: 0, name: 'A' }, { seat: 1, name: 'B' }];
+  const stOf = (seat) => ({ table: { phase: 'partita', members }, me: { seat }, view: m.view(seat), legal: m.legal(seat), status: m.status() });
+  while (!m.legal(1).some((a) => a.type === 'carta') && !m.legal(0).some((a) => a.type === 'carta')){
+    const seat = m.legal(0).length ? 0 : 1;
+    m.act(seat, m.legal(seat).find((a) => a.type === 'punta') || m.legal(seat)[0]);
+  }
+  const io = m.legal(0).some((a) => a.type === 'carta') ? 0 : 1;
+  const st = stOf(io), h = setteEMezzo.hand(st);
+  assert.match(h, /data-trascina="mazzo"[^>]*data-act="carta"/);
+  assert.match(h, /class="sm-mie[^"]*" data-drop="mano"/);
+  assert.deepEqual(setteEMezzo.bersagli(st, ['mazzo']), ['mano']);
+  assert.equal(setteEMezzo.lascia(st, ['mazzo'], 'tavolo', null), null, 'altrove torna');
+  assert.deepEqual(setteEMezzo.bersagli(stOf(1 - io), ['mazzo']), [], 'fuori turno non si accende');
+  assert.ok(!setteEMezzo.hand(stOf(1 - io)).includes('data-trascina'), 'fuori turno il mazzo non c\'è');
+});
+
+test('cucù: la carta sul posto del vicino scambia, un tocco la alza e il secondo la tiene; il mazziere usa il mazzo', () => {
+  const tengo = (st) => [{ carta: st.view.card }, { carta: st.view.card }];
+  const piano = (a, st) => {
+    const mia = st.view.card;
+    if (a.type === 'tengo') return { trascina: null, tocca: tengo(st) };
+    if (a.type === 'scambio') return { trascina: [{ trascina: mia, su: `posto:${st.view.next}` }], tocca: [{ carta: mia }, { drop: `posto:${st.view.next}` }] };
+    // il mazziere: il mazzo sulla sua carta, o la carta sul mazzo; toccando, il mazzo (o la carta alzata, poi il mazzo)
+    return { trascina: [{ trascina: 'mazzo', su: 'mia' }], tocca: [{ act: 'mazzo' }] };
+  };
+  const vietati = [/data-act="(tengo|scambio)"/, />Tengo<|Scambio con|svg>Dal mazzo/];   // «Dal mazzo» resta sotto la carta tagliata
+  for (const seats of [3, 6]){
+    const r = partitaG3('cucu', cucu, { seats, options: { vite: 3 }, seme: seats, gesto: (a) => a.type !== 'avanti', piano, vietati });
+    assert.ok(r.stati > 10 && r.trascinate > 0, JSON.stringify(r));
+  }
+  // le altre vie: la carta del mazziere trascinata sul mazzo; con la carta alzata il tocco sul mazzo; con «Un tocco» e la
+  // sola mossa «tengo» (mazzo finito) il primo tocco la tiene
+  const m = createMatch(GAMES.cucu.rules, { seats: 3, seed: SEME, options: { vite: 3 } });
+  const members = [0, 1, 2].map((seat) => ({ seat, name: NOMI[seat] }));
+  const stOf = (seat) => ({ table: { phase: 'partita', members }, me: { seat }, view: m.view(seat), legal: m.legal(seat), status: m.status() });
+  m.act(0, { type: 'tengo' }); m.act(1, { type: 'tengo' });
+  const st = stOf(2), mia = st.view.card;
+  assert.equal(st.view.dealer, 2);
+  assert.deepEqual(cucu.bersagli(st, [mia]), ['mazzo']);
+  assert.deepEqual(cucu.lascia(st, [mia], 'mazzo', null), { action: { type: 'mazzo' }, sel: null });
+  assert.ok(cucu.hand(st, mia).includes('data-drop="mazzo"'), 'con la carta alzata il mazzo è un punto d\'arrivo');
+  assert.equal(cucu.lascia(st, [mia], 'posto:0', null), null, 'il mazziere non scambia');
+  assert.deepEqual(conConferma('uno', () => cucu.tap(st, mia, null)), { sel: mia }, 'con due mosse il primo tocco alza');
+  assert.deepEqual(conConferma('uno', () => cucu.tap(st, mia, mia)), { action: { type: 'tengo' }, sel: null });
+  const solo = { ...st, legal: [{ type: 'tengo' }] };
+  assert.deepEqual(conConferma('uno', () => cucu.tap(solo, mia, null)), { action: { type: 'tengo' }, sel: null }, 'una mossa sola: un tocco');
+  assert.deepEqual(conConferma('due', () => cucu.tap(solo, mia, null)), { sel: mia }, '«Due tocchi»: il primo alza');
+  assert.deepEqual(cucu.bersagli(stOf(0), [mia]), [], 'fuori turno non si accende');
+  // sul telefono il vicino è il primo posto del tavolo
+  const m2 = createMatch(GAMES.cucu.rules, { seats: 3, seed: SEME, options: { vite: 3 } });
+  const st0 = { table: { phase: 'partita', members }, me: { seat: 0 }, view: m2.view(0), legal: m2.legal(0), status: m2.status() };
+  assert.match(cucu.table(st0), /class="cu-giocatori"><div class="cu-posto[^"]*" data-drop="posto:1"/);
+});
+

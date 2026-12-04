@@ -6,6 +6,10 @@
 // la mossa a caso fra quelle di st.legal (letto con la stessa chiave del telefono) e la fa con il gesto.
 // Controlla: ogni mossa passa al tavolo come la si è fatta (stessa mossa), durante il trascinamento il punto d'arrivo
 // è acceso, la partita arriva alla fine, nessun errore nella pagina, la mano disegnata compare una volta sola.
+// G3 (10 §4): nei giochi in cui le mosse dei gesti non hanno una carta (il mazzo del Sette e mezzo, la carta del Cucù)
+// il gioco dice quali mosse si fanno con i gesti (gesto) e quali con un pulsante che resta (pulsante: «Sto», i
+// gettoni); il piano può partire da una sorgente che non è una carta della mano (sorgente: data-trascina) e i tocchi
+// possono essere su una carta, su un punto d'arrivo acceso o su un pulsante ({ carta }, { drop }, { act }).
 // Uso: node tools/e2e/hub-gesti-giochi.mjs [giochi…] [--solo trascina|tocca]   (dopo `npx vite build`; DEBUG=1 stampa i
 // tocchi che arrivano alla pagina)
 // Durata: qualche minuto (le prese restano in tavola un attimo, come nel gioco).
@@ -25,6 +29,11 @@ const OUT = new URL('./out/', import.meta.url).pathname;
 const GIOCHI = {
   briscola: { n: 2 },
   tressette: { n: 4, options: { punti: 21 } },
+  // la mano disegnata (gesti.js) parte solo dalle carte della mano (data-play): qui la sorgente è il mazzo, quindi
+  // non compare (richiesta a PL-A nel diario di PL-B): si controlla solo che non compaia più di una volta
+  'sette-e-mezzo': { n: 3, gesto: (a) => a.type === 'carta', pulsante: (a) => `[data-act="${a.type === 'punta' ? `punta:${a.amount}` : a.type}"]`,
+    evita: (a) => a.type === 'chiudi', aiuto: false },
+  cucu: { n: 3, options: { vite: 3 }, gesto: (a) => ['tengo', 'scambio', 'mazzo'].includes(a.type) },
 };
 const args = process.argv.slice(2);
 const so = args.indexOf('--solo');
@@ -43,7 +52,23 @@ const PIANI = {
   tressette: (m, rnd) => m.segnale
     ? { trascina: null, tocca: [m.card, `segnale:${m.segnale}`] }
     : { trascina: [{ carta: m.card, su: 'tavolo' }], tocca: [m.card, rnd() < 0.5 ? m.card : 'tavolo'] },
+  // G3: { sorgente } nel trascinamento è un data-trascina; nei tocchi { carta }, { drop } (acceso), { act }
+  'sette-e-mezzo': () => ({ trascina: [{ sorgente: 'mazzo', su: 'mano' }], tocca: [{ act: 'carta' }] }),
+  cucu: (m, rnd, st) => {
+    const mia = st.view.card, vicino = `posto:${st.view.next}`;
+    if (m.type === 'tengo') return { trascina: null, tocca: [{ carta: mia }, { carta: mia }] };
+    if (m.type === 'scambio') return { trascina: [{ carta: mia, su: vicino }], tocca: [{ carta: mia }, { drop: vicino }] };
+    // il mazziere: il mazzo sulla sua carta o la carta sul mazzo; toccando, il mazzo o la carta e poi il mazzo
+    return rnd() < 0.5 ? { trascina: [{ sorgente: 'mazzo', su: 'mia' }], tocca: [{ act: 'mazzo' }] }
+      : { trascina: [{ carta: mia, su: 'mazzo' }], tocca: [{ carta: mia }, { drop: 'mazzo' }] };
+  },
 };
+/** Che cosa tocca un passo dei tocchi (stringa: la carta della mossa o un punto d'arrivo acceso, come in G2). */
+const toccato = (passo, m) => (typeof passo === 'string'
+  ? (passo === m.card ? `.tel-mano [data-play="${m.card}"]` : `[data-drop="${passo}"].acceso`)
+  : passo.carta != null ? `.tel [data-play="${passo.carta}"]` : passo.drop != null ? `[data-drop="${passo.drop}"].acceso` : `.tel [data-act="${passo.act}"]`);
+/** Da dove parte un passo del trascinamento: una carta della mano o un'altra sorgente (data-trascina). */
+const partenzaDi = (passo) => (passo.sorgente != null ? `.tel [data-trascina="${passo.sorgente}"]` : `.tel-mano [data-play="${passo.carta}"]`);
 
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
@@ -74,7 +99,9 @@ async function tavolo(game, { n, options = {} }){
     g.dopo = () => {
       clearTimeout(g.timer);
       g.timer = setTimeout(() => {
-        const l = (g.st?.table.phase === 'partita' && g.st.legal) || [];
+        const tutte = (g.st?.table.phase === 'partita' && g.st.legal) || [];
+        // niente «Chiudi la partita» (Sette e mezzo) se c'è altro da fare: la partita deve arrivare in fondo
+        const l = tutte.some((a) => a.type !== 'chiudi') ? tutte.filter((a) => a.type !== 'chiudi') : tutte;
         if (l.length) g.ws.send(JSON.stringify({ t: 'mossa', action: l[Math.floor(rnd() * l.length)] }));
       }, 30);
     };
@@ -91,7 +118,7 @@ async function telefono(T){
   p.on('console', (m) => { if (m.type() === 'error') p.errori.push(m.text()); else if (process.env.DEBUG) console.log('  [pagina]', m.text()); });
   if (process.env.DEBUG) await ctx.addInitScript(() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(t, (e) => console.log(t, Math.round(e.clientX), Math.round(e.clientY), e.target?.className?.baseVal ?? e.target?.className), true); });
   // le mosse che il telefono manda al tavolo
-  p.mandate = [];
+  p.mandate = []; p.lasciata = 0;
   p.on('websocket', (ws) => ws.on('framesent', (f) => { try { const m = JSON.parse(f.payload); if (m.t === 'mossa') p.mandate.push(m.action); } catch { /* ping */ } }));
   await p.goto(`${srv.url}/#/t/${T.code}`);
   await p.waitForSelector('.tel-tavolo', { timeout: 10000 });
@@ -122,15 +149,18 @@ async function dito(cdp, punti, pausa = 16){
 const linea = (a, b, n) => Array.from({ length: n }, (_, i) => ({ x: a.x + (b.x - a.x) * (i + 1) / n, y: a.y + (b.y - a.y) * (i + 1) / n }));
 
 /** Trascina la carta sul punto d'arrivo: prima un po' in su (dalla mano si parte verso l'alto), poi fin lì. lancio:
- *  invece di portarla, la lancia verso l'alto (vale il tavolo). → il punto d'arrivo era acceso a metà gesto? */
-async function trascina(p, carta, su, { lancio = false } = {}){
-  const a = await centro(p, `.tel-mano [data-play="${carta}"]`);
+ *  invece di portarla, la lancia verso l'alto (vale il tavolo). Un'altra sorgente (passo.sorgente, data-trascina) si
+ *  trascina in ogni direzione: parte già verso il punto d'arrivo. → il punto d'arrivo era acceso a metà gesto? */
+async function trascina(p, passo, su, { lancio = false } = {}){
+  const a = await centro(p, partenzaDi(passo));
   if (lancio){
     await dito(p.cdp, [a, { x: a.x, y: a.y - 70 }, { x: a.x, y: a.y - 160 }, { x: a.x, y: a.y - 250 }], 0);
+    p.lasciata = Date.now();
     return true;
   }
   const b = await centro(p, `[data-drop="${su}"]`);
-  const su1 = { x: a.x, y: a.y - 24 };
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const su1 = passo.sorgente != null ? { x: a.x + (b.x - a.x) * 24 / d, y: a.y + (b.y - a.y) * 24 / d } : { x: a.x, y: a.y - 24 };
   let acceso = false;
   await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [a] });
   for (const q of [su1, ...linea(su1, b, 10)]){
@@ -140,7 +170,15 @@ async function trascina(p, carta, su, { lancio = false } = {}){
   await sleep(60);
   acceso = await p.evaluate((k) => !!document.querySelector(`[data-drop="${k}"].acceso`), su);
   await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  p.lasciata = Date.now();
   return acceso;
+}
+
+/** Un pulsante subito dopo un trascinamento: gesti.js non ascolta il clic che segue la lasciata per 300 ms (il clic
+ *  che alcuni browser mandano alla fine del gesto); una persona non tocca così in fretta, la prova aspetta. */
+async function dopoLasciata(p){
+  const resto = p.lasciata + 350 - Date.now();
+  if (resto > 0) await sleep(resto);
 }
 
 /** Aspetta finché cond(stato di Anna) è vera. */
@@ -155,7 +193,9 @@ async function partita(game, modo){
   const p = await telefono(T);
   const anna = T.gs[0];
   const rnd = caso(game.length * 31 + (modo === 'tocca' ? 1 : 2));
-  const conti = { mosse: 0, lanci: 0, doppie: 0, dai: 0, spenti: 0, segnali: 0 };
+  const conti = { mosse: 0, lanci: 0, doppie: 0, dai: 0, spenti: 0, segnali: 0, pulsanti: 0 };
+  const gesto = cfg.gesto || ((a) => a.card != null);
+  let aiutoVisto = false;
   const t0 = Date.now();
   try {
     while (anna.st.table.phase === 'partita'){
@@ -165,61 +205,86 @@ async function partita(game, modo){
       if (avanti){
         // «Dai le carte»: un pulsante che resta (non è una carta che si muove)
         const n0 = anna.n;
+        await dopoLasciata(p);
         await p.locator('[data-act="avanti"]').first().click({ timeout: 15000 });
         await aspetta(anna, (s) => !(s.legal || []).some((a) => a.type === 'avanti') || anna.n > n0 + 1, 10000, 'carte date');
         conti.dai++;
         continue;
       }
-      const carte = legal.filter((a) => a.card != null);
-      if (!carte.length){ await sleep(20); continue; }
-      const piano = (m) => PIANI[game](m, rnd);
-      const possibili = modo === 'trascina' ? carte.filter((m) => piano(m).trascina) : carte;
-      const m = possibili[Math.floor(rnd() * possibili.length)];
+      const carte = legal.filter(gesto);
+      // G3: le mosse che restano pulsanti («Sto», i gettoni), a caso insieme a quelle dei gesti
+      const altre = cfg.pulsante ? legal.filter((a) => !gesto(a) && a.type !== 'avanti' && !cfg.evita?.(a)) : [];
+      if (!carte.length && !altre.length){ await sleep(20); continue; }
+      const piano = (m) => PIANI[game](m, rnd, anna.st);
+      const trascinabili = modo === 'trascina' ? carte.filter((m) => piano(m).trascina) : carte;
+      // solo trascinando: se l'unica mossa dei gesti non si trascina (il Cucù con il mazzo finito: «tengo») si tocca
+      const possibili = trascinabili.length || altre.length ? [...trascinabili, ...altre] : carte;
+      const m = cfg.scegli?.(possibili, rnd) || possibili[Math.floor(rnd() * possibili.length)];
+      const prima = p.mandate.length;
+      // G3: lo stato di Anna prima della mossa (la mossa non toglie per forza una carta dalla mano)
+      const n0 = anna.n, st0 = anna.st;
+      if (!gesto(m)){
+        await dopoLasciata(p);
+        await p.locator(cfg.pulsante(m)).first().click({ timeout: 15000 });
+        conti.pulsanti++;
+      } else {
       const come = piano(m);
+      const passi = modo === 'trascina' && come.trascina ? come.trascina : null;
       // il telefono deve mostrare il turno con quella carta giocabile (dopo i fotogrammi delle prese)
-      await p.waitForSelector(`.tel-mano [data-play="${m.card}"].gioca`, { timeout: 15000 });
+      const primo = passi ? passi[0] : come.tocca[0];
+      await p.waitForSelector(m.card != null && !cfg.gesto ? `.tel-mano [data-play="${m.card}"].gioca` : passi ? partenzaDi(primo) : toccato(primo, m), { timeout: 15000 });
       // e ferma: niente copie in volo, niente carte della mano che arrivano dal mazzo (motion.js, M3)
       await p.waitForFunction(() => !document.querySelector('.gesti-volo') && !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.target?.closest?.('.tel-mano')), null, { timeout: 5000 });
-      // la prima volta, prima di trascinare, la mano disegnata mostra il gesto (una volta sola, 10 §1.5)
-      if (modo === 'trascina' && !conti.mosse){
-        await p.waitForSelector('.gesti-aiuto', { state: 'attached', timeout: 4000 });
-        await p.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 4000 });
+      // la prima volta, prima di trascinare, la mano disegnata mostra il gesto (una volta sola, 10 §1.5); nei giochi di G3
+      // può essere già comparsa mentre Anna toccava un pulsante: si aspetta che sia comparsa e poi sparita
+      if (passi && !aiutoVisto && cfg.aiuto !== false){
+        await p.waitForFunction(() => window.__aiuti >= 1 && !document.querySelector('.gesti-aiuto'), null, { timeout: 8000 });
+        aiutoVisto = true;
       }
-      const prima = p.mandate.length;
-      if (modo === 'trascina'){
-        const passi = come.trascina;
+      if (passi){
         for (let i = 0; i < passi.length; i++){
+          // G3: dopo la carta lasciata, una scelta che resta un pulsante (il prezzo in gettoni del Mercante)
+          if (passi[i].act != null){ await dopoLasciata(p); await p.locator(`.tel [data-act="${passi[i].act}"]`).first().tap({ timeout: 5000 }); continue; }
           const lancia = passi.length === 1 && passi[0].su === 'tavolo' && rnd() < 0.3;
-          const acceso = await trascina(p, passi[i].carta, passi[i].su, { lancio: lancia });
+          const acceso = await trascina(p, passi[i], passi[i].su, { lancio: lancia });
           if (!acceso) conti.spenti++;
           if (lancia) conti.lanci++;
-          if (i < passi.length - 1){ conti.doppie++; await p.waitForSelector(`[data-drop="${passi[i + 1].su}"]`, { timeout: 3000 }); }
+          if (i < passi.length - 1){ conti.doppie++; await p.waitForSelector(passi[i + 1].act != null ? `.tel [data-act="${passi[i + 1].act}"]` : `[data-drop="${passi[i + 1].su}"]`, { timeout: 3000 }); }
         }
       } else {
         for (const passo of come.tocca){
           if (p.mandate.length > prima) break;   // il tocco di prima ha già giocato
-          const sel = passo === m.card ? `.tel-mano [data-play="${m.card}"]` : `[data-drop="${passo}"].acceso`;
-          await p.locator(sel).first().tap({ timeout: 5000 });
+          await p.locator(toccato(passo, m)).first().tap({ timeout: 5000 });
           await sleep(120);
         }
       }
-      // la mossa è arrivata al tavolo ed è quella scelta: la carta non è più in mano ad Anna
-      await aspetta(anna, (s) => !(s.view?.hand || []).includes(m.card) || s.table.phase !== 'partita', 8000, `${game} ${modo}: ${JSON.stringify(m)}`);
+      }
+      if (m.card != null && !cfg.gesto){
+        // la mossa è arrivata al tavolo ed è quella scelta: la carta non è più in mano ad Anna
+        await aspetta(anna, (s) => !(s.view?.hand || []).includes(m.card) || s.table.phase !== 'partita', 8000, `${game} ${modo}: ${JSON.stringify(m)}`);
+      }
       // Playwright dà la notizia del messaggio mandato un attimo dopo: si aspetta che arrivi
-      for (let k = 0; k < 100 && p.mandate.length === prima; k++) await sleep(20);
+      for (let k = 0; k < 400 && p.mandate.length === prima; k++) await sleep(20);
+      // G3: si aspetta lo stato che il tavolo manda dopo la mossa (n0 è contato prima di farla: la notizia del messaggio
+      // mandato può arrivare dopo lo stato nuovo); dove gli altri muovono insieme ad Anna (il Mercante) anche che lo stato
+      // dica la mossa fatta
+      if (cfg.gesto && p.mandate.length > prima){
+        await aspetta(anna, (s) => anna.n > n0 && (!cfg.arrivata || s.table.phase !== 'partita' || cfg.arrivata(m, s, st0)), 8000, `${game} ${modo}: ${JSON.stringify(m)}`);
+      }
       const nuove = p.mandate.slice(prima);
       assert.ok(nuove.length === 1 && stessa(nuove[0], m), `${game} ${modo}: voluta ${JSON.stringify(m)}, mandata ${JSON.stringify(nuove)}`);
-      conti.mosse++;
+      if (gesto(m)) conti.mosse++;
       if (m.segnale) conti.segnali++;
     }
     assert.equal(anna.st.table.phase, 'fine', `${game} ${modo}: la partita non è finita`);
     const aiuti = await p.evaluate(() => window.__aiuti);
-    if (modo === 'trascina') assert.equal(aiuti, 1, 'la mano disegnata una volta sola');
+    if (modo === 'trascina' && cfg.aiuto !== false) assert.equal(aiuti, 1, 'la mano disegnata una volta sola');
+    else if (modo === 'trascina') assert.ok(aiuti <= 1, `la mano disegnata ${aiuti} volte`);
     assert.equal(conti.spenti, 0, `${conti.spenti} punti d'arrivo spenti a metà gesto`);
     assert.deepEqual(p.errori, [], 'errori nella pagina');
     await p.waitForSelector('.tel-fine', { timeout: 10000 });
     await p.screenshot({ path: `${OUT}gesti-${game}-${modo}-fine.png` });
-    console.log(`· ${game}, solo ${modo === 'trascina' ? 'trascinando' : 'toccando'}: ${conti.mosse} mosse${conti.lanci ? ` (${conti.lanci} lanci)` : ''}${conti.segnali ? ` (${conti.segnali} con il segnale)` : ''}${conti.doppie ? ` (${conti.doppie} in due lasciate)` : ''}${conti.dai ? `, ${conti.dai} volte «Dai le carte»` : ''}, mano disegnata ${aiuti} ${aiuti === 1 ? 'volta' : 'volte'}, ${Math.round((Date.now() - t0) / 1000)} s`);
+    console.log(`· ${game}, solo ${modo === 'trascina' ? 'trascinando' : 'toccando'}: ${conti.mosse} mosse${conti.lanci ? ` (${conti.lanci} lanci)` : ''}${conti.segnali ? ` (${conti.segnali} con il segnale)` : ''}${conti.doppie ? ` (${conti.doppie} in due lasciate)` : ''}${conti.dai ? `, ${conti.dai} volte «Dai le carte»` : ''}${conti.pulsanti ? `, ${conti.pulsanti} con i pulsanti` : ''}, mano disegnata ${aiuti} ${aiuti === 1 ? 'volta' : 'volte'}, ${Math.round((Date.now() - t0) / 1000)} s`);
   } catch (e){
     fallite.push(`${game} ${modo}: ${e.message}`);
     console.error(`✗ ${game} ${modo}: ${e.message}`);
