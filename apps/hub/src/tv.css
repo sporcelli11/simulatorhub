@@ -1,5 +1,8 @@
 /* ---- TV ---- */
-.tv { height: 100vh; overflow: hidden; font-size: clamp(16px, 1.55vw, 34px); }
+/* La TV si legge da 3 m: la radice cresce con lo schermo (30 px a 1920, mai sotto 16), e con lei tutto ciò che è in rem
+   ed em (token compresi). data-schermo lo scrive main.js. */
+html[data-schermo="tv"] { font-size: max(16px, 1.5625vw); }
+.tv { height: 100vh; overflow: hidden; font-size: 1rem; }
 .tv .marchio { font-size: 1.4em; }
 .tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 4vw; align-items: center; padding: 5vh 5vw; }
 .tv-salotto h1 { font-size: 3.6em; } .tv-passi { font-size: 1.15em; max-width: 22ch; }
@@ -16,13 +19,23 @@ p.tv-gioco { display: block; margin-top: 1em; }
 .tv .tv-momento > span { padding: .2em .9em; border-radius: var(--r-pillola); background: var(--superficie-bassa); }
 .tv .tv-momento > span:empty { display: none; }
 .tv .tv-momento small { display: inline; margin-left: .5em; font-size: .72em; font-weight: var(--peso-forte); color: var(--testo-2); }
-.tv-fine { position: fixed; inset: 0; background: rgba(10,70,61,.82); display: grid; place-items: center; }
+.tv-fine { position: fixed; inset: 0; z-index: var(--z-avviso); background: rgba(10,70,61,.82); display: grid; place-items: center; }
 .tv-fine .fine { background: var(--carta); color: var(--inchiostro); border-radius: var(--r-3); padding: 4vh 4vw; min-width: 44vw; border: 3px solid var(--inchiostro); }
 .tv-fine .fine-titolo { font-size: 3em; } .tv-fine .fine-punti { font-size: 1.3em; }
 .tv .tb { grid-template-columns: 1fr 2.1fr 1.2fr; grid-template-rows: 1fr; align-items: center; gap: 3vw; }
 .tv .tb-ultimo { flex-direction: column; text-align: center; } .tv .tb-numero { font-size: 11em; } .tv .tb-etichetta { font-size: 1.6em; } .tv .tb-restano { margin: 0; font-size: 1em; }
 .tv .tb-tabellone { gap: .7vh; } .tv .tb-n { font-size: 1.25em; }
 .tv .tb-lato h3 { font-size: 1.2em; }
+/* B7 · minimi della TV a 1920 (radice 30 px): nessun testo sotto .8rem (24 px); i punteggi grandi almeno quanto i nomi;
+   mai opacity sul testo. Quando un gioco passa ai componenti comuni (B13) la sua riga qui sparisce. */
+.tv-tavolo .bt-prese { font-size: 1.05em; opacity: 1; }
+.tv-tavolo .sc-punti { font-size: 1.1em; }
+.tv .sc-punto, .tv .sn-punto, .tv .s4-conti small, .tv .bu-conti td small { font-size: max(.8em, .8rem); opacity: 1; }
+.tv-tavolo .mr-monete { font-size: 1em; }
+.tv-tavolo .mr-premio-chi, .tv-tavolo .mr-ruolo, .tv-tavolo .cu-etichetta, .tv-tavolo .s4-etichetta { font-size: .8rem; opacity: 1; }
+.tv-tavolo .mr-piccola .mr-fig-nome { display: none; }
+.tv-tavolo .mr-mini small { font-size: .8rem; }
+.tv-tavolo .sm-monete { font-size: 1.3em; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* trasmissione: lo schermo che si manda sulla TV (telefono, tablet o computer) */

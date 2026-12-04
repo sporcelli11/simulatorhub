@@ -88,7 +88,7 @@ export default {
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sc-presa' : ''} ${hint.includes(c) ? 'sc-scelta' : ''} ${!mv && v.last?.card === c ? 'sc-ultima' : ''}` })).join('');
       const move = mv ? `<div class="sc-mossa ${mv.sweep ? 'sc-scopa' : ''}"><span class="sc-etichetta">${mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `${esc(nameOf(st, mv.seat))} prende con`}</span>${cardHTML(mv.card, { extra: 'sc-giocata' })}</div>` : '';
       const stock = `<span class="sc-mazzo">${v.stockCount > 0 ? `${backHTML({ extra: 'mini' })} ${count(v.stockCount, 'carta', 'carte')} nel mazzo` : 'Mazzo finito: ultima mano'}</span>`;
-      centre = `${move}<div class="sc-tavola ${v.table.length > 8 ? 'sc-fitte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sc-vuota">Tavola vuota</span>'}</div>${stock}`;
+      centre = `${move}<div class="sc-tavola ${v.table.length > 8 ? 'sc-fitte' : v.table.length > 5 ? 'sc-molte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sc-vuota">Tavola vuota</span>'}</div>${stock}`;
     }
     return `<div class="sc n${n}">${seats}<div class="sc-centro">${centre}</div></div>`;
   },

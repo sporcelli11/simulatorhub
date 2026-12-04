@@ -157,6 +157,32 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   Scala 40 e Burraco (B9, B13); TV sotto i 24 px e `.tv-fine` senza `z-index` (B7); stato del banco «· 6» con il
   punto davanti (Sette e mezzo, B13).
 
+### B7 · TV leggibile da 3 metri
+
+- **File**: `apps/hub/src/tv.css`, `games/scopa/ui.js`, `games/scopa/style.css`, `games/scopone/ui.js`,
+  `games/scopone/style.css`, `tools/e2e/hub-partita.mjs` (B-7).
+- **Che cosa**:
+  - **misure della TV in rem**: `html[data-schermo="tv"] { font-size: max(16px, 1.5625vw) }` (30 px a 1920, 16 px sotto
+    i 1024); `.tv` torna a `1rem`, così i token `--fs-*` del passo 0 crescono con lo schermo;
+  - **`.tv-fine` sopra a tutto**: `z-index: var(--z-avviso)` (30). In B2 era stato scritto per sbaglio come verificato;
+  - **momento della TV** in basso al centro, in una pillola (`--superficie-bassa`), la spiegazione accanto più piccola;
+  - **minimi**: punti e conteggi mai più piccoli dei nomi (carte prese della Briscola, punti di Scopa e Scopone anche
+    nella fine, conti di Scala 40 e Burraco, gettoni del Mercante e del Sette e mezzo), etichette a 0,8 rem (24 px a
+    1920) e senza trasparenza; nel Mercante le figure piccole perdono il nome (resta la carta);
+  - **Scopa e Scopone con molte carte in tavola**: da 6 carte (`sc-molte`, `sn-molte`) la tavola della TV resta su
+    **una fila** e le carte si sovrappongono del 45%: prima, in 4 con 10 carte, la seconda fila copriva il posto di
+    Anna e il mazzo. Sul telefono non cambia niente.
+- **Verifiche**: `npm test` verde. `hub-partita.mjs B-7` (1920×1080): 356 controlli verdi, 2 rossi, tutti e due di B8
+  (indici delle carte). Controllati: testi del tavolo ≥ 24 px, punteggi ≥ nomi (mappa `PUNTI` per gioco), `.tv-fine`
+  sopra il tavolo in tutti i giochi, Scopa con 6 e 8 carte in tavola **senza carte sopra i nomi o i punti** (partite
+  vere del server, 10 semi provati per ogni numero). 9 o più carte: il server mescola a caso e non sempre ci si arriva in
+  10 partite; quando ci si arriva il controllo gira (10 carte: raggiunte in un giro di prova, verde con la fila
+  sovrapposta), quando no la prova lo scrive senza segnarlo rosso.
+- **Non verificato**: una TV vera da 3 metri (solo Chromium a 1920×1080); i browser delle TV (Chromium 94-108) con
+  `max()` in `font-size` (supportato da Chromium 79: dovrebbe andare, non provato).
+- **Visto e lasciato ai passi dopo**: indici delle carte della TV sotto i 26 px nel Sette e mezzo (25 px su carte di
+  147) e nel Tressette (pila delle prese, 10 px su carte di 59): B8.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

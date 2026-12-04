@@ -25,6 +25,13 @@ const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 const TEL = [{ width: 360, height: 640 }, { width: 412, height: 915 }, { width: 1920, height: 1080 }];
 const TV = { width: 1920, height: 1080 };
 // gli 11 giochi: posti e opzioni per arrivare alla fine in poche mosse
+// nomi e punteggi sulla TV, gioco per gioco (B-7: i punteggi grandi almeno quanto i nomi). Cucù (vite a pallini) e
+// Tombola (nessun punteggio) usano solo le classi comuni .posto-nome e .punti.
+const PUNTI = {
+  briscola: ['.bt-nome', '.bt-prese'], scopa: ['.sc-nome', '.sc-punti'], scopone: ['.sn-nome, .sn-coppia-nome', '.sn-coppia-punti b'],
+  rubamazzo: ['.rm-nome', '.rm-conta'], tressette: ['.ts-nome, .ts-parte-nome', '.ts-parte b'], 'sette-e-mezzo': ['.sm-nome', '.sm-monete'],
+  'mercante-in-rete': ['.mr-nome', '.mr-monete'], 'scala-40': ['.s4-nome', '.s4-punti'], burraco: ['.bu-chi', '.bu-punti'],
+};
 const GIOCHI = {
   briscola: { n: 2 }, scopa: { n: 2 }, scopone: { n: 4 }, rubamazzo: { n: 2 }, tressette: { n: 2, options: { punti: 21 } },
   'sette-e-mezzo': { n: 3, options: { mani: 10, monete: 10 } }, cucu: { n: 3 }, 'mercante-in-rete': { n: 3, options: { monete: 30 } },
@@ -224,11 +231,13 @@ async function provaMeta(game){
       check('B-7', `${game} TV: testi ≥ 24 px`, !testi.length, testi.slice(0, 4).join(' · '));
       const idx = m.cards.filter((c) => c.corner != null && c.ctx === 'tavolo-tv' && c.cornerFont < 26);
       check('B-8', `${game} TV: indici ≥ 26 px`, !idx.length, idx.map((c) => `${c.cornerFont} (carta ${c.w})`).slice(0, 4).join(', '));
-      const sz = await tv.evaluate(() => {
+      const sz = await tv.evaluate(([nome, punti]) => {
         const fs = (el) => parseFloat(getComputedStyle(el).fontSize);
-        const nomi = [...document.querySelectorAll('.tv-tavolo .posto-nome')].map(fs), punti = [...document.querySelectorAll('.tv .punti')].map(fs);
-        return { nome: Math.max(0, ...nomi), punti: punti.length ? Math.min(...punti) : null };
-      });
+        const vis = (el) => el.getClientRects().length > 0;
+        const n = [...document.querySelectorAll(`.tv-tavolo :is(.posto-nome, ${nome})`)].filter(vis).map(fs);
+        const p = [...document.querySelectorAll(`.tv-tavolo :is(.punti, ${punti})`)].filter(vis).map(fs);
+        return { nome: Math.max(0, ...n), punti: p.length ? Math.min(...p) : null };
+      }, PUNTI[game] || ['.posto-nome', '.punti']);
       check('B-7', `${game} TV: punteggi grandi almeno quanto i nomi`, sz.punti == null || sz.punti >= sz.nome, JSON.stringify(sz));
       await shot(tv, `${game}-tv`);
       await tv.ctx.close();
@@ -401,29 +410,40 @@ async function provaMomento(){
 }
 
 // ---------- B-7: Scopa sulla TV con 6-10 carte in tavola ----------
+// Con l'obbligo di prendere, 10 carte in tavola sono rare: si prova con più semi (e in 4 per le più piene). Le
+// partite del server sono mescolate a caso: 6 e 8 carte si raggiungono sempre; 9 o più non sempre (allora lo si scrive,
+// senza segnarlo rosso). Il CSS della TV tiene le carte su una fila fino a 12 (1110 px a 14,5vh sovrapposte del 45%).
 async function provaScopaTV(){
-  const S = await tavolo('scopa', { n: 2, seed: 6 });
   // si lascia volentieri la carta in tavola, così il tavolo si riempie
-  const scegli = (st, legal, rnd) => { const lascia = legal.filter((a) => a.type === 'gioca' && !(a.take && a.take.length)); return lascia.length && rnd() < .9 ? lascia[Math.floor(rnd() * lascia.length)] : null; };
-  try {
-    for (const want6 of [6, 8, 10]){
-      const got = await S.avanza((t) => (t.st.view.table || []).length >= want6, { scegli, ms: 60000 });
-      if (!got || (S.st.view.table || []).length < want6) { check('B-7', `scopa TV: ${want6} carte in tavola`, false, `${(S.st.view.table || []).length} carte`); continue; }
-      const tv = await apri(S, { tv: true });
-      const r = await tv.evaluate(() => {
-        const inter = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
-        const cards = [...document.querySelectorAll('.tv-tavolo .carta')].map((c) => c.getBoundingClientRect());
-        const texts = [...document.querySelectorAll('.tv-tavolo .posto *')].filter((e) => !e.closest('.carta') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => ({ t: e.textContent.trim().slice(0, 20), r: e.getBoundingClientRect() }));
-        const hits = []; for (const c of cards) for (const t of texts) if (inter(c, t.r)) hits.push(t.t);
-        const tavola = [...document.querySelectorAll('.tv-tavolo .sc-tavola .carta')].map((c) => c.getBoundingClientRect().width);
-        return { hits, n: tavola.length, min: Math.min(...tavola), vh: innerHeight };
-      });
-      check('B-7', `scopa TV con ${r.n} carte in tavola: nessuna sovrapposizione con le scritte dei posti`, !r.hits.length, r.hits.join(', '));
-      check('B-7', `scopa TV con ${r.n} carte: carte larghe almeno 11vh`, r.min >= r.vh * .11 - 1, `${Math.round(r.min)} px`);
-      await shot(tv, `scopa-tv-${r.n}`);
-      await tv.ctx.close();
+  const scegli = (st, legal, rnd) => { const lascia = legal.filter((a) => a.type === 'gioca' && !(a.take && a.take.length)); return lascia.length && rnd() < .95 ? lascia[Math.floor(rnd() * lascia.length)] : null; };
+  for (const want6 of [6, 8, 9]){
+    let fatto = false, visto = 0;
+    for (const seed of [6, 7, 11, 13, 17, 19, 23, 29, 31, 37]){
+      const S = await tavolo('scopa', { n: want6 > 8 ? 4 : 2, seed });
+      const piu = (t) => { visto = Math.max(visto, (t.st.view?.table || []).length); return (t.st.view?.table || []).length >= want6; };
+      try {
+        await S.avanza(piu, { scegli, ms: 20000 });
+        if ((S.st.view.table || []).length < want6 || S.st.table.phase !== 'partita') continue;
+        const tv = await apri(S, { tv: true });
+        const r = await tv.evaluate(() => {
+          const inter = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+          const cards = [...document.querySelectorAll('.tv-tavolo .sc-tavola .carta, .tv-tavolo .sc-mossa .carta')].map((c) => c.getBoundingClientRect());
+          const texts = [...document.querySelectorAll('.tv-tavolo :is(.posto, .sc-posto, .sc-coppia, .sc-info) *')].filter((e) => !e.closest('.carta') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => ({ t: e.textContent.trim().slice(0, 20), r: e.getBoundingClientRect() }));
+          const hits = []; for (const c of cards) for (const t of texts) if (inter(c, t.r)) hits.push(t.t);
+          const tavola = [...document.querySelectorAll('.tv-tavolo .sc-tavola .carta')].map((c) => c.getBoundingClientRect().width);
+          return { hits, n: tavola.length, min: Math.min(...tavola), vh: innerHeight };
+        });
+        check('B-7', `scopa TV con ${r.n} carte in tavola: nessuna sovrapposizione con le scritte dei posti`, !r.hits.length, r.hits.join(', '));
+        check('B-7', `scopa TV con ${r.n} carte: carte larghe almeno 11vh`, r.min >= r.vh * .11 - 1, `${Math.round(r.min)} px`);
+        await shot(tv, `scopa-tv-${r.n}`);
+        await tv.ctx.close();
+        fatto = true;
+      } finally { S.chiudi(); }
+      if (fatto) break;
     }
-  } finally { S.chiudi(); }
+    if (!fatto && want6 < 9) check('B-7', `scopa TV: ${want6} carte in tavola`, false, `al massimo ${visto} carte con 10 semi`);
+    else if (!fatto) console.log(`  · scopa TV: ${want6} carte in tavola non raggiunte in 10 partite (al massimo ${visto}): non provate in questo giro`);
+  }
 }
 
 try {

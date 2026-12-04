@@ -86,4 +86,8 @@
 .tel-tavolo .sn-tavola .carta, .tel-tavolo .sn-mossa .carta { --cw: min(16vw, 9vh); }
 .tel-tavolo .sn-tavola.sn-fitte .carta { --cw: min(13.5vw, 7.6vh); }
 .tv-tavolo .sn-tavola .carta, .tv-tavolo .sn-mossa .carta { --cw: 17vh; }
+/* TV: le carte in tavola restano su una fila, sovrapposte da 6 in su, e non escono mai dalla loro cella (B7) */
+.tv-tavolo .sn-tavola { flex-wrap: nowrap; }
+.tv-tavolo .sn-tavola.sn-molte, .tv-tavolo .sn-tavola.sn-fitte { gap: 0; padding-left: calc(var(--cw) * .45); }
+.tv-tavolo .sn-tavola.sn-molte .carta, .tv-tavolo .sn-tavola.sn-fitte .carta { margin-left: calc(var(--cw) * -.45); }
 .sn-prendi { margin-bottom: 30px; }
