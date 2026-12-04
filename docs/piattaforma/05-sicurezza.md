@@ -14,7 +14,7 @@ niente account, risposta 503); **dati minimi**; **il server decide** (il client 
 |---|---|---|
 | Impronta | scrypt **N=2^14, r=8, p=5** (16 MiB), sale di 16 byte, chiave di 32 byte; formato `scrypt$N$r$p$sale$chiave` | Uno dei profili equivalenti dell'OWASP Password Storage Cheat Sheet (2^17/8/1 · 2^16/8/2 · 2^15/8/3 · **2^14/8/5** · 2^13/8/10). Quello da 128 MiB non entra nei 128 MB di un isolate dei Workers, e più richieste condividono l'isolate: 16 MiB lascia margine |
 | Verifica | a tempo costante (`timingSafeEqual`), testo normalizzato NFKC; parametri letti dall'impronta entro limiti (N da 2^10 a 2^16, r e p fino a 16) | un'impronta manomessa non può far consumare memoria o CPU a piacere |
-| Lunghezza | minimo **8**, massimo 128; **nessuna regola di composizione** (maiuscole, simboli) | NIST SP 800-63B e OWASP: le regole di composizione non aiutano, la lunghezza sì |
+| Lunghezza | minimo **15**, massimo 128; **nessuna regola di composizione** (maiuscole, simboli). `/api/stato` dice min e max al modulo | NIST SP 800-63B revisione 4: 15 caratteri per una password usata da sola (senza secondo fattore); le regole di composizione non aiutano, la lunghezza sì. Prova: 14 caratteri rifiutata (`PASSWORD_TOO_SHORT`, nessun utente), 15 tutte minuscole con gli spazi accettata |
 | Password compromesse | Have I Been Pwned, **k-anonimità**: esce solo l'inizio dello SHA-1 (5 cifre) con il riempimento (`Add-Padding`) | rifiuta le password già uscite in violazioni di altri siti. Se il servizio non risponde si va avanti e lo si scrive nel registro: non deve impedire di registrarsi. In produzione non si spegne |
 | Accessi sbagliati | 10 password sbagliate in 15 minuti → **15 minuti di blocco** per quell'account, anche per email e nomi utente che non esistono (non si capisce chi c'è); chiave = HMAC dell'email o del nome utente | indovinare la password da tanti IP diversi |
 | Tempi | Better Auth calcola l'impronta anche quando l'email non esiste | i tempi non dicono se un account c'è |
@@ -228,8 +228,7 @@ può alleggerire.
 
 - Trovati rileggendo per D7, da decidere (dettagli in `07-dati-personali.md` §6): i Durable Object dei tavoli (con id
   dell'utente e impronta della sessione) non sono vincolati all'UE; Workers Logs aggiunge da sé i dati delle richieste
-  (da controllare). Password: minimo 8 caratteri (scelta del coordinatore) contro i 15 della revisione 4 del NIST per
-  una password come unico fattore (`02-scelte.md` §2.5).
+  (da controllare).
 
 ## 11. Dipendenze e controlli automatici
 

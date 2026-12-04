@@ -13,7 +13,7 @@ export const SEGRETO = 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe';
 export const CHIAVE_CANCELLAZIONI = 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz';
 export const GETTONE_PROVA = 'XXXX.DUMMY.TOKEN.XXXX';
 /** Password che il finto Pwned Passwords dà per compromessa. */
-export const PASSWORD_COMPROMESSA = 'password123';
+export const PASSWORD_COMPROMESSA = 'passwordpassword';   // 16 caratteri: arriva fino al controllo delle violazioni
 
 const sha1 = (s) => createHash('sha1').update(s.normalize('NFKC'), 'utf8').digest('hex').toUpperCase();
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');

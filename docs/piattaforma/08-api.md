@@ -58,7 +58,7 @@ l'interfaccia li traduce). Quelli che servono:
 | `EMAIL_NOT_VERIFIED` (403) | «Ti abbiamo mandato un codice per confermare l'email.» (Better Auth lo manda da solo a ogni tentativo) |
 | `INVALID_OTP`, `OTP_EXPIRED`, `TOO_MANY_ATTEMPTS` | codice sbagliato, scaduto (10 minuti), troppi tentativi (5): chiedere un codice nuovo |
 | `USERNAME_IS_ALREADY_TAKEN`, `USERNAME_TOO_SHORT`, `INVALID_USERNAME` | nome utente già preso, fuori misura (da 3 a 20 caratteri), con caratteri non ammessi (solo lettere, cifre, `_` e `.`) |
-| `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG` | da 8 a 128 caratteri |
+| `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG` | «Almeno 15 caratteri: vanno bene tre o quattro parole.» / al più 128 caratteri |
 | `INVALID_CALLBACK_URL` | errore dell'interfaccia: `callbackURL` non è un percorso del sito |
 
 Codici controllati nel pacchetto installato (better-auth 1.7.26); l'interfaccia guarda `code`, non lo stato HTTP.
@@ -74,7 +74,8 @@ Sempre disponibile, anche con gli account spenti. Dice all'interfaccia che cosa 
   "account": "accesi",
   "accessi": ["password", "codice", "google", "apple"],
   "turnstile": { "chiaveSito": "0x4AAA…" },
-  "consensi": { "versioni": { "privacy": "2026-12-bozza", "termini": "2026-12-bozza", "eta_minima": "14" }, "etaMinima": 14 }
+  "consensi": { "versioni": { "privacy": "2026-12-bozza", "termini": "2026-12-bozza", "eta_minima": "14" }, "etaMinima": 14 },
+  "password": { "min": 15, "max": 128 }
 }
 ```
 
@@ -85,6 +86,10 @@ Sempre disponibile, anche con gli account spenti. Dice all'interfaccia che cosa 
   il suo gettone va nel campo `turnstile` del corpo. Script: `https://challenges.cloudflare.com/turnstile/v0/api.js`
   (quando si aggiunge, va aggiunto anche alla CSP delle pagine).
 - `consensi`: le versioni dei testi di oggi (sono **bozze**: li scriverà o rivedrà un legale) e l'età minima.
+- `password`: lunghezza minima e massima (NIST SP 800-63B revisione 4: almeno 15 per una password usata da sola).
+  Il modulo lo dice **prima**, sotto il campo: «Almeno 15 caratteri: vanno bene tre o quattro parole.». Niente regole
+  di composizione (maiuscole, numeri, simboli) e niente misuratore che le suggerisca. Accanto, la strada facile:
+  «Preferisci un codice via email?» (modo `codice`).
 
 ## 3. Entrare e uscire · `/api/auth/*`
 
@@ -122,8 +127,8 @@ I campi nostri (`turnstile`, `consensi`) si tolgono prima di passare il corpo a 
 **Registrazione con la password** (email + nome utente + password):
 
 1. `POST /api/auth/sign-up/email` con i tre consensi e il gettone di Turnstile. Se l'email è già usata la risposta è
-   **la stessa** di un'email nuova (non si scopre chi è iscritto). Password: da 8 a 128 caratteri, nessuna regola di
-   composizione; se compare in violazioni note → 400 `dati-non-validi` con il messaggio «Questa password compare in
+   **la stessa** di un'email nuova (non si scopre chi è iscritto). Password: da 15 a 128 caratteri, nessuna regola di
+   composizione (testo sotto il campo, sempre visibile: «Almeno 15 caratteri: vanno bene tre o quattro parole.»); se compare in violazioni note → 400 `dati-non-validi` con il messaggio «Questa password compare in
    violazioni di altri siti: scegline un'altra.».
 2. Arriva un'email con il codice di 6 cifre (valido 10 minuti, 5 tentativi).
 3. `POST /api/auth/email-otp/verify-email` con `{ email, otp }`: email confermata, sessione aperta.
@@ -238,7 +243,7 @@ registro va solo un riassunto senza dati personali. L'interfaccia non la chiama.
 | Sessione | 30 giorni, rinnovata al più una volta al giorno |
 | Sessione «fresca» per cancellare l'account | 10 minuti |
 | Codice via email | 6 cifre, 10 minuti, 5 tentativi; al più 5 codici all'ora per email |
-| Password | da 8 a 128 caratteri; 10 errori in 15 minuti → 15 minuti di blocco |
+| Password | da 15 a 128 caratteri, nessuna regola di composizione; 10 errori in 15 minuti → 15 minuti di blocco |
 | Limiti di frequenza | sensibile 10/minuto, api 120/minuto, per IP e per utente |
 | Corpo | 16 KiB (CSP 8 KiB) |
 | Account non confermato | cancellato dopo 1 giorno |

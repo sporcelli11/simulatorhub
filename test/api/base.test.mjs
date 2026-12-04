@@ -21,6 +21,7 @@ test('GET /api/stato: account spenti, nessun modo di entrare, versioni dei testi
   assert.equal(j.account, 'spenti');
   assert.deepEqual(j.accessi, []);
   assert.equal(j.consensi.etaMinima, 14);
+  assert.deepEqual(j.password, { min: 15, max: 128 }, 'NIST SP 800-63B rev. 4: almeno 15 per una password usata da sola');
 });
 
 test('POST /api/csp: accetta i due formati dei browser senza Origin, registra un riassunto senza dati personali', async () => {

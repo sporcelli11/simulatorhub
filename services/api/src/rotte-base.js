@@ -2,6 +2,7 @@
 import { json } from './http.js';
 import { PUBBLICO } from './permessi.js';
 import { VERSIONI_TESTI, ETA_MINIMA } from './consensi.js';
+import { PASSWORD_MIN, PASSWORD_MAX } from './password.js';
 
 /** GET /api/stato · che cosa può offrire l'interfaccia: account accesi o spenti, modi di entrare, testi da accettare. */
 async function stato(c){
@@ -11,6 +12,7 @@ async function stato(c){
     accessi: a ? [...c.config.auth.accessi] : [],
     turnstile: a && c.config.turnstile.attivo ? { chiaveSito: c.config.turnstile.sito } : null,
     consensi: { versioni: VERSIONI_TESTI, etaMinima: ETA_MINIMA },
+    password: { min: PASSWORD_MIN, max: PASSWORD_MAX },          // il modulo lo dice prima di mandare (08-api.md)
   });
 }
 

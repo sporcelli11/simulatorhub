@@ -100,10 +100,10 @@ dalla pubblicazione (§2.3); prima di unirle si leggono le note e gli avvisi.
 - **scrypt N=2^14, r=8, p=5** (16 MiB), uno dei profili equivalenti dell'OWASP, al posto del predefinito di Better
   Auth (più debole). Argon2id non c'è nei Workers (solo in WASM, da misurare); il profilo scrypt da 128 MiB non entra
   nella memoria di un Worker. Costa ~190 ms di CPU: per questo serve Workers Paid (`05-sicurezza.md` §1).
-- **Lunghezza da 8 a 128, nessuna regola di composizione** (scelta del coordinatore, NIST SP 800-63B). Nota: la
-  revisione 4 del NIST chiede 15 caratteri quando la password è l'unico fattore; da noi la compensano il controllo
-  delle password compromesse, il blocco dopo 10 errori e l'alternativa del codice via email. Da rivedere se si
-  vuole il minimo più alto.
+- **Lunghezza da 15 a 128, nessuna regola di composizione** (deciso dal coordinatore il 04/12/2026, NIST SP 800-63B
+  revisione 4: 15 caratteri quando la password si usa da sola, senza secondo fattore; prima era 8). Il modulo lo
+  dice prima («Almeno 15 caratteri: vanno bene tre o quattro parole», `08-api.md`); chi non vuole una password
+  entra con il **codice via email**, che resta la strada facile.
 - **Have I Been Pwned** con k-anonimità (esce solo l'inizio dell'impronta SHA-1) su registrazione, cambio e nuova
   password; se non risponde non blocca.
 - **Codice di 6 cifre** (10 minuti, 5 tentativi, salvato come impronta, al più 5 all'ora per email) invece del link

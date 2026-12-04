@@ -74,8 +74,14 @@ test('registrazione: email già usata → stessa risposta di una nuova (non si s
   assert.equal(comp.status, 400);
   assert.match(comp.corpo.messaggio, /violazioni/);
   assert.ok(esterni.chiamate.some((x) => /^api\.pwnedpasswords\.com\/range\/[0-9A-F]{5}$/.test(x)), 'esce solo l\'inizio dello SHA-1');
-  const corta = await registra(b, { email: 'bruno@esempio.it', username: 'bruno', password: 'corta' });
+  // almeno 15 caratteri, nessuna regola di composizione: 14 no, 15 tutte minuscole con gli spazi sì
+  const corta = await registra(b, { email: 'bruno@esempio.it', username: 'bruno', password: 'tre parole qui' });
   assert.equal(corta.status, 400);
+  assert.equal(corta.corpo.code, 'PASSWORD_TOO_SHORT');
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users WHERE username = 'bruno'`))[0].n, 0);
+  const giusta = await registra(b, { email: 'bruno@esempio.it', username: 'bruno', password: 'tre parole qua!' });
+  assert.equal(giusta.status, 200, JSON.stringify(giusta.corpo));
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users WHERE username = 'bruno'`))[0].n, 1);
 });
 
 test('accesso: nome utente o email; dopo 10 password sbagliate in 15 minuti l\'account si blocca per 15 minuti', async () => {

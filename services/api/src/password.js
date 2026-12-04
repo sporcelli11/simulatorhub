@@ -9,12 +9,13 @@
 // Formato salvato: scrypt$N$r$p$sale$chiave (sale e chiave in base64url). I parametri stanno nella stringa: se un
 // giorno cambiano, le impronte vecchie restano leggibili.
 //
-// Regole (NIST SP 800-63B, scelta del coordinatore): minimo 8 caratteri, massimo 128, nessuna regola di composizione;
-// la password si normalizza in NFKC; si rifiutano quelle già uscite in violazioni note (Have I Been Pwned).
+// Regole (NIST SP 800-63B revisione 4, per una password usata da sola, senza secondo fattore): minimo 15 caratteri,
+// massimo 128, nessuna regola di composizione (niente «una maiuscola e un numero»); la password si normalizza in NFKC;
+// si rifiutano quelle già uscite in violazioni note (Have I Been Pwned). Il codice via email resta la strada facile.
 import { scrypt, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 
 export const PROFILO_SCRYPT = Object.freeze({ N: 2 ** 14, r: 8, p: 5, lunghezza: 32, sale: 16 });
-export const PASSWORD_MIN = 8;
+export const PASSWORD_MIN = 15;
 export const PASSWORD_MAX = 128;
 
 const b64 = (buf) => Buffer.from(buf).toString('base64url');
