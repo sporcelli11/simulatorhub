@@ -11,6 +11,11 @@ p.tv-gioco { display: block; margin-top: 1em; }
 .tv-barra { display: flex; justify-content: space-between; align-items: baseline; padding: 2vh 3vw 0; font-weight: 700; } .tv-barra .marchio { margin: 0; }
 .tv-tavolo { flex: 1; min-height: 0; padding: 1vh 3vw 3vh; --cw: 17vh; }
 .tv-tavolo .carta.mini { --cw: 3.4vh; margin-right: -1.8vh; } .tv-tavolo .bt-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
+/* il momento della TV: una frase in basso al centro, fuori dal tavolo (non copre carte né posti) */
+.tv .tv-momento { flex: none; justify-content: center; min-height: 0; margin: 0 3vw 2.4vh; font: var(--peso-titolo) 1.35em/1.2 var(--font-titoli); color: var(--testo); }
+.tv .tv-momento > span { padding: .2em .9em; border-radius: var(--r-pillola); background: var(--superficie-bassa); }
+.tv .tv-momento > span:empty { display: none; }
+.tv .tv-momento small { display: inline; margin-left: .5em; font-size: .72em; font-weight: var(--peso-forte); color: var(--testo-2); }
 .tv-fine { position: fixed; inset: 0; background: rgba(10,70,61,.82); display: grid; place-items: center; }
 .tv-fine .fine { background: var(--carta); color: var(--inchiostro); border-radius: var(--r-3); padding: 4vh 4vw; min-width: 44vw; border: 3px solid var(--inchiostro); }
 .tv-fine .fine-titolo { font-size: 3em; } .tv-fine .fine-punti { font-size: 1.3em; }

@@ -38,8 +38,7 @@
 .bu-fila-scarti .carta + .carta { margin-left: calc(var(--cw) * -.66); }
 .bu-fitti .bu-fila-scarti .carta + .carta { margin-left: calc(var(--cw) * -.8); }
 .bu-fila-scarti .carta.bu-cima { outline: 3px solid var(--denari); outline-offset: 2px; }
-.bu-momento { margin: 0; min-width: 11em; text-align: center; font: 700 1.1em var(--titoli); }
-.bu-momento small { font: 600 .82em var(--testi); opacity: .9; }
+.bu-ultima { margin: 0; min-width: 11em; max-width: 22em; text-align: center; font: var(--peso-forte) .95em/1.3 var(--font-testi); color: var(--testo-2); }
 
 /* riepilogo della mano (sul tavolo e a fine partita) */
 .bu-centro.bu-fine { padding: 0; }
@@ -87,7 +86,7 @@
 .tel-tavolo .bu-giochi { --cw: min(8.6vw, 5.2vh); overflow: visible; }
 .tel-tavolo .bu-centro { --cw: min(9vw, 5.6vh); gap: 8px 14px; }
 .tel-tavolo .bu-centro .bu-riepilogo { padding: 6px 8px; }
-.tel-tavolo .bu-momento { min-width: 0; }
+.tel-tavolo .bu-ultima { min-width: 0; }
 
 /* telefono (correzioni dopo la prova nel browser): i riquadri delle coppie crescono con il contenuto, così il centro
    non li copre; le righe della mano si sovrappongono meno, così l'angolo di ogni carta si legge bene */

@@ -14,7 +14,6 @@
 .sm-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 46%; }
 .sm-info p { margin: 0; }
 .sm-mano { font-size: .9em; opacity: .9; }
-.sm-momento { font: 750 1.25em var(--titoli); color: var(--denari); }
 .sm-nota { font-size: .8em; opacity: .8; margin: 0; }
 
 .sm-giocatori { flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: auto; }
@@ -37,7 +36,7 @@
 .tv-tavolo .sm { gap: 1.5vh; }
 .tv-tavolo .sm-testa { gap: 3vw; }
 .tv-tavolo .sm-nome { font-size: 1.3em; }
-.tv-tavolo .sm-momento { font-size: 2em; }
+
 .tv-tavolo .sm-giocatori { gap: 1.2vh 1vw; overflow: hidden; }
 
 /* ---- telefono: tavolo in piccolo ---- */
@@ -49,12 +48,11 @@
 .tel-tavolo .sm-c1 .sm-giocatori, .tel-tavolo .sm-c2 .sm-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tel-tavolo .sm-molti .sm-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tel-tavolo .sm-nota { display: none; }
-.tel-tavolo .sm-momento { font-size: 1.1em; }
 
 /* ---- telefono: la propria mano ---- */
 .sm-mie { display: flex; justify-content: center; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-.sm-mia { --cw: min(18vw, 76px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.sm-mia.sm-coperta { --cw: min(30vw, 124px); }
+.sm-mia { --cw: max(56px, min(18vw, 76px, 11vh)); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sm-mia.sm-coperta { --cw: max(64px, min(26vw, 104px, 15vh)); }
 .sm-mia.sm-coperta .carta { outline: 4px solid var(--denari); outline-offset: 2px; }
 .sm-mia span { font-size: .75rem; opacity: .9; max-width: calc(var(--cw) + 16px); text-align: center; line-height: 1.15; }
 .sm-totale { text-align: center; font-size: 1.15rem; margin: 0 0 10px; }

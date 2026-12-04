@@ -153,17 +153,23 @@ function centreHTML(st){
   const v = st.view;
   if (v.summary && v.phase !== 'play') return `<div class="bu-centro bu-fine">${summaryHTML(st)}</div>`;
   const pile = v.pile.map((c, i) => cardHTML(c, { extra: i === v.pile.length - 1 ? 'bu-cima' : '' })).join('');
-  const turn = v.turn != null ? `Tocca a <b>${esc(nameOf(st, v.turn))}</b>${v.drawn ? '' : ': pesca o prende gli scarti'}` : '';
   return `<div class="bu-centro">
     <div class="bu-mucchio bu-tallone">${v.stockCount ? backHTML(FR52) : ''}<span>${v.lastTurn ? 'Ultimo giro' : `Tallone: ${v.stockCount}`}</span></div>
     <div class="bu-mucchio bu-pozzetti">${backHTML(FR52).repeat(v.pozzettiLeft)}<span>${v.pozzettiLeft === 1 ? '1 pozzetto' : `${v.pozzettiLeft} pozzetti`}</span></div>
     <div class="bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}"><span class="bu-fila-scarti" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${v.pile.length ? `, in cima ${label(v.pile[v.pile.length - 1])}` : ''}">${pile || '<span class="bu-vuoto">vuoto</span>'}</span><span>Scarti: ${v.pile.length}</span></div>
-    <p class="bu-momento" aria-live="polite">${turn}<br><small>${lastText(st)}</small></p>
+    ${lastText(st) ? `<p class="bu-ultima">${lastText(st)}</p>` : ''}
   </div>`;
 }
 
 export default {
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
+
+  /** Il momento della TV (tv.js): di chi è il turno e che cosa deve fare; la fine della smazzata. */
+  moment(st){
+    const v = st.view;
+    if (v.summary && v.phase !== 'play') return `Fine della smazzata <small>${daLeCarte(st)}</small>`;
+    return v.turn != null ? `${tocca(st, v.turn)}${v.drawn ? '' : ' <small>pesca o prende gli scarti</small>'}` : '';
+  },
 
   /** sel (solo sul telefono): le carte scelte; i propri giochi dove si possono attaccare si evidenziano e si toccano. */
   table(st, sel){

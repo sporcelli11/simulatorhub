@@ -4,7 +4,7 @@
 // La scelta tra più prese passa da data-play="<carta>#<indice>" (l'indice è tra le mosse valide di quella carta):
 // così basta il gestore dei tocchi che l'app usa già per le carte.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome } from '../../apps/hub/src/frasi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -35,13 +35,21 @@ function summaryHTML(st, { title = true } = {}){
     `<tr class="sc-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
     `<tr class="sc-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
   ].join('');
-  const rest = s.rest ? `<p class="sc-nota">${s.rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${s.rest.cards.length} carte`} in tavola: a ${esc(nameOf(st, s.rest.seat))}, che ha preso per ultimo.</p>` : '';
+  const rest = s.rest ? `<p class="sc-nota">${s.rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${s.rest.cards.length} carte`} in tavola: ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sc-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   return `<div class="sc-riepilogo">${title ? `<h3 class="sc-titolo">Fine della smazzata ${s.deal}</h3>` : ''}
     <table class="sc-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}</div>`;
 }
 
 export default {
+  /** Il momento della TV (tv.js): la presa appena fatta, di chi è il turno, la fine della smazzata. */
+  moment(st){
+    const v = st.view, mv = v.showMove;
+    if (mv) return mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `Prende ${esc(nameOf(st, mv.seat))}`;
+    if (v.phase === 'smazzata') return `Fine della smazzata <small>${daLeCarte(st)}</small>`;
+    return v.turn != null ? tocca(st, v.turn) : '';
+  },
+
   /** Fotogrammi tra uno stato e il successivo: dopo una presa si vede per un attimo che cosa è stato preso. */
   frames(prev, next){
     const last = next.view?.last, before = prev?.view;
@@ -62,9 +70,8 @@ export default {
       const mine = st.me?.seat === seat;
       const team = v.teams[seat];
       const turn = v.turn === seat, takes = mv?.seat === seat;
-      const who = mine ? 'te' : esc(nameOf(st, seat));
       const label = n === 4 ? `<span class="sc-squadra sq-${team}">${team === 0 ? 'Coppia gialla' : 'Coppia blu'}</span>` : '';
-      const badge = takes ? `<span class="sc-badge">${mv.sweep ? 'Scopa!' : 'prende'}</span>` : turn ? `<span class="sc-badge">tocca a ${who}</span>` : '';
+      const badge = takes ? `<span class="sc-badge">${mv.sweep ? 'Scopa!' : 'prende'}</span>` : '';
       return `<div class="sc-posto p-${where} ${turn ? 'turno' : ''} ${takes ? 'prende' : ''}">
         <span class="sc-nome">${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${label}
         ${mine ? '' : `<span class="sc-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}

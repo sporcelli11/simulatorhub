@@ -6,6 +6,7 @@
 // Tocchi: data-play="<figura>" sceglie una propria carta da vendere; data-act="offri:6", "lotto:2",
 // "vendi:<figura>:<prezzo>", "togli:<figura>", "compra:<figura>", "aggiudica", "ritira", "estrai", "scopri".
 import { esc } from '../../apps/hub/src/cards.js';
+import { momento, azioni, aNome } from '../../apps/hub/src/frasi.js';
 import { figura, nomeFigura } from './figure.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
@@ -94,7 +95,7 @@ export default {
         <div class="mr-monte"><span class="mr-etichetta">Montepremi</span><b>${v.pot}</b><span>${v.pot === 1 ? 'moneta' : 'monete'}</span></div>
         <div class="mr-premi" aria-label="Carte premio">${prizesHTML(st)}</div>
       </div>
-      <div class="mr-centro" aria-live="polite">${centre(st)}</div>
+      <div class="mr-centro">${centre(st)}</div>
       ${sale}
       <div class="mr-giocatori">${Array.from({ length: v.seats }, (_, i) => seat(i)).join('')}</div>
       <p class="mr-nota">${NOTE}${v.unsold.length ? ` Fuori dal gioco, di nessuno: ${names(v.unsold)}.` : ''}</p>
@@ -104,11 +105,12 @@ export default {
   /** sel: la propria carta scelta per metterla in vendita. */
   hand(st, sel){
     const v = st.view, seat = st.me?.seat;
-    if (seat == null) return '<p class="mano-avviso" role="status">Guardi la partita.</p>';
+    if (seat == null) return momento('Guardi la partita.');
     const legal = st.legal || [];
     const can = (type) => legal.some((a) => a.type === type);
     const boss = seat === v.mercante, bossName = who(st, v.mercante);
     let hint = '', buttons = '', go = false;
+    const btns = [];   // i comandi del mercante, nella barra delle azioni
 
     if (v.phase === 'asta' && !v.lot){
       const lots = legal.filter((a) => a.type === 'lotto');
@@ -126,19 +128,19 @@ export default {
         go = true;
         buttons = `<div class="mr-pulsanti" role="group" aria-label="Fai un’offerta">${bids.map((a) => `<button class="btn mr-btn mr-btn-offri" type="button" data-act="offri:${a.amount}"><b>+${a.amount - v.lot.bid}</b><small>offri ${a.amount}</small></button>`).join('')}</div>`;
       } else if (v.lot.by !== seat) hint += ' Non hai abbastanza monete per offrire di più.';
-      if (can('aggiudica')){ go = true; buttons += `<button class="btn grande mr-btn-mercante" type="button" data-act="aggiudica">Aggiudica a ${who(st, v.lot.by)} per ${v.lot.bid}</button>`; }
-      else if (can('ritira')) buttons += '<button class="btn chiaro mr-btn-mercante" type="button" data-act="ritira">Nessuno la vuole: ritira</button>';
+      if (can('aggiudica')){ go = true; btns.push(`<button class="btn mr-btn-mercante" type="button" data-act="aggiudica">Aggiudica ${esc(aNome(nameOf(st, v.lot.by)))} per ${v.lot.bid}</button>`); }
+      else if (can('ritira')) btns.push('<button class="btn chiaro mr-btn-mercante" type="button" data-act="ritira">Nessuno la vuole: ritira</button>');
       else if (!boss) hint += ` Chiude il mercante ${bossName}.`;
     } else if (v.phase === 'estrazione'){
       const card = v.drawn[v.drawn.length - 1];
       const lostNow = card && v.lost[seat].includes(card);
       hint = lostNow ? `È uscita ${nomeFigura(card)}: l’avevi tu, è persa.` : card ? `È uscita ${nomeFigura(card)}.` : 'Asta finita: ora si estraggono le carte che perdono.';
-      if (can('estrai')){ go = true; buttons = `<button class="btn grande mr-btn-mercante" type="button" data-act="estrai">${card ? 'Estrai la prossima' : 'Estrai la prima carta'}</button><p class="mr-piccolo">${cardsText(v.left)} ancora da estrarre</p>`; }
+      if (can('estrai')){ go = true; btns.push(`<button class="btn mr-btn-mercante" type="button" data-act="estrai">${card ? 'Estrai la prossima' : 'Estrai la prima carta'}</button>`); buttons = `<p class="mr-piccolo">${cardsText(v.left)} ancora da estrarre</p>`; }
       else hint += ` Estrae il mercante ${bossName}.`;
     } else if (v.phase === 'premi'){
       const index = v.prizes.findIndex((p) => !p.open);
       hint = v.hands[seat].length ? 'Le tue carte rimaste vincono un premio!' : 'Non hai carte rimaste: guarda chi incassa i premi.';
-      if (can('scopri')){ go = true; buttons = `<button class="btn grande mr-btn-mercante" type="button" data-act="scopri">Scopri il ${prizeName(v, index)}</button>`; }
+      if (can('scopri')){ go = true; btns.push(`<button class="btn mr-btn-mercante" type="button" data-act="scopri">Scopri il ${prizeName(v, index)}</button>`); }
       else hint += ` Scopre i premi il mercante ${bossName}.`;
     }
 
@@ -172,9 +174,9 @@ export default {
     const gone = v.lost[seat].map((c) => `<div class="mr-mia mr-persa" aria-label="${nomeFigura(c)}: persa">${figHTML(c)}</div>`).join('');
     const won = v.prizes.filter((p) => p.open && p.seat === seat).map((p) => `<div class="mr-mia mr-vinta" aria-label="${nomeFigura(p.card)}: premio">${figHTML(p.card)}<span class="mr-cartellino">+${p.amount}</span></div>`).join('');
     const grid = live || gone || won ? `<div class="mr-mie">${won}${live}${gone}</div>` : '<p class="mr-piccolo">Non hai carte. Puoi comprarne all’asta o dagli altri giocatori.</p>';
-    return `<p class="mano-avviso ${go ? 'tocca' : ''}" role="status">${hint}</p>${buttons}
-      <p class="mr-mie-monete">Hai <b>${coinsText(v.chips[seat])}</b> · ${cardsText(v.hands[seat].length)} in gioco${boss ? ' · sei il mercante' : ''}</p>
-      ${sell}${market}${grid}<p class="mr-piccolo">${NOTE}</p>`;
+    return `${momento(hint, { turno: go })}${buttons}
+      <div class="mano-scorre"><p class="mr-mie-monete">Hai <b>${coinsText(v.chips[seat])}</b> · ${cardsText(v.hands[seat].length)} in gioco${boss ? ' · sei il mercante' : ''}</p>
+      ${sell}${market}${grid}<p class="mr-piccolo">${NOTE}</p></div>${azioni(btns)}`;
   },
 
   /** Tocco su una propria carta: la sceglie (o la lascia) per la vendita. Non manda mosse. */

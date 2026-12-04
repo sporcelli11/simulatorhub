@@ -8,6 +8,13 @@ const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 
 export default {
+  /** Il momento della TV (tv.js): chi prende la mano, poi di chi è il turno. */
+  moment(st){
+    const v = st.view;
+    if (v.showWinner != null) return `Prende ${esc(nameOf(st, v.showWinner))}`;
+    return v.turn != null ? tocca(st, v.turn) : '';
+  },
+
   /** Fotogrammi da mostrare passando da uno stato al successivo: la mano completa resta visibile un attimo. */
   frames(prev, next){
     const lt = next.view?.lastTrick;
@@ -28,7 +35,7 @@ export default {
         <span class="bt-nome">${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${team}
         ${mine ? '' : `<span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
         <span class="bt-prese">${v.wonCounts[v.teams[seat]]} carte prese</span>
-        ${won ? '<span class="bt-badge">prende</span>' : turn ? '<span class="bt-badge">tocca a lei</span>'.replace('a lei', mine ? 'a te' : `a ${esc(nameOf(st, seat))}`) : ''}
+        ${won ? '<span class="bt-badge">prende</span>' : ''}
       </div>`;
     }).join('');
     const played = v.trick.map((t) => `<div class="bt-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}</div>`).join('');

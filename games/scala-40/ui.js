@@ -58,11 +58,11 @@ function lastText(st){
   return '';
 }
 
-function moment(st){
+/** Che cosa è successo, scritto sul tavolo accanto al pozzo (non è il momento: quello è nel cassetto e sulla TV). */
+function tableText(st){
   const v = st.view, s = v.summary;
-  if (v.phase === 'pesca') return `${lastText(st)} Tocca a ${esc(nameOf(st, v.turn))}: pesca.`.trim();
-  if (v.phase === 'gioca') return `${lastText(st)}`.trim() || `Tocca a ${esc(nameOf(st, v.turn))}.`;
-  if (!s) return 'Partita finita';
+  if (v.phase === 'pesca' || v.phase === 'gioca') return lastText(st);
+  if (!s) return '';
   let text = s.closer != null ? `${esc(nameOf(st, s.closer))} ha chiuso${s.inMano ? ' in mano: punti doppi' : ''}!` : 'Tallone e pozzo finiti: nessuno ha chiuso, ognuno paga le carte che ha.';
   if (s.out.length) text += ` ${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}.`;
   if (s.final && s.winners) text += s.winners.length > 1 ? ` Vincono ${names(st, s.winners)}.` : ` Vince ${names(st, s.winners)}.`;
@@ -113,6 +113,15 @@ function players(st){
 }
 
 export default {
+  /** Il momento della TV (tv.js): di chi è il turno e che cosa deve fare; il riepilogo della mano. */
+  moment(st){
+    const v = st.view;
+    if (v.phase === 'pesca') return `${tocca(st, v.turn)} <small>pesca</small>`;
+    if (v.phase === 'gioca') return tocca(st, v.turn);
+    if (v.phase === 'riepilogo') return `Fine della mano <small>${daLeCarte(st)}</small>`;
+    return '';
+  },
+
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
 
   table(st, sel){
@@ -137,7 +146,7 @@ export default {
             <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span>tallone · ${v.talloneCount}</span></div>
             <div class="s4-mazzo s4-pozzo">${pozzo}<span>pozzo</span></div>
           </div>
-          <p class="s4-momento" aria-live="polite">${moment(st)}</p>
+          ${tableText(st) ? `<p class="s4-ultima">${tableText(st)}</p>` : ''}
           <p class="s4-regola">${limit}</p>
         </div>
       </div>

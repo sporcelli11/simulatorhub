@@ -3,6 +3,7 @@
 // lontano), le vite, chi tocca, i re mostrati, la scoperta finale. hand(): la propria carta e due pulsanti grandi.
 // Le vite sono segnalini senza alcun valore. Valori di data-act: tengo, scambio, mazzo, avanti. Nessuna selezione.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { momento, tocca, daLeCarte, azioni } from '../../apps/hub/src/frasi.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -34,14 +35,18 @@ function lastText(st){
   return '';
 }
 
+/** Il momento della TV (tv.js): di chi è il turno; a fine mano chi ridà le carte. */
 function moment(st){
   const v = st.view;
-  if (v.phase === 'giro'){
-    const t = v.turn === v.dealer ? `Tocca al mazziere, ${esc(nameOf(st, v.turn))}: tiene o cambia con il mazzo.` : `Tocca a ${esc(nameOf(st, v.turn))}: tiene o scambia.`;
-    return `${lastText(st)} ${t}`.trim();
-  }
-  const s = v.summary;
-  if (!s) return 'Partita finita';
+  if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>${v.turn === v.dealer ? 'il mazziere tiene o cambia con il mazzo' : 'tiene o scambia'}</small>`;
+  if (!v.summary) return '';
+  return v.summary.final ? 'Fine della partita' : `Fine della mano <small>${daLeCarte(st)}</small>`;
+}
+
+/** A fine mano, sul tavolo: chi ha la carta più bassa e perde le vite, chi esce, chi vince. */
+function summaryText(st){
+  const v = st.view, s = v.summary;
+  if (!s) return '';
   if (s.replay) return 'Sono tutti all’ultima vita e pari: la mano non conta, si rigioca.';
   let text = `${lastText(st) && st.view.last?.type !== 'tiene' ? `${lastText(st)} ` : ''}La più bassa è ${RANK[s.low]}: ${s.losers.length === 1 ? 'perde una vita' : 'perdono una vita'} ${names(st, s.losers)}.`;
   if (s.out.length && !s.together) text += ` ${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}.`;
@@ -61,12 +66,14 @@ function badge(st, seat){
     return p.out ? 'fuori' : (s.winners || []).includes(seat) ? 'vince!' : 'salvo';
   }
   if (p.out) return 'fuori';
-  if (v.turn === seat) return seat === v.dealer ? 'tocca al mazziere' : 'tocca a lui';
+  if (v.turn === seat) return 'sceglie';
   if (p.shown) return 'cucù!';
   return { tiene: 'tiene', scambia: 'ha scambiato', bloccato: 'ha chiesto: cucù', mazzo: 'ha cambiato con il mazzo', 'mazzo-re': 're nel mazzo: tiene' }[p.act] || '';
 }
 
 export default {
+  moment,
+
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
 
   table(st){
@@ -92,7 +99,7 @@ export default {
       <div class="cu-testa">
         <div class="cu-info">
           <p class="cu-mano">Mano ${v.hand} · mazziere ${esc(nameOf(st, v.dealer))}</p>
-          <p class="cu-momento" aria-live="polite">${moment(st)}</p>
+          ${v.phase === 'giro' && lastText(st) ? `<p class="cu-ultima">${lastText(st)}</p>` : s ? `<p class="cu-ultima">${summaryText(st)}</p>` : ''}
           <p class="cu-nota">La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. Vite: segnalini senza alcun valore.</p>
         </div>${cut}
       </div>
@@ -102,32 +109,34 @@ export default {
 
   hand(st){
     const v = st.view, seat = st.me?.seat;
-    if (seat == null) return '<p class="mano-avviso" role="status">Guardi la partita.</p>';
+    if (seat == null) return momento('Guardi la partita.');
     const p = v.players[seat], s = v.summary;
     const mine = `<div class="cu-mia">${v.card ? cardHTML(v.card) : p.in ? backHTML() : ''}</div>`;
     const life = `<p class="cu-mie-vite">${dots(p.lives, v.maxLives)} <span>Hai <b>${livesText(p.lives)}</b></span></p>`;
-    let hint = '', buttons = '', go = false;
+    let hint = '', spiega = '', go = false;
+    const btns = [];
     if (v.phase === 'giro'){
       if (!p.in) hint = 'Sei fuori: guardi la partita fino alla fine.';
       else if (can(st, 'tengo')){
         go = true;
         const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
         if (seat === v.dealer){
-          hint = 'Tocca a te, mazziere: tieni la carta o la cambi con una del mazzo?';
-          buttons = `<div class="cu-azioni"><button class="btn grande" type="button" data-act="tengo">Tengo</button>${can(st, 'mazzo') ? '<button class="btn grande chiaro" type="button" data-act="mazzo">Cambio con il mazzo</button>' : ''}</div>
-            <p class="cu-spiega">Se dal mazzo esce un re, tieni la tua carta.</p>`;
+          hint = 'Tocca a te <small>Sei il mazziere: tieni la carta o la cambi con una del mazzo?</small>';
+          btns.push('<button class="btn" type="button" data-act="tengo">Tengo</button>');
+          if (can(st, 'mazzo')) btns.push('<button class="btn chiaro" type="button" data-act="mazzo">Cambio con il mazzo</button>');
+          spiega = `<p class="cu-spiega">Se dal mazzo esce un re, tieni la tua carta.</p>`;
         } else {
           const blocked = v.next != null && v.players[v.next].shown;
           hint = 'Tocca a te: tieni la carta o la scambi?';
-          buttons = `<div class="cu-azioni"><button class="btn grande" type="button" data-act="tengo">Tengo</button><button class="btn grande chiaro" type="button" data-act="scambio">Scambio con ${nextName}</button></div>
-            <p class="cu-spiega">${blocked ? `${nextName} ha già mostrato il re: lo scambio non passerebbe.` : `Se ${nextName} ha un re, dice «cucù» e tieni la tua.`}</p>`;
+          btns.push('<button class="btn" type="button" data-act="tengo">Tengo</button>', `<button class="btn chiaro" type="button" data-act="scambio">Scambio con ${nextName}</button>`);
+          spiega = `<p class="cu-spiega">${blocked ? `${nextName} ha già mostrato il re: lo scambio non passerebbe.` : `Se ${nextName} ha un re, dice «cucù» e tieni la tua.`}</p>`;
         }
       } else {
         const done = { tiene: 'Hai tenuto la tua carta.', scambia: 'Hai scambiato la carta.', bloccato: 'Cucù: hai tenuto la tua carta.', mazzo: 'Hai cambiato con il mazzo.', 'mazzo-re': 'Dal mazzo è uscito un re: tieni la tua.' }[p.act] || '';
-        const wait = v.turn === v.dealer ? `Tocca al mazziere, ${esc(nameOf(st, v.turn))}.` : `Tocca a ${esc(nameOf(st, v.turn))}.`;
+        const wait = `${tocca(st, v.turn)}${v.turn === v.dealer ? ', il mazziere' : ''}`;
         const asked = v.next === seat ? ' Può scambiare con te.' : '';
-        hint = v.blind ? `Sei il mazziere: guarderai la carta quando tocca a te. ${wait}` : `${done} ${wait}${asked}`.trim();
-        if (p.shown && !p.act) hint = `Hai mostrato il re: cucù! ${wait}`;
+        hint = v.blind ? `${wait} <small>Sei il mazziere: guarderai la carta quando tocca a te.</small>` : `${wait} <small>${`${done}${asked}`.trim()}</small>`;
+        if (p.shown && !p.act) hint = `${wait} <small>Hai mostrato il re: cucù!</small>`;
       }
     } else if (s){
       const d = s.delta[seat];
@@ -138,9 +147,10 @@ export default {
       else if (d > 0) hint = 'Il re di denari: guadagni una vita.';
       else if (!p.in) hint = 'Sei fuori: guardi la partita.';
       else hint = s.final && s.winners.includes(seat) ? 'Hai vinto!' : 'Sei salvo.';
-      if (can(st, 'avanti')){ go = true; buttons = `<button class="btn grande" type="button" data-act="avanti">${s.final ? 'Vedi la classifica' : 'Prossima mano'}</button>`; }
+      if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Vedi la classifica' : 'Prossima mano'}</button>`); }
+      else if (!s.final) hint += ` <small>${daLeCarte(st)}.</small>`;
     }
-    return `<p class="mano-avviso ${go ? 'tocca' : ''}" role="status">${hint}</p>${mine}${life}${buttons}`;
+    return `${momento(hint, { turno: go })}<div class="mano-scorre">${mine}${life}${spiega}</div>${azioni(btns)}`;
   },
 
   tap(){ return { sel: null }; },

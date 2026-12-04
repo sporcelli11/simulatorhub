@@ -6,7 +6,7 @@
 // valida di quella carta (prendere una carta, rubare un mazzetto, lasciarla in tavola).
 // sel: la carta scelta sul telefono (stringa, es. 'C7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome } from '../../apps/hub/src/frasi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -21,12 +21,19 @@ const face = (c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace('
 /** Testo e contenuto di un pulsante di scelta per una mossa. */
 function choiceOf(st, m){
   const pile = m.ruba != null ? st.view.piles[m.ruba] : null;
-  if (pile) return { label: `Ruba a ${esc(nameOf(st, m.ruba))} (${count(pile.count, 'carta', 'carte')})`, aria: `Ruba il mazzetto di ${esc(nameOf(st, m.ruba))}`, cards: [pile.top], kind: 'ruba' };
+  if (pile) return { label: `Ruba ${esc(aNome(nameOf(st, m.ruba)))} (${count(pile.count, 'carta', 'carte')})`, aria: `Ruba il mazzetto di ${esc(nameOf(st, m.ruba))}`, cards: [pile.top], kind: 'ruba' };
   if (m.take.length) return { label: 'Prendi', aria: `Prendi ${m.take.map(cardName).join(', ')}`, cards: m.take, kind: 'prendi' };
   return { label: 'Lasciala in tavola', aria: 'Lasciala in tavola', cards: [], kind: 'lascia' };
 }
 
 export default {
+  /** Il momento della TV (tv.js): la presa o il furto appena fatti, poi di chi è il turno. */
+  moment(st){
+    const v = st.view, mv = v.showMove;
+    if (mv) return mv.ruba != null ? `${esc(nameOf(st, mv.seat))} ruba il mazzetto di ${esc(nameOf(st, mv.ruba))}` : `Prende ${esc(nameOf(st, mv.seat))}`;
+    return v.turn != null ? tocca(st, v.turn) : '';
+  },
+
   /** Fotogrammi: dopo una presa o un furto si vede per un attimo che cosa è stato preso, poi le carte vanno al mazzetto. */
   frames(prev, next){
     const last = next.view?.last, before = prev?.view;
@@ -56,9 +63,8 @@ export default {
     const seats = Array.from({ length: n }, (_, seat) => {
       const mine = st.me?.seat === seat, pile = v.piles[seat];
       const turn = v.turn === seat, takes = mv?.seat === seat, robbed = mv?.ruba === seat;
-      const who = mine ? 'te' : esc(nameOf(st, seat));
       const badge = takes ? `<span class="rm-badge">${mv.ruba != null ? 'Ruba!' : 'prende'}</span>`
-        : robbed ? '<span class="rm-badge">derubato</span>' : turn ? `<span class="rm-badge">tocca a ${who}</span>` : '';
+        : robbed ? '<span class="rm-badge">derubato</span>' : '';
       const mark = robbed ? 'rm-rubato' : hint?.ruba === seat ? 'rm-scelta' : '';
       const top = pile.top ? cardHTML(pile.top, { extra: `rm-cima ${mark}` }) : '<span class="rm-vuoto" aria-hidden="true"></span>';
       const backs = mine ? '' : `<span class="rm-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
@@ -71,7 +77,7 @@ export default {
     let centre;
     if (v.summary){
       const rest = v.summary.rest;
-      centre = `<div class="rm-finito"><p class="rm-finito-titolo">Mazzo finito</p>${rest ? `<p>${rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${rest.cards.length} carte`} in tavola a ${esc(nameOf(st, rest.seat))}, che ha preso per ultimo.</p>` : ''}</div>`;
+      centre = `<div class="rm-finito"><p class="rm-finito-titolo">Mazzo finito</p>${rest ? `<p>${rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${rest.cards.length} carte`} in tavola ${esc(aNome(nameOf(st, rest.seat)))}, che ha preso per ultimo.</p>` : ''}</div>`;
     } else {
       const takeHint = hint?.take || [];
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'rm-presa' : ''} ${takeHint.includes(c) ? 'rm-scelta' : ''} ${!mv && v.last?.card === c ? 'rm-ultima' : ''}` })).join('');
@@ -131,6 +137,6 @@ export default {
     else title = 'Hai perso';
     const rest = st.view.summary?.rest;
     return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li><span>${esc(x.name)}${x.seat === mine ? ' (tu)' : ''}</span><b>${count(x.c, 'carta', 'carte')}</b></li>`).join('')}</ol>
-      ${rest ? `<p class="rm-nota">${rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${rest.cards.length} carte`} in tavola a ${esc(nameOf(st, rest.seat))}, che ha preso per ultimo.</p>` : ''}`;
+      ${rest ? `<p class="rm-nota">${rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${rest.cards.length} carte`} in tavola ${esc(aNome(nameOf(st, rest.seat)))}, che ha preso per ultimo.</p>` : ''}`;
   },
 };

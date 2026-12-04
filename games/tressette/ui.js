@@ -8,7 +8,7 @@
 // Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
 // Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
 
@@ -72,6 +72,14 @@ function summaryHTML(st, { title = true } = {}){
 }
 
 export default {
+  /** Il momento della TV (tv.js): chi prende la mano, di chi è il turno, la fine della smazzata. */
+  moment(st){
+    const v = st.view;
+    if (v.showWinner != null) return `Prende ${esc(nameOf(st, v.showWinner))}`;
+    if (v.phase === 'smazzata') return `Fine della smazzata <small>${daLeCarte(st)}</small>`;
+    return v.turn != null ? tocca(st, v.turn) : '';
+  },
+
   /** Fotogrammi tra uno stato e il successivo: la presa completa resta in tavola un attimo, poi va a chi l'ha fatta. */
   frames(prev, next){
     const v = next.view, lt = v?.lastTrick;
@@ -101,9 +109,8 @@ export default {
       const mine = st.me?.seat === seat;
       const team = v.teams[seat];
       const turn = v.turn === seat, wins = v.showWinner === seat;
-      const who = mine ? 'te' : esc(nameOf(st, seat));
       const label = n === 4 ? `<span class="ts-squadra sq-${team}">${TEAM[team]}</span>` : '';
-      const badge = wins ? '<span class="ts-badge">prende</span>' : turn ? `<span class="ts-badge">tocca a ${who}</span>` : '';
+      const badge = wins ? '<span class="ts-badge">prende</span>' : '';
       const acc = v.accuse.filter((a) => a.seat === seat).map((a) => `<span class="ts-accusa">${esc(accusaText(a))} <b>+${a.points}</b></span>`).join('');
       const drawn = (v.draws || []).find((d) => d.seat === seat);
       const showDrawn = drawn && !inHand.has(drawn.card) && !onTable.has(drawn.card);

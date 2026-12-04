@@ -75,7 +75,9 @@ class Tavolo {
     g.timer = setTimeout(() => {
       if (this.fermo || g.fermo || g.st?.table.phase !== 'partita' || !g.st.legal?.length) return;
       const legal = g.st.legal;
-      const m = this.scegli?.(g.st, legal, this.rnd) || legal[Math.floor(this.rnd() * legal.length)];
+      // «Chiudi la partita» (Sette e mezzo) chiude per tutti: a caso non si sceglie, se c'è altro da fare
+      const pool = legal.some((a) => a.type !== 'chiudi') ? legal.filter((a) => a.type !== 'chiudi') : legal;
+      const m = this.scegli?.(g.st, legal, this.rnd) || pool[Math.floor(this.rnd() * pool.length)];
       this.mosse++; g.send({ t: 'mossa', action: m });
     }, this.ritardo);
   }

@@ -90,9 +90,7 @@
 .gioco-mercante-in-rete .tv-fine .fine-titolo { font-size: 2.2em; }
 .gioco-mercante-in-rete .tv-fine .fine-punti { font-size: 1em; }
 
-/* ---- telefono: tavolo in piccolo; la pagina scorre (molte carte, molti giocatori) ---- */
-.tel.gioco-mercante-in-rete { overflow: auto; height: auto; min-height: 100vh; }
-.tel.gioco-mercante-in-rete .tel-tavolo { flex: none; }
+/* ---- telefono: tavolo in piccolo, scorre dentro di sé (molte carte, molti giocatori) ---- */
 .tel-tavolo .mr { font-size: .8rem; height: auto; gap: 6px; }
 .tel-tavolo .mr-premio { --fw: 30px; padding: 3px 5px; }
 .tel-tavolo .mr-piccola { --fw: 30px; }

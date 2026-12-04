@@ -3,6 +3,7 @@
 // il banco). hand(): la carta coperta, il totale e i pulsanti, solo sul telefono. Monete virtuali senza alcun valore; con la posta
 // fissa (l'unica che si può scegliere) nei testi non compare mai la parola «puntata».
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { momento, tocca, azioni, aNome } from '../../apps/hub/src/frasi.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -23,16 +24,19 @@ const signed = (n) => (n > 0 ? `+${n}` : String(n));
 const cardsHTML = (p) => p.cards.map((c) => (c ? cardHTML(c) : backHTML())).join('');
 const colsFor = (n) => (n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6);
 
+/** Il momento della TV (tv.js), e sul telefono di chi non siede: una frase su che cosa succede al tavolo. */
 function moment(st){
   const v = st.view;
-  if (v.phase === 'puntate') return `Si punta. ${v.waiting.length === 1 ? 'Manca' : 'Mancano'}: ${names(st, v.waiting)}`;
-  if (v.phase === 'giro') return `Tocca a ${esc(nameOf(st, v.turn))}`;
-  if (v.phase === 'banco') return `Gioca il banco: ${esc(nameOf(st, v.banco))}`;
-  if (v.phase === 'riepilogo') return v.summary.passa != null ? `Mano finita. Il banco passa a ${esc(nameOf(st, v.summary.passa))}` : 'Mano finita';
+  if (v.phase === 'puntate') return `Si punta <small>${v.waiting.length === 1 ? 'Manca' : 'Mancano'}: ${names(st, v.waiting)}</small>`;
+  if (v.phase === 'giro') return tocca(st, v.turn);
+  if (v.phase === 'banco') return `${tocca(st, v.banco)} <small>il banco</small>`;
+  if (v.phase === 'riepilogo') return v.summary.passa != null ? `Mano finita <small>Il banco passa ${esc(aNome(nameOf(st, v.summary.passa)))}</small>` : 'Mano finita';
   return 'Partita finita';
 }
 
 export default {
+  moment,
+
   /** Se il banco è il computer, il riepilogo della mano resta visibile qualche secondo prima della mano nuova. */
   frames(prev, next){
     const pv = prev?.view, nv = next.view;
@@ -74,7 +78,6 @@ export default {
         </div>
         <div class="sm-info">
           <p class="sm-mano">${hands}</p>
-          <p class="sm-momento" aria-live="polite">${moment(st)}</p>
           <p class="sm-nota">${free ? '' : 'Ogni mano vale 1 moneta. '}Monete virtuali, senza alcun valore.</p>
         </div>
       </div>
@@ -84,30 +87,33 @@ export default {
 
   hand(st){
     const v = st.view, seat = st.me?.seat;
-    if (seat == null) return '<p class="mano-avviso" role="status">Guardi la partita.</p>';
+    if (seat == null) return momento('Guardi la partita.');
     const p = v.players[seat], banco = seat === v.banco, free = v.posta === 'libera';
     const can = (type) => st.legal.some((a) => a.type === type);
     const chips = `<p class="sm-mie-monete">Hai <b>${chipsText(v.chips[seat])}</b>${free && v.bets[seat] != null ? ` · puntata <b>${v.bets[seat]}</b>` : ''}${banco ? ' · tieni il banco' : ''}</p>`;
-    if (!p.in) return `<p class="mano-avviso" role="status">Hai finito le monete: guardi il resto della partita.</p>${chips}`;
+    if (!p.in) return `${momento('Hai finito le monete: guardi il resto della partita.')}${chips}`;
 
     const cards = p.cards.map((c, i) => `<div class="sm-mia ${i === 0 ? 'sm-coperta' : ''}">${c ? cardHTML(c) : backHTML()}<span>${i === 0 ? (c ? 'coperta: la vedi solo tu' : 'coperta') : 'scoperta'}</span></div>`).join('');
     const total = p.total != null ? `<p class="sm-totale">Hai <b>${pointsText(p.total)}</b>${p.reale ? ' · sette e mezzo reale' : ''}</p>` : '<p class="sm-totale">Si punta prima di vedere la carta</p>';
-    let hint = '', buttons = '', go = false;
+    let hint = '', extra = '', go = false;
+    const btns = [];
 
     if (v.phase === 'puntate'){
       const bets = st.legal.filter((a) => a.type === 'punta');
       if (bets.length){
         go = true; hint = 'Quante monete punti?';
-        buttons = `<div class="sm-puntate" role="group" aria-label="Scegli la puntata">${bets.map((a) => `<button class="btn sm-btn-punta" type="button" data-act="punta:${a.amount}">${a.amount}</button>`).join('')}</div>`;
+        extra = `<div class="sm-puntate" role="group" aria-label="Scegli la puntata">${bets.map((a) => `<button class="btn sm-btn-punta" type="button" data-act="punta:${a.amount}">${a.amount}</button>`).join('')}</div>`;
       } else hint = `${banco ? 'Tieni il banco: aspetta le puntate.' : 'Hai puntato: aspetta gli altri.'} ${v.waiting.length === 1 ? 'Manca' : 'Mancano'}: ${names(st, v.waiting)}`;
     } else if (v.phase === 'giro' || v.phase === 'banco'){
       if (can('sto')){
-        go = true; hint = banco ? 'Tocca a te, banco: carta o stai?' : 'Tocca a te: carta o stai?';
-        buttons = `<div class="sm-azioni">${can('carta') ? '<button class="btn grande sm-btn-carta" type="button" data-act="carta">Carta</button>' : ''}<button class="btn grande chiaro sm-btn-sto" type="button" data-act="sto">Sto</button></div>${can('carta') ? '' : '<p class="sm-nota">Il mazzo è finito: non si può chiedere carta.</p>'}`;
+        go = true; hint = banco ? 'Tocca a te <small>Sei il banco: carta o stai?</small>' : 'Tocca a te: carta o stai?';
+        if (can('carta')) btns.push('<button class="btn sm-btn-carta" type="button" data-act="carta">Carta</button>');
+        btns.push('<button class="btn chiaro sm-btn-sto" type="button" data-act="sto">Sto</button>');
+        if (!can('carta')) extra = '<p class="sm-nota">Il mazzo è finito: non si può chiedere carta.</p>';
       } else if (p.state === 'sballato') hint = `Hai sballato: ${free ? 'la puntata' : 'la tua moneta'} va al banco. Aspetta la fine della mano.`;
       else if (p.state === 'settemezzo') hint = 'Sette e mezzo! Aspetta il banco.';
-      else if (p.state === 'sta') hint = `Stai. ${v.phase === 'banco' ? 'Ora gioca il banco.' : `Tocca a ${esc(nameOf(st, v.turn))}.`}`;
-      else hint = v.phase === 'banco' ? 'Gioca il banco.' : `Tocca a ${esc(nameOf(st, v.turn))}. Poi ${banco ? 'giochi tu per ultimo' : 'arriva il tuo turno'}.`;
+      else if (p.state === 'sta') hint = v.phase === 'banco' ? 'Stai <small>Ora gioca il banco.</small>' : `${tocca(st, v.turn)} <small>Tu stai.</small>`;
+      else hint = v.phase === 'banco' ? 'Gioca il banco' : `${tocca(st, v.turn)} <small>Poi ${banco ? 'giochi tu per ultimo' : 'arriva il tuo turno'}.</small>`;
     } else if (v.phase === 'riepilogo'){
       const d = v.summary.deltas[seat], out = v.summary.esiti[seat];
       hint = banco ? (d > 0 ? `Il banco prende ${chipsText(d)}.` : d < 0 ? `Il banco paga ${chipsText(-d)}.` : 'Il banco fa pari.')
@@ -116,12 +122,12 @@ export default {
         : out === 'pari' ? `Pari con il banco: tieni ${free ? 'la puntata' : 'la tua moneta'}.`
         : out === 'sballato' ? `Hai sballato: perdi ${chipsText(-d)}.` : `Vince il banco: perdi ${chipsText(-d)}.`;
       if (v.summary.saltato) hint += ' Il banco ha finito le monete.';
-      if (can('avanti')){ go = true; buttons = `<button class="btn grande" type="button" data-act="avanti">${v.last ? 'Vedi la classifica' : 'Dai la prossima mano'}</button>`; }
-      else hint += ` ${esc(nameOf(st, v.banco))} dà la prossima mano.`;
-      if (can('chiudi') && !v.last) buttons += '<button class="btn chiaro sm-btn-chiudi" type="button" data-act="chiudi">Chiudi la partita</button>';
+      if (can('avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${v.last ? 'Vedi la classifica' : 'Dai la prossima mano'}</button>`); }
+      else hint += ` <small>${esc(nameOf(st, v.banco))} dà la prossima mano.</small>`;
+      if (can('chiudi') && !v.last) btns.push('<button class="btn chiaro sm-btn-chiudi" type="button" data-act="chiudi">Chiudi la partita</button>');
     }
-    return `<p class="mano-avviso ${go ? 'tocca' : ''}" role="status">${hint}</p>
-      <div class="sm-mie">${cards}</div>${total}${buttons}${chips}`;
+    return `${momento(hint, { turno: go })}
+      <div class="mano-scorre"><div class="sm-mie">${cards}</div>${total}${chips}${extra}</div>${azioni(btns)}`;
   },
 
   tap(){ return { sel: null }; },

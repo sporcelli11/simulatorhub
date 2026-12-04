@@ -55,7 +55,9 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   «Ti siedi alla prossima partita, quando il capotavola ridà le carte.».
 - **Verifiche**: `npm test` verde (472, +11 prove «senza posto», una per gioco); `hub-partita.mjs B-1` 231 controlli
   verdi su 11 giochi × 3 schermi × capotavola/ospite (pulsanti del piede nello schermo, tabella raggiunta scorrendo il
-  pannello e non la pagina, `scrollWidth === innerWidth`); `.tv-fine` con `z-index` ≥ 30 in tutti i giochi.
+  pannello e non la pagina, `scrollWidth === innerWidth`). **Correzione (scritta in B6)**: qui c'era anche «`.tv-fine` con
+  `z-index` ≥ 30 in tutti i giochi», ma quel controllo sta sotto B-7 e in B2 non era stato eseguito: in B6 risulta
+  rosso (`z-index` assente). Si sistema in B7.
 - **Non verificato**: il caso «senza posto» nel browser con il server di PL-C (qui solo nelle prove in node).
 
 ### B3 · Burraco e Scala 40: la mano resta nello schermo
@@ -114,6 +116,46 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   e si riabbassa): 13 controlli verdi. Schermata guardata: `partita-tressette-ferma.png`.
 - **Non verificato**: `view.vincolo` vero (arriva con C8 di PL-C: oggi si vede sempre la riserva); il tocco unico su
   un telefono vero (DA VERIFICARE SU IPHONE).
+
+### B6 · un solo momento in tutti gli 11 giochi, anche sulla TV
+
+- **File**: `apps/hub/src/tv.js`, `apps/hub/src/tv.css` (momento della TV), `games/*/ui.js` (tutti e 11),
+  `games/{burraco,scala-40,sette-e-mezzo,cucu,mercante-in-rete}/style.css`, `test/hub/partita.test.mjs` (+11 prove),
+  `test/games/mercante-in-rete.test.mjs` (una riga, vedi sotto), `tools/e2e/hub-partita.mjs` (a caso non si sceglie
+  «Chiudi la partita», che chiude per tutti).
+- **Che cosa**:
+  - **telefono**: in ogni gioco il cassetto ha un solo `.momento` (`aria-live="polite"`), e il telefono non ha altre
+    zone `aria-live` né `role="status"`. Spariscono `.mano-avviso` e i momenti dentro il tavolo (`bu-momento`,
+    `s4-momento`, `sm-momento`, `cu-momento`; `aria-live` tolto da `mr-centro` e `tb-ultimo`). Il turno degli altri si
+    scrive con `tocca()` («Tocca ad Anna», «Tocca a Bruno»), le spiegazioni vanno sotto, piccole (`<small>`);
+  - **niente «tocca a …» nei posti**: tolti i distintivi di Briscola, Scopa, Scopone, Rubamazzo, Tressette e Cucù («tocca
+    a lui» diventa «sceglie»); il posto di turno resta evidenziato dalla sua classe, la frase è nel momento;
+  - **TV**: `tv.js` scrive in basso al centro, fuori dal tavolo, il momento di `ui.moment(st)` (nuovo, facoltativo):
+    «Tocca ad Anna · pesca», «Prende Bruno», «Scopa di Carla!», «Fine della smazzata · Le carte le dà Anna». È l'unica
+    zona `aria-live` della TV. Mercante e Tombola non hanno `moment()`: il centro del loro tavolo è già il momento;
+  - **ultima mossa**: in Burraco, Scala 40 e Cucù la frase «Anna ha scartato il 7♥» resta sul tavolo, senza
+    `aria-live` (`bu-ultima`, `s4-ultima`, `cu-ultima`; a fine mano del Cucù chi perde la vita);
+  - **d eufonica** anche fuori dal momento: «Ruba ad Anna», «Aggiudica ad Anna per 5», «in tavola ad Anna», «Il banco
+    passa ad Anna»; Tombola: «È uscito l’8», «Ambo con l’11»;
+  - **barra delle azioni** anche in Sette e mezzo («Carta», «Sto»; «Dai la prossima mano», «Chiudi la partita»), Cucù
+    («Tengo», «Scambio con…», «Cambio con il mazzo», «Prossima mano»), Tombola («Estrai un numero») e Mercante (i
+    comandi del mercante); il resto del cassetto scorre (`.mano-scorre`) e la barra resta in vista. Sette e mezzo: carte
+    della mano più piccole (`max(56px, min(18vw, 76px, 11vh))`, la coperta `max(64px, min(26vw, 104px, 15vh))`).
+    Mercante: tolta la regola che faceva scorrere la pagina intera (`.tel.gioco-mercante-in-rete { height: auto }`):
+    ora vale il guscio, tavolo e cassetto scorrono dentro di sé.
+- **Prova di PL-C cambiata**: `test/games/mercante-in-rete.test.mjs:514` confrontava `ui.hand` di chi non siede con
+  `<p class="mano-avviso" role="status">…`; ora è il momento comune. (Il guscio non chiama `ui.hand` per chi non siede:
+  la riga resta per il contratto del gioco.)
+- **Verifiche**: `npm test` verde (+11 prove «un solo momento…»: per ogni gioco, ogni 3 mosse fino alla fine, sui posti
+  0 e 1: un `.momento`, una sola `aria-live`, niente «a lui», «a lei», «a» davanti a vocale, niente «tocca a» nei
+  posti; sulla TV al massimo una `aria-live`). `hub-partita.mjs B-5 B-6` 114 + 48 controlli verdi (Briscola per 10
+  turni: un solo momento, fermo entro 4 px, sempre «Tocca a te»; un momento in ogni gioco a 360 e 412 px; barra con al
+  massimo 2 pulsanti). Schermate guardate: Briscola TV (momento in basso al centro), Sette e mezzo, Cucù e Mercante sul
+  telefono (barra delle azioni in vista).
+- **Non verificato**: lettore di schermo vero (TalkBack, VoiceOver: DA VERIFICARE SU IPHONE) sull'annuncio del momento.
+- **Visto e lasciato ai passi dopo**: testi del tavolo del telefono sotto i 13 px in Sette e mezzo, Cucù, Mercante,
+  Scala 40 e Burraco (B9, B13); TV sotto i 24 px e `.tv-fine` senza `z-index` (B7); stato del banco «· 6» con il
+  punto davanti (Sette e mezzo, B13).
 
 ## Scelte da segnalare
 

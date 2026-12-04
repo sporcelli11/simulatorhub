@@ -38,7 +38,7 @@
 .s4-mazzi { --cw: calc(var(--s4-w) * .78); display: flex; justify-content: center; gap: 14px; }
 .s4-mazzo { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .85em; font-weight: 700; }
 .s4-vuoto { display: block; width: var(--cw); height: calc(var(--cw) * 1.6); border: 2px dashed rgba(253,253,251,.3); border-radius: calc(var(--cw) * .12); }
-.s4-momento { font: 750 1.15em/1.25 var(--titoli); color: var(--denari); margin: 0; }
+.s4-ultima { font: var(--peso-forte) 1em/1.3 var(--font-testi); color: var(--testo-2); margin: 0; }
 .s4-regola { font-size: .85em; opacity: .85; margin: 0; }
 
 /* fine della mano */
@@ -57,7 +57,7 @@
 
 /* ---- TV ---- */
 .tv-tavolo .s4 { gap: 1.6vh; }
-.tv-tavolo .s4-momento { font-size: 1.45em; }
+.tv-tavolo .s4-ultima { font-size: 1.1em; }
 .tv-tavolo .s4-calate { overflow: hidden; }
 
 /* ---- telefono: il tavolo in piccolo ---- */
@@ -69,7 +69,7 @@
 .tel-tavolo .s4-lato { order: -1; width: auto; flex-direction: row; align-items: center; text-align: left; gap: 10px; }
 .tel-tavolo .s4-mazzi { --cw: calc(var(--s4-w) * .5); gap: 6px; }
 .tel-tavolo .s4-mazzo { flex-direction: row; gap: 4px; }
-.tel-tavolo .s4-momento { font-size: 1.05em; }
+.tel-tavolo .s4-ultima { font-size: var(--fs-2); }
 .tel-tavolo .s4-giochi { --cw: calc(var(--s4-w) * .44); gap: 4px 10px; }
 .tel-tavolo .s4-di { width: 4.6em; padding-top: 1em; }
 .tel-tavolo .s4-resto .carta.mini-faccia { --cw: 22px; }

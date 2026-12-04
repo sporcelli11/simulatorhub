@@ -43,7 +43,30 @@ for (const id of Object.keys(SEATS)){
     assert.match(html, /<header class="tel-barra">\s*<button class="tel-menu" type="button" data-act="menu-tavolo"/);
     assert.match(html, /<section class="tel-tavolo"/);
     assert.match(html, /<section class="tel-mano cassetto"/);
-    // B6, B10: momento unico e testi senza denaro (si aggiungono con quei passi)
+  });
+
+  test(`${id}: un solo momento con aria-live in ogni momento della partita, mai «a lui» né «a» davanti a vocale`, () => {
+    const seen = new Set();
+    play(id, { max: 4000, until: (mm, k) => {
+      if (k % 3) return false;
+      for (const seat of [0, 1]){
+        const st = stateFor(id, mm, seat, mm.status().over ? 'fine' : 'partita');
+        if (st.table.phase === 'fine') return true;
+        const html = phoneGameHTML({ code: 'ABCDE' }, st, UI[id], null);
+        assert.equal((html.match(/class="momento[ "]/g) || []).length, 1, `un .momento: ${html.match(/class="momento[^>]*>.{0,60}/g)}`);
+        assert.equal((html.match(/aria-live=/g) || []).length, 1, 'una sola zona aria-live sul telefono');
+        assert.doesNotMatch(html, /role="status"|mano-avviso/);
+        const testo = html.match(/class="momento[^"]*" aria-live="polite"><span>(.*?)<\/span><\/p>/s)?.[1].replace(/<[^>]+>/g, ' ') || '';
+        seen.add(testo.split(' ')[0]);
+        assert.doesNotMatch(testo, /a lui|a lei|\ba [AEIOUÈ]/, testo);
+        assert.doesNotMatch(html, /tocca a (lui|lei)|tocca al mazziere/i, 'niente «tocca a» nei posti');
+      }
+      const tv = tvScreen({ code: 'ABCDE' }, stateFor(id, mm, null, 'partita'), UI[id]).html;
+      assert.ok((tv.match(/aria-live=/g) || []).length <= 1, 'al massimo una zona aria-live sulla TV');
+      assert.doesNotMatch(tv, /\ba [AEIOUÈ]|a lui/);
+      return false;
+    } });
+    assert.ok(seen.size > 0);
   });
 
   test(`${id}: la fine ha il pannello che scorre e il piede con le due azioni giuste`, () => {
