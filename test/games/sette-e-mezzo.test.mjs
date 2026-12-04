@@ -504,11 +504,12 @@ function drawAll(m){
   playOut(m, (legal) => legal.find((a) => a.type === 'avanti') || legal[0], { each(mm){
     snap(mm);
     const st = stFor(mm, mm.status().turn ?? 0);
-    for (const a of st.legal) assert.deepEqual(ui.act(st, a.type === 'punta' ? `punta:${a.amount}` : a.type), a);
+    // «chiudi» chiede conferma (PL-B, B10): la prova è in test/hub/partita.test.mjs
+    for (const a of st.legal) if (a.type !== 'chiudi') assert.deepEqual(ui.act(st, a.type === 'punta' ? `punta:${a.amount}` : a.type), a);
   } });
   const all = html.join('\n');
   assert.ok(!/undefined|NaN|\[object/.test(all), 'testi incompleti');
-  assert.ok(!/denaro|soldi|euro|scommess|vincita|azzardo|getton/i.test(all), 'solo monete virtuali');
+  assert.ok(!/denaro|soldi|euro|scommess|vincita|azzardo|monet/i.test(all.replace(/<[^>]*>/g, ' ')), 'solo gettoni di gioco nel testo (PL-B, B10; le classi sono .sm-gettoni)');
   return all;
 }
 
@@ -522,7 +523,7 @@ test('sette e mezzo: interfaccia con la posta fissa: monete, nessuna puntata, pu
   const hidden = m.state().hands.map((h) => h.cards[0]);
   for (const c of hidden) assert.ok(!ui.table(stFor(m, null)).includes(`data-card="${c}"`), 'la TV non disegna carte coperte');
   assert.ok(ui.hand(stFor(m, 1)).includes(`data-card="${hidden[1]}"`), 'il telefono mostra la propria carta');
-  assert.match(ui.table(stFor(m, null)), /Monete virtuali, senza alcun valore/);
+  assert.match(ui.table(stFor(m, null)), /Gettoni di gioco, senza valore/);
   assert.deepEqual(ui.tap(), { sel: null });
   assert.equal(pointsText(0.5), 'mezzo'); assert.equal(pointsText(7.5), '7 e mezzo'); assert.equal(pointsText(4), '4');
   const all = drawAll(m);
@@ -530,17 +531,17 @@ test('sette e mezzo: interfaccia con la posta fissa: monete, nessuna puntata, pu
   assert.ok(!/punt(a|o|i|ate|ata|are|ato)\b/i.test(text), `con la posta fissa non si parla di puntate: ${text.match(/.{30}punt.{20}/i)}`);
   assert.ok(!/data-act="punta/.test(all), 'nessun pulsante di puntata');
   assert.match(all, /data-act="carta"/); assert.match(all, /data-act="sto"/); assert.match(all, /data-act="avanti"/);
-  assert.match(text, /1 moneta/); assert.match(text, /monete/);
+  assert.match(text, /1 gettone/); assert.match(text, /gettoni/);
   assert.deepEqual(ui.frames(null, stFor(m, null)).map((f) => f.ms), [0]);
 
-  // il reale: «paga doppio: 2 monete»
+  // il reale: «dà il doppio: 2 gettoni» (decisione del coordinatore per P3)
   let s = rigged({ fixed: true, hidden: ['B6', 'C7', 'S6'], stock: ['C9', 'S1'] });
   s = run(s, [[1, 'carta'], [2, 'sto'], [0, 'sto']]);
   const fake = { seats: 3, options: s.options, view: (i) => game.view(s, i ?? null), legal: (i) => game.legal(s, i), status: () => game.status(s) };
-  assert.match(ui.table(stFor(fake, null)), /paga doppio: 2 monete/);
-  assert.match(ui.table(stFor(fake, null)), /perde 1 moneta/);
-  assert.match(ui.hand(stFor(fake, 1)), /paga doppio: prendi 2 monete e il banco passa a te/);
-  assert.match(ui.hand(stFor(fake, 2)), /perdi 1 moneta/);
+  assert.match(ui.table(stFor(fake, null)), /il reale dà il doppio: 2 gettoni/);
+  assert.match(ui.table(stFor(fake, null)), /perde <span class="sm-delta" role="img" aria-label="1 gettone">/);
+  assert.match(ui.hand(stFor(fake, 1)), /Il reale dà il doppio <small>Prendi 2 gettoni · il banco passa a te/);
+  assert.match(ui.hand(stFor(fake, 2)), /perdi 1 gettone/);
 });
 
 test('sette e mezzo: interfaccia con la posta libera (interna): pulsanti di puntata', () => {

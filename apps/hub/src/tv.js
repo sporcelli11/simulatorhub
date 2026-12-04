@@ -1,17 +1,37 @@
 // TV · la pagina del tavolo, quella che si trasmette: prima l'attesa (tv-salotto.js), poi il tavolo comune
-// (mai le carte di nessuno: la TV riceve solo la vista pubblica), poi la fine. Solo HTML.
+// (mai le carte di nessuno: la TV riceve solo la vista pubblica), poi la fine. Pelle «Sul tavolo» (09): il panno, Lilita
+// One, le pedine dei giochi, misure in rem (la radice cresce con lo schermo, tv.css). Solo HTML.
 import { gameInfo } from '../../../games/catalog.js';
 import { tvSalottoHTML, mineLink } from './tv-salotto.js';
+import { LOGO, ICON } from './icons.js';
+import { capotavola } from './frasi.js';
 
-/** r: rotta { code }, st: vista della TV, ui: interfaccia del gioco. → { key, html, moving } */
+/** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
+const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
+/** La fine sulla TV: con i dettagli (la tabella dell'ultima smazzata, i premi) in due colonne, a sinistra titolo,
+ *  classifica e nota, a destra i dettagli; così entra tutto nello schermo, che non si può scorrere. */
+function fineTV(html, nota){
+  const det = html.match(/<details class="dettagli"[^>]*>[\s\S]*?<\/details>/g);
+  if (!det) return `<div class="tv-fine"><div class="fine">${html}${nota}</div></div>`;
+  const resto = det.reduce((h, d) => h.replace(d, ''), html);
+  return `<div class="tv-fine"><div class="fine due"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div>`;
+}
+
+/**
+ * r: rotta { code }, st: vista della TV, ui: interfaccia del gioco. → { key, html, moving }
+ * Il momento della TV (una frase in basso al centro, §6.1) lo dà ui.moment(st), se il gioco ce l'ha: «Tocca ad Anna».
+ * È l'unica zona aria-live della TV; i giochi che non hanno moment() raccontano il momento al centro del tavolo.
+ */
 export function tvScreen(r, st, ui, { bars = '' } = {}){
   if (st.table.phase === 'salotto' || !ui || !st.view) return { key: 'tv-salotto', html: tvSalottoHTML(r, st, { bars }), moving: false };
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
+  const frase = !over && ui.moment ? ui.moment(st) : '';
   return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}">${bars}
-    <header class="tv-barra"><span class="marchio">Tavolata</span><span>${g.name}</span><span class="tv-codicino">Tavolo ${r.code}</span></header>
-    <main class="tv-tavolo">${ui.table(st)}</main>
-    ${over ? `<div class="tv-fine"><div class="fine">${ui.result(st)}<p>Il capotavola può ridare le carte dal telefono.</p></div></div>` : ''}
+    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span><span class="tv-codicino">Tavolo ${r.code}</span></header>
+    <main class="tv-tavolo">${aperti(ui.table(st))}</main>
+    ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${frase}</span></p>` : ''}
+    ${over ? fineTV(aperti(ui.result(st)), `<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide ${capotavola(st)}</span></p>`) : ''}
     ${mineLink(r.code)}
   </div>` };
 }

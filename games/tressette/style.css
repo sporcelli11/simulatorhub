@@ -1,34 +1,33 @@
-/* Tressette · solo le classi del gioco (prefisso .ts-). Carte, mano (.mano…) e fine partita (.fine…) sono in hub.css.
-   Niente CSS recente (nesting, :has, color-mix): i browser delle TV sono fermi a Chromium ~100.
-   Nessuna animazione CSS: il tavolo si ridisegna a ogni mossa e un'animazione ripartirebbe; gli spostamenti delle
-   carte (stesso data-card) li anima l'app. Sobrio e grande: si legge dal divano. */
-.ts { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 6px; }
+/* Tressette · solo le classi del gioco (prefisso .ts-), nella pelle «Sul tavolo» (09): pedine, segni delle coppie,
+   conti a pillole, riepilogo incassato nel panno. Carte, mano (.mano…), pedine (.chi), conti (.conta) e fine partita
+   (.fine…) sono in partita.css e cards.css. Solo token; niente CSS recente (nesting, :has, color-mix): i browser delle
+   TV sono fermi a Chromium 94-108. Nessuna animazione CSS: il tavolo si ridisegna a ogni mossa e un'animazione
+   ripartirebbe; gli spostamenti delle carte (stesso data-card) li anima l'app. */
+.ts { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: var(--spazio-1); }
 
-/* punteggio delle coppie, in alto */
-.ts-punteggio { grid-area: 1 / 1 / 2 / 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
-.ts-parte { display: inline-flex; align-items: baseline; gap: .45em; padding: 3px 16px; border-radius: 99px; background: var(--panno-2); }
-.ts-parte-nome { font-weight: 700; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ts-parte.sq-0 .ts-parte-nome { color: var(--denari); } .ts-parte.sq-1 .ts-parte-nome { color: #9CC0FF; }
-.ts-parte b { font: 800 1.45em/1 var(--titoli); }
-.ts-parte small { font-size: .8em; opacity: .85; }
-.ts-meta { font-size: .85em; opacity: .85; }
+/* segnapunti delle coppie, in alto: solo sulla TV (sul telefono i tuoi conti sono nella barra) */
+.ts-punteggio { grid-area: 1 / 1 / 2 / 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spazio-1) var(--spazio-2); }
+.ts-parte { display: inline-flex; align-items: center; gap: .5em; min-height: var(--bersaglio); padding: 4px var(--spazio-2); border-radius: var(--r-pillola); background: var(--incasso); }
+.ts-parte-nome { display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-parte b { font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; }
+.ts-parte small { font-size: var(--fs-1); font-weight: var(--peso-forte); color: var(--testo-2); }
+.ts-meta { font-size: var(--fs-1); color: var(--testo-2); }
 
-/* posti */
-.ts-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 4px; border-radius: var(--r-2); min-width: 0; }
+/* posti: pedina e nome, i dorsi, i conti a pillole, le accuse, la carta pescata, l'ultima presa */
+.ts-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); text-align: center; padding: 4px; min-width: 0; }
 .ts-posto.p-alto { grid-area: 2 / 2; } .ts-posto.p-basso { grid-area: 4 / 2; } .ts-posto.p-sinistra { grid-area: 3 / 1; } .ts-posto.p-destra { grid-area: 3 / 3; }
-.ts-posto.p-alto, .ts-posto.p-basso { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
-.ts-nome { font: 750 1.05em var(--titoli); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ts-posto.turno .ts-nome { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
-.ts-posto.prende .ts-nome { background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
-.ts-squadra { font-size: .85em; opacity: .9; }
-.ts-squadra.sq-0 { color: var(--denari); } .ts-squadra.sq-1 { color: #9CC0FF; }
-.ts-badge { font-size: .85em; font-weight: 700; color: var(--denari); }
+.ts-posto.p-alto, .ts-posto.p-basso { flex-direction: row; flex-wrap: wrap; gap: var(--spazio-1) var(--spazio-2); }
 .ts-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
 .ts-accuse { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.ts-accusa { max-width: 100%; background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; font-weight: 700; font-size: .85em; line-height: 1.25; }
-.ts-accusa b { font-family: var(--titoli); white-space: nowrap; }
-.ts-pescata { display: inline-flex; align-items: center; gap: 8px; font-size: .85em; font-weight: 700; }
-.ts-pescata .carta { box-shadow: none; }
+.ts-accusa { display: inline-flex; align-items: center; gap: .375rem; max-width: 100%; min-height: 2rem; padding: 0 .75rem; border-radius: var(--r-pillola);
+  background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
+.ts-accusa b { font: 400 1.1em/1 var(--font-titoli); color: var(--attenzione-testo); white-space: nowrap; }
+/* sul telefono l'accusa in cifre («3×1», «1·2·3»), poche parole (09 §2.5); il nome sulla TV e nell'etichetta */
+.ts-accusa-cifre { display: none; font: 400 1.1em/1 var(--font-titoli); font-synthesis: none; }
+.tel .ts-accusa-nome { display: none; }
+.tel .ts-accusa-cifre { display: inline; }
+.ts-pescata { display: inline-flex; align-items: center; }
+.ts-pescata .carta { box-shadow: 0 0 0 3px var(--anello); }
 .ts-pila { display: inline-flex; padding-right: 10px; }
 .ts-pila .carta { box-shadow: none; }
 
@@ -38,63 +37,65 @@
 .ts-giocata { position: absolute; left: 50%; top: 50%; margin: calc(var(--cw) * -.8) 0 0 calc(var(--cw) * -.5); }
 .ts-giocata.p-basso { transform: translate(0, 38%) rotate(-2deg); } .ts-giocata.p-alto { transform: translate(0, -38%) rotate(3deg); }
 .ts-giocata.p-sinistra { transform: translate(-80%, 0) rotate(-6deg); } .ts-giocata.p-destra { transform: translate(80%, 0) rotate(5deg); }
-.ts-segnale { position: absolute; left: 50%; top: calc(var(--cw) * -.22); transform: translateX(-50%); z-index: 2; background: var(--denari); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: 99px; padding: 1px 12px; font: 800 .95em var(--titoli); white-space: nowrap; }
-.ts-esce { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; text-align: center; font: 750 1.1em var(--titoli); opacity: .8; }
-.ts-monte { grid-area: 3 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: .85em; font-weight: 700; text-align: center; }
-.ts-monte .carta.mini { margin-right: 0; box-shadow: none; }
+/* il segnale al compagno: un piccolo nastro d'oro sopra la carta */
+.ts-segnale { position: absolute; left: 50%; top: calc(var(--cw) * -.22); transform: translateX(-50%); z-index: 2; padding: 2px .75rem; border-radius: .375rem;
+  background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore); font: 400 var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
+.ts-monte { grid-area: 3 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); text-align: center; }
 
-/* riepilogo di smazzata (sul tavolo e nella schermata di fine partita): prende tutta la larghezza del tavolo */
+/* riepilogo di smazzata: incassato nel panno, prende tutta la larghezza del tavolo; in vista i punti, la tabella nei
+   dettagli (aperti sulla TV) */
 .ts.ts-fine .ts-centro { grid-column: 1 / 4; }
 .ts.ts-fine .ts-posto.p-sinistra, .ts.ts-fine .ts-posto.p-destra, .ts.ts-fine .ts-monte { display: none; }
-.ts-riepilogo { width: 100%; max-width: 40em; max-height: 100%; overflow: auto; }
-.ts-centro .ts-riepilogo { background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 10px 14px; }
-.ts-titolo { margin: 0 0 6px; font: 800 1.15em var(--titoli); }
-.ts-conti { width: 100%; border-collapse: collapse; font-size: .95em; }
-.ts-conti th, .ts-conti td { padding: 4px 6px; border-bottom: 1.5px solid var(--riga); text-align: center; }
-.ts-conti tbody th { text-align: left; font-weight: 700; }
-.ts-conti thead th { font: 800 1em var(--titoli); overflow-wrap: anywhere; }
-.ts-conti .ts-somma th, .ts-conti .ts-somma td { font-weight: 800; border-top: 2px solid var(--inchiostro); }
-.ts-conti .ts-partita th, .ts-conti .ts-partita td { font: 800 1.15em var(--titoli); border-bottom: 0; }
-.ts-nota { margin: 6px 0 0; font-size: .9em; }
+.ts-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); }
+.ts-centro .ts-riepilogo { padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--linea); }
+.ts-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
+.ts-smazzata { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-1); }
+.ts-smazzata li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
+.ts-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); color: var(--testo); }
+.ts-conti th, .ts-conti td { padding: var(--sp-1) var(--sp-2); border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
+.ts-conti tbody th { text-align: left; font-weight: var(--peso-forte); }
+.ts-conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); overflow-wrap: anywhere; }
+.ts-conti .ts-somma th, .ts-conti .ts-somma td { font-weight: var(--peso-forte); border-top: var(--bordo-2) solid var(--testo); }
+.ts-conti .ts-partita th, .ts-conti .ts-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
+.ts-nota { margin: var(--spazio-1) 0 0; font-size: var(--fs-2); color: var(--testo-2); }
 
-/* telefono: la mano (dieci carte su due file), accuse e segnali */
+/* telefono: la mano (dieci carte su due file), accuse e segnali (pulsanti con lo spessore della pelle) */
 .ts-mano .mano { flex-wrap: wrap; gap: 8px 5px; }
 .ts-mano .mano .carta { --cw: min(17vw, 11vh, 96px); }
 .ts-mano .mano .carta.ts-stacco { margin-left: 5px; }
 .ts-mano .mano .carta.ts-spenta { opacity: .35; }
-.ts-mano .mano .carta.ts-nuova { box-shadow: 0 0 0 3px var(--carta); }
-.ts-mano .mano-avviso { font-size: 1.05rem; }
-.ts-azioni { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 8px; margin: 0 0 12px; }
-.ts-azioni .ts-nota { flex-basis: 100%; text-align: center; margin: 0; }
-.ts-pulsante { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50px; padding: 4px 14px; border-radius: var(--r-2); border: 2px solid var(--denari); background: var(--denari); color: var(--inchiostro); font: 800 1.05rem/1.1 var(--titoli); cursor: pointer; touch-action: manipulation; }
-.ts-pulsante small { font: 600 .72rem var(--testi); margin-top: 2px; }
-.ts-pulsante.ts-chiaro { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
-.ts-accusa-btn { flex-direction: row; gap: 8px; }
-.ts-avviso-accusa { text-align: center; margin: 0 0 10px; font-size: .88rem; }
+.ts-mano .mano .carta.ts-nuova { box-shadow: 0 0 0 3px var(--anello); }
+.ts-azioni { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: var(--spazio-1); margin: 0 0 var(--spazio-2); }
+.ts-pulsante { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .375rem 1rem; border: 0; border-radius: 1rem;
+  background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 4px 0 var(--oro-spessore); font: 400 var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none;
+  cursor: pointer; touch-action: manipulation; transition: transform var(--dur-pressione) ease-out; }
+.ts-pulsante:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--oro-spessore); }
+.ts-pulsante.ts-chiaro { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello), 0 4px 0 rgba(0, 0, 0, .28); }
+.ts-avviso-accusa { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); }
 .ts-mano.ts-con-azioni .mano .carta { --cw: min(15vw, 9.4vh, 84px); }
 
-/* misure per contenitore: telefono (il colore del nome dice la coppia, al posto della scritta) */
-.tel-tavolo .ts { font-size: .8rem; gap: 4px; overflow: hidden; }
-.tel-tavolo .ts-squadra { display: none; }
-.tel-tavolo .ts-posto.sq-0 .ts-nome { color: var(--denari); } .tel-tavolo .ts-posto.sq-1 .ts-nome { color: #9CC0FF; }
-.tel-tavolo .ts-posto.turno .ts-nome, .tel-tavolo .ts-posto.prende .ts-nome { color: var(--inchiostro); }
-.tel-tavolo .ts-centro { --cw: min(15vw, 8.2vh); }
+/* telefono: il segnapunti non c'è (i tuoi conti sono nella barra, quelli degli altri ai loro posti); il tavolo scorre
+   (overflow: hidden tagliava la presa); i nomi ai lati vanno a capo invece di tagliarsi */
+.tel-tavolo .ts { font-size: 1rem; gap: 4px; height: auto; min-height: 100%; }
+.tel-tavolo .ts-punteggio { display: none; }
+.tel-tavolo .ts-centro { --cw: max(56px, min(15vw, 8.2vh)); }
 .tel-tavolo .ts-dorsi { min-height: 26px; padding-right: 10px; }
 .tel-tavolo .ts-dorsi .carta.mini { --cw: 16px; margin-right: -11px; }
-.tel-tavolo .ts-pila .carta { --cw: 7vw; margin-right: -4.2vw; }
-.tel-tavolo .ts-pescata .carta { --cw: 9vw; }
-.tel-tavolo .ts-monte .carta.mini { --cw: 8vw; }
-.tel-tavolo .ts-centro .ts-riepilogo { padding: 6px 8px; }
-.tel-tavolo .ts-parte { padding: 2px 10px; }
+.tel-tavolo .ts-pila .carta { --cw: 40px; margin-right: -24px; }   /* ultima presa: facce piccole, mai sotto 40 px */
+.tel-tavolo .ts-pescata .carta { --cw: 40px; }   /* la carta pescata dall'altro: faccia piccola, come l'ultima presa */
+.tel-tavolo .ts-posto.p-sinistra .chi, .tel-tavolo .ts-posto.p-destra .chi { flex-direction: column; gap: 4px; }
+.tel-tavolo .ts-posto.p-sinistra .ts-nome, .tel-tavolo .ts-posto.p-destra .ts-nome { white-space: normal; text-align: center; line-height: 1.1; }
 
-/* misure per contenitore: TV */
+/* TV */
 .tv-tavolo .ts { gap: 1vh 1vw; }
 .tv-tavolo .ts-centro { --cw: 19vh; }
 .tv-tavolo .ts-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
-.tv-tavolo .ts-pila .carta { --cw: 5.5vh; margin-right: -3.3vh; }
+.tv-tavolo .ts-pila .carta { --cw: 10vh; margin-right: -6vh; }   /* indice di 26 px leggibile da 3 m */
 .tv-tavolo .ts-pescata .carta { --cw: 9vh; }
-.tv-tavolo .ts-monte .carta.mini { --cw: 8vh; margin-right: 0; }
 .tv-tavolo .ts-centro .ts-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }
-.tv-tavolo .ts-segnale { font-size: 1.1em; }
-/* telefono: i nomi ai lati vanno a capo invece di tagliarsi */
-.tel-tavolo .ts-nome { white-space: normal; text-align: center; line-height: 1.1; }
+/* TV in due: le due carte della presa affiancate, appena spostate verso chi le ha giocate. In colonna, con le carte da
+   3 m, uscivano dal centro e coprivano i dorsi di chi sta in alto. */
+.tv-tavolo .ts.n2 .ts-centro { --cw: 17vh; }
+.tv-tavolo .ts.n2 .ts-giocate { width: calc(var(--cw) * 2.3); height: calc(var(--cw) * 1.9); }
+.tv-tavolo .ts.n2 .ts-giocata.p-alto { transform: translate(-56%, -5%) rotate(3deg); }
+.tv-tavolo .ts.n2 .ts-giocata.p-basso { transform: translate(56%, 5%) rotate(-2deg); }

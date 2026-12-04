@@ -1,0 +1,795 @@
+// Prova nel browser della partita (PL-B, criteri B-1…B-8 e B-10 di docs/gaming-hub/redesign/00-direzione-creativa.md §9.3).
+// I giocatori sono collegamenti WebSocket «finti» (in node) con la stessa chiave del telefono: giocano mosse valide a
+// caso (seme fisso) fino alla situazione che serve, poi si fermano e il browser apre il telefono o la TV di quel posto.
+// Così si arriva in fretta alla fine di ogni gioco, a un Burraco con molti giochi in tavola o a un Tressette con carte
+// ferme. Misure con tools/e2e/lib/misure.mjs. Schermate in tools/e2e/out/partita-*.
+// Uso: node tools/e2e/hub-partita.mjs [B-1 B-4 …] [--giochi briscola,scopa]   (dopo `npx vite build`)
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { WebSocket } from 'ws';
+import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { pageAudit, problemi } from './lib/misure.mjs';
+
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const { chromium } = pw;
+const OUT = new URL('./out/', import.meta.url).pathname;
+mkdirSync(OUT, { recursive: true });
+
+const args = process.argv.slice(2);
+const only = args.filter((a) => /^(B-?\d+|S\d+|M|P|V)$/.test(a));   // B-1…B-10 (criteri), B9 (contrasti, testi, sovrapposizioni), S21 (storie), M (movimento), P (parole), V (schermate della pelle)
+const gi = args.indexOf('--giochi');
+const onlyGames = gi >= 0 ? args[gi + 1].split(',') : null;
+const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
+const TEL = [{ width: 360, height: 640 }, { width: 412, height: 915 }, { width: 1920, height: 1080 }];
+const TV = { width: 1920, height: 1080 };
+// gli 11 giochi: posti e opzioni per arrivare alla fine in poche mosse
+// nomi e punteggi sulla TV, gioco per gioco (B-7: i punteggi grandi almeno quanto i nomi). Nella pelle «Sul tavolo» i
+// punteggi sono pillole .conta; la Tombola (nessun punteggio) usa solo le classi comuni .posto-nome e .punti.
+const PUNTI = {
+  briscola: ['.bt-nome', '.bt-prese'], scopa: ['.sc-nome', '.sc-punti'], scopone: ['.sn-nome', '.sn-coppia-conti .conta'],
+  rubamazzo: ['.rm-nome', '.rm-conta'], tressette: ['.ts-nome, .ts-parte-nome', '.ts-parte b'], 'sette-e-mezzo': ['.sm-nome', '.sm-gettoni'],
+  cucu: ['.cu-nome', '.cu-vite'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'],
+};
+const GIOCHI = {
+  briscola: { n: 2 }, scopa: { n: 2 }, scopone: { n: 4 }, rubamazzo: { n: 2 }, tressette: { n: 2, options: { punti: 21 } },
+  'sette-e-mezzo': { n: 3, options: { mani: 10, monete: 10 } }, cucu: { n: 3 }, 'mercante-in-rete': { n: 3, options: { monete: 30 } },
+  'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } },
+};
+const giochi = Object.keys(GIOCHI).filter((g) => !onlyGames || onlyGames.includes(g));
+
+const srv = await startDevServer({ port: 0 });
+const browser = await chromium.launch();
+const fails = [];
+const ok = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const check = (crit, label, cond, detail = '') => { (cond ? ok : fails).push(`${crit} ${label}${cond ? '' : `: ${detail}`}`); if (!cond) console.error(`✗ ${crit} ${label}: ${detail}`); };
+const want = (crit) => !only.length || only.includes(crit);
+
+// ---------- giocatori finti ----------
+class Giocatore {
+  constructor(code, i){ this.code = code; this.i = i; this.name = NAMES[i]; this.key = `prova-partita-${code}-${i}-chiave`; this.st = null; this.n = 0; this.fermo = false; }
+  apri(){
+    return new Promise((resolve, reject) => {
+      this.ws = new WebSocket(`${srv.url.replace(/^http/, 'ws')}/api/tavoli/${this.code}/ws?role=p`, { origin: srv.url });
+      this.ws.on('open', () => this.ws.send(JSON.stringify({ t: 'ciao', name: this.name, key: this.key })));
+      this.ws.on('error', reject);
+      this.ws.on('message', (d) => {
+        const text = d.toString(); if (text === 'pong') return;
+        const m = JSON.parse(text);
+        if (m.t === 'stato'){ this.st = m; this.n++; if (m.me) resolve(); this.T?.arrivato(this); }
+        else if (m.t === 'errore'){ this.err = m; this.T?.respinto(this); }
+      });
+    });
+  }
+  send(m){ this.ws.send(JSON.stringify(m)); }
+  chiudi(){ try { this.ws.close(); } catch { /* */ } }
+}
+
+class Tavolo {
+  constructor(code, gs, seed){ this.code = code; this.gs = gs; this.rnd = rng(seed); this.mosse = 0; this.fermo = true; this.ritardo = 4; this.finche = null; this.scegli = null; for (const g of gs) g.T = this; }
+  get st(){ return this.gs[0].st; }
+  arrivato(g){
+    if (this.finche && !this.fermo && this.finche(this)){ this.fermo = true; this.risolvi?.(true); return; }
+    this.prova(g);
+  }
+  respinto(g){ setTimeout(() => this.prova(g), 20); }
+  prova(g){
+    if (this.fermo || g.fermo || g.st?.table.phase !== 'partita' || !g.st.legal?.length) return;
+    clearTimeout(g.timer);
+    g.timer = setTimeout(() => {
+      if (this.fermo || g.fermo || g.st?.table.phase !== 'partita' || !g.st.legal?.length) return;
+      const legal = g.st.legal;
+      // «Chiudi la partita» (Sette e mezzo) chiude per tutti: a caso non si sceglie, se c'è altro da fare
+      const pool = legal.some((a) => a.type !== 'chiudi') ? legal.filter((a) => a.type !== 'chiudi') : legal;
+      const m = this.scegli?.(g.st, legal, this.rnd) || pool[Math.floor(this.rnd() * pool.length)];
+      this.mosse++; g.send({ t: 'mossa', action: m });
+    }, this.ritardo);
+  }
+  /** Gioca da solo finché cond(T) è vera (o la partita finisce). fermi: posti che non muovono (li muove il browser). */
+  avanza(cond, { fermi = [], ritardo = 4, scegli = null, ms = 120000 } = {}){
+    this.finche = (T) => cond(T) || T.st.table.phase === 'fine';
+    this.scegli = scegli; this.ritardo = ritardo;
+    for (const g of this.gs) g.fermo = fermi.includes(g.i);
+    if (this.finche(this)){ this.fermo = true; return Promise.resolve(true); }
+    this.fermo = false;
+    return new Promise((resolve) => {
+      const t = setTimeout(() => { this.fermo = true; resolve(false); }, ms);
+      this.risolvi = (v) => { clearTimeout(t); resolve(v); };
+      for (const g of this.gs) this.prova(g);
+    });
+  }
+  /** Gli altri giocano da soli (con calma), il posto 0 lo muove il browser. */
+  gliAltri({ ritardo = 250, scegli = null } = {}){ this.finche = null; this.scegli = scegli; this.ritardo = ritardo; for (const g of this.gs) g.fermo = g.i === 0; this.fermo = false; for (const g of this.gs) this.prova(g); }
+  ferma(){ this.fermo = true; }
+  chiudi(){ this.fermo = true; for (const g of this.gs){ clearTimeout(g.timer); g.chiudi(); } }
+}
+
+async function tavolo(game, { n, options = {}, seed = 7 } = {}){
+  const r = await fetch(`${srv.url}/api/tavoli`, { method: 'POST' });
+  const { code } = await r.json();
+  const gs = [];
+  for (let i = 0; i < n; i++){ const g = new Giocatore(code, i); await g.apri(); gs.push(g); }
+  const T = new Tavolo(code, gs, seed);
+  const all = async (f, ms = 5000) => { const t0 = Date.now(); while (!gs.every((g) => g.st && f(g.st))){ if (Date.now() - t0 > ms) throw new Error(`${game}: il tavolo non risponde`); await sleep(10); } };
+  gs[0].send({ t: 'gioco', game, options });
+  await all((s) => s.table.game === game);
+  gs[0].send({ t: 'via' });
+  await all((s) => s.table.phase === 'partita' && s.view);
+  return T;
+}
+
+/** Apre il telefono del giocatore i (stessa chiave) o la TV. conferma: 'due' per il doppio tocco. modo: il modo del
+ *  tavolo scritto dall'Inizio (sessionStorage tavolata.modo.<CODICE>, 08 §8.2). */
+async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null, movimento = 'reduce' } = {}){
+  const ctx = await browser.newContext({ viewport: viewport || (tv ? TV : TEL[0]), deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv, reducedMotion: movimento });
+  const g = T.gs[i];
+  await ctx.addInitScript(([k, nm, c, code, modo]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); if (c) localStorage.setItem('tavolata.conferma', c); if (modo) sessionStorage.setItem(`tavolata.modo.${code}`, modo); } catch { /* */ } }, [g.key, g.name, conferma, T.code, modo]);
+  const p = await ctx.newPage();
+  p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
+  await p.goto(`${srv.url}/#/${tv ? 'tv' : 't'}/${T.code}`);
+  await p.waitForSelector(tv ? '.tv-tavolo' : '.tel-barra', { timeout: 10000 });
+  await p.waitForTimeout(400);
+  p.ctx = ctx;
+  return p;
+}
+const shot = (p, name) => p.screenshot({ path: `${OUT}partita-${name}.png` });
+
+// ---------- misure comuni nella pagina del telefono ----------
+async function misuraTelefono(p, crit, label){
+  const m = await p.evaluate(pageAudit);
+  if (want('B-8')){
+    // §8: carte del tavolo ≥ 56 px; facce piccole (giochi calati, ultima presa, premi del Mercante, .mini-faccia) ≥ 40 px;
+    // i dorsi accanto ai nomi (.mini, senza indice) non contano
+    const tav = await p.evaluate(() => [...document.querySelectorAll('.tel-tavolo :is(.carta, .mr-fig)')].filter((el) => el.getClientRects().length).map((el) => ({
+      cls: [...el.classList].filter((c) => !/^seme-|^m-/.test(c)).join(' '), w: Math.round(el.getBoundingClientRect().width),
+      tipo: el.matches('.mini') ? 'mini' : el.matches('.mini-faccia') || el.closest('.bu-gioco, .s4-gioco, .ts-pila, .ts-pescata, .mr-premio') ? 'piccola' : 'tavolo' })));
+    const small = tav.filter((c) => (c.tipo === 'tavolo' && c.w < 56) || (c.tipo === 'piccola' && c.w < 40));
+    check('B-8', `${label}: carte del tavolo ≥ 56 px, facce piccole ≥ 40 px`, !small.length, small.map((c) => `${c.tipo} ${c.cls} ${c.w}`).join(', '));
+    const idx = m.cards.filter((c) => c.corner != null && c.ctx !== 'menu' && c.cornerFont < 12);
+    check('B-8', `${label}: indici ≥ 12 px`, !idx.length, idx.map((c) => `${c.ctx} ${c.cornerFont}`).join(', '));
+  }
+  if (want('B-6')){
+    const bar = await p.evaluate(() => {
+      const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+      const bars = [...document.querySelectorAll('.barra-azioni')];
+      const many = bars.map((b) => [...b.children].filter((c) => c.matches('.btn') && vis(c)).length).filter((k) => k > 2);
+      const dis = [...document.querySelectorAll('.tel button:disabled, .tel .btn[aria-disabled="true"]')].filter(vis).map((b) => b.textContent.trim().slice(0, 30));
+      return { many, dis };
+    });
+    check('B-6', `${label}: al massimo 2 pulsanti più «Altro…»`, !bar.many.length, JSON.stringify(bar.many));
+    check('B-6', `${label}: nessun pulsante spento visibile`, !bar.dis.length, bar.dis.join(' | '));
+  }
+  check(crit, `${label}: niente trabocco orizzontale`, m.scrollW <= m.vw, `${m.scrollW} su ${m.vw}`);
+  // le carte della mano non escono dai lati (una fila troppo larga viene tagliata dal cassetto, senza barra)
+  const fuori = await p.evaluate(() => [...document.querySelectorAll('.tel-mano .carta')].filter((el) => el.getClientRects().length)
+    .map((el) => el.getBoundingClientRect()).filter((r) => r.left < -.5 || r.right > innerWidth + .5).map((r) => `${Math.round(r.left)}…${Math.round(r.right)}`));
+  check(crit, `${label}: carte della mano dentro lo schermo`, !fuori.length, fuori.slice(0, 4).join(', '));
+  if (want('B9')){
+    // 05 P0-7 e P0-8: contrasti dei testi, testi del telefono ≥ 13 px, nessun testo sovrapposto. Le sovrapposizioni si
+    // misurano sulla parte che si vede: ogni testo è ritagliato dai contenitori che scorrono (tavolo, cassetto, fine)
+    const pb = problemi(m, { schermo: 'telefono', sovrapposizioni: false, bersagli: false });
+    // le emoji delle figure del Mercante hanno i loro colori: il contrasto del colore del testo non le riguarda
+    const con = pb.filter((x) => /^contrasto/.test(x) && !/mr-emoji/.test(x)), pic = pb.filter((x) => /^testo di/.test(x));
+    check('B9', `${label}: contrasti dei testi`, !con.length, con.slice(0, 5).join(' · '));
+    check('B9', `${label}: testi ≥ 13 px`, !pic.length, pic.slice(0, 5).join(' · '));
+    const sov = await p.evaluate(sovrapposti);
+    check('B9', `${label}: nessun testo sovrapposto`, !sov.length, sov.slice(0, 5).join(' · '));
+  } else {
+    const pb = problemi(m, { schermo: 'telefono', sovrapposizioni: true }).filter((x) => !/^bersaglio|^contrasto/.test(x));
+    if (pb.length) console.log(`  · ${label}: ${pb.slice(0, 6).join(' · ')}`);
+  }
+  return m;
+}
+
+/** Testi che si sovrappongono nella parte visibile (nel browser). → ['«a» e «b» 12×8', …] */
+function sovrapposti(){
+  const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
+  const clip = (el, r) => {
+    let { left, top, right, bottom } = r;
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement){
+      const cs = getComputedStyle(e);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible'){ const q = e.getBoundingClientRect(); left = Math.max(left, q.left); top = Math.max(top, q.top); right = Math.min(right, q.right); bottom = Math.min(bottom, q.bottom); }
+    }
+    return { left, top, right, bottom, w: right - left, h: bottom - top };
+  };
+  const boxes = [];
+  const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()){
+    const t = n.textContent.trim();
+    if (!t || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('.carta, svg, .mr-fig')) continue;
+    const range = document.createRange(); range.selectNodeContents(n);
+    for (const r of range.getClientRects()){ const c = clip(n.parentElement, r); if (c.w > 1 && c.h > 1) boxes.push({ el: n.parentElement, t: t.slice(0, 30), ...c }); }
+  }
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++){
+    const a = boxes[i], b = boxes[j];
+    if (a.el === b.el) continue;
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 2 && h > 2){
+      // chi sta sopra copre l'altro (un pulsante fisso sopra il pannello che scorre): conta solo se si vedono tutti e due
+      const x = Math.max(a.left, b.left) + w / 2, y = Math.max(a.top, b.top) + h / 2;
+      const top = document.elementFromPoint(x, y);
+      const sopraA = top && (a.el.contains(top) || top.contains(a.el)), sopraB = top && (b.el.contains(top) || top.contains(b.el));
+      if (sopraA && sopraB || (!sopraA && !sopraB)) out.push(`«${a.t}» e «${b.t}» ${Math.round(w)}×${Math.round(h)}`);
+    }
+  }
+  return out;
+}
+
+// ---------- B-1: la fine di ogni gioco ----------
+async function provaFine(game){
+  const cfg = GIOCHI[game];
+  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 11 });
+  try {
+    const fine = await T.avanza((t) => t.st.table.phase === 'fine', { ms: 240000 });
+    check('B-1', `${game}: la partita finisce`, fine && T.st.table.phase === 'fine', `fase ${T.st.table.phase}, ${T.mosse} mosse`);
+    if (T.st.table.phase !== 'fine') return;
+    for (const vp of TEL){
+      for (const i of [0, 1]){
+        const p = await apri(T, { i, viewport: vp });
+        await p.waitForSelector('.tel-fine');
+        const who = i === 0 ? 'capotavola' : 'ospite';
+        const r = await p.evaluate(() => {
+          const piede = [...document.querySelectorAll('.tel-fine-piede .btn')].map((b) => { const q = b.getBoundingClientRect(); return { act: b.dataset.act, text: b.textContent.trim(), in: q.left >= 0 && q.top >= 0 && q.right <= innerWidth + .5 && q.bottom <= innerHeight + .5 }; });
+          const corpo = document.querySelector('.tel-fine-corpo');
+          corpo.scrollTop = corpo.scrollHeight;
+          const last = corpo.lastElementChild?.getBoundingClientRect(), box = corpo.getBoundingClientRect();
+          return { piede, raggiunge: !last || last.bottom <= box.bottom + 1, scrollW: document.documentElement.scrollWidth, vw: innerWidth, scrollY: document.scrollingElement.scrollTop };
+        });
+        const label = `${game} ${vp.width}×${vp.height} ${who}`;
+        const main = i === 0 ? 'ancora' : 'esci';
+        const b = r.piede.find((x) => x.act === main);
+        check('B-1', `${label}: «${i === 0 ? 'Un’altra partita' : 'Lascia il tavolo'}» nello schermo`, b && b.in && r.piede.every((x) => x.in), JSON.stringify(r.piede));
+        check('B-1', `${label}: la tabella si raggiunge scorrendo il pannello`, r.raggiunge && r.scrollY === 0);
+        check('B-1', `${label}: scrollWidth = innerWidth`, r.scrollW === r.vw, `${r.scrollW} su ${r.vw}`);
+        if (vp.width === 360){ await p.evaluate(() => { document.querySelector('.tel-fine-corpo').scrollTop = 0; }); await shot(p, `${game}-fine-${who}`); await misuraTelefono(p, 'B-1', label); }
+        if (p.errori.length) check('B-1', `${label}: nessun errore nella pagina`, false, p.errori.join(' | '));
+        await p.ctx.close();
+      }
+    }
+    if (want('B-7')){
+      const tv = await apri(T, { tv: true });
+      await tv.waitForSelector('.tv-fine');
+      const f = await tv.evaluate(() => { const el = document.querySelector('.tv-fine'); const r = el.getBoundingClientRect(); return { z: Number(getComputedStyle(el).zIndex), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
+      check('B-7', `${game} TV: .tv-fine sopra a tutto (z ${f.z}) e nello schermo`, f.z >= 30 && f.in, JSON.stringify(f));
+      const m = await tv.evaluate(pageAudit);
+      const pb = problemi(m, { schermo: 'tv', bersagli: false }).filter((x) => /^testo di/.test(x));
+      check('B-7', `${game} TV fine: testi ≥ 24 px`, !pb.length, pb.slice(0, 4).join(' · '));
+      await shot(tv, `${game}-fine-tv`);
+      await tv.ctx.close();
+    }
+  } finally { T.chiudi(); }
+}
+
+// ---------- una partita a metà: telefono e TV (B-5 frase, B-6, B-7, B-8) ----------
+async function provaMeta(game){
+  const cfg = GIOCHI[game];
+  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 });
+  try {
+    await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    for (const vp of TEL.slice(0, 2)){
+      const p = await apri(T, { viewport: vp });
+      const label = `${game} ${vp.width}×${vp.height}`;
+      await misuraTelefono(p, 'B-8', label);
+      const mom = await p.evaluate(() => [...document.querySelectorAll('.momento')].map((e) => ({ live: e.getAttribute('aria-live'), text: e.textContent.trim() })));
+      check('B-5', `${label}: un solo .momento con aria-live`, mom.length === 1 && mom[0].live === 'polite', JSON.stringify(mom));
+      if (mom[0]) check('B-5', `${label}: niente «a lui» né «a» davanti a vocale`, !/a lui|\ba [AEIOU]/.test(mom[0].text), mom[0].text);
+      if (vp.width === 360) await shot(p, `${game}-telefono`);
+      if (p.errori.length) check('B-5', `${label}: nessun errore nella pagina`, false, p.errori.join(' | '));
+      await p.ctx.close();
+    }
+    if (want('B-7') || want('B-8')){
+      const tv = await apri(T, { tv: true });
+      const m = await tv.evaluate(pageAudit);
+      const testi = problemi(m, { schermo: 'tv', bersagli: false, sovrapposizioni: false }).filter((x) => /^testo di/.test(x));
+      check('B-7', `${game} TV: testi ≥ 24 px`, !testi.length, testi.slice(0, 4).join(' · '));
+      const idx = m.cards.filter((c) => c.corner != null && c.ctx === 'tavolo-tv' && c.cornerFont < 26);
+      check('B-8', `${game} TV: indici ≥ 26 px`, !idx.length, idx.map((c) => `${c.cornerFont} (carta ${c.w})`).slice(0, 4).join(', '));
+      const sz = await tv.evaluate(([nome, punti]) => {
+        const fs = (el) => parseFloat(getComputedStyle(el).fontSize);
+        const vis = (el) => el.getClientRects().length > 0;
+        const n = [...document.querySelectorAll(`.tv-tavolo :is(.posto-nome, ${nome})`)].filter(vis).map(fs);
+        const p = [...document.querySelectorAll(`.tv-tavolo :is(.punti, ${punti})`)].filter(vis).map(fs);
+        return { nome: Math.max(0, ...n), punti: p.length ? Math.min(...p) : null };
+      }, PUNTI[game] || ['.posto-nome', '.punti']);
+      check('B-7', `${game} TV: punteggi grandi almeno quanto i nomi`, sz.punti == null || sz.punti >= sz.nome, JSON.stringify(sz));
+      await shot(tv, `${game}-tv`);
+      await tv.ctx.close();
+    }
+  } finally { T.chiudi(); }
+}
+
+// ---------- B-2: Burraco con molti giochi e una mano lunga ----------
+async function provaBurraco(){
+  // Anna (posto 0) non cala mai e raccoglie gli scarti appena può, così la sua mano cresce; gli altri calano volentieri,
+  // così la tavola si riempie di giochi. Se una partita non arriva alla situazione, si prova con un altro seme.
+  const scegli = (st, legal, rnd) => {
+    const by = (t) => legal.filter((a) => a.type === t);
+    const pick = (l) => l[Math.floor(rnd() * l.length)];
+    if (st.me?.seat === 0){
+      if (by('raccogli').length) return by('raccogli')[0];
+      if (by('pesca').length) return by('pesca')[0];
+      return by('scarta').length ? pick(by('scarta')) : null;
+    }
+    // con poche carte gli altri non calano: chi chiude finisce la mano prima che la situazione arrivi (la prova del
+    // 04/12 dopo l'unione con PL-C è stata rossa una volta così: mano finita con 12 carte e 7 giochi)
+    if ((st.view.hand || []).length <= 4){
+      if (by('pesca').length) return by('pesca')[0];
+      if (by('scarta').length) return pick(by('scarta'));
+    }
+    if (by('raccogli').length && rnd() < .5) return by('raccogli')[0];
+    const cala = by('cala').concat(by('attacca'));
+    if (cala.length && rnd() < .85) return pick(cala);
+    return null;
+  };
+  let T = null;
+  for (const seed of [3, 5, 8, 13, 21]){
+    T = await tavolo('burraco', { n: 4, options: { punti: 0 }, seed });
+    const ok = await T.avanza((t) => t.st.view?.hand?.length >= 14 && (t.st.view.melds || []).length >= 6 && t.st.legal.length > 0, { scegli, ms: 60000 });
+    if (ok && T.st.table.phase === 'partita') break;
+    T.chiudi();
+  }
+  const melds = (st) => (st.view.melds || []).length;
+  try {
+    const st = T.st;
+    const got = st.table.phase === 'partita' && st.view.hand?.length >= 14 && melds(st) >= 6;
+    check('B-2', 'burraco: situazione con almeno 6 giochi e 14 carte', got, `mano ${st.view.hand?.length}, giochi ${melds(st)}, fase ${st.table.phase}`);
+    if (!got) return;
+    for (const vp of [{ width: 360, height: 640 }, { width: 390, height: 844 }]){
+      const p = await apri(T, { viewport: vp });
+      const label = `burraco ${vp.width}×${vp.height}`;
+      const r = await p.evaluate(() => {
+        const box = document.querySelector('.tel-mano').getBoundingClientRect();
+        const cards = [...document.querySelectorAll('.tel-mano [data-play^="c:"], .tel-mano .bu-fila .carta')];
+        const rows = new Map();
+        for (const c of cards){ const q = c.getBoundingClientRect(); const k = Math.round(q.top); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(q); }
+        const bad = [];
+        for (const row of rows.values()){
+          row.sort((a, b) => a.left - b.left);
+          row.forEach((q, j) => {
+            const visible = j < row.length - 1 ? row[j + 1].left - q.left : q.width;
+            if (visible < 28) bad.push(`visibile ${Math.round(visible)}`);
+            if (q.left < -0.5 || q.right > innerWidth + .5) bad.push(`fuori in orizzontale ${Math.round(q.left)}…${Math.round(q.right)}`);
+            if (q.top < box.top - q.height || q.bottom > innerHeight + q.height) bad.push('fuori in verticale');
+          });
+        }
+        const scroller = document.querySelector('.tel-mano');
+        return { n: cards.length, rows: rows.size, bad, scrollW: document.documentElement.scrollWidth, vw: innerWidth, scorre: scroller.scrollHeight > scroller.clientHeight };
+      });
+      check('B-2', `${label}: ${r.n} carte in ${r.rows} file, ognuna con almeno 28 px visibili e nello schermo`, r.n >= 14 && !r.bad.length, r.bad.slice(0, 5).join(', ') || `${r.n} carte`);
+      check('B-2', `${label}: nessuna barra orizzontale`, r.scrollW === r.vw, `${r.scrollW} su ${r.vw}`);
+      await shot(p, `burraco-mano-${vp.width}`);
+      await misuraTelefono(p, 'B-2', label);
+      // «Attacca a»: il foglio scorre e sta nello schermo
+      await p.ctx.close();
+    }
+  } finally { T.chiudi(); }
+}
+
+// ---------- B-3: Tressette, carte ferme nel tuo turno ----------
+async function provaTressette(){
+  const T = await tavolo('tressette', { n: 2, options: { segnali: 'nessuno', accuse: 'no' }, seed: 9 });
+  try {
+    const ferme = (st) => st.legal.length > 0 && (st.view.hand || []).some((c) => !st.legal.some((a) => a.card === c));
+    const got = await T.avanza((t) => ferme(t.st), { ms: 60000 });
+    check('B-3', 'tressette: tocca a te con carte che non si possono giocare', got && ferme(T.st));
+    const p = await apri(T);
+    const legal = new Set(T.st.legal.map((a) => a.card));
+    const r = await p.evaluate((L) => [...document.querySelectorAll('.tel-mano [data-play]')].map((b) => ({ card: b.dataset.play.split('#')[0], ferma: b.classList.contains('ferma'), dis: b.getAttribute('aria-disabled') === 'true', legal: L.includes(b.dataset.play.split('#')[0]) })), [...legal]);
+    const wrong = r.filter((x) => x.legal === (x.ferma || x.dis));
+    check('B-3', 'tressette: .ferma e aria-disabled solo sulle carte assenti da st.legal', r.length > 0 && !wrong.length, JSON.stringify(wrong));
+    const target = r.find((x) => !x.legal);
+    const before = { n: T.gs[0].n, view: JSON.stringify(T.st.view) };
+    const t0 = await p.textContent('.momento');
+    await p.click(`.tel-mano [data-play^="${target.card}"]`, { force: true });   // aria-disabled: Playwright non lo tocca da solo
+    await p.waitForTimeout(1000);
+    const t1 = await p.textContent('.momento');
+    check('B-3', 'tressette: il tocco su una carta ferma non manda mosse (stato uguale per 1 s)', T.gs[0].n === before.n && JSON.stringify(T.st.view) === before.view);
+    check('B-3', 'tressette: il momento cambia e dice perché', t1.trim() !== t0.trim(), `${t0} → ${t1}`);
+    check('B-3', 'tressette: la carta ferma toccata si alza (M5: di 4 px e torna)', await p.locator(`.tel-mano [data-play="${target.card}"].scelta`).count() === 1);
+    await shot(p, 'tressette-ferma');
+    await p.click(`.tel-mano [data-play="${target.card}"]`, { force: true });
+    await p.waitForTimeout(300);
+    check('B-3', 'tressette: un altro tocco la abbassa, sempre senza mosse', !(await p.locator('.tel-mano .scelta').count()) && T.gs[0].n === before.n);
+    await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
+// ---------- B-4: un tocco (Briscola), due tocchi, scelte della Scopa ----------
+async function provaTocchi(){
+  const T = await tavolo('briscola', { n: 2, seed: 4 });
+  try {
+    for (const conferma of [null, 'due']){
+      await T.avanza((t) => t.st.legal.length > 0, { ms: 30000 });
+      const p = await apri(T, { conferma });
+      const card = await p.getAttribute('.tel-mano [data-play]:not([aria-disabled="true"])', 'data-play');
+      const label = conferma ? 'briscola, due tocchi' : 'briscola, un tocco';
+      await p.click(`.tel-mano [data-play="${card}"]`);
+      if (conferma){
+        const sel = await p.locator(`.tel-mano [data-play="${card}"].scelta`).count();
+        check('B-4', `${label}: il primo clic alza la carta`, sel === 1);
+        await p.waitForTimeout(300);
+        check('B-4', `${label}: il primo clic non gioca`, !(await p.locator(`.tel-tavolo [data-card="${card}"]`).count()));
+        await p.click(`.tel-mano [data-play="${card}"]`);
+      }
+      const t0 = Date.now();
+      const played = await p.waitForSelector(`.tel-tavolo [data-card="${card}"]`, { timeout: 1500 }).then(() => true, () => false);
+      check('B-4', `${label}: la carta va sul tavolo entro 1,5 s`, played, `${Date.now() - t0} ms`);
+      await p.ctx.close();
+    }
+  } finally { T.chiudi(); }
+  const S = await tavolo('scopa', { n: 2, seed: 2 });
+  try {
+    const multi = (st) => { const k = new Map(); for (const a of st.legal) if (a.card) k.set(a.card, (k.get(a.card) || 0) + 1); return [...k].find(([, n]) => n >= 2)?.[0]; };
+    const got = await S.avanza((t) => !!multi(t.st), { ms: 90000 });
+    check('B-4', 'scopa: una carta con più prese possibili', got && !!multi(S.st));
+    if (multi(S.st)){
+      const card = multi(S.st);
+      const p = await apri(S);
+      const n0 = S.gs[0].n;
+      await p.click(`.tel-mano [data-play^="${card}"]`);
+      await p.waitForTimeout(800);
+      const scelte = await p.locator('.tel-mano [data-play^="' + card + '#"]').count();
+      check('B-4', 'scopa: il clic mostra le scelte', scelte >= 2, `${scelte} scelte`);
+      check('B-4', 'scopa: il clic non gioca', S.gs[0].n === n0);
+      await shot(p, 'scopa-scelte');
+      await p.ctx.close();
+    }
+  } finally { S.chiudi(); }
+}
+
+// ---------- B-5: il momento resta fermo per 10 turni ----------
+async function provaMomento(){
+  const T = await tavolo('briscola', { n: 2, seed: 8 });
+  try {
+    for (const vp of TEL.slice(0, 2)){
+      const p = await apri(T, { viewport: vp });
+      T.gliAltri({ ritardo: 300 });
+      const pos = [];
+      for (let k = 0; k < 10; k++){
+        await p.waitForFunction(() => /^Tocca a te/.test(document.querySelector('.momento')?.textContent.trim() || '') && document.querySelector('.tel-mano [data-play]:not([aria-disabled="true"])'), null, { timeout: 15000 });
+        const m = await p.evaluate(() => { const els = document.querySelectorAll('.momento'); const r = els[0].getBoundingClientRect(); return { n: els.length, live: els[0].getAttribute('aria-live'), top: r.top, left: r.left, text: els[0].textContent.trim() }; });
+        pos.push(m);
+        await p.click('.tel-mano [data-play]:not([aria-disabled="true"])');
+        await p.waitForTimeout(150);
+        const other = await p.evaluate(() => document.querySelector('.momento')?.textContent.trim());
+        if (other) pos.push({ ...m, text: other, skip: true });
+      }
+      T.ferma();
+      const label = `briscola ${vp.width}×${vp.height}`;
+      const turns = pos.filter((x) => !x.skip);
+      check('B-5', `${label}: un solo .momento con aria-live per 10 turni`, turns.every((x) => x.n === 1 && x.live === 'polite'));
+      const dy = Math.max(...turns.map((x) => Math.abs(x.top - turns[0].top))), dx = Math.max(...turns.map((x) => Math.abs(x.left - turns[0].left)));
+      check('B-5', `${label}: stessa posizione (±4 px) per 10 turni`, dy <= 4 && dx <= 4, `scarto ${dx}×${dy}`);
+      check('B-5', `${label}: «Tocca a te» / «Tocca ad Anna»`, turns.every((x) => /^Tocca a te|^Tocca ad? \p{Lu}/u.test(x.text)), turns.map((x) => x.text).join(' | '));
+      check('B-5', `${label}: mai «a lui» né «a» davanti a vocale`, pos.every((x) => !/a lui|\ba [AEIOU]/.test(x.text)), pos.map((x) => x.text).join(' | '));
+      await p.ctx.close();
+      if (T.st.table.phase !== 'partita') break;
+    }
+  } finally { T.chiudi(); }
+}
+
+// ---------- B-7: Scopa sulla TV con 6-10 carte in tavola ----------
+// Con l'obbligo di prendere, 10 carte in tavola sono rare: si prova con più semi (e in 4 per le più piene). Le
+// partite del server sono mescolate a caso: 6 e 8 carte si raggiungono sempre; 9 o più non sempre (allora lo si scrive,
+// senza segnarlo rosso). Il CSS della TV tiene le carte su una fila fino a 12 (1110 px a 14,5vh sovrapposte del 45%).
+async function provaScopaTV(){
+  // si lascia volentieri la carta in tavola, così il tavolo si riempie
+  const scegli = (st, legal, rnd) => { const lascia = legal.filter((a) => a.type === 'gioca' && !(a.take && a.take.length)); return lascia.length && rnd() < .95 ? lascia[Math.floor(rnd() * lascia.length)] : null; };
+  for (const want6 of [6, 8, 9]){
+    let fatto = false, visto = 0;
+    for (const seed of [6, 7, 11, 13, 17, 19, 23, 29, 31, 37]){
+      const S = await tavolo('scopa', { n: want6 > 8 ? 4 : 2, seed });
+      const piu = (t) => { visto = Math.max(visto, (t.st.view?.table || []).length); return (t.st.view?.table || []).length >= want6; };
+      try {
+        await S.avanza(piu, { scegli, ms: 20000 });
+        if ((S.st.view.table || []).length < want6 || S.st.table.phase !== 'partita') continue;
+        const tv = await apri(S, { tv: true });
+        const r = await tv.evaluate(() => {
+          const inter = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+          const cards = [...document.querySelectorAll('.tv-tavolo .sc-tavola .carta, .tv-tavolo .sc-mossa .carta')].map((c) => c.getBoundingClientRect());
+          const texts = [...document.querySelectorAll('.tv-tavolo :is(.posto, .sc-posto, .sc-coppia, .sc-info) *')].filter((e) => !e.closest('.carta') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => ({ t: e.textContent.trim().slice(0, 20), r: e.getBoundingClientRect() }));
+          const hits = []; for (const c of cards) for (const t of texts) if (inter(c, t.r)) hits.push(t.t);
+          const tavola = [...document.querySelectorAll('.tv-tavolo .sc-tavola .carta')].map((c) => c.getBoundingClientRect().width);
+          return { hits, n: tavola.length, min: Math.min(...tavola), vh: innerHeight };
+        });
+        check('B-7', `scopa TV con ${r.n} carte in tavola: nessuna sovrapposizione con le scritte dei posti`, !r.hits.length, r.hits.join(', '));
+        check('B-7', `scopa TV con ${r.n} carte: carte larghe almeno 11vh`, r.min >= r.vh * .11 - 1, `${Math.round(r.min)} px`);
+        await shot(tv, `scopa-tv-${r.n}`);
+        await tv.ctx.close();
+        fatto = true;
+      } finally { S.chiudi(); }
+      if (fatto) break;
+    }
+    if (!fatto && want6 < 9) check('B-7', `scopa TV: ${want6} carte in tavola`, false, `al massimo ${visto} carte con 10 semi`);
+    else if (!fatto) console.log(`  · scopa TV: ${want6} carte in tavola non raggiunte in 10 partite (al massimo ${visto}): non provate in questo giro`);
+  }
+}
+
+// ---------- B-10: Sette e mezzo, «Chiudi la partita» con la conferma ----------
+// Si arriva al riepilogo di una mano (non l'ultima) dove Anna, capotavola, può chiudere. Il primo tocco apre la conferma
+// e non manda nulla (la partita resta al riepilogo); «Continua» la richiude; «Chiudi» chiude la partita per tutti.
+async function provaChiudi(){
+  const T = await tavolo('sette-e-mezzo', { n: 3, options: { mani: 10, monete: 10 }, seed: 4 });
+  try {
+    // tutti stanno subito; ci si ferma al primo riepilogo (con calma, così nessuno fa in tempo a dare la mano dopo)
+    const scegli = (st, legal) => legal.find((a) => a.type === 'sto') || null;
+    const ok = await T.avanza((t) => t.st.view?.phase === 'riepilogo' && !t.st.view.last && t.st.legal.some((a) => a.type === 'chiudi'), { scegli, ritardo: 40, ms: 30000 });
+    check('B-10', 'sette e mezzo: riepilogo con «Chiudi la partita» raggiunto', ok && T.st.view.phase === 'riepilogo');
+    if (!ok) return;
+    const p = await apri(T);
+    const label = 'sette e mezzo 360×640';
+    await p.click('.barra-azioni [data-act="chiudi"]');
+    await p.waitForSelector('[data-act="chiudi-no"]', { timeout: 3000 });
+    await p.waitForTimeout(400);
+    const aperta = await p.evaluate(() => ({ momento: document.querySelector('.momento')?.textContent.trim(), btn: [...document.querySelectorAll('.barra-azioni .btn')].map((b) => b.textContent.trim()) }));
+    check('B-10', `${label}: il primo tocco apre la conferma`, /Chiudi la partita per tutti\?/.test(aperta.momento) && aperta.btn.join('|') === 'Chiudi|Continua', JSON.stringify(aperta));
+    check('B-10', `${label}: senza conferma non si manda nulla`, T.st.table.phase === 'partita' && T.st.view.phase === 'riepilogo', `${T.st.table.phase}/${T.st.view.phase}`);
+    await shot(p, 'sette-e-mezzo-chiudi');
+    await p.click('[data-act="chiudi-no"]');
+    await p.waitForSelector('.barra-azioni [data-act="avanti"]', { timeout: 3000 });
+    check('B-10', `${label}: «Continua» richiude la conferma`, T.st.view.phase === 'riepilogo' && !(await p.$('[data-act="chiudi-no"]')));
+    await p.click('.barra-azioni [data-act="chiudi"]');
+    await p.click('[data-act="chiudi"]:not(.sm-btn-chiudi)');
+    const t0 = Date.now();
+    while (T.st.table.phase !== 'fine' && Date.now() - t0 < 5000) await sleep(50);
+    check('B-10', `${label}: «Chiudi» chiude la partita`, T.st.table.phase === 'fine', T.st.table.phase);
+    check('B-10', `${label}: nessun errore nella pagina`, !p.errori.length, p.errori.join(' · '));
+    await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
+// ---------- S21: la TV si è scollegata (08 §5) ----------
+// Modo TV: Anna (capotavola) e Bruno sui telefoni, la TV collegata; la TV si chiude (table.tv da 1 a 0) e torna.
+async function provaTVScollegata(){
+  const T = await tavolo('briscola', { n: 2, seed: 5 });
+  try {
+    const anna = await apri(T, { modo: 'tv' }), bruno = await apri(T, { i: 1, modo: 'tv' });
+    const striscia = (p) => p.evaluate(() => { const s = document.querySelector('.tel-striscia'); return s ? { testo: s.textContent.trim(), cast: !!s.querySelector('[data-act="cast"]') } : null; });
+    const castFuori = (p) => p.evaluate(() => [...document.querySelectorAll('[data-act="cast"]')].filter((b) => !b.closest('.tel-striscia')).length);
+    const aspetta = (p, si) => p.waitForFunction((x) => !!document.querySelector('.tel-striscia') === x, si, { timeout: 5000 }).then(() => true, () => false);
+    check('S21', 'senza TV vista: niente striscia', !(await striscia(anna)));
+    let tv = await apri(T, { tv: true });
+    await anna.waitForTimeout(400);
+    check('S21', 'TV collegata: niente striscia', !(await striscia(anna)) && T.st.table.tv === 1, `tv ${T.st.table.tv}`);
+    await tv.ctx.close();
+    check('S21', 'la TV si chiude: la striscia compare al capotavola', await aspetta(anna, true));
+    const s = await striscia(anna);
+    check('S21', '«La TV si è scollegata · Ricollega» con data-act="cast"', s && /La TV si è scollegata\s*Ricollega/.test(s.testo) && s.cast, JSON.stringify(s));
+    const pos = await anna.evaluate(() => { const a = document.querySelector('.tel-striscia').getBoundingClientRect(), m = document.querySelector('.momento').getBoundingClientRect(); return { sopra: a.bottom <= m.top + 1, dentro: !!document.querySelector('.tel-mano .tel-striscia') }; });
+    check('S21', 'nel cassetto, sopra il momento', pos.sopra && pos.dentro, JSON.stringify(pos));
+    await shot(anna, 'tv-scollegata');
+    await bruno.waitForTimeout(300);
+    check('S21', 'l’ospite non la vede', !(await striscia(bruno)));
+    check('S21', 'nessun data-act="cast" fuori dalla striscia (08 §9)', (await castFuori(anna)) === 0 && (await castFuori(bruno)) === 0);
+    tv = await apri(T, { tv: true });
+    check('S21', 'la TV torna: la striscia sparisce', await aspetta(anna, false));
+    check('S21', 'nessun errore nelle pagine', !anna.errori.length && !bruno.errori.length, [...anna.errori, ...bruno.errori].join(' · '));
+    for (const p of [anna, bruno, tv]) await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
+// ---------- M: movimento (08 §7) ----------
+// Registra nel browser ogni animazione che parte (Web Animations, animazioni e transizioni CSS) mentre Anna gioca una
+// carta di Briscola e Bruno risponde: con il movimento le carte si muovono con i tempi dei token, solo transform e
+// opacity, niente oltre 1 s salvo M9, niente infinito; con meno movimento non si muove niente, ma la presa resta in
+// vista almeno 400 ms. I token: 320 ms sul telefono, 400 sulla TV (×1,25), 0 con meno movimento.
+const REGISTRA = () => {
+  window.__anim = []; const visto = new Set();
+  const giro = () => {
+    for (const a of document.getAnimations()){
+      if (visto.has(a)) continue; visto.add(a);
+      const t = a.effect?.getTiming?.() || {}, kf = a.effect?.getKeyframes?.() || [];
+      const props = [...new Set(kf.flatMap((k) => Object.keys(k).filter((x) => !['offset', 'computedOffset', 'easing', 'composite'].includes(x))))];
+      const el = a.effect?.target;
+      window.__anim.push({ dur: t.duration, delay: t.delay || 0, iter: t.iterations, props, nome: a.animationName || a.transitionProperty || '', classe: el?.getAttribute?.('class') || '' });
+    }
+    window.__giro = requestAnimationFrame(giro);
+  };
+  giro();
+};
+async function giocaEGuarda(T, p){
+  T.gliAltri({ ritardo: 300 });
+  await p.waitForFunction(() => /^Tocca a te/.test(document.querySelector('.momento')?.textContent.trim() || '') && document.querySelector('.tel-mano [data-play]:not([aria-disabled="true"])'), null, { timeout: 15000 });
+  await p.evaluate(REGISTRA);
+  // quanto resta in vista la presa intera (due carte nel centro)
+  await p.evaluate(() => { window.__presa = { da: 0, a: 0 }; const g = () => { const n = document.querySelectorAll('.bt-giocate [data-card]').length; const t = performance.now(); if (n === 2 && !window.__presa.da) window.__presa.da = t; if (n < 2 && window.__presa.da && !window.__presa.a) window.__presa.a = t; window.__presaGiro = requestAnimationFrame(g); }; g(); });
+  await p.click('.tel-mano [data-play]:not([aria-disabled="true"])');
+  await p.waitForFunction(() => window.__presa.a > 0, null, { timeout: 10000 }).catch(() => {});
+  await p.waitForTimeout(700);
+  T.ferma();
+  return p.evaluate(() => { cancelAnimationFrame(window.__giro); cancelAnimationFrame(window.__presaGiro); return { anim: window.__anim, presa: window.__presa.a - window.__presa.da }; });
+}
+async function provaMovimento(){
+  const T = await tavolo('briscola', { n: 2, seed: 9 });
+  try {
+    for (const [tv, movimento, atteso] of [[false, 'no-preference', 320], [true, 'no-preference', 400], [false, 'reduce', 0], [true, 'reduce', 0]]){
+      const p = await apri(T, { tv, movimento });
+      // la build scrive i tempi in secondi (.32s): si confrontano in millisecondi
+      const d = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--dur-3').trim());
+      const ms = Math.round(parseFloat(d) * (/ms$/.test(d) ? 1 : 1000));
+      check('M', `${tv ? 'TV' : 'telefono'}, ${movimento === 'reduce' ? 'meno movimento' : 'movimento'}: --dur-3 ${atteso} ms`, ms === atteso, d);
+      await p.ctx.close();
+    }
+    // con il movimento
+    let p = await apri(T, { movimento: 'no-preference' });
+    let { anim, presa } = await giocaEGuarda(T, p);
+    const mie = anim.filter((a) => !/^evento/.test(a.nome));
+    console.log(`  · movimento: ${mie.length} animazioni, tempi ${[...new Set(mie.map((a) => a.dur))].join(', ')} ms; presa in vista ${Math.round(presa)} ms`);
+    check('M', 'movimento: la carta giocata si muove (M1)', mie.some((a) => a.props.includes('transform') && a.dur === 320), JSON.stringify(mie.slice(0, 4)));
+    // visibility: solo il salto finale dell'etichetta di M9 (sparisce del tutto), non un movimento
+    const ammesse = (a) => a.props.every((x) => x === 'transform' || x === 'opacity' || (x === 'visibility' && /^evento/.test(a.nome)));
+    check('M', 'movimento: solo transform e opacity', anim.every(ammesse), JSON.stringify(anim.filter((a) => !ammesse(a)).slice(0, 3)));
+    check('M', 'movimento: tempi dai token (120, 200, 320, 480 ms)', mie.every((a) => [120, 200, 320, 480].includes(a.dur)), JSON.stringify(mie.filter((a) => ![120, 200, 320, 480].includes(a.dur)).slice(0, 3)));
+    check('M', 'movimento: nessuna animazione oltre 1 s (salvo M9)', mie.every((a) => a.dur + a.delay <= 1000));
+    check('M', 'movimento: nessuna animazione infinita', anim.every((a) => a.iter !== Infinity));
+    check('M', 'movimento: la presa resta in vista almeno 400 ms (M2)', presa >= 400, `${Math.round(presa)} ms`);
+    await p.ctx.close();
+    // con meno movimento
+    p = await apri(T, { movimento: 'reduce' });
+    ({ anim, presa } = await giocaEGuarda(T, p));
+    check('M', 'meno movimento: nessuna animazione', !anim.filter((a) => !/^evento/.test(a.nome) && a.dur > 0).length, JSON.stringify(anim.slice(0, 4)));
+    check('M', 'meno movimento: la presa resta in vista almeno 400 ms', presa >= 400, `${Math.round(presa)} ms`);
+    check('M', 'nessun errore nelle pagine', !p.errori.length, p.errori.join(' · '));
+    await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
+// ---------- S28: il risultato giusto sullo schermo giusto (08 §5) ----------
+// Modo TV, partita di Briscola finita: la TV ha la classifica completa (con la riga di chi vince, M10), il telefono il
+// tuo risultato in una riga e le azioni; se la TV si chiude il telefono torna a mostrare tutto.
+async function provaRisultato(){
+  const T = await tavolo('briscola', { n: 2, seed: 6 });
+  try {
+    await T.avanza(() => false, { ms: 60000 });
+    check('S28', 'briscola: partita finita', T.st.table.phase === 'fine', T.st.table.phase);
+    const tv = await apri(T, { tv: true });
+    const p = await apri(T, { modo: 'tv' });
+    await p.waitForSelector('.tel-fine.corta', { timeout: 5000 }).catch(() => {});
+    const tel = await p.evaluate(() => {
+      const f = document.querySelector('.tel-fine');
+      return { corta: !!f?.classList.contains('corta'), riga: f?.querySelector('.fine-titolo')?.textContent.trim(), lista: !!f?.querySelector('.fine-punti, table'),
+        azioni: [...document.querySelectorAll('.tel-fine-piede .btn')].map((b) => b.textContent.trim()) };
+    });
+    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && /^(Hai|Avete) (vinto|perso) \d+ a \d+$|^Patta/.test(tel.riga || ''), JSON.stringify(tel));
+    check('S28', 'telefono in modo TV: niente classifica, le due azioni', !tel.lista && tel.azioni.length === 2, JSON.stringify(tel));
+    const vista = await tv.evaluate(() => ({ righe: document.querySelectorAll('.tv-fine .fine-punti li').length, vince: document.querySelectorAll('.tv-fine .fine-punti li.vince').length }));
+    check('S28', 'TV: la classifica completa, con la riga di chi vince (M10)', vista.righe === 2 && vista.vince <= 1, JSON.stringify(vista));
+    await shot(p, 'fine-modo-tv');
+    await tv.ctx.close();
+    const piena = await p.waitForFunction(() => !document.querySelector('.tel-fine.corta') && document.querySelector('.tel-fine .fine-punti'), null, { timeout: 5000 }).then(() => true, () => false);
+    check('S28', 'TV chiusa: il telefono torna a mostrare tutto', piena);
+    check('S28', 'nessun errore nelle pagine', !p.errori.length, p.errori.join(' · '));
+    await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
+// ---------- P (09 §2.5): parole visibili sul telefono, in partita ≤ 12 e alla fine ≤ 20, senza i nomi ----------
+// Si contano le parole (con almeno una lettera) dei testi che si vedono nella pagina del telefono senza aprire fogli:
+// anche quelli da scorrere, non quelli nascosti (display, visibility, opacity 0, dettagli chiusi: si conta il solo titolo).
+// Non contano i nomi dei giocatori e le loro iniziali sulle pedine, il codice del tavolo, i numeri (hanno la loro icona)
+// e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
+const TETTO = { partita: 12, fine: 20 };
+function testiVisibili(){
+  const chiuso = (el) => { const d = el.closest('details:not([open])'); return !!d && !el.closest('summary'); };
+  const vis = (el) => { if (!el.getClientRects().length || chiuso(el)) return false; for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
+  const out = [];
+  const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()){
+    const t = n.textContent.replace(/\s+/g, ' ').trim();
+    const el = n.parentElement;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina') || !vis(el)) continue;
+    out.push(t);
+  }
+  return out.join(' ');
+}
+function parole(testo, T){
+  let t = ` ${testo} `;
+  for (const nome of [...NAMES, T.code]) t = t.replace(new RegExp(`(^|[^\\p{L}])${nome}(?=[^\\p{L}]|$)`, 'gu'), '$1 ');
+  return t.match(/\p{L}[\p{L}'’]*/gu) || [];
+}
+const paroleMisurate = [];
+async function contaParole(p, T, game, schermo){
+  const w = parole(await p.evaluate(testiVisibili), T);
+  paroleMisurate.push({ game, schermo, n: w.length, parole: w.join(' ') });
+  const tetto = schermo.startsWith('fine') ? TETTO.fine : TETTO.partita;
+  check('P', `${game} ${schermo}: ${w.length} parole (tetto ${tetto})`, w.length <= tetto, w.join(' '));
+}
+async function provaParole(game){
+  const cfg = GIOCHI[game];
+  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 });
+  try {
+    await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    const vp = { width: 390, height: 844 };
+    let p = await apri(T, { viewport: vp });
+    await contaParole(p, T, game, 'partita, tocca a te');
+    await p.ctx.close();
+    await T.avanza(() => false, { ms: 240000 });
+    if (T.st.table.phase !== 'fine') return check('P', `${game}: la partita finisce`, false, T.st.table.phase);
+    for (const i of [0, 1]){
+      p = await apri(T, { i, viewport: vp });
+      await p.waitForSelector('.tel-fine');
+      await contaParole(p, T, game, `fine ${i ? 'ospite' : 'capotavola'}`);
+      await p.ctx.close();
+    }
+    // in modo TV, con la TV accesa, il telefono ha la riga del risultato (S28)
+    const tv = await apri(T, { tv: true });
+    p = await apri(T, { viewport: vp, modo: 'tv' });
+    await p.waitForSelector('.tel-fine.corta', { timeout: 5000 }).catch(() => {});
+    await contaParole(p, T, game, 'fine con la TV');
+    await p.ctx.close(); await tv.ctx.close();
+  } finally { T.chiudi(); }
+}
+
+// ---------- V (09 §8): schermate per l'occhio, telefono 390×844, computer 1366×768 e TV 1920×1080, nelle due stagioni ----------
+const STAGIONI = { feste: '2026-12-04T10:00:00', estate: '2026-06-15T10:00:00' };
+async function apriIl(T, quando, opts){
+  const p = await apri(T, opts);
+  await p.ctx.clock.setFixedTime(new Date(quando));
+  await p.reload(); await p.waitForSelector(opts.tv ? '.tv-tavolo' : '.tel-barra', { timeout: 10000 }); await p.waitForTimeout(400);
+  return p;
+}
+async function provaVista(game){
+  const cfg = GIOCHI[game];
+  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 });
+  try {
+    await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    for (const [stagione, quando] of Object.entries(STAGIONI)){
+      for (const [nome, opts] of [['tel', { viewport: { width: 390, height: 844 } }], ['pc', { viewport: { width: 1366, height: 768 } }], ['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }]]){
+        const p = await apriIl(T, quando, opts);
+        const m = await p.evaluate(pageAudit);
+        const pb = problemi(m, { schermo: nome === 'tv' ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false }).filter((x) => !/mr-emoji/.test(x));
+        check('V', `${game} ${nome} ${stagione}: contrasti e misure dei testi`, !pb.length, pb.slice(0, 4).join(' · '));
+        check('V', `${game} ${nome} ${stagione}: niente trabocco orizzontale`, m.scrollW <= m.vw, `${m.scrollW} su ${m.vw}`);
+        if (!opts.tv){ const sov = await p.evaluate(sovrapposti); check('V', `${game} ${nome} ${stagione}: nessun testo sovrapposto`, !sov.length, sov.slice(0, 4).join(' · ')); }
+        await shot(p, `v-${game}-${nome}-${stagione}`);
+        await p.ctx.close();
+      }
+    }
+    await T.avanza(() => false, { ms: 240000 });
+    if (T.st.table.phase !== 'fine') return;
+    for (const [stagione, quando] of Object.entries(STAGIONI)){
+      for (const [nome, opts] of [['fine-tel', { viewport: { width: 390, height: 844 } }], ['fine-ospite', { i: 1, viewport: { width: 390, height: 844 } }], ['fine-tv', { tv: true }]]){
+        const p = await apriIl(T, quando, opts);
+        await p.waitForTimeout(500);
+        const m = await p.evaluate(pageAudit);
+        const pb = problemi(m, { schermo: nome === 'fine-tv' ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false });
+        check('V', `${game} ${nome} ${stagione}: contrasti e misure dei testi`, !pb.length, pb.slice(0, 4).join(' · '));
+        await shot(p, `v-${game}-${nome}-${stagione}`);
+        await p.ctx.close();
+      }
+    }
+  } finally { T.chiudi(); }
+}
+
+try {
+  if (want('P')) for (const g of giochi) await provaParole(g);
+  if (only.includes('V')) for (const g of giochi) await provaVista(g);   // solo a richiesta: 154 schermate
+  if (want('S28')) await provaRisultato();
+  if (want('M')) await provaMovimento();
+  if (want('S21')) await provaTVScollegata();
+  if (want('B-10')) await provaChiudi();
+  if (want('B-4')) await provaTocchi();
+  if (want('B-3')) await provaTressette();
+  if (want('B-5')) await provaMomento();
+  if (want('B-2')) await provaBurraco();
+  if (want('B-7')) await provaScopaTV();
+  if (want('B-5') || want('B-6') || want('B-7') || want('B-8') || want('B9')) for (const g of giochi) await provaMeta(g);
+  if (want('B-1') || want('B-7') || want('B9')) for (const g of giochi) await provaFine(g);
+} catch (e){
+  fails.push(`errore: ${e.stack || e.message}`);
+  console.error(e);
+} finally {
+  await browser.close();
+  await srv.close();
+}
+if (paroleMisurate.length){
+  console.log('\nParole visibili sul telefono (09 §2.5, senza nomi, codice e numeri):');
+  for (const x of paroleMisurate) console.log(`  ${x.game.padEnd(17)} ${x.schermo.padEnd(20)} ${String(x.n).padStart(3)}  ${x.parole}`);
+}
+console.log(`\n${ok.length} controlli verdi, ${fails.length} rossi`);
+if (fails.length){ for (const f of fails) console.log(`✗ ${f}`); process.exit(1); }
+console.log('OK: hub-partita verde');

@@ -1,7 +1,7 @@
 // Mazzo napoletano disegnato da zero in SVG (docs/gaming-hub/redesign/06-mazzo-tradizionale.md).
 // Segue il MODELLO tradizionale (semi, disposizioni, figure intere in piedi su una base, colori): forme e tratti sono
 // nostri, nessun contorno ricalcato o vettorializzato da mazzi stampati. Ogni carta è un <symbol> «nap-D1»… «nap-B10»
-// (viewBox 100×170) fatto di <use> che richiamano i pezzi (monete, coppe, bastoni, spade, figure): nella pagina una
+// (viewBox 100×170) fatto di <use> che richiamano i pezzi (denari, coppe, bastoni, spade, figure): nella pagina una
 // carta costa un <svg> e un <use>. Tutto si genera una volta sola, in installCardSymbols().
 
 // tavolozza tradizionale: rosso, giallo, verde, blu, carne, con il contorno scuro della stampa
