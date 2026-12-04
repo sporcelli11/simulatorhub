@@ -148,3 +148,20 @@ scelte dall'utente, tutte come proposte:
   fammi provare prima un MVP appena finisce ciò a cui stai lavorando»): quando la nuova pelle è finita (P2 e P3),
   PL-A e PL-B si uniscono, si verificano e si pubblicano sul sito come **MVP da provare**; il ramo
   `infra/fondamenta` continua a parte e **si unisce solo dopo la prova dell'utente e il suo via**.
+
+
+## G11 · 04/12/2026 · Sulle carte si trascina o si tocca, niente pulsanti (richiesta dell'utente)
+
+Richiesta: «Trattandosi di carte, secondo me devi prevedere che molte delle azioni sulle carte siano di trascinamento
+oppure di touch. Non affidarti a pulsanti che indichino i tocchi che magari possono essere abbastanza scomodi o meno
+usuali.»
+
+- Ogni mossa che riguarda una carta si fa sulla carta: la si trascina dove deve andare (tavolo, carta da prendere,
+  combinazione, pozzo, posto del vicino) oppure la si tocca e si tocca il punto d'arrivo acceso. Spariscono i
+  pulsanti «Gioca», «Prendi», «Cala», «Attacca», «Scarta», «Pesca», «Scambio».
+- Il tocco resta sempre e fa la stessa cosa del trascinamento (telecomando, tastiera, accessibilità); un tocco gioca
+  quando la carta ha una sola mossa valida, come oggi.
+- Restano pulsanti, con icona, solo le scelte che non muovono una carta (ordina, dai le carte, puntate e asta in
+  gettoni, «Sto», accuse).
+- Sostituisce 00 §9 e §11 e 03 §3 e §6 dove escludevano il trascinamento. Specifica, contratto con i giochi e ordine di
+  lavoro (G1 livello dei gesti, G2 giochi a prese, G3 giochi con combinazioni): `docs/gaming-hub/redesign/10-gesti-sulle-carte.md`.
