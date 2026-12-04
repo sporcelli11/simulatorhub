@@ -61,7 +61,9 @@
 
 /* telefono: la mano (dieci carte su due file), accuse e segnali (pulsanti con lo spessore della pelle) */
 .ts-mano .mano { flex-wrap: wrap; gap: 8px 5px; }
-.ts-mano .mano .carta { --cw: min(17vw, 11vh, 96px); }
+/* cinque per fila, mai tre file: con 17vw a 390 ne stavano quattro (10 carte su tre file, il tavolo sotto la piega);
+   35px: i quattro spazi tra le carte e fino a tre stacchi tra i semi */
+.ts-mano .mano .carta { --cw: min(calc((100vw - 2 * var(--margine-pagina) - 35px) / 5), 11vh, 96px); }
 .ts-mano .mano .carta.ts-stacco { margin-left: 5px; }
 .ts-mano .mano .carta.ts-spenta { opacity: .35; }
 .ts-mano .mano .carta.ts-nuova { box-shadow: 0 0 0 3px var(--anello); }
@@ -84,6 +86,8 @@
 .tel-tavolo .ts-pila .carta { --cw: 40px; margin-right: -24px; }   /* ultima presa: facce piccole, mai sotto 40 px */
 .tel-tavolo .ts-pescata .carta { --cw: 40px; }   /* la carta pescata dall'altro: faccia piccola, come l'ultima presa */
 .tel-tavolo .ts-posto.p-sinistra .chi, .tel-tavolo .ts-posto.p-destra .chi { flex-direction: column; gap: 4px; }
+/* in due l'avversario in alto ha tutta la larghezza: pedina, dorsi e conti su una riga invece di tre */
+.tel-tavolo .ts.n2 .ts-posto.p-alto { grid-column: 1 / -1; }
 .tel-tavolo .ts-posto.p-sinistra .ts-nome, .tel-tavolo .ts-posto.p-destra .ts-nome { white-space: normal; text-align: center; line-height: 1.1; }
 
 /* TV */
