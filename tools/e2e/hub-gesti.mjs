@@ -236,6 +236,22 @@ try {
     await nessunVolo(p, 1000);
     assert.equal(await mosse(p), n1, 'trascinata piano e lasciata fuori dal tavolo: niente');
     assert.equal(await inMano(p, 'C2'), 1);
+    // un tocco vero subito dopo un trascinamento vale: si ignora solo il clic che il browser manda alla fine del
+    // trascinamento, che non ha un suo dito posato (prima si perdeva anche un tocco entro 300 ms, per esempio su «Dai
+    // le carte» appena giocata l'ultima carta)
+    console.log('· un tocco subito dopo un trascinamento');
+    const d9t = await centro(p, '[data-play="D9"]');
+    const c2c = await centro(p, '[data-play="C2"]');
+    const d9box = await p.locator('[data-play="D9"]').boundingBox();
+    const d9 = { x: d9box.x + d9box.width / 2, y: d9box.y + d9box.height / 2 };
+    assert.ok(Math.abs(d9.x - d9t.x) < 2 && d9.x > 0 && d9.x < (await p.evaluate(() => innerWidth)), 'il nove è nello schermo');
+    await dito(cdp, linea(c2c, { x: c2c.x + 6, y: Math.max(manoTop + 30, c2c.y - 100) }, 8), { pausa: 40, fermo: 200 });
+    await dito(cdp, [d9]);   // subito, entro i 300 ms
+    await p.waitForFunction(() => window.__prova.sel().join() === 'D9', null, { timeout: 1500 });
+    await nessunVolo(p, 1000);
+    await dito(cdp, [d9]);
+    await p.waitForFunction(() => window.__prova.sel().length === 0, null, { timeout: 1500 });
+    assert.equal(await mosse(p), n1, 'nessuna mossa');
 
     // aggiornamento del tavolo a metà gesto: la mano non cambia; al rilascio la mossa non vale più e la carta torna
     console.log('· aggiornamento a metà gesto');

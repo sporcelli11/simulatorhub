@@ -50,14 +50,14 @@
 .mano.sn-mano .carta { --cw: min(calc((100vw - 2 * var(--margine-pagina) - 24px) / 5 - .5px), 92px, 10.5vh); }
 .mano.sn-mano.n1 .carta, .mano.sn-mano.n2 .carta, .mano.sn-mano.n3 .carta, .mano.sn-mano.n4 .carta, .mano.sn-mano.n5 .carta { --cw: min(18.5vw, 118px, 15vh); }
 .mano.sn-mano .carta.scelta { transform: translateY(-10px); }
-.sn-prendi { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin: 0 0 30px; }
-.sn-presa-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 3.25rem; padding: .375rem .75rem; border: 0; border-radius: 1rem;
-  background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 4px 0 var(--oro-spessore); font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none;
+/* telefono: i gruppi fra cui scegliere la presa, sopra le carte della mano (10 §4): solo le facce; si toccano, o ci si
+   porta sopra la carta. Acceso: l'anello oro di gesti.css */
+.sn-gruppi { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-2); margin: 0 0 30px; } /* 30px: la carta scelta si alza */
+.sn-gruppo { display: inline-flex; align-items: center; gap: 2px; min-height: 3.25rem; padding: .375rem .5rem; border: 0; border-radius: 1rem;
+  background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello), 0 4px 0 rgba(0, 0, 0, .28);
   cursor: pointer; touch-action: manipulation; transition: transform var(--dur-pressione) ease-out; }
-.sn-presa-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--oro-spessore); }
-.sn-presa-btn .carta.mini-faccia { --cw: 38px; }
-.sn-presa-testo { margin-right: 6px; }
-.sn-presa-btn.sn-lascia { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello), 0 4px 0 rgba(0, 0, 0, .28); }
+.sn-gruppo:active { transform: translateY(3px); }
+.sn-gruppo .carta.mini-faccia { --cw: 38px; }
 .sn-avanti { display: flex; justify-content: center; }
 
 /* Le carte in tavola si vedono sempre tutte intere, mai sovrapposte né tagliate (richiesta del coordinatore, 04/12): la
