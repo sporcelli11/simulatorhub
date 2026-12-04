@@ -1,18 +1,19 @@
 // Risultati delle partite su Postgres vero (npm run test:db): la sessione riconosciuta all'apertura del WebSocket del
 // tavolo, la partita rigiocata e scritta dal tavolo in una transazione (partita, posti, statistiche), due volte = una,
-// ospiti e computer senza utente, solo account confermati, partite manomesse scartate, il giro completo nel
-// Durable Object. Il client non manda mai risultati: non esiste una rotta per farlo.
+// due partite con lo stesso seme = due, ospiti e computer senza utente, solo account confermati con la sessione
+// dell'apertura ancora aperta, partite manomesse scartate, il giro completo nel Durable Object e nel server di
+// sviluppo. Il client non manda mai risultati: non esiste una rotta per farlo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'kysely';
 import { databaseDiProva } from './aiuto.mjs';
 import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA, entraCon } from './aiuto-api.mjs';
 import { sincronizzaGiochi } from '../../services/db/src/giochi.js';
-import { scriviPartita, idPartita, ErrorePartita } from '../../services/api/src/partite.js';
+import { scriviPartita, ErrorePartita } from '../../services/api/src/partite.js';
 import { scriviCoda } from '../../services/api/src/partite-tavolo.js';
-import { richiestaPerIlTavolo, utenteDelTavolo } from '../../services/api/src/sessione-tavolo.js';
-import { createTable, handle, stateFor, tick } from '../../services/table/src/table.js';
-import { Table, INTESTAZIONE_UTENTE } from '../../services/table/src/durable.js';
+import { richiestaPerIlTavolo, utenteDelTavolo, improntaSessione } from '../../services/api/src/sessione-tavolo.js';
+import { createTable, handle, stateFor, tick, newMatchId } from '../../services/table/src/table.js';
+import { Table, INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE } from '../../services/table/src/durable.js';
 import { GAMES as games } from '../../games/index.js';
 import { ROTTE } from '../../services/api/src/index.js';
 
@@ -41,13 +42,16 @@ async function registra(email, username, { conferma = true } = {}){
   return { id, b };
 }
 
+/** Impronta dell'ultima sessione aperta di un utente (quella che il Worker mette nell'intestazione). */
+const sessioneDi = async (userId) => improntaSessione((await righe(sql`SELECT id FROM sessions WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 1`))[0].id);
+
 const key = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
-/** Una partita intera al tavolo (logica pura), con gli utenti dati; restituisce la partita in coda. */
+/** Una partita intera al tavolo (logica pura), con gli utenti dati (e le loro sessioni); restituisce la partita in coda. */
 async function partita(gioco, posti, { bot } = {}){
   const table = createTable('ABCDE', 1000);
   const atts = [];
   for (const [i, utente] of posti.entries()){
-    const att = { role: 'p', ...(utente ? { utente } : {}) };
+    const att = { role: 'p', ...(utente ? { utente, sessione: await sessioneDi(utente) } : {}) };
     assert.ok((await handle(table, att, { t: 'ciao', name: `G${i}`, key: key(i) }, { games, now: 1000 })).ok);
     atts.push(att);
   }
@@ -75,11 +79,18 @@ test('apertura del WebSocket: l\'utente lo dice la sessione, mai il client; solo
   utenti.bea = await registra('bea@esempio.it', 'bea');
   const ws = (h) => new Request('http://localhost:8787/api/tavoli/ABCDE/ws?role=p', { headers: { origin: 'http://localhost:8787', upgrade: 'websocket', ...h } });
   // con il cookie di Anna e un'intestazione falsa: arriva l'id vero
-  const r = await richiestaPerIlTavolo(ws({ cookie: cookieDi(utenti.anna.b), [INTESTAZIONE_UTENTE]: utenti.bea.id }), env, { runtime: 'node' });
+  const falso = { [INTESTAZIONE_UTENTE]: utenti.bea.id, [INTESTAZIONE_SESSIONE]: await sessioneDi(utenti.bea.id) };
+  const r = await richiestaPerIlTavolo(ws({ cookie: cookieDi(utenti.anna.b), ...falso }), env, { runtime: 'node' });
   assert.equal(r.headers.get(INTESTAZIONE_UTENTE), utenti.anna.id);
+  // l'impronta dell'id della sessione di Anna (mai il token)
+  const [sa] = await righe(sql`SELECT id, token, encode(sha256(convert_to(id, 'UTF8')), 'hex') AS impronta FROM sessions WHERE user_id = ${utenti.anna.id}`);
+  assert.equal(r.headers.get(INTESTAZIONE_SESSIONE), sa.impronta);
+  assert.equal(r.headers.get(INTESTAZIONE_SESSIONE), await improntaSessione(sa.id));
+  assert.ok(![r.headers.get(INTESTAZIONE_UTENTE), r.headers.get(INTESTAZIONE_SESSIONE)].some((v) => v.includes(sa.token) || v.includes(sa.id)), 'né token né id della sessione');
   assert.equal(r.headers.get('upgrade'), 'websocket');
-  // senza cookie, con un cookie falso, con gli account spenti: ospite (l'intestazione del client sparisce)
-  assert.equal((await richiestaPerIlTavolo(ws({ [INTESTAZIONE_UTENTE]: utenti.bea.id }), env, { runtime: 'node' })).headers.get(INTESTAZIONE_UTENTE), null);
+  // senza cookie, con un cookie falso, con gli account spenti: ospite (le intestazioni del client spariscono)
+  const senza = await richiestaPerIlTavolo(ws(falso), env, { runtime: 'node' });
+  assert.deepEqual([senza.headers.get(INTESTAZIONE_UTENTE), senza.headers.get(INTESTAZIONE_SESSIONE)], [null, null]);
   assert.equal(await utenteDelTavolo(ws({ cookie: 'tavolata.session_token=falso.falso' }), env, { runtime: 'node' }), null);
   assert.equal(await utenteDelTavolo(ws({ cookie: cookieDi(utenti.anna.b) }), { ...env, ACCOUNTS: 'spenti' }, { runtime: 'node' }), null);
   // un account NON confermato con una sessione (Google con l'email non verificata): gioca da ospite
@@ -93,7 +104,7 @@ test('apertura del WebSocket: l\'utente lo dice la sessione, mai il client; solo
 test('partita con un utente, un ospite e il computer: rigiocata e scritta; posti, esiti e statistiche; due volte = una', async () => {
   const { p, table } = await partita('briscola', [utenti.anna.id, null], { bot: 'bravo' });
   assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta');
-  const id = await idPartita(p.seed);
+  const { id } = p;
   const [m] = await righe(sql`SELECT game_id, seats, moves, ranked, started_at, ended_at FROM matches WHERE id = ${id}`);
   assert.deepEqual({ ...m, started_at: +m.started_at, ended_at: +m.ended_at }, { game_id: 'briscola', seats: 3, moves: p.log.length, ranked: false, started_at: 2000, ended_at: p.fine });
   assert.ok(p.fine >= 3000);
@@ -123,14 +134,14 @@ test('solo account confermati; lo stesso utente in due posti conta una volta; so
   // l'account non confermato (anche se qualcuno lo mettesse in coda) gioca da ospite: niente partite né statistiche
   const a = await partita('briscola', [utenti.bea.id, utenti.nc]);
   assert.equal(await scriviPartita(t.dbApp, a.p, { games }), 'scritta');
-  const ida = await idPartita(a.p.seed);
+  const ida = a.p.id;
   assert.deepEqual((await righe(sql`SELECT kind, user_id FROM match_players WHERE match_id = ${ida} ORDER BY seat`)).map((x) => x.kind).sort(), ['ospite', 'utente']);
   assert.equal((await righe(sql`SELECT count(*)::int AS n FROM match_players WHERE user_id = ${utenti.nc}`))[0].n, 0);
   assert.equal((await righe(sql`SELECT count(*)::int AS n FROM user_game_stats WHERE user_id = ${utenti.nc}`))[0].n, 0);
   // stesso utente su due telefoni
   const b = await partita('briscola', [utenti.bea.id, utenti.bea.id]);
   assert.equal(await scriviPartita(t.dbApp, b.p, { games }), 'scritta');
-  assert.deepEqual((await righe(sql`SELECT kind FROM match_players WHERE match_id = ${await idPartita(b.p.seed)} ORDER BY seat`)).map((x) => x.kind).sort(), ['ospite', 'utente']);
+  assert.deepEqual((await righe(sql`SELECT kind FROM match_players WHERE match_id = ${b.p.id} ORDER BY seat`)).map((x) => x.kind).sort(), ['ospite', 'utente']);
   assert.equal((await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${utenti.bea.id}`))[0].played, 2);
   // soli ospiti e computer: il tavolo non mette niente in coda; e una coda con un solo non confermato non scrive
   assert.equal((await partita('briscola', [null], { bot: 'facile' })).p, null);
@@ -138,13 +149,38 @@ test('solo account confermati; lo stesso utente in due posti conta una volta; so
   const prima = (await righe(sql`SELECT count(*)::int AS n FROM matches`))[0].n;
   assert.equal(await scriviPartita(t.dbApp, c.p, { games }), 'senza-utenti');
   assert.equal((await righe(sql`SELECT count(*)::int AS n FROM matches`))[0].n, prima);
+  // un posto con un'impronta di sessione che non c'è (o senza impronta): ospite
+  const d = await partita('briscola', [utenti.bea.id, utenti.anna.id]);
+  const seatBea = d.p.posti.findIndex((x) => x.utente === utenti.bea.id);
+  const conSessioneFalsa = { ...d.p, posti: d.p.posti.map((x, i) => (i === seatBea ? { ...x, sessione: 'f'.repeat(64) } : x.utente ? { utente: x.utente } : x)) };
+  assert.equal(await scriviPartita(t.dbApp, conSessioneFalsa, { games }), 'senza-utenti');
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM matches WHERE id = ${d.p.id}`))[0].n, 0);
+  // la sessione giusta ma scaduta: ospite anche lei
+  const soloBea = { ...d.p, posti: d.p.posti.map((x, i) => (i === seatBea ? x : x.utente ? { utente: null } : x)) };
+  await righe(sql`UPDATE sessions SET expires_at = now() - interval '1 second' WHERE user_id = ${utenti.bea.id}`);
+  assert.equal(await scriviPartita(t.dbApp, soloBea, { games }), 'senza-utenti');
+  await righe(sql`UPDATE sessions SET expires_at = now() + interval '30 days' WHERE user_id = ${utenti.bea.id}`);
+  assert.equal(await scriviPartita(t.dbApp, soloBea, { games }), 'scritta', 'con la sessione aperta conta');
+});
+
+test('due partite diverse con lo stesso seme (e le stesse mosse): due righe, tutte e due contano', async () => {
+  const { p } = await partita('briscola', [utenti.anna.id], { bot: 'facile' });
+  const prima = (await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${utenti.anna.id} AND game_id = 'briscola'`))[0].played;
+  const gemella = { ...p, id: newMatchId(), inizio: p.inizio + 60_000, fine: p.fine + 60_000 };
+  assert.equal(gemella.seed, p.seed);
+  assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta');
+  assert.equal(await scriviPartita(t.dbApp, gemella, { games }), 'scritta');
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM matches WHERE id IN (${p.id}, ${gemella.id})`))[0].n, 2);
+  assert.equal((await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${utenti.anna.id} AND game_id = 'briscola'`))[0].played, prima + 2);
+  // e i tentativi della stessa partita portano lo stesso id: non duplicano
+  assert.equal(await scriviPartita(t.dbApp, gemella, { games }), 'gia-scritta');
 });
 
 test('a squadre (briscola in quattro): squadra ed esito di ogni posto, statistiche dei due compagni', async () => {
   utenti.ciro = await registra('ciro@esempio.it', 'ciro');
   const { p, table } = await partita('briscola', [utenti.anna.id, null, utenti.ciro.id, null]);
   assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta');
-  const posti = await righe(sql`SELECT seat, team, outcome, points, user_id FROM match_players WHERE match_id = ${await idPartita(p.seed)} ORDER BY seat`);
+  const posti = await righe(sql`SELECT seat, team, outcome, points, user_id FROM match_players WHERE match_id = ${p.id} ORDER BY seat`);
   const r = games.briscola.rules.status(table.match.state).result;
   for (const x of posti){
     assert.equal(x.team, x.seat % 2);
@@ -163,6 +199,7 @@ test('partite manomesse o sbagliate: scartate senza righe (rigiocare dal seme no
   await assert.rejects(scriviPartita(t.dbApp, { ...p, log: p.log.slice(0, 3) }, { games }), (e) => e instanceof ErrorePartita && e.motivo === 'non-finita');
   await assert.rejects(scriviPartita(t.dbApp, { ...p, seed: 'nonunseme' }, { games }), ErrorePartita);
   await assert.rejects(scriviPartita(t.dbApp, { ...p, game: 'poker' }, { games }), ErrorePartita);
+  await assert.rejects(scriviPartita(t.dbApp, { ...p, id: 'non-un-id' }, { games }), (e) => e instanceof ErrorePartita && e.motivo === 'forma');
   assert.equal((await righe(sql`SELECT count(*)::int AS n FROM matches`))[0].n, prima);
   // dal tavolo: la manomessa si toglie dalla coda (fatto), quella buona si scrive
   const registro = [];
@@ -175,7 +212,7 @@ test('partite manomesse o sbagliate: scartate senza righe (rigiocare dal seme no
   assert.deepEqual(await scriviCoda([altra], giu, { runtime: 'node', scrivi: () => {} }), ['riprova']);
   // account spenti: non si scrive niente e la coda si svuota
   assert.deepEqual(await scriviCoda([altra], { ...env, ACCOUNTS: 'spenti' }, { runtime: 'node' }), ['fatto']);
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM matches WHERE id = ${await idPartita(altra.seed)}`))[0].n, 0);
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM matches WHERE id = ${altra.id}`))[0].n, 0);
 });
 
 // ── il giro completo nel Durable Object (ambiente finto come in test/table/hosts.test.mjs, database vero) ─────────
@@ -203,11 +240,12 @@ test('Durable Object: utente dall\'intestazione del Worker, partita contro il co
     const envDo = { ...env, HYPERDRIVE: { connectionString: t.urlApp } };     // come nel Worker
     const obj = new Table(ctx, envDo);
     await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
-    // la richiesta come la prepara il Worker (richiestaPerIlTavolo): intestazione con l'id letto dalla sessione
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ [INTESTAZIONE_UTENTE]: utenti.ciro.id }) });
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv', headers: new Headers({ [INTESTAZIONE_UTENTE]: utenti.anna.id }) });
+    // la richiesta come la prepara il Worker (richiestaPerIlTavolo): id e impronta della sessione letti dal server
+    const sessCiro = await sessioneDi(utenti.ciro.id);
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ [INTESTAZIONE_UTENTE]: utenti.ciro.id, [INTESTAZIONE_SESSIONE]: sessCiro }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv', headers: new Headers({ [INTESTAZIONE_UTENTE]: utenti.anna.id, [INTESTAZIONE_SESSIONE]: sessCiro }) });
     const [phone, tv] = ctx.sockets;
-    assert.deepEqual(phone.att, { role: 'p', utente: utenti.ciro.id });
+    assert.deepEqual(phone.att, { role: 'p', utente: utenti.ciro.id, sessione: sessCiro });
     assert.deepEqual(tv.att, { role: 'tv' }, 'la TV non è un giocatore');
     await obj.webSocketMessage(phone, JSON.stringify({ t: 'ciao', name: 'Ciro', key: 'c'.repeat(32) }));
     await obj.webSocketMessage(phone, JSON.stringify({ t: 'gioco', game: 'briscola' }));
@@ -232,7 +270,7 @@ test('Durable Object: utente dall\'intestazione del Worker, partita contro il co
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
 });
 
-test('server di sviluppo con gli account: registrazione, WebSocket con il cookie, partita contro il computer, risultato nel database', async () => {
+test('server di sviluppo con gli account: registrazione, WebSocket con il cookie, partita contro il computer, risultato nel database; dopo una nuova password (sessioni chiuse) il tavolo aperto non scrive più', async () => {
   const { WebSocket } = await import('ws');
   const { createServer } = await import('node:net');
   const { startDevServer } = await import('../../services/signal/src/dev-server.js');
@@ -250,9 +288,12 @@ test('server di sviluppo con gli account: registrazione, WebSocket con il cookie
     };
     assert.equal((await chiedi('/api/auth/sign-up/email', { email: 'dora@esempio.it', password: 'una frase lunga e mia', username: 'dora', consensi })).status, 200);
     // l'email parte dopo la risposta (in sottofondo, come waitUntil sul Worker): la si aspetta
-    let posta;
-    for (let i = 0; i < 100 && !(posta = postaInviata.findLast((m) => m.a === 'dora@esempio.it')); i++) await new Promise((ok) => setTimeout(ok, 20));
-    const codice = posta.testo.match(/\b(\d{6})\b/)[1];
+    const codiceDi = async (tipo, dopo = 0) => {
+      let posta;
+      for (let i = 0; i < 100 && !(posta = postaInviata.findLast((m) => m.a === 'dora@esempio.it' && m.tipo === tipo && m.quando >= dopo)); i++) await new Promise((ok) => setTimeout(ok, 20));
+      return posta.testo.match(/\b(\d{6})\b/)[1];
+    };
+    const codice = await codiceDi('email-verification');
     assert.equal((await chiedi('/api/auth/email-otp/verify-email', { email: 'dora@esempio.it', otp: codice })).status, 200);
     const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = 'dora@esempio.it'`);
     const { code } = await (await fetchVero(`${sito}/api/tavoli`, { method: 'POST', headers: { origin: sito } })).json();
@@ -270,21 +311,43 @@ test('server di sviluppo con gli account: registrazione, WebSocket con il cookie
     manda({ t: 'gioco', game: 'briscola' }); manda({ t: 'bot', level: 'facile' }); manda({ t: 'via' });
     await aspetta((m) => m.table?.phase === 'partita');
     const tavolo = srv.tables.get(code);
-    for (let guard = 0; tavolo.table.phase === 'partita'; guard++){
-      assert.ok(guard < 400, 'la partita non finisce');
-      const s = arrivati.findLast((m) => m.t === 'stato');
-      const prima = arrivati.length;
-      if (s.table.phase === 'partita' && s.legal?.length) manda({ t: 'mossa', action: s.legal[0] });
-      // il computer muove dopo 1,1 s: per non aspettare gli si anticipa la sveglia, e un nuovo «ciao» (come un
-      // telefono che si ricollega) la riarma
-      else { tavolo.table.botAt = Date.now(); manda({ t: 'ciao', name: 'Dora', key: 'd'.repeat(32) }); }
-      await aspetta(() => arrivati.length > prima).catch(() => {});
-    }
+    const gioca = async (passi = Infinity) => {
+      for (let guard = 0; tavolo.table.phase === 'partita' && guard < passi; guard++){
+        assert.ok(guard < 400, 'la partita non finisce');
+        const s = arrivati.findLast((m) => m.t === 'stato');
+        const prima = arrivati.length;
+        if (s.table.phase === 'partita' && s.legal?.length) manda({ t: 'mossa', action: s.legal[0] });
+        // il computer muove dopo 1,1 s: per non aspettare gli si anticipa la sveglia, e un nuovo «ciao» (come un
+        // telefono che si ricollega) la riarma
+        else { tavolo.table.botAt = Date.now(); manda({ t: 'ciao', name: 'Dora', key: 'd'.repeat(32) }); }
+        await aspetta(() => arrivati.length > prima).catch(() => {});
+      }
+    };
+    const scritto = async () => { for (let i = 0; i < 100 && (tavolo.table.daScrivere?.length || tavolo.writing); i++) await new Promise((ok) => setTimeout(ok, 50)); };
+    await gioca();
     assert.ok(!arrivati.some((m) => JSON.stringify(m).includes(id)), 'l’id non arriva al telefono');
-    for (let i = 0; i < 100 && (tavolo.table.daScrivere?.length || tavolo.writing); i++) await new Promise((ok) => setTimeout(ok, 50));
+    await scritto();
     assert.deepEqual(tavolo.table.daScrivere, []);
     assert.equal((await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${id}`))[0].played, 1);
     assert.equal(await partiteAnna(), primaAnna, 'l’intestazione mandata dal client non conta');
+
+    // seconda partita: a metà Dora (o chi ha il suo codice) sceglie una nuova password, che chiude tutte le sessioni.
+    // Il WebSocket resta aperto, ma la partita non conta più per il suo account.
+    const partiteDora = async () => (await righe(sql`SELECT count(*)::int AS n FROM match_players WHERE user_id = ${id}`))[0].n;
+    manda({ t: 'ancora' });
+    for (let i = 0; i < 100 && tavolo.table.phase !== 'partita'; i++) await new Promise((ok) => setTimeout(ok, 20));
+    await new Promise((ok) => setTimeout(ok, 50));
+    await gioca(6);
+    assert.equal(tavolo.table.phase, 'partita');
+    const quando = Date.now();
+    assert.equal((await chiedi('/api/auth/email-otp/request-password-reset', { email: 'dora@esempio.it' })).status, 200);
+    assert.equal((await chiedi('/api/auth/email-otp/reset-password', { email: 'dora@esempio.it', otp: await codiceDi('forget-password', quando), password: 'un\'altra frase lunga' })).status, 200);
+    assert.equal((await righe(sql`SELECT count(*)::int AS n FROM sessions WHERE user_id = ${id}`))[0].n, 0, 'sessioni chiuse');
+    await gioca();
+    await scritto();
+    assert.deepEqual(tavolo.table.daScrivere, [], 'la coda si svuota: la partita è «fatta», senza utenti');
+    assert.equal(await partiteDora(), 1, 'nessuna partita in più per Dora');
+    assert.equal((await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${id}`))[0].played, 1);
     ws.terminate();
   } finally { await srv.close(); }
 });

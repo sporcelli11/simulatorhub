@@ -138,32 +138,44 @@ di accendere gli account va controllato che giri.
 - Li scrive **solo il tavolo** (Durable Object `Table`; in sviluppo il server Node): non esiste una rotta per mandare
   risultati (prova in `test/db/partite.db-test.mjs`).
 - **Chi è il giocatore** lo dice la sessione, letta dal Worker quando il telefono apre il WebSocket del tavolo
-  (`services/api/src/sessione-tavolo.js`). Il Worker toglie **sempre** l'intestazione `x-tavolata-utente` mandata dal
-  browser e la rimette solo con l'id letto dalla sessione; il Durable Object non è raggiungibile dai browser. Solo
-  account **confermati**; senza cookie, con gli account spenti o con un errore si gioca da ospite (il gioco non si
+  (`services/api/src/sessione-tavolo.js`). Il Worker toglie **sempre** le intestazioni `x-tavolata-utente` e
+  `x-tavolata-sessione` mandate dal browser e le rimette solo con quello che legge dalla sessione: l'id dell'utente e
+  l'**impronta** (SHA-256) dell'id della sessione, mai il token. Il Durable Object non è raggiungibile dai browser.
+  Solo account **confermati**; senza cookie, con gli account spenti o con un errore si gioca da ospite (il gioco non si
   ferma mai per gli account; senza cookie l'API non si carica nemmeno).
-- Gli id degli utenti restano nel tavolo: **non escono mai nelle viste** (prova che li cerca in tutto ciò che ricevono
+- Il tavolo tiene l'impronta della sessione **per ogni posto**. Al momento di scrivere, **nella stessa transazione**, un
+  posto conta per l'utente solo se l'account è confermato e quella sessione esiste ancora e non è scaduta; se no il
+  posto è un ospite. Così l'uscita, la cancellazione dell'account e la **nuova password con il codice** (che chiude
+  tutte le sessioni, §4) valgono anche per i tavoli rimasti aperti: dopo una presa di possesso o un recupero, il
+  tavolo aperto dall'altro non aggiunge più partite all'account. Chi rientra a partita in corso con un'altra sessione
+  dello stesso account aggiorna il suo posto. Rovescio: una partita scritta in ritardo (database giù per ore) non conta
+  per chi nel frattempo è uscito.
+- Id e impronte restano nel tavolo: **non escono mai nelle viste** (prova che li cerca in tutto ciò che ricevono
   telefoni e TV).
-- A fine partita il tavolo mette in coda seme, varianti, mosse e posti; poi la partita si **rigioca dal seme e dalle
-  mosse** e il risultato si ricava dal replay, non dallo stato salvato. Una partita manomessa (mossa non valida, non
-  finita, seme sbagliato, gioco sconosciuto) si scarta e si scrive nel registro.
-- Una transazione: `matches` (id = impronta SHA-256 del seme, il seme non va nel database), `match_players`, `user_game_stats`.
-  Scrivere due volte la stessa partita non cambia nulla (il tavolo può riprovare dopo un errore di rete).
+- A fine partita il tavolo mette in coda id della partita, seme, varianti, mosse e posti; poi la partita si **rigioca
+  dal seme e dalle mosse** e il risultato si ricava dal replay, non dallo stato salvato. Una partita manomessa (mossa
+  non valida, non finita, seme o id sbagliato, gioco sconosciuto) si scarta e si scrive nel registro.
+- Una transazione: `matches`, `match_players`, `user_game_stats`. L'id della partita è **casuale** (128 bit, deciso dal
+  tavolo al via) e non dipende dal seme (che è comunque di 128 bit e non va nel database): due partite con lo stesso
+  seme restano due. I tentativi portano lo stesso id, quindi scrivere due volte la stessa partita non cambia nulla.
 - Ospiti e computer **senza utente**; una partita di soli ospiti e computer non scrive niente. Lo stesso account su
   due posti conta una volta.
 - Database che non risponde: il tavolo riprova con attese che raddoppiano (1, 2, 4… fino a 64 minuti, 12 tentativi,
   circa 7 ore), poi lascia perdere; il tavolo abbandonato non si chiude finché ha partite da scrivere.
-- Prove: `test/api/partite.test.mjs` (esiti di ogni gioco del catalogo giocato fino alla fine, coda del tavolo, id mai
-  nelle viste, il Worker che toglie l'intestazione), `test/table/hosts.test.mjs` (Durable Object: intestazione →
-  collegamento, attese dei tentativi), `test/db/partite.db-test.mjs` (scrittura vera su Postgres, due volte = una,
-  solo confermati, squadre, partite manomesse, il giro completo nel Durable Object e nel server di sviluppo: un
-  browser si registra, apre il tavolo con il cookie e un'intestazione falsa con l'id di un altro utente, gioca contro
-  il computer; conta solo il cookie).
+- Prove: `test/api/partite.test.mjs` (esiti di ogni gioco del catalogo giocato fino alla fine, coda del tavolo, id e
+  impronte mai nelle viste, rientro con un'altra sessione, il Worker che toglie le intestazioni),
+  `test/table/hosts.test.mjs` (Durable Object: intestazioni → collegamento, attese dei tentativi),
+  `test/db/partite.db-test.mjs` (scrittura vera su Postgres, due volte = una, due partite con lo stesso seme = due,
+  solo confermati, sessione sconosciuta o scaduta = ospite, squadre, partite manomesse, il giro completo nel Durable
+  Object e nel server di sviluppo: un browser si registra, apre il tavolo con il cookie e intestazioni false con l'id
+  di un altro utente, gioca contro il computer e conta solo il cookie; poi, a metà della seconda partita, nuova
+  password con il codice: sessioni chiuse, la partita finisce e per l'account non si scrive niente). Controprova:
+  senza il controllo della sessione due prove falliscono.
 
 ## 9. Dimensione e avvio del Worker
 
 Con l'API e Better Auth (`wrangler deploy --dry-run`, 04/12/2026): **3.146,50 KiB, 543,99 KiB compressi**; con i
-risultati delle partite (D5) **3.176,09 KiB, 550,38 KiB compressi**. Sotto i limiti di **tutti e due i piani** (3 MB
+risultati delle partite (D5) **3.177,75 KiB, 550,88 KiB compressi**. Sotto i limiti di **tutti e due i piani** (3 MB
 compressi con Workers Free, 10 MB con Workers Paid). Prima dell'API erano
 215,35 KiB (54,59 KiB compressi). Le parti più grandi: zod (~850 KiB non compressi, comprese le traduzioni dei
 messaggi), Kysely (~660 KiB), Better Auth (~775 KiB). L'API si carica alla prima richiesta sotto `/api/`; avvio
@@ -182,8 +194,9 @@ può alleggerire.
   04/12/2026: due account confermati, il secondo apre il tavolo con il suo cookie e l'intestazione falsa con l'id del
   primo, briscola contro il computer; il WebSocket si apre in 27 ms con la lettura della sessione, a fine partita una
   riga in `matches`, due posti, le statistiche solo del secondo; un ospite con la stessa intestazione falsa non scrive
-  niente). Non provati su Cloudflare vero: Hyperdrive verso Neon, i tentativi con l'allarme del Durable Object dopo
+  niente; seconda partita con la nuova password scelta a metà: sessioni chiuse, a fine partita `senza-utenti`, niente
+  scritto). Non provati su Cloudflare vero: Hyperdrive verso Neon, i tentativi con l'allarme del Durable Object dopo
   l'ibernazione.
-- Una sessione chiusa (uscita, cancellazione dell'account) non chiude il WebSocket già aperto: la partita in corso
-  resta di quell'account fino alla fine. Se l'account è stato cancellato, la scrittura trova l'utente che non c'è
-  più e lo tratta da ospite.
+- Una sessione chiusa non chiude il WebSocket già aperto (il gioco continua), ma la partita non conta più per
+  l'account (§8). Il controllo è al momento della scrittura, senza blocco della riga: una sessione chiusa proprio
+  mentre si scrive può ancora contare quella partita, già finita.

@@ -60,7 +60,7 @@ Corrispondenza dei campi di Better Auth (camelCase) con le colonne: `SCHEMA_AUTH
 | Tabella | Che cosa | Colonne | Vincoli |
 |---|---|---|---|
 | `games` | catalogo | `id`, `name`, `status` (`gioca`, `presto`, `ritirato`) | copiato da `games/catalog.js` dopo ogni migrazione (`npm run db:giochi`); un gioco tolto diventa `ritirato`, non si cancella |
-| `matches` | una partita finita | `id` (32 cifre esadecimali: impronta del seme), `game_id`, `options` (jsonb ≤ 2 KB), `seats`, `moves`, `ranked`, `started_at`, `ended_at`, `recorded_at` | `ended_at ≥ started_at`; il gioco deve esistere |
+| `matches` | una partita finita | `id` (32 cifre esadecimali, casuale: lo decide il tavolo al via; non dipende dal seme, che non va nel database), `game_id`, `options` (jsonb ≤ 2 KB), `seats`, `moves`, `ranked`, `started_at`, `ended_at`, `recorded_at` | `ended_at ≥ started_at`; il gioco deve esistere |
 | `match_players` | un posto della partita | `match_id`, `seat`, `kind` (`utente`, `ospite`, `computer`), `user_id`, `bot_level`, `team`, `outcome` (`vinto`, `perso`, `pari`), `points` | un ospite o un computer non ha utente; un computer ha sempre il livello; **uno stesso utente al più su un posto** per partita |
 | `user_game_stats` | statistiche per utente e gioco | `played`, `won`, `lost`, `drawn`, `points_total`, `last_played_at` | tutti ≥ 0, `won + lost + drawn ≤ played` |
 
@@ -92,7 +92,7 @@ Prova: `test/db/schema.db-test.mjs` («cancellare un utente…»), eseguita con 
 |---|---|---|
 | utenti, sessioni, modi di entrare, verifiche | Better Auth (API `/api/auth/*`) | il client direttamente |
 | profilo, consensi | API `/api/io/*` (dati convalidati) | |
-| partite, posti, statistiche | **il tavolo** (Durable Object) a fine partita, dopo aver rigiocato la partita dal seme e dalle mosse, in una transazione; scrivere due volte la stessa partita non cambia nulla; solo per gli account **confermati** (gli altri come ospiti); Scala 40 senza punti nelle statistiche (i suoi punti sono penalità). Dettagli in `05-sicurezza.md` §8 | un client: non esiste un'API per mandare risultati |
+| partite, posti, statistiche | **il tavolo** (Durable Object) a fine partita, dopo aver rigiocato la partita dal seme e dalle mosse, in una transazione; scrivere due volte la stessa partita non cambia nulla; solo per gli account **confermati** con la sessione dell'apertura del tavolo ancora aperta (gli altri come ospiti); Scala 40 senza punti nelle statistiche (i suoi punti sono penalità). Dettagli in `05-sicurezza.md` §8 | un client: non esiste un'API per mandare risultati |
 | eventi di sicurezza | API (accessi, blocchi, cancellazioni) | |
 | catalogo dei giochi | `npm run db:migrate` / `db:giochi` dal codice | |
 | pulizia | `npm run db:pulizia` (flusso di manutenzione) | |

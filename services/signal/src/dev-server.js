@@ -48,8 +48,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     t.writing = import('../../api/src/partite-tavolo.js').then((m) => m.scriviCoda(coda, apiEnv, { runtime: 'node' }))
       .catch((e) => { log('errore', e); return coda.map(() => 'riprova'); })
       .then((esiti) => {
-        const fatte = new Set(coda.filter((_, i) => esiti[i] === 'fatto').map((p) => p.seed));
-        t.table.daScrivere = t.table.daScrivere.filter((p) => !fatte.has(p.seed));
+        const fatte = new Set(coda.filter((_, i) => esiti[i] === 'fatto').map((p) => p.id));
+        t.table.daScrivere = t.table.daScrivere.filter((p) => !fatte.has(p.id));
       })
       .finally(() => { t.writing = null; });
   };
@@ -108,8 +108,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       const utente = role === 'p' && /tavolata\.session_token=/.test(headers.get('cookie') || '')
         ? import('../../api/src/sessione-tavolo.js').then((m) => m.utenteDelTavolo(new Request(`http://${req.headers.host}${req.url}`, { headers }), apiEnv, { runtime: 'node' })).catch(() => null)
         : Promise.resolve(null);
-      utente.then((id) => wss.handleUpgrade(req, socket, head, (ws) => {
-        const conn = { ws, att: { role, ...(id ? { utente: id } : {}) } };
+      utente.then((chi) => wss.handleUpgrade(req, socket, head, (ws) => {
+        const conn = { ws, att: { role, ...(chi ? { utente: chi.id, sessione: chi.sessione } : {}) } };
         t.conns.add(conn);
         ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
         if (conn.att.role === 'tv') tableSend(t);   // i telefoni sanno subito che la TV c'è (table.tv)

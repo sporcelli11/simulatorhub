@@ -1,11 +1,13 @@
 // Risultati delle partite senza database: esiti di ogni posto (per posto o per squadra), id della partita, coda del
-// tavolo con gli utenti (mai nelle viste), il Worker che toglie l'intestazione dell'utente mandata dal client.
+// tavolo con gli utenti e le impronte delle sessioni (mai nelle viste), il Worker che toglie le intestazioni
+// dell'utente e della sessione mandate dal client.
 // Le scritture vere su Postgres sono in test/db/partite.db-test.mjs (npm run test:db).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { esitiPosti, idPartita, ErrorePartita } from '../../services/api/src/partite.js';
-import { createTable, handle, stateFor, tick, PENDING } from '../../services/table/src/table.js';
-import { INTESTAZIONE_UTENTE } from '../../services/table/src/durable.js';
+import { esitiPosti, ErrorePartita } from '../../services/api/src/partite.js';
+import { improntaSessione } from '../../services/api/src/sessione-tavolo.js';
+import { createTable, handle, stateFor, tick, PENDING, newMatchId } from '../../services/table/src/table.js';
+import { INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE } from '../../services/table/src/durable.js';
 import { GAMES as games } from '../../games/index.js';
 import { createMatch, seatsAllowed } from '../../packages/engine/src/match.js';
 import worker from '../../services/signal/src/worker.js';
@@ -49,13 +51,12 @@ test('esiti: ogni gioco del catalogo, giocato fino alla fine dal computer, dà u
   }
 });
 
-test('id della partita: impronta del seme, 32 cifre esadecimali, sempre la stessa, mai il seme', async () => {
-  const seme = 'a'.repeat(32);
-  const id = await idPartita(seme);
-  assert.match(id, /^[0-9a-f]{32}$/);
-  assert.equal(id, await idPartita(seme));
-  assert.notEqual(id, seme);
-  assert.notEqual(id, await idPartita('b'.repeat(32)));
+test('id della partita: casuale, 32 cifre esadecimali, mai lo stesso; impronta della sessione: SHA-256 dell\'id', async () => {
+  const ids = new Set(Array.from({ length: 1000 }, newMatchId));
+  assert.equal(ids.size, 1000);
+  assert.ok([...ids].every((x) => /^[0-9a-f]{32}$/.test(x)));
+  // la stessa che calcola Postgres: encode(sha256(convert_to(id, 'UTF8')), 'hex')
+  assert.equal(await improntaSessione('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
 
 const key = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
@@ -73,7 +74,8 @@ async function giocaFinoAllaFine(table, atts, now = 3000){
 
 test('tavolo: a fine partita, con un utente seduto, la partita va in coda (seme, mosse, posti); gli id degli utenti non escono mai nelle viste', async () => {
   const table = createTable('ABCDE', 1000);
-  const anna = { role: 'p', utente: 'utenteAnna0001' }, ospite = { role: 'p' };
+  const sess = 'e5'.repeat(32);
+  const anna = { role: 'p', utente: 'utenteAnna0001', sessione: sess }, ospite = { role: 'p' };
   await handle(table, anna, { t: 'ciao', name: 'Anna', key: key(1) }, { games, now: 1000 });
   await handle(table, ospite, { t: 'ciao', name: 'Bruno', key: key(2) }, { games, now: 1000 });
   await handle(table, anna, { t: 'gioco', game: 'briscola' }, { games, now: 1000 });
@@ -88,17 +90,20 @@ test('tavolo: a fine partita, con un utente seduto, la partita va in coda (seme,
   assert.equal(p.log.length, table.match.log.length);
   assert.equal(p.seed, table.match.seed);
   assert.equal(p.inizio, 2000);
+  assert.match(p.id, /^[0-9a-f]{32}$/);
   assert.deepEqual(p.posti.map((x) => x.utente ?? x.bot ?? null).sort(), ['bravo', 'utenteAnna0001', null].sort());
-  // nessuna vista contiene l'id dell'utente, né la coda
+  assert.equal(p.posti.find((x) => x.utente).sessione, sess);
+  // nessuna vista contiene l'id dell'utente, l'impronta della sessione, l'id della partita né la coda
   for (const att of [anna, ospite, { role: 'tv' }]){
     const testo = JSON.stringify(stateFor(table, att, { games }));
-    assert.ok(!testo.includes('utenteAnna0001') && !testo.includes('daScrivere') && !testo.includes('"posti"'), att.role);
+    assert.ok(![ 'utenteAnna0001', sess, p.id, 'daScrivere', '"posti"'].some((x) => testo.includes(x)), att.role);
   }
   // «ancora»: un'altra partita, un'altra riga in coda
   await handle(table, anna, { t: 'ancora' }, { games, now: 9000 });
   await giocaFinoAllaFine(table, [anna, ospite], 9500);
   assert.equal(table.daScrivere.length, 2);
   assert.notEqual(table.daScrivere[0].seed, table.daScrivere[1].seed);
+  assert.notEqual(table.daScrivere[0].id, table.daScrivere[1].id);
 });
 
 test('tavolo: soli ospiti e computer → niente in coda; la coda ha un massimo', async () => {
@@ -117,16 +122,34 @@ test('tavolo: soli ospiti e computer → niente in coda; la coda ha un massimo',
   const senza = { role: 'p' };
   await handle(t2, senza, { t: 'ciao', name: 'Carlo', key: key(3) }, { games, now: 1000 });
   assert.equal(t2.members[0].utente, null);
+  assert.equal(t2.members[0].sessione, null);
   assert.equal(PENDING.max, 20);
+  // rientrato a partita in corso con un'altra sessione dello stesso account: per il suo posto vale quella nuova;
+  // con un altro account, il posto resta di chi sedeva al via
+  const t3 = createTable('ABCDG', 1000);
+  const s1 = 'a'.repeat(64), s2 = 'b'.repeat(64);
+  const dora = { role: 'p', utente: 'utenteDora001', sessione: s1 };
+  await handle(t3, dora, { t: 'ciao', name: 'Dora', key: key(4) }, { games, now: 1000 });
+  await handle(t3, { role: 'p' }, { t: 'ciao', name: 'Ezio', key: key(5) }, { games, now: 1000 });
+  await handle(t3, dora, { t: 'gioco', game: 'briscola' }, { games, now: 1000 });
+  assert.ok((await handle(t3, dora, { t: 'via' }, { games, now: 1000 })).ok);
+  assert.deepEqual(t3.posti[t3.seats.indexOf(dora.id)], { utente: 'utenteDora001', sessione: s1 });
+  const seat = t3.seats.indexOf(dora.id);
+  await handle(t3, { role: 'p', utente: 'utenteDora001', sessione: s2 }, { t: 'ciao', name: 'Dora', key: key(4) }, { games, now: 1100 });
+  assert.deepEqual(t3.posti[seat], { utente: 'utenteDora001', sessione: s2 });
+  await handle(t3, { role: 'p', utente: 'utenteAltro01', sessione: s1 }, { t: 'ciao', name: 'Dora', key: key(4) }, { games, now: 1200 });
+  assert.deepEqual(t3.posti[seat], { utente: 'utenteDora001', sessione: s2 });
 });
 
-test('Worker: l\'intestazione dell\'utente mandata dal browser non arriva mai al tavolo', async () => {
+test('Worker: le intestazioni dell\'utente e della sessione mandate dal browser non arrivano mai al tavolo', async () => {
   const arrivate = [];
-  const env = { TABLES: { idFromName: (n) => n, get: () => ({ fetch: async (r) => { arrivate.push(r.headers.get(INTESTAZIONE_UTENTE)); return new Response(null, { status: 204 }); } }) }, ASSETS: { fetch: async () => new Response('pagina') } };
+  const env = { TABLES: { idFromName: (n) => n, get: () => ({ fetch: async (r) => { arrivate.push([r.headers.get(INTESTAZIONE_UTENTE), r.headers.get(INTESTAZIONE_SESSIONE)]); return new Response(null, { status: 204 }); } }) }, ASSETS: { fetch: async () => new Response('pagina') } };
   const ws = (h) => new Request('https://sito.example/api/tavoli/ABCDE/ws?role=p', { headers: { Origin: 'https://sito.example', Upgrade: 'websocket', ...h } });
-  await worker.fetch(ws({ [INTESTAZIONE_UTENTE]: 'finto-utente-123' }), env);
+  const falso = { [INTESTAZIONE_UTENTE]: 'finto-utente-123', [INTESTAZIONE_SESSIONE]: 'f'.repeat(64) };
+  await worker.fetch(ws(falso), env);
+  await worker.fetch(ws({ [INTESTAZIONE_SESSIONE]: 'f'.repeat(64) }), env);
   // con un cookie di sessione ma gli account spenti (nessuna configurazione): ospite
-  await worker.fetch(ws({ [INTESTAZIONE_UTENTE]: 'finto-utente-123', cookie: 'tavolata.session_token=abc.def' }), env);
+  await worker.fetch(ws({ ...falso, cookie: 'tavolata.session_token=abc.def' }), env);
   await worker.fetch(ws({}), env);
-  assert.deepEqual(arrivate, [null, null, null]);
+  assert.deepEqual(arrivate, Array(4).fill([null, null]));
 });

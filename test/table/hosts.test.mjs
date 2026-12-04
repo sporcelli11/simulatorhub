@@ -228,7 +228,7 @@ test('Durable Object Table: table.tv conta le TV collegate', async () => {
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
 });
 
-test('Durable Object Table: l’utente arriva solo dall’intestazione del Worker; partita in coda, tentativi con attese che raddoppiano, poi lasciata perdere', async () => {
+test('Durable Object Table: utente e sessione arrivano solo dalle intestazioni del Worker; partita in coda con il suo id, tentativi con attese che raddoppiano, poi lasciata perdere', async () => {
   const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response, realNow = Date.now;
   globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
   globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
@@ -237,11 +237,14 @@ test('Durable Object Table: l’utente arriva solo dall’intestazione del Worke
     const ctx = fakeCtx();
     const obj = new Table(ctx, {});                         // nessuna configurazione: il database non si raggiunge
     await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'utenteAnna0001' }) });
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'non va bene!' }) });
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv', headers: new Headers({ 'x-tavolata-utente': 'utenteTv000001' }) });
-    const [anna, bruno, tv] = ctx.sockets;
-    assert.deepEqual([anna.att, bruno.att, tv.att], [{ role: 'p', utente: 'utenteAnna0001' }, { role: 'p' }, { role: 'tv' }]);
+    const sess = 'a1'.repeat(32);
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'utenteAnna0001', 'x-tavolata-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'non va bene!', 'x-tavolata-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv', headers: new Headers({ 'x-tavolata-utente': 'utenteTv000001', 'x-tavolata-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'utenteSenzaSess' }) });
+    const [anna, bruno, tv, senza] = ctx.sockets;
+    assert.deepEqual([anna.att, bruno.att, tv.att, senza.att], [{ role: 'p', utente: 'utenteAnna0001', sessione: sess }, { role: 'p' }, { role: 'tv' }, { role: 'p' }]);
+    senza.close(1000, 'prova'); await obj.webSocketClose(senza, 1000);
     await obj.webSocketMessage(anna, JSON.stringify({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) }));
     await obj.webSocketMessage(bruno, JSON.stringify({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) }));
     await obj.webSocketMessage(anna, JSON.stringify({ t: 'gioco', game: 'briscola' }));
@@ -251,10 +254,12 @@ test('Durable Object Table: l’utente arriva solo dall’intestazione del Worke
       for (const ws of [anna, bruno]){ const s = ws.last((m) => m.t === 'stato'); if (s.legal.length) await obj.webSocketMessage(ws, JSON.stringify({ t: 'mossa', action: s.legal[0] })); }
       assert.ok(++guard < 100);
     }
-    assert.ok(![...anna.sent, ...bruno.sent, ...tv.sent].some((m) => JSON.stringify(m).includes('utenteAnna0001')), 'l’id non esce mai');
+    assert.ok(![...anna.sent, ...bruno.sent, ...tv.sent].some((m) => JSON.stringify(m).includes('utenteAnna0001') || JSON.stringify(m).includes(sess)), 'id e sessione non escono mai');
     await obj.scrivendo;                                   // primo tentativo a fine partita: senza database va male
     let t = ctx.store.get('table');
     assert.equal(t.daScrivere.length, 1);
+    assert.match(t.daScrivere[0].id, /^[0-9a-f]{32}$/);
+    assert.deepEqual(t.daScrivere[0].posti.find((x) => x.utente), { utente: 'utenteAnna0001', sessione: sess });
     assert.equal(t.daScrivere[0].tentativi, 1);
     assert.equal(t.scriviDopo, clock + 60_000);
     assert.equal(ctx.store.get('__alarm'), clock + 60_000, 'l’allarme è puntato sul prossimo tentativo');

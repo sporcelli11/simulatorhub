@@ -138,7 +138,7 @@ const istruzioni = [
      CONSTRAINT matches_tempi CHECK (ended_at >= started_at)
    )`,
   `CREATE INDEX matches_game_ended_idx ON matches (game_id, ended_at DESC)`,
-  `COMMENT ON TABLE matches IS 'Partite finite, scritte dal tavolo (Durable Object) dopo il replay, mai dal client. id = impronta del seme: scrivere due volte non duplica.'`,
+  `COMMENT ON TABLE matches IS 'Partite finite, scritte dal tavolo (Durable Object) dopo il replay, mai dal client. id casuale deciso dal tavolo al via: scrivere due volte la stessa partita non duplica.'`,
 
   `CREATE TABLE match_players (
      match_id  text NOT NULL REFERENCES matches (id) ON DELETE CASCADE,

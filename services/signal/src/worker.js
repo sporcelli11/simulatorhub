@@ -10,7 +10,7 @@ import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, cre
 import { isCode, newCode } from '../../table/src/table.js';
 import { conIntestazioni } from '../../api/src/http.js';
 export { Table } from '../../table/src/durable.js';
-import { INTESTAZIONE_UTENTE } from '../../table/src/durable.js';
+import { INTESTAZIONI_DEL_SERVER } from '../../table/src/durable.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
 
@@ -71,13 +71,15 @@ async function instrada(request, env, ctx){
   return null;
 }
 
-/** La richiesta per il Durable Object del tavolo: l'intestazione dell'utente la mette solo il server. Senza cookie di
- * sessione non si carica nemmeno l'API (gli ospiti non pagano niente). */
+/** La richiesta per il Durable Object del tavolo: le intestazioni dell'utente e della sessione le mette solo il
+ * server. Senza cookie di sessione non si carica nemmeno l'API (gli ospiti non pagano niente). */
 async function perIlTavolo(request, env){
+  const cookie = /tavolata\.session_token=/.test(request.headers.get('cookie') || '');
+  if (cookie) return (await import('../../api/src/sessione-tavolo.js')).richiestaPerIlTavolo(request, env);
+  if (!INTESTAZIONI_DEL_SERVER.some((h) => request.headers.has(h))) return request;
   const pulita = new Headers(request.headers);
-  if (!pulita.has(INTESTAZIONE_UTENTE) && !/tavolata\.session_token=/.test(pulita.get('cookie') || '')) return request;
-  if (!/tavolata\.session_token=/.test(pulita.get('cookie') || '')){ pulita.delete(INTESTAZIONE_UTENTE); return new Request(request, { headers: pulita }); }
-  return (await import('../../api/src/sessione-tavolo.js')).richiestaPerIlTavolo(request, env);
+  for (const h of INTESTAZIONI_DEL_SERVER) pulita.delete(h);
+  return new Request(request, { headers: pulita });
 }
 
 /** Origine ammessa: la stessa del sito, più quelle elencate in ALLOWED_ORIGINS (separate da virgole), se c'è. */

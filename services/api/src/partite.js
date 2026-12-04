@@ -1,31 +1,27 @@
 // Risultati delle partite: li scrive SOLO il tavolo (Durable Object «Table», o il server di sviluppo), mai un client.
 // Non esiste una rotta per mandare risultati.
 //
-// A fine partita il tavolo mette in coda (table.daScrivere, services/table/src/table.js) seme, varianti, numero di
-// posti, registro delle mosse e chi sedeva a ogni posto (utente riconosciuto dalla sessione all'apertura del
-// WebSocket, ospite o computer). Qui la partita si RIGIOCA dal seme e dalle mosse: il risultato si ricava dal replay,
-// non dallo stato salvato. Poi, in una transazione:
-//   matches         · una riga, id = impronta del seme: scrivere due volte la stessa partita non cambia nulla
+// A fine partita il tavolo mette in coda (table.daScrivere, services/table/src/table.js) l'id della partita (casuale,
+// deciso al via), seme, varianti, numero di posti, registro delle mosse e chi sedeva a ogni posto (utente con
+// l'impronta della sessione letta all'apertura del WebSocket, ospite o computer). Qui la partita si RIGIOCA dal seme e
+// dalle mosse: il risultato si ricava dal replay, non dallo stato salvato. Poi, in una transazione:
+//   matches         · una riga con l'id del tavolo: scrivere due volte la stessa partita non cambia nulla
 //   match_players   · un posto per riga; ospiti e computer senza utente
 //   user_game_stats · +1 partita, vinte/perse/pari, punti, per ogni utente
-// Solo gli account CONFERMATI (email verificata) contano come utenti: un account non confermato gioca come ospite
-// (così chi prende possesso di un account non confermato non eredita partite né statistiche: 05-sicurezza.md §4).
-// Una partita di soli ospiti e computer non scrive niente (gli ospiti non creano righe).
+// Un posto conta per l'utente solo se, dentro la transazione, l'account è CONFERMATO (email verificata) e la sessione
+// con cui ha aperto il tavolo esiste ancora e non è scaduta; altrimenti è un ospite. Così chi prende possesso di un
+// account non confermato non eredita partite né statistiche, e dopo un'uscita, una cancellazione o una nuova password
+// con il codice (che chiude tutte le sessioni) un tavolo rimasto aperto non aggiunge più partite a quell'account
+// (05-sicurezza.md §4 e §8). Una partita di soli ospiti e computer non scrive niente (gli ospiti non creano righe).
 import { sql } from 'kysely';
 import { replay } from '../../../packages/engine/src/match.js';
 import { isSeed } from '../../../packages/engine/src/rng.js';
 
-const ID_UTENTE = /^[A-Za-z0-9_-]{8,64}$/;
+const ID_UTENTE = /^[A-Za-z0-9_-]{8,64}$/, IMPRONTA = /^[0-9a-f]{64}$/, ID_PARTITA = /^[0-9a-f]{32}$/;
 // Giochi in cui result.points non sono i punti fatti nella partita: in Scala 40 sono le penalità dell'ultima mano.
 // Nelle statistiche, per questi giochi, niente punti (solo vinte, perse, pari).
 const PUNTI_NON_SOMMABILI = new Set(['scala-40']);
 const LIVELLI = new Set(['facile', 'normale', 'bravo']);
-
-/** Id della partita: le prime 32 cifre esadecimali dello SHA-256 del seme (il seme non va nel database). */
-export async function idPartita(seme){
-  const h = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(`partita:${seme}`));
-  return Array.from(new Uint8Array(h).slice(0, 16), (x) => x.toString(16).padStart(2, '0')).join('');
-}
 
 /**
  * Esito di ogni posto dal risultato del gioco. I vincitori e i punti sono per posto, oppure per squadra nei giochi a
@@ -55,7 +51,7 @@ export class ErrorePartita extends Error {
 function controlla(p, games){
   const g = games[p?.game];
   if (!g) throw new ErrorePartita('gioco');
-  if (!isSeed(p.seed) || !Number.isInteger(p.seats) || !Array.isArray(p.log) || !Array.isArray(p.posti) || p.posti.length !== p.seats) throw new ErrorePartita('forma');
+  if (!ID_PARTITA.test(p.id || '') || !isSeed(p.seed) || !Number.isInteger(p.seats) || !Array.isArray(p.log) || !Array.isArray(p.posti) || p.posti.length !== p.seats) throw new ErrorePartita('forma');
   if (!Number.isFinite(p.inizio) || !Number.isFinite(p.fine) || p.fine < p.inizio) throw new ErrorePartita('tempi');
   return g;
 }
@@ -72,17 +68,22 @@ export async function scriviPartita(db, p, { games }){
   catch { throw new ErrorePartita('replay'); }
   const esiti = esitiPosti(m);
 
-  // chi è un utente: solo id ben fatti, una volta sola per partita, e solo account confermati
+  // chi può essere un utente: id e impronta della sessione ben fatti, una volta sola per partita
   const visti = new Set();
-  const candidati = p.posti.map((x) => (!x?.bot && ID_UTENTE.test(x?.utente || '') && !visti.has(x.utente) && visti.add(x.utente) ? x.utente : null));
+  const candidati = p.posti.map((x) => (!x?.bot && ID_UTENTE.test(x?.utente || '') && IMPRONTA.test(x?.sessione || '') && !visti.has(x.utente) && visti.add(x.utente) ? x.utente : null));
   const ids = candidati.filter(Boolean);
   if (!ids.length) return 'senza-utenti';
-  const confermati = new Set((await sql`SELECT id FROM users WHERE id = ANY(${ids}) AND email_verified`.execute(db)).rows.map((r) => r.id));
-  if (!confermati.size) return 'senza-utenti';
+  const impronte = ids.map((u) => p.posti[candidati.indexOf(u)].sessione);
 
-  const id = await idPartita(p.seed);
+  const id = p.id;
   const fine = new Date(p.fine), inizio = new Date(p.inizio);
   return db.transaction().execute(async (t) => {
+    // nella stessa transazione: account confermato e sessione dell'apertura del tavolo ancora aperta
+    const confermati = new Set((await sql`SELECT u.id FROM unnest(${ids}::text[], ${impronte}::text[]) AS c (id, impronta)
+      JOIN users u ON u.id = c.id AND u.email_verified
+      WHERE EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = c.id AND s.expires_at > now()
+        AND encode(sha256(convert_to(s.id, 'UTF8')), 'hex') = c.impronta)`.execute(t)).rows.map((r) => r.id));
+    if (!confermati.size) return 'senza-utenti';
     const nuova = await sql`INSERT INTO matches (id, game_id, options, seats, moves, ranked, started_at, ended_at)
       VALUES (${id}, ${p.game}, ${JSON.stringify(m.options || {})}::jsonb, ${p.seats}, ${p.log.length}, false, ${inizio}, ${fine})
       ON CONFLICT (id) DO NOTHING RETURNING id`.execute(t);
