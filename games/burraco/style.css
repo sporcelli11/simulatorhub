@@ -55,24 +55,14 @@
 .bu-conti .bu-somma th, .bu-conti .bu-somma td { font-weight: 800; border-top: 2px solid var(--inchiostro); }
 .bu-conti .bu-partita th, .bu-conti .bu-partita td { font: 800 1.15em var(--titoli); border-bottom: 0; }
 
-/* ---- telefono: la mano ---- */
-.bu-azioni { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 0 0 10px; }
-.bu-azioni.bu-una { grid-template-columns: minmax(0, 1fr); }
-.bu-azioni .btn.grande { width: 100%; min-height: 60px; padding: 0 10px; }
-.bu-azioni .btn:disabled { opacity: .35; }
-.bu-mete { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 10px; }
-.bu-meta { display: inline-flex; align-items: center; gap: 2px; min-height: 58px; padding: 6px 14px; border-radius: var(--r-2); border: 2px solid var(--carta); background: var(--carta); color: var(--inchiostro); font: 800 1rem var(--titoli); cursor: pointer; touch-action: manipulation; }
-.bu-meta > span { margin-right: 6px; }
+/* ---- telefono: la mano (momento, ordine, carte che scorrono, barra delle azioni: partita.css) ---- */
+.barra-azioni .bu-meta { flex-direction: column; gap: 2px; padding: var(--sp-1) var(--sp-2); }
+.bu-meta > span:first-child { font-size: var(--fs-1); }
+.bu-meta-carte { display: inline-flex; align-items: center; gap: 2px; }
 .bu-meta b { padding: 0 2px; }
-.bu-meta .carta.mini-faccia { --cw: 34px; }
-.bu-obiettivo { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 8px; font-size: .85rem; }
-.bu-obiettivo span { padding: 2px 10px; border-radius: 99px; border: 1.5px dashed rgba(253, 253, 251, .5); }
-.bu-obiettivo .bu-fatto { border-style: solid; border-color: var(--carta); }
-.bu-obiettivo .bu-ultimo-giro { background: var(--coppe); color: var(--inchiostro); border: 1.5px solid var(--coppe); font-weight: 800; }
-.bu-ordina { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 6px; }
-.bu-pillola { min-height: 42px; padding: 0 14px; border-radius: 99px; border: 2px solid rgba(253, 253, 251, .55); background: transparent; color: var(--carta); font: 700 .95rem var(--testi); cursor: pointer; touch-action: manipulation; }
+.bu-meta .carta.mini-faccia { --cw: 40px; margin: 0; }
+.bu-pillola { min-height: var(--bersaglio); padding: 0 14px; border-radius: 99px; border: 2px solid rgba(253, 253, 251, .55); background: transparent; color: var(--carta); font: 700 .95rem var(--testi); cursor: pointer; touch-action: manipulation; }
 .bu-pillola.attiva { background: var(--carta); color: var(--inchiostro); border-color: var(--carta); }
-.bu-conta { font-size: .9rem; opacity: .85; }
 
 /* le carte in righe: per seme una riga per seme, le matte in fondo; righe e carte si sovrappongono quando sono tante */
 .bu-mano { --cw: min(15vw, 66px); display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--cw) * .22); }
@@ -84,7 +74,6 @@
 .bu-fila.bu-media .carta + .carta { margin-left: calc(var(--cw) * -.3); }
 .bu-fila.bu-stretta .carta + .carta { margin-left: calc(var(--cw) * -.48); }
 .bu-fila .carta.bu-nuova { box-shadow: 0 0 0 3px #9CC0FF; }
-.bu-fila .carta.bu-scelta { transform: translateY(calc(var(--cw) * -.22)); outline: 4px solid var(--denari); outline-offset: 1px; }
 
 /* ---- misure per contenitore ---- */
 .tv-tavolo .bu { gap: 1.4vh; }
@@ -107,5 +96,6 @@
 .bu-fila + .bu-fila { margin-top: calc(var(--cw) * -.42); }
 /* stacco tra due gruppi (semi, valori, matte) nella stessa riga */
 .bu-fila .carta.bu-stacco, .bu-fila.bu-media .carta.bu-stacco, .bu-fila.bu-stretta .carta.bu-stacco { margin-left: calc(var(--cw) * .14); }
-.bu-mano { --cw: min(16.5vw, 72px, 11vh); }
-.bu-mano.bu-tante { --cw: min(14vw, 62px, 9.5vh); }
+.bu-mano { --cw: max(56px, min(16.5vw, 72px, 11vh)); padding-top: calc(var(--cw) * .3); }
+/* più di 16 carte: un po' più piccole, mai sotto 56 px (striscia visibile ≥ 28 px anche nelle file strette, B-2) */
+.bu-mano.bu-tante { --cw: max(56px, min(14vw, 62px, 9.5vh)); }

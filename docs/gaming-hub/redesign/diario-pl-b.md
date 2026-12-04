@@ -58,6 +58,31 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   pannello e non la pagina, `scrollWidth === innerWidth`); `.tv-fine` con `z-index` ≥ 30 in tutti i giochi.
 - **Non verificato**: il caso «senza posto» nel browser con il server di PL-C (qui solo nelle prove in node).
 
+### B3 · Burraco e Scala 40: la mano resta nello schermo
+
+- **File**: `games/burraco/ui.js`, `games/burraco/style.css`, `games/scala-40/ui.js`, `games/scala-40/style.css`,
+  `apps/hub/src/partita.css` (`.mano-scorre`, `.mano-strumenti`, `.btn-testo`, «Altro…» che scorre),
+  `tools/e2e/hub-partita.mjs` (situazione B-2 più sicura: Anna non cala e raccoglie, gli altri calano; cinque semi).
+- **Che cosa**:
+  - ordine nel cassetto: momento · (pillole dell’ordine, «Togli la scelta») · **mano che scorre da sola**
+    (`.mano-scorre`) · barra delle azioni ferma in fondo. La mano non esce più dallo schermo, qualunque sia il numero di
+    scelte;
+  - azioni **contestuali**: «Cala», «Scarta», «Attacca» compaiono solo quando la scelta forma una mossa in `st.legal`;
+    nessun pulsante spento. Un solo gioco possibile: «Attacca» (il gioco è evidenziato sul tavolo); più giochi: un
+    pulsante per gioco con le carte alle due estremità (40 px), oltre il secondo in «Altro…», che scorre (max 55vh);
+  - «Togli la scelta (n)» solo con **2 o più** carte scelte, come pulsante di testo (anche in Scala 40, chiave `via`);
+  - Burraco: «Pozzetto da prendere» e «Burraco da fare» passano dal cassetto ai posti (testa di ogni parte);
+    carte della mano `max(56px, …)` con le file strette che lasciano almeno 28 px; la carta scelta usa `.scelta`;
+  - Scala 40: carte di almeno 56 px sovrapposte di un quarto (in orizzontale) e del 62% (in verticale): 14 carte in due
+    file a 360 px; il pannello dell’apertura (giochi preparati con «Togli») sta sotto le carte, dentro la zona che
+    scorre; «Apri», «Prepara per l’apertura»/«Cala», «Attacca…», «Scarta» nella barra (al massimo 2 più «Altro…»).
+- **Verifiche**: `npm test` 472 verdi. `hub-partita.mjs B-2`: Burraco in 4 con 7 giochi in tavola e 14+ carte in mano, a
+  360×640 e 390×844: ogni carta con almeno 28 px visibili, nello schermo, nessuna barra orizzontale (7 controlli verdi).
+  `B-6` su Burraco e Scala 40 a 360×640 e 412×915: al massimo 2 pulsanti più «Altro…», nessun pulsante spento (20
+  verdi). Schermate guardate: `partita-burraco-mano-360.png`, `partita-scala-40-telefono.png`.
+- **Non verificato**: Scala 40 con il pannello dell’apertura pieno (3-4 giochi preparati) nel browser; il foglio
+  «Altro…» con 5 «Attacca a» nel browser (provato solo che scorre per CSS).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

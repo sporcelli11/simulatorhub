@@ -236,21 +236,34 @@ async function provaMeta(game){
 
 // ---------- B-2: Burraco con molti giochi e una mano lunga ----------
 async function provaBurraco(){
-  const T = await tavolo('burraco', { n: 4, options: { punti: 0 }, seed: 3 });
-  // si cala volentieri, si raccoglie volentieri, si scarta solo se non c'è altro
+  // Anna (posto 0) non cala mai e raccoglie gli scarti appena può, così la sua mano cresce; gli altri calano volentieri,
+  // così la tavola si riempie di giochi. Se una partita non arriva alla situazione, si prova con un altro seme.
   const scegli = (st, legal, rnd) => {
     const by = (t) => legal.filter((a) => a.type === t);
     const pick = (l) => l[Math.floor(rnd() * l.length)];
-    if (by('raccogli').length && rnd() < .8) return by('raccogli')[0];
+    if (st.me?.seat === 0){
+      if (by('raccogli').length) return by('raccogli')[0];
+      if (by('pesca').length) return by('pesca')[0];
+      return by('scarta').length ? pick(by('scarta')) : null;
+    }
+    if (by('raccogli').length && rnd() < .5) return by('raccogli')[0];
     const cala = by('cala').concat(by('attacca'));
     if (cala.length && rnd() < .85) return pick(cala);
     return null;
   };
+  let T = null;
+  for (const seed of [3, 5, 8, 13, 21]){
+    T = await tavolo('burraco', { n: 4, options: { punti: 0 }, seed });
+    const ok = await T.avanza((t) => t.st.view?.hand?.length >= 14 && (t.st.view.melds || []).length >= 6 && t.st.legal.length > 0, { scegli, ms: 60000 });
+    if (ok && T.st.table.phase === 'partita') break;
+    T.chiudi();
+  }
   const melds = (st) => (st.view.melds || []).length;
   try {
-    const got = await T.avanza((t) => t.st.view?.hand?.length >= 14 && melds(t.st) >= 6 && t.st.legal.length > 0, { scegli, ms: 90000 });
     const st = T.st;
-    check('B-2', 'burraco: situazione con almeno 6 giochi e 14 carte', got && st.view.hand?.length >= 14 && melds(st) >= 6, `mano ${st.view.hand?.length}, giochi ${melds(st)}, fase ${st.table.phase}`);
+    const got = st.table.phase === 'partita' && st.view.hand?.length >= 14 && melds(st) >= 6;
+    check('B-2', 'burraco: situazione con almeno 6 giochi e 14 carte', got, `mano ${st.view.hand?.length}, giochi ${melds(st)}, fase ${st.table.phase}`);
+    if (!got) return;
     for (const vp of [{ width: 360, height: 640 }, { width: 390, height: 844 }]){
       const p = await apri(T, { viewport: vp });
       const label = `burraco ${vp.width}×${vp.height}`;

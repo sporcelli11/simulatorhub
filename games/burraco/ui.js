@@ -10,6 +10,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"  (non dipendono dalla scelta)
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { momento, azioni, tocca, daLeCarte } from '../../apps/hub/src/frasi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS } from './rules.js';
@@ -25,6 +26,9 @@ const teamsCount = (v) => (v.seats === 4 ? 2 : v.seats);
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const label = (c) => (isJoker(c) ? 'jolly' : cardName(baseOf(c)));
 const norm = (sel) => (sel && typeof sel === 'object' && Array.isArray(sel.c) ? { c: sel.c, o: sel.o === 'valore' ? 'valore' : sel.o === 'seme' ? 'seme' : lastOrder } : { c: [], o: lastOrder });
+// carte disegnate dentro i pulsanti: non sono «la» carta, quindi niente data-card (l'app fa scorrere le carte con lo
+// stesso data-card da un aggiornamento all'altro)
+const mini = (c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=');
 const signed = (x) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : '0');
 
 /** Che cosa si può fare con le carte scelte: calata, scarto, attacchi (solo mosse presenti tra quelle valide). */
@@ -134,7 +138,8 @@ function sideHTML(st, team, { where, targets, tap }){
     return `<span class="bu-chi ${turn ? 'bu-turno' : ''}">${esc(nameOf(st, seat))}${seat === me ? ' (tu)' : ''}<small>${count(v.handCounts[seat], 'carta', 'carte')}${covered}</small></span>`;
   }).join('');
   const pz = v.pozzetto[team];
-  const pozz = `<span class="bu-stato ${pz ? 'bu-fatto' : ''}">${pz ? 'pozzetto preso' : 'pozzetto da prendere'}</span>`;
+  const fatto = melds.some((m) => m.burraco);
+  const pozz = `<span class="bu-stato ${pz ? 'bu-fatto' : ''}">${pz ? 'pozzetto preso' : 'pozzetto da prendere'}</span><span class="bu-stato ${fatto ? 'bu-fatto' : ''}">${fatto ? 'burraco fatto' : 'burraco da fare'}</span>`;
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
   const list = melds.length
     ? melds.map((m) => meldHTML(m, { target: targets.has(m.id), tap: tap && m.team === team, recent: m.id === recent })).join('')
@@ -175,72 +180,71 @@ export default {
 
   hand(st, sel){
     const v = st.view, me = st.me?.seat;
-    if (me == null) return '<p class="mano-avviso" role="status">Guardi la partita.</p>';
+    if (me == null) return `${momento('Guardi la partita.')}${azioni()}`;
     const s = norm(sel), hand = v.hand || [];
     const legal = st.legal || [];
     if (v.phase === 'smazzata'){
       const r = v.summary?.teams[v.teams[me]];
       const can = legal.some((a) => a.type === 'avanti');
-      return `<p class="mano-avviso tocca" role="status">Mano finita${r ? `: ${v.seats === 4 ? 'la vostra coppia fa' : 'fai'} ${signed(r.total)} punti` : ''}. Guarda il conto sul tavolo.</p>
-        <div class="bu-azioni bu-una">${can ? '<button class="btn grande" type="button" data-act="avanti">Prossima mano</button>' : '<p class="bu-nota">Si aspetta la prossima mano.</p>'}</div>`;
+      const fa = r ? `${v.seats === 4 ? 'La vostra coppia fa' : 'Fai'} ${signed(r.total)} punti` : 'Mano finita';
+      return `${momento(`${fa}<small>${can ? 'Guarda il conto sul tavolo, poi dai le carte.' : `Guarda il conto sul tavolo. ${daLeCarte(st)}.`}</small>`, { turno: can })}
+        ${azioni([can ? '<button class="btn" type="button" data-act="avanti">Dai le carte</button>' : ''])}`;
     }
-    const team = v.teams[me], partner = v.seats === 4 ? (me + 2) % 4 : (me + 1) % v.seats;
+    const partner = v.seats === 4 ? (me + 2) % 4 : (me + 1) % v.seats;
     const myTurn = v.phase === 'play' && v.turn === me;
     const cards = s.c.filter((c) => hand.includes(c));
     const ch = choices(st, cards);
-    const taken = v.pozzetto[team] != null;
-    const burraco = v.melds.some((m) => m.team === team && m.cards.length >= 7);
-    let hint, buttons = '', go = false;
+    const taken = v.pozzetto[v.teams[me]] != null;
+    let hint, btns = [], go = false;
     if (v.covered[me]){
-      hint = `Hai preso il pozzetto con lo scarto: lo vedrai dopo lo scarto di ${esc(nameOf(st, partner))}.`;
+      hint = `Hai preso il pozzetto con lo scarto<small>Lo vedrai dopo lo scarto di ${esc(nameOf(st, partner))}.</small>`;
     } else if (!myTurn){
-      hint = v.turn != null ? `Tocca a ${esc(nameOf(st, v.turn))}. Intanto puoi ordinare e scegliere le carte.` : 'Un attimo…';
+      hint = v.turn != null ? `${tocca(st, v.turn)}<small>Intanto puoi ordinare e scegliere le carte.</small>` : 'Un attimo…';
     } else if (!v.drawn){
       go = true;
-      hint = 'Tocca a te: pesca dal tallone o prendi tutti gli scarti.';
+      hint = 'Tocca a te: pesca o prendi gli scarti';
       const pesca = legal.some((a) => a.type === 'pesca'), racc = legal.some((a) => a.type === 'raccogli');
-      buttons = `<div class="bu-azioni">${pesca ? '<button class="btn grande" type="button" data-act="pesca">Pesca</button>' : ''}
-        ${racc ? `<button class="btn grande ${pesca ? 'chiaro' : ''}" type="button" data-act="raccogli">Prendi gli scarti (${v.pile.length})</button>` : ''}</div>`;
+      btns = [pesca ? '<button class="btn" type="button" data-act="pesca">Pesca</button>' : '',
+        racc ? `<button class="btn ${pesca ? 'chiaro' : ''}" type="button" data-act="raccogli">Prendi gli scarti (${v.pile.length})</button>` : ''];
     } else {
       go = true;
       const only = cards.length === 1 ? cards[0] : null;
-      if (!cards.length) hint = 'Scegli le carte da calare o da attaccare, oppure una carta da scartare.';
-      else if (ch.cala && ch.attacca.length) hint = 'Puoi calarle oppure attaccarle a un tuo gioco.';
-      else if (ch.cala) hint = 'Puoi calare queste carte.';
-      else if (ch.attacca.length) hint = ch.attacca.length === 1 ? 'Puoi attaccarle al gioco evidenziato.' : 'Puoi attaccarle: scegli a quale gioco.';
-      else if (ch.scarta){
-        hint = hand.length === 1 ? (taken ? 'Scartala e chiudi la mano!' : 'Scartala e prendi il pozzetto.') : 'Tocca «Scarta» per finire il turno.';
-      } else if (only && only === v.blocked) hint = 'Questa carta l’hai appena presa dagli scarti: non puoi scartarla subito.';
+      if (!cards.length) hint = 'Tocca a te: cala, attacca o scarta';
+      else if (ch.cala && ch.attacca.length) hint = 'Puoi calarle o attaccarle a un tuo gioco';
+      else if (ch.cala) hint = 'Puoi calare queste carte';
+      else if (ch.attacca.length) hint = ch.attacca.length === 1 ? 'Puoi attaccarle al gioco evidenziato' : 'Puoi attaccarle: scegli a quale gioco';
+      else if (ch.scarta) hint = hand.length === 1 ? (taken ? 'Scartala e chiudi la mano!' : 'Scartala e prendi il pozzetto') : 'Scarta questa carta per finire il turno';
+      else if (only && only === v.blocked) hint = 'Questa carta l’hai appena presa dagli scarti: non puoi scartarla subito.';
       else if (only && hand.length === 1 && isWild(only)) hint = 'Non si chiude scartando una matta.';
       else if (only && hand.length === 1) hint = 'Per chiudere serve almeno un burraco.';
       else if (meldInfo(cards)) hint = 'Ti resterebbe una carta che non puoi scartare: tienine almeno due.';
-      else if (cards.length < 3 && !ch.attacca.length) hint = 'Scegli almeno tre carte per calare, o attaccale a un tuo gioco.';
+      else if (cards.length < 3 && !ch.attacca.length) hint = 'Per calare servono almeno tre carte.';
       else hint = 'Queste carte non formano un gioco valido.';
+      // un solo gioco possibile: «Attacca» (il gioco è evidenziato sul tavolo); più giochi: un pulsante per gioco, con le
+      // carte alle due estremità (oltre il secondo finiscono in «Altro…», che scorre)
       const targets = ch.attacca.map((a) => {
         const m = v.melds.find((x) => x.id === a.meld);
+        if (ch.attacca.length === 1) return `<button class="btn${ch.cala || ch.scarta ? ' chiaro' : ''}" type="button" data-play="m:${a.meld}" aria-label="Attacca a: ${esc(m ? meldLabel(m) : '')}">Attacca</button>`;
         const ends = m ? [m.cards[0], m.cards[m.cards.length - 1]] : [];
-        return `<button class="bu-meta" type="button" data-play="m:${a.meld}" aria-label="Attacca a: ${esc(m ? meldLabel(m) : '')}"><span>Attacca a</span>${ends.map((c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' })).join('<b>…</b>')}</button>`;
-      }).join('');
-      buttons = `<div class="bu-azioni">
-        <button class="btn grande" type="button" data-play="cala" ${ch.cala ? '' : 'disabled'}>Cala</button>
-        <button class="btn grande chiaro" type="button" data-play="scarta" ${ch.scarta ? '' : 'disabled'}>Scarta</button></div>
-        ${targets ? `<div class="bu-mete" role="group" aria-label="Dove attaccare">${targets}</div>` : ''}`;
+        return `<button class="btn chiaro bu-meta" type="button" data-play="m:${a.meld}" aria-label="Attacca a: ${esc(m ? meldLabel(m) : '')}"><span>Attacca a</span><span class="bu-meta-carte">${ends.map(mini).join('<b>…</b>')}</span></button>`;
+      });
+      btns = [ch.cala ? '<button class="btn" type="button" data-play="cala">Cala</button>' : '',
+        ch.scarta ? `<button class="btn${ch.cala ? ' chiaro' : ''}" type="button" data-play="scarta">Scarta</button>` : '', ...targets];
     }
-    const goal = `<p class="bu-obiettivo"><span class="${taken ? 'bu-fatto' : ''}">${taken ? 'Pozzetto preso' : 'Pozzetto da prendere'}</span><span class="${burraco ? 'bu-fatto' : ''}">${burraco ? 'Burraco fatto' : 'Burraco da fare'}</span>${v.lastTurn ? '<span class="bu-ultimo-giro">Ultimo giro</span>' : ''}</p>`;
     const fresh = new Set(v.fresh || []);
     const chosen = new Set(cards);
     const rows = v.covered[me]
       ? `<div class="bu-fila">${backHTML(FR52).repeat(Math.min(v.handCounts[me], 11))}</div>`
       : (({ rows: lines, gaps }) => lines.map((row) => `<div class="bu-fila ${row.length > 6 ? 'bu-stretta' : row.length > 4 ? 'bu-media' : ''}">${row.map((c) => cardHTML(c, {
-        tag: 'button', extra: `${chosen.has(c) ? 'bu-scelta' : ''} ${fresh.has(c) ? 'bu-nuova' : ''} ${gaps.has(c) ? 'bu-stacco' : ''}`,
+        tag: 'button', extra: `${chosen.has(c) ? 'scelta' : ''} ${fresh.has(c) ? 'bu-nuova' : ''} ${gaps.has(c) ? 'bu-stacco' : ''}`,
         attrs: `type="button" data-play="c:${c}" aria-pressed="${chosen.has(c)}"`,
       })).join('')}</div>`).join(''))(rowsOf(hand, s.o));
-    const tools = `<div class="bu-ordina" role="group" aria-label="Ordina le carte">
+    const tools = `<div class="mano-strumenti bu-ordina" role="group" aria-label="Ordina le carte">
       <button type="button" class="bu-pillola ${s.o === 'seme' ? 'attiva' : ''}" data-play="o:seme" aria-pressed="${s.o === 'seme'}">Per seme</button>
       <button type="button" class="bu-pillola ${s.o === 'valore' ? 'attiva' : ''}" data-play="o:valore" aria-pressed="${s.o === 'valore'}">Per valore</button>
-      ${cards.length ? `<button type="button" class="bu-pillola" data-play="via">Togli la scelta (${cards.length})</button>` : `<span class="bu-conta">${count(v.handCounts[me], 'carta', 'carte')}</span>`}</div>`;
-    return `<p class="mano-avviso ${go ? 'tocca' : ''}" role="status">${hint}</p>${buttons}${goal}${tools}
-      <div class="bu-mano ${hand.length > 16 ? 'bu-tante' : ''}">${rows}</div>`;
+      ${cards.length >= 2 ? `<button type="button" class="btn-testo" data-play="via">Togli la scelta (${cards.length})</button>` : `<span class="conta">${count(v.handCounts[me], 'carta', 'carte')}</span>`}</div>`;
+    return `${momento(hint, { turno: go })}${tools}
+      <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''}">${rows}</div>${azioni(btns)}`;
   },
 
   /** Tocco: carta (sceglie/toglie), ordine, «cala», «scarta», gioco di destinazione. Restituisce { sel } o { action, sel }. */

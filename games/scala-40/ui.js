@@ -10,6 +10,7 @@
 //   attacca|<id>|<gioco>|<come> · sostituisci|<id>|<gioco> · scarta|<id>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { momento, azioni, tocca, daLeCarte } from '../../apps/hub/src/frasi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { face, faceOfAs, isJolly, meldPoints, UNA_MANO } from './rules.js';
@@ -145,8 +146,8 @@ export default {
 
   hand(st, sel){
     const v = st.view, seat = st.me?.seat, legal = st.legal || [];
-    if (seat == null) return '<p class="mano-avviso" role="status">Guardi la partita.</p>';
-    if (v.out[seat] && v.phase !== 'riepilogo') return '<p class="mano-avviso" role="status">Sei eliminato: guardi la partita fino alla fine.</p>';
+    if (seat == null) return `${momento('Guardi la partita.')}${azioni()}`;
+    if (v.out[seat] && v.phase !== 'riepilogo') return `${momento('Sei eliminato: guardi la partita fino alla fine.')}${azioni()}`;
     const can = (type) => legal.some((a) => a.type === type);
     const turn = myTurn(st);
     const pool = myPool(v);
@@ -154,57 +155,56 @@ export default {
     const cardsRow = `<div class="s4-mano">${pool.map((id) => (turn
       ? cardHTML(id, { tag: 'button', extra: ids.includes(id) ? 'scelta' : '', attrs: `type="button" data-play="${id}" aria-pressed="${ids.includes(id)}"` })
       : cardHTML(id))).join('')}</div>`;
-    let hint = '', box = '', go = false;
+    let hint = '', btns = [], extra = '', go = false;
 
     if (v.phase === 'riepilogo'){
       const s = v.summary, mine = s.points[seat];
       hint = s.closer === seat ? 'Hai chiuso!' : v.out[seat] ? `Paghi ${points(mine)}: sei eliminato.` : `Paghi ${points(mine)}.`;
       if (s.final && s.winners?.includes(seat)) hint += ' Hai vinto la partita!';
-      if (can('avanti')){ go = true; box = `<button class="btn grande" type="button" data-act="avanti">${s.final ? 'Vedi la classifica' : 'Prossima mano'}</button>`; }
-      return `<div class="s4-pannello"><p class="mano-avviso ${go ? 'tocca' : ''}" role="status">${hint}</p>${box}</div>`;
+      if (can('avanti')){ go = true; btns = [`<button class="btn" type="button" data-act="avanti">${s.final ? 'Vedi la classifica' : 'Dai le carte'}</button>`]; }
+      else hint += `<small>${daLeCarte(st)}.</small>`;
+      return `${momento(hint, { turno: go })}${azioni(btns)}`;
     }
-    if (v.turn !== seat) hint = `Tocca a ${esc(nameOf(st, v.turn))}.`;
+    if (v.turn !== seat) hint = tocca(st, v.turn);
     else if (v.phase === 'pesca'){
-      go = true; hint = 'Tocca a te: pesca una carta.';
+      go = true; hint = 'Tocca a te: pesca una carta';
       const poz = legal.find((a) => a.type === 'pesca' && a.da === 'pozzo');
-      box = `<div class="s4-azioni">${legal.some((a) => a.da === 'tallone') ? '<button class="btn grande" type="button" data-act="tallone">Pesca dal tallone</button>' : ''}
-        ${poz ? `<button class="btn grande chiaro s4-btn-carta" type="button" data-act="pozzo">Prendi ${v.pozzo ? cardHTML(v.pozzo, { tag: 'span', extra: 'mini-faccia' }) : ''} dal pozzo</button>` : ''}</div>
-        ${!poz && v.pozzo ? `<p class="s4-spiega">${v.opened[seat] ? 'Lo scarto si prende solo se lo usi subito in un gioco.' : v.options?.aperturaConScarto ? 'Lo scarto si prende solo se apri subito usandolo.' : 'Lo scarto si prende solo dopo aver aperto.'}</p>` : ''}`;
+      btns = [legal.some((a) => a.da === 'tallone') ? '<button class="btn" type="button" data-act="tallone">Pesca dal tallone</button>' : '',
+        poz ? `<button class="btn chiaro s4-btn-carta" type="button" data-act="pozzo">Prendi ${v.pozzo ? cardHTML(v.pozzo, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=') : ''}</button>` : ''];
+      if (!poz && v.pozzo) hint += `<small>${v.opened[seat] ? 'Lo scarto si prende solo se lo usi subito in un gioco.' : v.options?.aperturaConScarto ? 'Lo scarto si prende solo se apri subito usandolo.' : 'Lo scarto si prende solo dopo aver aperto.'}</small>`;
     } else {
       go = true;
       const opened = v.opened[seat];
       const must = v.must && !(v.stage || []).some((m) => m.cards.some((c) => c.id === v.must)) ? v.must : null;
       const { groups, attach, subst, discard } = selMoves(st, ids);
-      const parts = [];
-      if (!opened){
-        const stage = (v.stage || []).map((m, i) => `<div class="s4-preparato">${meldHTML(m, { small: true })}<span>${points(meldPoints(m))}</span>
-          <button class="btn chiaro s4-btn-piccolo" type="button" data-act="togli|${i}">Togli</button></div>`).join('');
-        parts.push(`<div class="s4-apertura"><p>Apertura: <b>${v.stagePoints}</b> punti su 40${v.options?.aperturaSenzaJolly ? ' (senza jolly)' : ''}</p>${stage}
-          ${can('apri') ? '<button class="btn grande" type="button" data-act="apri">Apri: cala i giochi</button>' : ''}</div>`);
+      if (!opened && (v.stage || []).length){
+        extra = `<div class="s4-apertura"><p>Apertura: <b>${v.stagePoints}</b> punti su 40${v.options?.aperturaSenzaJolly ? ' (senza jolly)' : ''}</p>${(v.stage || []).map((m, i) => `<div class="s4-preparato">${meldHTML(m, { small: true })}<span>${points(meldPoints(m))}</span>
+          <button class="btn chiaro s4-btn-piccolo" type="button" data-act="togli|${i}">Togli</button></div>`).join('')}</div>`;
       }
+      if (can('apri')) btns.push('<button class="btn" type="button" data-act="apri">Apri: cala i giochi</button>');
       for (const a of groups){
         const jolly = a.jolly ? ` con il jolly come ${asName(a.jolly)}` : '';
-        parts.push(`<button class="btn grande" type="button" data-act="cala|${ids.join(',')}|${a.jolly || ''}">${a.type === 'prepara' ? 'Prepara per l’apertura' : 'Cala il gioco'}${jolly}</button>`);
+        btns.push(`<button class="btn" type="button" data-act="cala|${ids.join(',')}|${a.jolly || ''}">${a.type === 'prepara' ? 'Prepara per l’apertura' : 'Cala'}${jolly}</button>`);
       }
       for (const a of attach){
         const m = v.melds.find((x) => x.id === a.meld);
         const v14 = Number(a.as.slice(1));
         const how = isJolly(a.card) ? ` come ${shortName(a.as)}` : Number(face(a.card).slice(1)) === 1 ? (v14 === 14 ? ' dopo il re' : ' prima del 2') : '';
-        parts.push(`<button class="btn chiaro s4-btn-gioco" type="button" data-act="attacca|${ids[0]}|${a.meld}|${a.as}">Attacca${how} a ${miniMeld(m)}</button>`);
+        btns.push(`<button class="btn chiaro s4-btn-gioco" type="button" data-act="attacca|${ids[0]}|${a.meld}|${a.as}">Attacca${how} a ${miniMeld(m)}</button>`);
       }
       for (const a of subst){
         const m = v.melds.find((x) => x.id === a.meld);
-        parts.push(`<button class="btn chiaro s4-btn-gioco" type="button" data-act="sostituisci|${ids[0]}|${a.meld}">Prendi il jolly da ${miniMeld(m)}</button>`);
+        btns.push(`<button class="btn chiaro s4-btn-gioco" type="button" data-act="sostituisci|${ids[0]}|${a.meld}">Prendi il jolly da ${miniMeld(m)}</button>`);
       }
-      if (discard) parts.push(`<button class="btn chiaro" type="button" data-act="scarta|${ids[0]}">Scarta questa carta${v.mano.length === 1 ? ' e chiudi' : ''}</button>`);
+      if (discard) btns.push(`<button class="btn chiaro" type="button" data-act="scarta|${ids[0]}">${v.mano.length === 1 ? 'Scarta e chiudi' : 'Scarta'}</button>`);
       if (must) hint = `Devi usare subito ${longName(must)}${isJolly(must) ? '' : ' preso dal pozzo'}: calalo o attaccalo.`;
-      else if (!ids.length) hint = opened ? 'Tocca le carte: cala, attacca o scegli lo scarto.' : 'Tocca le carte di un gioco per prepararlo, oppure scegli lo scarto.';
+      else if (!ids.length) hint = opened ? 'Tocca a te: cala, attacca o scarta' : 'Tocca a te: prepara i giochi o scarta';
       else if (ids.length === 1 && !discard && !attach.length && !subst.length) hint = legal.some((a) => a.type === 'scarta') ? 'Questa carta si attacca a un gioco in tavola: non si può scartare.' : 'Con questa carta adesso non si può fare niente.';
       else if (ids.length >= 2 && !groups.length) hint = ids.length === 2 ? 'Un gioco ha almeno tre carte.' : 'Queste carte non formano un gioco valido.';
-      else hint = 'Scegli che cosa fare.';
-      box = `<div class="s4-scelte">${parts.join('')}</div>`;
+      else hint = 'Scegli che cosa fare';
     }
-    return `<div class="s4-pannello"><p class="mano-avviso ${go ? 'tocca' : ''}" role="status">${hint}</p>${box}${cardsRow}<p class="s4-mie">${v.opened[seat] ? 'Hai aperto' : 'Non hai ancora aperto'}${v.limit === UNA_MANO ? '' : ` · ${points(v.scores[seat])}`}</p></div>`;
+    const tools = turn && ids.length >= 2 ? '<div class="mano-strumenti"><button type="button" class="btn-testo" data-play="via">Togli la scelta (' + ids.length + ')</button></div>' : '';
+    return `${momento(hint, { turno: go })}${tools}<div class="mano-scorre s4-zona">${cardsRow}${extra}</div>${azioni(btns)}`;
   },
 
   /** Tocco su una carta della mano (la sceglie o la toglie) o su un gioco in tavola ('meld:<id>'). */
@@ -212,6 +212,7 @@ export default {
     if (!myTurn(st)) return { sel: null };
     const ids = parseSel(sel).filter((id) => myPool(st.view).includes(id));
     key = String(key);
+    if (key === 'via') return { sel: null };
     if (key.startsWith('meld:')){
       if (ids.length !== 1) return { sel: ids.join(',') || null };
       const meld = key.slice(5);

@@ -74,23 +74,19 @@
 .tel-tavolo .s4-di { width: 4.6em; padding-top: 1em; }
 .tel-tavolo .s4-resto .carta.mini-faccia { --cw: 22px; }
 
-/* ---- telefono: la mano ---- */
-.s4-pannello { max-height: 62vh; max-height: 62dvh; overflow-y: auto; }
-.s4-mano { --cw: min(12.6vw, 64px); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 4px; margin-top: 10px; padding-top: 8px; }
-.s4-mano .carta { cursor: pointer; touch-action: manipulation; }
-.s4-mano .carta.scelta { transform: translateY(-8px); outline: 3px solid var(--denari); outline-offset: 1px; }
-.s4-scelte { display: grid; gap: 8px; }
-.s4-scelte .btn { width: 100%; min-height: 56px; padding: 6px 16px; line-height: 1.2; }
-.s4-btn-gioco { font-size: 1rem; }
+/* ---- telefono: la mano (momento, carte che scorrono, barra delle azioni: partita.css) ----
+   Carte di almeno 56 px, sovrapposte di un quarto in orizzontale (striscia visibile ≥ 28 px) e di più di un terzo in
+   verticale: l'indice in alto a sinistra resta sempre leggibile. 14 carte stanno in due file a 360 px. */
+.s4-mano { --cw: max(56px, min(16.5vw, 72px, 11vh)); display: flex; flex-wrap: wrap; justify-content: center;
+  padding: calc(var(--cw) * .3) 0 calc(var(--cw) * .62) calc(var(--cw) * .25); }
+.s4-mano .carta { margin: 0 0 calc(var(--cw) * -.62) calc(var(--cw) * -.25); cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.barra-azioni .s4-btn-gioco { font-size: var(--fs-2); }
 .s4-mini { display: inline-block; font: 800 1em var(--titoli); background: var(--carta); color: var(--inchiostro); border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
-.s4-azioni { display: grid; gap: 10px; }
-.s4-btn-carta .carta.mini-faccia { --cw: 34px; margin: 0 8px; }
-.s4-apertura { background: var(--panno); border-radius: var(--r-2); padding: 10px 12px; display: grid; gap: 8px; }
+.s4-btn-carta .carta.mini-faccia { --cw: 40px; margin: 0 0 0 8px; }
+.s4-apertura { background: var(--panno); border-radius: var(--r-2); padding: 10px 12px; display: grid; gap: 8px; margin-top: var(--sp-2); }
 .s4-apertura p { margin: 0; text-align: center; }
 .s4-apertura b { font: 800 1.3em var(--titoli); color: var(--denari); }
 .s4-preparato { display: flex; align-items: center; gap: 10px; }
 .s4-preparato .s4-gioco { --cw: 34px; }
 .s4-btn-piccolo { min-height: 44px !important; width: auto !important; padding: 0 14px; font-size: .95rem; margin-left: auto; }
-.s4-spiega { text-align: center; font-size: .9rem; opacity: .9; margin: 8px 0 0; }
-.s4-mie { text-align: center; font-size: .9rem; opacity: .85; margin: 8px 0 0; }
 .s4-fine-nota { font-size: .9em; margin: 0 0 .6em; }
