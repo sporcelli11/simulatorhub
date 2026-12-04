@@ -70,3 +70,20 @@ Aperte: `docs/gaming-hub/03-strategia.md` §8.
 - La trasmissione deve essere **sempre possibile** (pulsante nel salotto e durante la partita).
 - **In futuro un'app dedicata** da scaricare (ricevitore Google Cast registrato e app per iPhone): solo idea, non ora.
 - Menu «da game designer»: «Inizia a giocare» → mondi (Giochi di Natale tutti insieme, Classici) → gioco → modo.
+
+## G7 · 04/12/2026 · Redesign: Classici prima, default delle regole, modo di lavorare (decisioni dell'utente)
+
+Mostrate in forma visiva (pagina privata «Decisioni per Tavolata», con schermate vere del gioco) e scelte dall'utente:
+
+- **I giochi Classici vengono sempre prima dei giochi di Natale**, in ogni data (dal brief del redesign); il Natale è
+  decorazione, non ordine. Sostituisce il «Natale per primo a dicembre» del menu di G6.
+- **Scopone**: di base **10 carte a testa, tavola vuota (scopone scientifico)**, come oggi e come le app; «9 a testa e
+  4 in tavola» (la forma dei regolamenti: pagat, Wikipedia, Chitarrella) resta come scelta nel salotto.
+- **Briscola**: di base **al meglio di 3 smazzate** (circa 20-30 minuti; pagat, Più, Board Game Arena, Wikipedia);
+  «una smazzata sola» (oggi) e «al meglio di 5» come scelte. Da costruire nella Fase 5, dopo l'unione dei pacchetti
+  (fase tra le smazzate e tabella di fine); finché non c'è, resta una smazzata.
+- **Modo di lavorare del redesign**: tre pacchetti su rami locali separati, nessun push sul ramo che pubblica fino
+  all'unione provata; ogni pacchetto tiene il suo diario e `AGENT_HANDOFF.md` si aggiorna all'unione. Deroga
+  temporanea, solo per il redesign, alla regola «push e diario a ogni passo».
+- **D'ora in poi le decisioni si mostrano sempre in forma visiva** (regola in `CLAUDE.md`).
+

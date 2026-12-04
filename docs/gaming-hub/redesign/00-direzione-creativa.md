@@ -913,6 +913,10 @@ Va scritto così nel diario dell'unione:
 
 ### 11.2 Decisioni che spettano all'utente
 
+> **Decise dall'utente il 04/12/2026** (pagina visiva «Decisioni per Tavolata», `docs/DECISIONI.md` G7): Scopone 10 a
+> testa di base; Briscola al meglio di 3 di base (Fase 5); rami separati con pubblicazione all'unione. Le tre proposte
+> qui sotto sono quindi approvate.
+
 Tre in tutto.
 
 1. **Scopone: quante carte di base?** La mia proposta tiene **10 a testa con la tavola vuota (scopone scientifico)**, come le app, e scrive il nome per intero. L'alternativa è 9 a testa e 4 in tavola, come i regolamenti scritti. Resta comunque disponibile come scelta.
