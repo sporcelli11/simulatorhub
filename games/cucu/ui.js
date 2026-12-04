@@ -3,7 +3,7 @@
 // lontano), le vite, chi tocca, i re mostrati, la scoperta finale. hand(): la propria carta e due pulsanti grandi.
 // Le vite sono segnalini senza alcun valore. Valori di data-act: tengo, scambio, mazzo, avanti. Nessuna selezione.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, daLeCarte, azioni } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, daLeCarte, azioni, evento } from '../../apps/hub/src/frasi.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -91,7 +91,7 @@ export default {
           ${seat === v.dealer && !p.out ? '<span class="cu-etichetta">mazziere</span>' : ''}
           ${dots(p.lives, v.maxLives)}
           <span class="cu-stato">${badge(st, seat)}</span>
-        </div>
+        </div>${p.shown && !s ? evento('Cucù!', `cu-${v.hand}-${seat}`) : ''}
       </div>`;
     }).join('');
     const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span>dal mazzo</span></div>` : '';

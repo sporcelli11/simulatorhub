@@ -69,9 +69,8 @@
 .posto-dati { max-width: 100%; font: var(--peso-forte) var(--fs-2)/1.25 var(--font-numeri); color: var(--testo-2); }
 .posto.turno { border-color: var(--attenzione); }
 .posto.turno .posto-nome { background: var(--attenzione); color: var(--su-attenzione); }
-.posto.turno .posto-nome::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor; flex: none; animation: batte 1.2s ease-in-out infinite; }
-@keyframes batte { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .posto.turno .posto-nome::before { animation: none; } }
+/* il puntino del turno è fermo: niente animazioni infinite (08 §7.3, «batte» tolta); l'impulso è quello del momento (M4) */
+.posto.turno .posto-nome::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor; flex: none; }
 .posto.fuori .posto-nome { text-decoration: line-through; color: var(--testo-2); }
 .squadra { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--coppia-a); flex: none; }
 .squadra.b { border-radius: 2px; background: var(--coppia-b); }
@@ -102,6 +101,35 @@
 .fine-punti { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; gap: var(--sp-2); }
 .fine-punti li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); border-bottom: var(--bordo-1) solid var(--linea); padding-bottom: var(--sp-2); }
 .fine-punti b { font: var(--peso-display) var(--fs-5) var(--font-numeri); }
+
+/* ---- M10 (08 §7.2): il risultato sale dal basso in --dur-3; dopo 200 ms la riga di chi ha vinto (.vince) si accende.
+   Solo transform e opacity; con meno movimento i token valgono 0 e tutto è subito al suo posto ---- */
+.tel-fine-corpo, .tv-fine .fine { animation: sale var(--dur-3) var(--curva, cubic-bezier(.2, .8, .2, 1)) both; }
+@keyframes sale { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.fine-punti li.vince { position: relative; z-index: 0; font-weight: var(--peso-forte); }
+.fine-punti li.vince::before { content: ""; position: absolute; top: -.2em; right: -.5em; bottom: 0; left: -.5em; z-index: -1; border-radius: var(--r-1);
+  background: var(--attenzione); opacity: .28; animation: accende var(--dur-3) var(--curva, cubic-bezier(.2, .8, .2, 1)) 200ms both; }
+@keyframes accende { from { opacity: 0; } to { opacity: .28; } }
+
+/* ---- M9 (08 §7.2): eventi del gioco («Scopa!», «Settebello», «Burraco!», «Cucù!», «Sette e mezzo!»). Un'etichetta
+   sul tavolo che entra in 150 ms, resta 600 ms ed esce in 200 ms; più grande sulla TV; mai coriandoli. La mette
+   evento() di frasi.js; con meno movimento compare e sparisce senza muoversi (tv.css). ---- */
+.tel-tavolo, .tv-tavolo { position: relative; }
+.evento { position: absolute; left: 50%; top: 42%; z-index: 20; pointer-events: none; padding: .15em .8em; border-radius: var(--r-pillola);
+  background: var(--attenzione); color: var(--su-attenzione); font: var(--peso-display) 1.5em/1.15 var(--font-titoli); white-space: nowrap;
+  box-shadow: var(--ombra-2); opacity: 0; transform: translate(-50%, -50%); animation: evento 950ms var(--curva, cubic-bezier(.2, .8, .2, 1)) both; }
+.tv-tavolo .evento { font-size: 3em; }
+/* alla fine l'etichetta è anche visibility: hidden (un salto, non un movimento): così non resta un testo invisibile
+   sopra il tavolo per i lettori, le misure e i tocchi */
+@keyframes evento {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.9); }
+  15.8% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  78.9% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  99.9% { visibility: visible; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); visibility: hidden; }
+}
+@keyframes evento-fermo { 0%, 99.9% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .evento { animation-name: evento-fermo; animation-timing-function: linear; } }
 
 /* ---- briscola: il tavolo ---- */
 .bt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }

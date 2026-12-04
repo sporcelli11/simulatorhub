@@ -4,7 +4,7 @@
 // La scelta tra più prese passa da data-play="<carta>#<indice>" (l'indice è tra le mosse valide di quella carta):
 // così basta il gestore dei tocchi che l'app usa già per le carte.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento } from '../../apps/hub/src/frasi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -86,7 +86,9 @@ export default {
       const selMoves = sel ? movesOf(st, sel) : [];
       const hint = selMoves.length === 1 ? selMoves[0].take : [];
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sc-presa presa' : ''} ${hint.includes(c) ? 'sc-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sc-ultima ultima' : ''}` })).join('');
-      const move = mv ? `<div class="sc-mossa ${mv.sweep ? 'sc-scopa' : ''}"><span class="sc-etichetta">${mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `${esc(nameOf(st, mv.seat))} prende con`}</span>${cardHTML(mv.card, { extra: 'sc-giocata' })}</div>` : '';
+      // M9: «Scopa!» o «Settebello» sul tavolo, solo nel fotogramma della presa
+      const ev = !mv ? '' : mv.sweep ? evento('Scopa!', `sc-${v.deal}-${mv.n}`) : [mv.card, ...mv.take].includes('D7') ? evento('Settebello', `sc-${v.deal}-${mv.n}`) : '';
+      const move = mv ? `${ev}<div class="sc-mossa ${mv.sweep ? 'sc-scopa' : ''}"><span class="sc-etichetta">${mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `${esc(nameOf(st, mv.seat))} prende con`}</span>${cardHTML(mv.card, { extra: 'sc-giocata' })}</div>` : '';
       const stock = `<span class="sc-mazzo">${v.stockCount > 0 ? `${backHTML({ extra: 'mini' })} ${count(v.stockCount, 'carta', 'carte')} nel mazzo` : 'Mazzo finito: ultima mano'}</span>`;
       centre = `${move}<div class="sc-tavola ${v.table.length > 8 ? 'sc-fitte' : v.table.length > 5 ? 'sc-molte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sc-vuota">Tavola vuota</span>'}</div>${stock}`;
     }

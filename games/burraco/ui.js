@@ -10,7 +10,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"  (non dipendono dalla scelta)
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, perche } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche, evento } from '../../apps/hub/src/frasi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS } from './rules.js';
@@ -87,7 +87,7 @@ function meldLabel(m){
 function meldHTML(m, { target = false, tap = false, recent = false } = {}){
   const cls = `bu-gioco ${m.burraco ? `bu-burraco bu-${m.burraco}` : ''} ${target ? 'bu-bersaglio' : ''} ${recent ? 'bu-recente' : ''} ${m.cards.length > 10 ? 'bu-lungo' : ''}`;
   const attrs = tap ? `data-play="m:${m.id}" role="button" tabindex="0"` : '';
-  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo">${TYPE[m.burraco]}</span>` : ''}</div>`;
+  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo">${TYPE[m.burraco]}</span>${evento('Burraco!', `bu-${m.id}`)}` : ''}</div>`;
 }
 
 /** Che cosa è appena successo, in una frase. */

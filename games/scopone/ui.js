@@ -6,7 +6,7 @@
 // valida di quella carta (scelta tra più prese); data-act="avanti" dà le carte della smazzata successiva.
 // sel: la carta scelta sul telefono (stringa, es. 'D7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 
 const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
@@ -94,7 +94,9 @@ export default {
       const selMoves = sel ? movesOf(st, sel) : [];
       const hint = selMoves.length === 1 ? selMoves[0].take : [];
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa presa' : ''} ${hint.includes(c) ? 'sn-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sn-ultima ultima' : ''}` })).join('');
-      const move = mv ? `<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-etichetta">${mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `${esc(nameOf(st, mv.seat))} prende con`}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
+      // M9: «Scopa!» o «Settebello» sul tavolo, solo nel fotogramma della presa
+      const ev = !mv ? '' : mv.sweep ? evento('Scopa!', `sn-${v.deal}-${mv.n}`) : [mv.card, ...mv.take].includes('D7') ? evento('Settebello', `sn-${v.deal}-${mv.n}`) : '';
+      const move = mv ? `${ev}<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-etichetta">${mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `${esc(nameOf(st, mv.seat))} prende con`}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
       centre = `${move}<div class="sn-tavola ${v.table.length > 8 ? 'sn-fitte' : v.table.length > 5 ? 'sn-molte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>`;
     }
     return `<div class="sn">${teams}${seats}<div class="sn-centro">${centre}</div>${info}</div>`;

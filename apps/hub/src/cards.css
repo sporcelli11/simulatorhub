@@ -48,9 +48,13 @@ html[data-schermo="tv"] { --indice-min: 26px; }
 .carta.mini-faccia { --cw: 44px; display: inline-block; vertical-align: middle; margin: 0 3px; box-shadow: none; }
 
 /* ---- stati: li mette l'interfaccia, la carta non li conosce (05 §5.4). Anelli e contorni stanno fuori dalla carta ---- */
-.carta { transition: transform var(--dur-2) var(--curva-molla), filter var(--dur-2) ease, box-shadow var(--dur-2) ease; }
-.carta.scelta { transform: translateY(calc(var(--cw) * -.28)); box-shadow: var(--ombra-carta-alzata), 0 0 0 var(--bordo-3) var(--attenzione); z-index: var(--z-carta-alzata); }
+/* M5 (08 §7.2): la carta scelta si alza del 10% della sua altezza in --dur-1; la carta ferma toccata si alza di 4 px e
+   torna in --dur-2 (il momento dice perché). Si anima solo transform: ombre e filtri cambiano subito (§7.1). */
+.carta { transition: transform var(--dur-1) var(--curva, cubic-bezier(.2, .8, .2, 1)); }
+.carta.scelta { transform: translateY(calc(var(--cw) * var(--carta-rapporto) * -.1)); box-shadow: var(--ombra-carta-alzata), 0 0 0 var(--bordo-3) var(--attenzione); z-index: var(--z-carta-alzata); }
 .carta.ferma { filter: brightness(.62) saturate(.7); }
+.carta.ferma.scelta { transform: none; animation: alza-poco var(--dur-2) var(--curva, cubic-bezier(.2, .8, .2, 1)); }
+@keyframes alza-poco { 50% { transform: translateY(-4px); } }
 .carta.ultima { box-shadow: var(--ombra-carta), 0 0 0 var(--bordo-3) var(--testo); }
 .carta.suggerita { outline: var(--bordo-3) dashed var(--attenzione); outline-offset: 2px; }
 .carta.presa { outline: var(--bordo-3) solid var(--attenzione); outline-offset: 2px; transform: translateY(calc(var(--cw) * -.1)); }

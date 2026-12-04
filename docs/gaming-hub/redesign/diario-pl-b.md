@@ -359,6 +359,50 @@ sotto, nessun pulsante TV in partita né a fine partita.
 - **Non verificato**: Chromecast vero (la TV della prova è una pagina `#/tv/` chiusa); «⋯ › Ricollega la TV» è del menu
   (PL-A, A2).
 
+### B2 · 3. Movimento M1-M5, M9, M10 (08 §7)
+
+- **File**: `apps/hub/src/motion.js`, `apps/hub/src/cards.css`, `apps/hub/src/partita.css`, `apps/hub/src/tv.css`,
+  `apps/hub/src/frasi.js` (`evento()`), `games/{scopa,scopone,sette-e-mezzo,cucu,burraco}/ui.js` (etichette M9),
+  `test/hub/movimento.test.mjs` (nuovo), `tools/e2e/hub-partita.mjs` (passo `M`, `apri(…, { movimento })`).
+- **Che cosa** (`main.js` invariato: chiama ancora `snapshot` → `morph` → `play`):
+  - **tempi dai token**: `durata('--dur-n')` legge il token dal CSS (ms o s: la build scrive `.32s`); token a 0 vuol dire
+    niente movimento. Sulla TV `tv.css` porta i token a ×1,25 (150, 250, 400, 600 ms) e con meno movimento li rimette
+    a 0 (la regola `html[data-schermo="tv"]` è più forte di `:root` di `tokens.css`). Curva unica
+    `cubic-bezier(.2,.8,.2,1)`, `ease-in` per uscire. Al massimo 12 elementi animati per aggiornamento;
+  - **M1**: la carta giocata scivola (FLIP) in `--dur-3`; le carte che restano nella mano chiudono il vuoto in
+    `--dur-2`; una sola carta nuova sul tavolo (la carta dell'altro) parte dal posto che aveva il turno (`.turno`);
+  - **M2**: le carte sparite dal tavolo diventano fantasmi fissi che scivolano verso il posto `.prende` (già nei
+    fotogrammi di Briscola, Scopa, Scopone, Rubamazzo e Tressette) e svaniscono in `--dur-4`. La pausa che mostra la
+    presa resta quella dei fotogrammi dei giochi (1,5-2,2 s, sempre ≥ 400 ms): è un tempo del gioco, non un token, quindi
+    resta uguale con meno movimento;
+  - **M3**: le carte nuove entrano dalla direzione del mazzo (`.bt-mazzo`, `.sc-mazzo`, `.rm-mazzo`, `.s4-mazzo`), a
+    ondate di 40 ms, in `--dur-3`, prima quelle della mano;
+  - **M4**: il momento cambia testo con una dissolvenza (`--dur-2`); quando diventa «tocca a te» un solo impulso
+    1 → 1,02 → 1. **`batte` tolta** da `partita.css`: il puntino del turno è fermo;
+  - **M5**: la carta scelta si alza del 10% della sua altezza in `--dur-1`; la carta ferma toccata si alza di 4 px e
+    torna in `--dur-2` (`alza-poco`). `.carta` anima solo `transform` (prima anche `filter` e `box-shadow`);
+  - **M9**: `evento(testo, chiave)` in `frasi.js` mette un'etichetta `.evento` (aria-hidden: il momento dice già che
+    cosa è successo) che entra in 150 ms, resta 600 ms ed esce in 200 ms, più grande sulla TV, poi `visibility: hidden`.
+    Oggi: «Scopa!» e «Settebello» (Scopa, Scopone, fotogramma della presa), «Sette e mezzo!» / «Sette e mezzo reale!»,
+    «Cucù!», «Burraco!». La chiave rende l'etichetta unica: si anima una volta; su una schermata nuova (pagina aperta o
+    ricaricata) `play(…, { deal: true })` chiude subito quelle già successe. Con meno movimento compare e sparisce
+    senza muoversi (`evento-fermo`; in `tv.css` la regola che spegne le animazioni esclude `.evento`);
+  - **M10**: il pannello della fine (telefono e TV) sale dal basso in `--dur-3`; la riga `.fine-punti li.vince` si
+    accende dopo 200 ms (la classe `vince` la mettono i risultati nel passo S28).
+- **Verifiche**: `npm test` 541 prove, 540 verdi, 1 da fare (nuove in `movimento.test.mjs`: lettura dei token, nessuna
+  misura della pagina con meno movimento, token a 0 anche sulla TV, nessun `infinite` né `batte`, keyframes e
+  transizioni solo su transform e opacity nei CSS di PL-B, presa in vista ≥ 400 ms nei 5 giochi di prese). Una volta,
+  con la macchina carica (carico 5,7 su 4 CPU), è stata rossa «scala 40 … legal veloce» (231 ms): rilanciata da sola,
+  verde due volte; la soglia non si tocca. `hub-partita.mjs M` dopo `npx vite build`: **13 verdi, 0 rossi** (`--dur-3`
+  320 ms sul telefono, 400 sulla TV, 0 con meno movimento su tutti e due; giocando una carta di Briscola con il
+  movimento 17 animazioni da 200, 320 e 480 ms, solo transform e opacity, nessuna oltre 1 s, nessuna infinita, presa
+  in vista 1,5 s; con meno movimento nessuna animazione e presa in vista 1,5 s). Tutta `hub-partita.mjs`: 778 verdi e 4
+  rossi (B9: l'etichetta M9 finita restava un testo a opacità 0 e il contrasto risultava 1:1; ora finisce con
+  `visibility: hidden`); dopo la correzione `B9 M --giochi sette-e-mezzo,burraco,scopa,cucu`: 185 verdi, 0 rossi.
+- **Non verificato**: l'aspetto delle etichette M9 e dei fantasmi della presa con il movimento acceso non è stato
+  guardato in una schermata (le prove nel browser fotografano con meno movimento); fluidità su telefoni economici e
+  TV vere (L2); al massimo 12 elementi è garantito per aggiornamento, non tra due aggiornamenti vicini.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

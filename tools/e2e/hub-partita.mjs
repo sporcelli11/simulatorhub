@@ -18,7 +18,7 @@ const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
 const args = process.argv.slice(2);
-const only = args.filter((a) => /^(B-?|S)\d+$/.test(a));   // B-1…B-10 (criteri), B9 (passo: contrasti, testi, sovrapposizioni), S21 (storie)
+const only = args.filter((a) => /^(B-?\d+|S\d+|M)$/.test(a));   // B-1…B-10 (criteri), B9 (contrasti, testi, sovrapposizioni), S21 (storie), M (movimento)
 const gi = args.indexOf('--giochi');
 const onlyGames = gi >= 0 ? args[gi + 1].split(',') : null;
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
@@ -123,8 +123,8 @@ async function tavolo(game, { n, options = {}, seed = 7 } = {}){
 
 /** Apre il telefono del giocatore i (stessa chiave) o la TV. conferma: 'due' per il doppio tocco. modo: il modo del
  *  tavolo scritto dall'Inizio (sessionStorage tavolata.modo.<CODICE>, 08 §8.2). */
-async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null } = {}){
-  const ctx = await browser.newContext({ viewport: viewport || (tv ? TV : TEL[0]), deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv, reducedMotion: 'reduce' });
+async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null, movimento = 'reduce' } = {}){
+  const ctx = await browser.newContext({ viewport: viewport || (tv ? TV : TEL[0]), deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv, reducedMotion: movimento });
   const g = T.gs[i];
   await ctx.addInitScript(([k, nm, c, code, modo]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); if (c) localStorage.setItem('tavolata.conferma', c); if (modo) sessionStorage.setItem(`tavolata.modo.${code}`, modo); } catch { /* */ } }, [g.key, g.name, conferma, T.code, modo]);
   const p = await ctx.newPage();
@@ -389,7 +389,7 @@ async function provaTressette(){
     const t1 = await p.textContent('.momento');
     check('B-3', 'tressette: il tocco su una carta ferma non manda mosse (stato uguale per 1 s)', T.gs[0].n === before.n && JSON.stringify(T.st.view) === before.view);
     check('B-3', 'tressette: il momento cambia e dice perché', t1.trim() !== t0.trim(), `${t0} → ${t1}`);
-    check('B-3', 'tressette: la carta ferma toccata si alza', await p.locator(`.tel-mano [data-play="${target.card}"].scelta`).count() === 1);
+    check('B-3', 'tressette: la carta ferma toccata si alza (M5: di 4 px e torna)', await p.locator(`.tel-mano [data-play="${target.card}"].scelta`).count() === 1);
     await shot(p, 'tressette-ferma');
     await p.click(`.tel-mano [data-play="${target.card}"]`, { force: true });
     await p.waitForTimeout(300);
@@ -572,7 +572,74 @@ async function provaTVScollegata(){
   } finally { T.chiudi(); }
 }
 
+// ---------- M: movimento (08 §7) ----------
+// Registra nel browser ogni animazione che parte (Web Animations, animazioni e transizioni CSS) mentre Anna gioca una
+// carta di Briscola e Bruno risponde: con il movimento le carte si muovono con i tempi dei token, solo transform e
+// opacity, niente oltre 1 s salvo M9, niente infinito; con meno movimento non si muove niente, ma la presa resta in
+// vista almeno 400 ms. I token: 320 ms sul telefono, 400 sulla TV (×1,25), 0 con meno movimento.
+const REGISTRA = () => {
+  window.__anim = []; const visto = new Set();
+  const giro = () => {
+    for (const a of document.getAnimations()){
+      if (visto.has(a)) continue; visto.add(a);
+      const t = a.effect?.getTiming?.() || {}, kf = a.effect?.getKeyframes?.() || [];
+      const props = [...new Set(kf.flatMap((k) => Object.keys(k).filter((x) => !['offset', 'computedOffset', 'easing', 'composite'].includes(x))))];
+      const el = a.effect?.target;
+      window.__anim.push({ dur: t.duration, delay: t.delay || 0, iter: t.iterations, props, nome: a.animationName || a.transitionProperty || '', classe: el?.getAttribute?.('class') || '' });
+    }
+    window.__giro = requestAnimationFrame(giro);
+  };
+  giro();
+};
+async function giocaEGuarda(T, p){
+  T.gliAltri({ ritardo: 300 });
+  await p.waitForFunction(() => /^Tocca a te/.test(document.querySelector('.momento')?.textContent.trim() || '') && document.querySelector('.tel-mano [data-play]:not([aria-disabled="true"])'), null, { timeout: 15000 });
+  await p.evaluate(REGISTRA);
+  // quanto resta in vista la presa intera (due carte nel centro)
+  await p.evaluate(() => { window.__presa = { da: 0, a: 0 }; const g = () => { const n = document.querySelectorAll('.bt-giocate [data-card]').length; const t = performance.now(); if (n === 2 && !window.__presa.da) window.__presa.da = t; if (n < 2 && window.__presa.da && !window.__presa.a) window.__presa.a = t; window.__presaGiro = requestAnimationFrame(g); }; g(); });
+  await p.click('.tel-mano [data-play]:not([aria-disabled="true"])');
+  await p.waitForFunction(() => window.__presa.a > 0, null, { timeout: 10000 }).catch(() => {});
+  await p.waitForTimeout(700);
+  T.ferma();
+  return p.evaluate(() => { cancelAnimationFrame(window.__giro); cancelAnimationFrame(window.__presaGiro); return { anim: window.__anim, presa: window.__presa.a - window.__presa.da }; });
+}
+async function provaMovimento(){
+  const T = await tavolo('briscola', { n: 2, seed: 9 });
+  try {
+    for (const [tv, movimento, atteso] of [[false, 'no-preference', 320], [true, 'no-preference', 400], [false, 'reduce', 0], [true, 'reduce', 0]]){
+      const p = await apri(T, { tv, movimento });
+      // la build scrive i tempi in secondi (.32s): si confrontano in millisecondi
+      const d = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--dur-3').trim());
+      const ms = Math.round(parseFloat(d) * (/ms$/.test(d) ? 1 : 1000));
+      check('M', `${tv ? 'TV' : 'telefono'}, ${movimento === 'reduce' ? 'meno movimento' : 'movimento'}: --dur-3 ${atteso} ms`, ms === atteso, d);
+      await p.ctx.close();
+    }
+    // con il movimento
+    let p = await apri(T, { movimento: 'no-preference' });
+    let { anim, presa } = await giocaEGuarda(T, p);
+    const mie = anim.filter((a) => !/^evento/.test(a.nome));
+    console.log(`  · movimento: ${mie.length} animazioni, tempi ${[...new Set(mie.map((a) => a.dur))].join(', ')} ms; presa in vista ${Math.round(presa)} ms`);
+    check('M', 'movimento: la carta giocata si muove (M1)', mie.some((a) => a.props.includes('transform') && a.dur === 320), JSON.stringify(mie.slice(0, 4)));
+    // visibility: solo il salto finale dell'etichetta di M9 (sparisce del tutto), non un movimento
+    const ammesse = (a) => a.props.every((x) => x === 'transform' || x === 'opacity' || (x === 'visibility' && /^evento/.test(a.nome)));
+    check('M', 'movimento: solo transform e opacity', anim.every(ammesse), JSON.stringify(anim.filter((a) => !ammesse(a)).slice(0, 3)));
+    check('M', 'movimento: tempi dai token (120, 200, 320, 480 ms)', mie.every((a) => [120, 200, 320, 480].includes(a.dur)), JSON.stringify(mie.filter((a) => ![120, 200, 320, 480].includes(a.dur)).slice(0, 3)));
+    check('M', 'movimento: nessuna animazione oltre 1 s (salvo M9)', mie.every((a) => a.dur + a.delay <= 1000));
+    check('M', 'movimento: nessuna animazione infinita', anim.every((a) => a.iter !== Infinity));
+    check('M', 'movimento: la presa resta in vista almeno 400 ms (M2)', presa >= 400, `${Math.round(presa)} ms`);
+    await p.ctx.close();
+    // con meno movimento
+    p = await apri(T, { movimento: 'reduce' });
+    ({ anim, presa } = await giocaEGuarda(T, p));
+    check('M', 'meno movimento: nessuna animazione', !anim.filter((a) => !/^evento/.test(a.nome) && a.dur > 0).length, JSON.stringify(anim.slice(0, 4)));
+    check('M', 'meno movimento: la presa resta in vista almeno 400 ms', presa >= 400, `${Math.round(presa)} ms`);
+    check('M', 'nessun errore nelle pagine', !p.errori.length, p.errori.join(' · '));
+    await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
 try {
+  if (want('M')) await provaMovimento();
   if (want('S21')) await provaTVScollegata();
   if (want('B-10')) await provaChiudi();
   if (want('B-4')) await provaTocchi();

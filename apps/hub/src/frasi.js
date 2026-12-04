@@ -96,6 +96,13 @@ export const perche = (st) => esc(st?.view?.vincolo || FERMA);
  */
 export const momento = (testo, { turno = false } = {}) => `<p class="momento${turno ? ' tocca' : ''}" aria-live="polite"><span>${testo}</span></p>`;
 
+/**
+ * M9 · un evento del gioco sul tavolo («Scopa!», «Burraco!»): un'etichetta che entra, resta un attimo ed esce (CSS
+ * .evento in partita.css). chiave: unica per quell'evento (es. il numero della mossa), così l'etichetta si anima una
+ * volta sola anche se il tavolo si ridisegna. Il momento dice già che cosa è successo: per i lettori di schermo è nascosta.
+ */
+export const evento = (testo, chiave) => `<span class="evento" data-k="evento-${chiave}" aria-hidden="true">${testo}</span>`;
+
 /** Barra delle azioni: al massimo due pulsanti, gli altri dietro «Altro…» (un <details>). html: pulsanti già pronti. */
 export function azioni(btns = []){
   const list = btns.filter(Boolean);

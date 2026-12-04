@@ -4,7 +4,7 @@
 // testi solo «gettoni», B10); con la posta fissa (l'unica che si può scegliere) nei testi non si parla di quanto si mette.
 // «Chiudi la partita» chiede conferma (B10): il primo tocco sceglie 'chiudi' (sel), il secondo «Chiudi» manda la mossa.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, aNome } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, azioni, aNome, evento } from '../../apps/hub/src/frasi.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -24,6 +24,8 @@ const OUTCOME = { vince: 'vince', doppio: 'paga doppio', perde: 'perde', pari: '
 const signed = (n) => (n > 0 ? `+${n}` : String(n));
 // chi ha sballato: carte spente come le carte ferme (.ferma), non trasparenti (05 P0-7)
 const cardsHTML = (p) => p.cards.map((c) => (c ? cardHTML(c, { extra: p.state === 'sballato' ? 'ferma' : '' }) : backHTML())).join('');
+/** M9: «Sette e mezzo!» sul tavolo quando un posto ci arriva (una volta per mano e posto). */
+const settemezzo = (v, seat) => (v.players[seat]?.state === 'settemezzo' ? evento(v.players[seat].reale ? 'Sette e mezzo reale!' : 'Sette e mezzo!', `sm-${v.hand}-${seat}`) : '');
 /** Stato e punti in una riga, senza il « · » davanti quando lo stato è vuoto. */
 const riga = (...parti) => parti.filter(Boolean).join(' · ');
 const colsFor = (n) => (n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6);
@@ -65,7 +67,7 @@ export default {
         <span class="sm-nome">${esc(nameOf(st, seat))}${seat === me ? ' (tu)' : ''}</span>
         <span class="sm-monete">${chipsText(v.chips[seat])}</span>
         ${free ? `<span class="sm-puntata">${bet}</span>` : ''}
-        <div class="sm-carte">${cardsHTML(p)}</div>
+        <div class="sm-carte">${cardsHTML(p)}</div>${settemezzo(v, seat)}
         <span class="sm-stato">${riga(badge, p.in && p.total != null && p.state !== 'gioca' && !p.reale ? pointsText(p.total) : '')}</span>
       </div>`;
     };
@@ -77,7 +79,7 @@ export default {
           <span class="sm-etichetta">Banco</span>
           <span class="sm-nome">${esc(nameOf(st, v.banco))}${v.banco === me ? ' (tu)' : ''}</span>
           <span class="sm-monete">${chipsText(v.chips[v.banco])}</span>
-          <div class="sm-carte">${cardsHTML(bank)}</div>
+          <div class="sm-carte">${cardsHTML(bank)}</div>${settemezzo(v, v.banco)}
           <span class="sm-stato">${riga(bankState, bank.total != null && (sum || v.phase === 'banco') ? pointsText(bank.total) : '')}</span>
         </div>
         <div class="sm-info">
