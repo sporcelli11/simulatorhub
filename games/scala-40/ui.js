@@ -190,9 +190,13 @@ export default {
     else if (v.phase === 'pesca'){
       go = true; hint = tuoTurno();
       const poz = legal.find((a) => a.type === 'pesca' && a.da === 'pozzo');
+      const scarto = v.pozzo ? cardHTML(v.pozzo, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=') : '';
+      // lo scarto fermo (view.vincolo): il pulsante c'è lo stesso e un tocco fa dire al momento perché (come le carte
+      // ferme, B5); la frase resta nell'etichetta, così sul telefono non si legge a ogni turno (09 §2.5)
       btns = [legal.some((a) => a.da === 'tallone') ? `<button class="btn" type="button" data-act="tallone" aria-label="Pesca dal tallone">${icona('mazzo')}Pesca</button>` : '',
-        poz ? `<button class="btn chiaro s4-btn-carta" type="button" data-act="pozzo">Prendi ${v.pozzo ? cardHTML(v.pozzo, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=') : ''}</button>` : ''];
-      if (v.vincolo) hint += `<small>${esc(v.vincolo)}</small>`;
+        poz ? `<button class="btn chiaro s4-btn-carta" type="button" data-act="pozzo">Prendi ${scarto}</button>`
+        : v.pozzo && v.vincolo ? `<button class="btn chiaro s4-btn-carta s4-fermo" type="button" data-play="pozzo" aria-pressed="${sel === 'pozzo'}" aria-label="Prendi lo scarto: ${esc(v.vincolo)}">Prendi ${scarto}</button>` : ''];
+      if (v.vincolo && (poz || sel === 'pozzo')) hint += `<small>${esc(v.vincolo)}</small>`;
     } else {
       go = true;
       const opened = v.opened[seat];
@@ -230,6 +234,8 @@ export default {
 
   /** Tocco su una carta della mano (la sceglie o la toglie) o su un gioco in tavola ('meld:<id>'). */
   tap(st, key, sel){
+    // lo scarto fermo nella pesca: il tocco fa dire al momento perché (un secondo tocco lo richiude)
+    if (String(key) === 'pozzo') return { sel: st.view.phase === 'pesca' && st.view.turn === st.me?.seat && sel !== 'pozzo' ? 'pozzo' : null };
     if (!myTurn(st)) return { sel: null };
     const ids = parseSel(sel).filter((id) => myPool(st.view).includes(id));
     key = String(key);

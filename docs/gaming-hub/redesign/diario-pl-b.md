@@ -540,6 +540,17 @@ sotto, nessun pulsante TV in partita né a fine partita.
 - **Verifiche**: `design-check.mjs tv`: 4 pagine (1366 e 1920, feste ed estate) senza problemi; schermate guardate:
   1920 feste e 1366 estate.
 
+### P3 · 3. Scala 40: lo scarto fermo si spiega al tocco
+
+- Un altro giro di `hub-partita.mjs` ha trovato la Scala 40 nella pesca con «Lo scarto si prende solo dopo aver
+  aperto.» sotto «Tocca a te»: 16 parole. Ora il pulsante «Prendi [scarto]» c'è anche quando lo scarto è fermo (filo
+  tratteggiato, la frase nell'`aria-label`) e il tocco fa dire al momento perché, come per le carte ferme (B5); un
+  secondo tocco la toglie. `ui.tap(st, 'pozzo')` → `{ sel: 'pozzo' }`. Prova nuova in `test/hub/partita.test.mjs`
+  (nel ciclo del `view.vincolo`).
+- **Verifiche**: `npm test` 585 prove, 584 verdi, 1 da fare; build ok; `hub-partita.mjs` completo **832 verdi, 0
+  rossi** (B-1…B-10, B9, S21, M, S28, P). Parole in partita in questo giro: Briscola, Scopa, Scopone, Rubamazzo,
+  Tressette 4; Tombola 6; Cucù 7; Sette e mezzo, Mercante, Scala 40, Burraco 12.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

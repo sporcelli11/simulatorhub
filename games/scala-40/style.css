@@ -95,5 +95,7 @@
 .s4-preparato .s4-gioco { --cw: 34px; }
 .s4-btn-piccolo { min-height: 44px !important; width: auto !important; padding: 0 14px; margin-left: auto; }
 .s4-togli { min-width: 44px; padding: 0 10px; }
+/* lo scarto che ora non si può prendere: il filo tratteggiato dice «fermo», il tocco fa dire perché */
+.s4-fermo { box-shadow: none; border: 2px dashed var(--linea-forte); }
 .s4-togli .ico { width: 20px; height: 20px; }
 .s4-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }

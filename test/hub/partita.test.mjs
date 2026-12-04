@@ -131,6 +131,13 @@ for (const id of ['tressette', 'scala-40', 'burraco']){
         if (id === 'tressette' && st.legal.some((a) => a.type === 'accusa')) continue;
         assert.ok(h.includes(esc(v)), `${seat}: «${v}» nel momento`);
         visti++;
+        if (id === 'scala-40' && st.view.phase === 'pesca' && !st.legal.some((a) => a.da === 'pozzo')){
+          // lo scarto fermo: la frase è nell'etichetta di «Prendi»; il tocco la fa dire al momento, un altro la toglie
+          assert.ok(h.includes(`data-play="pozzo"`) && !h.includes(`<small>${esc(v)}</small>`));
+          assert.deepEqual(UI[id].tap(st, 'pozzo', null), { sel: 'pozzo' });
+          assert.ok(UI[id].hand(st, 'pozzo').includes(`<small>${esc(v)}</small>`));
+          assert.deepEqual(UI[id].tap(st, 'pozzo', 'pozzo'), { sel: null });
+        }
         if (id === 'tressette'){
           // il tocco su una carta ferma la alza e il momento ripete il vincolo
           const ferma = st.view.hand.find((c) => !st.legal.some((a) => a.card === c));
