@@ -10,6 +10,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"  (non dipendono dalla scelta)
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS } from './rules.js';
 
@@ -149,8 +150,8 @@ function centreHTML(st){
   const pile = v.pile.map((c, i) => cardHTML(c, { extra: i === v.pile.length - 1 ? 'bu-cima' : '' })).join('');
   const turn = v.turn != null ? `Tocca a <b>${esc(nameOf(st, v.turn))}</b>${v.drawn ? '' : ': pesca o prende gli scarti'}` : '';
   return `<div class="bu-centro">
-    <div class="bu-mucchio bu-tallone">${v.stockCount ? backHTML() : ''}<span>${v.lastTurn ? 'Ultimo giro' : `Tallone: ${v.stockCount}`}</span></div>
-    <div class="bu-mucchio bu-pozzetti">${backHTML().repeat(v.pozzettiLeft)}<span>${v.pozzettiLeft === 1 ? '1 pozzetto' : `${v.pozzettiLeft} pozzetti`}</span></div>
+    <div class="bu-mucchio bu-tallone">${v.stockCount ? backHTML(FR52) : ''}<span>${v.lastTurn ? 'Ultimo giro' : `Tallone: ${v.stockCount}`}</span></div>
+    <div class="bu-mucchio bu-pozzetti">${backHTML(FR52).repeat(v.pozzettiLeft)}<span>${v.pozzettiLeft === 1 ? '1 pozzetto' : `${v.pozzettiLeft} pozzetti`}</span></div>
     <div class="bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}"><span class="bu-fila-scarti" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${v.pile.length ? `, in cima ${label(v.pile[v.pile.length - 1])}` : ''}">${pile || '<span class="bu-vuoto">vuoto</span>'}</span><span>Scarti: ${v.pile.length}</span></div>
     <p class="bu-momento" aria-live="polite">${turn}<br><small>${lastText(st)}</small></p>
   </div>`;
@@ -229,7 +230,7 @@ export default {
     const fresh = new Set(v.fresh || []);
     const chosen = new Set(cards);
     const rows = v.covered[me]
-      ? `<div class="bu-fila">${backHTML().repeat(Math.min(v.handCounts[me], 11))}</div>`
+      ? `<div class="bu-fila">${backHTML(FR52).repeat(Math.min(v.handCounts[me], 11))}</div>`
       : (({ rows: lines, gaps }) => lines.map((row) => `<div class="bu-fila ${row.length > 6 ? 'bu-stretta' : row.length > 4 ? 'bu-media' : ''}">${row.map((c) => cardHTML(c, {
         tag: 'button', extra: `${chosen.has(c) ? 'bu-scelta' : ''} ${fresh.has(c) ? 'bu-nuova' : ''} ${gaps.has(c) ? 'bu-stacco' : ''}`,
         attrs: `type="button" data-play="c:${c}" aria-pressed="${chosen.has(c)}"`,

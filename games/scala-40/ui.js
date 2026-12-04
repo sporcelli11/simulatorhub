@@ -10,6 +10,7 @@
 //   attacca|<id>|<gioco>|<come> · sostituisci|<id>|<gioco> · scarta|<id>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { face, faceOfAs, isJolly, meldPoints, UNA_MANO } from './rules.js';
 
@@ -104,7 +105,7 @@ function players(st){
     return `<div class="s4-posto ${v.turn === p ? 's4-turno' : ''} ${out ? 's4-fuori' : ''}">
       <span class="s4-nome">${esc(nameOf(st, p))}${p === me ? ' (tu)' : ''}</span>
       ${p === v.dealer && !out ? '<span class="s4-etichetta">mazziere</span>' : ''}
-      ${out ? '' : `<span class="s4-carte">${backHTML({ extra: 'mini' })} ${cardsText(v.handCounts[p])}</span>`}
+      ${out ? '' : `<span class="s4-carte">${backHTML({ extra: 'mini', deck: 'fr52' })} ${cardsText(v.handCounts[p])}</span>`}
       ${score}<span class="s4-aperto ${v.opened[p] ? 'si' : ''}">${status}</span>
     </div>`;
   }).join('');
@@ -132,7 +133,7 @@ export default {
         ${centre}
         <div class="s4-lato">
           <div class="s4-mazzi">
-            <div class="s4-mazzo">${v.talloneCount ? backHTML() : '<span class="s4-vuoto"></span>'}<span>tallone · ${v.talloneCount}</span></div>
+            <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span>tallone · ${v.talloneCount}</span></div>
             <div class="s4-mazzo s4-pozzo">${pozzo}<span>pozzo</span></div>
           </div>
           <p class="s4-momento" aria-live="polite">${moment(st)}</p>

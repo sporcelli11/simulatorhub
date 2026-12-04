@@ -28,7 +28,7 @@ import scala40UI from '../../../games/scala-40/ui.js';
 import '../../../games/scala-40/style.css';
 import burracoUI from '../../../games/burraco/ui.js';
 import '../../../games/burraco/style.css';
-import { installCardSymbols, cardHTML, esc, setDeck, deckPickerHTML } from './cards.js';
+import { installCardSymbols, cardHTML, esc, setDeck, setIndici, deckPickerHTML } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { connectTable, createTableOnline, savedName } from './net.js';
 
@@ -396,6 +396,8 @@ document.addEventListener('click', (e) => {
   }
   const mz = e.target.closest('[data-mazzo]');
   if (mz){ setDeck(mz.dataset.mazzo); return refresh(); }
+  const ix = e.target.closest('[data-indici]');
+  if (ix){ setIndici(ix.dataset.indici); return refresh(); }
   const a = e.target.closest('[data-act]');
   if (!a) return;
   const act = a.dataset.act, id = a.dataset.id, r = route();
