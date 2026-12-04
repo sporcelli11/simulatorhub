@@ -363,26 +363,42 @@ const teamMelds = (s, team) => s.melds.filter((m) => m.team === team);
 const hasBurraco = (s, team) => teamMelds(s, team).some((m) => m.cards.length >= 7);
 const pozzettoTaken = (s, team) => s.pozzetto[team] != null;
 
-/** Dopo aver calato o attaccato cards (al gioco meld, o nuovo), al giocatore resta una mossa valida? */
-function afterOk(s, seat, cards, meld){
+// Perché una mossa non va per i vincoli di fine turno: sono anche le frasi di view.vincolo.
+const WHY = Object.freeze({
+  burraco: 'Per chiudere serve almeno un burraco.',
+  giro: 'Nel primo giro non si chiude.',
+  matta: 'Non si chiude scartando una matta.',
+  scarto: 'Per chiudere devi tenere una carta da scartare.',
+  raccolta: 'La carta presa dagli scarti non si scarta in questo turno.',
+});
+
+/** Dopo aver calato o attaccato cards (al gioco meld, o nuovo), al giocatore resta una mossa valida? null se sì,
+ *  altrimenti il motivo (una frase di WHY). */
+function afterWhy(s, seat, cards, meld){
   const hand = s.hands[seat], team = teamOf(s, seat);
   const left = hand.length - cards.length;
-  if (left === 0) return !pozzettoTaken(s, team) && s.pozzetti.length > 0;   // al volo
-  if (left > 1) return true;
+  if (left === 0) return !pozzettoTaken(s, team) && s.pozzetti.length > 0 ? null : WHY.scarto;   // al volo
+  if (left > 1) return null;
   const last = hand.find((c) => !cards.includes(c));
-  if (last === s.blocked) return false;
-  if (!pozzettoTaken(s, team)) return true;              // scarterà l'ultima e prenderà il pozzetto
-  if (isWild(last) || !closingRound(s)) return false;
-  return hasBurraco(s, team) || (meld ? meld.cards.length : 0) + cards.length >= 7;
+  if (last === s.blocked) return WHY.raccolta;
+  if (!pozzettoTaken(s, team)) return null;              // scarterà l'ultima e prenderà il pozzetto
+  if (!closingRound(s)) return WHY.giro;
+  if (isWild(last)) return WHY.matta;
+  return hasBurraco(s, team) || (meld ? meld.cards.length : 0) + cards.length >= 7 ? null : WHY.burraco;
 }
+const afterOk = (s, seat, cards, meld) => !afterWhy(s, seat, cards, meld);
 
-function discardOk(s, seat, card){
+/** Lo scarto di card (che è in mano) chiude il turno secondo le regole? null se sì, altrimenti il motivo. */
+function discardWhy(s, seat, card){
   const hand = s.hands[seat], team = teamOf(s, seat);
-  if (!hand.includes(card) || card === s.blocked) return false;
-  if (hand.length > 1) return true;
-  if (!pozzettoTaken(s, team)) return s.pozzetti.length > 0;
-  return !isWild(card) && closingRound(s) && hasBurraco(s, team);
+  if (card === s.blocked) return WHY.raccolta;
+  if (hand.length > 1) return null;
+  if (!pozzettoTaken(s, team)) return s.pozzetti.length > 0 ? null : WHY.scarto;
+  if (!closingRound(s)) return WHY.giro;
+  if (isWild(card)) return WHY.matta;
+  return hasBurraco(s, team) ? null : WHY.burraco;
 }
+const discardOk = (s, seat, card) => s.hands[seat].includes(card) && !discardWhy(s, seat, card);
 
 /** Tutte le calate valide (prima dei vincoli di fine turno), come elenchi canonici di carte. */
 export function meldOptions(hand, { teamGroupRanks = [], blocked = null } = {}){
@@ -395,6 +411,35 @@ export function meldOptions(hand, { teamGroupRanks = [], blocked = null } = {}){
 export function attachOptions(hand, meld, { blocked = null } = {}){
   const by = poolOf(hand, blocked);
   return meld.kind === 'gruppo' ? groupAdds(meld.rank, meld.cards, by) : seqAdds(meld.suit, meld.cards, by);
+}
+
+/** Calate e attacchi che le carte di seat permettono, prima dei vincoli di fine turno: [{ move, cards, meld }]. */
+function meldMoves(s, seat, by){
+  const team = teamOf(s, seat), out = [];
+  const groupRanks = new Set(teamMelds(s, team).filter((m) => m.kind === 'gruppo').map((m) => m.rank));
+  for (const r of GROUP_RANKS){
+    if (groupRanks.has(r)) continue;
+    for (const cards of groupAdds(r, [], by)) out.push({ move: { type: 'cala', cards }, cards, meld: null });
+  }
+  for (const suit of SUITS) for (const cards of seqAdds(suit, [], by)) out.push({ move: { type: 'cala', cards }, cards, meld: null });
+  for (const m of teamMelds(s, team)){
+    const adds = m.kind === 'gruppo' ? groupAdds(m.rank, m.cards, by) : seqAdds(m.suit, m.cards, by);
+    for (const cards of adds) out.push({ move: { type: 'attacca', meld: m.id, cards }, cards, meld: m });
+  }
+  return out;
+}
+
+/**
+ * Perché qualcosa è fermo nel turno di seat (view.vincolo): la prima regola di chiusura che toglie a seat una calata,
+ * un attacco o uno scarto che le carte permetterebbero (serve un burraco, non nel primo giro, non con una matta, una
+ * carta da scartare), poi la carta appena raccolta dagli scarti. null se non c'è niente di fermo.
+ */
+function vincoloOf(s, seat){
+  if (s.phase !== 'play' || s.turn !== seat || !s.drawn || s.covered[seat]) return null;
+  const by = poolOf(s.hands[seat], s.blocked);
+  const why = new Set(meldMoves(s, seat, by).map((c) => afterWhy(s, seat, c.cards, c.meld)));
+  for (const list of by.values()) for (const card of list) why.add(discardWhy(s, seat, card));
+  return [WHY.burraco, WHY.giro, WHY.matta, WHY.scarto, WHY.raccolta].find((w) => why.has(w)) || null;
 }
 
 // ---------- mano ----------
@@ -491,19 +536,8 @@ export default {
       if (s.pile.length) out.push({ type: 'raccogli' });
       return out;
     }
-    const hand = s.hands[seat], team = teamOf(s, seat);
-    const by = poolOf(hand, s.blocked);
-    const out = [];
-    const groupRanks = new Set(teamMelds(s, team).filter((m) => m.kind === 'gruppo').map((m) => m.rank));
-    for (const r of GROUP_RANKS){
-      if (groupRanks.has(r)) continue;
-      for (const cards of groupAdds(r, [], by)) if (afterOk(s, seat, cards, null)) out.push({ type: 'cala', cards });
-    }
-    for (const suit of SUITS) for (const cards of seqAdds(suit, [], by)) if (afterOk(s, seat, cards, null)) out.push({ type: 'cala', cards });
-    for (const m of teamMelds(s, team)){
-      const adds = m.kind === 'gruppo' ? groupAdds(m.rank, m.cards, by) : seqAdds(m.suit, m.cards, by);
-      for (const cards of adds) if (afterOk(s, seat, cards, m)) out.push({ type: 'attacca', meld: m.id, cards });
-    }
+    const by = poolOf(s.hands[seat], s.blocked);
+    const out = meldMoves(s, seat, by).filter((c) => afterOk(s, seat, c.cards, c.meld)).map((c) => c.move);
     for (const list of by.values()){
       const card = list.find((c) => c !== s.blocked);
       if (card && discardOk(s, seat, card)) out.push({ type: 'scarta', card });
@@ -607,7 +641,8 @@ export default {
     throw new RuleError('Questa mossa non esiste nel Burraco.');
   },
 
-  /** seat null = tavolo comune (TV): nessuna carta in mano. Mai il tallone, i pozzetti, le mani altrui o il generatore. */
+  /** seat null = tavolo comune (TV): nessuna carta in mano. Mai il tallone, i pozzetti, le mani altrui o il generatore.
+   *  vincolo: perché qualcosa è fermo nel turno (vedi vincoloOf), solo per chi è di turno; per tutti gli altri null. */
   view(s, seat){
     const v = {
       phase: s.phase, turn: s.turn, dealer: s.dealer, seats: s.n, deal: s.dealNo, turnNo: s.turnNo, drawn: s.drawn,
@@ -618,6 +653,7 @@ export default {
       handCounts: s.hands.map((h) => h.length),
       lastTurn: s.lastTurn, stall: s.stall, closingRound: closingRound(s),
       last: s.last, summary: s.phase === 'play' ? null : s.summary,
+      vincolo: seat != null ? vincoloOf(s, seat) : null,
     };
     if (seat != null){
       v.seat = seat;

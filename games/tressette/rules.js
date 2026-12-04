@@ -57,7 +57,7 @@
 // povera [W, formulazione ambigua]; codice alternativo di segnali (ribusso, «la meglio», «tutto fuori») [P];
 // tressette a 36 carte piemontese [W]; tressette in due «a pizzichino» con i pacchetti scoperti [PS]; tressette in
 // tre (col morto), terziglio, a perdere: altri giochi.
-import { deck40, rankOf, suitOf, IT_SUITS } from '../../packages/engine/src/cards.js';
+import { deck40, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
 
@@ -91,6 +91,15 @@ export function playable(hand, trick){
   const lead = suitOf(trick[0].card);
   const same = hand.filter((c) => suitOf(c) === lead);
   return same.length ? same : hand.slice();
+}
+
+/** Perché alcune carte sono ferme nel turno di seat (view.vincolo): chi ha il seme d'uscita deve rispondere. Solo se
+ *  almeno una carta della mano è ferma; altrimenti null. */
+function vincoloOf(s, seat){
+  if (s.phase !== 'play' || s.turn !== seat || !s.trick.length) return null;
+  const hand = s.hands[seat];
+  if (playable(hand, s.trick).length === hand.length) return null;
+  return `Devi rispondere a ${IT_SUIT_NAMES[suitOf(s.trick[0].card)]}.`;
 }
 
 /**
@@ -267,7 +276,8 @@ export default {
    * seat null = tavolo comune (TV): nessuna carta in mano, mai il monte, le prese per parte o il generatore.
    * played: carte delle prese già chiuse in questa smazzata (le hanno viste tutti). draws: in due, le carte appena
    * pescate, che per regola si mostrano. accuse: ciò che è stato dichiarato. pending: solo nella vista del
-   * giocatore, le accuse che il tavolo segnerà quando gioca la carta (variante «obbligatorie»).
+   * giocatore, le accuse che il tavolo segnerà quando gioca la carta (variante «obbligatorie»). vincolo: una frase
+   * («Devi rispondere a coppe.») solo per chi è di turno e ha carte ferme; per tutti gli altri null.
    */
   view(s, seat){
     const v = {
@@ -278,6 +288,7 @@ export default {
       scores: s.scores, target: s.options.punti, options: s.options,
       teams: Array.from({ length: s.n }, (_, i) => teamOf(s.n, i)),
       summary: s.phase === 'play' ? null : s.summary,
+      vincolo: seat != null ? vincoloOf(s, seat) : null,
     };
     if (seat != null){
       v.seat = seat; v.hand = s.hands[seat];

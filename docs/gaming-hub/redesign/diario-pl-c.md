@@ -157,6 +157,48 @@ servizio) e i due ospiti.
   oggi i giochi mostrano ancora «Dai le carte» a tutti: il pulsante degli ospiti non manda nulla (`ui.act` controlla
   `legal`), la frase «Le carte le dà Anna» è di PL-B (B6).
 
+### C8 · `view.vincolo` in Tressette, Scala 40 e Burraco (P1)
+
+- **File**: `games/tressette/rules.js`, `games/scala-40/rules.js`, `games/burraco/rules.js`, `test/games/vincolo.test.mjs`
+  (nuovo), questo diario.
+- **Che cosa**: nelle viste dei tre giochi c'è sempre `vincolo`: una frase solo per chi è di turno e ha qualcosa di
+  fermo, `null` per tutti gli altri e per la TV. Le frasi le scrivono le regole, con le stesse condizioni di `legal`:
+  - Tressette: «Devi rispondere a coppe.» (il seme della prima carta), solo se in mano ha quel seme **e** altre carte,
+    cioè se almeno una carta è ferma. Chi esce, chi non ha il seme e chi ha solo quel seme: `null`.
+  - Scala 40, in quest'ordine: in pesca, se lo scarto non si prende: «Lo scarto si prende solo dopo aver aperto.» ·
+    con la variante «Lo scarto si prende solo se apri subito usandolo.» · dopo l'apertura «Lo scarto si prende solo
+    se lo usi subito in un gioco.»; nel gioco: la carta da usare subito («Devi usare subito la carta presa dal pozzo:
+    calala o attaccala.», o il jolly sostituito); **l'apertura da 40**: «Prima devi aprire con 40 punti.» (con la
+    variante: «… senza jolly.»); dopo l'apertura, se una carta non si scarta perché si attacca (FISCA art. 5.4): «Non
+    si scarta una carta che si attacca a un gioco in tavola.».
+  - Burraco: la prima regola **di chiusura** che toglie una calata, un attacco o uno scarto che le carte
+    permetterebbero: «Per chiudere serve almeno un burraco.» · «Nel primo giro non si chiude.» · «Non si chiude
+    scartando una matta.» · «Per chiudere devi tenere una carta da scartare.»; poi la carta raccolta da sola dagli
+    scarti: «La carta presa dagli scarti non si scarta in questo turno.». Per farlo `afterOk` e `discardOk` ora dicono
+    il motivo (`afterWhy`, `discardWhy`) e `legal` e la vista partono dallo stesso elenco di calate possibili
+    (`meldMoves`): l'ordine delle mosse in `legal` non cambia (le prove di replay e del computer sono verdi).
+  - Oltre a quanto chiesto (apertura e chiusura) ho messo le altre ragioni di «fermo» degli stessi turni (pozzo,
+    carta da usare subito, scarti che si attaccano, carta raccolta): sono le frasi che oggi `ui.js` di Scala 40 e
+    Burraco calcola da sé (03 §3.5 chiede di spostarle vicino alle regole). Nessuna frase contiene codici di carte.
+- **Prove** (`test/games/vincolo.test.mjs`, 6): stati costruiti per ogni frase (anche i casi senza vincolo: chi esce,
+  senza il seme, solo quel seme, scarto che si può prendere, niente in tavola, pozzetto al volo, mano lunga, prima di
+  pescare, fuori turno, TV); partite simulate con seme fisso (Tressette in 4 e in 2 a caso, Scala 40 in 3, 2 e 4 con
+  il computer, Burraco in 2 e 4 con il computer) dove a ogni passo: `vincolo` è `null` per la TV e per chi non è di
+  turno; è una frase breve, con la maiuscola e il punto, senza carte e senza parole di denaro; è coerente con `legal`
+  (Tressette: c'è se e solo se una carta è ferma; Scala 40: in pesca c'è se e solo se lo scarto non si prende, dopo
+  l'apertura se e solo se uno scarto è fermo; Burraco: «burraco» solo con il pozzetto preso e senza burraco, «primo
+  giro» solo con `turnNo < n`…); e in ogni stato con un vincolo nessuna vista (TV compresa) contiene carte delle mani
+  altrui, del tallone o dei pozzetti. Frasi trovate nelle simulazioni: Scala 40 «Prima devi aprire…» 212 volte, «…
+  senza jolly» 62, «Lo scarto si prende solo dopo aver aperto.» 155, «…se lo usi subito…» 225, «…se apri subito…» 45,
+  scarti che si attaccano 43, carta dal pozzo 23, jolly 12; Burraco «serve almeno un burraco» 18, «tenere una carta
+  da scartare» 1, carta raccolta 8; Tressette più di 20 (la prova lo richiede).
+- **Una nota sulla privacy**: nella prova del Burraco la TV «vedeva» una carta in mano a un giocatore: è `view.blocked`,
+  la carta raccolta da sola dal monte degli scarti, che tutti hanno visto prendere. È pubblica, non è una fuga; la
+  prova esistente non la incontra solo per i semi che usa. L'ho aggiunta alle carte pubbliche della prova nuova.
+- **Verifiche**: `node --test test/games/vincolo.test.mjs` 6 su 6 (1,2 s); le prove dei tre giochi 69 su 69; `npm test`
+  445 su 445 (11,4 s).
+- **Non verificato**: come PL-B mostra la frase (B5).
+
 ## Richieste agli altri pacchetti
 
 1. **PL-A (`main.js`, passo A8)**: con PL-C, `ciao` in fase `fine` riesce. Chi arriva a partita finita ha `st.me`
@@ -182,6 +224,11 @@ servizio) e i due ospiti.
    dà Anna.».
 5. **PL-A (salotto e fine)**: il capotavola può cambiare durante il tavolo (dopo 60 s di assenza, C7): `st.me.capo` e
    `members[].capo` lo dicono già a ogni stato. Il telefono che perde il ruolo deve solo ridisegnare (oggi lo fa).
+6. **PL-B (B5, `ui.js` di Tressette, Scala 40, Burraco)**: `st.view.vincolo` c'è nei tre giochi (stringa o `null`, mai
+   assente). È `null` fuori turno e per la TV. In Scala 40 e Burraco può sostituire le frasi che oggi `ui.js` calcola da
+   sé per il turno: «Lo scarto si prende solo…» (`scala-40/ui.js` riga 172), «Devi usare subito…» (riga 200), «Questa
+   carta l’hai appena presa dagli scarti…», «Per chiudere serve almeno un burraco.» (`burraco/ui.js` righe 213-215).
+   Le frasi che riguardano la scelta del momento (tre carte, un gioco non valido) restano dell'interfaccia.
 
 ## Criteri di accettazione (§9.4)
 
@@ -192,5 +239,5 @@ servizio) e i due ospiti.
 | C-3 | fatto e verificato (C4, `test/games/opzioni.test.mjs`) |
 | C-4 | fatto e verificato (C6, prove «le carte le ridà il capotavola…» e Sette e mezzo in `test/table/table.test.mjs`) |
 | C-5 | fatto e verificato (C7, prove «il capotavola scollegato da più di 60 s…» e Durable Object con l'allarme) |
-| C-6 | non ancora fatto (P1) |
+| C-6 | fatto e verificato (C8, `test/games/vincolo.test.mjs`; le prove esistenti sulle carte altrui sono verdi) |
 | C-7 | non ancora fatto |
