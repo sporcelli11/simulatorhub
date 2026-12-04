@@ -93,3 +93,9 @@
 .tv-tavolo .ts-pila .carta { --cw: 10vh; margin-right: -6vh; }   /* indice di 26 px leggibile da 3 m */
 .tv-tavolo .ts-pescata .carta { --cw: 9vh; }
 .tv-tavolo .ts-centro .ts-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }
+/* TV in due: le due carte della presa affiancate, appena spostate verso chi le ha giocate. In colonna, con le carte da
+   3 m, uscivano dal centro e coprivano i dorsi di chi sta in alto. */
+.tv-tavolo .ts.n2 .ts-centro { --cw: 17vh; }
+.tv-tavolo .ts.n2 .ts-giocate { width: calc(var(--cw) * 2.3); height: calc(var(--cw) * 1.9); }
+.tv-tavolo .ts.n2 .ts-giocata.p-alto { transform: translate(-56%, -5%) rotate(3deg); }
+.tv-tavolo .ts.n2 .ts-giocata.p-basso { transform: translate(56%, 5%) rotate(-2deg); }

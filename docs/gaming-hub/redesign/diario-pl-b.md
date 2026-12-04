@@ -568,6 +568,59 @@ sotto, nessun pulsante TV in partita né a fine partita.
 - **Verifiche**: `npm test` 585 prove, 584 verdi, 1 da fare; build ok; `hub-partita.mjs V` per 9 giochi: 234 verdi,
   0 rossi (prima del contrasto del Mercante: 282 verdi, 4 rossi su 11 giochi).
 
+### P3 · 5. Chiusura: tutte le schermate guardate, tre ritocchi, prove nel browser
+
+- **Schermate guardate una per una** (fogli di confronto di `hub-partita.mjs V`): tutti gli 11 giochi a 390×844
+  (partita, fine del capotavola, fine dell'ospite), a 1366×768 (telefono sul computer e pagina della TV) e sulla TV
+  1920×1080 (partita e fine), feste ed estate. Nella partita le due stagioni sono uguali: cambiano solo le schermate
+  dell'hub.
+- **Trovati e corretti** (solo CSS):
+  - Sette e mezzo, TV: il banco in colonna era alto più di metà schermo e le carte dei posti sotto erano tagliate a
+    metà (`overflow: hidden`, che la misura V non vede). Ora il banco è in orizzontale (nastro, pedina, gettoni e punti
+    a sinistra, carte a destra) e le carte dei posti si vedono intere.
+  - Tressette in due, TV: la carta giocata da chi sta in alto copriva i suoi dorsi (con le carte da 3 m le due carte in
+    colonna non entravano nel centro). Ora sono affiancate, appena spostate verso chi le ha giocate (`.ts.n2`).
+  - Tombola, telefono a 1366×768: le caselle della cartella crescevano con la larghezza e la terza riga usciva sotto
+    «Estrai». La cartella ora è larga al massimo 34rem; a 390 non cambia.
+- **Visti e non corretti** (fuori da P3, da rivedere):
+  - Burraco a 390: le carte calate della compagna sono sotto la piega del tavolo che scorre. A 1366×768 succede lo
+    stesso con «Pozzetti» del Burraco e con i gettoni ai posti del Mercante.
+  - Mercante, TV a 1366: tre righe di testo molto vicine sotto «Asta finita» (la misura non trova sovrapposizioni).
+  - Il nome «Mercante in rete» tagliato nella barra a 390.
+  - Il titolo della fine dello Scopone sulla TV va su due righe.
+  - Sette e mezzo con più di 7 giocatori sulla TV: non visto (la prova ne ha 3).
+- **Prove nel browser** (una alla volta, con `timeout`):
+  - `hub-giochi` OK, 11 giochi;
+  - `hub-trasmissione` OK;
+  - `hub-tocchi` OK: P1 3, P2b 1, P2 prima partita 3 + la TV, secondo gioco 3, P3 3;
+  - `hub-tavolo` rosso al penultimo passo, «Anna, capotavola, lascia il tavolo dal salotto». La riga 199 aspetta
+    `.tel-fine [data-act="salotto"]`, che non c'è più da beca516: «Cambia gioco» manda `cambia-gioco`, richiesta 1 del
+    coordinatore. Ho provato una copia con quella riga cambiata («Cambia gioco» → Briscola nel foglio → salotto) e
+    passa tutti i passi fino a «OK: Gaming Hub, prova nel browser superata»; poi l'ho cancellata. Richiesta 6 a PL-A,
+    sotto.
+- **`hub-partita.mjs` completo** (su 64e2198): 829 verdi, 1 rosso. Il rosso è B-4 «scopa: una carta con più prese
+  possibili»: la partita a caso non ha dato una presa multipla. B-4 da solo: 7 verdi. Dopo i ritocchi: V e B-7 per
+  Tressette e Sette e mezzo 128 verdi, 0 rossi; V, B9 e B-1 per la Tombola 69 verdi, 0 rossi.
+- **Parole visibili sul telefono a 390×844** (giro finale, senza nomi, iniziali, codice e numeri):
+
+  | Gioco | Partita | Fine capotavola | Fine ospite | Fine con la TV |
+  |---|---|---|---|---|
+  | Briscola | 4 | 6 | 6 | 7 |
+  | Scopa | 4 | 8 | 8 | 7 |
+  | Scopone | 4 | 10 | 10 | 7 |
+  | Rubamazzo | 4 | 6 | 6 | 6 |
+  | Tressette | 4 | 8 | 8 | 7 |
+  | Sette e mezzo | 12 | 11 | 11 | 9 |
+  | Cucù | 10 | 13 | 12 | 6 |
+  | Mercante in rete | 12 | 13 | 13 | 11 |
+  | Scala 40 | 12 | 8 | 9 | 5 |
+  | Burraco | 12 | 10 | 10 | 6 |
+  | Tombola | 6 | 11 | 11 | 6 |
+
+  Il massimo è 12 in partita e 13 a fine partita.
+- **Verifiche**: `npm test` 585 prove, 584 verdi, 1 da fare; build ok.
+- **Non verificato**: telefoni e TV veri, Chromecast; iPhone: DA VERIFICARE SU IPHONE.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -613,10 +666,14 @@ sotto, nessun pulsante TV in partita né a fine partita.
 4. **PL-C, `view.vincolo` per carta** (facoltativo, P2): una frase per turno basta quasi sempre; nel Burraco, quando
    nello stesso turno sono ferme la carta raccolta e una calata per la chiusura, il tocco sulla carta raccolta mostra
    la frase della chiusura. Se serve, una mappa `view.vincoli[carta]` per le carte ferme da sole.
+6. **PL-A, `hub-tavolo.mjs` riga 199**: dalla fine la partita non ha più `data-act="salotto"`; «Cambia gioco» manda
+   `cambia-gioco` (beca516, S27). Alla riga 176 la prova regge già le due forme, alla 199 no. Proposta: «Cambia
+   gioco» → un gioco nel foglio → `.salotto`, poi «Esci». Con questa riga la prova passa tutta (provato su una copia,
+   P3 · 5).
 
 ## Criteri di accettazione (§9.3)
 
-Stato al 04/12, dopo e671dac (B1-B10 e B2 di 08: S20, S21, movimento, S28, R12), con `npx vite build` aggiornata.
+Stato al 04/12, chiusura di P3 (dopo 64e2198 e i ritocchi di P3 · 5), con `npx vite build` aggiornata.
 
 | # | Stato | Prova |
 |---|---|---|
@@ -631,9 +688,9 @@ Stato al 04/12, dopo e671dac (B1-B10 e B2 di 08: S20, S21, movimento, S28, R12),
 | B-9 | verde | `grep -n "ui.hand" apps/hub/src/tv.js`: 0 righe; prove delle viste verdi in `npm test` |
 | B-10 | verde | `partita.test.mjs` e `hub-partita.mjs` B-10 (6 verdi) |
 | B-11 | verde | `partita.test.mjs`, 11 prove sul testo visibile e sugli `aria-label`; il `grep` trova solo classi e la fase `puntate` |
-| B-12 | verde, con una nota | `npm test` 554 prove, 553 verdi, 1 da fare; `hub-giochi.mjs` 11 su 11; `hub-partita.mjs` 788 verdi, 0 rossi. «scala 40 … legal veloce» una volta rosso con la macchina carica, verde da solo |
+| B-12 | verde, con una nota | `npm test` 585 prove, 584 verdi, 1 da fare; `hub-giochi.mjs` 11 su 11; `hub-partita.mjs` 829 verdi, 1 rosso (B-4 Scopa senza presa multipla nella partita a caso; B-4 da solo 7 verdi). «scala 40 … legal veloce» in passato una volta rosso con la macchina carica, verde da solo |
 | B-13 | verde (P3) | nei `style.css` dei giochi nessun esadecimale e nessun token vecchio (`--denari`, `--carta`, `--inchiostro`, `--titoli`, `--panno-2/3`) |
 
-Altre prove nel browser: `hub-trasmissione.mjs` verde; `hub-tavolo.mjs` rosso come da B4 (aspetta `.scelta` dopo un
-tocco che ora gioca subito): lo sistema la versione di PL-A all'unione. Passi nuovi di `hub-partita.mjs`: B9 (contrasti,
-testi ≥ 13 px, nessuna sovrapposizione), S21 (9 verdi), M (13 verdi), S28 (6 verdi).
+Altre prove nel browser (chiusura di P3): `hub-trasmissione.mjs` e `hub-tocchi.mjs` verdi; `hub-tavolo.mjs` rosso al
+penultimo passo perché la fine non ha più «salotto» (richiesta 6 a PL-A; con la riga cambiata passa tutta). Passi nuovi
+di `hub-partita.mjs`: B9 (contrasti, testi ≥ 13 px, nessuna sovrapposizione), S21, M, S28, P (parole) e V (schermate).

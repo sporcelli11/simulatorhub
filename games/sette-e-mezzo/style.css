@@ -47,6 +47,14 @@
 .tv-tavolo .sm-testa { gap: 3vw; }
 .tv-tavolo .sm-giocatori { gap: 1.2vh 1vw; overflow: hidden; }
 .tv-tavolo .sm-banco { --cw: calc(var(--sm-w) * .85); }
+/* il banco in orizzontale (nastro, pedina, gettoni e punti a sinistra, carte a destra): in colonna era alto più di metà
+   schermo e le carte dei posti, sotto, venivano tagliate */
+.tv-tavolo .sm-banco { display: grid; grid-template-columns: auto auto; grid-template-rows: 1fr repeat(4, auto) 1fr; align-items: center; justify-content: center; gap: 6px 2vw; }
+.tv-tavolo .sm-banco > .sm-etichetta { grid-area: 2 / 1; justify-self: center; }
+.tv-tavolo .sm-banco > .sm-chi { grid-area: 3 / 1; justify-self: center; }
+.tv-tavolo .sm-banco > .sm-gettoni { grid-area: 4 / 1; justify-self: center; }
+.tv-tavolo .sm-banco > .sm-stato { grid-area: 5 / 1; }
+.tv-tavolo .sm-banco > .sm-carte { grid-area: 1 / 2 / 7 / 3; }
 .tv-tavolo .sm-posto { --cw: calc(var(--sm-w) * .8); }
 .tv-tavolo .sm-molti .sm-posto { --cw: calc(var(--sm-w) * .5); }
 

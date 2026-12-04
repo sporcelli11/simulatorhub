@@ -227,7 +227,9 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .tel.gioco-tombola .tb-premi li { padding: 4px 12px; border-radius: var(--r-pillola); font: 400 var(--fs-2)/1.4 var(--font-titoli); color: var(--testo-2); }
 .tel.gioco-tombola .tb-premi li.prossimo { color: var(--avorio); } .tel.gioco-tombola .tb-premi li.fatto { color: var(--inchiostro-900); }
 .cartelle { display: grid; gap: var(--spazio-1); margin-top: var(--spazio-1); }
-.cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--crema-50); border-radius: var(--r-2); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); padding: 7px; }
+/* al massimo 34rem: sul computer (1366×768) le caselle quadrate crescevano con la larghezza e la terza riga usciva */
+.cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--crema-50); border-radius: var(--r-2); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); padding: 7px;
+  width: 100%; max-width: 34rem; margin-left: auto; margin-right: auto; }
 .cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: 400 1.05rem var(--font-titoli); color: var(--inchiostro-900); }
 .cartella .libera { background: var(--crema-200); } .cartella .num { background: var(--crema-50); border: 1.5px solid var(--crema-300); }
 .cartella .segnato { background: var(--oro-400); border-color: var(--oro-spessore); color: var(--inchiostro-900); }   /* inchiostro su oro: 8,6:1 */ .cartella .ora { outline: 3px solid var(--oro-spessore); }
