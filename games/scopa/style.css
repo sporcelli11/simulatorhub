@@ -20,20 +20,17 @@
 .sc-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cw) * .14); min-height: 0; min-width: 0; }
 .sc.n2 .sc-centro { grid-area: 2 / 1; }
 .sc-tavola { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--cw) * .12); max-width: 100%; }
-.sc-tavola .carta { animation: sc-cala .22s ease-out; }
 .sc-tavola.sc-fitte { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .3); }
 .sc-tavola.sc-fitte .carta { margin-left: calc(var(--cw) * -.3); }
 .sc-tavola .carta.sc-ultima { outline: 3px solid rgba(253,253,251,.75); outline-offset: 2px; }
-.sc-tavola .carta.sc-presa { outline: 4px solid var(--denari); outline-offset: 2px; transform: translateY(calc(var(--cw) * -.12)); animation: none; }
-.sc-tavola .carta.sc-scelta { outline: 4px dashed var(--denari); outline-offset: 2px; animation: none; }
+.sc-tavola .carta.sc-presa { outline: 4px solid var(--denari); outline-offset: 2px; transform: translateY(calc(var(--cw) * -.12)); }
+.sc-tavola .carta.sc-scelta { outline: 4px dashed var(--denari); outline-offset: 2px; }
 .sc-vuota { font: 700 1em var(--titoli); opacity: .7; border: 2px dashed rgba(253,253,251,.45); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
 .sc-mazzo { display: flex; align-items: center; gap: 14px; font-size: .85em; font-weight: 700; }
 .sc-mazzo .carta.mini { margin-right: 0; }
 .sc-mossa { display: flex; align-items: center; gap: calc(var(--cw) * .16); }
-.sc-mossa .carta { animation: sc-cala .22s ease-out; }
 .sc-etichetta { font: 800 1.1em var(--titoli); }
 .sc-mossa.sc-scopa .sc-etichetta { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 4px 16px; font-size: 1.35em; }
-@keyframes sc-cala { from { opacity: 0; transform: translateY(calc(var(--cw) * -.3)); } }
 
 /* riepilogo di smazzata (sul tavolo comune e nella schermata di fine partita) */
 .sc-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; }
@@ -50,20 +47,21 @@
 .sc-nota { margin: 6px 0 0; font-size: .9em; }
 
 /* telefono: scelta della presa sopra le carte della mano */
-.sc-prendi { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 12px; }
+.sc-prendi { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 30px; } /* 30px: la carta scelta si alza di 20px */
 .sc-presa-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 52px; padding: 6px 12px; border-radius: var(--r-2); border: 2px solid var(--denari); background: var(--denari); color: var(--inchiostro); font: 800 1rem var(--titoli); cursor: pointer; }
-.sc-presa-btn .carta.mini-faccia { --cw: 38px; }
+.sc-presa-btn .carta.mini-faccia { --cw: 44px; }
 .sc-presa-testo { margin-right: 6px; }
 .sc-presa-btn.sc-lascia { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
 .sc-avanti { display: flex; justify-content: center; }
 
 /* misure per contenitore */
 .tel-tavolo .sc { font-size: .8rem; }
-.tel-tavolo .sc-tavola .carta, .tel-tavolo .sc-mossa .carta { --cw: min(13.5vw, 7.4vh); }
+.tel-tavolo .sc-tavola .carta, .tel-tavolo .sc-mossa .carta { --cw: min(17vw, 9.4vh); }
+.tel-tavolo .sc-tavola.sc-fitte .carta { --cw: min(14.5vw, 8vh); }
 .tel-tavolo .sc-dorsi { min-height: 30px; }
 .tel-tavolo .sc-centro .sc-riepilogo { padding: 6px 8px; }
 .tv-tavolo .sc-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
-.tv-tavolo .sc-tavola .carta, .tv-tavolo .sc-mossa .carta { --cw: 14vh; }
-.tv-tavolo .sc-tavola.sc-fitte .carta { --cw: 12vh; }
+.tv-tavolo .sc-tavola .carta, .tv-tavolo .sc-mossa .carta { --cw: 17vh; }
+.tv-tavolo .sc-tavola.sc-fitte .carta { --cw: 14.5vh; }
 .tv-tavolo .sc-mazzo .carta.mini { margin-right: 0; }
 .tv-tavolo .sc-centro .sc-riepilogo { font-size: 1.25em; padding: 2vh 2vw; }

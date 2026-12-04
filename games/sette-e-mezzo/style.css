@@ -66,3 +66,7 @@
 .sm-btn-chiudi { width: 100%; margin-top: 10px; }
 .sm-mie-monete { text-align: center; margin: 10px 0 0; font-size: .95rem; }
 .sm-fine-nota { font-size: .9em; margin: 0 0 .6em; }
+/* TV: carte più grandi, c'è spazio */
+.tv-tavolo .sm-banco { --cw: calc(var(--sm-w) * .85); }
+.tv-tavolo .sm-posto { --cw: calc(var(--sm-w) * .8); }
+.tv-tavolo .sm-molti .sm-posto { --cw: calc(var(--sm-w) * .5); }
