@@ -100,6 +100,26 @@
    non li copre; le righe della mano si sovrappongono meno, così l'angolo di ogni carta si legge bene */
 .tel-tavolo .bu-lato { min-height: auto; }
 .tel-tavolo .bu-giochi { flex: none; }
+/* telefono in verticale: il tavolo è appoggiato alla mano. Dal basso: i giochi della tua parte (anche quelli del
+   compagno), il centro (tallone, pozzetti, scarti), gli avversari in alto. Quando c'è posto tutto sale in cima (margine
+   automatico); quando non c'è, a scorrere è la parte degli avversari, in alto: la tua parte e i pozzetti restano sopra
+   la piega, accanto alla mano (prima finivano sotto, a 390 e a 1366). column-reverse fa partire lo scorrimento dal
+   basso. Pedine dei riquadri e carte del centro più piccole: la stessa altezza tiene una fila di giochi in più. */
+.tel-tavolo .bu { display: flex; flex-direction: column-reverse; }
+.tel-tavolo .bu > .bu-nostri { order: 1; margin-bottom: auto; }
+.tel-tavolo .bu > .bu-centro { order: 2; }
+.tel-tavolo .bu > .bu-loro { order: 3; }
+.tel-tavolo .bu-testa { gap: 4px 10px; }
+.tel-tavolo .bu-testa .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+.tel-tavolo .bu-centro { --cw: 44px; gap: 4px 18px; }
+.tel-tavolo .bu-mucchio { gap: 2px; }
+/* computer e schermi larghi: avversari, centro e la tua parte affiancati; i giochi vanno a capo nella loro colonna */
+@media (orientation: landscape) {
+  .tel-tavolo .bu { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto; grid-auto-rows: auto; align-items: start; align-content: start; }
+  .tel-tavolo .bu > .bu-loro { grid-column: 1; margin: 0; }
+  .tel-tavolo .bu > .bu-centro { grid-column: 2; grid-row: 1 / span 2; max-width: 24rem; align-self: center; }
+  .tel-tavolo .bu > .bu-nostri { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+}
 .bu-fila + .bu-fila { margin-top: calc(var(--cw) * -.42); }
 /* stacco tra due gruppi (semi, valori, matte) nella stessa riga */
 .bu-fila .carta.bu-stacco { margin-left: calc(var(--cw) * .14); }
