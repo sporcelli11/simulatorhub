@@ -6,7 +6,11 @@
 //  [F] Codice di gara FITAB in vigore dal 01/01/2017 (Federazione Italiana Associate Burraco), PDF scansionato letto
 //      pagina per pagina: https://cru.unitn.it/sites/cru.unitn.it/files/6517/fitab_codice_gara_burraco_2017_.pdf
 //  [B] https://www.burraconline.com/en/how-to-play/ — regolamento di un sito di gioco, solo per confronto.
-//  Il codice di gara FIBUR NON si trova in rete (né testo né PDF): «FIBUR» qui vuol dire ciò che ne riporta [P].
+//  [FB] Codice di gara F.I.Bur. in vigore dal 1° marzo 2019 (aggiornato al 15/05/2019), PDF letto per il redesign del
+//      04/12/2026 (docs/gaming-hub/redesign/02-benchmark-regole.md §1.1 e §3.5):
+//      https://www.burraconetwork.com/file/fibur/upload_documenti/MVA4bGMxdFhcPjpcYHVHOzcoRV4I.pdf
+//  [PIU] https://www.burracopiu.it/regole-del-gioco-del-burraco — regole di un'app italiana molto usata (02 §1.1).
+//  Prima del 04/12/2026 il codice FIBur non si trovava: dove sotto è scritto «FIBUR» senza [FB] vale ciò che ne riporta [P].
 //
 // Regola per regola (fonte · scelta):
 // - Mazzo: 2 mazzi da 52 + 4 jolly = 108 carte [P][W][F art. 1]. Le carte doppie hanno un'identità: 'H13#1' e
@@ -34,10 +38,13 @@
 //   da matta per allungare in alto [P]; la natura del burraco si guarda al momento del conteggio [F art. 13].
 // - Attaccare («legare»): solo ai giochi propri; in coppia a quelli della coppia [F definizioni][P].
 // - Burraco: gioco di almeno 7 carte. Pulito (nessuna matta, salvo la pinella al posto del 2) 200 punti; sporco 100
-//   [P][W][F art. 13 e 18][B]. Variante `premi`: «semipulito» 150 = sette naturali di fila (o sette uguali) più la
-//   matta [P variante][W][F]; «completi» aggiunge super burraco 250 (otto carte uguali senza matta) e burraco reale 300
-//   (scala di 13 naturali, dall'asso al re o dal 2 all'asso) [F art. 13 e 18]. [W] cita anche altri premi (400 per la
-//   scala completa): non adottati.
+//   [P][W][F art. 13 e 18][FB art. 13 e 18][B]. Semipulito 150 = sette naturali di fila (o sette uguali) più la matta:
+//   è nel codice ordinario [FB art. 13 e 18], nei punti standard di [PIU], «la più diffusa» delle aggiunte per [W]; [F] lo
+//   conta, [P] lo dà come variante («some play»), [B] non lo ha. Variante `premi`: «semipulito» (DI BASE dal 04/12/2026,
+//   decisione §7 di docs/gaming-hub/redesign/00-direzione-creativa.md: tre fonti indipendenti concordano); «base» solo
+//   pulito e sporco, come [P] e [B]; «completi» aggiunge super burraco 250 (otto carte uguali senza matta) e burraco
+//   reale 300 (scala di 13 naturali, dall'asso al re o dal 2 all'asso) [F art. 13 e 18]. [W] cita anche altri premi (400
+//   per la scala completa): non adottati.
 // - Pozzetto: chi resta senza carte prende il primo pozzetto libero (uno per coppia). «Al volo» (in diretta) calando
 //   tutto: lo gioca subito e il turno continua fino allo scarto. «Con lo scarto» scartando l'ultima carta: lo vede e lo
 //   gioca al turno dopo; in coppia lo guarda dopo lo scarto del compagno [P][F art. 22.3][W]. A 2 le fonti non lo
@@ -52,13 +59,16 @@
 //   aggiunge che se nessuno ha preso il pozzetto la mano si ridà: non è in [P] né in [F], non adottato.
 // - Stallo: se tutti, uno dopo l'altro, raccolgono il monte di una carta e scartano senza fare altro, la mano finisce e
 //   si conta [P][F art. 16]. La variante di [P] (dopo lo stallo si pesca per forza) non è fatta.
-// - Valori: jolly 30, pinella 20, asso 15, dal re all'8 10, dal 7 al 3 5 [P][W][B]. DIVERGENZA: la tabella di [F art. 1]
-//   dà 5 punti al 2; non adottata (tutte le altre fonti dicono 20).
+// - Valori: jolly 30, pinella 20, asso 15, dal re all'8 10, dal 7 al 3 5 [P][W][B][FB art. 1]. DIVERGENZA: la tabella
+//   di [F art. 1] dà 5 punti al 2; non adottata (tutte le altre fonti, compreso [FB], dicono 20).
 // - Conto di ogni parte: carte calate + premi dei burrachi + 100 per la chiusura − carte rimaste in mano − 100 se non ha
 //   preso il pozzetto; il pozzetto preso e non ancora visto conta come carte in mano, cioè il valore delle sue carte
-//   [P][F art. 18]. I punteggi possono essere negativi.
+//   [P][F art. 18]. I punteggi possono essere negativi. DIVERGENZA: per [FB art. 18] se nessuna delle due parti ha
+//   preso il pozzetto la penalità non si conta; qui −100 sempre, come [P] e [PIU] (l'opzione `pozzettoNonPreso` è
+//   prevista dopo l'unione del redesign, insieme al riepilogo dell'interfaccia).
 // - Partita: vince chi a fine mano raggiunge il traguardo con più punti degli altri; a pari punti si gioca un'altra mano.
-//   Traguardi 505, 1005, 2005 [W], «oltre 2000» [P], 1505 ([W], nel gioco a tre); «una mano sola» per giocare poco.
+//   Traguardi 505, 1005, 2005 [W][PIU], «oltre 2000» [P], 1505 ([W], nel gioco a tre); «una mano sola» per giocare
+//   poco. [FB] fa i tornei a smazzate e victory points: non realizzato.
 //
 // NON realizzato: 3, 5 e 6 giocatori; burraco internazionale, «Revolution» e altri codici; irregolarità e penalità del
 // codice di gara (servono al tavolo vero: qui le mosse non valide non si possono fare); tempi di gioco, time-out e
@@ -192,7 +202,7 @@ export function seqInfo(cards){
 export const meldInfo = (cards) => groupInfo(cards) || seqInfo(cards);
 
 /** Tipo di burraco (null se il gioco ha meno di 7 carte), secondo la variante dei premi. */
-export function burracoType(info, premi = 'base'){
+export function burracoType(info, premi = 'semipulito'){
   if (!info || info.size < 7) return null;
   if (!info.wild){
     if (premi === 'completi' && info.kind === 'gruppo' && info.naturals === 8) return 'super';
@@ -455,7 +465,7 @@ export default {
   players: { allowed: [2, 4] },
   options: {
     punti: { default: 1005, values: [505, 1005, 1505, 2005, 0], label: 'Si vince a (punti)', names: { 0: 'Una mano sola' } },
-    premi: { default: 'base', values: ['base', 'semipulito', 'completi'], label: 'Premi dei burrachi',
+    premi: { default: 'semipulito', values: ['base', 'semipulito', 'completi'], label: 'Premi dei burrachi',
       names: { base: 'Pulito 200, sporco 100', semipulito: 'Anche semipulito 150', completi: 'Anche semipulito, super burraco e burraco reale' } },
   },
 

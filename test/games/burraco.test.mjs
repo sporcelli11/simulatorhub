@@ -425,8 +425,40 @@ test('burraco: fine partita — traguardo, parità in testa, una mano sola', () 
   assert.equal(closing({ scores: [0, 0] }).phase, 'smazzata');
   const one = closing({ options: { punti: 0, premi: 'base' } });
   assert.equal(one.phase, 'over', 'una mano sola');
-  assert.deepEqual(resolveOptions(burraco, {}), { punti: 1005, premi: 'base' });
+  assert.deepEqual(resolveOptions(burraco, {}), { punti: 1005, premi: 'semipulito' }, 'di base il semipulito (FIBur)');
   assert.throws(() => resolveOptions(burraco, { punti: 1000 }), RuleError);
+});
+
+/** Conto della mano con le regole di base: il posto 0 chiude scartando F9#1, con i giochi dati alla sua coppia. */
+function closeWithDefaults(melds){
+  const s = state({ options: resolveOptions(burraco, {}), pozzetto: ['volo', null], melds, hands: [['F9#1'], ['Q13#2']] });
+  return burraco.apply(s, 0, { type: 'scarta', card: 'F9#1' }).summary.teams[0];
+}
+
+test('burraco: di base la scala di sette naturali più la matta in fondo è semipulita e vale 150', () => {
+  const r = closeWithDefaults([meld(1, 0, ['H3#2', 'H4#2', 'H5#2', 'H6#2', 'H7#2', 'H8#2', 'H9#2', 'J1'])]);
+  assert.deepEqual(r.burrachi, ['semipulito']);
+  assert.equal(r.bonus, 150);
+  assert.equal(r.total, 5 * 5 + 2 * 10 + 30 + 150 + 100, 'carte calate + semipulito + chiusura');
+});
+
+test('burraco: di base il gruppo di sette naturali più la matta è semipulito e vale 150; con sei resta sporco', () => {
+  const eights = ['H8#1', 'H8#2', 'Q8#1', 'Q8#2', 'F8#2', 'P8#1', 'P8#2'];
+  const r = closeWithDefaults([meld(1, 0, [...eights, 'H2#1'])]);
+  assert.deepEqual(r.burrachi, ['semipulito']);
+  assert.equal(r.bonus, 150);
+  const six = closeWithDefaults([meld(1, 0, [...eights.slice(0, 6), 'H2#1'])]);
+  assert.deepEqual(six.burrachi, ['sporco']);
+  assert.equal(six.bonus, 100);
+});
+
+test('burraco: di base il pulito vale 200 e lo sporco 100; la matta in mezzo che spezza 4 + 3 resta sporca', () => {
+  const r = closeWithDefaults([
+    meld(1, 0, ['Q3#1', 'Q4#1', 'Q5#1', 'Q6#1', 'Q7#1', 'Q8#1', 'Q9#1']),
+    meld(2, 0, ['H3#1', 'H4#1', 'H5#1', 'H6#1', 'J1', 'H8#1', 'H9#1', 'H10#1']),
+  ]);
+  assert.deepEqual(r.burrachi, ['pulito', 'sporco']);
+  assert.equal(r.bonus, 300);
 });
 
 // ---------------------------------------------------------------- viste
