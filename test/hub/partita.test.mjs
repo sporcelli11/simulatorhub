@@ -42,6 +42,9 @@ for (const id of Object.keys(SEATS)){
     const m = play(id, { until: (mm, k) => k > 12 && mm.legal(0).length > 0 });
     const html = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 0, 'partita'), UI[id], null);
     assert.match(html, /<header class="tel-barra">\s*<button class="tel-menu" type="button" data-act="menu-tavolo"/);
+    // la barra ha solo «⋯» e il nome con il codice: «Come giocate» si sceglie prima, in partita niente pulsante TV
+    assert.match(html, /<span class="tel-gioco">[^<]+<small>Tavolo ABCDE<\/small><\/span>\s*<\/header>/);
+    assert.doesNotMatch(html, /tel-tv|data-act="(cast|ferma-tv)"/);
     assert.match(html, /<section class="tel-tavolo"/);
     assert.match(html, /<section class="tel-mano cassetto"/);
   });
@@ -136,6 +139,18 @@ for (const id of ['tressette', 'scala-40', 'burraco']){
     assert.ok(visti > 0, 'almeno un vincolo visto in partita');
   });
 }
+
+test('striscia del contesto: il posto è sopra il momento, vuoto se nessuno la passa', () => {
+  const m = play('briscola', { until: (mm, k) => k > 4 && mm.legal(0).length > 0 });
+  const st = stateFor('briscola', m, 0, 'partita');
+  const vuota = phoneGameHTML({ code: 'ABCDE' }, st, UI.briscola, null);
+  assert.doesNotMatch(vuota, /tel-striscia/);
+  const s = '<p class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button">Ricollega</button></p>';
+  const html = phoneGameHTML({ code: 'ABCDE' }, st, UI.briscola, null, { striscia: s });
+  assert.ok(html.indexOf('tel-striscia') < html.indexOf('class="momento'), 'la striscia sta sopra il momento');
+  assert.ok(html.indexOf('tel-mano cassetto') < html.indexOf('tel-striscia'), 'dentro il cassetto');
+  assert.equal((html.match(/aria-live=/g) || []).length, 1, 'resta una sola zona aria-live');
+});
 
 test('piede della fine: capotavola e ospite', () => {
   assert.match(finePiede({ me: { capo: true } }), /data-act="ancora".*data-act="salotto"/);

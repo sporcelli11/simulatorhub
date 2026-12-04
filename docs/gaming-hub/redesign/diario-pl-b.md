@@ -213,6 +213,34 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   arrivasse: mescolata a caso), poi verde due volte; ora gli altri giocatori con 4 carte o meno non calano.
 - **Non verificato**: le frasi di Scala 40 e Burraco nel browser (solo nelle prove in node).
 
+### Barra senza pulsante TV, posto per la striscia del contesto (cambio di direzione dell'utente, 04/12)
+
+- **Richiesta** (dal coordinatore): «Come giocate» si sceglie prima della partita, quindi in partita il pulsante TV non
+  serve. La barra tiene solo «⋯» e il nome del gioco con il codice del tavolo sotto. Se una TV collegata si scollega,
+  il telefono mostrerà una striscia sottile nel posto del momento («La TV si è scollegata» · «Ricollega»): **non si
+  costruisce ora**, il dato (`table.tv`, quante TV sono collegate) lo aggiunge il server nel prossimo passo; si lascia
+  solo il posto nel guscio.
+- **File**: `apps/hub/src/partita.js`, `apps/hub/src/partita.css`, `test/hub/partita.test.mjs`,
+  `tools/e2e/hub-trasmissione.mjs` (di PL-A: cambiato su indicazione del coordinatore, vedi sotto).
+- **Che cosa**:
+  - tolto `.tel-tv` (`data-act="cast"` / `ferma-tv`) dalla barra e la sua regola in `partita.css`. Resta la classe
+    `.con-tv` sul guscio quando il telefono trasmette (`onAir`, dato di `cast.js`, non inventato), che serve al P2
+    «tavolo ridotto quando la TV è in onda»;
+  - `phoneGameHTML(r, st, ui, sel, { bars, striscia })`: `striscia` (HTML, vuota di base) va **dentro il cassetto,
+    sopra il momento**; `.tel-striscia` in `partita.css` (pillola sottile su `--superficie-bassa`, testo `--fs-1`, un
+    `.btn-testo` a destra). Nessuno la passa oggi; non legge `table.tv`, che non esiste ancora.
+- **Prove**: `partita.test.mjs` (11 prove del guscio): la barra finisce con il nome e «Tavolo ABCDE», nessun
+  `tel-tv` né `cast`/`ferma-tv`; +1 prova: senza `striscia` niente `.tel-striscia`; con `striscia` sta nel cassetto,
+  sopra il momento, e resta una sola zona `aria-live`. `npm test` 517 prove, 516 verdi, 1 da fare.
+- **`hub-trasmissione.mjs`** (PL-A): aspettava `.tel-tv.acceso` in partita e poi «Ferma» con lo stesso pulsante. Ora
+  aspetta `.tel.con-tv` e controlla che la barra non abbia il pulsante TV; tolto il passo «Ferma» in partita (non c'è
+  più un comando per fermare la trasmissione dalla partita: se serve, nel menu «⋯», che è di PL-A). La riga del
+  messaggio (73) è rimasta com'è per non toccare la riga vicina cambiata da PL-A (74): da aggiornare all'unione.
+  Verde nel browser.
+- **`hub-tavolo.mjs`** (PL-A): sul ramo di PL-B è **rosso da B4**: gioca con il doppio tocco fisso (clic sulla carta,
+  poi clic su `.carta.scelta`), e con «Un tocco» la carta parte al primo clic. La versione di PL-A (`39ed49a`, A10) gioca
+  già «un tocco o due»: si sistema all'unione, non l'ho toccato. Da verificare dopo l'unione.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

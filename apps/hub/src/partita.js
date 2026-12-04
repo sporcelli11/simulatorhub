@@ -1,7 +1,10 @@
 // Partita sul telefono · il guscio comune a tutti i giochi (00-direzione-creativa §6.1), dall'alto in basso:
-//   barra (48 px): «⋯» (menu-tavolo) · nome del gioco · TV
+//   barra (48 px): «⋯» (menu-tavolo) · nome del gioco con il codice del tavolo sotto. Niente pulsante TV: «Come
+//   giocate» si sceglie prima della partita (decisione dell'utente del 04/12)
 //   tavolo: ui.table(st, sel), con i posti del gioco (.posto); almeno il 32% dell'altezza, scorre dentro di sé
-//   cassetto (.cassetto): ui.hand(st, sel), cioè il momento (.momento, una frase), la mano e la .barra-azioni
+//   cassetto (.cassetto): striscia facoltativa sopra il momento (es. «La TV si è scollegata · Ricollega»: il posto c'è,
+//   la riempirà chi chiama quando il tavolo dirà quante TV sono collegate), poi ui.hand(st, sel), cioè il momento
+//   (.momento, una frase), la mano e la .barra-azioni
 //   fine: pannello che scorre, con il piede fisso (capotavola: ancora/salotto; ospite: regole/esci)
 // Il contenuto di tavolo e mano lo disegna games/<id>/ui.js. Solo HTML: i gestori di data-act sono in main.js.
 import { gameInfo } from '../../../games/catalog.js';
@@ -19,8 +22,10 @@ export function finePiede(st){
     : '<button class="btn chiaro" type="button" data-act="regole">Regole</button><button class="btn chiaro" type="button" data-act="esci">Lascia il tavolo</button>';
 }
 
-/** r: rotta { code }, st: vista del giocatore, ui: interfaccia del gioco, sel: scelta in corso. → html */
-export function phoneGameHTML(r, st, ui, sel, { bars = '' } = {}){
+/** r: rotta { code }, st: vista del giocatore, ui: interfaccia del gioco, sel: scelta in corso. → html
+ *  bars: avvisi sopra a tutto (rete, errori); striscia: HTML di una striscia sottile del contesto, sopra il momento
+ *  (`.tel-striscia`, vedi partita.css). Oggi nessuno la passa: il dato (table.tv) arriva con il prossimo passo del tavolo. */
+export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = '' } = {}){
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
   const air = onAir(r.code);
@@ -33,10 +38,9 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '' } = {}){
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo" aria-haspopup="dialog">${ICON.altro}</button>
       <span class="tel-gioco">${g.name}<small>Tavolo ${r.code}</small></span>
-      <button class="tel-tv${air ? ' acceso' : ''}" type="button" data-act="${air ? 'ferma-tv' : 'cast'}" aria-label="${air ? 'In onda sulla TV: tocca per fermare' : 'Trasmetti sulla TV'}">${ICON.tv}<span>${air ? 'In onda' : 'TV'}</span></button>
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, seduto ? sel : null)}</section>
-    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${ui.hand(st, sel)}</section>`
-      : `<section class="tel-mano cassetto" aria-label="La partita">${momento(GUARDA)}<div class="barra-azioni"></div></section>`}
+    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${ui.hand(st, sel)}</section>`
+      : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDA)}<div class="barra-azioni"></div></section>`}
   </div>`;
 }

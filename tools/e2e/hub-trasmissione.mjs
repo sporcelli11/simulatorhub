@@ -75,7 +75,9 @@ try {
   await anna.waitForSelector('[data-act="via"]:not([disabled])');
   await anna.click('[data-act="via"]');
   await anna.waitForSelector('.tel-mano [data-play]');
-  await anna.waitForSelector('.tel-tv.acceso');
+  // PL-B, 04/12: la barra della partita non ha più il pulsante TV («Come giocate» si sceglie prima): in onda = .tel.con-tv
+  await anna.waitForSelector('.tel.con-tv');
+  assert.equal(await anna.locator('.tel-tv, .tel-barra [data-act="cast"], .tel-barra [data-act="ferma-tv"]').count(), 0, 'in partita la barra non ha il pulsante TV');
   await tv.waitForSelector('.tv-tavolo');
   const mine = await anna.locator('.tel-mano [data-card]').evaluateAll((els) => els.map((e) => e.dataset.card));
   assert.ok(mine.length > 0);
@@ -83,10 +85,6 @@ try {
   for (const c of mine) assert.ok(!onTv.includes(c), `la carta ${c} della mano non deve essere sulla TV`);
   await anna.waitForTimeout(1200); // dopo la distribuzione
   await anna.screenshot({ path: `${OUT}tx-02-mano-in-onda.png` });
-
-  console.log('· «Ferma» chiude la trasmissione e torna il pulsante TV');
-  await anna.click('.tel-tv.acceso');
-  await anna.waitForSelector('.tel-tv:not(.acceso)');
 
   console.log('· senza Presentation API (iPhone, Firefox) il pulsante apre l\'aiuto con la duplicazione dello schermo');
   const bruno = await page({ ...devices['iPhone 13'] }, 'Bruno', () => { delete window.PresentationRequest; });
