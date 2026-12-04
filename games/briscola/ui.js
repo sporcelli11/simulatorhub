@@ -1,7 +1,10 @@
 // Briscola · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono). hand(): le carte del giocatore, solo sul telefono.
+// Gesti (10 §4): la carta si trascina sul tavolo (data-drop="tavolo", la radice del tavolo) o si lancia verso l'alto;
+// un tocco la gioca (tap, come prima).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, tuoTurno, perche, rigaFine, conta, pedina } from '../../apps/hub/src/frasi.js';
+import { TAVOLO, DROP_TAVOLO, unica } from '../../apps/hub/src/arrivi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -51,7 +54,7 @@ export default {
     const stock = v.stockCount > 0
       ? `<div class="bt-mazzo">${cardHTML(v.briscola, { extra: 'briscola' })}${v.stockCount > 1 ? backHTML({ extra: 'pila' }) : ''}${conta('mazzo', v.stockCount, `${v.stockCount} carte nel mazzo`, { piccola: true, classe: 'bt-conta' })}</div>`
       : `<div class="bt-mazzo finito"><span class="bt-conta">Briscola ${cardHTML(v.briscola, { extra: 'mini-faccia' })}</span></div>`;
-    return `<div class="bt n${n}${st.me?.seat != null ? ' da-telefono' : ''}">${seats}<div class="bt-centro">${stock}<div class="bt-giocate">${played}</div></div></div>`;
+    return `<div class="bt n${n}${st.me?.seat != null ? ' da-telefono' : ''}" ${DROP_TAVOLO}>${seats}<div class="bt-centro">${stock}<div class="bt-giocate">${played}</div></div></div>`;
   },
 
   hand(st, sel){
@@ -71,6 +74,17 @@ export default {
   /** Tocco su una carta (§6.3): con «Un tocco» la gioca, con «Due tocchi» il primo la alza e il secondo la gioca. */
   tap(st, card, sel){
     return toccoCarta(st, card, sel);
+  },
+
+  /** Gesti (10 §3): una carta che si può giocare va sul tavolo. */
+  bersagli(st, carte){
+    return carte.length === 1 && mosseDi(st, carte[0]).length ? [TAVOLO] : [];
+  },
+
+  /** Lasciata sul tavolo (o lanciata verso l'alto): la sua mossa; altrove torna in mano. */
+  lascia(st, carte, chiave){
+    const m = carte.length === 1 && chiave === TAVOLO ? unica(mosseDi(st, carte[0])) : null;
+    return m ? { action: m, sel: null } : null;
   },
 
   result(st){

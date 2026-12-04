@@ -365,16 +365,22 @@ test('tressette: interfaccia — testi, mano ordinata, tocchi, segnali, accuse',
   const st = uiState(s);
   assert.deepEqual(ui.tap(st, 'D4', null), { sel: 'D4' });
   assert.deepEqual(ui.tap(st, 'D4', 'D4'), { action: { type: 'gioca', card: 'D4' }, sel: null });
-  assert.deepEqual(ui.tap(st, 'D4#striscio', 'D4'), { action: { type: 'gioca', card: 'D4', segnale: 'striscio' }, sel: null });
-  assert.deepEqual(ui.tap(st, 'D4#volo', 'D4'), { sel: 'D4' }, 'segnale non ammesso: niente mossa');
-  assert.deepEqual(ui.tap(st, 'D4#busso', null), { sel: 'D4' }, 'il segnale vale solo sulla carta scelta');
+  // i segnali (10 §4): la carta sul gettone, o il gettone toccato con la carta alzata (lascia); sul tavolo senza segnale
+  assert.deepEqual(ui.bersagli(st, ['D4']), ['tavolo', 'segnale:busso', 'segnale:striscio']);
+  assert.deepEqual(ui.lascia(st, ['D4'], 'segnale:striscio', 'D4'), { action: { type: 'gioca', card: 'D4', segnale: 'striscio' }, sel: null });
+  assert.deepEqual(ui.lascia(st, ['D4'], 'tavolo', null), { action: { type: 'gioca', card: 'D4' }, sel: null });
+  assert.equal(ui.lascia(st, ['D4'], 'segnale:volo', 'D4'), null, 'segnale non ammesso: niente mossa');
+  assert.equal(ui.lascia(st, ['D4', 'D5'], 'tavolo', null), null, 'una carta alla volta');
+  assert.deepEqual(ui.bersagli(st, ['B1']), [], 'carta non mia');
   assert.deepEqual(ui.tap(st, 'B1', null), { sel: null }, 'carta non mia');
   assert.deepEqual(ui.act(st, 'accusa:napoletana-S'), { type: 'accusa', combo: 'napoletana-S' });
   assert.equal(ui.act(st, 'accusa:napoletana-D'), null);
   assert.equal(ui.act(st, 'avanti'), null);
   const h = ui.hand(st, 'C1');
   assert.ok(h.includes('data-act="accusa:napoletana-S"') && h.includes('Napoletana di spade'));
-  assert.ok(h.includes('data-play="C1#volo"') && h.includes('data-play="C1#busso"') && !h.includes('C1#striscio'));
+  assert.ok(h.includes('data-drop="segnale:volo"') && h.includes('data-drop="segnale:busso"') && !h.includes('segnale:striscio'));
+  assert.ok(!/data-play="[^"]*#/.test(h) && !h.includes('>Gioca<'), 'niente pulsanti di testo per giocare (10 §4)');
+  assert.ok(!ui.hand(st, null).includes('ts-gettone'), 'i gettoni solo con la carta alzata');
   assert.ok(h.indexOf('data-card="D4"') < h.indexOf('data-card="C1"') && h.indexOf('data-card="S3"') < h.indexOf('data-card="S1"'), 'ordinata per seme e forza');
 
   // chi deve rispondere vede accese solo le carte del seme

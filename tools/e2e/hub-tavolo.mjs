@@ -170,20 +170,13 @@ try {
 
   step('«Cambia gioco» dalla fine: Carla si siede da sola entro 2 s, senza ricaricare (A-7); il foglio dei giochi (S27)');
   const t7 = Date.now();
-  if (await anna.locator('.tel-fine [data-act="cambia-gioco"]').count()) await anna.click('.tel-fine [data-act="cambia-gioco"]');
-  else {
-    // la fine di oggi (prima di B2) torna al tavolo; il foglio si apre da lì
-    await anna.click('.tel-fine [data-act="salotto"]'); await anna.waitForSelector('.salotto');
-    await anna.waitForFunction(() => /Carla/.test(document.querySelector('.salotto .membri')?.textContent || '') || [...document.querySelectorAll('.salotto .membri [aria-label]')].some((e) => e.getAttribute('aria-label').includes('Carla')), null, { timeout: 2000 });
-    await carla.waitForSelector('.salotto', { timeout: 2000 });
-    console.log(`  Carla seduta in ${Date.now() - t7} ms`);
-    await anna.click('.salotto [data-act="cambia-gioco"]');
-  }
+  await anna.click('.tel-fine [data-act="cambia-gioco"]');   // la fine manda cambia-gioco (B2): il foglio dei giochi
   await anna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="tombola"]');
   await shot(anna, '09c-cambia-gioco');
   await anna.click('#foglio-giochi [data-act="gioco"][data-id="tombola"]');
   await anna.waitForFunction(() => /Tombola/.test(document.querySelector('.salotto')?.textContent || ''));
   await carla.waitForSelector('.salotto', { timeout: 2000 });
+  console.log(`  Carla seduta in ${Date.now() - t7} ms`);
 
   step('tombola: il banco estrae');
   await anna.waitForSelector('[data-act="via"]:not([disabled])'); await anna.click('[data-act="via"]');

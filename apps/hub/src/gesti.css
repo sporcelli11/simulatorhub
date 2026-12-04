@@ -15,15 +15,19 @@ html.gesti-in-corso, html.gesti-in-corso * { -webkit-user-select: none; user-sel
 
 /* la copia che segue il dito: uno strato fisso che si muove solo con transform (gesti.js, un quadro per frame) */
 .gesti-volo { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 70; pointer-events: none; will-change: transform; }
-.gesti-presa { position: absolute; top: 0; left: 0; width: 0; height: 0; transition: transform var(--dur-pressione) var(--curva); }
+.gesti-presa { position: absolute; top: 0; left: 0; width: 0; height: 0; transition: transform var(--dur-1) var(--curva); }
 .gesti-volo .carta { position: absolute; margin: 0; transition: none; animation: none; box-shadow: 0 14px 28px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3); }
 
 /* i punti d'arrivo validi: anello oro; quello sotto il dito si allarga (anello più largo e più lontano: i punti
-   d'arrivo hanno già le loro trasformazioni, che uno scale cancellerebbe). Sopra una carta in tavola la copia in volo
+   d'arrivo hanno già le loro trasformazioni, che uno scale cancellerebbe). L'anello cambia di colpo: si anima solo
+   transform e opacity (09 §6, M di hub-partita). Sopra una carta in tavola la copia in volo
    si stringe alla sua misura (gesti.js, misuraSopra), così l'anello si vede attorno. */
-[data-drop].acceso { outline: 3px solid var(--oro-400); outline-offset: 3px; cursor: pointer;
-  transition: outline-offset var(--dur-pressione) var(--curva), outline-width var(--dur-pressione) var(--curva); }
+[data-drop].acceso { outline: 3px solid var(--oro-400); outline-offset: 3px; cursor: pointer; }
 [data-drop].acceso.sotto { outline-width: 5px; outline-offset: 8px; }
+/* il tavolo intero (la radice del tavolo del gioco): l'anello sta dentro, il tavolo del telefono scorre e taglierebbe
+   quello fuori; sotto il dito si stringe verso l'interno */
+[data-drop="tavolo"].acceso { outline-offset: -6px; border-radius: var(--r-3); }
+[data-drop="tavolo"].acceso.sotto { outline-offset: -10px; }
 
 /* la mano disegnata (10 §1.5): una volta sola, senza testo */
 .gesti-aiuto { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 69; pointer-events: none; }

@@ -23,8 +23,9 @@
 // il lancio verso l'alto la lascia sul tavolo. Gli aggiornamenti del tavolo che arrivano a metà gesto aspettano che
 // il dito si alzi (occupato()); se la mossa non è più valida la carta torna in mano.
 // La prima volta che serve una mano disegnata mostra il gesto una volta sola, senza testo (tavolata.aiuto.trascina).
-import { partenza } from './motion.js';
+import { partenza, durata } from './motion.js';
 import { ricordo } from './store.js';
+import { TAVOLO } from './arrivi.js';
 
 export const SOGLIA = 8;           // px di spostamento prima che il trascinamento parta
 export const LANCIO = 1;           // px/ms verso l'alto (1000 px/s): sopra, lasciare la carta è un lancio
@@ -34,8 +35,9 @@ export const FERMO = 50;           // ms: un dito fermo così prima di alzarsi n
 export const MARGINE = 16;         // px attorno ai punti d'arrivo: chi li manca di poco li prende lo stesso
 export const RITORNO = 260;        // ms del volo di ritorno in mano
 export const ATTESA_TAVOLO = 4000; // ms: se il tavolo non risponde alla mossa, la carta torna in mano
-export const TAVOLO = 'tavolo';    // la chiave data-drop del tavolo
+export { TAVOLO };                 // la chiave data-drop del tavolo (arrivi.js, con le altre chiavi dei giochi)
 export const AIUTO = 'tavolata.aiuto.trascina';
+const AIUTO_FERMO = 500;           // ms: la mano disegnata si ferma sul punto d'arrivo prima di svanire
 const CURVA = 'cubic-bezier(.2,.8,.2,1)';   // la curva unica della pelle (09 §6)
 const PRESA = 'rotate(-4deg) scale(1.08)';  // la carta presa dal dito: un po' più grande e inclinata (10 §2)
 
@@ -428,21 +430,24 @@ export function installaGesti(ctx){
     d.classList.add('acceso');
     aiuto = { strato, bersaglio: d };
     const dx = b.x - a.x, dy = b.y - a.y;
-    if (ridotto() || !Element.prototype.animate){
+    if (ridotto() || !Element.prototype.animate || !durata('--dur-4')){
       // niente movimento: la mano resta ferma sulla carta e il punto d'arrivo è acceso, poi spariscono
       c.style.opacity = '0';
       aiuto.timer = setTimeout(togliAiuto, 2400);
       return;
     }
     const via = `translate(${dx}px, ${dy}px)`;
-    // appare sulla carta, la porta al punto d'arrivo con la curva della pelle, si ferma un attimo, svanisce
-    const anim = strato.animate([
-      { transform: 'translate(0, 0)', opacity: 0 },
-      { transform: 'translate(0, 0)', opacity: 1, offset: 0.15, easing: CURVA },
-      { transform: via, opacity: 1, offset: 0.7 },
-      { transform: via, opacity: 0 },
-    ], { duration: 1800 });
-    anim.finished.then(togliAiuto, togliAiuto);
+    // appare sulla carta, la porta al punto d'arrivo con la curva della pelle, si ferma un attimo, svanisce: tre passi
+    // con i tempi dei token (09 §6, nessun movimento oltre --dur-4) e una pausa ferma fra il secondo e il terzo
+    const io = aiuto;
+    const passo = (id, kf, ms) => { const a = strato.animate(kf, { duration: ms, easing: CURVA, fill: 'forwards' }); a.id = id; return a.finished; };
+    const fermo = (ms) => new Promise((ok) => { io.timer = setTimeout(ok, ms); });
+    const d2 = durata('--dur-2'), d4 = durata('--dur-4');
+    passo('aiuto-appare', [{ opacity: 0 }, { opacity: 1 }], d2)
+      .then(() => passo('aiuto-via', [{ transform: 'translate(0, 0)' }, { transform: via }], d4))
+      .then(() => fermo(AIUTO_FERMO))
+      .then(() => passo('aiuto-svanisce', [{ transform: via, opacity: 1 }, { transform: via, opacity: 0 }], d2))
+      .then(() => { if (aiuto === io) togliAiuto(); }, () => { if (aiuto === io) togliAiuto(); });
   }
 
   return {

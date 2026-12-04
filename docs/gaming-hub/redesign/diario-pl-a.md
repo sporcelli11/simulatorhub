@@ -605,3 +605,75 @@ Non verificato:
 - Il telecomando della TV (Invio sui punti d'arrivo è provato solo con la tastiera).
 - Velocità e soglia del lancio con dita vere.
 - I giochi veri: nessuno ha ancora `bersagli`/`lascia` (G2).
+
+## 04/12 · G2: gesti nei giochi a prese e di presa (10 §4, §5.2)
+
+Unite prima le basi 034026f (P3 di PL-B, merge 7284853) e 2ab279a (G1 e P3, merge da8da35). In 7284853 anche le due
+richieste di PL-B: `.pedina` del salotto ristretta a `.ovale .pedina`; in hub-tavolo e hub-tocchi via il ramo morto
+che toccava «Salotto» dalla fine. Per `motion.js` vale la soluzione della base: `partenza(k, r)` cambia solo da dove
+parte la carta. Ricontrollato sul movimento di P3: la carta lasciata parte a 0,0 px dalla copia.
+
+Ordine del coordinatore: prima Briscola e Tressette (PL-B tocca la Scopa), poi Rubamazzo, Scopa e Scopone.
+
+### G2-1 · Briscola e Tressette
+
+- **`apps/hub/src/arrivi.js`** (nuovo, mio): le chiavi dei punti d'arrivo per i giochi. Contiene `TAVOLO`,
+  `DROP_TAVOLO`, `inTavola(c)`, `cartaScelta(sel)` e `unica(mosse)`. Niente regole: tutto viene da `st.legal`.
+  gesti.js prende `TAVOLO` da qui.
+- **Il tavolo come punto d'arrivo**: la radice del tavolo del gioco (`.bt`, `.ts`) ha `data-drop="tavolo"`, così la
+  carta si lascia ovunque sul tavolo. Il tavolo del telefono scorre, quindi l'anello sta dentro (`outline-offset`
+  -6 px, -10 px sotto il dito) con gli angoli tondi.
+- **Briscola**: `bersagli` dà il tavolo per ogni carta giocabile; `lascia` dà la sua mossa. Il lancio verso l'alto
+  vale il tavolo. Il tocco resta com'era.
+- **Tressette**:
+  - spariscono i pulsanti di testo «Gioca», «Busso», «Striscio», «Volo»;
+  - con la carta d'uscita alzata (in quattro) compaiono sopra la mano i gettoni dei segnali possibili: oro, tondi,
+    con l'icona e una parola, `data-drop="segnale:…"`. La carta si trascina sul gettone, oppure lo si tocca;
+  - senza segnale si gioca con un secondo tocco sulla carta, oppure portandola sul tavolo;
+  - le icone (pugno che bussa, carta che striscia, carta che vola via) sono disegnate in `ui.js`;
+  - le accuse restano chip;
+  - il momento con la carta alzata dice «Tocca di nuovo» (prima «Scegli il segnale», che con i gettoni facoltativi
+    diceva una cosa falsa).
+- **gesti.js e gesti.css, per il movimento M di hub-partita** (rosso appena i giochi hanno avuto i gesti):
+  - la mano disegnata è fatta di tre passi coi tempi dei token: appare in `--dur-2`, va al punto d'arrivo in
+    `--dur-4`, si ferma 500 ms, svanisce in `--dur-2`. Prima era un'animazione sola da 1,8 s;
+  - l'anello dei punti d'arrivo cambia di colpo, senza transizione di `outline`;
+  - la copia sotto il dito si stringe in `--dur-1`, non più in `--dur-pressione`.
+- Parole: Briscola 0 in più. Tressette con la carta d'uscita alzata: da 4 pulsanti di testo a 2 gettoni con una
+  parola. Busso c'è sempre, poi o striscio o volo. Momento sempre di 3 parole.
+
+Prove:
+- `test/hub/gesti-giochi.test.mjs` (nuovo): partite intere con seme fisso e mosse a caso. In ogni stato e per ogni
+  posto controlla tre cose:
+  - ogni mossa con una carta di `st.legal` si fa trascinando, sui punti d'arrivo accesi **e disegnati**
+    (`data-drop` nell'HTML di `table()` e `hand()`);
+  - la stessa mossa si fa solo toccando, sia con «Un tocco» sia con «Due tocchi»;
+  - ogni punto d'arrivo dà solo mosse valide, e fuori turno non si accende niente.
+  Partite provate: Briscola in 2, 3 e 4 (circa 40 stati e 110 mosse per partita); Tressette in 2 (120 stati,
+  643 mosse) e in 4 con le accuse dichiarate (161 stati, 935 mosse). Una prova a mano: tolti i gettoni da
+  `bersagli`, diventa rossa.
+- `test/games/tressette.test.mjs`: i segnali passano da `lascia`, i gettoni solo con la carta alzata, nessun
+  `data-play` con `#` né «Gioca».
+- `tools/e2e/hub-gesti-giochi.mjs` (nuovo, `npm run e2e:gesti-giochi`):
+  - per ogni gioco due partite intere sul telefono di Anna (Pixel 7), una solo trascinando e una solo toccando;
+  - le due partite girano insieme, su due tavoli;
+  - gli altri posti sono WebSocket finti che giocano a caso;
+  - il telefono sceglie a caso una mossa di `st.legal` e la fa con il gesto: dito vero via CDP, a volte lanciando
+    la carta in alto;
+  - controlla che la mossa mandata sia quella scelta (i messaggi del WebSocket della pagina), che durante il
+    trascinamento il punto d'arrivo sia acceso, che la partita finisca, che la mano disegnata compaia una volta e
+    che non ci siano errori nella pagina.
+  Risultati:
+  - Briscola: solo trascinando 20 mosse (6 lanci), 46 s; solo toccando 20 mosse, 38 s;
+  - Tressette in quattro a 21: solo trascinando 30 mosse (10 lanci) con 2 volte «Dai le carte», 156 s; solo
+    toccando 30 mosse, 129 s.
+- `tools/e2e/hub-gesti.mjs`: la mano disegnata si controlla sul passo `aiuto-via`, che dura 480 ms.
+- hub-partita (Briscola e Tressette): 220 controlli verdi.
+- Verdi anche hub-gesti, hub-giochi (Briscola e Tressette), hub-tavolo e hub-tocchi.
+- `npm test`: 599 prove, 598 verdi, 1 da fare.
+
+Schermate guardate (`team/pl-a/g2/` dello scratchpad):
+- Briscola a metà trascinamento, con il tavolo acceso e la carta sopra;
+- Briscola dopo la mossa;
+- Tressette in quattro con la carta alzata, i due gettoni e il tavolo acceso, a 412 e a 360 px;
+- Tressette con la carta sul gettone «Busso», e la presa con il nastro «Busso».
