@@ -7,6 +7,10 @@
 import { gameInfo } from '../../../games/catalog.js';
 import { ICON } from './icons.js';
 import { onAir } from './cast.js';
+import { momento } from './frasi.js';
+
+/** Chi è al tavolo senza posto (arrivato a partita finita, o in più): vede il tavolo come la TV, nessuna mano. */
+const GUARDA = 'Guardi la partita: entri alla prossima.';
 
 /** Il piede della fine partita: due azioni, sempre nello schermo. */
 export function finePiede(st){
@@ -20,8 +24,9 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '' } = {}){
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
   const air = onAir(r.code);
+  const seduto = st.me?.seat != null;
   const fine = over ? `<section class="tel-fine" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${ui.result(st)}${st.me?.capo ? '' : '<p class="tel-fine-nota">Il capotavola decide se giocare ancora.</p>'}</div>
+      <div class="tel-fine-corpo fine">${ui.result(st)}${st.me?.capo ? '' : `<p class="tel-fine-nota">${seduto ? 'Il capotavola decide se giocare ancora.' : 'Ti siedi alla prossima partita, quando il capotavola ridà le carte.'}</p>`}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}">${bars}
@@ -30,7 +35,8 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '' } = {}){
       <span class="tel-gioco">${g.name}<small>Tavolo ${r.code}</small></span>
       <button class="tel-tv${air ? ' acceso' : ''}" type="button" data-act="${air ? 'ferma-tv' : 'cast'}" aria-label="${air ? 'In onda sulla TV: tocca per fermare' : 'Trasmetti sulla TV'}">${ICON.tv}<span>${air ? 'In onda' : 'TV'}</span></button>
     </header>
-    <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, sel)}</section>
-    ${over ? fine : `<section class="tel-mano cassetto" aria-label="Le tue carte">${ui.hand(st, sel)}</section>`}
+    <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, seduto ? sel : null)}</section>
+    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${ui.hand(st, sel)}</section>`
+      : `<section class="tel-mano cassetto" aria-label="La partita">${momento(GUARDA)}<div class="barra-azioni"></div></section>`}
   </div>`;
 }

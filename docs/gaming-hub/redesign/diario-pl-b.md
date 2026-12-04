@@ -44,6 +44,20 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
 - **Non verificato**: telefono vero, iPhone (DA VERIFICARE SU IPHONE), `env(safe-area-inset-bottom)` su un telefono con
   la barra dei gesti.
 
+### B2 · fine partita che scorre, con il piede fisso
+
+- **File**: `apps/hub/src/partita.js`, `test/hub/partita.test.mjs`.
+- **Che cosa**: il pannello di fine (`.tel-fine`) era già diviso in B1 in corpo che scorre (`.tel-fine-corpo`) e piede
+  fisso (`.tel-fine-piede`): capotavola «Un’altra partita» (`ancora`) e «Cambia gioco o regole» (`salotto`), ospite
+  «Regole» (`regole`) e «Lascia il tavolo» (`esci`). In più: **chi è al tavolo senza posto** (`st.me.seat === null`,
+  `st.legal` vuoto: chi arriva a partita finita, C2 di PL-C) vede il tavolo come la TV, nessuna mano e nessuna carta
+  da toccare; nel cassetto solo il momento «Guardi la partita: entri alla prossima.»; alla fine il piede dell’ospite e
+  «Ti siedi alla prossima partita, quando il capotavola ridà le carte.».
+- **Verifiche**: `npm test` verde (472, +11 prove «senza posto», una per gioco); `hub-partita.mjs B-1` 231 controlli
+  verdi su 11 giochi × 3 schermi × capotavola/ospite (pulsanti del piede nello schermo, tabella raggiunta scorrendo il
+  pannello e non la pagina, `scrollWidth === innerWidth`); `.tv-fine` con `z-index` ≥ 30 in tutti i giochi.
+- **Non verificato**: il caso «senza posto» nel browser con il server di PL-C (qui solo nelle prove in node).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

@@ -57,6 +57,19 @@ for (const id of Object.keys(SEATS)){
     assert.doesNotMatch(ospite, /data-act="ancora"/);
   });
 
+  test(`${id}: chi arriva senza posto (seat null, legal vuoto) vede il tavolo e la fine, nessuna mano`, () => {
+    const senzaPosto = (m, phase) => ({ ...stateFor(id, m, null, phase), me: { id: 'g9', name: 'Zoe', capo: false, seat: null }, legal: [] });
+    const m = play(id, { until: (mm, k) => k > 12 });
+    const html = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(m, 'partita'), UI[id], null);
+    assert.match(html, /<section class="tel-tavolo"/);
+    assert.doesNotMatch(html, /data-play=/, 'nessuna carta da toccare');
+    assert.match(html, /class="momento"[^>]*>.*Guardi la partita/);
+    const end = play(id);
+    const fin = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(end, 'fine'), UI[id], null);
+    assert.match(fin, /data-act="regole">Regole<\/button><button class="btn chiaro" type="button" data-act="esci">Lascia il tavolo/);
+    assert.match(fin, /Ti siedi alla prossima partita/);
+  });
+
   test(`${id}: la TV disegna il tavolo e la fine, mai una mano`, () => {
     const m = play(id, { until: (mm, k) => k > 12 });
     const st = stateFor(id, m, null, 'partita');
