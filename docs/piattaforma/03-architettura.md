@@ -79,11 +79,11 @@ solo da dove arrivano database e limiti (Hyperdrive e binding nel Worker, string
 |---|---|---|
 | account, profili, risultati, statistiche, consensi, eventi, registro delle cancellazioni | PostgreSQL su Neon | Francoforte (UE) |
 | backup cifrati | Cloudflare R2 | giurisdizione UE (da impostare quando si crea il bucket) |
-| stato dei tavoli, anche id dell'utente e impronta della sessione per posto | Durable Object | **non vincolata**: dove Cloudflare crea l'oggetto (vicino a chi apre il tavolo); si cancella 6 ore dopo l'ultimo collegamento |
+| stato dei tavoli, anche id dell'utente e impronta della sessione per posto | Durable Object | staging: **UE**; produzione: dove Cloudflare crea l'oggetto (vicino a chi apre il tavolo) finché gli account sono spenti, poi **UE** (`TAVOLI_GIURISDIZIONE`); si cancella 6 ore dopo l'ultimo collegamento |
 | registro del Worker (senza email, IP, token) | Workers Logs | Cloudflare (al più 7 giorni) |
 | cookie di sessione, chiave dell'ospite | browser | |
 
-Durable Object in UE (giurisdizione `eu`) e posizione del Worker sono punti aperti in `07-dati-personali.md` §6.
+Durable Object dei tavoli in UE: `07-dati-personali.md` §6 (le stanze del vecchio progetto restano globali).
 
 ## 6. Ambienti e rilascio
 

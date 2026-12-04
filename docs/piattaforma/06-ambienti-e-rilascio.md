@@ -12,7 +12,7 @@ registro delle cancellazioni (migrazione 0002); riletto in D7. I passi da fare u
 | Come si pubblica | non si pubblica | `npx wrangler deploy --env staging` (a mano o con una seconda pipeline di Workers Builds) | Workers Builds, a ogni push sul ramo di produzione: `npx wrangler deploy` |
 | Configurazione | `.dev.vars` / `.env` (copie degli esempi, ignorate da git) | `env.staging` in `wrangler.jsonc` + segreti dello staging | livello principale di `wrangler.jsonc` + segreti della produzione |
 | Database | Postgres locale (`tools/db/pg-locale.sh`, porta 54329) o `compose.yaml` | database di staging (es. un ramo Neon), raggiunto con Hyperdrive | database di produzione (UE), raggiunto con Hyperdrive |
-| Durable Object | in memoria (Node) o simulati da `wrangler dev` | propri, separati dalla produzione | quelli di oggi (`Room`, `Table`) |
+| Durable Object | in memoria (Node) o simulati da `wrangler dev`, senza giurisdizione (workerd in locale non l'ha) | propri, separati dalla produzione; i tavoli **in UE** (`TAVOLI_GIURISDIZIONE=eu`) | quelli di oggi (`Room`, `Table`), senza giurisdizione; i tavoli **in UE** dal rilascio che accende gli account |
 | Email | `registro`: le email non partono, si leggono nel registro | Cloudflare Email Service (binding `EMAIL`) | Cloudflare Email Service (binding `EMAIL`) |
 | Account | a piacere (`ACCOUNTS=accesi` in `.dev.vars`) | spenti finché non ci sono database e segreti | **spenti** (oggi) |
 
@@ -46,6 +46,7 @@ deploy e l'altro. I segreti di GitHub servono solo alla CI e ai backup.
 | `APP_ENV` | variabile | tutti | già nel repository | `wrangler.jsonc` (`produzione`, `staging`, `sviluppo`) |
 | `ACCOUNTS` | variabile | tutti | utente (con l'agente) quando l'ambiente è pronto | `wrangler.jsonc`: da `spenti` ad `accesi` con un commit |
 | `ALLOWED_ORIGINS` | variabile | facoltativa | agente | `wrangler.jsonc`, solo se servono altre origini |
+| `TAVOLI_GIURISDIZIONE` | variabile | staging e produzione | agente | `wrangler.jsonc`: `eu` nello staging; in produzione nello stesso commit che mette `ACCOUNTS=accesi` (§4); mai in sviluppo |
 | `AUTH_URL` | variabile | account accesi | agente, quando c'è il dominio | `wrangler.jsonc` (`vars` dell'ambiente) |
 | `AUTH_SECRET` | **segreto** | account accesi | **utente** | `openssl rand -base64 48`, poi `npx wrangler secret put AUTH_SECRET [--env staging]`; diverso per staging e produzione |
 | `CANCELLAZIONI_CHIAVE` | **segreto** | account accesi; ripristino (§7.3) | **utente** | chiave del registro delle cancellazioni: `openssl rand -base64 48`, poi `npx wrangler secret put CANCELLAZIONI_CHIAVE [--env staging]`; diversa da `AUTH_SECRET` e per ambiente. **Una copia nel gestore di password, accanto alla chiave privata dei backup**: serve a chi ripristina (Cloudflare non la fa rileggere). Non si cambia; se si deve (fuga), la vecchia si tiene 35 giorni e al ripristino si passa come `CANCELLAZIONI_CHIAVE_PRECEDENTE` |
@@ -82,6 +83,12 @@ deploy e l'altro. I segreti di GitHub servono solo alla CI e ai backup.
 - Prova senza pubblicare (04/12/2026, wrangler 4.165.0, `npx wrangler@4.165.0 deploy --dry-run --outdir <cartella>`):
   produzione, staging e sviluppo si costruiscono; pacchetto del Worker **215,35 KiB, 54,59 KiB compresso** (prima
   dell'API e di Better Auth; il valore aggiornato è al §6).
+- **Tavoli in UE, una volta sola** (`07-dati-personali.md` §6): nello **stesso rilascio** che mette `ACCOUNTS=accesi`
+  in produzione si aggiunge `"TAVOLI_GIURISDIZIONE": "eu"` alle `vars` del livello principale (una prova di
+  `test/api/config.test.mjs` non lascia accendere l'uno senza l'altro). Che cosa succede: i tavoli aperti in quel
+  momento **finiscono** (chi si ricollega vede «Tavolo non trovato» e apre un tavolo nuovo: avvisare chi sta
+  provando); le partite già finite e ancora in coda le scrive l'allarme dell'oggetto di prima (provato su `wrangler
+  dev`). Non si torna indietro senza far finire di nuovo i tavoli aperti. Lo staging ha `eu` da subito.
 - Il binding Rate Limiting **non è nel livello principale**: la documentazione di Cloudflare non dice se è disponibile
   nel piano gratuito e la produzione deve restare pubblicabile. Si aggiunge insieme ad `ACCOUNTS=accesi`, quando il
   piano è Workers Paid (serve comunque per l'hash delle password). Finché manca, l'API usa un limitatore in memoria

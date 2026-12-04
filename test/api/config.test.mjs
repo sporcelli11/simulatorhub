@@ -103,6 +103,11 @@ test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spe
   assert.equal(leggiConfig({ ...conf.vars }).account.attivi, false);
   // gli ambienti ripetono i Durable Object (non si ereditano)
   for (const e of ['staging', 'sviluppo']) assert.deepEqual(conf.env[e].durable_objects, conf.durable_objects);
+  // tavoli in UE: sullo staging sì; in produzione insieme agli account (un cambio solo, nello stesso rilascio); in
+  // sviluppo no (workerd in locale non ha le giurisdizioni)
+  assert.equal(conf.env.staging.vars.TAVOLI_GIURISDIZIONE, 'eu');
+  assert.equal(conf.env.sviluppo.vars.TAVOLI_GIURISDIZIONE, undefined);
+  assert.equal(conf.vars.ACCOUNTS === 'accesi', conf.vars.TAVOLI_GIURISDIZIONE === 'eu', 'produzione: account accesi e tavoli in UE vanno insieme');
 });
 
 test('leggiFileVariabili: formato di .dev.vars; l\'esempio nel repository ha solo segnaposto', () => {

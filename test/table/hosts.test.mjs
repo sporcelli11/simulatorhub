@@ -190,6 +190,31 @@ test('Worker: /api/tavoli crea un tavolo solo dalle pagine del sito', async () =
   assert.equal((await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDE/ws', { headers: { Origin: 'https://sito.example' } }), env)).status, 426);
 });
 
+test('Worker: con TAVOLI_GIURISDIZIONE i tavoli nascono e si trovano nella giurisdizione; senza, come prima; le stanze restano globali', async () => {
+  const chiamate = [], giurisdizioni = [];
+  const namespace = (prefisso) => ({ idFromName: (n) => `${prefisso}${n}`, get: (id) => ({ fetch: async (req) => {
+    chiamate.push(id);
+    return new URL(req.url).pathname.endsWith('/crea') ? new Response('{}', { status: 201 }) : new Response(null, { status: 204 });
+  } }) });
+  const TABLES = { ...namespace('globale:'), jurisdiction: (j) => { giurisdizioni.push(j); return namespace(`${j}:`); } };
+  const ROOMS = { idFromName: (n) => `stanza:${n}`, get: (id) => ({ fetch: async () => { chiamate.push(id); return new Response(null, { status: 204 }); } }), jurisdiction: () => assert.fail('le stanze restano globali') };
+  const base = { TABLES, ROOMS, ASSETS: { fetch: async () => new Response('pagina') } };
+  const crea = (env) => worker.fetch(new Request('https://sito.example/api/tavoli', { method: 'POST', headers: { Origin: 'https://sito.example' } }), env);
+  const entra = (env, code) => worker.fetch(new Request(`https://sito.example/api/tavoli/${code}/ws?role=p`, { headers: { Upgrade: 'websocket', Origin: 'https://sito.example' } }), env);
+  const ue = { ...base, TAVOLI_GIURISDIZIONE: 'eu' };
+  assert.equal((await crea(ue)).status, 201);
+  await entra(ue, 'ABCDE');
+  await worker.fetch(new Request('https://sito.example/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl', { headers: { Upgrade: 'websocket', Origin: 'https://sito.example' } }), ue);
+  assert.match(chiamate[0], /^eu:[A-Z]{5}$/);
+  assert.deepEqual(chiamate.slice(1), ['eu:ABCDE', 'stanza:AAAAAAAAAAAAAAAAAAAAAA']);
+  assert.deepEqual(giurisdizioni, ['eu', 'eu']);
+  chiamate.length = 0;
+  await crea(base); await entra(base, 'ABCDE');
+  assert.match(chiamate[0], /^globale:[A-Z]{5}$/);
+  assert.equal(chiamate[1], 'globale:ABCDE');
+  assert.equal(giurisdizioni.length, 2, 'senza la variabile nessuna giurisdizione');
+});
+
 test('server di sviluppo: table.tv dice ai telefoni quante TV sono collegate, anche quando una si scollega', async () => {
   const srv = await startDevServer({ port: 0 });
   try {

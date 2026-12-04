@@ -50,9 +50,10 @@ async function instrada(request, env, ctx){
   // Gaming Hub: tavoli di gioco (uno per Durable Object «Table»)
   if (url.pathname === '/api/tavoli' && request.method === 'POST'){
     if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const ns = tavoli(env);
     for (let i = 0; i < 6; i++){
       const code = newCode();
-      const r = await env.TABLES.get(env.TABLES.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST' }));
+      const r = await ns.get(ns.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST' }));
       if (r.status === 201) return r;
     }
     return new Response('nessun codice libero', { status: 503 });
@@ -63,13 +64,23 @@ async function instrada(request, env, ctx){
     if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
     if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
     // chi è il giocatore (account facoltativi): lo dice la sessione letta qui, mai un'intestazione del client
-    return env.TABLES.get(env.TABLES.idFromName(tm[1])).fetch(await perIlTavolo(request, env));
+    const ns = tavoli(env);
+    return ns.get(ns.idFromName(tm[1])).fetch(await perIlTavolo(request, env));
   }
   // API della piattaforma (stato, account, profilo): services/api, caricata alla prima richiesta che la usa
   if (url.pathname.startsWith('/api/')) return (await import('../../api/src/index.js')).apiPer('worker').fetch(request, env, ctx);
   if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
   return null;
 }
+
+/**
+ * I Durable Object dei tavoli. Con TAVOLI_GIURISDIZIONE («eu») gli oggetti nascono e restano in quella giurisdizione:
+ * lo stato del tavolo (con l'id dell'utente e l'impronta della sessione per posto) solo in UE. Lo stesso codice dà un
+ * id diverso con e senza giurisdizione: al cambio i tavoli aperti finiscono («tavolo non trovato») e le partite in coda
+ * le scrive l'allarme dell'oggetto di prima (07-dati-personali.md §6). Vuota in sviluppo: workerd in locale non ha le
+ * giurisdizioni. Le stanze del vecchio progetto (ROOMS) restano globali: archivio, nessun dato personale.
+ */
+export const tavoli = (env) => (env.TAVOLI_GIURISDIZIONE ? env.TABLES.jurisdiction(env.TAVOLI_GIURISDIZIONE) : env.TABLES);
 
 /** La richiesta per il Durable Object del tavolo: le intestazioni dell'utente e della sessione le mette solo il
  * server. Senza cookie di sessione non si carica nemmeno l'API (gli ospiti non pagano niente). */

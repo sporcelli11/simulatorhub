@@ -86,7 +86,7 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
 
 | Fornitore | Che cosa fa | Quali dati | Dove |
 |---|---|---|---|
-| **Cloudflare** | Worker, Durable Object, Hyperdrive, R2 (backup), Email Service, Turnstile, Workers Logs | tutto ciò che passa dal sito; le email con i codici; per Turnstile i segnali del browser | rete mondiale; R2 con giurisdizione UE; Durable Object non vincolati (§6) |
+| **Cloudflare** | Worker, Durable Object, Hyperdrive, R2 (backup), Email Service, Turnstile, Workers Logs | tutto ciò che passa dal sito; le email con i codici; per Turnstile i segnali del browser | rete mondiale; R2 con giurisdizione UE; Durable Object dei tavoli in UE dal rilascio che accende gli account (§6) |
 | **Neon** | database PostgreSQL | tutte le tabelle | Francoforte (UE) |
 | **GitHub** (Microsoft) | CI e flusso notturno: backup e pulizia girano su una macchina di GitHub | durante il backup il dump passa **in memoria** dalla macchina di GitHub e si cifra mentre passa: in chiaro non tocca il disco; la pulizia manda solo comandi SQL | macchine di GitHub (regione non scelta da noi) |
 | **Google**, **Apple** | accesso, solo per chi lo sceglie | identificativo, email, nome | loro (sono titolari autonomi del loro accesso) |
@@ -105,30 +105,37 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
 - **Backup su GitHub** (risolto il 04/12/2026): il dump va da `pg_dump` ad age in un flusso e in chiaro non tocca il
   disco della macchina di GitHub; passa solo dalla sua memoria mentre si cifra. GitHub resta fra i fornitori (§5,
   DPA). Se il legale volesse che neanche la memoria sia fuori dall'UE: una macchina nostra in UE (runner self-hosted).
-- **Durable Object in UE** (controllato il 04/12/2026; **non ancora cambiato**, in attesa del coordinatore). Oggi i
-  tavoli si creano dove Cloudflare decide (di solito vicino a chi apre il tavolo). Che cosa si è trovato:
-  - **Come**: `env.TABLES.jurisdiction('eu').idFromName(codice)`. Lo stesso nome dà un id **diverso** con e senza
-    giurisdizione; un oggetto non si sposta dopo la creazione; l'id dell'oggetto viene comunque registrato fuori
-    dall'UE per fatturazione (documentazione di Cloudflare, «Data location»).
-  - **In locale non si prova**: workerd 1.20261118.1 (wrangler 4.165.0) risponde «Jurisdiction restrictions are not
-    implemented in workerd» già alla chiamata `jurisdiction('eu')` (provato con un Worker di prova). Con
-    `wrangler dev` il percorso UE non gira; le prove in Node possono controllare solo l'instradamento, con
-    namespace finti. La prova vera si fa solo sullo staging.
-  - **Tavoli aperti durante la pubblicazione**: i WebSocket accettati con l'API di hibernation (i nostri) di solito
-    restano collegati quando si pubblica codice nuovo; ma chi si **ricollega** (telefono in pausa, rete cambiata)
-    passa dal Worker, che con l'id UE troverebbe un oggetto vuoto («non-trovato»). Serve un **ripiego** sull'id di
-    prima. E alla creazione un codice libero in UE può essere ancora di un tavolo di prima: va controllato anche
-    lì, altrimenti chi si ricollega al tavolo di prima entrerebbe in quello nuovo di altre persone.
-  - **Partite in coda**: restano nell'oggetto di prima, e il suo allarme continua a scriverle (l'allarme non passa
-    dal Worker): nessuna perdita, anche senza ripiego.
-  - **Non verificato**: se la giurisdizione c'è anche nel piano Free (la documentazione non lo dice); quanto
-    rallenta le mosse per chi gioca fuori dall'Europa.
-  - **Stanze** (vecchio progetto, in archivio): non tengono dati personali (solo impronte e codici a scadenza).
-  - **Proposta**: un interruttore per ambiente (vuoto in sviluppo, `eu` sullo staging, in produzione dopo la prova
-    sullo staging); ripiego sull'id di prima e controllo del codice anche fra i tavoli di prima, provati in Node con
-    namespace finti; sullo staging: creare, giocare, pubblicare con un tavolo aperto, ricollegarsi, partita in coda.
-- **Cambio dell'email** dal profilo: non c'è (vedi §4). Si aggiunge con la schermata del profilo, con conferma sul
-  nuovo indirizzo.
+- **Durable Object dei tavoli in UE** (deciso dal coordinatore il 04/12/2026). Un interruttore per ambiente,
+  `TAVOLI_GIURISDIZIONE` (`services/signal/src/worker.js`): con `eu` i tavoli nuovi si creano con
+  `env.TABLES.jurisdiction('eu')` e lo stato del tavolo (con l'id dell'utente e l'impronta della sessione) resta in UE.
+  **Staging**: `eu` da subito. **Produzione**: si aggiunge **una volta sola, nello stesso rilascio che accende gli
+  account** (una prova di `test/api/config.test.mjs` li tiene insieme). **Sviluppo**: vuoto. Le **stanze** del
+  vecchio progetto restano globali (archivio, nessun dato personale: solo impronte e codici a scadenza).
+  - **In locale non gira**: workerd 1.20261118.1 (wrangler 4.165.0) risponde «Jurisdiction restrictions are not
+    implemented in workerd» già alla chiamata `jurisdiction('eu')` (provato con un Worker di prova). Le prove in Node
+    controllano l'instradamento con namespace finti (`test/table/hosts.test.mjs`); la prova vera è sullo staging
+    (`09-passi-dell-utente.md` §8).
+  - **Al cambio i tavoli aperti finiscono** (nessun codice di passaggio, deciso dal coordinatore): lo stesso codice dà
+    un id diverso con la giurisdizione, quindi chi si ricollega a un tavolo di prima trova «Tavolo non trovato» e si
+    apre un tavolo nuovo. I WebSocket già aperti con l'API di hibernation di solito restano collegati all'oggetto di
+    prima anche dopo la pubblicazione (documentazione di Cloudflare): finisce chi si ricollega.
+  - **Le partite in coda non si perdono**: restano nell'oggetto di prima e il suo **allarme** le scrive, senza che
+    nessuna richiesta passi dal Worker. Provato il 04/12/2026 su `wrangler dev`: partita con un account finita con
+    Postgres spento («partita-da-riprovare»), wrangler fermato e riavviato con lo stesso stato (come una
+    pubblicazione), Postgres riacceso, **nessuna richiesta** al Worker: dopo 60 s (la prima attesa dei tentativi)
+    l'allarme dell'oggetto ha scritto la partita («partita-registrata», esito «scritta»; statistiche e posto
+    dell'utente nel database). Su Cloudflare gli allarmi sono salvati con l'oggetto e partono da soli (documentazione).
+  - **Un telefono con un codice vecchio** che, per caso, finisce in un tavolo nuovo con lo stesso codice (24^5 =
+    quasi 8 milioni di codici) è **uno che entra con il codice**, come chiunque lo conosca: la sua chiave (casuale,
+    128 bit, del telefono) non è di nessuno del tavolo nuovo, quindi niente posto e niente mano di altri. A partita
+    in corso il saluto è rifiutato («La partita è già iniziata») e vede il tavolo come la TV, senza mani; a partita
+    finita o nel salotto entra come persona nuova (il telefono rimanda da solo il saluto con il nome salvato) e si
+    siede alla partita dopo, con le sue carte. Prove: `test/table/table.test.mjs` («chi arriva tardi aspetta…»,
+    «ognuno riceve solo la propria vista; la TV nessuna carta in mano») e le prove di ogni gioco che cercano le carte
+    altrui nelle viste.
+  - **Non verificato**: se la giurisdizione c'è anche nel piano Free (la documentazione non lo dice; in pratica la
+    produzione la riceve con gli account, che chiedono già Workers Paid); quanto rallenta le mosse per chi gioca
+    fuori dall'Europa (non misurato).
 - **Workers Logs** (`observability` acceso in `wrangler.jsonc`): le nostre righe non contengono email, IP, token né
   id degli utenti, ma Cloudflare aggiunge da sé i dati di ogni richiesta (indirizzo della pagina, paese e altri
   dettagli della rete). Da controllare nel pannello quali sono davvero (non verificato) e, se servisse, spegnere i log

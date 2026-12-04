@@ -128,5 +128,13 @@ Poi, insieme:
 - ☐ Una partita con l'account: compare nell'esportazione dei dati.
 - ☐ Cancellazione dell'account; il giorno dopo il backup della notte e una prova di ripristino: l'account non torna.
 - ☐ Telefono Android, iPhone (Safari), TV.
+- ☐ **Tavoli in UE** (lo staging ha `TAVOLI_GIURISDIZIONE=eu`; in locale non si può provare): aprire un tavolo,
+  giocare con un telefono e il computer fino alla fine (le mosse del computer passano dall'allarme), mettere il
+  telefono in pausa un minuto e riprenderlo (torna al suo posto), una partita con l'account (compare
+  nell'esportazione). Poi ripubblicare lo staging con un tavolo aperto: i telefoni restano al tavolo o ci tornano da
+  soli. Se qualcosa non va: togliere la variabile dallo staging e dirlo all'agente.
+- ☐ (Se possibile) una partita da fuori Europa o con una VPN lontana: le mosse non devono sembrare lente.
 
-Solo dopo, e con il via dell'utente, la stessa cosa sulla produzione.
+Solo dopo, e con il via dell'utente, la stessa cosa sulla produzione. **Nello stesso rilascio** che accende gli
+account si aggiunge `TAVOLI_GIURISDIZIONE=eu` (06 §4): i tavoli aperti in quel momento finiscono, quindi va fatto
+quando nessuno sta giocando, oppure dopo aver avvisato chi prova.

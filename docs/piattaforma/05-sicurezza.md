@@ -226,9 +226,9 @@ può alleggerire.
   confermato e cancellato dal Worker; la riga in `deletion_log` è uguale a quella calcolata in Node con la stessa
   chiave). Il ripristino è provato in locale con Postgres 16; non su Neon.
 
-- Trovati rileggendo per D7, da decidere (dettagli in `07-dati-personali.md` §6): i Durable Object dei tavoli (con id
-  dell'utente e impronta della sessione) non sono vincolati all'UE; Workers Logs aggiunge da sé i dati delle richieste
-  (da controllare).
+- Trovati rileggendo per D7 (dettagli in `07-dati-personali.md` §6): Workers Logs aggiunge da sé i dati delle richieste
+  (da controllare nel pannello, passo dell'utente). Durable Object dei tavoli in UE: deciso, con un interruttore per
+  ambiente; **non provato su Cloudflare** (workerd in locale non ha le giurisdizioni), si prova sullo staging.
 
 ## 11. Dipendenze e controlli automatici
 
