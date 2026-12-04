@@ -466,6 +466,15 @@ sotto, nessun pulsante TV in partita né a fine partita.
 - **Non verificato**: gli altri sei giochi sono ancora nell'aspetto di prima (passo 2); nessuna schermata degli altri
   quattro giochi convertiti.
 
+### Quinta unione con `redesign/base` (afab9aa, A2-6 di PL-A) e S27 «Cambia gioco» dalla fine
+
+- `git merge redesign/base` (2e9aaf6): prove nel browser di PL-A sui percorsi di 08 §8 e `hub-tocchi.mjs` nuova. Un
+  conflitto in `tools/e2e/hub-trasmissione.mjs` (file di PL-A): tenuta la sua versione. `npm test` 581 prove, 580
+  verdi, 1 da fare.
+- **S27** (richiesta di PL-A approvata dal coordinatore): nella fine partita «Cambia gioco» manda
+  `data-act="cambia-gioco"` (il foglio dei giochi si apre subito) invece di `salotto`. `hub-tocchi.mjs`: «P2 con la
+  TV, secondo gioco: 3» (08 §8: 3), tutti i percorsi verdi.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

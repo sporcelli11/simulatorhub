@@ -82,7 +82,7 @@ for (const id of Object.keys(SEATS)){
     assert.ok(m.status().over, 'la partita finisce');
     const capo = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 0, 'fine'), UI[id], null);
     assert.match(capo, /<div class="tel-fine-corpo fine">/);
-    assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora"><svg[^]*?<\/svg>Ancora<\/button><button class="btn chiaro" type="button" data-act="salotto"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
+    assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora"><svg[^]*?<\/svg>Ancora<\/button><button class="btn chiaro" type="button" data-act="cambia-gioco"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
     const ospite = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 1, 'fine'), UI[id], null);
     assert.match(ospite, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/);
     assert.match(ospite, /class="tel-fine-nota"><svg[^]*?<\/svg><span>Decide Anna<\/span>/, 'chi decide: la corona e il nome del capotavola');
@@ -294,6 +294,6 @@ test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «n
 });
 
 test('piede della fine: capotavola e ospite', () => {
-  assert.match(finePiede({ me: { capo: true } }), /data-act="ancora".*data-act="salotto"/);
+  assert.match(finePiede({ me: { capo: true } }), /data-act="ancora".*data-act="cambia-gioco"/);
   assert.match(finePiede({ me: { capo: false } }), /data-act="regole".*data-act="esci"/);
 });
