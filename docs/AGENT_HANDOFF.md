@@ -231,3 +231,19 @@ Burraco compreso.
   carte per riga) perché sul telefono il tavolo spariva. Nuova prova `tools/e2e/hub-trasmissione.mjs` (in `e2e:hub`):
   Presentation API finta, «In onda», pagina ricevente senza comandi, mano mai sulla TV, ripiego sulla duplicazione.
   Prove: `npm test` 417 verdi; `e2e:hub` e `e2e:giochi` superati. **Non verificato**: tutto ciò che è L2 e oltre.
+
+### 04/12/2026 · redesign di Tavolata (in corso)
+
+Richiesta dell'utente: benchmark dei 10 principali siti di giochi di carte con partite vere, regole e configurazioni
+più diffuse, carte napoletane tradizionali (riferimento: il mazzo napoletano completo su Wikimedia, disegnato da zero
+senza ricalchi), squadra di agenti (ricerca, UX della partita, architettura e onboarding, technical UI artist,
+supervisore), Classici prima del Natale, identità visiva, schede dei giochi, configurazione guidata, onboarding, poi
+implementazione e verifica. Documenti della squadra in `docs/gaming-hub/redesign/`; schermate dei siti altrui solo
+fuori dal repository (il repository è pubblico).
+
+- Passo 1 (`b55bb4a`): hub diviso in moduli per area (`menu.js`, `salotto.js`, `partita.js`, `tv.js`, `cast.js`,
+  `icons.js`, `store.js`; `hub.css` → `base`, `cards`, `menu`, `salotto`, `partita`, `tv`, `trasmissione`), stesso
+  comportamento. `npm test` verde, `e2e:hub` e `e2e:giochi` 11/11.
+- Passo 2: `redesign/02-benchmark-regole.md` (regole e configurazioni degli 11 giochi contro piattaforme e fonti):
+  nessun errore di regola; P0 = Burraco con il semipulito di base (codice FIBur 2019); P1 in elenco. Nessun codice
+  cambiato.
