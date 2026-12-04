@@ -3,6 +3,7 @@
 // autorevole: qui si disegna e si propone.
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/atkinson-hyperlegible-next';
+import './cards.css';
 import qrcode from 'qrcode-generator';
 import { CATALOG, gameInfo } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
