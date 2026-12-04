@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gesti · gioco finto</title>
+  <link rel="stylesheet" href="../../../apps/hub/src/hub.css">
+  <style>
+    /* solo per la prova: una mano lunga che scorre (10 carte) e un tavolo con due carte da prendere */
+    .tel-mano .mano.finto-mano { overflow-x: auto; justify-content: flex-start; padding: 24px 4px 4px; }
+    .finto-tavolo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; min-height: 100%; padding: 16px; border-radius: 24px; }
+    .finto-tavolo .carta { --cw: 76px; }
+    .tel-tavolo { flex: 1; overflow: auto; padding: 12px; }
+    .finto-conta { text-align: center; margin: 0; color: var(--avorio); }
+  </style>
+</head>
+<body data-pagina="telefono">
+  <div id="app"></div>
+  <script type="module" src="./finto.js"></script>
+</body>
+</html>
