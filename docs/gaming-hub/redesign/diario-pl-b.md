@@ -689,6 +689,61 @@ prima carta. Non ho cambiato `.mano` in `partita.css`: farla scorrere taglierebb
 
 Non verificato: telefoni e TV veri, gesti con il dito vero su una mano che scorre; iPhone: DA VERIFICARE SU IPHONE.
 
+### G3 · gesti sulle carte (10 §4): B-8 di nuovo verde, Sette e mezzo, Cucù, Mercante, unione di G2
+
+Prima i rossi di B-8 trovati dal coordinatore su `redesign/base` c512608 (832 verdi, 6 rossi, tutti B-8), poi i giochi
+di G3 assegnati a PL-B (Scala 40 è passata a PL-A). Un commit per gioco o per coppia:
+
+- **bb327b9, B-8 nel Burraco e nel Mercante**: i ritocchi dell'impaginazione avevano ristretto due misure. Il centro
+  del tavolo del telefono del Burraco (tallone, pozzetti, scarti) torna a 56 px (era 44): sono anche le sorgenti da cui
+  si trascina; le figure dei premi del Mercante tornano a 40 px (erano 30). Soglie di `hub-partita` non toccate.
+- **4a7cbca, B-8 in Scopa e Scopone**: con poca altezza le carte in tavola scendevano a 34-47 px (Scopa 360×640 con
+  quattro carte: 47). Ora il minimo è 56 px: oltre, le carte vanno a capo e il tavolo del telefono scorre in verticale.
+  `hub-partita` completo su scopa e scopone: 226 verdi, 0 rossi.
+- **cba9cf9, Sette e mezzo e Cucù**: niente pulsanti «Carta», «Tengo», «Scambio con …», «Dal mazzo». Sette e mezzo:
+  nel tuo turno il mazzo (due dorsi, `data-trascina="mazzo"`) sta accanto alle tue carte e si trascina sulle carte
+  (`mano`) o si tocca; restano «Sto», i gettoni, «Chiudi». Cucù: la tua carta si trascina sul posto del vicino
+  (`posto:N`) o si tocca (si alza e il vicino si accende; il secondo tocco la tiene); il mazziere ha il mazzo accanto
+  alla carta. Corretto anche il tavolo del telefono del Cucù da 5 giocatori (righe schiacciate).
+- **b754f77, Mercante in rete**: durante l'estrazione sopra le tue carte c'è il banco (`banco`, tratteggiato se
+  vuoto). Vendere: la carta sul banco (o toccata), poi il prezzo tra i gettoni. Le carte in vendita stanno sul banco
+  con il cartellino (`data-trascina`) e si riportano sulle tue carte (`mano`) o si toccano. Niente «Togli dalla
+  vendita»; restano gettoni, asta, lotti, prezzi e «Compra».
+- **976bb04, unione di `redesign/base` 0a72db8** (G2 di PL-A): tenute tutte le prove di G2 (Rubamazzo in 2, 3 e 4 e
+  «prende tutte le uguali», gruppi `g:<i>`, mosse rare preferite, LARGO=360, foto a metà gesto) e quelle di G3; tolta
+  l'attesa prima di un pulsante dopo una lasciata.
+- **c7571a9, il dito si ferma prima di alzarsi** (`tools/e2e/hub-gesti-giochi.mjs`): dopo l'unione il Mercante
+  trascinando restava rosso: posata la carta sul banco, il tocco sul prezzo non diventava un clic. Con `DEBUG=1`
+  (ora stampa anche l'ora, `contextmenu`, i bersagli staccati e i disegni che tolgono pulsanti o carte):
+  `pointerdown` e `pointerup` sul pulsante, **nessun `click`**, nessun disegno in mezzo, pulsante ancora nella pagina.
+  Non è la guardia di `gesti.js` (l'ascoltatore della prova è registrato prima e il clic non c'è proprio) e non è il
+  tempo prima del tocco: con 150 ms 2 corse su 2 rosse, con 350 ms 3 su 3, in tutto 8 corse su 8. Conta come si alza
+  il dito: la prova lo alzava 60 ms dopo l'ultimo movimento, a ~2500 px/s (nella corsa con `DEBUG=1` la prima vendita
+  passava: la foto a metà gesto, fatta solo la prima volta, teneva fermo il dito più a lungo). Fermo 300 ms: 3 corse su 3 verdi; fermo 150 ms e tocco subito, senza
+  attese: 3 su 3 verdi (36 vendite trascinate). Sembra l'inerzia dello scorrimento di Chromium che il tocco seguente
+  ferma senza clic (comportamento noto di Android con lo scorrimento a inerzia; non dimostrato). `FERMO_DITO=60` rifà
+  il caso. **Su un telefono vero non è verificato**: se un dito che lascia la carta «in corsa» rende morto il tocco
+  dopo, la correzione va in `gesti.js` (richiesta 9 a PL-A).
+- **Verifiche sull'unione** (976bb04 + c7571a9, build della 976bb04): `npm test` 607 (606 verdi, 1 da fare);
+  `hub-gesti-giochi.mjs` sugli 8 giochi con i gesti, trascinando e toccando, tutti verdi (Briscola 20 + 20 mosse, 6
+  lanci; Tressette 20 + 30, 6 segnali; Rubamazzo 12 + 12, 4 mazzetti rubati; Scopa 60 + 96, 1 + 1 gruppo; Scopone 50 +
+  40; Sette e mezzo 10 + 12; Cucù 7 + 5; Mercante 5 + 13, 12 vendite trascinate con il prezzo toccato dopo). Il rosso
+  del Tressette trascinando nella corsa di prima («non arriva gioca B4») non si è ripetuto: da solo verde (40 mosse,
+  11 lanci), e verde nella corsa di tutti. `hub-partita.mjs` completo: **839 verdi, 1 rosso**, P nel Mercante.
+- **7f1ec4b, Mercante: il banco in vista, il gettone al posto di «In vendita»**: il rosso di P era mio (b754f77): la
+  scritta «In vendita» del banco portava il telefono a 14 parole con «Asta finita», «Tocca a te», «Compra» ed
+  «Estrai»; ora il banco ha l'icona del gettone (`aria-label` «In vendita»): 12. Guardando la foto a metà gesto un
+  secondo difetto: con la mano scorsa fino all'ultima carta il banco, che stava dentro le carte che scorrono, spariva
+  sotto il tavolo, e la prova lasciava la carta sopra la scena dell'estrazione (sul rettangolo del banco, tagliato). Un
+  dito vero non avrebbe saputo dove andare. Ora il banco sta fuori dallo scorrimento, sopra le carte; scelta la carta,
+  al suo posto i prezzi, anche loro sempre in vista. Il cartellino del prezzo sul banco sta a cavallo del bordo della
+  carta: a 360×640 sotto il banco si vedono ancora 45 px delle tue carte (prima 25). La prova lascia solo dove il
+  punto d'arrivo si vede (`elementFromPoint`), se no è rossa. Verifiche: `npm test` 608 (607 verdi, 1 da fare);
+  `hub-partita` su mercante-in-rete, tutte le lettere: 160 verdi, 0 rossi (P: 12 parole); `hub-gesti-giochi`
+  Mercante trascinando e toccando verde, a 360 trascinando verde. Resta stretto (non corretto): a 360×640, durante
+  l'estrazione con quattro carte sul banco, delle tue carte si vede una fascia di 45 px che scorre; i posti di Bruno e
+  Carla nel tavolo del telefono hanno i conti tagliati (già prima di G3).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -740,6 +795,22 @@ Non verificato: telefoni e TV veri, gesti con il dito vero su una mano che scorr
    `cambia-gioco` (beca516, S27). Alla riga 176 la prova regge già le due forme, alla 199 no. Proposta: «Cambia
    gioco» → un gioco nel foglio → `.salotto`, poi «Esci». Con questa riga la prova passa tutta (provato su una copia,
    P3 · 5).
+7. **PL-C, G3**: `test/games/cucu.test.mjs` righe 277-280 (la carta al posto dei pulsanti «Tengo» e «Scambio»,
+   cba9cf9).
+8. **PL-A, file di G2 toccati da PL-B in G3**: `test/hub/gesti-giochi.test.mjs` (prove di Sette e mezzo, Cucù,
+   Mercante; i giochi di G3 nella prova «hanno i gesti») e `tools/e2e/hub-gesti-giochi.mjs` (gesto, pulsante, sorgenti
+   `data-trascina`, passi `{ carta }` `{ drop }` `{ act }`, stato contato prima della mossa, altri giocatori fermi nel
+   Mercante, il dito fermo 150 ms prima di alzarsi, `DEBUG=1` più ricco).
+9. **PL-A, il tocco dopo una lasciata «in corsa»** (c7571a9): in Chromium un trascinamento che finisce con il dito
+   ancora veloce rende morto il tocco seguente (niente `click`). Se succede anche sui telefoni veri, una possibile
+   correzione in `gesti.js`: durante un trascinamento `preventDefault()` sui `touchmove` (ascoltatore non passivo),
+   così il browser non avvia lo scorrimento e la sua inerzia. Da provare prima su un telefono Android.
+10. **PL-A, `forseAiuto`**: la mano disegnata parte solo dalle carte `data-play`; nei giochi dove la prima mossa è da
+    una sorgente `data-trascina` (Burraco, Sette e mezzo: il mazzo) potrebbe guardare anche quelle.
+11. **PL-A, punti d'arrivo tagliati** (7f1ec4b): `gesti.js` prende il rettangolo intero di un punto d'arrivo
+    (`getBoundingClientRect`), anche quando una parte che scorre lo nasconde: il banco del Mercante scorso via
+    prendeva la carta lasciata sopra il tavolo. Proposta: in `parti()` tagliare ogni rettangolo con quelli dei
+    contenitori che scorrono (e con lo schermo), e non accendere un punto che non si vede.
 
 ## Criteri di accettazione (§9.3)
 

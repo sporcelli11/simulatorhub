@@ -102,10 +102,29 @@
 .tel-tavolo .sm-chi { flex-direction: column; gap: 4px; }
 .tel-tavolo .sm-nome { white-space: normal; text-align: center; line-height: 1.1; }
 
-/* ---- telefono: la propria mano ---- */
-.sm-mie { display: flex; justify-content: center; align-items: flex-start; gap: var(--spazio-1); margin-bottom: var(--spazio-1); }
+/* ---- telefono: la propria mano ----
+   Le tue carte (.sm-mie, punto d'arrivo «mano» dei gesti) e, nel tuo turno, il mazzo alla loro destra: lo si trascina
+   sulle carte o lo si tocca (10 §4). Le carte stanno in una riga: dalla terza in poi si sovrappongono quanto serve per
+   lasciare posto al mazzo (al massimo per l'80%: resta la striscia con l'indice); la coperta resta intera. Se non
+   bastasse (7 carte o più) il mazzo va sotto. Il margine attorno lascia vedere l'anello acceso (lo scorrimento della
+   mano lo taglierebbe). */
+.sm-gioco { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--spazio-1) var(--spazio-2); padding: 10px 10px 0; margin-bottom: var(--spazio-1); }
+.sm-mie { --sm-cop: max(64px, min(26vw, 104px, 15vh)); --sm-k: 1; --sm-posto: calc(100vw - 2 * var(--margine-pagina) - 20px);
+  flex: 0 1 auto; display: flex; justify-content: center; align-items: flex-start; gap: var(--spazio-1); border-radius: var(--r-2); }
+.sm-con-mazzo .sm-mie { --sm-posto: calc(100vw - 2 * var(--margine-pagina) - 20px - var(--spazio-2) - max(52px, min(15vw, 64px, 9vh)) - 8px); }
+.sm-mie.sm-n4 { --sm-k: 2; } .sm-mie.sm-n5 { --sm-k: 3; } .sm-mie.sm-n6 { --sm-k: 4; } .sm-mie.sm-n7 { --sm-k: 5; } .sm-mie.sm-n8 { --sm-k: 6; }
 .sm-mia { --cw: max(56px, min(18vw, 76px, 11vh)); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.sm-mia.sm-coperta { --cw: max(64px, min(26vw, 104px, 15vh)); }
+.sm-mia + .sm-mia + .sm-mia { margin-left: max(calc(var(--cw) * -.8), min(0px, calc((var(--sm-posto) - var(--sm-cop) - var(--cw) - var(--spazio-1)) / var(--sm-k) - var(--cw) - var(--spazio-1)))); }
+.sm-mia.sm-coperta { --cw: var(--sm-cop); }
+/* l'anello del punto d'arrivo un po' più stretto del solito (gesti.css), dentro il margine di .sm-gioco */
+.sm-mie.acceso { outline-offset: 2px; }
+.sm-mie.acceso.sotto { outline-offset: 4px; }
+/* il mazzo: due dorsi in pila, un pulsante senza scritte */
+.sm-mazzo { --cw: max(52px, min(15vw, 64px, 9vh)); position: relative; flex: none; margin: 4px 0 0 4px; padding: 0; border: 0; background: none; line-height: 0;
+  border-radius: calc(var(--cw) * .1); cursor: pointer; }
+.sm-mazzo .carta { box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.sm-mazzo .carta + .carta { position: absolute; left: -4px; top: -4px; }
+.sm-mazzo:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
 .sm-mia.sm-coperta .carta { outline: 4px solid var(--oro-400); outline-offset: 2px; }
 .sm-mia span { font: var(--peso-forte) var(--fs-2)/1.15 var(--font-testi); color: var(--attenzione-testo); text-align: center; }
 .sm-totale { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); }
