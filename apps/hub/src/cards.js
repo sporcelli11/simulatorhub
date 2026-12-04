@@ -56,8 +56,28 @@ const PIPS = {
   4: [[26, 20], [74, 20], [26, 80], [74, 80]], 5: [[26, 18], [74, 18], [50, 50], [26, 82], [74, 82]],
   6: [[26, 14], [74, 14], [26, 50], [74, 50], [26, 86], [74, 86]],
   7: [[26, 14], [74, 14], [50, 32], [26, 50], [74, 50], [26, 86], [74, 86]],
+  8: [[26, 12], [74, 12], [50, 31], [26, 50], [74, 50], [50, 69], [26, 88], [74, 88]],
+  9: [[26, 11], [74, 11], [26, 37], [74, 37], [50, 50], [26, 63], [74, 63], [26, 89], [74, 89]],
+  10: [[26, 11], [74, 11], [50, 25], [26, 39], [74, 39], [26, 61], [74, 61], [50, 75], [26, 89], [74, 89]],
 };
 const pips = (s, r, d) => `<span class="semi n${r}">${PIPS[r].map(([x, y]) => `<span class="pip" style="left:${x}%;top:${y}%">${seme(s, '', d)}</span>`).join('')}</span>`;
+
+// Mazzo francese da 52 + jolly (burraco, scala 40, ramino): semi del motore H cuori, Q quadri, F fiori, P picche.
+// Si disegna sempre alla francese, qualunque mazzo italiano abbia scelto chi gioca. Simboli: quelli di «francese».
+const FR52 = { H: 'C', Q: 'D', F: 'B', P: 'S' };
+const FR52_FIG = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+function card52(id, code, { extra, attrs, tag }){
+  if (code[0] === 'J'){
+    return `<${tag} class="carta m-francese jolly ${extra}" data-card="${id}" aria-label="jolly" ${attrs}>
+      <span class="carta-angolo">★</span><span class="carta-angolo sotto">★</span><span class="lettera jolly-scritta">★<small>JOLLY</small></span></${tag}>`;
+  }
+  const s = FR52[code[0]], r = rankOf(code), red = s === 'C' || s === 'D';
+  const corner = FR52_FIG[r] || r;
+  const idx = `${corner}${seme(s, 'piccolo', 'francese')}`;
+  const body = r > 10 ? `<span class="lettera">${corner}${seme(s, '', 'francese')}</span>` : pips(s, r, 'francese');
+  return `<${tag} class="carta m-francese ${red ? 'rosso' : ''} ${r > 10 ? 'figura' : ''} ${extra}" data-card="${id}" aria-label="${cardName(code)}" ${attrs}>
+    <span class="carta-angolo">${idx}</span><span class="carta-angolo sotto">${idx}</span>${body}</${tag}>`;
+}
 
 // Le tre figure del mazzo «napoletano»: disegni nostri, fatti di forme semplici, con il seme in mano.
 const INK = '#2A1F14', PELLE = '#F2C9A0', ORO = '#E3A51C';
@@ -79,11 +99,14 @@ function figura(s, r){
 }
 
 /** Carta scoperta. extra: classi in più; attrs: attributi in più (es. data-…); deck: mazzo diverso da quello scelto (anteprime). */
-export function cardHTML(card, { extra = '', attrs = '', tag = 'div', deck: d = deck } = {}){
+export function cardHTML(id, { extra = '', attrs = '', tag = 'div', deck: d = deck } = {}){
+  // con due mazzi la stessa carta può esserci due volte: l'identità è 'H13#2', il disegno è quello di 'H13'
+  const card = String(id).split('#')[0];
+  if (FR52[card[0]] || card[0] === 'J') return card52(id, card, { extra, attrs, tag });
   const s = suitOf(card), r = rankOf(card);
   const fig = FIGURE[r];
   const name = d === 'francese' ? cardName(card).replace(/ di .*/, ` di ${FR_NAME[s]}`) : cardName(card);
-  const open = `<${tag} class="carta m-${d} seme-${s} ${fig ? 'figura' : ''} ${extra}" data-card="${card}" aria-label="${name}" ${attrs}>`;
+  const open = `<${tag} class="carta m-${d} seme-${s} ${fig ? 'figura' : ''} ${extra}" data-card="${id}" aria-label="${name}" ${attrs}>`;
   if (d === 'moderno'){
     const corner = fig ? fig[0] : (r === 1 ? 'A' : r);
     return `${open}<span class="carta-angolo">${corner}${seme(s, 'piccolo', d)}</span>${seme(s, 'grande', d)}${fig ? `<span class="carta-figura">${fig[1]}</span>` : ''}</${tag}>`;
