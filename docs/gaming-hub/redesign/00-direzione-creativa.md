@@ -301,6 +301,10 @@ Ordine nei Classici, da 04 §4.2: Briscola, Scopa, Burraco, Scala 40, Tressette,
 
 ## 5. Architettura e percorsi approvati
 
+> **Aggiornato il 04/12/2026 (decisione G8 dell'utente):** il modo si sceglie prima del gioco e in partita non c'è
+> il pulsante TV. Mappa, rotte, percorsi e il §5.4 sul pulsante TV sono sostituiti da
+> `08-storie-e-percorso.md` §3, §8 e §5 (S10, S20, S21). Il resto di questa sezione vale dove 08 non dice altro.
+
 ### 5.1 Mappa
 
 Approvo la mappa di 04 §2.2 con le correzioni di §3. In sintesi:

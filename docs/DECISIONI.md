@@ -87,3 +87,17 @@ Mostrate in forma visiva (pagina privata «Decisioni per Tavolata», con scherma
   temporanea, solo per il redesign, alla regola «push e diario a ogni passo».
 - **D'ora in poi le decisioni si mostrano sempre in forma visiva** (regola in `CLAUDE.md`).
 
+
+## G8 · 04/12/2026 · Il modo si sceglie prima del gioco; in partita niente pulsante TV (decisione dell'utente)
+
+«Secondo me il "come giocate" deve essere scelto prima e non dopo. Quindi una volta che scelgo il come, una volta
+iniziato il match, non ha senso vedere il tasto TV. […] Evitiamo ridondanze, miglioriamo le animazioni e gli effetti
+visivi, sempre minimal.»
+
+- L'Inizio chiede **«Come giocate?»** (Con la TV · Ognuno dal suo telefono · Da solo contro il computer) **prima** del
+  gioco; chi ha un codice entra direttamente.
+- **Il tavolo è la serata**: modo, TV e persone restano; tra un gioco e l'altro si cambia solo il gioco.
+- **In partita nessun pulsante TV.** Sostituisce la riga di G6 «pulsante nel salotto e durante la partita» e 00 §5.4:
+  la TV si collega una volta, nel tavolo; se si scollega, una striscia «Ricollega» solo per il capotavola.
+- Storie utente, mappa delle storie, percorsi, ridondanze e movimento: `docs/gaming-hub/redesign/08-storie-e-percorso.md`
+  (vale sopra 00 §5 e 04 dove dicono altro). Mostrato all'utente in forma visiva nella pagina privata «Percorso nuovo».
