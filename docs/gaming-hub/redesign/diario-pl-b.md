@@ -183,6 +183,36 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
 - **Visto e lasciato ai passi dopo**: indici delle carte della TV sotto i 26 px nel Sette e mezzo (25 px su carte di
   147) e nel Tressette (pila delle prese, 10 px su carte di 59): B8.
 
+### Unione con `redesign/base` (PL-C) e `view.vincolo`
+
+- **Unione**: `git merge redesign/base` a albero pulito (richiesta del coordinatore), nessun conflitto: PL-C non aveva
+  toccato i file cambiati da PL-B (anche `test/games/rubamazzo.test.mjs` e `mercante-in-rete.test.mjs` si uniscono da
+  soli). `npm test` dopo l'unione: 513 prove, 512 verdi e 1 da fare (quella di PL-C).
+- **File** (dopo l'unione): `games/tressette/ui.js`, `games/scala-40/ui.js`, `games/scala-40/style.css`,
+  `games/burraco/ui.js`, `test/hub/partita.test.mjs` (+3 prove), `tools/e2e/hub-partita.mjs` (B-2 più sicura).
+- **Che cosa** (richiesta 6 di PL-C): le frasi «perché è fermo» le scrivono le regole, l'interfaccia le mostra:
+  - Tressette: «Tocca a te · Devi rispondere a spade.» viene da `view.vincolo`; tolto il calcolo del seme nell'`ui.js`.
+    Resta l'informazione «Non hai coppe: gioca la carta che vuoi» (non dice che cosa è fermo);
+  - Scala 40: in pesca la riga piccola sotto «Tocca a te: pesca una carta» è `view.vincolo` (tolte le tre frasi dello
+    scarto); nel gioco, senza carte scelte, «Tocca a te · Prima devi aprire con 40 punti.» o «… Devi usare subito la
+    carta presa dal pozzo: calala o attaccala.» (tolto il calcolo di `must` con i giochi preparati); la carta da usare
+    subito ha un bordo (`.s4-presa`, da `view.must`), perché la frase non dice più quale carta è. Una carta scelta che
+    non ha mosse: `perche()` (il vincolo, o «Questa carta ora non si può giocare.»);
+  - Burraco: senza carte scelte «Tocca a te: cala, attacca o scarta» con il vincolo sotto, piccolo; una carta scelta
+    che non si scarta: `perche()`; un gioco giusto che non si può calare: il vincolo (o «Queste carte ora non si possono
+    calare.»). Tolte le frasi calcolate nell'`ui.js` (carta appena raccolta, matta, burraco, «tienine almeno due»).
+  - Restano dell'interfaccia le frasi sulla scelta del momento: «Un gioco ha almeno tre carte.», «Queste carte non
+    formano un gioco valido.», «Per calare servono almeno tre carte.».
+- **Limite** (scritto anche nelle richieste): `view.vincolo` è **una** frase per turno. Nel Burraco, se nello stesso
+  turno sono fermi sia la carta raccolta dagli scarti sia una calata per le regole di chiusura, il tocco sulla carta
+  raccolta mostra la frase della chiusura (prima nell'ordine di PL-C). Caso raro; prima l'`ui.js` lo distingueva da sé.
+- **Verifiche**: `npm test` 516 prove, 515 verdi, 1 da fare (+3: in Tressette, Scala 40 e Burraco, partite a caso fino
+  alla fine; ogni volta che un posto ha `view.vincolo`, ha mosse e la frase è nel momento: 42, 674 e 36 volte; nel
+  Tressette il tocco su una carta ferma la alza e il momento ripete il vincolo). Browser: `hub-partita.mjs B-3` verde
+  (carta ferma del Tressette); `B-2` rossa una volta dopo l'unione (la mano del Burraco finita prima che la situazione
+  arrivasse: mescolata a caso), poi verde due volte; ora gli altri giocatori con 4 carte o meno non calano.
+- **Non verificato**: le frasi di Scala 40 e Burraco nel browser (solo nelle prove in node).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -193,7 +223,15 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
 
 ## Richieste agli altri pacchetti
 
-(in fondo, aggiornate a ogni passo)
+1. **PL-C, prove dei giochi cambiate da PL-B** (righe di prove che PL-B non dovrebbe toccare, cambiate perché il
+   contratto §6.3 lo chiede; da rivedere all'unione):
+   - `test/games/rubamazzo.test.mjs:258`: il tocco su una carta ferma ora dà `{ sel: 'C3' }` (la carta si alza) e
+     nessuna mossa al secondo tocco (B5);
+   - `test/games/mercante-in-rete.test.mjs:514`: chi non siede vede il momento comune
+     (`<p class="momento" aria-live="polite">…`) al posto di `.mano-avviso` (B6).
+2. **PL-C, `view.vincolo` per carta** (facoltativo, P2): una frase per turno basta quasi sempre; nel Burraco, quando
+   nello stesso turno sono ferme la carta raccolta e una calata per la chiusura, il tocco sulla carta raccolta mostra
+   la frase della chiusura. Se serve, una mappa `view.vincoli[carta]` per le carte ferme da sole.
 
 ## Criteri di accettazione (§9.3)
 

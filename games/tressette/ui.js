@@ -164,7 +164,7 @@ export default {
     else if (picked && !picked.length) hint = perche(st);
     else if (picked && sigs.length) hint = conferma() === 'due' ? 'Tocca di nuovo la carta, o scegli un segnale' : 'Scegli un segnale, o gioca e basta';
     else if (picked) hint = 'Tocca di nuovo la carta per giocarla';
-    else if (lead && can.size < hand.length) hint = `Tocca a te <small>Devi rispondere a ${IT_SUIT_NAMES[suitOf(lead)]}</small>`;
+    else if (v.vincolo) hint = `Tocca a te <small>${esc(v.vincolo)}</small>`;
     else if (lead && !hand.some((c) => suitOf(c) === suitOf(lead))) hint = `Tocca a te <small>Non hai ${IT_SUIT_NAMES[suitOf(lead)]}: gioca la carta che vuoi</small>`;
     else hint = tuoTurno(lead ? undefined : 'esci con una carta');
 

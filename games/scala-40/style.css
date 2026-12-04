@@ -80,6 +80,8 @@
 .s4-mano { --cw: max(56px, min(16.5vw, 72px, 11vh)); display: flex; flex-wrap: wrap; justify-content: center;
   padding: calc(var(--cw) * .3) 0 calc(var(--cw) * .62) calc(var(--cw) * .25); }
 .s4-mano .carta { margin: 0 0 calc(var(--cw) * -.62) calc(var(--cw) * -.25); cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+/* la carta presa dal pozzo che si deve usare subito (view.must): la frase è nel momento (view.vincolo) */
+.s4-mano .carta.s4-presa { box-shadow: 0 0 0 3px var(--azzurro-300), 0 2px 0 rgba(0, 0, 0, .25); }
 .barra-azioni .s4-btn-gioco { font-size: var(--fs-2); }
 .s4-mini { display: inline-block; font: 800 1em var(--titoli); background: var(--carta); color: var(--inchiostro); border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
 .s4-btn-carta .carta.mini-faccia { --cw: 40px; margin: 0 0 0 8px; }

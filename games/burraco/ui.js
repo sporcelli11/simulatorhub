@@ -10,7 +10,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"  (non dipendono dalla scelta)
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche } from '../../apps/hub/src/frasi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS } from './rules.js';
@@ -215,15 +215,14 @@ export default {
     } else {
       go = true;
       const only = cards.length === 1 ? cards[0] : null;
-      if (!cards.length) hint = 'Tocca a te: cala, attacca o scarta';
+      if (!cards.length) hint = `Tocca a te: cala, attacca o scarta${v.vincolo ? `<small>${esc(v.vincolo)}</small>` : ''}`;
       else if (ch.cala && ch.attacca.length) hint = 'Puoi calarle o attaccarle a un tuo gioco';
       else if (ch.cala) hint = 'Puoi calare queste carte';
       else if (ch.attacca.length) hint = ch.attacca.length === 1 ? 'Puoi attaccarle al gioco evidenziato' : 'Puoi attaccarle: scegli a quale gioco';
       else if (ch.scarta) hint = hand.length === 1 ? (taken ? 'Scartala e chiudi la mano!' : 'Scartala e prendi il pozzetto') : 'Scarta questa carta per finire il turno';
-      else if (only && only === v.blocked) hint = 'Questa carta l’hai appena presa dagli scarti: non puoi scartarla subito.';
-      else if (only && hand.length === 1 && isWild(only)) hint = 'Non si chiude scartando una matta.';
-      else if (only && hand.length === 1) hint = 'Per chiudere serve almeno un burraco.';
-      else if (meldInfo(cards)) hint = 'Ti resterebbe una carta che non puoi scartare: tienine almeno due.';
+      // perché una carta o un gioco è fermo (chiusura, carta presa dagli scarti) lo dicono le regole: view.vincolo
+      else if (only) hint = perche(st);
+      else if (meldInfo(cards)) hint = v.vincolo ? esc(v.vincolo) : 'Queste carte ora non si possono calare.';
       else if (cards.length < 3 && !ch.attacca.length) hint = 'Per calare servono almeno tre carte.';
       else hint = 'Queste carte non formano un gioco valido.';
       // un solo gioco possibile: «Attacca» (il gioco è evidenziato sul tavolo); più giochi: un pulsante per gioco, con le

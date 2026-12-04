@@ -257,6 +257,12 @@ async function provaBurraco(){
       if (by('pesca').length) return by('pesca')[0];
       return by('scarta').length ? pick(by('scarta')) : null;
     }
+    // con poche carte gli altri non calano: chi chiude finisce la mano prima che la situazione arrivi (la prova del
+    // 04/12 dopo l'unione con PL-C è stata rossa una volta così: mano finita con 12 carte e 7 giochi)
+    if ((st.view.hand || []).length <= 4){
+      if (by('pesca').length) return by('pesca')[0];
+      if (by('scarta').length) return pick(by('scarta'));
+    }
     if (by('raccogli').length && rnd() < .5) return by('raccogli')[0];
     const cala = by('cala').concat(by('attacca'));
     if (cala.length && rnd() < .85) return pick(cala);

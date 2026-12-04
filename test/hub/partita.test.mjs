@@ -9,6 +9,7 @@ const { phoneGameHTML, finePiede } = await import('../../apps/hub/src/partita.js
 const { tvScreen } = await import('../../apps/hub/src/tv.js');
 const UI = {};
 for (const id of Object.keys(GAMES)) UI[id] = (await import(`../../games/${id}/ui.js`)).default;
+const UI_ESC = await import('../../apps/hub/src/cards.js');
 
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 const SEATS = { briscola: 2, scopa: 2, scopone: 4, rubamazzo: 2, tressette: 2, 'sette-e-mezzo': 3, cucu: 3, 'mercante-in-rete': 3, 'scala-40': 2, burraco: 4, tombola: 2 };
@@ -103,6 +104,36 @@ for (const id of Object.keys(SEATS)){
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
     assert.match(fin, /class="tv-fine"/);
     assert.match(fin, /Il capotavola può ridare le carte dal telefono\./);
+  });
+}
+
+// view.vincolo (PL-C, C8): perché qualcosa è fermo lo scrivono le regole; il momento lo mostra senza riscriverlo.
+for (const id of ['tressette', 'scala-40', 'burraco']){
+  test(`${id}: il momento mostra view.vincolo a chi è di turno, e solo a lui`, () => {
+    const { esc } = UI_ESC;
+    let visti = 0;
+    play(id, { max: 4000, until: (mm) => {
+      for (let seat = 0; seat < SEATS[id]; seat++){
+        const st = stateFor(id, mm, seat, 'partita');
+        const v = st.view.vincolo;
+        if (!v) continue;
+        assert.ok(st.legal.length > 0, 'il vincolo c\'è solo nel proprio turno');
+        const h = UI[id].hand(st, null);
+        // Tressette: «Prima accusa, poi gioca» viene prima (le accuse si fanno giocando la prima carta)
+        if (id === 'tressette' && st.legal.some((a) => a.type === 'accusa')) continue;
+        assert.ok(h.includes(esc(v)), `${seat}: «${v}» nel momento`);
+        visti++;
+        if (id === 'tressette'){
+          // il tocco su una carta ferma la alza e il momento ripete il vincolo
+          const ferma = st.view.hand.find((c) => !st.legal.some((a) => a.card === c));
+          assert.ok(ferma, 'con il vincolo c\'è almeno una carta ferma');
+          assert.deepEqual(UI[id].tap(st, ferma, null), { sel: ferma });
+          assert.ok(UI[id].hand(st, ferma).includes(esc(v)));
+        }
+      }
+      return false;
+    } });
+    assert.ok(visti > 0, 'almeno un vincolo visto in partita');
   });
 }
 

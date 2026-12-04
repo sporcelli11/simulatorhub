@@ -10,7 +10,7 @@
 //   attacca|<id>|<gioco>|<come> · sostituisci|<id>|<gioco> · scarta|<id>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche } from '../../apps/hub/src/frasi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { face, faceOfAs, isJolly, meldPoints, UNA_MANO } from './rules.js';
@@ -162,7 +162,7 @@ export default {
     const pool = myPool(v);
     const ids = turn ? parseSel(sel).filter((id) => pool.includes(id)) : [];
     const cardsRow = `<div class="s4-mano">${pool.map((id) => (turn
-      ? cardHTML(id, { tag: 'button', extra: ids.includes(id) ? 'scelta' : '', attrs: `type="button" data-play="${id}" aria-pressed="${ids.includes(id)}"` })
+      ? cardHTML(id, { tag: 'button', extra: [ids.includes(id) ? 'scelta' : '', id === v.must ? 's4-presa' : ''].filter(Boolean).join(' '), attrs: `type="button" data-play="${id}" aria-pressed="${ids.includes(id)}"` })
       : cardHTML(id))).join('')}</div>`;
     let hint = '', btns = [], extra = '', go = false;
 
@@ -180,11 +180,10 @@ export default {
       const poz = legal.find((a) => a.type === 'pesca' && a.da === 'pozzo');
       btns = [legal.some((a) => a.da === 'tallone') ? '<button class="btn" type="button" data-act="tallone">Pesca dal tallone</button>' : '',
         poz ? `<button class="btn chiaro s4-btn-carta" type="button" data-act="pozzo">Prendi ${v.pozzo ? cardHTML(v.pozzo, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=') : ''}</button>` : ''];
-      if (!poz && v.pozzo) hint += `<small>${v.opened[seat] ? 'Lo scarto si prende solo se lo usi subito in un gioco.' : v.options?.aperturaConScarto ? 'Lo scarto si prende solo se apri subito usandolo.' : 'Lo scarto si prende solo dopo aver aperto.'}</small>`;
+      if (v.vincolo) hint += `<small>${esc(v.vincolo)}</small>`;
     } else {
       go = true;
       const opened = v.opened[seat];
-      const must = v.must && !(v.stage || []).some((m) => m.cards.some((c) => c.id === v.must)) ? v.must : null;
       const { groups, attach, subst, discard } = selMoves(st, ids);
       if (!opened && (v.stage || []).length){
         extra = `<div class="s4-apertura"><p>Apertura: <b>${v.stagePoints}</b> punti su 40${v.options?.aperturaSenzaJolly ? ' (senza jolly)' : ''}</p>${(v.stage || []).map((m, i) => `<div class="s4-preparato">${meldHTML(m, { small: true })}<span>${points(meldPoints(m))}</span>
@@ -206,9 +205,9 @@ export default {
         btns.push(`<button class="btn chiaro s4-btn-gioco" type="button" data-act="sostituisci|${ids[0]}|${a.meld}">Prendi il jolly da ${miniMeld(m)}</button>`);
       }
       if (discard) btns.push(`<button class="btn chiaro" type="button" data-act="scarta|${ids[0]}">${v.mano.length === 1 ? 'Scarta e chiudi' : 'Scarta'}</button>`);
-      if (must) hint = `Devi usare subito ${longName(must)}${isJolly(must) ? '' : ' preso dal pozzo'}: calalo o attaccalo.`;
-      else if (!ids.length) hint = opened ? 'Tocca a te: cala, attacca o scarta' : 'Tocca a te: prepara i giochi o scarta';
-      else if (ids.length === 1 && !discard && !attach.length && !subst.length) hint = legal.some((a) => a.type === 'scarta') ? 'Questa carta si attacca a un gioco in tavola: non si può scartare.' : 'Con questa carta adesso non si può fare niente.';
+      // perché qualcosa è fermo (lo scarto, la carta da usare subito, l'apertura da 40) lo dicono le regole: view.vincolo
+      if (!ids.length) hint = v.vincolo ? `Tocca a te <small>${esc(v.vincolo)}</small>` : opened ? 'Tocca a te: cala, attacca o scarta' : 'Tocca a te: prepara i giochi o scarta';
+      else if (ids.length === 1 && !discard && !attach.length && !subst.length) hint = perche(st);
       else if (ids.length >= 2 && !groups.length) hint = ids.length === 2 ? 'Un gioco ha almeno tre carte.' : 'Queste carte non formano un gioco valido.';
       else hint = 'Scegli che cosa fare';
     }
