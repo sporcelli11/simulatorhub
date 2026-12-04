@@ -252,3 +252,7 @@ fuori dal repository (il repository è pubblico).
   menu del tavolo «⋯»), onboarding non invasivo, testi pronti per gli 11 giochi. Difetti trovati: «Contro il
   computer» non parte per Scopone e Cucù (un solo computer aggiunto); la freccia del salotto non lascia davvero il
   tavolo; chi arriva a partita iniziata resta fuori anche alla partita dopo; in partita gli ospiti non hanno uscita.
+- Passo 4: `redesign/05-design-system.md` (agente 4, parte A): inventario misurato (turno disegnato in 6 modi, indici
+  delle carte di 4-6 px sul telefono, 122 testi sotto soglia di contrasto, 30 colori e 64 misure di testo scritti a
+  mano, `#/entra` più larga dello schermo a 360 px), tre direzioni d'identità con raccomandata «Tavolata: carta, panno
+  e vermiglio», token CSS e 20 componenti, piano di migrazione P0-P2. Nessun codice cambiato.
