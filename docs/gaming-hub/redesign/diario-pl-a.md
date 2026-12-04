@@ -74,3 +74,16 @@ File: `tools/e2e/hub-tavolo.mjs`, `apps/hub/src/componenti.css`, `apps/hub/src/s
   flottante, fuori dal foglio (ora sotto); nella fascia del salotto la riga di numeri della Tombola usciva dalla
   fascia (ora solo il numero).
 - Verifiche: `node tools/e2e/hub-tavolo.mjs` verde; `npm test` 432/432; build ok.
+
+### 4 · `hub-giochi.mjs` sui percorsi nuovi, e A-3 per i 9 giochi con il computer
+
+File: `tools/e2e/hub-giochi.mjs`, questo diario.
+
+- Le azioni del menu «⋯» e dell'uscita (`menu-tavolo`, `regole`, `esci`, `interrompi`, `condividi`, `conferma`…) non
+  contano come mosse. Il computer si aggiunge con `[data-act="bot"][data-val="normale"]`. Le carte si giocano con un
+  tocco, e con un secondo solo se la carta resta `.scelta`: va bene oggi (doppio tocco) e con il tocco singolo di PL-B.
+- Nuovo, per ogni gioco con il computer: `#/gioco/<id>/computer` → «Bravo» → «Inizia»; si misura il tempo fino alla
+  partita sul telefono (`.tel-tavolo`) e si legge lo stato del tavolo con una connessione della TV (pacchetto `ws`,
+  con l'Origin del server): gioco giusto, posti del catalogo, tutti i computer «bravo», fase `partita`.
+- Verifiche: `node tools/e2e/hub-giochi.mjs` 11/11 giochi; da soli 9/9 (Briscola 2 posti, Scopa 2, Burraco 4,
+  Scala 40 4, Tressette 4, Scopone 4, Rubamazzo 2, Cucù 5, Sette e mezzo 4; partita sul telefono in 121-160 ms).
