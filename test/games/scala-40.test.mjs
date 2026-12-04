@@ -478,38 +478,83 @@ test('scala 40: il computer apre quando può, usa la carta del pozzo e non si bl
 const membersOf = (n) => seatsOf(n).map((seat) => ({ id: `g${seat}`, name: seat === 1 ? '<b>Pino' : `Gioc ${seat}`, seat, bot: null }));
 const stOf = (state, seat, n = state.n) => ({ table: { members: membersOf(n), options: state.options, game: 'scala-40' }, me: seat == null ? null : { seat, id: `g${seat}` },
   view: game.view(state, seat), legal: seat == null ? [] : game.legal(state, seat), status: game.status(state) });
-/** Il valore data-act che l'interfaccia userebbe per una mossa. */
-function actName(a){
-  if (a.type === 'pesca') return a.da;
-  if (a.type === 'prepara' || a.type === 'cala') return `cala|${a.cards.join(',')}|${a.jolly || ''}`;
-  if (a.type === 'attacca') return `attacca|${a.card}|${a.meld}|${a.as}`;
-  if (a.type === 'sostituisci') return `sostituisci|${a.card}|${a.meld}`;
-  if (a.type === 'scarta') return `scarta|${a.card}`;
-  if (a.type === 'togli') return `togli|${a.i}`;
-  return a.type;
+/**
+ * La strada dei gesti per una mossa valida (10 §4): che cosa si trascina e dove; se la mossa si fa in più modi, la
+ * variante disegnata sopra la mano. Controlla che il punto d'arrivo sia acceso (bersagli) e disegnato, e che le sorgenti
+ * che si toccano (data-act) diano la stessa mossa. → la mossa che ne esce
+ */
+function conGesto(st, a, html = ui.table(st, null) + ui.hand(st, null)){
+  const disegnato = (attr, k) => html.includes(`${attr}="${k}"`);
+  const porta = (carte, chiave) => {
+    const accesi = ui.bersagli(st, carte);
+    assert.ok(accesi.includes(chiave), `${chiave} acceso per ${carte}: ${accesi}`);
+    assert.ok(disegnato('data-drop', chiave), `${chiave} disegnato`);
+    let r = ui.lascia(st, carte, chiave, null);
+    if (r && !r.action){
+      // più modi: la scelta resta aperta e le varianti sono disegnate sopra la mano
+      assert.deepEqual(r.sel, { carte, su: chiave });
+      const h = ui.hand(st, r.sel);
+      const k = accesi.filter((x) => x.startsWith(`${chiave}:`)).find((x) => same(ui.lascia(st, carte, x, r.sel)?.action, a));
+      assert.ok(k && h.includes(`data-drop="${k}"`), `variante per ${JSON.stringify(a)}`);
+      assert.deepEqual(ui.keep(st, r.sel), r.sel, 'la scelta resta aperta');
+      r = ui.lascia(st, carte, k, r.sel);
+    }
+    return r?.action;
+  };
+  const sorgente = (k, act) => {
+    assert.ok(disegnato('data-trascina', k), `sorgente ${k}`);
+    assert.deepEqual(ui.act(st, act), a, `data-act ${act}`);
+  };
+  switch (a.type){
+    case 'pesca': { const k = a.da === 'tallone' ? 'mazzo' : 'pozzo'; sorgente(k, a.da); return porta([k], 'mano'); }
+    case 'prepara': case 'cala': return porta(a.cards, 'nuovo');
+    case 'attacca': return porta([a.card], `m:${a.meld}`);
+    case 'sostituisci': return porta([a.card], `j:${a.meld}`);
+    case 'scarta': return porta([a.card], 'pozzo');
+    case 'togli': sorgente(`prep:${a.i}`, `togli|${a.i}`); return porta([`prep:${a.i}`], 'mano');
+    case 'apri': sorgente('apertura', 'apri'); assert.deepEqual(porta(['prep:0'], 'nuovo'), a); return porta(['apertura'], 'nuovo');
+    case 'avanti': return ui.act(st, 'avanti');
+    default: return null;
+  }
 }
+// i pulsanti di testo che i gesti hanno sostituito (10 §4): non ci sono più, in nessun momento
+const VIA = /\b(Pesca|Prendi|Apri|Prepara|Cala|Attacca|Scarta|Togli)\b/;
+const testo = (html) => html.replace(/<[^>]*>/g, ' ');
 
-test('scala 40: interfaccia — ogni mossa valida ha il suo valore data-act; la TV non disegna carte in mano', () => {
+test('scala 40: interfaccia — ogni mossa valida si fa con un gesto (o un tocco); la TV non disegna carte in mano né punti d’arrivo', () => {
   for (const n of [2, 4, 6]){
     const m = createMatch(game, { seats: n, seed: seedOf(n + 900) });
     const rng = createRng(seedOf(n + 901));
-    let guard = 0;
+    let guard = 0, varianti = 0;
     while (!m.status().over && guard++ < 1500){
       const s = m.state();
       for (const seat of [null, ...seatsOf(n)]){
         const st = stOf(s, seat);
         const html = ui.table(st, null) + (seat == null ? '' : ui.hand(st, null));
         assert.ok(!html.includes('undefined') && !html.includes('NaN'), html.slice(0, 300));
-        for (const a of st.legal) assert.deepEqual(ui.act(st, actName(a)), a, `data-act per ${JSON.stringify(a)}`);
-        if (seat == null && s.phase !== 'riepilogo'){
-          const pub = new Set([s.last?.card, s.last?.jolly].filter(Boolean));
-          for (const c of s.hands.flat()) if (!pub.has(c)) assert.ok(!html.includes(`data-card="${c}"`), `la TV mostra una carta in mano: ${c}`);
+        assert.doesNotMatch(testo(html), VIA, 'niente pulsanti di testo per le mosse');
+        if (seat == null){
+          assert.ok(!/data-drop=|data-trascina=/.test(html), 'la TV non ha punti d’arrivo né sorgenti');
+          if (s.phase !== 'riepilogo'){
+            const pub = new Set([s.last?.card, s.last?.jolly].filter(Boolean));
+            for (const c of s.hands.flat()) if (!pub.has(c)) assert.ok(!html.includes(`data-card="${c}"`), `la TV mostra una carta in mano: ${c}`);
+          }
+          continue;
+        }
+        for (const a of st.legal){
+          assert.deepEqual(conGesto(st, a, html), a, `gesto per ${JSON.stringify(a)}`);
+          if (['prepara', 'cala', 'attacca'].includes(a.type) && ui.lascia(st, a.cards || [a.card], a.type === 'attacca' ? `m:${a.meld}` : 'nuovo', null)?.sel) varianti++;
+        }
+        // ciò che si accende per una carta è disegnato (le varianti solo durante la scelta)
+        for (const id of st.view.mano || []){
+          for (const k of ui.bersagli(st, [id])) if (!/^(nuovo|m:[^:]+):\d+$/.test(k)) assert.ok(html.includes(`data-drop="${k}"`), `${k} per ${id}`);
         }
       }
       const seat = m.status().turn ?? 0;
       m.act(seat, chooseMove(m.view(seat), m.legal(seat), { level: 'bravo', rnd: rng.next }));
     }
     assert.ok(m.status().over, 'partita finita');
+    assert.ok(varianti > 0, `${n} giocatori: almeno una mossa in più modi (il jolly), con la scelta`);
     for (const seat of [null, 0]){
       const res = ui.result(stOf(m.state(), seat));
       assert.match(res, /fine-titolo/);
@@ -518,42 +563,123 @@ test('scala 40: interfaccia — ogni mossa valida ha il suo valore data-act; la 
   }
 });
 
-test('scala 40: interfaccia — selezione delle carte, pulsanti del gioco scelto, tocco su un gioco in tavola', () => {
+test('scala 40: interfaccia — carte alzate, il «+» per preparare e aprire, attaccare, scartare, pescare con i gesti', () => {
   const hand0 = ['H9#1', 'Q9#1', 'F9#1', 'P11#1', 'P12#1', 'P13#1', 'Q2#1', 'F4#1', 'H6#2', 'P3#2', 'Q5#1', 'F8#1', 'H3#1', 'P10#1'];
   const others = [['F13#1', 'Q4#2'], ['F2#2', 'Q6#2']];
   let s = rigged({ hands: [hand0, ...others] });
   let st = stOf(s, 0);
   assert.ok(ui.hand(st, null).includes('data-play="H9#1"'), 'le carte della mano si toccano');
   assert.ok(!ui.hand(stOf(s, 1), null).includes('data-play='), 'fuori turno le carte non si scelgono');
+  assert.ok(!/data-drop=/.test(ui.table(stOf(s, 1), null)), 'fuori turno niente punti d’arrivo');
   let r = ui.tap(st, 'H9#1', null); assert.equal(r.sel, 'H9#1');
   r = ui.tap(st, 'Q9#1', r.sel); r = ui.tap(st, 'F9#1', r.sel);
   assert.deepEqual(parseSel(r.sel), ['H9#1', 'Q9#1', 'F9#1']);
-  const h = ui.hand(st, r.sel);
-  assert.match(h, /data-act="cala\|H9#1,Q9#1,F9#1\|"/);
-  assert.match(h, /Prepara per l’apertura/);
-  assert.deepEqual(ui.act(st, 'cala|F9#1,H9#1,Q9#1|'), find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,F9#1'), 'l’ordine dei tocchi non conta');
+  assert.deepEqual(ui.alzate(r.sel), ['H9#1', 'Q9#1', 'F9#1'], 'si trascinano insieme');
+  const tbl = ui.table(st, r.sel);
+  assert.match(tbl, /<button class="s4-nuovo" type="button" data-drop="nuovo" aria-label="Prepara l’apertura">/, 'il «+» nel proprio gruppo');
+  assert.ok(tbl.indexOf('data-drop="nuovo"') < tbl.indexOf('data-drop="pozzo"'));
+  assert.deepEqual(ui.bersagli(st, ['H9#1', 'Q9#1', 'F9#1']), ['nuovo'], 'prima dell’apertura niente pozzo per tre carte, niente giochi in tavola');
+  const tris9 = find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,F9#1');
+  assert.deepEqual(ui.lascia(st, ['F9#1', 'H9#1', 'Q9#1'], 'nuovo', r.sel), { action: tris9, sel: null }, 'l’ordine dei tocchi non conta');
+  assert.equal(ui.lascia(st, ['F9#1', 'H9#1', 'Q9#1'], 'pozzo', r.sel), null, 'altrove tornano in mano');
   assert.equal(ui.tap(st, 'Q9#1', 'Q9#1').sel, null, 'secondo tocco: la carta torna giù');
   assert.equal(ui.keep(st, 'H9#1,ZZ#9'), 'H9#1');
   assert.equal(ui.keep(stOf(s, 1), 'F13#1'), null);
-  // dopo l'apertura: una carta scelta e il gioco in tavola che la accoglie
-  s = act(s, 0, find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,F9#1'));
+  // una carta sola prima dell'apertura: solo lo scarto; il momento dice perché il resto è fermo
+  assert.deepEqual(ui.bersagli(st, ['Q2#1']), ['pozzo']);
+  assert.match(ui.hand(st, 'Q2#1'), /Prima devi aprire con 40 punti/);
+  assert.match(ui.hand(st, 'H9#1,Q9#1'), /Servono tre carte/);
+  // un'altra carta trascinata da sola: le alzate restano alzate
+  assert.deepEqual(ui.lascia(st, ['Q2#1'], 'pozzo', 'H9#1,Q9#1'), { action: { type: 'scarta', card: 'Q2#1' }, sel: 'H9#1,Q9#1' });
+  // preparati due giochi: si riprendono in mano (trascinati sulle carte o toccati); con 57 punti si apre
+  s = act(s, 0, tris9);
   s = act(s, 0, find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'P11#1,P12#1,P13#1'));
   st = stOf(s, 0);
-  assert.match(ui.hand(st, null), /data-act="apri"/);
-  assert.match(ui.hand(st, null), /data-act="togli\|1"/);
+  const h = ui.hand(st, null);
+  assert.match(h, /data-trascina="prep:1" data-act="togli\|1"/);
+  assert.match(h, /<button class="s4-apri" type="button" data-trascina="apertura" data-act="apri"/);
+  assert.match(h, /<div class="s4-mie" data-drop="mano"><div class="s4-mano">/);
+  assert.doesNotMatch(testo(h), VIA);
+  assert.deepEqual(ui.bersagli(st, ['prep:1']), ['mano', 'nuovo']);
+  assert.deepEqual(ui.lascia(st, ['prep:1'], 'mano', null), { action: { type: 'togli', i: 1 }, sel: null });
+  assert.deepEqual(ui.lascia(st, ['prep:0'], 'nuovo', null), { action: { type: 'apri' }, sel: null });
+  assert.deepEqual(ui.act(st, 'togli|1'), { type: 'togli', i: 1 });
+  assert.deepEqual(ui.act(st, 'apri'), { type: 'apri' });
   s = act(s, 0, { type: 'apri' });
   st = stOf(s, 0);
-  const tbl = ui.table(st, 'P10#1');
-  assert.match(tbl, /data-play="meld:m51"/, 'il gioco che accoglie la carta si può toccare');
-  assert.ok(!/data-play="meld:m50"/.test(tbl));
-  const tapped = ui.tap(st, 'meld:m51', 'P10#1');
-  assert.deepEqual(tapped, { action: { type: 'attacca', meld: 'm51', card: 'P10#1', as: 'P10' }, sel: null });
-  assert.match(ui.hand(st, 'P10#1'), /data-act="attacca\|P10#1\|m51\|P10"/);
-  assert.match(ui.hand(st, 'Q2#1'), /data-act="scarta\|Q2#1"/);
+  // dopo l'apertura: la carta va sul gioco che la accoglie, lo scarto sul pozzo
+  const aperto = ui.table(st, 'P10#1');
+  assert.match(aperto, /data-drop="m:m50"/); assert.match(aperto, /data-drop="m:m51"/);
+  assert.match(aperto, /aria-label="Nuovo gioco"/);
+  assert.deepEqual(ui.bersagli(st, ['P10#1']), ['m:m51'], 'solo il gioco che la accoglie si accende (e non il pozzo: si attacca)');
+  assert.deepEqual(ui.lascia(st, ['P10#1'], 'm:m51', 'P10#1'), { action: { type: 'attacca', meld: 'm51', card: 'P10#1', as: 'P10' }, sel: null });
+  assert.equal(ui.lascia(st, ['P10#1'], 'm:m50', 'P10#1'), null);
+  assert.deepEqual(ui.lascia(st, ['Q2#1'], 'pozzo', 'Q2#1'), { action: { type: 'scarta', card: 'Q2#1' }, sel: null });
   assert.equal(shortName('H14'), 'A♥');
   assert.equal(shortName('P12'), 'Q♠');
   const tv = ui.table(stOf(s, null), null);
   assert.ok(tv.includes('&lt;b&gt;Pino') && !tv.includes('<b>Pino'), 'i nomi sono protetti');
+  assert.ok(!/data-drop=|data-trascina=/.test(tv), 'la TV non ha punti d’arrivo');
   assert.ok(!/soldi|scommess|vincit/i.test(tv + ui.hand(st, null)));
   assert.deepEqual(ui.frames(null, st).map((f) => f.ms), [0]);
+  // la pesca: il mazzo e lo scarto sotto la mano, sulle carte o con un tocco
+  const tris = meld('m1', 1, 'tris', 7, [['H7#1'], ['Q7#1'], ['F7#1']]);
+  const p = rigged({ hands: [['H2#1', 'Q9#1', 'F11#1', 'P13#2'], ['H3#1', 'H4#1'], ['Q3#1', 'Q4#1']], melds: [tris], pozzo: ['Q12#1', 'P7#2'], phase: 'pesca', opened: [true, true, false] });
+  const sp = stOf(p, 0), hp = ui.hand(sp, null);
+  assert.match(hp, /data-trascina="mazzo" data-act="tallone"/);
+  assert.match(hp, /data-trascina="pozzo" data-act="pozzo"/);
+  assert.match(hp, /data-drop="mano"/);
+  assert.ok(!hp.includes('data-card="P7#2"') && hp.includes('data-faccia="P7#2"'), 'lo scarto sotto la mano non è «la» carta (motion.js)');
+  assert.doesNotMatch(testo(hp), VIA);
+  assert.deepEqual(ui.bersagli(sp, ['mazzo']), ['mano']);
+  assert.deepEqual(ui.lascia(sp, ['pozzo'], 'mano', null), { action: { type: 'pesca', da: 'pozzo' }, sel: null });
+  assert.deepEqual(ui.lascia(sp, ['mazzo'], 'mano', null), { action: { type: 'pesca', da: 'tallone' }, sel: null });
+  assert.equal(ui.lascia(sp, ['mazzo'], 'pozzo', null), null);
+  assert.ok(!/data-drop="(nuovo|pozzo|m:)/.test(ui.table(sp, null)), 'nella pesca i giochi e il pozzo non sono punti d’arrivo');
+});
+
+test('scala 40: interfaccia — il jolly: prenderlo con la carta vera, attaccarlo o calarlo scegliendo dove va', () => {
+  // prendere il jolly: la carta vera sul jolly del gioco
+  const seq = meld('m1', 1, 'scala', 'H', [['H5#1'], ['J2', 'H6'], ['H7#1']]);
+  let s = rigged({ hands: [['H6#2', 'Q9#1', 'F9#1', 'P2#1', 'F13#1'], ['H3#1'], ['Q3#1']], melds: [seq], opened: [true, true, false] });
+  let st = stOf(s, 0);
+  assert.match(ui.table(st, null), /<span class="s4-jolly" data-drop="j:m1">/);
+  assert.ok(ui.bersagli(st, ['H6#2']).includes('j:m1'));
+  assert.deepEqual(ui.lascia(st, ['H6#2'], 'j:m1', 'H6#2'), { action: { type: 'sostituisci', meld: 'm1', card: 'H6#2' }, sel: null });
+  // il jolly è coperto per metà dalla carta dopo: anche il resto del gioco (a cui il 6 non si attacca) lo prende
+  assert.ok(ui.bersagli(st, ['H6#2']).includes('m:m1'));
+  assert.deepEqual(ui.lascia(st, ['H6#2'], 'm:m1', 'H6#2'), { action: { type: 'sostituisci', meld: 'm1', card: 'H6#2' }, sel: null });
+  assert.equal(ui.lascia(st, ['Q9#1'], 'm:m1', 'Q9#1'), null);
+  // attaccare il jolly a una scala: prima del 5 o dopo l'8, si sceglie toccando il gioco come verrebbe
+  const sc = meld('m1', 1, 'scala', 'Q', [['Q5#1'], ['Q6#1'], ['Q7#1'], ['Q8#1']]);
+  s = rigged({ hands: [['J1', 'H2#1', 'P9#2', 'F12#1'], ['H3#1'], ['Q3#1']], melds: [sc], opened: [true, true, false] });
+  st = stOf(s, 0);
+  assert.deepEqual(ui.bersagli(st, ['J1']), ['m:m1', 'm:m1:0', 'm:m1:1']);
+  const r = ui.lascia(st, ['J1'], 'm:m1', 'J1');
+  assert.deepEqual(r, { sel: { carte: ['J1'], su: 'm:m1' } });
+  const h = ui.hand(st, r.sel);
+  assert.match(h, /Scegli come/);
+  assert.match(h, /<button class="s4-variante" type="button" data-drop="m:m1:0" aria-label="Attacca il jolly come quattro di quadri">/);
+  assert.match(h, /data-drop="m:m1:1" aria-label="Attacca il jolly come nove di quadri"/);
+  assert.ok(!/data-card=/.test(h.slice(h.indexOf('s4-varianti'), h.indexOf('mano-scorre'))), 'le varianti non sono «le» carte');
+  assert.match(h, /<span class="s4-vale">4♦<\/span>/);
+  assert.match(h, /class="[^"]*scelta[^"]*" data-card="J1"/, 'il jolly resta alzato');
+  assert.deepEqual(ui.alzate(r.sel), ['J1']);
+  assert.deepEqual(ui.keep(st, r.sel), r.sel);
+  assert.deepEqual(ui.lascia(st, ['J1'], 'm:m1:1', r.sel), { action: { type: 'attacca', meld: 'm1', card: 'J1', as: 'Q9' }, sel: null });
+  assert.equal(ui.tap(st, 'J1', r.sel).sel, null, 'un tocco sul jolly lo abbassa e chiude la scelta');
+  assert.equal(ui.tap(st, 'H2#1', r.sel).sel, 'J1,H2#1', 'un tocco su un’altra carta chiude la scelta');
+  // calare con il jolly: il 5 e il 6 di quadri con il jolly come 4 o come 7
+  s = rigged({ hands: [['Q5#1', 'Q6#1', 'J1', 'H2#1', 'P9#2'], ['H3#1'], ['Q3#1']], opened: [true, true, false] });
+  st = stOf(s, 0);
+  const g = ui.lascia(st, ['Q5#1', 'Q6#1', 'J1'], 'nuovo', 'Q5#1,Q6#1,J1');
+  assert.deepEqual(g, { sel: { carte: ['Q5#1', 'Q6#1', 'J1'], su: 'nuovo' } });
+  const hg = ui.hand(st, g.sel);
+  const legali = game.legal(s, 0).filter((a) => a.type === 'cala');
+  assert.equal(legali.length, 2);
+  legali.forEach((a, i) => {
+    assert.match(hg, new RegExp(`data-drop="nuovo:${i}" aria-label="Cala: ${a.jolly === 'Q4' ? '4♦ 5♦ 6♦' : '5♦ 6♦ 7♦'}"`));
+    assert.deepEqual(ui.lascia(st, ['Q5#1', 'Q6#1', 'J1'], `nuovo:${i}`, g.sel).action, a);
+  });
+  assert.equal(ui.lascia(st, ['Q5#1', 'Q6#1', 'J1'], 'nuovo:7', g.sel), null);
 });

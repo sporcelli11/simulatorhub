@@ -3,7 +3,9 @@
    Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix.
    Nessuna animazione: carte e giochi si ridisegnano a ogni aggiornamento (gli spostamenti li anima l'app).
    Le carte si dimensionano con --cw: .s4 legge quella del contenitore (--s4-w) e la riduce per i giochi calati,
-   tanto più quanti più giochi ci sono in tavola (s4-d1, s4-d2). */
+   tanto più quanti più giochi ci sono in tavola (s4-d1, s4-d2).
+   Gesti (10 §4, ui.js): i punti d'arrivo accesi hanno l'anello d'oro di gesti.css; qui solo dove sta l'anello (dentro i
+   contenitori che scorrono, che lo taglierebbero fuori), lo spazio «+», mazzo e scarto da pescare, le varianti. */
 .s4 { --s4-w: var(--cw); --s4-k: .56; height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
 .s4.s4-d1 { --s4-k: .46; } .s4.s4-d2 { --s4-k: .38; }
 
@@ -33,7 +35,14 @@
 .s4-jolly { position: relative; flex: none; display: block; line-height: 0; }
 .s4-vale { position: absolute; left: 0; top: calc(var(--cw) * -.3); background: var(--oro-400); color: var(--inchiostro-900); font: 400 calc(var(--cw) * .2)/1.2 var(--font-titoli);
   padding: 0 calc(var(--cw) * .06); border-radius: 6px; white-space: nowrap; }
-.s4-bersaglio { outline: 3px solid var(--oro-400); outline-offset: 4px; cursor: pointer; }
+.s4-gioco.acceso, .s4-jolly.acceso { border-radius: calc(var(--cw) * .12); }
+.s4-jolly.acceso { outline-offset: 2px; }
+/* lo spazio «+» del tuo gruppo, solo sul tuo telefono nel tuo turno: un gioco nuovo (o la preparazione dell'apertura) */
+.s4-nuovo { flex: none; display: flex; align-items: center; justify-content: center; width: var(--cw); min-width: 44px; height: calc(var(--cw) * var(--carta-rapporto));
+  margin-top: calc(var(--cw) * .3); padding: 0; border: var(--bordo-2) dashed var(--linea-forte); border-radius: calc(var(--cw) * .12); background: none; color: var(--testo-2); cursor: pointer; }
+.s4-nuovo .ico { width: 55%; max-width: 32px; height: auto; }
+.s4-nuovo.acceso { border-color: var(--oro-400); color: var(--oro-400); outline-offset: 2px; }
+.s4-pozzo.acceso { border-radius: var(--r-2); }
 .s4-lato { flex: none; width: 21%; display: flex; flex-direction: column; align-items: center; gap: var(--spazio-1); text-align: center; }
 .s4-mazzi { --cw: calc(var(--s4-w) * .78); display: flex; justify-content: center; gap: var(--spazio-2); }
 .s4-mazzo { display: flex; flex-direction: column; align-items: center; gap: 4px; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
@@ -97,18 +106,38 @@
 }
 /* la carta presa dal pozzo che si deve usare subito (view.must): la frase è nel momento (view.vincolo) */
 .s4-mano .carta.s4-presa { box-shadow: 0 0 0 3px var(--azzurro-300), 0 2px 0 rgba(0, 0, 0, .25); }
-.barra-azioni .s4-btn-gioco { font-size: var(--fs-conta); }
-.s4-mini { display: inline-block; font: 400 1em var(--font-titoli); background: var(--crema-50); color: var(--inchiostro-900); border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
-.s4-btn-carta .carta.mini-faccia { --cw: 40px; margin: 0 0 0 8px; }
+/* le tue carte, punto d'arrivo del mazzo, dello scarto e dei giochi preparati: l'anello sta dentro (la mano scorre) */
+.s4-mie { border-radius: var(--r-2); }
+.s4-mie.acceso { outline-offset: -3px; }
+.s4-mie.acceso.sotto { outline-offset: -6px; }
+
+/* la pesca: il mazzo e lo scarto sotto la mano, al posto dei pulsanti; si trascinano sulle carte o si toccano */
+.barra-azioni > .s4-pesca { flex: 1 1 auto; display: flex; justify-content: center; align-items: center; gap: var(--spazio-3); }
+.s4-pila { --cw: max(52px, min(15vw, 64px, 9vh)); flex: none; display: block; margin: 0; padding: 0; border: 0; background: none; line-height: 0;
+  border-radius: calc(var(--cw) * .1); cursor: pointer; }
+.s4-pila .carta { box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.s4-pila:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+/* lo scarto che ora non si può prendere: il filo tratteggiato dice «fermo», il tocco fa dire perché */
+.s4-pila.s4-fermo { padding: 3px; border: 2px dashed var(--linea-forte); border-radius: calc(var(--cw) * .16); }
+.s4-pila.s4-fermo .carta { opacity: .6; box-shadow: none; }
+
+/* l'apertura che si prepara: i punti (con 40 o più si toccano per aprire) e i giochi preparati (si riprendono) */
 .s4-apertura { background: var(--incasso); border-radius: var(--r-3); padding: var(--spazio-1) var(--spazio-2); display: grid; gap: var(--spazio-1); margin-top: var(--spazio-1); }
-.s4-apertura p { margin: 0; display: flex; align-items: center; justify-content: center; gap: .25em; font: 400 var(--fs-4)/1.2 var(--font-titoli); }
-.s4-apertura p .ico { width: .9em; height: .9em; color: var(--oro-400); }
+.s4-apertura > p, .s4-apri { margin: 0; display: flex; align-items: center; justify-content: center; gap: .25em; font: 400 var(--fs-4)/1.2 var(--font-titoli); }
+.s4-apertura .ico { width: .9em; height: .9em; color: var(--oro-400); }
 .s4-apertura b { color: var(--attenzione-testo); }
+.s4-apri { justify-self: center; min-height: 44px; padding: 4px 16px; border: 0; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900);
+  box-shadow: 0 3px 0 var(--oro-spessore); cursor: pointer; }
+.s4-apri b, .s4-apri .ico { color: inherit; }
+.s4-apri:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+.s4-apertura.s4-pronta { box-shadow: inset 0 0 0 3px var(--oro-400); }
 .s4-preparato { display: flex; align-items: center; gap: var(--spazio-1); }
 .s4-preparato .s4-gioco { --cw: 34px; }
-.s4-btn-piccolo { min-height: 44px !important; width: auto !important; padding: 0 14px; margin-left: auto; }
-.s4-togli { min-width: 44px; padding: 0 10px; }
-/* lo scarto che ora non si può prendere: il filo tratteggiato dice «fermo», il tocco fa dire perché */
-.s4-fermo { box-shadow: none; border: 2px dashed var(--linea-forte); }
-.s4-togli .ico { width: 20px; height: 20px; }
+.s4-prep { flex: none; display: block; margin: 0; padding: 0 4px 4px 0; border: 0; background: none; line-height: 0; border-radius: var(--r-2); cursor: pointer; }
+.s4-prep:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+
+/* la stessa mossa in più modi (il jolly prima o dopo, l'asso prima del 2 o dopo il re): i giochi come verrebbero */
+.s4-varianti { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1) var(--spazio-2); padding: 6px 8px var(--spazio-1); }
+.s4-variante { --cw: 38px; flex: none; display: block; margin: 0; padding: 4px 12px 8px 4px; border: 0; border-radius: var(--r-2); background: var(--incasso); line-height: 0; cursor: pointer; }
+.s4-variante.acceso { outline-offset: 2px; }
 .s4-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
