@@ -105,9 +105,28 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
 - **Backup su GitHub** (risolto il 04/12/2026): il dump va da `pg_dump` ad age in un flusso e in chiaro non tocca il
   disco della macchina di GitHub; passa solo dalla sua memoria mentre si cifra. GitHub resta fra i fornitori (§5,
   DPA). Se il legale volesse che neanche la memoria sia fuori dall'UE: una macchina nostra in UE (runner self-hosted).
-- **Durable Object in UE**: oggi i tavoli si creano dove Cloudflare decide; si possono vincolare all'UE (giurisdizione
-  `eu`), ma vale per i tavoli nuovi e va provato con il gioco (latenza fuori dall'Europa). Da decidere con il
-  coordinatore.
+- **Durable Object in UE** (controllato il 04/12/2026; **non ancora cambiato**, in attesa del coordinatore). Oggi i
+  tavoli si creano dove Cloudflare decide (di solito vicino a chi apre il tavolo). Che cosa si è trovato:
+  - **Come**: `env.TABLES.jurisdiction('eu').idFromName(codice)`. Lo stesso nome dà un id **diverso** con e senza
+    giurisdizione; un oggetto non si sposta dopo la creazione; l'id dell'oggetto viene comunque registrato fuori
+    dall'UE per fatturazione (documentazione di Cloudflare, «Data location»).
+  - **In locale non si prova**: workerd 1.20261118.1 (wrangler 4.165.0) risponde «Jurisdiction restrictions are not
+    implemented in workerd» già alla chiamata `jurisdiction('eu')` (provato con un Worker di prova). Con
+    `wrangler dev` il percorso UE non gira; le prove in Node possono controllare solo l'instradamento, con
+    namespace finti. La prova vera si fa solo sullo staging.
+  - **Tavoli aperti durante la pubblicazione**: i WebSocket accettati con l'API di hibernation (i nostri) di solito
+    restano collegati quando si pubblica codice nuovo; ma chi si **ricollega** (telefono in pausa, rete cambiata)
+    passa dal Worker, che con l'id UE troverebbe un oggetto vuoto («non-trovato»). Serve un **ripiego** sull'id di
+    prima. E alla creazione un codice libero in UE può essere ancora di un tavolo di prima: va controllato anche
+    lì, altrimenti chi si ricollega al tavolo di prima entrerebbe in quello nuovo di altre persone.
+  - **Partite in coda**: restano nell'oggetto di prima, e il suo allarme continua a scriverle (l'allarme non passa
+    dal Worker): nessuna perdita, anche senza ripiego.
+  - **Non verificato**: se la giurisdizione c'è anche nel piano Free (la documentazione non lo dice); quanto
+    rallenta le mosse per chi gioca fuori dall'Europa.
+  - **Stanze** (vecchio progetto, in archivio): non tengono dati personali (solo impronte e codici a scadenza).
+  - **Proposta**: un interruttore per ambiente (vuoto in sviluppo, `eu` sullo staging, in produzione dopo la prova
+    sullo staging); ripiego sull'id di prima e controllo del codice anche fra i tavoli di prima, provati in Node con
+    namespace finti; sullo staging: creare, giocare, pubblicare con un tavolo aperto, ricollegarsi, partita in coda.
 - **Cambio dell'email** dal profilo: non c'è (vedi §4). Si aggiunge con la schermata del profilo, con conferma sul
   nuovo indirizzo.
 - **Workers Logs** (`observability` acceso in `wrangler.jsonc`): le nostre righe non contengono email, IP, token né
