@@ -1,0 +1,103 @@
+// Prove della configurazione (services/api/src/config.js): convalida all'avvio, interruttore degli account, fallisce
+// chiusa e non mostra mai i segreti. Nessun database: sono prove pure.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { leggiConfig, statoConfig, ConfigError, segretoBuono, leggiFileVariabili } from '../../services/api/src/config.js';
+
+const SEGRETO = 'q7Vb9kLm2Xr4Tz8Wn5Pc3Hd6Jf1Gs0Ya';
+const rl = { limit: async () => ({ success: true }) };
+const base = { APP_ENV: 'produzione', ACCOUNTS: 'accesi', AUTH_URL: 'https://tavolata.example', AUTH_SECRET: SEGRETO,
+  HYPERDRIVE: { connectionString: 'postgres://u:p@h:5432/d' }, EMAIL_PROVIDER: 'registro', RL_SENSIBILE: rl, RL_API: rl };
+const problemi = (env, opz) => { try { leggiConfig(env, opz); return []; } catch (e){ assert.ok(e instanceof ConfigError); return e.problemi; } };
+
+test('config: account spenti per impostazione predefinita; basta APP_ENV', () => {
+  const c = leggiConfig({ APP_ENV: 'produzione' });
+  assert.equal(c.account.attivi, false);
+  assert.equal(c.ambiente, 'produzione');
+  assert.equal(c.db, null);
+  assert.ok(Object.isFrozen(c));
+});
+
+test('config: APP_ENV mancante o sbagliato nel Worker fallisce; in Node vale sviluppo', () => {
+  assert.match(problemi({}).join(), /APP_ENV/);
+  assert.match(problemi({ APP_ENV: 'prod' }).join(), /APP_ENV/);
+  assert.equal(leggiConfig({}, { runtime: 'node' }).ambiente, 'sviluppo');
+  assert.match(problemi({ APP_ENV: 'produzione', ACCOUNTS: 'si' }).join(), /ACCOUNTS/);
+});
+
+test('config: account accesi senza database, segreto, indirizzo ed email → tutti i problemi insieme', () => {
+  const p = problemi({ APP_ENV: 'produzione', ACCOUNTS: 'accesi' });
+  for (const atteso of [/AUTH_URL/, /AUTH_SECRET/, /HYPERDRIVE/, /EMAIL_PROVIDER/, /RL_SENSIBILE/]) assert.ok(p.some((x) => atteso.test(x)), String(atteso));
+});
+
+test('config: in produzione niente email «registro», niente http, niente provider finto; con tutto a posto è valida', () => {
+  assert.match(problemi({ ...base }).join(), /registro/);
+  const ok = { ...base, EMAIL_PROVIDER: 'registro', APP_ENV: 'staging' };
+  assert.match(problemi(ok).join(), /registro/);
+  assert.match(problemi({ ...base, AUTH_URL: 'http://tavolata.example' }).join(), /https/);
+  assert.match(problemi({ ...base, AUTH_URL: 'https://tavolata.example/percorso' }).join(), /origine/);
+  assert.match(problemi({ ...base, OAUTH_FINTO_URL: 'http://127.0.0.1:9' }).join(), /OAUTH_FINTO_URL/);
+  const svil = leggiConfig({ ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://localhost:8787', RL_SENSIBILE: undefined, RL_API: undefined });
+  assert.equal(svil.account.attivi, true);
+  assert.equal(svil.limiti.veri, false);              // in sviluppo i limiti in memoria vanno bene
+  assert.equal(svil.auth.url, 'http://localhost:8787');
+  assert.match(problemi({ ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://tavolata.example' }).join(), /localhost/);
+});
+
+test('config: segreti deboli rifiutati; i messaggi non contengono mai il valore', () => {
+  for (const s of ['', 'corto', 'a'.repeat(40), 'cambiami-cambiami-cambiami-cambiami-1234', 'abababababababababababababababababab']) assert.equal(segretoBuono(s), false, s);
+  assert.equal(segretoBuono(SEGRETO), true);
+  const debole = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaZZ';
+  const p = problemi({ ...base, AUTH_SECRET: debole, GOOGLE_CLIENT_ID: 'id-google' });
+  assert.ok(!p.join().includes(debole));
+  assert.match(p.join(), /GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET/);
+});
+
+test('config: in Node serve DATABASE_URL; Google e Apple solo in coppia', () => {
+  const node = { ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://127.0.0.1:8787', HYPERDRIVE: undefined };
+  assert.match(problemi(node, { runtime: 'node' }).join(), /DATABASE_URL/);
+  const c = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }, { runtime: 'node' });
+  assert.deepEqual({ ...c.auth.google }, { clientId: 'g', clientSecret: 's' });
+  assert.equal(c.auth.apple, null);
+  assert.match(problemi({ ...node, DATABASE_URL: 'mysql://x' }, { runtime: 'node' }).join(), /DATABASE_URL/);
+});
+
+test('config: ALLOWED_ORIGINS solo origini, https fuori dallo sviluppo', () => {
+  assert.deepEqual([...leggiConfig({ APP_ENV: 'produzione', ALLOWED_ORIGINS: 'https://a.example, https://b.example' }).origini], ['https://a.example', 'https://b.example']);
+  assert.match(problemi({ APP_ENV: 'produzione', ALLOWED_ORIGINS: 'https://a.example/' }).join(), /origine/);
+  assert.match(problemi({ APP_ENV: 'produzione', ALLOWED_ORIGINS: 'http://a.example' }).join(), /https/);
+  assert.equal(leggiConfig({ APP_ENV: 'sviluppo', ALLOWED_ORIGINS: 'http://localhost:5173' }).origini[0], 'http://localhost:5173');
+});
+
+test('statoConfig: un solo controllo per env; problemi restituiti invece di lanciare', () => {
+  const env = { APP_ENV: 'boh' };
+  const a = statoConfig(env), b = statoConfig(env);
+  assert.equal(a, b);
+  assert.equal(a.ok, false);
+  assert.ok(a.problemi.length);
+  assert.equal(statoConfig({ APP_ENV: 'produzione' }).ok, true);
+});
+
+test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spenti; staging separato', () => {
+  const testo = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
+  // via i commenti di riga (le stringhe di questo file non contengono «//» dopo uno spazio)
+  const conf = JSON.parse(testo.split('\n').map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
+  assert.equal(conf.name, 'simulatorhub');
+  assert.equal(conf.hyperdrive, undefined);
+  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti' });
+  assert.ok(conf.compatibility_flags.includes('nodejs_compat'));
+  assert.equal(conf.env.staging.vars.APP_ENV, 'staging');
+  assert.equal(conf.env.staging.hyperdrive, undefined);   // si aggiunge quando l'utente crea il database di staging
+  assert.equal(leggiConfig({ ...conf.vars }).account.attivi, false);
+  // gli ambienti ripetono i Durable Object (non si ereditano)
+  for (const e of ['staging', 'sviluppo']) assert.deepEqual(conf.env[e].durable_objects, conf.durable_objects);
+});
+
+test('leggiFileVariabili: formato di .dev.vars; l\'esempio nel repository ha solo segnaposto', () => {
+  const v = leggiFileVariabili('# commento\nA=1\nB = "due"\n\nC=\'tre\'\n');
+  assert.deepEqual(v, { A: '1', B: 'due', C: 'tre' });
+  const es = leggiFileVariabili(readFileSync(new URL('../../.dev.vars.example', import.meta.url), 'utf8'));
+  assert.equal(es.AUTH_SECRET, '');
+  assert.equal(es.APP_ENV, 'sviluppo');
+});
