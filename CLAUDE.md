@@ -31,7 +31,9 @@ unisce, non se ne importa codice**.
 - **Le informazioni private non lasciano il tavolo**: lo stato completo vive solo dove gira il tavolo (server);
   telefoni e TV ricevono la propria vista. Ogni gioco ha prove che cercano le carte altrui nella vista.
 - **L'interfaccia non applica regole**: chiede le mosse valide e disegna la vista.
-- Si gioca senza account e senza installare niente; nessun dato personale oltre al nome scelto per il tavolo.
+- Si gioca senza account e senza installare niente: l'ospite non dà dati personali oltre al nome scelto per il tavolo e
+  non crea righe nel database. L'account è **facoltativo** (G10): dai 14 anni, solo email, nome utente, nome visibile,
+  statistiche e consensi; risultati e statistiche li scrive solo il server (il tavolo), mai il client.
 - Testi in italiano semplice; documenti in italiano. Niente dipendenze pesanti. Il CSS dell'hub deve reggere i
   browser delle TV (Chromium 94-108): niente nesting, `:has`, `color-mix`.
 
