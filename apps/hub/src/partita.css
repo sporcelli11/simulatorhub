@@ -1,0 +1,63 @@
+/* ---- telefono: partita ---- */
+.tel { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.tel-barra { display: flex; justify-content: space-between; padding: 10px 16px 6px; font-weight: 700; font-size: .95rem; }
+.tel-tavolo { flex: 1 1 46%; min-height: 0; padding: 0 8px; --cw: min(19vw, 10.5vh); }
+.tel-mano { flex: none; background: var(--panno-2); border-radius: var(--r-3) var(--r-3) 0 0; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); }
+.mano-avviso { text-align: center; font-weight: 700; margin: 0 0 10px; min-height: 1.5em; }
+.mano-avviso.tocca { color: var(--denari); }
+.mano { display: flex; justify-content: center; gap: 12px; }
+.mano .carta { --cw: min(29vw, 136px, 17vh); cursor: pointer; transition: transform .2s cubic-bezier(.2,.75,.25,1), outline-color .2s ease; }
+.mano .carta.ferma { cursor: default; }
+.mano .carta.scelta { transform: translateY(-20px); outline: 4px solid var(--denari); outline-offset: 3px; }
+.mano-compagno { text-align: center; margin-bottom: 8px; font-size: .9rem; }
+.mano-compagno span { display: block; margin-bottom: 4px; }
+.tel-fine { flex: none; background: var(--carta); color: var(--inchiostro); border-radius: var(--r-3) var(--r-3) 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.tel-fine .btn { background: var(--inchiostro) !important; color: var(--carta) !important; border-color: var(--inchiostro) !important; }
+.tel-fine .btn.chiaro { background: var(--carta) !important; color: var(--inchiostro) !important; }
+.fine-titolo { font-size: 2rem; }
+.fine-punti { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.fine-punti li { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1.5px solid var(--riga); padding-bottom: 6px; }
+.fine-punti b { font: 800 1.2rem var(--titoli); }
+
+/* ---- briscola: il tavolo ---- */
+.bt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }
+.bt-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; border-radius: var(--r-2); }
+.bt-posto.p-alto { grid-area: 1 / 2; } .bt-posto.p-basso { grid-area: 3 / 2; } .bt-posto.p-sinistra { grid-area: 2 / 1; } .bt-posto.p-destra { grid-area: 2 / 3; }
+.bt-nome { font: 750 1.05em var(--titoli); }
+.bt-posto.turno .bt-nome { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
+.bt-posto.prende .bt-nome { background: var(--carta); color: var(--inchiostro); border-radius: 99px; padding: 2px 12px; }
+.bt-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
+.bt-prese, .bt-squadra { font-size: .85em; opacity: .9; }
+.bt-squadra.sq-0 { color: var(--denari); } .bt-squadra.sq-1 { color: #9CC0FF; }
+.bt-badge { font-size: .85em; font-weight: 700; }
+.bt-posto.turno .bt-badge { color: var(--denari); }
+.bt-centro { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; gap: calc(var(--cw) * .5); min-height: 0; }
+.bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * 1.6); flex: none; }
+.bt-mazzo .briscola { position: absolute; left: calc(var(--cw) * .75); top: 0; transform: rotate(90deg); }
+.bt-mazzo .pila { position: absolute; left: 0; top: 0; }
+.bt-conta { position: absolute; left: 0; right: 0; top: calc(100% + 10px); text-align: center; font-size: .85em; font-weight: 700; white-space: nowrap; }
+.bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; }
+.bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
+.bt-giocata { position: absolute; left: 50%; top: 50%; margin: calc(var(--cw) * -.8) 0 0 calc(var(--cw) * -.5); }
+.bt-giocata.p-basso { transform: translate(0, 34%) rotate(-3deg); } .bt-giocata.p-alto { transform: translate(0, -34%) rotate(4deg); }
+.bt-giocata.p-sinistra { transform: translate(-78%, 0) rotate(-8deg); } .bt-giocata.p-destra { transform: translate(78%, 0) rotate(7deg); }
+
+/* ---- tombola ---- */
+.tb { height: 100%; display: grid; gap: 14px; grid-template-columns: 1fr; align-content: start; }
+.tb-ultimo { display: flex; align-items: center; gap: 14px; }
+.tb-numero { font: 800 4.2rem/1 var(--titoli); background: var(--denari); color: var(--inchiostro); border-radius: 50%; width: 1.7em; height: 1.7em; display: grid; place-items: center; border: 3px solid var(--inchiostro); flex: none; }
+.tb-etichetta { font: 750 1.2rem var(--titoli); } .tb-restano { margin-left: auto; font-size: .9rem; opacity: .9; text-align: right; }
+.tb-tabellone { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.tb-n { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; background: var(--panno-2); color: rgba(253,253,251,.55); font: 700 .8rem var(--titoli); }
+.tb-n.uscito { background: var(--carta); color: var(--inchiostro); } .tb-n.ultimo { background: var(--denari); outline: 2px solid var(--carta); }
+.tb-lato h3 { margin: 10px 0 6px; }
+.tb-premi, .tb-vicini { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tb-premi li, .tb-vicini li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 10px; border-radius: var(--r-1); background: var(--panno-2); }
+.tb-premi li.prossimo { outline: 2px solid var(--denari); } .tb-premi li.fatto { background: var(--carta); color: var(--inchiostro); }
+.tel.gioco-tombola { overflow: auto; height: auto; min-height: 100dvh; }
+.tel.gioco-tombola .tel-tavolo { flex: none; } .tel.gioco-tombola .tb-tabellone, .tel.gioco-tombola .tb-vicini, .tel.gioco-tombola .tb-lato h3:last-of-type { display: none; }
+.cartelle { display: grid; gap: 12px; margin-top: 12px; }
+.cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--carta); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 7px; }
+.cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: 800 1.05rem var(--titoli); color: var(--inchiostro); }
+.cartella .vuoto { background: #EEF0EA; } .cartella .num { background: var(--carta); border: 1.5px solid var(--riga); }
+.cartella .segnato { background: var(--bastoni); border-color: var(--inchiostro); color: var(--carta); } .cartella .ora { outline: 3px solid var(--denari); }

@@ -1,0 +1,25 @@
+/* ---- trasmissione sul telefono: pulsante sempre a portata, stato «in onda» ---- */
+.salotto-testa { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.salotto-testa .indietro { background: rgba(253,253,251,.12); }
+.btn-tv { gap: 12px; } .btn-tv .ico { width: 30px; height: 30px; }
+.btn-tv.invito { box-shadow: 0 0 0 0 rgba(255,197,61,.7); animation: chiama 1.8s ease-out 3; }
+@keyframes chiama { 70% { box-shadow: 0 0 0 16px rgba(255,197,61,0); } 100% { box-shadow: 0 0 0 0 rgba(255,197,61,0); } }
+.tv-nota { margin: -4px 4px 4px; text-align: center; }
+.link-tv { display: inline-flex; align-items: center; gap: 8px; }
+.in-onda { display: flex; align-items: center; gap: 10px; background: var(--panno-2); border: 2px solid var(--bastoni); border-radius: var(--r-2); padding: 10px 14px; font-weight: 700; }
+.in-onda .link { margin-left: auto; }
+.spia { width: 12px; height: 12px; border-radius: 50%; background: #FF4D4D; flex: none; animation: spia 1.4s ease-in-out infinite; }
+@keyframes spia { 50% { opacity: .35; } }
+.tel-barra { align-items: center; }
+.tel-tv { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid rgba(253,253,251,.5); background: transparent; color: inherit; font: 700 .95rem var(--testi); cursor: pointer; }
+.tel-tv.acceso { border-color: var(--bastoni); background: var(--panno-2); }
+.tel-tv.acceso::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #FF4D4D; animation: spia 1.4s ease-in-out infinite; }
+.invita-corpo { display: flex; gap: 14px; align-items: center; margin-top: 10px; }
+.invita-qr { width: 132px; flex: none; background: var(--carta); border-radius: var(--r-1); padding: 6px; } .invita-qr svg { display: block; width: 100%; height: auto; }
+.invita-corpo p { margin: 0; }
+.cambia .scelta-gioco { margin-top: 10px; }
+.tv-trasmetti p { display: flex; align-items: center; gap: 12px; } .tv-trasmetti p .ico { width: 1.6em; height: 1.6em; }
+.tv-mie { position: fixed; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: rgba(10,70,61,.85); color: var(--carta); text-decoration: none; font: 700 .9rem var(--testi); z-index: 20; }
+.tv-trasmetti .tv-mie { position: static; background: transparent; border: 2px solid rgba(253,253,251,.55); min-height: 44px; }
+:root[data-ricevitore] .tv-mie { display: none; }
+.scheda .btn, body[data-pagina="telefono"] .scheda .btn { background: var(--inchiostro); color: var(--carta); border-color: var(--inchiostro); margin: 4px 0 8px; }

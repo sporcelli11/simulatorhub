@@ -1,0 +1,38 @@
+/* Tavolata · sistema visivo «la tovaglia e il panno» (docs/gaming-hub/05-brand-design-system.md).
+   Fuori dalla partita: una tovaglia gialla, i giochi sono carte bianche. In partita: il panno verde del tavolo.
+   Quattro colori dei semi (denari, coppe, spade, bastoni) solo sulle carte e sui dettagli. Titoli in Bricolage
+   Grotesque, testi in Atkinson Hyperlegible Next (si leggono dal divano). Niente CSS recente: i browser delle TV
+   del 2021-2024 sono fermi a Chromium 94-108. */
+:root {
+  --tovaglia: #FFC53D; --su-tovaglia: #15202B; --tovaglia-2: #F2B21F;
+  --panno: #0E5A4F; --panno-2: #0A463D; --panno-3: #137064;
+  --carta: #FDFDFB; --inchiostro: #15202B; --grigio: #5B6672; --riga: #E4E6E1;
+  --denari: #FFC53D; --coppe: #F0524B; --spade: #3F7CF0; --bastoni: #2FA66A;
+  --titoli: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  --testi: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r-1: 10px; --r-2: 18px; --r-3: 28px; --cw: 84px;
+}
+:root[data-stagione="feste"] { --tovaglia: #C8362F; --su-tovaglia: #FFF8EC; --tovaglia-2: #A92A25; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--tovaglia); color: var(--su-tovaglia); font: 400 18px/1.45 var(--testi); -webkit-text-size-adjust: 100%; }
+body[data-pagina="tv"], body[data-pagina="telefono"] { background: var(--panno); color: var(--carta); }
+h1, h2, h3 { font-family: var(--titoli); line-height: 1.05; margin: 0 0 .4em; letter-spacing: -.01em; }
+h1 { font-size: 2.1rem; font-weight: 800; } h2 { font-size: 1.35rem; font-weight: 750; } h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0 0 .7em; }
+[hidden] { display: none !important; }
+.marchio { font: 800 1.25rem/1 var(--titoli); letter-spacing: -.02em; margin: 0 0 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 26px; border-radius: 999px; border: 2px solid var(--inchiostro);
+  background: var(--inchiostro); color: var(--carta); font: 700 1.05rem var(--testi); cursor: pointer; text-decoration: none; touch-action: manipulation; }
+.btn.chiaro { background: var(--carta); color: var(--inchiostro); }
+.btn.grande { min-height: 64px; font-size: 1.25rem; width: 100%; }
+.btn:disabled { opacity: .45; cursor: default; }
+body[data-pagina="telefono"] .btn { background: var(--denari); color: var(--inchiostro); border-color: var(--denari); }
+body[data-pagina="telefono"] .btn.chiaro { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
+.link { background: none; border: 0; padding: 8px 0; color: inherit; font: 600 1rem var(--testi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+:focus-visible { outline: 3px solid var(--spade); outline-offset: 3px; }
+input, select { font: 600 1.1rem var(--testi); color: var(--inchiostro); background: var(--carta); border: 2px solid var(--inchiostro); border-radius: var(--r-1); min-height: 52px; padding: 0 14px; }
+.errore, .avviso-errore { color: #8A1410; font-weight: 700; }
+body[data-pagina="telefono"] .errore, .avviso-errore { background: var(--coppe); color: var(--inchiostro); border-radius: var(--r-1); padding: 10px 14px; }
+.avviso-rete { background: var(--denari); color: var(--inchiostro); border-radius: var(--r-1); padding: 8px 14px; font-weight: 700; margin: 0 0 8px; }
+.nota { font-size: .95rem; opacity: .85; }
