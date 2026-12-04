@@ -1,12 +1,16 @@
 // Scopone · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono): i quattro posti, le due coppie con punti e scope, la tavola;
 //   a fine smazzata il riepilogo dei punti. Le prese restano coperte: non si mostra quante carte ha preso ogni coppia.
-// hand(): le carte del giocatore (fino a dieci, in ordine di valore, su due file) e la scelta della presa.
-// Mosse dal telefono: data-play="<carta>" sceglie o gioca una carta; data-play="<carta>#<i>" gioca la i-esima mossa
-// valida di quella carta (scelta tra più prese); data-act="avanti" dà le carte della smazzata successiva.
-// sel: la carta scelta sul telefono (stringa, es. 'D7') oppure null.
+// hand(): le carte del giocatore (fino a dieci, in ordine di valore, su due file) e, quando serve, i gruppi fra cui
+//   scegliere la presa.
+// Mosse dal telefono (10 §4): data-play="<carta>" alza o gioca una carta; data-act="avanti" dà le carte della smazzata
+// successiva. Gesti (apps/hub/src/arrivi.js, prese): la carta sulla carta in tavola da prendere (data-drop="t:<carta>");
+// se quella carta sta in più prese, sopra la mano i gruppi possibili (data-drop="g:<i>") da toccare; la carta che non
+// prende niente sul tavolo (data-drop="tavolo", anche il lancio verso l'alto). Con la carta alzata gli stessi punti
+// d'arrivo accesi si toccano. sel: la carta alzata (es. 'D7'), { carta, su } mentre si sceglie il gruppo, oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
+import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa } from '../../apps/hub/src/arrivi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 
 const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
@@ -16,7 +20,7 @@ const teamName = (st, team) => `${nameOf(st, team)} e ${nameOf(st, team + 2)}`;
 const COLORE = ['gialla', 'blu'];
 const movesOf = (st, card) => (st.legal || []).filter((a) => a.type === 'gioca' && a.card === card);
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-// carte disegnate dentro pulsanti e riepiloghi: non sono «la» carta, quindi niente data-card (l'app fa scorrere le
+// carte disegnate dentro i gruppi e i riepiloghi: non sono «la» carta, quindi niente data-card (l'app fa scorrere le
 // carte con lo stesso data-card da un aggiornamento all'altro: una copia la confonderebbe)
 const face = (c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=');
 const faces = (cards) => cards.map(face).join('');
@@ -102,9 +106,9 @@ export default {
     let centre, gioco = '';
     if (v.summary && v.phase !== 'play') centre = summaryHTML(st);
     else {
-      const selMoves = sel ? movesOf(st, sel) : [];
+      const selMoves = sel ? movesOf(st, cartaScelta(sel)) : [];
       const hint = selMoves.length === 1 ? selMoves[0].take : [];
-      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa presa' : ''} ${hint.includes(c) ? 'sn-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sn-ultima ultima' : ''}` })).join('');
+      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa presa' : ''} ${hint.includes(c) ? 'sn-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sn-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
       // M9: «Scopa!» o «Settebello» sul tavolo, solo nel fotogramma della presa
       const ev = !mv ? '' : mv.sweep ? evento('Scopa!', `sn-${v.deal}-${mv.n}`) : [mv.card, ...mv.take].includes('D7') ? evento('Settebello', `sn-${v.deal}-${mv.n}`) : '';
       const move = mv ? `<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
@@ -114,47 +118,58 @@ export default {
       centre = `${ev}<div class="sn-tavola" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}`;
     }
     // sn-mano-lunga: sul telefono la mano va su due file (più di 5 carte) e al tavolo resta meno altezza
-    return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}">${teams}${seats}<div class="sn-centro${gioco}">${centre}</div>${info}</div>`;
+    return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}" ${DROP_TAVOLO}>${teams}${seats}<div class="sn-centro${gioco}">${centre}</div>${info}</div>`;
   },
 
   hand(st, sel){
     const v = st.view;
     if (v.phase === 'smazzata') return fineMano(st);
     const hand = sorted(v.hand || []);
-    const cards = hand.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, sel, movesOf(st, c)) })).join('');
+    const carta = cartaScelta(sel);
+    const cards = hand.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, carta, movesOf(st, c)) })).join('');
     const turno = turnoCarta(st);
-    const moves = turno && sel && hand.includes(sel) ? movesOf(st, sel) : null;
+    const moves = turno && carta && hand.includes(carta) ? movesOf(st, carta) : null;
+    // con la carta alzata le prese sono i punti d'arrivo accesi in tavola (gesti.js); se la carta in tavola scelta sta
+    // in più prese, sopra la mano compaiono i gruppi possibili, con le sole facce (10 §4: niente «Prendi», «Lasciala»)
+    const gruppi = moves ? gruppiPresa(moves, sel) : [];
     let frase, choice = '';
     const mv = v.showMove;
     if (!turno) frase = mv ? (mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `Prende ${esc(nameOf(st, mv.seat))}`) : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
     else if (!moves) frase = tuoTurno();
     else if (!moves.length) frase = perche(st);
-    else if (moves.length === 1 && !moves[0].take.length){
-      frase = 'Non prende niente';
-      choice = `<div class="sn-prendi"><button class="sn-presa-btn sn-lascia" type="button" data-play="${sel}#0">Lasciala</button></div>`;
-    } else if (moves.length === 1){
-      frase = 'Tocca di nuovo';
-      choice = `<div class="sn-prendi"><button class="sn-presa-btn" type="button" data-play="${sel}#0" aria-label="Prendi ${moves[0].take.map(cardName).join(', ')}"><span class="sn-presa-testo">Prendi</span>${faces(moves[0].take)}</button></div>`;
-    } else {
+    else if (gruppi.length > 1){
       frase = 'Scegli la presa';
-      choice = `<div class="sn-prendi" role="group" aria-label="Prese possibili">${moves.map((m, i) => `<button class="sn-presa-btn" type="button" data-play="${sel}#${i}" aria-label="Prendi ${m.take.map(cardName).join(', ')}"><span class="sn-presa-testo">Prendi</span>${faces(m.take)}</button>`).join('')}</div>`;
-    }
+      choice = `<div class="sn-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="sn-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
+    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca di nuovo' : 'Non prende niente';
+    else frase = 'Scegli la presa';
     return `${momento(frase, { turno })}${choice}<div class="mano sn-mano n${hand.length}">${cards}</div>`;
   },
 
   /**
-   * Tocco su una carta della mano (key = carta) o su una presa proposta (key = carta#indice), §6.3: con una sola
-   * mossa possibile «Un tocco» gioca subito («Due tocchi»: il primo alza, il secondo gioca); con più prese la carta si
-   * alza e si gioca toccando una delle prese proposte. Restituisce { sel } oppure { action, sel }.
+   * Tocco su una carta della mano, §6.3: con una sola mossa possibile «Un tocco» gioca subito («Due tocchi»: il primo
+   * alza, il secondo gioca); con più prese la carta si alza e si gioca toccando la carta da prendere accesa in tavola
+   * (lascia). Restituisce { sel } oppure { action, sel }.
    */
-  tap(st, key, sel){
-    const [card, idx] = String(key).split('#');
-    const moves = movesOf(st, card);
-    if (idx != null){
-      const action = sel === card ? moves[Number(idx)] : null;
-      return action ? { action, sel: null } : { sel: moves.length ? card : null };
-    }
-    return toccoCarta(st, card, sel, { mosse: moves });
+  tap(st, card, sel){
+    return toccoCarta(st, card, cartaScelta(sel), { mosse: movesOf(st, card) });
+  },
+
+  /** Gesti (10 §3-§4): le carte da prendere, il tavolo se la carta non prende niente, i gruppi mentre si sceglie. */
+  bersagli(st, carte){
+    return carte.length === 1 ? bersagliPresa(movesOf(st, carte[0])) : [];
+  },
+
+  /** Lasciata (o toccato il punto d'arrivo): la presa che contiene la carta in tavola, oppure la scelta del gruppo. */
+  lascia(st, carte, chiave){
+    return carte.length === 1 ? lasciaPresa(movesOf(st, carte[0]), carte[0], chiave) : null;
+  },
+
+  /** Le carte alzate (gesti.js): la carta, anche mentre si sceglie il gruppo ({ carta, su }). */
+  alzate: alzataPresa,
+
+  /** La scelta che resta dopo un aggiornamento del tavolo (main.js). */
+  keep(st, sel){
+    return tieniPresa(movesOf(st, cartaScelta(sel)), sel);
   },
 
   /** Pulsanti che non sono carte: «avanti» dà le carte della smazzata successiva. */

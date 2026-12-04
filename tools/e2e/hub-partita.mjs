@@ -463,9 +463,16 @@ async function provaTocchi(){
       const n0 = S.gs[0].n;
       await p.click(`.tel-mano [data-play^="${card}"]`);
       await p.waitForTimeout(800);
-      const scelte = await p.locator('.tel-mano [data-play^="' + card + '#"]').count();
-      check('B-4', 'scopa: il clic mostra le scelte', scelte >= 2, `${scelte} scelte`);
+      // 10 §4 (PL-A, G2): niente pulsanti «Prendi»; con la carta alzata si accendono in tavola le carte da prendere
+      const accese = await p.locator('.tel-tavolo [data-drop^="t:"].acceso').count();
+      check('B-4', 'scopa: il clic accende le carte da prendere', accese >= 3, `${accese} accese`);
       check('B-4', 'scopa: il clic non gioca', S.gs[0].n === n0);
+      // il tre sta in tutte e due le prese: toccato, sopra la mano compaiono i due gruppi da toccare
+      await p.click('.tel-tavolo [data-drop="t:B3"].acceso');
+      await p.waitForTimeout(400);
+      const gruppi = await p.locator('.tel [data-drop^="g:"].acceso').count();
+      check('B-4', 'scopa: la carta in tavola che sta in due prese mostra i gruppi', gruppi === 2, `${gruppi} gruppi`);
+      check('B-4', 'scopa: nemmeno il tocco sul tre gioca', S.gs[0].n === n0);
       await shot(p, 'scopa-scelte');
       await p.ctx.close();
     }

@@ -313,12 +313,27 @@ test('scopone: interfaccia — tocchi, scelta della presa, mano ordinata, fotogr
   assert.deepEqual(ui.tap(st, 'D2', null), { sel: 'D2' });
   assert.deepEqual(ui.tap(st, 'D2', 'D2'), { action: play('D2', 'C2'), sel: null });
   assert.deepEqual(ui.tap(st, 'D7', 'D7'), { sel: 'D7' }, 'più prese: il secondo tocco non gioca');
-  assert.deepEqual(ui.tap(st, 'D7#1', 'D7'), { action: play('D7', 'C2', 'C5'), sel: null });
-  assert.deepEqual(ui.tap(st, 'D7#1', null), { sel: 'D7' });
   assert.deepEqual(ui.tap(st, 'C10', null), { sel: null }, 'carta non mia');
+  // gesti (10 §4): la carta sulla carta da prendere; niente pulsanti «Prendi» o «Lasciala»
+  assert.deepEqual(ui.bersagli(st, ['D7']), ['t:B4', 't:S3', 't:C2', 't:C5', 'g:0', 'g:1']);
+  assert.deepEqual(ui.lascia(st, ['D7'], 't:C2', 'D7'), { action: play('D7', 'C2', 'C5'), sel: null });
+  assert.deepEqual(ui.lascia(st, ['D7'], 't:B4', null), { action: play('D7', 'B4', 'S3'), sel: null });
+  assert.equal(ui.lascia(st, ['D7'], 'tavolo', null), null, 'chi può prendere deve prendere');
   const hand = ui.hand(st, 'D7');
-  assert.ok(hand.includes('data-play="D7#0"') && hand.includes('data-play="D7#1"'));
-  assert.ok(!/class="carta[^"]*mini-faccia[^"]*" data-card/.test(hand), 'le carte nei pulsanti non hanno data-card');
+  assert.ok(!hand.includes('data-play="D7#') && !/>Prendi|Lasciala/.test(hand) && !hand.includes('data-drop'), 'niente pulsanti di presa');
+  assert.ok(ui.table(st, 'D7').includes('data-drop="tavolo"') && ui.table(st, 'D7').includes('data-drop="t:C5"'));
+  // la carta in tavola sta in più prese: i gruppi sopra la mano, solo facce
+  const s2 = state({ hands: [['D7', 'D2'], ['C10'], ['B9'], ['B10']], table: ['S3', 'B4', 'C5', 'C2', 'B1'] });
+  const st2 = { ...st, view: scopone.view(s2, 0), legal: scopone.legal(s2, 0), status: scopone.status(s2) };
+  const scelta = { carta: 'D7', su: 'C2' };
+  assert.deepEqual(ui.lascia(st2, ['D7'], 't:C2', null), { sel: scelta });
+  const gruppi = ui.hand(st2, scelta);
+  assert.deepEqual([...gruppi.matchAll(/data-drop="(g:\d+)"/g)].map((x) => x[1]), ['g:0', 'g:2'], 'le due prese con il due');
+  assert.ok(!/class="carta[^"]*mini-faccia[^"]*" data-card/.test(gruppi), 'le facce nei gruppi non hanno data-card');
+  assert.ok(gruppi.includes('Scegli la presa') && !/>Prendi/.test(gruppi));
+  assert.deepEqual(ui.lascia(st2, ['D7'], 'g:2', scelta), { action: play('D7', 'C2', 'C5'), sel: null });
+  assert.deepEqual(ui.keep(st2, scelta), scelta);
+  assert.deepEqual(ui.alzate(scelta), ['D7']);
   const order = [...ui.hand(st, null).matchAll(/data-play="([A-Z]\d+)"/g)].map((x) => x[1]);
   assert.deepEqual(order, ['C1', 'D2', 'D7', 'B8', 'C9', 'S10'], 'la mano è in ordine di valore');
   assert.ok(ui.hand(st, null).includes('sn-mano n6'));
