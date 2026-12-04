@@ -8,20 +8,23 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 - **Pubblicato**: la pagina principale del sito è l'hub «Tavolata» (`apps/hub`). I giochi di movimento restano
   raggiungibili in `/screen/` come archivio. Sito: https://simulatorhub.s-porcelli.workers.dev
-- **Si gioca**: Briscola, Scopa, Sette e mezzo (posta fissa di 1 moneta virtuale), Tombola, Mercante in rete; altri
-  giochi in arrivo (vedi diario). Menu: «Inizia a giocare» → Giochi di Natale / Classici → gioco → «Come giocate?».
+- **Si gioca** (11 giochi, 04/12): Giochi di Natale: Tombola, Sette e mezzo (posta fissa di 1 moneta virtuale), Cucù,
+  Mercante in rete. Classici: Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40, Burraco. Tutti con il computer
+  tranne Tombola e Mercante. Menu: «Inizia a giocare» → mondo → gioco → «Come giocate?».
 - **Come**: un telefono (o tablet o computer) apre il tavolo e lo **trasmette sulla TV** (Chromecast con la
   Presentation API; altrimenti AirPlay / Duplica schermo, e allora quello schermo diventa il tavolo senza carte). Gli
   altri entrano con codice di 5 lettere o QR. Stato della partita sul server (Durable Object `Table`); viste private
   per telefono, TV senza mani. Decisione G6 in `docs/DECISIONI.md`.
-- **Verificato**: L0 (prove automatiche), L1 (`npm run e2e:hub`: briscola completa TV + 2 telefoni, tombola, partita
-  contro il computer, rientro dopo ricarica). Sul sito vero: una partita intera contro il computer via WebSocket da
-  script (03/12). **Non verificato**: telefoni veri, TV vere, iPhone, più di due persone, rete di casa.
+- **Verificato**: L0 (`npm test`, 417 prove), L1 (`npm run e2e:hub`: briscola completa TV + 2 telefoni, tombola,
+  computer, rientro, trasmissione con Presentation API finta; `npm run e2e:giochi`: tutti i giochi accesi dal menu
+  alla partita con TV, telefoni e computer). Sul sito vero: briscola intera contro il computer nel browser (04/12).
+  **Non verificato**: telefoni e TV veri, Chromecast vero, iPhone, più di due persone vere, rete di casa.
 - **Documenti**: `docs/gaming-hub/` 01 audit · 02 catalogo · 03 strategia · 04 percorsi · 05 identità · 06 architettura
   · 07 roadmap · `ricerca/` (carte italiane, internazionali e tavolo, feste, proprietà intellettuale, fattibilità).
 - **Decisioni che aspettano l'utente**: `docs/gaming-hub/03-strategia.md` §8 (nome, giochi con puntata, giochi
   d'autore, «senza Internet», destino dei giochi di movimento).
-- **Prossimo passo**: prova in casa (L2); poi Cucù, Scopone, Tressette. Mercante in fiera fermo: nome a rischio marchio.
+- **Prossimo passo**: prova in casa (L2) con Chromecast e telefoni veri, soprattutto mani lunghe (Burraco, Scala 40);
+  illustrazioni delle 40 figure del Mercante in rete (ora emoji); computer più forti dove serve.
 - **Archivio sportivo**: `apps/screen`, `apps/controller`, `packages/platform|net|protocol`, `archivio/sport-incompiuti`.
   Non si cancella senza conferma dell'utente; non si sviluppa.
 
@@ -221,3 +224,10 @@ Burraco compreso.
   con TV, telefoni e computer, mosse a caso, nessun errore nella pagina (8 su 8). Carte più grandi in Scopa e Sette e
   mezzo; «Lasciala in tavola» non copre più la carta scelta. Prove: `npm test` 369 verdi (con le prove del Cucù, non
   ancora acceso). In arrivo: Burraco, Cucù, Scala 40.
+- **Ancora il 04/12**: accesi anche **Cucù** (Natale), **Scala 40** e **Burraco** (Classici), sempre scritti da agenti
+  in parallelo con le fonti in testa ai `rules.js` (Burraco: pagat, Wikipedia, codice FITAB 2017; Scala 40: regolamento
+  FISCA, Wikipedia, pagat). `main.js`: `ui.keep(st, sel)` per i giochi che scelgono più carte; le varianti mostrano il
+  nome (`options.<k>.names`). Mano del Burraco riorganizzata dopo la prova nel browser (gruppi interi, al massimo 8
+  carte per riga) perché sul telefono il tavolo spariva. Nuova prova `tools/e2e/hub-trasmissione.mjs` (in `e2e:hub`):
+  Presentation API finta, «In onda», pagina ricevente senza comandi, mano mai sulla TV, ripiego sulla duplicazione.
+  Prove: `npm test` 417 verdi; `e2e:hub` e `e2e:giochi` superati. **Non verificato**: tutto ciò che è L2 e oltre.

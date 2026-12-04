@@ -57,5 +57,6 @@ unisce, non se ne importa codice**.
 npm test          # prove (node:test)
 npm run build     # pagine in dist/
 npm run e2e:hub   # TV e telefoni simulati in Chromium, screenshot in tools/e2e/out/
+npm run e2e:giochi # ogni gioco acceso, dal menu alla partita con TV, telefoni e computer
 npm run dev       # sito in locale su http://127.0.0.1:8787
 ```
