@@ -1,7 +1,8 @@
 // Controllo del design delle pagine dell'hub (criterio A-8, docs/gaming-hub/redesign/00-direzione-creativa.md §10):
 // contrasto, misure del testo, bersagli da toccare, trabocco orizzontale e testi sovrapposti, con lib/misure.mjs.
 // Pagine: inizio, catalogo del modo (TV e computer), categoria, scheda (senza modo, con il foglio dei modi; in modo
-// computer con il riquadro), regole, contro il computer, entra, nome (chi apre e chi entra), salotto (capotavola e
+// computer con il riquadro), regole, contro il computer, entra, nome (chi apre e chi entra), tavolo con i telefoni e i
+// fogli Invita, Computer e regole del capotavola, salotto (capotavola e
 // ospite) con i fogli sopra (menu «⋯», regole, conferma dell'uscita, nome, cambia gioco), mazzo, come funziona e TV in attesa;
 // a 360×640, 412×915, 1366×768 e 1920×1080; con l'orologio
 // al 04/12/2026 (feste) e al 15/06/2026. La TV in attesa si misura con le soglie della TV (testo ≥ 24 px, niente
@@ -69,7 +70,7 @@ try {
         } finally { await ctx.close(); }
       }
       // al tavolo: nome di chi apre, salotto del capotavola, nome di chi entra, salotto dell'ospite, TV in attesa
-      if (!['nome', 'salotto', 'fogli', 'ospite', 'tv'].some(vuoi)) continue;
+      if (!['nome', 'salotto', 'fogli', 'ospite', 'tv', 'telefoni'].some(vuoi)) continue;
       const cAnna = await contesto(w, h, quando, 'tv'), cBruno = await contesto(w, h, quando);
       try {
         const anna = await cAnna.newPage();
@@ -79,13 +80,13 @@ try {
         if (vuoi('nome')) await misura(anna, 'nome-apre', w, h, stagione);
         await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
         await anna.waitForSelector('.salotto [data-act="via"]');
-        const code = (await anna.textContent('.salotto-codice b')).trim();
+        const code = new URL(anna.url()).hash.match(/^#\/t\/([A-Z]{5})$/)[1];   // il codice sta sulla TV, non sul telefono (08 R4)
         const bruno = await cBruno.newPage();
         await bruno.goto(`${srv.url}/#/t/${code}`); await bruno.waitForSelector('[data-form="nome"]');
         if (vuoi('nome')) await misura(bruno, 'nome-entra', w, h, stagione);
         await bruno.fill('input[name="name"]', 'Bruno'); await bruno.click('[data-form="nome"] button[type="submit"]');
         await bruno.waitForSelector('.salotto .membri');
-        await anna.waitForFunction(() => document.querySelectorAll('.salotto .membri li').length === 2);
+        await anna.waitForFunction(() => document.querySelectorAll('.salotto .membri li:not(.vuota)').length === 2);
         if (vuoi('salotto')) await misura(anna, 'salotto-capo', w, h, stagione);
         if (vuoi('fogli')){
           // fogli sopra il salotto: menu «⋯», regole, conferma dell'uscita. Senza il controllo delle sovrapposizioni:
@@ -97,6 +98,12 @@ try {
           await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
           await anna.click('.salotto .membri [data-act="cambia-nome"]'); await anna.waitForSelector('#foglio-nome[open]');
           await misura(anna, 'foglio-nome', w, h, stagione, 'telefono', { sovrapposizioni: false });
+          await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+          await anna.click('.salotto [data-act="regole-tavolo"]'); await anna.waitForSelector('#foglio-regole[open] .regole-scelte');
+          await misura(anna, 'foglio-regole-capo', w, h, stagione, 'telefono', { sovrapposizioni: false });
+          await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+          await anna.click('.salotto [data-act="foglio-computer"]'); await anna.waitForSelector('#foglio-computer[open]');
+          await misura(anna, 'foglio-computer', w, h, stagione, 'telefono', { sovrapposizioni: false });
           await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
           await anna.click('.salotto [data-act="cambia-gioco"]'); await anna.waitForSelector('#foglio-giochi[open]');
           await misura(anna, 'foglio-giochi', w, h, stagione, 'telefono', { sovrapposizioni: false });
@@ -115,6 +122,20 @@ try {
           } finally { await cTv.close(); }
         }
       } finally { await cAnna.close(); await cBruno.close(); }
+      // ognuno dal suo telefono: il tavolo con «Invita» grande e il foglio con codice e QR
+      if (!['telefoni', 'fogli'].some(vuoi)) continue;
+      const cTel = await contesto(w, h, quando, 'telefoni');
+      try {
+        const elena = await cTel.newPage();
+        await elena.goto(`${srv.url}/#/modo/telefoni`); await elena.click('[data-apri="briscola"]');
+        await elena.fill('input[name="name"]', 'Elena'); await elena.click('[data-form="nome"] button[type="submit"]');
+        await elena.waitForSelector('.salotto [data-act="via"]');
+        if (vuoi('telefoni')) await misura(elena, 'salotto-telefoni', w, h, stagione);
+        if (vuoi('fogli')){
+          await elena.click('.salotto .bt[data-act="invita"]'); await elena.waitForSelector('#foglio-invita[open]');
+          await misura(elena, 'foglio-invita', w, h, stagione, 'telefono', { sovrapposizioni: false });
+        }
+      } finally { await cTel.close(); }
     }
   }
 } finally {

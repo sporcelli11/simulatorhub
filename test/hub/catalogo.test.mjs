@@ -12,6 +12,7 @@ import { menuScreen, stagioneFeste, sceltaComputer } from '../../apps/hub/src/me
 import { ricordo } from '../../apps/hub/src/store.js';
 
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
+const conModo = (modo, fn) => { ricordo.set('tavolata.modo', modo); try { return fn(); } finally { ricordo.set('tavolata.modo', null); } };
 const testi = (o) => JSON.stringify(o);
 
 test('i Classici vengono prima del Natale, e Briscola è la prima', () => {
@@ -37,16 +38,25 @@ for (const oggi of ['2026-12-04T10:00:00', '2026-06-15T10:00:00', '2027-01-05T10
   });
 }
 
-test('inizio (08 S1-S5): «Come giocate?» con i tre modi e che cosa serve, «Hai un codice?», niente catalogo', () => {
-  const { html } = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-04T10:00:00') });
+test('inizio (08 S1-S5, 09 §4): «Come giocate?» con la mano dei tre modi, «Gioca …», «Hai un codice?», niente catalogo', () => {
+  const oggi = new Date('2026-12-04T10:00:00');
+  const { html } = menuScreen({ view: 'inizio' }, { oggi });
   assert.match(html, /Come giocate\?/);
-  for (const m of ['tv', 'telefoni', 'computer']) assert.match(html, new RegExp(`href="#/modo/${m}"`));
-  assert.match(html, /Chromecast o Google TV\. Con iPhone si duplica lo schermo\./);
-  assert.match(html, /Nella stessa stanza o a distanza, con un link\./);
+  assert.match(html, /class="mano-modi" role="radiogroup"/);
+  const carte = [...html.matchAll(/class="carta-modo" role="radio" aria-checked="(true|false)"[^>]*data-modo="([a-z]+)"/g)].map((m) => [m[2], m[1]]);
+  assert.deepEqual(carte, [['tv', 'true'], ['telefoni', 'false'], ['computer', 'false']], 'tre carte; senza modo ricordato è scelta la TV');
+  assert.match(html, /class="bt gioca-modo" href="#\/modo\/tv"[^>]*>[\s\S]*?<span>Gioca con la TV<\/span>/);
+  const pc = conModo('computer', () => menuScreen({ view: 'inizio' }, { oggi }).html);
+  assert.match(pc, /aria-checked="true"[^>]*data-modo="computer"/, 'la mano parte dall\'ultimo modo scelto');
+  assert.match(pc, /href="#\/modo\/computer"[^>]*>[\s\S]*?<span>Gioca da solo<\/span>/);
   assert.match(html, /Hai un codice\?/);
-  assert.match(html, /Niente denaro, mai/);
+  assert.equal((html.match(/class="casella/g) || []).length, 5, 'cinque caselle');
+  assert.match(html, /href="#\/come"/, '«?»: Come funziona, dove stanno le spiegazioni');
   assert.equal((html.match(/data-game=/g) || []).length, 0, 'il catalogo sta in #/modo/<modo>');
   assert.ok(html.indexOf('Come giocate?') < html.indexOf('Hai un codice?'));
+  const come = menuScreen({ view: 'come' }).html;
+  assert.match(come, /Chromecast o Google TV/);
+  assert.match(come, /niente denaro/);
 });
 
 test('catalogo contro il computer: solo i 9 giochi con il computer; con la TV e i telefoni il tocco apre il tavolo', () => {
@@ -134,19 +144,20 @@ test('contro il computer: la scelta di partenza ha i posti del catalogo e il liv
   assert.match(menuScreen({ view: 'computer', id: 'tombola' }).html, /Senza computer: da 2 persone/);
 });
 
-// la scheda (08 S8, S9, S16): un'azione sola che segue il modo; il nome si chiede una volta
-const conModo = (modo, fn) => { ricordo.set('tavolata.modo', modo); try { return fn(); } finally { ricordo.set('tavolata.modo', null); } };
-const azioni = (html) => (html.match(/class="btn grande"/g) || []).length;
+// la scheda (08 S8, S9, S16): un'azione sola che segue il modo; il nome si chiede una volta. Azione principale: un .bt
+// pieno (oro o rosso); «Regole» è .bt.vetro, secondario
+const azioni = (html) => (html.match(/class="bt( rosso| oro)?"/g) || []).length;
+const pulsante = (act, testo) => new RegExp(`data-act="${act}"[^>]*>(?:<svg[\\s\\S]*?</svg>)?<span>${testo}</span>`);
 test('scheda (08 S8): niente «Come giocate?», un solo pulsante principale secondo il modo', () => {
   for (const id of ['briscola', 'tombola', 'burraco']){
     const senza = menuScreen({ view: 'gioco', id }).html;
     assert.ok(!/Come giocate\?/.test(senza), `${id}: la scheda non chiede più il modo`);
     assert.ok(!/si impara|Facile:/.test(senza), `${id}: niente riga della difficoltà (R7)`);
-    assert.match(senza, /data-act="scegli-modo"[^>]*>Gioca</, `${id}: senza modo «Gioca» apre il foglio dei modi`);
+    assert.match(senza, pulsante('scegli-modo', 'Gioca'), `${id}: senza modo «Gioca» apre il foglio dei modi`);
     assert.equal(azioni(senza), 1);
     for (const modo of ['tv', 'telefoni']){
       const html = conModo(modo, () => menuScreen({ view: 'gioco', id }).html);
-      assert.match(html, /data-act="apri-tavolo"[^>]*>Apri il tavolo</, `${id} ${modo}: «Apri il tavolo»`);
+      assert.match(html, pulsante('apri-tavolo', 'Apri il tavolo'), `${id} ${modo}: «Apri il tavolo»`);
       assert.match(html, /href="#\/modo\/(tv|telefoni)"/, `${id} ${modo}: si torna al catalogo del modo`);
       assert.equal(azioni(html), 1);
     }
@@ -157,7 +168,8 @@ test('scheda in modo computer (08 S9): il riquadro dentro la scheda; senza compu
   assert.match(html, /data-form="computer"/);
   assert.match(html, /data-act="posti"/);
   assert.match(html, /Regole: <b>classiche<\/b>/);
-  assert.equal(azioni(html), 1, 'il solo pulsante grande è «Inizia»');
+  assert.equal(azioni(html), 1, 'il solo pulsante pieno è «Inizia»');
+  assert.match(html, /class="bt rosso" type="submit">[\s\S]*?<span>Inizia<\/span>/);
   const riquadro = (h) => h.slice(h.indexOf('<aside'), h.indexOf('</aside>'));
   assert.equal(riquadro(menuScreen({ view: 'computer', id: 'scopa' }).html), riquadro(html), 'la rotta /computer mostra lo stesso riquadro');
   const tombola = conModo('computer', () => menuScreen({ view: 'gioco', id: 'tombola' }).html);
@@ -184,9 +196,9 @@ test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora 
   try {
     ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
     const html = menuScreen({ view: 'inizio' }, { oggi }).html;
-    assert.match(html, /class="torna" href="#\/t\/ABCDE"[^>]*>.*Torna al tavolo <b>ABCDE<\/b> · Briscola/s);
-    assert.ok(html.indexOf('class="torna"') < html.indexOf('Come giocate?'), 'prima dei modi');
+    assert.match(html, /class="chip torna" href="#\/t\/ABCDE"[^>]*aria-label="Torna al tavolo ABCDE, Briscola"[^>]*>[\s\S]*?<span>Briscola<\/span><b>ABCDE<\/b>/);
+    assert.ok(html.indexOf('class="chip torna"') < html.indexOf('Come giocate?'), 'nella barra, prima dei modi');
     ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
-    assert.ok(!/class="torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');
+    assert.ok(!/class="chip torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');
   } finally { ricordo.set('tavolata.tavoli', null); }
 });

@@ -6,17 +6,21 @@
 //   - conferma (#conferma): una domanda, un sì e un no;
 //   - il nome (#foglio-nome): «Cambia» accanto al proprio nome (08 S16);
 //   - i tre modi (#foglio-modi): «Gioca» sulla scheda aperta da un link, senza modo scelto (08 S8);
-//   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27).
+//   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27);
+//   - dal tavolo (09 §4): Invita (#foglio-invita: codice grande, QR, «Condividi il link»), Computer (#foglio-computer:
+//     tre livelli, il conto dei posti), e per il capotavola le regole con le scelte in cima (#foglio-regole).
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
 import { gameInfo, giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
-import { regoleHTML } from './regole.js';
+import { regoleHTML, opzioniHTML } from './regole.js';
 import { conferma } from './store.js';
 import { MODI } from './menu.js';
 import { GAMES } from '../../../games/index.js';
+import { qrSvg, postiTavolo } from './salotto.js';
+import { joinUrl } from './cast.js';
 
 /** La finestra con quell'id (creata la prima volta, in fondo al body). */
 function finestra(id, extra = ''){
@@ -33,7 +37,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -67,13 +71,19 @@ export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tav
 export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu-tavolo'); if (d?.open){ const det = d.querySelector('details')?.open; d.innerHTML = menuTavoloHTML(ctx); if (det) d.querySelector('details').open = true; } }
 
 // ---------- regole ----------
-/** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). */
-export function apriRegole(id, opzioni = null){
+/** Le scelte del capotavola in cima al foglio delle regole (08 S13): si ridisegnano quando il tavolo cambia. */
+const scelteHTML = (st) => `<section class="regole-scelte" aria-labelledby="regole-scelte-titolo"><h3 id="regole-scelte-titolo">Le vostre regole</h3>
+  ${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}</section>`;
+/** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
+ *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). */
+export function apriRegole(id, opzioni = null, st = null){
   const g = gameInfo(id);
   if (!g) return;
   const d = finestra('foglio-regole', 'foglio-regole');
-  d.innerHTML = `${chiudiX}<h2 id="foglio-regole-titolo">Regole · ${esc(g.name)}</h2>${regoleHTML(id, { pre: 'f', opzioni })}
-    <form method="dialog" class="foglio-piede"><button class="btn secondario">Torna al tavolo</button></form>`;
+  const scelte = st?.me?.capo && st.table.phase === 'salotto' && st.table.game === id;
+  d.dataset.gioco = id;
+  d.innerHTML = `${chiudiX}<h2 id="foglio-regole-titolo">Regole · ${esc(g.name)}</h2>${scelte ? scelteHTML(st) : ''}${regoleHTML(id, { pre: 'f', opzioni })}
+    <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
   apri(d);
   d.scrollTop = 0;
 }
@@ -85,8 +95,8 @@ export function chiediConferma({ titolo, testo, si = 'Sì', no = 'No', onSi }){
   const d = finestra('conferma', 'conferma');
   siFn = onSi;
   d.innerHTML = `<h2 id="conferma-titolo">${esc(titolo)}</h2>${(Array.isArray(testo) ? testo : [testo]).map((t) => `<p>${esc(t)}</p>`).join('')}
-    <div class="barra-scelte"><button type="button" class="btn" data-act="conferma-si">${esc(si)}</button>
-      <form method="dialog"><button class="btn secondario">${esc(no)}</button></form></div>`;
+    <div class="barra-scelte"><button type="button" class="bt" data-act="conferma-si">${esc(si)}</button>
+      <form method="dialog"><button class="bt vetro">${esc(no)}</button></form></div>`;
   apri(d);
 }
 /** Il «sì» della conferma: chiude e fa. */
@@ -99,7 +109,7 @@ export function chiediNome(nome = ''){
   d.innerHTML = `${chiudiX}<h2 id="foglio-nome-titolo">Il tuo nome</h2>
     <form class="modulo-nome" data-form="rinomina" novalidate>
       <label class="campo"><span>Come ti chiami?</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(nome)}"></label>
-      <button class="btn" type="submit">Salva</button>
+      <button class="bt" type="submit">Salva</button>
       <p class="errore" role="alert" hidden></p></form>`;
   apri(d);
   d.querySelector('input')?.select();
@@ -115,7 +125,7 @@ export function scegliModo(id){
   d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">Come giocate a ${esc(g.name)}?</h2>
     <div class="modi-scelta">${MODI.map((m) => (m.id === 'computer' && !g.computer
     ? `<p class="modo-nota">Senza computer: da ${minimo} persone</p>`
-    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}">${ICON[m.icon]}<b>${m.nome}</b><span>${m.serve}</span></button>`)).join('')}</div>`;
+    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}" aria-label="${m.nome}">${ICON[m.icon]}<b>${m.breve}</b></button>`)).join('')}</div>`;
   apri(d);
 }
 
@@ -150,6 +160,51 @@ export function apriCambiaGioco(ctx){
   d.innerHTML = cambiaGiocoHTML(ctx);
   apri(d);
   d.scrollTop = 0;
+}
+
+// ---------- dal tavolo: Invita e Computer (09 §4) ----------
+/** Invita (modo telefoni, «+» e «Invita»): il codice grande, il QR, il link da condividere. */
+export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Invita</h2>
+    <div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
+      <p class="invita-codice"><b>${code}</b><span>${esc(location.host)}</span></p></div>
+    <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Condividi il link</span></button>`;
+export function apriInvita(code){
+  const d = finestra('foglio-invita', 'foglio-invita');
+  d.innerHTML = invitaHTML(code);
+  apri(d);
+}
+/** Computer: un livello = un computer seduto in più. Il foglio resta aperto (per due computer due tocchi). */
+export function computerHTML(st){
+  const rules = GAMES[st.table.game]?.rules;
+  const n = st.table.members.length;
+  const pl = rules?.players, max = pl ? (pl.allowed ? Math.max(...pl.allowed) : pl.max) : n;
+  const pieno = n >= max;
+  const conta = `${ICON.persone}<span>${n} di ${postiTavolo(rules, n)}</span>`;
+  return `${chiudiX}<h2 id="foglio-computer-titolo">Computer</h2>
+    <p class="computer-conta" role="status">${conta}</p>
+    <div class="livelli">${[['facile', 'Facile'], ['normale', 'Normale'], ['bravo', 'Bravo']].map(([v, t]) => `<button type="button" class="bt vetro" data-act="bot" data-val="${v}" ${pieno ? 'disabled' : ''}>${ICON.bot}<span>${t}</span></button>`).join('')}</div>
+    ${pieno ? '<p class="nota">Tavolo pieno</p>' : ''}
+    <form method="dialog" class="foglio-piede"><button class="bt"><span>Fatto</span></button></form>`;
+}
+export function apriComputer(ctx){
+  if (!ctx.st?.table.game) return;
+  const d = finestra('foglio-computer', 'foglio-computer');
+  d.innerHTML = computerHTML(ctx.st);
+  apri(d);
+}
+/** I fogli aperti seguono il tavolo: il conto del foglio Computer, le scelte delle regole del capotavola. */
+export function aggiornaFogli(ctx){
+  const st = ctx.st;
+  if (!st) return;
+  const pc = document.getElementById('foglio-computer');
+  if (pc?.open && st.table.game && st.me?.capo && st.table.phase === 'salotto') pc.innerHTML = computerHTML(st);
+  else if (pc?.open) pc.close();
+  const sc = document.querySelector('#foglio-regole[open] .regole-scelte');
+  if (sc && st.me?.capo && st.table.phase === 'salotto' && st.table.game === sc.closest('dialog').dataset.gioco){
+    const aperte = sc.querySelector('details')?.open;
+    sc.outerHTML = scelteHTML(st);
+    if (aperte) document.querySelector('#foglio-regole .regole-scelte details')?.setAttribute('open', '');
+  }
 }
 
 // ---------- M6: il foglio scende chiudendo ----------

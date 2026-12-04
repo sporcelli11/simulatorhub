@@ -51,13 +51,10 @@ const contatore = () => {
   c.toccaTv = async (p, sel) => { c.tv++; await p.click(sel); };
   return c;
 };
-/** Inizio → un modo: la carta del modo; se sotto la mano c'è il pulsante «Gioca …» che non porta già lì, anche quello. */
+/** Inizio → un modo: un tocco sulla carta del modo (09 §4: la sceglie e, dopo la pioggia, porta al catalogo). */
 async function scegliModo(p, c, modo){
-  const link = `.inizio a[href="#/modo/${modo}"][data-modo="${modo}"]`;
-  if (await p.locator(link).count()) return c.tocca(p, link);
-  const carta = p.locator(`.inizio [data-modo="${modo}"][role="radio"]`);
-  if ((await carta.getAttribute('aria-checked')) !== 'true') await c.tocca(p, `.inizio [data-modo="${modo}"][role="radio"]`);
-  await c.tocca(p, `.inizio a[href="#/modo/${modo}"]`);
+  await c.tocca(p, `.inizio .carta-modo[data-modo="${modo}"]`);
+  await p.waitForSelector(`.catalogo[data-modo="${modo}"]`);
 }
 const nome = async (p, chi) => { await p.fill('[data-form="nome"] input[name="name"]', chi); await p.click('[data-form="nome"] button[type="submit"]'); };
 const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
