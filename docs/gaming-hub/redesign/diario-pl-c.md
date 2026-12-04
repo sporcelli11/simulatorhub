@@ -53,6 +53,35 @@ Un solo commit: i due cambi stanno nelle stesse righe di `table.js` e senza `git
 - **Non verificato**: il telefono di chi arriva a partita finita nel browser (oggi `main.js` mostra «Partita in corso»
   solo a chi non ha ancora un nome; chi ha un nome salvato entra e vede la fine). È il passo A8 di PL-A.
 
+### C4 · Testi delle opzioni degli 11 giochi (P0)
+
+- **File**: `games/*/rules.js` (solo `options` e i commenti delle fonti), `test/games/opzioni.test.mjs` (nuovo), questo
+  diario.
+- **Che cosa**: le 37 varianti degli 11 giochi hanno ora la forma del §9.1: `label` è la domanda, `names` dà un nome a
+  ogni valore (prima c'erano solo per il Burraco, e solo in parte), `help` è una frase su che cosa cambia, `advanced`
+  è sempre un booleano, `when` c'è dove la variante vale solo in certi casi: Briscola `dueTolto` (in 3) e
+  `carteDelCompagno` (in 4), Tressette `segnali` (in 4), Scopone `treRe` (con `carte: 9`). Testi da 04 §4.4 con le
+  correzioni del §5.5:
+  - «gettoni» al posto di «monete virtuali» e «montepremi» (Sette e mezzo e Mercante: «Gettoni a testa», «Gettoni che
+    ognuno mette nei premi»); le chiavi interne (`monete`, `quota`) e i valori restano uguali, anche quelli che
+    contengono parole come «paga» (`'nessuno paga'`): sono dati salvati, non testi;
+  - Scopone `carte`: «10 a testa, tavola vuota (scopone scientifico)» · «9 a testa e 4 in tavola»; il predefinito
+    resta 10 (decisione dell'utente aperta, §11.2);
+  - Burraco `premi`: predefinito «Pulito 200, semipulito 150, sporco 100»;
+  - Scala 40 `nonApertoCento` non dice più «paga»: «Chi non ha aperto conta 100?».
+  - Fonti delle opzioni dove il commento non le aveva: Briscola (`dueTolto`: Wikipedia e pagat; `carteDelCompagno`:
+    Briscola Più e Wikipedia), Tombola (`cartelle`, `tombolino`: «La Tombola!» e Wikipedia, da 02 §3.8), Sette e
+    mezzo (`pari`: pagat e Wikipedia per il banco, scheda 35 per i «pari rimborsati»).
+  - Nessun predefinito cambiato oltre al Burraco (C1).
+- **Prova C-3** (`test/games/opzioni.test.mjs`, 3 prove): per ogni variante degli 11 giochi il predefinito è tra i
+  valori, ci sono `label`, `help` (una frase), `advanced` booleano, un nome per ogni valore (né mancanti né in più,
+  tutti diversi), nessuna delle parole «monet», «soldi», «scommess», «vincit», «puntat», «montepremi», «paga»;
+  `when` usa solo `seats` (numeri ammessi dal gioco) e `options` (opzioni e valori che esistono); i predefiniti del
+  redesign (Burraco semipulito, Scopone 10 con il nome intero, gettoni nei testi di `monete`).
+- **Verifiche**: `npm test` 431 su 431 (9,8 s).
+- **Non verificato**: come appaiono i testi nel salotto. Oggi `salotto.js` mostra `label` e `names` in una tendina; il
+  foglio a pulsanti con `help`, `advanced` e `when` è il passo A12 di PL-A.
+
 ## Richieste agli altri pacchetti
 
 1. **PL-A (`main.js`, passo A8)**: con PL-C, `ciao` in fase `fine` riesce. Chi arriva a partita finita ha `st.me`
@@ -60,7 +89,12 @@ Un solo commit: i due cambi stanno nelle stesse righe di `table.js` e senza `git
    sedersi: entra alla prossima partita» invece del risultato «Hai vinto / Hai perso». Durante la partita il server
    risponde `errore` con `code: 'iniziata'` e il testo «La partita è già iniziata: entri appena finisce.»: quando la
    fase torna `fine` o `salotto` il telefono deve rimandare `ciao` da solo (oggi lo rimanda solo alla riconnessione).
-2. **PL-A (salotto)**: se serve la frase sul numero di giocatori anche prima di premere «Dai il via», c'è
+2. **PL-A (salotto, A12)**: i campi delle opzioni sono pronti negli 11 giochi (`label`, `names` per ogni valore,
+   `help`, `advanced`, `when`). `names` è un oggetto con chiave `String(valore)`: per i booleani `'true'`/`'false'`, per
+   i numeri `'10'`. `when.seats` è un elenco di numeri di giocatori, `when.options` un oggetto `{ opzione: valore }`.
+   Nel salotto di oggi `label` finisce dentro uno `<span>` senza `esc()`: i testi non hanno `<` né `&`, ma conviene
+   passarli da `esc()` come i nomi.
+3. **PL-A (salotto)**: se serve la frase sul numero di giocatori anche prima di premere «Dai il via», c'è
    `seatsPhrase(rules)` in `packages/engine/src/match.js` («in 2, 3 o 4», «da 3 a 20») e `rules.name`.
 
 ## Criteri di accettazione (§9.4)
@@ -69,7 +103,7 @@ Un solo commit: i due cambi stanno nelle stesse righe di `table.js` e senza `git
 |---|---|
 | C-1 | fatto e verificato (C1) |
 | C-2 | fatto e verificato (C2, prova «chi arriva tardi…» in `test/table/table.test.mjs`) |
-| C-3 | non ancora fatto |
+| C-3 | fatto e verificato (C4, `test/games/opzioni.test.mjs`) |
 | C-4 | non ancora fatto (P1) |
 | C-5 | non ancora fatto (P1) |
 | C-6 | non ancora fatto (P1) |

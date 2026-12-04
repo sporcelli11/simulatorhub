@@ -100,10 +100,19 @@ export default {
   players: { min: 3, max: 20 },
   rotateDeal: false,          // il mercante è il posto 0 (il capotavola)
   options: {
-    monete: { default: 50, values: [30, 50, 100], label: 'Monete virtuali a testa (senza alcun valore)' },
-    quota: { default: 5, values: [5, 10], label: 'Quota che ognuno versa nel montepremi' },
-    premi: { default: 3, values: [3, 4, 5], label: 'Carte premio' },
-    carte: { default: CARTE.asta, values: [CARTE.asta, CARTE.tutte], label: 'Carte date ai giocatori' },
+    // La chiave interna resta `monete` (stati salvati e prove); nei testi sono «gettoni» (CLAUDE.md: mai denaro).
+    monete: { default: 50, values: [30, 50, 100], advanced: false,
+      label: 'Gettoni a testa', names: { 30: '30 gettoni', 50: '50 gettoni', 100: '100 gettoni' },
+      help: 'Gettoni di gioco senza valore: servono per l’asta e per la classifica.' },
+    quota: { default: 5, values: [5, 10], advanced: true,
+      label: 'Gettoni che ognuno mette nei premi', names: { 5: '5 gettoni', 10: '10 gettoni' },
+      help: 'All’inizio ognuno mette questi gettoni nei premi; le aste li fanno crescere.' },
+    premi: { default: 3, values: [3, 4, 5], advanced: false,
+      label: 'Quante carte premio?', names: { 3: '3 premi', 4: '4 premi', 5: '5 premi' },
+      help: 'Più premi: più persone prendono qualcosa, ma ogni premio è più piccolo.' },
+    carte: { default: CARTE.asta, values: [CARTE.asta, CARTE.tutte], advanced: true,
+      label: 'Come si danno le carte?', names: { [CARTE.asta]: 'In parti uguali, con l’asta', [CARTE.tutte]: 'Il più possibile, anche senza asta' },
+      help: 'Con l’asta avanzano alcune carte che il mercante vende a chi offre di più.' },
   },
 
   setup({ seats, options, rng }){

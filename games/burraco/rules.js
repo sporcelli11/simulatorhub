@@ -465,9 +465,14 @@ export default {
   name: 'Burraco',
   players: { allowed: [2, 4] },
   options: {
-    punti: { default: 1005, values: [505, 1005, 1505, 2005, 0], label: 'Si vince a (punti)', names: { 0: 'Una mano sola' } },
-    premi: { default: 'semipulito', values: ['base', 'semipulito', 'completi'], label: 'Premi dei burrachi',
-      names: { base: 'Pulito 200, sporco 100', semipulito: 'Anche semipulito 150', completi: 'Anche semipulito, super burraco e burraco reale' } },
+    punti: { default: 1005, values: [505, 1005, 1505, 2005, 0], advanced: false,
+      label: 'Si gioca fino a',
+      names: { 505: '505 punti', 1005: '1005 punti', 1505: '1505 punti', 2005: '2005 punti', 0: 'Una mano sola' },
+      help: 'Una mano sola: partita breve. A 2005: una serata intera.' },
+    premi: { default: 'semipulito', values: ['base', 'semipulito', 'completi'], advanced: true,
+      label: 'Quanto valgono i burrachi?',
+      names: { base: 'Pulito 200, sporco 100', semipulito: 'Pulito 200, semipulito 150, sporco 100', completi: 'Anche super burraco 250 e burraco reale 300' },
+      help: 'Pulito: senza matte. Sporco: con una matta. Semipulito: con la matta, ma con almeno sette carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.' },
   },
 
   setup({ seats, options, rng }){

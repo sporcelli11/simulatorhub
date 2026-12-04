@@ -90,9 +90,15 @@ export default {
   players: { min: 2, max: 30 },
   rotateDeal: false,          // il banco resta a chi apre la partita (il capotavola)
   options: {
-    cartelle: { default: 2, values: [1, 2, 3, 4, 6], label: 'Cartelle per giocatore' },
-    // Tradizione diffusa: dopo la tombola si continua per una seconda tombola più piccola, il «tombolino».
-    tombolino: { default: false, values: [false, true], label: 'Si continua per il tombolino (seconda tombola)' },
+    // Quante cartelle: «La Tombola!» da una a tre [da fonte], Wikipedia numero variabile (02-benchmark-regole.md §3.8).
+    cartelle: { default: 2, values: [1, 2, 3, 4, 6], advanced: false,
+      label: 'Cartelle a testa', names: { 1: '1 cartella', 2: '2 cartelle', 3: '3 cartelle', 4: '4 cartelle', 6: '6 cartelle' },
+      help: 'Più cartelle, più numeri da seguire. Con 6 hai tutti i 90 numeri.' },
+    // Tradizione diffusa: dopo la tombola si continua per una seconda tombola più piccola, il «tombolino» («La Tombola!»:
+    // facoltativo [da fonte], 02 §3.8).
+    tombolino: { default: false, values: [false, true], advanced: false,
+      label: 'Dopo la tombola', names: { false: 'Si finisce', true: 'Si continua per il tombolino' },
+      help: 'Con il tombolino si gioca ancora per una seconda tombola.' },
   },
 
   setup({ seats, options, rng }){

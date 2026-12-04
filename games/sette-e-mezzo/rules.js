@@ -15,6 +15,8 @@
 // DOVE LE FONTI DIFFERISCONO (scelta fatta → variante, se c'è):
 // - Quando si punta (solo con la posta libera, vedi sotto): pagat (regola base) prima di ricevere la carta; uso
 //   italiano corrente dopo averla guardata. Parametro interno `puntata`, predefinito: dopo.
+// - Parità con il banco: pagat «the dealer wins all ties», Wikipedia incassa da chi ha «inferiore o uguale»: vince il
+//   banco (predefinito). Variante `pari`: i «pari rimborsati» della scheda 35 (varianti): nessuno cede il gettone.
 // - Matta da sola: Wikipedia «da sola vale mezzo punto»; pagat non pone il limite. Predefinito: da 1 a 7. Variante.
 // - Reale: pagat un sette e una figura qualsiasi; Wikipedia dello stesso seme (o matta e figura). Variante.
 // - Banco con il reale: pagat incassa la posta semplice da chi ha pari o meno; Wikipedia incassa il doppio. Qui pagat
@@ -160,11 +162,22 @@ export default {
   players: { min: 2, max: 12 },
   rotateDeal: false,          // il primo banco è il posto 0 (il capotavola); poi passa secondo le regole
   options: {
-    monete: { default: 20, values: [10, 20, 50], label: 'Monete virtuali a testa (senza alcun valore)' },
-    mani: { default: 10, values: [10, 20, 0], label: 'Numero di mani (0 = finché si vuole: chiude il banco o il capotavola)' },
-    pari: { default: 'vince il banco', values: ['vince il banco', OPT.pariRimborso], label: 'A parità con il banco' },
-    reale: { default: 'sette e figura', values: ['sette e figura', OPT.stessoSeme], label: 'Sette e mezzo reale (due carte, pagato doppio)' },
-    mattaDaSola: { default: 'da 1 a 7', values: ['da 1 a 7', OPT.mattaMezzo], label: 'La matta (re di denari) da sola vale' },
+    // La chiave interna resta `monete` (stati salvati e prove); nei testi sono «gettoni» (CLAUDE.md: mai denaro).
+    monete: { default: 20, values: [10, 20, 50], advanced: false,
+      label: 'Gettoni a testa', names: { 10: '10 gettoni', 20: '20 gettoni', 50: '50 gettoni' },
+      help: 'Gettoni di gioco senza valore: ogni mano ne mette in gioco uno. Servono solo per la classifica.' },
+    mani: { default: 10, values: [10, 20, 0], advanced: false,
+      label: 'Quante mani?', names: { 10: '10 mani', 20: '20 mani', 0: 'Finché volete' },
+      help: 'Finché volete: la partita la chiude il banco o il capotavola dal riepilogo di una mano.' },
+    pari: { default: 'vince il banco', values: ['vince il banco', OPT.pariRimborso], advanced: true,
+      label: 'A parità con il banco', names: { 'vince il banco': 'Vince il banco', [OPT.pariRimborso]: 'Ognuno tiene il suo gettone' },
+      help: 'Con gli stessi punti del banco: di solito vince il banco; con l’altra scelta nessuno cede il suo gettone.' },
+    reale: { default: 'sette e figura', values: ['sette e figura', OPT.stessoSeme], advanced: true,
+      label: 'Sette e mezzo reale', names: { 'sette e figura': 'Sette e una figura', [OPT.stessoSeme]: 'Sette e figura dello stesso seme' },
+      help: 'Il reale (sette e mezzo con due carte) vale doppio e fa passare il banco a chi lo fa.' },
+    mattaDaSola: { default: 'da 1 a 7', values: ['da 1 a 7', OPT.mattaMezzo], advanced: true,
+      label: 'La matta da sola vale', names: { 'da 1 a 7': 'Da 1 a 7', [OPT.mattaMezzo]: 'Mezzo punto' },
+      help: 'Il re di denari, se è la tua unica carta, vale quanto ti conviene oppure solo mezzo punto.' },
   },
 
   setup({ seats, options, rng }){

@@ -197,9 +197,17 @@ export default {
   name: 'Tressette',
   players: { allowed: [2, 4] },
   options: {
-    punti: { default: 31, values: [21, 31, 41], label: 'Si vince a (punti)' },
-    accuse: { default: ACCUSE.obbligatorie, values: [ACCUSE.obbligatorie, ACCUSE.facoltative, ACCUSE.no], label: 'Accuse (tre assi, due o tre; napoletana)' },
-    segnali: { default: SEGNALI.tutti, values: [SEGNALI.tutti, SEGNALI.senzaStriscio, SEGNALI.nessuno], label: 'In quattro, segnali di chi esce' },
+    punti: { default: 31, values: [21, 31, 41], advanced: false,
+      label: 'Si gioca fino a', names: { 21: '21 punti', 31: '31 punti', 41: '41 punti' },
+      help: 'A 31 nessuno vince con una sola smazzata.' },
+    accuse: { default: ACCUSE.obbligatorie, values: [ACCUSE.obbligatorie, ACCUSE.facoltative, ACCUSE.no], advanced: false,
+      label: 'Le accuse (tre assi, tre due o tre tre; la napoletana)',
+      names: { [ACCUSE.obbligatorie]: 'Le segna il gioco', [ACCUSE.facoltative]: 'Le dichiari tu', [ACCUSE.no]: 'Senza accuse' },
+      help: 'Le accuse danno punti a chi ha certe carte all’inizio. Le segna il gioco: le conta da solo alla tua prima carta. Le dichiari tu: tocca «Accusa» prima di giocare, se no le perdi.' },
+    segnali: { default: SEGNALI.tutti, values: [SEGNALI.tutti, SEGNALI.senzaStriscio, SEGNALI.nessuno], advanced: true, when: { seats: [4] },
+      label: 'Segnali al compagno',
+      names: { [SEGNALI.tutti]: 'Busso, striscio e volo', [SEGNALI.senzaStriscio]: 'Busso e volo', [SEGNALI.nessuno]: 'Nessuno' },
+      help: 'Chi apre la mano può dire qualcosa al compagno sulle sue carte. Si vedono sulla TV, come al tavolo dove si dicono ad alta voce.' },
   },
 
   setup({ seats, options, rng }){

@@ -140,8 +140,12 @@ export default {
   name: 'Scopa',
   players: { allowed: [2, 3, 4] },
   options: {
-    punti: { default: 11, values: [11, 16, 21], label: 'Si vince a (punti)' },
-    treRe: { default: true, values: [true, false], label: 'Con tre o quattro re in tavola si ridanno le carte' },
+    punti: { default: 11, values: [11, 16, 21], advanced: false,
+      label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
+      help: 'Più punti, partita più lunga.' },
+    treRe: { default: true, values: [true, false], advanced: true,
+      label: 'Tre o quattro re in tavola all’inizio?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
+      help: 'Se tra le quattro carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridà.' },
   },
 
   setup({ seats, options, rng }){

@@ -81,7 +81,9 @@ export default {
   name: 'Rubamazzo',
   players: { min: 2, max: 4 },
   options: {
-    prendeTutte: { default: false, values: [false, true], label: 'Con più carte uguali in tavola si prendono tutte' },
+    prendeTutte: { default: false, values: [false, true], advanced: true,
+      label: 'Più carte uguali in tavola?', names: { false: 'Se ne prende una', true: 'Si prendono tutte' },
+      help: 'Se in tavola ci sono due 5 e giochi un 5: ne prendi uno solo, oppure tutti e due.' },
   },
 
   setup({ seats, options, rng }){
