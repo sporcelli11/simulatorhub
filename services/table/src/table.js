@@ -9,6 +9,11 @@
 // Chi ospita sa chi è collegato (online: insieme degli id dei giocatori) e lo passa a handle e stateFor; quando i
 // collegamenti cambiano chiama presence(), e punta la sveglia su wakeAt() (mossa del computer, capotavola assente).
 //
+// Account (facoltativi): chi ospita mette in att.utente l'id dell'utente che ha aperto il collegamento, letto dalla
+// sessione dal server (mai dal client). Al via si fissa chi siede a ogni posto (table.posti); a fine partita, se fra i
+// posti c'è almeno un utente, la partita va in coda (table.daScrivere) e chi ospita la scrive nel database
+// (services/api/src/partite.js). Gli id degli utenti non escono mai nelle viste (stateFor).
+//
 // Il capotavola è il primo giocatore vero arrivato, finché non esce o non resta scollegato più di
 // TABLE_LIMITS.capoAwayMs: allora il ruolo passa al primo giocatore vero collegato, e resta a lui.
 // Le mosse «di servizio» (avanti: ridare le carte; chiudi: chiudere la partita) che le regole danno a più posti le fa
@@ -121,10 +126,19 @@ function scheduleBot(t, games, now){
   // il riepilogo di una mano che chiude il computer (banco) resta un po' di più, per leggerlo
   if (bm) t.botAt = now + (bm.legal.every((a) => SERVICE.has(a.type)) ? TABLE_LIMITS.botServiceDelayMs : TABLE_LIMITS.botDelayMs);
 }
+/** Partite in coda per il database: al più max per tavolo, tries tentativi (chi ospita riprova, con attese che
+ *  partono da retryMs e raddoppiano fino a 64 volte: in tutto circa 7 ore). */
+export const PENDING = Object.freeze({ max: 20, tries: 12, retryMs: 60_000 });
 function afterMove(t, m, games, now){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; }
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; queueResult(t, now); }
   else scheduleBot(t, games, now);
+}
+/** A fine partita, se al tavolo c'era almeno un utente: seme, varianti, mosse e posti, da rigiocare e scrivere. */
+function queueResult(t, now){
+  if (!t.posti?.some((p) => p.utente)) return;
+  const { seed, options, seats, log } = t.match;
+  t.daScrivere = [...(t.daScrivere || []), { game: t.game, seed, options, seats, log, posti: t.posti, inizio: t.inizio ?? now, fine: now, tentativi: 0 }].slice(-PENDING.max);
 }
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
@@ -146,6 +160,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online 
       me = { id: `g${table.nextId++}`, keyHash, name, bot: null };
       table.members.push(me);
     } else if (name) me.name = name;
+    me.utente = att.utente || null;             // l'account di questo collegamento (o nessuno): lo decide chi ospita
     att.id = me.id;
     return done();
   }
@@ -197,6 +212,8 @@ export async function handle(table, att, msg, { games, now = Date.now(), online 
       table.seats = [...order.slice(shift), ...order.slice(0, shift)];
       const m = createMatch(g.rules, { seats: n, options: table.options });
       table.phase = 'partita';
+      table.inizio = now;
+      table.posti = table.seats.map((id) => { const x = table.members.find((y) => y.id === id); return x.bot ? { bot: x.bot } : { utente: x.utente || null }; });
       afterMove(table, m, games, now);
       return done();
     }

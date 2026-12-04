@@ -10,6 +10,7 @@ import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, cre
 import { isCode, newCode } from '../../table/src/table.js';
 import { conIntestazioni } from '../../api/src/http.js';
 export { Table } from '../../table/src/durable.js';
+import { INTESTAZIONE_UTENTE } from '../../table/src/durable.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
 
@@ -61,12 +62,22 @@ async function instrada(request, env, ctx){
     if (!isCode(tm[1])) return new Response('codice non valido', { status: 400 });
     if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
     if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
-    return env.TABLES.get(env.TABLES.idFromName(tm[1])).fetch(request);
+    // chi è il giocatore (account facoltativi): lo dice la sessione letta qui, mai un'intestazione del client
+    return env.TABLES.get(env.TABLES.idFromName(tm[1])).fetch(await perIlTavolo(request, env));
   }
   // API della piattaforma (stato, account, profilo): services/api, caricata alla prima richiesta che la usa
   if (url.pathname.startsWith('/api/')) return (await import('../../api/src/index.js')).apiPer('worker').fetch(request, env, ctx);
   if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
   return null;
+}
+
+/** La richiesta per il Durable Object del tavolo: l'intestazione dell'utente la mette solo il server. Senza cookie di
+ * sessione non si carica nemmeno l'API (gli ospiti non pagano niente). */
+async function perIlTavolo(request, env){
+  const pulita = new Headers(request.headers);
+  if (!pulita.has(INTESTAZIONE_UTENTE) && !/tavolata\.session_token=/.test(pulita.get('cookie') || '')) return request;
+  if (!/tavolata\.session_token=/.test(pulita.get('cookie') || '')){ pulita.delete(INTESTAZIONE_UTENTE); return new Request(request, { headers: pulita }); }
+  return (await import('../../api/src/sessione-tavolo.js')).richiestaPerIlTavolo(request, env);
 }
 
 /** Origine ammessa: la stessa del sito, più quelle elencate in ALLOWED_ORIGINS (separate da virgole), se c'è. */

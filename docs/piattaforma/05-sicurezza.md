@@ -1,7 +1,7 @@
 # Piattaforma online · 05 · Sicurezza
 
-Stato: D4 (account) e presa di possesso degli account non confermati. Il documento si completa in D5-D7 (risultati
-delle partite, CI, backup). Le scelte e le fonti sono in `02-scelte.md` e in `ricerca-2026-12-04.md`.
+Stato: D4 (account), presa di possesso degli account non confermati, D5 (risultati delle partite). Il documento si
+completa in D6-D7 (CI, backup). Le scelte e le fonti sono in `02-scelte.md` e in `ricerca-2026-12-04.md`.
 
 Principi: **si gioca senza account** (l'ospite non crea righe); **fallisce chiusa** (configurazione incompleta =
 niente account, risposta 503); **dati minimi**; **il server decide** (il client non manda mai risultati né permessi);
@@ -83,7 +83,7 @@ nuovo** (`prendiPossesso` in `services/api/src/auth.js`, in una transazione):
 La presa di possesso scatta solo **dopo** il codice giusto (o il ritorno di Google/Apple): un codice sbagliato non tocca
 l'account, quindi nessuno può azzerare una registrazione in attesa. Si scrive l'evento `presa_di_possesso`.
 Partite e statistiche non ci sono: un account non confermato non ha una sessione con la password, e il tavolo scrive i
-risultati solo per gli account confermati (D5, con la sua prova). Prove: `test/db/auth-possesso.db-test.mjs`, con lo
+risultati solo per gli account confermati (§8, prova in `test/db/partite.db-test.mjs`). Prove: `test/db/auth-possesso.db-test.mjs`, con lo
 scenario completo (l'attaccante si registra con l'email della vittima, la vittima entra con Google, alla fine
 dell'attaccante non resta niente: password, nome utente, nome, consensi, codici; il suo nome utente torna libero),
 le varianti con il codice e con la nuova password, l'attaccante entrato con un Google non verificato (sessione,
@@ -96,8 +96,10 @@ recuperabile dalla vittima in ogni momento con il codice** (nuova password con i
 anche sugli account confermati, e sostituisce la password; prova in `test/db/auth.db-test.mjs`). Legare la conferma al
 browser che si è registrato non servirebbe: in questo caso è proprio il browser dell'attaccante. L'email di conferma
 lo dice: «Non dare questo codice a nessuno. Se non hai chiesto tu un account, ignora questa email: senza codice
-l'account si cancella da solo dopo un giorno.» (la pulizia giornaliera cancella gli account non confermati dopo 1
-giorno).
+l'account si cancella da solo dopo un giorno.» **Questa frase vale solo con la pulizia programmata** (`npm run
+db:pulizia` ogni giorno: cancella gli account non confermati dopo 1 giorno). Oggi la pulizia non gira da sola: si
+programma in D6 insieme al backup giornaliero, e funziona davvero solo quando il database (Neon) è collegato. Prima
+di accendere gli account va controllato che giri.
 
 ## 5. API
 
@@ -131,16 +133,44 @@ giorno).
   `tools/db/controlla-hyperdrive.mjs` sulla configurazione vera (`06-ambienti-e-rilascio.md` §5).
 - Un client Postgres per richiesta, chiuso alla fine; nessun pool globale nel Worker.
 
-## 8. Dimensione e avvio del Worker
+## 8. Risultati delle partite
 
-Con l'API e Better Auth (`wrangler deploy --dry-run`, 04/12/2026): **3.146,50 KiB, 543,99 KiB compressi**, sotto i
-limiti di **tutti e due i piani** (3 MB compressi con Workers Free, 10 MB con Workers Paid). Prima dell'API erano
+- Li scrive **solo il tavolo** (Durable Object `Table`; in sviluppo il server Node): non esiste una rotta per mandare
+  risultati (prova in `test/db/partite.db-test.mjs`).
+- **Chi è il giocatore** lo dice la sessione, letta dal Worker quando il telefono apre il WebSocket del tavolo
+  (`services/api/src/sessione-tavolo.js`). Il Worker toglie **sempre** l'intestazione `x-tavolata-utente` mandata dal
+  browser e la rimette solo con l'id letto dalla sessione; il Durable Object non è raggiungibile dai browser. Solo
+  account **confermati**; senza cookie, con gli account spenti o con un errore si gioca da ospite (il gioco non si
+  ferma mai per gli account; senza cookie l'API non si carica nemmeno).
+- Gli id degli utenti restano nel tavolo: **non escono mai nelle viste** (prova che li cerca in tutto ciò che ricevono
+  telefoni e TV).
+- A fine partita il tavolo mette in coda seme, varianti, mosse e posti; poi la partita si **rigioca dal seme e dalle
+  mosse** e il risultato si ricava dal replay, non dallo stato salvato. Una partita manomessa (mossa non valida, non
+  finita, seme sbagliato, gioco sconosciuto) si scarta e si scrive nel registro.
+- Una transazione: `matches` (id = impronta SHA-256 del seme, il seme non va nel database), `match_players`, `user_game_stats`.
+  Scrivere due volte la stessa partita non cambia nulla (il tavolo può riprovare dopo un errore di rete).
+- Ospiti e computer **senza utente**; una partita di soli ospiti e computer non scrive niente. Lo stesso account su
+  due posti conta una volta.
+- Database che non risponde: il tavolo riprova con attese che raddoppiano (1, 2, 4… fino a 64 minuti, 12 tentativi,
+  circa 7 ore), poi lascia perdere; il tavolo abbandonato non si chiude finché ha partite da scrivere.
+- Prove: `test/api/partite.test.mjs` (esiti di ogni gioco del catalogo giocato fino alla fine, coda del tavolo, id mai
+  nelle viste, il Worker che toglie l'intestazione), `test/table/hosts.test.mjs` (Durable Object: intestazione →
+  collegamento, attese dei tentativi), `test/db/partite.db-test.mjs` (scrittura vera su Postgres, due volte = una,
+  solo confermati, squadre, partite manomesse, il giro completo nel Durable Object e nel server di sviluppo: un
+  browser si registra, apre il tavolo con il cookie e un'intestazione falsa con l'id di un altro utente, gioca contro
+  il computer; conta solo il cookie).
+
+## 9. Dimensione e avvio del Worker
+
+Con l'API e Better Auth (`wrangler deploy --dry-run`, 04/12/2026): **3.146,50 KiB, 543,99 KiB compressi**; con i
+risultati delle partite (D5) **3.176,09 KiB, 550,38 KiB compressi**. Sotto i limiti di **tutti e due i piani** (3 MB
+compressi con Workers Free, 10 MB con Workers Paid). Prima dell'API erano
 215,35 KiB (54,59 KiB compressi). Le parti più grandi: zod (~850 KiB non compressi, comprese le traduzioni dei
 messaggi), Kysely (~660 KiB), Better Auth (~775 KiB). L'API si carica alla prima richiesta sotto `/api/`; avvio
 misurato con `wrangler check startup`: ~54 ms di CPU in locale (limite di Cloudflare: 1 s). Se servirà spazio, zod si
 può alleggerire.
 
-## 9. Non verificato e rischi aperti
+## 10. Non verificato e rischi aperti
 
 - Non provati: Hyperdrive vero verso Neon, Cloudflare Email Service vero (consegna, cartella spam), Turnstile con le
   chiavi vere e il widget nella pagina, Google e Apple veri (Apple: `form_post`, email nascosta, nome solo al primo
@@ -148,3 +178,12 @@ può alleggerire.
 - Il client secret di Apple scade dopo al più 6 mesi: va rifatto prima (`06-ambienti-e-rilascio.md` §3).
 - La conferma dell'email con il codice dato dalla vittima all'attaccante (§4): solo con la sua collaborazione,
   recuperabile con il codice.
+- Risultati (§8): provati con Node (prove sopra) e su `wrangler dev` (workerd, Hyperdrive verso il Postgres locale,
+  04/12/2026: due account confermati, il secondo apre il tavolo con il suo cookie e l'intestazione falsa con l'id del
+  primo, briscola contro il computer; il WebSocket si apre in 27 ms con la lettura della sessione, a fine partita una
+  riga in `matches`, due posti, le statistiche solo del secondo; un ospite con la stessa intestazione falsa non scrive
+  niente). Non provati su Cloudflare vero: Hyperdrive verso Neon, i tentativi con l'allarme del Durable Object dopo
+  l'ibernazione.
+- Una sessione chiusa (uscita, cancellazione dell'account) non chiude il WebSocket già aperto: la partita in corso
+  resta di quell'account fino alla fine. Se l'account è stato cancellato, la scrittura trova l'utente che non c'è
+  più e lo tratta da ospite.

@@ -1,15 +1,21 @@
 // Tavolo online · Durable Object «Table»: un oggetto per tavolo, stato autorevole nello storage, WebSocket in
 // hibernation. La logica è in table.js (la stessa del server di sviluppo e del gioco in solitaria nel browser).
-// Un solo allarme serve due scopi: far giocare il computer (botAt) e chiudere i tavoli abbandonati.
-import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, TABLE_LIMITS } from './table.js';
+// Un solo allarme serve tre scopi: far giocare il computer (botAt), chiudere i tavoli abbandonati e riprovare a
+// scrivere nel database le partite finite (table.daScrivere, quando ci sono utenti: services/api/src/partite.js).
+// Chi è l'utente di un collegamento lo dice SOLO il Worker, con l'intestazione INTESTAZIONE_UTENTE letta dalla
+// sessione (services/api/src/sessione-tavolo.js); il Durable Object non è raggiungibile direttamente dai browser.
+import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, TABLE_LIMITS, PENDING } from './table.js';
 import { GAMES } from '../../../games/index.js';
+
+export const INTESTAZIONE_UTENTE = 'x-tavolata-utente';
+const ID_UTENTE = /^[A-Za-z0-9_-]{8,64}$/;
 
 const PING = 'ping', PONG = 'pong';
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 export class Table {
   constructor(ctx, env){
-    this.ctx = ctx; this.env = env; this.table = undefined; this.queue = Promise.resolve();
+    this.ctx = ctx; this.env = env; this.table = undefined; this.queue = Promise.resolve(); this.scrivendo = null;
     if (typeof ctx.setWebSocketAutoResponse === 'function' && typeof globalThis.WebSocketRequestResponsePair === 'function')
       ctx.setWebSocketAutoResponse(new globalThis.WebSocketRequestResponsePair(PING, PONG));
   }
@@ -18,8 +24,41 @@ export class Table {
   async save(){
     await this.ctx.storage.put('table', this.table);
     const idle = this.table.touchedAt + TABLE_LIMITS.idleTtlMs;
-    const wake = wakeAt(this.table, Date.now());   // mossa del computer, oppure il capotavola scollegato da troppo
-    await this.ctx.storage.setAlarm(wake != null ? Math.min(wake, idle) : idle);
+    const now = Date.now();
+    const wake = wakeAt(this.table, now);          // mossa del computer, oppure il capotavola scollegato da troppo
+    // partite da scrivere: subito, oppure (dopo un errore del database) a scriviDopo; l'allarme fa da riserva
+    const pending = this.table.daScrivere?.length > 0, dopo = this.table.scriviDopo ?? 0;
+    const retry = pending ? (dopo > now ? dopo : now + PENDING.retryMs) : null;
+    await this.ctx.storage.setAlarm(Math.min(...[wake, retry, idle].filter((x) => x != null)));
+    if (pending && dopo <= now) this.scriviPartite();
+  }
+  /** Scrive le partite in coda (fuori dalla coda dei messaggi: il tavolo non aspetta il database). */
+  scriviPartite(){
+    if (this.scrivendo) return this.scrivendo;
+    const coda = (this.table?.daScrivere || []).slice();
+    if (!coda.length) return null;
+    this.scrivendo = (async () => {
+      let esiti;
+      try { esiti = await (await import('../../api/src/partite-tavolo.js')).scriviCoda(coda, this.env); }
+      catch { esiti = coda.map(() => 'riprova'); }
+      await this.serial(async () => {
+        if (!(await this.load())) return;
+        const fatte = new Set(coda.filter((_, i) => esiti[i] === 'fatto').map((p) => p.seed));
+        const riprova = new Set(coda.filter((_, i) => esiti[i] !== 'fatto').map((p) => p.seed));
+        this.table.daScrivere = (this.table.daScrivere || []).filter((p) => !fatte.has(p.seed))
+          .map((p) => (riprova.has(p.seed) ? { ...p, tentativi: (p.tentativi || 0) + 1 } : p))
+          .filter((p) => p.tentativi < PENDING.tries);
+        // dopo un errore del database si riprova con attese che raddoppiano (1, 2, 4… fino a 64 minuti)
+        const prove = Math.max(0, ...this.table.daScrivere.map((p) => p.tentativi || 0));
+        this.table.scriviDopo = riprova.size && this.table.daScrivere.length ? Date.now() + PENDING.retryMs * 2 ** Math.min(prove - 1, 6) : null;
+        await this.save();
+      });
+    })().finally(() => {
+      this.scrivendo = null;
+      // partite finite mentre si scriveva: subito, se il database non ha appena dato errore
+      if (this.table?.daScrivere?.length && !(this.table.scriviDopo > Date.now())) this.scriviPartite();
+    });
+    return this.scrivendo;
   }
   sockets(){ return this.ctx.getWebSockets().map((ws) => ({ ws, att: ws.deserializeAttachment() || {} })).filter((c) => !c.att.gone); }
   online(){ return new Set(this.sockets().map((c) => c.att.id).filter(Boolean)); }
@@ -42,10 +81,11 @@ export class Table {
     const live = this.sockets();
     if (role === 'tv' && live.filter((c) => c.att.role === 'tv').length >= TABLE_LIMITS.tvs) return json({ error: 'troppe-tv' }, 429);
     if (live.length >= TABLE_LIMITS.members * 2 + TABLE_LIMITS.tvs) return json({ error: 'troppi' }, 429);
+    const utente = role === 'p' ? request.headers?.get?.(INTESTAZIONE_UTENTE) : null;
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ role });
+    server.serializeAttachment({ role, ...(utente && ID_UTENTE.test(utente) ? { utente } : {}) });
     if (role === 'tv') this.broadcast();   // i telefoni sanno subito che la TV c'è (table.tv)
     else server.send(JSON.stringify(stateFor(this.table, { role }, { games: GAMES, online: new Set(live.map((c) => c.att.id).filter(Boolean)), tvs: live.filter((c) => c.att.role === 'tv').length })));
     return new Response(null, { status: 101, webSocket: client });
@@ -80,7 +120,7 @@ export class Table {
     return this.serial(async () => {
       if (!(await this.load())) return;
       const now = Date.now();
-      if (isExpired(this.table, now, this.sockets().length)){ await this.ctx.storage.deleteAll(); this.table = null; return; }
+      if (isExpired(this.table, now, this.sockets().length) && !this.table.daScrivere?.length){ await this.ctx.storage.deleteAll(); this.table = null; return; }
       const changed = tick(this.table, { games: GAMES, now });
       const moved = presence(this.table, this.online(), now);
       await this.save();

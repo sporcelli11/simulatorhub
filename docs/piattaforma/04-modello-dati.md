@@ -92,7 +92,7 @@ Prova: `test/db/schema.db-test.mjs` («cancellare un utente…»), eseguita con 
 |---|---|---|
 | utenti, sessioni, modi di entrare, verifiche | Better Auth (API `/api/auth/*`) | il client direttamente |
 | profilo, consensi | API `/api/io/*` (dati convalidati) | |
-| partite, posti, statistiche | **il tavolo** (Durable Object) a fine partita, dopo aver rigiocato la partita dal seme e dalle mosse, in una transazione; scrivere due volte la stessa partita non cambia nulla | un client: non esiste un'API per mandare risultati |
+| partite, posti, statistiche | **il tavolo** (Durable Object) a fine partita, dopo aver rigiocato la partita dal seme e dalle mosse, in una transazione; scrivere due volte la stessa partita non cambia nulla; solo per gli account **confermati** (gli altri come ospiti); Scala 40 senza punti nelle statistiche (i suoi punti sono penalità). Dettagli in `05-sicurezza.md` §8 | un client: non esiste un'API per mandare risultati |
 | eventi di sicurezza | API (accessi, blocchi, cancellazioni) | |
 | catalogo dei giochi | `npm run db:migrate` / `db:giochi` dal codice | |
 | pulizia | `npm run db:pulizia` (flusso di manutenzione) | |

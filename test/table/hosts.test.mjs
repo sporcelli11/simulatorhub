@@ -227,3 +227,50 @@ test('Durable Object Table: table.tv conta le TV collegate', async () => {
     assert.equal(phone.last().table.tv, 0);
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
 });
+
+test('Durable Object Table: l’utente arriva solo dall’intestazione del Worker; partita in coda, tentativi con attese che raddoppiano, poi lasciata perdere', async () => {
+  const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response, realNow = Date.now;
+  globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
+  globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
+  let clock = 5_000_000; Date.now = () => clock;
+  try {
+    const ctx = fakeCtx();
+    const obj = new Table(ctx, {});                         // nessuna configurazione: il database non si raggiunge
+    await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'utenteAnna0001' }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'non va bene!' }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv', headers: new Headers({ 'x-tavolata-utente': 'utenteTv000001' }) });
+    const [anna, bruno, tv] = ctx.sockets;
+    assert.deepEqual([anna.att, bruno.att, tv.att], [{ role: 'p', utente: 'utenteAnna0001' }, { role: 'p' }, { role: 'tv' }]);
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) }));
+    await obj.webSocketMessage(bruno, JSON.stringify({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) }));
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'gioco', game: 'briscola' }));
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'via' }));
+    let guard = 0;
+    while (anna.last((m) => m.t === 'stato').table.phase === 'partita'){
+      for (const ws of [anna, bruno]){ const s = ws.last((m) => m.t === 'stato'); if (s.legal.length) await obj.webSocketMessage(ws, JSON.stringify({ t: 'mossa', action: s.legal[0] })); }
+      assert.ok(++guard < 100);
+    }
+    assert.ok(![...anna.sent, ...bruno.sent, ...tv.sent].some((m) => JSON.stringify(m).includes('utenteAnna0001')), 'l’id non esce mai');
+    await obj.scrivendo;                                   // primo tentativo a fine partita: senza database va male
+    let t = ctx.store.get('table');
+    assert.equal(t.daScrivere.length, 1);
+    assert.equal(t.daScrivere[0].tentativi, 1);
+    assert.equal(t.scriviDopo, clock + 60_000);
+    assert.equal(ctx.store.get('__alarm'), clock + 60_000, 'l’allarme è puntato sul prossimo tentativo');
+    // un messaggio prima di scriviDopo non fa ritentare
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'salotto' }));
+    assert.equal(obj.scrivendo, null);
+    const attese = [];
+    for (let i = 2; i <= 12; i++){
+      clock = ctx.store.get('table').scriviDopo;
+      await obj.alarm();
+      await obj.scrivendo;
+      t = ctx.store.get('table');
+      if (i < 12){ assert.equal(t.daScrivere[0].tentativi, i); attese.push((t.scriviDopo - clock) / 60_000); }
+    }
+    assert.deepEqual(attese, [2, 4, 8, 16, 32, 64, 64, 64, 64, 64]);
+    assert.deepEqual(t.daScrivere, [], 'dopo 12 tentativi la partita si lascia perdere');
+    assert.equal(t.scriviDopo, null);
+  } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; Date.now = realNow; }
+});

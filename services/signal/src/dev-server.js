@@ -41,6 +41,18 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     presence(t.table, online, Date.now());          // il capotavola scollegato da troppo passa il ruolo
     for (const c of t.conns){ try { c.ws.send(JSON.stringify(stateFor(t.table, c.att, { games: GAMES, online, tvs }))); } catch { /* caduto */ } }
   };
+  // partite finite con almeno un utente: le scrive il tavolo (services/api/src/partite-tavolo.js), mai il client
+  const tableWrite = (t) => {
+    if (t.writing || !t.table.daScrivere?.length) return;
+    const coda = t.table.daScrivere.slice();
+    t.writing = import('../../api/src/partite-tavolo.js').then((m) => m.scriviCoda(coda, apiEnv, { runtime: 'node' }))
+      .catch((e) => { log('errore', e); return coda.map(() => 'riprova'); })
+      .then((esiti) => {
+        const fatte = new Set(coda.filter((_, i) => esiti[i] === 'fatto').map((p) => p.seed));
+        t.table.daScrivere = t.table.daScrivere.filter((p) => !fatte.has(p.seed));
+      })
+      .finally(() => { t.writing = null; });
+  };
   const tableWake = (t) => {
     clearTimeout(t.timer);
     const at = wakeAt(t.table, Date.now());
@@ -49,6 +61,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       const now = Date.now();
       const moved = tick(t.table, { games: GAMES, now });
       if (moved || presence(t.table, onlineOf(t), now)) tableSend(t);
+      tableWrite(t);
       tableWake(t);
     }).catch((e) => log('errore', e)); }, Math.max(0, at - Date.now()));
     t.timer.unref?.();
@@ -89,8 +102,14 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       const origin = req.headers.origin;
       if (!origin || new URL(origin).host !== req.headers.host){ socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
       if (!t){ socket.write('HTTP/1.1 404 Not Found\r\n\r\n'); socket.destroy(); return; }
-      wss.handleUpgrade(req, socket, head, (ws) => {
-        const conn = { ws, att: { role: url.searchParams.get('role') === 'tv' ? 'tv' : 'p' } };
+      const role = url.searchParams.get('role') === 'tv' ? 'tv' : 'p';
+      // l'account di chi apre (come online: dalla sessione, mai da un'intestazione del client)
+      const headers = new Headers(Object.entries(req.headers).filter(([, v]) => typeof v === 'string'));
+      const utente = role === 'p' && /tavolata\.session_token=/.test(headers.get('cookie') || '')
+        ? import('../../api/src/sessione-tavolo.js').then((m) => m.utenteDelTavolo(new Request(`http://${req.headers.host}${req.url}`, { headers }), apiEnv, { runtime: 'node' })).catch(() => null)
+        : Promise.resolve(null);
+      utente.then((id) => wss.handleUpgrade(req, socket, head, (ws) => {
+        const conn = { ws, att: { role, ...(id ? { utente: id } : {}) } };
         t.conns.add(conn);
         ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
         if (conn.att.role === 'tv') tableSend(t);   // i telefoni sanno subito che la TV c'è (table.tv)
@@ -103,11 +122,11 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
             let msg; try { msg = JSON.parse(text); } catch { return; }
             const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t) });
             if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
-            if (r.changed){ tableSend(t); tableWake(t); }
+            if (r.changed){ tableSend(t); tableWake(t); tableWrite(t); }
           }).catch((e) => log('errore', e));
         });
         ws.on('close', () => { t.conns.delete(conn); t.queue = t.queue.then(() => { tableSend(t); tableWake(t); }).catch((e) => log('errore', e)); });
-      });
+      }));
       return;
     }
     const m = url.pathname.match(/^\/ws\/([A-Za-z0-9_-]{22})$/);
