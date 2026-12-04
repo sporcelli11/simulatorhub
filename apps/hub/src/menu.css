@@ -1,74 +1,203 @@
-/* ---- menu: come in un videogioco (inizia → scegli il mondo → scegli il gioco → come giocate) ---- */
-body[data-pagina="home"] { min-height: 100vh; min-height: 100dvh; }
-.schermo { max-width: 620px; margin: 0 auto; padding: 18px 18px calc(40px + env(safe-area-inset-bottom)); animation: entra .28s cubic-bezier(.2,.75,.25,1); }
-@keyframes entra { from { opacity: 0; transform: translateX(18px); } }
-.ico { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.22em; }
-.schermo-testa { display: flex; align-items: center; gap: 10px; margin: 4px 0 18px; }
-.schermo-testa h1 { margin: 0; font-size: clamp(1.9rem, 7vw, 2.6rem); }
-.indietro { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: inherit; text-decoration: none; background: rgba(21,32,43,.08); flex: none; }
-:root[data-stagione="feste"] .indietro { background: rgba(255,248,236,.14); }
-.indietro .ico { width: 26px; height: 26px; }
+/* Tavolata · le pagine fuori dal tavolo, sulla «tovaglia» crema: inizio (che è il catalogo), categorie, scheda del
+   gioco, regole, contro il computer, entra, il tuo mazzo, come funziona. Identità «carta, panno e vermiglio»
+   (00-direzione-creativa.md §4, 05-design-system.md §4.6). I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE: l'ordine sta nel
+   codice, qui la stagione delle feste cambia solo decorazioni (bordo rosso e verde, stellina d'oro sul logo, nastrino).
+   Punti di passaggio: 600 px (tablet) e 1024 px (computer, TV). */
 
-.inizio { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 24px; }
-.inizio-carte { display: flex; justify-content: center; margin: 0 0 18px; height: calc(var(--cw) * 1.75); --cw: clamp(70px, 19vw, 110px); }
-.inizio-carte .carta { margin: 0 calc(var(--cw) * -.2); transform-origin: 50% 130%; animation: galleggia 5s ease-in-out infinite; }
-.inizio-carte .carta:nth-child(1) { transform: rotate(-15deg); animation-delay: -1s; } .inizio-carte .carta:nth-child(2) { transform: rotate(-5deg) translateY(-6px); animation-delay: -2.2s; }
-.inizio-carte .carta:nth-child(3) { transform: rotate(5deg) translateY(-6px); animation-delay: -3.1s; } .inizio-carte .carta:nth-child(4) { transform: rotate(15deg); animation-delay: -4s; }
-@keyframes galleggia { 50% { margin-top: -8px; } }
-.logo { font: 800 clamp(3rem, 15vw, 5.6rem)/.9 var(--titoli); letter-spacing: -.04em; margin: 0 0 10px; }
-.inizio-motto { font: 650 clamp(1.15rem, 4.6vw, 1.5rem)/1.25 var(--titoli); margin: 0 0 30px; opacity: .9; }
-.menu { display: grid; gap: 12px; width: 100%; max-width: 420px; }
-.menu-voce { display: flex; align-items: center; justify-content: center; min-height: 62px; border-radius: 999px; border: 2.5px solid currentColor; color: inherit; text-decoration: none;
-  font: 750 1.2rem var(--titoli); transition: transform .14s ease, background-color .14s ease; touch-action: manipulation; }
-.menu-voce.primaria { min-height: 78px; font-size: 1.55rem; background: var(--inchiostro); color: var(--carta); border-color: var(--inchiostro); box-shadow: 0 6px 0 rgba(21,32,43,.25); }
-:root[data-stagione="feste"] .menu-voce.primaria { background: var(--carta); color: #A92A25; border-color: var(--carta); }
-.menu-voce:hover, .menu-voce:focus-visible { transform: scale(1.03); }
-.menu-voce:active { transform: scale(.97); }
-.menu-riga { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.menu-voce.piccola { min-height: 54px; font-size: 1.02rem; }
-.inizio-piede { margin-top: 28px; font-size: .9rem; opacity: .75; max-width: 30ch; }
+body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
+.pagina { min-height: 100vh; min-height: 100dvh; background: transparent; color: var(--testo); animation: entra var(--dur-2) var(--curva-esce); }
+/* M7 (08 §7.2): avanti la pagina entra da destra (entra, base.css), indietro da sinistra (main.js scrive data-verso) */
+html[data-verso="indietro"] .pagina { animation-name: entra-indietro; }
+@keyframes entra-indietro { from { opacity: 0; transform: translateX(-18px); } }
+.pagina h1 { font-size: var(--fs-6); line-height: var(--interlinea-titoli); }
+.pagina h2 { font-size: var(--fs-5); line-height: var(--interlinea-titoli); }
+.pagina h3 { font-size: var(--fs-4); }
+.contenuto { max-width: var(--larghezza-contenuto); margin: 0 auto; padding: var(--sp-4) var(--margine-pagina) calc(var(--sp-7) + env(safe-area-inset-bottom)); }
+.contenuto.stretto { max-width: 36rem; }
+.intro { font-size: var(--fs-3); max-width: var(--larghezza-testo); }
 
-.mondi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: rgba(21,32,43,.1); padding: 6px; border-radius: 999px; }
-:root[data-stagione="feste"] .mondi { background: rgba(255,248,236,.14); }
-.mondo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border-radius: 999px; color: inherit; text-decoration: none; font: 750 1.05rem var(--titoli); text-align: center; transition: background-color .2s ease, color .2s ease; }
-.mondo.attivo { background: var(--carta); color: var(--inchiostro); box-shadow: 0 3px 0 rgba(21,32,43,.18); }
-.mondo-nota { margin: 14px 4px 16px; font-size: 1.05rem; opacity: .9; }
-.griglia-giochi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.gioco { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 168px; padding: 16px; border-radius: var(--r-3); background: var(--carta); color: var(--inchiostro);
-  text-decoration: none; box-shadow: 0 4px 0 rgba(21,32,43,.16); transition: transform .14s ease; touch-action: manipulation; }
-.gioco:hover, .gioco:focus-visible { transform: translateY(-3px); } .gioco:active { transform: scale(.97); }
-.gioco-seme { width: 50px; height: 50px; }
-.gioco-nome { font: 800 1.4rem/1.05 var(--titoli); margin-top: auto; }
-.gioco-dati { font-size: .92rem; color: var(--grigio); }
-.presto-titolo { font-size: 1.1rem; margin: 26px 4px 10px; opacity: .85; }
-.presto { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.presto li { border: 1.5px dashed currentColor; border-radius: 999px; padding: 6px 14px; font-weight: 650; opacity: .8; }
+/* bordo della tovaglia: quadretti vermiglio su crema; a Natale rosso e verde (solo decorazione) */
+.tovaglia-bordo { height: .75rem; background-color: var(--crema-100);
+  background-image: linear-gradient(90deg, rgba(184, 50, 31, .5) 50%, transparent 50%), linear-gradient(rgba(184, 50, 31, .5) 50%, transparent 50%);
+  background-size: .75rem .75rem; }
+:root[data-stagione="feste"] .tovaglia-bordo {
+  background-image: linear-gradient(90deg, rgba(184, 50, 31, .55) 50%, transparent 50%), linear-gradient(rgba(23, 96, 79, .55) 50%, transparent 50%); }
 
-.scheda-intro { display: flex; gap: 16px; align-items: flex-start; background: var(--carta); color: var(--inchiostro); border-radius: var(--r-3); padding: 18px; }
-.scheda-intro .gioco-seme { width: 62px; height: 62px; }
-.scheda-blurb { font-size: 1.12rem; margin: 0 0 8px; }
-.scheda-dati { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } .scheda-dati span { background: #F1F2EE; border-radius: 999px; padding: 4px 12px; font-size: .9rem; font-weight: 650; }
-.modi-titolo { margin: 24px 4px 12px; font-size: 1.35rem; }
-.modi { display: grid; gap: 10px; }
-.modo { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; text-align: left; padding: 16px 18px; min-height: 84px; border-radius: var(--r-3);
-  border: 2.5px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: transform .14s ease; touch-action: manipulation; }
-.modo .ico { grid-row: 1 / 3; width: 34px; height: 34px; }
-.modo b { font: 800 1.3rem var(--titoli); } .modo span { font-size: .98rem; opacity: .88; }
-.modo.primario { background: var(--inchiostro); color: var(--carta); border-color: var(--inchiostro); }
-:root[data-stagione="feste"] .modo.primario { background: var(--carta); color: #A92A25; border-color: var(--carta); }
-.modo:hover, .modo:focus-visible { transform: translateY(-2px); } .modo:active { transform: scale(.98); }
+/* logo: tavolo visto dall'alto; la stellina d'oro solo nelle feste */
+.logo { width: 2.25rem; height: 2.25rem; flex: none; display: block; }
+.logo-stella { display: none; }
+:root[data-stagione="feste"] .logo-stella { display: inline; }
 
-.entra-modulo { display: grid; gap: 14px; }
-.entra-modulo input { text-transform: uppercase; letter-spacing: .3em; font: 800 2rem var(--titoli); text-align: center; min-height: 72px; }
-.passi { list-style: none; counter-reset: passo; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
-.passi li { counter-increment: passo; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; background: var(--carta); color: var(--inchiostro); border-radius: var(--r-2); padding: 14px; }
-.passi li::before { content: counter(passo); grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 50%; background: var(--inchiostro); color: var(--carta); display: grid; place-items: center; font: 800 1.2rem var(--titoli); }
-.passi b { font: 800 1.15rem var(--titoli); } .passi span { color: var(--grigio); }
-.scheda { border: 0; border-radius: var(--r-3); padding: 24px; width: min(480px, calc(100vw - 24px)); background: var(--carta); color: var(--inchiostro); }
-.scheda::backdrop { background: rgba(21,32,43,.6); }
-.scheda .chiudi { float: right; background: none; border: 0; font: 700 1rem var(--testi); text-decoration: underline; cursor: pointer; min-height: 44px; color: inherit; }
-.scheda h2 { font-size: 1.7rem; margin-top: 8px; }
-.passo-tv { border-top: 1.5px solid var(--riga); padding-top: 12px; margin-top: 12px; }
-.passo-tv h3 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; }
-.avviso { background: #FFF1CC; border-radius: var(--r-1); padding: 10px 12px; font-weight: 650; }
-@media (min-width: 760px) { .schermo { max-width: 760px; } .griglia-giochi { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* testata */
+.testata { display: flex; align-items: center; gap: var(--sp-3); max-width: var(--larghezza-contenuto); margin: 0 auto; padding: var(--sp-3) var(--margine-pagina) 0; }
+.testata-titolo { flex: 1 1 auto; min-width: 0; margin: 0; font: var(--peso-display) var(--fs-5)/var(--interlinea-titoli) var(--font-titoli); }
+.marchio-mini { display: grid; place-items: center; width: var(--bersaglio); height: var(--bersaglio); flex: none; border-radius: var(--r-2); }
+.marchio-mini .logo { width: 2rem; height: 2rem; }
+.testata-inizio { justify-content: space-between; flex-wrap: wrap; row-gap: 0; }
+.testata-inizio .marchio { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--bersaglio); margin: 0; color: var(--testo); text-decoration: none;
+  font: var(--peso-display) var(--fs-5)/1 var(--font-titoli); letter-spacing: -.02em; }
+.testata-nav { display: flex; gap: var(--sp-1); }
+.testata-nav a { display: inline-flex; align-items: center; min-height: var(--bersaglio); padding: 0 var(--sp-2); color: var(--testo); font: var(--peso-forte) var(--fs-2) var(--font-testi);
+  text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--linea-forte); border-radius: var(--r-1); }
+
+/* ---------- inizio (08 S1-S5): motto piccolo, «Come giocate?» con i tre modi, «Hai un codice?» ---------- */
+.testata-inizio { justify-content: space-between; flex-wrap: wrap; row-gap: 0; }
+.eroe-motto { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.ventaglio { display: flex; flex: none; padding: var(--sp-2) calc(var(--cw) * .6) 0; --cw: 1.5rem; }
+.ventaglio .carta { flex: none; margin: 0 calc(var(--cw) * -.22); transform-origin: 50% 120%; box-shadow: var(--ombra-carta); }
+.ventaglio .carta:nth-child(1) { transform: rotate(-14deg); } .ventaglio .carta:nth-child(2) { transform: rotate(-5deg) translateY(-2px); }
+.ventaglio .carta:nth-child(3) { transform: rotate(5deg) translateY(-2px); } .ventaglio .carta:nth-child(4) { transform: rotate(14deg); }
+.motto { margin: 0; font: var(--peso-titolo) var(--fs-2)/1.3 var(--font-titoli); color: var(--testo-2); }
+.torna { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--bersaglio-grande); margin: 0 0 var(--sp-4); padding: 0 var(--sp-4); border-radius: var(--r-2);
+  background: var(--attenzione); color: var(--su-attenzione); text-decoration: none; font-weight: var(--peso-forte); }
+.torna .ico { width: 1.25rem; height: 1.25rem; order: 2; margin-left: auto; }
+.come-giocate { margin: 0 0 var(--sp-5); }
+.come-giocate h1 { font-size: var(--fs-6); margin-bottom: var(--sp-3); }
+.modi-scelta { display: grid; gap: var(--sp-3); }
+.modo-scelta { display: grid; grid-template-columns: auto 1fr; column-gap: var(--sp-3); row-gap: .125rem; align-items: center; min-height: 4.75rem; padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-2); border: var(--bordo-2) solid var(--linea-forte); background: var(--superficie); color: var(--testo); text-decoration: none; box-shadow: var(--ombra-appoggio);
+  transition: transform var(--dur-1) var(--curva-esce); touch-action: manipulation; }
+.modo-scelta .ico { grid-row: 1 / 3; width: 2.25rem; height: 2.25rem; color: var(--marca); }
+.modo-scelta b { font: var(--peso-display) var(--fs-4)/1.15 var(--font-titoli); }
+.modo-scelta span { grid-column: 2; font-size: var(--fs-2); line-height: 1.35; color: var(--testo-2); }
+.modo-scelta:active { transform: scale(.97); }
+.codice { padding: var(--sp-4); margin-bottom: var(--sp-6); }
+.codice h2 { font-size: var(--fs-4); margin-bottom: var(--sp-2); }
+.codice-riga { display: flex; gap: var(--sp-2); }
+.codice-riga input { flex: 1 1 auto; text-transform: uppercase; letter-spacing: .2em; font: var(--peso-display) var(--fs-4) var(--font-titoli); text-align: center; }
+.codice-riga .btn { flex: none; }
+.codice .nota { margin: var(--sp-2) 0 0; }
+.codice .errore { margin: var(--sp-2) 0 0; }
+/* catalogo del modo: il modo scelto in testa, con «Cambia» */
+.modo-testa { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-1); font-size: var(--fs-3); }
+.modo-testa .ico { width: 1.75rem; height: 1.75rem; color: var(--marca); }
+.modo-testa a { display: inline-flex; align-items: center; min-height: var(--bersaglio); padding: 0 var(--sp-1); color: var(--testo); font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: .2em; }
+.catalogo .contenuto > .nota { margin: 0 0 var(--sp-5); }
+
+/* ---------- scaffali ---------- */
+.scaffale { margin: 0 0 var(--sp-6); }
+.scaffale-testa { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; }
+.scaffale-testa h2 { margin: 0; }
+.scaffale > .nota { margin: var(--sp-1) 0 var(--sp-3); }
+.nastrino { display: inline-flex; align-items: center; padding: .125rem var(--sp-3); border-radius: var(--r-pillola); background: var(--feste-800); color: var(--crema-50);
+  font: var(--peso-forte) var(--fs-2)/1.4 var(--font-testi); }
+.nastrino::before { content: "★"; color: var(--oro-400); margin-right: var(--sp-1); }
+.griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.presto .presto-gruppo { margin: 0 0 var(--sp-1); }
+.presto h2 { margin-bottom: var(--sp-1); }
+
+
+.piede { margin-top: var(--sp-6); padding-top: var(--sp-3); border-top: var(--bordo-1) solid var(--linea); color: var(--testo-2); font-size: var(--fs-2); }
+.piede p { margin: var(--sp-2) 0 0; }
+.piede-nav { display: flex; flex-wrap: wrap; column-gap: var(--sp-4); }
+.piede-nav a { display: inline-flex; align-items: center; min-height: var(--bersaglio); color: var(--testo); font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: .2em; }
+/* «Come funziona»: l'elenco dei tre modi */
+.modi-lista { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }
+.modi-lista li { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.modi-lista .ico { width: 1.75rem; height: 1.75rem; color: var(--marca); margin-top: .05rem; }
+
+/* ---------- pagina di categoria ---------- */
+.titolo-scaffale { margin-top: var(--sp-6); }
+.famiglia { margin: var(--sp-5) 0; }
+.famiglia h2 { font-size: var(--fs-4); margin-bottom: var(--sp-1); }
+.famiglia > .nota { margin: 0 0 var(--sp-3); }
+
+/* ---------- scheda del gioco ---------- */
+.scheda-griglia { display: grid; gap: var(--sp-5); }
+.scheda-fascia { display: flex; align-items: center; justify-content: center; height: 8rem; margin: 0 0 var(--sp-4); border-radius: var(--r-3); background: var(--tinta-gioco); }
+.scheda-fascia .emblema { --cw: 3.6rem; transform: scale(1); }
+.scheda-fascia .emblema.carte-7 { --cw: 2.9rem; }
+.scheda-fascia .emblema-figure { font-size: 2.6rem; }
+.scheda-fascia .figura-mini { width: 3.8rem; height: 4.8rem; }
+.scheda-capire h1 { font-size: var(--fs-7); line-height: var(--interlinea-stretta); margin-bottom: var(--sp-2); }
+.scheda-frase { font-size: var(--fs-4); line-height: 1.35; max-width: var(--larghezza-testo); }
+.dati { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-2); padding: 0; }
+.dati li { padding: .125rem var(--sp-3); border-radius: var(--r-1); background: var(--superficie-bassa); font: var(--peso-forte) var(--fs-2)/1.6 var(--font-testi); }
+.modi-pannello h2 { font-size: var(--fs-5); }
+/* un'azione sola secondo il modo (08 S8): il modo in una riga con «Cambia modo», poi il pulsante */
+.modo-attivo { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.modo-attivo .ico { width: 1.75rem; height: 1.75rem; color: var(--marca); flex: none; }
+.modo-attivo span { flex: 1 1 auto; }
+.modi-pannello .nota { margin: var(--sp-3) 0 0; }
+.modo-nota { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2); background: var(--superficie-bassa); color: var(--testo); }
+/* «Giochi come Sara · Cambia» (S9, S16) */
+.chi-sei { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-1); margin: 0; }
+/* i tre modi nel foglio della scheda senza modo: le stesse carte dell'Inizio, come pulsanti */
+button.modo-scelta { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.foglio-modi .modi-scelta { grid-template-columns: 1fr; }
+.foglio-modi .modo-scelta { grid-template-columns: auto 1fr; min-height: 4.75rem; padding: var(--sp-3) var(--sp-4); }
+.foglio-modi .modo-scelta .ico { grid-row: 1 / 3; width: 2.25rem; height: 2.25rem; }
+.foglio-modi .modo-scelta span { grid-column: 2; }
+.foglio-modi .modo-nota { margin: 0; }
+.modi-pannello .btn.secondario { width: 100%; }
+.modi-pannello .errore { margin: var(--sp-3) 0 0; }
+.scheda-dettagli { display: grid; gap: var(--sp-5); }
+.scheda-dettagli section { max-width: var(--larghezza-testo); }
+.scheda-dettagli h2 { font-size: var(--fs-5); }
+
+/* ---------- regole (pagina e foglio) ---------- */
+.regole-indice { display: flex; gap: var(--sp-2); overflow-x: auto; padding: var(--sp-1) 0 var(--sp-3); margin-bottom: var(--sp-2); -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.regole-indice .pillola { flex: none; }
+.regole-sezione { padding: var(--sp-3) 0; border-top: var(--bordo-1) solid var(--linea); scroll-margin-top: var(--sp-4); max-width: var(--larghezza-testo); }
+.regole-sezione h2 { font-size: var(--fs-5); }
+.regole-frase { font: var(--peso-titolo) var(--fs-4)/1.3 var(--font-titoli); }
+.regole-fila { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0; --cw: 2.6rem; }
+.regole-fila .carta { flex: none; }
+.di-solito { color: var(--testo-2); font-size: var(--fs-2); white-space: nowrap; }
+.fonti { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.fonti a { display: inline-flex; align-items: center; min-height: var(--bersaglio); color: var(--testo); font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.regole-piede { margin-top: var(--sp-5); }
+
+/* ---------- scelte delle regole (contro il computer e salotto) ---------- */
+.opzioni { display: grid; gap: var(--sp-4); margin-top: var(--sp-3); }
+.opzione { border: 0; margin: 0; padding: 0; min-width: 0; }
+.opzione legend { padding: 0; margin-bottom: var(--sp-2); font: var(--peso-forte) var(--fs-3) var(--font-testi); }
+.opzione .nota { margin: var(--sp-2) 0 0; }
+.opzione.spenta legend { color: var(--testo-2); }
+.altre-regole summary { display: flex; align-items: center; min-height: var(--bersaglio); cursor: pointer; font-weight: var(--peso-forte); }
+.altre-regole[open] summary { margin-bottom: var(--sp-3); }
+.altre-regole .opzione { margin-bottom: var(--sp-4); }
+
+/* ---------- contro il computer ---------- */
+.prepara-computer { display: grid; gap: var(--sp-2); }
+.prepara-computer h2 { font-size: var(--fs-4); margin: var(--sp-3) 0 var(--sp-1); }
+.prepara-computer h2:first-child { margin-top: 0; }
+.frase-posti, .prepara-computer .nota { margin: 0; }
+.regole-riga { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: var(--bordo-1) solid var(--linea); }
+.regole-riga p { margin: 0; flex: 1 1 12rem; }
+.campo { display: grid; gap: var(--sp-1); font-weight: var(--peso-forte); margin-top: var(--sp-3); }
+.prepara-computer .btn.grande { margin-top: var(--sp-4); }
+
+/* ---------- entra, mazzo, come funziona ---------- */
+.entra-modulo { display: grid; gap: var(--sp-3); }
+.entra-modulo input { text-transform: uppercase; letter-spacing: .2em; font: var(--peso-display) var(--fs-6) var(--font-titoli); text-align: center; min-height: 4.5rem; }
+.entra-modulo p { margin: 0; }
+.scelta-mazzo { margin: var(--sp-3) 0; }
+.scelta-mazzo .mazzo-scelta small { font-size: var(--fs-1); color: var(--inchiostro-600); }
+.scelta-mazzo .indici-scelta button { min-height: var(--bersaglio); }
+.come h2 { font-size: var(--fs-5); margin-top: var(--sp-5); }
+.come .barra-scelte { margin-top: var(--sp-5); }
+
+/* ---------- tablet e computer ---------- */
+@media (min-width: 600px) {
+  :root { --margine-pagina: 1.5rem; }
+  .griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+  .ventaglio { --cw: 1.75rem; }
+}
+@media (min-width: 1024px) {
+  :root { --margine-pagina: 2rem; }
+  .griglia { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .modi-scelta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .modo-scelta { grid-template-columns: 1fr; align-content: start; row-gap: var(--sp-2); min-height: 9rem; padding: var(--sp-4) var(--sp-5); }
+  .modo-scelta .ico { grid-row: auto; width: 2.5rem; height: 2.5rem; }
+  .modo-scelta span { grid-column: 1; }
+  .codice { max-width: 34rem; }
+  .gioco-fascia { height: 6.5rem; }
+  .emblema { --cw: 3rem; }
+  .scheda-griglia { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; column-gap: var(--sp-6); }
+  .scheda-capire { grid-column: 1; grid-row: 1; }
+  .modi-pannello { grid-column: 2; grid-row: 1 / 3; position: sticky; top: var(--sp-4); }
+  .scheda-dettagli { grid-column: 1; grid-row: 2; }
+  .scheda-fascia { height: 11rem; }
+  .scheda-fascia .emblema { --cw: 4.6rem; }
+}

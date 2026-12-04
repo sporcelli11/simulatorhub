@@ -1,20 +1,27 @@
-// Prova nel browser di tutti i giochi accesi nel catalogo (L1): per ciascuno Anna apre il tavolo dal menu «Con la TV»,
-// la TV apre la pagina del tavolo, gli altri entrano, il capotavola aggiunge i computer e dà il via; poi i telefoni
-// giocano a caso (carte con doppio tocco, pulsanti del gioco) per un certo numero di mosse.
+// Prova nel browser di tutti i giochi accesi nel catalogo (L1): per ciascuno Anna sceglie «Con la TV» (#/modo/tv) e
+// tocca il gioco nel catalogo: il tavolo si apre subito (08 S8). La TV apre la pagina del tavolo, gli altri entrano con
+// il link, il capotavola aggiunge i computer e dà il via; poi i telefoni giocano a caso (carte con un tocco o due,
+// pulsanti del gioco) per un certo numero di mosse. Per i giochi con il computer, poi, una partita da soli da
+// #/gioco/<id>/computer con «Bravo» (criterio A-3, la rotta resta per i link: 08 §8.1): entro 5 s la partita è sul
+// telefono, al tavolo ci sono i posti del catalogo e i computer sono «bravo».
 // Controlla: la partita parte su TV e telefoni, le mosse passano, nessun errore nella pagina.
 // Uso: node tools/e2e/hub-giochi.mjs [id ...]   (senza id: tutti i giochi accesi). Schermate in tools/e2e/out/giochi-*.
 import { createRequire } from 'node:module';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
-import { CATALOG } from '../../games/catalog.js';
+import { CATALOG, gameInfo } from '../../games/catalog.js';
 import { GAMES } from '../../games/index.js';
 
 const require = createRequire(import.meta.url);
 let pw;
 try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = pw;
+const { WebSocket } = await import('ws');   // il WebSocket di Node passerebbe dal proxy dell'ambiente
 const OUT = new URL('./out/', import.meta.url).pathname;
 const MOVES = 24;
-const NAV = new Set(['cast', 'ferma-tv', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via']);
+// azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
+const NAV = new Set(['cast', 'ferma-tv', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
+  'menu-tavolo', 'regole', 'esci', 'interrompi', 'condividi', 'conferma', 'conferma-si', 'regole-classiche', 'posti', 'livello',
+  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti']);
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 
 /** Quante persone e quanti computer: due persone se si può, poi computer fino a un numero di posti valido. */
@@ -26,6 +33,20 @@ function seatsFor(id){
   const total = bot ? Math.max(four, 2) : Math.max(n, 2);
   const humans = bot ? 2 : total;
   return { humans, bots: total - humans };
+}
+
+/** Il codice del tavolo dall'indirizzo (#/t/CODICE): il telefono non lo scrive più nella testata (08 R4). */
+const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
+/** Chi siede al tavolo nel salotto (i posti liberi «+» non contano). */
+const seduti = (p) => p.locator('.salotto .membri li:not(.vuota):not(.altri)').count();
+/** Aggiunge un computer: dal pulsante nel tavolo o, se il tavolo ha il foglio «Computer», da lì. */
+async function aggiungiComputer(p, livello){
+  const bt = p.locator(`[data-act="bot"][data-val="${livello}"]:visible`);
+  if (!await bt.count()){
+    await p.click('[data-act="foglio-computer"]');
+    await p.waitForSelector(`dialog[open] [data-act="bot"][data-val="${livello}"]`);
+  }
+  await p.locator(`[data-act="bot"][data-val="${livello}"]:visible`).first().click();
 }
 
 const wanted = process.argv.slice(2);
@@ -47,13 +68,13 @@ async function runGame(id){
     const { humans, bots } = seatsFor(id);
     const players = [];
     const a = await page({ ...devices['Pixel 7'] }, 'Anna');
-    await a.goto(`${srv.url}/#/gioco/${id}`);
-    await a.click('[data-act="gioca-tv"]');
+    await a.goto(`${srv.url}/#/modo/tv`);
+    await a.click(`[data-apri="${id}"]`);
     await a.fill('input[name="name"]', 'Anna');
     await a.click('[data-form="nome"] button[type="submit"]');
-    await a.waitForSelector('.salotto');
-    await a.waitForFunction((g) => document.querySelector('.salotto h1')?.textContent && !/Scegli/.test(document.querySelector('.salotto h1').textContent), id);
-    const code = (await a.textContent('.salotto-codice b')).trim();
+    await a.waitForSelector('.salotto [data-act="via"]');   // c'è solo quando il gioco è scelto
+    const code = codiceDi(a);
+    if (!code) throw new Error(`rotta inattesa ${a.url()}`);
     players.push(a);
     const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'TV');
     await tv.goto(`${srv.url}/#/tv/${code}`);
@@ -66,9 +87,11 @@ async function runGame(id){
       players.push(p);
     }
     for (let i = 0; i < bots; i++){
-      const before = await a.locator('.membri li').count();
-      await a.click('[data-act="bot"]');
-      await a.waitForFunction((n) => document.querySelectorAll('.membri li').length > n, before);
+      const before = await seduti(a);
+      await aggiungiComputer(a, 'normale');
+      await a.waitForFunction((n) => document.querySelectorAll('.salotto .membri li:not(.vuota):not(.altri)').length > n, before);
+      await a.keyboard.press('Escape').catch(() => {});
+      await a.waitForFunction(() => !document.querySelector('dialog[open]'));
     }
     await a.waitForSelector('[data-act="via"]:not([disabled])');
     await a.click('[data-act="via"]');
@@ -88,10 +111,12 @@ async function runGame(id){
         const nc = await cards.count();
         if (!nc && !buttons.length) continue;
         if (nc && (Math.random() < 0.7 || !buttons.length)){
-          const c = cards.nth(Math.floor(Math.random() * nc));
-          await c.click().catch(() => {});
+          // un tocco; il secondo solo se la carta è rimasta «scelta» (doppio tocco)
+          const play = await cards.nth(Math.floor(Math.random() * nc)).getAttribute('data-play');
+          await p.locator(`[data-play="${play}"]`).first().click().catch(() => {});
           await p.waitForTimeout(60);
-          if (await c.count()) await c.click().catch(() => {});
+          const scelta = p.locator(`[data-play="${play}"].scelta`);
+          if (await scelta.count()) await scelta.first().click().catch(() => {});
         } else {
           await buttons[Math.floor(Math.random() * buttons.length)].click().catch(() => {});
         }
@@ -122,8 +147,55 @@ async function runGame(id){
   }
 }
 
+/** Lo stato del tavolo visto dalla TV (membri con il livello dei computer), con una connessione di sola lettura. */
+function statoTavolo(code){
+  return new Promise((done, fail) => {
+    const ws = new WebSocket(`${srv.url.replace(/^http/, 'ws')}/api/tavoli/${code}/ws?role=tv`, { origin: srv.url });
+    const t = setTimeout(() => { ws.close(); fail(new Error('nessuno stato dal tavolo')); }, 3000);
+    ws.on('message', (data) => { let m; try { m = JSON.parse(String(data)); } catch { return; } if (m.t === 'stato'){ clearTimeout(t); ws.close(); done(m); } });
+    ws.on('error', (e) => { clearTimeout(t); fail(new Error(`connessione al tavolo fallita: ${e.message}`)); });
+  });
+}
+
+/** A-3: #/gioco/<id>/computer → «Bravo» → «Inizia»: entro 5 s la partita è sul telefono, con i posti del catalogo. */
+async function runSolo(id){
+  const g = gameInfo(id);
+  if (!g?.computer) return;
+  const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+  const errors = [];
+  try {
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(`${srv.url}/#/gioco/${id}/computer`);
+    await p.waitForSelector('[data-form="computer"]');
+    await p.click('[data-act="livello"][data-val="bravo"]');
+    const nome = p.locator('[data-form="computer"] input[name="name"]');
+    if (await nome.count()) await nome.fill('Sara');
+    const t0 = Date.now();
+    await p.click('[data-form="computer"] button[type="submit"]');
+    await p.waitForSelector('.tel-tavolo', { timeout: 5000 });
+    const ms = Date.now() - t0;
+    const code = new URL(p.url()).hash.match(/#\/t\/([A-Z]{5})/)?.[1];
+    if (!code) throw new Error(`rotta inattesa ${p.url()}`);
+    const st = await statoTavolo(code);
+    const bots = st.table.members.filter((m) => m.bot);
+    if (st.table.game !== id) throw new Error(`gioco ${st.table.game}`);
+    if (st.table.members.length !== g.computer.posti) throw new Error(`${st.table.members.length} posti invece di ${g.computer.posti}`);
+    if (!bots.length || bots.some((m) => m.bot !== 'bravo')) throw new Error(`computer: ${bots.map((m) => m.bot).join(', ')}`);
+    if (st.table.phase !== 'partita' && st.table.phase !== 'fine') throw new Error(`fase ${st.table.phase}`);
+    if (errors.length) throw new Error(`errori nella pagina: ${errors.slice(0, 3).join(' | ')}`);
+    console.log(`· ${id} da soli: ${g.computer.posti} posti, computer «bravo», partita sul telefono in ${ms} ms`);
+  } catch (e){
+    failed++;
+    console.error(`✗ ${id} da soli: ${e.message}`);
+  } finally {
+    await ctx.close().catch(() => {});
+  }
+}
+
 try {
   for (const id of ids) await runGame(id);
+  for (const id of ids) await runSolo(id);
 } finally {
   await browser.close();
   await srv.close();

@@ -1,5 +1,8 @@
-// Prova nel browser (L1) del Gaming Hub: menu, una TV (la pagina che si trasmette) e due telefoni giocano una
-// briscola intera, poi una tombola; infine una partita da soli contro il computer.
+// Prova nel browser (L1) del Gaming Hub sui percorsi di 08 §8: l'Inizio chiede «Come giocate?» (tre modi); «Con la
+// TV» porta al catalogo del modo (Classici prima, poi Natale) e il tocco sul gioco apre subito il tavolo (S8). Una TV
+// (la pagina che si trasmette) e due telefoni giocano una briscola intera mentre una terza persona arriva a partita
+// iniziata e si siede dopo; poi «Cambia gioco» (S27) porta alla tombola, il capotavola lascia il tavolo, e una partita
+// da soli contro il computer dal catalogo del modo (S9).
 // Uso: npm run e2e:hub (costruisce le pagine, avvia il server di sviluppo, salva gli screenshot in tools/e2e/out/).
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -23,33 +26,75 @@ const page = async (opts, label) => {
 };
 const shot = async (p, name) => { await p.waitForTimeout(450); return p.screenshot({ path: `${OUT}hub-${name}.png` }); };  // dopo le animazioni
 const step = (s) => console.log('·', s);
+/** Gioca la prima carta giocabile: un tocco; se la carta resta solo scelta (doppio tocco), il secondo. */
+async function giocaCarta(p){
+  const card = p.locator('[data-play]:not([aria-disabled="true"]):not([disabled])').first();
+  if (!await card.count()) return false;
+  const id = await card.getAttribute('data-play');
+  await card.click().catch(() => {});
+  await p.waitForTimeout(80);
+  const scelta = p.locator(`[data-play="${id}"].scelta`);
+  if (await scelta.count()) await scelta.click().catch(() => {});
+  return true;
+}
+const testi = (p, sel) => p.$$eval(sel, (els) => els.map((e) => e.textContent.trim()));
+/** Il codice del tavolo dall'indirizzo (#/t/CODICE): il telefono non lo scrive nella testata (08 R4). */
+const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
+/** Inizio → un modo: la carta del modo (un tocco) e, se l'Inizio ha il pulsante «Gioca …» sotto la mano, anche quello. */
+async function scegliModo(p, modo){
+  const link = p.locator(`.inizio a[href="#/modo/${modo}"][data-modo="${modo}"]`);
+  if (await link.count()){ await link.first().click(); return 1; }
+  await p.click(`.inizio [data-modo="${modo}"]`);
+  await p.click(`.inizio a[href="#/modo/${modo}"]`);
+  return 2;
+}
+const nomeTavolo = (p) => p.evaluate(() => document.querySelector('.salotto')?.textContent || '');
 try {
   const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'tv');
   const anna = await page({ ...devices['Pixel 7'] }, 'anna');
   const bruno = await page({ ...devices['iPhone 13'] }, 'bruno');
 
-  step('menu come in un gioco: inizia, scegli il mondo, scegli il gioco, scegli come giocare');
+  step('Inizio: «Come giocate?» con i tre modi e «Hai un codice?» (08 S4-S5)');
   await anna.goto(srv.url); await anna.waitForSelector('.inizio');
-  await shot(anna, '01-menu-telefono');
-  await anna.click('a.menu-voce.primaria'); await anna.waitForSelector('.giochi .mondi');
-  await anna.click('a.mondo[href="#/giochi/natale"]'); await anna.waitForSelector('[data-game="tombola"]'); await shot(anna, '02-natale');
-  assert.equal(await anna.locator('[data-game="briscola"]').count(), 0, 'la briscola sta nei classici');
-  await anna.click('a.mondo[href="#/giochi/classici"]'); await anna.waitForSelector('[data-game="briscola"]'); await shot(anna, '02b-classici');
-  await anna.click('[data-game="briscola"]'); await anna.waitForSelector('.modi'); await shot(anna, '03-scheda');
-  await anna.click('[data-act="gioca-tv"]');
+  await shot(anna, '01-inizio');
+  assert.equal(await anna.locator('#come-giocate').count(), 1);
+  for (const m of ['tv', 'telefoni', 'computer']) assert.equal(await anna.locator(`.inizio [data-modo="${m}"]`).count(), 1, `modo ${m}`);
+  assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
+
+  step('«Con la TV» → catalogo del modo: Classici prima, poi Natale (S7)');
+  await scegliModo(anna, 'tv'); await anna.waitForSelector('.catalogo[data-modo="tv"]');
+  const scaffali = await testi(anna, '.catalogo .scaffale h2');
+  assert.match(scaffali[0], /^Classici/, `primo scaffale: ${scaffali[0]}`);
+  assert.ok(scaffali.findIndex((t) => /Natale/.test(t)) > 0, `Natale dopo i Classici: ${scaffali.join(' | ')}`);
+  assert.equal(await anna.getAttribute('.catalogo .scaffale .gioco >> nth=0', 'data-game'), 'briscola');
+  assert.equal(await anna.locator('.catalogo [data-scaffale="natale"] [data-game="tombola"]').count(), 1);
+  await shot(anna, '02-catalogo-tv');
+
+  step('tutti i giochi (#/giochi, per leggere le regole): Classici prima del Natale; scheda del gioco');
+  await anna.goto(`${srv.url}/#/giochi`); await anna.waitForSelector('.categoria [data-game="tombola"]');
+  const titoli = await testi(anna, '.categoria .titolo-scaffale');
+  assert.ok(/^Classici/.test(titoli[0]) && /Natale/.test(titoli[1]), `scaffali: ${titoli.join(' | ')}`);
+  await anna.goto(`${srv.url}/#/gioco/briscola`); await anna.waitForSelector('.scheda-gioco [data-act="apri-tavolo"]');
+  await shot(anna, '03-scheda');
+
+  step('dal catalogo con la TV: il tocco sulla Briscola apre subito il tavolo (S8); nome; «Collega la TV»');
+  await anna.goto(`${srv.url}/#/modo/tv`); await anna.click('[data-apri="briscola"]');
   await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
   await anna.waitForSelector('.salotto [data-act="cast"]');
-  const code = (await anna.textContent('.salotto-codice b')).trim();
-  assert.match(code, /^[A-HJ-NP-Z]{5}$/);
-  await shot(anna, '04a-salotto-trasmetti');
+  const code = codiceDi(anna);
+  assert.match(code || '', /^[A-HJ-NP-Z]{5}$/, `codice nell'indirizzo: ${anna.url()}`);
+  assert.equal(await anna.locator('[data-act="cast"]').count(), 1, 'la TV compare una volta sola (R1)');
+  await shot(anna, '04a-tavolo-collega-tv');
 
-  step('trasmissione: senza Chromecast il pulsante spiega le strade; la TV apre la pagina del tavolo');
+  step('trasmissione: senza Chromecast il pulsante spiega le strade; la TV apre la pagina del tavolo e il passo si chiude');
   await anna.click('.salotto [data-act="cast"]');
   await anna.waitForSelector('#aiuto-tv[open]', { timeout: 4000 }).then(() => shot(anna, '04b-aiuto-tv')).catch(() => {});
   if (await anna.locator('#aiuto-tv[open]').count()) await anna.keyboard.press('Escape');
   await tv.goto(`${srv.url}/#/tv/${code}`);
   await tv.waitForSelector('.tv-codice');
   assert.equal((await tv.textContent('.tv-codice')).trim(), code);
+  await anna.waitForFunction(() => !document.querySelector('.salotto [data-act="cast"]'), null, { timeout: 3000 });
+  assert.match(await nomeTavolo(anna), /TV collegata/);
 
   step('Bruno entra con il codice e il nome');
   await bruno.goto(`${srv.url}/#/entra`);
@@ -58,23 +103,40 @@ try {
   await bruno.waitForSelector('.salotto');
   await tv.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 2);
   assert.equal(await bruno.locator('[data-act="via"]').count(), 0, 'solo il capotavola dà il via');
+  assert.equal(await bruno.locator('[data-act="cast"]').count(), 0, 'l\'ospite non collega la TV');
 
-  step('il capotavola sceglie la briscola e dà il via');
+  step('menu «⋯» del tavolo: il foglio delle regole ha le sezioni (A-6)');
+  await anna.click('.salotto-testa [data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]'); await shot(anna, '04c-menu-tavolo');
+  await anna.click('#menu-tavolo [data-act="regole"]'); await anna.waitForSelector('#foglio-regole[open]');
+  const foglio = await anna.textContent('#foglio-regole');
+  for (const s of ['In breve', 'Come si gioca', 'Punti e fine', 'Varianti', 'Fonti']) assert.ok(foglio.includes(s), `foglio delle regole: ${s}`);
+  await shot(anna, '04d-foglio-regole'); await anna.keyboard.press('Escape');
+  await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+
+  step('il capotavola dà il via');
   await anna.waitForSelector('[data-act="via"]:not([disabled])');
-  await shot(anna, '04-salotto-telefono'); await tv.waitForFunction(() => document.querySelector('.tv-gioco b')); await shot(tv, '05-salotto-tv');
+  await shot(anna, '04-tavolo-telefono'); await tv.waitForSelector('.tv-gioco-fascia h2'); await shot(tv, '05-salotto-tv');
   await anna.click('[data-act="via"]');
-  await tv.waitForSelector('.bt'); await anna.waitForSelector('.mano .carta'); await bruno.waitForSelector('.mano .carta');
-  assert.equal(await tv.locator('.mano').count(), 0, 'la TV non mostra mani');
-  assert.equal(await anna.locator('.mano .carta').count(), 3);
+  await tv.waitForSelector('.bt'); await anna.waitForSelector('.tel-mano [data-play]'); await bruno.waitForSelector('.tel-mano [data-play]');
+  assert.equal(await tv.locator('[data-play]').count(), 0, 'la TV non mostra mani');
+  assert.equal(await anna.locator('.tel-mano [data-play]').count(), 3);
 
-  step('si gioca fino alla fine (doppio tocco per giocare una carta)');
+  step('Carla arriva a partita iniziata: «Partita in corso», regole e una sola uscita (A-7, R11)');
+  const carla = await page({ ...devices['Pixel 7'] }, 'carla');
+  await carla.goto(`${srv.url}/#/t/${code}`); await carla.waitForSelector('.pagina-attesa');
+  assert.match(await carla.textContent('.pagina-attesa h1'), /Partita in corso/);
+  assert.equal(await carla.locator('.pagina-attesa [data-act="regole"]').count(), 1);
+  assert.equal(await carla.locator('.pagina-attesa a[href="#/"]').count(), 1, 'una sola uscita: «Torna all\'inizio» (R11)');
+  await carla.fill('input[name="name"]', 'Carla'); await carla.click('[data-form="nome"] button[type="submit"]');
+  await carla.waitForSelector('text=Entrerai come');
+  await shot(carla, '05b-partita-in-corso');
+
+  step('si gioca fino alla fine (un tocco o due per giocare una carta)');
   let shots = 0;
   for (let i = 0; i < 500; i++){
     if (await tv.locator('.tv-fine').count()) break;
     for (const p of [anna, bruno]){
-      const card = p.locator('.mano .carta.gioca').first();
-      if (await card.count()){
-        await card.click(); await p.locator('.mano .carta.scelta').click();
+      if (await giocaCarta(p)){
         if (shots === 2){ await shot(p, '06-mano-telefono'); await tv.waitForTimeout(120); await shot(tv, '07-tavolo-tv'); }
         shots++;
       }
@@ -85,14 +147,32 @@ try {
   const points = await tv.$$eval('.fine-punti b', (els) => els.map((e) => Number(e.textContent)));
   assert.equal(points.reduce((a, b) => a + b, 0), 120, 'i punti in tutto sono 120');
   await shot(tv, '08-fine-tv'); await anna.waitForSelector('.tel-fine'); await shot(anna, '09-fine-telefono');
+  // chi aspetta entra al tavolo già alla fine, senza posto: «Aspetti di sederti»
+  await carla.waitForFunction(() => /Aspetti di sederti/.test(document.body.textContent), null, { timeout: 3000 });
+  await shot(carla, '09b-aspetta-di-sedersi');
 
   step('rientro: Bruno ricarica la pagina e ritrova il suo posto');
   await bruno.reload(); await bruno.waitForSelector('.tel-fine');
 
-  step('cambio gioco: tombola, il banco estrae');
-  await anna.click('[data-act="salotto"]'); await anna.waitForSelector('.salotto');
-  await anna.click('.cambia summary'); await anna.click('[data-act="gioco"][data-id="tombola"]'); await anna.waitForSelector('.pillola.attiva[data-id="tombola"]');
-  await anna.click('[data-act="via"]');
+  step('«Cambia gioco» dalla fine: Carla si siede da sola entro 2 s, senza ricaricare (A-7); il foglio dei giochi (S27)');
+  const t7 = Date.now();
+  if (await anna.locator('.tel-fine [data-act="cambia-gioco"]').count()) await anna.click('.tel-fine [data-act="cambia-gioco"]');
+  else {
+    // la fine di oggi (prima di B2) torna al tavolo; il foglio si apre da lì
+    await anna.click('.tel-fine [data-act="salotto"]'); await anna.waitForSelector('.salotto');
+    await anna.waitForFunction(() => /Carla/.test(document.querySelector('.salotto .membri')?.textContent || '') || [...document.querySelectorAll('.salotto .membri [aria-label]')].some((e) => e.getAttribute('aria-label').includes('Carla')), null, { timeout: 2000 });
+    await carla.waitForSelector('.salotto', { timeout: 2000 });
+    console.log(`  Carla seduta in ${Date.now() - t7} ms`);
+    await anna.click('.salotto [data-act="cambia-gioco"]');
+  }
+  await anna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="tombola"]');
+  await shot(anna, '09c-cambia-gioco');
+  await anna.click('#foglio-giochi [data-act="gioco"][data-id="tombola"]');
+  await anna.waitForFunction(() => /Tombola/.test(document.querySelector('.salotto')?.textContent || ''));
+  await carla.waitForSelector('.salotto', { timeout: 2000 });
+
+  step('tombola: il banco estrae');
+  await anna.waitForSelector('[data-act="via"]:not([disabled])'); await anna.click('[data-act="via"]');
   await anna.waitForSelector('[data-act="estrai"]'); await bruno.waitForSelector('.cartella');
   assert.equal(await bruno.locator('[data-act="estrai"]').count(), 0);
   for (let i = 0; i < 24; i++){ await anna.click('[data-act="estrai"]'); await anna.waitForTimeout(40); }
@@ -101,15 +181,33 @@ try {
   for (let i = 0; i < 70; i++){ if (await anna.locator('[data-act="estrai"]').count() === 0) break; await anna.click('[data-act="estrai"]'); await anna.waitForTimeout(25); }
   await tv.waitForSelector('.tv-fine'); await shot(tv, '12-tombola-fine');
 
-  step('da soli contro il computer');
+  step('Anna, capotavola, lascia il tavolo dal salotto: è all\'inizio; Bruno diventa capotavola entro 2 s (A-4)');
+  await anna.click('.tel-fine [data-act="salotto"]'); await anna.waitForSelector('.salotto');
+  await anna.click('.salotto-testa [data-act="esci"]'); await anna.waitForSelector('#conferma[open]'); await shot(anna, '13a-lascia-conferma');
+  await anna.click('#conferma [data-act="conferma-si"]');
+  const t4 = Date.now();
+  await anna.waitForSelector('.inizio', { timeout: 3000 });
+  assert.equal(new URL(anna.url()).hash || '#/', '#/');
+  await bruno.waitForSelector('.salotto [data-act="via"]', { timeout: 2000 });   // solo il capotavola dà il via
+  console.log(`  Bruno capotavola in ${Date.now() - t4} ms`);
+  assert.ok(!(await anna.textContent('.inizio')).includes(code), 'il tavolo lasciato non si propone più');
+
+  step('da soli contro il computer: Inizio → «Da solo» → Briscola → «Inizia» (S9, A-3)');
   const solo = await page({ ...devices['Pixel 7'] }, 'solo');
-  await solo.goto(`${srv.url}/#/gioco/briscola`); await solo.click('[data-act="gioca-solo"]');
-  await solo.fill('input[name="name"]', 'Carla'); await solo.click('[data-form="nome"] button[type="submit"]');
-  await solo.waitForSelector('.mano .carta', { timeout: 8000 });
+  await solo.goto(srv.url); await solo.waitForSelector('.inizio');
+  await scegliModo(solo, 'computer'); await solo.waitForSelector('.catalogo[data-modo="computer"]');
+  assert.equal(await solo.locator('.catalogo [data-game="tombola"]').count(), 0, 'contro il computer solo i giochi con il computer');
+  await solo.click('.catalogo [data-game="briscola"]'); await solo.waitForSelector('[data-form="computer"]');
+  await solo.click('[data-act="livello"][data-val="bravo"]');
+  if (await solo.locator('[data-form="computer"] input[name="name"]').count()) await solo.fill('[data-form="computer"] input[name="name"]', 'Dario');
+  await shot(solo, '13b-computer');
+  const t3 = Date.now();
+  await solo.click('[data-form="computer"] button[type="submit"]');
+  await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
+  console.log(`  mano in ${Date.now() - t3} ms`);
   for (let i = 0; i < 600; i++){
     if (await solo.locator('.tel-fine').count()) break;
-    const card = solo.locator('.mano .carta.gioca').first();
-    if (await card.count()){ await card.click(); await solo.locator('.mano .carta.scelta').click(); }
+    await giocaCarta(solo);
     await solo.waitForTimeout(250);
   }
   await solo.waitForSelector('.tel-fine', { timeout: 20000 }); await shot(solo, '13-solo-fine');

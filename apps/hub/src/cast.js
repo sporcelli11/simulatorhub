@@ -50,17 +50,17 @@ export function stopCast(){ try { cast?.terminate(); } catch { /* */ } cast = nu
 /** Aiuto alla trasmissione: Chromecast dove si può, altrimenti duplicazione dello schermo. */
 export function castHelp(code, why = ''){
   let d = document.getElementById('aiuto-tv');
-  if (!d){ d = document.createElement('dialog'); d.id = 'aiuto-tv'; d.className = 'scheda'; document.body.append(d); }
+  if (!d){ d = document.createElement('dialog'); d.id = 'aiuto-tv'; d.className = 'dialogo foglio'; d.setAttribute('aria-labelledby', 'aiuto-tv-titolo'); document.body.append(d); }
   const here = where();
-  d.innerHTML = `<form method="dialog"><button class="chiudi" aria-label="Chiudi">Chiudi</button></form>
-    <h2>Trasmetti il tavolo sulla TV</h2>
-    ${why === 'nessuna' ? '<p class="avviso">Non trovo TV o Chromecast: devono essere accesi e sulla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
+  d.innerHTML = `<form method="dialog" class="foglio-chiudi"><button class="btn icona" aria-label="Chiudi">${ICON.chiudi}</button></form>
+    <h2 id="aiuto-tv-titolo">Trasmetti il tavolo sulla TV</h2>
+    ${why === 'nessuna' ? '<p class="avviso errore">Non trovo TV o Chromecast: devono essere accesi e sulla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
     <div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
       <p>Con <b>Chrome</b> su Android o sul computer tocca <b>«Trasmetti sulla TV»</b> e scegli la TV: la TV diventa il tavolo e <b>le tue carte restano su questo telefono</b>.</p>
       ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.</p>'}</div>
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
       <p>Su iPhone, iPad e Mac il browser può solo duplicare lo schermo intero. Allora <b>questo schermo diventa il tavolo</b> e qui le carte non si vedono: si gioca dagli altri telefoni.</p>
-      ${code && here.page !== 'tv' ? `<button class="btn chiaro" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>` : ''}
+      ${code && here.page !== 'tv' ? `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>` : ''}
       <p class="nota">Centro di Controllo › Duplica schermo (iPhone) · Impostazioni rapide › Trasmetti (Android).</p></div>
     <p class="nota">In arrivo l'app Tavolata: trasmetterà il tavolo tenendo le carte sul telefono anche su iPhone.</p>`;
   if (!d.open) d.showModal();
