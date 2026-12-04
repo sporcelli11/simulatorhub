@@ -39,7 +39,7 @@ details.pannello-tavolo[open] > summary::after { content: "−"; }
 
 /* «Prepara il tavolo»: passi numerati con i cerchi oro */
 .prepara h2 { margin-bottom: var(--sp-3); }
-.passi-tavolo { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.passi-tavolo { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .passi-tavolo .passo { counter-increment: passo; position: relative; padding: var(--sp-4) var(--sp-4) var(--sp-4) 3.75rem; border-radius: var(--r-3); background: var(--superficie); }
 .passi-tavolo .passo::before { content: counter(passo); position: absolute; left: var(--sp-4); top: var(--sp-4); width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
   background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-display) var(--fs-3)/1 var(--font-numeri); }
@@ -58,9 +58,9 @@ details.pannello-tavolo[open] > summary::after { content: "−"; }
 
 /* chi è seduto */
 .membri { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.membri .riga { background: var(--superficie-bassa); }
+.membri .riga { background: var(--superficie-bassa); flex-wrap: wrap; }
 .membri .riga.via { opacity: .6; }
-.membri .riga-nome { min-width: 0; overflow-wrap: anywhere; font-weight: var(--peso-forte); }
+.membri .riga-nome { flex: 1 0 auto; max-width: 100%; overflow-wrap: anywhere; font-weight: var(--peso-forte); }
 .membri .btn.testo { margin-left: var(--sp-1); }
 .pallino { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--giocatore-1); color: var(--inchiostro-900);
   font: var(--peso-display) var(--fs-3) var(--font-titoli); }

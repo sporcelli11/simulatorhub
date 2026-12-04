@@ -237,3 +237,31 @@ alle prove, nomi delle classi e `data-act` stabili (la veste nuova ci si appoggi
 - Subito dopo A2-2: tolte le due note sotto «Apri il tavolo» e la nota del foglio del nome; «Qui il computer non
   gioca: servono almeno N persone» diventa «Senza computer: da N persone», «Gioca con altre persone» diventa «Gioca con
   altri». `npm test` 467 (466 verdi, 1 «todo»).
+
+### A2-3 · S10-S14: il tavolo secondo il modo, «Collega la TV» con `table.tv`, il secondo gioco senza passi
+
+File: `apps/hub/src/salotto.js`, `apps/hub/src/tv-salotto.js`, `apps/hub/src/main.js`, `apps/hub/src/salotto.css`,
+`apps/hub/src/trasmissione.css`, `test/hub/salotto.test.mjs` (nuovo), questo diario.
+
+- Testata del tavolo: freccia, «Tavolo ABCDE» piccolo, «⋯». Tolto il pulsante TV (R1, R4). Il gioco in una riga:
+  emblema e nome, senza giocatori e durata (R3).
+- Con la TV (S10, S11): passo «Collega la TV» (`data-act="cast"`, `cast.js` di oggi) che diventa «TV collegata» appena
+  `st.table.tv > 0` e torna se la TV se ne va; per invitare solo «Condividi il link» (codice e QR sulla TV).
+- Con i telefoni (S11): «Invita» con QR, codice grande e indirizzo, e «Condividi il link», in un riquadro solo.
+- Chi c'è (S12): elenco con «capotavola» e «non collegato», «Serve ancora 1 giocatore» / «Servono ancora N giocatori»
+  / «Siete troppi…» (`mancano()` in `salotto.js`, lo stesso testo sulla TV in attesa), «Aggiungi il computer» dove il
+  gioco lo ha. Il motivo di «Dai il via» spento è quella riga (`aria-describedby`).
+- Regole (S13): «Regole: classiche · Cambia» sopra «Dai il via» (il foglio a pulsanti è A12, non fatto).
+- Secondo gioco (S14): con `played > 0` e la TV collegata (o senza TV) niente passi, una riga «✓ TV collegata · 4 al
+  tavolo · Invita».
+- Ospite: il gioco, «Pronti: il via lo dà Anna» o «Anna prepara il tavolo», chi c'è, «Regole: classiche», «Come si
+  gioca»; tolto il «Lascia il tavolo» in fondo (restano la freccia e «⋯»).
+- Modo del tavolo per chi è diventato capotavola entrando con il codice: «con la TV» se c'è una TV collegata,
+  altrimenti «ognuno dal suo telefono».
+- CSS solo per non rompere: codice grande, riquadro dell'invito che va a capo a 360 px, righe dei seduti che vanno a
+  capo invece di schiacciare il nome.
+- Verifiche: `npm test` 472 (471 verdi, 1 «todo»); build ok; `design-check` 172 pagine e fogli senza problemi; prova nel
+  browser (script di lavoro): un solo `cast` al tavolo, passo chiuso 109 ms dopo l'apertura di `#/tv/CODICE`, riaperto
+  quando la TV si chiude; con i telefoni codice e QR senza trabocco a 360 px.
+- Non verificato: Chromecast vero (L2); il secondo gioco nel browser (solo prove di `lobbyHTML`; il percorso intero
+  arriva con il conto dei tocchi in A2-6). `hub-trasmissione` cerca ancora `.tel-tv` e `.in-onda`: si aggiorna in A2-6.

@@ -19,10 +19,14 @@
 .tel-tv.acceso::before { content: ""; width: .5625rem; height: .5625rem; border-radius: 50%; background: #FF4D4D; animation: spia 1.4s ease-in-out infinite; }
 
 /* QR per invitare (salotto) */
-.invita-corpo { display: flex; gap: var(--sp-3); align-items: center; margin-top: var(--sp-2); }
+.invita-corpo { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-top: var(--sp-2); }
 .invita-qr { width: 8.25rem; flex: none; background: var(--crema-50); border-radius: var(--r-1); padding: .375rem; }
 .invita-qr svg { display: block; width: 100%; height: auto; }
 .invita-corpo p { margin: 0; }
+/* con i telefoni il codice è grande sul telefono (08 S11) */
+.invita-codice { display: grid; gap: var(--sp-1); min-width: 0; }
+.invita-codice b { font: var(--peso-display) var(--fs-6) var(--font-titoli); letter-spacing: .08em; }
+.invita-codice span { font-size: var(--fs-2); color: var(--testo-2); overflow-wrap: anywhere; }
 
 /* aiuto alla trasmissione (dialogo sulla carta) */
 .passo-tv { padding: var(--sp-3) 0; border-top: var(--bordo-1) solid var(--linea); }

@@ -238,11 +238,14 @@ function renderPhone(r, st){
   // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
   if (st.me.seat == null && st.table.phase !== 'salotto') return paint('aspetta', aspettaHTML(r, st, g, { bars }));
   if (st.table.phase === 'salotto' || !ui || !st.view){
-    return paint('salotto', lobbyHTML(r, st, g, { bars, invite: tvHint, modo: memo.get(`tavolata.modo.${r.code}`) }));
+    return paint('salotto', lobbyHTML(r, st, g, { bars, invite: tvHint, modo: modoTavolo(r.code, st) }));
   }
   paint('gioco', phoneGameHTML(r, st, ui, sel, { bars }), true);
 }
 
+/** Il modo del tavolo (08 §3): quello con cui si è aperto; per chi è diventato capotavola entrando con il codice, «con
+ *  la TV» se una TV è collegata, altrimenti «ognuno dal suo telefono» (codice e QR sul telefono). */
+const modoTavolo = (code, st) => modoDi(memo.get(`tavolata.modo.${code}`))?.id || (st?.table.tv > 0 ? 'tv' : 'telefoni');
 /** Quello che serve ai fogli del tavolo. */
 const ctxTavolo = () => { const r = route(); return { code: r.code, st: shown, air: r.code ? onAir(r.code) : false }; };
 

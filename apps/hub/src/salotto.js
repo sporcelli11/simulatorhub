@@ -4,12 +4,12 @@
 // Testi: docs/gaming-hub/redesign/04-architettura-navigazione.md §3.7-3.9, §3.16, con le correzioni di 00 §5.
 // Ogni fase ha un comando di almeno 44 × 44 verso «⋯» o verso l'inizio (00 §5.3, criterio A-5).
 import qrcode from 'qrcode-generator';
-import { giocabili, durataTesto } from '../../../games/catalog.js';
+import { giocabili } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
-import { joinUrl, onAir } from './cast.js';
+import { joinUrl } from './cast.js';
 import { ricordo } from './store.js';
 import { opzioniHTML, riassuntoRegole, passiHTML } from './regole.js';
 import { emblemaHTML } from './menu.js';
@@ -30,27 +30,25 @@ export function siGioca(rules){
   if (p.allowed){ const l = p.allowed.map(String); return `in ${l.length > 1 ? `${l.slice(0, -1).join(', ')} o ${l.at(-1)}` : l[0]}`; }
   return p.min === p.max ? `in ${p.min}` : `da ${p.min} a ${p.max}`;
 }
-/** Perché «Dai il via» è spento, in parole (04 §3.8). */
-function perche(g, rules, n){
-  const allowed = rules.players.allowed || null, max = allowed ? Math.max(...allowed) : rules.players.max;
-  const ora = n === 1 ? 'ora ci sei solo tu' : `ora siete ${n}`;
-  const cosa = n > max ? 'Qualcuno deve lasciare il tavolo, oppure cambiate gioco.' : GAMES[g.id].bot ? 'Aggiungi il computer o aspetta gli altri.' : 'Aspetta gli altri.';
-  return `A ${g.name} si gioca ${siGioca(rules)}: ${ora}. ${cosa}`;
+/** Quanti giocatori mancano, in parole (08 S12; la usa anche la TV in attesa). Vuoto se il numero va bene. */
+export function mancano(rules, n){
+  if (!rules || seatsAllowed(rules, n)) return '';
+  const ok = rules.players.allowed || Array.from({ length: rules.players.max - rules.players.min + 1 }, (_, i) => rules.players.min + i);
+  const prossimo = ok.find((k) => k > n);
+  if (prossimo == null) return `Siete troppi: si gioca ${siGioca(rules)}`;
+  return prossimo - n === 1 ? 'Serve ancora 1 giocatore' : `Servono ancora ${prossimo - n} giocatori`;
 }
 
-/** Testata del tavolo sul telefono: uscita, codice, TV, menu «⋯». */
+/** Testata del tavolo sul telefono: uscita, codice piccolo, menu «⋯». Niente TV qui (08 R1, R4). */
 function testa(r){
-  const air = onAir(r.code);
   return `<header class="salotto-testa">
     <button class="btn icona" type="button" data-act="esci" aria-label="Lascia il tavolo">${ICON.indietro}</button>
     <p class="salotto-codice">Tavolo <b>${r.code}</b></p>
-    <button class="tel-tv ${air ? 'acceso' : ''}" type="button" data-act="${air ? 'ferma-tv' : 'cast'}" aria-label="${air ? 'In onda sulla TV: tocca per fermare' : 'Trasmetti sulla TV'}">${ICON.tv}<span>${air ? 'In onda' : 'TV'}</span></button>
     <button class="btn icona" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo">${ICON.altro}</button></header>`;
 }
-/** Fascia del gioco: emblema, nome, giocatori e durata. */
-const fascia = (g, rules) => `<section class="salotto-gioco" data-famiglia="${g.categoria === 'natale' ? 'natale' : g.famiglia}">
-  <span class="salotto-emblema" aria-hidden="true">${emblemaHTML(g)}</span>
-  <div><h1>${g.name}</h1><p class="salotto-dati">${rules ? siGioca(rules).replace(/^in /, 'In ').replace(/^da /, 'Da ') : g.giocatori} · ${durataTesto(g, true)}</p></div></section>`;
+/** Il gioco in una riga: emblema e nome (08 R3: giocatori e durata stanno nella scheda e in «Servono ancora…»). */
+const fascia = (g) => `<section class="salotto-gioco" data-famiglia="${g.categoria === 'natale' ? 'natale' : g.famiglia}">
+  <span class="salotto-emblema" aria-hidden="true">${emblemaHTML(g)}</span><h1>${g.name}</h1></section>`;
 
 /** Come si gioca: aperto la prima volta con questo gioco (04 §5.2, O3). */
 const comeSiGioca = (g, ospite) => {
@@ -68,49 +66,55 @@ function cambiaGioco(g, n){
     <h3>Classici</h3><div class="scelta-gioco">${cl.map(riga).join('')}</div><h3>Giochi di Natale</h3><div class="scelta-gioco">${na.map(riga).join('')}</div></details>`;
 }
 
-/** Il salotto sul telefono. bars: avvisi già pronti; invite: il pulsante TV chiama l'attenzione; modo: tv · telefoni · computer
- *  (08 §3; senza modo, per chi è diventato capotavola entrando con il codice, come con la TV). */
+/** Il salotto sul telefono (08 S10-S14). invite: «Collega la TV» chiama l'attenzione; modo: tv · telefoni · computer
+ *  (main.js lo ricava anche per chi è diventato capotavola entrando con il codice).
+ *  - Con la TV: «Collega la TV» finché st.table.tv è 0, poi «TV collegata»; per invitare solo «Condividi il link»
+ *    (codice e QR sono sulla TV).
+ *  - Con i telefoni: codice grande, QR e «Condividi il link» insieme.
+ *  - Dalla seconda partita, con la TV collegata (o senza TV): niente passi, una riga «✓ TV collegata · 4 al tavolo · Invita».
+ *  Sempre: chi c'è, quanti mancano, «Aggiungi il computer», «Regole: … · Cambia» sopra «Dai il via». */
 export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null } = {}){
   const capo = st.me.capo;
   const rules = g ? GAMES[g.id].rules : null;
   const n = st.table.members.length;
   const ok = rules && seatsAllowed(rules, n);
-  const air = onAir(r.code);
-  const conTv = modo !== 'telefoni' && modo !== 'computer';
+  const tvOk = (st.table.tv || 0) > 0;
+  const conTv = modo === 'tv';
   const nomeCapo = st.table.members.find((m) => m.capo)?.name || 'Il capotavola';
   const riass = rules ? riassuntoRegole(rules, st.table.options) : '';
-  const seduti = `<h3>Al tavolo (${n})</h3><ul class="membri">${memberList(st)}</ul>`;
-  const qr = `<div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>
-    <p>Fagli inquadrare questo QR, oppure aprono <b>${location.host}</b> e scrivono <b>${r.code}</b>.</p></div>`;
+  const manca = mancano(rules, n);
   const condividi = `<button class="btn secondario" type="button" data-act="condividi" data-code="${r.code}">${ICON.condividi}Condividi il link</button>`;
+  const livelli = capo && GAMES[g?.id]?.bot ? `<div class="aggiungi-computer"><span>Aggiungi il computer</span><div class="pillole">${[['facile', 'Facile'], ['normale', 'Normale'], ['bravo', 'Bravo']].map(([v, t]) => `<button type="button" class="pillola" data-act="bot" data-val="${v}">+ ${t}</button>`).join('')}</div></div>` : '';
+  const seduti = `<section class="pannello-tavolo seduti"><h3>Al tavolo (${n})</h3><ul class="membri">${memberList(st)}</ul>
+    ${manca ? `<p class="nota via-perche" id="via-perche">${esc(manca)}</p>` : ''}${livelli}</section>`;
   if (!capo){
-    const pronti = ok ? `Siete pronti: aspettate il via di ${esc(nomeCapo)}.` : `${esc(nomeCapo)} sta preparando il tavolo: si comincia quando dà il via.`;
     return `<div class="salotto">${bars}${testa(r)}
-      ${g ? fascia(g, rules) : '<h1>Tra poco si gioca</h1>'}
-      <p class="salotto-frase" role="status">${g ? pronti : `${esc(nomeCapo)} sta scegliendo il gioco.`}</p>
-      <section class="pannello-tavolo">${seduti}</section>
-      ${rules ? `<section class="pannello-tavolo"><h3>Regole della partita</h3><p>${riass === 'classiche' ? 'Classiche.' : `${esc(riass)}.`}</p></section>` : ''}
+      ${g ? fascia(g) : '<h1>Tra poco si gioca</h1>'}
+      <p class="salotto-frase" role="status">${!g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Pronti: il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`}</p>
+      ${seduti}
+      ${rules ? `<p class="regole-riga">Regole: <b>${esc(riass)}</b></p>` : ''}
       ${g ? comeSiGioca(g, true) : ''}
-      <button class="btn testo esci-testo" type="button" data-act="esci">Lascia il tavolo</button>
     </div>`;
   }
-  const livelli = GAMES[g?.id]?.bot ? `<div class="aggiungi-computer"><span>Aggiungi il computer</span><div class="pillole">${[['facile', 'Facile'], ['normale', 'Normale'], ['bravo', 'Bravo']].map(([v, t]) => `<button type="button" class="pillola" data-act="bot" data-val="${v}">+ ${t}</button>`).join('')}</div></div>` : '';
-  const passoTv = `<li class="passo ${air ? 'fatto' : ''}"><h3>Trasmetti sulla TV</h3>
-    ${air ? `<div class="in-onda" role="status"><span class="spia" aria-hidden="true"></span><span>In onda sulla TV: il tavolo è lì, le tue carte qui.</span><button class="btn testo" type="button" data-act="ferma-tv">Ferma</button></div>`
-    : `<button class="btn grande btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Trasmetti sulla TV</span></button><p class="nota">La TV diventa il tavolo. Le tue carte restano su questo telefono.</p>`}</li>`;
-  const passoAltri = `<li class="passo ${n > 1 ? 'fatto' : ''}"><h3>Fai sedere gli altri</h3>
-    ${conTv ? `<p>Inquadrano il QR sulla TV, oppure aprono <b>${location.host}</b> e scrivono <b>${r.code}</b>.</p>
-      <details class="mostra-qr" data-k="mostra-qr"><summary>Mostra il QR qui</summary>${qr}</details>` : qr}
-    ${condividi}${seduti}${livelli}</li>`;
-  const passoRegole = rules ? `<li class="passo"><h3>Regole della partita</h3>
-    <p>${riass === 'classiche' ? 'Classiche.' : `${esc(riass)}.`}</p>
-    ${Object.keys(rules.options || {}).length ? `<details class="regole-partita" data-k="regole-partita"><summary>Cambia</summary>${opzioniHTML(rules, st.table.options, { seats: n })}</details>` : ''}</li>` : '';
+  if (!g) return `<div class="salotto">${bars}${testa(r)}<h1>Scegli il gioco</h1>${cambiaGioco(g, n)}</div>`;
+  // il secondo gioco salta la preparazione (S14)
+  const rapido = st.table.played > 0 && (!conTv || tvOk);
+  const passoTv = `<li class="passo ${tvOk ? 'fatto' : ''}" data-k="passo-tv">${tvOk ? '<h3>TV collegata</h3>'
+    : `<h3>Collega la TV</h3><button class="btn grande btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega</span></button>`}</li>`;
+  const passoInvita = `<li class="passo ${n > 1 ? 'fatto' : ''}" data-k="passo-invita"><h3>Invita</h3>
+    ${conTv ? '' : `<div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>
+      <p class="invita-codice"><b>${r.code}</b><span>${location.host}</span></p></div>`}${condividi}</li>`;
+  const regole = Object.keys(rules.options || {}).length
+    ? `<details class="regole-partita" data-k="regole-partita"><summary>Regole: ${esc(riass)} · Cambia</summary>${opzioniHTML(rules, st.table.options, { seats: n })}</details>`
+    : `<p class="regole-riga">Regole: <b>${esc(riass)}</b></p>`;
   return `<div class="salotto">${bars}${testa(r)}
-    ${g ? fascia(g, rules) : '<h1>Scegli il gioco</h1>'}
-    ${g ? `<section class="prepara"><h2>Prepara il tavolo</h2><ol class="passi-tavolo">${conTv ? passoTv : ''}${passoAltri}${passoRegole}</ol></section>
-      <div class="via"><button class="btn grande" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok ? '' : 'aria-describedby="via-perche"'}>Dai il via</button>
-      ${ok ? '' : `<p class="nota via-perche" id="via-perche">${esc(perche(g, rules, n))}</p>`}</div>
-      ${comeSiGioca(g, false)}` : ''}
+    ${fascia(g)}
+    ${rapido ? `<p class="riassunto-tavolo" role="status">${conTv ? '✓ TV collegata · ' : ''}${n} al tavolo · <button class="btn testo" type="button" data-act="condividi" data-code="${r.code}">Invita</button></p>`
+    : `<ol class="passi-tavolo">${conTv ? passoTv : ''}${passoInvita}</ol>`}
+    ${seduti}
+    ${regole}
+    <div class="via"><button class="btn grande" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok || !manca ? '' : 'aria-describedby="via-perche"'}>Dai il via</button></div>
+    ${comeSiGioca(g, false)}
     ${cambiaGioco(g, n)}
   </div>`;
 }
@@ -146,7 +150,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '' } = {}){
 export function aspettaHTML(r, st, g, { bars = '' } = {}){
   const capo = st.table.members.find((m) => m.capo);
   return `<div class="salotto pagina-attesa">${bars}${testa(r)}
-    ${g ? fascia(g, GAMES[g.id]?.rules) : ''}
+    ${g ? fascia(g) : ''}
     <p class="salotto-frase" role="status">Aspetti di sederti: entri alla prossima partita, quando ${capo ? esc(capo.name) : 'il capotavola'} ridà le carte.</p>
     <section class="pannello-tavolo"><h3>Al tavolo (${st.table.members.length})</h3><ul class="membri">${memberList(st)}</ul></section>
     ${g ? comeSiGioca(g, true) : ''}

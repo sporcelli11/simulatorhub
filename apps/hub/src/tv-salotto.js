@@ -3,26 +3,22 @@
 // computer che fa da tavolo le istruzioni per duplicarlo sulla TV. Solo HTML. La chiama tvScreen (tv.js).
 import { gameInfo, durataTesto } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
-import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
 import { isReceiver, joinUrl } from './cast.js';
 import { seated } from './store.js';
-import { qrSvg, memberList, siGioca } from './salotto.js';
+import { qrSvg, memberList, siGioca, mancano as mancanoTesto } from './salotto.js';
 import { emblemaHTML } from './menu.js';
 
 /** «Le mie carte»: dal computer che fa da tavolo torna al proprio telefono (mai sul ricevitore della TV). */
 export const mineLink = (code) => (!isReceiver && seated(code) ? `<a class="tv-mie" href="#/t/${code}">${ICON.indietro}Le mie carte</a>` : '');
 
-/** Quanti posti mancano, in parole; vuoto se il numero va bene o se il gioco non è ancora scelto. */
+/** Quanti posti mancano, in parole (lo stesso testo del telefono, 08 S12); «Pronti» se il numero va bene. */
 function mancano(id, rules, n, capo){
   if (!rules) return '';
-  if (seatsAllowed(rules, n)) return `<p class="tv-mancano tv-pronti">Pronti: ${capo ? esc(capo) : 'il capotavola'} dà il via dal telefono.</p>`;
-  const ok = rules.players.allowed || Array.from({ length: rules.players.max - rules.players.min + 1 }, (_, i) => rules.players.min + i);
-  const prossimo = ok.find((k) => k > n);
-  if (prossimo == null) return `<p class="tv-mancano">Siete troppi: a questo gioco si gioca ${siGioca(rules)}.</p>`;
-  const k = prossimo - n;
-  return `<p class="tv-mancano">${k === 1 ? 'Serve ancora 1 giocatore' : `Servono ancora ${k} giocatori`}${GAMES[id]?.bot ? ', oppure il computer' : ''}.</p>`;
+  const t = mancanoTesto(rules, n);
+  if (!t) return `<p class="tv-mancano tv-pronti">Pronti: ${capo ? esc(capo) : 'il capotavola'} dà il via dal telefono.</p>`;
+  return `<p class="tv-mancano">${t}${GAMES[id]?.bot && !/^Siete troppi/.test(t) ? ', oppure il computer' : ''}.</p>`;
 }
 
 /** r: rotta { code }, st: vista della TV. → html */
