@@ -1,0 +1,107 @@
+# Piattaforma online · 04 · Modello dei dati
+
+Database: **PostgreSQL 16 o successivo** (provato su 16; `compose.yaml` usa il 17). Schema in
+`services/db/migrations/` (Kysely Migrator), comandi in `services/db/src/cli.js`. Lo **stato delle partite in corso
+non è qui**: vive nei Durable Object dei tavoli come oggi. Qui stanno account, profili, risultati, statistiche,
+consensi ed eventi di sicurezza.
+
+**Gli ospiti non creano righe.** Si gioca senza account come oggi; una partita si scrive nel database solo se almeno
+un posto è di un utente registrato (vedi §4).
+
+## 1. Ruoli del database (privilegio minimo)
+
+| Ruolo | Che cosa può fare | Chi lo usa |
+|---|---|---|
+| proprietario (`tavolata_owner` in locale; in Neon il proprietario del database) | crea e cambia le tabelle (migrazioni), pulizia, backup | `npm run db:migrate`, CI, flusso di manutenzione: `MIGRATION_DATABASE_URL` |
+| `tavolata_app` (gruppo, `NOLOGIN`) | solo i privilegi elencati sotto, tabella per tabella; **niente DDL, niente TRUNCATE, niente GRANT** | nessuno direttamente |
+| utente dell'app (`tavolata_app_login`, membro di `tavolata_app`) | eredita `tavolata_app` | il Worker tramite Hyperdrive, il server di sviluppo (`DATABASE_URL`) |
+
+Privilegi di `tavolata_app`:
+
+| Tabelle | Privilegi |
+|---|---|
+| `users`, `sessions`, `auth_accounts`, `verifications`, `profiles`, `consents`, `login_throttle` | SELECT, INSERT, UPDATE, DELETE |
+| `user_roles` | SELECT, INSERT, DELETE |
+| `user_game_stats` | SELECT, INSERT, UPDATE |
+| `matches`, `match_players`, `security_events` | SELECT, INSERT (un risultato **non si riscrive** e un evento non si cancella dall'app) |
+| `roles`, `games` | SELECT |
+| `kysely_migration*` | nessuno |
+
+Prova: `test/db/schema.db-test.mjs` («ruolo dell'app») tenta CREATE/DROP/ALTER/TRUNCATE/CREATE ROLE, la riscrittura
+dei risultati e la lettura delle tabelle delle migrazioni, e controlla che **ogni** tabella abbia privilegi espliciti
+(una migrazione nuova che li dimentica fa fallire la prova).
+
+## 2. Tabelle
+
+Nomi in inglese, minuscoli con trattino basso (nessuna virgoletta in SQL); ogni tabella ha un commento in italiano nel
+database (`\dt+` in psql). Tempi sempre `timestamptz`.
+
+### 2.1 Accesso (tabelle di Better Auth con nomi nostri)
+
+| Tabella (Better Auth) | Che cosa | Colonne principali | Note |
+|---|---|---|---|
+| `users` («user») | un utente registrato | `id`, `name`, `email` (minuscola, unica), `email_verified`, `username` (unico, `[a-z0-9_.]{3,20}`), `display_username`, `image` | `name` è il nome che arriva dalla registrazione o dal provider (solo il nome di battesimo, vedi `auth.js`); il nome mostrato al tavolo è in `profiles` |
+| `sessions` («session») | una sessione aperta | `user_id`, `token` (unico), `expires_at`, `user_agent` | `ip_address` resta vuoto: non registriamo l'IP |
+| `auth_accounts` («account») | un modo di entrare | `user_id`, `provider_id` (`credential`, `google`, `apple`), `account_id`, `password` (solo impronta scrypt, solo per `credential`), token del provider (cifrati) | unico `(provider_id, account_id)` |
+| `verifications` («verification») | codici a scadenza | `identifier`, `value`, `expires_at` | reimpostazione della password, stato dei ritorni OAuth |
+
+Corrispondenza dei campi di Better Auth (camelCase) con le colonne: `SCHEMA_AUTH` in `services/api/src/auth.js`.
+
+### 2.2 Profilo e ruoli
+
+| Tabella | Che cosa | Colonne | Vincoli |
+|---|---|---|---|
+| `profiles` | profilo visibile, uno per utente | `display_name` (1-16 caratteri, niente `<` `>` né caratteri di controllo: come i nomi al tavolo), `avatar` (id da una lista nel codice), `language` (`it`, `en`), `preferences` (jsonb) | `preferences` è un oggetto di al più 4 KB |
+| `roles` | ruoli in più | `id`, `description` | oggi `moderatore`, `amministratore` |
+| `user_roles` | chi ha un ruolo in più | `user_id`, `role_id`, `granted_at`, `granted_by` | il ruolo base «utente» è implicito per chi ha una sessione; i permessi dei ruoli sono nel codice (`services/api/src/permessi.js`) |
+
+### 2.3 Giochi, partite, statistiche
+
+| Tabella | Che cosa | Colonne | Vincoli |
+|---|---|---|---|
+| `games` | catalogo | `id`, `name`, `status` (`gioca`, `presto`, `ritirato`) | copiato da `games/catalog.js` dopo ogni migrazione (`npm run db:giochi`); un gioco tolto diventa `ritirato`, non si cancella |
+| `matches` | una partita finita | `id` (32 cifre esadecimali: impronta del seme), `game_id`, `options` (jsonb ≤ 2 KB), `seats`, `moves`, `ranked`, `started_at`, `ended_at`, `recorded_at` | `ended_at ≥ started_at`; il gioco deve esistere |
+| `match_players` | un posto della partita | `match_id`, `seat`, `kind` (`utente`, `ospite`, `computer`), `user_id`, `bot_level`, `team`, `outcome` (`vinto`, `perso`, `pari`), `points` | un ospite o un computer non ha utente; un computer ha sempre il livello; **uno stesso utente al più su un posto** per partita |
+| `user_game_stats` | statistiche per utente e gioco | `played`, `won`, `lost`, `drawn`, `points_total`, `last_played_at` | tutti ≥ 0, `won + lost + drawn ≤ played` |
+
+Nessun nome di ospite e nessun codice del tavolo nel database: non servono ai risultati.
+
+### 2.4 Consensi, sicurezza, tentativi di accesso
+
+| Tabella | Che cosa | Colonne | Note |
+|---|---|---|---|
+| `consents` | informativa letta, termini accettati, età dichiarata | `kind` (`privacy`, `termini`, `eta_minima`), `version`, `accepted_at`, `withdrawn_at` | per l'età si registra **solo la dichiarazione** «ho almeno 14 anni», non la data di nascita; una riga per tipo e versione |
+| `security_events` | accessi, blocchi, cancellazioni… | `kind`, `user_id`, `ip_hash`, `detail` (jsonb ≤ 1 KB), `occurred_at` | IP **mai in chiaro**: impronta con chiave segreta della rete ridotta (/24 per IPv4, /48 per IPv6), 32 cifre esadecimali; si cancellano dopo 90 giorni |
+| `login_throttle` | errori di accesso per account | `key_hash` (impronta con chiave dell'email o del nome utente), `failures`, `window_started_at`, `locked_until` | blocco temporaneo dopo troppi errori; righe vecchie cancellate dalla pulizia |
+
+## 3. Cancellazioni
+
+Cancellare un utente (`DELETE FROM users`, fatto da `DELETE /api/io`) porta via **tutti i suoi dati personali** in
+cascata: sessioni, modi di entrare, profilo, ruoli, consensi, statistiche. Restano, senza di lui:
+
+- i suoi **posti nelle partite**: `match_players.user_id` diventa vuoto, esito e punti restano (le partite degli
+  altri non cambiano);
+- gli **eventi di sicurezza**: `user_id` vuoto, poi cancellati entro 90 giorni;
+- `user_roles.granted_by` di ruoli che aveva dato ad altri: vuoto.
+
+Prova: `test/db/schema.db-test.mjs` («cancellare un utente…»), eseguita con il ruolo dell'app.
+
+## 4. Chi scrive che cosa
+
+| Dati | Chi li scrive | Mai |
+|---|---|---|
+| utenti, sessioni, modi di entrare, verifiche | Better Auth (API `/api/auth/*`) | il client direttamente |
+| profilo, consensi | API `/api/io/*` (dati convalidati) | |
+| partite, posti, statistiche | **il tavolo** (Durable Object) a fine partita, dopo aver rigiocato la partita dal seme e dalle mosse, in una transazione; scrivere due volte la stessa partita non cambia nulla | un client: non esiste un'API per mandare risultati |
+| eventi di sicurezza | API (accessi, blocchi, cancellazioni) | |
+| catalogo dei giochi | `npm run db:migrate` / `db:giochi` dal codice | |
+| pulizia | `npm run db:pulizia` (flusso di manutenzione) | |
+
+## 5. Migrazioni
+
+- `npm run db:migrate` (porta all'ultima e ricopia i giochi) · `npm run db:status` · `npm run db:indietro -- --sono-sicuro`
+  (solo `APP_ENV=sviluppo` o `prova`) · `npm run db:pulizia`.
+- Ogni migrazione è in una transazione; Kysely impedisce due migrazioni insieme.
+- Regole per le prossime: compatibili all'indietro con il codice già pubblicato (prima si aggiunge, poi si usa, poi
+  si toglie), privilegi espliciti per `tavolata_app` su ogni tabella nuova, `down` solo per lo sviluppo.
+- Prove: `npm run test:db` (serve `TEST_DATABASE_URL`): su → giù → su ripetibile, vincoli, cascata, privilegi.

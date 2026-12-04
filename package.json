@@ -17,7 +17,14 @@
     "e2e": "vite build && node tools/e2e/m1-controller.mjs",
     "e2e:hub": "vite build && node tools/e2e/hub-tavolo.mjs && node tools/e2e/hub-trasmissione.mjs",
     "e2e:giochi": "vite build && node tools/e2e/hub-giochi.mjs",
-    "config:controlla": "node services/api/src/config-cli.js"
+    "config:controlla": "node services/api/src/config-cli.js",
+    "test:db": "node tools/db/prove-db.mjs",
+    "db:migrate": "node services/db/src/cli.js migra",
+    "db:status": "node services/db/src/cli.js stato",
+    "db:giochi": "node services/db/src/cli.js giochi",
+    "db:pulizia": "node services/db/src/cli.js pulizia",
+    "db:indietro": "node services/db/src/cli.js indietro",
+    "db:locale": "tools/db/pg-locale.sh"
   },
   "devDependencies": {
     "vite": "8.3.8",
@@ -27,6 +34,8 @@
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
     "@fontsource-variable/big-shoulders": "5.3.0",
     "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "kysely": "0.29.9",
+    "pg": "8.23.1",
     "qrcode-generator": "2.0.4",
     "three": "0.187.0"
   }

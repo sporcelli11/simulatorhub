@@ -1,0 +1,159 @@
+// Prove dello schema su un Postgres vero (npm run test:db): migrazioni su e giù ripetibili, catalogo dei giochi,
+// vincoli, cancellazione di un utente (dati personali via, partite anonime), privilegi minimi del ruolo dell'app.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { sql } from 'kysely';
+import { databaseDiProva, codiceErrore } from './aiuto.mjs';
+import { migraTutto, indietroDiUna, statoMigrazioni, versioneServer } from '../../services/db/src/migrazioni.js';
+import { sincronizzaGiochi, giochiDelCatalogo } from '../../services/db/src/giochi.js';
+import { pulizia } from '../../services/db/src/pulizia.js';
+
+const TABELLE = ['auth_accounts', 'consents', 'games', 'login_throttle', 'match_players', 'matches', 'profiles', 'roles',
+  'security_events', 'sessions', 'user_game_stats', 'user_roles', 'users', 'verifications'];
+const tabelle = async (db) => (await sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE 'kysely_%' ORDER BY 1`.execute(db)).rows.map((r) => r.tablename);
+
+const utente = (db, id, extra = {}) => db.insertInto('users').values({ id, name: 'Anna', email: `${id}@esempio.it`, ...extra }).execute();
+
+test('migrazioni: su, giù e di nuovo su danno lo stesso schema; Postgres 16 o più', async () => {
+  const t = await databaseDiProva({ migrato: false });
+  try {
+    assert.ok(await versioneServer(t.dbProprietario) >= 160000);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false]);
+    const primo = await migraTutto(t.dbProprietario);
+    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success']);
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
+    const dopo = await migraTutto(t.dbProprietario);           // seconda volta: niente da fare
+    assert.equal(dopo.passi.length, 0);
+    await indietroDiUna(t.dbProprietario);
+    assert.deepEqual(await tabelle(t.dbProprietario), []);
+    await migraTutto(t.dbProprietario);
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true]);
+  } finally { await t.chiudi(); }
+});
+
+test('giochi: copiati dal catalogo, idempotenti; un gioco tolto diventa «ritirato» e non si cancella', async () => {
+  const t = await databaseDiProva();
+  try {
+    const db = t.dbProprietario;
+    const righe = await db.selectFrom('games').selectAll().orderBy('id').execute();
+    assert.equal(righe.length, giochiDelCatalogo().length);
+    assert.equal(righe.find((g) => g.id === 'briscola').status, 'gioca');
+    assert.equal(righe.find((g) => g.id === 'dama').status, 'presto');
+    const senza = giochiDelCatalogo().filter((g) => g.id !== 'dama');
+    assert.deepEqual((await sincronizzaGiochi(db, senza)).ritirati, ['dama']);
+    assert.equal((await db.selectFrom('games').select('status').where('id', '=', 'dama').executeTakeFirst()).status, 'ritirato');
+    assert.deepEqual((await sincronizzaGiochi(db, senza)).ritirati, []);
+    await sincronizzaGiochi(db);
+    assert.equal((await db.selectFrom('games').select('status').where('id', '=', 'dama').executeTakeFirst()).status, 'presto');
+  } finally { await t.chiudi(); }
+});
+
+test('vincoli: email minuscola e unica, nome utente, profilo, preferenze piccole, posti coerenti, statistiche', async () => {
+  const t = await databaseDiProva();
+  try {
+    const db = t.dbApp;
+    await utente(db, 'utente-aaaa1');
+    assert.equal(await codiceErrore(utente(db, 'utente-bbbb2', { email: 'utente-aaaa1@esempio.it' })), '23505');   // doppione
+    assert.equal(await codiceErrore(utente(db, 'utente-cccc3', { email: 'Maiuscola@esempio.it' })), '23514');
+    assert.equal(await codiceErrore(utente(db, 'utente-dddd4', { username: 'Con Spazio' })), '23514');
+    await utente(db, 'utente-eeee5', { username: 'anna_92' });
+    assert.equal(await codiceErrore(utente(db, 'utente-ffff6', { username: 'anna_92' })), '23505');
+    const profilo = (v) => db.insertInto('profiles').values({ user_id: 'utente-aaaa1', display_name: 'Anna', ...v }).execute();
+    assert.equal(await codiceErrore(profilo({ display_name: '<b>Anna</b>' })), '23514');
+    assert.equal(await codiceErrore(profilo({ display_name: 'x'.repeat(17) })), '23514');
+    assert.equal(await codiceErrore(profilo({ language: 'xx' })), '23514');
+    assert.equal(await codiceErrore(profilo({ preferences: JSON.stringify({ x: 'a'.repeat(5000) }) })), '23514');
+    assert.equal(await codiceErrore(profilo({ preferences: '[]' })), '23514');
+    await profilo({ preferences: JSON.stringify({ mazzo: 'napoletano' }) });
+    await db.insertInto('matches').values({ id: 'a'.repeat(32), game_id: 'briscola', seats: 2, moves: 40, started_at: new Date(Date.now() - 6e5), ended_at: new Date() }).execute();
+    const posto = (v) => db.insertInto('match_players').values({ match_id: 'a'.repeat(32), seat: 0, kind: 'ospite', ...v }).execute();
+    assert.equal(await codiceErrore(posto({ kind: 'ospite', user_id: 'utente-aaaa1' })), '23514');   // un ospite non ha utente
+    assert.equal(await codiceErrore(posto({ kind: 'computer' })), '23514');                           // computer senza livello
+    assert.equal(await codiceErrore(posto({ kind: 'ospite', outcome: 'vincita' })), '23514');
+    await posto({ kind: 'utente', user_id: 'utente-aaaa1', outcome: 'vinto', points: 70 });
+    assert.equal(await codiceErrore(posto({ seat: 1, kind: 'utente', user_id: 'utente-aaaa1' })), '23505');  // stesso utente su due posti
+    assert.equal(await codiceErrore(db.insertInto('matches').values({ id: 'non-esadecimale', game_id: 'briscola', seats: 2, moves: 1, started_at: new Date(), ended_at: new Date() }).execute()), '23514');
+    assert.equal(await codiceErrore(db.insertInto('matches').values({ id: 'b'.repeat(32), game_id: 'inesistente', seats: 2, moves: 1, started_at: new Date(), ended_at: new Date() }).execute()), '23503');
+    assert.equal(await codiceErrore(db.insertInto('user_game_stats').values({ user_id: 'utente-aaaa1', game_id: 'briscola', played: 1, won: 1, lost: 1 }).execute()), '23514');
+    assert.equal(await codiceErrore(db.insertInto('consents').values({ user_id: 'utente-aaaa1', kind: 'pubblicita', version: '1' }).execute()), '23514');
+    await db.insertInto('consents').values({ user_id: 'utente-aaaa1', kind: 'privacy', version: '2026-12' }).execute();
+    assert.equal(await codiceErrore(db.insertInto('consents').values({ user_id: 'utente-aaaa1', kind: 'privacy', version: '2026-12' }).execute()), '23505');
+    assert.equal(await codiceErrore(db.insertInto('auth_accounts').values({ id: 'acc-1', user_id: 'utente-aaaa1', account_id: 'g-1', provider_id: 'google', password: 'x' }).execute()), '23514');
+    assert.equal(await codiceErrore(db.insertInto('security_events').values({ kind: 'accesso_ok', ip_hash: '10.0.0.1' }).execute()), '23514');   // mai l'IP in chiaro
+  } finally { await t.chiudi(); }
+});
+
+test('cancellare un utente cancella i suoi dati personali e lascia le partite anonime', async () => {
+  const t = await databaseDiProva();
+  try {
+    const db = t.dbApp;
+    await utente(db, 'utente-via01'); await utente(db, 'utente-resta');
+    await db.insertInto('sessions').values({ id: 's1', user_id: 'utente-via01', token: 't1', expires_at: new Date(Date.now() + 1e6) }).execute();
+    await db.insertInto('auth_accounts').values({ id: 'a1', user_id: 'utente-via01', account_id: 'utente-via01', provider_id: 'credential', password: 'scrypt$…' }).execute();
+    await db.insertInto('profiles').values({ user_id: 'utente-via01', display_name: 'Via' }).execute();
+    await db.insertInto('consents').values({ user_id: 'utente-via01', kind: 'termini', version: '1' }).execute();
+    await t.admin(`INSERT INTO user_roles (user_id, role_id, granted_by) VALUES ('utente-via01', 'moderatore', NULL), ('utente-resta', 'moderatore', 'utente-via01')`);
+    await db.insertInto('matches').values({ id: 'c'.repeat(32), game_id: 'scopa', seats: 2, moves: 50, started_at: new Date(Date.now() - 6e5), ended_at: new Date() }).execute();
+    await db.insertInto('match_players').values([{ match_id: 'c'.repeat(32), seat: 0, kind: 'utente', user_id: 'utente-via01', outcome: 'vinto', points: 11 },
+      { match_id: 'c'.repeat(32), seat: 1, kind: 'utente', user_id: 'utente-resta', outcome: 'perso', points: 5 }]).execute();
+    await db.insertInto('user_game_stats').values({ user_id: 'utente-via01', game_id: 'scopa', played: 1, won: 1 }).execute();
+    await db.insertInto('security_events').values({ kind: 'accesso_ok', user_id: 'utente-via01' }).execute();
+
+    await db.deleteFrom('users').where('id', '=', 'utente-via01').execute();          // come ruolo dell'app
+
+    const conta = async (tab, col = 'user_id') => Number((await db.selectFrom(tab).select(sql`count(*)`.as('n')).where(col, '=', 'utente-via01').executeTakeFirst()).n);
+    for (const tab of ['sessions', 'auth_accounts', 'profiles', 'consents', 'user_roles', 'user_game_stats', 'match_players', 'security_events']) assert.equal(await conta(tab), 0, tab);
+    const posti = await db.selectFrom('match_players').selectAll().where('match_id', '=', 'c'.repeat(32)).orderBy('seat').execute();
+    assert.equal(posti.length, 2);
+    assert.equal(posti[0].user_id, null);                 // il posto resta, anonimo
+    assert.equal(posti[0].outcome, 'vinto');
+    assert.equal(posti[1].user_id, 'utente-resta');
+    assert.equal((await db.selectFrom('user_roles').select('granted_by').where('user_id', '=', 'utente-resta').executeTakeFirst()).granted_by, null);
+    assert.equal(Number((await db.selectFrom('security_events').select(sql`count(*)`.as('n')).executeTakeFirst()).n), 1);   // l'evento resta, senza utente
+  } finally { await t.chiudi(); }
+});
+
+test('ruolo dell\'app: legge e scrive i dati, ma niente DDL, niente TRUNCATE, niente risultati da riscrivere', async () => {
+  const t = await databaseDiProva();
+  try {
+    const db = t.dbApp;
+    await utente(db, 'utente-app01');
+    assert.equal((await db.selectFrom('users').select('id').executeTakeFirst()).id, 'utente-app01');
+    for (const ddl of ['CREATE TABLE x (a int)', 'DROP TABLE users', 'ALTER TABLE users ADD COLUMN x int', 'TRUNCATE sessions',
+      'CREATE INDEX x ON users (name)', 'CREATE ROLE altro', 'CREATE SCHEMA altro']){
+      const c = await codiceErrore(sql.raw(ddl).execute(db));
+      assert.ok(c === '42501' || c === '42P06', `${ddl} → ${c}`);   // permesso negato
+    }
+    // GRANT senza diritto di concederlo: Postgres avvisa ma non concede nulla
+    await sql`GRANT SELECT ON users TO PUBLIC`.execute(db);
+    assert.equal((await sql`SELECT has_table_privilege('public', 'users', 'SELECT') AS p`.execute(db)).rows[0].p, false);
+    await db.insertInto('matches').values({ id: 'd'.repeat(32), game_id: 'briscola', seats: 2, moves: 40, started_at: new Date(), ended_at: new Date() }).execute();
+    assert.equal(await codiceErrore(db.updateTable('matches').set({ moves: 1 }).execute()), '42501');           // i risultati non si riscrivono
+    assert.equal(await codiceErrore(db.deleteFrom('matches').execute()), '42501');
+    assert.equal(await codiceErrore(db.deleteFrom('security_events').execute()), '42501');                     // li cancella solo la pulizia
+    assert.equal(await codiceErrore(db.insertInto('games').values({ id: 'nuovo', name: 'Nuovo', status: 'gioca' }).execute()), '42501');
+    assert.equal(await codiceErrore(db.insertInto('roles').values({ id: 'capo', description: 'x' }).execute()), '42501');
+    assert.equal(await codiceErrore(sql`SELECT * FROM kysely_migration`.execute(db)), '42501');
+    // ogni tabella dello schema ha privilegi espliciti per tavolata_app (una migrazione nuova non può dimenticarli)
+    const senza = (await sql`SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname NOT LIKE 'kysely_%'
+      AND NOT has_table_privilege('tavolata_app', c.oid, 'SELECT')`.execute(t.dbProprietario)).rows;
+    assert.deepEqual(senza, []);
+  } finally { await t.chiudi(); }
+});
+
+test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi vecchi', async () => {
+  const t = await databaseDiProva();
+  try {
+    const db = t.dbProprietario;
+    await utente(db, 'utente-pul01');
+    const ieri = new Date(Date.now() - 86400_000), domani = new Date(Date.now() + 86400_000);
+    await db.insertInto('sessions').values([{ id: 's-old', user_id: 'utente-pul01', token: 'a', expires_at: ieri }, { id: 's-new', user_id: 'utente-pul01', token: 'b', expires_at: domani }]).execute();
+    await db.insertInto('verifications').values([{ id: 'v-old', identifier: 'x', value: 'y', expires_at: ieri }, { id: 'v-new', identifier: 'x', value: 'y', expires_at: domani }]).execute();
+    await db.insertInto('security_events').values([{ kind: 'vecchio', occurred_at: new Date(Date.now() - 91 * 86400_000) }, { kind: 'nuovo' }]).execute();
+    await db.insertInto('login_throttle').values([{ key_hash: 'a'.repeat(64), failures: 3, window_started_at: new Date(Date.now() - 3 * 86400_000) }, { key_hash: 'b'.repeat(64), failures: 1 }]).execute();
+    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1 });
+    assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0 });
+  } finally { await t.chiudi(); }
+});
