@@ -132,9 +132,17 @@ test('blocco: vale anche per un nome che non esiste (la risposta non dice chi è
   assert.equal((await nuovo().json('/api/auth/sign-in/username', { metodo: 'POST', corpo: { username: 'nessuno_qui', password: 'qualunque-lunga' } })).status, 429);
 });
 
-test('nuova password con il codice: le sessioni aperte si chiudono; la password compromessa non si può scegliere', async () => {
+test('nuova password con il codice su un account confermato: TUTTE le sessioni si chiudono (chi l\'ha persa riprende il controllo); la password compromessa non si può scegliere', async () => {
+  assert.equal((await righe(sql`SELECT email_verified FROM users WHERE email = 'anna@esempio.it'`))[0].email_verified, true);
+  // due sessioni aperte altrove (per esempio da chi si è fatto dare un codice): con la password e con il codice
   const aperta = nuovo();
   assert.equal((await aperta.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'una frase lunga e mia' } })).status, 200);
+  const aperta2 = nuovo();
+  assert.equal((await aperta2.json('/api/auth/email-otp/send-verification-otp', { metodo: 'POST', corpo: { email: 'anna@esempio.it', type: 'sign-in', turnstile: GETTONE_PROVA } })).status, 200);
+  assert.equal((await aperta2.json('/api/auth/sign-in/email-otp', { metodo: 'POST', corpo: { email: 'anna@esempio.it', otp: ultimoCodice('anna@esempio.it') } })).status, 200);
+  assert.equal((await aperta2.json('/api/io')).status, 200);
+  const sessioni = async () => (await righe(sql`SELECT count(*)::int AS n FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.email = 'anna@esempio.it'`))[0].n;
+  assert.ok(await sessioni() >= 2);
   const b = nuovo();
   assert.equal((await b.json('/api/auth/email-otp/request-password-reset', { metodo: 'POST', corpo: { email: 'anna@esempio.it', turnstile: GETTONE_PROVA } })).status, 200);
   const codice = ultimoCodice('anna@esempio.it');
@@ -142,7 +150,9 @@ test('nuova password con il codice: le sessioni aperte si chiudono; la password 
   assert.equal(comp.status, 400);
   const r = await b.json('/api/auth/email-otp/reset-password', { metodo: 'POST', corpo: { email: 'anna@esempio.it', otp: codice, password: 'un altra frase lunga' } });
   assert.equal(r.status, 200, JSON.stringify(r.corpo));
-  assert.equal((await aperta.json('/api/io')).status, 401, 'la sessione aperta prima non vale più');
+  assert.equal((await aperta.json('/api/io')).status, 401, 'la sessione aperta con la password non vale più');
+  assert.equal((await aperta2.json('/api/io')).status, 401, 'nemmeno quella aperta con il codice');
+  assert.equal(await sessioni(), 0, 'nessuna sessione rimasta nel database');
   assert.equal((await b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'un altra frase lunga' } })).status, 200);
   // per un'email che non esiste: stessa risposta, nessuna email
   const prima = postaInviata.length;

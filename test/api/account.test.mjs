@@ -67,6 +67,11 @@ test('email: il codice non sta nell\'oggetto; registro in memoria; Cloudflare Em
   assert.ok(!e.oggetto.includes('482913'));
   assert.ok(e.testo.includes('482913') && e.html.includes('482913'));
   assert.ok(!/<a |<img |https?:/.test(e.html), 'niente collegamenti né immagini');
+  // conferma dell'email: non darlo a nessuno, e senza codice l'account si cancella da solo
+  const conferma = emailCodice('email-verification', '482913');
+  assert.match(conferma.testo, /Non dare questo codice a nessuno\. Se non hai chiesto tu un account, ignora questa email: senza codice l'account si cancella da solo dopo un giorno\./);
+  assert.ok(conferma.html.includes('Non dare questo codice a nessuno.'));
+  for (const tipo of ['sign-in', 'forget-password']) assert.match(emailCodice(tipo, '1').testo, /Non dare questo codice a nessuno\. Se non l'hai chiesto tu/);
   const righe = [];
   const log = creaRegistro({ scrivi: (r) => righe.push(JSON.parse(r)) });
   const registro = creaPostino({ config: { ambiente: 'prova', email: { fornitore: 'registro' } }, env: {}, log });

@@ -12,17 +12,21 @@
 export const postaInviata = [];
 
 const MINUTI_CODICE = 10;
+const NON_DARLO = 'Non dare questo codice a nessuno.';
+const SE_NON_TU = 'Se non l\'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.';
 const TESTI = {
-  'sign-in': { oggetto: 'Tavolata: il codice per entrare', frase: 'Ecco il codice per entrare in Tavolata' },
-  'email-verification': { oggetto: 'Tavolata: conferma la tua email', frase: 'Ecco il codice per confermare la tua email su Tavolata' },
-  'forget-password': { oggetto: 'Tavolata: il codice per la nuova password', frase: 'Ecco il codice per scegliere una nuova password su Tavolata' },
+  'sign-in': { oggetto: 'Tavolata: il codice per entrare', frase: 'Ecco il codice per entrare in Tavolata', avviso: `${NON_DARLO} ${SE_NON_TU}` },
+  // l'account non confermato si cancella dopo un giorno (services/db/src/pulizia.js, ogni giorno)
+  'email-verification': { oggetto: 'Tavolata: conferma la tua email', frase: 'Ecco il codice per confermare la tua email su Tavolata',
+    avviso: `${NON_DARLO} Se non hai chiesto tu un account, ignora questa email: senza codice l'account si cancella da solo dopo un giorno.` },
+  'forget-password': { oggetto: 'Tavolata: il codice per la nuova password', frase: 'Ecco il codice per scegliere una nuova password su Tavolata', avviso: `${NON_DARLO} ${SE_NON_TU}` },
 };
 
 /** Testo dell'email con il codice di 6 cifre (solo testo e un HTML semplicissimo, senza immagini né collegamenti). */
 export function emailCodice(tipo, codice){
   const t = TESTI[tipo] || TESTI['sign-in'];
-  const testo = `${t.frase}:\n\n${codice}\n\nScade tra ${MINUTI_CODICE} minuti. Se non l'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.\n\nTavolata`;
-  const html = `<p>${t.frase}:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${codice}</p><p>Scade tra ${MINUTI_CODICE} minuti. Se non l'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.</p><p>Tavolata</p>`;
+  const testo = `${t.frase}:\n\n${codice}\n\nScade tra ${MINUTI_CODICE} minuti. ${t.avviso}\n\nTavolata`;
+  const html = `<p>${t.frase}:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${codice}</p><p>Scade tra ${MINUTI_CODICE} minuti. ${t.avviso}</p><p>Tavolata</p>`;
   return { oggetto: t.oggetto, testo, html };
 }
 

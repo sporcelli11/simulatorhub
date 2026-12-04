@@ -166,6 +166,8 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
       autoSignIn: false,
       minPasswordLength: PASSWORD_MIN,
       maxPasswordLength: PASSWORD_MAX,
+      // nuova password con il codice: si chiudono TUTTE le sessioni, anche sugli account confermati. Chi ha perso il
+      // controllo (per esempio ha dato un codice a qualcuno) lo riprende sempre (test/db/auth.db-test.mjs)
       revokeSessionsOnPasswordReset: true,
       // l'impronta e basta: Better Auth la calcola anche negli accessi falliti (per non far capire dai tempi se l'email
       // esiste), quindi il controllo delle password compromesse sta nelle rotte che scelgono una password (rotte-auth.js)

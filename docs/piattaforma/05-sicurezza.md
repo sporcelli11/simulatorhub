@@ -37,7 +37,7 @@ misurata.
 
 - Codici di **6 cifre**, validi **10 minuti**, **5 tentativi** per codice, salvati come impronta (`storeOTP: 'hashed'`).
   Al più **5 codici all'ora per email**. Il codice non sta mai nell'oggetto dell'email; l'email non ha collegamenti né
-  immagini. Servono a: confermare l'email, entrare senza password, scegliere una nuova password.
+  immagini e dice sempre «Non dare questo codice a nessuno». Servono a: confermare l'email, entrare senza password, scegliere una nuova password.
 - **Turnstile** (Cloudflare) su registrazione e richiesta dei codici, verificato lato server (`siteverify`); con le chiavi
   vere si controlla anche il nome del sito. L'IP non si manda. In produzione non si spegne e non accetta le chiavi di prova.
 - **Limiti di frequenza** per IP (gruppo «sensibile» 10 al minuto, «api» 120 al minuto) e, dopo la sessione, anche per
@@ -89,12 +89,15 @@ dell'attaccante non resta niente: password, nome utente, nome, consensi, codici;
 le varianti con il codice e con la nuova password, l'attaccante entrato con un Google non verificato (sessione,
 consensi e preferenze spariscono), e gli account confermati che non cambiano.
 
-Caso che resta: la **conferma dell'email** (`email-otp/verify-email`) non azzera niente, perché di solito chi
-inserisce il codice è chi si è appena registrato. Se la vittima ricevesse il codice della registrazione dell'altro e lo
-inserisse lei, confermerebbe l'account con la password dell'altro. Perché succeda dovrebbe arrivare alla schermata
-«conferma l'email» per un account che non ha creato: l'interfaccia la mostra solo subito dopo la registrazione, e
-l'email dice di ignorare il codice se non l'ha chiesto. Possibile rinforzo (non fatto): legare la conferma al browser
-che si è registrato.
+Rischio residuo: la **conferma dell'email** (`email-otp/verify-email`) non azzera niente, perché di solito chi
+inserisce il codice è chi si è appena registrato. Un attaccante che registra l'email di un altro potrebbe confermarla
+solo facendosi dare il codice dalla vittima: il rischio c'è **solo con la collaborazione della vittima, ed è
+recuperabile dalla vittima in ogni momento con il codice** (nuova password con il codice: chiude tutte le sessioni,
+anche sugli account confermati, e sostituisce la password; prova in `test/db/auth.db-test.mjs`). Legare la conferma al
+browser che si è registrato non servirebbe: in questo caso è proprio il browser dell'attaccante. L'email di conferma
+lo dice: «Non dare questo codice a nessuno. Se non hai chiesto tu un account, ignora questa email: senza codice
+l'account si cancella da solo dopo un giorno.» (la pulizia giornaliera cancella gli account non confermati dopo 1
+giorno).
 
 ## 5. API
 
@@ -143,4 +146,5 @@ può alleggerire.
   chiavi vere e il widget nella pagina, Google e Apple veri (Apple: `form_post`, email nascosta, nome solo al primo
   accesso), binding Rate Limiting nel piano gratuito, Safari e iPhone, CPU vera su Cloudflare.
 - Il client secret di Apple scade dopo al più 6 mesi: va rifatto prima (`06-ambienti-e-rilascio.md` §3).
-- La conferma dell'email inserita dalla vittima (§4, caso che resta).
+- La conferma dell'email con il codice dato dalla vittima all'attaccante (§4): solo con la sua collaborazione,
+  recuperabile con il codice.
