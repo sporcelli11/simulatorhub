@@ -101,3 +101,22 @@ visivi, sempre minimal.»
   la TV si collega una volta, nel tavolo; se si scollega, una striscia «Ricollega» solo per il capotavola.
 - Storie utente, mappa delle storie, percorsi, ridondanze e movimento: `docs/gaming-hub/redesign/08-storie-e-percorso.md`
   (vale sopra 00 §5 e 04 dove dicono altro). Mostrato all'utente in forma visiva nella pagina privata «Percorso nuovo».
+
+
+## G9 · 04/12/2026 · La pelle «Sul tavolo»: più gioco, meno da leggere (decisione dell'utente)
+
+«Il design ancora non mi piace. Troppi testi e poche icone, non sembra un gioco ed è tutto molto da leggere […]
+Sistema anche gli spazi considerando che è tutto molto attaccato.»
+
+Mostrate due direzioni su quattro schermi del telefono con le carte vere (pagina privata «Stile di gioco»: A «Sul
+tavolo», B «Sala giochi»); scelta **A «Sul tavolo»**:
+
+- tutte le pagine sul **panno verde**; il crema resta per le facce delle carte;
+- il modo si sceglie da **una mano di tre carte**, i giochi sono **mazzi con le loro figure**, le persone sono
+  **pedine** intorno a un tavolo ovale, i pulsanti hanno **spessore come gettoni**;
+- titoli e pulsanti in **Lilita One**, testi in Atkinson Hyperlegible Next;
+- **icona + una o due parole** per ogni azione, niente paragrafi sugli schermi, tetto di parole per schermo;
+- **spazi doppi**: scala 8 · 16 · 24 · 32 · 48, pulsanti alti 62 px.
+
+Specifica, token, componenti, icone e divisione del lavoro: `docs/gaming-hub/redesign/09-pelle-sul-tavolo.md` (vale
+sopra 05 e 00 §4 dove dicono altro).
