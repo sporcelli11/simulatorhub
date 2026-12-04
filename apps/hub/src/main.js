@@ -21,11 +21,15 @@ import rubamazzoUI from '../../../games/rubamazzo/ui.js';
 import '../../../games/rubamazzo/style.css';
 import tressetteUI from '../../../games/tressette/ui.js';
 import '../../../games/tressette/style.css';
+import cucuUI from '../../../games/cucu/ui.js';
+import '../../../games/cucu/style.css';
+import scala40UI from '../../../games/scala-40/ui.js';
+import '../../../games/scala-40/style.css';
 import { installCardSymbols, cardHTML, esc, setDeck, deckPickerHTML } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { connectTable, createTableOnline, savedName } from './net.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 const festive = (() => { const d = new Date(), m = d.getMonth() + 1, g = d.getDate(); return (m === 12) || (m === 1 && g <= 6); })();
@@ -245,7 +249,10 @@ function step(){
   timer = null;
   const f = queue.shift(); if (!f) return;
   shown = f.state;
-  if (sel && typeof sel === 'string' && !shown.legal?.some((a) => a.card === sel)) sel = null;
+  // la scelta sopravvive all'aggiornamento solo se ha ancora senso; i giochi che scelgono più carte decidono da sé (keep)
+  const kept = UI[shown.table.game]?.keep;
+  if (kept) sel = kept(shown, sel);
+  else if (sel && typeof sel === 'string' && !shown.legal?.some((a) => a.card === sel)) sel = null;
   render();
   if (f.ms > 0 || queue.length) timer = setTimeout(step, f.ms);
 }

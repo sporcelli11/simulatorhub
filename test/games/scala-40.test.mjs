@@ -1,0 +1,559 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import game, { deck108, meldsFrom, meldPoints, attachOptions, findOpening, handPoints, cardPoints, face, sortHand, UNA_MANO } from '../../games/scala-40/rules.js';
+import { chooseMove } from '../../games/scala-40/bot.js';
+import ui, { parseSel, shortName } from '../../games/scala-40/ui.js';
+import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
+import { createRng } from '../../packages/engine/src/rng.js';
+
+const SEED = '0123456789abcdef0123456789abcdef';
+const seedOf = (k) => (k * 7919 + 13).toString(16).padStart(32, '0');
+const seatsOf = (n) => Array.from({ length: n }, (_, i) => i);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const asList = (m) => m.cards.map((c) => c.as).join(' ');
+const has = (melds, text) => melds.some((m) => asList(m) === text);
+
+/** Gioco calato in tavola, per le prove: cards = [[id, come]] (come = faccia, se manca). */
+const meld = (id, owner, kind, x, cards) => ({ id, owner, kind, ...(kind === 'tris' ? { rank: x } : { suit: x }), cards: cards.map(([cid, as]) => ({ id: cid, as: as || face(cid) })) });
+
+/** Stato preparato dalla prova. hands[posto] = carte; il tallone si pesca dalla fine. */
+function rigged({ seats = 3, options = {}, hands, tallone = ['P9#2', 'F2#2', 'Q3#2'], pozzo = ['F12#2'], melds = [], opened, turns, turn = 0, phase = 'gioca', scores }){
+  const s = structuredClone(game.setup({ seats, options: resolveOptions(game, options), rng: createRng(SEED) }));
+  s.hands = hands.map((h) => h.slice());
+  s.tallone = tallone.slice(); s.pozzo = pozzo.slice(); s.melds = structuredClone(melds); s.nextMeld = 50;
+  s.opened = opened ? opened.slice() : Array(seats).fill(false);
+  s.turns = turns ? turns.slice() : Array(seats).fill(1);
+  s.turn = turn; s.phase = phase; s.stage = []; s.must = null; s.openedNow = false;
+  if (scores) s.scores = scores.slice();
+  return s;
+}
+/** Applica una mossa controllando che sia tra quelle valide (come fa il motore). */
+function act(s, seat, a){
+  assert.ok(game.legal(s, seat).some((x) => same(x, a)), `mossa non valida: ${JSON.stringify(a)}`);
+  return game.apply(s, seat, a);
+}
+const types = (s, seat) => [...new Set(game.legal(s, seat).map((a) => a.type))];
+const find = (s, seat, pred) => game.legal(s, seat).find(pred);
+
+test('scala 40: mazzo da 108 carte, distribuzione da 13, pozzo senza jolly, comincia il posto 0', () => {
+  const d = deck108();
+  assert.equal(d.length, 108);
+  assert.equal(new Set(d).size, 108, 'ogni carta ha la sua identità');
+  assert.equal(d.filter((c) => c[0] === 'J').length, 4);
+  assert.equal(d.filter((c) => face(c) === 'H13').length, 2, 'due re di cuori: H13#1 e H13#2');
+  for (let n = 2; n <= 6; n++){
+    for (let k = 0; k < 6; k++){
+      const s = createMatch(game, { seats: n, seed: seedOf(n * 10 + k) }).state();
+      assert.ok(s.hands.every((h) => h.length === 13));
+      assert.equal(s.pozzo.length, 1);
+      assert.notEqual(s.pozzo[0][0], 'J', 'il pozzo non comincia con un jolly');
+      assert.equal(s.tallone.length, 108 - 13 * n - 1);
+      assert.equal(new Set([...s.tallone, ...s.pozzo, ...s.hands.flat()]).size, 108);
+      assert.equal(s.dealer, n - 1);
+      assert.equal(s.turn, 0);
+      assert.deepEqual(game.legal(s, 0), [{ type: 'pesca', da: 'tallone' }], 'chi non ha aperto pesca solo dal tallone');
+      for (let p = 1; p < n; p++) assert.deepEqual(game.legal(s, p), []);
+    }
+  }
+  assert.throws(() => createMatch(game, { seats: 1, seed: SEED }), RuleError);
+  assert.throws(() => createMatch(game, { seats: 7, seed: SEED }), RuleError);
+});
+
+test('scala 40: combinazioni — stesso valore, semi diversi, da 3 a 4, un jolly dichiarato', () => {
+  const four = meldsFrom(['H7#1', 'Q7#1', 'F7#1', 'P7#1']);
+  assert.equal(four.filter((m) => m.kind === 'tris' && m.cards.length === 3).length, 4);
+  assert.equal(four.filter((m) => m.kind === 'tris' && m.cards.length === 4).length, 1);
+  assert.equal(meldsFrom(['H7#1', 'H7#2', 'Q7#1']).length, 0, 'due carte dello stesso seme non fanno combinazione');
+  const j = meldsFrom(['H7#1', 'Q7#1', 'J3']);
+  assert.deepEqual(j.map(asList).sort(), ['H7 Q7 F7', 'H7 Q7 P7'], 'il jolly dichiara il seme che manca');
+  assert.ok(j.every((m) => m.cards.some((c) => c.id === 'J3')));
+  assert.equal(meldsFrom(['H7#1', 'J1', 'J2']).length, 0, 'niente giochi con due jolly');
+  const j4 = meldsFrom(['H7#1', 'Q7#1', 'F7#1', 'J1']);
+  assert.ok(has(j4, 'H7 Q7 F7 P7') && !j4.some((m) => m.cards.length > 4), 'al massimo quattro carte');
+});
+
+test('scala 40: scale — stesso seme in fila, asso prima del 2 o dopo il re, mai in mezzo', () => {
+  assert.ok(has(meldsFrom(['H5#1', 'H6#1', 'H7#1']), 'H5 H6 H7'));
+  assert.ok(has(meldsFrom(['H1#1', 'H2#1', 'H3#1']), 'H1 H2 H3'));
+  assert.ok(has(meldsFrom(['H12#1', 'H13#1', 'H1#1']), 'H12 H13 H14'), 'asso dopo il re');
+  assert.equal(meldsFrom(['H13#1', 'H1#1', 'H2#1']).length, 0, 'K-A-2 non vale');
+  assert.equal(meldsFrom(['H5#1', 'H6#1', 'Q7#1']).length, 0, 'semi diversi');
+  assert.ok(has(meldsFrom(['H5#1', 'H7#1', 'J1']), 'H5 H6 H7'), 'il jolly nel buco');
+  const ends = meldsFrom(['H5#1', 'H6#1', 'J1']).map(asList).sort();
+  assert.deepEqual(ends, ['H4 H5 H6', 'H5 H6 H7'], 'il jolly in fondo: la posizione lo dichiara');
+  const suit = ['H1#1', 'H2#1', 'H3#1', 'H4#1', 'H5#1', 'H6#1', 'H7#1', 'H8#1', 'H9#1', 'H10#1', 'H11#1', 'H12#1', 'H13#1'];
+  const all = meldsFrom([...suit, 'J1']);
+  assert.ok(all.some((m) => m.cards.length === 14), 'tutto il seme più il jolly: 14 carte');
+  assert.ok(all.every((m) => m.cards.length <= 14));
+  assert.ok(!meldsFrom(suit).some((m) => m.cards.length > 13), 'senza jolly al massimo 13');
+  assert.ok(!meldsFrom([...suit, 'H1#2']).some((m) => m.cards.length > 13), 'mai due assi veri nella stessa scala');
+  const dup = meldsFrom(['H5#2', 'H5#1', 'H6#1', 'H7#1']).find((m) => asList(m) === 'H5 H6 H7');
+  assert.equal(dup.cards[0].id, 'H5#1', 'delle carte doppie si usa la copia più bassa');
+});
+
+test('scala 40: valori — asso 1 o 11, figure 10, jolly come la carta che sostituisce; i 40 punti dell’apertura', () => {
+  const pts = (ids, text) => meldPoints(meldsFrom(ids).find((m) => asList(m) === text));
+  assert.equal(pts(['H1#1', 'H2#1', 'H3#1'], 'H1 H2 H3'), 6);
+  assert.equal(pts(['H12#1', 'H13#1', 'H1#1'], 'H12 H13 H14'), 31);
+  assert.equal(pts(['H1#1', 'Q1#1', 'F1#1'], 'H1 Q1 F1'), 33);
+  assert.equal(pts(['H9#1', 'Q9#1', 'J1'], 'H9 Q9 F9'), 27, 'il jolly vale 9');
+  assert.equal(pts(['P11#1', 'P13#1', 'J1'], 'P11 P12 P13'), 30);
+  // gli esempi del regolamento FISCA (art. 4.1)
+  assert.equal(pts(['H9#1', 'Q9#1', 'F9#1'], 'H9 Q9 F9') + pts(['P11#1', 'P12#1', 'P13#1'], 'P11 P12 P13'), 57);
+  assert.equal(pts(['H4#1', 'Q4#1', 'F4#1'], 'H4 Q4 F4') + pts(['P3#1', 'P4#1', 'P5#1', 'P6#1', 'P7#1'], 'P3 P4 P5 P6 P7'), 37);
+  assert.deepEqual(['J2', 'H1#1', 'Q13#2', 'F7#1', 'P10#1'].map(cardPoints), [25, 11, 10, 7, 10]);
+  assert.equal(handPoints(['J2', 'H1#1', 'Q13#2']), 46);
+  const plan = findOpening(['H9#1', 'Q9#1', 'F9#1', 'P11#1', 'P12#1', 'P13#1', 'Q2#1', 'F4#1'], { minKeep: 1 });
+  assert.ok(plan && plan.reduce((t, m) => t + meldPoints(m), 0) >= 40);
+  assert.equal(findOpening(['H4#1', 'Q4#1', 'F4#1', 'P3#1', 'P4#1', 'P5#1', 'P6#1', 'P7#1', 'Q9#2'], { minKeep: 1 }), null, '37 punti non bastano');
+  const twins = findOpening(['H8#1', 'Q8#1', 'F8#1', 'H8#2', 'Q8#2', 'P8#2', 'F2#1'], { minKeep: 1 });
+  assert.equal(twins?.length, 2, 'due combinazioni di otto con le carte gemelle');
+  assert.equal(new Set(twins.flatMap((m) => m.cards.map((c) => c.id))).size, 6);
+});
+
+test('scala 40: attaccare — combinazione al quarto seme, scala alle due estremità, asso e jolly', () => {
+  const tris = meld('m1', 1, 'tris', 7, [['H7#1'], ['Q7#1'], ['F7#1']]);
+  assert.deepEqual(attachOptions(tris, 'P7#2'), ['P7']);
+  assert.deepEqual(attachOptions(tris, 'H7#2'), [], 'seme già presente');
+  assert.deepEqual(attachOptions(tris, 'J1'), ['P7'], 'il jolly prende il seme che manca');
+  const full = meld('m2', 1, 'tris', 7, [['H7#1'], ['Q7#1'], ['F7#1'], ['P7#1']]);
+  assert.deepEqual(attachOptions(full, 'J1'), [], 'combinazione piena');
+  const trisJ = meld('m3', 1, 'tris', 5, [['H5#1'], ['Q5#1'], ['J2', 'F5']]);
+  assert.deepEqual(attachOptions(trisJ, 'J1'), [], 'un solo jolly per gioco');
+  assert.deepEqual(attachOptions(trisJ, 'P5#1'), ['P5']);
+  const seq = meld('m4', 0, 'scala', 'H', [['H2#1'], ['H3#1'], ['H4#1'], ['H5#1'], ['H6#1'], ['H7#1'], ['H8#1'], ['H9#1'], ['H10#1'], ['H11#1'], ['H12#1'], ['H13#1']]);
+  assert.deepEqual(attachOptions(seq, 'H1#2'), ['H1', 'H14'], 'l’asso prima del 2 o dopo il re');
+  assert.deepEqual(attachOptions(seq, 'J1'), ['H1', 'H14']);
+  assert.deepEqual(attachOptions(seq, 'Q1#2'), [], 'altro seme');
+  const low = meld('m5', 0, 'scala', 'H', [['H1#1'], ['H2#1'], ['H3#1']]);
+  assert.deepEqual(attachOptions(low, 'H4#1'), ['H4']);
+  assert.deepEqual(attachOptions(low, 'H13#1'), [], 'non si gira dopo l’asso');
+  const almost = meld('m6', 0, 'scala', 'Q', [['Q1#1', 'Q1'], ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((r) => [`Q${r}#1`])]);
+  assert.deepEqual(attachOptions(almost, 'Q1#2'), [], 'mai due assi veri nella stessa scala');
+  assert.deepEqual(attachOptions(almost, 'J4'), ['Q14'], 'il jolly sì: 14 carte');
+});
+
+test('scala 40: apertura composta in privato — prepara, togli, apri con almeno 40 punti', () => {
+  const hand0 = ['H9#1', 'Q9#1', 'F9#1', 'P11#1', 'P12#1', 'P13#1', 'Q2#1', 'F4#1', 'H6#2', 'P3#2', 'Q5#1', 'F8#1', 'H3#1', 'P10#1'];
+  const other = ['F13#1', 'F13#2', 'Q11#1', 'H2#2', 'Q6#2', 'F6#1', 'P4#1', 'H8#2', 'Q8#1', 'F10#1', 'H12#2', 'Q12#2', 'P5#2'];
+  let s = rigged({ hands: [hand0, other, other.map((c) => c.replace('#1', '#x').replace('#2', '#1').replace('#x', '#2'))] });
+  assert.ok(!types(s, 0).includes('attacca') && !types(s, 0).includes('apri'));
+  const tris9 = find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,F9#1');
+  const jqk = find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'P11#1,P12#1,P13#1');
+  assert.ok(tris9 && jqk);
+  s = act(s, 0, tris9);
+  assert.equal(game.view(s, 0).stagePoints, 27);
+  assert.ok(!types(s, 0).includes('apri'), '27 punti non bastano');
+  for (const seat of [null, 1, 2]){
+    const json = JSON.stringify(game.view(s, seat));
+    assert.ok(!json.includes('H9#1') && !json.includes('Q9#1'), 'i giochi preparati restano privati');
+  }
+  assert.equal(game.view(s, null).handCounts[0], 14, 'il conto delle carte non tradisce la preparazione');
+  s = act(s, 0, { type: 'togli', i: 0 });
+  assert.equal(s.stage.length, 0);
+  s = act(s, 0, tris9); s = act(s, 0, jqk);
+  assert.equal(game.view(s, 0).stagePoints, 57);
+  s = act(s, 0, { type: 'apri' });
+  assert.ok(s.opened[0]);
+  assert.equal(s.melds.length, 2);
+  assert.equal(s.hands[0].length, 8);
+  assert.deepEqual(s.last, { n: s.last.n, seat: 0, type: 'apri', melds: ['m50', 'm51'], points: 57 });
+  assert.ok(find(s, 0, (a) => a.type === 'attacca' && a.card === 'P10#1' && a.as === 'P10'), 'dopo l’apertura si attacca, anche nello stesso turno');
+  // scartare senza aprire: i giochi preparati tornano in mano senza che nessuno li veda
+  let t = rigged({ hands: [hand0, other, other] });
+  t = act(t, 0, find(t, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,F9#1'));
+  assert.ok(!find(t, 0, (a) => a.type === 'scarta' && a.card === 'H9#1'), 'una carta preparata non si scarta');
+  t = act(t, 0, { type: 'scarta', card: 'Q2#1' });
+  assert.equal(t.stage.length, 0);
+  assert.ok(['H9#1', 'Q9#1', 'F9#1'].every((c) => t.hands[0].includes(c)));
+  assert.equal(t.opened[0], false);
+  assert.ok(!JSON.stringify(game.view(t, null)).includes('H9#1'));
+});
+
+test('scala 40: pozzo — solo dopo l’apertura e solo se la carta si usa subito', () => {
+  const tris = meld('m1', 1, 'tris', 7, [['H7#1'], ['Q7#1'], ['F7#1']]);
+  const hand = ['H2#1', 'Q9#1', 'F11#1', 'P13#2'];
+  let s = rigged({ hands: [hand, ['H3#1', 'H4#1'], ['Q3#1', 'Q4#1']], melds: [tris], pozzo: ['Q12#1', 'P7#2'], phase: 'pesca', opened: [true, true, false] });
+  assert.deepEqual(game.legal(s, 0), [{ type: 'pesca', da: 'tallone' }, { type: 'pesca', da: 'pozzo' }]);
+  s = act(s, 0, { type: 'pesca', da: 'pozzo' });
+  assert.equal(s.must, 'P7#2');
+  assert.deepEqual(game.legal(s, 0), [{ type: 'attacca', meld: 'm1', card: 'P7#2', as: 'P7' }], 'si deve usare subito: niente scarto');
+  assert.deepEqual(game.view(s, null).last.card, 'P7#2', 'la carta presa dal pozzo è pubblica');
+  s = act(s, 0, game.legal(s, 0)[0]);
+  assert.equal(s.must, null);
+  assert.ok(types(s, 0).includes('scarta'));
+  const useless = rigged({ hands: [hand, ['H3#1'], ['Q3#1']], melds: [tris], pozzo: ['P12#1'], phase: 'pesca', opened: [true, true, false] });
+  assert.deepEqual(game.legal(useless, 0), [{ type: 'pesca', da: 'tallone' }], 'carta che non si usa: niente pozzo');
+  const closed = rigged({ hands: [hand, ['H3#1'], ['Q3#1']], melds: [tris], pozzo: ['P7#2'], phase: 'pesca', opened: [false, true, false] });
+  assert.deepEqual(game.legal(closed, 0), [{ type: 'pesca', da: 'tallone' }], 'senza apertura niente pozzo');
+  // con un gioco nuovo: la carta del pozzo ha la precedenza sulla gemella in mano
+  let g = rigged({ hands: [['Q9#1', 'Q10#1', 'Q11#2', 'H5#1', 'P2#1'], ['H3#1'], ['Q3#1']], melds: [], pozzo: ['Q11#1'], phase: 'pesca', opened: [true, true, false] });
+  g = act(g, 0, { type: 'pesca', da: 'pozzo' });
+  assert.ok(game.legal(g, 0).every((a) => a.type === 'cala' && a.cards.includes('Q11#1')), 'si usa proprio la carta del pozzo');
+});
+
+test('scala 40: sostituire il jolly — con la carta vera, poi il jolly va usato subito', () => {
+  const seq = meld('m1', 1, 'scala', 'H', [['H5#1'], ['J2', 'H6'], ['H7#1']]);
+  let s = rigged({ hands: [['H6#2', 'Q9#1', 'F9#1', 'P2#1', 'F13#1'], ['H3#1'], ['Q3#1']], melds: [seq], opened: [true, true, false] });
+  const sub = find(s, 0, (a) => a.type === 'sostituisci');
+  assert.deepEqual(sub, { type: 'sostituisci', meld: 'm1', card: 'H6#2' });
+  s = act(s, 0, sub);
+  assert.equal(s.must, 'J2');
+  assert.deepEqual(s.melds[0].cards.map((c) => c.id), ['H5#1', 'H6#2', 'H7#1']);
+  const after = game.legal(s, 0);
+  assert.ok(after.length && after.every((a) => (a.type === 'cala' && a.cards.includes('J2')) || (a.type === 'attacca' && a.card === 'J2')), 'solo mosse che usano il jolly');
+  assert.ok(!after.some((a) => a.type === 'scarta'));
+  s = act(s, 0, after.find((a) => a.type === 'cala'));
+  assert.equal(s.must, null);
+  // se poi il jolly non si potrebbe usare, la sostituzione non si propone
+  const four = meld('m2', 1, 'tris', 9, [['H9#1'], ['Q9#1'], ['F9#1'], ['J1', 'P9']]);
+  const stuck = rigged({ hands: [['P9#2', 'H2#1'], ['H3#1'], ['Q3#1']], melds: [four], opened: [true, true, false] });
+  assert.ok(!types(stuck, 0).includes('sostituisci'));
+  const notOpened = rigged({ hands: [['H6#2', 'Q9#1', 'F9#1', 'P2#1'], ['H3#1'], ['Q3#1']], melds: [seq], opened: [false, true, false] });
+  assert.ok(!types(notOpened, 0).includes('sostituisci') && !types(notOpened, 0).includes('attacca'), 'prima si apre');
+});
+
+test('scala 40: scarto — non una carta che si attacca (salvo chiudere; in due chi ha aperto può)', () => {
+  const tris = meld('m1', 1, 'tris', 7, [['H7#1'], ['Q7#1'], ['F7#1']]);
+  const s3 = rigged({ hands: [['P7#1', 'H2#1', 'Q9#2'], ['H3#1'], ['Q3#1']], melds: [tris], opened: [true, true, false] });
+  const d3 = game.legal(s3, 0).filter((a) => a.type === 'scarta').map((a) => a.card);
+  assert.deepEqual(d3.sort(), ['H2#1', 'Q9#2'], 'in tre il 7 che attacca non si scarta');
+  const j3 = rigged({ hands: [['J1', 'H2#1', 'Q9#2'], ['H3#1'], ['Q3#1']], melds: [tris], opened: [true, true, false] });
+  assert.ok(!game.legal(j3, 0).some((a) => a.type === 'scarta' && a.card === 'J1'), 'anche il jolly si attacca');
+  const s2 = rigged({ seats: 2, hands: [['P7#1', 'H2#1', 'Q9#2'], ['H3#1']], melds: [tris], opened: [true, true] });
+  assert.ok(game.legal(s2, 0).some((a) => a.type === 'scarta' && a.card === 'P7#1'), 'in due chi ha aperto può');
+  const u2 = rigged({ seats: 2, hands: [['P7#1', 'H2#1', 'Q9#2'], ['H3#1']], melds: [tris], opened: [false, true] });
+  assert.ok(!game.legal(u2, 0).some((a) => a.type === 'scarta' && a.card === 'P7#1'), 'in due chi non ha aperto no');
+  const last = rigged({ hands: [['P7#1'], ['H3#1'], ['Q3#1']], melds: [tris], opened: [true, true, false] });
+  assert.deepEqual(game.legal(last, 0).filter((a) => a.type === 'scarta'), [{ type: 'scarta', card: 'P7#1' }], 'chiudendo si scarta anche una carta che attacca');
+  const all = rigged({ hands: [['P7#1', 'P7#2', 'J1'], ['H3#1'], ['Q3#1']], melds: [tris], opened: [false, true, false] });
+  assert.equal(game.legal(all, 0).filter((a) => a.type === 'scarta').length, 2, 'se tutte attaccano si scarta comunque (una per faccia)');
+});
+
+test('scala 40: al primo giro non si chiude — si tengono almeno due carte', () => {
+  const hand = ['H5#1', 'H6#1', 'H7#1', 'Q2#1'];
+  const first = rigged({ hands: [hand, ['H3#1'], ['Q3#1']], opened: [true, false, false], turns: [0, 0, 0] });
+  assert.ok(!types(first, 0).includes('cala'), 'calare tre carte su quattro lascerebbe la sola carta dello scarto');
+  const second = rigged({ hands: [hand, ['H3#1'], ['Q3#1']], opened: [true, false, false], turns: [1, 1, 1] });
+  assert.ok(types(second, 0).includes('cala'));
+  const noEmpty = rigged({ hands: [['H5#1', 'H6#1', 'H7#1'], ['H3#1'], ['Q3#1']], opened: [true, false, false] });
+  assert.ok(!types(noEmpty, 0).includes('cala'), 'non si resta senza carte senza scartare (art. 6.2)');
+});
+
+test('scala 40: chiusura, punti delle carte in mano, eliminazione a 101 e fine partita', () => {
+  let s = rigged({ hands: [['H5#1'], ['J1', 'H1#2', 'Q13#1', 'F7#1'], ['F2#1', 'F3#1']], opened: [true, true, true], scores: [20, 60, 99] });
+  s = act(s, 0, { type: 'scarta', card: 'H5#1' });
+  assert.equal(s.phase, 'riepilogo');
+  assert.equal(s.summary.closer, 0);
+  assert.deepEqual(s.summary.points, [0, 53, 5]);
+  assert.deepEqual(s.scores, [20, 113, 104]);
+  assert.deepEqual(s.summary.out, [1, 2]);
+  assert.ok(s.final);
+  assert.deepEqual(s.summary.winners, [0]);
+  assert.equal(game.status(s).over, false, 'il riepilogo resta finché qualcuno va avanti');
+  assert.deepEqual(game.legal(s, 2), [{ type: 'avanti' }], 'anche chi è uscito può andare avanti');
+  s = act(s, 2, { type: 'avanti' });
+  const r = game.status(s).result;
+  assert.deepEqual(r.winners, [0]);
+  assert.deepEqual(r.ranking, [0, 2, 1]);
+  // si continua: il mazzo passa a sinistra, chi è uscito non riceve carte
+  let c = rigged({ seats: 4, hands: [['H5#1'], ['F7#1'], ['J1', 'J2', 'J3', 'J4', 'H1#1'], ['F2#1']], opened: [true, true, true, true] });
+  c = act(c, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(c.summary.out, [2]);
+  assert.ok(!c.final);
+  c = act(c, 1, { type: 'avanti' });
+  assert.equal(c.dealer, 0, 'il mazziere era il posto 3: passa al posto 0');
+  assert.equal(c.turn, 1);
+  assert.equal(c.hands[2].length, 0);
+  assert.ok([0, 1, 3].every((p) => c.hands[p].length === 13));
+  assert.equal(c.handNo, 2);
+});
+
+test('scala 40: varianti — chi non ha aperto paga 100, chiusura in mano, 201, una mano sola', () => {
+  const hands = [['H5#1'], ['F7#1', 'F8#1'], ['Q2#1', 'Q3#1']];
+  let s = rigged({ hands, opened: [true, true, false], options: { nonApertoCento: true } });
+  s = act(s, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(s.summary.points, [0, 15, 100]);
+  // chiusura in mano: apre e chiude nello stesso turno
+  const suit = ['H1#1', 'H2#1', 'H3#1', 'H4#1', 'H5#1', 'H6#1', 'H7#1', 'H8#1', 'H9#1', 'H10#1', 'H11#1', 'H12#1', 'H13#1'];
+  let m = rigged({ hands: [[...suit, 'Q5#1'], ['F7#1', 'F8#1'], ['Q2#1', 'Q3#1']], opened: [false, true, false], options: { chiusuraInMano: true } });
+  m = act(m, 0, find(m, 0, (a) => a.type === 'prepara' && a.cards.length === 13));
+  m = act(m, 0, { type: 'apri' });
+  m = act(m, 0, { type: 'scarta', card: 'Q5#1' });
+  assert.ok(m.summary.inMano);
+  assert.deepEqual(m.summary.points, [0, 30, 100], 'doppio a chi ha aperto, 100 a chi ha ancora tutte le carte');
+  let plain = rigged({ hands: [[...suit, 'Q5#1'], ['F7#1', 'F8#1'], ['Q2#1', 'Q3#1']], opened: [false, true, false] });
+  plain = act(plain, 0, find(plain, 0, (a) => a.type === 'prepara' && a.cards.length === 13));
+  plain = act(plain, 0, { type: 'apri' });
+  plain = act(plain, 0, { type: 'scarta', card: 'Q5#1' });
+  assert.deepEqual(plain.summary.points, [0, 15, 5], 'senza variante si conta normalmente');
+  let d2 = rigged({ hands: [['H5#1'], ['F7#1'], ['J1', 'J2']], opened: [true, true, true], scores: [0, 0, 120], options: { uscita: 201 } });
+  d2 = act(d2, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(d2.summary.out, [], 'a 170 con il limite 201 si resta');
+  let d3 = rigged({ hands: [['H5#1'], ['F7#1'], ['J1', 'J2']], opened: [true, true, true], scores: [0, 0, 160], options: { uscita: 201 } });
+  d3 = act(d3, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(d3.summary.out, [2], 'a 210 si esce');
+  let one = rigged({ hands: [['H5#1'], ['F7#1'], ['J1', 'J2']], opened: [true, true, true], options: { uscita: UNA_MANO } });
+  one = act(one, 0, { type: 'scarta', card: 'H5#1' });
+  assert.ok(one.final);
+  one = act(one, 1, { type: 'avanti' });
+  const r = game.status(one).result;
+  assert.deepEqual(r.winners, [0]);
+  assert.ok(r.single);
+  assert.deepEqual(r.ranking, [0, 1, 2], 'poi chi ha meno punti in mano');
+});
+
+test('scala 40: varianti — apertura con lo scarto, apertura senza jolly', () => {
+  const hand = ['H9#1', 'Q9#1', 'P11#1', 'P12#1', 'P13#1', 'Q2#1', 'F4#1', 'H6#2', 'P3#2', 'Q5#1', 'F8#1', 'H3#1', 'Q13#1'];
+  const others = [['H3#2'], ['Q3#2']];
+  const off = rigged({ hands: [hand, ...others], pozzo: ['F9#1'], phase: 'pesca' });
+  assert.deepEqual(game.legal(off, 0), [{ type: 'pesca', da: 'tallone' }]);
+  let s = rigged({ hands: [hand, ...others], pozzo: ['F9#1'], phase: 'pesca', options: { aperturaConScarto: true } });
+  assert.ok(game.legal(s, 0).some((a) => a.da === 'pozzo'), 'con il nove dal pozzo si aprono 57 punti');
+  s = act(s, 0, { type: 'pesca', da: 'pozzo' });
+  assert.ok(game.legal(s, 0).filter((a) => a.type === 'prepara').every((a) => a.cards.includes('F9#1')), 'si comincia dal gioco con la carta del pozzo');
+  assert.ok(!types(s, 0).includes('scarta'));
+  s = act(s, 0, find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,F9#1'));
+  s = act(s, 0, find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'P11#1,P12#1,P13#1'));
+  assert.ok(!types(s, 0).includes('scarta'), 'finché non apre non scarta');
+  s = act(s, 0, { type: 'apri' });
+  assert.equal(s.must, null);
+  assert.ok(types(s, 0).includes('scarta'));
+  const nope = rigged({ hands: [hand, ...others], pozzo: ['H2#2'], phase: 'pesca', options: { aperturaConScarto: true } });
+  assert.deepEqual(game.legal(nope, 0), [{ type: 'pesca', da: 'tallone' }], 'carta che non serve ad aprire');
+  // senza jolly: il gioco con il jolly non conta per i 40
+  const hj = ['H9#1', 'Q9#1', 'J1', 'P11#1', 'P12#1', 'P13#1', 'Q2#1', 'F4#1', 'H6#2', 'P3#2', 'Q5#1', 'F8#1', 'H3#1', 'Q13#1'];
+  let nj = rigged({ hands: [hj, ...others], options: { aperturaSenzaJolly: true } });
+  nj = act(nj, 0, find(nj, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,J1,P9#1'.replace(',P9#1', '') && a.jolly === 'F9'));
+  nj = act(nj, 0, find(nj, 0, (a) => a.type === 'prepara' && a.cards.join() === 'P11#1,P12#1,P13#1'));
+  assert.ok(!types(nj, 0).includes('apri'), '30 punti puliti non bastano');
+  let yj = rigged({ hands: [hj, ...others] });
+  yj = act(yj, 0, find(yj, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,J1' && a.jolly === 'F9'));
+  yj = act(yj, 0, find(yj, 0, (a) => a.type === 'prepara' && a.cards.join() === 'P11#1,P12#1,P13#1'));
+  assert.ok(types(yj, 0).includes('apri'), 'senza la variante il jolly conta');
+});
+
+test('scala 40: tallone finito — il pozzo, tranne l’ultimo scarto, torna tallone; se non c’è niente la mano finisce', () => {
+  let s = rigged({ hands: [['H2#1', 'Q9#2'], ['H3#1', 'Q4#1'], ['Q3#1', 'F5#1']], tallone: ['F11#1'], pozzo: ['P5#1', 'P6#2', 'H8#2'], phase: 'pesca', opened: [true, true, true] });
+  s = act(s, 0, { type: 'pesca', da: 'tallone' });
+  assert.equal(s.tallone.length, 0);
+  s = act(s, 0, { type: 'scarta', card: 'F11#1' });
+  assert.deepEqual(s.pozzo, ['F11#1']);
+  assert.deepEqual(s.tallone.slice().sort(), ['H8#2', 'P5#1', 'P6#2']);
+  assert.equal(s.phase, 'pesca');
+  assert.equal(s.turn, 1);
+  let e = rigged({ hands: [['H2#1', 'Q9#2'], ['H3#1', 'Q4#1'], ['Q3#1', 'F5#1']], tallone: ['F11#1'], pozzo: [], phase: 'pesca', opened: [true, true, false] });
+  e = act(e, 0, { type: 'pesca', da: 'tallone' });
+  e = act(e, 0, { type: 'scarta', card: 'F11#1' });
+  assert.equal(e.phase, 'riepilogo');
+  assert.equal(e.summary.closer, null);
+  assert.deepEqual(e.summary.points, [11, 7, 8], 'ognuno paga le carte che ha');
+});
+
+/** Gioca fino alla fine. pick(legal, seat, m). each(m): controlli a ogni passo. */
+function playOut(m, pick, { each, guardMax = 40000 } = {}){
+  let guard = 0, slow = 0;
+  while (!m.status().over){
+    const seat = m.status().turn ?? seatsOf(m.seats).find((i) => m.legal(i).length);
+    assert.ok(seat != null, 'partita ferma: nessuno può muovere');
+    const t0 = performance.now();
+    const legal = m.legal(seat);
+    slow = Math.max(slow, performance.now() - t0);
+    assert.ok(legal.length, `il posto di turno ${seat} non ha mosse (fase ${m.state().phase})`);
+    m.act(seat, pick(legal, seat, m));
+    each?.(m);
+    assert.ok(++guard < guardMax, 'la partita non finisce');
+  }
+  return { result: m.status().result, slow, moves: guard };
+}
+/** Caso «guidato»: a caso, ma apre quando può e preferisce calare e attaccare allo scartare. */
+function randomPick(rng){
+  return (legal) => {
+    const apri = legal.find((a) => a.type === 'apri');
+    if (apri && rng.next() < 0.9) return apri;
+    return legal[rng.int(legal.length)];
+  };
+}
+
+test('scala 40: partite complete a caso e con il computer, da 2 a 6 giocatori; replay; legal veloce', () => {
+  let slowest = 0;
+  for (let n = 2; n <= 6; n++){
+    const runs = [
+      ['caso', { uscita: UNA_MANO }], ['caso', { aperturaConScarto: true, nonApertoCento: true }],
+      ['facile', {}], ['normale', { chiusuraInMano: true, aperturaSenzaJolly: true }], ['bravo', { aperturaConScarto: true }],
+    ];
+    runs.forEach(([mode, options], k) => {
+      const seed = seedOf(n * 31 + k);
+      const m = createMatch(game, { seats: n, seed, options });
+      const rng = createRng(seedOf(n * 31 + k + 7));
+      const pick = mode === 'caso' ? randomPick(rng) : (legal, seat, mm) => {
+        const mv = chooseMove(mm.view(seat), legal, { level: mode, rnd: rng.next });
+        assert.ok(legal.some((a) => same(a, mv)), 'il computer sceglie una mossa valida');
+        return mv;
+      };
+      const { result, slow } = playOut(m, pick, { each: (mm) => {
+        const s = mm.state();
+        if (s.phase === 'over') return;
+        const total = s.hands.flat().length + s.tallone.length + s.pozzo.length + s.melds.reduce((t, x) => t + x.cards.length, 0);
+        assert.equal(total, 108, 'nessuna carta si perde o si duplica');
+        for (const x of s.melds) assert.ok(x.cards.filter((c) => c.id[0] === 'J').length <= 1, 'un jolly per gioco');
+      } });
+      slowest = Math.max(slowest, slow);
+      assert.ok(result.winners.length >= 1);
+      assert.equal(new Set(result.ranking).size, n);
+      const again = replay(game, { seats: n, options, seed, log: m.log() });
+      assert.deepEqual(again.status(), m.status(), 'il replay dà lo stesso risultato');
+    });
+  }
+  assert.ok(slowest < 50, `legal troppo lento: ${slowest.toFixed(1)} ms`);
+});
+
+test('scala 40: viste — mai le carte degli altri, il tallone o il pozzo sotto l’ultima; a fine mano le mani si mostrano', () => {
+  for (const n of [2, 3, 6]){
+    const m = createMatch(game, { seats: n, seed: seedOf(n + 500), options: { aperturaConScarto: true } });
+    const rng = createRng(seedOf(n + 501));
+    let guard = 0;
+    while (!m.status().over && guard++ < 700){
+      const s = m.state();
+      const open = s.phase === 'riepilogo';
+      const pub = new Set([s.last?.card, s.last?.jolly].filter(Boolean));
+      for (const seat of [null, ...seatsOf(n)]){
+        const v = m.view(seat);
+        const json = JSON.stringify(v);
+        assert.ok(!json.includes('"tallone":') && !json.includes('"rng"') && !json.includes('"hands":[[') || open, 'niente tallone, rng o mani nella vista');
+        for (const c of s.tallone) assert.ok(!json.includes(`"${c}"`), `tallone visibile: ${c}`);
+        for (const c of s.pozzo.slice(0, -1)) if (!pub.has(c)) assert.ok(!json.includes(`"${c}"`), `pozzo coperto visibile: ${c}`);
+        for (let p = 0; p < n; p++){
+          if (p === seat) continue;
+          for (const c of s.hands[p]) if (!pub.has(c) && !(open)) assert.ok(!json.includes(`"${c}"`), `carta di ${p} visibile a ${seat}: ${c}`);
+        }
+        if (seat != null) assert.deepEqual(v.mano, sortHand(s.hands[seat]), 'la propria mano');
+        if (open && seat == null) for (const p of seatsOf(n)) if (!s.out[p] || s.summary.out.includes(p)) assert.deepEqual(v.summary.hands[p], sortHand(s.hands[p]));
+      }
+      const seat = m.status().turn ?? 0;
+      const legal = m.legal(seat);
+      m.act(seat, chooseMove(m.view(seat), legal, { level: 'normale', rnd: rng.next }));
+    }
+  }
+});
+
+test('scala 40: mosse non valide rifiutate; apply puro; stato solo JSON', () => {
+  const m = createMatch(game, { seats: 3, seed: SEED });
+  assert.throws(() => m.act(1, { type: 'pesca', da: 'tallone' }), RuleError, 'non è il suo turno');
+  assert.throws(() => m.act(0, { type: 'pesca', da: 'pozzo' }), RuleError, 'senza apertura niente pozzo');
+  assert.throws(() => m.act(0, { type: 'scarta', card: m.state().hands[0][0] }), RuleError, 'prima si pesca');
+  assert.throws(() => game.apply(m.state(), 0, { type: 'vola' }), RuleError);
+  const before = JSON.stringify(m.state());
+  const after = game.apply(m.state(), 0, { type: 'pesca', da: 'tallone' });
+  assert.equal(JSON.stringify(m.state()), before, 'apply non modifica lo stato in ingresso');
+  assert.deepEqual(JSON.parse(JSON.stringify(after)), after);
+  m.act(0, { type: 'pesca', da: 'tallone' });
+  const hand = m.state().hands[0];
+  assert.throws(() => m.act(0, { type: 'scarta', card: 'J9' }), RuleError, 'carta che non c’è');
+  assert.throws(() => m.act(0, { type: 'cala', cards: hand.slice(0, 3), jolly: null }), RuleError, 'senza apertura non si cala');
+  assert.throws(() => m.act(0, { type: 'apri' }), RuleError, 'niente da aprire');
+  const sc = m.legal(0).find((a) => a.type === 'scarta');
+  assert.throws(() => m.act(0, { card: sc.card, type: 'scarta' }), RuleError, 'solo mosse in forma esatta');
+  m.act(0, sc);
+  assert.equal(m.status().turn, 1);
+});
+
+test('scala 40: il computer apre quando può, usa la carta del pozzo e non si blocca', () => {
+  const hand = ['H9#1', 'Q9#1', 'F9#1', 'P11#1', 'P12#1', 'P13#1', 'Q2#1', 'F4#1', 'H6#2', 'P3#2', 'Q5#1', 'F8#1', 'H3#1', 'P10#1'];
+  let s = rigged({ hands: [hand, ['H3#2', 'Q4#1'], ['Q3#2', 'F5#1']] });
+  for (let k = 0; k < 6 && !s.opened[0]; k++) s = act(s, 0, chooseMove(game.view(s, 0), game.legal(s, 0), { level: 'normale', rnd: () => 0.5 }));
+  assert.ok(s.opened[0], 'ha aperto');
+  const tris = meld('m1', 1, 'tris', 7, [['H7#1'], ['Q7#1'], ['F7#1']]);
+  const p = rigged({ hands: [['H2#1', 'Q9#1', 'F11#1', 'P13#2'], ['H3#1'], ['Q3#1']], melds: [tris], pozzo: ['P7#2'], phase: 'pesca', opened: [true, true, false] });
+  assert.deepEqual(chooseMove(game.view(p, 0), game.legal(p, 0), { level: 'bravo', rnd: () => 0.5 }), { type: 'pesca', da: 'pozzo' });
+  const d = rigged({ hands: [['J1', 'H13#1', 'H2#1', 'Q5#1'], ['H3#1'], ['Q3#1']], opened: [true, true, false] });
+  const mv = chooseMove(game.view(d, 0), game.legal(d, 0), { level: 'normale', rnd: () => 0.5 });
+  assert.equal(mv.type, 'scarta');
+  assert.notEqual(mv.card, 'J1', 'il jolly non si butta');
+  assert.equal(mv.card, 'H13#1', 'si scarta la carta alta senza compagne');
+  assert.equal(chooseMove(game.view(d, 1), [], {}), null);
+});
+
+// ---------- interfaccia ----------
+const membersOf = (n) => seatsOf(n).map((seat) => ({ id: `g${seat}`, name: seat === 1 ? '<b>Pino' : `Gioc ${seat}`, seat, bot: null }));
+const stOf = (state, seat, n = state.n) => ({ table: { members: membersOf(n), options: state.options, game: 'scala-40' }, me: seat == null ? null : { seat, id: `g${seat}` },
+  view: game.view(state, seat), legal: seat == null ? [] : game.legal(state, seat), status: game.status(state) });
+/** Il valore data-act che l'interfaccia userebbe per una mossa. */
+function actName(a){
+  if (a.type === 'pesca') return a.da;
+  if (a.type === 'prepara' || a.type === 'cala') return `cala|${a.cards.join(',')}|${a.jolly || ''}`;
+  if (a.type === 'attacca') return `attacca|${a.card}|${a.meld}|${a.as}`;
+  if (a.type === 'sostituisci') return `sostituisci|${a.card}|${a.meld}`;
+  if (a.type === 'scarta') return `scarta|${a.card}`;
+  if (a.type === 'togli') return `togli|${a.i}`;
+  return a.type;
+}
+
+test('scala 40: interfaccia — ogni mossa valida ha il suo valore data-act; la TV non disegna carte in mano', () => {
+  for (const n of [2, 4, 6]){
+    const m = createMatch(game, { seats: n, seed: seedOf(n + 900) });
+    const rng = createRng(seedOf(n + 901));
+    let guard = 0;
+    while (!m.status().over && guard++ < 1500){
+      const s = m.state();
+      for (const seat of [null, ...seatsOf(n)]){
+        const st = stOf(s, seat);
+        const html = ui.table(st, null) + (seat == null ? '' : ui.hand(st, null));
+        assert.ok(!html.includes('undefined') && !html.includes('NaN'), html.slice(0, 300));
+        for (const a of st.legal) assert.deepEqual(ui.act(st, actName(a)), a, `data-act per ${JSON.stringify(a)}`);
+        if (seat == null && s.phase !== 'riepilogo'){
+          const pub = new Set([s.last?.card, s.last?.jolly].filter(Boolean));
+          for (const c of s.hands.flat()) if (!pub.has(c)) assert.ok(!html.includes(`data-card="${c}"`), `la TV mostra una carta in mano: ${c}`);
+        }
+      }
+      const seat = m.status().turn ?? 0;
+      m.act(seat, chooseMove(m.view(seat), m.legal(seat), { level: 'bravo', rnd: rng.next }));
+    }
+    assert.ok(m.status().over, 'partita finita');
+    for (const seat of [null, 0]){
+      const res = ui.result(stOf(m.state(), seat));
+      assert.match(res, /fine-titolo/);
+      assert.ok(!res.includes('undefined'));
+    }
+  }
+});
+
+test('scala 40: interfaccia — selezione delle carte, pulsanti del gioco scelto, tocco su un gioco in tavola', () => {
+  const hand0 = ['H9#1', 'Q9#1', 'F9#1', 'P11#1', 'P12#1', 'P13#1', 'Q2#1', 'F4#1', 'H6#2', 'P3#2', 'Q5#1', 'F8#1', 'H3#1', 'P10#1'];
+  const others = [['F13#1', 'Q4#2'], ['F2#2', 'Q6#2']];
+  let s = rigged({ hands: [hand0, ...others] });
+  let st = stOf(s, 0);
+  assert.ok(ui.hand(st, null).includes('data-play="H9#1"'), 'le carte della mano si toccano');
+  assert.ok(!ui.hand(stOf(s, 1), null).includes('data-play='), 'fuori turno le carte non si scelgono');
+  let r = ui.tap(st, 'H9#1', null); assert.equal(r.sel, 'H9#1');
+  r = ui.tap(st, 'Q9#1', r.sel); r = ui.tap(st, 'F9#1', r.sel);
+  assert.deepEqual(parseSel(r.sel), ['H9#1', 'Q9#1', 'F9#1']);
+  const h = ui.hand(st, r.sel);
+  assert.match(h, /data-act="cala\|H9#1,Q9#1,F9#1\|"/);
+  assert.match(h, /Prepara per l’apertura/);
+  assert.deepEqual(ui.act(st, 'cala|F9#1,H9#1,Q9#1|'), find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,F9#1'), 'l’ordine dei tocchi non conta');
+  assert.equal(ui.tap(st, 'Q9#1', 'Q9#1').sel, null, 'secondo tocco: la carta torna giù');
+  assert.equal(ui.keep(st, 'H9#1,ZZ#9'), 'H9#1');
+  assert.equal(ui.keep(stOf(s, 1), 'F13#1'), null);
+  // dopo l'apertura: una carta scelta e il gioco in tavola che la accoglie
+  s = act(s, 0, find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H9#1,Q9#1,F9#1'));
+  s = act(s, 0, find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'P11#1,P12#1,P13#1'));
+  st = stOf(s, 0);
+  assert.match(ui.hand(st, null), /data-act="apri"/);
+  assert.match(ui.hand(st, null), /data-act="togli\|1"/);
+  s = act(s, 0, { type: 'apri' });
+  st = stOf(s, 0);
+  const tbl = ui.table(st, 'P10#1');
+  assert.match(tbl, /data-play="meld:m51"/, 'il gioco che accoglie la carta si può toccare');
+  assert.ok(!/data-play="meld:m50"/.test(tbl));
+  const tapped = ui.tap(st, 'meld:m51', 'P10#1');
+  assert.deepEqual(tapped, { action: { type: 'attacca', meld: 'm51', card: 'P10#1', as: 'P10' }, sel: null });
+  assert.match(ui.hand(st, 'P10#1'), /data-act="attacca\|P10#1\|m51\|P10"/);
+  assert.match(ui.hand(st, 'Q2#1'), /data-act="scarta\|Q2#1"/);
+  assert.equal(shortName('H14'), 'A♥');
+  assert.equal(shortName('P12'), 'Q♠');
+  const tv = ui.table(stOf(s, null), null);
+  assert.ok(tv.includes('&lt;b&gt;Pino') && !tv.includes('<b>Pino'), 'i nomi sono protetti');
+  assert.ok(!/soldi|scommess|vincit/i.test(tv + ui.hand(st, null)));
+  assert.deepEqual(ui.frames(null, st).map((f) => f.ms), [0]);
+});

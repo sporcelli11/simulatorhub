@@ -106,6 +106,11 @@ async function runGame(id){
       await a.waitForTimeout(did ? 100 : 200);
     }
     const ended = (await tv.locator('.tv-fine').count()) > 0;
+    if (moves < Math.floor(MOVES / 2)){ // partita breve: la schermata si prende alla fine
+      await a.waitForTimeout(500);
+      await a.screenshot({ path: `${OUT}giochi-${id}-telefono.png` });
+      await tv.screenshot({ path: `${OUT}giochi-${id}-tv.png` });
+    }
     if (!ended && moves < MOVES) throw new Error(`si è fermato dopo ${moves} mosse`);
     if (errors.length) throw new Error(`errori nella pagina: ${errors.slice(0, 3).join(' | ')}`);
     console.log(`· ${id}: ${humans} persone, ${bots} computer, ${moves} mosse${ended ? ', partita finita' : ''}`);
