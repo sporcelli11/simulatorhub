@@ -71,7 +71,7 @@ try {
   assert.equal(await tv.locator('.tv-mie').count(), 0);
 
   console.log('· in partita: pulsante TV «In onda», la mano resta sul telefono, la TV non mostra mani');
-  await anna.click('[data-act="bot"]');
+  await anna.click('[data-act="bot"][data-val="normale"]');
   await anna.waitForSelector('[data-act="via"]:not([disabled])');
   await anna.click('[data-act="via"]');
   await anna.waitForSelector('.tel-mano [data-play]');

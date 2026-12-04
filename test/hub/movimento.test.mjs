@@ -44,7 +44,9 @@ test('meno movimento: snapshot e play non toccano la pagina (nessuna animazione)
 });
 
 test('meno movimento: i token valgono 0 anche sulla TV; sulla TV con il movimento ×1,25', () => {
-  assert.match(css('apps/hub/src/tokens.css'), /@media \(prefers-reduced-motion: reduce\) \{\s*:root \{ --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; \}/);
+  const ridotto = css('apps/hub/src/tokens.css').match(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}/);
+  assert.ok(ridotto, 'tokens.css: manca la regola di meno movimento');
+  for (const n of [1, 2, 3, 4]) assert.match(ridotto[1], new RegExp(`--dur-${n}: 0ms;`), `tokens.css: --dur-${n} non va a 0`);
   const tv = css('apps/hub/src/tv.css');
   assert.match(tv, /html\[data-schermo="tv"\] \{ --dur-1: 150ms; --dur-2: 250ms; --dur-3: 400ms; --dur-4: 600ms; \}/);
   assert.match(tv, /@media \(prefers-reduced-motion: reduce\) \{ html\[data-schermo="tv"\] \{ --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; \} \}/,

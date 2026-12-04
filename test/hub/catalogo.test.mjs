@@ -1,0 +1,192 @@
+// Prove del catalogo, delle regole scritte e della pagina d'inizio (PL-A): i Classici vengono sempre prima del
+// Natale in ogni data, ogni gioco ha i campi e la guida, niente parole di denaro, le scelte delle regole leggono
+// label, names, help, advanced e when con valori di riserva.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CATALOG, giocabili, giochiDi, gameInfo, durataTesto } from '../../games/catalog.js';
+import { GUIDE, guida } from '../../games/guide.js';
+import { GAMES } from '../../games/index.js';
+import { seatsAllowed } from '../../packages/engine/src/match.js';
+import { optName, predefinite, classiche, riassuntoRegole, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
+import { menuScreen, stagioneFeste, sceltaComputer } from '../../apps/hub/src/menu.js';
+import { ricordo } from '../../apps/hub/src/store.js';
+
+const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
+const testi = (o) => JSON.stringify(o);
+
+test('i Classici vengono prima del Natale, e Briscola è la prima', () => {
+  const g = giocabili();
+  const ultimoClassico = g.map((x) => x.categoria).lastIndexOf('classici');
+  const primoNatale = g.findIndex((x) => x.categoria === 'natale');
+  assert.equal(g[0].id, 'briscola');
+  assert.ok(ultimoClassico < primoNatale, 'nessun gioco di Natale prima di un classico');
+  assert.deepEqual(giochiDi('classici').map((x) => x.id), ['briscola', 'scopa', 'burraco', 'scala-40', 'tressette', 'scopone', 'rubamazzo']);
+});
+
+for (const oggi of ['2026-12-04T10:00:00', '2026-06-15T10:00:00', '2027-01-05T10:00:00']){
+  test(`catalogo del modo al ${oggi.slice(0, 10)}: «Classici» è il primo scaffale, Briscola la prima carta`, () => {
+    for (const modo of ['tv', 'telefoni', 'computer']){
+      const { html } = menuScreen({ view: 'modo', modo }, { oggi: new Date(oggi) });
+      const titoli = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((m) => m[1].trim());
+      const iCl = titoli.findIndex((t) => /^Classici/.test(t)), iNa = titoli.findIndex((t) => /Natale/.test(t));
+      assert.ok(iCl >= 0 && iNa > iCl, `${modo}: ${titoli.join(' | ')}`);
+      assert.ok(html.indexOf('data-game="') === html.indexOf('data-game="briscola"'), `${modo}: prima carta`);
+      assert.ok(!DENARO.test(html));
+      assert.equal(/È tempo di feste/.test(html), stagioneFeste(new Date(oggi)));
+    }
+  });
+}
+
+test('inizio (08 S1-S5): «Come giocate?» con i tre modi e che cosa serve, «Hai un codice?», niente catalogo', () => {
+  const { html } = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-04T10:00:00') });
+  assert.match(html, /Come giocate\?/);
+  for (const m of ['tv', 'telefoni', 'computer']) assert.match(html, new RegExp(`href="#/modo/${m}"`));
+  assert.match(html, /Chromecast o Google TV\. Con iPhone si duplica lo schermo\./);
+  assert.match(html, /Nella stessa stanza o a distanza, con un link\./);
+  assert.match(html, /Hai un codice\?/);
+  assert.match(html, /Niente denaro, mai/);
+  assert.equal((html.match(/data-game=/g) || []).length, 0, 'il catalogo sta in #/modo/<modo>');
+  assert.ok(html.indexOf('Come giocate?') < html.indexOf('Hai un codice?'));
+});
+
+test('catalogo contro il computer: solo i 9 giochi con il computer; con la TV e i telefoni il tocco apre il tavolo', () => {
+  const pc = menuScreen({ view: 'modo', modo: 'computer' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
+  const ids = [...pc.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.length, 9);
+  assert.ok(!ids.includes('tombola') && !ids.includes('mercante-in-rete'));
+  assert.ok(!/data-apri=/.test(pc), 'contro il computer il tocco porta alla scheda');
+  const tv = menuScreen({ view: 'modo', modo: 'tv' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
+  assert.equal((tv.match(/data-apri="/g) || []).length, 11);
+});
+
+test('la stagione delle feste va dal 1° dicembre al 6 gennaio', () => {
+  assert.equal(stagioneFeste(new Date('2026-11-30T12:00:00')), false);
+  assert.equal(stagioneFeste(new Date('2026-12-01T12:00:00')), true);
+  assert.equal(stagioneFeste(new Date('2027-01-06T12:00:00')), true);
+  assert.equal(stagioneFeste(new Date('2027-01-07T12:00:00')), false);
+});
+
+test('ogni gioco del catalogo ha i campi nuovi; chi si gioca ha un motore e la guida', () => {
+  for (const g of CATALOG){
+    for (const k of ['id', 'name', 'categoria', 'stato']) assert.ok(g[k] != null, `${g.id}.${k}`);
+    if (g.stato !== 'gioca') continue;
+    for (const k of ['famiglia', 'ordine', 'tagline', 'giocatori', 'difficolta', 'mazzo']) assert.ok(g[k] != null, `${g.id}.${k}`);
+    assert.ok(GAMES[g.id], `motore di ${g.id}`);
+    assert.ok(Array.isArray(g.durata) && g.durata.length === 2, `durata di ${g.id}`);
+    assert.ok(durataTesto(g).length > 0);
+    const gd = guida(g.id);
+    assert.ok(gd, `guida di ${g.id}`);
+    assert.equal(gd.passi.length, 3, `tre passi per ${g.id}`);
+    for (const k of ['inBreve', 'punti', 'fonti']) assert.ok(gd[k] && gd[k].length, `${g.id}.${k}`);
+    if (g.computer){
+      assert.ok(GAMES[g.id].bot, `${g.id} ha il computer`);
+      assert.ok(seatsAllowed(GAMES[g.id].rules, g.computer.posti), `${g.id}: ${g.computer.posti} posti ammessi`);
+    }
+  }
+  assert.equal(giocabili().length, 11);
+  assert.equal(Object.keys(GUIDE).length, 11);
+  assert.equal(gameInfo('scopone').computer.posti, 4);
+  assert.equal(gameInfo('cucu').computer.posti, 5);
+});
+
+test('niente parole di denaro nel catalogo e nelle guide', () => {
+  assert.ok(!DENARO.test(testi(CATALOG)));
+  assert.ok(!DENARO.test(testi(GUIDE)));
+});
+
+test('decisioni dell\'utente: Burraco con il semipulito, Scopone «10 a testa», Briscola «circa 10 minuti»', () => {
+  assert.match(testi(guida('burraco')), /semipulito/);
+  assert.match(testi(guida('scopone')), /10 a testa, tavola vuota \(scopone scientifico\)/);
+  assert.match(durataTesto(gameInfo('briscola'), true), /10 minuti/);
+});
+
+test('nomi delle opzioni: names come oggetto o elenco, poi valori di riserva', () => {
+  assert.equal(optName({ values: [1, 2], names: { 1: 'uno', 2: 'due' } }, 2), 'due');
+  assert.equal(optName({ values: [1, 2], names: ['uno', 'due'] }, 1), 'uno');
+  assert.equal(optName({ values: [true, false] }, true), 'Sì');
+  assert.equal(optName({ values: [11, 21] }, 21), '21');
+});
+
+test('regole di ogni gioco: predefinite = classiche, foglio con le sezioni, pillole valide', () => {
+  for (const g of giocabili()){
+    const rules = GAMES[g.id].rules;
+    const def = predefinite(rules);
+    assert.ok(classiche(rules, def), g.id);
+    assert.equal(riassuntoRegole(rules, def), 'classiche', g.id);
+    assert.deepEqual(opzioniValide(rules, def), def, g.id);
+    const html = regoleHTML(g.id);
+    for (const s of ['In breve', 'Come si gioca', 'Punti e fine', 'Fonti']) assert.ok(html.includes(s), `${g.id}: ${s}`);
+    const pill = opzioniHTML(rules, {}, { seats: g.computer?.posti || rules.players.min });
+    if (Object.keys(rules.options || {}).length) assert.match(pill, /data-opt=/, g.id);
+    const visibile = (html + pill).replace(/<[^>]*>/g, ' ');   // i nomi interni delle opzioni (chiave «monete») non si vedono
+    assert.ok(!DENARO.test(visibile), `${g.id}: parole di denaro visibili`);
+  }
+});
+
+test('contro il computer: la scelta di partenza ha i posti del catalogo e il livello normale', () => {
+  const s = sceltaComputer('scopone');
+  assert.equal(s.posti, 4);
+  assert.equal(s.livello, 'normale');
+  const { html } = menuScreen({ view: 'computer', id: 'cucu' }, { prep: sceltaComputer('cucu') });
+  assert.match(html, /data-form="computer"/);
+  assert.match(html, /data-act="livello"/);
+  assert.equal(sceltaComputer('tombola'), null, 'senza computer non c\'è preparazione');
+  assert.match(menuScreen({ view: 'computer', id: 'tombola' }).html, /Senza computer: da 2 persone/);
+});
+
+// la scheda (08 S8, S9, S16): un'azione sola che segue il modo; il nome si chiede una volta
+const conModo = (modo, fn) => { ricordo.set('tavolata.modo', modo); try { return fn(); } finally { ricordo.set('tavolata.modo', null); } };
+const azioni = (html) => (html.match(/class="btn grande"/g) || []).length;
+test('scheda (08 S8): niente «Come giocate?», un solo pulsante principale secondo il modo', () => {
+  for (const id of ['briscola', 'tombola', 'burraco']){
+    const senza = menuScreen({ view: 'gioco', id }).html;
+    assert.ok(!/Come giocate\?/.test(senza), `${id}: la scheda non chiede più il modo`);
+    assert.ok(!/si impara|Facile:/.test(senza), `${id}: niente riga della difficoltà (R7)`);
+    assert.match(senza, /data-act="scegli-modo"[^>]*>Gioca</, `${id}: senza modo «Gioca» apre il foglio dei modi`);
+    assert.equal(azioni(senza), 1);
+    for (const modo of ['tv', 'telefoni']){
+      const html = conModo(modo, () => menuScreen({ view: 'gioco', id }).html);
+      assert.match(html, /data-act="apri-tavolo"[^>]*>Apri il tavolo</, `${id} ${modo}: «Apri il tavolo»`);
+      assert.match(html, /href="#\/modo\/(tv|telefoni)"/, `${id} ${modo}: si torna al catalogo del modo`);
+      assert.equal(azioni(html), 1);
+    }
+  }
+});
+test('scheda in modo computer (08 S9): il riquadro dentro la scheda; senza computer si dice perché', () => {
+  const html = conModo('computer', () => menuScreen({ view: 'gioco', id: 'scopa' }).html);
+  assert.match(html, /data-form="computer"/);
+  assert.match(html, /data-act="posti"/);
+  assert.match(html, /Regole: <b>classiche<\/b>/);
+  assert.equal(azioni(html), 1, 'il solo pulsante grande è «Inizia»');
+  const riquadro = (h) => h.slice(h.indexOf('<aside'), h.indexOf('</aside>'));
+  assert.equal(riquadro(menuScreen({ view: 'computer', id: 'scopa' }).html), riquadro(html), 'la rotta /computer mostra lo stesso riquadro');
+  const tombola = conModo('computer', () => menuScreen({ view: 'gioco', id: 'tombola' }).html);
+  assert.match(tombola, /Senza computer: da 2 persone/);
+  assert.match(tombola, /data-act="scegli-modo"/);
+});
+test('nome una volta (08 S9, S16): con il nome ricordato «Giochi come Sara · Cambia», senza campo', () => {
+  const ls = new Map();
+  globalThis.localStorage = { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) };
+  try {
+    const prep = sceltaComputer('briscola');
+    assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"/, 'senza nome si chiede');
+    ls.set('tavolata.nome', 'Sara');
+    const html = menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html;
+    assert.match(html, /Giochi come <b>Sara<\/b> · <button[^>]*data-act="nome-computer"[^>]*>Cambia</);
+    assert.ok(!/name="name"/.test(html), 'con il nome ricordato niente campo');
+    prep.nome = true;
+    assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"[^>]*value="Sara"/, '«Cambia»: il campo con il nome di prima');
+  } finally { delete globalThis.localStorage; }
+});
+
+test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora vivo', () => {
+  const oggi = new Date('2026-12-04T10:00:00');
+  try {
+    ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
+    const html = menuScreen({ view: 'inizio' }, { oggi }).html;
+    assert.match(html, /class="torna" href="#\/t\/ABCDE"[^>]*>.*Torna al tavolo <b>ABCDE<\/b> · Briscola/s);
+    assert.ok(html.indexOf('class="torna"') < html.indexOf('Come giocate?'), 'prima dei modi');
+    ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
+    assert.ok(!/class="torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');
+  } finally { ricordo.set('tavolata.tavoli', null); }
+});

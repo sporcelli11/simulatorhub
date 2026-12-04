@@ -1,0 +1,164 @@
+// Fogli del tavolo · tre finestre (<dialog class="dialogo">) che si aprono sopra il salotto, la partita e la fine senza
+// cambiare rotta: il collegamento al tavolo resta aperto (00-direzione-creativa.md §5.2, 04-architettura §3.4, §3.12).
+//   - menu «⋯» (#menu-tavolo, 08 S20): Regole, Invita, Conferma la carta, Il tuo mazzo, Lascia il tavolo, Interrompi
+//     (solo il capotavola, in partita), «Ricollega la TV» solo con la TV e solo se la TV manca (table.tv 0);
+//   - regole del gioco (#foglio-regole), con le varianti in uso al tavolo;
+//   - conferma (#conferma): una domanda, un sì e un no;
+//   - il nome (#foglio-nome): «Cambia» accanto al proprio nome (08 S16);
+//   - i tre modi (#foglio-modi): «Gioca» sulla scheda aperta da un link, senza modo scelto (08 S8);
+//   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27).
+// Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
+// data-act e li gestisce main.js, come tutti gli altri.
+import { gameInfo, giocabili } from '../../../games/catalog.js';
+import { seatsAllowed } from '../../../packages/engine/src/match.js';
+import { deckPickerHTML, esc } from './cards.js';
+import { ICON } from './icons.js';
+import { regoleHTML } from './regole.js';
+import { conferma } from './store.js';
+import { MODI } from './menu.js';
+import { GAMES } from '../../../games/index.js';
+
+/** La finestra con quell'id (creata la prima volta, in fondo al body). */
+function finestra(id, extra = ''){
+  let d = document.getElementById(id);
+  if (!d){
+    d = document.createElement('dialog'); d.id = id; d.className = `dialogo foglio ${extra}`.trim();
+    d.setAttribute('aria-labelledby', `${id}-titolo`);
+    document.body.append(d);
+  }
+  return d;
+}
+const apri = (d) => { if (!d.open){ try { d.showModal(); } catch { d.setAttribute('open', ''); } } };
+const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn icona" aria-label="Chiudi">${ICON.chiudi}</button></form>`;
+
+/** Chiude tutti i fogli del tavolo (cambio di pagina). */
+export function chiudiFogli(){
+  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+}
+export const aperto = (id) => !!document.getElementById(id)?.open;
+
+// ---------- menu «⋯» ----------
+const voce = (act, icon, testo, extra = '') => `<button type="button" class="voce" data-act="${act}" ${extra}>${ICON[icon] || ''}<span>${testo}</span></button>`;
+
+/** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer) } → html del menu. Niente TV fissa (08 R1). */
+export function menuTavoloHTML({ code, st, modo }){
+  const g = gameInfo(st?.table.game);
+  const capo = !!st?.me?.capo, partita = st?.table.phase === 'partita';
+  const uno = conferma() === 'uno';
+  // nel salotto c'è già il passo «Collega la TV» (S10): qui solo in partita e a fine partita (R1)
+  const ricollega = modo === 'tv' && st && !(st.table.tv > 0) && st.table.phase !== 'salotto';
+  return `${chiudiX}<h2 id="menu-tavolo-titolo">${g ? `${esc(g.name)} · ` : ''}Tavolo ${code}</h2>
+    <div class="voci">
+      ${g ? voce('regole', 'regole', `Regole di ${esc(g.name)}`) : ''}
+      ${voce('condividi', 'condividi', `Invita (<b>${code}</b>)`, `data-code="${code}"`)}
+      <fieldset class="voce-conferma"><legend>Conferma la carta</legend>
+        <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
+          <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
+          <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div>
+        <p class="nota">${uno ? 'Un tocco gioca la carta, quando la mossa è una sola.' : 'Il primo tocco alza la carta, il secondo la gioca.'}</p></fieldset>
+      <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>
+      ${st?.me ? voce('esci', 'esci', 'Lascia il tavolo') : ''}
+      ${capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : ''}
+      ${ricollega ? voce('cast', 'tv', 'Ricollega la TV') : ''}
+    </div>`;
+}
+export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }
+/** Ridisegna il menu se è aperto (cambio di mazzo, di conferma, della TV). */
+export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu-tavolo'); if (d?.open){ const det = d.querySelector('details')?.open; d.innerHTML = menuTavoloHTML(ctx); if (det) d.querySelector('details').open = true; } }
+
+// ---------- regole ----------
+/** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). */
+export function apriRegole(id, opzioni = null){
+  const g = gameInfo(id);
+  if (!g) return;
+  const d = finestra('foglio-regole', 'foglio-regole');
+  d.innerHTML = `${chiudiX}<h2 id="foglio-regole-titolo">Regole · ${esc(g.name)}</h2>${regoleHTML(id, { pre: 'f', opzioni })}
+    <form method="dialog" class="foglio-piede"><button class="btn secondario">Torna al tavolo</button></form>`;
+  apri(d);
+  d.scrollTop = 0;
+}
+
+// ---------- conferma ----------
+let siFn = null;
+/** { titolo, testo, si, no, onSi } → apre la domanda. «No» e Esc chiudono e basta. */
+export function chiediConferma({ titolo, testo, si = 'Sì', no = 'No', onSi }){
+  const d = finestra('conferma', 'conferma');
+  siFn = onSi;
+  d.innerHTML = `<h2 id="conferma-titolo">${esc(titolo)}</h2>${(Array.isArray(testo) ? testo : [testo]).map((t) => `<p>${esc(t)}</p>`).join('')}
+    <div class="barra-scelte"><button type="button" class="btn" data-act="conferma-si">${esc(si)}</button>
+      <form method="dialog"><button class="btn secondario">${esc(no)}</button></form></div>`;
+  apri(d);
+}
+/** Il «sì» della conferma: chiude e fa. */
+export function confermato(){ const d = document.getElementById('conferma'); d?.close(); const f = siFn; siFn = null; f?.(); }
+
+// ---------- nome ----------
+/** «Cambia» il nome (08 S16): il modulo data-form="rinomina" lo gestisce main.js. */
+export function chiediNome(nome = ''){
+  const d = finestra('foglio-nome', 'foglio-nome');
+  d.innerHTML = `${chiudiX}<h2 id="foglio-nome-titolo">Il tuo nome</h2>
+    <form class="modulo-nome" data-form="rinomina" novalidate>
+      <label class="campo"><span>Come ti chiami?</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(nome)}"></label>
+      <button class="btn" type="submit">Salva</button>
+      <p class="errore" role="alert" hidden></p></form>`;
+  apri(d);
+  d.querySelector('input')?.select();
+}
+
+// ---------- i tre modi ----------
+/** «Gioca» sulla scheda senza modo (link diretto, 08 S8): l'unico caso in cui il modo si sceglie dopo il gioco. */
+export function scegliModo(id){
+  const g = gameInfo(id);
+  if (!g) return;
+  const p = GAMES[id]?.rules.players, minimo = p ? (p.allowed ? Math.min(...p.allowed) : p.min) : 2;
+  const d = finestra('foglio-modi', 'foglio-modi');
+  d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">Come giocate a ${esc(g.name)}?</h2>
+    <div class="modi-scelta">${MODI.map((m) => (m.id === 'computer' && !g.computer
+    ? `<p class="modo-nota">Senza computer: da ${minimo} persone</p>`
+    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}">${ICON[m.icon]}<b>${m.nome}</b><span>${m.serve}</span></button>`)).join('')}</div>`;
+  apri(d);
+}
+
+// ---------- cambia gioco (08 S27) ----------
+/** Con p persone (i computer non contano): va (✓), va con il computer, o il motivo breve per cui no. */
+function adatto(id, p, computer){
+  const rules = GAMES[id].rules, pl = rules.players;
+  const ok = pl.allowed || Array.from({ length: pl.max - pl.min + 1 }, (_, i) => pl.min + i);
+  if (computer || seatsAllowed(rules, p)) return { si: true, testo: '✓' };
+  const prossimo = ok.find((k) => k > p);
+  if (prossimo == null) return { si: false, testo: `Al massimo ${Math.max(...ok)}` };
+  if (GAMES[id].bot) return { si: true, testo: 'Con il computer' };
+  return { si: false, testo: `Servono ${prossimo} giocatori` };
+}
+/** Il catalogo del modo per cambiare gioco: prima quelli che vanno, poi gli altri spenti con il motivo; in ogni gruppo
+ *  i Classici prima del Natale. Contro il computer solo i giochi con il computer. ctx: { st, modo } → html. */
+export function cambiaGiocoHTML({ st, modo }){
+  const p = st.table.members.filter((m) => !m.bot).length;
+  const computer = modo === 'computer';
+  const lista = giocabili().filter((x) => x.id !== st.table.game && (!computer || x.computer))
+    .sort((a, b) => (a.categoria === 'classici' ? 0 : 1) - (b.categoria === 'classici' ? 0 : 1))
+    .map((x) => ({ x, a: adatto(x.id, p, computer) }));
+  const riga = ({ x, a }) => `<button type="button" class="gioco-riga" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}><b>${x.name}</b><span>${a.testo}</span></button>`;
+  const si = lista.filter((r) => r.a.si), no = lista.filter((r) => !r.a.si);
+  return `${chiudiX}<h2 id="foglio-giochi-titolo">Cambia gioco</h2>
+    <div class="scelta-gioco">${si.map(riga).join('')}</div>
+    ${no.length ? `<h3>Altri giochi</h3><div class="scelta-gioco">${no.map(riga).join('')}</div>` : ''}`;
+}
+export function apriCambiaGioco(ctx){
+  if (!ctx.st) return;
+  const d = finestra('foglio-giochi', 'foglio-giochi');
+  d.innerHTML = cambiaGiocoHTML(ctx);
+  apri(d);
+  d.scrollTop = 0;
+}
+
+// ---------- M6: il foglio scende chiudendo ----------
+/** Chiude un foglio con il movimento (classe .chiude, componenti.css), poi davvero; senza movimento chiude subito. */
+export function chiudiPiano(d){
+  if (!d?.open || d.classList.contains('chiude')) return;
+  let fatto = false;
+  const fine = () => { if (fatto) return; fatto = true; d.classList.remove('chiude'); d.close(); };
+  d.classList.add('chiude');
+  d.addEventListener('animationend', fine, { once: true });
+  setTimeout(fine, 320);
+}
