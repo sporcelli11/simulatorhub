@@ -144,3 +144,7 @@ scelte dall'utente, tutte come proposte:
 - Conseguenze accettate: piano Workers Paid (5 $ al mese) quando si accendono gli account, Apple Developer Program
   (99 $ l'anno). Gli account restano spenti nel sito pubblicato finché database e chiavi non ci sono.
 - Regola di prodotto aggiornata in `CLAUDE.md`: l'account è facoltativo, l'ospite resta senza dati personali.
+- **Ordine di lavoro** (richiesta dell'utente dello stesso giorno: «prima di integrare tutto su piattaforma online,
+  fammi provare prima un MVP appena finisce ciò a cui stai lavorando»): quando la nuova pelle è finita (P2 e P3),
+  PL-A e PL-B si uniscono, si verificano e si pubblicano sul sito come **MVP da provare**; il ramo
+  `infra/fondamenta` continua a parte e **si unisce solo dopo la prova dell'utente e il suo via**.
