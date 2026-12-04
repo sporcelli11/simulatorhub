@@ -159,7 +159,8 @@ async function telefono(T){
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') p.errori.push(m.text()); else if (process.env.DEBUG) console.log('  [pagina]', m.text()); });
-  if (process.env.DEBUG) await ctx.addInitScript(() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(t, (e) => console.log(t, Math.round(e.clientX), Math.round(e.clientY), e.target?.className?.baseVal ?? e.target?.className), true); });
+  if (process.env.DEBUG) await ctx.addInitScript(() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) addEventListener(t, (e) => console.log(t, Math.round(e.timeStamp), Math.round(e.clientX), Math.round(e.clientY), e.target?.className?.baseVal ?? e.target?.className, e.target?.isConnected ? '' : 'STACCATO'), true);
+    addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => { if (ms.some((m) => [...m.removedNodes].some((n) => n.querySelector?.('[data-act], [data-play]')))) console.log('disegno', Math.round(performance.now())); }).observe(document.body, { childList: true, subtree: true })); });
   // le mosse che il telefono manda al tavolo
   p.mandate = [];
   p.on('websocket', (ws) => ws.on('framesent', (f) => { try { const m = JSON.parse(f.payload); if (m.t === 'mossa') p.mandate.push(m.action); } catch { /* ping */ } }));
@@ -211,7 +212,12 @@ async function trascina(p, passo, su, { lancio = false } = {}){
     await sleep(16);
     await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [q] });
   }
-  await sleep(60);
+  // il dito si ferma sul punto d'arrivo prima di alzarsi, come quando si posa una carta. Se si alza ancora in corsa
+  // (60 ms dopo l'ultimo movimento a ~2500 px/s) il tocco seguente non diventa un clic in Chromium: pointerdown e
+  // pointerup sul pulsante, nessun click, anche 400 ms dopo; non è gesti.js (il clic non parte proprio), sembra
+  // l'inerzia dello scorrimento che il tocco ferma (Mercante, 04/12: 8 corse su 8 rosse con 150 o 350 ms prima del
+  // tocco; fermo 300 ms 3 su 3 verdi, fermo 150 ms 3 su 3 verdi; FERMO_DITO=60 rifà il caso). Il lancio è a parte.
+  await sleep(Number(process.env.FERMO_DITO) || 150);
   acceso = await p.evaluate((k) => !!document.querySelector(`[data-drop="${k}"].acceso`), su);
   // la prima volta su ogni tipo di punto d'arrivo (tavolo, carta, mazzetto…), la foto a metà gesto con l'anello acceso
   const tipo = su.split(':')[0];
