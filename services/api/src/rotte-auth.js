@@ -8,14 +8,15 @@
 // Il corpo che arriva a Better Auth è quello del client senza i nostri campi (turnstile, consensi).
 // Contratto per l'interfaccia: docs/piattaforma/08-api.md.
 import { z } from 'zod';
+import { generateRandomString } from 'better-auth/crypto';
 import { PUBBLICO } from './permessi.js';
-import { errore, tipoDi } from './http.js';
+import { errore, tipoDi, json } from './http.js';
 import { schemaConsensi } from './consensi.js';
 import { verificaTurnstile } from './turnstile.js';
 import { volteCompromessa } from './password.js';
 import { chiaveConto, bloccato, segnaErrore, azzera, contaUso } from './blocco-accessi.js';
-import { prendiPossesso, contoDaEmail, sessioneFresca, DURATE } from './auth.js';
-import { emailCambiata } from './email.js';
+import { prendiPossesso, contoDaEmail, sessioneFresca, DURATE, idCodiceCambio, improntaCodice, cambiaEmailTogliendoNonConfermato } from './auth.js';
+import { emailCambiata, emailCodice } from './email.js';
 
 const BASE = '/api/auth';
 const PROVIDER = z.enum(['google', 'apple']);
@@ -56,8 +57,10 @@ async function inoltra(c){
 /**
  * @param {string} metodo @param {string} sotto percorso sotto /api/auth
  * @param {{ permesso?: string, limite?: 'api'|'sensibile', modo?: string|((c: object) => string|null), corpo?: object,
- *           turnstile?: boolean, prima?: (c: object) => Promise<any>, dopo?: (c: object, r: Response, x: any) => Promise<void>,
+ *           turnstile?: boolean, prima?: (c: object) => Promise<any>, dopo?: (c: object, r: Response, x: any) => Promise<Response|void>,
  *           tipi?: string[], origini?: string[] }} [o]
+ * dopo può restituire un'altra risposta al posto di quella di Better Auth (cambio dell'email verso un account non
+ * confermato).
  */
 function rotta(metodo, sotto, o = {}){
   return {
@@ -72,8 +75,8 @@ function rotta(metodo, sotto, o = {}){
       }
       const x = o.prima ? await o.prima(c) : undefined;
       const r = await inoltra(c);
-      if (o.dopo) await o.dopo(c, r, x);
-      return r;
+      const altra = o.dopo ? await o.dopo(c, r, x) : undefined;
+      return altra instanceof Response ? altra : r;
     },
   };
 }
@@ -109,21 +112,57 @@ async function limiteCodici(c, campo = 'email'){
 }
 
 /** Cambio dell'email, primo passo: sessione fresca (come per cancellare l'account: chi trova un telefono sbloccato
- * non si porta via l'account cambiandone l'email), poi gli stessi limiti degli altri codici. La risposta è la stessa
- * anche se il nuovo indirizzo è di un altro account (Better Auth non manda il codice e risponde { success: true }). */
+ * non si porta via l'account cambiandone l'email), poi gli stessi limiti degli altri codici. */
 async function chiediCambioEmail(c){
   if (!sessioneFresca(c.sessione)) throw errore('riverifica', { minuti: DURATE.frescaMinuti });
   await limiteCodici(c, 'newEmail');
 }
 
-/** Cambio dell'email riuscito: evento e avviso al VECCHIO indirizzo (se non è stato il titolare, lo sa subito). Se
- * l'avviso non parte il cambio resta fatto: lo si scrive nel registro, senza indirizzi. */
-async function avvisaVecchiaEmail(c, r, vecchia){
-  if (!r.ok) return;
-  c.servizi.evento('email_cambiata', c.utente.id);
-  const invio = c.servizi.postino.invia({ a: vecchia, tipo: 'email-cambiata', ...emailCambiata(c.corpo.newEmail.toLowerCase()) })
-    .catch((e) => c.log.errore('avviso-email-cambiata-non-inviato', { codice: e?.code || e?.name || 'sconosciuto' }));
+/** Un'email che parte in sottofondo (nel Worker con waitUntil); se non parte lo si scrive nel registro, senza
+ * indirizzi. */
+async function spedisci(c, messaggio, cosa){
+  const invio = c.servizi.postino.invia(messaggio).catch((e) => c.log.errore(cosa, { codice: e?.code || e?.name || 'sconosciuto' }));
   if (c.servizi.inSottofondo) c.servizi.inSottofondo(invio); else await invio;
+}
+
+/** Cambio dell'email, primo passo fatto. La risposta resta sempre quella di Better Auth ({ success: true }), in tutti
+ * e tre i casi: indirizzo libero (Better Auth manda il codice), di un account confermato (nessun codice), di un
+ * account NON confermato. In quest'ultimo caso Better Auth non manda il codice: lo si manda qui, salvato come i suoi
+ * (stesso identificativo, impronta, scadenza, tentativi), perché nessuno ha dimostrato di avere quell'email (come per
+ * la presa di possesso). Con il codice giusto quell'account se ne va (cambioEmailFatto). */
+async function codiceCambioEmail(c, r){
+  if (!r.ok) return;
+  c.servizi.evento('cambio_email_chiesto', c.utente.id);
+  const nuova = c.corpo.newEmail.toLowerCase();
+  const conto = await contoDaEmail(c.servizi.db, nuova);
+  if (!conto || conto.confermato || conto.id === c.utente.id) return;
+  const codice = generateRandomString(6, '0-9');
+  const { internalAdapter } = await c.servizi.auth.$context;
+  await internalAdapter.createVerificationValue({
+    identifier: idCodiceCambio(c.utente.id, nuova), value: `${await improntaCodice(codice)}:0`,
+    expiresAt: new Date(Date.now() + DURATE.codiceMinuti * 60_000),
+  });
+  await spedisci(c, { a: nuova, tipo: 'change-email', ...emailCodice('change-email', codice) }, 'codice-cambio-email-non-inviato');
+}
+
+/** Cambio dell'email, secondo passo. Se il nuovo indirizzo ha un altro account, Better Auth controlla il codice e,
+ * se è giusto, risponde «Email already in use» senza cambiare niente: se quell'account NON è confermato, qui se ne va
+ * (in una transazione con il cambio: cambiaEmailTogliendoNonConfermato) e la risposta diventa quella di un cambio
+ * riuscito. Un codice sbagliato ha la risposta di sempre e non tocca niente. Poi, se il cambio è fatto: evento e
+ * avviso al VECCHIO indirizzo (se non è stato il titolare, lo sa subito). */
+async function cambioEmailFatto(c, r, vecchia){
+  let risposta = r;
+  if (r.status === 400 && (await r.clone().json().catch(() => null))?.message === 'Email already in use'){
+    const fatto = await cambiaEmailTogliendoNonConfermato(c.servizi.db, c.utente.id, c.corpo.newEmail.toLowerCase());
+    if (fatto){
+      if (fatto.tolto) c.servizi.evento('non_confermato_tolto', c.utente.id, { modo: 'cambio-email' });
+      risposta = json({ success: true });
+    }
+  }
+  if (!risposta.ok) return;
+  c.servizi.evento('email_cambiata', c.utente.id);
+  await spedisci(c, { a: vecchia, tipo: 'email-cambiata', ...emailCambiata(c.corpo.newEmail.toLowerCase()) }, 'avviso-email-cambiata-non-inviato');
+  return risposta === r ? undefined : risposta;
 }
 
 const evento = (kind) => async (c, r) => {
@@ -158,8 +197,8 @@ export const ROTTE_AUTH = Object.freeze([
   rotta('POST', '/change-password', { modo: 'password', permesso: 'io:modifica', corpo: schemaNuovaPassword, prima: controllaPassword('newPassword'), dopo: evento('password_cambiata') }),
   // cambio dell'email (art. 16 GDPR, rettifica): codice al nuovo indirizzo, poi avviso al vecchio. Vale con qualunque
   // modo di entrare: è un diritto, non un modo di entrare
-  rotta('POST', '/email-otp/request-email-change', { permesso: 'io:modifica', corpo: schemaChiediEmail, turnstile: true, prima: chiediCambioEmail, dopo: evento('cambio_email_chiesto') }),
-  rotta('POST', '/email-otp/change-email', { permesso: 'io:modifica', corpo: schemaCambiaEmail, prima: (c) => c.utente.email, dopo: avvisaVecchiaEmail }),
+  rotta('POST', '/email-otp/request-email-change', { permesso: 'io:modifica', corpo: schemaChiediEmail, turnstile: true, prima: chiediCambioEmail, dopo: codiceCambioEmail }),
+  rotta('POST', '/email-otp/change-email', { permesso: 'io:modifica', corpo: schemaCambiaEmail, prima: (c) => c.utente.email, dopo: cambioEmailFatto }),
   // codici di 6 cifre via email: entrare senza password, confermare l'email, scegliere una nuova password
   rotta('POST', '/email-otp/send-verification-otp', { corpo: schemaCodice, turnstile: true, prima: limiteCodici,
     modo: (c) => (c.corpo.type === 'sign-in' ? 'codice' : c.corpo.type === 'forget-password' ? 'password' : null) }),

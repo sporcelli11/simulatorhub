@@ -7,7 +7,7 @@ import { json, errore } from './http.js';
 import { schemaConsensi, righeConsensi, consensiMancanti, VERSIONI_TESTI } from './consensi.js';
 import { chiaveConto } from './blocco-accessi.js';
 import { rigaRegistro } from './registro-cancellazioni.js';
-import { DURATE, nomeAlTavolo, sessioneFresca } from './auth.js';
+import { DURATE, nomeAlTavolo, sessioneFresca, togliCodici } from './auth.js';
 
 const AVATAR = /^[a-z0-9-]{1,32}$/;
 const NOME_TAVOLO = /^[^\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩<>]{1,16}$/u;
@@ -112,11 +112,7 @@ async function cancella(c){
   // cancella di nuovo (tools/db/ripristina.sh)
   const registro = await rigaRegistro(u.id, c.config.auth.chiaveCancellazioni);
   await db.transaction().execute(async (t) => {
-    // codici via email ancora validi (l'identificativo contiene l'email; per il cambio dell'email l'id e il nuovo
-    // indirizzo) e stati OAuth in corso (contengono l'id)
-    const codici = ['sign-in', 'email-verification', 'forget-password'].map((tipo) => `${tipo}-otp-${u.email}`);
-    await sql`DELETE FROM verifications WHERE identifier = ANY(${codici}) OR starts_with(identifier, ${`change-email-otp-${u.id}:`})
-              OR strpos(value, ${u.id}) > 0`.execute(t);
+    await togliCodici(t, u.id, u.email);
     await sql`DELETE FROM login_throttle WHERE key_hash = ANY(${chiavi})`.execute(t);
     await sql`DELETE FROM users WHERE id = ${u.id}`.execute(t);
     await sql`INSERT INTO deletion_log (user_hmac, key_id) VALUES (${registro.user_hmac}, ${registro.key_id}) ON CONFLICT DO NOTHING`.execute(t);

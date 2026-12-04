@@ -111,7 +111,7 @@ Solo queste 23 rotte di Better Auth sono aperte (elenco in `services/api/src/rot
 | `POST /api/auth/email-otp/reset-password` | password | `{ email, otp, password }` | nuova password; **chiude tutte le sessioni** |
 | `POST /api/auth/change-password` | password | `{ currentPassword, newPassword }` | da entrati |
 | `POST /api/auth/email-otp/request-email-change` | tutti | `{ newEmail, turnstile }` | da entrati, con una sessione **fresca** (sennò 403 `riverifica`): manda il codice al nuovo indirizzo. Sempre `{ success: true }`, anche se l'indirizzo è di un altro account (§3.1) |
-| `POST /api/auth/email-otp/change-email` | tutti | `{ newEmail, otp }` | da entrati: con il codice giusto l'email cambia (già confermata); al vecchio indirizzo va un avviso |
+| `POST /api/auth/email-otp/change-email` | tutti | `{ newEmail, otp }` | da entrati: con il codice giusto l'email cambia (già confermata); se l'indirizzo aveva un account mai confermato, quello si cancella; al vecchio indirizzo va un avviso |
 | `POST /api/auth/sign-in/social` | google, apple | `{ provider, callbackURL }` | risponde `{ url, redirect: true }`: il browser va a `url` |
 | `GET /api/auth/callback/google`, `GET\|POST /api/auth/callback/apple` | | | ritorno dal provider (non li chiama l'interfaccia) |
 | `POST /api/auth/link-social` | google, apple | `{ provider, callbackURL }` | dal profilo: collega un altro modo di entrare |
@@ -171,7 +171,8 @@ e con l'email nascosta di Apple (lo chiede chi è già entrato).
    Testo: «Ti abbiamo mandato un codice al nuovo indirizzo. Se non arriva, controlla lo spam: se l'indirizzo è già
    usato da un altro account Tavolata, il codice non arriva.» (frase generica: non dice se quell'indirizzo è
    iscritto). Al più 5 codici all'ora per lo stesso indirizzo (429 `troppe-richieste`).
-3. `POST /api/auth/email-otp/change-email` con `{ newEmail, otp }`: l'email cambia ed è già confermata; la sessione
+3. `POST /api/auth/email-otp/change-email` con `{ newEmail, otp }`: l'email cambia ed è già confermata (se
+   l'indirizzo aveva un account mai confermato, registrato da qualcun altro, quell'account si cancella); la sessione
    resta aperta. Errori come per gli altri codici (`INVALID_OTP`, `OTP_EXPIRED`, `TOO_MANY_ATTEMPTS`).
 4. Al vecchio indirizzo arriva un avviso (il nuovo mostrato a metà, `a•••@esempio.it`) con che cosa fare se non è
    stato il titolare.
@@ -261,5 +262,5 @@ registro va solo un riassunto senza dati personali. L'interfaccia non la chiama.
 | Password | da 15 a 128 caratteri, nessuna regola di composizione; 10 errori in 15 minuti → 15 minuti di blocco |
 | Limiti di frequenza | sensibile 10/minuto, api 120/minuto, per IP e per utente |
 | Corpo | 16 KiB (CSP 8 KiB) |
-| Account non confermato | cancellato dopo 1 giorno |
+| Account non confermato | cancellato dopo 1 giorno, o prima se il titolare dell'indirizzo lo usa per il suo account (cambio dell'email) |
 | Account senza consensi | cancellato dopo 7 giorni |

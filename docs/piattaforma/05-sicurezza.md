@@ -88,7 +88,9 @@ risultati solo per gli account confermati (§8, prova in `test/db/partite.db-tes
 scenario completo (l'attaccante si registra con l'email della vittima, la vittima entra con Google, alla fine
 dell'attaccante non resta niente: password, nome utente, nome, consensi, codici; il suo nome utente torna libero),
 le varianti con il codice e con la nuova password, l'attaccante entrato con un Google non verificato (sessione,
-consensi e preferenze spariscono), e gli account confermati che non cambiano.
+consensi e preferenze spariscono), e gli account confermati che non cambiano. Lo stesso principio vale quando il
+titolare **sposta il suo account** su quell'indirizzo (cambio dell'email, §5): lì l'account non confermato non si
+azzera ma si cancella, perché il titolare ha già il suo.
 
 Rischio residuo: la **conferma dell'email** (`email-otp/verify-email`) non azzera niente, perché di solito chi
 inserisce il codice è chi si è appena registrato. Un attaccante che registra l'email di un altro potrebbe confermarla
@@ -115,15 +117,23 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
   - il primo passo chiede una **sessione fresca** (meno di 10 minuti, come per cancellare l'account: chi trova un
     telefono sbloccato non si porta via l'account cambiandone l'email), Turnstile e gli stessi limiti degli altri
     codici (al più 5 all'ora per il nuovo indirizzo, limite «sensibile» per IP e per utente);
-  - il codice va al **nuovo** indirizzo; se l'indirizzo è già di un altro account il codice non parte e la risposta
-    è **la stessa** (non si scopre chi è iscritto), e un codice tirato a indovinare ha la risposta di un codice
-    sbagliato;
+  - il codice va al **nuovo** indirizzo; se l'indirizzo è già di un altro account **confermato** il codice non parte
+    e la risposta è **la stessa** (non si scopre chi è iscritto), e un codice tirato a indovinare ha la risposta di un
+    codice sbagliato;
+  - se l'indirizzo è di un account **non confermato** (registrato da qualcuno e mai confermato: nessuno ha dimostrato
+    di avere quell'email, come per la presa di possesso del §4) il codice **parte lo stesso**, con la stessa risposta.
+    Better Auth non lo manderebbe: lo scrive `rotte-auth.js` nello stesso formato (identificativo, impronta, scadenza),
+    e lo controlla Better Auth come i suoi (tentativi compresi). Con il codice giusto, **in una transazione**
+    (`cambiaEmailTogliendoNonConfermato` in `auth.js`), l'account non confermato si cancella con tutto (sessioni, modi
+    di entrare, profilo, consensi, codici in sospeso; il nome utente torna libero) e l'email cambia, già confermata;
+    evento `non_confermato_tolto`. Un codice sbagliato non lo tocca. Se nel frattempo quell'account è stato confermato
+    il cambio non si fa (risposta 400: lo sa solo chi ha il codice giusto, cioè chi ha quell'email);
   - dopo il cambio va un **avviso al vecchio indirizzo**, con il nuovo mostrato a metà (`a•••@esempio.it`);
     eventi di sicurezza `cambio_email_chiesto` ed `email_cambiata`; la cancellazione dell'account toglie anche i
-    codici del cambio in sospeso;
-  - limite noto: se il nuovo indirizzo ha un account **non confermato** (registrato da qualcuno e mai confermato),
-    il cambio non parte finché la pulizia non lo cancella (al più un giorno).
-  Prove in `test/db/auth-email.db-test.mjs`.
+    codici del cambio in sospeso.
+  Prove in `test/db/auth-email.db-test.mjs`: le tre risposte uguali (libero, non confermato, confermato), codice
+  sbagliato che non tocca l'account non confermato, codice giusto che lo cancella con tutto, account confermato nel
+  frattempo.
 - I dati dell'utente sono sempre quelli della sessione, mai un id preso dalla richiesta.
 - Registro JSON: email, password, token, cookie, chiavi e IP **oscurati** (anche le email dentro i messaggi). L'IP va nel
   database solo come impronta con chiave della rete ridotta (/24, /48).

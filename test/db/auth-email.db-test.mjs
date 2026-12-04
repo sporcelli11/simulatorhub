@@ -90,6 +90,91 @@ test('cambio dell\'email: codice al nuovo indirizzo, avviso al vecchio, sessione
   assert.equal((await nuovo().json('/api/auth/sign-in/username', { metodo: 'POST', corpo: { username: 'anna', password: PASSWORD } })).status, 200);
 });
 
+/** Un account registrato da qualcuno e mai confermato, con tutto ciò che può avere: password, nome utente, profilo,
+ * consensi, il codice della registrazione in sospeso e (inserita qui) una sessione. */
+const PASSWORD_ALTRUI = 'la password di chi non conferma';
+async function nonConfermato(email, username){
+  const r = await nuovo().json('/api/auth/sign-up/email', { metodo: 'POST', corpo: { email, password: PASSWORD_ALTRUI, username, consensi, turnstile: GETTONE_PROVA } });
+  assert.equal(r.status, 200, JSON.stringify(r.corpo));
+  const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = ${email} AND NOT email_verified`);
+  await t.admin(`INSERT INTO sessions (id, user_id, token, expires_at) VALUES ($1, $1, $2, now() + interval '1 day')`, [id, `gettone-${id}`]);
+  return id;
+}
+const TABELLE_UTENTE = ['sessions', 'auth_accounts', 'profiles', 'consents'];
+async function righeDi(id){
+  const n = {};
+  for (const tab of TABELLE_UTENTE) n[tab] = (await t.admin(`SELECT count(*)::int AS n FROM ${tab} WHERE user_id = $1`, [id])).rows[0].n;
+  n.users = (await t.admin('SELECT count(*)::int AS n FROM users WHERE id = $1', [id])).rows[0].n;
+  return n;
+}
+const sbagliato = (giusto) => (giusto === '000000' ? '000001' : '000000');
+
+test('cambio dell\'email verso un account NON confermato: il codice parte, con quello giusto quell\'account se ne va', async () => {
+  prova.avanti();
+  const { b: franca, id: idFranca } = await account('franca@esempio.it', 'franca');
+  await account('hugo@esempio.it', 'hugo');
+  const idGina = await nonConfermato('gina@esempio.it', 'gina');
+  const ginaPrima = await righeDi(idGina);
+  assert.deepEqual(ginaPrima, { sessions: 1, auth_accounts: 1, profiles: 1, consents: 3, users: 1 });
+  prova.avanti();
+
+  // la stessa risposta per un indirizzo libero, di un account non confermato, di un account confermato
+  const postaPrima = { gina: posta('gina@esempio.it').length, hugo: posta('hugo@esempio.it').length };
+  const risposte = [];
+  for (const a of ['franca.nuova@esempio.it', 'Gina@Esempio.it', 'hugo@esempio.it']){
+    const r = await chiedi(franca, a);
+    risposte.push({ status: r.status, corpo: r.corpo, tipo: r.r.headers.get('content-type') });
+  }
+  assert.deepEqual(risposte[0], { status: 200, corpo: { success: true }, tipo: risposte[0].tipo });
+  assert.deepEqual(risposte[1], risposte[0], 'non confermato come libero');
+  assert.deepEqual(risposte[2], risposte[0], 'confermato come libero');
+  // il codice arriva al non confermato (come a un indirizzo libero), non al confermato
+  assert.equal(posta('hugo@esempio.it').length, postaPrima.hugo, 'all\'account confermato non arriva niente');
+  assert.equal(posta('gina@esempio.it').length, postaPrima.gina + 1);
+  assert.equal(posta('gina@esempio.it').at(-1).tipo, 'change-email');
+  const giusto = ultimoCodice('gina@esempio.it');
+
+  // codice sbagliato: la risposta di un codice sbagliato su un indirizzo libero, e l'account non confermato resta com'era
+  prova.avanti();
+  const noGina = await conferma(franca, 'gina@esempio.it', sbagliato(giusto));
+  const noLibero = await conferma(franca, 'franca.nuova@esempio.it', sbagliato(ultimoCodice('franca.nuova@esempio.it')));
+  assert.deepEqual([noGina.status, noGina.corpo], [noLibero.status, noLibero.corpo]);
+  assert.equal(noGina.corpo.code, 'INVALID_OTP');
+  assert.deepEqual(await righeDi(idGina), ginaPrima, 'con il codice sbagliato non si tocca niente');
+  assert.deepEqual(await righe(sql`SELECT email FROM users WHERE id = ${idFranca}`), [{ email: 'franca@esempio.it' }]);
+
+  // codice giusto: l'account non confermato se ne va con tutto e l'email cambia, già confermata
+  const ok = await conferma(franca, 'gina@esempio.it', giusto);
+  assert.deepEqual([ok.status, ok.corpo], [200, { success: true }]);
+  assert.deepEqual(await righe(sql`SELECT email, email_verified FROM users WHERE id = ${idFranca}`), [{ email: 'gina@esempio.it', email_verified: true }]);
+  assert.deepEqual(await righeDi(idGina), { sessions: 0, auth_accounts: 0, profiles: 0, consents: 0, users: 0 });
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM verifications WHERE identifier LIKE ${'%gina@esempio.it'}`))[0].n, 0, 'codici in sospeso');
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users WHERE username = 'gina'`))[0].n, 0, 'il nome utente torna libero');
+  assert.deepEqual(await righe(sql`SELECT kind, detail FROM security_events WHERE user_id = ${idFranca} AND kind IN ('non_confermato_tolto', 'email_cambiata') ORDER BY id`),
+    [{ kind: 'non_confermato_tolto', detail: { modo: 'cambio-email' } }, { kind: 'email_cambiata', detail: {} }]);
+  assert.equal(posta('franca@esempio.it').at(-1).tipo, 'email-cambiata', 'avviso al vecchio indirizzo');
+  assert.equal((await franca.json('/api/io')).corpo.utente.email, 'gina@esempio.it');
+  // si entra con la nuova email e la propria password; la password di chi non aveva confermato non vale più
+  prova.avanti();
+  assert.equal((await nuovo().json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'gina@esempio.it', password: PASSWORD } })).status, 200);
+  assert.equal((await nuovo().json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'gina@esempio.it', password: PASSWORD_ALTRUI } })).status, 401);
+});
+
+test('cambio dell\'email: se l\'account non confermato viene confermato prima del codice, il cambio non si fa', async () => {
+  prova.avanti();
+  const { b, id } = await account('ivo@esempio.it', 'ivo');
+  const idLuca = await nonConfermato('luca@esempio.it', 'luca');
+  prova.avanti();
+  assert.equal((await chiedi(b, 'luca@esempio.it')).status, 200);
+  const codice = ultimoCodice('luca@esempio.it');
+  await t.admin('UPDATE users SET email_verified = true WHERE id = $1', [idLuca]);
+  const r = await conferma(b, 'luca@esempio.it', codice);
+  assert.equal(r.status, 400, 'chi ha il codice giusto può sapere che l\'indirizzo è preso');
+  assert.deepEqual(await righe(sql`SELECT email FROM users WHERE id = ${id}`), [{ email: 'ivo@esempio.it' }]);
+  assert.deepEqual(await righeDi(idLuca), { sessions: 1, auth_accounts: 1, profiles: 1, consents: 3, users: 1 });
+  assert.equal(posta('ivo@esempio.it').filter((m) => m.tipo === 'email-cambiata').length, 0);
+});
+
 test('cambio dell\'email: al più 5 codici all\'ora per lo stesso nuovo indirizzo, anche se è di un altro account', async () => {
   prova.avanti();
   const { b } = await account('carla@esempio.it', 'carla');

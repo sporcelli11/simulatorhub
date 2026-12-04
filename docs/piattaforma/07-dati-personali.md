@@ -51,7 +51,8 @@ Codice: `services/db/migrations/` (tabelle e commenti), `services/db/src/pulizia
 
 `npm run db:pulizia`, lanciata ogni notte da `.github/workflows/database.yml` (spenta finché la variabile
 `PULIZIA_ATTIVA` non vale `si`: si accende **prima** degli account, `09-passi-dell-utente.md`). Cancella: account mai
-confermati dopo 1 giorno, account senza consensi dopo 7, sessioni e codici scaduti, tentativi di accesso dopo 1
+confermati dopo 1 giorno (o subito, se il titolare dell'indirizzo lo usa per il suo account con il cambio dell'email:
+`05-sicurezza.md` §5), account senza consensi dopo 7, sessioni e codici scaduti, tentativi di accesso dopo 1
 giorno, eventi di sicurezza dopo 90 giorni, registro delle cancellazioni dopo 35 giorni. L'email di conferma promette
 «senza codice l'account si cancella da solo dopo un giorno»: la promessa vale solo con la pulizia accesa.
 
@@ -77,8 +78,9 @@ si cancellano di nuovo nella stessa transazione del ripristino, leggendo il regi
 in uso; con una chiave sbagliata il ripristino si rifiuta (`06-ambienti-e-rilascio.md` §7.3, prova in
 `test/db/backup.db-test.mjs`). Rischio residuo: se il database in uso è perso del tutto e anche il ripristino di Neon
 non riesce, le cancellazioni delle ultime ore (meno di 24) possono tornare e vanno rifatte a mano dalle richieste
-ricevute (`05-sicurezza.md` §10). Gli account tolti dalla pulizia (mai confermati, senza consensi) non sono nel
-registro: se un ripristino li riporta, la pulizia del giorno dopo li toglie di nuovo.
+ricevute (`05-sicurezza.md` §10). Gli account tolti dalla pulizia (mai confermati, senza consensi) e quelli mai
+confermati tolti dal cambio dell'email non sono nel registro: se un ripristino li riporta, la pulizia del giorno dopo
+li toglie di nuovo.
 
 ## 5. Chi tratta i dati per noi (art. 28)
 

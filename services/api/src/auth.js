@@ -94,6 +94,45 @@ export async function prendiPossesso(db, userId, { chiudiSessioni = true, tieniP
   });
 }
 
+/** Codici via email ancora validi di un account (l'identificativo contiene l'email; per il cambio dell'email l'id e il
+ * nuovo indirizzo) e stati OAuth in corso (contengono l'id). Per la cancellazione e per l'account non confermato tolto
+ * dal cambio dell'email. */
+export async function togliCodici(db, userId, email){
+  const codici = ['sign-in', 'email-verification', 'forget-password'].map((tipo) => `${tipo}-otp-${email}`);
+  await sql`DELETE FROM verifications WHERE identifier = ANY(${codici}) OR starts_with(identifier, ${`change-email-otp-${userId}:`})
+            OR strpos(value, ${userId}) > 0`.execute(db);
+}
+
+/** Identificativo del codice per il cambio dell'email (lo stesso di Better Auth, plugin emailOTP). */
+export const idCodiceCambio = (userId, nuova) => `change-email-otp-${userId}:${nuova}`;
+
+/** Impronta di un codice come la salva Better Auth con storeOTP: 'hashed' (SHA-256 in base64url senza «=»): un codice
+ * scritto da noi lo controlla Better Auth come i suoi (tentativi, scadenza). */
+export async function improntaCodice(codice){
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codice)));
+  return btoa(String.fromCharCode(...h)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * Cambio dell'email verso un indirizzo che ha un account NON confermato (nessuno ha dimostrato di avere quell'email:
+ * come per prendiPossesso, lo prende chi lo dimostra). Si chiama solo dopo il codice giusto. In una transazione:
+ * l'account non confermato se ne va con tutto (sessioni, modi di entrare, profilo, consensi, codici) e l'email cambia,
+ * già confermata. Se nel frattempo quell'account è stato confermato non cambia niente (null).
+ * @returns {Promise<{ tolto: string|null }|null>}
+ */
+export async function cambiaEmailTogliendoNonConfermato(db, userId, nuova){
+  return db.transaction().execute(async (t) => {
+    const titolare = (await sql`SELECT id, email_verified FROM users WHERE email = ${nuova} FOR UPDATE`.execute(t)).rows[0];
+    if (titolare && (titolare.email_verified || titolare.id === userId)) return null;
+    if (titolare){
+      await togliCodici(t, titolare.id, nuova);
+      await sql`DELETE FROM users WHERE id = ${titolare.id}`.execute(t);          // il resto va via in cascata
+    }
+    const r = await sql`UPDATE users SET email = ${nuova}, email_verified = true, updated_at = now() WHERE id = ${userId} RETURNING id`.execute(t);
+    return r.rows.length ? { tolto: titolare?.id ?? null } : null;
+  });
+}
+
 /** Lo stato dell'account con questa email, se c'è (per capire se chi entra ne prende possesso). */
 export async function contoDaEmail(db, email){
   const r = await sql`SELECT id, email_verified FROM users WHERE email = ${String(email || '').trim().toLowerCase()}`.execute(db);
@@ -206,8 +245,9 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
         storeOTP: 'hashed',
         disableSignUp: !accesi.has('codice'),
         overrideDefaultEmailVerification: true,
-        // cambio dell'email (art. 16 GDPR): codice al NUOVO indirizzo; se l'indirizzo è di un altro account il codice
-        // non parte e la risposta è la stessa (non si scopre chi è iscritto). Avviso al vecchio indirizzo: rotte-auth.js
+        // cambio dell'email (art. 16 GDPR): codice al NUOVO indirizzo; se l'indirizzo è di un altro account confermato
+        // il codice non parte e la risposta è la stessa (non si scopre chi è iscritto). Account non confermato su quel
+        // indirizzo e avviso al vecchio: rotte-auth.js
         changeEmail: { enabled: true, verifyCurrentEmail: false },
         async sendVerificationOTP({ email, otp, type }){
           await postino.invia({ a: email, tipo: type, ...emailCodice(type, otp) });
