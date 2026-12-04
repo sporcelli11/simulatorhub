@@ -1,0 +1,35 @@
+# Aggiornamenti delle dipendenze (05-sicurezza.md §11). Dependabot apre richieste di unione: non unisce e non pubblica
+# niente. Unire sul ramo che pubblica vuol dire pubblicare, quindi prima le prove verdi (.github/workflows/prove.yml).
+# Gli aggiornamenti di sicurezza (Settings › Code security › Dependabot security updates) si accendono nelle
+# impostazioni del repository e non aspettano i giorni di attesa qui sotto.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Rome
+    # una versione nuova si propone solo dopo qualche giorno: le versioni compromesse di solito si scoprono prima
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    open-pull-requests-limit: 5
+    groups:
+      minori-e-correzioni:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: dipendenze
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      azioni:
+        patterns: ['*']
+    commit-message:
+      prefix: azioni

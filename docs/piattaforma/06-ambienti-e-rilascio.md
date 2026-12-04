@@ -1,7 +1,7 @@
 # Piattaforma online · 06 · Ambienti, segreti e rilascio
 
-Stato: D1 (ambienti e configurazione), aggiornato in D4 (account). Le sezioni su migrazioni, backup e monitoraggio si
-completano in D6-D7.
+Stato: D1 (ambienti e configurazione), aggiornato in D4 (account) e D6 (CI, backup, ripristino, pulizia). Si
+rilegge tutto in D7.
 
 ## 1. Tre ambienti
 
@@ -60,8 +60,13 @@ deploy e l'altro. I segreti di GitHub servono solo alla CI e ai backup.
 | `GOOGLE_CLIENT_SECRET` | **segreto** | accesso con Google | **utente** | `npx wrangler secret put GOOGLE_CLIENT_SECRET` |
 | `APPLE_CLIENT_ID`, `APPLE_APP_BUNDLE_ID` | variabili | Accedi con Apple | **utente** (Apple Developer) | `wrangler.jsonc` o segreto |
 | `APPLE_CLIENT_SECRET` | **segreto** (scade dopo 6 mesi al massimo) | Accedi con Apple | **utente** | JWT firmato con la chiave `.p8`; `npx wrangler secret put APPLE_CLIENT_SECRET`; da rifare **prima** della scadenza (promemoria a 5 mesi): quando scade, «Accedi con Apple» smette di funzionare e chi ha solo Apple entra con il codice via email |
-| `MIGRATION_DATABASE_URL` | **segreto** | migrazioni (CI o terminale) | **utente** | segreto GitHub `MIGRATION_DATABASE_URL` (ambiente GitHub `produzione`/`staging`) o variabile del terminale |
-| `BACKUP_DATABASE_URL`, `BACKUP_*` | **segreti** | backup giornaliero | **utente** | segreti GitHub (D6) |
+| `MIGRATION_DATABASE_URL` | **segreto** | migrazioni (terminale) e pulizia giornaliera (`.github/workflows/database.yml`) | **utente** | segreto dell'ambiente GitHub `produzione` (proprietario dello schema) o variabile del terminale |
+| `BACKUP_DATABASE_URL` | **segreto** | backup giornaliero | **utente** | segreto dell'ambiente GitHub `produzione`: collegamento **diretto** (su Neon l'host senza `-pooler`) con il proprietario dello schema; può essere uguale a `MIGRATION_DATABASE_URL` |
+| `BACKUP_CHIAVE_PUBBLICA` | variabile (pubblica) | backup | **utente** | variabile del repository: la riga «public key: age1…» di `age-keygen` (§7). La chiave **privata** non va mai su GitHub né su Cloudflare |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_GIURISDIZIONE` | variabili | backup | **utente** | variabili del repository: id dell'account Cloudflare, nome del bucket, `eu` se il bucket ha la giurisdizione UE |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | **segreti** | backup | **utente** | R2 › Manage API tokens › «Object Read & Write» solo su quel bucket; segreti dell'ambiente GitHub `produzione` |
+| `BACKUP_ATTIVO`, `PULIZIA_ATTIVA` | variabili | accendono backup e pulizia giornalieri | **utente**, quando il database è collegato | variabili **del repository** (non dell'ambiente): `si` |
+| `PG_VERSIONE` | variabile (facoltativa) | backup | utente | variabile del repository: versione principale del server (predefinita 17) |
 | `TEST_DATABASE_URL` | variabile | prove con il database | CI (servizio Postgres) o chi lancia le prove | `.github/workflows`, `.env` |
 | `DATABASE_URL` | **segreto** | server di sviluppo Node con gli account | chi sviluppa | `.env` locale |
 | `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` | locale | `wrangler dev --env sviluppo` | chi sviluppa | variabile del terminale o `.env` |
@@ -120,3 +125,86 @@ compresso, comprese le traduzioni dei messaggi), Kysely (~660 KiB), Better Auth 
 chiedono **Workers Paid**: un'impronta scrypt costa ~190 ms di CPU, il piano gratuito ne concede 10 ms per richiesta.
 
 Non provati: Hyperdrive vero verso Neon, Cloudflare Email Service vero, Turnstile con chiavi vere, Google e Apple veri.
+
+## 7. Backup, ripristino e pulizia
+
+Due livelli:
+
+1. **Neon** (il fornitore del database) tiene la storia recente e ripristina un momento preciso creando un ramo: è la
+   strada più veloce per un errore delle ultime ore. Quanto indietro si può andare dipende dal piano: va guardato nel
+   piano scelto.
+2. **Il nostro backup giornaliero**: una copia fuori da Neon, cifrata, tenuta 30 giorni in Cloudflare R2. Serve se
+   Neon perde i dati, se l'account Neon non è più accessibile, o per andare più indietro della storia di Neon.
+
+### 7.1 Che cosa gira ogni giorno
+
+`.github/workflows/database.yml`, alle 02:17 UTC (e a mano con «Run workflow»):
+
+1. **backup** (`tools/db/backup.sh`): `pg_dump` in formato «custom» → controllo che `pg_restore --list` legga il file
+   e che ci siano i dati delle tabelle principali → cifratura con **age** verso la chiave pubblica → R2
+   (`giornalieri/tavolata-AAAAMMGGTHHMMSSZ.dump.age`) → controllo della dimensione arrivata. Nel registro solo nome,
+   numero di tabelle, byte e impronta SHA-256: mai il collegamento.
+2. **pulizia** (`npm run db:pulizia`): account non confermati dopo 1 giorno, senza consensi dopo 7, sessioni e codici
+   scaduti, tentativi di accesso dopo 1 giorno, eventi di sicurezza dopo 90 giorni. Gira anche se il backup non è
+   riuscito (è una promessa fatta nelle email).
+
+Tutti e due sono **spenti** finché le variabili del repository `BACKUP_ATTIVO` e `PULIZIA_ATTIVA` non valgono `si`.
+GitHub fa girare i flussi programmati solo dal **ramo predefinito**; se un giorno fallisce manda un'email a chi ha
+cambiato per ultimo la riga `cron` (conviene controllare le notifiche di GitHub). Nei repository pubblici GitHub spegne
+i flussi programmati dopo 60 giorni senza attività nel repository: va riacceso a mano.
+
+### 7.2 Da fare una volta (utente)
+
+1. **Chiave**, sul proprio computer: `age-keygen -o tavolata-backup.key`. Il file contiene la chiave **privata**: va
+   in un gestore di password e in una seconda copia fuori linea (chiavetta o carta in un posto sicuro). **Senza
+   questa chiave i backup non si leggono più**, ed è proprio quello che li protegge. La riga «public key: age1…» va
+   nella variabile `BACKUP_CHIAVE_PUBBLICA` (più chiavi separate da spazi: per esempio una seconda persona).
+2. **R2** (Cloudflare › R2): un bucket privato, per esempio `tavolata-backup`, con la **giurisdizione UE** (i dati
+   restano nell'Unione, come il database a Francoforte; allora `R2_GIURISDIZIONE=eu`); una regola del ciclo di vita
+   che **cancella dopo 30 giorni** gli oggetti con il prefisso `giornalieri/`; un token API «Object Read & Write»
+   limitato a quel bucket → `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY`.
+3. **GitHub** › Settings › Environments: un ambiente `produzione` con «Deployment branches» limitato al ramo
+   predefinito; dentro i segreti `BACKUP_DATABASE_URL`, `MIGRATION_DATABASE_URL`, `R2_ACCESS_KEY_ID`,
+   `R2_SECRET_ACCESS_KEY`. Variabili del repository: `BACKUP_CHIAVE_PUBBLICA`, `R2_ACCOUNT_ID`, `R2_BUCKET`,
+   `R2_GIURISDIZIONE`, poi `BACKUP_ATTIVO=si` e `PULIZIA_ATTIVA=si`.
+4. **Prima prova**: Actions › Database › Run workflow. Nel registro: `backup: r2://… · N tabelle · … byte`, poi
+   `cancellati: …`. Nel bucket deve comparire il file.
+5. **Prova di ripristino** (§7.3) subito dopo la prima volta, poi ogni tre mesi.
+
+### 7.3 Ripristino
+
+Sempre in un database **nuovo e vuoto**, mai sopra quello in uso: `tools/db/ripristina.sh` si rifiuta se il database
+di destinazione ha già delle tabelle.
+
+1. Scaricare il file da R2 (pannello di Cloudflare, oppure `aws s3 cp s3://<bucket>/giornalieri/<file> . --endpoint-url
+   https://<account>.eu.r2.cloudflarestorage.com`).
+2. Database nuovo (su Neon: un database nuovo nello stesso progetto, oppure un progetto nuovo a Francoforte), del
+   proprietario dello schema. Su un server nuovo prima i ruoli: `tavolata_owner` (con accesso: proprietario dello
+   schema), `tavolata_app` (senza accesso), `tavolata_app_login` (con accesso, membro di `tavolata_app`), con password
+   nuove generate. I permessi dell'app tornano dal backup.
+3. `BACKUP_CHIAVE_PRIVATA=…/tavolata-backup.key RIPRISTINO_DATABASE_URL=postgres://tavolata_owner:…@…/tavolata_nuovo
+   tools/db/ripristina.sh tavolata-….dump.age` (serve `age` e `pg_restore` della versione del server o più nuova, con
+   `PG_BIN`). Decifra, controlla, ripristina in **una sola transazione** e stampa quante righe ci sono.
+4. `MIGRATION_DATABASE_URL=… npm run db:status`: le migrazioni risultano fatte.
+5. Solo per un ripristino vero: spostare l'app con `npx wrangler hyperdrive update <id> --caching-disabled
+   --connection-string="postgres://tavolata_app_login:…@…/tavolata_nuovo"` (sempre senza cache, §5), poi aggiornare
+   i segreti di GitHub (`BACKUP_DATABASE_URL`, `MIGRATION_DATABASE_URL`).
+
+Si perde ciò che è successo dopo il backup (fino a un giorno). **Attenzione**: gli account cancellati dopo la data del
+backup tornano; oggi non c'è un elenco per ricancellarli (punto aperto per D7, `07-dati-personali.md`).
+
+**Provato in locale il 04/12/2026** (Postgres 16, pg_dump 16.15, age 1.1.1): backup del database di sviluppo in una
+cartella (0,26 s, 44 KB cifrati), ripristino in un database nuovo (0,37 s), **15 tabelle uguali riga per riga**, ruolo
+dell'app che legge e scrive dove deve e non può fare DDL né modificare le partite, `db:status` con la migrazione fatta,
+rifiuto di un secondo ripristino sullo stesso database. La stessa prova è automatica: `test/db/backup.db-test.mjs` (in
+`npm run test:db`; nella CI con Postgres 16 e 17 e pg_dump 17, dove non si può saltare), con anche la chiave sbagliata
+e la chiave pubblica non valida. **Non provati**: R2 vero (caricamento con `aws s3 cp`, giurisdizione UE, regola dei
+30 giorni), il flusso su GitHub, Neon (versione 17, collegamento diretto, ruoli creati su Neon).
+
+## 8. CI e dipendenze
+
+`.github/workflows/prove.yml` a ogni push: prove e build, `npm run test:db` con Postgres 16 e 17, controllo delle
+dipendenze (`npm audit`, firme del registro). Dependabot apre ogni settimana le richieste di aggiornamento
+(`.github/dependabot.yml`). Dettagli e soglie in `05-sicurezza.md` §11. Per l'utente: accendere in Settings › Code
+security gli avvisi e gli aggiornamenti di sicurezza di Dependabot, e (consigliato) rendere obbligatorie le prove
+prima di unire sul ramo che pubblica.

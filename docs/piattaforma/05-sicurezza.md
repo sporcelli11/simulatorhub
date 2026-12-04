@@ -1,7 +1,7 @@
 # Piattaforma online · 05 · Sicurezza
 
-Stato: D4 (account), presa di possesso degli account non confermati, D5 (risultati delle partite). Il documento si
-completa in D6-D7 (CI, backup). Le scelte e le fonti sono in `02-scelte.md` e in `ricerca-2026-12-04.md`.
+Stato: D4 (account), presa di possesso degli account non confermati, D5 (risultati delle partite), D6 (CI,
+dipendenze, backup e pulizia programmati). Si rilegge tutto in D7. Le scelte e le fonti sono in `02-scelte.md` e in `ricerca-2026-12-04.md`.
 
 Principi: **si gioca senza account** (l'ospite non crea righe); **fallisce chiusa** (configurazione incompleta =
 niente account, risposta 503); **dati minimi**; **il server decide** (il client non manda mai risultati né permessi);
@@ -97,9 +97,10 @@ anche sugli account confermati, e sostituisce la password; prova in `test/db/aut
 browser che si è registrato non servirebbe: in questo caso è proprio il browser dell'attaccante. L'email di conferma
 lo dice: «Non dare questo codice a nessuno. Se non hai chiesto tu un account, ignora questa email: senza codice
 l'account si cancella da solo dopo un giorno.» **Questa frase vale solo con la pulizia programmata** (`npm run
-db:pulizia` ogni giorno: cancella gli account non confermati dopo 1 giorno). Oggi la pulizia non gira da sola: si
-programma in D6 insieme al backup giornaliero, e funziona davvero solo quando il database (Neon) è collegato. Prima
-di accendere gli account va controllato che giri.
+db:pulizia` ogni giorno: cancella gli account non confermati dopo 1 giorno). La pulizia è programmata ogni giorno
+insieme al backup (`.github/workflows/database.yml`, `06-ambienti-e-rilascio.md` §7), ma è **spenta** finché il
+database (Neon) non è collegato e la variabile `PULIZIA_ATTIVA` non vale `si`: prima di accendere gli account va
+accesa e va controllato che giri (una volta a mano con «Run workflow»).
 
 ## 5. API
 
@@ -132,6 +133,9 @@ di accendere gli account va controllato che giri.
 - Hyperdrive **senza cache** per sessioni, account e statistiche, controllato da una prova nel repository e da
   `tools/db/controlla-hyperdrive.mjs` sulla configurazione vera (`06-ambienti-e-rilascio.md` §5).
 - Un client Postgres per richiesta, chiuso alla fine; nessun pool globale nel Worker.
+- Backup ogni giorno **cifrato** con age verso una chiave pubblica: la chiave privata non sta né su GitHub né su
+  Cloudflare, quindi chi ruba un segreto della CI o del bucket R2 non legge i backup. Il ripristino va sempre in un
+  database nuovo e vuoto (`06-ambienti-e-rilascio.md` §7).
 
 ## 8. Risultati delle partite
 
@@ -200,3 +204,21 @@ può alleggerire.
 - Una sessione chiusa non chiude il WebSocket già aperto (il gioco continua), ma la partita non conta più per
   l'account (§8). Il controllo è al momento della scrittura, senza blocco della riga: una sessione chiusa proprio
   mentre si scrive può ancora contare quella partita, già finita.
+
+## 11. Dipendenze e controlli automatici
+
+- Versioni **esatte** in `package.json` (`--save-exact`) e `package-lock.json` con le impronte: `npm ci` installa
+  sempre le stesse. Una dipendenza nuova solo per un motivo concreto, e solo versioni pubblicate da qualche giorno.
+- **CI** (`.github/workflows/prove.yml`, a ogni push e richiesta di unione): `npm run check` e la build; `npm run
+  test:db` con un servizio Postgres **16 e 17** (migrazioni, vincoli, permessi, account, risultati, backup e
+  ripristino); `npm audit signatures` (firme e attestazioni del registro); `npm audit --omit=dev
+  --audit-level=moderate` sulle dipendenze che vanno nelle pagine e nel Worker; `npm audit --audit-level=high` su
+  tutte. Le azioni di GitHub sono fissate a un commit.
+- **Dependabot** (`.github/dependabot.yml`): ogni lunedì per npm, ogni mese per le azioni; le versioni nuove si
+  propongono dopo 7 giorni (le maggiori dopo 30), le minori e le correzioni in un'unica richiesta. Apre richieste di
+  unione e non unisce niente: unire sul ramo che pubblica vuol dire pubblicare. Gli **aggiornamenti di sicurezza**
+  di Dependabot si accendono nelle impostazioni del repository (passo dell'utente) e non aspettano i 7 giorni.
+- Stato al 04/12/2026: `npm audit` **0 vulnerabilità**, dopo aver portato `ws` (solo sviluppo: server locale e prove
+  nel browser) da 8.22.2 a **8.23.0** per GHSA-37g9-w4hg-h9qr (memoria esaurita con le risposte automatiche ai
+  ping, «high»; 8.23.0 pubblicata il 12/11/2026). `npm audit signatures`: 59 pacchetti con la firma del registro
+  verificata, 33 con attestazioni.
