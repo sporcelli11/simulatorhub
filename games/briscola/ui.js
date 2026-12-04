@@ -1,6 +1,7 @@
 // Briscola · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono). hand(): le carte del giocatore, solo sul telefono.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, tuoTurno, perche } from '../../apps/hub/src/frasi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -39,18 +40,20 @@ export default {
 
   hand(st, sel){
     const v = st.view;
-    const can = new Set(st.legal.map((a) => a.card));
-    const cards = (v.hand || []).map((c) => cardHTML(c, { tag: 'button', extra: `${can.has(c) ? 'gioca' : 'ferma'} ${sel === c ? 'scelta' : ''}`, attrs: `type="button" data-play="${c}" ${can.has(c) ? '' : 'aria-disabled="true"'}` })).join('');
+    const cards = (v.hand || []).map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, sel) })).join('');
     const partner = v.partnerHand ? `<div class="mano-compagno"><span>Le carte del tuo compagno</span>${v.partnerHand.map((c) => cardHTML(c, { extra: 'mini-faccia' })).join('')}</div>` : '';
-    const hint = st.legal.length ? (sel ? 'Tocca di nuovo la carta per giocarla' : 'Tocca a te: scegli una carta') : (v.turn != null ? `Tocca a ${esc(nameOf(st, v.turn))}` : 'Un attimo…');
-    return `${partner}<p class="mano-avviso ${st.legal.length ? 'tocca' : ''}" role="status">${hint}</p><div class="mano n${(v.hand || []).length}">${cards}</div>`;
+    const turno = st.legal.length > 0;
+    const scelta = turno && sel && (v.hand || []).includes(sel) ? mosseDi(st, sel) : null;
+    const frase = !turno ? (v.turn != null ? tocca(st, v.turn) : 'Un attimo…')
+      : scelta && !scelta.length ? perche(st)
+      : scelta && conferma() === 'due' ? 'Tocca di nuovo la carta per giocarla'
+      : tuoTurno();
+    return `${partner}${momento(frase, { turno })}<div class="mano n${(v.hand || []).length}">${cards}</div>`;
   },
 
-  /** Tocco su una carta: il primo la sceglie, il secondo la gioca. Restituisce { sel } oppure { action }. */
+  /** Tocco su una carta (§6.3): con «Un tocco» la gioca, con «Due tocchi» il primo la alza e il secondo la gioca. */
   tap(st, card, sel){
-    const action = st.legal.find((a) => a.card === card);
-    if (!action) return { sel: null };
-    return sel === card ? { action, sel: null } : { sel: card };
+    return toccoCarta(st, card, sel);
   },
 
   result(st){

@@ -310,12 +310,16 @@ async function provaTressette(){
     const target = r.find((x) => !x.legal);
     const before = { n: T.gs[0].n, view: JSON.stringify(T.st.view) };
     const t0 = await p.textContent('.momento');
-    await p.click(`.tel-mano [data-play^="${target.card}"]`);
+    await p.click(`.tel-mano [data-play^="${target.card}"]`, { force: true });   // aria-disabled: Playwright non lo tocca da solo
     await p.waitForTimeout(1000);
     const t1 = await p.textContent('.momento');
     check('B-3', 'tressette: il tocco su una carta ferma non manda mosse (stato uguale per 1 s)', T.gs[0].n === before.n && JSON.stringify(T.st.view) === before.view);
     check('B-3', 'tressette: il momento cambia e dice perché', t1.trim() !== t0.trim(), `${t0} → ${t1}`);
+    check('B-3', 'tressette: la carta ferma toccata si alza', await p.locator(`.tel-mano [data-play="${target.card}"].scelta`).count() === 1);
     await shot(p, 'tressette-ferma');
+    await p.click(`.tel-mano [data-play="${target.card}"]`, { force: true });
+    await p.waitForTimeout(300);
+    check('B-3', 'tressette: un altro tocco la abbassa, sempre senza mosse', !(await p.locator('.tel-mano .scelta').count()) && T.gs[0].n === before.n);
     await p.ctx.close();
   } finally { T.chiudi(); }
 }

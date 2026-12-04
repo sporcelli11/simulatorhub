@@ -255,7 +255,8 @@ test('rubamazzo: interfaccia — tocchi, scelte (prendi, ruba, lascia), fotogram
   assert.deepEqual(ui.tap(st, 'D9', 'D9'), { sel: 'D9' }, 'più scelte: il secondo tocco non gioca');
   assert.deepEqual(ui.tap(st, 'D9#2', 'D9'), { action: ruba('D9', 2), sel: null });
   assert.deepEqual(ui.tap(st, 'D9#0', null), { sel: 'D9' });
-  assert.deepEqual(ui.tap(st, 'C3', null), { sel: null }, 'carta che non si può giocare');
+  assert.deepEqual(ui.tap(st, 'C3', null), { sel: 'C3' }, 'carta che non si può giocare: si alza (PL-B, B5), nessuna mossa');
+  assert.ok(!('action' in ui.tap(st, 'C3', 'C3')), 'nemmeno al secondo tocco');
   const hand = ui.hand(st, 'D9');
   for (const i of [0, 1, 2]) assert.ok(hand.includes(`data-play="D9#${i}"`));
   assert.ok(hand.includes('Ruba a Pino &lt;b&gt; (2 carte)') && hand.includes('Prendi'));

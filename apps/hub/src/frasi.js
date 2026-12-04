@@ -19,7 +19,39 @@ export function conferma(){
 export const mosseDi = (st, card) => (st?.legal || []).filter((a) => a.card === card);
 
 /** Un tocco gioca la carta: conferma a un tocco e una sola mossa valida per quella carta. */
-export const unTocco = (st, card) => conferma() === 'uno' && mosseDi(st, card).length === 1;
+export const unTocco = (st, card, mosse = mosseDi(st, card)) => conferma() === 'uno' && mosse.length === 1;
+
+/** È il tuo turno di giocare una carta: il tavolo ti ha dato almeno una mossa con una carta. */
+export const turnoCarta = (st) => (st?.legal || []).some((a) => a.card != null);
+
+/**
+ * Classi e attributi di una carta della mano nei giochi di prese (§6.3), da passare a cardHTML con tag 'button'.
+ * .gioca se ha mosse in st.legal; .ferma e aria-disabled solo nel tuo turno, se non ne ha; .scelta se è alzata.
+ */
+export function cartaMano(st, card, sel, mosse = mosseDi(st, card)){
+  const ferma = !mosse.length && turnoCarta(st);
+  const extra = [mosse.length ? 'gioca' : '', ferma ? 'ferma' : '', sel === card ? 'scelta' : ''].filter(Boolean).join(' ');
+  return { extra, attrs: `type="button" data-play="${esc(card)}"${ferma ? ' aria-disabled="true"' : ''}` };
+}
+
+/**
+ * Tocco su una carta della mano nei giochi di prese (§6.3). Restituisce { sel } oppure { action, sel: null }.
+ * - carta che non hai in mano: niente;
+ * - carta ferma nel tuo turno: si alza (il momento dice perché), un altro tocco la abbassa; nessuna mossa;
+ * - una sola mossa: con «Un tocco» gioca subito, con «Due tocchi» il primo la alza e il secondo gioca;
+ * - più mosse (prese diverse, segnali): si alza e compaiono le scelte; secondo: la mossa del secondo tocco, se c'è.
+ * mano: le carte in mano (di base view.hand); mosse: le mosse valide della carta (di base da st.legal).
+ */
+export function toccoCarta(st, card, sel, { mano = st?.view?.hand || [], mosse = mosseDi(st, card), secondo = null } = {}){
+  if (!mano.includes(card)) return { sel: null };
+  if (!mosse.length) return { sel: turnoCarta(st) && sel !== card ? card : null };
+  if (mosse.length === 1 && (unTocco(st, card, mosse) || sel === card)) return { action: mosse[0], sel: null };
+  if (sel === card && secondo) return { action: secondo, sel: null };
+  return { sel: card };
+}
+
+/** Il momento del tuo turno quando nessuna carta è alzata: «Un tocco» gioca, «Due tocchi» sceglie. */
+export const tuoTurno = (fare = conferma() === 'uno' ? 'gioca una carta' : 'scegli una carta') => `Tocca a te: ${fare}`;
 
 /** Nome del giocatore seduto in un posto (testo semplice, da passare a esc). */
 export const nomeDi = (st, seat) => st?.table?.members?.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -34,9 +66,13 @@ export function tocca(st, seat){
   return `Tocca ${esc(aNome(nomeDi(st, seat)))}`;
 }
 
-/** Chi ridà le carte alla fine della mano: il capotavola. HTML sicuro. */
+/**
+ * Chi ridà le carte alla fine della mano (la regola del tavolo, PL-C C6): il capotavola se è collegato, altrimenti il
+ * primo giocatore collegato, non computer, con un posto. HTML sicuro.
+ */
 export function capotavola(st){
-  const c = st?.table?.members?.find((m) => m.capo);
+  const ms = st?.table?.members || [];
+  const c = ms.find((m) => m.capo && m.on !== false) || ms.find((m) => !m.bot && m.on !== false && m.seat != null) || ms.find((m) => m.capo);
   return c ? esc(c.name) : 'il capotavola';
 }
 
@@ -65,4 +101,14 @@ export function azioni(btns = []){
   const list = btns.filter(Boolean);
   if (list.length <= 2) return `<div class="barra-azioni">${list.join('')}</div>`;
   return `<div class="barra-azioni">${list[0]}${list[1]}<details class="altro"><summary class="btn chiaro">Altro…</summary><div class="altro-lista">${list.slice(2).join('')}</div></details></div>`;
+}
+
+/**
+ * Riepilogo della mano nel cassetto (§6.3): chi ridà le carte («avanti» in st.legal) ha il pulsante, gli altri leggono
+ * «Le carte le dà Anna». frase: che cosa è successo (testo semplice o HTML sicuro, senza punto finale).
+ */
+export function fineMano(st, { frase = 'Smazzata finita: guarda i punti', pulsante = 'Dai le carte' } = {}){
+  const puoi = (st?.legal || []).some((a) => a.type === 'avanti');
+  if (puoi) return `${momento(`${frase}, poi tocca a te dare le carte`, { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${pulsante}</button>`])}`;
+  return `${momento(`${frase}. <small>${daLeCarte(st)}.</small>`)}${azioni()}`;
 }

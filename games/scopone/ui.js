@@ -6,6 +6,7 @@
 // valida di quella carta (scelta tra più prese); data-act="avanti" dà le carte della smazzata successiva.
 // sel: la carta scelta sul telefono (stringa, es. 'D7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 
 const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
@@ -94,45 +95,41 @@ export default {
 
   hand(st, sel){
     const v = st.view;
-    if (v.phase === 'smazzata'){
-      return `<p class="mano-avviso tocca" role="status">Smazzata finita: guarda i punti, poi si danno le carte</p>
-        <div class="sn-avanti"><button class="btn" type="button" data-act="avanti">Dai le carte</button></div>`;
-    }
+    if (v.phase === 'smazzata') return fineMano(st);
     const hand = sorted(v.hand || []);
-    const can = new Set((st.legal || []).filter((a) => a.type === 'gioca').map((a) => a.card));
-    const cards = hand.map((c) => cardHTML(c, { tag: 'button', extra: `${can.has(c) ? 'gioca' : 'ferma'} ${sel === c ? 'scelta' : ''}`, attrs: `type="button" data-play="${c}" ${can.has(c) ? '' : 'aria-disabled="true"'}` })).join('');
-    const moves = sel ? movesOf(st, sel) : [];
-    let hint, choice = '';
-    if (!can.size) hint = v.turn != null ? `Tocca a ${esc(nameOf(st, v.turn))}` : 'Un attimo…';
-    else if (!moves.length) hint = 'Tocca a te: scegli una carta';
+    const cards = hand.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, sel, movesOf(st, c)) })).join('');
+    const turno = turnoCarta(st);
+    const moves = turno && sel && hand.includes(sel) ? movesOf(st, sel) : null;
+    let frase, choice = '';
+    if (!turno) frase = v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
+    else if (!moves) frase = tuoTurno();
+    else if (!moves.length) frase = perche(st);
     else if (moves.length === 1 && !moves[0].take.length){
-      hint = 'Questa carta non prende niente';
+      frase = 'Questa carta non prende niente';
       choice = `<div class="sn-prendi"><button class="sn-presa-btn sn-lascia" type="button" data-play="${sel}#0">Lasciala in tavola</button></div>`;
     } else if (moves.length === 1){
-      hint = 'Tocca di nuovo la carta per prendere';
+      frase = 'Tocca di nuovo la carta per prendere';
       choice = `<div class="sn-prendi"><button class="sn-presa-btn" type="button" data-play="${sel}#0" aria-label="Prendi ${moves[0].take.map(cardName).join(', ')}"><span class="sn-presa-testo">Prendi</span>${faces(moves[0].take)}</button></div>`;
     } else {
-      hint = 'Più prese possibili: scegli che cosa prendere';
+      frase = 'Più prese possibili: scegli che cosa prendere';
       choice = `<div class="sn-prendi" role="group" aria-label="Prese possibili">${moves.map((m, i) => `<button class="sn-presa-btn" type="button" data-play="${sel}#${i}" aria-label="Prendi ${m.take.map(cardName).join(', ')}"><span class="sn-presa-testo">Prendi</span>${faces(m.take)}</button>`).join('')}</div>`;
     }
-    return `<p class="mano-avviso ${can.size ? 'tocca' : ''}" role="status">${hint}</p>${choice}<div class="mano sn-mano n${hand.length}">${cards}</div>`;
+    return `${momento(frase, { turno })}${choice}<div class="mano sn-mano n${hand.length}">${cards}</div>`;
   },
 
   /**
-   * Tocco su una carta della mano (key = carta) o su una presa proposta (key = carta#indice).
-   * Il primo tocco sceglie la carta; con una sola mossa possibile il secondo tocco la gioca; con più prese
-   * possibili si gioca solo toccando una delle prese proposte. Restituisce { sel } oppure { action, sel }.
+   * Tocco su una carta della mano (key = carta) o su una presa proposta (key = carta#indice), §6.3: con una sola
+   * mossa possibile «Un tocco» gioca subito («Due tocchi»: il primo alza, il secondo gioca); con più prese la carta si
+   * alza e si gioca toccando una delle prese proposte. Restituisce { sel } oppure { action, sel }.
    */
   tap(st, key, sel){
     const [card, idx] = String(key).split('#');
     const moves = movesOf(st, card);
-    if (!moves.length) return { sel: null };
     if (idx != null){
       const action = sel === card ? moves[Number(idx)] : null;
-      return action ? { action, sel: null } : { sel: card };
+      return action ? { action, sel: null } : { sel: moves.length ? card : null };
     }
-    if (sel === card && moves.length === 1) return { action: moves[0], sel: null };
-    return { sel: card };
+    return toccoCarta(st, card, sel, { mosse: moves });
   },
 
   /** Pulsanti che non sono carte: «avanti» dà le carte della smazzata successiva. */

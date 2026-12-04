@@ -2,7 +2,7 @@
 // secondo la memoria del dispositivo, le carte ferme e la riserva quando il tavolo non dice perché.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { tocca, aNome, unTocco, conferma, mosseDi, perche, FERMA, daLeCarte, coppia, momento, azioni } from '../../apps/hub/src/frasi.js';
+import { tocca, aNome, unTocco, conferma, mosseDi, perche, FERMA, daLeCarte, coppia, momento, azioni, toccoCarta, cartaMano, turnoCarta, tuoTurno } from '../../apps/hub/src/frasi.js';
 
 const members = [{ name: 'Anna', seat: 0, capo: true }, { name: 'Bruno', seat: 1 }, { name: 'Ugo <b>', seat: 2 }, { name: 'Èrica', seat: 3 }];
 const st = (seat, legal = [], view = {}) => ({ table: { members }, me: seat == null ? null : { seat }, legal, view });
@@ -58,8 +58,44 @@ test('carte ferme: la frase del tavolo (view.vincolo) o la riserva', () => {
   assert.equal(perche(st(0, [], { vincolo: '<i>' })), '&lt;i&gt;');
 });
 
+test('tocco su una carta della mano: un tocco gioca la mossa unica, più mosse alzano, le ferme si alzano e basta', () => {
+  const legal = [{ type: 'gioca', card: 'D7', take: ['C7'] }, { type: 'gioca', card: 'D7', take: ['C3', 'S4'] }, { type: 'gioca', card: 'B2', take: [] }];
+  const s = st(0, legal, { hand: ['D7', 'B2', 'S5'] });
+  browser(null);
+  assert.deepEqual(toccoCarta(s, 'B2', null), { action: legal[2], sel: null }, 'una sola mossa: un tocco gioca');
+  assert.deepEqual(toccoCarta(s, 'D7', null), { sel: 'D7' }, 'due prese: si alza e compaiono le scelte');
+  assert.deepEqual(toccoCarta(s, 'D7', 'D7'), { sel: 'D7' }, 'il secondo tocco non sceglie la presa al posto tuo');
+  assert.deepEqual(toccoCarta(s, 'S5', null), { sel: 'S5' }, 'carta ferma nel tuo turno: si alza, nessuna mossa');
+  assert.deepEqual(toccoCarta(s, 'S5', 'S5'), { sel: null }, 'un altro tocco la abbassa');
+  assert.deepEqual(toccoCarta(s, 'C1', null), { sel: null }, 'carta che non hai');
+  const attesa = st(0, [], { hand: ['D7', 'B2'] });
+  assert.deepEqual(toccoCarta(attesa, 'D7', null), { sel: null }, 'non è il tuo turno: niente');
+  assert.deepEqual(toccoCarta(s, 'D7', 'D7', { secondo: legal[0] }), { action: legal[0], sel: null }, 'secondo tocco con una mossa di base (Tressette senza segnale)');
+  browser('due');
+  assert.deepEqual(toccoCarta(s, 'B2', null), { sel: 'B2' }, 'due tocchi: il primo alza');
+  assert.deepEqual(toccoCarta(s, 'B2', 'B2'), { action: legal[2], sel: null }, 'il secondo gioca');
+  assert.deepEqual(toccoCarta(s, 'B2', 'D7'), { sel: 'B2' }, 'un tocco su un’altra carta sposta la scelta');
+});
+
+test('carta della mano: .ferma e aria-disabled solo nel tuo turno e solo senza mosse in st.legal', () => {
+  const legal = [{ type: 'gioca', card: 'D7' }, { type: 'accusa', combo: 'x' }];
+  const s = st(0, legal, { hand: ['D7', 'S5'] });
+  assert.equal(turnoCarta(s), true);
+  assert.equal(turnoCarta(st(0, [{ type: 'avanti' }])), false, '«avanti» non è il turno di una carta');
+  assert.deepEqual(cartaMano(s, 'D7', null), { extra: 'gioca', attrs: 'type="button" data-play="D7"' });
+  assert.deepEqual(cartaMano(s, 'S5', 'S5'), { extra: 'ferma scelta', attrs: 'type="button" data-play="S5" aria-disabled="true"' });
+  assert.deepEqual(cartaMano(st(0, [], { hand: ['S5'] }), 'S5', null), { extra: '', attrs: 'type="button" data-play="S5"' }, 'fuori turno: nessuna carta spenta');
+  browser(null);
+  assert.equal(tuoTurno(), 'Tocca a te: gioca una carta');
+  browser('due');
+  assert.equal(tuoTurno(), 'Tocca a te: scegli una carta');
+  assert.equal(tuoTurno('esci con una carta'), 'Tocca a te: esci con una carta');
+});
+
 test('le carte le dà il capotavola; coppie «Noi» e «Loro» per chi siede, i nomi per chi guarda', () => {
   assert.equal(daLeCarte(st(1)), 'Le carte le dà Anna');
+  const via = { table: { members: [{ name: 'Anna', seat: 0, capo: true, on: false }, { name: 'Computer', seat: 1, bot: 'normale', on: true }, { name: 'Bruno', seat: 2, on: true }] } };
+  assert.equal(daLeCarte(via), 'Le carte le dà Bruno', 'capotavola scollegato: il primo collegato con un posto, non computer');
   const team = (s) => s % 2;
   assert.equal(coppia(st(0), 0, team), 'Noi');
   assert.equal(coppia(st(1), 0, team), 'Loro');

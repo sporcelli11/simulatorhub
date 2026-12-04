@@ -83,6 +83,38 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
 - **Non verificato**: Scala 40 con il pannello dell’apertura pieno (3-4 giochi preparati) nel browser; il foglio
   «Altro…» con 5 «Attacca a» nel browser (provato solo che scorre per CSS).
 
+### B4 e B5 · un tocco gioca, le carte ferme si alzano e il momento dice perché
+
+- **File**: `apps/hub/src/frasi.js` (`turnoCarta`, `cartaMano`, `toccoCarta`, `tuoTurno`, `fineMano`; `capotavola` con la
+  regola del tavolo di PL-C), `games/briscola/ui.js`, `games/scopa/ui.js`, `games/scopone/ui.js`,
+  `games/rubamazzo/ui.js`, `games/tressette/ui.js`, `test/hub/frasi.test.mjs`, `test/games/rubamazzo.test.mjs` (una
+  riga, vedi sotto), `tools/e2e/hub-partita.mjs` (B-3: clic forzato sulla carta `aria-disabled`, la carta si alza e si
+  riabbassa).
+- **Che cosa** (§6.3), uguale nei 5 giochi di prese, tutto deciso da `st.legal`:
+  - **un tocco**: una carta con una sola mossa valida si gioca al primo tocco; con «Due tocchi»
+    (`tavolata.conferma === 'due'`) il primo la alza e il secondo la gioca; più mosse (prese diverse, rubare o
+    prendere, segnali del Tressette) alzano la carta e mostrano le scelte, un secondo tocco non sceglie al posto tuo
+    (Tressette: il secondo tocco gioca senza segnale, come prima);
+  - **carte ferme**: `.ferma` e `aria-disabled="true"` **solo nel tuo turno** e solo per le carte senza mosse; fuori
+    turno nessuna carta è spenta. Il tocco su una carta ferma la alza (`.scelta`), non manda niente, e il momento
+    scrive `view.vincolo` o «Questa carta ora non si può giocare.»; un altro tocco la riabbassa;
+  - **momento** (anticipo di B6 in questi 5 giochi): `.momento` con `aria-live` al posto di `.mano-avviso`; «Tocca a
+    te: gioca una carta» (un tocco) o «… scegli una carta» (due tocchi), «Tocca ad Anna» fuori turno; le spiegazioni
+    del turno vanno sotto, piccole («Tocca a te · Devi rispondere a spade»);
+  - **fine della smazzata** (Scopa, Scopone, Tressette): «Dai le carte» solo per chi ha `avanti` in `st.legal`; gli
+    altri leggono «Smazzata finita: guarda i punti. Le carte le dà Anna.» (richiesta 4 di PL-C). Il nome segue la
+    regola del tavolo: il capotavola se è collegato, altrimenti il primo collegato con un posto, non computer.
+- **Prova di PL-C cambiata**: `test/games/rubamazzo.test.mjs:258` si aspettava `{ sel: null }` dal tocco su una carta
+  che non si può giocare. Con B5 (§6.3, «il tocco alza la carta») vale `{ sel: 'C3' }`, senza mossa nemmeno al secondo
+  tocco (riga aggiunta). PL-C non ha toccato questo file nel suo ramo: nessun conflitto oggi.
+- **Verifiche**: `npm test` 474 verdi (+2 in `frasi.test.mjs`: tocco, carta della mano; +1 controllo su chi dà le
+  carte). `hub-partita.mjs B-3 B-4`: Briscola con un tocco (la carta va sul tavolo entro 1,5 s) e con due tocchi (il
+  primo alza e non gioca), Scopa con una carta da più prese (il clic mostra le scelte e non gioca), Tressette con
+  carte ferme (classi giuste su tutte le carte, il tocco non manda mosse per 1 s, il momento cambia, la carta si alza
+  e si riabbassa): 13 controlli verdi. Schermata guardata: `partita-tressette-ferma.png`.
+- **Non verificato**: `view.vincolo` vero (arriva con C8 di PL-C: oggi si vede sempre la riserva); il tocco unico su
+  un telefono vero (DA VERIFICARE SU IPHONE).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel

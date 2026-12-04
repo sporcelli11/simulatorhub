@@ -6,6 +6,7 @@
 // valida di quella carta (prendere una carta, rubare un mazzetto, lasciarla in tavola).
 // sel: la carta scelta sul telefono (stringa, es. 'C7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche } from '../../apps/hub/src/frasi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -84,39 +85,39 @@ export default {
 
   hand(st, sel){
     const v = st.view;
-    const legal = (st.legal || []).filter((a) => a.type === 'gioca');
-    const can = new Set(legal.map((a) => a.card));
-    const cards = (v.hand || []).map((c) => cardHTML(c, { tag: 'button', extra: `${can.has(c) ? 'gioca' : 'ferma'} ${sel === c ? 'scelta' : ''}`, attrs: `type="button" data-play="${c}" ${can.has(c) ? '' : 'aria-disabled="true"'}` })).join('');
-    const moves = sel ? movesOf(st, sel) : [];
-    const must = can.size > 0 && can.size < (v.hand || []).length;
-    let hint, choice = '';
-    if (!can.size) hint = v.turn != null ? `Tocca a ${esc(nameOf(st, v.turn))}` : 'Un attimo…';
-    else if (!moves.length) hint = must ? 'Tocca a te: hai una carta uguale a una in tavola, devi prendere' : 'Tocca a te: scegli una carta';
+    const hand = v.hand || [];
+    const cards = hand.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, sel, movesOf(st, c)) })).join('');
+    const turno = turnoCarta(st);
+    const can = new Set((st.legal || []).filter((a) => a.type === 'gioca').map((a) => a.card));
+    const moves = turno && sel && hand.includes(sel) ? movesOf(st, sel) : null;
+    const must = can.size > 0 && can.size < hand.length;
+    let frase, choice = '';
+    if (!turno) frase = v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
+    else if (!moves) frase = must ? 'Tocca a te <small>Hai una carta uguale a una in tavola: devi prendere</small>' : tuoTurno();
+    else if (!moves.length) frase = perche(st);
     else {
       const opts = moves.map((m) => choiceOf(st, m));
       if (moves.length === 1){
-        hint = opts[0].kind === 'lascia' ? 'Questa carta non prende niente' : opts[0].kind === 'ruba' ? 'Tocca di nuovo la carta per rubare il mazzetto' : 'Tocca di nuovo la carta per prendere';
-      } else hint = 'Scegli che cosa fare con questa carta';
+        frase = opts[0].kind === 'lascia' ? 'Questa carta non prende niente' : opts[0].kind === 'ruba' ? 'Tocca di nuovo la carta per rubare il mazzetto' : 'Tocca di nuovo la carta per prendere';
+      } else frase = 'Scegli che cosa fare con questa carta';
       choice = `<div class="rm-scegli" role="group" aria-label="Che cosa fare">${opts.map((o, i) => `<button class="rm-scelta-btn rm-${o.kind}" type="button" data-play="${sel}#${i}" aria-label="${o.aria}"><span class="rm-scelta-testo">${o.label}</span>${o.cards.map(face).join('')}</button>`).join('')}</div>`;
     }
-    return `<p class="mano-avviso ${can.size ? 'tocca' : ''}" role="status">${hint}</p>${choice}<div class="mano rm-mano n${(v.hand || []).length}">${cards}</div>`;
+    return `${momento(frase, { turno })}${choice}<div class="mano rm-mano n${hand.length}">${cards}</div>`;
   },
 
   /**
-   * Tocco su una carta della mano (key = carta) o su una scelta proposta (key = carta#indice).
-   * Il primo tocco sceglie la carta; con una sola mossa possibile il secondo tocco la gioca; con più mosse si gioca
-   * toccando una delle scelte proposte. Restituisce { sel } oppure { action, sel }.
+   * Tocco su una carta della mano (key = carta) o su una scelta proposta (key = carta#indice), §6.3: con una sola
+   * mossa possibile «Un tocco» gioca subito («Due tocchi»: il primo alza, il secondo gioca); con più mosse la carta
+   * si alza e si gioca toccando una delle scelte. Una carta ferma si alza e il momento dice perché.
    */
   tap(st, key, sel){
     const [card, idx] = String(key).split('#');
     const moves = movesOf(st, card);
-    if (!moves.length) return { sel: null };
     if (idx != null){
       const action = sel === card ? moves[Number(idx)] : null;
-      return action ? { action, sel: null } : { sel: card };
+      return action ? { action, sel: null } : { sel: moves.length ? card : null };
     }
-    if (sel === card && moves.length === 1) return { action: moves[0], sel: null };
-    return { sel: card };
+    return toccoCarta(st, card, sel, { mosse: moves });
   },
 
   result(st){

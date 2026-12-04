@@ -8,6 +8,7 @@
 // Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
 // Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
 
@@ -136,33 +137,32 @@ export default {
 
   hand(st, sel){
     const v = st.view;
-    if (v.phase === 'smazzata'){
-      return `<div class="ts-mano"><p class="mano-avviso tocca" role="status">Smazzata finita: guarda i punti, poi si ridanno le carte</p>
-        <div class="ts-azioni"><button class="btn" type="button" data-act="avanti">Dai le carte</button></div></div>`;
-    }
+    if (v.phase === 'smazzata') return `<div class="ts-mano">${fineMano(st)}</div>`;
     const legal = st.legal || [];
     const can = new Set(legal.filter((a) => a.type === 'gioca').map((a) => a.card));
-    const myTurn = can.size > 0;
+    const myTurn = turnoCarta(st);
     const hand = sortHand(v.hand || []);
     const drawn = (v.draws || []).find((d) => d.seat === v.seat)?.card;
     const cards = hand.map((c, i) => {
-      const cls = [can.has(c) ? 'gioca' : 'ferma', myTurn && !can.has(c) ? 'ts-spenta' : '', sel === c ? 'scelta' : '',
-        c === drawn ? 'ts-nuova' : '', i && suitOf(hand[i - 1]) !== suitOf(c) ? 'ts-stacco' : ''].join(' ');
-      return cardHTML(c, { tag: 'button', extra: cls, attrs: `type="button" data-play="${c}" ${can.has(c) ? '' : 'aria-disabled="true"'}` });
+      const { extra, attrs } = cartaMano(st, c, sel, playsOf(st, c));
+      const cls = [extra, myTurn && !can.has(c) ? 'ts-spenta' : '', c === drawn ? 'ts-nuova' : '', i && suitOf(hand[i - 1]) !== suitOf(c) ? 'ts-stacco' : ''].filter(Boolean).join(' ');
+      return cardHTML(c, { tag: 'button', extra: cls, attrs });
     }).join('');
 
     const lead = v.trick[0]?.card;
-    const sigs = sel ? playsOf(st, sel).filter((a) => a.segnale) : [];
+    const picked = myTurn && sel && hand.includes(sel) ? playsOf(st, sel) : null;
+    const sigs = picked ? picked.filter((a) => a.segnale) : [];
     let hint;
-    if (!myTurn) hint = v.turn != null ? `Tocca a ${esc(nameOf(st, v.turn))}` : 'Un attimo…';
-    else if (sel && sigs.length) hint = 'Tocca di nuovo la carta, o scegli un segnale';
-    else if (sel) hint = 'Tocca di nuovo la carta per giocarla';
-    else if (lead && can.size < hand.length) hint = `Devi rispondere a ${IT_SUIT_NAMES[suitOf(lead)]}`;
-    else if (lead && !hand.some((c) => suitOf(c) === suitOf(lead))) hint = `Non hai ${IT_SUIT_NAMES[suitOf(lead)]}: gioca la carta che vuoi`;
-    else hint = lead ? 'Tocca a te: scegli una carta' : 'Tocca a te: esci con una carta';
+    if (!myTurn) hint = v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
+    else if (picked && !picked.length) hint = perche(st);
+    else if (picked && sigs.length) hint = conferma() === 'due' ? 'Tocca di nuovo la carta, o scegli un segnale' : 'Scegli un segnale, o gioca e basta';
+    else if (picked) hint = 'Tocca di nuovo la carta per giocarla';
+    else if (lead && can.size < hand.length) hint = `Tocca a te <small>Devi rispondere a ${IT_SUIT_NAMES[suitOf(lead)]}</small>`;
+    else if (lead && !hand.some((c) => suitOf(c) === suitOf(lead))) hint = `Tocca a te <small>Non hai ${IT_SUIT_NAMES[suitOf(lead)]}: gioca la carta che vuoi</small>`;
+    else hint = tuoTurno(lead ? undefined : 'esci con una carta');
 
     const accs = legal.filter((a) => a.type === 'accusa');
-    if (accs.length && !sel) hint = 'Tocca a te: prima accusa, poi gioca';
+    if (accs.length && !sel) hint = 'Tocca a te <small>Prima accusa, poi gioca</small>';
     const accHTML = accs.length ? `<div class="ts-azioni" role="group" aria-label="Accuse">${accs.map((a) => {
       const c = parseCombo(a.combo);
       return `<button class="ts-pulsante ts-accusa-btn" type="button" data-act="accusa:${esc(a.combo)}">Accusa: ${esc(accusaText(c))} <b>+${c.points}</b></button>`;
@@ -172,24 +172,24 @@ export default {
     const sigHTML = sigs.length ? `<div class="ts-azioni" role="group" aria-label="Segnali al compagno">
         <button class="ts-pulsante ts-chiaro" type="button" data-play="${sel}">Gioca e basta</button>
         ${sigs.map((a) => `<button class="ts-pulsante" type="button" data-play="${sel}#${a.segnale}">${SIGNALS[a.segnale][0]}<small>${SIGNALS[a.segnale][1]}</small></button>`).join('')}</div>` : '';
-    return `<div class="ts-mano ${accHTML || sigHTML || pending ? 'ts-con-azioni' : ''}"><p class="mano-avviso ${myTurn ? 'tocca' : ''}" role="status">${hint}</p>${accHTML}${pending}${sigHTML}
+    return `<div class="ts-mano ${accHTML || sigHTML || pending ? 'ts-con-azioni' : ''}">${momento(hint, { turno: myTurn })}${accHTML}${pending}${sigHTML}
       <div class="mano ts-carte n${hand.length}">${cards}</div></div>`;
   },
 
   /**
-   * Tocco su una carta (key = carta) o su un segnale (key = carta#segnale). Il primo tocco sceglie la carta, il
-   * secondo la gioca senza segnale; il segnale si gioca solo sulla carta già scelta. Restituisce { sel } o { action, sel }.
+   * Tocco su una carta (key = carta) o su un segnale (key = carta#segnale), §6.3. Senza segnali possibili «Un tocco»
+   * gioca subito («Due tocchi»: il primo alza, il secondo gioca). Con i segnali la carta si alza: si gioca con un
+   * segnale o con «Gioca e basta» (o con un secondo tocco). Una carta ferma si alza e il momento dice perché.
    */
   tap(st, key, sel){
     const [card, sig] = String(key).split('#');
     const moves = playsOf(st, card);
-    if (!moves.length) return { sel: null };
     if (sig){
+      if (!moves.length) return { sel: null };
       const action = sel === card ? moves.find((a) => a.segnale === sig) : null;
       return action ? { action, sel: null } : { sel: card };
     }
-    if (sel === card) return { action: moves.find((a) => !a.segnale), sel: null };
-    return { sel: card };
+    return toccoCarta(st, card, sel, { mosse: moves, secondo: moves.find((a) => !a.segnale) });
   },
 
   /** Pulsanti che non sono carte: «avanti» (smazzata successiva) e «accusa:<id>». */
