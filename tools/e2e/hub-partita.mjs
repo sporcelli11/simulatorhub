@@ -188,9 +188,14 @@ async function misuraTelefono(p, crit, label){
     check('B-6', `${label}: nessun pulsante spento visibile`, !bar.dis.length, bar.dis.join(' | '));
   }
   check(crit, `${label}: niente trabocco orizzontale`, m.scrollW <= m.vw, `${m.scrollW} su ${m.vw}`);
-  // le carte della mano non escono dai lati (una fila troppo larga viene tagliata dal cassetto, senza barra)
-  const fuori = await p.evaluate(() => [...document.querySelectorAll('.tel-mano .carta')].filter((el) => el.getClientRects().length)
-    .map((el) => el.getBoundingClientRect()).filter((r) => r.left < -.5 || r.right > innerWidth + .5).map((r) => `${Math.round(r.left)}…${Math.round(r.right)}`));
+  // le carte della mano non escono dai lati (una fila troppo larga viene tagliata dal cassetto, senza barra). Fanno
+  // eccezione le mani lunghe che scorrono di lato (10 §2: Burraco e Scala 40, due file al massimo): una carta oltre il
+  // bordo dentro una parte che scorre in orizzontale, ed è tutta nello schermo, si raggiunge con il dito
+  const fuori = await p.evaluate(() => {
+    const scorre = (el) => { for (let e = el.parentElement; e && !e.classList.contains('tel-mano'); e = e.parentElement){ if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1){ const b = e.getBoundingClientRect(); return b.left >= -.5 && b.right <= innerWidth + .5; } } return false; };
+    return [...document.querySelectorAll('.tel-mano .carta')].filter((el) => el.getClientRects().length && !scorre(el))
+      .map((el) => el.getBoundingClientRect()).filter((r) => r.left < -.5 || r.right > innerWidth + .5).map((r) => `${Math.round(r.left)}…${Math.round(r.right)}`);
+  });
   check(crit, `${label}: carte della mano dentro lo schermo`, !fuori.length, fuori.slice(0, 4).join(', '));
   if (want('B9')){
     // 05 P0-7 e P0-8: contrasti dei testi, testi del telefono ≥ 13 px, nessun testo sovrapposto. Le sovrapposizioni si
@@ -372,19 +377,28 @@ async function provaBurraco(){
         const rows = new Map();
         for (const c of cards){ const q = c.getBoundingClientRect(); const k = Math.round(q.top); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(q); }
         const bad = [];
+        // 10 §2: oltre due file la mano scorre di lato (.mano-scorre, overflow-x): una carta oltre il bordo destro si
+        // raggiunge scorrendo, ma lo scorrimento parte dalla prima carta di ogni fila, che sta nello schermo
+        const lato = document.querySelector('.tel-mano .mano-scorre');
+        const lb = lato.getBoundingClientRect();
+        const scorreDiLato = /auto|scroll/.test(getComputedStyle(lato).overflowX) && lato.scrollWidth > lato.clientWidth + 1 && lato.scrollLeft === 0
+          && lb.left >= -.5 && lb.right <= innerWidth + .5;
         for (const row of rows.values()){
           row.sort((a, b) => a.left - b.left);
           row.forEach((q, j) => {
             const visible = j < row.length - 1 ? row[j + 1].left - q.left : q.width;
             if (visible < 28) bad.push(`visibile ${Math.round(visible)}`);
-            if (q.left < -0.5 || q.right > innerWidth + .5) bad.push(`fuori in orizzontale ${Math.round(q.left)}…${Math.round(q.right)}`);
+            const fuori = q.left < -0.5 || q.right > innerWidth + .5;
+            const raggiungibile = scorreDiLato && j > 0 && q.left >= lb.left - .5;
+            if (fuori && !raggiungibile) bad.push(`fuori in orizzontale ${Math.round(q.left)}…${Math.round(q.right)}`);
             if (q.top < box.top - q.height || q.bottom > innerHeight + q.height) bad.push('fuori in verticale');
           });
+          if (row[0].left < lb.left - .5) bad.push(`prima carta della fila tagliata ${Math.round(row[0].left)}`);
         }
         const scroller = document.querySelector('.tel-mano');
-        return { n: cards.length, rows: rows.size, bad, scrollW: document.documentElement.scrollWidth, vw: innerWidth, scorre: scroller.scrollHeight > scroller.clientHeight };
+        return { n: cards.length, rows: rows.size, bad, scrollW: document.documentElement.scrollWidth, vw: innerWidth, scorre: scroller.scrollHeight > scroller.clientHeight, diLato: scorreDiLato };
       });
-      check('B-2', `${label}: ${r.n} carte in ${r.rows} file, ognuna con almeno 28 px visibili e nello schermo`, r.n >= 14 && !r.bad.length, r.bad.slice(0, 5).join(', ') || `${r.n} carte`);
+      check('B-2', `${label}: ${r.n} carte in ${r.rows} file, ognuna con almeno 28 px visibili e nello schermo (o raggiungibile scorrendo la mano di lato)`, r.n >= 14 && !r.bad.length, r.bad.slice(0, 5).join(', ') || `${r.n} carte${r.diLato ? ', la mano scorre di lato' : ''}`);
       // 10 §2: le mani lunghe stanno in due file al massimo e scorrono di lato (le carte hanno touch-action: pan-x)
       check('B-2', `${label}: la mano in due file al massimo`, r.rows <= 2, `${r.rows} file`);
       check('B-2', `${label}: nessuna barra orizzontale`, r.scrollW === r.vw, `${r.scrollW} su ${r.vw}`);
