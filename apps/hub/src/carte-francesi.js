@@ -74,7 +74,7 @@ function faccia(s, r){
   return PIPS[r].map(([x, y, giu]) => pip(s, x, y, 19, giu)).join('');
 }
 
-// jolly: un giullare con il berretto a due punte e i sonagli; il primo colorato, il secondo in nero
+// jolly: un giullare con il berretto a punte e tre sonagli; il primo colorato, il secondo in nero
 const jollyLettere = (c) => `<g ${FONT} font-size="9.6" fill="${c}">${[...'JOLLY'].map((l, i) => `<text x="10" y="${15 + i * 9.6}">${l}</text>`).join('')}</g>`;
 function jolly(c1, c2){
   const lettere = jollyLettere(c1);
