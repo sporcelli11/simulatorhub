@@ -14,18 +14,36 @@ AUTH_URL=http://localhost:8787
 # Segreto per firmare cookie e token: almeno 32 caratteri casuali. Generalo con:  openssl rand -base64 48
 AUTH_SECRET=
 
-# Email: «registro» = le email non partono, finiscono nel registro (solo sviluppo e prove)
+# Modi di entrare accesi, separati da virgole: password (email + nome utente + password), codice (6 cifre via email),
+# google, apple. Predefinito: password,codice. Google e Apple chiedono le loro credenziali (sotto).
+ACCESSI=password,codice
+
+# Email: «registro» = le email non partono, finiscono nel registro (solo sviluppo e prove; il codice si legge nel
+# terminale di wrangler dev). «cloudflare» = Cloudflare Email Service (binding EMAIL, Workers Paid, dominio verificato).
 EMAIL_PROVIDER=registro
+# Mittente: «Nome <indirizzo@dominio>», con il dominio verificato per l'invio (obbligatorio in staging e produzione)
 # EMAIL_FROM=Tavolata <noreply@tuo-dominio.example>
+
+# Turnstile (verifica che dall'altra parte ci sia una persona) su registrazione e richiesta dei codici: acceso | spento.
+# Spento di base in sviluppo, acceso di base in staging e produzione (in produzione non si spegne).
+# In sviluppo le chiavi di prova ufficiali di Cloudflare (passano sempre; il gettone di prova è XXXX.DUMMY.TOKEN.XXXX):
+# TURNSTILE=acceso
+# TURNSTILE_SITE_KEY=1x00000000000000000000AA
+# TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# Password compromesse (Have I Been Pwned, esce solo l'inizio dell'impronta SHA-1): acceso (predefinito) | spento.
+# Si spegne solo per lavorare senza rete; in produzione non si spegne.
+# HIBP=acceso
 
 # Postgres locale per Hyperdrive in `wrangler dev --env sviluppo` (vedi tools/db/pg-locale.sh)
 CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://tavolata_app_login:sviluppo@127.0.0.1:54329/tavolata
 
-# Accesso con Google (facoltativo: tutti e due o nessuno). Google Cloud › API e servizi › Credenziali › ID client OAuth
+# Accesso con Google (servono tutti e due, più «google» in ACCESSI). Google Cloud › API e servizi › Credenziali › ID client OAuth
 # GOOGLE_CLIENT_ID=
 # GOOGLE_CLIENT_SECRET=
 
-# Accedi con Apple (facoltativo: tutti e due o nessuno). Services ID e client secret (JWT firmato con la chiave .p8)
+# Accedi con Apple (facoltativo: tutti e due o nessuno). Services ID e client secret (JWT firmato con la chiave .p8,
+# scade dopo al più 6 mesi: va rifatto prima, vedi docs/piattaforma/06-ambienti-e-rilascio.md)
 # APPLE_CLIENT_ID=
 # APPLE_CLIENT_SECRET=
 # APPLE_APP_BUNDLE_ID=

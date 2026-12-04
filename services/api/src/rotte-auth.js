@@ -1,0 +1,146 @@
+// Rotte di Better Auth sotto /api/auth/: SOLO quelle elencate qui (tutte le altre di Better Auth rispondono 404).
+// Ogni rotta passa prima dal router (limiti per IP, Origin, tipo e dimensione del corpo, sessione e permesso) e poi
+// dai controlli di questa tabella:
+//   modo       · il modo di entrare deve essere acceso (ACCESSI), altrimenti 404
+//   turnstile  · registrazione e richieste di codici: verifica lato server del gettone del widget
+//   prima/dopo · contatori per account (blocco dopo troppe password sbagliate, codici per email all'ora),
+//                password compromesse (Have I Been Pwned), consensi della registrazione, eventi di sicurezza
+// Il corpo che arriva a Better Auth è quello del client senza i nostri campi (turnstile, consensi).
+// Contratto per l'interfaccia: docs/piattaforma/08-api.md.
+import { z } from 'zod';
+import { PUBBLICO } from './permessi.js';
+import { errore, tipoDi } from './http.js';
+import { schemaConsensi } from './consensi.js';
+import { verificaTurnstile } from './turnstile.js';
+import { volteCompromessa } from './password.js';
+import { chiaveConto, bloccato, segnaErrore, azzera, contaUso } from './blocco-accessi.js';
+
+const BASE = '/api/auth';
+const PROVIDER = z.enum(['google', 'apple']);
+const testoCorto = (max) => z.string().max(max);
+
+const schemaRegistrazione = z.looseObject({
+  email: testoCorto(254), password: testoCorto(256), username: z.string().min(3).max(20),
+  name: testoCorto(64).optional(), consensi: schemaConsensi, turnstile: testoCorto(2048).optional(),
+});
+const schemaEntraEmail = z.looseObject({ email: testoCorto(254), password: testoCorto(256) });
+const schemaEntraNome = z.looseObject({ username: testoCorto(40), password: testoCorto(256) });
+const schemaCodice = z.looseObject({ email: testoCorto(254), type: z.enum(['sign-in', 'email-verification', 'forget-password']), turnstile: testoCorto(2048).optional() });
+const schemaEmailTurnstile = z.looseObject({ email: testoCorto(254), turnstile: testoCorto(2048).optional() });
+const schemaSocial = z.looseObject({ provider: PROVIDER });
+const schemaNuovaPassword = z.looseObject({ newPassword: testoCorto(256) });
+const schemaReimposta = z.looseObject({ email: testoCorto(254), password: testoCorto(256) });
+
+const modoAcceso = (config, modo) => config.auth.accessi.includes(modo);
+
+/** Passa la richiesta a Better Auth (stesso indirizzo, stesse intestazioni) con il corpo ripulito. */
+async function inoltra(c){
+  const h = new Headers(c.request.headers);
+  h.delete('content-length');
+  let body;
+  if (c.metodo !== 'GET'){
+    if (!c.testo || tipoDi(c.request) === 'application/json'){
+      const { turnstile: _t, consensi: _c, ...resto } = c.corpo || {};
+      body = JSON.stringify(resto);
+      h.set('content-type', 'application/json');
+    } else body = c.testo;                                    // modulo (ritorno di Apple in form_post)
+  }
+  return c.servizi.auth.handler(new Request(c.request.url, { method: c.metodo, headers: h, body }));
+}
+
+/**
+ * @param {string} metodo @param {string} sotto percorso sotto /api/auth
+ * @param {{ permesso?: string, limite?: 'api'|'sensibile', modo?: string|((c: object) => string|null), corpo?: object,
+ *           turnstile?: boolean, prima?: (c: object) => Promise<any>, dopo?: (c: object, r: Response, x: any) => Promise<void>,
+ *           tipi?: string[], origini?: string[] }} [o]
+ */
+function rotta(metodo, sotto, o = {}){
+  return {
+    metodo, percorso: BASE + sotto, permesso: o.permesso || PUBBLICO, limite: o.limite || 'sensibile', account: true,
+    corpo: o.corpo, tipi: o.tipi, origini: o.origini,
+    async gestore(c){
+      const modo = typeof o.modo === 'function' ? o.modo(c) : o.modo;
+      if (modo && !modoAcceso(c.config, modo)) throw errore('non-trovato');
+      if (o.turnstile){
+        const v = await verificaTurnstile(c.config, c.corpo.turnstile, { fetch: c.servizi.fetch, log: c.log });
+        if (!v.ok){ c.log.avviso('turnstile-rifiutato', { rotta: sotto, motivo: v.motivo }); throw errore('verifica-umana'); }
+      }
+      const x = o.prima ? await o.prima(c) : undefined;
+      const r = await inoltra(c);
+      if (o.dopo) await o.dopo(c, r, x);
+      return r;
+    },
+  };
+}
+
+// ── controlli prima e dopo ─────────────────────────────────────────────────────────────────────────────────────
+
+/** Password già uscita in violazioni note (k-anonimità: esce solo l'inizio dello SHA-1). Se il servizio non
+ * risponde si va avanti (lo si scrive nel registro): non deve impedire di registrarsi. */
+const controllaPassword = (campo) => async (c) => {
+  if (!c.config.passwordCompromesse) return;
+  let volte = 0;
+  try { volte = await volteCompromessa(c.corpo[campo], { fetch: c.servizi.fetch }); }
+  catch (e){ c.log.avviso('pwned-passwords-non-raggiungibile', { nome: e?.name }); }
+  if (volte > 0) throw errore('dati-non-validi', { campi: [{ campo, messaggio: 'compromessa' }] },
+    'Questa password compare in violazioni di altri siti: scegline un’altra.');
+};
+
+/** Account bloccato dopo troppe password sbagliate (vale anche per email inesistenti: non si capisce chi c'è). */
+const controllaBlocco = (campo) => async (c) => {
+  const chiave = await chiaveConto('accesso', c.corpo[campo], c.config.auth.segreto);
+  if (await bloccato(c.servizi.db, chiave)){ c.servizi.evento('accesso_bloccato'); throw errore('bloccato'); }
+  return chiave;
+};
+async function contaEsito(c, r, chiave){
+  if (r.status === 401){ if (await segnaErrore(c.servizi.db, chiave)) c.servizi.evento('blocco_account'); }
+  else if (r.ok) await azzera(c.servizi.db, chiave);
+}
+
+/** Al più 5 codici all'ora per la stessa email. */
+async function limiteCodici(c){
+  const chiave = await chiaveConto('codici', c.corpo.email, c.config.auth.segreto);
+  if (!(await contaUso(c.servizi.db, chiave))){ c.log.avviso('codici-troppi'); throw errore('troppe-richieste', { riprovaTra: 3600 }); }
+}
+
+const evento = (kind) => async (c, r) => {
+  if (!r.ok) return;
+  const s = await c.servizi.sessione().catch(() => null);
+  c.servizi.evento(kind, s?.utente?.id ?? null);
+};
+
+async function registrazione(c){
+  await controllaPassword('password')(c);
+  c.corpo.name ??= '';                                    // il nome non serve per registrarsi (Better Auth lo vuole)
+  c.servizi.stato.consensi = true;                        // l'hook che crea l'utente scrive consensi e profilo
+}
+
+export const ROTTE_AUTH = Object.freeze([
+  rotta('GET', '/get-session', { limite: 'api' }),
+  rotta('POST', '/sign-out', { limite: 'api' }),
+  // email + nome utente + password (l'email si conferma con il codice di 6 cifre)
+  rotta('POST', '/sign-up/email', { modo: 'password', corpo: schemaRegistrazione, turnstile: true, prima: registrazione }),
+  rotta('POST', '/sign-in/email', { modo: 'password', corpo: schemaEntraEmail, prima: controllaBlocco('email'), dopo: contaEsito }),
+  rotta('POST', '/sign-in/username', { modo: 'password', corpo: schemaEntraNome, prima: controllaBlocco('username'), dopo: contaEsito }),
+  rotta('POST', '/is-username-available', { modo: 'password', corpo: z.looseObject({ username: testoCorto(40) }) }),
+  rotta('POST', '/change-password', { modo: 'password', permesso: 'io:modifica', corpo: schemaNuovaPassword, prima: controllaPassword('newPassword'), dopo: evento('password_cambiata') }),
+  // codici di 6 cifre via email: entrare senza password, confermare l'email, scegliere una nuova password
+  rotta('POST', '/email-otp/send-verification-otp', { corpo: schemaCodice, turnstile: true, prima: limiteCodici,
+    modo: (c) => (c.corpo.type === 'sign-in' ? 'codice' : c.corpo.type === 'forget-password' ? 'password' : null) }),
+  rotta('POST', '/email-otp/verify-email'),
+  rotta('POST', '/sign-in/email-otp', { modo: 'codice' }),
+  rotta('POST', '/email-otp/request-password-reset', { modo: 'password', corpo: schemaEmailTurnstile, turnstile: true, prima: limiteCodici }),
+  rotta('POST', '/email-otp/reset-password', { modo: 'password', corpo: schemaReimposta, prima: controllaPassword('password'), dopo: async (c, r) => { if (r.ok) c.servizi.evento('password_reimpostata'); } }),
+  // Google e Apple
+  rotta('POST', '/sign-in/social', { modo: (c) => c.corpo.provider, corpo: schemaSocial }),
+  rotta('GET', '/callback/:id', { modo: (c) => (PROVIDER.safeParse(c.params.id).success ? c.params.id : 'nessuno') }),
+  // Apple torna con un modulo in POST da appleid.apple.com (form_post); Better Auth lo rigira in GET
+  rotta('POST', '/callback/:id', { modo: (c) => (c.params.id === 'apple' ? 'apple' : 'nessuno'), tipi: ['application/x-www-form-urlencoded'], origini: ['https://appleid.apple.com'] }),
+  // dal profilo: collegare un altro modo di entrare, vedere e chiudere le sessioni
+  rotta('POST', '/link-social', { modo: (c) => c.corpo.provider, corpo: schemaSocial, permesso: 'io:modifica', dopo: evento('collegamento_avviato') }),
+  rotta('GET', '/list-accounts', { permesso: 'io:leggi', limite: 'api' }),
+  rotta('POST', '/unlink-account', { permesso: 'io:modifica', dopo: evento('collegamento_tolto') }),
+  rotta('GET', '/list-sessions', { permesso: 'io:leggi', limite: 'api' }),
+  rotta('POST', '/revoke-session', { permesso: 'io:modifica' }),
+  rotta('POST', '/revoke-other-sessions', { permesso: 'io:modifica' }),
+]);

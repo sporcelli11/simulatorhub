@@ -11,7 +11,12 @@
 // Elenco completo delle variabili, di chi le imposta e dove: docs/piattaforma/06-ambienti-e-rilascio.md §3.
 
 export const AMBIENTI = Object.freeze(['sviluppo', 'prova', 'staging', 'produzione']);
-export const FORNITORI_EMAIL = Object.freeze(['registro']);          // gli altri arrivano con la scelta del fornitore
+export const FORNITORI_EMAIL = Object.freeze(['registro', 'cloudflare']);
+/** Modi di entrare, accesi uno per uno con ACCESSI (decisione G10: Google, email con codice o password, Apple). */
+export const METODI_ACCESSO = Object.freeze(['password', 'codice', 'google', 'apple']);
+/** Chiavi di prova ufficiali di Turnstile (passano sempre): solo sviluppo e prove. */
+export const TURNSTILE_PROVA = Object.freeze({ sito: '1x00000000000000000000AA', segreto: '1x0000000000000000000000000000000AA' });
+const CHIAVE_DI_PROVA = /^[123]x0{10,}[A-F]{2}$/;
 const LOCALI = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SEGRETO_MIN = 32;
 
@@ -75,7 +80,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
   const limiti = { sensibile: env.RL_SENSIBILE || null, api: env.RL_API || null };
   const limitiVeri = !!(limiti.sensibile?.limit && limiti.api?.limit);
 
-  let auth = null, db = null, email = null;
+  let auth = null, db = null, email = null, turnstile = Object.freeze({ attivo: false }), passwordCompromesse = false;
   if (accesi){
     // indirizzo pubblico del sito: base dei collegamenti nelle email e dei ritorni di Google e Apple
     const base = url(testo(env.AUTH_URL));
@@ -86,20 +91,42 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
 
     if (!segretoBuono(testo(env.AUTH_SECRET))) problemi.push(`AUTH_SECRET manca o è debole (almeno ${SEGRETO_MIN} caratteri casuali: openssl rand -base64 48)`);
 
+    // modi di entrare: ognuno si accende da sé; Google e Apple chiedono le loro credenziali
+    const accessi = [...new Set((testo(env.ACCESSI) || 'password,codice').split(',').map((x) => x.trim()).filter(Boolean))];
+    for (const m of accessi) if (!METODI_ACCESSO.includes(m)) problemi.push(`ACCESSI: «${m}» non è un modo di entrare (${METODI_ACCESSO.join(', ')})`);
     const google = coppia(env, 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', problemi);
     const apple = coppia(env, 'APPLE_CLIENT_ID', 'APPLE_CLIENT_SECRET', problemi);
-    const provaOAuth = testo(env.OAUTH_FINTO_URL);
-    if (provaOAuth && pubblico) problemi.push('OAUTH_FINTO_URL (provider finto delle prove) non è ammesso in staging e produzione');
+    if (accessi.includes('google') && !google) problemi.push('ACCESSI comprende google: servono GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET');
+    if (accessi.includes('apple') && !apple) problemi.push('ACCESSI comprende apple: servono APPLE_CLIENT_ID e APPLE_CLIENT_SECRET');
 
     auth = Object.freeze({
       url: base ? base.origin : null,
       segreto: testo(env.AUTH_SECRET),
-      google: google && Object.freeze({ clientId: google[0], clientSecret: google[1] }),
-      apple: apple && Object.freeze({ clientId: apple[0], clientSecret: apple[1], bundleId: testo(env.APPLE_APP_BUNDLE_ID) || null }),
-      oauthFinto: provaOAuth ? Object.freeze({ url: provaOAuth }) : null,
+      accessi: Object.freeze(accessi.filter((m) => METODI_ACCESSO.includes(m))),
+      google: accessi.includes('google') && google ? Object.freeze({ clientId: google[0], clientSecret: google[1] }) : null,
+      apple: accessi.includes('apple') && apple ? Object.freeze({ clientId: apple[0], clientSecret: apple[1], bundleId: testo(env.APPLE_APP_BUNDLE_ID) || null }) : null,
     });
 
-    // database: Hyperdrive nel Worker, stringa di connessione in Node
+    // Turnstile (verifica che dall'altra parte ci sia una persona) su registrazione e richiesta dei codici
+    const ts = testo(env.TURNSTILE) || (pubblico ? 'acceso' : 'spento');
+    if (!['acceso', 'spento'].includes(ts)) problemi.push(`TURNSTILE deve essere «acceso» o «spento» (non «${ts}»)`);
+    if (ts === 'spento' && ambiente === 'produzione') problemi.push('TURNSTILE non si spegne in produzione');
+    if (ts === 'acceso'){
+      const sito = testo(env.TURNSTILE_SITE_KEY), seg = testo(env.TURNSTILE_SECRET_KEY);
+      if (!sito || !seg) problemi.push('TURNSTILE acceso: servono TURNSTILE_SITE_KEY e TURNSTILE_SECRET_KEY (in sviluppo le chiavi di prova ufficiali)');
+      else if (ambiente === 'produzione' && (CHIAVE_DI_PROVA.test(sito) || CHIAVE_DI_PROVA.test(seg))) problemi.push('TURNSTILE: le chiavi di prova non sono ammesse in produzione');
+      turnstile = Object.freeze({ attivo: true, sito, segreto: seg, prova: CHIAVE_DI_PROVA.test(seg) });
+    } else turnstile = Object.freeze({ attivo: false });
+
+    // password compromesse (Have I Been Pwned, k-anonimità): si spegne solo fuori dalla produzione (prove senza rete)
+    const hibp = testo(env.HIBP) || 'acceso';
+    if (!['acceso', 'spento'].includes(hibp)) problemi.push(`HIBP deve essere «acceso» o «spento» (non «${hibp}»)`);
+    if (hibp === 'spento' && ambiente === 'produzione') problemi.push('HIBP (controllo delle password compromesse) non si spegne in produzione');
+    passwordCompromesse = hibp === 'acceso';
+
+    // database: Hyperdrive nel Worker, stringa di connessione in Node. Il binding HYPERDRIVE deve essere SENZA cache
+    // (creato con `wrangler hyperdrive create … --caching-disabled`): sessioni, account e statistiche si leggono
+    // sempre fresche. Una cache, se servirà per le classifiche, avrà un binding suo (test/api/hyperdrive.test.mjs).
     if (runtime === 'worker'){
       const cs = env.HYPERDRIVE?.connectionString;
       if (!cs) problemi.push('manca il binding HYPERDRIVE (database) in questo ambiente');
@@ -114,7 +141,10 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     if (!fornitore) problemi.push('EMAIL_PROVIDER manca: senza email non si verificano gli indirizzi');
     else if (!FORNITORI_EMAIL.includes(fornitore)) problemi.push(`EMAIL_PROVIDER «${fornitore}» non è disponibile (per ora: ${FORNITORI_EMAIL.join(', ')})`);
     else if (fornitore === 'registro' && pubblico) problemi.push('EMAIL_PROVIDER=registro (email solo nel registro) non è ammesso in staging e produzione');
-    email = Object.freeze({ fornitore, mittente: testo(env.EMAIL_FROM) || 'Tavolata <noreply@tavolata.invalid>' });
+    else if (fornitore === 'cloudflare' && !(runtime === 'worker' && typeof env.EMAIL?.send === 'function')) problemi.push('EMAIL_PROVIDER=cloudflare: manca il binding EMAIL (send_email) in questo ambiente');
+    const mittente = leggiMittente(testo(env.EMAIL_FROM) || (pubblico ? '' : 'Tavolata <noreply@tavolata.invalid>'));
+    if (!mittente) problemi.push('EMAIL_FROM manca o non è «Nome <indirizzo@dominio>» (il dominio deve essere quello verificato per l\'invio)');
+    email = Object.freeze({ fornitore, mittente });
 
     if (pubblico && runtime === 'worker' && !limitiVeri) problemi.push('mancano i binding RL_SENSIBILE e RL_API (limiti di frequenza) in questo ambiente');
   }
@@ -125,7 +155,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     account: Object.freeze({ attivi: accesi }),
     origini: Object.freeze(origini),
     limiti: Object.freeze({ ...limiti, veri: limitiVeri }),
-    auth, db, email,
+    auth, db, email, turnstile, passwordCompromesse,
   });
 }
 
@@ -141,6 +171,13 @@ export function statoConfig(env, opzioni){
   catch (e){ if (!(e instanceof ConfigError)) throw e; stato = { ok: false, problemi: e.problemi }; }
   if (env && typeof env === 'object') cache.set(env, stato);
   return stato;
+}
+
+/** «Tavolata <noreply@dominio>» o «noreply@dominio» → { nome, email }; null se non è un indirizzo. */
+export function leggiMittente(v){
+  const m = String(v || '').match(/^\s*(?:(.+?)\s*<([^<>\s]+@[^<>\s]+\.[^<>\s]+)>|([^<>\s]+@[^<>\s]+\.[^<>\s]+))\s*$/);
+  if (!m) return null;
+  return Object.freeze({ nome: (m[1] || 'Tavolata').replace(/^"|"$/g, ''), email: (m[2] || m[3]).toLowerCase() });
 }
 
 /** File di variabili KEY=valore (formato di .dev.vars e .env): righe vuote e commenti ignorati. */

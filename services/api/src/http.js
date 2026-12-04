@@ -38,6 +38,7 @@ export const ERRORI = Object.freeze({
   'consensi-mancanti': [403, 'Prima accetta informativa e termini.'],
   'bloccato': [429, 'Troppi tentativi sbagliati: riprova più tardi.'],
   'riverifica': [403, 'Per sicurezza conferma di nuovo chi sei.'],
+  'verifica-umana': [403, 'Verifica non riuscita: riprova.'],
   'errore-interno': [500, 'Qualcosa è andato storto. Riprova.'],
 });
 

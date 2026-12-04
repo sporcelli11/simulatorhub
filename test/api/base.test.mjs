@@ -89,7 +89,9 @@ test('Worker: /api/ va all\'API (JSON e intestazioni), /api/tavoli resta ai tavo
   assert.equal((await stato.json()).account, 'spenti');
   assert.equal(stato.headers.get('x-content-type-options'), 'nosniff');
   const io = await worker.fetch(new Request(`${SITO}/api/io`), env, {});
-  assert.equal(io.status, 404);                       // le rotte degli account arrivano con D4
+  assert.equal(io.status, 503);                       // account spenti: «account non ancora attivi»
+  assert.equal((await io.json()).errore, 'account-spenti');
+  assert.equal((await worker.fetch(new Request(`${SITO}/api/auth/delete-user`, { method: 'POST' }), env, {})).status, 404);   // fuori dall'elenco
   assert.equal((await worker.fetch(new Request(`${SITO}/api/tavoli`, { method: 'POST', headers: { origin: SITO } }), env, {})).status, 201);
   const salute = await worker.fetch(new Request(`${SITO}/health`), env, {});
   assert.equal(await salute.text(), 'ok');

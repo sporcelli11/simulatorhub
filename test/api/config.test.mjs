@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { leggiConfig, statoConfig, ConfigError, segretoBuono, leggiFileVariabili } from '../../services/api/src/config.js';
+import { leggiConfig, statoConfig, ConfigError, segretoBuono, leggiFileVariabili, leggiMittente, TURNSTILE_PROVA } from '../../services/api/src/config.js';
 
 const SEGRETO = 'q7Vb9kLm2Xr4Tz8Wn5Pc3Hd6Jf1Gs0Ya';
 const rl = { limit: async () => ({ success: true }) };
@@ -31,13 +31,12 @@ test('config: account accesi senza database, segreto, indirizzo ed email → tut
   for (const atteso of [/AUTH_URL/, /AUTH_SECRET/, /HYPERDRIVE/, /EMAIL_PROVIDER/, /RL_SENSIBILE/]) assert.ok(p.some((x) => atteso.test(x)), String(atteso));
 });
 
-test('config: in produzione niente email «registro», niente http, niente provider finto; con tutto a posto è valida', () => {
+test('config: in produzione niente email «registro», niente http; con tutto a posto è valida', () => {
   assert.match(problemi({ ...base }).join(), /registro/);
   const ok = { ...base, EMAIL_PROVIDER: 'registro', APP_ENV: 'staging' };
   assert.match(problemi(ok).join(), /registro/);
   assert.match(problemi({ ...base, AUTH_URL: 'http://tavolata.example' }).join(), /https/);
   assert.match(problemi({ ...base, AUTH_URL: 'https://tavolata.example/percorso' }).join(), /origine/);
-  assert.match(problemi({ ...base, OAUTH_FINTO_URL: 'http://127.0.0.1:9' }).join(), /OAUTH_FINTO_URL/);
   const svil = leggiConfig({ ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://localhost:8787', RL_SENSIBILE: undefined, RL_API: undefined });
   assert.equal(svil.account.attivi, true);
   assert.equal(svil.limiti.veri, false);              // in sviluppo i limiti in memoria vanno bene
@@ -57,7 +56,7 @@ test('config: segreti deboli rifiutati; i messaggi non contengono mai il valore'
 test('config: in Node serve DATABASE_URL; Google e Apple solo in coppia', () => {
   const node = { ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://127.0.0.1:8787', HYPERDRIVE: undefined };
   assert.match(problemi(node, { runtime: 'node' }).join(), /DATABASE_URL/);
-  const c = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }, { runtime: 'node' });
+  const c = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,google', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }, { runtime: 'node' });
   assert.deepEqual({ ...c.auth.google }, { clientId: 'g', clientSecret: 's' });
   assert.equal(c.auth.apple, null);
   assert.match(problemi({ ...node, DATABASE_URL: 'mysql://x' }, { runtime: 'node' }).join(), /DATABASE_URL/);
@@ -100,4 +99,41 @@ test('leggiFileVariabili: formato di .dev.vars; l\'esempio nel repository ha sol
   const es = leggiFileVariabili(readFileSync(new URL('../../.dev.vars.example', import.meta.url), 'utf8'));
   assert.equal(es.AUTH_SECRET, '');
   assert.equal(es.APP_ENV, 'sviluppo');
+});
+
+test('config: modi di entrare accesi uno per uno; Google e Apple solo con le credenziali', () => {
+  const svil = { ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://localhost:8787' };
+  assert.deepEqual([...leggiConfig(svil).auth.accessi], ['password', 'codice']);          // predefinito
+  assert.deepEqual([...leggiConfig({ ...svil, ACCESSI: 'codice' }).auth.accessi], ['codice']);
+  assert.match(problemi({ ...svil, ACCESSI: 'password,facebook' }).join(), /facebook/);
+  assert.match(problemi({ ...svil, ACCESSI: 'google' }).join(), /GOOGLE_CLIENT_ID/);
+  assert.match(problemi({ ...svil, ACCESSI: 'apple' }).join(), /APPLE_CLIENT_ID/);
+  const g = leggiConfig({ ...svil, GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' });
+  assert.equal(g.auth.google, null, 'credenziali presenti ma Google non acceso');
+});
+
+test('config: Turnstile acceso di base in staging e produzione, mai spento né con chiavi di prova in produzione', () => {
+  const prod = { ...base, EMAIL_PROVIDER: 'cloudflare', EMAIL: { send: async () => ({}) }, EMAIL_FROM: 'Tavolata <noreply@tavolata.example>' };
+  assert.match(problemi(prod).join(), /TURNSTILE_SITE_KEY/);
+  assert.match(problemi({ ...prod, TURNSTILE: 'spento' }).join(), /non si spegne in produzione/);
+  assert.match(problemi({ ...prod, TURNSTILE_SITE_KEY: TURNSTILE_PROVA.sito, TURNSTILE_SECRET_KEY: TURNSTILE_PROVA.segreto }).join(), /chiavi di prova/);
+  const ok = leggiConfig({ ...prod, TURNSTILE_SITE_KEY: '0x4AAAAAAAvera', TURNSTILE_SECRET_KEY: '0x4AAAAAAAsegretavera' });
+  assert.equal(ok.turnstile.attivo, true);
+  assert.equal(ok.turnstile.prova, false);
+  assert.equal(ok.passwordCompromesse, true);
+  assert.match(problemi({ ...prod, TURNSTILE_SITE_KEY: 'x', TURNSTILE_SECRET_KEY: 'y', HIBP: 'spento' }).join(), /HIBP/);
+  const st = leggiConfig({ ...prod, APP_ENV: 'staging', TURNSTILE_SITE_KEY: TURNSTILE_PROVA.sito, TURNSTILE_SECRET_KEY: TURNSTILE_PROVA.segreto });
+  assert.equal(st.turnstile.prova, true);                    // in staging le chiavi di prova si possono usare
+  const svil = leggiConfig({ ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://localhost:8787' });
+  assert.equal(svil.turnstile.attivo, false);                // in sviluppo spento salvo TURNSTILE=acceso
+});
+
+test('config: email con Cloudflare solo nel Worker con il binding EMAIL; mittente «Nome <indirizzo>» obbligatorio fuori dallo sviluppo', () => {
+  const t = { ...base, TURNSTILE_SITE_KEY: 'x', TURNSTILE_SECRET_KEY: 'y' };
+  assert.match(problemi({ ...t, EMAIL_PROVIDER: 'cloudflare', EMAIL_FROM: 'Tavolata <a@b.example>' }).join(), /binding EMAIL/);
+  assert.match(problemi({ ...t, EMAIL_PROVIDER: 'cloudflare', EMAIL: { send(){} } }).join(), /EMAIL_FROM/);
+  assert.match(problemi({ ...t, EMAIL_PROVIDER: 'brevo' }).join(), /brevo/);
+  assert.deepEqual({ ...leggiMittente('Tavolata <NoReply@Tavolata.example>') }, { nome: 'Tavolata', email: 'noreply@tavolata.example' });
+  assert.deepEqual({ ...leggiMittente('noreply@tavolata.example') }, { nome: 'Tavolata', email: 'noreply@tavolata.example' });
+  assert.equal(leggiMittente('Tavolata'), null);
 });

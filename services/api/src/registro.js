@@ -1,10 +1,16 @@
 // Registro strutturato: una riga JSON per evento (nel Worker la raccolgono i log di Cloudflare, «observability»).
 // Mai dati personali in chiaro: niente email, password, token, cookie, indirizzi IP. I campi con questi nomi vengono
-// oscurati anche se qualcuno li passa per sbaglio.
+// oscurati anche se qualcuno li passa per sbaglio; gli indirizzi email anche dentro i testi.
 const OSCURA = /pass|token|secret|segreto|cookie|email|authorization|^ip$|chiave|key/i;
 
+const INDIRIZZO_EMAIL = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[a-z]{2,}/gi;
+
 function pulisci(v, prof = 0){
-  if (v == null || typeof v !== 'object') return typeof v === 'string' && v.length > 500 ? `${v.slice(0, 500)}…` : v;
+  if (typeof v === 'string'){
+    const t = v.replace(INDIRIZZO_EMAIL, '[email]');                 // anche dentro i messaggi (es. di librerie)
+    return t.length > 500 ? `${t.slice(0, 500)}…` : t;
+  }
+  if (v == null || typeof v !== 'object') return v;
   if (prof > 4) return '[…]';
   if (Array.isArray(v)) return v.slice(0, 20).map((x) => pulisci(x, prof + 1));
   const out = {};

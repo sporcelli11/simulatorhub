@@ -8,7 +8,8 @@ async function stato(c){
   const a = c.config.account.attivi;
   return json({
     account: a ? 'accesi' : 'spenti',
-    accessi: a ? ['email', 'nome-utente', ...(c.config.auth.google ? ['google'] : []), ...(c.config.auth.apple ? ['apple'] : [])] : [],
+    accessi: a ? [...c.config.auth.accessi] : [],
+    turnstile: a && c.config.turnstile.attivo ? { chiaveSito: c.config.turnstile.sito } : null,
     consensi: { versioni: VERSIONI_TESTI, etaMinima: ETA_MINIMA },
   });
 }

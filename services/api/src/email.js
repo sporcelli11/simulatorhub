@@ -1,0 +1,57 @@
+// Email in uscita: un'interfaccia sola, due modi di consegnarle.
+//   registro   · non parte niente: in sviluppo il testo (con il codice) va nel registro del server, nelle prove in
+//                un elenco in memoria (postaInviata). Vietato in staging e produzione (config.js).
+//   cloudflare · Cloudflare Email Service, binding EMAIL («send_email» in wrangler.jsonc). Serve Workers Paid per
+//                scrivere a chiunque (sul piano gratuito solo agli indirizzi verificati) e l'invio è ancora «beta».
+// Un altro fornitore (Brevo, azienda europea) si aggiunge qui con la stessa forma: docs/piattaforma/02-scelte.md.
+//
+// Le email sono solo di servizio (codici di accesso, verifica, nuova password), mai pubblicitarie. Il codice non sta
+// nell'oggetto: le notifiche del telefono si leggono anche a schermo bloccato.
+
+/** Le email «spedite» nel modo registro durante le prove (si svuota a mano). */
+export const postaInviata = [];
+
+const MINUTI_CODICE = 10;
+const TESTI = {
+  'sign-in': { oggetto: 'Tavolata: il codice per entrare', frase: 'Ecco il codice per entrare in Tavolata' },
+  'email-verification': { oggetto: 'Tavolata: conferma la tua email', frase: 'Ecco il codice per confermare la tua email su Tavolata' },
+  'forget-password': { oggetto: 'Tavolata: il codice per la nuova password', frase: 'Ecco il codice per scegliere una nuova password su Tavolata' },
+};
+
+/** Testo dell'email con il codice di 6 cifre (solo testo e un HTML semplicissimo, senza immagini né collegamenti). */
+export function emailCodice(tipo, codice){
+  const t = TESTI[tipo] || TESTI['sign-in'];
+  const testo = `${t.frase}:\n\n${codice}\n\nScade tra ${MINUTI_CODICE} minuti. Se non l'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.\n\nTavolata`;
+  const html = `<p>${t.frase}:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${codice}</p><p>Scade tra ${MINUTI_CODICE} minuti. Se non l'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.</p><p>Tavolata</p>`;
+  return { oggetto: t.oggetto, testo, html };
+}
+
+/**
+ * @param {{ config: object, env: object, log: object }} c
+ * @returns {{ invia: (m: { a: string, oggetto: string, testo: string, html?: string, tipo: string }) => Promise<void> }}
+ */
+export function creaPostino({ config, env, log }){
+  const { fornitore, mittente } = config.email;
+  if (fornitore === 'cloudflare'){
+    return {
+      async invia(m){
+        try {
+          await env.EMAIL.send({ to: m.a, from: { email: mittente.email, name: mittente.nome }, subject: m.oggetto, text: m.testo, html: m.html });
+          log.info('email-inviata', { tipo: m.tipo });
+        } catch (e){
+          // il codice dell'errore (E_RATE_LIMIT_EXCEEDED, E_SENDER_NOT_VERIFIED…) basta: mai l'indirizzo
+          log.errore('email-non-inviata', { tipo: m.tipo, codice: e?.code || e?.name || 'sconosciuto' });
+          throw e;
+        }
+      },
+    };
+  }
+  return {
+    async invia(m){
+      postaInviata.push({ ...m, quando: Date.now() });
+      if (postaInviata.length > 200) postaInviata.shift();
+      // solo in sviluppo il testo va nel registro, così chi prova in locale legge il codice nel terminale
+      log.info('email-nel-registro', { tipo: m.tipo, ...(config.ambiente === 'sviluppo' ? { testo: m.testo } : {}) });
+    },
+  };
+}

@@ -5,8 +5,9 @@
 //  1. rotta e metodo (404 / 405)            5. tipo del corpo: solo JSON salvo eccezioni dichiarate (415)
 //  2. configurazione valida (503)            6. corpo entro CORPO_MAX byte (413), JSON leggibile (400)
 //  3. interruttore degli account (503)       7. autenticazione (401) e permesso della rotta (403)
-//  4. limite di frequenza (429), origine     8. convalida dei dati con zod (400), poi il gestore
-//     per i metodi che cambiano qualcosa (403)
+//  4. limite di frequenza per IP (429),      8. convalida dei dati con zod (400), poi il gestore
+//     origine per i metodi che cambiano      (con una sessione il limite vale anche per utente)
+//     qualcosa (403)
 // Ogni risposta, anche d'errore, è JSON con le intestazioni di sicurezza; un errore inatteso diventa 500 con un
 // riferimento (rif) da citare, senza dettagli: i dettagli vanno nel registro.
 import { statoConfig } from './config.js';
@@ -104,6 +105,11 @@ export function creaApi({ rotte, servizi = null, scrivi, adesso, runtime = 'work
         if (!s) throw errore('non-autenticato');
         Object.assign(c, { sessione: s.sessione, utente: s.utente, ruoli: s.ruoli || [] });
         if (!haPermesso(c.ruoli, rotta.permesso)) throw errore('vietato');
+        // stesso limite anche per utente: chi cambia rete non riparte da zero
+        if (!(await limitiPerConfig.get(config)[rotta.limite].prova(`${rotta.limite}:u:${c.utente.id}`))){
+          log.avviso('limite-superato', { rotta: rotta.percorso, gruppo: rotta.limite, per: 'utente' });
+          throw errore('troppe-richieste', { riprovaTra: 60 });
+        }
       }
       if (rotta.corpo){
         const r = rotta.corpo.safeParse(corpo);

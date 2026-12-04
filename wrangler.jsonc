@@ -39,9 +39,13 @@
         { "name": "RL_SENSIBILE", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } },
         { "name": "RL_API", "namespace_id": "4102", "simple": { "limit": 120, "period": 60 } }
       ]
-      // Quando l'utente ha creato il database di staging e la sua configurazione Hyperdrive
-      // (npx wrangler hyperdrive create tavolata-staging --connection-string="postgres://…"), togliere il commento:
+      // Quando l'utente ha creato il database di staging e la sua configurazione Hyperdrive SENZA cache
+      // (npx wrangler hyperdrive create tavolata-staging --caching-disabled --connection-string="postgres://…"; controllo:
+      // node tools/db/controlla-hyperdrive.mjs), togliere il commento. HYPERDRIVE è il solo binding per sessioni, account e
+      // statistiche; una cache, se servirà per le classifiche, avrà un binding suo (HYPERDRIVE_CLASSIFICHE).
       // , "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<id restituito da wrangler hyperdrive create>" }]
+      // Email (Cloudflare Email Service, Workers Paid; dominio del mittente verificato), con EMAIL_PROVIDER=cloudflare:
+      // , "send_email": [{ "name": "EMAIL" }]
     },
     "sviluppo": {
       "vars": { "APP_ENV": "sviluppo", "ACCOUNTS": "spenti" },

@@ -143,7 +143,7 @@ test('ruolo dell\'app: legge e scrive i dati, ma niente DDL, niente TRUNCATE, ni
   } finally { await t.chiudi(); }
 });
 
-test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi vecchi', async () => {
+test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi vecchi, account mai confermati o senza consensi', async () => {
   const t = await databaseDiProva();
   try {
     const db = t.dbProprietario;
@@ -153,7 +153,13 @@ test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi 
     await db.insertInto('verifications').values([{ id: 'v-old', identifier: 'x', value: 'y', expires_at: ieri }, { id: 'v-new', identifier: 'x', value: 'y', expires_at: domani }]).execute();
     await db.insertInto('security_events').values([{ kind: 'vecchio', occurred_at: new Date(Date.now() - 91 * 86400_000) }, { kind: 'nuovo' }]).execute();
     await db.insertInto('login_throttle').values([{ key_hash: 'a'.repeat(64), failures: 3, window_started_at: new Date(Date.now() - 3 * 86400_000) }, { key_hash: 'b'.repeat(64), failures: 1 }]).execute();
-    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1 });
-    assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0 });
+    const giorniFa = (n) => new Date(Date.now() - n * 86400_000);
+    await utente(db, 'mai-confermato', { created_at: giorniFa(2) });                          // via dopo un giorno
+    await utente(db, 'senza-consensi', { email_verified: true, created_at: giorniFa(8) });   // via dopo una settimana
+    await utente(db, 'tutto-a-posto', { email_verified: true, created_at: giorniFa(30) });
+    await db.insertInto('consents').values({ user_id: 'tutto-a-posto', kind: 'privacy', version: 'v1' }).execute();
+    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1, nonConfermati: 1, senzaConsensi: 1 });
+    assert.deepEqual((await db.selectFrom('users').select('id').orderBy('id').execute()).map((u) => u.id), ['tutto-a-posto', 'utente-pul01']);
+    assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0, nonConfermati: 0, senzaConsensi: 0 });
   } finally { await t.chiudi(); }
 });
