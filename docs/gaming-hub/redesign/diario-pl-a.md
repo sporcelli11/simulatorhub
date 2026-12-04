@@ -133,3 +133,39 @@ File: `tools/e2e/design-check.mjs` (nuovo), `package.json` (`npm run e2e:design`
 - Verifiche (dopo l'unione con PL-C): 108 pagine senza problemi, più i 24 fogli senza problemi. Screenshot guardati:
   inizio a 360×640 e 1920×1080 (dicembre e giugno), scheda a 1920, entra a 360, salotto, menu «⋯», foglio delle
   regole, conferma dell'uscita, partita in corso, aspetta di sederti, contro il computer, TV in attesa.
+
+## Riepilogo al punto fermo del P0 (prima del documento 08)
+
+Stato dopo `ff4d899`, con PL-C unito. Verifiche finali di questo punto: `npm test` 460 (459 verdi, 1 «todo» di PL-C),
+build ok, `hub-tavolo` verde, `hub-trasmissione` verde, `hub-giochi` 11/11 e 9/9 da soli, `design-check` 132 pagine
+senza problemi.
+
+| Criterio | Stato |
+|---|---|
+| A-1 Classici primi al 04/12 e al 15/06, niente `tavolata.mondo`, niente rosso pieno | **Fatto**: prova `catalogo.test.mjs` (tre date) e `hub-tavolo`; `#C8362F` non c'è più nell'hub; il Natale ha solo bordo, stellina e nastrino |
+| A-2 a 360×640 campo del codice e una carta entro 640 px | **Fatto** (screenshot: codice a 220 px, Briscola a 535 px) |
+| A-3 computer per i 9 giochi, entro 5 s, posti giusti, «bravo» | **Fatto**: `hub-giochi`, 118-160 ms |
+| A-4 il capotavola lascia dal salotto, Bruno capotavola entro 2 s | **Fatto**: `hub-tavolo`, 29-45 ms |
+| A-5 comando ≥ 44 px verso «⋯» o `#/` in ogni fase | **Fatto** per nome, salotto, partita in corso, aspetta (freccia e «⋯» 44×44, `design-check`). **In partita e alla fine dipende da PL-B** (B1/B2 mettono «⋯» nella barra; il mio `main.js` gestisce già `menu-tavolo`, `regole`, `esci`) |
+| A-6 foglio delle regole dalla scheda e da «⋯» | **Fatto** dal salotto (`hub-tavolo` controlla le 5 sezioni) e dalla scheda (pagina `#/gioco/<id>/regole`); in partita e alla fine dipende dal pulsante «⋯» di PL-B |
+| A-7 Carla a partita iniziata, seduta entro 2 s | **Fatto**: 6-9 ms; con PL-C anche «Aspetti di sederti» alla fine |
+| A-8 `design-check` 0 errori | **Fatto**: 132 pagine (TV in attesa misurata a 1366 e 1920, vedi passo 7) |
+| A-9 grep delle parole di denaro | **Fatto** su `apps/hub/src` tranne `carte-napoletane.js:4` (commento «monete» del disegno dei semi, file di PL-B: richiesta sotto) |
+| A-10 grep dei CSS vietati | **Fatto**: 0 righe |
+| A-11 `npm test`, `e2e:hub`, `e2e:giochi` verdi | **Fatto** |
+
+Non verificato: telefono vero, TV vera e Chromecast (L2); iPhone: DA VERIFICARE SU IPHONE.
+
+### Richieste agli altri pacchetti
+
+- **PL-B**: `apps/hub/src/carte-napoletane.js` riga 4, commento con «monete» (il seme dei denari): il controllo A-9
+  lo trova. Basta «denari».
+- **PL-B**: `cards.css`, `.indici-scelta button` con `min-height: 40px`: sotto i 44 px. Nella pagina «Il tuo mazzo» lo
+  correggo da `menu.css` (`.scelta-mazzo .indici-scelta button`), ma la regola giusta sta in `cards.css`.
+- **PL-B**: il pulsante «⋯» nella barra di partita e fine (`data-act="menu-tavolo"`) e `data-act="regole"`,
+  `data-act="esci"` dove servono: i gestori sono in `main.js`.
+
+### Lavoro fermato per il documento 08 (G8)
+
+A11 («Come giocate?» nella scheda) e A12 (salotto a passi per modo) non si fanno come scritti in 00 §9.2: il modo
+si sceglie prima del gioco (08). A13 (TV in attesa) era già fatto (passo 5) e resta.
