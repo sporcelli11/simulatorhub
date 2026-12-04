@@ -1,91 +1,82 @@
-/* Scopone · solo le classi del gioco (prefisso .sn-). Carte, mano (.mano…) e fine partita (.fine…) sono in hub.css.
-   Niente CSS recente (nesting, :has, color-mix): i browser delle TV sono fermi a Chromium 94-108. Niente animazioni
-   CSS: le carte le fa scorrere l'app (data-card), qui solo posizioni e misure.
-   Disposizione: griglia 3×3 come la scopa; negli angoli in alto le due coppie con i punti, in basso a sinistra la
-   smazzata. Le misure delle carte seguono --cw, che il contenitore (.tv-tavolo, .tel-tavolo) fissa. */
-.sn { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }
-.sn-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 4px; min-width: 0; }
+/* Scopone · solo le classi del gioco (prefisso .sn-), nella pelle «Sul tavolo» (09): pedine, segni delle coppie, conti
+   a pillole, riepilogo incassato nel panno. Carte, mano (.mano…), pedine (.chi), conti (.conta) e fine partita
+   (.fine…) sono in partita.css e cards.css. Solo token; niente CSS recente (nesting, :has, color-mix): i browser delle
+   TV sono fermi a Chromium 94-108. Niente animazioni CSS: le carte le fa scorrere l'app (data-card).
+   Disposizione: griglia 3×3 come la scopa; negli angoli in alto le due coppie con i conti, in basso a sinistra la
+   smazzata (solo sulla TV). Le misure delle carte seguono --cw, che il contenitore (.tv-tavolo, .tel-tavolo) fissa. */
+.sn { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--spazio-1); }
+.sn-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); text-align: center; padding: 4px; min-width: 0; }
 .sn-posto.p-alto { grid-area: 1 / 2; } .sn-posto.p-basso { grid-area: 3 / 2; } .sn-posto.p-sinistra { grid-area: 2 / 1; } .sn-posto.p-destra { grid-area: 2 / 3; }
-.sn-nome { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 750 1.1em var(--titoli); border-radius: 99px; padding: 3px 14px; }
-.sn-posto.turno .sn-nome { background: var(--denari); color: var(--inchiostro); }
-.sn-posto.prende .sn-nome { background: var(--carta); color: var(--inchiostro); }
-.sn-pallino { display: inline-block; flex: none; width: .75em; height: .75em; border-radius: 50%; border: 2px solid var(--carta); vertical-align: -.05em; margin-right: 6px; }
-.sn-nome .sn-pallino, .sn-coppia-nome .sn-pallino { margin-right: 0; }
+/* il segno della coppia: pallino oro (gialla) o azzurro (blu), con il filo avorio */
+.sn-pallino { display: inline-block; flex: none; width: .75em; height: .75em; border-radius: 50%; border: 2px solid var(--avorio); vertical-align: -.05em; margin-right: 6px; }
+.sn-nome .sn-pallino { margin-right: 0; }
 .sn-pallino.sq-0 { background: var(--coppia-a); } .sn-pallino.sq-1 { background: var(--coppia-b); }
-.sn-posto.turno .sn-pallino, .sn-posto.prende .sn-pallino { border-color: var(--inchiostro); }
 .sn-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
-.sn-badge { font-size: .9em; font-weight: 700; color: var(--denari); }
 
-.sn-coppia { align-self: start; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 14px; border-radius: var(--r-2); background: var(--panno-2); }
+.sn-coppia { align-self: start; display: flex; align-items: center; gap: var(--spazio-1); min-width: 0; min-height: var(--bersaglio); padding: 4px 4px 4px var(--spazio-2);
+  border-radius: var(--r-pillola); background: var(--incasso); }
 .sn-coppia.c-0 { grid-area: 1 / 1; justify-self: start; }
-.sn-coppia.c-1 { grid-area: 1 / 3; justify-self: end; align-items: flex-end; text-align: right; }
-.sn-coppia.mia { box-shadow: inset 0 0 0 2px rgba(253,253,251,.6); }
-.sn-coppia-nome { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9em; white-space: nowrap; }
-.sn-coppia-punti { font: 800 1em/1.05 var(--titoli); white-space: nowrap; } .sn-coppia-punti b { font-size: 2em; }
-.sn-coppia-scope { font-size: .85em; opacity: .9; }
+.sn-coppia.c-1 { grid-area: 1 / 3; justify-self: end; }
+.sn-coppia.mia { box-shadow: inset 0 0 0 2px var(--anello); }
+.sn-coppia .sn-pallino { margin: 0 4px 0 0; }
 .sn-info { grid-area: 3 / 1; align-self: end; display: flex; flex-direction: column; gap: 2px; font-size: max(var(--fs-1), .8em); color: var(--testo-2); min-width: 0; }
 
-.sn-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--cw) * .14); min-height: 0; min-width: 0; }
+.sn-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); min-height: 0; min-width: 0; }
 .sn-tavola { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--cw) * .12); max-width: 100%; }
 .sn-tavola.sn-fitte { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .25); }
 .sn-tavola.sn-fitte .carta { margin-left: calc(var(--cw) * -.25); }
 /* stati della carta (.presa, .ultima, .bersaglio): in cards.css, uguali in tutti i giochi (B8) */
-.sn-vuota { font: 700 1em var(--titoli); opacity: .7; border: 2px dashed rgba(253,253,251,.45); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
-.sn-mossa { display: flex; align-items: center; gap: calc(var(--cw) * .16); }
-.sn-etichetta { font: 800 1.15em var(--titoli); }
-.sn-mossa.sn-scopa .sn-etichetta { background: var(--denari); color: var(--inchiostro); border-radius: 99px; padding: 4px 18px; font-size: 1.4em; }
+.sn-vuota { font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); border: var(--bordo-2) dashed var(--linea-forte); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
+.sn-mossa { display: flex; align-items: center; gap: var(--spazio-2); }
 
-/* riepilogo di smazzata (sul tavolo comune e nella schermata di fine partita) */
-.sn-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; }
-.sn-centro .sn-riepilogo { background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-2); padding: 10px 14px; }
-.sn-riepilogo .sn-pallino, .fine .sn-pallino { border-color: var(--inchiostro); }
-.sn-titolo { margin: 0 0 6px; font: 800 1.15em var(--titoli); }
-.sn-conti { width: 100%; border-collapse: collapse; font-size: .95em; }
-.sn-conti th, .sn-conti td { padding: 4px 6px; border-bottom: 1.5px solid var(--riga); text-align: center; }
-.sn-conti tbody th { text-align: left; font-weight: 700; }
-.sn-conti thead th { font: 800 1em var(--titoli); }
-.sn-conti td.sn-vince { font-weight: 800; background: rgba(255,197,61,.35); }
-.sn-punto { font-size: max(var(--fs-1), .8em); font-weight: 800; white-space: nowrap; }
-.sn-conti .sn-somma th, .sn-conti .sn-somma td { font-weight: 800; border-top: 2px solid var(--inchiostro); }
-.sn-conti .sn-partita th, .sn-conti .sn-partita td { font: 800 1.15em var(--titoli); border-bottom: 0; }
-.sn-nota { margin: 6px 0 0; font-size: .9em; }
-.sn-nota.sn-forte { font-weight: 800; }
+/* riepilogo di smazzata: incassato nel panno; in vista i punti delle coppie, la tabella nei dettagli */
+.sn-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); }
+.sn-centro .sn-riepilogo { padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--linea); }
+.sn-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
+.sn-smazzata { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-1); }
+.sn-smazzata li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
+.sn-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); color: var(--testo); }
+.sn-conti th, .sn-conti td { padding: var(--sp-1) var(--sp-2); border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
+.sn-conti tbody th { text-align: left; font-weight: var(--peso-forte); }
+.sn-conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); }
+.sn-conti td.sn-vince { font-weight: var(--peso-forte); color: var(--attenzione-testo); box-shadow: inset 0 -3px 0 var(--oro-400); }
+.sn-punto { font-size: max(var(--fs-1), .8em); font-weight: var(--peso-forte); white-space: nowrap; }
+.sn-conti .sn-somma th, .sn-conti .sn-somma td { font-weight: var(--peso-forte); border-top: var(--bordo-2) solid var(--testo); }
+.sn-conti .sn-partita th, .sn-conti .sn-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
+.sn-nota { margin: 0; font-size: var(--fs-2); color: var(--testo-2); }
+.sn-nota.sn-forte { font-weight: var(--peso-forte); color: var(--testo); }
 
 /* telefono: la mano (fino a dieci carte, su due file) e la scelta della presa */
 .mano.sn-mano { flex-wrap: wrap; gap: 8px 6px; }
 .mano.sn-mano .carta { --cw: min(16.8vw, 92px, 10.5vh); }
 .mano.sn-mano.n1 .carta, .mano.sn-mano.n2 .carta, .mano.sn-mano.n3 .carta, .mano.sn-mano.n4 .carta, .mano.sn-mano.n5 .carta { --cw: min(18.5vw, 118px, 15vh); }
 .mano.sn-mano .carta.scelta { transform: translateY(-10px); }
-.sn-prendi { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 12px; }
-.sn-presa-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 52px; padding: 6px 12px; border-radius: var(--r-2); border: 2px solid var(--denari); background: var(--denari); color: var(--inchiostro); font: 800 1rem var(--titoli); cursor: pointer; }
+.sn-prendi { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin: 0 0 30px; }
+.sn-presa-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 3.25rem; padding: .375rem .75rem; border: 0; border-radius: 1rem;
+  background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 4px 0 var(--oro-spessore); font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none;
+  cursor: pointer; touch-action: manipulation; transition: transform var(--dur-pressione) ease-out; }
+.sn-presa-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--oro-spessore); }
 .sn-presa-btn .carta.mini-faccia { --cw: 38px; }
 .sn-presa-testo { margin-right: 6px; }
-.sn-presa-btn.sn-lascia { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); }
+.sn-presa-btn.sn-lascia { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello), 0 4px 0 rgba(0, 0, 0, .28); }
 .sn-avanti { display: flex; justify-content: center; }
 
-/* misure per contenitore */
+/* telefono: la tua coppia e le regole della partita non stanno sul tavolo (i tuoi conti sono nella barra, le regole nel
+   foglio «?»); i posti ai lati mettono la pedina sopra il nome, che va a capo invece di tagliarsi */
 .tel-tavolo .sn { font-size: 1rem; gap: 4px; }
-.tel-tavolo .sn-tavola .carta, .tel-tavolo .sn-mossa .carta { --cw: min(14vw, 8vh); }
-.tel-tavolo .sn-tavola.sn-fitte .carta { --cw: min(12vw, 7vh); }
+.tel-tavolo .sn-coppia.mia, .tel-tavolo .sn-info { display: none; }
 .tel-tavolo .sn-dorsi { min-height: 26px; }
+.tel-tavolo .sn-posto.p-sinistra .chi, .tel-tavolo .sn-posto.p-destra .chi { flex-direction: column; gap: 4px; }
+.tel-tavolo .sn-posto.p-sinistra .sn-nome, .tel-tavolo .sn-posto.p-destra .sn-nome { white-space: normal; text-align: center; line-height: 1.1; }
 .tel-tavolo .sn-posto.p-sinistra .carta.mini, .tel-tavolo .sn-posto.p-destra .carta.mini { --cw: 15px; margin-right: -10px; }
 .tel-tavolo .sn-posto.p-sinistra .sn-dorsi, .tel-tavolo .sn-posto.p-destra .sn-dorsi { padding-right: 10px; }
-.tel-tavolo .sn-coppia { padding: 4px 8px; }
-.tel-tavolo .sn-coppia-punti b { font-size: 1.5em; }
-.tel-tavolo .sn-centro .sn-riepilogo { padding: 6px 8px; }
-.tv-tavolo .sn-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
-.tv-tavolo .sn-tavola .carta { --cw: 16vh; }
-.tv-tavolo .sn-tavola.sn-fitte .carta { --cw: 12.5vh; }
-.tv-tavolo .sn-mossa .carta { --cw: 13vh; }
-.tv-tavolo .sn-coppia { padding: 1.2vh 1.4vw; }
-.tv-tavolo .sn-centro .sn-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }
-/* telefono: i nomi ai lati vanno a capo invece di tagliarsi; carte in tavola più grandi */
-.tel-tavolo .sn-posto.p-sinistra .sn-nome, .tel-tavolo .sn-posto.p-destra .sn-nome { white-space: normal; text-align: center; padding: 2px 6px; font-size: 1em; line-height: 1.1; }
 .tel-tavolo .sn-tavola .carta, .tel-tavolo .sn-mossa .carta { --cw: min(16vw, 9vh); }
 .tel-tavolo .sn-tavola.sn-fitte .carta { --cw: min(13.5vw, 7.6vh); }
+.tv-tavolo .sn-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
 .tv-tavolo .sn-tavola .carta, .tv-tavolo .sn-mossa .carta { --cw: 17vh; }
+.tv-tavolo .sn-tavola.sn-fitte .carta { --cw: 12.5vh; }
+.tv-tavolo .sn-centro .sn-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }
 /* TV: le carte in tavola restano su una fila, sovrapposte da 6 in su, e non escono mai dalla loro cella (B7) */
 .tv-tavolo .sn-tavola { flex-wrap: nowrap; }
 .tv-tavolo .sn-tavola.sn-molte, .tv-tavolo .sn-tavola.sn-fitte { gap: 0; padding-left: calc(var(--cw) * .45); }
 .tv-tavolo .sn-tavola.sn-molte .carta, .tv-tavolo .sn-tavola.sn-fitte .carta { margin-left: calc(var(--cw) * -.45); }
-.sn-prendi { margin-bottom: 30px; }

@@ -42,8 +42,12 @@ for (const id of Object.keys(SEATS)){
     const m = play(id, { until: (mm, k) => k > 12 && mm.legal(0).length > 0 });
     const html = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 0, 'partita'), UI[id], null);
     assert.match(html, /<header class="tel-barra">\s*<button class="tel-menu" type="button" data-act="menu-tavolo"/);
-    // la barra ha solo «⋯» e il nome con il codice: «Come giocate» si sceglie prima, in partita niente pulsante TV
-    assert.match(html, /<span class="tel-gioco">[^<]+<small>Tavolo ABCDE<\/small><\/span>\s*<\/header>/);
+    // la barra ha «⋯», il nome del gioco e i tuoi conti (09 §4): il codice sta nel menu «⋯»; «Come giocate» si sceglie
+    // prima, in partita niente pulsante TV
+    const barra = html.match(/<header class="tel-barra">[\s\S]*?<\/header>/)[0];
+    assert.match(barra, /<span class="tel-gioco">[^<]+<\/span>/);
+    assert.doesNotMatch(barra, /<small>|>Tavolo|ABCDE</, 'niente codice scritto nella barra');
+    assert.match(barra, /aria-label="Menu del tavolo ABCDE"/);
     assert.doesNotMatch(html, /tel-tv|data-act="(cast|ferma-tv)"/);
     assert.match(html, /<section class="tel-tavolo"/);
     assert.match(html, /<section class="tel-mano cassetto"/);
@@ -60,7 +64,7 @@ for (const id of Object.keys(SEATS)){
         assert.equal((html.match(/class="momento[ "]/g) || []).length, 1, `un .momento: ${html.match(/class="momento[^>]*>.{0,60}/g)}`);
         assert.equal((html.match(/aria-live=/g) || []).length, 1, 'una sola zona aria-live sul telefono');
         assert.doesNotMatch(html, /role="status"|mano-avviso/);
-        const testo = html.match(/class="momento[^"]*" aria-live="polite"><span>(.*?)<\/span><\/p>/s)?.[1].replace(/<[^>]+>/g, ' ') || '';
+        const testo = html.match(/class="momento[^"]*" aria-live="polite"><span[^>]*>(.*?)<\/span><\/p>/s)?.[1].replace(/<[^>]+>/g, ' ') || '';
         seen.add(testo.split(' ')[0]);
         assert.doesNotMatch(testo, /a lui|a lei|\ba [AEIOUÈ]/, testo);
         assert.doesNotMatch(html, /tocca a (lui|lei)|tocca al mazziere/i, 'niente «tocca a» nei posti');
@@ -78,9 +82,10 @@ for (const id of Object.keys(SEATS)){
     assert.ok(m.status().over, 'la partita finisce');
     const capo = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 0, 'fine'), UI[id], null);
     assert.match(capo, /<div class="tel-fine-corpo fine">/);
-    assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora">Un’altra partita<\/button><button class="btn chiaro" type="button" data-act="salotto">Cambia gioco o regole<\/button><\/div>/);
+    assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora"><svg[^]*?<\/svg>Ancora<\/button><button class="btn chiaro" type="button" data-act="salotto"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
     const ospite = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 1, 'fine'), UI[id], null);
-    assert.match(ospite, /data-act="regole">Regole<\/button><button class="btn chiaro" type="button" data-act="esci">Lascia il tavolo<\/button>/);
+    assert.match(ospite, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/);
+    assert.match(ospite, /class="tel-fine-nota"><svg[^]*?<\/svg><span>Decide Anna<\/span>/, 'chi decide: la corona e il nome del capotavola');
     assert.doesNotMatch(ospite, /data-act="ancora"/);
   });
 
@@ -93,8 +98,8 @@ for (const id of Object.keys(SEATS)){
     assert.match(html, /class="momento"[^>]*>.*Guardi la partita/);
     const end = play(id);
     const fin = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(end, 'fine'), UI[id], null);
-    assert.match(fin, /data-act="regole">Regole<\/button><button class="btn chiaro" type="button" data-act="esci">Lascia il tavolo/);
-    assert.match(fin, /Ti siedi alla prossima partita/);
+    assert.match(fin, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci/);
+    assert.match(fin, /Entri alla prossima/);
   });
 
   test(`${id}: la TV disegna il tavolo e la fine, mai una mano`, () => {
@@ -106,7 +111,7 @@ for (const id of Object.keys(SEATS)){
     const end = play(id);
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
     assert.match(fin, /class="tv-fine"/);
-    assert.match(fin, /Il capotavola può ridare le carte dal telefono\./);
+    assert.match(fin, /class="tv-fine-nota"><svg[^]*?<\/svg><span>Ancora\? Decide [^<]+<\/span>/);
   });
 }
 
@@ -167,7 +172,7 @@ test('sette e mezzo: «Chiudi la partita» apre la conferma, solo «Chiudi» man
   assert.match(ui.hand(st, null), /data-act="chiudi">Chiudi la partita</);
   assert.deepEqual(ui.act(st, 'chiudi', null), { sel: 'chiudi' }, 'il primo tocco apre la conferma, nessuna mossa');
   const conferma = phoneGameHTML({ code: 'ABCDE' }, st, ui, 'chiudi');
-  assert.match(conferma, /class="momento tocca"[^>]*><span>Chiudi la partita per tutti\?<\/span>/);
+  assert.match(conferma, /class="momento tocca"[^>]*><span[^>]*>Chiudi la partita per tutti\?<\/span>/);
   assert.match(conferma, /<div class="barra-azioni"><button class="btn sm-btn-chiudi-si" type="button" data-act="chiudi">Chiudi<\/button><button class="btn chiaro sm-btn-chiudi-no" type="button" data-act="chiudi-no">Continua<\/button><\/div>/);
   assert.doesNotMatch(conferma, /data-act="avanti"/, 'con la conferma aperta non c’è altro da toccare');
   assert.deepEqual(ui.act(st, 'chiudi-no', 'chiudi'), { sel: null }, '«Continua» chiude la conferma');
@@ -280,10 +285,12 @@ test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «n
     }
   }
   // a metà partita i contatori ci sono, ciascuno una volta per posto o coppia
-  const m = play('scopa', { until: (mm) => mm.view(0).wonCounts.some((n) => n > 0) });
+  // (sul telefono il tuo posto non è al tavolo: si aspetta che l'altro abbia preso qualcosa)
+  const m = play('scopa', { until: (mm) => mm.view(0).wonCounts[1] > 0 });
   const html = UI.scopa.table(stateFor('scopa', m, 0, 'partita'));
-  assert.match(html, /class="sc-prese">\d+ (carta presa|carte prese)/);
-  assert.doesNotMatch(html, /· 0 scope/);
+  // 09 §2.3: i conti sono pillole icona + numero, con il testo intero per chi non vede l'icona
+  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
+  assert.doesNotMatch(html, /aria-label="0 /);
 });
 
 test('piede della fine: capotavola e ospite', () => {

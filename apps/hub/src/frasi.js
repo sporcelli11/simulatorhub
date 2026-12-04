@@ -1,9 +1,10 @@
 // Frasi e tocchi comuni a tutti i giochi (00-direzione-creativa §6.1, §6.3). Solo testo e conteggi: l'interfaccia non
 // applica regole, conta le mosse che il tavolo ha già dichiarato valide in st.legal.
 import { esc } from './cards.js';
+import { icona } from './icone-partita.js';
 
 /** Riserva quando la vista non dice perché una carta è ferma (view.vincolo, dal tavolo). */
-export const FERMA = 'Questa carta ora non si può giocare.';
+export const FERMA = 'Ora non si può giocare';
 
 /**
  * «Conferma la carta» del dispositivo (tavolata.conferma, la scrive il menu «⋯»): 'uno' (di base) o 'due'.
@@ -50,8 +51,9 @@ export function toccoCarta(st, card, sel, { mano = st?.view?.hand || [], mosse =
   return { sel: card };
 }
 
-/** Il momento del tuo turno quando nessuna carta è alzata: «Un tocco» gioca, «Due tocchi» sceglie. */
-export const tuoTurno = (fare = conferma() === 'uno' ? 'gioca una carta' : 'scegli una carta') => `Tocca a te: ${fare}`;
+/** Il momento del tuo turno: il nastro «Tocca a te» (09 §4). Che cosa fare lo dicono le carte che si possono toccare;
+ *  come si gioca sta nel foglio «?» e nelle regole (09 §2.2: niente frasi di spiegazione). */
+export const tuoTurno = () => 'Tocca a te';
 
 /** Nome del giocatore seduto in un posto (testo semplice, da passare a esc). */
 export const nomeDi = (st, seat) => st?.table?.members?.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -76,8 +78,8 @@ export function capotavola(st){
   return c ? esc(c.name) : 'il capotavola';
 }
 
-/** Riepilogo della mano: «Le carte le dà Anna» per chi non ha «Dai le carte» tra le mosse. */
-export const daLeCarte = (st) => `Le carte le dà ${capotavola(st)}`;
+/** Riepilogo della mano: «Dà le carte Anna» per chi non ha «Dai le carte» tra le mosse. */
+export const daLeCarte = (st) => `Dà le carte ${capotavola(st)}`;
 
 /** Nome di una coppia per chi guarda: «Noi» e «Loro» se sei seduto, altrimenti i nomi dei due giocatori. HTML sicuro. */
 export function coppia(st, team, teamOf){
@@ -91,10 +93,38 @@ export function coppia(st, team, teamOf){
 export const perche = (st) => esc(st?.view?.vincolo || FERMA);
 
 /**
- * Il momento: una sola frase, sempre allo stesso posto sopra la mano (classe .momento, aria-live).
- * turno: è il tuo turno (pillola oro). testo è già HTML sicuro.
+ * Il momento: una sola scritta di stato, sempre allo stesso posto sopra la mano (classe .momento, aria-live), al più
+ * cinque parole. turno: è il tuo turno, e la scritta è il nastro d'oro (.nastro, 09 §4). testo è già HTML sicuro.
  */
-export const momento = (testo, { turno = false } = {}) => `<p class="momento${turno ? ' tocca' : ''}" aria-live="polite"><span>${testo}</span></p>`;
+export const momento = (testo, { turno = false } = {}) => `<p class="momento${turno ? ' tocca' : ''}" aria-live="polite"><span${turno ? ' class="nastro"' : ''}>${testo}</span></p>`;
+
+/**
+ * Un conto con la sua icona (09 §2.3, «pillola dei conti»): «12» con le carte, «1» con la scopa. L'icona dice che cosa
+ * conta; per chi non la vede c'è etichetta (aria-label, testo semplice: «12 carte prese»). ico: un nome di
+ * icone-partita.js (carte, scopa, punti, gettone, vita, mazzo, giro…). piccola: nei posti degli altri.
+ */
+export function conta(ico, n, etichetta, { piccola = false, classe = '' } = {}){
+  const c = ['conta', piccola && 'piccola', classe].filter(Boolean).join(' ');
+  return `<span class="${c}" role="img" aria-label="${esc(etichetta)}">${icona(ico)}${esc(String(n))}</span>`;
+}
+
+/**
+ * La pedina di un giocatore (09 §4): un tondo con l'iniziale, nel colore che ha nel salotto (l'ordine di arrivo al
+ * tavolo, come memberList di salotto.js). Il nome si scrive accanto: la pedina è solo per l'occhio (aria-hidden).
+ */
+export function pedina(st, seat, { classe = '' } = {}){
+  const ms = st?.table?.members || [];
+  const i = Math.max(0, ms.findIndex((m) => m.seat === seat));
+  const nome = ms[i]?.name || '?';
+  return `<span class="pedina avatar g${(i % 8) + 1}${classe ? ` ${classe}` : ''}" aria-hidden="true">${esc((nome[0] || '?').toUpperCase())}</span>`;
+}
+
+/**
+ * I conti di dettaglio (punti della smazzata, tabelle): sul telefono stanno chiusi sotto una parola («Punti») e si
+ * aprono toccandola (09 §2.2: niente da leggere che non si è chiesto); la TV li mostra aperti (tv.js). titolo: testo
+ * semplice, una o due parole.
+ */
+export const dettagli = (titolo, html) => `<details class="dettagli"><summary>${esc(titolo)}</summary>${html}</details>`;
 
 /**
  * M9 · un evento del gioco sul tavolo («Scopa!», «Burraco!»): un'etichetta che entra, resta un attimo ed esce (CSS
@@ -111,22 +141,22 @@ export function azioni(btns = []){
 }
 
 /**
- * Riepilogo della mano nel cassetto (§6.3): chi ridà le carte («avanti» in st.legal) ha il pulsante, gli altri leggono
- * «Le carte le dà Anna». frase: che cosa è successo (testo semplice o HTML sicuro, senza punto finale).
+ * Riepilogo della mano nel cassetto (§6.3): chi ridà le carte («avanti» in st.legal) ha il nastro e il pulsante, gli
+ * altri leggono «Dà le carte Anna». I punti della smazzata li disegna il tavolo del gioco.
  */
-export function fineMano(st, { frase = 'Smazzata finita: guarda i punti', pulsante = 'Dai le carte' } = {}){
+export function fineMano(st, { pulsante = 'Dai le carte' } = {}){
   const puoi = (st?.legal || []).some((a) => a.type === 'avanti');
-  if (puoi) return `${momento(`${frase}, poi tocca a te dare le carte`, { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${pulsante}</button>`])}`;
-  return `${momento(`${frase}. <small>${daLeCarte(st)}.</small>`)}${azioni()}`;
+  if (puoi) return `${momento('Tocca a te', { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${icona('carte')}${pulsante}</button>`])}`;
+  return `${momento(daLeCarte(st))}${azioni()}`;
 }
 
 /**
- * R12 (08 §6) · i contatori di un posto in una riga, solo quelli che valgono più di 0: «6 carte prese · 1 scopa».
- * parti: testi già pronti, oppure un valore falso per «non c'è». Nessuna parte: nessun elemento.
+ * R12 (08 §6) · i contatori di un posto in una riga, solo quelli che valgono più di 0: di solito conta() con l'icona.
+ * parti: html già pronto, oppure un valore falso per «non c'è». Nessuna parte: nessun elemento.
  */
 export function conti(parti, classe){
   const p = parti.filter(Boolean);
-  return p.length ? `<span class="${classe}">${p.join(' · ')}</span>` : '';
+  return p.length ? `<span class="${classe} conti-riga">${p.join('')}</span>` : '';
 }
 
 /**

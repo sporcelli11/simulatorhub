@@ -433,6 +433,39 @@ sotto, nessun pulsante TV in partita né a fine partita.
   `hub-partita.mjs` dopo `npx vite build`: **788 verdi, 0 rossi**. Schermata guardata: `partita-fine-modo-tv.png`.
 - **Non verificato**: S28 con una TV vera (Chromecast) e su iPhone (DA VERIFICARE SU IPHONE).
 
+### Quarta unione con `redesign/base` (P1 della pelle, c6870d1)
+
+- `git merge c6870d1` (ee1c23d): arrivano Lilita One, i token del panno, i componenti (`.bt`, `.tondo`, `.chip`,
+  `.conta`, `.nastro`) e le icone di PL-A. Un conflitto solo in `test/hub/movimento.test.mjs`: la prova del movimento
+  ridotto ora legge il blocco dei token e pretende `--dur-1..4: 0ms;` senza pretendere che siano i soli token.
+
+### P3 · 1. Guscio della partita, TV e cinque giochi nella pelle «Sul tavolo» (09 §2-§4)
+
+- **File**: `apps/hub/src/frasi.js` (`conta`, `pedina`, `dettagli`; `momento` con il nastro d'oro a «Tocca a te»;
+  «Dà le carte X»), `apps/hub/src/icone-partita.js` (nuovo: gettone, vita, punti, mazzo, giro, oltre a quelle di
+  `icons.js`), `apps/hub/src/partita.js` (barra con il menu tondo, il nome del gioco e i tuoi conti a pillole, niente
+  codice scritto; fine con icone: «Ancora», «Cambia gioco» / «Regole», «Esci»; «Decide X» con la corona),
+  `apps/hub/src/partita.css` (guscio, pedine `.chi`, pillole piccole, fine sul panno con il titolo a nastro, pulsanti
+  con lo spessore, solo transform nelle transizioni), `apps/hub/src/tv.js` e `tv.css` (barra con il logo, momento a
+  pillola, fine sul panno, dettagli aperti), `games/{briscola,scopa,scopone,rubamazzo,tressette}/ui.js` e i loro
+  `style.css` riscritti sui token nuovi, `tools/e2e/hub-partita.mjs` (passi P e V), prove in `test/hub/` e due prove di
+  PL-C (vedi richieste).
+- **Che cosa**: hook nuovo e facoltativo `ui.conti(st)`: i tuoi conti (pillole icona + numero, solo se più di 0) nella
+  barra. Sul telefono il tuo posto non è disegnato al tavolo (tuoi conti nella barra, tue carte nella mano; nel
+  Rubamazzo resta il tuo mazzetto, senza nome); gli altri sono pedina + nome + dorsi + pillole piccole. Le frasi di
+  spiegazione sono tolte (stanno nel foglio «?»): «Tocca di nuovo», «Non prende niente», «Scegli la presa», «Prende
+  X», «Scopa di X!». Le tabelle di fine smazzata vanno in `<details class="dettagli">` chiusi sul telefono, aperti e
+  senza sommario sulla TV. Il vincolo del Tressette (`view.vincolo`) resta sotto «Tocca a te». A fine partita il
+  tavolo del telefono non c'è (le prove nel browser aspettano `.tel-barra`).
+- **Correzioni lungo la strada**: `@keyframes sale` di PL-A aveva lo stesso nome del mio: il mio ora è `sale-fine`;
+  `base.css` azzera le animazioni con il movimento ridotto e l'evento (M9) spariva subito: `.evento` tiene 950 ms;
+  `td.sc-vince` con il fondo tinto era 4,26:1: ora testo `--attenzione-testo` e filo d'oro.
+- **Verifiche**: `npm test` 581 prove, 580 verdi, 1 da fare; `npx vite build` ok. Nel browser solo Briscola finora
+  (`hub-partita.mjs V --giochi briscola`, 26 verdi; schermate guardate: telefono e TV in feste). Le altre prove nel
+  browser si rifanno alla fine di P3.
+- **Non verificato**: gli altri sei giochi sono ancora nell'aspetto di prima (passo 2); nessuna schermata degli altri
+  quattro giochi convertiti.
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -459,6 +492,12 @@ sotto, nessun pulsante TV in partita né a fine partita.
      conferma, la prova è in `test/hub/partita.test.mjs`), 511 (come sopra per il Mercante), 525, 533, 536, 540-543.
    - M10, riga di chi vince: `test/games/mercante-in-rete.test.mjs:563` conta `<li[ >]` invece di `<li>` (la riga
      di chi vince ora è `<li class="vince">`).
+   - P3 (pelle «Sul tavolo»): `test/games/rubamazzo.test.mjs` righe 262 («Ruba» con l'`aria-label`), 264 («Devi
+     prendere»), 280 («Tocca di nuovo»), 292 (`rm-furto` e il momento «ruba a Lella»); `test/games/tressette.test.mjs`
+     righe 421 (la carta pescata è `.ts-pescata`, senza «ha pescato») e 428 («Smazzata 1»).
+2. **PL-A**: `apps/hub/src/icone-partita.js` aggiunge a `ICON` gettone, vita, punti, mazzo e giro; se servono fuori
+   dalla partita si spostano in `icons.js`. `.chi` (pedina + nome) e `.conta.piccola` (32 px) sono in `partita.css`:
+   possono diventare componenti comuni.
 3. **PL-C, «Montepremi» e «paga doppio»**: `messaggi.test.mjs` e `opzioni.test.mjs` contano `montepremi` e `paga` tra
    le parole di denaro, ma le interfacce del Mercante e del Sette e mezzo le usano e le prove dei giochi cercano
    «Montepremi». Da decidere insieme (es. «Premi in palio», «il banco dà il doppio»); PL-B non li ha cambiati.

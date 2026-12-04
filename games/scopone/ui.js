@@ -6,7 +6,7 @@
 // valida di quella carta (scelta tra più prese); data-act="avanti" dà le carte della smazzata successiva.
 // sel: la carta scelta sul telefono (stringa, es. 'D7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento, rigaFine } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 
 const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
@@ -23,7 +23,11 @@ const faces = (cards) => cards.map(face).join('');
 const SUIT_ORDER = { D: 0, C: 1, S: 2, B: 3 };
 const sorted = (cards) => cards.slice().sort((a, b) => rankOf(a) - rankOf(b) || SUIT_ORDER[suitOf(a)] - SUIT_ORDER[suitOf(b)]);
 
-/** Riepilogo dei punti di una smazzata: una colonna per coppia. */
+/** I conti di una coppia come pillole icona + numero (09 §2.3): scope e punti, solo se più di 0 (R12). */
+const pillole = (v, t, opts = {}) => [v.sweeps[t] && conta('scopa', v.sweeps[t], count(v.sweeps[t], 'scopa', 'scope'), opts),
+  v.scores[t] && conta('punti', v.scores[t], count(v.scores[t], 'punto', 'punti'), opts)];
+
+/** Riepilogo dei punti di una smazzata: in vista i punti delle coppie, la tabella nei dettagli (aperti sulla TV). */
 function summaryHTML(st, { title = true } = {}){
   const v = st.view, s = v.summary, rules = v.rules || {};
   if (!s) return '';
@@ -44,8 +48,9 @@ function summaryHTML(st, { title = true } = {}){
   const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${s.rest.cards.length} carte`} in tavola: ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
-  return `<div class="sn-riepilogo">${title ? `<h3 class="sn-titolo">Fine della smazzata ${s.deal}</h3>` : ''}
-    <table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col"><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${nap}${rest}${pari}</div>`;
+  const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col"><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
+  const chi = title ? `<ul class="sn-smazzata">${cols.map((t) => `<li><span><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</span>${conta('punti', s.points[t], `${count(s.points[t], 'punto', 'punti')} nella smazzata`)}</li>`).join('')}</ul>` : '';
+  return `<div class="sn-riepilogo">${title ? `<h3 class="sn-titolo">Smazzata ${s.deal}</h3>` : ''}${nap}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
 }
 
 export default {
@@ -53,7 +58,7 @@ export default {
   moment(st){
     const v = st.view, mv = v.showMove;
     if (mv) return mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `Prende ${esc(nameOf(st, mv.seat))}`;
-    if (v.phase === 'smazzata') return `Fine della smazzata <small>${daLeCarte(st)}</small>`;
+    if (v.phase === 'smazzata') return daLeCarte(st);
     return v.turn != null ? tocca(st, v.turn) : '';
   },
 
@@ -67,24 +72,29 @@ export default {
     return [{ state: shown, ms: last.sweep ? 2200 : 1500 }, { state: next, ms: 0 }];
   },
 
-  /** sel (facoltativo): la carta scelta sul telefono; se ha una sola presa possibile, la presa si evidenzia in tavola. */
+  /** I conti della tua coppia nella barra (09 §4): scope e punti, quando ci sono (R12). */
+  conti(st){
+    return pillole(st.view, st.view.teams[st.me.seat]).filter(Boolean).join('');
+  },
+
+  /** sel (facoltativo): la carta scelta sul telefono; se ha una sola presa possibile, la presa si evidenzia in tavola.
+   *  Gli altri tre come pedine con il nome e i dorsi; le coppie con il loro segno e i conti a pillole. Sul telefono il
+   *  tuo posto e la tua coppia non ci sono (le tue carte sotto, i tuoi conti nella barra), né le regole della partita. */
   table(st, sel){
     const v = st.view;
     const viewer = st.me?.seat ?? 0;
     const myTeam = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const mv = v.showMove || null;
     const seats = [0, 1, 2, 3].map((seat) => {
-      const mine = st.me?.seat === seat, team = v.teams[seat];
+      if (st.me?.seat === seat) return '';
+      const team = v.teams[seat];
       const turn = v.turn === seat, takes = mv?.seat === seat;
-      const badge = takes ? `<span class="sn-badge">${mv.sweep ? 'Scopa!' : 'prende'}</span>` : '';
-      const backs = mine ? '' : `<span class="sn-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
-      return `<div class="sn-posto p-${placeOf(seat, viewer)} ${turn ? 'turno' : ''} ${takes ? 'prende' : ''}" data-k="sn-posto-${seat}">
-        <span class="sn-nome"><i class="sn-pallino sq-${team}"></i>${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${backs}${badge}</div>`;
+      const backs = `<span class="sn-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
+      return `<div class="sn-posto p-${placeOf(seat, viewer)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}" data-k="sn-posto-${seat}">
+        <span class="sn-chi chi">${pedina(st, seat)}<span class="sn-nome chi-nome"><i class="sn-pallino sq-${team}"></i>${esc(nameOf(st, seat))}</span></span>${backs}</div>`;
     }).join('');
-    const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t} ${myTeam === t ? 'mia' : ''}" data-k="sn-coppia-${t}">
-      <span class="sn-coppia-nome"><i class="sn-pallino sq-${t}"></i>Coppia ${COLORE[t]}</span>
-      ${v.scores[t] ? `<span class="sn-coppia-punti"><b>${v.scores[t]}</b> ${v.scores[t] === 1 ? 'punto' : 'punti'}</span>` : ''}
-      ${v.sweeps[t] ? `<span class="sn-coppia-scope">${count(v.sweeps[t], 'scopa', 'scope')}</span>` : ''}</div>`).join('');
+    const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
+      <i class="sn-pallino sq-${t}"></i>${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>`).join('');
     const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone'].filter(Boolean);
     const info = `<div class="sn-info" data-k="sn-info"><span>Smazzata ${v.deal}</span><span>Si vince a ${v.target}</span>${extra.length ? `<span>Con ${extra.join(', ')}</span>` : ''}</div>`;
 
@@ -96,7 +106,7 @@ export default {
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa presa' : ''} ${hint.includes(c) ? 'sn-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sn-ultima ultima' : ''}` })).join('');
       // M9: «Scopa!» o «Settebello» sul tavolo, solo nel fotogramma della presa
       const ev = !mv ? '' : mv.sweep ? evento('Scopa!', `sn-${v.deal}-${mv.n}`) : [mv.card, ...mv.take].includes('D7') ? evento('Settebello', `sn-${v.deal}-${mv.n}`) : '';
-      const move = mv ? `${ev}<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-etichetta">${mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `${esc(nameOf(st, mv.seat))} prende con`}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
+      const move = mv ? `${ev}<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
       centre = `${move}<div class="sn-tavola ${v.table.length > 8 ? 'sn-fitte' : v.table.length > 5 ? 'sn-molte' : ''}" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>`;
     }
     return `<div class="sn">${teams}${seats}<div class="sn-centro">${centre}</div>${info}</div>`;
@@ -110,17 +120,18 @@ export default {
     const turno = turnoCarta(st);
     const moves = turno && sel && hand.includes(sel) ? movesOf(st, sel) : null;
     let frase, choice = '';
-    if (!turno) frase = v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
+    const mv = v.showMove;
+    if (!turno) frase = mv ? (mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `Prende ${esc(nameOf(st, mv.seat))}`) : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
     else if (!moves) frase = tuoTurno();
     else if (!moves.length) frase = perche(st);
     else if (moves.length === 1 && !moves[0].take.length){
-      frase = 'Questa carta non prende niente';
-      choice = `<div class="sn-prendi"><button class="sn-presa-btn sn-lascia" type="button" data-play="${sel}#0">Lasciala in tavola</button></div>`;
+      frase = 'Non prende niente';
+      choice = `<div class="sn-prendi"><button class="sn-presa-btn sn-lascia" type="button" data-play="${sel}#0">Lasciala</button></div>`;
     } else if (moves.length === 1){
-      frase = 'Tocca di nuovo la carta per prendere';
+      frase = 'Tocca di nuovo';
       choice = `<div class="sn-prendi"><button class="sn-presa-btn" type="button" data-play="${sel}#0" aria-label="Prendi ${moves[0].take.map(cardName).join(', ')}"><span class="sn-presa-testo">Prendi</span>${faces(moves[0].take)}</button></div>`;
     } else {
-      frase = 'Più prese possibili: scegli che cosa prendere';
+      frase = 'Scegli la presa';
       choice = `<div class="sn-prendi" role="group" aria-label="Prese possibili">${moves.map((m, i) => `<button class="sn-presa-btn" type="button" data-play="${sel}#${i}" aria-label="Prendi ${m.take.map(cardName).join(', ')}"><span class="sn-presa-testo">Prendi</span>${faces(m.take)}</button>`).join('')}</div>`;
     }
     return `${momento(frase, { turno })}${choice}<div class="mano sn-mano n${hand.length}">${cards}</div>`;
@@ -155,6 +166,6 @@ export default {
     const title = mine == null ? `Vincono ${esc(groups[0].name)}` : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
     return `<h2 class="fine-titolo">${title}</h2>${r.napoleone ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
       <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })}><span><i class="sn-pallino sq-${g.team}"></i>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
-      <p class="sn-nota">L’ultima smazzata:</p>${summaryHTML(st, { title: false })}`;
+      ${summaryHTML(st, { title: false })}`;
   },
 };

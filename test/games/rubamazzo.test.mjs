@@ -259,9 +259,10 @@ test('rubamazzo: interfaccia — tocchi, scelte (prendi, ruba, lascia), fotogram
   assert.ok(!('action' in ui.tap(st, 'C3', 'C3')), 'nemmeno al secondo tocco');
   const hand = ui.hand(st, 'D9');
   for (const i of [0, 1, 2]) assert.ok(hand.includes(`data-play="D9#${i}"`));
-  assert.ok(hand.includes('Ruba a Pino &lt;b&gt; (2 carte)') && hand.includes('Prendi'));
+  // pelle «Sul tavolo» (PL-B, P3): nel pulsante due parole, il numero delle carte nell'etichetta per chi legge con la voce
+  assert.ok(hand.includes('>Ruba a Pino &lt;b&gt;<') && hand.includes('aria-label="Ruba il mazzetto di Pino &lt;b&gt; (2 carte)"') && hand.includes('Prendi'));
   assert.ok(!/mini-faccia[^"]*" data-card/.test(hand), 'le carte nei pulsanti non hanno data-card');
-  assert.ok(ui.hand(st, null).includes('devi prendere'));
+  assert.ok(ui.hand(st, null).includes('Devi prendere'));
   assert.ok(ui.hand(st, null).includes('aria-disabled="true"'));
   const html = ui.table(st);
   assert.ok(html.includes('Pino &lt;b&gt;') && !html.includes('Pino <b>'), 'i nomi sono protetti');
@@ -275,7 +276,7 @@ test('rubamazzo: interfaccia — tocchi, scelte (prendi, ruba, lascia), fotogram
   assert.ok(/data-card="B4"/.test(ui.table(st1, 'C4')) && ui.table(st1, 'C4').includes('rm-scelta'), 'la carta da prendere');
   assert.ok(!ui.table(st1, null).includes('rm-scelta'));
   assert.deepEqual(ui.tap(st1, 'D9', 'D9'), { action: ruba('D9', 2), sel: null }, 'una sola mossa: il secondo tocco gioca');
-  assert.ok(ui.hand(st1, 'D9').includes('Tocca di nuovo la carta per rubare'));
+  assert.ok(ui.hand(st1, 'D9').includes('Tocca di nuovo'));
   const two = state({ n: 3, hands: [['D9', 'C3'], ['B1'], ['B2']], table: ['B4'], piles: [[], [], ['B3', 'B9']], stock: ['C1', 'C5', 'C6'] });
   const st2 = { ...st, view: rubamazzo.view(two, 0), legal: rubamazzo.legal(two, 0) };
   assert.deepEqual(ui.tap(st2, 'D9', 'D9'), { sel: 'D9' }, 'ruba o cala: due scelte');
@@ -288,7 +289,8 @@ test('rubamazzo: interfaccia — tocchi, scelte (prendi, ruba, lascia), fotogram
   assert.ok(fr[0].ms > 0 && fr[1].state === next);
   assert.deepEqual(fr[0].state.view.piles, st.view.piles, 'nel fotogramma i mazzetti sono quelli di prima');
   const shown = ui.table(fr[0].state);
-  assert.ok(shown.includes('rm-rubato') && shown.includes('ruba il mazzetto'));
+  assert.ok(shown.includes('rm-rubato') && shown.includes('rm-furto'));
+  assert.ok(ui.moment(fr[0].state).includes('ruba a Lella'), 'il momento dice chi ruba a chi');
   const took = rubamazzo.apply(s0, 0, take('D9', 'S9'));
   const fr2 = ui.frames(st, { ...st, view: rubamazzo.view(took, 0) });
   assert.equal(fr2.length, 2);

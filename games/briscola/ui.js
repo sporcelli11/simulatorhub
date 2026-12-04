@@ -1,7 +1,7 @@
 // Briscola · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono). hand(): le carte del giocatore, solo sul telefono.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, tuoTurno, perche, rigaFine } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, tuoTurno, perche, rigaFine, conta, pedina } from '../../apps/hub/src/frasi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -23,37 +23,47 @@ export default {
     return [{ state: shown, ms: 1500 }, { state: next, ms: 0 }];
   },
 
+  /** I tuoi conti nella barra (09 §4): le carte prese da te o dalla tua coppia, quando ce ne sono (R12). */
+  conti(st){
+    const v = st.view, n = v.wonCounts[v.teams[st.me.seat]];
+    return n ? conta('carte', n, `${n} carte prese${v.seats === 4 ? ' dalla coppia' : ''}`) : '';
+  },
+
+  /** Il tavolo: gli altri come pedine con il nome, i dorsi e le carte prese (icona + numero); al centro il mazzo con la
+   *  briscola e le carte giocate. Sul telefono il tuo posto non c'è: le tue carte sono sotto, i tuoi conti nella barra. */
   table(st){
     const v = st.view, n = v.seats;
     const viewer = st.me?.seat ?? 0;
     const seats = Array.from({ length: n }, (_, seat) => {
+      if (st.me?.seat === seat) return '';
       const where = placeOf(seat, viewer, n);
-      const mine = st.me?.seat === seat;
       const turn = v.turn === seat, won = v.showWinner === seat;
-      const team = n === 4 ? `<span class="bt-squadra sq-${v.teams[seat]}">${v.teams[seat] === 0 ? 'Coppia gialla' : 'Coppia blu'}</span>` : '';
-      return `<div class="bt-posto p-${where} ${turn ? 'turno' : ''} ${won ? 'prende' : ''}">
-        <span class="bt-nome">${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${team}
-        ${mine ? '' : `<span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
-        ${v.wonCounts[v.teams[seat]] ? `<span class="bt-prese">${v.wonCounts[v.teams[seat]]} carte prese</span>` : ''}
-        ${won ? '<span class="bt-badge">prende</span>' : ''}
+      const prese = v.wonCounts[v.teams[seat]];
+      // in quattro la coppia è un segno (pallino oro, quadratino azzurro), il nome della coppia sta nell'etichetta
+      const team = n === 4 ? `<span class="squadra${v.teams[seat] ? ' b' : ''}" role="img" aria-label="${v.teams[seat] === 0 ? 'Coppia gialla' : 'Coppia blu'}"></span>` : '';
+      return `<div class="bt-posto p-${where}${turn ? ' turno' : ''}${won ? ' prende' : ''}">
+        <span class="bt-chi chi">${pedina(st, seat)}<span class="bt-nome chi-nome">${team}${esc(nameOf(st, seat))}</span></span>
+        <span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
+        ${prese ? conta('carte', prese, `${prese} carte prese`, { piccola: true, classe: 'bt-prese' }) : ''}
       </div>`;
     }).join('');
     const played = v.trick.map((t) => `<div class="bt-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}</div>`).join('');
     const stock = v.stockCount > 0
-      ? `<div class="bt-mazzo">${cardHTML(v.briscola, { extra: 'briscola' })}${v.stockCount > 1 ? backHTML({ extra: 'pila' }) : ''}<span class="bt-conta">${v.stockCount} nel mazzo</span></div>`
-      : `<div class="bt-mazzo finito"><span class="bt-conta">Briscola: ${cardHTML(v.briscola, { extra: 'mini-faccia' })}</span></div>`;
-    return `<div class="bt n${n}">${seats}<div class="bt-centro">${stock}<div class="bt-giocate">${played}</div></div></div>`;
+      ? `<div class="bt-mazzo">${cardHTML(v.briscola, { extra: 'briscola' })}${v.stockCount > 1 ? backHTML({ extra: 'pila' }) : ''}${conta('mazzo', v.stockCount, `${v.stockCount} carte nel mazzo`, { piccola: true, classe: 'bt-conta' })}</div>`
+      : `<div class="bt-mazzo finito"><span class="bt-conta">Briscola ${cardHTML(v.briscola, { extra: 'mini-faccia' })}</span></div>`;
+    return `<div class="bt n${n}${st.me?.seat != null ? ' da-telefono' : ''}">${seats}<div class="bt-centro">${stock}<div class="bt-giocate">${played}</div></div></div>`;
   },
 
   hand(st, sel){
     const v = st.view;
     const cards = (v.hand || []).map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, sel) })).join('');
-    const partner = v.partnerHand ? `<div class="mano-compagno"><span>Le carte del tuo compagno</span>${v.partnerHand.map((c) => cardHTML(c, { extra: 'mini-faccia' })).join('')}</div>` : '';
+    const compagno = v.partnerHand && st.me ? (st.me.seat + 2) % 4 : null;
+    const partner = v.partnerHand ? `<div class="mano-compagno"><span class="bt-chi chi">${pedina(st, compagno)}<span class="bt-nome chi-nome">${esc(nameOf(st, compagno))}</span></span>${v.partnerHand.map((c) => cardHTML(c, { extra: 'mini-faccia' })).join('')}</div>` : '';
     const turno = st.legal.length > 0;
     const scelta = turno && sel && (v.hand || []).includes(sel) ? mosseDi(st, sel) : null;
-    const frase = !turno ? (v.turn != null ? tocca(st, v.turn) : 'Un attimo…')
+    const frase = !turno ? (v.showWinner != null ? `Prende ${esc(nameOf(st, v.showWinner))}` : v.turn != null ? tocca(st, v.turn) : 'Un attimo…')
       : scelta && !scelta.length ? perche(st)
-      : scelta && conferma() === 'due' ? 'Tocca di nuovo la carta per giocarla'
+      : scelta && conferma() === 'due' ? 'Tocca di nuovo'
       : tuoTurno();
     return `${partner}${momento(frase, { turno })}<div class="mano n${(v.hand || []).length}">${cards}</div>`;
   },

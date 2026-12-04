@@ -8,7 +8,7 @@
 // Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
 // Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
 
@@ -19,6 +19,11 @@ const TEAM = ['Coppia gialla', 'Coppia blu'];
 const sideName = (st, team) => (st.view.seats === 4 ? TEAM[team] : nameOf(st, team));
 const sidePlayers = (st, team) => st.view.teams.flatMap((t, seat) => (t === team ? [nameOf(st, seat)] : [])).join(' e ');
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+/** Il segno della coppia (pallino oro, quadratino azzurro): il nome della coppia sta nell'etichetta. */
+const segno = (team) => `<span class="squadra${team ? ' b' : ''}" role="img" aria-label="${TEAM[team]}"></span>`;
+/** I conti di una parte come pillole icona + numero (09 §2.3): punti e prese, solo se più di 0 (R12). */
+const pillole = (v, t, opts = {}) => [v.scores[t] && conta('punti', v.scores[t], `${v.scores[t]} ${v.scores[t] === 1 ? 'punto' : 'punti'}`, opts),
+  v.tricks[t] && conta('carte', v.tricks[t], count(v.tricks[t], 'presa', 'prese'), opts)];
 const SIGNALS = {
   busso: ['Busso', 'chiedo la più alta'],
   striscio: ['Striscio', 'ne ho altre'],
@@ -26,6 +31,8 @@ const SIGNALS = {
 };
 const PLURAL = { 1: 'assi', 2: 'due', 3: 'tre' };
 
+/** Un'accusa in breve, per il posto al tavolo: «Napoletana», «Tre assi», «Quattro tre» (il resto nell'etichetta). */
+const accusaBreve = (a) => (a.kind === 'napoletana' ? 'Napoletana' : `${a.kind === 'quattro' ? 'Quattro' : 'Tre'} ${PLURAL[a.rank]}`);
 /** Testo di un'accusa: «Napoletana di denari», «Tre assi: manca l’asso di spade», «Quattro tre». */
 export function accusaText(a){
   if (a.kind === 'napoletana') return `Napoletana di ${IT_SUIT_NAMES[a.suit]}`;
@@ -51,7 +58,7 @@ export function sortHand(hand){
 }
 const playsOf = (st, card) => (st.legal || []).filter((a) => a.type === 'gioca' && a.card === card);
 
-/** Riepilogo dei punti di una smazzata: una colonna per coppia (o giocatore, in due). */
+/** Riepilogo dei punti di una smazzata: in vista i punti di ognuno, la tabella nei dettagli (aperti sulla TV). */
 function summaryHTML(st, { title = true } = {}){
   const v = st.view, s = v.summary;
   if (!s) return '';
@@ -66,9 +73,10 @@ function summaryHTML(st, { title = true } = {}){
     row(`Totale (a ${v.target})`, (t) => v.scores[t], 'ts-partita'),
   ].join('');
   const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
-  return `<div class="ts-riepilogo">${title ? `<h3 class="ts-titolo">Fine della smazzata ${s.deal}</h3>` : ''}
-    <table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-    <p class="ts-nota">Carte: l’asso vale 1, tre, due e figure un terzo. I terzi che avanzano non si contano.</p>${tie}</div>`;
+  const tabella = `<table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+    <p class="ts-nota">Carte: l’asso vale 1, tre, due e figure un terzo. I terzi che avanzano non si contano.</p>${tie}`;
+  const chi = title ? `<ul class="ts-smazzata">${cols.map((t) => `<li><span class="chi-nome">${v.seats === 4 ? segno(t) : ''}${esc(v.seats === 4 ? sidePlayers(st, t) : sideName(st, t))}</span>${conta('punti', s.points[t], `${s.points[t]} ${s.points[t] === 1 ? 'punto' : 'punti'} nella smazzata`)}</li>`).join('')}</ul>` : '';
+  return `<div class="ts-riepilogo">${title ? `<h3 class="ts-titolo">Smazzata ${s.deal}</h3>` : ''}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
 }
 
 export default {
@@ -76,7 +84,7 @@ export default {
   moment(st){
     const v = st.view;
     if (v.showWinner != null) return `Prende ${esc(nameOf(st, v.showWinner))}`;
-    if (v.phase === 'smazzata') return `Fine della smazzata <small>${daLeCarte(st)}</small>`;
+    if (v.phase === 'smazzata') return daLeCarte(st);
     return v.turn != null ? tocca(st, v.turn) : '';
   },
 
@@ -98,6 +106,14 @@ export default {
     return [{ state: shown, ms: 1600 }, { state: next, ms: 0 }];
   },
 
+  /** I tuoi conti nella barra (09 §4): punti e prese tuoi o della tua coppia, quando ci sono (R12). */
+  conti(st){
+    return pillole(st.view, st.view.teams[st.me.seat]).filter(Boolean).join('');
+  },
+
+  /** Il tavolo: gli altri come pedine con il nome, i dorsi e (sul telefono) i conti a pillole; le accuse in breve, la
+   *  carta pescata, l'ultima presa. Il segnapunti con le regole della partita è solo sulla TV (sul telefono i tuoi
+   *  conti sono nella barra e quelli degli altri ai loro posti). */
   table(st){
     const v = st.view, n = v.seats;
     const viewer = st.me?.seat ?? 0;
@@ -109,22 +125,22 @@ export default {
       const mine = st.me?.seat === seat;
       const team = v.teams[seat];
       const turn = v.turn === seat, wins = v.showWinner === seat;
-      const label = n === 4 ? `<span class="ts-squadra sq-${team}">${TEAM[team]}</span>` : '';
-      const badge = wins ? '<span class="ts-badge">prende</span>' : '';
-      const acc = v.accuse.filter((a) => a.seat === seat).map((a) => `<span class="ts-accusa">${esc(accusaText(a))} <b>+${a.points}</b></span>`).join('');
+      const acc = v.accuse.filter((a) => a.seat === seat).map((a) => `<span class="ts-accusa" role="img" aria-label="${esc(accusaText(a))}: ${a.points} punti">${accusaBreve(a)} <b>+${a.points}</b></span>`).join('');
       const drawn = (v.draws || []).find((d) => d.seat === seat);
       const showDrawn = drawn && !inHand.has(drawn.card) && !onTable.has(drawn.card);
       const pile = lt && lt.winner === seat && v.phase === 'play'
         ? `<span class="ts-pila" aria-label="Ultima presa">${lt.cards.map((t) => cardHTML(t.card)).join('')}</span>` : '';
-      return `<div class="ts-posto p-${where} ${n === 4 ? `sq-${team}` : ''} ${turn ? 'turno' : ''} ${wins ? 'prende' : ''}">
-        <span class="ts-nome">${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${label}${badge}
-        ${mine ? '' : `<span class="ts-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
+      // sul telefono il tuo posto è senza nome (le tue carte sono sotto): restano le tue accuse, la pescata e la presa
+      return `<div class="ts-posto p-${where} ${n === 4 ? `sq-${team}` : ''}${turn ? ' turno' : ''}${wins ? ' prende' : ''}${mine ? ' mio' : ''}">
+        ${mine ? '' : `<span class="ts-chi chi">${pedina(st, seat)}<span class="ts-nome chi-nome">${n === 4 ? segno(team) : ''}${esc(nameOf(st, seat))}</span></span>
+        <span class="ts-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
+        ${st.me && !mine && (n === 2 || team !== v.teams[st.me.seat]) ? conti(pillole(v, team, { piccola: true }), 'ts-posto-conti') : ''}
         ${acc ? `<span class="ts-accuse">${acc}</span>` : ''}
-        ${showDrawn ? `<span class="ts-pescata"><span>ha pescato</span>${cardHTML(drawn.card)}</span>` : ''}${pile}
+        ${showDrawn ? `<span class="ts-pescata" role="img" aria-label="Carta pescata da ${esc(nameOf(st, seat))}">${cardHTML(drawn.card)}</span>` : ''}${pile}
       </div>`;
     }).join('');
 
-    const score = `<div class="ts-punteggio">${v.scores.map((p, t) => `<span class="ts-parte sq-${t}"><span class="ts-parte-nome">${esc(sideName(st, t))}</span>${p ? `<b>${p}</b>` : ''}${v.tricks[t] ? `<small>${count(v.tricks[t], 'presa', 'prese')}</small>` : ''}</span>`).join('')}
+    const score = `<div class="ts-punteggio">${v.scores.map((p, t) => `<span class="ts-parte sq-${t}"><span class="ts-parte-nome">${n === 4 ? segno(t) : ''}${esc(n === 4 ? sidePlayers(st, t) : sideName(st, t))}</span>${p ? `<b>${p}</b>` : ''}${v.tricks[t] ? `<small>${count(v.tricks[t], 'presa', 'prese')}</small>` : ''}</span>`).join('')}
       <span class="ts-meta">Si vince a ${v.target} · smazzata ${v.deal}${v.phase === 'play' ? ` · presa ${Math.min(v.trickNo + 1, v.tricksPerDeal)} di ${v.tricksPerDeal}` : ''}</span></div>`;
 
     let centre;
@@ -135,10 +151,9 @@ export default {
         const sig = t.segnale ? `<span class="ts-segnale">${SIGNALS[t.segnale][0]}</span>` : '';
         return `<div class="ts-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}${sig}</div>`;
       }).join('');
-      const empty = !v.trick.length && v.turn != null ? `<span class="ts-esce">${v.turn === st.me?.seat ? 'Esci tu' : `Esce ${esc(nameOf(st, v.turn))}`}</span>` : '';
-      centre = `<div class="ts-giocate">${played}${empty}</div>`;
+      centre = `<div class="ts-giocate">${played}</div>`;
     }
-    const stock = n === 2 ? `<div class="ts-monte">${v.stockCount ? `${backHTML({ extra: 'mini' })}<span>${count(v.stockCount, 'carta', 'carte')} nel monte</span>` : '<span>Monte finito</span>'}</div>` : '';
+    const stock = n === 2 ? `<div class="ts-monte">${v.stockCount ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel monte`, { piccola: true }) : '<span>Monte finito</span>'}</div>` : '';
     return `<div class="ts n${n} ${summary ? 'ts-fine' : ''}">${score}${seats}<div class="ts-centro">${centre}</div>${stock}</div>`;
   },
 
@@ -159,26 +174,27 @@ export default {
     const lead = v.trick[0]?.card;
     const picked = myTurn && sel && hand.includes(sel) ? playsOf(st, sel) : null;
     const sigs = picked ? picked.filter((a) => a.segnale) : [];
+    // il nastro dice «Tocca a te»; sotto, piccola, solo la regola che ferma qualche carta (view.vincolo, dal tavolo)
     let hint;
-    if (!myTurn) hint = v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
+    if (!myTurn) hint = v.showWinner != null ? `Prende ${esc(nameOf(st, v.showWinner))}` : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
     else if (picked && !picked.length) hint = perche(st);
-    else if (picked && sigs.length) hint = conferma() === 'due' ? 'Tocca di nuovo la carta, o scegli un segnale' : 'Scegli un segnale, o gioca e basta';
-    else if (picked) hint = 'Tocca di nuovo la carta per giocarla';
-    else if (v.vincolo) hint = `Tocca a te <small>${esc(v.vincolo)}</small>`;
-    else if (lead && !hand.some((c) => suitOf(c) === suitOf(lead))) hint = `Tocca a te <small>Non hai ${IT_SUIT_NAMES[suitOf(lead)]}: gioca la carta che vuoi</small>`;
-    else hint = tuoTurno(lead ? undefined : 'esci con una carta');
+    else if (picked && sigs.length) hint = 'Scegli il segnale';
+    else if (picked) hint = 'Tocca di nuovo';
+    else if (v.vincolo) hint = `${tuoTurno()} <small>${esc(v.vincolo)}</small>`;
+    else hint = tuoTurno();
 
     const accs = legal.filter((a) => a.type === 'accusa');
-    if (accs.length && !sel) hint = 'Tocca a te <small>Prima accusa, poi gioca</small>';
+    if (accs.length && !sel) hint = `${tuoTurno()} <small>Prima accusa</small>`;
     const accHTML = accs.length ? `<div class="ts-azioni" role="group" aria-label="Accuse">${accs.map((a) => {
       const c = parseCombo(a.combo);
-      return `<button class="ts-pulsante ts-accusa-btn" type="button" data-act="accusa:${esc(a.combo)}">Accusa: ${esc(accusaText(c))} <b>+${c.points}</b></button>`;
+      return `<button class="ts-pulsante ts-accusa-btn" type="button" data-act="accusa:${esc(a.combo)}">${esc(accusaText(c))} <b>+${c.points}</b></button>`;
     }).join('')}</div>` : '';
     const pending = (v.pending || []).length && myTurn
-      ? `<p class="ts-avviso-accusa">Quando giochi, il tavolo accusa per te: ${v.pending.map((a) => `${esc(accusaText(a))} +${a.points}`).join(', ')}</p>` : '';
+      ? `<p class="ts-avviso-accusa">Accusi giocando: ${v.pending.map((a) => `${esc(accusaBreve(a))} +${a.points}`).join(', ')}</p>` : '';
+    // i segnali: una parola per pulsante; che cosa vogliono dire sta nell'etichetta e nelle regole
     const sigHTML = sigs.length ? `<div class="ts-azioni" role="group" aria-label="Segnali al compagno">
-        <button class="ts-pulsante ts-chiaro" type="button" data-play="${sel}">Gioca e basta</button>
-        ${sigs.map((a) => `<button class="ts-pulsante" type="button" data-play="${sel}#${a.segnale}">${SIGNALS[a.segnale][0]}<small>${SIGNALS[a.segnale][1]}</small></button>`).join('')}</div>` : '';
+        <button class="ts-pulsante ts-chiaro" type="button" data-play="${sel}" aria-label="Gioca senza segnale">Gioca</button>
+        ${sigs.map((a) => `<button class="ts-pulsante" type="button" data-play="${sel}#${a.segnale}" aria-label="${SIGNALS[a.segnale][0]}: ${SIGNALS[a.segnale][1]}">${SIGNALS[a.segnale][0]}</button>`).join('')}</div>` : '';
     return `<div class="ts-mano ${accHTML || sigHTML || pending ? 'ts-con-azioni' : ''}">${momento(hint, { turno: myTurn })}${accHTML}${pending}${sigHTML}
       <div class="mano ts-carte n${hand.length}">${cards}</div></div>`;
   },
@@ -212,11 +228,11 @@ export default {
 
   result(st){
     const r = st.status.result, v = st.view, n = v.seats;
-    const groups = r.points.map((p, team) => ({ p, team, name: n === 4 ? `${TEAM[team]}: ${sidePlayers(st, team)}` : sideName(st, team) }));
+    const groups = r.points.map((p, team) => ({ p, team, name: n === 4 ? sidePlayers(st, team) : sideName(st, team) }));
     groups.sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = mine == null ? `Vince ${esc(groups[0].name)}` : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })}><span>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
-      <p class="ts-nota">L’ultima smazzata:</p>${summaryHTML(st, { title: false })}`;
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })}><span>${n === 4 ? segno(g.team) : ''}${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
+      ${summaryHTML(st, { title: false })}`;
   },
 };

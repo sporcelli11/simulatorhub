@@ -1,19 +1,22 @@
-// Partita sul telefono · il guscio comune a tutti i giochi (00-direzione-creativa §6.1), dall'alto in basso:
-//   barra (48 px): «⋯» (menu-tavolo) · nome del gioco con il codice del tavolo sotto. Niente pulsante TV: «Come
-//   giocate» si sceglie prima della partita (decisione dell'utente del 04/12)
-//   tavolo: ui.table(st, sel), con i posti del gioco (.posto); almeno il 32% dell'altezza, scorre dentro di sé
-//   cassetto (.cassetto): striscia sottile sopra il momento, solo quando serve (S21: «La TV si è scollegata ·
-//   Ricollega»), poi ui.hand(st, sel), cioè il momento (.momento, una frase), la mano e la .barra-azioni
-//   fine: pannello che scorre, con il piede fisso (capotavola: ancora/salotto; ospite: regole/esci). In modo TV, con la
-//   TV collegata, il telefono mostra solo il tuo risultato in una riga e le azioni: la classifica è sulla TV (S28)
+// Partita sul telefono · il guscio comune a tutti i giochi, nella pelle «Sul tavolo» (09 §2-§4), dall'alto in basso:
+//   barra: «⋯» (tondo da 48, menu-tavolo) · nome del gioco · i tuoi conti come pillole icona + numero (ui.conti, se il
+//   gioco ce l'ha). Niente pulsante TV: «Come giocate» si sceglie prima della partita (decisione dell'utente del 04/12);
+//   il codice del tavolo sta nel menu «⋯»
+//   tavolo: ui.table(st, sel), con le pedine degli altri; almeno il 32% dell'altezza, scorre dentro di sé
+//   cassetto (.cassetto), sul panno: striscia sottile solo quando serve (S21: «La TV si è scollegata · Ricollega»), poi
+//   ui.hand(st, sel), cioè il momento (.momento: una scritta di stato, nel tuo turno il nastro «Tocca a te»), la mano
+//   e la .barra-azioni
+//   fine: il risultato sul panno (nastro, righe con i punti), i dettagli chiusi, il piede fisso con due azioni. Il
+//   tavolo non c'è più: la partita è finita. In modo TV, con la TV collegata, il telefono mostra solo il tuo risultato
+//   in una riga e le azioni: la classifica è sulla TV (S28)
 // Il contenuto di tavolo e mano lo disegna games/<id>/ui.js. Solo HTML: i gestori di data-act sono in main.js.
 import { gameInfo } from '../../../games/catalog.js';
 import { ICON } from './icons.js';
 import { onAir } from './cast.js';
-import { momento } from './frasi.js';
+import { momento, capotavola } from './frasi.js';
 
 /** Chi è al tavolo senza posto (arrivato a partita finita, o in più): vede il tavolo come la TV, nessuna mano. */
-const GUARDA = 'Guardi la partita: entri alla prossima.';
+const GUARDA = 'Guardi la partita';
 
 /** Il modo scelto per il tavolo all'apertura (08 §8.2): 'tv', 'telefoni' o 'computer'; null se non si sa. */
 export function modoTavolo(code){
@@ -36,12 +39,15 @@ export function strisciaTV(r, st){
   return tvVista.has(r.code) && st.me?.capo && modoTavolo(r.code) === 'tv' ? STRISCIA_TV : '';
 }
 
-/** Il piede della fine partita: due azioni, sempre nello schermo. */
+/** Il piede della fine partita: due azioni con l'icona, sempre nello schermo (09 §2.1: icona + una o due parole). */
 export function finePiede(st){
   return st.me?.capo
-    ? '<button class="btn" type="button" data-act="ancora">Un’altra partita</button><button class="btn chiaro" type="button" data-act="salotto">Cambia gioco o regole</button>'
-    : '<button class="btn chiaro" type="button" data-act="regole">Regole</button><button class="btn chiaro" type="button" data-act="esci">Lascia il tavolo</button>';
+    ? `<button class="btn" type="button" data-act="ancora">${ICON.gioca}Ancora</button><button class="btn chiaro" type="button" data-act="salotto">${ICON.carte}Cambia gioco</button>`
+    : `<button class="btn chiaro" type="button" data-act="regole">${ICON.regole}Regole</button><button class="btn chiaro" type="button" data-act="esci">${ICON.esci}Esci</button>`;
 }
+
+/** Sotto il risultato, per chi non è il capotavola: chi decide se si gioca ancora (la corona è il capotavola). */
+const decide = (st, seduto) => `<p class="tel-fine-nota">${ICON.corona}<span>${seduto ? `Decide ${capotavola(st)}` : 'Entri alla prossima'}</span></p>`;
 
 /**
  * S28 · il tuo risultato in una riga, dal risultato del gioco (ui.result): il titolo («Avete perso») e, se le righe
@@ -73,13 +79,13 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${rigaRisultato(ui.result(st))}</h2></div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${st.me?.capo ? '' : `<p class="tel-fine-nota">${seduto ? 'Il capotavola decide se giocare ancora.' : 'Ti siedi alla prossima partita, quando il capotavola ridà le carte.'}</p>`}</div>
+      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}
     <header class="tel-barra">
-      <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo" aria-haspopup="dialog">${ICON.altro}</button>
-      <span class="tel-gioco">${g.name}<small>Tavolo ${r.code}</small></span>
+      <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
+      <span class="tel-gioco">${g.name}</span>${!over && seduto && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, seduto ? sel : null)}</section>
     ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${ui.hand(st, sel)}</section>`

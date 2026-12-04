@@ -18,7 +18,7 @@ const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
 const args = process.argv.slice(2);
-const only = args.filter((a) => /^(B-?\d+|S\d+|M)$/.test(a));   // B-1…B-10 (criteri), B9 (contrasti, testi, sovrapposizioni), S21 (storie), M (movimento)
+const only = args.filter((a) => /^(B-?\d+|S\d+|M|P|V)$/.test(a));   // B-1…B-10 (criteri), B9 (contrasti, testi, sovrapposizioni), S21 (storie), M (movimento), P (parole), V (schermate della pelle)
 const gi = args.indexOf('--giochi');
 const onlyGames = gi >= 0 ? args[gi + 1].split(',') : null;
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
@@ -130,7 +130,7 @@ async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = nu
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
   await p.goto(`${srv.url}/#/${tv ? 'tv' : 't'}/${T.code}`);
-  await p.waitForSelector(tv ? '.tv-tavolo' : '.tel-tavolo', { timeout: 10000 });
+  await p.waitForSelector(tv ? '.tv-tavolo' : '.tel-barra', { timeout: 10000 });
   await p.waitForTimeout(400);
   p.ctx = ctx;
   return p;
@@ -667,7 +667,105 @@ async function provaRisultato(){
   } finally { T.chiudi(); }
 }
 
+// ---------- P (09 §2.5): parole visibili sul telefono, in partita ≤ 12 e alla fine ≤ 20, senza i nomi ----------
+// Si contano le parole (con almeno una lettera) dei testi che si vedono nella pagina del telefono senza aprire fogli:
+// anche quelli da scorrere, non quelli nascosti (display, visibility, opacity 0, «Altro…» chiuso). Non contano i nomi
+// dei giocatori, il codice del tavolo, i numeri (hanno la loro icona) e ciò che sta dentro le carte.
+const TETTO = { partita: 12, fine: 20 };
+function testiVisibili(){
+  const vis = (el) => { if (!el.getClientRects().length) return false; for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
+  const out = [];
+  const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()){
+    const t = n.textContent.replace(/\s+/g, ' ').trim();
+    const el = n.parentElement;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig') || !vis(el)) continue;
+    out.push(t);
+  }
+  return out.join(' ');
+}
+function parole(testo, T){
+  let t = ` ${testo} `;
+  for (const nome of [...NAMES, T.code]) t = t.replace(new RegExp(`(^|[^\\p{L}])${nome}(?=[^\\p{L}]|$)`, 'gu'), '$1 ');
+  return t.match(/\p{L}[\p{L}'’]*/gu) || [];
+}
+const paroleMisurate = [];
+async function contaParole(p, T, game, schermo){
+  const w = parole(await p.evaluate(testiVisibili), T);
+  paroleMisurate.push({ game, schermo, n: w.length, parole: w.join(' ') });
+  const tetto = schermo.startsWith('fine') ? TETTO.fine : TETTO.partita;
+  check('P', `${game} ${schermo}: ${w.length} parole (tetto ${tetto})`, w.length <= tetto, w.join(' '));
+}
+async function provaParole(game){
+  const cfg = GIOCHI[game];
+  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 });
+  try {
+    await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    const vp = { width: 390, height: 844 };
+    let p = await apri(T, { viewport: vp });
+    await contaParole(p, T, game, 'partita, tocca a te');
+    await p.ctx.close();
+    await T.avanza(() => false, { ms: 240000 });
+    if (T.st.table.phase !== 'fine') return check('P', `${game}: la partita finisce`, false, T.st.table.phase);
+    for (const i of [0, 1]){
+      p = await apri(T, { i, viewport: vp });
+      await p.waitForSelector('.tel-fine');
+      await contaParole(p, T, game, `fine ${i ? 'ospite' : 'capotavola'}`);
+      await p.ctx.close();
+    }
+    // in modo TV, con la TV accesa, il telefono ha la riga del risultato (S28)
+    const tv = await apri(T, { tv: true });
+    p = await apri(T, { viewport: vp, modo: 'tv' });
+    await p.waitForSelector('.tel-fine.corta', { timeout: 5000 }).catch(() => {});
+    await contaParole(p, T, game, 'fine con la TV');
+    await p.ctx.close(); await tv.ctx.close();
+  } finally { T.chiudi(); }
+}
+
+// ---------- V (09 §8): schermate per l'occhio, telefono 390×844, computer 1366×768 e TV 1920×1080, nelle due stagioni ----------
+const STAGIONI = { feste: '2026-12-04T10:00:00', estate: '2026-06-15T10:00:00' };
+async function apriIl(T, quando, opts){
+  const p = await apri(T, opts);
+  await p.ctx.clock.setFixedTime(new Date(quando));
+  await p.reload(); await p.waitForSelector(opts.tv ? '.tv-tavolo' : '.tel-barra', { timeout: 10000 }); await p.waitForTimeout(400);
+  return p;
+}
+async function provaVista(game){
+  const cfg = GIOCHI[game];
+  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 });
+  try {
+    await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    for (const [stagione, quando] of Object.entries(STAGIONI)){
+      for (const [nome, opts] of [['tel', { viewport: { width: 390, height: 844 } }], ['pc', { viewport: { width: 1366, height: 768 } }], ['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }]]){
+        const p = await apriIl(T, quando, opts);
+        const m = await p.evaluate(pageAudit);
+        const pb = problemi(m, { schermo: nome === 'tv' ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false }).filter((x) => !/mr-emoji/.test(x));
+        check('V', `${game} ${nome} ${stagione}: contrasti e misure dei testi`, !pb.length, pb.slice(0, 4).join(' · '));
+        check('V', `${game} ${nome} ${stagione}: niente trabocco orizzontale`, m.scrollW <= m.vw, `${m.scrollW} su ${m.vw}`);
+        if (!opts.tv){ const sov = await p.evaluate(sovrapposti); check('V', `${game} ${nome} ${stagione}: nessun testo sovrapposto`, !sov.length, sov.slice(0, 4).join(' · ')); }
+        await shot(p, `v-${game}-${nome}-${stagione}`);
+        await p.ctx.close();
+      }
+    }
+    await T.avanza(() => false, { ms: 240000 });
+    if (T.st.table.phase !== 'fine') return;
+    for (const [stagione, quando] of Object.entries(STAGIONI)){
+      for (const [nome, opts] of [['fine-tel', { viewport: { width: 390, height: 844 } }], ['fine-ospite', { i: 1, viewport: { width: 390, height: 844 } }], ['fine-tv', { tv: true }]]){
+        const p = await apriIl(T, quando, opts);
+        await p.waitForTimeout(500);
+        const m = await p.evaluate(pageAudit);
+        const pb = problemi(m, { schermo: nome === 'fine-tv' ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false });
+        check('V', `${game} ${nome} ${stagione}: contrasti e misure dei testi`, !pb.length, pb.slice(0, 4).join(' · '));
+        await shot(p, `v-${game}-${nome}-${stagione}`);
+        await p.ctx.close();
+      }
+    }
+  } finally { T.chiudi(); }
+}
+
 try {
+  if (want('P')) for (const g of giochi) await provaParole(g);
+  if (only.includes('V')) for (const g of giochi) await provaVista(g);   // solo a richiesta: 154 schermate
   if (want('S28')) await provaRisultato();
   if (want('M')) await provaMovimento();
   if (want('S21')) await provaTVScollegata();
@@ -685,6 +783,10 @@ try {
 } finally {
   await browser.close();
   await srv.close();
+}
+if (paroleMisurate.length){
+  console.log('\nParole visibili sul telefono (09 §2.5, senza nomi, codice e numeri):');
+  for (const x of paroleMisurate) console.log(`  ${x.game.padEnd(17)} ${x.schermo.padEnd(20)} ${String(x.n).padStart(3)}  ${x.parole}`);
 }
 console.log(`\n${ok.length} controlli verdi, ${fails.length} rossi`);
 if (fails.length){ for (const f of fails) console.log(`✗ ${f}`); process.exit(1); }
