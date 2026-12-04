@@ -95,3 +95,40 @@ test('cambia gioco (S27): il catalogo del modo, prima i giochi che vanno, gli al
   assert.ok(pc.every((x) => !x.off && gameInfo(x.id).computer));
   assert.match(salotto({ played: 1 }, 'telefoni'), /data-act="cambia-gioco"/, 'nel tavolo il pulsante apre il foglio');
 });
+
+const { menuTavoloHTML } = await import('../../apps/hub/src/menu-tavolo.js');
+const { iniziataHTML } = await import('../../apps/hub/src/salotto.js');
+const voci = (html) => [...html.matchAll(/data-act="([a-z-]+)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span>([^<]*(?:<b>[^<]*<\/b>[^<]*)?)<\/span>|<legend>([^<]+)<\/legend>|<summary>[\s\S]*?<span>([^<]+)<\/span><\/summary>/g)]
+  .map((m) => (m[1] ? `${m[1]}:${m[2].replace(/<\/?b>/g, '')}` : m[3] || m[4]));
+test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e solo se la TV manca', () => {
+  const st = stato({ tv: 1 });
+  st.table.phase = 'partita';
+  assert.deepEqual(voci(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })),
+    ['regole:Regole di Briscola', 'condividi:Invita (ABCDE)', 'Conferma la carta', 'Il tuo mazzo', 'esci:Lascia il tavolo', 'interrompi:Interrompi la partita']);
+  st.table.tv = 0;
+  assert.match(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' }), /data-act="cast"[^>]*>[\s\S]*?<span>Ricollega la TV<\/span>/);
+  assert.ok(!/data-act="(cast|ferma-tv)"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni' })), 'con i telefoni niente TV');
+  st.table.phase = 'salotto';
+  assert.ok(!/data-act="cast"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })), 'nel salotto c\'è già il passo «Collega la TV»');
+  st.table.phase = 'partita';
+  const ospite = stato({ me: 'g2' }); ospite.table.phase = 'partita';
+  assert.ok(!/interrompi/.test(menuTavoloHTML({ code: 'ABCDE', st: ospite, modo: 'tv' })), 'Interrompi solo per il capotavola');
+});
+test('arrivato a partita iniziata (S17, R11): una sola uscita, «Torna all\'inizio»', () => {
+  const st = stato({ me: null }); st.table.phase = 'partita'; st.me = null;
+  const html = iniziataHTML(r, st, gameInfo('briscola'), { nome: 'Pino' });
+  assert.equal(conta(html, /href="#\/"/g), 1);
+  assert.match(html, /<a class="btn testo" href="#\/">Torna all’inizio<\/a>/);
+  assert.match(html, /Entrerai come <b>Pino<\/b> · <button[^>]*data-act="cambia-nome"/);
+});
+test('movimento dell\'hub (08 §7.3): niente animazioni infinite, «chiama» una volta sola con transform', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const f of ['menu.css', 'salotto.css', 'trasmissione.css']){
+    const css = await readFile(new URL(`../../apps/hub/src/${f}`, import.meta.url), 'utf8');
+    assert.ok(!/infinite/.test(css), `${f}: animazione infinita`);
+    assert.ok(!/galleggia/.test(css), `${f}: galleggia`);
+  }
+  const tx = await readFile(new URL('../../apps/hub/src/trasmissione.css', import.meta.url), 'utf8');
+  assert.match(tx, /\.btn-tv\.invito \{ animation: chiama [^;]* 1; \}/);
+  assert.match(tx, /@keyframes chiama \{ 50% \{ transform: scale\(1\.04\); \} \}/);
+});

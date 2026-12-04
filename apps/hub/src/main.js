@@ -38,7 +38,7 @@ import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML } from './partita.js';
 import { tvScreen } from './tv.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -389,6 +389,9 @@ function sceltaRegola(k, v){
   if (conn && shown?.me?.capo && shown.table.game) conn.send({ t: 'gioco', game: shown.table.game, options: { ...shown.table.options, [k]: v } });
 }
 document.addEventListener('submit', (e) => {
+  // «Chiudi» e «Torna al tavolo» dei fogli (form method="dialog"): il foglio scende, poi si chiude (M6)
+  const d = e.target.method === 'dialog' && e.target.closest('dialog.dialogo');
+  if (d){ e.preventDefault(); return chiudiPiano(d); }
   const f = e.target.closest('[data-form]'); if (!f) return;
   e.preventDefault();
   const err = (t) => { const box = f.querySelector('.errore'); if (box){ box.textContent = t; box.hidden = false; } };
@@ -431,5 +434,15 @@ addEventListener('keydown', (e) => {
   items[(i < 0 ? (d > 0 ? 0 : items.length - 1) : (i + d + items.length) % items.length)].focus();
   e.preventDefault();
 });
-addEventListener('hashchange', () => enter(route()));
+// Esc sui fogli: scende anche così (M6). L'evento cancel non sale: si ascolta in cattura.
+document.addEventListener('cancel', (e) => { if (e.target.matches?.('dialog.dialogo')){ e.preventDefault(); chiudiPiano(e.target); } }, true);
+// M7: avanti o indietro? Indietro se si torna alla pagina di prima (freccia, tasto del telefono, uscita dal tavolo vuoto)
+const storia = [location.hash.replace(/^#?\/?/, '')];
+function verso(){
+  const h = location.hash.replace(/^#?\/?/, '');
+  const indietro = storia.length > 1 && storia[storia.length - 2] === h;
+  if (indietro) storia.pop(); else { storia.push(h); if (storia.length > 40) storia.shift(); }
+  document.documentElement.dataset.verso = indietro ? 'indietro' : 'avanti';
+}
+addEventListener('hashchange', () => { verso(); enter(route()); });
 enter(route());

@@ -1,7 +1,7 @@
 // Fogli del tavolo · tre finestre (<dialog class="dialogo">) che si aprono sopra il salotto, la partita e la fine senza
 // cambiare rotta: il collegamento al tavolo resta aperto (00-direzione-creativa.md §5.2, 04-architettura §3.4, §3.12).
-//   - menu «⋯» (#menu-tavolo): Regole, TV, Invita, Il tuo mazzo, Conferma la carta, Lascia il tavolo, Interrompi
-//     (solo il capotavola, in partita);
+//   - menu «⋯» (#menu-tavolo, 08 S20): Regole, Invita, Conferma la carta, Il tuo mazzo, Lascia il tavolo, Interrompi
+//     (solo il capotavola, in partita), «Ricollega la TV» solo con la TV e solo se la TV manca (table.tv 0);
 //   - regole del gioco (#foglio-regole), con le varianti in uso al tavolo;
 //   - conferma (#conferma): una domanda, un sì e un no;
 //   - il nome (#foglio-nome): «Cambia» accanto al proprio nome (08 S16);
@@ -40,24 +40,26 @@ export const aperto = (id) => !!document.getElementById(id)?.open;
 // ---------- menu «⋯» ----------
 const voce = (act, icon, testo, extra = '') => `<button type="button" class="voce" data-act="${act}" ${extra}>${ICON[icon] || ''}<span>${testo}</span></button>`;
 
-/** ctx: { code, st (vista del tavolo), air (in onda?) } → html del menu. */
-export function menuTavoloHTML({ code, st, air }){
+/** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer) } → html del menu. Niente TV fissa (08 R1). */
+export function menuTavoloHTML({ code, st, modo }){
   const g = gameInfo(st?.table.game);
   const capo = !!st?.me?.capo, partita = st?.table.phase === 'partita';
   const uno = conferma() === 'uno';
+  // nel salotto c'è già il passo «Collega la TV» (S10): qui solo in partita e a fine partita (R1)
+  const ricollega = modo === 'tv' && st && !(st.table.tv > 0) && st.table.phase !== 'salotto';
   return `${chiudiX}<h2 id="menu-tavolo-titolo">${g ? `${esc(g.name)} · ` : ''}Tavolo ${code}</h2>
     <div class="voci">
       ${g ? voce('regole', 'regole', `Regole di ${esc(g.name)}`) : ''}
-      ${air ? voce('ferma-tv', 'ferma', 'Ferma la TV') : voce('cast', 'tv', 'Trasmetti sulla TV')}
-      ${voce('condividi', 'condividi', `Invita: tavolo <b>${code}</b>`, `data-code="${code}"`)}
-      <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>
+      ${voce('condividi', 'condividi', `Invita (<b>${code}</b>)`, `data-code="${code}"`)}
       <fieldset class="voce-conferma"><legend>Conferma la carta</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div>
         <p class="nota">${uno ? 'Un tocco gioca la carta, quando la mossa è una sola.' : 'Il primo tocco alza la carta, il secondo la gioca.'}</p></fieldset>
-      ${capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : ''}
+      <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>
       ${st?.me ? voce('esci', 'esci', 'Lascia il tavolo') : ''}
+      ${capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : ''}
+      ${ricollega ? voce('cast', 'tv', 'Ricollega la TV') : ''}
     </div>`;
 }
 export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }
@@ -148,4 +150,15 @@ export function apriCambiaGioco(ctx){
   d.innerHTML = cambiaGiocoHTML(ctx);
   apri(d);
   d.scrollTop = 0;
+}
+
+// ---------- M6: il foglio scende chiudendo ----------
+/** Chiude un foglio con il movimento (classe .chiude, componenti.css), poi davvero; senza movimento chiude subito. */
+export function chiudiPiano(d){
+  if (!d?.open || d.classList.contains('chiude')) return;
+  let fatto = false;
+  const fine = () => { if (fatto) return; fatto = true; d.classList.remove('chiude'); d.close(); };
+  d.classList.add('chiude');
+  d.addEventListener('animationend', fine, { once: true });
+  setTimeout(fine, 320);
 }

@@ -127,10 +127,11 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '' } = {})
       <p class="errore" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</p></form></div>`;
 }
 
-/** Chi arriva a partita iniziata (00 §5.3, P4; 04 §3.16). nome: il nome salvato (se manca, lo si chiede qui). */
+/** Chi arriva a partita iniziata (00 §5.3, P4; 04 §3.16). nome: il nome salvato (se manca, lo si chiede qui).
+ *  Una sola uscita, «Torna all'inizio» (08 S17, R11). */
 export function iniziataHTML(r, st, g, { bars = '', nome = '' } = {}){
   return `<div class="salotto pagina-attesa">${bars}
-    <header class="salotto-testa"><a class="btn icona" href="#/" aria-label="Torna all'inizio">${ICON.indietro}</a><p class="salotto-codice">Tavolo <b>${r.code}</b></p></header>
+    <header class="salotto-testa"><p class="salotto-codice">Tavolo <b>${r.code}</b></p></header>
     <div class="centro-modulo"><h1>Partita in corso</h1>
       <p>Al tavolo ${r.code} si gioca${g ? ` a ${g.name}` : ''}. Ti siedi appena finisce questa partita: lascia aperta questa pagina.</p>
       ${nome ? `<p class="nota chi-sei">Entrerai come <b>${esc(nome)}</b> · <button class="btn testo" type="button" data-act="cambia-nome">Cambia</button></p>` : `<form class="modulo-nome" data-form="nome" novalidate><label class="campo"><span>Intanto scrivi il tuo nome</span>

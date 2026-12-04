@@ -6,6 +6,9 @@
 
 body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
 .pagina { min-height: 100vh; min-height: 100dvh; background: var(--sfondo); color: var(--testo); animation: entra var(--dur-2) var(--curva-esce); }
+/* M7 (08 §7.2): avanti la pagina entra da destra (entra, base.css), indietro da sinistra (main.js scrive data-verso) */
+html[data-verso="indietro"] .pagina { animation-name: entra-indietro; }
+@keyframes entra-indietro { from { opacity: 0; transform: translateX(-18px); } }
 .pagina h1 { font-size: var(--fs-6); line-height: var(--interlinea-titoli); }
 .pagina h2 { font-size: var(--fs-5); line-height: var(--interlinea-titoli); }
 .pagina h3 { font-size: var(--fs-4); }

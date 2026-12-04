@@ -291,3 +291,24 @@ File: `apps/hub/src/menu-tavolo.js`, `apps/hub/src/salotto.js`, `apps/hub/src/ma
   «Torna al tavolo» riporta Anna capotavola; contro il computer 8 giochi nel foglio, la scelta porta al riquadro di
   Briscola e il tavolo lasciato non si propone più. La partita di oggi non ha ancora «⋯» (PL-B): nella prova
   «Interrompi» si è toccato da un pulsante aggiunto dallo script.
+
+### A2-5 · Menu «⋯» di S20, R11, movimento M6-M8, via le animazioni infinite (§7.3)
+
+File: `apps/hub/src/menu-tavolo.js`, `apps/hub/src/salotto.js`, `apps/hub/src/main.js`, `apps/hub/src/componenti.css`,
+`apps/hub/src/menu.css`, `apps/hub/src/trasmissione.css`, `test/hub/salotto.test.mjs`, questo diario.
+
+- «⋯» (S20): Regole di {Gioco} · Invita (ABCDE) · Conferma la carta · Il tuo mazzo · Lascia il tavolo · Interrompi la
+  partita (capotavola, in partita) · «Ricollega la TV» (`data-act="cast"`) solo con la TV, solo se `table.tv` è 0 e
+  fuori dal salotto (nel salotto c'è già il passo «Collega la TV»: due volte sarebbe di nuovo R1). Tolta la voce fissa
+  «Trasmetti/Ferma la TV».
+- R11: chi arriva a partita iniziata ha una sola uscita, «Torna all'inizio» (tolta la freccia).
+- M6: il foglio sale dal basso sul telefono, lo sfondo si scurisce; chiudendo (X, «Torna al tavolo», Esc) scende e poi
+  si chiude (`chiudiPiano`, classe `.chiude`, ripiego dopo 320 ms). M7: `html[data-verso]` dice se si va avanti o si
+  torna alla pagina di prima; indietro la pagina entra da sinistra (`entra-indietro`). M8: `.btn` e `.gioco` alla
+  pressione scala .97.
+- §7.3: `spia` ferma (niente lampeggio), `chiama` una volta sola con `transform` (prima `box-shadow` per 3 volte);
+  `galleggia` non c'era più. Resta infinita solo l'attesa a puntini di `.btn.carica` (pochi istanti, mentre il tavolo
+  si apre).
+- Verifiche: `npm test` 477 (476 verdi, 1 «todo»); build ok; `design-check` 180 senza problemi; prova nel browser
+  (script di lavoro): voci del menu nell'ordine di S20 e niente TV nel salotto, foglio che sale e scende con Esc e con
+  la X, verso avanti/indietro (anche dal tavolo vuoto al catalogo); le prove di A2-2, A2-3 e A2-4 di nuovo verdi.

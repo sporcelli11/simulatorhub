@@ -11,7 +11,8 @@
   font: var(--peso-forte) var(--fs-3)/1.1 var(--font-testi); text-decoration: none; text-align: center; cursor: pointer; touch-action: manipulation;
   box-shadow: var(--ombra-appoggio); transition: transform var(--dur-1) ease, background-color var(--dur-1) ease; }
 .btn .ico { width: 1.5rem; height: 1.5rem; }
-.btn:active { transform: translateY(.125rem); box-shadow: none; background: var(--marca-premuto); }
+/* M8 (08 §7.2): alla pressione pulsanti e schede si stringono (scala .97) */
+.btn:active { transform: scale(.97); box-shadow: none; background: var(--marca-premuto); }
 .btn.secondario, .btn.chiaro { background: transparent; color: var(--testo); border-color: var(--linea-forte); box-shadow: none; }
 .btn.testo { background: transparent; color: var(--testo); box-shadow: none; min-height: var(--bersaglio); padding: 0 var(--sp-2); text-decoration: underline; text-underline-offset: .2em; }
 .btn.icona { width: var(--bersaglio); min-height: var(--bersaglio); padding: 0; background: var(--superficie-bassa); color: var(--testo); box-shadow: none; flex: none; }
@@ -48,7 +49,7 @@
 .gioco { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-2); overflow: hidden;
   background: var(--superficie); color: var(--testo); text-decoration: none; box-shadow: var(--ombra-appoggio); border: var(--bordo-1) solid var(--linea);
   transition: transform var(--dur-1) ease, box-shadow var(--dur-1) ease; touch-action: manipulation; }
-.gioco:active { transform: translateY(.125rem); box-shadow: none; }
+.gioco:active { transform: scale(.97); box-shadow: none; }
 @media (hover: hover) { .gioco:hover { transform: translateY(-2px); box-shadow: var(--ombra-2); } }
 .gioco-fascia { display: flex; align-items: center; justify-content: center; height: 5.5rem; background: var(--tinta-gioco); overflow: hidden; }
 .gioco-nome { font: var(--peso-display) var(--fs-4)/var(--interlinea-stretta) var(--font-titoli); padding: var(--sp-3) var(--sp-3) 0; }
@@ -88,6 +89,11 @@ dialog.dialogo { max-width: 28rem; width: calc(100% - 2 * var(--margine-pagina))
 dialog.dialogo[open] { animation: sale var(--dur-2) var(--curva-esce); }
 @keyframes sale { from { opacity: 0; transform: translateY(1rem); } }
 dialog.dialogo::backdrop { background: var(--velo); }
+/* M6 (08 §7.2): lo sfondo si scurisce; chiudendo il foglio scende (classe .chiude, menu-tavolo.js) */
+dialog.dialogo[open]::backdrop { animation: scurisce var(--dur-2) ease; }
+@keyframes scurisce { from { opacity: 0; } }
+dialog.dialogo.chiude { animation: scende var(--dur-2) var(--curva-entra) forwards; }
+@keyframes scende { to { opacity: 0; transform: translateY(1rem); } }
 dialog.dialogo h2 { font-size: var(--fs-5); margin: 0 var(--sp-7) var(--sp-3) 0; }
 dialog.dialogo .barra-scelte { margin-top: var(--sp-4); }
 dialog.dialogo .barra-scelte form { display: contents; }
@@ -97,6 +103,11 @@ dialog.dialogo .barra-scelte form { display: contents; }
 @media (max-width: 599px) {
   /* sul telefono il foglio sale dal basso, a tutta larghezza */
   dialog.dialogo.foglio { margin: auto 0 0; width: 100%; max-width: none; max-height: 92vh; border-radius: var(--r-3) var(--r-3) 0 0; padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom)); }
+  /* M6: il foglio sale dal basso e scende chiudendo */
+  dialog.dialogo.foglio[open] { animation-name: sale-foglio; }
+  dialog.dialogo.foglio.chiude { animation-name: scende-foglio; }
+  @keyframes sale-foglio { from { transform: translateY(100%); } }
+  @keyframes scende-foglio { to { transform: translateY(100%); } }
   dialog.dialogo .barra-scelte .btn { flex: 1 1 100%; }
 }
 /* voci del menu «⋯» */

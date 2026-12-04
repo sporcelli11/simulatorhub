@@ -4,19 +4,20 @@
 
 /* telefono: «Trasmetti sulla TV» e stato */
 .btn-tv .ico { width: 1.75rem; height: 1.75rem; }
-.btn-tv.invito { animation: chiama 1.8s ease-out 3; }
-@keyframes chiama { 0% { box-shadow: 0 0 0 0 rgba(242, 179, 61, .7); } 70% { box-shadow: 0 0 0 1rem rgba(242, 179, 61, 0); } 100% { box-shadow: 0 0 0 0 rgba(242, 179, 61, 0); } }
+/* «Collega la TV» chiama l'attenzione una volta sola, con un impulso (08 §7.3: niente box-shadow animato, niente ripetizioni) */
+.btn-tv.invito { animation: chiama var(--dur-4) var(--curva-esce) 1; }
+@keyframes chiama { 50% { transform: scale(1.04); } }
 .link-tv { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .in-onda { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2); border: var(--bordo-2) solid var(--ok);
   background: var(--superficie-bassa); color: var(--testo); font-weight: var(--peso-forte); }
 .in-onda span:not(.spia) { flex: 1 1 10rem; }
-.spia { width: .75rem; height: .75rem; border-radius: 50%; background: #FF4D4D; flex: none; animation: spia 1.4s ease-in-out infinite; }
-@keyframes spia { 50% { opacity: .35; } }
+/* la spia è ferma (08 §7.3: nessuna animazione infinita) */
+.spia { width: .75rem; height: .75rem; border-radius: 50%; background: #FF4D4D; flex: none; }
 .tel-tv { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--bersaglio); min-width: var(--bersaglio); padding: 0 var(--sp-3); border-radius: var(--r-pillola);
   border: var(--bordo-2) solid var(--linea-forte); background: transparent; color: var(--testo); font: var(--peso-forte) var(--fs-2) var(--font-testi); cursor: pointer; flex: none; }
 .tel-tv .ico { width: 1.25rem; height: 1.25rem; }
 .tel-tv.acceso { border-color: var(--ok); background: var(--superficie-bassa); }
-.tel-tv.acceso::before { content: ""; width: .5625rem; height: .5625rem; border-radius: 50%; background: #FF4D4D; animation: spia 1.4s ease-in-out infinite; }
+.tel-tv.acceso::before { content: ""; width: .5625rem; height: .5625rem; border-radius: 50%; background: #FF4D4D; }
 
 /* QR per invitare (salotto) */
 .invita-corpo { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-top: var(--sp-2); }
