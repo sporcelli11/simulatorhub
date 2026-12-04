@@ -101,3 +101,14 @@ File: `apps/hub/src/tv-salotto.js`, `apps/hub/src/trasmissione.css`, `tools/e2e/
   «capotavola» accanto al nome sulla TV era a 15 px (la regola `.riga .ruolo` in rem): ora 0,8 em, 24 px a 1920.
 - Prove: `hub-tavolo` aspetta la fascia del gioco sulla TV; `hub-trasmissione` aggiunge il computer «normale».
 - Verifiche: `hub-tavolo` verde, `hub-trasmissione` verde, `npm test` 432/432, build ok; screenshot della TV a 1920.
+
+### 6 · Unione di `redesign/base` (PL-C) e prova di chi aspetta di sedersi (A8)
+
+- `git merge redesign/base` senza conflitti (PL-C non tocca i miei file). `npm test`: 460 prove, 459 verdi, 1 «todo»
+  di PL-C (livelli del Burraco, domanda al supervisore), 0 rosse. Build ok.
+- Con il server di PL-C, Carla (arrivata durante la briscola) entra al tavolo appena la partita finisce, senza posto,
+  e il telefono mostra «Aspetti di sederti: entri alla prossima partita, quando Anna ridà le carte.»; quando Anna
+  torna al salotto è seduta (9 ms). `hub-tavolo` ora lo controlla. Richieste di PL-C: (1) saluto ripetuto da solo
+  quando la fase non è `partita` — fatto in `follow()`; (2) etichette come domande, `names`, `help`, `advanced`,
+  `when` — lette da `regole.js` con valori di riserva; (3) il capotavola può cambiare — salotto e menu «⋯»
+  (Interrompi) leggono `me.capo` a ogni stato (`aggiornaMenuTavolo` a ogni stato ricevuto).
