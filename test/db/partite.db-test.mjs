@@ -10,6 +10,7 @@ import { databaseDiProva } from './aiuto.mjs';
 import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA, entraCon } from './aiuto-api.mjs';
 import { sincronizzaGiochi } from '../../services/db/src/giochi.js';
 import { scriviPartita, ErrorePartita } from '../../services/api/src/partite.js';
+import { VERSIONI_TESTI } from '../../services/api/src/consensi.js';
 import { scriviCoda } from '../../services/api/src/partite-tavolo.js';
 import { richiestaPerIlTavolo, utenteDelTavolo, improntaSessione } from '../../services/api/src/sessione-tavolo.js';
 import { createTable, handle, stateFor, tick, newMatchId } from '../../services/table/src/table.js';
@@ -161,6 +162,27 @@ test('solo account confermati; lo stesso utente in due posti conta una volta; so
   assert.equal(await scriviPartita(t.dbApp, soloBea, { games }), 'senza-utenti');
   await righe(sql`UPDATE sessions SET expires_at = now() + interval '30 days' WHERE user_id = ${utenti.bea.id}`);
   assert.equal(await scriviPartita(t.dbApp, soloBea, { games }), 'scritta', 'con la sessione aperta conta');
+});
+
+test('senza i consensi dei testi di oggi (primo accesso con Google, Apple o il codice; testi cambiati) si gioca da ospite', async () => {
+  const { id } = await registra('ugo@esempio.it', 'ugo');
+  const giocate = async () => (await righe(sql`SELECT count(*)::int AS n FROM match_players WHERE user_id = ${id}`))[0].n;
+  // consensi ritirati: niente partite per l'account
+  await righe(sql`UPDATE consents SET withdrawn_at = now() WHERE user_id = ${id}`);
+  assert.equal(await scriviPartita(t.dbApp, (await partita('briscola', [id], { bot: 'facile' })).p, { games }), 'senza-utenti');
+  // consensi di una versione vecchia dei testi: idem
+  await righe(sql`DELETE FROM consents WHERE user_id = ${id}`);
+  await righe(sql`INSERT INTO consents (user_id, kind, version) VALUES (${id}, 'privacy', 'vecchia'), (${id}, 'termini', 'vecchia'), (${id}, 'eta_minima', 'vecchia')`);
+  assert.equal(await scriviPartita(t.dbApp, (await partita('briscola', [id], { bot: 'facile' })).p, { games }), 'senza-utenti');
+  // ne manca uno solo: idem
+  await righe(sql`DELETE FROM consents WHERE user_id = ${id}`);
+  await righe(sql`INSERT INTO consents (user_id, kind, version) SELECT ${id}, k, v FROM (VALUES ('privacy', ${VERSIONI_TESTI.privacy}), ('termini', ${VERSIONI_TESTI.termini})) AS x (k, v)`);
+  assert.equal(await scriviPartita(t.dbApp, (await partita('briscola', [id], { bot: 'facile' })).p, { games }), 'senza-utenti');
+  assert.equal(await giocate(), 0);
+  // dati i consensi di oggi (POST /api/io/consensi), conta
+  await righe(sql`INSERT INTO consents (user_id, kind, version) VALUES (${id}, 'eta_minima', ${VERSIONI_TESTI.eta_minima})`);
+  assert.equal(await scriviPartita(t.dbApp, (await partita('briscola', [id], { bot: 'facile' })).p, { games }), 'scritta');
+  assert.equal(await giocate(), 1);
 });
 
 test('due partite diverse con lo stesso seme (e le stesse mosse): due righe, tutte e due contano', async () => {

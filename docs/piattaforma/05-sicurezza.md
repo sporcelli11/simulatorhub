@@ -154,8 +154,9 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
   Solo account **confermati**; senza cookie, con gli account spenti o con un errore si gioca da ospite (il gioco non si
   ferma mai per gli account; senza cookie l'API non si carica nemmeno).
 - Il tavolo tiene l'impronta della sessione **per ogni posto**. Al momento di scrivere, **nella stessa transazione**, un
-  posto conta per l'utente solo se l'account è confermato e quella sessione esiste ancora e non è scaduta; se no il
-  posto è un ospite. Così l'uscita, la cancellazione dell'account e la **nuova password con il codice** (che chiude
+  posto conta per l'utente solo se l'account è confermato, ha i **consensi dei testi di oggi** (informativa, termini,
+  età: chi entra la prima volta con Google, Apple o il codice li dà dopo, e finché non li dà l'account non si usa;
+  lo stesso quando cambiano i testi) e quella sessione esiste ancora e non è scaduta; se no il posto è un ospite. Così l'uscita, la cancellazione dell'account e la **nuova password con il codice** (che chiude
   tutte le sessioni, §4) valgono anche per i tavoli rimasti aperti: dopo una presa di possesso o un recupero, il
   tavolo aperto dall'altro non aggiunge più partite all'account. Chi rientra a partita in corso con un'altra sessione
   dello stesso account aggiorna il suo posto. Rovescio: una partita scritta in ritardo (database giù per ore) non conta
@@ -176,7 +177,7 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
   impronte mai nelle viste, rientro con un'altra sessione, il Worker che toglie le intestazioni),
   `test/table/hosts.test.mjs` (Durable Object: intestazioni → collegamento, attese dei tentativi),
   `test/db/partite.db-test.mjs` (scrittura vera su Postgres, due volte = una, due partite con lo stesso seme = due,
-  solo confermati, sessione sconosciuta o scaduta = ospite, squadre, partite manomesse, il giro completo nel Durable
+  solo confermati, senza i consensi di oggi = ospite, sessione sconosciuta o scaduta = ospite, squadre, partite manomesse, il giro completo nel Durable
   Object e nel server di sviluppo: un browser si registra, apre il tavolo con il cookie e intestazioni false con l'id
   di un altro utente, gioca contro il computer e conta solo il cookie; poi, a metà della seconda partita, nuova
   password con il codice: sessioni chiuse, la partita finisce e per l'account non si scrive niente). Controprova:

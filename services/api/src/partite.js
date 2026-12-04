@@ -8,14 +8,19 @@
 //   matches         · una riga con l'id del tavolo: scrivere due volte la stessa partita non cambia nulla
 //   match_players   · un posto per riga; ospiti e computer senza utente
 //   user_game_stats · +1 partita, vinte/perse/pari, punti, per ogni utente
-// Un posto conta per l'utente solo se, dentro la transazione, l'account è CONFERMATO (email verificata) e la sessione
-// con cui ha aperto il tavolo esiste ancora e non è scaduta; altrimenti è un ospite. Così chi prende possesso di un
+// Un posto conta per l'utente solo se, dentro la transazione, l'account è CONFERMATO (email verificata), ha i consensi
+// dei testi di oggi (informativa, termini, età: chi entra la prima volta con Google, Apple o il codice li dà dopo, e
+// finché non li dà l'account non si usa) e la sessione con cui ha aperto il tavolo esiste ancora e non è scaduta;
+// altrimenti è un ospite. Così chi prende possesso di un
 // account non confermato non eredita partite né statistiche, e dopo un'uscita, una cancellazione o una nuova password
 // con il codice (che chiude tutte le sessioni) un tavolo rimasto aperto non aggiunge più partite a quell'account
 // (05-sicurezza.md §4 e §8). Una partita di soli ospiti e computer non scrive niente (gli ospiti non creano righe).
 import { sql } from 'kysely';
+import { VERSIONI_TESTI } from './consensi.js';
 import { replay } from '../../../packages/engine/src/match.js';
 import { isSeed } from '../../../packages/engine/src/rng.js';
+
+const TIPI_CONSENSI = Object.keys(VERSIONI_TESTI), VERSIONI_CONSENSI = Object.values(VERSIONI_TESTI);
 
 const ID_UTENTE = /^[A-Za-z0-9_-]{8,64}$/, IMPRONTA = /^[0-9a-f]{64}$/, ID_PARTITA = /^[0-9a-f]{32}$/;
 // Giochi in cui result.points non sono i punti fatti nella partita: in Scala 40 sono le penalità dell'ultima mano.
@@ -78,11 +83,15 @@ export async function scriviPartita(db, p, { games }){
   const id = p.id;
   const fine = new Date(p.fine), inizio = new Date(p.inizio);
   return db.transaction().execute(async (t) => {
-    // nella stessa transazione: account confermato e sessione dell'apertura del tavolo ancora aperta
+    // nella stessa transazione: account confermato, consensi dei testi di oggi, sessione dell'apertura del tavolo
+    // ancora aperta
     const confermati = new Set((await sql`SELECT u.id FROM unnest(${ids}::text[], ${impronte}::text[]) AS c (id, impronta)
       JOIN users u ON u.id = c.id AND u.email_verified
       WHERE EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = c.id AND s.expires_at > now()
-        AND encode(sha256(convert_to(s.id, 'UTF8')), 'hex') = c.impronta)`.execute(t)).rows.map((r) => r.id));
+        AND encode(sha256(convert_to(s.id, 'UTF8')), 'hex') = c.impronta)
+      AND NOT EXISTS (SELECT 1 FROM unnest(${TIPI_CONSENSI}::text[], ${VERSIONI_CONSENSI}::text[]) AS v (kind, version)
+        WHERE NOT EXISTS (SELECT 1 FROM consents k WHERE k.user_id = c.id AND k.kind = v.kind AND k.version = v.version
+          AND k.withdrawn_at IS NULL))`.execute(t)).rows.map((r) => r.id));
     if (!confermati.size) return 'senza-utenti';
     const nuova = await sql`INSERT INTO matches (id, game_id, options, seats, moves, ranked, started_at, ended_at)
       VALUES (${id}, ${p.game}, ${JSON.stringify(m.options || {})}::jsonb, ${p.seats}, ${p.log.length}, false, ${inizio}, ${fine})
