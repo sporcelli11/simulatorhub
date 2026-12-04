@@ -59,6 +59,10 @@
    barra 66, mano (momento, cassetto e una carta di --cw-mano alta 1,7 più 0,3 di spazio: 84 + 2 --cw-mano), margini
    del tavolo 24, posto in alto 48, spazi 16. */
 .tel-tavolo .sc { font-size: 1rem; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; column-gap: 6px; --lati: calc(7rem + 12px); }
+/* il tavolo cresce con la tavola: quando le carte (mai sotto 56 px) non stanno nell'altezza (360 px con la mano in due
+   file o i gruppi della presa aperti), la riga del centro è alta almeno quanto loro e il tavolo del telefono scorre;
+   con minmax(0, 1fr) la tavola usciva dalla riga, sopra il posto in alto e sotto la mano */
+.tel-tavolo .sc { height: auto; min-height: 100%; grid-template-rows: auto minmax(min-content, 1fr) auto; }
 .tel-tavolo .sc.n2 { grid-template-columns: minmax(0, 1fr); --lati: 0px; }
 .tel-tavolo .sc-posto.p-alto { grid-column: 1 / -1; flex-direction: row; flex-wrap: nowrap; gap: 4px var(--spazio-2); padding: 0 0 4px; }
 .tel-tavolo .sc-posto.p-sinistra, .tel-tavolo .sc-posto.p-destra { padding: 0; }

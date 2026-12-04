@@ -68,6 +68,10 @@
    foglio «?»); l'altra coppia sotto la tavola; i posti ai lati stretti, con la pedina sopra il nome, che va a capo
    invece di tagliarsi; il compagno in alto su una riga larga quanto il tavolo */
 .tel-tavolo .sn { font-size: 1rem; gap: 4px 6px; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; }
+/* il tavolo cresce con la tavola: quando le carte (mai sotto 56 px) non stanno nell'altezza (360 px con la mano in due
+   file o i gruppi della presa aperti), la riga del centro è alta almeno quanto loro e il tavolo del telefono scorre;
+   con minmax(0, 1fr) la tavola usciva dalla riga, sopra il compagno in alto e sotto la mano */
+.tel-tavolo .sn { height: auto; min-height: 100%; grid-template-rows: auto minmax(min-content, 1fr) auto; }
 .tel-tavolo .sn-coppia.mia, .tel-tavolo .sn-info { display: none; }
 .tel-tavolo .sn-coppia { grid-area: 3 / 1 / 4 / -1; justify-self: center; align-self: center; }
 .tel-tavolo .sn-dorsi { min-height: 26px; }
