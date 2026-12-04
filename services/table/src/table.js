@@ -239,14 +239,15 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
   return true;
 }
 
-/** Ciò che un collegamento può sapere. online: insieme degli id dei giocatori collegati in questo momento. */
-export function stateFor(table, att, { games, online = new Set() } = {}){
+/** Ciò che un collegamento può sapere. online: insieme degli id dei giocatori collegati in questo momento;
+ *  tvs: quante TV sono collegate (table.tv: il telefono sa se la TV del tavolo c'è, senza un pulsante TV in partita). */
+export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}){
   const me = memberOf(table, att);
   const capo = capoOf(table);
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs,
       members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
