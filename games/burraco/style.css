@@ -25,8 +25,9 @@
 .bu-gioco.bu-burraco { background: var(--incasso); box-shadow: inset 0 0 0 3px var(--oro-400); }
 .bu-gioco.bu-recente { box-shadow: inset 0 0 0 3px var(--anello); }
 .bu-gioco.bu-burraco.bu-recente { box-shadow: inset 0 0 0 3px var(--oro-400), 0 0 0 3px var(--anello); }
-.bu-gioco.bu-bersaglio { cursor: pointer; box-shadow: inset 0 0 0 4px var(--avorio); }
 .bu-tipo { padding-left: 4px; font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); white-space: nowrap; }
+/* il tipo di burraco e il pozzetto preso: scritti sulla TV, un'icona sul telefono (09 §2.5, poche parole) */
+.bu-tipo .ico, .bu-stato .ico { display: none; }
 
 /* centro: tallone, pozzetti, monte degli scarti, turno */
 .bu-centro { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 3vw; }
@@ -57,14 +58,12 @@
 .bu-conti .bu-partita th, .bu-conti .bu-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
 
 /* ---- telefono: la mano (momento, ordine, carte che scorrono, barra delle azioni: partita.css) ---- */
-.barra-azioni .bu-meta { flex-direction: column; gap: 2px; padding: var(--sp-1) var(--sp-2); }
-.bu-meta > span:first-child { font-size: var(--fs-1); }
-.bu-meta-carte { display: inline-flex; align-items: center; gap: 2px; }
-.bu-meta b { padding: 0 2px; }
-.bu-meta .carta.mini-faccia { --cw: 40px; margin: 0; }
 .bu-pillola { min-height: var(--bersaglio); padding: 0 16px; border-radius: var(--r-pillola); border: 0; background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); color: var(--avorio);
   font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; cursor: pointer; touch-action: manipulation; }
 .bu-pillola.attiva { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
+/* abbassa le carte alzate: una croce e quante sono */
+.bu-via { display: inline-flex; align-items: center; gap: 4px; padding: 0 14px 0 10px; }
+.bu-via .ico { width: 1.25rem; height: 1.25rem; }
 
 /* le carte in righe: per seme una riga per seme, le matte in fondo; righe e carte si sovrappongono quando sono tante */
 .bu-mano { --cw: min(15vw, 66px); display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--cw) * .22); }
@@ -100,16 +99,17 @@
    non li copre; le righe della mano si sovrappongono meno, così l'angolo di ogni carta si legge bene */
 .tel-tavolo .bu-lato { min-height: auto; }
 .tel-tavolo .bu-giochi { flex: none; }
-/* telefono in verticale: il tavolo è appoggiato alla mano. Dal basso: i giochi della tua parte (anche quelli del
-   compagno), il centro (tallone, pozzetti, scarti), gli avversari in alto. Quando c'è posto tutto sale in cima (margine
-   automatico); quando non c'è, a scorrere è la parte degli avversari, in alto: la tua parte e i pozzetti restano sopra
-   la piega, accanto alla mano (prima finivano sotto, a 390 e a 1366). column-reverse fa partire lo scorrimento dal
-   basso. Pedine dei riquadri più piccole: la stessa altezza tiene una fila di giochi in più. Le carte del centro
+/* telefono in verticale: il tavolo è appoggiato alla mano. Dal basso: il centro (tallone, pozzetti, scarti: da lì si
+   pesca e lì si scarta a ogni turno, G3), i giochi della tua parte (anche quelli del compagno) con il «+», gli
+   avversari in alto. Quando c'è posto tutto sale in cima (margine automatico); quando non c'è, a scorrere è la parte in
+   alto: il centro e la tua parte restano sopra la piega, accanto alla mano (prima finivano sotto, a 390 e a 1366; con
+   la tua parte sotto il centro, i giochi spingevano tallone e scarti fuori dal tavolo). column-reverse fa partire lo
+   scorrimento dal basso. Pedine dei riquadri più piccole: la stessa altezza tiene una fila di giochi in più. Le carte del centro
    (tallone, pozzetti, scarti) restano di 56 px, la misura minima delle carte del tavolo (B-8): sono anche le sorgenti
    da cui si trascina (10 §4), da prendere bene con il dito. */
 .tel-tavolo .bu { display: flex; flex-direction: column-reverse; }
-.tel-tavolo .bu > .bu-nostri { order: 1; margin-bottom: auto; }
-.tel-tavolo .bu > .bu-centro { order: 2; }
+.tel-tavolo .bu > .bu-centro { order: 1; margin-bottom: auto; }
+.tel-tavolo .bu > .bu-nostri { order: 2; }
 .tel-tavolo .bu > .bu-loro { order: 3; }
 .tel-tavolo .bu-testa { gap: 4px 10px; }
 .tel-tavolo .bu-testa .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
@@ -137,3 +137,29 @@
 .tel-mano > .mano-scorre.bu-mano { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; align-items: flex-start; padding-bottom: 4px; }
 .bu-mano .bu-fila { flex: none; max-width: none; margin-left: auto; margin-right: auto; }
 
+
+/* ---- gesti sulle carte (10 §4, gesti.js) ---- */
+/* tallone e scarti quando si toccano o si portano sulla mano: pulsanti senza fondo, come i mucchi */
+.bu-mucchio[data-act] { padding: 0; border: 0; background: none; color: inherit; border-radius: var(--r-2); }
+.bu-mucchio[data-act]:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+/* il posto tratteggiato «+» della tua parte: le carte alzate portate qui (o, alzate, un tocco qui) calano un gioco nuovo */
+.bu-nuovo { flex: none; width: max(44px, var(--cw)); height: calc(var(--cw) * var(--carta-rapporto)); margin: calc(var(--cw) * .08); padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; border: 2px dashed var(--linea-forte); border-radius: calc(var(--cw) * .12);
+  background: none; color: var(--testo-2); cursor: pointer; }
+.bu-nuovo .ico { width: 1.5rem; height: 1.5rem; }
+/* il monte degli scarti vuoto: sul telefono un posto tratteggiato della misura di una carta (ci si scarta sopra) */
+.bu-posto { display: none; }
+.tel-tavolo .bu-fila-scarti .bu-vuoto { display: none; }
+.tel-tavolo .bu-posto { display: block; width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); border: 2px dashed var(--linea-forte); border-radius: calc(var(--cw) * .12); }
+/* la mano accesa (il tallone o gli scarti portati sopra): l'anello dentro, il cassetto taglierebbe quello fuori */
+.bu-mano.acceso { outline-offset: -3px; }
+.bu-mano.acceso.sotto { outline-offset: -6px; }
+/* telefono: l'icona del tipo di burraco e del pozzetto preso al posto delle parole; il burraco fatto non si scrive */
+.tel-tavolo .bu-tipo-testo, .tel-tavolo .bu-stato-testo { display: none; }
+.tel-tavolo .bu-tipo .ico { display: block; width: 1.25rem; height: 1.25rem; }
+.tel-tavolo .bu-stato .ico { display: block; width: 1.25rem; height: 1.25rem; }
+.tel-tavolo .bu-stato.bu-fatto { padding: 4px 8px; }
+.tel-tavolo .bu-stato.bu-stato-burraco { display: none; }
+/* telefono: il monte degli scarti sta in una fila con tallone e pozzetti; con tante carte si stringono (--n, ui.js),
+   ognuna resta visibile per qualche px e quella in cima intera */
+.tel-tavolo .bu-scarti .bu-fila-scarti .carta + .carta { margin-left: max(calc(var(--cw) * -.92), min(calc(var(--cw) * -.66), calc((140px - var(--cw)) / max(1, var(--n) - 1) - var(--cw)))); }

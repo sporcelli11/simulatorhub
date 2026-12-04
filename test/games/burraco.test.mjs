@@ -543,29 +543,37 @@ test('burraco: legal è veloce anche con 38 carte, 8 matte e molti giochi', () =
 const members = (n) => Array.from({ length: n }, (_, i) => ({ id: `g${i}`, name: ['Ada', 'Pino', 'Lella', 'Gigi'][i], seat: i }));
 const stOf = (m, seat) => ({ table: { members: members(m.seats), game: 'burraco' }, me: seat == null ? null : { seat }, view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() });
 
-test('burraco ui: scelta delle carte, calata, attacco e scarto nella forma che il tavolo accetta', () => {
+// G3 (PL-B): le carte si alzano con il tocco e vanno con i gesti (bersagli/lascia di gesti.js) sul «+» (calata), su un
+// gioco (attacco) o sul monte degli scarti; niente pulsanti Cala, Attacca, Scarta
+test('burraco ui: carte alzate, calata, attacco e scarto nella forma che il tavolo accetta', () => {
   const s = state({ hands: [['H5#1', 'H5#2', 'H6#1', 'H7#1', 'Q9#1', 'F9#1', 'J1'], ['Q13#2', 'Q12#2']], melds: [meld(1, 0, ['P9#1', 'P9#2', 'H9#2'])], nextMeld: 2 });
   const st = { table: { members: members(2) }, me: { seat: 0 }, view: burraco.view(s, 0), legal: burraco.legal(s, 0), status: burraco.status(s) };
-  let r = ui.tap(st, 'c:H7#1', null);
-  r = ui.tap(st, 'c:H5#2', r.sel);
-  r = ui.tap(st, 'c:H6#1', r.sel);
+  let r = ui.tap(st, 'H7#1', null);
+  r = ui.tap(st, 'H5#2', r.sel);
+  r = ui.tap(st, 'H6#1', r.sel);
   assert.deepEqual(r.sel.c, ['H7#1', 'H5#2', 'H6#1']);
-  const cala = ui.tap(st, 'cala', r.sel);
+  assert.deepEqual(ui.alzate(r.sel), ['H7#1', 'H5#2', 'H6#1']);
+  assert.deepEqual(ui.bersagli(st, r.sel.c), ['nuovo']);
+  const cala = ui.lascia(st, r.sel.c, 'nuovo', r.sel);
   assert.deepEqual(cala.action, { type: 'cala', cards: ['H5#1', 'H6#1', 'H7#1'] }, 'la gemella giusta, in ordine');
   assert.ok(has(st.legal, cala.action));
   assert.deepEqual(cala.sel.c, []);
-  const att = ui.tap(st, 'm:1', ui.tap(st, 'c:F9#1', ui.tap(st, 'c:Q9#1', null).sel).sel);
+  assert.deepEqual(ui.bersagli(st, ['Q9#1', 'F9#1']), ['m:1']);
+  const att = ui.lascia(st, ['Q9#1', 'F9#1'], 'm:1', ui.tap(st, 'F9#1', ui.tap(st, 'Q9#1', null).sel).sel);
   assert.deepEqual(att.action, { type: 'attacca', meld: 1, cards: ['Q9#1', 'F9#1'] });
-  const sc = ui.tap(st, 'scarta', ui.tap(st, 'c:Q9#1', null).sel);
+  assert.deepEqual(ui.bersagli(st, ['Q9#1']), ['m:1', 'pozzo']);
+  const sc = ui.lascia(st, ['Q9#1'], 'pozzo', null);
   assert.deepEqual(sc.action, { type: 'scarta', card: 'Q9#1' });
-  assert.equal(ui.tap(st, 'cala', ui.tap(st, 'c:Q9#1', null).sel).action, undefined, 'una carta non si cala');
+  assert.equal(ui.lascia(st, ['Q9#1'], 'nuovo', null), null, 'una carta non si cala');
   assert.equal(ui.tap(st, 'o:valore', null).sel.o, 'valore');
-  assert.equal(ui.tap(st, 'c:H5#1', null).sel.o, 'valore', 'l’ordine scelto resta anche se l’app azzera la scelta');
+  assert.equal(ui.tap(st, 'H5#1', null).sel.o, 'valore', 'l’ordine scelto resta anche se l’app azzera la scelta');
   ui.tap(st, 'o:seme', null);
   assert.deepEqual(ui.keep({ view: { hand: ['H5#1'] } }, { c: ['H5#1', 'Q9#1'], o: 'seme' }), { c: ['H5#1'], o: 'seme' });
   const html = ui.hand(st, { c: ['H5#1', 'H6#1', 'H7#1'], o: 'seme' });
-  assert.match(html, /data-play="cala"(?![^>]*disabled)/, 'Cala attivo');
-  assert.match(html, /data-play="c:H5#2"/);
+  assert.match(html, /data-play="H5#2"/);
+  assert.doesNotMatch(html, /data-play="(cala|scarta|m:\d+)"/, 'niente pulsanti per le mosse delle carte (G11)');
+  assert.match(ui.table(st), /data-drop="nuovo"/, 'il posto «+» per un gioco nuovo');
+  assert.match(ui.table(st), /data-drop="m:1"/);
 });
 
 test('burraco ui: pulsanti pesca, raccogli, avanti; disegno di tavolo e mano in tutte le fasi', () => {
@@ -576,7 +584,10 @@ test('burraco ui: pulsanti pesca, raccogli, avanti; disegno di tavolo e mano in 
     assert.deepEqual(ui.act(st0, 'pesca'), { type: 'pesca' });
     assert.deepEqual(ui.act(st0, 'raccogli'), { type: 'raccogli' });
     assert.equal(ui.act(stOf(m, 1), 'pesca'), null);
-    assert.match(ui.hand(st0, null), /data-act="pesca"/);
+    // G3: il tallone e gli scarti si toccano o si portano sulla mano
+    assert.match(ui.table(st0), /data-trascina="mazzo" data-act="pesca"/);
+    assert.match(ui.hand(st0, null), /data-drop="mano"/);
+    assert.deepEqual(ui.lascia(st0, ['mazzo'], 'mano', null).action, { type: 'pesca' });
     playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { rnd }), (mm) => {
       const s = mm.state();
       const tv = ui.table(stOf(mm, null));
