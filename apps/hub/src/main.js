@@ -25,11 +25,13 @@ import cucuUI from '../../../games/cucu/ui.js';
 import '../../../games/cucu/style.css';
 import scala40UI from '../../../games/scala-40/ui.js';
 import '../../../games/scala-40/style.css';
+import burracoUI from '../../../games/burraco/ui.js';
+import '../../../games/burraco/style.css';
 import { installCardSymbols, cardHTML, esc, setDeck, deckPickerHTML } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { connectTable, createTableOnline, savedName } from './net.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 const festive = (() => { const d = new Date(), m = d.getMonth() + 1, g = d.getDate(); return (m === 12) || (m === 1 && g <= 6); })();
@@ -364,7 +366,7 @@ function lobby(r, st, g){
   const ok = rules && seatsAllowed(rules, n);
   const playable = CATALOG.filter((x) => x.stato === 'gioca');
   const pick = capo ? `<div class="scelta-gioco" role="group" aria-label="Scegli il gioco">${playable.map((x) => `<button type="button" class="pillola ${x.id === g?.id ? 'attiva' : ''}" data-act="gioco" data-id="${x.id}" aria-pressed="${x.id === g?.id}">${x.name}</button>`).join('')}</div>` : '';
-  const opts = rules && capo ? Object.entries(rules.options || {}).map(([k, o]) => `<label class="variante"><span>${o.label}</span><select data-opt="${k}">${o.values.map((v) => `<option value='${JSON.stringify(v)}' ${JSON.stringify(v) === JSON.stringify(st.table.options[k]) ? 'selected' : ''}>${optName(v)}</option>`).join('')}</select></label>`).join('') : '';
+  const opts = rules && capo ? Object.entries(rules.options || {}).map(([k, o]) => `<label class="variante"><span>${o.label}</span><select data-opt="${k}">${o.values.map((v) => `<option value='${JSON.stringify(v)}' ${JSON.stringify(v) === JSON.stringify(st.table.options[k]) ? 'selected' : ''}>${esc(o.names?.[v] ?? optName(v))}</option>`).join('')}</select></label>`).join('') : '';
   const need = rules ? (rules.players.allowed ? rules.players.allowed.join(', ').replace(/, (\d+)$/, ' o $1') : `da ${rules.players.min} a ${rules.players.max}`) : '';
   return `<div class="salotto">${linkBar()}${errBar()}
     <header class="salotto-testa"><a class="indietro" href="#/giochi" aria-label="Lascia il tavolo e torna ai giochi">${ICON.indietro}</a><p class="salotto-codice">Tavolo <b>${r.code}</b></p></header>

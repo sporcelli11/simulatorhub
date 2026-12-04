@@ -1,0 +1,563 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import burraco, {
+  groupInfo, seqInfo, meldInfo, burracoType, cardPoints, canonMove, deck108, sortCards, meldOptions, attachOptions, baseOf,
+} from '../../games/burraco/rules.js';
+import { chooseMove } from '../../games/burraco/bot.js';
+import ui from '../../games/burraco/ui.js';
+import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
+import { createRng } from '../../packages/engine/src/rng.js';
+
+const seedOf = (k) => k.toString(16).padStart(32, '0');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const has = (legal, move) => legal.some((a) => same(a, move));
+
+/** Stato costruito a mano: 2 giocatori, turno del posto 0 che ha già pescato, secondo giro (si può chiudere). */
+const P1 = ['F3#1', 'F4#1', 'F5#1', 'F6#1', 'F7#1', 'F8#1', 'F9#1', 'F10#1', 'F11#1', 'F12#1', 'F13#1'];
+const P2 = ['P3#1', 'P4#1', 'P5#1', 'P6#1', 'P7#1', 'P8#1', 'P9#1', 'P10#1', 'P11#1', 'P12#1', 'P13#1'];
+const state = (over = {}) => ({
+  n: 2, options: { punti: 1005, premi: 'base' }, phase: 'play', dealer: 1, dealNo: 1, moveNo: 0, scores: [0, 0], rng: [1, 2, 3, 4],
+  hands: [[], ['Q13#2', 'Q12#2']], pozzetti: [P1.slice(), P2.slice()], pile: ['Q9#2'], stock: ['Q3#2', 'Q4#2', 'Q5#2', 'Q6#2', 'Q7#2'],
+  melds: [], nextMeld: 1, pozzetto: [null, null], covered: [false, false], turn: 0, turnNo: 4, drawn: true, blocked: null,
+  took1: false, melded: false, stall: 0, lastTurn: false, fresh: [], last: null, summary: null, ...over,
+});
+const meld = (id, team, cards) => {
+  const info = meldInfo(cards);
+  const m = { id, team, kind: info.kind, cards, burraco: burracoType(info) };
+  if (info.kind === 'gruppo') m.rank = info.rank; else m.suit = info.suit;
+  return m;
+};
+
+const allCards = (s) => [...s.stock, ...s.pile, ...s.hands.flat(), ...s.pozzetti.flat(), ...s.melds.flatMap((m) => m.cards)];
+function checkCards(s){
+  const all = allCards(s);
+  assert.equal(all.length, 108, 'le carte sono sempre 108');
+  assert.equal(new Set(all).size, 108, 'nessuna carta doppia o persa');
+}
+function mulberry(a){ return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+/** Gioca fino alla fine; pick(legal, seat, m) sceglie la mossa. Tra le mani il posto 0 preme «avanti». */
+function playOut(m, pick, each = () => {}, limit = 30000){
+  let guard = 0;
+  while (!m.status().over){
+    const turn = m.status().turn;
+    if (turn == null) m.act(0, { type: 'avanti' });
+    else m.act(turn, pick(m.legal(turn), turn, m));
+    each(m);
+    assert.ok(++guard < limit, 'la partita non finisce');
+  }
+  return m.status().result;
+}
+
+// ---------------------------------------------------------------- mazzo e distribuzione
+test('burraco: 108 carte, due mazzi e quattro jolly, ognuna con la sua identità', () => {
+  const d = deck108();
+  assert.equal(d.length, 108);
+  assert.equal(new Set(d).size, 108);
+  assert.equal(d.filter((c) => c[0] === 'J').length, 4);
+  assert.equal(d.filter((c) => baseOf(c) === 'H13').length, 2, 'il re di cuori c’è due volte');
+  assert.deepEqual(d.filter((c) => baseOf(c) === 'H13'), ['H13#1', 'H13#2']);
+});
+
+test('burraco: distribuzione — 11 carte a testa, due pozzetti da 11, una carta scoperta, il resto nel tallone', () => {
+  for (const n of [2, 4]){
+    const m = createMatch(burraco, { seats: n, seed: seedOf(n) });
+    const s = m.state();
+    checkCards(s);
+    assert.ok(s.hands.every((h) => h.length === 11));
+    assert.deepEqual(s.pozzetti.map((p) => p.length), [11, 11]);
+    assert.equal(s.pile.length, 1);
+    assert.equal(s.stock.length, 108 - 11 * n - 22 - 1);
+    assert.equal(m.status().turn, 0, 'comincia chi segue il mazziere');
+    assert.deepEqual(m.legal(0), [{ type: 'pesca' }, { type: 'raccogli' }]);
+    assert.deepEqual(m.legal(1), []);
+  }
+  assert.throws(() => createMatch(burraco, { seats: 3 }), RuleError, 'a tre non si gioca');
+});
+
+// ---------------------------------------------------------------- combinazioni
+test('burraco: gruppi — stesso valore, al più una matta, niente gruppi di matte', () => {
+  assert.equal(groupInfo(['H7#1', 'Q7#1', 'F7#1']).rank, 7);
+  assert.equal(groupInfo(['H7#1', 'H7#2', 'F7#1']).naturals, 3, 'anche due carte uguali dello stesso seme');
+  assert.equal(groupInfo(['H7#1', 'Q7#1', 'J1']).wild, true);
+  assert.equal(groupInfo(['H7#1', 'Q7#1', 'F2#1']).wild, true, 'la pinella fa da matta');
+  assert.equal(groupInfo(['H7#1', 'J1', 'F2#1']), null, 'due matte: no');
+  assert.equal(groupInfo(['H7#1', 'Q7#1', 'J1', 'J2']), null, 'due jolly: no');
+  assert.equal(groupInfo(['H2#1', 'Q2#1', 'F2#1']), null, 'gruppo di pinelle: no');
+  assert.equal(groupInfo(['J1', 'J2', 'J3']), null);
+  assert.equal(groupInfo(['H7#1', 'Q8#1', 'F7#1']), null);
+  assert.equal(groupInfo(['H7#1', 'Q7#1']), null, 'almeno tre carte');
+  const nine = ['H1#1', 'H1#2', 'Q1#1', 'Q1#2', 'F1#1', 'F1#2', 'P1#1', 'P1#2', 'J4'];
+  assert.equal(groupInfo(nine).size, 9, 'otto assi e un jolly');
+});
+
+test('burraco: scale — stesso seme in fila, asso alto o basso, niente giro, una matta', () => {
+  assert.equal(seqInfo(['H3#1', 'H4#1', 'H5#2']).wild, false);
+  assert.equal(seqInfo(['H3#1', 'Q4#1', 'H5#2']), null, 'semi diversi');
+  assert.equal(seqInfo(['H3#1', 'H4#1', 'H6#1']), null, 'un buco senza matta');
+  assert.deepEqual(seqInfo(['H5#1', 'J1', 'H7#1']).order, ['H5#1', 'J1', 'H7#1'], 'la matta nel buco');
+  assert.deepEqual(seqInfo(['H5#1', 'H6#1', 'J1']).order, ['J1', 'H5#1', 'H6#1'], 'la matta libera va in fondo');
+  assert.equal(seqInfo(['H5#1', 'H5#2', 'H6#1']), null, 'due carte uguali');
+  assert.ok(seqInfo(['H1#1', 'H2#1', 'H3#1']), 'asso basso');
+  assert.equal(seqInfo(['H1#1', 'H2#1', 'H3#1']).wild, false, 'il 2 di cuori al suo posto è naturale');
+  assert.ok(seqInfo(['H12#1', 'H13#1', 'H1#1']), 'asso alto');
+  assert.deepEqual(seqInfo(['H12#1', 'H13#1', 'H1#1']).order, ['H12#1', 'H13#1', 'H1#1']);
+  assert.equal(seqInfo(['H13#1', 'H1#1', 'H2#1', 'H3#1']), null, 'niente giro re-asso-due');
+  assert.equal(seqInfo(['H12#1', 'H13#1', 'H1#1', 'H2#1', 'H3#1']), null);
+  assert.ok(seqInfo(['H13#1', 'H1#1', 'J1']), 'donna (matta), re, asso');
+  const full = ['H1#1', 'H2#1', 'H3#1', 'H4#1', 'H5#1', 'H6#1', 'H7#1', 'H8#1', 'H9#1', 'H10#1', 'H11#1', 'H12#1', 'H13#1'];
+  assert.equal(seqInfo(full).naturals, 13);
+  assert.equal(seqInfo([...full, 'J1']).size, 14, 'tredici naturali più la matta');
+  assert.equal(seqInfo([...full, 'J1', 'J2']), null);
+  assert.equal(seqInfo([...full, 'H1#2']), null, 'l’asso non sta in basso e in alto insieme');
+  assert.equal(seqInfo(['J1', 'J2', 'H2#1']), null, 'niente scale di sole matte');
+});
+
+test('burraco: pinella — naturale nella scala del suo seme, matta altrove; due matte rifiutate', () => {
+  assert.equal(seqInfo(['H2#1', 'H3#1', 'H4#1']).wild, false, 'pinella naturale');
+  assert.equal(seqInfo(['H2#1', 'H3#1', 'H4#1', 'J1']).wild, true, 'pinella naturale più un jolly: ammesso');
+  assert.ok(seqInfo(['H2#1', 'H2#2', 'H3#1']), 'una pinella naturale e la gemella da matta');
+  assert.ok(seqInfo(['H2#1', 'F2#1', 'H3#1', 'H4#1']), 'pinella naturale e pinella di fiori da matta');
+  assert.equal(seqInfo(['H3#1', 'H4#1', 'F2#1', 'J1']), null, 'due matte');
+  assert.equal(seqInfo(['H3#1', 'H5#1', 'F2#1', 'J1']), null, 'due matte anche con un buco');
+  assert.deepEqual(seqInfo(['H2#1', 'H3#1', 'H5#1']).order, ['H3#1', 'H2#1', 'H5#1'], 'la pinella di cuori fa da 4');
+  assert.equal(seqInfo(['Q2#1', 'H3#1', 'H4#1']).wild, true, 'pinella di un altro seme: matta');
+  assert.equal(seqInfo(['H2#1', 'H4#1', 'H5#1', 'H6#1']).wild, true, 'pinella di cuori come 3 (matta)');
+});
+
+test('burraco: gruppi e scale non si confondono; tipi di burraco con le tre varianti dei premi', () => {
+  for (const c of [['H5#1', 'H6#1', 'J1'], ['H5#1', 'Q5#1', 'J1'], ['H2#1', 'H3#1', 'F2#1']]) assert.ok(!(groupInfo(c) && seqInfo(c)));
+  const clean = ['H3#1', 'H4#1', 'H5#1', 'H6#1', 'H7#1', 'H8#1', 'H9#1'];
+  assert.equal(burracoType(seqInfo(clean)), 'pulito');
+  assert.equal(burracoType(seqInfo(clean.slice(0, 6))), null, 'sei carte: non è burraco');
+  assert.equal(burracoType(seqInfo(['H2#1', ...clean.slice(0, 6)])), 'pulito', 'pinella al posto del 2');
+  assert.equal(burracoType(seqInfo([...clean.slice(0, 6), 'J1'])), 'sporco');
+  assert.equal(burracoType(seqInfo([...clean, 'J1']), 'base'), 'sporco');
+  assert.equal(burracoType(seqInfo([...clean, 'J1']), 'semipulito'), 'semipulito', 'sette di fila più la matta');
+  const split = ['H3#1', 'H4#1', 'H5#1', 'H6#1', 'J1', 'H8#1', 'H9#1', 'H10#1'];
+  assert.equal(burracoType(seqInfo(split), 'semipulito'), 'sporco', 'la matta in mezzo spezza i naturali: 4 + 3');
+  const sevens = ['H7#1', 'H7#2', 'Q7#1', 'Q7#2', 'F7#1', 'F7#2', 'P7#1'];
+  assert.equal(burracoType(groupInfo(sevens)), 'pulito');
+  assert.equal(burracoType(groupInfo([...sevens.slice(0, 6), 'J1']), 'semipulito'), 'sporco', '6 + matta');
+  assert.equal(burracoType(groupInfo([...sevens, 'J1']), 'semipulito'), 'semipulito', '7 + matta');
+  assert.equal(burracoType(groupInfo([...sevens, 'P7#2']), 'completi'), 'super');
+  assert.equal(burracoType(groupInfo([...sevens, 'P7#2']), 'base'), 'pulito');
+  const full = Array.from({ length: 13 }, (_, i) => `Q${i + 1}#1`);
+  assert.equal(burracoType(seqInfo(full), 'completi'), 'reale');
+  assert.equal(burracoType(seqInfo(full), 'semipulito'), 'pulito');
+});
+
+test('burraco: valori delle carte', () => {
+  assert.deepEqual(['J1', 'H2#1', 'H1#1', 'H13#2', 'H8#1', 'H7#1', 'H3#1'].map(cardPoints), [30, 20, 15, 10, 10, 5, 5]);
+  assert.equal(deck108().reduce((t, c) => t + cardPoints(c), 0), 2 * (4 * (20 + 15 + 6 * 10 + 5 * 5)) + 4 * 30);
+});
+
+// ---------------------------------------------------------------- mosse valide e forma canonica
+test('burraco: le calate elencate sono tutte e sole quelle valide (confronto con tutti i sottoinsiemi)', () => {
+  const rng = createRng(seedOf(77));
+  for (let t = 0; t < 60; t++){
+    const d = deck108();
+    for (let i = d.length - 1; i > 0; i--){ const j = rng.int(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+    const hand = sortCards(t % 2 ? d.filter((c) => c[0] === 'H' || c[0] === 'J').slice(0, 12) : d.slice(0, 12));
+    const gen = new Set(meldOptions(hand).map((c) => c.join(',')));
+    const brute = new Set();
+    for (let k = 1; k < (1 << hand.length); k++){
+      const cards = hand.filter((_, i) => k & (1 << i));
+      if (cards.length >= 3 && meldInfo(cards)) brute.add(canonMove(hand, { type: 'cala', cards }).cards.join(','));
+    }
+    assert.deepEqual([...gen].sort(), [...brute].sort(), hand.join(' '));
+  }
+});
+
+test('burraco: attacchi elencati = quelli validi; la matta si sposta solo quando arriva la sua carta', () => {
+  const E = meld(1, 0, ['H5#1', 'J1', 'H7#1']);
+  const hand = ['H6#1', 'H8#1', 'H9#1', 'H4#1', 'Q2#1', 'F5#1'];
+  const opts = attachOptions(hand, E).map((c) => c.join(','));
+  assert.ok(opts.includes('H6#1'), 'il 6 sostituisce il jolly, che torna libero');
+  assert.ok(opts.includes('H8#1'));
+  assert.ok(!opts.includes('H9#1'), 'il 9 da solo no: il jolly fa già da 6');
+  assert.ok(opts.includes('H6#1,H9#1'), '6 e 9 insieme: il jolly passa a fare l’8');
+  assert.ok(!opts.some((o) => o.includes('Q2#1')), 'una seconda matta no');
+  assert.ok(!opts.some((o) => o.includes('F5')), 'altro seme no');
+  const low = meld(2, 0, ['H2#1', 'H3#1', 'H4#1']);
+  assert.ok(attachOptions(['H6#1'], low).some((c) => same(c, ['H6#1'])), 'la pinella naturale in fondo fa da matta per allungare in alto');
+  const g = meld(3, 0, ['H9#1', 'Q9#1', 'J2']);
+  assert.deepEqual(attachOptions(['F9#1', 'J3', 'H2#2'], g), [['F9#1']], 'al gruppo con la matta si attaccano solo naturali');
+  // confronto con tutti i sottoinsiemi su casi a caso
+  const rng = createRng(seedOf(78));
+  let tried = 0;
+  for (let t = 0; t < 400 && tried < 80; t++){
+    const d = deck108();
+    for (let i = d.length - 1; i > 0; i--){ const j = rng.int(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+    const melds = meldOptions(d.slice(0, 9));
+    if (!melds.length) continue;
+    tried++;
+    const cards = melds[rng.int(melds.length)];
+    const m = meld(9, 0, cards);
+    const hand = sortCards(d.filter((c) => !cards.includes(c)).slice(0, 11));
+    const gen = new Set(attachOptions(hand, m).map((c) => c.join(',')));
+    const brute = new Set();
+    for (let k = 1; k < (1 << hand.length); k++){
+      const add = hand.filter((_, i) => k & (1 << i));
+      const all = [...m.cards, ...add];
+      const info = m.kind === 'gruppo' ? groupInfo(all) : seqInfo(all);
+      if (info && (m.kind === 'gruppo' ? info.rank === m.rank : info.suit === m.suit)) brute.add(canonMove(hand, { type: 'attacca', meld: 9, cards: add }).cards.join(','));
+    }
+    assert.deepEqual([...gen].sort(), [...brute].sort());
+  }
+  assert.ok(tried > 40);
+});
+
+test('burraco: forma canonica — le gemelle sono intercambiabili; prima la carta raccolta dal monte', () => {
+  const hand = ['H5#1', 'H5#2', 'H6#1', 'H7#2', 'J3', 'J1'];
+  assert.deepEqual(canonMove(hand, { type: 'cala', cards: ['H7#2', 'H5#2', 'H6#1'] }), { type: 'cala', cards: ['H5#1', 'H6#1', 'H7#2'] });
+  assert.deepEqual(canonMove(hand, { type: 'cala', cards: ['H5#2', 'J3', 'H6#1'] }).cards, ['H5#1', 'H6#1', 'J1'], 'jolly: il primo');
+  assert.deepEqual(canonMove(hand, { type: 'cala', cards: ['H5#1', 'H6#1', 'H7#2'] }, 'H5#2').cards, ['H5#2', 'H6#1', 'H7#2'], 'si cala la carta raccolta, si tiene la gemella');
+  assert.deepEqual(canonMove(hand, { type: 'scarta', card: 'H5#1' }, 'H5#1'), { type: 'scarta', card: 'H5#2' });
+  assert.deepEqual(canonMove(hand, { type: 'attacca', meld: 4, cards: ['H7#2'] }), { type: 'attacca', meld: 4, cards: ['H7#2'] });
+});
+
+// ---------------------------------------------------------------- turno
+test('burraco: pesca, raccolta di tutto il monte, scarto; il turno passa', () => {
+  const s0 = state({ drawn: false, hands: [['H5#1', 'Q9#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['P4#1', 'P5#1'] });
+  assert.deepEqual(burraco.legal(s0, 0), [{ type: 'pesca' }, { type: 'raccogli' }]);
+  assert.throws(() => burraco.apply(s0, 0, { type: 'scarta', card: 'H5#1' }), RuleError, 'prima si pesca');
+  assert.throws(() => burraco.apply(s0, 1, { type: 'pesca' }), RuleError, 'non è il suo turno');
+  const a = burraco.apply(s0, 0, { type: 'pesca' });
+  assert.deepEqual(a.hands[0], sortCards(['H5#1', 'Q9#1', 'F11#1', 'Q3#2']));
+  assert.equal(a.stock.length, 4);
+  assert.equal(s0.stock.length, 5, 'apply non modifica lo stato in ingresso');
+  assert.ok(!burraco.legal(a, 0).some((x) => x.type === 'pesca'), 'si pesca una volta sola');
+  const b = burraco.apply(s0, 0, { type: 'raccogli' });
+  assert.deepEqual(b.pile, []);
+  assert.equal(b.hands[0].length, 5, 'si prende tutto il monte');
+  const c = burraco.apply(a, 0, { type: 'scarta', card: 'Q9#1' });
+  assert.deepEqual(c.pile, ['P4#1', 'P5#1', 'Q9#1']);
+  assert.equal(c.turn, 1);
+  assert.equal(c.drawn, false);
+});
+
+test('burraco: monte di una carta — non si scarta subito la stessa carta, la gemella sì', () => {
+  const s0 = state({ drawn: false, hands: [['H5#1', 'Q9#2', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['Q9#1'] });
+  const s = burraco.apply(s0, 0, { type: 'raccogli' });
+  assert.equal(s.blocked, 'Q9#1');
+  const legal = burraco.legal(s, 0);
+  assert.ok(has(legal, { type: 'scarta', card: 'Q9#2' }), 'la gemella si può scartare');
+  assert.ok(!legal.some((a) => a.type === 'scarta' && a.card === 'Q9#1'));
+  assert.throws(() => burraco.apply(s, 0, { type: 'scarta', card: 'Q9#1' }), RuleError);
+  const s2 = burraco.apply(state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['Q9#1'] }), 0, { type: 'raccogli' });
+  assert.deepEqual(burraco.legal(s2, 0).filter((a) => a.type === 'scarta').map((a) => a.card), ['H5#1', 'F11#1']);
+});
+
+test('burraco: niente due gruppi dello stesso valore nella coppia; si attacca solo ai giochi propri', () => {
+  const s = state({ n: 4, pozzetto: [null, null], covered: [false, false, false, false], turnNo: 8,
+    hands: [['H9#2', 'Q9#2', 'F9#2', 'P5#1', 'P6#1'], ['Q13#2'], ['F1#1'], ['F12#2']],
+    melds: [meld(1, 0, ['H9#1', 'Q9#1', 'F9#1']), meld(2, 1, ['P2#1', 'P3#1', 'P4#1']), meld(3, 0, ['P7#1', 'P8#1', 'P9#1'])], nextMeld: 4 });
+  const legal = burraco.legal(s, 0);
+  assert.ok(!legal.some((a) => a.type === 'cala' && a.cards.every((c) => c.startsWith('H9') || c.startsWith('Q9') || c.startsWith('F9'))), 'c’è già il gruppo di 9');
+  assert.ok(has(legal, { type: 'attacca', meld: 1, cards: ['H9#2', 'Q9#2', 'F9#2'] }));
+  assert.ok(!legal.some((a) => a.type === 'attacca' && a.meld === 2), 'la scala di picche è degli avversari');
+  assert.ok(has(legal, { type: 'attacca', meld: 3, cards: ['P5#1', 'P6#1'] }));
+  assert.throws(() => burraco.apply(s, 0, { type: 'attacca', meld: 2, cards: ['P5#1'] }), RuleError);
+  assert.throws(() => burraco.apply(s, 0, { type: 'cala', cards: ['F9#2', 'H9#2', 'Q9#2'] }), RuleError);
+  const after = burraco.apply(s, 0, { type: 'attacca', meld: 3, cards: ['P5#1', 'P6#1'] });
+  assert.deepEqual(after.melds.find((m) => m.id === 3).cards, ['P5#1', 'P6#1', 'P7#1', 'P8#1', 'P9#1']);
+  // il compagno (posto 2) attacca ai giochi della coppia
+  const s2 = { ...s, turn: 2, hands: [s.hands[0], ['Q13#2'], ['P10#1', 'H1#1', 'Q1#1'], ['F12#2']] };
+  assert.ok(has(burraco.legal(s2, 2), { type: 'attacca', meld: 3, cards: ['P10#1'] }));
+});
+
+// ---------------------------------------------------------------- pozzetto e chiusura
+test('burraco: pozzetto al volo — chi cala tutto lo prende e continua il turno', () => {
+  const s = state({ hands: [['H3#1', 'H4#1', 'H5#1'], ['Q13#2', 'Q12#2']] });
+  const mv = { type: 'cala', cards: ['H3#1', 'H4#1', 'H5#1'] };
+  assert.ok(has(burraco.legal(s, 0), mv));
+  const a = burraco.apply(s, 0, mv);
+  assert.deepEqual(a.hands[0], sortCards(P1));
+  assert.equal(a.pozzetto[0], 'volo');
+  assert.equal(a.pozzetti.length, 1);
+  assert.equal(a.turn, 0, 'il turno continua');
+  assert.equal(a.drawn, true);
+  assert.equal(a.last.pozzetto, 'volo');
+  assert.deepEqual(burraco.view(a, 0).hand, sortCards(P1), 'lo vede subito');
+  assert.ok(burraco.legal(a, 0).some((x) => x.type === 'scarta'));
+  // l'avversario che poi resta senza carte prende il secondo
+  const b = burraco.apply({ ...a, turn: 1, hands: [a.hands[0], ['Q11#2', 'Q12#2', 'Q13#2']] }, 1, { type: 'cala', cards: ['Q11#2', 'Q12#2', 'Q13#2'] });
+  assert.deepEqual(b.hands[1], sortCards(P2));
+  assert.equal(b.pozzetto[1], 'volo');
+  assert.equal(b.pozzetti.length, 0);
+});
+
+test('burraco: pozzetto con lo scarto — anche scartando una matta; si vede dopo lo scarto altrui', () => {
+  const s = state({ hands: [['H3#1', 'H4#1', 'H5#1', 'J1'], ['Q13#2', 'Q12#2']] });
+  const a = burraco.apply(s, 0, { type: 'cala', cards: ['H3#1', 'H4#1', 'H5#1'] });
+  assert.deepEqual(a.hands[0], ['J1']);
+  assert.ok(has(burraco.legal(a, 0), { type: 'scarta', card: 'J1' }), 'si può scartare la matta per prendere il pozzetto');
+  const b = burraco.apply(a, 0, { type: 'scarta', card: 'J1' });
+  assert.equal(b.pozzetto[0], 'scarto');
+  assert.equal(b.covered[0], true);
+  assert.equal(b.hands[0].length, 11);
+  assert.deepEqual(burraco.view(b, 0).hand, [], 'coperto: non lo vede ancora');
+  assert.equal(b.turn, 1);
+  const c = burraco.apply(burraco.apply(b, 1, { type: 'pesca' }), 1, { type: 'scarta', card: 'Q12#2' });
+  assert.equal(c.covered[0], false);
+  assert.deepEqual(burraco.view(c, 0).hand, sortCards(P1));
+  // in coppia lo vede dopo lo scarto del compagno, non prima
+  const s4 = state({ n: 4, covered: [true, false, false, false], pozzetto: [null, null], turn: 1, drawn: true,
+    hands: [P1.slice(), ['Q13#2', 'Q12#2'], ['H6#2', 'H7#2'], ['F1#2', 'F2#2']] });
+  const d = burraco.apply(s4, 1, { type: 'scarta', card: 'Q12#2' });
+  assert.equal(d.covered[0], true, 'lo scarto dell’avversario non basta');
+  const e = burraco.apply({ ...d, drawn: true }, 2, { type: 'scarta', card: 'H6#2' });
+  assert.equal(e.covered[0], false, 'dopo lo scarto del compagno');
+});
+
+test('burraco: chiusura — servono pozzetto, un burraco e uno scarto che non sia una matta', () => {
+  const burr = meld(1, 0, ['H3#2', 'H4#2', 'H5#2', 'H6#2', 'H7#2', 'H8#2', 'H9#2']);
+  const base = { pozzetto: ['volo', null], melds: [burr, meld(2, 0, ['Q3#1', 'Q4#1', 'Q5#1'])], nextMeld: 3 };
+  // attaccare il 6 lascerebbe una sola carta: si può solo se poi si chiude
+  const s = state({ ...base, hands: [['Q6#1', 'F9#1'], ['Q13#2', 'Q12#2']] });
+  assert.ok(has(burraco.legal(s, 0), { type: 'attacca', meld: 2, cards: ['Q6#1'] }));
+  const a = burraco.apply(s, 0, { type: 'attacca', meld: 2, cards: ['Q6#1'] });
+  assert.deepEqual(burraco.legal(a, 0), [{ type: 'scarta', card: 'F9#1' }]);
+  const b = burraco.apply(a, 0, { type: 'scarta', card: 'F9#1' });
+  assert.equal(b.summary.reason, 'chiusura');
+  assert.equal(b.summary.closer, 0);
+  assert.equal(b.summary.teams[0].close, 100);
+  assert.notEqual(b.phase, 'play');
+  // senza burraco: bisogna tenere due carte
+  const noB = state({ ...base, melds: [meld(2, 0, ['Q3#1', 'Q4#1', 'Q5#1'])], hands: [['Q6#1', 'F9#1'], ['Q13#2', 'Q12#2']] });
+  assert.ok(!burraco.legal(noB, 0).some((x) => x.type === 'attacca'), 'resterebbe una carta che non si può scartare');
+  assert.throws(() => burraco.apply(noB, 0, { type: 'attacca', meld: 2, cards: ['Q6#1'] }), RuleError);
+  // l'ultima carta è una matta: non si chiude
+  const wild = state({ ...base, hands: [['Q6#1', 'J2'], ['Q13#2', 'Q12#2']] });
+  const lw = burraco.legal(wild, 0);
+  assert.ok(!has(lw, { type: 'attacca', meld: 2, cards: ['Q6#1'] }), 'resterebbe il jolly');
+  assert.ok(has(lw, { type: 'attacca', meld: 2, cards: ['J2'] }), 'si attacca il jolly e si chiude con il 6');
+  // senza pozzetto non si chiude: scartando l'ultima si prende il pozzetto
+  const noP = state({ ...base, pozzetto: [null, null], hands: [['F9#1'], ['Q13#2', 'Q12#2']] });
+  const c = burraco.apply(noP, 0, { type: 'scarta', card: 'F9#1' });
+  assert.equal(c.phase, 'play');
+  assert.equal(c.pozzetto[0], 'scarto');
+  // calare tutto quando il pozzetto è già preso: no (senza scarto non si chiude)
+  const all = state({ ...base, hands: [['Q6#1', 'Q7#1', 'Q8#1'], ['Q13#2', 'Q12#2']] });
+  assert.ok(!burraco.legal(all, 0).some((x) => x.type === 'cala' && x.cards.length === 3));
+  // nel primo giro non si chiude
+  const early = state({ ...base, turnNo: 1, hands: [['Q6#1', 'F9#1'], ['Q13#2', 'Q12#2']] });
+  assert.ok(!has(burraco.legal(early, 0), { type: 'attacca', meld: 2, cards: ['Q6#1'] }));
+});
+
+test('burraco: fine del tallone — chi pesca la terzultima finisce il turno, poi la mano si conta senza premio', () => {
+  const s = state({ drawn: false, stock: ['Q3#2', 'Q4#2', 'Q5#2'], hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']] });
+  const a = burraco.apply(s, 0, { type: 'pesca' });
+  assert.equal(a.lastTurn, true);
+  assert.equal(a.stock.length, 2);
+  const b = burraco.apply(a, 0, { type: 'scarta', card: 'F11#1' });
+  assert.equal(b.summary.reason, 'tallone');
+  assert.ok(b.summary.teams.every((r) => r.close === 0));
+  assert.equal(b.phase, 'smazzata');
+  assert.deepEqual(burraco.legal(b, 0), [{ type: 'avanti' }]);
+  assert.deepEqual(burraco.legal(b, 1), [{ type: 'avanti' }]);
+  assert.equal(burraco.status(b).turn, null);
+  const c = burraco.apply(b, 1, { type: 'avanti' });
+  assert.equal(c.phase, 'play');
+  assert.equal(c.dealNo, 2);
+  assert.equal(c.dealer, 0, 'il mazziere gira');
+  assert.equal(c.turn, 1);
+  checkCards(c);
+});
+
+test('burraco: stallo — se tutti cambiano soltanto la carta del monte, la mano finisce', () => {
+  let s = state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['P9#1'] });
+  s = burraco.apply(s, 0, { type: 'raccogli' });
+  s = burraco.apply(s, 0, { type: 'scarta', card: 'F11#1' });
+  assert.equal(s.stall, 1);
+  s = burraco.apply(s, 1, { type: 'raccogli' });
+  s = burraco.apply(s, 1, { type: 'scarta', card: 'Q12#2' });
+  assert.equal(s.summary.reason, 'stallo');
+  // una pesca dal tallone azzera il conto
+  let t = state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['P9#1'] });
+  t = burraco.apply(burraco.apply(t, 0, { type: 'raccogli' }), 0, { type: 'scarta', card: 'F11#1' });
+  t = burraco.apply(burraco.apply(t, 1, { type: 'pesca' }), 1, { type: 'scarta', card: 'Q12#2' });
+  assert.equal(t.stall, 0);
+  assert.equal(t.phase, 'play');
+});
+
+test('burraco: conto della mano — carte calate, burrachi, chiusura, carte in mano, pozzetto non preso', () => {
+  const s = state({
+    pozzetto: ['volo', null], scores: [100, 50],
+    melds: [meld(1, 0, ['H3#2', 'H4#2', 'H5#2', 'H6#2', 'H7#2', 'H8#2', 'H9#2']), meld(2, 0, ['Q5#1', 'Q6#1', 'J1', 'Q8#1', 'Q9#1', 'Q10#1', 'Q11#1']),
+      meld(3, 1, ['H13#1', 'Q13#1', 'F13#1'])],
+    hands: [['F9#1'], ['J2', 'Q1#1']],
+  });
+  const b = burraco.apply(s, 0, { type: 'scarta', card: 'F9#1' });
+  const [r0, r1] = b.summary.teams;
+  assert.equal(r0.melded, 45 + 5 + 5 + 30 + 10 * 4);
+  assert.deepEqual(r0.burrachi, ['pulito', 'sporco']);
+  assert.equal(r0.bonus, 300);
+  assert.equal(r0.close, 100);
+  assert.equal(r0.inHand, 0);
+  assert.equal(r0.pozzetto, 0);
+  assert.equal(r0.total, 125 + 300 + 100);
+  assert.equal(r1.melded, 30);
+  assert.equal(r1.inHand, 45);
+  assert.equal(r1.pozzetto, -100);
+  assert.equal(r1.total, 30 - 45 - 100);
+  assert.deepEqual(b.scores, [100 + 525, 50 - 115]);
+  // con i premi «semipulito»: la scala di quadri ha sette naturali di fila? no (2 + 4): resta sporco
+  const s2 = { ...s, options: { punti: 1005, premi: 'semipulito' } };
+  assert.deepEqual(burraco.apply(s2, 0, { type: 'scarta', card: 'F9#1' }).summary.teams[0].burrachi, ['pulito', 'sporco']);
+});
+
+test('burraco: il pozzetto preso con lo scarto e mai visto conta come carte in mano', () => {
+  const s = state({ n: 2, pozzetto: ['volo', 'scarto'], covered: [false, true],
+    melds: [meld(1, 0, ['H3#2', 'H4#2', 'H5#2', 'H6#2', 'H7#2', 'H8#2', 'H9#2'])], hands: [['F9#1'], P2.slice()] });
+  const b = burraco.apply(s, 0, { type: 'scarta', card: 'F9#1' });
+  assert.equal(b.summary.teams[1].pozzetto, 0, 'il pozzetto è preso: niente −100');
+  assert.equal(b.summary.teams[1].inHand, P2.reduce((t, c) => t + cardPoints(c), 0));
+});
+
+test('burraco: fine partita — traguardo, parità in testa, una mano sola', () => {
+  const closing = (over) => burraco.apply(state({ pozzetto: ['volo', null],
+    melds: [meld(1, 0, ['H3#2', 'H4#2', 'H5#2', 'H6#2', 'H7#2', 'H8#2', 'H9#2'])], hands: [['F9#1'], ['Q13#2']], ...over }), 0, { type: 'scarta', card: 'F9#1' });
+  const won = closing({ scores: [800, 0] });
+  assert.equal(won.phase, 'over');
+  assert.deepEqual(burraco.status(won), { over: true, turn: null, result: { points: won.scores, winners: [0], draw: false, hands: 1 } });
+  assert.equal(closing({ scores: [0, 0] }).phase, 'smazzata');
+  const one = closing({ options: { punti: 0, premi: 'base' } });
+  assert.equal(one.phase, 'over', 'una mano sola');
+  assert.deepEqual(resolveOptions(burraco, {}), { punti: 1005, premi: 'base' });
+  assert.throws(() => resolveOptions(burraco, { punti: 1000 }), RuleError);
+});
+
+// ---------------------------------------------------------------- viste
+test('burraco: le viste non contengono mai carte altrui, pozzetti o tallone', () => {
+  for (const n of [2, 4]){
+    const m = createMatch(burraco, { seats: n, seed: seedOf(500 + n), options: { punti: 0 } });
+    const rnd = mulberry(n);
+    let checks = 0;
+    playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { rnd }), (mm) => {
+      const s = mm.state();
+      if (s.phase !== 'play') return;
+      // le carte appena raccolte dal monte erano scoperte per tutti: dire quali sono non svela niente
+      const seen = new Set(s.last?.type === 'raccogli' ? s.last.cards : []);
+      const others = (seat) => s.hands.flatMap((h, i) => (i === seat && !s.covered[i] ? [] : h));
+      for (const seat of [null, ...Array.from({ length: n }, (_, i) => i)]){
+        const json = JSON.stringify(mm.view(seat));
+        const secret = [...s.stock, ...s.pozzetti.flat(), ...others(seat).filter((c) => !seen.has(c))];
+        for (const c of secret) assert.ok(!json.includes(`"${c}"`), `la vista di ${seat} mostra ${c}`);
+        checks++;
+      }
+      checkCards(s);
+    });
+    assert.ok(checks > 50);
+  }
+});
+
+// ---------------------------------------------------------------- partite intere
+test('burraco: partite con mosse a caso finiscono sempre (2 e 4 giocatori, una mano)', () => {
+  for (const n of [2, 4]) for (let g = 0; g < 6; g++){
+    const m = createMatch(burraco, { seats: n, seed: seedOf(900 + g * 7 + n), options: { punti: 0 } });
+    const rnd = mulberry(g * 31 + n);
+    const res = playOut(m, (legal) => legal[Math.floor(rnd() * legal.length)], (mm) => checkCards(mm.state()));
+    assert.equal(res.points.length, 2, 'due squadre (o due giocatori)');
+  }
+});
+
+test('burraco: partite contro il computer finiscono sempre (2 e 4 giocatori, a 1005)', () => {
+  for (const n of [2, 4]) for (const level of ['facile', 'normale', 'bravo']){
+    const m = createMatch(burraco, { seats: n, seed: seedOf(1200 + n * 10 + level.length), options: { punti: 1005 } });
+    const rnd = mulberry(n * 7 + level.length);
+    const res = playOut(m, (legal, seat) => {
+      const a = chooseMove(m.view(seat), legal, { level, rnd });
+      assert.ok(has(legal, a), 'il computer sceglie solo mosse valide');
+      return a;
+    });
+    assert.ok(Math.max(...res.points) >= 1005);
+    assert.equal(res.winners.length, 1);
+  }
+});
+
+test('burraco: replay — dal seme e dal registro si ottiene la stessa partita', () => {
+  const m = createMatch(burraco, { seats: 4, seed: seedOf(4242), options: { punti: 505, premi: 'completi' } });
+  const rnd = mulberry(9);
+  playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { rnd }));
+  const r = replay(burraco, { seats: 4, options: m.options, seed: seedOf(4242), log: m.log() });
+  assert.deepEqual(r.state(), m.state());
+  assert.deepEqual(r.status(), m.status());
+});
+
+test('burraco: legal è veloce anche con 38 carte, 8 matte e molti giochi', () => {
+  const d = deck108();
+  const hand = sortCards([
+    ...d.filter((c) => c[0] === 'H' && c.endsWith('#1')), ...d.filter((c) => c[0] === 'P' && c.endsWith('#1') && !c.startsWith('P2#')),
+    'J1', 'J2', 'J3', 'J4', 'Q2#1', 'F2#1', 'F2#2', 'H2#2', 'Q7#1', 'F7#1', 'F7#2', 'Q7#2', 'H7#2',
+  ]);
+  const s = state({ hands: [hand, ['Q1#2']], melds: [meld(1, 0, ['Q3#1', 'Q4#1', 'Q5#1']), meld(2, 0, ['F8#1', 'F9#1', 'F10#1']),
+    meld(3, 0, ['Q13#1', 'F13#1', 'F13#2']), meld(4, 0, ['H3#2', 'H4#2', 'H5#2']), meld(5, 0, ['P8#2', 'P9#2', 'P10#2'])], nextMeld: 6 });
+  // il tavolo chiama legal per ogni connessione a ogni aggiornamento: si misura il migliore di tre giri
+  const fastest = (st) => Math.min(...[0, 1, 2].map(() => { const t = performance.now(); burraco.legal(st, 0); return performance.now() - t; }));
+  const legal = burraco.legal(s, 0);
+  const ms = fastest(s);
+  assert.ok(legal.length > 1000);
+  assert.ok(ms < 50, `legal: ${ms.toFixed(1)} ms per ${legal.length} mosse`);
+  assert.equal(new Set(legal.map((a) => JSON.stringify(a))).size, legal.length, 'nessuna mossa doppia');
+  // e una mano normale da 25 carte con quattro matte
+  const hand2 = sortCards([...d.filter((c) => (c[0] === 'Q' || c[0] === 'F') && c.endsWith('#1') && !c.includes('2#')).slice(0, 21), 'J1', 'J2', 'H2#2', 'F2#2']);
+  assert.equal(new Set(hand2).size, 25);
+  assert.ok(fastest(state({ hands: [hand2, ['Q1#2']] })) < 50);
+});
+
+// ---------------------------------------------------------------- interfaccia
+const members = (n) => Array.from({ length: n }, (_, i) => ({ id: `g${i}`, name: ['Ada', 'Pino', 'Lella', 'Gigi'][i], seat: i }));
+const stOf = (m, seat) => ({ table: { members: members(m.seats), game: 'burraco' }, me: seat == null ? null : { seat }, view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() });
+
+test('burraco ui: scelta delle carte, calata, attacco e scarto nella forma che il tavolo accetta', () => {
+  const s = state({ hands: [['H5#1', 'H5#2', 'H6#1', 'H7#1', 'Q9#1', 'F9#1', 'J1'], ['Q13#2', 'Q12#2']], melds: [meld(1, 0, ['P9#1', 'P9#2', 'H9#2'])], nextMeld: 2 });
+  const st = { table: { members: members(2) }, me: { seat: 0 }, view: burraco.view(s, 0), legal: burraco.legal(s, 0), status: burraco.status(s) };
+  let r = ui.tap(st, 'c:H7#1', null);
+  r = ui.tap(st, 'c:H5#2', r.sel);
+  r = ui.tap(st, 'c:H6#1', r.sel);
+  assert.deepEqual(r.sel.c, ['H7#1', 'H5#2', 'H6#1']);
+  const cala = ui.tap(st, 'cala', r.sel);
+  assert.deepEqual(cala.action, { type: 'cala', cards: ['H5#1', 'H6#1', 'H7#1'] }, 'la gemella giusta, in ordine');
+  assert.ok(has(st.legal, cala.action));
+  assert.deepEqual(cala.sel.c, []);
+  const att = ui.tap(st, 'm:1', ui.tap(st, 'c:F9#1', ui.tap(st, 'c:Q9#1', null).sel).sel);
+  assert.deepEqual(att.action, { type: 'attacca', meld: 1, cards: ['Q9#1', 'F9#1'] });
+  const sc = ui.tap(st, 'scarta', ui.tap(st, 'c:Q9#1', null).sel);
+  assert.deepEqual(sc.action, { type: 'scarta', card: 'Q9#1' });
+  assert.equal(ui.tap(st, 'cala', ui.tap(st, 'c:Q9#1', null).sel).action, undefined, 'una carta non si cala');
+  assert.equal(ui.tap(st, 'o:valore', null).sel.o, 'valore');
+  assert.equal(ui.tap(st, 'c:H5#1', null).sel.o, 'valore', 'l’ordine scelto resta anche se l’app azzera la scelta');
+  ui.tap(st, 'o:seme', null);
+  assert.deepEqual(ui.keep({ view: { hand: ['H5#1'] } }, { c: ['H5#1', 'Q9#1'], o: 'seme' }), { c: ['H5#1'], o: 'seme' });
+  const html = ui.hand(st, { c: ['H5#1', 'H6#1', 'H7#1'], o: 'seme' });
+  assert.match(html, /data-play="cala"(?![^>]*disabled)/, 'Cala attivo');
+  assert.match(html, /data-play="c:H5#2"/);
+});
+
+test('burraco ui: pulsanti pesca, raccogli, avanti; disegno di tavolo e mano in tutte le fasi', () => {
+  for (const n of [2, 4]){
+    const m = createMatch(burraco, { seats: n, seed: seedOf(31 + n), options: { punti: 0 } });
+    const rnd = mulberry(n + 3);
+    const st0 = stOf(m, 0);
+    assert.deepEqual(ui.act(st0, 'pesca'), { type: 'pesca' });
+    assert.deepEqual(ui.act(st0, 'raccogli'), { type: 'raccogli' });
+    assert.equal(ui.act(stOf(m, 1), 'pesca'), null);
+    assert.match(ui.hand(st0, null), /data-act="pesca"/);
+    playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { rnd }), (mm) => {
+      const s = mm.state();
+      const tv = ui.table(stOf(mm, null));
+      assert.match(tv, /class="bu n\d"/);
+      for (const c of s.hands.flat()) if (!s.melds.some((x) => x.cards.includes(c))) assert.ok(!tv.includes(`data-card="${c}"`), 'la TV non mostra carte in mano');
+      for (let seat = 0; seat < n; seat++){
+        const st = stOf(mm, seat);
+        ui.table(st, { c: [], o: 'seme' });
+        if (!mm.status().over) ui.hand(st, { c: (st.view.hand || []).slice(0, 3), o: seat % 2 ? 'valore' : 'seme' });
+      }
+    });
+    const end = stOf(m, 0);
+    assert.match(ui.result(end), /fine-titolo/);
+    assert.match(ui.result(end), /Punti della mano/);
+  }
+});

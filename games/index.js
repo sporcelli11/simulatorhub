@@ -18,6 +18,8 @@ import cucu from './cucu/rules.js';
 import { chooseMove as cucuBot } from './cucu/bot.js';
 import scala40 from './scala-40/rules.js';
 import { chooseMove as scala40Bot } from './scala-40/bot.js';
+import burraco from './burraco/rules.js';
+import { chooseMove as burracoBot } from './burraco/bot.js';
 
 export const GAMES = Object.freeze({
   briscola: { rules: briscola, bot: briscolaBot },
@@ -30,4 +32,5 @@ export const GAMES = Object.freeze({
   tressette: { rules: tressette, bot: tressetteBot },
   cucu: { rules: cucu, bot: cucuBot },
   'scala-40': { rules: scala40, bot: scala40Bot },
+  burraco: { rules: burraco, bot: burracoBot },
 });
