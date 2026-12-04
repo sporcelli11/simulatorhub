@@ -131,7 +131,6 @@
 .tel-tavolo .mr-chi { gap: 6px; }
 .tel-tavolo .mr-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
 .tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; }
-.tel-tavolo .mr-premio .mr-fig { --fw: 30px; }
 .tel-tavolo .mr-premio { gap: 2px; padding: 4px 8px; }
 .tel-tavolo .mr-monte { gap: 2px; padding: 4px 12px; }
 .tel-tavolo .mr-grande { --fw: 60px; }
