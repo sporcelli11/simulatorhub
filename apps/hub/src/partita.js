@@ -4,7 +4,8 @@
 //   tavolo: ui.table(st, sel), con i posti del gioco (.posto); almeno il 32% dell'altezza, scorre dentro di sé
 //   cassetto (.cassetto): striscia sottile sopra il momento, solo quando serve (S21: «La TV si è scollegata ·
 //   Ricollega»), poi ui.hand(st, sel), cioè il momento (.momento, una frase), la mano e la .barra-azioni
-//   fine: pannello che scorre, con il piede fisso (capotavola: ancora/salotto; ospite: regole/esci)
+//   fine: pannello che scorre, con il piede fisso (capotavola: ancora/salotto; ospite: regole/esci). In modo TV, con la
+//   TV collegata, il telefono mostra solo il tuo risultato in una riga e le azioni: la classifica è sulla TV (S28)
 // Il contenuto di tavolo e mano lo disegna games/<id>/ui.js. Solo HTML: i gestori di data-act sono in main.js.
 import { gameInfo } from '../../../games/catalog.js';
 import { ICON } from './icons.js';
@@ -42,6 +43,22 @@ export function finePiede(st){
     : '<button class="btn chiaro" type="button" data-act="regole">Regole</button><button class="btn chiaro" type="button" data-act="esci">Lascia il tavolo</button>';
 }
 
+/**
+ * S28 · il tuo risultato in una riga, dal risultato del gioco (ui.result): il titolo («Avete perso») e, se le righe
+ * sono due con punti numerici e una è la tua (li.mio), i punti «31 a 89». HTML sicuro (viene da ui.result).
+ */
+export function rigaRisultato(html){
+  const titolo = (html.match(/<h2 class="fine-titolo">([\s\S]*?)<\/h2>/)?.[1] ?? '').trim();
+  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return titolo;   // il titolo dice già i numeri («Patta: 60 pari»)
+  for (const [, lista] of html.matchAll(/<ol class="fine-punti[^"]*">([\s\S]*?)<\/ol>/g)){
+    const righe = [...lista.matchAll(/<li(?: class="([^"]*)")?>([\s\S]*?)<\/li>/g)]
+      .map(([, c = '', x]) => ({ mio: /\bmio\b/.test(c), b: (x.match(/<b>([\s\S]*?)<\/b>/)?.[1] || '').replace(/<[^>]*>/g, '').trim() }));
+    const i = righe.findIndex((x) => x.mio);
+    if (i >= 0 && righe.length === 2 && righe.every((x) => /^-?\d+$/.test(x.b))) return `${titolo} ${righe[i].b} a ${righe[1 - i].b}`;
+  }
+  return titolo;
+}
+
 /** r: rotta { code }, st: vista del giocatore, ui: interfaccia del gioco, sel: scelta in corso. → html
  *  bars: avvisi sopra a tutto (rete, errori); striscia: HTML di una striscia sottile del contesto, sopra il momento
  *  (`.tel-striscia`, vedi partita.css); se non la si passa, è quella della TV scollegata quando serve (S21). */
@@ -50,11 +67,16 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   const over = st.table.phase === 'fine';
   const air = onAir(r.code);
   const seduto = st.me?.seat != null;
-  const fine = over ? `<section class="tel-fine" aria-label="Fine della partita">
+  // S28: in modo TV, con la TV collegata, la classifica completa è sulla TV; qui il tuo risultato e le azioni
+  const corta = over && seduto && modoTavolo(r.code) === 'tv' && st.table.tv > 0;
+  const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
+      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${rigaRisultato(ui.result(st))}</h2></div>
+      <div class="tel-fine-piede">${finePiede(st)}</div>
+    </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
       <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${st.me?.capo ? '' : `<p class="tel-fine-nota">${seduto ? 'Il capotavola decide se giocare ancora.' : 'Ti siedi alla prossima partita, quando il capotavola ridà le carte.'}</p>`}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
-  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}">${bars}
+  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo" aria-haspopup="dialog">${ICON.altro}</button>
       <span class="tel-gioco">${g.name}<small>Tavolo ${r.code}</small></span>

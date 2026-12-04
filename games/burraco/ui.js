@@ -10,7 +10,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"  (non dipendono dalla scelta)
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, perche, evento } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche, evento, rigaFine } from '../../apps/hub/src/frasi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS } from './rules.js';
@@ -145,7 +145,7 @@ function sideHTML(st, team, { where, targets, tap }){
     ? melds.map((m) => meldHTML(m, { target: targets.has(m.id), tap: tap && m.team === team, recent: m.id === recent })).join('')
     : '<span class="bu-vuoto">Nessun gioco calato</span>';
   return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}" aria-label="Giochi di ${esc(teamName(st, team))}">
-    <header class="bu-testa">${people}${pozz}<span class="bu-punti">${count(v.scores[team], 'punto', 'punti')}</span></header>
+    <header class="bu-testa">${people}${pozz}${v.scores[team] ? `<span class="bu-punti">${count(v.scores[team], 'punto', 'punti')}</span>` : ''}</header>
     <div class="bu-giochi">${list}</div></section>`;
 }
 
@@ -291,7 +291,7 @@ export default {
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const plural = v.seats === 4;
     const title = r.draw ? 'Pari' : mine == null ? `Vince ${esc(groups[0].name)}` : r.winners.includes(mine) ? (plural ? 'Avete vinto' : 'Hai vinto') : (plural ? 'Avete perso' : 'Hai perso');
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li><span>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })}><span>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
       <p class="bu-nota">L’ultima mano:</p>${summaryHTML(st, { title: false })}`;
   },
 };

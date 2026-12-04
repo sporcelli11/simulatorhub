@@ -87,6 +87,8 @@
 
 /* ---- fine partita: un foglio color carta che scorre, con il piede fisso (le due azioni sempre nello schermo) ---- */
 .tel.alla-fine .tel-tavolo { flex: 0 1 26%; min-height: 0; }
+/* S28: in modo TV la fine sul telefono è una riga e le azioni; il tavolo resta grande sopra */
+.tel.fine-corta .tel-tavolo { flex: 1 1 0; } .tel-fine.corta { flex: none; }
 .tel-fine { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-radius: var(--r-3) var(--r-3) 0 0; box-shadow: var(--ombra-3);
   --sfondo: var(--crema-100); --superficie: var(--crema-50); --superficie-bassa: var(--crema-200); --testo: var(--inchiostro-900); --testo-2: var(--inchiostro-600);
   --linea: var(--crema-300); --linea-forte: var(--crema-600); --marca: var(--vermiglio-600); --su-marca: var(--crema-50); --attenzione-testo: var(--oro-800);

@@ -6,7 +6,7 @@
 // valida di quella carta (scelta tra più prese); data-act="avanti" dà le carte della smazzata successiva.
 // sel: la carta scelta sul telefono (stringa, es. 'D7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento, rigaFine } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 
 const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
@@ -83,8 +83,8 @@ export default {
     }).join('');
     const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t} ${myTeam === t ? 'mia' : ''}" data-k="sn-coppia-${t}">
       <span class="sn-coppia-nome"><i class="sn-pallino sq-${t}"></i>Coppia ${COLORE[t]}</span>
-      <span class="sn-coppia-punti"><b>${v.scores[t]}</b> ${v.scores[t] === 1 ? 'punto' : 'punti'}</span>
-      <span class="sn-coppia-scope">${count(v.sweeps[t], 'scopa', 'scope')}</span></div>`).join('');
+      ${v.scores[t] ? `<span class="sn-coppia-punti"><b>${v.scores[t]}</b> ${v.scores[t] === 1 ? 'punto' : 'punti'}</span>` : ''}
+      ${v.sweeps[t] ? `<span class="sn-coppia-scope">${count(v.sweeps[t], 'scopa', 'scope')}</span>` : ''}</div>`).join('');
     const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone'].filter(Boolean);
     const info = `<div class="sn-info" data-k="sn-info"><span>Smazzata ${v.deal}</span><span>Si vince a ${v.target}</span>${extra.length ? `<span>Con ${extra.join(', ')}</span>` : ''}</div>`;
 
@@ -154,7 +154,7 @@ export default {
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = mine == null ? `Vincono ${esc(groups[0].name)}` : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
     return `<h2 class="fine-titolo">${title}</h2>${r.napoleone ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
-      <ol class="fine-punti">${groups.map((g) => `<li><span><i class="sn-pallino sq-${g.team}"></i>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
+      <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })}><span><i class="sn-pallino sq-${g.team}"></i>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
       <p class="sn-nota">L’ultima smazzata:</p>${summaryHTML(st, { title: false })}`;
   },
 };

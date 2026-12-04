@@ -1,6 +1,6 @@
 // Tombola · interfaccia. Tabellone e premi sul tavolo comune (TV); cartelle sul telefono; chi tiene il banco estrae.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine } from '../../apps/hub/src/frasi.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -47,6 +47,6 @@ export default {
   result(st){
     const prizes = st.status.result.prizes;
     const t = prizes.find((p) => p.prize === 'tombola');
-    return `<h2 class="fine-titolo">${t ? `Tombola di ${who(st, t)}` : 'Sacchetto finito'}</h2><ol class="fine-punti">${prizes.map((p) => `<li><span>${PRIZE_NAMES[p.prize]} con ${ilNumero(p.number)}</span><b>${who(st, p)}</b></li>`).join('')}</ol>`;
+    return `<h2 class="fine-titolo">${t ? `Tombola di ${who(st, t)}` : 'Sacchetto finito'}</h2><ol class="fine-punti">${prizes.map((p) => `<li${rigaFine({ vince: p.prize === 'tombola', mio: st.me?.seat != null && p.winners.some((w) => w.seat === st.me.seat) })}><span>${PRIZE_NAMES[p.prize]} con ${ilNumero(p.number)}</span><b>${who(st, p)}</b></li>`).join('')}</ol>`;
   },
 };

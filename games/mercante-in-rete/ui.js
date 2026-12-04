@@ -7,7 +7,7 @@
 // Tocchi: data-play="<figura>" sceglie una propria carta da vendere; data-act="offri:6", "lotto:2",
 // "vendi:<figura>:<prezzo>", "togli:<figura>", "compra:<figura>", "aggiudica", "ritira", "estrai", "scopri".
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, aNome } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, aNome, rigaFine } from '../../apps/hub/src/frasi.js';
 import { figura, nomeFigura } from './figure.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
@@ -205,7 +205,7 @@ export default {
     const split = r.split ? '<p class="mr-fine-nota">Il premio rimasto senza padrone è stato diviso tra tutti.</p>' : '';
     return `<h2 class="fine-titolo">${title}</h2>
       <h3 class="mr-fine-capo">Premi</h3><ol class="fine-punti mr-fine-premi">${prizes}</ol>${split}
-      <h3 class="mr-fine-capo">Classifica</h3><ol class="fine-punti mr-fine-classifica">${r.ranking.map((s) => `<li><span>${who(st, s)}${s === me ? ' (tu)' : ''}</span><b>${coinsText(r.chips[s])}</b></li>`).join('')}</ol>
+      <h3 class="mr-fine-capo">Classifica</h3><ol class="fine-punti mr-fine-classifica">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })}><span>${who(st, s)}${s === me ? ' (tu)' : ''}</span><b>${coinsText(r.chips[s])}</b></li>`).join('')}</ol>
       <p class="mr-fine-nota">${NOTE}</p>`;
   },
 };

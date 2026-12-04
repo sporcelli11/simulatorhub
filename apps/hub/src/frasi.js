@@ -119,3 +119,21 @@ export function fineMano(st, { frase = 'Smazzata finita: guarda i punti', pulsan
   if (puoi) return `${momento(`${frase}, poi tocca a te dare le carte`, { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${pulsante}</button>`])}`;
   return `${momento(`${frase}. <small>${daLeCarte(st)}.</small>`)}${azioni()}`;
 }
+
+/**
+ * R12 (08 §6) · i contatori di un posto in una riga, solo quelli che valgono più di 0: «6 carte prese · 1 scopa».
+ * parti: testi già pronti, oppure un valore falso per «non c'è». Nessuna parte: nessun elemento.
+ */
+export function conti(parti, classe){
+  const p = parti.filter(Boolean);
+  return p.length ? `<span class="${classe}">${p.join(' · ')}</span>` : '';
+}
+
+/**
+ * Le classi di una riga della fine (.fine-punti li): vince (M10: la riga si accende) e mio (S28: il tuo risultato in
+ * una riga sul telefono quando la classifica è sulla TV). → ' class="vince mio"' oppure ''
+ */
+export function rigaFine({ vince = false, mio = false } = {}){
+  const c = [vince && 'vince', mio && 'mio'].filter(Boolean).join(' ');
+  return c ? ` class="${c}"` : '';
+}

@@ -1,7 +1,7 @@
 // Briscola · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono). hand(): le carte del giocatore, solo sul telefono.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, tuoTurno, perche } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, tuoTurno, perche, rigaFine } from '../../apps/hub/src/frasi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -34,7 +34,7 @@ export default {
       return `<div class="bt-posto p-${where} ${turn ? 'turno' : ''} ${won ? 'prende' : ''}">
         <span class="bt-nome">${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${team}
         ${mine ? '' : `<span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
-        <span class="bt-prese">${v.wonCounts[v.teams[seat]]} carte prese</span>
+        ${v.wonCounts[v.teams[seat]] ? `<span class="bt-prese">${v.wonCounts[v.teams[seat]]} carte prese</span>` : ''}
         ${won ? '<span class="bt-badge">prende</span>' : ''}
       </div>`;
     }).join('');
@@ -69,6 +69,6 @@ export default {
     groups.sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = r.draw ? 'Patta: 60 pari' : (mine == null ? `Vince ${esc(groups[0].names.join(' e '))}` : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso')));
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li><span>${esc(g.names.join(' e '))}</span><b>${g.p}</b></li>`).join('')}</ol>`;
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })}><span>${esc(g.names.join(' e '))}</span><b>${g.p}</b></li>`).join('')}</ol>`;
   },
 };

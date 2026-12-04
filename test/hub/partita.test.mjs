@@ -231,6 +231,61 @@ test('S21: la striscia della TV scollegata compare e sparisce con table.tv, solo
   } finally { delete globalThis.sessionStorage; }
 });
 
+// S28: in modo TV, con la TV collegata, il telefono mostra il tuo risultato in una riga e le azioni; la TV la classifica
+const { rigaRisultato } = await import('../../apps/hub/src/partita.js');
+for (const id of Object.keys(SEATS)){
+  test(`${id}: fine in modo TV, una riga sul telefono e la classifica sulla TV (S28); riga di chi vince (M10)`, () => {
+    const memoria = { 'tavolata.modo.FINTV': 'tv', 'tavolata.modo.FINTE': 'telefoni' };
+    globalThis.sessionStorage = { getItem: (k) => (k in memoria ? memoria[k] : null) };
+    try {
+      const m = play(id);
+      assert.ok(m.status().over);
+      const st = (code, seat, tv) => { const s = stateFor(id, m, seat, 'fine'); return { ...s, table: { ...s.table, code, tv } }; };
+      for (const seat of [0, 1]){
+        const corta = phoneGameHTML({ code: 'FINTV' }, st('FINTV', seat, 1), UI[id], null);
+        assert.match(corta, /<section class="tel-fine corta"[^>]*>\s*<div class="tel-fine-corpo fine"><h2 class="fine-titolo">[^<]+<\/h2><\/div>\s*<div class="tel-fine-piede">/, 'una riga e le azioni');
+        assert.doesNotMatch(corta.slice(corta.indexOf('<section class="tel-fine')), /fine-punti|<table/, 'niente classifica nella fine del telefono');
+        assert.match(corta, /class="tel [^"]*fine-corta/);
+        const riga = corta.match(/<h2 class="fine-titolo">([^<]+)<\/h2>/)[1];
+        assert.ok(riga.split(/\s+/).length <= 8, `una riga corta: «${riga}»`);
+        // TV scollegata, modo telefoni o modo non scritto: il telefono mostra tutto
+        for (const [code, tv] of [['FINTV', 0], ['FINTE', 1], ['NOMOD', 1]]) assert.match(phoneGameHTML({ code }, st(code, seat, tv), UI[id], null), /<div class="tel-fine-corpo fine">[\s\S]*fine-punti/);
+      }
+      const tv = tvScreen({ code: 'FINTV' }, st('FINTV', null, 1), UI[id]).html;
+      assert.match(tv, /class="tv-fine"[\s\S]*fine-punti/, 'la TV mostra la classifica completa');
+      // M10: c'è una riga che si accende (salvo la patta), e al più una riga «mio» per lista
+      const full = UI[id].result(stateFor(id, m, 0, 'fine'));
+      const r = m.status().result;
+      if (!r.draw && id !== 'tombola') assert.match(full, /<li class="vince/, 'la riga di chi vince');
+      for (const [, lista] of full.matchAll(/<ol class="fine-punti[^"]*">([\s\S]*?)<\/ol>/g)) if (id !== 'tombola') assert.ok((lista.match(/\bmio\b/g) || []).length <= 1);
+    } finally { delete globalThis.sessionStorage; }
+  });
+}
+
+test('S28: la riga del risultato con i punti quando le righe sono due', () => {
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Avete perso</h2><ol class="fine-punti"><li class="vince"><span>Loro</span><b>89</b></li><li class="mio"><span>Noi</span><b>31</b></li></ol>'), 'Avete perso 31 a 89');
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Hai vinto</h2><ol class="fine-punti"><li class="vince mio"><span>Anna</span><b>3 vite</b></li><li><span>Bruno</span><b>fuori</b></li></ol>'), 'Hai vinto');
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Patta: 60 pari</h2><ol class="fine-punti"><li class="mio"><b>60</b></li><li><b>60</b></li></ol>'), 'Patta: 60 pari');
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince"><b>9</b></li><li class="mio"><b>5</b></li><li><b>2</b></li></ol>'), 'Vince Bruno');
+});
+
+// R12: i contatori solo quando valgono più di 0, i punti una volta
+test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «nessuna presa» sul tavolo', () => {
+  const ZERO = /(^|[^\d])0 (carte prese|carta presa|scope|scopa|punti|punto|prese|presa)\b|nessuna presa|<b>0<\/b>/;
+  for (const id of ['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'scala-40', 'burraco']){
+    const m = createMatch(GAMES[id].rules, { seats: SEATS[id], options: resolveOptions(GAMES[id].rules, OPTS[id] || {}) });
+    for (const seat of [0, null]){
+      const html = UI[id].table(stateFor(id, m, seat, 'partita'));
+      assert.doesNotMatch(html.replace(/<[^>]*aria-label="[^"]*"/g, ''), ZERO, `${id}: ${html.replace(/<[^>]*>/g, ' ').match(ZERO)?.[0]}`);
+    }
+  }
+  // a metà partita i contatori ci sono, ciascuno una volta per posto o coppia
+  const m = play('scopa', { until: (mm) => mm.view(0).wonCounts.some((n) => n > 0) });
+  const html = UI.scopa.table(stateFor('scopa', m, 0, 'partita'));
+  assert.match(html, /class="sc-prese">\d+ (carta presa|carte prese)/);
+  assert.doesNotMatch(html, /· 0 scope/);
+});
+
 test('piede della fine: capotavola e ospite', () => {
   assert.match(finePiede({ me: { capo: true } }), /data-act="ancora".*data-act="salotto"/);
   assert.match(finePiede({ me: { capo: false } }), /data-act="regole".*data-act="esci"/);

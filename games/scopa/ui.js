@@ -4,7 +4,7 @@
 // La scelta tra più prese passa da data-play="<carta>#<indice>" (l'indice è tra le mosse valide di quella carta):
 // così basta il gestore dei tocchi che l'app usa già per le carte.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento, conti, rigaFine } from '../../apps/hub/src/frasi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -75,8 +75,8 @@ export default {
       return `<div class="sc-posto p-${where} ${turn ? 'turno' : ''} ${takes ? 'prende' : ''}">
         <span class="sc-nome">${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>${label}
         ${mine ? '' : `<span class="sc-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
-        <span class="sc-prese">${count(v.wonCounts[team], 'carta presa', 'carte prese')} · ${count(v.sweeps[team], 'scopa', 'scope')}</span>
-        <span class="sc-punti">${count(v.scores[team], 'punto', 'punti')}</span>${badge}
+        ${conti([v.wonCounts[team] && count(v.wonCounts[team], 'carta presa', 'carte prese'), v.sweeps[team] && count(v.sweeps[team], 'scopa', 'scope')], 'sc-prese')}
+        ${v.scores[team] ? `<span class="sc-punti">${count(v.scores[team], 'punto', 'punti')}</span>` : ''}${badge}
       </div>`;
     }).join('');
 
@@ -146,7 +146,7 @@ export default {
     groups.sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = mine == null ? `Vince ${esc(groups[0].name)}` : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li><span>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })}><span>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
       <p class="sc-nota">L’ultima smazzata:</p>${summaryHTML(st, { title: false })}`;
   },
 };

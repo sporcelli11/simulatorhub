@@ -10,7 +10,7 @@
 //   attacca|<id>|<gioco>|<come> · sostituisci|<id>|<gioco> · scarta|<id>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, perche } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche, rigaFine } from '../../apps/hub/src/frasi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { face, faceOfAs, isJolly, meldPoints, UNA_MANO } from './rules.js';
@@ -102,7 +102,7 @@ function players(st){
   return Array.from({ length: v.seats }, (_, p) => {
     const out = v.out[p];
     const status = out ? 'eliminato' : v.opened[p] ? 'ha aperto' : 'deve aprire';
-    const score = v.limit === UNA_MANO ? '' : `<span class="s4-punti">${points(v.scores[p])}</span>`;
+    const score = v.limit === UNA_MANO || !v.scores[p] ? '' : `<span class="s4-punti">${points(v.scores[p])}</span>`;   // R12: solo se più di 0
     return `<div class="s4-posto ${v.turn === p ? 's4-turno' : ''} ${out ? 's4-fuori' : ''}">
       <span class="s4-nome">${esc(nameOf(st, p))}${p === me ? ' (tu)' : ''}</span>
       ${p === v.dealer && !out ? '<span class="s4-etichetta">mazziere</span>' : ''}
@@ -260,6 +260,6 @@ export default {
     const title = r.draw ? `Pari: ${names(st, r.winners)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`;
     const val = (p) => (r.single ? `${points(r.points[p])} in mano` : `${points(r.scores[p])}`);
     return `<h2 class="fine-titolo">${title}</h2><p class="s4-fine-nota">${r.single ? 'Una mano sola: vince chi chiude.' : `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}. Meno punti è meglio.`}</p>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li><span>${esc(nameOf(st, p))}${p === me ? ' (tu)' : ''}</span><b>${val(p)}</b></li>`).join('')}</ol>`;
+      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })}><span>${esc(nameOf(st, p))}${p === me ? ' (tu)' : ''}</span><b>${val(p)}</b></li>`).join('')}</ol>`;
   },
 };

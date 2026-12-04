@@ -403,6 +403,36 @@ sotto, nessun pulsante TV in partita né a fine partita.
   guardato in una schermata (le prove nel browser fotografano con meno movimento); fluidità su telefoni economici e
   TV vere (L2); al massimo 12 elementi è garantito per aggiornamento, non tra due aggiornamenti vicini.
 
+### Terza unione con `redesign/base` (pelle «Sul tavolo», G9)
+
+- `git merge redesign/base` (9f37e27): arrivano `09-pelle-sul-tavolo.md` e G9 in `docs/DECISIONI.md`, solo documenti,
+  senza conflitti. `npm test` 541 prove, 540 verdi, 1 da fare.
+
+### B2 · 4. S28 il risultato giusto sullo schermo giusto, R12 contatori solo quando valgono
+
+- **File**: `apps/hub/src/partita.js` (`rigaRisultato`, fine corta), `apps/hub/src/partita.css` (`.tel.fine-corta`),
+  `apps/hub/src/frasi.js` (`rigaFine`, `conti`), `games/*/ui.js` (righe della fine con `vince` e `mio`; contatori di
+  Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40, Burraco), `test/hub/partita.test.mjs`,
+  `tools/e2e/hub-partita.mjs` (passo `S28`), una riga di `test/games/mercante-in-rete.test.mjs` (vedi richieste).
+- **Che cosa**:
+  - **S28**: in modo TV (`sessionStorage tavolata.modo.<CODICE>` = `'tv'`) e con la TV collegata (`table.tv > 0`) la
+    fine sul telefono di chi siede è `<section class="tel-fine corta">` con il solo titolo in una riga e il piede con
+    le due azioni; il tavolo sopra resta grande. La riga viene da `ui.result`: il titolo («Hai perso») e, se le righe
+    sono due con punti numerici e una è `li.mio`, i punti «59 a 61» (righe vere: «Avete perso 150 a 250», «Hai vinto 24
+    a 11», «Hai più gettoni di tutti», «Tombola di Bruno»). La TV mostra sempre la classifica completa. Se la TV si
+    scollega, o in modo telefoni o computer, il telefono mostra tutto come prima;
+  - **M10 completato**: ogni `ui.result` mette `class="vince"` sulla riga di chi vince (non nelle patte; nella Tombola
+    sulla riga della tombola) e `class="mio"` sulla tua (`rigaFine()` di `frasi.js`);
+  - **R12**: «0 carte prese», «0 scope», «0 punti», «nessuna presa», `<b>0</b>` non ci sono più: Briscola (prese),
+    Scopa (prese e scope in una riga con `conti()`, punti), Scopone (punti e scope della coppia), Tressette (punti e
+    prese della parte), Rubamazzo (mazzetto vuoto senza scritta), Scala 40 (punti), Burraco (punti, anche negativi:
+    si nascondono solo a 0). I punti compaiono in un solo posto per gioco (il posto o la coppia o il punteggio).
+- **Verifiche**: `npm test` 554 prove, 553 verdi, 1 da fare (nuove: S28 per gli 11 giochi con riga di chi vince e
+  `mio`, `rigaRisultato`, R12 all'inizio in 7 giochi e a metà Scopa). `hub-partita.mjs S28`: **6 verdi, 0 rossi**
+  (telefono «Hai perso 59 a 61» e due azioni, TV con la classifica, TV chiusa → il telefono mostra tutto). Tutta
+  `hub-partita.mjs` dopo `npx vite build`: **788 verdi, 0 rossi**. Schermata guardata: `partita-fine-modo-tv.png`.
+- **Non verificato**: S28 con una TV vera (Chromecast) e su iPhone (DA VERIFICARE SU IPHONE).
+
 ## Scelte da segnalare
 
 - **`conferma()` fuori dal browser vale `'due'`.** Il contratto dice «chiave assente vale `'uno'`» e così è nel
@@ -427,6 +457,8 @@ sotto, nessun pulsante TV in partita né a fine partita.
      `monet` aggiunto), 505, 525, 527, 529, 534, 552, 558 («gettoni» al posto di «monete»);
      `test/games/sette-e-mezzo.test.mjs` righe 507 (`chiudi` saltato nel confronto `act` → mossa: ora chiede
      conferma, la prova è in `test/hub/partita.test.mjs`), 511 (come sopra per il Mercante), 525, 533, 536, 540-543.
+   - M10, riga di chi vince: `test/games/mercante-in-rete.test.mjs:563` conta `<li[ >]` invece di `<li>` (la riga
+     di chi vince ora è `<li class="vince">`).
 3. **PL-C, «Montepremi» e «paga doppio»**: `messaggi.test.mjs` e `opzioni.test.mjs` contano `montepremi` e `paga` tra
    le parole di denaro, ma le interfacce del Mercante e del Sette e mezzo le usano e le prove dei giochi cercano
    «Montepremi». Da decidere insieme (es. «Premi in palio», «il banco dà il doppio»); PL-B non li ha cambiati.

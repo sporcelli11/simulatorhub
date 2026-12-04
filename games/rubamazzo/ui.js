@@ -6,7 +6,7 @@
 // valida di quella carta (prendere una carta, rubare un mazzetto, lasciarla in tavola).
 // sel: la carta scelta sul telefono (stringa, es. 'C7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine } from '../../apps/hub/src/frasi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -70,7 +70,7 @@ export default {
       const backs = mine ? '' : `<span class="rm-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="rm-posto p-${placeOf(seat, viewer, n)} ${turn ? 'turno' : ''} ${takes ? 'prende' : ''}" data-k="rm-posto-${seat}">
         <span class="rm-nome">${esc(nameOf(st, seat))}${mine ? ' (tu)' : ''}</span>
-        <div class="rm-mazzetto" aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta', 'carte')}">${top}<span class="rm-conta">${pile.count ? count(pile.count, 'carta', 'carte') : 'nessuna presa'}</span></div>
+        <div class="rm-mazzetto" aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta', 'carte')}">${top}${pile.count ? `<span class="rm-conta">${count(pile.count, 'carta', 'carte')}</span>` : ''}</div>
         ${backs}${badge}</div>`;
     }).join('');
 
@@ -136,7 +136,7 @@ export default {
     else if (r.winners.includes(mine)) title = r.draw ? 'Patta: siete pari' : 'Hai vinto';
     else title = 'Hai perso';
     const rest = st.view.summary?.rest;
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li><span>${esc(x.name)}${x.seat === mine ? ' (tu)' : ''}</span><b>${count(x.c, 'carta', 'carte')}</b></li>`).join('')}</ol>
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })}><span>${esc(x.name)}${x.seat === mine ? ' (tu)' : ''}</span><b>${count(x.c, 'carta', 'carte')}</b></li>`).join('')}</ol>
       ${rest ? `<p class="rm-nota">${rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${rest.cards.length} carte`} in tavola ${esc(aNome(nameOf(st, rest.seat)))}, che ha preso per ultimo.</p>` : ''}`;
   },
 };

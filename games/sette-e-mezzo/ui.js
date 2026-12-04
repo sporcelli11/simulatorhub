@@ -4,7 +4,7 @@
 // testi solo «gettoni», B10); con la posta fissa (l'unica che si può scegliere) nei testi non si parla di quanto si mette.
 // «Chiudi la partita» chiede conferma (B10): il primo tocco sceglie 'chiudi' (sel), il secondo «Chiudi» manda la mossa.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, aNome, evento } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, azioni, aNome, evento, rigaFine } from '../../apps/hub/src/frasi.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -166,6 +166,6 @@ export default {
     const r = st.status.result, me = st.me?.seat;
     const title = r.draw ? `Pari in testa: ${names(st, r.winners)}` : (me == null ? `Vince ${esc(nameOf(st, r.winners[0]))}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`));
     return `<h2 class="fine-titolo">${title}</h2><p class="sm-fine-nota">Classifica dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}. Gettoni di gioco, senza valore.</p>
-      <ol class="fine-punti">${r.ranking.map((s) => `<li><span>${esc(nameOf(st, s))}${s === me ? ' (tu)' : ''}</span><b>${chipsText(r.chips[s])}</b></li>`).join('')}</ol>`;
+      <ol class="fine-punti">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })}><span>${esc(nameOf(st, s))}${s === me ? ' (tu)' : ''}</span><b>${chipsText(r.chips[s])}</b></li>`).join('')}</ol>`;
   },
 };

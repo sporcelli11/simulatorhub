@@ -560,7 +560,7 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   while (!m.status().over) m.act(0, service(m.legal(0)));
   const fine = ui.result(stFor(m, null));
   assert.match(fine, /fine-titolo/); assert.match(fine, /1° premio/); assert.match(fine, /Classifica/);
-  assert.equal((fine.match(/<li>/g) || []).length, 3 + 4);
+  assert.equal((fine.match(/<li[ >]/g) || []).length, 3 + 4);   // la riga di chi vince ha class="vince" (PL-B, M10)
 });
 
 test('mercante in rete: file senza il nome altrui, senza parole vietate e senza CSS recente', () => {

@@ -638,7 +638,37 @@ async function provaMovimento(){
   } finally { T.chiudi(); }
 }
 
+// ---------- S28: il risultato giusto sullo schermo giusto (08 §5) ----------
+// Modo TV, partita di Briscola finita: la TV ha la classifica completa (con la riga di chi vince, M10), il telefono il
+// tuo risultato in una riga e le azioni; se la TV si chiude il telefono torna a mostrare tutto.
+async function provaRisultato(){
+  const T = await tavolo('briscola', { n: 2, seed: 6 });
+  try {
+    await T.avanza(() => false, { ms: 60000 });
+    check('S28', 'briscola: partita finita', T.st.table.phase === 'fine', T.st.table.phase);
+    const tv = await apri(T, { tv: true });
+    const p = await apri(T, { modo: 'tv' });
+    await p.waitForSelector('.tel-fine.corta', { timeout: 5000 }).catch(() => {});
+    const tel = await p.evaluate(() => {
+      const f = document.querySelector('.tel-fine');
+      return { corta: !!f?.classList.contains('corta'), riga: f?.querySelector('.fine-titolo')?.textContent.trim(), lista: !!f?.querySelector('.fine-punti, table'),
+        azioni: [...document.querySelectorAll('.tel-fine-piede .btn')].map((b) => b.textContent.trim()) };
+    });
+    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && /^(Hai|Avete) (vinto|perso) \d+ a \d+$|^Patta/.test(tel.riga || ''), JSON.stringify(tel));
+    check('S28', 'telefono in modo TV: niente classifica, le due azioni', !tel.lista && tel.azioni.length === 2, JSON.stringify(tel));
+    const vista = await tv.evaluate(() => ({ righe: document.querySelectorAll('.tv-fine .fine-punti li').length, vince: document.querySelectorAll('.tv-fine .fine-punti li.vince').length }));
+    check('S28', 'TV: la classifica completa, con la riga di chi vince (M10)', vista.righe === 2 && vista.vince <= 1, JSON.stringify(vista));
+    await shot(p, 'fine-modo-tv');
+    await tv.ctx.close();
+    const piena = await p.waitForFunction(() => !document.querySelector('.tel-fine.corta') && document.querySelector('.tel-fine .fine-punti'), null, { timeout: 5000 }).then(() => true, () => false);
+    check('S28', 'TV chiusa: il telefono torna a mostrare tutto', piena);
+    check('S28', 'nessun errore nelle pagine', !p.errori.length, p.errori.join(' · '));
+    await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
 try {
+  if (want('S28')) await provaRisultato();
   if (want('M')) await provaMovimento();
   if (want('S21')) await provaTVScollegata();
   if (want('B-10')) await provaChiudi();

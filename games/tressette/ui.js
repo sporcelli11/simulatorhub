@@ -8,7 +8,7 @@
 // Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
 // Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
 
@@ -124,7 +124,7 @@ export default {
       </div>`;
     }).join('');
 
-    const score = `<div class="ts-punteggio">${v.scores.map((p, t) => `<span class="ts-parte sq-${t}"><span class="ts-parte-nome">${esc(sideName(st, t))}</span><b>${p}</b><small>${count(v.tricks[t], 'presa', 'prese')}</small></span>`).join('')}
+    const score = `<div class="ts-punteggio">${v.scores.map((p, t) => `<span class="ts-parte sq-${t}"><span class="ts-parte-nome">${esc(sideName(st, t))}</span>${p ? `<b>${p}</b>` : ''}${v.tricks[t] ? `<small>${count(v.tricks[t], 'presa', 'prese')}</small>` : ''}</span>`).join('')}
       <span class="ts-meta">Si vince a ${v.target} · smazzata ${v.deal}${v.phase === 'play' ? ` · presa ${Math.min(v.trickNo + 1, v.tricksPerDeal)} di ${v.tricksPerDeal}` : ''}</span></div>`;
 
     let centre;
@@ -216,7 +216,7 @@ export default {
     groups.sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = mine == null ? `Vince ${esc(groups[0].name)}` : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li><span>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })}><span>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
       <p class="ts-nota">L’ultima smazzata:</p>${summaryHTML(st, { title: false })}`;
   },
 };

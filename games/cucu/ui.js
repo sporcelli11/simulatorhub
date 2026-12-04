@@ -3,7 +3,7 @@
 // lontano), le vite, chi tocca, i re mostrati, la scoperta finale. hand(): la propria carta e due pulsanti grandi.
 // Le vite sono segnalini senza alcun valore. Valori di data-act: tengo, scambio, mazzo, avanti. Nessuna selezione.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, daLeCarte, azioni, evento } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, daLeCarte, azioni, evento, rigaFine } from '../../apps/hub/src/frasi.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -166,6 +166,6 @@ export default {
     const s = v.summary;
     const last = s ? `<p class="cu-fine-nota">Ultima mano: ${(v.order || []).filter((p) => s.cards[p]).map((p) => `${esc(nameOf(st, p))} ${RANK[rankOf(s.cards[p])].replace(/^l’|^il /, '')}`).join(' · ')}</p>` : '';
     return `<h2 class="fine-titolo">${title}</h2><p class="cu-fine-nota">Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}. Vite: segnalini senza alcun valore.</p>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li><span>${esc(nameOf(st, p))}${p === me ? ' (tu)' : ''}</span><b>${r.lives[p] > 0 ? livesText(r.lives[p]) : r.winners.includes(p) ? 'ultima vita' : 'fuori'}</b></li>`).join('')}</ol>${last}`;
+      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })}><span>${esc(nameOf(st, p))}${p === me ? ' (tu)' : ''}</span><b>${r.lives[p] > 0 ? livesText(r.lives[p]) : r.winners.includes(p) ? 'ultima vita' : 'fuori'}</b></li>`).join('')}</ol>${last}`;
   },
 };
