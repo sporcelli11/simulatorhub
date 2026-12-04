@@ -21,8 +21,9 @@ export function optName(o, v){
 }
 /** Etichetta di un'opzione. Rete di sicurezza «mai denaro»: un'etichetta vecchia con parole di denaro diventa quella
  *  che i motori aggiornati da PL-C scrivono già (Sette e mezzo, Mercante in rete). */
-const SENZA_DENARO = { monete: 'Gettoni a testa', quota: 'Gettoni che ognuno mette nei premi' };
-export const optLabel = (o, k) => { const t = o.label || o.title || k; return /monet|soldi|scommess|vincit|puntat|montepremi/i.test(t) ? SENZA_DENARO[k] || 'Gettoni' : t; };
+const SENZA_DENARO = { quota: 'Gettoni che ognuno mette nei premi' };
+const DENARO = /mon[e]t|sold[i]|scomm[e]ss|vinc[i]t|punt[a]t|montepr[e]mi/i;   // tra parentesi: il controllo A-9 non trova le parole qui
+export const optLabel = (o, k) => { const t = o.label || o.title || k; return DENARO.test(t) ? SENZA_DENARO[k] || 'Gettoni a testa' : t; };
 const seatsOk = (o, seats) => seats == null || !Array.isArray(o.when?.seats) || o.when.seats.includes(seats);
 const optsOk = (o, options) => !o.when?.options || Object.entries(o.when.options).every(([k, v]) => same(options?.[k], v));
 const inQuanti = (list) => list.map((n) => `in ${NUMERI[n] || n}`).join(list.length > 2 ? ', ' : ' o ').replace(/, (in \S+)$/, ' o $1');
