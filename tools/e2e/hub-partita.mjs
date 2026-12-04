@@ -24,6 +24,8 @@ const onlyGames = gi >= 0 ? args[gi + 1].split(',') : null;
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 const TEL = [{ width: 360, height: 640 }, { width: 412, height: 915 }, { width: 1920, height: 1080 }];
 const TV = { width: 1920, height: 1080 };
+/** Seme della Scopa in due con una presa multipla alla prima mossa di Anna (B-4). */
+const SEME_SCOPA_PIU_PRESE = '0000000000000000000000000000000d';
 // gli 11 giochi: posti e opzioni per arrivare alla fine in poche mosse
 // nomi e punteggi sulla TV, gioco per gioco (B-7: i punteggi grandi almeno quanto i nomi). Nella pelle «Sul tavolo» i
 // punteggi sono pillole .conta; la Tombola (nessun punteggio) usa solo le classi comuni .posto-nome e .punti.
@@ -107,7 +109,23 @@ class Tavolo {
   chiudi(){ this.fermo = true; for (const g of this.gs){ clearTimeout(g.timer); g.chiudi(); } }
 }
 
-async function tavolo(game, { n, options = {}, seed = 7 } = {}){
+/**
+ * Fissa il seme della prossima partita del server, per una situazione che non deve dipendere dalla fortuna (B-4). Il
+ * seme nasce da 16 byte di crypto.getRandomValues (newSeed in packages/engine/src/rng.js) e il server di sviluppo gira
+ * in questo processo: la prossima richiesta di 16 byte riceve il seme dato, poi torna il generatore vero. Restituisce
+ * una funzione che lo disarma se nessuno l'ha usato.
+ */
+function semeFisso(hex){
+  const c = globalThis.crypto, vero = c.getRandomValues;
+  const byte = Uint8Array.from(hex.match(/../g), (h) => parseInt(h, 16));
+  c.getRandomValues = function (a){
+    if (a instanceof Uint8Array && a.length === 16){ delete c.getRandomValues; a.set(byte); return a; }
+    return vero.call(c, a);
+  };
+  return () => { delete c.getRandomValues; };
+}
+
+async function tavolo(game, { n, options = {}, seed = 7, seme = null } = {}){
   const r = await fetch(`${srv.url}/api/tavoli`, { method: 'POST' });
   const { code } = await r.json();
   const gs = [];
@@ -116,8 +134,11 @@ async function tavolo(game, { n, options = {}, seed = 7 } = {}){
   const all = async (f, ms = 5000) => { const t0 = Date.now(); while (!gs.every((g) => g.st && f(g.st))){ if (Date.now() - t0 > ms) throw new Error(`${game}: il tavolo non risponde`); await sleep(10); } };
   gs[0].send({ t: 'gioco', game, options });
   await all((s) => s.table.game === game);
-  gs[0].send({ t: 'via' });
-  await all((s) => s.table.phase === 'partita' && s.view);
+  const disarma = seme ? semeFisso(seme) : () => {};
+  try {
+    gs[0].send({ t: 'via' });
+    await all((s) => s.table.phase === 'partita' && s.view);
+  } finally { disarma(); }
   return T;
 }
 
@@ -421,11 +442,15 @@ async function provaTocchi(){
       await p.ctx.close();
     }
   } finally { T.chiudi(); }
-  const S = await tavolo('scopa', { n: 2, seed: 2 });
+  // la Scopa con un seme fisso: in tavola 1 di spade, 4 e 3 di bastoni, 5 di denari; Anna apre e il suo 8 di spade
+  // prende 5 + 3 oppure 4 + 3 + 1 (trovato con il motore, scratch di PL-B). Così B-4 non aspetta la fortuna.
+  const S = await tavolo('scopa', { n: 2, seed: 2, seme: SEME_SCOPA_PIU_PRESE });
   try {
     const multi = (st) => { const k = new Map(); for (const a of st.legal) if (a.card) k.set(a.card, (k.get(a.card) || 0) + 1); return [...k].find(([, n]) => n >= 2)?.[0]; };
-    const got = await S.avanza((t) => !!multi(t.st), { ms: 90000 });
-    check('B-4', 'scopa: una carta con più prese possibili', got && !!multi(S.st));
+    const inTavola = [...(S.st.view.table || [])].sort().join(' ');
+    check('B-4', 'scopa: il seme fisso arriva al tavolo', inTavola === 'B3 B4 D5 S1', `in tavola: ${inTavola}`);
+    await S.avanza((t) => t.st.legal.length > 0, { ms: 5000 });
+    check('B-4', 'scopa: una carta con più prese possibili', multi(S.st) === 'S8', `carta: ${multi(S.st)}`);
     if (multi(S.st)){
       const card = multi(S.st);
       const p = await apri(S);
