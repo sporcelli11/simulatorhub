@@ -6,6 +6,7 @@ import { sql } from 'kysely';
 import { json, errore } from './http.js';
 import { schemaConsensi, righeConsensi, consensiMancanti, VERSIONI_TESTI } from './consensi.js';
 import { chiaveConto } from './blocco-accessi.js';
+import { rigaRegistro } from './registro-cancellazioni.js';
 import { DURATE, nomeAlTavolo } from './auth.js';
 
 const AVATAR = /^[a-z0-9-]{1,32}$/;
@@ -108,12 +109,16 @@ async function cancella(c){
     chiaveConto('accesso', u.email, segreto), chiaveConto('codici', u.email, segreto),
     ...(u.username ? [chiaveConto('accesso', u.username, segreto)] : []),
   ]);
+  // nel registro delle cancellazioni solo l'impronta con chiave dell'id: se si ripristina un backup, l'account si
+  // cancella di nuovo (tools/db/ripristina.sh)
+  const registro = await rigaRegistro(u.id, c.config.auth.chiaveCancellazioni);
   await db.transaction().execute(async (t) => {
     // codici via email ancora validi (l'identificativo contiene l'email) e stati OAuth in corso (contengono l'id)
     const codici = ['sign-in', 'email-verification', 'forget-password', 'change-email'].map((tipo) => `${tipo}-otp-${u.email}`);
     await sql`DELETE FROM verifications WHERE identifier = ANY(${codici}) OR strpos(value, ${u.id}) > 0`.execute(t);
     await sql`DELETE FROM login_throttle WHERE key_hash = ANY(${chiavi})`.execute(t);
     await sql`DELETE FROM users WHERE id = ${u.id}`.execute(t);
+    await sql`INSERT INTO deletion_log (user_hmac, key_id) VALUES (${registro.user_hmac}, ${registro.key_id}) ON CONFLICT DO NOTHING`.execute(t);
   });
   c.servizi.evento('account_cancellato', null);
   c.log.info('account-cancellato');

@@ -52,7 +52,7 @@ echo "backup: $("${bin}pg_dump" --version)"
 
 # il file si rilegge e contiene i dati delle tabelle che contano
 "${bin}pg_restore" --list "$lavoro/db.dump" > "$lavoro/indice.txt" || errore "pg_restore non riesce a leggere il dump"
-for t in users sessions matches match_players user_game_stats consents kysely_migration; do
+for t in users sessions matches match_players user_game_stats consents deletion_log kysely_migration; do
   grep -Eq "TABLE DATA public $t " "$lavoro/indice.txt" || errore "nel dump mancano i dati della tabella $t"
 done
 tabelle="$(grep -c ' TABLE DATA ' "$lavoro/indice.txt")"

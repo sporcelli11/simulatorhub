@@ -45,7 +45,7 @@ test('Pwned Passwords: esce solo l\'inizio dello SHA-1 (5 cifre), con il riempim
 });
 
 test('Turnstile: chiavi di prova in sviluppo, nome host controllato con le chiavi vere, la rete che cade è un «no»', async () => {
-  const base = { APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', AUTH_URL: 'http://localhost:8787', AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', DATABASE_URL: 'postgres://a@b/c', EMAIL_PROVIDER: 'registro' };
+  const base = { APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', AUTH_URL: 'http://localhost:8787', AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', CANCELLAZIONI_CHIAVE: 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz', DATABASE_URL: 'postgres://a@b/c', EMAIL_PROVIDER: 'registro' };
   const spento = leggiConfig(base, { runtime: 'node' });
   assert.deepEqual(await verificaTurnstile(spento, undefined), { ok: true });
   const prova = leggiConfig({ ...base, TURNSTILE: 'acceso', TURNSTILE_SITE_KEY: TURNSTILE_PROVA.sito, TURNSTILE_SECRET_KEY: TURNSTILE_PROVA.segreto }, { runtime: 'node' });

@@ -8,7 +8,7 @@ import { migraTutto, indietroDiUna, statoMigrazioni, versioneServer } from '../.
 import { sincronizzaGiochi, giochiDelCatalogo } from '../../services/db/src/giochi.js';
 import { pulizia } from '../../services/db/src/pulizia.js';
 
-const TABELLE = ['auth_accounts', 'consents', 'games', 'login_throttle', 'match_players', 'matches', 'profiles', 'roles',
+const TABELLE = ['auth_accounts', 'consents', 'deletion_log', 'games', 'login_throttle', 'match_players', 'matches', 'profiles', 'roles',
   'security_events', 'sessions', 'user_game_stats', 'user_roles', 'users', 'verifications'];
 const tabelle = async (db) => (await sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE 'kysely_%' ORDER BY 1`.execute(db)).rows.map((r) => r.tablename);
 
@@ -18,17 +18,22 @@ test('migrazioni: su, giù e di nuovo su danno lo stesso schema; Postgres 16 o p
   const t = await databaseDiProva({ migrato: false });
   try {
     assert.ok(await versioneServer(t.dbProprietario) >= 160000);
-    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false]);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false, false]);
     const primo = await migraTutto(t.dbProprietario);
-    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success']);
+    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success', 'Success']);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
     const dopo = await migraTutto(t.dbProprietario);           // seconda volta: niente da fare
     assert.equal(dopo.passi.length, 0);
+    assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0002_registro_cancellazioni']);
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => x !== 'deletion_log'));
     await indietroDiUna(t.dbProprietario);
     assert.deepEqual(await tabelle(t.dbProprietario), []);
     await migraTutto(t.dbProprietario);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
-    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true]);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true, true]);
+    // il registro delle cancellazioni: solo impronta, contrassegno della chiave e data (nessun dato personale)
+    const colonne = (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'deletion_log' ORDER BY ordinal_position`.execute(t.dbProprietario)).rows.map((r) => r.column_name);
+    assert.deepEqual(colonne, ['user_hmac', 'key_id', 'deleted_at']);
   } finally { await t.chiudi(); }
 });
 
@@ -135,15 +140,23 @@ test('ruolo dell\'app: legge e scrive i dati, ma niente DDL, niente TRUNCATE, ni
     assert.equal(await codiceErrore(db.insertInto('games').values({ id: 'nuovo', name: 'Nuovo', status: 'gioca' }).execute()), '42501');
     assert.equal(await codiceErrore(db.insertInto('roles').values({ id: 'capo', description: 'x' }).execute()), '42501');
     assert.equal(await codiceErrore(sql`SELECT * FROM kysely_migration`.execute(db)), '42501');
-    // ogni tabella dello schema ha privilegi espliciti per tavolata_app (una migrazione nuova non può dimenticarli)
+    // registro delle cancellazioni: l'app aggiunge e basta (ON CONFLICT DO NOTHING senza colonne: non serve leggere)
+    const riga = { user_hmac: 'a'.repeat(64), key_id: 'b'.repeat(16) };
+    await sql`INSERT INTO deletion_log (user_hmac, key_id) VALUES (${riga.user_hmac}, ${riga.key_id}) ON CONFLICT DO NOTHING`.execute(db);
+    await sql`INSERT INTO deletion_log (user_hmac, key_id) VALUES (${riga.user_hmac}, ${riga.key_id}) ON CONFLICT DO NOTHING`.execute(db);
+    for (const q of [sql`SELECT * FROM deletion_log`, sql`UPDATE deletion_log SET key_id = ${'c'.repeat(16)}`, sql`DELETE FROM deletion_log`])
+      assert.equal(await codiceErrore(q.execute(db)), '42501');
+    assert.equal(await codiceErrore(sql`INSERT INTO deletion_log (user_hmac, key_id) VALUES ('anna@esempio.it', ${riga.key_id})`.execute(db)), '23514');
+    // ogni tabella dello schema ha privilegi espliciti per tavolata_app (una migrazione nuova non può dimenticarli):
+    // almeno la lettura, o la sola aggiunta per le tabelle che l'app scrive e non legge (deletion_log)
     const senza = (await sql`SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname NOT LIKE 'kysely_%'
-      AND NOT has_table_privilege('tavolata_app', c.oid, 'SELECT')`.execute(t.dbProprietario)).rows;
+      AND NOT has_table_privilege('tavolata_app', c.oid, 'SELECT') AND NOT has_table_privilege('tavolata_app', c.oid, 'INSERT')`.execute(t.dbProprietario)).rows;
     assert.deepEqual(senza, []);
   } finally { await t.chiudi(); }
 });
 
-test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi vecchi, account mai confermati o senza consensi', async () => {
+test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi vecchi, account mai confermati o senza consensi, registro oltre 35 giorni', async () => {
   const t = await databaseDiProva();
   try {
     const db = t.dbProprietario;
@@ -158,8 +171,11 @@ test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi 
     await utente(db, 'senza-consensi', { email_verified: true, created_at: giorniFa(8) });   // via dopo una settimana
     await utente(db, 'tutto-a-posto', { email_verified: true, created_at: giorniFa(30) });
     await db.insertInto('consents').values({ user_id: 'tutto-a-posto', kind: 'privacy', version: 'v1' }).execute();
-    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1, nonConfermati: 1, senzaConsensi: 1 });
+    await db.insertInto('deletion_log').values([{ user_hmac: 'c'.repeat(64), key_id: 'd'.repeat(16), deleted_at: giorniFa(36) },
+      { user_hmac: 'e'.repeat(64), key_id: 'd'.repeat(16), deleted_at: giorniFa(34) }]).execute();
+    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1, nonConfermati: 1, senzaConsensi: 1, registroCancellazioni: 1 });
     assert.deepEqual((await db.selectFrom('users').select('id').orderBy('id').execute()).map((u) => u.id), ['tutto-a-posto', 'utente-pul01']);
-    assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0, nonConfermati: 0, senzaConsensi: 0 });
+    assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0, nonConfermati: 0, senzaConsensi: 0, registroCancellazioni: 0 });
+    assert.deepEqual((await db.selectFrom('deletion_log').select('user_hmac').execute()).map((r) => r.user_hmac), ['e'.repeat(64)]);
   } finally { await t.chiudi(); }
 });

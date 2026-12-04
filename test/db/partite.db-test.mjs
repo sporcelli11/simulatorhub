@@ -277,7 +277,7 @@ test('server di sviluppo con gli account: registrazione, WebSocket con il cookie
   const { postaInviata } = await import('../../services/api/src/email.js');
   const porta = await new Promise((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
   const sito = `http://127.0.0.1:${porta}`;
-  const apiEnv = { APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', AUTH_URL: sito, AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', DATABASE_URL: t.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento' };
+  const apiEnv = { APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', AUTH_URL: sito, AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', CANCELLAZIONI_CHIAVE: 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz', DATABASE_URL: t.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento' };
   const srv = await startDevServer({ port: porta, apiEnv });
   try {
     const jar = new Map();

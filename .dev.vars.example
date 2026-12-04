@@ -14,6 +14,11 @@ AUTH_URL=http://localhost:8787
 # Segreto per firmare cookie e token: almeno 32 caratteri casuali. Generalo con:  openssl rand -base64 48
 AUTH_SECRET=
 
+# Chiave del registro delle cancellazioni (impronte degli account cancellati, per non farli tornare dopo un ripristino
+# da backup): almeno 32 caratteri casuali, diversa da AUTH_SECRET. In produzione non si cambia e se ne tiene una copia
+# con la chiave privata dei backup (06-ambienti-e-rilascio.md §7).  openssl rand -base64 48
+CANCELLAZIONI_CHIAVE=
+
 # Modi di entrare accesi, separati da virgole: password (email + nome utente + password), codice (6 cifre via email),
 # google, apple. Predefinito: password,codice. Google e Apple chiedono le loro credenziali (sotto).
 ACCESSI=password,codice

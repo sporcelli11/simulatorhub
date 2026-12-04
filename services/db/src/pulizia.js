@@ -10,6 +10,9 @@ export const CONSERVAZIONE = Object.freeze({
   nonConfermatiGiorni: 1,
   // entrati con Google, Apple o il codice che non hanno mai dato i consensi: dopo una settimana l'account sparisce
   senzaConsensiGiorni: 7,
+  // registro delle cancellazioni: serve finché può esistere un backup di prima della cancellazione (30 giorni) più un
+  // margine
+  registroCancellazioniGiorni: 35,
 });
 
 export async function pulizia(db, adesso = new Date()){
@@ -26,5 +29,7 @@ export async function pulizia(db, adesso = new Date()){
     senzaConsensi: conta(await db.deleteFrom('users').where('created_at', '<', giorni(CONSERVAZIONE.senzaConsensiGiorni))
       .where(({ not, exists, selectFrom }) => not(exists(selectFrom('consents').select(sql`1`.as('x')).whereRef('consents.user_id', '=', 'users.id'))))
       .executeTakeFirst()),
+    registroCancellazioni: conta(await db.deleteFrom('deletion_log')
+      .where('deleted_at', '<', giorni(CONSERVAZIONE.registroCancellazioniGiorni)).executeTakeFirst()),
   };
 }

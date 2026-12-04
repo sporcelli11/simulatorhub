@@ -90,6 +90,11 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     else if (!pubblico && base.protocol !== 'https:' && !locale(base)) problemi.push('AUTH_URL in http è ammesso solo verso localhost');
 
     if (!segretoBuono(testo(env.AUTH_SECRET))) problemi.push(`AUTH_SECRET manca o è debole (almeno ${SEGRETO_MIN} caratteri casuali: openssl rand -base64 48)`);
+    // chiave del registro delle cancellazioni (services/api/src/registro-cancellazioni.js): diversa da AUTH_SECRET,
+    // che si può dover cambiare; questa invece serve a chi ripristina un backup e si custodisce con la chiave age
+    const chiaveCancellazioni = testo(env.CANCELLAZIONI_CHIAVE);
+    if (!segretoBuono(chiaveCancellazioni)) problemi.push(`CANCELLAZIONI_CHIAVE manca o è debole (almeno ${SEGRETO_MIN} caratteri casuali: openssl rand -base64 48)`);
+    else if (chiaveCancellazioni === testo(env.AUTH_SECRET)) problemi.push('CANCELLAZIONI_CHIAVE deve essere diversa da AUTH_SECRET');
 
     // modi di entrare: ognuno si accende da sé; Google e Apple chiedono le loro credenziali
     const accessi = [...new Set((testo(env.ACCESSI) || 'password,codice').split(',').map((x) => x.trim()).filter(Boolean))];
@@ -102,6 +107,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     auth = Object.freeze({
       url: base ? base.origin : null,
       segreto: testo(env.AUTH_SECRET),
+      chiaveCancellazioni,
       accessi: Object.freeze(accessi.filter((m) => METODI_ACCESSO.includes(m))),
       google: accessi.includes('google') && google ? Object.freeze({ clientId: google[0], clientSecret: google[1] }) : null,
       apple: accessi.includes('apple') && apple ? Object.freeze({ clientId: apple[0], clientSecret: apple[1], bundleId: testo(env.APPLE_APP_BUNDLE_ID) || null }) : null,

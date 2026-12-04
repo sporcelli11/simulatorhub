@@ -1,6 +1,7 @@
 # Piattaforma online · 06 · Ambienti, segreti e rilascio
 
-Stato: D1 (ambienti e configurazione), aggiornato in D4 (account) e D6 (CI, backup, ripristino, pulizia). Si
+Stato: D1 (ambienti e configurazione), aggiornato in D4 (account), D6 (CI, backup, ripristino, pulizia) e con il
+registro delle cancellazioni (migrazione 0002). Si
 rilegge tutto in D7.
 
 ## 1. Tre ambienti
@@ -26,7 +27,7 @@ resta in memoria per l'isolato; nel server di sviluppo avviene all'avvio.
 
 - `ACCOUNTS=spenti` (predefinito): `GET /api/stato` dice `account: "spenti"`, ogni rotta degli account risponde
   **503** `{ "errore": "account-spenti", "messaggio": "Gli account non sono ancora attivi." }`. Il database non si tocca. Si gioca come oggi.
-- `ACCOUNTS=accesi`: servono `AUTH_URL`, `AUTH_SECRET` forte, il database (`HYPERDRIVE` nel Worker, `DATABASE_URL`
+- `ACCOUNTS=accesi`: servono `AUTH_URL`, `AUTH_SECRET` forte, `CANCELLAZIONI_CHIAVE` forte e diversa, il database (`HYPERDRIVE` nel Worker, `DATABASE_URL`
   in Node), `EMAIL_PROVIDER`, e in staging/produzione anche i limiti di frequenza (`RL_SENSIBILE`, `RL_API`). Se una
   cosa manca o è sbagliata la configurazione non è valida: l'API risponde 503 `configurazione` **senza dire che cosa
   manca** a chi chiama; il dettaglio (mai i valori dei segreti) va nel registro del Worker.
@@ -47,6 +48,7 @@ deploy e l'altro. I segreti di GitHub servono solo alla CI e ai backup.
 | `ALLOWED_ORIGINS` | variabile | facoltativa | agente | `wrangler.jsonc`, solo se servono altre origini |
 | `AUTH_URL` | variabile | account accesi | agente, quando c'è il dominio | `wrangler.jsonc` (`vars` dell'ambiente) |
 | `AUTH_SECRET` | **segreto** | account accesi | **utente** | `openssl rand -base64 48`, poi `npx wrangler secret put AUTH_SECRET [--env staging]`; diverso per staging e produzione |
+| `CANCELLAZIONI_CHIAVE` | **segreto** | account accesi; ripristino (§7.3) | **utente** | chiave del registro delle cancellazioni: `openssl rand -base64 48`, poi `npx wrangler secret put CANCELLAZIONI_CHIAVE [--env staging]`; diversa da `AUTH_SECRET` e per ambiente. **Una copia nel gestore di password, accanto alla chiave privata dei backup**: serve a chi ripristina (Cloudflare non la fa rileggere). Non si cambia; se si deve (fuga), la vecchia si tiene 35 giorni e al ripristino si passa come `CANCELLAZIONI_CHIAVE_PRECEDENTE` |
 | `HYPERDRIVE` | binding | account accesi | **utente** crea la configurazione, agente la scrive | `npx wrangler hyperdrive create tavolata-prod --caching-disabled --connection-string="postgres://tavolata_app_login:…@…/tavolata"` → id in `wrangler.jsonc` (l'id non è segreto; la password resta in Cloudflare). **Senza cache**: vedi §5 |
 | `RL_SENSIBILE`, `RL_API` | binding | staging e produzione con gli account | agente | `ratelimits` in `wrangler.jsonc` (in produzione si aggiungono quando si accendono gli account: vedi §4) |
 | `EMAIL_PROVIDER`, `EMAIL_FROM` | variabili | account accesi | agente | `wrangler.jsonc`: `cloudflare` e `Tavolata <noreply@dominio-verificato>` |
@@ -106,7 +108,8 @@ scritta non si vedrebbe. Quindi:
 ## 6. Provare gli account sul runtime vero dei Workers (`wrangler dev`)
 
 1. Postgres locale con lo schema: `npm run db:locale` (porta 54329) e `npm run db:migrate`.
-2. `cp .dev.vars.example .dev.vars`, mettere un `AUTH_SECRET` (`openssl rand -base64 48`), `ACCOUNTS=accesi`.
+2. `cp .dev.vars.example .dev.vars`, mettere `AUTH_SECRET` e `CANCELLAZIONI_CHIAVE` (due valori diversi, `openssl rand
+   -base64 48`), `ACCOUNTS=accesi`.
 3. `npm run build`, poi
    `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://tavolata_app_login:sviluppo@127.0.0.1:54329/tavolata npx wrangler dev --env sviluppo`.
 4. I codici di 6 cifre si leggono nel terminale (`email-nel-registro`).
@@ -145,7 +148,8 @@ Due livelli:
    (`giornalieri/tavolata-AAAAMMGGTHHMMSSZ.dump.age`) → controllo della dimensione arrivata. Nel registro solo nome,
    numero di tabelle, byte e impronta SHA-256: mai il collegamento.
 2. **pulizia** (`npm run db:pulizia`): account non confermati dopo 1 giorno, senza consensi dopo 7, sessioni e codici
-   scaduti, tentativi di accesso dopo 1 giorno, eventi di sicurezza dopo 90 giorni. Gira anche se il backup non è
+   scaduti, tentativi di accesso dopo 1 giorno, eventi di sicurezza dopo 90 giorni, registro delle cancellazioni dopo
+   35 giorni. Gira anche se il backup non è
    riuscito (è una promessa fatta nelle email).
 
 Tutti e due sono **spenti** finché le variabili del repository `BACKUP_ATTIVO` e `PULIZIA_ATTIVA` non valgono `si`.
@@ -158,7 +162,8 @@ i flussi programmati dopo 60 giorni senza attività nel repository: va riacceso 
 1. **Chiave**, sul proprio computer: `age-keygen -o tavolata-backup.key`. Il file contiene la chiave **privata**: va
    in un gestore di password e in una seconda copia fuori linea (chiavetta o carta in un posto sicuro). **Senza
    questa chiave i backup non si leggono più**, ed è proprio quello che li protegge. La riga «public key: age1…» va
-   nella variabile `BACKUP_CHIAVE_PUBBLICA` (più chiavi separate da spazi: per esempio una seconda persona).
+   nella variabile `BACKUP_CHIAVE_PUBBLICA` (più chiavi separate da spazi: per esempio una seconda persona). Nello
+   stesso posto va la copia di `CANCELLAZIONI_CHIAVE` (§3): chi ripristina ha bisogno di tutte e due.
 2. **R2** (Cloudflare › R2): un bucket privato, per esempio `tavolata-backup`, con la **giurisdizione UE** (i dati
    restano nell'Unione, come il database a Francoforte; allora `R2_GIURISDIZIONE=eu`); una regola del ciclo di vita
    che **cancella dopo 30 giorni** gli oggetti con il prefisso `giornalieri/`; un token API «Object Read & Write»
@@ -176,30 +181,70 @@ i flussi programmati dopo 60 giorni senza attività nel repository: va riacceso 
 Sempre in un database **nuovo e vuoto**, mai sopra quello in uso: `tools/db/ripristina.sh` si rifiuta se il database
 di destinazione ha già delle tabelle.
 
+**Le cancellazioni non tornano indietro.** Chi ha cancellato l'account dopo la data del backup è ancora nel backup, ma
+non deve tornare in uso. Per questo ogni cancellazione lascia in `deletion_log` l'impronta con chiave dell'id
+(`04-modello-dati.md` §3), e il ripristino legge quel registro **dal database in uso**, ricalcola le impronte degli
+utenti del backup con `CANCELLAZIONI_CHIAVE` e cancella di nuovo quelli che compaiono, **nella stessa transazione** del
+ripristino: o il database ripristinato è completo e senza quegli account, o resta vuoto. Se la chiave non è quella
+che ha scritto il registro, il ripristino **si rifiuta** (non salta le cancellazioni in silenzio).
+
+Prima di scegliere la strada:
+
+- **Il database in uso c'è ancora** ma è rovinato (una migrazione sbagliata, un errore, dati cancellati per sbaglio):
+  è il caso normale. Si legge il registro da lì (`RIPRISTINO_REGISTRO_URL`). Spesso basta Neon (§7, livello 1).
+- **Il database in uso è perso del tutto**: **prima** il ripristino a un momento preciso di Neon (§7, livello 1:
+  riporta anche le cancellazioni fatte fino a quel momento). Solo se anche Neon non può, il backup di R2 **senza
+  registro**, dichiarato con `RIPRISTINO_SENZA_REGISTRO=si`: gli account cancellati tra l'ultimo backup e la perdita
+  (meno di 24 ore) **possono tornare**. Dopo il ripristino si rifanno a mano le richieste di cancellazione ricevute in
+  quelle ore (email al contatto per i dati personali, `07-dati-personali.md`) e si cercano nel registro del Worker le
+  righe `account-cancellato` di quelle ore per sapere quante erano. È il rischio residuo scritto in `05-sicurezza.md`
+  §10.
+
+Passi:
+
 1. Scaricare il file da R2 (pannello di Cloudflare, oppure `aws s3 cp s3://<bucket>/giornalieri/<file> . --endpoint-url
    https://<account>.eu.r2.cloudflarestorage.com`).
 2. Database nuovo (su Neon: un database nuovo nello stesso progetto, oppure un progetto nuovo a Francoforte), del
    proprietario dello schema. Su un server nuovo prima i ruoli: `tavolata_owner` (con accesso: proprietario dello
    schema), `tavolata_app` (senza accesso), `tavolata_app_login` (con accesso, membro di `tavolata_app`), con password
    nuove generate. I permessi dell'app tornano dal backup.
-3. `BACKUP_CHIAVE_PRIVATA=…/tavolata-backup.key RIPRISTINO_DATABASE_URL=postgres://tavolata_owner:…@…/tavolata_nuovo
-   tools/db/ripristina.sh tavolata-….dump.age` (serve `age` e `pg_restore` della versione del server o più nuova, con
-   `PG_BIN`). Decifra, controlla, ripristina in **una sola transazione** e stampa quante righe ci sono.
-4. `MIGRATION_DATABASE_URL=… npm run db:status`: le migrazioni risultano fatte.
+3. Ripristino (servono `age`, `node` 22 o più, `pg_restore` e `psql` della versione del server o più nuovi, con `PG_BIN`):
+
+   ```sh
+   BACKUP_CHIAVE_PRIVATA=…/tavolata-backup.key \
+   RIPRISTINO_DATABASE_URL=postgres://tavolata_owner:…@…/tavolata_nuovo \
+   RIPRISTINO_REGISTRO_URL=postgres://tavolata_owner:…@…/tavolata \
+   CANCELLAZIONI_CHIAVE=… \
+   tools/db/ripristina.sh tavolata-….dump.age
+   ```
+
+   (`CANCELLAZIONI_CHIAVE_PRECEDENTE=…` in più se la chiave è stata cambiata da meno di 35 giorni; al posto di
+   `RIPRISTINO_REGISTRO_URL`, `RIPRISTINO_SENZA_REGISTRO=si` solo nel caso del database perso.) Decifra, controlla,
+   legge il registro, ripristina e cancella di nuovo in **una sola transazione**, e stampa quante righe ci sono e
+   quanti account ha cancellato di nuovo (solo numeri, nessun dato personale).
+4. `MIGRATION_DATABASE_URL=… npm run db:status`: le migrazioni risultano fatte. Poi `npm run db:pulizia` sullo stesso
+   database (toglie di nuovo anche gli account mai confermati che il backup aveva ancora).
 5. Solo per un ripristino vero: spostare l'app con `npx wrangler hyperdrive update <id> --caching-disabled
    --connection-string="postgres://tavolata_app_login:…@…/tavolata_nuovo"` (sempre senza cache, §5), poi aggiornare
-   i segreti di GitHub (`BACKUP_DATABASE_URL`, `MIGRATION_DATABASE_URL`).
+   i segreti di GitHub (`BACKUP_DATABASE_URL`, `MIGRATION_DATABASE_URL`). Le cancellazioni fatte **mentre** si
+   ripristinava sono nel registro del database vecchio e non in quello nuovo: se ce ne sono state (registro del Worker,
+   `account-cancellato`), si rilancia il ripristino oppure si rifanno quelle richieste prima di spostare l'app.
 
-Si perde ciò che è successo dopo il backup (fino a un giorno). **Attenzione**: gli account cancellati dopo la data del
-backup tornano; oggi non c'è un elenco per ricancellarli (punto aperto per D7, `07-dati-personali.md`).
+Si perde ciò che è successo dopo il backup (fino a un giorno): partite, statistiche, account nuovi. Le cancellazioni
+no, nel caso normale.
 
 **Provato in locale il 04/12/2026** (Postgres 16, pg_dump 16.15, age 1.1.1): backup del database di sviluppo in una
-cartella (0,26 s, 44 KB cifrati), ripristino in un database nuovo (0,37 s), **15 tabelle uguali riga per riga**, ruolo
-dell'app che legge e scrive dove deve e non può fare DDL né modificare le partite, `db:status` con la migrazione fatta,
-rifiuto di un secondo ripristino sullo stesso database. La stessa prova è automatica: `test/db/backup.db-test.mjs` (in
-`npm run test:db`; nella CI con Postgres 16 e 17 e pg_dump 17, dove non si può saltare), con anche la chiave sbagliata
-e la chiave pubblica non valida. **Non provati**: R2 vero (caricamento con `aws s3 cp`, giurisdizione UE, regola dei
-30 giorni), il flusso su GitHub, Neon (versione 17, collegamento diretto, ruoli creati su Neon).
+cartella (0,23 s, 46 KB cifrati), ripristino in un database nuovo con il registro del database in uso (0,47 s),
+`db:status` con le due migrazioni fatte. La prova automatica `test/db/backup.db-test.mjs` (in `npm run test:db`; nella
+CI con Postgres 16 e 17 e pg_dump 17, dove non si può saltare): un account cancellato prima del backup, due dopo (uno
+con la chiave di prima); il ripristino li cancella di nuovo e **16 tabelle sono uguali riga per riga** al database in
+uso, registro compreso; ruolo dell'app che legge e scrive dove deve, aggiunge al registro ma non lo legge, non fa DDL
+né modifica le partite; rifiuti: chiave age sbagliata, chiave pubblica non valida, registro mancante, chiave delle
+cancellazioni mancante, sbagliata o senza quella di prima, database non vuoto (dopo ogni rifiuto il database resta
+vuoto); senza registro dichiarato gli account cancellati dopo il backup tornano (il rischio sopra). Provato a mano che
+un errore nelle cancellazioni annulla anche il ripristino (database vuoto). **Non provati**: R2 vero (caricamento con
+`aws s3 cp`, giurisdizione UE, regola dei 30 giorni), il flusso su GitHub, Neon (versione 17, collegamento diretto,
+ruoli creati su Neon, ripristino a un momento preciso).
 
 ## 8. CI e dipendenze
 

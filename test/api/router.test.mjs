@@ -91,7 +91,7 @@ test('router: limite di frequenza per indirizzo e per gruppo; 429 con Retry-Afte
 });
 
 test('router: autenticazione (401) separata dall\'autorizzazione (403); account spenti → 503', async () => {
-  const conAccount = { ...ENV, ACCOUNTS: 'accesi', AUTH_URL: 'http://localhost:8787', AUTH_SECRET: 'q7Vb9kLm2Xr4Tz8Wn5Pc3Hd6Jf1Gs0Ya', DATABASE_URL: 'postgres://x@y/z', EMAIL_PROVIDER: 'registro' };
+  const conAccount = { ...ENV, ACCOUNTS: 'accesi', AUTH_URL: 'http://localhost:8787', AUTH_SECRET: 'q7Vb9kLm2Xr4Tz8Wn5Pc3Hd6Jf1Gs0Ya', CANCELLAZIONI_CHIAVE: 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz', DATABASE_URL: 'postgres://x@y/z', EMAIL_PROVIDER: 'registro' };
   const spenti = await apiDiProva().fetch(req('/api/io'), ENV);
   assert.equal(spenti.status, 503);
   assert.equal((await spenti.json()).errore, 'account-spenti');

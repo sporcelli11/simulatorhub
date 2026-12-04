@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'kysely';
 import { databaseDiProva } from './aiuto.mjs';
-import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA, PASSWORD_COMPROMESSA } from './aiuto-api.mjs';
+import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA, PASSWORD_COMPROMESSA, CHIAVE_CANCELLAZIONI } from './aiuto-api.mjs';
+import { rigaRegistro } from '../../services/api/src/registro-cancellazioni.js';
 import { postaInviata } from '../../services/api/src/email.js';
 
 let t, esterni, prova, env;
@@ -215,6 +216,8 @@ test('cancellazione: serve la parola CANCELLA e una sessione fresca; poi niente 
   assert.equal((await righe(sql`SELECT count(*)::int AS n FROM verifications WHERE identifier LIKE '%anna@esempio.it'`))[0].n, 0);
   assert.deepEqual(await righe(sql`SELECT seat, kind, user_id FROM match_players ORDER BY seat`), [{ seat: 0, kind: 'utente', user_id: null }, { seat: 1, kind: 'computer', user_id: null }]);
   assert.equal((await righe(sql`SELECT count(*)::int AS n FROM security_events WHERE kind = 'account_cancellato' AND user_id IS NULL`))[0].n, 1);
+  // nel registro delle cancellazioni solo l'impronta con chiave dell'id, il contrassegno della chiave e la data
+  assert.deepEqual((await t.admin('SELECT user_hmac, key_id FROM deletion_log')).rows, [await rigaRegistro(id, CHIAVE_CANCELLAZIONI)]);   // l'app non lo legge
   assert.equal((await b.json('/api/io')).status, 401);
 });
 

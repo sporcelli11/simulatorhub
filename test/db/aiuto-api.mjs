@@ -10,6 +10,7 @@ import { TURNSTILE_PROVA } from '../../services/api/src/config.js';
 
 export const SITO = 'http://localhost:8787';
 export const SEGRETO = 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe';
+export const CHIAVE_CANCELLAZIONI = 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz';
 export const GETTONE_PROVA = 'XXXX.DUMMY.TOKEN.XXXX';
 /** Password che il finto Pwned Passwords dà per compromessa. */
 export const PASSWORD_COMPROMESSA = 'password123';
@@ -57,7 +58,7 @@ export function servizioEsterni(){
 
 export function envProva(urlApp, extra = {}){
   return {
-    APP_ENV: 'prova', ACCOUNTS: 'accesi', AUTH_URL: SITO, AUTH_SECRET: SEGRETO, DATABASE_URL: urlApp,
+    APP_ENV: 'prova', ACCOUNTS: 'accesi', AUTH_URL: SITO, AUTH_SECRET: SEGRETO, CANCELLAZIONI_CHIAVE: CHIAVE_CANCELLAZIONI, DATABASE_URL: urlApp,
     EMAIL_PROVIDER: 'registro', ACCESSI: 'password,codice,google,apple',
     GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 'google-segreto', APPLE_CLIENT_ID: 'apple-id', APPLE_CLIENT_SECRET: 'apple-segreto',
     TURNSTILE: 'acceso', TURNSTILE_SITE_KEY: TURNSTILE_PROVA.sito, TURNSTILE_SECRET_KEY: TURNSTILE_PROVA.segreto, HIBP: 'acceso',

@@ -1,7 +1,7 @@
 # Piattaforma online · 05 · Sicurezza
 
 Stato: D4 (account), presa di possesso degli account non confermati, D5 (risultati delle partite), D6 (CI,
-dipendenze, backup e pulizia programmati). Si rilegge tutto in D7. Le scelte e le fonti sono in `02-scelte.md` e in `ricerca-2026-12-04.md`.
+dipendenze, backup e pulizia programmati), registro delle cancellazioni (migrazione 0002). Si rilegge tutto in D7. Le scelte e le fonti sono in `02-scelte.md` e in `ricerca-2026-12-04.md`.
 
 Principi: **si gioca senza account** (l'ospite non crea righe); **fallisce chiusa** (configurazione incompleta =
 niente account, risposta 503); **dati minimi**; **il server decide** (il client non manda mai risultati né permessi);
@@ -136,6 +136,12 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
 - Backup ogni giorno **cifrato** con age verso una chiave pubblica: la chiave privata non sta né su GitHub né su
   Cloudflare, quindi chi ruba un segreto della CI o del bucket R2 non legge i backup. Il ripristino va sempre in un
   database nuovo e vuoto (`06-ambienti-e-rilascio.md` §7).
+- **Cancellazioni e backup** (diritto alla cancellazione): un account cancellato può restare nei backup finché
+  scadono (30 giorni), ma non torna in uso. Alla cancellazione resta in `deletion_log` solo l'impronta HMAC-SHA-256
+  dell'id, con una chiave che non sta nel database (`CANCELLAZIONI_CHIAVE`, segreto del Worker), e la data; dopo un
+  ripristino `tools/db/ripristina.sh` cancella di nuovo quegli account nella stessa transazione del ripristino, e con
+  una chiave sbagliata si rifiuta invece di saltare in silenzio (`04-modello-dati.md` §3). L'app può solo aggiungere
+  righe al registro; si tiene 35 giorni.
 
 ## 8. Risultati delle partite
 
@@ -204,6 +210,15 @@ può alleggerire.
 - Una sessione chiusa non chiude il WebSocket già aperto (il gioco continua), ma la partita non conta più per
   l'account (§8). Il controllo è al momento della scrittura, senza blocco della riga: una sessione chiusa proprio
   mentre si scrive può ancora contare quella partita, già finita.
+- **Cancellazioni dopo un ripristino**: se il database in uso è rovinato (migrazione sbagliata, errore) il registro si
+  legge da lì e nessuna cancellazione torna indietro. Se invece il database in uso è **perso del tutto**, la prima
+  strada è il ripristino a un momento preciso di Neon (perde al più pochi minuti, cancellazioni comprese, vedi
+  `06-ambienti-e-rilascio.md` §7). Solo se anche quello non riesce si usa il backup di R2 senza registro
+  (`RIPRISTINO_SENZA_REGISTRO=si`): gli account cancellati nelle ore tra l'ultimo backup e la perdita (meno di 24)
+  possono tornare, e la procedura dice di rifare a mano le richieste di cancellazione ricevute in quelle ore.
+- Il registro delle cancellazioni è provato con Node (prove sopra) e su `wrangler dev` (04/12/2026: account creato,
+  confermato e cancellato dal Worker; la riga in `deletion_log` è uguale a quella calcolata in Node con la stessa
+  chiave). Il ripristino è provato in locale con Postgres 16; non su Neon.
 
 ## 11. Dipendenze e controlli automatici
 

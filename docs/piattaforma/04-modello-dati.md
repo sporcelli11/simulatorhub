@@ -3,7 +3,7 @@
 Database: **PostgreSQL 16 o successivo** (provato su 16; `compose.yaml` usa il 17). Schema in
 `services/db/migrations/` (Kysely Migrator), comandi in `services/db/src/cli.js`. Lo **stato delle partite in corso
 non è qui**: vive nei Durable Object dei tavoli come oggi. Qui stanno account, profili, risultati, statistiche,
-consensi ed eventi di sicurezza.
+consensi, eventi di sicurezza e il registro delle cancellazioni.
 
 **Gli ospiti non creano righe.** Si gioca senza account come oggi; una partita si scrive nel database solo se almeno
 un posto è di un utente registrato (vedi §4).
@@ -25,11 +25,12 @@ Privilegi di `tavolata_app`:
 | `user_game_stats` | SELECT, INSERT, UPDATE |
 | `matches`, `match_players`, `security_events` | SELECT, INSERT (un risultato **non si riscrive** e un evento non si cancella dall'app) |
 | `roles`, `games` | SELECT |
+| `deletion_log` | solo INSERT (l'app aggiunge una riga quando un utente cancella l'account; non la legge, non la cambia) |
 | `kysely_migration*` | nessuno |
 
 Prova: `test/db/schema.db-test.mjs` («ruolo dell'app») tenta CREATE/DROP/ALTER/TRUNCATE/CREATE ROLE, la riscrittura
-dei risultati e la lettura delle tabelle delle migrazioni, e controlla che **ogni** tabella abbia privilegi espliciti
-(una migrazione nuova che li dimentica fa fallire la prova).
+dei risultati e la lettura delle tabelle delle migrazioni, e controlla che **ogni** tabella abbia privilegi espliciti,
+almeno la lettura o la sola aggiunta (una migrazione nuova che li dimentica fa fallire la prova).
 
 ## 2. Tabelle
 
@@ -66,13 +67,14 @@ Corrispondenza dei campi di Better Auth (camelCase) con le colonne: `SCHEMA_AUTH
 
 Nessun nome di ospite e nessun codice del tavolo nel database: non servono ai risultati.
 
-### 2.4 Consensi, sicurezza, tentativi di accesso
+### 2.4 Consensi, sicurezza, tentativi di accesso, cancellazioni
 
 | Tabella | Che cosa | Colonne | Note |
 |---|---|---|---|
 | `consents` | informativa letta, termini accettati, età dichiarata | `kind` (`privacy`, `termini`, `eta_minima`), `version`, `accepted_at`, `withdrawn_at` | per l'età si registra **solo la dichiarazione** «ho almeno 14 anni», non la data di nascita; una riga per tipo e versione |
 | `security_events` | accessi, blocchi, cancellazioni… | `kind`, `user_id`, `ip_hash`, `detail` (jsonb ≤ 1 KB), `occurred_at` | IP **mai in chiaro**: impronta con chiave segreta della rete ridotta (/24 per IPv4, /48 per IPv6), 32 cifre esadecimali; si cancellano dopo 90 giorni |
 | `login_throttle` | errori di accesso per account | `key_hash` (impronta con chiave dell'email o del nome utente), `failures`, `window_started_at`, `locked_until` | blocco temporaneo dopo troppi errori; righe vecchie cancellate dalla pulizia |
+| `deletion_log` | account cancellati su richiesta (migrazione 0002) | `user_hmac` (impronta HMAC-SHA-256 dell'id dell'utente, 64 cifre esadecimali), `key_id` (contrassegno della chiave, 16 cifre: dice quale chiave, non la rivela), `deleted_at` | **nient'altro**: niente email, niente nome. La chiave (`CANCELLAZIONI_CHIAVE`) è un segreto del Worker, non sta nel database né nei backup. Serve solo a cancellare di nuovo questi account se si ripristina un backup (§3). Si cancella dopo 35 giorni (i backup durano 30) |
 
 ## 3. Cancellazioni
 
@@ -84,7 +86,19 @@ cascata: sessioni, modi di entrare, profilo, ruoli, consensi, statistiche. Resta
 - gli **eventi di sicurezza**: `user_id` vuoto, poi cancellati entro 90 giorni;
 - `user_roles.granted_by` di ruoli che aveva dato ad altri: vuoto.
 
-Prova: `test/db/schema.db-test.mjs` («cancellare un utente…»), eseguita con il ruolo dell'app.
+Nella stessa transazione si scrive una riga in `deletion_log` (impronta con chiave dell'id e data). Un dato cancellato
+può restare in un backup finché il backup scade (30 giorni), ma **non deve tornare in uso**: se si ripristina un backup,
+`tools/db/ripristina.sh` legge il registro dal database in uso, ricalcola le impronte degli utenti del backup e cancella
+di nuovo quelli che compaiono, nella stessa transazione del ripristino (06 §7). Con una chiave sbagliata il ripristino
+si rifiuta.
+
+Gli account tolti dalla **pulizia** (mai confermati dopo un giorno, senza consensi dopo una settimana) non vanno nel
+registro: non sono richieste dell'utente, e se un ripristino li riportasse la pulizia del giorno dopo li toglierebbe di
+nuovo (stesse condizioni).
+
+Prove: `test/db/schema.db-test.mjs` («cancellare un utente…», con il ruolo dell'app), `test/db/auth.db-test.mjs`
+(«cancellazione…»: la riga del registro è quella attesa), `test/db/backup.db-test.mjs` (utenti cancellati dopo il
+backup che non tornano).
 
 ## 4. Chi scrive che cosa
 
@@ -94,13 +108,15 @@ Prova: `test/db/schema.db-test.mjs` («cancellare un utente…»), eseguita con 
 | profilo, consensi | API `/api/io/*` (dati convalidati) | |
 | partite, posti, statistiche | **il tavolo** (Durable Object) a fine partita, dopo aver rigiocato la partita dal seme e dalle mosse, in una transazione; scrivere due volte la stessa partita non cambia nulla; solo per gli account **confermati** con la sessione dell'apertura del tavolo ancora aperta (gli altri come ospiti); Scala 40 senza punti nelle statistiche (i suoi punti sono penalità). Dettagli in `05-sicurezza.md` §8 | un client: non esiste un'API per mandare risultati |
 | eventi di sicurezza | API (accessi, blocchi, cancellazioni) | |
+| registro delle cancellazioni | API (`DELETE /api/io`), nella transazione che cancella l'utente; il ripristino ci aggiunge le righe del database in uso | |
 | catalogo dei giochi | `npm run db:migrate` / `db:giochi` dal codice | |
-| pulizia | `npm run db:pulizia` (flusso di manutenzione) | |
+| pulizia | `npm run db:pulizia` (flusso di manutenzione, ogni giorno) | |
 
 ## 5. Migrazioni
 
 - `npm run db:migrate` (porta all'ultima e ricopia i giochi) · `npm run db:status` · `npm run db:indietro -- --sono-sicuro`
   (solo `APP_ENV=sviluppo` o `prova`) · `npm run db:pulizia`.
+- Migrazioni: `0001_schema_iniziale` (tutto lo schema), `0002_registro_cancellazioni` (`deletion_log`).
 - Ogni migrazione è in una transazione; Kysely impedisce due migrazioni insieme.
 - Regole per le prossime: compatibili all'indietro con il codice già pubblicato (prima si aggiunge, poi si usa, poi
   si toglie), privilegi espliciti per `tavolata_app` su ogni tabella nuova, `down` solo per lo sviluppo.

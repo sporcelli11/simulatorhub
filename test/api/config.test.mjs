@@ -7,7 +7,8 @@ import { leggiConfig, statoConfig, ConfigError, segretoBuono, leggiFileVariabili
 
 const SEGRETO = 'q7Vb9kLm2Xr4Tz8Wn5Pc3Hd6Jf1Gs0Ya';
 const rl = { limit: async () => ({ success: true }) };
-const base = { APP_ENV: 'produzione', ACCOUNTS: 'accesi', AUTH_URL: 'https://tavolata.example', AUTH_SECRET: SEGRETO,
+const CHIAVE_CANC = 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz';
+const base = { APP_ENV: 'produzione', ACCOUNTS: 'accesi', AUTH_URL: 'https://tavolata.example', AUTH_SECRET: SEGRETO, CANCELLAZIONI_CHIAVE: CHIAVE_CANC,
   HYPERDRIVE: { connectionString: 'postgres://u:p@h:5432/d' }, EMAIL_PROVIDER: 'registro', RL_SENSIBILE: rl, RL_API: rl };
 const problemi = (env, opz) => { try { leggiConfig(env, opz); return []; } catch (e){ assert.ok(e instanceof ConfigError); return e.problemi; } };
 
@@ -28,7 +29,7 @@ test('config: APP_ENV mancante o sbagliato nel Worker fallisce; in Node vale svi
 
 test('config: account accesi senza database, segreto, indirizzo ed email → tutti i problemi insieme', () => {
   const p = problemi({ APP_ENV: 'produzione', ACCOUNTS: 'accesi' });
-  for (const atteso of [/AUTH_URL/, /AUTH_SECRET/, /HYPERDRIVE/, /EMAIL_PROVIDER/, /RL_SENSIBILE/]) assert.ok(p.some((x) => atteso.test(x)), String(atteso));
+  for (const atteso of [/AUTH_URL/, /AUTH_SECRET/, /CANCELLAZIONI_CHIAVE/, /HYPERDRIVE/, /EMAIL_PROVIDER/, /RL_SENSIBILE/]) assert.ok(p.some((x) => atteso.test(x)), String(atteso));
 });
 
 test('config: in produzione niente email «registro», niente http; con tutto a posto è valida', () => {
@@ -51,6 +52,17 @@ test('config: segreti deboli rifiutati; i messaggi non contengono mai il valore'
   const p = problemi({ ...base, AUTH_SECRET: debole, GOOGLE_CLIENT_ID: 'id-google' });
   assert.ok(!p.join().includes(debole));
   assert.match(p.join(), /GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET/);
+});
+
+test('config: chiave del registro delle cancellazioni obbligatoria con gli account, forte e diversa da AUTH_SECRET', () => {
+  const svil = { ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://localhost:8787' };
+  assert.equal(leggiConfig(svil).auth.chiaveCancellazioni, CHIAVE_CANC);
+  assert.match(problemi({ ...svil, CANCELLAZIONI_CHIAVE: undefined }).join(), /CANCELLAZIONI_CHIAVE manca/);
+  assert.match(problemi({ ...svil, CANCELLAZIONI_CHIAVE: 'corta' }).join(), /CANCELLAZIONI_CHIAVE manca o è debole/);
+  const p = problemi({ ...svil, CANCELLAZIONI_CHIAVE: SEGRETO });
+  assert.match(p.join(), /diversa da AUTH_SECRET/);
+  assert.ok(!p.join().includes(SEGRETO));
+  assert.equal(leggiConfig({ APP_ENV: 'produzione' }).auth, null);          // account spenti: non serve
 });
 
 test('config: in Node serve DATABASE_URL; Google e Apple solo in coppia', () => {
@@ -98,6 +110,7 @@ test('leggiFileVariabili: formato di .dev.vars; l\'esempio nel repository ha sol
   assert.deepEqual(v, { A: '1', B: 'due', C: 'tre' });
   const es = leggiFileVariabili(readFileSync(new URL('../../.dev.vars.example', import.meta.url), 'utf8'));
   assert.equal(es.AUTH_SECRET, '');
+  assert.equal(es.CANCELLAZIONI_CHIAVE, '');
   assert.equal(es.APP_ENV, 'sviluppo');
 });
 

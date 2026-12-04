@@ -2,7 +2,8 @@
 //   npm run db:migrate              porta lo schema all'ultima versione e ricopia il catalogo dei giochi
 //   npm run db:status               migrazioni eseguite e da eseguire
 //   npm run db:giochi               ricopia solo il catalogo dei giochi
-//   npm run db:pulizia              cancella sessioni e codici scaduti, eventi di sicurezza oltre 90 giorni
+//   npm run db:pulizia              cancella sessioni e codici scaduti, eventi di sicurezza oltre 90 giorni, registro
+//                                   delle cancellazioni oltre 35 giorni (services/db/src/pulizia.js)
 //   npm run db:indietro -- --sono-sicuro   annulla l'ultima migrazione (SOLO APP_ENV=sviluppo o prova)
 // Collegamento: MIGRATION_DATABASE_URL (ruolo proprietario dello schema). Le password non vengono mai stampate.
 import { creaDb } from './connessione.js';
