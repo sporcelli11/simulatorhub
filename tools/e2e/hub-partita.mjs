@@ -18,14 +18,16 @@ const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
 const args = process.argv.slice(2);
-const only = args.filter((a) => /^(B-?\d+|S\d+|M|P|V)$/.test(a));   // B-1…B-10 (criteri), B9 (contrasti, testi, sovrapposizioni), S21 (storie), M (movimento), P (parole), V (schermate della pelle)
+const only = args.filter((a) => /^(B-?\d+|S\d+|M|P|V\d*)$/.test(a));   // B-1…B-10 (criteri), B9 (contrasti, testi, sovrapposizioni), S21 (storie), M (movimento), P (parole), V (schermate della pelle)
 const gi = args.indexOf('--giochi');
 const onlyGames = gi >= 0 ? args[gi + 1].split(',') : null;
-const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
+const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gino', 'Ivana', 'Luca', 'Marta', 'Nino', 'Olga'];
 const TEL = [{ width: 360, height: 640 }, { width: 412, height: 915 }, { width: 1920, height: 1080 }];
 const TV = { width: 1920, height: 1080 };
 /** Seme della Scopa in due con una presa multipla alla prima mossa di Anna (B-4). */
 const SEME_SCOPA_PIU_PRESE = '0000000000000000000000000000000d';
+/** Seme delle partite di V (schermate da confrontare prima e dopo). */
+const SEME_VISTE = '00000000000000000000000000000005';
 // gli 11 giochi: posti e opzioni per arrivare alla fine in poche mosse
 // nomi e punteggi sulla TV, gioco per gioco (B-7: i punteggi grandi almeno quanto i nomi). Nella pelle «Sul tavolo» i
 // punteggi sono pillole .conta; la Tombola (nessun punteggio) usa solo le classi comuni .posto-nome e .punti.
@@ -40,6 +42,8 @@ const GIOCHI = {
   'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } },
 };
 const giochi = Object.keys(GIOCHI).filter((g) => !onlyGames || onlyGames.includes(g));
+// V: altre disposizioni da guardare oltre a quelle di GIOCHI (la Scopa in quattro, a coppie)
+const VISTE_IN_PIU = { 'scopa-4': { gioco: 'scopa', n: 4 } };
 
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
@@ -518,10 +522,14 @@ async function provaScopaTV(){
           const cards = [...document.querySelectorAll('.tv-tavolo .sc-tavola .carta, .tv-tavolo .sc-mossa .carta')].map((c) => c.getBoundingClientRect());
           const texts = [...document.querySelectorAll('.tv-tavolo :is(.posto, .sc-posto, .sc-coppia, .sc-info) *')].filter((e) => !e.closest('.carta') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => ({ t: e.textContent.trim().slice(0, 20), r: e.getBoundingClientRect() }));
           const hits = []; for (const c of cards) for (const t of texts) if (inter(c, t.r)) hits.push(t.t);
-          const tavola = [...document.querySelectorAll('.tv-tavolo .sc-tavola .carta')].map((c) => c.getBoundingClientRect().width);
-          return { hits, n: tavola.length, min: Math.min(...tavola), vh: innerHeight };
+          const rett = [...document.querySelectorAll('.tv-tavolo .sc-tavola .carta')].map((c) => c.getBoundingClientRect());
+          const tavola = rett.map((c) => c.width);
+          // le carte in tavola tutte intere (richiesta del 04/12): nessuna copre un'altra
+          let coperte = 0; for (let i = 0; i < rett.length; i++) for (let j = i + 1; j < rett.length; j++) if (inter(rett[i], rett[j])) coperte++;
+          return { hits, n: tavola.length, min: Math.min(...tavola), vh: innerHeight, coperte };
         });
         check('B-7', `scopa TV con ${r.n} carte in tavola: nessuna sovrapposizione con le scritte dei posti`, !r.hits.length, r.hits.join(', '));
+        check('B-7', `scopa TV con ${r.n} carte in tavola: nessuna carta ne copre un'altra`, !r.coperte, `${r.coperte} coppie sovrapposte`);
         check('B-7', `scopa TV con ${r.n} carte: carte larghe almeno 11vh`, r.min >= r.vh * .11 - 1, `${Math.round(r.min)} px`);
         await shot(tv, `scopa-tv-${r.n}`);
         await tv.ctx.close();
@@ -757,19 +765,31 @@ async function apriIl(T, quando, opts){
   await p.reload(); await p.waitForSelector(opts.tv ? '.tv-tavolo' : '.tel-barra', { timeout: 10000 }); await p.waitForTimeout(400);
   return p;
 }
-async function provaVista(game){
-  const cfg = GIOCHI[game];
-  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 });
+/** Nella pagina: il tavolo (sel) e i suoi contenitori che scorrono o tagliano (overflow non visible) con il contenuto più
+ *  alto del riquadro, di più di 2 px. Sono le carte «sotto la piega» o tagliate a metà che le altre misure non vedono. */
+function tavoloTagliato(sel){
+  const root = document.querySelector(sel);
+  if (!root) return [];
+  return [root, ...root.querySelectorAll('*')].filter((e) => {
+    const cs = getComputedStyle(e);
+    return cs.display !== 'none' && cs.overflowY !== 'visible' && e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 2;
+  }).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${e.scrollHeight} px su ${e.clientHeight}`);
+}
+async function provaVista(game, cfg = GIOCHI[game], gioco = game){
+  // seme fisso: la stessa partita a ogni giro, così le schermate prima e dopo una correzione si confrontano
+  const T = await tavolo(gioco, { n: cfg.n, options: cfg.options, seed: 5, seme: SEME_VISTE });
   try {
     await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
     for (const [stagione, quando] of Object.entries(STAGIONI)){
-      for (const [nome, opts] of [['tel', { viewport: { width: 390, height: 844 } }], ['pc', { viewport: { width: 1366, height: 768 } }], ['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }]]){
+      for (const [nome, opts] of [['tel', { viewport: { width: 390, height: 844 } }], ['p7', { viewport: { width: 412, height: 915 } }], ['pc', { viewport: { width: 1366, height: 768 } }], ['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }]]){
         const p = await apriIl(T, quando, opts);
         const m = await p.evaluate(pageAudit);
         const pb = problemi(m, { schermo: nome === 'tv' ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false }).filter((x) => !/mr-emoji/.test(x));
         check('V', `${game} ${nome} ${stagione}: contrasti e misure dei testi`, !pb.length, pb.slice(0, 4).join(' · '));
         check('V', `${game} ${nome} ${stagione}: niente trabocco orizzontale`, m.scrollW <= m.vw, `${m.scrollW} su ${m.vw}`);
         if (!opts.tv){ const sov = await p.evaluate(sovrapposti); check('V', `${game} ${nome} ${stagione}: nessun testo sovrapposto`, !sov.length, sov.slice(0, 4).join(' · ')); }
+        const tagli = await p.evaluate(tavoloTagliato, opts.tv ? '.tv-tavolo' : '.tel-tavolo');
+        check('V', `${game} ${nome} ${stagione}: il tavolo sta nello schermo, senza scorrere né tagliare`, !tagli.length, tagli.slice(0, 4).join(' · '));
         await shot(p, `v-${game}-${nome}-${stagione}`);
         await p.ctx.close();
       }
@@ -790,9 +810,37 @@ async function provaVista(game){
   } finally { T.chiudi(); }
 }
 
+// ---------- V12: Sette e mezzo con 8, 10 e 12 giocatori sulla TV (il gioco arriva a 12) ----------
+async function provaMolti(){
+  for (const n of [8, 10, 12]){
+    const T = await tavolo('sette-e-mezzo', { n, options: { mani: 10, monete: 10 }, seed: 3 });
+    try {
+      await T.avanza((t) => t.mosse >= n && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+      for (const [nome, opts] of [['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }], ['tel', { viewport: { width: 390, height: 844 } }]]){
+        const p = await apri(T, opts);
+        const m = await p.evaluate(pageAudit);
+        const pb = problemi(m, { schermo: opts.tv ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false });
+        check('V12', `sette e mezzo in ${n}, ${nome}: contrasti e misure dei testi`, !pb.length, pb.slice(0, 4).join(' · '));
+        check('V12', `sette e mezzo in ${n}, ${nome}: niente trabocco orizzontale`, m.scrollW <= m.vw, `${m.scrollW} su ${m.vw}`);
+        // sul telefono i posti scorrono (03 §4: fascia di posti che scorre); sulla TV niente si taglia
+        if (opts.tv){
+          const tagli = await p.evaluate(tavoloTagliato, '.tv-tavolo');
+          check('V12', `sette e mezzo in ${n}, ${nome}: il tavolo sta nello schermo, senza tagliare`, !tagli.length, tagli.slice(0, 4).join(' · '));
+        }
+        await shot(p, `molti-sette-e-mezzo-${n}-${nome}`);
+        await p.ctx.close();
+      }
+    } finally { T.chiudi(); }
+  }
+}
+
 try {
   if (want('P')) for (const g of giochi) await provaParole(g);
-  if (only.includes('V')) for (const g of giochi) await provaVista(g);   // solo a richiesta: 154 schermate
+  if (only.includes('V')){   // solo a richiesta: 20 schermate per gioco
+    for (const g of giochi) await provaVista(g);
+    for (const [k, c] of Object.entries(VISTE_IN_PIU)) if (!onlyGames || onlyGames.includes(k)) await provaVista(k, c, c.gioco);
+  }
+  if (only.includes('V12')) await provaMolti();                          // solo a richiesta: 9 schermate
   if (want('S28')) await provaRisultato();
   if (want('M')) await provaMovimento();
   if (want('S21')) await provaTVScollegata();

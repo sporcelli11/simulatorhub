@@ -13,13 +13,12 @@
 .sc-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); min-height: 0; min-width: 0; }
 .sc.n2 .sc-centro { grid-area: 2 / 1; }
 .sc-tavola { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--cw) * .12); max-width: 100%; }
-.sc-tavola.sc-fitte { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .3); }
-.sc-tavola.sc-fitte .carta { margin-left: calc(var(--cw) * -.3); }
 /* stati della carta (.presa, .ultima, .bersaglio): in cards.css, uguali in tutti i giochi (B8) */
 .sc-vuota { font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); color: var(--testo); border: var(--bordo-2) dashed var(--linea-forte); border-radius: var(--r-2);
   padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
 .sc-mazzo { display: flex; align-items: center; gap: var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
-/* la presa appena fatta: la pedina di chi prende accanto alla carta giocata */
+/* il piede della tavola: la presa appena fatta (la pedina di chi prende accanto alla carta giocata) e il mazzo */
+.sc-piede { display: flex; align-items: center; justify-content: center; gap: var(--spazio-2); }
 .sc-mossa { display: flex; align-items: center; gap: var(--spazio-2); }
 
 /* riepilogo di smazzata: incassato nel panno; in vista i punti di ognuno, la tabella nei dettagli (aperti sulla TV) */
@@ -51,17 +50,61 @@
 .sc-avanti { display: flex; justify-content: center; }
 
 /* misure per contenitore */
-.tel-tavolo .sc { font-size: 1rem; }
-.tel-tavolo .sc-tavola .carta, .tel-tavolo .sc-mossa .carta { --cw: min(17vw, 9.4vh); }
-.tel-tavolo .sc-tavola.sc-fitte .carta { --cw: min(14.5vw, 8vh); }
+/* Le carte in tavola si vedono sempre tutte intere, mai sovrapposte né tagliate (richiesta del coordinatore, 04/12): la
+   classe sc-kN del centro dice quante sono (ui.js), da lì --fila (carte per fila) e la misura --cw, che vale per la
+   tavola e per la carta della presa in mostra. */
+
+/* telefono: i posti ai lati stretti (pedina sopra il nome, che va a capo), quello in alto su una riga larga quanto il
+   tavolo; la tavola prende la misura più grande che sta sia in larghezza (--fila carte) sia in altezza (--righe file,
+   più il piede: il mazzo, o la presa in mostra alta una carta). --sc-fuori: l'altezza dello schermo che non è tavola:
+   barra 66, mano (momento, cassetto e una carta di --cw-mano alta 1,7 più 0,3 di spazio: 84 + 2 --cw-mano), margini
+   del tavolo 24, posto in alto 48, spazi 16. */
+.tel-tavolo .sc { font-size: 1rem; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; column-gap: 6px; --lati: calc(7rem + 12px); }
+.tel-tavolo .sc.n2 { grid-template-columns: minmax(0, 1fr); --lati: 0px; }
+.tel-tavolo .sc-posto.p-alto { grid-column: 1 / -1; flex-direction: row; flex-wrap: nowrap; gap: 4px var(--spazio-2); padding: 0 0 4px; }
+.tel-tavolo .sc-posto.p-sinistra, .tel-tavolo .sc-posto.p-destra { padding: 0; }
+.tel-tavolo .sc-posto.p-sinistra .chi, .tel-tavolo .sc-posto.p-destra .chi { position: relative; flex-direction: column; gap: 4px; }
+.tel-tavolo .sc-posto.p-sinistra .sc-nome, .tel-tavolo .sc-posto.p-destra .sc-nome { white-space: normal; text-align: center; line-height: 1.1; overflow-wrap: break-word; }
+/* ai lati il segno della coppia sta sull'angolo della pedina: accanto al nome lo spezzava a metà («Nonn-a») */
+.tel-tavolo .sc-posto.p-sinistra .squadra, .tel-tavolo .sc-posto.p-destra .squadra { position: absolute; top: 0; left: 0; box-shadow: 0 0 0 2px var(--avorio); }
+/* in quattro il posto in alto è il compagno: i conti della coppia sono già nella barra, qui toglierebbero spazio al nome */
+.tel-tavolo .sc.n4 .sc-posto.p-alto .sc-prese { display: none; }
+.tel-tavolo .sc-posto.p-sinistra .carta.mini, .tel-tavolo .sc-posto.p-destra .carta.mini { --cw: 15px; margin-right: -10px; }
+.tel-tavolo .sc-posto.p-sinistra .sc-dorsi, .tel-tavolo .sc-posto.p-destra .sc-dorsi { padding-right: 10px; }
 .tel-tavolo .sc-dorsi { min-height: 30px; }
+.tel-tavolo .sc-centro.sc-gioco { --fila: 3; --righe: 1; --piede: 48px; --file: var(--righe);
+  --sc-fuori: calc(238px + 2 * min(var(--cw-mano), 15vh));
+  --cw: max(34px, min(96px, calc((100vw - 2 * var(--margine-pagina) - var(--lati) - 2px) / (var(--fila) * 1.12 - .12)),
+    calc((100vh - var(--sc-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
+.tel-tavolo .sc-centro.sc-con-mossa { --piede: 16px; --file: calc(var(--righe) + 1); }
+.tel-tavolo .sc-centro.sc-k4, .tel-tavolo .sc-centro.sc-k5, .tel-tavolo .sc-centro.sc-k6 { --righe: 2; }
+.tel-tavolo .sc-centro.sc-k7, .tel-tavolo .sc-centro.sc-k8, .tel-tavolo .sc-centro.sc-k9 { --righe: 3; }
+.tel-tavolo .sc-centro.sc-k10, .tel-tavolo .sc-centro.sc-k11, .tel-tavolo .sc-centro.sc-k12 { --righe: 3; --fila: 4; }
+.tel-tavolo .sc-centro.sc-k13, .tel-tavolo .sc-centro.sc-k14, .tel-tavolo .sc-centro.sc-k15 { --righe: 3; --fila: 5; }
+.tel-tavolo .sc-mossa { gap: 6px; }
+/* computer e schermi larghi: la larghezza avanza, le carte stanno su una fila fino a 8 (due oltre) e crescono */
+@media (orientation: landscape) {
+  .tel-tavolo .sc-centro.sc-gioco { --righe: 1; --fila: 8; }
+  .tel-tavolo .sc-centro.sc-k9, .tel-tavolo .sc-centro.sc-k10, .tel-tavolo .sc-centro.sc-k11, .tel-tavolo .sc-centro.sc-k12,
+  .tel-tavolo .sc-centro.sc-k13, .tel-tavolo .sc-centro.sc-k14, .tel-tavolo .sc-centro.sc-k15 { --righe: 2; }
+}
+
+/* TV: una fila fino a 5 carte, poi due file (tre da 17 carte) con le carte più piccole; la presa in mostra (pedina sopra
+   la carta giocata) a sinistra della tavola, il mazzo sotto: niente esce dalla cella del centro e copre i posti. In alto
+   e in basso pedina, dorsi e conti su una riga, così il centro ha l'altezza per due file (B7). */
 .tv-tavolo .sc-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
-/* TV: in alto e in basso pedina, dorsi e conti su una riga, così il centro ha l'altezza per 10 carte in tavola (B7) */
 .tv-tavolo .sc-posto.p-alto, .tv-tavolo .sc-posto.p-basso { flex-direction: row; gap: var(--spazio-3); }
-.tv-tavolo .sc-tavola .carta, .tv-tavolo .sc-mossa .carta { --cw: 17vh; }
-.tv-tavolo .sc-tavola.sc-fitte .carta { --cw: 14.5vh; }
 .tv-tavolo .sc-centro .sc-riepilogo { font-size: 1.25em; padding: 2vh 2vw; }
-/* TV: le carte in tavola restano su una fila, sovrapposte da 6 in su, e non escono mai dalla loro cella (B7) */
-.tv-tavolo .sc-tavola { flex-wrap: nowrap; }
-.tv-tavolo .sc-tavola.sc-molte, .tv-tavolo .sc-tavola.sc-fitte { gap: 0; padding-left: calc(var(--cw) * .45); }
-.tv-tavolo .sc-tavola.sc-molte .carta, .tv-tavolo .sc-tavola.sc-fitte .carta { margin-left: calc(var(--cw) * -.45); }
+.tv-tavolo .sc-centro.sc-gioco { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-content: center;
+  gap: var(--spazio-2) 0; --cw: 17vh; --fila: 5; }
+.tv-tavolo .sc-piede { display: contents; }
+.tv-tavolo .sc-mossa { grid-area: 1 / 1 / 3 / 2; align-self: center; flex-direction: column; margin-right: 2.5vw; }
+.tv-tavolo .sc-tavola { grid-area: 1 / 2; max-width: calc(var(--cw) * (var(--fila) * 1.12 - .12) + 2px); }
+.tv-tavolo .sc-mazzo { grid-area: 2 / 2; justify-self: center; }
+.tv-tavolo .sc-centro.sc-k5 { --cw: 14.5vh; }
+.tv-tavolo .sc-centro.sc-k6 { --cw: 13.5vh; --fila: 3; }
+.tv-tavolo .sc-centro.sc-k7, .tv-tavolo .sc-centro.sc-k8 { --cw: 13.5vh; --fila: 4; }
+.tv-tavolo .sc-centro.sc-k9, .tv-tavolo .sc-centro.sc-k10 { --cw: 13.5vh; }
+.tv-tavolo .sc-centro.sc-k11, .tv-tavolo .sc-centro.sc-k12 { --cw: 12vh; --fila: 6; }
+.tv-tavolo .sc-centro.sc-k13, .tv-tavolo .sc-centro.sc-k14 { --cw: 10.5vh; --fila: 7; }
+.tv-tavolo .sc-centro.sc-k15 { --cw: 9vh; --fila: 8; }
