@@ -24,7 +24,7 @@
 .salotto-emblema .emblema.carte-7 { --cw: 1.7rem; }
 .salotto-emblema .emblema-figure { font-size: 1.6rem; }
 .salotto-emblema .figura-mini { width: 2.3rem; height: 2.9rem; }
-.salotto-emblema .emblema-scritta .scritta { display: none; }
+.salotto-emblema .emblema-scritta .scritta, .salotto-emblema .tombola-riga { display: none; }
 .salotto-frase { font: var(--peso-titolo) var(--fs-4)/1.3 var(--font-titoli); }
 
 /* pannelli sul panno */

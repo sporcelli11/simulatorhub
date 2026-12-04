@@ -109,8 +109,9 @@ dialog.dialogo .barra-scelte form { display: contents; }
 .voce[data-act="esci"], .voce[data-act="interrompi"] { color: var(--marca); }
 .voce[data-act="esci"] .ico, .voce[data-act="interrompi"] .ico { color: var(--marca); }
 .voce-aperta .scelta-mazzo { padding: var(--sp-2) var(--sp-3) var(--sp-3); }
-.voce-conferma { border: 0; border-top: var(--bordo-1) solid var(--linea); margin: var(--sp-2) 0; padding: var(--sp-3) var(--sp-3) 0; }
+.voce-conferma { min-width: 0; border: 0; border-top: var(--bordo-1) solid var(--linea); margin: var(--sp-2) 0; padding: var(--sp-3) var(--sp-3) 0; }
 .voce-conferma legend { float: left; width: 100%; padding: 0; margin-bottom: var(--sp-2); font: var(--peso-forte) var(--fs-3) var(--font-testi); }
+.voce-conferma .pillole { clear: both; }
 .voce-conferma .nota { margin: var(--sp-2) 0 0; }
 
 /* ---------- etichetta ---------- */

@@ -56,3 +56,21 @@ File: `test/hub/catalogo.test.mjs` (nuovo), `apps/hub/src/regole.js`, questo dia
   (PL-C le ha già riscritte: «Gettoni a testa», «Gettoni che ognuno mette nei premi»): in `regole.js` un'etichetta
   con parole di denaro diventa quella di PL-C. Dopo l'unione con PL-C la rete di sicurezza non scatta più.
 - Verifiche: `npm test` 432/432 (11 prove nuove).
+
+### 3 · `hub-tavolo.mjs` sui percorsi nuovi (A3, A4, A6, A7, A10)
+
+File: `tools/e2e/hub-tavolo.mjs`, `apps/hub/src/componenti.css`, `apps/hub/src/salotto.css`, questo diario.
+
+- La prova parte dall'inizio = catalogo (primo scaffale «Classici», prima carta Briscola), passa da `#/giochi/natale`
+  e `#/giochi/classici`, scheda, «Gioca con la TV». Nuovi controlli: menu «⋯» del salotto → «Regole di Briscola» con
+  le sezioni In breve, Come si gioca, Punti e fine, Varianti, Fonti (A-6); Carla apre il tavolo a partita iniziata,
+  vede «Partita in corso» con «Regole di Briscola», freccia e «Torna all'inizio», scrive il nome, e quando Anna torna
+  al salotto è seduta in 6 ms senza ricaricare (A-7); Anna, capotavola, lascia il tavolo dalla freccia del salotto
+  con la conferma: è su `#/`, Bruno è capotavola con «Dai il via» in 29 ms e «Torna al tavolo» non propone più il
+  codice lasciato (A-4); `#/gioco/briscola/computer` con «Bravo» → «Inizia» → mano in 136 ms (A-3 per Briscola).
+- Giocare una carta: un tocco, e un secondo solo se la carta resta «scelta» (vale con il doppio tocco di oggi e con
+  il tocco singolo di PL-B). Le carte si cercano con `[data-play]`, non con le classi della mano.
+- Correzioni viste negli screenshot: nel menu «⋯» le pillole di «Conferma la carta» finivano a destra del titolo
+  flottante, fuori dal foglio (ora sotto); nella fascia del salotto la riga di numeri della Tombola usciva dalla
+  fascia (ora solo il numero).
+- Verifiche: `node tools/e2e/hub-tavolo.mjs` verde; `npm test` 432/432; build ok.
