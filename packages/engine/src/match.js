@@ -41,14 +41,19 @@ export function seatsPhrase(game){
   return min === max ? `in ${min}` : `da ${min} a ${max}`;
 }
 
+/** La frase per chi prova a cominciare in troppi o in pochi: «A Scopone si gioca in 4: ora siete 2.» */
+export function seatsMessage(game, n){
+  return `A ${game.name || game.id} si gioca ${seatsPhrase(game)}: ${n === 1 ? 'ora ci sei solo tu' : `ora siete ${n}`}.`;
+}
+
 /** Varianti: valori dati + predefiniti; rifiuta chiavi o valori che il gioco non prevede. */
 export function resolveOptions(game, given = {}){
   const spec = game.options || {};
   const out = {};
   for (const [k, def] of Object.entries(spec)) out[k] = def.default;
   for (const [k, v] of Object.entries(given)){
-    if (!(k in spec)) throw new RuleError(`variante sconosciuta: ${k}`, 'variante');
-    if (spec[k].values && !spec[k].values.some((x) => same(x, v))) throw new RuleError(`valore non previsto per ${k}`, 'variante');
+    if (!(k in spec)) throw new RuleError(`Questa scelta non c’è nel gioco: ${k}.`, 'variante');
+    if (spec[k].values && !spec[k].values.some((x) => same(x, v))) throw new RuleError(`Valore non previsto per «${spec[k].label || k}».`, 'variante');
     out[k] = v;
   }
   return out;
@@ -74,12 +79,12 @@ export function createMatch(game, { seats, options, seed, saved } = {}){
   } else {
     n = seats; sd = seed || newSeed();
     if (!isSeed(sd)) throw new TypeError('seme non valido');
-    if (!seatsAllowed(game, n)) throw new RuleError(`numero di giocatori non previsto: ${n}`, 'giocatori');
+    if (!seatsAllowed(game, n)) throw new RuleError(seatsMessage(game, n), 'giocatori');
     opts = resolveOptions(game, options);
     state = game.setup({ seats: n, options: opts, rng: createRng(sd) });
     log = [];
   }
-  const checkSeat = (seat) => { if (!Number.isInteger(seat) || seat < 0 || seat >= n) throw new RuleError('posto inesistente', 'posto'); };
+  const checkSeat = (seat) => { if (!Number.isInteger(seat) || seat < 0 || seat >= n) throw new RuleError('Questo posto non c’è al tavolo.', 'posto'); };
   return {
     game: game.id, seats: n, options: opts,
     state: () => state,
@@ -89,8 +94,9 @@ export function createMatch(game, { seats, options, seed, saved } = {}){
     /** Applica una mossa solo se è tra quelle valide. Restituisce lo stato della partita dopo la mossa. */
     act(seat, action){
       checkSeat(seat);
-      if (game.status(state).over) throw new RuleError('la partita è finita', 'finita');
-      if (!game.legal(state, seat).some((a) => same(a, action))) throw new RuleError('mossa non valida in questo momento');
+      if (game.status(state).over) throw new RuleError('La partita è finita.', 'finita');
+      const legal = game.legal(state, seat);
+      if (!legal.some((a) => same(a, action))) throw whyNot(game, state, seat, action, legal);
       state = game.apply(state, seat, action);
       log.push([seat, action]);
       return game.status(state);
@@ -99,6 +105,16 @@ export function createMatch(game, { seats, options, seed, saved } = {}){
     /** Tutto ciò che serve per riprendere o rigiocare la partita. Contiene carte coperte: non va mai ai giocatori. */
     snapshot: () => ({ game: game.id, seats: n, options: opts, seed: sd, state, log: log.slice() }),
   };
+}
+
+/**
+ * Perché una mossa non va, in una frase per chi l'ha fatta. Le regole del gioco lo sanno dire meglio del motore: si
+ * chiede ad apply (che non modifica lo stato dato) e si usa il suo RuleError. Se apply non dà un motivo, la frase
+ * generica: «Non è il tuo turno.» quando quel posto non ha mosse, altrimenti «Questa mossa ora non si può fare.».
+ */
+function whyNot(game, state, seat, action, legal){
+  try { game.apply(state, seat, action); } catch (e){ if (e instanceof RuleError) return e; }
+  return legal.length ? new RuleError('Questa mossa ora non si può fare.') : new RuleError('Non è il tuo turno.', 'turno');
 }
 
 /** Rigioca una partita dal seme e dal registro: serve a verificare che il risultato dichiarato sia quello vero. */

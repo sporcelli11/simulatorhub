@@ -207,24 +207,24 @@ export default {
 
   apply(state, seat, action){
     const type = action?.type;
-    if (state.phase === 'over') throw new RuleError('la partita è finita', 'finita');
+    if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     const s = structuredClone(state);
 
     if (type === 'punta'){
-      if (s.phase !== 'puntate') throw new RuleError('non è il momento di puntare', 'turno');
-      if (!s.order.includes(seat)) throw new RuleError('in questa mano non punti', 'turno');
-      if (s.bets[seat] != null) throw new RuleError('hai già puntato');
-      if (!betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).includes(action.amount)) throw new RuleError('puntata non prevista');
+      if (s.phase !== 'puntate') throw new RuleError('Ora non si mettono gettoni.', 'turno');
+      if (!s.order.includes(seat)) throw new RuleError('In questa mano tu non metti gettoni.', 'turno');
+      if (s.bets[seat] != null) throw new RuleError('Hai già messo i tuoi gettoni.');
+      if (!betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).includes(action.amount)) throw new RuleError('Scegli uno dei numeri di gettoni proposti.');
       s.bets[seat] = action.amount;
       if (s.order.every((p) => s.bets[p] != null)){ s.phase = 'giro'; s.turn = s.order[0]; }
       return s;
     }
 
     if (ACTIONS[type]){
-      if ((s.phase !== 'giro' && s.phase !== 'banco') || s.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+      if ((s.phase !== 'giro' && s.phase !== 'banco') || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
       const h = s.hands[seat], banker = s.phase === 'banco';
       if (type === 'carta'){
-        if (!s.stock.length) throw new RuleError('il mazzo è finito: non si può chiedere carta');
+        if (!s.stock.length) throw new RuleError('Il mazzo è finito: non si chiedono altre carte.');
         h.cards.push(s.stock.shift());
         const total = valueOf(s, h.cards);
         if (total < TARGET) return s;                                   // può chiedere ancora
@@ -237,9 +237,9 @@ export default {
     }
 
     if (type === 'avanti' || type === 'chiudi'){
-      if (s.phase !== 'riepilogo') throw new RuleError('la mano non è finita', 'turno');
-      if (type === 'avanti' && seat !== s.banco) throw new RuleError('la mano successiva la dà il banco', 'turno');
-      if (type === 'chiudi' && seat !== s.banco && seat !== 0) throw new RuleError('chiude il banco o il capotavola', 'turno');
+      if (s.phase !== 'riepilogo') throw new RuleError('La mano non è ancora finita.', 'turno');
+      if (type === 'avanti' && seat !== s.banco) throw new RuleError('Le carte della prossima mano le dà il banco.', 'turno');
+      if (type === 'chiudi' && seat !== s.banco && seat !== 0) throw new RuleError('La partita la chiude il banco o chi ha aperto il tavolo.', 'turno');
       if (type === 'chiudi' || lastHand(s)){ s.phase = 'over'; s.turn = null; return s; }
       let b = s.summary.passa ?? s.banco;
       while (s.chips[b] <= 0) b = (b + 1) % s.n;                        // banco senza monete: passa al primo che ne ha
@@ -247,7 +247,7 @@ export default {
       deal(s);
       return s;
     }
-    throw new RuleError('mossa sconosciuta');
+    throw new RuleError('Questa mossa non esiste nel Sette e mezzo.');
   },
 
   /** seat null = tavolo comune (TV): nessuna carta coperta. A fine mano le carte coperte si scoprono per tutti. */

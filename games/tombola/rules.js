@@ -115,8 +115,8 @@ export default {
   },
 
   apply(state, seat, action){
-    if (state.phase !== 'play') throw new RuleError('la partita è finita', 'finita');
-    if (seat !== state.banco || action?.type !== 'estrai') throw new RuleError('estrae solo chi tiene il banco', 'turno');
+    if (state.phase !== 'play') throw new RuleError('La partita è finita.', 'finita');
+    if (seat !== state.banco || action?.type !== 'estrai') throw new RuleError('I numeri li estrae solo chi tiene il banco.', 'turno');
     const s = structuredClone(state);
     const last = s.bag[s.drawnCount++];
     const drawn = new Set(s.bag.slice(0, s.drawnCount));

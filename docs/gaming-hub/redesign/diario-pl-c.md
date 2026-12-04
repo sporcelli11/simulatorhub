@@ -82,6 +82,33 @@ Un solo commit: i due cambi stanno nelle stesse righe di `table.js` e senza `git
 - **Non verificato**: come appaiono i testi nel salotto. Oggi `salotto.js` mostra `label` e `names` in una tendina; il
   foglio a pulsanti con `help`, `advanced` e `when` è il passo A12 di PL-A.
 
+### C5 · I messaggi delle mosse sbagliate in italiano semplice (P0)
+
+- **File**: `games/*/rules.js` (solo i testi dei `RuleError`), `packages/engine/src/match.js`,
+  `services/table/src/table.js` (testi), `test/games/messaggi.test.mjs` (nuovo), questo diario.
+- **Che cosa**:
+  - I circa 90 `RuleError` degli 11 giochi sono frasi con la maiuscola e il punto, rivolte a chi gioca: «Non è il tuo
+    turno.», «Questa carta non è nella tua mano.», «Devi rispondere al seme della prima carta, se ce l’hai.», «Non hai
+    abbastanza gettoni.» (Mercante, erano «monete»), «Ora non si mettono gettoni.» (Sette e mezzo, posta libera usata
+    solo dalle prove: erano «puntare», «puntata»). I codici (`turno`, `seme`, `finita`…) non cambiano.
+  - Il motore dice il perché vero. Prima `act` rispondeva sempre «mossa non valida in questo momento», perché controlla
+    `legal` prima di `apply` e quindi i messaggi delle regole non arrivavano mai al telefono. Ora, se la mossa non è
+    tra quelle valide, chiede il motivo ad `apply` (che per contratto non tocca lo stato dato) e rilancia il suo
+    `RuleError`; se `apply` non dà un motivo: «Non è il tuo turno.» (`turno`) quando quel posto non ha mosse, altrimenti
+    «Questa mossa ora non si può fare.». Lo stato e il registro non cambiano.
+  - `seatsMessage(game, n)` nel motore: la stessa frase di C3 («A Briscola si gioca in 2, 3 o 4: ora siete 5.») ora
+    serve sia al tavolo sia a `createMatch` (prima «numero di giocatori non previsto: 5»). Le varianti sbagliate dicono
+    la domanda della variante: «Valore non previsto per «In tre: quale due si toglie?».».
+  - Errori del tavolo con la maiuscola e il punto; «Non c’è.» (togliere un computer che non c'è) diventa «Questo
+    computer non è al tavolo.».
+- **Prove nuove** (`test/games/messaggi.test.mjs`, 2): (1) legge i sorgenti degli 11 `rules.js`, del motore e del
+  tavolo e controlla ogni testo di `RuleError(` e `fail(`: maiuscola, punto finale, nessuna parola di denaro (stessa
+  espressione di C-3); (2) con il motore: Tressette senza rispondere al seme dà `seme` e la frase delle regole, fuori
+  turno `turno`, carta di un altro, posto che non c'è; Briscola carta di un altro, fuori turno, mossa in forma
+  sbagliata (frase generica), cinque giocatori, valore di variante sbagliato.
+- **Verifiche**: `npm test` 433 su 433 (9,9 s). Nessuna prova esistente controllava i testi (solo i codici).
+- **Non verificato**: come il telefono mostra queste frasi (oggi `main.js` scrive `e.msg` in un avviso): lo vedrà PL-A.
+
 ## Richieste agli altri pacchetti
 
 1. **PL-A (`main.js`, passo A8)**: con PL-C, `ciao` in fase `fine` riesce. Chi arriva a partita finita ha `st.me`

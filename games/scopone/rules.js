@@ -146,7 +146,7 @@ export default {
   },
 
   setup({ seats, options, rng }){
-    if (seats !== 4) throw new RuleError('lo scopone si gioca in quattro', 'giocatori');
+    if (seats !== 4) throw new RuleError('Allo Scopone si gioca in 4.', 'giocatori');
     const s = { n: 4, options, phase: 'play', dealer: 3, turn: 0, dealNo: 0, moveNo: 0,
       hands: [], table: [], won: [], sweeps: [], lastTaker: null, last: null,
       scores: [0, 0], summary: null, winner: null, rng: null };
@@ -158,17 +158,17 @@ export default {
 
   apply(state, seat, action){
     if (state.phase === 'smazzata'){
-      if (action?.type !== 'avanti') throw new RuleError('la smazzata è finita: si danno le carte');
+      if (action?.type !== 'avanti') throw new RuleError('La mano è finita: ora si danno le carte.');
       const s = structuredClone(state);
       s.dealer = (s.dealer + 1) % 4;
       newDeal(s, createRng(ZERO_SEED, s.rng));
       return s;
     }
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
-    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('carta non in mano');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
     const caps = captures(action.card, state.table);
     const take = Array.isArray(action.take) ? action.take : null;
-    if (!take || (caps.length ? !caps.some((c) => sameCards(c, take)) : take.length > 0)) throw new RuleError('presa non valida');
+    if (!take || (caps.length ? !caps.some((c) => sameCards(c, take)) : take.length > 0)) throw new RuleError('Con questa carta non si prende così.');
     const s = structuredClone(state);
     s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
     const lastCard = s.hands.every((h) => h.length === 0);

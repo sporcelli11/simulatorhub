@@ -158,39 +158,39 @@ export default {
 
   apply(state, seat, action){
     const type = action?.type;
-    if (state.phase === 'over') throw new RuleError('la partita è finita', 'finita');
-    if (!Number.isInteger(seat) || seat < 0 || seat >= state.n) throw new RuleError('posto inesistente', 'posto');
+    if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
+    if (!Number.isInteger(seat) || seat < 0 || seat >= state.n) throw new RuleError('Questo posto non c’è al tavolo.', 'posto');
     const s = structuredClone(state);
     const boss = seat === s.mercante;
-    const onlyBoss = () => { if (!boss) throw new RuleError('lo fa solo il mercante', 'turno'); };
+    const onlyBoss = () => { if (!boss) throw new RuleError('Questo lo fa solo il mercante.', 'turno'); };
 
     if (type === 'lotto'){
       onlyBoss();
-      if (s.phase !== 'asta' || s.lot) throw new RuleError('non è il momento di aprire un lotto', 'turno');
-      if (!Number.isInteger(action.n) || action.n < 1 || action.n > Math.min(LOT_MAX, s.auction.length)) throw new RuleError('lotto non previsto');
+      if (s.phase !== 'asta' || s.lot) throw new RuleError('Ora non si mettono carte all’asta.', 'turno');
+      if (!Number.isInteger(action.n) || action.n < 1 || action.n > Math.min(LOT_MAX, s.auction.length)) throw new RuleError('All’asta vanno da una a tre carte alla volta.');
       s.lot = { cards: s.auction.splice(0, action.n), bid: 0, by: null };
       s.last = null;
       return s;
     }
     if (type === 'offri'){
-      if (s.phase !== 'asta' || !s.lot) throw new RuleError('non c’è niente in vendita', 'turno');
-      if (s.lot.by === seat) throw new RuleError('l’offerta più alta è già la tua');
-      if (!Number.isInteger(action.amount) || !RAISES.includes(action.amount - s.lot.bid)) throw new RuleError('offerta non prevista: qualcuno ha già offerto di più');
-      if (action.amount > s.chips[seat]) throw new RuleError('non hai abbastanza monete');
+      if (s.phase !== 'asta' || !s.lot) throw new RuleError('Non c’è niente all’asta.', 'turno');
+      if (s.lot.by === seat) throw new RuleError('L’offerta più alta è già la tua.');
+      if (!Number.isInteger(action.amount) || !RAISES.includes(action.amount - s.lot.bid)) throw new RuleError('Si rilancia di 1, 2 o 5 gettoni sull’offerta più alta.');
+      if (action.amount > s.chips[seat]) throw new RuleError('Non hai abbastanza gettoni.');
       s.lot.bid = action.amount; s.lot.by = seat;
       return s;
     }
     if (type === 'aggiudica' || type === 'ritira'){
       onlyBoss();
-      if (s.phase !== 'asta' || !s.lot) throw new RuleError('non c’è niente in vendita', 'turno');
+      if (s.phase !== 'asta' || !s.lot) throw new RuleError('Non c’è niente all’asta.', 'turno');
       const { cards, bid, by } = s.lot;
       if (type === 'aggiudica'){
-        if (by == null) throw new RuleError('nessuno ha offerto');
+        if (by == null) throw new RuleError('Nessuno ha fatto un’offerta.');
         s.chips[by] -= bid; s.pot += bid;
         s.hands[by].push(...cards);
         s.last = { type: 'venduta', cards, seat: by, price: bid };
       } else {
-        if (by != null) throw new RuleError('c’è un’offerta: la carta si aggiudica');
+        if (by != null) throw new RuleError('C’è un’offerta: la carta va a chi ha offerto di più.');
         s.unsold.push(...cards);
         s.last = { type: 'invenduta', cards };
       }
@@ -199,7 +199,7 @@ export default {
     }
     if (type === 'estrai'){
       onlyBoss();
-      if (s.phase !== 'estrazione') throw new RuleError('non è il momento di estrarre', 'turno');
+      if (s.phase !== 'estrazione') throw new RuleError('Ora non si estraggono carte.', 'turno');
       const card = s.deckB[s.drawn++];
       const owner = ownerOf(s, card);
       if (owner >= 0){
@@ -213,7 +213,7 @@ export default {
     }
     if (type === 'scopri'){
       onlyBoss();
-      if (s.phase !== 'premi') throw new RuleError('non è il momento di scoprire i premi', 'turno');
+      if (s.phase !== 'premi') throw new RuleError('I premi si scoprono alla fine.', 'turno');
       const index = s.revealed++;
       const card = s.prizeCards[index];
       const owner = ownerOf(s, card);
@@ -229,12 +229,12 @@ export default {
       return s;
     }
     if (type === 'vendi' || type === 'togli' || type === 'compra'){
-      if (!trading(s)) throw new RuleError('le carte si comprano e si vendono dopo l’asta', 'turno');
+      if (!trading(s)) throw new RuleError('Le carte si comprano e si vendono dopo l’asta.', 'turno');
       const offer = s.offers.find((o) => o.card === action.card);
       if (type === 'compra'){
-        if (!offer) throw new RuleError('questa carta non è più in vendita');
-        if (offer.seat === seat) throw new RuleError('è una tua carta');
-        if (offer.price > s.chips[seat]) throw new RuleError('non hai abbastanza monete');
+        if (!offer) throw new RuleError('Questa carta non è più in vendita.');
+        if (offer.seat === seat) throw new RuleError('Questa carta è già tua.');
+        if (offer.price > s.chips[seat]) throw new RuleError('Non hai abbastanza gettoni.');
         s.chips[seat] -= offer.price; s.chips[offer.seat] += offer.price;
         s.hands[offer.seat] = s.hands[offer.seat].filter((c) => c !== offer.card);
         s.hands[seat].push(offer.card);
@@ -242,18 +242,18 @@ export default {
         s.last = { type: 'comprata', card: offer.card, from: offer.seat, seat, price: offer.price };
         return s;
       }
-      if (!s.hands[seat].includes(action.card)) throw new RuleError('non è una tua carta');
+      if (!s.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è tua.');
       if (type === 'togli'){
-        if (!offer) throw new RuleError('questa carta non è in vendita');
+        if (!offer) throw new RuleError('Questa carta non è in vendita.');
         s.offers = s.offers.filter((o) => o !== offer);
         return s;
       }
-      if (offer) throw new RuleError('questa carta è già in vendita');
-      if (!PRICES.includes(action.price)) throw new RuleError('prezzo non previsto');
+      if (offer) throw new RuleError('Questa carta è già in vendita.');
+      if (!PRICES.includes(action.price)) throw new RuleError('Scegli uno dei prezzi proposti.');
       s.offers.push({ seat, card: action.card, price: action.price });
       return s;
     }
-    throw new RuleError('mossa sconosciuta');
+    throw new RuleError('Questa mossa non esiste nel Mercante in rete.');
   },
 
   /**

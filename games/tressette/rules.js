@@ -233,26 +233,26 @@ export default {
 
   apply(state, seat, action){
     if (state.phase === 'smazzata'){
-      if (action?.type !== 'avanti') throw new RuleError('la smazzata è finita: si danno le carte');
+      if (action?.type !== 'avanti') throw new RuleError('La mano è finita: ora si danno le carte.');
       const s = structuredClone(state);
       s.dealer = (s.dealer + 1) % s.n;
       newDeal(s, createRng(ZERO_SEED, s.rng));
       return s;
     }
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     if (action?.type === 'accusa'){
-      if (state.options.accuse !== ACCUSE.facoltative) throw new RuleError('in questa partita le accuse non si dichiarano a mano');
+      if (state.options.accuse !== ACCUSE.facoltative) throw new RuleError('In questa partita le accuse non si dichiarano a mano.');
       const c = eligible(state, seat).find((x) => x.id === action.combo);
-      if (!c) throw new RuleError('accusa non valida adesso');
+      if (!c) throw new RuleError('Questa accusa ora non si può fare.');
       const s = structuredClone(state);
       declare(s, seat, c);
       return s;
     }
-    if (action?.type !== 'gioca') throw new RuleError('mossa sconosciuta');
+    if (action?.type !== 'gioca') throw new RuleError('Questa mossa non esiste nel Tressette.');
     const hand = state.hands[seat];
-    if (!hand.includes(action.card)) throw new RuleError('carta non in mano');
-    if (!playable(hand, state.trick).includes(action.card)) throw new RuleError('devi rispondere al seme', 'seme');
-    if (action.segnale !== undefined && (state.trick.length || !signalsFor(state, hand, action.card).includes(action.segnale))) throw new RuleError('segnale non ammesso');
+    if (!hand.includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
+    if (!playable(hand, state.trick).includes(action.card)) throw new RuleError('Devi rispondere al seme della prima carta, se ce l’hai.', 'seme');
+    if (action.segnale !== undefined && (state.trick.length || !signalsFor(state, hand, action.card).includes(action.segnale))) throw new RuleError('Questo segnale ora non si può fare.');
     const s = structuredClone(state);
     if (s.options.accuse === ACCUSE.obbligatorie) for (const c of eligible(s, seat)) declare(s, seat, c);
     s.acc[seat] = { open: false, need: null, done: [] };     // giocata la carta, la finestra delle accuse si chiude

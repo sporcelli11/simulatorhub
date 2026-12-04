@@ -101,12 +101,12 @@ export default {
   },
 
   apply(state, seat, action){
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
-    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('carta non in mano');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
     const take = Array.isArray(action.take) ? action.take : null;
     const ruba = action.ruba ?? null;
     const ok = take && movesFor(state, seat).some((m) => m.card === action.card && m.ruba === ruba && sameCards(m.take, take));
-    if (!ok) throw new RuleError('presa non valida');
+    if (!ok) throw new RuleError('Con questa carta non si prende così.');
     const s = structuredClone(state);
     s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
     let stolen = 0, stolenTop = null;

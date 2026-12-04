@@ -432,9 +432,9 @@ export default {
   legal,
 
   apply(state, seat, action){
-    if (state.phase === 'over') throw new RuleError('la partita è finita', 'finita');
+    if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     if (!legal(state, seat).some((a) => same(a, action))){
-      throw new RuleError(state.turn !== seat && state.phase !== 'riepilogo' ? 'non è il tuo turno' : 'mossa non valida', state.turn !== seat ? 'turno' : 'mossa-non-valida');
+      throw new RuleError(state.turn !== seat && state.phase !== 'riepilogo' ? 'Non è il tuo turno.' : 'Questa mossa ora non si può fare.', state.turn !== seat ? 'turno' : 'mossa-non-valida');
     }
     const s = structuredClone(state);
     const hand = s.hands[seat];
@@ -515,7 +515,7 @@ export default {
         s.turn = nextAlive(s, seat); s.phase = 'pesca';
         return s;
       }
-      default: throw new RuleError('mossa sconosciuta');
+      default: throw new RuleError('Questa mossa non esiste nella Scala 40.');
     }
   },
 

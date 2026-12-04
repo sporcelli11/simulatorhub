@@ -513,17 +513,17 @@ export default {
 
   apply(state, seat, action){
     if (state.phase === 'smazzata'){
-      if (action?.type !== 'avanti') throw new RuleError('la mano è finita: si danno le carte');
+      if (action?.type !== 'avanti') throw new RuleError('La mano è finita: ora si danno le carte.');
       const s = structuredClone(state);
       s.dealer = (s.dealer + 1) % s.n;
       newDeal(s, createRng(ZERO_SEED, s.rng));
       return s;
     }
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     const type = action?.type;
     if (!state.drawn){
       if (type === 'pesca'){
-        if (state.stock.length <= 2) throw new RuleError('il tallone è finito');
+        if (state.stock.length <= 2) throw new RuleError('Il tallone è finito.');
         const s = structuredClone(state);
         const c = s.stock.shift();
         s.hands[seat] = sortCards([...s.hands[seat], c]);
@@ -533,7 +533,7 @@ export default {
         return s;
       }
       if (type === 'raccogli'){
-        if (!state.pile.length) throw new RuleError('il monte degli scarti è vuoto');
+        if (!state.pile.length) throw new RuleError('Non ci sono scarti da raccogliere.');
         const s = structuredClone(state);
         const taken = s.pile;
         s.hands[seat] = sortCards([...s.hands[seat], ...taken]);
@@ -542,16 +542,16 @@ export default {
         s.moveNo++; s.last = { seat, type: 'raccogli', cards: taken.slice(), n: s.moveNo };
         return s;
       }
-      throw new RuleError('prima si pesca o si raccoglie il monte degli scarti');
+      throw new RuleError('Prima peschi una carta o raccogli gli scarti.');
     }
     const hand = state.hands[seat], team = teamOf(state, seat);
     if (type === 'cala'){
       const cards = action.cards;
-      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('carte non in mano');
+      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Queste carte non sono tutte nella tua mano.');
       const info = meldInfo(cards);
-      if (!info) throw new RuleError('queste carte non formano un gioco valido');
-      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('c’è già un gruppo di questo valore: attacca a quello');
-      if (!afterOk(state, seat, cards, null)) throw new RuleError('poi non potresti chiudere il turno: tieni almeno una carta da scartare');
+      if (!info) throw new RuleError('Queste carte non fanno un gioco: almeno tre carte in scala dello stesso seme o dello stesso valore, con una matta al massimo.');
+      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('Avete già un gruppo di questo valore: attacca le carte a quello.');
+      if (!afterOk(state, seat, cards, null)) throw new RuleError('Così non ti resta una carta da scartare per finire il turno.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], cards);
       const d = describe(info.kind, cards);
@@ -564,12 +564,12 @@ export default {
     }
     if (type === 'attacca'){
       const meld = state.melds.find((m) => m.id === action.meld);
-      if (!meld || meld.team !== team) throw new RuleError('si attacca solo ai giochi propri');
+      if (!meld || meld.team !== team) throw new RuleError('Puoi attaccare solo ai giochi tuoi (in quattro, anche a quelli del compagno).');
       const cards = action.cards;
-      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('carte non in mano');
+      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Queste carte non sono tutte nella tua mano.');
       const d = describe(meld.kind, [...meld.cards, ...cards]);
-      if (!d || (meld.kind === 'gruppo' && d.info.rank !== meld.rank) || (meld.kind === 'scala' && d.info.suit !== meld.suit)) throw new RuleError('queste carte non si attaccano a quel gioco');
-      if (!afterOk(state, seat, cards, meld)) throw new RuleError('poi non potresti chiudere il turno: tieni almeno una carta da scartare');
+      if (!d || (meld.kind === 'gruppo' && d.info.rank !== meld.rank) || (meld.kind === 'scala' && d.info.suit !== meld.suit)) throw new RuleError('Queste carte non si attaccano a quel gioco.');
+      if (!afterOk(state, seat, cards, meld)) throw new RuleError('Così non ti resta una carta da scartare per finire il turno.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], cards);
       const m = s.melds.find((x) => x.id === meld.id);
@@ -580,9 +580,9 @@ export default {
     }
     if (type === 'scarta'){
       const card = action.card;
-      if (typeof card !== 'string' || !hand.includes(card)) throw new RuleError('carta non in mano');
-      if (card === state.blocked) throw new RuleError('non si scarta la carta appena raccolta dal monte di una carta');
-      if (!discardOk(state, seat, card)) throw new RuleError(pozzettoTaken(state, team) ? 'per chiudere servono un burraco e uno scarto che non sia una matta' : 'scarto non valido');
+      if (typeof card !== 'string' || !hand.includes(card)) throw new RuleError('Questa carta non è nella tua mano.');
+      if (card === state.blocked) throw new RuleError('Non puoi scartare la carta che hai appena raccolto dagli scarti.');
+      if (!discardOk(state, seat, card)) throw new RuleError(pozzettoTaken(state, team) ? 'Per chiudere servono un burraco e uno scarto che non sia una matta.' : 'Questo scarto ora non si può fare.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], [card]);
       s.pile.push(card);
@@ -604,7 +604,7 @@ export default {
       else endTurn(s, seat);
       return s;
     }
-    throw new RuleError('mossa sconosciuta');
+    throw new RuleError('Questa mossa non esiste nel Burraco.');
   },
 
   /** seat null = tavolo comune (TV): nessuna carta in mano. Mai il tallone, i pozzetti, le mani altrui o il generatore. */

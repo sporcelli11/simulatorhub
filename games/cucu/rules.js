@@ -151,21 +151,21 @@ export default {
 
   apply(state, seat, action){
     const type = action?.type;
-    if (state.phase === 'over') throw new RuleError('la partita è finita', 'finita');
+    if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     const s = structuredClone(state);
     if (type === 'avanti'){
-      if (s.phase !== 'scoperta') throw new RuleError('la mano non è finita', 'turno');
+      if (s.phase !== 'scoperta') throw new RuleError('La mano non è ancora finita.', 'turno');
       if (s.final){ s.phase = 'over'; s.turn = null; return s; }
       s.dealer = nextAlive(s, s.dealer); s.hand++;
       deal(s);
       return s;
     }
-    if (s.phase !== 'giro' || s.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+    if (s.phase !== 'giro' || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     if (type === 'tengo'){
       s.acts[seat] = 'tiene';
       s.last = { n: ++s.moveNo, seat, type: 'tiene' };
     } else if (type === 'scambio'){
-      if (seat === s.dealer) throw new RuleError('il mazziere non ha nessuno dopo di sé: può cambiare con il mazzo');
+      if (seat === s.dealer) throw new RuleError('Dopo il mazziere non c’è nessuno: puoi cambiare la carta con il mazzo.');
       const to = s.order[s.order.indexOf(seat) + 1];
       if (isKing(s.cards[to])){
         s.shown[to] = true; s.acts[seat] = 'bloccato';
@@ -176,8 +176,8 @@ export default {
         s.last = { n: ++s.moveNo, seat, type: 'scambia', to };
       }
     } else if (type === 'mazzo'){
-      if (seat !== s.dealer) throw new RuleError('con il mazzo cambia solo il mazziere');
-      if (!s.stock.length) throw new RuleError('il mazzo è finito');
+      if (seat !== s.dealer) throw new RuleError('Con il mazzo cambia solo il mazziere.');
+      if (!s.stock.length) throw new RuleError('Il mazzo è finito.');
       const card = s.stock.shift();
       if (isKing(card)){
         s.cut = card; s.acts[seat] = 'mazzo-re';
@@ -186,7 +186,7 @@ export default {
         s.cards[seat] = card; s.acts[seat] = 'mazzo';
         s.last = { n: ++s.moveNo, seat, type: 'mazzo' };
       }
-    } else throw new RuleError('mossa sconosciuta');
+    } else throw new RuleError('Questa mossa non esiste nel Cucù.');
     next(s, seat);
     return s;
   },

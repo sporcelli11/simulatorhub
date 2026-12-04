@@ -6,7 +6,7 @@
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
 //   via · mossa { action } · ancora · salotto · esci
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
-import { createMatch, resolveOptions, seatsAllowed, seatsPhrase, RuleError } from '../../../packages/engine/src/match.js';
+import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100 });
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';          // senza I e O, facili da confondere sulla TV
@@ -69,11 +69,11 @@ function afterMove(t, m, games, now){
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto). */
 export async function handle(table, att, msg, { games, now = Date.now() } = {}){
-  if (!msg || typeof msg !== 'object') return fail('messaggio', 'messaggio non valido');
+  if (!msg || typeof msg !== 'object') return fail('messaggio', 'Messaggio non valido.');
   table.touchedAt = now;
   if (msg.t === 'ciao'){
-    if (att.role !== 'p') return fail('ruolo', 'solo i giocatori si presentano');
-    if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'chiave non valida');
+    if (att.role !== 'p') return fail('ruolo', 'Si presentano solo i giocatori.');
+    if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'Chiave non valida.');
     const keyHash = await hashKey(msg.key);
     let me = table.members.find((m) => m.keyHash === keyHash);
     const name = cleanName(msg.name);
@@ -119,7 +119,7 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const before = table.members.length;
       table.members = table.members.filter((m) => !(m.bot && m.id === msg.id));
-      return before === table.members.length ? fail('bot', 'Non c’è.') : done();
+      return before === table.members.length ? fail('bot', 'Questo computer non è al tavolo.') : done();
     }
     case 'via':
     case 'ancora': {
@@ -128,7 +128,7 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       const g = games[table.game];
       if (!g) return fail('gioco', 'Scegli prima un gioco.');
       const n = table.members.length;
-      if (!seatsAllowed(g.rules, n)) return fail('giocatori', `A ${g.rules.name || table.game} si gioca ${seatsPhrase(g.rules)}: ${n === 1 ? 'ora ci sei solo tu' : `ora siete ${n}`}.`);
+      if (!seatsAllowed(g.rules, n)) return fail('giocatori', seatsMessage(g.rules, n));
       // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo. Si siedono tutti i
       // presenti, anche chi è arrivato a partita finita.
       const order = table.members.map((m) => m.id);
@@ -159,7 +159,7 @@ export async function handle(table, att, msg, { games, now = Date.now() } = {}){
       att.id = null;
       return done();
     }
-    default: return fail('messaggio', 'messaggio sconosciuto');
+    default: return fail('messaggio', 'Messaggio sconosciuto.');
   }
 }
 
