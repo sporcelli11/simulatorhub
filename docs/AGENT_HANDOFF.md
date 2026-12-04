@@ -4,29 +4,165 @@ File di ripresa per ogni agente. **Dal 03/12/2026 il progetto è un Gaming Hub d
 (richiesta dell'utente: «abbandonare il concept attuale e riposizionarlo completamente»). Le sezioni 1-9 qui sotto
 descrivono il vecchio concept sportivo e restano come storia; lo stato vero è in questa sezione e nel diario.
 
-## 0. Stato del Gaming Hub (aggiornare a ogni passo)
+## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
-- **Pubblicato**: la pagina principale del sito è l'hub «Tavolata» (`apps/hub`). I giochi di movimento restano
-  raggiungibili in `/screen/` come archivio. Sito: https://simulatorhub.s-porcelli.workers.dev
-- **Si gioca** (11 giochi, 04/12): Giochi di Natale: Tombola, Sette e mezzo (posta fissa di 1 moneta virtuale), Cucù,
-  Mercante in rete. Classici: Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40, Burraco. Tutti con il computer
-  tranne Tombola e Mercante. Menu: «Inizia a giocare» → mondo → gioco → «Come giocate?».
-- **Come**: un telefono (o tablet o computer) apre il tavolo e lo **trasmette sulla TV** (Chromecast con la
-  Presentation API; altrimenti AirPlay / Duplica schermo, e allora quello schermo diventa il tavolo senza carte). Gli
-  altri entrano con codice di 5 lettere o QR. Stato della partita sul server (Durable Object `Table`); viste private
-  per telefono, TV senza mani. Decisione G6 in `docs/DECISIONI.md`.
-- **Verificato**: L0 (`npm test`, 417 prove), L1 (`npm run e2e:hub`: briscola completa TV + 2 telefoni, tombola,
-  computer, rientro, trasmissione con Presentation API finta; `npm run e2e:giochi`: tutti i giochi accesi dal menu
-  alla partita con TV, telefoni e computer). Sul sito vero: briscola intera contro il computer nel browser (04/12).
-  **Non verificato**: telefoni e TV veri, Chromecast vero, iPhone, più di due persone vere, rete di casa.
-- **Documenti**: `docs/gaming-hub/` 01 audit · 02 catalogo · 03 strategia · 04 percorsi · 05 identità · 06 architettura
-  · 07 roadmap · `ricerca/` (carte italiane, internazionali e tavolo, feste, proprietà intellettuale, fattibilità).
-- **Decisioni che aspettano l'utente**: `docs/gaming-hub/03-strategia.md` §8 (nome, giochi con puntata, giochi
-  d'autore, «senza Internet», destino dei giochi di movimento).
-- **Prossimo passo**: prova in casa (L2) con Chromecast e telefoni veri, soprattutto mani lunghe (Burraco, Scala 40);
-  illustrazioni delle 40 figure del Mercante in rete (ora emoji); computer più forti dove serve.
-- **Archivio sportivo**: `apps/screen`, `apps/controller`, `packages/platform|net|protocol`, `archivio/sport-incompiuti`.
-  Non si cancella senza conferma dell'utente; non si sviluppa.
+Ultimo aggiornamento: **04/12/2026 sera**, passaggio di consegne chiesto dall'utente prima del limite d'uso della
+sessione. Chi riprende: leggere tutta questa sezione, poi `CLAUDE.md`, `docs/DECISIONI.md` (G5-G12) e
+`docs/gaming-hub/redesign/10-gesti-sulle-carte.md` e `11-tavolo-leggibile.md`. Il diario (§10) ha la storia passo per
+passo fino al passo 10; i passi successivi sono riassunti qui e nei diari dei pacchetti
+(`docs/gaming-hub/redesign/diario-pl-a.md`, `diario-pl-b.md`, `diario-pl-c.md`; per la piattaforma
+`docs/piattaforma/diario-pl-d.md` sul ramo `infra/fondamenta`).
+
+### 0.1 Che cosa è il prodotto e dove si vede
+
+- **Tavolata**: giochi di carte e da tavolo tradizionali italiani sul web. Il **telefono è la mano privata**, la **TV
+  (o il computer) è il tavolo**. Tre modi: con la TV, ognuno dal suo telefono, da solo contro il computer. Senza
+  account e senza installare niente. 11 giochi: Classici (Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40,
+  Burraco) sempre prima dei giochi di Natale (Tombola, Sette e mezzo, Cucù, Mercante in rete).
+- **Sito**: https://simulatorhub.s-porcelli.workers.dev — il ramo `claude/vibrant-cerf-nvguw5` **pubblica da solo a
+  ogni push** (Cloudflare Workers + Durable Object `Table`): mai push con prove rosse.
+- **Architettura**: pagine Vite (`apps/hub`), motori dei giochi in `games/<id>/rules.js` (contratto in
+  `packages/engine/src/match.js`), stato della partita solo sul server (`services/signal/src/worker.js`, Durable
+  Object; in locale `dev-server.js`), viste private per telefono e TV. L'interfaccia non applica regole: chiede
+  `st.legal` e disegna. Dettagli in `docs/gaming-hub/06-architettura.md`.
+
+### 0.2 Che cosa è pubblicato con questo passaggio (MVP da far provare all'utente)
+
+Il ramo locale `redesign/base` (redesign delle fasi P1-P3 e gesti G1-G3 parziale) è stato unito in
+`claude/vibrant-cerf-nvguw5` e pubblicato: è l'**MVP** chiesto dall'utente («fammi provare prima un mvp») **prima**
+della piattaforma online.
+
+- **Pelle «Sul tavolo»** (G9, `docs/gaming-hub/redesign/09-pelle-sul-tavolo.md`): panno verde, carte disegnate da zero
+  (`apps/hub/src/carte-napoletane.js`, `carte-francesi.js`, `cards.css`), token in `apps/hub/src/tokens.css`, icone,
+  massimo 12 parole per schermata in partita, movimento in `apps/hub/src/motion.js` (FLIP, durate dai token CSS).
+- **Percorso** (G8, `08-storie-e-percorso.md`): Inizio «Come giocate?» (TV, Telefoni, Da solo) → catalogo → tavolo;
+  il tavolo è la serata; in partita nessun pulsante TV; «Cambia gioco» dalla fine.
+- **Gesti sulle carte** (G11, doc 10): trascinare o toccare la carta e il punto d'arrivo, niente pulsanti di testo per
+  le mosse. Livello comune `apps/hub/src/gesti.js` + `gesti.css` + chiavi comuni `apps/hub/src/arrivi.js`; contratto
+  dei giochi `ui.bersagli(st, carte)`, `ui.lascia(st, carte, chiave, sel)`, facoltativo `ui.alzate(sel)`; elementi
+  `data-drop="<chiave>"`, sorgenti `data-trascina="<chiave>"`. **Fatto in 8 giochi**: Briscola, Tressette, Rubamazzo,
+  Scopa, Scopone, Sette e mezzo, Cucù, Mercante in rete. **Burraco e Scala 40 restano al solo tocco con i vecchi
+  pulsanti** nel sito (il lavoro è sui rami locali, §0.4). Tombola: si tocca il numero.
+- **Misure minime delle carte** (B-8): mai sotto 56 px dove si tocca.
+
+### 0.3 Verifiche fatte (04/12/2026, sulla base `5ad9f69` e sull'unione)
+
+- `npm test`: 607 prove, 606 verdi, 0 rosse, 1 da fare (todo dichiarato).
+- Browser (Chromium, `tools/e2e/`, build rifatta prima): `hub-tavolo` verde (112 s), `hub-trasmissione` verde,
+  `hub-tocchi` verde, `hub-gesti` verde, `hub-giochi` verde (11 giochi), `hub-partita` **840 controlli verdi, 0 rossi**.
+- `hub-gesti-giochi` (partita intera solo trascinando e solo toccando per gioco): Briscola, Tressette, Rubamazzo verdi;
+  la prima corsa si è interrotta durante la Scopa perché il browser si è chiuso (nessun controllo fallito, «Target page,
+  context or browser has been closed»); seconda corsa su Scopa, Scopone, Sette e mezzo, Cucù, Mercante: ESITO_GESTI.
+- **Non verificato**: telefoni veri (Android), **iPhone e Safari (DA VERIFICARE SU IPHONE**: trascinamento,
+  scorrimento della pagina, clic sintetico), vibrazione, soglia del lancio con dita vere, TV vere, Chromecast vero,
+  telecomando, più di due persone vere, rete di casa.
+
+### 0.4 Lavoro che NON è nel sito: rami locali salvati come bundle
+
+I rami di lavoro erano solo locali (G7: niente push fino all'unione provata, e il push è permesso solo su
+`claude/vibrant-cerf-nvguw5`). Per non perderli sono salvati come **bundle git** in `docs/handoff/rami-locali/`.
+Ripristino (da una copia aggiornata di `claude/vibrant-cerf-nvguw5`):
+
+```sh
+git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infra/fondamenta
+git fetch docs/handoff/rami-locali/redesign-pl-a.bundle redesign/pl-a:redesign/pl-a
+git fetch docs/handoff/rami-locali/redesign-pl-b.bundle redesign/pl-b:redesign/pl-b
+```
+
+| Ramo | Ultimo commit | Che cosa c'è | Stato |
+|---|---|---|---|
+| `redesign/pl-a` | `f8d833e` (WIP) | base `5ad9f69` già unita (`d60a3a9`); **Scala 40 con i gesti** (`7e0fd11`): mazzo e pozzo `data-trascina`, bersagli `mano`, `nuovo`, `m:<id>`, `j:<id>`, `pozzo`; Scala 40 nelle due prove dei gesti (`pianoScala40`, 2/4/6 giocatori). In `gesti.js`: (a) `touchmove` non passivo solo durante il trascinamento (un tocco dopo un lancio si perdeva 4 volte su 4 in `hub-gesti`, ora 0); (b) `ritaglia(r, ritagli)` + `ritagliDi`/`visibile`: bersagli invisibili spenti durante il trascinamento; (c) mano disegnata anche dalle sorgenti `[data-trascina]`, copie in volo con classe `gesti-copia` | `npm test` 609 verdi 0 rosse 1 todo; `hub-gesti` verde; `hub-gesti-giochi scala-40` a 412 px verde. **Mancano**: Scala 40 a 360 px (`LARGO=360`), `hub-tavolo`, `hub-trasmissione`, `hub-tocchi`, `hub-giochi`, `hub-partita`, `hub-gesti-giochi` su tutti i giochi, schermate prima/dopo, voce in `diario-pl-a.md` |
+| `redesign/pl-b` | `96203ec` (WIP) | `c7571a9` dito fermo 150 ms nella prova (già nella base); `f75390c` Scopa e Scopone «caso 2» (a 360 px il tavolo cresce e scorre invece di stringere le carte sotto 56 px); `f96a601` `hub-partita` accetta le mani lunghe che scorrono di lato (Burraco, Scala 40); `96203ec` **Burraco con i gesti** (`games/burraco/ui.js`: `bersagli`, `lascia`, `alzate`, casella `nuovo`, `vincoloBreve`; `style.css`; prove) | `npm test` 608 (607 verdi, 1 todo); gesti Burraco a 412 px verdi due volte nei due modi; **rosso a 360 px 4 volte su 5**: a solo tocco la casella `nuovo` non si accende; trascinando, una carta toccata non si alza mentre un'altra resta alzata (il clic arriva su una carta di cuori, nessun nuovo disegno). Causa non trovata: sospetti l'instradamento del tocco (`gesti.tocco` o `tap` in `apps/hub/src/main.js`) con una carta alzata rimasta dallo stato prima (`keep`). Log: `DEBUG=1 LARGO=360 node tools/e2e/hub-gesti-giochi.mjs burraco --solo trascina` |
+| `infra/fondamenta` | `5365f5e` | **Piattaforma online** (G10, lavoro di PL-D): PostgreSQL su Neon via Hyperdrive (senza cache), Better Auth 1.7.26 (password da 15 caratteri, codice via email, Google, Apple), account facoltativi dai 14 anni, ospiti senza righe nel database, hash di sessione per posto, id partita casuale a 128 bit, registro delle cancellazioni con HMAC (`CANCELLAZIONI_CHIAVE`, 35 giorni), backup cifrati age in un flusso, interruttore `TAVOLI_GIURISDIZIONE` (eu solo in staging), CSP. Documenti in `docs/piattaforma/` (README, 01-09, ricerca, diario) | Prove del ramo verdi in locale al 5365f5e (vedi `docs/piattaforma/diario-pl-d.md`). **Aspetta il via dell'utente**: si unisce solo dopo la prova dell'MVP (G10). È indietro di ~65 commit rispetto alla base: l'unione avrà conflitti (soprattutto `wrangler.jsonc`, `package.json`, `services/signal/`). Ancora da scrivere: una riga in `docs/piattaforma/02-scelte.md` §2 sull'accoppiamento con `internalAdapter` di Better Auth e sul messaggio «Email already in use» |
+
+`redesign/pl-c` è già tutto nella base. I worktree `/home/user/wt-*` esistevano solo nel container di questa sessione.
+
+### 0.5 Prossimi passi, in ordine
+
+1. **Far provare l'MVP all'utente**: mandargli il link del sito e una pagina privata (artifact) «Che cosa provare»:
+   i tre percorsi (TV, Telefoni, Da solo), i gesti (trascinare e toccare, lancio verso l'alto), che cosa manca (account,
+   Burraco e Scala 40 ancora con i pulsanti, iPhone non verificato). Nella stessa pagina una **scelta visiva**: la carta
+   del modo all'Inizio parte con un tocco (com'è ora, coerente con G11) oppure si seleziona e poi «Gioca»; schermate
+   vere dello stato di oggi (`tools/e2e/out/hub-01-inizio.png`) e un disegno marcato come tale per l'altra opzione.
+   Le risposte dell'utente vanno in `docs/DECISIONI.md`.
+2. **Scala 40 (ramo `redesign/pl-a`)**: rifare la build, `LARGO=360 node tools/e2e/hub-gesti-giochi.mjs scala-40`, poi
+   tutte le prove dell'elenco §0.3; ripristinare `tools/e2e/out`; diario; unire in una base e pubblicare solo con tutto
+   verde. Le correzioni (a)(b)(c) di `gesti.js` servono a tutti i giochi.
+3. **Burraco (ramo `redesign/pl-b`)**: trovare il rosso a 360 px (vedi tabella), correggere `tap`/`keep` in
+   `games/burraco/ui.js` o l'instradamento in `gesti.js`/`main.js`, rifare 360 e 412 nei due modi, `hub-partita`
+   completo e tutti i giochi; poi unire `pl-a` e `pl-b` (stesse chiavi di `arrivi.js`: `MANO`, `MAZZO`, `POZZO`,
+   `NUOVO`, `suGioco`, `sulJolly`, `variante`, `leggiChiave`, `inScelta`).
+4. **Tavolo leggibile (G12)**: mostrare all'utente in una pagina privata il disegno
+   `docs/gaming-hub/redesign/11-tavolo/prototipo.html` accanto alle schermate di oggi; dopo il suo parere, componente
+   comune `apps/hub/src/tavolo.js` + `tavolo.css` e migrazione T0-T9 di doc 11 §9 (prima un gioco finto e la prova di
+   geometria, poi Scopa, Scopone, Rubamazzo, Briscola, Tressette, Burraco, Scala 40, gli altri). Rischi scritti in doc
+   11: selettori di `motion.js` (`.t-mazzo`, `.turno`, `.prende`, `data-card` unici, mano in `.tel-mano`), chiavi
+   `data-drop` di `gesti.js`, selettori delle prove e2e (tenere i vecchi nomi come alias), classe nuova per le facce
+   piccole (`.mini` è forzata a 22 px).
+5. **Piattaforma**: solo al via dell'utente. Allora unire `infra/fondamenta`, presentare i passi dell'utente
+   (`docs/piattaforma/09-passi-dell-utente.md`: testi legali, contatto, DPA, registro dei trattamenti, controllo dei
+   Workers Logs, chiavi), accendere prima lo staging.
+6. **Fase 5**: varianti dei giochi (Briscola al meglio di 3 come base, G7; Scopa re bello e napola; Rubamazzo somma;
+   Burraco pozzetto non preso; livelli del computer nel Burraco).
+
+### 0.6 Problemi noti e aperti
+
+- **Telefono 360×640** (misure di PL-E, doc 11 §3): sei tavoli escono dallo schermo (Briscola, Tressette, Sette e
+  mezzo, Mercante, Burraco, Scopa a 4); con il minimo di 56 px (B-8) le carte della Scopa a 4 coprono il posto di Carla
+  e nel Rubamazzo quello di Bruno. Si risolve con il tavolo a zone di G12; `f75390c` (ramo `pl-b`) lo attenua per Scopa
+  e Scopone.
+- **Mercante a 360×640**: durante l'estrazione con 4 carte sul banco si vede solo una striscia di 45 px della propria
+  mano; i conteggi di Bruno e Carla sono tagliati sul telefono.
+- **Clic perso dopo un trascinamento veloce** (Mercante): nella base la prova tiene il dito fermo 150 ms; la correzione
+  vera (`touchmove` non passivo) è nel ramo `pl-a`. Non provato su telefono vero.
+- **`hub-gesti-giochi`** dura 10-15 minuti e una volta il browser si è chiuso da solo: se succede, rilanciare i giochi
+  mancanti per nome (`node tools/e2e/hub-gesti-giochi.mjs scopa scopone …`).
+- Il controllo dei tipi non è un gate: usare prove e build.
+
+### 0.7 Regole di lavoro da rispettare (oltre a `CLAUDE.md`)
+
+- Push **solo** su `claude/vibrant-cerf-nvguw5` (pubblica). Mai `--force`, mai riscrivere la storia, mai `git stash`
+  senza argomenti (lo stack è condiviso tra worktree). Mai `npm ci` dentro un `node_modules` condiviso tra worktree.
+- **Rifare sempre la build** (`npx vite build`) prima delle prove e2e (usano `dist/`); dopo le prove ripristinare le
+  schermate: `git checkout -- tools/e2e/out && git clean -fdq tools/e2e/out` (non si salvano a ogni corsa).
+- Commit in italiano, descrittivi; nessun identificativo di modello nei commit; righe finali di attribuzione come da
+  istruzioni della sessione.
+- **Il repository è pubblico**: niente schermate dei concorrenti, niente segreti (i file `.env.example` e
+  `.dev.vars.example` del ramo `infra/fondamenta` hanno solo password finte di sviluppo locale).
+- **Decisioni dell'utente sempre in forma visiva** in una pagina privata (artifact), con schermate vere.
+- Testi: mai «soldi», «scommessa», «vincita» (si dice «gettoni»). CSS sicuro per le TV (Chromium 94-108): vietati
+  nesting, `:has`, `color-mix`, `@container`, `cqw`, `@layer`, proprietà `translate`/`scale`/`rotate` separate, `lh`,
+  `text-wrap`, `zoom`, `light-dark()`; `100dvh` solo come ripiego. Ai bersagli dei gesti si animano solo `transform` e
+  `opacity`.
+- Il simulatore di tennis (`sporcellifitp/fitp-simulator`) non si tocca.
+
+### 0.8 Comandi
+
+```sh
+npm ci                       # dipendenze (Node 22)
+npm test                     # prove node:test (~607)
+npm run build                # pagine in dist/
+npm run dev                  # sito in locale su http://127.0.0.1:8787
+npx vite build && node tools/e2e/hub-tavolo.mjs        # e così hub-trasmissione, hub-tocchi, hub-gesti, hub-giochi
+node tools/e2e/hub-partita.mjs                          # tutte le lettere, ~3 minuti
+node tools/e2e/hub-gesti-giochi.mjs [giochi…]           # LARGO=360, FERMO_DITO=ms, DEBUG=1, --solo tocca|trascina
+```
+
+Playwright: `/opt/node-tools/node_modules/playwright` (Chromium già installato). Variabili d'ambiente: nessuna per il
+sito di oggi. Sul ramo `infra/fondamenta` (solo nomi, i valori non vanno mai nel repository): `ACCESSI`, `ACCOUNTS`,
+`ALLOWED_ORIGINS`, `APP_ENV`, `AUTH_SECRET`, `AUTH_URL`, `APPLE_APP_BUNDLE_ID`, `APPLE_CLIENT_ID`,
+`APPLE_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `EMAIL_FROM`, `EMAIL_PROVIDER`, `HIBP`, `TURNSTILE`,
+`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `CANCELLAZIONI_CHIAVE`, `DATABASE_URL`, `MIGRATION_DATABASE_URL`,
+`TEST_DATABASE_URL`, `BACKUP_DATABASE_URL`, `BACKUP_CARTELLA`, `BACKUP_DESTINAZIONE`, `BACKUP_CHIAVE_PUBBLICA`,
+`BACKUP_CHIAVE_PRIVATA`, `RIPRISTINO_DATABASE_URL`, `RIPRISTINO_REGISTRO_URL`, `RIPRISTINO_SENZA_REGISTRO`, `PG_BIN`,
+`CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`, `TAVOLI_GIURISDIZIONE`; binding `HYPERDRIVE`. Dettagli in
+`docs/piattaforma/06-ambienti-e-rilascio.md` (sul ramo).
+
+### 0.9 Archivio
+
+Il vecchio concept sportivo (`apps/screen`, `apps/controller`, `packages/platform|net|protocol`,
+`archivio/sport-incompiuti`) resta raggiungibile in `/screen/`; non si sviluppa e non si cancella senza l'utente. Le
+sezioni 1-9 qui sotto lo descrivono e restano come storia.
 
 ## 1. Obiettivo
 
@@ -290,3 +426,8 @@ fuori dal repository (il repository è pubblico).
   testa di base, Briscola al meglio di 3 di base (Fase 5, dopo l'unione), rami separati con pubblicazione all'unione.
   Nuova regola in `CLAUDE.md`: le decisioni dell'utente si mostrano sempre in forma visiva.
 
+- Passo 11 (04/12/2026 sera, passaggio di consegne): unite nella base le fasi P1-P3 della pelle «Sul tavolo» (G9), il
+  livello dei gesti G1 e i gesti G2 (Briscola, Tressette, Rubamazzo, Scopa, Scopone) e G3 (Sette e mezzo, Cucù,
+  Mercante) con le misure minime B-8 (`5ad9f69`); aggiunte la specifica 11 e il disegno del tavolo leggibile (G12);
+  base unita in `claude/vibrant-cerf-nvguw5` e pubblicata come MVP; rami locali `infra/fondamenta`, `redesign/pl-a`,
+  `redesign/pl-b` salvati come bundle in `docs/handoff/rami-locali/`. Stato, prove e prossimi passi in §0.

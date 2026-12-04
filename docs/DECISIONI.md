@@ -180,4 +180,8 @@ dei competitors.»
   vere; infine l'applicazione gioco per gioco, con prove di geometria.
 - Le zone del tavolo coincidono con i punti d'arrivo dei gesti (doc 10).
 - Le immagini dei concorrenti restano fuori dal repository (è pubblico); niente disegni copiati.
-- Specifica: `docs/gaming-hub/redesign/11-tavolo-leggibile.md` (in preparazione).
+- Specifica: `docs/gaming-hub/redesign/11-tavolo-leggibile.md` (studio e specifica finiti il 04/12; disegno statico in
+  `docs/gaming-hub/redesign/11-tavolo/prototipo.html`). **Non ancora mostrata all'utente**: prima di toccare il codice
+  si pubblica il disegno in una pagina privata accanto alle schermate di oggi e si aspetta il suo parere (in
+  particolare i posti laterali spostati negli angoli in alto sul telefono e il mio posto in basso a destra: scelta
+  nostra, non presa da un concorrente). Poi T0-T9 di §9.
