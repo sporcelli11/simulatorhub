@@ -57,6 +57,45 @@ test('server di sviluppo: TV e due telefoni giocano una briscola intera; ognuno 
   } finally { await srv.close(); }
 });
 
+test('server di sviluppo: le carte le ridà il capotavola; se chiude il telefono, il primo collegato', async () => {
+  const srv = await startDevServer({ port: 0 });
+  try {
+    const { code } = await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json();
+    const wsUrl = `${srv.url.replace('http', 'ws')}/api/tavoli/${code}/ws?role=p`;
+    const a = client(wsUrl, srv.url); await a.open();
+    const b = client(wsUrl, srv.url); await b.open();
+    a.send({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) });
+    await a.until((m) => m.me?.name === 'Anna');
+    b.send({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) });
+    await a.until((m) => m.table?.members.length === 2);
+    a.send({ t: 'gioco', game: 'scopa' }); a.send({ t: 'via' });
+    await b.until((m) => m.table?.phase === 'partita' && m.view);
+    let guard = 0;
+    for (;;){
+      const sa = a.got.findLast((m) => m.t === 'stato'), sb = b.got.findLast((m) => m.t === 'stato');
+      if (sa.view.phase === 'smazzata' && sb.view.phase === 'smazzata') break;
+      const [who, s] = sa.legal.length ? [a, sa] : [b, sb];
+      if (!s.legal.length || s.view.phase === 'smazzata'){ await new Promise((ok) => setTimeout(ok, 5)); assert.ok(++guard < 2000); continue; }
+      const n = who.got.length;
+      who.send({ t: 'mossa', action: s.legal[0] });
+      await who.until(() => who.got.length > n);
+      assert.ok(++guard < 2000);
+    }
+    assert.deepEqual(a.got.findLast((m) => m.t === 'stato').legal, [{ type: 'avanti' }], 'Anna, capotavola collegata, ridà le carte');
+    assert.deepEqual(b.got.findLast((m) => m.t === 'stato').legal, [], 'Bruno no');
+    b.send({ t: 'mossa', action: { type: 'avanti' } });
+    assert.equal((await b.until((m) => m.t === 'errore')).msg, 'Le carte le dà Anna.');
+    const n = b.got.length;
+    a.ws.close();                                              // Anna chiude il telefono
+    const now = await b.until((m, i) => m.t === 'stato' && b.got.indexOf(m) >= n);
+    assert.deepEqual(now.legal, [{ type: 'avanti' }], 'ora le carte le dà Bruno, il primo collegato');
+    assert.equal(now.table.members.find((m) => m.name === 'Anna').capo, true, 'prima dei 60 s il capotavola resta Anna');
+    b.send({ t: 'mossa', action: { type: 'avanti' } });
+    await b.until((m) => m.t === 'stato' && m.view?.phase === 'play');
+    b.ws.terminate();
+  } finally { await srv.close(); }
+});
+
 class FakeWS {
   constructor(){ this.sent = []; this.closed = null; this.att = null; }
   send(t){ if (this.closed) throw new Error('chiuso'); this.sent.push(t.startsWith('{') ? JSON.parse(t) : t); }
@@ -109,6 +148,37 @@ test('Durable Object Table: creazione, vista privata, stato salvato, il computer
     await obj.webSocketMessage(phone, 'x'.repeat(5000));
     assert.equal(phone.closed.code, 4000);
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
+});
+
+test('Durable Object Table: il capotavola che chiude il telefono passa il ruolo dopo 60 s, con l’allarme', async () => {
+  const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response, realNow = Date.now;
+  globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
+  globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
+  let clock = 1_000_000; Date.now = () => clock;
+  try {
+    const ctx = fakeCtx();
+    let obj = new Table(ctx, {});
+    await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' });
+    const [anna, bruno] = ctx.sockets;
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) }));
+    await obj.webSocketMessage(bruno, JSON.stringify({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) }));
+    assert.equal(bruno.last().me.capo, false);
+    const idle = ctx.store.get('table').touchedAt + 6 * 3600 * 1000;
+    assert.equal(ctx.store.get('__alarm'), idle, 'nessuna attesa: solo la chiusura del tavolo abbandonato');
+    clock += 1000;
+    await obj.webSocketClose(anna);
+    assert.equal(ctx.store.get('__alarm'), clock + 60000, 'l’allarme è puntato sulla scadenza del capotavola');
+    obj = new Table(ctx, {});                                  // anche dopo l'ibernazione
+    clock += 30000;
+    await obj.alarm();
+    assert.equal(bruno.last().me?.capo, false, 'dopo 30 s il capotavola è ancora Anna');
+    clock += 30000;
+    await obj.alarm();
+    assert.equal(bruno.last().me.capo, true, 'dopo 60 s il capotavola è Bruno');
+    assert.equal(ctx.store.get('__alarm'), idle, 'poi di nuovo solo la chiusura del tavolo abbandonato');
+  } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; Date.now = realNow; }
 });
 
 test('Worker: /api/tavoli crea un tavolo solo dalle pagine del sito', async () => {

@@ -114,13 +114,24 @@ function next(s, seat){
 
 export default {
   id: 'cucu',
+  name: 'Cucù',
   players: { min: 3, max: 20 },
   options: {
-    vite: { default: 3, values: [3, 5], label: 'Vite a testa (segnalini senza alcun valore)' },
-    mazziereRe: { default: false, values: [false, true], label: 'Se il mazziere ha un re, la mano si chiude subito' },
-    assoDenari: { default: false, values: [false, true], label: 'L’asso di denari fa perdere due vite' },
-    dieciDenari: { default: false, values: [false, true], label: 'Chi ha il re di denari guadagna una vita (se ne ha perse)' },
-    ultimaParita: { default: OPT.rigioca, values: [OPT.rigioca, OPT.insieme], label: 'Se tutti i rimasti perdono l’ultima vita insieme' },
+    vite: { default: 3, values: [3, 5], advanced: false,
+      label: 'Vite a testa', names: { 3: '3 vite', 5: '5 vite' },
+      help: 'Con 5 vite la partita dura di più. Le vite sono segnalini senza valore.' },
+    mazziereRe: { default: false, values: [false, true], advanced: true,
+      label: 'Se il mazziere ha un re', names: { false: 'Si gioca lo stesso', true: 'La mano finisce subito' },
+      help: 'Con «La mano finisce subito» il mazziere mostra il re e nessuno scambia la carta.' },
+    assoDenari: { default: false, values: [false, true], advanced: true,
+      label: 'Asso di denari', names: { false: 'Come le altre carte', true: 'Fa perdere due vite' },
+      help: 'Chi resta con l’asso di denari perde due vite invece di una.' },
+    dieciDenari: { default: false, values: [false, true], advanced: true,
+      label: 'Re di denari', names: { false: 'Come le altre carte', true: 'Fa riprendere una vita' },
+      help: 'Chi finisce la mano con il re di denari riprende una vita, se ne ha perse.' },
+    ultimaParita: { default: OPT.rigioca, values: [OPT.rigioca, OPT.insieme], advanced: true,
+      label: 'Se tutti perdono l’ultima vita insieme', names: { [OPT.rigioca]: 'Si rigioca la mano', [OPT.insieme]: 'Vincono insieme' },
+      help: 'Capita alla fine, quando restano in pochi.' },
   },
 
   setup({ seats, options, rng }){
@@ -140,21 +151,21 @@ export default {
 
   apply(state, seat, action){
     const type = action?.type;
-    if (state.phase === 'over') throw new RuleError('la partita è finita', 'finita');
+    if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     const s = structuredClone(state);
     if (type === 'avanti'){
-      if (s.phase !== 'scoperta') throw new RuleError('la mano non è finita', 'turno');
+      if (s.phase !== 'scoperta') throw new RuleError('La mano non è ancora finita.', 'turno');
       if (s.final){ s.phase = 'over'; s.turn = null; return s; }
       s.dealer = nextAlive(s, s.dealer); s.hand++;
       deal(s);
       return s;
     }
-    if (s.phase !== 'giro' || s.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
+    if (s.phase !== 'giro' || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     if (type === 'tengo'){
       s.acts[seat] = 'tiene';
       s.last = { n: ++s.moveNo, seat, type: 'tiene' };
     } else if (type === 'scambio'){
-      if (seat === s.dealer) throw new RuleError('il mazziere non ha nessuno dopo di sé: può cambiare con il mazzo');
+      if (seat === s.dealer) throw new RuleError('Dopo il mazziere non c’è nessuno: puoi cambiare la carta con il mazzo.');
       const to = s.order[s.order.indexOf(seat) + 1];
       if (isKing(s.cards[to])){
         s.shown[to] = true; s.acts[seat] = 'bloccato';
@@ -165,8 +176,8 @@ export default {
         s.last = { n: ++s.moveNo, seat, type: 'scambia', to };
       }
     } else if (type === 'mazzo'){
-      if (seat !== s.dealer) throw new RuleError('con il mazzo cambia solo il mazziere');
-      if (!s.stock.length) throw new RuleError('il mazzo è finito');
+      if (seat !== s.dealer) throw new RuleError('Con il mazzo cambia solo il mazziere.');
+      if (!s.stock.length) throw new RuleError('Il mazzo è finito.');
       const card = s.stock.shift();
       if (isKing(card)){
         s.cut = card; s.acts[seat] = 'mazzo-re';
@@ -175,7 +186,7 @@ export default {
         s.cards[seat] = card; s.acts[seat] = 'mazzo';
         s.last = { n: ++s.moveNo, seat, type: 'mazzo' };
       }
-    } else throw new RuleError('mossa sconosciuta');
+    } else throw new RuleError('Questa mossa non esiste nel Cucù.');
     next(s, seat);
     return s;
   },

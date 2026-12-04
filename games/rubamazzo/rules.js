@@ -14,8 +14,13 @@
 //   (Ticino, pagat), finché il mazzo finisce (36 carte: in 2, 3 o 4 il conto torna sempre). Senso antiorario: i posti
 //   sono numerati in ordine di gioco, comincia chi segue il mazziere.
 // - Si gioca una carta. Prende una carta di PARI VALORE dalla tavola (fante 8, cavallo 9, re 10): «esclusivamente una
-//   carta dello stesso valore» (Wikipedia; così il Ticino). NON si prende per somma: nessuna delle fonti rilette lo
-//   prevede; la variante «a somme» citata nella scheda 24 non ha una fonte: non realizzata.
+//   carta dello stesso valore» (Wikipedia; così il Ticino e pagat). Qui NON si prende per somma. La presa per somma
+//   però ha delle fonti, lette per docs/gaming-hub/redesign/02-benchmark-regole.md §3.7: Rubamazzo Più, «versione
+//   classica», prende anche per somma come nella scopa, con la carta uguale obbligatoria
+//   (https://www.rubamazzopiu.it/regole-del-gioco-rubamazzetto, verificato in 02); l'app OutOfTheBit fa scegliere
+//   tra «sommando le carte» e «solo associando il valore» (dalla scheda dello store). Diventerà la variante `somma`,
+//   spenta di base (la carta uguale ha la precedenza, si ruba solo con la carta uguale), dopo l'unione del redesign
+//   (docs/gaming-hub/redesign/00-direzione-creativa.md §7).
 // - Con più carte uguali in tavola se ne prende una a scelta (Wikipedia); pagat le fa prendere tutte: variante
 //   `prendeTutte`.
 // - Le prese formano un mazzetto davanti a chi prende, con la carta giocata scoperta in cima (pagat; Wikipedia e
@@ -33,7 +38,7 @@
 // - Vince chi ha più carte (tutte le fonti). In parità tra i primi le fonti non dicono nulla: è patta tra loro.
 // NON REALIZZATE: «asso piglia tutto» (Wikipedia: l'asso prende la tavola o il mazzetto del giocatore seguente; la
 //   fonte stessa segnala il problema dell'ultima mano e non dice che cosa prende l'asso se in tavola c'è un asso);
-//   presa per somma (senza fonte).
+//   presa per somma (per ora: le fonti ci sono, vedi sopra; la variante arriva dopo l'unione del redesign).
 import { deck40, rankOf } from '../../packages/engine/src/cards.js';
 import { shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
@@ -78,9 +83,12 @@ function finish(s){
 
 export default {
   id: 'rubamazzo',
+  name: 'Rubamazzo',
   players: { min: 2, max: 4 },
   options: {
-    prendeTutte: { default: false, values: [false, true], label: 'Con più carte uguali in tavola si prendono tutte' },
+    prendeTutte: { default: false, values: [false, true], advanced: true,
+      label: 'Più carte uguali in tavola?', names: { false: 'Se ne prende una', true: 'Si prendono tutte' },
+      help: 'Se in tavola ci sono due 5 e giochi un 5: ne prendi uno solo, oppure tutti e due.' },
   },
 
   setup({ seats, options, rng }){
@@ -98,12 +106,12 @@ export default {
   },
 
   apply(state, seat, action){
-    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('non è il tuo turno', 'turno');
-    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('carta non in mano');
+    if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
     const take = Array.isArray(action.take) ? action.take : null;
     const ruba = action.ruba ?? null;
     const ok = take && movesFor(state, seat).some((m) => m.card === action.card && m.ruba === ruba && sameCards(m.take, take));
-    if (!ok) throw new RuleError('presa non valida');
+    if (!ok) throw new RuleError('Con questa carta non si prende così.');
     const s = structuredClone(state);
     s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
     let stolen = 0, stolenTop = null;
