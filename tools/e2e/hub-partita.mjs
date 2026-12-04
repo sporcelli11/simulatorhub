@@ -819,7 +819,9 @@ async function provaMolti(){
       for (const [nome, opts] of [['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }], ['tel', { viewport: { width: 390, height: 844 } }]]){
         const p = await apri(T, opts);
         const m = await p.evaluate(pageAudit);
-        const pb = problemi(m, { schermo: opts.tv ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false });
+        // come in V: la soglia dei 24 px vale per la TV a 1920; sul computer a 1366 (tv-pc) il rem è 21 px e valgono le
+        // soglie del telefono
+        const pb = problemi(m, { schermo: nome === 'tv' ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false });
         check('V12', `sette e mezzo in ${n}, ${nome}: contrasti e misure dei testi`, !pb.length, pb.slice(0, 4).join(' · '));
         check('V12', `sette e mezzo in ${n}, ${nome}: niente trabocco orizzontale`, m.scrollW <= m.vw, `${m.scrollW} su ${m.vw}`);
         // sul telefono i posti scorrono (03 §4: fascia di posti che scorre); sulla TV niente si taglia
