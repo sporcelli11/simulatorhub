@@ -111,16 +111,20 @@ test('un gioco senza bersagli e lascia resta al solo tocco', () => {
 test('ritorno in mano 260 ms (10 §2)', () => { assert.equal(RITORNO, 260); });
 
 test('motion.js: la carta lasciata dal dito parte da dove l\'ha lasciata (partenza), finché non la si toglie', () => {
-  // snapshot su una radice finta, con i token di durata del CSS finti: niente carte, solo la partenza imposta
-  const g = globalThis, prima = { matchMedia: g.matchMedia, getComputedStyle: g.getComputedStyle, document: g.document };
+  // snapshot su una radice finta: niente carte, solo la partenza imposta. Le durate vengono dai token CSS (P3):
+  // qui getComputedStyle finto dà 280ms a ogni token, come con il movimento acceso.
+  const g = globalThis;
+  const prima = { matchMedia: g.matchMedia, getComputedStyle: g.getComputedStyle, document: g.document };
   g.matchMedia = () => ({ matches: false });
-  g.getComputedStyle = () => ({ getPropertyValue: () => '320ms' });
+  g.getComputedStyle = () => ({ getPropertyValue: () => '280ms' });
   g.document = { documentElement: {} };
   try {
     const radice = { querySelectorAll: () => [], querySelector: () => null };
-    const r = { left: 10, top: 20, width: 60, height: 100 }, copia = { copia: true };
-    partenza('D7', r, copia);
-    assert.deepEqual(snapshot(radice).get('D7'), { r, el: copia, mano: false });   // se sparisce, va via dalla copia
+    const r = { left: 10, top: 20, width: 60, height: 100 };
+    partenza('D7', r);
+    const o = snapshot(radice).get('D7');
+    assert.deepEqual(o.r, r);
+    assert.equal(o.mano, true, 'una carta che non era sul tavolo parte come carta della mano');
     partenza('D7', null);
     assert.equal(snapshot(radice).has('D7'), false);
     // con meno movimento non si anima niente: nessuna partenza
@@ -128,5 +132,5 @@ test('motion.js: la carta lasciata dal dito parte da dove l\'ha lasciata (parten
     partenza('D7', r);
     assert.equal(snapshot(radice).size, 0);
     partenza('D7', null);
-  } finally { Object.assign(g, prima); if (!prima.document) delete g.document; if (!prima.getComputedStyle) delete g.getComputedStyle; if (!prima.matchMedia) delete g.matchMedia; }
+  } finally { Object.assign(g, prima); }
 });

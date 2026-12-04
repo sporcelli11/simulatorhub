@@ -84,14 +84,13 @@ const MAZZO = '.mazzo-tavolo, .bt-mazzo, .sc-mazzo, .rm-mazzo, .s4-mazzo';
 const centro = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 const rettangolo = (root, sel) => { const r = root.querySelector(sel)?.getBoundingClientRect(); return r && r.width ? r : null; };
 
+
 // Partenze imposte (10 §2, gesti.js): la carta lasciata dal dito su un punto d'arrivo vola al suo posto partendo da
-// dove l'ha lasciata il dito, non dal posto che aveva in mano; se sparisce (presa) va da chi prende partendo da lì
-// (el: la copia in volo, da clonare). Valgono per ogni snapshot finché gesti.js non le toglie (quando la carta ha
-// lasciato la mano, o quando torna in mano).
+// dove l'ha lasciata il dito, non dal posto che aveva in mano. Valgono per ogni snapshot finché chi le ha messe non le
+// toglie (gesti.js le toglie quando la carta ha lasciato la mano, o quando torna in mano).
 const partenze = new Map();
 /** La carta k parte da r ({ left, top, width, height }, coordinate dello schermo); r null toglie la partenza. */
-export function partenza(k, r, el = null){ if (r) partenze.set(k, { r, el }); else partenze.delete(k); }
-
+export function partenza(k, r){ if (r) partenze.set(k, r); else partenze.delete(k); }
 /** Dove stanno adesso le carte (per identità), chi doveva giocare, chi prende e che cosa dice il momento. */
 export function snapshot(root){
   const at = new Map();
@@ -100,11 +99,12 @@ export function snapshot(root){
     const k = el.getAttribute('data-card');
     if (!at.has(k)){ const r = el.getBoundingClientRect(); if (r.width) at.set(k, { r, el, mano: !!el.closest('.tel-mano') }); }
   }
-  for (const [k, p] of partenze) at.set(k, { r: p.r, el: p.el || at.get(k)?.el || null, mano: false });
   at.turno = rettangolo(root, '.turno');     // M1: la carta nuova dell'altro parte dal suo posto
   at.prende = rettangolo(root, '.prende');   // M2: le carte prese vanno da chi prende
   const m = root.querySelector('.momento');
   at.momento = m ? { testo: m.textContent.trim(), tocca: m.classList.contains('tocca') } : null;
+  // partenza imposta dal dito (gesti.js): cambia solo da dove parte, la carta resta quella di prima (el, mano)
+  for (const [k, r] of partenze){ const o = at.get(k); at.set(k, { r, el: o?.el, mano: o ? o.mano : true }); }
   return at;
 }
 
