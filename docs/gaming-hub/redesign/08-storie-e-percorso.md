@@ -22,8 +22,9 @@ B7).
    partita si sceglie «Un'altra partita» o «Cambia gioco»: non si ricollega la TV e non si reinvita nessuno.
 3. **In partita niente pulsante TV.** La TV compare solo se si scollega (una striscia «La TV si è scollegata ·
    Ricollega», per il capotavola). Il server lo sa con il nuovo campo `table.tv` (commit `d9b436f`).
-4. **Ogni cosa si dice una volta sola.** Dodici ridondanze trovate nelle schermate di oggi, ognuna con la correzione
-   (§6).
+4. **Ogni cosa si dice una volta sola.** Tredici ridondanze trovate nelle schermate di oggi, ognuna con la correzione
+   (§6). La più grande: con la TV o con i telefoni, dal catalogo si va **dritti al tavolo**; la scheda del gioco non
+   sta più in mezzo, perché il tavolo e la TV in attesa mostrano già il gioco, i 3 passi e le regole.
 5. **Movimento minimo e utile.** Dieci momenti animati, tutti brevi, solo `transform` e `opacity`, nessuna animazione
    infinita, niente coriandoli (§7).
 
@@ -68,7 +69,7 @@ rilasci: **R1** = unione del redesign (adesso), **R2** = Fase 5 e dopo. I codici
 | Arrivare | Scegliere come | Scegliere il gioco | Preparare il tavolo | Entrare (ospite) | Imparare | Giocare | Finire e rigiocare | Uscire e tornare |
 |---|---|---|---|---|---|---|---|---|
 | **R1** S1 L'Inizio dice che cosa si può fare | **R1** S4 Tre modi, prima del gioco | **R1** S7 Catalogo del modo | **R1** S10 Collega la TV, una volta | **R1** S15 Entra con codice, link o QR | **R1** S18 Tre passi nella scheda | **R1** S20 Barra senza TV | **R1** S26 Un'altra partita | **R1** S29 Lascia il tavolo, onesto |
-| **R1** S2 Hai un codice? | **R1** S5 Che cosa serve, prima | **R1** S8 Scheda con un'azione sola | **R1** S11 Invita | **R1** S16 Nome una volta sola | **R1** S19 Regole senza perdere il posto | **R1** S21 TV scollegata: solo allora | **R1** S27 Cambia gioco, stesso tavolo | **R1** S30 Interrompi (capotavola) |
+| **R1** S2 Hai un codice? | **R1** S5 Che cosa serve, prima | **R1** S8 Dal catalogo al tavolo, senza scheda in mezzo | **R1** S11 Invita | **R1** S16 Nome una volta sola | **R1** S19 Regole senza perdere il posto | **R1** S21 TV scollegata: solo allora | **R1** S27 Cambia gioco, stesso tavolo | **R1** S30 Interrompi (capotavola) |
 | **R1** S3 Torna al tavolo | **R1** S6 Da solo: subito | **R1** S9 Da solo: scegli e inizia nella scheda | **R1** S12 Chi c'è e chi manca | **R1** S17 Arrivato a partita iniziata | | **R1** S22 Un tocco, carte ferme | **R1** S28 Il risultato giusto sullo schermo giusto | |
 | | | | **R1** S13 Regole in una riga | | | **R1** S23 A chi tocca, una volta | | |
 | | | | **R1** S14 Il secondo gioco salta la preparazione | | | **R1** S24 Le mosse si vedono | | |
@@ -126,17 +127,22 @@ Come capotavola, voglio vedere solo i giochi che funzionano nel modo scelto.
 - Contro il computer: solo i 9 giochi con il computer (non Tombola e Mercante in rete).
 - Le schede «In arrivo» restano in fondo, senza azione.
 
-**S8 · Scheda con un'azione sola** (R1, A2)
-Come capotavola, voglio una pagina del gioco che mi porti al tavolo con un tocco.
-- `#/gioco/<id>`: testata, frase, dati, 3 passi, «Regole complete».
-- **Niente «Come giocate?»**: un solo pulsante principale secondo il modo, sopra la piega. «Apri il tavolo» per la TV e
-  per i telefoni; il riquadro di S9 per il computer.
-- Se si arriva alla scheda senza modo (link diretto), il pulsante è «Gioca» e apre un foglio con i tre modi: è l'unico
-  caso in cui il modo si sceglie dopo il gioco.
+**S8 · Dal catalogo al tavolo, senza scheda in mezzo** (R1, A2)
+Come capotavola, voglio arrivare al tavolo con un tocco sul gioco.
+- In modo TV e telefoni il tocco su un gioco del catalogo **apre subito il tavolo** con quel gioco. Il tavolo e la TV
+  in attesa (A13) mostrano già il gioco, i 3 passi e «Regole di {Gioco}». La scheda direbbe le stesse cose (R13).
+- Tornare indietro dal tavolo vuoto (solo il capotavola, partita mai iniziata) lo chiude senza chiedere conferma e
+  riporta al catalogo.
+- La scheda `#/gioco/<id>` resta per chi legge senza giocare (`#/giochi`, dal piede) e per i link diretti:
+  - testata, frase, dati, 3 passi, «Regole complete»;
+  - **niente «Come giocate?»**;
+  - un solo pulsante principale, che segue `tavolata.modo`;
+  - senza modo il pulsante è «Gioca» e apre un foglio con i tre modi: è l'unico caso in cui il modo si sceglie dopo
+    il gioco.
 
 **S9 · Da solo: scegli e inizia nella scheda** (R1, A2)
 Come Sara, voglio scegliere avversari e livello senza una pagina in più.
-- In modo computer la scheda mostra in alto il riquadro di oggi di `#/gioco/<id>/computer`: posti, livello (Facile,
+- In modo computer il tocco sul gioco apre la scheda, che mostra in alto il riquadro di oggi di `#/gioco/<id>/computer`: posti, livello (Facile,
   Normale, Bravo), «Regole: classiche · Cambia», «Inizia».
 - Il nome si chiede solo se manca. Se c'è, la scheda dice «Giochi come Sara · Cambia».
 - La rotta `#/gioco/<id>/computer` resta per i link e mostra la stessa cosa.
@@ -282,6 +288,7 @@ Come Anna, voglio passare dalla Briscola alla Scopa senza perdere nessuno.
 | R10 | Fine, modo TV | Classifica completa sulla TV e sul telefono | TV: classifica; telefono: il tuo risultato in una riga e le azioni (S28) |
 | R11 | Partita in corso (ospite) | Freccia indietro e «Torna all'inizio» | Uno solo: «Torna all'inizio» |
 | R12 | Partita | «0 carte prese · 0 scope» e «0 punti» sotto ogni nome fin dalla prima mano | Contatori solo quando valgono più di 0, i punti una volta (B8 e B9) |
+| R13 | Scheda → tavolo | La scheda mostra gioco, dati e 3 passi; il tavolo e la TV in attesa li ripetono subito dopo | Con la TV e con i telefoni dal catalogo si va dritti al tavolo (S8); la scheda resta per leggere |
 
 ---
 
@@ -346,13 +353,13 @@ Conto dei tocchi dall'Inizio alla prima carta giocabile, senza contare il nome (
 
 Fine partita: «Un'altra partita» (1 tocco) · «Cambia gioco» → gioco → «Inizia» (3 tocchi).
 
-**P2 · Con la TV (capotavola)** — prima partita 4 tocchi più la TV (oggi: uguale); dalla seconda 3 (oggi: 6)
+**P2 · Con la TV (capotavola)** — prima partita 3 tocchi più la TV (oggi in PL-A: 3 più la TV); dalla seconda 3 (oggi: 4)
 1. Inizio → «Con la TV».
-2. Catalogo → «Briscola».
-3. Scheda → «Apri il tavolo».
-4. Tavolo: «Collega la TV». La TV mostra codice e QR. Arrivano gli altri.
-5. «Dai il via».
-6. Fine partita: «Cambia gioco» → «Scopa» → «Dai il via». TV e persone restano.
+2. Catalogo → «Briscola»: si apre il tavolo.
+3. Tavolo: «Collega la TV». La TV mostra codice, QR e i 3 passi. Arrivano gli altri.
+4. «Dai il via».
+5. Fine partita: «Cambia gioco» → «Scopa» → «Dai il via». TV e persone restano. Oggi: «Cambia gioco» porta al
+   salotto, dove si apre il pannello «Cambia gioco», si sceglie e si dà il via.
 
 **P2b · Ospite** — 1 gesto (QR o link) o 5 lettere + «Entra»
 1. `#/t/CODICE` → nome (solo la prima volta).
@@ -370,7 +377,8 @@ Fine partita: «Un'altra partita» (1 tocco) · «Cambia gioco» → gioco → �
 ```
 #/                       Inizio: «Torna al tavolo» (se c'è) · Come giocate? (3) · Hai un codice? · piede
 ├─ #/modo/tv · #/modo/telefoni · #/modo/computer     catalogo del modo (Classici, poi Natale)
-├─ #/gioco/<id>          scheda: un'azione secondo tavolata.modo (S8, S9); senza modo: «Gioca» → foglio dei modi
+├─ (modo TV o telefoni) tocco sul gioco → #/t/CODICE, il tavolo si apre subito (S8)
+├─ #/gioco/<id>          scheda: in modo computer con il riquadro (S9); per leggere e per i link; senza modo: «Gioca» → foglio dei modi
 │   ├─ #/gioco/<id>/regole
 │   └─ #/gioco/<id>/computer   lo stesso riquadro di S9 (resta per i link)
 ├─ #/giochi              tutti i giochi, per leggere le regole senza giocare (dal piede)
@@ -397,7 +405,8 @@ Escono dal percorso principale: `#/giochi/classici` e `#/giochi/natale` (restano
 
 **A2 · Hub (agente PL-A), in quest'ordine, un commit per passo:**
 1. S4-S5 Inizio con i tre modi, `tavolata.modo`, `#/modo/<modo>` (S7). Toglie R6 e R8.
-2. S8-S9 Scheda con un'azione sola; riquadro computer nella scheda; nome una volta (S16). Toglie R7 e R9.
+2. S8-S9 Dal catalogo dritti al tavolo (TV, telefoni); scheda con il riquadro del computer; scheda senza «Come
+   giocate?»; nome una volta (S16). Toglie R7, R9 e R13.
 3. S10-S14 Tavolo per modo, «Collega la TV» con `table.tv`, il secondo gioco salta la preparazione. Toglie R1, R3 e
    R4.
 4. S27 «Cambia gioco» come foglio, che manda `gioco`. S3 «Torna al tavolo».
