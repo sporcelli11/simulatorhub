@@ -1,0 +1,32 @@
+/* Tavolata · gesti sulle carte (10 §2, gesti.js): la carta che segue il dito, i punti d'arrivo accesi, il ritorno in
+   mano, la mano disegnata la prima volta. Oro di 09 §3 per ciò che si accende.
+   CSS per i browser delle TV (Chromium 94-108, 09 §7): niente annidamento, :has, color-mix, light-dark(), zoom,
+   translate/scale/rotate separati. Con prefers-reduced-motion le durate dei token valgono 0 (tokens.css) e gesti.js
+   non anima ritorni e mano. */
+
+/* le carte che si trascinano: la mano scorre in orizzontale (pan-x), il verso l'alto lo prende il gesto; niente
+   selezione del testo, niente menu del tocco lungo, niente trascinamento nativo delle immagini */
+body[data-gesti] [data-play] { touch-action: pan-x; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+body[data-gesti] [data-trascina] { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; cursor: grab; }
+html.gesti-in-corso, html.gesti-in-corso * { -webkit-user-select: none; user-select: none; cursor: grabbing; }
+
+/* in mano resta il posto, la carta è in volo */
+.in-volo { visibility: hidden; }
+
+/* la copia che segue il dito: uno strato fisso che si muove solo con transform (gesti.js, un quadro per frame) */
+.gesti-volo { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 70; pointer-events: none; will-change: transform; }
+.gesti-presa { position: absolute; top: 0; left: 0; width: 0; height: 0; transition: transform var(--dur-pressione) var(--curva); }
+.gesti-volo .carta { position: absolute; margin: 0; transition: none; animation: none; box-shadow: 0 14px 28px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3); }
+
+/* i punti d'arrivo validi: anello oro; quello sotto il dito si allarga (anello più largo e più lontano: i punti
+   d'arrivo hanno già le loro trasformazioni, che uno scale cancellerebbe). Sopra una carta in tavola la copia in volo
+   si stringe alla sua misura (gesti.js, misuraSopra), così l'anello si vede attorno. */
+[data-drop].acceso { outline: 3px solid var(--oro-400); outline-offset: 3px; cursor: pointer;
+  transition: outline-offset var(--dur-pressione) var(--curva), outline-width var(--dur-pressione) var(--curva); }
+[data-drop].acceso.sotto { outline-width: 5px; outline-offset: 8px; }
+
+/* la mano disegnata (10 §1.5): una volta sola, senza testo */
+.gesti-aiuto { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 69; pointer-events: none; }
+.gesti-aiuto .carta { position: absolute; margin: 0; opacity: .92; transition: none; animation: none; box-shadow: 0 14px 28px rgba(0, 0, 0, .45); }
+.gesti-mano { position: absolute; width: 3rem; height: 3.6rem; }
+.gesti-mano svg { display: block; width: 100%; height: 100%; }

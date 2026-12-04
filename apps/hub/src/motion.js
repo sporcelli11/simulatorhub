@@ -59,6 +59,13 @@ export function morph(root, html){
   patchChildren(root, tpl.content);
 }
 
+// Partenze imposte (10 §2, gesti.js): la carta lasciata dal dito su un punto d'arrivo vola al suo posto partendo da
+// dove l'ha lasciata il dito, non dal posto che aveva in mano. Valgono per ogni snapshot finché chi le ha messe non le
+// toglie (gesti.js le toglie quando la carta ha lasciato la mano, o quando torna in mano).
+const partenze = new Map();
+/** La carta k parte da r ({ left, top, width, height }, coordinate dello schermo); r null toglie la partenza. */
+export function partenza(k, r){ if (r) partenze.set(k, r); else partenze.delete(k); }
+
 /** Dove stanno adesso le carte (per identità). */
 export function snapshot(root){
   const at = new Map();
@@ -67,6 +74,7 @@ export function snapshot(root){
     const k = el.getAttribute('data-card');
     if (!at.has(k)){ const r = el.getBoundingClientRect(); if (r.width) at.set(k, r); }
   }
+  for (const [k, r] of partenze) at.set(k, r);
   return at;
 }
 

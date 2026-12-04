@@ -198,7 +198,7 @@ test('movimento dell\'hub (08 §7.3): niente animazioni infinite, «chiama» una
 });
 test('CSS dell\'hub per i browser delle TV (Chromium 94-108): niente annidamento, :has, color-mix, zoom, light-dark()', async () => {
   const { readFile } = await import('node:fs/promises');
-  for (const f of ['tokens.css', 'base.css', 'menu.css', 'salotto.css', 'componenti.css']){
+  for (const f of ['tokens.css', 'base.css', 'menu.css', 'salotto.css', 'componenti.css', 'gesti.css']){
     const css = (await readFile(new URL(`../../apps/hub/src/${f}`, import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [re, cosa] of [[/:has\(/, ':has'], [/color-mix\(/, 'color-mix'], [/light-dark\(/, 'light-dark()'], [/(^|[;{\s])zoom\s*:/, 'zoom'],
       [/@container|\bcqw\b|@layer/, 'container/layer'], [/(^|[;{\s])(translate|scale|rotate)\s*:/, 'translate/scale/rotate separati'], [/\{[^}]*\{/, 'annidamento']]){
