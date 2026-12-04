@@ -196,7 +196,10 @@ try {
   await tv.waitForSelector('.tv-fine'); await shot(tv, '12-tombola-fine');
 
   step('Anna, capotavola, lascia il tavolo dal salotto: è all\'inizio; Bruno diventa capotavola entro 2 s (A-4)');
-  await anna.click('.tel-fine [data-act="salotto"]'); await anna.waitForSelector('.salotto');
+  // dalla fine si torna al tavolo con «Cambia gioco» (B2): il foglio dei giochi, poi Briscola
+  await anna.click('.tel-fine [data-act="cambia-gioco"]');
+  await anna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="briscola"]');
+  await anna.click('#foglio-giochi [data-act="gioco"][data-id="briscola"]'); await anna.waitForSelector('.salotto');
   await anna.click('.salotto-testa [data-act="esci"]'); await anna.waitForSelector('#conferma[open]'); await shot(anna, '13a-lascia-conferma');
   await anna.click('#conferma [data-act="conferma-si"]');
   const t4 = Date.now();
