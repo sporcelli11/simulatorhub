@@ -107,10 +107,12 @@ export const momento = (testo, { turno = false, alto = false } = {}) => `<p clas
  * Un conto con la sua icona (09 §2.3, «pillola dei conti»): «12» con le carte, «1» con la scopa. L'icona dice che cosa
  * conta; per chi non la vede c'è etichetta (aria-label, testo semplice: «12 carte prese»). ico: un nome di
  * icone-partita.js (carte, scopa, punti, gettone, vita, mazzo, giro…). piccola: nei posti degli altri.
+ * La chiave data-k="conta-<ico>" tiene la pillola la stessa da un disegno all'altro (morph, motion.js) anche quando
+ * un'altra le entra davanti: così salta (L1) proprio il conto che cresce. Due pillole sorelle non hanno la stessa icona.
  */
 export function conta(ico, n, etichetta, { piccola = false, classe = '' } = {}){
   const c = ['conta', piccola && 'piccola', classe].filter(Boolean).join(' ');
-  return `<span class="${c}" role="img" aria-label="${esc(etichetta)}">${icona(ico)}${esc(String(n))}</span>`;
+  return `<span class="${c}" data-k="conta-${String(ico).replace(/[^\w-]+/g, '_')}" role="img" aria-label="${esc(etichetta)}">${icona(ico)}${esc(String(n))}</span>`;
 }
 
 /**

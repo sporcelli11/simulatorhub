@@ -307,7 +307,7 @@ test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «n
   const m = play('scopa', { until: (mm) => mm.view(0).wonCounts[1] > 0 });
   const html = UI.scopa.table(stateFor('scopa', m, 0, 'partita'));
   // 09 §2.3: i conti sono pillole icona + numero, con il testo intero per chi non vede l'icona
-  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
+  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" data-k="conta-carte" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
   assert.doesNotMatch(html, /aria-label="0 /);
 });
 
