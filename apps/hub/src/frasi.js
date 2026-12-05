@@ -96,7 +96,9 @@ export const perche = (st) => esc(st?.view?.vincolo || FERMA);
  * Il momento: una sola scritta di stato, sempre allo stesso posto sopra la mano (classe .momento, aria-live), al più
  * cinque parole. turno: è il tuo turno, e la scritta è il nastro d'oro (.nastro, 09 §4). testo è già HTML sicuro.
  */
-export const momento = (testo, { turno = false } = {}) => `<p class="momento${turno ? ' tocca' : ''}" aria-live="polite"><span${turno ? ' class="nastro"' : ''}>${testo}</span></p>`;
+// alto: nei giochi in cui sotto la scritta può comparire una seconda riga piccola (<small>, la regola che ferma una
+// mossa), il posto per le due righe c'è sempre, così la mano sotto non salta quando la riga compare o sparisce
+export const momento = (testo, { turno = false, alto = false } = {}) => `<p class="momento${turno ? ' tocca' : ''}${alto ? ' momento-alto' : ''}" aria-live="polite"><span${turno ? ' class="nastro"' : ''}>${testo}</span></p>`;
 
 /**
  * Un conto con la sua icona (09 §2.3, «pillola dei conti»): «12» con le carte, «1» con la scopa. L'icona dice che cosa

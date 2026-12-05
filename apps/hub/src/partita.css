@@ -55,6 +55,8 @@
 .momento, .mano-avviso { display: flex; align-items: center; justify-content: center; min-height: 3.25rem; margin: 0 0 var(--spazio-1); text-align: center;
   font: var(--peso-forte) var(--fs-stato)/1.25 var(--font-testi); color: var(--testo); }
 .momento > span { display: inline-block; max-width: 100%; }
+/* la scritta con il posto per la seconda riga piccola (frasi.js, alto): due righe di small sotto il nastro */
+.momento-alto { min-height: 4.75rem; }
 .momento > .nastro { max-width: calc(100% - 1.75rem); }
 .mano-avviso.tocca { background: var(--attenzione); color: var(--su-attenzione); border-radius: var(--r-2); padding: .15em .75em; }
 .momento b { color: var(--attenzione-testo); }

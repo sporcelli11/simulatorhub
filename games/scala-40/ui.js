@@ -228,7 +228,7 @@ export default {
 
   hand(st, sel){
     const v = st.view, seat = st.me?.seat, legal = legalOf(st);
-    if (seat == null) return `${momento('Guardi la partita.')}${azioni()}`;
+    if (seat == null) return `${momento('Guardi la partita.', { alto: true })}${azioni()}`;
     if (v.out[seat] && v.phase !== 'riepilogo') return `${momento('Sei fuori')}${azioni()}`;
     const can = (type) => legal.some((a) => a.type === type);
     const turn = myTurn(st);
@@ -250,7 +250,7 @@ export default {
       hint = s.final && s.winners?.includes(seat) ? 'Hai vinto!' : s.closer === seat ? 'Hai chiuso!' : v.out[seat] ? `+${points(mine)}: sei fuori` : `Ti segni ${points(mine)}`;
       if (can('avanti')){ go = true; btns = [`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : `${icona('carte')}Dai le carte`}</button>`]; }
       else hint += `<small>${daLeCarte(st)}</small>`;
-      return `${momento(hint, { turno: go })}${azioni(btns)}`;
+      return `${momento(hint, { turno: go, alto: true })}${azioni(btns)}`;
     }
     if (v.turn !== seat) hint = tocca(st, v.turn);
     else if (v.phase === 'pesca'){
@@ -292,7 +292,7 @@ export default {
       else if (ids.length === 1) hint = perche(st);
       else hint = ids.length === 2 ? 'Servono tre carte' : 'Non è un gioco';
     }
-    return `${momento(hint, { turno: go })}${scelte}<div class="mano-scorre s4-zona">${cardsRow}${extra}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go, alto: true })}${scelte}<div class="mano-scorre s4-zona">${cardsRow}${extra}</div>${azioni(btns)}`;
   },
 
   /** Tocco su una carta della mano: la alza o la abbassa (la scelta di un modo si chiude). 'pozzo': lo scarto fermo. */

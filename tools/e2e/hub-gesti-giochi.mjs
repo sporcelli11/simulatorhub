@@ -63,7 +63,7 @@ const GIOCHI = {
       const bot = botScala40(st.view, st.legal, { level: 'bravo', rnd });
       return (rnd() < 0.85 && l.find((a) => bot && stessa(a, bot))) || l[Math.floor(rnd() * l.length)];
     },
-    almeno: { varianti: 1 }, volte: 3 },
+    almeno: { varianti: 1 }, volte: 5 },
 };
 const args = process.argv.slice(2);
 const so = args.indexOf('--solo');
@@ -174,7 +174,10 @@ async function tavolo(game, { n, options = {}, altri = null }){
     await new Promise((ok, ko) => {
       g.ws.on('open', () => g.ws.send(JSON.stringify({ t: 'ciao', name: NOMI[i], key: g.key })));
       g.ws.on('error', ko);
-      g.ws.on('message', (d) => { const s = String(d); if (s === 'pong') return; const m = JSON.parse(s); if (m.t === 'stato'){ g.st = m; g.n++; if (m.me) ok(); g.dopo?.(); } });
+      g.ws.on('message', (d) => { const s = String(d); if (s === 'pong') return; const m = JSON.parse(s); if (m.t === 'stato'){ g.st = m; g.n++; if (m.me) ok(); g.dopo?.(); }
+        // il tavolo ha rifiutato la mossa del giocatore finto: riprova con una a caso (prima restava fermo e la partita
+        // non finiva più: «partita troppo lunga», 05/12)
+        else if (m.t === 'errore' && g.dopo){ if (process.env.DEBUG) console.error('  [prova] mossa rifiutata', NOMI[i], m.code, m.msg); g.dopo(true); } });
     });
     gs.push(g);
   }
@@ -187,14 +190,14 @@ async function tavolo(game, { n, options = {}, altri = null }){
   const rnd = caso(7);
   const T = { code, gs, pausa: false, chiudi(){ for (const g of gs){ clearTimeout(g.timer); try { g.ws.close(); } catch { /* */ } } } };
   for (const g of gs.slice(1)){
-    g.dopo = () => {
+    g.dopo = (casuale = false) => {
       clearTimeout(g.timer);
       g.timer = setTimeout(() => {
-        if (T.pausa) return g.dopo();
+        if (T.pausa) return g.dopo(casuale);
         const tutte = (g.st?.table.phase === 'partita' && g.st.legal) || [];
         // niente «Chiudi la partita» (Sette e mezzo) se c'è altro da fare: la partita deve arrivare in fondo
         const l = tutte.some((a) => a.type !== 'chiudi') ? tutte.filter((a) => a.type !== 'chiudi') : tutte;
-        if (l.length) g.ws.send(JSON.stringify({ t: 'mossa', action: (altri && altri(g.st, l, rnd)) || l[Math.floor(rnd() * l.length)] }));
+        if (l.length) g.ws.send(JSON.stringify({ t: 'mossa', action: (!casuale && altri && altri(g.st, l, rnd)) || l[Math.floor(rnd() * l.length)] }));
       }, 30);
     };
     g.dopo();
@@ -209,8 +212,10 @@ async function telefono(T){
   await ctx.addInitScript(([k]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', 'Anna'); localStorage.setItem('tavolata.intro', '1'); } catch { /* */ } }, [T.gs[0].key]);
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') p.errori.push(m.text()); else if (process.env.DEBUG) console.log('  [pagina]', m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error') p.errori.push(m.text()); else if (process.env.DEBUG) console.error('  [pagina]', m.text()); });
   if (process.env.DEBUG) await ctx.addInitScript(() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) addEventListener(t, (e) => console.log(t, Math.round(e.timeStamp), Math.round(e.clientX), Math.round(e.clientY), e.target?.className?.baseVal ?? e.target?.className, e.target?.isConnected ? '' : 'STACCATO'), true);
+    // la mano che si sposta in verticale (un testo sopra che cambia altezza): il dito arriverebbe sulla carta sbagliata
+    let y0 = null; setInterval(() => { const m = document.querySelector('.tel-mano .mano-scorre, .tel-mano [data-play]'); const y = m ? Math.round(m.getBoundingClientRect().top) : null; if (y0 != null && y != null && Math.abs(y - y0) > 2) console.log('mano spostata', y0, '→', y, document.querySelector('.momento')?.textContent.trim().slice(0, 60)); y0 = y; }, 30);
     addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => { if (ms.some((m) => [...m.removedNodes].some((n) => n.querySelector?.('[data-act], [data-play]')))) console.log('disegno', Math.round(performance.now())); }).observe(document.body, { childList: true, subtree: true })); });
   // le mosse che il telefono manda al tavolo
   p.mandate = [];
@@ -249,6 +254,49 @@ async function visibile(p, sel){
     punti.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
     return punti[0] || null;
   }, sel);
+}
+/** Tocca un elemento dove si vede, come farebbe un dito: nella mano su due file (Scala 40, Burraco) una carta alzata
+ *  della seconda fila copre il centro della carta che le sta sopra, e il tocco al centro arrivava alla carta alzata
+ *  (la toglieva dalla scelta: rosso a 360 px, 05/12). punto: un punto preciso dell'elemento (la striscia del jolly). */
+async function tocca(p, sel, punto){
+  const l = p.locator(sel).first();
+  await l.waitFor({ state: 'visible', timeout: 5000 });
+  if (punto) return l.tap({ timeout: 5000, position: punto });
+  await l.scrollIntoViewIfNeeded().catch(() => {});
+  // dopo le animazioni della mano (una carta che si alza, carte che arrivano), così il punto non si sposta sotto il dito
+  // due fotogrammi prima: la carta toccata un attimo fa riceve la classe e parte la sua transizione solo al disegno dopo
+  // (senza, si misurava la mano ferma e il dito arrivava sulla carta che si stava alzando: rosso del 05/12)
+  await p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.target?.closest?.('.tel-mano')), null, { timeout: 3000 }).catch(() => {});
+  // il punto deve restare lo stesso per due misure di fila (la pagina ferma), poi il dito
+  // una carta si tocca in alto, dove c'è l'indice e dove non arriva la carta alzata della fila sotto (il tocco del
+  // browser si aggancia all'elemento più vicino: al centro, a 2 px dalla carta alzata, andava a quella)
+  const dove = (x) => (sel.includes('data-play') ? alto(p, sel) : visibile(p, sel));
+  let q = await dove();
+  for (let i = 0; i < 10; i++){
+    await sleep(60);
+    const r = await dove();
+    if (q && r && Math.abs(q.x - r.x) < 1 && Math.abs(q.y - r.y) < 1) break;
+    q = r;
+  }
+  if (!q) throw new Error(`non si vede niente di ${sel}`);
+  const prima = await l.getAttribute('aria-pressed').catch(() => null);
+  await p.touchscreen.tap(q.x, q.y);
+  // una carta che si alza o si abbassa (aria-pressed): si aspetta di vederla cambiare prima del tocco dopo, come chi
+  // guarda lo schermo (il disegno può arrivare dopo l'animazione delle carte nuove)
+  if (prima != null) await p.waitForFunction(([s, v]) => { const e = document.querySelector(s); return !e || e.getAttribute('aria-pressed') !== v; }, [sel, prima], { timeout: 2000 }).catch(() => {});
+}
+/** Il punto da toccare di una carta: in alto (a un quarto dell'altezza) se lì si vede la carta, se no come visibile(). */
+async function alto(p, sel){
+  const q = await p.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return null;
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .25;
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
+    const e = document.elementFromPoint(x, y);
+    return e && el.contains(e) ? { x, y } : null;
+  }, sel);
+  return q || visibile(p, sel);
 }
 /** Un dito vero (CDP): posato, mossi i punti, alzato. */
 async function dito(cdp, punti, pausa = 16){
@@ -352,6 +400,7 @@ async function partita(game, modo){
       const rare = possibili.filter((a) => a.ruba != null || a.segnale || condivisa(a));
       const tra = rare.length && rnd() < 0.7 ? rare : possibili;
       const m = cfg.scegli?.(possibili, rnd, anna.st) || tra[Math.floor(rnd() * tra.length)];
+      p.ultima = m;
       const prima = p.mandate.length;
       // G3: lo stato di Anna prima della mossa (la mossa non toglie per forza una carta dalla mano)
       const n0 = anna.n;
@@ -377,7 +426,7 @@ async function partita(game, modo){
           // G3: dopo la carta lasciata, una scelta che resta un pulsante (il prezzo in gettoni del Mercante)
           if (passi[i].act != null){ await p.locator(`.tel [data-act="${passi[i].act}"]`).first().tap({ timeout: 5000 }); continue; }
           // Scala 40: le carte di un gioco si alzano con un tocco, poi se ne trascina una e partono tutte
-          if (passi[i].su == null){ await p.locator(`.tel-mano [data-play="${passi[i].carta}"]`).first().tap({ timeout: 5000 }); await sleep(120); continue; }
+          if (passi[i].su == null){ await tocca(p, `.tel-mano [data-play="${passi[i].carta}"]`); await sleep(120); continue; }
           // la carta lasciata prima (una scelta: la variante) torna in mano volando; finché vola il suo posto non si tocca
           await p.waitForFunction(() => !document.querySelector('.gesti-volo'), null, { timeout: 3000 });
           const lancia = passi.length === 1 && passi[0].su === 'tavolo' && rnd() < 0.3;
@@ -393,7 +442,8 @@ async function partita(game, modo){
           if (p.mandate.length > prima) break;   // il tocco di prima ha già giocato
           if (typeof passo === 'string' && passo.startsWith('g:')) conti.gruppi++;
           if (/:\d+$/.test(passo.drop ?? '') && game === 'scala-40') conti.varianti++;
-          await p.locator(toccato(passo, m)).first().tap({ timeout: 5000, ...(passo.punto ? { position: passo.punto } : {}) });
+          if (process.env.DEBUG) console.error('  [prova] tocco', toccato(passo, m));
+          await tocca(p, toccato(passo, m), passo.punto);
           await sleep(120);
         }
       }
@@ -430,6 +480,10 @@ async function partita(game, modo){
   } catch (e){
     fallite.push(`${game} ${modo}: ${e.message}`);
     console.error(`✗ ${game} ${modo}: ${e.message}`);
+    // che cosa voleva fare e che cosa c'era nella pagina: la mossa, le carte scelte, i punti d'arrivo accesi
+    const qui = await p.evaluate(() => ({ scelte: [...document.querySelectorAll('.tel-mano .scelta')].map((e) => e.dataset.play),
+      accesi: [...document.querySelectorAll('[data-drop].acceso')].map((e) => e.dataset.drop), volo: !!document.querySelector('.gesti-volo') })).catch(() => null);
+    console.error(`  mossa ${JSON.stringify(p.ultima)}; pagina ${JSON.stringify(qui)}; legal ${JSON.stringify((anna.st.legal || []).filter((a) => a.type === p.ultima?.type).slice(0, 6))}`);
     await p.screenshot({ path: `${OUT}gesti-${game}-${modo}-errore.png` }).catch(() => {});
   } finally {
     await p.ctx.close().catch(() => {});
