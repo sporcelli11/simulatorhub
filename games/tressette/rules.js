@@ -212,7 +212,7 @@ export default {
     accuse: { default: ACCUSE.obbligatorie, values: [ACCUSE.obbligatorie, ACCUSE.facoltative, ACCUSE.no], advanced: false,
       label: 'Le accuse',
       names: { [ACCUSE.obbligatorie]: 'Le segna il gioco', [ACCUSE.facoltative]: 'Le dichiari tu', [ACCUSE.no]: 'Senza accuse' },
-      help: 'Punti in più a chi ha all’inizio tre assi, tre due, tre tre o la napoletana. Le segna il gioco: le conta da solo alla tua prima carta. Le dichiari tu: tocca «Accusa» prima di giocare, altrimenti le perdi.' },
+      help: 'Punti in più per tre assi, tre due, tre tre o la napoletana: alla prima presa e, in 2, con la carta appena pescata. Le segna il gioco: le conta da solo quando giochi la carta. Le dichiari tu: tocca «Accusa» prima di giocare, altrimenti le perdi.' },
     segnali: { default: SEGNALI.tutti, values: [SEGNALI.tutti, SEGNALI.senzaStriscio, SEGNALI.nessuno], advanced: true, when: { seats: [4] },
       label: 'Segnali al compagno',
       names: { [SEGNALI.tutti]: 'Busso, striscio e volo', [SEGNALI.senzaStriscio]: 'Busso e volo', [SEGNALI.nessuno]: 'Nessuno' },

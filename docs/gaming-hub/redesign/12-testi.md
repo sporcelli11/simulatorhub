@@ -105,7 +105,7 @@ Burraco, Rubamazzo, Tombola, Sette e mezzo e Mercante in rete.
 | Senza briscola: rispondi al seme, conta i terzi e accusa il buon gioco. | Niente briscola: si risponde al seme e i punti si contano a terzi. Si arriva a 31. |
 | C’è denaro in gioco? | Si gioca con il denaro? |
 | Burraco pulito (senza matte) 200; semipulito (…) 150; sporco 100. Chiusura 100. | tre punti separati in «Punti e fine», uno per tipo di burraco, poi «La chiusura vale 100.» |
-| Rubamazzo: un paragrafo unico con presa, furto e obbligo | «Da ricordare: si prende solo la carta di pari valore, mai per somma. Se puoi prendere, devi prendere.» + sezioni «Come si prende» e «Rubare» con esempio |
+| Rubamazzo: un paragrafo unico con presa, furto e obbligo | «Da ricordare: si prende solo la carta di pari valore, mai per somma. Se puoi prendere dalla tavola, devi fare una presa.» + sezioni «Come si prende» e «Rubare» con esempio (frase corretta nel terzo giro, §7) |
 
 ## 5. Secondo giro: le scritte delle partite (05/12/2026)
 
@@ -122,6 +122,7 @@ riga lunga va a capo e sposta la mano, quindi il momento resta entro cinque paro
 | `games/sette-e-mezzo/rules.js` | «In questa mano non metti gettoni.», «Scegli tra i gettoni proposti.» |
 | `services/table/src/table.js` | «La partita è già iniziata: ti siedi appena finisce.» |
 | `games/scala-40/ui.js` | «Servono almeno 3 carte», «Né scala né tris», «Tallone finito: si rimescola il pozzo.», «fuori» al posto di «eliminato» |
+| `games/burraco/ui.js` | all'unione con il Burraco a gesti (commit 4e5ef4e): «Servono almeno 3 carte», «Né scala né tris», «Guardi la partita» senza punto; la frase breve «Non scartare la carta presa» ora segue il nuovo errore del motore |
 | `games/{briscola,scopa,scopone,rubamazzo,tressette}/ui.js`, `games/cucu/ui.js` | «Tocca ancora per giocarla» / «Tocca ancora per tenerla» al posto di «Tocca di nuovo» |
 | `games/scopa/ui.js`, `games/scopone/ui.js`, `games/rubamazzo/ui.js` | «L’ultima carta in tavola va ad Anna, che ha preso per ultimo.»; Rubamazzo: «Scegli che cosa prendere» |
 | `games/tressette/ui.js` | «Accusa prima di giocare» al posto di «Prima accusa»; nota dei terzi con il punto e virgola |
@@ -133,8 +134,9 @@ riga lunga va a capo e sposta la mano, quindi il momento resta entro cinque paro
 
 Rivisti e lasciati: `frasi.js`, `gesti.js` (nessun testo visibile), `tv.js`, `tv-salotto.js`, `menu-tavolo.js`, le
 scritte di Briscola, Sette e mezzo e gran parte di Mercante, i messaggi del Mercante e della Tombola.
-**Non toccati per accordo**: `games/burraco/ui.js` e `games/burraco/style.css` (il Burraco riceve i gesti su un altro
-ramo): lì restano «Servono tre carte», «Non è un gioco» e «Guardi la partita.», da allineare dopo l'unione.
+**Burraco**: `games/burraco/ui.js` e `games/burraco/style.css` sono rimasti fuori da questo giro per accordo, perché il
+Burraco riceveva i gesti su un altro ramo. All'unione dei due rami (commit 4e5ef4e) `games/burraco/ui.js` è stato
+allineato come la Scala 40 (riga nella tabella qui sopra); `style.css` non ha scritte.
 
 Una prova della Scala 40 vieta nel testo visibile le parole dei pulsanti di mossa (Pesca, Prendi, Cala, Scarta…, 10 §1):
 per questo i vincoli non cominciano con un imperativo come «Prendi lo scarto…» o «Cala o attacca…».
@@ -156,8 +158,8 @@ per questo i vincoli non cominciano con un imperativo come «Prendi lo scarto…
 
 ## 6. Dubbi e cose da controllare
 
-- **Aggiunte alle regole prese dal motore**, non dal vecchio testo: Rubamazzo («Anche rubare un mazzetto conta come
-  presa», «Rubare non è obbligatorio»), Scala 40 (il jolly preso dalla tavola va usato subito; la carta che si attacca
+- **Aggiunte alle regole prese dal motore**, non dal vecchio testo: Rubamazzo (rubare basta a fare la presa obbligatoria
+  e non è mai obbligatorio: frasi riscritte nel terzo giro, §7), Scala 40 (il jolly preso dalla tavola va usato subito; la carta che si attacca
   non si scarta, tranne in chiusura e, in due, dopo aver aperto), Scopa e Scopone (valori della primiera). Sono scritte
   come fanno già i motori e come dicono le fonti nei commenti di `rules.js`, ma conviene rileggerle.
 - Burraco: «In 4 c’è un pozzetto per coppia» riprende «uno per coppia» del testo di prima.
@@ -169,3 +171,27 @@ per questo i vincoli non cominciano con un imperativo come «Prendi lo scarto…
 - Secondo giro: «Né scala né tris» copre anche il poker (4 carte dello stesso valore), che è un tris più lungo;
   «Un tris di questo valore c’è già» vale per i giochi della propria parte (in 4, anche del compagno).
 - «Bruno ruba a Lella» (Rubamazzo) resta così: con «il mazzetto» il momento passerebbe le cinque parole.
+
+## 7. Terzo giro: le regole scritte contro i motori (05/12/2026)
+
+Un controllo a parte ha trovato frasi delle regole che non dicevano quello che fa il motore, o che si
+contraddicevano tra loro. In questo giro i motori non sono stati toccati: si è corretto il testo. Le regole seguono la
+tradizione (CLAUDE.md): se un motore si allontana dalle fonti, si corregge il motore (vedi i dubbi rimasti qui sotto).
+La prova `test/games/guide.test.mjs` chiede al motore (mosse valide, `status`, finestra delle accuse, pila del pozzo)
+e controlla le frasi di `games/guide.js`, la frase del catalogo e la spiegazione dell'opzione.
+
+| Gioco | Prima | Dopo | Che cosa fa il motore |
+|---|---|---|---|
+| Rubamazzo | «Se puoi prendere, devi prendere.» (da ricordare), «Anche rubare un mazzetto conta come presa», «Rubare non è obbligatorio»: lette insieme, chi può solo rubare dovrebbe rubare | «Se puoi prendere dalla tavola, devi fare una presa» (da ricordare), «…: dalla tavola oppure rubando un mazzetto», «Rubare non è mai obbligatorio. Se nessuna tua carta prende dalla tavola, puoi lasciare in tavola quella che vuoi.» | `movesFor`: l'obbligo nasce solo da una carta che prende dalla tavola; allora vale anche un furto, con qualunque carta; senza presa dalla tavola si può lasciare in tavola qualunque carta, anche quella che ruberebbe |
+| Briscola | «vince chi ha più di 60 punti» (passi, «Punti e fine», frase del catalogo); a fine partita «Patta: 60 pari» anche in 3 | «vince chi ha più punti»; «In 2 e in 4 vince chi fa più di 60 punti…»; «In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, è patta.»; catalogo: «vince chi fa più punti»; il titolo della patta dice i punti dei primi: «Patta: 60 pari» in 2 e in 4, «Patta: 50 pari» in 3 con 50, 50 e 20 (`games/briscola/ui.js`) | `status`: vince l'unico con più punti; in 3 non c'è la soglia di 61, e due primi pari fanno patta |
+| Tressette | «Si fanno alla prima presa» | «In 4 si fanno solo alla prima presa.» · «In 2 si fanno alla prima presa. Poi, dopo ogni pesca, valgono solo le accuse con la carta appena pescata.»; spiegazione dell'opzione «Le accuse» con la pesca in 2 | `finishTrick`: in 2 a ogni pesca la finestra si riapre per le accuse che comprendono la carta pescata ([PS]); in 4 si chiude alla prima carta |
+| Scala 40 | Pozzo: «l’ultima carta scartata»; «prendere invece l’ultimo scarto (il pozzo)» | Pozzo: «la pila degli scarti. Si prende solo la carta in cima, dopo aver aperto.»; «prendere invece la carta in cima al pozzo» | `s.pozzo` è una pila: si vede e si prende solo la carta in cima; finito il tallone si rimescola; come nel glossario della skill |
+
+Dubbi rimasti (motore e fonti, da decidere con l'utente; il motore non è stato cambiato):
+
+- Briscola in 3: le ricerche (carte-italiane.md scheda 1, 02-benchmark-regole.md §3.1) scrivono «vince chi supera 60»
+  senza distinguere il gioco in tre; il motore dà la vittoria al primo anche sotto 61. Va letta la fonte sul gioco in
+  tre.
+- Rubamazzo: le fonti obbligano a prendere la carta uguale in tavola; che un furto fatto con un'altra carta basti a
+  rispettare l'obbligo è la lettura del motore (commento di `rules.js`, Wikipedia «si prende quella che si
+  preferisce»), da confermare.

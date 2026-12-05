@@ -48,7 +48,7 @@ Formati di punteggio:
 
 | Formato | Dove | Punti |
 |---|---|---|
-| Vittorie (consigliato) | leghe tra amici | 3 a chi vince da solo, 1 a testa se si finisce pari al primo posto, 0 agli altri |
+| Vittorie (consigliato) | leghe tra amici | 3 a chi vince (nei giochi a coppie, a tutti e due i compagni), 1 a testa a chi finisce pari al primo posto, 0 agli altri |
 | Posizione | leghe tra amici | l'ultimo 1, ogni posto più su uno in più (in due: 2 e 1; in quattro: 4, 3, 2, 1) |
 | Pubblico | Lega Tavolata | in due: 3, 2 (pari), 1. In più: da 3 al primo a 1 all'ultimo, in proporzione |
 

@@ -21,6 +21,8 @@
 // - la riscrittura del 05/12/2026 (12-testi.md) ha cambiato la forma, non i fatti: ogni regola della versione di
 //   prima c'è ancora; le poche aggiunte (presa obbligatoria anche rubando nel Rubamazzo, jolly da usare subito e
 //   scarto che si attacca nella Scala 40, valori della primiera) vengono dai motori e dalle loro fonti;
+// - le frasi su chi vince, quando si fa una cosa e che cosa è obbligatorio si controllano sui motori in
+//   test/games/guide.test.mjs (12-testi.md §7: Rubamazzo, Briscola in 3, accuse del Tressette in 2, pozzo della Scala 40);
 // - fonti: 02-benchmark-regole.md §1.1 (lette il 04/12/2026) e le ricerche in docs/gaming-hub/ricerca/.
 // Le varianti in uso al tavolo NON stanno qui: si leggono da rules.options (label, names, help) e dallo stato del tavolo.
 // Nei testi mai parole di denaro: solo «gettoni» senza valore (CLAUDE.md, 00-direzione-creativa.md §4.5).
@@ -37,7 +39,7 @@ export const GUIDE = Object.freeze({
     passi: [
       'Hai 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.',
       'A turno ognuno gioca una carta. Prende la briscola più alta; se non ce ne sono, la carta più alta del primo seme giocato.',
-      'Chi prende pesca per primo e gioca per primo. Finite le carte, vince chi ha più di 60 punti.',
+      'Chi prende pesca per primo e gioca per primo. Finite le carte, vince chi ha più punti.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
@@ -60,8 +62,9 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Punti e fine', punti: [
         'Asso 11, tre 10, re 4, cavallo 3, fante 2; le altre carte 0. In tutto 120 punti.',
-        'Si gioca una smazzata: vince chi fa più di 60 punti. 60 a 60 è patta.',
-        'In 4 si contano i punti della coppia; in 3 ognuno conta i suoi.',
+        'Si gioca una smazzata: vince chi ha più punti.',
+        'In 2 e in 4 vince chi fa più di 60 punti; in 4 si contano quelli della coppia. 60 a 60 è patta.',
+        'In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, è patta.',
       ] },
     ],
     carte: 'Dalla più forte: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.',
@@ -183,7 +186,7 @@ export const GUIDE = Object.freeze({
         '108 carte: 2 mazzi francesi e 4 jolly. Ognuno riceve 13 carte.',
       ] },
       { titolo: 'Il turno', passi: [
-        'Pesca dal tallone. Se hai già aperto, puoi prendere invece l’ultimo scarto (il pozzo), ma devi usarlo subito.',
+        'Pesca dal tallone. Se hai già aperto, puoi prendere invece la carta in cima al pozzo, ma devi usarla subito.',
         'Cala giochi o attacca carte.',
         'Scarta una carta.',
       ] },
@@ -213,7 +216,7 @@ export const GUIDE = Object.freeze({
     parole: [
       ['Aprire', 'calare per la prima volta giochi da almeno 40 punti.'],
       ['Attaccare', 'aggiungere carte a un gioco già calato.'],
-      ['Pozzo', 'l’ultima carta scartata, che si prende solo dopo aver aperto.'],
+      ['Pozzo', 'la pila degli scarti. Si prende solo la carta in cima, dopo aver aperto.'],
       ['Tallone', 'le carte coperte da cui si pesca.'],
     ],
     fonti: [{ nome: 'F.I.S.C.A. · regolamento della Scala 40', url: 'https://www.fisca.it/regolamento_scala.html' }, PG('rummy/scala40.html', 'Scala 40'), WP('Scala_40'),
@@ -244,7 +247,9 @@ export const GUIDE = Object.freeze({
         carte: [{ chi: 'Anna', carte: ['S5'] }, { chi: 'Tu', carte: ['C3'] }],
       } },
       { titolo: 'Le accuse', punti: [
-        'Si fanno alla prima presa e danno punti in più.',
+        'Danno punti in più. Si fanno al proprio turno, prima di giocare la carta.',
+        'In 4 si fanno solo alla prima presa.',
+        'In 2 si fanno alla prima presa. Poi, dopo ogni pesca, valgono solo le accuse con la carta appena pescata.',
         'Tre assi, tre due o tre tre: 3 punti. Tutti e quattro: 4 punti.',
         'Napoletana (asso, due e tre dello stesso seme): 3 punti.',
         'Di solito le segna il tavolo da solo.',
@@ -314,7 +319,7 @@ export const GUIDE = Object.freeze({
   },
 
   rubamazzo: {
-    chiave: 'Si prende solo la carta di pari valore, mai per somma. Se puoi prendere, devi prendere.',
+    chiave: 'Si prende solo la carta di pari valore, mai per somma. Se puoi prendere dalla tavola, devi fare una presa.',
     passi: [
       'Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.',
       'Giochi una carta: prendi dalla tavola quella di pari valore, oppure rubi il mazzetto di un altro se in cima c’è una carta uguale alla tua.',
@@ -328,7 +333,7 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Come si prende', punti: [
         'Prendi dalla tavola una carta di pari valore. Non si prende per somma.',
-        'Se puoi prendere dalla tavola, devi prendere. Anche rubare un mazzetto conta come presa.',
+        'Se puoi prendere dalla tavola, devi fare una presa: dalla tavola oppure rubando un mazzetto.',
         'Le carte che prendi formano il tuo mazzetto, con la carta giocata scoperta in cima.',
         'Di ogni mazzetto si vede solo la carta in cima.',
       ], esempio: {
@@ -337,7 +342,7 @@ export const GUIDE = Object.freeze({
       } },
       { titolo: 'Rubare', punti: [
         'Se la tua carta è uguale a quella in cima al mazzetto di un avversario, puoi rubargli tutto il mazzetto.',
-        'Rubare non è obbligatorio.',
+        'Rubare non è mai obbligatorio. Se nessuna tua carta prende dalla tavola, puoi lasciare in tavola quella che vuoi.',
       ], esempio: {
         testo: 'In cima al mazzetto di Bruno c’è un re. Giochi un re: prendi tutto il mazzetto di Bruno.',
         carte: [{ chi: 'Giochi', carte: ['B10'] }, { chi: 'Bruno', carte: ['C10'] }],
