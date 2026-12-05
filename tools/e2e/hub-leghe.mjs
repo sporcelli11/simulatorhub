@@ -19,7 +19,7 @@ const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
 try {
   const telefono = async (chiave) => {
-    const ctx = await browser.newContext({ viewport: { width: LARGO, height: 860 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'it-IT', timezoneId: 'Europe/Rome' });
+    const ctx = await browser.newContext({ viewport: { width: LARGO, height: 860 }, deviceScaleFactor: Number(process.env.SCALA) || 1, hasTouch: true, isMobile: true, locale: 'it-IT', timezoneId: 'Europe/Rome' });
     await ctx.addInitScript((k) => { try { localStorage.setItem('tavolata.chiave', k); } catch {} }, chiave);
     const p = await ctx.newPage();
     const errori = [];
