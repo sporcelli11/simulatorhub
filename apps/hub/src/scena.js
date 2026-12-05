@@ -182,13 +182,15 @@ function areaDi(radice){
 
 /**
  * Che cosa la scena non deve coprire, con un peso: la mano del telefono (4: serve alla mossa dopo), le carte del tavolo e
- * i punti d'arrivo (1: servono alla mossa dopo o dicono che cosa è successo), chi siede ai posti e i suoi conti (0,3:
- * meglio non coprirli, ma piuttosto loro che una carta).
+ * i punti d'arrivo (1: servono alla mossa dopo o dicono che cosa è successo), chi siede ai posti, i suoi conti, il mazzo
+ * e i conteggi (0,3: meglio non coprirli, ma piuttosto loro che una carta).
  */
 const EVITA = [
   ['.tel-mano', 4],
   ['.tel-tavolo [data-card], .tel-tavolo [data-drop], .tv-tavolo [data-card], .tv-tavolo [data-drop]', 1],
   ['.tel-tavolo .pedina, .tel-tavolo .chi, .tel-tavolo .conti-riga, .tv-tavolo .pedina, .tv-tavolo .chi, .tv-tavolo .conti-riga', .3],
+  // il mazzo e i conteggi sul tavolo («6» carte, «Ultima mano»): come i nomi
+  ['.tel-tavolo .conta, .tel-tavolo [class*="-mazzo"], .tv-tavolo .conta, .tv-tavolo [class*="-mazzo"]', .3],
 ];
 function daEvitare(radice, area){
   const out = [];

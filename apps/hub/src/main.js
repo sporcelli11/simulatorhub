@@ -40,7 +40,7 @@ import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
 import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
-import { phoneGameHTML } from './partita.js';
+import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
@@ -257,6 +257,7 @@ const errBar = () => (lastError ? `<p class="avviso errore avviso-errore" role="
 function render(){
   if (gesti.occupato()){ rinviato = true; return; }
   disegna();
+  adattaBarra();
   gesti.dopoDisegno();
 }
 function disegna(){
@@ -548,4 +549,5 @@ function verso(){
   document.documentElement.dataset.verso = indietro ? 'indietro' : 'avanti';
 }
 addEventListener('hashchange', () => { verso(); enter(route()); });
+addEventListener('resize', () => adattaBarra());   // il telefono girato: il nome del gioco si rimisura
 enter(route());

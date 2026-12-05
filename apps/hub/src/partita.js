@@ -68,6 +68,27 @@ export function rigaRisultato(html){
 /** r: rotta { code }, st: vista del giocatore, ui: interfaccia del gioco, sel: scelta in corso. → html
  *  bars: avvisi sopra a tutto (rete, errori); striscia: HTML di una striscia sottile del contesto, sopra il momento
  *  (`.tel-striscia`, vedi partita.css); se non la si passa, è quella della TV scollegata quando serve (S21). */
+/**
+ * Il nome del gioco nella barra del telefono (dopo ogni disegno, main.js): mai una parola spezzata. Se non sta intero
+ * accanto ai conti (telefono stretto con tre conti a due cifre), si toglie alla vista e resta per chi legge con la voce;
+ * il gioco si legge anche nel menu del tavolo. Si misura solo quando cambiano nome, conti o larghezza.
+ */
+let barraVista = '';
+export function adattaBarra(radice = document){
+  const g = radice.querySelector('.tel-gioco');
+  if (!g) return;
+  const chiave = `${g.textContent}|${radice.querySelector('.tel-conti')?.textContent || ''}|${innerWidth}`;
+  if (chiave === barraVista.split('#')[0]) return g.classList.toggle('non-sta', barraVista.endsWith('#1'));
+  g.classList.remove('non-sta');
+  const parole = g.textContent.trim().split(/\s+/).length;
+  const r = document.createRange();
+  r.selectNodeContents(g);
+  const righe = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+  const via = g.scrollWidth > g.clientWidth + 1 || righe > Math.min(2, parole);
+  g.classList.toggle('non-sta', via);
+  barraVista = `${chiave}#${via ? 1 : 0}`;
+}
+
 export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '' } = {}){
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
