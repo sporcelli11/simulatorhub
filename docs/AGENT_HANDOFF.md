@@ -6,7 +6,11 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 ## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
-Ultimo aggiornamento: **05/12/2026**, **Burraco con i gesti pubblicato** (`81c06c5`, §0.5 passo 3); prima **Scala 40 con
+Ultimo aggiornamento: **05/12/2026 sera**, **leghe tra amici, testi rivisti, movimento e scene pubblicati** (`b5ba9d2`,
+diario passo 15), dopo una revisione con 33 rilievi confermati e corretti. In corso, su rami locali: **informazioni come
+entità** (richiesta dell'utente: dati in etichette con icona e parola, testo lungo solo per titoli, descrizioni e
+regole; valutazione con le fonti in `docs/gaming-hub/redesign/14-informazioni-come-entita.md` quando arriva; rami
+`lavoro/meta`, `lavoro/meta-tv`, `lavoro/meta-gioco`) e **concorrenti** (voce degli utenti, backlog). Prima: **Burraco con i gesti pubblicato** (`81c06c5`, §0.5 passo 3); prima **Scala 40 con
 i gesti pubblicata** (`57720a9`, §0.5 passo 2) e pagina privata
 «Tavolo leggibile» pubblicata (§0.5 passo 4, si aspetta il parere). Prima, lo stesso giorno: pagina «Che cosa provare»
 pubblicata (§0.5 passo 1, in attesa delle risposte dell'utente). Prima: **04/12/2026 sera**, passaggio di consegne chiesto dall'utente prima del
@@ -120,6 +124,16 @@ git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infr
    Burraco pozzetto non preso; livelli del computer nel Burraco).
 
 ### 0.6 Problemi noti e aperti
+
+- **Burraco a 360 px, tocco sulla carta accanto** (05/12): `LARGO=360 node tools/e2e/hub-gesti-giochi.mjs burraco` è
+  rosso circa 2 volte su 8: nella mano fitta il tocco su una carta alza la carta seguente (per esempio «voluta Q9#2,
+  alzata Q10#1»). Uguale sul ramo pubblicato prima dell'unione `b5ba9d2` (2 su 8): non viene da quell'unione. Ipotesi
+  non misurata: la striscia visibile di ogni carta è stretta e la correzione del tocco di Chromium sceglie la carta
+  vicina; un dito vero avrebbe lo stesso problema. Soluzione probabile: la mano su più spazio (G12, «Tavolo
+  leggibile», aspetta il parere dell'utente).
+- **Due scelte dell'utente sulle regole** (fonti in `docs/gaming-hub/ricerca/dubbi-regole.md`): Briscola in 3 con i
+  primi pari (oggi patta; due fonti inglesi secondarie: un'altra smazzata) e varianti del Rubamazzo (somma; obbligo
+  della carta giocata invece che del giocatore). Da mostrare in una pagina privata con le schermate.
 
 - **Telefono 360×640** (misure di PL-E, doc 11 §3): sei tavoli escono dallo schermo (Briscola, Tressette, Sette e
   mezzo, Mercante, Burraco, Scopa a 4); con il minimo di 56 px (B-8) le carte della Scopa a 4 coprono il posto di Carla
@@ -474,3 +488,22 @@ fuori dal repository (il repository è pubblico).
   `/home/user/wt-insieme`): leghe (`lavoro/leghe`), testi (`redesign/testi`, Burraco allineato al glossario), testi
   delle leghe senza maschile sottinteso; da unire ancora il movimento (`redesign/movimento`, d8bfaad), poi batteria
   completa con `hub-leghe` a 360 e 412 e pubblicazione.
+
+- Passo 15 (05/12/2026): **leghe tra amici, testi rivisti, movimento e scene pubblicati** (`b5ba9d2`, unione di
+  `lavoro/scene`, che contiene `unione/insieme`). Dentro: leghe (`lavoro/leghe`: motore dei punti, Durable Object
+  `Lega` con migrazione `v3`, pagine, tavolo che registra le partite di lega), testi (`redesign/testi`, documento 12),
+  movimento (`redesign/movimento`, documento 13), scene che si fanno più piccole invece di coprire, barra del telefono
+  che non spezza il nome del gioco. Prima del push una **revisione** (rilievi verificati da un secondo agente: 33
+  confermati, 4 smentiti) e le **correzioni** in quattro rami (`fix-leghe-server`, `fix-leghe-pagine`, `fix-testi`,
+  `fix-movimento`), ciascuno con un verificatore indipendente e una seconda passata: lega «sempre aperta» che si
+  cancella dopo 90 giorni fermi, nomi mai doppi, limite di 50 anche riammettendo, fine giusta col cambio dell'ora,
+  albo d'oro oltre 120 partite, classifica che si aggiorna, codice d'invito che sta a 360 px, storico con i nomi dei
+  giochi, regole scritte allineate ai motori (Rubamazzo, Briscola in 3, accuse del Tressette in 2, pozzo della Scala
+  40), scene mai sopra il pannello della fine e mai d'intralcio al tocco, avvisi che non si cancellano a vicenda.
+  Dubbi sulle regole riletti sulle fonti (`docs/gaming-hub/ricerca/dubbi-regole.md`). Prove: `npm test` 704 (703
+  verdi, 1 da fare); nel browser verdi Burraco 412, Scala 40 360 e 412, `hub-tavolo`, `hub-trasmissione`,
+  `hub-tocchi`, `hub-gesti`, `hub-giochi`, `hub-partita` (840 controlli), gesti negli altri 8 giochi, `hub-leghe` a
+  412 e 360; Burraco a 360 px 6 su 8 (vedi §0.6, difetto che c'era già). Sul sito: nuova versione servita dopo 50 s,
+  `/health` risponde, `/api/leghe/<codice inesistente>` risponde 404 «Questa lega non c'è» (il Durable Object `Lega`
+  è online); creare una lega sul sito non è stato provato (niente dati di prova). Non verificato: telefoni e TV veri;
+  DA VERIFICARE SU IPHONE.
