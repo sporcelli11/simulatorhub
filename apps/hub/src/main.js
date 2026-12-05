@@ -31,8 +31,9 @@ import '../../../games/scala-40/style.css';
 import burracoUI from '../../../games/burraco/ui.js';
 import '../../../games/burraco/style.css';
 import { installCardSymbols, setDeck, setIndici } from './cards.js';
-import { morph, snapshot, play, durata } from './motion.js';
+import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
+import { avviso } from './avviso.js';   // avviso breve (toast) in basso
 import { connectTable, createTableOnline, savedName, saveName } from './net.js';
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
@@ -335,22 +336,6 @@ async function condividi(code){
   const text = g ? `Vieni a giocare a ${g.name}: ${url}` : `Vieni al tavolo ${code}: ${url}`;
   try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text, url }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato: mandalo a chi vuoi.'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
-}
-/** Avviso breve (toast) in basso, 4 s. */
-function avviso(testo){
-  let t = document.getElementById('toast');
-  if (!t){ t = document.createElement('p'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.append(t); }
-  const nuovo = t.hidden !== false;
-  t.textContent = testo; t.hidden = false;
-  // 13 §6: entra dal basso in --dur-base e se ne va in --dur-rapido (con meno movimento i token sono 0: compare e sparisce)
-  const d = durata('--dur-base');
-  if (nuovo && d && t.animate) t.animate([{ opacity: 0, transform: 'translate(-50%, .75rem)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: d, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  clearTimeout(t._timer); t._timer = setTimeout(() => {
-    const e = durata('--dur-rapido');
-    if (!e || !t.animate){ t.hidden = true; return; }
-    const a = t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, .5rem)' }], { duration: e, easing: 'cubic-bezier(.3,0,1,1)', fill: 'forwards' });
-    a.onfinish = () => { t.hidden = true; a.cancel(); };
-  }, 4000);
 }
 
 // ---------- gesti sulle carte (10, gesti.js) ----------
