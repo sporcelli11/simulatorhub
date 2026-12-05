@@ -100,7 +100,7 @@ for (const id of Object.keys(SEATS)){
     const end = play(id);
     const fin = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(end, 'fine'), UI[id], null);
     assert.match(fin, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci/);
-    assert.match(fin, /Entri alla prossima/);
+    assert.match(fin, /Ti siedi alla prossima/);
   });
 
   test(`${id}: la TV disegna il tavolo e la fine, mai una mano`, () => {

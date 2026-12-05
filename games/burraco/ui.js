@@ -41,7 +41,7 @@ const BREVE = {
   'Nel primo giro non si chiude.': 'Primo giro: non si chiude',
   'Non si chiude scartando una matta.': 'La matta non chiude',
   'Per chiudere devi tenere una carta da scartare.': 'Tieni una carta da scartare',
-  'La carta presa dagli scarti non si scarta in questo turno.': 'Non scartare la carta presa',
+  'Non puoi scartare la carta appena presa dagli scarti.': 'Non scartare la carta presa',
 };
 export const vincoloBreve = (v) => (v ? BREVE[v] || v : '');
 /** Perché qualcosa è fermo, in breve (HTML sicuro). */
@@ -258,7 +258,7 @@ export default {
 
   hand(st, sel){
     const v = st.view, me = st.me?.seat;
-    if (me == null) return `${momento('Guardi la partita.', { alto: true })}${azioni()}`;
+    if (me == null) return `${momento('Guardi la partita', { alto: true })}${azioni()}`;
     const s = norm(sel), hand = v.hand || [];
     const legal = st.legal || [];
     if (v.phase === 'smazzata'){
@@ -294,8 +294,8 @@ export default {
       else if (ch.scarta) hint = hand.length === 1 ? (taken ? 'Scarta e chiudi!' : 'Scarta e prendi il pozzetto') : 'Puoi scartare';
       else if (cards.length === 1) hint = fermo(st);
       else if (meldInfo(cards)) hint = v.vincolo ? fermo(st) : 'Ora non si può calare';
-      else if (cards.length < 3) hint = 'Servono tre carte';
-      else hint = 'Non è un gioco';
+      else if (cards.length < 3) hint = 'Servono almeno 3 carte';
+      else hint = 'Né scala né tris';
     }
     const fresh = new Set(v.fresh || []);
     const chosen = new Set(cards);

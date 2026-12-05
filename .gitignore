@@ -10,3 +10,5 @@ Thumbs.db
 *.key
 *-key.pem
 .dev.vars
+# copie di lavoro degli agenti (git worktree)
+.claude/worktrees/

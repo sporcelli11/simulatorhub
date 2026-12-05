@@ -59,7 +59,7 @@ function lastText(st){
 /** Il momento della TV (tv.js): di chi è il turno; a fine mano chi ridà le carte. */
 function moment(st){
   const v = st.view;
-  if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>${v.turn === v.dealer ? 'il mazziere tiene o cambia con il mazzo' : 'tiene o scambia'}</small>`;
+  if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>${v.turn === v.dealer ? 'tiene o cambia con il mazzo' : 'tiene o scambia'}</small>`;
   if (!v.summary) return '';
   return v.summary.final ? 'Fine della partita' : `Fine della mano <small>${daLeCarte(st)}</small>`;
 }
@@ -68,7 +68,7 @@ function moment(st){
 function summaryText(st){
   const v = st.view, s = v.summary;
   if (!s) return '';
-  if (s.replay) return 'Sono tutti all’ultima vita e pari: la mano non conta, si rigioca.';
+  if (s.replay) return 'Tutti all’ultima vita e pari: si rigioca la mano.';
   let text = `${lastText(st) && st.view.last?.type !== 'tiene' ? `${lastText(st)} ` : ''}La più bassa è ${RANK[s.low]}: ${s.losers.length === 1 ? 'perde una vita' : 'perdono una vita'} ${names(st, s.losers)}.`;
   if (s.out.length && !s.together) text += ` ${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}.`;
   if (s.final) text += s.winners.length > 1 ? ` Vincono insieme ${names(st, s.winners)}!` : ` Vince ${names(st, s.winners)}!`;
@@ -132,7 +132,7 @@ export default {
         <div class="cu-info">
           <p class="cu-mano">Mano ${v.hand} · mazziere ${esc(nameOf(st, v.dealer))}</p>
           ${v.phase === 'giro' && lastText(st) ? `<p class="cu-ultima">${lastText(st)}</p>` : s ? `<p class="cu-ultima">${summaryText(st)}</p>` : ''}
-          <p class="cu-nota">La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. Vite: segnalini senza alcun valore.</p>
+          <p class="cu-nota">La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. Vite: segnalini senza valore.</p>
         </div>${cut}
       </div>
       <div class="cu-giocatori">${tiles}</div>
@@ -141,7 +141,7 @@ export default {
 
   hand(st, sel){
     const v = st.view, seat = st.me?.seat;
-    if (seat == null) return momento('Guardi la partita.');
+    if (seat == null) return momento('Guardi la partita');
     const p = v.players[seat], s = v.summary;
     // nel tuo turno la carta si tocca e si trascina (data-play); alzata dal primo tocco quando può anche andare altrove
     const mia = cartaMia(st), alzata = mia && sel === mia;
@@ -158,7 +158,7 @@ export default {
       else if (can(st, 'tengo')){
         go = true;
         // alzata: il secondo tocco la tiene (con «Un tocco» anche quando tenerla è l'unica mossa: la tiene subito)
-        hint = alzata ? 'Tocca di nuovo per tenerla' : 'Tocca a te';
+        hint = alzata ? 'Tocca ancora per tenerla' : 'Tocca a te';
         const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
         if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${nextName} ha il re</p>`;

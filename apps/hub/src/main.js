@@ -233,7 +233,7 @@ function enter(r){
       // il nome ricordato non basta (tavolo pieno, nome vuoto): si mostra il modulo del nome con l'errore
       if (['pieno', 'nome', 'chiave'].includes(e.code) && !shown?.me) nomeRifiutato = true;
       gesti.errore();   // una carta lasciata dal dito che aspettava il tavolo torna in mano
-      lastError = e.msg || 'Non si può fare adesso.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500);
+      lastError = e.msg || 'Ora non si può.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500);
     },
     onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
   });
@@ -292,11 +292,11 @@ function chiediUscita(){
   if (r.page !== 'telefono' || !st?.me){ conn?.close(); return go('#/'); }
   if (tavoloVuoto(st)) return lascia(catalogo(r.code));
   if (st.table.phase === 'partita' && st.me.seat != null){
-    return chiediConferma({ titolo: 'Lasci la partita?', testo: `Il tuo posto resta: quando tocca a te gli altri ti aspettano. Rientri con il codice ${r.code} o dalla pagina d’inizio.`,
-      si: 'Esci lo stesso', no: 'Resta', onSi: () => go('#/') });
+    return chiediConferma({ titolo: 'Esci dalla partita?', testo: `Il tuo posto resta e, quando tocca a te, gli altri ti aspettano. Rientri con il codice ${r.code} o dalla pagina d’inizio.`,
+      si: 'Esci', no: 'Resta', onSi: () => go('#/') });
   }
   const next = st.me.capo ? altroCapo(st) : null;
-  chiediConferma({ titolo: 'Lascia il tavolo', testo: [`Lasci il tavolo ${r.code}? Potrai rientrare con il codice.`, ...(next ? [`Il ruolo di capotavola passa a ${next.name}.`] : [])],
+  chiediConferma({ titolo: 'Lasci il tavolo?', testo: [`Potrai rientrare con il codice ${r.code}.`, ...(next ? [`Il capotavola diventa ${next.name}.`] : [])],
     si: 'Lascia', no: 'Resta', onSi: lascia });
 }
 function lascia(dove = '#/'){
@@ -410,7 +410,7 @@ document.addEventListener('click', (e) => {
     case 'foglio-computer': return apriComputer(ctxTavolo());
     case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
     case 'interrompi':
-      return chiediConferma({ titolo: 'Interrompi la partita', testo: 'La partita finisce per tutti e tornate al salotto. Interrompere?', si: 'Interrompi', no: 'Continua a giocare',
+      return chiediConferma({ titolo: 'Interrompi la partita?', testo: 'La partita finisce per tutti e tornate al tavolo.', si: 'Interrompi', no: 'Continua',
         onSi: () => conn?.send({ t: 'salotto' }) });
   }
   if (!conn) return;
@@ -495,7 +495,7 @@ document.addEventListener('submit', (e) => {
   }
   if (f.dataset.form === 'computer' && prep){
     const field = f.elements.name;
-    if (field){ const name = field.value.trim(); if (!name){ field.focus(); return err('Scrivi il tuo nome: lo vedono i computer al tavolo.'); } saveName(name); }
+    if (field){ const name = field.value.trim(); if (!name){ field.focus(); return err('Scrivi il tuo nome.'); } saveName(name); }
     ricordaComputer(prep);
     f.querySelector('button[type="submit"]')?.classList.add('carica');
     return openTable({ game: prep.id, modo: 'computer', opzioni: prep.opzioni, solo: { posti: prep.posti, livello: prep.livello } });

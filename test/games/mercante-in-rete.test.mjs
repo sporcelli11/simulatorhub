@@ -511,7 +511,7 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   const m = createMatch(game, { seats: 4, seed: SEED });
   assert.match(ui.hand(stFor(m, 0)), /Quante carte vendi\? <small>Ne restano 4<\/small>/);
   assert.match(ui.hand(stFor(m, 1)), /Sceglie Ada/);
-  assert.equal(ui.hand(stFor(m, null)), '<p class="momento" aria-live="polite"><span>Guardi la partita.</span></p>', 'il momento comune (PL-B, B6)');
+  assert.equal(ui.hand(stFor(m, null)), '<p class="momento" aria-live="polite"><span>Guardi la partita</span></p>', 'il momento comune (PL-B, B6)');
   assert.deepEqual(ui.act(stFor(m, 0), 'lotto:1'), { type: 'lotto', n: 1 });
   assert.equal(ui.act(stFor(m, 1), 'lotto:1'), null);
   assert.equal(ui.act(stFor(m, 0), 'estrai'), null);

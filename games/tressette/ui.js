@@ -19,7 +19,7 @@ import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 const PLACES = { 2: ['basso', 'alto'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
-const TEAM = ['Coppia gialla', 'Coppia blu'];
+const TEAM = ['Coppia gialla', 'Coppia azzurra'];
 const sideName = (st, team) => (st.view.seats === 4 ? TEAM[team] : nameOf(st, team));
 const sidePlayers = (st, team) => st.view.teams.flatMap((t, seat) => (t === team ? [nameOf(st, seat)] : [])).join(' e ');
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -93,7 +93,7 @@ function summaryHTML(st, { title = true } = {}){
   ].join('');
   const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-    <p class="ts-nota">Carte: l’asso vale 1, tre, due e figure un terzo. I terzi che avanzano non si contano.</p>${tie}`;
+    <p class="ts-nota">Carte: l’asso vale 1 punto; tre, due e figure un terzo. I terzi che avanzano non contano.</p>${tie}`;
   const chi = title ? `<ul class="ts-smazzata">${cols.map((t) => `<li><span class="chi-nome">${v.seats === 4 ? segno(t) : ''}${esc(v.seats === 4 ? sidePlayers(st, t) : sideName(st, t))}</span>${conta('punti', s.points[t], `${s.points[t]} ${s.points[t] === 1 ? 'punto' : 'punti'} nella smazzata`)}</li>`).join('')}</ul>` : '';
   return `<div class="ts-riepilogo">${title ? `<h3 class="ts-titolo">Smazzata ${s.deal}</h3>` : ''}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
 }
@@ -197,12 +197,12 @@ export default {
     let hint;
     if (!myTurn) hint = v.showWinner != null ? `Prende ${esc(nameOf(st, v.showWinner))}` : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
     else if (picked && !picked.length) hint = perche(st);
-    else if (picked) hint = 'Tocca di nuovo';
+    else if (picked) hint = 'Tocca ancora per giocarla';
     else if (v.vincolo) hint = `${tuoTurno()} <small>${esc(v.vincolo)}</small>`;
     else hint = tuoTurno();
 
     const accs = legal.filter((a) => a.type === 'accusa');
-    if (accs.length && !sel) hint = `${tuoTurno()} <small>Prima accusa</small>`;
+    if (accs.length && !sel) hint = `${tuoTurno()} <small>Accusa prima di giocare</small>`;
     const accHTML = accs.length ? `<div class="ts-azioni" role="group" aria-label="Accuse">${accs.map((a) => {
       const c = parseCombo(a.combo);
       return `<button class="ts-pulsante ts-accusa-btn" type="button" data-act="accusa:${esc(a.combo)}">${esc(accusaText(c))} <b>+${c.points}</b></button>`;

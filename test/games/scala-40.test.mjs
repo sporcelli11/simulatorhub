@@ -588,7 +588,7 @@ test('scala 40: interfaccia — carte alzate, il «+» per preparare e aprire, a
   // una carta sola prima dell'apertura: solo lo scarto; il momento dice perché il resto è fermo
   assert.deepEqual(ui.bersagli(st, ['Q2#1']), ['pozzo']);
   assert.match(ui.hand(st, 'Q2#1'), /Prima devi aprire con 40 punti/);
-  assert.match(ui.hand(st, 'H9#1,Q9#1'), /Servono tre carte/);
+  assert.match(ui.hand(st, 'H9#1,Q9#1'), /Servono almeno 3 carte/);
   // un'altra carta trascinata da sola: le alzate restano alzate
   assert.deepEqual(ui.lascia(st, ['Q2#1'], 'pozzo', 'H9#1,Q9#1'), { action: { type: 'scarta', card: 'Q2#1' }, sel: 'H9#1,Q9#1' });
   // preparati due giochi: si riprendono in mano (trascinati sulle carte o toccati); con 57 punti si apre

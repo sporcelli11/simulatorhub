@@ -143,7 +143,7 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '' } = {})
   // una riga sola (09 §2): chi apre sarà capotavola; chi entra sa con chi gioca
   const frase = apre ? 'Sarai il capotavola' : capo ? `Al tavolo di ${esc(capo.name)}` : 'Le tue carte le vedi solo tu';
   return `<div class="salotto pagina-nome">${bars}
-    <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all'inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
+    <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
     <form class="centro-modulo" data-form="nome" novalidate>
       <h1 class="titolo-schermo">Come ti chiami?</h1><p class="nota">${frase}</p>
       <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" aria-label="Il tuo nome" required>
@@ -168,7 +168,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '' } = {}){
 export function aspettaHTML(r, st, g, { bars = '' } = {}){
   return `<div class="salotto pagina-attesa">${bars}${testa(r, g, false)}
     <section class="ovale" aria-label="Al tavolo: ${st.table.members.length}">${pedineHTML(st, { posti: Math.min(st.table.members.length, 8) })}</section>
-    <p class="stato" role="status">Aspetti di sederti: entri alla prossima partita</p>
+    <p class="stato" role="status">Ti siedi alla prossima partita</p>
     ${g ? `<div class="tondi">${tondo('regole', 'regole', 'Regole')}</div>` : ''}</div>`;
 }
 

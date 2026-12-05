@@ -401,14 +401,14 @@ function vincoloOf(s, seat){
   const opened = s.opened[seat];
   if (s.phase === 'pesca'){
     if (!s.pozzo.length || canTakePozzo(s, seat)) return null;
-    if (opened) return 'Lo scarto si prende solo se lo usi subito in un gioco.';
-    return s.options.aperturaConScarto ? 'Lo scarto si prende solo se apri subito usandolo.' : 'Lo scarto si prende solo dopo aver aperto.';
+    if (opened) return 'Lo scarto si prende solo se lo usi subito.';
+    return s.options.aperturaConScarto ? 'Lo scarto si prende solo se apri subito con quello.' : 'Lo scarto si prende solo dopo aver aperto.';
   }
   if (s.phase !== 'gioca') return null;
-  if (s.must && !stagedIds(s).has(s.must)) return isJolly(s.must) ? 'Devi usare subito il jolly: calalo o attaccalo.' : 'Devi usare subito la carta presa dal pozzo: calala o attaccala.';
+  if (s.must && !stagedIds(s).has(s.must)) return isJolly(s.must) ? 'Devi usare subito il jolly: calalo o attaccalo.' : 'Devi usare subito la carta del pozzo: calala o attaccala.';
   if (!opened) return `Prima devi aprire con ${OPENING} punti${s.options.aperturaSenzaJolly ? ' senza jolly' : ''}.`;
   const pool = poolOf(s, seat);
-  if (discards(s, seat, pool).length < canonical(pool).length) return 'Non si scarta una carta che si attacca a un gioco in tavola.';
+  if (discards(s, seat, pool).length < canonical(pool).length) return 'Non puoi scartare una carta che si attacca.';
   return null;
 }
 

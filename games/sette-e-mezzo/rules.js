@@ -212,9 +212,9 @@ export default {
 
     if (type === 'punta'){
       if (s.phase !== 'puntate') throw new RuleError('Ora non si mettono gettoni.', 'turno');
-      if (!s.order.includes(seat)) throw new RuleError('In questa mano tu non metti gettoni.', 'turno');
+      if (!s.order.includes(seat)) throw new RuleError('In questa mano non metti gettoni.', 'turno');
       if (s.bets[seat] != null) throw new RuleError('Hai già messo i tuoi gettoni.');
-      if (!betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).includes(action.amount)) throw new RuleError('Scegli uno dei numeri di gettoni proposti.');
+      if (!betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).includes(action.amount)) throw new RuleError('Scegli tra i gettoni proposti.');
       s.bets[seat] = action.amount;
       if (s.order.every((p) => s.bets[p] != null)){ s.phase = 'giro'; s.turn = s.order[0]; }
       return s;

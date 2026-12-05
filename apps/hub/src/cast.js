@@ -56,19 +56,18 @@ export function castHelp(code, why = ''){
     <h2 id="aiuto-tv-titolo">Trasmetti il tavolo sulla TV</h2>
     ${why === 'nessuna' ? '<p class="avviso errore">Non trovo TV o Chromecast: devono essere accesi e sulla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
     <div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
-      <p>Con <b>Chrome</b> su Android o sul computer tocca <b>«Trasmetti sulla TV»</b> e scegli la TV: la TV diventa il tavolo e <b>le tue carte restano su questo telefono</b>.</p>
+      <p>Con <b>Chrome</b> su Android o sul computer tocca «Collega la TV» e scegli la TV. La TV mostra il tavolo e <b>le tue carte restano su questo telefono</b>.</p>
       ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.</p>'}</div>
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
-      <p>Su iPhone, iPad e Mac il browser può solo duplicare lo schermo intero. Allora <b>questo schermo diventa il tavolo</b> e qui le carte non si vedono: si gioca dagli altri telefoni.</p>
+      <p>Su iPhone, iPad e Mac il browser può solo duplicare lo schermo intero. Così <b>questo schermo diventa il tavolo</b> e qui le carte non si vedono: si gioca dagli altri telefoni.</p>
       ${code && here.page !== 'tv' ? `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>` : ''}
-      <p class="nota">Centro di Controllo › Duplica schermo (iPhone) · Impostazioni rapide › Trasmetti (Android).</p></div>
-    <p class="nota">In arrivo l'app Tavolata: trasmetterà il tavolo tenendo le carte sul telefono anche su iPhone.</p>`;
+      <p class="nota">Centro di Controllo › Duplica schermo (iPhone) · Impostazioni rapide › Trasmetti (Android).</p></div>`;
   if (!d.open) d.showModal();
 }
 
 /** Pulsante della trasmissione nel salotto (grande per il capotavola) o stato «in onda». */
 export function tvButton(code, big, invite){
-  if (onAir(code)) return `<div class="in-onda" role="status"><span class="spia" aria-hidden="true"></span><span>In onda sulla TV: il tavolo è lì, le tue carte qui.</span><button class="link" type="button" data-act="ferma-tv">Ferma</button></div>`;
-  return big ? `<button class="btn grande btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Trasmetti sulla TV</span></button><p class="nota tv-nota">La TV diventa il tavolo. Le tue carte restano su questo telefono.</p>`
-    : `<button class="link link-tv" type="button" data-act="cast">${ICON.tv}Trasmetti sulla TV</button>`;
+  if (onAir(code)) return `<div class="in-onda" role="status"><span class="spia" aria-hidden="true"></span><span>TV collegata: il tavolo è lì, le tue carte qui.</span><button class="link" type="button" data-act="ferma-tv">Ferma</button></div>`;
+  return big ? `<button class="btn grande btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button><p class="nota tv-nota">La TV mostra il tavolo, le tue carte restano su questo telefono.</p>`
+    : `<button class="link link-tv" type="button" data-act="cast">${ICON.tv}Collega la TV</button>`;
 }

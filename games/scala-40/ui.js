@@ -77,7 +77,7 @@ function lastText(st){
   if (l.type === 'cala') return `${who} ha calato un gioco.`;
   if (l.type === 'attacca') return `${who} ha attaccato ${longName(l.card)}${l.owner !== l.seat ? ` a un gioco di ${esc(nameOf(st, l.owner))}` : ''}.`;
   if (l.type === 'sostituisci') return `${who} ha preso il jolly mettendo ${longName(l.card)}.`;
-  if (l.type === 'scarta') return `${who} ha scartato ${longName(l.card)}.${l.rimescola ? ' Il tallone è finito: il pozzo è stato rimescolato.' : ''}`;
+  if (l.type === 'scarta') return `${who} ha scartato ${longName(l.card)}.${l.rimescola ? ' Tallone finito: si rimescola il pozzo.' : ''}`;
   return '';
 }
 
@@ -86,7 +86,7 @@ function tableText(st){
   const v = st.view, s = v.summary;
   if (v.phase === 'pesca' || v.phase === 'gioca') return lastText(st);
   if (!s) return '';
-  let text = s.closer != null ? `${esc(nameOf(st, s.closer))} ha chiuso${s.inMano ? ' in mano: punti doppi' : ''}!` : 'Tallone e pozzo finiti: nessuno ha chiuso, ognuno conta le carte che ha.';
+  let text = s.closer != null ? `${esc(nameOf(st, s.closer))} ha chiuso${s.inMano ? ' in mano: punti doppi' : ''}!` : 'Tallone e pozzo finiti, nessuno ha chiuso: si contano le carte in mano.';
   if (s.out.length) text += ` ${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}.`;
   if (s.final && s.winners) text += s.winners.length > 1 ? ` Vincono ${names(st, s.winners)}.` : ` Vince ${names(st, s.winners)}.`;
   return text;
@@ -102,7 +102,7 @@ function summaryHTML(st){
     const rest = h.length ? h.map((id) => cardHTML(id, { tag: 'span', extra: 'mini-faccia' })).join('') : '<span class="s4-nessuna">nessuna carta</span>';
     const note = closed ? 'ha chiuso' : !s.opened[p] ? 'non aveva aperto' : '';
     return `<tr class="${closed ? 's4-chiude' : ''} ${s.out.includes(p) ? 's4-esce' : ''}"><th scope="row">${esc(nameOf(st, p))}<small>${note}</small></th>
-      <td class="s4-resto">${rest}</td><td class="s4-num">${closed ? '0' : `+${s.points[p]}`}</td>${single ? '' : `<td class="s4-num"><b>${s.scores[p]}</b>${s.out.includes(p) ? '<small>eliminato</small>' : ''}</td>`}</tr>`;
+      <td class="s4-resto">${rest}</td><td class="s4-num">${closed ? '0' : `+${s.points[p]}`}</td>${single ? '' : `<td class="s4-num"><b>${s.scores[p]}</b>${s.out.includes(p) ? '<small>fuori</small>' : ''}</td>`}</tr>`;
   }).join('');
   // in vista chi ha chiuso e i punti di ognuno; la tabella con le carte rimaste nei dettagli (aperti sulla TV)
   const chi = s.hands.map((h, p) => (h ? `<li class="${s.closer === p ? 's4-chiude' : ''}"><span class="chi-nome">${esc(nameOf(st, p))}</span>${s.closer === p ? '<span class="s4-segno">Chiude</span>' : conta('punti', `+${s.points[p]}`, `${points(s.points[p])} in questa mano`)}</li>` : '')).join('');
@@ -228,7 +228,7 @@ export default {
 
   hand(st, sel){
     const v = st.view, seat = st.me?.seat, legal = legalOf(st);
-    if (seat == null) return `${momento('Guardi la partita.', { alto: true })}${azioni()}`;
+    if (seat == null) return `${momento('Guardi la partita', { alto: true })}${azioni()}`;
     if (v.out[seat] && v.phase !== 'riepilogo') return `${momento('Sei fuori')}${azioni()}`;
     const can = (type) => legal.some((a) => a.type === type);
     const turn = myTurn(st);
@@ -290,7 +290,7 @@ export default {
       if (scelte) hint = 'Scegli come';
       else if (!ids.length || mosse) hint = v.vincolo ? `${tuoTurno()} <small>${esc(v.vincolo)}</small>` : tuoTurno();
       else if (ids.length === 1) hint = perche(st);
-      else hint = ids.length === 2 ? 'Servono tre carte' : 'Non è un gioco';
+      else hint = ids.length === 2 ? 'Servono almeno 3 carte' : 'Né scala né tris';
     }
     return `${momento(hint, { turno: go, alto: true })}${scelte}<div class="mano-scorre s4-zona">${cardsRow}${extra}</div>${azioni(btns)}`;
   },

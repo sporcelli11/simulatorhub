@@ -174,7 +174,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     const name = cleanName(msg.name);
     if (!me){
       // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
-      if (table.phase === 'partita') return fail('iniziata', 'La partita è già iniziata: entri appena finisce.');
+      if (table.phase === 'partita') return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name, bot: null };

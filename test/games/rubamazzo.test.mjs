@@ -265,7 +265,7 @@ test('rubamazzo: interfaccia — tocchi, gesti (prendi, ruba, lascia: punti d\'a
   assert.ok(!('action' in ui.tap(st, 'C3', 'C3')), 'nemmeno al secondo tocco');
   const hand = ui.hand(st, 'D9');
   assert.ok(!hand.includes('data-play="D9#') && !hand.includes('Prendi') && !hand.includes('Ruba'), 'niente pulsanti di scelta');
-  assert.ok(hand.includes('Scegli che cosa fare'));
+  assert.ok(hand.includes('Scegli che cosa prendere'));
   const punti = ui.table(st, 'D9');
   for (const k of ['tavolo', 't:S9', 't:B4', 'p:1', 'p:2']) assert.ok(punti.includes(`data-drop="${k}"`), `${k} disegnato`);
   assert.ok(!punti.includes('data-drop="p:0"'), 'il proprio mazzetto non è un punto d\'arrivo');
@@ -283,13 +283,13 @@ test('rubamazzo: interfaccia — tocchi, gesti (prendi, ruba, lascia: punti d\'a
   assert.ok(/data-card="B4"/.test(ui.table(st1, 'C4')) && ui.table(st1, 'C4').includes('rm-scelta'), 'la carta da prendere');
   assert.ok(!ui.table(st1, null).includes('rm-scelta'));
   assert.deepEqual(ui.tap(st1, 'D9', 'D9'), { action: ruba('D9', 2), sel: null }, 'una sola mossa: il secondo tocco gioca');
-  assert.ok(ui.hand(st1, 'D9').includes('Tocca di nuovo'));
+  assert.ok(ui.hand(st1, 'D9').includes('Tocca ancora per giocarla'));
   const two = state({ n: 3, hands: [['D9', 'C3'], ['B1'], ['B2']], table: ['B4'], piles: [[], [], ['B3', 'B9']], stock: ['C1', 'C5', 'C6'] });
   const st2 = { ...st, view: rubamazzo.view(two, 0), legal: rubamazzo.legal(two, 0) };
   assert.deepEqual(ui.tap(st2, 'D9', 'D9'), { sel: 'D9' }, 'ruba o cala: due scelte');
   assert.deepEqual(ui.bersagli(st2, ['D9']), ['p:2', 'tavolo']);
   assert.deepEqual(ui.lascia(st2, ['D9'], 'tavolo', 'D9'), { action: lascia('D9'), sel: null }, 'sul tavolo: la carta si lascia');
-  assert.ok(ui.hand(st2, 'D9').includes('Scegli che cosa fare'));
+  assert.ok(ui.hand(st2, 'D9').includes('Scegli che cosa prendere'));
   // fotogrammi: furto e presa si vedono per un attimo, il calo no
   const stole = rubamazzo.apply(s0, 0, ruba('D9', 2));
   const next = { ...st, view: rubamazzo.view(stole, 0), legal: [], status: rubamazzo.status(stole) };

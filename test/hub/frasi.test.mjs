@@ -54,7 +54,7 @@ test('fuori dal browser (prove in node) vale la forma esplicita a due tocchi', (
 test('carte ferme: la frase del tavolo (view.vincolo) o la riserva', () => {
   assert.equal(perche(st(0, [], { vincolo: 'Rispondi a coppe' })), 'Rispondi a coppe');
   assert.equal(perche(st(0, [], { vincolo: null })), FERMA);
-  assert.equal(FERMA, 'Ora non si può giocare', 'al più cinque parole (08, 09 §2)');
+  assert.equal(FERMA, 'Ora non puoi giocarla', 'al più cinque parole (08, 09 §2)');
   assert.equal(perche(st(0, [], { vincolo: '<i>' })), '&lt;i&gt;');
 });
 

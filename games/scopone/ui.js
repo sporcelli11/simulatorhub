@@ -17,7 +17,7 @@ const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
 const placeOf = (seat, viewer) => PLACES[(seat - viewer + 4) % 4];
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const teamName = (st, team) => `${nameOf(st, team)} e ${nameOf(st, team + 2)}`;
-const COLORE = ['gialla', 'blu'];
+const COLORE = ['gialla', 'azzurra'];
 const movesOf = (st, card) => (st.legal || []).filter((a) => a.type === 'gioca' && a.card === card);
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // carte disegnate dentro i gruppi e i riepiloghi: non sono «la» carta, quindi niente data-card (l'app fa scorrere le
@@ -49,7 +49,7 @@ function summaryHTML(st, { title = true } = {}){
     `<tr class="sn-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
     `<tr class="sn-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
   ].join('');
-  const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${s.rest.cards.length} carte`} in tavola: ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
+  const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col"><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
@@ -140,7 +140,7 @@ export default {
     else if (gruppi.length > 1){
       frase = 'Scegli la presa';
       choice = `<div class="sn-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="sn-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
-    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca di nuovo' : 'Non prende niente';
+    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca ancora per giocarla' : 'Non prende niente';
     else frase = 'Scegli la presa';
     return `${momento(frase, { turno })}${choice}<div class="mano sn-mano n${hand.length}">${cards}</div>`;
   },
