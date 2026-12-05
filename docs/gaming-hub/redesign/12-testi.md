@@ -107,7 +107,54 @@ Burraco, Rubamazzo, Tombola, Sette e mezzo e Mercante in rete.
 | Burraco pulito (senza matte) 200; semipulito (…) 150; sporco 100. Chiusura 100. | tre punti separati in «Punti e fine», uno per tipo di burraco, poi «La chiusura vale 100.» |
 | Rubamazzo: un paragrafo unico con presa, furto e obbligo | «Da ricordare: si prende solo la carta di pari valore, mai per somma. Se puoi prendere, devi prendere.» + sezioni «Come si prende» e «Rubare» con esempio |
 
-## 5. Dubbi e cose da controllare
+## 5. Secondo giro: le scritte delle partite (05/12/2026)
+
+Prima si è unito `unione/scala40` (Scala 40 con i gesti, `momento(testo, { turno, alto })`): nessun conflitto. Poi
+stesso metodo su tutto ciò che si legge giocando: il momento sopra la mano, le righe piccole sotto «Tocca a te», i
+riepiloghi, le etichette per chi legge con la voce, i messaggi dei motori e del tavolo. Criterio in più: a 360 px una
+riga lunga va a capo e sposta la mano, quindi il momento resta entro cinque parole e la riga piccola entro dieci circa.
+
+| File | Che cosa cambia |
+|---|---|
+| `games/scala-40/rules.js` | vincoli più corti: «Lo scarto si prende solo se lo usi subito.», «Devi usare subito la carta del pozzo: calala o attaccala.», «Non puoi scartare una carta che si attacca.» |
+| `games/burraco/rules.js` | «Prima pesca una carta o prendi gli scarti.», «Non ci sono scarti da prendere.», «Un tris di questo valore c’è già: attacca lì le carte.», «Non puoi scartare la carta appena presa dagli scarti.», errori senza parentesi |
+| `games/{briscola,rubamazzo,scopa,scopone,tressette}/rules.js` | «Non hai questa carta in mano.», «Con questa carta non puoi prendere così.»; Tressette: «In questa partita le accuse non si dichiarano.» |
+| `games/sette-e-mezzo/rules.js` | «In questa mano non metti gettoni.», «Scegli tra i gettoni proposti.» |
+| `services/table/src/table.js` | «La partita è già iniziata: ti siedi appena finisce.» |
+| `games/scala-40/ui.js` | «Servono almeno 3 carte», «Né scala né tris», «Tallone finito: si rimescola il pozzo.», «fuori» al posto di «eliminato» |
+| `games/{briscola,scopa,scopone,rubamazzo,tressette}/ui.js`, `games/cucu/ui.js` | «Tocca ancora per giocarla» / «Tocca ancora per tenerla» al posto di «Tocca di nuovo» |
+| `games/scopa/ui.js`, `games/scopone/ui.js`, `games/rubamazzo/ui.js` | «L’ultima carta in tavola va ad Anna, che ha preso per ultimo.»; Rubamazzo: «Scegli che cosa prendere» |
+| `games/tressette/ui.js` | «Accusa prima di giocare» al posto di «Prima accusa»; nota dei terzi con il punto e virgola |
+| `games/tombola/ui.js` | «ne manca 1» (prima «ne mancano 1») |
+| `games/cucu/ui.js` | «Tutti all’ultima vita e pari: si rigioca la mano.», «tiene o cambia con il mazzo», «segnalini senza valore» |
+| `games/mercante-in-rete/ui.js` | «gettoni divisi tra tutti» (prima «divise»), «Nessuno le vuole: restano fuori dal gioco» quando le carte sono più di una |
+| `games/{scala-40,cucu,sette-e-mezzo,mercante-in-rete}/ui.js` | «Guardi la partita» senza punto, come gli altri momenti |
+| `apps/hub/src/partita.js`, `salotto.js` | «Ti siedi alla prossima» a fine partita; apostrofo tipografico in «Torna all’inizio» |
+
+Rivisti e lasciati: `frasi.js`, `gesti.js` (nessun testo visibile), `tv.js`, `tv-salotto.js`, `menu-tavolo.js`, le
+scritte di Briscola, Sette e mezzo e gran parte di Mercante, i messaggi del Mercante e della Tombola.
+**Non toccati per accordo**: `games/burraco/ui.js` e `games/burraco/style.css` (il Burraco riceve i gesti su un altro
+ramo): lì restano «Servono tre carte», «Non è un gioco» e «Guardi la partita.», da allineare dopo l'unione.
+
+Una prova della Scala 40 vieta nel testo visibile le parole dei pulsanti di mossa (Pesca, Prendi, Cala, Scarta…, 10 §1):
+per questo i vincoli non cominciano con un imperativo come «Prendi lo scarto…» o «Cala o attacca…».
+
+### Esempi prima/dopo (partita)
+
+| Prima | Dopo |
+|---|---|
+| Tocca di nuovo | Tocca ancora per giocarla |
+| Servono tre carte · Non è un gioco | Servono almeno 3 carte · Né scala né tris |
+| Lo scarto si prende solo se lo usi subito in un gioco. | Lo scarto si prende solo se lo usi subito. |
+| Non si scarta una carta che si attacca a un gioco in tavola. | Non puoi scartare una carta che si attacca. |
+| Prima peschi una carta o raccogli gli scarti. | Prima pesca una carta o prendi gli scarti. |
+| Avete già un gruppo di questo valore: attacca le carte a quello. | Un tris di questo valore c’è già: attacca lì le carte. |
+| Tocca a te · Prima accusa | Tocca a te · Accusa prima di giocare |
+| Le ultime 3 carte in tavola: ad Anna, che ha preso per ultimo. | Le ultime 3 carte in tavola vanno ad Anna, che ha preso per ultimo. |
+| Il tallone è finito: il pozzo è stato rimescolato. | Tallone finito: si rimescola il pozzo. |
+| ne mancano 1 · 10 gettoni divise tra tutti | ne manca 1 · 10 gettoni divisi tra tutti |
+
+## 6. Dubbi e cose da controllare
 
 - **Aggiunte alle regole prese dal motore**, non dal vecchio testo: Rubamazzo («Anche rubare un mazzetto conta come
   presa», «Rubare non è obbligatorio»), Scala 40 (il jolly preso dalla tavola va usato subito; la carta che si attacca
@@ -119,3 +166,6 @@ Burraco, Rubamazzo, Tombola, Sette e mezzo e Mercante in rete.
 - `cast.js`: tolta la riga «In arrivo l'app Tavolata…». Se l'utente vuole annunciare l'app, va rimessa con il suo
   consenso (G6 la tratta come idea).
 - Non verificato su TV vere né su iPhone: le regole sono state viste solo nel Chromium delle prove.
+- Secondo giro: «Né scala né tris» copre anche il poker (4 carte dello stesso valore), che è un tris più lungo;
+  «Un tris di questo valore c’è già» vale per i giochi della propria parte (in 4, anche del compagno).
+- «Bruno ruba a Lella» (Rubamazzo) resta così: con «il mazzetto» il momento passerebbe le cinque parole.
