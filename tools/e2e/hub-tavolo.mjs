@@ -142,7 +142,9 @@ try {
   assert.equal(await carla.locator('.pagina-attesa [data-act="regole"]').count(), 1);
   assert.equal(await carla.locator('.pagina-attesa a[href="#/"]').count(), 1, 'una sola uscita: «Torna all\'inizio» (R11)');
   await carla.fill('input[name="name"]', 'Carla'); await carla.click('[data-form="nome"] button[type="submit"]');
-  await carla.waitForSelector('text=Entrerai come');
+  // chi entrerà: la pedina e il nome con «tu» («Entrerai come» è per il lettore di schermo)
+  await carla.waitForSelector('.chi-sei .persona.io');
+  assert.match(await carla.textContent('.chi-sei'), /Entrerai come\s*C\s*Carla tu/);
   await shot(carla, '05b-partita-in-corso');
 
   step('si gioca fino alla fine (un tocco o due per giocare una carta)');

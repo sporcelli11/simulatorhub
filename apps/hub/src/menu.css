@@ -75,8 +75,13 @@ button.bt.entra-codice:active { box-shadow: 0 1px 0 var(--spessore); transform: 
 .nastrino .ico { width: 1.25rem; height: 1.25rem; }
 .griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spazio-2); }
 .altri-giochi { margin: 0; text-align: center; }
-.presto .presto-gruppo { margin: 0 0 var(--sp-1); }
 .presto h2 { margin-bottom: var(--sp-1); }
+/* In arrivo: un titolo per gruppo e i giochi in elenco, ognuno con il nome e le sue persone e i minuti */
+.presto .presto-gruppo { margin: var(--sp-3) 0 var(--sp-1); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); color: var(--testo-2); }
+.presto-giochi { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.presto-gioco { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem var(--sp-3); }
+.presto-gioco b { font: 400 var(--fs-3)/1.2 var(--font-titoli); }
+.presto-riga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-weight: var(--peso-forte); }
 /* «Come funziona»: l'elenco dei tre modi e i collegamenti che prima stavano nel piede */
 .modi-lista { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }
 .modi-lista li { display: flex; gap: var(--sp-3); align-items: flex-start; }
@@ -106,8 +111,8 @@ ul.dati .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
 .modi-pannello { display: grid; gap: var(--spazio-2); }
 .modo-nota { display: flex; align-items: center; gap: .5rem; margin: 0; font-weight: var(--peso-forte); }
 .modo-nota .ico { color: var(--oro-400); }
-/* «Giochi come Sara · Cambia» (S9, S16) */
-.chi-sei { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-1); margin: 0; }
+/* chi gioca (S9, S16): la pedina, il nome con «tu», «Cambia» */
+.chi-sei { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-2); margin: 0; }
 .modi-pannello .errore { margin: 0; }
 .scheda-dettagli { max-width: var(--larghezza-testo); }
 .scheda-dettagli h2 { margin-top: var(--spazio-2); }
@@ -158,7 +163,13 @@ button.modo-scelta[data-modo="telefoni"] .ico { background: var(--azzurro-500); 
   .pagina-regole .regole-indice .pillola { justify-content: flex-start; text-align: left; }
   .pagina-regole .regole-sezione:first-child { border-top: 0; padding-top: 0; }
 }
-.di-solito { color: var(--testo-2); font-size: var(--fs-2); white-space: nowrap; }
+/* «di solito»: l'etichetta della scelta di base, piccola e piatta (niente parentesi) */
+.di-solito { display: inline-block; padding: 0 .4em; border: var(--bordo-1) solid var(--linea); border-radius: var(--r-1);
+  color: var(--testo-2); font: var(--peso-testo) var(--fs-1)/1.5 var(--font-testi); white-space: nowrap; vertical-align: middle; }
+.pillola[aria-checked="true"] .di-solito { color: inherit; border-color: currentColor; }
+.elenco .di-solito { margin-left: .25em; }
+/* la carta del seme accanto al nome (il due che si toglie in tre) */
+.pillola .carta-scelta { --cw: 1.125rem; flex: none; box-shadow: none; }
 .fonti { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
 .fonti a { display: inline-flex; align-items: center; min-height: var(--bersaglio); color: var(--testo); font-weight: var(--peso-forte); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 .regole-piede { margin-top: var(--sp-5); }
@@ -181,11 +192,15 @@ button.modo-scelta[data-modo="telefoni"] .ico { background: var(--azzurro-500); 
 .prepara-computer .nota { margin: 0; }
 .regole-riga { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: var(--bordo-1) solid var(--linea); }
 .regole-riga p { margin: 0; flex: 1 1 12rem; }
+.regole-quali { display: flex; align-items: center; gap: .5rem; font-weight: var(--peso-forte); }
+.regole-quali .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--oro-400); }
 .campo { display: grid; gap: var(--sp-1); font-weight: var(--peso-forte); margin-top: var(--sp-3); }
 .prepara-computer .bt { margin-top: var(--spazio-2); }
 
 /* ---------- entra, mazzo, come funziona ---------- */
 .scelta-mazzo { margin: var(--sp-3) 0; }
+.nota.con-spunta:not([hidden]) { display: flex; align-items: center; gap: .5rem; }
+.nota.con-spunta .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--ok); }
 .scelta-mazzo .mazzo-scelta small { font-size: var(--fs-1); color: var(--inchiostro-600); }
 .scelta-mazzo .indici-scelta button { min-height: var(--bersaglio); }
 .come h2 { margin-top: var(--spazio-4); }

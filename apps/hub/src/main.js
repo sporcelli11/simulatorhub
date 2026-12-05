@@ -45,6 +45,7 @@ import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
+import { dato } from './dati.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
 const app = document.getElementById('app');
@@ -260,11 +261,13 @@ function render(){
   adattaBarra();
   gesti.dopoDisegno();
 }
+/** Il codice del tavolo dentro una frase d'attesa: il codice come dato, letto lettera per lettera. */
+const codiceInFrase = (code) => dato({ valore: code, voce: [...String(code)].join(' '), classe: 'dato-codice' });
 function disegna(){
   const r = route();
   if (r.page === 'menu') return;
   if (link === 'assente') return paint('assente', goneHTML(r.code));
-  if (!shown) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Mi collego al tavolo ${r.code}…</p></div>`);
+  if (!shown) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Mi collego al tavolo ${codiceInFrase(r.code)}…</p></div>`);
   if (r.page === 'tv'){
     const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar(), esito: esitoLegaHTML(shown, { tv: true }) });
     return paint(key, html, moving);
@@ -280,7 +283,7 @@ function renderPhone(r, st){
     // chi arriva a partita iniziata (00 §5.3, P4): testo onesto, regole e ritorno all'inizio; si siede da solo dopo
     if (st.table.phase !== 'salotto') return paint(savedName() ? 'iniziata' : 'fermo:iniziata', iniziataHTML(r, st, g, { bars, nome: savedName() }));
     // con il nome ricordato ci si siede da soli (il saluto parte con il collegamento): niente modulo che lampeggia (S16)
-    if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Ti siedi al tavolo ${r.code} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
+    if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Ti siedi al tavolo ${codiceInFrase(r.code)} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
     return paint('fermo:nome', nomeHTML(r, st, intent ? gameInfo(intent.game) : g, { bars, apre: !!intent, error: lastError }));
   }
   // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
