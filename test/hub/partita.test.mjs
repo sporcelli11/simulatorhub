@@ -100,7 +100,7 @@ for (const id of Object.keys(SEATS)){
     const end = play(id);
     const fin = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(end, 'fine'), UI[id], null);
     assert.match(fin, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci/);
-    assert.match(fin, /Entri alla prossima/);
+    assert.match(fin, /Ti siedi alla prossima/);
   });
 
   test(`${id}: la TV disegna il tavolo e la fine, mai una mano`, () => {
@@ -289,6 +289,8 @@ test('S28: la riga del risultato con i punti quando le righe sono due', () => {
   assert.equal(rigaRisultato('<h2 class="fine-titolo">Avete perso</h2><ol class="fine-punti"><li class="vince"><span>Loro</span><b>89</b></li><li class="mio"><span>Noi</span><b>31</b></li></ol>'), 'Avete perso 31 a 89');
   assert.equal(rigaRisultato('<h2 class="fine-titolo">Hai vinto</h2><ol class="fine-punti"><li class="vince mio"><span>Anna</span><b>3 vite</b></li><li><span>Bruno</span><b>fuori</b></li></ol>'), 'Hai vinto');
   assert.equal(rigaRisultato('<h2 class="fine-titolo">Patta: 60 pari</h2><ol class="fine-punti"><li class="mio"><b>60</b></li><li><b>60</b></li></ol>'), 'Patta: 60 pari');
+  // Briscola in 3: i primi pari sotto 60, il titolo dice già i punti e la riga resta quella
+  assert.equal(rigaRisultato('<h2 class="fine-titolo">Patta: 50 pari</h2><ol class="fine-punti"><li><b>50</b></li><li><b>50</b></li><li class="mio"><b>20</b></li></ol>'), 'Patta: 50 pari');
   assert.equal(rigaRisultato('<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince"><b>9</b></li><li class="mio"><b>5</b></li><li><b>2</b></li></ol>'), 'Vince Bruno');
 });
 
@@ -307,7 +309,7 @@ test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «n
   const m = play('scopa', { until: (mm) => mm.view(0).wonCounts[1] > 0 });
   const html = UI.scopa.table(stateFor('scopa', m, 0, 'partita'));
   // 09 §2.3: i conti sono pillole icona + numero, con il testo intero per chi non vede l'icona
-  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
+  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" data-k="conta-carte" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
   assert.doesNotMatch(html, /aria-label="0 /);
 });
 

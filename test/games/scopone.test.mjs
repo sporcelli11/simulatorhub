@@ -200,6 +200,28 @@ test('scopone: fine smazzata — riepilogo, «avanti», il mazziere gira; in par
   assert.equal(scopone.apply({ ...mk([10, 9], [0, 1]), options: { ...OPTS, punti: 21 } }, 3, play('C5', 'S5')).phase, 'smazzata');
 });
 
+test('scopone ui: la napola si annuncia nel riepilogo della smazzata, non sopra il pannello della fine (13 §5)', () => {
+  // la coppia 0+2 ha preso asso, due, tre e quattro di denari: napola fino al 4
+  const a = ['D1', 'D2', 'D3', 'D4', 'D7', 'C7', 'S7', 'B6', 'C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'S4', 'B1', 'B2', 'B3'];
+  const b = deck40().filter((c) => !a.includes(c) && !['C5', 'S5'].includes(c));
+  const mk = (scores) => state({ options: { napola: true }, scores, turn: 3, hands: [[], [], [], ['C5']], table: ['S5'], won: [a.slice(), b.slice()], lastTaker: 0 });
+  const gente = [0, 1, 2, 3].map((seat) => ({ seat, name: ['Ada', 'Pino', 'Gigi', 'Rosa'][seat] }));
+  const vedi = (s, seat) => ({ table: { members: gente, phase: s.phase === 'over' ? 'fine' : 'partita' }, me: { seat }, view: scopone.view(s, seat), legal: [], status: scopone.status(s) });
+  const mano = scopone.apply(mk([0, 0]), 3, play('C5', 'S5'));
+  assert.equal(mano.phase, 'smazzata');
+  assert.deepEqual(mano.summary.napola, [4, 0]);
+  assert.match(ui.table(vedi(mano, 1)), /data-k="scena-sn-1-napola-0" data-livello="2"/);
+  // l'ultima smazzata: la napola è nel pannello della fine (livello 4), nessuna scena sopra
+  const fine = scopone.apply(mk([10, 9]), 3, play('C5', 'S5'));
+  assert.equal(fine.phase, 'over');
+  for (const seat of [0, 1, null]){
+    assert.doesNotMatch(ui.table(vedi(fine, seat)), /scena-sn-\d+-napola/, `posto ${seat}: nessuna scena della napola a fine partita`);
+    const pannello = ui.result(vedi(fine, seat));
+    assert.match(pannello, /Napola/, 'il pannello della fine dice la napola');
+    assert.doesNotMatch(pannello, /scena-segno/);
+  }
+});
+
 test('scopone: partite complete casuali con tutte le varianti, 40 carte sempre contate', () => {
   const variants = [{}, { carte: 9 }, { carte: 9, treRe: false, punti: 16 }, { reBello: true, napola: true, napoleone: true }, { carte: 9, napola: true, punti: 21 }];
   variants.forEach((opts, vi) => {
@@ -337,11 +359,11 @@ test('scopone: interfaccia — tocchi, scelta della presa, mano ordinata, fotogr
   const order = [...ui.hand(st, null).matchAll(/data-play="([A-Z]\d+)"/g)].map((x) => x[1]);
   assert.deepEqual(order, ['C1', 'D2', 'D7', 'B8', 'C9', 'S10'], 'la mano è in ordine di valore');
   assert.ok(ui.hand(st, null).includes('sn-mano n6'));
-  assert.ok(ui.hand(st, 'D2').includes('Tocca di nuovo'));
+  assert.ok(ui.hand(st, 'D2').includes('Tocca ancora per giocarla'));
   const html = ui.table(st);
   assert.ok(html.includes('Pino &lt;b&gt;') && !html.includes('Pino <b>'), 'i nomi sono protetti');
   for (const c of s0.table) assert.ok(html.includes(`data-card="${c}"`));
-  for (const word of ['Coppia gialla', 'Coppia blu', 'Si vince a 11']) assert.ok(html.includes(word), word);
+  for (const word of ['Coppia gialla', 'Coppia azzurra', 'Si vince a 11']) assert.ok(html.includes(word), word);
   assert.ok(ui.table(st, 'D2').includes('sn-scelta'), 'una sola presa: si evidenzia in tavola');
   // fotogrammi
   const s1 = scopone.apply(s0, 0, play('D7', 'C2', 'C5'));

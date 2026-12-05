@@ -369,7 +369,7 @@ const WHY = Object.freeze({
   giro: 'Nel primo giro non si chiude.',
   matta: 'Non si chiude scartando una matta.',
   scarto: 'Per chiudere devi tenere una carta da scartare.',
-  raccolta: 'La carta presa dagli scarti non si scarta in questo turno.',
+  raccolta: 'Non puoi scartare la carta appena presa dagli scarti.',
 });
 
 /** Dopo aver calato o attaccato cards (al gioco meld, o nuovo), al giocatore resta una mossa valida? null se sì,
@@ -567,7 +567,7 @@ export default {
         return s;
       }
       if (type === 'raccogli'){
-        if (!state.pile.length) throw new RuleError('Non ci sono scarti da raccogliere.');
+        if (!state.pile.length) throw new RuleError('Non ci sono scarti da prendere.');
         const s = structuredClone(state);
         const taken = s.pile;
         s.hands[seat] = sortCards([...s.hands[seat], ...taken]);
@@ -576,16 +576,16 @@ export default {
         s.moveNo++; s.last = { seat, type: 'raccogli', cards: taken.slice(), n: s.moveNo };
         return s;
       }
-      throw new RuleError('Prima peschi una carta o raccogli gli scarti.');
+      throw new RuleError('Prima pesca una carta o prendi gli scarti.');
     }
     const hand = state.hands[seat], team = teamOf(state, seat);
     if (type === 'cala'){
       const cards = action.cards;
-      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Queste carte non sono tutte nella tua mano.');
+      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Non hai in mano tutte queste carte.');
       const info = meldInfo(cards);
-      if (!info) throw new RuleError('Queste carte non fanno un gioco: almeno tre carte in scala dello stesso seme o dello stesso valore, con una matta al massimo.');
-      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('Avete già un gruppo di questo valore: attacca le carte a quello.');
-      if (!afterOk(state, seat, cards, null)) throw new RuleError('Così non ti resta una carta da scartare per finire il turno.');
+      if (!info) throw new RuleError('Non è un gioco: servono almeno 3 carte in scala dello stesso seme, o dello stesso valore. Al massimo una matta.');
+      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('Un tris di questo valore c’è già: attacca lì le carte.');
+      if (!afterOk(state, seat, cards, null)) throw new RuleError('Così non ti resta una carta da scartare.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], cards);
       const d = describe(info.kind, cards);
@@ -598,12 +598,12 @@ export default {
     }
     if (type === 'attacca'){
       const meld = state.melds.find((m) => m.id === action.meld);
-      if (!meld || meld.team !== team) throw new RuleError('Puoi attaccare solo ai giochi tuoi (in quattro, anche a quelli del compagno).');
+      if (!meld || meld.team !== team) throw new RuleError('Puoi attaccare solo ai tuoi giochi o a quelli del compagno.');
       const cards = action.cards;
-      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Queste carte non sono tutte nella tua mano.');
+      if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Non hai in mano tutte queste carte.');
       const d = describe(meld.kind, [...meld.cards, ...cards]);
       if (!d || (meld.kind === 'gruppo' && d.info.rank !== meld.rank) || (meld.kind === 'scala' && d.info.suit !== meld.suit)) throw new RuleError('Queste carte non si attaccano a quel gioco.');
-      if (!afterOk(state, seat, cards, meld)) throw new RuleError('Così non ti resta una carta da scartare per finire il turno.');
+      if (!afterOk(state, seat, cards, meld)) throw new RuleError('Così non ti resta una carta da scartare.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], cards);
       const m = s.melds.find((x) => x.id === meld.id);
@@ -614,9 +614,9 @@ export default {
     }
     if (type === 'scarta'){
       const card = action.card;
-      if (typeof card !== 'string' || !hand.includes(card)) throw new RuleError('Questa carta non è nella tua mano.');
-      if (card === state.blocked) throw new RuleError('Non puoi scartare la carta che hai appena raccolto dagli scarti.');
-      if (!discardOk(state, seat, card)) throw new RuleError(pozzettoTaken(state, team) ? 'Per chiudere servono un burraco e uno scarto che non sia una matta.' : 'Questo scarto ora non si può fare.');
+      if (typeof card !== 'string' || !hand.includes(card)) throw new RuleError('Non hai questa carta in mano.');
+      if (card === state.blocked) throw new RuleError('Non puoi scartare la carta appena presa dagli scarti.');
+      if (!discardOk(state, seat, card)) throw new RuleError(pozzettoTaken(state, team) ? 'Per chiudere servono un burraco e uno scarto che non sia una matta.' : 'Ora non puoi scartare questa carta.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], [card]);
       s.pile.push(card);

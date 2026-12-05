@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import briscola, { cardPoints, trickWinner } from '../../games/briscola/rules.js';
 import { chooseMove } from '../../games/briscola/bot.js';
+import ui from '../../games/briscola/ui.js';
 import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { deck40 } from '../../packages/engine/src/cards.js';
@@ -93,6 +94,32 @@ test('briscola: partite complete, 120 punti distribuiti, risultato coerente', ()
     if (r.draw) assert.deepEqual(r.winners, []); else assert.equal(r.points[r.winners[0]], Math.max(...r.points));
     assert.equal(m.view(0).won.flat().length, n === 3 ? 39 : 40);
     assert.throws(() => m.act(0, { type: 'gioca', card: 'D1' }), RuleError, 'a partita finita non si gioca');
+  }
+});
+
+// La regola scritta dice «Se i primi sono pari, è patta» (in 3 anche sotto 60): il titolo della fine dice i loro punti.
+test('briscola: il titolo della patta dice i punti dei primi («Patta: 50 pari» in 3, «Patta: 60 pari» in 2 e in 4)', () => {
+  const nomi = ['Anna', 'Bruno', 'Carla', 'Dario'];
+  const fine = (n, won) => {
+    const m = createMatch(briscola, { seats: n, seed: SEED });
+    playOut(m);
+    const s = { ...m.state(), won }, status = briscola.status(s);
+    const members = nomi.slice(0, n).map((name, seat) => ({ seat, name }));
+    const titolo = (seat) => ui.result({ table: { members, phase: 'fine' }, me: seat == null ? null : { seat }, view: briscola.view(s, seat), legal: [], status }).match(/<h2 class="fine-titolo">([^<]*)<\/h2>/)[1];
+    return { r: status.result, titoli: [...Array.from({ length: n }, (_, seat) => titolo(seat)), titolo(null)] };
+  };
+  const zero = (tolto) => deck40().filter((c) => c !== tolto && !cardPoints(c));
+  // in 3: 50, 50 e 20 (il due di coppe è fuori)
+  const tre = fine(3, [['D1', 'C1', 'S1', 'B1', 'D10', 'D8'], ['D3', 'C3', 'S3', 'B3', 'C10', 'S10', 'C8'], ['B10', 'D9', 'C9', 'S9', 'B9', 'S8', 'B8', ...zero('C2')]]);
+  assert.deepEqual(tre.r, { points: [50, 50, 20], winners: [], draw: true });
+  assert.deepEqual(tre.titoli, Array(4).fill('Patta: 50 pari'), 'in 3 i primi sono pari a 50, non a 60');
+  // in 2 e in 4: 60 a 60
+  const meta = ['D1', 'C1', 'S1', 'B1', 'D3', 'D10', 'D8'];
+  const resto = deck40().filter((c) => !meta.includes(c));
+  for (const n of [2, 4]){
+    const f = fine(n, [meta, resto]);
+    assert.deepEqual(f.r, { points: [60, 60], winners: [], draw: true });
+    assert.deepEqual(f.titoli, Array(n + 1).fill('Patta: 60 pari'));
   }
 });
 

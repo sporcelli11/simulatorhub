@@ -22,7 +22,7 @@ const BURRACO = {
   giro: 'Nel primo giro non si chiude.',
   matta: 'Non si chiude scartando una matta.',
   scarto: 'Per chiudere devi tenere una carta da scartare.',
-  raccolta: 'La carta presa dagli scarti non si scarta in questo turno.',
+  raccolta: 'Non puoi scartare la carta appena presa dagli scarti.',
 };
 
 /** Le regole comuni a tutti: vincolo solo per chi è di turno, frase breve e pulita. Restituisce il vincolo di turno. */
@@ -107,19 +107,19 @@ test('vincolo · scala 40: apertura da 40, scarto che non si prende, carta da us
   for (const seat of [null, 1, 2]) assert.equal(scala40.view(scalaState({ hand }), seat).vincolo, null);
   // pesca: lo scarto non si prende prima di aver aperto (o, con la variante, solo per aprire subito)
   assert.equal(scala40.view(scalaState({ hand, phase: 'pesca' }), 0).vincolo, 'Lo scarto si prende solo dopo aver aperto.');
-  assert.equal(scala40.view(scalaState({ hand, phase: 'pesca', options: { aperturaConScarto: true } }), 0).vincolo, 'Lo scarto si prende solo se apri subito usandolo.');
-  assert.equal(scala40.view(scalaState({ hand, phase: 'pesca', opened: true }), 0).vincolo, 'Lo scarto si prende solo se lo usi subito in un gioco.');
+  assert.equal(scala40.view(scalaState({ hand, phase: 'pesca', options: { aperturaConScarto: true } }), 0).vincolo, 'Lo scarto si prende solo se apri subito con quello.');
+  assert.equal(scala40.view(scalaState({ hand, phase: 'pesca', opened: true }), 0).vincolo, 'Lo scarto si prende solo se lo usi subito.');
   const usable = scalaState({ hand: ['H5#1', 'H6#1', 'P13#1'], phase: 'pesca', opened: true, pozzo: ['H7#2'] });
   assert.ok(scala40.legal(usable, 0).some((a) => a.da === 'pozzo'));
   assert.equal(scala40.view(usable, 0).vincolo, null, 'lo scarto si può prendere: niente di fermo');
   // la carta presa dal pozzo, o il jolly, va usata subito
-  assert.equal(scala40.view(scalaState({ hand: [...hand, 'H8#2'], opened: true, must: 'H8#2' }), 0).vincolo, 'Devi usare subito la carta presa dal pozzo: calala o attaccala.');
+  assert.equal(scala40.view(scalaState({ hand: [...hand, 'H8#2'], opened: true, must: 'H8#2' }), 0).vincolo, 'Devi usare subito la carta del pozzo: calala o attaccala.');
   assert.equal(scala40.view(scalaState({ hand: [...hand, 'J2'], opened: true, must: 'J2' }), 0).vincolo, 'Devi usare subito il jolly: calalo o attaccalo.');
   // dopo l'apertura: una carta che si attacca non si scarta (art. 5.4)
   const melds = [tris('m1', 13, ['H13#1', 'Q13#1', 'F13#1'])];
   const att = scalaState({ hand, opened: true, melds });
   assert.ok(!scala40.legal(att, 0).some((a) => a.type === 'scarta' && face(a.card) === 'P13'), 'il re di picche non si scarta');
-  assert.equal(scala40.view(att, 0).vincolo, 'Non si scarta una carta che si attacca a un gioco in tavola.');
+  assert.equal(scala40.view(att, 0).vincolo, 'Non puoi scartare una carta che si attacca.');
   assert.equal(scala40.view(scalaState({ hand, opened: true }), 0).vincolo, null, 'niente in tavola: si scarta tutto');
 });
 

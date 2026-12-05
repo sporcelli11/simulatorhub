@@ -9,7 +9,8 @@
 // prende niente sul tavolo (data-drop="tavolo", anche il lancio verso l'alto). Con la carta alzata gli stessi punti
 // d'arrivo accesi si toccano. sel: la carta alzata (es. 'D7'), { carta, su } mentre si sceglie il gruppo, oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
+import { scenePresa } from '../scopa/ui.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa } from '../../apps/hub/src/arrivi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 
@@ -17,7 +18,7 @@ const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
 const placeOf = (seat, viewer) => PLACES[(seat - viewer + 4) % 4];
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const teamName = (st, team) => `${nameOf(st, team)} e ${nameOf(st, team + 2)}`;
-const COLORE = ['gialla', 'blu'];
+const COLORE = ['gialla', 'azzurra'];
 const movesOf = (st, card) => (st.legal || []).filter((a) => a.type === 'gioca' && a.card === card);
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // carte disegnate dentro i gruppi e i riepiloghi: non sono «la» carta, quindi niente data-card (l'app fa scorrere le
@@ -49,11 +50,14 @@ function summaryHTML(st, { title = true } = {}){
     `<tr class="sn-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
     `<tr class="sn-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
   ].join('');
-  const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${s.rest.cards.length} carte`} in tavola: ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
+  const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col"><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
-  const chi = title ? `<ul class="sn-smazzata">${cols.map((t) => `<li><span><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</span>${conta('punti', s.points[t], `${count(s.points[t], 'punto', 'punti')} nella smazzata`)}</li>`).join('')}</ul>` : '';
+  // la napola (13 §5, livello 2) si annuncia nel riepilogo della smazzata, accanto ai punti della coppia che l'ha fatta;
+  // nell'ultima smazzata (fase 'over') la dice già il pannello della fine: nessuna scena sopra
+  const napola = (t) => (title && v.phase !== 'over' && rules.napola && s.napola?.[t] > 0 ? scena({ livello: 2, titolo: 'Napola', sotto: teamName(st, t), carte: ['D1', 'D2', 'D3'], chiave: `sn-${s.deal}-napola-${t}` }) : '');
+  const chi = title ? `<ul class="sn-smazzata">${cols.map((t) => `<li><span><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</span>${conta('punti', s.points[t], `${count(s.points[t], 'punto', 'punti')} nella smazzata`)}${napola(t)}</li>`).join('')}</ul>` : '';
   return `<div class="sn-riepilogo">${title ? `<h3 class="sn-titolo">Smazzata ${s.deal}</h3>` : ''}${nap}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
 }
 
@@ -109,13 +113,13 @@ export default {
       const selMoves = sel ? movesOf(st, cartaScelta(sel)) : [];
       const hint = selMoves.length === 1 ? selMoves[0].take : [];
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sn-presa presa' : ''} ${hint.includes(c) ? 'sn-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sn-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
-      // M9: «Scopa!» o «Settebello» sul tavolo, solo nel fotogramma della presa
-      const ev = !mv ? '' : mv.sweep ? evento('Scopa!', `sn-${v.deal}-${mv.n}`) : [mv.card, ...mv.take].includes('D7') ? evento('Settebello', `sn-${v.deal}-${mv.n}`) : '';
-      const move = mv ? `<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}</div>` : '';
+      // scene (13 §5), solo nel fotogramma della presa: scopa (livello 3) e settebello (livello 2), come nella Scopa
+      const ev = scenePresa(st, mv, `sn-${v.deal}`);
+      const move = mv ? `<div class="sn-mossa ${mv.sweep ? 'sn-scopa' : ''}"><span class="sn-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sn-giocata' })}${ev}</div>` : '';
       // sn-kN: quante carte ci sono in tavola (15 = 15 o più): lo stile ne ricava file e misura, perché si vedano tutte
       // intere; la presa in mostra sta sotto la tavola sul telefono, a sinistra sulla TV
       gioco = ` sn-gioco sn-k${Math.min(v.table.length, 15)}${mv ? ' sn-con-mossa' : ''}`;
-      centre = `${ev}<div class="sn-tavola" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}`;
+      centre = `<div class="sn-tavola" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}`;
     }
     // sn-mano-lunga: sul telefono la mano va su due file (più di 5 carte) e al tavolo resta meno altezza
     return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}" ${DROP_TAVOLO}>${teams}${seats}<div class="sn-centro${gioco}">${centre}</div>${info}</div>`;
@@ -140,7 +144,7 @@ export default {
     else if (gruppi.length > 1){
       frase = 'Scegli la presa';
       choice = `<div class="sn-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="sn-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
-    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca di nuovo' : 'Non prende niente';
+    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca ancora per giocarla' : 'Non prende niente';
     else frase = 'Scegli la presa';
     return `${momento(frase, { turno })}${choice}<div class="mano sn-mano n${hand.length}">${cards}</div>`;
   },

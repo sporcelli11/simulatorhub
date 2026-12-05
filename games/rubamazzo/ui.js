@@ -8,7 +8,7 @@
 // tavolo; anche il lancio verso l'alto). Con la carta alzata gli stessi punti d'arrivo accesi si toccano.
 // sel: la carta scelta sul telefono (stringa, es. 'C7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { TAVOLO, DROP_TAVOLO, inTavola } from '../../apps/hub/src/arrivi.js';
 
@@ -83,12 +83,14 @@ export default {
     let centre;
     if (v.summary){
       const rest = v.summary.rest;
-      const ultime = rest ? `${rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${rest.cards.length} carte`} in tavola ${esc(aNome(nameOf(st, rest.seat)))}` : '';
+      const ultime = rest ? `${rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, rest.seat)))}` : '';
       centre = `<div class="rm-finito"><p class="rm-finito-titolo">Mazzo finito</p>${rest ? `<p class="rm-ultime chi" role="img" aria-label="${ultime}">${pedina(st, rest.seat)}${conta('carte', `+${rest.cards.length}`, ultime, { piccola: true })}</p>` : ''}</div>`;
     } else {
       const takeHint = hint?.take || [];
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'rm-presa presa' : ''} ${takeHint.includes(c) ? 'rm-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'rm-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
-      const move = mv ? `<div class="rm-mossa ${mv.ruba != null ? 'rm-furto' : ''}"><span class="rm-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'rm-giocata' })}</div>` : '';
+      // il furto del mazzetto (13 §5, livello 2): accanto alla carta di chi ha rubato, solo nel fotogramma della mossa
+      const furto = mv && mv.ruba != null ? scena({ livello: 2, titolo: 'Mazzo rubato', sotto: st.me?.seat === mv.seat ? '' : nameOf(st, mv.seat), carte: [mv.card], chiave: `rm-${mv.n}-furto-${mv.ruba}` }) : '';
+      const move = mv ? `<div class="rm-mossa ${mv.ruba != null ? 'rm-furto' : ''}"><span class="rm-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'rm-giocata' })}${furto}</div>` : '';
       const stock = `<span class="rm-mazzo">${v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { piccola: true }) : 'Ultima mano'}</span>`;
       centre = `${move}<div class="rm-tavola ${v.table.length > 7 ? 'rm-fitte' : ''}" aria-label="Carte in tavola">${cards || '<span class="rm-vuota">Tavola vuota</span>'}</div>${stock}`;
     }
@@ -108,8 +110,8 @@ export default {
     if (!turno) frase = v.showMove ? mossa(st, v.showMove) : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
     else if (!moves) frase = must ? 'Devi prendere' : tuoTurno();
     else if (!moves.length) frase = perche(st);
-    else if (moves.length === 1) frase = !moves[0].take.length && moves[0].ruba == null ? 'Non prende niente' : 'Tocca di nuovo';
-    else frase = 'Scegli che cosa fare';
+    else if (moves.length === 1) frase = !moves[0].take.length && moves[0].ruba == null ? 'Non prende niente' : 'Tocca ancora per giocarla';
+    else frase = 'Scegli che cosa prendere';
     return `${momento(frase, { turno })}<div class="mano rm-mano n${hand.length}">${cards}</div>`;
   },
 

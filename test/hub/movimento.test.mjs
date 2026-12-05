@@ -21,9 +21,9 @@ function finto({ tokens = {}, meno = false } = {}){
 function via(){ for (const k of ['document', 'getComputedStyle', 'matchMedia', 'Element']) delete globalThis[k]; }
 
 test('movimento: i tempi si leggono dai token, in ms o in s (la build scrive .32s)', () => {
-  finto({ tokens: { '--dur-1': '120ms', '--dur-3': '.32s', '--dur-4': '0ms' } });
+  finto({ tokens: { '--dur-1': '100ms', '--dur-3': '.32s', '--dur-4': '0ms' } });
   try {
-    assert.equal(durata('--dur-1'), 120);
+    assert.equal(durata('--dur-1'), 100);
     assert.equal(durata('--dur-3'), 320);
     assert.equal(durata('--dur-4'), 0);
     assert.equal(durata('--dur-2'), 0, 'token assente: niente movimento');
@@ -43,14 +43,36 @@ test('meno movimento: snapshot e play non toccano la pagina (nessuna animazione)
   try { assert.equal(snapshot(pagina).size, 0); } finally { via(); }
 });
 
-test('meno movimento: i token valgono 0 anche sulla TV; sulla TV con il movimento ×1,25', () => {
-  const ridotto = css('apps/hub/src/tokens.css').match(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}/);
+test('meno movimento: i token valgono 0 anche sulla TV; sulla TV con il movimento ×1,25 (13 §3)', () => {
+  const t = css('apps/hub/src/tokens.css');
+  // le quattro durate e i due tempi delle scene; i nomi di prima restano come alias
+  for (const [n, v] of [['rapido', 100], ['base', 200], ['ampio', 320], ['lungo', 480], ['etichetta', 1200], ['scena', 1800]]) assert.match(t, new RegExp(`--dur-${n}: ${v}ms;`), `tokens.css: --dur-${n}`);
+  for (const [vecchio, nuovo] of [[1, 'rapido'], [2, 'base'], [3, 'ampio'], [4, 'lungo']]) assert.ok(t.includes(`--dur-${vecchio}: var(--dur-${nuovo});`), `alias --dur-${vecchio}`);
+  for (const a of ['--dur-pressione: var(--dur-rapido)', '--dur-scelta: var(--dur-base)', '--dur-pioggia: var(--dur-lungo)', '--curva: var(--curva-arrivo)', '--curva-entra: var(--curva-uscita)']) assert.ok(t.includes(a), `alias ${a}`);
+  const ridotto = t.match(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}/);
   assert.ok(ridotto, 'tokens.css: manca la regola di meno movimento');
-  for (const n of [1, 2, 3, 4]) assert.match(ridotto[1], new RegExp(`--dur-${n}: 0ms;`), `tokens.css: --dur-${n} non va a 0`);
+  for (const n of ['rapido', 'base', 'ampio', 'lungo']) assert.match(ridotto[1], new RegExp(`--dur-${n}: 0ms;`), `tokens.css: --dur-${n} non va a 0`);
+  // le scene restano (ferme) anche con meno movimento: l'informazione non si perde
+  for (const n of ['etichetta', 'scena']) assert.match(ridotto[1], new RegExp(`--dur-${n}: [1-9]\\d{2,3}ms;`), `tokens.css: --dur-${n} con meno movimento`);
   const tv = css('apps/hub/src/tv.css');
-  assert.match(tv, /html\[data-schermo="tv"\] \{ --dur-1: 150ms; --dur-2: 250ms; --dur-3: 400ms; --dur-4: 600ms; \}/);
-  assert.match(tv, /@media \(prefers-reduced-motion: reduce\) \{ html\[data-schermo="tv"\] \{ --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; \} \}/,
+  assert.match(tv, /html\[data-schermo="tv"\] \{ --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 400ms; --dur-lungo: 600ms; --dur-etichetta: 1500ms; --dur-scena: 2250ms; \}/);
+  assert.match(tv, /@media \(prefers-reduced-motion: reduce\) \{ html\[data-schermo="tv"\] \{ --dur-rapido: 0ms; --dur-base: 0ms; --dur-ampio: 0ms; --dur-lungo: 0ms; --dur-etichetta: 1250ms; --dur-scena: 1750ms; \} \}/,
     'la regola della TV è più forte di :root: con meno movimento va rimessa a 0');
+});
+
+test('movimento: nessun tempo scritto a mano nei CSS (solo token), nessuna curva «ease» generica', () => {
+  const files = ['apps/hub/src/partita.css', 'apps/hub/src/cards.css', 'apps/hub/src/tv.css', 'apps/hub/src/componenti.css', 'apps/hub/src/menu.css', 'apps/hub/src/scena.css', 'apps/hub/src/trasmissione.css',
+    ...Object.keys(GAMES).map((id) => `games/${id}/style.css`).filter((f) => existsSync(new URL(f, ROOT)))];
+  for (const f of files){
+    const c = css(f);
+    for (const [, v] of c.matchAll(/(?:transition|animation)\s*:\s*([^;}]+)/g)){
+      if (/^none\b/.test(v.trim())) continue;
+      // il ciclo dei puntini di attesa (componenti.css) è l'unico tempo fisso: dice «aspetta», non è un movimento di gioco
+      if (/\bpuntini\b/.test(v)) continue;
+      assert.doesNotMatch(v, /(^|[\s,])\d*\.?\d+m?s\b/, `${f}: tempo scritto a mano in «${v.trim()}»`);
+      assert.doesNotMatch(v, /\bease(-in|-out|-in-out)?\b/, `${f}: curva generica in «${v.trim()}»`);
+    }
+  }
 });
 
 test('movimento: niente animazioni infinite, «batte» tolta, keyframes solo con transform e opacity', () => {

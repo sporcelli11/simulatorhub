@@ -5,8 +5,8 @@
 // la carta che parte da dove l'ha lasciata il dito · il ritorno in mano · il lancio verso l'alto (e il trascinamento
 // lento che non lo è) · un aggiornamento a metà gesto (la mano non cambia, poi la carta torna) · il tavolo che
 // rifiuta · un punto d'arrivo fuori vista resta spento · Invio sul punto d'arrivo acceso · un tocco subito dopo un
-// trascinamento lasciato in corsa · un gioco senza bersagli/lascia resta al tocco · meno movimento · quadri del
-// trascinamento con la CPU rallentata 4 volte.
+// trascinamento lasciato in corsa · un gioco senza bersagli/lascia resta al tocco · una scena sopra la carta non ferma
+// né il tocco né il trascinamento · meno movimento · quadri del trascinamento con la CPU rallentata 4 volte.
 // Uso: node tools/e2e/hub-gesti.mjs [cartella per le schermate]. Costruisce la pagina con vite in una cartella
 // temporanea e la serve con page.route (niente server). È anche in npm run e2e:hub.
 import { createRequire } from 'node:module';
@@ -340,6 +340,40 @@ try {
     assert.deepEqual(await ultima(p), { type: 'posa', card: 'C2' });
     assert.equal(await p.evaluate(() => document.body.dataset.gesti ?? null), null, 'senza gesti la mano non blocca il verso l\'alto');
     await p.evaluate(() => window.__prova.soloTocco(false));
+    await ctx.close();
+  }
+
+  // ===== una scena sopra la carta (scena.js, 13 §5): il tocco e il trascinamento passano, la scena si chiude =====
+  {
+    console.log('· una scena sopra la carta');
+    const { ctx, p } = await pagina();
+    await p.evaluate(() => localStorage.setItem('tavolata.aiuto.trascina', '1'));
+    await p.reload(); await p.waitForSelector('.finto-mano [data-play]');
+    const sopra = async (carta) => {
+      const c = await centro(p, `[data-play="${carta}"]`);   // prima nello schermo (la mano scorre), poi la scena
+      await p.evaluate((k) => window.__prova.scena(k), carta);
+      await p.waitForSelector('.scene-strato .scena');
+      // sotto il dito c'è la carta, non la scena
+      assert.equal(await p.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-play]')?.dataset.play ?? null, c), carta, `la scena non copre ${carta} per il dito`);
+      const s = await p.locator('.scene-strato .scena').boundingBox();
+      assert.ok(s.x < c.x && s.x + s.width > c.x && s.y < c.y && s.y + s.height > c.y, 'la scena è proprio sopra la carta');
+      return c;
+    };
+    // un tocco: gioca la carta sotto la scena e la chiude
+    const d1 = await sopra('D1');
+    await p.mouse.click(d1.x, d1.y);
+    await p.waitForFunction(() => window.__prova.mosse.length === 1);
+    assert.deepEqual(await ultima(p), { type: 'posa', card: 'D1' });
+    await p.waitForFunction(() => !document.querySelector('.scene-strato .scena'), null, { timeout: 1000 });
+    // un trascinamento che parte sotto la scena: la carta va sul tavolo
+    const b5 = await sopra('B5');
+    const vuoto = await centro(p, '.finto-tavolo');
+    await trascina(p, b5, { x: vuoto.b.x + vuoto.b.width / 2, y: vuoto.b.y + vuoto.b.height - 70 });
+    await p.mouse.up();
+    await p.waitForFunction(() => window.__prova.mosse.length === 2);
+    assert.deepEqual(await ultima(p), { type: 'posa', card: 'B5' });
+    await p.waitForFunction(() => !document.querySelector('.scene-strato .scena'), null, { timeout: 1000 });   // il dito l'ha chiusa
+    await nessunVolo(p);
     await ctx.close();
   }
 

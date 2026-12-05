@@ -393,7 +393,7 @@ test('scopa: interfaccia — tocchi, scelta della presa, fotogrammi', () => {
   assert.deepEqual(ui.lascia(st3, ['B8'], 'tavolo', null), { action: play('B8'), sel: null });
   assert.equal(ui.lascia(st3, ['B8'], 't:S3', null), null);
   assert.ok(ui.hand(st3, 'B8').includes('Non prende niente'));
-  assert.ok(ui.hand(st, 'D2').includes('Tocca di nuovo'));
+  assert.ok(ui.hand(st, 'D2').includes('Tocca ancora per giocarla'));
   assert.ok(ui.hand(st, null).includes('Tocca a te'));
   const html = ui.table(st);
   assert.ok(html.includes('Pino &lt;b&gt;') && !html.includes('Pino <b>'), 'i nomi sono protetti');

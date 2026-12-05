@@ -24,7 +24,7 @@ function fineTV(html, nota){
  * Il momento della TV (una frase in basso al centro, §6.1) lo dà ui.moment(st), se il gioco ce l'ha: «Tocca ad Anna».
  * È l'unica zona aria-live della TV; i giochi che non hanno moment() raccontano il momento al centro del tavolo.
  */
-export function tvScreen(r, st, ui, { bars = '' } = {}){
+export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   if (st.table.phase === 'salotto' || !ui || !st.view) return { key: 'tv-salotto', html: tvSalottoHTML(r, st, { bars }), moving: false };
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
@@ -33,7 +33,7 @@ export function tvScreen(r, st, ui, { bars = '' } = {}){
     <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span><span class="tv-codicino">Tavolo ${r.code}</span></header>
     <main class="tv-tavolo">${aperti(ui.table(st))}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${frase}</span></p>` : ''}
-    ${over ? fineTV(aperti(ui.result(st)), `<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide ${capotavola(st)}</span></p>`) : ''}
+    ${over ? fineTV(aperti(ui.result(st)), `${esito}<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide ${capotavola(st)}</span></p>`) : ''}
     ${mineLink(r.code)}
   </div>` };
 }

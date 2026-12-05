@@ -50,12 +50,12 @@ test('messaggi: il motore dice perché la mossa non va, con le parole delle rego
   assert.throws(() => m.act(1, { type: 'gioca', card: 'S3' }),
     (e) => e instanceof RuleError && e.code === 'seme' && e.message === 'Devi rispondere al seme della prima carta, se ce l’hai.');
   assert.throws(() => m.act(2, { type: 'gioca', card: 'C10' }), (e) => e.code === 'turno' && e.message === 'Non è il tuo turno.');
-  assert.throws(() => m.act(1, { type: 'gioca', card: 'B1' }), (e) => e.message === 'Questa carta non è nella tua mano.');
+  assert.throws(() => m.act(1, { type: 'gioca', card: 'B1' }), (e) => e.message === 'Non hai questa carta in mano.');
   assert.throws(() => m.act(9, { type: 'gioca', card: 'D9' }), (e) => e.code === 'posto' && e.message === 'Questo posto non c’è al tavolo.');
   // Briscola: la carta di un altro
   const b = createMatch(briscola, { seats: 2, seed: SEED });
   const turn = b.status().turn;
-  assert.throws(() => b.act(turn, { type: 'gioca', card: b.state().hands[1 - turn][0] }), (e) => e instanceof RuleError && e.message === 'Questa carta non è nella tua mano.');
+  assert.throws(() => b.act(turn, { type: 'gioca', card: b.state().hands[1 - turn][0] }), (e) => e instanceof RuleError && e.message === 'Non hai questa carta in mano.');
   assert.throws(() => b.act(1 - turn, b.legal(turn)[0]), (e) => e.code === 'turno');
   // forma sbagliata (apply non dà un motivo): la frase generica, senza crash
   assert.throws(() => b.act(turn, { ...b.legal(turn)[0], extra: 1 }), (e) => e instanceof RuleError && e.message === 'Questa mossa ora non si può fare.');

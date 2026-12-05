@@ -47,7 +47,7 @@ export function finePiede(st){
 }
 
 /** Sotto il risultato, per chi non è il capotavola: chi decide se si gioca ancora (la corona è il capotavola). */
-const decide = (st, seduto) => `<p class="tel-fine-nota">${ICON.corona}<span>${seduto ? `Decide ${capotavola(st)}` : 'Entri alla prossima'}</span></p>`;
+const decide = (st, seduto) => `<p class="tel-fine-nota">${ICON.corona}<span>${seduto ? `Decide ${capotavola(st)}` : 'Ti siedi alla prossima'}</span></p>`;
 
 /**
  * S28 · il tuo risultato in una riga, dal risultato del gioco (ui.result): il titolo («Avete perso») e, se le righe
@@ -55,7 +55,7 @@ const decide = (st, seduto) => `<p class="tel-fine-nota">${ICON.corona}<span>${s
  */
 export function rigaRisultato(html){
   const titolo = (html.match(/<h2 class="fine-titolo">([\s\S]*?)<\/h2>/)?.[1] ?? '').trim();
-  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return titolo;   // il titolo dice già i numeri («Patta: 60 pari»)
+  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return titolo;   // il titolo dice già i numeri («Patta: 60 pari», in 3 «Patta: 50 pari»)
   for (const [, lista] of html.matchAll(/<ol class="fine-punti[^"]*">([\s\S]*?)<\/ol>/g)){
     const righe = [...lista.matchAll(/<li(?: class="([^"]*)")?>([\s\S]*?)<\/li>/g)]
       .map(([, c = '', x]) => ({ mio: /\bmio\b/.test(c), b: (x.match(/<b>([\s\S]*?)<\/b>/)?.[1] || '').replace(/<[^>]*>/g, '').trim() }));
@@ -68,7 +68,28 @@ export function rigaRisultato(html){
 /** r: rotta { code }, st: vista del giocatore, ui: interfaccia del gioco, sel: scelta in corso. → html
  *  bars: avvisi sopra a tutto (rete, errori); striscia: HTML di una striscia sottile del contesto, sopra il momento
  *  (`.tel-striscia`, vedi partita.css); se non la si passa, è quella della TV scollegata quando serve (S21). */
-export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st) } = {}){
+/**
+ * Il nome del gioco nella barra del telefono (dopo ogni disegno, main.js): mai una parola spezzata. Se non sta intero
+ * accanto ai conti (telefono stretto con tre conti a due cifre), si toglie alla vista e resta per chi legge con la voce;
+ * il gioco si legge anche nel menu del tavolo. Si misura solo quando cambiano nome, conti o larghezza.
+ */
+let barraVista = '';
+export function adattaBarra(radice = document){
+  const g = radice.querySelector('.tel-gioco');
+  if (!g) return;
+  const chiave = `${g.textContent}|${radice.querySelector('.tel-conti')?.textContent || ''}|${innerWidth}`;
+  if (chiave === barraVista.split('#')[0]) return g.classList.toggle('non-sta', barraVista.endsWith('#1'));
+  g.classList.remove('non-sta');
+  const parole = g.textContent.trim().split(/\s+/).length;
+  const r = document.createRange();
+  r.selectNodeContents(g);
+  const righe = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+  const via = g.scrollWidth > g.clientWidth + 1 || righe > Math.min(2, parole);
+  g.classList.toggle('non-sta', via);
+  barraVista = `${chiave}#${via ? 1 : 0}`;
+}
+
+export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '' } = {}){
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
   const air = onAir(r.code);
@@ -76,10 +97,10 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // S28: in modo TV, con la TV collegata, la classifica completa è sulla TV; qui il tuo risultato e le azioni
   const corta = over && seduto && modoTavolo(r.code) === 'tv' && st.table.tv > 0;
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${rigaRisultato(ui.result(st))}</h2></div>
+      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${rigaRisultato(ui.result(st))}</h2>${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
+      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${esito}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}

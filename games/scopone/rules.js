@@ -165,10 +165,10 @@ export default {
       return s;
     }
     if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
-    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Non hai questa carta in mano.');
     const caps = captures(action.card, state.table);
     const take = Array.isArray(action.take) ? action.take : null;
-    if (!take || (caps.length ? !caps.some((c) => sameCards(c, take)) : take.length > 0)) throw new RuleError('Con questa carta non si prende così.');
+    if (!take || (caps.length ? !caps.some((c) => sameCards(c, take)) : take.length > 0)) throw new RuleError('Con questa carta non puoi prendere così.');
     const s = structuredClone(state);
     s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
     const lastCard = s.hands.every((h) => h.length === 0);

@@ -143,7 +143,7 @@ Le durate del burraco e della scala 40 nel catalogo andrebbero riviste con prove
 | Mazzo | 40; in tre si toglie un due, default coppe (`dueTolto`, riga 46) | WP: in tre «il 2 di coppe o fiori»; PG-BR: si toglie un 2 | 40 carte | tenere |
 | Distribuzione | 3 a testa, briscola scoperta sotto il mazzo | PG-BR, WP, PIU-BR uguali | uguale | tenere |
 | Chi comincia | posto 0, poi in ordine di gioco | PIU-BR e WP: alla destra del mazziere, senso antiorario | uguale (ordine dei posti) | tenere |
-| Punteggio | A 11, 3 10, R 4, C 3, F 2; vince chi supera 60; 60 pari è patta | PG-BR, WP, PIU-BR uguali | uguale | tenere |
+| Punteggio | A 11, 3 10, R 4, C 3, F 2; in 2 e a coppie vince chi supera 60, 60 pari è patta; in 3 vince chi ha più punti (05/12, `ricerca/dubbi-regole.md`) | PG-BR, WP, PIU-BR uguali | uguale | tenere |
 | Traguardo | **una sola smazzata** | PG-BR: «played to the best of three or five games»; PIU-BR: «al meglio di 3 o 5 smazzate»; BGA-BR: vince chi vince 3 smazzate, con opzione durata breve o lunga; WP: «una singola partita o una serie», in Romagna 3 o 5 | al meglio di 3 o di 5 | **P1-2**: aggiungere l'opzione |
 | Ultima mano in quattro | i compagni vedono le carte l'uno dell'altro (`carteDelCompagno`, default sì, riga 48) | PIU-BR: «i compagni si scambiano le carte per qualche istante»; WP: secondo gli usi, silenzio oppure scambio | uso diffuso, non universale | tenere |
 | Varianti | — | PG-BR: 120 punti in due smazzate; WP: accusi (rari), «regola Bini», briscola a quattro carte; BGA-BR: scambio della briscola, modalità scoperta, bonus 91+ | — | P2 solo se richieste |
@@ -164,7 +164,8 @@ Le durate del burraco e della scala 40 nel catalogo andrebbero riviste con prove
 3. A turno ognuno gioca una carta, senza obbligo di rispondere al seme.
 4. Prende la briscola più alta; senza briscole, la carta più alta del seme giocato per primo (asso, tre, re, cavallo, fante, 7…2).
 5. Chi prende pesca per primo e comincia la mano dopo.
-6. Punti: asso 11, tre 10, re 4, cavallo 3, fante 2. Vince chi supera 60 punti; 60 a 60 è pari. Si gioca una smazzata.
+6. Punti: asso 11, tre 10, re 4, cavallo 3, fante 2. In due e a coppie vince chi supera 60 punti; 60 a 60 è pari. In tre
+   vince chi ha più punti. Si gioca una smazzata.
 7. In quattro, a mazzo finito, i compagni vedono le carte l'uno dell'altro.
 
 Varianti del salotto: in tre, quale due togliere; in quattro, vedere o no le carte del compagno all'ultima mano.

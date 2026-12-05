@@ -94,7 +94,7 @@ export function pedineHTML(st, { posti, modo = 'tv', code = '' } = {}){
  *  - Dalla seconda partita, con la TV collegata (o senza TV): nessun passo in più (S14).
  *  Sempre: l'ovale con chi c'è, una riga di stato (quanti mancano, S12), Regole (S13: il foglio con le scelte) e
  *  Computer, poi «Via!». */
-export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null } = {}){
+export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, lega = '', tondoLega = false } = {}){
   const capo = st.me.capo;
   const rules = g ? GAMES[g.id].rules : null;
   const n = st.table.members.length;
@@ -111,16 +111,18 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null } =
   const cambiate = rules && !classiche(rules, { ...predefinite(rules), ...(st.table.options || {}) });
   // con i telefoni e da soli al tavolo, «Invita» è il pulsante grande: non si ripete tra i tondi
   const invitaGrande = capo && g && !conTv && n === 1;
-  const tondi = `<div class="tondi">${invitaGrande ? '' : tondo(invita, 'condividi', 'Invita', { extra: `data-code="${r.code}"` })}${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && GAMES[g?.id]?.bot ? tondo('foglio-computer', 'bot', 'Computer') : ''}</div>`;
+  // lega: la riga «Partita della lega …» (leghe.js); tondoLega: il capotavola ha leghe e può scegliere per quale si gioca
+  const tondi = `<div class="tondi">${invitaGrande ? '' : tondo(invita, 'condividi', 'Invita', { extra: `data-code="${r.code}"` })}${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && GAMES[g?.id]?.bot ? tondo('foglio-computer', 'bot', 'Computer') : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega', { segno: st.table.lega ? 'attiva' : '' }) : ''}</div>`;
   if (!capo){
     const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Pronti: il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
     return `<div class="salotto">${bars}${testa(r, g, false)}
       ${ovale}
       <p class="stato" role="status">${frase}</p>
+      ${lega}
       ${tondi}
     </div>`;
   }
-  if (!g) return `<div class="salotto">${bars}${testa(r, null, true)}${ovale}<h1 class="titolo-schermo">Che gioco?</h1>
+  if (!g) return `<div class="salotto">${bars}${testa(r, null, true)}${ovale}${lega}<h1 class="titolo-schermo">Che gioco?</h1>
     <button class="bt" type="button" data-act="cambia-gioco">${ICON.carte}<span>Scegli il gioco</span></button></div>`;
   const stato = [conTv && tvOk ? 'TV collegata' : '', manca].filter(Boolean).join(' · ');
   const principale = conTv ? (tvOk ? '' : `<button class="bt btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button>`)
@@ -128,6 +130,7 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null } =
   return `<div class="salotto">${bars}${testa(r, g, true)}
     ${ovale}
     <p class="stato" id="via-perche" role="status">${esc(stato)}</p>
+    ${lega}
     ${principale}
     ${tondi}
     <button class="bt rosso via-bt" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok || !manca ? '' : 'aria-describedby="via-perche"'}>${ICON.gioca}<span>Via!</span></button>
@@ -140,7 +143,7 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '' } = {})
   // una riga sola (09 §2): chi apre sarà capotavola; chi entra sa con chi gioca
   const frase = apre ? 'Sarai il capotavola' : capo ? `Al tavolo di ${esc(capo.name)}` : 'Le tue carte le vedi solo tu';
   return `<div class="salotto pagina-nome">${bars}
-    <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all'inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
+    <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
     <form class="centro-modulo" data-form="nome" novalidate>
       <h1 class="titolo-schermo">Come ti chiami?</h1><p class="nota">${frase}</p>
       <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" aria-label="Il tuo nome" required>
@@ -165,7 +168,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '' } = {}){
 export function aspettaHTML(r, st, g, { bars = '' } = {}){
   return `<div class="salotto pagina-attesa">${bars}${testa(r, g, false)}
     <section class="ovale" aria-label="Al tavolo: ${st.table.members.length}">${pedineHTML(st, { posti: Math.min(st.table.members.length, 8) })}</section>
-    <p class="stato" role="status">Aspetti di sederti: entri alla prossima partita</p>
+    <p class="stato" role="status">Ti siedi alla prossima partita</p>
     ${g ? `<div class="tondi">${tondo('regole', 'regole', 'Regole')}</div>` : ''}</div>`;
 }
 

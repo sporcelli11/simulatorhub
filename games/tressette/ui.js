@@ -11,7 +11,7 @@
 // Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
 // Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine, conta, pedina, dettagli, conti, scena } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
@@ -19,7 +19,7 @@ import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 const PLACES = { 2: ['basso', 'alto'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
-const TEAM = ['Coppia gialla', 'Coppia blu'];
+const TEAM = ['Coppia gialla', 'Coppia azzurra'];
 const sideName = (st, team) => (st.view.seats === 4 ? TEAM[team] : nameOf(st, team));
 const sidePlayers = (st, team) => st.view.teams.flatMap((t, seat) => (t === team ? [nameOf(st, seat)] : [])).join(' e ');
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -93,7 +93,7 @@ function summaryHTML(st, { title = true } = {}){
   ].join('');
   const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-    <p class="ts-nota">Carte: l’asso vale 1, tre, due e figure un terzo. I terzi che avanzano non si contano.</p>${tie}`;
+    <p class="ts-nota">Carte: l’asso vale 1 punto; tre, due e figure un terzo. I terzi che avanzano non contano.</p>${tie}`;
   const chi = title ? `<ul class="ts-smazzata">${cols.map((t) => `<li><span class="chi-nome">${v.seats === 4 ? segno(t) : ''}${esc(v.seats === 4 ? sidePlayers(st, t) : sideName(st, t))}</span>${conta('punti', s.points[t], `${s.points[t]} ${s.points[t] === 1 ? 'punto' : 'punti'} nella smazzata`)}</li>`).join('')}</ul>` : '';
   return `<div class="ts-riepilogo">${title ? `<h3 class="ts-titolo">Smazzata ${s.deal}</h3>` : ''}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
 }
@@ -145,6 +145,9 @@ export default {
       const team = v.teams[seat];
       const turn = v.turn === seat, wins = v.showWinner === seat;
       const acc = v.accuse.filter((a) => a.seat === seat).map((a) => accusaPillola(a)).join('');
+      // ogni accusa si annuncia una volta (13 §5, livello 2), al posto di chi l'ha dichiarata
+      const accScene = v.accuse.filter((a) => a.seat === seat).map((a) => scena({ livello: 2, titolo: accusaBreve(a), sotto: mine ? '' : nameOf(st, seat),
+        chiave: `ts-${v.deal}-accusa-${seat}-${a.kind}-${a.rank ?? ''}-${a.suit ?? ''}` })).join('');
       const drawn = (v.draws || []).find((d) => d.seat === seat);
       const showDrawn = drawn && !inHand.has(drawn.card) && !onTable.has(drawn.card);
       const pile = lt && lt.winner === seat && v.phase === 'play'
@@ -154,7 +157,7 @@ export default {
         ${mine ? '' : `<span class="ts-chi chi">${pedina(st, seat)}<span class="ts-nome chi-nome">${n === 4 ? segno(team) : ''}${esc(nameOf(st, seat))}</span></span>
         <span class="ts-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
         ${st.me && !mine && (n === 2 || team !== v.teams[st.me.seat]) ? conti(pillole(v, team, { piccola: true }), 'ts-posto-conti') : ''}
-        ${acc ? `<span class="ts-accuse">${acc}</span>` : ''}
+        ${acc ? `<span class="ts-accuse">${acc}</span>` : ''}${accScene}
         ${showDrawn ? `<span class="ts-pescata" role="img" aria-label="Carta pescata da ${esc(nameOf(st, seat))}">${cardHTML(drawn.card)}</span>` : ''}${pile}
       </div>`;
     }).join('');
@@ -197,12 +200,12 @@ export default {
     let hint;
     if (!myTurn) hint = v.showWinner != null ? `Prende ${esc(nameOf(st, v.showWinner))}` : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
     else if (picked && !picked.length) hint = perche(st);
-    else if (picked) hint = 'Tocca di nuovo';
+    else if (picked) hint = 'Tocca ancora per giocarla';
     else if (v.vincolo) hint = `${tuoTurno()} <small>${esc(v.vincolo)}</small>`;
     else hint = tuoTurno();
 
     const accs = legal.filter((a) => a.type === 'accusa');
-    if (accs.length && !sel) hint = `${tuoTurno()} <small>Prima accusa</small>`;
+    if (accs.length && !sel) hint = `${tuoTurno()} <small>Accusa prima di giocare</small>`;
     const accHTML = accs.length ? `<div class="ts-azioni" role="group" aria-label="Accuse">${accs.map((a) => {
       const c = parseCombo(a.combo);
       return `<button class="ts-pulsante ts-accusa-btn" type="button" data-act="accusa:${esc(a.combo)}">${esc(accusaText(c))} <b>+${c.points}</b></button>`;

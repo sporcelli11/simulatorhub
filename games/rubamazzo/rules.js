@@ -30,9 +30,12 @@
 //   tavola sia un mazzetto, si sceglie (Wikipedia: «si prende quella che si preferisce»); con più mazzetti rubabili se
 //   ne sceglie uno (le fonti non ne parlano: una carta, una presa).
 // - OBBLIGO: chi ha in mano una carta uguale a una in tavola deve prendere («È obbligatorio prendere se una carta è
-//   la "doppione"…», Wikipedia; Ticino: «In questo caso la prende»; pagat: la carta che fa coppia «must» prendere).
-//   Anche il furto è una presa: chi deve prendere può prendere dalla tavola o rubare. Il furto in sé non è obbligatorio
-//   («può rubare»: Wikipedia, Ticino): chi non può prendere dalla tavola può lasciare in tavola qualunque carta.
+//   la "doppione"…», Wikipedia, frase aggiunta senza fonte nel 2020; Ticino: «In questo caso la prende», testo ripreso
+//   da regoledelgioco.com). pagat dice un'altra cosa: obbligata è la carta giocata («must»), non il giocatore, che può
+//   giocare una carta che non prende (variante da offrire come opzione). Anche il furto è una presa: chi deve prendere
+//   può prendere dalla tavola o rubare, con qualunque carta. Questo NON lo dice nessuna fonte: è una scelta del motore
+//   (rilette il 05/12, docs/gaming-hub/ricerca/dubbi-regole.md). Il furto in sé non è obbligatorio («può rubare»:
+//   Wikipedia, Ticino): chi non può prendere dalla tavola può lasciare in tavola qualunque carta.
 // - Fine: le carte rimaste in tavola vanno a chi ha preso per ultimo, anche rubando (Ticino: «l'ultimo giocatore che
 //   abbia preso una carta dal tavolo o che abbia rubato il mazzo altrui»; Wikipedia, pagat). Vanno sotto il mazzetto.
 // - Vince chi ha più carte (tutte le fonti). In parità tra i primi le fonti non dicono nulla: è patta tra loro.
@@ -107,11 +110,11 @@ export default {
 
   apply(state, seat, action){
     if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
-    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Non hai questa carta in mano.');
     const take = Array.isArray(action.take) ? action.take : null;
     const ruba = action.ruba ?? null;
     const ok = take && movesFor(state, seat).some((m) => m.card === action.card && m.ruba === ruba && sameCards(m.take, take));
-    if (!ok) throw new RuleError('Con questa carta non si prende così.');
+    if (!ok) throw new RuleError('Con questa carta non puoi prendere così.');
     const s = structuredClone(state);
     s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
     let stolen = 0, stolenTop = null;

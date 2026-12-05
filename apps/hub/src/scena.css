@@ -1,0 +1,32 @@
+/* Scene degli eventi (scena.js; redesign/13-movimento-e-feedback.md §5). Lo strato è fisso, fuori da #app, sopra il
+   tavolo e sotto fogli e avvisi. Livello 2: pillola d'oro vicino a dove è successo. Livello 3: targa più grande con un
+   alone dietro, nel punto libero del tavolo. Posizione e tempi li decide scena.js; qui solo la forma. Si muovono solo
+   la targa e l'alone (transform e opacity); niente filtri, niente ombre animate. CSS per le TV (Chromium 94-108).
+   La scena non ferma mai un tocco né un trascinamento: niente eventi del puntatore (né lo strato né la scena), il dito
+   arriva a ciò che c'è sotto; la chiude l'ascolto in cattura di scena.js, a ogni tocco. */
+.scene-strato { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: var(--z-avviso); pointer-events: none; }
+.scena { position: fixed; display: flex; align-items: center; justify-content: center; max-width: calc(100vw - 1rem); pointer-events: none; }
+.scena-targa { position: relative; display: inline-flex; align-items: center; gap: .45em; max-width: 100%; color: var(--su-attenzione); }
+.scena-testi { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.scena-titolo { font: var(--peso-display) 1em/1.05 var(--font-titoli); font-synthesis: none; letter-spacing: .01em; white-space: nowrap; }
+.scena-sotto { margin-top: .15em; font: var(--peso-forte) .5em/1.2 var(--font-testi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.scena-icona .ico { display: block; width: 1em; height: 1em; }
+.scena-carte { display: inline-flex; flex: none; }
+.scena-carte .carta { --cw: 1.15em; box-shadow: var(--ombra-carta); }
+.scena-carte .carta + .carta { margin-left: -.5em; }
+
+/* livello 2: l'etichetta */
+.scena.l2 .scena-targa { padding: .3em .85em; border-radius: var(--r-pillola); background: var(--attenzione); font-size: min(1.375rem, 6.4vw);
+  box-shadow: 0 .14em 0 var(--oro-spessore), var(--ombra-2); }
+.scena.l2 .scena-carte .carta { --cw: 1.05em; }
+
+/* livello 3: la scena. La targa d'oro con lo spessore (come .bt.oro) e un alone chiaro dietro, che si apre e svanisce */
+.scena.l3 .scena-targa { padding: .32em 1em .38em; border-radius: var(--r-2); background: var(--oro-400); background-image: linear-gradient(180deg, var(--oro-200) 0%, var(--oro-400) 62%);
+  font-size: min(2.5rem, 10.5vw); box-shadow: 0 .16em 0 var(--oro-spessore), var(--ombra-3); }
+.scena.l3 .scena-sotto { font-size: .42em; }
+.scena-luce { position: absolute; top: -70%; right: -30%; bottom: -70%; left: -30%; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 227, 163, .7), rgba(255, 227, 163, .25) 55%, rgba(255, 227, 163, 0)); }
+
+/* sulla TV si legge da lontano: più grandi (la radice cresce già con lo schermo) */
+html[data-schermo="tv"] .scena.l2 .scena-targa { font-size: 1.6rem; }
+html[data-schermo="tv"] .scena.l3 .scena-targa { font-size: 3.2rem; }

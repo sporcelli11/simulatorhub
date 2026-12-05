@@ -17,7 +17,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, evento, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, scena, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
@@ -25,6 +25,8 @@ import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS }
 
 const SUIT_NAME = { H: 'cuori', Q: 'quadri', F: 'fiori', P: 'picche' };
 const TYPE = { pulito: 'Burraco pulito', sporco: 'Burraco sporco', semipulito: 'Burraco semipulito', super: 'Super burraco', reale: 'Burraco reale' };
+// la scena di un burraco (13 §5): i puliti (e super, reale) sono di livello 3, sporco e semipulito di livello 2
+const LIVELLO = { pulito: 3, super: 3, reale: 3, semipulito: 2, sporco: 2 };
 let lastOrder = 'seme';       // se l'app azzera sel, l'ordine scelto non si perde
 
 // i punti dei gesti (gesti.js): le sorgenti che non sono carte della mano e i punti d'arrivo
@@ -41,7 +43,7 @@ const BREVE = {
   'Nel primo giro non si chiude.': 'Primo giro: non si chiude',
   'Non si chiude scartando una matta.': 'La matta non chiude',
   'Per chiudere devi tenere una carta da scartare.': 'Tieni una carta da scartare',
-  'La carta presa dagli scarti non si scarta in questo turno.': 'Non scartare la carta presa',
+  'Non puoi scartare la carta appena presa dagli scarti.': 'Non scartare la carta presa',
 };
 export const vincoloBreve = (v) => (v ? BREVE[v] || v : '');
 /** Perché qualcosa è fermo, in breve (HTML sicuro). */
@@ -119,11 +121,12 @@ function meldLabel(m){
 }
 
 /** Un gioco calato. drop: è della tua parte nel tuo turno, le carte alzate ci si attaccano (data-drop="m:<id>"). Il
- *  tipo di burraco è scritto sulla TV; sul telefono è una corona (poche parole, 09 §2.5): il nome è nell'etichetta. */
-function meldHTML(m, { drop = false, recent = false } = {}){
+ *  tipo di burraco è scritto sulla TV; sul telefono è una corona (poche parole, 09 §2.5): il nome è nell'etichetta.
+ *  Il burraco fatto si annuncia una volta (13 §5): pulito, super e reale di livello 3, gli altri di livello 2. */
+function meldHTML(m, { drop = false, recent = false, deal = 0 } = {}){
   const cls = `bu-gioco ${m.burraco ? `bu-burraco bu-${m.burraco}` : ''} ${recent ? 'bu-recente' : ''} ${m.cards.length > 10 ? 'bu-lungo' : ''}`;
   const attrs = drop ? `data-drop="${inGioco(m.id)}"` : '';
-  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('corona')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${evento('Burraco!', `bu-${m.id}`)}` : ''}</div>`;
+  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('corona')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
 }
 
 /** Che cosa è appena successo, in una frase. */
@@ -161,7 +164,10 @@ function summaryHTML(st, { title = true } = {}){
   const top = Math.max(...v.scores);
   const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">Punteggio pari in testa: si gioca un’altra mano.</p>' : '';
   // in vista i punti della mano di ognuno; il conto voce per voce nei dettagli (aperti sulla TV)
-  const chi = title ? `<ul class="bu-smazzata">${cols.map((t) => `<li><span class="chi-nome">${esc(teamName(st, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`)}</li>`).join('')}</ul>` : '';
+  // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita (fase 'over') c'è già il
+  // pannello della fine (livello 4): nessuna scena sopra
+  const chiude = title && v.phase !== 'over' && s.reason === 'chiusura' && s.closer != null ? scena({ livello: 3, titolo: 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `bu-${s.deal}-chiusura` }) : '';
+  const chi = title ? `${chiude}<ul class="bu-smazzata">${cols.map((t) => `<li><span class="chi-nome">${esc(teamName(st, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`)}</li>`).join('')}</ul>` : '';
   return `<div class="bu-riepilogo">${title ? `<h3 class="bu-titolo">Mano ${s.deal}</h3>` : ''}${chi}
     ${dettagli(title ? 'Punti' : 'Ultima mano', `<p class="bu-nota">${why}</p><table class="bu-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${pari}`)}</div>`;
 }
@@ -182,11 +188,13 @@ function sideHTML(st, team, { where, drops = false }){
   // pozzetto e burraco: pillole scritte sulla TV; sul telefono il pozzetto preso è un'icona e il burraco fatto non c'è
   // (lo dicono l'anello d'oro e la corona del gioco): poche parole (09 §2.5)
   const pzTesto = pz ? 'pozzetto preso' : 'pozzetto da prendere';
-  const pozz = `<span class="bu-stato bu-stato-pozzetto ${pz ? 'bu-fatto' : ''}" role="img" aria-label="${pzTesto}">${icona('mazzo')}<span class="bu-stato-testo">${pzTesto}</span></span><span class="bu-stato bu-stato-burraco ${fatto ? 'bu-fatto' : ''}">${fatto ? 'burraco fatto' : 'burraco da fare'}</span>`;
+  // il pozzetto preso si annuncia una volta per mano (13 §5, livello 2), sulla parte di chi l'ha preso
+  const pozzScena = pz ? scena({ livello: 2, titolo: 'Pozzetto', sotto: v.last?.pozzetto && v.teams[v.last.seat] === team && v.last.seat !== me ? nameOf(st, v.last.seat) : '', chiave: `bu-${v.deal}-pozzetto-${team}` }) : '';
+  const pozz = `${pozzScena}<span class="bu-stato bu-stato-pozzetto ${pz ? 'bu-fatto' : ''}" role="img" aria-label="${pzTesto}">${icona('mazzo')}<span class="bu-stato-testo">${pzTesto}</span></span><span class="bu-stato bu-stato-burraco ${fatto ? 'bu-fatto' : ''}">${fatto ? 'burraco fatto' : 'burraco da fare'}</span>`;
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
   const nuovo = drops ? `<button type="button" class="bu-nuovo" data-drop="${NUOVO}" aria-label="Gioco nuovo: porta qui le carte alzate">${icona('piu')}</button>` : '';
   const list = melds.length || nuovo
-    ? melds.map((m) => meldHTML(m, { drop: drops, recent: m.id === recent })).join('') + nuovo
+    ? melds.map((m) => meldHTML(m, { drop: drops, recent: m.id === recent, deal: v.deal })).join('') + nuovo
     : '<span class="bu-vuoto">Nessun gioco</span>';
   return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}" aria-label="Giochi di ${esc(teamName(st, team))}">
     <header class="bu-testa">${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
@@ -258,7 +266,7 @@ export default {
 
   hand(st, sel){
     const v = st.view, me = st.me?.seat;
-    if (me == null) return `${momento('Guardi la partita.', { alto: true })}${azioni()}`;
+    if (me == null) return `${momento('Guardi la partita', { alto: true })}${azioni()}`;
     const s = norm(sel), hand = v.hand || [];
     const legal = st.legal || [];
     if (v.phase === 'smazzata'){
@@ -294,8 +302,8 @@ export default {
       else if (ch.scarta) hint = hand.length === 1 ? (taken ? 'Scarta e chiudi!' : 'Scarta e prendi il pozzetto') : 'Puoi scartare';
       else if (cards.length === 1) hint = fermo(st);
       else if (meldInfo(cards)) hint = v.vincolo ? fermo(st) : 'Ora non si può calare';
-      else if (cards.length < 3) hint = 'Servono tre carte';
-      else hint = 'Non è un gioco';
+      else if (cards.length < 3) hint = 'Servono almeno 3 carte';
+      else hint = 'Né scala né tris';
     }
     const fresh = new Set(v.fresh || []);
     const chosen = new Set(cards);

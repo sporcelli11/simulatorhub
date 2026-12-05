@@ -2,7 +2,8 @@
 // 40 carte; tre a testa e una scoperta sul tavolo che indica la briscola; non c'è obbligo di rispondere al seme;
 // prende la briscola più alta, altrimenti la carta più alta del seme d'uscita; chi prende pesca per primo e gioca
 // per primo; l'ultima carta pescata è la briscola scoperta. Punti: asso 11, tre 10, re 4, cavallo 3, fante 2
-// (120 in tutto): vince chi supera 60; 60 pari è patta.
+// (120 in tutto): in 2 e in 4 vince chi supera 60 e 60 pari è patta; in 3 vince chi ha più punti, e se i primi sono
+// pari è patta.
 // Posti in ordine di gioco (0, 1, 2…): nel gioco dal vivo si gira in senso antiorario. In quattro i compagni sono
 // 0+2 e 1+3. In tre si toglie un due (variante: quale) e ognuno gioca per sé.
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
@@ -76,7 +77,7 @@ export default {
 
   apply(state, seat, action){
     if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
-    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
+    if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Non hai questa carta in mano.');
     const s = structuredClone(state);
     s.hands[seat].splice(s.hands[seat].indexOf(action.card), 1);
     s.trick.push({ seat, card: action.card });
