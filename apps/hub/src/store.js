@@ -33,6 +33,8 @@ export const ricordo = {
 export const seated = (code) => { try { return !!localStorage.getItem(`tavolata.seduto.${code}`); } catch { return false; } };
 /** Dimentica il posto al tavolo CODE (dopo «Lascia il tavolo»): tornando al codice si chiede di nuovo il nome. */
 export const forgetSeat = (code) => { try { localStorage.removeItem(`tavolata.seduto.${code}`); } catch { /* */ } };
+/** Lo ricorda di nuovo quando l'uscita non c'è stata (main.js, restaSeduto). */
+export const ricordaPosto = (code) => { try { localStorage.setItem(`tavolata.seduto.${code}`, '1'); } catch { /* */ } };
 
 // ---- ultimi tavoli, per «Torna al tavolo ABCDE» nella pagina d'inizio (un tavolo vive 6 ore senza giocare) ----
 const VITA_TAVOLO = 6 * 3600 * 1000;

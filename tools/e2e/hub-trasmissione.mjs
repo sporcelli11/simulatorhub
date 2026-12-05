@@ -4,7 +4,9 @@
 // («TV collegata», 08 S10-S11); durante la partita la mano resta sul telefono e la TV non mostra mani; se la barra della
 // partita ha ancora il pulsante TV (prima di B2) «In onda» e «Ferma»; la pagina ricevente
 // (navigator.presentation.receiver) non mostra i comandi di duplicazione; «Usa questo schermo come tavolo» con due
-// telefoni: chi lo usa lascia il posto, l'altro diventa subito capotavola e la partita parte senza fantasma (#4).
+// telefoni: chi lo usa lascia il posto, l'altro diventa subito capotavola e la partita parte senza fantasma (#4); il
+// telefono passa alla TV solo quando il tavolo conferma l'uscita: se l'«esci» non arriva, o arriva dopo il via, resta
+// al suo posto (lo dice, oppure il foglio dice «Prima finisci la partita»).
 // Non prova un Chromecast vero: quello resta DA VERIFICARE con un dispositivo.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -41,6 +43,18 @@ const SPIA_STATO = () => {
   };
 };
 const SENZA_TRASMISSIONE = () => { delete window.PresentationRequest; };
+// Con window.__trattieni l'«esci» non parte: window.__lascia() lo manda dopo (il via arriva prima), oppure mai (perso)
+const TRATTIENI_ESCI = () => {
+  const send = WebSocket.prototype.send;
+  window.__trattieni = false;
+  WebSocket.prototype.send = function (d){
+    if (window.__trattieni && typeof d === 'string' && d.includes('"t":"esci"')){ const ws = this; window.__lascia = () => send.call(ws, d); return; }
+    return send.call(this, d);
+  };
+};
+/** Apre il foglio della trasmissione come «Ricollega la TV» (striscia e menu ⋯) su un telefono senza trasmissione. */
+const apriFoglio = (p) => p.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'cast'; document.body.append(b); b.click(); b.remove(); });
+const ricordi = (p, c) => p.evaluate((c) => ({ seduto: localStorage.getItem(`tavolata.seduto.${c}`), tavoli: JSON.parse(localStorage.getItem('tavolata.tavoli') || '[]').map((t) => t.codice) }), c);
 const FAKE_RECEIVER = () => {
   Object.defineProperty(navigator, 'presentation', { value: { receiver: { connectionList: Promise.resolve({ connections: [] }) } }, configurable: true });
 };
@@ -154,8 +168,7 @@ try {
   await bruno.screenshot({ path: `${OUT}tx-03-specchio-tv.png` });
 
   console.log('· in partita chi è seduto non lascia il posto: il pulsante dice «Prima finisci la partita»');
-  // lo stesso aiuto che apre «Ricollega la TV» (striscia e menu ⋯ del capotavola) su un telefono senza trasmissione
-  await carla.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'cast'; document.body.append(b); b.click(); b.remove(); });
+  await apriFoglio(carla);
   await carla.waitForSelector('#aiuto-tv[open]');
   assert.equal(await carla.locator('#aiuto-tv [data-act="specchio"]').count(), 0);
   const fermo = carla.locator('#aiuto-tv button[disabled]', { hasText: 'Prima finisci la partita' });
@@ -164,6 +177,42 @@ try {
   await carla.screenshot({ path: `${OUT}tx-04-specchio-in-partita.png` });
   await carla.keyboard.press('Escape');
   assert.match(carla.url(), new RegExp(`#/t/${codeB}$`), 'Carla resta al suo posto');
+
+  console.log('· lo schermo come tavolo passa alla TV solo quando il tavolo conferma l\'uscita: «esci» perso, poi il via prima dell\'«esci»');
+  const dario = await page({ ...devices['Pixel 7'] }, 'Dario', [SENZA_TRASMISSIONE, SPIA_STATO]);
+  const codeD = await apriConTv(dario, 'scopa', 'Dario');
+  const elena = await page({ ...devices['iPhone 13'] }, 'Elena', [SENZA_TRASMISSIONE, SPIA_STATO, TRATTIENI_ESCI]);
+  await elena.goto(`${srv.url}/#/t/${codeD}`);
+  await elena.fill('input[name="name"]', 'Elena');
+  await elena.click('[data-form="nome"] button[type="submit"]');
+  await elena.waitForSelector('.salotto');
+  // l'«esci» non arriva al tavolo (collegamento morto): il telefono non passa alla TV, lo dice e resta seduto
+  await elena.evaluate(() => { window.__trattieni = true; });
+  await apriFoglio(elena);
+  await elena.click('#aiuto-tv [data-act="specchio"]');
+  await elena.locator('.avviso-errore', { hasText: 'Il tavolo non risponde: riprova tra poco.' }).waitFor({ timeout: 8000 });
+  assert.match(elena.url(), new RegExp(`#/t/${codeD}$`), 'senza la conferma del tavolo il telefono resta al suo posto');
+  assert.equal((await ricordi(elena, codeD)).seduto, '1');
+  assert.ok((await ricordi(elena, codeD)).tavoli.includes(codeD), 'il tavolo resta tra gli ultimi');
+  // il foglio aperto come da «Ricollega la TV» a fine partita, mentre il capotavola tocca «Ancora»; qui nel salotto con
+  // «Via!»: il via arriva al tavolo prima dell'«esci», che il tavolo rifiuta ('iniziata'), e il posto resta
+  await apriFoglio(elena);
+  await elena.click('#aiuto-tv [data-act="specchio"]');
+  await dario.waitForSelector('[data-act="via"]:not([disabled])');
+  await dario.click('[data-act="via"]');
+  await elena.waitForFunction(() => window.__stato?.table.phase === 'partita');
+  await elena.evaluate(() => window.__lascia());
+  await elena.locator('.avviso-errore', { hasText: 'Durante la partita il tuo posto resta' }).waitFor();
+  await elena.waitForTimeout(2000);   // oltre gli 1,5 s dopo cui «Lascia il tavolo» esce anche senza conferma
+  assert.match(elena.url(), new RegExp(`#/t/${codeD}$`), 'il via prima dell\'«esci»: il telefono resta al suo posto');
+  assert.equal(await elena.locator('#aiuto-tv[open] button[disabled]', { hasText: 'Prima finisci la partita' }).count(), 1);
+  await elena.keyboard.press('Escape');
+  await elena.waitForSelector('.tel-mano [data-card]');
+  assert.equal((await ricordi(elena, codeD)).seduto, '1');
+  assert.ok((await ricordi(elena, codeD)).tavoli.includes(codeD));
+  const stD = await dario.evaluate(() => window.__stato);
+  assert.deepEqual(stD.table.members.map((m) => m.name).sort(), ['Dario', 'Elena']);
+  assert.ok(stD.table.members.every((m) => m.seat != null && m.on), 'Elena è seduta e collegata: nessun fantasma');
 
   assert.deepEqual(errors, []);
   console.log('OK: trasmissione (con Presentation API finta) superata');

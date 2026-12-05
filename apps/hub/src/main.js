@@ -44,7 +44,7 @@ import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } f
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
-import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
+import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -62,6 +62,7 @@ let link = 'ok', lastError = '', intent = null, screenKey = '', tvHint = false;
 let prep = null;            // preparazione «contro il computer» della pagina aperta
 let leaving = null;         // codice del tavolo che si sta lasciando (aspetta la conferma del server)
 let leavingTo = '#/';       // dove si va dopo averlo lasciato (il catalogo, se il tavolo era vuoto: 08 S8)
+let leavingModo = null, leavingTimer = null;   // il modo del tavolo da rimettere se l'uscita non c'è (restaSeduto)
 let aperto = null;          // codice del tavolo di questa pagina (per chiudere il tavolo vuoto quando si torna indietro)
 let nomeRifiutato = false;  // il saluto con il nome ricordato non è passato (tavolo pieno…): si chiede il nome
 let aprendo = false;        // un tavolo si sta aprendo (niente doppio tocco)
@@ -187,8 +188,12 @@ function step(){
 }
 function follow(st){
   const r = route();
-  // «Lascia il tavolo»: appena il server conferma (non c'è più il proprio posto) si torna all'inizio
-  if (leaving && leaving === r.code && !st.me) return esciDavvero();
+  if (leaving && leaving === r.code){
+    // «Lascia il tavolo» o questo schermo come tavolo: appena il server conferma (non c'è più il proprio posto) si esce
+    if (!st.me) return esciDavvero();
+    // il via è arrivato al tavolo prima dell'«esci»: il posto resta (table.js risponde 'iniziata'), il telefono pure
+    if (st.table.phase === 'partita' && st.me.seat != null) restaSeduto();
+  }
   // intenzione presa dal menu: il capotavola sceglie subito il gioco (con le regole scelte) e, contro il computer,
   // chiama i computer che servono con il livello scelto e dà il via (00 §5.3, P1)
   if (intent && st.me?.capo && st.table.phase === 'salotto'){
@@ -252,7 +257,7 @@ function enter(r){
       // il nome ricordato non basta (tavolo pieno, nome vuoto): si mostra il modulo del nome con l'errore
       if (['pieno', 'nome', 'chiave'].includes(e.code) && !shown?.me) nomeRifiutato = true;
       gesti.errore();   // una carta lasciata dal dito che aspettava il tavolo torna in mano
-      lastError = e.msg || 'Ora non si può.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500);
+      mostraErrore(e.msg || 'Ora non si può.');
     },
     onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
   });
@@ -262,6 +267,7 @@ function enter(r){
 }
 const linkBar = () => (link === 'attesa' ? '<p class="avviso avviso-rete" role="status">Collegamento perso: riprovo…</p>' : '');
 const errBar = () => (lastError ? `<p class="avviso errore avviso-errore" role="alert">${lastError.replace(/[<>&]/g, '')}</p>` : '');
+function mostraErrore(msg){ lastError = msg; render(); setTimeout(() => { lastError = ''; render(); }, 3500); }
 
 function render(){
   if (gesti.occupato()){ rinviato = true; return; }
@@ -319,26 +325,43 @@ function chiediUscita(){
   chiediConferma({ titolo: 'Lasci il tavolo?', testo: [`Potrai rientrare con il codice ${r.code}.`, ...(next ? [`Il capotavola diventa ${next.name}.`] : [])],
     si: 'Lascia', no: 'Resta', onSi: lascia });
 }
-function lascia(dove = '#/'){
+/** Lascia il posto: «esci» al tavolo, posto e tavolo dimenticati; quando il tavolo conferma (follow) si va a dove.
+ *  Senza conferma: dopo 1,5 s si esce lo stesso; con conferma: true (questo schermo come tavolo) si resta e si chiede di
+ *  riprovare, perché passare alla TV con il posto ancora al tavolo lascerebbe un giocatore scollegato. */
+function lascia(dove = '#/', { conferma = false } = {}){
   const code = route().code;
-  leaving = code; leavingTo = dove;
+  leaving = code; leavingTo = dove; leavingModo = memo.get(`tavolata.modo.${code}`);
   conn?.send({ t: 'esci' });
   forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null);
-  setTimeout(() => { if (leaving === code) esciDavvero(); }, 1500);
+  clearTimeout(leavingTimer);
+  leavingTimer = setTimeout(() => { if (leaving === code) conferma ? restaSeduto(NON_RISPONDE) : esciDavvero(); }, conferma ? 4000 : 1500);
+}
+const NON_RISPONDE = 'Il tavolo non risponde: riprova tra poco.';
+/** L'uscita non c'è stata: il tavolo ha dato il via prima dell'«esci», oppure non risponde (msg). Il telefono resta al
+ *  suo posto e ricorda di nuovo il tavolo; se voleva fare da tavolo, il foglio dice «Prima finisci la partita». */
+function restaSeduto(msg = ''){
+  const code = leaving, tv = leavingTo === `#/tv/${code}`;
+  leaving = null; leavingTo = '#/'; clearTimeout(leavingTimer);
+  memo.set(`tavolata.modo.${code}`, leavingModo);
+  ricordaPosto(code); ricordaTavolo(code, shown?.table.game);
+  if (msg) mostraErrore(msg);
+  else if (tv) setTimeout(() => { if (route().code === code) castHelp(code); });   // dopo il disegno della partita
 }
 function esciDavvero(){
   const dove = leavingTo, code = leaving;
-  leaving = null; leavingTo = '#/'; conn?.close(); conn = null;
+  leaving = null; leavingTo = '#/'; clearTimeout(leavingTimer); conn?.close(); conn = null;
   if (code) forgetSeat(code);   // uno stato arrivato prima della conferma l'avrebbe ricordato di nuovo (net.js)
   go(dove);
 }
-/** «Usa questo schermo come tavolo» (cast.js): prima si lascia il posto, come con «Lascia il tavolo», poi si passa
- *  alla pagina della TV. Niente giocatore fantasma, il capotavola passa subito a chi è collegato, e su quella pagina
- *  non c'è «Le mie carte». In partita il posto resta: il foglio lo spiega. */
+/** «Usa questo schermo come tavolo» (cast.js): prima si lascia il posto, come con «Lascia il tavolo», e si passa alla
+ *  pagina della TV solo quando il tavolo lo conferma. Niente giocatore fantasma, il capotavola passa subito a chi è
+ *  collegato, e su quella pagina non c'è «Le mie carte». In partita il posto resta: il foglio lo spiega. */
 function specchio(code){
   if (inPartita()) return castHelp(code);
   document.getElementById('aiuto-tv')?.close();
-  if (route().page === 'telefono' && route().code === code && shown?.me && conn) return lascia(`#/tv/${code}`);
+  if (route().page === 'telefono' && route().code === code && shown?.me && conn){
+    return link === 'ok' ? lascia(`#/tv/${code}`, { conferma: true }) : mostraErrore(NON_RISPONDE);
+  }
   go(`#/tv/${code}`);
 }
 /** Chiude il tavolo vuoto che si sta lasciando con «indietro» del browser: il capotavola se ne va e lo dimentica. */

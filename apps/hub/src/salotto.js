@@ -21,7 +21,7 @@ const ruolo = (m, st) => (m.capo ? 'capotavola' : m.bot ? `computer${m.bot !== '
 export const memberList = (st) => st.table.members.map((m, i) => `<li class="riga ${m.on ? '' : 'via'}" data-k="m${m.id}"><span class="pallino avatar g${(i % 8) + 1}" aria-hidden="true">${esc(m.name[0] || '?').toUpperCase()}</span><span class="riga-nome">${esc(m.name)}${m.id === st.me?.id ? ' (tu)' : ''}</span>
   <small class="ruolo">${ruolo(m, st)}</small>${m.id === st.me?.id ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>' : ''}${m.bot && st.me?.capo && st.table.phase === 'salotto' ? `<button class="btn testo" type="button" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${esc(m.name)}">Togli</button>` : ''}</li>`).join('');
 
-/** Chi diventa capotavola se l'attuale lascia: il primo umano collegato dopo di lui, altrimenti il primo (table.js). */
+/** Chi diventa capotavola se l'attuale lascia: il primo umano collegato in elenco, altrimenti il primo (table.js). */
 export const altroCapo = (st) => st.table.members.find((m) => !m.bot && !m.capo && m.on) || st.table.members.find((m) => !m.bot && !m.capo) || null;
 /** «A Scopone si gioca in 4», «da 3 a 20»: dalla frase del motore se c'è (seatsPhrase), altrimenti calcolata. */
 export function siGioca(rules){
