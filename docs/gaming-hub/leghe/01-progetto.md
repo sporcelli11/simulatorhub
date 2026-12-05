@@ -176,7 +176,12 @@ Coppa della lega e albo d'oro ci sono. Il resto (distintivi, tovaglie e dorsi gu
 smazzata del giorno, obiettivo di gruppo, applauso al tavolo) richiede l'account o un pezzo nuovo: è nella proposta, da
 scegliere con l'utente.
 
-## 9. Decisioni per l'utente (pagina visiva da preparare)
+## 9. Decisioni per l'utente
+
+Pagina privata con le schermate vere a 360 px e i disegni marcati come tali (05/12/2026):
+https://claude.ai/artifact/Mr58dggNWmtgrv2R4JLkqo («Leghe: quattro scelte»). Le risposte vanno in `docs/DECISIONI.md`.
+Proposte: D1 senza account, D2 sì alla piattaforma prima in prova, D3 i luoghi, D4 per ora solo la classifica a punti.
+
 
 - **D1** Leghe tra amici senza account, anche per crearle (oggi così). La ricerca proponeva la creazione solo con
   l'account; senza la piattaforma non si potrebbe usare nulla. Alternativa: creare solo con l'account, entrare da ospiti.
