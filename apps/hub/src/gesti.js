@@ -33,12 +33,12 @@ export const LANCIO_SALITA = 40;   // px: un lancio deve anche essere salito alm
 export const FINESTRA = 100;       // ms di movimento su cui si misura la velocità
 export const FERMO = 50;           // ms: un dito fermo così prima di alzarsi non lancia
 export const MARGINE = 16;         // px attorno ai punti d'arrivo: chi li manca di poco li prende lo stesso
-export const RITORNO = 260;        // ms del volo di ritorno in mano
+export const RITORNO = 260;        // ms del volo di ritorno in mano, se manca il token --dur-ampio (13 §3: di solito 320)
 export const ATTESA_TAVOLO = 4000; // ms: se il tavolo non risponde alla mossa, la carta torna in mano
 export { TAVOLO };                 // la chiave data-drop del tavolo (arrivi.js, con le altre chiavi dei giochi)
 export const AIUTO = 'tavolata.aiuto.trascina';
 const AIUTO_FERMO = 500;           // ms: la mano disegnata si ferma sul punto d'arrivo prima di svanire
-const CURVA = 'cubic-bezier(.2,.8,.2,1)';   // la curva unica della pelle (09 §6)
+const CURVA = 'cubic-bezier(.2,.8,.2,1)';   // --curva-arrivo di tokens.css (le Web Animations non leggono var())
 const PRESA = 'rotate(-4deg) scale(1.08)';  // la carta presa dal dito: un po' più grande e inclinata (10 §2)
 
 /**
@@ -218,14 +218,14 @@ export function installaGesti(ctx){
       const w = c.offsetWidth, h = c.offsetHeight, da = centro(ferme[i]);
       c.style.left = `${da.x - w / 2}px`; c.style.top = `${da.y - h / 2}px`;
       const prima = PRESA;
-      if (!o) return c.animate([{ transform: prima, opacity: 1 }, { transform: prima, opacity: 0 }], { duration: RITORNO, easing: CURVA, fill: 'forwards' }).finished;
+      if (!o) return c.animate([{ transform: prima, opacity: 1 }, { transform: prima, opacity: 0 }], { duration: durata('--dur-ampio') || RITORNO, easing: CURVA, fill: 'forwards' }).finished;
       // il posto dell'originale senza la sua trasformazione (alzata, inclinata nel ventaglio), che poi si aggiunge
       const t = getComputedStyle(o).transform;
       const m = t && t !== 'none' ? new DOMMatrix(t) : new DOMMatrix();
       const a = centro(o.getBoundingClientRect());
       const dx = a.x - m.e - da.x, dy = a.y - m.f - da.y;
       return c.animate([{ transform: prima }, { transform: `translate(${dx}px, ${dy}px) ${t && t !== 'none' ? t : ''}` }],
-        { duration: RITORNO, easing: CURVA, fill: 'forwards' }).finished;
+        { duration: durata('--dur-ampio') || RITORNO, easing: CURVA, fill: 'forwards' }).finished;
     });
     Promise.all(voli).then(fine, fine);
   }

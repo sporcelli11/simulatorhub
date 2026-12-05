@@ -144,22 +144,28 @@ html { font-size: 100%; }
   --ombra-carta-alzata: 0 .75rem 1.25rem rgba(0, 0, 0, .38);
 }
 
-/* ---------- 9. Movimento ---------- */
+/* ---------- 9. Movimento (redesign/13-movimento-e-feedback.md) ----------
+   Quattro durate per i movimenti, due tempi di tenuta per le scene degli eventi, tre curve. Sulla TV tutto ×1,25
+   (tv.css); con meno movimento i movimenti valgono 0 e le scene restano ferme e più brevi (l'informazione resta).
+   I nomi di prima (--dur-1…4, --dur-pressione, --dur-scelta, --dur-pioggia, --curva…) restano come alias. */
 :root {
-  --dur-1: 120ms;  /* pressione, cambio di colore */
-  --dur-2: 200ms;  /* selezione, comparsa di un avviso */
-  --dur-3: 320ms;  /* una carta che va sul tavolo */
-  --dur-4: 480ms;  /* distribuzione, carta che si gira, presa */
-  --curva-esce: cubic-bezier(.2, .75, .25, 1);   /* arriva e si posa (quella di motion.js) */
-  --curva-entra: cubic-bezier(.5, 0, .75, 0);    /* parte e se ne va */
-  --curva-scambia: cubic-bezier(.45, 0, .2, 1);  /* da un posto all'altro */
-  --curva-molla: cubic-bezier(.3, 1.35, .6, 1);  /* la carta scelta si alza */
-  /* pelle (09 §6): pressione 90 ms, scelta 260 ms, pioggia 520 ms, una curva sola */
-  --dur-pressione: 90ms; --dur-scelta: 260ms; --dur-pioggia: 520ms;
-  --curva: cubic-bezier(.2, .8, .2, 1);
+  --dur-rapido: 100ms;     /* pressione, cambio di stato, un numero che salta */
+  --dur-base: 200ms;       /* carta scelta che si alza, momento, pagina, foglio che si chiude, mano che si riordina */
+  --dur-ampio: 320ms;      /* carta che viaggia sul tavolo, carte nuove, foglio che si apre, scena che entra */
+  --dur-lungo: 480ms;      /* presa che va al mazzetto, risultato, pioggia, mano disegnata */
+  --dur-etichetta: 1200ms; /* livello 2: quanto resta in vista l'etichetta di un evento */
+  --dur-scena: 1800ms;     /* livello 3: quanto resta in vista la scena di un evento grande */
+  --curva-arrivo: cubic-bezier(.2, .8, .2, 1);    /* parte decisa e si posa: entrare, muovere, alzarsi */
+  --curva-uscita: cubic-bezier(.3, 0, 1, 1);      /* parte piano e se ne va: uscire, chiudere, svanire */
+  --curva-enfasi: cubic-bezier(.34, 1.4, .64, 1); /* supera di poco e torna: solo scene e numeri che saltano */
+  /* alias dei nomi di prima */
+  --dur-1: var(--dur-rapido); --dur-2: var(--dur-base); --dur-3: var(--dur-ampio); --dur-4: var(--dur-lungo);
+  --dur-pressione: var(--dur-rapido); --dur-scelta: var(--dur-base); --dur-pioggia: var(--dur-lungo);
+  --curva: var(--curva-arrivo); --curva-esce: var(--curva-arrivo); --curva-scambia: var(--curva-arrivo);
+  --curva-entra: var(--curva-uscita); --curva-molla: var(--curva-enfasi);
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; --dur-pressione: 0ms; --dur-scelta: 0ms; --dur-pioggia: 0ms; }
+  :root { --dur-rapido: 0ms; --dur-base: 0ms; --dur-ampio: 0ms; --dur-lungo: 0ms; --dur-etichetta: 1000ms; --dur-scena: 1400ms; }
 }
 
 /* ---------- 10. Livelli ---------- */

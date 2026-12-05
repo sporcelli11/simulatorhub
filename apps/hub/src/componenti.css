@@ -9,7 +9,7 @@
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--bersaglio-grande); padding: 0 var(--sp-5);
   border: var(--bordo-2) solid transparent; border-radius: var(--r-pillola); background: var(--marca); color: var(--su-marca);
   font: var(--peso-forte) var(--fs-3)/1.1 var(--font-testi); text-decoration: none; text-align: center; cursor: pointer; touch-action: manipulation;
-  box-shadow: var(--ombra-appoggio); transition: transform var(--dur-1) ease, background-color var(--dur-1) ease; }
+  box-shadow: var(--ombra-appoggio); transition: transform var(--dur-rapido) var(--curva-arrivo); }
 .btn .ico { width: 1.5rem; height: 1.5rem; }
 /* M8 (08 §7.2): alla pressione pulsanti e schede si stringono (scala .97) */
 .btn:active { transform: scale(.97); box-shadow: none; background: var(--marca-premuto); }
@@ -20,8 +20,8 @@
 .btn.attenzione { background: var(--attenzione); color: var(--su-attenzione); }
 .btn:disabled, .btn[aria-disabled="true"] { background: var(--superficie-bassa); color: var(--testo-2); border-color: transparent; box-shadow: none; cursor: default; transform: none; }
 .btn.carica { color: transparent; position: relative; }
-.btn.carica::after { content: "•••"; position: absolute; color: var(--su-marca); letter-spacing: .2em; animation: puntini 1s steps(4) infinite; }
-@keyframes puntini { 0% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0 0 0 0); } }
+.btn.carica::after { content: "•••"; position: absolute; color: var(--su-marca); letter-spacing: .2em; animation: puntini 1s var(--curva-arrivo) infinite; }
+@keyframes puntini { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 .btn.scelta { border-radius: var(--r-2); padding: var(--sp-2) var(--sp-3); background: var(--attenzione); color: var(--su-attenzione); font-family: var(--font-titoli); }
 @media (hover: hover) { .btn:hover { box-shadow: var(--ombra-2); } .btn.secondario:hover, .btn.chiaro:hover, .btn.testo:hover, .btn.icona:hover { box-shadow: none; background: var(--superficie-bassa); } .btn:disabled:hover { box-shadow: none; } }
 .barra-scelte { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
@@ -34,11 +34,11 @@ button.bt, a.bt, label.bt { --fondo: var(--oro-400); --spessore: var(--oro-spess
   border: 0; border-radius: var(--r-bt); background: var(--fondo); color: var(--su); box-shadow: 0 6px 0 var(--spessore);
   font: 400 var(--fs-pulsante)/1.05 var(--font-titoli); font-synthesis: none; text-align: center; text-decoration: none;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-pressione) ease-out, box-shadow var(--dur-pressione) ease-out; }
+  transition: transform var(--dur-rapido) var(--curva-arrivo); }
 .bt .ico { width: 1.625rem; height: 1.625rem; flex: none; }
 .bt.carica { color: transparent; position: relative; }
 .bt.carica .ico { visibility: hidden; }
-.bt.carica::after { content: "•••"; position: absolute; color: var(--su); letter-spacing: .2em; animation: puntini 1s steps(4) infinite; }
+.bt.carica::after { content: "•••"; position: absolute; color: var(--su); letter-spacing: .2em; animation: puntini 1s var(--curva-arrivo) infinite; }
 .bt.oro { --fondo: var(--oro-400); --spessore: var(--oro-spessore); --su: var(--inchiostro-900); }
 .bt.rosso { --fondo: var(--rosso-500); --spessore: var(--rosso-spessore); --su: var(--bianco); }   /* 5,3:1 */
 .bt.vetro { --fondo: var(--incasso); --spessore: rgba(0, 0, 0, .28); --su: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello), 0 6px 0 var(--spessore); }
@@ -53,7 +53,7 @@ button.bt:disabled, .bt[aria-disabled="true"] { --fondo: var(--incasso); --su: v
   color: var(--testo-2); font: var(--peso-forte) var(--fs-etichetta)/1.1 var(--font-testi); text-align: center; text-decoration: none;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tondo-ico { display: grid; place-items: center; width: var(--tondo); height: var(--tondo); border-radius: 50%; background: var(--incasso);
-  box-shadow: inset 0 0 0 2px var(--anello); color: var(--testo); transition: transform var(--dur-pressione) ease-out; }
+  box-shadow: inset 0 0 0 2px var(--anello); color: var(--testo); transition: transform var(--dur-rapido) var(--curva-arrivo); }
 .tondo-ico .ico { width: 1.625rem; height: 1.625rem; }
 .tondo:active .tondo-ico { transform: scale(.94); }
 .tondo.tondo-barra .tondo-ico, .tondo.barra .tondo-ico, .tondo-ico.barra { width: var(--tondo-barra); height: var(--tondo-barra); }
@@ -101,7 +101,7 @@ button.bt:disabled, .bt[aria-disabled="true"] { --fondo: var(--incasso); --su: v
 [data-famiglia="scale"] { --tinta-gioco: var(--gioco-verde); }
 [data-famiglia="natale"] { --tinta-gioco: var(--gioco-rosso); }
 .gioco { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-bt); overflow: hidden;
-  background: rgba(0, 0, 0, .24); color: var(--testo); text-decoration: none; transition: transform 120ms ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  background: rgba(0, 0, 0, .24); color: var(--testo); text-decoration: none; transition: transform var(--dur-rapido) var(--curva-arrivo); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .gioco:active { transform: scale(.96); }
 @media (hover: hover) { .gioco:hover { transform: translateY(-2px); } }
 .gioco-fascia { display: flex; align-items: flex-end; justify-content: center; height: 6.5rem; background: var(--tinta-gioco); overflow: hidden; }
@@ -147,13 +147,15 @@ dialog.dialogo { max-width: 28rem; width: calc(100% - 2 * var(--margine-pagina))
   --sfondo: var(--crema-100); --superficie: var(--crema-50); --superficie-bassa: var(--crema-200); --testo: var(--inchiostro-900); --testo-2: var(--inchiostro-600);
   --linea: var(--crema-300); --linea-forte: var(--crema-600); --marca: var(--vermiglio-600); --marca-premuto: var(--vermiglio-700); --su-marca: var(--crema-50);
   --attenzione-testo: var(--oro-800); --errore: var(--rosso-errore-700); --fuoco: var(--azzurro-700); }
-dialog.dialogo[open] { animation: sale var(--dur-2) var(--curva-esce); }
+dialog.dialogo[open] { animation: sale var(--dur-ampio) var(--curva-arrivo); }
 @keyframes sale { from { opacity: 0; transform: translateY(1rem); } }
 dialog.dialogo::backdrop { background: var(--velo); }
 /* M6 (08 §7.2): lo sfondo si scurisce; chiudendo il foglio scende (classe .chiude, menu-tavolo.js) */
-dialog.dialogo[open]::backdrop { animation: scurisce var(--dur-2) ease; }
+dialog.dialogo[open]::backdrop { animation: scurisce var(--dur-ampio) var(--curva-arrivo); }
 @keyframes scurisce { from { opacity: 0; } }
-dialog.dialogo.chiude { animation: scende var(--dur-2) var(--curva-entra) forwards; }
+dialog.dialogo.chiude { animation: scende var(--dur-base) var(--curva-uscita) forwards; }
+dialog.dialogo.chiude::backdrop { animation: schiarisce var(--dur-base) var(--curva-uscita) forwards; }
+@keyframes schiarisce { to { opacity: 0; } }
 @keyframes scende { to { opacity: 0; transform: translateY(1rem); } }
 dialog.dialogo h2 { font: 400 var(--fs-titolo-piccolo)/1.1 var(--font-titoli); margin: 0 var(--sp-7) var(--spazio-2) 0; }
 /* nei fogli chiari: il vetro, le pillole e i chip su crema */

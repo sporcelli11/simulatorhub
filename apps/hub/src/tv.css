@@ -2,9 +2,10 @@
 /* La TV si legge da 3 m: la radice cresce con lo schermo (30 px a 1920, mai sotto 16), e con lei tutto ciò che è in rem
    ed em (token compresi). data-schermo lo scrive main.js. */
 html[data-schermo="tv"] { font-size: max(16px, 1.5625vw); }
-/* movimento sulla TV: i tempi crescono di un quarto, si guarda da lontano (08 §7.1); con meno movimento restano a 0 */
-html[data-schermo="tv"] { --dur-1: 150ms; --dur-2: 250ms; --dur-3: 400ms; --dur-4: 600ms; }
-@media (prefers-reduced-motion: reduce) { html[data-schermo="tv"] { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; } }
+/* movimento sulla TV: tutti i tempi crescono di un quarto, si guarda da lontano (13 §3); con meno movimento i movimenti
+   restano a 0 e le scene ferme (gli alias --dur-1…4 seguono da soli: tokens.css) */
+html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 400ms; --dur-lungo: 600ms; --dur-etichetta: 1500ms; --dur-scena: 2250ms; }
+@media (prefers-reduced-motion: reduce) { html[data-schermo="tv"] { --dur-rapido: 0ms; --dur-base: 0ms; --dur-ampio: 0ms; --dur-lungo: 0ms; --dur-etichetta: 1250ms; --dur-scena: 1750ms; } }
 .tv { height: 100vh; overflow: hidden; font-size: 1rem; }
 .tv .marchio { font-size: 1.4em; }
 .tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 4vw; align-items: center; padding: 5vh 5vw; }
@@ -66,8 +67,8 @@ p.tv-gioco { display: block; margin-top: 1em; }
 /* sulla TV le pillole dei conti hanno sempre la misura piena (le piccole servono al telefono): si leggono da 3 m */
 .tv-tavolo .conta.piccola { height: 2.5rem; padding: 0 .75rem; gap: .375rem; font-size: var(--fs-conta); }
 .tv-tavolo .conta.piccola .ico { width: 1.25rem; height: 1.25rem; }
-/* meno movimento: niente animazioni né transizioni; l'etichetta degli eventi (M9) compare e sparisce senza muoversi */
-@media (prefers-reduced-motion: reduce) { *:not(.evento) { animation: none !important; transition: none !important; } }
+/* meno movimento: niente animazioni né transizioni; le scene degli eventi compaiono e spariscono ferme (scena.js) */
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* trasmissione: lo schermo che si manda sulla TV (telefono, tablet o computer) */
 .tv-trasmetti { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2vw; border-top: 2px solid rgba(253,253,251,.25); padding-top: 2vh; }
