@@ -67,7 +67,7 @@ export const mazzettoHTML = (g) => (MAZZETTO[g.id] ? `<span class="mazzetto">${M
 export const MODI = [
   { id: 'tv', icon: 'tv', nome: 'Con la TV', breve: 'TV', gioca: 'Gioca con la TV', serve: 'Chromecast o Google TV. Con iPhone si duplica lo schermo.' },
   { id: 'telefoni', icon: 'telefono', nome: 'Ognuno dal suo telefono', breve: 'Telefoni', gioca: 'Gioca sui telefoni', serve: 'Nella stessa stanza o a distanza, con un link.' },
-  { id: 'computer', icon: 'bot', nome: 'Da solo contro il computer', breve: 'Da solo', gioca: 'Gioca da solo', serve: 'Giochi contro il computer, subito.' },
+  { id: 'computer', icon: 'bot', nome: 'Da solo contro il computer', breve: 'Da solo', gioca: 'Gioca da solo', serve: 'Contro il computer, subito.' },
 ];
 export const modoDi = (id) => MODI.find((m) => m.id === id) || null;
 /** L'ultimo modo scelto (tavolata.modo), se è ancora uno dei tre. */
@@ -252,36 +252,36 @@ function boxComputer(id, prep){
 
 function menuEntra(){
   return `<div class="pagina entra">${testa('Entra al tavolo')}<main class="contenuto stretto entra-corpo">
-    ${moduloCodice('Il codice della TV')}</main></div>`;
+    ${moduloCodice('Il codice del tavolo')}</main></div>`;
 }
 function menuMazzo(){
   return `<div class="pagina mazzo">${testa('Il tuo mazzo')}<main class="contenuto">
-    <p>Ognuno vede le carte come preferisce, sul proprio schermo. Si cambia quando si vuole, anche durante la partita.</p>
+    <p>Scegli come vedere le carte. La scelta vale solo sul tuo schermo e puoi cambiarla anche durante la partita.</p>
     <div class="scelta-mazzo">${deckPickerHTML()}</div>
     <p class="nota">Burraco e Scala 40 si giocano sempre con il mazzo francese.</p></main></div>`;
 }
 function menuCome(){
   const dom = [
-    ['Ho un iPhone: posso usare la TV?', 'Sì, duplicando lo schermo con AirPlay: quel telefono diventa il tavolo e si gioca dagli altri.'],
-    ['La TV non compare nell’elenco', 'TV e telefono devono essere sulla stessa rete Wi‑Fi; con Chrome su Android funziona meglio.'],
+    ['Ho un iPhone: posso usare la TV?', 'Sì, con AirPlay duplichi lo schermo: il tuo iPhone diventa il tavolo e si gioca dagli altri telefoni.'],
+    ['La TV non compare nell’elenco', 'TV e telefono devono essere sulla stessa rete Wi‑Fi. Con Chrome su Android va meglio.'],
     ['Qualcuno è uscito durante la partita', 'Il suo posto resta: può rientrare con il codice.'],
-    ['C’è denaro in gioco?', 'No, mai. Dove la tradizione usa una posta, qui ci sono gettoni di gioco senza valore: non si comprano e non si vincono.'],
+    ['Si gioca con il denaro?', 'No, mai. Dove la tradizione usa una posta ci sono gettoni senza valore: non si comprano e non si vincono.'],
   ];
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
-    <p class="intro">Tavolata è un tavolo da gioco che si apre sul telefono. Niente account, niente da installare, niente denaro.</p>
+    <p class="intro">Tavolata è un tavolo da gioco che apri dal telefono. Niente account, niente da installare, niente denaro.</p>
     <h2>Tre modi di giocare</h2>
     <ul class="modi-lista">
-      <li>${ICON.tv}<span><b>Con la TV</b>: chi apre il tavolo lo trasmette sulla TV (Chromecast o Google TV; con iPhone si duplica lo schermo). Gli altri inquadrano il QR. Sulla TV si vede il tavolo, sul telefono le tue carte.</span></li>
-      <li>${ICON.telefono}<span><b>Ognuno dal suo telefono</b>: senza TV, ognuno vede il tavolo in piccolo e le sue carte. Funziona anche a distanza: basta mandare il codice o il link.</span></li>
-      <li>${ICON.bot}<span><b>Contro il computer</b>: da solo, scegli quanti avversari e quanto sono bravi.</span></li>
+      <li>${ICON.tv}<span><b>Con la TV</b>: chi apre il tavolo lo trasmette sulla TV (Chromecast o Google TV; con iPhone si duplica lo schermo). Gli altri inquadrano il QR. La TV mostra il tavolo, il telefono le tue carte.</span></li>
+      <li>${ICON.telefono}<span><b>Ognuno dal suo telefono</b>: senza TV, ognuno vede il tavolo in piccolo e le sue carte. Si gioca anche a distanza: manda il codice o il link.</span></li>
+      <li>${ICON.bot}<span><b>Da solo contro il computer</b>: scegli quanti avversari e quanto sono bravi.</span></li>
     </ul>
-    <h2>Il capotavola</h2><p>Chi apre il tavolo è il capotavola: sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se lascia il tavolo, il ruolo passa a chi è entrato dopo.</p>
-    <h2>Le tue carte restano tue</h2><p>La TV e gli altri telefoni non ricevono mai le tue carte: le vede solo il tuo telefono.</p>
-    <h2>I giochi</h2><p>Classici: i giochi di carte di sempre. Giochi di Natale: per le feste, in tanti. Ogni gioco ha le sue regole complete, con le varianti da scegliere prima del via.</p>
+    <h2>Il capotavola</h2><p>Chi apre il tavolo è il capotavola: sceglie gioco e regole, dà il via e decide se si gioca ancora. Se lascia il tavolo, il ruolo passa a chi è entrato dopo di lui.</p>
+    <h2>Le tue carte le vedi solo tu</h2><p>La TV e gli altri telefoni non ricevono mai le tue carte.</p>
+    <h2>I giochi</h2><p>Classici: briscola, scopa, burraco e gli altri giochi di carte italiani. Giochi di Natale: per le feste, in tanti. Ogni gioco ha le regole complete; le varianti si scelgono prima del via.</p>
     <h2>Domande</h2><dl class="parole">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
     <h2>Altro</h2><p class="altri-link"><a class="link" href="#/mazzo" data-nav>${ICON.carte}Il tuo mazzo</a><a class="link" href="#/giochi" data-nav>${ICON.regole}Tutti i giochi e le regole</a></p>
     <div class="barra-scelte"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Inizia a giocare</span></a><button class="btn secondario" type="button" data-act="rivedi-aiuti">Rivedi i suggerimenti</button></div>
-    <p class="nota" data-k="aiuti-ok" hidden>Fatto: i suggerimenti ricompaiono.</p>
+    <p class="nota" data-k="aiuti-ok" hidden>Fatto: i suggerimenti torneranno.</p>
   </main></div>`;
 }
 
