@@ -181,6 +181,30 @@ test('edizioni: col cambio dell’ora la lega finisce lo stesso giorno di Roma (
   assert.equal(l.fine, mezzanotte(2027, 3, 28));
 });
 
+test('albo d’oro: conta tutte le partite dell’edizione, anche oltre le 120 che restano nell’elenco', () => {
+  const l = lega({ durata: 's4' });
+  const vince = () => partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] });
+  for (let g = 0; g < 10; g++) for (let i = 0; i < 15; i++) registra(l, vince(), T0 + g * GIORNO + i * 1000);
+  assert.equal(l.partite.length, LEGA_LIMITI.partite, 'l’elenco tiene solo le ultime');
+  annulla(l, { keyHash: H('a'), partita: l.partite.at(-1).id, now: T0 + 10 * GIORNO });
+  annulla(l, { keyHash: H('a'), partita: l.partite.at(-2).id, now: T0 + 10 * GIORNO });
+  annulla(l, { keyHash: H('a'), partita: l.partite.at(-2).id, now: T0 + 10 * GIORNO });     // rimessa
+  aggiorna(l, l.fine + 1);
+  assert.equal(l.albo[0].partite, 149, '150 contate, una annullata');
+  assert.equal(l.albo[0].vincitori[0].punti, 3 * 149);
+  nuovaEdizione(l, { keyHash: H('a'), now: l.fine + GIORNO });
+  registra(l, vince(), l.fine - GIORNO);
+  aggiorna(l, l.fine + 1);
+  assert.equal(l.albo[1].partite, 1, 'la nuova edizione riparte da zero');
+
+  const vecchia = lega({ durata: 's1' });                    // salvata prima del contatore
+  delete vecchia.contate;
+  registra(vecchia, vince(), T0 + 1000);
+  registra(vecchia, vince(), T0 + 2000);
+  aggiorna(vecchia, vecchia.fine + 1);
+  assert.equal(vecchia.albo[0].partite, 2);
+});
+
 test('lega sempre aperta: un’edizione al mese, a mezzanotte di Roma; i mesi vuoti non vanno nell’albo', () => {
   const l = lega({ durata: 'sempre' });
   assert.equal(l.fine, mezzanotte(2027, 1, 1));

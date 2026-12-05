@@ -61,7 +61,7 @@ export function creaLega({ code, nome, giochi, durata = 's2', formato = 'vittori
   if (typeof adminHash !== 'string' || adminHash.length < 32) no('chiave', 'Chiave non valida.');
   const lega = { v: 1, code, nome: n, giochi: scelti, durata, formato, creata: now, inizio: now, fine: fineDi(durata, now), edizione: 1,
     stato: 'in-corso', aperta: true, admin: 'm1', nextId: 2, ultima: now,
-    membri: [membroNuovo('m1', adminHash, chi, now)], partite: [], storico: [], albo: [], visti: [], conti: {} };
+    membri: [membroNuovo('m1', adminHash, chi, now)], partite: [], contate: 0, storico: [], albo: [], visti: [], conti: {} };
   nota(lega, 'm1', 'crea', '', now);
   return lega;
 }
@@ -78,6 +78,9 @@ function nota(lega, chi, cosa, dettaglio, now){
   if (lega.storico.length > LEGA_LIMITI.storico) lega.storico.splice(0, lega.storico.length - LEGA_LIMITI.storico);
 }
 const azzera = (m, now) => Object.assign(m, { punti: 0, partite: 0, vinte: 0, pari: 0, quando: now });
+/** Partite contate nell'edizione in corso, senza le annullate. Si tiene un contatore perché l'elenco delle partite
+ *  conserva solo le ultime 120; le leghe salvate prima del contatore ripartono dall'elenco. */
+const contate = (lega) => lega.contate ?? lega.partite.filter((p) => p.edizione === lega.edizione && !p.annullata).length;
 /** Due membri attivi non hanno lo stesso nome, senza badare alle maiuscole. io è chi lo chiede (il suo nome non conta). */
 function nomeLibero(lega, chi, io, msg = `C’è già qualcuno che si chiama ${chi}: scegli un altro nome.`){
   const x = chi.toLocaleLowerCase('it');
@@ -104,7 +107,7 @@ export function aggiorna(lega, now = Date.now()){
   if (lega.stato !== 'in-corso' || now < lega.fine) return false;
   chiudiEdizione(lega, lega.fine);
   if (lega.durata === 'sempre'){
-    lega.edizione++; lega.inizio = lega.fine; lega.fine = inizioMeseDopo(lega.inizio);
+    lega.edizione++; lega.contate = 0; lega.inizio = lega.fine; lega.fine = inizioMeseDopo(lega.inizio);
     for (const m of lega.membri) azzera(m, lega.inizio);
     if (now >= lega.fine) return aggiorna(lega, now) || true;     // mesi senza nessuno: un'edizione vuota per mese, senza albo
   } else lega.stato = 'finita';
@@ -116,7 +119,7 @@ function chiudiEdizione(lega, at){
   if (!cl.length) return;
   const top = cl.filter((r) => r.pos === 1);
   lega.albo.push({ edizione: lega.edizione, dal: lega.inizio, al: at, mese: lega.durata === 'sempre' ? meseDi(lega.inizio) : null,
-    vincitori: top.map((r) => ({ nome: r.nome, punti: r.punti })), partite: lega.partite.filter((p) => p.edizione === lega.edizione && !p.annullata).length });
+    vincitori: top.map((r) => ({ nome: r.nome, punti: r.punti })), partite: contate(lega) });
   if (lega.albo.length > LEGA_LIMITI.albo) lega.albo.splice(0, lega.albo.length - LEGA_LIMITI.albo);
 }
 
@@ -203,8 +206,10 @@ export function annulla(lega, { keyHash, partita, now = Date.now() }){
   const p = lega.partite.find((x) => x.id === partita);
   if (!p) no('partita', 'Partita non trovata.');
   if (p.edizione !== lega.edizione || lega.stato !== 'in-corso') no('partita', 'Si annullano solo le partite della lega in corso.');
+  const prima = contate(lega);
   p.annullata = !p.annullata;
   const segno = p.annullata ? -1 : 1;
+  lega.contate = prima + segno;
   for (const r of p.righe){
     const m = lega.membri.find((x) => x.id === r.m);
     if (!m) continue;
@@ -218,7 +223,7 @@ export function nuovaEdizione(lega, { keyHash, now = Date.now() }){
   const io = admin(lega, keyHash);
   aggiorna(lega, now);
   if (lega.stato === 'in-corso') no('in-corso', 'La lega è ancora in corso.');
-  lega.edizione++; lega.stato = 'in-corso'; lega.inizio = now; lega.fine = fineDi(lega.durata, now); lega.ultima = now;
+  lega.edizione++; lega.contate = 0; lega.stato = 'in-corso'; lega.inizio = now; lega.fine = fineDi(lega.durata, now); lega.ultima = now;
   for (const m of lega.membri) azzera(m, now);
   nota(lega, io.id, 'riparte', `edizione ${lega.edizione}`, now);
 }
@@ -261,6 +266,7 @@ export function registra(lega, rapporto, now = Date.now()){
     if (punti > 0) m.quando = now;
     return { m: m.id, rank, punti, esito, ...(oltre ? { oltre: true } : {}) };
   });
+  lega.contate = contate(lega) + 1;
   lega.partite.push({ id, gioco, at: now, edizione: lega.edizione, righe, altri: posti.length - membri.length, annullata: false });
   if (lega.partite.length > LEGA_LIMITI.partite) lega.partite.splice(0, lega.partite.length - LEGA_LIMITI.partite);
   lega.ultima = now;
