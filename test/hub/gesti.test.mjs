@@ -2,7 +2,7 @@
 // pagina (il dito, la copia in volo, i punti d'arrivo, il ritorno, il lancio) lo prova tools/e2e/hub-gesti.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avvio, bersaglioSotto, velocita, lancio, carteDi, daTrascinare, ventaglio, misuraSopra, conGesti, SOGLIA, LANCIO, LANCIO_SALITA, FERMO, MARGINE, RITORNO, TAVOLO } from '../../apps/hub/src/gesti.js';
+import { avvio, bersaglioSotto, ritaglia, velocita, lancio, carteDi, daTrascinare, ventaglio, misuraSopra, conGesti, SOGLIA, LANCIO, LANCIO_SALITA, FERMO, MARGINE, RITORNO, TAVOLO } from '../../apps/hub/src/gesti.js';
 import { snapshot, partenza } from '../../apps/hub/src/motion.js';
 
 test('soglia: sotto gli 8 px non parte niente, né per tocco né per trascinamento', () => {
@@ -40,6 +40,24 @@ test('bersaglio sotto il dito: il più piccolo che lo contiene, poi il più vici
   assert.equal(bersaglioSotto(rs, 200, 310), TAVOLO);           // 10 px sotto il tavolo
   assert.equal(bersaglioSotto(rs, 330, 360, 50), 'pozzo');      // il più vicino: pozzo a 40, tavolo a 60
   assert.equal(bersaglioSotto([], 10, 10), null);
+});
+
+test('punti d\'arrivo ritagliati alla parte che si vede: fuori dallo schermo o dal contenitore che scorre non valgono', () => {
+  const schermo = { left: 0, top: 0, right: 390, bottom: 844 };
+  const tavola = { left: 0, top: 60, right: 390, bottom: 500 };     // la tavola del telefono, che scorre
+  const r = (left, top, right, bottom) => ({ left, top, right, bottom });
+  assert.deepEqual(ritaglia(r(10, 100, 70, 200), [schermo, tavola]), r(10, 100, 70, 200));     // tutto in vista
+  assert.deepEqual(ritaglia(r(10, 450, 70, 560), [schermo, tavola]), r(10, 450, 70, 500));     // metà sotto la tavola
+  assert.deepEqual(ritaglia(r(-30, 100, 30, 200), [schermo, tavola]), r(0, 100, 30, 200));     // metà fuori a sinistra
+  assert.equal(ritaglia(r(10, 520, 70, 620), [schermo, tavola]), null);                         // scorso sotto: non si vede
+  assert.equal(ritaglia(r(10, 0, 70, 60), [schermo, tavola]), null);                            // tocca solo il bordo
+  assert.equal(ritaglia(r(400, 100, 460, 200), [schermo]), null);                               // fuori dallo schermo
+  assert.deepEqual(ritaglia(r(5, 5, 6, 6)), r(5, 5, 6, 6));                                    // senza ritagli: com'è
+  assert.equal(ritaglia(r(5, 5, 5, 9), [schermo]), null);                                       // largo zero
+  // il dito sopra la parte nascosta di un punto d'arrivo non lo prende: si cerca solo fra le parti visibili
+  const gioco = { chiave: 'm:m1', ...ritaglia(r(10, 450, 70, 560), [schermo, tavola]) };
+  assert.equal(bersaglioSotto([gioco], 40, 540), null);
+  assert.equal(bersaglioSotto([gioco], 40, 510), 'm:m1');                                       // entro il margine
 });
 
 test('velocità: dagli ultimi 100 ms; chi si ferma prima di alzare il dito non ha velocità', () => {
