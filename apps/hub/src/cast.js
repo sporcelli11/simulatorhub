@@ -1,14 +1,15 @@
 // Trasmissione · la TV diventa il tavolo, le carte restano sul telefono di chi trasmette. Dove il browser ha la
 // Presentation API (Chrome su Android e sul computer) il telefono chiede a Chromecast / Google TV di aprire la pagina
 // del tavolo (#/tv/CODICE): la TV mostra una pagina sua, il telefono continua a mostrare la mano. Dove non c'è (iPhone,
-// Firefox) resta la duplicazione dello schermo: questo schermo diventa il tavolo e qui le carte non si vedono.
+// Firefox) resta la duplicazione dello schermo: questo schermo diventa il tavolo e qui le carte non si vedono (il
+// telefono prima lascia il posto: main.js, specchio; durante la partita il posto resta e il pulsante lo dice).
 import { ICON } from './icons.js';
 import { memo } from './store.js';
 
 let cast = null, castCode = null, castState = '';
 let changed = () => {};
 let where = () => ({});
-/** Collega il modulo all'app: refresh() ridisegna, route() dice dove siamo. */
+/** Collega il modulo all'app: refresh() ridisegna, route() dice dove siamo (inPartita: seduto in una partita in corso). */
 export function initCast({ refresh, route }){ changed = refresh; where = route; }
 
 export const castSupported = () => typeof window.PresentationRequest === 'function' && !!navigator.presentation;
@@ -60,7 +61,9 @@ export function castHelp(code, why = ''){
       ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.</p>'}</div>
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
       <p>Su iPhone, iPad e Mac il browser può solo duplicare lo schermo intero. Così <b>questo schermo diventa il tavolo</b> e qui le carte non si vedono: si gioca dagli altri telefoni.</p>
-      ${code && here.page !== 'tv' ? `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>` : ''}
+      ${code && here.page !== 'tv' ? (here.inPartita
+        ? '<button class="btn secondario" type="button" disabled aria-describedby="specchio-perche">Prima finisci la partita</button><p class="nota" id="specchio-perche">Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.</p>'
+        : `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>`) : ''}
       <p class="nota">Centro di Controllo › Duplica schermo (iPhone) · Impostazioni rapide › Trasmetti (Android).</p></div>`;
   if (!d.open) d.showModal();
 }

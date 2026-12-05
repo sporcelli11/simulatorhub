@@ -132,7 +132,9 @@ const partitaDi = (st) => (st ? spazio : '');
 /** Al telefono, quando la partita è anche sulla TV (trasmessa o collegata in modo TV), le scene si fermano al livello 2. */
 const ridotta = () => { const r = route(); return r.page === 'telefono' && !!r.code && (onAir(r.code) || (modoTavolo(r.code, shown) === 'tv' && shown?.table?.tv > 0)); };
 function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); aggiornaMenuTavolo(ctxTavolo()); aggiornaFogli(ctxTavolo()); }
-initCast({ refresh, route });
+/** Il telefono ha un posto nella partita in corso: il tavolo non lo lascia uscire (cast.js: «Prima finisci la partita»). */
+const inPartita = () => route().page === 'telefono' && shown?.table.phase === 'partita' && shown.me?.seat != null;
+initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita() }) });
 
 // ---------- menu ----------
 function renderMenu(r){
@@ -324,7 +326,21 @@ function lascia(dove = '#/'){
   forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null);
   setTimeout(() => { if (leaving === code) esciDavvero(); }, 1500);
 }
-function esciDavvero(){ const dove = leavingTo; leaving = null; leavingTo = '#/'; conn?.close(); conn = null; go(dove); }
+function esciDavvero(){
+  const dove = leavingTo, code = leaving;
+  leaving = null; leavingTo = '#/'; conn?.close(); conn = null;
+  if (code) forgetSeat(code);   // uno stato arrivato prima della conferma l'avrebbe ricordato di nuovo (net.js)
+  go(dove);
+}
+/** «Usa questo schermo come tavolo» (cast.js): prima si lascia il posto, come con «Lascia il tavolo», poi si passa
+ *  alla pagina della TV. Niente giocatore fantasma, il capotavola passa subito a chi è collegato, e su quella pagina
+ *  non c'è «Le mie carte». In partita il posto resta: il foglio lo spiega. */
+function specchio(code){
+  if (inPartita()) return castHelp(code);
+  document.getElementById('aiuto-tv')?.close();
+  if (route().page === 'telefono' && route().code === code && shown?.me && conn) return lascia(`#/tv/${code}`);
+  go(`#/tv/${code}`);
+}
 /** Chiude il tavolo vuoto che si sta lasciando con «indietro» del browser: il capotavola se ne va e lo dimentica. */
 function chiudiVuoto(code){
   conn?.send({ t: 'esci' });
@@ -396,7 +412,7 @@ document.addEventListener('click', (e) => {
     case 'come-tv': return castHelp(r.code);
     case 'cast': return castTo(r.code);
     case 'ferma-tv': return stopCast();
-    case 'specchio': document.getElementById('aiuto-tv')?.close(); return go(`#/tv/${a.dataset.code}`);
+    case 'specchio': return specchio(a.dataset.code);
     case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
     case 'ho-capito': ricordo.set('tavolata.intro', '1'); return refresh();
     case 'rivedi-aiuti': ricordo.azzera('tavolata.aiuto.'); ricordo.azzera('tavolata.intro'); ricordo.azzera('tavolata.guida.'); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;

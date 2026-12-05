@@ -10,7 +10,7 @@
 // collegamenti cambiano chiama presence(), e punta la sveglia su wakeAt() (mossa del computer, capotavola assente).
 //
 // Il capotavola è il primo giocatore vero arrivato, finché non esce o non resta scollegato più di
-// TABLE_LIMITS.capoAwayMs: allora il ruolo passa al primo giocatore vero collegato, e resta a lui.
+// TABLE_LIMITS.capoAwayMs: allora il ruolo passa al primo giocatore vero collegato, e resta a lui (se esce, subito).
 // Le mosse «di servizio» (avanti: ridare le carte; chiudi: chiudere la partita) che le regole danno a più posti le fa
 // uno solo, come al tavolo vero dove le carte le dà uno: il capotavola se è collegato, altrimenti il primo giocatore
 // vero collegato. Se le regole le danno a un posto solo (il banco del Sette e mezzo), restano a quel posto.
@@ -266,6 +266,9 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     case 'esci': {
       if (table.phase === 'partita' && table.seats.includes(me.id)) return fail('iniziata', 'Durante la partita il tuo posto resta: puoi rientrare.');
       table.members = table.members.filter((m) => m.id !== me.id);
+      // il capotavola che se ne va (anche per fare del suo schermo il tavolo) passa subito il ruolo al primo giocatore
+      // vero collegato: nessuno aspetta capoAwayMs. Senza nessuno collegato vale il primo giocatore vero (capoOf).
+      if (capo){ table.capo = humans(table).find((m) => online?.has(m.id))?.id ?? null; table.away = null; }
       att.id = null;
       return done();
     }
