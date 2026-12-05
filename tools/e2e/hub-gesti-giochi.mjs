@@ -68,7 +68,7 @@ const GIOCHI = {
   // (calata) o su un gioco (attacco); una carta sola sul monte degli scarti. Calate e attacchi si preferiscono (sono i
   // gesti con più carte). La mano disegnata parte solo dalle carte (data-play): la prima mossa è pescare, quindi può non
   // comparire. Le parole del telefono si contano in ogni stato in cui Anna muove (P, 09 §2.5: al più 12 in partita)
-  burraco: { n: 2, options: { punti: 0 }, gesto: (a) => a.type !== 'avanti', aiuto: false, parole: 12, tipi: true,
+  burraco: { n: 2, options: { punti: 0 }, gesto: (a) => a.type !== 'avanti', stessaMano: (st) => (st.view.covered?.[st.me?.seat] ? null : st.view.hand), aiuto: false, parole: 12, tipi: true,
     scegli: (l, rnd) => { const giochi = l.filter((a) => a.cards); return giochi.length && rnd() < 0.7 ? giochi[Math.floor(rnd() * giochi.length)] : null; } },
 };
 const args = process.argv.slice(2);
@@ -248,7 +248,7 @@ async function telefono(T){
   p.on('console', (m) => { if (m.type() === 'error') p.errori.push(m.text()); else if (process.env.DEBUG) console.error('  [pagina]', m.text()); });
   if (process.env.DEBUG) await ctx.addInitScript(() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) addEventListener(t, (e) => console.log(t, Math.round(e.timeStamp), Math.round(e.clientX), Math.round(e.clientY), e.target?.className?.baseVal ?? e.target?.className, (({ dataset: d = {} } = {}) => d.play || d.act || d.drop || d.trascina || '')(e.target?.closest?.('[data-play], [data-act], [data-drop], [data-trascina]') || undefined), e.target?.isConnected ? '' : 'STACCATO'), true);
     // la mano che si sposta in verticale (un testo sopra che cambia altezza): il dito arriverebbe sulla carta sbagliata
-    let y0 = null; setInterval(() => { const m = document.querySelector('.tel-mano .mano-scorre, .tel-mano [data-play]'); const y = m ? Math.round(m.getBoundingClientRect().top) : null; if (y0 != null && y != null && Math.abs(y - y0) > 2) console.log('mano spostata', y0, '→', y, document.querySelector('.momento')?.textContent.trim().slice(0, 60)); y0 = y; }, 30);
+    let y0 = null; setInterval(() => { const m = document.querySelector('.tel-mano .mano-scorre, .tel-mano [data-play]'); const y = m ? Math.round(m.getBoundingClientRect().top) : null; if (y0 != null && y != null && Math.abs(y - y0) > 2) console.log('mano spostata', y0, '→', y, document.querySelector('.momento')?.textContent.trim().slice(0, 60), '| altezze', [...document.querySelectorAll('.tel > *, .tel-mano > *')].map((e) => `${(e.className.baseVal ?? e.className).split(' ')[0]}:${Math.round(e.getBoundingClientRect().height)}`).join(' ')); y0 = y; }, 30);
     addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => { if (ms.some((m) => [...m.removedNodes].some((n) => n.querySelector?.('[data-act], [data-play]')))) console.log('disegno', Math.round(performance.now())); }).observe(document.body, { childList: true, subtree: true })); });
   // le mosse che il telefono manda al tavolo
   p.mandate = [];
@@ -272,6 +272,26 @@ async function centro(p, sel, { scorri = true } = {}){
   const b = await l.boundingBox();
   if (!b) throw new Error(`manca ${sel}`);
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+/** Dove prendere un elemento a pagina ferma: dopo le animazioni della mano, con due misure uguali di fila, nel punto
+ *  in cui si vede. Quando la carta pescata arriva, la mano del Burraco a 360 px cresce di una fila (sale di 70 px). */
+async function centroFermo(p, sel){
+  const l = p.locator(sel).first();
+  await l.waitFor({ state: 'visible', timeout: 5000 });
+  await l.scrollIntoViewIfNeeded().catch(() => {});
+  await p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.target?.closest?.('.tel-mano')), null, { timeout: 3000 }).catch(() => {});
+  // la carta si prende dove si vede (alto()): il centro di una carta della mano fitta è sotto la carta dopo
+  const dove = () => (sel.includes('data-play') ? alto(p, sel) : visibile(p, sel));
+  let q = await dove();
+  for (let i = 0; i < 10; i++){
+    await sleep(60);
+    const r = await dove();
+    if (q && r && Math.abs(q.x - r.x) < 1 && Math.abs(q.y - r.y) < 1) break;
+    q = r;
+  }
+  if (!q) throw new Error(`non si vede niente di ${sel}`);
+  return q;
 }
 /** Dove lasciare: il centro del punto d'arrivo se lì si vede, se no il punto visibile più vicino al centro (un punto
  *  d'arrivo in una parte che scorre può essere tagliato). null se non se ne vede niente: il dito non saprebbe dove andare. */
@@ -319,15 +339,27 @@ async function tocca(p, sel, punto){
   // guarda lo schermo (il disegno può arrivare dopo l'animazione delle carte nuove)
   if (prima != null) await p.waitForFunction(([s, v]) => { const e = document.querySelector(s); return !e || e.getAttribute('aria-pressed') !== v; }, [sel, prima], { timeout: 2000 }).catch(() => {});
 }
-/** Il punto da toccare di una carta: in alto (a un quarto dell'altezza) se lì si vede la carta, se no come visibile(). */
+/** Il punto da toccare di una carta: dove la carta si vede, come farebbe un dito. In alto (a un quarto dell'altezza:
+ *  lì non arriva la carta alzata della fila sotto) e a metà del tratto che si vede: nella mano fitta (Burraco a 360 px)
+ *  la carta dopo copre metà della carta, e il centro della carta era già sull'altra (rosso del 05/12: «voluta Q3#1,
+ *  mandata Q5#1», sempre la carta seguente). Se in alto non se ne vede niente, come visibile(). */
 async function alto(p, sel){
   const q = await p.evaluate((s) => {
     const el = document.querySelector(s);
     if (!el) return null;
-    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .25;
-    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
-    const e = document.elementFromPoint(x, y);
-    return e && el.contains(e) ? { x, y } : null;
+    const r = el.getBoundingClientRect();
+    for (const fy of [.25, .4, .6, .15]){
+      const y = r.top + r.height * fy;
+      if (y < 0 || y >= innerHeight) continue;
+      let best = null, run = null;
+      for (let x = Math.max(0, Math.ceil(r.left + 1)); x <= Math.min(innerWidth - 1, r.right - 1); x += 2){
+        const e = document.elementFromPoint(x, y);
+        if (e && el.contains(e)){ run = run ? { a: run.a, b: x } : { a: x, b: x }; if (!best || run.b - run.a > best.b - best.a) best = { ...run }; }
+        else run = null;
+      }
+      if (best) return { x: (best.a + best.b) / 2, y };
+    }
+    return null;
   }, sel);
   return q || visibile(p, sel);
 }
@@ -345,7 +377,8 @@ const linea = (a, b, n) => Array.from({ length: n }, (_, i) => ({ x: a.x + (b.x 
 async function trascina(p, passo, su, { lancio = false } = {}){
   // prima in vista il punto d'arrivo, poi la partenza (che nella mano che scorre può spostarlo): si misura dopo
   if (!lancio) await centro(p, `[data-drop="${su}"]`);
-  const a = await centro(p, partenzaDi(passo));
+  const a = await centroFermo(p, partenzaDi(passo));
+  if (process.env.DEBUG) console.error('  [prova] partenza', partenzaDi(passo), Math.round(a.x), Math.round(a.y), await p.evaluate(([x, y]) => `${Math.round(performance.now())} sotto: ${document.elementFromPoint(x, y)?.closest('[data-play]')?.dataset.play}`, [a.x, a.y]));
   if (lancio){
     await dito(p.cdp, [a, { x: a.x, y: a.y - 70 }, { x: a.x, y: a.y - 160 }, { x: a.x, y: a.y - 250 }], 0);
     return true;
@@ -452,6 +485,13 @@ async function partita(game, modo){
       const passi = modo === 'trascina' && come.trascina ? come.trascina : null;
       // il telefono deve mostrare il turno con quella carta giocabile (dopo i fotogrammi delle prese)
       const primo = passi ? passi[0] : come.tocca[0];
+      // e la stessa mano che ha Anna: la mossa si sceglie sullo stato arrivato qui, il telefono può non averlo ancora
+      // disegnato. La carta da giocare c'era già, la mano sembrava ferma, poi arrivava la carta pescata: nel Burraco a
+      // 360 px la mano passa da una fila a due (sale di 70 px) e il dito prendeva la carta accanto (rosso del 05/12)
+      const mano = cfg.stessaMano?.(anna.st);
+      if (Array.isArray(mano)){
+        await p.waitForFunction((h) => { const els = [...document.querySelectorAll('.tel-mano .carta[data-play]')].map((e) => e.dataset.play); return els.length === h.length && h.every((c) => els.includes(c)); }, mano, { timeout: 8000 });
+      }
       await p.waitForSelector(m.card != null && !cfg.gesto ? `.tel-mano [data-play="${m.card}"].gioca` : passi ? partenzaDi(primo) : toccato(primo, m), { timeout: 15000 });
       // e ferma: niente copie in volo, niente carte della mano che arrivano dal mazzo (motion.js, M3)
       await p.waitForFunction(() => !document.querySelector('.gesti-volo') && !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.target?.closest?.('.tel-mano')), null, { timeout: 5000 });

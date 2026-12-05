@@ -258,14 +258,14 @@ export default {
 
   hand(st, sel){
     const v = st.view, me = st.me?.seat;
-    if (me == null) return `${momento('Guardi la partita.')}${azioni()}`;
+    if (me == null) return `${momento('Guardi la partita.', { alto: true })}${azioni()}`;
     const s = norm(sel), hand = v.hand || [];
     const legal = st.legal || [];
     if (v.phase === 'smazzata'){
       const r = v.summary?.teams[v.teams[me]];
       const can = legal.some((a) => a.type === 'avanti');
       const fa = r ? `${v.seats === 4 ? 'Fate' : 'Fai'} ${signed(r.total)} punti` : 'Mano finita';
-      return `${momento(`${fa}${can ? '' : `<small>${daLeCarte(st)}</small>`}`, { turno: can })}
+      return `${momento(`${fa}${can ? '' : `<small>${daLeCarte(st)}</small>`}`, { turno: can, alto: true })}
         ${azioni([can ? `<button class="btn" type="button" data-act="avanti">${icona('carte')}Dai le carte</button>` : ''])}`;
     }
     const partner = v.seats === 4 ? (me + 2) % 4 : (me + 1) % v.seats;
@@ -310,7 +310,7 @@ export default {
       <button type="button" class="bu-pillola ${s.o === 'seme' ? 'attiva' : ''}" data-play="o:seme" aria-pressed="${s.o === 'seme'}" aria-label="Ordina per seme">Seme</button>
       <button type="button" class="bu-pillola ${s.o === 'valore' ? 'attiva' : ''}" data-play="o:valore" aria-pressed="${s.o === 'valore'}" aria-label="Ordina per valore">Valore</button>
       ${cards.length >= 2 ? `<button type="button" class="bu-pillola bu-via" data-play="via" aria-label="Abbassa le ${cards.length} carte alzate">${icona('chiudi')}${cards.length}</button>` : conta('carte', v.handCounts[me], `${count(v.handCounts[me], 'carta', 'carte')} in mano`, { piccola: true })}</div>`;
-    return `${momento(hint, { turno: go })}${tools}
+    return `${momento(hint, { turno: go, alto: true })}${tools}
       <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''}"${pesca ? ` data-drop="${MANO}"` : ''}>${rows}</div>`;
   },
 
