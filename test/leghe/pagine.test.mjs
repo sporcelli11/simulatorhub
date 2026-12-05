@@ -1,11 +1,11 @@
 // Leghe tra amici · le pagine nel browser (apps/hub/src/leghe.js) con le leghe vere di privata.js: la pagina si
 // richiede a ogni visita, lo storico dice i nomi dei giochi, i testi dicono solo ciò che il codice fa (albo d'oro,
-// invito con le iscrizioni chiuse, uscita, nome nella lega, punti oltre il limite), il foglio «Lega» del capotavola
-// nuovo e la riga del codice che non esce dallo schermo a 360 px.
+// invito con le iscrizioni chiuse, uscita, nome nella lega, punti oltre il limite, spiegazioni dei formati), il foglio
+// «Lega» del capotavola nuovo e la riga del codice che non esce dallo schermo a 360 px.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { creaLega, entra, iscrizioni, annulla, nuovaEdizione, registra, vista, aggiorna } from '../../packages/leghe/src/privata.js';
+import { creaLega, entra, iscrizioni, annulla, nuovaEdizione, registra, vista, aggiorna, togli, riammetti } from '../../packages/leghe/src/privata.js';
 import { FORMATI, piazzamenti, puntiPartita } from '../../packages/leghe/src/punti.js';
 import { mezzanotte } from '../../packages/leghe/src/tempo.js';
 
@@ -140,7 +140,23 @@ test('invito: con le iscrizioni chiuse niente codice e niente «Manda il link»'
   rete = risponde(vista(chiusa, H('b'), T0));
   html = await apri('NVTAPB');
   assert.ok(!/lega-invito|data-act="lega-condividi"|Chi ha il codice entra/.test(html), 'chi ha il codice non entra: niente invito');
-  assert.match(visibile(html), /Iscrizioni chiuse: nessuno può entrare\./);
+  assert.match(visibile(html), /Iscrizioni chiuse: con il codice non entra nessuno\./);
+  assert.ok(!/nessuno può entrare/.test(visibile(html)), 'chi organizza può ancora riammettere: non «nessuno»');
+});
+
+test('iscrizioni chiuse: il codice non fa entrare, ma chi organizza riammette chi aveva tolto', async () => {
+  const l = legaDi('NVTAPC');
+  const carla = entra(l, { keyHash: H('c'), nome: 'Carla', now: T0 });
+  togli(l, { keyHash: H('a'), id: carla.id, now: T0 + 1 });
+  iscrizioni(l, { keyHash: H('a'), aperte: false, now: T0 + 2 });
+  assert.throws(() => entra(l, { keyHash: H('d'), nome: 'Dario', now: T0 + 3 }), /chiuse/, 'con il codice non entra nessuno');
+  rete = risponde(vista(l, H('a'), T0 + 3));
+  let html = await apri('NVTAPC');
+  assert.match(visibile(html), /Iscrizioni chiuse: con il codice non entra nessuno\./);
+  assert.match(html, /data-act="lega-riammetti"/, 'nella stessa pagina chi organizza vede «Riammetti»');
+  riammetti(l, { keyHash: H('a'), id: carla.id, now: T0 + 4 });
+  assert.equal(l.aperta, false);
+  assert.ok(vista(l, H('a'), T0 + 5).classifica.some((r) => r.nome === 'Carla'), 'Carla rientra anche con le iscrizioni chiuse');
 });
 
 test('uscire: la conferma promette il rientro solo quando entra() lo permette', () => {
@@ -217,6 +233,27 @@ test('formato «Posizione»: la spiegazione vale anche con i pari (competizione:
   const pz2 = piazzamenti({ points: [10, 5, 5, 5] }, 4);
   assert.deepEqual(pz2.posti.map((r) => puntiPartita(r, pz2.lati, 'vittorie')), [3, 0, 0, 0]);
   assert.ok(!/se finisce pari/.test(FORMATI.vittorie.spiega), FORMATI.vittorie.spiega);
+});
+
+test('formato «Vittorie»: la spiegazione dice ciò che fanno puntiPartita ed esitoDi (coppie e pari)', () => {
+  const l = creaLega({ code: 'NVTAPD', nome: 'Giovedì', giochi: ['scopone', 'briscola'], adminHash: H('a'), adminNome: 'Anna', now: T0 });
+  for (const [k, nome] of [['b', 'Bruno'], ['c', 'Carla'], ['d', 'Dario']]) entra(l, { keyHash: H(k), nome, now: T0 });
+  const posti = (chi) => chi.map((c) => ({ keyHash: H(c) }));
+  // Scopone: vince la coppia di Anna e Carla, 3 punti a testa (nessuno vince «da solo»)
+  const scopone = registra(l, { id: 'VS1', gioco: 'scopone', n: 4, posti: posti(['a', 'b', 'c', 'd']), result: { points: [11, 5], winners: [0] } }, T0 + 1);
+  assert.deepEqual(scopone.righe.map((r) => [r.esito, r.punti]), [['vinta', 3], ['persa', 0], ['vinta', 3], ['persa', 0]]);
+  // Briscola 60 a 60: 1 punto a testa, ma è un pari, non una vittoria (0 vinte in classifica)
+  const briscola = registra(l, { id: 'VS2', gioco: 'briscola', n: 2, posti: posti(['b', 'd']), result: { points: [60, 60] } }, T0 + 2);
+  assert.deepEqual(briscola.righe.map((r) => [r.esito, r.punti]), [['pari', 1], ['pari', 1]]);
+  const bruno = vista(l, H('a'), T0 + 3).classifica.find((r) => r.nome === 'Bruno');
+  assert.equal(bruno.vinte, 0);
+  assert.equal(bruno.pari, 1);
+  const t = FORMATI.vittorie.spiega;
+  assert.ok(!/da solo/.test(t), `la coppia che vince prende 3 a testa: ${t}`);
+  assert.ok(!/vinc\w* a pari|pari merito/.test(t), `il pari non è una vittoria: ${t}`);
+  assert.match(t, /^3 punti a chi vince, /);
+  assert.match(t, /1 a testa a chi finisce pari al primo posto/);
+  assert.match(t, /0 agli altri\.$/);
 });
 
 test('invito a 360 px: la riga va a capo e il codice non esce dallo schermo (CSS per le TV)', async () => {

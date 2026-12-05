@@ -213,8 +213,9 @@ function alboHTML(l){
   return `<section class="lega-sezione" aria-labelledby="albo-t"><h2 id="albo-t">${ICON.coppa}<span>Albo d’oro</span></h2><ul class="albo-lega">${l.albo.map(voce).join('')}</ul></section>`;
 }
 function invitoHTML(l){
-  // con le iscrizioni chiuse il codice non fa entrare nessuno (privata.js, entra()): niente invito
-  if (!l.aperta) return `<p class="nota lega-chiusa">Iscrizioni chiuse: nessuno può entrare.</p>`;
+  // con le iscrizioni chiuse il codice non fa entrare nessuno (privata.js, entra()): niente invito. Chi organizza può
+  // ancora riammettere chi aveva tolto (riammetti()), quindi il testo parla del codice e non di «nessuno»
+  if (!l.aperta) return `<p class="nota lega-chiusa">Iscrizioni chiuse: con il codice non entra nessuno.</p>`;
   return `<section class="lega-sezione lega-invito" aria-labelledby="inv-t"><h2 id="inv-t">Invita</h2>
     <p class="nota">Chi ha il codice entra con un nome. Niente account.</p>
     <div class="invito-riga"><p class="codice-grande" aria-label="Codice ${[...l.code].join(' ')}">${l.code}</p><div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
