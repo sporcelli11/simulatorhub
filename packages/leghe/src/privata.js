@@ -8,7 +8,7 @@
 // raggiungibile da fuori (vedi services/signal/src/worker.js).
 
 import { piazzamenti, esitoDi, puntiPartita, FORMATI } from './punti.js';
-import { giornoDi, meseDi, inizioMeseDopo, inizioGiorno, GIORNO } from './tempo.js';
+import { giornoDi, meseDi, inizioMeseDopo, giorniDopo, GIORNO } from './tempo.js';
 
 export const LEGA_LIMITI = Object.freeze({
   membri: 50, nomeMax: 16, nomeLegaMax: 28, partite: 120, storico: 60, visti: 400, albo: 24,
@@ -27,13 +27,14 @@ export function nuovoCodiceLega(randomInt = (n) => { const b = new Uint32Array(1
 
 /** Durate: «serata» 24 ore dalla creazione; 1, 2 o 4 settimane, che finiscono a mezzanotte di Roma (la sera prima
  *  dello stesso giorno della settimana: creata sabato, finisce venerdì a mezzanotte); «sempre» aperta con un'edizione
- *  al mese (albo d'oro mensile). */
+ *  al mese (albo d'oro mensile). Le settimane si contano in giorni di calendario di Roma, non in ore: col cambio
+ *  dell'ora la fine resta la stessa mezzanotte. */
 export const DURATE = Object.freeze({
   serata: { nome: 'Una serata', ms: GIORNO },
-  s1: { nome: 'Una settimana', ms: 7 * GIORNO },
-  s2: { nome: 'Due settimane', ms: 14 * GIORNO },
-  s4: { nome: 'Quattro settimane', ms: 28 * GIORNO },
-  sempre: { nome: 'Sempre aperta', ms: null },
+  s1: { nome: 'Una settimana', giorni: 7 },
+  s2: { nome: 'Due settimane', giorni: 14 },
+  s4: { nome: 'Quattro settimane', giorni: 28 },
+  sempre: { nome: 'Sempre aperta' },
 });
 
 /** Giochi che si possono mettere in una lega. I giochi di sorte e delle feste solo in una «serata». */
@@ -52,22 +53,22 @@ export function creaLega({ code, nome, giochi, durata = 's2', formato = 'vittori
   if (!n) no('nome-lega', 'Dai un nome alla lega.');
   const chi = pulisciNome(adminNome);
   if (!chi) no('nome', 'Scrivi il tuo nome.');
-  if (!DURATE[durata]) no('durata', 'Durata non valida.');
-  if (!FORMATI[formato]) no('formato', 'Punteggio non valido.');
+  if (typeof durata !== 'string' || !Object.hasOwn(DURATE, durata)) no('durata', 'Durata non valida.');   // non toString, __proto__…
+  if (typeof formato !== 'string' || !Object.hasOwn(FORMATI, formato)) no('formato', 'Punteggio non valido.');
   const ammessi = durata === 'serata' ? [...GIOCHI_ABILITA, ...GIOCHI_SERATA] : GIOCHI_ABILITA;
   const scelti = [...new Set(Array.isArray(giochi) ? giochi : [])].filter((g) => ammessi.includes(g));
   if (!scelti.length) no('giochi', durata === 'serata' ? 'Scegli almeno un gioco.' : 'Scegli almeno un gioco tra i classici.');
   if (typeof adminHash !== 'string' || adminHash.length < 32) no('chiave', 'Chiave non valida.');
   const lega = { v: 1, code, nome: n, giochi: scelti, durata, formato, creata: now, inizio: now, fine: fineDi(durata, now), edizione: 1,
     stato: 'in-corso', aperta: true, admin: 'm1', nextId: 2, ultima: now,
-    membri: [membroNuovo('m1', adminHash, chi, now)], partite: [], storico: [], albo: [], visti: [], conti: {} };
+    membri: [membroNuovo('m1', adminHash, chi, now)], partite: [], contate: 0, storico: [], albo: [], visti: [], conti: {} };
   nota(lega, 'm1', 'crea', '', now);
   return lega;
 }
 
 function fineDi(durata, now){
   if (durata === 'serata') return now + DURATE.serata.ms;
-  return DURATE[durata].ms ? inizioGiorno(now + DURATE[durata].ms) : inizioMeseDopo(now);
+  return DURATE[durata].giorni ? giorniDopo(now, DURATE[durata].giorni) : inizioMeseDopo(now);
 }
 const membroNuovo = (id, keyHash, nome, now) => ({ id, keyHash, nome, entrato: now, punti: 0, partite: 0, vinte: 0, pari: 0, quando: now, via: false, tolto: false });
 const attivi = (lega) => lega.membri.filter((m) => !m.via && !m.tolto);
@@ -77,6 +78,16 @@ function nota(lega, chi, cosa, dettaglio, now){
   if (lega.storico.length > LEGA_LIMITI.storico) lega.storico.splice(0, lega.storico.length - LEGA_LIMITI.storico);
 }
 const azzera = (m, now) => Object.assign(m, { punti: 0, partite: 0, vinte: 0, pari: 0, quando: now });
+/** Partite contate nell'edizione in corso, senza le annullate. Si tiene un contatore perché l'elenco delle partite
+ *  conserva solo le ultime 120; le leghe salvate prima del contatore ripartono dall'elenco. */
+const contate = (lega) => lega.contate ?? lega.partite.filter((p) => p.edizione === lega.edizione && !p.annullata).length;
+/** Due membri attivi non hanno lo stesso nome, senza badare alle maiuscole. io è chi lo chiede (il suo nome non conta). */
+function nomeLibero(lega, chi, io, msg = `C’è già qualcuno che si chiama ${chi}: scegli un altro nome.`){
+  const x = chi.toLocaleLowerCase('it');
+  if (attivi(lega).some((m) => m !== io && m.nome.toLocaleLowerCase('it') === x)) no('nome-preso', msg);
+}
+/** Al massimo 50 persone attive, per chi entra e per chi viene riammesso. */
+const postoLibero = (lega) => { if (attivi(lega).length >= LEGA_LIMITI.membri) no('piena', `La lega è piena: ci sono già ${LEGA_LIMITI.membri} persone.`); };
 
 /** Ordine della classifica (fissato alla creazione, uguale per tutti): punti, vittorie, meno partite giocate, chi ci
  *  è arrivato prima, nome. */
@@ -96,7 +107,7 @@ export function aggiorna(lega, now = Date.now()){
   if (lega.stato !== 'in-corso' || now < lega.fine) return false;
   chiudiEdizione(lega, lega.fine);
   if (lega.durata === 'sempre'){
-    lega.edizione++; lega.inizio = lega.fine; lega.fine = inizioMeseDopo(lega.inizio);
+    lega.edizione++; lega.contate = 0; lega.inizio = lega.fine; lega.fine = inizioMeseDopo(lega.inizio);
     for (const m of lega.membri) azzera(m, lega.inizio);
     if (now >= lega.fine) return aggiorna(lega, now) || true;     // mesi senza nessuno: un'edizione vuota per mese, senza albo
   } else lega.stato = 'finita';
@@ -108,22 +119,26 @@ function chiudiEdizione(lega, at){
   if (!cl.length) return;
   const top = cl.filter((r) => r.pos === 1);
   lega.albo.push({ edizione: lega.edizione, dal: lega.inizio, al: at, mese: lega.durata === 'sempre' ? meseDi(lega.inizio) : null,
-    vincitori: top.map((r) => ({ nome: r.nome, punti: r.punti })), partite: lega.partite.filter((p) => p.edizione === lega.edizione && !p.annullata).length });
+    vincitori: top.map((r) => ({ nome: r.nome, punti: r.punti })), partite: contate(lega) });
   if (lega.albo.length > LEGA_LIMITI.albo) lega.albo.splice(0, lega.albo.length - LEGA_LIMITI.albo);
 }
 
-/** Entra con il codice (o rientra: chi era uscito ritrova i suoi punti). */
+/** Entra con il codice (o rientra: chi era uscito ritrova i suoi punti). Chi è già dentro e manda un altro nome lo
+ *  cambia: stesso controllo dei nomi, e il cambio resta nello storico (cosa 'nome', dettaglio il nome di prima). */
 export function entra(lega, { keyHash, nome, now = Date.now() }){
   aggiorna(lega, now);
   const chi = pulisciNome(nome);
   const io = membroDi(lega, keyHash);
   if (io?.tolto) no('tolto', 'Non fai più parte di questa lega: chiedi a chi la organizza di farti rientrare.');
-  if (io && !io.via){ if (chi && chi !== io.nome){ io.nome = chi; } return io; }
+  if (io && !io.via){
+    if (chi && chi !== io.nome){ nomeLibero(lega, chi, io); nota(lega, io.id, 'nome', io.nome, now); io.nome = chi; }
+    return io;
+  }
   if (!lega.aperta) no('chiusa', 'Le iscrizioni a questa lega sono chiuse.');
   if (lega.stato !== 'in-corso') no('finita', 'Questa lega è finita.');
-  if (attivi(lega).length >= LEGA_LIMITI.membri) no('piena', `La lega è piena: ci sono già ${LEGA_LIMITI.membri} persone.`);
+  postoLibero(lega);
   if (!chi) no('nome', 'Scrivi il tuo nome.');
-  if (attivi(lega).some((m) => m.nome.toLocaleLowerCase('it') === chi.toLocaleLowerCase('it') && m !== io)) no('nome-preso', `C’è già qualcuno che si chiama ${chi}: scegli un altro nome.`);
+  nomeLibero(lega, chi, io);
   if (io){ io.via = false; io.nome = chi; nota(lega, io.id, 'rientra', '', now); lega.ultima = now; return io; }
   const m = membroNuovo(`m${lega.nextId++}`, keyHash, chi, now);
   lega.membri.push(m);
@@ -156,11 +171,15 @@ export function togli(lega, { keyHash, id, now = Date.now() }){
   nota(lega, io.id, 'togli', m.nome, now);
 }
 
-/** Chi organizza riammette chi aveva tolto (rientra con i suoi punti). */
+/** Chi organizza riammette chi aveva tolto (rientra con i suoi punti). Valgono gli stessi limiti di chi entra: al
+ *  massimo 50 persone e nessun nome doppio. Il nome non si cambia qui (chi è tolto non può nemmeno entrare con un
+ *  altro): se è già preso, si aspetta che torni libero (l'altro esce, viene tolto o cambia nome). */
 export function riammetti(lega, { keyHash, id, now = Date.now() }){
   const io = admin(lega, keyHash);
   const m = lega.membri.find((x) => x.id === id && x.tolto);
   if (!m) no('membro', 'Questa persona non è stata tolta.');
+  postoLibero(lega);
+  nomeLibero(lega, m.nome, m, `Nella lega c’è già qualcuno che si chiama ${m.nome}: potrà rientrare quando quel nome sarà di nuovo libero.`);
   m.tolto = false; m.via = false;
   nota(lega, io.id, 'riammetti', m.nome, now);
 }
@@ -188,8 +207,10 @@ export function annulla(lega, { keyHash, partita, now = Date.now() }){
   const p = lega.partite.find((x) => x.id === partita);
   if (!p) no('partita', 'Partita non trovata.');
   if (p.edizione !== lega.edizione || lega.stato !== 'in-corso') no('partita', 'Si annullano solo le partite della lega in corso.');
+  const prima = contate(lega);
   p.annullata = !p.annullata;
   const segno = p.annullata ? -1 : 1;
+  lega.contate = prima + segno;
   for (const r of p.righe){
     const m = lega.membri.find((x) => x.id === r.m);
     if (!m) continue;
@@ -203,7 +224,7 @@ export function nuovaEdizione(lega, { keyHash, now = Date.now() }){
   const io = admin(lega, keyHash);
   aggiorna(lega, now);
   if (lega.stato === 'in-corso') no('in-corso', 'La lega è ancora in corso.');
-  lega.edizione++; lega.stato = 'in-corso'; lega.inizio = now; lega.fine = fineDi(lega.durata, now); lega.ultima = now;
+  lega.edizione++; lega.contate = 0; lega.stato = 'in-corso'; lega.inizio = now; lega.fine = fineDi(lega.durata, now); lega.ultima = now;
   for (const m of lega.membri) azzera(m, now);
   nota(lega, io.id, 'riparte', `edizione ${lega.edizione}`, now);
 }
@@ -246,6 +267,7 @@ export function registra(lega, rapporto, now = Date.now()){
     if (punti > 0) m.quando = now;
     return { m: m.id, rank, punti, esito, ...(oltre ? { oltre: true } : {}) };
   });
+  lega.contate = contate(lega) + 1;
   lega.partite.push({ id, gioco, at: now, edizione: lega.edizione, righe, altri: posti.length - membri.length, annullata: false });
   if (lega.partite.length > LEGA_LIMITI.partite) lega.partite.splice(0, lega.partite.length - LEGA_LIMITI.partite);
   lega.ultima = now;
@@ -253,9 +275,11 @@ export function registra(lega, rapporto, now = Date.now()){
   return { contata: true, righe: righe.map((r) => ({ keyHash: byId.get(r.m).keyHash, nome: byId.get(r.m).nome, rank: r.rank, punti: r.punti, esito: r.esito, ...(r.oltre ? { oltre: true } : {}) })) };
 }
 
-/** Quando cancellare i dati: lega finita da 30 giorni, oppure ferma da 90. */
+/** Quando cancellare i dati: lega finita da 30 giorni, oppure ferma da 90. Una lega «sempre aperta» non finisce mai e
+ *  la sua fine si sposta di mese in mese: conta solo da quanto è ferma. */
 export function scadenzaDati(lega){
   const ferma = lega.ultima + LEGA_LIMITI.datiFermi;
+  if (lega.durata === 'sempre') return ferma;
   return lega.stato === 'finita' ? Math.min(ferma, lega.fine + LEGA_LIMITI.datiDopoFine) : Math.max(ferma, lega.fine + LEGA_LIMITI.datiDopoFine);
 }
 

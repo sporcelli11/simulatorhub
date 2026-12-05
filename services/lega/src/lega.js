@@ -57,7 +57,7 @@ export async function azione(lega, body, now = Date.now()){
     if (!io || lega.admin !== io.id) return sbaglio(403, 'admin', 'Lo può fare solo chi organizza la lega.');
     return { status: 200, data: { eliminata: true }, changed: true, cancella: true };
   }
-  const fn = AZIONI[body.azione];
+  const fn = typeof body.azione === 'string' && Object.hasOwn(AZIONI, body.azione) ? AZIONI[body.azione] : null;   // non toString, __proto__…
   if (!fn) return sbaglio(400, 'azione', 'Azione sconosciuta.');
   try {
     const changed = fn(lega, keyHash, body, now) || prima;

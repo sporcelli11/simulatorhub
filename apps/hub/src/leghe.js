@@ -203,9 +203,12 @@ function invitoHTML(l){
     <div class="invito-riga"><p class="codice-grande" aria-label="Codice ${[...l.code].join(' ')}">${l.code}</p><div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
     <button class="bt vetro" type="button" data-act="lega-condividi" data-code="${l.code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
 }
+// Una frase per ogni «cosa» che il server scrive nello storico (packages/leghe/src/privata.js, nota()).
 const STORICO = { crea: 'ha creato la lega', entra: 'entra nella lega', rientra: 'rientra nella lega', esce: 'esce dalla lega', togli: 'ha tolto', riammetti: 'ha riammesso',
   passa: 'ha passato l’organizzazione a', apri: 'ha aperto le iscrizioni', chiudi: 'ha chiuso le iscrizioni', annulla: 'ha annullato una partita:',
-  ripristina: 'ha rimesso una partita:', riparti: 'ha fatto ripartire la lega:' };
+  ripristina: 'ha rimesso una partita:', riparte: 'ha fatto ripartire la lega:', nome: 'ha cambiato nome: prima era' };
+/** Una riga di «Che cosa è successo nella lega»: quando, chi (col nome di adesso), che cosa, il dettaglio. */
+export const rigaStoricoHTML = (s) => `<li><small>${quando(s.at)}</small> ${esc(s.chi)} ${STORICO[s.cosa] || s.cosa} ${esc(s.dettaglio || '')}</li>`;
 function adminHTML(l){
   const altri = l.classifica.filter((r) => !r.io);
   return `<section class="lega-sezione lega-admin" aria-labelledby="adm-t"><h2 id="adm-t">${ICON.corona}<span>Organizzi tu</span></h2>
@@ -230,7 +233,7 @@ function legaHTML(l){
     ${partiteHTML(l)}
     ${alboHTML(l)}
     ${l.io.admin ? adminHTML(l) : `<p class="nota">Organizza ${esc(l.admin)}.</p>`}
-    ${l.storico?.length ? `<details class="lega-storico"><summary>Che cosa è successo nella lega</summary><ul>${l.storico.map((s) => `<li><small>${quando(s.at)}</small> ${esc(s.chi)} ${STORICO[s.cosa] || s.cosa} ${esc(s.dettaglio || '')}</li>`).join('')}</ul></details>` : ''}
+    ${l.storico?.length ? `<details class="lega-storico"><summary>Che cosa è successo nella lega</summary><ul>${l.storico.map(rigaStoricoHTML).join('')}</ul></details>` : ''}
     <button class="btn testo" type="button" data-act="lega-esci">Esci dalla lega</button>
   </main></div>`;
 }

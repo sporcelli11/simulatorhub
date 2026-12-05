@@ -26,6 +26,10 @@ const due = (x) => String(x).padStart(2, '0');
 /** Mezzanotte di Roma all'inizio del giorno di ts. */
 export const inizioGiorno = (ts) => { const r = aRoma(ts); return mezzanotte(r.y, r.m, r.d); };
 
+/** Mezzanotte di Roma all'inizio del giorno che viene n giorni di calendario dopo quello di ts. Si contano i giorni,
+ *  non le 24 ore: col cambio dell'ora un giorno ne dura 23 o 25. */
+export const giorniDopo = (ts, n) => { const r = aRoma(ts); return mezzanotte(r.y, r.m, r.d + n); };
+
 /** Il giorno di Roma, '2026-12-05'. */
 export const giornoDi = (ts) => { const r = aRoma(ts); return `${r.y}-${due(r.m)}-${due(r.d)}`; };
 

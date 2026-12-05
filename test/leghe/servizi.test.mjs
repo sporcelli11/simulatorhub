@@ -35,6 +35,11 @@ test('Durable Object Lega: crea, entra, vista privata, azioni di chi organizza, 
   assert.deepEqual(dentro.lega.classifica.map((x) => x.nome), ['Anna', 'Bruno']);
   assert.equal((await post(obj, '/azione', { key: KB, azione: 'iscrizioni', aperte: false })).status, 403);
   assert.equal((await post(obj, '/azione', { key: KA, azione: 'boh' })).status, 400);
+  for (const a of ['toString', 'constructor', 'hasOwnProperty', '__proto__', 'valueOf', ['vedi']]){
+    const x = await post(obj, '/azione', { key: KA, azione: a });
+    assert.equal(x.status, 400, `azione ${a}: le chiavi ereditate non sono azioni`);
+    assert.equal((await x.json()).error, 'azione');
+  }
   assert.equal((await post(obj, '/azione', { key: 'corta', azione: 'vedi' })).status, 400);
   const inf = await post(obj, '/interno/info', { keyHash: await hashKey(KB) });
   assert.deepEqual(await inf.json(), { code: 'AB23CD', nome: 'Giovedì', giochi: ['briscola'], stato: 'in-corso' });
@@ -42,6 +47,18 @@ test('Durable Object Lega: crea, entra, vista privata, azioni di chi organizza, 
   assert.equal((await post(obj, '/azione', { key: KB, azione: 'elimina' })).status, 403);
   assert.equal((await post(obj, '/azione', { key: KA, azione: 'elimina' })).status, 200);
   assert.equal(ctx.store.size, 0, 'eliminata: nessun dato resta');
+});
+
+test('Durable Object Lega: una lega sempre aperta ferma da 90 giorni si cancella con l’allarme', async (t) => {
+  const ctx = fakeCtx();
+  let ora = Date.UTC(2026, 11, 7, 19);
+  t.mock.method(Date, 'now', () => ora);
+  const obj = new Lega(ctx, {});
+  assert.equal((await post(obj, '/crea?code=AB23CD', { key: KA, nome: 'Anna', nomeLega: 'Sempre', giochi: ['briscola'], durata: 'sempre' })).status, 201);
+  const ferma = ctx.store.get('lega').ultima + 90 * 24 * 3600e3;
+  for (let giri = 0; giri < 10 && ctx.store.size; giri++){ ora = ctx.store.get('__alarm'); await obj.alarm(); }
+  assert.equal(ctx.store.size, 0, 'nessun dato resta');
+  assert.ok(ora >= ferma && ora < ferma + 1000, 'cancellata al novantesimo giorno, non dopo');
 });
 
 test('Worker: /api/leghe solo in POST dalle pagine del sito; info e risultato non si raggiungono da fuori', async () => {

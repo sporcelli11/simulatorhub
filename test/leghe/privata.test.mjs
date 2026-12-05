@@ -35,6 +35,17 @@ test('creazione: nome, giochi validi, giochi di sorte solo in una serata', () =>
   assert.deepEqual(l.giochi, ['briscola']);
 });
 
+test('creazione: durata e punteggio solo tra quelli previsti, mai le chiavi ereditate di un oggetto', () => {
+  const crea = (extra) => () => creaLega({ code: 'AB23CD', nome: 'X', giochi: ['briscola'], adminHash: H('a'), adminNome: 'Anna', now: T0, ...extra });
+  for (const x of ['toString', 'constructor', '__proto__', 'hasOwnProperty', 'valueOf']){
+    errore(crea({ durata: x }), 'durata');
+    errore(crea({ formato: x }), 'formato');
+  }
+  errore(crea({ durata: ['s1'] }), 'durata');
+  errore(crea({ formato: ['posizione'] }), 'formato');
+  assert.equal(crea({ durata: 's4', formato: 'posizione' })().formato, 'posizione');
+});
+
 test('iscrizioni: si entra con un nome, i nomi non si ripetono, si rientra con i propri punti', () => {
   const l = lega();
   errore(() => entra(l, { keyHash: H('d'), nome: 'bruno' }), 'nome-preso');
@@ -47,6 +58,20 @@ test('iscrizioni: si entra con un nome, i nomi non si ripetono, si rientra con i
   iscrizioni(l, { keyHash: H('a'), aperte: false });
   errore(() => entra(l, { keyHash: H('e'), nome: 'Elio' }), 'chiusa');
   errore(() => iscrizioni(l, { keyHash: H('b'), aperte: true }), 'admin');
+});
+
+test('iscrizioni: chi è già dentro può cambiare nome, ma non prendere quello di un altro; il cambio va nello storico', () => {
+  const l = lega();
+  errore(() => entra(l, { keyHash: H('b'), nome: 'Anna', now: T0 + 1000 }), 'nome-preso');
+  errore(() => entra(l, { keyHash: H('b'), nome: 'CARLA', now: T0 + 1000 }), 'nome-preso');
+  assert.deepEqual(classifica(l).map((r) => r.nome).sort(), ['Anna', 'Bruno', 'Carla'], 'nessun nome è cambiato');
+  entra(l, { keyHash: H('b'), nome: 'Bruno', now: T0 + 1000 });
+  assert.equal(l.storico.at(-1).cosa, 'entra', 'stesso nome: niente da segnare');
+  entra(l, { keyHash: H('b'), nome: 'bruno', now: T0 + 2000 });
+  entra(l, { keyHash: H('b'), nome: 'Brunetto', now: T0 + 3000 });
+  assert.ok(classifica(l).some((r) => r.nome === 'Brunetto'));
+  assert.deepEqual(vista(l, H('a'), T0 + 3000).storico.slice(0, 2).map((s) => [s.chi, s.cosa, s.dettaglio]),
+    [['Brunetto', 'nome', 'bruno'], ['Brunetto', 'nome', 'Bruno']], 'nello storico il nome di prima');
 });
 
 test('partite: contano se due membri sono su lati diversi; computer e ospiti prendono il posto ma non i punti', () => {
@@ -108,6 +133,27 @@ test('arbitro: annulla e ripristina una partita, toglie e riammette, passa il ru
   assert.deepEqual(vista(l, H('b'), T0).storico.map((s) => s.cosa).slice(0, 7), ['esce', 'passa', 'riammetti', 'togli', 'ripristina', 'annulla', 'entra']);
 });
 
+test('arbitro: chi viene riammesso rispetta i limiti di chi entra (50 persone, nessun nome doppio)', () => {
+  const l = lega();
+  togli(l, { keyHash: H('a'), id: 'm2', now: T0 });
+  entra(l, { keyHash: H('d'), nome: 'bruno', now: T0 });
+  errore(() => riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 }), 'nome-preso');
+  // il nome non si cambia da nessuna parte per chi è tolto: il messaggio dice solo di aspettare che torni libero
+  assert.throws(() => riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 }),
+    { message: 'Nella lega c’è già qualcuno che si chiama Bruno: potrà rientrare quando quel nome sarà di nuovo libero.' });
+  assert.equal(vista(l, H('b'), T0).tolto, true, 'resta tolto');
+  esci(l, { keyHash: H('d'), now: T0 });
+  riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 });
+  assert.ok(vista(l, H('b'), T0).io, 'il nome è di nuovo libero: rientra');
+
+  const piena = lega();
+  togli(piena, { keyHash: H('a'), id: 'm3', now: T0 });
+  for (let i = classifica(piena).length; i < LEGA_LIMITI.membri; i++) entra(piena, { keyHash: `k${i}`.padEnd(64, 'x'), nome: `Persona ${i}`, now: T0 });
+  assert.equal(classifica(piena).length, LEGA_LIMITI.membri);
+  errore(() => riammetti(piena, { keyHash: H('a'), id: 'm3', now: T0 }), 'piena');
+  assert.equal(classifica(piena).length, LEGA_LIMITI.membri, 'mai più di 50');
+});
+
 test('edizioni: a fine durata la lega finisce con l’albo d’oro; chi organizza la fa ripartire da zero', () => {
   const l = lega({ durata: 's1' });
   assert.equal(l.fine, mezzanotte(2026, 12, 14), 'creata lunedì sera: finisce domenica a mezzanotte');
@@ -121,6 +167,47 @@ test('edizioni: a fine durata la lega finisce con l’albo d’oro; chi organizz
   assert.equal(l.edizione, 2); assert.equal(l.stato, 'in-corso');
   assert.equal(classifica(l)[0].punti, 0);
   errore(() => annulla(l, { keyHash: H('a'), partita: l.partite[0].id, now: T0 + 8 * GIORNO }), 'partita');
+});
+
+test('edizioni: col cambio dell’ora la lega finisce lo stesso giorno di Roma (si contano i giorni, non le 24 ore)', () => {
+  const crea = (durata, now) => creaLega({ code: 'AB23CD', nome: 'Ora legale', giochi: ['briscola'], durata, adminHash: H('a'), adminNome: 'Anna', now });
+  // ottobre: il 25/10/2026 dura 25 ore. Creata giovedì 1 ottobre a mezzanotte e mezza: finisce mercoledì 28 a mezzanotte.
+  assert.equal(crea('s4', mezzanotte(2026, 10, 1) + 0.5 * 3600e3).fine, mezzanotte(2026, 10, 29));
+  assert.equal(crea('s1', mezzanotte(2026, 10, 20) + 0.5 * 3600e3).fine, mezzanotte(2026, 10, 27));
+  // marzo: il 28/3/2027 dura 23 ore. Creata domenica 21 marzo alle 23.30: finisce sabato 27 a mezzanotte (con 7 volte
+  // 24 ore si arrivava a lunedì 29 alle 0.30 e la lega durava un giorno in più). Due settimane da sabato 20 alle
+  // 23.30: finisce venerdì 2 aprile a mezzanotte (con le 24 ore, sabato 3).
+  assert.equal(crea('s1', mezzanotte(2027, 3, 21) + 23.5 * 3600e3).fine, mezzanotte(2027, 3, 28));
+  assert.equal(crea('s2', mezzanotte(2027, 3, 20) + 23.5 * 3600e3).fine, mezzanotte(2027, 4, 3));
+  // e anche la nuova edizione che riparte dopo il cambio
+  const l = crea('s1', mezzanotte(2027, 3, 1) + 20 * 3600e3);
+  aggiorna(l, l.fine + 1);
+  nuovaEdizione(l, { keyHash: H('a'), now: mezzanotte(2027, 3, 21) + 23.5 * 3600e3 });
+  assert.equal(l.fine, mezzanotte(2027, 3, 28));
+});
+
+test('albo d’oro: conta tutte le partite dell’edizione, anche oltre le 120 che restano nell’elenco', () => {
+  const l = lega({ durata: 's4' });
+  const vince = () => partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] });
+  for (let g = 0; g < 10; g++) for (let i = 0; i < 15; i++) registra(l, vince(), T0 + g * GIORNO + i * 1000);
+  assert.equal(l.partite.length, LEGA_LIMITI.partite, 'l’elenco tiene solo le ultime');
+  annulla(l, { keyHash: H('a'), partita: l.partite.at(-1).id, now: T0 + 10 * GIORNO });
+  annulla(l, { keyHash: H('a'), partita: l.partite.at(-2).id, now: T0 + 10 * GIORNO });
+  annulla(l, { keyHash: H('a'), partita: l.partite.at(-2).id, now: T0 + 10 * GIORNO });     // rimessa
+  aggiorna(l, l.fine + 1);
+  assert.equal(l.albo[0].partite, 149, '150 contate, una annullata');
+  assert.equal(l.albo[0].vincitori[0].punti, 3 * 149);
+  nuovaEdizione(l, { keyHash: H('a'), now: l.fine + GIORNO });
+  registra(l, vince(), l.fine - GIORNO);
+  aggiorna(l, l.fine + 1);
+  assert.equal(l.albo[1].partite, 1, 'la nuova edizione riparte da zero');
+
+  const vecchia = lega({ durata: 's1' });                    // salvata prima del contatore
+  delete vecchia.contate;
+  registra(vecchia, vince(), T0 + 1000);
+  registra(vecchia, vince(), T0 + 2000);
+  aggiorna(vecchia, vecchia.fine + 1);
+  assert.equal(vecchia.albo[0].partite, 2);
 });
 
 test('lega sempre aperta: un’edizione al mese, a mezzanotte di Roma; i mesi vuoti non vanno nell’albo', () => {
@@ -159,4 +246,14 @@ test('dati: una lega finita si cancella dopo 30 giorni, una ferma dopo 90', () =
   assert.equal(scadenzaDati(l), mezzanotte(2026, 12, 14) + 30 * GIORNO);
   const s = lega({ durata: 'sempre' });
   assert.equal(scadenzaDati(s), T0 + 90 * GIORNO);
+});
+
+test('dati: una lega sempre aperta ferma da 90 giorni si cancella, anche se la fine si sposta ogni mese', () => {
+  const l = lega({ durata: 'sempre' });
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 1000);
+  for (let t = T0; t <= T0 + 120 * GIORNO; t += 10 * GIORNO) aggiorna(l, t);
+  assert.ok(l.fine > T0 + 120 * GIORNO, 'la fine dell’edizione è andata avanti di mese in mese');
+  assert.equal(scadenzaDati(l), T0 + 1000 + 90 * GIORNO, 'conta solo l’ultima partita');
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 120 * GIORNO);
+  assert.equal(scadenzaDati(l), T0 + 210 * GIORNO, 'una partita nuova sposta la scadenza');
 });
