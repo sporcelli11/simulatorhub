@@ -429,6 +429,27 @@ test('burraco: fine partita — traguardo, parità in testa, una mano sola', () 
   assert.throws(() => resolveOptions(burraco, { punti: 1000 }), RuleError);
 });
 
+test('burraco ui: la chiusura si annuncia sul riepilogo della mano, non sopra il pannello della fine (13 §5)', () => {
+  const closing = (over) => burraco.apply(state({ pozzetto: ['volo', null],
+    melds: [meld(1, 0, ['H3#2', 'H4#2', 'H5#2', 'H6#2', 'H7#2', 'H8#2', 'H9#2'])], hands: [['F9#1'], ['Q13#2']], ...over }), 0, { type: 'scarta', card: 'F9#1' });
+  const gente = [0, 1].map((i) => ({ id: `g${i}`, name: ['Ada', 'Pino'][i], seat: i }));
+  const vedi = (s, seat) => ({ table: { members: gente, phase: s.phase === 'over' ? 'fine' : 'partita' }, me: { seat }, view: burraco.view(s, seat), legal: [], status: burraco.status(s) });
+  // la chiusura di una mano: la scena (livello 3) sul riepilogo
+  const mano = closing({ scores: [0, 0] });
+  assert.equal(mano.phase, 'smazzata');
+  assert.match(ui.table(vedi(mano, 1)), /data-k="scena-bu-1-chiusura" data-livello="3"/);
+  // la chiusura che chiude la partita: c'è già il pannello della fine (livello 4), nessuna scena sopra
+  const fine = closing({ scores: [800, 0] });
+  assert.equal(fine.phase, 'over');
+  for (const seat of [0, 1, null]){
+    // (i segni del pozzetto e del burraco ci sono ancora, ma sono di prima: già visti, non ripartono)
+    assert.doesNotMatch(ui.table(vedi(fine, seat)), /scena-bu-\d+-chiusura/, `posto ${seat}: nessuna scena della chiusura a fine partita`);
+    const pannello = ui.result(vedi(fine, seat));
+    assert.match(pannello, /Chiusura/, 'il pannello della fine dice la chiusura');
+    assert.doesNotMatch(pannello, /scena-segno/);
+  }
+});
+
 /** Conto della mano con le regole di base: il posto 0 chiude scartando F9#1, con i giochi dati alla sua coppia. */
 function closeWithDefaults(melds){
   const s = state({ options: resolveOptions(burraco, {}), pozzetto: ['volo', null], melds, hands: [['F9#1'], ['Q13#2']] });

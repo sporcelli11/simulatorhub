@@ -54,8 +54,9 @@ function summaryHTML(st, { title = true } = {}){
   const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col"><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
-  // la napola (13 §5, livello 2) si annuncia nel riepilogo della smazzata, accanto ai punti della coppia che l'ha fatta
-  const napola = (t) => (title && rules.napola && s.napola?.[t] > 0 ? scena({ livello: 2, titolo: 'Napola', sotto: teamName(st, t), carte: ['D1', 'D2', 'D3'], chiave: `sn-${s.deal}-napola-${t}` }) : '');
+  // la napola (13 §5, livello 2) si annuncia nel riepilogo della smazzata, accanto ai punti della coppia che l'ha fatta;
+  // nell'ultima smazzata (fase 'over') la dice già il pannello della fine: nessuna scena sopra
+  const napola = (t) => (title && v.phase !== 'over' && rules.napola && s.napola?.[t] > 0 ? scena({ livello: 2, titolo: 'Napola', sotto: teamName(st, t), carte: ['D1', 'D2', 'D3'], chiave: `sn-${s.deal}-napola-${t}` }) : '');
   const chi = title ? `<ul class="sn-smazzata">${cols.map((t) => `<li><span><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</span>${conta('punti', s.points[t], `${count(s.points[t], 'punto', 'punti')} nella smazzata`)}${napola(t)}</li>`).join('')}</ul>` : '';
   return `<div class="sn-riepilogo">${title ? `<h3 class="sn-titolo">Smazzata ${s.deal}</h3>` : ''}${nap}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
 }

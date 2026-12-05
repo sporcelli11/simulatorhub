@@ -1,7 +1,8 @@
 // Movimento · perché le mosse si vedano «scorrere» invece di saltare (08-storie-e-percorso §7, momenti M1-M4).
 // 1) morph(radice, html): aggiorna la pagina cambiando solo ciò che è cambiato. Gli elementi restano gli stessi, quindi
 //    le transizioni CSS funzionano (una carta scelta si alza piano), lo scorrimento e il fuoco non si perdono e le
-//    animazioni CSS non ripartono a ogni aggiornamento. Le carte (data-card) si riconoscono per identità.
+//    animazioni CSS non ripartono a ogni aggiornamento. Le carte (data-card) e gli elementi con data-k (le pillole dei
+//    conti, conta() in frasi.js) si riconoscono per identità, anche quando un altro entra davanti.
 // 2) snapshot + play: tecnica FLIP. Prima dell'aggiornamento si annota dove sta ogni carta (e chi doveva giocare, chi
 //    prende, che cosa diceva il momento); dopo:
 //    M1 la carta giocata scivola dal posto vecchio al tavolo (--dur-ampio), la mano chiude il vuoto (--dur-base); la
@@ -112,7 +113,8 @@ export function snapshot(root){
   at.prende = rettangolo(root, '.prende');   // M2: le carte prese vanno da chi prende
   const m = root.querySelector('.momento');
   at.momento = m ? { testo: m.textContent.trim(), tocca: m.classList.contains('tocca') } : null;
-  // L1: i conti (pillole .conta) e i pulsanti della barra delle azioni, per accorgersi di quelli che cambiano
+  // L1: i conti (pillole .conta, per identità: morph le tiene grazie a data-k) e i pulsanti della barra delle azioni,
+  // per accorgersi di quelli che cambiano
   at.conti = new Map([...root.querySelectorAll('.conta')].map((el) => [el, el.textContent.trim()]));
   at.bottoni = new Map([...root.querySelectorAll(BOTTONI)].map((el) => [el, el.textContent.trim()]));
   // partenza imposta dal dito (gesti.js): cambia solo da dove parte, la carta resta quella di prima (el, mano)

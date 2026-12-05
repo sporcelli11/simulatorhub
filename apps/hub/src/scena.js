@@ -10,7 +10,8 @@
 // viste non ripartono, quindi un ridisegno non ripete la scena. Su una schermata nuova (si apre la pagina, ci si
 // ricollega) i segni presenti si segnano come visti senza mostrarli.
 // La scena sta in uno strato fisso fuori da #app: il disegno successivo non la tocca. Non blocca il gioco: si chiude da
-// sola e qualsiasi tocco (anche quello che gioca la carta successiva) la chiude subito. Non copre le carte del tavolo né
+// sola e qualsiasi tocco (anche quello che gioca la carta successiva) la chiude subito; il tocco o il trascinamento
+// passa attraverso (pointer-events: none, scena.css) e arriva a ciò che c'è sotto. Non copre le carte del tavolo né
 // i punti d'arrivo: la posizione la sceglie scegliPosto() fra i posti liberi del tavolo. Al telefono, quando la partita
 // è anche sulla TV, il livello si ferma a 2 (la scena grande è sulla TV). Con meno movimento la scena compare e sparisce
 // ferma, e resta meno (i token di tokens.css). Solo transform e opacity, al più due elementi in movimento.
@@ -41,6 +42,34 @@ export function scena({ livello = 2, titolo = '', sotto = '', carte = [], icona:
   const attr = [`data-k="scena-${k}"`, `data-livello="${livelloDi(livello)}"`, `data-titolo="${esc(titolo)}"`,
     sotto ? `data-sotto="${esc(sotto)}"` : '', carte?.length ? `data-carte="${esc(carte.slice(0, 3).join(' '))}"` : '', ico ? `data-icona="${esc(ico)}"` : ''];
   return `<i class="scena-segno${classe ? ` ${classe}` : ''}" hidden aria-hidden="true" ${attr.filter(Boolean).join(' ')}></i>`;
+}
+
+/**
+ * Lo spazio delle chiavi delle scene (dopoDisegno): le chiavi dei giochi ripartono a ogni partita, quindi lo spazio
+ * cambia ogni volta che in questa scheda comincia una partita nuova:
+ *  - la fase diventa 'partita' da un'altra fase («Via», «Ancora», e dopo «Interrompi» o un cambio di regole, che
+ *    passano dal salotto), o cambia il gioco;
+ *  - uno stato vero in 'partita' ha un table.played diverso dall'ultimo visto: la scheda era scollegata mentre la
+ *    partita finiva e il capotavola toccava «Ancora» (net.js si ricollega da solo, senza schermata nuova), quindi non
+ *    ha visto né la fine né il via. played conta le partite finite: in una partita in corso non cambia mai.
+ * Il fotogramma dell'ultima presa (ui.frames: fase 'partita' imposta su uno stato già finito, status.over, con played
+ * già cresciuto) non conta come stato vero: resta nella partita appena finita, come la fine.
+ * Resta un caso che nessuno dei due segni vede: scollegati durante «Interrompi» e il «Via» dopo (stessa fase, stesso
+ * played); era così anche con lo spazio fatto da gioco e played.
+ * → una funzione (stato mostrato) → 'gioco:n'; con un altro tavolo (o senza stato) si ricomincia a contare le fasi.
+ */
+export function spazioScene(){
+  let n = 0, fase = null, gioco = null, tavolo = null, giocate = null;
+  return (st) => {
+    const t = st?.table;
+    if (!t || t.code !== tavolo){ fase = null; gioco = null; giocate = null; tavolo = t?.code ?? null; }
+    if (!t) return '';
+    const vera = t.phase === 'partita' && !st.status?.over;   // non il fotogramma dell'ultima presa
+    if (t.phase === 'partita' && (fase !== 'partita' || t.game !== gioco || (vera && t.played !== giocate))) n++;
+    fase = t.phase; gioco = t.game;
+    if (vera) giocate = t.played;
+    return `${t.game}:${n}`;
+  };
 }
 
 /** Fra gli eventi nuovi di un disegno, quello da mostrare: il livello più alto (a pari livello il primo). I segni di
@@ -116,12 +145,13 @@ export function formeDi(livello, { carte = false } = {}){
  */
 export function scegliForma({ area, forme, evita = [], verso = null, passo, margine = 8 }){
   let meglio = null;
-  const largo = area.right - area.left - 2 * margine;
+  const largo = Math.max(0, area.right - area.left - 2 * margine), alto = Math.max(0, area.bottom - area.top - 2 * margine);
   for (let i = 0; i < forme.length; i++){
     const f = forme[i];
     const p = scegliPosto({ area, misura: f.misura, evita, verso: f.verso === undefined ? verso : f.verso, passo, margine });
-    // una forma più larga del tavolo non sta da nessuna parte: la parte che esce conta come coperta
-    p.coperto += Math.round(Math.max(0, f.misura.w - largo) * f.misura.h);
+    // una forma più larga o più alta del tavolo non sta da nessuna parte: la parte che esce conta come coperta
+    const { w, h } = f.misura;
+    p.coperto += Math.round(w * h - Math.min(w, largo) * Math.min(h, alto));
     if (!meglio || p.coperto < meglio.coperto) meglio = { i, ...p };
     if (!p.coperto) break;
   }
@@ -145,7 +175,8 @@ function stratoScene(){
   }
   if (!tocchi){
     tocchi = true;
-    // un tocco ovunque chiude la scena e prosegue (non si ferma il tocco: la carta toccata si gioca lo stesso)
+    // un tocco ovunque chiude la scena e prosegue (non si ferma il tocco: la scena non riceve eventi del puntatore,
+    // la carta toccata o trascinata sotto di lei si gioca lo stesso)
     document.addEventListener('pointerdown', () => { if (aperta) chiudiScena(); }, true);
     document.addEventListener('keydown', (e) => { if (aperta && e.key === 'Escape') chiudiScena(); }, true);
   }
@@ -262,7 +293,7 @@ export function mostraScena(sc, radice){
 /**
  * Dopo ogni disegno (main.js): i segni con una chiave nuova diventano una scena (la più importante). nuova: la schermata
  * è appena stata creata, i segni presenti si segnano come visti e basta; ridotta: al telefono con la TV, al più livello 2;
- * spazio: la partita (gioco e numero), perché le chiavi dei giochi ripartono a ogni partita («Ancora»).
+ * spazio: la partita (spazioScene: gioco e numero), perché le chiavi dei giochi ripartono a ogni partita.
  * → la scena mostrata, o null
  */
 export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '' } = {}){

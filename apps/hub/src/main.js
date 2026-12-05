@@ -31,8 +31,9 @@ import '../../../games/scala-40/style.css';
 import burracoUI from '../../../games/burraco/ui.js';
 import '../../../games/burraco/style.css';
 import { installCardSymbols, setDeck, setIndici } from './cards.js';
-import { morph, snapshot, play, durata } from './motion.js';
-import { dopoDisegno as scene, azzeraScene } from './scena.js';
+import { morph, snapshot, play } from './motion.js';
+import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
+import { avviso } from './avviso.js';   // avviso breve (toast) in basso
 import { connectTable, createTableOnline, savedName, saveName } from './net.js';
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
@@ -121,8 +122,13 @@ function paint(key, html, moving = false){
   // scene degli eventi (13 §5): su una schermata nuova gli eventi già successi si segnano come visti, senza scena
   scene(app, { nuova: true, spazio: partitaDi(shown) });
 }
-/** Quale partita del tavolo è (le chiavi delle scene ripartono a ogni partita): il gioco e quante ne sono finite prima. */
-const partitaDi = (st) => (st?.table ? `${st.table.game}:${st.table.phase === 'fine' ? st.table.played - 1 : st.table.played}` : '');
+/** Quale partita del tavolo è (le chiavi delle scene ripartono a ogni partita): il gioco e quante partite sono
+ *  cominciate in questa scheda (scena.js, spazioScene; anche dopo «Interrompi», un cambio di regole o un «Ancora» perso
+ *  mentre la scheda era scollegata). Si conta a ogni stato mostrato, fotogrammi compresi (step): partitaDi(shown) dice
+ *  lo spazio dell'ultimo. */
+const contaPartite = spazioScene();
+let spazio = '';
+const partitaDi = (st) => (st ? spazio : '');
 /** Al telefono, quando la partita è anche sulla TV (trasmessa o collegata in modo TV), le scene si fermano al livello 2. */
 const ridotta = () => { const r = route(); return r.page === 'telefono' && !!r.code && (onAir(r.code) || (modoTavolo(r.code, shown) === 'tv' && shown?.table?.tv > 0)); };
 function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); aggiornaMenuTavolo(ctxTavolo()); aggiornaFogli(ctxTavolo()); }
@@ -167,6 +173,7 @@ function step(){
   if (gesti.occupato()) return;   // a metà trascinamento la mano non cambia: gli stati aspettano in coda (10 §2)
   const f = queue.shift(); if (!f) return;
   shown = f.state;
+  spazio = contaPartite(shown);
   // la scelta sopravvive all'aggiornamento solo se ha ancora senso; i giochi che scelgono più carte decidono da sé (keep)
   const kept = UI[shown.table.game]?.keep;
   if (kept) sel = kept(shown, sel);
@@ -330,22 +337,6 @@ async function condividi(code){
   const text = g ? `Vieni a giocare a ${g.name}: ${url}` : `Vieni al tavolo ${code}: ${url}`;
   try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text, url }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato: mandalo a chi vuoi.'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
-}
-/** Avviso breve (toast) in basso, 4 s. */
-function avviso(testo){
-  let t = document.getElementById('toast');
-  if (!t){ t = document.createElement('p'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.append(t); }
-  const nuovo = t.hidden !== false;
-  t.textContent = testo; t.hidden = false;
-  // 13 §6: entra dal basso in --dur-base e se ne va in --dur-rapido (con meno movimento i token sono 0: compare e sparisce)
-  const d = durata('--dur-base');
-  if (nuovo && d && t.animate) t.animate([{ opacity: 0, transform: 'translate(-50%, .75rem)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: d, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  clearTimeout(t._timer); t._timer = setTimeout(() => {
-    const e = durata('--dur-rapido');
-    if (!e || !t.animate){ t.hidden = true; return; }
-    const a = t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, .5rem)' }], { duration: e, easing: 'cubic-bezier(.3,0,1,1)', fill: 'forwards' });
-    a.onfinish = () => { t.hidden = true; a.cancel(); };
-  }, 4000);
 }
 
 // ---------- gesti sulle carte (10, gesti.js) ----------

@@ -115,7 +115,7 @@ test('momento e barra delle azioni: una frase con aria-live; al massimo due puls
 
 test('pelle «Sul tavolo» (09 §2.3, §4): conti con l\'icona, pedine con l\'iniziale, dettagli chiusi', () => {
   const c = conta('carte', 12, '12 carte prese');
-  assert.match(c, /^<span class="conta" role="img" aria-label="12 carte prese"><svg class="ico"[^]*<\/svg>12<\/span>$/);
+  assert.match(c, /^<span class="conta" data-k="conta-carte" role="img" aria-label="12 carte prese"><svg class="ico"[^]*<\/svg>12<\/span>$/, 'con la chiave: morph la riconosce (L1)');
   assert.match(conta('scopa', 1, '1 scopa', { piccola: true }), /class="conta piccola"/);
   assert.match(conta('nessuna', 3, '<b>'), /aria-label="&lt;b&gt;">3</, 'icona che non c\'è: solo il numero; etichetta sicura');
   const s = { table: { members: [{ name: 'anna', seat: 1 }, { name: 'Bruno', seat: 0 }] } };

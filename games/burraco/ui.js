@@ -164,8 +164,9 @@ function summaryHTML(st, { title = true } = {}){
   const top = Math.max(...v.scores);
   const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">Punteggio pari in testa: si gioca un’altra mano.</p>' : '';
   // in vista i punti della mano di ognuno; il conto voce per voce nei dettagli (aperti sulla TV)
-  // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita c'è già la fine (livello 4)
-  const chiude = title && s.reason === 'chiusura' && s.closer != null ? scena({ livello: 3, titolo: 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `bu-${s.deal}-chiusura` }) : '';
+  // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita (fase 'over') c'è già il
+  // pannello della fine (livello 4): nessuna scena sopra
+  const chiude = title && v.phase !== 'over' && s.reason === 'chiusura' && s.closer != null ? scena({ livello: 3, titolo: 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `bu-${s.deal}-chiusura` }) : '';
   const chi = title ? `${chiude}<ul class="bu-smazzata">${cols.map((t) => `<li><span class="chi-nome">${esc(teamName(st, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`)}</li>`).join('')}</ul>` : '';
   return `<div class="bu-riepilogo">${title ? `<h3 class="bu-titolo">Mano ${s.deal}</h3>` : ''}${chi}
     ${dettagli(title ? 'Punti' : 'Ultima mano', `<p class="bu-nota">${why}</p><table class="bu-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${pari}`)}</div>`;

@@ -8,6 +8,7 @@
 import { installCardSymbols, cardHTML } from '../../../apps/hub/src/cards.js';
 import { morph, snapshot, play } from '../../../apps/hub/src/motion.js';
 import { installaGesti, TAVOLO } from '../../../apps/hub/src/gesti.js';
+import { mostraScena } from '../../../apps/hub/src/scena.js';
 import '../../../apps/hub/src/cards.css';
 
 installCardSymbols();
@@ -141,6 +142,12 @@ Object.assign(prova, {
   disegnato: () => shown && JSON.parse(JSON.stringify(shown.view)),
   inCoda: () => queue.length,
   tavolo: () => JSON.parse(JSON.stringify(tavolo)),
+  // una scena vera (scena.js) messa apposta sopra una carta della mano: non deve fermare il dito
+  scena(carta){
+    const el = mostraScena({ livello: 3, titolo: 'Scopa!', sotto: '', carte: [], icona: '' }, app);
+    const r = app.querySelector(`[data-play="${carta}"]`).getBoundingClientRect(), m = el.getBoundingClientRect();
+    el.style.left = `${r.left + r.width / 2 - m.width / 2}px`; el.style.top = `${r.top + r.height / 2 - m.height / 2}px`;
+  },
 });
 window.__prova = prova;
 enqueue(vista());
