@@ -539,6 +539,8 @@ function verso(){
   if (indietro) storia.pop(); else { storia.push(h); if (storia.length > 40) storia.shift(); }
   document.documentElement.dataset.verso = indietro ? 'indietro' : 'avanti';
 }
-addEventListener('hashchange', () => { verso(); enter(route()); });
+// browser troppo vecchio (controllo in index.html): resta il suo avviso e nessun tavolo si apre
+const vecchio = document.documentElement.hasAttribute('data-vecchio');
+if (!vecchio) addEventListener('hashchange', () => { verso(); enter(route()); });
 addEventListener('resize', () => adattaBarra());   // il telefono girato: il nome del gioco si rimisura
-enter(route());
+if (!vecchio) enter(route());

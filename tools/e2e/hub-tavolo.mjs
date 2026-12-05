@@ -54,6 +54,9 @@ try {
   step('Inizio: «Come giocate?» con la mano dei tre modi e «Hai un codice?» (08 S4-S5, 09 §4)');
   await anna.goto(srv.url); await anna.waitForSelector('.inizio');
   await shot(anna, '01-inizio');
+  // il controllo dei browser troppo vecchi (index.html, backlog 32): Chromium passa e la pagina non è segnata
+  assert.deepEqual(await anna.evaluate(() => browserMancano(window)), [], 'Chromium passa il controllo dei browser vecchi');
+  assert.equal(await anna.getAttribute('html', 'data-vecchio'), null);
   assert.equal(await anna.locator('#come-giocate').count(), 1);
   for (const m of ['tv', 'telefoni', 'computer']) assert.equal(await anna.locator(`.inizio [data-modo="${m}"]`).count(), 1, `modo ${m}`);
   assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
@@ -237,6 +240,18 @@ try {
   assert.deepEqual(await aiuti(), [], 'nessun aiuto ricordato');
   await nuovaPartita();
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
+
+  step('browser troppo vecchio (senza Array.prototype.at, come Chromium 85-91): l\'avviso al posto della pagina');
+  const vecchio = await page({ ...devices['Pixel 7'] }, 'vecchio');
+  await vecchio.context().addInitScript(() => { delete Array.prototype.at; });
+  await vecchio.goto(srv.url); await vecchio.waitForSelector('.vecchio');
+  assert.equal(await vecchio.getAttribute('html', 'data-vecchio'), 'at');
+  assert.equal((await vecchio.textContent('.vecchio h1')).trim(), 'Browser troppo vecchio');
+  await vecchio.waitForTimeout(300);
+  assert.equal(await vecchio.locator('.inizio').count(), 0, 'main.js non disegna sopra l\'avviso');
+  await shot(vecchio, '14-browser-vecchio');
+  await vecchio.goto(`${srv.url}/#/tv/ABCDE`); await vecchio.reload(); await vecchio.waitForSelector('.vecchio');
+  assert.match(await vecchio.textContent('.vecchio'), /questa TV/);
 
   step('tavolo inesistente');
   await solo.goto(`${srv.url}/#/t/ZZZZZ`); await solo.reload(); await solo.waitForSelector('text=Tavolo non trovato');
