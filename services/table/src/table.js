@@ -80,6 +80,8 @@ export function wakeAt(table, now = Date.now()){
 
 function matchOf(t, games){ return t.match ? createMatch(games[t.game].rules, { saved: t.match }) : null; }
 const SERVICE = new Set(['avanti', 'chiudi']);
+/** Stessa mossa: lo stesso confronto del motore (packages/engine/src/match.js), così act() accetta ciò che passa qui. */
+const sameMove = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Il giocatore che fa le mosse di servizio: il capotavola se è collegato, altrimenti il primo giocatore vero seduto e
  *  collegato; se non c'è nessuno collegato (o chi ospita non lo dice), il capotavola. */
@@ -280,7 +282,11 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
   const bm = botMove(table, m, games);
   if (!bm){ table.botAt = null; return false; }
   const member = table.members.find((x) => x.id === table.seats[bm.seat]);
-  const action = games[table.game].bot(m.view(bm.seat), bm.legal, { level: member.bot, rnd }) || bm.legal[0];
+  // una mossa del computer che non è tra quelle valide (o un errore nel suo codice) non ferma il tavolo: vale la prima
+  // mossa valida. Altrimenti act() lancia, la sveglia non si ripunta e la partita resta ferma per tutti.
+  let scelta = null;
+  try { scelta = games[table.game].bot(m.view(bm.seat), bm.legal, { level: member.bot, rnd }); } catch { /* vale la prima */ }
+  const action = bm.legal.some((a) => sameMove(a, scelta)) ? scelta : bm.legal[0];
   m.act(bm.seat, action);
   afterMove(table, m, games, now);
   return true;
