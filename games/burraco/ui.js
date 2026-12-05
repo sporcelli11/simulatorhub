@@ -126,7 +126,7 @@ function meldLabel(m){
 function meldHTML(m, { drop = false, recent = false, deal = 0 } = {}){
   const cls = `bu-gioco ${m.burraco ? `bu-burraco bu-${m.burraco}` : ''} ${recent ? 'bu-recente' : ''} ${m.cards.length > 10 ? 'bu-lungo' : ''}`;
   const attrs = drop ? `data-drop="${inGioco(m.id)}"` : '';
-  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('corona')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
+  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('burraco')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
 }
 
 /** Che cosa è appena successo, in una frase. */

@@ -27,7 +27,7 @@ const faces = (cards) => facceGruppo(cards.map((c) => cardHTML(c, { tag: 'span',
 /** I conti di una coppia o di un giocatore come pillole icona + numero (09 §2.3), solo quelli più grandi di 0 (R12). */
 function pillole(v, team, opts = {}){
   const prese = v.wonCounts[team], scope = v.sweeps[team], punti = v.scores[team];
-  return [scope && conta('scopa', scope, count(scope, 'scopa', 'scope'), opts), prese && conta('carte', prese, count(prese, 'carta presa', 'carte prese'), opts),
+  return [scope && conta('scopa', scope, count(scope, 'scopa', 'scope'), opts), prese && conta('prese', prese, count(prese, 'carta presa', 'carte prese'), opts),
     punti && conta('punti', punti, count(punti, 'punto', 'punti'), { ...opts, classe: 'sc-punti' })];
 }
 

@@ -3,6 +3,7 @@
 import { esc } from './cards.js';
 import { icona } from './icone-partita.js';
 import { scena } from './scena.js';
+import { pedinaHTML } from './dati.js';
 
 export { scena };
 
@@ -120,8 +121,7 @@ export function conta(ico, n, etichetta, { piccola = false, classe = '' } = {}){
 export function pedina(st, seat, { classe = '' } = {}){
   const ms = st?.table?.members || [];
   const i = Math.max(0, ms.findIndex((m) => m.seat === seat));
-  const nome = ms[i]?.name || '?';
-  return `<span class="pedina avatar g${(i % 8) + 1}${classe ? ` ${classe}` : ''}" aria-hidden="true">${esc((nome[0] || '?').toUpperCase())}</span>`;
+  return pedinaHTML({ nome: ms[i]?.name || '?', colore: i + 1, classe });
 }
 
 /**

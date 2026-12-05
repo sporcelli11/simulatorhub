@@ -9,6 +9,7 @@ import { isReceiver, joinUrl } from './cast.js';
 import { seated } from './store.js';
 import { qrSvg, memberList, siGioca, mancano as mancanoTesto } from './salotto.js';
 import { emblemaHTML, giocatoriCifre, minutiCifre } from './menu.js';
+import { soloVoce } from './dati.js';
 
 /** «Le mie carte»: dal computer che fa da tavolo torna al proprio telefono (mai sul ricevitore della TV). */
 export const mineLink = (code) => (!isReceiver && seated(code) ? `<a class="tv-mie" href="#/t/${code}">${ICON.indietro}Le mie carte</a>` : '');
@@ -35,7 +36,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
       <div class="tv-invito">
         <p class="marchio">Tavolata</p>
         <h1>Siediti al tavolo</h1>
-        <p class="tv-codice" aria-label="Codice del tavolo ${r.code.split('').join(' ')}">${r.code}</p>
+        <p class="tv-codice" aria-hidden="true">${r.code}</p>${soloVoce(`Codice del tavolo: ${r.code.split('').join(' ')}`)}
         <ol class="tv-passi tv-passi-lista">
           <li><span>Inquadra il QR, oppure apri <b>${location.host}</b> e scrivi il codice</span></li>
           <li><span>Scrivi il tuo nome</span></li>

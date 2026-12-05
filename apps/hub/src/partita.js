@@ -47,7 +47,8 @@ export function finePiede(st){
 }
 
 /** Sotto il risultato, per chi non è il capotavola: chi decide se si gioca ancora (la corona è il capotavola). */
-const decide = (st, seduto) => `<p class="tel-fine-nota">${ICON.corona}<span>${seduto ? `Decide ${capotavola(st)}` : 'Ti siedi alla prossima'}</span></p>`;
+// la corona è di chi decide; chi aspetta di sedersi ha la clessidra (una sola idea per icona, icons.js)
+const decide = (st, seduto) => `<p class="tel-fine-nota">${seduto ? ICON.corona : ICON.clessidra}<span>${seduto ? `Decide ${capotavola(st)}` : 'Ti siedi alla prossima'}</span></p>`;
 
 /**
  * S28 · il tuo risultato in una riga, dal risultato del gioco (ui.result): il titolo («Avete perso») e, se le righe

@@ -10,6 +10,8 @@
 import { gameInfo } from '../../../games/catalog.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
+import { quando, meseLungo, scadenza as scadenzaDi } from './formati.js';
+import { dato, codice, soloVoce } from './dati.js';
 import { ricordo } from './store.js';
 import { guestKey, savedName, saveName } from './net.js';
 import { qrSvg } from './salotto.js';
@@ -72,27 +74,18 @@ export const legaCambiata = (code) => cache.delete(code);
 const testa = (titolo, back, destra = '') => `<header class="barra">${tondoBarra(back, 'indietro', 'Indietro')}<h1 class="barra-titolo">${titolo}</h1>${destra || '<span class="barra-vuoto"></span>'}</header>`;
 const nomeGioco = (id) => gameInfo(id)?.name || id;
 const chipGiochi = (giochi) => `<ul class="lega-giochi">${giochi.map((id) => `<li>${cartaGioco(gameInfo(id))}<span>${esc(nomeGioco(id))}</span></li>`).join('')}</ul>`;
-const ROMA = { timeZone: 'Europe/Rome' };
-const giorno = (ts) => new Date(ts).toLocaleDateString('it-IT', { ...ROMA, weekday: 'long', day: 'numeric', month: 'long' });
-const quando = (ts, now = Date.now()) => {
-  const d = new Date(ts), oggi = new Date(now).toLocaleDateString('it-IT', ROMA), ieri = new Date(now - 864e5).toLocaleDateString('it-IT', ROMA);
-  const ora = d.toLocaleTimeString('it-IT', { ...ROMA, hour: '2-digit', minute: '2-digit' });
-  const g = d.toLocaleDateString('it-IT', ROMA);
-  return g === oggi ? `oggi, ${ora}` : g === ieri ? `ieri, ${ora}` : `${d.toLocaleDateString('it-IT', { ...ROMA, day: 'numeric', month: 'short' })}, ${ora}`;
-};
+// date, ore e scadenze: formati.js (ora di Roma, giorni di calendario anche col cambio dell'ora)
 const quanti = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
 const persone = (n) => quanti(n, 'persona', 'persone');
 /** «Anna», «Anna e Bruno», «Anna, Bruno e Carla» (i nomi già protetti). */
 const nomiInFila = (vs) => { const n = vs.map((v) => esc(v.nome)); return n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}` : n.join(''); };
-/** «Finisce sabato 19 dicembre», «Edizione di dicembre: finisce il 31», «Finita». */
-function scadenza(l){
-  if (l.stato !== 'in-corso') return 'Finita';
-  if (l.durata === 'serata') return `Si chiude ${giorno(l.fine)} alle ${new Date(l.fine).toLocaleTimeString('it-IT', { ...ROMA, hour: '2-digit', minute: '2-digit' })}`;
-  if (l.durata === 'sempre'){
-    const mese = new Date(l.inizio ?? Date.now()).toLocaleDateString('it-IT', { ...ROMA, month: 'long' });
-    return `Classifica di ${mese}: si chiude ${giorno(l.fine - 1)}`;
-  }
-  return `Finisce ${giorno(l.fine - 1)} a mezzanotte`;
+/** La scadenza per intero, una volta sola nella pagina della lega (formati.js, da fine - 1; mai «mezzanotte»):
+ *  «Fino alle 23:59 di venerdì 18 dicembre», «Classifica di dicembre: fino alle 23:59 di giovedì 31 dicembre»,
+ *  «Fino alle 23:30 di sabato 19 dicembre» (una serata), «Finita». */
+function scadenza(l, now = Date.now()){
+  const s = scadenzaDi(l, now);
+  if (!s) return 'Finita';
+  return s.mese ? `Classifica di ${s.mese}: ${s.esatta}` : `F${s.esatta.slice(1)}`;
 }
 const puntiTesto = (p) => (p > 0 ? `+${p}` : '0');
 
@@ -162,7 +155,7 @@ function nuovaHTML(){
 
 // ---------- #/lega/<CODICE> ----------
 function caricaHTML(code, testo = 'Apro la lega…'){
-  return `<div class="pagina lega">${testa('Lega', '#/leghe', `<span class="chip chip-codice">${code}</span>`)}<main class="contenuto stretto"><p class="lega-attesa" role="status">${testo}</p></main></div>`;
+  return `<div class="pagina lega">${testa('Lega', '#/leghe', dato(codice(code, { di: 'della lega' })))}<main class="contenuto stretto"><p class="lega-attesa" role="status">${testo}</p></main></div>`;
 }
 function erroreHTML(code, e){
   const via = e.status === 404;
@@ -189,7 +182,7 @@ function anteprimaHTML(l){
 function classificaHTML(l){
   if (!l.classifica.length) return '';
   const riga = (r) => `<li class="${r.io ? 'io' : ''}${r.pos === 1 && r.partite ? ' primo' : ''}" data-k="c${r.id}">
-    <span class="cl-pos">${r.pos === 1 && r.partite ? `<span class="cl-corona" aria-hidden="true">${ICON.corona}</span>` : ''}${r.pos}</span>
+    <span class="cl-pos">${r.pos}</span>
     <span class="cl-nome">${esc(r.nome)}${r.io ? ' <small>(tu)</small>' : ''}</span>
     <span class="cl-dati">${r.partite ? `${r.vinte} ${r.vinte === 1 ? 'vinta' : 'vinte'} su ${r.partite}` : 'nessuna partita'}</span>
     <b class="cl-punti">${r.punti}</b></li>`;
@@ -208,7 +201,7 @@ function partiteHTML(l){
 }
 function alboHTML(l){
   if (!l.albo.length) return '';
-  const voce = (a) => `<li><span class="albo-quando">${a.mese ? new Date(a.dal).toLocaleDateString('it-IT', { ...ROMA, month: 'long', year: 'numeric' }) : `Edizione ${a.edizione}`}</span>
+  const voce = (a) => `<li><span class="albo-quando">${a.mese ? meseLungo(a.dal) : `Edizione ${a.edizione}`}</span>
     <b>${nomiInFila(a.vincitori)}</b><small>${quanti(a.vincitori[0]?.punti ?? 0, 'punto', 'punti')} · ${quanti(a.partite, 'partita', 'partite')}</small></li>`;
   return `<section class="lega-sezione" aria-labelledby="albo-t"><h2 id="albo-t">${ICON.coppa}<span>Albo d’oro</span></h2><ul class="albo-lega">${l.albo.map(voce).join('')}</ul></section>`;
 }
@@ -218,7 +211,7 @@ function invitoHTML(l){
   if (!l.aperta) return `<p class="nota lega-chiusa">Iscrizioni chiuse: con il codice non entra nessuno.</p>`;
   return `<section class="lega-sezione lega-invito" aria-labelledby="inv-t"><h2 id="inv-t">Invita</h2>
     <p class="nota">Chi ha il codice entra con un nome. Niente account.</p>
-    <div class="invito-riga"><p class="codice-grande" aria-label="Codice ${[...l.code].join(' ')}">${l.code}</p><div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
+    <div class="invito-riga"><p class="codice-grande" aria-hidden="true">${l.code}</p>${soloVoce(`Codice della lega: ${[...l.code].join(' ')}`)}<div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
     <button class="bt vetro" type="button" data-act="lega-condividi" data-code="${l.code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
 }
 // Una frase per ogni «cosa» che il server scrive nello storico (packages/leghe/src/privata.js, nota()).

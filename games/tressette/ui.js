@@ -15,6 +15,7 @@ import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, 
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
+import { icona } from '../../apps/hub/src/icone-partita.js';
 
 const PLACES = { 2: ['basso', 'alto'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -27,7 +28,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const segno = (team) => `<span class="squadra${team ? ' b' : ''}" role="img" aria-label="${TEAM[team]}"></span>`;
 /** I conti di una parte come pillole icona + numero (09 §2.3): punti e prese, solo se più di 0 (R12). */
 const pillole = (v, t, opts = {}) => [v.scores[t] && conta('punti', v.scores[t], `${v.scores[t]} ${v.scores[t] === 1 ? 'punto' : 'punti'}`, opts),
-  v.tricks[t] && conta('carte', v.tricks[t], count(v.tricks[t], 'presa', 'prese'), opts)];
+  v.tricks[t] && conta('prese', v.tricks[t], count(v.tricks[t], 'presa', 'prese'), opts)];
 const SIGNALS = {
   busso: ['Busso', 'chiedo la più alta'],
   striscio: ['Striscio', 'ne ho altre'],
@@ -36,14 +37,8 @@ const SIGNALS = {
 const PLURAL = { 1: 'assi', 2: 'due', 3: 'tre' };
 /** Il punto d'arrivo di un segnale: il gettone. */
 const SEGNALE = 'segnale:';
-// le icone dei gettoni (stesso disegno di icone-partita.js: viewBox 24, tratto 2,2, estremi tondi): busso, le nocche
-// che bussano (il pugno e il colpo); striscio, la carta che striscia; volo, la carta che vola via
-const svg = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICONE_SEGNALI = {
-  busso: svg('<rect x="3.5" y="6.5" width="10" height="11" rx="3"/><path d="M3.5 10.5h10M3.5 14h10"/><path d="M17 9a5 5 0 0 1 0 6M20 6.5a8.5 8.5 0 0 1 0 11"/>'),
-  striscio: svg('<rect x="11" y="5" width="9" height="13" rx="2"/><path d="M3 9h5M2 12h6M3 15h5"/>'),
-  volo: svg('<rect x="3" y="10" width="9" height="11" rx="2"/><path d="M14 10 20 4M15 4h5v5"/>'),
-};
+// le icone dei gettoni: busso, striscio e volo stanno in icons.js con le altre (registro dei significati, 14 §3)
+const ICONE_SEGNALI = { busso: icona('busso'), striscio: icona('striscio'), volo: icona('volo') };
 
 /** Un'accusa in breve, per il posto al tavolo: «Napoletana», «Tre assi», «Quattro tre» (il resto nell'etichetta). */
 const accusaBreve = (a) => (a.kind === 'napoletana' ? 'Napoletana' : `${a.kind === 'quattro' ? 'Quattro' : 'Tre'} ${PLURAL[a.rank]}`);

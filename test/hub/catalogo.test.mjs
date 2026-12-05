@@ -205,7 +205,7 @@ test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora 
   try {
     ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
     const html = menuScreen({ view: 'inizio' }, { oggi }).html;
-    assert.match(html, /class="chip torna" href="#\/t\/ABCDE"[^>]*aria-label="Torna al tavolo ABCDE, Briscola"[^>]*>[\s\S]*?<span>Briscola<\/span><b>ABCDE<\/b>/);
+    assert.match(html, /class="chip torna" href="#\/t\/ABCDE"[^>]*aria-label="Briscola ABCDE: torna al tavolo"[^>]*>[\s\S]*?<span>Briscola<\/span><b>ABCDE<\/b>/);
     assert.ok(html.indexOf('class="chip torna"') < html.indexOf('Come giocate?'), 'nella barra, prima dei modi');
     ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
     assert.ok(!/class="chip torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');

@@ -37,7 +37,7 @@ export default {
   /** Il tuo mazzetto nella barra (09 §4): quante carte ci sono, quando ce ne sono (R12). */
   conti(st){
     const n = st.view.piles[st.me.seat]?.count;
-    return n ? conta('carte', n, `${count(n, 'carta', 'carte')} nel tuo mazzetto`) : '';
+    return n ? conta('prese', n, `${count(n, 'carta', 'carte')} nel tuo mazzetto`) : '';
   },
 
   /** Fotogrammi: dopo una presa o un furto si vede per un attimo che cosa è stato preso, poi le carte vanno al mazzetto. */
@@ -76,7 +76,7 @@ export default {
       const backs = mine ? '' : `<span class="rm-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="rm-posto p-${placeOf(seat, viewer, n)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}${robbed ? ' derubato' : ''}${mine ? ' mio' : ''}" data-k="rm-posto-${seat}">
         ${mine ? '' : `<span class="rm-chi chi">${pedina(st, seat)}<span class="rm-nome chi-nome">${esc(nameOf(st, seat))}</span></span>`}
-        <div class="rm-mazzetto"${mine ? '' : ` data-drop="${suMazzetto(seat)}"`} aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta', 'carte')}">${top}${pile.count && !mine ? conta('carte', pile.count, count(pile.count, 'carta', 'carte'), { piccola: true, classe: 'rm-conta' }) : ''}</div>
+        <div class="rm-mazzetto"${mine ? '' : ` data-drop="${suMazzetto(seat)}"`} aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta', 'carte')}">${top}${pile.count && !mine ? conta('prese', pile.count, count(pile.count, 'carta', 'carte'), { piccola: true, classe: 'rm-conta' }) : ''}</div>
         ${backs}</div>`;
     }).join('');
 
@@ -84,7 +84,7 @@ export default {
     if (v.summary){
       const rest = v.summary.rest;
       const ultime = rest ? `${rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, rest.seat)))}` : '';
-      centre = `<div class="rm-finito"><p class="rm-finito-titolo">Mazzo finito</p>${rest ? `<p class="rm-ultime chi" role="img" aria-label="${ultime}">${pedina(st, rest.seat)}${conta('carte', `+${rest.cards.length}`, ultime, { piccola: true })}</p>` : ''}</div>`;
+      centre = `<div class="rm-finito"><p class="rm-finito-titolo">Mazzo finito</p>${rest ? `<p class="rm-ultime chi" role="img" aria-label="${ultime}">${pedina(st, rest.seat)}${conta('prese', `+${rest.cards.length}`, ultime, { piccola: true })}</p>` : ''}</div>`;
     } else {
       const takeHint = hint?.take || [];
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'rm-presa presa' : ''} ${takeHint.includes(c) ? 'rm-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'rm-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
@@ -146,6 +146,6 @@ export default {
     else if (r.winners.includes(mine)) title = r.draw ? 'Patta: siete pari' : 'Hai vinto';
     else title = 'Hai perso';
     // il numero con l'icona delle carte (09 §2.3); per chi legge con la voce, la riga dice «22 carte»
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })} aria-label="${esc(x.name)}: ${count(x.c, 'carta', 'carte')}"><span>${esc(x.name)}</span><b>${icona('carte')}${x.c}</b></li>`).join('')}</ol>`;
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })} aria-label="${esc(x.name)}: ${count(x.c, 'carta', 'carte')}"><span>${esc(x.name)}</span><b>${icona('prese')}${x.c}</b></li>`).join('')}</ol>`;
   },
 };

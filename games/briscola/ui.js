@@ -29,7 +29,7 @@ export default {
   /** I tuoi conti nella barra (09 §4): le carte prese da te o dalla tua coppia, quando ce ne sono (R12). */
   conti(st){
     const v = st.view, n = v.wonCounts[v.teams[st.me.seat]];
-    return n ? conta('carte', n, `${n} carte prese${v.seats === 4 ? ' dalla coppia' : ''}`) : '';
+    return n ? conta('prese', n, `${n} carte prese${v.seats === 4 ? ' dalla coppia' : ''}`) : '';
   },
 
   /** Il tavolo: gli altri come pedine con il nome, i dorsi e le carte prese (icona + numero); al centro il mazzo con la
@@ -47,7 +47,7 @@ export default {
       return `<div class="bt-posto p-${where}${turn ? ' turno' : ''}${won ? ' prende' : ''}">
         <span class="bt-chi chi">${pedina(st, seat)}<span class="bt-nome chi-nome">${team}${esc(nameOf(st, seat))}</span></span>
         <span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
-        ${prese ? conta('carte', prese, `${prese} carte prese`, { piccola: true, classe: 'bt-prese' }) : ''}
+        ${prese ? conta('prese', prese, `${prese} carte prese`, { piccola: true, classe: 'bt-prese' }) : ''}
       </div>`;
     }).join('');
     const played = v.trick.map((t) => `<div class="bt-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}</div>`).join('');

@@ -126,7 +126,7 @@ export function scegliModo(id){
   d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">Come giocate a ${esc(g.name)}?</h2>
     <div class="modi-scelta">${MODI.map((m) => (m.id === 'computer' && !g.computer
     ? `<p class="modo-nota">Senza computer: da ${minimo} persone</p>`
-    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}" aria-label="${m.nome}">${ICON[m.icon]}<b>${m.breve}</b></button>`)).join('')}</div>`;
+    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}" aria-label="${m.breve}: ${m.nome[0].toLowerCase()}${m.nome.slice(1)}">${ICON[m.icon]}<b>${m.breve}</b></button>`)).join('')}</div>`;
   apri(d);
 }
 

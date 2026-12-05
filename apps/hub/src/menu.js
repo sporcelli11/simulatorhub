@@ -8,6 +8,8 @@ import { CATALOG, SCAFFALI, FAMIGLIE, MAZZI, gameInfo, giochiDi, tintaDi, durata
 import { GAMES } from '../../../games/index.js';
 import { cardHTML, backHTML, deckPickerHTML, esc } from './cards.js';
 import { ICON, LOGO } from './icons.js';
+import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre } from './dati.js';
+import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
 import { savedName } from './net.js';
 import { regoleHTML, opzioniHTML, riassuntoRegole, opzioniValide, passiHTML } from './regole.js';
@@ -22,25 +24,12 @@ export const tondoBarra = (href, icon, label) => `<a class="tondo tondo-barra" h
 const testa = (title, back = '#/', h = 'h1', destra = '') => `<header class="barra">
   ${tondoBarra(back, 'indietro', 'Indietro')}${title ? `<${h} class="barra-titolo">${title}</${h}>` : '<span class="barra-vuoto"></span>'}${destra}</header>`;
 /** Chip del modo scelto: icona e una parola; porta all'inizio, dove il modo si cambia. */
-const chipModo = (m) => (m ? `<a class="chip chip-modo" href="#/" data-nav aria-label="${m.nome}: cambia modo">${ICON[m.icon]}<span>${m.breve}</span></a>` : '');
+const chipModo = (m) => (m ? `<a class="chip chip-modo" href="#/" data-nav aria-label="${m.breve}: cambia modo">${ICON[m.icon]}<span>${m.breve}</span></a>` : '');
 
-/** Giocatori in parole per la scheda: «2, 3 o 4 giocatori», «4 giocatori a coppie», «2 o 4 giocatori (in 4 a coppie)». */
-export function giocatoriTesto(g){
-  if (g.giocatori === '4 in coppia') return '4 giocatori a coppie';
-  if (/ in coppia$/.test(g.giocatori)) return `${g.giocatori.replace(/ in coppia$/, '')} giocatori (in 4 a coppie)`;
-  return g.giocatori === '1' ? '1 giocatore' : `${g.giocatori} giocatori`;
-}
-/** I giocatori in cifre per la scheda del catalogo (09 §2.3): «2-4», «2 o 4», «4», «2-30». */
-export function giocatoriCifre(g){
-  const t = String(g.giocatori).replace(/ in coppia$/, '');
-  const da = t.match(/^da (\d+) a (\d+)$/);
-  if (da) return `${da[1]}-${da[2]}`;
-  const tutti = t.split(/, | o /);
-  if (tutti.length > 2 && tutti.every((x, i) => i === 0 || Number(x) === Number(tutti[i - 1]) + 1)) return `${tutti[0]}-${tutti.at(-1)}`;
-  return t;
-}
+// giocatori e minuti stanno in dati.js (informazioni come entità, 14): qui restano per chi li prende dal menu
+export { giocatoriTesto, giocatoriCifre };
 /** I minuti in cifre: «10'», «15-25'». */
-export const minutiCifre = (g) => (Array.isArray(g.durata) ? `${g.durata[0] === g.durata[1] ? g.durata[0] : g.durata.join('-')}'` : '');
+export const minutiCifre = (g) => minuti(g.durata);
 /** Minimo di persone per i giochi senza computer: «servono almeno 3 persone». */
 const minimo = (id) => { const p = GAMES[id]?.rules.players; return p ? (p.allowed ? Math.min(...p.allowed) : p.min) : 2; };
 
@@ -59,7 +48,7 @@ export function emblemaHTML(g){
 const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 'H13'], 'scala-40': ['P1', 'Q12'], tressette: ['S1', 'B3'],
   scopone: ['D7', 'S7'], rubamazzo: ['B10', 'C10'], cucu: ['B10', 'C5'], 'sette-e-mezzo': ['D10', 'C7'] };
 /** La prima carta del mazzetto, piccola, per il chip del gioco al tavolo (o l'icona delle carte). */
-export const cartaGioco = (g) => (MAZZETTO[g?.id] ? cardHTML(MAZZETTO[g.id][0], { tag: 'span', extra: 'carta-chip' }) : ICON.carte);
+export const cartaGioco = (g) => (MAZZETTO[g?.id] ? cardHTML(MAZZETTO[g.id][0], { tag: 'span', extra: 'carta-chip', attrs: 'aria-hidden="true"' }) : ICON.carte);
 export const mazzettoHTML = (g) => (MAZZETTO[g.id] ? `<span class="mazzetto">${MAZZETTO[g.id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</span>` : emblemaHTML(g));
 
 /** I tre modi di giocare (08 §3, S4-S5): si sceglie prima del gioco, si ricorda in tavolata.modo. Sulla mano dell'inizio
@@ -78,7 +67,8 @@ export const modoScelto = () => modoDi(ricordo.get('tavolata.modo'))?.id || null
  *  e con i telefoni main.js apre invece subito il tavolo (data-apri, 08 S8). */
 function tile(g, modo = null){
   const apri = (modo === 'tv' || modo === 'telefoni') && g.stato === 'gioca' ? ` data-apri="${g.id}"` : '';
-  const dati = g.stato === 'gioca' ? `<span class="gioco-dati" aria-hidden="true">${ICON.persone}<span>${giocatoriCifre(g)}</span>${ICON.orologio}<span>${minutiCifre(g)}</span></span>` : '';
+  // persone e minuti: solo per l'occhio, la frase intera è nel nome del collegamento
+  const dati = g.stato === 'gioca' ? datiHTML([giocatori(g), durata(g)], { classe: 'gioco-dati', nascosta: true }) : '';
   return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${apri} data-nav aria-label="${g.name}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}">
     <span class="gioco-fascia" aria-hidden="true">${mazzettoHTML(g)}</span>
     <span class="gioco-nome">${g.name}</span>${dati}
@@ -92,7 +82,7 @@ function scaffale(id, feste, modo){
   const list = giochiDi(id).filter((g) => g.stato === 'gioca' && (modo !== 'computer' || g.computer));
   if (!list.length) return '';
   return `<section class="scaffale" data-scaffale="${id}" aria-labelledby="sc-${id}">
-    <h2 class="scaffale-titolo" id="sc-${id}">${BREVE[id]}${feste && id === 'natale' ? `<span class="nastrino" role="img" aria-label="È tempo di feste">${ICON.stella}</span>` : ''}</h2>
+    <h2 class="scaffale-titolo" id="sc-${id}">${BREVE[id]}${feste && id === 'natale' ? `<span class="nastrino" role="img" aria-label="È tempo di feste">${ICON.feste}</span>` : ''}</h2>
     <div class="griglia">${list.map((g) => tile(g, modo)).join('')}</div></section>`;
 }
 function presto(){
@@ -114,7 +104,7 @@ function menuInizio(oggi){
     <span class="carta-modo-tondo" aria-hidden="true">${ICON[m.icon]}</span><b>${m.breve}</b></button>`;
   return `<div class="pagina inizio">
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Tavolata: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Tavolata</span>'}</a>
-    ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="Torna al tavolo ${torna.codice}${tg ? `, ${tg.name}` : ''}">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
+    ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${torna.codice}: torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
     <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo">
     <h1 class="titolo-schermo" id="come-giocate">Come giocate?</h1>
@@ -186,7 +176,7 @@ function menuGioco(id, { prep = null, forza = false } = {}){
       <div class="scheda-fascia" aria-hidden="true">${mazzettoHTML(g)}</div>
       <h1>${g.name}</h1>
       <p class="scheda-frase">${esc(g.tagline)}</p>
-      <ul class="dati"><li>${ICON.persone}<span>${giocatoriCifre(g)}</span></li>${ready ? `<li>${ICON.orologio}<span>${durataTesto(g, true)}</span></li><li>${ICON.carte}<span>${MAZZI[g.mazzo]}</span></li>` : ''}</ul>
+      ${datiHTML([giocatori(g, { lunga: true }), ready && durata(g, { lunga: true }), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'dati', tag: 'ul' })}
     </div>
     ${azione}
     ${ready ? `<section class="scheda-dettagli" aria-labelledby="come-si-gioca"><h2 id="come-si-gioca">Come si gioca</h2>${passiHTML(id)}

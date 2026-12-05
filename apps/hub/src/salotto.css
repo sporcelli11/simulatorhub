@@ -9,14 +9,16 @@
 .salotto p { margin: 0; }
 .salotto .nota { color: var(--testo-2); text-align: center; }
 
-/* barra: uscita, il gioco (chip), «⋯» */
+/* barra: uscita, il gioco (chip per il capotavola, etichetta per gli altri), «⋯» */
 .salotto-testa { display: flex; align-items: center; gap: .75rem; min-height: var(--tondo-barra); }
-.salotto-testa .chip-gioco { flex: 0 1 auto; min-width: 0; margin: 0 auto; }
+.salotto-testa .chip-gioco, .salotto-testa .gioco-etichetta { flex: 0 1 auto; min-width: 0; margin: 0 auto; }
 .chip-gioco { padding-left: .5rem; font: 400 var(--fs-conta)/1 var(--font-titoli); }
-.chip-gioco > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chip-gioco .carta { --cw: 1.375rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
-.chip-gioco .ico { width: 1.25rem; height: 1.25rem; }
-span.chip-gioco { cursor: default; }
+.chip-gioco > span, .gioco-etichetta > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip-gioco .carta, .gioco-etichetta .carta { --cw: 1.375rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
+.chip-gioco .ico, .gioco-etichetta .ico { width: 1.25rem; height: 1.25rem; }
+/* l'etichetta del gioco: stesse lettere del chip, niente filo d'oro né cursore a mano (non si tocca) */
+.gioco-etichetta { display: inline-flex; align-items: center; gap: .5rem; padding: 0 .25rem; color: var(--testo);
+  font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; white-space: nowrap; cursor: default; }
 
 /* il tavolo ovale (09 §4): panno chiaro con bordo di legno, le pedine sul bordo */
 /* alto quanto lo schermo permette (fino a 272 px): sui telefoni bassi «Via!» resta nel primo schermo */

@@ -1,38 +1,126 @@
 // Icone dell'hub (pelle «Sul tavolo», docs/gaming-hub/redesign/09-pelle-sul-tavolo.md §5): viewBox 24, tratto 2,2 con
 // estremi e angoli tondi, colore del testo (currentColor). Le forme piene dicono fill="currentColor" (e stroke="none"
-// quando il tratto le ingrosserebbe). Un'icona senza parola solo nella barra in alto, con aria-label sul pulsante.
-// Il logo ha i suoi colori.
-const ico = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// quando il tratto le ingrosserebbe). Il logo ha i suoi colori.
+// Informazioni come entità (docs/gaming-hub/redesign/14-informazioni-come-entita.md): un'icona ha UN significato in
+// tutto il prodotto (SIGNIFICATI, qui sotto) e accanto ha sempre una parola o un valore visibile. Icona + solo numero
+// vale per due casi soltanto (CON_NUMERO); le icone che accompagnano un valore restano meno di 12 (CON_VALORE). Le
+// prove sono in test/hub/informazioni.test.mjs. Ogni svg porta data-ico con la sua chiave (lo leggono le misure e2e).
+const ico = (d, k) => `<svg class="ico" data-ico="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
-export const ICON = {
-  // quelle di prima, portate allo stesso tratto
-  tv: ico('<rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 18v3"/>'),
-  specchio: ico('<rect x="7" y="2.5" width="10" height="17" rx="2.2"/><path d="M4 21.5h16"/>'),
-  indietro: ico('<path d="M15 5.5 8.5 12 15 18.5"/>'),
-  avanti: ico('<path d="M9 5.5 15.5 12 9 18.5"/>'),
-  stella: ico('<path d="M12 2.2l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17.3l-6.2 3.6 1.6-6.9L2.1 9.3l7-.7z" fill="currentColor" stroke="none"/>'),
-  altro: ico('<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>'),
-  regole: ico('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>'),
-  carte: ico('<rect x="3" y="5" width="11" height="16" rx="2"/><path d="M10 3.5 18.5 3a2 2 0 0 1 2 1.9l.5 13.5a2 2 0 0 1-1.9 2l-1.6.1"/>'),
-  computer: ico('<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19.5h20"/><circle cx="9.5" cy="9.5" r=".8" fill="currentColor"/><circle cx="14.5" cy="9.5" r=".8" fill="currentColor"/>'),
-  esci: ico('<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/><path d="M14 8l4 4-4 4M9 12h9"/>'),
-  condividi: ico('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>'),
-  ferma: ico('<rect x="5" y="5" width="14" height="14" rx="2.5"/>'),
-  chiudi: ico('<path d="M6 6l12 12M18 6 6 18"/>'),
-  // nuove (09 §5)
-  aiuto: ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8"/><path d="M12 17.3v.01"/>'),
-  telefono: ico('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.3h2"/>'),
-  bot: ico('<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M2 13v3M22 13v3"/><circle cx="12" cy="3.5" r="1"/>'),
-  gioca: ico('<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>'),
-  entra: ico('<path d="M5 12h13M13 6.5 18.5 12 13 17.5"/>'),
-  persone: ico('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.7c1.6.6 2.7 2.1 3 4.8"/>'),
-  orologio: ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
-  corona: ico('<path d="M3.5 8.5 7.5 12 12 5l4.5 7 4-3.5-1.8 10H5.3z" fill="currentColor"/>'),
-  piu: ico('<path d="M12 5v14M5 12h14"/>'),
-  // leghe tra amici: la coppa
-  coppa: ico('<path d="M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4M17 5.5h2.5a3 3 0 0 1-3 4M12 13.5v4M8 20.5h8M9.5 17.5h5"/>'),
-  scopa: ico('<path d="M19.5 3 12.8 11.2"/><path d="M10.2 9.4c2.3-.3 4.5 1.3 4.9 3.6L9.6 21c-2.8-.9-5.7-3.4-6.6-6.3z"/><path d="m6.5 17.8 2.7-3.3M5 15.7l2.6-2.9"/>'),
+const DISEGNI = {
+  // schermi e modi
+  tv: '<rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 18v3"/>',
+  specchio: '<rect x="7" y="2.5" width="10" height="17" rx="2.2"/><path d="M4 21.5h16"/>',
+  telefono: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.3h2"/>',
+  computer: '<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19.5h20"/><circle cx="9.5" cy="9.5" r=".8" fill="currentColor"/><circle cx="14.5" cy="9.5" r=".8" fill="currentColor"/>',
+  bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M2 13v3M22 13v3"/><circle cx="12" cy="3.5" r="1"/>',
+  // azioni (sempre con la parola del pulsante, tranne i tondi della barra in alto)
+  indietro: '<path d="M15 5.5 8.5 12 15 18.5"/>',
+  avanti: '<path d="M9 5.5 15.5 12 9 18.5"/>',
+  altro: '<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>',
+  regole: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+  esci: '<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/><path d="M14 8l4 4-4 4M9 12h9"/>',
+  condividi: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
+  ferma: '<rect x="5" y="5" width="14" height="14" rx="2.5"/>',
+  chiudi: '<path d="M6 6l12 12M18 6 6 18"/>',
+  aiuto: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8"/><path d="M12 17.3v.01"/>',
+  gioca: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+  entra: '<path d="M5 12h13M13 6.5 18.5 12 13 17.5"/>',
+  piu: '<path d="M12 5v14M5 12h14"/>',
+  // persone e ruoli
+  persone: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.7c1.6.6 2.7 2.1 3 4.8"/>',
+  // chi è al tavolo senza far parte della lega: la persona tratteggiata
+  ospite: '<circle cx="12" cy="8" r="3.6" stroke-dasharray="2.4 2.2"/><path d="M5 20.5c.8-3.8 3.6-6 7-6s6.2 2.2 7 6" stroke-dasharray="2.4 2.2"/>',
+  corona: '<path d="M3.5 8.5 7.5 12 12 5l4.5 7 4-3.5-1.8 10H5.3z" fill="currentColor"/>',
+  // tempo
+  orologio: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  clessidra: '<path d="M6.5 3h11M6.5 21h11"/><path d="M8 3v2.6a4 4 0 0 0 1.7 3.3L12 10.6l2.3-1.7A4 4 0 0 0 16 5.6V3M8 21v-2.6a4 4 0 0 1 1.7-3.3l2.3-1.7 2.3 1.7a4 4 0 0 1 1.7 3.3V21"/>',
+  // stati (sempre con la parola dello stato)
+  spunta: '<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
+  lucchetto: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/>',
+  'lucchetto-aperto': '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.6M12 14.5v2"/>',
+  traguardo: '<path d="M5.5 21V3.5"/><path d="M5.5 4.5h12l-2.6 4 2.6 4h-12"/>',
+  // leghe e feste
+  coppa: '<path d="M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4M17 5.5h2.5a3 3 0 0 1-3 4M12 13.5v4M8 20.5h8M9.5 17.5h5"/>',
+  // la stellina delle feste: quattro punte, diversa dalla stella dei punti (cinque punte)
+  feste: '<path d="M12 2.5c1 5.5 3 7.5 8.5 9.5-5.5 2-7.5 4-8.5 9.5-1-5.5-3-7.5-8.5-9.5 5.5-2 7.5-4 8.5-9.5z" fill="currentColor" stroke="none"/>',
+  // conti della partita (icone-partita.js le dava ai giochi; ora stanno qui con le altre)
+  carte: '<rect x="3" y="5" width="11" height="16" rx="2"/><path d="M10 3.5 18.5 3a2 2 0 0 1 2 1.9l.5 13.5a2 2 0 0 1-1.9 2l-1.6.1"/>',
+  // le carte prese: il mazzetto coperto, steso di lato (il mazzo da cui si pesca è dritto)
+  prese: '<path d="M5 5.5h14"/><rect x="2.5" y="8.5" width="19" height="11.5" rx="2"/><path d="M12 11.3l2.6 2.95L12 17.2l-2.6-2.95z" fill="currentColor" stroke="none"/>',
+  mazzo: '<rect x="5" y="7" width="11" height="14" rx="2"/><path d="M8 4h9a2 2 0 0 1 2 2v12"/>',
+  punti: '<path d="M12 2.2l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17.3l-6.2 3.6 1.6-6.9L2.1 9.3l7-.7z" fill="currentColor" stroke="none"/>',
+  gettone: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
+  vita: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.3a4.1 4.1 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="currentColor" stroke="none"/>',
+  giro: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.5v3.8H16"/>',
+  scopa: '<path d="M19.5 3 12.8 11.2"/><path d="M10.2 9.4c2.3-.3 4.5 1.3 4.9 3.6L9.6 21c-2.8-.9-5.7-3.4-6.6-6.3z"/><path d="m6.5 17.8 2.7-3.3M5 15.7l2.6-2.9"/>',
+  // il burraco: un gioco di sette carte o più (la carta davanti col 7, i bordi delle altre dietro)
+  burraco: '<rect x="9" y="4.5" width="11.5" height="15" rx="2"/><path d="M9 7H6.6A1.6 1.6 0 0 0 5 8.6v8.8A1.6 1.6 0 0 0 6.6 19H9M5 9.5H3.5v5H5"/><path d="M12.5 9h5l-3 6.5"/>',
+  // i segnali del Tressette (erano in games/tressette/ui.js): busso, le nocche che bussano; striscio, la carta che
+  // striscia; volo, la carta che vola via
+  busso: '<rect x="3.5" y="6.5" width="10" height="11" rx="3"/><path d="M3.5 10.5h10M3.5 14h10"/><path d="M17 9a5 5 0 0 1 0 6M20 6.5a8.5 8.5 0 0 1 0 11"/>',
+  striscio: '<rect x="11" y="5" width="9" height="13" rx="2"/><path d="M3 9h5M2 12h6M3 15h5"/>',
+  volo: '<rect x="3" y="10" width="9" height="11" rx="2"/><path d="M14 10 20 4M15 4h5v5"/>',
 };
+
+export const ICON = Object.freeze(Object.fromEntries(Object.entries(DISEGNI).map(([k, d]) => [k, ico(d, k)])));
+
+/**
+ * Il registro: un significato per chiave, e mai due chiavi per lo stesso significato (test/hub/informazioni.test.mjs).
+ * Chi aggiunge un'icona aggiunge qui la sua riga; chi vuole usare un'icona per un'altra cosa ne disegna un'altra.
+ */
+export const SIGNIFICATI = Object.freeze({
+  tv: 'la TV, lo schermo grande del tavolo',
+  specchio: 'duplicare lo schermo sulla TV',
+  telefono: 'il telefono di chi gioca',
+  computer: 'giocare da soli contro il computer (il modo)',
+  bot: 'un giocatore del computer',
+  indietro: 'tornare indietro',
+  avanti: 'andare avanti',
+  altro: 'il menu con le altre voci',
+  regole: 'le regole del gioco',
+  esci: 'uscire, lasciare il tavolo o la lega',
+  condividi: 'invitare, mandare il link',
+  ferma: 'fermarsi, una mossa che ora non si può fare',
+  chiudi: 'chiudere, togliere, annullare',
+  aiuto: 'come funziona, la guida',
+  gioca: 'cominciare a giocare',
+  entra: 'entrare, sedersi al tavolo',
+  piu: 'aggiungere',
+  persone: 'quante persone: giocatori, iscritti',
+  ospite: 'chi gioca ma non è nella lega',
+  corona: 'chi decide: il capotavola, chi organizza la lega',
+  orologio: 'quanto dura una partita, in minuti',
+  calendario: 'un giorno: data, scadenza, mese della classifica',
+  clessidra: 'in attesa, in arrivo, alla prossima',
+  spunta: 'fatto, va bene, conta',
+  lucchetto: 'chiuso: iscrizioni chiuse',
+  'lucchetto-aperto': 'aperto: iscrizioni aperte',
+  traguardo: 'la fine: lega finita, punti per vincere',
+  coppa: 'le leghe tra amici',
+  feste: 'il periodo delle feste (decorazione)',
+  carte: 'le carte del gioco, le carte in mano',
+  prese: 'le carte prese (il mazzetto)',
+  mazzo: 'il mazzo da cui si pesca',
+  punti: 'i punti',
+  gettone: 'i gettoni di gioco, senza valore',
+  vita: 'le vite del Cucù',
+  giro: 'le mani o le smazzate giocate',
+  scopa: 'le scope della Scopa e dello Scopone',
+  burraco: 'un burraco: un gioco di sette carte o più',
+  busso: 'Tressette: segnale «busso»',
+  striscio: 'Tressette: segnale «striscio»',
+  volo: 'Tressette: segnale «volo»',
+});
+
+/** Icona + solo numero (senza parola): solo le due convenzioni delle scatole dei giochi, «2-4» e «15'». Elenco chiuso:
+ *  aggiungerne una vuole prima il test con le persone (L5, 14-informazioni-come-entita.md §6). */
+export const CON_NUMERO = Object.freeze(['persone', 'orologio']);
+
+/** Le icone che possono stare accanto a un valore (un numero, una data, un codice): meno di 12. Le altre stanno solo
+ *  accanto a una parola (stati, azioni, categorie). */
+export const CON_VALORE = Object.freeze(['persone', 'orologio', 'calendario', 'punti', 'gettone', 'vita', 'mazzo', 'giro', 'carte', 'prese', 'scopa']);
 
 // Logo (05-design-system, saggio dei token): un tavolo verde visto dall'alto, quattro posti colorati, una carta crema.
 // Nel periodo delle feste compare la stellina d'oro (.logo-stella, accesa dal CSS con :root[data-stagione="feste"]).

@@ -43,10 +43,11 @@ const tondoBt = (act, icon, label, extra = '') => `<button class="tondo tondo-ba
 /** Tondo con l'etichetta sotto (Invita · Regole · Computer). segno: pallino d'oro e parola per chi non vede (regole
  *  non classiche). */
 const tondo = (act, icon, testo, { extra = '', segno = '' } = {}) => `<button class="tondo" type="button" data-act="${act}" ${segno ? `aria-label="${testo} (${segno})"` : ''} ${extra}><span class="tondo-ico">${ICON[icon]}${segno ? '<i class="tondo-segno" aria-hidden="true"></i>' : ''}</span><span>${testo}</span></button>`;
-/** Il gioco nel chip della barra: per il capotavola toccarlo cambia gioco (08 S27). */
+/** Il gioco nella barra: per il capotavola è un chip e toccarlo cambia gioco (08 S27); per gli altri è un'etichetta,
+ *  senza il filo d'oro dei chip, perché non si tocca (14-informazioni-come-entita.md: i chip sono solo azioni). */
 const chipGioco = (g, capo) => (capo
   ? `<button class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="${g.name}: cambia gioco">${cartaGioco(g)}<span>${g.name}</span></button>`
-  : `<span class="chip chip-gioco">${cartaGioco(g)}<span>${g.name}</span></span>`);
+  : `<span class="gioco-etichetta">${cartaGioco(g)}<span>${g.name}</span></span>`);
 /** Barra del tavolo sul telefono: uscita, il gioco, menu «⋯». Niente codice e niente TV qui (08 R1, R4; 09 §4). */
 function testa(r, g, capo){
   return `<header class="salotto-testa">
