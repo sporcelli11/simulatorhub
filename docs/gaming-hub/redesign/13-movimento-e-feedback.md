@@ -284,7 +284,9 @@ Regole comuni:
   più grande, la targa (3), l'etichetta (2) vicino a dove è successo, l'etichetta senza le carte; vince la prima che
   trova un posto libero ed entra nel tavolo. La larghezza si misura con il titolo intero (`scrollWidth`): un titolo
   lungo che uscirebbe dalla targa («Burraco pulito» a 360 px) conta come non entrato. Se nessuna forma sta, quella che
-  copre meno. Sul telefono stretto senza TV la «Scopa!» dovrebbe quindi diventare etichetta (da guardare nei fotogrammi).
+  copre meno. Visto nei fotogrammi (L1, Chromium, 05/12): sul telefono di 360 px senza TV la «Scopa!» diventa
+  etichetta vicino al tavolo; il «Settebello» a 360 px resta etichetta ma perde la carta; con la TV la targa resta sulla TV.
+  Sui telefoni veri non ancora visto (L2).
 - **Non blocca**: strato fisso fuori da `#app`; un `pointerdown` ovunque (in cattura, senza fermarlo) o Esc la chiude
   in `--dur-rapido` e il tocco prosegue alla carta o al pulsante.
 - **Al più due elementi in movimento** (la targa e l'alone); niente filtri; le carte nella targa sono ferme.
