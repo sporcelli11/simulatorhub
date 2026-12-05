@@ -6,8 +6,10 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 ## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
-Ultimo aggiornamento: **05/12/2026**, ripresa del lavoro: pagina «Che cosa provare» pubblicata (§0.5 passo 1, in
-attesa delle risposte dell'utente). Prima: **04/12/2026 sera**, passaggio di consegne chiesto dall'utente prima del
+Ultimo aggiornamento: **05/12/2026**, **Burraco con i gesti pubblicato** (`81c06c5`, §0.5 passo 3); prima **Scala 40 con
+i gesti pubblicata** (`57720a9`, §0.5 passo 2) e pagina privata
+«Tavolo leggibile» pubblicata (§0.5 passo 4, si aspetta il parere). Prima, lo stesso giorno: pagina «Che cosa provare»
+pubblicata (§0.5 passo 1, in attesa delle risposte dell'utente). Prima: **04/12/2026 sera**, passaggio di consegne chiesto dall'utente prima del
 limite d'uso della sessione. Chi riprende: leggere tutta questa sezione, poi `CLAUDE.md`, `docs/DECISIONI.md` (G5-G12) e
 `docs/gaming-hub/redesign/10-gesti-sulle-carte.md` e `11-tavolo-leggibile.md`. Il diario (§10) ha la storia passo per
 passo fino al passo 10; i passi successivi sono riassunti qui e nei diari dei pacchetti
@@ -41,9 +43,9 @@ della piattaforma online.
 - **Gesti sulle carte** (G11, doc 10): trascinare o toccare la carta e il punto d'arrivo, niente pulsanti di testo per
   le mosse. Livello comune `apps/hub/src/gesti.js` + `gesti.css` + chiavi comuni `apps/hub/src/arrivi.js`; contratto
   dei giochi `ui.bersagli(st, carte)`, `ui.lascia(st, carte, chiave, sel)`, facoltativo `ui.alzate(sel)`; elementi
-  `data-drop="<chiave>"`, sorgenti `data-trascina="<chiave>"`. **Fatto in 8 giochi**: Briscola, Tressette, Rubamazzo,
-  Scopa, Scopone, Sette e mezzo, Cucù, Mercante in rete. **Burraco e Scala 40 restano al solo tocco con i vecchi
-  pulsanti** nel sito (il lavoro è sui rami locali, §0.4). Tombola: si tocca il numero.
+  `data-drop="<chiave>"`, sorgenti `data-trascina="<chiave>"`. **Fatto in 10 giochi**: Briscola, Tressette, Rubamazzo,
+  Scopa, Scopone, Sette e mezzo, Cucù, Mercante in rete e, dal 05/12, **Scala 40** (`700a433` + `57720a9`) e
+  **Burraco** (`81c06c5`). Tombola: si tocca il numero.
 - **Misure minime delle carte** (B-8): mai sotto 56 px dove si tocca.
 
 ### 0.3 Verifiche fatte (04/12/2026, sulla base `5ad9f69` e sull'unione)
@@ -68,14 +70,15 @@ Ripristino (da una copia aggiornata di `claude/vibrant-cerf-nvguw5`):
 
 ```sh
 git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infra/fondamenta
-git fetch docs/handoff/rami-locali/redesign-pl-a.bundle redesign/pl-a:redesign/pl-a
-git fetch docs/handoff/rami-locali/redesign-pl-b.bundle redesign/pl-b:redesign/pl-b
 ```
+
+**05/12**: `redesign/pl-a` (Scala 40) e `redesign/pl-b` (Burraco) sono uniti e pubblicati (`700a433`, `57720a9`;
+`81c06c5`): i loro bundle sono cancellati.
 
 | Ramo | Ultimo commit | Che cosa c'è | Stato |
 |---|---|---|---|
-| `redesign/pl-a` | `f8d833e` (WIP) | base `5ad9f69` già unita (`d60a3a9`); **Scala 40 con i gesti** (`7e0fd11`): mazzo e pozzo `data-trascina`, bersagli `mano`, `nuovo`, `m:<id>`, `j:<id>`, `pozzo`; Scala 40 nelle due prove dei gesti (`pianoScala40`, 2/4/6 giocatori). In `gesti.js`: (a) `touchmove` non passivo solo durante il trascinamento (un tocco dopo un lancio si perdeva 4 volte su 4 in `hub-gesti`, ora 0); (b) `ritaglia(r, ritagli)` + `ritagliDi`/`visibile`: bersagli invisibili spenti durante il trascinamento; (c) mano disegnata anche dalle sorgenti `[data-trascina]`, copie in volo con classe `gesti-copia` | `npm test` 609 verdi 0 rosse 1 todo; `hub-gesti` verde; `hub-gesti-giochi scala-40` a 412 px verde. **Mancano**: Scala 40 a 360 px (`LARGO=360`), `hub-tavolo`, `hub-trasmissione`, `hub-tocchi`, `hub-giochi`, `hub-partita`, `hub-gesti-giochi` su tutti i giochi, schermate prima/dopo, voce in `diario-pl-a.md` |
-| `redesign/pl-b` | `96203ec` (WIP) | `c7571a9` dito fermo 150 ms nella prova (già nella base); `f75390c` Scopa e Scopone «caso 2» (a 360 px il tavolo cresce e scorre invece di stringere le carte sotto 56 px); `f96a601` `hub-partita` accetta le mani lunghe che scorrono di lato (Burraco, Scala 40); `96203ec` **Burraco con i gesti** (`games/burraco/ui.js`: `bersagli`, `lascia`, `alzate`, casella `nuovo`, `vincoloBreve`; `style.css`; prove) | `npm test` 608 (607 verdi, 1 todo); gesti Burraco a 412 px verdi due volte nei due modi; **rosso a 360 px 4 volte su 5**: a solo tocco la casella `nuovo` non si accende; trascinando, una carta toccata non si alza mentre un'altra resta alzata (il clic arriva su una carta di cuori, nessun nuovo disegno). Causa non trovata: sospetti l'instradamento del tocco (`gesti.tocco` o `tap` in `apps/hub/src/main.js`) con una carta alzata rimasta dallo stato prima (`keep`). Log: `DEBUG=1 LARGO=360 node tools/e2e/hub-gesti-giochi.mjs burraco --solo trascina` |
+| `redesign/pl-a` | `f8d833e` | **unito e pubblicato il 05/12** (`700a433` unione, `57720a9` prove dei gesti con il dito che tocca dove la carta si vede e scritta sopra la mano della Scala 40 su due righe fisse) | Prove sul ramo di unione prima del push: `npm test` 610 (609 verdi, 1 todo); Scala 40 a 360 px tre giri e a 412 px uno, verdi; `hub-tavolo`, `hub-trasmissione`, `hub-tocchi`, `hub-gesti`, `hub-giochi` (11 giochi), `hub-partita`, gesti di Briscola, Tressette, Rubamazzo, Scopa verdi; gesti di Scopone, Sette e mezzo, Cucù, Mercante: «OK» stampato ma il processo non è uscito (fermato a mano dopo 20 minuti; da soli i quattro giochi escono, vedi §0.6) |
+| `redesign/pl-b` | `96203ec` | **unito e pubblicato il 05/12** (`0dad04e` unione con Scala 40, `40cd46e` correzione, `81c06c5` nel ramo pubblicato). Il rosso a 360 px era della prova: afferrava la carta al centro, che nella mano fitta sta sotto la carta seguente (sempre «voluta X, mandata la carta dopo»); ora `alto()` prende la carta dove si vede, la partenza del trascinamento si misura a pagina ferma e il telefono deve mostrare la stessa mano del tavolo. La scritta sopra la mano del Burraco usa `momento-alto` | Batteria verde prima del push: Burraco 360 ×2 e 412, Scala 40 360 e 412, `hub-tavolo`, `hub-trasmissione`, `hub-tocchi`, `hub-gesti`, `hub-giochi`, `hub-partita`, gesti degli altri 8 giochi |
 | `infra/fondamenta` | `5365f5e` | **Piattaforma online** (G10, lavoro di PL-D): PostgreSQL su Neon via Hyperdrive (senza cache), Better Auth 1.7.26 (password da 15 caratteri, codice via email, Google, Apple), account facoltativi dai 14 anni, ospiti senza righe nel database, hash di sessione per posto, id partita casuale a 128 bit, registro delle cancellazioni con HMAC (`CANCELLAZIONI_CHIAVE`, 35 giorni), backup cifrati age in un flusso, interruttore `TAVOLI_GIURISDIZIONE` (eu solo in staging), CSP. Documenti in `docs/piattaforma/` (README, 01-09, ricerca, diario) | Prove del ramo verdi in locale al 5365f5e (vedi `docs/piattaforma/diario-pl-d.md`). **Aspetta il via dell'utente**: si unisce solo dopo la prova dell'MVP (G10). È indietro di ~65 commit rispetto alla base: l'unione avrà conflitti (soprattutto `wrangler.jsonc`, `package.json`, `services/signal/`). Ancora da scrivere: una riga in `docs/piattaforma/02-scelte.md` §2 sull'accoppiamento con `internalAdapter` di Better Auth e sul messaggio «Email already in use» |
 
 `redesign/pl-c` è già tutto nella base. I worktree `/home/user/wt-*` esistevano solo nel container di questa sessione.
@@ -93,14 +96,17 @@ git fetch docs/handoff/rami-locali/redesign-pl-b.bundle redesign/pl-b:redesign/p
    del modo all'Inizio parte con un tocco (com'è ora, coerente con G11) oppure si seleziona e poi «Gioca»; schermate
    vere dello stato di oggi (`tools/e2e/out/hub-01-inizio.png`) e un disegno marcato come tale per l'altra opzione.
    Le risposte dell'utente vanno in `docs/DECISIONI.md`.
-2. **Scala 40 (ramo `redesign/pl-a`)**: rifare la build, `LARGO=360 node tools/e2e/hub-gesti-giochi.mjs scala-40`, poi
+2. **Fatto il 05/12: Scala 40 pubblicata** (vedi §0.4). Testo originale del passo: **Scala 40 (ramo `redesign/pl-a`)**: rifare la build, `LARGO=360 node tools/e2e/hub-gesti-giochi.mjs scala-40`, poi
    tutte le prove dell'elenco §0.3; ripristinare `tools/e2e/out`; diario; unire in una base e pubblicare solo con tutto
    verde. Le correzioni (a)(b)(c) di `gesti.js` servono a tutti i giochi.
-3. **Burraco (ramo `redesign/pl-b`)**: trovare il rosso a 360 px (vedi tabella), correggere `tap`/`keep` in
+3. **Fatto il 05/12: Burraco pubblicato** (vedi §0.4). Testo originale: **Burraco (ramo `redesign/pl-b`)**: trovare il rosso a 360 px (vedi tabella), correggere `tap`/`keep` in
    `games/burraco/ui.js` o l'instradamento in `gesti.js`/`main.js`, rifare 360 e 412 nei due modi, `hub-partita`
    completo e tutti i giochi; poi unire `pl-a` e `pl-b` (stesse chiavi di `arrivi.js`: `MANO`, `MAZZO`, `POZZO`,
    `NUOVO`, `suGioco`, `sulJolly`, `variante`, `leggiChiave`, `inScelta`).
-4. **Tavolo leggibile (G12)**: mostrare all'utente in una pagina privata il disegno
+4. **Pagina fatta il 05/12, si aspetta il parere**: «Tavolo leggibile» (https://claude.ai/artifact/7YjAPpsEucxyEuVYMtxvrv,
+   solo per l'utente): Scopa a 4 e Burraco, telefono e TV, schermate di oggi accanto al disegno, e tre scelte (tavolo
+   comune o ritocchi; posti degli altri in fila in alto o ai lati; i miei conti sul mio posto o in alto a destra).
+   Le risposte vanno in `docs/DECISIONI.md`. Testo originale: **Tavolo leggibile (G12)**: mostrare all'utente in una pagina privata il disegno
    `docs/gaming-hub/redesign/11-tavolo/prototipo.html` accanto alle schermate di oggi; dopo il suo parere, componente
    comune `apps/hub/src/tavolo.js` + `tavolo.css` e migrazione T0-T9 di doc 11 §9 (prima un gioco finto e la prova di
    geometria, poi Scopa, Scopone, Rubamazzo, Briscola, Tressette, Burraco, Scala 40, gli altri). Rischi scritti in doc
@@ -125,6 +131,10 @@ git fetch docs/handoff/rami-locali/redesign-pl-b.bundle redesign/pl-b:redesign/p
   vera (`touchmove` non passivo) è nel ramo `pl-a`. Non provato su telefono vero.
 - **`hub-gesti-giochi`** dura 10-15 minuti e una volta il browser si è chiuso da solo: se succede, rilanciare i giochi
   mancanti per nome (`node tools/e2e/hub-gesti-giochi.mjs scopa scopone …`).
+- **`hub-gesti-giochi` che non esce** (05/12): **risolto** in `eba30e4`. Il Mercante finiva con gli altri giocatori
+  fermi (`T.pausa`) e un messaggio arrivato dopo `ws.close()` faceva ripartire un timer che si richiamava ogni 30 ms.
+- **Più prove nel browser insieme sulla stessa macchina**: non fermare processi per PID o con `pkill` generici (05/12
+  due prove chiuse da fuori nello stesso secondo, «browser has been closed»).
 - Il controllo dei tipi non è un gate: usare prove e build.
 - Le schermate salvate in `tools/e2e/out/` sono vecchie (nomi di prima del redesign, per esempio `hub-01-menu-telefono.png`):
   le prove di oggi ne scrivono di nuove (`hub-01-inizio.png`, `hub-04-tavolo-telefono.png`…). Si ripristinano comunque
@@ -449,3 +459,18 @@ fuori dal repository (il repository è pubblico).
   (telefono Pixel 7 a 412 px, TV 1920×1080) con due script nella cartella temporanea della sessione: Scopa a 3 con carta
   toccata e prese accese, carta a metà trascinamento, TV nello stesso momento; Inizio, scelta con le frecce, cataloghi.
   Pagina privata «Tavolata: che cosa provare» pubblicata (§0.5 passo 1). Nessun codice cambiato.
+
+- Passo 13 (05/12/2026): **Scala 40 con i gesti pubblicata**. Unione di `redesign/pl-a` nel ramo pubblicato (`700a433`)
+  e correzione delle prove (`57720a9`): il dito tocca la carta in alto, dove si vede, e aspetta che cambi; la scritta
+  sopra la mano della Scala 40 tiene il posto per due righe (`momento(..., { alto: true })`), così la mano non salta.
+  Batteria completa verde prima del push (§0.4). Pagina privata «Tavolo leggibile» con le schermate di oggi e il
+  disegno (§0.5 passo 4). Bundle `redesign-pl-a` cancellato. In corso: Burraco a 360 px (trovata la causa: la prova
+  afferrava la carta al centro, coperto dalla carta seguente nella mano fitta), leghe tra amici (`lavoro/leghe`),
+  testi (`redesign/testi`), movimento (`redesign/movimento`).
+
+- Passo 14 (05/12/2026): **Burraco con i gesti pubblicato** (`81c06c5`), batteria verde prima del push. Bundle
+  `redesign-pl-b` cancellato. Pagina privata «Leghe: quattro scelte» (https://claude.ai/artifact/Mr58dggNWmtgrv2R4JLkqo)
+  con le schermate vere delle leghe tra amici e le decisioni D1-D4. Sul ramo locale `unione/insieme` (worktree
+  `/home/user/wt-insieme`): leghe (`lavoro/leghe`), testi (`redesign/testi`, Burraco allineato al glossario), testi
+  delle leghe senza maschile sottinteso; da unire ancora il movimento (`redesign/movimento`, d8bfaad), poi batteria
+  completa con `hub-leghe` a 360 e 412 e pubblicazione.
