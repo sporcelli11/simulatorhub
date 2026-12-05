@@ -78,10 +78,12 @@ function nota(lega, chi, cosa, dettaglio, now){
 }
 const azzera = (m, now) => Object.assign(m, { punti: 0, partite: 0, vinte: 0, pari: 0, quando: now });
 /** Due membri attivi non hanno lo stesso nome, senza badare alle maiuscole. io è chi lo chiede (il suo nome non conta). */
-function nomeLibero(lega, chi, io){
+function nomeLibero(lega, chi, io, msg = `C’è già qualcuno che si chiama ${chi}: scegli un altro nome.`){
   const x = chi.toLocaleLowerCase('it');
-  if (attivi(lega).some((m) => m !== io && m.nome.toLocaleLowerCase('it') === x)) no('nome-preso', `C’è già qualcuno che si chiama ${chi}: scegli un altro nome.`);
+  if (attivi(lega).some((m) => m !== io && m.nome.toLocaleLowerCase('it') === x)) no('nome-preso', msg);
 }
+/** Al massimo 50 persone attive, per chi entra e per chi viene riammesso. */
+const postoLibero = (lega) => { if (attivi(lega).length >= LEGA_LIMITI.membri) no('piena', `La lega è piena: ci sono già ${LEGA_LIMITI.membri} persone.`); };
 
 /** Ordine della classifica (fissato alla creazione, uguale per tutti): punti, vittorie, meno partite giocate, chi ci
  *  è arrivato prima, nome. */
@@ -130,7 +132,7 @@ export function entra(lega, { keyHash, nome, now = Date.now() }){
   }
   if (!lega.aperta) no('chiusa', 'Le iscrizioni a questa lega sono chiuse.');
   if (lega.stato !== 'in-corso') no('finita', 'Questa lega è finita.');
-  if (attivi(lega).length >= LEGA_LIMITI.membri) no('piena', `La lega è piena: ci sono già ${LEGA_LIMITI.membri} persone.`);
+  postoLibero(lega);
   if (!chi) no('nome', 'Scrivi il tuo nome.');
   nomeLibero(lega, chi, io);
   if (io){ io.via = false; io.nome = chi; nota(lega, io.id, 'rientra', '', now); lega.ultima = now; return io; }
@@ -165,11 +167,14 @@ export function togli(lega, { keyHash, id, now = Date.now() }){
   nota(lega, io.id, 'togli', m.nome, now);
 }
 
-/** Chi organizza riammette chi aveva tolto (rientra con i suoi punti). */
+/** Chi organizza riammette chi aveva tolto (rientra con i suoi punti). Valgono gli stessi limiti di chi entra: al
+ *  massimo 50 persone e nessun nome doppio. */
 export function riammetti(lega, { keyHash, id, now = Date.now() }){
   const io = admin(lega, keyHash);
   const m = lega.membri.find((x) => x.id === id && x.tolto);
   if (!m) no('membro', 'Questa persona non è stata tolta.');
+  postoLibero(lega);
+  nomeLibero(lega, m.nome, m, `Nella lega c’è già qualcuno che si chiama ${m.nome}: non può rientrare con lo stesso nome.`);
   m.tolto = false; m.via = false;
   nota(lega, io.id, 'riammetti', m.nome, now);
 }

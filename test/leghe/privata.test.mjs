@@ -122,6 +122,24 @@ test('arbitro: annulla e ripristina una partita, toglie e riammette, passa il ru
   assert.deepEqual(vista(l, H('b'), T0).storico.map((s) => s.cosa).slice(0, 7), ['esce', 'passa', 'riammetti', 'togli', 'ripristina', 'annulla', 'entra']);
 });
 
+test('arbitro: chi viene riammesso rispetta i limiti di chi entra (50 persone, nessun nome doppio)', () => {
+  const l = lega();
+  togli(l, { keyHash: H('a'), id: 'm2', now: T0 });
+  entra(l, { keyHash: H('d'), nome: 'bruno', now: T0 });
+  errore(() => riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 }), 'nome-preso');
+  assert.equal(vista(l, H('b'), T0).tolto, true, 'resta tolto');
+  esci(l, { keyHash: H('d'), now: T0 });
+  riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 });
+  assert.ok(vista(l, H('b'), T0).io, 'il nome è di nuovo libero: rientra');
+
+  const piena = lega();
+  togli(piena, { keyHash: H('a'), id: 'm3', now: T0 });
+  for (let i = classifica(piena).length; i < LEGA_LIMITI.membri; i++) entra(piena, { keyHash: `k${i}`.padEnd(64, 'x'), nome: `Persona ${i}`, now: T0 });
+  assert.equal(classifica(piena).length, LEGA_LIMITI.membri);
+  errore(() => riammetti(piena, { keyHash: H('a'), id: 'm3', now: T0 }), 'piena');
+  assert.equal(classifica(piena).length, LEGA_LIMITI.membri, 'mai più di 50');
+});
+
 test('edizioni: a fine durata la lega finisce con l’albo d’oro; chi organizza la fa ripartire da zero', () => {
   const l = lega({ durata: 's1' });
   assert.equal(l.fine, mezzanotte(2026, 12, 14), 'creata lunedì sera: finisce domenica a mezzanotte');
