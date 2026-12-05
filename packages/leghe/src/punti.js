@@ -48,12 +48,15 @@ export function esitoDi(rank, ranksLati){
 
 /**
  * Formati di punteggio delle leghe tra amici.
- *   vittorie  3 a chi vince da solo, 1 a testa a chi finisce pari al primo posto, 0 agli altri (consigliato)
- *   posizione l'ultimo prende 1, ogni posto più su uno in più (in due: 2 e 1; in quattro: 4, 3, 2, 1)
+ *   vittorie  3 a chi vince (il lato primo senza pari: da solo o in coppia, 3 a testa), 1 a testa a chi finisce pari
+ *             al primo posto (è un pari, non una vittoria: esitoDi), 0 agli altri (consigliato)
+ *   posizione l'ultima posizione vale 1, ogni posizione più su uno in più (in due: 2 e 1; in quattro: 4, 3, 2, 1);
+ *             chi finisce pari prende i punti della posizione più alta tra quelle che divide (due secondi in quattro:
+ *             4, 3, 3, 1; in Tombola chi non fa tombola è secondo: in cinque 5 e 4 agli altri)
  */
 export const FORMATI = Object.freeze({
-  vittorie: { nome: 'Vittorie', spiega: '3 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde.' },
-  posizione: { nome: 'Posizione', spiega: 'L’ultimo prende 1 punto, ogni posto più su ne prende uno in più.' },
+  vittorie: { nome: 'Vittorie', spiega: '3 punti a chi vince, 1 a testa a chi finisce pari al primo posto, 0 agli altri.' },
+  posizione: { nome: 'Posizione', spiega: 'L’ultima posizione vale 1 punto, ogni posizione più su 1 in più. Chi finisce pari prende i punti della posizione più alta.' },
 });
 
 export function puntiPartita(rank, ranksLati, formato = 'vittorie'){

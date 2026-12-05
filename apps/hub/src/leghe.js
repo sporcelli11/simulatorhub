@@ -41,18 +41,30 @@ function ricorda(l){
 }
 const dimentica = (code) => ricordo.set(INDICE, JSON.stringify(mieLeghe().filter((x) => x.code !== code)));
 
-// stato delle pagine: la lega caricata per codice, un caricamento alla volta
-const cache = new Map();      // codice → { lega } | { errore, status }
+// stato delle pagine: la lega caricata per codice, un caricamento alla volta. visita cresce a ogni cambio di pagina:
+// tornando su una lega già vista se ne mostra subito la copia e la si chiede di nuovo al server (le partite giocate
+// intanto, anche agli altri tavoli, cambiano la classifica).
+const cache = new Map();      // codice → { lega, visita } | { errore, status }
 const inCorso = new Set();
+let visita = 0;
 let ridisegna = () => {};
+const salva = (code, lega) => cache.set(code, { lega, visita });
 function carica(code, { forza = false } = {}){
   if (inCorso.has(code) || (!forza && cache.has(code))) return;
   inCorso.add(code);
+  const v = visita;
   chiama(`/api/leghe/${code}`, { azione: 'vedi' })
-    .then((d) => { cache.set(code, { lega: d.lega }); if (d.lega.io) ricorda(d.lega); else if (d.lega.tolto) dimentica(code); })
-    .catch((e) => { cache.set(code, { errore: e.message, status: e.status }); if (e.status === 404) dimentica(code); })
+    .then((d) => { cache.set(code, { lega: d.lega, visita: v }); if (d.lega.io) ricorda(d.lega); else if (d.lega.tolto) dimentica(code); })
+    .catch((e) => {
+      const prima = cache.get(code);
+      // senza rete, la lega già vista resta (e non si richiede fino alla prossima visita); se non c'è più, l'errore
+      if (prima?.lega && e.status !== 404) prima.visita = v;
+      else cache.set(code, { errore: e.message, status: e.status });
+      if (e.status === 404) dimentica(code);
+    })
     .finally(() => { inCorso.delete(code); ridisegna(); });
 }
+if (typeof addEventListener === 'function') addEventListener('hashchange', () => { visita++; });
 /** Dopo una partita di lega i dati della lega sono cambiati: la prossima visita li ricarica. */
 export const legaCambiata = (code) => cache.delete(code);
 
@@ -68,7 +80,10 @@ const quando = (ts, now = Date.now()) => {
   const g = d.toLocaleDateString('it-IT', ROMA);
   return g === oggi ? `oggi, ${ora}` : g === ieri ? `ieri, ${ora}` : `${d.toLocaleDateString('it-IT', { ...ROMA, day: 'numeric', month: 'short' })}, ${ora}`;
 };
-const persone = (n) => (n === 1 ? '1 persona' : `${n} persone`);
+const quanti = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
+const persone = (n) => quanti(n, 'persona', 'persone');
+/** «Anna», «Anna e Bruno», «Anna, Bruno e Carla» (i nomi già protetti). */
+const nomiInFila = (vs) => { const n = vs.map((v) => esc(v.nome)); return n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}` : n.join(''); };
 /** «Finisce sabato 19 dicembre», «Edizione di dicembre: finisce il 31», «Finita». */
 function scadenza(l){
   if (l.stato !== 'in-corso') return 'Finita';
@@ -97,7 +112,7 @@ function legheHTML(){
     <span class="lega-voce-codice">${x.code}</span></a></li>`;
   return `<div class="pagina leghe">${testa('Leghe', '#/')}
   <main class="contenuto stretto">
-    <p class="intro">Una classifica solo vostra. Ogni partita giocata al tavolo della lega porta punti.</p>
+    <p class="intro">Una classifica solo vostra, con le partite giocate al tavolo della lega.</p>
     ${mie.length ? `<h2 class="leghe-titolo">Le tue leghe</h2><ul class="leghe-elenco">${mie.map(voce).join('')}</ul>` : ''}
     <a class="bt" href="#/leghe/nuova" data-nav>${ICON.piu}<span>Crea una lega</span></a>
     ${moduloCodice('Hai il codice di una lega?')}
@@ -114,7 +129,7 @@ function legheHTML(){
       </ol>
       <ul class="regole-lega">
         <li>Conta la partita con almeno due persone della lega, una contro l’altra. Il computer e gli ospiti possono sedersi, ma non prendono punti.</li>
-        <li>In un giorno contano al massimo ${LEGA_LIMITI.alGiorno} partite a testa.</li>
+        <li>In un giorno danno punti al massimo ${LEGA_LIMITI.alGiorno} partite a testa: le altre valgono 0.</li>
         <li>Chi organizza può annullare una partita o togliere qualcuno. Ogni intervento resta scritto nella lega.</li>
         <li>Mai denaro e mai premi: solo la classifica e l’albo d’oro.</li>
       </ul>
@@ -167,7 +182,7 @@ function anteprimaHTML(l){
     ${chiusa ? `<p class="lega-avviso">${chiusa}</p>` : `<form class="modulo-lega" data-form="lega-entra" data-code="${l.code}" novalidate>
       <label class="campo"><span>Il tuo nome nella lega</span><input name="nome" maxlength="${LEGA_LIMITI.nomeMax}" value="${esc(savedName() || '')}" placeholder="Il tuo nome" autocomplete="nickname" required></label>
       <button class="bt" type="submit">${ICON.entra}<span>Entra nella lega</span></button>
-      <p class="nota">Il nome lo vedono solo le persone della lega.</p>
+      <p class="nota">Il nome si vede in classifica e al tavolo, con i punti a fine partita.</p>
       <p class="errore" role="alert" hidden></p></form>`}
   </main></div>`;
 }
@@ -183,7 +198,7 @@ function classificaHTML(l){
     <p class="nota">${esc(FORMATI[l.formato]?.spiega || '')} A pari punti: più vittorie, poi meno partite giocate.</p></section>`;
 }
 function partiteHTML(l){
-  if (!l.partite.length) return `<p class="nota lega-vuota">Ancora nessuna partita. Tocca «Gioca per la lega» e invita gli altri al tavolo.</p>`;
+  if (!l.partite.length) return `<p class="nota lega-vuota">${l.stato === 'in-corso' ? 'Ancora nessuna partita. Tocca «Gioca per la lega» e invita gli altri al tavolo.' : 'Nessuna partita giocata.'}</p>`;
   const admin = l.io.admin && l.stato === 'in-corso';
   const voce = (p) => `<li class="${p.annullata ? 'annullata' : ''}" data-k="p${p.id}">
     <span class="lp-testa">${cartaGioco(gameInfo(p.gioco))}<b>${esc(nomeGioco(p.gioco))}</b><small>${quando(p.at)}${p.annullata ? ' · annullata' : ''}</small></span>
@@ -194,10 +209,13 @@ function partiteHTML(l){
 function alboHTML(l){
   if (!l.albo.length) return '';
   const voce = (a) => `<li><span class="albo-quando">${a.mese ? new Date(a.dal).toLocaleDateString('it-IT', { ...ROMA, month: 'long', year: 'numeric' }) : `Edizione ${a.edizione}`}</span>
-    <b>${a.vincitori.map((v) => esc(v.nome)).join(' e ')}</b><small>${a.vincitori[0]?.punti ?? 0} punti · ${a.partite} partite</small></li>`;
+    <b>${nomiInFila(a.vincitori)}</b><small>${quanti(a.vincitori[0]?.punti ?? 0, 'punto', 'punti')} · ${quanti(a.partite, 'partita', 'partite')}</small></li>`;
   return `<section class="lega-sezione" aria-labelledby="albo-t"><h2 id="albo-t">${ICON.coppa}<span>Albo d’oro</span></h2><ul class="albo-lega">${l.albo.map(voce).join('')}</ul></section>`;
 }
 function invitoHTML(l){
+  // con le iscrizioni chiuse il codice non fa entrare nessuno (privata.js, entra()): niente invito. Chi organizza può
+  // ancora riammettere chi aveva tolto (riammetti()), quindi il testo parla del codice e non di «nessuno»
+  if (!l.aperta) return `<p class="nota lega-chiusa">Iscrizioni chiuse: con il codice non entra nessuno.</p>`;
   return `<section class="lega-sezione lega-invito" aria-labelledby="inv-t"><h2 id="inv-t">Invita</h2>
     <p class="nota">Chi ha il codice entra con un nome. Niente account.</p>
     <div class="invito-riga"><p class="codice-grande" aria-label="Codice ${[...l.code].join(' ')}">${l.code}</p><div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
@@ -207,8 +225,15 @@ function invitoHTML(l){
 const STORICO = { crea: 'ha creato la lega', entra: 'entra nella lega', rientra: 'rientra nella lega', esce: 'esce dalla lega', togli: 'ha tolto', riammetti: 'ha riammesso',
   passa: 'ha passato l’organizzazione a', apri: 'ha aperto le iscrizioni', chiudi: 'ha chiuso le iscrizioni', annulla: 'ha annullato una partita:',
   ripristina: 'ha rimesso una partita:', riparte: 'ha fatto ripartire la lega:', nome: 'ha cambiato nome: prima era' };
-/** Una riga di «Che cosa è successo nella lega»: quando, chi (col nome di adesso), che cosa, il dettaglio. */
-export const rigaStoricoHTML = (s) => `<li><small>${quando(s.at)}</small> ${esc(s.chi)} ${STORICO[s.cosa] || s.cosa} ${esc(s.dettaglio || '')}</li>`;
+/** Una riga di «Che cosa è successo nella lega»: quando, chi (col nome di adesso), che cosa, il dettaglio. Per annulla e
+ *  ripristina il server scrive «<id del gioco> · nomi»: qui l'id diventa il nome del gioco. Le voci che questa pagina non
+ *  conosce non si mostrano (mai una chiave interna sullo schermo). */
+export function rigaStoricoHTML(s){
+  if (!STORICO[s.cosa]) return '';
+  let det = s.dettaglio || '';
+  if (s.cosa === 'annulla' || s.cosa === 'ripristina') det = det.replace(/^([a-z0-9-]+)(?= · |$)/, (id) => nomeGioco(id));
+  return `<li><small>${quando(s.at)}</small> ${esc(s.chi)} ${STORICO[s.cosa]} ${esc(det)}</li>`;
+}
 function adminHTML(l){
   const altri = l.classifica.filter((r) => !r.io);
   return `<section class="lega-sezione lega-admin" aria-labelledby="adm-t"><h2 id="adm-t">${ICON.corona}<span>Organizzi tu</span></h2>
@@ -223,17 +248,19 @@ function adminHTML(l){
 }
 function legaHTML(l){
   const inCorso = l.stato === 'in-corso';
+  const vinto = l.albo[0]?.vincitori || [];
+  const storico = (l.storico || []).map(rigaStoricoHTML).join('');
   return `<div class="pagina lega">${testa(esc(l.nome), '#/leghe')}
   <main class="contenuto stretto">
     <section class="lega-testa"><p class="lega-sotto">${persone(l.membri)} · ${esc(scadenza(l))}</p>${chipGiochi(l.giochi)}</section>
     ${inCorso ? `<button class="bt" type="button" data-act="lega-gioca" data-code="${l.code}">${ICON.gioca}<span>Gioca per la lega</span></button>`
-      : `<p class="lega-avviso">La lega è finita${l.albo[0] ? `: ha vinto ${l.albo[0].vincitori.map((v) => esc(v.nome)).join(' e ')}` : ''}.</p>`}
+      : `<p class="lega-avviso">La lega è finita${vinto.length ? `: ${vinto.length > 1 ? 'hanno' : 'ha'} vinto ${nomiInFila(vinto)}` : ''}.</p>`}
     ${classificaHTML(l)}
     ${inCorso ? invitoHTML(l) : ''}
     ${partiteHTML(l)}
     ${alboHTML(l)}
     ${l.io.admin ? adminHTML(l) : `<p class="nota">Organizza ${esc(l.admin)}.</p>`}
-    ${l.storico?.length ? `<details class="lega-storico"><summary>Che cosa è successo nella lega</summary><ul>${l.storico.map(rigaStoricoHTML).join('')}</ul></details>` : ''}
+    ${storico ? `<details class="lega-storico"><summary>Che cosa è successo nella lega</summary><ul>${storico}</ul></details>` : ''}
     <button class="btn testo" type="button" data-act="lega-esci">Esci dalla lega</button>
   </main></div>`;
 }
@@ -248,6 +275,7 @@ export function schermoLeghe(r, { rid } = {}){
   const c = cache.get(r.code);
   if (!c){ carica(r.code); return { key: `menu:lega:${r.code}`, html: caricaHTML(r.code) }; }
   if (c.errore) return { key: `menu:lega:${r.code}`, html: erroreHTML(r.code, c) };
+  if (c.visita !== visita) carica(r.code, { forza: true });   // visita nuova: intanto la copia di prima
   return { key: `${c.lega.io ? 'menu' : 'fermo'}:lega:${r.code}:${c.lega.io ? 'dentro' : 'fuori'}`, html: c.lega.io ? legaHTML(c.lega) : anteprimaHTML(c.lega) };
 }
 
@@ -256,7 +284,7 @@ async function agisci(code, body, { ok } = {}){
   try {
     const d = await chiama(`/api/leghe/${code}`, body);
     if (d.eliminata){ cache.delete(code); dimentica(code); return d; }
-    cache.set(code, { lega: d.lega });
+    salva(code, d.lega);
     if (d.lega.io) ricorda(d.lega); else dimentica(code);
     ok?.(d);
     ridisegna();
@@ -284,7 +312,7 @@ export function azioneLeghe(act, el, c){
     case 'lega-annulla': agisci(code, { azione: 'annulla', partita: el.dataset.id }); return true;
     case 'lega-riammetti': agisci(code, { azione: 'riammetti', id: el.dataset.id }); return true;
     case 'lega-togli':
-      chiediConferma({ titolo: `Togli ${el.dataset.nome}?`, testo: 'Esce dalla classifica e da solo non può rientrare. Puoi farlo rientrare quando vuoi.', si: 'Togli', no: 'Annulla',
+      chiediConferma({ titolo: `Togli ${el.dataset.nome}?`, testo: 'Esce dalla classifica e da solo non può rientrare. Puoi riammetterlo tu, se c’è posto e il suo nome è ancora libero.', si: 'Togli', no: 'Annulla',
         onSi: () => agisci(code, { azione: 'togli', id: el.dataset.id }) });
       return true;
     case 'lega-passa':
@@ -293,7 +321,7 @@ export function azioneLeghe(act, el, c){
       return true;
     case 'lega-riparti': agisci(code, { azione: 'riparti' }); return true;
     case 'lega-esci':
-      chiediConferma({ titolo: 'Esci dalla lega?', testo: 'Sparisci dalla classifica. Se rientri con il codice ritrovi i tuoi punti.', si: 'Esci', no: 'Resta',
+      chiediConferma({ titolo: 'Esci dalla lega?', testo: testoEsci(cache.get(code)?.lega), si: 'Esci', no: 'Resta',
         onSi: () => agisci(code, { azione: 'esci' }).then((d) => { if (d) { dimentica(code); c.go('#/leghe'); } }) });
       return true;
     case 'lega-elimina':
@@ -303,11 +331,27 @@ export function azioneLeghe(act, el, c){
     case 'lega-tavolo': apriFoglioLega(c); return true;
     case 'lega-scegli': {
       document.getElementById('foglio-lega')?.close();
-      c.conn?.send({ t: 'lega', code: el.dataset.code || null });
+      const scelta = el.dataset.code || null;
+      // la lega già in uso resta com'è: niente richiesta (il capotavola nuovo può non essere nella lega)
+      if (scelta !== (c.shown?.table?.lega?.code || null)) c.conn?.send({ t: 'lega', code: scelta });
       return true;
     }
   }
   return false;
+}
+
+/**
+ * Le conseguenze di «Esci dalla lega», come le applica entra() in privata.js: chi è uscito rientra con il codice solo
+ * se la lega è in corso e le iscrizioni sono aperte, e ritrova i punti della classifica in corso (nella lega sempre
+ * aperta la classifica riparte da zero ogni mese).
+ */
+export function testoEsci(l){
+  const via = 'Sparisci dalla classifica.';
+  if (!l) return via;
+  if (l.stato !== 'in-corso') return `${via} La lega è finita: con il codice rientri solo se riparte.`;
+  if (!l.aperta) return `${via} Le iscrizioni sono chiuse: con il codice rientri solo se riaprono.`;
+  if (l.durata === 'sempre') return `${via} Con il codice rientri finché le iscrizioni sono aperte: i tuoi punti li ritrovi fino a fine mese.`;
+  return `${via} Con il codice rientri, con i tuoi punti, finché la lega è in corso e le iscrizioni sono aperte.`;
 }
 
 async function condividiLega(code){
@@ -338,7 +382,7 @@ export function moduloLeghe(f, err, c){
     const bt = f.querySelector('button[type="submit"]'); bt?.classList.add('carica');
     saveName(nome);
     chiama('/api/leghe', { nome, nomeLega, giochi, durata, formato })
-      .then((d) => { cache.set(d.code, { lega: d.lega }); ricorda(d.lega); c.go(`#/lega/${d.code}`); })
+      .then((d) => { salva(d.code, d.lega); ricorda(d.lega); c.go(`#/lega/${d.code}`); })
       .catch((e) => { bt?.classList.remove('carica'); err(e.message); });
     return true;
   }
@@ -348,7 +392,7 @@ export function moduloLeghe(f, err, c){
     saveName(nome);
     const bt = f.querySelector('button[type="submit"]'); bt?.classList.add('carica');
     chiama(`/api/leghe/${f.dataset.code}`, { azione: 'entra', nome })
-      .then((d) => { cache.set(f.dataset.code, { lega: d.lega }); ricorda(d.lega); ridisegna(); })
+      .then((d) => { salva(f.dataset.code, d.lega); ricorda(d.lega); ridisegna(); })
       .catch((e) => { bt?.classList.remove('carica'); err(e.message); });
     return true;
   }
@@ -374,19 +418,26 @@ if (typeof document !== 'undefined'){
 }
 
 // ---------- al tavolo ----------
-/** Il foglio «Lega» del capotavola: le sue leghe (in corso), oppure nessuna. */
-function apriFoglioLega(c){
-  const st = c.shown;
-  let d = document.getElementById('foglio-lega');
-  if (!d){ d = document.createElement('dialog'); d.id = 'foglio-lega'; d.className = 'dialogo foglio foglio-lega'; d.setAttribute('aria-labelledby', 'foglio-lega-titolo'); document.body.append(d); }
+/**
+ * Il foglio «Lega» del capotavola: le sue leghe in corso e «Nessuna lega». La lega in uso al tavolo c'è sempre, anche se
+ * questo dispositivo non la ricorda: chi diventa capotavola quando l'altro si scollega (presence() nel server) la vede
+ * e la può togliere.
+ */
+export function foglioLegaHTML(st){
+  const inUso = st?.table?.lega || null, ora = inUso?.code || null;
   const mie = mieLeghe().filter((x) => x.stato !== 'finita');
-  const ora = st?.table.lega?.code || null;
-  d.innerHTML = `<form method="dialog" class="foglio-chiudi"><button class="btn icona" aria-label="Chiudi">${ICON.chiudi}</button></form>
+  const voci = inUso && !mie.some((x) => x.code === ora) ? [{ code: inUso.code, nome: inUso.nome }, ...mie] : mie;
+  return `<form method="dialog" class="foglio-chiudi"><button class="btn icona" aria-label="Chiudi">${ICON.chiudi}</button></form>
     <h2 id="foglio-lega-titolo">Per quale lega giocate?</h2>
-    ${mie.length ? `<div class="voci">${mie.map((x) => `<button type="button" class="voce${x.code === ora ? ' attiva' : ''}" data-act="lega-scegli" data-code="${x.code}" aria-pressed="${x.code === ora}">${ICON.coppa}<span>${esc(x.nome)}</span></button>`).join('')}
+    ${voci.length ? `<div class="voci">${voci.map((x) => `<button type="button" class="voce${x.code === ora ? ' attiva' : ''}" data-act="lega-scegli" data-code="${x.code}" aria-pressed="${x.code === ora}">${ICON.coppa}<span>${esc(x.nome)}</span></button>`).join('')}
       <button type="button" class="voce" data-act="lega-scegli" data-code="" aria-pressed="${!ora}">${ICON.chiudi}<span>Nessuna lega</span></button></div>`
       : `<p>Non sei in nessuna lega. Creane una dalla pagina d’inizio: tocca la coppa in alto.</p>`}
     <p class="nota">Conta la partita con almeno due persone della lega, una contro l’altra.</p>`;
+}
+function apriFoglioLega(c){
+  let d = document.getElementById('foglio-lega');
+  if (!d){ d = document.createElement('dialog'); d.id = 'foglio-lega'; d.className = 'dialogo foglio foglio-lega'; d.setAttribute('aria-labelledby', 'foglio-lega-titolo'); document.body.append(d); }
+  d.innerHTML = foglioLegaHTML(c.shown);
   if (!d.open){ try { d.showModal(); } catch { d.setAttribute('open', ''); } }
 }
 export const chiudiFoglioLega = () => { const d = document.getElementById('foglio-lega'); if (d?.open) d.close(); };
@@ -395,6 +446,8 @@ export const chiudiFoglioLega = () => { const d = document.getElementById('fogli
 export function rigaLegaHTML(st){
   const l = st?.table?.lega;
   if (!l) return '';
+  // senza gioco scelto non si sa ancora se conta: si dice solo per quale lega si gioca
+  if (!st.table.game) return `<p class="riga-lega">${ICON.coppa}<span>Si gioca per la lega <b>${esc(l.nome)}</b></span></p>`;
   const g = gameInfo(st.table.game);
   return `<p class="riga-lega${l.conta ? '' : ' non-conta'}">${ICON.coppa}<span>${l.conta ? `Partita della lega <b>${esc(l.nome)}</b>` : `${g ? esc(g.name) : 'Questo gioco'} non conta per <b>${esc(l.nome)}</b>`}</span></p>`;
 }
@@ -411,7 +464,8 @@ export function esitoLegaHTML(st, { tv = false } = {}){
     const perche = e.perche === 'pochi' ? 'servono due persone della lega, una contro l’altra' : e.perche === 'finita' ? 'la lega è finita' : '';
     return perche ? `<p class="esito-lega non-conta">${ICON.coppa}<span>Non conta per <b>${nome}</b>: ${perche}.</span></p>` : '';
   }
-  const righe = e.righe.map((r) => `<span class="${r.id && r.id === st.me?.id ? 'io' : ''}">${esc(r.nome)} <b>${puntiTesto(r.punti)}</b></span>`).join('');
+  // oltre il limite del giorno la partita vale 0: lo si dice, come nella pagina della lega
+  const righe = e.righe.map((r) => `<span class="${r.id && r.id === st.me?.id ? 'io' : ''}">${esc(r.nome)} <b>${puntiTesto(r.punti)}</b>${r.oltre ? ' <small>(oltre il limite del giorno)</small>' : ''}</span>`).join('');
   return `<div class="esito-lega">${ICON.coppa}<div class="esito-lega-testo"><span class="esito-lega-nome">Lega <b>${nome}</b></span><span class="esito-lega-righe">${righe}</span></div>
     ${tv ? '' : `<a class="btn testo" href="#/lega/${e.code}" data-nav>Classifica</a>`}</div>`;
 }

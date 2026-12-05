@@ -84,8 +84,12 @@
 .cl-punti { grid-area: punti; font: 400 var(--fs-5)/1 var(--font-numeri); color: var(--testo); }
 .classifica-lega li.io .cl-punti { color: var(--attenzione-testo); }
 
-.lega-invito .invito-riga { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
-.codice-grande { margin: 0; font: 400 var(--fs-7)/1 var(--font-titoli); letter-spacing: .1em; color: var(--attenzione-testo); }
+/* il codice lo scrivono gli altri: resta grande e intero. Se accanto non c'è posto per il QR (WWWWWW a 44 px è largo
+   più di 270 px), il QR va sotto; sugli schermi più stretti di 360 px il codice si rimpicciolisce con la larghezza e,
+   come ultima difesa, va a capo invece di uscire di lato. */
+.lega-invito .invito-riga { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
+.codice-grande { min-width: 0; max-width: 100%; margin: 0; font: 400 var(--fs-7)/1 var(--font-titoli); font-size: min(var(--fs-7), 12.5vw); letter-spacing: .1em;
+  overflow-wrap: anywhere; color: var(--attenzione-testo); }
 .qr-lega { flex: none; width: 6.5rem; height: 6.5rem; padding: .375rem; border-radius: .5rem; background: var(--bianco); }
 .qr-lega svg { display: block; width: 100%; height: 100%; }
 
@@ -132,6 +136,7 @@
 .esito-lega-righe { display: flex; flex-wrap: wrap; gap: 0 .875rem; }
 .esito-lega-righe b { font: 400 var(--fs-3)/1.2 var(--font-numeri); color: var(--attenzione-testo); }
 .esito-lega-righe .io { text-decoration: underline; text-decoration-color: var(--oro-400); text-underline-offset: .25em; }
+.esito-lega-righe small { font-weight: var(--peso-testo); color: var(--testo-2); }
 .esito-lega .btn.testo { flex: none; min-height: 2.75rem; }
 .tv .esito-lega { margin: 0 0 var(--spazio-2); font-size: var(--fs-3); }
 
