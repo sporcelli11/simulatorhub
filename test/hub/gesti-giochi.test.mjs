@@ -22,6 +22,7 @@ import mercante from '../../games/mercante-in-rete/ui.js';
 import { PRICES } from '../../games/mercante-in-rete/rules.js';
 import scala40 from '../../games/scala-40/ui.js';
 import { chooseMove as botScala40 } from '../../games/scala-40/bot.js';
+import burraco from '../../games/burraco/ui.js';
 
 const SEME = '0123456789abcdef0123456789abcdef';
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
@@ -321,7 +322,7 @@ function partitaG3(id, ui, { seats, options = {}, seme = 1, gesto, piano, vietat
 }
 
 test('i giochi di G3 hanno i gesti (bersagli e lascia)', () => {
-  for (const ui of [setteEMezzo, cucu, mercante, scala40]) assert.ok(conGesti(ui));
+  for (const ui of [setteEMezzo, cucu, mercante, scala40, burraco]) assert.ok(conGesti(ui));
 });
 
 test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato; niente pulsante «Carta»', () => {
@@ -479,4 +480,41 @@ test('scala 40: le carte sul «+», su un gioco, sul jolly o sul pozzo; il mazzo
   // ogni tipo di mossa è passato almeno una volta (con il seme fisso: 2 + 4 + 6 giocatori)
   for (const [k, n] of Object.entries(conti)) assert.ok(n > 0, `${k}: mai (${JSON.stringify(conti)})`);
   assert.ok(Date.now() - t0 < 60000, `troppo lenta: ${Date.now() - t0} ms`);
+});
+
+test('burraco: tallone e scarti sulla mano; le carte alzate sul «+», su un gioco o (una) sugli scarti; niente pulsanti', () => {
+  // le carte si alzano con un tocco ciascuna; trascinandone una alzata partono tutte (a ventaglio)
+  const piano = (a) => {
+    if (a.type === 'pesca') return { trascina: [{ trascina: 'mazzo', su: 'mano' }], tocca: [{ act: 'pesca' }] };
+    if (a.type === 'raccogli') return { trascina: [{ trascina: 'pozzo', su: 'mano' }], tocca: [{ act: 'raccogli' }] };
+    if (a.type === 'scarta') return { trascina: [{ trascina: a.card, su: 'pozzo' }], tocca: [{ carta: a.card }, { drop: 'pozzo' }] };
+    const su = a.type === 'cala' ? 'nuovo' : `m:${a.meld}`, alza = a.cards.map((c) => ({ carta: c }));
+    return { trascina: [...alza, { trascina: a.cards[a.cards.length - 1], su }], tocca: [...alza, { drop: su }] };
+  };
+  // calate e attacchi possono essere centinaia: se ne provano i primi quattro di ogni stato (gli altri sono gli stessi gesti)
+  const gesto = (a, st) => a.type !== 'avanti' && (!a.cards || st.legal.filter((x) => x.cards).indexOf(a) < 4);
+  const vietati = [/data-play="(cala|scarta|m:\d+)"/, />(Pesca|Prendi gli scarti|Cala|Scarta|Attacca)</, /Togli la scelta/];
+  const t0 = Date.now();
+  for (const seats of [2, 4]){
+    const r = partitaG3('burraco', burraco, { seats, options: { punti: 0 }, seme: seats, gesto, piano, vietati });
+    assert.ok(r.stati > 20 && r.trascinate === r.mosse, JSON.stringify(r));
+  }
+  assert.ok(Date.now() - t0 < 90000, `troppo lenta: ${Date.now() - t0} ms`);
+  // fra due gemelle il tavolo vuole quella di canonMove: lascia() dice quali carte lasciano davvero la mano (carte)
+  const m = createMatch(GAMES.burraco.rules, { seats: 2, options: { punti: 0 }, seed: SEME });
+  const members = [0, 1].map((seat) => ({ seat, name: NOMI[seat] }));
+  const stOf = (seat) => ({ table: { phase: 'partita', members }, me: { seat }, view: m.view(seat), legal: m.legal(seat), status: m.status() });
+  const io = m.legal(0).length ? 0 : 1;
+  assert.deepEqual(burraco.bersagli(stOf(io), ['mazzo']), ['mano']);
+  assert.deepEqual(burraco.bersagli(stOf(1 - io), ['mazzo']), [], 'fuori turno non si accende');
+  assert.match(burraco.hand(stOf(io), null), /data-drop="mano"/);
+  assert.ok(!burraco.hand(stOf(1 - io), null).includes('data-drop'), 'fuori turno la mano non è un punto d\'arrivo');
+  m.act(io, { type: 'pesca' });
+  const st = stOf(io), sc = st.legal.find((a) => a.type === 'scarta');
+  const r = burraco.lascia(st, [sc.card], 'pozzo', null);
+  assert.deepEqual(r.action, sc);
+  assert.deepEqual(r.carte, [sc.card]);
+  assert.match(burraco.table(st), /data-drop="pozzo"/);
+  assert.match(burraco.table(st), /data-drop="nuovo"/);
+  assert.ok(!burraco.table(st).includes('data-trascina'), 'dopo aver pescato tallone e scarti non si prendono');
 });

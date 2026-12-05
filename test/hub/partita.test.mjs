@@ -10,6 +10,7 @@ const { tvScreen } = await import('../../apps/hub/src/tv.js');
 const UI = {};
 for (const id of Object.keys(GAMES)) UI[id] = (await import(`../../games/${id}/ui.js`)).default;
 const UI_ESC = await import('../../apps/hub/src/cards.js');
+const { vincoloBreve } = await import('../../games/burraco/ui.js');
 
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 const SEATS = { briscola: 2, scopa: 2, scopone: 4, rubamazzo: 2, tressette: 2, 'sette-e-mezzo': 3, cucu: 3, 'mercante-in-rete': 3, 'scala-40': 2, burraco: 4, tombola: 2 };
@@ -136,7 +137,10 @@ for (const id of ['tressette', 'scala-40', 'burraco']){
         const h = UI[id].hand(st, null);
         // Tressette: «Prima accusa, poi gioca» viene prima (le accuse si fanno giocando la prima carta)
         if (id === 'tressette' && st.legal.some((a) => a.type === 'accusa')) continue;
-        assert.ok(h.includes(esc(v)), `${seat}: «${v}» nel momento`);
+        // Burraco: la frase in cinque parole al più (sul telefono in partita le parole sono dodici in tutto, 09 §2.5)
+        const frase = id === 'burraco' ? vincoloBreve(v) : v;
+        if (id === 'burraco') assert.ok(frase.split(/\s+/).length <= 5, `«${frase}»: al più cinque parole`);
+        assert.ok(h.includes(esc(frase)), `${seat}: «${frase}» nel momento`);
         visti++;
         if (id === 'scala-40' && st.view.phase === 'pesca' && !st.legal.some((a) => a.da === 'pozzo')){
           // lo scarto fermo: la frase è nell'etichetta di «Prendi»; il tocco la fa dire al momento, un altro la toglie
