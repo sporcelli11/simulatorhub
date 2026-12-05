@@ -3,8 +3,14 @@
 // (scena che non copre le carte, tocco che la chiude) sono nelle prove e2e.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIVELLI, livelloDi, chiaveScena, scena, scegliScena, scegliPosto, scegliForma, formeDi, tempi } from '../../apps/hub/src/scena.js';
+import { LIVELLI, livelloDi, chiaveScena, scena, scegliScena, scegliPosto, scegliForma, formeDi, tempi, spazioScene, dopoDisegno, azzeraScene } from '../../apps/hub/src/scena.js';
 import { evento } from '../../apps/hub/src/frasi.js';
+import { GAMES } from '../../games/index.js';
+import { createMatch, resolveOptions } from '../../packages/engine/src/match.js';
+import scopaUI from '../../games/scopa/ui.js';
+import tressetteUI from '../../games/tressette/ui.js';
+
+const UI = { scopa: scopaUI, tressette: tressetteUI };
 
 test('livelli: 1 segno, 2 etichetta, 3 scena, 4 fine; numeri e nomi; il resto vale 2', () => {
   assert.deepEqual(LIVELLI, { segno: 1, etichetta: 2, scena: 3, fine: 4 });
@@ -153,4 +159,115 @@ test('forma: una targa più larga del tavolo (titolo lungo, telefono stretto) la
   const p = scegliForma({ area, forme });
   assert.equal(p.i, 1, JSON.stringify(p));
   assert.equal(p.coperto, 0);
+});
+
+// ---------- lo spazio delle chiavi: una partita nuova, scene nuove ----------
+// Un browser finto, quanto basta a dopoDisegno e mostraScena (la scena si apre in uno strato che nessuno guarda): così
+// si prova il percorso vero, dai segni nell'HTML del gioco alla scena mostrata o no.
+function browserFinto(){
+  const el = () => ({ style: {}, className: '', innerHTML: '', isConnected: true, append(){}, setAttribute(){}, remove(){}, querySelector: () => null,
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 200, bottom: 60, width: 200, height: 60 }) });
+  Object.assign(globalThis, { document: { createElement: el, body: el(), documentElement: {}, addEventListener(){} }, innerWidth: 400, innerHeight: 800,
+    getComputedStyle: () => ({ getPropertyValue: () => '' }) });
+}
+function viaBrowser(){ azzeraScene(); for (const k of ['document', 'innerWidth', 'innerHeight', 'getComputedStyle']) delete globalThis[k]; }
+/** I segni di scena nell'HTML di un gioco, come elementi finti (data-k e dataset). */
+const segniDi = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)].map(([, a]) => {
+  const at = Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
+  return { getAttribute: (n) => (n === 'data-k' ? at.k : null), dataset: { ...at }, parentElement: null };
+});
+/** Una scheda del browser come main.js: lo spazio si conta a ogni stato mostrato (step), poi il disegno; la schermata è
+ *  nuova quando si passa dal salotto al gioco. → (stato, ui) → la scena mostrata («titolo chiave»), o null */
+function scheda(){
+  const conta = spazioScene();
+  let prima = null;
+  return (st, ui) => {
+    const spazio = conta(st);
+    const html = st.view ? ui.table(st) : '';
+    const nuova = !prima || !prima.view !== !st.view;
+    prima = st;
+    const sc = dopoDisegno({ querySelectorAll: (sel) => (sel === '.scena-segno' ? segniDi(html) : []), querySelector: () => null }, { spazio, nuova });
+    return sc ? `${sc.titolo} ${sc.chiave}` : null;
+  };
+}
+const gente = (n) => Array.from({ length: n }, (_, i) => ({ id: `g${i}`, name: ['Ada', 'Bruno', 'Carla', 'Dario'][i], seat: i }));
+const tavolo = (game, phase, played, n) => ({ code: 'ABCDE', game, phase, played, members: gente(n) });
+
+test('spazio delle scene: cambia a ogni partita che comincia, anche dopo «Interrompi» o un cambio di regole', () => {
+  const sp = spazioScene();
+  const st = (phase, played = 0, game = 'scopa', code = 'ABCDE') => ({ table: { code, game, phase, played } });
+  const a = sp(st('partita'));
+  assert.equal(sp(st('partita')), a, 'un altro stato della stessa partita: stesso spazio');
+  assert.equal(sp(st('salotto')), a, '«Interrompi»: si torna al salotto, played non cambia');
+  const b = sp(st('partita'));
+  assert.notEqual(b, a, 'la partita dopo «Interrompi» ha un altro spazio');
+  sp(st('salotto')); const c = sp(st('partita'));   // regole cambiate: il messaggio «gioco» passa dal salotto
+  assert.notEqual(c, b);
+  assert.equal(sp(st('partita', 1)), c, 'il fotogramma dell\'ultima presa (fase partita imposta, played già cresciuto): la stessa partita');
+  assert.equal(sp(st('fine', 1)), c, 'la fine resta nello spazio della partita appena finita');
+  const d = sp(st('partita', 1));
+  assert.notEqual(d, c, '«Ancora»');
+  assert.match(sp(st('partita', 1, 'briscola')), /^briscola:/, 'il gioco nello spazio');
+  assert.notEqual(sp(st('partita', 0, 'scopa', 'FGHJK')), d, 'un altro tavolo già in partita: una partita nuova');
+  assert.equal(sp(null), '', 'senza stato nessuno spazio');
+});
+
+test('spazio delle scene: dopo «Interrompi» la stessa Scopa! della partita nuova si vede di nuovo', () => {
+  const ui = UI.scopa;
+  const g = GAMES.scopa;
+  browserFinto();
+  try {
+    const vedi = scheda();
+    // la stessa partita due volte (stesso seme, stesse mosse): le chiavi delle scene sono le stesse. Si gioca fino alla
+    // prima Scopa! (mosse: quante), poi «Interrompi», poi da capo le stesse mosse
+    const gioca = (mosse = Infinity) => {
+      const m = createMatch(g.rules, { seats: 2, seed: '5c09a5c09a5c09a5c09a5c09a5c09a5c', options: resolveOptions(g.rules, {}) });
+      const st = () => ({ table: tavolo('scopa', 'partita', 0, 2), me: { id: 'g0', seat: 0 }, view: m.view(0), legal: m.legal(0), status: m.status() });
+      const viste = [];
+      vedi(st(), ui);
+      let k = 0;
+      for (; k < mosse && !m.status().over && !viste.some((x) => x?.startsWith('Scopa!')); k++){
+        const prima = st(), t = m.status().turn;
+        if (t == null) m.act(0, { type: 'avanti' }); else { const l = m.legal(t); m.act(t, l.find((a) => a.take?.length) || l[0]); }
+        for (const f of ui.frames(prima, st())) viste.push(vedi(f.state, ui));
+      }
+      return { mosse: k, viste: viste.filter(Boolean) };
+    };
+    const prima = gioca();
+    assert.ok(prima.viste.some((x) => x.startsWith('Scopa!')), `nella prima partita si vede la Scopa!: ${prima.viste}`);
+    vedi({ table: tavolo('scopa', 'salotto', 0, 2), me: { id: 'g0', seat: null } }, ui);   // «Interrompi»: played resta 0
+    assert.deepEqual(gioca(prima.mosse).viste, prima.viste, 'la partita dopo «Interrompi» mostra le stesse scene, con le stesse chiavi');
+  } finally { viaBrowser(); }
+});
+
+test('spazio delle scene: il fotogramma dell\'ultima presa del Tressette non ripete le accuse della smazzata decisiva', () => {
+  const ui = UI.tressette;
+  const g = GAMES.tressette;
+  browserFinto();
+  try {
+    const vedi = scheda();
+    let provate = 0;
+    for (let k = 1; k < 60 && provate < 3; k++){
+      const m = createMatch(g.rules, { seats: 2, seed: k.toString(16).padStart(32, '0'), options: resolveOptions(g.rules, { punti: 21 }) });
+      const st = () => ({ table: tavolo('tressette', m.status().over ? 'fine' : 'partita', m.status().over ? 1 : 0, 2), me: { id: 'g0', seat: 0 }, view: m.view(0), legal: m.legal(0), status: m.status() });
+      // la partita intera, stato per stato e fotogramma per fotogramma, come la vede il telefono
+      vedi({ table: tavolo('tressette', 'salotto', 0, 2), me: { id: 'g0', seat: null } }, ui);
+      vedi(st(), ui);
+      let ultimi = [];
+      while (!m.status().over){
+        const prima = st(), t = m.status().turn;
+        if (t == null) m.act(0, { type: 'avanti' }); else { const l = m.legal(t); m.act(t, l.find((a) => a.type === 'accusa') || l[0]); }
+        const fr = ui.frames(prima, st());
+        ultimi = fr.map((f) => ({ f, titolo: vedi(f.state, ui) }));
+      }
+      // l'ultima presa: il fotogramma (fase 'partita' imposta su uno stato già finito) e la fine
+      const [presa] = ultimi;
+      if (ultimi.length < 2 || !segniDi(ui.table(presa.f.state)).length) continue;
+      provate++;
+      assert.equal(presa.f.state.table.phase, 'partita');
+      assert.equal(presa.f.state.table.played, 1, 'played è già cresciuto');
+      assert.deepEqual(ultimi.map((x) => x.titolo), [null, null], `seme ${k}: le accuse già annunciate non ripartono`);
+    }
+    assert.ok(provate > 0, 'almeno una partita con accuse nella smazzata decisiva');
+  } finally { viaBrowser(); }
 });

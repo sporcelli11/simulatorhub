@@ -43,6 +43,26 @@ export function scena({ livello = 2, titolo = '', sotto = '', carte = [], icona:
   return `<i class="scena-segno${classe ? ` ${classe}` : ''}" hidden aria-hidden="true" ${attr.filter(Boolean).join(' ')}></i>`;
 }
 
+/**
+ * Lo spazio delle chiavi delle scene (dopoDisegno): le chiavi dei giochi ripartono a ogni partita, quindi lo spazio
+ * cambia ogni volta che in questa scheda comincia una partita nuova, cioè quando la fase diventa 'partita' da un'altra
+ * fase («Via», «Ancora», e dopo «Interrompi» o un cambio di regole, che passano dal salotto) o cambia il gioco.
+ * Non si usa table.played: con «Interrompi» non cambia, e nel fotogramma dell'ultima presa (fase 'partita' su uno stato
+ * già finito, ui.frames) è già cresciuto. Lo spazio della fine resta quello della partita appena finita.
+ * → una funzione (stato mostrato) → 'gioco:n'; con un altro tavolo (o senza stato) si ricomincia a contare le fasi.
+ */
+export function spazioScene(){
+  let n = 0, fase = null, gioco = null, tavolo = null;
+  return (st) => {
+    const t = st?.table;
+    if (!t || t.code !== tavolo){ fase = null; gioco = null; tavolo = t?.code ?? null; }
+    if (!t) return '';
+    if (t.phase === 'partita' && (fase !== 'partita' || t.game !== gioco)) n++;
+    fase = t.phase; gioco = t.game;
+    return `${t.game}:${n}`;
+  };
+}
+
 /** Fra gli eventi nuovi di un disegno, quello da mostrare: il livello più alto (a pari livello il primo). I segni di
  *  livello 1 non hanno scena; il 4 è il pannello della fine e qui vale 3. ridotta: al telefono con la TV, al più 2. */
 export function scegliScena(eventi, { ridotta = false } = {}){
@@ -262,7 +282,7 @@ export function mostraScena(sc, radice){
 /**
  * Dopo ogni disegno (main.js): i segni con una chiave nuova diventano una scena (la più importante). nuova: la schermata
  * è appena stata creata, i segni presenti si segnano come visti e basta; ridotta: al telefono con la TV, al più livello 2;
- * spazio: la partita (gioco e numero), perché le chiavi dei giochi ripartono a ogni partita («Ancora»).
+ * spazio: la partita (spazioScene: gioco e numero), perché le chiavi dei giochi ripartono a ogni partita.
  * → la scena mostrata, o null
  */
 export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '' } = {}){

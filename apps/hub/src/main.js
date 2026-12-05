@@ -32,7 +32,7 @@ import burracoUI from '../../../games/burraco/ui.js';
 import '../../../games/burraco/style.css';
 import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play, durata } from './motion.js';
-import { dopoDisegno as scene, azzeraScene } from './scena.js';
+import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
 import { connectTable, createTableOnline, savedName, saveName } from './net.js';
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
@@ -121,8 +121,12 @@ function paint(key, html, moving = false){
   // scene degli eventi (13 §5): su una schermata nuova gli eventi già successi si segnano come visti, senza scena
   scene(app, { nuova: true, spazio: partitaDi(shown) });
 }
-/** Quale partita del tavolo è (le chiavi delle scene ripartono a ogni partita): il gioco e quante ne sono finite prima. */
-const partitaDi = (st) => (st?.table ? `${st.table.game}:${st.table.phase === 'fine' ? st.table.played - 1 : st.table.played}` : '');
+/** Quale partita del tavolo è (le chiavi delle scene ripartono a ogni partita): il gioco e quante partite sono
+ *  cominciate in questa scheda (scena.js, spazioScene; anche dopo «Interrompi» o un cambio di regole). Si conta a ogni
+ *  stato mostrato, fotogrammi compresi (step): partitaDi(shown) dice lo spazio dell'ultimo. */
+const contaPartite = spazioScene();
+let spazio = '';
+const partitaDi = (st) => (st ? spazio : '');
 /** Al telefono, quando la partita è anche sulla TV (trasmessa o collegata in modo TV), le scene si fermano al livello 2. */
 const ridotta = () => { const r = route(); return r.page === 'telefono' && !!r.code && (onAir(r.code) || (modoTavolo(r.code, shown) === 'tv' && shown?.table?.tv > 0)); };
 function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); aggiornaMenuTavolo(ctxTavolo()); aggiornaFogli(ctxTavolo()); }
@@ -167,6 +171,7 @@ function step(){
   if (gesti.occupato()) return;   // a metà trascinamento la mano non cambia: gli stati aspettano in coda (10 §2)
   const f = queue.shift(); if (!f) return;
   shown = f.state;
+  spazio = contaPartite(shown);
   // la scelta sopravvive all'aggiornamento solo se ha ancora senso; i giochi che scelgono più carte decidono da sé (keep)
   const kept = UI[shown.table.game]?.keep;
   if (kept) sel = kept(shown, sel);
