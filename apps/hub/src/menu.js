@@ -281,7 +281,7 @@ function menuCome(){
     <h2>Domande</h2><dl class="parole">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
     <h2>Altro</h2><p class="altri-link"><a class="link" href="#/mazzo" data-nav>${ICON.carte}Il tuo mazzo</a><a class="link" href="#/giochi" data-nav>${ICON.regole}Tutti i giochi e le regole</a></p>
     <div class="barra-scelte"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Inizia a giocare</span></a><button class="btn secondario" type="button" data-act="rivedi-aiuti">Rivedi i suggerimenti</button></div>
-    <p class="nota" data-k="aiuti-ok" hidden>Fatto: i suggerimenti torneranno.</p>
+    <p class="nota" data-k="aiuti-ok" hidden>Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.</p>
   </main></div>`;
 }
 

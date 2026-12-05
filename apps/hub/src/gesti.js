@@ -542,6 +542,7 @@ export function installaGesti(ctx){
       for (const k of [...nascoste]) mostra(k);
       for (const s of document.querySelectorAll('.gesti-volo')) s.remove();
       togliAiuto();
+      aiutoFatto = false;   // alla pagina dopo si rilegge il ricordo: «Rivedi i suggerimenti» lo può aver tolto
     },
   };
 }

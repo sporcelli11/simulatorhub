@@ -54,6 +54,9 @@ try {
   step('Inizio: «Come giocate?» con la mano dei tre modi e «Hai un codice?» (08 S4-S5, 09 §4)');
   await anna.goto(srv.url); await anna.waitForSelector('.inizio');
   await shot(anna, '01-inizio');
+  // il controllo dei browser troppo vecchi (index.html, backlog 32): Chromium passa e la pagina non è segnata
+  assert.deepEqual(await anna.evaluate(() => browserMancano(window)), [], 'Chromium passa il controllo dei browser vecchi');
+  assert.equal(await anna.getAttribute('html', 'data-vecchio'), null);
   assert.equal(await anna.locator('#come-giocate').count(), 1);
   for (const m of ['tv', 'telefoni', 'computer']) assert.equal(await anna.locator(`.inizio [data-modo="${m}"]`).count(), 1, `modo ${m}`);
   assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
@@ -221,6 +224,35 @@ try {
     await solo.waitForTimeout(250);
   }
   await solo.waitForSelector('.tel-fine', { timeout: 20000 }); await shot(solo, '13-solo-fine');
+
+  step('«Rivedi i suggerimenti» (Come funziona): la mano disegnata torna subito, senza ricaricare la pagina');
+  const aiuti = () => solo.evaluate(() => Object.keys(localStorage).filter((k) => /^tavolata\.(aiuto\.|intro|giocato\.)/.test(k)).sort());
+  const nuovaPartita = async () => {
+    await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('[data-form="computer"]');
+    await solo.click('[data-form="computer"] button[type="submit"]'); await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
+  };
+  await nuovaPartita();   // fermi sulla mano: la mano disegnata compare una volta e si ricorda
+  await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });
+  await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
+  assert.deepEqual(await aiuti(), ['tavolata.aiuto.trascina', 'tavolata.giocato.briscola', 'tavolata.intro'], 'aiuti già visti');
+  await solo.evaluate(() => { location.hash = '#/come'; });
+  await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');
+  assert.match(await solo.textContent('[data-k="aiuti-ok"]'), /torna la mano che mostra come trascinare le carte/);
+  assert.deepEqual(await aiuti(), ['tavolata.giocato.briscola', 'tavolata.intro'], 'si dimentica solo la mano; i ricordi della prima partita restano');
+  await nuovaPartita();
+  await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
+
+  step('browser troppo vecchio (senza Array.prototype.at, come Chromium 85-91): l\'avviso al posto della pagina');
+  const vecchio = await page({ ...devices['Pixel 7'] }, 'vecchio');
+  await vecchio.context().addInitScript(() => { delete Array.prototype.at; });
+  await vecchio.goto(srv.url); await vecchio.waitForSelector('.vecchio');
+  assert.equal(await vecchio.getAttribute('html', 'data-vecchio'), 'at');
+  assert.equal((await vecchio.textContent('.vecchio h1')).trim(), 'Browser troppo vecchio');
+  await vecchio.waitForTimeout(300);
+  assert.equal(await vecchio.locator('.inizio').count(), 0, 'main.js non disegna sopra l\'avviso');
+  await shot(vecchio, '14-browser-vecchio');
+  await vecchio.goto(`${srv.url}/#/tv/ABCDE`); await vecchio.reload(); await vecchio.waitForSelector('.vecchio');
+  assert.match(await vecchio.textContent('.vecchio'), /questa TV/);
 
   step('tavolo inesistente');
   await solo.goto(`${srv.url}/#/t/ZZZZZ`); await solo.reload(); await solo.waitForSelector('text=Tavolo non trovato');

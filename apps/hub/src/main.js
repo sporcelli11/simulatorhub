@@ -44,7 +44,7 @@ import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } f
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
-import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
+import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti } from './store.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -213,7 +213,7 @@ function follow(st){
   else if (!st.me && st.table.phase !== 'partita' && savedName() && !leaving && helloKey !== fase){ helloKey = fase; conn.hello(savedName()); }
   if (st.me){
     ricordaTavolo(r.code, st.table.game);
-    // aiuti che si spengono dopo la prima partita (04 §5.2: O1, O3)
+    // ricordo della prima partita (04 §5.2: O1, O3): oggi nessun aiuto lo legge (01-voce-degli-utenti.md P15)
     if (st.table.phase === 'fine' && lastPhase === 'partita' && st.me.seat != null){
       ricordo.set('tavolata.intro', '1');
       ricordo.set(`tavolata.giocato.${st.table.game}`, (Number(ricordo.get(`tavolata.giocato.${st.table.game}`)) || 0) + 1);
@@ -438,7 +438,7 @@ document.addEventListener('click', (e) => {
     case 'specchio': return specchio(a.dataset.code);
     case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
     case 'ho-capito': ricordo.set('tavolata.intro', '1'); return refresh();
-    case 'rivedi-aiuti': ricordo.azzera('tavolata.aiuto.'); ricordo.azzera('tavolata.intro'); ricordo.azzera('tavolata.guida.'); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
+    case 'rivedi-aiuti': rivediAiuti(); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
     case 'posti': if (prep){ prep.posti = Number(a.dataset.val); renderMenu(r); } return;
     case 'livello': if (prep){ prep.livello = a.dataset.val; renderMenu(r); } return;
     case 'regole-computer': if (prep){ prep.aperte = !prep.aperte; renderMenu(r); } return;
@@ -578,6 +578,8 @@ function verso(){
   if (indietro) storia.pop(); else { storia.push(h); if (storia.length > 40) storia.shift(); }
   document.documentElement.dataset.verso = indietro ? 'indietro' : 'avanti';
 }
-addEventListener('hashchange', () => { verso(); enter(route()); });
+// browser troppo vecchio (controllo in index.html): resta il suo avviso e nessun tavolo si apre
+const vecchio = document.documentElement.hasAttribute('data-vecchio');
+if (!vecchio) addEventListener('hashchange', () => { verso(); enter(route()); });
 addEventListener('resize', () => adattaBarra());   // il telefono girato: il nome del gioco si rimisura
-enter(route());
+if (!vecchio) enter(route());
