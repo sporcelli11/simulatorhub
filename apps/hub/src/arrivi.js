@@ -65,3 +65,42 @@ export const alzataPresa = (sel) => { const c = cartaScelta(sel); return c ? [c]
 /** Le facce piccole delle carte di un gruppo: non sono «le» carte, quindi data-faccia invece di data-card (motion.js
  *  fa scorrere da un disegno all'altro gli elementi con lo stesso data-card). */
 export const facceGruppo = (html) => html.replace(/ data-card=/g, ' data-faccia=');
+
+// ---- giochi con combinazioni (Scala 40, Burraco; 10 §4) ----
+// Pescare: il mazzo (data-trascina="mazzo") o il pozzo (data-trascina="pozzo") si trascinano sulle proprie carte
+// (data-drop="mano") o si toccano (data-act). Giocare: le carte si alzano con il tocco e si portano sullo spazio «+» del
+// proprio tavolo (gioco nuovo, o apertura), su un gioco in tavola (attaccare), sul jolly di un gioco (prenderlo con la
+// carta vera), sul pozzo (scartare). Quando la stessa mossa si può fare in più modi (dove va il jolly, l'asso prima del
+// 2 o dopo il re) le carte restano alzate con la scelta { carte, su } e si tocca una delle varianti disegnate
+// (data-drop = variante(su, come)).
+
+/** Le proprie carte: dove arrivano il mazzo e il pozzo (e ciò che si riprende in mano). */
+export const MANO = 'mano';
+/** Il mazzo (tallone): una sorgente data-trascina. */
+export const MAZZO = 'mazzo';
+/** Il pozzo (gli scarti): sorgente data-trascina quando si pesca, punto d'arrivo data-drop quando si scarta. */
+export const POZZO = 'pozzo';
+/** Lo spazio «+» del proprio tavolo: un gioco nuovo (o la sua preparazione per l'apertura). */
+export const NUOVO = 'nuovo';
+/** Un gioco in tavola: ci si attacca. */
+export const suGioco = (id) => `m:${id}`;
+/** Il jolly di un gioco in tavola: lo si prende mettendo la carta vera. */
+export const sulJolly = (id) => `j:${id}`;
+/** Una variante della mossa su un punto d'arrivo (come: per esempio la carta che il jolly rappresenta). */
+export const variante = (chiave, come) => `${chiave}:${come}`;
+
+/** Che cosa dice una chiave: { su: 'mano' | 'pozzo' | 'nuovo' | 'gioco' | 'jolly', id?, come? }, oppure null. */
+export function leggiChiave(chiave){
+  const [a, b, c, ...resto] = String(chiave ?? '').split(':');
+  if (resto.length) return null;
+  if ((a === MANO || a === POZZO) && b == null) return { su: a };
+  if (a === NUOVO && c == null) return b == null ? { su: NUOVO } : b ? { su: NUOVO, come: b } : null;
+  if ((a === 'm' || a === 'j') && b){
+    const su = a === 'm' ? 'gioco' : 'jolly';
+    return c == null ? { su, id: b } : c ? { su, id: b, come: c } : null;
+  }
+  return null;
+}
+
+/** La scelta di una variante in corso: { carte: [...], su: chiave }. */
+export const inScelta = (sel) => !!sel && typeof sel === 'object' && Array.isArray(sel.carte) && typeof sel.su === 'string';

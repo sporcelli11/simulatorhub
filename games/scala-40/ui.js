@@ -1,22 +1,34 @@
 // Scala 40 · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone solo mosse valide.
 // table(st, sel): il tavolo comune (TV, e in piccolo sul telefono): giocatori con carte in mano, punti e apertura;
 // i giochi calati di tutti, raggruppati per chi li ha calati; tallone e ultima carta del pozzo; a fine mano le carte
-// rimaste e i punti. hand(st, sel): la mano sul telefono, i giochi preparati per l'apertura e i pulsanti.
+// rimaste e i punti. hand(st, sel): la mano sul telefono, i giochi preparati per l'apertura, mazzo e scarto da pescare.
 // Pelle «Sul tavolo» (09): pedine, conti a pillola, frasi corte; sul telefono il tuo posto non è al tavolo (i tuoi
 // punti e la mano sono nella barra) e le spiegazioni restano sulla TV e nelle regole.
 //
-// Selezione (sel): le carte toccate nella mano, come identità separate da virgole ('H7#1,H8#1,J2'), oppure null.
-// data-play: l'identità di una carta della mano (la sceglie o la toglie) oppure 'meld:<id>' (un gioco in tavola:
-// con una sola carta scelta, se c'è una sola mossa possibile su quel gioco, la fa).
-// data-act: tallone · pozzo · apri · avanti · togli|<i> · cala|<id,id,…>|<jolly come, o vuoto> ·
-//   attacca|<id>|<gioco>|<come> · sostituisci|<id>|<gioco> · scarta|<id>.
+// Gesti sulle carte (10 §4, G11; chiavi in apps/hub/src/arrivi.js, come nel Burraco). Pescare: il mazzo
+// (data-trascina="mazzo") e lo scarto (data-trascina="pozzo"), sotto la mano al posto dei vecchi pulsanti, si
+// trascinano sulle tue carte (data-drop="mano") o si toccano. Giocare: si alzano le carte toccandole e si portano sullo
+// spazio «+» del tuo gruppo in tavola (data-drop="nuovo": un gioco nuovo, o prima dell'apertura la sua preparazione),
+// su un gioco in tavola (m:<gioco>, attaccare), sul suo jolly (j:<gioco>, prenderlo con la carta vera; se la carta non
+// si attacca a quel gioco basta il gioco: il jolly è coperto per metà dalla carta dopo), sul pozzo
+// (pozzo: scartare; l'ultima carta chiude). I giochi preparati (data-trascina="prep:<i>") tornano in mano trascinati
+// sulle carte o toccati; con 40 punti si apre portandone uno (o i punti, data-trascina="apertura") sul «+», o toccando
+// i punti. Se la stessa mossa si fa in più modi (il jolly prima o dopo, l'asso prima del 2 o dopo il re) le carte restano
+// alzate con la scelta { carte, su } e sopra la mano compaiono i giochi come verrebbero (data-drop="<su>:<n>").
+// Si accende solo ciò che st.legal permette; perché il resto è fermo lo dice il momento (view.vincolo, perche()).
+//
+// Selezione (sel): le carte alzate, identità separate da virgole ('H7#1,H8#1,J2'); { carte, su } mentre si sceglie
+// il modo; 'pozzo' quando si è toccato lo scarto fermo (il momento dice perché); oppure null.
+// data-play: l'identità di una carta della mano (la alza o la abbassa), 'pozzo' (lo scarto fermo).
+// data-act: tallone · pozzo · apri · avanti · togli|<i>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
+import { MANO, MAZZO, POZZO, NUOVO, suGioco, sulJolly, variante, leggiChiave, inScelta, facceGruppo } from '../../apps/hub/src/arrivi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
-import { face, faceOfAs, isJolly, meldPoints, UNA_MANO } from './rules.js';
+import { face, faceOfAs, isJolly, meldPoints, meldsFrom, UNA_MANO } from './rules.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const names = (st, seats) => seats.map((s) => esc(nameOf(st, s))).join(', ');
@@ -34,19 +46,27 @@ const asName = (as) => `${cardName(faceOfAs(as))}${Number(as.slice(1)) === 14 ? 
 const points = (n) => (n === 1 ? '1 punto' : `${n} punti`);
 const cardsText = (n) => (n === 1 ? '1 carta' : `${n} carte`);
 
-export const parseSel = (sel) => (sel ? String(sel).split(',').filter(Boolean) : []);
+// le sorgenti che non sono carte della mano: i giochi preparati per l'apertura e i punti dell'apertura
+const PREP = 'prep:';
+const APERTURA = 'apertura';
+
+/** Le carte alzate: 'id,id' oppure { carte, su } mentre si sceglie il modo; 'pozzo' (lo scarto fermo) non è una carta. */
+export const parseSel = (sel) => (inScelta(sel) ? sel.carte.slice() : typeof sel === 'string' && sel !== POZZO ? sel.split(',').filter(Boolean) : []);
 const myPool = (v) => { const st = new Set((v.stage || []).flatMap((m) => m.cards.map((c) => c.id))); return (v.mano || []).filter((id) => !st.has(id)); };
 const myTurn = (st) => st.me?.seat != null && st.view.turn === st.me.seat && st.view.phase === 'gioca';
+const legalOf = (st) => st.legal || [];
+const pesca = (st, da) => legalOf(st).find((a) => a.type === 'pesca' && a.da === da) || null;
+const togli = (st, i) => legalOf(st).find((a) => a.type === 'togli' && a.i === i) || null;
+const apri = (st) => legalOf(st).find((a) => a.type === 'apri') || null;
 
-/** Un gioco calato: carte sovrapposte; sul jolly la carta che rappresenta. */
-function meldHTML(m, { target = false, small = false } = {}){
+/** Un gioco calato: carte sovrapposte; sul jolly la carta che rappresenta. drop: punti d'arrivo dei gesti (il gioco, il jolly). */
+function meldHTML(m, { drop = false, small = false } = {}){
   const cards = m.cards.map((c) => (isJolly(c.id)
-    ? `<span class="s4-jolly">${cardHTML(c.id)}<span class="s4-vale">${shortName(c.as)}</span></span>`
+    ? `<span class="s4-jolly"${drop ? ` data-drop="${sulJolly(m.id)}"` : ''}>${cardHTML(c.id)}<span class="s4-vale">${shortName(c.as)}</span></span>`
     : cardHTML(c.id))).join('');
-  const label = `${m.kind === 'scala' ? 'scala' : 'combinazione'}: ${m.cards.map((c) => shortName(c.as)).join(' ')}`;
-  return `<div class="s4-gioco ${small ? 's4-piccolo' : ''} ${target ? 's4-bersaglio' : ''}" ${target ? `data-play="meld:${m.id}" role="button" tabindex="0"` : ''} aria-label="${label}">${cards}</div>`;
+  return `<div class="s4-gioco${small ? ' s4-piccolo' : ''}"${drop ? ` data-drop="${suGioco(m.id)}"` : ''} aria-label="${meldLabel(m)}">${cards}</div>`;
 }
-const miniMeld = (m) => `<span class="s4-mini">${m.cards.map((c) => shortName(c.as)).join(' ')}</span>`;
+const meldLabel = (m) => `${m.kind === 'scala' ? 'scala' : 'combinazione'}: ${m.cards.map((c) => shortName(c.as)).join(' ')}`;
 
 function lastText(st){
   const l = st.view.last;
@@ -90,9 +110,9 @@ function summaryHTML(st){
     ${dettagli('Punti', `<table class="s4-conti"><thead><tr><th></th><th scope="col">Carte rimaste</th><th scope="col">Mano</th>${single ? '' : `<th scope="col">Totale (si esce a ${v.limit})</th>`}</tr></thead><tbody>${rows}</tbody></table>`)}</div>`;
 }
 
-/** Le mosse valide che corrispondono alla selezione: giochi, attacchi, sostituzioni, scarto. */
-function selMoves(st, ids){
-  const legal = st.legal || [];
+/** Le mosse valide che corrispondono alle carte alzate: giochi (nuovi o preparati), attacchi, sostituzioni, scarto. */
+function mosseDi(st, ids){
+  const legal = legalOf(st);
   const k = facesKey(ids);
   const groups = ids.length >= 3 ? legal.filter((a) => (a.type === 'prepara' || a.type === 'cala') && facesKey(a.cards) === k) : [];
   const one = ids.length === 1 ? keyOf(ids[0]) : null;
@@ -100,6 +120,42 @@ function selMoves(st, ids){
   const subst = one ? legal.filter((a) => a.type === 'sostituisci' && keyOf(a.card) === one) : [];
   const discard = one ? legal.find((a) => a.type === 'scarta' && keyOf(a.card) === one) || null : null;
   return { groups, attach, subst, discard };
+}
+
+/**
+ * Le mosse delle carte alzate su un punto d'arrivo: «nuovo», m:<gioco>, j:<gioco>, «pozzo». Con la variante
+ * (<chiave>:<n>, quando le mosse sono più di una) solo l'n-esima. md: mosseDi già calcolato.
+ * Il gioco a cui la carta non si attacca ma di cui può prendere il jolly vale come il suo jolly: nel gioco il jolly è
+ * coperto per metà dalla carta dopo, e il tocco (o il dito) sul resto del gioco deve arrivare lo stesso.
+ */
+function mosseSu(st, ids, chiave, md = mosseDi(st, ids)){
+  const k = leggiChiave(chiave);
+  if (!k) return [];
+  const sulGioco = k.su === 'gioco' && md.attach.filter((a) => a.meld === k.id);
+  const tutte = k.su === NUOVO ? md.groups : sulGioco ? (sulGioco.length || k.come != null ? sulGioco : md.subst.filter((a) => a.meld === k.id))
+    : k.su === 'jolly' ? md.subst.filter((a) => a.meld === k.id) : k.su === POZZO && md.discard ? [md.discard] : [];
+  if (k.come == null) return tutte;
+  const a = tutte.length > 1 ? tutte[Number(k.come)] : null;
+  return a ? [a] : [];
+}
+
+/** Una variante da toccare (o su cui portare le carte): il gioco come verrebbe, in piccolo, senza parole. */
+function varianteHTML(st, a, chiave){
+  let m, label;
+  if (a.type === 'attacca'){
+    const g = st.view.melds.find((x) => x.id === a.meld);
+    const c = { id: a.card, as: a.as };
+    const prima = g.kind === 'scala' && Number(a.as.slice(1)) < Number(g.cards[0].as.slice(1));
+    m = { ...g, cards: prima ? [c, ...g.cards] : [...g.cards, c] };
+    label = `Attacca ${isJolly(a.card) ? 'il jolly come ' : ''}${asName(a.as)}${Number(a.as.slice(1)) === 1 ? ' (prima del 2)' : ''}`;
+  } else {
+    // un gioco nuovo con il jolly: le carte nell'ordine in cui le regole lo calano (meldsFrom), il jolly al suo posto
+    const jollyDi = (x) => x.cards.find((c) => isJolly(c.id))?.as || null;
+    m = meldsFrom(a.cards).find((x) => x.cards.map((c) => c.id).join() === a.cards.join() && jollyDi(x) === a.jolly)
+      || { kind: 'tris', cards: a.cards.map((id) => ({ id, as: isJolly(id) ? a.jolly : face(id) })) };
+    label = `${a.type === 'prepara' ? 'Prepara' : 'Cala'}: ${m.cards.map((c) => shortName(c.as)).join(' ')}`;
+  }
+  return `<button class="s4-variante" type="button" data-drop="${chiave}" aria-label="${label}">${facceGruppo(meldHTML(m, { small: true }))}</button>`;
 }
 
 /** I posti: pedina e nome, carte in mano e punti a pillola, «Aperto» quando ha aperto. Sul telefono il tuo non c'è. */
@@ -137,14 +193,18 @@ export default {
     return (p ? conta('punti', p, points(p)) : '') + conta('giro', v.hand, `Mano ${v.hand}, si esce a ${v.limit}`);
   },
 
-  table(st, sel){
-    const v = st.view, n = v.seats;
-    const ids = myTurn(st) ? parseSel(sel) : [];
-    const targets = new Set(ids.length === 1 ? (st.legal || []).filter((a) => (a.type === 'attacca' || a.type === 'sostituisci') && keyOf(a.card) === keyOf(ids[0])).map((a) => a.meld) : []);
-    const owners = [];
+  table(st){
+    const v = st.view, n = v.seats, me = st.me?.seat;
+    // i punti d'arrivo dei gesti ci sono solo sul telefono di chi è di turno, mentre gioca: i giochi in tavola (e il loro
+    // jolly), il pozzo e lo spazio «+» nel proprio gruppo, che sul telefono viene per primo (si raggiunge sempre)
+    const mio = myTurn(st);
+    const owners = me != null ? [me] : [];
     for (const m of v.melds) if (!owners.includes(m.owner)) owners.push(m.owner);
-    const groups = owners.map((p) => `<div class="s4-gruppo"><span class="s4-di">${esc(nameOf(st, p))}</span>
-      <div class="s4-giochi">${v.melds.filter((m) => m.owner === p).map((m) => meldHTML(m, { target: targets.has(m.id) })).join('')}</div></div>`).join('');
+    const groups = owners.map((p) => {
+      const giochi = v.melds.filter((m) => m.owner === p).map((m) => meldHTML(m, { drop: mio })).join('')
+        + (mio && p === me ? `<button class="s4-nuovo" type="button" data-drop="${NUOVO}" aria-label="${v.opened[me] ? 'Nuovo gioco' : 'Prepara l’apertura'}">${icona('piu')}</button>` : '');
+      return giochi ? `<div class="s4-gruppo"><span class="s4-di">${esc(nameOf(st, p))}</span><div class="s4-giochi">${giochi}</div></div>` : '';
+    }).join('');
     const pozzo = v.pozzo ? cardHTML(v.pozzo) : '<span class="s4-vuoto"></span>';
     const centre = v.summary && (v.phase === 'riepilogo' || v.phase === 'over') ? summaryHTML(st)
       : `<div class="s4-calate" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}</div>`;
@@ -157,7 +217,7 @@ export default {
         <div class="s4-lato">
           <div class="s4-mazzi">
             <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span>Tallone</span>${conta('mazzo', v.talloneCount, `${cardsText(v.talloneCount)} nel tallone`, { piccola: true })}</div>
-            <div class="s4-mazzo s4-pozzo">${pozzo}<span>Pozzo</span></div>
+            <div class="s4-mazzo s4-pozzo"${mio ? ` data-drop="${POZZO}" aria-label="Pozzo: scarta"` : ''}>${pozzo}<span>Pozzo</span></div>
           </div>
           ${tableText(st) ? `<p class="s4-ultima">${tableText(st)}</p>` : ''}
           <p class="s4-regola">${limit}</p>
@@ -167,8 +227,8 @@ export default {
   },
 
   hand(st, sel){
-    const v = st.view, seat = st.me?.seat, legal = st.legal || [];
-    if (seat == null) return `${momento('Guardi la partita.')}${azioni()}`;
+    const v = st.view, seat = st.me?.seat, legal = legalOf(st);
+    if (seat == null) return `${momento('Guardi la partita.', { alto: true })}${azioni()}`;
     if (v.out[seat] && v.phase !== 'riepilogo') return `${momento('Sei fuori')}${azioni()}`;
     const can = (type) => legal.some((a) => a.type === type);
     const turn = myTurn(st);
@@ -179,102 +239,147 @@ export default {
       ? cardHTML(id, { tag: 'button', extra: [ids.includes(id) ? 'scelta' : '', id === v.must ? 's4-presa' : ''].filter(Boolean).join(' '), attrs: `type="button" data-play="${id}" aria-pressed="${ids.includes(id)}"` })
       : cardHTML(id));
     const half = pool.length > 7 ? Math.ceil(pool.length / 2) : pool.length;
-    const cardsRow = `<div class="s4-mano"><div class="s4-righe">${[pool.slice(0, half), pool.slice(half)].filter((f) => f.length)
+    const righe = `<div class="s4-mano"><div class="s4-righe">${[pool.slice(0, half), pool.slice(half)].filter((f) => f.length)
       .map((f) => `<div class="s4-fila">${f.map(cardOf).join('')}</div>`).join('')}</div></div>`;
-    let hint = '', btns = [], extra = '', go = false;
+    // nel tuo turno le tue carte sono il punto d'arrivo del mazzo, dello scarto e dei giochi preparati che si riprendono
+    const cardsRow = v.turn === seat && (v.phase === 'pesca' || v.phase === 'gioca') ? `<div class="s4-mie" data-drop="${MANO}">${righe}</div>` : righe;
+    let hint = '', btns = [], extra = '', scelte = '', go = false;
 
     if (v.phase === 'riepilogo'){
       const s = v.summary, mine = s.points[seat];
       hint = s.final && s.winners?.includes(seat) ? 'Hai vinto!' : s.closer === seat ? 'Hai chiuso!' : v.out[seat] ? `+${points(mine)}: sei fuori` : `Ti segni ${points(mine)}`;
       if (can('avanti')){ go = true; btns = [`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : `${icona('carte')}Dai le carte`}</button>`]; }
       else hint += `<small>${daLeCarte(st)}</small>`;
-      return `${momento(hint, { turno: go })}${azioni(btns)}`;
+      return `${momento(hint, { turno: go, alto: true })}${azioni(btns)}`;
     }
     if (v.turn !== seat) hint = tocca(st, v.turn);
     else if (v.phase === 'pesca'){
       go = true; hint = tuoTurno();
-      const poz = legal.find((a) => a.type === 'pesca' && a.da === 'pozzo');
-      const scarto = v.pozzo ? cardHTML(v.pozzo, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=') : '';
-      // lo scarto fermo (view.vincolo): il pulsante c'è lo stesso e un tocco fa dire al momento perché (come le carte
-      // ferme, B5); la frase resta nell'etichetta, così sul telefono non si legge a ogni turno (09 §2.5)
-      btns = [legal.some((a) => a.da === 'tallone') ? `<button class="btn" type="button" data-act="tallone" aria-label="Pesca dal tallone">${icona('mazzo')}Pesca</button>` : '',
-        poz ? `<button class="btn chiaro s4-btn-carta" type="button" data-act="pozzo">Prendi ${scarto}</button>`
-        : v.pozzo && v.vincolo ? `<button class="btn chiaro s4-btn-carta s4-fermo" type="button" data-play="pozzo" aria-pressed="${sel === 'pozzo'}" aria-label="Prendi lo scarto: ${esc(v.vincolo)}">Prendi ${scarto}</button>` : ''];
-      if (v.vincolo && (poz || sel === 'pozzo')) hint += `<small>${esc(v.vincolo)}</small>`;
+      const poz = pesca(st, 'pozzo');
+      const scarto = v.pozzo ? facceGruppo(cardHTML(v.pozzo, { tag: 'span' })) : '';
+      // il mazzo e lo scarto sotto la mano: si trascinano sulle carte o si toccano (10 §4). Lo scarto fermo
+      // (view.vincolo) c'è lo stesso, tratteggiato, e un tocco fa dire al momento perché (come le carte ferme, B5); la
+      // frase resta nell'etichetta, così sul telefono non si legge a ogni turno (09 §2.5)
+      const pile = (pesca(st, 'tallone') ? `<button class="s4-pila" type="button" data-trascina="${MAZZO}" data-act="tallone" aria-label="Pesca dal tallone">${backHTML(FR52)}</button>` : '')
+        + (poz ? `<button class="s4-pila" type="button" data-trascina="${POZZO}" data-act="pozzo" aria-label="Prendi lo scarto: ${longName(v.pozzo)}">${scarto}</button>`
+          : v.pozzo && v.vincolo ? `<button class="s4-pila s4-fermo" type="button" data-play="pozzo" aria-pressed="${sel === POZZO}" aria-label="Prendi lo scarto: ${esc(v.vincolo)}">${scarto}</button>` : '');
+      if (pile) btns = [`<div class="s4-pesca">${pile}</div>`];
+      if (v.vincolo && (poz || sel === POZZO)) hint += `<small>${esc(v.vincolo)}</small>`;
     } else {
       go = true;
-      const opened = v.opened[seat];
-      const { groups, attach, subst, discard } = selMoves(st, ids);
-      if (!opened && (v.stage || []).length){
-        // l'apertura che si prepara: i punti fatti su 40 con l'icona (la regola la dice già il momento), × per togliere un gioco
-        extra = `<div class="s4-apertura"><p role="img" aria-label="Apertura: ${v.stagePoints} punti su 40${v.options?.aperturaSenzaJolly ? ', senza jolly' : ''}">${icona('punti')}<b>${v.stagePoints}</b>/40</p>${(v.stage || []).map((m, i) => `<div class="s4-preparato">${meldHTML(m, { small: true })}${conta('punti', meldPoints(m), points(meldPoints(m)), { piccola: true })}
-          <button class="btn chiaro s4-btn-piccolo s4-togli" type="button" data-act="togli|${i}" aria-label="Togli dall’apertura">${icona('chiudi')}</button></div>`).join('')}</div>`;
+      const md = mosseDi(st, ids);
+      const { groups, attach, subst, discard } = md;
+      const stage = v.stage || [];
+      if (!v.opened[seat] && stage.length){
+        // l'apertura che si prepara: i punti fatti su 40 con l'icona (la regola la dice già il momento) e i giochi
+        // preparati, che si riprendono in mano trascinandoli sulle carte o toccandoli; con 40 punti i punti si toccano (o
+        // si portano sul «+», come i giochi) per aprire
+        const pronta = can('apri');
+        const punti = `${icona('punti')}<b>${v.stagePoints}</b>/40`;
+        const testa = pronta ? `<button class="s4-apri" type="button" data-trascina="${APERTURA}" data-act="apri" aria-label="Apri: cala i giochi, ${points(v.stagePoints)}">${punti}</button>`
+          : `<p role="img" aria-label="Apertura: ${v.stagePoints} punti su 40${v.options?.aperturaSenzaJolly ? ', senza jolly' : ''}">${punti}</p>`;
+        extra = `<div class="s4-apertura${pronta ? ' s4-pronta' : ''}">${testa}${stage.map((m, i) => `<div class="s4-preparato">${togli(st, i)
+          ? `<button class="s4-prep" type="button" data-trascina="${PREP}${i}" data-act="togli|${i}" aria-label="Rimetti in mano: ${meldLabel(m)}">${meldHTML(m, { small: true })}</button>`
+          : meldHTML(m, { small: true })}${conta('punti', meldPoints(m), points(meldPoints(m)), { piccola: true })}</div>`).join('')}</div>`;
       }
-      if (can('apri')) btns.push('<button class="btn" type="button" data-act="apri" aria-label="Apri: cala i giochi">Apri</button>');
-      for (const a of groups){
-        const jolly = a.jolly ? ` con il jolly come ${asName(a.jolly)}` : '';
-        btns.push(`<button class="btn" type="button" data-act="cala|${ids.join(',')}|${a.jolly || ''}">${a.type === 'prepara' ? 'Prepara per l’apertura' : 'Cala'}${jolly}</button>`);
-      }
-      for (const a of attach){
-        const m = v.melds.find((x) => x.id === a.meld);
-        const v14 = Number(a.as.slice(1));
-        const how = isJolly(a.card) ? ` come ${shortName(a.as)}` : Number(face(a.card).slice(1)) === 1 ? (v14 === 14 ? ' dopo il re' : ' prima del 2') : '';
-        btns.push(`<button class="btn chiaro s4-btn-gioco" type="button" data-act="attacca|${ids[0]}|${a.meld}|${a.as}">Attacca${how} a ${miniMeld(m)}</button>`);
-      }
-      for (const a of subst){
-        const m = v.melds.find((x) => x.id === a.meld);
-        btns.push(`<button class="btn chiaro s4-btn-gioco" type="button" data-act="sostituisci|${ids[0]}|${a.meld}">Prendi il jolly ${miniMeld(m)}</button>`);
-      }
-      if (discard) btns.push(`<button class="btn chiaro" type="button" data-act="scarta|${ids[0]}">${v.mano.length === 1 ? 'Scarta e chiudi' : 'Scarta'}</button>`);
+      // la stessa mossa in più modi: le carte restano alzate e sopra la mano ci sono i giochi come verrebbero
+      const scelta = inScelta(sel) && ids.length === sel.carte.length ? mosseSu(st, ids, sel.su, md) : [];
+      if (scelta.length > 1) scelte = `<div class="s4-varianti" role="group" aria-label="Scegli come">${scelta.map((a, i) => varianteHTML(st, a, variante(sel.su, i))).join('')}</div>`;
       // perché qualcosa è fermo (lo scarto, la carta da usare subito, l'apertura da 40) lo dicono le regole: view.vincolo
-      if (!ids.length) hint = v.vincolo ? `${tuoTurno()} <small>${esc(v.vincolo)}</small>` : tuoTurno();
-      else if (ids.length === 1 && !discard && !attach.length && !subst.length) hint = perche(st);
-      else if (ids.length >= 2 && !groups.length) hint = ids.length === 2 ? 'Servono tre carte' : 'Non è un gioco';
-      else hint = 'Scegli che cosa fare';
+      const mosse = groups.length || attach.length || subst.length || discard;
+      if (scelte) hint = 'Scegli come';
+      else if (!ids.length || mosse) hint = v.vincolo ? `${tuoTurno()} <small>${esc(v.vincolo)}</small>` : tuoTurno();
+      else if (ids.length === 1) hint = perche(st);
+      else hint = ids.length === 2 ? 'Servono tre carte' : 'Non è un gioco';
     }
-    const tools = turn && ids.length >= 2 ? '<div class="mano-strumenti"><button type="button" class="btn-testo" data-play="via">Togli la scelta (' + ids.length + ')</button></div>' : '';
-    return `${momento(hint, { turno: go })}${tools}<div class="mano-scorre s4-zona">${cardsRow}${extra}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go, alto: true })}${scelte}<div class="mano-scorre s4-zona">${cardsRow}${extra}</div>${azioni(btns)}`;
   },
 
-  /** Tocco su una carta della mano (la sceglie o la toglie) o su un gioco in tavola ('meld:<id>'). */
+  /** Tocco su una carta della mano: la alza o la abbassa (la scelta di un modo si chiude). 'pozzo': lo scarto fermo. */
   tap(st, key, sel){
-    // lo scarto fermo nella pesca: il tocco fa dire al momento perché (un secondo tocco lo richiude)
-    if (String(key) === 'pozzo') return { sel: st.view.phase === 'pesca' && st.view.turn === st.me?.seat && sel !== 'pozzo' ? 'pozzo' : null };
-    if (!myTurn(st)) return { sel: null };
-    const ids = parseSel(sel).filter((id) => myPool(st.view).includes(id));
     key = String(key);
-    if (key === 'via') return { sel: null };
-    if (key.startsWith('meld:')){
-      if (ids.length !== 1) return { sel: ids.join(',') || null };
-      const meld = key.slice(5);
-      const options = (st.legal || []).filter((a) => (a.type === 'attacca' || a.type === 'sostituisci') && a.meld === meld && keyOf(a.card) === keyOf(ids[0]));
-      return options.length === 1 ? { action: options[0], sel: null } : { sel: ids.join(',') };
-    }
-    if (!myPool(st.view).includes(key)) return { sel: ids.join(',') || null };
+    // lo scarto fermo nella pesca: il tocco fa dire al momento perché (un secondo tocco lo richiude)
+    if (key === POZZO) return { sel: st.view.phase === 'pesca' && st.view.turn === st.me?.seat && sel !== POZZO ? POZZO : null };
+    if (!myTurn(st)) return { sel: null };
+    const pool = myPool(st.view);
+    const ids = parseSel(sel).filter((id) => pool.includes(id));
+    if (!pool.includes(key)) return { sel: ids.join(',') || null };
     const next = ids.includes(key) ? ids.filter((id) => id !== key) : [...ids, key];
     return { sel: next.join(',') || null };
   },
 
-  /** Che cosa tenere della selezione dopo un aggiornamento: le carte ancora in mano, solo nel proprio turno. */
+  /** Che cosa tenere della scelta dopo un aggiornamento: le carte ancora in mano, e la scelta del modo se è ancora aperta. */
   keep(st, sel){
     if (!myTurn(st)) return null;
     const pool = myPool(st.view);
-    return parseSel(sel).filter((id) => pool.includes(id)).join(',') || null;
+    const ids = parseSel(sel).filter((id) => pool.includes(id));
+    if (!ids.length) return null;
+    if (inScelta(sel) && ids.length === sel.carte.length && mosseSu(st, ids, sel.su).length > 1) return { carte: ids, su: sel.su };
+    return ids.join(',');
   },
 
-  act(st, name){
-    const legal = st.legal || [];
-    const [type, a1, a2, a3] = String(name).split('|');
-    if (type === 'tallone' || type === 'pozzo') return legal.find((a) => a.type === 'pesca' && a.da === type) || null;
-    if (type === 'apri' || type === 'avanti') return legal.find((a) => a.type === type) || null;
-    if (type === 'togli') return legal.find((a) => a.type === 'togli' && a.i === Number(a1)) || null;
-    if (type === 'cala'){
-      const k = facesKey(parseSel(a1)), jolly = a2 || null;
-      return legal.find((a) => (a.type === 'prepara' || a.type === 'cala') && facesKey(a.cards) === k && a.jolly === jolly) || null;
+  /** Le carte alzate (gesti.js): si trascinano insieme e accendono i punti d'arrivo. */
+  alzate: parseSel,
+
+  /**
+   * Gesti (10 §3): dove possono andare le carte alzate (o il mazzo, lo scarto, un gioco preparato, i punti
+   * dell'apertura). Solo ciò che st.legal permette; le varianti (<chiave>:<n>) si accendono quando sono disegnate.
+   */
+  bersagli(st, carte){
+    if (carte.length === 1){
+      const k = String(carte[0]);
+      if (k === MAZZO) return pesca(st, 'tallone') ? [MANO] : [];
+      if (k === POZZO) return pesca(st, 'pozzo') ? [MANO] : [];
+      if (k === APERTURA) return apri(st) ? [NUOVO] : [];
+      if (k.startsWith(PREP)) return [...(togli(st, Number(k.slice(PREP.length))) ? [MANO] : []), ...(apri(st) ? [NUOVO] : [])];
     }
-    if (type === 'attacca') return legal.find((a) => a.type === 'attacca' && keyOf(a.card) === keyOf(a1 || '') && a.meld === a2 && a.as === a3) || null;
-    if (type === 'sostituisci') return legal.find((a) => a.type === 'sostituisci' && keyOf(a.card) === keyOf(a1 || '') && a.meld === a2) || null;
-    if (type === 'scarta') return legal.find((a) => a.type === 'scarta' && keyOf(a.card) === keyOf(a1 || '')) || null;
+    const md = mosseDi(st, carte);
+    const out = [];
+    const con = (chiave) => {
+      const n = mosseSu(st, carte, chiave, md).length;
+      if (n) out.push(chiave);
+      if (n > 1) for (let i = 0; i < n; i++) out.push(variante(chiave, i));
+    };
+    con(NUOVO);
+    for (const m of new Set([...md.attach, ...md.subst].map((a) => a.meld))) con(suGioco(m));
+    for (const m of new Set(md.subst.map((a) => a.meld))) con(sulJolly(m));
+    con(POZZO);
+    return out;
+  },
+
+  /**
+   * Le carte lasciate su un punto d'arrivo (o il punto toccato con le carte alzate): { action, sel } se la mossa è una;
+   * { sel: { carte, su } } se si fa in più modi (si sceglie la variante); null altrove (tornano in mano).
+   */
+  lascia(st, carte, chiave, sel){
+    const k = String(chiave);
+    const fatto = (action) => {
+      // le altre carte alzate (se se n'è trascinata una che non lo era) restano alzate
+      const resto = parseSel(sel).filter((id) => !carte.includes(id));
+      return action ? { action, sel: resto.join(',') || null } : null;
+    };
+    if (carte.length === 1){
+      const c = String(carte[0]);
+      if (c === MAZZO) return k === MANO ? fatto(pesca(st, 'tallone')) : null;
+      if (c === POZZO) return k === MANO ? fatto(pesca(st, 'pozzo')) : null;
+      if (c === APERTURA || c.startsWith(PREP)){
+        if (k === NUOVO) return fatto(apri(st));
+        return k === MANO && c.startsWith(PREP) ? fatto(togli(st, Number(c.slice(PREP.length)))) : null;
+      }
+    }
+    const mosse = mosseSu(st, carte, k);
+    if (mosse.length === 1) return fatto(mosse[0]);
+    if (mosse.length > 1) return { sel: { carte: carte.slice(), su: k } };
+    return null;
+  },
+
+  /** I tocchi che non sono carte: pescare (tallone, pozzo), aprire, riprendere un gioco preparato, dare le carte. */
+  act(st, name){
+    const [type, a1] = String(name).split('|');
+    if (type === 'tallone' || type === 'pozzo') return pesca(st, type);
+    if (type === 'apri') return apri(st);
+    if (type === 'avanti') return legalOf(st).find((a) => a.type === 'avanti') || null;
+    if (type === 'togli') return togli(st, Number(a1));
     return null;
   },
 

@@ -4,8 +4,9 @@
 // alza e tocco sul punto d'arrivo acceso · trascinare su una carta in tavola · due carte alzate trascinate insieme ·
 // la carta che parte da dove l'ha lasciata il dito · il ritorno in mano · il lancio verso l'alto (e il trascinamento
 // lento che non lo è) · un aggiornamento a metà gesto (la mano non cambia, poi la carta torna) · il tavolo che
-// rifiuta · Invio sul punto d'arrivo acceso · un gioco senza bersagli/lascia resta al tocco · meno movimento ·
-// quadri del trascinamento con la CPU rallentata 4 volte.
+// rifiuta · un punto d'arrivo fuori vista resta spento · Invio sul punto d'arrivo acceso · un tocco subito dopo un
+// trascinamento lasciato in corsa · un gioco senza bersagli/lascia resta al tocco · meno movimento · quadri del
+// trascinamento con la CPU rallentata 4 volte.
 // Uso: node tools/e2e/hub-gesti.mjs [cartella per le schermate]. Costruisce la pagina con vite in una cartella
 // temporanea e la serve con page.route (niente server). È anche in npm run e2e:hub.
 import { createRequire } from 'node:module';
@@ -282,6 +283,19 @@ try {
     assert.equal(await p.locator('[data-play="C10"]').evaluate((el) => getComputedStyle(el).visibility), 'visible');
     await p.evaluate(() => { window.__prova.rifiuta = false; });
 
+    // un punto d'arrivo che non si vede (scorso fuori dalla tavola) non si accende durante il trascinamento e non vale;
+    // con il tocco resta acceso (lo si fa scorrere in vista e lo si tocca)
+    console.log('· punto d\'arrivo fuori vista');
+    await p.evaluate(() => { document.querySelector('.finto-tavolo').style.paddingTop = '2000px'; document.querySelector('.tel-tavolo').scrollTop = 0; });
+    const d9f = await centro(p, '[data-play="D9"]');
+    const n5 = await mosse(p);
+    await trascina(p, d9f, { x: d9f.x, y: d9f.y - 140 });
+    assert.deepEqual(await p.$$eval('[data-drop].acceso', (els) => els.map((e) => e.dataset.drop)), ['tavolo'], 'la carta in tavola fuori vista resta spenta');
+    await p.mouse.move(d9f.x, d9f.y); await sleep(40); await p.mouse.up();
+    await nessunVolo(p);
+    assert.equal(await mosse(p), n5, 'nessuna mossa');
+    await p.evaluate(() => { document.querySelector('.finto-tavolo').style.paddingTop = ''; });
+
     // tastiera: Invio sulla carta la alza, Invio sul tavolo acceso (un div: prende tabindex) la posa
     console.log('· tastiera');
     const n3 = await mosse(p);
@@ -290,6 +304,27 @@ try {
     await p.focus('[data-drop="tavolo"]'); await p.keyboard.press('Enter');
     await p.waitForFunction((n) => window.__prova.mosse.length === n + 1, n3);
     assert.deepEqual(await ultima(p), { type: 'posa', card: 'D9' });
+
+    // un tocco subito dopo un trascinamento lasciato con il dito ancora in corsa, in diagonale: Chrome farebbe partire
+    // un lancio (fling) e il tocco che lo ferma non diventerebbe un clic (prima della correzione in gesti.js si perdeva
+    // quasi sempre). Il tavolo rifiuta la mossa: conta solo il clic, su un punto qualunque della pagina.
+    console.log('· un tocco dopo un trascinamento lasciato in corsa');
+    await p.evaluate(() => { window.__prova.rifiuta = true; window.__clic = 0; addEventListener('click', () => { window.__clic++; }, true); });
+    const conta = await centro(p, '.finto-conta');
+    let persi = 0;
+    for (const attesa of [80, 80, 350, 350]){
+      const ultima = await p.$$eval('.finto-mano [data-play]', (els) => els.at(-1).dataset.play);
+      const a = await centro(p, `[data-play="${ultima}"]`);
+      await dito(cdp, [a, { x: a.x, y: a.y - 24 }, ...linea({ x: a.x, y: a.y - 24 }, { x: 30, y: 120 }, 10).slice(1)]);
+      await sleep(attesa);
+      const c0 = await p.evaluate(() => window.__clic);
+      await dito(cdp, [conta]);
+      await sleep(300);
+      if (await p.evaluate(() => window.__clic) === c0) persi++;
+      await nessunVolo(p, 1500);
+    }
+    assert.equal(persi, 0, `tocchi persi dopo un trascinamento: ${persi} su 4`);
+    await p.evaluate(() => { window.__prova.rifiuta = false; });
 
     // un gioco senza bersagli/lascia: niente trascinamento, il tocco gioca come prima
     console.log('· gioco senza gesti');
