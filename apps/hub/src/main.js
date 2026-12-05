@@ -123,8 +123,9 @@ function paint(key, html, moving = false){
   scene(app, { nuova: true, spazio: partitaDi(shown) });
 }
 /** Quale partita del tavolo è (le chiavi delle scene ripartono a ogni partita): il gioco e quante partite sono
- *  cominciate in questa scheda (scena.js, spazioScene; anche dopo «Interrompi» o un cambio di regole). Si conta a ogni
- *  stato mostrato, fotogrammi compresi (step): partitaDi(shown) dice lo spazio dell'ultimo. */
+ *  cominciate in questa scheda (scena.js, spazioScene; anche dopo «Interrompi», un cambio di regole o un «Ancora» perso
+ *  mentre la scheda era scollegata). Si conta a ogni stato mostrato, fotogrammi compresi (step): partitaDi(shown) dice
+ *  lo spazio dell'ultimo. */
 const contaPartite = spazioScene();
 let spazio = '';
 const partitaDi = (st) => (st ? spazio : '');

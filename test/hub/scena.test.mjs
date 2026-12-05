@@ -217,7 +217,8 @@ test('spazio delle scene: cambia a ogni partita che comincia, anche dopo «Inter
   assert.notEqual(b, a, 'la partita dopo «Interrompi» ha un altro spazio');
   sp(st('salotto')); const c = sp(st('partita'));   // regole cambiate: il messaggio «gioco» passa dal salotto
   assert.notEqual(c, b);
-  assert.equal(sp(st('partita', 1)), c, 'il fotogramma dell\'ultima presa (fase partita imposta, played già cresciuto): la stessa partita');
+  // il fotogramma dell'ultima presa: fase 'partita' imposta su uno stato già finito (status.over), played già cresciuto
+  assert.equal(sp({ table: { code: 'ABCDE', game: 'scopa', phase: 'partita', played: 1 }, status: { over: true } }), c, 'il fotogramma dell\'ultima presa: la stessa partita');
   assert.equal(sp(st('fine', 1)), c, 'la fine resta nello spazio della partita appena finita');
   const d = sp(st('partita', 1));
   assert.notEqual(d, c, '«Ancora»');
@@ -226,31 +227,63 @@ test('spazio delle scene: cambia a ogni partita che comincia, anche dopo «Inter
   assert.equal(sp(null), '', 'senza stato nessuno spazio');
 });
 
+test('spazio delle scene: ricollegandosi dopo «Ancora» (fine e via non visti) è una partita nuova', () => {
+  const sp = spazioScene();
+  const st = (phase, played, over = false) => ({ table: { code: 'ABCDE', game: 'mercante-in-rete', phase, played }, status: { over } });
+  const a = sp(st('partita', 0));
+  assert.equal(sp(st('partita', 0)), a, 'ricollegandosi nella stessa partita: lo stesso spazio');
+  // la scheda perde il collegamento; la partita finisce (played 1) e il capotavola tocca «Ancora». Al rientro il primo
+  // stato è già la partita dopo: fase 'partita' come prima, played cresciuto, partita non finita
+  const b = sp(st('partita', 1));
+  assert.notEqual(b, a, 'la partita dopo «Ancora», vista solo al rientro, ha un altro spazio');
+  assert.equal(sp(st('partita', 1)), b, 'gli stati dopo restano nello stesso spazio');
+  assert.equal(sp(st('partita', 2, true)), b, 'il fotogramma dell\'ultima presa (già finita, played cresciuto) no');
+  assert.equal(sp(st('fine', 2, true)), b, 'la fine nemmeno');
+  assert.notEqual(sp(st('partita', 3)), b, 'due partite perse durante il rientro: un altro spazio');
+});
+
+/** Una partita di Scopa in due, sempre la stessa (stesso seme, stesse mosse: le chiavi delle scene sono le stesse),
+ *  vista da una scheda (vedi) fino alla prima Scopa! o a `mosse` mosse. played: le partite finite prima; dopo: lo stato
+ *  mostrato prima del primo stato di questa partita (al rientro passa dai fotogrammi, come in main.js).
+ *  → { mosse, viste: le scene mostrate, ultimo: l'ultimo stato mostrato } */
+function partitaScopa(vedi, { mosse = Infinity, played = 0, dopo = null } = {}){
+  const ui = UI.scopa, g = GAMES.scopa;
+  const m = createMatch(g.rules, { seats: 2, seed: '5c09a5c09a5c09a5c09a5c09a5c09a5c', options: resolveOptions(g.rules, {}) });
+  const st = () => ({ table: tavolo('scopa', 'partita', played, 2), me: { id: 'g0', seat: 0 }, view: m.view(0), legal: m.legal(0), status: m.status() });
+  const viste = [];
+  for (const f of dopo?.view ? ui.frames(dopo, st()) : [{ state: st() }]) viste.push(vedi(f.state, ui));
+  let k = 0, ultimo = st();
+  for (; k < mosse && !m.status().over && !viste.some((x) => x?.startsWith('Scopa!')); k++){
+    const prima = st(), t = m.status().turn;
+    if (t == null) m.act(0, { type: 'avanti' }); else { const l = m.legal(t); m.act(t, l.find((a) => a.take?.length) || l[0]); }
+    for (const f of ui.frames(prima, st())) viste.push(vedi(f.state, ui));
+    ultimo = st();
+  }
+  return { mosse: k, viste: viste.filter(Boolean), ultimo };
+}
+
 test('spazio delle scene: dopo «Interrompi» la stessa Scopa! della partita nuova si vede di nuovo', () => {
-  const ui = UI.scopa;
-  const g = GAMES.scopa;
   browserFinto();
   try {
     const vedi = scheda();
-    // la stessa partita due volte (stesso seme, stesse mosse): le chiavi delle scene sono le stesse. Si gioca fino alla
-    // prima Scopa! (mosse: quante), poi «Interrompi», poi da capo le stesse mosse
-    const gioca = (mosse = Infinity) => {
-      const m = createMatch(g.rules, { seats: 2, seed: '5c09a5c09a5c09a5c09a5c09a5c09a5c', options: resolveOptions(g.rules, {}) });
-      const st = () => ({ table: tavolo('scopa', 'partita', 0, 2), me: { id: 'g0', seat: 0 }, view: m.view(0), legal: m.legal(0), status: m.status() });
-      const viste = [];
-      vedi(st(), ui);
-      let k = 0;
-      for (; k < mosse && !m.status().over && !viste.some((x) => x?.startsWith('Scopa!')); k++){
-        const prima = st(), t = m.status().turn;
-        if (t == null) m.act(0, { type: 'avanti' }); else { const l = m.legal(t); m.act(t, l.find((a) => a.take?.length) || l[0]); }
-        for (const f of ui.frames(prima, st())) viste.push(vedi(f.state, ui));
-      }
-      return { mosse: k, viste: viste.filter(Boolean) };
-    };
-    const prima = gioca();
+    // si gioca fino alla prima Scopa!, poi «Interrompi», poi da capo le stesse mosse
+    const prima = partitaScopa(vedi);
     assert.ok(prima.viste.some((x) => x.startsWith('Scopa!')), `nella prima partita si vede la Scopa!: ${prima.viste}`);
-    vedi({ table: tavolo('scopa', 'salotto', 0, 2), me: { id: 'g0', seat: null } }, ui);   // «Interrompi»: played resta 0
-    assert.deepEqual(gioca(prima.mosse).viste, prima.viste, 'la partita dopo «Interrompi» mostra le stesse scene, con le stesse chiavi');
+    vedi({ table: tavolo('scopa', 'salotto', 0, 2), me: { id: 'g0', seat: null } }, UI.scopa);   // «Interrompi»: played resta 0
+    assert.deepEqual(partitaScopa(vedi, { mosse: prima.mosse }).viste, prima.viste, 'la partita dopo «Interrompi» mostra le stesse scene, con le stesse chiavi');
+  } finally { viaBrowser(); }
+});
+
+test('spazio delle scene: ricollegandosi dopo «Ancora» la stessa Scopa! della partita nuova si vede di nuovo', () => {
+  browserFinto();
+  try {
+    const vedi = scheda();
+    const prima = partitaScopa(vedi);
+    assert.ok(prima.viste.some((x) => x.startsWith('Scopa!')), `nella prima partita si vede la Scopa!: ${prima.viste}`);
+    // il collegamento cade: la partita finisce (played 1) e il capotavola tocca «Ancora» senza che la scheda lo veda.
+    // net.js si ricollega da solo (niente enter(), niente schermata nuova): il primo stato è la partita dopo, già iniziata
+    const dopo = partitaScopa(vedi, { mosse: prima.mosse, played: 1, dopo: prima.ultimo });
+    assert.deepEqual(dopo.viste, prima.viste, 'la partita dopo il rientro mostra le stesse scene, con le stesse chiavi');
   } finally { viaBrowser(); }
 });
 

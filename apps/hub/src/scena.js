@@ -46,20 +46,28 @@ export function scena({ livello = 2, titolo = '', sotto = '', carte = [], icona:
 
 /**
  * Lo spazio delle chiavi delle scene (dopoDisegno): le chiavi dei giochi ripartono a ogni partita, quindi lo spazio
- * cambia ogni volta che in questa scheda comincia una partita nuova, cioè quando la fase diventa 'partita' da un'altra
- * fase («Via», «Ancora», e dopo «Interrompi» o un cambio di regole, che passano dal salotto) o cambia il gioco.
- * Non si usa table.played: con «Interrompi» non cambia, e nel fotogramma dell'ultima presa (fase 'partita' su uno stato
- * già finito, ui.frames) è già cresciuto. Lo spazio della fine resta quello della partita appena finita.
+ * cambia ogni volta che in questa scheda comincia una partita nuova:
+ *  - la fase diventa 'partita' da un'altra fase («Via», «Ancora», e dopo «Interrompi» o un cambio di regole, che
+ *    passano dal salotto), o cambia il gioco;
+ *  - uno stato vero in 'partita' ha un table.played diverso dall'ultimo visto: la scheda era scollegata mentre la
+ *    partita finiva e il capotavola toccava «Ancora» (net.js si ricollega da solo, senza schermata nuova), quindi non
+ *    ha visto né la fine né il via. played conta le partite finite: in una partita in corso non cambia mai.
+ * Il fotogramma dell'ultima presa (ui.frames: fase 'partita' imposta su uno stato già finito, status.over, con played
+ * già cresciuto) non conta come stato vero: resta nella partita appena finita, come la fine.
+ * Resta un caso che nessuno dei due segni vede: scollegati durante «Interrompi» e il «Via» dopo (stessa fase, stesso
+ * played); era così anche con lo spazio fatto da gioco e played.
  * → una funzione (stato mostrato) → 'gioco:n'; con un altro tavolo (o senza stato) si ricomincia a contare le fasi.
  */
 export function spazioScene(){
-  let n = 0, fase = null, gioco = null, tavolo = null;
+  let n = 0, fase = null, gioco = null, tavolo = null, giocate = null;
   return (st) => {
     const t = st?.table;
-    if (!t || t.code !== tavolo){ fase = null; gioco = null; tavolo = t?.code ?? null; }
+    if (!t || t.code !== tavolo){ fase = null; gioco = null; giocate = null; tavolo = t?.code ?? null; }
     if (!t) return '';
-    if (t.phase === 'partita' && (fase !== 'partita' || t.game !== gioco)) n++;
+    const vera = t.phase === 'partita' && !st.status?.over;   // non il fotogramma dell'ultima presa
+    if (t.phase === 'partita' && (fase !== 'partita' || t.game !== gioco || (vera && t.played !== giocate))) n++;
     fase = t.phase; gioco = t.game;
+    if (vera) giocate = t.played;
     return `${t.game}:${n}`;
   };
 }
