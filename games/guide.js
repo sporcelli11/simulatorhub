@@ -27,8 +27,8 @@
 // Le varianti in uso al tavolo NON stanno qui: si leggono da rules.options (label, names, help) e dallo stato del tavolo.
 // Nei testi mai parole di denaro: solo «gettoni» senza valore (CLAUDE.md, 00-direzione-creativa.md §4.5).
 
-// Fonti mostrate: Wikipedia, pagat, federazioni e istituzioni. I siti commerciali (app di gioco, portali) restano solo
-// nelle ricerche, 02-benchmark-regole.md §1.1 (backlog 33; prova in test/hub/fonti.test.mjs).
+// Fonti mostrate: Wikipedia, pagat, federazioni e istituzioni. I siti commerciali (app di gioco, portali) restano
+// nelle ricerche (02-benchmark-regole.md §1.1) e nei commenti dei motori (backlog 33; prova in test/hub/fonti.test.mjs).
 const PG = (pagina, titolo) => ({ nome: `pagat.com · ${titolo}`, url: `https://www.pagat.com/${pagina}` });
 const WP = (voce, titolo = voce.replace(/_/g, ' ')) => ({ nome: `Wikipedia · ${titolo}`, url: `https://it.wikipedia.org/wiki/${voce}` });
 

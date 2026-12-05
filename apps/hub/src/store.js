@@ -29,10 +29,11 @@ export const ricordo = {
   },
 };
 
-/** I ricordi degli aiuti che si vedono una volta sola, come prefissi di chiave: tavolata.aiuto.trascina è la mano
- *  disegnata (gesti.js, AIUTO); tavolata.intro e tavolata.giocato.<id> sono gli aiuti che si spengono dopo la prima
- *  partita (main.js). Una chiave nuova di un aiuto va aggiunta qui (prova: test/hub/aiuti.test.mjs). */
-export const AIUTI = ['tavolata.aiuto.', 'tavolata.intro', 'tavolata.giocato.'];
+/** I ricordi degli aiuti che si vedono una volta sola, come prefissi di chiave. Oggi l'unico aiuto che legge un
+ *  ricordo è la mano disegnata, tavolata.aiuto.trascina (gesti.js, AIUTO); un aiuto nuovo usa tavolata.aiuto.<nome>.
+ *  tavolata.intro e tavolata.giocato.<id> non sono aiuti: main.js li scrive alla fine della prima partita, ma nessun
+ *  aiuto li legge (01-voce-degli-utenti.md P15), quindi qui non stanno. Prova: test/hub/aiuti.test.mjs. */
+export const AIUTI = ['tavolata.aiuto.'];
 /** «Rivedi i suggerimenti» (Come funziona): dimentica gli aiuti già visti. Nome, mazzo, tavoli, leghe e scelte restano. */
 export function rivediAiuti(){ for (const p of AIUTI) ricordo.azzera(p); }
 

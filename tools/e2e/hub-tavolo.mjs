@@ -225,7 +225,7 @@ try {
   }
   await solo.waitForSelector('.tel-fine', { timeout: 20000 }); await shot(solo, '13-solo-fine');
 
-  step('«Rivedi i suggerimenti» (Come funziona): gli aiuti tornano subito, senza ricaricare la pagina');
+  step('«Rivedi i suggerimenti» (Come funziona): la mano disegnata torna subito, senza ricaricare la pagina');
   const aiuti = () => solo.evaluate(() => Object.keys(localStorage).filter((k) => /^tavolata\.(aiuto\.|intro|giocato\.)/.test(k)).sort());
   const nuovaPartita = async () => {
     await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('[data-form="computer"]');
@@ -237,7 +237,8 @@ try {
   assert.deepEqual(await aiuti(), ['tavolata.aiuto.trascina', 'tavolata.giocato.briscola', 'tavolata.intro'], 'aiuti già visti');
   await solo.evaluate(() => { location.hash = '#/come'; });
   await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');
-  assert.deepEqual(await aiuti(), [], 'nessun aiuto ricordato');
+  assert.match(await solo.textContent('[data-k="aiuti-ok"]'), /torna la mano che mostra come trascinare le carte/);
+  assert.deepEqual(await aiuti(), ['tavolata.giocato.briscola', 'tavolata.intro'], 'si dimentica solo la mano; i ricordi della prima partita restano');
   await nuovaPartita();
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
 

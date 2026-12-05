@@ -206,7 +206,7 @@ function follow(st){
   else if (!st.me && st.table.phase !== 'partita' && savedName() && !leaving && helloKey !== fase){ helloKey = fase; conn.hello(savedName()); }
   if (st.me){
     ricordaTavolo(r.code, st.table.game);
-    // aiuti che si spengono dopo la prima partita (04 §5.2: O1, O3)
+    // ricordo della prima partita (04 §5.2: O1, O3): oggi nessun aiuto lo legge (01-voce-degli-utenti.md P15)
     if (st.table.phase === 'fine' && lastPhase === 'partita' && st.me.seat != null){
       ricordo.set('tavolata.intro', '1');
       ricordo.set(`tavolata.giocato.${st.table.game}`, (Number(ricordo.get(`tavolata.giocato.${st.table.game}`)) || 0) + 1);
