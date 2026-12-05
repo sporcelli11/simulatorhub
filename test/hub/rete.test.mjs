@@ -37,7 +37,8 @@ for (const [k, v] of Object.entries({
   },
 })){ salvati[k] = Object.getOwnPropertyDescriptor(globalThis, k); Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true }); }
 
-const { connectTable } = await import('../../apps/hub/src/net.js');
+const { connectTable, AVVISI_RETE } = await import('../../apps/hub/src/net.js');
+const { TABLE_LIMITS } = await import('../../services/table/src/table.js');
 
 /** Un tavolo collegato con l'orologio finto: lo stato del collegamento (onLink) finisce in links. */
 function collega(t, extra = {}){
@@ -119,6 +120,7 @@ test('rete: quando torna la rete («online») si riprova subito, senza aspettare
 test('rete: un tentativo che resta appeso (rete ferma) si lascia dopo 10 s; con «online» se ne fa subito uno nuovo', async (t) => {
   const { links } = collega(t);
   ultimo().apri();
+  rete = false;                               // rete ferma: nemmeno la GET riceve risposta
   ultimo().cade();
   await corri(t, 800);
   const appeso = ultimo();
@@ -173,6 +175,7 @@ test('rete: un collegamento che non risponde più al battito si chiude e si ripr
   await corri(t, 10000, 1000);
   assert.equal(made.length, 1, 'ha risposto: resta lo stesso collegamento');
   // la galleria senza che il telefono se ne accorga: il socket sembra aperto ma nessuno risponde più
+  rete = false;
   await corri(t, 10000, 1000);               // secondo battito a 40 s, nessuna risposta
   await corri(t, 7000, 1000);
   assert.equal(links.at(-1), 'attesa', 'collegamento muto: la barra compare');
@@ -207,7 +210,7 @@ test('rete: «Tavolo non trovato» solo dopo un 404 vero di GET /api/tavoli/CODI
   risposta = { status: 404, body: { error: 'non-trovato' } };
   ultimo().cade();
   await giro();
-  assert.deepEqual(chieste, [`/api/tavoli/${CODE}`], 'una GET nuova sul tavolo');
+  assert.deepEqual(chieste, [`/api/tavoli/${CODE}?role=p`], 'una GET nuova sul tavolo');
   assert.equal(a.links.at(-1), 'assente');
   const n = made.length;
   await corri(t, 30000, 1000);
@@ -263,6 +266,74 @@ test('rete: dopo close() nessun tentativo, nemmeno con «online» o il ritorno d
   documento.dispatchEvent(new Event('visibilitychange'));
   await corri(t, 30000, 1000);
   assert.equal(made.length, 1);
+});
+
+// Una barra dice solo ciò che net.js sa (revisione del 05/12/2026): con la rete che funziona e il tavolo che rifiuta
+// il collegamento (429 'troppe-tv' o 'troppi' del Durable Object) «Sei senza rete» sarebbe falso.
+test('rete: il sito risponde e il tavolo c’è, ma il collegamento non si apre: «Il tavolo non risponde», non «senza rete»', async (t) => {
+  const { links } = collega(t);
+  ultimo().apri();
+  ultimo().cade();
+  assert.equal(links.at(-1), 'attesa', 'appena cade, prima della risposta: senza rete');
+  await giro();
+  assert.equal(links.at(-1), 'non-risponde', 'la GET risponde 200: la rete c’è');
+  await cadono(t, 30000);
+  assert.deepEqual(links, ['ok', 'attesa', 'non-risponde'], 'la barra non torna a «senza rete» a ogni tentativo');
+  assert.ok(made.length >= 5, 'si continua a riprovare');
+  // «offline» tra un tentativo e l'altro: subito senza rete
+  finestra.dispatchEvent(new Event('offline'));
+  assert.equal(links.at(-1), 'attesa');
+  // la rete torna, ma la GET non riceve risposta (portale del Wi-Fi che risponde con la sua pagina): resta senza rete
+  risposta = { status: 200, body: '"<html>"' };
+  await cadono(t, 9000);
+  assert.equal(links.at(-1), 'attesa', 'una risposta che non viene dal tavolo non dice che la rete c’è');
+  assert.ok(!links.includes('assente'));
+});
+
+test('rete: la quinta TV legge «Ci sono già 4 TV», mai «Sei senza rete»; riprova ed entra quando una TV si spegne', async (t) => {
+  const { links } = collega(t, { role: 'tv', name: '' });
+  risposta = { status: 200, body: { code: CODE, pieno: 'troppe-tv' } };
+  ultimo().cade();                            // il tavolo rifiuta il collegamento (429 'troppe-tv')
+  assert.deepEqual(links, [], 'mai collegata: resta «Mi collego al tavolo…» finché la GET non risponde');
+  await giro();
+  assert.deepEqual(links, ['troppe-tv']);
+  await cadono(t, 40000);
+  assert.deepEqual(links, ['troppe-tv'], 'la barra resta quella a ogni tentativo');
+  assert.ok(made.length >= 6, `si continua a riprovare, un posto si può liberare: ${made.length} tentativi`);
+  // una TV si spegne: al tentativo dopo si entra
+  risposta = { status: 200, body: { code: CODE } };
+  await corri(t, 8000);
+  assert.equal(ultimo().readyState, 0);
+  ultimo().apri();
+  assert.equal(links.at(-1), 'ok');
+  // il segno della pagina: lo stesso a ogni tentativo e nella GET, così il tavolo sostituisce il collegamento di prima
+  const segni = new Set(made.map((w) => new URL(w.url).searchParams.get('schermo')));
+  assert.equal(segni.size, 1, 'un solo segno per la pagina');
+  const [segno] = segni;
+  assert.match(segno, /^[0-9a-f]{16}$/);
+  assert.ok(chieste.length >= 1 && chieste.every((u) => u === `/api/tavoli/${CODE}?role=tv&schermo=${segno}`), chieste.join(' '));
+});
+
+test('rete: il telefono in più su un tavolo pieno di collegamenti legge «Il tavolo è pieno»; dopo un collegamento riuscito la barra parte da «senza rete»', async (t) => {
+  const { links } = collega(t);
+  ultimo().apri();
+  risposta = { status: 200, body: { code: CODE, pieno: 'troppi' } };
+  ultimo().cade();
+  await giro();
+  assert.deepEqual(links, ['ok', 'attesa', 'troppi']);
+  assert.equal(new URL(made[0].url).searchParams.get('schermo'), null, 'il telefono non manda il segno della TV');
+  await cadono(t, 20000);
+  assert.equal(links.at(-1), 'troppi');
+});
+
+test('rete: i testi delle barre sono brevi e dicono il limite vero delle TV', () => {
+  assert.deepEqual(Object.keys(AVVISI_RETE).sort(), ['attesa', 'non-risponde', 'troppe-tv', 'troppi']);
+  assert.equal(AVVISI_RETE.attesa, 'Sei senza rete: riprendo appena torna');
+  assert.ok(AVVISI_RETE['troppe-tv'].includes(` ${TABLE_LIMITS.tvs} TV`), `il numero è TABLE_LIMITS.tvs: ${AVVISI_RETE['troppe-tv']}`);
+  for (const testo of Object.values(AVVISI_RETE)){
+    assert.ok(testo.split(/\s+/).length <= 8, `una riga breve: ${testo}`);
+    assert.doesNotMatch(testo, /[!—–]|soldi|scommess|vincit/i);
+  }
 });
 
 test.after(() => { for (const [k, d] of Object.entries(salvati)){ if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });

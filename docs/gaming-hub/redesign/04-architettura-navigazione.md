@@ -635,6 +635,9 @@ Chromecast vero.
 | Tavolo non trovato | «Tavolo non trovato» · «Nessun tavolo aperto ha il codice {CODICE}. Controlla le lettere sulla TV: i tavoli si chiudono dopo 6 ore senza giocare.» | «Riscrivi il codice» (`#/entra`) · «Torna all'inizio»; sulla TV solo «Torna all'inizio» |
 | Partita in corso (chi arriva tardi) | «Partita in corso» · «Al tavolo {CODICE} si gioca a {Gioco}. Ti siedi appena finisce questa partita: lascia aperta questa pagina.» | «Regole di {Gioco}» · «Torna all'inizio» · P2 «Guarda il tavolo» (vista della TV) |
 | Collegamento perso | «Sei senza rete: riprendo appena torna» (barra sul telefono e sulla TV, dal 05/12/2026: si riprova senza fine, «Tavolo non trovato» solo dopo un 404 vero del tavolo; `apps/hub/src/net.js`) | — |
+| Collegamento che non si apre con la rete che c'è | «Il tavolo non risponde: riprovo» (la GET del tavolo risponde, il collegamento no) | — |
+| Quinta TV sullo stesso tavolo | «Ci sono già 4 TV: spegnine una» (barra; si riprova e la TV entra appena un'altra si spegne; la stessa pagina che si ricollega non conta due volte; provato nel server di sviluppo e con il Durable Object finto, non ancora sul sito) | — |
+| Collegamenti finiti (64) | «Il tavolo è pieno: riprovo tra poco» (barra) | — |
 | Tavolo pieno | «Il tavolo è pieno: ci sono già 30 persone.» | «Torna all'inizio» |
 | Capotavola uscito | avviso a tutti: «{Nome} ha lasciato il tavolo: ora il capotavola è {Nome}.» | — |
 | Capotavola non collegato (P1) | «{Nome} non è collegato. Se non torna entro un minuto, il capotavola passa a {Nome}.» | — |

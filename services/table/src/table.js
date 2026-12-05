@@ -25,6 +25,19 @@ import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } fr
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000 });
+/** Un collegamento nuovo con questo ruolo si rifiuta? 'troppe-tv' (il tavolo è già su TABLE_LIMITS.tvs TV), 'troppi'
+ *  (già members * 2 + tvs collegamenti) oppure null. ruoli: i ruoli dei collegamenti aperti, senza quelli di cui il nuovo
+ *  prende il posto (schermoDi). Lo usano il Durable Object, il server di sviluppo e GET /api/tavoli/CODICE, che lo dice
+ *  a net.js: la TV in più legge «Ci sono già 4 TV: spegnine una», non «Sei senza rete». */
+export function rifiutaCollegamento(role, ruoli){
+  if (role === 'tv' && ruoli.filter((r) => r === 'tv').length >= TABLE_LIMITS.tvs) return 'troppe-tv';
+  if (ruoli.length >= TABLE_LIMITS.members * 2 + TABLE_LIMITS.tvs) return 'troppi';
+  return null;
+}
+/** Il segno della pagina della TV (net.js: uno per pagina aperta, uguale a ogni nuovo tentativo). La stessa pagina che
+ *  si ricollega prende il posto del suo collegamento di prima, che dopo un buco di rete il tavolo può credere ancora
+ *  aperto: altrimenti quattro buchi di rete basterebbero a chiudere fuori la TV. */
+export const schermoDi = (role, v) => (role === 'tv' && typeof v === 'string' && /^[0-9a-f]{8,32}$/.test(v) ? v : '');
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';          // senza I e O, facili da confondere sulla TV
 export const CODE_LENGTH = 5;
 export const isCode = (c) => typeof c === 'string' && c.length === CODE_LENGTH && [...c].every((x) => CODE_ALPHABET.includes(x));

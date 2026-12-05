@@ -18,6 +18,12 @@ export function guestKey(){
 export const savedName = () => store.get('tavolata.nome') || '';
 export const saveName = (n) => store.set('tavolata.nome', n);
 
+/** Il segno della pagina della TV (services/table/src/table.js, schermoDi): 16 cifre esadecimali a caso. */
+function segno(){
+  const b = new Uint8Array(8); crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+}
+
 export async function createTableOnline(){
   const r = await fetch('/api/tavoli', { method: 'POST' });
   if (!r.ok) throw new Error('Non riesco ad aprire un tavolo. Riprova tra poco.');
@@ -31,13 +37,25 @@ export async function createTableOnline(){
 export const RIPRESA = Object.freeze({ primaMs: 400, massimoMs: 8000, aperturaMs: 10000, battitoMs: 20000, rispostaMs: 6000, salutoMs: 3000 });
 export const attesaRipresa = (n) => Math.min(RIPRESA.massimoMs, RIPRESA.primaMs * 2 ** n);
 
+/** Le barre del collegamento (main.js, linkBar), una per stato di onLink: ognuna dice solo ciò che net.js sa.
+ *  4 è TABLE_LIMITS.tvs (services/table/src/table.js; la prova in test/hub/rete.test.mjs controlla che siano uguali). */
+export const AVVISI_RETE = Object.freeze({
+  attesa: 'Sei senza rete: riprendo appena torna',     // nessuna risposta dal sito: la rete non c'è (o non ancora)
+  'non-risponde': 'Il tavolo non risponde: riprovo',   // il sito risponde e il tavolo c'è, ma il collegamento non si apre
+  'troppe-tv': 'Ci sono già 4 TV: spegnine una',       // il tavolo rifiuta la quinta TV (429 'troppe-tv')
+  troppi: 'Il tavolo è pieno: riprovo tra poco',       // il tavolo rifiuta un collegamento in più (429 'troppi')
+});
+
 /**
- * role: 'tv' oppure 'p'. onState(stato) · onError({code,msg}) · onLink('ok'|'attesa'|'assente')
- * Un buco di rete non chiude mai il tavolo sullo schermo: 'attesa' e nuovi tentativi senza fine, subito quando torna
- * la rete («online») o la pagina (visibilitychange, pageshow dalla cache). 'assente' solo dopo un 404 vero del
- * tavolo: una GET nuova a /api/tavoli/CODICE che risponde { error: 'non-trovato' } (un 404 di un proxy o di un portale
- * Wi-Fi non conta). Al collegamento il tavolo manda subito uno stato senza «me» (non sa ancora chi sei): dopo il
- * saluto quello stato aspetta la risposta (fino a 3 s), così chi è seduto non vede «Partita in corso» per un attimo.
+ * role: 'tv' oppure 'p'. onState(stato) · onError({code,msg}) · onLink(stato): 'ok', 'assente' o uno degli stati di
+ * AVVISI_RETE. Un collegamento che cade non chiude mai il tavolo sullo schermo: nuovi tentativi senza fine, subito
+ * quando torna la rete («online») o la pagina (visibilitychange, pageshow dalla cache). Dopo ogni tentativo non
+ * riuscito una GET nuova a /api/tavoli/CODICE dice perché: nessuna risposta → 'attesa' (senza rete); 200 { pieno } →
+ * 'troppe-tv' o 'troppi' (il tavolo rifiuta il collegamento: si riprova, un posto si può liberare); 200 → 'non-risponde';
+ * 404 { error: 'non-trovato' } → 'assente', e basta tentativi (un 404 di un proxy o di un portale Wi-Fi non conta).
+ * La TV manda un segno della pagina (schermo): ricollegandosi prende il posto del suo collegamento di prima.
+ * Al collegamento il tavolo manda subito uno stato senza «me» (non sa ancora chi sei): dopo il saluto quello stato
+ * aspetta la risposta (fino a 3 s), così chi è seduto non vede «Partita in corso» per un attimo.
  */
 export function connectTable({ code, role, name, onState, onError, onLink }){
   let ws = null;            // il collegamento di adesso, in apertura o aperto; null tra un tentativo e l'altro
@@ -45,7 +63,11 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
   let fails = 0;            // tentativi falliti di fila: l'attesa cresce con questi
   let retry = null, limite = null, ping = null, muto = null, verifica = null, myName = name;
   let saluto = null;        // saluto mandato e risposta non ancora arrivata: { stato, timer }
-  const url = `${location.origin.replace(/^http/, 'ws')}/api/tavoli/${code}/ws?role=${role}`;
+  let perche = 'attesa';    // perché il collegamento non c'è, secondo l'ultima GET (cerca)
+  let detto = null;         // l'ultimo stato detto alla pagina
+  const di = (s) => { if (s !== detto){ detto = s; onLink?.(s); } };
+  const chi = role === 'tv' ? `role=tv&schermo=${segno()}` : `role=${role}`;
+  const url = `${location.origin.replace(/^http/, 'ws')}/api/tavoli/${code}/ws?${chi}`;
   const hello = () => {
     if (role !== 'p' || !(myName || store.get(`tavolata.seduto.${code}`))) return;
     send({ t: 'ciao', name: myName || '', key: guestKey() });
@@ -61,7 +83,7 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
     sock.onopen = () => {
       if (sock !== ws) return;
       clearTimeout(limite); limite = null;
-      fails = 0; onLink?.('ok'); hello();
+      fails = 0; perche = 'attesa'; di('ok'); hello();
       ping = setInterval(controlla, RIPRESA.battitoMs);
     };
     sock.onmessage = (e) => {
@@ -84,26 +106,36 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
     clearTimeout(limite); clearInterval(ping); clearTimeout(muto); clearTimeout(saluto?.timer); limite = ping = muto = saluto = null;
     if (sock && sock.readyState < 2) try { sock.close(); } catch { /* */ }
   }
-  /** Il collegamento non serve più (chiuso, muto, appeso, rete giù): lo si lascia e si riprova. */
+  /** Il collegamento non serve più (chiuso, muto, appeso, rete giù): lo si lascia e si riprova. Fino alla risposta
+   *  della GET resta il perché di prima (dopo un collegamento riuscito: senza rete), così la barra non cambia a ogni
+   *  tentativo; una pagina mai collegata resta su «Mi collego al tavolo…» finché la GET non risponde. */
   function perso(){
     stacca();
     if (closed) return;
-    fails++; onLink?.('attesa');
+    fails++; if (detto !== null) di(perche);
     retry = setTimeout(open, attesaRipresa(fails));
     cerca();
   }
-  /** Il tavolo c'è ancora? Una GET nuova: solo un 404 del tavolo dice di no. Senza risposta in 8 s si lascia perdere. */
+  /** Perché il collegamento non c'è? Una GET nuova al tavolo; senza risposta in 8 s si lascia perdere (senza rete).
+   *  Conta solo una risposta del tavolo: 404 { error: 'non-trovato' } o 200 { code } con il codice giusto. */
   function cerca(){
     if (verifica) return;
     const stop = typeof AbortController === 'function' ? new AbortController() : null;
     verifica = setTimeout(() => stop?.abort(), RIPRESA.massimoMs);
-    Promise.resolve().then(() => fetch(`/api/tavoli/${code}`, { cache: 'no-store', signal: stop?.signal }))
-      .then(async (r) => r.status === 404 && (await r.json())?.error === 'non-trovato')
-      .catch(() => false)
-      .then((manca) => {
+    Promise.resolve().then(() => fetch(`/api/tavoli/${code}?${chi}`, { cache: 'no-store', signal: stop?.signal }))
+      .then(async (r) => {
+        if (r.status !== 404 && r.status !== 200) return 'attesa';
+        const b = await r.json();
+        if (r.status === 404) return b?.error === 'non-trovato' ? 'assente' : 'attesa';
+        if (b?.code !== code) return 'attesa';
+        return b.pieno === 'troppe-tv' || b.pieno === 'troppi' ? b.pieno : 'non-risponde';
+      })
+      .catch(() => 'attesa')
+      .then((esito) => {
         clearTimeout(verifica); verifica = null;
-        if (!manca || closed || ws?.readyState === 1) return;
-        chiudi(); onLink?.('assente');
+        if (closed || ws?.readyState === 1) return;
+        if (esito === 'assente'){ chiudi(); di('assente'); return; }
+        perche = esito; di(perche);
       });
   }
   /** Un battito: se entro 6 s non arriva niente, il collegamento è muto (galleria, Wi-Fi cambiato) e si riprende. */
@@ -119,7 +151,8 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
     if (ws?.readyState === 1) return controlla();
     stacca(); open();
   }
-  const giu = () => { if (ws && !closed) perso(); };
+  /** «offline»: la rete non c'è, qualunque cosa abbia detto l'ultima GET. */
+  const giu = () => { if (closed) return; perche = 'attesa'; if (ws) perso(); else di(perche); };
   const visibile = () => { if (doc?.visibilityState !== 'hidden') subito(); };
   const dallaCache = (e) => { if (e?.persisted) subito(); };   // pagina ripresa dalla cache del browser (indietro)
   const win = typeof window !== 'undefined' ? window : globalThis, doc = typeof document !== 'undefined' ? document : null;

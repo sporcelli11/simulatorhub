@@ -4,14 +4,17 @@
 // manda «offline» e «online»); il telefono di Anna entra in una galleria (nessun evento: il sistema chiude il
 // collegamento, e la rete torna senza avvisare). La barra «Sei senza rete» compare, «Tavolo non trovato» mai; Bruno
 // intanto gioca. Torna la rete: telefono e TV riprendono lo stesso posto e la partita va avanti fino alla fine. Poi lo
-// schermo acceso (navigator.wakeLock finto, che registra le richieste) e un codice che non esiste: lì sì, «Tavolo non
-// trovato», sul telefono e sulla TV.
+// schermo acceso (navigator.wakeLock finto, che registra le richieste); la TV che si ricollega prende il posto del suo
+// collegamento di prima; la quinta TV legge «Ci sono già 4 TV: spegnine una» (mai «Sei senza rete») ed entra quando
+// una TV si spegne; un codice che non esiste: lì sì, «Tavolo non trovato», sul telefono e sulla TV.
 // Uso: npx vite build && node tools/e2e/hub-rete.mjs (screenshot in tools/e2e/out/rete-*.png).
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { stateFor } from '../../services/table/src/table.js';
+import { RIPRESA } from '../../apps/hub/src/net.js';
 import { GAMES } from '../../games/index.js';
 
 const require = createRequire(import.meta.url);
@@ -53,9 +56,11 @@ const sveglia = () => {
 const galleria = () => {
   for (const ev of ['offline', 'online']) window.addEventListener(ev, (e) => { if (window.__galleria) e.stopImmediatePropagation(); });
   // i titoli delle pagine d'attesa mostrati, anche per un attimo («Partita in corso» a chi è seduto sarebbe un errore)
-  window.__titoli = [];
-  new MutationObserver(() => { const h = document.querySelector('.pagina-attesa h1')?.textContent.trim(); if (h && window.__titoli.at(-1) !== h) window.__titoli.push(h); })
-    .observe(document, { childList: true, subtree: true, characterData: true });
+  window.__titoli = []; window.__barre = [];   // e le barre del collegamento mostrate
+  new MutationObserver(() => {
+    const h = document.querySelector('.pagina-attesa h1')?.textContent.trim(); if (h && window.__titoli.at(-1) !== h) window.__titoli.push(h);
+    const b = document.querySelector('.avviso-rete')?.textContent.trim(); if (b && window.__barre.at(-1) !== b) window.__barre.push(b);
+  }).observe(document, { childList: true, subtree: true, characterData: true });
 };
 const page = async (opts, label) => {
   const ctx = await browser.newContext(opts);
@@ -128,17 +133,30 @@ try {
 
   step(`buco di rete per ${SENZA_RETE_MS / 1000} s: la TV perde il Wi-Fi, il telefono di Anna entra in una galleria`);
   const annaCtx = anna.context(), tvCtx = tv.context();
+  const segnoTV = [...tavolo.conns].map((c) => c.att.schermo).find(Boolean);
+  assert.match(segnoTV || '', /^[0-9a-f]{16}$/, 'la TV manda il segno della pagina');
   await anna.evaluate(() => { window.__galleria = true; });
   await annaCtx.setOffline(true); await tvCtx.setOffline(true);
   // la rete chiude il collegamento di Anna (come un'antenna persa o un NAT che scade): al telefono arriva la chiusura
   for (const c of tavolo.conns) if (c.att.id === idDi('Anna')) c.ws.terminate();
-  const t0 = Date.now();
-  await anna.waitForFunction((t) => document.querySelector('.avviso-rete')?.textContent.includes(t), BARRA, { timeout: 8000 });
+  const tGiu = Date.now();
+  // di solito la chiusura arriva al telefono subito; a volte Chromium senza rete la trattiene (visto una volta nella
+  // batteria npm run e2e:hub): allora se ne accorge il battito di net.js, entro 20 + 6 s, come in una galleria vera
+  const battito = RIPRESA.battitoMs + RIPRESA.rispostaMs + 4000;
   await tv.waitForFunction((t) => document.querySelector('.avviso-rete')?.textContent.includes(t), BARRA, { timeout: 8000 });
-  console.log(`  barra sul telefono e sulla TV dopo ${Date.now() - t0} ms`);
+  await anna.waitForFunction((t) => document.querySelector('.avviso-rete')?.textContent.includes(t), BARRA, { timeout: battito });
+  console.log(`  barra sul telefono e sulla TV dopo ${Date.now() - tGiu} ms`);
+  const t0 = Date.now();                       // da qui i 10 s senza rete con la barra
   const bt = await box(tv, '.avviso-rete');
   assert.ok(bt.y >= 1080 * 0.025 && bt.x >= 1920 * 0.025, `in partita la barra è dentro i margini sicuri: ${JSON.stringify(bt)}`);
   await shot(anna, 'telefono-senza-rete'); await shot(tv, 'tv-senza-rete');
+  const tvSulTavolo = () => [...tavolo.conns].filter((c) => c.att.role === 'tv').length;
+  // online il tavolo può credere ancora aperto il collegamento della TV (la chiusura si è persa con la rete); qui
+  // Chromium la consegna, quindi lo si simula: un collegamento con il segno della TV che resta aperto sul tavolo
+  console.log(`  collegamenti della TV che il tavolo crede aperti: ${tvSulTavolo()}; se ne aggiunge uno con lo stesso segno`);
+  const fantasma = new WebSocket(`${srv.url.replace('http', 'ws')}/api/tavoli/${code}/ws?role=tv&schermo=${segnoTV}`, { origin: srv.url });
+  const fantasmaChiuso = new Promise((ok) => fantasma.on('close', ok));
+  await new Promise((ok, no) => { fantasma.on('open', ok); fantasma.on('error', no); });
   const mossePrima = mosse();
   while (Date.now() - t0 < SENZA_RETE_MS){
     assert.equal(await nonTrovato(anna), false, 'senza rete il telefono non dice «Tavolo non trovato»');
@@ -166,6 +184,8 @@ try {
   await anna.evaluate(() => { window.__galleria = false; });
   assert.equal(hash(anna), `#/t/${code}`); assert.equal(hash(tv), `#/tv/${code}`);
   await anna.waitForSelector('.tel-mano'); await tv.waitForSelector('.tv-tavolo');
+  await fantasmaChiuso;
+  assert.equal(tvSulTavolo(), 1, 'la TV ricollegata ha preso il posto del suo collegamento di prima: una TV sola');
   // lo stesso posto: il tavolo riconosce la chiave di Anna, nessun giocatore nuovo; Anna è di nuovo collegata
   const veri = tavolo.table.members.filter((m) => !m.bot);
   assert.deepEqual(veri.map((m) => m.name), ['Anna', 'Bruno'], 'nessun posto nuovo: gli stessi due giocatori');
@@ -199,6 +219,32 @@ try {
   assert.equal(await tv.evaluate(() => window.__blocchiAttivi()), 0);
   await tv.evaluate(() => window.__nascondi(false));
   await tv.waitForFunction((n) => window.__sveglia.length === n + 1 && window.__blocchiAttivi() === 1, prima, { timeout: 3000 });
+
+  step('quattro TV sul tavolo; la quinta legge «Ci sono già 4 TV: spegnine una», mai «Sei senza rete», ed entra quando una si spegne');
+  const QUATTRO = 'Ci sono già 4 TV: spegnine una';
+  const altre = [];
+  for (let i = 2; i <= 4; i++){
+    const p = await page({ viewport: { width: 960, height: 540 } }, `tv${i}`);
+    await p.goto(`${srv.url}/#/tv/${code}`); await p.waitForSelector('.tv-fine');
+    altre.push(p);
+  }
+  assert.equal(tvSulTavolo(), 4);
+  const quinta = await page({ viewport: { width: 1920, height: 1080 } }, 'tv5');
+  const t3 = Date.now();
+  await quinta.goto(`${srv.url}/#/tv/${code}`);
+  await quinta.waitForFunction((t) => document.querySelector('.avviso-rete')?.textContent.includes(t), QUATTRO, { timeout: 5000 });
+  console.log(`  quinta TV: «${QUATTRO}» in ${Date.now() - t3} ms`);
+  await shot(quinta, 'tv-quinta');
+  await quinta.waitForTimeout(4000);           // qualche tentativo: la barra resta quella
+  assert.deepEqual(await quinta.evaluate(() => window.__barre), [QUATTRO], 'solo la barra delle 4 TV, mai «Sei senza rete»');
+  assert.equal(await nonTrovato(quinta), false);
+  assert.equal(tvSulTavolo(), 4, 'il tavolo non la fa entrare');
+  await altre[0].context().close();            // una TV si spegne
+  const t4 = Date.now();
+  await quinta.waitForSelector('.tv-fine', { timeout: 12000 });
+  await quinta.waitForFunction(() => !document.querySelector('.avviso-rete'), null, { timeout: 2000 });
+  console.log(`  una TV spenta: la quinta entra in ${Date.now() - t4} ms`);
+  assert.equal(tvSulTavolo(), 4);
 
   step('un codice che non esiste: «Tavolo non trovato» sul telefono e sulla TV');
   const solo = await page({ ...devices['Pixel 7'] }, 'solo');

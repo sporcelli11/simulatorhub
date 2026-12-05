@@ -250,6 +250,72 @@ test('GET /api/tavoli/CODICE: 200 se il tavolo c’è, 404 «non-trovato» se no
   const env = { TABLES: { idFromName: (n) => n, get: (id) => ({ fetch: async (req) => { visti.push([id, new URL(req.url).pathname, req.method]); return new Response('{}'); } }) }, ASSETS: { fetch: async () => new Response('pagina') } };
   await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDE'), env);
   assert.deepEqual(visti, [['ABCDE', '/esiste', 'GET']]);
+  const conRuolo = [];
+  const env2 = { ...env, TABLES: { idFromName: (n) => n, get: () => ({ fetch: async (req) => { conRuolo.push(new URL(req.url).search); return new Response('{}'); } }) } };
+  await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDE?role=tv&schermo=0123456789abcdef'), env2);
+  assert.deepEqual(conRuolo, ['?role=tv&schermo=0123456789abcdef'], 'ruolo e segno della TV arrivano al tavolo');
   const storto = await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDI'), env);
   assert.equal(storto.status, 404, 'un codice con la I non può esistere'); assert.equal(visti.length, 1);
+});
+
+// La quinta TV: il tavolo la rifiuta (429 'troppe-tv') e GET /api/tavoli/CODICE?role=tv lo dice, così net.js mostra
+// «Ci sono già 4 TV: spegnine una» e non «Sei senza rete». La stessa pagina della TV che si ricollega (stesso segno)
+// prende il posto del suo collegamento di prima: dopo un buco di rete il tavolo può crederlo ancora aperto.
+const SEGNI = ['a1a1a1a1a1a1a1a1', 'b2b2b2b2b2b2b2b2', 'c3c3c3c3c3c3c3c3', 'd4d4d4d4d4d4d4d4', 'e5e5e5e5e5e5e5e5'];
+test('server di sviluppo: al più 4 TV; la GET lo dice alla quinta; la stessa TV che si ricollega prende il suo posto', async () => {
+  const srv = await startDevServer({ port: 0 });
+  try {
+    const { code } = await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json();
+    const wsUrl = `${srv.url.replace('http', 'ws')}/api/tavoli/${code}/ws`;
+    const get = async (q) => (await fetch(`${srv.url}/api/tavoli/${code}?${q}`)).json();
+    const tvs = [];
+    for (const segno of SEGNI.slice(0, 4)){ const tv = client(`${wsUrl}?role=tv&schermo=${segno}`, srv.url); await tv.open(); tvs.push(tv); }
+    const contaTV = () => [...srv.tables.get(code).conns].filter((c) => c.att.role === 'tv').length;
+    assert.equal(contaTV(), 4);
+    assert.deepEqual(await get(`role=tv&schermo=${SEGNI[4]}`), { code, pieno: 'troppe-tv' }, 'la quinta TV sa perché non entra');
+    assert.deepEqual(await get('role=tv'), { code, pieno: 'troppe-tv' });
+    assert.deepEqual(await get('role=p'), { code }, 'un telefono entra');
+    assert.deepEqual(await get(`role=tv&schermo=${SEGNI[0]}`), { code }, 'la stessa TV che si ricollega entra');
+    const quinta = new WebSocket(`${wsUrl}?role=tv&schermo=${SEGNI[4]}`, { origin: srv.url });
+    const stato = await new Promise((ok) => { quinta.on('unexpected-response', (_req, res) => ok(res.statusCode)); quinta.on('error', () => ok('errore')); });
+    assert.equal(stato, 429, 'la quinta TV resta fuori');
+    // la prima TV perde la rete e si ricollega con lo stesso segno: il collegamento di prima si chiude, sempre 4 TV
+    const chiuso = new Promise((ok) => tvs[0].ws.on('close', ok));
+    const dinuovo = client(`${wsUrl}?role=tv&schermo=${SEGNI[0]}`, srv.url); await dinuovo.open();
+    await chiuso;
+    assert.equal(contaTV(), 4, 'il collegamento di prima non conta più');
+    // una TV si spegne: la quinta entra
+    const spenta = new Promise((ok) => tvs[1].ws.on('close', ok));
+    tvs[1].ws.close(); await spenta; await new Promise((ok) => setTimeout(ok, 50));
+    assert.deepEqual(await get(`role=tv&schermo=${SEGNI[4]}`), { code });
+    const ora = client(`${wsUrl}?role=tv&schermo=${SEGNI[4]}`, srv.url); await ora.open();
+    assert.equal(contaTV(), 4);
+    for (const c of [dinuovo, ora, tvs[2], tvs[3]]) c.ws.terminate();
+  } finally { await srv.close(); }
+});
+
+test('Durable Object Table: al più 4 TV; /esiste lo dice; la stessa TV che si ricollega prende il suo posto', async () => {
+  const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response;
+  globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
+  globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
+  try {
+    const ctx = fakeCtx(), obj = new Table(ctx, {});
+    await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' });
+    const [phone] = ctx.sockets;
+    for (const segno of SEGNI.slice(0, 4)) assert.ok((await obj.fetch({ url: `https://x/api/tavoli/ABCDE/ws?role=tv&schermo=${segno}` })).fake101);
+    const esiste = async (q) => (await obj.fetch({ url: `https://x/esiste?${q}` })).json();
+    assert.deepEqual(await esiste(`role=tv&schermo=${SEGNI[4]}`), { code: 'ABCDE', pieno: 'troppe-tv' });
+    assert.deepEqual(await esiste('role=p'), { code: 'ABCDE' });
+    assert.deepEqual(await esiste(`role=tv&schermo=${SEGNI[0]}`), { code: 'ABCDE' }, 'la stessa TV entra');
+    const quinta = await obj.fetch({ url: `https://x/api/tavoli/ABCDE/ws?role=tv&schermo=${SEGNI[4]}` });
+    assert.equal(quinta.status, 429); assert.deepEqual(await quinta.json(), { error: 'troppe-tv' });
+    assert.ok((await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv&schermo=zz' })).status === 429, 'un segno storto non vale');
+    // la prima TV si ricollega con lo stesso segno: il collegamento di prima si chiude e non conta più
+    const vecchia = ctx.sockets[1];
+    assert.ok((await obj.fetch({ url: `https://x/api/tavoli/ABCDE/ws?role=tv&schermo=${SEGNI[0]}` })).fake101);
+    assert.equal(vecchia.closed?.code, 4001);
+    assert.equal(phone.last().table.tv, 4, 'i telefoni vedono sempre 4 TV');
+    assert.equal(ctx.sockets.at(-1).deserializeAttachment().schermo, SEGNI[0]);
+  } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
 });

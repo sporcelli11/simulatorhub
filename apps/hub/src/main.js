@@ -34,7 +34,7 @@ import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
 import { avviso } from './avviso.js';   // avviso breve (toast) in basso
-import { connectTable, createTableOnline, savedName, saveName } from './net.js';
+import { connectTable, createTableOnline, savedName, saveName, AVVISI_RETE } from './net.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
@@ -254,13 +254,14 @@ function enter(r){
       gesti.errore();   // una carta lasciata dal dito che aspettava il tavolo torna in mano
       lastError = e.msg || 'Ora non si può.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500);
     },
-    // 'assente' arriva solo dopo un 404 vero del tavolo (net.js): un buco di rete dà 'attesa' e la barra della rete
+    // 'assente' arriva solo dopo un 404 vero del tavolo (net.js); gli altri stati senza collegamento hanno una barra
     onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
   });
   if (r.page === 'telefono') prepareCast(r.code);
   render();
 }
-const linkBar = () => (link === 'attesa' ? '<p class="avviso avviso-rete" role="status">Sei senza rete: riprendo appena torna</p>' : '');
+/** La barra del collegamento: senza rete, tavolo che non risponde, tavolo già su 4 TV o pieno (net.js, AVVISI_RETE). */
+const linkBar = () => (link !== 'ok' && link !== 'assente' && AVVISI_RETE[link] ? `<p class="avviso avviso-rete" role="status">${AVVISI_RETE[link]}</p>` : '');
 /** Lo schermo resta acceso sulla TV del tavolo e sul telefono seduto in partita (sveglia.js). */
 const schermoAcceso = () => { const r = route(); return link !== 'assente' && (r.page === 'tv' || (r.page === 'telefono' && shown?.me?.seat != null && shown.table.phase === 'partita')); };
 const errBar = () => (lastError ? `<p class="avviso errore avviso-errore" role="alert">${lastError.replace(/[<>&]/g, '')}</p>` : '');
