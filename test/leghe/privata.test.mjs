@@ -49,6 +49,20 @@ test('iscrizioni: si entra con un nome, i nomi non si ripetono, si rientra con i
   errore(() => iscrizioni(l, { keyHash: H('b'), aperte: true }), 'admin');
 });
 
+test('iscrizioni: chi è già dentro può cambiare nome, ma non prendere quello di un altro; il cambio va nello storico', () => {
+  const l = lega();
+  errore(() => entra(l, { keyHash: H('b'), nome: 'Anna', now: T0 + 1000 }), 'nome-preso');
+  errore(() => entra(l, { keyHash: H('b'), nome: 'CARLA', now: T0 + 1000 }), 'nome-preso');
+  assert.deepEqual(classifica(l).map((r) => r.nome).sort(), ['Anna', 'Bruno', 'Carla'], 'nessun nome è cambiato');
+  entra(l, { keyHash: H('b'), nome: 'Bruno', now: T0 + 1000 });
+  assert.equal(l.storico.at(-1).cosa, 'entra', 'stesso nome: niente da segnare');
+  entra(l, { keyHash: H('b'), nome: 'bruno', now: T0 + 2000 });
+  entra(l, { keyHash: H('b'), nome: 'Brunetto', now: T0 + 3000 });
+  assert.ok(classifica(l).some((r) => r.nome === 'Brunetto'));
+  assert.deepEqual(vista(l, H('a'), T0 + 3000).storico.slice(0, 2).map((s) => [s.chi, s.cosa, s.dettaglio]),
+    [['Brunetto', 'nome', 'bruno'], ['Brunetto', 'nome', 'Bruno']], 'nello storico il nome di prima');
+});
+
 test('partite: contano se due membri sono su lati diversi; computer e ospiti prendono il posto ma non i punti', () => {
   const l = lega();
   const r1 = registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0);

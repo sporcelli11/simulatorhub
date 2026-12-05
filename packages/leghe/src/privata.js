@@ -77,6 +77,11 @@ function nota(lega, chi, cosa, dettaglio, now){
   if (lega.storico.length > LEGA_LIMITI.storico) lega.storico.splice(0, lega.storico.length - LEGA_LIMITI.storico);
 }
 const azzera = (m, now) => Object.assign(m, { punti: 0, partite: 0, vinte: 0, pari: 0, quando: now });
+/** Due membri attivi non hanno lo stesso nome, senza badare alle maiuscole. io è chi lo chiede (il suo nome non conta). */
+function nomeLibero(lega, chi, io){
+  const x = chi.toLocaleLowerCase('it');
+  if (attivi(lega).some((m) => m !== io && m.nome.toLocaleLowerCase('it') === x)) no('nome-preso', `C’è già qualcuno che si chiama ${chi}: scegli un altro nome.`);
+}
 
 /** Ordine della classifica (fissato alla creazione, uguale per tutti): punti, vittorie, meno partite giocate, chi ci
  *  è arrivato prima, nome. */
@@ -112,18 +117,22 @@ function chiudiEdizione(lega, at){
   if (lega.albo.length > LEGA_LIMITI.albo) lega.albo.splice(0, lega.albo.length - LEGA_LIMITI.albo);
 }
 
-/** Entra con il codice (o rientra: chi era uscito ritrova i suoi punti). */
+/** Entra con il codice (o rientra: chi era uscito ritrova i suoi punti). Chi è già dentro e manda un altro nome lo
+ *  cambia: stesso controllo dei nomi, e il cambio resta nello storico (cosa 'nome', dettaglio il nome di prima). */
 export function entra(lega, { keyHash, nome, now = Date.now() }){
   aggiorna(lega, now);
   const chi = pulisciNome(nome);
   const io = membroDi(lega, keyHash);
   if (io?.tolto) no('tolto', 'Non fai più parte di questa lega: chiedi a chi la organizza di farti rientrare.');
-  if (io && !io.via){ if (chi && chi !== io.nome){ io.nome = chi; } return io; }
+  if (io && !io.via){
+    if (chi && chi !== io.nome){ nomeLibero(lega, chi, io); nota(lega, io.id, 'nome', io.nome, now); io.nome = chi; }
+    return io;
+  }
   if (!lega.aperta) no('chiusa', 'Le iscrizioni a questa lega sono chiuse.');
   if (lega.stato !== 'in-corso') no('finita', 'Questa lega è finita.');
   if (attivi(lega).length >= LEGA_LIMITI.membri) no('piena', `La lega è piena: ci sono già ${LEGA_LIMITI.membri} persone.`);
   if (!chi) no('nome', 'Scrivi il tuo nome.');
-  if (attivi(lega).some((m) => m.nome.toLocaleLowerCase('it') === chi.toLocaleLowerCase('it') && m !== io)) no('nome-preso', `C’è già qualcuno che si chiama ${chi}: scegli un altro nome.`);
+  nomeLibero(lega, chi, io);
   if (io){ io.via = false; io.nome = chi; nota(lega, io.id, 'rientra', '', now); lega.ultima = now; return io; }
   const m = membroNuovo(`m${lega.nextId++}`, keyHash, chi, now);
   lega.membri.push(m);
