@@ -1,7 +1,7 @@
 // Tavolo online · Durable Object «Table»: un oggetto per tavolo, stato autorevole nello storage, WebSocket in
 // hibernation. La logica è in table.js (la stessa del server di sviluppo e del gioco in solitaria nel browser).
 // Un solo allarme serve due scopi: far giocare il computer (botAt) e chiudere i tavoli abbandonati.
-import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, consegnaLeghe, TABLE_LIMITS } from './table.js';
+import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, TABLE_LIMITS } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
@@ -46,13 +46,21 @@ export class Table {
     });
     if (!(await this.load())) return json({ error: 'non-trovato' }, 404);
     const role = url.searchParams.get('role') === 'tv' ? 'tv' : 'p';
-    const live = this.sockets();
-    if (role === 'tv' && live.filter((c) => c.att.role === 'tv').length >= TABLE_LIMITS.tvs) return json({ error: 'troppe-tv' }, 429);
-    if (live.length >= TABLE_LIMITS.members * 2 + TABLE_LIMITS.tvs) return json({ error: 'troppi' }, 429);
+    const schermo = schermoDi(role, url.searchParams.get('schermo'));
+    const all = this.sockets();
+    const vecchi = schermo ? all.filter((c) => c.att.role === 'tv' && c.att.schermo === schermo) : [];   // la stessa TV di prima
+    const live = all.filter((c) => !vecchi.includes(c));
+    const pieno = rifiutaCollegamento(role, live.map((c) => c.att.role));
+    // GET /api/tavoli/CODICE (worker.js): il tavolo c'è; e se un collegamento nuovo di questo ruolo resterebbe fuori
+    if (url.pathname.endsWith('/esiste')) return json(pieno ? { code: this.table.code, pieno } : { code: this.table.code });
+    if (pieno) return json({ error: pieno }, 429);
+    for (const c of vecchi){
+      try { c.ws.serializeAttachment({ ...c.att, gone: true }); c.ws.close(4001, 'sostituito'); } catch { /* già chiuso */ }
+    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ role });
+    server.serializeAttachment(schermo ? { role, schermo } : { role });
     if (role === 'tv') this.broadcast();   // i telefoni sanno subito che la TV c'è (table.tv)
     else server.send(JSON.stringify(stateFor(this.table, { role }, { games: GAMES, online: new Set(live.map((c) => c.att.id).filter(Boolean)), tvs: live.filter((c) => c.att.role === 'tv').length })));
     return new Response(null, { status: 101, webSocket: client });

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, TABLE_LIMITS } from '../../table/src/table.js';
+import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, TABLE_LIMITS } from '../../table/src/table.js';
 import { crea as legaCrea, azione as legaAzione, info as legaInfo, risultato as legaRisultato, CORPO_MAX } from '../../lega/src/lega.js';
 import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { GAMES } from '../../../games/index.js';
@@ -31,6 +31,14 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   const tables = new Map();         // codice → { table, conns: Set, queue, timer }
   const onlineOf = (t) => new Set([...t.conns].map((c) => c.att.id).filter(Boolean));
   const tvsOf = (t) => [...t.conns].filter((c) => c.att.role === 'tv').length;
+  /** Come il Durable Object: chi entra con questo ruolo, i collegamenti di cui prende il posto (la stessa pagina della
+   *  TV che si ricollega) e il rifiuto ('troppe-tv', 'troppi' o null). */
+  const ingresso = (t, url) => {
+    const role = url.searchParams.get('role') === 'tv' ? 'tv' : 'p';
+    const schermo = schermoDi(role, url.searchParams.get('schermo'));
+    const vecchi = schermo ? [...t.conns].filter((c) => c.att.role === 'tv' && c.att.schermo === schermo) : [];
+    return { role, schermo, vecchi, pieno: rifiutaCollegamento(role, [...t.conns].filter((c) => !vecchi.includes(c)).map((c) => c.att.role)) };
+  };
   const tableSend = (t) => {
     const online = onlineOf(t), tvs = tvsOf(t);
     presence(t.table, online, Date.now());          // il capotavola scollegato da troppo passa il ruolo
@@ -64,6 +72,15 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         let code; do { code = newCode(); } while (tables.has(code));
         tables.set(code, { table: createTable(code), conns: new Set(), queue: Promise.resolve(), timer: null });
         res.writeHead(201, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ code }));
+      }
+      // il tavolo c'è ancora? come online (worker.js): 200 { code } (con { pieno } se un collegamento nuovo di quel
+      // ruolo resterebbe fuori) oppure 404 { error: 'non-trovato' }
+      const tg = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})$/);
+      if (tg && req.method === 'GET'){
+        const t = isCode(tg[1]) && tables.get(tg[1]);
+        const pieno = t && ingresso(t, url).pieno;
+        res.writeHead(t ? 200 : 404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+        return res.end(JSON.stringify(!t ? { error: 'non-trovato' } : pieno ? { code: tg[1], pieno } : { code: tg[1] }));
       }
       if ((url.pathname === '/api/leghe' || /^\/api\/leghe\/[A-Z0-9]{6}$/.test(url.pathname)) && req.method === 'POST'){
         const origin = req.headers.origin;
@@ -109,8 +126,11 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       const origin = req.headers.origin;
       if (!origin || new URL(origin).host !== req.headers.host){ socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
       if (!t){ socket.write('HTTP/1.1 404 Not Found\r\n\r\n'); socket.destroy(); return; }
+      const { role, schermo, vecchi, pieno } = ingresso(t, url);   // come il Durable Object: al più 4 TV
+      if (pieno){ socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n'); socket.destroy(); return; }
+      for (const c of vecchi){ t.conns.delete(c); c.ws.terminate(); }
       wss.handleUpgrade(req, socket, head, (ws) => {
-        const conn = { ws, att: { role: url.searchParams.get('role') === 'tv' ? 'tv' : 'p' } };
+        const conn = { ws, att: schermo ? { role, schermo } : { role } };
         t.conns.add(conn);
         ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
         if (conn.att.role === 'tv') tableSend(t);   // i telefoni sanno subito che la TV c'è (table.tv)

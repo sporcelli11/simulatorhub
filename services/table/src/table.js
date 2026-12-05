@@ -25,6 +25,19 @@ import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } fr
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000 });
+/** Un collegamento nuovo con questo ruolo si rifiuta? 'troppe-tv' (il tavolo è già su TABLE_LIMITS.tvs TV), 'troppi'
+ *  (già members * 2 + tvs collegamenti) oppure null. ruoli: i ruoli dei collegamenti aperti, senza quelli di cui il nuovo
+ *  prende il posto (schermoDi). Lo usano il Durable Object, il server di sviluppo e GET /api/tavoli/CODICE, che lo dice
+ *  a net.js: la TV in più legge «Ci sono già 4 TV: spegnine una», non «Sei senza rete». */
+export function rifiutaCollegamento(role, ruoli){
+  if (role === 'tv' && ruoli.filter((r) => r === 'tv').length >= TABLE_LIMITS.tvs) return 'troppe-tv';
+  if (ruoli.length >= TABLE_LIMITS.members * 2 + TABLE_LIMITS.tvs) return 'troppi';
+  return null;
+}
+/** Il segno della pagina della TV (net.js: uno per pagina aperta, uguale a ogni nuovo tentativo). La stessa pagina che
+ *  si ricollega prende il posto del suo collegamento di prima, che dopo un buco di rete il tavolo può credere ancora
+ *  aperto: altrimenti quattro buchi di rete basterebbero a chiudere fuori la TV. */
+export const schermoDi = (role, v) => (role === 'tv' && typeof v === 'string' && /^[0-9a-f]{8,32}$/.test(v) ? v : '');
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';          // senza I e O, facili da confondere sulla TV
 export const CODE_LENGTH = 5;
 export const isCode = (c) => typeof c === 'string' && c.length === CODE_LENGTH && [...c].every((x) => CODE_ALPHABET.includes(x));
@@ -80,6 +93,8 @@ export function wakeAt(table, now = Date.now()){
 
 function matchOf(t, games){ return t.match ? createMatch(games[t.game].rules, { saved: t.match }) : null; }
 const SERVICE = new Set(['avanti', 'chiudi']);
+/** Stessa mossa: lo stesso confronto del motore (packages/engine/src/match.js), così act() accetta ciò che passa qui. */
+const sameMove = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Il giocatore che fa le mosse di servizio: il capotavola se è collegato, altrimenti il primo giocatore vero seduto e
  *  collegato; se non c'è nessuno collegato (o chi ospita non lo dice), il capotavola. */
@@ -283,7 +298,11 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
   const bm = botMove(table, m, games);
   if (!bm){ table.botAt = null; return false; }
   const member = table.members.find((x) => x.id === table.seats[bm.seat]);
-  const action = games[table.game].bot(m.view(bm.seat), bm.legal, { level: member.bot, rnd }) || bm.legal[0];
+  // una mossa del computer che non è tra quelle valide (o un errore nel suo codice) non ferma il tavolo: vale la prima
+  // mossa valida. Altrimenti act() lancia, la sveglia non si ripunta e la partita resta ferma per tutti.
+  let scelta = null;
+  try { scelta = games[table.game].bot(m.view(bm.seat), bm.legal, { level: member.bot, rnd }); } catch { /* vale la prima */ }
+  const action = bm.legal.some((a) => sameMove(a, scelta)) ? scelta : bm.legal[0];
   m.act(bm.seat, action);
   afterMove(table, m, games, now);
   return true;

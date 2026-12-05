@@ -172,8 +172,9 @@ export function aspettaHTML(r, st, g, { bars = '' } = {}){
     ${g ? `<div class="tondi">${tondo('regole', 'regole', 'Regole')}</div>` : ''}</div>`;
 }
 
-/** Tavolo non trovato (04 §3.16). */
-export const goneHTML = (code) => `<div class="salotto pagina-attesa"><div class="centro-modulo"><h1 class="titolo-schermo">Tavolo non trovato</h1>
+/** Tavolo non trovato (04 §3.16): solo dopo un 404 vero del tavolo (net.js). Sulla TV niente «Riscrivi il codice»,
+ *  che porta a sedersi come giocatore: si torna all'inizio. */
+export const goneHTML = (code, { tv = false } = {}) => `<div class="salotto pagina-attesa"><div class="centro-modulo"><h1 class="titolo-schermo">Tavolo non trovato</h1>
   <p class="nota">Nessun tavolo ha il codice ${code}</p>
-  <a class="bt" href="#/entra">${ICON.entra}<span>Riscrivi il codice</span></a><a class="btn testo" href="#/">Torna all’inizio</a></div></div>`;
+  ${tv ? `<a class="bt" href="#/">${ICON.indietro}<span>Torna all’inizio</span></a>` : `<a class="bt" href="#/entra">${ICON.entra}<span>Riscrivi il codice</span></a><a class="btn testo" href="#/">Torna all’inizio</a>`}</div></div>`;
 

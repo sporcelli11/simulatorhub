@@ -178,7 +178,7 @@ npm ci                       # dipendenze (Node 22)
 npm test                     # prove node:test (~607)
 npm run build                # pagine in dist/
 npm run dev                  # sito in locale su http://127.0.0.1:8787
-npx vite build && node tools/e2e/hub-tavolo.mjs        # e così hub-trasmissione, hub-tocchi, hub-gesti, hub-giochi
+npx vite build && node tools/e2e/hub-tavolo.mjs        # e così hub-trasmissione, hub-tocchi, hub-gesti, hub-rete (questi cinque: npm run e2e:hub), hub-giochi
 node tools/e2e/hub-partita.mjs                          # tutte le lettere, ~3 minuti
 node tools/e2e/hub-gesti-giochi.mjs [giochi…]           # LARGO=360, FERMO_DITO=ms, DEBUG=1, --solo tocca|trascina
 ```

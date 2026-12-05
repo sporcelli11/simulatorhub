@@ -429,3 +429,28 @@ test('tavolo: via e «esci» quasi insieme, il via arriva prima: il posto resta 
   assert.ok(table.seats.includes(bruno.id));
   assert.equal(capoOf(table).id, carla.id);
 });
+
+test('tavolo: una mossa del computer non valida, o un errore del computer, non ferma il tavolo: vale la prima valida', async () => {
+  // gioco finto a turni: ognuno, al suo turno, gioca una delle due carte che ha; tre giri e finisce
+  const finto = { id: 'finto', players: { min: 2, max: 2 },
+    setup: () => ({ turn: 0, giocate: [] }),
+    legal: (s, seat) => (s.giocate.length < 6 && seat === s.turn ? [{ type: 'gioca', card: `a${seat}` }, { type: 'gioca', card: `b${seat}` }] : []),
+    apply: (s, seat, a) => ({ turn: 1 - s.turn, giocate: [...s.giocate, a.card] }),
+    view: (s) => ({ ...s }), status: (s) => ({ over: s.giocate.length >= 6, turn: s.giocate.length >= 6 ? null : s.turn }) };
+  let sbaglia = 'mossa';
+  const bot = () => { if (sbaglia === 'errore') throw new Error('computer guasto'); return { type: 'gioca', card: 'carta-che-non-ha' }; };
+  const gs = { finto: { rules: finto, bot } };
+  const table = createTable('ABCDE', 0); const att = { role: 'p' };
+  const go = (msg, now) => handle(table, att, msg, { games: gs, now });
+  await go({ t: 'ciao', name: 'Anna', key: key(1) }, 0); await go({ t: 'gioco', game: 'finto' }, 0);
+  await go({ t: 'bot' }, 0); await go({ t: 'via' }, 0);
+  await go({ t: 'mossa', action: { type: 'gioca', card: 'b0' } }, 100);
+  assert.ok(table.botAt != null, 'tocca al computer');
+  assert.equal(tick(table, { games: gs, now: table.botAt }), true, 'la mossa sbagliata non lancia: il computer gioca');
+  assert.deepEqual(table.match.state.giocate, ['b0', 'a1'], 'al posto della mossa non valida, la prima valida');
+  assert.equal(table.botAt, null, 'di nuovo il turno di Anna');
+  sbaglia = 'errore';
+  await go({ t: 'mossa', action: { type: 'gioca', card: 'a0' } }, 5000);
+  assert.equal(tick(table, { games: gs, now: table.botAt }), true, 'anche se il computer si rompe, il tavolo va avanti');
+  assert.deepEqual(table.match.state.giocate, ['b0', 'a1', 'a0', 'a1']);
+});

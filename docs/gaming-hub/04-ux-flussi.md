@@ -45,7 +45,7 @@ Il telefono mostra sempre anche un **tavolo in piccolo**: così si gioca anche s
 | Ingresso con codice | codice sbagliato; tavolo inesistente | «Il codice ha cinque lettere»; «Tavolo non trovato» con ritorno ai giochi (F) |
 | Nome | vuoto; partita già iniziata | resta sulla domanda; «Partita in corso: entrerai alla prossima» (F) |
 | Salotto | pochi o troppi giocatori; capotavola assente | il via è spento con la frase che dice quanti servono (F); il capotavola passa al successivo se esce (F) |
-| Partita | non è il tuo turno; mossa non valida; rete caduta | le carte non giocabili non rispondono; avviso «Collegamento perso: riprovo» e rientro automatico al proprio posto (F) |
+| Partita | non è il tuo turno; mossa non valida; rete caduta | le carte non giocabili non rispondono; barra «Sei senza rete: riprendo appena torna» sul telefono e sulla TV, nuovi tentativi senza fine (al più ogni 8 s, subito quando tornano la rete o la pagina) e rientro automatico al proprio posto; «Tavolo non trovato» solo dopo un 404 vero del tavolo; la quinta TV legge «Ci sono già 4 TV: spegnine una» ed entra appena una si spegne (F, `apps/hub/src/net.js`, `tools/e2e/hub-rete.mjs`); se la rete c'è ma il collegamento non si apre, «Il tavolo non risponde: riprovo» (solo prove automatiche, `test/hub/rete.test.mjs`) |
 | Telefono ricaricato o bloccato | | si ritrova il posto grazie alla chiave salvata sul telefono (F) |
 | Giocatore che sparisce a metà | | *P*: dopo un'attesa il capotavola può far giocare il computer al suo posto o chiudere |
 | Fine | parità, più vincitori | risultato per squadre, punti, vincitori (F) |
