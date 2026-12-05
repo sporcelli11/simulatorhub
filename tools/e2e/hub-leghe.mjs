@@ -52,6 +52,21 @@ try {
   const code = (await anna.locator('.codice-grande').textContent()).trim();
   ok(/^[A-Z2-9]{6}$/.test(code), `codice della lega: ${code}`);
   await foto(anna, '3-lega-nuova');
+  // il codice più largo (WWWWWW) resta intero dentro la pagina: il QR va sotto invece di spingerlo fuori
+  const riga = await anna.evaluate(() => {
+    const c = document.querySelector('.codice-grande'), vero = c.textContent;
+    c.textContent = 'WWWWWW';
+    const main = document.querySelector('.lega .contenuto'), m = main.getBoundingClientRect(), cs = getComputedStyle(main);
+    const testo = document.createRange(); testo.selectNodeContents(c);   // le lettere, non la scatola (che può stringersi)
+    const k = testo.getBoundingClientRect(), q = document.querySelector('.qr-lega').getBoundingClientRect();
+    const fuori = Math.max(k.right, q.right) - (m.right - parseFloat(cs.paddingRight)), righe = testo.getClientRects().length;
+    const sotto = q.top >= k.bottom - 1, sopra = !sotto && k.right > q.left + 0.5;   // le lettere sul QR
+    c.textContent = vero;
+    return { fuori, righe, sopra };
+  });
+  ok(riga.fuori <= 0.5, `il codice WWWWWW esce dal margine della pagina (${riga.fuori.toFixed(1)} px)`);
+  ok(!riga.sopra, 'il codice WWWWWW finisce sotto il QR');
+  ok(riga.righe === 1, `il codice WWWWWW va a capo (${riga.righe} righe)`);
 
   // 2. Bruno: entra con il codice dalla pagina delle leghe
   await bruno.goto(`${srv.url}/hub/#/leghe`);
