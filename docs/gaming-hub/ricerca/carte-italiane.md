@@ -89,7 +89,8 @@ il fante vale 3 e la donna 2): è una **variante di ordinamento** da rendere sel
 - **Nome**: Briscola. In 4: briscola a coppie. Varianti minori nella scheda 3.
 - **Categoria**: presa con briscola, pesca dal tallone.
 - **Descrizione**: il gioco di presa più diffuso d'Italia. Tre carte in mano, una carta scoperta fissa il seme di
-  briscola; non c'è obbligo di rispondere al seme. Vince chi supera 60 dei 120 punti.
+  briscola; non c'è obbligo di rispondere al seme. In 2 e a coppie vince chi supera 60 dei 120 punti; in 3 ognuno per
+  sé, vince chi ha più punti (anche sotto 61; fonti in `dubbi-regole.md`).
 - **Giocatori**: 2; 3 (ognuno per sé); 4 (due coppie fisse); 6 (due squadre da tre). In 5 si gioca la briscola chiamata (scheda 2).
 - **Mazzo**: 40 carte regionali o francesi ridotte. In 3 si toglie un due (39 carte); in 6 i quattro due (36).
 - **Durata**: 5–10 minuti a smazzata; partita al meglio di 3 o 5.
@@ -98,7 +99,8 @@ il fante vale 3 e la donna 2): è una **variante di ordinamento** da rendere sel
   scopre e resta sotto il tallone (sarà l'ultima pescata). Gioco antiorario; apre chi sta a destra del mazziere. Si
   gioca **qualunque carta**. Prende la briscola più alta; senza briscole, la carta più alta del seme d'uscita. Chi
   prende pesca per primo, poi gli altri in ordine, e apre la presa successiva. Finito il tallone si giocano le ultime
-  tre carte. Vince chi ha almeno 61 punti; 60–60 è patta.
+  tre carte. In 2 e a coppie vince chi ha almeno 61 punti; 60–60 è patta. In 3 vince chi ha più punti; i primi pari:
+  nessuna fonte italiana, due fonti inglesi secondarie dicono un'altra smazzata di spareggio (`dubbi-regole.md`).
 - **Varianti**: ordine fante/donna invertito (Sud, Toscana); se la carta di briscola scoperta è asso o tre si può
   rimettere nel mazzo e scoprirne un'altra (a 2); in 4, nell'ultima mano i compagni possono mostrarsi le carte (uso
   locale); segni convenzionali tra compagni oppure «conversazione» regolata (uso romano) oppure silenzio; partita a

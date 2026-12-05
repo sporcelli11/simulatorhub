@@ -187,11 +187,14 @@ e controlla le frasi di `games/guide.js`, la frase del catalogo e la spiegazione
 | Tressette | «Si fanno alla prima presa» | «In 4 si fanno solo alla prima presa.» · «In 2 si fanno alla prima presa. Poi, dopo ogni pesca, valgono solo le accuse con la carta appena pescata.»; spiegazione dell'opzione «Le accuse» con la pesca in 2 | `finishTrick`: in 2 a ogni pesca la finestra si riapre per le accuse che comprendono la carta pescata ([PS]); in 4 si chiude alla prima carta |
 | Scala 40 | Pozzo: «l’ultima carta scartata»; «prendere invece l’ultimo scarto (il pozzo)» | Pozzo: «la pila degli scarti. Si prende solo la carta in cima, dopo aver aperto.»; «prendere invece la carta in cima al pozzo» | `s.pozzo` è una pila: si vede e si prende solo la carta in cima; finito il tallone si rimescola; come nel glossario della skill |
 
-Dubbi rimasti (motore e fonti, da decidere con l'utente; il motore non è stato cambiato):
+Dubbi rimasti, riletti sulle fonti il 05/12 (`docs/gaming-hub/ricerca/dubbi-regole.md`, con citazioni e
+contro-verifica):
 
-- Briscola in 3: le ricerche (carte-italiane.md scheda 1, 02-benchmark-regole.md §3.1) scrivono «vince chi supera 60»
-  senza distinguere il gioco in tre; il motore dà la vittoria al primo anche sotto 61. Va letta la fonte sul gioco in
-  tre.
-- Rubamazzo: le fonti obbligano a prendere la carta uguale in tavola; che un furto fatto con un'altra carta basti a
-  rispettare l'obbligo è la lettura del motore (commento di `rules.js`, Wikipedia «si prende quella che si
-  preferisce»), da confermare.
+- Briscola in 3: il motore segue le fonti (pagat: «All three players try to gain the highest number of points»;
+  denexa e catsatcards: vince chi ha più punti). La soglia di 61 vale per due parti. Resta **una scelta dell'utente**:
+  i primi pari in 3 (oggi patta; due fonti inglesi secondarie dicono un'altra smazzata di spareggio; nessuna fonte
+  italiana).
+- Rubamazzo: non esiste una regola codificata. Il motore segue una delle letture riconosciute (obbligo di prendere
+  dalla tavola, furto facoltativo, niente somma). Che un furto con un'altra carta basti per l'obbligo non lo dice
+  nessuna fonte: è una scelta del motore, scritta come tale in `rules.js`. Varianti con fonte da offrire come opzioni:
+  somma (molte fonti), obbligo della carta giocata invece che del giocatore (pagat).
