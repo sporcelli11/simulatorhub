@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { creaLega, entra, iscrizioni, annulla, nuovaEdizione, registra, vista, aggiorna, togli, riammetti } from '../../packages/leghe/src/privata.js';
 import { FORMATI, piazzamenti, puntiPartita } from '../../packages/leghe/src/punti.js';
 import { mezzanotte } from '../../packages/leghe/src/tempo.js';
+import { scadenza } from '../../apps/hub/src/formati.js';
 
 // il browser che serve a leghe.js: location, i cambi di pagina (hashchange) e la rete finta
 const pagine = new EventTarget();
@@ -31,8 +32,10 @@ function legaDi(code, extra = {}){
   entra(l, { keyHash: H('b'), nome: 'Bruno', now: T0 });
   return l;
 }
-/** Il testo che si vede: senza icone e senza tag. */
-const visibile = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+/** Il testo che si vede: senza icone, senza il testo per il lettore di schermo (.solo-voce) e senza tag. */
+const visibile = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+/** Il testo per il lettore di schermo (le .solo-voce), in fila. */
+const voci = (html) => [...html.matchAll(/<span class="solo-voce">([^<]*)<\/span>/g)].map((m) => m[1]).join(' | ');
 /** Apre #/lega/<code> come fa main.js e aspetta la risposta della rete. → l'HTML della pagina */
 async function apri(code){
   let arrivata; const attesa = new Promise((r) => { arrivata = r; });
@@ -64,7 +67,7 @@ test('la pagina della lega si chiede di nuovo a ogni visita: la classifica non r
   await attesa;
   html = schermoLeghe({ view: 'lega', code: 'RFRSCA' }, { rid: () => {} }).html;
   assert.match(html, new RegExp(`data-k="p${p.id}"`), 'la partita nuova si vede');
-  assert.match(visibile(html), /Anna \(tu\) 1 vinta su 1 3/);
+  assert.match(visibile(html), /Anna tu 1 vinta 1 partita 3 punti/, 'la classifica: la persona, vinte e partite con la parola, i punti con la parola');
   // se la rete manca durante il rinfresco resta la lega già vista, non una pagina d'errore
   rete = () => { throw new TypeError('rete'); };
   visita();
@@ -101,8 +104,10 @@ test('albo d’oro: il verbo al plurale con più primi a pari merito, «1 punto�
   aggiorna(pari, pari.fine + 1);
   rete = risponde(vista(pari, H('a'), pari.fine + 1));
   let html = visibile(await apri('ALBPRZ'));
-  assert.match(html, /La lega è finita: hanno vinto Anna e Bruno\./);
-  assert.match(html, /Anna e Bruno 1 punto · 1 partita/);
+  assert.match(html, /Finita/, 'la lega finita: l’etichetta in testa');
+  assert.ok(!/La lega è finita/.test(html), '«Finita» una volta sola, nell’etichetta');
+  assert.match(html, /Hanno vinto Anna e Bruno\./);
+  assert.match(html, /Anna e Bruno 1 punto 1 partita/);
   // vince Anna da sola
   const sola = legaDi('ALBSLA', { durata: 's1' });
   registra(sola, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 1000);
@@ -110,8 +115,8 @@ test('albo d’oro: il verbo al plurale con più primi a pari merito, «1 punto�
   aggiorna(sola, sola.fine + 1);
   rete = risponde(vista(sola, H('b'), sola.fine + 1));
   html = visibile(await apri('ALBSLA'));
-  assert.match(html, /La lega è finita: ha vinto Anna\./);
-  assert.match(html, /Anna 6 punti · 2 partite/);
+  assert.match(html, /Ha vinto Anna\./);
+  assert.match(html, /Anna 6 punti 2 partite/);
 });
 
 test('ultime partite: «Gioca per la lega» si suggerisce solo se il pulsante c’è', async () => {
@@ -129,6 +134,33 @@ test('ultime partite: «Gioca per la lega» si suggerisce solo se il pulsante c�
   assert.match(visibile(html), /Nessuna partita/);
 });
 
+test('testa della lega e «Le tue leghe»: iscritti e «fino a …» in breve; la chiusura esatta una volta sola, mai «mezzanotte»', async () => {
+  const ora = Date.now();
+  const l = creaLega({ code: 'TSTAAA', nome: 'Giovedì', giochi: ['briscola'], adminHash: H('a'), adminNome: 'Anna', now: ora });
+  entra(l, { keyHash: H('b'), nome: 'Bruno', now: ora });
+  const s = scadenza(l, ora);   // formati.js: da fine - 1
+  rete = risponde(vista(l, H('a'), ora));
+  const html = await apri('TSTAAA');
+  const testa = html.match(/<p class="dati-riga lega-sotto">[\s\S]*?<\/p>/)[0];
+  assert.equal(visibile(testa).trim(), `2 iscritti ${s.breve}`, 'in testa: iscritti con la parola, «fino a …» con il calendario');
+  assert.match(testa, /data-ico="persone"[\s\S]*data-ico="calendario"/);
+  assert.ok(voci(testa).includes(s.voce), 'il lettore di schermo sente giorno e mese per intero');
+  assert.equal(html.split(s.esatta).length - 1, 1, 'la chiusura esatta una volta sola');
+  assert.ok(visibile(html).includes(`Contano le partite finite ${s.esatta}.`));
+  assert.ok(!/mezzanotte/.test(html));
+  // l'elenco «Le tue leghe»: la posizione, gli iscritti, fino a quando, il codice; gli stessi dati in ogni voce
+  const elenco = schermoLeghe({ view: 'leghe' }).html;
+  const voce = elenco.match(/<a class="lega-voce" href="#\/lega\/TSTAAA"[\s\S]*?<\/a>/)[0];
+  assert.equal(visibile(voce).trim(), `Giovedì 1° in classifica 2 iscritti ${s.breve} TSTAAA`);
+  assert.ok(voci(voce).includes('codice della lega T S T A A A'));
+  // chi non c'è ancora vede anche il codice
+  const fuori = creaLega({ code: 'TSTAAB', nome: 'Venerdì', giochi: ['briscola'], adminHash: H('a'), adminNome: 'Anna', now: ora });
+  rete = risponde(vista(fuori, H('z'), ora));
+  const ante = await apri('TSTAAB');
+  assert.equal(visibile(ante.match(/<p class="dati-riga lega-sotto">[\s\S]*?<\/p>/)[0]).trim(), `TSTAAB 1 iscritto ${s.breve}`);
+  assert.equal(ante.split(s.esatta).length - 1, 1);
+});
+
 test('invito: con le iscrizioni chiuse niente codice e niente «Manda il link»', async () => {
   const l = legaDi('NVTAPA');
   rete = risponde(vista(l, H('b'), T0));
@@ -140,7 +172,8 @@ test('invito: con le iscrizioni chiuse niente codice e niente «Manda il link»'
   rete = risponde(vista(chiusa, H('b'), T0));
   html = await apri('NVTAPB');
   assert.ok(!/lega-invito|data-act="lega-condividi"|Chi ha il codice entra/.test(html), 'chi ha il codice non entra: niente invito');
-  assert.match(visibile(html), /Iscrizioni chiuse: con il codice non entra nessuno\./);
+  assert.match(html, /<span class="stato-etichetta tono-attenzione" data-stato="iscrizioni-chiuse">/, '«Iscrizioni chiuse» è l’etichetta di stato');
+  assert.match(visibile(html), /Iscrizioni chiuse Con il codice non entra nessuno\./, 'la conseguenza resta una frase');
   assert.ok(!/nessuno può entrare/.test(visibile(html)), 'chi organizza può ancora riammettere: non «nessuno»');
 });
 
@@ -152,7 +185,7 @@ test('iscrizioni chiuse: il codice non fa entrare, ma chi organizza riammette ch
   assert.throws(() => entra(l, { keyHash: H('d'), nome: 'Dario', now: T0 + 3 }), /chiuse/, 'con il codice non entra nessuno');
   rete = risponde(vista(l, H('a'), T0 + 3));
   let html = await apri('NVTAPC');
-  assert.match(visibile(html), /Iscrizioni chiuse: con il codice non entra nessuno\./);
+  assert.match(visibile(html), /Iscrizioni chiuse Con il codice non entra nessuno\./);
   assert.match(html, /data-act="lega-riammetti"/, 'nella stessa pagina chi organizza vede «Riammetti»');
   riammetti(l, { keyHash: H('a'), id: carla.id, now: T0 + 4 });
   assert.equal(l.aperta, false);
@@ -189,15 +222,16 @@ test('anteprima: il nome nella lega lo vede anche chi è al tavolo (punti a fine
   assert.match(html, /al tavolo/);
   // l'esito a fine partita mostra i nomi della lega a tutto il tavolo, TV compresa
   const tv = esitoLegaHTML({ me: null, table: { esitoLega: { code: 'ANTEPR', nome: 'Giovedì', contata: true, righe: [{ id: 'g1', nome: 'Anna', punti: 3 }, { id: 'g2', nome: 'Bruno', punti: 0 }] } } }, { tv: true });
-  assert.match(visibile(tv), /Anna \+3 Bruno 0/);
+  assert.match(visibile(tv), /Giovedì Anna \+3 Bruno 0/, 'la coppa con il nome della lega, i punti accanto ai nomi');
+  assert.match(voci(tv), /^Lega \| 3 punti \| 0 punti$/, 'il lettore di schermo sente «Lega» e i punti con la parola');
 });
 
 test('punti a fine partita: oltre il limite del giorno lo «0» dice perché', () => {
   const st = { me: { id: 'g1' }, table: { esitoLega: { code: 'LTREAA', nome: 'Giovedì', contata: true, righe: [{ id: 'g1', nome: 'Anna', punti: 0, rank: 1, oltre: true }, { id: 'g2', nome: 'Bruno', punti: 0, rank: 2 }] } } };
   const html = visibile(esitoLegaHTML(st));
-  assert.match(html, /Anna 0 \(oltre il limite del giorno\)/);
-  assert.ok(!/Bruno 0 \(oltre/.test(html), 'Bruno ha perso: niente nota');
-  assert.match(visibile(esitoLegaHTML(st, { tv: true })), /Anna 0 \(oltre il limite del giorno\)/, 'anche sulla TV');
+  assert.match(html, /Anna 0 · oltre il limite del giorno/);
+  assert.ok(!/Bruno 0 · oltre/.test(html), 'Bruno ha perso: niente nota');
+  assert.match(visibile(esitoLegaHTML(st, { tv: true })), /Anna 0 · oltre il limite del giorno/, 'anche sulla TV');
 });
 
 test('nel salotto: senza gioco scelto la riga non dice «non conta»', () => {
@@ -206,8 +240,15 @@ test('nel salotto: senza gioco scelto la riga non dice «non conta»', () => {
   assert.ok(!/non conta/.test(senza), senza);
   assert.match(senza, /Giovedì/);
   assert.ok(!/non-conta/.test(rigaLegaHTML({ table: { game: null, lega } })));
-  assert.match(visibile(rigaLegaHTML({ table: { game: 'scopa', lega } })), /Scopa non conta per Giovedì/);
-  assert.match(visibile(rigaLegaHTML({ table: { game: 'briscola', lega: { ...lega, conta: true } } })), /Partita della lega Giovedì/);
+  assert.match(voci(rigaLegaHTML({ table: { game: null, lega } })), /^Si gioca per la lega$/);
+  // con il gioco: la coppa con il nome e l'etichetta «Conta» o «Non conta»; il lettore di schermo legge la frase intera
+  const non = rigaLegaHTML({ table: { game: 'scopa', lega } });
+  assert.equal(visibile(non).trim(), 'Giovedì Non conta');
+  assert.match(non, /data-stato="non-conta"/);
+  assert.equal(voci(non), 'Scopa non conta per Giovedì');
+  const si = rigaLegaHTML({ table: { game: 'briscola', lega: { ...lega, conta: true } } });
+  assert.equal(visibile(si).trim(), 'Giovedì Conta');
+  assert.equal(voci(si), 'Partita della lega Giovedì: conta');
 });
 
 test('foglio «Lega»: il capotavola nuovo vede la lega in uso anche se non è sua, e la può togliere', () => {

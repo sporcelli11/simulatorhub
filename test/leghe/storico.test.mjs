@@ -8,7 +8,8 @@ import { rigaStoricoHTML } from '../../apps/hub/src/leghe.js';
 
 const H = (c) => c.repeat(64);
 const T0 = mezzanotte(2026, 12, 7) + 20 * 3600e3;
-const testo = (html) => html.replace(/<small>.*?<\/small>/, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+// la frase senza l'ora (la .storia-quando, con il suo testo per il lettore di schermo)
+const testo = (html) => html.replace(/<small class="storia-quando">.*?<\/small>/, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 test('storico: ogni voce scritta dal server diventa una frase sul telefono', () => {
   const l = creaLega({ code: 'AB23CD', nome: 'Giovedì', giochi: ['briscola'], durata: 's1', adminHash: H('a'), adminNome: 'Anna', now: T0 });
