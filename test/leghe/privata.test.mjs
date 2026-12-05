@@ -138,6 +138,9 @@ test('arbitro: chi viene riammesso rispetta i limiti di chi entra (50 persone, n
   togli(l, { keyHash: H('a'), id: 'm2', now: T0 });
   entra(l, { keyHash: H('d'), nome: 'bruno', now: T0 });
   errore(() => riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 }), 'nome-preso');
+  // il nome non si cambia da nessuna parte per chi è tolto: il messaggio dice solo di aspettare che torni libero
+  assert.throws(() => riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 }),
+    { message: 'Nella lega c’è già qualcuno che si chiama Bruno: potrà rientrare quando quel nome sarà di nuovo libero.' });
   assert.equal(vista(l, H('b'), T0).tolto, true, 'resta tolto');
   esci(l, { keyHash: H('d'), now: T0 });
   riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 });
@@ -171,8 +174,10 @@ test('edizioni: col cambio dell’ora la lega finisce lo stesso giorno di Roma (
   // ottobre: il 25/10/2026 dura 25 ore. Creata giovedì 1 ottobre a mezzanotte e mezza: finisce mercoledì 28 a mezzanotte.
   assert.equal(crea('s4', mezzanotte(2026, 10, 1) + 0.5 * 3600e3).fine, mezzanotte(2026, 10, 29));
   assert.equal(crea('s1', mezzanotte(2026, 10, 20) + 0.5 * 3600e3).fine, mezzanotte(2026, 10, 27));
-  // marzo: il 28/3/2027 dura 23 ore. Creata sabato 20 marzo alle 23.30: finisce venerdì 26 a mezzanotte.
-  assert.equal(crea('s1', mezzanotte(2027, 3, 20) + 23.5 * 3600e3).fine, mezzanotte(2027, 3, 27));
+  // marzo: il 28/3/2027 dura 23 ore. Creata domenica 21 marzo alle 23.30: finisce sabato 27 a mezzanotte (con 7 volte
+  // 24 ore si arrivava a lunedì 29 alle 0.30 e la lega durava un giorno in più). Due settimane da sabato 20 alle
+  // 23.30: finisce venerdì 2 aprile a mezzanotte (con le 24 ore, sabato 3).
+  assert.equal(crea('s1', mezzanotte(2027, 3, 21) + 23.5 * 3600e3).fine, mezzanotte(2027, 3, 28));
   assert.equal(crea('s2', mezzanotte(2027, 3, 20) + 23.5 * 3600e3).fine, mezzanotte(2027, 4, 3));
   // e anche la nuova edizione che riparte dopo il cambio
   const l = crea('s1', mezzanotte(2027, 3, 1) + 20 * 3600e3);

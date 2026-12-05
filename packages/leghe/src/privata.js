@@ -172,13 +172,14 @@ export function togli(lega, { keyHash, id, now = Date.now() }){
 }
 
 /** Chi organizza riammette chi aveva tolto (rientra con i suoi punti). Valgono gli stessi limiti di chi entra: al
- *  massimo 50 persone e nessun nome doppio. */
+ *  massimo 50 persone e nessun nome doppio. Il nome non si cambia qui (chi è tolto non può nemmeno entrare con un
+ *  altro): se è già preso, si aspetta che torni libero (l'altro esce, viene tolto o cambia nome). */
 export function riammetti(lega, { keyHash, id, now = Date.now() }){
   const io = admin(lega, keyHash);
   const m = lega.membri.find((x) => x.id === id && x.tolto);
   if (!m) no('membro', 'Questa persona non è stata tolta.');
   postoLibero(lega);
-  nomeLibero(lega, m.nome, m, `Nella lega c’è già qualcuno che si chiama ${m.nome}: non può rientrare con lo stesso nome.`);
+  nomeLibero(lega, m.nome, m, `Nella lega c’è già qualcuno che si chiama ${m.nome}: potrà rientrare quando quel nome sarà di nuovo libero.`);
   m.tolto = false; m.via = false;
   nota(lega, io.id, 'riammetti', m.nome, now);
 }
