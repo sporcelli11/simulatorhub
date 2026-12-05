@@ -12,7 +12,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"  (non dipendono dalla scelta)
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, perche, evento, rigaFine, conta, pedina, dettagli, tuoTurno } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche, scena, rigaFine, conta, pedina, dettagli, tuoTurno } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
@@ -20,6 +20,8 @@ import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS }
 
 const SUIT_NAME = { H: 'cuori', Q: 'quadri', F: 'fiori', P: 'picche' };
 const TYPE = { pulito: 'Burraco pulito', sporco: 'Burraco sporco', semipulito: 'Burraco semipulito', super: 'Super burraco', reale: 'Burraco reale' };
+// la scena di un burraco (13 §5): i puliti (e super, reale) sono di livello 3, sporco e semipulito di livello 2
+const LIVELLO = { pulito: 3, super: 3, reale: 3, semipulito: 2, sporco: 2 };
 let lastOrder = 'seme';       // se l'app azzera sel, l'ordine scelto non si perde
 
 const nameOf = (st, seat) => st.table?.members?.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -96,10 +98,10 @@ function meldLabel(m){
   return `${what}, ${count(m.cards.length, 'carta', 'carte')}${m.burraco ? `, ${TYPE[m.burraco].toLowerCase()}` : ''}`;
 }
 
-function meldHTML(m, { target = false, tap = false, recent = false } = {}){
+function meldHTML(m, { target = false, tap = false, recent = false, deal = 0 } = {}){
   const cls = `bu-gioco ${m.burraco ? `bu-burraco bu-${m.burraco}` : ''} ${target ? 'bu-bersaglio' : ''} ${recent ? 'bu-recente' : ''} ${m.cards.length > 10 ? 'bu-lungo' : ''}`;
   const attrs = tap ? `data-play="m:${m.id}" role="button" tabindex="0"` : '';
-  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo">${TYPE[m.burraco]}</span>${evento('Burraco!', `bu-${m.id}`)}` : ''}</div>`;
+  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo">${TYPE[m.burraco]}</span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
 }
 
 /** Che cosa è appena successo, in una frase. */
@@ -137,7 +139,9 @@ function summaryHTML(st, { title = true } = {}){
   const top = Math.max(...v.scores);
   const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">Punteggio pari in testa: si gioca un’altra mano.</p>' : '';
   // in vista i punti della mano di ognuno; il conto voce per voce nei dettagli (aperti sulla TV)
-  const chi = title ? `<ul class="bu-smazzata">${cols.map((t) => `<li><span class="chi-nome">${esc(teamName(st, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`)}</li>`).join('')}</ul>` : '';
+  // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita c'è già la fine (livello 4)
+  const chiude = title && s.reason === 'chiusura' && s.closer != null ? scena({ livello: 3, titolo: 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `bu-${s.deal}-chiusura` }) : '';
+  const chi = title ? `${chiude}<ul class="bu-smazzata">${cols.map((t) => `<li><span class="chi-nome">${esc(teamName(st, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`)}</li>`).join('')}</ul>` : '';
   return `<div class="bu-riepilogo">${title ? `<h3 class="bu-titolo">Mano ${s.deal}</h3>` : ''}${chi}
     ${dettagli(title ? 'Punti' : 'Ultima mano', `<p class="bu-nota">${why}</p><table class="bu-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${pari}`)}</div>`;
 }
@@ -154,10 +158,12 @@ function sideHTML(st, team, { where, targets, tap }){
   }).join('');
   const pz = v.pozzetto[team];
   const fatto = melds.some((m) => m.burraco);
-  const pozz = `<span class="bu-stato ${pz ? 'bu-fatto' : ''}">${pz ? 'pozzetto preso' : 'pozzetto da prendere'}</span><span class="bu-stato ${fatto ? 'bu-fatto' : ''}">${fatto ? 'burraco fatto' : 'burraco da fare'}</span>`;
+  // il pozzetto preso si annuncia una volta per mano (13 §5, livello 2), sulla parte di chi l'ha preso
+  const pozzScena = pz ? scena({ livello: 2, titolo: 'Pozzetto', sotto: v.last?.pozzetto && v.teams[v.last.seat] === team && v.last.seat !== me ? nameOf(st, v.last.seat) : '', chiave: `bu-${v.deal}-pozzetto-${team}` }) : '';
+  const pozz = `${pozzScena}<span class="bu-stato ${pz ? 'bu-fatto' : ''}">${pz ? 'pozzetto preso' : 'pozzetto da prendere'}</span><span class="bu-stato ${fatto ? 'bu-fatto' : ''}">${fatto ? 'burraco fatto' : 'burraco da fare'}</span>`;
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
   const list = melds.length
-    ? melds.map((m) => meldHTML(m, { target: targets.has(m.id), tap: tap && m.team === team, recent: m.id === recent })).join('')
+    ? melds.map((m) => meldHTML(m, { target: targets.has(m.id), tap: tap && m.team === team, recent: m.id === recent, deal: v.deal })).join('')
     : '<span class="bu-vuoto">Nessun gioco</span>';
   return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}" aria-label="Giochi di ${esc(teamName(st, team))}">
     <header class="bu-testa">${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>

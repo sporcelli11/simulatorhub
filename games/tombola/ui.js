@@ -2,7 +2,7 @@
 // Pelle «Sul tavolo» (09): il numero uscito su un disco d'oro, i premi a pillola; sul telefono il tabellone e i più
 // vicini restano sulla TV, i numeri nel sacchetto vanno nella barra (conti).
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, conta, tuoTurno } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, conta, tuoTurno, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
@@ -23,7 +23,11 @@ export default {
     for (let n = 1; n <= 90; n++) cells += `<span class="tb-n ${drawn.has(n) ? 'uscito' : ''} ${v.last === n ? 'ultimo' : ''}">${n}</span>`;
     const prizes = ['ambo', 'terno', 'quaterna', 'cinquina', 'tombola', ...(st.table.options.tombolino ? ['tombolino'] : [])].map((p) => {
       const won = v.prizes.find((x) => x.prize === p);
-      return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}"><span>${PRIZE_NAMES[p]}</span>${won ? `<b>${who(st, won)} con ${ilNumero(won.number)}</b>` : v.nextPrize === p ? '<b>in palio</b>' : ''}</li>`;
+      // ogni premio si annuncia una volta (13 §5): la tombola di livello 3, gli altri di livello 2; il premio che chiude
+      // la partita lo dice già la fine (livello 4)
+      const annuncio = won && st.table.phase !== 'fine' ? scena({ livello: p === 'tombola' ? 3 : 2, titolo: PRIZE_NAMES[p],
+        sotto: [...new Set(won.winners.map((w) => w.seat))].map((s) => nameOf(st, s)).join(', '), chiave: `tb-${p}-${won.number}` }) : '';
+      return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}">${annuncio}<span>${PRIZE_NAMES[p]}</span>${won ? `<b>${who(st, won)} con ${ilNumero(won.number)}</b>` : v.nextPrize === p ? '<b>in palio</b>' : ''}</li>`;
     }).join('');
     const close = st.table.members.filter((m) => m.seat != null).map((m) => ({ name: m.name, miss: v.missing[m.seat] })).sort((a, b) => a.miss - b.miss).slice(0, 5)
       .map((x) => `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : `ne mancano ${x.miss}`}</b></li>`).join('');
