@@ -659,21 +659,22 @@ async function provaMovimento(){
     // con il movimento
     let p = await apri(T, { movimento: 'no-preference' });
     let { anim, presa } = await giocaEGuarda(T, p);
-    const mie = anim.filter((a) => !/^evento/.test(a.nome));
+    // le scene degli eventi (scena.js, 13 §5) hanno i loro tempi (--dur-etichetta, --dur-scena): si contano a parte
+    const mie = anim.filter((a) => !/\bscena/.test(a.classe));
     console.log(`  · movimento: ${mie.length} animazioni, tempi ${[...new Set(mie.map((a) => a.dur))].join(', ')} ms; presa in vista ${Math.round(presa)} ms`);
     check('M', 'movimento: la carta giocata si muove (M1)', mie.some((a) => a.props.includes('transform') && a.dur === 320), JSON.stringify(mie.slice(0, 4)));
-    // visibility: solo il salto finale dell'etichetta di M9 (sparisce del tutto), non un movimento
-    const ammesse = (a) => a.props.every((x) => x === 'transform' || x === 'opacity' || (x === 'visibility' && /^evento/.test(a.nome)));
+    // solo transform e opacity, anche nelle scene degli eventi (l'etichetta di prima usava visibility: non c'è più)
+    const ammesse = (a) => a.props.every((x) => x === 'transform' || x === 'opacity');
     check('M', 'movimento: solo transform e opacity', anim.every(ammesse), JSON.stringify(anim.filter((a) => !ammesse(a)).slice(0, 3)));
-    check('M', 'movimento: tempi dai token (120, 200, 320, 480 ms)', mie.every((a) => [120, 200, 320, 480].includes(a.dur)), JSON.stringify(mie.filter((a) => ![120, 200, 320, 480].includes(a.dur)).slice(0, 3)));
-    check('M', 'movimento: nessuna animazione oltre 1 s (salvo M9)', mie.every((a) => a.dur + a.delay <= 1000));
+    check('M', 'movimento: tempi dai token (100, 200, 320, 480 ms: 13 §3)', mie.every((a) => [100, 200, 320, 480].includes(a.dur)), JSON.stringify(mie.filter((a) => ![100, 200, 320, 480].includes(a.dur)).slice(0, 3)));
+    check('M', 'movimento: nessuna animazione oltre 1 s (le scene a parte)', mie.every((a) => a.dur + a.delay <= 1000));
     check('M', 'movimento: nessuna animazione infinita', anim.every((a) => a.iter !== Infinity));
     check('M', 'movimento: la presa resta in vista almeno 400 ms (M2)', presa >= 400, `${Math.round(presa)} ms`);
     await p.ctx.close();
     // con meno movimento
     p = await apri(T, { movimento: 'reduce' });
     ({ anim, presa } = await giocaEGuarda(T, p));
-    check('M', 'meno movimento: nessuna animazione', !anim.filter((a) => !/^evento/.test(a.nome) && a.dur > 0).length, JSON.stringify(anim.slice(0, 4)));
+    check('M', 'meno movimento: nessuna animazione', !anim.filter((a) => a.dur > 0).length, JSON.stringify(anim.slice(0, 4)));
     check('M', 'meno movimento: la presa resta in vista almeno 400 ms', presa >= 400, `${Math.round(presa)} ms`);
     check('M', 'nessun errore nelle pagine', !p.errori.length, p.errori.join(' · '));
     await p.ctx.close();
