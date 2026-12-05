@@ -44,6 +44,18 @@ test('Durable Object Lega: crea, entra, vista privata, azioni di chi organizza, 
   assert.equal(ctx.store.size, 0, 'eliminata: nessun dato resta');
 });
 
+test('Durable Object Lega: una lega sempre aperta ferma da 90 giorni si cancella con l’allarme', async (t) => {
+  const ctx = fakeCtx();
+  let ora = Date.UTC(2026, 11, 7, 19);
+  t.mock.method(Date, 'now', () => ora);
+  const obj = new Lega(ctx, {});
+  assert.equal((await post(obj, '/crea?code=AB23CD', { key: KA, nome: 'Anna', nomeLega: 'Sempre', giochi: ['briscola'], durata: 'sempre' })).status, 201);
+  const ferma = ctx.store.get('lega').ultima + 90 * 24 * 3600e3;
+  for (let giri = 0; giri < 10 && ctx.store.size; giri++){ ora = ctx.store.get('__alarm'); await obj.alarm(); }
+  assert.equal(ctx.store.size, 0, 'nessun dato resta');
+  assert.ok(ora >= ferma && ora < ferma + 1000, 'cancellata al novantesimo giorno, non dopo');
+});
+
 test('Worker: /api/leghe solo in POST dalle pagine del sito; info e risultato non si raggiungono da fuori', async () => {
   const visti = [];
   const env = { LEGHE: { idFromName: (n) => n, get: (id) => ({ fetch: async (req) => { visti.push([id, new URL(req.url).pathname]); return new Response('{}', { status: visti.length < 2 ? 409 : 201 }); } }) }, ASSETS: { fetch: async () => new Response('pagina') } };

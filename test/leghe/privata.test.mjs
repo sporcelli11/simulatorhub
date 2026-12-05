@@ -160,3 +160,13 @@ test('dati: una lega finita si cancella dopo 30 giorni, una ferma dopo 90', () =
   const s = lega({ durata: 'sempre' });
   assert.equal(scadenzaDati(s), T0 + 90 * GIORNO);
 });
+
+test('dati: una lega sempre aperta ferma da 90 giorni si cancella, anche se la fine si sposta ogni mese', () => {
+  const l = lega({ durata: 'sempre' });
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 1000);
+  for (let t = T0; t <= T0 + 120 * GIORNO; t += 10 * GIORNO) aggiorna(l, t);
+  assert.ok(l.fine > T0 + 120 * GIORNO, 'la fine dell’edizione è andata avanti di mese in mese');
+  assert.equal(scadenzaDati(l), T0 + 1000 + 90 * GIORNO, 'conta solo l’ultima partita');
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 120 * GIORNO);
+  assert.equal(scadenzaDati(l), T0 + 210 * GIORNO, 'una partita nuova sposta la scadenza');
+});

@@ -253,9 +253,11 @@ export function registra(lega, rapporto, now = Date.now()){
   return { contata: true, righe: righe.map((r) => ({ keyHash: byId.get(r.m).keyHash, nome: byId.get(r.m).nome, rank: r.rank, punti: r.punti, esito: r.esito, ...(r.oltre ? { oltre: true } : {}) })) };
 }
 
-/** Quando cancellare i dati: lega finita da 30 giorni, oppure ferma da 90. */
+/** Quando cancellare i dati: lega finita da 30 giorni, oppure ferma da 90. Una lega «sempre aperta» non finisce mai e
+ *  la sua fine si sposta di mese in mese: conta solo da quanto è ferma. */
 export function scadenzaDati(lega){
   const ferma = lega.ultima + LEGA_LIMITI.datiFermi;
+  if (lega.durata === 'sempre') return ferma;
   return lega.stato === 'finita' ? Math.min(ferma, lega.fine + LEGA_LIMITI.datiDopoFine) : Math.max(ferma, lega.fine + LEGA_LIMITI.datiDopoFine);
 }
 
