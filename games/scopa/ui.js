@@ -83,7 +83,7 @@ export default {
     const view = { ...next.view, phase: 'play', summary: null, table: before.table, turn: null, showMove: last };
     if (next.view.stockCount !== before.stockCount){
       view.stockCount = before.stockCount;
-      view.handCounts = before.handCounts.map((c, i) => (i === last.seat ? c - 1 : c));
+      view.handCounts = before.handCounts.map((c, i) => Math.max(0, i === last.seat ? c - 1 : c));
       if (before.hand) view.hand = before.hand.filter((c) => c !== last.card);
     }
     const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view };
