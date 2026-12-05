@@ -27,6 +27,8 @@
 // Le varianti in uso al tavolo NON stanno qui: si leggono da rules.options (label, names, help) e dallo stato del tavolo.
 // Nei testi mai parole di denaro: solo «gettoni» senza valore (CLAUDE.md, 00-direzione-creativa.md §4.5).
 
+// Fonti mostrate: Wikipedia, pagat, federazioni e istituzioni. I siti commerciali (app di gioco, portali) restano solo
+// nelle ricerche, 02-benchmark-regole.md §1.1 (backlog 33; prova in test/hub/fonti.test.mjs).
 const PG = (pagina, titolo) => ({ nome: `pagat.com · ${titolo}`, url: `https://www.pagat.com/${pagina}` });
 const WP = (voce, titolo = voce.replace(/_/g, ' ')) => ({ nome: `Wikipedia · ${titolo}`, url: `https://it.wikipedia.org/wiki/${voce}` });
 
@@ -73,7 +75,7 @@ export const GUIDE = Object.freeze({
       ['Carico', 'asso o tre, le carte che valgono di più.'],
       ['Liscio', 'una carta che vale 0 punti.'],
     ],
-    fonti: [PG('aceten/briscola.html', 'Briscola'), WP('Briscola'), { nome: 'Briscola Più · regole', url: 'https://www.briscolapiu.it/regole-del-gioco-della-briscola' }],
+    fonti: [PG('aceten/briscola.html', 'Briscola'), WP('Briscola')],
   },
 
   scopa: {
@@ -117,7 +119,7 @@ export const GUIDE = Object.freeze({
       ['Primiera', 'il punto di chi ha le carte migliori, una per seme; contano soprattutto i sette.'],
       ['Scopa', 'prendere tutte le carte in tavola.'],
     ],
-    fonti: [PG('fishing/scopa.html', 'Scopa'), WP('Scopa_(gioco)', 'Scopa'), { nome: 'Scopa Più · regole', url: 'https://www.scopapiu.it/regole-del-gioco-scopa' }],
+    fonti: [PG('fishing/scopa.html', 'Scopa'), WP('Scopa_(gioco)', 'Scopa')],
   },
 
   burraco: {
@@ -170,7 +172,7 @@ export const GUIDE = Object.freeze({
       ['Tallone', 'le carte coperte da cui si pesca.'],
     ],
     fonti: [{ nome: 'Codice di gara F.I.Bur. 2019 (art. 13 e 18)', url: 'https://www.burraconetwork.com/file/fibur/upload_documenti/MVA4bGMxdFhcPjpcYHVHOzcoRV4I.pdf' },
-      PG('rummy/burraco.html', 'Burraco'), WP('Burraco'), { nome: 'Burraco Più · regole', url: 'https://www.burracopiu.it/regole-del-gioco-del-burraco' }],
+      PG('rummy/burraco.html', 'Burraco'), WP('Burraco')],
   },
 
   'scala-40': {
@@ -219,8 +221,7 @@ export const GUIDE = Object.freeze({
       ['Pozzo', 'la pila degli scarti. Si prende solo la carta in cima, dopo aver aperto.'],
       ['Tallone', 'le carte coperte da cui si pesca.'],
     ],
-    fonti: [{ nome: 'F.I.S.C.A. · regolamento della Scala 40', url: 'https://www.fisca.it/regolamento_scala.html' }, PG('rummy/scala40.html', 'Scala 40'), WP('Scala_40'),
-      { nome: 'Scala 40 Più · regole', url: 'https://www.scala40piu.it/regole-del-gioco-di-scala-40' }],
+    fonti: [{ nome: 'F.I.S.C.A. · regolamento della Scala 40', url: 'https://www.fisca.it/regolamento_scala.html' }, PG('rummy/scala40.html', 'Scala 40'), WP('Scala_40')],
   },
 
   tressette: {
@@ -272,7 +273,7 @@ export const GUIDE = Object.freeze({
       ['Volo', 'è la mia ultima carta di questo seme.'],
       ['Napoletana', 'asso, due e tre dello stesso seme.'],
     ],
-    fonti: [PG('tressette/tressette.html', 'Tressette'), WP('Tressette'), { nome: 'Tressette Più · regole', url: 'https://www.tressettepiu.it/regole-del-gioco-tressette' }],
+    fonti: [PG('tressette/tressette.html', 'Tressette'), WP('Tressette')],
   },
 
   scopone: {
@@ -315,7 +316,7 @@ export const GUIDE = Object.freeze({
       ['Settebello', 'il sette di denari.'],
       ['Re bello, napola, napoleone', 'premi in più che si possono scegliere prima del via.'],
     ],
-    fonti: [PG('fishing/scopone.html', 'Scopone'), WP('Scopone'), { nome: 'Scopone Più · regole', url: 'https://www.scoponepiu.it/regole-del-gioco-scopone' }],
+    fonti: [PG('fishing/scopone.html', 'Scopone'), WP('Scopone')],
   },
 
   rubamazzo: {
@@ -358,7 +359,7 @@ export const GUIDE = Object.freeze({
       ['Mazzetto', 'le carte prese da un giocatore, con l’ultima scoperta in cima.'],
       ['Rubare', 'prendere tutto il mazzetto di un altro con la carta uguale alla sua cima.'],
     ],
-    fonti: [PG('fishing/bundle.html', 'Stealing Bundles (Rubamazzo)'), WP('Rubamazzetto'), { nome: 'Rubamazzo Più · regole', url: 'https://www.rubamazzopiu.it/regole-del-gioco-rubamazzetto' }],
+    fonti: [PG('fishing/bundle.html', 'Stealing Bundles (Rubamazzo)'), WP('Rubamazzetto')],
   },
 
   tombola: {
@@ -521,7 +522,7 @@ export const GUIDE = Object.freeze({
       ['Mercante', 'chi scopre le carte e batte l’asta: il capotavola.'],
       ['Carte premio', 'le carte coperte che alla fine danno i premi.'],
     ],
-    fonti: [WP('Mercante_in_fiera', 'Mercante in fiera'), { nome: 'Studentville · Mercante in fiera', url: 'https://www.studentville.it/guide/mercante-in-fiera-regole-del-gioco/' }],
+    fonti: [WP('Mercante_in_fiera', 'Mercante in fiera')],
   },
 });
 

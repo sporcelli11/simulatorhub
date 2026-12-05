@@ -47,6 +47,13 @@ Legenda delle marche:
 | BOL | Burraconline, regole | https://www.burraconline.com/en/how-to-play/ | [verificato] |
 | STV | Studentville, Mercante in fiera | https://www.studentville.it/guide/mercante-in-fiera-regole-del-gioco/ | [verificato] |
 
+Nota del 05/12/2026 (backlog 33 di `docs/gaming-hub/concorrenza/01-voce-degli-utenti.md` §6.1, schema P05): le fonti
+**PIU-\*** (siti delle app «Più» di Spaghetti Interactive) e **STV** (Studentville) sono siti commerciali e non si
+mostrano più ai giocatori nel blocco «Fonti» delle regole (`games/guide.js`). Restano qui, e nei commenti dei motori,
+come riscontro delle scelte: dicono come gioca un'app molto usata, non che cosa dice la tradizione. Nelle regole
+visibili restano Wikipedia, pagat, F.I.Bur. e F.I.S.C.A.; la prova `test/hub/fonti.test.mjs` controlla che nessuna
+fonte visibile stia nell'elenco dei domini commerciali (anche BOL e le altre piattaforme di gioco).
+
 ### 1.2 Piattaforme controllate
 
 | Piattaforma | Esito | Stato |
