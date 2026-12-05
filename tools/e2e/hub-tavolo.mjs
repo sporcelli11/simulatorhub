@@ -123,7 +123,7 @@ try {
   await anna.click('.salotto-testa [data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]'); await shot(anna, '04c-menu-tavolo');
   await anna.click('#menu-tavolo [data-act="regole"]'); await anna.waitForSelector('#foglio-regole[open]');
   const foglio = await anna.textContent('#foglio-regole');
-  for (const s of ['In breve', 'Come si gioca', 'Punti e fine', 'Varianti', 'Fonti']) assert.ok(foglio.includes(s), `foglio delle regole: ${s}`);
+  for (const s of ['In breve', 'Da ricordare', 'Punti e fine', 'Varianti', 'Fonti']) assert.ok(foglio.includes(s), `foglio delle regole: ${s}`);
   await shot(anna, '04d-foglio-regole'); await anna.keyboard.press('Escape');
   await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
 

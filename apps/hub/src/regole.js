@@ -27,12 +27,12 @@ export const optLabel = (o, k) => { const t = o.label || o.title || k; return DE
 const seatsOk = (o, seats) => seats == null || !Array.isArray(o.when?.seats) || o.when.seats.includes(seats);
 const optsOk = (o, options) => !o.when?.options || Object.entries(o.when.options).every(([k, v]) => same(options?.[k], v));
 const inQuanti = (list) => list.map((n) => `in ${NUMERI[n] || n}`).join(list.length > 2 ? ', ' : ' o ').replace(/, (in \S+)$/, ' o $1');
-/** Perché un'opzione ora non vale: «Vale solo in tre», «Vale solo con: Carte a testa: 9». */
+/** Perché un'opzione ora non vale: «Vale solo in tre.», «Vale solo con «9 a testa e 4 in tavola».». */
 function soloSe(rules, o, seats, options){
   if (!seatsOk(o, seats)) return `Vale solo ${inQuanti(o.when.seats)}.`;
   const [k, v] = Object.entries(o.when.options).find(([kk, vv]) => !same(options?.[kk], vv));
   const other = rules.options[k];
-  return other ? `Vale solo con: ${optLabel(other, k).replace(/[?:]\s*$/, '')}: ${optName(other, v)}.` : 'Ora non vale.';
+  return other ? `Vale solo con «${optName(other, v)}».` : 'Ora non vale.';
 }
 const frase = (label, name) => (/[?:]\s*$/.test(label) ? `${label} ${name}` : `${label}: ${name}`);
 
@@ -74,7 +74,6 @@ export function opzioniHTML(rules, options, { seats = null } = {}){
     ${classiche(rules, options) ? '' : '<button class="btn testo" type="button" data-act="regole-classiche">Torna alle regole classiche</button>'}</div>`;
 }
 
-const SEZIONI = [['breve', 'In breve'], ['come', 'Come si gioca'], ['carte', 'Le carte'], ['punti', 'Punti e fine'], ['varianti', 'Varianti'], ['parole', 'Parole del gioco'], ['fonti', 'Fonti']];
 // le carte in ordine di forza o di valore, disegnate con il mazzo scelto (solo dove aiuta)
 const FILA = {
   briscola: ['S1', 'S3', 'S10', 'S9', 'S8', 'S7', 'S6', 'S5', 'S4', 'S2'],
@@ -84,34 +83,51 @@ const FILA = {
   cucu: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10'],
 };
 
+/** Testo di una regola: sicuro, con «**parola**» in grassetto (si usa poco: la cosa che non si deve perdere). */
+const forte = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const elenco = (list, tag = 'ul', cls = 'elenco') => (list?.length ? `<${tag} class="${cls}">${list.map((t) => `<li>${forte(t)}</li>`).join('')}</${tag}>` : '');
+/** L'esempio di una sezione: un riquadro con le carte vere (a gruppi, ognuno con un'etichetta breve) e una o due frasi. */
+function esempioHTML(e){
+  if (!e) return '';
+  const gruppi = (e.carte || []).map((gr) => `<span class="esempio-gruppo"><span class="esempio-chi">${esc(gr.chi)}</span><span class="esempio-fila">${gr.carte.map((c) => cardHTML(c, { tag: 'span' })).join('')}</span></span>`).join('');
+  return `<figure class="regole-esempio"><figcaption>Esempio</figcaption>${gruppi ? `<div class="esempio-carte" aria-hidden="true">${gruppi}</div>` : ''}<p>${forte(e.testo)}</p></figure>`;
+}
+
 /**
- * Le regole di un gioco, in sezioni. pre: prefisso degli id (pagina e foglio non si confondono);
- * opzioni: le varianti in uso al tavolo (null fuori dal tavolo: si elenca il predefinito).
+ * Le regole di un gioco, sempre nello stesso ordine (docs/gaming-hub/redesign/12-testi.md): «In breve» (la frase del
+ * gioco, la regola da ricordare, i 3 passi), le sezioni del gioco con i loro titoli brevi, «Le carte», «Varianti»,
+ * «Parole», «Fonti». In cima l'indice: un tocco porta alla sezione (data-salta, main.js).
+ * pre: prefisso degli id (pagina e foglio non si confondono); opzioni: le varianti in uso al tavolo (null fuori dal
+ * tavolo: si elencano tutte, con quella di base segnata «(di solito)»).
  */
 export function regoleHTML(id, { pre = 'r', opzioni = null } = {}){
   const g = gameInfo(id), gd = guida(id), rules = GAMES[id]?.rules;
   if (!g || !gd) return '<p>Regole non trovate.</p>';
-  const sez = (k, body) => `<section class="regole-sezione" id="${pre}-${k}" data-k="${pre}-${k}"><h2>${SEZIONI.find((s) => s[0] === k)[1]}</h2>${body}</section>`;
   const opts = Object.entries(rules?.options || {});
-  const varianti = opzioni
-    ? `<p>In questa partita: <b>${esc(riassuntoRegole(rules, opzioni))}</b>.</p><ul class="elenco">${opts.map(([k, o]) => {
+  const nome = (o, v) => `${esc(optName(o, v))}${same(v, o.default) ? ' <span class="di-solito">(di solito)</span>' : ''}`;
+  const varianti = !opts.length ? '<p>Nessuna variante: si gioca così.</p>' : opzioni
+    ? `<p>${classiche(rules, opzioni) ? 'In questa partita si gioca con le regole classiche.' : 'Le regole di questa partita:'}</p><ul class="elenco">${opts.map(([k, o]) => {
       const v = opzioni[k] === undefined ? o.default : opzioni[k];
-      return `<li>${esc(frase(optLabel(o, k), optName(o, v)))}${same(v, o.default) ? ' <span class="di-solito">(di solito)</span>' : ''}</li>`;
+      return `<li>${esc(optLabel(o, k).replace(/[?:]\s*$/, ''))}: <b>${nome(o, v)}</b></li>`;
     }).join('')}</ul>`
-    : `<p>Si gioca con le regole più diffuse. Il capotavola può cambiarle nel salotto, prima del via.</p>
-      <ul class="elenco">${opts.map(([k, o]) => `<li><b>${esc(optLabel(o, k))}</b> ${o.values.map((v) => `${esc(optName(o, v))}${same(v, o.default) ? ' <span class="di-solito">(di solito)</span>' : ''}`).join(' · ')}</li>`).join('')}</ul>`;
+    : `<p>Di solito si gioca così. Il capotavola può cambiare queste regole prima del via.</p>
+      <ul class="elenco">${opts.map(([k, o]) => `<li><b>${esc(optLabel(o, k))}</b> ${o.values.map((v) => nome(o, v)).join(' · ')}</li>`).join('')}</ul>`;
+  // [chiave, titolo, contenuto], nell'ordine della pagina
+  const sezioni = [
+    ['breve', 'In breve', `<p class="regole-frase">${esc(g.tagline)}</p>
+      ${gd.chiave ? `<p class="regole-chiave"><span class="regole-chiave-titolo">Da ricordare</span>${forte(gd.chiave)}</p>` : ''}${elenco(gd.passi, 'ol', 'passi')}`],
+    ...(gd.sezioni || []).map((s, i) => [`s${i + 1}`, s.titolo, `${elenco(s.passi, 'ol', 'passi')}${elenco(s.punti)}${esempioHTML(s.esempio)}`]),
+    ...(gd.carte ? [['carte', 'Le carte', `<p>${forte(gd.carte)}</p>${FILA[id] ? `<div class="regole-fila" aria-hidden="true">${FILA[id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</div>` : ''}`]] : []),
+    ['varianti', 'Varianti', varianti],
+    ['parole', 'Parole', `<dl class="parole">${gd.parole.map(([p, d]) => `<div><dt>${esc(p)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`],
+    ['fonti', 'Fonti', `<p class="nota">Abbiamo controllato le regole su queste fonti.</p><ul class="fonti">${gd.fonti.map((f) => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></li>`).join('')}</ul>`],
+  ];
   return `<div class="regole">
-    <nav class="regole-indice" aria-label="Sezioni delle regole">${SEZIONI.map(([k, t]) => `<button type="button" class="pillola" data-salta="${pre}-${k}">${t}</button>`).join('')}</nav>
-    <div class="regole-testo">
-      ${sez('breve', `<p class="regole-frase">${esc(g.tagline)}</p><ul class="elenco">${gd.inBreve.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
-      ${sez('come', `<ol class="passi">${gd.passi.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>`)}
-      ${sez('carte', `<p>${esc(gd.carte)}</p>${FILA[id] ? `<div class="regole-fila" aria-hidden="true">${FILA[id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</div>` : ''}`)}
-      ${sez('punti', `<ul class="elenco">${gd.punti.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
-      ${sez('varianti', opts.length ? varianti : '<p>Nessuna variante: si gioca così.</p>')}
-      ${sez('parole', `<dl class="parole">${gd.parole.map(([p, d]) => `<div><dt>${esc(p)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`)}
-      ${sez('fonti', `<p class="nota">Le regole sono state rilette su queste fonti.</p><ul class="fonti">${gd.fonti.map((f) => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></li>`).join('')}</ul>`)}
+    <nav class="regole-indice" aria-label="Sezioni delle regole">${sezioni.map(([k, t]) => `<button type="button" class="pillola" data-salta="${pre}-${k}">${esc(t)}</button>`).join('')}</nav>
+    <div class="regole-testo">${sezioni.map(([k, t, body]) => `
+      <section class="regole-sezione" id="${pre}-${k}" data-k="${pre}-${k}"><h2>${esc(t)}</h2>${body}</section>`).join('')}
     </div></div>`;
 }
 
 /** I 3 passi di «Come si gioca» (scheda, salotto, TV). */
-export const passiHTML = (id, cls = 'passi') => { const gd = guida(id); return gd ? `<ol class="${cls}">${gd.passi.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>` : ''; };
+export const passiHTML = (id, cls = 'passi') => { const gd = guida(id); return gd ? elenco(gd.passi, 'ol', cls) : ''; };

@@ -1,12 +1,26 @@
-// Regole dei giochi per le persone: «Come si gioca» in 3 passi, «In breve» (le regole in un minuto), punti e fine,
-// le carte, parole del gioco, fonti. Mostrate nella scheda (#/gioco/<id>), nella pagina delle regole
-// (#/gioco/<id>/regole) e nel foglio delle regole al tavolo. La frase breve è `tagline` in games/catalog.js.
+// Regole dei giochi per le persone. Mostrate nella scheda (#/gioco/<id>: solo i passi), nella pagina delle regole
+// (#/gioco/<id>/regole) e nel foglio delle regole al tavolo, disegnate da apps/hub/src/regole.js. La frase breve del
+// gioco è `tagline` in games/catalog.js.
 //
-// Da dove vengono i testi (niente regole inventate):
-// - passi e «da sapere»: docs/gaming-hub/redesign/04-architettura-navigazione.md §4.3, controllati su games/<id>/rules.js;
-// - «in breve»: 02-benchmark-regole.md §3.x («Regole in un minuto», come le fa Tavolata), con le correzioni della
-//   direzione creativa (00 §5.5, §7): Burraco con il semipulito di base (FIBur art. 13 e 18), Scopone «10 a testa,
-//   tavola vuota (scopone scientifico)», gettoni senza valore dove la tradizione usa una posta;
+// Forma (skill .claude/skills/scrittura-tavolata, docs/gaming-hub/redesign/12-testi.md): uguale per tutti i giochi,
+// così una regola si trova sempre nello stesso posto.
+//   chiave   la regola da ricordare: una sola, quella che sbaglia chi conosce un gioco simile (riquadro in testa)
+//   passi    «Come si gioca» in 3 passi (scheda del gioco e testa delle regole)
+//   sezioni  [{ titolo, passi?, punti?, esempio? }]: titolo di una-tre parole che dice l'argomento; passi: una
+//            sequenza (elenco numerato); punti: una regola per punto (elenco); esempio: { testo, carte?: [{ chi,
+//            carte }] }, con le carte vere (codici del motore) disegnate in un riquadro
+//   carte    la forza o il valore delle carte (con la fila di carte vere dove aiuta, FILA in regole.js); facoltativo
+//   parole   le parole del gioco; fonti
+// Nei testi «**parola**» diventa grassetto: si usa poco.
+//
+// Da dove viene la sostanza (niente regole inventate, niente semplificazioni che cambiano il senso):
+// - passi e regole: docs/gaming-hub/redesign/04-architettura-navigazione.md §4.3 e 02-benchmark-regole.md §3.x
+//   («Regole in un minuto»), controllati su games/<id>/rules.js, con le correzioni della direzione creativa (00 §5.5,
+//   §7): Burraco con il semipulito di base (FIBur art. 13 e 18), Scopone «10 a testa, tavola vuota (scopone
+//   scientifico)», gettoni senza valore dove la tradizione usa una posta;
+// - la riscrittura del 05/12/2026 (12-testi.md) ha cambiato la forma, non i fatti: ogni regola della versione di
+//   prima c'è ancora; le poche aggiunte (presa obbligatoria anche rubando nel Rubamazzo, jolly da usare subito e
+//   scarto che si attacca nella Scala 40, valori della primiera) vengono dai motori e dalle loro fonti;
 // - fonti: 02-benchmark-regole.md §1.1 (lette il 04/12/2026) e le ricerche in docs/gaming-hub/ricerca/.
 // Le varianti in uso al tavolo NON stanno qui: si leggono da rules.options (label, names, help) e dallo stato del tavolo.
 // Nei testi mai parole di denaro: solo «gettoni» senza valore (CLAUDE.md, 00-direzione-creativa.md §4.5).
@@ -14,136 +28,239 @@
 const PG = (pagina, titolo) => ({ nome: `pagat.com · ${titolo}`, url: `https://www.pagat.com/${pagina}` });
 const WP = (voce, titolo = voce.replace(/_/g, ' ')) => ({ nome: `Wikipedia · ${titolo}`, url: `https://it.wikipedia.org/wiki/${voce}` });
 
+// valori della primiera (games/scopa/rules.js, PRIMIERA): uguali in Scopa e Scopone
+const PRIMIERA = 'Primiera: conta la carta migliore di ogni seme. Sette 21, sei 18, asso 16, cinque 15, quattro 14, tre 13, due 12, figure 10. Serve almeno una carta per seme.';
+
 export const GUIDE = Object.freeze({
   briscola: {
+    chiave: 'Non devi rispondere al seme: puoi giocare la carta che vuoi.',
     passi: [
-      'Ricevi tre carte. La carta scoperta sotto il mazzo decide la briscola, il seme che batte tutti gli altri.',
-      'A turno ognuno gioca una carta: prende la briscola più alta, altrimenti la carta più alta del seme di chi ha cominciato. Non c’è obbligo di rispondere al seme.',
-      'Chi prende pesca per primo e gioca per primo. Finite le carte si contano i punti: vince chi supera 60.',
+      'Hai 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.',
+      'A turno ognuno gioca una carta. Prende la briscola più alta; se non ce ne sono, la carta più alta del primo seme giocato.',
+      'Chi prende pesca per primo e gioca per primo. Finite le carte, vince chi ha più di 60 punti.',
     ],
-    inBreve: [
-      'Si gioca con 40 carte: in due, in tre (si toglie un due) o in quattro a coppie, con il compagno di fronte.',
-      'Ognuno ha tre carte. La carta scoperta sotto il mazzo dice il seme di briscola: è l’ultima che si pesca.',
-      'A turno ognuno gioca una carta, senza obbligo di rispondere al seme.',
-      'Prende la briscola più alta; senza briscole, la carta più alta del seme giocato per primo.',
-      'Chi prende pesca per primo e comincia la mano dopo.',
-      'In quattro, finito il mazzo, i compagni vedono le carte l’uno dell’altro.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Mazzo da 40 carte.',
+        'In 2 o in 3 ognuno gioca per sé; in 3 si toglie un due. In 4 si gioca a coppie, con il compagno di fronte.',
+        'Ognuno riceve 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola: è l’ultima che si pesca.',
+      ] },
+      { titolo: 'Chi prende', punti: [
+        'Non c’è obbligo di rispondere al seme.',
+        'Prende la **briscola** più alta.',
+        'Se nessuno ha giocato briscola, prende la carta più alta del seme giocato per primo.',
+        'Chi prende pesca per primo e gioca per primo nella presa dopo.',
+      ], esempio: {
+        testo: 'La briscola è bastoni. Anna gioca l’asso di coppe, Bruno il due di bastoni: prende Bruno, perché ha giocato briscola.',
+        carte: [{ chi: 'Anna', carte: ['C1'] }, { chi: 'Bruno', carte: ['B2'] }],
+      } },
+      { titolo: 'In quattro', punti: [
+        'Si gioca a coppie, con il compagno di fronte.',
+        'Finito il mazzo, i compagni vedono le carte l’uno dell’altro.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'Asso 11, tre 10, re 4, cavallo 3, fante 2; le altre carte 0. In tutto 120 punti.',
+        'Si gioca una smazzata: vince chi fa più di 60 punti. 60 a 60 è patta.',
+        'In 4 si contano i punti della coppia; in 3 ognuno conta i suoi.',
+      ] },
     ],
     carte: 'Dalla più forte: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.',
-    punti: [
-      'Punti: asso 11, tre 10, re 4, cavallo 3, fante 2; le altre zero. In tutto 120.',
-      'Si gioca una smazzata: vince chi fa più di 60 punti. 60 a 60 è patta.',
-      'In quattro si contano i punti della coppia; in tre ognuno gioca per sé.',
-    ],
     parole: [
       ['Briscola', 'il seme che batte tutti gli altri.'],
       ['Carico', 'asso o tre, le carte che valgono di più.'],
-      ['Liscio', 'una carta che vale zero punti.'],
+      ['Liscio', 'una carta che vale 0 punti.'],
     ],
     fonti: [PG('aceten/briscola.html', 'Briscola'), WP('Briscola'), { nome: 'Briscola Più · regole', url: 'https://www.briscolapiu.it/regole-del-gioco-della-briscola' }],
   },
 
   scopa: {
+    chiave: 'Se puoi prendere, devi prendere. Se in tavola c’è la carta uguale alla tua, prendi quella.',
     passi: [
-      'Ricevi tre carte; quattro sono scoperte in tavola. Quando le finite, se ne danno altre tre.',
-      'Gioca una carta: prendi la carta di pari valore oppure, se non c’è, più carte che sommate fanno il suo valore (fante 8, cavallo 9, re 10). Se puoi prendere, devi prendere. Se svuoti la tavola fai scopa.',
-      'Finito il mazzo, punti a chi ha più carte, più denari, il settebello e la primiera, più uno per ogni scopa. Si gioca fino a 11.',
+      'Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.',
+      'Giochi una carta e prendi quella di pari valore, oppure più carte che sommate fanno il suo valore. Se svuoti la tavola fai scopa.',
+      'Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a 11.',
     ],
-    inBreve: [
-      '40 carte, in due, in tre ognuno per sé o in quattro a coppie. Tre carte a testa e quattro scoperte in tavola.',
-      'Al tuo turno giochi una carta: prende la carta di pari valore oppure carte che sommate fanno il suo valore. Se può prendere, deve prendere.',
-      'Se in tavola c’è la carta uguale si prende quella, non la somma. Tra somme diverse scegli tu.',
-      'Se svuoti la tavola fai scopa: 1 punto, ma non con l’ultima carta. Le carte rimaste vanno a chi ha preso per ultimo.',
-      'Se all’inizio ci sono tre o quattro re in tavola, si ridanno le carte.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Mazzo da 40 carte. In 2 o in 3 ognuno gioca per sé; in 4 si gioca a coppie.',
+        'Ognuno riceve 3 carte e 4 vanno scoperte in tavola.',
+        'Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.',
+        'Se all’inizio in tavola ci sono 3 o 4 re, si ridanno le carte.',
+      ] },
+      { titolo: 'Come si prende', punti: [
+        'Prendi la carta di pari valore, oppure più carte che sommate fanno il valore della tua.',
+        'Se puoi prendere, devi prendere.',
+        'Se in tavola c’è la carta uguale, prendi quella e non la somma.',
+        'Se ci sono somme diverse, scegli tu quale prendere.',
+      ], esempio: {
+        testo: 'Giochi un re, che vale 10. In tavola ci sono un 6 e un 4: li prendi tutti e due, perché 6 + 4 fa 10. Se ci fosse anche un re, dovresti prendere il re.',
+        carte: [{ chi: 'Giochi', carte: ['B10'] }, { chi: 'In tavola', carte: ['C6', 'S4'] }],
+      } },
+      { titolo: 'Scopa', punti: [
+        'Se prendi tutte le carte in tavola fai **scopa**: vale 1 punto.',
+        'Con l’ultima carta della smazzata non si fa scopa.',
+        'Alla fine, le carte rimaste in tavola vanno a chi ha preso per ultimo.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'A fine smazzata vale 1 punto ciascuno: più carte, più denari, il settebello, la primiera. In parità quel punto non va a nessuno.',
+        'Più 1 punto per ogni scopa.',
+        PRIMIERA,
+        'Vince chi arriva a 11 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.',
+      ] },
     ],
-    carte: 'Valori per prendere: dall’asso (1) al 7 il loro numero, fante 8, cavallo 9, re 10.',
-    punti: [
-      'A fine smazzata: un punto per le carte, i denari, il settebello e la primiera; in parità il punto non va a nessuno. Più un punto per ogni scopa.',
-      'Vince chi arriva a 11 con più punti degli altri; se sono pari si gioca un’altra smazzata.',
-    ],
+    carte: 'Per prendere: dall’asso (1) al 7 vale il numero, fante 8, cavallo 9, re 10.',
     parole: [
-      ['Settebello', 'il sette di denari: vale un punto da solo.'],
-      ['Primiera', 'il punto di chi ha le carte migliori, una per seme (contano soprattutto i sette).'],
+      ['Settebello', 'il sette di denari: vale 1 punto da solo.'],
+      ['Primiera', 'il punto di chi ha le carte migliori, una per seme; contano soprattutto i sette.'],
       ['Scopa', 'prendere tutte le carte in tavola.'],
     ],
     fonti: [PG('fishing/scopa.html', 'Scopa'), WP('Scopa_(gioco)', 'Scopa'), { nome: 'Scopa Più · regole', url: 'https://www.scopapiu.it/regole-del-gioco-scopa' }],
   },
 
   burraco: {
+    chiave: 'Per chiudere servono il pozzetto e almeno un burraco, cioè un gioco di 7 carte.',
     passi: [
-      'Si gioca con due mazzi francesi e quattro jolly. Ricevi 11 carte; da parte ci sono due pozzetti da 11 carte.',
-      'Al tuo turno: pesca dal tallone oppure prendi tutti gli scarti; cala scale (stesso seme, in fila) o tris (stesso valore) di almeno tre carte, o attacca carte ai giochi tuoi o della tua coppia; poi scarta una carta. Jolly e due fanno da matta, una per gioco.',
-      'Chi finisce le carte prende il pozzetto e continua. Per chiudere servono il pozzetto, almeno un burraco (un gioco di sette carte) e uno scarto finale. Si gioca fino a 1005 punti.',
+      'Si gioca con 2 mazzi francesi e 4 jolly. Hai 11 carte; da parte ci sono 2 pozzetti da 11.',
+      'Al tuo turno peschi dal tallone o prendi tutti gli scarti, cali o attacchi, poi scarti una carta.',
+      'Chi finisce le carte prende il pozzetto e continua. Per chiudere servono il pozzetto e almeno un burraco. Si gioca fino a 1005.',
     ],
-    inBreve: [
-      'In due, oppure in quattro a coppie; 108 carte (due mazzi francesi e 4 jolly). 11 carte a testa e due pozzetti da 11.',
-      'Al tuo turno peschi una carta dal tallone oppure raccogli tutto il monte degli scarti; poi cali o attacchi; alla fine scarti una carta.',
-      'Si calano scale dello stesso seme o gruppi dello stesso valore, da 3 carte in su, con al massimo una matta (jolly o 2).',
-      'Chi finisce le carte prende il pozzetto (uno per coppia).',
-      'Un gioco di 7 carte o più è un burraco: pulito (senza matte) 200 punti, semipulito 150, sporco (con la matta) 100.',
-      'Per chiudere servono il pozzetto e almeno un burraco; si chiude scartando l’ultima carta, che non può essere una matta.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'In 2, oppure in 4 a coppie.',
+        '108 carte: 2 mazzi francesi e 4 jolly.',
+        'Ognuno riceve 11 carte. Da parte ci sono 2 pozzetti da 11 carte.',
+      ] },
+      { titolo: 'Il turno', passi: [
+        'Pesca una carta dal tallone, oppure prendi tutti gli scarti.',
+        'Se vuoi, cala nuovi giochi o attacca carte ai giochi tuoi o della tua coppia.',
+        'Scarta una carta.',
+      ] },
+      { titolo: 'I giochi', punti: [
+        'Scala: almeno 3 carte dello stesso seme, in fila.',
+        'Tris: 3 o più carte dello stesso valore.',
+        'Jolly e due fanno da **matta**: al massimo una per gioco.',
+      ], esempio: {
+        testo: 'Scala di cuori con il jolly al posto del 7. Va bene: c’è una sola matta.',
+        carte: [{ chi: 'Scala', carte: ['H5', 'H6', 'J1', 'H8'] }],
+      } },
+      { titolo: 'Pozzetto e chiusura', punti: [
+        'Chi finisce le carte in mano prende il pozzetto e continua. In 4 c’è un pozzetto per coppia.',
+        'Un gioco di 7 carte o più è un burraco.',
+        'Per chiudere servono il pozzetto e almeno un burraco.',
+        'Si chiude scartando l’ultima carta, che non può essere una matta.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'Burraco pulito (senza matte): 200 punti.',
+        'Burraco semipulito (con la matta, ma con almeno 7 carte di fila senza matta): 150.',
+        'Burraco sporco (con la matta): 100.',
+        'La chiusura vale 100.',
+        'Si contano le carte calate e i premi, meno le carte rimaste in mano.',
+        'Chi non ha preso il pozzetto perde 100 punti.',
+        'Vince chi arriva a 1005.',
+      ] },
     ],
     carte: 'Valori: jolly 30, due 20, asso 15, dal re all’otto 10, dal sette al tre 5.',
-    punti: [
-      'Burraco pulito (senza matte) 200; semipulito (con la matta, ma con almeno sette carte di fila senza matta) 150; sporco 100. Chiusura 100.',
-      'Si contano le carte calate e i premi, meno le carte rimaste in mano; chi non ha preso il pozzetto perde 100 punti.',
-      'Vince chi arriva a 1005.',
-    ],
     parole: [
-      ['Pozzetto', 'le 11 carte da parte che prende chi finisce la mano.'],
-      ['Matta', 'jolly o due che prende il posto di un’altra carta.'],
-      ['Burraco', 'un gioco di almeno sette carte.'],
+      ['Pozzetto', 'le 11 carte da parte che prende chi finisce le carte in mano.'],
+      ['Matta', 'jolly o due, che prende il posto di un’altra carta.'],
+      ['Burraco', 'un gioco di almeno 7 carte.'],
+      ['Tallone', 'le carte coperte da cui si pesca.'],
     ],
     fonti: [{ nome: 'Codice di gara F.I.Bur. 2019 (art. 13 e 18)', url: 'https://www.burraconetwork.com/file/fibur/upload_documenti/MVA4bGMxdFhcPjpcYHVHOzcoRV4I.pdf' },
       PG('rummy/burraco.html', 'Burraco'), WP('Burraco'), { nome: 'Burraco Più · regole', url: 'https://www.burracopiu.it/regole-del-gioco-del-burraco' }],
   },
 
   'scala-40': {
+    chiave: 'La prima volta che cali devi aprire: giochi che valgono almeno 40 punti.',
     passi: [
-      'Si gioca con due mazzi francesi e quattro jolly. Ricevi 13 carte.',
-      'Al tuo turno pesca dal tallone, cala o attacca, poi scarta. La prima volta devi aprire: calare giochi che valgono almeno 40 punti (scale dello stesso seme in fila, oppure tre o quattro carte dello stesso valore e di semi diversi). Dopo puoi attaccare ai giochi di tutti.',
+      'Si gioca con 2 mazzi francesi e 4 jolly. Hai 13 carte.',
+      'Al tuo turno peschi dal tallone, cali o attacchi, poi scarti. La prima volta devi aprire con almeno 40 punti; dopo puoi attaccare ai giochi di tutti.',
       'Chi scarta l’ultima carta chiude; gli altri contano le carte che hanno in mano. A 101 punti sei fuori: vince l’ultimo rimasto.',
     ],
-    inBreve: [
-      'Da 2 a 6, ognuno per sé; 108 carte, 13 a testa.',
-      'Al tuo turno peschi dal tallone; se hai già aperto puoi prendere l’ultimo scarto, ma devi usarlo subito. Poi cali e scarti.',
-      'Giochi: scale dello stesso seme da 3 carte, oppure 3 o 4 carte dello stesso valore e di semi diversi; un jolly al massimo per gioco.',
-      'La prima volta devi calare giochi che valgono almeno 40 punti. Dopo puoi attaccare ai giochi di tutti e prendere i jolly sostituendoli con la carta vera.',
-      'Non puoi scartare una carta che si attacca a un gioco in tavola, salvo per chiudere (in due sì, dopo aver aperto). Chi scarta l’ultima carta chiude (non al primo giro).',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 2 a 6 giocatori, ognuno per sé.',
+        '108 carte: 2 mazzi francesi e 4 jolly. Ognuno riceve 13 carte.',
+      ] },
+      { titolo: 'Il turno', passi: [
+        'Pesca dal tallone. Se hai già aperto, puoi prendere invece l’ultimo scarto (il pozzo), ma devi usarlo subito.',
+        'Cala giochi o attacca carte.',
+        'Scarta una carta.',
+      ] },
+      { titolo: 'I giochi', punti: [
+        'Scala: almeno 3 carte dello stesso seme, in fila.',
+        'Tris o poker: 3 o 4 carte dello stesso valore e di semi diversi.',
+        'Al massimo un jolly per gioco.',
+      ] },
+      { titolo: 'Aprire', punti: [
+        'La prima volta devi calare giochi che valgono almeno **40 punti**.',
+        'Dopo puoi attaccare carte ai giochi di tutti.',
+        'Dopo puoi anche prendere un jolly in tavola mettendo al suo posto la carta vera: il jolly va usato subito.',
+      ], esempio: {
+        testo: 'Tre re (30) e una scala 5, 6, 7 (18) fanno 48: puoi aprire.',
+        carte: [{ chi: 'Tris', carte: ['P13', 'H13', 'F13'] }, { chi: 'Scala', carte: ['Q5', 'Q6', 'Q7'] }],
+      } },
+      { titolo: 'Scarto e chiusura', punti: [
+        'Non puoi scartare una carta che si attacca a un gioco in tavola, tranne quando chiudi. In 2, dopo aver aperto, puoi.',
+        'Chi scarta l’ultima carta chiude, ma non al primo giro.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'A fine mano gli altri contano le carte che hanno in mano: jolly 25, asso 11, figure 10, le altre il loro numero.',
+        'Chi arriva a 101 è fuori. Vince l’ultimo rimasto.',
+      ] },
     ],
-    carte: 'Valori per aprire: figure 10, asso 1 o 11, le altre il loro numero; il jolly vale la carta che sostituisce.',
-    punti: [
-      'A fine mano gli altri contano le carte in mano: jolly 25, asso 11, figure 10, le altre il loro numero.',
-      'Chi arriva a 101 è fuori. Vince l’ultimo rimasto.',
-    ],
+    carte: 'Valori per aprire: figure 10, asso 1 o 11, le altre il loro numero. Il jolly vale la carta che sostituisce.',
     parole: [
       ['Aprire', 'calare per la prima volta giochi da almeno 40 punti.'],
       ['Attaccare', 'aggiungere carte a un gioco già calato.'],
       ['Pozzo', 'l’ultima carta scartata, che si prende solo dopo aver aperto.'],
+      ['Tallone', 'le carte coperte da cui si pesca.'],
     ],
     fonti: [{ nome: 'F.I.S.C.A. · regolamento della Scala 40', url: 'https://www.fisca.it/regolamento_scala.html' }, PG('rummy/scala40.html', 'Scala 40'), WP('Scala_40'),
       { nome: 'Scala 40 Più · regole', url: 'https://www.scala40piu.it/regole-del-gioco-di-scala-40' }],
   },
 
   tressette: {
+    chiave: 'Devi rispondere al seme. Se non ce l’hai, giochi quello che vuoi, ma non prendi.',
     passi: [
-      'Ricevi dieci carte. Non c’è briscola: prende la carta più alta del seme di chi apre. Dalla più forte: tre, due, asso, re, cavallo, fante, 7, 6, 5, 4.',
-      'Devi rispondere al seme; se non ce l’hai giochi quello che vuoi, ma non prendi. In due, dopo ogni presa si pesca dal monte; in quattro chi apre può fare un segnale al compagno: busso, striscio o volo.',
-      'Contano l’asso (un punto), tre, due e figure (un terzo ciascuno) e l’ultima presa (un punto). Le accuse danno punti in più. Si gioca fino a 31.',
+      'Hai 10 carte. Non c’è briscola: prende la carta più alta del seme giocato per primo.',
+      'Devi rispondere al seme; se non ce l’hai giochi quello che vuoi, ma non prendi. In 2 si pesca dal monte dopo ogni presa.',
+      'Contano assi, tre, due, figure e l’ultima presa, più le accuse. Vince chi arriva a 31.',
     ],
-    inBreve: [
-      '40 carte. In quattro a coppie fisse, 10 carte a testa; in due, 10 a testa e un monte da cui si pesca dopo ogni presa.',
-      'Comincia chi segue il mazziere. Si risponde al seme; chi non ce l’ha gioca quello che vuole ma non prende.',
-      'Non c’è briscola: prende la carta più alta del seme giocato per primo.',
-      'Accuse alla prima presa, segnate dal tavolo: tre assi, tre due o tre tre (3 punti; tutti e quattro 4 punti) e la napoletana (asso, due e tre dello stesso seme, 3 punti).',
-      'In quattro chi esce può dire «busso», «striscio» o «volo».',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Mazzo da 40 carte.',
+        'In 4 si gioca a coppie fisse, con 10 carte a testa.',
+        'In 2 si hanno 10 carte a testa e un monte: dopo ogni presa si pesca.',
+        'Comincia chi è dopo il mazziere.',
+      ] },
+      { titolo: 'Chi prende', punti: [
+        'Non c’è briscola.',
+        'Prende la carta più alta del seme giocato per primo.',
+        'Devi rispondere al seme, se ce l’hai.',
+        'Se non ce l’hai, giochi la carta che vuoi, ma non prendi.',
+      ], esempio: {
+        testo: 'Anna gioca il 5 di spade. Tu non hai spade e giochi il tre di coppe: non prendi, anche se il tre è la carta più forte.',
+        carte: [{ chi: 'Anna', carte: ['S5'] }, { chi: 'Tu', carte: ['C3'] }],
+      } },
+      { titolo: 'Le accuse', punti: [
+        'Si fanno alla prima presa e danno punti in più.',
+        'Tre assi, tre due o tre tre: 3 punti. Tutti e quattro: 4 punti.',
+        'Napoletana (asso, due e tre dello stesso seme): 3 punti.',
+        'Di solito le segna il tavolo da solo.',
+      ] },
+      { titolo: 'In quattro', punti: [
+        'Si gioca a coppie fisse.',
+        'Chi gioca per primo in una presa può fare un segnale al compagno: busso, striscio o volo.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'L’asso vale 1 punto. Tre, due, re, cavallo e fante valgono 1/3 di punto ciascuno.',
+        'L’ultima presa vale 1 punto.',
+        'In una smazzata ci sono 11 punti: i terzi che avanzano non si contano. Con 5 punti e 2/3, ne conti 5.',
+        'Vince chi arriva a 31.',
+      ] },
     ],
     carte: 'Dalla più forte: tre, due, asso, re, cavallo, fante, 7, 6, 5, 4.',
-    punti: [
-      'Asso un punto; tre, due e figure un terzo; l’ultima presa un punto. A smazzata ci sono 11 punti: i terzi che avanzano non si contano.',
-      'Le accuse si segnano da sole, se non si cambia la regola.',
-      'Vince chi arriva a 31.',
-    ],
     parole: [
       ['Busso', 'chiedo al compagno di prendere con la sua carta migliore.'],
       ['Striscio', 'ho altre carte di questo seme.'],
@@ -154,23 +271,40 @@ export const GUIDE = Object.freeze({
   },
 
   scopone: {
+    chiave: 'Se puoi prendere, devi prendere. Le prese restano coperte: conta la memoria.',
     passi: [
-      'Siete in quattro, due coppie: il compagno sta di fronte. Si danno subito dieci carte a testa e la tavola è vuota.',
-      'Si prende come nella scopa: la carta uguale o la somma, e se puoi prendere devi farlo. Non si pesca più: conta la memoria, le prese restano coperte.',
-      'A fine smazzata: carte, denari, settebello, primiera e scope. Vince la prima coppia che arriva a 11.',
+      'Siete in 4, due coppie, con il compagno di fronte. Ognuno riceve subito 10 carte e la tavola è vuota.',
+      'Si prende come nella Scopa: la carta uguale o la somma. Se puoi prendere, devi farlo. Non si pesca.',
+      'A fine smazzata contano carte, denari, settebello, primiera e scope. Vince la prima coppia che arriva a 11.',
     ],
-    inBreve: [
-      'Quattro giocatori a coppie fisse, il compagno di fronte.',
-      'Di solito «10 a testa, tavola vuota (scopone scientifico)». Si può scegliere anche «9 a testa e 4 in tavola».',
-      'Si prende come nella scopa: la carta uguale, altrimenti la somma. La carta uguale ha la precedenza e la presa è obbligatoria.',
-      'Chi svuota la tavola fa scopa (1 punto), ma non con l’ultima carta. Le carte rimaste vanno a chi ha preso per ultimo.',
-      'Le prese restano coperte: conta la memoria.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        '4 giocatori a coppie fisse, con il compagno di fronte.',
+        'Di solito «10 a testa, tavola vuota (scopone scientifico)».',
+        'Prima del via si può scegliere «9 a testa e 4 in tavola».',
+        'Non si pesca: si gioca con le carte ricevute all’inizio.',
+      ] },
+      { titolo: 'Come si prende', punti: [
+        'Prendi la carta uguale; se non c’è, più carte che sommate fanno il valore della tua.',
+        'La carta uguale ha la precedenza sulla somma.',
+        'Se puoi prendere, devi prendere.',
+        'Le prese restano coperte: conta la memoria.',
+      ], esempio: {
+        testo: 'Giochi un cavallo, che vale 9. In tavola ci sono un 5, un 4 e un altro cavallo: devi prendere il cavallo, non il 5 e il 4.',
+        carte: [{ chi: 'Giochi', carte: ['D9'] }, { chi: 'In tavola', carte: ['S5', 'B4', 'C9'] }],
+      } },
+      { titolo: 'Scopa', punti: [
+        'Se svuoti la tavola fai **scopa**: 1 punto.',
+        'Con l’ultima carta non si fa scopa.',
+        'Le carte rimaste in tavola vanno a chi ha preso per ultimo.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'A fine smazzata si contano carte, denari, settebello, primiera e scope, come nella Scopa.',
+        PRIMIERA,
+        'Vince la coppia che arriva a 11 con più punti. Se si è pari, si gioca ancora.',
+      ] },
     ],
-    carte: 'Valori per prendere: dall’asso (1) al 7 il loro numero, fante 8, cavallo 9, re 10.',
-    punti: [
-      'A fine smazzata: carte, denari, settebello, primiera e scope.',
-      'Vince la coppia che arriva a 11 con più punti; in parità si gioca ancora.',
-    ],
+    carte: 'Per prendere: dall’asso (1) al 7 vale il numero, fante 8, cavallo 9, re 10.',
     parole: [
       ['Scopone scientifico', '10 carte a testa e la tavola vuota.'],
       ['Settebello', 'il sette di denari.'],
@@ -180,22 +314,41 @@ export const GUIDE = Object.freeze({
   },
 
   rubamazzo: {
+    chiave: 'Si prende solo la carta di pari valore, mai per somma. Se puoi prendere, devi prendere.',
     passi: [
-      'Ricevi tre carte; quattro sono scoperte in tavola. Quando le finite, se ne danno altre tre.',
-      'Gioca una carta: prendi dalla tavola una carta dello stesso valore (non si prende per somma), oppure ruba tutto il mazzetto di un altro se in cima c’è una carta uguale alla tua. Se puoi prendere dalla tavola, devi prendere.',
-      'Quando le carte finiscono, quelle rimaste vanno a chi ha preso per ultimo. Vince chi ha più carte.',
+      'Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.',
+      'Giochi una carta: prendi dalla tavola quella di pari valore, oppure rubi il mazzetto di un altro se in cima c’è una carta uguale alla tua.',
+      'Finite le carte, quelle rimaste in tavola vanno a chi ha preso per ultimo. Vince chi ha più carte.',
     ],
-    inBreve: [
-      'Da 2 a 4, ognuno per sé. Tre carte a testa e quattro scoperte in tavola.',
-      'Giochi una carta: se in tavola c’è una carta di pari valore la prendi, ed è obbligatorio. Non si prende per somma.',
-      'Le prese formano il tuo mazzetto, con la carta giocata scoperta in cima.',
-      'Se la tua carta è uguale alla cima del mazzetto di un avversario, puoi rubargli tutto il mazzetto.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 2 a 4 giocatori, ognuno per sé. Mazzo da 40 carte.',
+        'Ognuno riceve 3 carte e 4 vanno scoperte in tavola.',
+        'Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.',
+      ] },
+      { titolo: 'Come si prende', punti: [
+        'Prendi dalla tavola una carta di pari valore. Non si prende per somma.',
+        'Se puoi prendere dalla tavola, devi prendere. Anche rubare un mazzetto conta come presa.',
+        'Le carte che prendi formano il tuo mazzetto, con la carta giocata scoperta in cima.',
+        'Di ogni mazzetto si vede solo la carta in cima.',
+      ], esempio: {
+        testo: 'Giochi un 5. In tavola c’è un 5: lo prendi. Il 2 e il 3 restano, anche se insieme fanno 5.',
+        carte: [{ chi: 'Giochi', carte: ['D5'] }, { chi: 'In tavola', carte: ['C5', 'B2', 'S3'] }],
+      } },
+      { titolo: 'Rubare', punti: [
+        'Se la tua carta è uguale a quella in cima al mazzetto di un avversario, puoi rubargli tutto il mazzetto.',
+        'Rubare non è obbligatorio.',
+      ], esempio: {
+        testo: 'In cima al mazzetto di Bruno c’è un re. Giochi un re: prendi tutto il mazzetto di Bruno.',
+        carte: [{ chi: 'Giochi', carte: ['B10'] }, { chi: 'Bruno', carte: ['C10'] }],
+      } },
+      { titolo: 'Chi vince', punti: [
+        'Si gioca una sola smazzata.',
+        'Alla fine, le carte rimaste in tavola vanno a chi ha preso per ultimo.',
+        'Vince chi ha più carte.',
+      ] },
     ],
     carte: 'Conta solo il valore: un 5 prende un 5, un re prende un re. Il seme non conta.',
-    punti: [
-      'Di ogni mazzetto si vede solo la carta in cima.',
-      'Si gioca una sola smazzata: vince chi ha più carte.',
-    ],
     parole: [
       ['Mazzetto', 'le carte prese da un giocatore, con l’ultima scoperta in cima.'],
       ['Rubare', 'prendere tutto il mazzetto di un altro con la carta uguale alla sua cima.'],
@@ -204,49 +357,78 @@ export const GUIDE = Object.freeze({
   },
 
   tombola: {
+    chiave: 'Ambo, terno, quaterna e cinquina valgono solo con i numeri sulla stessa riga.',
     passi: [
-      'Ognuno riceve le sue cartelle sul telefono (due, se non si cambia la regola). Il capotavola tiene il banco ed estrae i numeri, dall’1 al 90.',
-      'I numeri usciti si segnano da soli sulle cartelle e sul tabellone della TV.',
-      'I premi vanno in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella. Chi lo fa per primo lo prende; se si fa insieme, si divide.',
+      'Ognuno ha le sue cartelle sul telefono: 2, se non si cambia la regola. Il capotavola tiene il banco ed estrae i numeri da 1 a 90.',
+      'I numeri usciti si segnano da soli, sulle cartelle e sul tabellone della TV.',
+      'I premi vanno in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella. Ogni premio va al primo che lo fa.',
     ],
-    inBreve: [
-      'Da 2 a 30 giocatori; ognuno ha due cartelle da 15 numeri su tre righe.',
-      'Chi tiene il banco (il capotavola, che ha anche lui le cartelle) estrae i numeri da 1 a 90; gli altri li seguono.',
-      'Premi, in ordine: ambo, terno, quaterna e cinquina (numeri sulla stessa riga), poi tombola (tutta la cartella).',
-      'Ogni premio va al primo che lo fa; se lo fanno in più con lo stesso numero, lo dividono.',
-      'Il tabellone serve solo a vedere i numeri usciti: non gioca.',
-    ],
-    carte: 'Ogni cartella ha tre righe e quindici numeri, cinque per riga.',
-    punti: [
-      'I premi sono solo onori: nessun valore.',
-      'La partita finisce con la tombola; con il tombolino si continua per una seconda tombola.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 2 a 30 giocatori.',
+        'Ognuno ha 2 cartelle, se non si cambia la regola. Ogni cartella ha 15 numeri su 3 righe, 5 per riga.',
+        'Il capotavola tiene il banco: estrae i numeri e ha anche lui le sue cartelle.',
+      ] },
+      { titolo: 'L’estrazione', punti: [
+        'Il banco estrae i numeri da 1 a 90.',
+        'I numeri usciti si segnano da soli sulle cartelle e sul tabellone della TV.',
+        'Il tabellone serve solo a vedere i numeri usciti: non gioca.',
+      ] },
+      { titolo: 'I premi', passi: [
+        'Ambo: 2 numeri sulla stessa riga.',
+        'Terno: 3 numeri sulla stessa riga.',
+        'Quaterna: 4 numeri sulla stessa riga.',
+        'Cinquina: 5 numeri sulla stessa riga.',
+        'Tombola: tutti i 15 numeri della cartella.',
+      ], punti: [
+        'Ogni premio va al primo che lo fa.',
+        'Se lo fanno in più persone con lo stesso numero, lo dividono.',
+        'I premi sono solo onori, senza valore.',
+      ], esempio: {
+        testo: 'Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.',
+      } },
+      { titolo: 'Fine', punti: [
+        'La partita finisce con la tombola.',
+        'Con il tombolino si continua per una seconda tombola.',
+      ] },
     ],
     parole: [
       ['Ambo, terno, quaterna, cinquina', 'due, tre, quattro o cinque numeri usciti sulla stessa riga.'],
-      ['Tombola', 'tutti i quindici numeri di una cartella.'],
+      ['Tombola', 'tutti i 15 numeri di una cartella.'],
       ['Tombolino', 'la seconda tombola, se si sceglie di continuare.'],
     ],
     fonti: [WP('Tombola')],
   },
 
   cucu: {
+    chiave: 'Chi ha un re dice «cucù!»: con lui non si scambia.',
     passi: [
       'Ognuno riceve una carta coperta. Il re è la più alta, l’asso la più bassa; il seme non conta.',
-      'A turno tieni la tua carta o scambiala con quella di chi viene dopo di te. Se lui ha un re dice «cucù!» e lo scambio non si fa. Il mazziere, per ultimo, può cambiare la sua con una carta del mazzo.',
+      'A turno tieni la carta o la scambi con chi viene dopo di te. Se lui ha un re dice «cucù!» e lo scambio non si fa. Il mazziere, per ultimo, può cambiare la sua con una carta del mazzo.',
       'Si scoprono le carte: chi ha la più bassa perde una vita. Chi resta senza vite esce; vince l’ultimo rimasto.',
     ],
-    inBreve: [
-      'Da 3 a 20 giocatori, mazzo da 40; una carta coperta a testa e tre vite.',
-      'A turno tieni la tua carta o la scambi con chi viene dopo di te. Chi ha un re dice «cucù» e non scambia.',
-      'Il mazziere gioca per ultimo: tiene la sua carta o ne prende una dal mazzo (se è un re, tiene la sua).',
-      'Si scoprono tutte le carte: chi ha la più bassa perde una vita; se sono più d’uno, la perdono tutti.',
-      'Se tutti quelli rimasti perderebbero l’ultima vita insieme, si rigioca la mano.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 3 a 20 giocatori, mazzo da 40 carte.',
+        'Ognuno ha 3 vite e riceve una carta coperta.',
+      ] },
+      { titolo: 'Il turno', punti: [
+        'Tieni la tua carta, oppure la scambi con quella di chi viene dopo di te.',
+        'Se chi viene dopo ha un re, dice «cucù!» e non scambia.',
+        'Il mazziere gioca per ultimo: tiene la sua carta o ne prende una dal mazzo. Se dal mazzo esce un re, tiene la sua.',
+      ] },
+      { titolo: 'Vite e fine', punti: [
+        'Alla fine si scoprono tutte le carte.',
+        'Chi ha la carta più bassa perde una vita. Se sono più d’uno, la perdono tutti.',
+        'Se tutti quelli rimasti perderebbero l’ultima vita insieme, si rigioca la mano.',
+        'Chi resta senza vite esce. Vince l’ultimo rimasto.',
+        'Le vite sono segnalini senza valore.',
+      ], esempio: {
+        testo: 'Anna e Bruno hanno un 2, tu un fante: Anna e Bruno perdono una vita tutti e due.',
+        carte: [{ chi: 'Anna', carte: ['C2'] }, { chi: 'Bruno', carte: ['S2'] }, { chi: 'Tu', carte: ['B8'] }],
+      } },
     ],
     carte: 'Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.',
-    punti: [
-      'Chi resta senza vite esce; vince l’ultimo rimasto.',
-      'Le vite sono segnalini senza valore.',
-    ],
     parole: [
       ['Cucù', 'quello che dice chi ha il re: lo scambio non si fa.'],
       ['Mazziere', 'chi dà le carte e gioca per ultimo.'],
@@ -255,25 +437,41 @@ export const GUIDE = Object.freeze({
   },
 
   'sette-e-mezzo': {
+    chiave: 'Avvicinati a sette e mezzo senza superarlo: se lo superi, sballi e perdi il gettone.',
     passi: [
-      'Ognuno riceve una carta coperta e mette in gioco un gettone. L’asso vale 1, dal 2 al 7 il loro numero, le figure mezzo punto; il re di denari è la matta.',
-      'A turno chiedi carta o stai: avvicinati a sette e mezzo senza superarlo. Se lo superi hai sballato e il gettone va al banco.',
-      'Alla fine gioca il banco: chi ha più punti del banco riceve un gettone, chi ne ha uguali o meno lo cede. Dopo dieci mani vince chi ha più gettoni.',
+      'Ognuno riceve una carta coperta e mette in gioco un gettone. Asso 1, dal 2 al 7 il loro numero, figure mezzo punto; il re di denari è la matta.',
+      'A turno chiedi carta o stai. Se superi sette e mezzo hai sballato e il gettone va al banco.',
+      'Alla fine gioca il banco: chi ha più punti del banco riceve un gettone, chi ne ha uguali o meno lo cede. Dopo 10 mani vince chi ha più gettoni.',
     ],
-    inBreve: [
-      'Da 2 a 12 giocatori; uno tiene il banco e ognuno gioca contro di lui.',
-      'Asso 1 punto, dal 2 al 7 il loro numero, figure mezzo punto. Il re di denari è la matta: vale quanto ti conviene.',
-      'Ognuno riceve una carta coperta e mette in gioco un gettone, senza alcun valore.',
-      'A turno chiedi carta (arriva scoperta) o stai. Se superi sette e mezzo sballi e perdi il gettone.',
-      'Il banco gioca per ultimo. Se sballa, dà un gettone a chi è rimasto in gioco; se no prende il gettone di chi ha punti uguali o meno e ne dà uno a chi ha di più.',
-      'Sette e mezzo con due carte (un sette e una figura) è «reale»: vale doppio e fa passare il banco.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 2 a 12 giocatori. Uno tiene il banco e ognuno gioca contro di lui.',
+        'Il primo banco è il capotavola.',
+        'Ognuno riceve una carta coperta e mette in gioco un gettone, senza valore.',
+      ] },
+      { titolo: 'Il turno', punti: [
+        'A turno chiedi carta o stai. Le carte che chiedi arrivano scoperte.',
+        'Se superi sette e mezzo, **sballi** e perdi il gettone.',
+      ], esempio: {
+        testo: 'Hai un 6 e chiedi carta: arriva un cavallo, mezzo punto. Ora hai 6 e mezzo. Se chiedi ancora e arriva un 2, hai 8 e mezzo: hai sballato.',
+        carte: [{ chi: 'Hai', carte: ['C6', 'S9'] }, { chi: 'Poi', carte: ['B2'] }],
+      } },
+      { titolo: 'Il banco', punti: [
+        'Il banco gioca per ultimo.',
+        'Se sballa, dà un gettone a chi è rimasto in gioco.',
+        'Se non sballa, prende il gettone di chi ha punti uguali o meno e ne dà uno a chi ha di più.',
+      ] },
+      { titolo: 'Il reale', punti: [
+        'Sette e mezzo con 2 carte, un sette e una figura, è «reale».',
+        'Vale doppio e fa passare il banco.',
+      ] },
+      { titolo: 'Gettoni e fine', punti: [
+        'Si giocano 10 mani. Vince chi ha più gettoni.',
+        'Chi finisce i gettoni guarda la partita.',
+        'I gettoni sono di gioco: non si comprano e non si vincono.',
+      ] },
     ],
-    carte: 'Asso 1, dal 2 al 7 il loro numero, fante, cavallo e re mezzo punto. Il re di denari è la matta.',
-    punti: [
-      'Il primo banco è il capotavola.',
-      'Si giocano 10 mani; vince chi ha più gettoni. Chi finisce i gettoni guarda la partita.',
-      'I gettoni sono di gioco: non si comprano e non si vincono.',
-    ],
+    carte: 'Asso 1, dal 2 al 7 il loro numero; fante, cavallo e re mezzo punto. Il re di denari è la matta: vale quanto ti conviene.',
     parole: [
       ['Sballare', 'superare sette e mezzo.'],
       ['Banco', 'chi gioca per ultimo contro tutti gli altri.'],
@@ -283,23 +481,36 @@ export const GUIDE = Object.freeze({
   },
 
   'mercante-in-rete': {
+    chiave: 'Quando il mercante scopre una figura, chi ha la gemella la perde. Le carte che restano alla fine prendono i premi.',
     passi: [
-      'Ognuno riceve alcune carte figura e dei gettoni senza valore; una parte va nei premi. Il mercante è il capotavola e gioca anche lui.',
-      'Il mercante mette all’asta le carte avanzate: offri 1, 2 o 5 gettoni in più; lui aggiudica. Poi scopre le sue carte una alla volta: chi ha la figura uguale la perde. Intanto ognuno può vendere e comprare carte dagli altri.',
-      'Alla fine si scoprono le carte premio, dalla più piccola alla più ricca: chi ha la figura uguale prende quel premio. Vince chi ha più gettoni.',
+      'Ognuno riceve alcune carte figura e dei gettoni senza valore; una parte dei gettoni va nei premi. Il mercante è il capotavola e gioca anche lui.',
+      'Il mercante mette all’asta le carte avanzate, poi scopre le sue carte una alla volta: chi ha la figura uguale la perde. Intanto si possono vendere e comprare carte.',
+      'Alla fine si scoprono le carte premio, dalla più piccola alla più ricca: chi ha la figura uguale prende il premio. Vince chi ha più gettoni.',
     ],
-    inBreve: [
-      'Da 3 a 20 giocatori; due mazzi uguali di 40 figure.',
-      'Ognuno mette 5 gettoni nei premi e riceve lo stesso numero di carte, che tiene scoperte.',
-      'Le carte avanzate si vendono all’asta in lotti da 1 a 3; si rilancia di 1, 2 o 5 gettoni. Quello che si offre va nei premi.',
-      'Dal secondo mazzo si mettono da parte, coperte, 3 carte premio.',
-      'Il mercante scopre una alla volta le altre carte: chi ha la figura uguale la perde. Durante la scoperta si possono vendere le proprie carte agli altri.',
-      'Alla fine si scoprono le carte premio, dalla più piccola alla più ricca: chi ha la gemella prende il premio.',
-    ],
-    carte: 'Due mazzi uguali di 40 figure disegnate da Tavolata: uno per i giocatori, uno per il mercante.',
-    punti: [
-      'Le carte di tutti sono scoperte: si vedono anche sulla TV.',
-      'Vince chi alla fine ha più gettoni. I gettoni sono di gioco: non si comprano e non si vincono.',
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 3 a 20 giocatori. Si usano 2 mazzi uguali di 40 figure disegnate da Tavolata: uno per i giocatori, uno per il mercante.',
+        'Il mercante è il capotavola, e gioca anche lui.',
+        'Ognuno mette 5 gettoni nei premi e riceve lo stesso numero di carte, che tiene scoperte.',
+        'Le carte di tutti si vedono, anche sulla TV.',
+        'Dal mazzo del mercante si mettono da parte, coperte, 3 carte premio.',
+      ] },
+      { titolo: 'L’asta', punti: [
+        'Le carte avanzate si vendono all’asta, da 1 a 3 alla volta.',
+        'Si rilancia di 1, 2 o 5 gettoni. Il mercante aggiudica.',
+        'I gettoni offerti vanno nei premi.',
+      ] },
+      { titolo: 'La scoperta', punti: [
+        'Il mercante scopre le sue carte una alla volta.',
+        'Chi ha la figura uguale perde la sua carta.',
+        'Intanto puoi vendere le tue carte agli altri e comprare le loro.',
+      ] },
+      { titolo: 'Premi e fine', punti: [
+        'Alla fine si scoprono le carte premio, dalla più piccola alla più ricca.',
+        'Chi ha la gemella di una carta premio prende quel premio.',
+        'Vince chi ha più gettoni.',
+        'I gettoni sono di gioco: non si comprano e non si vincono.',
+      ] },
     ],
     parole: [
       ['Mercante', 'chi scopre le carte e batte l’asta: il capotavola.'],

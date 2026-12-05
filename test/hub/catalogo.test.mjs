@@ -14,6 +14,7 @@ import { ricordo } from '../../apps/hub/src/store.js';
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
 const conModo = (modo, fn) => { ricordo.set('tavolata.modo', modo); try { return fn(); } finally { ricordo.set('tavolata.modo', null); } };
 const testi = (o) => JSON.stringify(o);
+const parole = (t) => t.replace(/\*\*/g, '').split(/\s+/).filter(Boolean).length;
 
 test('i Classici vengono prima del Natale, e Briscola è la prima', () => {
   const g = giocabili();
@@ -87,7 +88,14 @@ test('ogni gioco del catalogo ha i campi nuovi; chi si gioca ha un motore e la g
     const gd = guida(g.id);
     assert.ok(gd, `guida di ${g.id}`);
     assert.equal(gd.passi.length, 3, `tre passi per ${g.id}`);
-    for (const k of ['inBreve', 'punti', 'fonti']) assert.ok(gd[k] && gd[k].length, `${g.id}.${k}`);
+    for (const k of ['sezioni', 'parole', 'fonti']) assert.ok(gd[k] && gd[k].length, `${g.id}.${k}`);
+    // forma delle regole (12-testi.md): una regola da ricordare, titoli di una-tre parole, una regola per punto
+    assert.ok(gd.chiave && parole(gd.chiave) <= 22, `${g.id}: regola da ricordare breve`);
+    for (const s of gd.sezioni){
+      assert.ok(parole(s.titolo) <= 3, `${g.id}: titolo «${s.titolo}»`);
+      assert.ok((s.punti?.length || 0) + (s.passi?.length || 0) > 0, `${g.id}: «${s.titolo}» vuota`);
+      for (const t of [...(s.punti || []), ...(s.passi || [])]) if (!t.startsWith('Primiera:')) assert.ok(parole(t) <= 30, `${g.id}: punto lungo: ${t}`);
+    }
     if (g.computer){
       assert.ok(GAMES[g.id].bot, `${g.id} ha il computer`);
       assert.ok(seatsAllowed(GAMES[g.id].rules, g.computer.posti), `${g.id}: ${g.computer.posti} posti ammessi`);
@@ -125,7 +133,8 @@ test('regole di ogni gioco: predefinite = classiche, foglio con le sezioni, pill
     assert.equal(riassuntoRegole(rules, def), 'classiche', g.id);
     assert.deepEqual(opzioniValide(rules, def), def, g.id);
     const html = regoleHTML(g.id);
-    for (const s of ['In breve', 'Come si gioca', 'Punti e fine', 'Fonti']) assert.ok(html.includes(s), `${g.id}: ${s}`);
+    for (const s of ['In breve', 'Da ricordare', 'Varianti', 'Parole', 'Fonti', ...guida(g.id).sezioni.map((x) => x.titolo)]) assert.ok(html.includes(`>${s}<`), `${g.id}: ${s}`);
+    assert.equal((html.match(/data-salta="/g) || []).length, (html.match(/class="regole-sezione"/g) || []).length, `${g.id}: l'indice porta a ogni sezione`);
     const pill = opzioniHTML(rules, {}, { seats: g.computer?.posti || rules.players.min });
     if (Object.keys(rules.options || {}).length) assert.match(pill, /data-opt=/, g.id);
     const visibile = (html + pill).replace(/<[^>]*>/g, ' ');   // i nomi interni delle opzioni (chiave «monete») non si vedono
