@@ -118,7 +118,7 @@ export const GUIDE = Object.freeze({
   },
 
   burraco: {
-    chiave: 'Per chiudere servono il pozzetto e almeno un burraco, cioè un gioco di 7 carte.',
+    chiave: 'Per chiudere servono il pozzetto e almeno un burraco, cioè un gioco di almeno 7 carte.',
     passi: [
       'Si gioca con 2 mazzi francesi e 4 jolly. Hai 11 carte; da parte ci sono 2 pozzetti da 11.',
       'Al tuo turno peschi dal tallone o prendi tutti gli scarti, cali o attacchi, poi scarti una carta.',
