@@ -28,9 +28,21 @@ test('12-testi.md: il registro del secondo giro ha la riga del Burraco con le sc
   assert.ok(riga, 'riga di games/burraco/ui.js nella tabella del §5');
   const ui = leggi('games/burraco/ui.js');
   const scritte = virgolettati(riga);
-  assert.deepEqual(scritte, ['Servono almeno 3 carte', 'Né scala né tris', 'Guardi la partita']);
+  // le scritte cambiate all'unione ci sono tutte; la riga può dirne altre, purché siano in ui.js
+  for (const q of ['Servono almeno 3 carte', 'Né scala né tris', 'Guardi la partita', 'Non scartare la carta presa']) assert.ok(scritte.includes(q), `la riga cita «${q}»`);
   for (const q of scritte) assert.ok(ui.includes(`'${q}'`), `«${q}» in games/burraco/ui.js`);
   for (const vecchia of ['Servono tre carte', 'Non è un gioco', 'Guardi la partita.']) assert.ok(!ui.includes(`'${vecchia}'`), vecchia);
+});
+
+// CLAUDE.md: le regole seguono la tradizione. Se testo e motore non tornano, si guarda la fonte: si corregge il testo
+// o il motore. Il documento non deve dire che i motori non si toccano mai.
+test('12-testi.md, §7: il terzo giro non ha toccato i motori, ma non ne fa una regola', () => {
+  const s7 = doc12.slice(doc12.indexOf('## 7.'));
+  const intro = s7.split(/\n\s*\n/)[1].replace(/\n/g, ' ');
+  assert.doesNotMatch(doc12, /motori non si toccano/i, 'nessuna regola «i motori non si toccano»');
+  assert.match(intro, /In questo giro i motori non sono stati toccati/);
+  assert.match(intro, /se un motore si allontana dalle fonti, si corregge il motore/);
+  assert.match(s7, /Dubbi rimasti/);
 });
 
 test('12-testi.md: ogni «Da ricordare» citato è la regola da ricordare di oggi in games/guide.js', () => {

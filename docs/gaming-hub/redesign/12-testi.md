@@ -122,7 +122,7 @@ riga lunga va a capo e sposta la mano, quindi il momento resta entro cinque paro
 | `games/sette-e-mezzo/rules.js` | «In questa mano non metti gettoni.», «Scegli tra i gettoni proposti.» |
 | `services/table/src/table.js` | «La partita è già iniziata: ti siedi appena finisce.» |
 | `games/scala-40/ui.js` | «Servono almeno 3 carte», «Né scala né tris», «Tallone finito: si rimescola il pozzo.», «fuori» al posto di «eliminato» |
-| `games/burraco/ui.js` | all'unione con il Burraco a gesti (commit 4e5ef4e): «Servono almeno 3 carte», «Né scala né tris», «Guardi la partita» senza punto |
+| `games/burraco/ui.js` | all'unione con il Burraco a gesti (commit 4e5ef4e): «Servono almeno 3 carte», «Né scala né tris», «Guardi la partita» senza punto; la frase breve «Non scartare la carta presa» ora segue il nuovo errore del motore |
 | `games/{briscola,scopa,scopone,rubamazzo,tressette}/ui.js`, `games/cucu/ui.js` | «Tocca ancora per giocarla» / «Tocca ancora per tenerla» al posto di «Tocca di nuovo» |
 | `games/scopa/ui.js`, `games/scopone/ui.js`, `games/rubamazzo/ui.js` | «L’ultima carta in tavola va ad Anna, che ha preso per ultimo.»; Rubamazzo: «Scegli che cosa prendere» |
 | `games/tressette/ui.js` | «Accusa prima di giocare» al posto di «Prima accusa»; nota dei terzi con il punto e virgola |
@@ -175,14 +175,15 @@ per questo i vincoli non cominciano con un imperativo come «Prendi lo scarto…
 ## 7. Terzo giro: le regole scritte contro i motori (05/12/2026)
 
 Un controllo a parte ha trovato frasi delle regole che non dicevano quello che fa il motore, o che si
-contraddicevano tra loro. I motori non si toccano: si corregge il testo. La prova `test/games/guide.test.mjs` chiede
-al motore (mosse valide, `status`, finestra delle accuse, pila del pozzo) e controlla le frasi di `games/guide.js`,
-della frase del catalogo e della spiegazione dell'opzione.
+contraddicevano tra loro. In questo giro i motori non sono stati toccati: si è corretto il testo. Le regole seguono la
+tradizione (CLAUDE.md): se un motore si allontana dalle fonti, si corregge il motore (vedi i dubbi rimasti qui sotto).
+La prova `test/games/guide.test.mjs` chiede al motore (mosse valide, `status`, finestra delle accuse, pila del pozzo)
+e controlla le frasi di `games/guide.js`, la frase del catalogo e la spiegazione dell'opzione.
 
 | Gioco | Prima | Dopo | Che cosa fa il motore |
 |---|---|---|---|
 | Rubamazzo | «Se puoi prendere, devi prendere.» (da ricordare), «Anche rubare un mazzetto conta come presa», «Rubare non è obbligatorio»: lette insieme, chi può solo rubare dovrebbe rubare | «Se puoi prendere dalla tavola, devi fare una presa» (da ricordare), «…: dalla tavola oppure rubando un mazzetto», «Rubare non è mai obbligatorio. Se nessuna tua carta prende dalla tavola, puoi lasciare in tavola quella che vuoi.» | `movesFor`: l'obbligo nasce solo da una carta che prende dalla tavola; allora vale anche un furto, con qualunque carta; senza presa dalla tavola si può lasciare in tavola qualunque carta, anche quella che ruberebbe |
-| Briscola | «vince chi ha più di 60 punti» (passi, «Punti e fine», frase del catalogo) | «vince chi ha più punti»; «In 2 e in 4 vince chi fa più di 60 punti…»; «In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, è patta.»; catalogo: «vince chi fa più punti» | `status`: vince l'unico con più punti; in 3 non c'è la soglia di 61, e due primi pari fanno patta |
+| Briscola | «vince chi ha più di 60 punti» (passi, «Punti e fine», frase del catalogo); a fine partita «Patta: 60 pari» anche in 3 | «vince chi ha più punti»; «In 2 e in 4 vince chi fa più di 60 punti…»; «In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, è patta.»; catalogo: «vince chi fa più punti»; il titolo della patta dice i punti dei primi: «Patta: 60 pari» in 2 e in 4, «Patta: 50 pari» in 3 con 50, 50 e 20 (`games/briscola/ui.js`) | `status`: vince l'unico con più punti; in 3 non c'è la soglia di 61, e due primi pari fanno patta |
 | Tressette | «Si fanno alla prima presa» | «In 4 si fanno solo alla prima presa.» · «In 2 si fanno alla prima presa. Poi, dopo ogni pesca, valgono solo le accuse con la carta appena pescata.»; spiegazione dell'opzione «Le accuse» con la pesca in 2 | `finishTrick`: in 2 a ogni pesca la finestra si riapre per le accuse che comprendono la carta pescata ([PS]); in 4 si chiude alla prima carta |
 | Scala 40 | Pozzo: «l’ultima carta scartata»; «prendere invece l’ultimo scarto (il pozzo)» | Pozzo: «la pila degli scarti. Si prende solo la carta in cima, dopo aver aperto.»; «prendere invece la carta in cima al pozzo» | `s.pozzo` è una pila: si vede e si prende solo la carta in cima; finito il tallone si rimescola; come nel glossario della skill |
 

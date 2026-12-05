@@ -55,7 +55,7 @@ const decide = (st, seduto) => `<p class="tel-fine-nota">${ICON.corona}<span>${s
  */
 export function rigaRisultato(html){
   const titolo = (html.match(/<h2 class="fine-titolo">([\s\S]*?)<\/h2>/)?.[1] ?? '').trim();
-  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return titolo;   // il titolo dice già i numeri («Patta: 60 pari»)
+  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return titolo;   // il titolo dice già i numeri («Patta: 60 pari», in 3 «Patta: 50 pari»)
   for (const [, lista] of html.matchAll(/<ol class="fine-punti[^"]*">([\s\S]*?)<\/ol>/g)){
     const righe = [...lista.matchAll(/<li(?: class="([^"]*)")?>([\s\S]*?)<\/li>/g)]
       .map(([, c = '', x]) => ({ mio: /\bmio\b/.test(c), b: (x.match(/<b>([\s\S]*?)<\/b>/)?.[1] || '').replace(/<[^>]*>/g, '').trim() }));
