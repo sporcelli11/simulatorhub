@@ -6,10 +6,10 @@ pubblicato (`^9e2cab4`): si ripristina da una copia di `claude/vibrant-cerf-nvgu
 
 ```sh
 git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infra/fondamenta   # 5365f5e
-git fetch docs/handoff/rami-locali/redesign-pl-b.bundle redesign/pl-b:redesign/pl-b             # 96203ec
 ```
 
 Ripristino provato il 04/12 da un clone nuovo. Che cosa c'è in ogni ramo, che cosa è verificato e che cosa manca:
 `docs/AGENT_HANDOFF.md` §0.4. Quando un ramo è unito e pubblicato, il suo bundle si cancella.
 
 05/12/2026: `redesign/pl-a` unito e pubblicato (`700a433`, `57720a9`), bundle cancellato.
+05/12/2026: `redesign/pl-b` unito e pubblicato (`81c06c5`), bundle cancellato.
