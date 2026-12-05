@@ -32,7 +32,8 @@ function finestra(id, extra = ''){
   }
   return d;
 }
-const apri = (d) => { if (!d.open){ try { d.showModal(); } catch { d.setAttribute('open', ''); } } };
+// un foglio che si stava chiudendo (chiudiPiano) e si riapre resta aperto: via la classe, la chiusura non avviene
+const apri = (d) => { d.classList.remove('chiude'); if (!d.open){ try { d.showModal(); } catch { d.setAttribute('open', ''); } } };
 const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn icona" aria-label="Chiudi">${ICON.chiudi}</button></form>`;
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
@@ -100,7 +101,7 @@ export function chiediConferma({ titolo, testo, si = 'Sì', no = 'No', onSi }){
   apri(d);
 }
 /** Il «sì» della conferma: chiude e fa. */
-export function confermato(){ const d = document.getElementById('conferma'); d?.close(); const f = siFn; siFn = null; f?.(); }
+export function confermato(){ const d = document.getElementById('conferma'); chiudiPiano(d); const f = siFn; siFn = null; f?.(); }
 
 // ---------- nome ----------
 /** «Cambia» il nome (08 S16): il modulo data-form="rinomina" lo gestisce main.js. */
@@ -207,13 +208,18 @@ export function aggiornaFogli(ctx){
   }
 }
 
-// ---------- M6: il foglio scende chiudendo ----------
-/** Chiude un foglio con il movimento (classe .chiude, componenti.css), poi davvero; senza movimento chiude subito. */
+// ---------- M6: il foglio scende chiudendo (13 §6: un solo comportamento per fogli, conferme e menu) ----------
+/** Il tempo di un token in ms (0 se manca o con meno movimento). */
+const tempo = (nome) => { try { const v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); const n = parseFloat(v); return Number.isFinite(n) ? (/ms$/.test(v) ? n : n * 1000) : 0; } catch { return 0; } };
+/** Chiude un foglio con il movimento (classe .chiude, componenti.css: scende in --dur-base), poi davvero; con meno
+ *  movimento (token a 0) chiude subito. Se nel frattempo il foglio si riapre (apri), resta aperto. */
 export function chiudiPiano(d){
   if (!d?.open || d.classList.contains('chiude')) return;
+  const ms = tempo('--dur-base');
+  if (!ms){ d.close(); return; }
   let fatto = false;
-  const fine = () => { if (fatto) return; fatto = true; d.classList.remove('chiude'); d.close(); };
+  const fine = () => { if (fatto) return; fatto = true; if (!d.classList.contains('chiude')) return; d.classList.remove('chiude'); d.close(); };
   d.classList.add('chiude');
-  d.addEventListener('animationend', fine, { once: true });
-  setTimeout(fine, 320);
+  d.addEventListener('animationend', (e) => { if (e.target === d) fine(); }, { once: true });
+  setTimeout(fine, ms + 80);
 }
