@@ -10,7 +10,8 @@
 // viste non ripartono, quindi un ridisegno non ripete la scena. Su una schermata nuova (si apre la pagina, ci si
 // ricollega) i segni presenti si segnano come visti senza mostrarli.
 // La scena sta in uno strato fisso fuori da #app: il disegno successivo non la tocca. Non blocca il gioco: si chiude da
-// sola e qualsiasi tocco (anche quello che gioca la carta successiva) la chiude subito. Non copre le carte del tavolo né
+// sola e qualsiasi tocco (anche quello che gioca la carta successiva) la chiude subito; il tocco o il trascinamento
+// passa attraverso (pointer-events: none, scena.css) e arriva a ciò che c'è sotto. Non copre le carte del tavolo né
 // i punti d'arrivo: la posizione la sceglie scegliPosto() fra i posti liberi del tavolo. Al telefono, quando la partita
 // è anche sulla TV, il livello si ferma a 2 (la scena grande è sulla TV). Con meno movimento la scena compare e sparisce
 // ferma, e resta meno (i token di tokens.css). Solo transform e opacity, al più due elementi in movimento.
@@ -165,7 +166,8 @@ function stratoScene(){
   }
   if (!tocchi){
     tocchi = true;
-    // un tocco ovunque chiude la scena e prosegue (non si ferma il tocco: la carta toccata si gioca lo stesso)
+    // un tocco ovunque chiude la scena e prosegue (non si ferma il tocco: la scena non riceve eventi del puntatore,
+    // la carta toccata o trascinata sotto di lei si gioca lo stesso)
     document.addEventListener('pointerdown', () => { if (aperta) chiudiScena(); }, true);
     document.addEventListener('keydown', (e) => { if (aperta && e.key === 'Escape') chiudiScena(); }, true);
   }

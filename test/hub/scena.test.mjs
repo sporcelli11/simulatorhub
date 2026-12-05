@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVELLI, livelloDi, chiaveScena, scena, scegliScena, scegliPosto, scegliForma, formeDi, tempi, spazioScene, dopoDisegno, azzeraScene } from '../../apps/hub/src/scena.js';
 import { evento } from '../../apps/hub/src/frasi.js';
+import { readFileSync } from 'node:fs';
 import { GAMES } from '../../games/index.js';
 import { createMatch, resolveOptions } from '../../packages/engine/src/match.js';
 import scopaUI from '../../games/scopa/ui.js';
@@ -270,4 +271,13 @@ test('spazio delle scene: il fotogramma dell\'ultima presa del Tressette non rip
     }
     assert.ok(provate > 0, 'almeno una partita con accuse nella smazzata decisiva');
   } finally { viaBrowser(); }
+});
+
+test('la scena non ferma mai un tocco né un trascinamento: strato e scena senza eventi del puntatore', () => {
+  const css = readFileSync(new URL('../../apps/hub/src/scena.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const regola = (sel) => css.match(new RegExp(`(?:^|\\})\\s*${sel.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+  for (const sel of ['.scene-strato', '.scena']) assert.match(regola(sel), /pointer-events:\s*none/, `${sel}: pointer-events none`);
+  // nessuna parte della scena riprende i tocchi (gesti.js li ascolta su #app, il clic cerca [data-act] sotto il dito)
+  assert.doesNotMatch(css, /pointer-events:\s*(auto|all|visible)/, 'nessun pointer-events che riprende i tocchi');
+  assert.doesNotMatch(css, /cursor:\s*pointer/, 'la scena non si tocca: niente manina');
 });
