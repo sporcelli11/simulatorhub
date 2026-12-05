@@ -81,9 +81,9 @@ function badge(st, seat){
     if (s.replay) return p.in ? 'si rigioca' : 'fuori';
     const d = s.delta[seat];
     if (s.out.includes(seat)) return s.together ? 'vince insieme' : d === -2 ? 'due vite: fuori' : 'fuori';
-    if (d === -2) return 'perde due vite';
-    if (d === -1) return 'perde una vita';
-    if (d === 1) return 'guadagna una vita';
+    if (d === -2) return '−2 vite';   // corto: al telefono più posti insieme stanno nelle 12 parole (09 §2.5)
+    if (d === -1) return '−1 vita';
+    if (d === 1) return '+1 vita';
     return p.out ? 'fuori' : (s.winners || []).includes(seat) ? 'vince!' : 'salvo';
   }
   if (p.out) return 'fuori';
