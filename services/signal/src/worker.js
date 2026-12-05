@@ -8,7 +8,10 @@
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
 import { isCode, newCode } from '../../table/src/table.js';
+import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
+import { CORPO_MAX } from '../../lega/src/lega.js';
 export { Table } from '../../table/src/durable.js';
+export { Lega } from '../../lega/src/durable.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
 
@@ -40,6 +43,26 @@ export default {
       if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
       if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
       return env.TABLES.get(env.TABLES.idFromName(tm[1])).fetch(request);
+    }
+    // Leghe tra amici (una per Durable Object «Lega»): da fuori solo crea e azione; info e risultato li chiede il tavolo
+    if (url.pathname === '/api/leghe' || /^\/api\/leghe\/[A-Z0-9]{6}$/.test(url.pathname)){
+      if (request.method !== 'POST') return new Response('serve POST', { status: 405 });
+      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+      if (!env.LEGHE) return new Response('leghe non attive', { status: 503 });
+      const body = await request.text();
+      if (body.length > CORPO_MAX) return new Response('richiesta troppo grande', { status: 413 });
+      const stub = (code) => env.LEGHE.get(env.LEGHE.idFromName(code));
+      if (url.pathname === '/api/leghe'){
+        for (let i = 0; i < 6; i++){
+          const code = nuovoCodiceLega();
+          const r = await stub(code).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST', body }));
+          if (r.status !== 409) return r;
+        }
+        return new Response('nessun codice libero', { status: 503 });
+      }
+      const code = url.pathname.slice(-6);
+      if (!isCodiceLega(code)) return new Response('codice non valido', { status: 400 });
+      return stub(code).fetch(new Request(new URL('/azione', url), { method: 'POST', body }));
     }
     if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     // la pagina dello schermo è anche la pagina principale del sito

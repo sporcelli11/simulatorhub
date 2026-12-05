@@ -29,6 +29,8 @@ export const ICON = {
   orologio: ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   corona: ico('<path d="M3.5 8.5 7.5 12 12 5l4.5 7 4-3.5-1.8 10H5.3z" fill="currentColor"/>'),
   piu: ico('<path d="M12 5v14M5 12h14"/>'),
+  // leghe tra amici: la coppa
+  coppa: ico('<path d="M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4M17 5.5h2.5a3 3 0 0 1-3 4M12 13.5v4M8 20.5h8M9.5 17.5h5"/>'),
   scopa: ico('<path d="M19.5 3 12.8 11.2"/><path d="M10.2 9.4c2.3-.3 4.5 1.3 4.9 3.6L9.6 21c-2.8-.9-5.7-3.4-6.6-6.3z"/><path d="m6.5 17.8 2.7-3.3M5 15.7l2.6-2.9"/>'),
 };
 

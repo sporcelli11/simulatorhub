@@ -1,5 +1,6 @@
 // Pubblicazione su Cloudflare (opzione A, docs/DECISIONI.md): un Worker che serve le pagine costruite (dist/) e
-// le stanze della segnalazione (Durable Object «Room», uno per stanza, con storage SQLite).
+// le stanze della segnalazione (Durable Object «Room», uno per stanza, con storage SQLite), i tavoli di gioco
+// («Table», uno per tavolo) e le leghe tra amici («Lega», una per lega, docs/gaming-hub/leghe/01-progetto.md).
 // Comando di build: npm ci && npm run build · comando di deploy: npx wrangler deploy
 {
   "name": "simulatorhub",
@@ -10,8 +11,8 @@
     "binding": "ASSETS"
   },
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }]
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }],
   "observability": { "enabled": true }
 }

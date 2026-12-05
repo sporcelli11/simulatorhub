@@ -68,7 +68,7 @@ export function rigaRisultato(html){
 /** r: rotta { code }, st: vista del giocatore, ui: interfaccia del gioco, sel: scelta in corso. → html
  *  bars: avvisi sopra a tutto (rete, errori); striscia: HTML di una striscia sottile del contesto, sopra il momento
  *  (`.tel-striscia`, vedi partita.css); se non la si passa, è quella della TV scollegata quando serve (S21). */
-export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st) } = {}){
+export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '' } = {}){
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
   const air = onAir(r.code);
@@ -76,10 +76,10 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // S28: in modo TV, con la TV collegata, la classifica completa è sulla TV; qui il tuo risultato e le azioni
   const corta = over && seduto && modoTavolo(r.code) === 'tv' && st.table.tv > 0;
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${rigaRisultato(ui.result(st))}</h2></div>
+      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${rigaRisultato(ui.result(st))}</h2>${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
+      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${esito}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}

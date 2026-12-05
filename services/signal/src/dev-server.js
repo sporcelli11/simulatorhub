@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, TABLE_LIMITS } from '../../table/src/table.js';
+import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, TABLE_LIMITS } from '../../table/src/table.js';
+import { crea as legaCrea, azione as legaAzione, info as legaInfo, risultato as legaRisultato, CORPO_MAX } from '../../lega/src/lega.js';
+import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { GAMES } from '../../../games/index.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
@@ -34,6 +36,13 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     presence(t.table, online, Date.now());          // il capotavola scollegato da troppo passa il ruolo
     for (const c of t.conns){ try { c.ws.send(JSON.stringify(stateFor(t.table, c.att, { games: GAMES, online, tvs }))); } catch { /* caduto */ } }
   };
+  // Leghe tra amici in memoria, con la stessa logica del Durable Object «Lega» (services/lega/src/lega.js)
+  const leghe = new Map();          // codice → stato della lega
+  const legheTavolo = {
+    async info(code, keyHash){ const l = leghe.get(code); if (!l) return null; const r = legaInfo(l, { keyHash }); return r.status === 200 ? r.data : null; },
+    async registra(code, rapporto){ const l = leghe.get(code); if (!l) throw new Error('lega non trovata'); const r = legaRisultato(l, rapporto); if (r.status !== 200) throw new Error(r.data.msg); return r.data; },
+  };
+  const leghePoi = async (t) => { if (t.table.uscita?.length && await consegnaLeghe(t.table, legheTavolo)) tableSend(t); };
   const tableWake = (t) => {
     clearTimeout(t.timer);
     const at = wakeAt(t.table, Date.now());
@@ -43,6 +52,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       const moved = tick(t.table, { games: GAMES, now });
       if (moved || presence(t.table, onlineOf(t), now)) tableSend(t);
       tableWake(t);
+      return leghePoi(t);
     }).catch((e) => log('errore', e)); }, Math.max(0, at - Date.now()));
     t.timer.unref?.();
   };
@@ -54,6 +64,27 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         let code; do { code = newCode(); } while (tables.has(code));
         tables.set(code, { table: createTable(code), conns: new Set(), queue: Promise.resolve(), timer: null });
         res.writeHead(201, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ code }));
+      }
+      if ((url.pathname === '/api/leghe' || /^\/api\/leghe\/[A-Z0-9]{6}$/.test(url.pathname)) && req.method === 'POST'){
+        const origin = req.headers.origin;
+        const send = (status, data) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(data)); };
+        if (!origin || new URL(origin).host !== req.headers.host) return send(403, { error: 'origine' });
+        let text = '';
+        for await (const chunk of req){ text += chunk; if (text.length > CORPO_MAX) return send(413, { error: 'grande' }); }
+        let body = null; try { body = JSON.parse(text); } catch { /* */ }
+        if (!body || typeof body !== 'object') body = null;
+        if (url.pathname === '/api/leghe'){
+          let code; do { code = nuovoCodiceLega(); } while (leghe.has(code));
+          const r = await legaCrea(code, body);
+          if (r.lega) leghe.set(code, r.lega);
+          return send(r.status, r.data);
+        }
+        const code = url.pathname.slice(-6);
+        const l = isCodiceLega(code) && leghe.get(code);
+        if (!l) return send(404, { error: 'non-trovata', msg: 'Questa lega non c’è: controlla il codice.' });
+        const r = await legaAzione(l, body);
+        if (r.cancella) leghe.delete(code);
+        return send(r.status, r.data);
       }
       if (url.pathname === '/health'){ res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
       let path = url.pathname === '/' ? '/hub/' : decodeURIComponent(url.pathname);
@@ -90,9 +121,10 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
           if (text === 'ping'){ ws.send('pong'); return; }
           t.queue = t.queue.then(async () => {
             let msg; try { msg = JSON.parse(text); } catch { return; }
-            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t) });
+            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t), leghe: legheTavolo });
             if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
             if (r.changed){ tableSend(t); tableWake(t); }
+            await leghePoi(t);
           }).catch((e) => log('errore', e));
         });
         ws.on('close', () => { t.conns.delete(conn); t.queue = t.queue.then(() => { tableSend(t); tableWake(t); }).catch((e) => log('errore', e)); });
@@ -149,7 +181,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
 
   return new Promise(ok => server.listen(port, host, () => {
     const a = server.address();
-    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables,
+    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables, leghe,
       close: () => new Promise(done => { clearInterval(sweep); for (const t of tables.values()) clearTimeout(t.timer); for (const c of wss.clients) c.terminate(); wss.close(); server.close(() => done()); }) });
   }));
 }
