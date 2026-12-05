@@ -8,7 +8,7 @@
 // raggiungibile da fuori (vedi services/signal/src/worker.js).
 
 import { piazzamenti, esitoDi, puntiPartita, FORMATI } from './punti.js';
-import { giornoDi, meseDi, inizioMeseDopo, inizioGiorno, GIORNO } from './tempo.js';
+import { giornoDi, meseDi, inizioMeseDopo, giorniDopo, GIORNO } from './tempo.js';
 
 export const LEGA_LIMITI = Object.freeze({
   membri: 50, nomeMax: 16, nomeLegaMax: 28, partite: 120, storico: 60, visti: 400, albo: 24,
@@ -27,13 +27,14 @@ export function nuovoCodiceLega(randomInt = (n) => { const b = new Uint32Array(1
 
 /** Durate: «serata» 24 ore dalla creazione; 1, 2 o 4 settimane, che finiscono a mezzanotte di Roma (la sera prima
  *  dello stesso giorno della settimana: creata sabato, finisce venerdì a mezzanotte); «sempre» aperta con un'edizione
- *  al mese (albo d'oro mensile). */
+ *  al mese (albo d'oro mensile). Le settimane si contano in giorni di calendario di Roma, non in ore: col cambio
+ *  dell'ora la fine resta la stessa mezzanotte. */
 export const DURATE = Object.freeze({
   serata: { nome: 'Una serata', ms: GIORNO },
-  s1: { nome: 'Una settimana', ms: 7 * GIORNO },
-  s2: { nome: 'Due settimane', ms: 14 * GIORNO },
-  s4: { nome: 'Quattro settimane', ms: 28 * GIORNO },
-  sempre: { nome: 'Sempre aperta', ms: null },
+  s1: { nome: 'Una settimana', giorni: 7 },
+  s2: { nome: 'Due settimane', giorni: 14 },
+  s4: { nome: 'Quattro settimane', giorni: 28 },
+  sempre: { nome: 'Sempre aperta' },
 });
 
 /** Giochi che si possono mettere in una lega. I giochi di sorte e delle feste solo in una «serata». */
@@ -67,7 +68,7 @@ export function creaLega({ code, nome, giochi, durata = 's2', formato = 'vittori
 
 function fineDi(durata, now){
   if (durata === 'serata') return now + DURATE.serata.ms;
-  return DURATE[durata].ms ? inizioGiorno(now + DURATE[durata].ms) : inizioMeseDopo(now);
+  return DURATE[durata].giorni ? giorniDopo(now, DURATE[durata].giorni) : inizioMeseDopo(now);
 }
 const membroNuovo = (id, keyHash, nome, now) => ({ id, keyHash, nome, entrato: now, punti: 0, partite: 0, vinte: 0, pari: 0, quando: now, via: false, tolto: false });
 const attivi = (lega) => lega.membri.filter((m) => !m.via && !m.tolto);

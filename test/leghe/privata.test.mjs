@@ -155,6 +155,21 @@ test('edizioni: a fine durata la lega finisce con l’albo d’oro; chi organizz
   errore(() => annulla(l, { keyHash: H('a'), partita: l.partite[0].id, now: T0 + 8 * GIORNO }), 'partita');
 });
 
+test('edizioni: col cambio dell’ora la lega finisce lo stesso giorno di Roma (si contano i giorni, non le 24 ore)', () => {
+  const crea = (durata, now) => creaLega({ code: 'AB23CD', nome: 'Ora legale', giochi: ['briscola'], durata, adminHash: H('a'), adminNome: 'Anna', now });
+  // ottobre: il 25/10/2026 dura 25 ore. Creata giovedì 1 ottobre a mezzanotte e mezza: finisce mercoledì 28 a mezzanotte.
+  assert.equal(crea('s4', mezzanotte(2026, 10, 1) + 0.5 * 3600e3).fine, mezzanotte(2026, 10, 29));
+  assert.equal(crea('s1', mezzanotte(2026, 10, 20) + 0.5 * 3600e3).fine, mezzanotte(2026, 10, 27));
+  // marzo: il 28/3/2027 dura 23 ore. Creata sabato 20 marzo alle 23.30: finisce venerdì 26 a mezzanotte.
+  assert.equal(crea('s1', mezzanotte(2027, 3, 20) + 23.5 * 3600e3).fine, mezzanotte(2027, 3, 27));
+  assert.equal(crea('s2', mezzanotte(2027, 3, 20) + 23.5 * 3600e3).fine, mezzanotte(2027, 4, 3));
+  // e anche la nuova edizione che riparte dopo il cambio
+  const l = crea('s1', mezzanotte(2027, 3, 1) + 20 * 3600e3);
+  aggiorna(l, l.fine + 1);
+  nuovaEdizione(l, { keyHash: H('a'), now: mezzanotte(2027, 3, 21) + 23.5 * 3600e3 });
+  assert.equal(l.fine, mezzanotte(2027, 3, 28));
+});
+
 test('lega sempre aperta: un’edizione al mese, a mezzanotte di Roma; i mesi vuoti non vanno nell’albo', () => {
   const l = lega({ durata: 'sempre' });
   assert.equal(l.fine, mezzanotte(2027, 1, 1));
