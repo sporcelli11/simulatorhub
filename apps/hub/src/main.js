@@ -35,6 +35,7 @@ import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
 import { avviso } from './avviso.js';   // avviso breve (toast) in basso
 import { connectTable, createTableOnline, savedName, saveName } from './net.js';
+import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
 import { pioggia } from './pioggia.js';
@@ -235,6 +236,7 @@ function enter(r){
     // la preparazione contro il computer: nella rotta /computer e nella scheda in modo computer (08 S9)
     prep = r.view === 'computer' || (r.view === 'gioco' && modoScelto() === 'computer') ? sceltaComputer(r.id) : null;
     screenKey = '';
+    sveglia.vuoi(false);
     renderMenu(r);
     scrollTo(0, 0);
     return;
@@ -252,13 +254,15 @@ function enter(r){
       gesti.errore();   // una carta lasciata dal dito che aspettava il tavolo torna in mano
       lastError = e.msg || 'Ora non si può.'; render(); setTimeout(() => { lastError = ''; render(); }, 3500);
     },
+    // 'assente' arriva solo dopo un 404 vero del tavolo (net.js): un buco di rete dà 'attesa' e la barra della rete
     onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
   });
-  if (r.page === 'tv') navigator.wakeLock?.request?.('screen').catch(() => {});
   if (r.page === 'telefono') prepareCast(r.code);
   render();
 }
-const linkBar = () => (link === 'attesa' ? '<p class="avviso avviso-rete" role="status">Collegamento perso: riprovo…</p>' : '');
+const linkBar = () => (link === 'attesa' ? '<p class="avviso avviso-rete" role="status">Sei senza rete: riprendo appena torna</p>' : '');
+/** Lo schermo resta acceso sulla TV del tavolo e sul telefono seduto in partita (sveglia.js). */
+const schermoAcceso = () => { const r = route(); return link !== 'assente' && (r.page === 'tv' || (r.page === 'telefono' && shown?.me?.seat != null && shown.table.phase === 'partita')); };
 const errBar = () => (lastError ? `<p class="avviso errore avviso-errore" role="alert">${lastError.replace(/[<>&]/g, '')}</p>` : '');
 
 function render(){
@@ -266,12 +270,13 @@ function render(){
   disegna();
   adattaBarra();
   gesti.dopoDisegno();
+  sveglia.vuoi(schermoAcceso());
 }
 function disegna(){
   const r = route();
   if (r.page === 'menu') return;
-  if (link === 'assente') return paint('assente', goneHTML(r.code));
-  if (!shown) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Mi collego al tavolo ${r.code}…</p></div>`);
+  if (link === 'assente') return paint('assente', goneHTML(r.code, { tv: r.page === 'tv' }));
+  if (!shown) return paint('attesa', `<div class="centro su-tavolo">${linkBar()}<p class="marchio">Tavolata</p><p>Mi collego al tavolo ${r.code}…</p></div>`);
   if (r.page === 'tv'){
     const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar(), esito: esitoLegaHTML(shown, { tv: true }) });
     return paint(key, html, moving);

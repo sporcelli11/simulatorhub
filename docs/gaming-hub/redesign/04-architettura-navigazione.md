@@ -632,9 +632,9 @@ Chromecast vero.
 | Stato | Testo | Azioni |
 |---|---|---|
 | Collegamento in corso | «Mi collego al tavolo {CODICE}…» | — |
-| Tavolo non trovato | «Tavolo non trovato» · «Nessun tavolo aperto ha il codice {CODICE}. Controlla le lettere sulla TV: i tavoli si chiudono dopo 6 ore senza giocare.» | «Riscrivi il codice» (`#/entra`) · «Torna all'inizio» |
+| Tavolo non trovato | «Tavolo non trovato» · «Nessun tavolo aperto ha il codice {CODICE}. Controlla le lettere sulla TV: i tavoli si chiudono dopo 6 ore senza giocare.» | «Riscrivi il codice» (`#/entra`) · «Torna all'inizio»; sulla TV solo «Torna all'inizio» |
 | Partita in corso (chi arriva tardi) | «Partita in corso» · «Al tavolo {CODICE} si gioca a {Gioco}. Ti siedi appena finisce questa partita: lascia aperta questa pagina.» | «Regole di {Gioco}» · «Torna all'inizio» · P2 «Guarda il tavolo» (vista della TV) |
-| Collegamento perso | «Collegamento perso: riprovo…» (già fatto) | — |
+| Collegamento perso | «Sei senza rete: riprendo appena torna» (barra sul telefono e sulla TV, dal 05/12/2026: si riprova senza fine, «Tavolo non trovato» solo dopo un 404 vero del tavolo; `apps/hub/src/net.js`) | — |
 | Tavolo pieno | «Il tavolo è pieno: ci sono già 30 persone.» | «Torna all'inizio» |
 | Capotavola uscito | avviso a tutti: «{Nome} ha lasciato il tavolo: ora il capotavola è {Nome}.» | — |
 | Capotavola non collegato (P1) | «{Nome} non è collegato. Se non torna entro un minuto, il capotavola passa a {Nome}.» | — |

@@ -227,3 +227,29 @@ test('Durable Object Table: table.tv conta le TV collegate', async () => {
     assert.equal(phone.last().table.tv, 0);
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
 });
+
+test('GET /api/tavoli/CODICE: 200 se il tavolo c’è, 404 «non-trovato» se no; server di sviluppo, Durable Object e Worker', async () => {
+  // net.js lo chiede dopo un collegamento non riuscito: solo questo 404 fa dire «Tavolo non trovato»
+  const srv = await startDevServer({ port: 0 });
+  try {
+    const { code } = await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json();
+    const si = await fetch(`${srv.url}/api/tavoli/${code}`);
+    assert.equal(si.status, 200); assert.deepEqual(await si.json(), { code });
+    assert.equal(si.headers.get('cache-control'), 'no-store');
+    const no = await fetch(`${srv.url}/api/tavoli/ZZZZZ`);
+    assert.equal(no.status, 404); assert.deepEqual(await no.json(), { error: 'non-trovato' });
+  } finally { await srv.close(); }
+  const ctx = fakeCtx(), obj = new Table(ctx, {});
+  const prima = await obj.fetch({ url: 'https://x/esiste' });
+  assert.equal(prima.status, 404); assert.deepEqual(await prima.json(), { error: 'non-trovato' });
+  await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
+  const dopo = await obj.fetch({ url: 'https://x/esiste' });
+  assert.equal(dopo.status, 200); assert.deepEqual(await dopo.json(), { code: 'ABCDE' }, 'solo il codice: niente nomi né carte');
+  assert.equal(ctx.sockets.length, 0, 'la domanda non apre collegamenti');
+  const visti = [];
+  const env = { TABLES: { idFromName: (n) => n, get: (id) => ({ fetch: async (req) => { visti.push([id, new URL(req.url).pathname, req.method]); return new Response('{}'); } }) }, ASSETS: { fetch: async () => new Response('pagina') } };
+  await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDE'), env);
+  assert.deepEqual(visti, [['ABCDE', '/esiste', 'GET']]);
+  const storto = await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDI'), env);
+  assert.equal(storto.status, 404, 'un codice con la I non può esistere'); assert.equal(visti.length, 1);
+});

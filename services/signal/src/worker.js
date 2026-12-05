@@ -37,6 +37,13 @@ export default {
       }
       return new Response('nessun codice libero', { status: 503 });
     }
+    // il tavolo c'è ancora? (apps/hub/src/net.js, dopo un collegamento non riuscito): 200 { code } oppure
+    // 404 { error: 'non-trovato' }. Dice solo se il codice è in uso, come già il WebSocket: niente nomi né carte.
+    const tg = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})$/);
+    if (tg && request.method === 'GET'){
+      if (!isCode(tg[1])) return new Response(JSON.stringify({ error: 'non-trovato' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+      return env.TABLES.get(env.TABLES.idFromName(tg[1])).fetch(new Request(new URL('/esiste', url)));
+    }
     const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
     if (tm){
       if (!isCode(tm[1])) return new Response('codice non valido', { status: 400 });

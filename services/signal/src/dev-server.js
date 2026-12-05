@@ -65,6 +65,13 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         tables.set(code, { table: createTable(code), conns: new Set(), queue: Promise.resolve(), timer: null });
         res.writeHead(201, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ code }));
       }
+      // il tavolo c'è ancora? come online (worker.js): 200 { code } oppure 404 { error: 'non-trovato' }
+      const tg = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})$/);
+      if (tg && req.method === 'GET'){
+        const c = isCode(tg[1]) && tables.has(tg[1]);
+        res.writeHead(c ? 200 : 404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+        return res.end(JSON.stringify(c ? { code: tg[1] } : { error: 'non-trovato' }));
+      }
       if ((url.pathname === '/api/leghe' || /^\/api\/leghe\/[A-Z0-9]{6}$/.test(url.pathname)) && req.method === 'POST'){
         const origin = req.headers.origin;
         const send = (status, data) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(data)); };

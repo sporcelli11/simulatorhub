@@ -45,6 +45,7 @@ export class Table {
       return json({ code: this.table.code }, 201);
     });
     if (!(await this.load())) return json({ error: 'non-trovato' }, 404);
+    if (url.pathname.endsWith('/esiste')) return json({ code: this.table.code });   // GET /api/tavoli/CODICE (worker.js)
     const role = url.searchParams.get('role') === 'tv' ? 'tv' : 'p';
     const live = this.sockets();
     if (role === 'tv' && live.filter((c) => c.att.role === 'tv').length >= TABLE_LIMITS.tvs) return json({ error: 'troppe-tv' }, 429);

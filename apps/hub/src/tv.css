@@ -7,6 +7,10 @@ html[data-schermo="tv"] { font-size: max(16px, 1.5625vw); }
 html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 400ms; --dur-lungo: 600ms; --dur-etichetta: 1500ms; --dur-scena: 2250ms; }
 @media (prefers-reduced-motion: reduce) { html[data-schermo="tv"] { --dur-rapido: 0ms; --dur-base: 0ms; --dur-ampio: 0ms; --dur-lungo: 0ms; --dur-etichetta: 1250ms; --dur-scena: 1750ms; } }
 .tv { height: 100vh; overflow: hidden; font-size: 1rem; }
+/* la barra della rete sulla TV (main.js, linkBar): in alto al centro, dentro i margini che molte TV tagliano; sopra il
+   tavolo, fuori dalla griglia del salotto, così niente si sposta quando compare */
+.tv > .avviso-rete { position: fixed; top: 4vh; left: 50%; transform: translateX(-50%); z-index: calc(var(--z-avviso) + 1); margin: 0;
+  max-width: 90vw; font-size: 1.1rem; box-shadow: var(--ombra-2); }
 .tv .marchio { font-size: 1.4em; }
 .tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 4vw; align-items: center; padding: 5vh 5vw; }
 .tv-salotto h1 { font-size: 3.6em; } .tv-passi { font-size: 1.15em; max-width: 22ch; }
