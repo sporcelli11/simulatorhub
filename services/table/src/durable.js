@@ -1,7 +1,8 @@
 // Tavolo online · Durable Object «Table»: un oggetto per tavolo, stato autorevole nello storage, WebSocket in
 // hibernation. La logica è in table.js (la stessa del server di sviluppo e del gioco in solitaria nel browser).
 // Un solo allarme serve due scopi: far giocare il computer (botAt) e chiudere i tavoli abbandonati.
-import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, TABLE_LIMITS } from './table.js';
+import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, consegnaLeghe, TABLE_LIMITS } from './table.js';
+import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
 const PING = 'ping', PONG = 'pong';
@@ -9,7 +10,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 
 export class Table {
   constructor(ctx, env){
-    this.ctx = ctx; this.env = env; this.table = undefined; this.queue = Promise.resolve();
+    this.ctx = ctx; this.env = env; this.table = undefined; this.queue = Promise.resolve(); this.leghe = legheDa(env);
     if (typeof ctx.setWebSocketAutoResponse === 'function' && typeof globalThis.WebSocketRequestResponsePair === 'function')
       ctx.setWebSocketAutoResponse(new globalThis.WebSocketRequestResponsePair(PING, PONG));
   }
@@ -20,6 +21,12 @@ export class Table {
     const idle = this.table.touchedAt + TABLE_LIMITS.idleTtlMs;
     const wake = wakeAt(this.table, Date.now());   // mossa del computer, oppure il capotavola scollegato da troppo
     await this.ctx.storage.setAlarm(wake != null ? Math.min(wake, idle) : idle);
+  }
+  /** Partita di lega finita: prima tutti vedono la fine, poi il tavolo consegna il rapporto e mostra i punti. */
+  async leghePoi(){
+    if (!this.table?.uscita?.length || !this.leghe) return;
+    if (await consegnaLeghe(this.table, this.leghe)){ await this.save(); this.broadcast(); }
+    else await this.save();
   }
   sockets(){ return this.ctx.getWebSockets().map((ws) => ({ ws, att: ws.deserializeAttachment() || {} })).filter((c) => !c.att.gone); }
   online(){ return new Set(this.sockets().map((c) => c.att.id).filter(Boolean)); }
@@ -57,12 +64,13 @@ export class Table {
       if (!(await this.load())) return;
       let msg; try { msg = JSON.parse(message); } catch { return; }
       const att = ws.deserializeAttachment() || {};
-      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online() });
+      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online(), leghe: this.leghe });
       ws.serializeAttachment(att);
       if (!r.ok){ try { ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg })); } catch { /* */ } }
       const moved = presence(this.table, this.online(), Date.now());   // chi rientra ferma l'orologio del capotavola
       await this.save();
       if (r.changed || moved) this.broadcast();
+      await this.leghePoi();
     });
   }
   async webSocketClose(ws){
@@ -85,6 +93,7 @@ export class Table {
       const moved = presence(this.table, this.online(), now);
       await this.save();
       if (changed || moved) this.broadcast();
+      await this.leghePoi();
     });
   }
 }

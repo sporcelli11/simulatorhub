@@ -1,0 +1,161 @@
+// Leghe tra amici · iscrizioni, partite che contano, classifica, annullamenti, edizioni, privacy della vista.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { creaLega, entra, esci, togli, riammetti, passa, iscrizioni, annulla, nuovaEdizione, registra, classifica, vista, anteprima,
+  aggiorna, isCodiceLega, nuovoCodiceLega, LEGA_LIMITI, LegaError, scadenzaDati } from '../../packages/leghe/src/privata.js';
+import { mezzanotte, GIORNO } from '../../packages/leghe/src/tempo.js';
+
+const H = (c) => c.repeat(64);                    // impronte finte, una per persona
+const T0 = mezzanotte(2026, 12, 7) + 20 * 3600e3;  // lunedì 7 dicembre 2026, ore 20 a Roma
+const errore = (fn, code) => assert.throws(fn, (e) => e instanceof LegaError && e.code === code);
+
+function lega(extra = {}){
+  const l = creaLega({ code: 'AB23CD', nome: 'Giovedì al circolo', giochi: ['briscola', 'scopone', 'scala-40'], adminHash: H('a'), adminNome: 'Anna', now: T0, ...extra });
+  entra(l, { keyHash: H('b'), nome: 'Bruno', now: T0 });
+  entra(l, { keyHash: H('c'), nome: 'Carla', now: T0 });
+  return l;
+}
+let seq = 0;
+const partita = (gioco, posti, result, extra = {}) => ({ id: `TAV${++seq}`, gioco, n: posti.length, posti: posti.map((p) => (p === 'bot' ? { bot: 'normale' } : p ? { keyHash: H(p) } : { keyHash: H('z') })), result, ...extra });
+
+test('codici: 6 caratteri senza 0, O, 1, I', () => {
+  for (let i = 0; i < 200; i++){ const c = nuovoCodiceLega(); assert.ok(isCodiceLega(c), c); assert.ok(!/[01OI]/.test(c)); }
+  assert.equal(isCodiceLega('ABCDE'), false);
+  assert.equal(isCodiceLega('ABCDE0'), false);
+});
+
+test('creazione: nome, giochi validi, giochi di sorte solo in una serata', () => {
+  errore(() => creaLega({ code: 'AB23CD', nome: ' ', giochi: ['briscola'], adminHash: H('a'), adminNome: 'Anna' }), 'nome-lega');
+  errore(() => creaLega({ code: 'AB23CD', nome: 'X', giochi: ['tombola'], adminHash: H('a'), adminNome: 'Anna' }), 'giochi');
+  const s = creaLega({ code: 'AB23CD', nome: 'Natale', giochi: ['tombola', 'briscola'], durata: 'serata', adminHash: H('a'), adminNome: 'Anna', now: T0 });
+  assert.deepEqual(s.giochi, ['tombola', 'briscola']);
+  assert.equal(s.fine, T0 + GIORNO);
+  const l = creaLega({ code: 'AB23CD', nome: '<b>Amici</b>', giochi: ['briscola', 'inventato'], adminHash: H('a'), adminNome: 'Anna', now: T0 });
+  assert.equal(l.nome, 'bAmici/b', 'niente markup nei nomi');
+  assert.deepEqual(l.giochi, ['briscola']);
+});
+
+test('iscrizioni: si entra con un nome, i nomi non si ripetono, si rientra con i propri punti', () => {
+  const l = lega();
+  errore(() => entra(l, { keyHash: H('d'), nome: 'bruno' }), 'nome-preso');
+  errore(() => entra(l, { keyHash: H('d'), nome: '' }), 'nome');
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 1000);
+  esci(l, { keyHash: H('b'), now: T0 + 2000 });
+  assert.equal(classifica(l).length, 2, 'chi esce non è in classifica');
+  entra(l, { keyHash: H('b'), nome: 'Bruno', now: T0 + 3000 });
+  assert.equal(classifica(l).find((r) => r.nome === 'Bruno').partite, 1, 'rientra con le sue partite');
+  iscrizioni(l, { keyHash: H('a'), aperte: false });
+  errore(() => entra(l, { keyHash: H('e'), nome: 'Elio' }), 'chiusa');
+  errore(() => iscrizioni(l, { keyHash: H('b'), aperte: true }), 'admin');
+});
+
+test('partite: contano se due membri sono su lati diversi; computer e ospiti prendono il posto ma non i punti', () => {
+  const l = lega();
+  const r1 = registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0);
+  assert.equal(r1.contata, true);
+  assert.deepEqual(r1.righe.map((r) => [r.nome, r.punti]), [['Anna', 3], ['Bruno', 0]]);
+  assert.equal(registra(l, partita('briscola', ['a', 'bot'], { points: [70, 50], winners: [0] }), T0).perche, 'pochi', 'da sola contro il computer non conta');
+  assert.equal(registra(l, partita('scopone', ['a', 'bot', 'b', 'bot'], { points: [11, 6], winners: [0] }), T0).perche, 'pochi', 'due membri in coppia insieme: non conta');
+  const r2 = registra(l, partita('scopone', ['a', 'b', 'bot', null], { points: [6, 11], winners: [1] }), T0);
+  assert.equal(r2.contata, true, 'Anna e Bruno su lati diversi, con il computer e un ospite');
+  assert.deepEqual(r2.righe.map((r) => [r.nome, r.rank, r.punti]), [['Anna', 2, 0], ['Bruno', 1, 3]]);
+  assert.equal(registra(l, partita('tressette', ['a', 'b'], { points: [21, 11], winners: [0] }), T0).perche, 'gioco', 'gioco non della lega');
+  const pari = registra(l, partita('briscola', ['b', 'c'], { points: [60, 60], winners: [], draw: true }), T0);
+  assert.deepEqual(pari.righe.map((r) => r.punti), [1, 1]);
+  const cl = classifica(l);
+  assert.deepEqual(cl.map((r) => [r.nome, r.punti, r.pos]), [['Bruno', 4, 1], ['Anna', 3, 2], ['Carla', 1, 3]]);
+});
+
+test('partite: la stessa partita non si conta due volte; oltre 20 al giorno valgono 0', () => {
+  const l = lega();
+  const p = partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] });
+  registra(l, p, T0);
+  assert.equal(registra(l, p, T0).perche, 'doppia');
+  for (let i = 1; i < LEGA_LIMITI.alGiorno; i++) registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + i);
+  assert.equal(classifica(l)[0].punti, 3 * LEGA_LIMITI.alGiorno);
+  const oltre = registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 100);
+  assert.equal(oltre.righe[0].punti, 0); assert.equal(oltre.righe[0].oltre, true);
+  const domani = registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 5 * 3600e3);
+  assert.equal(domani.righe[0].punti, 3, 'a mezzanotte di Roma il conto riparte');
+});
+
+test('formato posizione: Scala 40 a quattro dà 4, 3, 2, 1', () => {
+  const l = creaLega({ code: 'AB23CD', nome: 'Scala', giochi: ['scala-40'], formato: 'posizione', adminHash: H('a'), adminNome: 'Anna', now: T0 });
+  for (const [k, n] of [['b', 'Bruno'], ['c', 'Carla'], ['d', 'Dario']]) entra(l, { keyHash: H(k), nome: n, now: T0 });
+  const r = registra(l, partita('scala-40', ['a', 'b', 'c', 'd'], { winners: [2], ranking: [2, 0, 3, 1], points: [12, 80, 0, 30] }), T0);
+  assert.deepEqual(r.righe.map((x) => [x.nome, x.punti]), [['Anna', 3], ['Bruno', 1], ['Carla', 4], ['Dario', 2]]);
+});
+
+test('arbitro: annulla e ripristina una partita, toglie e riammette, passa il ruolo; tutto nello storico', () => {
+  const l = lega();
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0);
+  const id = l.partite[0].id;
+  errore(() => annulla(l, { keyHash: H('b'), partita: id, now: T0 }), 'admin');
+  annulla(l, { keyHash: H('a'), partita: id, now: T0 });
+  assert.equal(classifica(l).find((r) => r.nome === 'Anna').punti, 0);
+  assert.equal(classifica(l).find((r) => r.nome === 'Anna').partite, 0);
+  annulla(l, { keyHash: H('a'), partita: id, now: T0 });
+  assert.equal(classifica(l).find((r) => r.nome === 'Anna').punti, 3, 'ripristinata');
+  togli(l, { keyHash: H('a'), id: 'm3', now: T0 });
+  errore(() => entra(l, { keyHash: H('c'), nome: 'Carla' }), 'tolto');
+  assert.equal(vista(l, H('c'), T0).tolto, true);
+  riammetti(l, { keyHash: H('a'), id: 'm3', now: T0 });
+  assert.ok(vista(l, H('c'), T0).io);
+  errore(() => esci(l, { keyHash: H('a') }), 'admin');
+  passa(l, { keyHash: H('a'), id: 'm2', now: T0 });
+  assert.equal(vista(l, H('b'), T0).io.admin, true);
+  esci(l, { keyHash: H('a'), now: T0 });
+  assert.deepEqual(vista(l, H('b'), T0).storico.map((s) => s.cosa).slice(0, 7), ['esce', 'passa', 'riammetti', 'togli', 'ripristina', 'annulla', 'entra']);
+});
+
+test('edizioni: a fine durata la lega finisce con l’albo d’oro; chi organizza la fa ripartire da zero', () => {
+  const l = lega({ durata: 's1' });
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 1000);
+  assert.equal(aggiorna(l, T0 + 7 * GIORNO + 1), true);
+  assert.equal(l.stato, 'finita');
+  assert.deepEqual(l.albo[0].vincitori, [{ nome: 'Anna', punti: 3 }]);
+  assert.equal(registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 8 * GIORNO).perche, 'finita');
+  errore(() => entra(l, { keyHash: H('e'), nome: 'Elio', now: T0 + 8 * GIORNO }), 'finita');
+  nuovaEdizione(l, { keyHash: H('a'), now: T0 + 8 * GIORNO });
+  assert.equal(l.edizione, 2); assert.equal(l.stato, 'in-corso');
+  assert.equal(classifica(l)[0].punti, 0);
+  errore(() => annulla(l, { keyHash: H('a'), partita: l.partite[0].id, now: T0 + 8 * GIORNO }), 'partita');
+});
+
+test('lega sempre aperta: un’edizione al mese, a mezzanotte di Roma; i mesi vuoti non vanno nell’albo', () => {
+  const l = lega({ durata: 'sempre' });
+  assert.equal(l.fine, mezzanotte(2027, 1, 1));
+  registra(l, partita('briscola', ['b', 'c'], { points: [50, 70], winners: [1] }), T0);
+  aggiorna(l, mezzanotte(2027, 3, 15));
+  assert.equal(l.stato, 'in-corso');
+  assert.equal(l.edizione, 4, 'dicembre, gennaio, febbraio chiusi; marzo in corso');
+  assert.equal(l.albo.length, 1);
+  assert.equal(l.albo[0].mese, '2026-12');
+  assert.deepEqual(l.albo[0].vincitori.map((v) => v.nome), ['Carla']);
+  assert.equal(l.fine, mezzanotte(2027, 4, 1));
+});
+
+test('vista: chi non è nella lega non vede nomi; nessuna impronta esce mai', () => {
+  const l = lega();
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0);
+  const fuori = vista(l, H('x'), T0);
+  assert.equal(fuori.io, null);
+  assert.equal(fuori.classifica, undefined);
+  assert.equal(fuori.membri, 3);
+  assert.ok(!JSON.stringify(fuori).includes('Anna'));
+  assert.deepEqual(anteprima(l, T0), { code: 'AB23CD', nome: 'Giovedì al circolo', giochi: ['briscola', 'scopone', 'scala-40'], durata: 's2', formato: 'vittorie', stato: 'in-corso', aperta: true, fine: T0 + 14 * GIORNO, membri: 3, edizione: 1 });
+  for (const k of ['a', 'b', 'c']){
+    const v = JSON.stringify(vista(l, H(k), T0));
+    for (const h of ['a', 'b', 'c', 'z']) assert.ok(!v.includes(H(h)), 'impronta nella vista');
+  }
+  assert.equal(vista(l, H('a'), T0).io.admin, true);
+  assert.equal(vista(l, H('b'), T0).tolti, undefined, 'l’elenco dei tolti lo vede solo chi organizza');
+});
+
+test('dati: una lega finita si cancella dopo 30 giorni, una ferma dopo 90', () => {
+  const l = lega({ durata: 's1' });
+  aggiorna(l, T0 + 8 * GIORNO);
+  assert.equal(scadenzaDati(l), T0 + 7 * GIORNO + 30 * GIORNO);
+  const s = lega({ durata: 'sempre' });
+  assert.equal(scadenzaDati(s), T0 + 90 * GIORNO);
+});

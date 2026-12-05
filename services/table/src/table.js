@@ -4,7 +4,7 @@
 //
 // Collegamenti: att = { role: 'tv' } oppure { role: 'p', id } dopo il saluto.
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
-//   via · mossa { action } · ancora · salotto · esci
+//   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega)
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
 // Chi ospita sa chi è collegato (online: insieme degli id dei giocatori) e lo passa a handle e stateFor; quando i
 // collegamenti cambiano chiama presence(), e punta la sveglia su wakeAt() (mossa del computer, capotavola assente).
@@ -14,6 +14,13 @@
 // Le mosse «di servizio» (avanti: ridare le carte; chiudi: chiudere la partita) che le regole danno a più posti le fa
 // uno solo, come al tavolo vero dove le carte le dà uno: il capotavola se è collegato, altrimenti il primo giocatore
 // vero collegato. Se le regole le danno a un posto solo (il banco del Sette e mezzo), restano a quel posto.
+//
+// Leghe tra amici (docs/gaming-hub/leghe/01-progetto.md §4): il capotavola che è in una lega può far giocare il tavolo
+// per quella lega. Chi ospita passa leghe = { info(code, keyHash), registra(code, rapporto) } (online i Durable Object
+// «Lega», in sviluppo la mappa in memoria; nel gioco in solitaria nel browser non c'è: le leghe non si usano). A fine
+// partita il tavolo mette il rapporto (con le impronte delle chiavi, che non escono mai dal server) in table.uscita;
+// chi ospita lo consegna con consegnaLeghe() e il tavolo mostra l'esito (table.esitoLega).
+import { isCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
@@ -35,7 +42,7 @@ export async function hashKey(key){
 
 export function createTable(code, now = Date.now()){
   return { v: 1, code, phase: 'salotto', members: [], nextId: 1, game: null, options: {}, match: null, seats: [], botAt: null, played: 0,
-    capo: null, away: null, createdAt: now, touchedAt: now };
+    capo: null, away: null, createdAt: now, touchedAt: now, lega: null, uscita: [], esitoLega: null };
 }
 
 const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, TABLE_LIMITS.nameMax);
@@ -123,13 +130,40 @@ function scheduleBot(t, games, now){
 }
 function afterMove(t, m, games, now){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; }
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; rapportoLega(t, m.status().result); }
   else scheduleBot(t, games, now);
+}
+/** A fine partita, se il tavolo gioca per una lega e il gioco conta: il rapporto da consegnare alla lega. */
+function rapportoLega(t, result){
+  if (!t.lega || !t.lega.giochi.includes(t.game)) return;
+  const posti = t.seats.map((id) => { const x = t.members.find((m) => m.id === id); return x?.bot ? { bot: x.bot, nome: x.name } : { keyHash: x?.keyHash || null, nome: x?.name || '' }; });
+  (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-${t.played}`, gioco: t.game, n: t.seats.length, posti, result, played: t.played, tentativi: 0 });
+}
+
+/**
+ * Consegna alle leghe i rapporti delle partite finite. Da chiamare dopo handle() e tick() quando table.uscita non è
+ * vuota (fuori dalla logica sincrona: la lega può rispondere con calma). Un rapporto che non passa si riprova alla
+ * consegna dopo, al massimo 5 volte. Restituisce true se l'esito da mostrare è cambiato.
+ */
+export async function consegnaLeghe(table, leghe){
+  if (!leghe || !table.uscita?.length) return false;
+  let changed = false;
+  for (const r of table.uscita.slice()){
+    let esito;
+    try { esito = await leghe.registra(r.lega, r); }
+    catch { if (++r.tentativi >= 5) table.uscita = table.uscita.filter((x) => x !== r); continue; }
+    table.uscita = table.uscita.filter((x) => x !== r);
+    const byHash = new Map(table.members.filter((m) => m.keyHash).map((m) => [m.keyHash, m.id]));
+    table.esitoLega = { code: r.lega, nome: table.lega?.code === r.lega ? table.lega.nome : '', played: r.played, contata: !!esito.contata, perche: esito.perche || null,
+      righe: (esito.righe || []).map((x) => ({ id: byHash.get(x.keyHash) || null, nome: x.nome, punti: x.punti, rank: x.rank, ...(x.oltre ? { oltre: true } : {}) })) };
+    changed = true;
+  }
+  return changed;
 }
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
  *  online: id dei giocatori collegati (per le mosse di servizio); senza, le mosse di servizio sono del capotavola. */
-export async function handle(table, att, msg, { games, now = Date.now(), online } = {}){
+export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null } = {}){
   if (!msg || typeof msg !== 'object') return fail('messaggio', 'Messaggio non valido.');
   table.touchedAt = now;
   if (msg.t === 'ciao'){
@@ -211,6 +245,19 @@ export async function handle(table, att, msg, { games, now = Date.now(), online 
       afterMove(table, m, games, now);
       return done();
     }
+    case 'lega': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      if (msg.code == null){ table.lega = null; return done(); }
+      if (!leghe) return fail('lega', 'Le leghe si giocano al tavolo online.');
+      if (!isCodiceLega(msg.code)) return fail('lega', 'Codice della lega non valido.');
+      let info = null;
+      try { info = await leghe.info(msg.code, me.keyHash); } catch { return fail('lega', 'La lega non risponde: riprova tra poco.'); }
+      if (!info) return fail('lega', 'Non sei in questa lega, oppure il codice è sbagliato.');
+      if (info.stato !== 'in-corso') return fail('lega', 'Questa lega è finita.');
+      table.lega = { code: info.code, nome: info.nome, giochi: info.giochi };
+      return done();
+    }
     case 'salotto': {
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       table.phase = 'salotto'; table.match = null; table.botAt = null;
@@ -248,6 +295,8 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}
     t: 'stato',
     table: {
       code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs,
+      lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi } : null,
+      esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
