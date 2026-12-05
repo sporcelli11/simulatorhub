@@ -35,6 +35,17 @@ test('creazione: nome, giochi validi, giochi di sorte solo in una serata', () =>
   assert.deepEqual(l.giochi, ['briscola']);
 });
 
+test('creazione: durata e punteggio solo tra quelli previsti, mai le chiavi ereditate di un oggetto', () => {
+  const crea = (extra) => () => creaLega({ code: 'AB23CD', nome: 'X', giochi: ['briscola'], adminHash: H('a'), adminNome: 'Anna', now: T0, ...extra });
+  for (const x of ['toString', 'constructor', '__proto__', 'hasOwnProperty', 'valueOf']){
+    errore(crea({ durata: x }), 'durata');
+    errore(crea({ formato: x }), 'formato');
+  }
+  errore(crea({ durata: ['s1'] }), 'durata');
+  errore(crea({ formato: ['posizione'] }), 'formato');
+  assert.equal(crea({ durata: 's4', formato: 'posizione' })().formato, 'posizione');
+});
+
 test('iscrizioni: si entra con un nome, i nomi non si ripetono, si rientra con i propri punti', () => {
   const l = lega();
   errore(() => entra(l, { keyHash: H('d'), nome: 'bruno' }), 'nome-preso');

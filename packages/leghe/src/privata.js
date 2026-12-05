@@ -53,8 +53,8 @@ export function creaLega({ code, nome, giochi, durata = 's2', formato = 'vittori
   if (!n) no('nome-lega', 'Dai un nome alla lega.');
   const chi = pulisciNome(adminNome);
   if (!chi) no('nome', 'Scrivi il tuo nome.');
-  if (!DURATE[durata]) no('durata', 'Durata non valida.');
-  if (!FORMATI[formato]) no('formato', 'Punteggio non valido.');
+  if (typeof durata !== 'string' || !Object.hasOwn(DURATE, durata)) no('durata', 'Durata non valida.');   // non toString, __proto__…
+  if (typeof formato !== 'string' || !Object.hasOwn(FORMATI, formato)) no('formato', 'Punteggio non valido.');
   const ammessi = durata === 'serata' ? [...GIOCHI_ABILITA, ...GIOCHI_SERATA] : GIOCHI_ABILITA;
   const scelti = [...new Set(Array.isArray(giochi) ? giochi : [])].filter((g) => ammessi.includes(g));
   if (!scelti.length) no('giochi', durata === 'serata' ? 'Scegli almeno un gioco.' : 'Scegli almeno un gioco tra i classici.');
