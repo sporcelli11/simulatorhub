@@ -673,7 +673,7 @@ riprodotte con node sui moduli veri.
 | P02 Controllare da soli | in parte | La Briscola manda le prese a fine partita (`games/briscola/rules.js:100`) ma `result()` mostra solo i punti (`games/briscola/ui.js:90-98`). La Scopa calcola `primieraCards` (`games/scopa/rules.js:95`) e mostra solo il totale (`games/scopa/ui.js:55`) | Le carte prese non si vedono né si contano |
 | P03 Monete e gettoni | già meglio | Nessun saldo tra partite: i gettoni nascono a ogni partita, uguali per tutti (`games/sette-e-mezzo/rules.js:166, 185`); «non si comprano e non si vincono» (`games/catalog.js:35`); prova sulle parole del denaro (`test/hub/catalogo.test.mjs:14`) | Resta il sospetto «pilotata» (P01) |
 | P04 Pubblicità | già meglio | Nessuna pubblicità né script di terzi (`apps/hub/index.html`); nessun tempo per turno, il posto resta (`apps/hub/src/main.js:313`, `table.js:266-268`) | Il telefono non chiede il wake lock: solo la TV, una volta (`main.js:257`) |
-| P05 Pubblicità d'azzardo | già meglio | Nessuna pubblicità; gettoni senza valore | Le fonti delle regole aprono pagine commerciali dei concorrenti (`games/guide.js:76, 120, 173, 222-223, 275, 318, 361, 524`; link resi in `apps/hub/src/regole.js:127`) |
+| P05 Pubblicità d'azzardo | già meglio | Nessuna pubblicità; gettoni senza valore | Le fonti delle regole aprono pagine commerciali dei concorrenti (`games/guide.js:76, 120, 173, 222-223, 275, 318, 361, 524`; link resi in `apps/hub/src/regole.js:127`). Tolte nel ramo `ci/piccole` (voce 33) |
 | P06 Abbonamenti | già meglio | Niente da comprare, niente abbonamenti, tutto gratis | Il prodotto non lo dice: 0 risultati per «gratis» e «pubblicità» in `apps/hub/src`, `games/catalog.js`, `games/guide.js`; la domanda «Si gioca con il denaro?» parla d'azzardo, non di costo (`apps/hub/src/menu.js:268`) |
 | P07 Muro quando il gruppo si siede | già meglio | Fino a 30 persone e 4 TV (`table.js:26`), Tombola 2-30 (`games/tombola/rules.js:90`), nessun limite di tempo o di partite | Con un gruppo che non va bene per il gioco il telefono dice solo «Siete troppi» (`apps/hub/src/salotto.js:37`) e «Via!» resta spento |
 | P08 Blocchi | in parte | Stato autorevole salvato dopo ogni messaggio (`services/table/src/durable.js:18-24, 60-74`); nessuna posta da perdere; il posto torna con la stessa chiave (`table.js:172-184`) | [simulazione] Dopo circa 3 s senza rete `net.js:46` dice «assente», `main.js:255` dimentica il tavolo, `main.js:273` mostra «Tavolo non trovato» (`salotto.js:176-178`). `tick()` non protegge da una mossa illegale del computer (`table.js:283-284`) |
@@ -697,7 +697,7 @@ riprodotte con node sui moduli veri.
 | P26 Messa in opera della TV | in parte | Chromecast con la Presentation API e ripresa della sessione (`apps/hub/src/cast.js:30-48`); codici senza I e O (`table.js:28`) | [simulazione] «Usa questo schermo come tavolo» (`main.js:399`, `cast.js:63`) non manda «esci»: il capotavola resta seduto scollegato, la partita parte con un fantasma; quel dispositivo vede «Le mie carte» (`tv-salotto.js:14`). Non provato su un Chromecast vero |
 | P27 Entrata istantanea | già meglio | Codice, QR e 3 passi sulla TV (`tv-salotto.js:34-44`); nome ricordato (`main.js:290`); chi arriva a fine partita si siede ad «Ancora» | Il primo nome si scrive con la tastiera (`salotto.js:141-150`) |
 | P28 Account e progressi | in parte | Nessuna installazione, registrazione o consenso; l'ospite è una chiave casuale (`net.js:8-16`) | Il posto nelle leghe è legato alla chiave del telefono; rientrando il nome è «già preso» (`privata.js:85-88`); senza il telefono dell'organizzatore nessuno amministra (`privata.js:188-195`). [ipotesi] Safari può cancellare la memoria dopo 7 giorni: DA VERIFICARE SU IPHONE |
-| P29 Offline e dispositivi | stesso difetto | Anche «Da solo» apre un tavolo sul server (`main.js:149`, `net.js:20-24`), benché `table.js:1-3` dica che può girare nel browser | [simulazione] La rete persa per 3 s chiude il tavolo (vedi P08). Build `es2022` senza avviso per i browser vecchi (`vite.config.js:12`) [ipotesi: non provato sui dispositivi] |
+| P29 Offline e dispositivi | stesso difetto | Anche «Da solo» apre un tavolo sul server (`main.js:149`, `net.js:20-24`), benché `table.js:1-3` dica che può girare nel browser | [simulazione] La rete persa per 3 s chiude il tavolo (vedi P08). Build `es2022` senza avviso per i browser vecchi (`vite.config.js:12`) [ipotesi: non provato sui dispositivi]. Avviso aggiunto nel ramo `ci/piccole` (voce 32) |
 | P30 Leggibilità del tavolo | in parte | Nastro «Tocca a te», scene che non coprono e lasciano passare i tocchi (`apps/hub/src/scena.js:1-17`), mano ferma durante il trascinamento (`main.js:173`), conferma a uno o due tocchi | A 360×640 sei tavoli escono dallo schermo e in Scopa a 4 le carte coprono i posti (`docs/AGENT_HANDOFF.md:124-127`); nessuna dimensione delle carte; G12 aspetta la decisione |
 | P31 Redesign | in parte | Niente missioni, ruote o minigiochi; effetti limitati e spegnibili | 91 commit su `apps/hub/src` dal 01/12/2026, pubblicazione a ogni push (`CLAUDE.md`), nessun elenco delle novità |
 | P32 Famiglie e lingua | in parte | Solo italiano, nessuna password; la Tombola segna da sola (`games/tombola/ui.js:50`); computer con nomi di famiglia | Il primo nome si scrive; la TV è muta (nessun `speechSynthesis`); la voce della Tombola è in roadmap (`docs/gaming-hub/07-roadmap.md:11`) |
@@ -729,7 +729,10 @@ Conteggio: già meglio 10, in parte 23, stesso difetto 2.
   La scelta del livello promette a tutti «Bravo: si ricorda le carte uscite» (`apps/hub/src/menu.js:208`): per la
   Briscola oggi non è vero.
 - «Rivedi i suggerimenti» (`main.js:402`) azzera chiavi mai scritte (`tavolata.guida.*`); in pratica torna solo il
-  suggerimento del trascinamento.
+  suggerimento del trascinamento. **Sistemato** (ramo `ci/piccole`): il pulsante azzera `tavolata.aiuto.*`, cioè la
+  mano disegnata, l'unico aiuto che legge un ricordo (`store.js`, `AIUTI`); la mano torna anche senza ricaricare
+  (`gesti.js`, `azzera`) e la conferma dice proprio questo. `tavolata.intro` e `tavolata.giocato.<id>` restano scritti
+  e non letti (P15). Prove: `test/hub/aiuti.test.mjs`, `tools/e2e/hub-tavolo.mjs`.
 - Le schermate in `tools/e2e/out` (per esempio `giochi-briscola-telefono.png`) non corrispondono al codice di oggi
   (`apps/hub/src/partita.js:107-110`, `games/briscola/ui.js:41`): vanno rigenerate prima di usarle come prova.
 
@@ -906,9 +909,15 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
 31. **Lega onesta.** «Interrompi» in una partita di lega scrive un rapporto «interrotta» con il nome; la frase sulla
     lega pubblica diventa prudente. File: `table.js:133-141, 261-264`, `lega.js`, `leghe.js:119-121`.
 32. **Browser troppo vecchi.** Un controllo in `index.html` mostra «Questo browser è troppo vecchio per Tavolata: prova
-    con Chrome aggiornato» invece della pagina bianca.
+    con Chrome aggiornato» invece della pagina bianca. **Fatto** (ramo `ci/piccole`): `browserMancano()` in
+    `apps/hub/index.html` (moduli, sintassi ES2021, `Array.prototype.at`, WebSocket, proprietà CSS; Chromium 94
+    passa) e l'avviso «Browser troppo vecchio», con un testo apposta per la TV. Prove:
+    `test/hub/browser-vecchio.test.mjs`, `tools/e2e/hub-tavolo.mjs`. Non provato su TV vere.
 33. **Fonti senza siti commerciali.** Restano visibili Wikipedia, Pagat e federazioni; le altre vanno in
     `docs/gaming-hub/ricerca`; prova su un elenco di domini. File: `games/guide.js`, `regole.js:127`, prova.
+    **Fatto** (ramo `ci/piccole`): tolte da `games/guide.js` le otto fonti commerciali; restano in
+    `docs/gaming-hub/redesign/02-benchmark-regole.md` §1.1, con una nota, e nei commenti dei motori. Prova:
+    `test/hub/fonti.test.mjs`.
 34. **Partita lenta su più giorni.** **Non subito**: chiede notifiche push, cioè infrastruttura nuova.
 
 ---
