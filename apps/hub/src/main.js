@@ -350,7 +350,7 @@ function restaSeduto(msg = ''){
 function esciDavvero(){
   const dove = leavingTo, code = leaving;
   leaving = null; leavingTo = '#/'; clearTimeout(leavingTimer); conn?.close(); conn = null;
-  if (code) forgetSeat(code);   // uno stato arrivato prima della conferma l'avrebbe ricordato di nuovo (net.js)
+  if (code){ forgetSeat(code); dimenticaTavolo(code); }   // uno stato arrivato prima della conferma li avrebbe ricordati di nuovo (net.js, follow)
   go(dove);
 }
 /** «Usa questo schermo come tavolo» (cast.js): prima si lascia il posto, come con «Lascia il tavolo», e si passa alla
