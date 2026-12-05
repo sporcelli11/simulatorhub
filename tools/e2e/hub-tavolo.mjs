@@ -161,8 +161,8 @@ try {
   const points = await tv.$$eval('.fine-punti b', (els) => els.map((e) => Number(e.textContent)));
   assert.equal(points.reduce((a, b) => a + b, 0), 120, 'i punti in tutto sono 120');
   await shot(tv, '08-fine-tv'); await anna.waitForSelector('.tel-fine'); await shot(anna, '09-fine-telefono');
-  // chi aspetta entra al tavolo già alla fine, senza posto: «Aspetti di sederti»
-  await carla.waitForFunction(() => /Aspetti di sederti/.test(document.body.textContent), null, { timeout: 3000 });
+  // chi aspetta entra al tavolo già alla fine, senza posto: «Ti siedi alla prossima partita»
+  await carla.waitForFunction(() => /Ti siedi alla prossima partita/.test(document.body.textContent), null, { timeout: 3000 });
   await shot(carla, '09b-aspetta-di-sedersi');
 
   step('rientro: Bruno ricarica la pagina e ritrova il suo posto');

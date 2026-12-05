@@ -4,7 +4,7 @@ import { esc } from './cards.js';
 import { icona } from './icone-partita.js';
 
 /** Riserva quando la vista non dice perché una carta è ferma (view.vincolo, dal tavolo). */
-export const FERMA = 'Ora non si può giocare';
+export const FERMA = 'Ora non puoi giocarla';
 
 /**
  * «Conferma la carta» del dispositivo (tavolata.conferma, la scrive il menu «⋯»): 'uno' (di base) o 'due'.
