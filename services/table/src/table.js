@@ -237,7 +237,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     case 'mossa': {
       if (table.phase !== 'partita') return fail('ferma', 'Non c’è una partita in corso.');
       const seat = table.seats.indexOf(me.id);
-      if (seat < 0) return fail('posto', 'Non sei seduto a questa partita.');
+      if (seat < 0) return fail('posto', 'Non hai un posto in questa partita.');
       const m = matchOf(table, games);
       const owner = serviceOwner(table, m, seat, msg.action?.type, online);
       if (owner) return fail('capotavola', msg.action.type === 'chiudi' ? `La partita la chiude ${owner.name}.` : `Le carte le dà ${owner.name}.`);

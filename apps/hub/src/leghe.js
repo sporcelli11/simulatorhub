@@ -25,7 +25,7 @@ export const CODICE_LEGA_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 async function chiama(path, body = {}){
   let r;
   try { r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: guestKey(), ...body }) }); }
-  catch { throw new Error('Sei senza rete? La lega non risponde.'); }
+  catch { throw new Error('Manca la rete: la lega non risponde.'); }
   let data = null; try { data = await r.json(); } catch { /* */ }
   if (!r.ok) throw Object.assign(new Error(data?.msg || (r.status === 404 ? 'Questa lega non c’è: controlla il codice.' : 'La lega non risponde: riprova tra poco.')), { code: data?.error || String(r.status), status: r.status });
   return data;
@@ -203,7 +203,7 @@ function invitoHTML(l){
     <div class="invito-riga"><p class="codice-grande" aria-label="Codice ${[...l.code].join(' ')}">${l.code}</p><div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
     <button class="bt vetro" type="button" data-act="lega-condividi" data-code="${l.code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
 }
-const STORICO = { crea: 'ha creato la lega', entra: 'è entrato', rientra: 'è rientrato', esce: 'è uscito', togli: 'ha tolto', riammetti: 'ha riammesso',
+const STORICO = { crea: 'ha creato la lega', entra: 'entra nella lega', rientra: 'rientra nella lega', esce: 'esce dalla lega', togli: 'ha tolto', riammetti: 'ha riammesso',
   passa: 'ha passato l’organizzazione a', apri: 'ha aperto le iscrizioni', chiudi: 'ha chiuso le iscrizioni', annulla: 'ha annullato una partita:',
   ripristina: 'ha rimesso una partita:', riparti: 'ha fatto ripartire la lega:' };
 function adminHTML(l){
@@ -281,7 +281,7 @@ export function azioneLeghe(act, el, c){
     case 'lega-annulla': agisci(code, { azione: 'annulla', partita: el.dataset.id }); return true;
     case 'lega-riammetti': agisci(code, { azione: 'riammetti', id: el.dataset.id }); return true;
     case 'lega-togli':
-      chiediConferma({ titolo: `Togli ${el.dataset.nome}?`, testo: 'Esce dalla classifica e non può rientrare da solo. Puoi riammetterlo quando vuoi.', si: 'Togli', no: 'Annulla',
+      chiediConferma({ titolo: `Togli ${el.dataset.nome}?`, testo: 'Esce dalla classifica e da solo non può rientrare. Puoi farlo rientrare quando vuoi.', si: 'Togli', no: 'Annulla',
         onSi: () => agisci(code, { azione: 'togli', id: el.dataset.id }) });
       return true;
     case 'lega-passa':

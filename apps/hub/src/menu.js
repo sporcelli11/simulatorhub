@@ -275,7 +275,7 @@ function menuCome(){
       <li>${ICON.telefono}<span><b>Ognuno dal suo telefono</b>: senza TV, ognuno vede il tavolo in piccolo e le sue carte. Si gioca anche a distanza: manda il codice o il link.</span></li>
       <li>${ICON.bot}<span><b>Da solo contro il computer</b>: scegli quanti avversari e quanto sono bravi.</span></li>
     </ul>
-    <h2>Il capotavola</h2><p>Chi apre il tavolo è il capotavola: sceglie gioco e regole, dà il via e decide se si gioca ancora. Se lascia il tavolo, il ruolo passa a chi è entrato dopo di lui.</p>
+    <h2>Il capotavola</h2><p>Chi apre il tavolo è il capotavola: sceglie gioco e regole, dà il via e decide se si gioca ancora. Se lascia il tavolo, il ruolo passa a chi è al tavolo da più tempo.</p>
     <h2>Le tue carte le vedi solo tu</h2><p>La TV e gli altri telefoni non ricevono mai le tue carte.</p>
     <h2>I giochi</h2><p>Classici: briscola, scopa, burraco e gli altri giochi di carte italiani. Giochi di Natale: per le feste, in tanti. Ogni gioco ha le regole complete; le varianti si scelgono prima del via.</p>
     <h2>Domande</h2><dl class="parole">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
