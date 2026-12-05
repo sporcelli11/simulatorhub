@@ -221,10 +221,14 @@ async function tavolo(game, { n, options = {}, altri = null }){
   while (!gs.every((g) => g.st?.table.phase === 'partita')){ if (Date.now() - t0 > 5000) throw new Error('la partita non parte'); await sleep(20); }
   // gli altri giocano a caso appena tocca a loro (fermi mentre Anna sceglie e fa la sua mossa: T.pausa)
   const rnd = caso(7);
-  const T = { code, gs, pausa: false, chiudi(){ for (const g of gs){ clearTimeout(g.timer); try { g.ws.close(); } catch { /* */ } } } };
+  // chiudi: anche fermo per sempre. Un messaggio arrivato dopo ws.close() rilanciava g.dopo() e, con T.pausa rimasta
+  // accesa (il Mercante finisce mentre gli altri sono fermi), il timer si richiamava ogni 30 ms: il processo stampava
+  // «OK» e non usciva più (05/12)
+  const T = { code, gs, pausa: false, chiuso: false, chiudi(){ T.chiuso = true; T.pausa = false; for (const g of gs){ clearTimeout(g.timer); try { g.ws.close(); } catch { /* */ } } } };
   for (const g of gs.slice(1)){
     g.dopo = (casuale = false) => {
       clearTimeout(g.timer);
+      if (T.chiuso) return;
       g.timer = setTimeout(() => {
         if (T.pausa) return g.dopo(casuale);
         const tutte = (g.st?.table.phase === 'partita' && g.st.legal) || [];
