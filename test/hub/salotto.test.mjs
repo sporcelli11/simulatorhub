@@ -7,7 +7,7 @@ import { GAMES } from '../../games/index.js';
 import { gameInfo } from '../../games/catalog.js';
 
 globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
-const { lobbyHTML, mancano, postiTavolo, pedineHTML } = await import('../../apps/hub/src/salotto.js');
+const { lobbyHTML, mancano, postiTavolo, pedineHTML, altroCapo } = await import('../../apps/hub/src/salotto.js');
 
 const r = { code: 'ABCDE' };
 const persona = (id, name, capo = false) => ({ id, name, capo, on: true, seat: null, bot: null });
@@ -205,4 +205,13 @@ test('CSS dell\'hub per i browser delle TV (Chromium 94-108): niente annidamento
       assert.ok(!re.test(css.replace(/@media[^{]*\{/g, '').replace(/@keyframes[^{]*\{([^{}]*\{[^}]*\})*[^}]*\}/g, '').replace(/@supports[^{]*\{/g, '').replace(/@font-face/g, '')), `${f}: ${cosa}`);
     }
   }
+});
+
+test('«Il capotavola diventa…»: lo stesso giocatore che sceglie il tavolo, il primo collegato (table.js, #4)', () => {
+  const st = stato({ n: 4 });
+  st.table.members[1].on = false;   // Bruno è scollegato
+  assert.equal(altroCapo(st).name, 'Carla');
+  for (const m of st.table.members.slice(1)) m.on = false;
+  assert.equal(altroCapo(st).name, 'Bruno', 'nessuno collegato: il primo giocatore vero');
+  assert.equal(altroCapo(stato({ n: 1 })), null);
 });

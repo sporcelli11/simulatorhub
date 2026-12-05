@@ -367,3 +367,65 @@ test('tavolo: in partita il capotavola che non torna passa il ruolo, e con il ru
   assert.deepEqual(stateFor(table, bruno, { games, online: both }).legal, [{ type: 'avanti' }]);
   assert.equal((await handle(table, anna, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: both })).msg, 'Le carte le dà Bruno.');
 });
+
+test('tavolo: «Usa questo schermo come tavolo» (esci prima della TV): il ruolo passa subito a chi è collegato, il posto non resta (#4)', async () => {
+  // Anna apre il tavolo e sceglie la Briscola; Bruno è entrato ma ora è scollegato, Carla è collegata. Anna fa del suo
+  // telefono il tavolo: prima di passare a #/tv/CODE manda «esci».
+  const { table, atts } = await seated(['Anna', 'Bruno', 'Carla']);
+  const [anna, bruno, carla] = atts;
+  const on = (...xs) => new Set(xs.map((a) => a.id));
+  assert.ok((await send(table, anna, { t: 'gioco', game: 'briscola' })).ok);
+  assert.ok((await handle(table, anna, { t: 'esci' }, { games, now: 2000, online: on(anna, carla) })).ok);
+  // il ruolo va subito a Carla, la prima collegata: niente 60 s di attesa e niente sveglia
+  assert.equal(capoOf(table).id, carla.id);
+  assert.equal(presence(table, on(carla), 2000), false);
+  assert.equal(table.away, null);
+  assert.equal(wakeAt(table, 2000), null);
+  assert.deepEqual(stateFor(table, carla, { games, online: on(carla) }).table.members.map((m) => [m.name, m.capo]), [['Bruno', false], ['Carla', true]]);
+  // Bruno se ne va anche lui; Carla chiama il computer e dà il via: al tavolo solo Carla e il computer
+  assert.ok((await handle(table, bruno, { t: 'esci' }, { games, now: 2100, online: on(carla) })).ok);
+  assert.ok((await send(table, carla, { t: 'bot', level: 'facile' })).ok);
+  assert.ok((await handle(table, carla, { t: 'via' }, { games, now: 2200, online: on(carla) })).ok);
+  assert.equal(table.phase, 'partita');
+  assert.equal(table.seats.length, 2);
+  assert.ok(!table.seats.includes(anna.id) && !table.seats.includes(bruno.id), 'nessun posto per chi è uscito');
+  const s = stateFor(table, carla, { games, online: on(carla) });
+  const diTurno = s.table.members.find((m) => m.seat === s.status.turn);
+  assert.ok(diTurno && diTurno.on, 'di turno c’è un giocatore collegato o il computer');
+  assert.deepEqual(s.table.members.map((m) => m.name).sort(), ['Carla', 'Nonna Ada']);
+});
+
+test('tavolo: il capotavola che esce da solo lascia il tavolo senza capotavola; il primo che entra lo è (#4)', async () => {
+  const { table, atts } = await seated(['Anna']);
+  const [anna] = atts;
+  await send(table, anna, { t: 'gioco', game: 'scopa' });
+  assert.ok((await handle(table, anna, { t: 'esci' }, { games, now: 2000, online: new Set([anna.id]) })).ok);
+  assert.equal(capoOf(table), null);
+  assert.equal(table.game, 'scopa', 'il gioco scelto resta per chi arriva');
+  const dario = { role: 'p' };
+  assert.ok((await handle(table, dario, { t: 'ciao', name: 'Dario', key: key(9) }, { games, now: 3000 })).ok);
+  assert.equal(capoOf(table).id, dario.id);
+  assert.ok((await send(table, dario, { t: 'bot' })).ok);
+  assert.ok((await send(table, dario, { t: 'via' })).ok);
+});
+
+test('tavolo: via e «esci» quasi insieme, il via arriva prima: il posto resta e lo stato lo dice già (#4)', async () => {
+  // Bruno tocca «Usa questo schermo come tavolo» mentre Carla, capotavola, tocca «Via!». Il telefono di Bruno passa alla
+  // TV solo con la conferma dell'uscita: qui riceve invece lo stato della partita con il suo posto (main.js resta).
+  const { table, atts } = await seated(['Carla', 'Bruno']);
+  const [carla, bruno] = atts;
+  const on = new Set([carla.id, bruno.id]);
+  assert.ok((await send(table, carla, { t: 'gioco', game: 'scopa' })).ok);
+  assert.ok((await handle(table, carla, { t: 'via' }, { games, now: 2000, online: on })).ok);
+  const s = stateFor(table, bruno, { games, online: on });
+  assert.equal(s.table.phase, 'partita');
+  assert.notEqual(s.me.seat, null);
+  const r = await handle(table, bruno, { t: 'esci' }, { games, now: 2100, online: on });
+  assert.equal(r.error, 'iniziata');
+  assert.equal(r.msg, 'Durante la partita il tuo posto resta: puoi rientrare.');
+  assert.equal(r.changed, false);
+  assert.ok(bruno.id, 'il collegamento di Bruno resta legato al suo posto');
+  assert.deepEqual(table.members.map((m) => m.name), ['Carla', 'Bruno']);
+  assert.ok(table.seats.includes(bruno.id));
+  assert.equal(capoOf(table).id, carla.id);
+});
