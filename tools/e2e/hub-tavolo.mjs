@@ -222,6 +222,22 @@ try {
   }
   await solo.waitForSelector('.tel-fine', { timeout: 20000 }); await shot(solo, '13-solo-fine');
 
+  step('«Rivedi i suggerimenti» (Come funziona): gli aiuti tornano subito, senza ricaricare la pagina');
+  const aiuti = () => solo.evaluate(() => Object.keys(localStorage).filter((k) => /^tavolata\.(aiuto\.|intro|giocato\.)/.test(k)).sort());
+  const nuovaPartita = async () => {
+    await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('[data-form="computer"]');
+    await solo.click('[data-form="computer"] button[type="submit"]'); await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
+  };
+  await nuovaPartita();   // fermi sulla mano: la mano disegnata compare una volta e si ricorda
+  await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });
+  await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
+  assert.deepEqual(await aiuti(), ['tavolata.aiuto.trascina', 'tavolata.giocato.briscola', 'tavolata.intro'], 'aiuti già visti');
+  await solo.evaluate(() => { location.hash = '#/come'; });
+  await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');
+  assert.deepEqual(await aiuti(), [], 'nessun aiuto ricordato');
+  await nuovaPartita();
+  await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
+
   step('tavolo inesistente');
   await solo.goto(`${srv.url}/#/t/ZZZZZ`); await solo.reload(); await solo.waitForSelector('text=Tavolo non trovato');
 

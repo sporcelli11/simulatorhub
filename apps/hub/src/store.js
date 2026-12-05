@@ -29,6 +29,13 @@ export const ricordo = {
   },
 };
 
+/** I ricordi degli aiuti che si vedono una volta sola, come prefissi di chiave: tavolata.aiuto.trascina è la mano
+ *  disegnata (gesti.js, AIUTO); tavolata.intro e tavolata.giocato.<id> sono gli aiuti che si spengono dopo la prima
+ *  partita (main.js). Una chiave nuova di un aiuto va aggiunta qui (prova: test/hub/aiuti.test.mjs). */
+export const AIUTI = ['tavolata.aiuto.', 'tavolata.intro', 'tavolata.giocato.'];
+/** «Rivedi i suggerimenti» (Come funziona): dimentica gli aiuti già visti. Nome, mazzo, tavoli, leghe e scelte restano. */
+export function rivediAiuti(){ for (const p of AIUTI) ricordo.azzera(p); }
+
 /** Questo dispositivo è seduto al tavolo CODE (ha un posto da giocatore)? */
 export const seated = (code) => { try { return !!localStorage.getItem(`tavolata.seduto.${code}`); } catch { return false; } };
 /** Dimentica il posto al tavolo CODE (dopo «Lascia il tavolo»): tornando al codice si chiede di nuovo il nome. */

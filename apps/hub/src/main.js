@@ -44,7 +44,7 @@ import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } f
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
-import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
+import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti } from './store.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -399,7 +399,7 @@ document.addEventListener('click', (e) => {
     case 'specchio': document.getElementById('aiuto-tv')?.close(); return go(`#/tv/${a.dataset.code}`);
     case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
     case 'ho-capito': ricordo.set('tavolata.intro', '1'); return refresh();
-    case 'rivedi-aiuti': ricordo.azzera('tavolata.aiuto.'); ricordo.azzera('tavolata.intro'); ricordo.azzera('tavolata.guida.'); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
+    case 'rivedi-aiuti': rivediAiuti(); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
     case 'posti': if (prep){ prep.posti = Number(a.dataset.val); renderMenu(r); } return;
     case 'livello': if (prep){ prep.livello = a.dataset.val; renderMenu(r); } return;
     case 'regole-computer': if (prep){ prep.aperte = !prep.aperte; renderMenu(r); } return;
