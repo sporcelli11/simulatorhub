@@ -89,7 +89,7 @@ export default {
       const where = placeOf(seat, viewer, n);
       const team = v.teams[seat];
       const turn = v.turn === seat, takes = mv?.seat === seat;
-      const label = n === 4 ? `<span class="squadra${team ? ' b' : ''}" role="img" aria-label="${team === 0 ? 'Coppia gialla' : 'Coppia blu'}"></span>` : '';
+      const label = n === 4 ? `<span class="squadra${team ? ' b' : ''}" role="img" aria-label="${team === 0 ? 'Coppia gialla' : 'Coppia azzurra'}"></span>` : '';
       return `<div class="sc-posto p-${where}${turn ? ' turno' : ''}${takes ? ' prende' : ''}">
         <span class="sc-chi chi">${pedina(st, seat)}<span class="sc-nome chi-nome">${label}${esc(nameOf(st, seat))}</span></span>
         <span class="sc-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>

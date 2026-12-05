@@ -17,7 +17,7 @@ const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
 const placeOf = (seat, viewer) => PLACES[(seat - viewer + 4) % 4];
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const teamName = (st, team) => `${nameOf(st, team)} e ${nameOf(st, team + 2)}`;
-const COLORE = ['gialla', 'blu'];
+const COLORE = ['gialla', 'azzurra'];
 const movesOf = (st, card) => (st.legal || []).filter((a) => a.type === 'gioca' && a.card === card);
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // carte disegnate dentro i gruppi e i riepiloghi: non sono «la» carta, quindi niente data-card (l'app fa scorrere le

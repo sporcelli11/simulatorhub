@@ -19,7 +19,7 @@ import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 const PLACES = { 2: ['basso', 'alto'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
-const TEAM = ['Coppia gialla', 'Coppia blu'];
+const TEAM = ['Coppia gialla', 'Coppia azzurra'];
 const sideName = (st, team) => (st.view.seats === 4 ? TEAM[team] : nameOf(st, team));
 const sidePlayers = (st, team) => st.view.teams.flatMap((t, seat) => (t === team ? [nameOf(st, seat)] : [])).join(' e ');
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;

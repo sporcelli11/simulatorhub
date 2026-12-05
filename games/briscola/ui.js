@@ -43,7 +43,7 @@ export default {
       const turn = v.turn === seat, won = v.showWinner === seat;
       const prese = v.wonCounts[v.teams[seat]];
       // in quattro la coppia è un segno (pallino oro, quadratino azzurro), il nome della coppia sta nell'etichetta
-      const team = n === 4 ? `<span class="squadra${v.teams[seat] ? ' b' : ''}" role="img" aria-label="${v.teams[seat] === 0 ? 'Coppia gialla' : 'Coppia blu'}"></span>` : '';
+      const team = n === 4 ? `<span class="squadra${v.teams[seat] ? ' b' : ''}" role="img" aria-label="${v.teams[seat] === 0 ? 'Coppia gialla' : 'Coppia azzurra'}"></span>` : '';
       return `<div class="bt-posto p-${where}${turn ? ' turno' : ''}${won ? ' prende' : ''}">
         <span class="bt-chi chi">${pedina(st, seat)}<span class="bt-nome chi-nome">${team}${esc(nameOf(st, seat))}</span></span>
         <span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
