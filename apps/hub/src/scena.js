@@ -137,12 +137,13 @@ export function formeDi(livello, { carte = false } = {}){
  */
 export function scegliForma({ area, forme, evita = [], verso = null, passo, margine = 8 }){
   let meglio = null;
-  const largo = area.right - area.left - 2 * margine;
+  const largo = Math.max(0, area.right - area.left - 2 * margine), alto = Math.max(0, area.bottom - area.top - 2 * margine);
   for (let i = 0; i < forme.length; i++){
     const f = forme[i];
     const p = scegliPosto({ area, misura: f.misura, evita, verso: f.verso === undefined ? verso : f.verso, passo, margine });
-    // una forma più larga del tavolo non sta da nessuna parte: la parte che esce conta come coperta
-    p.coperto += Math.round(Math.max(0, f.misura.w - largo) * f.misura.h);
+    // una forma più larga o più alta del tavolo non sta da nessuna parte: la parte che esce conta come coperta
+    const { w, h } = f.misura;
+    p.coperto += Math.round(w * h - Math.min(w, largo) * Math.min(h, alto));
     if (!meglio || p.coperto < meglio.coperto) meglio = { i, ...p };
     if (!p.coperto) break;
   }

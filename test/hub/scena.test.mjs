@@ -154,6 +154,19 @@ test('forma: se nessuna sta, quella che copre meno (a parità la più grande)', 
   assert.equal(q.i, 0);
 });
 
+test('forma: una targa più alta del tavolo (tavolo basso) lascia il posto all\'etichetta, che sta dentro', () => {
+  const area = R(0, 100, 400, 70);   // un tavolo alto 70 px
+  const forme = [{ misura: { w: 200, h: 100 }, verso: null }, { misura: { w: 160, h: 50 }, verso: null }];
+  const p = scegliForma({ area, forme });
+  assert.equal(p.i, 1, JSON.stringify(p));
+  assert.equal(p.coperto, 0);
+  assert.ok(p.top >= 100 && p.top + 50 <= 170, `dentro il tavolo: ${p.top}`);
+  // se non sta nessuna, la parte che esce conta: vince quella che esce meno
+  const q = scegliForma({ area, forme: [{ misura: { w: 200, h: 100 } }, { misura: { w: 200, h: 80 } }] });
+  assert.equal(q.i, 1, JSON.stringify(q));
+  assert.equal(q.coperto, 200 * 80 - 200 * 54);
+});
+
 test('forma: una targa più larga del tavolo (titolo lungo, telefono stretto) lascia il posto all\'etichetta', () => {
   const area = R(0, 80, 360, 560);
   const forme = [{ misura: { w: 372, h: 92 }, verso: null }, { misura: { w: 250, h: 50 }, verso: null }];
