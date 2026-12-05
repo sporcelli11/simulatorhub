@@ -110,6 +110,7 @@ test('arbitro: annulla e ripristina una partita, toglie e riammette, passa il ru
 
 test('edizioni: a fine durata la lega finisce con l’albo d’oro; chi organizza la fa ripartire da zero', () => {
   const l = lega({ durata: 's1' });
+  assert.equal(l.fine, mezzanotte(2026, 12, 14), 'creata lunedì sera: finisce domenica a mezzanotte');
   registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 1000);
   assert.equal(aggiorna(l, T0 + 7 * GIORNO + 1), true);
   assert.equal(l.stato, 'finita');
@@ -143,7 +144,7 @@ test('vista: chi non è nella lega non vede nomi; nessuna impronta esce mai', ()
   assert.equal(fuori.classifica, undefined);
   assert.equal(fuori.membri, 3);
   assert.ok(!JSON.stringify(fuori).includes('Anna'));
-  assert.deepEqual(anteprima(l, T0), { code: 'AB23CD', nome: 'Giovedì al circolo', giochi: ['briscola', 'scopone', 'scala-40'], durata: 's2', formato: 'vittorie', stato: 'in-corso', aperta: true, fine: T0 + 14 * GIORNO, membri: 3, edizione: 1 });
+  assert.deepEqual(anteprima(l, T0), { code: 'AB23CD', nome: 'Giovedì al circolo', giochi: ['briscola', 'scopone', 'scala-40'], durata: 's2', formato: 'vittorie', stato: 'in-corso', aperta: true, fine: mezzanotte(2026, 12, 21), membri: 3, edizione: 1 });
   for (const k of ['a', 'b', 'c']){
     const v = JSON.stringify(vista(l, H(k), T0));
     for (const h of ['a', 'b', 'c', 'z']) assert.ok(!v.includes(H(h)), 'impronta nella vista');
@@ -155,7 +156,7 @@ test('vista: chi non è nella lega non vede nomi; nessuna impronta esce mai', ()
 test('dati: una lega finita si cancella dopo 30 giorni, una ferma dopo 90', () => {
   const l = lega({ durata: 's1' });
   aggiorna(l, T0 + 8 * GIORNO);
-  assert.equal(scadenzaDati(l), T0 + 7 * GIORNO + 30 * GIORNO);
+  assert.equal(scadenzaDati(l), mezzanotte(2026, 12, 14) + 30 * GIORNO);
   const s = lega({ durata: 'sempre' });
   assert.equal(scadenzaDati(s), T0 + 90 * GIORNO);
 });

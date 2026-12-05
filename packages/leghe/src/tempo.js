@@ -23,6 +23,9 @@ export function mezzanotte(y, m, d){
 
 const due = (x) => String(x).padStart(2, '0');
 
+/** Mezzanotte di Roma all'inizio del giorno di ts. */
+export const inizioGiorno = (ts) => { const r = aRoma(ts); return mezzanotte(r.y, r.m, r.d); };
+
 /** Il giorno di Roma, '2026-12-05'. */
 export const giornoDi = (ts) => { const r = aRoma(ts); return `${r.y}-${due(r.m)}-${due(r.d)}`; };
 

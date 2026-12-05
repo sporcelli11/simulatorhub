@@ -43,6 +43,7 @@ import { phoneGameHTML } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaTavolo, dimenticaTavolo, setConferma } from './store.js';
+import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
 const app = document.getElementById('app');
@@ -96,6 +97,8 @@ const route = () => {
     return { page: 'menu', view: 'gioco', id: h[1] };
   }
   if (['entra', 'mazzo', 'come'].includes(h[0])) return { page: 'menu', view: h[0] };
+  if (h[0] === 'leghe') return { page: 'menu', view: h[1] === 'nuova' ? 'lega-nuova' : 'leghe' };
+  if (h[0] === 'lega' && CODICE_LEGA_RE.test(h[1] || '')) return { page: 'menu', view: 'lega', code: h[1] };
   return { page: 'menu', view: 'inizio' };
 };
 const go = (hash) => { location.hash = hash; };
@@ -117,8 +120,12 @@ function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); els
 initCast({ refresh, route });
 
 // ---------- menu ----------
-function renderMenu(r){ const { key, html } = menuScreen(r, { prep }); paint(key, html); }
-/** Apre un tavolo nuovo e ci entra. extra: { game, modo: 'tv' | 'telefoni' | 'computer', opzioni?, solo?: { posti, livello } } */
+function renderMenu(r){
+  // le leghe (leghe.js) arrivano dalla rete: quando ci sono si ridisegna la stessa pagina, se è ancora quella
+  const { key, html } = VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r, { prep });
+  paint(key, html);
+}
+/** Apre un tavolo nuovo e ci entra. extra: { game?, modo: 'tv' | 'telefoni' | 'computer', opzioni?, solo?: { posti, livello }, lega? } */
 async function openTable(extra){
   const box = app.querySelector('.errore');
   if (aprendo) return;
@@ -169,7 +176,8 @@ function follow(st){
   if (intent && st.me?.capo && st.table.phase === 'salotto'){
     const it = intent; intent = null;
     const opts = it.opzioni && Object.keys(it.opzioni).length ? { options: it.opzioni } : {};
-    conn.send({ t: 'gioco', game: it.game, ...opts });
+    if (it.game) conn.send({ t: 'gioco', game: it.game, ...opts });
+    if (it.lega) conn.send({ t: 'lega', code: it.lega });   // «Gioca per la lega» (leghe.js)
     if (it.solo){
       for (let i = 1; i < it.solo.posti; i++) conn.send({ t: 'bot', level: it.solo.livello });
       conn.send({ t: 'via' });
@@ -247,7 +255,7 @@ function disegna(){
   if (link === 'assente') return paint('assente', goneHTML(r.code));
   if (!shown) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Mi collego al tavolo ${r.code}…</p></div>`);
   if (r.page === 'tv'){
-    const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar() });
+    const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar(), esito: esitoLegaHTML(shown, { tv: true }) });
     return paint(key, html, moving);
   }
   return renderPhone(r, shown);
@@ -267,9 +275,9 @@ function renderPhone(r, st){
   // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
   if (st.me.seat == null && st.table.phase !== 'salotto') return paint('aspetta', aspettaHTML(r, st, g, { bars }));
   if (st.table.phase === 'salotto' || !ui || !st.view){
-    return paint('salotto', lobbyHTML(r, st, g, { bars, invite: tvHint, modo: modoTavolo(r.code, st) }));
+    return paint('salotto', lobbyHTML(r, st, g, { bars, invite: tvHint, modo: modoTavolo(r.code, st), lega: rigaLegaHTML(st), tondoLega: haLeghe() }));
   }
-  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars }), true);
+  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st) }), true);
 }
 
 /** Il modo del tavolo (08 §3): quello con cui si è aperto; per chi è diventato capotavola entrando con il codice, «con
@@ -353,6 +361,7 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]');
   if (!a) return;
   const act = a.dataset.act, id = a.dataset.id, r = route();
+  if (act.startsWith('lega-') && azioneLeghe(act, a, { route, go, avviso, openTable, conn, shown, modo: modoScelto() })) return;
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
   if (a.closest('#menu-tavolo') && act !== 'conferma') document.getElementById('menu-tavolo')?.close();
   switch (act){
@@ -461,6 +470,7 @@ document.addEventListener('submit', (e) => {
   const f = e.target.closest('[data-form]'); if (!f) return;
   e.preventDefault();
   const err = (t) => { const box = f.querySelector('.errore'); if (box){ box.textContent = t; box.hidden = false; } };
+  if (f.dataset.form.startsWith('lega') && moduloLeghe(f, err, { route, go, avviso })) return;
   if (f.dataset.form === 'codice'){
     const code = f.elements.code.value.trim().toUpperCase();
     if (CODE_RE.test(code)) return go(`#/t/${code}`);

@@ -1,0 +1,114 @@
+// Prova nel browser delle leghe tra amici (L1): due telefoni simulati. Anna crea la lega dalla pagina «Leghe», Bruno
+// entra con il codice, Anna apre il tavolo con «Gioca per la lega», giocano una briscola e alla fine compaiono i punti
+// di lega; la classifica della lega cambia. Schermate in tools/e2e/out/leghe-*.png. Uso: npm run build, poi
+//   node tools/e2e/hub-leghe.mjs            (LARGO=360 per i telefoni stretti)
+import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
+import { startDevServer } from '../../services/signal/src/dev-server.js';
+
+const require = createRequire(import.meta.url);
+let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const { chromium } = playwright;
+const OUT = new URL('./out/', import.meta.url).pathname;
+const LARGO = Number(process.env.LARGO) || 412;
+const fallito = (m) => { console.error(`ROSSO: ${m}`); process.exitCode = 1; };
+const ok = (cond, m) => { if (!cond) throw new Error(m); };
+
+await mkdir(OUT, { recursive: true });
+const srv = await startDevServer({ port: 0 });
+const browser = await chromium.launch();
+try {
+  const telefono = async (chiave) => {
+    const ctx = await browser.newContext({ viewport: { width: LARGO, height: 860 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'it-IT', timezoneId: 'Europe/Rome' });
+    await ctx.addInitScript((k) => { try { localStorage.setItem('tavolata.chiave', k); } catch {} }, chiave);
+    const p = await ctx.newPage();
+    const errori = [];
+    p.on('pageerror', (e) => errori.push(e.message));
+    p.on('console', (m) => { if (m.type() === 'error') errori.push(m.text()); });
+    p.errori = errori;
+    return p;
+  };
+  // la foto quando le animazioni d'entrata sono finite; e niente deve uscire di lato
+  const foto = async (p, nome) => {
+    await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming?.().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
+    const largo = await p.evaluate(() => document.documentElement.scrollWidth);
+    ok(largo <= LARGO, `${nome}: la pagina esce di lato (${largo} px su ${LARGO})`);
+    return p.screenshot({ path: `${OUT}leghe-${nome}-${LARGO}.png`, fullPage: true });
+  };
+  const anna = await telefono('a'.repeat(32)), bruno = await telefono('b'.repeat(32));
+
+  // 1. Anna: inizio → coppa → Leghe (vuota) → Crea
+  await anna.goto(`${srv.url}/hub/#/`);
+  await anna.getByRole('link', { name: 'Leghe tra amici' }).click();
+  await anna.getByRole('heading', { name: 'Leghe' }).waitFor();
+  await foto(anna, '1-elenco-vuoto');
+  await anna.getByRole('link', { name: 'Crea una lega' }).click();
+  await anna.locator('input[name="nomeLega"]').fill('Giovedì al circolo');
+  await anna.locator('input[name="nome"]').fill('Anna');
+  await anna.locator('label.scelta-lega', { hasText: 'Scopa' }).first().click();
+  await foto(anna, '2-crea');
+  await anna.getByRole('button', { name: 'Crea la lega' }).click();
+  await anna.locator('.classifica-lega').waitFor();
+  const code = (await anna.locator('.codice-grande').textContent()).trim();
+  ok(/^[A-Z2-9]{6}$/.test(code), `codice della lega: ${code}`);
+  await foto(anna, '3-lega-nuova');
+
+  // 2. Bruno: entra con il codice dalla pagina delle leghe
+  await bruno.goto(`${srv.url}/hub/#/leghe`);
+  await bruno.locator('#lega-campo').fill(code);
+  await bruno.getByRole('button', { name: 'Apri la lega' }).click();
+  await bruno.getByRole('button', { name: 'Entra nella lega' }).waitFor();
+  ok(!(await bruno.content()).includes('Anna'), 'chi non è nella lega non vede i nomi');
+  await foto(bruno, '4-anteprima');
+  await bruno.locator('input[name="nome"]').fill('Bruno');
+  await bruno.getByRole('button', { name: 'Entra nella lega' }).click();
+  await bruno.locator('.classifica-lega li').nth(1).waitFor();
+
+  // 3. Anna: «Gioca per la lega» apre il tavolo; sceglie Briscola; Bruno entra con il codice del tavolo
+  await anna.reload();
+  await anna.getByRole('button', { name: 'Gioca per la lega' }).click();
+  await anna.waitForURL(/#\/t\/[A-Z]{5}$/);
+  const tavolo = anna.url().split('/').pop();
+  await anna.locator('.riga-lega').waitFor();
+  await bruno.goto(`${srv.url}/hub/#/t/${tavolo}`);
+  await anna.locator('.pedina').nth(1).waitFor();
+  if (!(await anna.locator('.chip-gioco').count())){
+    await anna.getByRole('button', { name: 'Scegli il gioco' }).click();
+    await anna.locator('#foglio-giochi [data-act="gioco"][data-id="briscola"]').click();
+  }
+  await anna.locator('.riga-lega:not(.non-conta)').waitFor();
+  await bruno.locator('.riga-lega').waitFor();
+  await foto(anna, '5-salotto-capo');
+  await foto(bruno, '5-salotto-bruno');
+
+  // 4. si gioca: ognuno tocca la prima carta che può giocare finché la partita finisce
+  await anna.getByRole('button', { name: 'Via!' }).click();
+  const fine = async (p) => (await p.locator('.tel-fine').count()) > 0;
+  for (let i = 0; i < 400 && !(await fine(anna) && await fine(bruno)); i++){
+    for (const p of [anna, bruno]){
+      const c = p.locator('[data-play]:not([disabled])');
+      if (await c.count()){ try { await c.first().click({ timeout: 800 }); } catch { /* il turno è passato */ } }
+    }
+    await anna.waitForTimeout(60);
+  }
+  ok(await fine(anna), 'la partita finisce');
+  await anna.locator('.esito-lega').waitFor({ timeout: 8000 });
+  await bruno.locator('.esito-lega').waitFor({ timeout: 8000 });
+  await foto(anna, '6-fine-anna');
+  await foto(bruno, '6-fine-bruno');
+
+  // 5. la classifica è cambiata
+  await bruno.locator('.esito-lega a').click();
+  await bruno.locator('.partite-lega li').first().waitFor();
+  const righe = await bruno.locator('.classifica-lega li').count();
+  ok(righe === 2, `due righe in classifica (${righe})`);
+  await foto(bruno, '7-classifica');
+  await anna.goto(`${srv.url}/hub/#/leghe`);
+  await anna.locator('.lega-voce').first().waitFor();
+  await foto(anna, '8-elenco');
+
+  const errori = [...anna.errori, ...bruno.errori].filter((e) => !/favicon|WebSocket/.test(e));
+  ok(!errori.length, `errori nella pagina: ${errori.join(' | ')}`);
+  console.log(`OK: leghe nel browser (${LARGO} px), lega ${code}, tavolo ${tavolo}`);
+} catch (e){ fallito(e.message); }
+finally { await browser.close(); await srv.close(); }

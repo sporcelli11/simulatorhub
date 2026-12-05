@@ -8,7 +8,7 @@
 // raggiungibile da fuori (vedi services/signal/src/worker.js).
 
 import { piazzamenti, esitoDi, puntiPartita, FORMATI } from './punti.js';
-import { giornoDi, meseDi, inizioMeseDopo, GIORNO } from './tempo.js';
+import { giornoDi, meseDi, inizioMeseDopo, inizioGiorno, GIORNO } from './tempo.js';
 
 export const LEGA_LIMITI = Object.freeze({
   membri: 50, nomeMax: 16, nomeLegaMax: 28, partite: 120, storico: 60, visti: 400, albo: 24,
@@ -25,7 +25,9 @@ export function nuovoCodiceLega(randomInt = (n) => { const b = new Uint32Array(1
   return out;
 }
 
-/** Durate: «serata» 24 ore; 1, 2 o 4 settimane; «sempre» aperta con un'edizione al mese (albo d'oro mensile). */
+/** Durate: «serata» 24 ore dalla creazione; 1, 2 o 4 settimane, che finiscono a mezzanotte di Roma (la sera prima
+ *  dello stesso giorno della settimana: creata sabato, finisce venerdì a mezzanotte); «sempre» aperta con un'edizione
+ *  al mese (albo d'oro mensile). */
 export const DURATE = Object.freeze({
   serata: { nome: 'Una serata', ms: GIORNO },
   s1: { nome: 'Una settimana', ms: 7 * GIORNO },
@@ -63,7 +65,10 @@ export function creaLega({ code, nome, giochi, durata = 's2', formato = 'vittori
   return lega;
 }
 
-function fineDi(durata, now){ const d = DURATE[durata]; return d.ms ? now + d.ms : inizioMeseDopo(now); }
+function fineDi(durata, now){
+  if (durata === 'serata') return now + DURATE.serata.ms;
+  return DURATE[durata].ms ? inizioGiorno(now + DURATE[durata].ms) : inizioMeseDopo(now);
+}
 const membroNuovo = (id, keyHash, nome, now) => ({ id, keyHash, nome, entrato: now, punti: 0, partite: 0, vinte: 0, pari: 0, quando: now, via: false, tolto: false });
 const attivi = (lega) => lega.membri.filter((m) => !m.via && !m.tolto);
 const membroDi = (lega, keyHash) => lega.membri.find((m) => m.keyHash === keyHash) || null;
