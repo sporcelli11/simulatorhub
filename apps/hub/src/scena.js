@@ -69,14 +69,18 @@ const stretto = (v, a, b) => (b < a ? (a + b) / 2 : Math.min(b, Math.max(a, v)))
 
 /**
  * Dove mettere una scena di misura { w, h } dentro area ({ left, top, right, bottom }) senza coprire i rettangoli di
- * evita (le carte del tavolo, i punti d'arrivo): fra i posti dell'area a passi di `passo` px vince quello che copre meno,
+ * evita (le carte del tavolo, i punti d'arrivo; ognuno può avere un `peso`, di base 1): fra i posti dell'area (a passi di
+ * `passo` px in verticale, del doppio in orizzontale) vince quello che copre meno (area coperta × peso),
  * e a parità il più vicino a verso ({ x, y }: dove è successo l'evento; di base il centro dell'area). → { left, top, coperto }
  */
 export function scegliPosto({ area, misura, evita = [], verso = null, passo = 8, margine = 8 }){
   const L = area.left + margine, R = area.right - margine, T = area.top + margine, B = area.bottom - margine;
   const w = Math.min(misura.w, Math.max(0, R - L)), h = misura.h;
   const cx = verso ? verso.x : (L + R) / 2, cy = verso ? verso.y : (T + B) / 2;
-  const xs = [...new Set([stretto(cx - w / 2, L, R - w), stretto((L + R) / 2 - w / 2, L, R - w)])];
+  // in orizzontale a passi doppi (sulla TV il posto libero è spesso di fianco alle carte), più i due posti centrati
+  const xs = [stretto(cx - w / 2, L, R - w), stretto((L + R) / 2 - w / 2, L, R - w)];
+  for (let x = L; x < R - w; x += passo * 2) xs.push(x);
+  if (R - w > L) xs.push(R - w);
   const ys = [];
   if (B - T <= h) ys.push(T + (B - T - h) / 2);
   else { for (let y = T; y < B - h; y += passo) ys.push(y); ys.push(B - h); }
@@ -84,7 +88,7 @@ export function scegliPosto({ area, misura, evita = [], verso = null, passo = 8,
   for (const x of xs){
     for (const y of ys){
       const r = { left: x, top: y, right: x + w, bottom: y + h };
-      const coperto = evita.reduce((s, e) => s + sopra(r, e), 0);
+      const coperto = evita.reduce((s, e) => s + sopra(r, e) * (e.peso ?? 1), 0);
       const lontano = Math.hypot(x + w / 2 - cx, y + h / 2 - cy);
       const voto = coperto * 1000 + lontano;
       if (!meglio || voto < meglio.voto) meglio = { left: Math.round(x), top: Math.round(y), coperto: Math.round(coperto), voto };
@@ -145,16 +149,27 @@ function areaDi(radice){
   return { left: Math.max(0, r.left), top: Math.max(0, r.top), right: Math.min(vw, r.right), bottom: Math.min(vh, r.bottom) };
 }
 
-/** Le carte del tavolo e i punti d'arrivo: la scena non ci va sopra (servono alla mossa dopo, o dicono che cosa è successo). */
+/**
+ * Che cosa la scena non deve coprire, con un peso: la mano del telefono (4: serve alla mossa dopo), le carte del tavolo e
+ * i punti d'arrivo (1: servono alla mossa dopo o dicono che cosa è successo), chi siede ai posti e i suoi conti (0,3:
+ * meglio non coprirli, ma piuttosto loro che una carta).
+ */
+const EVITA = [
+  ['.tel-mano', 4],
+  ['.tel-tavolo [data-card], .tel-tavolo [data-drop], .tv-tavolo [data-card], .tv-tavolo [data-drop]', 1],
+  ['.tel-tavolo .pedina, .tel-tavolo .chi, .tel-tavolo .conti-riga, .tv-tavolo .pedina, .tv-tavolo .chi, .tv-tavolo .conti-riga', .3],
+];
 function daEvitare(radice, area){
   const out = [];
   // il tavolo intero è anch'esso un punto d'arrivo (data-drop="tavolo"): conta solo ciò che sta sul tavolo
   const grande = (area.right - area.left) * (area.bottom - area.top) * .4;
-  for (const el of radice.querySelectorAll('.tel-tavolo [data-card], .tel-tavolo [data-drop], .tv-tavolo [data-card], .tv-tavolo [data-drop], .tel-mano')){
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height || r.bottom <= area.top || r.top >= area.bottom) continue;
-    if (!el.classList.contains('tel-mano') && r.width * r.height > grande) continue;
-    out.push(r);
+  for (const [sel, peso] of EVITA){
+    for (const el of radice.querySelectorAll(sel)){
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.bottom <= area.top || r.top >= area.bottom) continue;
+      if (peso < 4 && r.width * r.height > grande) continue;
+      out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, peso });
+    }
   }
   return out;
 }

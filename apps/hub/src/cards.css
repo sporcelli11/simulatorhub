@@ -49,14 +49,14 @@ html[data-schermo="tv"] { --indice-min: 26px; }
 
 /* ---- stati: li mette l'interfaccia, la carta non li conosce (05 §5.4). Anelli e contorni stanno fuori dalla carta ---- */
 /* M5 (13 §4.1): la carta scelta si alza del 10% della sua altezza in --dur-base, con l'anello d'oro (subito: si anima
-   solo transform). Nelle mani a più carte scelte (Burraco, Scala 40) ogni carta scelta ha anche il segno di spunta in
-   alto a sinistra, l'angolo che resta in vista quando le carte si coprono. La carta ferma è velata da uno strato scuro
+   solo transform). Nelle mani a più carte scelte (Burraco, Scala 40) ogni carta scelta ha anche il segno di spunta sul
+   lato sinistro, sotto l'indice: è la striscia che resta in vista quando le carte si coprono, e l'indice resta leggibile. La carta ferma è velata da uno strato scuro
    (non da un filtro: un elemento con filter non si anima, 13 §8); toccata, fa un piccolo «no» di lato in --dur-ampio e
    il momento dice perché (13 §4.6). */
 .carta { transition: transform var(--dur-base) var(--curva-arrivo); }
 .carta.scelta { transform: translateY(calc(var(--cw) * var(--carta-rapporto) * -.1)); box-shadow: var(--ombra-carta-alzata), 0 0 0 var(--bordo-3) var(--attenzione); z-index: var(--z-carta-alzata); }
 .gioco-burraco .tel-mano .carta.scelta::before, .gioco-scala-40 .tel-mano .carta.scelta::before {
-  content: ""; position: absolute; z-index: 1; top: calc(var(--cw) * -.12); left: calc(var(--cw) * -.12); width: max(18px, calc(var(--cw) * .34)); height: max(18px, calc(var(--cw) * .34));
+  content: ""; position: absolute; z-index: 1; top: calc(var(--cw) * var(--carta-rapporto) * .32); left: calc(var(--cw) * .05); width: max(18px, calc(var(--cw) * .3)); height: max(18px, calc(var(--cw) * .3));
   border-radius: 50%; background: var(--attenzione) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%231D2320' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 72% 72% no-repeat;
   box-shadow: 0 0 0 2px var(--tavolo-basso); pointer-events: none; }
 .carta.ferma::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; background: rgba(7, 30, 24, .42); pointer-events: none; }

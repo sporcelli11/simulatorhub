@@ -106,8 +106,9 @@ function paint(key, html, moving = false){
   if (key === screenKey){
     const before = moving ? snapshot(app) : null;
     morph(app, html);
-    if (moving) play(app, before);
+    // la scena prima del movimento: il suo posto si sceglie sulle posizioni finali (durante il volo le carte sono altrove)
     if (moving) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown) });
+    if (moving) play(app, before);
     return;
   }
   const fresh = !screenKey.startsWith(key.split(':')[0]);

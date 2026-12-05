@@ -92,6 +92,24 @@ test('posto: senza spazio libero, quello che copre meno; mai fuori dal tavolo', 
   assert.equal(q.left, 18);
 });
 
+test('posto: sulla TV, con le carte al centro e i posti sopra e sotto, la scena va di fianco alle carte', () => {
+  const area = R(0, 160, 1920, 560);
+  const carte = [R(780, 300, 160, 270), R(960, 300, 160, 270), R(640, 330, 120, 200)];
+  // i posti (pedina, nome, conti) in una riga sopra e una sotto le carte, senza spazio per la scena fra righe e carte
+  const posti = [R(700, 170, 520, 60), R(700, 580, 520, 60)];
+  const p = scegliPosto({ area, misura: { w: 620, h: 130 }, evita: [...carte, ...posti] });
+  assert.equal(p.coperto, 0, JSON.stringify(p));
+  assert.ok(p.left + 620 <= 640 || p.left >= 1120, `di fianco alle carte: ${p.left}`);
+});
+
+test('posto: senza un posto libero, meglio coprire un nome (peso basso) che una carta', () => {
+  const area = R(0, 0, 360, 300);
+  const nome = { ...R(0, 0, 360, 60), peso: .3 };
+  const carte = [R(0, 70, 360, 230)];
+  const p = scegliPosto({ area, misura: { w: 240, h: 60 }, evita: [nome, carte[0]] });
+  assert.ok(p.top < 30, `sopra il nome, non sulle carte: ${JSON.stringify(p)}`);
+});
+
 test('posto: la mano del telefono (sotto il tavolo) non si copre mai', () => {
   const area = R(0, 60, 412, 300);
   const mano = R(0, 360, 412, 500);
