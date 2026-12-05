@@ -6,8 +6,9 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 ## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
-Ultimo aggiornamento: **04/12/2026 sera**, passaggio di consegne chiesto dall'utente prima del limite d'uso della
-sessione. Chi riprende: leggere tutta questa sezione, poi `CLAUDE.md`, `docs/DECISIONI.md` (G5-G12) e
+Ultimo aggiornamento: **05/12/2026**, ripresa del lavoro: pagina «Che cosa provare» pubblicata (§0.5 passo 1, in
+attesa delle risposte dell'utente). Prima: **04/12/2026 sera**, passaggio di consegne chiesto dall'utente prima del
+limite d'uso della sessione. Chi riprende: leggere tutta questa sezione, poi `CLAUDE.md`, `docs/DECISIONI.md` (G5-G12) e
 `docs/gaming-hub/redesign/10-gesti-sulle-carte.md` e `11-tavolo-leggibile.md`. Il diario (§10) ha la storia passo per
 passo fino al passo 10; i passi successivi sono riassunti qui e nei diari dei pacchetti
 (`docs/gaming-hub/redesign/diario-pl-a.md`, `diario-pl-b.md`, `diario-pl-c.md`; per la piattaforma
@@ -81,7 +82,12 @@ git fetch docs/handoff/rami-locali/redesign-pl-b.bundle redesign/pl-b:redesign/p
 
 ### 0.5 Prossimi passi, in ordine
 
-1. **Far provare l'MVP all'utente**: mandargli il link del sito e una pagina privata (artifact) «Che cosa provare»:
+1. **Fatto il 05/12, si aspettano le risposte.** Pagina privata «Tavolata: che cosa provare»
+   (https://claude.ai/artifact/UJnMVZKRYikqnoaVN9j2Mj, solo per l'utente) con schermate vere rifatte il 05/12 dal codice
+   pubblicato (Inizio, catalogo, tavolo, Da solo, TV, gesti nella Scopa) e la scelta A/B dell'Inizio (proposta: A, com'è
+   oggi). Quando l'utente risponde: la scelta in `docs/DECISIONI.md` (G13) e, se sceglie B, cambiare solo
+   `manoModo()` in `apps/hub/src/main.js` (il tocco non va avanti) e la prova `hub-tavolo`.
+   Testo originale del passo: **far provare l'MVP all'utente**: mandargli il link del sito e una pagina privata (artifact) «Che cosa provare»:
    i tre percorsi (TV, Telefoni, Da solo), i gesti (trascinare e toccare, lancio verso l'alto), che cosa manca (account,
    Burraco e Scala 40 ancora con i pulsanti, iPhone non verificato). Nella stessa pagina una **scelta visiva**: la carta
    del modo all'Inizio parte con un tocco (com'è ora, coerente con G11) oppure si seleziona e poi «Gioca»; schermate
@@ -120,6 +126,9 @@ git fetch docs/handoff/rami-locali/redesign-pl-b.bundle redesign/pl-b:redesign/p
 - **`hub-gesti-giochi`** dura 10-15 minuti e una volta il browser si è chiuso da solo: se succede, rilanciare i giochi
   mancanti per nome (`node tools/e2e/hub-gesti-giochi.mjs scopa scopone …`).
 - Il controllo dei tipi non è un gate: usare prove e build.
+- Le schermate salvate in `tools/e2e/out/` sono vecchie (nomi di prima del redesign, per esempio `hub-01-menu-telefono.png`):
+  le prove di oggi ne scrivono di nuove (`hub-01-inizio.png`, `hub-04-tavolo-telefono.png`…). Si ripristinano comunque
+  dopo ogni corsa; aggiornarle è una scelta da fare insieme a un'unione.
 
 ### 0.7 Regole di lavoro da rispettare (oltre a `CLAUDE.md`)
 
@@ -433,3 +442,10 @@ fuori dal repository (il repository è pubblico).
   Mercante) con le misure minime B-8 (`5ad9f69`); aggiunte la specifica 11 e il disegno del tavolo leggibile (G12);
   base unita in `claude/vibrant-cerf-nvguw5` e pubblicata come MVP; rami locali `infra/fondamenta`, `redesign/pl-a`,
   `redesign/pl-b` salvati come bundle in `docs/handoff/rami-locali/`. Stato, prove e prossimi passi in §0.
+
+- Passo 12 (05/12/2026, ripresa): clone nuovo (8efcf0c), rami ripristinati dai bundle (serve la storia del ramo:
+  `git fetch --depth=1000 origin claude/vibrant-cerf-nvguw5` prima dei bundle, se il clone è superficiale); `npm test`
+  607 prove, 606 verdi, 0 rosse, 1 da fare; build; `hub-tavolo` verde, `hub-giochi` verde (11 giochi). Schermate nuove
+  (telefono Pixel 7 a 412 px, TV 1920×1080) con due script nella cartella temporanea della sessione: Scopa a 3 con carta
+  toccata e prese accese, carta a metà trascinamento, TV nello stesso momento; Inizio, scelta con le frecce, cataloghi.
+  Pagina privata «Tavolata: che cosa provare» pubblicata (§0.5 passo 1). Nessun codice cambiato.
