@@ -128,6 +128,7 @@ export const STATI = Object.freeze({
   'in-arrivo': { testo: 'In arrivo', ico: 'clessidra', tono: 'spento' },
   attesa: { testo: 'In attesa', ico: 'clessidra', tono: 'attenzione' },
   pieno: { testo: 'Pieno', tono: 'attenzione' },
+  pronti: { testo: 'Pronti', ico: 'spunta', tono: 'ok' },
   'non-collegato': { testo: 'Non collegato', tono: 'errore' },
 });
 /** Un'etichetta di stato. voce: la frase intera se la parola sola non basta («Lega finita»). */

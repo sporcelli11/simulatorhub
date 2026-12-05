@@ -71,7 +71,7 @@ I toni dello stato (colori fissi, ≥ 4,5:1 sul panno e sull'incasso):
 
 | Tono | Colore | Stati |
 |---|---|---|
-| ok | `--ok` (salvia) | In corso, Iscrizioni aperte, Conta |
+| ok | `--ok` (salvia) | In corso, Iscrizioni aperte, Conta, Pronti (la TV in attesa) |
 | attenzione | `--attenzione-testo` (oro chiaro) | Iscrizioni chiuse, In attesa, Pieno |
 | spento | `--testo-2` | Finita, Non conta, Annullata, In arrivo |
 | errore | `--errore` | Non collegato |
@@ -131,6 +131,14 @@ separatori). Due forme per ogni dato: breve sullo schermo, per esteso per il let
 | Pagina del gioco | il lettore di schermo leggeva «2-4» | «2, 3 o 4 giocatori», «circa 10 minuti», «Mazzo napoletano», ognuno con la sua icona |
 | Chip del modo | «Telefoni» letto «Ognuno dal suo telefono: cambia modo» | «Telefoni: cambia modo» |
 | Codice della lega e della TV | `<p aria-label="Codice …">` | il codice `aria-hidden` e il testo nascosto «Codice della lega: R F R S C A» |
+| TV in attesa: chi è seduto | «Anna · capotavola», «computer · bravo» in sigle piccole (26 px) | `persona()`: la pedina nel colore d'arrivo, il nome e i segni con la parola (capotavola, computer bravo, non collegato) |
+| TV in attesa: come sta il tavolo | «Al tavolo (2)», «2 di 4», «Si può cominciare: il capotavola dà il via dal telefono» | l'etichetta «Pronti»; se mancano persone «Servono ancora 3 giocatori» con un posto tratteggiato per ognuno e «o il computer»; «2-4» solo nella fascia del gioco |
+| TV in attesa: i tre passi e la striscia del computer | frasi lunghe accanto al numero del passo | la freccia di «entra», la pedina con il «?», la pedina di chi dà il via; «Le carte restano sui telefoni» con le carte; la frase intera al lettore di schermo |
+| Barra della TV in partita | «Tavolo ABCDE» (27 px) | il codice come dato, letto lettera per lettera |
+| TV in partita e alla fine | «Tocca ad Anna», «Ancora? Decide Anna» solo testo | la pedina di Anna accanto al nome |
+| Lega alla fine della partita, sulla TV | frase «Anna prende 3 punti per la lega» | la persona con la pedina e «+3 punti» (stella); «Non conta» come etichetta con il motivo scritto |
+| Aiuto «Come si fa» (TV) | due paragrafi per ogni modo | i dispositivi come etichette, lo schema con le icone, TV «il tavolo» · carte «le tue carte qui», i percorsi «Centro di Controllo › Duplica schermo» |
+| Telefono in verticale sulla pagina della TV | «Gira lo schermo» in un `::before` del CSS | un elemento vero con l'icona della TV |
 | Classifica della lega | la corona sul primo | niente corona: la corona è di chi decide (capotavola, chi organizza) |
 | Fine della partita | «Ti siedi alla prossima» con la corona | con la clessidra |
 | Burraco | la corona accanto a «Burraco» | l'icona del burraco (sette carte) |
@@ -167,6 +175,9 @@ Non verificato. Da provare con persone oltre i 65 anni e con bambini, su un tele
 - «fino a ven 18 dic» e «ultimo giorno»: si capisce fino a quando si gioca?
 - le etichette di stato si distinguono dai pulsanti (nessuno prova a toccarle)?
 - il mazzetto steso (`prese`) si distingue dal mazzo da cui si pesca, sulla TV a tre metri?
+- sulla TV in attesa, i posti tratteggiati con il «+» e la pedina con il «?»: si capisce che manca qualcuno e che
+  ci si siede scrivendo il nome?
+- «Pronti» sulla TV: si capisce che si può cominciare e chi dà il via?
 
 ## 10. Come si usano i pezzi
 

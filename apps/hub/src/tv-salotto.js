@@ -1,53 +1,98 @@
 // TV in attesa · la pagina del tavolo prima della partita (A13): il gioco scelto nella sua fascia, il codice e il QR per
-// entrare, i tre passi per chi arriva, chi è seduto e quanti posti mancano («Servono ancora 2 giocatori»), e sul
-// computer che fa da tavolo le istruzioni per duplicarlo sulla TV. Solo HTML. La chiama tvScreen (tv.js).
-import { gameInfo, durataTesto } from '../../../games/catalog.js';
+// entrare, i tre passi per chi arriva, chi è seduto e come sta il tavolo (pronti, quanti mancano), e sul computer che
+// fa da tavolo le istruzioni per duplicarlo sulla TV. Solo HTML. La chiama tvScreen (tv.js).
+// Informazioni come entità (docs/gaming-hub/redesign/14-informazioni-come-entita.md): le persone sono persona() di
+// dati.js (pedina, nome, segni con la parola), il gioco ha i dati della scheda del catalogo, lo stato del tavolo è
+// un'etichetta di stato o la frase di quanti mancano con i posti liberi tratteggiati; ogni dato una volta sola (le
+// persone che il gioco vuole sono nella fascia, chi è seduto è nell'elenco). La frase intera va al lettore di schermo.
+import { gameInfo } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
+import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
-import { ICON } from './icons.js';
+import { ICON, LOGO } from './icons.js';
 import { isReceiver, joinUrl } from './cast.js';
 import { seated } from './store.js';
-import { qrSvg, memberList, siGioca, mancano as mancanoTesto } from './salotto.js';
-import { emblemaHTML, giocatoriCifre, minutiCifre } from './menu.js';
-import { soloVoce } from './dati.js';
+import { qrSvg, mancano as mancanoTesto } from './salotto.js';
+import { emblemaHTML } from './menu.js';
+import { soloVoce, datiHTML, giocatori, durata, persona, pedinaHTML, stato } from './dati.js';
 
 /** «Le mie carte»: dal computer che fa da tavolo torna al proprio telefono (mai sul ricevitore della TV). */
-export const mineLink = (code) => (!isReceiver && seated(code) ? `<a class="tv-mie" href="#/t/${code}">${ICON.indietro}Le mie carte</a>` : '');
+export const mineLink = (code) => (!isReceiver && seated(code) ? `<a class="tv-mie" href="#/t/${code}">${ICON.carte}<span>Le mie carte</span></a>` : '');
 
-/** Quanti posti mancano, in parole (lo stesso testo del telefono, 08 S12). Se il numero va bene, chi dà il via lo dice
- *  già il passo 3: qui solo quanti siete su quanti posti, con l'icona delle persone (richiesta del coordinatore, P3). */
-function mancano(id, rules, n){
+/** Lo schermo stretto in verticale: un elemento vero (non un ::before, che i lettori di schermo possono saltare),
+ *  acceso solo dal CSS (trasmissione.css). La TV, larga, è come deve diventare lo schermo. */
+export const giraHTML = () => `<div class="tv-gira">${ICON.tv}<p>Gira lo schermo in orizzontale</p></div>`;
+
+/** Una persona al tavolo: la pedina nel colore d'arrivo (lo stesso del telefono e della partita), il nome e i segni
+ *  con la parola: capotavola, computer e livello, non collegato. */
+const seduto = (m, i) => `<li class="tv-seduto${m.on ? '' : ' via'}" data-k="m${m.id}">${persona({ nome: m.name, colore: i + 1, capo: !!m.capo, bot: m.bot || false, assente: !m.bot && !m.on })}</li>`;
+
+/** Un posto libero: il tondo tratteggiato con il «+», come i posti vuoti dell'ovale del telefono. */
+const libero = () => `<span class="tv-libero">${ICON.piu}</span>`;
+
+/** Come sta il tavolo (08 S12, lo stesso testo del telefono): «Pronti» se il numero va bene (chi dà il via lo dice il
+ *  passo 3); altrimenti quanti mancano, con un posto tratteggiato per ognuno e il computer se il gioco lo ha; troppi:
+ *  la frase corta (quanti ne vuole il gioco è nella fascia). */
+function statoTavolo(id, rules, n){
   if (!rules) return '';
-  const t = mancanoTesto(rules, n);
   const max = rules.players.allowed ? Math.max(...rules.players.allowed) : rules.players.max;
-  if (!t) return `<p class="tv-mancano tv-pronti" role="img" aria-label="${n} al tavolo su ${max} posti: si può cominciare">${ICON.persone}<span>${n} di ${max}</span></p>`;
-  return `<p class="tv-mancano">${t}${GAMES[id]?.bot && !/^Siete troppi/.test(t) ? ', oppure il computer' : ''}.</p>`;
+  if (seatsAllowed(rules, n)) return `<p class="tv-stato-tavolo">${stato('pronti', { voce: `${n} al tavolo su ${max} posti: si può cominciare` })}</p>`;
+  const t = mancanoTesto(rules, n);
+  if (n > max) return `<p class="tv-stato-tavolo tv-troppi">${ICON.persone}<span aria-hidden="true">Siete troppi</span>${soloVoce(t)}</p>`;
+  const ok = rules.players.allowed || Array.from({ length: max - rules.players.min + 1 }, (_, i) => rules.players.min + i);
+  const k = ok.find((x) => x > n) - n;
+  const pc = GAMES[id]?.bot ? `<span class="tv-etichetta">${ICON.bot}<span>o il computer</span></span>` : '';
+  return `<p class="tv-stato-tavolo tv-manca">${n ? '' : soloVoce('Ancora nessuno al tavolo.')}<span class="tv-liberi" aria-hidden="true">${Array.from({ length: k }, libero).join('')}</span><span>${t}</span>${pc}</p>`;
+}
+
+/** La lega per cui gioca il tavolo: la coppa e il nome; «Non conta» se il gioco scelto non vale per la lega. */
+function legaTV(st, g){
+  const l = st.table.lega;
+  if (!l) return '';
+  const nome = esc(l.nome);
+  const voce = !g ? `Si gioca per la lega ${l.nome}` : l.conta ? `Partita della lega ${l.nome}` : `${g.name} non conta per la lega ${l.nome}`;
+  return `<p class="tv-lega"><span class="tv-lega-vista" aria-hidden="true">${ICON.coppa}<span>${nome}</span>${g && !l.conta ? stato('non-conta') : ''}</span>${soloVoce(voce)}</p>`;
+}
+
+/** I tre passi per chi arriva: icona o pedina accanto a poche parole; la frase intera va al lettore di schermo. Il
+ *  primo ha la freccia di «entra», che punta al QR (il telefono somiglia troppo allo specchio della striscia sotto). */
+function passi(capo, iCapo){
+  const host = esc(location.host);
+  const via = capo
+    ? `${pedinaHTML({ nome: capo.name, colore: iCapo + 1 })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} dà il via dal telefono`)}`
+    : `${ICON.corona}<span aria-hidden="true">Il capotavola dà il via</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
+  return `<ol class="tv-passi tv-passi-lista">
+          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il QR<small>oppure apri <b>${host}</b></small></span>${soloVoce(`Inquadra il QR, oppure apri ${location.host} e scrivi il codice`)}</li>
+          <li>${pedinaHTML({ nome: '?', classe: 'tv-pedina-nuova' })}<span>Scrivi il tuo nome</span></li>
+          <li>${via}</li></ol>`;
 }
 
 /** r: rotta { code }, st: vista della TV. → html */
 export function tvSalottoHTML(r, st, { bars = '' } = {}){
   const g = gameInfo(st.table.game);
   const rules = g ? GAMES[g.id]?.rules : null;
-  const n = st.table.members.length;
-  const capo = st.table.members.find((m) => m.capo)?.name || '';
+  const ms = st.table.members;
+  const iCapo = ms.findIndex((m) => m.capo), capo = ms[iCapo] || null;
   const fascia = g ? `<div class="tv-gioco-fascia" data-famiglia="${g.categoria === 'natale' ? 'natale' : g.famiglia}"><span aria-hidden="true">${emblemaHTML(g)}</span>
-      <div><h2>${g.name}</h2><p class="tv-gioco-dati" role="img" aria-label="${rules ? siGioca(rules).replace(/^in /, 'In ').replace(/^da /, 'Da ') : g.giocatori} · ${durataTesto(g, true)}">${ICON.persone}<span>${giocatoriCifre(g)}</span>${ICON.orologio}<span>${minutiCifre(g)}</span></p></div></div>` : '';
-  return `<div class="tv tv-salotto">${bars}
+      <div><h2>${g.name}</h2>${datiHTML([giocatori(g), durata(g)], { classe: 'tv-gioco-dati', tag: 'p' })}</div></div>` : '';
+  // senza gioco: chi lo sceglie (il capotavola; se non c'è ancora nessuno, il primo che entra)
+  const sceglie = capo
+    ? `<p class="tv-gioco">${pedinaHTML({ nome: capo.name, colore: iCapo + 1 })}<span><b>${esc(capo.name)}</b> sceglie il gioco</span></p>`
+    : `<p class="tv-gioco">${ICON.corona}<span aria-hidden="true">Il primo che entra sceglie il gioco</span>${soloVoce('Il primo che entra è il capotavola e sceglie il gioco.')}</p>`;
+  return `<div class="tv tv-salotto">${bars}${giraHTML()}
       <div class="tv-invito">
-        <p class="marchio">Tavolata</p>
+        <p class="marchio">${LOGO}Tavolata</p>
         <h1>Siediti al tavolo</h1>
         <p class="tv-codice" aria-hidden="true">${r.code}</p>${soloVoce(`Codice del tavolo: ${r.code.split('').join(' ')}`)}
-        <ol class="tv-passi tv-passi-lista">
-          <li><span>Inquadra il QR, oppure apri <b>${location.host}</b> e scrivi il codice</span></li>
-          <li><span>Scrivi il tuo nome</span></li>
-          <li><span>${capo ? esc(capo) : 'Il capotavola'} dà il via dal telefono</span></li></ol>
+        ${passi(capo, iCapo)}
       </div>
       <div class="tv-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>
-      <div class="tv-seduti">${fascia}
-        <h2>${n ? `Al tavolo (${n})` : 'Ancora nessuno'}</h2><ul class="membri">${memberList({ ...st, me: null })}</ul>
-        ${g ? mancano(g.id, rules, n) : '<p class="tv-gioco">Il primo che entra è il capotavola e sceglie il gioco.</p>'}</div>
-      ${isReceiver ? '' : `<div class="tv-trasmetti"><p>${ICON.specchio}<span><b>Questo schermo è il tavolo.</b> Duplicalo sulla TV: qui non si vedono le carte di nessuno.</span></p>
-        <button class="btn chiaro" type="button" data-act="come-tv">Come si fa</button>
-        ${document.documentElement.requestFullscreen ? '<button class="btn chiaro" type="button" data-act="pieno">Schermo intero</button>' : ''}${mineLink(r.code)}</div>`}
+      <div class="tv-seduti">${fascia}${legaTV(st, g)}
+        <h2>Al tavolo</h2><ul class="membri tv-membri">${ms.map(seduto).join('')}</ul>
+        ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}</div>
+      ${isReceiver ? '' : `<div class="tv-trasmetti"><div class="tv-trasmetti-cosa"><p>${ICON.specchio}<span><b>Questo schermo è il tavolo:</b> duplicalo sulla TV</span></p>
+        <p class="tv-promessa">${ICON.carte}<span>Le carte restano sui telefoni</span>${soloVoce(': qui non si vedono le carte di nessuno.')}</p></div>
+        <button class="btn chiaro" type="button" data-act="come-tv">${ICON.aiuto}<span>Come si fa</span></button>
+        ${document.documentElement.requestFullscreen ? `<button class="btn chiaro" type="button" data-act="pieno">${ICON['schermo-intero']}<span>Schermo intero</span></button>` : ''}${mineLink(r.code)}</div>`}
     </div>`;
 }
