@@ -97,6 +97,37 @@ export function scegliPosto({ area, misura, evita = [], verso = null, passo = 8,
   return { left: meglio.left, top: meglio.top, coperto: meglio.coperto };
 }
 
+/**
+ * Le forme di una scena, dalla più grande: la targa (livello 3), l'etichetta (livello 2), l'etichetta senza le carte.
+ * Su un telefono stretto la targa non trova un posto libero: si prova la forma dopo, più piccola, invece di coprire.
+ */
+export function formeDi(livello, { carte = false } = {}){
+  const out = [];
+  if (livello >= 3) out.push({ livello: 3, carte });
+  out.push({ livello: 2, carte });
+  if (carte) out.push({ livello: 2, carte: false });
+  return out;
+}
+
+/**
+ * Fra le forme (dalla più grande; ognuna con la sua misura { w, h } e, se vuole, il suo verso) la prima che sta in un
+ * posto libero ed entra nel tavolo; se nessuna sta, quella che copre meno, a parità la più grande.
+ * → { i, left, top, coperto }
+ */
+export function scegliForma({ area, forme, evita = [], verso = null, passo, margine = 8 }){
+  let meglio = null;
+  const largo = area.right - area.left - 2 * margine;
+  for (let i = 0; i < forme.length; i++){
+    const f = forme[i];
+    const p = scegliPosto({ area, misura: f.misura, evita, verso: f.verso === undefined ? verso : f.verso, passo, margine });
+    // una forma più larga del tavolo non sta da nessuna parte: la parte che esce conta come coperta
+    p.coperto += Math.round(Math.max(0, f.misura.w - largo) * f.misura.h);
+    if (!meglio || p.coperto < meglio.coperto) meglio = { i, ...p };
+    if (!p.coperto) break;
+  }
+  return meglio;
+}
+
 // ---------- nel browser ----------
 const ridotto = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const CURVE = { arrivo: 'cubic-bezier(.2,.8,.2,1)', uscita: 'cubic-bezier(.3,0,1,1)', enfasi: 'cubic-bezier(.34,1.4,.64,1)' };
@@ -175,7 +206,7 @@ function daEvitare(radice, area){
 }
 
 function htmlScena(sc){
-  const carte = sc.carte.length
+  const carte = sc.carte.length && sc.conCarte !== false
     ? `<span class="scena-carte">${sc.carte.map((c) => cardHTML(c, { tag: 'span', extra: 'scena-carta' }).replace(/ data-card="/, ' data-faccia="')).join('')}</span>` : '';
   const ico = sc.icona ? `<span class="scena-icona">${icona(sc.icona)}</span>` : '';
   return `${sc.livello >= 3 ? '<span class="scena-luce"></span>' : ''}<span class="scena-targa">${carte}${ico}<span class="scena-testi"><b class="scena-titolo">${esc(sc.titolo)}</b>${sc.sotto ? `<span class="scena-sotto">${esc(sc.sotto)}</span>` : ''}</span></span>`;
@@ -185,14 +216,24 @@ function htmlScena(sc){
 export function mostraScena(sc, radice){
   chiudiScena(true);
   const el = document.createElement('div');
-  el.className = `scena l${sc.livello}`;
-  el.innerHTML = htmlScena(sc);
   el.style.visibility = 'hidden';
   stratoScene().append(el);
-  const m = el.getBoundingClientRect(), area = areaDi(radice);
-  const casa = sc.livello === 2 && sc.el?.parentElement ? sc.el.parentElement.getBoundingClientRect() : null;
-  const verso = casa && casa.width ? { x: casa.left + casa.width / 2, y: casa.top + casa.height / 2 } : null;
-  const p = scegliPosto({ area, misura: { w: m.width, h: m.height }, evita: daEvitare(radice, area), verso });
+  const area = areaDi(radice), evita = daEvitare(radice, area);
+  const casa = sc.el?.parentElement ? sc.el.parentElement.getBoundingClientRect() : null;
+  const vicino = casa && casa.width ? { x: casa.left + casa.width / 2, y: casa.top + casa.height / 2 } : null;
+  // la forma più grande che non copre niente: la targa (3) va nel punto libero del tavolo, l'etichetta (2) vicino a
+  // dove è successo; se la targa non sta (telefono stretto) diventa etichetta, poi etichetta senza carte
+  const disegna = (f) => { el.className = `scena l${f.livello}`; el.innerHTML = htmlScena({ ...sc, livello: f.livello, conCarte: f.carte }); };
+  const forme = formeDi(sc.livello, { carte: sc.carte.length > 0 }).map((f) => {
+    disegna(f);
+    // la larghezza vera: un titolo lungo che esce dalla targa (su un telefono stretto) conta tutto
+    const m = el.getBoundingClientRect(), targa = el.querySelector('.scena-targa');
+    return { ...f, misura: { w: Math.max(m.width, targa ? targa.scrollWidth : 0), h: m.height }, verso: f.livello >= 3 ? null : vicino };
+  });
+  const p = scegliForma({ area, forme, evita });
+  const f = forme[p.i];
+  if (p.i !== forme.length - 1) disegna(f);   // nel foglio c'è ancora l'ultima forma misurata
+  sc = { ...sc, livello: f.livello };
   el.style.left = `${p.left}px`; el.style.top = `${p.top}px`; el.style.visibility = '';
   const t = tempi(sc.livello, { base: durata('--dur-base'), ampio: durata('--dur-ampio'), etichetta: durata('--dur-etichetta') || 1200, scena: durata('--dur-scena') || 1800 });
   const a = { el, timer: 0 };

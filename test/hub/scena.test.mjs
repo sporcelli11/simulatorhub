@@ -3,7 +3,7 @@
 // (scena che non copre le carte, tocco che la chiude) sono nelle prove e2e.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIVELLI, livelloDi, chiaveScena, scena, scegliScena, scegliPosto, tempi } from '../../apps/hub/src/scena.js';
+import { LIVELLI, livelloDi, chiaveScena, scena, scegliScena, scegliPosto, scegliForma, formeDi, tempi } from '../../apps/hub/src/scena.js';
 import { evento } from '../../apps/hub/src/frasi.js';
 
 test('livelli: 1 segno, 2 etichetta, 3 scena, 4 fine; numeri e nomi; il resto vale 2', () => {
@@ -117,4 +117,40 @@ test('posto: la mano del telefono (sotto il tavolo) non si copre mai', () => {
   const p = scegliPosto({ area, misura: { w: 240, h: 70 }, evita: [...carte, mano] });
   assert.equal(p.coperto, 0, JSON.stringify(p));
   assert.ok(p.top + 70 <= 360, 'sopra la mano');
+});
+
+test('forme: dalla targa all\'etichetta, poi senza carte; il livello 2 non diventa mai 3', () => {
+  assert.deepEqual(formeDi(3, { carte: true }), [{ livello: 3, carte: true }, { livello: 2, carte: true }, { livello: 2, carte: false }]);
+  assert.deepEqual(formeDi(3), [{ livello: 3, carte: false }, { livello: 2, carte: false }]);
+  assert.deepEqual(formeDi(2, { carte: true }), [{ livello: 2, carte: true }, { livello: 2, carte: false }]);
+});
+
+test('forma: al telefono stretto la targa che non sta diventa etichetta, nel posto libero, senza coprire', () => {
+  // 360×740 senza TV: il nome di Bruno in alto, le carte prese, la carta giocata; fra l'una e l'altra meno di 96 px
+  const area = R(0, 90, 360, 510);
+  const evita = [{ ...R(20, 100, 200, 26), peso: .3 }, R(70, 190, 70, 116), R(150, 190, 70, 116), R(110, 400, 60, 100), { ...R(0, 600, 360, 140), peso: 4 }];
+  const forme = [{ livello: 3, misura: { w: 240, h: 96 }, verso: null }, { livello: 2, misura: { w: 200, h: 52 }, verso: { x: 140, y: 450 } }, { livello: 2, misura: { w: 150, h: 46 }, verso: { x: 140, y: 450 } }];
+  const p = scegliForma({ area, forme, evita });
+  assert.equal(p.i, 1, JSON.stringify(p));
+  assert.equal(p.coperto, 0);
+  // con spazio la targa resta targa
+  const largo = scegliForma({ area: R(0, 0, 1920, 1080), forme, evita: [R(800, 400, 300, 200)] });
+  assert.equal(largo.i, 0);
+});
+
+test('forma: se nessuna sta, quella che copre meno (a parità la più grande)', () => {
+  const area = R(0, 0, 300, 100);
+  const tutto = [R(0, 0, 300, 100)];
+  const p = scegliForma({ area, forme: [{ misura: { w: 200, h: 80 } }, { misura: { w: 100, h: 40 } }], evita: tutto });
+  assert.equal(p.i, 1);
+  const q = scegliForma({ area, forme: [{ misura: { w: 100, h: 40 } }, { misura: { w: 100, h: 40 } }], evita: tutto });
+  assert.equal(q.i, 0);
+});
+
+test('forma: una targa più larga del tavolo (titolo lungo, telefono stretto) lascia il posto all\'etichetta', () => {
+  const area = R(0, 80, 360, 560);
+  const forme = [{ misura: { w: 372, h: 92 }, verso: null }, { misura: { w: 250, h: 50 }, verso: null }];
+  const p = scegliForma({ area, forme });
+  assert.equal(p.i, 1, JSON.stringify(p));
+  assert.equal(p.coperto, 0);
 });

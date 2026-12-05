@@ -280,6 +280,11 @@ Regole comuni:
   d'arrivo 1, i posti (pedina e nome) e i conti 0,3 (se un posto libero non c'è, meglio coprire un nome che una carta); a
   parità il più vicino al centro (livello 3) o a dove è successo (livello 2). Funzioni pure, provate in
   `test/hub/scena.test.mjs`.
+- **Se non sta, si fa più piccola invece di coprire** (05/12, `formeDi()` e `scegliForma()`): le forme si provano dalla
+  più grande, la targa (3), l'etichetta (2) vicino a dove è successo, l'etichetta senza le carte; vince la prima che
+  trova un posto libero ed entra nel tavolo. La larghezza si misura con il titolo intero (`scrollWidth`): un titolo
+  lungo che uscirebbe dalla targa («Burraco pulito» a 360 px) conta come non entrato. Se nessuna forma sta, quella che
+  copre meno. Sul telefono stretto senza TV la «Scopa!» dovrebbe quindi diventare etichetta (da guardare nei fotogrammi).
 - **Non blocca**: strato fisso fuori da `#app`; un `pointerdown` ovunque (in cattura, senza fermarlo) o Esc la chiude
   in `--dur-rapido` e il tocco prosegue alla carta o al pulsante.
 - **Al più due elementi in movimento** (la targa e l'alone); niente filtri; le carte nella targa sono ferme.
