@@ -8,7 +8,7 @@
 // tavolo; anche il lancio verso l'alto). Con la carta alzata gli stessi punti d'arrivo accesi si toccano.
 // sel: la carta scelta sul telefono (stringa, es. 'C7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { TAVOLO, DROP_TAVOLO, inTavola } from '../../apps/hub/src/arrivi.js';
 
@@ -88,7 +88,9 @@ export default {
     } else {
       const takeHint = hint?.take || [];
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'rm-presa presa' : ''} ${takeHint.includes(c) ? 'rm-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'rm-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
-      const move = mv ? `<div class="rm-mossa ${mv.ruba != null ? 'rm-furto' : ''}"><span class="rm-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'rm-giocata' })}</div>` : '';
+      // il furto del mazzetto (13 §5, livello 2): accanto alla carta di chi ha rubato, solo nel fotogramma della mossa
+      const furto = mv && mv.ruba != null ? scena({ livello: 2, titolo: 'Mazzo rubato', sotto: st.me?.seat === mv.seat ? '' : nameOf(st, mv.seat), carte: [mv.card], chiave: `rm-${mv.n}-furto-${mv.ruba}` }) : '';
+      const move = mv ? `<div class="rm-mossa ${mv.ruba != null ? 'rm-furto' : ''}"><span class="rm-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'rm-giocata' })}${furto}</div>` : '';
       const stock = `<span class="rm-mazzo">${v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { piccola: true }) : 'Ultima mano'}</span>`;
       centre = `${move}<div class="rm-tavola ${v.table.length > 7 ? 'rm-fitte' : ''}" aria-label="Carte in tavola">${cards || '<span class="rm-vuota">Tavola vuota</span>'}</div>${stock}`;
     }

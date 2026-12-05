@@ -12,7 +12,7 @@
 // cartellino e si ritirano trascinandole in mano (punto d'arrivo «mano», le tue carte) o toccandole. Niente pulsante
 // «Togli dalla vendita»; restano i gettoni (asta, lotti, prezzi, «Compra»).
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { figura, nomeFigura } from './figure.js';
 
@@ -71,7 +71,11 @@ function centre(st){
   const p = open[open.length - 1];
   const text = p.seat != null ? `${who(st, p.seat)} incassa ${coinsText(p.amount)}`
     : (p.index === v.prizes.length - 1 ? `Non è di nessuno: ${coinsText(p.amount)} divisi tra tutti` : `Non è di nessuno: ${coinsText(p.amount)} passano al premio successivo`);
-  return `<div class="mr-scena mr-vince"><span class="mr-etichetta">${prizeName(v, p.index)}</span>${figHTML(p.card, { extra: 'mr-grande' })}
+  // il premio vinto si annuncia una volta (13 §5): il primo premio (il più ricco) di livello 3, gli altri di livello 2;
+  // l'ultimo, che chiude la partita, lo dice già la fine (livello 4)
+  const annuncio = p.seat != null && st.table.phase !== 'fine' ? scena({ livello: p.index === v.prizes.length - 1 ? 3 : 2, titolo: prizeName(v, p.index),
+    sotto: st.me?.seat === p.seat ? '' : nameOf(st, p.seat), chiave: `mr-premio-${p.index}` }) : '';
+  return `<div class="mr-scena mr-vince">${annuncio}<span class="mr-etichetta">${prizeName(v, p.index)}</span>${figHTML(p.card, { extra: 'mr-grande' })}
     <div class="mr-detto"><b>${nomeFigura(p.card)}</b><span class="mr-incassa">${text}</span></div></div>`;
 }
 

@@ -23,7 +23,7 @@
 // data-act: tallone · pozzo · apri · avanti · togli|<i>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO, NUOVO, suGioco, sulJolly, variante, leggiChiave, inScelta, facceGruppo } from '../../apps/hub/src/arrivi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
@@ -106,7 +106,9 @@ function summaryHTML(st){
   }).join('');
   // in vista chi ha chiuso e i punti di ognuno; la tabella con le carte rimaste nei dettagli (aperti sulla TV)
   const chi = s.hands.map((h, p) => (h ? `<li class="${s.closer === p ? 's4-chiude' : ''}"><span class="chi-nome">${esc(nameOf(st, p))}</span>${s.closer === p ? '<span class="s4-segno">Chiude</span>' : conta('punti', `+${s.points[p]}`, `${points(s.points[p])} in questa mano`)}</li>` : '')).join('');
-  return `<div class="s4-riepilogo"><h3>Mano ${s.hand}</h3><ul class="s4-smazzata">${chi}</ul>
+  // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita c'è già la fine (livello 4)
+  const chiude = v.phase === 'riepilogo' && s.closer != null ? scena({ livello: 3, titolo: s.inMano ? 'In mano!' : 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `s4-${s.hand}-chiusura` }) : '';
+  return `<div class="s4-riepilogo">${chiude}<h3>Mano ${s.hand}</h3><ul class="s4-smazzata">${chi}</ul>
     ${dettagli('Punti', `<table class="s4-conti"><thead><tr><th></th><th scope="col">Carte rimaste</th><th scope="col">Mano</th>${single ? '' : `<th scope="col">Totale (si esce a ${v.limit})</th>`}</tr></thead><tbody>${rows}</tbody></table>`)}</div>`;
 }
 
@@ -200,10 +202,12 @@ export default {
     const mio = myTurn(st);
     const owners = me != null ? [me] : [];
     for (const m of v.melds) if (!owners.includes(m.owner)) owners.push(m.owner);
+    // l'apertura (13 §5, livello 2) si annuncia accanto ai giochi di chi ha aperto
+    const apre = (p) => (v.last?.type === 'apri' && v.last.seat === p ? scena({ livello: 2, titolo: 'Apertura', sotto: st.me?.seat === p ? '' : nameOf(st, p), chiave: `s4-${v.hand}-${v.last.n}-apri` }) : '');
     const groups = owners.map((p) => {
       const giochi = v.melds.filter((m) => m.owner === p).map((m) => meldHTML(m, { drop: mio })).join('')
         + (mio && p === me ? `<button class="s4-nuovo" type="button" data-drop="${NUOVO}" aria-label="${v.opened[me] ? 'Nuovo gioco' : 'Prepara l’apertura'}">${icona('piu')}</button>` : '');
-      return giochi ? `<div class="s4-gruppo"><span class="s4-di">${esc(nameOf(st, p))}</span><div class="s4-giochi">${giochi}</div></div>` : '';
+      return giochi ? `<div class="s4-gruppo">${apre(p)}<span class="s4-di">${esc(nameOf(st, p))}</span><div class="s4-giochi">${giochi}</div></div>` : '';
     }).join('');
     const pozzo = v.pozzo ? cardHTML(v.pozzo) : '<span class="s4-vuoto"></span>';
     const centre = v.summary && (v.phase === 'riepilogo' || v.phase === 'over') ? summaryHTML(st)

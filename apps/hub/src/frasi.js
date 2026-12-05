@@ -2,6 +2,9 @@
 // applica regole, conta le mosse che il tavolo ha già dichiarato valide in st.legal.
 import { esc } from './cards.js';
 import { icona } from './icone-partita.js';
+import { scena } from './scena.js';
+
+export { scena };
 
 /** Riserva quando la vista non dice perché una carta è ferma (view.vincolo, dal tavolo). */
 export const FERMA = 'Ora non puoi giocarla';
@@ -129,11 +132,12 @@ export function pedina(st, seat, { classe = '' } = {}){
 export const dettagli = (titolo, html) => `<details class="dettagli"><summary>${esc(titolo)}</summary>${html}</details>`;
 
 /**
- * M9 · un evento del gioco sul tavolo («Scopa!», «Burraco!»): un'etichetta che entra, resta un attimo ed esce (CSS
- * .evento in partita.css). chiave: unica per quell'evento (es. il numero della mossa), così l'etichetta si anima una
- * volta sola anche se il tavolo si ridisegna. Il momento dice già che cosa è successo: per i lettori di schermo è nascosta.
+ * M9 · un evento del gioco («Scopa!», «Burraco!»): una scena (scena.js, 13 §5). Questo è l'alias di prima, di livello 2
+ * (etichetta vicino a dove è successo); per scegliere livello, chi e carte si usa scena(). testo: una o due parole,
+ * testo semplice. chiave: unica per quell'evento (es. il numero della mossa), così la scena si vede una volta sola
+ * anche se il tavolo si ridisegna. Il momento dice già che cosa è successo: per i lettori di schermo è nascosta.
  */
-export const evento = (testo, chiave) => `<span class="evento" data-k="evento-${chiave}" aria-hidden="true">${testo}</span>`;
+export const evento = (testo, chiave, opzioni = {}) => scena({ livello: 2, titolo: testo, chiave, classe: 'evento', ...opzioni });
 
 /** Barra delle azioni: al massimo due pulsanti, gli altri dietro «Altro…» (un <details>). html: pulsanti già pronti. */
 export function azioni(btns = []){

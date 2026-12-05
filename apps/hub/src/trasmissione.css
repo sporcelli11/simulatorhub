@@ -5,7 +5,7 @@
 /* telefono: «Trasmetti sulla TV» e stato */
 .btn-tv .ico { width: 1.75rem; height: 1.75rem; }
 /* «Collega la TV» chiama l'attenzione una volta sola, con un impulso (08 §7.3: niente box-shadow animato, niente ripetizioni) */
-.btn-tv.invito { animation: chiama var(--dur-4) var(--curva-esce) 1; }
+.btn-tv.invito { animation: chiama var(--dur-lungo) var(--curva-arrivo) 1; }
 @keyframes chiama { 50% { transform: scale(1.04); } }
 .link-tv { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .in-onda { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2); border: var(--bordo-2) solid var(--ok);

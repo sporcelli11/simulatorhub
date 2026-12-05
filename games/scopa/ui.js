@@ -7,7 +7,7 @@
 // tavolo (data-drop="tavolo", la radice del tavolo; anche il lancio verso l'alto). Con la carta alzata gli stessi
 // punti d'arrivo accesi si toccano. sel: la carta alzata, oppure { carta, su } mentre si sceglie il gruppo.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, evento, conti, rigaFine, conta, pedina, dettagli } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, conti, rigaFine, conta, pedina, dettagli } from '../../apps/hub/src/frasi.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa, facceGruppo } from '../../apps/hub/src/arrivi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 
@@ -29,6 +29,16 @@ function pillole(v, team, opts = {}){
   const prese = v.wonCounts[team], scope = v.sweeps[team], punti = v.scores[team];
   return [scope && conta('scopa', scope, count(scope, 'scopa', 'scope'), opts), prese && conta('carte', prese, count(prese, 'carta presa', 'carte prese'), opts),
     punti && conta('punti', punti, count(punti, 'punto', 'punti'), { ...opts, classe: 'sc-punti' })];
+}
+
+/** Le scene di una presa (13 §5): «Scopa!» (livello 3, con la carta che l'ha fatta) e «Settebello» (livello 2). Chi
+ *  l'ha fatta sotto il titolo, se non sei tu. base: la parte della chiave che dice la smazzata. → html dei segni */
+export function scenePresa(st, mv, base){
+  if (!mv) return '';
+  const chi = st.me?.seat === mv.seat ? '' : nameOf(st, mv.seat);
+  const sette = [mv.card, ...mv.take].includes('D7') && mv.take.length > 0;
+  return (mv.sweep ? scena({ livello: 3, titolo: 'Scopa!', sotto: chi, carte: [mv.card], chiave: `${base}-${mv.n}-scopa` }) : '')
+    + (sette ? scena({ livello: 2, titolo: 'Settebello', sotto: chi, carte: ['D7'], chiave: `${base}-${mv.n}-sette` }) : '');
 }
 
 /** Riepilogo dei punti di una smazzata: in vista i punti di ognuno, la tabella nei dettagli (aperti sulla TV). */
@@ -63,13 +73,20 @@ export default {
     return v.turn != null ? tocca(st, v.turn) : '';
   },
 
-  /** Fotogrammi tra uno stato e il successivo: dopo una presa si vede per un attimo che cosa è stato preso. */
+  /** Fotogrammi tra uno stato e il successivo: dopo una presa si vede per un attimo che cosa è stato preso. Se dopo la
+   *  mossa si sono date le carte nuove, nel fotogramma si vedono ancora le mani di prima: le carte nuove arrivano
+   *  dopo la presa, non durante (13 §4: un movimento alla volta). */
   frames(prev, next){
     const last = next.view?.last, before = prev?.view;
     const fresh = last && before?.last?.n !== last.n && before?.deal === next.view.deal;
     if (!fresh || !last.take.length || !last.take.every((c) => (before.table || []).includes(c))) return [{ state: next, ms: 0 }];
-    const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' },
-      view: { ...next.view, phase: 'play', summary: null, table: before.table, turn: null, showMove: last } };
+    const view = { ...next.view, phase: 'play', summary: null, table: before.table, turn: null, showMove: last };
+    if (next.view.stockCount !== before.stockCount){
+      view.stockCount = before.stockCount;
+      view.handCounts = before.handCounts.map((c, i) => Math.max(0, i === last.seat ? c - 1 : c));
+      if (before.hand) view.hand = before.hand.filter((c) => c !== last.card);
+    }
+    const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view };
     return [{ state: shown, ms: last.sweep ? 2200 : 1500 }, { state: next, ms: 0 }];
   },
 
@@ -103,15 +120,16 @@ export default {
       const selMoves = sel ? movesOf(st, cartaScelta(sel)) : [];
       const hint = selMoves.length === 1 ? selMoves[0].take : [];
       const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sc-presa presa' : ''} ${hint.includes(c) ? 'sc-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sc-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
-      // M9: «Scopa!» o «Settebello» sul tavolo, solo nel fotogramma della presa
-      const ev = !mv ? '' : mv.sweep ? evento('Scopa!', `sc-${v.deal}-${mv.n}`) : [mv.card, ...mv.take].includes('D7') ? evento('Settebello', `sc-${v.deal}-${mv.n}`) : '';
-      const move = mv ? `<div class="sc-mossa ${mv.sweep ? 'sc-scopa' : ''}"><span class="sc-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sc-giocata' })}</div>` : '';
+      // scene (13 §5), solo nel fotogramma della presa: la scopa è di livello 3, il settebello di livello 2, vicino a chi
+      // l'ha preso; se nella stessa mossa ci sono tutti e due si vede la scopa
+      const ev = scenePresa(st, mv, `sc-${v.deal}`);
+      const move = mv ? `<div class="sc-mossa ${mv.sweep ? 'sc-scopa' : ''}"><span class="sc-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'sc-giocata' })}${ev}</div>` : '';
       const stock = `<span class="sc-mazzo">${v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { piccola: true }) : 'Ultima mano'}</span>`;
       // sc-kN: quante carte ci sono in tavola (15 = 15 o più): lo stile ne ricava file e misura, perché si vedano tutte
       // intere; la presa in mostra e il mazzo stanno nel piede (sul telefono una riga sotto la tavola, sulla TV la
       // presa va a sinistra della tavola e il mazzo sotto)
       gioco = ` sc-gioco sc-k${Math.min(v.table.length, 15)}${mv ? ' sc-con-mossa' : ''}`;
-      centre = `${ev}<div class="sc-tavola" aria-label="Carte in tavola">${cards || '<span class="sc-vuota">Tavola vuota</span>'}</div><div class="sc-piede">${move}${stock}</div>`;
+      centre = `<div class="sc-tavola" aria-label="Carte in tavola">${cards || '<span class="sc-vuota">Tavola vuota</span>'}</div><div class="sc-piede">${move}${stock}</div>`;
     }
     return `<div class="sc n${n}" ${DROP_TAVOLO}>${seats}<div class="sc-centro${gioco}">${centre}</div></div>`;
   },

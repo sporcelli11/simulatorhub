@@ -11,7 +11,7 @@
 // Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
 // Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine, conta, pedina, dettagli, conti, scena } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
@@ -145,6 +145,9 @@ export default {
       const team = v.teams[seat];
       const turn = v.turn === seat, wins = v.showWinner === seat;
       const acc = v.accuse.filter((a) => a.seat === seat).map((a) => accusaPillola(a)).join('');
+      // ogni accusa si annuncia una volta (13 §5, livello 2), al posto di chi l'ha dichiarata
+      const accScene = v.accuse.filter((a) => a.seat === seat).map((a) => scena({ livello: 2, titolo: accusaBreve(a), sotto: mine ? '' : nameOf(st, seat),
+        chiave: `ts-${v.deal}-accusa-${seat}-${a.kind}-${a.rank ?? ''}-${a.suit ?? ''}` })).join('');
       const drawn = (v.draws || []).find((d) => d.seat === seat);
       const showDrawn = drawn && !inHand.has(drawn.card) && !onTable.has(drawn.card);
       const pile = lt && lt.winner === seat && v.phase === 'play'
@@ -154,7 +157,7 @@ export default {
         ${mine ? '' : `<span class="ts-chi chi">${pedina(st, seat)}<span class="ts-nome chi-nome">${n === 4 ? segno(team) : ''}${esc(nameOf(st, seat))}</span></span>
         <span class="ts-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
         ${st.me && !mine && (n === 2 || team !== v.teams[st.me.seat]) ? conti(pillole(v, team, { piccola: true }), 'ts-posto-conti') : ''}
-        ${acc ? `<span class="ts-accuse">${acc}</span>` : ''}
+        ${acc ? `<span class="ts-accuse">${acc}</span>` : ''}${accScene}
         ${showDrawn ? `<span class="ts-pescata" role="img" aria-label="Carta pescata da ${esc(nameOf(st, seat))}">${cardHTML(drawn.card)}</span>` : ''}${pile}
       </div>`;
     }).join('');

@@ -34,7 +34,7 @@ const signed = (n) => (n > 0 ? `+${n}` : String(n));
 // chi ha sballato: carte spente come le carte ferme (.ferma), non trasparenti (05 P0-7)
 const cardsHTML = (p) => p.cards.map((c) => (c ? cardHTML(c, { extra: p.state === 'sballato' ? 'ferma' : '' }) : backHTML())).join('');
 /** M9: «Sette e mezzo!» sul tavolo quando un posto ci arriva (una volta per mano e posto). */
-const settemezzo = (v, seat) => (v.players[seat]?.state === 'settemezzo' ? evento(v.players[seat].reale ? 'Sette e mezzo reale!' : 'Sette e mezzo!', `sm-${v.hand}-${seat}`) : '');
+const settemezzo = (v, seat) => (v.players[seat]?.state === 'settemezzo' ? evento(v.players[seat].reale ? 'Sette e mezzo reale!' : 'Sette e mezzo!', `sm-${v.hand}-${seat}`, { livello: v.players[seat].reale ? 3 : 2 }) : '');
 /** Stato e punti in una riga, senza il « · » davanti quando lo stato è vuoto. */
 const riga = (...parti) => parti.filter(Boolean).join(' · ');
 /** I gettoni di un posto: pillola con l'icona e il numero; il testo intero per chi legge con la voce. */
