@@ -105,7 +105,7 @@ test('tavolo: chi arriva tardi aspetta durante la partita, entra a partita finit
   const carla = { role: 'p' };
   const r = await send(table, carla, { t: 'ciao', name: 'Carla', key: key(7) });
   assert.equal(r.error, 'iniziata');
-  assert.equal(r.msg, 'La partita è già iniziata: entri appena finisce.');
+  assert.equal(r.msg, 'La partita è già iniziata: ti siedi appena finisce.');
   assert.equal(table.members.length, 2, 'durante la partita nessuno si aggiunge');
   await playToEnd(table, atts);
   assert.equal(table.phase, 'fine');

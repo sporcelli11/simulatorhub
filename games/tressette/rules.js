@@ -250,7 +250,7 @@ export default {
     }
     if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     if (action?.type === 'accusa'){
-      if (state.options.accuse !== ACCUSE.facoltative) throw new RuleError('In questa partita le accuse non si dichiarano a mano.');
+      if (state.options.accuse !== ACCUSE.facoltative) throw new RuleError('In questa partita le accuse non si dichiarano.');
       const c = eligible(state, seat).find((x) => x.id === action.combo);
       if (!c) throw new RuleError('Questa accusa ora non si può fare.');
       const s = structuredClone(state);
@@ -259,7 +259,7 @@ export default {
     }
     if (action?.type !== 'gioca') throw new RuleError('Questa mossa non esiste nel Tressette.');
     const hand = state.hands[seat];
-    if (!hand.includes(action.card)) throw new RuleError('Questa carta non è nella tua mano.');
+    if (!hand.includes(action.card)) throw new RuleError('Non hai questa carta in mano.');
     if (!playable(hand, state.trick).includes(action.card)) throw new RuleError('Devi rispondere al seme della prima carta, se ce l’hai.', 'seme');
     if (action.segnale !== undefined && (state.trick.length || !signalsFor(state, hand, action.card).includes(action.segnale))) throw new RuleError('Questo segnale ora non si può fare.');
     const s = structuredClone(state);
