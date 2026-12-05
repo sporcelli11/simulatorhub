@@ -47,7 +47,7 @@ function summaryHTML(st, { title = true } = {}){
     `<tr class="sc-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
     `<tr class="sc-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
   ].join('');
-  const rest = s.rest ? `<p class="sc-nota">${s.rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${s.rest.cards.length} carte`} in tavola: ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
+  const rest = s.rest ? `<p class="sc-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sc-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sc-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
   const chi = title ? `<ul class="sc-smazzata">${cols.map((t) => `<li><span>${esc(teamName(st, t))}</span>${conta('punti', s.points[t], `${count(s.points[t], 'punto', 'punti')} nella smazzata`)}</li>`).join('')}</ul>` : '';
@@ -135,7 +135,7 @@ export default {
     else if (gruppi.length > 1){
       frase = 'Scegli la presa';
       choice = `<div class="sc-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="sc-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
-    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca di nuovo' : 'Non prende niente';
+    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca ancora per giocarla' : 'Non prende niente';
     else frase = 'Scegli la presa';
     return `${momento(frase, { turno })}${choice}<div class="mano n${hand.length}">${cards}</div>`;
   },

@@ -26,7 +26,7 @@ export default {
       return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}"><span>${PRIZE_NAMES[p]}</span>${won ? `<b>${who(st, won)} con ${ilNumero(won.number)}</b>` : v.nextPrize === p ? '<b>in palio</b>' : ''}</li>`;
     }).join('');
     const close = st.table.members.filter((m) => m.seat != null).map((m) => ({ name: m.name, miss: v.missing[m.seat] })).sort((a, b) => a.miss - b.miss).slice(0, 5)
-      .map((x) => `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : `ne mancano ${x.miss}`}</b></li>`).join('');
+      .map((x) => `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss === 1 ? 'ne manca 1' : `ne mancano ${x.miss}`}</b></li>`).join('');
     return `<div class="tb">
       <div class="tb-ultimo"><span class="tb-etichetta">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last ?? '·'}</span><span class="tb-restano">${v.left} numeri nel sacchetto</span></div>
       <div class="tb-tabellone" role="img" aria-label="Tabellone: ${v.drawn.length} numeri usciti">${cells}</div>

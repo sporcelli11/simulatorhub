@@ -83,7 +83,7 @@ export default {
     let centre;
     if (v.summary){
       const rest = v.summary.rest;
-      const ultime = rest ? `${rest.cards.length === 1 ? 'L’ultima carta' : `Le ultime ${rest.cards.length} carte`} in tavola ${esc(aNome(nameOf(st, rest.seat)))}` : '';
+      const ultime = rest ? `${rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, rest.seat)))}` : '';
       centre = `<div class="rm-finito"><p class="rm-finito-titolo">Mazzo finito</p>${rest ? `<p class="rm-ultime chi" role="img" aria-label="${ultime}">${pedina(st, rest.seat)}${conta('carte', `+${rest.cards.length}`, ultime, { piccola: true })}</p>` : ''}</div>`;
     } else {
       const takeHint = hint?.take || [];
@@ -108,8 +108,8 @@ export default {
     if (!turno) frase = v.showMove ? mossa(st, v.showMove) : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
     else if (!moves) frase = must ? 'Devi prendere' : tuoTurno();
     else if (!moves.length) frase = perche(st);
-    else if (moves.length === 1) frase = !moves[0].take.length && moves[0].ruba == null ? 'Non prende niente' : 'Tocca di nuovo';
-    else frase = 'Scegli che cosa fare';
+    else if (moves.length === 1) frase = !moves[0].take.length && moves[0].ruba == null ? 'Non prende niente' : 'Tocca ancora per giocarla';
+    else frase = 'Scegli che cosa prendere';
     return `${momento(frase, { turno })}<div class="mano rm-mano n${hand.length}">${cards}</div>`;
   },
 

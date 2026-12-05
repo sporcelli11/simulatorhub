@@ -269,7 +269,7 @@ test('cucù: interfaccia — TV senza carte coperte, telefono con la propria, pu
   const tv = ui.table(stFor(m, null));
   for (const c of st.cards) assert.ok(!tv.includes(`data-card="${c}"`), 'la TV non disegna carte coperte');
   assert.ok(tv.includes('&lt;b&gt;Pino') && !tv.includes('<b>Pino'), 'i nomi sono protetti');
-  assert.match(tv, /segnalini senza alcun valore/);
+  assert.match(tv, /segnalini senza valore/);
   assert.ok(!/soldi|scommess|vincit/i.test(tv));
   assert.ok(ui.hand(stFor(m, 2)).includes(`data-card="${st.cards[2]}"`), 'il telefono mostra la propria carta');
   assert.ok(!ui.hand(stFor(m, 5)).includes(`data-card="${st.cards[5]}"`), 'il mazziere non la vede ancora');

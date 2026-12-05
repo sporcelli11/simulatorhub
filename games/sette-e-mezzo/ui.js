@@ -127,7 +127,7 @@ export default {
 
   hand(st, sel){
     const v = st.view, seat = st.me?.seat;
-    if (seat == null) return momento('Guardi la partita.');
+    if (seat == null) return momento('Guardi la partita');
     const p = v.players[seat], banco = seat === v.banco, free = v.posta === 'libera';
     const can = (type) => st.legal.some((a) => a.type === type);
     if (!p.in) return momento('Gettoni finiti');

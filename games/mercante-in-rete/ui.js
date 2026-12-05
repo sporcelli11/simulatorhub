@@ -54,7 +54,7 @@ function centre(st){
         <div class="mr-detto">${top}<span class="mr-poi">${v.auctionLeft ? `Poi ne restano ${v.auctionLeft} da vendere` : 'È l’ultima vendita'}</span></div></div>`;
     }
     const before = last?.type === 'venduta' ? `<div class="mr-lotto">${figs(last.cards, 'mr-media')}</div><b>${who(st, last.seat)} compra per ${coinsText(last.price)}</b>`
-      : last?.type === 'invenduta' ? `<div class="mr-lotto">${figs(last.cards, 'mr-media mr-fuori')}</div><b>Nessuno la vuole: resta fuori dal gioco</b>` : '';
+      : last?.type === 'invenduta' ? `<div class="mr-lotto">${figs(last.cards, 'mr-media mr-fuori')}</div><b>${last.cards.length === 1 ? 'Nessuno la vuole: resta fuori dal gioco' : 'Nessuno le vuole: restano fuori dal gioco'}</b>` : '';
     return `<div class="mr-scena"><span class="mr-etichetta">Asta</span>${before}
       <div class="mr-detto"><span>Il mercante ${boss} sceglie che cosa vendere</span><span class="mr-poi">${cardsText(v.auctionLeft)} da vendere</span></div></div>`;
   }
@@ -70,7 +70,7 @@ function centre(st){
   const open = v.prizes.map((p, index) => ({ ...p, index })).filter((p) => p.open);
   const p = open[open.length - 1];
   const text = p.seat != null ? `${who(st, p.seat)} incassa ${coinsText(p.amount)}`
-    : (p.index === v.prizes.length - 1 ? `Non è di nessuno: ${coinsText(p.amount)} divise tra tutti` : `Non è di nessuno: ${coinsText(p.amount)} passano al premio successivo`);
+    : (p.index === v.prizes.length - 1 ? `Non è di nessuno: ${coinsText(p.amount)} divisi tra tutti` : `Non è di nessuno: ${coinsText(p.amount)} passano al premio successivo`);
   return `<div class="mr-scena mr-vince"><span class="mr-etichetta">${prizeName(v, p.index)}</span>${figHTML(p.card, { extra: 'mr-grande' })}
     <div class="mr-detto"><b>${nomeFigura(p.card)}</b><span class="mr-incassa">${text}</span></div></div>`;
 }
@@ -126,7 +126,7 @@ export default {
   /** sel: la propria carta scelta per metterla in vendita. */
   hand(st, sel){
     const v = st.view, seat = st.me?.seat;
-    if (seat == null) return momento('Guardi la partita.');
+    if (seat == null) return momento('Guardi la partita');
     const legal = st.legal || [];
     const can = (type) => legal.some((a) => a.type === type);
     const boss = seat === v.mercante, bossName = who(st, v.mercante);

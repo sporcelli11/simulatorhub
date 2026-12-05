@@ -66,7 +66,7 @@ export default {
     const scelta = turno && sel && (v.hand || []).includes(sel) ? mosseDi(st, sel) : null;
     const frase = !turno ? (v.showWinner != null ? `Prende ${esc(nameOf(st, v.showWinner))}` : v.turn != null ? tocca(st, v.turn) : 'Un attimo…')
       : scelta && !scelta.length ? perche(st)
-      : scelta && conferma() === 'due' ? 'Tocca di nuovo'
+      : scelta && conferma() === 'due' ? 'Tocca ancora per giocarla'
       : tuoTurno();
     return `${partner}${momento(frase, { turno })}<div class="mano n${(v.hand || []).length}">${cards}</div>`;
   },
