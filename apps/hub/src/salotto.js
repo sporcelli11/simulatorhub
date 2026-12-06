@@ -13,7 +13,7 @@ import { ICON } from './icons.js';
 import { joinUrl } from './cast.js';
 import { classiche, predefinite } from './regole.js';
 import { cartaGioco } from './menu.js';
-import { dato, persona, segnoPersona, stato, soloVoce } from './dati.js';
+import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo } from './dati.js';
 import { testoVisibile } from './frasi.js';
 
 export function qrSvg(text){
@@ -172,8 +172,8 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   const invitaGrande = capo && g && !conTv && n === 1;
   // lega: la riga «Partita della lega …» (leghe.js); tondoLega: il capotavola ha leghe e può scegliere per quale si gioca
   const tondi = `<div class="tondi">${invitaGrande ? '' : tondo(invita, 'condividi', 'Invita', { extra: `data-code="${r.code}"` })}${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && GAMES[g?.id]?.bot ? tondo('foglio-computer', 'bot', 'Computer') : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
-  // il ritmo scelto dal capotavola (backlog 28), per tutti; si scrive solo quando non è quello di sempre
-  const ritmo = st.table.ritmo === 'calmo' ? stato('ritmo-calmo') : '';
+  // il ritmo scelto dal capotavola (backlog 28), per tutti: un dato, scritto solo quando non è quello di sempre
+  const rt = ritmoTavolo(st.table.ritmo), ritmo = rt ? dato(rt) : '';
   if (!capo){
     const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Pronti: il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
     return `<div class="salotto">${bars}${testa(r, g, false)}

@@ -334,19 +334,26 @@ test('«Il capotavola diventa…»: lo stesso giocatore che sceglie il tavolo, i
   assert.equal(altroCapo(stato({ n: 1 })), null);
 });
 
-// 01-voce-degli-utenti.md, voce 28: il ritmo scelto dal capotavola lo vedono tutti, come etichetta (icona e parole);
-// si scrive solo quando è «calmo» (normale è quello di sempre). Il capotavola lo sceglie nel foglio delle regole.
-test('ritmo «calmo»: l\'etichetta «Ritmo calmo» nella riga di stato, per l\'ospite e per il capotavola; niente con «normale»', async () => {
+// 01-voce-degli-utenti.md, voce 28: il ritmo scelto dal capotavola lo vedono tutti; si scrive solo quando è «calmo»
+// (normale è quello di sempre). È un'impostazione del tavolo, come il mazzo: un dato con la parola, non un'etichetta di
+// stato (il tono «ok» vuol dire «va, è aperto», come «TV collegata» accanto). Il capotavola lo sceglie nel foglio delle
+// regole.
+test('ritmo «calmo»: il dato «Ritmo calmo» nella riga di stato, per l\'ospite e per il capotavola; niente con «normale»', async () => {
   const { ritmoHTML, RITMO_NOTA } = await import('../../apps/hub/src/regole.js');
-  const calmo = (me) => { const st = stato({ me }); st.table.ritmo = 'calmo'; return lobbyHTML(r, st, gameInfo('briscola'), { modo: 'tv' }); };
+  const calmo = (me, tv = 0) => { const st = stato({ me }); st.table.ritmo = 'calmo'; st.table.tv = tv; return lobbyHTML(r, st, gameInfo('briscola'), { modo: 'tv' }); };
   for (const me of ['g1', 'g2']){
     const html = calmo(me);
-    assert.equal(conta(html, /data-stato="ritmo-calmo"/g), 1, `${me}: una volta`);
-    assert.match(html, /<span class="stato-etichetta tono-ok" data-stato="ritmo-calmo"><svg class="ico"[^>]*>[\s\S]*?<\/svg><span>Ritmo calmo<\/span><\/span>/);
-    assert.equal(conta(salotto({ me }, 'tv'), /ritmo-calmo/g), 0, `${me}: con il ritmo di sempre niente etichetta`);
+    assert.equal(conta(html, /Ritmo calmo/g), 1, `${me}: una volta`);
+    assert.match(html, /<span class="dato dato-ritmo"><span>Ritmo calmo<\/span><\/span>/);
+    assert.doesNotMatch(html, /stato-etichetta[^>]*>(?:(?!<\/span><\/span>).)*Ritmo calmo/, `${me}: non è un'etichetta di stato`);
+    assert.equal(conta(salotto({ me }, 'tv'), /Ritmo calmo|dato-ritmo/g), 0, `${me}: con il ritmo di sempre niente`);
   }
-  // l'ospite: la frase e l'etichetta sono due frasi anche per il lettore di schermo
-  assert.match(calmo('g2'), /role="status">Pronti: il via lo dà Anna<span class="solo-voce">\.<\/span><span class="stato-etichetta/);
+  // il capotavola con la TV collegata: «TV collegata» resta l'unica etichetta verde della riga
+  const riga = calmo('g1', 1).match(/<p class="stato" id="via-perche" role="status">([\s\S]*?)<\/p>/)[1];
+  assert.equal(conta(riga, /tono-ok/g), 1, riga);
+  assert.match(riga, /data-stato="tv-collegata"[\s\S]*<span class="dato dato-ritmo">/);
+  // l'ospite: la frase e il dato sono due frasi anche per il lettore di schermo
+  assert.match(calmo('g2'), /role="status">Pronti: il via lo dà Anna<span class="solo-voce">\.<\/span><span class="dato dato-ritmo">/);
   // le pillole del capotavola: due scelte, una sola accesa, «Di solito» su Normale, la nota che dice che cosa cambia
   const p = ritmoHTML('calmo');
   assert.match(p, /<legend>Ritmo<\/legend>/);

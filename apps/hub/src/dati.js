@@ -74,6 +74,10 @@ export const quandoDato = (ts, now = Date.now()) => ({ valore: quando(ts, now), 
 export const codice = (c, { di = 'del tavolo' } = {}) => ({ valore: c, voce: `codice ${di} ${[...String(c)].join(' ')}`, classe: 'dato-codice' });
 /** Punti: «3 punti», «1 punto». */
 export const punti = (n) => ({ ico: 'punti', valore: `${n} ${n === 1 || n === -1 ? 'punto' : 'punti'}` });
+/** Il ritmo del tavolo (backlog 28): «Ritmo calmo», null con il ritmo di sempre. È un'impostazione del tavolo, come il
+ *  mazzo: un dato, non uno stato (i toni degli stati dicono come va una cosa). Senza icona: CON_VALORE è pieno (14 §1,
+ *  regola 6), come per il traguardo. Il metronomo (ritmo) sta solo accanto alla parola «Ritmo», dove si sceglie. */
+export const ritmoTavolo = (r) => (r === 'calmo' ? { valore: 'Ritmo calmo', classe: 'dato-ritmo' } : null);
 
 // ---------- (b) persona ----------
 /**
@@ -146,8 +150,6 @@ export const STATI = Object.freeze({
   pronti: { testo: 'Pronti', ico: 'spunta', tono: 'ok' },
   scollegato: { testo: 'Scollegato', tono: 'errore' },
   'tv-collegata': { testo: 'TV collegata', ico: 'tv', tono: 'ok' },
-  // il ritmo del tavolo scelto dal capotavola (backlog 28): si scrive solo quando non è quello di sempre
-  'ritmo-calmo': { testo: 'Ritmo calmo', ico: 'ritmo', tono: 'ok' },
 });
 /** Un'etichetta di stato. voce: la frase intera se la parola sola non basta («Lega finita»). */
 export function stato(chiave, { voce = '' } = {}){

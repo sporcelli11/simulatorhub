@@ -935,10 +935,13 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     (`partita.js`, `chipUltimaPresa`) ma non si vede in nessun gioco: vedi la #28. Prove: `test/hub/coda.test.mjs`
     (con la coda di prima 5 prove su 9 rosse), `test/hub/gesti.test.mjs`, `tools/e2e/hub-gesti.mjs`,
     `tools/e2e/hub-ritmo.mjs`: Tombola con 8 telefoni e la TV, Briscola in 4, Scopa contro tre computer, con i tetti
-    scritti nel file. Misure su questa macchina (6 giri): «Estrai» → TV al più 46 ms, → tutti gli 8 telefoni al più
-    46 ms, carta toccata → TV al più 23 ms; dal turno al nastro «Tocca a te» solo l'ultima presa (scarto 12-30 ms),
-    con la coda di prima scarti fino a 1948 ms (3 giri su 3 rossi). Non provato su telefoni e TV veri né su una rete
-    vera (L2): lì conta il tempo della rete. Il volo della carta al tocco su Safari: DA VERIFICARE SU IPHONE.
+    scritti nel file: per ogni tempo il 95° percentile e il massimo, su 20 misure (il 95° è la seconda peggiore, un
+    intoppo solo deve stare sotto il massimo; `tools/e2e/lib/tempi.mjs`, provato da `test/hub/tempi.test.mjs`).
+    Misure su questa macchina (5 giri): «Estrai» → TV 95° al più 34 ms e massimo 56, → tutti gli 8 telefoni 95° al
+    più 37 ms e massimo 48, carta toccata → TV 95° al più 38 ms e massimo 70; tetti 300 e 800 ms (400 e 1000 per gli
+    8 telefoni). Dal turno al nastro «Tocca a te» solo l'ultima presa (scarto 12-39 ms in 11 giri), con la coda di
+    prima scarti fino a 1948 ms (3 giri su 3 rossi). Non provato su telefoni e TV veri né su una rete vera (L2): lì
+    conta il tempo della rete. Il volo della carta al tocco su Safari: DA VERIFICARE SU IPHONE.
 20. **Briscola al meglio di 3.** Opzione «partita»: una smazzata, al meglio di 3, al meglio di 5; base al meglio di 3
     (G7). Fase «smazzata», mazziere che gira, 60 a 60 che non conta. File: `games/briscola/rules.js:42-59`, `ui.js`,
     `bot.js`, prove.
@@ -973,8 +976,9 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     se la fonte permette di guardarla. File: `table.js:26`, `main.js`, `menu-tavolo.js`, `games/*/ui.js`.
     **Fatto** (ramo `ci/ritmo`, 06/12): `table.ritmo` («normale» o «calmo»), messaggio `ritmo` solo dal capotavola e
     fuori dalla partita (`table.js`, `RITMI`). Si sceglie nel foglio delle regole del salotto («Ritmo: Normale ·
-    Calmo») e nella preparazione contro il computer; con «Calmo» tutti vedono l'etichetta «Ritmo calmo» (telefoni nel
-    salotto e TV). «Calmo» raddoppia l'attesa del computer (1100 → 2200 ms, il riepilogo 4000 → 8000), le pause dei
+    Calmo») e nella preparazione contro il computer; con «Calmo» tutti vedono «Ritmo calmo» (telefoni nel salotto e
+    TV), un dato con la parola come il mazzo (14 §2, `ritmoTavolo` in `dati.js`): non un'etichetta di stato, perché il
+    verde «ok» vuol dire «va, è aperto». «Calmo» raddoppia l'attesa del computer (1100 → 2200 ms, il riepilogo 4000 → 8000), le pause dei
     fotogrammi (la presa completa 1500 → 3000 ms), il tempo in vista delle scene e i 400 ms della scena accorciata; i
     movimenti delle carte no (13 §3). Ultima presa: nessuna ricerca dice che si può guardare, per nessun gioco, e per
     lo Scopone `carte-italiane.md` (scheda 20) dice il contrario: «Le prese già fatte restano coperte». Il chip resta

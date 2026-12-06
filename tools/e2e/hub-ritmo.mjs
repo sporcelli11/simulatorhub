@@ -9,14 +9,18 @@
 //   3. Ritmo: il capotavola tocca «Calmo» nel foglio delle regole del salotto; l'altro telefono e la TV mostrano
 //      «Ritmo calmo». Poi Briscola contro il computer, con «calmo» e con «normale»: sulla TV si misura quanto il
 //      computer aspetta a rispondere e quanto resta in vista la presa completa; «calmo» deve dare circa il doppio.
-// TETTI scritti dopo le misure su questa macchina (06/12/2026, 6 giri, vedi TETTO): larghi apposta, perché la prova
-// non deve fallire su un computer lento o carico, ma una TV che aspetta una presa (≥ 1500 ms) o un tavolo bloccato li
-// supera. La prova 2b con la coda di prima (scene dallo schermo, nessuna presa accorciata) falliva 3 giri su 3.
+// TETTI scritti dopo le misure su questa macchina (06/12/2026, vedi TETTO): larghi apposta, perché la prova non deve
+// fallire su un computer lento o carico, ma una TV che aspetta una presa (≥ 1500 ms) o un tavolo bloccato li supera.
+// Ogni tempo ha due tetti: il 95° percentile (rango più vicino, tools/e2e/lib/tempi.mjs) e il massimo. Le misure sono
+// 20 (MISURE_PER_95): il 95° è la seconda peggiore, così un intoppo solo (una pausa del browser con 9 pagine aperte)
+// deve stare sotto il massimo, e le altre 19 sotto il 95°. Con meno di 20 misure il 95° sarebbe il massimo.
+// La prova 2b con la coda di prima (scene dallo schermo, nessuna presa accorciata) falliva 3 giri su 3.
 // Uso: node tools/e2e/hub-ritmo.mjs   (dopo `npx vite build`). Schermate in tools/e2e/out/ritmo-*.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { statistiche, testo, sottoTetti, MISURE_PER_95 } from './lib/tempi.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -25,16 +29,18 @@ const { chromium } = pw;
 const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
-// Misure su questa macchina (06/12/2026, 6 giri), ms dal tocco alla comparsa, il peggiore dei giri:
-//   «Estrai» → TV: mediana 9-11, 95° 29-46, massimo 46 · → tutti gli 8 telefoni: mediana 13-29, massimo 46 ·
-//   carta toccata → TV: mediana 7-11, massimo 23.
-// I tetti stanno a circa dieci volte il peggio misurato e sotto i 1500 ms di una presa in vista.
+// Misure su questa macchina (06/12/2026, 5 giri da 20 misure), ms dal tocco alla comparsa, dal giro migliore al peggiore:
+//   «Estrai» → TV: mediana 8-12, 95° 18-34, massimo 30-56 · → tutti gli 8 telefoni: mediana 14-25, 95° 19-37,
+//   massimo 20-48 · carta toccata → TV: mediana 9-14, 95° 21-38, massimo 22-70.
+// I tetti del 95° stanno a circa dieci volte il 95° peggiore (300 contro 34 e 38, 400 contro 37); quelli del massimo
+// lasciano passare un intoppo solo e restano sotto i 1500 ms di una presa in vista.
 const TETTO = {
   tombolaTv95: 300, tombolaTvMax: 800,           // «Estrai» → numero sulla TV (95° percentile, massimo)
   tombolaTel95: 400, tombolaTelMax: 1000,        // «Estrai» → numero su tutti gli 8 telefoni (il più lento dei telefoni)
   briscolaTv95: 300, briscolaTvMax: 800,         // carta toccata → carta sulla TV
 };
-const TOMBOLA_TELEFONI = 8, ESTRAZIONI = 20, MOSSE_BRISCOLA = 16;
+// almeno MISURE_PER_95 misure per tempo, se no il 95° è il massimo; la Briscola in 4 ha 40 carte da giocare
+const TOMBOLA_TELEFONI = 8, ESTRAZIONI = MISURE_PER_95, MOSSE_BRISCOLA = MISURE_PER_95;
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gino', 'Ivana'];
 const TEL = { width: 360, height: 640 }, TV = { width: 1920, height: 1080 };
 
@@ -46,11 +52,6 @@ const check = (label, cond, detail = '', { zitto = false } = {}) => {
   if (!cond){ fails.push(`${label}: ${detail}`); console.error(`✗ ${label}: ${detail}`); } else if (!zitto) console.log(`✓ ${label}${detail ? ` (${detail})` : ''}`);
 };
 const senzaErrori = (nome, pagine) => { const e = pagine.flatMap((p) => p.errori); check(`${nome}: nessun errore nelle pagine`, !e.length, e.join(' | ')); };
-const statistiche = (xs) => {
-  const o = [...xs].sort((a, b) => a - b), q = (p) => o[Math.min(o.length - 1, Math.floor(o.length * p))];
-  return { n: o.length, mediana: q(0.5), p95: q(0.95), max: o.at(-1) };
-};
-const testo = (s) => `mediana ${s.mediana} ms, 95° ${s.p95} ms, massimo ${s.max} ms su ${s.n}`;
 
 // ---------- giocatori in node (la stessa chiave dei telefoni nel browser) ----------
 class Giocatore {
@@ -140,8 +141,8 @@ async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' }
   const sTv = statistiche(aTv), sTel = statistiche(aTel);
   console.log(`  TV: ${testo(sTv)}`);
   console.log(`  8 telefoni (il più lento): ${testo(sTel)}`);
-  check(`Tombola: «Estrai» → TV, 95° ≤ ${TETTO.tombolaTv95} ms e massimo ≤ ${TETTO.tombolaTvMax} ms`, sTv.p95 <= TETTO.tombolaTv95 && sTv.max <= TETTO.tombolaTvMax, testo(sTv));
-  check(`Tombola: «Estrai» → tutti gli 8 telefoni, 95° ≤ ${TETTO.tombolaTel95} ms e massimo ≤ ${TETTO.tombolaTelMax} ms`, sTel.p95 <= TETTO.tombolaTel95 && sTel.max <= TETTO.tombolaTelMax, testo(sTel));
+  check(`Tombola: «Estrai» → TV, 95° ≤ ${TETTO.tombolaTv95} ms e massimo ≤ ${TETTO.tombolaTvMax} ms`, sTv.n === ESTRAZIONI && sottoTetti(sTv, TETTO.tombolaTv95, TETTO.tombolaTvMax), testo(sTv));
+  check(`Tombola: «Estrai» → tutti gli 8 telefoni, 95° ≤ ${TETTO.tombolaTel95} ms e massimo ≤ ${TETTO.tombolaTelMax} ms`, sTel.n === ESTRAZIONI && sottoTetti(sTel, TETTO.tombolaTel95, TETTO.tombolaTelMax), testo(sTel));
   await tv.screenshot({ path: `${OUT}ritmo-tombola-tv.png` });
   check('Tombola: ogni numero è lo stesso sulla TV e sugli 8 telefoni', aTv.length === ESTRAZIONI, `${aTv.length} estrazioni`);
   senzaErrori('Tombola', schermi);
@@ -189,7 +190,7 @@ async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' }
   check('Briscola: la carta toccata lascia la mano nello stesso clic (copia in volo, posto vuoto)', subito === aTv.length && aTv.length === MOSSE_BRISCOLA, `${subito} su ${aTv.length}`);
   const s = statistiche(aTv);
   console.log(`  carta toccata → TV: ${testo(s)}`);
-  check(`Briscola: carta toccata → TV, 95° ≤ ${TETTO.briscolaTv95} ms e massimo ≤ ${TETTO.briscolaTvMax} ms`, s.p95 <= TETTO.briscolaTv95 && s.max <= TETTO.briscolaTvMax, testo(s));
+  check(`Briscola: carta toccata → TV, 95° ≤ ${TETTO.briscolaTv95} ms e massimo ≤ ${TETTO.briscolaTvMax} ms`, s.n === MOSSE_BRISCOLA && sottoTetti(s, TETTO.briscolaTv95, TETTO.briscolaTvMax), testo(s));
   senzaErrori('Briscola', [tv, ...tel]);
   for (const p of [tv, ...tel]) await p.ctx.close();
 }
@@ -200,7 +201,7 @@ async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' }
 // sparire. Adesso la presa in mezzo si accorcia appena ne arriva un'altra: fra il turno dato dal tavolo e il nastro
 // «Tocca a te» sul telefono c'è proprio la presa dell'ultimo computer, intera (1500 ms, 2200 con la scopa), più il
 // disegno; se l'ultimo computer non ha preso, al più quello che resta della presa di prima (al più 2200 − 1100 ms).
-// Misure su questa macchina (6 giri): scarto dalla presa attesa 12-30 ms. Margine: SCARTO_TURNO, meno dei 400 ms che una
+// Misure su questa macchina (11 giri): scarto dalla presa attesa 12-39 ms. Margine: SCARTO_TURNO, meno dei 400 ms che una
 // presa in più in fila aggiungeva con la coda di prima (con quella coda, 3 giri: scarti di 430-1948 ms, prova rossa).
 const SCARTO_TURNO = 350;
 {
@@ -262,12 +263,16 @@ async function controComputer(ritmo){
     await anna.waitForSelector('[data-act="ritmo"][data-val="calmo"]');
     await anna.click('[data-act="ritmo"][data-val="calmo"]');
     await anna.waitForSelector('[data-act="ritmo"][data-val="calmo"][aria-checked="true"]', { timeout: 5000 });
-    await bruno.waitForSelector('[data-stato="ritmo-calmo"]', { timeout: 5000 });
-    await tv.waitForSelector('[data-stato="ritmo-calmo"]', { timeout: 5000 });
+    await bruno.waitForSelector('.dato-ritmo', { timeout: 5000 });
+    await tv.waitForSelector('.dato-ritmo', { timeout: 5000 });
     check('Ritmo: il capotavola sceglie «Calmo» nel foglio delle regole; Bruno e la TV vedono «Ritmo calmo»', true);
-    const fs = await tv.locator('[data-stato="ritmo-calmo"]').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    check('Ritmo: sulla TV l\'etichetta è grande almeno 28 px', fs >= 28, `${fs} px`);
-    check('Ritmo: sul telefono di Bruno l\'etichetta ha icona e parole', await bruno.locator('[data-stato="ritmo-calmo"] svg').count() === 1 && (await bruno.locator('[data-stato="ritmo-calmo"]').innerText()).trim() === 'Ritmo calmo');
+    const fs = await tv.locator('.dato-ritmo').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    check('Ritmo: sulla TV il dato è grande almeno 28 px', fs >= 28, `${fs} px`);
+    // un dato (14 §2, un'impostazione del tavolo come il mazzo), non un'etichetta di stato: il verde «ok» non c'è
+    for (const [chi, p] of [['Bruno', bruno], ['TV', tv]]){
+      const d = await p.locator('.dato-ritmo').evaluate((el) => ({ testo: el.innerText.trim(), stato: !!el.closest('.stato-etichetta') || el.matches('.stato-etichetta'), una: document.querySelectorAll('.dato-ritmo').length }));
+      check(`Ritmo: ${chi} vede «Ritmo calmo» una volta, come dato e non come etichetta di stato`, d.testo === 'Ritmo calmo' && !d.stato && d.una === 1, JSON.stringify(d));
+    }
     await bruno.screenshot({ path: `${OUT}ritmo-calmo-telefono.png` });
     await tv.screenshot({ path: `${OUT}ritmo-calmo-tv.png` });
     await anna.keyboard.press('Escape');
