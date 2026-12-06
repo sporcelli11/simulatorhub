@@ -119,6 +119,7 @@ export const GUIDE = Object.freeze({
       ['Settebello', 'il sette di denari: vale 1 punto da solo.'],
       ['Primiera', 'il punto di chi ha le carte migliori, una per seme; contano soprattutto i sette.'],
       ['Scopa', 'prendere tutte le carte in tavola.'],
+      ['Re bello, napola', 'punti in più che si possono scegliere prima del via.'],
     ],
     fonti: [PG('fishing/scopa.html', 'Scopa'), WP('Scopa_(gioco)', 'Scopa')],
   },

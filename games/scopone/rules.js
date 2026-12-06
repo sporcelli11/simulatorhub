@@ -43,35 +43,23 @@
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
-import { captures, scoreDeal, contoPrese } from '../scopa/rules.js';
+import { captures, scoreDeal, contoPrese, RE_BELLO, napolaOf, OPZIONE_RE_BELLO, OPZIONE_NAPOLA } from '../scopa/rules.js';
 
+export { RE_BELLO, napolaOf };
 const ZERO_SEED = '0'.repeat(32);       // serve solo alla firma di createRng: lo stato salvato decide tutto
-export const RE_BELLO = 'D10';
 export const teamOf = (seat) => seat % 2;
 const sameCards = (a, b) => a.length === b.length && a.every((c, i) => c === b[i]);
 const isCoin = (c) => suitOf(c) === 'D';
 
-/** Napola: lunghezza della scala di denari che parte dall'asso, se arriva almeno al tre; altrimenti 0. */
-export function napolaOf(cards){
-  let k = 0;
-  while (k < 10 && cards.includes(`D${k + 1}`)) k++;
-  return k >= 3 ? k : 0;
-}
+/** Il conto in chiaro a fine smazzata: quello della scopa, che mette già re bello e napola fra le carte che fanno punto. */
+const contoScopone = (s) => contoPrese(s.won, s.summary);
 
-/** Il conto in chiaro a fine smazzata: quello della scopa, con il re bello e la scala della napola fra le carte che fanno punto. */
-function contoScopone(s){
-  const sum = s.summary;
-  return contoPrese(s.won, sum, s.won.map((_, t) => [...(sum.reBello === t ? [RE_BELLO] : []), ...Array.from({ length: sum.napola[t] }, (_, i) => `D${i + 1}`)]));
-}
-
-/** Punti di una smazzata: quelli della scopa (carte, denari, settebello, primiera, scope) più le varianti scelte. */
+/** Punti di una smazzata: quelli della scopa (carte, denari, settebello, primiera con la tabella scelta, scope, re
+ *  bello e napola se valgono) più il napoleone. */
 export function scoreScopone({ won, sweeps }, options = {}){
-  const base = scoreDeal({ won, sweeps });
-  const rb = options.reBello ? won.findIndex((w) => w.includes(RE_BELLO)) : -1;
-  const napola = won.map((w) => (options.napola ? napolaOf(w) : 0));
+  const base = scoreDeal({ won, sweeps }, options);
   const nap = options.napoleone ? won.findIndex((w) => w.filter(isCoin).length === 10) : -1;
-  const points = base.points.map((p, t) => p + (rb === t ? 1 : 0) + napola[t]);
-  return { ...base, reBello: rb < 0 ? null : rb, napola, napoleone: nap < 0 ? null : nap, points };
+  return { ...base, napoleone: nap < 0 ? null : nap };
 }
 
 /** Distribuzione da un mazzo già mescolato: comincia chi segue il mazziere. */
@@ -137,12 +125,9 @@ export default {
     punti: { default: 11, values: [11, 16, 21], advanced: false,
       label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
       help: 'Più punti, partita più lunga.' },
-    reBello: { default: false, values: [false, true], advanced: true,
-      label: 'Re bello?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: chi prende il re di denari fa un punto, come per il settebello.' },
-    napola: { default: false, values: [false, true], advanced: true,
-      label: 'Napola?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: chi prende asso, due e tre di denari fa tanti punti quanto è lunga la fila di denari che parte dall’asso.' },
+    // re bello e napola: le stesse opzioni della Scopa (games/scopa/rules.js), dove sta anche il conto
+    reBello: OPZIONE_RE_BELLO,
+    napola: OPZIONE_NAPOLA,
     napoleone: { default: false, values: [false, true], advanced: true,
       label: 'Napoleone?', names: { false: 'No', true: 'Sì' },
       help: 'Sì: la coppia che prende tutti e dieci i denari vince la partita (si conta a fine smazzata).' },

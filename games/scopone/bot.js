@@ -5,24 +5,9 @@
 // «facile» sceglie spesso a caso; «normale» segue le regole pratiche (fare scopa, prendere settebello, denari, sette e
 // sei, re bello e carte della napola se valgono, non lasciare una somma da scopa); «bravo» pesa quel rischio contando
 // le carte di quel valore che vede (in tavola e in mano).
-import { rankOf, suitOf } from '../../packages/engine/src/cards.js';
-import { SETTEBELLO } from '../scopa/rules.js';
-import { RE_BELLO } from './rules.js';
-
-/** Quanto vale avere una carta nel mazzetto della coppia. */
-function worth(card, rules = {}){
-  const r = rankOf(card);
-  let w = 0.5;
-  if (suitOf(card) === 'D'){
-    w += 1.5;
-    if (rules.napola && r <= 3) w += 1.5;
-    if (rules.napoleone) w += 0.5;
-  }
-  if (card === SETTEBELLO) w += 8;
-  if (rules.reBello && card === RE_BELLO) w += 6;
-  if (r === 7) w += 3; else if (r === 6) w += 1.5; else if (r === 1) w += 0.8;
-  return w;
-}
+import { rankOf } from '../../packages/engine/src/cards.js';
+import { SETTEBELLO, RE_BELLO } from '../scopa/rules.js';
+import { worth } from '../scopa/bot.js';       // quanto vale una carta nel mazzetto: lo stesso conto della Scopa
 
 function evaluate(view, a, level){
   const taking = a.take.length > 0;

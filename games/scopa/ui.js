@@ -78,6 +78,9 @@ function summaryHTML(st, { title = true } = {}){
     row('Denari', (t) => cell(t, s.coins[t], s.winners.coins === t)),
     row('Settebello', (t) => cell(t, s.settebello === t ? 'sì' : '—', s.settebello === t)),
     row('Primiera', (t) => cell(t, `${s.primiera[t] == null ? 'manca un seme' : s.primiera[t]}${primieraCarte(teamName(st, t), s.primieraCards?.[t])}`, s.winners.primiera === t)),
+    // re bello e napola, se scelti prima del via (le stesse righe dello Scopone)
+    v.rules?.reBello && row('Re bello', (t) => cell(t, s.reBello === t ? 'sì' : '—', s.reBello === t)),
+    v.rules?.napola && row('Napola', (t) => `<td class="${s.napola?.[t] ? 'sc-vince' : ''}">${s.napola?.[t] ? `fino al ${s.napola[t]} <span class="sc-punto">+${s.napola[t]}</span>` : '—'}</td>`),
     row('Scope', (t) => `<td class="${s.sweeps[t] ? 'sc-vince' : ''}">${s.sweeps[t]}${s.sweeps[t] ? ` <span class="sc-punto">+${s.sweeps[t]}</span>` : ''}</td>`),
     `<tr class="sc-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
     // alla fine della partita il totale sta già nelle righe della classifica (sulla TV nella fascia della fine, sopra la
