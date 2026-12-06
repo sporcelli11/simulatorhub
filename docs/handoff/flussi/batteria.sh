@@ -22,7 +22,7 @@ corri hub-sostituto 400 node tools/e2e/hub-sostituto.mjs
 corri gesti-giochi-a 1200 node tools/e2e/hub-gesti-giochi.mjs briscola tressette rubamazzo scopa
 corri gesti-giochi-b 900 node tools/e2e/hub-gesti-giochi.mjs scopone sette-e-mezzo cucu mercante-in-rete
 corri design 600 node tools/e2e/design-check.mjs inizio come regole
-corri leghe-412 600 node tools/e2e/hub-leghe.mjs
-LARGO=360 corri leghe-360 600 node tools/e2e/hub-leghe.mjs
+corri leghe-412 1500 node tools/e2e/hub-leghe.mjs
+LARGO=360 corri leghe-360 1500 node tools/e2e/hub-leghe.mjs
 cd "${CARTELLA:-/home/user/wt-unione3}" && git checkout -- tools/e2e/out && git clean -fdq tools/e2e/out
 echo FINE >> $L/esiti.log

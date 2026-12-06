@@ -323,8 +323,10 @@ try {
     catch { await foto(anna, `${nome}-salotto-non-conta`); throw new Error(`${nome}: al tavolo la partita non conta (${(await anna.locator('.riga-lega').innerText()).replace(/\s+/g, ' ')})`); }
     await foto(anna, `${nome}-salotto`);
     await anna.getByRole('button', { name: 'Via!' }).click();
-    for (let i = 0; i < 400 && !(await fine(anna) && await fine(bruno)); i++){
+    for (let i = 0; i < 1500 && !(await fine(anna) && await fine(bruno)); i++){
       for (const p of [anna, bruno]){
+        const avanti = p.locator('[data-act="avanti"]');   // fra le smazzate (Briscola al meglio di 3)
+        if (await avanti.count()){ try { await avanti.first().click({ timeout: 800 }); } catch { /* già date */ } continue; }
         const c = p.locator('[data-play]:not([disabled])');
         if (await c.count()){ try { await c.first().click({ timeout: 800 }); } catch { /* il turno è passato */ } }
       }
