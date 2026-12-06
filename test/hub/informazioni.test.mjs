@@ -311,8 +311,9 @@ test('misure: i controlli delle informazioni come entità e i posti da convertir
     /^nome che non comincia dal testo visibile: «Telefoni» → «Ognuno dal suo telefono: cambia modo»/m, /^chip che non si tocca: «Briscola»/m,
     /^etichetta che si tocca: «Finita»/m, /^pallino senza parola \(i\.tondo-segno\)/m, /^«mezzanotte» in un testo/m]) assert.match(tutti, re);
   assert.ok(!/persone «2-4»/.test(tutti), 'persone e orologio possono stare con il numero');
-  assert.ok(!/gettone «25»/.test(tutti), 'i conti della partita (.conta) sono nella lista da convertire: si contano, non si segnalano');
-  assert.ok(DA_CONVERTIRE['icona e numero nudo'].includes('span.conta'));
+  assert.match(tutti, /^icona e numero nudo: gettone «25»/m, 'una pillola dei conti con il solo numero si segnala');
+  // i conti della partita (.conta di frasi.js) hanno sempre la parola: una pillola con il numero nudo si segnala
+  assert.ok(!DA_CONVERTIRE['icona e numero nudo'].includes('span.conta'), 'span.conta è convertito: non torna nella lista');
   // ogni regola di problemiEntita ha la sua voce nella lista da convertire, e viceversa
   const regole = [...leggi('tools/e2e/lib/misure.mjs').matchAll(/segnala\('([^']+)'/g)].map((x) => x[1]);
   assert.deepEqual([...new Set(regole)].sort(), Object.keys(DA_CONVERTIRE).sort());

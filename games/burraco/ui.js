@@ -17,7 +17,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, scena, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, scena, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA, unAttimo, GUARDI, targhetta, valoreFine, persone, tonoDi, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
@@ -126,7 +126,7 @@ function meldLabel(m){
 function meldHTML(m, { drop = false, recent = false, deal = 0 } = {}){
   const cls = `bu-gioco ${m.burraco ? `bu-burraco bu-${m.burraco}` : ''} ${recent ? 'bu-recente' : ''} ${m.cards.length > 10 ? 'bu-lungo' : ''}`;
   const attrs = drop ? `data-drop="${inGioco(m.id)}"` : '';
-  return `<div class="${cls}" ${attrs} aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('burraco')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
+  return `<div class="${cls}" ${attrs} role="group" aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('burraco')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
 }
 
 /** Che cosa è appena successo, in una frase. */
@@ -166,8 +166,9 @@ function summaryHTML(st, { title = true } = {}){
   // in vista i punti della mano di ognuno; il conto voce per voce nei dettagli (aperti sulla TV)
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita c'è già la fine (livello 4)
   const chiude = title && s.reason === 'chiusura' && s.closer != null ? scena({ livello: 3, titolo: 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `bu-${s.deal}-chiusura` }) : '';
-  const chi = title ? `${chiude}<ul class="bu-smazzata">${cols.map((t) => `<li><span class="chi-nome">${esc(teamName(st, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`)}</li>`).join('')}</ul>` : '';
-  return `<div class="bu-riepilogo">${title ? `<h3 class="bu-titolo">Mano ${s.deal}</h3>` : ''}${chi}
+  const chi = title ? `${chiude}<ul class="bu-smazzata">${cols.map((t) => `<li aria-label="${esc(teamName(st, t))}: ${signed(s.teams[t].total)} punti nella mano"><span class="chi-nome" aria-hidden="true">${persone(st, seatsOf(v, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`, { nascosta: true, tono: tonoDi(s.teams[t].total) })}</li>`).join('')}</ul>` : '';
+  // la mano è un contatore (14 §2), come nella barra: il giro e «mano 3»
+  return `<div class="bu-riepilogo">${title ? `<h3 class="bu-titolo">${conta('giro', s.deal, `Fine della mano ${s.deal}`, { parola: 'mano', prima: true })}</h3>` : ''}${chi}
     ${dettagli(title ? 'Punti' : 'Ultima mano', `<p class="bu-nota">${why}</p><table class="bu-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${pari}`)}</div>`;
 }
 
@@ -189,7 +190,7 @@ function sideHTML(st, team, { where, drops = false }){
   const pzTesto = pz ? 'pozzetto preso' : 'pozzetto da prendere';
   // il pozzetto preso si annuncia una volta per mano (13 §5, livello 2), sulla parte di chi l'ha preso
   const pozzScena = pz ? scena({ livello: 2, titolo: 'Pozzetto', sotto: v.last?.pozzetto && v.teams[v.last.seat] === team && v.last.seat !== me ? nameOf(st, v.last.seat) : '', chiave: `bu-${v.deal}-pozzetto-${team}` }) : '';
-  const pozz = `${pozzScena}<span class="bu-stato bu-stato-pozzetto ${pz ? 'bu-fatto' : ''}" role="img" aria-label="${pzTesto}">${icona('mazzo')}<span class="bu-stato-testo">${pzTesto}</span></span><span class="bu-stato bu-stato-burraco ${fatto ? 'bu-fatto' : ''}">${fatto ? 'burraco fatto' : 'burraco da fare'}</span>`;
+  const pozz = `${pozzScena}<span class="bu-stato bu-stato-pozzetto ${pz ? 'bu-fatto' : ''}" role="img" aria-label="${pzTesto}">${icona('pozzetto')}<span class="bu-stato-testo">${pzTesto}</span></span><span class="bu-stato bu-stato-burraco ${fatto ? 'bu-fatto' : ''}">${fatto ? 'burraco fatto' : 'burraco da fare'}</span>`;
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
   const nuovo = drops ? `<button type="button" class="bu-nuovo" data-drop="${NUOVO}" aria-label="Gioco nuovo: porta qui le carte alzate">${icona('piu')}</button>` : '';
   const list = melds.length || nuovo
@@ -208,13 +209,15 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   if (v.summary && v.phase !== 'play') return `<div class="bu-centro bu-fine">${summaryHTML(st)}</div>`;
   const pile = v.pile.map((c, i) => cardHTML(c, { extra: i === v.pile.length - 1 ? 'bu-cima' : '' })).join('');
   const cima = v.pile.length ? `, in cima ${label(v.pile[v.pile.length - 1])}` : '';
-  const tallone = `${v.stockCount ? backHTML(FR52) : ''}<span>${v.lastTurn ? 'Ultimo giro' : `Tallone ${v.stockCount}`}</span>`;
+  // il tallone: il dorso, il nome e il conto a pillola (come il mazzo di Scopa e Briscola); finito, la targhetta
+  // «Ultimo giro». Dentro il pulsante la pillola è solo per l'occhio: il nome intero è quello del pulsante
+  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span>Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}`;
   // --n: quante carte ha il monte (sul telefono si stringono per stare in una fila con tallone e pozzetti, style.css)
-  const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span><span class="bu-vuoto">vuoto</span>'}</span><span class="bu-scarti-n">Scarti ${v.pile.length}</span>`;
+  const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span><span class="bu-vuoto">vuoto</span>'}</span><span class="bu-scarti-n">${v.pile.length} scarti</span>`;
   const cls = `bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}`;
   return `<div class="bu-centro">
-    ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Pesca dal tallone: ${count(v.stockCount, 'carta', 'carte')}">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
-    <div class="bu-mucchio bu-pozzetti">${backHTML(FR52).repeat(v.pozzettiLeft)}<span>${v.pozzettiLeft === 1 ? 'Pozzetto' : `Pozzetti ${v.pozzettiLeft}`}</span></div>
+    ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Tallone, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
+    <div class="bu-mucchio bu-pozzetti">${backHTML(FR52).repeat(v.pozzettiLeft)}<span>${v.pozzettiLeft === 1 ? '1 pozzetto' : `${v.pozzettiLeft} pozzetti`}</span></div>
     ${raccogli ? `<button type="button" class="${cls}" data-trascina="${POZZO}" data-act="raccogli" aria-label="Prendi gli scarti: ${count(v.pile.length, 'carta', 'carte')}${cima}">${scarti}</button>`
     : `<div class="${cls}"${scarta ? ` data-drop="${POZZO}"` : ''}>${scarti}</div>`}
     ${lastText(st) ? `<p class="bu-ultima">${lastText(st)}</p>` : ''}
@@ -265,15 +268,15 @@ export default {
 
   hand(st, sel){
     const v = st.view, me = st.me?.seat;
-    if (me == null) return `${momento('Guardi la partita', { alto: true })}${azioni()}`;
+    if (me == null) return `${momento(GUARDI, { alto: true })}${azioni()}`;
     const s = norm(sel), hand = v.hand || [];
     const legal = st.legal || [];
     if (v.phase === 'smazzata'){
       const r = v.summary?.teams[v.teams[me]];
       const can = legal.some((a) => a.type === 'avanti');
-      const fa = r ? `${v.seats === 4 ? 'Fate' : 'Fai'} ${signed(r.total)} punti` : 'Mano finita';
+      const fa = r ? conta('punti', signed(r.total), `${v.seats === 4 ? 'Fate' : 'Fai'} ${signed(r.total)} punti in questa mano`, { tono: tonoDi(r.total), classe: 'conta-momento' }) : 'Mano finita';
       return `${momento(`${fa}${can ? '' : `<small>${daLeCarte(st)}</small>`}`, { turno: can, alto: true })}
-        ${azioni([can ? `<button class="btn" type="button" data-act="avanti">${icona('carte')}Dai le carte</button>` : ''])}`;
+        ${azioni([can ? `<button class="btn" type="button" data-act="avanti">${icona('mazziere')}Dai le carte</button>` : ''])}`;
     }
     const partner = v.seats === 4 ? (me + 2) % 4 : (me + 1) % v.seats;
     const myTurn = v.phase === 'play' && v.turn === me;
@@ -284,9 +287,9 @@ export default {
     const pesca = myTurn && legal.some((a) => a.type === 'pesca' || a.type === 'raccogli');
     let hint, go = false;
     if (v.covered[me]){
-      hint = `Pozzetto preso<small>Lo vedi dopo ${esc(nameOf(st, partner))}</small>`;   // dopo il suo scarto
+      hint = `<span class="chi-fa">${icona('pozzetto')}<span class="chi-fa-testo">Pozzetto preso</span></span><small>${chiFa(chiDi(st, partner), { testo: `Lo vedi dopo ${esc(nameOf(st, partner))}` })}</small>`;   // dopo il suo scarto
     } else if (!myTurn){
-      hint = v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
+      hint = v.turn != null ? tocca(st, v.turn) : unAttimo();
     } else if (!v.drawn){
       go = true;
       hint = tuoTurno();   // il tallone o gli scarti sulla mano, o toccati
@@ -314,9 +317,9 @@ export default {
       })).join('')}</div>`).join(''))(rowsOf(hand, s.o));
     // con due carte alzate o più, al posto del conto delle carte: abbassale tutte (una croce e il numero, senza parole)
     const tools = `<div class="mano-strumenti bu-ordina" role="group" aria-label="Ordina le carte">
-      <button type="button" class="bu-pillola ${s.o === 'seme' ? 'attiva' : ''}" data-play="o:seme" aria-pressed="${s.o === 'seme'}" aria-label="Ordina per seme">Seme</button>
-      <button type="button" class="bu-pillola ${s.o === 'valore' ? 'attiva' : ''}" data-play="o:valore" aria-pressed="${s.o === 'valore'}" aria-label="Ordina per valore">Valore</button>
-      ${cards.length >= 2 ? `<button type="button" class="bu-pillola bu-via" data-play="via" aria-label="Abbassa le ${cards.length} carte alzate">${icona('chiudi')}${cards.length}</button>` : conta('carte', v.handCounts[me], `${count(v.handCounts[me], 'carta', 'carte')} in mano`, { piccola: true })}</div>`;
+      <button type="button" class="bu-pillola ${s.o === 'seme' ? 'attiva' : ''}" data-play="o:seme" aria-pressed="${s.o === 'seme'}">Seme</button>
+      <button type="button" class="bu-pillola ${s.o === 'valore' ? 'attiva' : ''}" data-play="o:valore" aria-pressed="${s.o === 'valore'}">Valore</button>
+      ${cards.length >= 2 ? `<button type="button" class="bu-pillola bu-via" data-play="via" aria-label="Abbassa le ${cards.length} carte alzate">${icona('chiudi')}Abbassa ${cards.length}</button>` : conta('carte', v.handCounts[me], `${count(v.handCounts[me], 'carta', 'carte')} in mano`, { piccola: true })}</div>`;
     return `${momento(hint, { turno: go, alto: true })}${tools}
       <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''}"${pesca ? ` data-drop="${MANO}"` : ''}>${rows}</div>`;
   },
@@ -371,8 +374,8 @@ export default {
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const plural = v.seats === 4;
     const title = r.draw ? 'Pari' : mine == null ? `Vince ${esc(groups[0].name)}` : r.winners.includes(mine) ? (plural ? 'Avete vinto' : 'Hai vinto') : (plural ? 'Avete perso' : 'Hai perso');
-    // i punti con la stella (09 §2.3); l'ultima mano voce per voce nei dettagli (aperti sulla TV)
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span>${esc(g.name)}</span><b>${icona('punti')}${g.p}</b></li>`).join('')}</ol>
+    // i punti con la stella e la parola (14 §1), le persone con la pedina; l'ultima mano voce per voce nei dettagli
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${persone(st, seatsOf(v, g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${summaryHTML(st, { title: false })}`;
   },
 };

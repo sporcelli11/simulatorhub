@@ -109,3 +109,7 @@
 .tv-tavolo .ts.n2 .ts-giocate { width: calc(var(--cw) * 2.3); height: calc(var(--cw) * 1.9); }
 .tv-tavolo .ts.n2 .ts-giocata.p-alto { transform: translate(-56%, -5%) rotate(3deg); }
 .tv-tavolo .ts.n2 .ts-giocata.p-basso { transform: translate(56%, 5%) rotate(-2deg); }
+
+/* sulla TV (radice 30 px a 1920) i testi informativi restano ≥ 28 px: la riga della partita sotto i punteggi */
+.tv .ts-punteggio .ts-meta { font-size: max(1em, .9375rem); }
+.ts-parte .conta { height: 2rem; }

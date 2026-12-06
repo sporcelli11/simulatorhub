@@ -62,6 +62,13 @@ const DISEGNI = {
   busso: '<rect x="3.5" y="6.5" width="10" height="11" rx="3"/><path d="M3.5 10.5h10M3.5 14h10"/><path d="M17 9a5 5 0 0 1 0 6M20 6.5a8.5 8.5 0 0 1 0 11"/>',
   striscio: '<rect x="11" y="5" width="9" height="13" rx="2"/><path d="M3 9h5M2 12h6M3 15h5"/>',
   volo: '<rect x="3" y="10" width="9" height="11" rx="2"/><path d="M14 10 20 4M15 4h5v5"/>',
+  // ---- la partita come entità (05/12/2026, games/*/ui.js e frasi.js): sempre accanto a una parola o a un nome ----
+  // chi dà le carte: il mazzo in basso e due carte che vanno ai lati
+  mazziere: '<rect x="8.5" y="11.5" width="7" height="9.5" rx="1.5"/><rect x="1.8" y="3.5" width="6" height="8.5" rx="1.3" transform="rotate(-18 4.8 7.75)"/><rect x="16.2" y="3.5" width="6" height="8.5" rx="1.3" transform="rotate(18 19.2 7.75)"/>',
+  // chi è al tavolo senza posto: guarda la partita
+  occhio: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  // il pozzetto del Burraco: il pacchetto di carte messo da parte, legato (prima era il mazzo, che è il tallone)
+  pozzetto: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M12 5.5v13M3.5 12h17"/>',
 };
 
 export const ICON = Object.freeze(Object.fromEntries(Object.entries(DISEGNI).map(([k, d]) => [k, ico(d, k)])));
@@ -112,6 +119,9 @@ export const SIGNIFICATI = Object.freeze({
   busso: 'Tressette: segnale «busso»',
   striscio: 'Tressette: segnale «striscio»',
   volo: 'Tressette: segnale «volo»',
+  mazziere: 'chi dà le carte (il mazziere)',
+  occhio: 'guardare la partita senza un posto',
+  pozzetto: 'il pozzetto del Burraco',
 });
 
 /** Icona + solo numero (senza parola): solo le due convenzioni delle scatole dei giochi, «2-4» e «15'». Elenco chiuso:

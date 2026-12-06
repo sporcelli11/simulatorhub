@@ -2,20 +2,21 @@
 // Pelle «Sul tavolo» (09): il numero uscito su un disco d'oro, i premi a pillola; sul telefono il tabellone e i più
 // vicini restano sulla TV, i numeri nel sacchetto vanno nella barra (conti).
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, conta, tuoTurno, scena } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, conta, tuoTurno, scena, targhetta, persone, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 /** L’articolo davanti al numero: «il 5», «l’8», «l’11», «l’80». */
 const ilNumero = (n) => `${n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) ? 'l’' : 'il '}${n}`;
+const seatsOf = (p) => [...new Set(p.winners.map((w) => w.seat))];
 const who = (st, p) => [...new Set(p.winners.map((w) => w.seat))].map((s) => esc(nameOf(st, s))).join(', ');
 
 export default {
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
 
   /** I tuoi conti nella barra (09 §4): quanti numeri restano nel sacchetto. */
-  conti(st){ return conta('mazzo', st.view.left, `${st.view.left} numeri nel sacchetto`); },
+  conti(st){ return conta('mazzo', st.view.left, `${st.view.left} numeri nel sacchetto`, { parola: st.view.left === 1 ? 'numero' : 'numeri' }); },
 
   table(st){
     const v = st.view, drawn = new Set(v.drawn);
@@ -43,13 +44,15 @@ export default {
     const banco = st.me?.seat === v.banco;
     const cards = (v.cards || []).map((card, i) => {
       const hits = card.flat().filter((n) => n && drawn.has(n)).length;
-      return `<div class="cartella" aria-label="Cartella ${i + 1}: ${hits} numeri su 15">${card.map((row) => row.map((n) => `<span class="${n ? (drawn.has(n) ? 'num segnato' : 'num') : 'libera'} ${n && v.last === n ? 'ora' : ''}">${n || ''}</span>`).join('')).join('')}</div>`;
+      return `<div class="cartella" role="group" aria-label="Cartella ${i + 1}: ${hits} numeri su 15">${card.map((row) => row.map((n) => `<span class="${n ? (drawn.has(n) ? 'num segnato' : 'num') : 'libera'} ${n && v.last === n ? 'ora' : ''}">${n || ''}</span>`).join('')).join('')}</div>`;
     }).join('');
     const mine = v.prizes.filter((p) => p.winners.some((w) => w.seat === st.me?.seat)).map((p) => PRIZE_NAMES[p.prize]);
     const draw = banco && st.legal.length ? `<button class="btn" type="button" data-act="estrai" aria-label="Estrai un numero">${icona('gioca')}Estrai</button>` : '';
     // i numeri si segnano da soli (lo dicono le regole): il momento dice solo il numero uscito, o chi estrae
-    const hint = v.last == null ? (draw ? tuoTurno() : `Estrae ${esc(nameOf(st, v.banco))}`) : `È uscito ${ilNumero(v.last)}`;
-    return `${momento(`${hint}${mine.length ? ` <small>Hai fatto ${mine.join(', ')}</small>` : ''}`, { turno: !!draw })}<div class="mano-scorre cartelle">${cards}</div>${azioni([draw])}`;
+    const hint = v.last == null ? (draw ? tuoTurno() : chiFa(chiDi(st, v.banco), { testo: `Estrae ${esc(nameOf(st, v.banco))}` })) : `È uscito ${ilNumero(v.last)}`;
+    // i premi che hai fatto: targhette con la spunta (una parola ciascuna)
+    const fatti = mine.map((x) => targhetta(x, { ico: 'spunta', tono: 'ok' })).join('');
+    return `${momento(`${hint}${mine.length ? ` <small>Hai fatto ${fatti}</small>` : ''}`, { turno: !!draw })}<div class="mano-scorre cartelle">${cards}</div>${azioni([draw])}`;
   },
 
   tap(){ return { sel: null }; },
@@ -59,6 +62,6 @@ export default {
     const prizes = st.status.result.prizes;
     const t = prizes.find((p) => p.prize === 'tombola');
     // il premio e il numero che l'ha fatto (a pillola), poi chi l'ha fatto
-    return `<h2 class="fine-titolo">${t ? `Tombola di ${who(st, t)}` : 'Sacchetto finito'}</h2><ol class="fine-punti">${prizes.map((p) => `<li${rigaFine({ vince: p.prize === 'tombola', mio: st.me?.seat != null && p.winners.some((w) => w.seat === st.me.seat) })} aria-label="${PRIZE_NAMES[p.prize]} con ${ilNumero(p.number)}: ${who(st, p)}"><span>${PRIZE_NAMES[p.prize]} <span class="tb-con">${p.number}</span></span><b>${who(st, p)}</b></li>`).join('')}</ol>`;
+    return `<h2 class="fine-titolo">${t ? `Tombola di ${who(st, t)}` : 'Sacchetto finito'}</h2><ol class="fine-punti">${prizes.map((p) => `<li${rigaFine({ vince: p.prize === 'tombola', mio: st.me?.seat != null && p.winners.some((w) => w.seat === st.me.seat) })} aria-label="${PRIZE_NAMES[p.prize]} con ${ilNumero(p.number)}: ${who(st, p)}"><span>${PRIZE_NAMES[p.prize]} <span class="tb-con">${p.number}</span></span><span class="fine-chi">${persone(st, seatsOf(p))}</span></li>`).join('')}</ol>`;
   },
 };

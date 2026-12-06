@@ -23,7 +23,7 @@
 // data-act: tallone · pozzo · apri · avanti · togli|<i>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno, scena } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, persone } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO, NUOVO, suGioco, sulJolly, variante, leggiChiave, inScelta, facceGruppo } from '../../apps/hub/src/arrivi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
@@ -64,7 +64,7 @@ function meldHTML(m, { drop = false, small = false } = {}){
   const cards = m.cards.map((c) => (isJolly(c.id)
     ? `<span class="s4-jolly"${drop ? ` data-drop="${sulJolly(m.id)}"` : ''}>${cardHTML(c.id)}<span class="s4-vale">${shortName(c.as)}</span></span>`
     : cardHTML(c.id))).join('');
-  return `<div class="s4-gioco${small ? ' s4-piccolo' : ''}"${drop ? ` data-drop="${suGioco(m.id)}"` : ''} aria-label="${meldLabel(m)}">${cards}</div>`;
+  return `<div class="s4-gioco${small ? ' s4-piccolo' : ''}"${drop ? ` data-drop="${suGioco(m.id)}"` : ''} role="group" aria-label="${meldLabel(m)}">${cards}</div>`;
 }
 const meldLabel = (m) => `${m.kind === 'scala' ? 'scala' : 'combinazione'}: ${m.cards.map((c) => shortName(c.as)).join(' ')}`;
 
@@ -105,7 +105,7 @@ function summaryHTML(st){
       <td class="s4-resto">${rest}</td><td class="s4-num">${closed ? '0' : `+${s.points[p]}`}</td>${single ? '' : `<td class="s4-num"><b>${s.scores[p]}</b>${s.out.includes(p) ? '<small>fuori</small>' : ''}</td>`}</tr>`;
   }).join('');
   // in vista chi ha chiuso e i punti di ognuno; la tabella con le carte rimaste nei dettagli (aperti sulla TV)
-  const chi = s.hands.map((h, p) => (h ? `<li class="${s.closer === p ? 's4-chiude' : ''}"><span class="chi-nome">${esc(nameOf(st, p))}</span>${s.closer === p ? '<span class="s4-segno">Chiude</span>' : conta('punti', `+${s.points[p]}`, `${points(s.points[p])} in questa mano`)}</li>` : '')).join('');
+  const chi = s.hands.map((h, p) => (h ? `<li class="${s.closer === p ? 's4-chiude' : ''}"><span class="chi-nome">${persone(st, [p])}</span>${s.closer === p ? targhetta('Chiude', { ico: 'spunta', tono: 'ok' }) : conta('punti', `+${s.points[p]}`, `${points(s.points[p])} in questa mano`)}</li>` : '')).join('');
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita c'è già la fine (livello 4)
   const chiude = v.phase === 'riepilogo' && s.closer != null ? scena({ livello: 3, titolo: s.inMano ? 'In mano!' : 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `s4-${s.hand}-chiusura` }) : '';
   return `<div class="s4-riepilogo">${chiude}<h3>Mano ${s.hand}</h3><ul class="s4-smazzata">${chi}</ul>
@@ -165,13 +165,14 @@ function players(st){
   const v = st.view, me = st.me?.seat;
   return Array.from({ length: v.seats }, (_, p) => p).filter((p) => p !== me).map((p) => {
     const out = v.out[p];
-    const status = out ? 'Fuori' : v.opened[p] ? 'Aperto' : '';
+    // lo stato in una targhetta (parola e tono fisso): fuori dalla partita, ha aperto; il mazziere con la sua icona
+    const status = out ? targhetta('Fuori') : v.opened[p] ? targhetta('Aperto', { ico: 'spunta', tono: 'ok' }) : '';
     const score = v.limit === UNA_MANO || !v.scores[p] ? '' : conta('punti', v.scores[p], points(v.scores[p]), { piccola: true, classe: 's4-punti' });   // R12: solo se più di 0
     return `<div class="s4-posto${v.turn === p ? ' turno' : ''}${out ? ' s4-fuori' : ''}">
       <span class="s4-chi chi">${pedina(st, p)}<span class="s4-nome chi-nome">${esc(nameOf(st, p))}</span></span>
-      ${p === v.dealer && !out ? '<span class="s4-etichetta">Mazziere</span>' : ''}
+      ${p === v.dealer && !out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 's4-ruolo' }) : ''}
       <span class="conti-riga">${out ? '' : conta('carte', v.handCounts[p], `${cardsText(v.handCounts[p])} in mano`, { piccola: true, classe: 's4-carte' })}${score}</span>
-      ${status ? `<span class="s4-aperto${v.opened[p] && !out ? ' si' : ''}">${status}</span>` : ''}
+      ${status}
     </div>`;
   }).join('');
 }
@@ -192,7 +193,7 @@ export default {
   conti(st){
     const v = st.view, p = v.scores[st.me.seat];
     if (v.limit === UNA_MANO) return '';
-    return (p ? conta('punti', p, points(p)) : '') + conta('giro', v.hand, `Mano ${v.hand}, si esce a ${v.limit}`);
+    return (p ? conta('punti', p, points(p)) : '') + conta('giro', v.hand, `Mano ${v.hand}, si esce a ${v.limit}`, { parola: 'mano', prima: true });
   },
 
   table(st){
@@ -211,7 +212,7 @@ export default {
     }).join('');
     const pozzo = v.pozzo ? cardHTML(v.pozzo) : '<span class="s4-vuoto"></span>';
     const centre = v.summary && (v.phase === 'riepilogo' || v.phase === 'over') ? summaryHTML(st)
-      : `<div class="s4-calate" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}</div>`;
+      : `<div class="s4-calate" role="group" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}</div>`;
     const limit = v.limit === UNA_MANO ? 'Una mano sola' : `Mano ${v.hand} · si esce a ${v.limit}`;
     const density = v.melds.length > 14 ? 's4-d2' : v.melds.length > 8 ? 's4-d1' : '';
     return `<div class="s4 s4-n${n} ${density}">
@@ -221,7 +222,7 @@ export default {
         <div class="s4-lato">
           <div class="s4-mazzi">
             <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span>Tallone</span>${conta('mazzo', v.talloneCount, `${cardsText(v.talloneCount)} nel tallone`, { piccola: true })}</div>
-            <div class="s4-mazzo s4-pozzo"${mio ? ` data-drop="${POZZO}" aria-label="Pozzo: scarta"` : ''}>${pozzo}<span>Pozzo</span></div>
+            <div class="s4-mazzo s4-pozzo"${mio ? ` data-drop="${POZZO}" role="group" aria-label="Pozzo: scarta"` : ''}>${pozzo}<span>Pozzo</span></div>
           </div>
           ${tableText(st) ? `<p class="s4-ultima">${tableText(st)}</p>` : ''}
           <p class="s4-regola">${limit}</p>
@@ -232,7 +233,7 @@ export default {
 
   hand(st, sel){
     const v = st.view, seat = st.me?.seat, legal = legalOf(st);
-    if (seat == null) return `${momento('Guardi la partita', { alto: true })}${azioni()}`;
+    if (seat == null) return `${momento(GUARDI, { alto: true })}${azioni()}`;
     if (v.out[seat] && v.phase !== 'riepilogo') return `${momento('Sei fuori')}${azioni()}`;
     const can = (type) => legal.some((a) => a.type === type);
     const turn = myTurn(st);
@@ -251,8 +252,10 @@ export default {
 
     if (v.phase === 'riepilogo'){
       const s = v.summary, mine = s.points[seat];
-      hint = s.final && s.winners?.includes(seat) ? 'Hai vinto!' : s.closer === seat ? 'Hai chiuso!' : v.out[seat] ? `+${points(mine)}: sei fuori` : `Ti segni ${points(mine)}`;
-      if (can('avanti')){ go = true; btns = [`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : `${icona('carte')}Dai le carte`}</button>`]; }
+      // i punti della mano in una pillola con il segno e la parola, accanto a che cosa vogliono dire
+      const segnati = conta('punti', `+${mine}`, `Ti segni ${points(mine)}`, { classe: 'conta-momento' });
+      hint = s.final && s.winners?.includes(seat) ? 'Hai vinto!' : s.closer === seat ? 'Hai chiuso!' : v.out[seat] ? `Sei fuori${segnati}` : `Ti segni${segnati}`;
+      if (can('avanti')){ go = true; btns = [`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : `${icona('mazziere')}Dai le carte`}</button>`]; }
       else hint += `<small>${daLeCarte(st)}</small>`;
       return `${momento(hint, { turno: go, alto: true })}${azioni(btns)}`;
     }
@@ -279,7 +282,7 @@ export default {
         // preparati, che si riprendono in mano trascinandoli sulle carte o toccandoli; con 40 punti i punti si toccano (o
         // si portano sul «+», come i giochi) per aprire
         const pronta = can('apri');
-        const punti = `${icona('punti')}<b>${v.stagePoints}</b>/40`;
+        const punti = `${icona('punti')}<b>${v.stagePoints}</b>/40 <span class="s4-punti-parola">punti</span>`;
         const testa = pronta ? `<button class="s4-apri" type="button" data-trascina="${APERTURA}" data-act="apri" aria-label="Apri: cala i giochi, ${points(v.stagePoints)}">${punti}</button>`
           : `<p role="img" aria-label="Apertura: ${v.stagePoints} punti su 40${v.options?.aperturaSenzaJolly ? ', senza jolly' : ''}">${punti}</p>`;
         extra = `<div class="s4-apertura${pronta ? ' s4-pronta' : ''}">${testa}${stage.map((m, i) => `<div class="s4-preparato">${togli(st, i)
@@ -392,8 +395,10 @@ export default {
     const title = r.draw ? `Pari: ${names(st, r.winners)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`;
     const n = (p) => (r.single ? r.points[p] : r.scores[p]);
     const val = (p) => (r.single ? `${points(r.points[p])} in mano` : points(r.scores[p]));
-    // i punti con la stella (09 §2.3); per chi legge con la voce, la riga dice «12 punti»
-    return `<h2 class="fine-titolo">${title}</h2><p class="s4-fine-nota">${r.single ? 'Vince chi chiude' : `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`} · meno punti è meglio`}</p>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${esc(nameOf(st, p))}: ${val(p)}"><span>${esc(nameOf(st, p))}</span><b>${icona('punti')}${n(p)}</b></li>`).join('')}</ol>`;
+    // i punti con la stella e la parola (09 §2.3, 14 §1); per chi legge con la voce, la riga dice «Anna: 12 punti»; le mani
+    // giocate a pillola, la regola che conta in parole
+    const nota = r.single ? 'Vince chi chiude' : `${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { piccola: true })} <span>Meno punti è meglio</span>`;
+    return `<h2 class="fine-titolo">${title}</h2><p class="s4-fine-nota">${nota}</p>
+      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${esc(nameOf(st, p))}: ${val(p)}"><span>${esc(nameOf(st, p))}</span>${valoreFine(n(p))}</li>`).join('')}</ol>`;
   },
 };

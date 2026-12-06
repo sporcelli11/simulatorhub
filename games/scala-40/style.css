@@ -141,3 +141,12 @@
 .s4-variante { --cw: 38px; flex: none; display: block; margin: 0; padding: 4px 12px 8px 4px; border: 0; border-radius: var(--r-2); background: var(--incasso); line-height: 0; cursor: pointer; }
 .s4-variante.acceso { outline-offset: 2px; }
 .s4-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
+
+/* informazioni come entità (14): il mazziere e gli stati sono targhette (frasi.js); «punti» accanto all'apertura; la nota
+   di fine con la pillola delle mani e la regola */
+.s4-posto .targhetta { margin: 0; }
+.s4-punti-parola { font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--testo-2); }
+.s4-apri .s4-punti-parola { color: inherit; }
+.s4-fine-nota { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em; }
+/* sulla TV (radice 30 px a 1920) le note della tabella dei punti restano ≥ 28 px */
+.tv .s4-conti th small, .tv .s4-conti td small { font-size: max(.8em, .9375rem); }

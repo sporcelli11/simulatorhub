@@ -8,6 +8,8 @@ import { createMatch, replay, RuleError, validateGame, seatsAllowed } from '../.
 import { createRng } from '../../packages/engine/src/rng.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
+/** Il testo che si vede a parole: senza i tag, il testo per il lettore di schermo e l'iniziale nella pedina. */
+const vede = (h) => String(h).replace(/<span class="pedina[^"]*" aria-hidden="true">[^<]*<\/span>/g, '').replace(/<span class="solo-voce">[\s\S]*?<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const seedOf = (k) => (k * 7919 + 13).toString(16).padStart(32, '0');
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const seatsOf = (m) => Array.from({ length: m.seats }, (_, i) => i);
@@ -509,9 +511,11 @@ test('mercante in rete: l’interfaccia disegna tutta la partita, senza carte co
 
 test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   const m = createMatch(game, { seats: 4, seed: SEED });
-  assert.match(ui.hand(stFor(m, 0)), /Quante carte vendi\? <small>Ne restano 4<\/small>/);
-  assert.match(ui.hand(stFor(m, 1)), /Sceglie Ada/);
-  assert.equal(ui.hand(stFor(m, null)), '<p class="momento" aria-live="polite"><span>Guardi la partita</span></p>', 'il momento comune (PL-B, B6)');
+  // quante ne restano: il numero con la sua parola, la frase intera per il lettore di schermo
+  assert.match(ui.hand(stFor(m, 0)), /Quante carte vendi\? <small><span class="conta piccola" role="img" aria-label="Ne restano 4 da vendere">/);
+  assert.match(vede(ui.hand(stFor(m, 0))), /Quante carte vendi\? 4 da vendere/);
+  assert.match(vede(ui.hand(stFor(m, 1))), /Sceglie Ada/);
+  assert.match(ui.hand(stFor(m, null)), /^<p class="momento" aria-live="polite"><span><span class="chi-fa"><svg[^>]*data-ico="occhio"[^]*<span class="chi-fa-testo">Guardi la partita<\/span><\/span><\/span><\/p>$/, 'il momento comune (PL-B, B6)');
   assert.deepEqual(ui.act(stFor(m, 0), 'lotto:1'), { type: 'lotto', n: 1 });
   assert.equal(ui.act(stFor(m, 1), 'lotto:1'), null);
   assert.equal(ui.act(stFor(m, 0), 'estrai'), null);
@@ -522,16 +526,20 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   assert.match(ui.hand(stFor(m, 0)), /data-act="ritira"/);
   assert.match(ui.table(stFor(m, null)), /Nessuna offerta/);
   m.act(1, { type: 'offri', amount: 5 });
-  assert.match(ui.hand(stFor(m, 1)), /Sei in testa con 5 gettoni/);
+  // chi è in testa: le parole e la pedina; i gettoni si vedono sopra, accanto alla carta, e qui li legge la voce
+  const voce = (h) => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(voce(ui.hand(stFor(m, 1))), /In testa con 5 gettoni/);
+  assert.doesNotMatch(vede(ui.hand(stFor(m, 1)).split('<div')[0]), /5 gettoni/, 'nel momento il numero non si ripete');
   assert.ok(!ui.hand(stFor(m, 1)).includes('data-act="offri'));
-  assert.match(ui.hand(stFor(m, 2)), /Pino offre 5 gettoni/);
-  assert.match(ui.hand(stFor(m, 0)), /data-act="aggiudica">Aggiudica a Pino per 5</);
-  assert.match(ui.table(stFor(m, null)), /5 gettoni<\/b><span>offerta più alta: Pino/);
+  assert.match(voce(ui.hand(stFor(m, 2))), /Pino offre 5 gettoni/);
+  assert.match(ui.hand(stFor(m, 0)), /data-act="aggiudica">Aggiudica a Pino per <span class="mr-gett">/);
+  assert.match(vede(ui.hand(stFor(m, 0))), /Aggiudica a Pino per 5 gettoni/);
+  assert.match(vede(ui.table(stFor(m, null))), /5 gettoni offerta più alta: Pino/);
   assert.equal(ui.act(stFor(m, 2), 'offri:6').amount, 6);
   assert.equal(ui.act(stFor(m, 2), 'offri:5'), null);
   assert.equal(ui.act(stFor(m, 2), 'aggiudica'), null);
   m.act(0, { type: 'aggiudica' });
-  assert.match(ui.table(stFor(m, null)), /Pino compra per 5 gettoni/);
+  assert.match(vede(ui.table(stFor(m, null))), /Pino compra per 5 gettoni/);
   skipAuction(m);
   // estrazione e vendita: tocco su una propria carta
   const mine = m.state().hands[2][0];
@@ -546,7 +554,7 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   assert.equal(ui.act(stFor(m, 2), `vendi:${mine}:4`), null);
   m.act(2, { type: 'vendi', card: mine, price: 5 });
   assert.ok(ui.hand(stFor(m, 2), mine).includes(`data-act="togli:${mine}"`));
-  assert.match(ui.hand(stFor(m, 3)), new RegExp(`data-act="compra:${mine}" aria-label="Compra [^"]+ da &lt;b&gt;Lella per 5 gettoni"`));
+  assert.match(ui.hand(stFor(m, 3)), new RegExp(`data-act="compra:${mine}" aria-label="5 gettoni: compra [^"]+ da &lt;b&gt;Lella"`));
   assert.match(ui.table(stFor(m, null)), /In vendita tra giocatori: .* di &lt;b&gt;Lella a 5/);
   m.act(3, { type: 'compra', card: mine });
   assert.match(ui.table(stFor(m, null)), /Tonino compra .* da &lt;b&gt;Lella per 5 gettoni/);

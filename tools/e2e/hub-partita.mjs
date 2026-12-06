@@ -229,7 +229,8 @@ function sovrapposti(){
   const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.trim();
-    if (!t || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('.carta, svg, .mr-fig')) continue;
+    // .solo-voce: il testo per il lettore di schermo, ritagliato a 1 px (il suo rettangolo di testo resta lungo)
+    if (!t || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('.carta, svg, .mr-fig, .solo-voce')) continue;
     const range = document.createRange(); range.selectNodeContents(n);
     for (const r of range.getClientRects()){ const c = clip(n.parentElement, r); if (c.w > 1 && c.h > 1) boxes.push({ el: n.parentElement, t: t.slice(0, 30), ...c }); }
   }
@@ -614,7 +615,8 @@ async function provaTVScollegata(){
     await tv.ctx.close();
     check('S21', 'la TV si chiude: la striscia compare al capotavola', await aspetta(anna, true));
     const s = await striscia(anna);
-    check('S21', '«La TV si è scollegata · Ricollega» con data-act="cast"', s && /La TV si è scollegata\s*Ricollega/.test(s.testo) && s.cast, JSON.stringify(s));
+    // l'icona della TV, lo stato in due parole («TV scollegata», 14 §1) e l'azione
+    check('S21', '«TV scollegata · Ricollega» con data-act="cast"', s && /TV scollegata\s*Ricollega/.test(s.testo) && s.cast, JSON.stringify(s));
     const pos = await anna.evaluate(() => { const a = document.querySelector('.tel-striscia').getBoundingClientRect(), m = document.querySelector('.momento').getBoundingClientRect(); return { sopra: a.bottom <= m.top + 1, dentro: !!document.querySelector('.tel-mano .tel-striscia') }; });
     check('S21', 'nel cassetto, sopra il momento', pos.sopra && pos.dentro, JSON.stringify(pos));
     await shot(anna, 'tv-scollegata');
@@ -708,10 +710,11 @@ async function provaRisultato(){
     await p.waitForSelector('.tel-fine.corta', { timeout: 5000 }).catch(() => {});
     const tel = await p.evaluate(() => {
       const f = document.querySelector('.tel-fine');
-      return { corta: !!f?.classList.contains('corta'), riga: f?.querySelector('.fine-titolo')?.textContent.trim(), lista: !!f?.querySelector('.fine-punti, table'),
+      return { corta: !!f?.classList.contains('corta'), riga: f?.querySelector('.fine-titolo')?.textContent.trim(), segna: f?.querySelector('.fine-segna')?.textContent.replace(/\s+/g, ' ').trim(), lista: !!f?.querySelector('.fine-punti, table'),
         azioni: [...document.querySelectorAll('.tel-fine-piede .btn')].map((b) => b.textContent.trim()) };
     });
-    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && /^(Hai|Avete) (vinto|perso) \d+ a \d+$|^Patta/.test(tel.riga || ''), JSON.stringify(tel));
+    // il nastro dice com'è andata; sotto, i tuoi punti e i loro con l'icona e la parola («61 a 59 punti»)
+    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && (/^Patta/.test(tel.riga || '') || (/^(Hai|Avete) (vinto|perso)$/.test(tel.riga || '') && /^\d+ a \d+ punti$/.test(tel.segna || ''))), JSON.stringify(tel));
     check('S28', 'telefono in modo TV: niente classifica, le due azioni', !tel.lista && tel.azioni.length === 2, JSON.stringify(tel));
     const vista = await tv.evaluate(() => ({ righe: document.querySelectorAll('.tv-fine .fine-punti li').length, vince: document.querySelectorAll('.tv-fine .fine-punti li.vince').length }));
     check('S28', 'TV: la classifica completa, con la riga di chi vince (M10)', vista.righe === 2 && vista.vince <= 1, JSON.stringify(vista));
@@ -728,7 +731,8 @@ async function provaRisultato(){
 // Si contano le parole (con almeno una lettera) dei testi che si vedono nella pagina del telefono senza aprire fogli:
 // anche quelli da scorrere, non quelli nascosti (display, visibility, opacity 0, dettagli chiusi: si conta il solo titolo).
 // Non contano i nomi dei giocatori e le loro iniziali sulle pedine, il codice del tavolo, i numeri (hanno la loro icona)
-// e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
+// con la loro parola («12 carte», «mano 3»: la parola del numero è parte del dato, 14 §1), il testo per il lettore di
+// schermo (.solo-voce) e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
 const TETTO = { partita: 12, fine: 20 };
 function testiVisibili(){
   const chiuso = (el) => { const d = el.closest('details:not([open])'); return !!d && !el.closest('summary'); };
@@ -738,7 +742,7 @@ function testiVisibili(){
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     const el = n.parentElement;
-    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina') || !vis(el)) continue;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-punti-parola') || !vis(el)) continue;
     out.push(t);
   }
   return out.join(' ');

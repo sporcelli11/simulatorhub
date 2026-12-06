@@ -3,7 +3,7 @@
 // Gesti (10 §4): la carta si trascina sul tavolo (data-drop="tavolo", la radice del tavolo) o si lancia verso l'alto;
 // un tocco la gioca (tap, come prima).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, tuoTurno, perche, rigaFine, conta, pedina } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, squadra, valoreFine, parolaDi } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, unica } from '../../apps/hub/src/arrivi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -14,7 +14,7 @@ export default {
   /** Il momento della TV (tv.js): chi prende la mano, poi di chi è il turno. */
   moment(st){
     const v = st.view;
-    if (v.showWinner != null) return `Prende ${esc(nameOf(st, v.showWinner))}`;
+    if (v.showWinner != null) return prende(st, v.showWinner);
     return v.turn != null ? tocca(st, v.turn) : '';
   },
 
@@ -29,7 +29,7 @@ export default {
   /** I tuoi conti nella barra (09 §4): le carte prese da te o dalla tua coppia, quando ce ne sono (R12). */
   conti(st){
     const v = st.view, n = v.wonCounts[v.teams[st.me.seat]];
-    return n ? conta('prese', n, `${n} carte prese${v.seats === 4 ? ' dalla coppia' : ''}`) : '';
+    return n ? conta('prese', n, `${n} carte prese${v.seats === 4 ? ' dalla coppia' : ''}`, { parola: parolaDi('carte', n) }) : '';
   },
 
   /** Il tavolo: gli altri come pedine con il nome, i dorsi e le carte prese (icona + numero); al centro il mazzo con la
@@ -43,11 +43,11 @@ export default {
       const turn = v.turn === seat, won = v.showWinner === seat;
       const prese = v.wonCounts[v.teams[seat]];
       // in quattro la coppia è un segno (pallino oro, quadratino azzurro), il nome della coppia sta nell'etichetta
-      const team = n === 4 ? `<span class="squadra${v.teams[seat] ? ' b' : ''}" role="img" aria-label="${v.teams[seat] === 0 ? 'Coppia gialla' : 'Coppia azzurra'}"></span>` : '';
+      const team = n === 4 ? squadra(v.teams[seat]) : '';
       return `<div class="bt-posto p-${where}${turn ? ' turno' : ''}${won ? ' prende' : ''}">
         <span class="bt-chi chi">${pedina(st, seat)}<span class="bt-nome chi-nome">${team}${esc(nameOf(st, seat))}</span></span>
         <span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
-        ${prese ? conta('prese', prese, `${prese} carte prese`, { piccola: true, classe: 'bt-prese' }) : ''}
+        ${prese ? conta('prese', prese, `${prese} carte prese`, { piccola: true, classe: 'bt-prese', parola: parolaDi('carte', prese) }) : ''}
       </div>`;
     }).join('');
     const played = v.trick.map((t) => `<div class="bt-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}</div>`).join('');
@@ -64,7 +64,7 @@ export default {
     const partner = v.partnerHand ? `<div class="mano-compagno"><span class="bt-chi chi">${pedina(st, compagno)}<span class="bt-nome chi-nome">${esc(nameOf(st, compagno))}</span></span>${v.partnerHand.map((c) => cardHTML(c, { extra: 'mini-faccia' })).join('')}</div>` : '';
     const turno = st.legal.length > 0;
     const scelta = turno && sel && (v.hand || []).includes(sel) ? mosseDi(st, sel) : null;
-    const frase = !turno ? (v.showWinner != null ? `Prende ${esc(nameOf(st, v.showWinner))}` : v.turn != null ? tocca(st, v.turn) : 'Un attimo…')
+    const frase = !turno ? (v.showWinner != null ? prende(st, v.showWinner) : v.turn != null ? tocca(st, v.turn) : unAttimo())
       : scelta && !scelta.length ? perche(st)
       : scelta && conferma() === 'due' ? 'Tocca ancora per giocarla'
       : tuoTurno();
@@ -93,6 +93,7 @@ export default {
     groups.sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = r.draw ? 'Patta: 60 pari' : (mine == null ? `Vince ${esc(groups[0].names.join(' e '))}` : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso')));
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })}><span>${esc(g.names.join(' e '))}</span><b>${g.p}</b></li>`).join('')}</ol>`;
+    // i punti con la stella e la parola (14 §1); in quattro il segno della coppia davanti ai nomi
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.names.join(' e '))}: ${g.p} ${g.p === 1 ? 'punto' : 'punti'}"><span>${n === 4 ? squadra(g.team) : ''}${esc(g.names.join(' e '))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>`;
   },
 };

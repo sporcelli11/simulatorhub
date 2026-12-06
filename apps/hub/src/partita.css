@@ -228,3 +228,49 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: 400 1.05rem var(--font-titoli); color: var(--inchiostro-900); }
 .cartella .libera { background: var(--crema-200); } .cartella .num { background: var(--crema-50); border: 1.5px solid var(--crema-300); }
 .cartella .segnato { background: var(--oro-400); border-color: var(--oro-spessore); color: var(--inchiostro-900); }   /* inchiostro su oro: 8,6:1 */ .cartella .ora { outline: 3px solid var(--oro-spessore); }
+
+/* ---- informazioni come entità nella partita (14): pezzi di frasi.js ----
+   .chi-fa     chi fa qualcosa: pedina piccola e la frase («Tocca ad Anna», «Prende Bruno»); il nome resta scritto
+   .conta-v    nella pillola il numero e la sua parola («12 prese»); la parola più piccola, in Atkinson
+   .targhetta  uno stato di gioco: rettangolo piatto, una parola o due, tono fisso (.stato-etichetta di componenti.css)
+   .fine-valore il numero della classifica con l'icona e la parola («61 punti»)
+   Solo CSS che Chromium 94 capisce (niente nesting, :has, color-mix). */
+.chi-fa { display: inline-flex; align-items: center; gap: .4em; max-width: 100%; vertical-align: middle; }
+.chi-fa > .ico { width: 1.1em; height: 1.1em; flex: none; color: var(--oro-400); }
+.chi-fa .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .8em; box-shadow: 0 0 0 2px var(--avorio); }
+.chi-fa .pedina.avatar.turno, .chi-fa .pedina.avatar.prende { box-shadow: 0 0 0 2px var(--oro-400), 0 0 0 4px rgba(242, 179, 61, .35); }
+.chi-fa-testo { min-width: 0; }
+.chi-fa + .chi-fa, .chi-fa + .conta { margin-left: .4em; }
+.chi-riga { display: inline-flex; align-items: center; gap: .35em; margin-right: .6em; }
+.chi-riga .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .8em; box-shadow: 0 0 0 2px var(--avorio); }
+.conta-v { display: inline-flex; align-items: baseline; gap: .25em; }
+.conta-n { font: inherit; }
+.conta-parola { font: var(--peso-forte) .72em/1 var(--font-testi); color: var(--testo-2); }
+.conta.piccola .conta-parola { font-size: .8125rem; }
+.conta-piu .conta-n { color: var(--ok); }
+.conta-meno .conta-n { color: var(--errore); }
+.momento .conta-momento { margin-left: .5em; vertical-align: middle; }
+.targhetta { margin: 0 .2em; }
+.targhetta > span { min-width: 0; }
+.fine-valore { display: inline-flex; align-items: baseline; gap: .3em; }
+.fine-valore .ico { align-self: center; width: .8em; height: .8em; color: var(--oro-400); }
+.fine-parola { font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--testo-2); }
+.fine-chi { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25em 0; min-width: 0; }
+.fine-segna { display: flex; align-items: center; justify-content: center; gap: .4em; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
+.fine-segna .ico { width: 1.25em; height: 1.25em; color: var(--oro-400); }
+.fine-segna b { font: 400 var(--fs-5)/1 var(--font-numeri); font-synthesis: none; }
+.tel-striscia-stato { display: inline-flex; align-items: center; gap: .4em; }
+.tel-striscia-stato .ico { width: 1.15em; height: 1.15em; color: var(--attenzione-testo); flex: none; }
+.tel-fine-nota .pedina.avatar { flex: none; width: 1.75rem; height: 1.75rem; font-size: .875rem; box-shadow: 0 0 0 2px var(--avorio); }
+/* sulla TV (radice 30 px a 1920) le parole accanto ai numeri restano ≥ 28 px */
+.tv .conta .conta-parola, .tv .fine-valore .fine-parola { font-size: max(.72em, .9375rem); }
+.tv .chi-fa-testo { font-size: max(1em, .9375rem); }
+/* nella barra del telefono la parola va sotto il numero: la pillola resta stretta e il nome del gioco ci sta */
+.tel-conti .conta-v { flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
+.tel-conti .conta-parola { font-size: .8125rem; }
+/* dentro il nastro d'oro (il tuo turno) pillole e targhette hanno il fondo scuro pieno: i colori restano leggibili */
+.nastro .conta, .nastro .stato-etichetta { background: var(--verde-950); }
+.momento .conta.conta-piu .conta-n { color: var(--ok); }
+.momento .conta.conta-meno .conta-n { color: var(--errore); }
+/* sulla TV le iniziali nelle pedine piccole restano ≥ 28 px */
+.tv .chi-fa .pedina.avatar, .tv .chi-riga .pedina.avatar { font-size: max(.8em, .9375rem); }
