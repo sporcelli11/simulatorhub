@@ -9,8 +9,8 @@
 // QUANTE SMAZZATE (`partita`, docs/gaming-hub/ricerca/varianti-regionali.md §2.1 e §4, decisione dell'utente G13):
 // - pagat, «usually Briscola is played to the best of three or five games» (https://www.pagat.com/aceten/briscola.html);
 //   Briscola Più, «Le partite di Briscola si giocano al meglio di 3 o 5 smazzate.»; Wikipedia, «Nella zona della
-//   Romagna forlivese e ravennate il giocatore o la coppia che totalizza 3 (o 5) partite è il vincitore finale» (chi
-//   ne vince 3 = al meglio di 5) e «Tale competizione può essere costituita da una singola partita o da una serie».
+//   Romagna forlivese e ravennate il giocatore o la coppia che totalizza 3 (o 5) partite…» (chi ne vince 3 = al
+//   meglio di 5) e «Tale competizione può essere costituita da una singola partita o da una serie di partite».
 // - Valori: una smazzata · al meglio di 3 (predefinita, scelta dell'utente del 06/12) · al meglio di 5. Vince la
 //   partita chi vince per primo 1, 2 o 3 smazzate.
 // - 60 pari (in 2 e in 4) non dà la smazzata a nessuno e si gioca la successiva; con una smazzata sola resta patta,
