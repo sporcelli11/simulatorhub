@@ -44,11 +44,12 @@ schermata di accesso è fatta: c'è il contratto per farle (`08-api.md`).
 | seguiti | `65ffa25` … `5365f5e` | backup in un flusso, Durable Object in UE, password da 15, cambio dell'email (diario) |
 | unione | `94d3494` | `infra/fondamenta` unita nella linea pubblicata (conflitti e soluzioni nel diario) |
 | dopo l'unione | `69fb206`, `db60e80`, `1e54f0c`, `ec98d92`, `6e5b516` | leghe anche in staging e sviluppo; «il tavolo c'è ancora?» nella giurisdizione; CSP senza segnalazioni; intestazioni di `_headers` anche nel server di sviluppo, con `TAVOLATA_CSP=applica` per le prove nel browser |
+| quarta ondata | (unione di `claude/vibrant-cerf-nvguw5`, 791ae96) | rete2, cucu-giro e sostituto della linea pubblicata uniti nel ramo; un conflitto in `services/table/src/table.js` (diario) |
 
 ## Prove
 
 ```sh
-npm test                    # senza database: 906 (905 verdi, 1 da fare) al 06/12/2026, dopo l'unione
+npm test                    # senza database: 998 (997 verdi, 1 da fare) al 06/12/2026, dopo l'unione della quarta ondata
 npm run db:locale -- avvia  # Postgres locale sulla porta 54329
 TEST_DATABASE_URL=postgres://postgres:sviluppo@127.0.0.1:54329/postgres npm run test:db   # 46 su 46 al 06/12/2026
 npx wrangler deploy --dry-run --outdir /tmp/wr               # produzione: si costruisce senza Cloudflare
@@ -62,6 +63,15 @@ Provato: Node (tutte le prove), runtime dei Workers con `wrangler dev` e Hyperdr
 browser Chromium (CSP sulle pagine), backup e ripristino in locale. **Non provato**: Neon, Hyperdrive vero, R2, il
 flusso di GitHub, Cloudflare Email Service, Turnstile vero, Google e Apple veri, Safari e iPhone, CPU vera su
 Cloudflare. Elenco completo in `05-sicurezza.md` §10.
+
+## Da decidere prima di accendere gli account
+
+- **Posto preso da un altro telefono o giocato dal computer** (linea pubblicata: codice del posto, «Computer al posto
+  di chi manca»). Oggi `table.posti` fissa al via chi siede a ogni posto con il suo account, e a fine partita la partita
+  va nel database per quell'account anche se il posto è passato a un altro telefono (`passaPosto`) o l'ha giocato in
+  parte il computer. Le leghe tra amici lo segnano (`sostituito`); il database no. Va scelto prima degli account
+  sullo staging (per esempio: niente risultato per quel posto, oppure un segno come nelle leghe). Con gli account spenti
+  non cambia niente.
 
 ## Prossimi passi
 

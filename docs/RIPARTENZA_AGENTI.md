@@ -100,7 +100,7 @@ Gli script vanno rilanciati con lo strumento Workflow; il flusso è sempre lo st
 | `ci/varianti-a` | `e9ac824` | Opzioni Briscola `partita` (al meglio di 3 di base) e `primiPari`, Scopa `reBello`/`napola`, Scopone `primiera`, Rubamazzo `somma`/`obbligo` | Verificata; corretta la ripresa di una Briscola salvata prima delle smazzate e S28 di `hub-partita`. `npm test` 948 verdi, `hub-partita` 1414 verdi | Unita in `unione/ondata5` |
 | `ci/varianti-b` | `4d4d5b1` | Opzioni Tressette `fuori`, Scala 40 `inManoSotto40`/`rientro`, Sette e mezzo `cambio`, Cucù `ponte`/`girata`, Tombola `stessaRiga` (Burraco saltato: manca la fonte) | Verificata (120 partite identiche con le scelte di base); seconda passata sui testi e le fonti. `npm test` 954 | Unita in `unione/ondata5`. Da decidere con l'utente: «Cambia» del Sette e mezzo è un pulsante, G11 vorrebbe un gesto |
 | `unione/ondata5` | `3a56d9b` | `unione/ondata4` + le tre varianti | `npm test` 968 verdi | Batteria intera, prove nel browser delle opzioni nuove, pubblicazione |
-| `ci/piattaforma` | `ec98d92` | `infra/fondamenta` unita (merge vero) sopra `f5a14ec`, più correzioni (server di sviluppo con le intestazioni di `_headers`) | Unione committata. Al salvataggio c'erano altre modifiche non committate (perse se la sessione si è chiusa). Verifica non fatta | Riparti da `ec98d92` con la voce `piattaforma` di `ondata-5.js`: controlla `wrangler deploy --dry-run` con e senza `--env staging`, tutte le prove, i documenti `docs/piattaforma/README.md` e `09-passi-dell-utente.md` |
+| `ci/piattaforma` | (vedi `git log ci/piattaforma`) | `infra/fondamenta` unita sopra `f5a14ec`, più correzioni, più la quarta ondata (`791ae96`) | Verificata: `npm test` 998, `test:db` 46/46, dry-run di produzione e staging, CSP senza violazioni, e2e verdi (Registro §8) | Unione nel ramo pubblicato con la batteria; poi l'utente fa i passi A dello staging (`docs/piattaforma/09-passi-dell-utente.md`) |
 | `ci/leghe2` | nessun commit | Leghe con giorno e ora di inizio e di fine, divisioni coi metalli (fino a Diamante), formati in più | Lavoro in corso, non committato al salvataggio (perso se la sessione si è chiusa: controlla `git log ci/leghe2`) | Rilancia la voce `leghe2` di `ondata-5.js` |
 | `ci/sigillo` | nessun commit | Mazzo sigillato A, con il mazzo mescolato insieme | In coda nel flusso al salvataggio (controlla `git log ci/sigillo`) | Rilancia la voce `sigillo` di `ondata-5.js` (prototipo di riferimento: `prova/sigillo`, `ce4d0dd`, che non si unisce) |
 | `ci/tavolo-t0` | nessun commit | Tavolo leggibile, passo T0: componente `apps/hub/src/tavolo.js` più un gioco finto e la prova di geometria | In coda nel flusso al salvataggio (controlla `git log ci/tavolo-t0`) | Rilancia la voce `t0` di `ondata-5.js`. Poi T1-T9, un gioco alla volta (doc 11 §9.2), **dopo** le altre unioni |
@@ -313,3 +313,20 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   `ci/tavolo-t0` fermi.
 - Prossimo passo: batteria su `unione/ondata5` e pubblicazione; poi la «presa in tre tempi» e il numero di giocatori
   chiaro, `ci/piattaforma`, `ci/leghe2`, `ci/sigillo`, T0.
+
+### 2026-12-06 · agente · ci/piattaforma @ (commit di questo file)
+- Fatto:
+  - controllato il lavoro interrotto (`95b1750`): numeri e passi dei documenti giusti;
+  - unito il ramo pubblicato con la quarta ondata (`791ae96`); un conflitto in `services/table/src/table.js`, tenute
+    tutte e due le parti (diario della piattaforma);
+  - documenti: README (quarta ondata, numeri, «Da decidere prima di accendere gli account»), 06, diario.
+- Prove: `npm test` 998 (997 verdi, 1 da fare; 906 prima della quarta ondata). `test:db` 46/46 con Postgres 16
+  locale. `wrangler deploy --dry-run` di produzione, staging e sviluppo riusciti; la produzione ha solo ROOMS, TABLES,
+  LEGHE, ASSETS e `ACCOUNTS=spenti`. csp-prova: nessuna violazione. E2E con la CSP applicata: hub-tavolo,
+  hub-sostituto, hub-rete, hub-trasmissione, hub-leghe, hub-giochi OK; hub-partita 1413/1414 al primo giro (parole del
+  Sette e mezzo mentre il banco passa, dipende dai tempi), 1414/1414 al secondo.
+- Non fatto / dubbi: staging vero mai pubblicato; Neon, Hyperdrive, Rate Limiting nel piano gratuito, iPhone e TV non
+  verificati. Il conto delle parole del Sette e mezzo con il banco che passa va guardato (rosso intermittente).
+  `node_modules` di questa cartella è ora una cartella vera (`npm ci`): il collegamento a `wt-unione3` non aveva le
+  dipendenze della piattaforma.
+- Prossimo passo: unione nel ramo pubblicato con la batteria intera; poi i passi A dell'utente sullo staging.

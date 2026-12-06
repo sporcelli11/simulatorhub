@@ -83,7 +83,8 @@ deploy e l'altro. I segreti di GitHub servono solo alla CI e ai backup.
 - Prova senza pubblicare (04/12/2026, wrangler 4.165.0, `npx wrangler@4.165.0 deploy --dry-run --outdir <cartella>`):
   produzione, staging e sviluppo si costruiscono; pacchetto del Worker **215,35 KiB, 54,59 KiB compresso** (prima
   dell'API e di Better Auth; il valore aggiornato è al §6). Dopo l'unione nella linea pubblicata (06/12/2026, wrangler
-  4.171.0): tutti e tre si costruiscono, **3.231,58 KiB, 564,44 KiB compresso**; binding della produzione `ROOMS`,
+  4.171.0): tutti e tre si costruiscono, **3.231,58 KiB, 564,44 KiB compresso** (3.245,73 KiB, 568,11 KiB compresso
+  dopo l'unione della quarta ondata); binding della produzione `ROOMS`,
   `TABLES`, `LEGHE`, `ASSETS`, `APP_ENV=produzione`, `ACCOUNTS=spenti` e niente altro; lo staging ripete i tre Durable
   Object e ha in più `RL_SENSIBILE`, `RL_API` e `TAVOLI_GIURISDIZIONE=eu`. Le migrazioni (v1 `Room`, v2 `Table`, v3
   `Lega`) si ereditano dal livello principale; i binding no (`test/api/ambienti.test.mjs`).
