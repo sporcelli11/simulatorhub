@@ -101,8 +101,11 @@ try {
   // 4. si gioca: ognuno tocca la prima carta che può giocare finché la partita finisce
   await anna.getByRole('button', { name: 'Via!' }).click();
   const fine = async (p) => (await p.locator('.tel-fine').count()) > 0;
-  for (let i = 0; i < 400 && !(await fine(anna) && await fine(bruno)); i++){
+  for (let i = 0; i < 1500 && !(await fine(anna) && await fine(bruno)); i++){
     for (const p of [anna, bruno]){
+      // briscola al meglio di 3 (scelta di base): fra le smazzate chi dà le carte tocca «Dai le carte»
+      const avanti = p.locator('[data-act="avanti"]');
+      if (await avanti.count()){ try { await avanti.first().click({ timeout: 800 }); } catch { /* già date */ } continue; }
       const c = p.locator('[data-play]:not([disabled])');
       if (await c.count()){ try { await c.first().click({ timeout: 800 }); } catch { /* il turno è passato */ } }
     }
@@ -210,6 +213,8 @@ try {
   await anna.getByRole('button', { name: 'Via!' }).click();
   // il computer pensa e le carte scorrono: si aspetta a tempo (al massimo 4 minuti), non a giri
   for (const t0 = Date.now(); Date.now() - t0 < 240000 && !(await fine(anna));){
+    const avanti = anna.locator('[data-act="avanti"]');   // fra le smazzate (al meglio di 3)
+    if (await avanti.count()){ try { await avanti.first().click({ timeout: 800 }); } catch { /* già date */ } }
     const c = anna.locator('[data-play]:not([disabled])');
     if (await c.count()){ try { await c.first().click({ timeout: 800 }); } catch { /* il turno è passato */ } }
     await anna.waitForTimeout(150);
