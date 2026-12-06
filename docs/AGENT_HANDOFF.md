@@ -144,7 +144,7 @@ git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infr
 - **Mazzo sigillato** (voce #2 del confronto): decisione dell'utente nella pagina privata «Mazzo sigillato: una
   scelta». A e B cambiano la regola «le informazioni private non lasciano il tavolo» dopo la fine della partita
   (`match.js:105`): non si fa niente prima della risposta.
-- **Burraco a 360 px, tocco sulla carta accanto** (05/12; il 06/12 ancora 2 rossi su 6, per esempio voluta Q8#1, alzata Q11#2): `LARGO=360 node tools/e2e/hub-gesti-giochi.mjs burraco` è
+- **Burraco a 360 px, tocco sulla carta accanto** (05/12; il 06/12 ancora 2 rossi su 6, per esempio voluta Q8#1, alzata Q11#2; dopo le entità 8 verdi su 10, sul ramo pubblicato 7 su 8 nella stessa corsa alternata): `LARGO=360 node tools/e2e/hub-gesti-giochi.mjs burraco` è
   rosso circa 2 volte su 8: nella mano fitta il tocco su una carta alza la carta seguente (per esempio «voluta Q9#2,
   alzata Q10#1»). Uguale sul ramo pubblicato prima dell'unione `b5ba9d2` (2 su 8): non viene da quell'unione. Ipotesi
   non misurata: la striscia visibile di ogni carta è stretta e la correzione del tocco di Chromium sceglie la carta
@@ -544,3 +544,20 @@ fuori dal repository (il repository è pubblico).
   private nuove: «Regole: due scelte» e «Mazzo sigillato: una scelta» (link in §0). Non verificato: Cloudflare per la
   quinta TV e il gettone, telefoni e TV veri, una galleria vera senza rete; DA VERIFICARE SU IPHONE (riconnessione al
   ritorno della pagina, wake lock).
+- Passo 17 (06/12/2026): **informazioni come entità pubblicate**, con il **compagno della Briscola** (voce 8). Richiesta
+  dell'utente: dati in etichette con icona e parola, testo lungo solo per titoli, descrizioni e regole; valutata con le
+  fonti («buona con correttivi»: parola o valore sempre visibili, niente pallini di stato, date con la parola che dà la
+  direzione, un significato per icona, ogni dato una volta per schermata, TV ≥28 px a 1920×1080). Lavoro: censimento,
+  modello e pezzi comuni (`apps/hub/src/dati.js`, `formati.js`, registro delle icone con prova), tre rami
+  (`lavoro/meta` pagine e leghe, `lavoro/meta-tv`, `lavoro/meta-gioco`), due revisioni visive con seconda passata,
+  unione con il ramo pubblicato (`unione/entita`, 12 file in conflitto, tutte e due le parti tenute: barre della rete,
+  «Patta» della Briscola in 3, scene mai sopra la fine, «Prima finisci la partita»), altre due revisioni sulle
+  schermate vere prima/dopo e correzioni. Documento: `docs/gaming-hub/redesign/14-informazioni-come-entita.md` (§11-§13
+  su correttivi, unione e revisione). Pagina privata con 12 coppie di schermate vere: «Informazioni come entità: prima
+  e dopo» (link in §0 quando pubblicata). Compagno della Briscola: vedi la voce 8 in
+  `docs/gaming-hub/concorrenza/01-voce-degli-utenti.md` (numeri prima/dopo su 2000 partite). La nota del menu «Bravo:
+  si ricorda le carte uscite» ora vale anche per la Briscola, ma a 2 giocatori il «bravo» usa la memoria solo a tallone
+  finito. Prove: `npm test` 797 (796 verdi, 1 da fare); dopo `npx vite build` verdi `hub-tavolo`, `hub-rete`,
+  `hub-trasmissione`, `hub-tocchi`, `hub-gesti`, `hub-giochi`, `hub-partita` (1201 controlli), gesti in tutti i giochi,
+  Burraco 412, Scala 40 a 360 e 412, `hub-leghe` a 412 e 360; Burraco a 360 px 8 su 10 (§0.6). Non verificato:
+  telefoni e TV veri (L2), DA VERIFICARE SU IPHONE, la prova con 5 persone oltre i 65 anni e 3 bambini (L5).
