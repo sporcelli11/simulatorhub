@@ -335,7 +335,7 @@ test('server di sviluppo con gli account: registrazione, WebSocket con il cookie
     const tavolo = srv.tables.get(code);
     const gioca = async (passi = Infinity) => {
       for (let guard = 0; tavolo.table.phase === 'partita' && guard < passi; guard++){
-        assert.ok(guard < 400, 'la partita non finisce');
+        assert.ok(guard < 1500, 'la partita non finisce');   // briscola al meglio di 3: fino a 3 smazzate
         const s = arrivati.findLast((m) => m.t === 'stato');
         const prima = arrivati.length;
         if (s.table.phase === 'partita' && s.legal?.length) manda({ t: 'mossa', action: s.legal[0] });

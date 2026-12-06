@@ -76,6 +76,9 @@ fi
 # tutto o niente: il dump completo e le cancellazioni in una transazione sola, ci si ferma al primo errore. Il dump
 # passa da un file (non da una pipe): se pg_restore si fermasse a metà, psql non riceverebbe un ripristino a metà.
 "${bin}pg_restore" --no-owner --file="$lavoro/ripristino.sql" "$lavoro/db.dump"
+# pg_restore 17 o più nuovo scrive «SET transaction_timeout», che un server 16 non conosce: la riga si toglie (è solo
+# un'impostazione della sessione, il contenuto del ripristino non cambia)
+sed -i '/^SET transaction_timeout = /d' "$lavoro/ripristino.sql"
 "${bin}psql" "$RIPRISTINO_DATABASE_URL" -X -q -v ON_ERROR_STOP=1 --single-transaction \
   -f "$lavoro/ripristino.sql" -f "$lavoro/riapplica.sql" > /dev/null \
   || errore "ripristino non riuscito: la transazione è annullata, il database di destinazione resta vuoto"
