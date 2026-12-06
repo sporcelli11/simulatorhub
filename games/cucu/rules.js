@@ -71,6 +71,12 @@
 //     un giocatore, e per il mazzo del mazziere; per questo caso le fonti tacciono;
 //   · se chi viene dopo il cavallo ha un re, dice «cucù» e lo scambio non si fa, come sempre (SCELTA NOSTRA: le fonti
 //     non lo dicono, ma la regola del re non ha eccezioni).
+//   · SCELTA NOSTRA, mazziere con il cavallo e mazzo finito (`ponte-fermo`): le fonti mandano al mazzo e non dicono
+//     che cosa succede se il mazzo è vuoto. Qui il mazziere mostra il cavallo, tiene la sua carta e chi chiedeva lo
+//     scambio tiene la sua: niente scambio, come per il re. Non si scambia con il cavallo (sarebbe la regola senza
+//     ponte) e non si va oltre il mazziere (dopo di lui il giro è finito). Vale anche quando prima ci sono altri
+//     cavalli. In una partita normale non succede (il mazzo si rifà a ogni mano e ha almeno 20 carte, e in una mano se ne
+//     pescano al più due): la regola serve solo a non lasciare il caso scoperto, ed è provata con un mazzo vuoto.
 //   DIVERGENZA sui due cavalli di fila: Wikipedia fa saltare ancora (seguita qui, l'unica fonte sulle carte italiane
 //   che dà la regola intera); Studentville («la situazione di regola equivale a un blocco») e pagat nella variante
 //   americana con la donna («the player between the queens is not allowed to trade») bloccano lo scambio.
@@ -250,8 +256,9 @@ export default {
       } else if (isKing(s.cards[to])){
         s.shown[to] = true; s.acts[seat] = 'bloccato';
         s.last = { n: ++s.moveNo, seat, type: 'cucu', to, ...(salti.length ? { salti } : {}) };
-      } else if (salti.length && to === s.dealer && isHorse(s.cards[to])){
-        s.acts[seat] = 'bloccato';                                        // mazzo finito: nessuno con cui scambiare
+      } else if (s.options.ponte && isHorse(s.cards[to]) && to === s.dealer){
+        s.shown[to] = true; salti.push(to);                               // mazzo finito: SCELTA NOSTRA (in testa)
+        s.acts[seat] = 'bloccato';
         s.last = { n: ++s.moveNo, seat, type: 'ponte-fermo', salti };
       } else if (salti.length){
         [s.cards[seat], s.cards[to]] = [s.cards[to], s.cards[seat]];

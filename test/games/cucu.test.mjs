@@ -831,6 +831,23 @@ test('cucù ponte: il cavallo del mazziere — chi scambia prende la carta in ci
   assert.deepEqual(w.last.salti, [1, 2, 3]);
 });
 
+test('cucù ponte: il cavallo del mazziere con il mazzo finito — niente scambio, anche dopo altri cavalli (SCELTA NOSTRA)', () => {
+  let s = rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: [], options: PONTE });
+  s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(s.cards, ['C7', 'S8', 'B2', 'D9'], 'nessuno scambia');
+  assert.equal(s.last.type, 'ponte-fermo');
+  assert.deepEqual(s.last.salti, [3]);
+  assert.equal(s.shown[3], true, 'il mazziere mostra il cavallo');
+  assert.equal(s.turn, 3, 'poi gioca il mazziere');
+  let w = run(rigged({ cards: ['C2', 'S9', 'B9', 'D9'], stock: [], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(w.cards, ['C2', 'S9', 'B9', 'D9']);
+  assert.equal(w.last.type, 'ponte-fermo');
+  assert.deepEqual(w.last.salti, [1, 2, 3]);
+  // senza il ponte il cavallo del mazziere si scambia come sempre, anche a mazzo finito
+  let x = run(rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: [] }), [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(x.cards, ['C7', 'S8', 'D9', 'B2']);
+});
+
 test('cucù ponte: viste — si vedono solo i cavalli mostrati, mai la carta presa dal mazzo o quelle scambiate', () => {
   let s = run(rigged({ cards: ['C2', 'S9', 'B5', 'D6'], options: PONTE }), [[0, 'scambio']]);
   for (const seat of [null, 1, 3]){
