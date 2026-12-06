@@ -86,6 +86,9 @@ function finishTrick(s){
 
 /** Fine smazzata: chi la vince prende una smazzata; la partita finisce quando qualcuno ha le smazzate che servono. */
 function finishDeal(s){
+  // partita salvata prima delle smazzate (06/12, senza vinte né dealNo): si chiude come allora, con una smazzata sola
+  const vecchia = !Array.isArray(s.vinte);
+  if (vecchia){ s.vinte = Array(teams(s.n)).fill(0); s.dealNo = 1; }
   const o = s.options, points = puntiPrese(s.won);
   const winners = vinceSmazzata(points, s.n, o.primiPari);
   for (const w of winners) s.vinte[w]++;
@@ -95,7 +98,7 @@ function finishDeal(s){
   s.turn = null;
   // con una smazzata sola, 60 a 60 resta patta (in 3 con lo spareggio si gioca ancora)
   const patta = (o.partita ?? 1) === 1 && !winners.length && s.n !== 3;
-  s.phase = top >= smazzateDaVincere(o.partita) || patta ? 'over' : 'smazzata';
+  s.phase = vecchia || top >= smazzateDaVincere(o.partita) || patta ? 'over' : 'smazzata';
 }
 
 /** Nuova smazzata: mescola con il generatore dato e ne salva lo stato per la smazzata successiva. */
@@ -176,14 +179,14 @@ export default {
    * played: le carte delle prese chiuse, che tutti hanno visto sul tavolo, ordinate per nome e non per presa: dicono
    * quali carte sono uscite, non chi le ha prese. Mai il mazzo né le mani degli altri. A smazzata finita le prese si
    * contano in chiaro (conto, contoPrese): solo allora si sa chi ha preso che cosa. deal: la smazzata; partita: quante
-   * se ne giocano al massimo (1, 3, 5); vinte: le smazzate vinte da ogni parte; summary: il riepilogo della smazzata
-   * appena finita (punti, chi la vince, smazzate vinte), fuori dal gioco.
+   * se ne giocano al massimo (1, 3, 5); servono: quante ne servono per vincere (1, 2, 3); vinte: le smazzate vinte da
+   * ogni parte; summary: il riepilogo della smazzata appena finita (punti, chi la vince, smazzate vinte), fuori dal gioco.
    */
   view(s, seat){
     const fine = s.phase !== 'play';
     const v = {
       phase: s.phase, turn: s.turn, leader: s.leader, seats: s.n, deal: s.dealNo,
-      partita: s.options.partita ?? 1, vinte: s.vinte,
+      partita: s.options.partita ?? 1, servono: smazzateDaVincere(s.options.partita), vinte: s.vinte,
       briscola: s.briscola, stockCount: s.stock.length,
       trick: s.trick, lastTrick: s.lastTrick, played: s.won.flat().sort(),
       handCounts: s.hands.map((h) => h.length),

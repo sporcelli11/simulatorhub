@@ -567,3 +567,19 @@ test('briscola, interfaccia con più smazzate: riepilogo fra le smazzate (a chi 
   s = giocaUltima(ultimaPresa(3, { primiPari: 'pari' }, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6'], { vinte: [1, 1, 0] }));
   assert.match(ui.result(st(s, 2)), /<h2 class="fine-titolo">Patta: 2 smazzate a testa<\/h2>/);
 });
+
+test('briscola: una partita salvata prima delle smazzate (senza vinte né dealNo) si chiude come allora, senza errori', () => {
+  for (const seats of [2, 3, 4]){
+    const m0 = createMatch(briscola, { seats, seed: SEED });
+    const snap = m0.snapshot();
+    const state = structuredClone(snap.state);
+    for (const k of ['vinte', 'dealNo', 'dealer', 'rng']) delete state[k];
+    delete state.options.partita; delete state.options.primiPari;
+    const options = { ...snap.options }; delete options.partita; delete options.primiPari;
+    const m = createMatch(briscola, { saved: { ...snap, state, options } });
+    playOut(m);
+    const r = m.status().result;
+    assert.equal(r.draw, r.winners.length !== 1);
+    assert.equal(r.points.reduce((a, b) => a + b, 0), 120);
+  }
+});

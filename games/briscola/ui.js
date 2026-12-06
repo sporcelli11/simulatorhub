@@ -16,8 +16,8 @@ const partiDi = (v) => Array.from({ length: Math.max(...v.teams) + 1 }, (_, t) =
 /** Il nome di una parte: il giocatore, o i due della coppia. */
 const parteNome = (st, team) => partiDi(st.view)[team].map((seat) => nameOf(st, seat)).join(' e ');
 const smazzate = (n) => `${n} ${n === 1 ? 'smazzata' : 'smazzate'}`;
-/** Quante smazzate servono per vincere: 1, 2 o 3 (le regole: al meglio di 1, 3, 5). */
-const servono = (v) => Math.floor((v.partita || 1) / 2) + 1;
+/** Quante smazzate servono per vincere: 1, 2 o 3. Lo dicono le regole (view.servono): l'interfaccia non conta. */
+const servono = (v) => v.servono;
 
 /** A chi va la smazzata appena finita, in una frase (le regole lo dicono in summary.winners). */
 function notaSmazzata(st){
