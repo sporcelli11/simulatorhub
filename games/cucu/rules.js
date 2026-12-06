@@ -74,7 +74,7 @@
 //   DIVERGENZA sui due cavalli di fila: Wikipedia fa saltare ancora (seguita qui, l'unica fonte sulle carte italiane
 //   che dà la regola intera); Studentville («la situazione di regola equivale a un blocco») e pagat nella variante
 //   americana con la donna («the player between the queens is not allowed to trade») bloccano lo scambio.
-//   Fonti: varianti-regionali.md §2.9 e §4.1 n. 10 (ramo ci/varianti).
+//   Fonti: docs/gaming-hub/ricerca/varianti-regionali.md §2.9 e §4.1 n. 10.
 // NON REALIZZATE (dichiarate): «bussata» e «morto» (regole di comportamento al tavolo), dieci di denari che blocca tutti gli scambi,
 // «Mamone» (3 di bastoni), il cucù di Campli con il mazzo dedicato, il rientro a pagamento.
 //

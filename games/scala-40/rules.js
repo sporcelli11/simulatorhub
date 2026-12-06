@@ -32,8 +32,8 @@
 //   e all'art. 9b non fa eccezioni. Variante `inManoSotto40`: «No» (predefinito, FISCA; decisione dell'utente del
 //   06/12/2026, G13) o «Sì»: chi non ha ancora aperto può aprire con meno di 40 punti solo se cala tutte le carte
 //   tranne quella che scarta per chiudere (in mano gli resta una carta sola, e non al primo giro). È un'altra cosa
-//   dalla variante `chiusuraInMano` (punti doppi), che vale lo stesso. Fonti: varianti-regionali.md §2.6 (ramo
-//   ci/varianti).
+//   dalla variante `chiusuraInMano` (punti doppi), che vale lo stesso. Fonti:
+//   docs/gaming-hub/ricerca/varianti-regionali.md §2.6.
 // - Prima del turno in cui si chiude: FISCA «ogni giocatore deve aver compiuto almeno una mano»; pagat «nessuno chiude
 //   al suo primo turno». Qui: si chiude dal secondo turno in poi (le due letture coincidono, il giro è in ordine).
 // - Tallone e pozzo finiti insieme (succede solo con quasi tutte le carte calate): le fonti tacciono. Qui la mano

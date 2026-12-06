@@ -6,7 +6,7 @@
 //   [W]  https://it.wikipedia.org/wiki/Tressette (in quattro e «in due giocatori a pizzico»)
 //   [R]  docs/gaming-hub/ricerca/carte-italiane.md, schede 8 e 9
 //   [BIB] «La Bibbia del tressette», PDF ospitato da pagat: https://www.pagat.com/docs/bibbia_del_tressette.pdf
-//         (citazione da docs/gaming-hub/ricerca/varianti-regionali.md §2.4, ramo ci/varianti, letta il 05-06/12/2026)
+//         (citazione da docs/gaming-hub/ricerca/varianti-regionali.md §2.4, letta il 05-06/12/2026)
 //
 // REGOLE (con la fonte):
 // - 40 carte. In quattro 10 a testa, cinque alla volta [P][W]. In due 10 a testa in due pacchetti da cinque; le

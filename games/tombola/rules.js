@@ -12,7 +12,7 @@
 // subito dopo (ambo → terno, terno → quaterna, quaterna → cinquina); vale di nuovo per quello dopo ancora. La tombola
 // è di tutta la cartella e non cambia. Per questo ogni vincitore di ambo, terno, quaterna e cinquina porta la riga
 // (row, da 0 a 2): è un dato pubblico, come al tavolo dove chi grida il premio legge i suoi numeri.
-// Fonti: varianti-regionali.md §2.10 e §4.1 n. 11 (ramo ci/varianti).
+// Fonti: docs/gaming-hub/ricerca/varianti-regionali.md §2.10 e §4.1 n. 11.
 // Chi tiene il banco estrae i numeri (posto 0); gli altri segnano. Lo stato tiene l'ordine di estrazione deciso alla
 // mescolata: nessuno può sapere il prossimo numero tranne chi detiene lo stato (server o dispositivo-tavolo).
 import { shuffle } from '../../packages/engine/src/rng.js';

@@ -38,7 +38,7 @@
 //   scoprirla). SCELTA DI PROGETTO sulla carta cambiata (le fonti non parlano degli altri giocatori): si mette da
 //   parte, la vedono chi l'ha cambiata e il banco (Wikipedia: «mostrarla al banco»); gli altri giocatori e la TV
 //   sanno solo che c'è stato un cambio (si fa davanti a tutti) e la vedono scoperta a fine mano, come le carte coperte.
-//   Fonti: varianti-regionali.md §2.8 e §4.1 n. 9 (ramo ci/varianti).
+//   Fonti: docs/gaming-hub/ricerca/varianti-regionali.md §2.8 e §4.1 n. 9.
 // - Varianti delle fonti NON realizzate: coppia di sette pagata tripla, asso a mezzo punto,
 //   banco che passa a mazzo finito, banco venduto, carte chieste coperte (Spagna).
 //
