@@ -37,8 +37,10 @@ function seatsFor(id){
 
 /** Il codice del tavolo dall'indirizzo (#/t/CODICE): il telefono non lo scrive più nella testata (08 R4). */
 const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
-/** Chi siede al tavolo nel salotto (i posti liberi «+» non contano). */
-const seduti = (p) => p.locator('.salotto .membri li:not(.vuota):not(.altri)').count();
+/** Chi siede al tavolo nel salotto: le righe dell'elenco (scelta D3) o le pedine dell'ovale delle coppie; i posti liberi
+ *  «+» e chi sta ancora entrando non contano. */
+const SEDUTI = '.salotto .membri > li:not(.vuota):not(.altri):not(.libero):not(.entrando)';
+const seduti = (p) => p.locator(SEDUTI).count();
 /** Aggiunge un computer: dal pulsante nel tavolo o, se il tavolo ha il foglio «Computer», da lì. */
 async function aggiungiComputer(p, livello){
   const bt = p.locator(`[data-act="bot"][data-val="${livello}"]:visible`);
@@ -89,7 +91,7 @@ async function runGame(id){
     for (let i = 0; i < bots; i++){
       const before = await seduti(a);
       await aggiungiComputer(a, 'normale');
-      await a.waitForFunction((n) => document.querySelectorAll('.salotto .membri li:not(.vuota):not(.altri)').length > n, before);
+      await a.waitForFunction(([sel, n]) => document.querySelectorAll(sel).length > n, [SEDUTI, before]);
       await a.keyboard.press('Escape').catch(() => {});
       await a.waitForFunction(() => !document.querySelector('dialog[open]'));
     }

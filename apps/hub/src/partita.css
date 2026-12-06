@@ -247,6 +247,11 @@ div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
 .bt-mazzo .bt-sotto { position: absolute; left: 0; top: calc(100% + var(--spazio-1)); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
 .bt-seme { display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-seme .seme { width: 1.25rem; height: 1.25rem; flex: none; }
+/* sul telefono in due il tavolo è basso (a 360×640 circa 240 px sotto la striscia del punteggio): il mazzo sta in alto
+   nel centro e sotto il mazzo il numero delle carte e il seme stanno su una riga sola, così restano nella parte del
+   tavolo che si vede (prima «20 carte» usciva in basso e «Briscola: coppe» finiva sotto il nastro «Tocca a te») */
+div.bt.n2.da-telefono .bt-mazzo { align-self: flex-start; }
+div.bt.n2.da-telefono .bt-mazzo .bt-sotto { flex-direction: row; align-items: center; gap: .75rem; }
 .bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
 div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }

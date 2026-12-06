@@ -286,3 +286,24 @@ test('menu «⋯»: «Quando tocca a te» con Vibra e Silenzioso, solo dove il t
     if (mm) globalThis.matchMedia = mm; else delete globalThis.matchMedia;
   }
 });
+
+test('la carta nel secondo di «Annulla»: il titolo torna «Tavolata» subito; con «Annulla» o un rifiuto torna «Tocca a te», senza vibrare', () => {
+  const doc = pagina(), nav = telefono();
+  const a = avvisoTurno({ doc, nav, media: dito });
+  a.mostra(stato()); a.mostra(stato(), { nastro: true });
+  assert.equal(doc.title, TITOLO_TURNO); assert.deepEqual(nav.v, [VIBRAZIONE]);
+  a.giocata();                                      // inviaMossa(): la carta parte dalla mano, «Annulla» per un secondo
+  assert.equal(doc.title, TITOLO, 'hai giocato: non tocca più a te');
+  a.giocata(false);                                 // «Annulla»: la carta torna in mano
+  assert.equal(doc.title, TITOLO_TURNO);
+  a.giocata(); a.mostra(stato(), { nastro: true }); // uno stato arrivato nel secondo: main.js richiama giocata()
+  a.giocata();
+  assert.equal(doc.title, TITOLO);
+  a.mostra(stato());                                // la mossa è arrivata: tocca a un altro
+  assert.equal(doc.title, TITOLO);
+  a.giocata(false);                                 // un rifiuto dopo: il titolo segue l'ultimo stato
+  assert.equal(doc.title, TITOLO);
+  assert.deepEqual(nav.v, [VIBRAZIONE], 'nessuna vibrazione in più');
+  const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /mossaInAttesa = true;\n\s*turno\.giocata\(\);/, 'inviaMossa() lo dice appena la carta parte');
+});

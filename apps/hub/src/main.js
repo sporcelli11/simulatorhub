@@ -195,6 +195,7 @@ function mostra(st){
   // tocca a te (turno.js): lo stesso segnale del nastro «Tocca a te» appena disegnato; vibra sul passaggio del turno,
   // non a ogni disegno
   turno.mostra(shown, { telefono: route().page === 'telefono', nastro: !!app.querySelector(NASTRO) });
+  if (mossaInAttesa) turno.giocata();   // uno stato arrivato nel secondo di «Annulla»: la carta è ancora giocata
   aggiornaMenuTavolo(ctxTavolo());
   aggiornaFogli(ctxTavolo());
   aggiornaPrese(preseOra());
@@ -306,6 +307,7 @@ function enter(r){
       if (['pieno', 'nome', 'chiave'].includes(e.code) && !shown?.me) nomeRifiutato = true;
       if (['codice', 'posto'].includes(e.code) && !shown?.me) riprendo = null;   // il posto non si riprende (backlog 11)
       gesti.errore();   // una carta lasciata dal dito che aspettava il tavolo torna in mano
+      turno.giocata(false);   // e se toccava a te, il titolo lo dice di nuovo
       mostraErrore(e.msg || 'Ora non si può.');
     },
     // 'assente' arriva solo dopo un 404 vero del tavolo (net.js); gli altri stati senza collegamento hanno una barra
@@ -456,6 +458,7 @@ function inviaMossa(action){
   if (action?.type !== 'gioca'){ conn.send({ t: 'mossa', action }); return; }
   if (mossaInAttesa) return;
   mossaInAttesa = true;
+  turno.giocata();   // per te hai già giocato: il titolo non dice più «Tocca a te» (turno.js)
   const barra = document.createElement('div');
   barra.className = 'annulla-mossa';
   barra.setAttribute('role', 'status');
@@ -464,7 +467,7 @@ function inviaMossa(action){
   document.body.append(barra);
   const fine = (manda) => { clearTimeout(t); barra.remove(); mossaInAttesa = false; if (manda) conn?.send({ t: 'mossa', action }); };
   const t = setTimeout(() => fine(true), ANNULLA_MS);
-  barra.querySelector('button').addEventListener('click', () => { fine(false); render(); });
+  barra.querySelector('button').addEventListener('click', () => { fine(false); render(); turno.giocata(false); });
 }
 
 // ---------- eventi ----------

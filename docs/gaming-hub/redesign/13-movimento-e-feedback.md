@@ -117,6 +117,14 @@ Le quattro durate dei movimenti seguono Material (225/195 ms entrare/uscire, 300
 per la fine: strade lunghe o momenti di chiusura. I due tempi delle scene non sono movimenti: dicono quanto resta in
 vista un messaggio fermo; `--dur-scena` sulla TV (2250 ms) sta dentro la pausa della scopa (2200 ms, ui.frames).
 
+**Eccezione: la barra di «Annulla»** (revisione UX del 06/12, scelta D13 dell'utente). Dopo ogni carta giocata il telefono
+mostra «Annulla» per un secondo, con una barra che si svuota (`.annulla-tempo`, `partita.css`). La barra non è un
+movimento ma un conto alla rovescia: dura quanto la finestra (`--annulla-ms`, preso da `ANNULLA_MS` di `main.js`, oggi
+1000 ms) con la curva `linear`, perché deve dire il tempo che resta. Non usa i token e non si accorcia sulla TV (la TV non
+ha «Annulla»). Con meno movimento la barra non si anima (`base.css` porta a 0 le durate: compare già vuota), ma
+«Annulla» resta lo stesso per tutto il secondo. La prova M di
+`tools/e2e/hub-partita.mjs` la conta a parte (una volta, 1000 ms, solo `transform`).
+
 ### 3.2 Curve
 
 | Token | Valore | Per che cosa |

@@ -86,7 +86,7 @@ try {
         if (vuoi('nome')) await misura(bruno, 'nome-entra', w, h, stagione);
         await bruno.fill('input[name="name"]', 'Bruno'); await bruno.click('[data-form="nome"] button[type="submit"]');
         await bruno.waitForSelector('.salotto .membri');
-        await anna.waitForFunction(() => document.querySelectorAll('.salotto .membri li:not(.vuota)').length === 2);
+        await anna.waitForFunction(() => document.querySelectorAll('.salotto .membri li:not(.vuota):not(.libero):not(.entrando)').length === 2);
         if (vuoi('salotto')) await misura(anna, 'salotto-capo', w, h, stagione);
         if (vuoi('fogli')){
           // fogli sopra il salotto: menu «⋯», regole, conferma dell'uscita. Senza il controllo delle sovrapposizioni:

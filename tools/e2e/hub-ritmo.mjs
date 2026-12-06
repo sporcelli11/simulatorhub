@@ -3,8 +3,9 @@
 //   1. Tombola con 8 telefoni e la TV: il banco tocca «Estrai», si misura quando il numero nuovo compare sulla TV e su
 //      tutti gli 8 telefoni (Date.now() nelle pagine: stessa macchina, stesso orologio).
 //   2. Briscola in 4, quattro telefoni e la TV: chi è di turno tocca una carta. La carta lascia la mano subito, nello
-//      stesso clic (gesti.js, toccata: la copia in volo c'è e in mano resta solo il posto); si misura quando la carta
-//      compare sulla TV.
+//      stesso clic (gesti.js, toccata: la copia in volo c'è e in mano resta solo il posto); parte verso il tavolo dopo il
+//      secondo di «Annulla» (scelta D13: si controlla che duri un secondo); si misura da quando parte a quando compare
+//      sulla TV.
 //   2b. Scopa in 4 contro tre computer: fra il turno dato dal tavolo e il nastro «Tocca a te» c'è solo l'ultima presa.
 //   3. Ritmo: il capotavola tocca «Calmo» nel foglio delle regole del salotto; l'altro telefono e la TV mostrano
 //      «Ritmo calmo». Poi Briscola contro il computer, con «calmo» e con «normale»: sulla TV si misura quanto il
@@ -37,8 +38,11 @@ mkdirSync(OUT, { recursive: true });
 const TETTO = {
   tombolaTv95: 300, tombolaTvMax: 800,           // «Estrai» → numero sulla TV (95° percentile, massimo)
   tombolaTel95: 400, tombolaTelMax: 1000,        // «Estrai» → numero su tutti gli 8 telefoni (il più lento dei telefoni)
-  briscolaTv95: 300, briscolaTvMax: 800,         // carta toccata → carta sulla TV
+  briscolaTv95: 300, briscolaTvMax: 800,         // carta partita dal telefono → carta sulla TV
+  annulla95: 150, annullaMax: 400,               // quanto la carta resta ferma oltre il secondo di «Annulla»
 };
+/** Il secondo di «Annulla» dopo ogni carta giocata (scelta D13, ANNULLA_MS di apps/hub/src/main.js). */
+const ANNULLA_MS = 1000;
 // almeno MISURE_PER_95 misure per tempo, se no il 95° è il massimo; la Briscola in 4 ha 40 carte da giocare
 const TOMBOLA_TELEFONI = 8, ESTRAZIONI = MISURE_PER_95, MOSSE_BRISCOLA = MISURE_PER_95;
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gino', 'Ivana'];
@@ -95,6 +99,13 @@ async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' }
   const tv = !g;
   const ctx = await browser.newContext({ viewport: tv ? TV : TEL, deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv });
   if (g) await ctx.addInitScript(([k, nm]) => { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); localStorage.setItem('tavolata.aiuto.trascina', '1'); }, [g.key, g.name]);
+  // quando la mossa parte davvero verso il tavolo (Date.now() della pagina): la carta giocata aspetta il secondo di
+  // «Annulla» sul telefono (scelta D13, main.js inviaMossa), e il ritmo si misura da lì
+  if (g) await ctx.addInitScript(() => {
+    window.__mosse = [];
+    const manda = WebSocket.prototype.send;
+    WebSocket.prototype.send = function (d){ try { const m = JSON.parse(d); if (m.t === 'mossa') window.__mosse.push({ t: Date.now(), card: m.action?.card ?? null }); } catch { /* ping */ } return manda.call(this, d); };
+  });
   const p = await ctx.newPage();
   p.errori = [];
   p.on('pageerror', (e) => p.errori.push(e.message));
@@ -163,7 +174,7 @@ async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' }
     new MutationObserver(() => { for (const el of document.querySelectorAll('.bt-giocata [data-card]')){ const k = el.dataset.card; if (!(k in window.__carte)) window.__carte[k] = Date.now(); } })
       .observe(document.body, { subtree: true, childList: true, attributes: true });
   });
-  const aTv = [];
+  const aTv = [], annulla = [];
   let subito = 0;
   for (let m = 0; m < MOSSE_BRISCOLA; m++){
     // di turno: il telefono con il nastro «Tocca a te» (la sua coda è arrivata allo stato nuovo)
@@ -183,14 +194,22 @@ async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' }
     });
     if (r.volo && r.posto) subito++;
     await tv.waitForFunction((k) => k in window.__carte, r.k, { timeout: 10000 });
-    aTv.push(await tv.evaluate((k) => window.__carte[k], r.k) - r.t);
+    // la mossa parte alla fine del secondo di «Annulla»: dal tocco alla partenza il secondo, dalla partenza alla TV il ritmo
+    const partita = await p.evaluate((k) => window.__mosse.find((x) => x.card === k)?.t ?? null, r.k);
+    if (partita == null){ check('Briscola: la mossa parte verso il tavolo', false, `mossa ${m + 1}, carta ${r.k}`); break; }
+    annulla.push(partita - r.t);
+    aTv.push(await tv.evaluate((k) => window.__carte[k], r.k) - partita);
     // il telefono ha ricevuto la mossa: la carta non è più in mano e non c'è più niente in volo
     await p.waitForFunction((k) => !document.querySelector(`.tel-mano [data-play="${CSS.escape(k)}"]`) && !document.querySelector('.gesti-volo'), r.k, { timeout: 5000 });
   }
   check('Briscola: la carta toccata lascia la mano nello stesso clic (copia in volo, posto vuoto)', subito === aTv.length && aTv.length === MOSSE_BRISCOLA, `${subito} su ${aTv.length}`);
-  const s = statistiche(aTv);
-  console.log(`  carta toccata → TV: ${testo(s)}`);
-  check(`Briscola: carta toccata → TV, 95° ≤ ${TETTO.briscolaTv95} ms e massimo ≤ ${TETTO.briscolaTvMax} ms`, s.n === MOSSE_BRISCOLA && sottoTetti(s, TETTO.briscolaTv95, TETTO.briscolaTvMax), testo(s));
+  const s = statistiche(aTv), sa = statistiche(annulla);
+  console.log(`  carta partita → TV: ${testo(s)}`);
+  console.log(`  carta toccata → partita (il secondo di «Annulla»): ${testo(sa)}, il più breve ${Math.min(...annulla)} ms`);
+  check(`Briscola: carta partita → TV, 95° ≤ ${TETTO.briscolaTv95} ms e massimo ≤ ${TETTO.briscolaTvMax} ms`, s.n === MOSSE_BRISCOLA && sottoTetti(s, TETTO.briscolaTv95, TETTO.briscolaTvMax), testo(s));
+  // «Annulla» resta un secondo intero (mai meno: il timer non parte prima) e la carta non resta ferma molto di più
+  check(`Briscola: «Annulla» resta ${ANNULLA_MS} ms, poi la carta parte (95° ≤ ${ANNULLA_MS + TETTO.annulla95} ms, massimo ≤ ${ANNULLA_MS + TETTO.annullaMax} ms)`,
+    sa.n === MOSSE_BRISCOLA && Math.min(...annulla) >= ANNULLA_MS - 2 && sottoTetti(sa, ANNULLA_MS + TETTO.annulla95, ANNULLA_MS + TETTO.annullaMax), `${testo(sa)}, il più breve ${Math.min(...annulla)} ms`);
   senzaErrori('Briscola', [tv, ...tel]);
   for (const p of [tv, ...tel]) await p.ctx.close();
 }

@@ -535,7 +535,9 @@ async function partita(game, modo){
         }
       } else {
         for (const passo of come.tocca){
-          if (p.mandate.length > prima) break;   // il tocco di prima ha già giocato
+          // il tocco di prima ha già giocato: la mossa è partita, o la carta aspetta il secondo di «Annulla» (scelta D13,
+          // main.js inviaMossa: parte al tavolo alla fine del secondo; prima del 06/12 si toccava ancora il punto d'arrivo)
+          if (p.mandate.length > prima || await p.locator('.annulla-mossa').count()) break;
           if (typeof passo === 'string' && passo.startsWith('g:')) conti.gruppi++;
           if (/:\d+$/.test(passo.drop ?? '') && game === 'scala-40') conti.varianti++;
           if (process.env.DEBUG) console.error('  [prova] tocco', toccato(passo, m));
