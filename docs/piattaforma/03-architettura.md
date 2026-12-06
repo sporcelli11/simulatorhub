@@ -11,7 +11,8 @@ il perché sono in `02-scelte.md`; tabelle in `04-modello-dati.md`; contratto pe
         ▼                                                       └─ ogni notte: backup cifrato → R2 (UE), pulizia
  Cloudflare Worker «simulatorhub»  (services/signal/src/worker.js)            │
    ├─ pagine costruite (dist/, «static assets», intestazioni da _headers)     │
-   ├─ /api/tavoli, /api/tavoli/<CODICE>/ws ──► Durable Object «Table»          │
+   ├─ /api/leghe, /api/leghe/<CODICE> ──► Durable Object «Lega» (leghe tra amici, senza account)
+   ├─ /api/tavoli, /api/tavoli/<CODICE>[/ws] ──► Durable Object «Table»        │
    │      (all'apertura del WebSocket: sessione letta dal cookie)   │ un oggetto per tavolo, stato della partita,
    │                                                                │ a fine partita: rigioca e scrive i risultati
    └─ /api/… ──► API (services/api/src/router.js)                   │
@@ -79,6 +80,7 @@ solo da dove arrivano database e limiti (Hyperdrive e binding nel Worker, string
 |---|---|---|
 | account, profili, risultati, statistiche, consensi, eventi, registro delle cancellazioni | PostgreSQL su Neon | Francoforte (UE) |
 | backup cifrati | Cloudflare R2 | giurisdizione UE (da impostare quando si crea il bucket) |
+| leghe tra amici (impronta della chiave del dispositivo, nomi scelti, partite; nessun account) | Durable Object «Lega» | dove Cloudflare crea l'oggetto (senza giurisdizione); si cancella 30 giorni dopo la fine o 90 di fermo |
 | stato dei tavoli, anche id dell'utente e impronta della sessione per posto | Durable Object | staging: **UE**; produzione: dove Cloudflare crea l'oggetto (vicino a chi apre il tavolo) finché gli account sono spenti, poi **UE** (`TAVOLI_GIURISDIZIONE`); si cancella 6 ore dopo l'ultimo collegamento |
 | registro del Worker (senza email, IP, token) | Workers Logs | Cloudflare (al più 7 giorni) |
 | cookie di sessione, chiave dell'ospite | browser | |

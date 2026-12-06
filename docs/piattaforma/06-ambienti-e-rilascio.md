@@ -12,7 +12,7 @@ registro delle cancellazioni (migrazione 0002); riletto in D7. I passi da fare u
 | Come si pubblica | non si pubblica | `npx wrangler deploy --env staging` (a mano o con una seconda pipeline di Workers Builds) | Workers Builds, a ogni push sul ramo di produzione: `npx wrangler deploy` |
 | Configurazione | `.dev.vars` / `.env` (copie degli esempi, ignorate da git) | `env.staging` in `wrangler.jsonc` + segreti dello staging | livello principale di `wrangler.jsonc` + segreti della produzione |
 | Database | Postgres locale (`tools/db/pg-locale.sh`, porta 54329) o `compose.yaml` | database di staging (es. un ramo Neon), raggiunto con Hyperdrive | database di produzione (UE), raggiunto con Hyperdrive |
-| Durable Object | in memoria (Node) o simulati da `wrangler dev`, senza giurisdizione (workerd in locale non l'ha) | propri, separati dalla produzione; i tavoli **in UE** (`TAVOLI_GIURISDIZIONE=eu`) | quelli di oggi (`Room`, `Table`), senza giurisdizione; i tavoli **in UE** dal rilascio che accende gli account |
+| Durable Object | in memoria (Node) o simulati da `wrangler dev`, senza giurisdizione (workerd in locale non l'ha) | propri (`Room`, `Table`, `Lega`), separati dalla produzione; i tavoli **in UE** (`TAVOLI_GIURISDIZIONE=eu`) | quelli di oggi (`Room`, `Table`, `Lega`), senza giurisdizione; i tavoli **in UE** dal rilascio che accende gli account |
 | Email | `registro`: le email non partono, si leggono nel registro | Cloudflare Email Service (binding `EMAIL`) | Cloudflare Email Service (binding `EMAIL`) |
 | Account | a piacere (`ACCOUNTS=accesi` in `.dev.vars`) | spenti finché non ci sono database e segreti | **spenti** (oggi) |
 
@@ -82,7 +82,11 @@ deploy e l'altro. I segreti di GitHub servono solo alla CI e ai backup.
   `npx wrangler deploy --env=""` (facoltativo).
 - Prova senza pubblicare (04/12/2026, wrangler 4.165.0, `npx wrangler@4.165.0 deploy --dry-run --outdir <cartella>`):
   produzione, staging e sviluppo si costruiscono; pacchetto del Worker **215,35 KiB, 54,59 KiB compresso** (prima
-  dell'API e di Better Auth; il valore aggiornato è al §6).
+  dell'API e di Better Auth; il valore aggiornato è al §6). Dopo l'unione nella linea pubblicata (06/12/2026, wrangler
+  4.171.0): tutti e tre si costruiscono, **3.231,58 KiB, 564,44 KiB compresso**; binding della produzione `ROOMS`,
+  `TABLES`, `LEGHE`, `ASSETS`, `APP_ENV=produzione`, `ACCOUNTS=spenti` e niente altro; lo staging ripete i tre Durable
+  Object e ha in più `RL_SENSIBILE`, `RL_API` e `TAVOLI_GIURISDIZIONE=eu`. Le migrazioni (v1 `Room`, v2 `Table`, v3
+  `Lega`) si ereditano dal livello principale; i binding no (`test/api/ambienti.test.mjs`).
 - **Tavoli in UE, una volta sola** (`07-dati-personali.md` §6): nello **stesso rilascio** che mette `ACCOUNTS=accesi`
   in produzione si aggiunge `"TAVOLI_GIURISDIZIONE": "eu"` alle `vars` del livello principale (una prova di
   `test/api/config.test.mjs` non lascia accendere l'uno senza l'altro). Che cosa succede: i tavoli aperti in quel

@@ -1,17 +1,90 @@
 # Piattaforma online · 09 · I passi dell'utente
 
-Stato: D7, 04/12/2026. Che cosa deve fare **l'utente** (con i suoi account: Cloudflare, Neon, GitHub, Google, Apple)
-perché gli account si possano accendere. Il codice è pronto e provato in locale; questi passi non li può fare un
-agente, perché servono pagamenti, account personali o chiavi che non devono passare da nessun altro.
+Stato: 06/12/2026. La piattaforma è **unita nella linea pubblicata con gli account spenti** (G13: «Unisci la
+piattaforma, prima in prova»). Il sito di oggi non cambia: si gioca come prima, senza account. La prova si fa **prima
+sullo staging**, un Worker a parte (`simulatorhub-staging`) che non tocca il sito vero. Qui sotto, in ordine, che cosa
+deve fare **l'utente** (con i suoi account: Cloudflare, Neon, GitHub, Google, Apple). Questi passi non li può fare un
+agente: servono pagamenti, account personali o chiavi che non devono passare da nessun altro.
 
-**Quando**: dopo la prova dell'MVP e il via dell'utente (G10). Fino ad allora il sito pubblicato resta com'è, con gli
-account spenti. I passi si fanno **prima sullo staging**, poi sulla produzione.
+Le spunte ☐ si possono copiare in un'attività. I dettagli di ogni passo sono nei §0-§8 più sotto.
 
-Regola per tutti i segreti: **mai nella chat, mai in un file del repository, mai in un'email**. Si scrivono solo nei
-pannelli (Cloudflare, GitHub) o con `npx wrangler secret put`, e quelli da conservare vanno nel gestore di password.
-All'agente si danno solo le cose **non segrete** indicate qui sotto (nomi, id, chiavi pubbliche).
+## Regola dei segreti
 
-Le spunte ☐ si possono copiare in un'attività.
+**Mai nella chat, mai in un file del repository, mai in un'email.** I segreti si scrivono solo nei pannelli
+(Cloudflare, GitHub) o con `npx wrangler secret put`; quelli da conservare vanno nel gestore di password.
+
+| All'agente **sì** (non sono segreti) | All'agente **mai** |
+|---|---|
+| l'indirizzo dello staging (`https://simulatorhub-staging.<account>.workers.dev`) | stringhe di collegamento di Neon (`postgres://…`: hanno la password) |
+| il nome scelto e il dominio | `AUTH_SECRET`, `CANCELLAZIONI_CHIAVE` |
+| l'**id** della configurazione Hyperdrive (32 caratteri) | password dei ruoli del database |
+| l'indirizzo del mittente delle email (`noreply@<dominio>`) | chiave segreta di Turnstile (`TURNSTILE_SECRET_KEY`) |
+| la **chiave del sito** di Turnstile (pubblica) | segreto di Google (`GOOGLE_CLIENT_SECRET`) |
+| l'**ID client** di Google, il **Services ID** di Apple | client secret di Apple, file `.p8` |
+| la riga «public key: age1…» dei backup | chiave privata dei backup (`tavolata-backup.key`) |
+| i messaggi d'errore di wrangler o del pannello (senza valori segreti) | chiavi di R2, token API di Cloudflare o di GitHub, codici di 6 cifre delle email |
+
+## A. Staging senza account (gratis, si può fare subito)
+
+Serve a vedere che il sito gira uguale anche come Worker separato, con i tavoli in UE.
+
+- ☐ **A1. Pubblicare lo staging** dal proprio computer (Node 22 o più), nella cartella del progetto aggiornata: `npm
+  ci`, `npm run build`, `npx wrangler login` (si apre il browser di Cloudflare), poi `npx wrangler deploy --env staging`. Nasce il
+  Worker `simulatorhub-staging`; wrangler stampa l'indirizzo. → All'agente: l'indirizzo.
+  - Se wrangler si ferma con un errore sui **limiti di frequenza** (binding «Rate Limiting» non disponibile nel piano):
+    copiare il messaggio all'agente. Toglie i `ratelimits` dallo staging (con gli account spenti non servono) e si
+    ripubblica. La documentazione di Cloudflare non dice se il piano gratuito li ha (06 §4).
+  - (Facoltativo) Una seconda pipeline di Workers Builds per lo staging, con il comando di deploy `npx wrangler deploy
+    --env staging`. Non è necessaria: lo staging si può pubblicare a mano quando serve.
+- ☐ **A2. Provare lo staging come il sito vero**: TV (o computer) e due telefoni allo stesso tavolo, una partita
+  intera; una partita contro il computer; una lega tra amici (crea, entra con il codice, «Gioca per la lega»); un
+  telefono in pausa un minuto e poi ripreso (deve tornare al suo posto: lo staging ha i **tavoli in UE**, che in locale
+  non si possono provare). Telefono Android, **iPhone con Safari**, TV.
+- ☐ **A3. API con gli account spenti**: aprire `https://<staging>/api/stato`. Deve rispondere
+  `{"account":"spenti",…}`.
+- ☐ **A4. CSP**: Cloudflare → Workers → `simulatorhub-staging` → Logs, dopo le prove di A2. Non devono esserci righe
+  `csp-violazione` (se ci sono, copiare all'agente la direttiva e la pagina). Chi ha il progetto sul computer può anche
+  lanciare `node tools/sicurezza/csp-prova.mjs --url https://<staging>`: deve dire «nessuna violazione».
+- ☐ **A5. Dire all'agente** che cosa non va, oppure «staging senza account: tutto bene».
+
+## B. Account sullo staging (a pagamento: Workers Paid)
+
+Solo dopo A. In quest'ordine; i dettagli sono nei paragrafi indicati.
+
+- ☐ **B1.** Piano **Workers Paid** (5 $ al mese) e **gestore di password** (§0).
+- ☐ **B2.** **Nome definitivo** e **dominio** (§0): servono per le email (il mittente usa il dominio). → All'agente: il
+  dominio.
+- ☐ **B3.** **Neon**: progetto a Francoforte, Postgres 17, per ora solo il ramo dello **staging**; le migrazioni con la
+  stringa diretta; il ruolo `tavolata_app_login` (§1).
+- ☐ **B4.** **Hyperdrive dello staging senza cache** e controllo della cache (§2). → All'agente: l'id.
+- ☐ **B5.** Segreti dello staging: `AUTH_SECRET` e `CANCELLAZIONI_CHIAVE` con `--env staging`, copia della seconda nel
+  gestore di password (§3).
+- ☐ **B6.** **Email**: dominio verificato in Cloudflare Email Service (§4). → All'agente: l'indirizzo del mittente.
+- ☐ **B7.** **Turnstile**: un widget per lo staging (§4). → All'agente: la chiave del sito; la chiave segreta con
+  `npx wrangler secret put TURNSTILE_SECRET_KEY --env staging`.
+- ☐ **B8.** (Si può rimandare) **Google** e **Apple** (§4): per la prima prova bastano password e codice via email.
+- ☐ **B9.** **Pulizia** del database dello staging: il flusso della notte lavora solo sulla produzione; durante la
+  prova, una volta al giorno, `MIGRATION_DATABASE_URL="postgres://…staging…" npm run db:pulizia` dal proprio computer
+  (l'email di conferma promette che un account non confermato sparisce dopo un giorno).
+- ☐ **B10.** L'agente scrive in `env.staging` di `wrangler.jsonc` l'id di Hyperdrive, il binding delle email,
+  `AUTH_URL`, mittente e chiave del sito (e i limiti di frequenza, se in A1 erano stati tolti: con gli account servono),
+  e mette `ACCOUNTS=accesi` **solo nello staging**; l'utente ripubblica lo staging (`npx wrangler deploy --env
+  staging`).
+- ☐ **B11.** Le prove insieme sullo staging (§8): registrazione, accessi, partita con l'account, cambio dell'email,
+  cancellazione, pannello di Workers Logs, Android, iPhone (Safari), TV.
+
+## C. Produzione con gli account
+
+Solo dopo B e con il via dell'utente: §0-§8 con i valori della produzione (ramo principale di Neon, `tavolata-prod`,
+segreti senza `--env staging`), **testi legali e contatto** (§7), **backup e pulizia ogni notte** accesi prima degli
+account (§5), GitHub (§6). Nello **stesso rilascio** che accende gli account in produzione si aggiunge
+`TAVOLI_GIURISDIZIONE=eu` (§8 e 06 §4): i tavoli aperti in quel momento finiscono, quindi quando nessuno gioca.
+
+Poi la **Lega Tavolata** (lega pubblica con l'abbinamento automatico): i passi in `README.md` §«Prossimi passi».
+
+---
+
+Dettagli dei passi.
 
 ## 0. Prima di tutto
 
@@ -120,15 +193,16 @@ Dettagli in `06-ambienti-e-rilascio.md` §7.2.
 ## 8. Accendere
 
 L'agente, quando i passi sopra sono fatti per lo staging: scrive gli id e le variabili pubbliche in `wrangler.jsonc`,
-aggiunge i binding dei limiti di frequenza, mette `ACCOUNTS=accesi` **solo nello staging** e pubblica lo staging.
-Poi, insieme:
+controlla i binding dei limiti di frequenza, mette `ACCOUNTS=accesi` **solo nello staging**; l'utente pubblica lo
+staging (`npx wrangler deploy --env staging`: l'agente non ha l'accesso a Cloudflare). Poi, insieme:
 
 - ☐ Registrazione con password, conferma con il codice (l'email arriva, non nella cartella spam), accesso con email e
   con nome utente, password dimenticata.
 - ☐ Accesso con il codice, con Google, con Apple (anche con l'email nascosta), collegamento dal profilo.
 - ☐ Una partita con l'account: compare nell'esportazione dei dati.
 - ☐ Cambio dell'email dal profilo: il codice arriva al nuovo indirizzo, l'avviso al vecchio.
-- ☐ Cancellazione dell'account; il giorno dopo il backup della notte e una prova di ripristino: l'account non torna.
+- ☐ Cancellazione dell'account: nessuna riga resta. Il backup della notte e la prova di ripristino (l'account cancellato
+  non torna) lavorano sul database della produzione: si fanno al passo C (§5).
 - ☐ **Pannello di Workers Logs** (Cloudflare → Workers → il Worker dello staging → Logs), dopo le prove sopra: aprire
   qualche riga e guardare che cosa aggiunge Cloudflare a ogni richiesta (indirizzo della pagina, paese, indirizzo IP,
   altri dati della rete). Nelle nostre righe non devono esserci email, password, codici, token, cookie né indirizzi
