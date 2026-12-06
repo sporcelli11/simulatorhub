@@ -2,7 +2,8 @@
 // non sta in games/: serve solo a provare apps/hub/src/gesti.js con un contratto bersagli/lascia completo (una carta
 // con una mossa sola, una con più punti d'arrivo, due carte alzate insieme) senza il server.
 // Il collegamento con la pagina è lo stesso di main.js: coda degli stati, step(), render() con snapshot/morph/play,
-// esegui() per tocco e trascinamento, gesti.tocco() prima di data-play, gesti.errore() quando il tavolo rifiuta.
+// esegui() per tocco e trascinamento, gesti.tocco() prima di data-play, gesti.toccata() prima di esegui() (la carta
+// toccata parte subito), gesti.errore() quando il tavolo rifiuta.
 // Regole del gioco finto: si posa una carta sul tavolo, o si prende la carta in tavola dello stesso numero, o si
 // posano insieme due carte dello stesso numero. Resta il tuo turno finché non lo cambia la prova (__prova.turno).
 import { installCardSymbols, cardHTML } from '../../../apps/hub/src/cards.js';
@@ -131,7 +132,11 @@ function onError(){ prova.ultimoErrore = Date.now(); gesti.errore(); render(); }
 document.addEventListener('click', (e) => {
   if (shown && gesti.tocco(e)) return;
   const pl = e.target.closest('[data-play]');
-  if (pl && shown && app.contains(pl)) return esegui(UI.tap(shown, pl.dataset.play, sel));
+  if (pl && shown && app.contains(pl)){
+    const res = UI.tap(shown, pl.dataset.play, sel);
+    gesti.toccata(pl.dataset.play, res);
+    return esegui(res);
+  }
 });
 
 // ---------- comandi della prova ----------

@@ -123,3 +123,11 @@ test('TV in attesa: mai aria-label su p, span o div senza ruolo', () => {
     for (const m of html.matchAll(/<(p|span|div|small|b)\b[^>]*\baria-label=[^>]*>/g)) if (!/class="carta /.test(m[0])) assert.match(m[0], /\brole="/, m[0]);
   }
 });
+
+test('TV nel salotto: «Ritmo calmo» come etichetta quando il capotavola lo sceglie (voce 28), niente con «normale»', () => {
+  const html = tv([anna, bruno], 'briscola', { ritmo: 'calmo' });
+  assert.match(html, /<p class="tv-stato-tavolo tv-ritmo"><span class="stato-etichetta tono-ok" data-stato="ritmo-calmo">/);
+  assert.match(vista(html), /Ritmo calmo/);
+  assert.doesNotMatch(tv([anna, bruno], 'briscola'), /ritmo-calmo/);
+  assert.doesNotMatch(tv([anna, bruno], 'briscola', { ritmo: 'normale' }), /ritmo-calmo/);
+});

@@ -82,6 +82,19 @@ export function opzioniHTML(rules, options, { seats = null } = {}){
     ${classiche(rules, options) ? '' : '<button class="btn testo" type="button" data-act="regole-classiche">Torna alle regole classiche</button>'}</div>`;
 }
 
+/** Il ritmo del tavolo (01-voce-degli-utenti.md §6.1, voce 28; P12): non è una regola del gioco (sta in table.ritmo,
+ *  non nelle options) ma si sceglie insieme alle regole, prima della partita, con le stesse pillole. «Calmo» raddoppia
+ *  le attese del computer (services/table/src/table.js, RITMI), le pause delle prese e il tempo in vista delle scene
+ *  (coda.js, scena.js). */
+export const RITMO_NOTA = 'Calmo: il computer aspetta il doppio, prese e annunci restano in vista il doppio.';
+/** Le pillole del ritmo, per il capotavola nel foglio delle regole (data-act="ritmo", main.js). */
+export function ritmoHTML(ritmo = 'normale'){
+  const pill = (v, nome) => `<button type="button" class="pillola" role="radio" aria-checked="${ritmo === v}" data-act="ritmo" data-val="${v}"><span>${nome}</span>${v === 'normale' ? DI_SOLITO : ''}</button>`;
+  return `<fieldset class="opzione" data-k="opt-ritmo"><legend>Ritmo</legend>
+    <div class="pillole" role="radiogroup" aria-label="Ritmo">${pill('normale', 'Normale')}${pill('calmo', 'Calmo')}</div>
+    <p class="nota">${RITMO_NOTA}</p></fieldset>`;
+}
+
 // le carte in ordine di forza o di valore, disegnate con il mazzo scelto (solo dove aiuta)
 const FILA = {
   briscola: ['S1', 'S3', 'S10', 'S9', 'S8', 'S7', 'S6', 'S5', 'S4', 'S2'],

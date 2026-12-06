@@ -12,7 +12,7 @@ import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, per
 import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
 import { savedName } from './net.js';
-import { regoleHTML, opzioniHTML, riassuntoRegole, regoleCambiate, opzioniValide, passiHTML } from './regole.js';
+import { regoleHTML, opzioniHTML, riassuntoRegole, regoleCambiate, opzioniValide, passiHTML, RITMO_NOTA } from './regole.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 export const stagioneFeste = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
@@ -233,17 +233,19 @@ export function sceltaComputer(id){
     id,
     posti: g.computer.scelte.includes(saved.posti) ? saved.posti : g.computer.posti,
     livello: LIVELLI.some((l) => l.id === saved.livello) ? saved.livello : 'normale',
+    ritmo: saved.ritmo === 'calmo' ? 'calmo' : 'normale',
     opzioni: opzioniValide(GAMES[id]?.rules, saved.opzioni),
     aperte: false,
     nome: false,   // «Cambia» accanto al nome: si riscrive
   };
 }
-export const ricordaComputer = (s) => ricordo.set(`tavolata.computer.${s.id}`, JSON.stringify({ posti: s.posti, livello: s.livello, opzioni: s.opzioni }));
+export const ricordaComputer = (s) => ricordo.set(`tavolata.computer.${s.id}`, JSON.stringify({ posti: s.posti, livello: s.livello, ritmo: s.ritmo, opzioni: s.opzioni }));
 const pill = (act, val, on, text) => `<button type="button" class="chip" role="radio" aria-checked="${on}" data-act="${act}" data-val="${val}">${text}</button>`;
 
-/** Riquadro «contro il computer» (08 S9): posti, livello, regole («Regole classiche» o «2 regole cambiate», con
- *  l'icona delle regole; quali, il lettore di schermo le legge e «Cambia» le mostra), nome solo se manca (la pedina e
- *  il nome con «tu», «Cambia»), «Inizia». Sta nella scheda in modo computer e nella rotta #/gioco/<id>/computer. */
+/** Riquadro «contro il computer» (08 S9): posti, livello, ritmo (backlog 28; con «Calmo» la riga che dice che cosa
+ *  cambia), regole («Regole classiche» o «2 regole cambiate», con l'icona delle regole; quali, il lettore di schermo le
+ *  legge e «Cambia» le mostra), nome solo se manca (la pedina e il nome con «tu», «Cambia»), «Inizia». Sta nella scheda
+ *  in modo computer e nella rotta #/gioco/<id>/computer. */
 function boxComputer(id, prep){
   const g = gameInfo(id), rules = GAMES[id]?.rules;
   const coppia = (n) => n === 4 && COPPIE.has(id);
@@ -259,6 +261,9 @@ function boxComputer(id, prep){
     <div class="pc-riga"><span class="pc-etichetta" id="cp-livello">${ICON.bot}<span>Livello</span></span>
     <div class="pillole" role="radiogroup" aria-labelledby="cp-livello">${LIVELLI.map((l) => pill('livello', l.id, l.id === prep.livello, l.name)).join('')}</div></div>
     <p class="nota">${liv.nota}</p>
+    <div class="pc-riga"><span class="pc-etichetta" id="cp-ritmo">${ICON.ritmo}<span>Ritmo</span></span>
+    <div class="pillole" role="radiogroup" aria-labelledby="cp-ritmo">${pill('ritmo', 'normale', prep.ritmo !== 'calmo', 'Normale')}${pill('ritmo', 'calmo', prep.ritmo === 'calmo', 'Calmo')}</div></div>
+    ${prep.ritmo === 'calmo' ? `<p class="nota">${RITMO_NOTA}</p>` : ''}
     <div class="regole-riga"><p class="regole-quali">${ICON.regole}<span>${regole}</span>${cambiate ? soloVoce(`: ${riassuntoRegole(rules, prep.opzioni)}`) : ''}</p>
       <button type="button" class="btn testo" data-act="regole-computer" aria-expanded="${prep.aperte}">${prep.aperte ? 'Chiudi' : 'Cambia'}</button></div>
     ${prep.aperte ? opzioniHTML(rules, prep.opzioni, { seats: prep.posti }) : ''}

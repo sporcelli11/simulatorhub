@@ -4,7 +4,8 @@
 //
 // Collegamenti: att = { role: 'tv' } oppure { role: 'p', id } dopo il saluto.
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
-//   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega)
+//   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega) ·
+//   ritmo { ritmo: 'normale' | 'calmo' }
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
 // Chi ospita sa chi è collegato (online: insieme degli id dei giocatori) e lo passa a handle e stateFor; quando i
 // collegamenti cambiano chiama presence(), e punta la sveglia su wakeAt() (mossa del computer, capotavola assente).
@@ -27,6 +28,12 @@ import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } fr
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000 });
+/** Il ritmo del tavolo (01-voce-degli-utenti.md §6.1, voce 28; schema P12): lo sceglie il capotavola prima della
+ *  partita e lo vedono tutti. Il numero moltiplica le attese del computer (qui) e, sui telefoni e sulla TV, le pause
+ *  dei fotogrammi e il tempo in vista delle scene (apps/hub/src/coda.js, FATTORE_RITMO: la prova controlla che siano
+ *  uguali). Nessun tempo per turno: le persone non hanno mai fretta. */
+export const RITMI = Object.freeze({ normale: 1, calmo: 2 });
+const fattoreDi = (t) => RITMI[t.ritmo] || 1;
 /** Un collegamento nuovo con questo ruolo si rifiuta? 'troppe-tv' (il tavolo è già su TABLE_LIMITS.tvs TV), 'troppi'
  *  (già members * 2 + tvs collegamenti) oppure null. ruoli: i ruoli dei collegamenti aperti, senza quelli di cui il nuovo
  *  prende il posto (schermoDi). Lo usano il Durable Object, il server di sviluppo e GET /api/tavoli/CODICE, che lo dice
@@ -57,7 +64,7 @@ export async function hashKey(key){
 
 export function createTable(code, now = Date.now()){
   return { v: 1, code, phase: 'salotto', members: [], nextId: 1, game: null, options: {}, match: null, seats: [], botAt: null, played: 0,
-    capo: null, away: null, createdAt: now, touchedAt: now, lega: null, uscita: [], esitoLega: null };
+    capo: null, away: null, createdAt: now, touchedAt: now, lega: null, uscita: [], esitoLega: null, ritmo: 'normale' };
 }
 
 const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, TABLE_LIMITS.nameMax);
@@ -156,8 +163,9 @@ function scheduleBot(t, games, now){
   const m = matchOf(t, games);
   if (!m || t.phase !== 'partita') return;
   const bm = botMove(t, m, games);
-  // il riepilogo di una mano che chiude il computer (banco) resta un po' di più, per leggerlo
-  if (bm) t.botAt = now + (bm.legal.every((a) => SERVICE.has(a.type)) ? TABLE_LIMITS.botServiceDelayMs : TABLE_LIMITS.botDelayMs);
+  // il riepilogo di una mano che chiude il computer (banco) resta un po' di più, per leggerlo; con il ritmo «calmo»
+  // il computer aspetta il doppio
+  if (bm) t.botAt = now + (bm.legal.every((a) => SERVICE.has(a.type)) ? TABLE_LIMITS.botServiceDelayMs : TABLE_LIMITS.botDelayMs) * fattoreDi(t);
 }
 function afterMove(t, m, games, now){
   t.match = m.snapshot();
@@ -299,6 +307,13 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null };
       return done();
     }
+    case 'ritmo': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      if (!Object.hasOwn(RITMI, msg.ritmo)) return fail('ritmo', 'Scegli Normale o Calmo.');
+      table.ritmo = msg.ritmo;
+      return done();
+    }
     case 'salotto': {
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       if (table.phase === 'partita') rapportoInterrotta(table, me, now);   // «Interrompi»: in una partita di lega resta scritto
@@ -343,7 +358,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale',
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),

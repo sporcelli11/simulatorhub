@@ -172,11 +172,13 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   const invitaGrande = capo && g && !conTv && n === 1;
   // lega: la riga «Partita della lega …» (leghe.js); tondoLega: il capotavola ha leghe e può scegliere per quale si gioca
   const tondi = `<div class="tondi">${invitaGrande ? '' : tondo(invita, 'condividi', 'Invita', { extra: `data-code="${r.code}"` })}${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && GAMES[g?.id]?.bot ? tondo('foglio-computer', 'bot', 'Computer') : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
+  // il ritmo scelto dal capotavola (backlog 28), per tutti; si scrive solo quando non è quello di sempre
+  const ritmo = st.table.ritmo === 'calmo' ? stato('ritmo-calmo') : '';
   if (!capo){
     const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Pronti: il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
     return `<div class="salotto">${bars}${testa(r, g, false)}
       ${ovale}
-      <p class="stato" role="status">${frase}</p>
+      <p class="stato" role="status">${frase}${ritmo ? `${soloVoce('.')}${ritmo}` : ''}</p>
       ${lega}
       ${tondi}
     </div>`;
@@ -187,7 +189,7 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   if (!g) return conProposte((proposte) => `${testa(r, null, true)}${ovale}${lega}<h1 class="titolo-schermo">Che gioco?</h1>
     <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button>${proposte}`);
   // la riga di stato: «TV collegata» (etichetta di stato) e quanti mancano (persone e parole)
-  const riga = `${conTv && tvOk ? stato('tv-collegata') : ''}${manca ? dato({ ico: 'persone', valore: manca }) : ''}`;
+  const riga = `${conTv && tvOk ? stato('tv-collegata') : ''}${manca ? dato({ ico: 'persone', valore: manca }) : ''}${ritmo}`;
   const principale = conTv ? (tvOk ? '' : `<button class="bt btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button>`)
     : (invitaGrande ? `<button class="bt" type="button" data-act="invita" data-code="${r.code}">${ICON.condividi}<span>Invita</span></button>` : '');
   const corpo = (proposte) => `${testa(r, g, true)}

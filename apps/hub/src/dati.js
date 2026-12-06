@@ -146,6 +146,8 @@ export const STATI = Object.freeze({
   pronti: { testo: 'Pronti', ico: 'spunta', tono: 'ok' },
   scollegato: { testo: 'Scollegato', tono: 'errore' },
   'tv-collegata': { testo: 'TV collegata', ico: 'tv', tono: 'ok' },
+  // il ritmo del tavolo scelto dal capotavola (backlog 28): si scrive solo quando non è quello di sempre
+  'ritmo-calmo': { testo: 'Ritmo calmo', ico: 'ritmo', tono: 'ok' },
 });
 /** Un'etichetta di stato. voce: la frase intera se la parola sola non basta («Lega finita»). */
 export function stato(chiave, { voce = '' } = {}){

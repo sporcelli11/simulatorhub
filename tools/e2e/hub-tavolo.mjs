@@ -349,9 +349,17 @@ try {
     await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('[data-form="computer"]');
     await solo.click('[data-form="computer"] button[type="submit"]'); await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
   };
-  await nuovaPartita();   // fermi sulla mano: la mano disegnata compare una volta e si ricorda
-  await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });
-  await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
+  // la mano disegnata compare la prima volta che si resta fermi 700 ms su una mano che si può giocare: nella partita di
+  // prima è già successo se un tocco è arrivato tardi (la carta toccata lascia la mano e Playwright aspetta che la mano
+  // sia ferma prima del tocco dopo: 01, voce 19). Se no compare adesso, fermi sulla mano, e si ricorda.
+  const giaVista = (await aiuti()).includes('tavolata.aiuto.trascina');
+  await nuovaPartita();
+  if (!giaVista){
+    await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });
+    await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
+  }
+  await solo.waitForTimeout(1500);
+  assert.equal(await solo.locator('.gesti-aiuto').count(), 0, 'una volta sola');
   assert.deepEqual(await aiuti(), ['tavolata.aiuto.trascina', 'tavolata.giocato.briscola', 'tavolata.intro'], 'aiuti già visti');
   await solo.evaluate(() => { location.hash = '#/come'; });
   await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');

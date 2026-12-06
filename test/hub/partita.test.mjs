@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { GAMES } from '../../games/index.js';
 import { createMatch, resolveOptions } from '../../packages/engine/src/match.js';
 
-const { phoneGameHTML, finePiede } = await import('../../apps/hub/src/partita.js');
+const { phoneGameHTML, finePiede, ULTIMA_PRESA, SENZA_FONTE, chipUltimaPresa, carteUltimaPresa } = await import('../../apps/hub/src/partita.js');
 const { tvScreen } = await import('../../apps/hub/src/tv.js');
 const UI = {};
 for (const id of Object.keys(GAMES)) UI[id] = (await import(`../../games/${id}/ui.js`)).default;
@@ -365,4 +365,29 @@ test('10 §2: le mani lunghe di Burraco e Scala 40 stanno in due file al massimo
   const html = UI['scala-40'].hand(stateFor('scala-40', s4, 1, 'partita'));
   assert.equal((html.match(/class="s4-fila"/g) || []).length, 2, '13 carte in due file');
   assert.match(html, /<div class="s4-mano"><div class="s4-righe"><div class="s4-fila">/);
+});
+
+// 01-voce-degli-utenti.md, voci 19 e 28: il chip «Ultima presa» solo dove la regola tradizionale permette di guardare
+// l'ultima presa, con la fonte in docs/gaming-hub/ricerca/. Il 06/12/2026 nessuna ricerca lo dice (per lo Scopone dice
+// il contrario): il chip non c'è in nessun gioco, e i giochi con le prese sono elencati con quello che dice la ricerca.
+test('ultima presa: il chip solo nei giochi ammessi dalla ricerca (oggi nessuno); con un elenco finto compare, con le carte', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.deepEqual(Object.keys(ULTIMA_PRESA), [], 'nessun gioco ha una fonte che lo permetta');
+  const ricerca = (f) => readFileSync(new URL(`../../docs/gaming-hub/ricerca/${f}`, import.meta.url), 'utf8');
+  assert.match(ricerca('carte-italiane.md'), /Le prese già fatte restano \*\*coperte\*\* \(la memoria è il gioco: non offrire lo storico\)/, 'Scopone: la fonte citata in SENZA_FONTE');
+  for (const id of ['briscola', 'tressette', 'scopa', 'scopone', 'rubamazzo']){
+    assert.ok(SENZA_FONTE[id], `${id}: che cosa dice la ricerca`);
+    // a metà partita, con un'ultima presa nella vista: il chip non compare né nel guscio né da solo
+    const m = play(id, { until: (mm, k) => k > 6 && mm.legal(0).length > 0 && carteUltimaPresa(mm.view(0)).length > 0 });
+    const st = stateFor(id, m, 0, 'partita');
+    assert.ok(carteUltimaPresa(st.view).length >= 2, `${id}: c'è un'ultima presa`);
+    assert.equal(chipUltimaPresa(st), '');
+    assert.doesNotMatch(phoneGameHTML({ code: 'ABCDE' }, st, UI[id], null), /ultima-presa/);
+    // con il gioco ammesso (un elenco finto, come se la ricerca lo dicesse): il chip con le carte, senza data-card
+    const chip = chipUltimaPresa(st, { ammessi: { [id]: 'prova' } });
+    assert.match(chip, /<details class="ultima-presa" data-k="ultima-presa"><summary class="chip"><svg[^>]*>[\s\S]*?<\/svg><span>Ultima presa<\/span><\/summary>/);
+    for (const c of carteUltimaPresa(st.view)) assert.ok(chip.includes(`data-faccia="${c}"`), `${id}: la carta ${c}`);
+    assert.doesNotMatch(chip, /data-card=/, 'ogni carta una volta sola per disegno: niente data-card nel chip');
+  }
+  for (const id of ['tombola', 'sette-e-mezzo', 'burraco']) assert.equal(chipUltimaPresa(stateFor(id, play(id, { until: (mm, k) => k > 4 }), 0, 'partita'), { ammessi: { [id]: 'prova' } }), '', `${id}: niente prese, niente chip`);
 });

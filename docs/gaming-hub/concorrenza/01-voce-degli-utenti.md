@@ -924,6 +924,21 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
 19. **Lo schermo non resta indietro.** Scene dall'ultimo stato in coda, scene intermedie accorciate quando ce n'è più di
     una, ultima presa come chip, carta che lascia la mano al tocco; script e2e con 8 telefoni che misura il tempo mossa
     → TV con un tetto scritto. File: `main.js:165-185`, `gesti.js`, `games/*/ui.js`, `tools/e2e/`.
+    **Fatto** (ramo `ci/ritmo`, 06/12): la coda degli stati sta in `apps/hub/src/coda.js` (prima in `main.js`). I
+    fotogrammi di uno stato nuovo si calcolano dall'ultimo stato in coda, non dalla scena sullo schermo: prima, con gli
+    stati più veloci delle scene, la presa dopo si perdeva o mostrava carte già prese (Scopa in 2, due stati durante
+    una scena: su 522 casi 208 prese perse e 314 con la tavola sbagliata; Scopa in 4, uno stato durante la scena: 701
+    su 701 sbagliate). Quando dietro a una scena ne aspetta un'altra, quella sullo schermo resta al più 400 ms, anche se
+    era già cominciata; l'ultima resta intera. La carta toccata lascia subito la mano e vola verso il punto d'arrivo
+    che avrebbe preso trascinandola (`gesti.js`, `toccata`); se il tavolo rifiuta, o non risponde in 4 s, torna in
+    mano; una mossa che non porta la carta da nessuna parte («Tengo» del Cucù) non vola. Il chip «Ultima presa» c'è
+    (`partita.js`, `chipUltimaPresa`) ma non si vede in nessun gioco: vedi la #28. Prove: `test/hub/coda.test.mjs`
+    (con la coda di prima 5 prove su 9 rosse), `test/hub/gesti.test.mjs`, `tools/e2e/hub-gesti.mjs`,
+    `tools/e2e/hub-ritmo.mjs`: Tombola con 8 telefoni e la TV, Briscola in 4, Scopa contro tre computer, con i tetti
+    scritti nel file. Misure su questa macchina (6 giri): «Estrai» → TV al più 46 ms, → tutti gli 8 telefoni al più
+    46 ms, carta toccata → TV al più 23 ms; dal turno al nastro «Tocca a te» solo l'ultima presa (scarto 12-30 ms),
+    con la coda di prima scarti fino a 1948 ms (3 giri su 3 rossi). Non provato su telefoni e TV veri né su una rete
+    vera (L2): lì conta il tempo della rete. Il volo della carta al tocco su Safari: DA VERIFICARE SU IPHONE.
 20. **Briscola al meglio di 3.** Opzione «partita»: una smazzata, al meglio di 3, al meglio di 5; base al meglio di 3
     (G7). Fase «smazzata», mazziere che gira, 60 a 60 che non conta. File: `games/briscola/rules.js:42-59`, `ui.js`,
     `bot.js`, prove.
@@ -956,6 +971,18 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     l'organizzatore. File: `packages/leghe/src/privata.js`, `services/lega/src/lega.js`, `apps/hub/src/leghe.js`.
 28. **Ritmo calmo.** «Ritmo: normale / calmo» del capotavola, che raddoppia attese e scene; chip «Ultima presa» solo
     se la fonte permette di guardarla. File: `table.js:26`, `main.js`, `menu-tavolo.js`, `games/*/ui.js`.
+    **Fatto** (ramo `ci/ritmo`, 06/12): `table.ritmo` («normale» o «calmo»), messaggio `ritmo` solo dal capotavola e
+    fuori dalla partita (`table.js`, `RITMI`). Si sceglie nel foglio delle regole del salotto («Ritmo: Normale ·
+    Calmo») e nella preparazione contro il computer; con «Calmo» tutti vedono l'etichetta «Ritmo calmo» (telefoni nel
+    salotto e TV). «Calmo» raddoppia l'attesa del computer (1100 → 2200 ms, il riepilogo 4000 → 8000), le pause dei
+    fotogrammi (la presa completa 1500 → 3000 ms), il tempo in vista delle scene e i 400 ms della scena accorciata; i
+    movimenti delle carte no (13 §3). Ultima presa: nessuna ricerca dice che si può guardare, per nessun gioco, e per
+    lo Scopone `carte-italiane.md` (scheda 20) dice il contrario: «Le prese già fatte restano coperte». Il chip resta
+    spento ovunque; `SENZA_FONTE` in `partita.js` elenca Briscola, Tressette, Scopa, Scopone e Rubamazzo con quello
+    che dice la ricerca. Il Tressette mostra già l'ultima presa sul tavolo (`games/tressette/ui.js`) senza una fonte:
+    da decidere con la fonte. Prove: `test/table/table.test.mjs`, `test/hub/coda.test.mjs`,
+    `test/hub/partita.test.mjs`, `test/hub/salotto.test.mjs`, `test/hub/tv.test.mjs`, `tools/e2e/hub-ritmo.mjs` (con
+    «calmo» il computer risponde in 2201-2206 ms invece di 1099-1102, la presa resta 3004 ms invece di 1504).
 29. **Da solo anche senza rete.** Il tavolo gira nella pagina con `connectLocal()`. **Non subito**: è un secondo
     ambiente del tavolo (tempi, salvataggio, computer), per me taglia L; la #1 copre prima il caso più comune.
 30. **Novità con «Come prima».** **Non subito**: serve quando arrivano i primi utenti veri.

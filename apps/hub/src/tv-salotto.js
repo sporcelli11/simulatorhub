@@ -91,7 +91,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
       <div class="tv-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>
       <div class="tv-seduti">${fascia}${legaTV(st, g)}
         <h2>Al tavolo</h2><ul class="membri tv-membri">${ms.map(seduto).join('')}</ul>
-        ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}</div>
+        ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}${st.table.ritmo === 'calmo' ? `<p class="tv-stato-tavolo tv-ritmo">${stato('ritmo-calmo')}</p>` : ''}</div>
       ${isReceiver ? '' : `<div class="tv-trasmetti"><div class="tv-trasmetti-cosa"><p>${ICON.specchio}<span><b>Questo schermo è il tavolo:</b> duplicalo sulla TV</span></p>
         <p class="tv-promessa">${ICON.carte}<span>Le carte restano sui telefoni</span>${soloVoce(': qui non si vedono le carte di nessuno.')}</p></div>
         <button class="btn chiaro" type="button" data-act="come-tv">${ICON.aiuto}<span>Come si fa</span></button>

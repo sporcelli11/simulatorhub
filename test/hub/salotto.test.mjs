@@ -333,3 +333,25 @@ test('«Il capotavola diventa…»: lo stesso giocatore che sceglie il tavolo, i
   assert.equal(altroCapo(st).name, 'Bruno', 'nessuno collegato: il primo giocatore vero');
   assert.equal(altroCapo(stato({ n: 1 })), null);
 });
+
+// 01-voce-degli-utenti.md, voce 28: il ritmo scelto dal capotavola lo vedono tutti, come etichetta (icona e parole);
+// si scrive solo quando è «calmo» (normale è quello di sempre). Il capotavola lo sceglie nel foglio delle regole.
+test('ritmo «calmo»: l\'etichetta «Ritmo calmo» nella riga di stato, per l\'ospite e per il capotavola; niente con «normale»', async () => {
+  const { ritmoHTML, RITMO_NOTA } = await import('../../apps/hub/src/regole.js');
+  const calmo = (me) => { const st = stato({ me }); st.table.ritmo = 'calmo'; return lobbyHTML(r, st, gameInfo('briscola'), { modo: 'tv' }); };
+  for (const me of ['g1', 'g2']){
+    const html = calmo(me);
+    assert.equal(conta(html, /data-stato="ritmo-calmo"/g), 1, `${me}: una volta`);
+    assert.match(html, /<span class="stato-etichetta tono-ok" data-stato="ritmo-calmo"><svg class="ico"[^>]*>[\s\S]*?<\/svg><span>Ritmo calmo<\/span><\/span>/);
+    assert.equal(conta(salotto({ me }, 'tv'), /ritmo-calmo/g), 0, `${me}: con il ritmo di sempre niente etichetta`);
+  }
+  // l'ospite: la frase e l'etichetta sono due frasi anche per il lettore di schermo
+  assert.match(calmo('g2'), /role="status">Pronti: il via lo dà Anna<span class="solo-voce">\.<\/span><span class="stato-etichetta/);
+  // le pillole del capotavola: due scelte, una sola accesa, «Di solito» su Normale, la nota che dice che cosa cambia
+  const p = ritmoHTML('calmo');
+  assert.match(p, /<legend>Ritmo<\/legend>/);
+  assert.match(p, /aria-checked="false" data-act="ritmo" data-val="normale"><span>Normale<\/span>/);
+  assert.match(p, /aria-checked="true" data-act="ritmo" data-val="calmo"><span>Calmo<\/span><\/button>/);
+  assert.ok(p.includes(RITMO_NOTA));
+  assert.match(ritmoHTML(), /aria-checked="true" data-act="ritmo" data-val="normale"/);
+});
