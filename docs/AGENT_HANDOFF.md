@@ -6,7 +6,11 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 ## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
-Ultimo aggiornamento: **06/12/2026 notte**, **prima ondata dal confronto con i concorrenti pubblicata** (diario passo
+Ultimo aggiornamento: **06/12/2026**, **informazioni come entità pubblicate** (diario passo 17): date, numeri e stati
+in etichette con icona e parola, testo lungo solo per titoli, descrizioni e regole (regole e correttivi in
+`docs/gaming-hub/redesign/14-informazioni-come-entita.md`; pagina privata «Informazioni come entità: prima e dopo»,
+link nel diario); con loro il **compagno computer della Briscola** che segue le convenzioni (voce 8 del confronto).
+Prima, lo stesso giorno: **prima ondata dal confronto con i concorrenti pubblicata** (diario passo
 16): il tavolo non sparisce dopo un buco di rete, lo schermo come tavolo senza giocatore fantasma, avviso per i browser
 troppo vecchi, fonti delle regole senza siti commerciali, «Rivedi i suggerimenti» che fa quello che dice. Pagine
 private nuove che aspettano una scelta: «Regole: due scelte» (https://claude.ai/artifact/AMrVtysVRqpfZFATH3FjT7) e

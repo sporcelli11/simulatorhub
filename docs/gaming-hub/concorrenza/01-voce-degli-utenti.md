@@ -847,6 +847,13 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    `games/briscola/rules.js:90-105`, `games/briscola/bot.js`, `games/scopone/bot.js`, `test/games/briscola.test.mjs`,
    `livelli.test.mjs`. Perché: primo tema della Briscola WhatWapp (52/200); e oggi la nota «Bravo: si ricorda le carte
    uscite» (`menu.js:208`) non vale per la Briscola.
+   **Fatto per la Briscola** (ramo `ci/compagno`, 06/12): la vista ha `played` (carte delle prese chiuse, mai mani o
+   tallone); «normale» ricorda briscole e carichi, «bravo» tutte le carte e a tallone finito prova i modi di dividere
+   le carte che non vede (tetto di 10.000 posizioni). Su 2000 partite a 4 con semi fissi: asso di briscola sprecato su
+   meno di 10 punti nelle ultime 4 prese 3,9% → 0,7% («normale») e 3,9% → 1,8% («bravo»); da ultimo, il «bravo» che
+   supera con la briscola la presa del compagno 15 → 0; «bravo» contro «normale» 55%. Prove in
+   `test/games/briscola.test.mjs` e `livelli.test.mjs`. Resta da fare: lo Scopone (niente prese, serve un lavoro a sé) e
+   la Briscola in 3. Non verificato con persone vere (L5).
 9. **Carte grandi e tavolo a zone (G12).** «Carte grandi» nel menu ⋯ e un controllo geometrico nell'e2e a 360×640 e
    412×915 che fallisce se una carta copre un nome o il turno. **Non subito**: taglia L, aspetta la decisione G12.
 10. **Dire quello che è già vero.** Una riga sotto il marchio («Gratis, senza pubblicità, senza account»), un invito
