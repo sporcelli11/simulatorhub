@@ -3,6 +3,7 @@
 // label, names, help, advanced e when con valori di riserva.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CATALOG, giocabili, giochiDi, gameInfo, durataTesto } from '../../games/catalog.js';
 import { GUIDE, guida } from '../../games/guide.js';
 import { GAMES } from '../../games/index.js';
@@ -58,6 +59,32 @@ test('inizio (08 S1-S5, 09 §4): «Come giocate?» con la mano dei tre modi, «G
   const come = menuScreen({ view: 'come' }).html;
   assert.match(come, /Chromecast o Google TV/);
   assert.match(come, /niente denaro/);
+});
+
+test('inizio (voce 5): sotto i tre modi «Usa come tavolo», un pulsante discreto che apre il tavolo come TV', () => {
+  const html = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html;
+  // un pulsante (non un collegamento: apre un tavolo), testo sottolineato, raggiungibile con le frecce del telecomando
+  // (main.js: button.btn); un verbo e due parole (scrittura-tavolata: pulsanti), l'icona della TV (icons.js: lo schermo
+  // grande del tavolo); per il lettore di schermo il nome intero comincia con il testo che si vede
+  assert.match(html, /<button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo"><svg[^>]*data-ico="tv"[\s\S]*?<\/svg><span>Usa come tavolo<\/span><span class="solo-voce"> questo schermo<\/span><\/button>/);
+  assert.equal((html.match(/data-act="schermo-tavolo"/g) || []).length, 1);
+  assert.ok(html.indexOf('class="mano-modi"') < html.indexOf('data-act="schermo-tavolo"'), 'sotto i tre modi');
+  assert.ok(html.indexOf('class="bt gioca-modo"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Gioca …»: non prende il posto dell\'azione principale');
+  assert.ok(html.indexOf('data-form="codice"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Hai un codice?»');
+});
+
+test('inizio sul telefono: al massimo 15 parole (09 §2.5); «Usa come tavolo» e il resto della riga sotto il marchio solo da 600 px', () => {
+  // menu.css: sotto i 600 px il pulsante dello schermo e «, senza pubblicità, senza account» non si vedono
+  const css = readFileSync(new URL('../../apps/hub/src/menu.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(max-width: 599\.98px\) \{\s*\.inizio-corpo \.schermo-tavolo, \.inizio-promessa \.promessa-resto \{ display: none; \}\s*\}/);
+  for (const modo of [null, 'tv', 'telefoni', 'computer']){
+    const html = conModo(modo, () => menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html);
+    const telefono = html.replace(/<span class="promessa-resto">[^<]*<\/span>/, '').replace(/<button[^>]*schermo-tavolo[\s\S]*?<\/button>/, '')
+      .replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<p class="errore"[^>]*hidden><\/p>/g, '').replace(/<[^>]+>/g, ' ');
+    const w = telefono.match(/\p{L}[\p{L}'’]*/gu) || [];
+    assert.ok(w.length <= 15, `modo ${modo}: ${w.length} parole: ${w.join(' ')}`);
+    assert.ok(w.includes('Gratis'), 'sotto il marchio resta «Gratis»');
+  }
 });
 
 test('catalogo contro il computer: solo i 9 giochi con il computer; con la TV e i telefoni il tocco apre il tavolo', () => {

@@ -177,6 +177,9 @@ export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Inv
     <div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
       <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(location.host)}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}, su ${location.host}`)}</p></div>
     <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Condividi il link</span></button>`;
+/** Il testo dell'invito che parte con «Condividi il link» (main.js, condividi): basta toccare il link, niente da
+ *  installare (01-voce-degli-utenti.md §6.1, voce 10; schema P27). nome: il gioco scelto, se c'è. */
+export const testoInvito = (code, url, nome = '') => `${nome ? `Vieni a giocare a ${nome}` : `Vieni al tavolo ${code}`}: tocca il link, niente da installare. ${url}`;
 export function apriInvita(code){
   const d = finestra('foglio-invita', 'foglio-invita');
   d.innerHTML = invitaHTML(code);

@@ -829,6 +829,16 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    già previsto. Allineare `docs/gaming-hub/07-roadmap.md:28`. File: `menu.js:109-124`, `main.js:89-105`,
    `tv-salotto.js:47`. Perché: rimette il tablet in orizzontale come tavolo di famiglia (P25) e mette le TV Samsung e
    LG, senza Chromecast, alla pari.
+   **Fatto** (ramo `ci/inizio`, 06/12): sotto i tre modi e il codice dell'Inizio «Usa come tavolo» con l'icona della TV,
+   solo sugli schermi larghi almeno 600 px (tablet, computer, browser della TV; sul telefono l'Inizio resta entro 15
+   parole). Apre un tavolo e va dritto a `#/tv/CODICE`, senza nome e senza posto; codice e QR subito; il tavolo non si
+   ricorda tra gli ultimi di quello schermo. Il primo telefono che entra è il capotavola: era già così in `table.js`
+   (`capoOf`, la TV non è un giocatore). Con il telecomando su e giù escono dal campo del codice (solo da lì: le scelte
+   a gruppo e gli altri campi tengono le frecce). Roadmap allineata. Prove: `test/hub/catalogo.test.mjs`,
+   `tools/e2e/hub-trasmissione.mjs` (con le frecce fino al pulsante, QR intero, primo telefono capotavola che sceglie
+   il gioco; frecce in `#/leghe/nuova`), `tools/e2e/hub-tavolo.mjs` (sul telefono il pulsante non c'è). Non verificato:
+   browser e telecomandi veri delle TV Samsung (Tizen) e LG (webOS), tablet Android veri, iPad e Safari (DA VERIFICARE
+   SU IPHONE).
 6. **Chi manca si vede, e il computer può giocare al suo posto.** Passo 1 (S): pedina spenta e «scollegato» sul posto, e
    sulla TV «Tocca a Bruno · scollegato». Passo 2 (M): dopo 60 s il capotavola vede «Fai giocare il computer per
    Bruno»; il posto diventa «Bruno · computer» e torna a Bruno quando rientra. Mai in automatico. In lega il rapporto
@@ -862,6 +872,21 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     gioca le mosse che puoi fare tu»; una prova «niente muri» (Premium, VIP, Gold, abbonamento, sblocca). File:
     `menu.js:109-124, 263-271`, `main.js:335-340`, `apps/hub/index.html`, `games/guide.js`,
     `test/hub/catalogo.test.mjs`. Testi con la skill `scrittura-tavolata`.
+    **Fatto** (ramo `ci/inizio`, 06/12): sotto il marchio «Gratis, senza pubblicità, senza account» sugli schermi da
+    600 px in su; sul telefono solo «Gratis», perché la riga intera porta l'Inizio a 19 parole contro il tetto di 15
+    (`redesign/09-pelle-sul-tavolo.md` §2.5, decisione G9): la riga intera anche sul telefono è una scelta dell'utente.
+    L'invito dice «tocca il link, niente da installare»; la descrizione della pagina dice gratis, senza pubblicità,
+    senza account, niente da installare; in «Come funziona» «C'è un tempo per il turno?» e «Si paga qualcosa?». Nelle
+    regole dei 9 giochi con il computer, nella pagina e nel foglio al tavolo, una riga scritta una volta in
+    `apps/hub/src/regole.js`: «Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi fare
+    tu.» Non «solo le sue carte»: nella Briscola in quattro, finito il mazzo, i compagni vedono le carte l'uno dell'altro
+    (Sì di solito), anche il computer. Prove: `test/hub/muri.test.mjs` (niente Premium, VIP, Gold, abbonamento, sblocca
+    nelle pagine e nei file con i testi; le righe nuove ci sono; il computer riceve la vista di un telefono al suo posto,
+    con il minimo e il massimo dei posti di ogni gioco e nella Briscola in quattro fino alla fine; nessuna sveglia sul
+    turno di una persona; il capotavola toglie solo i computer), `test/hub/catalogo.test.mjs` (Inizio sul telefono entro
+    15 parole), `tools/e2e/hub-tavolo.mjs`. Non verificato: il foglio di condivisione dei telefoni veri (Android; DA
+    VERIFICARE SU IPHONE): il testo contiene già il link e `navigator.share` riceve anche `url`, qualche app potrebbe
+    mostrarlo due volte, come prima di questo ramo.
 11. **Riprendi il tuo posto.** Se entra una persona nuova durante la partita mentre un posto umano è scollegato:
     «Eri seduto qui?»; il capotavola conferma e la chiave passa al nuovo telefono; in alternativa un codice del posto
     di 4 cifre nel menu ⋯. File: `table.js:169-185`, `salotto.js`, `menu-tavolo.js`. Perché: il posto oggi dipende da

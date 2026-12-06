@@ -30,10 +30,13 @@ header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(
   box-shadow: 0 3px 0 var(--oro-spessore); }
 .marchio-tondo .logo { width: 2rem; height: 2rem; }
 .barra-inizio .torna { margin-right: auto; min-width: 0; }
+/* sotto il marchio, su una riga sua, quello che è già vero (voce 10): una descrizione, non un dato */
+header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
+.inizio-promessa { flex: 1 1 100%; margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
 .torna span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .torna b { font-weight: 400; letter-spacing: .08em; }
 .inizio-corpo { display: flex; flex-direction: column; gap: var(--spazio-3); max-width: 30rem;
-  min-height: calc(100vh - 4.25rem); min-height: calc(100dvh - 4.25rem); }
+  min-height: calc(100vh - 5.625rem); min-height: calc(100dvh - 5.625rem); }
 .titolo-schermo { margin: var(--spazio-2) 0 0; font: 400 var(--fs-titolo)/1.05 var(--font-titoli); text-align: center; }
 /* tre carte avorio a ventaglio (−6°, 0, +6°); la scelta si alza di 18 px, si raddrizza, scala 1,07 e prende l'anello oro */
 .mano-modi { position: relative; height: 13.375rem; flex: none; }
@@ -66,6 +69,14 @@ header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(
 button.bt.entra-codice { width: 3.25rem; min-height: 3rem; padding: 0; border-radius: .75rem; box-shadow: 0 4px 0 var(--spessore); }
 button.bt.entra-codice:active { box-shadow: 0 1px 0 var(--spessore); transform: translateY(3px); }
 .codice .errore { margin: 0; text-align: center; }
+/* «Usa come tavolo» (voce 5): discreto, sotto il codice */
+.inizio-corpo .schermo-tavolo { align-self: center; margin-top: calc(var(--spazio-2) - var(--spazio-3)); font-size: var(--fs-2); color: var(--testo-2); }
+.inizio-corpo .schermo-tavolo .ico { width: 1.25rem; height: 1.25rem; }
+/* sul telefono l'Inizio resta entro 15 parole (09 §2.5): «Usa come tavolo» è per gli schermi grandi (tablet, computer,
+   browser della TV) e sotto il marchio resta «Gratis» */
+@media (max-width: 599.98px) {
+  .inizio-corpo .schermo-tavolo, .inizio-promessa .promessa-resto { display: none; }
+}
 .entra-corpo .codice { margin-top: var(--spazio-4); }
 
 /* ---------- catalogo del modo (08 S7, 09 §4): scaffali con le schede-mazzo, il modo nel chip ---------- */
@@ -144,6 +155,9 @@ button.modo-scelta[data-modo="telefoni"] .ico { background: var(--azzurro-500); 
 /* la regola da ricordare: un riquadro con il filo d'oro */
 .regole-chiave { margin: 0 0 var(--sp-5); padding: var(--sp-3) var(--sp-4); border-left: .3rem solid var(--oro-400); border-radius: 0 var(--r-2) var(--r-2) 0;
   background: var(--superficie-bassa); font-size: var(--fs-3); font-weight: var(--peso-forte); line-height: 1.35; }
+/* «Il computer vede solo…» (voce 10): una riga piana sotto i passi, con l'icona del computer */
+.regole-computer { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-3) 0 0; color: var(--testo-2); line-height: var(--interlinea-testo); }
+.regole-computer .ico { flex: none; width: 1.375rem; height: 1.375rem; margin-top: .1em; }
 .regole-chiave-titolo { display: block; margin-bottom: var(--sp-1); font-size: var(--fs-2); font-weight: var(--peso-forte); letter-spacing: var(--spaziatura-maiuscole); text-transform: uppercase; color: var(--attenzione-testo); }
 /* l'esempio: un riquadro a parte, così chi ha capito lo salta */
 .regole-esempio { margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-4) var(--sp-4); border: 2px dashed var(--linea-forte); border-radius: var(--r-2); }

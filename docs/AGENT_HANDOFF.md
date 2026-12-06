@@ -561,3 +561,19 @@ fuori dal repository (il repository è pubblico).
   `hub-trasmissione`, `hub-tocchi`, `hub-gesti`, `hub-giochi`, `hub-partita` (1201 controlli), gesti in tutti i giochi,
   Burraco 412, Scala 40 a 360 e 412, `hub-leghe` a 412 e 360; Burraco a 360 px 8 su 10 (§0.6). Non verificato:
   telefoni e TV veri (L2), DA VERIFICARE SU IPHONE, la prova con 5 persone oltre i 65 anni e 3 bambini (L5).
+- Ramo `ci/inizio` (06/12/2026, da unire; voci 5 e 10 del confronto, note «Fatto» in
+  `docs/gaming-hub/concorrenza/01-voce-degli-utenti.md` §6.1). Voce 5: sull'Inizio degli schermi larghi almeno 600 px
+  «Usa come tavolo» apre un tavolo e va dritto alla pagina della TV con codice e QR, senza nome; il primo telefono che
+  entra è il capotavola (era già così in `table.js`). Con il telecomando su e giù escono solo dal campo del codice. Voce
+  10: «Gratis, senza pubblicità, senza account» sotto il marchio (sul telefono «Gratis»), invito «tocca il link, niente
+  da installare», descrizione della pagina, «C'è un tempo per il turno?» e «Si paga qualcosa?» in «Come funziona», nelle
+  regole dei giochi con il computer «Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi
+  fare tu.» (nella Briscola in quattro il computer compagno vede le carte del compagno a mazzo finito, come una persona:
+  per questo non «solo le sue carte»). Parole visibili dell'Inizio sul telefono (09 §2.5): prima 14, dopo 15 (tetto
+  15); da 600 px in su 22 (il tetto vale per il telefono). Dopo una revisione indipendente: riga delle regole resa vera
+  nella Briscola in quattro, frecce che non escono più dalle scelte a gruppo e dagli altri campi (`#/leghe/nuova`, nome
+  del computer), pulsante di due parole solo sugli schermi grandi. Prove: `npm test` 810 (809 verdi, 1 da fare); dopo
+  `npx vite build` verdi `hub-tavolo` e `hub-trasmissione`. **Scelta per l'utente**: la riga intera sotto il marchio
+  anche sul telefono porterebbe l'Inizio a 19 parole, oltre il tetto di G9. Non verificato: TV Samsung e LG con il loro
+  browser e telecomando, tablet veri, foglio di condivisione dei telefoni veri; DA VERIFICARE SU IPHONE (iPad come
+  tavolo, condivisione).
