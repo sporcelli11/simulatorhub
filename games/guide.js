@@ -201,6 +201,7 @@ export const GUIDE = Object.freeze({
         'La prima volta devi calare giochi che valgono almeno **40 punti**.',
         'Dopo puoi attaccare carte ai giochi di tutti.',
         'Dopo puoi anche prendere un jolly in tavola mettendo al suo posto la carta vera: il jolly va usato subito.',
+        'Di solito servono 40 punti anche se cali tutto in un turno e chiudi senza aver aperto prima (chiusura in mano).',
       ], esempio: {
         testo: 'Tre re (30) e una scala 5, 6, 7 (18) fanno 48: puoi aprire.',
         carte: [{ chi: 'Tris', carte: ['P13', 'H13', 'F13'] }, { chi: 'Scala', carte: ['Q5', 'Q6', 'Q7'] }],
@@ -211,7 +212,7 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Punti e fine', punti: [
         'A fine mano gli altri contano le carte che hanno in mano: jolly 25, asso 11, figure 10, le altre il loro numero.',
-        'Chi arriva a 101 è fuori. Vince l’ultimo rimasto.',
+        'Chi arriva a 101 di solito è fuori. Vince l’ultimo rimasto.',
       ] },
     ],
     carte: 'Valori per aprire: figure 10, asso 1 o 11, le altre il loro numero. Il jolly vale la carta che sostituisce.',

@@ -26,7 +26,14 @@
 //   calare un gioco»; pagat «o tenerlo in mano». Qui FISCA.
 // - Scarti che si attaccano: FISCA come sopra; pagat vieta solo prima dell'apertura. Qui FISCA. Se OGNI carta della
 //   mano si attacca (caso che le fonti non risolvono; pagat lo segnala) si può scartare qualunque carta.
-// - Chiusura «in mano» con meno di 40 punti: solo Wikipedia la ammette; FISCA no. Qui FISCA (servono sempre 40).
+// - Chiusura «in mano» con meno di 40 punti: Wikipedia («quando si chiude in mano il valore totale delle carte può
+//   anche essere inferiore a 40 punti») e Scala 40 Più (https://www.scala40piu.it/regole-del-gioco-di-scala-40, «il
+//   valore totale delle carte calata può anche essere inferiore a 40») la ammettono; FISCA art. 4.1 chiede sempre 40
+//   e all'art. 9b non fa eccezioni. Variante `inManoSotto40`: «No» (predefinito, FISCA; decisione dell'utente del
+//   06/12/2026, G13) o «Sì»: chi non ha ancora aperto può aprire con meno di 40 punti solo se cala tutte le carte
+//   tranne quella che scarta per chiudere (in mano gli resta una carta sola, e non al primo giro). È un'altra cosa
+//   dalla variante `chiusuraInMano` (punti doppi), che vale lo stesso. Fonti: varianti-regionali.md §2.6 (ramo
+//   ci/varianti).
 // - Prima del turno in cui si chiude: FISCA «ogni giocatore deve aver compiuto almeno una mano»; pagat «nessuno chiude
 //   al suo primo turno». Qui: si chiude dal secondo turno in poi (le due letture coincidono, il giro è in ordine).
 // - Tallone e pozzo finiti insieme (succede solo con quasi tutte le carte calate): le fonti tacciono. Qui la mano
@@ -37,7 +44,16 @@
 // chiude, senza conti) · `aperturaConScarto` (FISCA art. 9a, pagat) · `chiusuraInMano` (FISCA art. 9b: chi apre e
 // chiude nello stesso turno fa contare doppio, 100 fissi a chi ha ancora tutte le carte) · `aperturaSenzaJolly`
 // (FISCA art. 9c) · `nonApertoCento` (pagat, Wikipedia: chi non ha aperto paga 100).
-// NON REALIZZATE (dichiarate): gioco a coppie in quattro, rientro dell'eliminato, partita a punteggio fisso senza
+// · `inManoSotto40` (sopra) · `rientro` (pagat: «Many people play that a player who reaches or exceeds the target
+// score is not eliminated if there is more than one player still in the game. Instead, the scores of all players
+// who have reached or passed the target are reset equal to the highest score of any player who is below the
+// target.»; FISCA art. 8 e Wikipedia: chi arriva al limite esce, ed è il predefinito). Con il rientro: se dopo la mano
+// restano almeno due giocatori sotto il limite, chi lo ha raggiunto resta in gioco con i punti del più alto tra chi è
+// sotto; se ne resta uno solo (o nessuno), si esce come sempre e la partita finisce. FINISCE SEMPRE: in ogni mano
+// tutti tranne chi chiude prendono almeno 2 punti (ognuno ha almeno una carta, e la carta più bassa vale 2); chi
+// rientra prende un punteggio non più basso di chi resta sotto. Così la somma dei due punteggi più bassi cresce di
+// almeno 2 a ogni mano, e resta sotto il doppio del limite finché la partita continua: al massimo un limite di mani.
+// NON REALIZZATE (dichiarate): gioco a coppie in quattro, partita a punteggio fisso senza
 // eliminazione, valori J 11 Q 12 K 13 A 14, chiusura al primo giro, chiusura senza scarto, poker scartato nel pozzo,
 // scale spezzate a cinque carte, più jolly per gioco, la prima carta scoperta presa da chi apre il giro.
 //
@@ -252,6 +268,28 @@ export function findOpening(ids, { target = OPENING, must = null, minKeep = 1, c
   }) }));
 }
 
+/**
+ * Variante `inManoSotto40`: giochi disgiunti che usano tutte le carte di ids tranne una (lo scarto per chiudere), di
+ * qualunque valore. null se non ci sono (o se la ricerca, limitata, non li trova). Serve al computer.
+ */
+export function closeInHandPlan(ids, { budget = 3000 } = {}){
+  let nodes = 0;
+  const walk = (rest, skipped) => {
+    if (++nodes > budget) return null;
+    if (!rest.length) return skipped ? [] : null;
+    const c = rest.slice().sort()[0];
+    for (const m of meldsFrom(rest, c)){
+      if (!m.cards.some((x) => x.id === c)) continue;
+      const used = new Set(m.cards.map((x) => x.id));
+      const sub = walk(rest.filter((id) => !used.has(id)), skipped);
+      if (sub) return [m, ...sub];
+    }
+    if (!skipped) return walk(rest.filter((id) => id !== c), true);
+    return null;
+  };
+  return walk(ids.slice(), false);
+}
+
 // ---------- stato ----------
 const alive = (s) => s.out.flatMap((o, i) => (o ? [] : [i]));
 function nextAlive(s, seat){
@@ -292,7 +330,16 @@ function closeHand(s, closer){
   }
   s.scores = s.scores.map((x, i) => x + pts[i]);
   const single = s.options.uscita === UNA_MANO;
-  const newOut = single ? [] : before.filter((p) => s.scores[p] >= s.options.uscita);
+  let reached = single ? [] : before.filter((p) => s.scores[p] >= s.options.uscita);
+  // variante `rientro` (pagat): con almeno due sotto il limite, chi lo ha raggiunto prende i punti del più alto di loro
+  const under = before.filter((p) => !reached.includes(p));
+  const rientro = [];
+  if (s.options.rientro && reached.length && under.length >= 2){
+    const top = Math.max(...under.map((p) => s.scores[p]));
+    for (const p of reached){ rientro.push({ seat: p, from: s.scores[p], to: top }); s.scores[p] = top; }
+    reached = [];
+  }
+  const newOut = reached;
   for (const p of newOut) s.out[p] = true;
   if (newOut.length) s.outOrder.push(newOut);
   const left = alive(s);
@@ -302,7 +349,7 @@ function closeHand(s, closer){
     if (single) winners = closer != null ? [closer] : lowest(before, pts);
     else winners = left.length ? left : lowest(before, s.scores);
   }
-  s.summary = { hand: s.handNo, closer, inMano, points: pts, scores: s.scores.slice(), out: newOut,
+  s.summary = { hand: s.handNo, closer, inMano, points: pts, scores: s.scores.slice(), out: newOut, rientro,
     hands: s.hands.map((h, i) => (before.includes(i) ? sortHand(h) : null)), opened: s.opened.slice(), final: s.final, winners };
   s.phase = 'riepilogo'; s.turn = null;
 }
@@ -334,7 +381,10 @@ function openingOk(s, seat){
   if (!s.stage.length) return false;
   if (s.must && !stagedIds(s).has(s.must)) return false;
   const counted = s.options.aperturaSenzaJolly && s.stage.some(hasJolly) ? s.stage.filter((m) => !hasJolly(m)) : s.stage;
-  return counted.reduce((t, m) => t + meldPoints(m), 0) >= OPENING && poolOf(s, seat).length >= keepOf(s, seat);
+  const left = poolOf(s, seat).length;
+  // variante `inManoSotto40`: cala tutto tranne la carta dello scarto, e può chiudere (non al primo giro)
+  const tutto = !!s.options.inManoSotto40 && left === 1 && keepOf(s, seat) === 1;
+  return (tutto || counted.reduce((t, m) => t + meldPoints(m), 0) >= OPENING) && left >= keepOf(s, seat);
 }
 
 /** Carte che si possono scartare (FISCA art. 5.4). */
@@ -436,6 +486,12 @@ export default {
     aperturaSenzaJolly: { default: false, values: [false, true], advanced: true,
       label: 'Apertura senza jolly?', names: { false: 'No', true: 'Sì' },
       help: 'Sì: i 40 punti dell’apertura si fanno con giochi senza jolly; i giochi con il jolly si possono calare ma non contano.' },
+    inManoSotto40: { default: false, values: [false, true], advanced: true,
+      label: 'Chiusura in mano anche sotto i 40?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: se non hai ancora aperto e cali tutte le carte in un turno, scartando l’ultima, chiudi anche con meno di 40 punti.' },
+    rientro: { default: false, values: [false, true], advanced: true,
+      label: 'Chi arriva al limite', names: { false: 'Esce', true: 'Rientra con i punti del più alto tra chi è sotto il limite' },
+      help: 'Rientra: finché restano almeno 2 giocatori sotto il limite, chi lo raggiunge resta in gioco con i punti del più alto di loro.' },
     nonApertoCento: { default: false, values: [false, true], advanced: true,
       label: 'Chi non ha aperto conta 100?', names: { false: 'No', true: 'Sì' },
       help: 'Sì: a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.' },

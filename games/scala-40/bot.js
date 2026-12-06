@@ -2,11 +2,12 @@
 // del pozzo. Non conosce le mani degli altri né il tallone. Gioca così:
 // - pesca dal pozzo quando la regola lo permette (la carta si può usare subito per costruzione); «facile» solo a volte;
 // - per aprire cerca giochi che arrivino a 40 punti (findOpening delle regole) e li prepara uno alla volta, poi apre;
+//   con la variante `inManoSotto40` prima prova a calare tutto tranne lo scarto (closeInHandPlan) e chiudere in mano;
 // - aperto, cala i giochi più lunghi («bravo»: quelli che tolgono più punti dalla mano), attacca le carte che si
 //   attaccano (il jolly solo se deve), sostituisce i jolly;
 // - scarta la carta che serve meno: la più alta tra quelle senza compagne vicine («facile» scarta a caso).
 // Non si blocca mai: se un piano non riesce più, scarta (e i giochi preparati tornano in mano).
-import { face, isJolly, findOpening, meldPoints, cardPoints, hasJolly } from './rules.js';
+import { face, isJolly, findOpening, closeInHandPlan, meldPoints, cardPoints, hasJolly } from './rules.js';
 
 const of = (legal, type) => legal.filter((a) => a.type === type);
 const facesKey = (ids) => ids.map((id) => (isJolly(id) ? 'J' : face(id))).sort().join(',');
@@ -63,7 +64,8 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
     if (prepara.length){
       const done = (view.stage || []).filter((m) => !(view.options?.aperturaSenzaJolly && hasJolly(m))).reduce((t, m) => t + meldPoints(m), 0);
       const must = view.must && !staged.has(view.must) ? view.must : null;
-      const plan = findOpening(pool, { target: 40 - done, must, minKeep: view.minKeep, clean: !!view.options?.aperturaSenzaJolly });
+      const tutto = view.options?.inManoSotto40 && view.minKeep === 1 && !must && level !== 'facile' ? closeInHandPlan(pool) : null;
+      const plan = tutto?.length ? tutto : findOpening(pool, { target: 40 - done, must, minKeep: view.minKeep, clean: !!view.options?.aperturaSenzaJolly });
       if (plan && plan.length){
         const want = plan[0];
         const key = facesKey(want.cards.map((c) => c.id));
