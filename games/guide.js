@@ -422,6 +422,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Il turno', punti: [
         'Tieni la tua carta, oppure la scambi con quella di chi viene dopo di te.',
         'Se chi viene dopo ha un re, dice «cucù!» e non scambia.',
+        'Di solito il cavallo si scambia come le altre carte.',
         'Il mazziere gioca per ultimo: tiene la sua carta o ne prende una dal mazzo. Se dal mazzo esce un re, tiene la sua.',
       ] },
       { titolo: 'Vite e fine', punti: [

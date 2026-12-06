@@ -24,6 +24,8 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
   if (!keep || !swap || view.card == null) return legal[0];
   const r = rankOf(view.card);
   if (r === KING) return keep;
-  if (swap.type === 'scambio' && view.next != null && view.players[view.next]?.shown) return keep;   // ha il re: lo scambio non passa
+  // ha mostrato il re: lo scambio non passa. Un cavallo mostrato (variante `ponte`) non blocca: si scambia con chi viene dopo
+  const next = view.next != null ? view.players[view.next] : null;
+  if (swap.type === 'scambio' && next?.shown && (next.card == null || rankOf(next.card) === KING)) return keep;
   return r <= threshold(view, level, rnd) ? swap : keep;
 }

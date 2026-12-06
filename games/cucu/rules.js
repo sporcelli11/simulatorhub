@@ -55,8 +55,27 @@
 // - `dieciDenari`: chi a fine mano ha il re di denari (il «dieci di denari») guadagna una vita, se non ne ha già il
 //   numero iniziale («chi ha tre vite non può usufruire di questa regola»). Non vale se nella mano perde anche lui
 //   (succede solo se hanno tutti un re).
-// NON REALIZZATE (dichiarate): «ponte» o saltacavallo (il cavallo fa saltare lo scambio: troppi casi che la fonte non
-// chiarisce), «bussata» e «morto» (regole di comportamento al tavolo), dieci di denari che blocca tutti gli scambi,
+// - `ponte` (saltacavallo): il cavallo fa saltare lo scambio. Wikipedia: «Se la persona a cui viene chiesta una carta ha
+//   in mano un cavallo... lo mostra e lo scambio verrà effettuato con il giocatore successivo (da qui il nome
+//   Saltacavallo con cui il gioco è chiamato in alcune regioni d'Italia...). Se il possessore del cavallo è il
+//   mazziere, il giocatore precedente, volendo, deve pescare la carta dal mazzo... Se anche il giocatore successivo al
+//   possessore del cavallo possiede un cavallo, lo scambio verrà effettuato con il secondo giocatore successivo.»
+//   pagat (Campli, https://www.pagat.com/cuckoo/cucu.html): «If the target player holding the horse is the dealer, the
+//   dealer keeps the horse and the exchanger receives the top card of the pack». Valori: «No» (predefinito: Wikipedia
+//   la mette tra le varianti, «in alcune regioni») e «Sì». Come si fa qui:
+//   · chi riceve la richiesta e ha un cavallo lo mostra (s.shown, come il re) e lo scambio passa al giocatore dopo; se
+//     anche lui ha un cavallo passa ancora, finché si trova chi non ce l'ha (Wikipedia);
+//   · se il cavallo ce l'ha il mazziere (l'ultimo del giro), chi scambia dà la sua carta e prende quella in cima al
+//     mazzo (Wikipedia e pagat Campli). «Volendo» di Wikipedia: qui chi ha chiesto lo scambio lo ha già voluto, il
+//     mazzo arriva da solo (pagat non dà scelta). Un re pescato così si tiene: la clausola del cucù vale per il re di
+//     un giocatore, e per il mazzo del mazziere; per questo caso le fonti tacciono;
+//   · se chi viene dopo il cavallo ha un re, dice «cucù» e lo scambio non si fa, come sempre (SCELTA NOSTRA: le fonti
+//     non lo dicono, ma la regola del re non ha eccezioni).
+//   DIVERGENZA sui due cavalli di fila: Wikipedia fa saltare ancora (seguita qui, l'unica fonte sulle carte italiane
+//   che dà la regola intera); Studentville («la situazione di regola equivale a un blocco») e pagat nella variante
+//   americana con la donna («the player between the queens is not allowed to trade») bloccano lo scambio.
+//   Fonti: varianti-regionali.md §2.9 e §4.1 n. 10 (ramo ci/varianti).
+// NON REALIZZATE (dichiarate): «bussata» e «morto» (regole di comportamento al tavolo), dieci di denari che blocca tutti gli scambi,
 // «Mamone» (3 di bastoni), il cucù di Campli con il mazzo dedicato, il rientro a pagamento.
 //
 // Posti in ordine di gioco (0, 1, 2…): dal vivo si gira in senso antiorario, cominciando alla destra del mazziere.
@@ -66,12 +85,14 @@ import { RuleError } from '../../packages/engine/src/match.js';
 
 const ZERO_SEED = '0'.repeat(32);       // serve solo alla firma di createRng: lo stato salvato decide tutto
 export const KING = 10;
+export const CAVALLO = 9;
 export const ASSO_DENARI = 'D1';
 export const DIECI_DENARI = 'D10';
 export const OPT = Object.freeze({ rigioca: 'si rigioca', insieme: 'vincono insieme' });
 /** I valori dell'opzione `girata` (chi gira le carte a fine mano: una scelta del tavolo, non una variante). */
 export const GIRATA = Object.freeze({ sole: 'da sole', ognuno: 'ognuno la sua' });
 const isKing = (card) => rankOf(card) === KING;
+const isHorse = (card) => rankOf(card) === CAVALLO;
 const aliveSeats = (s) => s.lives.flatMap((l, i) => (l > 0 ? [i] : []));
 
 /** Il primo posto dopo `seat` che ha ancora vite (in ordine di gioco). */
@@ -162,6 +183,9 @@ export default {
     dieciDenari: { default: false, values: [false, true], advanced: true,
       label: 'Re di denari', names: { false: 'Come le altre carte', true: 'Fa riprendere una vita' },
       help: 'Chi finisce la mano con il re di denari riprende una vita, se ne ha perse.' },
+    ponte: { default: false, values: [false, true], advanced: true,
+      label: 'Il cavallo fa saltare lo scambio?', names: { false: 'No', true: 'Sì' },
+      help: 'Sì: se chi deve scambiare con te ha un cavallo, lo mostra e scambi con chi viene dopo. Se il cavallo è del mazziere, prendi una carta dal mazzo.' },
     ultimaParita: { default: OPT.rigioca, values: [OPT.rigioca, OPT.insieme], advanced: true,
       label: 'Se tutti perdono l’ultima vita insieme', names: { [OPT.rigioca]: 'Si rigioca la mano', [OPT.insieme]: 'Vincono insieme' },
       help: 'Capita alla fine, quando restano in pochi.' },
@@ -214,10 +238,26 @@ export default {
       s.last = { n: ++s.moveNo, seat, type: 'tiene' };
     } else if (type === 'scambio'){
       if (seat === s.dealer) throw new RuleError('Dopo il mazziere non c’è nessuno: puoi cambiare la carta con il mazzo.');
-      const to = s.order[s.order.indexOf(seat) + 1];
-      if (isKing(s.cards[to])){
+      let to = s.order[s.order.indexOf(seat) + 1];
+      // variante `ponte`: i cavalli si mostrano e lo scambio salta avanti; il cavallo del mazziere manda al mazzo
+      const salti = [];
+      while (s.options.ponte && isHorse(s.cards[to]) && to !== s.dealer){ s.shown[to] = true; salti.push(to); to = s.order[s.order.indexOf(to) + 1]; }
+      if (s.options.ponte && isHorse(s.cards[to]) && to === s.dealer && s.stock.length){
+        s.shown[to] = true; salti.push(to);
+        s.cards[seat] = s.stock.shift(); s.shown[seat] = false;
+        s.acts[seat] = 'ponte-mazzo';
+        s.last = { n: ++s.moveNo, seat, type: 'ponte-mazzo', salti };
+      } else if (isKing(s.cards[to])){
         s.shown[to] = true; s.acts[seat] = 'bloccato';
-        s.last = { n: ++s.moveNo, seat, type: 'cucu', to };
+        s.last = { n: ++s.moveNo, seat, type: 'cucu', to, ...(salti.length ? { salti } : {}) };
+      } else if (salti.length && to === s.dealer && isHorse(s.cards[to])){
+        s.acts[seat] = 'bloccato';                                        // mazzo finito: nessuno con cui scambiare
+        s.last = { n: ++s.moveNo, seat, type: 'ponte-fermo', salti };
+      } else if (salti.length){
+        [s.cards[seat], s.cards[to]] = [s.cards[to], s.cards[seat]];
+        s.shown[seat] = false; s.shown[to] = false;
+        s.acts[seat] = 'scambia';
+        s.last = { n: ++s.moveNo, seat, type: 'ponte', to, salti };
       } else {
         [s.cards[seat], s.cards[to]] = [s.cards[to], s.cards[seat]];
         // il re mostrato (se è quello che dai) passa coperto; la carta che ricevi non l'ha mostrata nessuno (vedi in testa)
