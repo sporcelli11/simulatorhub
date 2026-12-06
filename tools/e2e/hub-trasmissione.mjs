@@ -5,11 +5,12 @@
 // partita ha ancora il pulsante TV (prima di B2) «In onda» e «Ferma»; la pagina ricevente
 // (navigator.presentation.receiver) non mostra i comandi di duplicazione; «Usa questo schermo come tavolo» con due
 // telefoni: chi lo usa lascia il posto, l'altro diventa subito capotavola e la partita parte senza fantasma (#4); il
-// telefono passa alla TV solo quando il tavolo conferma l'uscita: se l'«esci» non arriva, o arriva dopo il via, resta
-// al suo posto (lo dice, oppure il foglio dice «Prima finisci la partita»); dalla pagina d'inizio di uno schermo grande
-// «Usa come tavolo», raggiunto con le frecce del telecomando, apre un tavolo come TV con il QR subito, senza nome, e il
-// primo telefono che entra è il capotavola (#5); le frecce escono solo dal campo del codice, non dalle scelte a gruppo
-// né dagli altri campi (#/leghe/nuova).
+// telefono passa alla TV solo quando il tavolo conferma l'uscita, e allora dimentica posto e tavolo anche se nel
+// frattempo è arrivato uno stato; se l'«esci» non arriva, o arriva dopo il via, resta al suo posto (lo dice, oppure il
+// foglio dice «Prima finisci la partita»); dalla pagina d'inizio di uno schermo grande «Usa come tavolo», raggiunto con
+// le frecce del telecomando, apre un tavolo come TV con il QR subito, senza nome, e il primo telefono che entra è il
+// capotavola (#5); le frecce escono solo dal campo del codice, non dalle scelte a gruppo né dagli altri campi
+// (#/leghe/nuova).
 // Non prova un Chromecast vero: quello resta DA VERIFICARE con un dispositivo.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -38,11 +39,12 @@ const FAKE_SENDER = () => {
   Object.defineProperty(window, 'PresentationRequest', { value: FakeRequest, configurable: true });
   Object.defineProperty(navigator, 'presentation', { value: { defaultRequest: null, receiver: null }, configurable: true });
 };
-// L'ultimo stato del tavolo che arriva alla pagina (per controllare chi è seduto senza leggerlo dallo schermo)
+// L'ultimo stato del tavolo che arriva alla pagina (per controllare chi è seduto senza leggerlo dallo schermo) e il
+// collegamento aperto (window.__ws)
 const SPIA_STATO = () => {
   const WS = window.WebSocket;
   window.WebSocket = class extends WS {
-    constructor(...a){ super(...a); this.addEventListener('message', (e) => { try { const m = JSON.parse(e.data); if (m.t === 'stato') window.__stato = m; } catch { /* ping */ } }); }
+    constructor(...a){ super(...a); window.__ws = this; this.addEventListener('message', (e) => { try { const m = JSON.parse(e.data); if (m.t === 'stato') window.__stato = m; } catch { /* ping */ } }); }
   };
 };
 const SENZA_TRASMISSIONE = () => { delete window.PresentationRequest; };
@@ -129,7 +131,7 @@ try {
   } else console.log('· barra della partita senza pulsante TV (08 S20, B2)');
 
   console.log('· senza Presentation API (iPhone, Firefox) il pulsante apre l\'aiuto con la duplicazione dello schermo');
-  const bruno = await page({ ...devices['iPhone 13'] }, 'Bruno', SENZA_TRASMISSIONE);
+  const bruno = await page({ ...devices['iPhone 13'] }, 'Bruno', [SENZA_TRASMISSIONE, TRATTIENI_ESCI]);
   const codeB = await apriConTv(bruno, 'scopa', 'Bruno');
   const carla = await page({ ...devices['iPhone 13'] }, 'Carla', [SENZA_TRASMISSIONE, SPIA_STATO]);
   await carla.goto(`${srv.url}/#/t/${codeB}`);
@@ -141,9 +143,16 @@ try {
   await bruno.waitForSelector('#aiuto-tv[open] [data-act="specchio"]');
 
   console.log('· «Usa questo schermo come tavolo»: Bruno lascia il posto, Carla è subito capotavola e dà il via senza fantasma (#4)');
+  await bruno.evaluate(() => { window.__trattieni = true; });
   await bruno.click('#aiuto-tv [data-act="specchio"]');
+  // mentre l'«esci» di Bruno viaggia al tavolo cambia qualcosa (Carla si ripresenta, come dopo «Cambia» il nome): lo
+  // stato che arriva a Bruno ha ancora il suo posto e il telefono ricorda di nuovo il tavolo
+  await carla.evaluate(() => window.__ws.send(JSON.stringify({ t: 'ciao', name: 'Carla', key: localStorage.getItem('tavolata.chiave') })));
+  await bruno.waitForFunction((c) => JSON.parse(localStorage.getItem('tavolata.tavoli') || '[]').some((t) => t.codice === c), codeB);
+  await bruno.evaluate(() => window.__lascia());
   await bruno.waitForSelector('.tv-salotto .tv-trasmetti');
   assert.match(bruno.url(), new RegExp(`#/tv/${codeB}$`));
+  assert.deepEqual(await ricordi(bruno, codeB), { seduto: null, tavoli: [] }, 'uscito: il telefono dimentica posto e tavolo');
   assert.equal(await bruno.locator('.tv-mie').count(), 0, '«Le mie carte» sparisce: questo schermo è il tavolo');
   await bruno.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 1, null, { timeout: 5000 });
   assert.match(await bruno.textContent('.tv-passi'), /Carla dà il via/);
