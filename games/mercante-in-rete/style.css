@@ -136,7 +136,8 @@
    premi (restano premio, gettoni e stato), la carta estratta si fa piccola e i posti si avvicinano: così la terza riga
    delle vendite non finisce sotto i posti (hub-partita B-7, Mercante in 8). Ogni vendita sta su una
    riga sola (carta, chi vende, prezzo): su due righe, con nomi lunghi e prezzi a due cifre, dieci vendite finivano
-   comunque sotto i posti. Il testo resta di 28 px (B-7) */
+   comunque sotto i posti. Il testo resta di 28 px (B-7); dalle stesse 10 vendite resta il disegno della carta
+   senza il nome (ui.js, TANTISSIME_VENDITE) */
 .tv-tavolo .mr-tante .mr-premio .mr-piccola { display: none; }
 .tv-tavolo .mr-tante .mr-centro .mr-media { --fw: 7.5vh; }
 .tv-tavolo .mr-tante.mr-file:not(.mr-molti) .mr-giocatori { row-gap: 1vh; }

@@ -31,8 +31,10 @@ const prizeName = (v, index) => `${v.prizes.length - index}° premio`;
 /** Da quante carte in vendita la fila delle vendite va su tre righe sulla TV (1920×1080, da 7 posti): allora la testa e
  *  i posti si stringono (style.css, .mr-tante), altrimenti la terza riga finiva sotto i posti (hub-partita B-7). */
 const TANTE_VENDITE = 10;
-/** Da qui le vendite perdono anche il nome della carta (resta il disegno; il nome è nell'etichetta): style.css, .mr-tantissime. */
-const TANTISSIME_VENDITE = 13;
+/** Da qui le vendite perdono anche il nome della carta (resta il disegno; il nome è nell'etichetta): style.css,
+ *  .mr-tantissime. Uguale a TANTE_VENDITE: con i nomi delle carte, da 10 a 12 vendite su una riga ciascuna arrivavano
+ *  ancora ai posti (hub-partita B-7, 1 volta su 4). */
+const TANTISSIME_VENDITE = 10;
 const prizeOrd = (v, index) => `${v.prizes.length - index}°<span class="mr-premio-parola"> premio</span>`;
 
 /** Una figura scoperta. */

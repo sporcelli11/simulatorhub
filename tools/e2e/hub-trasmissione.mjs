@@ -234,14 +234,20 @@ try {
   const schermo = await page({ viewport: { width: 1920, height: 1080 } }, 'Schermo', [SENZA_TRASMISSIONE]);
   // le frecce restano nei campi e nelle scelte a gruppo; escono solo dal codice (main.js, nelCampo)
   await schermo.goto(`${srv.url}/#/leghe/nuova`);
-  await schermo.waitForSelector('[data-form="lega-nuova"] input[name="durata"]');
-  const durata = () => schermo.evaluate(() => ({ scelta: document.querySelector('input[name="durata"]:checked')?.value, fuoco: document.activeElement?.name }));
-  await schermo.focus('input[name="durata"]:checked');
-  const primaD = await durata();
+  // la scelta a gruppo «formula» (classifica, scontri, eliminazione, arena); giorno e ora sono campi del browser
+  await schermo.waitForSelector('[data-form="lega-nuova"] input[name="formula"]');
+  const formula = () => schermo.evaluate(() => ({ scelta: document.querySelector('input[name="formula"]:checked')?.value, fuoco: document.activeElement?.name }));
+  await schermo.focus('input[name="formula"]:checked');
+  const primaF = await formula();
   await schermo.keyboard.press('ArrowDown');
-  const dopoD = await durata();
-  assert.equal(dopoD.fuoco, 'durata', `con giù il fuoco resta nella scelta «Quanto dura»: ${JSON.stringify(dopoD)}`);
-  assert.notEqual(dopoD.scelta, primaD.scelta, `con giù la durata cambia: ${JSON.stringify([primaD, dopoD])}`);
+  const dopoF = await formula();
+  assert.equal(dopoF.fuoco, 'formula', `con giù il fuoco resta nella scelta della formula: ${JSON.stringify(dopoF)}`);
+  assert.notEqual(dopoF.scelta, primaF.scelta, `con giù la formula cambia: ${JSON.stringify([primaF, dopoF])}`);
+  for (const campo of ['inizioGiorno', 'inizioOra']){
+    await schermo.focus(`input[name="${campo}"]`);
+    await schermo.keyboard.press('ArrowDown');
+    assert.equal(await schermo.evaluate(() => document.activeElement?.name), campo, `giù nel campo «${campo}»: il fuoco resta`);
+  }
   for (const campo of ['nomeLega', 'nome']){
     await schermo.focus(`input[name="${campo}"]`);
     for (const k of ['ArrowDown', 'ArrowUp']){
