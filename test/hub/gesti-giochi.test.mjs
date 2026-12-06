@@ -388,6 +388,23 @@ test('cucù: la carta sul posto del vicino scambia, un tocco la alza e il second
   assert.match(cucu.table(st0), /class="cu-giocatori"><div class="cu-posto[^"]*" data-drop="posto:1"/);
 });
 
+test('cucù con «Ognuno gira la sua»: la propria carta si gira toccandola o lasciandola sul tavolo', () => {
+  const piano = (a, st) => {
+    const mia = st.view.card;
+    if (a.type === 'gira') return { trascina: [{ trascina: mia, su: 'tavolo' }], tocca: [{ carta: mia }, { carta: mia }] };
+    if (a.type === 'tengo') return { trascina: null, tocca: [{ carta: mia }, { carta: mia }] };
+    if (a.type === 'scambio') return { trascina: [{ trascina: mia, su: `posto:${st.view.next}` }], tocca: [{ carta: mia }, { drop: `posto:${st.view.next}` }] };
+    return { trascina: [{ trascina: 'mazzo', su: 'mia' }], tocca: [{ act: 'mazzo' }] };
+  };
+  // «Gira tutte» (giratutte) resta un pulsante del capotavola: non è un gesto
+  for (const seats of [3, 5]){
+    let girate = 0;
+    const r = partitaG3('cucu', cucu, { seats, options: { vite: 3, girata: 'ognuno la sua' }, seme: seats,
+      gesto: (a) => { if (a.type === 'gira') girate++; return a.type !== 'avanti' && a.type !== 'giratutte'; }, piano, evita: (a) => a.type === 'giratutte' });
+    assert.ok(r.stati > 10 && r.trascinate > 0 && girate > 0, JSON.stringify({ ...r, girate }));
+  }
+});
+
 test('mercante in rete: la carta sul banco e il prezzo in gettoni per venderla, dal banco in mano per ritirarla', () => {
   const piano = (a) => (a.type === 'vendi'
     ? { trascina: [{ trascina: a.card, su: 'banco' }, { act: `vendi:${a.card}:${a.price}` }], tocca: [{ carta: a.card }, { act: `vendi:${a.card}:${a.price}` }] }

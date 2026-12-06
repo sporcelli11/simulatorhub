@@ -479,3 +479,49 @@ test('tavolo: una mossa del computer non valida, o un errore del computer, non f
   assert.equal(tick(table, { games: gs, now: table.botAt }), true, 'anche se il computer si rompe, il tavolo va avanti');
   assert.deepEqual(table.match.state.giocate, ['b0', 'a1', 'a0', 'a1']);
 });
+
+test('tavolo: Cucù «Ognuno gira la sua», «Gira tutte» (giratutte) a chi fa le mosse di servizio; il computer gira la sua, mai tutte', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  const [anna, bruno] = atts;
+  await send(table, anna, { t: 'gioco', game: 'cucu', options: { girata: 'ognuno la sua' } });
+  await send(table, anna, { t: 'bot', level: 'normale' });
+  await send(table, anna, { t: 'via' });
+  const both = new Set([anna.id, bruno.id]);
+  // il giro: tutti tengono la carta (il computer, mazziere, al suo turno)
+  let now = 3000;
+  while (table.match.state.phase === 'giro'){
+    const s = table.match.state, seat = s.turn, att = atts.find((a) => table.seats[seat] === a.id);
+    if (att) assert.ok((await handle(table, att, { t: 'mossa', action: { type: 'tengo' } }, { games, now, online: both })).ok);
+    else { now = table.botAt; assert.ok(tick(table, { games, now, rnd: () => 0.9 })); }
+  }
+  assert.equal(table.match.state.phase, 'girata');
+  const botSeat = table.seats.findIndex((id) => table.members.find((m) => m.id === id)?.bot);
+  // Anna (capotavola) gira la sua e ha «giratutte»; Bruno solo la sua; la TV niente
+  assert.deepEqual(stateFor(table, anna, { games, online: both }).legal, [{ type: 'gira' }, { type: 'giratutte' }]);
+  assert.deepEqual(stateFor(table, bruno, { games, online: both }).legal, [{ type: 'gira' }]);
+  assert.deepEqual(stateFor(table, { role: 'tv' }, { games, online: both }).legal, []);
+  const r = await handle(table, bruno, { t: 'mossa', action: { type: 'giratutte' } }, { games, now, online: both });
+  assert.equal(r.error, 'capotavola', 'Bruno non gira le carte degli altri');
+  assert.equal(table.match.state.phase, 'girata');
+  // il computer gira la sua dopo il solito ritardo, e basta
+  assert.equal(table.botAt, now + TABLE_LIMITS.botDelayMs, 'il computer ha un appuntamento (non quello lungo dei riepiloghi)');
+  assert.equal(tick(table, { games, now: table.botAt - 1 }), false, 'non prima del tempo');
+  now = table.botAt;
+  assert.ok(tick(table, { games, now }));
+  assert.ok(table.match.state.girate[botSeat], 'il computer ha girato la sua');
+  assert.equal(table.match.state.phase, 'girata', 'le carte delle persone restano coperte');
+  assert.equal(table.botAt, null, 'il computer non gira le carte degli altri («giratutte» resta alle persone)');
+  // la carta di Bruno non girata: non la vede Anna, né la TV
+  const cardB = table.match.state.cards[table.seats.indexOf(bruno.id)];
+  for (const att of [anna, { role: 'tv' }]) assert.ok(!JSON.stringify(stateFor(table, att, { games, online: both }).view).includes(`"${cardB}"`));
+  assert.equal(stateFor(table, bruno, { games, online: both }).view.card, cardB, 'Bruno la vede');
+  // Anna gira la sua; poi Anna si scollega: «giratutte» passa a Bruno, il primo collegato
+  assert.ok((await handle(table, anna, { t: 'mossa', action: { type: 'gira' } }, { games, now, online: both })).ok);
+  const onlyBruno = new Set([bruno.id]);
+  assert.deepEqual(stateFor(table, bruno, { games, online: onlyBruno }).legal, [{ type: 'gira' }, { type: 'giratutte' }]);
+  assert.deepEqual(stateFor(table, anna, { games, online: onlyBruno }).legal, []);
+  assert.ok((await handle(table, bruno, { t: 'mossa', action: { type: 'giratutte' } }, { games, now, online: onlyBruno })).ok);
+  assert.equal(table.match.state.phase, 'scoperta', 'tutte girate: la mano si chiude');
+  assert.ok(stateFor(table, { role: 'tv' }, { games }).view.summary, 'il riepilogo come sempre');
+  assert.equal(table.botAt, null, 'e il computer non ridà le carte al posto delle persone');
+});

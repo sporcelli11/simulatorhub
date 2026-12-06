@@ -18,7 +18,7 @@ const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
 const args = process.argv.slice(2);
-const only = args.filter((a) => /^(B-?\d+|S\d+|M|P|V\d*)$/.test(a));   // B-1…B-10 (criteri), B9 (contrasti, testi, sovrapposizioni), S21 (storie), M (movimento), P (parole), V (schermate della pelle)
+const only = args.filter((a) => /^(B-?\d+|S\d+|M|P|V\d*|CU)$/.test(a));   // B-1…B-10 (criteri), B9 (contrasti, testi, sovrapposizioni), S21 (storie), M (movimento), P (parole), V (schermate della pelle), CU (Cucù, carte a fine mano)
 const gi = args.indexOf('--giochi');
 const onlyGames = gi >= 0 ? args[gi + 1].split(',') : null;
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gino', 'Ivana', 'Luca', 'Marta', 'Nino', 'Olga'];
@@ -811,6 +811,107 @@ async function provaMovimento(){
   } finally { T.chiudi(); }
 }
 
+// ---------- CU: Cucù, le carte a fine mano (opzione `girata`, 13 §11) ----------
+// La TV registra le animazioni cu-gira (con il riferimento, per vedere che finiscono), il posto della carta che gira e
+// il momento in cui compare il riepilogo («La più bassa…»). Seme fisso: nessun re in mano a nessuno, le tre carte si
+// girano tutte qualunque cosa faccia il mazziere (posto 2).
+const SEME_CUCU = '00000000000000000000000000000001';
+const REGISTRA_GIRO = () => {
+  window.__giri = []; window.__riepilogo = 0; const visto = new Set();
+  const giro = () => {
+    const t = performance.now();
+    for (const a of document.getAnimations()){
+      if (visto.has(a) || a.animationName !== 'cu-gira') continue; visto.add(a);
+      const tm = a.effect?.getTiming?.() || {}, kf = a.effect?.getKeyframes?.() || [];
+      const props = [...new Set(kf.flatMap((k) => Object.keys(k).filter((x) => !['offset', 'computedOffset', 'easing', 'composite'].includes(x))))];
+      window.__giri.push({ a, t, dur: tm.duration, delay: tm.delay || 0, props, posto: a.effect?.target?.parentElement?.getAttribute('data-k') || '' });
+    }
+    if (!window.__riepilogo && /La più bassa/.test(document.querySelector('.cu-ultima')?.textContent || '')) window.__riepilogo = t;
+    window.__giroCu = requestAnimationFrame(giro);
+  };
+  giro();
+};
+const giriTV = (tv) => tv.evaluate(() => ({ riepilogo: window.__riepilogo,
+  giri: window.__giri.map(({ a, ...g }) => ({ ...g, stato: a.playState })),
+  inCorso: document.getAnimations().filter((a) => a.animationName === 'cu-gira').length }));
+const facceTV = (tv) => tv.evaluate(() => ({ facce: [...document.querySelectorAll('.cu-giocatori [data-card]')].map((e) => e.getAttribute('data-card')),
+  dorsi: document.querySelectorAll('.cu-giocatori .carta.dorso:not(.cu-gira-dorso)').length }));
+async function provaCucuGirata(){
+  // «Ognuno gira la sua»: Anna e Bruno al telefono, il computer al posto 2 (il mazziere)
+  let T = await tavolo('cucu', { n: 2, computer: 1, options: { girata: 'ognuno la sua' }, seme: SEME_CUCU });
+  try {
+    const tv = await apri(T, { tv: true, movimento: 'no-preference' });
+    const tel = [await apri(T, { i: 0 }), await apri(T, { i: 1 })];
+    await tv.evaluate(REGISTRA_GIRO);
+    T.gs[0].send({ t: 'mossa', action: { type: 'tengo' } });
+    await tv.waitForFunction(() => /Bruno/.test(document.querySelector('.tv-momento')?.textContent || ''), null, { timeout: 5000 });
+    T.gs[1].send({ t: 'mossa', action: { type: 'tengo' } });
+    // il computer chiude il giro, poi gira la sua carta da solo (dopo il solito ritardo)
+    for (const [k, p] of tel.entries()){
+      await p.waitForFunction(() => /Gira la tua carta/.test(document.querySelector('.tel-mano .momento')?.textContent || '') && document.querySelector('.tel-mano [data-play]'), null, { timeout: 8000 });
+      if (k === 0){
+        const f = await facceTV(tv);
+        check('CU', 'ognuno la sua: prima del tocco la carta di Anna è coperta sulla TV', !f.facce.includes(T.gs[0].st.view.card), JSON.stringify(f));
+        check('CU', 'ognuno la sua: Anna ha «Gira tutte» (capotavola), Bruno no', await p.$('[data-act="giratutte"]') !== null && await tel[1].$('[data-act="giratutte"]') === null);
+        await shot(tv, 'cucu-girata-tv-prima');
+      }
+      const carta = T.gs[k].st.view.card;
+      await p.click('.tel-mano [data-play]');
+      await tv.waitForFunction((c) => [...document.querySelectorAll('.cu-giocatori [data-card]')].some((e) => e.getAttribute('data-card') === c), carta, { timeout: 5000 });
+      check('CU', `ognuno la sua: ${T.gs[k].name} gira la sua carta dal telefono e la TV la scopre`, true);
+      if (k === 0){ await tv.waitForTimeout(150); await shot(tv, 'cucu-girata-tv-durante'); await shot(p, 'cucu-girata-tel'); }
+    }
+    await tv.waitForFunction(() => window.__riepilogo > 0, null, { timeout: 8000 });
+    await tv.waitForTimeout(500);
+    const r = await giriTV(tv);
+    const posti = [...new Set(r.giri.map((g) => g.posto))].sort();
+    console.log(`  · ognuno la sua: ${r.giri.length} giri sulla TV (${posti.join(', ')}), riepilogo dopo l'ultimo giro di ${Math.round(r.riepilogo - Math.max(...r.giri.map((g) => g.t)))} ms`);
+    check('CU', 'ognuno la sua: la TV gira le tre carte, una per posto (anche quella del computer)', posti.join() === 'cu-gira-1-0,cu-gira-1-1,cu-gira-1-2', JSON.stringify(r.giri));
+    check('CU', 'ognuno la sua: ogni giro dura --dur-ampio della TV (400 ms), solo transform', r.giri.every((g) => g.dur === 400 && g.props.join() === 'transform'), JSON.stringify(r.giri));
+    check('CU', 'ognuno la sua: il riepilogo arriva dopo che l\'ultima carta si è girata', r.riepilogo >= Math.max(...r.giri.map((g) => g.t + g.delay + g.dur)) - 50, JSON.stringify(r));
+    check('CU', 'ognuno la sua: i giri finiscono', r.giri.every((g) => g.stato === 'finished') && r.inCorso === 0, JSON.stringify(r));
+    check('CU', 'ognuno la sua: nessun errore nelle pagine', ![tv, ...tel].some((p) => p.errori.length), [tv, ...tel].flatMap((p) => p.errori).join(' · '));
+    await shot(tv, 'cucu-girata-tv-dopo');
+    for (const p of [tv, ...tel]) await p.ctx.close();
+  } finally { T.chiudi(); }
+
+  // «Si girano da sole» (la scelta di sempre): tre giocatori, la TV con il movimento e la TV con meno movimento
+  T = await tavolo('cucu', { n: 3, seme: SEME_CUCU });
+  try {
+    const tv = await apri(T, { tv: true, movimento: 'no-preference' });
+    const ferma = await apri(T, { tv: true, movimento: 'reduce' });
+    for (const p of [tv, ferma]) await p.evaluate(REGISTRA_GIRO);
+    for (const k of [0, 1]){ T.gs[k].send({ t: 'mossa', action: { type: 'tengo' } }); await sleep(300); }
+    const t0 = await tv.evaluate(() => performance.now());
+    const t0f = await ferma.evaluate(() => performance.now());
+    T.gs[2].send({ t: 'mossa', action: { type: 'tengo' } });
+    await tv.waitForFunction(() => window.__giri.length > 0, null, { timeout: 5000 });
+    await tv.waitForTimeout(250);
+    const viteTV = () => [...document.querySelectorAll('.cu-giocatori .cu-vite')].map((e) => e.textContent.replace(/\s+/g, ' ').trim());
+    const durante = { ...await tv.evaluate(() => ({ inCorso: document.getAnimations().filter((a) => a.animationName === 'cu-gira' && a.playState === 'running').length, riepilogo: window.__riepilogo })), vite: await tv.evaluate(viteTV) };
+    await shot(tv, 'cucu-sole-tv-durante');
+    check('CU', 'da sole: a metà giro le animazioni cu-gira girano e il riepilogo aspetta', durante.inCorso > 0 && !durante.riepilogo, JSON.stringify(durante));
+    check('CU', 'da sole: a metà giro le vite sono ancora quelle di prima (il risultato non si vede)', durante.vite.length === 3 && durante.vite.every((t) => /^3 vite/.test(t)), JSON.stringify(durante.vite));
+    for (const p of [tv, ferma]) await p.waitForFunction(() => window.__riepilogo > 0, null, { timeout: 8000 });
+    await tv.waitForTimeout(300);
+    const r = await giriTV(tv), f = await giriTV(ferma);
+    const ultimo = Math.max(...r.giri.map((g) => g.t + g.delay + g.dur));
+    console.log(`  · da sole: ${r.giri.length} giri, ritardi ${r.giri.map((g) => g.delay).join('/')} ms, ultimo finito a ${Math.round(ultimo - t0)} ms, riepilogo a ${Math.round(r.riepilogo - t0)} ms; con meno movimento riepilogo a ${Math.round(f.riepilogo - t0f)} ms`);
+    check('CU', 'da sole: tre carte girate, una dopo l\'altra (ritardi 0, 320, 640 ms), 400 ms ciascuna, solo transform',
+      r.giri.length === 3 && r.giri.map((g) => g.delay).join() === '0,320,640' && r.giri.every((g) => g.dur === 400 && g.props.join() === 'transform'), JSON.stringify(r.giri));
+    check('CU', 'da sole: l\'animazione finisce (document.getAnimations vuoto, playState finished)', r.giri.every((g) => g.stato === 'finished') && r.inCorso === 0, JSON.stringify(r));
+    check('CU', 'da sole: il riepilogo dopo l\'ultima carta, il tutto entro 3 s', r.riepilogo >= ultimo - 50 && r.riepilogo - t0 <= 3000, `${Math.round(r.riepilogo - t0)} ms`);
+    check('CU', 'da sole, meno movimento: nessun giro, il riepilogo subito', !f.giri.some((g) => g.dur > 0) && f.riepilogo - t0f < 1000, JSON.stringify(f));
+    const viteDopo = await tv.evaluate(viteTV);
+    check('CU', 'da sole: con il riepilogo chi ha la più bassa ha una vita in meno', viteDopo.some((t) => /^2 vite/.test(t)), JSON.stringify(viteDopo));
+    const fine = await facceTV(tv);
+    check('CU', 'da sole: alla fine le tre carte sono scoperte', fine.facce.length === 3 && fine.dorsi === 0, JSON.stringify(fine));
+    check('CU', 'da sole: nessun errore nelle pagine', !tv.errori.length && !ferma.errori.length, [...tv.errori, ...ferma.errori].join(' · '));
+    await shot(tv, 'cucu-sole-tv-dopo');
+    for (const p of [tv, ferma]) await p.ctx.close();
+  } finally { T.chiudi(); }
+}
+
 // ---------- S28: il risultato giusto sullo schermo giusto (08 §5) ----------
 // Modo TV, partita di Briscola finita: la TV ha la classifica completa (con la riga di chi vince, M10), il telefono il
 // tuo risultato in una riga e le azioni; se la TV si chiude il telefono torna a mostrare tutto.
@@ -1004,6 +1105,7 @@ try {
   if (only.includes('V12')) await provaMolti();                          // solo a richiesta: 9 schermate
   if (want('S28')) await provaRisultato();
   if (want('M')) await provaMovimento();
+  if (want('CU') && giochi.includes('cucu')) await provaCucuGirata();
   if (want('S21')) await provaTVScollegata();
   if (want('B-10')) await provaChiudi();
   if (want('B-4')) await provaTocchi();

@@ -178,6 +178,7 @@ export function play(root, before, { deal = false } = {}){
   const mosse = [], nuove = [], ora = new Set();
   for (const el of root.querySelectorAll('[data-card]')){
     const k = el.getAttribute('data-card'); ora.add(k);
+    if (el.closest('[data-gira]')) continue;   // la carta che il gioco gira sul posto (Cucù, 13 §11): niente volo né entrata
     const r = el.getBoundingClientRect();
     if (!r.width) continue;
     const o = !deal && before?.get(k);

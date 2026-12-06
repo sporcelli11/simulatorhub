@@ -108,7 +108,7 @@ export function wakeAt(table, now = Date.now()){
 }
 
 function matchOf(t, games){ return t.match ? createMatch(games[t.game].rules, { saved: t.match }) : null; }
-const SERVICE = new Set(['avanti', 'chiudi']);
+const SERVICE = new Set(['avanti', 'chiudi', 'giratutte']);
 /** Stessa mossa: lo stesso confronto del motore (packages/engine/src/match.js), così act() accetta ciò che passa qui. */
 const sameMove = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
