@@ -23,7 +23,7 @@ ultime scelte dell'utente).
    in pacchetti git dentro il repository.
    ```sh
    git fetch docs/handoff/rami-locali/ondate-06-12.bundle \
-     ci/piattaforma:ci/piattaforma ci/leghe2:ci/leghe2 prova/sigillo:prova/sigillo
+     prova/sigillo:prova/sigillo
    git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infra/fondamenta
    ```
 3. **Una cartella di lavoro per ramo.**
@@ -77,7 +77,10 @@ opzione del tavolo (`ci/sostituto`), più il Mercante in 8 sulla TV con tante ve
 Dal passo 21 (06/12, sera) sono pubblicate anche le **varianti delle regole** (`unione/ondata5`: `ci/varianti`,
 `ci/varianti-a`, `ci/varianti-b`), scelte prima della partita con la regola delle fonti più sicure di base.
 
-Dettagli nel diario di `docs/AGENT_HANDOFF.md` (passi 16-21).
+Dal passo 22 (06/12, sera) sono pubblicate anche la **piattaforma con gli account spenti** (`ci/piattaforma`) e le
+**leghe con date, metalli e formati** (`ci/leghe2`), in `unione/ondata6`.
+
+Dettagli nel diario di `docs/AGENT_HANDOFF.md` (passi 16-22).
 
 ---
 
@@ -102,10 +105,10 @@ Gli script vanno rilanciati con lo strumento Workflow; il flusso è sempre lo st
 | `ci/varianti-a` | pubblicato (passo 21) | Opzioni Briscola `partita` (al meglio di 3 di base) e `primiPari`, Scopa `reBello`/`napola`, Scopone `primiera`, Rubamazzo `somma`/`obbligo` | Verificata; corretta la ripresa di una Briscola salvata prima delle smazzate e S28 di `hub-partita`. `npm test` 948 verdi, `hub-partita` 1414 verdi | Niente: pubblicato |
 | `ci/varianti-b` | pubblicato (passo 21) | Opzioni Tressette `fuori`, Scala 40 `inManoSotto40`/`rientro`, Sette e mezzo `cambio`, Cucù `ponte`/`girata`, Tombola `stessaRiga` (Burraco saltato: manca la fonte) | Verificata (120 partite identiche con le scelte di base); seconda passata sui testi e le fonti. `npm test` 954 | Pubblicato. Da decidere con l'utente: «Cambia» del Sette e mezzo è un pulsante, G11 vorrebbe un gesto |
 | `unione/ondata5` | pubblicato (passo 21) | `unione/ondata4` + le tre varianti | `npm test` 968 verdi | Niente: pubblicato |
-| `ci/piattaforma` | `1f73e7d` | Piattaforma (G10) unita con gli account spenti, quarta ondata dentro | Finita e verificata: `npm test` 998, `test:db` 46/46 con Postgres locale, dry-run di produzione, staging e sviluppo, CSP senza violazioni, prove nel browser verdi con la CSP applicata. Nelle sue cartelle serve `npm ci` (dipendenze della piattaforma) | Unire in `unione/ondata6` con le varianti pubblicate, batteria, pubblicare; poi i passi A dell'utente (staging, `docs/piattaforma/09-passi-dell-utente.md`). Punto aperto prima di accendere gli account: `table.posti` fissa l'account al via (posto passato con il codice o al computer) |
-| `ci/leghe2` | nessun commit | Leghe con giorno e ora di inizio e di fine, divisioni coi metalli (fino a Diamante), formati in più | Lavoro in corso, non committato al salvataggio (perso se la sessione si è chiusa: controlla `git log ci/leghe2`) | Rilancia la voce `leghe2` di `ondata-5.js` |
+| `ci/piattaforma` | pubblicato (passo 22) | Piattaforma (G10) con gli account spenti | Unita in `unione/ondata6` | Passi A dell'utente sullo staging (`docs/piattaforma/09-passi-dell-utente.md`). Punto aperto prima di accendere gli account: `table.posti` fissa l'account al via |
+| `ci/leghe2` | pubblicato (passo 22) | Leghe con giorno e ora, «Sempre aperta», metalli, formati scontri / eliminazione / arena | Verificata, tre difetti corretti; unita in `unione/ondata6` | Da confermare con l'utente i nomi dei metalli («Legno» in fondo non è un metallo). Aperti: la lega non scrive il posto `sostituito`; una partita consegnata dopo la fine non conta; dopo «Fai ripartire» iscrizioni chiuse senza suggerimento |
 | `ci/sigillo` | nessun commit | Mazzo sigillato A, con il mazzo mescolato insieme | In coda nel flusso al salvataggio (controlla `git log ci/sigillo`) | Rilancia la voce `sigillo` di `ondata-5.js` (prototipo di riferimento: `prova/sigillo`, `ce4d0dd`, che non si unisce) |
-| `ci/tavolo-t0` | nessun commit | Tavolo leggibile, passo T0: componente `apps/hub/src/tavolo.js` più un gioco finto e la prova di geometria | In coda nel flusso al salvataggio (controlla `git log ci/tavolo-t0`) | Rilancia la voce `t0` di `ondata-5.js`. Poi T1-T9, un gioco alla volta (doc 11 §9.2), **dopo** le altre unioni |
+| `ci/tavolo-t0` | nessun commit | Tavolo leggibile, passo T0: componente `apps/hub/src/tavolo.js` più un gioco finto e la prova di geometria | In coda nel flusso al salvataggio (controlla `git log ci/tavolo-t0`) | Rilancia la voce `t0` di `ondata-5.js`. Poi T1-T9, un gioco alla volta (doc 11 §9.2), **dopo** le altre unioni Fermo per la grafica: l'utente fa disegnare nuove schermate con pen.dev (06/12) |
 | `prova/sigillo` | `ce4d0dd` | Prototipo del mazzo sigillato | Ramo di prova | Non si unisce mai |
 | `infra/fondamenta` | `5365f5e` | Piattaforma online (G10) | Contenuta in `ci/piattaforma` | Non serve più da solo |
 
@@ -363,3 +366,12 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prove: `npm test` 968; batteria verde dopo le correzioni; due rossi intermittenti del Burraco già presenti prima.
 - Non fatto / dubbi: `ci/leghe2` in corso; `ci/sigillo` e `ci/tavolo-t0` non iniziati.
 - Prossimo passo: `unione/ondata6` con `ci/piattaforma` (e `ci/leghe2` quando è verificata), batteria, pubblicazione.
+
+### 2026-12-06 sera (3) · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: piattaforma e leghe nuove pubblicate (passo 22, `unione/ondata6`); verificatore indipendente su `ci/leghe2`
+  (tre difetti corretti); prove nel browser adeguate (trasmissione, leghe, Mercante).
+- Prove: `npm test` 1067; batteria verde dopo le correzioni; dry-run di produzione con gli account spenti.
+- Non fatto / dubbi: staging mai pubblicato (passi A dell'utente); nomi dei metalli da confermare; `ci/sigillo` e
+  `ci/tavolo-t0` non iniziati (T0-T9 fermo per le schermate di pen.dev).
+- Prossimo passo: `ci/sigillo` (voce `sigillo` di `docs/handoff/flussi/ondata-5.js`), poi la presa in tre tempi solo
+  come logica dei tempi, il numero di giocatori chiaro (testo), i rossi intermittenti.
