@@ -153,15 +153,16 @@ export default {
 
   /** Le carte che si scoprono si girano una dopo l'altra (giroCarte); se la mano finisce, il riepilogo e «Prossima mano»
    *  arrivano dopo l'ultima. Con meno movimento il token vale 0: niente giro, tutto subito. Mentre girano il risultato
-   *  non si vede ancora: le vite sono quelle di prima della mano (cambiano solo quando la mano si chiude). */
+   *  non si vede ancora: le vite sono quelle di prima della mano, che il riepilogo porta con sé (summary.before), mai
+   *  quelle della vista precedente: dopo «Ancora» quella è la fine della partita di prima, con altri posti. */
   frames(prev, next){
     const g = giroCarte(prev, next, durata('--dur-3'));
     if (!g) return [{ state: next, ms: 0 }];
     const view = { ...next.view, gira: g.gira }, fine = { ...next, view };
-    if (!g.nuove.length || !next.view.summary) return [{ state: fine, ms: 0 }];
-    const pv = prev.view;
-    const players = view.players.map((p, i) => (pv.players[i] ? { ...p, lives: pv.players[i].lives, out: pv.players[i].out } : p));
-    const giro = { ...view, summary: null, final: false, players, lives: pv.lives.slice() };
+    const prima = next.view.summary?.before;
+    if (!g.nuove.length || !prima) return [{ state: fine, ms: 0 }];
+    const players = view.players.map((p, i) => ({ ...p, lives: prima[i], out: !(prima[i] > 0) }));
+    const giro = { ...view, summary: null, final: false, players, lives: prima.slice() };
     return [{ state: { ...next, legal: [], view: giro }, ms: g.tot }, { state: fine, ms: 0 }];
   },
 

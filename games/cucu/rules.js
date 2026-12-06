@@ -17,7 +17,10 @@
 // DOVE LE FONTI DIFFERISCONO O TACCIONO (scelta fatta → variante, se c'è):
 // - Il mazziere non guarda la propria carta fino al termine del giocatore precedente (Wikipedia); pagat lascia
 //   guardare a tutti. Qui Wikipedia: sul telefono del mazziere la carta resta coperta finché non tocca a lui.
-// - Un giocatore che ha il re può comunque scambiare (nessuna fonte lo vieta: è solo una mossa sciocca).
+// - Un giocatore che ha il re può comunque scambiare (nessuna fonte lo vieta: è solo una mossa sciocca). Se l'aveva
+//   mostrato con il «cucù», il re passa al vicino coperto e la carta che riceve resta coperta: s.shown è del posto, non
+//   della carta, e si spegne quando la carta cambia (anche quando il mazziere cambia con il mazzo il re mostrato).
+//   Nessuna fonte dice se il re resta scoperto: qui nessuna carta si vede senza essere stata mostrata o girata.
 // - Pari all'ultima vita: se TUTTI quelli rimasti perderebbero l'ultima vita nella stessa mano, Wikipedia non dice
 //   niente; pagat elenca cinque soluzioni senza sceglierne una. Variante `ultimaParita`: «si rigioca» (pagat, regola
 //   2: tengono l'ultima vita e si ridà; predefinita) oppure «vincono insieme» (pagat, regola 1). Le regole 3-5 di
@@ -40,6 +43,10 @@
 //   che deve restare sua e con il ritardo solito del computer.
 //   Le carte già mostrate (il re del «cucù», il re del mazziere con `mazziereRe`) contano come girate; il re pescato
 //   dal mazziere non è di nessuno e resta scoperto com'è. Girata l'ultima, la mano si chiude come sempre (settle).
+// L'opzione ha `regola: false`: l'hub non la conta tra le regole cambiate («Regole classiche» resta vero, il segno
+// «cambiate» non si accende, «Torna alle regole classiche» non la tocca) e nel foglio delle regole la elenca a parte
+// (apps/hub/src/regole.js). Il riepilogo della mano porta anche le vite di prima (summary.before): mentre le carte si
+// girano l'interfaccia mostra quelle, senza doverle prendere dalla vista precedente.
 //
 // VARIANTI REALIZZATE (tutte da Wikipedia, «Situazioni limite e varianti»):
 // - `vite`: 3 (predefinito) o 5. Le vite sono segnalini senza alcun valore: niente piatto, niente denaro.
@@ -106,7 +113,7 @@ function fineGiro(s){
 
 /** Fine della mano: si scopre tutto, chi ha la carta più bassa perde una vita (a pari merito tutti). */
 function settle(s){
-  const alive = s.order.slice();
+  const alive = s.order.slice(), before = s.lives.slice();
   const low = Math.min(...alive.map((p) => rankOf(s.cards[p])));
   const losers = alive.filter((p) => rankOf(s.cards[p]) === low);
   const delta = Array(s.n).fill(0);
@@ -128,7 +135,7 @@ function settle(s){
   const left = aliveSeats(s);
   s.final = left.length <= 1 || together;
   s.summary = { hand: s.hand, cards: s.cards.slice(), low, losers, delta, out, replay, together,
-    winners: s.final ? (left.length ? left : out) : null };
+    winners: s.final ? (left.length ? left : out) : null, before };
   s.phase = 'scoperta'; s.turn = null;
 }
 
@@ -158,10 +165,10 @@ export default {
     ultimaParita: { default: OPT.rigioca, values: [OPT.rigioca, OPT.insieme], advanced: true,
       label: 'Se tutti perdono l’ultima vita insieme', names: { [OPT.rigioca]: 'Si rigioca la mano', [OPT.insieme]: 'Vincono insieme' },
       help: 'Capita alla fine, quando restano in pochi.' },
-    // non è una regola (vedi in testa): sta tra le scelte di base, non in «Altre regole»
-    girata: { default: GIRATA.sole, values: [GIRATA.sole, GIRATA.ognuno], advanced: false,
+    // non è una regola (vedi in testa): sta tra le scelte di base, non in «Altre regole», e regola: false
+    girata: { default: GIRATA.sole, values: [GIRATA.sole, GIRATA.ognuno], advanced: false, regola: false,
       label: 'Le carte a fine mano', names: { [GIRATA.sole]: 'Si girano da sole', [GIRATA.ognuno]: 'Ognuno gira la sua' },
-      help: 'Con «Ognuno gira la sua» scopri tu la tua carta. Se qualcuno manca, il capotavola le gira tutte.' },
+      help: 'Con «Ognuno gira la sua» giri tu la tua carta. Se qualcuno manca, il capotavola le gira tutte.' },
   },
 
   setup({ seats, options, rng }){
@@ -213,6 +220,8 @@ export default {
         s.last = { n: ++s.moveNo, seat, type: 'cucu', to };
       } else {
         [s.cards[seat], s.cards[to]] = [s.cards[to], s.cards[seat]];
+        // il re mostrato (se è quello che dai) passa coperto; la carta che ricevi non l'ha mostrata nessuno (vedi in testa)
+        s.shown[seat] = false;
         s.acts[seat] = 'scambia';
         s.last = { n: ++s.moveNo, seat, type: 'scambia', to };
       }
@@ -224,7 +233,7 @@ export default {
         s.cut = card; s.acts[seat] = 'mazzo-re';
         s.last = { n: ++s.moveNo, seat, type: 'mazzo-re' };
       } else {
-        s.cards[seat] = card; s.acts[seat] = 'mazzo';
+        s.cards[seat] = card; s.shown[seat] = false; s.acts[seat] = 'mazzo';
         s.last = { n: ++s.moveNo, seat, type: 'mazzo' };
       }
     } else throw new RuleError('Questa mossa non esiste nel Cucù.');

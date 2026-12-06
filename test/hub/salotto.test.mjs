@@ -79,6 +79,12 @@ test('chi manca in parole (S12) nella riga di stato; Regole (S13) e Computer sop
   const cambiata = salotto({ game: 'scopa', options: { [op[0]]: op[1].values.find((v) => JSON.stringify(v) !== JSON.stringify(op[1].default)) } }, 'telefoni');
   assert.match(cambiata, /data-act="regole-tavolo"\s*>[\s\S]*?<span>Regole<\/span><small class="tondo-nota">cambiate<\/small><\/button>/, 'regole cambiate: la parola sotto il tondo, mai solo un pallino');
   assert.ok(!/tondo-segno/.test(cambiata));
+  // nel Cucù chi gira le carte a fine mano è una scelta del tavolo (regola: false), non una regola cambiata
+  const girata = salotto({ game: 'cucu', n: 3, options: { girata: GAMES.cucu.rules.options.girata.values[1] } }, 'telefoni');
+  assert.match(girata, /data-act="regole-tavolo"/);
+  assert.ok(!/tondo-nota/.test(girata), '«Ognuno gira la sua» da sola: niente «cambiate»');
+  const conRegola = salotto({ game: 'cucu', n: 3, options: { girata: GAMES.cucu.rules.options.girata.values[1], vite: 5 } }, 'telefoni');
+  assert.match(conRegola, /<small class="tondo-nota">cambiate<\/small>/, 'con una regola vera cambiata il segno torna');
   assert.ok(!/data-act="foglio-computer"/.test(salotto({ game: 'tombola' }, 'telefoni')), 'Tombola: niente computer');
 });
 

@@ -40,7 +40,7 @@ import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } fro
 import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
-import { opzioniValide } from './regole.js';
+import { opzioniValide, scelteTavolo } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
@@ -467,8 +467,9 @@ document.addEventListener('click', (e) => {
     case 'livello': if (prep){ prep.livello = a.dataset.val; renderMenu(r); } return;
     case 'regole-computer': if (prep){ prep.aperte = !prep.aperte; renderMenu(r); } return;
     case 'regole-classiche':
-      if (r.page === 'menu' && prep){ prep.opzioni = {}; return renderMenu(r); }
-      if (conn && shown?.me?.capo) conn.send({ t: 'gioco', game: shown.table.game });
+      // le scelte del tavolo che non sono regole (regola: false, regole.js) restano come sono
+      if (r.page === 'menu' && prep){ prep.opzioni = scelteTavolo(GAMES[prep.id]?.rules, prep.opzioni); return renderMenu(r); }
+      if (conn && shown?.me?.capo) conn.send({ t: 'gioco', game: shown.table.game, options: scelteTavolo(GAMES[shown.table.game]?.rules, shown.table.options) });
       return;
     case 'menu-tavolo': return apriMenuTavolo(ctxTavolo());
     case 'regole': {
