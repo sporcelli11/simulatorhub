@@ -375,8 +375,8 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   `ci/tavolo-t0` non iniziati (T0-T9 fermo per le schermate di pen.dev).
 - Prossimo passo: `ci/sigillo` (voce `sigillo` di `docs/handoff/flussi/ondata-5.js`), poi la presa in tre tempi solo
   come logica dei tempi, il numero di giocatori chiaro (testo), i rossi intermittenti.
-### 2026-12-06 · revisione UX/UI · ux/partita-briscola-seme (ramo locale, non pubblicato)
-- Fatto, sul ramo `claude/vibrant-cerf-nvguw5` (base `4eb3018`), su richiesta dell'utente dopo l'analisi di tutto il
+### 2026-12-06 · revisione UX/UI · pubblicata su claude/vibrant-cerf-nvguw5 (`277137c` + unione `aaa2379`)
+- Fatto (scritto su `4eb3018`, poi unito al ramo pubblicato `b4168d9` e pubblicato), su richiesta dell'utente dopo l'analisi di tutto il
   prodotto e le scelte D1-D15 fatte sul canvas (non sono nel repository):
   - Home: tolto il trofeo delle Leghe (D14) e la riga «Gratis, senza pubblicità, senza account» (mai decisa dall'utente,
     tolta anche dai metadati e da «Come funziona»); intestazione su una riga con «Torna al tavolo»; tasto del codice con
@@ -404,8 +404,7 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   già al catalogo); Natale resta dopo i Classici (G7); Burraco in orizzontale ha il blocco dell'avversario stretto;
   dominio breve, immagine per l'anteprima dei link, misure anonime, installabile, voce della Tombola, Tombola da solo,
   Smorfia.
-- Attenzione a chi unisce: `unione/ondata3` tocca gli stessi file (`main.js`, `salotto.js`, `tv-salotto.js`,
+- Unione con le ondate 3-5 già fatta (conflitti risolti in `main.js`, `salotto.js`, `tv-salotto.js`, `briscola/ui.js`, `table.js`, `durable.js`): nei giochi a coppie in quattro resta l'ovale con «Noi»/«Loro» e «Scambia», negli altri c'è l'elenco. Prove sul risultato: 1058 verdi su 1065; le rosse sono quelle del ramo pubblicato su questo computer (Windows: percorsi e JSON con commenti in `csp-pagine`, `ambienti`, `wrangler.jsonc`; due prove sul testo del codice). Non lanciate le prove nel browser. Prima della fusione, nota per chi unisce: `unione/ondata3` toccava gli stessi file (`main.js`, `salotto.js`, `tv-salotto.js`,
   `table.js`, `partita.js`, `hub-tavolo.mjs`): ci saranno conflitti. Le prove di `salotto.test.mjs` sono state riscritte
   per l'elenco al posto dell'ovale; `pedineHTML` resta (lo usano le prove e può servire alla TV).
-- Prossimo passo: l'utente decide se pubblicare (il push sul ramo `claude/vibrant-cerf-nvguw5` pubblica da solo) e in che
-  ordine unire con la terza ondata.
+- Prossimo passo: guardare il sito pubblicato su telefoni e TV veri (L2), poi le cose non fatte qui sopra.

@@ -673,8 +673,8 @@ fuori dal repository (il repository è pubblico).
   Nota dell'utente: nuove schermate in arrivo da pen.dev; fino ad allora niente rifacimenti grafici (T0-T9 fermo).
 - Passo 19 (06/12/2026): **revisione UX/UI di tutto il prodotto**, chiesta dall'utente («analizza tutto, proponimi le tue
   modifiche»; poi mappa delle storie, percorso, inventario delle schermate, due versioni per schermata, 15 scelte
-  registrate sul canvas con le sue risposte). Il lavoro sul canvas non è nel repository. Realizzato in codice sul ramo locale
-  `ux/partita-briscola-seme` (non pubblicato): vedi la voce di oggi del Registro in `docs/RIPARTENZA_AGENTI.md` §8, con
+  registrate sul canvas con le sue risposte). Il lavoro sul canvas non è nel repository. Realizzato in codice e pubblicato su
+  `claude/vibrant-cerf-nvguw5` (`277137c`, unione `aaa2379`): vedi la voce di oggi del Registro in `docs/RIPARTENZA_AGENTI.md` §8, con
   l'elenco di ciò che è fatto, delle prove e di ciò che resta (conto della serata, suoni, dominio breve, Home A completa,
   Burraco in orizzontale). Decisioni dell'utente di questo passo: A in quasi tutte le schermate; Salotto A con l'elenco dei
   partecipanti di B e gli stati (sta entrando, seduto, pronto); Invita A senza WhatsApp; Partita B senza il pulsante «Gioca»;
