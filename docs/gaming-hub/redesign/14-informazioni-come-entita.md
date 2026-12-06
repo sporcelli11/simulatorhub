@@ -50,6 +50,7 @@ attributo ha **una** forma visiva, la stessa in tutto il prodotto, disegnata da 
 | Lega | stato | etichetta di stato | «In corso» · «Finita» | `stato('finita')` |
 | Lega | iscrizioni | etichetta di stato | «Iscrizioni aperte» · «Iscrizioni chiuse» | `stato('iscrizioni-chiuse')` |
 | Lega, tavolo | codice | lettere spaziate, senza icona | «RFRSCA» | `codice(c, { di })` |
+| Tavolo | ritmo (backlog 28) | parola sola, solo quando è «calmo». È un'impostazione come il mazzo, non uno stato: i toni dicono come va una cosa. Senza icona perché `CON_VALORE` è pieno (regola 6); il metronomo sta accanto a «Ritmo», dove si sceglie | «Ritmo calmo» | `ritmoTavolo(r)` |
 | Partita | quando | giorno e ora, senza icona (l'orologio è la durata) | «oggi, 21:30» · «3 dic, 21:30» | `quandoDato(ts)` |
 | Partita | punti | stella + numero e parola | «3 punti» | `punti(n)` |
 | Partita | a che punto è | giro + parola e numero, la parola prima; sulla TV accanto al nome del gioco | «smazzata 2 · presa 3 di 10 · si vince a 21» · «mano 4 di 10» | `ui.avanza(st)`, `manoN`, `smazzataN`, `presaN`, `siVinceA` |

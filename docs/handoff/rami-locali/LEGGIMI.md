@@ -13,3 +13,5 @@ Ripristino provato il 04/12 da un clone nuovo. Che cosa c'è in ogni ramo, che c
 
 05/12/2026: `redesign/pl-a` unito e pubblicato (`700a433`, `57720a9`), bundle cancellato.
 05/12/2026: `redesign/pl-b` unito e pubblicato (`81c06c5`), bundle cancellato.
+06/12/2026: `ondate-06-12.bundle` con i rami della terza, quarta e quinta ondata (`^f5a14ec`; comando di ripristino in
+`docs/RIPARTENZA_AGENTI.md` §1).

@@ -66,8 +66,8 @@ più carte scelte, Cucù con la TV, l'Inizio con la pioggia di semi, il menu «�
     (toast, `main.js:316-321`) compariva e spariva senza transizione.
 12. **Pioggia dell'Inizio**: decorativa ma voluta dall'utente (G9): resta, sui token. La navigazione dopo 320 ms la
     interrompe a metà (i pallini proseguono sulla pagina nuova): accettato, è breve.
-13. **Fine (M10)**: il risultato sale e la riga di chi vince si accende: va bene. Cucù: le carte si scoprono di colpo
-    (nessun girarsi): lasciato (§11).
+13. **Fine (M10)**: il risultato sale e la riga di chi vince si accende: va bene. Cucù: le carte si scoprivano di
+    colpo; dal 06/12/2026 si girano sul posto (§11).
 
 ---
 
@@ -403,7 +403,8 @@ browser, e non durante le scene; anche un primo giro «prima» di 14 turni, fuor
    basta per il livello 1; nessuna richiesta, salvo il caso «primiera da 84» se si vuole una scena (da decidere).
 4. **Tressette · cappotto** (tutte le prese): se il motore lo segnasse nel riepilogo, sarebbe una scena di livello 3.
 5. **Cucù · carte che si scoprono**: la vista dà `shown` ma non l'ordine in cui si scoprono le carte; per farle
-   girare una alla volta servirebbe l'ordine (oggi compaiono insieme, livello 1).
+   girare una alla volta servirebbe l'ordine (oggi compaiono insieme, livello 1). Risolto senza richieste: l'ordine è
+   `view.order` (il primo dopo il mazziere, il mazziere per ultimo).
 
 ---
 
@@ -411,8 +412,11 @@ browser, e non durante le scene; anche un primo giro «prima» di 14 turni, fuor
 
 - **Il tavolo che si ridispone nel fotogramma della presa** (§1.1 n. 7) resta: è del tavolo leggibile (11, caselle
   fisse), non del movimento.
-- **Carte del Cucù che si girano**: non fatte (servirebbe un rovescio della carta animato con `rotateY`, da provare
-  sulle TV; e l'ordine dal motore).
+- **Carte del Cucù che si girano**: fatte il 06/12/2026 (`games/cucu/ui.js` giroCarte e frames, `style.css` .cu-gira):
+  mezzo giro con `rotateY` e `backface-visibility`, una dopo l'altra in ordine di gioco, l'ultima finita entro 2,8 s
+  anche in 20, il riepilogo dopo; niente giro con meno movimento. Con l'opzione `girata` «Ognuno gira la sua» ognuno
+  gira la sua dal telefono. Provate solo in Chromium di Playwright: da provare sulle TV vere, **DA VERIFICARE SU
+  IPHONE** (`backface-visibility` e prospettiva in Safari).
 - **iPhone**: Safari ha le Web Animations e `prefers-reduced-motion`; la chiusura con `pointerdown` in cattura e la
   scena fissa sopra il tavolo con la barra degli indirizzi che cambia altezza sono **DA VERIFICARE SU IPHONE**.
 - **TV vere** (Chromium 94-108): provate solo in Chromium di Playwright a 1920×1080; `min()` nei CSS delle scene

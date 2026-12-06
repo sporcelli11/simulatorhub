@@ -1,6 +1,7 @@
 // Prova nel browser del livello dei gesti (10 §2-§3, apps/hub/src/gesti.js) con il gioco finto di tools/e2e/gesti/:
 // la pagina di prova è collegata ai gesti come main.js, il «tavolo» è nella pagina (nessun server). Si prova:
-// la mano disegnata una volta sola · la mano che scorre in orizzontale senza partire · un tocco che gioca · tocco che
+// la mano disegnata una volta sola · la mano che scorre in orizzontale senza partire · un tocco che gioca (la carta
+// parte subito, prima della risposta del tavolo, e torna se il tavolo rifiuta) · tocco che
 // alza e tocco sul punto d'arrivo acceso · trascinare su una carta in tavola · due carte alzate trascinate insieme ·
 // la carta che parte da dove l'ha lasciata il dito · il ritorno in mano · il lancio verso l'alto (e il trascinamento
 // lento che non lo è) · un aggiornamento a metà gesto (la mano non cambia, poi la carta torna) · il tavolo che
@@ -124,13 +125,24 @@ try {
     await p.locator('.finto-mano').evaluate((el) => { el.scrollLeft = 0; });
     await sleep(100);
 
-    // un tocco gioca la carta che ha una mossa sola
+    // un tocco gioca la carta che ha una mossa sola, e la carta lascia subito la mano (01, voce 19): vola verso il
+    // tavolo prima che il tavolo risponda (qui risponde dopo 600 ms), poi motion.js la porta al suo posto
     console.log('· un tocco gioca');
+    await p.evaluate(() => { window.__prova.ritardo = 600; });
+    const d1 = await centro(p, '[data-play="D1"]');
     await p.click('[data-play="D1"]');
     await p.waitForFunction(() => window.__prova.mosse.length === 1);
     assert.deepEqual(await ultima(p), { type: 'posa', card: 'D1' });
+    assert.equal(await voli(p), 1, 'al tocco la carta vola');
+    assert.equal(await p.locator('[data-play="D1"]').evaluate((el) => getComputedStyle(el).visibility), 'hidden', 'in mano resta il posto');
+    assert.equal(await sulTavolo(p, 'D1'), 0, 'il tavolo non ha ancora risposto');
+    await sleep(400);
+    const inVolo = await p.locator('.gesti-volo .carta').boundingBox();
+    assert.ok(inVolo && inVolo.y + inVolo.height / 2 < d1.y - 60, `la copia è salita verso il tavolo (${inVolo && (inVolo.y + inVolo.height / 2).toFixed(0)} px, la carta era a ${d1.y.toFixed(0)} px)`);
     await p.waitForSelector('.finto-tavolo [data-card="D1"]');
-    assert.equal(await voli(p), 0, 'il tocco non fa volare copie');
+    await nessunVolo(p);
+    assert.equal(await inMano(p, 'D1'), 0);
+    await p.evaluate(() => { window.__prova.ritardo = 150; });
 
     // due carte alzate insieme, trascinate a ventaglio sul tavolo
     console.log('· due carte insieme');
@@ -281,6 +293,13 @@ try {
     await p.waitForFunction(() => window.__prova.errori === 1);
     await nessunVolo(p);
     assert.equal(await p.locator('[data-play="C10"]').evaluate((el) => getComputedStyle(el).visibility), 'visible');
+    // anche la carta toccata, partita subito, torna in mano quando il tavolo rifiuta
+    const v1 = await voli(p);
+    await p.click('[data-play="C10"]');   // una mossa sola: il tocco la gioca
+    assert.equal(await voli(p), v1 + 1, 'al tocco la carta parte');
+    await p.waitForFunction(() => window.__prova.errori === 2);
+    await nessunVolo(p);
+    assert.equal(await p.locator('[data-play="C10"]').evaluate((el) => getComputedStyle(el).visibility), 'visible', 'rifiutata, torna in mano');
     await p.evaluate(() => { window.__prova.rifiuta = false; });
 
     // un punto d'arrivo che non si vede (scorso fuori dalla tavola) non si accende durante il trascinamento e non vale;
@@ -400,6 +419,13 @@ try {
     await p.mouse.up();
     await p.waitForSelector('.finto-tavolo [data-card="B4"]');
     assert.equal(await p.locator('.finto-tavolo [data-card="B4"]').evaluate((el) => el.getAnimations().length), 0, 'la carta si posa senza volare');
+    await nessunVolo(p, 400);
+    // il tocco: la carta lascia la mano lo stesso, ma va al tavolo senza volare
+    await p.evaluate(() => { window.__prova.ritardo = 600; });
+    await p.click('[data-play="C2"]');
+    assert.equal(await p.evaluate(() => { const s = document.querySelector('.gesti-volo'); return s ? s.getAnimations({ subtree: true }).length : -1; }), 0, 'la copia del tocco non vola');
+    assert.equal(await p.locator('[data-play="C2"]').evaluate((el) => getComputedStyle(el).visibility), 'hidden');
+    await p.waitForSelector('.finto-tavolo [data-card="C2"]');
     await nessunVolo(p, 400);
     await ctx.close();
   }

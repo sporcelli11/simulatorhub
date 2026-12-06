@@ -14,7 +14,7 @@ import { isReceiver, joinUrl } from './cast.js';
 import { seated } from './store.js';
 import { qrSvg, mancano as mancanoTesto } from './salotto.js';
 import { emblemaHTML } from './menu.js';
-import { soloVoce, datiHTML, giocatori, durata, persona, pedinaHTML, stato } from './dati.js';
+import { soloVoce, datiHTML, giocatori, durata, persona, pedinaHTML, stato, dato, ritmoTavolo } from './dati.js';
 
 /** «Le mie carte»: dal computer che fa da tavolo torna al proprio telefono (mai sul ricevitore della TV). */
 export const mineLink = (code) => (!isReceiver && seated(code) ? `<a class="tv-mie" href="#/t/${code}">${ICON.carte}<span>Le mie carte</span></a>` : '');
@@ -26,6 +26,15 @@ export const giraHTML = () => `<div class="tv-gira">${ICON.tv}<p>Gira lo schermo
 /** Una persona al tavolo: la pedina nel colore d'arrivo (lo stesso del telefono e della partita), il nome e i segni
  *  con la parola: capotavola, computer e livello, scollegato. */
 const seduto = (m, i) => `<li class="tv-seduto${m.on ? '' : ' via'}" data-k="m${m.id}">${persona({ nome: m.name, colore: i + 1, capo: !!m.capo, bot: m.bot || false, assente: !m.bot && !m.on })}</li>`;
+
+/** Nei giochi a coppie in quattro (backlog 3): le due coppie, ognuna nel suo riquadro, e «contro» tra le due. Sulla TV
+ *  non c'è «Noi»: i nomi dicono chi gioca con chi (le pedine nel colore d'arrivo, come sul telefono). */
+function coppieTV(st){
+  const ms = st.table.members, cp = st.table.coppie;
+  if (!cp || ms.length !== 4) return '';
+  const coppia = (p) => `<ul class="membri tv-membri tv-coppia">${p.map((id) => { const i = ms.findIndex((m) => m.id === id); return i < 0 ? '' : seduto(ms[i], i); }).join('')}</ul>`;
+  return `<div class="tv-coppie">${coppia(cp[0])}<p class="tv-contro">contro</p>${coppia(cp[1])}</div>`;
+}
 
 /** Un posto libero: il tondo tratteggiato con il «+», come i posti vuoti dell'ovale del telefono. */
 const libero = () => `<span class="tv-libero">${ICON.piu}</span>`;
@@ -75,6 +84,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
   const rules = g ? GAMES[g.id]?.rules : null;
   const ms = st.table.members;
   const iCapo = ms.findIndex((m) => m.capo), capo = ms[iCapo] || null;
+  const rt = ritmoTavolo(st.table.ritmo);   // il ritmo scelto dal capotavola (backlog 28), un dato: solo «Ritmo calmo»
   const fascia = g ? `<div class="tv-gioco-fascia" data-famiglia="${g.categoria === 'natale' ? 'natale' : g.famiglia}"><span aria-hidden="true">${emblemaHTML(g)}</span>
       <div><h2>${g.name}</h2>${datiHTML([giocatori(g), durata(g)], { classe: 'tv-gioco-dati', tag: 'p' })}</div></div>` : '';
   // senza gioco: chi lo sceglie (il capotavola; se non c'è ancora nessuno, il primo che entra)
@@ -90,8 +100,8 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
       </div>
       <div class="tv-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>
       <div class="tv-seduti">${fascia}${legaTV(st, g)}
-        <h2>Al tavolo</h2><ul class="membri tv-membri">${ms.map(seduto).join('')}</ul>
-        ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}</div>
+        <h2>Al tavolo</h2>${coppieTV(st) || `<ul class="membri tv-membri">${ms.map(seduto).join('')}</ul>`}
+        ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}${rt ? `<p class="tv-stato-tavolo tv-ritmo">${dato(rt)}</p>` : ''}</div>
       ${isReceiver ? '' : `<div class="tv-trasmetti"><div class="tv-trasmetti-cosa"><p>${ICON.specchio}<span><b>Questo schermo è il tavolo:</b> duplicalo sulla TV</span></p>
         <p class="tv-promessa">${ICON.carte}<span>Le carte restano sui telefoni</span>${soloVoce(': qui non si vedono le carte di nessuno.')}</p></div>
         <button class="btn chiaro" type="button" data-act="come-tv">${ICON.aiuto}<span>Come si fa</span></button>

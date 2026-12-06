@@ -15,6 +15,8 @@ unisce, non se ne importa codice**.
 
 ## Prima di iniziare
 
+0. Leggere `docs/RIPARTENZA_AGENTI.md`: lavori in corso, rami salvati, ordine dei prossimi passi e il Registro da
+   aggiornare a ogni passo.
 1. Leggere `docs/AGENT_HANDOFF.md` (stato, prossimo passo, domande aperte) e `docs/gaming-hub/07-roadmap.md`.
 2. `git fetch`, `git status -sb`, `git log --oneline -10`: se repository e documenti divergono, vale il repository.
 

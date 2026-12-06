@@ -132,6 +132,20 @@
 .tv-tavolo .mr-file:not(.mr-molti) .mr-chi .pedina { grid-row: 1 / span 2; }
 .tv-tavolo .mr-file:not(.mr-molti) .mr-chi .mr-nome:last-child { grid-row: 1 / span 2; }
 .tv-tavolo .mr-file:not(.mr-molti) .mr-ruolo { position: static; transform: none; grid-column: 2; }
+/* tante carte in vendita (ui.js, TANTE_VENDITE): le vendite vanno su tre righe. La testa perde le carte coperte dei
+   premi (restano premio, gettoni e stato), la carta estratta si fa piccola e i posti si avvicinano: così la terza riga
+   delle vendite non finisce sotto i posti (hub-partita B-7, Mercante in 8). Ogni vendita sta su una
+   riga sola (carta, chi vende, prezzo): su due righe, con nomi lunghi e prezzi a due cifre, dieci vendite finivano
+   comunque sotto i posti. Il testo resta di 28 px (B-7) */
+.tv-tavolo .mr-tante .mr-premio .mr-piccola { display: none; }
+.tv-tavolo .mr-tante .mr-centro .mr-media { --fw: 7.5vh; }
+.tv-tavolo .mr-tante.mr-file:not(.mr-molti) .mr-giocatori { row-gap: 1vh; }
+.tv-tavolo .mr-tante { row-gap: .8vh; }
+.tv-tavolo .mr-tante .mr-vendite { gap: 4px 10px; }
+.tv-tavolo .mr-tante .mr-offerta-dati { flex-direction: row; align-items: center; gap: .4em; }
+/* ancora di più (ui.js, TANTISSIME_VENDITE): resta il disegno della carta, il nome si toglie */
+.tv-tavolo .mr-tantissime .mr-offerta-nome { display: none; }
+.tv-tavolo .mr-tantissime .mr-offerta-voce { --fw: 1.9em; }
 /* da 7 posti anche la testa si abbassa: premi e gettoni in tavola più piccoli, così vendite e posti stanno sotto */
 .tv-tavolo .mr-file .mr-premio { --fw: 5vh; }
 .tv-tavolo .mr-file .mr-monte b { font-size: 1.6em; }

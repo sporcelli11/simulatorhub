@@ -98,7 +98,8 @@ const rettangolo = (root, sel) => { const r = root.querySelector(sel)?.getBoundi
 // dove l'ha lasciata il dito, non dal posto che aveva in mano. Valgono per ogni snapshot finché chi le ha messe non le
 // toglie (gesti.js le toglie quando la carta ha lasciato la mano, o quando torna in mano).
 const partenze = new Map();
-/** La carta k parte da r ({ left, top, width, height }, coordinate dello schermo); r null toglie la partenza. */
+/** La carta k parte da r ({ left, top, width, height }, coordinate dello schermo; oppure una funzione che lo dà
+ *  all'istantanea, per una copia ancora in volo: null se non c'è più); r null toglie la partenza. */
 export function partenza(k, r){ if (r) partenze.set(k, r); else partenze.delete(k); }
 /** Dove stanno adesso le carte (per identità), chi doveva giocare, chi prende e che cosa dice il momento. */
 export function snapshot(root){
@@ -118,7 +119,11 @@ export function snapshot(root){
   at.conti = new Map([...root.querySelectorAll('.conta')].map((el) => [el, el.textContent.trim()]));
   at.bottoni = new Map([...root.querySelectorAll(BOTTONI)].map((el) => [el, el.textContent.trim()]));
   // partenza imposta dal dito (gesti.js): cambia solo da dove parte, la carta resta quella di prima (el, mano)
-  for (const [k, r] of partenze){ const o = at.get(k); at.set(k, { r, el: o?.el, mano: o ? o.mano : true }); }
+  for (const [k, p] of partenze){
+    const r = typeof p === 'function' ? p() : p;
+    if (!r) continue;
+    const o = at.get(k); at.set(k, { r, el: o?.el, mano: o ? o.mano : true });
+  }
   return at;
 }
 
@@ -178,6 +183,7 @@ export function play(root, before, { deal = false } = {}){
   const mosse = [], nuove = [], ora = new Set();
   for (const el of root.querySelectorAll('[data-card]')){
     const k = el.getAttribute('data-card'); ora.add(k);
+    if (el.closest('[data-gira]')) continue;   // la carta che il gioco gira sul posto (Cucù, 13 §11): niente volo né entrata
     const r = el.getBoundingClientRect();
     if (!r.width) continue;
     const o = !deal && before?.get(k);

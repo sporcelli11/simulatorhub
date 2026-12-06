@@ -16,6 +16,7 @@ import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../package
 import { STRENGTH } from './rules.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
+import { preseHTML, PULSANTE_PRESE } from '../../apps/hub/src/prese.js';
 
 const PLACES = { 2: ['basso', 'alto'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -44,8 +45,9 @@ const ICONE_SEGNALI = { busso: icona('busso'), striscio: icona('striscio'), volo
 /** Un'accusa in breve, per il posto al tavolo: «Napoletana», «Tre assi», «Quattro tre» (il resto nell'etichetta). */
 const accusaBreve = (a) => (a.kind === 'napoletana' ? 'Napoletana' : `${a.kind === 'quattro' ? 'Quattro' : 'Tre'} ${PLURAL[a.rank]}`);
 /** La targhetta di un'accusa (14 §1, valutazione 13): rettangolo piatto, senza bordo, il nome e i punti. Sul telefono
- *  «Napoletana +3», sulla TV «Napoletana · +3 punti»; il testo intero per chi legge con la voce. */
-const accusaPillola = (a, etichetta = accusaText(a)) => `<span class="ts-accusa stato-etichetta tono-attenzione targhetta" role="img" aria-label="${esc(etichetta)}: ${a.points} punti"><span>${accusaBreve(a)}</span><span class="ts-accusa-punti"><span class="ts-accusa-sep" aria-hidden="true">·</span><b>+${a.points}</b><span class="ts-accusa-unita">punti</span></span></span>`;
+ *  «Napoletana +3», sulla TV «Napoletana · +3 punti»; il testo intero per chi legge con la voce. nome: il nome scritto
+ *  (di base quello breve; a fine smazzata quello intero, «Napoletana di denari», perché due napoletane si distinguano). */
+const accusaPillola = (a, etichetta = accusaText(a), nome = accusaBreve(a)) => `<span class="ts-accusa stato-etichetta tono-attenzione targhetta" role="img" aria-label="${esc(etichetta)}: ${a.points} punti"><span>${esc(nome)}</span><span class="ts-accusa-punti"><span class="ts-accusa-sep" aria-hidden="true">·</span><b>+${a.points}</b><span class="ts-accusa-unita">punti</span></span></span>`;
 /** Testo di un'accusa: «Napoletana di denari», «Tre assi: manca l’asso di spade», «Quattro tre». */
 export function accusaText(a){
   if (a.kind === 'napoletana') return `Napoletana di ${IT_SUIT_NAMES[a.suit]}`;
@@ -71,7 +73,24 @@ export function sortHand(hand){
 }
 const playsOf = (st, card) => (st.legal || []).filter((a) => a.type === 'gioca' && a.card === card);
 
-/** Riepilogo dei punti di una smazzata: in vista i punti di ognuno, la tabella nei dettagli (aperti sulla TV). */
+/** I posti di ogni parte: [[0], [1]] in due, [[0, 2], [1, 3]] in quattro. */
+const partiDi = (v) => v.scores.map((_, t) => v.teams.flatMap((x, seat) => (x === t ? [seat] : [])));
+/** «Ultima presa» accanto ai punti della parte che l'ha fatta, nel foglio «Le prese» (vale un punto). */
+const ultima = (v) => (t) => (v.conto?.parti[t]?.ultima ? targhetta('Ultima presa', { tono: 'attenzione', voce: 'Ha fatto l’ultima presa: un punto in più' }) : '');
+
+/** Le accuse della smazzata con il nome di chi le ha fatte (backlog #7): a fine smazzata stanno qui, non più ai posti. */
+function accuseFine(st){
+  const v = st.view, chi = [...new Set(v.accuse.map((a) => a.seat))];
+  if (!chi.length) return '';
+  return `<ul class="ts-accuse-fine">${chi.map((seat) => `<li>${chiRiga(st, [seat])}<span class="ts-accuse-voci">${v.accuse.filter((a) => a.seat === seat).map((a) => accusaPillola(a, accusaText(a), accusaText(a))).join('')}</span></li>`).join('')}</ul>`;
+}
+
+/**
+ * Riepilogo dei punti di una smazzata: la tabella «Punti», aperta anche sul telefono (backlog #7: i punti di ognuno
+ * stanno nella sua riga, una volta sola), e sotto le accuse con il nome. Sulla TV, a fine smazzata e a fine partita
+ * (l'ultima smazzata, sotto la fascia della fine: tv.js), accanto alla tabella le prese di ognuno (prese.js).
+ * title: false nella fine del telefono, dove la tabella è «Ultima smazzata», chiusa.
+ */
 function summaryHTML(st, { title = true } = {}){
   const v = st.view, s = v.summary;
   if (!s) return '';
@@ -83,13 +102,15 @@ function summaryHTML(st, { title = true } = {}){
     row('Ultima presa', (t) => (s.last === t ? '+1' : '—')),
     row('Accuse', (t) => (s.accuse[t] ? `+${s.accuse[t]}` : '—')),
     row('Smazzata', (t) => s.points[t], 'ts-somma'),
-    row(`Totale (a ${v.target})`, (t) => v.scores[t], 'ts-partita'),
+    // alla fine della partita il totale sta già nelle righe della classifica (sulla TV nella fascia della fine, sopra la
+    // tabella): qui non si ripete (ogni dato una volta)
+    v.phase !== 'over' ? row(`Totale (a ${v.target})`, (t) => v.scores[t], 'ts-partita') : '',
   ].join('');
   const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-    <p class="ts-nota">Carte: l’asso vale 1 punto; tre, due e figure un terzo. I terzi che avanzano non contano.</p>${tie}`;
-  const chi = title ? `<ul class="ts-smazzata">${cols.map((t) => `<li><span class="chi-nome">${v.seats === 4 ? segno(t) : ''}${esc(v.seats === 4 ? sidePlayers(st, t) : sideName(st, t))}</span>${conta('punti', s.points[t], `${s.points[t]} ${s.points[t] === 1 ? 'punto' : 'punti'} nella smazzata`)}</li>`).join('')}</ul>` : '';
-  return `<div class="ts-riepilogo">${title ? `<h3 class="ts-titolo">Smazzata ${s.deal}</h3>` : ''}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
+    ${accuseFine(st)}<p class="ts-nota">Carte: l’asso vale 1 punto; tre, due e figure un terzo. I terzi che avanzano non contano.</p>${tie}`;
+  const prese = title && !st.me && v.phase !== 'play' ? preseHTML(st, partiDi(v), { tv: true, coppie: v.seats === 4, fanno: 'contano' }) : '';
+  return `<div class="ts-riepilogo${prese ? ' con-prese' : ''}">${title ? `<h3 class="ts-titolo">Smazzata ${s.deal}</h3>` : ''}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella, { aperta: title })}${prese}</div>`;
 }
 
 export default {
@@ -157,7 +178,7 @@ export default {
         ${mine ? '' : `<span class="ts-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="ts-nome chi-nome">${n === 4 ? segno(team) : ''}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
         <span class="ts-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
         ${st.me && !mine && (n === 2 || team !== v.teams[st.me.seat]) ? conti(pillole(v, team, { piccola: true }), 'ts-posto-conti') : ''}
-        ${acc ? `<span class="ts-accuse">${acc}</span>` : ''}${accScene}
+        ${acc && v.phase === 'play' ? `<span class="ts-accuse">${acc}</span>` : ''}${accScene}
         ${showDrawn ? `<span class="ts-pescata" role="img" aria-label="Carta pescata da ${esc(nameOf(st, seat))}">${cardHTML(drawn.card)}</span>` : ''}${pile}
       </div>`;
     }).join('');
@@ -180,7 +201,7 @@ export default {
 
   hand(st, sel){
     const v = st.view;
-    if (v.phase === 'smazzata') return `<div class="ts-mano">${fineMano(st)}</div>`;
+    if (v.phase === 'smazzata') return `<div class="ts-mano">${fineMano(st, { altri: [v.conto && PULSANTE_PRESE] })}</div>`;
     const legal = st.legal || [];
     const can = new Set(legal.filter((a) => a.type === 'gioca').map((a) => a.card));
     const myTurn = turnoCarta(st);
@@ -242,6 +263,11 @@ export default {
     return action ? { action, sel: null } : null;
   },
 
+  /** Il foglio «Le prese» del telefono (prese.js): a fine smazzata le carte prese da ognuno, per seme. */
+  prese(st){
+    return preseHTML(st, partiDi(st.view), { tv: false, coppie: st.view.seats === 4, fanno: 'contano', extra: ultima(st.view) });
+  },
+
   /** Pulsanti che non sono carte: «avanti» (smazzata successiva) e «accusa:<id>». */
   act(st, name){
     const legal = st.legal || [];
@@ -260,8 +286,9 @@ export default {
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const posti = (team) => v.teams.flatMap((t, seat) => (t === team ? [seat] : []));
     const title = mine == null ? vinceChi(posti(groups[0].team).map((seat) => nameOf(st, seat))) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
-    // chi è una forma sola (14 §2): pedina e nome, la coppia con il suo segno e le pedine sovrapposte
+    // chi è una forma sola (14 §2): pedina e nome, la coppia con il suo segno e le pedine sovrapposte. Sulla TV la
+    // tabella dell'ultima smazzata, le accuse e le prese stanno sul tavolo, sotto la fascia della fine (tv.js): qui no
     return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${n === 4 ? segno(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
-      ${summaryHTML(st, { title: false })}`;
+      ${st.me ? summaryHTML(st, { title: false }) : ''}`;
   },
 };

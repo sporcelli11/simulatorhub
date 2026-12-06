@@ -3,12 +3,15 @@
 // Gesti (10 §4): la carta si trascina sul tavolo (data-drop="tavolo", la radice del tavolo) o si lancia verso l'alto;
 // un tocco la gioca (tap, come prima).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, squadra, valoreFine, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, squadra, valoreFine, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi, dettagli } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, unica } from '../../apps/hub/src/arrivi.js';
+import { preseHTML } from '../../apps/hub/src/prese.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
+/** I posti di ogni parte: uno per parte in due e in tre, le coppie in quattro. */
+const partiDi = (v) => Array.from({ length: Math.max(...v.teams) + 1 }, (_, t) => v.teams.flatMap((x, seat) => (x === t ? [seat] : [])));
 
 export default {
   /** Il momento della TV (tv.js): chi prende la mano, poi di chi è il turno. */
@@ -88,6 +91,11 @@ export default {
     return m ? { action: m, sel: null } : null;
   },
 
+  /** Il foglio «Le prese» del telefono (prese.js): a fine partita le carte prese da ognuno, per seme, e i 120 punti. */
+  prese(st){
+    return preseHTML(st, partiDi(st.view), { tv: false, coppie: st.view.seats === 4 });
+  },
+
   result(st){
     const r = st.status.result, v = st.view, n = v.seats;
     const groups = r.points.map((p, team) => ({ p, team, names: st.table.members.filter((m) => m.seat != null && v.teams[m.seat] === team).map((m) => m.name) }));
@@ -98,6 +106,6 @@ export default {
     // ogni riga: le persone (pedina e nome, come in tutte le fini) e i punti con la stella e la parola (14 §1); in
     // quattro il segno della coppia davanti
     const posti = (team) => Array.from({ length: n }, (_, s) => s).filter((s) => v.teams[s] === team);
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${g.p} ${g.p === 1 ? 'punto' : 'punti'}"><span class="fine-chi">${n === 4 ? squadra(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>`;
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${g.p} ${g.p === 1 ? 'punto' : 'punti'}"><span class="fine-chi">${n === 4 ? squadra(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>${st.me ? '' : dettagli('Le prese', preseHTML(st, partiDi(v), { tv: true, coppie: n === 4 }))}`;
   },
 };
