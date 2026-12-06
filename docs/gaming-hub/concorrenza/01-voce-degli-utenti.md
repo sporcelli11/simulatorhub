@@ -819,6 +819,10 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    `apps/hub/src/salotto.js` (`pedineHTML`), `tv-salotto.js`, `main.js`. Perché: oggi due amici con due computer sono
    sempre avversari; è il caso tipico in famiglia (103 menzioni su giocare con i propri amici). Le regole non cambiano,
    cambia solo chi siede dove.
+   **Fatto** (ramo `ci/posti`, 06/12): le coppie si leggono dalle regole (Briscola, Scopa, Scopone, Burraco e Tressette
+   in 4); per base prima le persone, a due a due in ordine di arrivo, poi i computer: due amici e due computer sono
+   compagni (simulazione: prima 0 su 15 partite, dopo 15 su 15). Nel salotto «Noi» e «Loro», «Scambia» per il
+   capotavola; sulla TV ogni coppia nel suo riquadro con «contro»; le coppie restano dopo «Ancora».
 4. **Specchio senza fantasma.** Prima di passare a `#/tv/CODE` il telefono manda «esci» e dimentica il posto; il ruolo
    di capotavola passa subito; «Le mie carte» sparisce su quella pagina; in partita il pulsante diventa «Prima finisci
    la partita». Nuovo passo e2e: due telefoni, «Via!», primo turno a un giocatore collegato. File: `main.js:399`,
@@ -854,6 +858,10 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    nel conto. File: `games/briscola/ui.js:90-98`, `games/scopa/rules.js:95`, `games/scopa/ui.js:44-64`,
    `games/scopone/ui.js:46`, `games/tressette/ui.js:80-98`, `frasi.js:134`. Perché: «vedere le carte prese» e i conti
    sbagliati (P02, P18); il conto in chiaro è la fine tradizionale della smazzata.
+   **Fatto** (ramo `ci/conto`, 06/12): a fine smazzata il foglio «Le prese» in Briscola, Scopa, Scopone e Tressette,
+   con le carte di ogni parte per seme, quelle che fanno punto in evidenza e il contatore (40 carte, 120 punti, il
+   totale del Tressette); le prese entrano nella vista solo a mano finita (prove sulla vista durante il gioco). Sulla
+   TV il conto entra tutto nello schermo; il foglio aperto non salta quando qualcuno si scollega.
 8. **Compagno di Briscola con le convenzioni.** `view.played` con le carte delle prese chiuse; «bravo» conta briscole e
    carichi fuori; nelle ultime 3 prese con `carteDelCompagno` non prende ciò che il compagno prende meglio e non
    spreca l'asso di briscola alla penultima. Prove a 4; commenti corretti; poi lo Scopone. File:
@@ -894,6 +902,12 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     «Eri seduto qui?»; il capotavola conferma e la chiave passa al nuovo telefono; in alternativa un codice del posto
     di 4 cifre nel menu ⋯. File: `table.js:169-185`, `salotto.js`, `menu-tavolo.js`. Perché: il posto oggi dipende da
     localStorage (`table.js:177`).
+    **Fatto** (ramo `ci/posti`, 06/12): un telefono nuovo, in partita, vede «Eri seduto qui?» con i posti scollegati;
+    il capotavola conferma («Passi il posto di … al telefono nuovo?») e la chiave passa; oppure il «codice del posto»
+    (4 cifre a caso, nel menu ⋯ solo del suo telefono, nuovo a ogni partita e dopo ogni passaggio, valido solo con il
+    posto scollegato, 10 tentativi sbagliati al massimo). Nelle leghe il risultato resta del giocatore della lega.
+    Limite noto: se il capotavola dice sì dopo che il telefono che chiedeva se n'è andato, il posto va alla sua chiave;
+    si può chiedere di nuovo finché il posto è scollegato.
 12. **La Smorfia al tavolo.** Opzione «Smorfia: no / di famiglia / completa», «di famiglia» per base; il banco vede il
     numero grande con il nome e «Ripeti»; la TV scrive il nome sotto il numero; il banco lo legge ad alta voce. File:
     `games/tombola/rules.js`, `games/tombola/ui.js`, `games/tombola/smorfia.js` (nuovo). Condizione: l'elenco è
@@ -1125,6 +1139,9 @@ sigillato (#2) e quella del tavolo leggibile (G12, #9).
   Lo scivolamento delle scene (P09) è da lettura, non riprodotto. Le schermate e2e in `tools/e2e/out` sono vecchie.
 
 ### 9.2 Che cosa rilanciare, e quando
+
+**Decisione dell'utente (06/12/2026, `docs/DECISIONI.md` G13): «Nessun controllo settimanale».** Nessuna attività
+programmata sulle recensioni. La tabella resta come riferimento per quando l'utente chiede un nuovo giro.
 
 | Che cosa | Come | Quando | Costo stimato |
 |---|---|---|---|
