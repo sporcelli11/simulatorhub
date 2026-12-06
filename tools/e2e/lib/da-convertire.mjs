@@ -14,9 +14,6 @@
 export const DA_CONVERTIRE = Object.freeze({
   // TV a 1920×1080: testi informativi ≥ 28 px (prima la soglia era 24)
   'testo TV': [
-    'li.riga > small.ruolo',                     // TV in attesa: «capotavola» accanto al nome (26 px)
-    'div.tv-trasmetti > button.btn',             // TV in attesa: «Come si fa», «Schermo intero» (27 px)
-    'header.tv-barra > span.tv-codicino',        // barra della TV in partita: «Tavolo ABCDE» (27 px)
     'div.ts-punteggio >',                        // Tressette: «4 prese», «Si vince a 21 · smazzata 1 · …» (24 px)
     'span.s4-etichetta',                         // Scala 40: «Mazziere» (24 px)
     'div.sn-info > span',                        // Scopone: «Smazzata 1» (24 px)

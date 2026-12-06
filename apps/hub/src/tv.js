@@ -2,9 +2,11 @@
 // (mai le carte di nessuno: la TV riceve solo la vista pubblica), poi la fine. Pelle «Sul tavolo» (09): il panno, Lilita
 // One, le pedine dei giochi, misure in rem (la radice cresce con lo schermo, tv.css). Solo HTML.
 import { gameInfo } from '../../../games/catalog.js';
-import { tvSalottoHTML, mineLink } from './tv-salotto.js';
+import { tvSalottoHTML, mineLink, giraHTML } from './tv-salotto.js';
 import { LOGO, ICON } from './icons.js';
-import { capotavola } from './frasi.js';
+import { esc } from './cards.js';
+import { capotavola, nomeDi, pedina } from './frasi.js';
+import { dato, codice, pedinaHTML, persona, stato, soloVoce } from './dati.js';
 
 /** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
 const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
@@ -19,6 +21,48 @@ function fineTV(html, nota){
   return `<div class="tv-fine"><div class="fine due">${titolo}<div class="fine-colonne"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div></div>`;
 }
 
+/** Chi ridà le carte e decide se si gioca ancora (capotavola() di frasi.js, la regola del tavolo): il membro, con il
+ *  suo posto nell'elenco (il colore della pedina). */
+function chiDecide(st){
+  const ms = st?.table?.members || [], nome = capotavola(st);
+  const i = ms.findIndex((m) => esc(m.name) === nome);
+  return i < 0 ? null : { m: ms[i], i };
+}
+/** Fine sulla TV: «Ancora? Decide» e la persona che decide (la corona, la sua pedina e il nome). */
+function ancora(st){
+  const c = chiDecide(st);
+  return `<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide</span>${c ? `${pedinaHTML({ nome: c.m.name, colore: c.i + 1, bot: !!c.m.bot })}<b>${esc(c.m.name)}</b>` : '<b>il capotavola</b>'}</p>`;
+}
+/** Il posto di chi ha il turno, se il momento comincia con «Tocca a…» e nomina proprio lui: allora il momento prende la
+ *  sua pedina (la forma del posto acceso). Altrimenti null (il momento racconta altro: «Prende Anna»). */
+function turnoNelMomento(st, frase){
+  const t = st?.view?.turn;
+  if (!Number.isInteger(t) || !/^Tocca a/.test(frase) || !(st.table.members || []).some((m) => m.seat === t)) return null;
+  return frase.includes(esc(nomeDi(st, t))) ? t : null;
+}
+
+/** A fine partita sulla TV, i punti di lega di chi era al tavolo (esitoLegaHTML di leghe.js, con tv): la coppa e il
+ *  nome della lega, poi ogni persona con la pedina e i punti con la parola; lo «0» oltre il limite del giorno dice
+ *  perché, accanto. Se la partita non conta: l'etichetta «Non conta» e il motivo, che resta una frase. */
+export function esitoLegaTV(st){
+  const e = st?.table?.esitoLega;
+  if (!e) return '';
+  const nome = e.nome || st.table.lega?.nome || 'la lega';
+  const testa = `<span class="tv-esito-nome">${ICON.coppa}<span>${esc(nome)}</span></span>`;
+  if (!e.contata){
+    const perche = e.perche === 'pochi' ? 'servono due persone della lega, una contro l’altra' : e.perche === 'finita' ? 'la lega è finita' : '';
+    return perche ? `<div class="esito-lega tv-esito-lega non-conta"><p class="tv-esito-testa" aria-hidden="true">${testa}${stato('non-conta')}<span class="tv-esito-perche">${perche}</span></p>${soloVoce(`Non conta per la lega ${nome}: ${perche}.`)}</div>` : '';
+  }
+  const ms = st.table.members || [];
+  const righe = e.righe.map((r, j) => {
+    const i = ms.findIndex((m) => m.id === r.id);
+    const p = r.punti || 0;
+    const v = dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'}`, voce: `${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
+    return `<li>${persona({ nome: r.nome, colore: (i < 0 ? j : i) + 1 })}${v}${r.oltre ? '<small class="tv-esito-perche">oltre il limite del giorno</small>' : ''}</li>`;
+  }).join('');
+  return `<div class="esito-lega tv-esito-lega"><p class="tv-esito-testa">${soloVoce('Lega')}${testa}</p><ul class="tv-esito-righe">${righe}</ul></div>`;
+}
+
 /**
  * r: rotta { code }, st: vista della TV, ui: interfaccia del gioco. → { key, html, moving }
  * Il momento della TV (una frase in basso al centro, §6.1) lo dà ui.moment(st), se il gioco ce l'ha: «Tocca ad Anna».
@@ -29,11 +73,12 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
   const frase = !over && ui.moment ? ui.moment(st) : '';
-  return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}">${bars}
-    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span><span class="tv-codicino">Tavolo ${r.code}</span></header>
+  const chi = frase ? turnoNelMomento(st, frase) : null;
+  return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}">${bars}${giraHTML()}
+    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</header>
     <main class="tv-tavolo">${aperti(ui.table(st))}</main>
-    ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${frase}</span></p>` : ''}
-    ${over ? fineTV(aperti(ui.result(st)), `${esito}<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide ${capotavola(st)}</span></p>`) : ''}
+    ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}</span></p>` : ''}
+    ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`) : ''}
     ${mineLink(r.code)}
   </div>` };
 }

@@ -16,6 +16,7 @@ import { ricordo } from './store.js';
 import { guestKey, savedName, saveName } from './net.js';
 import { qrSvg } from './salotto.js';
 import { tondoBarra, cartaGioco } from './menu.js';
+import { esitoLegaTV } from './tv.js';
 import { chiediConferma } from './menu-tavolo.js';
 import { FORMATI } from '../../../packages/leghe/src/punti.js';
 import { DURATE, GIOCHI_ABILITA, GIOCHI_SERATA, isCodiceLega, LEGA_LIMITI } from '../../../packages/leghe/src/privata.js';
@@ -486,6 +487,7 @@ export function esitoLegaHTML(st, { tv = false } = {}){
   const e = st?.table?.esitoLega;
   if (!e) return '';
   legaCambiata(e.code);
+  if (tv) return esitoLegaTV(st);   // la TV (tv.js): persone con la pedina e punti con la parola, senza la classifica
   const nome = esc(e.nome || st.table.lega?.nome || 'la lega');
   if (!e.contata){
     const perche = e.perche === 'pochi' ? 'servono due persone della lega, una contro l’altra' : e.perche === 'finita' ? 'la lega è finita' : '';

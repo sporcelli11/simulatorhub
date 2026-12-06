@@ -109,10 +109,16 @@ for (const id of Object.keys(SEATS)){
     const { html } = tvScreen({ code: 'ABCDE' }, st, UI[id]);
     assert.match(html, /<main class="tv-tavolo">/);
     assert.doesNotMatch(html, /tel-mano|data-play=/);
+    // il codice nella barra: il dato del codice (le lettere sole; la voce le legge una per una), senza «Tavolo»
+    assert.match(html, /<span class="dato dato-codice tv-codicino"><span aria-hidden="true">ABCDE<\/span><span class="solo-voce">codice del tavolo A B C D E<\/span><\/span>/);
+    // «Tocca ad Anna»: il momento prende la pedina di chi ha il turno, nel colore del suo posto
+    const mom = html.match(/<p class="momento tv-momento"[^>]*><span>([\s\S]*?)<\/span><\/p>/)?.[1] || '';
+    if (/Tocca a/.test(mom)) assert.match(mom, /^<span class="pedina avatar g\d tv-momento-pedina" aria-hidden="true">[^<]+<\/span>Tocca a/, mom);
     const end = play(id);
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
     assert.match(fin, /class="tv-fine"/);
-    assert.match(fin, /class="tv-fine-nota"><svg[^]*?<\/svg><span>Ancora\? Decide [^<]+<\/span>/);
+    // chi decide se si gioca ancora: la corona, le parole, la sua pedina e il nome
+    assert.match(fin, /class="tv-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Ancora\? Decide<\/span><span class="pedina avatar g\d" aria-hidden="true">[^<]+<\/span><b>[^<]+<\/b><\/p>/);
     // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
     const fine = fin.slice(fin.indexOf('class="tv-fine"'));
     if (fine.includes('class="dettagli"')){

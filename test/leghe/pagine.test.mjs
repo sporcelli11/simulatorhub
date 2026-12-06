@@ -222,8 +222,11 @@ test('anteprima: il nome nella lega lo vede anche chi è al tavolo (punti a fine
   assert.match(html, /al tavolo/);
   // l'esito a fine partita mostra i nomi della lega a tutto il tavolo, TV compresa
   const tv = esitoLegaHTML({ me: null, table: { esitoLega: { code: 'ANTEPR', nome: 'Giovedì', contata: true, righe: [{ id: 'g1', nome: 'Anna', punti: 3 }, { id: 'g2', nome: 'Bruno', punti: 0 }] } } }, { tv: true });
-  assert.match(visibile(tv), /Giovedì Anna \+3 Bruno 0/, 'la coppa con il nome della lega, i punti accanto ai nomi');
-  assert.match(voci(tv), /^Lega \| 3 punti \| 0 punti$/, 'il lettore di schermo sente «Lega» e i punti con la parola');
+  // sulla TV: la coppa e il nome (letto «Lega Giovedì»), ogni persona con la pedina e i punti con la parola
+  assert.match(visibile(tv), /Giovedì A Anna \+3 punti B Bruno 0 punti/, 'la coppa con il nome della lega, la pedina e i punti con la parola');
+  assert.match(voci(tv), /^Lega \| 3 punti di lega \| 0 punti di lega$/, 'il lettore di schermo sente «Lega» e i punti di lega con la parola');
+  assert.match(tv, /<span aria-hidden="true">\+3 punti<\/span><span class="solo-voce">3 punti di lega<\/span>/, 'si vede «+3 punti», si legge «3 punti di lega»');
+  assert.ok(!/href="#\/lega\//.test(tv), 'sulla TV niente collegamento alla classifica');
 });
 
 test('punti a fine partita: oltre il limite del giorno lo «0» dice perché', () => {
@@ -231,7 +234,19 @@ test('punti a fine partita: oltre il limite del giorno lo «0» dice perché', (
   const html = visibile(esitoLegaHTML(st));
   assert.match(html, /Anna 0 · oltre il limite del giorno/);
   assert.ok(!/Bruno 0 · oltre/.test(html), 'Bruno ha perso: niente nota');
-  assert.match(visibile(esitoLegaHTML(st, { tv: true })), /Anna 0 · oltre il limite del giorno/, 'anche sulla TV');
+  const tv = visibile(esitoLegaHTML(st, { tv: true }));
+  assert.match(tv, /Anna 0 punti oltre il limite del giorno/, 'anche sulla TV, accanto allo «0»');
+  assert.ok(!/Bruno 0 punti oltre/.test(tv), 'sulla TV Bruno niente nota');
+});
+
+test('punti a fine partita sulla TV: se non conta, l’etichetta «Non conta» e il motivo resta scritto', () => {
+  const e = { code: 'NONCAA', nome: 'Giovedì', contata: false, perche: 'pochi', righe: [] };
+  const tv = esitoLegaHTML({ me: null, table: { esitoLega: e } }, { tv: true });
+  assert.match(tv, /data-stato="non-conta"/);
+  assert.match(visibile(tv), /^ Giovedì Non conta servono due persone della lega, una contro l’altra $/);
+  assert.match(tv, /<span class="solo-voce">Non conta per la lega Giovedì: servono due persone della lega, una contro l’altra\.<\/span>/);
+  assert.match(visibile(esitoLegaHTML({ me: null, table: { esitoLega: { ...e, perche: 'finita' } } }, { tv: true })), /Non conta la lega è finita/);
+  assert.equal(esitoLegaHTML({ me: null, table: { esitoLega: { ...e, perche: 'doppia' } } }, { tv: true }), '', 'senza un motivo da dire, niente');
 });
 
 test('nel salotto: senza gioco scelto la riga non dice «non conta»', () => {
