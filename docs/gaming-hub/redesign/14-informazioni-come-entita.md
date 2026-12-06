@@ -247,3 +247,18 @@ Non fatto, con il motivo:
   e l'esito di ognuno. È una scelta: così la tua mano e i pulsanti restano nello schermo.
 - Il test con persone oltre i 65 anni e con bambini: **da verificare con persone (L5)** (§9).
 
+
+## 12. Unione con il ramo pubblicato (06/12/2026)
+
+Il ramo pubblicato, nel frattempo, aveva le barre della rete, la sveglia dello schermo, lo schermo come tavolo che
+aspetta la conferma del tavolo, «Rivedi i suggerimenti» e l'avviso per i browser vecchi. All'unione:
+
+- **Restano frasi** (sono messaggi, §5): le barre della rete («Sei senza rete: riprendo appena torna», «Ci sono già 4
+  TV: spegnine una»), «Il tavolo non risponde: riprova tra poco.», il motivo accanto a «Prima finisci la partita»,
+  l'avviso «Browser troppo vecchio», la conferma «Fatto: alla prossima partita torna la mano…» (con la spunta davanti).
+- **Diventano dati**: il codice in «Mi collego al tavolo …» e in «Tavolo non trovato», anche sulla TV (letto lettera
+  per lettera); i punti della fine di Briscola anche nella patta in tre («Patta: 50 pari» resta il titolo).
+- `conta()` e `contaParola()` tengono la chiave `data-k="conta-<icona>"` del ramo pubblicato: il salto del movimento
+  (L1) va al conto che cresce anche con la parola accanto al numero.
+- Sulla TV la barra della rete è a 1,1 rem (33 px a 1920×1080) e «Tavolo non trovato» a 28 px: dentro la regola 9.
+- Il test con persone resta **da verificare con persone (L5)** (§9).
