@@ -24,7 +24,7 @@ export const mineLink = (code) => (!isReceiver && seated(code) ? `<a class="tv-m
 export const giraHTML = () => `<div class="tv-gira">${ICON.tv}<p>Gira lo schermo in orizzontale</p></div>`;
 
 /** Una persona al tavolo: la pedina nel colore d'arrivo (lo stesso del telefono e della partita), il nome e i segni
- *  con la parola: capotavola, computer e livello, non collegato. */
+ *  con la parola: capotavola, computer e livello, scollegato. */
 const seduto = (m, i) => `<li class="tv-seduto${m.on ? '' : ' via'}" data-k="m${m.id}">${persona({ nome: m.name, colore: i + 1, capo: !!m.capo, bot: m.bot || false, assente: !m.bot && !m.on })}</li>`;
 
 /** Un posto libero: il tondo tratteggiato con il «+», come i posti vuoti dell'ovale del telefono. */

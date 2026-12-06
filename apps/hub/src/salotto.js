@@ -6,6 +6,7 @@
 // Ogni fase ha un comando di almeno 44 × 44 verso «⋯» o verso l'inizio (00 §5.3, criterio A-5).
 import qrcode from 'qrcode-generator';
 import { GAMES } from '../../../games/index.js';
+import { giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
@@ -18,7 +19,7 @@ export function qrSvg(text){
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 }
-const ruolo = (m, st) => (m.capo ? 'capotavola' : m.bot ? `computer${m.bot !== 'normale' ? ` · ${m.bot}` : ''}` : m.on ? '' : 'non collegato');
+const ruolo = (m, st) => (m.capo ? 'capotavola' : m.bot ? `computer${m.bot !== 'normale' ? ` · ${m.bot}` : ''}` : m.on ? '' : 'scollegato');
 export const memberList = (st) => st.table.members.map((m, i) => `<li class="riga ${m.on ? '' : 'via'}" data-k="m${m.id}"><span class="pallino avatar g${(i % 8) + 1}" aria-hidden="true">${esc(m.name[0] || '?').toUpperCase()}</span><span class="riga-nome">${esc(m.name)}${m.id === st.me?.id ? ' (tu)' : ''}</span>
   <small class="ruolo">${ruolo(m, st)}</small>${m.id === st.me?.id ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>' : ''}${m.bot && st.me?.capo && st.table.phase === 'salotto' ? `<button class="btn testo" type="button" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${esc(m.name)}">Togli</button>` : ''}</li>`).join('');
 
@@ -64,7 +65,10 @@ export function postiTavolo(rules, n){
   return max <= 6 ? Math.max(max, n) : Math.min(Math.max(n + 1, 4), 8);
 }
 /** Le pedine intorno all'ovale (09 §4): corona sul capotavola, la propria pedina apre «Cambia nome», i computer si
- *  tolgono toccandoli (capotavola), i posti liberi tratteggiati con il «+» invitano. Oltre 8 persone: 7 pedine e «+N». */
+ *  tolgono toccandoli (capotavola), i posti liberi tratteggiati con il «+» invitano. Oltre 8 persone: 7 pedine e «+N».
+ *  Sul bordo in basso della pedina una parola: «Cambia» sulla tua (si tocca, backlog #15), «Computer» sul computer (il
+ *  robot è nella pedina, #13), «Scollegato» su chi ha perso il collegamento, con la pedina spenta (#6). La parola è solo
+ *  per l'occhio: il nome della pedina la dice già al lettore di schermo. */
 export function pedineHTML(st, { posti, modo = 'tv', code = '' } = {}){
   const ms = st.table.members, me = st.me, capoVede = !!me?.capo && st.table.phase === 'salotto';
   const mostra = ms.length > 8 ? ms.slice(0, 7) : ms;
@@ -74,19 +78,42 @@ export function pedineHTML(st, { posti, modo = 'tv', code = '' } = {}){
   const dove = (i) => { const a = (-90 - 180 / k + (360 * i) / k) * Math.PI / 180; return `left:${(50 + 40 * Math.cos(a)).toFixed(1)}%;top:${(50 + 42 * Math.sin(a)).toFixed(1)}%`; };
   const nome = (m) => esc(m.name);
   const pedina = (m, i) => {
-    const io = m.id === me?.id, cls = `pedina-tondo g${(i % 8) + 1}${io ? ' io' : ''}${m.bot ? ' bot' : ''}`;
+    const io = m.id === me?.id, via = !m.bot && !m.on;
+    const cls = `pedina-tondo g${(i % 8) + 1}${io ? ' io' : ''}${m.bot ? ' bot' : ''}${via ? ' assente' : ''}`;
     const corona = m.capo ? `<span class="corona" aria-hidden="true">${ICON.corona}</span>` : '';
     const dentro = m.bot ? ICON.bot : esc((m.name[0] || '?').toUpperCase());
-    const chi = `${io ? 'Tu, ' : ''}${nome(m)}${m.capo ? ', capotavola' : ''}${m.bot ? `, computer ${m.bot}` : ''}${m.on ? '' : ', non collegato'}`;
-    const tondo = io ? `<button type="button" class="${cls}" data-act="cambia-nome" aria-label="${chi}: cambia nome">${corona}${dentro}</button>`
+    const chi = `${io ? 'tu, ' : ''}${nome(m)}${m.capo ? ', capotavola' : ''}${m.bot ? `, computer ${m.bot}` : ''}${via ? ', scollegato' : ''}`;
+    const segno = (testo, k) => `<span class="pedina-segno segno-${k}" aria-hidden="true">${testo}</span>`;
+    const tondo = io ? `<button type="button" class="${cls}" data-act="cambia-nome" aria-label="Cambia nome: ${chi}">${corona}${dentro}${segno('Cambia', 'cambia')}</button>`
       : m.bot && capoVede ? `<button type="button" class="${cls}" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${nome(m)} (computer ${m.bot})">${corona}${dentro}<span class="pedina-togli" aria-hidden="true">${ICON.chiudi}</span></button>`
-        : `<span class="${cls}" role="img" aria-label="${chi}">${corona}${dentro}</span>`;
-    return `<li class="pedina ${m.on ? '' : 'via'}" data-k="m${m.id}" style="${dove(i)}">${tondo}<span class="pedina-nome" aria-hidden="true">${nome(m)}</span></li>`;
+        : `<span class="${cls}" role="img" aria-label="${chi.charAt(0).toUpperCase()}${chi.slice(1)}">${corona}${dentro}</span>`;
+    const scritta = io ? '' : m.bot ? segno('Computer', 'computer') : via ? segno('Scollegato', 'scollegato') : '';
+    return `<li class="pedina ${via ? 'via' : ''}" data-k="m${m.id}" style="${dove(i)}">${tondo}${scritta}<span class="pedina-nome" aria-hidden="true">${nome(m)}</span></li>`;
   };
   const invita = modo === 'telefoni' ? 'invita' : 'condividi';
   return `<ul class="membri pedine">${mostra.map(pedina).join('')}
     ${altri ? `<li class="pedina altri" style="${dove(mostra.length)}"><span class="pedina-tondo" role="img" aria-label="e altri ${altri}">+${altri}</span></li>` : ''}
     ${Array.from({ length: vuoti }, (_, j) => `<li class="pedina vuota" data-k="v${j}" style="${dove(mostra.length + (altri ? 1 : 0) + j)}"><button type="button" class="pedina-tondo" data-act="${invita}" data-code="${code}" aria-label="Invita">${ICON.piu}</button></li>`).join('')}</ul>`;
+}
+
+/** «Siete in 5: giocate a…» (backlog #14): i giochi che vanno con chi è al tavolo adesso, al massimo max, nell'ordine
+ *  del catalogo (Classici prima del Natale), senza quello scelto. I computer contano solo nei giochi che li hanno: negli
+ *  altri il tavolo li toglie (table.js, «gioco»). → [voci del catalogo] */
+export function giochiPerVoi(st, { max = 3 } = {}){
+  const ms = st.table.members, persone = ms.filter((m) => !m.bot).length;
+  return giocabili().filter((g) => g.id !== st.table.game && GAMES[g.id] && seatsAllowed(GAMES[g.id].rules, GAMES[g.id].bot ? ms.length : persone)).slice(0, max);
+}
+/** Quando il gioco scelto non va con chi c'è (o il gioco non c'è ancora), solo per il capotavola: «Aggiungi il
+ *  computer» se mancano giocatori e il gioco ha il computer (un tocco, un computer «normale»; i livelli restano nel
+ *  foglio Computer), poi fino a tre giochi che vanno, come chip con la carta del gioco: un tocco e il tavolo cambia
+ *  gioco. «Oppure giocate a» solo per il lettore di schermo: sul telefono il tavolo ha già 20 parole (09 §2). */
+function proposteHTML(st, rules, g){
+  const n = st.table.members.length;
+  const ok = rules && (rules.players.allowed || Array.from({ length: rules.players.max - rules.players.min + 1 }, (_, i) => rules.players.min + i));
+  const aggiungi = ok && ok.some((k) => k > n) && GAMES[g.id]?.bot ? `<button class="bt vetro aggiungi-computer" type="button" data-act="bot" data-val="normale">${ICON.bot}<span>Aggiungi il computer</span></button>` : '';
+  const giochi = giochiPerVoi(st);
+  const altri = giochi.length ? `<p class="proposte">${soloVoce('Oppure giocate a')}${giochi.map((x) => `<button type="button" class="chip chip-proposta" data-act="gioco" data-id="${x.id}">${cartaGioco(x)}<span>${x.name}</span></button>`).join('')}</p>` : '';
+  return `${aggiungi}${altri}`;
 }
 
 /** Il tavolo sul telefono (08 S10-S14, 09 §4). invite: «Collega la TV» chiama l'attenzione; modo: tv · telefoni ·
@@ -129,7 +156,7 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
     </div>`;
   }
   if (!g) return `<div class="salotto">${bars}${testa(r, null, true)}${ovale}${lega}<h1 class="titolo-schermo">Che gioco?</h1>
-    <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button></div>`;
+    <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button>${proposteHTML(st, null, null)}</div>`;
   // la riga di stato: «TV collegata» (etichetta di stato) e quanti mancano (persone e parole)
   const riga = `${conTv && tvOk ? stato('tv-collegata') : ''}${manca ? dato({ ico: 'persone', valore: manca }) : ''}`;
   const principale = conTv ? (tvOk ? '' : `<button class="bt btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button>`)
@@ -137,6 +164,7 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   return `<div class="salotto">${bars}${testa(r, g, true)}
     ${ovale}
     <p class="stato" id="via-perche" role="status">${riga}</p>
+    ${ok ? '' : proposteHTML(st, rules, g)}
     ${lega}
     ${principale}
     ${tondi}
@@ -144,7 +172,11 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   </div>`;
 }
 
-/** Nome (04 §3.7): chi apre il tavolo e chi entra. g: il gioco (scelto o in arrivo). */
+/** I nomi con un tocco (backlog #15, P27 e P32: il primo nome non si scrive per forza con la tastiera). Se il nome c'è
+ *  già al tavolo, il tavolo aggiunge un numero («Nonna 2», table.js nomeLibero). */
+export const NOMI_PRONTI = Object.freeze(['Nonna', 'Nonno', 'Mamma', 'Papà', 'Zia', 'Zio', 'Ospite']);
+/** Nome (04 §3.7): chi apre il tavolo e chi entra. g: il gioco (scelto o in arrivo). Sopra il campo i nomi pronti:
+ *  un tocco e ti siedi con quel nome (main.js, data-act="nome-pronto"). */
 export function nomeHTML(r, st, g, { bars = '', apre = false, error = '' } = {}){
   const i = st.table.members.findIndex((m) => m.capo), capo = st.table.members[i];
   // una riga sola (09 §2): chi apre sarà capotavola (la prima volta la frase, con la corona); chi entra vede di chi è il
@@ -154,6 +186,7 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '' } = {})
     <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
     <form class="centro-modulo" data-form="nome" novalidate>
       <h1 class="titolo-schermo">Come ti chiami?</h1><p class="nota con-segni">${frase}</p>
+      <div class="nomi-pronti" role="group" aria-label="Nomi pronti">${NOMI_PRONTI.map((n) => `<button class="chip" type="button" data-act="nome-pronto" data-nome="${n}">${n}</button>`).join('')}</div>
       <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" aria-label="Il tuo nome" required>
       <button class="bt" type="submit">${ICON.entra}<span>${apre ? 'Apri il tavolo' : 'Siediti'}</span></button>
       <p class="errore" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</p></form></div>`;

@@ -80,11 +80,12 @@ export const punti = (n) => ({ ico: 'punti', valore: `${n} ${n === 1 || n === -1
  * La pedina: un tondo con l'iniziale nel colore che la persona ha al tavolo (ordine di arrivo, 1-8), oppure il computer.
  * È solo per l'occhio (aria-hidden): il nome si scrive accanto. È la stessa pedina di frasi.js (pedina()) e degli
  * avatar del salotto; grande: il tondo dell'ovale (.pedina-tondo, 58 px). capo: la corona sopra (chi decide; solo sul
- * tondo grande, quello piccolo non ha posto).
+ * tondo grande, quello piccolo non ha posto). bot: il robot al posto dell'iniziale (il computer si riconosce sempre,
+ * backlog #13); assente: chi è scollegato ha la pedina spenta (#6), la parola «Scollegato» la scrive chi la usa.
  */
-export function pedinaHTML({ nome = '?', colore = 1, bot = false, capo = false, io = false, grande = false, classe = '' } = {}){
+export function pedinaHTML({ nome = '?', colore = 1, bot = false, capo = false, io = false, grande = false, assente = false, classe = '' } = {}){
   const g = `g${((Math.max(1, colore) - 1) % 8) + 1}`;
-  const cls = [grande ? 'pedina-tondo' : 'pedina avatar', g, io && grande ? 'io' : '', bot && grande ? 'bot' : '', classe].filter(Boolean).join(' ');
+  const cls = [grande ? 'pedina-tondo' : 'pedina avatar', g, io && grande ? 'io' : '', bot && grande ? 'bot' : '', assente ? 'assente' : '', classe].filter(Boolean).join(' ');
   const dentro = bot ? ICON.bot : esc((String(nome)[0] || '?').toUpperCase());
   return `<span class="${cls}" aria-hidden="true">${capo ? `<span class="corona" aria-hidden="true">${ICON.corona}</span>` : ''}${dentro}</span>`;
 }
@@ -102,7 +103,7 @@ export function persona(p, { parole = true, grande = false, classe = '' } = {}){
     p.capo && { ico: 'corona', parola: typeof p.capo === 'string' ? p.capo : 'capotavola', k: 'capo' },
     p.ospite && { ico: 'ospite', parola: 'ospite', k: 'ospite' },
     p.bot && { ico: 'bot', parola: `computer${LIVELLO[p.bot] ? ` ${LIVELLO[p.bot]}` : ''}`, k: 'bot' },
-    p.assente && { parola: 'non collegato', k: 'assente' },
+    p.assente && { parola: 'scollegato', k: 'assente' },
     p.turno && { parola: p.io ? 'tocca a te' : 'di turno', k: 'turno' },
   ].filter(Boolean);
   const cls = ['persona', p.io && 'io', p.assente && 'assente', p.turno && 'turno', grande && 'grande', classe].filter(Boolean).join(' ');
@@ -131,7 +132,7 @@ export const STATI = Object.freeze({
   attesa: { testo: 'In attesa', ico: 'clessidra', tono: 'attenzione' },
   pieno: { testo: 'Pieno', tono: 'attenzione' },
   pronti: { testo: 'Pronti', ico: 'spunta', tono: 'ok' },
-  'non-collegato': { testo: 'Non collegato', tono: 'errore' },
+  scollegato: { testo: 'Scollegato', tono: 'errore' },
   'tv-collegata': { testo: 'TV collegata', ico: 'tv', tono: 'ok' },
 });
 /** Un'etichetta di stato. voce: la frase intera se la parola sola non basta («Lega finita»). */

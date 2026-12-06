@@ -439,7 +439,8 @@ document.addEventListener('click', (e) => {
       return app.querySelector('.prepara-computer')?.scrollIntoView({ block: 'nearest' });
     }
     case 'nome-computer': if (prep){ prep.nome = true; renderMenu(r); app.querySelector('.prepara-computer input[name="name"]')?.focus(); } return;
-    case 'cambia-nome': return chiediNome(savedName());
+    case 'cambia-nome': return chiediNome(shown?.me?.name || savedName());   // il nome al tavolo («Nonna 2»)
+    case 'nome-pronto': return siediti(a.dataset.nome);   // un tocco e ti siedi con quel nome (backlog #15)
     case 'cambia-gioco': return apriCambiaGioco(ctxTavolo());
     case 'come-tv': return castHelp(r.code);
     case 'cast': return castTo(r.code);
@@ -492,6 +493,13 @@ document.addEventListener('click', (e) => {
   if (action){ conn.send({ t: 'mossa', action }); navigator.vibrate?.(15); }
   if (wrapped) render();
 });
+/** Ci si siede con un nome (il modulo del nome o un nome pronto, backlog #15): il saluto al tavolo con il nome. */
+function siediti(name){
+  if (!conn) return;
+  screenKey = ''; helloKey = shown ? `${shown.table.phase}:${shown.table.played}` : helloKey;
+  conn.hello(name);
+  if (shown && !shown.me && shown.table.phase !== 'salotto') render();
+}
 /** Sceglie una carta della mano dei modi: anello, pioggia, «Gioca …» che cambia; avanti: va al catalogo dopo la pioggia. */
 let manoTimer = null;
 function manoModo(carta, avanti){
@@ -540,9 +548,7 @@ document.addEventListener('submit', (e) => {
   if (f.dataset.form === 'nome'){
     const name = f.elements.name.value.trim();
     if (!name) return err('Scrivi il tuo nome.');
-    screenKey = ''; helloKey = shown ? `${shown.table.phase}:${shown.table.played}` : helloKey;
-    conn.hello(name);
-    if (shown && !shown.me && shown.table.phase !== 'salotto') render();
+    siediti(name);
   }
   if (f.dataset.form === 'rinomina'){
     // «Cambia» il nome (08 S16): al tavolo il server lo aggiorna (ciao con il nome nuovo); fuori, si ricorda e basta

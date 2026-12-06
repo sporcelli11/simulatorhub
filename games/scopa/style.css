@@ -70,7 +70,7 @@
 .tel-tavolo .sc-posto.p-alto > .chi { flex: none; max-width: calc(100% - 5rem); }
 .tel-tavolo .sc-posto.p-alto > .sc-prese { flex: 1 0 100%; flex-wrap: nowrap; justify-content: center; }
 .tel-tavolo .sc-posto.p-sinistra, .tel-tavolo .sc-posto.p-destra { padding: 0; }
-.tel-tavolo .sc-posto.p-sinistra .chi, .tel-tavolo .sc-posto.p-destra .chi { position: relative; flex-direction: column; gap: 4px; }
+.tel-tavolo .sc-posto.p-sinistra .chi, .tel-tavolo .sc-posto.p-destra .chi { position: relative; flex-direction: column; flex-wrap: nowrap; gap: 4px; }
 .tel-tavolo .sc-posto.p-sinistra .sc-nome, .tel-tavolo .sc-posto.p-destra .sc-nome { white-space: normal; text-align: center; line-height: 1.1; overflow-wrap: break-word; }
 /* ai lati il segno della coppia sta sull'angolo della pedina: accanto al nome lo spezzava a metà («Nonn-a») */
 .tel-tavolo .sc-posto.p-sinistra .squadra, .tel-tavolo .sc-posto.p-destra .squadra { position: absolute; top: 0; left: 0; box-shadow: 0 0 0 2px var(--avorio); }

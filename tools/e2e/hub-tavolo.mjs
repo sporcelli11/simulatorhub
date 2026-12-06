@@ -2,12 +2,17 @@
 // TV» porta al catalogo del modo (Classici prima, poi Natale) e il tocco sul gioco apre subito il tavolo (S8). Una TV
 // (la pagina che si trasmette) e due telefoni giocano una briscola intera mentre una terza persona arriva a partita
 // iniziata e si siede dopo; poi «Cambia gioco» (S27) porta alla tombola, il capotavola lascia il tavolo, e una partita
-// da soli contro il computer dal catalogo del modo (S9).
+// da soli contro il computer dal catalogo del modo (S9). Al tavolo di casa (backlog #6 passo 1, #13, #14, #15): il nome
+// con un tocco, «Nonna 2», «Cambia», «Aggiungi il computer» e i giochi che vanno con chi c'è, il computer che si
+// riconosce e chi si è scollegato, sull'altro telefono e sulla TV.
 // Uso: npm run e2e:hub (costruisce le pagine, avvia il server di sviluppo, salva gli screenshot in tools/e2e/out/).
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { GAMES } from '../../games/index.js';
+import { seatsAllowed } from '../../packages/engine/src/match.js';
 import { copertiDaCarte } from './lib/misure.mjs';
 
 const require = createRequire(import.meta.url);
@@ -256,6 +261,99 @@ try {
   assert.deepEqual(await aiuti(), ['tavolata.giocato.briscola', 'tavolata.intro'], 'si dimentica solo la mano; i ricordi della prima partita restano');
   await nuovaPartita();
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
+
+  step('al tavolo di casa: «Nonna» con un tocco; un secondo «Nonna» diventa «Nonna 2», poi «Cambia» il nome (backlog #15)');
+  const nuovoTavolo = async () => (await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json()).code;
+  const casa = await nuovoTavolo();
+  const nonna = await page({ ...devices['Pixel 7'] }, 'nonna');
+  await nonna.goto(`${srv.url}/#/t/${casa}`); await nonna.waitForSelector('[data-form="nome"] [data-act="nome-pronto"]');
+  assert.deepEqual(await testi(nonna, '.nomi-pronti [data-act="nome-pronto"]'), ['Nonna', 'Nonno', 'Mamma', 'Papà', 'Zia', 'Zio', 'Ospite']);
+  await shot(nonna, '15a-nomi-pronti');
+  await nonna.click('[data-act="nome-pronto"][data-nome="Nonna"]');
+  await nonna.waitForSelector('.ovale [data-act="cambia-nome"]');
+  assert.equal(await nonna.getAttribute('.ovale [data-act="cambia-nome"]', 'aria-label'), 'Cambia nome: tu, Nonna, capotavola');
+  assert.equal((await nonna.textContent('.ovale [data-act="cambia-nome"] .segno-cambia')).trim(), 'Cambia');
+  const tvCasa = await page({ viewport: { width: 1920, height: 1080 } }, 'tv-casa');
+  await tvCasa.goto(`${srv.url}/#/tv/${casa}`); await tvCasa.waitForSelector('.tv-seduti .membri li');
+  const seduti = () => testi(tvCasa, '.tv-seduti .membri li .persona-nome');
+  const zia = await page({ ...devices['iPhone 13'] }, 'zia');
+  await zia.goto(`${srv.url}/#/t/${casa}`); await zia.waitForSelector('[data-act="nome-pronto"][data-nome="Nonna"]');
+  await zia.click('[data-act="nome-pronto"][data-nome="Nonna"]'); await zia.waitForSelector('.ovale [data-act="cambia-nome"]');
+  await tvCasa.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 2);
+  assert.deepEqual(await seduti(), ['Nonna', 'Nonna 2'], 'il server dà il numero al nome già preso');
+  await zia.click('.ovale [data-act="cambia-nome"]'); await zia.waitForSelector('#foglio-nome[open] input[name="name"]');
+  assert.equal(await zia.inputValue('#foglio-nome input[name="name"]'), 'Nonna 2');
+  await zia.fill('#foglio-nome input[name="name"]', 'Zia'); await zia.click('#foglio-nome button[type="submit"]');
+  await tvCasa.waitForFunction(() => [...document.querySelectorAll('.tv-seduti .persona-nome')].some((e) => e.textContent.trim() === 'Zia'));
+  assert.deepEqual(await seduti(), ['Nonna', 'Zia']);
+
+  step('Scopone in due: «Aggiungi il computer» e i giochi per due, solo per il capotavola (backlog #14); il computer si vede (#13)');
+  await nonna.waitForSelector('.salotto [data-act="cambia-gioco"]');
+  assert.deepEqual(await nonna.$$eval('.salotto .chip-proposta', (els) => els.map((e) => e.dataset.id)), ['briscola', 'scopa', 'burraco'], 'senza gioco: i giochi per due');
+  await nonna.click('.salotto [data-act="cambia-gioco"]'); await nonna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="scopone"]');
+  await nonna.click('#foglio-giochi [data-act="gioco"][data-id="scopone"]');
+  await nonna.waitForSelector('.salotto .aggiungi-computer');
+  const proposte = await nonna.$$eval('.salotto .chip-proposta', (els) => els.map((e) => e.dataset.id));
+  assert.ok(proposte.length >= 1 && proposte.length <= 3 && !proposte.includes('scopone'), `al massimo tre giochi (${proposte})`);
+  for (const id of proposte) assert.ok(seatsAllowed(GAMES[id].rules, 2), `${id} va in due`);
+  await zia.waitForFunction(() => /Scopone/.test(document.querySelector('.salotto')?.textContent || ''));
+  assert.equal(await zia.locator('.salotto .chip-proposta, .salotto .aggiungi-computer').count(), 0, 'le proposte solo al capotavola');
+  await shot(nonna, '15b-scopone-in-due');
+  await nonna.click('.salotto .aggiungi-computer');
+  await nonna.waitForSelector('.ovale .segno-computer');
+  assert.equal((await nonna.textContent('.ovale .segno-computer')).trim(), 'Computer');
+  assert.match(await nonna.getAttribute('.ovale .pedina-tondo.bot', 'aria-label'), /computer normale/);
+  await tvCasa.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 3);
+  assert.match(await tvCasa.textContent('.tv-seduti .membri li:nth-child(3)'), /Computer/);
+  // in tre lo Scopone non va ancora: i giochi per tre, un tocco e il tavolo cambia gioco
+  await nonna.waitForSelector('.salotto .chip-proposta[data-id="briscola"]');
+  for (const id of await nonna.$$eval('.salotto .chip-proposta', (els) => els.map((e) => e.dataset.id))) assert.ok(seatsAllowed(GAMES[id].rules, 3), `${id} va in tre`);
+  await nonna.click('.salotto .chip-proposta[data-id="briscola"]');
+  await nonna.waitForSelector('[data-act="via"]:not([disabled])');
+  assert.equal(await nonna.locator('.salotto .chip-proposta, .salotto .aggiungi-computer').count(), 0, 'il gioco va: niente proposte');
+
+  step('Briscola in tre con il computer; Zia si scollega: «Scollegato» sul telefono di Nonna e sulla TV (backlog #6 passo 1, #13)');
+  await nonna.click('[data-act="via"]');
+  await nonna.waitForSelector('.tel-mano [data-play]'); await tvCasa.waitForSelector('.tv-tavolo .chi');
+  const segni = (p, sel) => p.$$eval(`${sel} .chi`, (els) => els.map((e) => `${e.querySelector('.chi-nome')?.textContent.trim()}${e.querySelector('.segno-posto') ? ` ${e.querySelector('.segno-posto').textContent.trim()}` : ''}`).sort());
+  assert.deepEqual(await segni(tvCasa, '.tv-tavolo'), ['Nonna', 'Nonna Ada Computer', 'Zia'], 'TV: il computer con «Computer»');
+  assert.ok((await segni(nonna, '.tel-tavolo')).includes('Nonna Ada Computer'), 'telefono: il computer con «Computer»');
+  assert.equal(await tvCasa.locator('.tv-tavolo .chi [data-ico="bot"]').count(), 1, 'il robot nella pedina del computer');
+  await zia.context().close();
+  await tvCasa.waitForFunction(() => /Scollegato/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 5000 });
+  assert.deepEqual(await segni(tvCasa, '.tv-tavolo'), ['Nonna', 'Nonna Ada Computer', 'Zia Scollegato']);
+  await nonna.waitForFunction(() => /Scollegato/.test(document.querySelector('.tel-tavolo')?.textContent || ''), null, { timeout: 5000 });
+  assert.ok((await segni(nonna, '.tel-tavolo')).includes('Zia Scollegato'), 'telefono di Nonna: Zia «Scollegato»');
+  assert.equal(await tvCasa.locator('.tv-tavolo .pedina.assente').count(), 1, 'la pedina di Zia spenta');
+  // si gioca finché tocca a Zia: la TV dice che tocca a lei e che è scollegata (il tavolo la aspetta)
+  for (let i = 0; i < 120; i++){
+    if (/Tocca a Zia/.test(await tvCasa.textContent('.tv-momento').catch(() => ''))) break;
+    await giocaCarta(nonna); await nonna.waitForTimeout(200);
+  }
+  await tvCasa.waitForFunction(() => /Tocca a Zia\s*Scollegato/.test(document.querySelector('.tv-momento')?.textContent || ''), null, { timeout: 8000 });
+  assert.match(await nonna.textContent('.momento'), /Tocca a Zia\s*Scollegato/, 'anche sul telefono di Nonna');
+  await shot(tvCasa, '15c-tv-zia-scollegata'); await shot(nonna, '15d-telefono-zia-scollegata');
+
+  step('in cinque: al massimo tre giochi e tutti vanno in cinque (backlog #14); «Zio» con un tocco');
+  const cinque = await nuovoTavolo();
+  const zio = await page({ ...devices['Pixel 7'] }, 'zio');
+  await zio.goto(`${srv.url}/#/t/${cinque}`); await zio.waitForSelector('[data-act="nome-pronto"][data-nome="Zio"]');
+  await zio.click('[data-act="nome-pronto"][data-nome="Zio"]'); await zio.waitForSelector('.ovale [data-act="cambia-nome"]');
+  const altri4 = await Promise.all(['Anna', 'Bruno', 'Carla', 'Dario'].map((name) => new Promise((ok, ko) => {
+    const ws = new WebSocket(`${srv.url.replace(/^http/, 'ws')}/api/tavoli/${cinque}/ws?role=p`, { origin: srv.url });
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'ciao', name, key: `e2e-cinque-${name}-chiave-abbastanza-lunga` })));
+    ws.on('message', (d) => { if (String(d) !== 'pong' && JSON.parse(d).me) ok(ws); });
+    ws.on('error', ko);
+  })));
+  await zio.waitForFunction(() => document.querySelectorAll('.ovale .pedina:not(.vuota):not(.altri)').length === 5);
+  await zio.waitForSelector('.salotto .chip-proposta');
+  const per5 = await zio.$$eval('.salotto .chip-proposta', (els) => els.map((e) => e.dataset.id));
+  assert.ok(per5.length >= 1 && per5.length <= 3, `da uno a tre giochi (${per5})`);
+  for (const id of per5) assert.ok(seatsAllowed(GAMES[id].rules, 5), `${id} va in cinque`);
+  await shot(zio, '15e-in-cinque');
+  await zio.click(`.salotto .chip-proposta[data-id="${per5[0]}"]`);
+  await zio.waitForSelector('[data-act="via"]:not([disabled])');
+  for (const ws of altri4) ws.close();
 
   step('browser troppo vecchio (senza Array.prototype.at, come Chromium 85-91): l\'avviso al posto della pagina');
   const vecchio = await page({ ...devices['Pixel 7'] }, 'vecchio');

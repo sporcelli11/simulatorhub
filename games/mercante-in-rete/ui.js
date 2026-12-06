@@ -12,7 +12,7 @@
 // cartellino e si ritirano trascinandole in mano (punto d'arrivo «mano», le tue carte) o toccandole. Niente pulsante
 // «Togli dalla vendita»; restano i gettoni (asta, lotti, prezzi, «Compra»).
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, persone, chiRiga } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, persone, chiRiga, segniPosto, conSegno } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { figura, nomeFigura } from './figure.js';
@@ -132,7 +132,7 @@ export default {
       const minis = v.hands[i].map((c) => `<span class="mr-mini ${price(c) != null ? 'mr-vende' : ''}" title="${nomeFigura(c)}">${figura(c).emoji}</span>`).join('');
       const mark = v.lot?.by === i ? 'mr-offre' : lastLost === i ? 'mr-colpito' : '';
       return `<div class="mr-posto ${mark} ${v.hands[i].length ? '' : 'mr-senza'}">
-        <span class="mr-chi chi">${pedina(st, i)}<span class="mr-nome chi-nome">${who(st, i)}</span>${i === v.mercante ? targhetta('Mercante', { tono: 'attenzione', classe: 'mr-ruolo' }) : ''}</span>
+        <span class="mr-chi chi${conSegno(st, i)}">${pedina(st, i)}<span class="mr-nome chi-nome">${who(st, i)}</span>${segniPosto(st, i)}${i === v.mercante ? targhetta('Mercante', { tono: 'attenzione', classe: 'mr-ruolo' }) : ''}</span>
         <span class="mr-conti conti-riga">${conta('gettone', v.chips[i], coinsText(v.chips[i]), { piccola: true, classe: 'mr-gettoni' })}${v.hands[i].length ? conta('carte', v.hands[i].length, cardsText(v.hands[i].length), { piccola: true, classe: 'mr-conta' }) : ''}</span>
         <span class="mr-minis" role="img" aria-label="Carte di ${who(st, i)}: ${v.hands[i].length ? names(v.hands[i]) : 'nessuna'}">${minis}</span></div>`;
     };

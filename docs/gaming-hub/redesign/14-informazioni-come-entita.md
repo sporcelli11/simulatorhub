@@ -58,7 +58,7 @@ attributo ha **una** forma visiva, la stessa in tutto il prodotto, disegnata da 
 | Lega, a fine partita | punti di lega | persona + stella + «+3 punti di lega», uguale su TV e telefono; lo «0» oltre il limite dice perché | «Anna +3 punti di lega» | `righeEsitoLega(st, e)` |
 | Partita | conta per la lega | etichetta di stato | «Conta» · «Non conta» · «Annullata» | `stato('conta')` |
 | Persona | chi è | pedina con l'iniziale + nome scritto + segni con la parola | «Anna tu · Capotavola» | `persona(p)` |
-| Persona | segni | parola con la maiuscola (è un'etichetta), con l'icona solo dove ne ha una; «tu» resta minuscolo e non va mai sulla TV | Capotavola, Organizza, Ospite, Computer bravo, Non collegato, Di turno | `persona(p)` |
+| Persona | segni | parola con la maiuscola (è un'etichetta), con l'icona solo dove ne ha una; «tu» resta minuscolo e non va mai sulla TV | Capotavola, Organizza, Ospite, Computer bravo, Scollegato, Di turno | `persona(p)` |
 | Evento | una cosa successa | frase + icona della categoria + ora | «oggi, 20:15 Bruno entra nella lega» | `eventoHTML(e)` |
 | Albo d'oro | mese | mese e anno | «dicembre 2026» | `meseLungo(x)` |
 
@@ -81,7 +81,7 @@ I toni dello stato (colori fissi, ≥ 4,5:1 sul panno e sull'incasso):
 | ok | `--ok` (salvia) | In corso, Iscrizioni aperte, Conta, Pronti (la TV in attesa) |
 | attenzione | `--attenzione-testo` (oro chiaro) | Iscrizioni chiuse, In attesa, Pieno |
 | spento | `--testo-2` | Finita, Non conta, Annullata, In arrivo |
-| errore | `--errore` | Non collegato |
+| errore | `--errore` | Scollegato |
 
 La scheda del catalogo (`.gioco-dati`) è la stessa fila di dati con le misure della scheda (14 px) ed è nascosta al
 lettore di schermo, perché la frase intera sta nel nome del collegamento.
@@ -138,7 +138,7 @@ separatori). Due forme per ogni dato: breve sullo schermo, per esteso per il let
 | Pagina del gioco | il lettore di schermo leggeva «2-4» | «2, 3 o 4 giocatori», «circa 10 minuti», «Mazzo napoletano», ognuno con la sua icona |
 | Chip del modo | «Telefoni» letto «Ognuno dal suo telefono: cambia modo» | «Telefoni: cambia modo» |
 | Codice della lega e della TV | `<p aria-label="Codice …">` | il codice `aria-hidden` e il testo nascosto «Codice della lega: R F R S C A» |
-| TV in attesa: chi è seduto | «Anna · capotavola», «computer · bravo» in sigle piccole (26 px) | `persona()`: la pedina nel colore d'arrivo, il nome e i segni con la parola (capotavola, computer bravo, non collegato) |
+| TV in attesa: chi è seduto | «Anna · capotavola», «computer · bravo» in sigle piccole (26 px) | `persona()`: la pedina nel colore d'arrivo, il nome e i segni con la parola (capotavola, computer bravo, scollegato) |
 | TV in attesa: come sta il tavolo | «Al tavolo (2)», «2 di 4», «Si può cominciare: il capotavola dà il via dal telefono» | l'etichetta «Pronti»; se mancano persone «Mancano 3 giocatori» (le parole del telefono) con un posto tratteggiato per ognuno e «o il computer»; «2-4» solo nella fascia del gioco |
 | TV in attesa: i tre passi e la striscia del computer | frasi lunghe accanto al numero del passo | la freccia di «entra», un posto vuoto tratteggiato con la matita («Scrivi il tuo nome»), la pedina di chi dà il via; «Le carte restano sui telefoni» con le carte; la frase intera al lettore di schermo |
 | Barra della TV in partita | «Tavolo ABCDE» (27 px) | il codice come dato, letto lettera per lettera |

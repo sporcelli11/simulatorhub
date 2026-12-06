@@ -58,12 +58,13 @@ test('TV in attesa: troppi al tavolo, la frase corta e quella intera all\'orecch
   assert.ok(!/tv-libero|data-stato="pronti"/.test(html));
 });
 
-test('TV in attesa: il computer con il livello e chi non è collegato sono segni scritti, non sigle', () => {
+test('TV in attesa: il computer con il livello e chi è scollegato sono segni scritti, non sigle', () => {
   const html = tv([anna, membro('p', 'Pino', { bot: 'bravo' }), membro('b', 'Bruno', { on: false }), membro('q', 'Ugo', { bot: 'normale' })]);
   assert.match(html, /<span class="pedina avatar g2" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il computer ha il robot nella pedina');
   assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>Computer bravo<\/span>/);
   assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>Computer<\/span>/);
-  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente">[^]*?<span>Non collegato<\/span>/);
+  // backlog #6, passo 1: la pedina spenta e «Scollegato», la stessa parola del telefono e della partita
+  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente"><span class="pedina avatar g3 assente" aria-hidden="true">B<\/span>[^]*?<span>Scollegato<\/span>/);
   assert.ok(!/computer · |small class="ruolo"/.test(html));
 });
 

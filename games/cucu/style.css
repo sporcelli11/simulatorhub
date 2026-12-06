@@ -51,7 +51,7 @@
 .tv-tavolo .cu-r4 .cu-posto { font-size: .86em; padding: .6vh .8vw; }
 /* da quattro colonne la casella è stretta: il nome va sotto la pedina e a capo invece di tagliarsi («Nonna Ada»), le
    targhette restano dentro la casella */
-.tv-tavolo .cu-c4 .cu-chi, .tv-tavolo .cu-c5 .cu-chi { flex-direction: column; align-items: flex-start; gap: 4px; }
+.tv-tavolo .cu-c4 .cu-chi, .tv-tavolo .cu-c5 .cu-chi { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 4px; }
 .tv-tavolo .cu-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
 .tv-tavolo .cu-c4 .cu-posto, .tv-tavolo .cu-c5 .cu-posto { gap: .5em; }
 .cu-dati .targhetta { margin: 0; max-width: 100%; }
@@ -65,7 +65,7 @@
 .tel-tavolo .cu-posto { --cw: 56px; flex-direction: column; gap: 4px; padding: 6px 4px; text-align: center; }
 .tel-tavolo .cu-r1 .cu-posto, .tel-tavolo .cu-r2 .cu-posto { --cw: max(56px, calc(var(--cu-w) * .7)); }
 .tel-tavolo .cu-dati { align-items: center; }
-.tel-tavolo .cu-chi { flex-direction: column; gap: 2px; }
+.tel-tavolo .cu-chi { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
 /* a 360×640 il posto (carta, pedina, nome, mazziere, vite, com'è andata) deve stare nel tavolo senza tagliarsi: pedina
    un po' più piccola e spazi stretti (la carta della mano scende a 16vh sugli schermi bassi) */
 .tel-tavolo .cu-posto { gap: 3px; padding: 4px; }
@@ -77,6 +77,7 @@
 .tel-tavolo .cu-c1 .cu-posto, .tel-tavolo .cu-c2 .cu-posto { flex-direction: row; align-items: center; text-align: left; gap: 6px; }
 .tel-tavolo .cu-c1 .cu-dati, .tel-tavolo .cu-c2 .cu-dati { align-items: flex-start; }
 .tel-tavolo .cu-c1 .cu-chi, .tel-tavolo .cu-c2 .cu-chi { flex-direction: row; align-items: center; gap: 4px; }
+.tel-tavolo .cu-c1 .cu-chi.con-segno, .tel-tavolo .cu-c2 .cu-chi.con-segno { flex-wrap: wrap; }
 .tel-tavolo .cu-c1 .cu-nome, .tel-tavolo .cu-c2 .cu-nome { text-align: left; }
 .tel-tavolo .cu-nome { white-space: normal; text-align: center; line-height: 1.1; }
 /* in due o tre al telefono (360 px) accanto alla carta restano circa 90 px: le targhette («Mazziere», «Salvo», «−1

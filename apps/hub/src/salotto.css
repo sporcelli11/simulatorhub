@@ -33,7 +33,8 @@
 .ovale .pedine { list-style: none; margin: 0; padding: 0; position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 /* solo nell'ovale: .pedina è anche la pedina della partita (frasi.js, .pedina.avatar di PL-B) */
 .ovale .pedina { position: absolute; width: var(--pedina); height: var(--pedina); transform: translate(-50%, -50%); }
-.ovale .pedina.via { opacity: .55; }
+/* chi è scollegato: la pedina spenta (.pedina-tondo.assente, componenti.css), il nome più tenue, «Scollegato» pieno */
+.ovale .pedina.via .pedina-nome { color: var(--testo-2); }
 .pedina-tondo { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%;
   background: var(--giocatore-1); color: var(--inchiostro-900); font: 400 1.625rem/1 var(--font-titoli);
   box-shadow: 0 4px 0 rgba(0, 0, 0, .35), inset 0 0 0 3px rgba(255, 255, 255, .35); }
@@ -49,10 +50,23 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .pedina-togli { position: absolute; right: -.25rem; top: -.25rem; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 50%;
   background: var(--avorio); color: var(--inchiostro-900); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
 .pedina-togli .ico { width: .875rem; height: .875rem; }
+/* la parola sul bordo in basso della pedina (pedineHTML): «Cambia» sulla tua (si tocca: pillola con il filo d'oro),
+   «Computer», «Scollegato» (etichette piatte, non si toccano); sta sopra il tondo e non tocca il nome sotto */
+.pedina-segno { position: absolute; left: 50%; bottom: -.25rem; z-index: 1; transform: translateX(-50%); padding: .0625rem .375rem; border-radius: var(--r-1);
+  background: var(--verde-950); color: var(--testo-2); font: 700 .8125rem/1.2 var(--font-testi); white-space: nowrap; pointer-events: none; }
+.pedina-segno.segno-scollegato { color: var(--errore); }
+.pedina-segno.segno-cambia { border-radius: var(--r-pillola); color: var(--avorio); box-shadow: inset 0 0 0 1.5px var(--oro-400); }
 .pedina-nome { position: absolute; top: 100%; left: 50%; width: 5.25rem; margin: .375rem 0 0 -2.625rem; text-align: center;
   font: 700 .875rem/1.2 var(--font-testi); color: var(--avorio); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ovale .pedina.vuota .pedina-tondo { background: rgba(0, 0, 0, .22); color: var(--avorio); box-shadow: none; border: 2px dashed rgba(255, 248, 234, .55); }
 .ovale .pedina.altri .pedina-tondo { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); font-size: 1.25rem; }
+
+/* quando il gioco non va con chi c'è (backlog #14): «Aggiungi il computer», poi i giochi che vanno */
+.salotto > .aggiungi-computer { align-self: center; width: 100%; max-width: 22rem; }
+.proposte { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-2); }
+.chip-proposta .carta { --cw: 1.25rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
+/* i nomi con un tocco sopra il campo del nome (backlog #15) */
+.nomi-pronti { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
 
 /* una riga di stato, il pulsante d'oro, i tondi, «Via!» */
 .salotto .stato { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .375rem .875rem; min-height: 1.5rem; text-align: center;

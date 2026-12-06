@@ -226,7 +226,8 @@ test('dati: la persona ha la pedina di sempre, il nome scritto e i segni con la 
   assert.match(p, /<span class="persona-nome">Anna <span class="persona-tu">tu<\/span><\/span>/);
   assert.match(p, /segno-capo"><svg class="ico" data-ico="corona"[^>]*>.*<\/svg><span>Capotavola<\/span>/);
   const tutti = D.persona({ nome: 'Carla', ospite: true, assente: true, turno: true, capo: 'organizza' });
-  for (const w of ['Ospite', 'Non collegato', 'Di turno', 'Organizza']) assert.match(tutti, new RegExp(`<span>${w}</span>`), w);
+  for (const w of ['Ospite', 'Scollegato', 'Di turno', 'Organizza']) assert.match(tutti, new RegExp(`<span>${w}</span>`), w);
+  assert.match(tutti, /<span class="pedina avatar g1 assente" aria-hidden="true">C<\/span>/, 'chi è scollegato ha la pedina spenta');
   assert.match(D.persona({ nome: 'Elena', io: true, turno: true }), /<span>Tocca a te<\/span>/);
   assert.match(D.persona({ nome: 'Computer', bot: 'facile' }), /<span>Computer facile<\/span>/);
   assert.match(D.persona({ nome: 'Computer', bot: 'normale' }), /<span>Computer<\/span>/);

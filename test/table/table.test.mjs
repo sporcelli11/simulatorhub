@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTable, handle, stateFor, tick, newCode, isCode, capoOf, presence, wakeAt, TABLE_LIMITS } from '../../services/table/src/table.js';
+import { createTable, handle, stateFor, tick, newCode, isCode, capoOf, presence, wakeAt, nomeLibero, TABLE_LIMITS } from '../../services/table/src/table.js';
 import { GAMES as games } from '../../games/index.js';
 
 const key = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
@@ -32,6 +32,31 @@ test('tavolo: saluto, nomi puliti, capotavola, rientro con la stessa chiave', as
   assert.equal((await send(table, { role: 'p' }, { t: 'ciao', name: '', key: key(9) })).error, 'nome');
   assert.equal((await send(table, { role: 'tv' }, { t: 'ciao', name: 'TV', key: key(8) })).error, 'ruolo');
   assert.equal((await send(table, { role: 'p' }, { t: 'via' })).error, 'ospite');
+});
+
+// backlog #15 «Siediti con un tocco»: i chip del nome (Nonna, Zio, Ospite…) si scelgono in tanti; il tavolo aggiunge un
+// numero a chi arriva dopo, così ogni nome al tavolo è uno solo (le frasi «Tocca a Nonna» non sono mai ambigue)
+test('tavolo: un nome già preso prende un numero, «Nonna 2», anche cambiando nome; i computer non prendono i nomi delle persone', async () => {
+  const { table, atts } = await seated(['Nonna', 'nonna', 'Nonna', 'Ospite']);
+  assert.deepEqual(table.members.map((m) => m.name), ['Nonna', 'nonna 2', 'Nonna 3', 'Ospite']);
+  const again = { role: 'p' };
+  await send(table, again, { t: 'ciao', name: 'Nonna', key: key(0) });
+  assert.equal(table.members[0].name, 'Nonna', 'chi rientra con il suo nome lo tiene');
+  await send(table, atts[3], { t: 'ciao', name: 'Nonna', key: key(3) });
+  assert.equal(table.members[3].name, 'Nonna 4', 'cambiare nome in uno già preso: il numero');
+  await send(table, atts[3], { t: 'ciao', name: 'Ospite', key: key(3) });
+  assert.equal(table.members[3].name, 'Ospite', 'il proprio nome non conta contro sé stessi');
+  const lungo = await seated(['Massimilianoooo', 'Massimilianoooo']);
+  assert.deepEqual(lungo.table.members.map((m) => m.name), ['Massimilianoooo', 'Massimilianooo 2']);
+  assert.ok(lungo.table.members.every((m) => m.name.length <= TABLE_LIMITS.nameMax), 'sempre nei 16 caratteri');
+  assert.equal(nomeLibero(table, 'Bruno'), 'Bruno');
+  // un computer non prende il nome di una persona; una persona che arriva dopo con il nome di un computer prende il numero
+  const t2 = await seated(['Nonna Ada', 'Bruno']);
+  await send(t2.table, t2.atts[0], { t: 'gioco', game: 'briscola' });
+  await send(t2.table, t2.atts[0], { t: 'bot', level: 'normale' });
+  assert.equal(t2.table.members[2].name, 'Zio Pino');
+  assert.ok((await send(t2.table, { role: 'p' }, { t: 'ciao', name: 'Zio Pino', key: key(7) })).ok);
+  assert.equal(t2.table.members[3].name, 'Zio Pino 2');
 });
 
 test('tavolo: solo il capotavola sceglie e dà il via; numero di giocatori controllato', async () => {

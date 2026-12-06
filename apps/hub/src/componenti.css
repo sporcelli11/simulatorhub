@@ -270,7 +270,8 @@ dialog.dialogo .barra-scelte form { display: contents; }
 .persona-segno.segno-capo { color: var(--attenzione-testo); }
 .persona-segno.segno-capo .ico { color: var(--oro-400); }
 .persona-segno.segno-turno { background: var(--attenzione); color: var(--su-attenzione); }
-.persona.assente .pedina, .persona.assente .pedina-tondo { opacity: .55; }
+/* chi è scollegato: la pedina spenta (pedinaHTML di dati.js), la parola «Scollegato» accanto resta piena */
+.pedina.assente, .pedina-tondo.assente { opacity: .55; }
 /* (d) una riga dello storico: resta una frase; l'icona della categoria davanti, l'ora piccola */
 .storia { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .5rem; margin: 0; color: var(--testo); font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); }
 .storia-cat { display: inline-flex; align-self: center; color: var(--oro-400); }
