@@ -196,7 +196,10 @@ export async function consegnaLeghe(table, leghe){
     table.uscita = table.uscita.filter((x) => x !== r);
     if (r.interrotta) continue;   // il tavolo è già nel salotto: niente esito da mostrare, la lega lo scrive nello storico
     const byHash = new Map(table.members.filter((m) => m.keyHash).map((m) => [m.keyHash, m.id]));
+    // tabellone: la partita di un'eliminazione (si dice chi passa il turno, non i punti); rigioca: è finita pari;
+    // campione: era la finale
     table.esitoLega = { code: r.lega, nome: table.lega?.code === r.lega ? table.lega.nome : '', played: r.played, contata: !!esito.contata, perche: esito.perche || null,
+      ...(esito.tabellone ? { tabellone: true } : {}), ...(esito.rigioca ? { rigioca: true } : {}), ...(esito.campione ? { campione: true } : {}),
       righe: (esito.righe || []).map((x) => ({ id: byHash.get(x.keyHash) || null, nome: x.nome, punti: x.punti, rank: x.rank, ...(x.oltre ? { oltre: true } : {}) })) };
     changed = true;
   }
@@ -296,7 +299,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       try { info = await leghe.info(msg.code, me.keyHash); } catch { return fail('lega', 'La lega non risponde: riprova tra poco.'); }
       if (!info) return fail('lega', 'Non sei in questa lega, oppure il codice è sbagliato.');
       if (info.stato !== 'in-corso') return fail('lega', 'Questa lega è finita.');
-      table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null };
+      table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null, inizio: typeof info.inizio === 'number' ? info.inizio : null, formula: typeof info.formula === 'string' ? info.formula : 'punti' };
       return done();
     }
     case 'salotto': {
@@ -344,7 +347,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}
     t: 'stato',
     table: {
       code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs,
-      lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null } : null,
+      lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },

@@ -1,12 +1,18 @@
 // Prova nel browser delle leghe tra amici (L1): due telefoni simulati. Anna crea la lega dalla pagina «Leghe», Bruno
 // entra con il codice, Anna apre il tavolo con «Gioca per la lega», giocano una briscola e alla fine compaiono i punti
 // di lega; la classifica della lega cambia. Poi Anna interrompe due volte una partita di lega e lo storico lo scrive in
-// una riga (backlog 31); la Lega Tavolata non promette numeri né date. Schermate in tools/e2e/out/leghe-*.png.
+// una riga (backlog 31); la Lega Tavolata non promette numeri né date. Dal 06/12/2026 (G13): la lega si crea con
+// giorno e ora di inizio e di fine (campi del browser), una lega che comincia domani dice «inizia …» all'ora di chi
+// guarda (Roma e New York), e per ogni formato nuovo (scontri diretti, eliminazione, arena a tempo) una lega giocata
+// fino alla classifica o al tabellone, con una partita vera al tavolo. Schermate in tools/e2e/out/leghe-*.png.
 // Uso: npm run build, poi
 //   node tools/e2e/hub-leghe.mjs            (LARGO=360 per i telefoni stretti)
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { hashKey } from '../../services/table/src/table.js';
+import { entra as entraLega, registra as registraLega } from '../../packages/leghe/src/privata.js';
+import { inizioLega } from '../../apps/hub/src/formati.js';
 
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -18,10 +24,11 @@ const ok = (cond, m) => { if (!cond) throw new Error(m); };
 
 await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+// i campi data e ora come su un telefono italiano (06/12/2026, 21:15): li disegna il browser con la lingua del sistema
+const browser = await chromium.launch({ env: { ...process.env, LANG: 'it_IT.UTF-8', LANGUAGE: 'it' } });
 try {
-  const telefono = async (chiave) => {
-    const ctx = await browser.newContext({ viewport: { width: LARGO, height: 860 }, deviceScaleFactor: Number(process.env.SCALA) || 1, hasTouch: true, isMobile: true, locale: 'it-IT', timezoneId: 'Europe/Rome' });
+  const telefono = async (chiave, fuso = 'Europe/Rome') => {
+    const ctx = await browser.newContext({ viewport: { width: LARGO, height: 860 }, deviceScaleFactor: Number(process.env.SCALA) || 1, hasTouch: true, isMobile: true, locale: 'it-IT', timezoneId: fuso });
     await ctx.addInitScript((k) => { try { localStorage.setItem('tavolata.chiave', k); } catch {} }, chiave);
     const p = await ctx.newPage();
     const errori = [];
@@ -48,6 +55,21 @@ try {
   await anna.locator('input[name="nomeLega"]').fill('Giovedì al circolo');
   await anna.locator('input[name="nome"]').fill('Anna');
   await anna.locator('label.scelta-lega', { hasText: 'Scopa' }).first().click();
+  // le date (G13): dal quarto d'ora in corso per 3 ore; la fine si porta a domani alla stessa ora. Una fine prima
+  // dell'inizio lo dice sotto le date; più di 12 ore spengono i giochi di Natale e l'arena
+  const nota = () => anna.locator('[data-k="nota-durata"]').innerText();
+  ok(await nota() === 'Dura 3 ore.', `la durata proposta: ${await nota()}`);
+  ok(await anna.locator('input[name="giochi"][value="tombola"]').isEnabled(), 'in 3 ore i giochi di Natale si possono scegliere');
+  const giorno = await anna.locator('input[name="inizioGiorno"]').inputValue(), oraInizio = await anna.locator('input[name="inizioOra"]').inputValue();
+  const domani = new Date(Date.parse(`${giorno}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+  await anna.locator('input[name="fineGiorno"]').fill(giorno);
+  await anna.locator('input[name="fineOra"]').fill(oraInizio);
+  ok(/La fine viene prima dell’inizio/.test(await nota()), `fine uguale all’inizio: ${await nota()}`);
+  await anna.locator('input[name="fineGiorno"]').fill(domani);
+  ok(await nota() === 'Dura 1 giorno.', `fine domani alla stessa ora: ${await nota()}`);
+  ok(await anna.locator('input[name="giochi"][value="tombola"]').isDisabled(), 'in un giorno i giochi di Natale non contano');
+  ok(await anna.locator('input[name="formula"][value="arena"]').isDisabled(), 'l’arena dura al massimo 12 ore');
+  ok(await anna.locator('input[name="formula"][value="scontri"]').isEnabled(), 'gli scontri diretti sì');
   await foto(anna, '2-crea');
   await anna.getByRole('button', { name: 'Crea la lega' }).click();
   await anna.locator('.classifica-lega').waitFor();
@@ -216,6 +238,152 @@ try {
   await tv.locator('.tv-fine .tv-esito-lega.non-conta').waitFor({ timeout: 8000 });
   await tv.screenshot({ path: `${OUT}leghe-10-fine-tv-non-conta.png` });
   await tvCtx.close();
+
+
+  // 8. G13: una lega che comincia domani alle 21:00 (ora di Roma) per 3 ore. La pagina dice «inizia …» all'ora di chi
+  // guarda: Anna a Roma, Elio con il telefono a New York (stesso istante, ora diversa); la chiusura dice da quando
+  const giornoDi = async (p, n) => new Date(Date.parse(`${await p.locator('input[name="inizioGiorno"]').inputValue()}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  await anna.goto(`${srv.url}/hub/#/leghe/nuova`);
+  await anna.locator('input[name="nomeLega"]').fill('Domani sera');
+  const [g1, g2] = [await giornoDi(anna, 1), await giornoDi(anna, 2)];
+  await anna.locator('input[name="inizioGiorno"]').fill(g1);
+  await anna.locator('input[name="inizioOra"]').fill('21:00');
+  await anna.locator('input[name="fineGiorno"]').fill(g2);
+  await anna.locator('input[name="fineOra"]').fill('00:00');
+  ok(await anna.locator('[data-k="nota-durata"]').innerText() === 'Dura 3 ore.', 'da domani alle 21 a mezzanotte: 3 ore');
+  await anna.getByRole('button', { name: 'Crea la lega' }).click();
+  await anna.locator('.lega-testa').waitFor();
+  const codeDomani = (await anna.locator('.codice-grande').textContent()).trim();
+  const legaDomani = srv.leghe.get(codeDomani);
+  ok(legaDomani.durata === 'calendario' && legaDomani.fine - legaDomani.inizio === 3 * 3600e3, `il server conserva gli istanti: ${legaDomani.inizio} → ${legaDomani.fine}`);
+  const testaRoma = (await anna.locator('.lega-testa').innerText()).replace(/\s+/g, ' ');
+  const attesoRoma = inizioLega(legaDomani, Date.now(), 'Europe/Rome');
+  ok(testaRoma.includes(attesoRoma.breve) && /21:00$/.test(attesoRoma.breve), `Roma: ${attesoRoma.breve} in «${testaRoma}»`);
+  const chiusura = (await anna.locator('.lega-chiusura').innerText()).replace(/\s+/g, ' ');
+  ok(/^Contano le partite finite dalle 21:00 di \S+ \d+ \S+ fino alle 23:59 di \S+ \d+ \S+\.$/.test(chiusura), `la chiusura, mai «mezzanotte»: ${chiusura}`);
+  await foto(anna, '11-inizia-domani');
+  const elio = await telefono('e'.repeat(32), 'America/New_York');
+  await elio.goto(`${srv.url}/hub/#/lega/${codeDomani}`);
+  await elio.getByRole('button', { name: 'Entra nella lega' }).waitFor();
+  const testaNY = (await elio.locator('.lega-testa').innerText()).replace(/\s+/g, ' ');
+  const attesoNY = inizioLega(legaDomani, Date.now(), 'America/New_York');
+  ok(testaNY.includes(attesoNY.breve) && !attesoNY.breve.endsWith('21:00'), `New York: ${attesoNY.breve} in «${testaNY}»`);
+  await foto(elio, '11-inizia-domani-new-york');
+
+  // 9. G13: i formati della gara. Per ognuno una lega creata dal modulo; Bruno entra dalla pagina, Carla e Dario dal
+  // server (sono altri due telefoni uguali); chi organizza prepara il calendario o il tabellone; si gioca una partita
+  // vera al tavolo e le altre arrivano alla lega come dal tavolo (registra, la stessa funzione del Durable Object)
+  const impronta = { a: await hashKey('a'.repeat(32)), b: await hashKey('b'.repeat(32)), c: await hashKey('c'.repeat(32)), d: await hashKey('d'.repeat(32)) };
+  const chiDi = { m1: 'a', m2: 'b', m3: 'c', m4: 'd' };
+  let seq = 0;
+  const dalTavolo = (code, x, y, { pari = false } = {}) => registraLega(srv.leghe.get(code), { id: `E2E${++seq}`, gioco: 'briscola', n: 2,
+    posti: [{ keyHash: impronta[x] }, { keyHash: impronta[y] }], result: pari ? { points: [60, 60] } : { points: [70, 50], winners: [0] } }, Date.now());
+  const creaFormato = async (nome, formula) => {
+    await anna.goto(`${srv.url}/hub/#/leghe/nuova`);
+    await anna.locator('input[name="nomeLega"]').fill(nome);
+    await anna.locator('label.scelta-lega', { hasText: { scontri: 'Scontri diretti', eliminazione: 'Eliminazione', arena: 'Arena a tempo' }[formula] }).click();
+    ok(await anna.locator('[data-k="gruppo-punti"]').isHidden(), `${formula}: i punti «Vittorie» e «Posizione» non c’entrano`);
+    await anna.getByRole('button', { name: 'Crea la lega' }).click();
+    await anna.locator('.lega-formula').waitFor();
+    const c = (await anna.locator('.codice-grande').textContent()).trim();
+    await bruno.goto(`${srv.url}/hub/#/lega/${c}`);
+    await bruno.locator('input[name="nome"]').fill('Bruno');
+    await bruno.getByRole('button', { name: 'Entra nella lega' }).click();
+    await bruno.getByRole('button', { name: 'Esci dalla lega' }).waitFor();
+    entraLega(srv.leghe.get(c), { keyHash: impronta.c, nome: 'Carla' });
+    entraLega(srv.leghe.get(c), { keyHash: impronta.d, nome: 'Dario' });
+    await anna.reload();
+    await anna.locator('.lega-formula').waitFor();
+    return c;
+  };
+  const prepara = async (cosa) => {
+    await anna.getByRole('button', { name: `Prepara ${cosa}` }).click();
+    await anna.locator('#conferma[open] [data-act="conferma-si"]').click();
+    await anna.locator(cosa === 'il calendario' ? '.lega-calendario' : '.lega-tabellone').waitFor();
+  };
+  /** Una briscola vera tra Anna e Bruno al tavolo della lega, fino ai punti di lega a fine partita. → il testo dell'esito */
+  const giocaAlTavolo = async (code, nome) => {
+    await anna.goto(`${srv.url}/hub/#/lega/${code}`);
+    await anna.getByRole('button', { name: 'Gioca per la lega' }).click();
+    await anna.waitForURL(/#\/t\/[A-Z]{5}$/);
+    const t = anna.url().split('/').pop();
+    await bruno.goto(`${srv.url}/hub/#/t/${t}`);
+    await anna.locator('.pedina').nth(1).waitFor();
+    await anna.locator('.riga-lega').waitFor();
+    try { await anna.locator('.riga-lega:not(.non-conta)').waitFor({ timeout: 10000 }); }
+    catch { await foto(anna, `${nome}-salotto-non-conta`); throw new Error(`${nome}: al tavolo la partita non conta (${(await anna.locator('.riga-lega').innerText()).replace(/\s+/g, ' ')})`); }
+    await foto(anna, `${nome}-salotto`);
+    await anna.getByRole('button', { name: 'Via!' }).click();
+    for (let i = 0; i < 400 && !(await fine(anna) && await fine(bruno)); i++){
+      for (const p of [anna, bruno]){
+        const c = p.locator('[data-play]:not([disabled])');
+        if (await c.count()){ try { await c.first().click({ timeout: 800 }); } catch { /* il turno è passato */ } }
+      }
+      await anna.waitForTimeout(60);
+    }
+    ok(await fine(anna), `${nome}: la partita finisce`);
+    await anna.locator('.esito-lega').waitFor({ timeout: 8000 });
+    await foto(anna, `${nome}-fine`);
+    return (await anna.locator('.esito-lega').innerText()).replace(/\s+/g, ' ');
+  };
+
+  // 9a. scontri diretti: il calendario di 4 persone (3 giornate), una partita vera e due dal tavolo
+  const codeS = await creaFormato('Scontri del lunedì', 'scontri');
+  ok(/Il calendario lo prepara chi organizza/.test(await bruno.locator('.lega-prepara').innerText()), 'Bruno aspetta il calendario');
+  await prepara('il calendario');
+  ok(await anna.locator('.lega-calendario .giornata').count() === 3, 'in quattro: tre giornate');
+  const salottoS = await giocaAlTavolo(codeS, '12-scontri');
+  ok(/punt[oi] di lega/.test(salottoS), `scontri: i punti a fine partita (${salottoS})`);
+  dalTavolo(codeS, 'c', 'd', { pari: true });
+  dalTavolo(codeS, 'a', 'c');
+  await anna.goto(`${srv.url}/hub/#/lega/${codeS}`);
+  await anna.locator('.lega-calendario').waitFor();
+  const calendario = (await anna.locator('.lega-calendario').textContent()).replace(/\s+/g, ' ');   // anche le giornate chiuse
+  ok(/Vince/.test(calendario) && /Pari/.test(calendario) && /Da giocare/.test(calendario), `il calendario: ${calendario}`);
+  const classificaS = await anna.locator('.classifica-lega li').count();
+  ok(classificaS === 4, `la classifica degli scontri: ${classificaS} righe`);
+  await foto(anna, '12-scontri-lega');
+
+  // 9b. eliminazione: il tabellone sorteggiato di 4 persone; una partita vera tra Anna e Bruno (in semifinale, se il
+  // sorteggio li mette insieme, altrimenti in finale), un pari che si rigioca, la finale che chiude la lega
+  const codeE = await creaFormato('Coppa di Natale', 'eliminazione');
+  await prepara('il tabellone');
+  const turni = srv.leghe.get(codeE).gara.turni;
+  const semi = turni[0].map((x) => [chiDi[x.a], chiDi[x.b]]);
+  const insieme = semi.findIndex((s) => s.includes('a') && s.includes('b'));
+  let esitoE;
+  if (insieme >= 0){
+    const altra = semi[1 - insieme];
+    dalTavolo(codeE, ...altra, { pari: true });
+    dalTavolo(codeE, ...altra);
+    esitoE = await giocaAlTavolo(codeE, '13-eliminazione');
+    ok(/passa il turno|si rigioca/.test(esitoE), `eliminazione: chi passa il turno (${esitoE})`);
+  } else {
+    for (const s of semi){ const [x, y] = s.includes('a') ? ['a', s.find((k) => k !== 'a')] : ['b', s.find((k) => k !== 'b')]; dalTavolo(codeE, x, y, { pari: s.includes('a') }); dalTavolo(codeE, x, y); }
+    esitoE = await giocaAlTavolo(codeE, '13-eliminazione');
+    ok(/vince il tabellone|si rigioca/.test(esitoE), `eliminazione: la finale (${esitoE})`);
+  }
+  await anna.goto(`${srv.url}/hub/#/lega/${codeE}`);
+  await anna.locator('.lega-tabellone').waitFor();
+  const tabellone = (await anna.locator('.lega-tabellone').textContent()).replace(/\s+/g, ' ');
+  ok(/Semifinali/.test(tabellone) && /Finale/.test(tabellone) && /Passa|Vince/.test(tabellone), `il tabellone: ${tabellone}`);
+  if (insieme < 0 && /vince il tabellone/.test(esitoE)){
+    ok(/Ha vinto (Anna|Bruno)\./.test(await anna.locator('.lega-avviso').innerText()), 'la finale chiude la lega con chi l’ha vinta');
+  }
+  await foto(anna, '13-eliminazione-lega');
+
+  // 9c. arena a tempo: tre partite dal tavolo, poi le prossime sfide tra vicini in classifica
+  const codeA = await creaFormato('Arena del venerdì', 'arena');
+  dalTavolo(codeA, 'a', 'b');
+  dalTavolo(codeA, 'c', 'd');
+  dalTavolo(codeA, 'b', 'd', { pari: true });
+  await anna.reload();
+  await anna.locator('.lega-sfide').waitFor();
+  const sfide = (await anna.locator('.lega-sfide').innerText()).replace(/\s+/g, ' ');
+  ok(/Prossime sfide/.test(sfide) && (await anna.locator('.lega-sfide .incontro').count()) === 2, `le sfide dell’arena: ${sfide}`);
+  ok(/2 punti a chi vince/.test(await anna.locator('.classifica-lega + .nota').innerText()), 'la regola dei punti dell’arena');
+  await foto(anna, '14-arena-lega');
+  anna.errori.push(...elio.errori);
 
   const errori = [...anna.errori, ...bruno.errori, ...tv.errori].filter((e) => !/favicon|WebSocket/.test(e));
   ok(!errori.length, `errori nella pagina: ${errori.join(' | ')}`);

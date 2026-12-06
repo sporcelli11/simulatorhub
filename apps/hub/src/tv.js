@@ -7,6 +7,7 @@ import { LOGO, ICON } from './icons.js';
 import { esc } from './cards.js';
 import { capotavola, nomeDi, pedina } from './frasi.js';
 import { dato, codice, pedinaHTML, persona, stato, soloVoce } from './dati.js';
+import { PERCHE } from '../../../packages/leghe/src/privata.js';
 
 /** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
 const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
@@ -52,7 +53,7 @@ export function esitoLegaTV(st){
   const nome = e.nome || st.table.lega?.nome || 'la lega';
   const testa = `<span class="tv-esito-nome">${ICON.coppa}<span>${esc(nome)}</span></span>`;
   if (!e.contata){
-    const perche = e.perche === 'pochi' ? 'servono due persone della lega, una contro l’altra' : e.perche === 'finita' ? 'la lega è finita' : '';
+    const perche = PERCHE[e.perche] || '';
     return perche ? `<div class="esito-lega tv-esito-lega non-conta"><p class="tv-esito-testa" aria-hidden="true">${testa}${stato('non-conta')}<span class="tv-esito-perche">${perche}</span></p>${soloVoce(`Non conta per la lega ${nome}: ${perche}.`)}</div>` : '';
   }
   return `<div class="esito-lega tv-esito-lega"><p class="tv-esito-testa">${soloVoce('Lega')}${testa}</p>${righeEsitoLega(st, e, { classe: 'tv-esito-righe', tu: false })}</div>`;
@@ -60,13 +61,15 @@ export function esitoLegaTV(st){
 
 /** Le righe dei punti di lega a fine partita, una forma sola per TV e telefono (valutazione 54): la persona (pedina,
  *  nome, «tu» per chi guarda dal telefono, mai sulla TV che è di tutti) e «+3 punti di lega» con la stella; lo «0» oltre il limite del giorno dice perché,
- *  accanto («0 punti di lega · oltre il limite del giorno»). */
+ *  accanto («0 punti di lega · oltre il limite del giorno»). Nel tabellone di un'eliminazione non ci sono punti: si
+ *  dice chi passa il turno e chi esce, «si rigioca» se è finita pari, «vince il tabellone» dopo la finale. */
 export function righeEsitoLega(st, e, { classe = '', tu = true } = {}){
   const ms = st.table.members || [];
+  const turno = (r) => (e.rigioca ? 'pari: si rigioca' : r.rank === 1 ? (e.campione ? 'vince il tabellone' : 'passa il turno') : 'esce dal tabellone');
   const righe = e.righe.map((r, j) => {
     const i = ms.findIndex((m) => m.id === r.id);
     const p = r.punti || 0;
-    const v = dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
+    const v = e.tabellone ? dato({ valore: turno(r) }) : dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
     return `<li>${persona({ nome: r.nome, colore: (i < 0 ? j : i) + 1, io: tu && !!(r.id && r.id === st.me?.id) })}${v}${r.oltre ? '<small class="tv-esito-perche">· oltre il limite del giorno</small>' : ''}</li>`;
   }).join('');
   return `<ul class="esito-righe${classe ? ` ${classe}` : ''}">${righe}</ul>`;

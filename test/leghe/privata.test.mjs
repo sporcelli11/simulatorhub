@@ -231,7 +231,7 @@ test('vista: chi non è nella lega non vede nomi; nessuna impronta esce mai', ()
   assert.equal(fuori.classifica, undefined);
   assert.equal(fuori.membri, 3);
   assert.ok(!JSON.stringify(fuori).includes('Anna'));
-  assert.deepEqual(anteprima(l, T0), { code: 'AB23CD', nome: 'Giovedì al circolo', giochi: ['briscola', 'scopone', 'scala-40'], durata: 's2', formato: 'vittorie', stato: 'in-corso', aperta: true, fine: mezzanotte(2026, 12, 21), membri: 3, edizione: 1 });
+  assert.deepEqual(anteprima(l, T0), { code: 'AB23CD', nome: 'Giovedì al circolo', giochi: ['briscola', 'scopone', 'scala-40'], durata: 's2', formula: 'punti', formato: 'vittorie', stato: 'in-corso', aperta: true, inizio: T0, fine: mezzanotte(2026, 12, 21), membri: 3, edizione: 1 });
   for (const k of ['a', 'b', 'c']){
     const v = JSON.stringify(vista(l, H(k), T0));
     for (const h of ['a', 'b', 'c', 'z']) assert.ok(!v.includes(H(h)), 'impronta nella vista');
