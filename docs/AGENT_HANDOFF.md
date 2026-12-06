@@ -6,7 +6,13 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 ## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
-Ultimo aggiornamento: **05/12/2026 sera**, **leghe tra amici, testi rivisti, movimento e scene pubblicati** (`b5ba9d2`,
+Ultimo aggiornamento: **06/12/2026 notte**, **prima ondata dal confronto con i concorrenti pubblicata** (diario passo
+16): il tavolo non sparisce dopo un buco di rete, lo schermo come tavolo senza giocatore fantasma, avviso per i browser
+troppo vecchi, fonti delle regole senza siti commerciali, «Rivedi i suggerimenti» che fa quello che dice. Pagine
+private nuove che aspettano una scelta: «Regole: due scelte» (https://claude.ai/artifact/AMrVtysVRqpfZFATH3FjT7) e
+«Mazzo sigillato: una scelta» (https://claude.ai/artifact/MXGsoAsYNXRUzsRE11YeuH; prototipo sul ramo locale
+`prova/sigillo`, da non unire). Rapporto sui concorrenti: `docs/gaming-hub/concorrenza/01-voce-degli-utenti.md`
+(backlog di 34 voci, §6-§7). Prima: **05/12/2026 sera**, **leghe tra amici, testi rivisti, movimento e scene pubblicati** (`b5ba9d2`,
 diario passo 15), dopo una revisione con 33 rilievi confermati e corretti. In corso, su rami locali: **informazioni come
 entità** (richiesta dell'utente: dati in etichette con icona e parola, testo lungo solo per titoli, descrizioni e
 regole; valutazione con le fonti in `docs/gaming-hub/redesign/14-informazioni-come-entita.md` quando arriva; rami
@@ -125,7 +131,16 @@ git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infr
 
 ### 0.6 Problemi noti e aperti
 
-- **Burraco a 360 px, tocco sulla carta accanto** (05/12): `LARGO=360 node tools/e2e/hub-gesti-giochi.mjs burraco` è
+- **Rete, parti provate solo in sviluppo** (06/12): la quinta TV («Ci sono già 4 TV: spegnine una»), il gettone
+  `schermo` che fa prendere alla TV il posto del suo vecchio collegamento e la risposta `{pieno}` di
+  `GET /api/tavoli/CODICE` sono provati sul server di sviluppo e con un Durable Object finto, non su Cloudflare. «Il
+  tavolo non risponde» e «Il tavolo è pieno» solo con prove automatiche. Una mossa toccata senza rete non parte e non
+  resta in coda (scelta da fare: rimandarla dopo può giocare una mossa vecchia). Un collegamento fermo senza eventi è
+  provato solo nelle prove automatiche (battito ogni 20 s, risposta entro 6 s).
+- **Mazzo sigillato** (voce #2 del confronto): decisione dell'utente nella pagina privata «Mazzo sigillato: una
+  scelta». A e B cambiano la regola «le informazioni private non lasciano il tavolo» dopo la fine della partita
+  (`match.js:105`): non si fa niente prima della risposta.
+- **Burraco a 360 px, tocco sulla carta accanto** (05/12; il 06/12 ancora 2 rossi su 6, per esempio voluta Q8#1, alzata Q11#2): `LARGO=360 node tools/e2e/hub-gesti-giochi.mjs burraco` è
   rosso circa 2 volte su 8: nella mano fitta il tocco su una carta alza la carta seguente (per esempio «voluta Q9#2,
   alzata Q10#1»). Uguale sul ramo pubblicato prima dell'unione `b5ba9d2` (2 su 8): non viene da quell'unione. Ipotesi
   non misurata: la striscia visibile di ogni carta è stretta e la correzione del tocco di Chromium sceglie la carta
@@ -507,3 +522,21 @@ fuori dal repository (il repository è pubblico).
   `/health` risponde, `/api/leghe/<codice inesistente>` risponde 404 «Questa lega non c'è» (il Durable Object `Lega`
   è online); creare una lega sul sito non è stato provato (niente dati di prova). Non verificato: telefoni e TV veri;
   DA VERIFICARE SU IPHONE.
+- Passo 16 (06/12/2026): **prima ondata dal confronto con i concorrenti pubblicata** (unione `unione/ondata1` di tre
+  rami, ciascuno con un verificatore indipendente e una seconda passata). `ci/rete` (voce 1): un buco di rete non fa
+  più dire «Tavolo non trovato» né dimenticare il tavolo; il telefono riprova senza fine (attesa massima 8 s, subito al
+  ritorno della rete o della pagina); «Tavolo non trovato» solo dopo un 404 vero della nuova `GET /api/tavoli/CODICE`;
+  barre che dicono il vero («Sei senza rete: riprendo appena torna», «Ci sono già 4 TV: spegnine una», «Il tavolo è
+  pieno: riprovo tra poco», «Il tavolo non risponde: riprovo»); la TV che si ricollega prende il posto del suo vecchio
+  collegamento (gettone `schermo`); schermo acceso in partita (`apps/hub/src/sveglia.js`); una mossa non valida o un
+  errore del computer non fermano più il tavolo (`tick()` ricade sulla prima mossa valida). `ci/specchio` (voce 4):
+  «Usa questo schermo come tavolo» passa alla TV solo quando il tavolo conferma l'uscita, senza giocatore fantasma.
+  `ci/piccole` (voci 32 e 33): avviso per i browser troppo vecchi invece della pagina che non risponde, fonti delle
+  regole senza siti commerciali, «Rivedi i suggerimenti» azzera solo gli aiuti che si leggono davvero e la mano
+  disegnata torna subito. Nuova prova nel browser `tools/e2e/hub-rete.mjs`, ora dentro `npm run e2e:hub`. Prove:
+  `npm test` 751 (750 verdi, 1 da fare); dopo `npx vite build` verdi `hub-tavolo`, `hub-rete`, `hub-trasmissione`,
+  `hub-tocchi`, `hub-gesti`, `hub-giochi`, `hub-partita`, gesti in tutti i giochi, Burraco 412, Scala 40 a 360 e 412,
+  `hub-leghe` a 412 e 360; Burraco a 360 px 4 su 6 (§0.6, difetto che c'era già, stessa carta accanto). Pagine
+  private nuove: «Regole: due scelte» e «Mazzo sigillato: una scelta» (link in §0). Non verificato: Cloudflare per la
+  quinta TV e il gettone, telefoni e TV veri, una galleria vera senza rete; DA VERIFICARE SU IPHONE (riconnessione al
+  ritorno della pagina, wake lock).
