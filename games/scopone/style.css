@@ -29,7 +29,7 @@
 
 /* riepilogo di smazzata: incassato nel panno; la tabella dei punti nei dettagli, aperti a fine smazzata (backlog #7).
    Prende le tre colonne e i posti di lato si tolgono (pedina e nome, nessuna carta in mano), come nel Tressette
-   (.ts-fine): la tabella aperta entra anche a 360 px, e sulla TV le prese accanto */
+   (.ts-fine): la tabella aperta entra anche a 360 px. Sulla TV si tolgono tutti i posti e le coppie (più sotto) */
 .sn.sn-fine .sn-centro { grid-column: 1 / 4; }
 .sn.sn-fine .sn-posto.p-sinistra, .sn.sn-fine .sn-posto.p-destra { display: none; }
 .sn-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); }
@@ -124,6 +124,11 @@
 .tv-tavolo .sn-centro.sn-k11, .tv-tavolo .sn-centro.sn-k12 { --cw: 12vh; --fila: 6; }
 .tv-tavolo .sn-centro.sn-k13, .tv-tavolo .sn-centro.sn-k14 { --cw: 10.5vh; --fila: 7; }
 .tv-tavolo .sn-centro.sn-k15 { --cw: 9vh; --fila: 8; }
+/* a fine smazzata il conto (la tabella e le prese, prese.js) prende il tavolo e si tolgono i posti e le coppie negli
+   angoli: nomi, scope e punti stanno nella tabella, una volta sola, e nessun posto resta da solo (backlog #7). Le regole
+   scelte («Con re bello, napola») restano in basso a sinistra */
+.tv-tavolo .sn.sn-fine .sn-posto, .tv-tavolo .sn.sn-fine .sn-coppia { display: none; }
+.tv-tavolo .sn.sn-fine .sn-centro { grid-area: 1 / 1 / 3 / -1; }
 
 /* sulla TV (radice 30 px a 1920) i testi informativi restano ≥ 28 px: la smazzata e i «+1» della tabella */
 .tv .sn-info, .tv .sn-conti .sn-punto { font-size: max(.8em, .9375rem); }

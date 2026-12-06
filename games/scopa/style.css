@@ -23,7 +23,7 @@
 
 /* riepilogo di smazzata: incassato nel panno; la tabella dei punti nei dettagli, aperti a fine smazzata (backlog #7).
    In tre e in quattro prende le tre colonne e i posti di lato si tolgono (pedina e nome, nessuna carta in mano), come
-   nel Tressette (.ts-fine): la tabella aperta entra anche a 360 px, e sulla TV le prese accanto */
+   nel Tressette (.ts-fine): la tabella aperta entra anche a 360 px. Sulla TV si tolgono tutti i posti (più sotto) */
 .sc.sc-fine.n3 .sc-centro, .sc.sc-fine.n4 .sc-centro { grid-column: 1 / 4; }
 .sc.sc-fine .sc-posto.p-sinistra, .sc.sc-fine .sc-posto.p-destra { display: none; }
 /* in tre la tabella ha tre colonne: sul telefono le carte della primiera stanno una sotto l'altra, coperte dall'alto
@@ -126,6 +126,10 @@
 .tv-tavolo .sc-centro.sc-k11, .tv-tavolo .sc-centro.sc-k12 { --cw: 12vh; --fila: 6; }
 .tv-tavolo .sc-centro.sc-k13, .tv-tavolo .sc-centro.sc-k14 { --cw: 10.5vh; --fila: 7; }
 .tv-tavolo .sc-centro.sc-k15 { --cw: 9vh; --fila: 8; }
+/* a fine smazzata il conto (la tabella e le prese, prese.js) prende tutto il tavolo e i posti si tolgono tutti: nomi,
+   scope, carte prese e punti stanno nella tabella, una volta sola, e nessun posto resta da solo (backlog #7) */
+.tv-tavolo .sc.sc-fine .sc-posto { display: none; }
+.tv-tavolo .sc.sc-fine .sc-centro { grid-area: 1 / 1 / 4 / -1; }
 /* la pagina della TV su uno schermo basso (il telefono girato che si duplica sulla TV, 844×390): carte più piccole e
    uno spazio fra le righe, così conti, tavola e mazzo non si toccano (revisione del 06/12) */
 @media (max-height: 560px) {

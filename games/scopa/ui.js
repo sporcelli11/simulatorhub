@@ -63,8 +63,9 @@ export function primieraCarte(nome, best){
 
 /**
  * Riepilogo dei punti di una smazzata: la tabella «Punti», aperta anche sul telefono (backlog #7: il conto si controlla
- * senza cercarlo; i punti della smazzata stanno nella sua riga, una volta sola). Sulla TV, a fine smazzata, accanto
- * alla tabella le prese di ognuno (prese.js). title: false nella fine, dove la tabella è «Ultima smazzata», chiusa.
+ * senza cercarlo; i punti della smazzata stanno nella sua riga, una volta sola). Sulla TV, a fine smazzata e a fine
+ * partita (l'ultima smazzata, sotto la fascia della fine: tv.js), accanto alla tabella le prese di ognuno (prese.js).
+ * title: false nella fine del telefono, dove la tabella è «Ultima smazzata», chiusa.
  */
 function summaryHTML(st, { title = true } = {}){
   const v = st.view, s = v.summary;
@@ -79,13 +80,14 @@ function summaryHTML(st, { title = true } = {}){
     row('Primiera', (t) => cell(t, `${s.primiera[t] == null ? 'manca un seme' : s.primiera[t]}${primieraCarte(teamName(st, t), s.primieraCards?.[t])}`, s.winners.primiera === t)),
     row('Scope', (t) => `<td class="${s.sweeps[t] ? 'sc-vince' : ''}">${s.sweeps[t]}${s.sweeps[t] ? ` <span class="sc-punto">+${s.sweeps[t]}</span>` : ''}</td>`),
     `<tr class="sc-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
-    // alla fine della partita il totale sta già nelle righe della classifica: qui non si ripete (ogni dato una volta)
-    title && `<tr class="sc-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
+    // alla fine della partita il totale sta già nelle righe della classifica (sulla TV nella fascia della fine, sopra la
+    // tabella): qui non si ripete (ogni dato una volta)
+    v.phase !== 'over' && `<tr class="sc-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
   ].filter(Boolean).join('');
   const rest = s.rest ? `<p class="sc-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sc-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sc-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
-  const prese = title && !st.me && v.phase === 'smazzata' ? preseHTML(st, partiDi(v), { tv: true, coppie: v.seats === 4 }) : '';
+  const prese = title && !st.me && v.phase !== 'play' ? preseHTML(st, partiDi(v), { tv: true, coppie: v.seats === 4 }) : '';
   return `<div class="sc-riepilogo${prese ? ' con-prese' : ''}">${title ? `<h3 class="sc-titolo">Smazzata ${s.deal}</h3>` : ''}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella, { aperta: title })}${prese}</div>`;
 }
 
@@ -236,8 +238,9 @@ export default {
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const posti = (team) => Array.from({ length: n }, (_, i) => i).filter((i) => v.teams[i] === team);
     const title = mine == null ? vinceChi(posti(groups[0].team).map((i) => nameOf(st, i))) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
-    // chi (pedina e nome, le coppie con il loro segno e le pedine sovrapposte) e i punti con l'icona e la parola (14 §1)
+    // chi (pedina e nome, le coppie con il loro segno e le pedine sovrapposte) e i punti con l'icona e la parola (14 §1).
+    // Sulla TV la tabella dell'ultima smazzata e le prese stanno sul tavolo, sotto la fascia della fine (tv.js): qui no
     return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${n === 4 ? squadra(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
-      ${summaryHTML(st, { title: false })}${st.me ? '' : dettagli('Le prese', preseHTML(st, partiDi(v), { tv: true, coppie: n === 4 }))}`;
+      ${st.me ? summaryHTML(st, { title: false }) : ''}`;
   },
 };

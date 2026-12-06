@@ -40,8 +40,9 @@ const PARTI = [[0, 2], [1, 3]];
 
 /**
  * Riepilogo dei punti di una smazzata: la tabella «Punti», aperta anche sul telefono (backlog #7: i punti delle coppie
- * stanno nella sua riga, una volta sola); la primiera con le sue carte. Sulla TV, a fine smazzata, accanto alla tabella
- * le prese delle coppie (prese.js). title: false nella fine, dove la tabella è «Ultima smazzata», chiusa.
+ * stanno nella sua riga, una volta sola); la primiera con le sue carte. Sulla TV, a fine smazzata e a fine partita
+ * (l'ultima smazzata, sotto la fascia della fine: tv.js), accanto alla tabella le prese delle coppie (prese.js).
+ * title: false nella fine del telefono, dove la tabella è «Ultima smazzata», chiusa.
  */
 function summaryHTML(st, { title = true } = {}){
   const v = st.view, s = v.summary, rules = v.rules || {};
@@ -61,13 +62,15 @@ function summaryHTML(st, { title = true } = {}){
     rules.napola ? row('Napola', (t) => cell(`${s.napola[t] ? `fino al ${s.napola[t]}` : '—'}${napola(t)}`, s.napola[t] > 0, s.napola[t])) : '',
     row('Scope', (t) => cell(s.sweeps[t], s.sweeps[t] > 0, s.sweeps[t])),
     `<tr class="sn-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
-    `<tr class="sn-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
+    // alla fine della partita il totale sta già nelle righe della classifica (sulla TV nella fascia della fine, sopra la
+    // tabella): qui non si ripete (ogni dato una volta)
+    v.phase !== 'over' ? `<tr class="sn-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>` : '',
   ].join('');
   const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${squadra(t)}${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
-  const prese = title && !st.me && v.phase === 'smazzata' ? preseHTML(st, PARTI, { tv: true, coppie: true }) : '';
+  const prese = title && !st.me && v.phase !== 'play' ? preseHTML(st, PARTI, { tv: true, coppie: true }) : '';
   return `<div class="sn-riepilogo${prese ? ' con-prese' : ''}">${title ? `<h3 class="sn-titolo">Smazzata ${s.deal}</h3>` : ''}${nap}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella, { aperta: title })}${prese}</div>`;
 }
 
@@ -212,8 +215,10 @@ export default {
     groups.sort((a, b) => (b.team === r.winners[0]) - (a.team === r.winners[0]));
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = mine == null ? vinceChi([groups[0].team, groups[0].team + 2].map((s) => nameOf(st, s))) : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
-    return `<h2 class="fine-titolo">${title}</h2>${r.napoleone ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
+    // sulla TV la tabella dell'ultima smazzata (con il napoleone) e le prese stanno sul tavolo, sotto la fascia della
+    // fine (tv.js): qui non si ripetono
+    return `<h2 class="fine-titolo">${title}</h2>${r.napoleone && st.me ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
       <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, [g.team, g.team + 2])}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${squadra(g.team)}${chiRiga(st, [g.team, g.team + 2])}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
-      ${summaryHTML(st, { title: false })}${st.me ? '' : dettagli('Le prese', preseHTML(st, PARTI, { tv: true, coppie: true }))}`;
+      ${st.me ? summaryHTML(st, { title: false }) : ''}`;
   },
 };

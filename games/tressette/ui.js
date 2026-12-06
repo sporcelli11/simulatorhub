@@ -87,8 +87,9 @@ function accuseFine(st){
 
 /**
  * Riepilogo dei punti di una smazzata: la tabella «Punti», aperta anche sul telefono (backlog #7: i punti di ognuno
- * stanno nella sua riga, una volta sola), e sotto le accuse con il nome. Sulla TV, a fine smazzata, accanto alla
- * tabella le prese di ognuno (prese.js). title: false nella fine, dove la tabella è «Ultima smazzata», chiusa.
+ * stanno nella sua riga, una volta sola), e sotto le accuse con il nome. Sulla TV, a fine smazzata e a fine partita
+ * (l'ultima smazzata, sotto la fascia della fine: tv.js), accanto alla tabella le prese di ognuno (prese.js).
+ * title: false nella fine del telefono, dove la tabella è «Ultima smazzata», chiusa.
  */
 function summaryHTML(st, { title = true } = {}){
   const v = st.view, s = v.summary;
@@ -101,12 +102,14 @@ function summaryHTML(st, { title = true } = {}){
     row('Ultima presa', (t) => (s.last === t ? '+1' : '—')),
     row('Accuse', (t) => (s.accuse[t] ? `+${s.accuse[t]}` : '—')),
     row('Smazzata', (t) => s.points[t], 'ts-somma'),
-    row(`Totale (a ${v.target})`, (t) => v.scores[t], 'ts-partita'),
+    // alla fine della partita il totale sta già nelle righe della classifica (sulla TV nella fascia della fine, sopra la
+    // tabella): qui non si ripete (ogni dato una volta)
+    v.phase !== 'over' ? row(`Totale (a ${v.target})`, (t) => v.scores[t], 'ts-partita') : '',
   ].join('');
   const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
     ${accuseFine(st)}<p class="ts-nota">Carte: l’asso vale 1 punto; tre, due e figure un terzo. I terzi che avanzano non contano.</p>${tie}`;
-  const prese = title && !st.me && v.phase === 'smazzata' ? preseHTML(st, partiDi(v), { tv: true, coppie: v.seats === 4, fanno: 'contano' }) : '';
+  const prese = title && !st.me && v.phase !== 'play' ? preseHTML(st, partiDi(v), { tv: true, coppie: v.seats === 4, fanno: 'contano' }) : '';
   return `<div class="ts-riepilogo${prese ? ' con-prese' : ''}">${title ? `<h3 class="ts-titolo">Smazzata ${s.deal}</h3>` : ''}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella, { aperta: title })}${prese}</div>`;
 }
 
@@ -283,8 +286,9 @@ export default {
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const posti = (team) => v.teams.flatMap((t, seat) => (t === team ? [seat] : []));
     const title = mine == null ? vinceChi(posti(groups[0].team).map((seat) => nameOf(st, seat))) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
-    // chi è una forma sola (14 §2): pedina e nome, la coppia con il suo segno e le pedine sovrapposte
+    // chi è una forma sola (14 §2): pedina e nome, la coppia con il suo segno e le pedine sovrapposte. Sulla TV la
+    // tabella dell'ultima smazzata, le accuse e le prese stanno sul tavolo, sotto la fascia della fine (tv.js): qui no
     return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${n === 4 ? segno(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
-      ${summaryHTML(st, { title: false })}${st.me ? '' : dettagli('Le prese', preseHTML(st, partiDi(v), { tv: true, coppie: n === 4, fanno: 'contano' }))}`;
+      ${st.me ? summaryHTML(st, { title: false }) : ''}`;
   },
 };

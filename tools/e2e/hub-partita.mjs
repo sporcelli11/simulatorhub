@@ -347,8 +347,11 @@ async function provaFine(game){
     if (want('B-7')){
       const tv = await apri(T, { tv: true });
       await tv.waitForSelector('.tv-fine');
-      const f = await tv.evaluate(() => { const el = document.querySelector('.tv-fine'); const r = el.getBoundingClientRect(); return { z: Number(getComputedStyle(el).zIndex), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
+      const f = await tv.evaluate(() => { const el = document.querySelector('.tv-fine'); const r = el.getBoundingClientRect(); return { z: Number(getComputedStyle(el).zIndex), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, fascia: el.classList.contains('fascia') }; });
       check('B-7', `${game} TV: .tv-fine sopra a tutto (z ${f.z}) e nello schermo`, f.z >= 30 && f.in, JSON.stringify(f));
+      // con il conto dell'ultima smazzata sul tavolo (Scopa, Scopone, Tressette) la fine è una fascia in alto: il conto
+      // sotto entra tutto, i posti non ci sono, la fascia sta sopra (backlog #7)
+      if (f.fascia) await contoTV(tv, `${game} TV fine`, 'B-7');
       const m = await tv.evaluate(pageAudit);
       // 14 §1, regola 9: sulla TV i testi che informano sono di almeno 28 px a 1920 («testo TV di …»), non più 24
       const pb = problemi(m, { schermo: 'tv', bersagli: false }).filter((x) => /^testo (TV )?di/.test(x));
@@ -682,28 +685,48 @@ async function provaScopaTV(){
 }
 
 // ---------- B-11: «Le prese», il conto in chiaro a fine smazzata (01-voce-degli-utenti.md §6.1, voce 7) ----------
-// A fine smazzata della Scopa e a fine partita della Briscola: sul telefono (360×640 e 412×915) «Le prese» apre il foglio
-// con le carte di ognuno per seme e il contatore (40 carte, 120 punti), facce di almeno 40 px e niente trabocco; sulla TV
-// il conto sta aperto e entra nello schermo, con i testi di almeno 28 px. Durante la smazzata niente pulsante e niente
-// conto nella vista (le prese degli altri restano private).
+// A fine smazzata (Scopa in due e in quattro con i nomi lunghi, Scopone con re bello e napola, Tressette in due e in
+// quattro), a fine partita della Briscola (in due e in tre) e della Scopa in tre: sul telefono «Le prese» apre il foglio
+// con le carte di ognuno per seme e il contatore (40 carte, 120 punti, gli 11 punti del Tressette), facce di almeno
+// 40 px e niente trabocco; il foglio che si sta leggendo resta al suo punto, con il fuoco, quando qualcuno si scollega.
+// Sulla TV il conto sta aperto e tutto entra nello schermo, che non si scorre: il riepilogo non nasconde niente, i
+// posti si tolgono tutti (nessuno resta da solo), a fine partita la fascia della fine sta sopra il conto; testi di
+// almeno 28 px. Durante la smazzata niente pulsante e niente conto nella vista (le prese degli altri restano private).
+const NOMI_PRESE = ['Nonna Ada', 'Massimiliano', 'Mariangela', 'Bartolomeo'];
+const fineMano = (t) => t.st.view?.phase === 'smazzata';
+const finePartita = (t) => t.st.table.phase === 'fine';
 async function provaPrese(){
   const casi = [
-    { game: 'scopa', n: 2, fine: (t) => t.st.view?.phase === 'smazzata', totale: 40, unita: 'carte prese' },
-    { game: 'briscola', n: 2, fine: (t) => t.st.table.phase === 'fine', totale: 120, unita: 'punti' },
+    { game: 'scopa', n: 2, fine: fineMano, unita: 'carte prese', telefoni: TEL.slice(0, 2), foglio: true },
+    { game: 'briscola', n: 2, fine: finePartita, unita: 'punti', telefoni: TEL.slice(0, 2) },
+    { game: 'scopa', n: 4, nomi: NOMI_PRESE, fine: fineMano, unita: 'carte prese', telefoni: [TEL[0]] },
+    { game: 'scopone', n: 4, options: { reBello: true, napola: true }, nomi: NOMI_PRESE, fine: fineMano, unita: 'carte prese', telefoni: [TEL[0]] },
+    { game: 'tressette', n: 2, fine: fineMano, unita: 'punti', telefoni: [TEL[0]] },
+    { game: 'tressette', n: 4, nomi: NOMI_PRESE, fine: fineMano, unita: 'punti', telefoni: [TEL[0]] },
+    { game: 'briscola', n: 3, nomi: NOMI_PRESE, fine: finePartita, unita: 'punti', telefoni: [] },
+    { game: 'scopa', n: 3, nomi: NOMI_PRESE, fine: finePartita, unita: 'carte prese', telefoni: [] },
   ].filter((c) => !onlyGames || onlyGames.includes(c.game));
   for (const c of casi){
-    const T = await tavolo(c.game, { n: c.n, seed: 13 });
+    const nome = `${c.game} in ${c.n}${c.options?.reBello ? ' con re bello e napola' : ''}${c.fine === finePartita ? ', fine partita' : ''}`;
+    const T = await tavolo(c.game, { n: c.n, options: c.options, seed: 13, nomi: c.nomi });
     try {
       await T.avanza((t) => t.mosse >= 8 && t.st.table.phase === 'partita', { ms: 60000 });
       const nessuno = T.gs.every((g) => g.st.view && g.st.view.conto == null);
-      check('B-11', `${c.game}: durante la smazzata nessuna vista ha il conto delle prese`, nessuno);
-      const meta = await apri(T, { viewport: TEL[0] });
-      check('B-11', `${c.game}: durante la smazzata niente «Le prese»`, !(await meta.$('[data-act="prese"]')));
-      await meta.ctx.close();
+      check('B-11', `${nome}: durante la smazzata nessuna vista ha il conto delle prese`, nessuno);
+      if (c.telefoni.length){
+        const meta = await apri(T, { viewport: TEL[0] });
+        check('B-11', `${nome}: durante la smazzata niente «Le prese»`, !(await meta.$('[data-act="prese"]')));
+        await meta.ctx.close();
+      }
       const arrivato = await T.avanza(c.fine, { ms: 240000 });
-      if (!arrivato || !c.fine(T)){ check('B-11', `${c.game}: si arriva alla fine della smazzata`, false, `${T.st.table.phase} ${T.st.view?.phase}`); continue; }
-      for (const vp of TEL.slice(0, 2)){
-        const label = `${c.game} ${vp.width}×${vp.height}`;
+      if (!arrivato || !c.fine(T)){ check('B-11', `${nome}: si arriva alla fine`, false, `${T.st.table.phase} ${T.st.view?.phase}`); continue; }
+      const conto = T.st.view.conto;
+      const carte = conto ? conto.parti.reduce((k, x) => k + Object.values(x.semi).flat().length, 0) : 0;
+      check('B-11', `${nome}: la vista ha il conto, il totale è la somma delle parti`, !!conto && conto.totale === conto.parti.reduce((k, x) => k + x.n, 0)
+        && conto.totale === { carte: 40, punti: c.game === 'tressette' ? 11 : 120 }[conto.unita], JSON.stringify(conto && { totale: conto.totale, n: conto.parti.map((x) => x.n) }));
+      if (!conto) continue;
+      for (const vp of c.telefoni){
+        const label = `${nome} ${vp.width}×${vp.height}`;
         const p = await apri(T, { viewport: vp });
         const b = await p.$('[data-act="prese"]');
         check('B-11', `${label}: «Le prese» c'è`, !!b);
@@ -722,11 +745,12 @@ async function provaPrese(){
         });
         check('B-11', `${label}: il foglio «Le prese» si apre`, !!f);
         if (f){
-          check('B-11', `${label}: il contatore fa ${c.totale} ${c.unita}`, f.totale === String(c.totale) && f.parola === c.unita, `${f.totale} ${f.parola}`);
-          check('B-11', `${label}: tutte le 40 carte, ognuna una volta, quelle che contano accese`, f.facce === 40 && f.diverse === 40 && f.accese > 0, JSON.stringify(f));
+          check('B-11', `${label}: il contatore fa ${conto.totale} ${c.unita}`, f.totale === String(conto.totale) && f.parola === c.unita, `${f.totale} ${f.parola}`);
+          check('B-11', `${label}: tutte le ${carte} carte, ognuna una volta, quelle che contano accese`, f.facce === carte && f.diverse === carte && f.accese > 0, JSON.stringify(f));
           check('B-11', `${label}: facce di almeno 40 px, niente trabocco`, !f.strette && !f.trabocca, JSON.stringify(f));
-          check('B-11', `${label}: il lettore di schermo sente il totale e le parti`, new RegExp(`^In tutto ${c.totale} `).test(f.voce) && /Anna \d+, Bruno \d+$/.test(f.voce), f.voce);
-          await shot(p, `prese-${c.game}-${vp.width}`);
+          check('B-11', `${label}: il lettore di schermo sente il totale e le parti`, new RegExp(`^In tutto ${conto.totale} `).test(f.voce) && (c.nomi || /Anna \d+, Bruno \d+$/.test(f.voce)), f.voce);
+          if (c.foglio) await foglioFermo(T, p, label);
+          await shot(p, `prese-${c.game}${c.n}-${vp.width}`);
           await p.click('#foglio-prese .foglio-piede button');
           await p.waitForTimeout(500);
           check('B-11', `${label}: «Torna al tavolo» chiude il foglio`, !(await p.$('#foglio-prese[open]')));
@@ -735,24 +759,81 @@ async function provaPrese(){
         await p.ctx.close();
       }
       const tv = await apri(T, { tv: true });
+      if (c.fine === finePartita) await tv.waitForSelector('.tv-fine');
       const t = await tv.evaluate(() => {
         const x = [...document.querySelectorAll('.prese-tv')].find((e) => e.getClientRects().length);
         if (!x) return null;
         return { facce: x.querySelectorAll('.prese-carte [data-faccia]').length, totale: x.querySelector('.prese-somma .conta-n')?.textContent.trim(),
           pulsante: !!document.querySelector('[data-act="prese"]') };
       });
-      check('B-11', `${c.game} TV: il conto delle prese è aperto`, !!t);
+      check('B-11', `${nome} TV: il conto delle prese è aperto`, !!t);
       if (t){
-        check('B-11', `${c.game} TV: il contatore fa ${c.totale}, tutte le 40 carte, nessun pulsante`, t.totale === String(c.totale) && t.facce === 40 && !t.pulsante, JSON.stringify(t));
-        const m = await tv.evaluate(pageAudit);
-        const testi = problemi(m, { schermo: 'tv', bersagli: false, sovrapposizioni: false }).filter((x) => /^testo (TV )?di/.test(x));
-        check('B-11', `${c.game} TV con le prese: testi ≥ 28 px`, !testi.length, testi.slice(0, 4).join(' · '));
-        if (c.game === 'scopa') await misuraTV(tv, 'B-11', `${c.game} TV con le prese`);
-        await shot(tv, `prese-${c.game}-tv`);
+        check('B-11', `${nome} TV: il contatore fa ${conto.totale}, tutte le ${carte} carte, nessun pulsante`, t.totale === String(conto.totale) && t.facce === carte && !t.pulsante, JSON.stringify(t));
+        await contoTV(tv, `${nome} TV`);
+        await shot(tv, `prese-${c.game}${c.n}${c.fine === finePartita ? '-fine' : ''}-tv`);
       }
       await tv.ctx.close();
     } finally { T.chiudi(); }
   }
+}
+
+/** Sulla TV il conto entra tutto nello schermo: dove il conto sta sul tavolo (con-prese) il riepilogo non nasconde niente
+ *  (scrollHeight e scrollWidth entro il riquadro), i posti e i conti ai posti non ci sono (né da una parte sola), la fascia
+ *  della fine, se c'è, sta sopra; nella fine a riquadro (la Briscola) il riquadro non taglia niente; testi ≥ 28 px. */
+async function contoTV(tv, label, crit = 'B-11'){
+  const r = await tv.evaluate(() => {
+    const vis = (el) => el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const rp = document.querySelector('.tv-tavolo .con-prese');
+    const fascia = document.querySelector('.tv-fine.fascia');
+    const riquadro = document.querySelector('.tv-fine:not(.fascia) .fine');
+    const posti = [...document.querySelectorAll('.tv-tavolo .sc-posto, .tv-tavolo .sn-posto, .tv-tavolo .sn-coppia, .tv-tavolo .ts-posto, .tv-tavolo .ts-punteggio')].filter(vis).length;
+    const somma = document.querySelector('.prese-tv .prese-somma')?.getBoundingClientRect();
+    const fb = fascia?.getBoundingClientRect(), rb = rp?.getBoundingClientRect();
+    return {
+      sulTavolo: !!rp, posti,
+      nascosto: rp ? Math.max(rp.scrollHeight - rp.clientHeight, rp.scrollWidth - rp.clientWidth) : null,
+      fascia: fascia ? { dentro: fb.top >= 0 && fb.bottom <= innerHeight, sopra: !rb || rb.top >= fb.bottom - 1 } : null,
+      riquadro: riquadro ? { tagliato: riquadro.scrollHeight - riquadro.clientHeight, somma: !somma || somma.bottom <= riquadro.getBoundingClientRect().bottom + .5 } : null,
+      sommaDentro: !!somma && somma.bottom <= innerHeight + .5 && somma.top >= 0,
+    };
+  });
+  check(crit, `${label}: il contatore è nello schermo`, r.sommaDentro, JSON.stringify(r));
+  if (r.sulTavolo){
+    check(crit, `${label}: il riepilogo non nasconde niente (la TV non si scorre)`, r.nascosto <= 1, `${r.nascosto} px nascosti`);
+    check(crit, `${label}: i posti si tolgono tutti, nessuno resta da solo`, r.posti === 0, `${r.posti} posti in vista`);
+    await misuraTV(tv, crit, label);
+  }
+  if (r.fascia) check(crit, `${label}: la fascia della fine è nello schermo, sopra il conto`, r.fascia.dentro && r.fascia.sopra, JSON.stringify(r.fascia));
+  if (r.riquadro) check(crit, `${label}: il riquadro della fine non taglia niente`, r.riquadro.tagliato <= 1 && r.riquadro.somma, JSON.stringify(r.riquadro));
+  const m = await tv.evaluate(pageAudit);
+  const testi = problemi(m, { schermo: 'tv', bersagli: false, sovrapposizioni: false }).filter((x) => /^testo (TV )?di/.test(x));
+  check(crit, `${label}: testi ≥ 28 px`, !testi.length, testi.slice(0, 4).join(' · '));
+}
+
+/** Il foglio «Le prese» aperto, letto in fondo, con il fuoco su «Torna al tavolo»: Bruno si scollega e si ricollega; il
+ *  foglio resta aperto, allo stesso punto, con il fuoco dov'era, e la pedina di Bruno si spegne e si riaccende. */
+async function foglioFermo(T, p, label){
+  const prima = await p.evaluate(() => {
+    const d = document.querySelector('#foglio-prese[open]');
+    d.scrollTop = d.scrollHeight;
+    d.querySelector('.foglio-piede button').focus();
+    return d.scrollTop;
+  });
+  const stato = () => p.evaluate(() => {
+    const d = document.querySelector('#foglio-prese[open]');
+    return d ? { su: d.scrollTop, fuoco: document.activeElement === d.querySelector('.foglio-piede button'),
+      spenta: [...d.querySelectorAll('.prese-chi .pedina')].some((x) => x.classList.contains('assente')) } : null;
+  });
+  const bruno = T.gs[1];
+  bruno.chiudi();
+  const spenta = await p.waitForFunction(() => [...document.querySelectorAll('#foglio-prese[open] .prese-chi .pedina')].some((x) => x.classList.contains('assente')), null, { timeout: 8000 }).then(() => true, () => false);
+  const dopo = await stato();
+  check('B-11', `${label}: chi si scollega si spegne nel foglio aperto`, spenta, JSON.stringify(dopo));
+  check('B-11', `${label}: il foglio resta al punto in cui lo si leggeva, con il fuoco`, !!dopo && Math.abs(dopo.su - prima) <= 1 && dopo.fuoco, `prima ${prima}, dopo ${JSON.stringify(dopo)}`);
+  await bruno.apri();
+  const accesa = await p.waitForFunction(() => ![...document.querySelectorAll('#foglio-prese[open] .prese-chi .pedina')].some((x) => x.classList.contains('assente')), null, { timeout: 8000 }).then(() => true, () => false);
+  const ancora = await stato();
+  check('B-11', `${label}: chi si ricollega si riaccende, il foglio resta fermo`, accesa && !!ancora && Math.abs(ancora.su - prima) <= 1 && ancora.fuoco, `prima ${prima}, dopo ${JSON.stringify(ancora)}`);
 }
 
 // ---------- B-10: Sette e mezzo, «Chiudi la partita» con la conferma ----------

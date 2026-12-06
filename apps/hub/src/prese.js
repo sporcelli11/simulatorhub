@@ -2,8 +2,9 @@
 // mazzetto e si conta insieme (01-voce-degli-utenti.md §6.1, voce 7; schemi P02, P18, P01). Le regole mandano tutto
 // già fatto (view.conto: le carte di ogni parte per seme, quelle che fanno punto, i numeri e il totale, solo quando la
 // smazzata è finita); qui si disegna e basta. Sul telefono il conto sta in un foglio (pulsante «Le prese», main.js e
-// menu-tavolo.js); sulla TV sta aperto accanto ai punti (prese-tv: senza i conti di ogni parte, che la TV ha già ai
-// posti e nella classifica). Solo HTML.
+// menu-tavolo.js); sulla TV sta aperto accanto ai punti (prese-tv: accanto al nome di ogni parte non c'è il suo conto;
+// il numero di ogni parte sta negli addendi del contatore, e anche nella riga «Carte» della tabella in Scopa e
+// Scopone, nella classifica della fine nella Briscola). Solo HTML.
 import { cardHTML, esc } from './cards.js';
 import { conta, chiRiga, nomeDi, squadra } from './frasi.js';
 import { soloVoce } from './dati.js';

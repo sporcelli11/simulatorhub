@@ -139,5 +139,10 @@
 /* in quattro i posti in alto e in basso prendono tutta la larghezza e restano su una riga (nome, dorsi, accuse, ultima
    presa): andando a capo alzavano la loro fila e la presa non aveva più posto */
 .tv-tavolo .ts.n4 .ts-posto.p-alto, .tv-tavolo .ts.n4 .ts-posto.p-basso { grid-column: 1 / -1; flex-wrap: nowrap; }
+/* a fine smazzata il conto (la tabella, le accuse e le prese, prese.js) prende tutto il tavolo e si tolgono tutti i
+   posti e il segnapunti: nomi, prese e punti stanno nella tabella, una volta sola, e nessun posto resta da solo
+   (backlog #7) */
+.tv-tavolo .ts.ts-fine .ts-posto, .tv-tavolo .ts.ts-fine .ts-punteggio { display: none; }
+.tv-tavolo .ts.ts-fine .ts-centro { grid-area: 1 / 1 / 5 / -1; }
 
 .ts-parte .conta { height: 2rem; }

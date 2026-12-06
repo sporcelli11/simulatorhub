@@ -449,3 +449,32 @@ test('scopone ui: «Le prese» a fine smazzata, la tabella «Punti» aperta con 
   assert.match(ui.table(st(1)), /<details class="dettagli" open><summary>Punti<\/summary>/);
   assert.match(ui.hand(st(1), null), /data-act="prese"/);
 });
+
+// Backlog #7 sulla TV a fine partita: il conto dell'ultima smazzata (la tabella e le prese) sta sul tavolo, sotto la
+// fascia della fine (tv.js); la fascia non ripete la tabella né il napoleone, la tabella non ripete il totale.
+test('scopone: a fine partita la TV ha il conto dell’ultima smazzata sotto la fascia della fine', async () => {
+  const { tvScreen } = await import('../../apps/hub/src/tv.js');
+  for (const [k, options] of [[1, {}], [2, { reBello: true, napola: true }]]){
+    const seed = seedOf(k * 7919 + 5), rng = createRng(seed);
+    const m = createMatch(scopone, { seats: 4, seed, options });
+    playOut(m, (legal) => legal[rng.int(legal.length)]);
+    const members = [0, 1, 2, 3].map((i) => ({ seat: i, name: ['Anna', 'Bruno', 'Carla', 'Dario'][i] }));
+    const st = (seat) => ({ table: { code: 'ABCDE', game: 'scopone', members, phase: 'fine' }, me: seat == null ? null : { seat }, view: m.view(seat), legal: [], status: m.status() });
+    const tv = tvScreen({ code: 'ABCDE' }, st(null), ui).html;
+    assert.ok(tv.includes('<div class="tv-fine fascia">'), 'la fine è una fascia');
+    const fascia = tv.slice(tv.indexOf('<div class="tv-fine fascia">'));
+    assert.match(fascia, /<ol class="fine-punti">/);
+    assert.doesNotMatch(fascia, /<table|prese-tv|Napoleone/);
+    const tavolo = tv.slice(tv.indexOf('<main class="tv-tavolo">'), tv.indexOf('</main>'));
+    assert.match(tavolo, /<table class="sn-conti">/);
+    assert.doesNotMatch(tavolo, /sn-partita/, 'il totale della partita sta nella classifica, una volta');
+    const prese = tavolo.slice(tavolo.indexOf('class="prese prese-tv'));
+    const cards = m.view(null).summary.cards;
+    assert.equal((prese.match(/data-faccia="/g) || []).length, 40, 'tutte le 40 carte');
+    assert.match(prese, new RegExp(`${cards.join(' \\+ ')} =`));
+    assert.match(prese, /<b class="conta-n">40<\/b> <span class="conta-parola">carte prese<\/span>/);
+    const tel = ui.result(st(0));
+    assert.match(tel, /<summary>Ultima smazzata<\/summary>/);
+    assert.ok(!tel.includes('sn-partita') && !tel.includes('prese-tv'));
+  }
+});

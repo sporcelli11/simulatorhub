@@ -216,20 +216,41 @@ export function apriComputer(ctx){
 }
 // ---------- «Le prese» (backlog #7): il conto in chiaro a fine smazzata, html da ui.prese(st) del gioco ----------
 let preseVista = '';
-const preseFoglio = (html) => `${chiudiX}<h2 id="foglio-prese-titolo">Le prese</h2>${html}
-    <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
 export function apriPrese(html){
   if (!html) return;
   const d = finestra('foglio-prese', 'foglio-prese');
-  d.innerHTML = preseFoglio(html); preseVista = html;
+  d.innerHTML = `${chiudiX}<h2 id="foglio-prese-titolo">Le prese</h2><div class="foglio-prese-corpo">${html}</div>
+    <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
+  preseVista = html;
   apri(d);
 }
-/** Il foglio aperto segue il tavolo: si chiude quando il conto non c'è più (le carte della smazzata dopo). */
+/** L'html senza lo stato delle pedine (spenta per chi è scollegato: solo per l'occhio, aria-hidden). */
+function senzaStato(el){
+  const c = el.cloneNode(true);
+  for (const p of c.querySelectorAll('.pedina')) p.classList.remove('assente');
+  return c.innerHTML;
+}
+/**
+ * Il foglio aperto segue il tavolo: si chiude quando il conto non c'è più (le carte della smazzata dopo). Se cambia solo
+ * chi è collegato, si accendono o si spengono le pedine al loro posto; se cambia il conto si rifà il corpo e basta. La
+ * cornice («Chiudi», «Torna al tavolo») resta con il fuoco, e il foglio resta al punto in cui lo si leggeva.
+ */
 export function aggiornaPrese(html){
   const d = document.getElementById('foglio-prese');
   if (!d?.open) return;
   if (!html) return chiudiPiano(d);
-  if (html !== preseVista){ d.innerHTML = preseFoglio(html); preseVista = html; }
+  const corpo = d.querySelector('.foglio-prese-corpo');
+  if (html === preseVista || !corpo) return;
+  preseVista = html;
+  const nuovo = document.createElement('div'); nuovo.innerHTML = html;
+  const vecchie = corpo.querySelectorAll('.pedina'), nuove = nuovo.querySelectorAll('.pedina');
+  if (vecchie.length === nuove.length && senzaStato(corpo) === senzaStato(nuovo)){
+    vecchie.forEach((p, i) => { p.className = nuove[i].className; });
+    return;
+  }
+  const su = d.scrollTop;
+  corpo.replaceChildren(...nuovo.childNodes);
+  d.scrollTop = su;
 }
 
 /** I fogli aperti seguono il tavolo: il conto del foglio Computer, le scelte delle regole del capotavola. */
