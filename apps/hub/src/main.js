@@ -46,8 +46,8 @@ import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
-import { avvisoTurno } from './turno.js';
-import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
+import { avvisoTurno, NASTRO } from './turno.js';
+import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -182,12 +182,14 @@ function step(){
   const f = queue.shift(); if (!f) return;
   shown = f.state;
   spazio = contaPartite(shown);
-  turno.mostra(shown, { telefono: route().page === 'telefono' });   // sul passaggio del turno, non a ogni disegno
   // la scelta sopravvive all'aggiornamento solo se ha ancora senso; i giochi che scelgono più carte decidono da sé (keep)
   const kept = UI[shown.table.game]?.keep;
   if (kept) sel = kept(shown, sel);
   else if (sel && typeof sel === 'string' && !shown.legal?.some((a) => a.card === sel)) sel = null;
   render();
+  // tocca a te (turno.js): lo stesso segnale del nastro «Tocca a te» appena disegnato; vibra sul passaggio del turno,
+  // non a ogni disegno
+  turno.mostra(shown, { telefono: route().page === 'telefono', nastro: !!app.querySelector(NASTRO) });
   aggiornaMenuTavolo(ctxTavolo());
   aggiornaFogli(ctxTavolo());
   if (f.ms > 0 || queue.length) timer = setTimeout(step, f.ms);
@@ -268,7 +270,8 @@ function enter(r){
       mostraErrore(e.msg || 'Ora non si può.');
     },
     // 'assente' arriva solo dopo un 404 vero del tavolo (net.js); gli altri stati senza collegamento hanno una barra
-    onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
+    // (e il titolo torna «Tavolata»: niente «Tocca a te» per un tavolo che non c'è più)
+    onLink: (s) => { link = s; if (s === 'assente'){ dimenticaTavolo(r.code); turno.azzera(); } render(); },
   });
   if (r.page === 'telefono') prepareCast(r.code);
   render();
@@ -351,8 +354,6 @@ function lascia(dove = '#/', { conferma = false } = {}){
   leavingTimer = setTimeout(() => { if (leaving === code) conferma ? restaSeduto(NON_RISPONDE) : esciDavvero(); }, conferma ? 4000 : 1500);
 }
 const NON_RISPONDE = 'Il tavolo non risponde: riprova tra poco.';
-/** «Interrompi» in una partita di lega: la conseguenza, prima di farlo (backlog 31). */
-const INTERROTTA_LEGA = 'Per la lega non conta, e nella lega resta scritto che l’hai interrotta.';
 /** L'uscita non c'è stata: il tavolo ha dato il via prima dell'«esci», oppure non risponde (msg). Il telefono resta al
  *  suo posto e ricorda di nuovo il tavolo; se voleva fare da tavolo, il foglio dice «Prima finisci la partita». */
 function restaSeduto(msg = ''){
@@ -477,8 +478,8 @@ document.addEventListener('click', (e) => {
     case 'foglio-computer': return apriComputer(ctxTavolo());
     case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
     case 'interrompi':
-      // in una partita di lega (il gioco conta) il tavolo lo manda alla lega, che lo scrive nel suo storico (table.js)
-      return chiediConferma({ titolo: 'Interrompi la partita?', testo: ['La partita finisce per tutti e tornate al tavolo.', ...(shown?.table.lega?.conta ? [INTERROTTA_LEGA] : [])],
+      // in una partita di lega (il gioco conta, la lega non è finita) la riga dice che resta scritto (leghe.js)
+      return chiediConferma({ titolo: 'Interrompi la partita?', testo: testoInterrompi(shown),
         si: 'Interrompi', no: 'Continua', onSi: () => conn?.send({ t: 'salotto' }) });
   }
   if (!conn) return;

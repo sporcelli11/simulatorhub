@@ -58,6 +58,13 @@ const spiaAvvisi = (p, { ios = false } = {}) => p.context().addInitScript((ios) 
   const d = Object.getOwnPropertyDescriptor(Document.prototype, 'title');
   Object.defineProperty(Document.prototype, 'title', { configurable: true, get(){ return d.get.call(this); }, set(v){ if (v !== d.get.call(this)) window.__titoli.push(v); d.set.call(this, v); } });
 }, ios);
+/** La scheda in secondo piano (si: true) o di nuovo davanti: document.hidden, visibilityState e visibilitychange
+ *  emulati, perché Chromium senza finestra non nasconde mai una scheda (provato con bringToFront su un'altra). */
+const nascondi = (p, si) => p.evaluate((si) => {
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => si });
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (si ? 'hidden' : 'visible') });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, si);
 /** Il titolo, le vibrazioni del turno (non i 15 ms del tocco su una carta) e quante volte il titolo è diventato «Tocca a te». */
 const avvisi = (p) => p.evaluate(([ms, turno]) => ({ titolo: document.title, vibra: window.__vibra.filter((x) => x === ms).length, entrate: window.__titoli.filter((t) => t === turno).length }), [VIBRAZIONE, TITOLO_TURNO]);
 try {
@@ -177,6 +184,20 @@ try {
     assert.deepEqual(await avvisi(anna), prima, 'nessuna vibrazione in più sui ridisegni');
     assert.equal(prima.vibra, p === anna ? 1 : 0, 'Anna vibra solo se il primo turno è suo');
     assert.equal(await tv.evaluate(() => document.title), TITOLO, 'la TV non ha un turno');
+    // le due schede in secondo piano (si guarda un'altra app): step() e la scena della presa, con i loro setTimeout,
+    // vanno avanti lo stesso e il titolo dice sempre di chi è il turno
+    await nascondi(anna, true); await nascondi(bruno, true);
+    assert.equal(await anna.evaluate(() => document.visibilityState), 'hidden');
+    assert.ok(await giocaCarta(p), 'la prima carta della presa');
+    await altro.waitForFunction((t) => document.title === t, TITOLO_TURNO, { timeout: 4000 });
+    assert.equal((await avvisi(p)).titolo, TITOLO, 'chi ha giocato torna «Tavolata»');
+    assert.ok(await giocaCarta(altro), 'la seconda carta chiude la presa');
+    await anna.waitForTimeout(300);   // la scena della presa dura 1,5 s: il fotogramma con le mosse non c'è ancora
+    for (const q of [anna, bruno]) assert.equal((await avvisi(q)).titolo, TITOLO, 'durante la scena della presa non tocca a nessuno');
+    const prende = await diTurno();   // dopo la scena: il fotogramma con il nastro, arrivato con il setTimeout di step()
+    assert.ok(prende, 'con le schede nascoste chi prende legge «Tocca a te · Tavolata» nel titolo');
+    assert.match(await prende.textContent('.momento'), /Tocca a te/);
+    await nascondi(anna, false); await nascondi(bruno, false);
   }
   assert.equal(await tv.locator('[data-play]').count(), 0, 'la TV non mostra mani');
   assert.equal(await anna.locator('.tel-mano [data-play]').count(), 3);
@@ -300,10 +321,10 @@ try {
     await solo.waitForTimeout(250);
   }
   await solo.waitForSelector('.tel-fine', { timeout: 20000 }); await shot(solo, '13-solo-fine');
-  { // contro il computer (che gioca dopo 1,1 s): una vibrazione a ogni turno, quando il titolo diventa «Tocca a te»
+  { // contro il solo computer (che gioca dopo 1,1 s) non si aspetta nessuno: il titolo dice il turno, il telefono non vibra
     const x = await avvisi(solo);
     console.log(`  da solo: ${x.vibra} vibrazioni, ${x.entrate} volte «Tocca a te»`);
-    assert.ok(x.entrate >= 3 && x.vibra === x.entrate, `da solo: ${x.vibra} vibrazioni per ${x.entrate} turni`);
+    assert.ok(x.entrate >= 3 && x.vibra === 0, `da solo: ${x.vibra} vibrazioni per ${x.entrate} turni`);
   }
 
   step('«Rivedi i suggerimenti» (Come funziona): la mano disegnata torna subito, senza ricaricare la pagina');
@@ -334,6 +355,29 @@ try {
   await shot(vecchio, '14-browser-vecchio');
   await vecchio.goto(`${srv.url}/#/tv/ABCDE`); await vecchio.reload(); await vecchio.waitForSelector('.vecchio');
   assert.match(await vecchio.textContent('.vecchio'), /questa TV/);
+
+  step('sul computer niente «Silenzioso» (non vibra); il tavolo sparito mentre tocca a te: il titolo torna «Tavolata»');
+  {
+    const pc = await page({ viewport: { width: 1366, height: 768 } }, 'pc');
+    await spiaAvvisi(pc);
+    assert.equal(await pc.evaluate(() => typeof navigator.vibrate === 'function' && !matchMedia('(pointer: coarse)').matches), true, 'Chrome sul computer ha navigator.vibrate, ma niente dito');
+    await pc.goto(`${srv.url}/#/gioco/briscola/computer`); await pc.waitForSelector('[data-form="computer"]');
+    if (await pc.locator('[data-form="computer"] input[name="name"]').count()) await pc.fill('[data-form="computer"] input[name="name"]', 'Elena');
+    await pc.click('[data-form="computer"] button[type="submit"]'); await pc.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
+    await pc.click('.tel-menu[data-act="menu-tavolo"]'); await pc.waitForSelector('#menu-tavolo[open]');
+    assert.equal(await pc.locator('#menu-tavolo .voce-turno, #menu-tavolo [data-act="silenzioso"]').count(), 0, 'computer: niente «Quando tocca a te»');
+    await pc.keyboard.press('Escape'); await pc.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await pc.waitForFunction((t) => document.title === t, TITOLO_TURNO, { timeout: 6000 });
+    // il tavolo non c'è più (come dopo 6 ore senza nessuno): net.js riceve 404 «non-trovato», la pagina lo dice
+    const codicePc = codiceDi(pc), r = srv.tables.get(codicePc);
+    assert.ok(r, `il tavolo ${codicePc} è sul server di sviluppo`);
+    clearTimeout(r.timer); srv.tables.delete(codicePc);
+    for (const c of r.conns) c.ws.terminate();
+    await pc.waitForSelector('text=Tavolo non trovato', { timeout: 10000 });
+    assert.equal(await pc.evaluate(() => document.title), TITOLO, 'il titolo non dice più «Tocca a te» per un tavolo che non c\'è');
+    assert.equal((await avvisi(pc)).vibra, 0, 'il computer non ha mai chiesto di vibrare');
+    await shot(pc, '15-pc-tavolo-sparito');
+  }
 
   step('tavolo inesistente');
   await solo.goto(`${srv.url}/#/t/ZZZZZ`); await solo.reload(); await solo.waitForSelector('text=Tavolo non trovato');

@@ -1,7 +1,8 @@
 // Prova nel browser delle leghe tra amici (L1): due telefoni simulati. Anna crea la lega dalla pagina «Leghe», Bruno
 // entra con il codice, Anna apre il tavolo con «Gioca per la lega», giocano una briscola e alla fine compaiono i punti
-// di lega; la classifica della lega cambia. Poi Anna interrompe una partita di lega e lo storico lo scrive (backlog 31);
-// la Lega Tavolata non promette numeri né date. Schermate in tools/e2e/out/leghe-*.png. Uso: npm run build, poi
+// di lega; la classifica della lega cambia. Poi Anna interrompe due volte una partita di lega e lo storico lo scrive in
+// una riga (backlog 31); la Lega Tavolata non promette numeri né date. Schermate in tools/e2e/out/leghe-*.png.
+// Uso: npm run build, poi
 //   node tools/e2e/hub-leghe.mjs            (LARGO=360 per i telefoni stretti)
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -163,16 +164,26 @@ try {
   await anna.locator('#menu-tavolo[open] [data-act="interrompi"]').click();
   await anna.locator('#conferma[open]').waitFor();
   const conferma = (await anna.locator('#conferma').innerText()).replace(/\s+/g, ' ');
-  ok(/Per la lega non conta, e nella lega resta scritto che l’hai interrotta\./.test(conferma), `la conferma dice la conseguenza: ${conferma}`);
+  ok(/La partita finisce per tutti e non conta per la lega: nel suo storico resta scritto che l’hai interrotta\./.test(conferma) && !/tornate al tavolo/.test(conferma), `la conferma dice la conseguenza in una riga: ${conferma}`);
   await foto(anna, '8b-interrompi');
   await anna.locator('#conferma [data-act="conferma-si"]').click();
+  await anna.locator('.salotto').waitFor();
+  await bruno.locator('.salotto').waitFor();
+  // di nuovo «Via!» e «Interrompi», subito: nello storico resta una riga sola, con quante volte (non 2 righe uguali)
+  await anna.getByRole('button', { name: 'Via!' }).click();
+  await anna.locator('.tel-mano [data-play]').first().waitFor();
+  await anna.locator('.tel-menu[data-act="menu-tavolo"]').click();
+  await anna.locator('#menu-tavolo[open] [data-act="interrompi"]').click();
+  await anna.locator('#conferma[open] [data-act="conferma-si"]').click();
   await anna.locator('.salotto').waitFor();
   await bruno.locator('.salotto').waitFor();
   await bruno.goto(`${srv.url}/hub/#/lega/${code}`);
   await bruno.locator('.lega-storico').waitFor();
   await bruno.locator('.lega-storico summary').click();
   const storia = await bruno.locator('.lega-storico li').first().innerText();
-  ok(/Anna ha interrotto una partita: Briscola · Anna, Bruno/.test(storia.replace(/\s+/g, ' ')), `lo storico scrive chi ha interrotto: ${storia}`);
+  ok(/Anna ha interrotto 2 partite: Briscola · Anna, Bruno/.test(storia.replace(/\s+/g, ' ')), `lo storico scrive chi ha interrotto, una riga per due volte: ${storia}`);
+  const interrotte = await bruno.locator('.lega-storico li', { hasText: 'ha interrotto' }).count();
+  ok(interrotte === 1, `una riga sola per le interruzioni (${interrotte})`);
   ok(await bruno.locator('.lega-storico li[data-categoria="partite"]').first().count() === 1, 'la riga ha la categoria delle partite');
   const partite = await bruno.locator('.partite-lega li').count();
   ok(partite === 1, `la partita interrotta non è tra le ultime partite (${partite})`);

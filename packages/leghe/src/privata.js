@@ -283,13 +283,22 @@ export function registra(lega, rapporto, now = Date.now()){
  * storico scrive chi l'ha interrotta (cosa 'interrompe') e, nel dettaglio, «<id del gioco> · i nomi della lega seduti
  * al tavolo», come per una partita annullata. Chi non è nella lega (un ospite diventato capotavola) non lascia il suo
  * nome: chi = null. Il codice del rapporto va tra i visti, così un rapporto consegnato due volte si scrive una volta.
+ * La stessa persona che interrompe di nuovo la stessa partita (stesso gioco, stesse persone della lega) nello stesso
+ * giorno di Roma non aggiunge righe: la sua riga sale in cima con l'ora nuova e volte + 1. Così una fila di «Via!» e
+ * «Interrompi» non spinge fuori dallo storico (ne tiene LEGA_LIMITI.storico) le righe di prima, come «ha annullato».
  */
 function interrotta(lega, { id, gioco, posti, interrotta: da }, now){
   lega.visti.push(id);
   if (lega.visti.length > LEGA_LIMITI.visti) lega.visti.splice(0, lega.visti.length - LEGA_LIMITI.visti);
   const seduti = posti.map((p) => (p?.bot ? null : attivi(lega).find((x) => x.keyHash === p?.keyHash) || null)).filter(Boolean);
-  const chi = typeof da?.keyHash === 'string' ? socio(lega, da.keyHash) : null;
-  nota(lega, chi?.id ?? null, 'interrompe', [gioco, ...(seduti.length ? [seduti.map((m) => m.nome).join(', ')] : [])].join(' · '), now);
+  const chi = (typeof da?.keyHash === 'string' ? socio(lega, da.keyHash) : null)?.id ?? null;
+  const dettaglio = [gioco, ...(seduti.length ? [seduti.map((m) => m.nome).join(', ')] : [])].join(' · ');
+  const giorno = giornoDi(now);
+  const i = lega.storico.findIndex((s) => s.cosa === 'interrompe' && s.chi === chi && s.dettaglio === dettaglio && giornoDi(s.at) === giorno);
+  if (i >= 0){
+    const [s] = lega.storico.splice(i, 1);
+    lega.storico.push({ ...s, at: now, volte: (s.volte || 1) + 1 });
+  } else nota(lega, chi, 'interrompe', dettaglio, now);
   return { contata: false, perche: 'interrotta', righe: [] };
 }
 
@@ -323,13 +332,16 @@ export function vista(lega, keyHash, now = Date.now()){
     partite: lega.partite.slice(-30).reverse().map((p) => ({ id: p.id, gioco: p.gioco, at: p.at, annullata: p.annullata, corrente: p.edizione === lega.edizione,
       altri: p.altri, righe: p.righe.map((r) => ({ nome: nomeDi(lega, r.m), rank: r.rank, punti: r.punti, esito: r.esito, io: r.m === io.id, ...(r.oltre ? { oltre: true } : {}) })) })),
     albo: lega.albo.slice().reverse(),
-    storico: lega.storico.slice(-20).reverse().map((s) => ({ at: s.at, chi: s.chi == null ? null : nomeDi(lega, s.chi), cosa: s.cosa, dettaglio: s.dettaglio })),
+    storico: lega.storico.slice(-20).reverse().map((s) => ({ at: s.at, chi: s.chi == null ? null : nomeDi(lega, s.chi), cosa: s.cosa, dettaglio: s.dettaglio, ...(s.volte > 1 ? { volte: s.volte } : {}) })),
     ...(amm ? { tolti: lega.membri.filter((m) => m.tolto).map((m) => ({ id: m.id, nome: m.nome })) } : {}),
   };
 }
 
 /** Riassunto per il tavolo: che lega è e quali giochi contano (per la scritta nel salotto e alla fine). */
-export const perTavolo = (lega) => ({ code: lega.code, nome: lega.nome, giochi: lega.giochi.slice(), stato: lega.stato });
+/** Ciò che il tavolo sa della lega. fine: quando la lega finisce (null per «Sempre aperta», che riparte ogni mese e non
+ *  finisce): dopo, registra() non scrive più niente, e la conferma di «Interrompi» non lo promette (testoInterrompi in
+ *  apps/hub/src/leghe.js). */
+export const perTavolo = (lega) => ({ code: lega.code, nome: lega.nome, giochi: lega.giochi.slice(), stato: lega.stato, fine: lega.durata === 'sempre' ? null : lega.fine });
 
 /** Il membro attivo con questa impronta, oppure null. */
 export const socio = (lega, keyHash) => attivi(lega).find((m) => m.keyHash === keyHash) || null;

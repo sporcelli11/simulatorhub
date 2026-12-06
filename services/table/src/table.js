@@ -158,8 +158,9 @@ function rapportoLega(t, result){
   (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-${t.played}`, gioco: t.game, n: t.seats.length, posti: postiLega(t), result, played: t.played, tentativi: 0 });
 }
 /** «Interrompi» a metà di una partita di lega (il tavolo gioca per la lega e il gioco conta): un rapporto senza
- *  risultato, con l'impronta di chi l'ha interrotta (la lega ci trova il nome, se è dei suoi). La partita non conta; la lega lo scrive nello storico (registra() in packages/leghe/src/privata.js). Il codice ha l'ora: dopo
- *  un'interruzione table.played non cresce, e la partita dopo può essere interrotta di nuovo. */
+ *  risultato, con l'impronta di chi l'ha interrotta (la lega ci trova il nome, se è dei suoi). La partita non conta; se
+ *  la lega è ancora in corso lo scrive nello storico (registra() in packages/leghe/src/privata.js). Il codice ha l'ora:
+ *  dopo un'interruzione table.played non cresce, e la partita dopo può essere interrotta di nuovo. */
 function rapportoInterrotta(t, chi, now){
   if (!t.lega || !t.lega.giochi.includes(t.game) || !t.match) return;
   (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-i${now.toString(36)}`, gioco: t.game, n: t.seats.length, posti: postiLega(t),
@@ -282,7 +283,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       try { info = await leghe.info(msg.code, me.keyHash); } catch { return fail('lega', 'La lega non risponde: riprova tra poco.'); }
       if (!info) return fail('lega', 'Non sei in questa lega, oppure il codice è sbagliato.');
       if (info.stato !== 'in-corso') return fail('lega', 'Questa lega è finita.');
-      table.lega = { code: info.code, nome: info.nome, giochi: info.giochi };
+      table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null };
       return done();
     }
     case 'salotto': {
@@ -330,7 +331,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}
     t: 'stato',
     table: {
       code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs,
-      lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi } : null,
+      lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },

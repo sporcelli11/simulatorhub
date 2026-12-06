@@ -6,7 +6,7 @@ import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import worker, { Lega } from '../../services/signal/src/worker.js';
 import { createTable, handle, stateFor, consegnaLeghe, hashKey, presence, TABLE_LIMITS } from '../../services/table/src/table.js';
-import { creaLega, entra, vista as vistaLega } from '../../packages/leghe/src/privata.js';
+import { creaLega, entra, vista as vistaLega, registra as registraDopo } from '../../packages/leghe/src/privata.js';
 import { rigaStoricoHTML } from '../../apps/hub/src/leghe.js';
 import { info, risultato } from '../../services/lega/src/lega.js';
 import { GAMES } from '../../games/index.js';
@@ -43,7 +43,8 @@ test('Durable Object Lega: crea, entra, vista privata, azioni di chi organizza, 
   }
   assert.equal((await post(obj, '/azione', { key: 'corta', azione: 'vedi' })).status, 400);
   const inf = await post(obj, '/interno/info', { keyHash: await hashKey(KB) });
-  assert.deepEqual(await inf.json(), { code: 'AB23CD', nome: 'Giovedì', giochi: ['briscola'], stato: 'in-corso' });
+  // fine: quando la lega finisce, per la conferma di «Interrompi» al tavolo (backlog 31)
+  assert.deepEqual(await inf.json(), { code: 'AB23CD', nome: 'Giovedì', giochi: ['briscola'], stato: 'in-corso', fine: ctx.store.get('lega').fine });
   assert.equal((await post(obj, '/interno/info', { keyHash: await hashKey(KC) })).status, 404, 'chi non è nella lega non può collegare un tavolo');
   assert.equal((await post(obj, '/azione', { key: KB, azione: 'elimina' })).status, 403);
   assert.equal((await post(obj, '/azione', { key: KA, azione: 'elimina' })).status, 200);
@@ -101,7 +102,7 @@ test('tavolo: il capotavola collega la sua lega; a fine partita il rapporto va a
   assert.equal((await handle(t, a, { t: 'lega', code: 'ZZ23CD' }, { games: GAMES, leghe })).error, 'lega');
   assert.equal((await handle(t, a, { t: 'lega', code: 'AB23CD' }, { games: GAMES, leghe })).ok, true);
   await handle(t, a, { t: 'gioco', game: 'briscola' }, { games: GAMES });
-  assert.deepEqual(stateFor(t, tv, { games: GAMES }).table.lega, { code: 'AB23CD', nome: 'Giovedì', conta: true, giochi: ['briscola'] });
+  assert.deepEqual(stateFor(t, tv, { games: GAMES }).table.lega, { code: 'AB23CD', nome: 'Giovedì', conta: true, giochi: ['briscola'], fine: lega.fine });
   await handle(t, a, { t: 'via' }, { games: GAMES });
   assert.equal((await handle(t, a, { t: 'lega', code: null }, { games: GAMES, leghe })).error, 'iniziata');
   for (let guard = 0; t.phase === 'partita'; guard++){
@@ -167,11 +168,34 @@ test('«Interrompi» in una partita di lega: non conta, e lo storico della lega 
   // consegnato due volte (la risposta della lega persa per strada): una riga sola
   assert.equal((await leghe.registra('AB23CD', r)).perche, 'doppia');
   assert.equal(lega.storico.filter((x) => x.cosa === 'interrompe').length, 1);
-  // la partita dopo, interrotta di nuovo: un'altra riga (il codice del rapporto ha l'ora, played non cresce)
+  // la partita dopo, interrotta di nuovo lo stesso giorno: il rapporto è nuovo (il codice ha l'ora, played non cresce),
+  // la riga è la stessa e dice quante volte
   await handle(t, a, { t: 'via' }, { games: GAMES });
   await handle(t, a, { t: 'salotto' }, { games: GAMES, now: Date.now() + 1000 });
+  assert.notEqual(t.uscita[0].id, r.id);
   await consegnaLeghe(t, leghe);
-  assert.equal(lega.storico.filter((x) => x.cosa === 'interrompe').length, 2);
+  assert.equal(lega.storico.filter((x) => x.cosa === 'interrompe').length, 1);
+  assert.deepEqual((await righeStorico(lega))[0], 'Anna ha interrotto 2 partite: Briscola · Anna, Bruno');
+});
+
+test('il tavolo sa quando finisce la lega (table.lega.fine), per la conferma di «Interrompi»; «Sempre aperta» non finisce', async () => {
+  const { lega, t, b } = await tavoloDiLega();
+  assert.equal(stateFor(t, b, { games: GAMES }).table.lega.fine, lega.fine);
+  const sempre = creaLega({ code: 'SEMPRE', nome: 'Sempre', giochi: ['briscola'], durata: 'sempre', adminHash: await hashKey(KA), adminNome: 'Anna' });
+  const t2 = createTable('FGHJK'), a2 = { role: 'p' };
+  await handle(t2, a2, { t: 'ciao', name: 'Anna', key: KA }, { games: GAMES });
+  assert.equal((await handle(t2, a2, { t: 'lega', code: 'SEMPRE' }, { games: GAMES, leghe: legheInMemoria(sempre) })).ok, true);
+  assert.equal(stateFor(t2, a2, { games: GAMES }).table.lega.fine, null, 'riparte ogni mese: dopo la fine del mese conta ancora');
+  // un tavolo entrato nella lega prima di questo campo: niente fine, come prima
+  delete t2.lega.fine;
+  assert.equal(stateFor(t2, a2, { games: GAMES }).table.lega.fine, null);
+});
+
+test('«Interrompi» a lega finita: la lega non scrive niente (la conferma non lo promette: testoInterrompi)', async () => {
+  const { lega, t, a } = await tavoloDiLega();
+  await handle(t, a, { t: 'salotto' }, { games: GAMES });
+  assert.equal(registraDopo(lega, t.uscita[0], lega.fine + 1).perche, 'finita');
+  assert.equal(lega.storico.filter((x) => x.cosa === 'interrompe').length, 0);
 });
 
 test('«Interrompi» lascia traccia solo nelle partite di lega; a fine partita o fuori dalla lega niente rapporto', async () => {
