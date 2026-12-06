@@ -18,6 +18,8 @@
 .lega-voce-testo { display: grid; flex: 1 1 auto; min-width: 0; gap: .125rem; }
 .lega-voce-testo b { font: 400 var(--fs-4)/1.1 var(--font-titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lega-voce-testo .dati-riga { gap: .125rem .875rem; }
+/* «fino a domani, 23:00», «inizia sab 12 dic, 21:15»: nell'elenco a 360 px il dato più lungo va a capo invece di uscire */
+.lega-voce-testo .dato { white-space: normal; }
 .lega-voce .lega-voce-codice { flex: none; font: 400 var(--fs-3)/1 var(--font-titoli); letter-spacing: .08em; color: var(--attenzione-testo); }
 .codice-lega { margin-top: 0; }
 .codice-lega .casella { width: 2.25rem; }

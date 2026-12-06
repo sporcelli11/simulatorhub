@@ -310,9 +310,10 @@ try {
     await anna.getByRole('button', { name: 'Gioca per la lega' }).click();
     await anna.waitForURL(/#\/t\/[A-Z]{5}$/);
     const t = anna.url().split('/').pop();
+    // prima Anna capotavola con la lega, poi Bruno: se Bruno arrivasse per primo sarebbe lui il capotavola
+    await anna.locator('.riga-lega').waitFor();
     await bruno.goto(`${srv.url}/hub/#/t/${t}`);
     await anna.locator('.pedina').nth(1).waitFor();
-    await anna.locator('.riga-lega').waitFor();
     try { await anna.locator('.riga-lega:not(.non-conta)').waitFor({ timeout: 10000 }); }
     catch { await foto(anna, `${nome}-salotto-non-conta`); throw new Error(`${nome}: al tavolo la partita non conta (${(await anna.locator('.riga-lega').innerText()).replace(/\s+/g, ' ')})`); }
     await foto(anna, `${nome}-salotto`);
@@ -391,5 +392,5 @@ try {
   const errori = [...anna.errori, ...bruno.errori, ...tv.errori].filter((e) => !/favicon|WebSocket/.test(e));
   ok(!errori.length, `errori nella pagina: ${errori.join(' | ')}`);
   console.log(`OK: leghe nel browser (${LARGO} px), lega ${code}, tavolo ${tavolo}`);
-} catch (e){ fallito(e.message); }
+} catch (e){ fallito(e.message); console.error(e.stack?.split("\n").find((x) => x.includes("hub-leghe.mjs")) || ""); }
 finally { await browser.close(); await srv.close(); }

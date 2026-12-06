@@ -313,3 +313,26 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   `ci/tavolo-t0` fermi.
 - Prossimo passo: batteria su `unione/ondata5` e pubblicazione; poi la «presa in tre tempi» e il numero di giocatori
   chiaro, `ci/piattaforma`, `ci/leghe2`, `ci/sigillo`, T0.
+
+### 2026-12-06 sera · agente leghe2 · ci/leghe2 (non pubblicato, niente push)
+- Fatto:
+  - riletto e provato `1e76070` (lavoro a metà): era quasi completo e con le prove verdi. Durata come in un calendario
+    (giorno e ora di inizio e di fine, istanti nel server, ora di chi guarda nelle pagine), giochi di Natale solo in
+    leghe di 12 ore al massimo, formati scontri diretti / eliminazione / arena a tempo, divisioni con i metalli,
+    interruttore `CREA_SOLO_CON_ACCOUNT` spento;
+  - corretti: testi dei formati con due «:» di fila; una lega che comincia fra molti giorni veniva cancellata prima di
+    cominciare (`scadenzaDati`); nell'elenco «Le tue leghe» a 360 px «fino a domani, 20:56» faceva uscire la pagina di
+    lato (398 px su 360 nella prova: ora il dato va a capo); in `hub-leghe.mjs` Bruno poteva arrivare al tavolo prima
+    di Anna e diventare capotavola (rosso intermittente, ora si aspetta la riga della lega);
+  - aggiornato `docs/gaming-hub/leghe/01-progetto.md` (§4.1, §4.3, §4.5 nuovo, §5, §7, §9, §10);
+  - unito `claude/vibrant-cerf-nvguw5` (791ae96): un conflitto in `table.js`, tenute le due parti (`hashLega`, ritmo,
+    sostituto; inizio, formula, esito del tabellone).
+- Prove (dopo l'unione, build rifatta): `npm test` 968 (967 verdi, 1 da fare); `hub-leghe` verde 2 volte su 2 a 412
+  px e 4 su 4 a 360 px dopo le correzioni (prima: 2 rossi su 10 a 360 px, le due cause sopra); `hub-tavolo` verde.
+  `tools/e2e/out` ripristinato.
+- Non fatto / dubbi:
+  - nomi dei metalli (Legno, Ferro, Bronzo, Argento, Oro, Platino, Diamante) non riconfrontati con la pagina privata, che
+    da questa sessione non si legge: «Legno» non è un metallo, da confermare con l'utente;
+  - le leghe non usano ancora `sostituito` dei posti (arriva nel rapporto, la lega non lo scrive);
+  - telefoni veri, TV col telecomando (campi data e ora), iPhone: DA VERIFICARE SU IPHONE.
+- Prossimo passo: verificatore indipendente su `ci/leghe2`, poi unione con le altre voci della quinta ondata.
