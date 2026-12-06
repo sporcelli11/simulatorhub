@@ -68,15 +68,17 @@ function duelCoppie(id, strong, weak){
   return score / GAMES_N;
 }
 
-// Briscola a 4 (backlog 8): «bravo» ricorda tutte le carte uscite e a mazzo finito fa i conti con le carte del compagno,
-// «normale» conta le briscole e segue le convenzioni. Prima (8b982c5) «bravo» contro «normale» faceva 49,4% su 2000.
+// Briscola a 4 (backlog 8): tutti e due seguono le convenzioni della coppia; per sapere se la presa del compagno è sicura
+// il «normale» ricorda le briscole e i carichi usciti, il «bravo» tutte le carte; a mazzo finito il «bravo» prova i modi
+// in cui sono divise le carte che non vede. Prima (8b982c5) «bravo» contro «normale» faceva 49,4% su 2000.
 test(`livelli · briscola a coppie: in ${GAMES_N} partite «bravo» batte «normale» almeno nel 52% e «normale» batte «facile» almeno nel 60%`, () => {
   const bn = duelCoppie('briscola', 'bravo', 'normale'), nf = duelCoppie('briscola', 'normale', 'facile');
   assert.ok(bn >= 0.52, `«bravo» contro «normale»: ${(100 * bn).toFixed(1)}%`);
   assert.ok(nf >= 0.6, `«normale» contro «facile»: ${(100 * nf).toFixed(1)}%`);
 });
 
-// In due «bravo» a mazzo finito conosce le carte dell'avversario (tutte le altre sono uscite). Prima: 50,0% su 2000.
+// In due il «bravo» gioca come il «normale» finché c'è il mazzo; a mazzo finito conosce le carte dell'avversario (tutte
+// le altre sono uscite). Prima: 50,0% su 2000.
 test(`livelli · briscola a due: in ${GAMES_N} partite «bravo» batte «normale» almeno nel 52%`, () => {
   const wins = duel('briscola', {}, 'bravo', 'normale');
   assert.ok(wins / GAMES_N >= 0.52, `«bravo» vince ${wins} su ${GAMES_N} (${(100 * wins / GAMES_N).toFixed(1)}%)`);

@@ -1,10 +1,14 @@
 // Briscola · avversario del computer. Vede soltanto la propria vista (view), mai lo stato completo: non può barare.
-// «facile» sceglie spesso a caso; le altre volte usa le regole pratiche di base (regolePratiche): non sprecare carichi
-// e briscole, prendere quando sul tavolo c'è abbastanza, caricare il compagno che prende quando gioca per ultimo.
-// «normale» e «bravo» partono dalle stesse regole e ricordano le carte delle prese chiuse (view.played): «normale»
-// solo le briscole, «bravo» tutte. In quattro seguono le convenzioni della coppia (coppia). «bravo», a mazzo finito,
-// sa quali carte restano in mano agli altri: prova ogni modo in cui possono essere divise e gioca la carta che in media
-// porta più punti alla sua squadra (finale).
+// «facile» quasi una volta su due (45%) gioca una carta a caso; le altre usa le regole pratiche (regolePratiche): non
+// sprecare carichi e briscole, prendere quando sul tavolo c'è abbastanza, caricare il compagno che prende quando gioca
+// per ultimo. «normale» e «bravo» usano le stesse regole pratiche (finché c'è il mazzo il «bravo» prende con la briscola
+// già da 7 punti sul tavolo, gli altri da 10) e in quattro, con almeno una carta sul tavolo, le convenzioni della coppia
+// (coppia). Le carte delle prese chiuse (view.played) servono in due punti. In coppia, per sapere se qualcuno può ancora
+// battere la carta del compagno: il «normale» ricorda le briscole e i carichi (assi e tre), il «bravo» tutte. In finale,
+// solo per il «bravo» a mazzo finito in due o in quattro: prova i modi in cui le carte che non vede possono essere divise
+// e cambia la carta scelta con le regole di sopra solo se con un'altra la sua squadra fa in media più di un punto in più.
+// Quando i modi sono più di MAX_DEALS, quando le posizioni da guardare sono più di SEARCH_BUDGET e in tre, resta la carta
+// scelta con le regole.
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 import { cardPoints, trickWinner } from './rules.js';
 
@@ -61,16 +65,18 @@ function regolePratiche(view, cards, level){
   return cheapest(losers.length ? losers : cards, bs);
 }
 
-/** Le carte che non possono essere in mano agli altri: le mie, quelle sul tavolo, quelle del compagno se le vedo, la
- *  briscola scoperta finché c'è il mazzo, e quelle delle prese chiuse che ricordo («normale» solo le briscole). */
+/** Le carte che per quanto ricordo possono essere in mano agli altri o nel mazzo: tutte tranne le mie, quelle sul
+ *  tavolo, quelle del compagno se le vedo, la briscola scoperta finché c'è il mazzo e quelle delle prese chiuse che
+ *  ricordo («normale» le briscole e i carichi, «bravo» tutte). */
 function unseenCards(view, cards, level, bs){
-  const remembered = (view.played || []).filter((c) => level === 'bravo' || suitOf(c) === bs);
+  const remembered = (view.played || []).filter((c) => level === 'bravo' || suitOf(c) === bs || cardPoints(c) >= 10);
   const out = new Set([...(view.hand || cards), ...view.trick.map((t) => t.card), ...(view.partnerHand || []), ...remembered]);
   if (view.stockCount > 0) out.add(view.briscola);
   return deck40().filter((c) => !out.has(c));
 }
 
-/** In quattro: le convenzioni della coppia sopra le regole pratiche. Negli altri casi le regole pratiche. */
+/** In quattro, con almeno una carta sul tavolo: le convenzioni della coppia sopra le regole pratiche. Di mano, e in due
+ *  o in tre, le regole pratiche. */
 function coppia(view, cards, level){
   const base = regolePratiche(view, cards, level);
   const trick = view.trick;
@@ -130,8 +136,10 @@ function splits(cards, counts){
     .flatMap((first) => splits(cards.filter((c) => !first.includes(c)), counts.slice(1)).map((rest) => [first, ...rest]));
 }
 
-/** Quante posizioni search può guardare per una mossa; oltre, finale restituisce null e vale la carta delle convenzioni. */
-const SEARCH_BUDGET = 100000;
+/** Quante posizioni search può guardare per una mossa; oltre, finale restituisce null e vale la carta delle convenzioni.
+ *  Il computer gioca sul server, nella sveglia del tavolo (services/table), che ha un tetto di tempo di calcolo: il
+ *  limite è un numero di posizioni e non un tempo, perché lì Date.now() non avanza durante il calcolo. */
+const SEARCH_BUDGET = 10000;
 /** Quanti modi di dividere le carte che non vedo si provano al massimo. */
 const MAX_DEALS = 250;
 /** Seme, forza di presa e punti di ogni carta, per i conti di search. */

@@ -262,3 +262,19 @@ test('briscola a 4: non taglia mai la presa sicura del compagno e da ultimo cari
     hand: ['C2', 'D3', 'B5'], others: { 0: ['x', 'x'], 1: ['x', 'x'], 2: ['x', 'x'] }, played: [] });
   for (const level of ['facile', 'normale', 'bravo']) assert.equal(chooseMove(v, v.hand.map((card) => ({ type: 'gioca', card })), { level, rnd: () => 0.99 }).card, 'D3', level);
 });
+
+test('briscola a 4: il «normale» ricorda anche i carichi usciti: carica se l’asso e il tre del seme del compagno sono già usciti', () => {
+  // briscola bastoni, tutte uscite; il compagno gioca per ultimo e ha il re di denari; asso e tre di denari sono nelle prese
+  const v = vista({ seat: 1, briscola: 'B7', trick: [{ seat: 0, card: 'D2' }], hand: ['S1', 'C4'], partnerHand: ['D10', 'C2'],
+    others: { 0: ['C6'], 2: ['C7', 'S6'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'S1', level);   // prima il «normale»: C4
+});
+
+test('briscola a 4: oltre SEARCH_BUDGET posizioni il «bravo» non cerca e gioca la carta delle regole', () => {
+  // prima presa a mazzo finito, di mano, con le carte del compagno: la ricerca guarderebbe 35.334 posizioni e con un tetto
+  // di 100.000 sceglierebbe D2. Il tetto tiene corta la sveglia del tavolo sul server: chi lo alza rifà le misure di tempo.
+  const v = vista({ seat: 3, briscola: 'D1', hand: ['D6', 'D2', 'C4'], partnerHand: ['D10', 'D3', 'S3'],
+    others: { 0: ['C3', 'C1', 'B4'], 2: ['C10', 'D9', 'D1'] } });
+  assert.equal(gioca(v, 'normale'), 'C4');
+  assert.equal(gioca(v, 'bravo'), 'C4');
+});
