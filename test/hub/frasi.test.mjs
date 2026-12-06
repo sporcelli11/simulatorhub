@@ -2,7 +2,7 @@
 // secondo la memoria del dispositivo, le carte ferme e la riserva quando il tavolo non dice perché.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { tocca, aNome, unTocco, conferma, mosseDi, perche, FERMA, daLeCarte, coppia, momento, azioni, toccoCarta, cartaMano, turnoCarta, tuoTurno, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
+import { tocca, aNome, unTocco, conferma, mosseDi, perche, FERMA, daLeCarte, coppia, momento, azioni, toccoCarta, cartaMano, turnoCarta, tuoTurno, conta, pedina, dettagli, conti, testoVisibile, prende, unAttimo, GUARDI, targhetta, valoreFine, parolaDi, squadra, chiFa } from '../../apps/hub/src/frasi.js';
 
 const members = [{ name: 'Anna', seat: 0, capo: true }, { name: 'Bruno', seat: 1 }, { name: 'Ugo <b>', seat: 2 }, { name: 'Èrica', seat: 3 }];
 const st = (seat, legal = [], view = {}) => ({ table: { members }, me: seat == null ? null : { seat }, legal, view });
@@ -12,16 +12,22 @@ function browser(value, { rompi = false } = {}){
   globalThis.window = { localStorage: { getItem(k){ if (rompi) throw new Error('vietato'); return k === 'tavolata.conferma' ? value : null; } } };
 }
 afterEach(() => { delete globalThis.window; });
+/** Il testo che si legge a parole: quello visibile senza l'iniziale nella pedina (aria-hidden, è un disegno). */
+const testoVisto = (html) => testoVisibile(String(html).replace(/<span class="pedina[^"]*" aria-hidden="true">[^<]*<\/span>/g, ''));
 
 test('tocca: «Tocca a te», «Tocca ad Anna», «Tocca a Bruno»; mai «a lui» né «a» davanti a vocale', () => {
+  const t = (x, seat) => testoVisto(tocca(x, seat));
   assert.equal(tocca(st(0), 0), 'Tocca a te');
-  assert.equal(tocca(st(1), 0), 'Tocca ad Anna');
-  assert.equal(tocca(st(0), 1), 'Tocca a Bruno');
-  assert.equal(tocca(st(0), 3), 'Tocca ad Èrica');
-  assert.equal(tocca(st(null), 0), 'Tocca ad Anna', 'chi guarda vede il nome');
-  assert.equal(tocca(st(0), 2), 'Tocca ad Ugo &lt;b&gt;', 'il nome passa da esc');
-  assert.equal(tocca(st(0), 5), 'Tocca a Posto 6');
-  for (let s = 0; s < 4; s++) for (const me of [0, 1, null]) assert.doesNotMatch(tocca(st(me), s), /a lui|\ba [AEIOUÈ]/);
+  assert.equal(t(st(1), 0), 'Tocca ad Anna');
+  assert.equal(t(st(0), 1), 'Tocca a Bruno');
+  assert.equal(t(st(0), 3), 'Tocca ad Èrica');
+  assert.equal(t(st(null), 0), 'Tocca ad Anna', 'chi guarda vede il nome');
+  assert.equal(t(st(0), 2), 'Tocca ad Ugo &lt;b&gt;', 'il nome passa da esc');
+  assert.equal(t(st(0), 5), 'Tocca a Posto 6');
+  // chi tocca: la pedina (nascosta al lettore di schermo, con l'anello del turno) e la frase scritta, che si legge
+  assert.match(tocca(st(1), 0), /^<span class="chi-fa"><span class="pedina avatar g1 turno" aria-hidden="true">A<\/span><span class="chi-fa-testo">Tocca ad Anna<\/span><\/span>$/);
+  assert.doesNotMatch(tocca(st(1), 0), /aria-label/, 'il nome si legge dal testo, non da un aria-label');
+  for (let s = 0; s < 4; s++) for (const me of [0, 1, null]) assert.doesNotMatch(t(st(me), s), /a lui|\ba [AEIOUÈ]/);
   assert.equal(aNome('Ida'), 'ad Ida');
   assert.equal(aNome('Zio Pino'), 'a Zio Pino');
 });
@@ -93,9 +99,10 @@ test('carta della mano: .ferma e aria-disabled solo nel tuo turno e solo senza m
 });
 
 test('le carte le dà il capotavola; coppie «Noi» e «Loro» per chi siede, i nomi per chi guarda', () => {
-  assert.equal(daLeCarte(st(1)), 'Dà le carte Anna');
+  assert.equal(testoVisto(daLeCarte(st(1))), 'Dà le carte Anna');
+  assert.match(daLeCarte(st(1)), /data-ico="mazziere"[^]*class="pedina avatar g1" aria-hidden="true">A<[^]*>Dà le carte Anna</, 'l\'icona del mazziere, la pedina, la frase');
   const via = { table: { members: [{ name: 'Anna', seat: 0, capo: true, on: false }, { name: 'Computer', seat: 1, bot: 'normale', on: true }, { name: 'Bruno', seat: 2, on: true }] } };
-  assert.equal(daLeCarte(via), 'Dà le carte Bruno', 'capotavola scollegato: il primo collegato con un posto, non computer');
+  assert.equal(testoVisto(daLeCarte(via)), 'Dà le carte Bruno', 'capotavola scollegato: il primo collegato con un posto, non computer');
   const team = (s) => s % 2;
   assert.equal(coppia(st(0), 0, team), 'Noi');
   assert.equal(coppia(st(1), 0, team), 'Loro');
@@ -114,14 +121,51 @@ test('momento e barra delle azioni: una frase con aria-live; al massimo due puls
 });
 
 test('pelle «Sul tavolo» (09 §2.3, §4): conti con l\'icona, pedine con l\'iniziale, dettagli chiusi', () => {
+  // il conto: icona, numero e la sua parola (14 §1: icona + numero nudo solo per persone e minuti); la frase intera
+  // per il lettore di schermo nel nome dell'immagine
   const c = conta('carte', 12, '12 carte prese');
-  assert.match(c, /^<span class="conta" role="img" aria-label="12 carte prese"><svg class="ico"[^]*<\/svg>12<\/span>$/);
+  assert.match(c, /^<span class="conta" role="img" aria-label="12 carte prese"><svg class="ico" data-ico="carte"[^]*<\/svg><span class="conta-v"><b class="conta-n">12<\/b> <span class="conta-parola">carte<\/span><\/span><\/span>$/);
+  assert.equal(testoVisto(c), '12 carte');
+  assert.equal(testoVisto(conta('prese', 1, '1 presa')), '1 presa', 'una: la parola al singolare');
+  assert.equal(testoVisto(conta('punti', '+3', 'Ti segni 3 punti')), '+3 punti');
+  assert.equal(testoVisto(conta('punti', '−1', 'Perdi un punto')), '−1 punto');
+  assert.equal(testoVisto(conta('giro', 3, 'Mano 3', { parola: 'mano', prima: true })), 'mano 3', 'la parola prima del numero');
   assert.match(conta('scopa', 1, '1 scopa', { piccola: true }), /class="conta piccola"/);
-  assert.match(conta('nessuna', 3, '<b>'), /aria-label="&lt;b&gt;">3</, 'icona che non c\'è: solo il numero; etichetta sicura');
+  assert.match(conta('punti', '+2', 'x', { tono: 'piu' }), /class="conta conta-piu"/);
+  assert.match(conta('carte', 2, 'x', { nascosta: true }), /^<span class="conta" aria-hidden="true">/, 'nascosta: la frase è già altrove');
+  assert.match(conta('nessuna', 3, '<b>'), /aria-label="&lt;b&gt;"><span class="conta-v"><b class="conta-n">3<\/b> <\/span>/, 'icona che non c\'è: solo il numero; etichetta sicura');
+  assert.equal(parolaDi('gettone', 1), 'gettone');
+  assert.equal(parolaDi('gettone', '+8'), 'gettoni');
+  assert.equal(parolaDi('vita', '−1'), 'vita');
   const s = { table: { members: [{ name: 'anna', seat: 1 }, { name: 'Bruno', seat: 0 }] } };
   assert.equal(pedina(s, 1), '<span class="pedina avatar g1" aria-hidden="true">A</span>', 'il colore del salotto: ordine di arrivo, non il posto');
   assert.equal(pedina(s, 0), '<span class="pedina avatar g2" aria-hidden="true">B</span>');
   assert.equal(dettagli('Punti <b>', '<table></table>'), '<details class="dettagli"><summary>Punti &lt;b&gt;</summary><table></table></details>');
   assert.equal(conti([null, 0, conta('carte', 2, '2 carte')], 'x'), `<span class="x conti-riga">${conta('carte', 2, '2 carte')}</span>`);
   assert.equal(conti([0, null], 'x'), '', 'R12: niente contatori a zero');
+});
+
+test('entità della partita: chi prende, un attimo, chi guarda, targhette, valori di fine, coppie', () => {
+  assert.equal(testoVisto(prende(st(0), 1)), 'Prende Bruno');
+  assert.match(prende(st(0), 1), /class="pedina avatar g2 prende" aria-hidden="true">B</);
+  assert.equal(testoVisto(unAttimo()), 'Un attimo…');
+  assert.match(unAttimo(), /data-ico="clessidra"/);
+  assert.equal(testoVisto(GUARDI), 'Guardi la partita');
+  assert.match(GUARDI, /data-ico="occhio"/);
+  // uno stato: rettangolo piatto con la parola (mai un pallino); con voce la parola si vede e la frase si legge
+  assert.equal(targhetta('Fuori'), '<span class="stato-etichetta tono-spento targhetta"><span>Fuori</span></span>');
+  const t = targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' });
+  assert.match(t, /tono-attenzione/);
+  assert.equal(testoVisto(t), 'Ultimo giro');
+  assert.match(t, /<span class="solo-voce">Ultimo giro: il tallone è finito<\/span>/);
+  assert.match(targhetta('Mazziere', { ico: 'mazziere' }), /data-ico="mazziere"[^]*<span>Mazziere<\/span>/);
+  // il numero della classifica con l'icona e la parola
+  assert.equal(testoVisto(valoreFine(61)), '61 punti');
+  assert.equal(testoVisto(valoreFine(1, { ico: 'gettone' })), '1 gettone');
+  assert.equal(testoVisto(valoreFine(2, { ico: 'vita' })), '2 vite');
+  assert.match(valoreFine(61), /^<b class="fine-valore"><svg[^]*data-ico="punti"[^]*<span class="fine-n">61<\/span> <span class="fine-parola">punti<\/span><\/b>$/);
+  // le coppie: due forme (● e ■) con il nome della coppia per il lettore di schermo
+  assert.equal(squadra(0), '<span class="squadra" role="img" aria-label="Coppia gialla"></span>');
+  assert.equal(squadra(1), '<span class="squadra b" role="img" aria-label="Coppia azzurra"></span>');
+  assert.equal(testoVisto(chiFa({ nome: 'Ugo <b>', colore: 3 })), 'Ugo &lt;b&gt;', 'il nome passa da esc');
 });

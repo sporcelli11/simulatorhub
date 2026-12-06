@@ -86,7 +86,8 @@ for (const id of Object.keys(SEATS)){
     assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora"><svg[^]*?<\/svg>Ancora<\/button><button class="btn chiaro" type="button" data-act="cambia-gioco"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
     const ospite = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 1, 'fine'), UI[id], null);
     assert.match(ospite, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/);
-    assert.match(ospite, /class="tel-fine-nota"><svg[^]*?<\/svg><span>Decide Anna<\/span>/, 'chi decide: la corona e il nome del capotavola');
+    // chi decide: la corona, «Decide», la pedina e il nome del capotavola scritti; al lettore di schermo la frase intera
+    assert.match(ospite, /class="tel-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span aria-hidden="true">Decide<\/span><span class="pedina avatar g1" aria-hidden="true">A<\/span><span aria-hidden="true">Anna<\/span><span class="solo-voce">Decide Anna se si gioca ancora<\/span><\/p>/, 'chi decide: la corona e il nome del capotavola');
     assert.doesNotMatch(ospite, /data-act="ancora"/);
   });
 
@@ -111,9 +112,12 @@ for (const id of Object.keys(SEATS)){
     assert.doesNotMatch(html, /tel-mano|data-play=/);
     // il codice nella barra: il dato del codice (le lettere sole; la voce le legge una per una), senza «Tavolo»
     assert.match(html, /<span class="dato dato-codice tv-codicino"><span aria-hidden="true">ABCDE<\/span><span class="solo-voce">codice del tavolo A B C D E<\/span><\/span>/);
-    // «Tocca ad Anna»: il momento prende la pedina di chi ha il turno, nel colore del suo posto
-    const mom = html.match(/<p class="momento tv-momento"[^>]*><span>([\s\S]*?)<\/span><\/p>/)?.[1] || '';
-    if (/Tocca a/.test(mom)) assert.match(mom, /^<span class="pedina avatar g\d tv-momento-pedina" aria-hidden="true">[^<]+<\/span>Tocca a/, mom);
+    // «Tocca ad Anna»: il momento ha la pedina di chi ha il turno, nel colore del suo posto (tocca() di frasi.js), una sola
+    const mom = html.match(/<p class="momento tv-momento"[^>]*><span>([\s\S]*?)<\/p>/)?.[1] || '';
+    if (/Tocca a/.test(mom)){
+      assert.match(mom, /^<span class="chi-fa"><span class="pedina avatar g\d turno" aria-hidden="true">[^<]+<\/span><span class="chi-fa-testo">Tocca a/, mom);
+      assert.equal((mom.match(/class="pedina/g) || []).length, 1, `una pedina sola: ${mom}`);
+    }
     const end = play(id);
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
     assert.match(fin, /class="tv-fine"/);
@@ -219,7 +223,7 @@ test('striscia del contesto: il posto è sopra il momento, vuoto se nessuno la p
   const st = stateFor('briscola', m, 0, 'partita');
   const vuota = phoneGameHTML({ code: 'ABCDE' }, st, UI.briscola, null);
   assert.doesNotMatch(vuota, /tel-striscia/);
-  const s = '<p class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button">Ricollega</button></p>';
+  const s = '<p class="tel-striscia"><span class="tel-striscia-stato">TV scollegata</span><button class="btn-testo" type="button">Ricollega</button></p>';
   const html = phoneGameHTML({ code: 'ABCDE' }, st, UI.briscola, null, { striscia: s });
   assert.ok(html.indexOf('tel-striscia') < html.indexOf('class="momento'), 'la striscia sta sopra il momento');
   assert.ok(html.indexOf('tel-mano cassetto') < html.indexOf('tel-striscia'), 'dentro il cassetto');
@@ -237,7 +241,8 @@ test('S21: la striscia della TV scollegata compare e sparisce con table.tv, solo
       const st = stateFor('briscola', phase === 'fine' ? end : m, seat, phase);
       return phoneGameHTML({ code }, { ...st, table: { ...st.table, code, tv } }, UI.briscola, null);
     };
-    const striscia = (h) => /class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button" data-act="cast">Ricollega<\/button><\/p>/.test(h);
+    // l'icona della TV e lo stato in due parole, poi l'azione
+    const striscia = (h) => /class="tel-striscia"><span class="tel-striscia-stato"><svg[^>]*data-ico="tv"[^]*?<\/svg><span>TV scollegata<\/span><\/span><button class="btn-testo" type="button" data-act="cast">Ricollega<\/button><\/p>/.test(h);
     memoria['tavolata.modo.TVTVA'] = 'tv';
     assert.ok(!striscia(html('TVTVA', 0, 0)), 'nessuna TV vista ancora: niente striscia');
     assert.ok(!striscia(html('TVTVA', 0, 1)), 'TV collegata: niente striscia');
@@ -272,7 +277,7 @@ for (const id of Object.keys(SEATS)){
       const st = (code, seat, tv) => { const s = stateFor(id, m, seat, 'fine'); return { ...s, table: { ...s.table, code, tv } }; };
       for (const seat of [0, 1]){
         const corta = phoneGameHTML({ code: 'FINTV' }, st('FINTV', seat, 1), UI[id], null);
-        assert.match(corta, /<section class="tel-fine corta"[^>]*>\s*<div class="tel-fine-corpo fine"><h2 class="fine-titolo">[^<]+<\/h2><\/div>\s*<div class="tel-fine-piede">/, 'una riga e le azioni');
+        assert.match(corta, /<section class="tel-fine corta"[^>]*>\s*<div class="tel-fine-corpo fine"><h2 class="fine-titolo">[^<]+<\/h2>(<p class="fine-segna">[^]*?<\/p>)?<\/div>\s*<div class="tel-fine-piede">/, 'una riga (con i punti, se le righe sono due) e le azioni');
         assert.doesNotMatch(corta.slice(corta.indexOf('<section class="tel-fine')), /fine-punti|<table/, 'niente classifica nella fine del telefono');
         assert.match(corta, /class="tel [^"]*fine-corta/);
         const riga = corta.match(/<h2 class="fine-titolo">([^<]+)<\/h2>/)[1];
@@ -291,11 +296,14 @@ for (const id of Object.keys(SEATS)){
   });
 }
 
-test('S28: la riga del risultato con i punti quando le righe sono due', () => {
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Avete perso</h2><ol class="fine-punti"><li class="vince"><span>Loro</span><b>89</b></li><li class="mio"><span>Noi</span><b>31</b></li></ol>'), 'Avete perso 31 a 89');
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Hai vinto</h2><ol class="fine-punti"><li class="vince mio"><span>Anna</span><b>3 vite</b></li><li><span>Bruno</span><b>fuori</b></li></ol>'), 'Hai vinto');
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Patta: 60 pari</h2><ol class="fine-punti"><li class="mio"><b>60</b></li><li><b>60</b></li></ol>'), 'Patta: 60 pari');
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince"><b>9</b></li><li class="mio"><b>5</b></li><li><b>2</b></li></ol>'), 'Vince Bruno');
+test('S28: la riga del risultato con i punti quando le righe sono due', async () => {
+  const { valoreFine } = await import('../../apps/hub/src/frasi.js');
+  const ico = valoreFine(1).match(/<svg[^]*?<\/svg>/)[0];
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Avete perso</h2><ol class="fine-punti"><li class="vince"><span>Loro</span>${valoreFine(89)}</li><li class="mio"><span>Noi</span>${valoreFine(31)}</li></ol>`),
+    { titolo: 'Avete perso', punti: `<p class="fine-segna">${ico}<b>31</b> a <b>89</b> punti</p>` }, 'sotto il nastro i tuoi punti e i loro, con l\'icona e la parola');
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Hai vinto</h2><ol class="fine-punti"><li class="vince mio"><span>Anna</span>${valoreFine(3, { ico: 'vita' })}</li><li><span>Bruno</span><b>fuori</b></li></ol>`), { titolo: 'Hai vinto', punti: '' });
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Patta: 60 pari</h2><ol class="fine-punti"><li class="mio">${valoreFine(60)}</li><li>${valoreFine(60)}</li></ol>`), { titolo: 'Patta: 60 pari', punti: '' }, 'il titolo dice già i numeri');
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince">${valoreFine(9)}</li><li class="mio">${valoreFine(5)}</li><li>${valoreFine(2)}</li></ol>`), { titolo: 'Vince Bruno', punti: '' }, 'tre righe: solo il titolo');
 });
 
 // R12: i contatori solo quando valgono più di 0, i punti una volta

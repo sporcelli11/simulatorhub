@@ -154,8 +154,10 @@
 /* la mano accesa (il tallone o gli scarti portati sopra): l'anello dentro, il cassetto taglierebbe quello fuori */
 .bu-mano.acceso { outline-offset: -3px; }
 .bu-mano.acceso.sotto { outline-offset: -6px; }
-/* telefono: l'icona del tipo di burraco e del pozzetto preso al posto delle parole; il burraco fatto non si scrive */
-.tel-tavolo .bu-tipo-testo, .tel-tavolo .bu-stato-testo { display: none; }
+/* telefono: l'icona del tipo di burraco al posto del nome (il gioco ha già l'anello d'oro; il nome è nel gruppo); il
+   pozzetto preso con la sua icona e la parola (14 §1: mai un'icona senza parola); il burraco fatto non si scrive */
+.tel-tavolo .bu-tipo-testo { display: none; }
+.tel-tavolo .bu-stato.bu-fatto { display: inline-flex; align-items: center; gap: 4px; }
 .tel-tavolo .bu-tipo .ico { display: block; width: 1.25rem; height: 1.25rem; }
 .tel-tavolo .bu-stato .ico { display: block; width: 1.25rem; height: 1.25rem; }
 .tel-tavolo .bu-stato.bu-fatto { padding: 4px 8px; }
@@ -163,3 +165,5 @@
 /* telefono: il monte degli scarti sta in una fila con tallone e pozzetti; con tante carte si stringono (--n, ui.js),
    ognuna resta visibile per qualche px e quella in cima intera */
 .tel-tavolo .bu-scarti .bu-fila-scarti .carta + .carta { margin-left: max(calc(var(--cw) * -.92), min(calc(var(--cw) * -.66), calc((140px - var(--cw)) / max(1, var(--n) - 1) - var(--cw)))); }
+/* sulla TV (radice 30 px a 1920) le note della tabella dei punti restano ≥ 28 px */
+.tv .bu-conti td small, .tv .bu-conti th small { font-size: max(.8em, .9375rem); }

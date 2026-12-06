@@ -23,10 +23,14 @@
 .cu-carta { flex: none; line-height: 0; }
 .cu-carta-vuota { display: block; width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); border: var(--bordo-2) dashed var(--linea-forte); border-radius: calc(var(--cw) * .12); }
 .cu-dati { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; max-width: 100%; }
-/* «Mazziere»: un piccolo nastro d'oro */
-.cu-etichetta { padding: 2px .625rem; border-radius: .375rem; background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore);
-  font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; }
-.cu-stato { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); min-height: 1.2em; }
+/* «Mazziere» e lo stato del posto: targhette piatte (frasi.js targhetta(), 14 §1), non nastri con lo spessore: non si
+   toccano. Le vite perse o guadagnate sono un conto con il cuore («−1 vita») */
+.cu-stato { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); min-height: 1.2em; }
+.cu-taglio-nome { display: inline-flex; align-items: center; gap: 4px; }
+/* fine partita: l'ultima mano, ognuno con la faccia della sua carta */
+.cu-ultima-mano > span { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
+.cu-ultima-mano .ico { width: 1.25em; height: 1.25em; color: var(--oro-400); }
+.cu-chi-carta { display: inline-flex; align-items: center; gap: 6px; color: var(--testo); }
 /* di turno: l'anello d'oro attorno alla casella (la pedina ha già il suo, da partita.css) */
 .cu-posto.turno { box-shadow: inset 0 0 0 3px var(--oro-400); }
 .cu-mostra .carta { outline: 4px solid var(--oro-400); outline-offset: 2px; }

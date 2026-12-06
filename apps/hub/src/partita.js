@@ -13,10 +13,9 @@
 import { gameInfo } from '../../../games/catalog.js';
 import { ICON } from './icons.js';
 import { onAir } from './cast.js';
-import { momento, capotavola } from './frasi.js';
-
-/** Chi è al tavolo senza posto (arrivato a partita finita, o in più): vede il tavolo come la TV, nessuna mano. */
-const GUARDA = 'Guardi la partita';
+import { momento, capoChi, GUARDI } from './frasi.js';
+import { pedinaHTML, soloVoce } from './dati.js';
+import { esc } from './cards.js';
 
 /** Il modo scelto per il tavolo all'apertura (08 §8.2): 'tv', 'telefoni' o 'computer'; null se non si sa. */
 export function modoTavolo(code){
@@ -26,10 +25,11 @@ export function modoTavolo(code){
 // S21: tavoli in cui questo telefono ha visto almeno una TV collegata (table.tv > 0). Solo in memoria: dopo un
 // ricaricamento la striscia torna quando la TV è stata vista di nuovo (nessun dato inventato).
 const tvVista = new Set();
-const STRISCIA_TV = '<p class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button" data-act="cast">Ricollega</button></p>';
+// lo stato in due parole con l'icona della TV (14 §1: uno stato è una parola, mai solo un colore); poi l'azione
+const STRISCIA_TV = `<p class="tel-striscia"><span class="tel-striscia-stato">${ICON.tv}<span>TV scollegata</span></span><button class="btn-testo" type="button" data-act="cast">Ricollega</button></p>`;
 
 /**
- * S21 · la striscia «La TV si è scollegata · Ricollega»: solo al capotavola, solo in modo TV, solo se il tavolo è
+ * S21 · la striscia «TV scollegata · Ricollega»: solo al capotavola, solo in modo TV, solo se il tavolo è
  * passato da almeno una TV a nessuna. Sparisce quando la TV torna. → html o ''
  */
 export function strisciaTV(r, st){
@@ -46,24 +46,37 @@ export function finePiede(st){
     : `<button class="btn chiaro" type="button" data-act="regole">${ICON.regole}Regole</button><button class="btn chiaro" type="button" data-act="esci">${ICON.esci}Esci</button>`;
 }
 
-/** Sotto il risultato, per chi non è il capotavola: chi decide se si gioca ancora (la corona è il capotavola). */
-// la corona è di chi decide; chi aspetta di sedersi ha la clessidra (una sola idea per icona, icons.js)
-const decide = (st, seduto) => `<p class="tel-fine-nota">${seduto ? ICON.corona : ICON.clessidra}<span>${seduto ? `Decide ${capotavola(st)}` : 'Ti siedi alla prossima'}</span></p>`;
+/** Sotto il risultato, per chi non è il capotavola: chi decide se si gioca ancora. La corona vuol dire «chi decide»
+ *  (icons.js); accanto «Decide», la pedina e il nome del capotavola (la frase intera per il lettore di schermo). Chi
+ *  aspetta di sedersi ha la clessidra (una sola idea per icona). */
+function decide(st, seduto){
+  const c = capoChi(st);
+  const chi = c ? `<span aria-hidden="true">Decide</span>${pedinaHTML({ nome: c.nome, colore: c.colore })}<span aria-hidden="true">${esc(c.nome)}</span>${soloVoce(`Decide ${c.nome} se si gioca ancora`)}` : '<span>Decide il capotavola</span>';
+  return `<p class="tel-fine-nota">${seduto ? ICON.corona : ICON.clessidra}${seduto ? chi : '<span>Ti siedi alla prossima</span>'}</p>`;
+}
 
 /**
- * S28 · il tuo risultato in una riga, dal risultato del gioco (ui.result): il titolo («Avete perso») e, se le righe
- * sono due con punti numerici e una è la tua (li.mio), i punti «31 a 89». HTML sicuro (viene da ui.result).
+ * S28 · il tuo risultato in una riga, dal risultato del gioco (ui.result): il titolo («Avete perso») nel nastro e, se
+ * le righe sono due con punti numerici e una è la tua (li.mio), sotto il nastro i punti con la loro icona e la parola
+ * («31 a 89 punti»). HTML sicuro (viene da ui.result). → { titolo, punti } (punti: HTML o '')
  */
 export function rigaRisultato(html){
   const titolo = (html.match(/<h2 class="fine-titolo">([\s\S]*?)<\/h2>/)?.[1] ?? '').trim();
-  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return titolo;   // il titolo dice già i numeri («Patta: 60 pari»)
+  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return { titolo, punti: '' };   // il titolo dice già i numeri («Patta: 60 pari»)
   for (const [, lista] of html.matchAll(/<ol class="fine-punti[^"]*">([\s\S]*?)<\/ol>/g)){
-    const righe = [...lista.matchAll(/<li(?: class="([^"]*)")?>([\s\S]*?)<\/li>/g)]
-      .map(([, c = '', x]) => ({ mio: /\bmio\b/.test(c), b: (x.match(/<b>([\s\S]*?)<\/b>/)?.[1] || '').replace(/<[^>]*>/g, '').trim() }));
+    const righe = [...lista.matchAll(/<li(?: class="([^"]*)")?[^>]*>([\s\S]*?)<\/li>/g)].map(([, c = '', x]) => ({
+      mio: /\bmio\b/.test(c),
+      n: (x.match(/<span class="fine-n">([\s\S]*?)<\/span>/)?.[1] || '').trim(),
+      ico: x.match(/<b class="fine-valore">(<svg[\s\S]*?<\/svg>)/)?.[1] || '',
+      parola: (x.match(/<span class="fine-parola">([\s\S]*?)<\/span>/)?.[1] || '').trim(),
+    }));
     const i = righe.findIndex((x) => x.mio);
-    if (i >= 0 && righe.length === 2 && righe.every((x) => /^-?\d+$/.test(x.b))) return `${titolo} ${righe[i].b} a ${righe[1 - i].b}`;
+    if (i >= 0 && righe.length === 2 && righe.every((x) => /^-?\d+$/.test(x.n))){
+      const a = righe[i], b = righe[1 - i];
+      return { titolo, punti: `<p class="fine-segna">${a.ico}<b>${a.n}</b> a <b>${b.n}</b>${a.parola ? ` ${b.parola || a.parola}` : ''}</p>` };
+    }
   }
-  return titolo;
+  return { titolo, punti: '' };
 }
 
 /** r: rotta { code }, st: vista del giocatore, ui: interfaccia del gioco, sel: scelta in corso. → html
@@ -97,8 +110,9 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   const seduto = st.me?.seat != null;
   // S28: in modo TV, con la TV collegata, la classifica completa è sulla TV; qui il tuo risultato e le azioni
   const corta = over && seduto && modoTavolo(r.code) === 'tv' && st.table.tv > 0;
+  const riga = corta ? rigaRisultato(ui.result(st)) : null;
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${rigaRisultato(ui.result(st))}</h2>${esito}</div>
+      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
       <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${esito}${st.me?.capo ? '' : decide(st, seduto)}</div>
@@ -111,6 +125,6 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, seduto ? sel : null)}</section>
     ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${ui.hand(st, sel)}</section>`
-      : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDA)}<div class="barra-azioni"></div></section>`}
+      : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni"></div></section>`}
   </div>`;
 }

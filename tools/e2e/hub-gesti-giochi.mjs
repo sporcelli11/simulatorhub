@@ -184,7 +184,8 @@ async function parole(p, T){
     const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()){
       const t = n.textContent.replace(/\s+/g, ' ').trim(), el = n.parentElement;
-      if (t && el && !el.closest('.carta, svg, script, style, .mr-fig, .pedina') && vis(el)) out.push(t);
+      // come in hub-partita (P): non contano la parola dei numeri («12 carte», 14 §1) e il testo per il lettore di schermo
+      if (t && el && !el.closest('.carta, svg, script, style, .mr-fig, .pedina, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-punti-parola') && vis(el)) out.push(t);
     }
     return out.join(' ');
   });

@@ -9,7 +9,7 @@
 // prende niente sul tavolo (data-drop="tavolo", anche il lancio verso l'alto). Con la carta alzata gli stessi punti
 // d'arrivo accesi si toccano. sel: la carta alzata (es. 'D7'), { carta, su } mentre si sceglie il gruppo, oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti, prende, unAttimo, valoreFine, squadra, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { scenePresa } from '../scopa/ui.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa } from '../../apps/hub/src/arrivi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
@@ -28,6 +28,8 @@ const faces = (cards) => cards.map(face).join('');
 const SUIT_ORDER = { D: 0, C: 1, S: 2, B: 3 };
 const sorted = (cards) => cards.slice().sort((a, b) => rankOf(a) - rankOf(b) || SUIT_ORDER[suitOf(a)] - SUIT_ORDER[suitOf(b)]);
 
+/** Chi ha appena preso: la pedina e la frase («Prende Anna», «Scopa di Anna!»). */
+const presa = (st, mv) => (mv.sweep ? chiFa(chiDi(st, mv.seat), { testo: `Scopa di ${esc(nameOf(st, mv.seat))}!`, anello: 'prende' }) : prende(st, mv.seat));
 /** I conti di una coppia come pillole icona + numero (09 §2.3): scope e punti, solo se più di 0 (R12). */
 const pillole = (v, t, opts = {}) => [v.sweeps[t] && conta('scopa', v.sweeps[t], count(v.sweeps[t], 'scopa', 'scope'), opts),
   v.scores[t] && conta('punti', v.scores[t], count(v.scores[t], 'punto', 'punti'), opts)];
@@ -53,10 +55,10 @@ function summaryHTML(st, { title = true } = {}){
   const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
-  const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col"><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
+  const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${squadra(t)}${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
   // la napola (13 §5, livello 2) si annuncia nel riepilogo della smazzata, accanto ai punti della coppia che l'ha fatta
   const napola = (t) => (title && rules.napola && s.napola?.[t] > 0 ? scena({ livello: 2, titolo: 'Napola', sotto: teamName(st, t), carte: ['D1', 'D2', 'D3'], chiave: `sn-${s.deal}-napola-${t}` }) : '');
-  const chi = title ? `<ul class="sn-smazzata">${cols.map((t) => `<li><span><i class="sn-pallino sq-${t}"></i>${esc(teamName(st, t))}</span>${conta('punti', s.points[t], `${count(s.points[t], 'punto', 'punti')} nella smazzata`)}${napola(t)}</li>`).join('')}</ul>` : '';
+  const chi = title ? `<ul class="sn-smazzata">${cols.map((t) => `<li><span>${squadra(t)}${esc(teamName(st, t))}</span>${conta('punti', s.points[t], `${count(s.points[t], 'punto', 'punti')} nella smazzata`)}${napola(t)}</li>`).join('')}</ul>` : '';
   return `<div class="sn-riepilogo">${title ? `<h3 class="sn-titolo">Smazzata ${s.deal}</h3>` : ''}${nap}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
 }
 
@@ -64,7 +66,7 @@ export default {
   /** Il momento della TV (tv.js): la presa appena fatta, di chi è il turno, la fine della smazzata. */
   moment(st){
     const v = st.view, mv = v.showMove;
-    if (mv) return mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `Prende ${esc(nameOf(st, mv.seat))}`;
+    if (mv) return presa(st, mv);
     if (v.phase === 'smazzata') return daLeCarte(st);
     return v.turn != null ? tocca(st, v.turn) : '';
   },
@@ -98,11 +100,11 @@ export default {
       const turn = v.turn === seat, takes = mv?.seat === seat;
       const backs = `<span class="sn-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="sn-posto p-${placeOf(seat, viewer)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}" data-k="sn-posto-${seat}">
-        <span class="sn-chi chi">${pedina(st, seat)}<span class="sn-nome chi-nome"><i class="sn-pallino sq-${team}" role="img" aria-label="Coppia ${COLORE[team]}"></i>${esc(nameOf(st, seat))}</span></span>${backs}</div>`;
+        <span class="sn-chi chi">${pedina(st, seat)}<span class="sn-nome chi-nome">${squadra(team)}${esc(nameOf(st, seat))}</span></span>${backs}</div>`;
     }).join('');
     // la coppia negli angoli solo quando ha qualcosa da contare (R12): un riquadro con il solo pallino non dice nulla
     const teams = [0, 1].map((t) => pillole(v, t).some(Boolean) ? `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
-      <i class="sn-pallino sq-${t}"></i>${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>` : '').join('');
+      ${squadra(t)}${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>` : '').join('');
     const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone'].filter(Boolean);
     const info = `<div class="sn-info" data-k="sn-info"><span>Smazzata ${v.deal}</span><span>Si vince a ${v.target}</span>${extra.length ? `<span>Con ${extra.join(', ')}</span>` : ''}</div>`;
 
@@ -118,7 +120,7 @@ export default {
       // sn-kN: quante carte ci sono in tavola (15 = 15 o più): lo stile ne ricava file e misura, perché si vedano tutte
       // intere; la presa in mostra sta sotto la tavola sul telefono, a sinistra sulla TV
       gioco = ` sn-gioco sn-k${Math.min(v.table.length, 15)}${mv ? ' sn-con-mossa' : ''}`;
-      centre = `<div class="sn-tavola" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}`;
+      centre = `<div class="sn-tavola" role="group" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}`;
     }
     // sn-mano-lunga: sul telefono la mano va su due file (più di 5 carte) e al tavolo resta meno altezza
     return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}" ${DROP_TAVOLO}>${teams}${seats}<div class="sn-centro${gioco}">${centre}</div>${info}</div>`;
@@ -137,7 +139,7 @@ export default {
     const gruppi = moves ? gruppiPresa(moves, sel) : [];
     let frase, choice = '';
     const mv = v.showMove;
-    if (!turno) frase = mv ? (mv.sweep ? `Scopa di ${esc(nameOf(st, mv.seat))}!` : `Prende ${esc(nameOf(st, mv.seat))}`) : v.turn != null ? tocca(st, v.turn) : 'Un attimo…';
+    if (!turno) frase = mv ? presa(st, mv) : v.turn != null ? tocca(st, v.turn) : unAttimo();
     else if (!moves) frase = tuoTurno();
     else if (!moves.length) frase = perche(st);
     else if (gruppi.length > 1){
@@ -188,7 +190,7 @@ export default {
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = mine == null ? `Vincono ${esc(groups[0].name)}` : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
     return `<h2 class="fine-titolo">${title}</h2>${r.napoleone ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
-      <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })}><span><i class="sn-pallino sq-${g.team}"></i>${esc(g.name)}</span><b>${g.p}</b></li>`).join('')}</ol>
+      <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span>${squadra(g.team)}${esc(g.name)}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${summaryHTML(st, { title: false })}`;
   },
 };

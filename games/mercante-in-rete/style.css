@@ -20,12 +20,12 @@
 /* ---- testa: gettoni in tavola e premi ---- */
 .mr-testa { flex: none; display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-2); }
 /* etichette («In tavola», «In vendita», «Estratta», «Mercante»): un piccolo nastro d'oro */
-.mr-etichetta, .mr-ruolo { padding: 2px .625rem; border-radius: .375rem; background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore);
+.mr-etichetta { padding: 2px .625rem; border-radius: .375rem; background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore);
   font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
 .mr-monte { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: var(--spazio-1) var(--spazio-2);
   border: 3px solid var(--oro-400); border-radius: var(--r-3); background: var(--incasso); text-align: center; }
 .mr-monte b { display: inline-flex; align-items: center; gap: .3em; font: 400 2.2em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
-.mr-monte b .ico, .mr-premio b .ico, .mr-caro .ico, .mr-cartellino .ico, .mr-btn-offri small .ico, .mr-fine-classifica b .ico, .mr-fine-premi b .ico { width: .9em; height: .9em; color: var(--oro-400); }
+.mr-monte b .ico, .mr-premio b .ico, .mr-premio .mr-gett .ico, .mr-caro .ico, .mr-cartellino .ico, .mr-btn-offri small .ico, .mr-fine-classifica b .ico, .mr-fine-premi b .ico { width: .9em; height: .9em; color: var(--oro-400); }
 .mr-premi { display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-1); min-width: 0; }
 .mr-premio { --fw: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 8px; border: 2px solid transparent; border-radius: var(--r-2);
   background: var(--incasso); text-align: center; min-width: 0; }
@@ -93,7 +93,7 @@
 .tv-tavolo .mr-scena { gap: 3vw; flex-wrap: nowrap; }
 .tv-tavolo .mr-detto { align-items: flex-start; text-align: left; }
 .tv-tavolo .mr-detto b { font-size: 2.2em; }
-.tv-tavolo .mr-detto span { font-size: 1.25em; }
+.tv-tavolo .mr-detto > span { font-size: 1.25em; }
 .tv-tavolo .mr-detto .mr-poi, .tv-tavolo .mr-detto .mr-affare { font-size: .95em; }
 .tv-tavolo .mr-giocatori { gap: 1vh .7vw; }
 .tv-tavolo .mr-molti .mr-posto { font-size: .8em; padding: .5vh .3vw; }
@@ -111,9 +111,9 @@
    regole (restano chi perde la carta e chi incassa il premio) ---- */
 .tel-tavolo .mr { font-size: 1rem; height: auto; gap: 6px; }
 .tel-tavolo .mr-premio { --fw: 40px; padding: 4px 6px; }
-.tel-tavolo .mr-premio-nome, .tel-tavolo .mr-premio-chi, .tel-tavolo .mr-minis, .tel-tavolo .mr-nota, .tel-tavolo .mr-vendite { display: none; }
-.tel-tavolo .mr-detto span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
-.tel-tavolo .mr-detto .mr-perde, .tel-tavolo .mr-detto .mr-incassa { display: block; }
+.tel-tavolo .mr-premio-parola, .tel-tavolo .mr-premio-chi, .tel-tavolo .mr-minis, .tel-tavolo .mr-nota, .tel-tavolo .mr-vendite { display: none; }
+.tel-tavolo .mr-detto > span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
+.tel-tavolo .mr-detto > .mr-perde, .tel-tavolo .mr-detto > .mr-incassa, .tel-tavolo .mr-detto > .mr-fase { display: inline-flex; }
 .tel-tavolo .mr-piccola { --fw: 40px; }
 .tel-tavolo .mr-media { --fw: 56px; }
 .tel-tavolo .mr-monte { padding: 6px 12px; }
@@ -130,7 +130,7 @@
 .tel-tavolo .mr-posto:last-child { margin-right: auto; }
 .tel-tavolo .mr-chi { gap: 6px; }
 .tel-tavolo .mr-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
-.tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; }
+.tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; background: var(--verde-950); }
 .tel-tavolo .mr-premio { gap: 2px; padding: 4px 8px; }
 .tel-tavolo .mr-monte { gap: 2px; padding: 4px 12px; }
 .tel-tavolo .mr-grande { --fw: 60px; }
@@ -207,3 +207,22 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 /* figure piccole (premi, elenchi): il nome sta nell'etichetta; dentro la figura sarebbe di 5 px */
 .tel .mr-piccola .mr-fig-nome { display: none; }
 .tel .mr-fig-nome { font-size: max(var(--fs-1), calc(var(--fw) * .135)); }
+
+/* ---- gettoni con la parola (14 §1: icona + numero solo per persone e minuti) ---- */
+.mr-gett { display: inline-flex; align-items: center; gap: .2em; white-space: nowrap; }
+.mr-gett .mr-u { font: var(--peso-forte) max(.62em, var(--fs-1))/1 var(--font-testi); color: inherit; }
+.mr-monte b .mr-u { font-size: max(.45em, var(--fs-1)); }
+/* nei premi e sul cartellino l'unità va sotto il numero, così la colonna resta stretta */
+.mr-premio .mr-gett, .mr-cartellino .mr-gett { flex-wrap: wrap; justify-content: center; white-space: normal; }
+.mr-btn-offri small .mr-u { font-size: .8em; }
+/* chi ha fatto l'offerta, chi compra, chi perde, chi incassa: pedina e nome (chi-fa di partita.css) */
+.mr-detto .chi-fa, .mr-venduta .chi-fa { font: inherit; }
+.mr-venduta { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em; font: 400 var(--fs-3)/1.2 var(--font-titoli); font-synthesis: none; }
+.mr-chi-offre { display: inline-flex; }
+.mr-fine-chi { display: inline-flex; align-items: center; gap: var(--spazio-1); }
+.tv-tavolo .mr-mini.mr-vende small { font-size: .9375rem; }
+.tv .mr-gett .mr-u { font-size: max(.62em, .9375rem); }
+/* nei premi e nel monte l'unità va sempre sotto il numero: la testa resta stretta e sulla TV la scena dell'asta ci sta */
+.mr-monte b .mr-gett, .mr-premio .mr-gett { flex-wrap: wrap; justify-content: center; row-gap: 2px; }
+.mr-monte b .mr-u, .mr-premio .mr-u { flex-basis: 100%; text-align: center; }
+.tv-tavolo .mr-detto { min-width: 0; }

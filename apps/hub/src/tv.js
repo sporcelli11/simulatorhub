@@ -34,7 +34,9 @@ function ancora(st){
   return `<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide</span>${c ? `${pedinaHTML({ nome: c.m.name, colore: c.i + 1, bot: !!c.m.bot })}<b>${esc(c.m.name)}</b>` : '<b>il capotavola</b>'}</p>`;
 }
 /** Il posto di chi ha il turno, se il momento comincia con «Tocca a…» e nomina proprio lui: allora il momento prende la
- *  sua pedina (la forma del posto acceso). Altrimenti null (il momento racconta altro: «Prende Anna»). */
+ *  sua pedina (la forma del posto acceso). Altrimenti null (il momento racconta altro: «Prende Anna»). Serve solo ai
+ *  momenti scritti come testo semplice: tocca() di frasi.js dà già la pedina (comincia con <span class="chi-fa">) e
+ *  qui non se ne aggiunge una seconda. */
 function turnoNelMomento(st, frase){
   const t = st?.view?.turn;
   if (!Number.isInteger(t) || !/^Tocca a/.test(frase) || !(st.table.members || []).some((m) => m.seat === t)) return null;
