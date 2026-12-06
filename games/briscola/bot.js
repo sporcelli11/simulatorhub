@@ -98,9 +98,8 @@ function coppia(view, cards, level){
 
   if (view.teams[top.seat] === view.teams[view.seat]){
     // la presa è del compagno. Il carico è la carta senza briscola più ricca; se supera quella del compagno e c'è un
-    // carico che non la supera con meno di OVERTAKE_MARGIN punti in meno, quest'ultimo: sulla presa sicura (o quasi, da
-    // terzo) superare il compagno cambia solo chi esce dopo (l'asso sul suo cavallo resta in mano, si carica il tre di un
-    // altro seme)
+    // carico che non la supera con meno di OVERTAKE_MARGIN punti in meno, si gioca quest'ultimo (per esempio l'asso sul
+    // suo cavallo resta in mano e si carica il tre di un altro seme)
     const richestUnder = plain.filter((c) => under.includes(c)).sort((a, b) => cardPoints(b) - cardPoints(a))[0];
     const loadUnder = richestUnder && cardPoints(richestUnder) > 0 ? richestUnder : null;
     const carico = load && loadUnder && beats(load, top.card, bs) && cardPoints(load) - cardPoints(loadUnder) < OVERTAKE_MARGIN
@@ -115,7 +114,7 @@ function coppia(view, cards, level){
       for (let i = 0; i < (view.handCounts?.[(view.seat + 1) % 4] ?? 3); i++) clear *= (n - beaters - i) / (n - i);
       if (1 - clear <= 1 / 3) return carico;
     }
-    // altrimenti le regole pratiche: la carta che costa meno, anche se supera quella del compagno (così la difende)
+    // altrimenti le regole pratiche: la carta che costa meno, anche se supera quella del compagno
     return base;
   }
   if (trick.length === 1 && view.partnerHand){
@@ -156,9 +155,10 @@ function splits(cards, counts){
 const SEARCH_BUDGET = 10000;
 /** Quanti modi di dividere le carte che non vedo si provano al massimo. */
 const MAX_DEALS = 250;
-/** Superare la presa del compagno quando non serve a difenderla: in finale, punti che la ricerca deve far guadagnare in
- *  media rispetto alla migliore carta che non la supera; nelle convenzioni, punti in più che il carico che la supera
- *  deve avere rispetto al carico più ricco che non la supera. */
+/** Superare la presa del compagno: in finale, punti che la ricerca deve far guadagnare in media rispetto alla migliore
+ *  carta che non la supera (salvo quando, da terzo, l'avversario dopo ha di sicuro una carta che batte quella del
+ *  compagno); nelle convenzioni, punti in più che il carico che la supera deve avere rispetto al carico più ricco che
+ *  non la supera. */
 const OVERTAKE_MARGIN = 4;
 /** Seme, forza di presa e punti di ogni carta, per i conti di search. */
 const INFO = Object.fromEntries(deck40().map((c) => [c, { s: suitOf(c), k: STRENGTH[rankOf(c)], p: cardPoints(c) }]));
@@ -228,7 +228,7 @@ function finale(view, cards, preferred){
   const topNow = view.trick.length ? view.trick[trickWinner(view.trick, bs)] : null;
   const onTable = view.trick.reduce((t, x) => t + cardPoints(x.card), 0);
   // in quattro, da terzo o da ultimo, con la presa del compagno: le carte che superano la sua (over). Da ultimo la presa
-  // resta comunque alla coppia e superarlo cambia solo chi esce dopo: mai con la briscola, se ho un'altra carta. Da
+  // resta comunque alla coppia: se ho un'altra carta, le briscole che la superano non si provano. Da
   // terzo superarlo è difendere la presa se l'avversario che gioca dopo ha di sicuro (in tutti i modi di dividere le
   // carte) una carta che batte quella del compagno. Negli altri casi una carta che lo supera prende il posto di quella
   // delle convenzioni solo se porta in media almeno OVERTAKE_MARGIN punti più della migliore tra quelle che non lo superano.
