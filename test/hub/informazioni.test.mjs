@@ -298,10 +298,10 @@ test('menu: il chip del modo e «Torna al tavolo» cominciano con la parola che 
   const html = (() => { ricordo.set('tavolata.modo', 'telefoni'); try { return menuScreen({ view: 'modo', modo: 'telefoni' }, { oggi: new Date('2026-12-04T10:00:00') }).html; } finally { ricordo.set('tavolata.modo', null); } })();
   assert.match(html, /class="chip chip-modo"[^>]*aria-label="Telefoni: cambia modo"[^>]*>[\s\S]*?<span>Telefoni<\/span>/);
   assert.match(html, /<span class="nastrino" role="img" aria-label="È tempo di feste"><svg class="ico" data-ico="feste"/);
-  assert.match(html, /aria-label="Briscola: 2, 3 o 4 giocatori, circa 10 minuti"[\s\S]*?<span class="dati-riga gioco-dati" aria-hidden="true">/);
+  assert.match(html, /aria-label="Briscola: 2, 3 o 4 giocatori, circa 20-30 minuti"[\s\S]*?<span class="dati-riga gioco-dati" aria-hidden="true">/);
   const scheda = menuScreen({ view: 'gioco', id: 'briscola' }).html;
   assert.match(scheda, /<ul class="dati-riga dati"><li><span class="dato"><svg class="ico" data-ico="persone"[^>]*>.*?<\/svg><span>2, 3 o 4 giocatori<\/span>/);
-  assert.match(scheda, /<span>circa 10 minuti<\/span>/);
+  assert.match(scheda, /<span>circa 20-30 minuti<\/span>/);
   assert.match(scheda, /data-ico="carte"[^>]*>.*?<\/svg><span>Mazzo napoletano<\/span>/);
 });
 

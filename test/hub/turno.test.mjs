@@ -190,7 +190,7 @@ async function tavolo(game, n){
   return { t, giocatori, online, nav, doc, avvisi, stati };
 }
 
-test('con il tavolo vero: in una briscola a due ognuno vibra al più una volta per carta, e mai sui ridisegni', async () => {
+test('con il tavolo vero: in una briscola a due (al meglio di 3) ognuno vibra al più una volta per carta, e mai sui ridisegni', async () => {
   const { t, giocatori, online, nav, doc, avvisi, stati } = await tavolo('briscola', 2);
   const carte = [0, 0];
   // ogni stato disegnato due volte; il salotto è il primo stato
@@ -205,7 +205,7 @@ test('con il tavolo vero: in una briscola a due ognuno vibra al più una volta p
     await handle(t, giocatori[i], { t: 'mossa', action: sts[i].legal[0] }, { games: GAMES, online });
     carte[i]++;
     manda();
-    assert.ok(guard < 100);
+    assert.ok(guard < 400);
   }
   for (const i of [0, 1]){
     assert.ok(nav[i].v.length >= 1 && nav[i].v.length <= carte[i], `P${i}: ${nav[i].v.length} vibrazioni per ${carte[i]} carte`);

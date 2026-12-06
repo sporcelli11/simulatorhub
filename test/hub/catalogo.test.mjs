@@ -139,10 +139,11 @@ test('niente parole di denaro nel catalogo e nelle guide', () => {
   assert.ok(!DENARO.test(testi(GUIDE)));
 });
 
-test('decisioni dell\'utente: Burraco con il semipulito, Scopone «10 a testa», Briscola «circa 10 minuti»', () => {
+test('decisioni dell\'utente: Burraco con il semipulito, Scopone «10 a testa», Briscola al meglio di 3, «circa 20-30 minuti»', () => {
   assert.match(testi(guida('burraco')), /semipulito/);
   assert.match(testi(guida('scopone')), /10 a testa, tavola vuota \(scopone scientifico\)/);
-  assert.match(durataTesto(gameInfo('briscola'), true), /10 minuti/);
+  // al meglio di 3 (decisione del 06/12, G13): 2 o 3 smazzate da circa 10 minuti; prima, con una smazzata, «circa 10 minuti»
+  assert.match(durataTesto(gameInfo('briscola'), true), /20-30 minuti/);
 });
 
 test('nomi delle opzioni: names come oggetto o elenco, poi valori di riserva', () => {

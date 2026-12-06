@@ -151,10 +151,10 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
    «Carte» della tabella in Scopa e Scopone, nella classifica della fine nella Briscola. Righe della tabella più strette
    e facce più piccole, perché tutto entri senza scorrere (testi a 28 px) */
 .tv-tavolo .con-prese { max-width: none; grid-template-columns: fit-content(58%) minmax(0, 1fr); grid-auto-flow: row dense; align-items: start; align-content: start; gap: .5rem 2.5rem; }
-.tv-tavolo .sc-centro .sc-riepilogo.con-prese, .tv-tavolo .sn-centro .sn-riepilogo.con-prese, .tv-tavolo .ts-centro .ts-riepilogo.con-prese { font-size: 1em; }
+.tv-tavolo .sc-centro .sc-riepilogo.con-prese, .tv-tavolo .sn-centro .sn-riepilogo.con-prese, .tv-tavolo .ts-centro .ts-riepilogo.con-prese, .tv-tavolo .bt-centro .bt-riepilogo.con-prese { font-size: 1em; }
 .tv-tavolo .con-prese > * { grid-column: 1; }
 /* «Smazzata 1» la TV lo dice già nella barra in alto (smazzataN, avanza): qui non si ripete, e resta l'altezza */
-.tv-tavolo .con-prese > .sc-titolo, .tv-tavolo .con-prese > .sn-titolo, .tv-tavolo .con-prese > .ts-titolo { display: none; }
+.tv-tavolo .con-prese > .sc-titolo, .tv-tavolo .con-prese > .sn-titolo, .tv-tavolo .con-prese > .ts-titolo, .tv-tavolo .con-prese > .bt-titolo { display: none; }
 .tv-tavolo .con-prese > .prese { grid-column: 2; grid-row: 1 / span 4; }
 .tv-tavolo .con-prese table th, .tv-tavolo .con-prese table td { padding-top: .1rem; padding-bottom: .1rem; }
 .prese-tv { gap: .5rem; font-size: 1rem; }

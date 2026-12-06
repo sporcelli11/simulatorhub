@@ -41,7 +41,7 @@ export const GUIDE = Object.freeze({
     passi: [
       'Hai 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.',
       'A turno ognuno gioca una carta. Prende la briscola più alta; se non ce ne sono, la carta più alta del primo seme giocato.',
-      'Chi prende pesca per primo e gioca per primo. Finite le carte, vince chi ha più punti.',
+      'Chi prende pesca per primo e gioca per primo. Finite le carte, chi ha più punti vince la smazzata.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
@@ -64,9 +64,10 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Punti e fine', punti: [
         'Asso 11, tre 10, re 4, cavallo 3, fante 2; le altre carte 0. In tutto 120 punti.',
-        'Si gioca una smazzata: vince chi ha più punti.',
-        'In 2 e in 4 vince chi fa più di 60 punti; in 4 si contano quelli della coppia. 60 a 60 è patta.',
-        'In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, è patta.',
+        'Vince la smazzata chi ha più punti.',
+        'In 2 e in 4 vince chi fa più di 60 punti; in 4 si contano quelli della coppia. Con 60 a 60 la smazzata non va a nessuno.',
+        'In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, si gioca un’altra smazzata tra tutti e tre.',
+        'Di solito si gioca al meglio di 3: vince la partita chi vince 2 smazzate.',
       ] },
     ],
     carte: 'Dalla più forte: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.',
