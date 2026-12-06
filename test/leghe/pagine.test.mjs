@@ -90,7 +90,7 @@ test('lo storico dice i nomi dei giochi e la nuova edizione, mai le chiavi inter
   aggiorna(l, l.fine + 1);
   nuovaEdizione(l, { keyHash: H('a'), now: l.fine + 2 });
   rete = risponde(vista(l, H('a'), l.fine + 3));
-  const storico = visibile((await apri('STRCAB')).match(/<details class="lega-storico">[\s\S]*?<\/details>/)[0]);
+  const storico = visibile((await apri('STRCAB')).match(/<details class="lega-storico dettagli">[\s\S]*?<\/details>/)[0]);
   assert.match(storico, /Anna ha annullato una partita: Scala 40 · Anna, Bruno/);
   assert.match(storico, /Anna ha rimesso una partita: Scala 40 · Anna, Bruno/);
   assert.match(storico, /Anna ha fatto ripartire la lega: edizione 2/);
@@ -223,20 +223,22 @@ test('anteprima: il nome nella lega lo vede anche chi è al tavolo (punti a fine
   // l'esito a fine partita mostra i nomi della lega a tutto il tavolo, TV compresa
   const tv = esitoLegaHTML({ me: null, table: { esitoLega: { code: 'ANTEPR', nome: 'Giovedì', contata: true, righe: [{ id: 'g1', nome: 'Anna', punti: 3 }, { id: 'g2', nome: 'Bruno', punti: 0 }] } } }, { tv: true });
   // sulla TV: la coppa e il nome (letto «Lega Giovedì»), ogni persona con la pedina e i punti con la parola
-  assert.match(visibile(tv), /Giovedì A Anna \+3 punti B Bruno 0 punti/, 'la coppa con il nome della lega, la pedina e i punti con la parola');
-  assert.match(voci(tv), /^Lega \| 3 punti di lega \| 0 punti di lega$/, 'il lettore di schermo sente «Lega» e i punti di lega con la parola');
-  assert.match(tv, /<span aria-hidden="true">\+3 punti<\/span><span class="solo-voce">3 punti di lega<\/span>/, 'si vede «+3 punti», si legge «3 punti di lega»');
+  // una forma sola su TV e telefono (valutazione 54): «+3 punti di lega», scritto per tutti
+  assert.match(visibile(tv), /Giovedì A Anna \+3 punti di lega B Bruno 0 punti di lega/, 'la coppa con il nome della lega, la pedina e i punti di lega con la parola');
+  assert.match(voci(tv), /^Lega$/, 'il lettore di schermo sente «Lega» prima del nome; i punti li legge come si vedono');
+  const tel = esitoLegaHTML({ me: { id: 'g1' }, table: { members: [{ id: 'g1', name: 'Anna' }, { id: 'g2', name: 'Bruno' }], esitoLega: { code: 'ANTEPR', nome: 'Giovedì', contata: true, righe: [{ id: 'g1', nome: 'Anna', punti: 3 }, { id: 'g2', nome: 'Bruno', punti: 0 }] } } });
+  assert.match(visibile(tel), /Giovedì A Anna tu \+3 punti di lega B Bruno 0 punti di lega Classifica/, 'sul telefono la stessa forma, con la pedina e «tu»');
   assert.ok(!/href="#\/lega\//.test(tv), 'sulla TV niente collegamento alla classifica');
 });
 
 test('punti a fine partita: oltre il limite del giorno lo «0» dice perché', () => {
   const st = { me: { id: 'g1' }, table: { esitoLega: { code: 'LTREAA', nome: 'Giovedì', contata: true, righe: [{ id: 'g1', nome: 'Anna', punti: 0, rank: 1, oltre: true }, { id: 'g2', nome: 'Bruno', punti: 0, rank: 2 }] } } };
   const html = visibile(esitoLegaHTML(st));
-  assert.match(html, /Anna 0 · oltre il limite del giorno/);
-  assert.ok(!/Bruno 0 · oltre/.test(html), 'Bruno ha perso: niente nota');
+  assert.match(html, /Anna tu 0 punti di lega · oltre il limite del giorno/);
+  assert.ok(!/Bruno 0 punti di lega · oltre/.test(html), 'Bruno ha perso: niente nota');
   const tv = visibile(esitoLegaHTML(st, { tv: true }));
-  assert.match(tv, /Anna 0 punti oltre il limite del giorno/, 'anche sulla TV, accanto allo «0»');
-  assert.ok(!/Bruno 0 punti oltre/.test(tv), 'sulla TV Bruno niente nota');
+  assert.match(tv, /Anna 0 punti di lega · oltre il limite del giorno/, 'anche sulla TV, accanto allo «0», e senza «tu»: la TV è di tutti');
+  assert.ok(!/Bruno 0 punti di lega · oltre/.test(tv), 'sulla TV Bruno niente nota');
 });
 
 test('punti a fine partita sulla TV: se non conta, l’etichetta «Non conta» e il motivo resta scritto', () => {

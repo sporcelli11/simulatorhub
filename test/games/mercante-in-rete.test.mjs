@@ -555,7 +555,8 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   m.act(2, { type: 'vendi', card: mine, price: 5 });
   assert.ok(ui.hand(stFor(m, 2), mine).includes(`data-act="togli:${mine}"`));
   assert.match(ui.hand(stFor(m, 3)), new RegExp(`data-act="compra:${mine}" aria-label="5 gettoni: compra [^"]+ da &lt;b&gt;Lella"`));
-  assert.match(ui.table(stFor(m, null)), /In vendita tra giocatori: .* di &lt;b&gt;Lella a 5/);
+  // sulla TV ogni carta in vendita è un'entità: la figura, la pedina di chi vende, il prezzo con la parola
+  assert.match(ui.table(stFor(m, null)), /class="mr-offerta-voce" role="img" aria-label="[^"]+ di &lt;b&gt;Lella: 5 gettoni">.*?class="mr-u">gettoni</);
   m.act(3, { type: 'compra', card: mine });
   assert.match(ui.table(stFor(m, null)), /Tonino compra .* da &lt;b&gt;Lella per 5 gettoni/);
   m.act(0, { type: 'estrai' });

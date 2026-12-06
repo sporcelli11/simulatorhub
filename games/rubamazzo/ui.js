@@ -8,7 +8,7 @@
 // tavolo; anche il lancio verso l'alto). Con la carta alzata gli stessi punti d'arrivo accesi si toccano.
 // sel: la carta scelta sul telefono (stringa, es. 'C7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina, scena, prende, unAttimo, targhetta, valoreFine, chiFa, chi as chiDi, parolaDi } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina, scena, prende, unAttimo, targhetta, valoreFine, chiFa, chi as chiDi, parolaPrese, chiRiga, vinceChi } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, inTavola } from '../../apps/hub/src/arrivi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -23,8 +23,9 @@ const arriviDi = (m) => (m.ruba != null ? [suMazzetto(m.ruba)] : m.take.length ?
 
 /** Chi ha appena preso o rubato, in poche parole (il momento del telefono e della TV): la sua pedina e la frase. */
 const mossa = (st, mv) => (mv.ruba != null ? chiFa(chiDi(st, mv.seat), { testo: `${esc(nameOf(st, mv.seat))} ruba ${esc(aNome(nameOf(st, mv.ruba)))}`, anello: 'prende' }) : prende(st, mv.seat));
-/** Le carte del mazzetto: l'icona delle prese con il numero e la parola «carte» (sono carte, non prese). */
-const mazzetto = (n, etichetta, opts = {}) => conta('prese', n, etichetta, { parola: parolaDi('carte', n), ...opts });
+/** Le carte del mazzetto: l'icona delle prese con il numero e «carte prese» (la parola «carte» da sola, sotto i
+ *  dorsi, si leggeva come le carte in mano). Nella barra stretta del telefono basta «prese» (barra: true). */
+const mazzetto = (n, etichetta, { barra = false, ...opts } = {}) => conta('prese', n, etichetta, barra ? opts : { parola: parolaPrese(n), ...opts });
 
 
 export default {
@@ -38,7 +39,7 @@ export default {
   /** Il tuo mazzetto nella barra (09 §4): quante carte ci sono, quando ce ne sono (R12). */
   conti(st){
     const n = st.view.piles[st.me.seat]?.count;
-    return n ? mazzetto(n, `${count(n, 'carta', 'carte')} nel tuo mazzetto`) : '';
+    return n ? mazzetto(n, `${count(n, 'carta presa', 'carte prese')} nel tuo mazzetto`, { barra: true }) : '';
   },
 
   /** Fotogrammi: dopo una presa o un furto si vede per un attimo che cosa è stato preso, poi le carte vanno al mazzetto. */
@@ -77,7 +78,7 @@ export default {
       const backs = mine ? '' : `<span class="rm-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="rm-posto p-${placeOf(seat, viewer, n)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}${robbed ? ' derubato' : ''}${mine ? ' mio' : ''}" data-k="rm-posto-${seat}">
         ${mine ? '' : `<span class="rm-chi chi">${pedina(st, seat)}<span class="rm-nome chi-nome">${esc(nameOf(st, seat))}</span></span>`}
-        <div class="rm-mazzetto"${mine ? '' : ` data-drop="${suMazzetto(seat)}"`} role="group" aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta', 'carte')}">${top}${pile.count && !mine ? mazzetto(pile.count, '', { piccola: true, classe: 'rm-conta', nascosta: true }) : ''}</div>
+        <div class="rm-mazzetto"${mine ? '' : ` data-drop="${suMazzetto(seat)}"`} role="group" aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta presa', 'carte prese')}">${top}${!mine ? mazzetto(pile.count, '', { piccola: true, classe: 'rm-conta', nascosta: true }) : ''}</div>
         ${backs}</div>`;
     }).join('');
 
@@ -93,7 +94,7 @@ export default {
       const furto = mv && mv.ruba != null ? scena({ livello: 2, titolo: 'Mazzo rubato', sotto: st.me?.seat === mv.seat ? '' : nameOf(st, mv.seat), carte: [mv.card], chiave: `rm-${mv.n}-furto-${mv.ruba}` }) : '';
       const move = mv ? `<div class="rm-mossa ${mv.ruba != null ? 'rm-furto' : ''}"><span class="rm-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'rm-giocata' })}${furto}</div>` : '';
       const stock = `<span class="rm-mazzo">${v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { piccola: true }) : targhetta('Ultima mano', { tono: 'attenzione' })}</span>`;
-      centre = `${move}<div class="rm-tavola ${v.table.length > 7 ? 'rm-fitte' : ''}" role="group" aria-label="Carte in tavola">${cards || '<span class="rm-vuota">Tavola vuota</span>'}</div>${stock}`;
+      centre = `${move}<div class="rm-tavola${v.table.length > 7 ? ' rm-fitte' : ''}${v.table.length > 5 ? ' rm-molte' : ''}" role="group" aria-label="Carte in tavola">${cards || '<span class="rm-vuota">Tavola vuota</span>'}</div>${stock}`;
     }
     return `<div class="rm n${n}" ${DROP_TAVOLO}>${seats}<div class="rm-centro">${centre}</div></div>`;
   },
@@ -143,10 +144,11 @@ export default {
     const mine = st.me?.seat ?? null;
     const names = r.winners.map((s) => esc(nameOf(st, s))).join(' e ');
     let title;
-    if (mine == null) title = r.draw ? `Patta tra ${names}` : `Vince ${names}`;
+    if (mine == null) title = r.draw ? `Patta tra ${names}` : vinceChi(r.winners.map((s) => nameOf(st, s)));
     else if (r.winners.includes(mine)) title = r.draw ? 'Patta: siete pari' : 'Hai vinto';
     else title = 'Hai perso';
-    // il numero con l'icona delle prese e la parola (09 §2.3, 14 §1); per chi legge con la voce, la riga dice «Anna: 22 carte»
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })} aria-label="${esc(x.name)}: ${count(x.c, 'carta', 'carte')}"><span>${esc(x.name)}</span>${valoreFine(x.c, { ico: 'prese', parola: parolaDi('carte', x.c) })}</li>`).join('')}</ol>`;
+    // chi (pedina e nome) e il numero con l'icona delle prese e «carte prese» (09 §2.3, 14 §1); per chi legge con la
+    // voce, la riga dice «Anna: 22 carte prese»
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })} aria-label="${esc(x.name)}: ${count(x.c, 'carta presa', 'carte prese')}"><span class="fine-chi">${chiRiga(st, [x.seat])}</span>${valoreFine(x.c, { ico: 'prese', parola: parolaPrese(x.c) })}</li>`).join('')}</ol>`;
   },
 };

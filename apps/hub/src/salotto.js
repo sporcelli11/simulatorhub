@@ -129,7 +129,7 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
     </div>`;
   }
   if (!g) return `<div class="salotto">${bars}${testa(r, null, true)}${ovale}${lega}<h1 class="titolo-schermo">Che gioco?</h1>
-    <button class="bt" type="button" data-act="cambia-gioco">${ICON.carte}<span>Scegli il gioco</span></button></div>`;
+    <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button></div>`;
   // la riga di stato: «TV collegata» (etichetta di stato) e quanti mancano (persone e parole)
   const riga = `${conTv && tvOk ? stato('tv-collegata') : ''}${manca ? dato({ ico: 'persone', valore: manca }) : ''}`;
   const principale = conTv ? (tvOk ? '' : `<button class="bt btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button>`)

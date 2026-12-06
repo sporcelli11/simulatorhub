@@ -55,14 +55,21 @@ export function esitoLegaTV(st){
     const perche = e.perche === 'pochi' ? 'servono due persone della lega, una contro l’altra' : e.perche === 'finita' ? 'la lega è finita' : '';
     return perche ? `<div class="esito-lega tv-esito-lega non-conta"><p class="tv-esito-testa" aria-hidden="true">${testa}${stato('non-conta')}<span class="tv-esito-perche">${perche}</span></p>${soloVoce(`Non conta per la lega ${nome}: ${perche}.`)}</div>` : '';
   }
+  return `<div class="esito-lega tv-esito-lega"><p class="tv-esito-testa">${soloVoce('Lega')}${testa}</p>${righeEsitoLega(st, e, { classe: 'tv-esito-righe', tu: false })}</div>`;
+}
+
+/** Le righe dei punti di lega a fine partita, una forma sola per TV e telefono (valutazione 54): la persona (pedina,
+ *  nome, «tu» per chi guarda dal telefono, mai sulla TV che è di tutti) e «+3 punti di lega» con la stella; lo «0» oltre il limite del giorno dice perché,
+ *  accanto («0 punti di lega · oltre il limite del giorno»). */
+export function righeEsitoLega(st, e, { classe = '', tu = true } = {}){
   const ms = st.table.members || [];
   const righe = e.righe.map((r, j) => {
     const i = ms.findIndex((m) => m.id === r.id);
     const p = r.punti || 0;
-    const v = dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'}`, voce: `${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
-    return `<li>${persona({ nome: r.nome, colore: (i < 0 ? j : i) + 1 })}${v}${r.oltre ? '<small class="tv-esito-perche">oltre il limite del giorno</small>' : ''}</li>`;
+    const v = dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
+    return `<li>${persona({ nome: r.nome, colore: (i < 0 ? j : i) + 1, io: tu && !!(r.id && r.id === st.me?.id) })}${v}${r.oltre ? '<small class="tv-esito-perche">· oltre il limite del giorno</small>' : ''}</li>`;
   }).join('');
-  return `<div class="esito-lega tv-esito-lega"><p class="tv-esito-testa">${soloVoce('Lega')}${testa}</p><ul class="tv-esito-righe">${righe}</ul></div>`;
+  return `<ul class="esito-righe${classe ? ` ${classe}` : ''}">${righe}</ul>`;
 }
 
 /**
@@ -76,8 +83,10 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   const over = st.table.phase === 'fine';
   const frase = !over && ui.moment ? ui.moment(st) : '';
   const chi = frase ? turnoNelMomento(st, frase) : null;
+  // a che punto è la partita (mano, smazzata, presa, traguardo): accanto al nome del gioco, nello stesso posto per tutti
+  const avanza = !over && ui.avanza ? (ui.avanza(st) || []).filter(Boolean) : [];
   return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}">${bars}${giraHTML()}
-    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</header>
+    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</header>
     <main class="tv-tavolo">${aperti(ui.table(st))}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}</span></p>` : ''}
     ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`) : ''}

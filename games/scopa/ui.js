@@ -7,7 +7,7 @@
 // tavolo (data-drop="tavolo", la radice del tavolo; anche il lancio verso l'alto). Con la carta alzata gli stessi
 // punti d'arrivo accesi si toccano. sel: la carta alzata, oppure { carta, su } mentre si sceglie il gruppo.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, conti, rigaFine, conta, pedina, dettagli, prende, unAttimo, targhetta, valoreFine, squadra, chiFa, chi as chiDi, parolaDi } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, conti, rigaFine, conta, pedina, dettagli, prende, unAttimo, targhetta, valoreFine, squadra, chiFa, chi as chiDi, parolaPrese, chiRiga, vinceChi, smazzataN, siVinceA } from '../../apps/hub/src/frasi.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa, facceGruppo } from '../../apps/hub/src/arrivi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 
@@ -24,11 +24,15 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // le facce nei gruppi non sono «le» carte: data-faccia, non data-card (arrivi.js, facceGruppo)
 const faces = (cards) => facceGruppo(cards.map((c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' })).join(''));
 
-/** I conti di una coppia o di un giocatore come pillole icona + numero (09 §2.3), solo quelli più grandi di 0 (R12). */
-function pillole(v, team, opts = {}){
+/** I conti di una coppia o di un giocatore come pillole icona + numero + parola (09 §2.3, 14 §1): ai posti sempre
+ *  tutti e tre, anche a 0, così ogni posto ha gli stessi dati nello stesso ordine; nella barra del telefono solo quelli
+ *  più grandi di 0 (R12, zeri: false) e le carte prese con la sola parola «prese» sotto il numero. */
+function pillole(v, team, { zeri = true, barra = false, ...opts } = {}){
   const prese = v.wonCounts[team], scope = v.sweeps[team], punti = v.scores[team];
-  return [scope && conta('scopa', scope, count(scope, 'scopa', 'scope'), opts), prese && conta('prese', prese, count(prese, 'carta presa', 'carte prese'), { ...opts, parola: parolaDi('carte', prese) }),
-    punti && conta('punti', punti, count(punti, 'punto', 'punti'), { ...opts, classe: 'sc-punti' })];
+  const c = (n) => zeri || n;
+  return [c(scope) && conta('scopa', scope, count(scope, 'scopa', 'scope'), opts),
+    c(prese) && conta('prese', prese, `${prese} ${parolaPrese(prese)}`, barra ? opts : { ...opts, parola: parolaPrese(prese) }),
+    c(punti) && conta('punti', punti, count(punti, 'punto', 'punti'), { ...opts, classe: 'sc-punti' })];
 }
 
 /** Chi ha appena preso: la pedina e la frase («Prende Anna», «Scopa di Anna!»). */
@@ -95,7 +99,12 @@ export default {
 
   /** I tuoi conti nella barra (09 §4): scope, carte prese e punti tuoi o della tua coppia, quando ci sono (R12). */
   conti(st){
-    return pillole(st.view, st.view.teams[st.me.seat]).filter(Boolean).join('');
+    return pillole(st.view, st.view.teams[st.me.seat], { zeri: false, barra: true }).filter(Boolean).join('');
+  },
+
+  /** A che punto è la partita, sulla TV (tv.js): la smazzata e il traguardo. */
+  avanza(st){
+    return [smazzataN(st.view.deal), siVinceA(st.view.target)];
   },
 
   /** sel (facoltativo): la carta scelta sul telefono; se ha una sola presa possibile, la presa si evidenzia in tavola.
@@ -199,9 +208,10 @@ export default {
     const groups = r.points.map((p, team) => ({ p, team, name: teamName(st, team) }));
     groups.sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
-    const title = mine == null ? `Vince ${esc(groups[0].name)}` : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
-    // i punti con l'icona e la parola (14 §1); in 4 il segno della coppia accanto ai nomi
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span>${n === 4 ? squadra(g.team) : ''}${esc(g.name)}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
+    const posti = (team) => Array.from({ length: n }, (_, i) => i).filter((i) => v.teams[i] === team);
+    const title = mine == null ? vinceChi(posti(groups[0].team).map((i) => nameOf(st, i))) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
+    // chi (pedina e nome, le coppie con il loro segno e le pedine sovrapposte) e i punti con l'icona e la parola (14 §1)
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${n === 4 ? squadra(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${summaryHTML(st, { title: false })}`;
   },
 };

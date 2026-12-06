@@ -1,6 +1,7 @@
 # 14 · Informazioni come entità
 
-05/12/2026. Base: commit `b41d9b3`. Vale sopra 00 §4.5 e §6 e sopra 09 §2 dove parlano di dati, date e stati.
+05/12/2026. Base: commit `b41d9b3`. Aggiornato il 06/12/2026 con i correttivi della seconda valutazione (§11). Vale
+sopra 00 §4.5 e §6 e sopra 09 §2 dove parlano di dati, date e stati.
 
 Le richieste dell'utente:
 
@@ -25,7 +26,9 @@ attributo ha **una** forma visiva, la stessa in tutto il prodotto, disegnata da 
 4. **Le scadenze hanno sempre il verso**: «fino a ven 18 dic», «ultimo giorno». Mai «mezzanotte» (è il primo minuto
    del giorno, non l'ultimo). Si calcolano da `fine - 1`. La chiusura esatta si scrive **una volta sola**, nella
    pagina della lega: «fino alle 23:59 di venerdì 18 dicembre».
-5. **Un'icona, un significato** in tutto il prodotto: il registro è `SIGNIFICATI` in `apps/hub/src/icons.js`.
+5. **Un'icona, un significato** in tutto il prodotto: il registro è `SIGNIFICATI` in `apps/hub/src/icons.js`. Le
+   icone che stanno sulla stessa schermata (`VICINE`) devono distinguersi a 24 px in scala di grigi: la prova le
+   disegna senza browser (`test/hub/icone-grigio.mjs`) e confronta i grigi.
 6. **Meno di 12 icone accanto a un valore** (`CON_VALORE`): le altre stanno solo accanto a una parola.
 7. **Un dato compare una volta sola per schermo.**
 8. **Restano frasi**: righe dello storico, condizioni, motivi, regole, errori, conferme (§5).
@@ -49,9 +52,13 @@ attributo ha **una** forma visiva, la stessa in tutto il prodotto, disegnata da 
 | Lega, tavolo | codice | lettere spaziate, senza icona | «RFRSCA» | `codice(c, { di })` |
 | Partita | quando | giorno e ora, senza icona (l'orologio è la durata) | «oggi, 21:30» · «3 dic, 21:30» | `quandoDato(ts)` |
 | Partita | punti | stella + numero e parola | «3 punti» | `punti(n)` |
+| Partita | a che punto è | parole accanto al nome del gioco, sulla TV | «smazzata 2 · presa 3 di 10 · si vince a 21» | `ui.avanza(st)`, `manoN`, `smazzataN`, `presaN`, `siVinceA` |
+| Partita | carte prese | mazzetto steso + numero e «carte prese»; nella barra stretta del telefono «prese» sotto il numero | «11 carte prese» · «4 prese» | `conta('prese', n, …, { parola: parolaPrese(n) })` |
+| Partita | quante ne restano | numero e parola, senza icona | «76 nel sacchetto» · «2 da prendere» | `contaParola(n, parola, voce)` |
+| Lega, a fine partita | punti di lega | persona + stella + «+3 punti di lega», uguale su TV e telefono; lo «0» oltre il limite dice perché | «Anna +3 punti di lega» | `righeEsitoLega(st, e)` |
 | Partita | conta per la lega | etichetta di stato | «Conta» · «Non conta» · «Annullata» | `stato('conta')` |
-| Persona | chi è | pedina con l'iniziale + nome scritto + segni con la parola | «Anna tu · capotavola» | `persona(p)` |
-| Persona | segni | parola, con l'icona solo dove ne ha una | capotavola, organizza, ospite, computer, non collegato, di turno | `persona(p)` |
+| Persona | chi è | pedina con l'iniziale + nome scritto + segni con la parola | «Anna tu · Capotavola» | `persona(p)` |
+| Persona | segni | parola con la maiuscola (è un'etichetta), con l'icona solo dove ne ha una; «tu» resta minuscolo e non va mai sulla TV | Capotavola, Organizza, Ospite, Computer bravo, Non collegato, Di turno | `persona(p)` |
 | Evento | una cosa successa | frase + icona della categoria + ora | «oggi, 20:15 Bruno entra nella lega» | `eventoHTML(e)` |
 | Albo d'oro | mese | mese e anno | «dicembre 2026» | `meseLungo(x)` |
 
@@ -133,10 +140,10 @@ separatori). Due forme per ogni dato: breve sullo schermo, per esteso per il let
 | Codice della lega e della TV | `<p aria-label="Codice …">` | il codice `aria-hidden` e il testo nascosto «Codice della lega: R F R S C A» |
 | TV in attesa: chi è seduto | «Anna · capotavola», «computer · bravo» in sigle piccole (26 px) | `persona()`: la pedina nel colore d'arrivo, il nome e i segni con la parola (capotavola, computer bravo, non collegato) |
 | TV in attesa: come sta il tavolo | «Al tavolo (2)», «2 di 4», «Si può cominciare: il capotavola dà il via dal telefono» | l'etichetta «Pronti»; se mancano persone «Mancano 3 giocatori» (le parole del telefono) con un posto tratteggiato per ognuno e «o il computer»; «2-4» solo nella fascia del gioco |
-| TV in attesa: i tre passi e la striscia del computer | frasi lunghe accanto al numero del passo | la freccia di «entra», la pedina con il «?», la pedina di chi dà il via; «Le carte restano sui telefoni» con le carte; la frase intera al lettore di schermo |
+| TV in attesa: i tre passi e la striscia del computer | frasi lunghe accanto al numero del passo | la freccia di «entra», un posto vuoto tratteggiato con la matita («Scrivi il tuo nome»), la pedina di chi dà il via; «Le carte restano sui telefoni» con le carte; la frase intera al lettore di schermo |
 | Barra della TV in partita | «Tavolo ABCDE» (27 px) | il codice come dato, letto lettera per lettera |
 | TV in partita e alla fine | «Tocca ad Anna», «Ancora? Decide Anna» solo testo | la pedina di Anna accanto al nome |
-| Lega alla fine della partita, sulla TV | frase «Anna prende 3 punti per la lega» | la persona con la pedina e «+3 punti» (stella); «Non conta» come etichetta con il motivo scritto |
+| Lega alla fine della partita, sulla TV | frase «Anna prende 3 punti per la lega» | la persona con la pedina e «+3 punti di lega» (stella), la stessa riga del telefono; «Non conta» come etichetta con il motivo scritto |
 | Aiuto «Come si fa» (TV) | due paragrafi per ogni modo | i dispositivi come etichette, lo schema con le icone, TV «il tavolo» · carte «le tue carte qui», i percorsi «Centro di Controllo › Duplica schermo» |
 | Telefono in verticale sulla pagina della TV | «Gira lo schermo» in un `::before` del CSS | un elemento vero con l'icona della TV |
 | Classifica della lega | la corona sul primo | niente corona: la corona è di chi decide (capotavola, chi organizza) |
@@ -161,6 +168,13 @@ separatori). Due forme per ogni dato: breve sullo schermo, per esteso per il let
   uno schermo toglie le sue righe e abbassa i numeri: **la lista deve arrivare vuota**. Non si aggiungono righe.
   Per vedere tutti i posti di uno schermo (i controlli ne stampano quattro): `MISURE_ENTITA=/percorso/elenco.jsonl`
   davanti al comando e2e scrive una riga per ogni posto trovato, anche quelli della lista.
+- `tools/e2e/hub-partita.mjs` (06/12/2026), sul telefono a 360×640 e 412×915 e sulla TV: **nessuna carta copre nomi,
+  pedine e contatori** (`copertiDaCarte`: cinque punti di ogni scritta, chi sta sopra); **scritte intere** (di lato
+  mai fuori dallo schermo; in alto e in basso mai a metà sul bordo del tavolo che scorre); sulla TV **tutto dentro lo
+  schermo**, **nessun testo sovrapposto** (anche quando uno copre l'altro) e **nomi interi** (`scrollWidth ≤
+  clientWidth`). In più: Tressette e Rubamazzo in quattro e Cucù in cinque sulla TV con i nomi lunghi delle prove dei
+  giochi; il Mercante in tre, sei e otto nelle tre fasi (asta, estrazione, carte in vendita), sulla TV e sul telefono
+  a 360×640. `tools/e2e/hub-leghe.mjs` fotografa la TV alla fine: la partita che conta e quella che non conta.
 - Che cosa c'è nella lista il 05/12/2026 (misurato con `design-check.mjs` e `hub-partita.mjs V V12`): testi della TV
   tra 24 e 28 px (la barra «Tavolo ABCDE», la TV in attesa, i punteggi di Tressette, Scala 40, Scopone e le tabelle);
   `aria-label` senza ruolo (le carte di `cardHTML` e le zone del tavolo di otto giochi); icona + numero nudo (tutti i
@@ -172,11 +186,13 @@ separatori). Due forme per ogni dato: breve sullo schermo, per esteso per il let
 Non verificato. Da provare con persone oltre i 65 anni e con bambini, su un telefono vero e su una TV:
 
 - persone «2-4» e orologio «15'» senza parola: si capiscono?
+- «11 carte prese» accanto all'avversario e «4 prese» nella barra: si capisce che sono le carte vinte, non quelle in
+  mano? E «smazzata 2 · presa 3 di 10» accanto al nome del gioco sulla TV?
 - «fino a ven 18 dic» e «ultimo giorno»: si capisce fino a quando si gioca?
 - le etichette di stato si distinguono dai pulsanti (nessuno prova a toccarle)?
 - il mazzetto steso (`prese`) si distingue dal mazzo da cui si pesca, sulla TV a tre metri?
-- sulla TV in attesa, i posti tratteggiati con il «+» e la pedina con il «?»: si capisce che manca qualcuno e che
-  ci si siede scrivendo il nome?
+- sulla TV in attesa, i posti tratteggiati con il «+» e il posto tratteggiato con la matita: si capisce che manca
+  qualcuno e che ci si siede scrivendo il nome?
 - «Pronti» sulla TV: si capisce che si può cominciare e chi dà il via?
 
 ## 10. Come si usano i pezzi
@@ -193,3 +209,41 @@ persona({ nome: 'Anna', colore: 1, capo: true, io: true });
 eventoHTML({ categoria: CATEGORIA_STORICO_LEGA[s.cosa], frase, at: s.at });
 scadenza(l).esatta;   // «fino alle 23:59 di venerdì 18 dicembre»: una volta sola, nella pagina della lega
 ```
+
+## 11. Correttivi della seconda valutazione (06/12/2026)
+
+Due revisori hanno guardato le schermate. Fatto (il numero è quello della loro lista):
+
+- **1, 9, 54 · una forma per dato.** Carte prese: «carte prese» sulla TV, nei posti degli avversari e alla fine,
+  «prese» sotto il numero nella barra, «carte» solo per il mazzo. Punti di lega: «+3 punti di lega» con la persona su
+  TV e telefono (`righeEsitoLega`), «tu» scritto, «·» tra i dati.
+- **2, 5, 6, 16, 52 · niente si copre, niente si taglia.** Scala 40: il contatore sotto il Tallone. Tressette: il
+  mazzo nel riquadro; in due la presa sta di lato e il tuo posto a sinistra della presa; in quattro sulla TV la presa
+  a 15vh non copre più il nome di chi sta sotto. Rubamazzo: sul telefono la tavola ha la sua fila e il mazzo sta
+  accanto al tuo mazzetto; sulla TV i posti in alto e in basso stanno su una riga e la carta giocata accanto alla
+  tavola. Briscola: il posto di fronte su una riga, il contatore del mazzo resta nello schermo a 360×640. Cucù: in
+  tre la carta a sinistra di pedina, nome e stati.
+- **3, 31, 32, 38, 40 · Mercante.** Sul telefono «In vendita», il cartellino sotto la carta, premi bassi. Sulla TV fino a
+  6 posti una fila sola; da 7 a 10 due colonne di righe basse; l'etichetta della scena sopra la carta; il lotto di più
+  carte in medio; con carte in vendita la carta estratta in medio; «Mercante» sotto il nome.
+- **4, 43, 47 · Burraco e Tombola.** Una sola forma di squadra alla fine; pozzetti e burraco come etichette («Preso»,
+  «Da fare»); «In palio: quaterna», «76 nel sacchetto».
+- **10, 12, 17 · Leghe.** `.riga-lega` senza anello, `.dettagli`, il codice in giallo dappertutto.
+- **11, 39, 41 · a che punto è la partita.** La striscia `avanza()` accanto al nome del gioco sulla TV (Scopa, Scopone,
+  Tressette, Cucù, Sette e mezzo, Scala 40, Burraco); nella barra del telefono il numero sopra la parola («4 di 10»).
+- **13, 14/48, 15, 33, 46, 49, 51.** Accusa del Tressette piatta; etichette con la maiuscola; la matita nel posto vuoto
+  del passo 2; i nomi del Cucù vanno a capo sulla TV; i contatori anche a 0; «Vince …» per chi guarda dalla TV.
+- **19/45.** Le schermate orfane (prodotte da script che non esistono più) sono tolte dalla cartella delle schermate
+  invece di essere rifatte.
+
+Non fatto, con il motivo:
+
+- Il traguardo non ha un'icona: `CON_VALORE` deve restare sotto 12 (§1, regola 6); resta una parola nella striscia.
+- La nota dell'anteprima della lega («Il nome si vede in classifica e al tavolo…») resta: dice a chi entra dove finisce
+  il suo nome (riservatezza) e la prova delle pagine la chiede.
+- Cucù in quattro o più sul telefono a 360×640: i posti sono in tre colonne strette e la griglia scorre (come
+  prima); le prove guardano il Cucù in tre.
+- Sette e mezzo sul telefono alto meno di 700 px: a mano finita le carte degli altri non si vedono, restano il punteggio
+  e l'esito di ognuno. È una scelta: così la tua mano e i pulsanti restano nello schermo.
+- Il test con persone oltre i 65 anni e con bambini: **da verificare con persone (L5)** (§9).
+

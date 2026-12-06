@@ -2,7 +2,7 @@
 // Pelle «Sul tavolo» (09): il numero uscito su un disco d'oro, i premi a pillola; sul telefono il tabellone e i più
 // vicini restano sulla TV, i numeri nel sacchetto vanno nella barra (conti).
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, conta, tuoTurno, scena, targhetta, persone, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, contaParola, tuoTurno, scena, targhetta, persone, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
@@ -15,8 +15,9 @@ const who = (st, p) => [...new Set(p.winners.map((w) => w.seat))].map((s) => esc
 export default {
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
 
-  /** I tuoi conti nella barra (09 §4): quanti numeri restano nel sacchetto. */
-  conti(st){ return conta('mazzo', st.view.left, `${st.view.left} numeri nel sacchetto`, { parola: st.view.left === 1 ? 'numero' : 'numeri' }); },
+  /** I tuoi conti nella barra (09 §4): quanti numeri restano nel sacchetto («76 nel sacchetto»; senza l'icona del mazzo,
+   *  che è delle carte). */
+  conti(st){ return contaParola(st.view.left, 'nel sacchetto', `${st.view.left} ${st.view.left === 1 ? 'numero' : 'numeri'} nel sacchetto`); },
 
   table(st){
     const v = st.view, drawn = new Set(v.drawn);
@@ -28,12 +29,16 @@ export default {
       // la partita lo dice già la fine (livello 4)
       const annuncio = won && st.table.phase !== 'fine' ? scena({ livello: p === 'tombola' ? 3 : 2, titolo: PRIZE_NAMES[p],
         sotto: [...new Set(won.winners.map((w) => w.seat))].map((s) => nameOf(st, s)).join(', '), chiave: `tb-${p}-${won.number}` }) : '';
-      return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}">${annuncio}<span>${PRIZE_NAMES[p]}</span>${won ? `<b>${who(st, won)} con ${ilNumero(won.number)}</b>` : v.nextPrize === p ? '<b>in palio</b>' : ''}</li>`;
+      // la stessa forma delle righe della fine (valutazione 43): il premio, il numero che l'ha fatto nel suo disco, chi
+      // l'ha fatto con la pedina; il premio in palio con la sua targhetta
+      return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}"${won ? ` aria-label="${PRIZE_NAMES[p]} con ${ilNumero(won.number)}: ${who(st, won)}"` : ''}>${annuncio}<span>${PRIZE_NAMES[p]}${won ? ` <span class="tb-con">${won.number}</span>` : ''}</span>${won ? `<span class="fine-chi">${persone(st, seatsOf(won))}</span>` : v.nextPrize === p ? targhetta('In palio', { tono: 'attenzione' }) : ''}</li>`;
     }).join('');
+    // sul telefono, sotto il numero, solo il premio in palio: una targhetta piatta, senza anello (valutazione 15)
+    const inPalio = v.nextPrize ? targhetta(`In palio: ${PRIZE_NAMES[v.nextPrize].toLowerCase()}`, { tono: 'attenzione', classe: 'tb-in-palio' }) : '';
     const close = st.table.members.filter((m) => m.seat != null).map((m) => ({ name: m.name, miss: v.missing[m.seat] })).sort((a, b) => a.miss - b.miss).slice(0, 5)
       .map((x) => `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss === 1 ? 'ne manca 1' : `ne mancano ${x.miss}`}</b></li>`).join('');
     return `<div class="tb">
-      <div class="tb-ultimo"><span class="tb-etichetta">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last ?? '·'}</span><span class="tb-restano">${v.left} numeri nel sacchetto</span></div>
+      <div class="tb-ultimo"><span class="tb-etichetta">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last ?? '·'}</span><span class="tb-restano">${v.left} numeri nel sacchetto</span>${inPalio}</div>
       <div class="tb-tabellone" role="img" aria-label="Tabellone: ${v.drawn.length} numeri usciti">${cells}</div>
       <div class="tb-lato"><h3>Premi</h3><ul class="tb-premi">${prizes}</ul><h3>Più vicini alla tombola</h3><ol class="tb-vicini">${close}</ol></div>
     </div>`;

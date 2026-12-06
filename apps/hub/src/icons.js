@@ -51,7 +51,9 @@ const DISEGNI = {
   carte: '<rect x="3" y="5" width="11" height="16" rx="2"/><path d="M10 3.5 18.5 3a2 2 0 0 1 2 1.9l.5 13.5a2 2 0 0 1-1.9 2l-1.6.1"/>',
   // le carte prese: il mazzetto coperto, steso di lato (il mazzo da cui si pesca è dritto)
   prese: '<path d="M5 5.5h14"/><rect x="2.5" y="8.5" width="19" height="11.5" rx="2"/><path d="M12 11.3l2.6 2.95L12 17.2l-2.6-2.95z" fill="currentColor" stroke="none"/>',
-  mazzo: '<rect x="5" y="7" width="11" height="14" rx="2"/><path d="M8 4h9a2 2 0 0 1 2 2v12"/>',
+  // il mazzo da cui si pesca: una carta vista dall'alto e, sotto, lo spessore della pila (due bordi); diverso dalle
+  // carte in mano (due carte sfalsate) e dalle carte prese (il mazzetto steso di lato)
+  mazzo: '<rect x="5" y="2.5" width="14" height="12.5" rx="2"/><path d="M5 18.5h14M5 21.5h14"/>',
   punti: '<path d="M12 2.2l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17.3l-6.2 3.6 1.6-6.9L2.1 9.3l7-.7z" fill="currentColor" stroke="none"/>',
   gettone: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
   vita: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.3a4.1 4.1 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="currentColor" stroke="none"/>',
@@ -69,8 +71,16 @@ const DISEGNI = {
   mazziere: '<rect x="8.5" y="11.5" width="7" height="9.5" rx="1.5"/><rect x="1.8" y="3.5" width="6" height="8.5" rx="1.3" transform="rotate(-18 4.8 7.75)"/><rect x="16.2" y="3.5" width="6" height="8.5" rx="1.3" transform="rotate(18 19.2 7.75)"/>',
   // chi è al tavolo senza posto: guarda la partita
   occhio: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  // il pozzetto del Burraco: il pacchetto di carte messo da parte, legato (prima era il mazzo, che è il tallone)
-  pozzetto: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M12 5.5v13M3.5 12h17"/>',
+  // il pozzetto del Burraco: il pacchetto di carte messo da parte, legato con il fiocco (prima era il mazzo, che è il
+  // tallone; poi un riquadro con la croce, troppo simile al burraco a 24 px in grigio)
+  pozzetto: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M12 9v11"/><path d="M12 9c-1.6-3.2-5.5-3.6-5.5-1.6S10 9 12 9c2 0 5.5.4 5.5-1.6S13.6 5.8 12 9"/>',
+  // ---- revisione delle schermate (06/12/2026): un disegno per ogni significato che prima ne prendeva un altro ----
+  // cambiare il gioco del tavolo: due frecce che si scambiano (prima «Cambia gioco» aveva le carte)
+  cambia: '<path d="M4 8.5h14.5M15 5l3.5 3.5L15 12"/><path d="M20 15.5H5.5M9 12l-3.5 3.5L9 19"/>',
+  // scrivere il proprio nome: la matita (il passo 2 della TV in attesa; prima la pedina con il «?», come l'aiuto)
+  matita: '<path d="M4.5 19.5 5.6 15 15.8 4.8a2.1 2.1 0 0 1 3 0l.4.4a2.1 2.1 0 0 1 0 3L9 18.4z"/><path d="M13.8 6.8l3.4 3.4"/>',
+  // una partita giocata, nello storico della lega: il tavolo visto dall'alto con una carta sopra (prima le carte)
+  partita: '<rect x="2.5" y="6" width="19" height="12" rx="6"/><rect x="9.5" y="8.5" width="5" height="7" rx="1"/>',
 };
 
 export const ICON = Object.freeze(Object.fromEntries(Object.entries(DISEGNI).map(([k, d]) => [k, ico(d, k)])));
@@ -125,7 +135,24 @@ export const SIGNIFICATI = Object.freeze({
   mazziere: 'chi dà le carte (il mazziere)',
   occhio: 'guardare la partita senza un posto',
   pozzetto: 'il pozzetto del Burraco',
+  cambia: 'cambiare il gioco del tavolo',
+  matita: 'scrivere il proprio nome',
+  partita: 'una partita giocata (storico della lega)',
 });
+
+/**
+ * Le icone che stanno sulla stessa schermata e devono distinguersi a 24 px in scala di grigi (14 §1, regola 5): la prova
+ * (test/hub/informazioni.test.mjs) le disegna a 24 px e controlla che si somiglino poco. Chi mette due icone vicine
+ * aggiunge qui la coppia.
+ */
+export const VICINE = Object.freeze([
+  ['carte', 'mazzo'], ['carte', 'prese'], ['prese', 'mazzo'], ['mazzo', 'pozzetto'], ['carte', 'pozzetto'], ['carte', 'burraco'],
+  ['mazzo', 'burraco'], ['pozzetto', 'burraco'], ['aiuto', 'matita'], ['entra', 'matita'], ['giro', 'cambia'], ['carte', 'cambia'],
+  ['gioca', 'cambia'], ['coppa', 'partita'], ['persone', 'partita'],
+]);
+/** Quanto possono somigliarsi due icone VICINE (somiglianza in grigio a 24 px, spostandone una di 3 px al massimo).
+ *  Il vecchio mazzo (due carte sfalsate) contro le carte in mano dava 0,51: la revisione del 06/12 lo ha visto uguale. */
+export const SOMIGLIANZA_MAX = 0.5;
 
 /** Icona + solo numero (senza parola): solo le due convenzioni delle scatole dei giochi, «2-4» e «15'». Elenco chiuso:
  *  aggiungerne una vuole prima il test con le persone (L5, 14-informazioni-come-entita.md §6). */

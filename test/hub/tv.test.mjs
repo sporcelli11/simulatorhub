@@ -21,7 +21,7 @@ const anna = membro('a', 'Anna', { capo: true }), bruno = membro('b', 'Bruno');
 test('TV in attesa, si può cominciare: «Pronti», le persone con la pedina, nessun conto ripetuto', () => {
   const html = tv([anna, bruno]);
   const v = vista(html);
-  assert.match(html, /<li class="tv-seduto" data-k="ma"><span class="persona"><span class="pedina avatar g1" aria-hidden="true">A<\/span><span class="persona-nome">Anna<\/span><span class="persona-segno segno-capo"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>capotavola<\/span><\/span><\/span><\/li>/);
+  assert.match(html, /<li class="tv-seduto" data-k="ma"><span class="persona"><span class="pedina avatar g1" aria-hidden="true">A<\/span><span class="persona-nome">Anna<\/span><span class="persona-segno segno-capo"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Capotavola<\/span><\/span><\/span><\/li>/);
   assert.match(html, /<li class="tv-seduto" data-k="mb"><span class="persona"><span class="pedina avatar g2" aria-hidden="true">B<\/span><span class="persona-nome">Bruno<\/span><\/span><\/li>/);
   assert.match(html, /<p class="tv-stato-tavolo"><span class="stato-etichetta tono-ok" data-stato="pronti">/);
   assert.ok(voce(html).includes('2 al tavolo su 4 posti: si può cominciare'));
@@ -31,7 +31,8 @@ test('TV in attesa, si può cominciare: «Pronti», le persone con la pedina, ne
   // la fascia del gioco: i dati della scheda, letti per intero
   assert.ok(voce(html).includes('2, 3 o 4 giocatori') && voce(html).includes('circa 10 minuti'), voce(html).join(' | '));
   // i passi: poche parole sullo schermo, la frase intera all'orecchio; chi dà il via con la sua pedina
-  assert.match(v, /Inquadra il QR oppure apri tavolata\.example \? Scrivi il tuo nome A Anna dà il via/, 'la pedina nuova con il «?», quella di Anna');
+  assert.match(v, /Inquadra il QR oppure apri tavolata\.example Scrivi il tuo nome A Anna dà il via/, 'il posto vuoto con la matita, poi la pedina di Anna');
+  assert.match(html, /<span class="tv-posto-nuovo" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><span>Scrivi il tuo nome<\/span>/, 'passo 2: la matita in un posto vuoto tratteggiato, mai il «?» (valutazione 14/48)');
   assert.ok(voce(html).includes('Inquadra il QR, oppure apri tavolata.example e scrivi il codice'));
   assert.ok(voce(html).includes('Anna dà il via dal telefono'));
   assert.ok(voce(html).includes('Codice del tavolo: A B C D E'));
@@ -60,9 +61,9 @@ test('TV in attesa: troppi al tavolo, la frase corta e quella intera all\'orecch
 test('TV in attesa: il computer con il livello e chi non è collegato sono segni scritti, non sigle', () => {
   const html = tv([anna, membro('p', 'Pino', { bot: 'bravo' }), membro('b', 'Bruno', { on: false }), membro('q', 'Ugo', { bot: 'normale' })]);
   assert.match(html, /<span class="pedina avatar g2" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il computer ha il robot nella pedina');
-  assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>computer bravo<\/span>/);
-  assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>computer<\/span>/);
-  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente">[^]*?<span>non collegato<\/span>/);
+  assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>Computer bravo<\/span>/);
+  assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>Computer<\/span>/);
+  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente">[^]*?<span>Non collegato<\/span>/);
   assert.ok(!/computer · |small class="ruolo"/.test(html));
 });
 

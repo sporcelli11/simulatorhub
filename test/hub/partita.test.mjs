@@ -306,23 +306,22 @@ test('S28: la riga del risultato con i punti quando le righe sono due', async ()
   assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince">${valoreFine(9)}</li><li class="mio">${valoreFine(5)}</li><li>${valoreFine(2)}</li></ol>`), { titolo: 'Vince Bruno', punti: '' }, 'tre righe: solo il titolo');
 });
 
-// R12: i contatori solo quando valgono più di 0, i punti una volta
-test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «nessuna presa» sul tavolo', () => {
-  const ZERO = /(^|[^\d])0 (carte prese|carta presa|scope|scopa|punti|punto|prese|presa)\b|nessuna presa|<b>0<\/b>/;
+// R12 rivisto (valutazione «informazioni come entità», 46): nelle liste dei posti la pillola c'è sempre, anche a 0,
+// così le righe hanno la stessa forma; mai «nessuna presa» in parole
+test('46: i contatori dei posti ci sono sempre, anche a 0, con la parola; mai «nessuna presa»', () => {
   for (const id of ['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'scala-40', 'burraco']){
     const m = createMatch(GAMES[id].rules, { seats: SEATS[id], options: resolveOptions(GAMES[id].rules, OPTS[id] || {}) });
     for (const seat of [0, null]){
       const html = UI[id].table(stateFor(id, m, seat, 'partita'));
-      assert.doesNotMatch(html.replace(/<[^>]*aria-label="[^"]*"/g, ''), ZERO, `${id}: ${html.replace(/<[^>]*>/g, ' ').match(ZERO)?.[0]}`);
+      assert.doesNotMatch(html, /nessuna presa/, id);
     }
   }
-  // a metà partita i contatori ci sono, ciascuno una volta per posto o coppia
-  // (sul telefono il tuo posto non è al tavolo: si aspetta che l'altro abbia preso qualcosa)
   const m = play('scopa', { until: (mm) => mm.view(0).wonCounts[1] > 0 });
   const html = UI.scopa.table(stateFor('scopa', m, 0, 'partita'));
-  // 09 §2.3: i conti sono pillole icona + numero, con il testo intero per chi non vede l'icona
+  // 09 §2.3: i conti sono pillole icona + numero + parola, con il testo intero per chi non vede l'icona
   assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
-  assert.doesNotMatch(html, /aria-label="0 /);
+  assert.match(html, /aria-label="\d+ scop[ae]"/, 'le scope ci sono anche a 0');
+  assert.match(html, /<span class="conta-parola">(carta presa|carte prese)<\/span>/, 'la parola delle carte prese si vede');
 });
 
 test('piede della fine: capotavola e ospite', () => {

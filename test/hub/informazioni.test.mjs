@@ -6,7 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { ICON, SIGNIFICATI, CON_NUMERO, CON_VALORE } from '../../apps/hub/src/icons.js';
+import { ICON, SIGNIFICATI, CON_NUMERO, CON_VALORE, VICINE, SOMIGLIANZA_MAX } from '../../apps/hub/src/icons.js';
+import { grigi, somiglianzaSpostata } from './icone-grigio.mjs';
 import * as F from '../../apps/hub/src/formati.js';
 import * as D from '../../apps/hub/src/dati.js';
 import { pedina } from '../../apps/hub/src/frasi.js';
@@ -49,6 +50,22 @@ test('icone: un significato per icona, e mai due icone per lo stesso significato
   for (const [k, svg] of Object.entries(ICON)){
     assert.match(svg, new RegExp(`^<svg class="ico" data-ico="${k}" viewBox="0 0 24 24" [^>]*stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`), k);
   }
+});
+
+test('icone: due icone della stessa schermata si distinguono a 24 px in scala di grigi (VICINE)', () => {
+  const g = (k) => grigi(ICON[k]);
+  for (const [a, b] of VICINE){
+    assert.ok(ICON[a] && ICON[b], `${a}, ${b}`);
+    const s = somiglianzaSpostata(g(a), g(b));
+    assert.ok(s < SOMIGLIANZA_MAX, `${a} e ${b} si somigliano troppo a 24 px in grigio: ${s.toFixed(2)} (al massimo ${SOMIGLIANZA_MAX})`);
+  }
+  // la misura vede il difetto che la revisione del 06/12 ha visto a occhio: il vecchio mazzo (due carte sfalsate) era
+  // le carte in mano spostate
+  const vecchio = ICON.mazzo.replace(/>.*<\/svg>$/, '><rect x="5" y="7" width="11" height="14" rx="2"/><path d="M8 4h9a2 2 0 0 1 2 2v12"/></svg>');
+  assert.ok(somiglianzaSpostata(grigi(vecchio), g('carte')) >= SOMIGLIANZA_MAX, 'la prova riconosce il vecchio mazzo come uguale alle carte');
+  // le carte in mano (due carte sfalsate), il mazzo (una carta con lo spessore della pila) e le carte prese (il mazzetto
+  // steso) sono nelle coppie
+  for (const [a, b] of [['carte', 'mazzo'], ['carte', 'prese'], ['prese', 'mazzo']]) assert.ok(VICINE.some(([x, y]) => (x === a && y === b) || (x === b && y === a)), `${a}/${b}`);
 });
 
 test('icone: icona + numero solo per persone e orologio; meno di 12 icone accanto a un valore', () => {
@@ -207,12 +224,12 @@ test('dati: la persona ha la pedina di sempre, il nome scritto e i segni con la 
   assert.equal(pedina(st, 'p1', { classe: 'turno' }), '<span class="pedina avatar g1 turno" aria-hidden="true">A</span>');
   const p = D.persona({ nome: 'Anna', colore: 2, capo: true, io: true });
   assert.match(p, /<span class="persona-nome">Anna <span class="persona-tu">tu<\/span><\/span>/);
-  assert.match(p, /segno-capo"><svg class="ico" data-ico="corona"[^>]*>.*<\/svg><span>capotavola<\/span>/);
+  assert.match(p, /segno-capo"><svg class="ico" data-ico="corona"[^>]*>.*<\/svg><span>Capotavola<\/span>/);
   const tutti = D.persona({ nome: 'Carla', ospite: true, assente: true, turno: true, capo: 'organizza' });
-  for (const w of ['ospite', 'non collegato', 'di turno', 'organizza']) assert.match(tutti, new RegExp(`<span>${w}</span>`), w);
-  assert.match(D.persona({ nome: 'Elena', io: true, turno: true }), /<span>tocca a te<\/span>/);
-  assert.match(D.persona({ nome: 'Computer', bot: 'facile' }), /<span>computer facile<\/span>/);
-  assert.match(D.persona({ nome: 'Computer', bot: 'normale' }), /<span>computer<\/span>/);
+  for (const w of ['Ospite', 'Non collegato', 'Di turno', 'Organizza']) assert.match(tutti, new RegExp(`<span>${w}</span>`), w);
+  assert.match(D.persona({ nome: 'Elena', io: true, turno: true }), /<span>Tocca a te<\/span>/);
+  assert.match(D.persona({ nome: 'Computer', bot: 'facile' }), /<span>Computer facile<\/span>/);
+  assert.match(D.persona({ nome: 'Computer', bot: 'normale' }), /<span>Computer<\/span>/);
   // nel disegno (l'ovale) i segni vanno al lettore di schermo, la corona resta sopra la pedina grande
   const ovale = D.persona({ nome: 'Dario', capo: true, ospite: true }, { parole: false, grande: true });
   assert.match(ovale, /<span class="pedina-tondo g1" aria-hidden="true"><span class="corona" aria-hidden="true">/);

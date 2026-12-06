@@ -527,7 +527,8 @@ test('sette e mezzo: interfaccia con la posta fissa: monete, nessuna puntata, pu
   assert.deepEqual(ui.tap(), { sel: null });
   assert.equal(pointsText(0.5), 'mezzo'); assert.equal(pointsText(7.5), '7 e mezzo'); assert.equal(pointsText(4), '4');
   const all = drawAll(m);
-  const text = all.replace(/<[^>]*>/g, ' ');
+  // la parola dell'unità nella pillola dei punti della mano («½ punto», «9 punti», valutazione 39b) è un nome, non il verbo
+  const text = all.replace(/<span class="conta-parola">punt[oi]<\/span>/g, '').replace(/<[^>]*>/g, ' ');
   assert.ok(!/punt(a|o|i|ate|ata|are|ato)\b/i.test(text), `con la posta fissa non si parla di puntate: ${text.match(/.{30}punt.{20}/i)}`);
   assert.ok(!/data-act="punta/.test(all), 'nessun pulsante di puntata');
   assert.match(all, /data-act="carta"/); assert.match(all, /data-act="sto"/); assert.match(all, /data-act="avanti"/);

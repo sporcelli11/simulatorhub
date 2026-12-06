@@ -47,8 +47,18 @@ export function emblemaHTML(g){
  *  Mercante in rete) l'emblema. */
 const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 'H13'], 'scala-40': ['P1', 'Q12'], tressette: ['S1', 'B3'],
   scopone: ['D7', 'S7'], rubamazzo: ['B10', 'C10'], cucu: ['B10', 'C5'], 'sette-e-mezzo': ['D10', 'C7'] };
-/** La prima carta del mazzetto, piccola, per il chip del gioco al tavolo (o l'icona delle carte). */
-export const cartaGioco = (g) => (MAZZETTO[g?.id] ? cardHTML(MAZZETTO[g.id][0], { tag: 'span', extra: 'carta-chip', attrs: 'aria-hidden="true"' }) : ICON.carte);
+/** La carta che riconosce il gioco negli elenchi piccoli (il chip del tavolo, le righe del foglio dei giochi, le leghe):
+ *  una per gioco, mai la stessa di un altro (Scopa e Scopone, Rubamazzo e Cucù avevano la stessa prima carta). */
+const CARTA_GIOCO = { briscola: 'B1', scopa: 'D7', scopone: 'S7', rubamazzo: 'B10', cucu: 'C5', tressette: 'S1', 'sette-e-mezzo': 'D10',
+  burraco: 'J1', 'scala-40': 'P1' };
+/** Senza carte, il segno dell'emblema su una carta piccola: il numero della tombola, la figura del mercante. */
+const SEGNO_GIOCO = { tombola: ['90', 'gm-numero'], 'mercante-in-rete': ['🎁', 'gm-figura'] };
+/** La carta del gioco, piccola, accanto al suo nome (solo per l'occhio: il nome è scritto). Senza carta, niente. */
+export function cartaGioco(g){
+  if (CARTA_GIOCO[g?.id]) return cardHTML(CARTA_GIOCO[g.id], { tag: 'span', extra: 'carta-chip', attrs: 'aria-hidden="true"' });
+  const s = SEGNO_GIOCO[g?.id];
+  return s ? `<span class="carta carta-chip gioco-mini ${s[1]}" aria-hidden="true">${s[0]}</span>` : '';
+}
 export const mazzettoHTML = (g) => (MAZZETTO[g.id] ? `<span class="mazzetto">${MAZZETTO[g.id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</span>` : emblemaHTML(g));
 
 /** I tre modi di giocare (08 §3, S4-S5): si sceglie prima del gioco, si ricorda in tavolata.modo. Sulla mano dell'inizio

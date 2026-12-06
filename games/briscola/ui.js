@@ -3,7 +3,7 @@
 // Gesti (10 §4): la carta si trascina sul tavolo (data-drop="tavolo", la radice del tavolo) o si lancia verso l'alto;
 // un tocco la gioca (tap, come prima).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, squadra, valoreFine, parolaDi } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, squadra, valoreFine, parolaPrese, chiRiga, vinceChi } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, unica } from '../../apps/hub/src/arrivi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -26,10 +26,11 @@ export default {
     return [{ state: shown, ms: 1500 }, { state: next, ms: 0 }];
   },
 
-  /** I tuoi conti nella barra (09 §4): le carte prese da te o dalla tua coppia, quando ce ne sono (R12). */
+  /** I tuoi conti nella barra (09 §4): le carte prese da te o dalla tua coppia, quando ce ne sono (R12). Nella barra
+   *  stretta la parola è «prese», sotto il numero; il lettore di schermo sente «12 carte prese». */
   conti(st){
     const v = st.view, n = v.wonCounts[v.teams[st.me.seat]];
-    return n ? conta('prese', n, `${n} carte prese${v.seats === 4 ? ' dalla coppia' : ''}`, { parola: parolaDi('carte', n) }) : '';
+    return n ? conta('prese', n, `${n} ${parolaPrese(n)}${v.seats === 4 ? ' dalla coppia' : ''}`) : '';
   },
 
   /** Il tavolo: gli altri come pedine con il nome, i dorsi e le carte prese (icona + numero); al centro il mazzo con la
@@ -47,7 +48,7 @@ export default {
       return `<div class="bt-posto p-${where}${turn ? ' turno' : ''}${won ? ' prende' : ''}">
         <span class="bt-chi chi">${pedina(st, seat)}<span class="bt-nome chi-nome">${team}${esc(nameOf(st, seat))}</span></span>
         <span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
-        ${prese ? conta('prese', prese, `${prese} carte prese`, { piccola: true, classe: 'bt-prese', parola: parolaDi('carte', prese) }) : ''}
+        ${conta('prese', prese, `${prese} ${parolaPrese(prese)}`, { piccola: true, classe: 'bt-prese', parola: parolaPrese(prese) })}
       </div>`;
     }).join('');
     const played = v.trick.map((t) => `<div class="bt-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}</div>`).join('');
@@ -92,8 +93,10 @@ export default {
     const groups = r.points.map((p, team) => ({ p, team, names: st.table.members.filter((m) => m.seat != null && v.teams[m.seat] === team).map((m) => m.name) }));
     groups.sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
-    const title = r.draw ? 'Patta: 60 pari' : (mine == null ? `Vince ${esc(groups[0].names.join(' e '))}` : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso')));
-    // i punti con la stella e la parola (14 §1); in quattro il segno della coppia davanti ai nomi
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.names.join(' e '))}: ${g.p} ${g.p === 1 ? 'punto' : 'punti'}"><span>${n === 4 ? squadra(g.team) : ''}${esc(g.names.join(' e '))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>`;
+    const title = r.draw ? 'Patta: 60 pari' : (mine == null ? vinceChi(groups[0].names) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso')));
+    // ogni riga: le persone (pedina e nome, come in tutte le fini) e i punti con la stella e la parola (14 §1); in
+    // quattro il segno della coppia davanti
+    const posti = (team) => Array.from({ length: n }, (_, s) => s).filter((s) => v.teams[s] === team);
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.names.join(' e '))}: ${g.p} ${g.p === 1 ? 'punto' : 'punti'}"><span class="fine-chi">${n === 4 ? squadra(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>`;
   },
 };

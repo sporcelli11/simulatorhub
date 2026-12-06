@@ -152,7 +152,7 @@
 .fine-titolo::before { left: -.875rem; -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 50%); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 50%); }
 .fine-titolo::after { right: -.875rem; -webkit-clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%); clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%); }
 .fine-punti { list-style: none; padding: 0; display: grid; gap: var(--spazio-1); }
-.fine-punti li { display: flex; justify-content: space-between; align-items: center; gap: var(--spazio-2); min-height: 3.5rem; padding: 0 var(--spazio-2);
+.fine-punti li { display: flex; justify-content: space-between; align-items: center; gap: var(--spazio-2); min-height: 3.5rem; padding: .375rem var(--spazio-2);
   border-radius: var(--r-2); background: var(--incasso); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
 .fine-punti li.mio { box-shadow: inset 0 0 0 2px var(--anello); }
 .fine-punti b { flex: none; font: 400 var(--fs-5) var(--font-numeri); font-synthesis: none; }
@@ -182,6 +182,10 @@ div.bt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minm
 .bt-centro { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; gap: calc(var(--cw) * .5); min-height: 0; }
 /* in due e in tre sul telefono il centro prende tutta la larghezza (ai lati non c'è nessuno) */
 div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
+/* telefono: il posto di fronte sta su una riga (pedina e nome, dorsi, prese), così il contatore del mazzo sotto il
+   mazzo resta nello schermo anche a 360×640 (valutazione 16); in due il posto prende tutta la larghezza */
+.tel-tavolo .bt-posto.p-alto { flex-direction: row; flex-wrap: wrap; gap: 4px var(--spazio-2); padding: 0 0 4px; }
+.tel-tavolo div.bt.n2 .bt-posto.p-alto { grid-column: 1 / -1; }
 .bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * var(--carta-rapporto)); flex: none; }
 .bt-mazzo .briscola { position: absolute; left: calc(var(--cw) * .75); top: 0; transform: rotate(90deg); }
 .bt-mazzo .pila { position: absolute; left: 0; top: 0; }
@@ -207,20 +211,21 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .tb-lato h3 { margin: var(--spazio-1) 0 6px; font: 400 var(--fs-4)/1.2 var(--font-titoli); }
 .tb-premi, .tb-vicini { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .tb-premi li, .tb-vicini li { display: flex; justify-content: space-between; gap: var(--spazio-1); padding: 6px 12px; border-radius: var(--r-2); background: var(--incasso); }
-.tb-premi li.prossimo { box-shadow: inset 0 0 0 2px var(--oro-400); } .tb-premi li.fatto { background: var(--oro-400); color: var(--inchiostro-900); }
+.tb-premi li { align-items: center; }
+.tb-premi li > .stato-etichetta { margin: 0; }
+.tb-premi .fine-chi { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; min-width: 0; }
+.tb-in-palio { display: none; }
 .tb-con { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; margin-left: 6px; padding: 0 4px; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: 400 .9em/1 var(--font-titoli); }
+.tv .tb-con { font-size: 1em; }   /* sulla TV il numero resta ≥ 28 px */
 /* telefono: il numero e i premi a pillola; tabellone, più vicini e scritte restano sulla TV (il sacchetto è nella barra) */
 .tel.gioco-tombola .tel-tavolo { flex: none; min-height: 0; } .tel.gioco-tombola .tel-mano { flex: 1 1 auto; max-height: none; min-height: 0; }
-.tel.gioco-tombola .tb-tabellone, .tel.gioco-tombola .tb-vicini, .tel.gioco-tombola .tb-lato h3, .tel.gioco-tombola .tb-etichetta, .tel.gioco-tombola .tb-restano, .tel.gioco-tombola .tb-premi b { display: none; }
+.tel.gioco-tombola .tb-tabellone, .tel.gioco-tombola .tb-vicini, .tel.gioco-tombola .tb-lato, .tel.gioco-tombola .tb-etichetta, .tel.gioco-tombola .tb-restano { display: none; }
+.tel.gioco-tombola .tb-in-palio { display: inline-flex; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
 .tel.gioco-tombola .tb { gap: var(--spazio-1); }
-.tel.gioco-tombola .tb-ultimo { justify-content: center; }
+.tel.gioco-tombola .tb-ultimo { justify-content: center; flex-direction: column; gap: 6px; }
 .tel.gioco-tombola .tb-numero { font-size: 2.6rem; }
-.tel.gioco-tombola .tb-premi { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-/* sul telefono solo il premio in palio (i fatti e chi li ha fatti sono sulla TV; i tuoi nel momento) */
-.tel.gioco-tombola .tb-premi li { display: none; }
-.tel.gioco-tombola .tb-premi li.prossimo { display: block; }
-.tel.gioco-tombola .tb-premi li { padding: 4px 12px; border-radius: var(--r-pillola); font: 400 var(--fs-2)/1.4 var(--font-titoli); color: var(--testo-2); }
-.tel.gioco-tombola .tb-premi li.prossimo { color: var(--avorio); } .tel.gioco-tombola .tb-premi li.fatto { color: var(--inchiostro-900); }
+/* sul telefono, sotto il numero, solo il premio in palio (.tb-in-palio); i fatti e chi li ha fatti sono sulla TV, i
+   tuoi nel momento */
 .cartelle { display: grid; gap: var(--spazio-1); margin-top: var(--spazio-1); }
 /* al massimo 34rem: sul computer (1366×768) le caselle quadrate crescevano con la larghezza e la terza riga usciva */
 .cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--crema-50); border-radius: var(--r-2); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); padding: 7px;
@@ -243,6 +248,12 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .chi-fa + .chi-fa, .chi-fa + .conta { margin-left: .4em; }
 .chi-riga { display: inline-flex; align-items: center; gap: .35em; margin-right: .6em; }
 .chi-riga .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .8em; box-shadow: 0 0 0 2px var(--avorio); }
+/* chiRiga di frasi.js: le pedine di una coppia sovrapposte, poi «Anna e Carla» su una riga */
+.chi-pedine { display: inline-flex; flex: none; }
+.chi-pedine .pedina.avatar + .pedina.avatar { margin-left: -.55em; }
+.fine-punti .chi-riga { margin-right: 0; min-width: 0; }
+.chi-riga-nomi { min-width: 0; }
+.fine-chi { min-width: 0; }
 .conta-v { display: inline-flex; align-items: baseline; gap: .25em; }
 .conta-n { font: inherit; }
 .conta-parola { font: var(--peso-forte) .72em/1 var(--font-testi); color: var(--testo-2); }

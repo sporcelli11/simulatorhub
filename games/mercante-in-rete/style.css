@@ -19,9 +19,9 @@
 
 /* ---- testa: gettoni in tavola e premi ---- */
 .mr-testa { flex: none; display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-2); }
-/* etichette («In tavola», «In vendita», «Estratta», «Mercante»): un piccolo nastro d'oro */
-.mr-etichetta { padding: 2px .625rem; border-radius: .375rem; background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore);
-  font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
+/* etichette («In tavola», «In vendita», «Estratta», il premio): targhette piatte (frasi.js targhetta(), tono
+   attenzione), come «Mercante»; niente spessore, non si toccano (valutazione 40) */
+.mr-etichetta { margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); white-space: nowrap; }
 .mr-monte { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: var(--spazio-1) var(--spazio-2);
   border: 3px solid var(--oro-400); border-radius: var(--r-3); background: var(--incasso); text-align: center; }
 .mr-monte b { display: inline-flex; align-items: center; gap: .3em; font: 400 2.2em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
@@ -48,7 +48,14 @@
 .mr-perde { color: var(--errore); font-weight: var(--peso-forte); }
 .mr-incassa { color: var(--attenzione-testo); font-weight: var(--peso-forte); }
 .mr-poi, .mr-affare { font-size: var(--fs-2); color: var(--testo-2); }
-.mr-vendite { flex: none; margin: 0; font-size: var(--fs-2); text-align: center; max-height: 2.9em; overflow: hidden; }
+/* le carte in vendita tra giocatori: entità in fila (figura, pedina di chi vende, prezzo con la parola), vanno a capo */
+.mr-vendite { flex: none; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
+.mr-offerta-voce { --fw: 2.4em; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: var(--r-2); background: var(--incasso); white-space: nowrap; }
+.mr-offerta-voce .mr-fig-nome { display: none; }
+.mr-offerta-voce .mr-emoji { font-size: calc(var(--fw) * .6); }
+.mr-offerta-voce .pedina.avatar { width: 1.5em; height: 1.5em; font-size: 1em; }   /* sulla TV la lettera resta ≥ 28 px */
+.mr-offerta-voce .mr-gett .ico { width: .9em; height: .9em; color: var(--oro-400); }
+.mr-pos { flex: none; min-width: 1.6em; font: 400 1em/1 var(--font-titoli); font-synthesis: none; color: var(--testo-2); }
 .mr-nota { flex: none; font-size: var(--fs-2); color: var(--testo-2); margin: 0; text-align: center; }
 
 /* ---- giocatori (fino a 20) ---- */
@@ -67,7 +74,6 @@
 .mr-minis { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-height: 3.4em; overflow: hidden; }
 .mr-mini { position: relative; font-size: 1.05em; line-height: 1.3; }
 .mr-mini.mr-vende { background: var(--crema-50); color: var(--inchiostro-900); border-radius: 6px; padding: 0 3px; }
-.mr-mini small { font: 400 .6em var(--font-titoli); color: var(--inchiostro-900); margin-left: 1px; }
 /* chi offre di più: anello d'oro; a chi è uscita la carta: anello rosso chiaro */
 .mr-posto.mr-offre { border-color: var(--oro-400); }
 .mr-posto.mr-colpito { border-color: var(--errore); }
@@ -76,30 +82,61 @@
 /* in alto a sinistra gettoni e premi, a destra che cosa succede; sotto le vendite (tutte, vanno a capo), i posti e la
    nota. In colonna il centro restava schiacciato tra testa e vendite: a 1366×768 le sue righe si accavallavano e le
    vendite si tagliavano a due righe */
-.tv-tavolo .mr { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.4vh 3vw; }
+.tv-tavolo .mr { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.4vh 2vw; }
 .tv-tavolo .mr-testa { grid-area: 1 / 1; align-self: center; }
 .tv-tavolo .mr-centro { grid-area: 1 / 2; justify-content: flex-start; }
 .tv-tavolo .mr-vendite { grid-area: 2 / 1 / 3 / -1; max-height: none; overflow: visible; }
 .tv-tavolo .mr-giocatori { grid-area: 3 / 1 / 4 / -1; align-self: end; }
 .tv-tavolo .mr-nota { grid-area: 4 / 1 / 5 / -1; }
 .tv-tavolo .mr-testa { gap: 2vw; }
-.tv-tavolo .mr-monte { padding: 1vh 2vw; }
-.tv-tavolo .mr-monte b { font-size: 3em; }
+.tv-tavolo .mr-monte { padding: 1vh 1.4vw; }
+.tv-tavolo .mr-monte b { font-size: 2em; }
 .tv-tavolo .mr-premi { gap: 1vw; }
-.tv-tavolo .mr-premio { --fw: 7.5vh; padding: .8vh 1vw; }
+.tv-tavolo .mr-premio { --fw: 7vh; padding: .8vh .7vw; }
 .tv-tavolo .mr-grande { --fw: 21vh; }
 .tv-tavolo .mr-media { --fw: 11vh; }
 .tv-tavolo .mr-piccola { --fw: 7.5vh; }
-.tv-tavolo .mr-scena { gap: 3vw; flex-wrap: nowrap; }
+.tv-tavolo .mr-scena { gap: 1.2vh 2vw; flex-wrap: wrap; justify-content: flex-start; min-width: 0; max-width: 100%; }
+/* TV: l'etichetta della scena («In vendita», «Estratta») sta sopra, da sola; sotto la carta e che cosa succede. Accanto
+   alla carta l'offerta più alta si schiacciava in una colonna stretta e «5 gettoni» usciva dallo schermo (valutazione
+   31). Il ::before è l'a capo: una riga vuota larga quanto la scena, tra l'etichetta e il resto */
+.tv-tavolo .mr-scena::before { content: ''; flex: 0 0 100%; order: 1; }
+.tv-tavolo .mr-scena > * { order: 2; }
+.tv-tavolo .mr-scena > .mr-etichetta { order: 0; }
+.tv-tavolo .mr-scena > .mr-detto { flex: 1 1 10em; min-width: 10em; }
+.tv-tavolo .mr-centro { min-width: 0; overflow: hidden; }
 .tv-tavolo .mr-detto { align-items: flex-start; text-align: left; }
 .tv-tavolo .mr-detto b { font-size: 2.2em; }
 .tv-tavolo .mr-detto > span { font-size: 1.25em; }
 .tv-tavolo .mr-detto .mr-poi, .tv-tavolo .mr-detto .mr-affare { font-size: .95em; }
 .tv-tavolo .mr-giocatori { gap: 1vh .7vw; }
 .tv-tavolo .mr-molti .mr-posto { font-size: .8em; padding: .5vh .3vw; }
+/* TV: «Mercante» è un nastrino sul bordo in alto del posto, come sul telefono: il posto resta basso */
+.tv-tavolo .mr-posto { position: relative; }
+.tv-tavolo .mr-ruolo { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); margin: 0; padding: 0 .5em; line-height: 1.3; background: var(--verde-950); white-space: nowrap; }
+/* TV, da 7 a 10 posti: due colonne di righe basse (pedina e nome, gettoni, carte, figure in fila); in quattro colonne
+   le due file di posti alti salivano sopra premi, asta e vendite (valutazione 31, 38) */
+.tv-tavolo .mr-file:not(.mr-molti) .mr-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.6vh; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-posto { flex-direction: row; align-items: center; justify-content: flex-start; column-gap: 1vw; padding: .8vh 1vw; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-posto > .mr-chi { flex: 0 1 auto; min-width: 0; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-posto > .mr-minis { flex: 1 1 0; min-width: 0; justify-content: flex-start; max-height: 2.6em; }
+/* in riga, «Mercante» sta sotto il nome, accanto alla pedina (sul bordo copriva la pedina) */
+.tv-tavolo .mr-file:not(.mr-molti) .mr-chi { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: start; column-gap: .5em; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-chi .pedina { grid-row: 1 / span 2; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-chi .mr-nome:last-child { grid-row: 1 / span 2; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-ruolo { position: static; transform: none; grid-column: 2; }
+/* da 7 posti anche la testa si abbassa: premi e gettoni in tavola più piccoli, così vendite e posti stanno sotto */
+.tv-tavolo .mr-file .mr-premio { --fw: 5vh; }
+.tv-tavolo .mr-file .mr-monte b { font-size: 1.6em; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-giocatori { row-gap: 1vh; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-posto { padding-top: .4vh; padding-bottom: .4vh; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-posto .pedina.avatar { width: 2em; height: 2em; }
+.tv-tavolo .mr-file .mr-offerta-voce { --fw: 1.5em; }
 .tv-tavolo .mr-molti .mr-minis { max-height: 2.8em; }
-.tv-fine .mr-fine-classifica { column-count: 2; column-gap: 3vw; display: block; }
-.tv-fine .mr-fine-classifica li { break-inside: avoid; margin-bottom: 6px; }
+/* TV, fine: la classifica in una colonna; da 7 giocatori in due, lette per righe (1° e 2° nella prima riga), con il
+   posto scritto (valutazione 32: con column-count l'ordine scendeva per colonne e le righe uscivano dal riquadro) */
+.tv-fine .mr-fine-classifica.mr-due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 2vw; }
+.mr-fine-classifica .fine-chi { display: inline-flex; align-items: center; gap: .5em; min-width: 0; }
 /* TV, fine: le figure dei premi grandi come sul tavolo; il nome dentro la figura piccola non si legge e si toglie (B7) */
 .tv-fine .mr-piccola { --fw: 7.5vh; }
 .tv-fine .mr-piccola .mr-fig-nome { display: none; }
@@ -113,7 +150,12 @@
 .tel-tavolo .mr-premio { --fw: 40px; padding: 4px 6px; }
 .tel-tavolo .mr-premio-parola, .tel-tavolo .mr-premio-chi, .tel-tavolo .mr-minis, .tel-tavolo .mr-nota, .tel-tavolo .mr-vendite { display: none; }
 .tel-tavolo .mr-detto > span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
-.tel-tavolo .mr-detto > .mr-perde, .tel-tavolo .mr-detto > .mr-incassa, .tel-tavolo .mr-detto > .mr-fase { display: inline-flex; }
+.tel-tavolo .mr-detto > .mr-perde, .tel-tavolo .mr-detto > .mr-incassa { display: inline-flex; }
+.tel-tavolo .mr-detto .chi-fa .pedina.avatar { font-size: .8125rem; }   /* la lettera della pedina mai sotto i 13 px */
+/* telefono: i premi bassi (valutazione 3): il posto e i gettoni, senza il dorso (coperta non dice niente in più) e con
+   l'unità sotto il numero; così la fila dei giocatori resta sopra il nastro */
+.tel-tavolo .mr-premio .mr-dorso { display: none; }
+.tel-tavolo .mr-premio b { font-size: 1.25rem; }
 .tel-tavolo .mr-piccola { --fw: 40px; }
 .tel-tavolo .mr-media { --fw: 56px; }
 .tel-tavolo .mr-monte { padding: 6px 12px; }
@@ -184,12 +226,11 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
    o si toccano per ritirarle); vuoto, un posto tratteggiato. Si accende quando ci si porta una carta (gesti.css): il
    margine attorno lascia vedere l'anello, che lo scorrimento della mano taglierebbe; quello delle tue carte sta dentro */
 .mr-banco { flex: none; --fw: min(12vw, 52px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px var(--spazio-1);
-  margin: 8px 10px var(--spazio-1); padding: 6px 8px 14px; border: 2px dashed var(--linea-forte); border-radius: var(--r-3); }
-/* sul banco il cartellino col prezzo sta a cavallo del bordo basso della carta: il banco resta basso e sotto, a 360×640,
-   si vedono ancora le tue carte */
-.mr-banco .mr-mia .mr-cartellino { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); }
-.mr-banco-nome { flex: none; display: flex; color: var(--testo-2); }
-.mr-banco-nome .ico { width: 1.25rem; height: 1.25rem; }
+  margin: 8px 10px var(--spazio-1); padding: 6px 8px; border: 2px dashed var(--linea-forte); border-radius: var(--r-3); }
+/* sul banco il cartellino col prezzo sta sotto la carta, con l'unità sotto il numero: a cavallo della carta i
+   cartellini si coprivano fra loro e coprivano i nomi delle figure (valutazione 3) */
+.mr-banco .mr-mia .mr-cartellino { max-width: calc(var(--fw) + 12px); padding: 0 4px; line-height: 1.1; border-radius: var(--r-1); }
+.mr-banco > .mr-etichetta { flex: none; }
 .mr-banco-vuoto { display: block; width: var(--fw); height: calc(var(--fw) * 1.35); border: 2px dashed var(--linea-forte); border-radius: calc(var(--fw) * .12); }
 .mr-banco .mr-mia { cursor: pointer; }
 .mr-banco.acceso { outline-offset: 2px; }
@@ -220,7 +261,6 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 .mr-venduta { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em; font: 400 var(--fs-3)/1.2 var(--font-titoli); font-synthesis: none; }
 .mr-chi-offre { display: inline-flex; }
 .mr-fine-chi { display: inline-flex; align-items: center; gap: var(--spazio-1); }
-.tv-tavolo .mr-mini.mr-vende small { font-size: .9375rem; }
 .tv .mr-gett .mr-u { font-size: max(.62em, .9375rem); }
 /* nei premi e nel monte l'unità va sempre sotto il numero: la testa resta stretta e sulla TV la scena dell'asta ci sta */
 .mr-monte b .mr-gett, .mr-premio .mr-gett { flex-wrap: wrap; justify-content: center; row-gap: 2px; }

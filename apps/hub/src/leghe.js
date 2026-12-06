@@ -16,7 +16,7 @@ import { ricordo } from './store.js';
 import { guestKey, savedName, saveName } from './net.js';
 import { qrSvg } from './salotto.js';
 import { tondoBarra, cartaGioco } from './menu.js';
-import { esitoLegaTV } from './tv.js';
+import { esitoLegaTV, righeEsitoLega } from './tv.js';
 import { chiediConferma } from './menu-tavolo.js';
 import { FORMATI } from '../../../packages/leghe/src/punti.js';
 import { DURATE, GIOCHI_ABILITA, GIOCHI_SERATA, isCodiceLega, LEGA_LIMITI } from '../../../packages/leghe/src/privata.js';
@@ -100,9 +100,11 @@ function chiusuraHTML(l){
 }
 /** «Iscrizioni chiuse» (l'etichetta di stato) e la conseguenza, che resta una frase. */
 const chiuseHTML = (cls = '') => `<p class="lega-chiusa${cls ? ` ${cls}` : ''}">${stato('iscrizioni-chiuse')}<span>Con il codice non entra nessuno.</span></p>`;
-/** I punti di lega di una persona in una partita: «+3» (per il lettore «3 punti»); oltre il limite del giorno lo «0»
- *  dice perché, accanto, in poche parole. */
-const puntiLega = (r) => `<b aria-hidden="true">${r.punti > 0 ? `+${r.punti}` : '0'}</b>${soloVoce(quanti(r.punti, 'punto', 'punti'))}${r.oltre ? '<small> · oltre il limite del giorno</small>' : ''}`;
+/** I punti di lega di una persona in una partita, una forma sola (valutazione 9): «+3 punti», «0 punti»; oltre il limite
+ *  del giorno lo «0» dice perché, accanto: «0 punti · oltre il limite del giorno». */
+const puntiLega = (r) => `<b>${r.punti > 0 ? '+' : ''}${r.punti}</b> ${r.punti === 1 ? 'punto' : 'punti'}${r.oltre ? '<small> · oltre il limite del giorno</small>' : ''}`;
+/** Il nome di chi ha giocato, con «tu» scritto per chi guarda (mai solo il colore o la sottolineatura). */
+const nomeTu = (r) => `${esc(r.nome)}${r.io ? ' <span class="persona-tu">tu</span>' : ''}`;
 
 /** Sei caselle per il codice della lega (lettere senza I e O, cifre da 2 a 9). */
 const moduloCodice = (etichetta) => `<form class="codice codice-lega" data-form="lega-codice" novalidate>
@@ -134,7 +136,7 @@ function legheHTML(){
       ${datiHTML([{ ico: 'persone', valore: 'gironi di 20', voce: 'gironi di 20 giocatori' }, { ico: 'calendario', valore: 'promozioni il lunedì', voce: 'promozioni ogni lunedì' }, { valore: 'stagioni di 3 mesi' }], { tag: 'p' })}
       <p>Arriva con l’account, che resterà facoltativo.</p>
     </section>
-    <details class="leghe-come"><summary>Come funziona</summary>
+    <details class="leghe-come dettagli"><summary>Come funziona</summary>
       <ol class="passi-lega">
         <li><b>Crea la lega</b> e scegli giochi e durata.</li>
         <li><b>Manda il codice</b> agli amici: entrano con un nome, senza account.</li>
@@ -209,7 +211,7 @@ function classificaHTML(l){
   const riga = (r) => `<li class="${r.io ? 'io' : ''}${r.pos === 1 && r.partite ? ' primo' : ''}" data-k="c${r.id}">
     <span class="cl-pos">${r.pos}</span>
     ${persona({ nome: r.nome, colore: coloreDi(r.id), io: r.io }, { classe: 'cl-nome' })}
-    ${datiHTML(r.partite ? [{ valore: quanti(r.vinte, 'vinta', 'vinte') }, { valore: quanti(r.partite, 'partita', 'partite') }] : [{ valore: 'nessuna partita' }], { classe: 'cl-dati' })}
+    ${datiHTML(r.partite ? [{ valore: quanti(r.vinte, 'vinta', 'vinte') }, { valore: quanti(r.partite, 'partita', 'partite') }] : [{ valore: 'nessuna partita' }], { classe: 'cl-dati con-punti' })}
     <span class="cl-punti"><b>${r.punti}</b><small>${r.punti === 1 ? 'punto' : 'punti'}</small></span></li>`;
   return `<section class="lega-sezione" aria-labelledby="cl-t"><h2 id="cl-t">Classifica</h2>
     <ol class="classifica-lega">${l.classifica.map(riga).join('')}</ol>
@@ -222,7 +224,7 @@ function partiteHTML(l){
   // non è nella lega resta una frase, con la persona tratteggiata (ospite)
   const voce = (p) => `<li class="${p.annullata ? 'annullata' : ''}" data-k="p${p.id}">
     <span class="lp-testa">${cartaGioco(gameInfo(p.gioco))}<b>${esc(nomeGioco(p.gioco))}</b>${dato(quandoDato(p.at))}${p.annullata ? stato('annullata', { voce: 'Partita annullata' }) : ''}</span>
-    <span class="lp-righe">${p.righe.map((r) => `<span class="${r.io ? 'io' : ''}">${esc(r.nome)} ${puntiLega(r)}</span>`).join('')}${p.altri ? `<small class="lp-altri">${ICON.ospite}<span>e ${p.altri === 1 ? 'un altro giocatore' : `altri ${p.altri}`} fuori lega</span></small>` : ''}</span>
+    <span class="lp-righe">${p.righe.map((r) => `<span class="${r.io ? 'io' : ''}">${nomeTu(r)} ${puntiLega(r)}</span>`).join('')}${p.altri ? `<small class="lp-altri">${ICON.ospite}<span>e ${p.altri === 1 ? 'un altro giocatore' : `altri ${p.altri}`} fuori lega</span></small>` : ''}</span>
     ${admin && p.corrente ? `<button class="btn testo" type="button" data-act="lega-annulla" data-id="${esc(p.id)}">${p.annullata ? 'Rimetti' : 'Annulla'}</button>` : ''}</li>`;
   return `<section class="lega-sezione" aria-labelledby="lp-t"><h2 id="lp-t">Ultime partite</h2><ul class="partite-lega">${l.partite.slice(0, 12).map(voce).join('')}</ul></section>`;
 }
@@ -285,7 +287,7 @@ function legaHTML(l){
     ${partiteHTML(l)}
     ${alboHTML(l)}
     ${l.io.admin ? adminHTML(l) : `<p class="lega-organizza">${persona({ nome: l.admin, colore: coloreDi(capo?.id), capo: 'organizza' })}</p>`}
-    ${storico ? `<details class="lega-storico"><summary>Che cosa è successo</summary><ul>${storico}</ul></details>` : ''}
+    ${storico ? `<details class="lega-storico dettagli"><summary>Che cosa è successo</summary><ul>${storico}</ul></details>` : ''}
     <button class="btn testo" type="button" data-act="lega-esci">Esci dalla lega</button>
   </main></div>`;
 }
@@ -493,9 +495,8 @@ export function esitoLegaHTML(st, { tv = false } = {}){
     const perche = e.perche === 'pochi' ? 'servono due persone della lega, una contro l’altra' : e.perche === 'finita' ? 'la lega è finita' : '';
     return perche ? `<p class="esito-lega non-conta">${ICON.coppa}<span>Non conta per <b>${nome}</b>: ${perche}.</span></p>` : '';
   }
-  // oltre il limite del giorno la partita vale 0: lo si dice, come nella pagina della lega
-  const righe = e.righe.map((r) => `<span class="${r.id && r.id === st.me?.id ? 'io' : ''}">${esc(r.nome)} ${puntiLega(r)}</span>`).join('');
-  // la lega è la coppa con il nome (come nel salotto); il lettore di schermo sente «Lega …»
-  return `<div class="esito-lega">${ICON.coppa}<div class="esito-lega-testo"><span class="esito-lega-nome">${soloVoce('Lega')} <b>${nome}</b></span><span class="esito-lega-righe">${righe}</span></div>
+  // la stessa forma della TV (valutazione 54): ognuno con la pedina e «+3 punti di lega»; oltre il limite del giorno lo
+  // «0» dice perché, come nella pagina della lega. La lega è la coppa con il nome; il lettore di schermo sente «Lega …»
+  return `<div class="esito-lega">${ICON.coppa}<div class="esito-lega-testo"><span class="esito-lega-nome">${soloVoce('Lega')} <b>${nome}</b></span>${righeEsitoLega(st, e, { classe: 'esito-lega-righe' })}</div>
     ${tv ? '' : `<a class="btn testo" href="#/lega/${e.code}" data-nav>Classifica</a>`}</div>`;
 }

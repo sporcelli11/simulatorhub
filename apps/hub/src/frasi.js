@@ -135,6 +135,18 @@ export function daLeCarte(st){
   return p ? chiFa(p, { ico: 'mazziere', testo: `Dà le carte ${esc(p.nome)}` }) : 'Dà le carte il capotavola';
 }
 
+/** A fine mano, chi fa partire la prossima (il capotavola, che ha il pulsante «Prossima mano»): la corona di chi decide,
+ *  la pedina e «Prossima mano: decide Anna», come «Ancora? Decide Anna» alla fine. Non è il mazziere della mano dopo
+ *  (che ha la sua targhetta): per questo niente icona del mazziere. HTML sicuro. */
+export function prossimaMano(st){
+  const p = capoChi(st);
+  return p ? chiFa(p, { ico: 'corona', testo: `Prossima mano: decide ${esc(p.nome)}` }) : 'Prossima mano: decide il capotavola';
+}
+
+/** «Vince Anna», «Vincono Bruno e Dario»: il verbo al plurale quando chi vince sono due o più. nomi: testo semplice
+ *  (un nome, o un elenco). → HTML sicuro */
+export const vinceChi = (nomi) => { const l = [].concat(nomi).filter(Boolean); return `${l.length > 1 ? 'Vincono' : 'Vince'} ${l.map(esc).join(' e ')}`; };
+
 /** Nome di una coppia per chi guarda: «Noi» e «Loro» se sei seduto, altrimenti i nomi dei due giocatori. HTML sicuro. */
 export function coppia(st, team, teamOf){
   const me = st?.me?.seat;
@@ -157,6 +169,12 @@ export const momento = (testo, { turno = false, alto = false } = {}) => `<p clas
 /** Le parole dei conti, al singolare e al plurale, secondo l'icona (14 §1: icona + numero + parola). */
 const UNITA = { carte: ['carta', 'carte'], prese: ['presa', 'prese'], mazzo: ['carta', 'carte'], punti: ['punto', 'punti'],
   gettone: ['gettone', 'gettoni'], vita: ['vita', 'vite'], scopa: ['scopa', 'scope'], giro: ['mano', 'mani'] };
+/** Le carte prese (il mazzetto di Briscola, Scopa, Rubamazzo): «carte prese», «1 carta presa». Nella barra stretta del
+ *  telefono basta «prese» sotto il numero (la parola di default dell'icona prese). */
+export function parolaPrese(n){
+  const x = Math.abs(parseFloat(String(n).replace('−', '-')));
+  return x === 1 ? 'carta presa' : 'carte prese';
+}
 /** La parola di un conto per n: «prese», «1 punto»… (n può essere «+3», «−2», «5½»). */
 export function parolaDi(ico, n){
   const u = UNITA[ico];
@@ -180,6 +198,14 @@ export function conta(ico, n, etichetta, { piccola = false, classe = '', parola,
   const num = `<b class="conta-n">${esc(String(n))}</b>`, par = w ? `<span class="conta-parola">${esc(w)}</span>` : '';
   const testo = `<span class="conta-v">${prima ? `${par} ${num}` : `${num} ${par}`}</span>`;
   return nascosta ? `<span class="${c}" aria-hidden="true">${icona(ico)}${testo}</span>` : `<span class="${c}" role="img" aria-label="${esc(etichetta)}">${icona(ico)}${testo}</span>`;
+}
+
+/** Un conto senza icona, quando nessuna icona del vocabolario dice quella cosa (CON_VALORE resta sotto 12): il sacchetto
+ *  della Tombola («76 nel sacchetto»), i pozzetti del Burraco («2 da prendere»). La stessa pillola: il numero e la parola. */
+export function contaParola(n, parola, etichetta, { piccola = false, classe = '', nascosta = false } = {}){
+  const c = ['conta', 'conta-senza', piccola && 'piccola', classe].filter(Boolean).join(' ');
+  const testo = `<span class="conta-v"><b class="conta-n">${esc(String(n))}</b> <span class="conta-parola">${esc(parola)}</span></span>`;
+  return nascosta ? `<span class="${c}" aria-hidden="true">${testo}</span>` : `<span class="${c}" role="img" aria-label="${esc(etichetta)}">${testo}</span>`;
 }
 
 /** Il tono di una variazione: 'piu' sopra lo zero, 'meno' sotto. n: numero o testo («+3», «−2»). */
@@ -209,6 +235,13 @@ export function targhetta(parola, { ico = '', tono = 'spento', voce = '', classe
 /** Il segno della coppia (● la gialla, ■ l'azzurra; span.squadra, partita.css): dice la coppia con la forma, non solo
  *  con il colore. Una sola forma per Briscola, Scopa, Scopone, Tressette e Burraco. */
 export const squadra = (team) => `<span class="squadra${team ? ' b' : ''}" role="img" aria-label="${team ? 'Coppia azzurra' : 'Coppia gialla'}"></span>`;
+
+/**
+ * Chi è in una riga della fine (una sola forma in tutti i giochi, 14 §2): una persona è la sua pedina e il nome; una
+ * coppia sono le due pedine sovrapposte e «Anna e Carla» su una riga (prima Burraco metteva due persone una sotto
+ * l'altra e lo Scopone solo il segno della coppia). seats: i posti. HTML sicuro.
+ */
+export const chiRiga = (st, seats) => `<span class="chi-riga${seats.length > 1 ? ' chi-insieme' : ''}"><span class="chi-pedine">${seats.map((s) => pedina(st, s)).join('')}</span><span class="chi-riga-nomi">${seats.map((s) => esc(nomeDi(st, s))).join(' e ')}</span></span>`;
 
 /** Le persone di una riga (fine, riepiloghi): pedina e nome di ognuno, in fila. seats: i posti; HTML sicuro. */
 export const persone = (st, seats) => seats.map((s) => `<span class="chi-riga">${pedina(st, s)}<span>${esc(nomeDi(st, s))}</span></span>`).join('');
@@ -263,6 +296,17 @@ export function conti(parti, classe){
   const p = parti.filter(Boolean);
   return p.length ? `<span class="${classe} conti-riga">${p.join('')}</span>` : '';
 }
+
+/**
+ * A che punto è la partita, sulla TV (tv.js lo mette nella barra in alto, lo stesso posto per ogni gioco): le stesse
+ * pillole della barra del telefono, con la parola davanti al numero («mano 4 di 10», «smazzata 1», «presa 8 di 20»).
+ * Il traguardo resta scritto («si vince a 21»: una condizione, non un conto; il vocabolario delle icone dei valori è
+ * pieno, CON_VALORE di icons.js). Ogni gioco dà le sue parti con avanza(st) della sua interfaccia.
+ */
+export const manoN = (n, tot = 0) => conta('giro', tot ? `${n} di ${tot}` : n, tot ? `Mano ${n} di ${tot}` : `Mano ${n}`, { parola: 'mano', prima: true });
+export const smazzataN = (n) => conta('giro', n, `Smazzata ${n}`, { parola: 'smazzata', prima: true });
+export const presaN = (n, tot) => conta('prese', `${n} di ${tot}`, `Presa ${n} di ${tot}`, { parola: 'presa', prima: true });
+export const siVinceA = (n, parola = 'si vince a') => `<span class="avanza-traguardo">${esc(parola)} ${esc(String(n))}</span>`;
 
 /**
  * Le classi di una riga della fine (.fine-punti li): vince (M10: la riga si accende) e mio (S28: il tuo risultato in

@@ -89,6 +89,8 @@ export function pedinaHTML({ nome = '?', colore = 1, bot = false, capo = false, 
   return `<span class="${cls}" aria-hidden="true">${capo ? `<span class="corona" aria-hidden="true">${ICON.corona}</span>` : ''}${dentro}</span>`;
 }
 const LIVELLO = { facile: 'facile', normale: '', bravo: 'bravo' };
+/** Le etichette scritte cominciano con la maiuscola, come gli stati (valutazione 13: «Capotavola», «Ospite»). */
+const maiuscola = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 /**
  * Una persona: pedina + nome scritto + i suoi segni, ognuno con la parola. p: { nome, colore, io, capo, ospite, bot,
  * assente, turno }. capo: true («capotavola») o la parola del ruolo («organizza»); bot: il livello del computer.
@@ -107,7 +109,7 @@ export function persona(p, { parole = true, grande = false, classe = '' } = {}){
   // la corona sta sopra la pedina grande (come nell'ovale); accanto alla pedina piccola va con la parola
   const conIcona = (s) => s.ico && !(s.k === 'capo' && grande);
   const scritti = parole
-    ? segni.map((s) => `<span class="persona-segno segno-${s.k}">${conIcona(s) ? ICON[s.ico] : ''}<span>${s.parola}</span></span>`).join('')
+    ? segni.map((s) => `<span class="persona-segno segno-${s.k}">${conIcona(s) ? ICON[s.ico] : ''}<span>${maiuscola(s.parola)}</span></span>`).join('')
     : soloVoce(segni.map((s) => s.parola).join(', '));
   return `<span class="${cls}">${pedinaHTML({ ...p, capo: grande && !!p.capo, grande })}<span class="persona-nome">${esc(p.nome)}${p.io ? ' <span class="persona-tu">tu</span>' : ''}</span>${scritti}</span>`;
 }
@@ -144,7 +146,7 @@ export function stato(chiave, { voce = '' } = {}){
 /** Al massimo tre categorie di eventi, ognuna con la sua icona (registro di icons.js). */
 export const CATEGORIE_EVENTO = Object.freeze({
   persone: { ico: 'persone', nome: 'Persone' },
-  partite: { ico: 'carte', nome: 'Partite' },
+  partite: { ico: 'partita', nome: 'Partite' },
   lega: { ico: 'coppa', nome: 'Lega' },
 });
 /** Le voci dello storico della lega (packages/leghe/src/privata.js, nota()) nelle tre categorie. */

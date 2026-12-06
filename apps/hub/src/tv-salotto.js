@@ -55,7 +55,8 @@ function legaTV(st, g){
 }
 
 /** I tre passi per chi arriva: icona o pedina accanto a poche parole; la frase intera va al lettore di schermo. Il
- *  primo ha la freccia di «entra», che punta al QR (il telefono somiglia troppo allo specchio della striscia sotto). */
+ *  primo ha la freccia di «entra», che punta al QR (il telefono somiglia troppo allo specchio della striscia sotto); il
+ *  secondo la matita in un posto vuoto tratteggiato (valutazione 14/48: il «?» nella pedina non diceva «scrivi»). */
 function passi(capo, iCapo){
   const host = esc(location.host);
   const via = capo
@@ -63,7 +64,7 @@ function passi(capo, iCapo){
     : `${ICON.corona}<span aria-hidden="true">Il capotavola dà il via</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
   return `<ol class="tv-passi tv-passi-lista">
           <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il QR<small>oppure apri <b>${host}</b></small></span>${soloVoce(`Inquadra il QR, oppure apri ${location.host} e scrivi il codice`)}</li>
-          <li>${pedinaHTML({ nome: '?', classe: 'tv-pedina-nuova' })}<span>Scrivi il tuo nome</span></li>
+          <li><span class="tv-posto-nuovo" aria-hidden="true">${ICON.matita}</span><span>Scrivi il tuo nome</span></li>
           <li>${via}</li></ol>`;
 }
 

@@ -48,11 +48,12 @@
 .tv-salotto .tv-codice { margin-bottom: 3vh; }
 .tv-passi-lista { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; gap: 1.4vh; max-width: none; }
 .tv-passi-lista li { counter-increment: passo; display: flex; align-items: center; gap: 1vw; }
-/* accanto al numero: l'icona del passo (il telefono) o la pedina (quella nuova tratteggiata con il «?», quella di chi
-   dà il via); il secondo modo di entrare sotto, più piccolo */
+/* accanto al numero: l'icona del passo (la freccia di «entra»), il posto vuoto tratteggiato con la matita (scrivi il
+   tuo nome) o la pedina di chi dà il via; il secondo modo di entrare sotto, più piccolo */
 .tv-passi-lista li > .ico { width: 1.5em; height: 1.5em; flex: none; color: var(--oro-400); }
 .tv-passi-lista .pedina.avatar { width: 1.5em; height: 1.5em; font-size: .85em; flex: none; }
-.tv-passi-lista .pedina.avatar.tv-pedina-nuova { background: rgba(0, 0, 0, .22); color: var(--avorio); box-shadow: none; border: .08em dashed rgba(255, 248, 234, .7); }
+.tv-passi-lista .tv-posto-nuovo { width: 1.5em; height: 1.5em; font-size: .85em; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(0, 0, 0, .22); color: var(--oro-400); border: .08em dashed rgba(255, 248, 234, .7); box-sizing: border-box; }
+.tv-passi-lista .tv-posto-nuovo .ico { width: .9em; height: .9em; }
 .tv-passo { display: grid; gap: .15em; }
 .tv-passo small { font-size: .85em; font-weight: var(--peso-testo); color: var(--testo-2); }
 .tv-passo small b { color: var(--testo); }

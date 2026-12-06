@@ -12,7 +12,7 @@
 // cartellino e si ritirano trascinandole in mano (punto d'arrivo «mano», le tue carte) o toccandole. Niente pulsante
 // «Togli dalla vendita»; restano i gettoni (asta, lotti, prezzi, «Compra»).
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, persone } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, persone, chiRiga } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { figura, nomeFigura } from './figure.js';
@@ -23,7 +23,8 @@ const who = (st, seat) => esc(nameOf(st, seat));
 export const coinsText = (n) => (n === 1 ? '1 gettone' : `${n} gettoni`);
 const cardsText = (n) => (n === 1 ? '1 carta' : `${n} carte`);
 const NOTE = 'Gettoni di gioco, senza valore.';
-const colsFor = (n) => (n <= 5 ? n : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 14 ? 7 : n <= 16 ? 8 : n <= 18 ? 9 : 10);
+// fino a 6 posti una fila sola: in due file (6 posti in quattro colonne) i posti salivano sopra premi e asta (valutazione 31)
+const colsFor = (n) => (n <= 6 ? n : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 14 ? 7 : n <= 16 ? 8 : n <= 18 ? 9 : 10);
 /** Nome del premio: il più ricco è il primo. index 0 = il più piccolo. */
 const prizeName = (v, index) => `${v.prizes.length - index}° premio`;
 /** Il premio in breve: l'ordinale «1°» (sul telefono basta quello accanto al dorso; la parola «premio» resta sulla TV). */
@@ -44,6 +45,12 @@ export const MANO = 'mano';
 const mossaDi = (st, type, card) => (st.legal || []).find((a) => a.type === type && a.card === card) || null;
 /** Un numero di gettoni con l'icona e la parola (14 §1: icona + numero solo per persone e minuti). n: numero o «+8». */
 const gett = (n) => `<span class="mr-gett">${icona('gettone')}<span class="mr-n">${n}</span> <span class="mr-u">${Math.abs(parseInt(n, 10)) === 1 ? 'gettone' : 'gettoni'}</span></span>`;
+/** Le etichette della scena («In tavola», «In vendita», «Estratta», il premio): targhette piatte con il tono
+ *  dell'attenzione (valutazione 40), non nastri con lo spessore: non si toccano. */
+const etichetta = (t) => targhetta(t, { tono: 'attenzione', classe: 'mr-etichetta' });
+/** Le carte in vendita tra giocatori, sulla TV (valutazione 38): ognuna come un'entità, la figura, la pedina di chi la
+ *  vende e il prezzo con l'icona e la parola; il nome intero per chi legge con la voce. */
+const offertaHTML = (st, o) => `<span class="mr-offerta-voce" role="img" aria-label="${esc(nomeFigura(o.card))} di ${who(st, o.seat)}: ${coinsText(o.price)}">${figHTML(o.card, { tag: 'span', extra: 'mr-mini-fig' })}${pedina(st, o.seat)}${gett(o.price)}</span>`;
 
 /** Il centro del tavolo: che cosa sta succedendo adesso. */
 function centre(st){
@@ -53,22 +60,26 @@ function centre(st){
     if (v.lot){
       const top = v.lot.by == null ? '<b class="mr-offerta">Nessuna offerta</b><span class="mr-poi">Si parte da 1 gettone</span>'
         : `<b class="mr-offerta">${gett(v.lot.bid)}</b><span class="mr-chi-offre">${chiFa(chiDi(st, v.lot.by), { testo: `<span class="mr-solo-tv">offerta più alta: </span>${who(st, v.lot.by)}` })}</span>`;
-      return `<div class="mr-scena mr-asta"><span class="mr-etichetta">In vendita</span><div class="mr-lotto">${figs(v.lot.cards, 'mr-grande')}</div>
+      return `<div class="mr-scena mr-asta">${etichetta('In vendita')}<div class="mr-lotto">${figs(v.lot.cards, v.lot.cards.length > 1 ? 'mr-media' : 'mr-grande')}</div>
         <div class="mr-detto">${top}<span class="mr-poi">${v.auctionLeft ? `Poi ne restano ${v.auctionLeft} da vendere` : 'È l’ultima vendita'}</span></div></div>`;
     }
     const before = last?.type === 'venduta' ? `<div class="mr-lotto">${figs(last.cards, 'mr-media')}</div><b class="mr-venduta">${chiFa(chiDi(st, last.seat), { testo: `${who(st, last.seat)} compra per` })}${gett(last.price)}</b>`
       : last?.type === 'invenduta' ? `<div class="mr-lotto">${figs(last.cards, 'mr-media mr-fuori')}</div><b>${last.cards.length === 1 ? 'Nessuno la vuole: resta fuori dal gioco' : 'Nessuno le vuole: restano fuori dal gioco'}</b>` : '';
-    return `<div class="mr-scena"><span class="mr-etichetta">Asta</span>${before}
+    return `<div class="mr-scena">${etichetta('Asta')}${before}
       <div class="mr-detto"><span>Il mercante ${boss} sceglie che cosa vendere</span><span class="mr-poi">${cardsText(v.auctionLeft)} da vendere</span></div></div>`;
   }
   if (v.phase === 'estrazione' || (v.phase === 'premi' && !v.prizes.some((p) => p.open))){
     const card = v.drawn[v.drawn.length - 1];
     const trade = last?.type === 'comprata' ? `<span class="mr-affare">${who(st, last.seat)} compra ${nomeFigura(last.card)} da ${who(st, last.from)} per ${coinsText(last.price)}</span>` : '';
-    const rest = v.phase === 'premi' ? 'Le carte rimaste vincono tutte: ora si scoprono i premi' : `${cardsText(v.left)} ancora da estrarre`;
-    if (!card) return `<div class="mr-scena"><span class="mr-etichetta">Estrazione</span><div class="mr-detto">${targhetta('Asta finita', { ico: 'spunta', classe: 'mr-fase' })}<span>I premi sono fissati</span><span>Il mercante ${boss} estrae la prima carta</span>${trade}<span class="mr-poi">${rest}</span></div></div>`;
+    // quante carte restano: il mazzo con il numero e la parola (14 §1), non una frase
+    const rest = v.phase === 'premi' ? '<span class="mr-poi">Le carte rimaste vincono tutte: ora si scoprono i premi</span>'
+      : `<span class="mr-poi">${conta('mazzo', v.left, `${cardsText(v.left)} ancora da estrarre`, { piccola: true })}</span>`;
+    // prima carta: lo stato («Asta finita») e un passo solo, chi estrae (valutazione 38: via «I premi sono fissati»)
+    if (!card) return `<div class="mr-scena">${etichetta('Estrazione')}<div class="mr-detto">${targhetta('Asta finita', { ico: 'spunta', classe: 'mr-fase' })}<span>${chiFa(chiDi(st, v.mercante), { testo: `Estrae ${boss}` })}</span>${trade}${rest}</div></div>`;
     const loser = v.lost.findIndex((h) => h.includes(card));
-    return `<div class="mr-scena mr-estratta"><span class="mr-etichetta">Estratta</span>${figHTML(card, { extra: 'mr-grande' })}
-      <div class="mr-detto"><span class="mr-perde">${loser >= 0 ? chiFa(chiDi(st, loser), { testo: `La perde ${who(st, loser)}` }) : 'Non era di nessuno'}</span>${trade}<span class="mr-poi">${rest}</span></div></div>`;
+    // con carte in vendita la fila delle vendite prende posto: la carta estratta si fa media (valutazione 31)
+    return `<div class="mr-scena mr-estratta">${etichetta('Estratta')}${figHTML(card, { extra: v.offers.length ? 'mr-media' : 'mr-grande' })}
+      <div class="mr-detto"><span class="mr-perde">${loser >= 0 ? chiFa(chiDi(st, loser), { testo: `La perde ${who(st, loser)}` }) : 'Non era di nessuno'}</span>${trade}${rest}</div></div>`;
   }
   const open = v.prizes.map((p, index) => ({ ...p, index })).filter((p) => p.open);
   const p = open[open.length - 1];
@@ -78,7 +89,7 @@ function centre(st){
   // l'ultimo, che chiude la partita, lo dice già la fine (livello 4)
   const annuncio = p.seat != null && st.table.phase !== 'fine' ? scena({ livello: p.index === v.prizes.length - 1 ? 3 : 2, titolo: prizeName(v, p.index),
     sotto: st.me?.seat === p.seat ? '' : nameOf(st, p.seat), chiave: `mr-premio-${p.index}` }) : '';
-  return `<div class="mr-scena mr-vince">${annuncio}<span class="mr-etichetta">${prizeName(v, p.index)}</span>${figHTML(p.card, { extra: 'mr-grande' })}
+  return `<div class="mr-scena mr-vince">${annuncio}${etichetta(prizeName(v, p.index))}${figHTML(p.card, { extra: 'mr-grande' })}
     <div class="mr-detto"><span class="mr-incassa">${text}</span></div></div>`;
 }
 
@@ -108,19 +119,22 @@ export default {
     const lastLost = v.phase === 'estrazione' && v.drawn.length ? v.lost.findIndex((h) => h.includes(v.drawn[v.drawn.length - 1])) : -1;
     const seat = (i) => {
       const price = (c) => v.offers.find((o) => o.card === c)?.price;
-      const minis = v.hands[i].map((c) => `<span class="mr-mini ${price(c) != null ? 'mr-vende' : ''}" title="${nomeFigura(c)}">${figura(c).emoji}${price(c) != null ? `<small>${price(c)}</small>` : ''}</span>`).join('');
+      // le figure di chi gioca, in piccolo; quelle in vendita sul fondo chiaro (il prezzo sta una volta sola, fra le
+      // carte in vendita: valutazione 38, niente numeri nudi accanto alle figure)
+      const minis = v.hands[i].map((c) => `<span class="mr-mini ${price(c) != null ? 'mr-vende' : ''}" title="${nomeFigura(c)}">${figura(c).emoji}</span>`).join('');
       const mark = v.lot?.by === i ? 'mr-offre' : lastLost === i ? 'mr-colpito' : '';
       return `<div class="mr-posto ${mark} ${v.hands[i].length ? '' : 'mr-senza'}">
-        <span class="mr-chi chi">${pedina(st, i)}<span class="mr-nome chi-nome">${who(st, i)}</span></span>${i === v.mercante ? targhetta('Mercante', { tono: 'attenzione', classe: 'mr-ruolo' }) : ''}
+        <span class="mr-chi chi">${pedina(st, i)}<span class="mr-nome chi-nome">${who(st, i)}</span>${i === v.mercante ? targhetta('Mercante', { tono: 'attenzione', classe: 'mr-ruolo' }) : ''}</span>
         <span class="mr-conti conti-riga">${conta('gettone', v.chips[i], coinsText(v.chips[i]), { piccola: true, classe: 'mr-gettoni' })}${v.hands[i].length ? conta('carte', v.hands[i].length, cardsText(v.hands[i].length), { piccola: true, classe: 'mr-conta' }) : ''}</span>
         <span class="mr-minis" role="img" aria-label="Carte di ${who(st, i)}: ${v.hands[i].length ? names(v.hands[i]) : 'nessuna'}">${minis}</span></div>`;
     };
     // sul telefono il tuo posto non è al tavolo (i tuoi gettoni e le tue carte sono nella barra e sotto)
     const seats = Array.from({ length: v.seats }, (_, i) => i).filter((i) => i !== me);
-    const sale = v.offers.length ? `<p class="mr-vendite">In vendita tra giocatori: ${v.offers.map((o) => `${figura(o.card).emoji} ${nomeFigura(o.card)} di ${who(st, o.seat)} a ${o.price}`).join(' · ')}</p>` : '';
-    return `<div class="mr mr-f-${v.phase} mr-c${colsFor(seats.length)} ${seats.length > 10 ? 'mr-molti' : ''}">
+    const sale = v.offers.length ? `<div class="mr-vendite" role="group" aria-label="In vendita tra giocatori">${etichetta('In vendita')}${v.offers.map((o) => offertaHTML(st, o)).join('')}</div>` : '';
+    const cols = colsFor(seats.length);
+    return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : ''}">
       <div class="mr-testa">
-        <div class="mr-monte"><span class="mr-etichetta">In tavola</span><b>${gett(v.pot)}</b></div>
+        <div class="mr-monte">${etichetta('In tavola')}<b>${gett(v.pot)}</b></div>
         <div class="mr-premi" role="group" aria-label="Carte premio">${prizesHTML(st)}</div>
       </div>
       <div class="mr-centro">${centre(st)}</div>
@@ -195,8 +209,8 @@ export default {
     }
 
     // durante l'estrazione le carte in vendita stanno sul banco (si trascinano in mano o si toccano per ritirarle),
-    // le altre in mano (si trascinano sul banco o si toccano per venderle). Il banco ha il gettone, non «In vendita»:
-    // con le due parole il telefono passava le 12 (09 §2.5; hub-partita P, Mercante con «Asta finita» e «Compra»)
+    // le altre in mano (si trascinano sul banco o si toccano per venderle). Il banco dice «In vendita» con la parola
+    // (valutazione 3: il gettone da solo non lo diceva); il prezzo sta sotto ogni carta, non sopra i nomi
     const onSale = (c) => v.offers.find((x) => x.card === c);
     const live = v.hands[seat].filter((c) => !(trade && onSale(c))).map((c) => {
       const o = onSale(c);
@@ -204,7 +218,7 @@ export default {
       const inner = `${figHTML(c)}${tag}`;
       return trade ? `<button class="mr-mia ${sel === c ? 'mr-scelta' : ''}" type="button" data-play="${c}" aria-pressed="${sel === c}">${inner}</button>` : `<div class="mr-mia">${inner}</div>`;
     }).join('');
-    const banco = trade && v.hands[seat].length ? `<div class="mr-banco" data-drop="${BANCO}"><span class="mr-banco-nome" role="img" aria-label="In vendita">${icona('gettone')}</span>${v.hands[seat].filter(onSale).map((c) => {
+    const banco = trade && v.hands[seat].length ? `<div class="mr-banco" data-drop="${BANCO}">${etichetta('In vendita')}${v.hands[seat].filter(onSale).map((c) => {
       const o = onSale(c), togli = mossaDi(st, 'togli', c);
       const tag = `<span class="mr-cartellino">${gett(o.price)}</span>`;
       return togli ? `<button class="mr-mia mr-vende" type="button" data-trascina="${c}" data-act="togli:${c}" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}: ritirala">${figHTML(c)}${tag}</button>`
@@ -264,12 +278,14 @@ export default {
     const count = r.prizes.length;
     // il titolo come negli altri giochi; i gettoni sono nelle righe (un dato una volta sola)
     const title = r.draw ? `Pari in testa: ${r.winners.map((s) => who(st, s)).join(', ')}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${who(st, r.winners[0])}`);
+    // in tanti la classifica va in due colonne lette per righe (1° e 2° nella prima riga): il posto si scrive (valutazione 32)
+    const pos = (k) => `<span class="mr-pos">${k + 1}°</span>`;
     // i premi: l'ordinale, la figura (con il suo nome), chi l'ha presa (pedina e nome) e i gettoni con la parola
     const prizes = r.prizes.slice().reverse().map((p) => `<li aria-label="${count - p.index}° premio, ${nomeFigura(p.card)}: ${p.seat != null ? `${who(st, p.seat)}, ${coinsText(p.amount)}` : 'di nessuno'}"><span>${count - p.index}° ${figHTML(p.card, { tag: 'span', extra: 'mr-piccola' })}</span>${p.seat != null ? `<span class="mr-fine-chi">${persone(st, [p.seat])}${valoreFine(p.amount, { ico: 'gettone' })}</span>` : '<b>di nessuno</b>'}</li>`).join('');
     const split = r.split ? '<p class="mr-fine-nota">Il premio senza padrone è diviso tra tutti</p>' : '';
     // la classifica (09: la riga che conta) prima, senza titoletto (la lista è la classifica); i premi nei dettagli
     return `<h2 class="fine-titolo">${title}</h2>
-      <ol class="fine-punti mr-fine-classifica" aria-label="Classifica">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${who(st, s)}: ${coinsText(r.chips[s])}"><span>${who(st, s)}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>
+      <ol class="fine-punti mr-fine-classifica${r.ranking.length > 6 ? ' mr-due' : ''}" aria-label="Classifica">${r.ranking.map((s, k) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${k + 1}°, ${who(st, s)}: ${coinsText(r.chips[s])}"><span class="fine-chi">${pos(k)}${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>
       ${dettagli('Premi', `<ol class="fine-punti mr-fine-premi">${prizes}</ol>${split}`)}
       <p class="mr-fine-nota mr-solo-tv">${NOTE}</p>`;
   },

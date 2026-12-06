@@ -9,7 +9,7 @@
 // prende niente sul tavolo (data-drop="tavolo", anche il lancio verso l'alto). Con la carta alzata gli stessi punti
 // d'arrivo accesi si toccano. sel: la carta alzata (es. 'D7'), { carta, su } mentre si sceglie il gruppo, oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti, prende, unAttimo, valoreFine, squadra, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti, prende, unAttimo, valoreFine, squadra, chiFa, chi as chiDi, chiRiga, vinceChi, smazzataN, siVinceA } from '../../apps/hub/src/frasi.js';
 import { scenePresa } from '../scopa/ui.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa } from '../../apps/hub/src/arrivi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
@@ -30,9 +30,10 @@ const sorted = (cards) => cards.slice().sort((a, b) => rankOf(a) - rankOf(b) || 
 
 /** Chi ha appena preso: la pedina e la frase («Prende Anna», «Scopa di Anna!»). */
 const presa = (st, mv) => (mv.sweep ? chiFa(chiDi(st, mv.seat), { testo: `Scopa di ${esc(nameOf(st, mv.seat))}!`, anello: 'prende' }) : prende(st, mv.seat));
-/** I conti di una coppia come pillole icona + numero (09 §2.3): scope e punti, solo se più di 0 (R12). */
-const pillole = (v, t, opts = {}) => [v.sweeps[t] && conta('scopa', v.sweeps[t], count(v.sweeps[t], 'scopa', 'scope'), opts),
-  v.scores[t] && conta('punti', v.scores[t], count(v.scores[t], 'punto', 'punti'), opts)];
+/** I conti di una coppia come pillole icona + numero + parola (09 §2.3, 14 §1): scope e punti. Negli angoli del tavolo
+ *  sempre, anche a 0, così le due coppie hanno la stessa forma; nella barra del telefono solo se più di 0 (R12). */
+const pillole = (v, t, { zeri = true, ...opts } = {}) => [(zeri || v.sweeps[t]) && conta('scopa', v.sweeps[t], count(v.sweeps[t], 'scopa', 'scope'), opts),
+  (zeri || v.scores[t]) && conta('punti', v.scores[t], count(v.scores[t], 'punto', 'punti'), opts)];
 
 /** Riepilogo dei punti di una smazzata: in vista i punti delle coppie, la tabella nei dettagli (aperti sulla TV). */
 function summaryHTML(st, { title = true } = {}){
@@ -83,7 +84,12 @@ export default {
 
   /** I conti della tua coppia nella barra (09 §4): scope e punti, quando ci sono (R12). */
   conti(st){
-    return pillole(st.view, st.view.teams[st.me.seat]).filter(Boolean).join('');
+    return pillole(st.view, st.view.teams[st.me.seat], { zeri: false }).filter(Boolean).join('');
+  },
+
+  /** A che punto è la partita, sulla TV (tv.js): la smazzata e il traguardo. */
+  avanza(st){
+    return [smazzataN(st.view.deal), siVinceA(st.view.target)];
   },
 
   /** sel (facoltativo): la carta scelta sul telefono; se ha una sola presa possibile, la presa si evidenzia in tavola.
@@ -102,11 +108,12 @@ export default {
       return `<div class="sn-posto p-${placeOf(seat, viewer)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}" data-k="sn-posto-${seat}">
         <span class="sn-chi chi">${pedina(st, seat)}<span class="sn-nome chi-nome">${squadra(team)}${esc(nameOf(st, seat))}</span></span>${backs}</div>`;
     }).join('');
-    // la coppia negli angoli solo quando ha qualcosa da contare (R12): un riquadro con il solo pallino non dice nulla
-    const teams = [0, 1].map((t) => pillole(v, t).some(Boolean) ? `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
-      ${squadra(t)}${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>` : '').join('');
+    // le due coppie negli angoli, sempre, con scope e punti anche a 0 (46)
+    const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
+      ${squadra(t)}${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>`).join('');
     const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone'].filter(Boolean);
-    const info = `<div class="sn-info" data-k="sn-info"><span>Smazzata ${v.deal}</span><span>Si vince a ${v.target}</span>${extra.length ? `<span>Con ${extra.join(', ')}</span>` : ''}</div>`;
+    // smazzata e traguardo stanno nella striscia della TV (avanza); qui solo le regole scelte, che sono una condizione
+    const info = extra.length ? `<div class="sn-info" data-k="sn-info"><span>Con ${extra.join(', ')}</span></div>` : '';
 
     let centre, gioco = '';
     if (v.summary && v.phase !== 'play') centre = summaryHTML(st);
@@ -188,9 +195,9 @@ export default {
     const groups = [0, 1].map((team) => ({ team, p: r.points[team], name: teamName(st, team) }));
     groups.sort((a, b) => (b.team === r.winners[0]) - (a.team === r.winners[0]));
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
-    const title = mine == null ? `Vincono ${esc(groups[0].name)}` : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
+    const title = mine == null ? vinceChi([groups[0].team, groups[0].team + 2].map((s) => nameOf(st, s))) : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
     return `<h2 class="fine-titolo">${title}</h2>${r.napoleone ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
-      <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span>${squadra(g.team)}${esc(g.name)}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
+      <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${squadra(g.team)}${chiRiga(st, [g.team, g.team + 2])}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${summaryHTML(st, { title: false })}`;
   },
 };

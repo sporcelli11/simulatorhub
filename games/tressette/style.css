@@ -11,7 +11,6 @@
 .ts-parte-nome { display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ts-parte b { font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; }
 .ts-parte small { font-size: var(--fs-1); font-weight: var(--peso-forte); color: var(--testo-2); }
-.ts-meta { font-size: var(--fs-1); color: var(--testo-2); }
 
 /* posti: pedina e nome, i dorsi, i conti a pillole, le accuse, la carta pescata, l'ultima presa */
 .ts-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); text-align: center; padding: 4px; min-width: 0; }
@@ -19,13 +18,13 @@
 .ts-posto.p-alto, .ts-posto.p-basso { flex-direction: row; flex-wrap: wrap; gap: var(--spazio-1) var(--spazio-2); }
 .ts-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
 .ts-accuse { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.ts-accusa { display: inline-flex; align-items: center; gap: .375rem; max-width: 100%; min-height: 2rem; padding: 0 .75rem; border-radius: var(--r-pillola);
-  background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
-.ts-accusa b { font: 400 1.1em/1 var(--font-titoli); color: var(--attenzione-testo); white-space: nowrap; }
-/* sul telefono l'accusa in cifre («3×1», «1·2·3»), poche parole (09 §2.5); il nome sulla TV e nell'etichetta */
-.ts-accusa-cifre { display: none; font: 400 1.1em/1 var(--font-titoli); font-synthesis: none; }
-.tel .ts-accusa-nome { display: none; }
-.tel .ts-accusa-cifre { display: inline; }
+/* l'accusa è una targhetta piatta (.stato-etichetta tono-attenzione): niente bordo, niente pillola; sul telefono
+   «Napoletana +3», sulla TV «Napoletana · +3 punti» */
+.ts-accusa { max-width: 100%; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); white-space: nowrap; }
+.ts-accusa-punti { display: inline-flex; align-items: baseline; gap: .3em; }
+.ts-accusa b { font-weight: var(--peso-forte); }
+.ts-accusa-sep, .ts-accusa-unita { display: none; }
+.tv .ts-accusa-sep, .tv .ts-accusa-unita { display: inline; }
 .ts-pescata { display: inline-flex; align-items: center; }
 .ts-pescata .carta { box-shadow: 0 0 0 3px var(--anello); }
 .ts-pila { display: inline-flex; padding-right: 10px; }
@@ -37,6 +36,11 @@
 .ts-giocata { position: absolute; left: 50%; top: 50%; margin: calc(var(--cw) * -.8) 0 0 calc(var(--cw) * -.5); }
 .ts-giocata.p-basso { transform: translate(0, 38%) rotate(-2deg); } .ts-giocata.p-alto { transform: translate(0, -38%) rotate(3deg); }
 .ts-giocata.p-sinistra { transform: translate(-80%, 0) rotate(-6deg); } .ts-giocata.p-destra { transform: translate(80%, 0) rotate(5deg); }
+/* in due le carte giocate stanno una accanto all'altra: la presa è bassa, e sul telefono a 360×640 il mazzo con il
+   suo contatore resta nello schermo */
+.ts.n2 .ts-giocate { width: calc(var(--cw) * 2.3); height: calc(var(--cw) * 1.9); }
+.ts.n2 .ts-giocata.p-alto { transform: translate(-56%, -5%) rotate(3deg); }
+.ts.n2 .ts-giocata.p-basso { transform: translate(56%, 5%) rotate(-2deg); }
 /* il segnale al compagno: un piccolo nastro d'oro sopra la carta */
 .ts-segnale { position: absolute; left: 50%; top: calc(var(--cw) * -.22); transform: translateX(-50%); z-index: 2; padding: 2px .75rem; border-radius: .375rem;
   background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore); font: 400 var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
@@ -90,10 +94,18 @@
 .tel-tavolo .ts-dorsi { min-height: 26px; padding-right: 10px; }
 .tel-tavolo .ts-dorsi .carta.mini { --cw: 16px; margin-right: -11px; }
 .tel-tavolo .ts-pila .carta { --cw: 40px; margin-right: -24px; }   /* ultima presa: facce piccole, mai sotto 40 px */
-.tel-tavolo .ts-pescata .carta { --cw: 40px; }   /* la carta pescata dall'altro: faccia piccola, come l'ultima presa */
+.tel-tavolo .ts-pescata .carta { --cw: 40px; }
+/* il monte in due sta nella colonna stretta di destra: il numero sopra la parola, come nella barra, dentro la cornice */
+.tel-tavolo .ts-monte .conta { height: auto; min-height: 2.5rem; padding: 4px .5rem; }
+.tel-tavolo .ts-monte .conta-v { flex-direction: column; align-items: center; gap: 1px; line-height: 1; }   /* la carta pescata dall'altro: faccia piccola, come l'ultima presa */
 .tel-tavolo .ts-posto.p-sinistra .chi, .tel-tavolo .ts-posto.p-destra .chi { flex-direction: column; gap: 4px; }
 /* in due l'avversario in alto ha tutta la larghezza: pedina, dorsi e conti su una riga invece di tre */
 .tel-tavolo .ts.n2 .ts-posto.p-alto { grid-column: 1 / -1; }
+/* in due, sul telefono, il tuo posto (le tue accuse, l'ultima presa) sta a sinistra della presa, nella colonna vuota:
+   sotto il tavolo usciva dallo schermo a 360×640 */
+.tel-tavolo .ts.n2 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 2.2fr) minmax(0, 1fr); }
+.tel-tavolo .ts.n2 .ts-posto.p-basso { grid-area: 3 / 1; flex-direction: column; flex-wrap: nowrap; padding: 0; }
+.tel-tavolo .ts.n2 .ts-posto.p-basso .ts-accusa { white-space: normal; text-align: center; font-size: .8125rem; }
 .tel-tavolo .ts-posto.p-sinistra .ts-nome, .tel-tavolo .ts-posto.p-destra .ts-nome { white-space: normal; text-align: center; line-height: 1.1; }
 
 /* TV */
@@ -106,10 +118,14 @@
 /* TV in due: le due carte della presa affiancate, appena spostate verso chi le ha giocate. In colonna, con le carte da
    3 m, uscivano dal centro e coprivano i dorsi di chi sta in alto. */
 .tv-tavolo .ts.n2 .ts-centro { --cw: 17vh; }
-.tv-tavolo .ts.n2 .ts-giocate { width: calc(var(--cw) * 2.3); height: calc(var(--cw) * 1.9); }
-.tv-tavolo .ts.n2 .ts-giocata.p-alto { transform: translate(-56%, -5%) rotate(3deg); }
-.tv-tavolo .ts.n2 .ts-giocata.p-basso { transform: translate(56%, 5%) rotate(-2deg); }
+/* in quattro la presa ha quattro carte una sopra l'altra: a 19vh copriva il nome di chi sta sotto (valutazione 52);
+   a 15vh sta nella sua fila e l'indice resta sopra i 26 px */
+.tv-tavolo .ts.n4 .ts-centro { --cw: 15vh; }
+.tv-tavolo .ts.n4 .ts-giocate { height: calc(var(--cw) * 2.6); }
+.tv-tavolo .ts.n4 .ts-giocata.p-basso { transform: translate(0, 30%) rotate(-2deg); }
+.tv-tavolo .ts.n4 .ts-giocata.p-alto { transform: translate(0, -30%) rotate(3deg); }
+/* in quattro i posti in alto e in basso prendono tutta la larghezza e restano su una riga (nome, dorsi, accuse, ultima
+   presa): andando a capo alzavano la loro fila e la presa non aveva più posto */
+.tv-tavolo .ts.n4 .ts-posto.p-alto, .tv-tavolo .ts.n4 .ts-posto.p-basso { grid-column: 1 / -1; flex-wrap: nowrap; }
 
-/* sulla TV (radice 30 px a 1920) i testi informativi restano ≥ 28 px: la riga della partita sotto i punteggi */
-.tv .ts-punteggio .ts-meta { font-size: max(1em, .9375rem); }
 .ts-parte .conta { height: 2rem; }
