@@ -349,6 +349,10 @@ try {
     await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('[data-form="computer"]');
     await solo.click('[data-form="computer"] button[type="submit"]'); await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
   };
+  // nella partita di prima, giocata a tocchi veloci, la mano può essere già comparsa o no (700 ms senza gesti):
+  // si parte come chi non l'ha mai vista, così il passo non dipende dai tempi
+  const giaVista = await solo.evaluate(() => { const v = localStorage.getItem('tavolata.aiuto.trascina'); localStorage.removeItem('tavolata.aiuto.trascina'); return v; });
+  console.log(`  mano disegnata già vista nella partita di prima: ${giaVista ? 'sì' : 'no'}`);
   await nuovaPartita();   // fermi sulla mano: la mano disegnata compare una volta e si ricorda
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });
   await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
