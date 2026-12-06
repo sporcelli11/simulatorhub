@@ -598,3 +598,10 @@ fuori dal repository (il repository è pubblico).
   360; Burraco a 360 px 1 su 2 (§0.6). Non verificato: telefoni e TV veri (quanto tarda «Scollegato» quando un
   telefono si addormenta; TV Samsung e LG con il loro browser e telecomando), DA VERIFICARE SU IPHONE (niente
   vibrazione su iPhone; chip dei nomi; iPad come tavolo), persone vere (L5).
+- Passo 18 bis (06/12/2026): uniti due commit rimasti fuori della prima ondata (la seconda passata, ripartita dopo il
+  limite d'uso, li aveva aggiunti dopo l'unione): `61e4ae1` dopo l'uscita confermata il telefono dimentica anche il
+  tavolo, non solo il posto (niente «Torna al tavolo» per un tavolo lasciato); `cb0b9c6` per la prova
+  «Rivedi i suggerimenti». Trovata la causa vera di quel passo che ogni tanto si fermava: il ricordo della mano
+  disegnata sta anche in memoria (`ricordo` di `store.js`), quindi toglierlo solo da localStorage non bastava; ora la
+  prova ricarica la pagina (5 corse su 5 verdi, una nel caso che prima falliva). Prove: `npm test` 842 (841 verdi, 1
+  da fare); dopo `npx vite build` verdi `hub-trasmissione`, `hub-rete` e `hub-tavolo`.
