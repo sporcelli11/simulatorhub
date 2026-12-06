@@ -329,7 +329,7 @@ export async function consegnaLeghe(table, leghe){
     // campione: era la finale
     table.esitoLega = { code: r.lega, nome: table.lega?.code === r.lega ? table.lega.nome : '', played: r.played, contata: !!esito.contata, perche: esito.perche || null,
       ...(esito.tabellone ? { tabellone: true } : {}), ...(esito.rigioca ? { rigioca: true } : {}), ...(esito.campione ? { campione: true } : {}),
-      righe: (esito.righe || []).map((x) => ({ id: byHash.get(x.keyHash) || null, nome: x.nome, punti: x.punti, rank: x.rank, ...(x.oltre ? { oltre: true } : {}) })) };
+      righe: (esito.righe || []).map((x) => ({ id: byHash.get(x.keyHash) || null, nome: x.nome, punti: x.punti, rank: x.rank, ...(x.esito ? { esito: x.esito } : {}), ...(x.oltre ? { oltre: true } : {}) })) };
     changed = true;
   }
   return changed;

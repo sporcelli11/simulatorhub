@@ -31,6 +31,7 @@ test('le date scelte: inizio e fine istanti, la fine dopo l’inizio, l’inizio
     [{ inizio: T0, fine: T0 + 29 * MIN }, 'corta'],
     [{ inizio: T0, fine: T0 + CALENDARIO.durataMax + MIN }, 'lunga'],
     [{ inizio: now - CALENDARIO.ritardoMax - MIN, fine: T0 + ORA }, 'inizio-passato'],
+    [{ inizio: now - 50 * MIN, fine: now - 10 * MIN }, 'fine-passata'],   // lunga 40 minuti, ma già finita: una lega nata finita
     [{ inizio: now + CALENDARIO.anticipoMax + MIN, fine: now + CALENDARIO.anticipoMax + 2 * ORA }, 'inizio-lontano'],
   ];
   for (const [d, code] of casi) errore(() => controllaDate({ durata: 'calendario', ...d, now }), code);

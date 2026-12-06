@@ -61,9 +61,10 @@ export const incontri = (giornate) => giornate.flat().filter((x) => x.b);
 /** L'incontro da giocare tra due persone (in qualsiasi ordine), oppure null. */
 export const daGiocare = (giornate, x, y) => incontri(giornate).find((i) => i.esito == null && ((i.a === x && i.b === y) || (i.a === y && i.b === x))) || null;
 
-/** La prima giornata con incontri da giocare (da 0), oppure null se il calendario è finito. */
-export function giornataCorrente(giornate){
-  const g = giornate.findIndex((giro) => giro.some((x) => x.b && x.esito == null));
+/** La prima giornata con incontri da giocare (da 0), oppure null se il calendario è finito. attivo(id): la persona è
+ *  ancora nella lega; un incontro con chi è uscito o è stato tolto non si gioca più e non tiene ferma la giornata. */
+export function giornataCorrente(giornate, attivo = () => true){
+  const g = giornate.findIndex((giro) => giro.some((x) => x.b && x.esito == null && attivo(x.a) && attivo(x.b)));
   return g < 0 ? null : g;
 }
 

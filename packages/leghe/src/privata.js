@@ -103,6 +103,7 @@ export function controllaDate({ durata, inizio, fine, now = Date.now() }){
     if (!Number.isFinite(fine)) no('fine', 'Scegli giorno e ora di fine.');
     fine = Math.round(fine);
     if (fine <= inizio) no('fine-prima', 'La fine viene prima dell’inizio: controlla giorni e ore.');
+    if (fine <= now) no('fine-passata', 'La fine è già passata: scegli un giorno e un’ora che devono ancora venire.');
     if (fine - inizio < CALENDARIO.durataMin) no('corta', 'La lega dura troppo poco: almeno mezz’ora.');
     if (fine - inizio > CALENDARIO.durataMax) no('lunga', `La lega dura troppo: al massimo ${CALENDARIO.durataMax / GIORNO} giorni.`);
     return { inizio, fine };
@@ -401,7 +402,7 @@ function cambiaGara(lega, p, togli){
   }
   const d = daGiocareTabellone(turni, x, y);
   if (!d) no('rigiocata', 'Questa partita è già stata rigiocata: non si può rimettere.');
-  const vince = p.righe.find((r) => r.rank === 1 && p.righe.some((o) => o.rank > 1))?.m;
+  const vince = p.righe.find((r) => p.righe.some((o) => o !== r && r.rank < o.rank))?.m;
   d.x.vince = vince; d.x.partita = p.id;
   avanzaTabellone(lega);
 }
@@ -447,16 +448,20 @@ export function registra(lega, rapporto, now = Date.now()){
   if (lega.visti.length > LEGA_LIMITI.visti) lega.visti.splice(0, lega.visti.length - LEGA_LIMITI.visti);
   const giorno = giornoDi(now);
   const conTetto = f === 'punti' || f === 'arena';     // nel calendario e nel tabellone le partite sono già contate
+  // nel calendario e nel tabellone l'incontro è tra le due persone della lega: vince chi delle due arriva più su, anche
+  // se al tavolo c'era il computer o un ospite che è arrivato primo (Scala 40 in tre: secondo contro terzo)
+  const traDue = (seat, rank) => { const r = pz.posti[membri.find((s) => s.seat !== seat).seat]; return rank === r ? 'pari' : rank < r ? 'vinta' : 'persa'; };
   const righe = membri.map(({ seat, m }) => {
     const rank = pz.posti[seat];
-    const esito = esitoDi(rank, pz.lati);
+    const esito = inc || tab ? traDue(seat, rank) : esitoDi(rank, pz.lati);
     let oltre = false;
     if (conTetto){
       const c = lega.conti[m.id]?.giorno === giorno ? lega.conti[m.id] : (lega.conti[m.id] = { giorno, n: 0 });
       c.n++;
       oltre = c.n > LEGA_LIMITI.alGiorno;
     }
-    const punti = oltre ? 0 : f === 'arena' ? puntiArena(rank, pz.lati) : f === 'eliminazione' ? 0 : puntiPartita(rank, pz.lati, f === 'scontri' ? 'vittorie' : lega.formato);
+    const punti = oltre ? 0 : f === 'arena' ? puntiArena(rank, pz.lati) : f === 'eliminazione' ? 0
+      : f === 'scontri' ? { vinta: 3, pari: 1, persa: 0 }[esito] : puntiPartita(rank, pz.lati, lega.formato);
     m.punti += punti; m.partite++; if (esito === 'vinta') m.vinte++; if (esito === 'pari') m.pari++;
     if (punti > 0) m.quando = now;
     return { m: m.id, rank, punti, esito, ...(oltre ? { oltre: true } : {}) };
@@ -464,8 +469,8 @@ export function registra(lega, rapporto, now = Date.now()){
   let rigioca = false;
   if (inc){ inc.esito = esitoIncontro(inc, righe); inc.partita = id; }
   if (tab){
-    if (righe[0].rank === righe[1].rank){ tab.x.pari = (tab.x.pari || 0) + 1; rigioca = true; }
-    else { tab.x.vince = righe.find((r) => r.rank === 1).m; tab.x.partita = id; avanzaTabellone(lega); }
+    if (righe[0].esito === 'pari'){ tab.x.pari = (tab.x.pari || 0) + 1; rigioca = true; }
+    else { tab.x.vince = righe.find((r) => r.esito === 'vinta').m; tab.x.partita = id; avanzaTabellone(lega); }
   }
   lega.contate = contate(lega) + 1;
   lega.partite.push({ id, gioco, at: now, edizione: lega.edizione, righe, altri: posti.length - membri.length, annullata: false, ...(rigioca ? { rigioca: true } : {}) });
@@ -530,7 +535,7 @@ function garaVista(lega, io, now){
     return { sfide: sfideDi(lega, chi) };
   }
   if (!lega.gara) return null;
-  if (f === 'scontri') return { corrente: giornataCorrente(lega.gara.giornate),
+  if (f === 'scontri') return { corrente: giornataCorrente(lega.gara.giornate, (id) => attivi(lega).some((m) => m.id === id)),
     giornate: lega.gara.giornate.map((g) => g.map((x) => ({ a: chi(x.a), b: chi(x.b), esito: x.esito ?? null, ...(x.b ? { punti: [puntiIncontro(x, x.a), puntiIncontro(x, x.b)] } : {}) }))) };
   return { corrente: turnoCorrente(lega.gara.turni), campione: chi(campione(lega.gara.turni)),
     turni: lega.gara.turni.map((t) => t.map((x) => ({ a: chi(x.a), b: chi(x.b), vince: x.vince == null ? null : x.vince === BYE ? BYE : x.vince, pari: x.pari || 0, ...(x.ritiro ? { ritiro: true } : {}) }))) };

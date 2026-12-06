@@ -50,6 +50,11 @@ test('calendario: l’incontro da giocare in qualsiasi ordine, la giornata in co
   assert.equal(giornataCorrente(g), 1, 'la prima giornata è finita');
   for (const x of incontri(g)) x.esito ??= 'pari';
   assert.equal(giornataCorrente(g), null, 'il calendario è finito');
+  const g2 = calendarioScontri(ids(4));
+  const via = g2[0][0].a;
+  for (const x of g2[0]) if (x.a !== via && x.b !== via) x.esito = 'a';
+  assert.equal(giornataCorrente(g2), 0);
+  assert.equal(giornataCorrente(g2, (id) => id !== via), 1, 'l’incontro con chi è uscito non tiene ferma la giornata');
   // tre a 3 punti: tra loro conta chi ha vinto l'incontro diretto (Carla ha battuto Anna, Anna Bruno, Carla Bruno)
   const cal = [[{ g: 0, a: 'm1', b: 'm2', esito: 'a' }, { g: 0, a: 'm3', b: 'm4', esito: 'b' }],
     [{ g: 1, a: 'm3', b: 'm1', esito: 'a' }, { g: 1, a: 'm2', b: 'm4', esito: 'a' }],
@@ -207,6 +212,23 @@ test('eliminazione: il tabellone sorteggiato; chi vince passa, il pari si rigioc
   assert.equal(l.fine, T0 + 2 * ORA);
   assert.deepEqual(l.albo[0].vincitori.map((v) => v.nome), [{ a: 'Anna', b: 'Bruno', c: 'Carla', d: 'Dario' }[s2[0]]]);
   assert.equal(l.albo[0].formula, 'eliminazione');
+});
+
+test('scontri ed eliminazione in tre con il computer primo: vince chi delle due persone arriva più su (niente errore, punti come il calendario)', () => {
+  const tre = (a, b) => ({ ...partita([a, b, 'bot'], { ranking: [2, 0, 1] }), gioco: 'scala-40' });   // computer primo, a secondo, b terzo
+  const s = legaFormula('scontri', ['b'], { giochi: ['scala-40'] });
+  prepara(s, { keyHash: H('a'), now: T0 });
+  const r = registra(s, tre('a', 'b'), T0 + ORA);
+  assert.deepEqual(r.righe.map((x) => [x.nome, x.esito, x.punti]), [['Anna', 'vinta', 3], ['Bruno', 'persa', 0]]);
+  const v = vista(s, H('a'), T0 + ORA);
+  assert.deepEqual(v.classifica.map((x) => [x.nome, x.punti, x.vinte]), [['Anna', 3, 1], ['Bruno', 0, 0]], 'la classifica dice lo stesso del calendario');
+  assert.deepEqual(v.gara.giornate[0][0].punti, [3, 0]);
+  const e = legaFormula('eliminazione', ['b'], { giochi: ['scala-40'] });
+  prepara(e, { keyHash: H('a'), randomInt: () => 0, now: T0 });
+  const f = registra(e, tre('b', 'a'), T0 + ORA);
+  assert.equal(f.campione, true);
+  assert.deepEqual(f.righe.map((x) => [x.nome, x.esito]), [['Bruno', 'vinta'], ['Anna', 'persa']]);
+  assert.deepEqual(e.albo[0].vincitori.map((x) => x.nome), ['Bruno']);
 });
 
 test('eliminazione: in sei, due passano senza giocare; non si annulla una partita se il vincitore ha già giocato la successiva', () => {

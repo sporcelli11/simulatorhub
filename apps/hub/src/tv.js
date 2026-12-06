@@ -72,7 +72,7 @@ export function esitoLegaTV(st){
  *  dice chi passa il turno e chi esce, «si rigioca» se è finita pari, «vince il tabellone» dopo la finale. */
 export function righeEsitoLega(st, e, { classe = '', tu = true } = {}){
   const ms = st.table.members || [];
-  const turno = (r) => (e.rigioca ? 'pari: si rigioca' : r.rank === 1 ? (e.campione ? 'vince il tabellone' : 'passa il turno') : 'esce dal tabellone');
+  const turno = (r) => (e.rigioca ? 'pari: si rigioca' : (r.esito ? r.esito === 'vinta' : r.rank === 1) ? (e.campione ? 'vince il tabellone' : 'passa il turno') : 'esce dal tabellone');
   const righe = e.righe.map((r, j) => {
     const i = ms.findIndex((m) => m.id === r.id);
     const p = r.punti || 0;

@@ -393,7 +393,7 @@ function partiteHTML(l){
   // non è nella lega resta una frase, con la persona tratteggiata (ospite)
   const voce = (p) => `<li class="${p.annullata ? 'annullata' : ''}" data-k="p${p.id}">
     <span class="lp-testa">${cartaGioco(gameInfo(p.gioco))}<b>${esc(nomeGioco(p.gioco))}</b>${dato(quandoDato(p.at))}${p.annullata ? stato('annullata', { voce: 'Partita annullata' }) : p.rigioca ? stato('pari', { voce: 'Finita pari: si rigioca' }) : ''}</span>
-    <span class="lp-righe">${p.righe.map((r) => `<span class="${r.io ? 'io' : ''}">${nomeTu(r)} ${formulaDi(l) === 'eliminazione' ? (p.rigioca ? '' : `<b>${r.rank === 1 ? 'passa' : 'esce'}</b>`) : puntiLega(r)}</span>`).join('')}${p.altri ? `<small class="lp-altri">${ICON.ospite}<span>e ${p.altri === 1 ? 'un altro giocatore' : `altri ${p.altri}`} fuori lega</span></small>` : ''}</span>
+    <span class="lp-righe">${p.righe.map((r) => `<span class="${r.io ? 'io' : ''}">${nomeTu(r)} ${formulaDi(l) === 'eliminazione' ? (p.rigioca ? '' : `<b>${r.esito === 'vinta' ? 'passa' : 'esce'}</b>`) : puntiLega(r)}</span>`).join('')}${p.altri ? `<small class="lp-altri">${ICON.ospite}<span>e ${p.altri === 1 ? 'un altro giocatore' : `altri ${p.altri}`} fuori lega</span></small>` : ''}</span>
     ${admin && p.corrente ? `<button class="btn testo" type="button" data-act="lega-annulla" data-id="${esc(p.id)}">${p.annullata ? 'Rimetti' : 'Annulla'}</button>` : ''}</li>`;
   return `<section class="lega-sezione" aria-labelledby="lp-t"><h2 id="lp-t">Ultime partite</h2><ul class="partite-lega">${l.partite.slice(0, 12).map(voce).join('')}</ul></section>`;
 }
