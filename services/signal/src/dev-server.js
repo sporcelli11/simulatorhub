@@ -2,7 +2,9 @@
 // serve le pagine costruite in dist/ e le stanze su /ws/<stanza>?role=screen|ctl.
 // Uso: `npm run serve` (dopo `npm run build`), oppure startDevServer() dalle prove nel browser.
 // Le pagine e i file ricevono le intestazioni di dist/_headers (da apps/public/_headers) come dagli «static assets» di
-// Cloudflare: le prove nel browser girano con la stessa Content-Security-Policy della produzione.
+// Cloudflare: le prove nel browser girano con la stessa Content-Security-Policy della produzione. Chromium scrive le
+// violazioni della sola segnalazione come «info»: con TAVOLATA_CSP=applica la CSP si applica davvero, una violazione
+// diventa un errore nella console e le prove in tools/e2e la vedono (prova per il giorno in cui la si applica).
 // Solo HTTP: in locale (localhost) il browser considera la pagina sicura; il telefono vero usa il sito online (HTTPS).
 
 import http from 'node:http';
@@ -38,7 +40,7 @@ export function leggiIntestazioni(testo){
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
-export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {}, apiEnv = process.env } = {}){
+export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {}, apiEnv = process.env, csp = process.env.TAVOLATA_CSP } = {}){
   // API della piattaforma (services/api) sotto /api/, tranne i tavoli qui sotto. Configurazione controllata all'avvio:
   // se non è valida l'API risponde 503 (fallisce chiusa) e il resto del server funziona come prima.
   const api = import('../../api/src/index.js').then((m) => m.apiPer('node'));
@@ -47,7 +49,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     if (!s.ok) log('API: configurazione non valida, risponde 503:', s.problemi.join(' · '));
   }).catch((e) => log('errore', e));
   // intestazioni delle pagine (dist/_headers); senza il file, nessuna (le prove con una cartella finta)
-  const intestazioni = readFile(join(dist, '_headers'), 'utf8').then(leggiIntestazioni, () => []);
+  const applica = (r) => ({ ...r, intestazioni: r.intestazioni.map(([n, v]) => [/^content-security-policy-report-only$/i.test(n) ? 'Content-Security-Policy' : n, v]) });
+  const intestazioni = readFile(join(dist, '_headers'), 'utf8').then(leggiIntestazioni, () => []).then((rr) => (csp === 'applica' ? rr.map(applica) : rr));
   const rooms = new Map();          // id → { room, conns: Set, serial }
   const roomOf = id => {
     let r = rooms.get(id);

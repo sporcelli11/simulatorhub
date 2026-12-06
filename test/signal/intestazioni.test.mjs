@@ -23,7 +23,7 @@ test('server di sviluppo: le pagine e i file hanno le intestazioni di dist/_head
   await writeFile(join(dist, 'hub', 'index.html'), '<h1>tavolo</h1>');
   await writeFile(join(dist, 'browser-vecchio.js'), '/* */');
   await writeFile(join(dist, '_headers'), await readFile(new URL('../../apps/public/_headers', import.meta.url), 'utf8'));
-  const srv = await startDevServer({ port: 0, dist, apiEnv: { APP_ENV: 'sviluppo' } });
+  const srv = await startDevServer({ port: 0, dist, apiEnv: { APP_ENV: 'sviluppo' }, csp: '' });
   try {
     for (const p of ['/', '/hub/', '/browser-vecchio.js']){
       const r = await fetch(srv.url + p);
@@ -35,6 +35,18 @@ test('server di sviluppo: le pagine e i file hanno le intestazioni di dist/_head
     const api = await fetch(srv.url + '/api/stato');
     assert.equal(api.headers.get('content-security-policy-report-only'), null, 'l’API ha le sue intestazioni');
     assert.equal((await fetch(srv.url + '/health')).headers.get('content-security-policy-report-only'), null);
+  } finally { await srv.close(); await rm(dist, { recursive: true }); }
+});
+
+test('server di sviluppo con csp «applica» (TAVOLATA_CSP=applica): la stessa CSP, applicata davvero', async () => {
+  const dist = await mkdtemp(join(tmpdir(), 'simhub-applica-'));
+  await mkdir(join(dist, 'hub')); await writeFile(join(dist, 'hub', 'index.html'), '<h1>tavolo</h1>');
+  await writeFile(join(dist, '_headers'), await readFile(new URL('../../apps/public/_headers', import.meta.url), 'utf8'));
+  const srv = await startDevServer({ port: 0, dist, csp: 'applica' });
+  try {
+    const r = await fetch(srv.url + '/');
+    assert.match(r.headers.get('content-security-policy') || '', /script-src 'self'/);
+    assert.equal(r.headers.get('content-security-policy-report-only'), null);
   } finally { await srv.close(); await rm(dist, { recursive: true }); }
 });
 
