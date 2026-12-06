@@ -316,6 +316,23 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prossimo passo: batteria su `unione/ondata5` e pubblicazione; poi la «presa in tre tempi» e il numero di giocatori
   chiaro, `ci/piattaforma`, `ci/leghe2`, `ci/sigillo`, T0.
 
+### 2026-12-06 · agente · ci/piattaforma @ (commit di questo file)
+- Fatto:
+  - controllato il lavoro interrotto (`95b1750`): numeri e passi dei documenti giusti;
+  - unito il ramo pubblicato con la quarta ondata (`791ae96`); un conflitto in `services/table/src/table.js`, tenute
+    tutte e due le parti (diario della piattaforma);
+  - documenti: README (quarta ondata, numeri, «Da decidere prima di accendere gli account»), 06, diario.
+- Prove: `npm test` 998 (997 verdi, 1 da fare; 906 prima della quarta ondata). `test:db` 46/46 con Postgres 16
+  locale. `wrangler deploy --dry-run` di produzione, staging e sviluppo riusciti; la produzione ha solo ROOMS, TABLES,
+  LEGHE, ASSETS e `ACCOUNTS=spenti`. csp-prova: nessuna violazione. E2E con la CSP applicata: hub-tavolo,
+  hub-sostituto, hub-rete, hub-trasmissione, hub-leghe, hub-giochi OK; hub-partita 1413/1414 al primo giro (parole del
+  Sette e mezzo mentre il banco passa, dipende dai tempi), 1414/1414 al secondo.
+- Non fatto / dubbi: staging vero mai pubblicato; Neon, Hyperdrive, Rate Limiting nel piano gratuito, iPhone e TV non
+  verificati. Il conto delle parole del Sette e mezzo con il banco che passa va guardato (rosso intermittente).
+  `node_modules` di questa cartella è ora una cartella vera (`npm ci`): il collegamento a `wt-unione3` non aveva le
+  dipendenze della piattaforma.
+- Prossimo passo: unione nel ramo pubblicato con la batteria intera; poi i passi A dell'utente sullo staging.
+
 ### 2026-12-06 sera (2) · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
 - Fatto: varianti delle regole pubblicate (passo 21); prove nel browser adeguate alla Briscola al meglio di 3
   (`hub-tavolo`, `hub-rete`, `hub-tocchi`, `hub-leghe`); `ci/piattaforma` finita e verificata da un agente (unione

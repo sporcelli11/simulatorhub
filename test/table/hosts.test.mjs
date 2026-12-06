@@ -191,6 +191,31 @@ test('Worker: /api/tavoli crea un tavolo solo dalle pagine del sito', async () =
   assert.equal((await worker.fetch(new Request('https://sito.example/api/tavoli/ABCDE/ws', { headers: { Origin: 'https://sito.example' } }), env)).status, 426);
 });
 
+test('Worker: con TAVOLI_GIURISDIZIONE i tavoli nascono e si trovano nella giurisdizione; senza, come prima; le stanze restano globali', async () => {
+  const chiamate = [], giurisdizioni = [];
+  const namespace = (prefisso) => ({ idFromName: (n) => `${prefisso}${n}`, get: (id) => ({ fetch: async (req) => {
+    chiamate.push(id);
+    return new URL(req.url).pathname.endsWith('/crea') ? new Response('{}', { status: 201 }) : new Response(null, { status: 204 });
+  } }) });
+  const TABLES = { ...namespace('globale:'), jurisdiction: (j) => { giurisdizioni.push(j); return namespace(`${j}:`); } };
+  const ROOMS = { idFromName: (n) => `stanza:${n}`, get: (id) => ({ fetch: async () => { chiamate.push(id); return new Response(null, { status: 204 }); } }), jurisdiction: () => assert.fail('le stanze restano globali') };
+  const base = { TABLES, ROOMS, ASSETS: { fetch: async () => new Response('pagina') } };
+  const crea = (env) => worker.fetch(new Request('https://sito.example/api/tavoli', { method: 'POST', headers: { Origin: 'https://sito.example' } }), env);
+  const entra = (env, code) => worker.fetch(new Request(`https://sito.example/api/tavoli/${code}/ws?role=p`, { headers: { Upgrade: 'websocket', Origin: 'https://sito.example' } }), env);
+  const ue = { ...base, TAVOLI_GIURISDIZIONE: 'eu' };
+  assert.equal((await crea(ue)).status, 201);
+  await entra(ue, 'ABCDE');
+  await worker.fetch(new Request('https://sito.example/ws/AAAAAAAAAAAAAAAAAAAAAA?role=ctl', { headers: { Upgrade: 'websocket', Origin: 'https://sito.example' } }), ue);
+  assert.match(chiamate[0], /^eu:[A-Z]{5}$/);
+  assert.deepEqual(chiamate.slice(1), ['eu:ABCDE', 'stanza:AAAAAAAAAAAAAAAAAAAAAA']);
+  assert.deepEqual(giurisdizioni, ['eu', 'eu']);
+  chiamate.length = 0;
+  await crea(base); await entra(base, 'ABCDE');
+  assert.match(chiamate[0], /^globale:[A-Z]{5}$/);
+  assert.equal(chiamate[1], 'globale:ABCDE');
+  assert.equal(giurisdizioni.length, 2, 'senza la variabile nessuna giurisdizione');
+});
+
 test('server di sviluppo: table.tv dice ai telefoni quante TV sono collegate, anche quando una si scollega', async () => {
   const srv = await startDevServer({ port: 0 });
   try {
@@ -319,4 +344,56 @@ test('Durable Object Table: al più 4 TV; /esiste lo dice; la stessa TV che si r
     assert.equal(phone.last().table.tv, 4, 'i telefoni vedono sempre 4 TV');
     assert.equal(ctx.sockets.at(-1).deserializeAttachment().schermo, SEGNI[0]);
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
+});
+
+test('Durable Object Table: utente e sessione arrivano solo dalle intestazioni del Worker; partita in coda con il suo id, tentativi con attese che raddoppiano, poi lasciata perdere', async () => {
+  const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response, realNow = Date.now;
+  globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
+  globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
+  let clock = 5_000_000; Date.now = () => clock;
+  try {
+    const ctx = fakeCtx();
+    const obj = new Table(ctx, {});                         // nessuna configurazione: il database non si raggiunge
+    await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
+    const sess = 'a1'.repeat(32);
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'utenteAnna0001', 'x-tavolata-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'non va bene!', 'x-tavolata-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv', headers: new Headers({ 'x-tavolata-utente': 'utenteTv000001', 'x-tavolata-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'utenteSenzaSess' }) });
+    const [anna, bruno, tv, senza] = ctx.sockets;
+    assert.deepEqual([anna.att, bruno.att, tv.att, senza.att], [{ role: 'p', utente: 'utenteAnna0001', sessione: sess }, { role: 'p' }, { role: 'tv' }, { role: 'p' }]);
+    senza.close(1000, 'prova'); await obj.webSocketClose(senza, 1000);
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) }));
+    await obj.webSocketMessage(bruno, JSON.stringify({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) }));
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'gioco', game: 'briscola' }));
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'via' }));
+    let guard = 0;
+    while (anna.last((m) => m.t === 'stato').table.phase === 'partita'){
+      for (const ws of [anna, bruno]){ const s = ws.last((m) => m.t === 'stato'); if (s.legal.length) await obj.webSocketMessage(ws, JSON.stringify({ t: 'mossa', action: s.legal[0] })); }
+      assert.ok(++guard < 100);
+    }
+    assert.ok(![...anna.sent, ...bruno.sent, ...tv.sent].some((m) => JSON.stringify(m).includes('utenteAnna0001') || JSON.stringify(m).includes(sess)), 'id e sessione non escono mai');
+    await obj.scrivendo;                                   // primo tentativo a fine partita: senza database va male
+    let t = ctx.store.get('table');
+    assert.equal(t.daScrivere.length, 1);
+    assert.match(t.daScrivere[0].id, /^[0-9a-f]{32}$/);
+    assert.deepEqual(t.daScrivere[0].posti.find((x) => x.utente), { utente: 'utenteAnna0001', sessione: sess });
+    assert.equal(t.daScrivere[0].tentativi, 1);
+    assert.equal(t.scriviDopo, clock + 60_000);
+    assert.equal(ctx.store.get('__alarm'), clock + 60_000, 'l’allarme è puntato sul prossimo tentativo');
+    // un messaggio prima di scriviDopo non fa ritentare
+    await obj.webSocketMessage(anna, JSON.stringify({ t: 'salotto' }));
+    assert.equal(obj.scrivendo, null);
+    const attese = [];
+    for (let i = 2; i <= 12; i++){
+      clock = ctx.store.get('table').scriviDopo;
+      await obj.alarm();
+      await obj.scrivendo;
+      t = ctx.store.get('table');
+      if (i < 12){ assert.equal(t.daScrivere[0].tentativi, i); attese.push((t.scriviDopo - clock) / 60_000); }
+    }
+    assert.deepEqual(attese, [2, 4, 8, 16, 32, 64, 64, 64, 64, 64]);
+    assert.deepEqual(t.daScrivere, [], 'dopo 12 tentativi la partita si lascia perdere');
+    assert.equal(t.scriviDopo, null);
+  } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; Date.now = realNow; }
 });

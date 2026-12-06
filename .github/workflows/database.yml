@@ -1,0 +1,65 @@
+# Manutenzione del database di produzione, ogni giorno:
+#   1. backup cifrato su Cloudflare R2 (tools/db/backup.sh: pg_dump → age con la chiave pubblica → R2)
+#   2. pulizia (npm run db:pulizia: account non confermati dopo 1 giorno, senza consensi dopo 7, sessioni e codici
+#      scaduti, eventi di sicurezza dopo 90 giorni). Gira anche se il backup non è riuscito: la pulizia è una promessa
+#      fatta nelle email e nell'informativa.
+# Spenti finché il database non è collegato. Si accendono con le variabili del REPOSITORY (Settings › Secrets and
+# variables › Actions › Variables; non dell'ambiente: la condizione del lavoro si legge prima): BACKUP_ATTIVO=si,
+# PULIZIA_ATTIVA=si. Segreti nell'ambiente GitHub «produzione», limitato al ramo predefinito.
+# Elenco completo e ripristino: docs/piattaforma/06-ambienti-e-rilascio.md §7.
+# GitHub fa girare i flussi programmati solo dal ramo predefinito del repository; si lanciano anche a mano (Run workflow).
+name: Database
+on:
+  schedule:
+    - cron: '17 2 * * *'                       # ogni giorno alle 02:17 UTC (03:17 o 04:17 in Italia)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: database-produzione
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: vars.BACKUP_ATTIVO == 'si'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: produzione
+    env:
+      PG_VERSIONE: ${{ vars.PG_VERSIONE || '17' }}   # versione principale del server (Neon: 17); pg_dump uguale o più nuovo
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: age e client di Postgres
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends "postgresql-client-$PG_VERSIONE"
+      - name: backup cifrato su R2
+        run: PG_BIN="/usr/lib/postgresql/$PG_VERSIONE/bin" tools/db/backup.sh
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_CHIAVE_PUBBLICA: ${{ vars.BACKUP_CHIAVE_PUBBLICA }}
+          BACKUP_DESTINAZIONE: r2
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_GIURISDIZIONE: ${{ vars.R2_GIURISDIZIONE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+  pulizia:
+    needs: backup
+    if: ${{ !cancelled() && vars.PULIZIA_ATTIVA == 'si' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: produzione
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: pulizia
+        run: npm run db:pulizia
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}

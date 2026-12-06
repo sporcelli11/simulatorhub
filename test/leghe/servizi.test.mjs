@@ -77,8 +77,11 @@ test('Worker: /api/leghe solo in POST dalle pagine del sito; info e risultato no
   visti.length = 0;
   await worker.fetch(new Request('https://sito.example/api/leghe/AB23CD', { method: 'POST', headers: O, body: '{}' }), env);
   assert.deepEqual(visti, [['AB23CD', '/azione']], 'da fuori si arriva solo ad /azione');
-  assert.equal((await worker.fetch(new Request('https://sito.example/api/leghe/AB23CD/interno/risultato', { method: 'POST', headers: O, body: '{}' }), env)).status, 200, 'non è un percorso delle leghe: va alle pagine');
-  assert.equal(visti.length, 1);
+  // non è un percorso delle leghe: lo prende l'API della piattaforma (services/api), che non lo conosce
+  const fuori = await worker.fetch(new Request('https://sito.example/api/leghe/AB23CD/interno/risultato', { method: 'POST', headers: O, body: '{}' }), env);
+  assert.equal(fuori.status, 404, 'non è un percorso delle leghe: risponde l’API con «non trovato»');
+  assert.equal((await fuori.json()).errore, 'non-trovato');
+  assert.equal(visti.length, 1, 'la lega non lo riceve');
 });
 
 /** Leghe finte in memoria per le prove del tavolo, con la stessa logica del Durable Object. */

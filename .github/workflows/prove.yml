@@ -1,5 +1,7 @@
-# Prove automatiche a ogni push (MS-I-04): prove L0, controllo di sintassi e build delle pagine.
+# Prove automatiche a ogni push (MS-I-04): prove L0, controllo di sintassi e build delle pagine; prove con il database
+# vero (Postgres 16 e 17, compresi backup e ripristino); controllo delle dipendenze (npm audit e firme del registro).
 # La prova nel browser (npm run e2e) resta locale: serve Chromium con Playwright.
+# Le azioni sono fissate a un commit (la versione è nel commento): le aggiorna Dependabot (.github/dependabot.yml).
 name: Prove
 on:
   push:
@@ -11,11 +13,66 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm run build
+
+  # npm run test:db: migrazioni, vincoli, permessi, account, risultati delle partite, backup e ripristino
+  database:
+    name: database (Postgres ${{ matrix.postgres }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['16', '17']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_PASSWORD: prove-ci          # contenitore usa e getta, solo per queste prove
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://postgres:prove-ci@127.0.0.1:5432/postgres
+      PG_BIN: /usr/lib/postgresql/17/bin         # pg_dump 17 legge i server 16 e 17
+      BACKUP_PROVA_OBBLIGATORIA: '1'             # la prova del backup non si salta
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: age e client di Postgres 17 (per la prova del backup)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+      - run: npm ci
+      - run: npm run test:db
+
+  # dipendenze: firme e attestazioni del registro; vulnerabilità note (05-sicurezza.md §11)
+  dipendenze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: firme del registro npm
+        run: npm audit signatures
+      - name: dipendenze che vanno nelle pagine e nel Worker (da «moderate» in su)
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: tutte le dipendenze, anche quelle di sviluppo (da «high» in su)
+        run: npm audit --audit-level=high
