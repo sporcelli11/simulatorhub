@@ -432,6 +432,7 @@ test('tavolo: «Usa questo schermo come tavolo» (esci prima della TV): il ruolo
   assert.ok((await handle(table, bruno, { t: 'esci' }, { games, now: 2100, online: on(carla) })).ok);
   assert.ok((await send(table, carla, { t: 'bot', level: 'facile' })).ok);
   assert.ok((await handle(table, carla, { t: 'via' }, { games, now: 2200, online: on(carla) })).ok);
+  assert.ok((await handle(table, carla, { t: 'numero', impronta: table.mescola.impronta, numero: 'c'.repeat(32) }, { games, now: 2200, online: on(carla) })).ok);
   assert.equal(table.phase, 'partita');
   assert.equal(table.seats.length, 2);
   assert.ok(!table.seats.includes(anna.id) && !table.seats.includes(bruno.id), 'nessun posto per chi è uscito');
@@ -463,6 +464,8 @@ test('tavolo: via e «esci» quasi insieme, il via arriva prima: il posto resta 
   const on = new Set([carla.id, bruno.id]);
   assert.ok((await send(table, carla, { t: 'gioco', game: 'scopa' })).ok);
   assert.ok((await handle(table, carla, { t: 'via' }, { games, now: 2000, online: on })).ok);
+  const imp = table.mescola.impronta;
+  for (const [att, n] of [[carla, 'c'], [bruno, 'b']]) await handle(table, att, { t: 'numero', impronta: imp, numero: n.repeat(32) }, { games, now: 2000, online: on });
   const s = stateFor(table, bruno, { games, online: on });
   assert.equal(s.table.phase, 'partita');
   assert.notEqual(s.me.seat, null);

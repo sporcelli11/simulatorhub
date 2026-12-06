@@ -46,7 +46,8 @@ import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla } from './menu-tavolo.js';
+import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
@@ -234,6 +235,9 @@ function follow(st){
     }
   }
   lastPhase = st.table.phase;
+  // mazzo sigillato (controlla.js): al «Via!» il proprio numero per il mazzo; in partita le carte della propria mano
+  rispondi(st, (m) => conn?.send(m));
+  annota(st);
   riprendiPosto(st);
   richiestaCapo(st);
   coda.accoda(st);
@@ -555,6 +559,7 @@ document.addEventListener('click', (e) => {
     case 'condividi': return condividi(a.dataset.code || r.code);
     case 'invita': return apriInvita(a.dataset.code || r.code);
     case 'foglio-computer': return apriComputer(ctxTavolo());
+    case 'controlla': return shown?.prova && apriControlla(shown, () => esitoControlli(shown));   // mazzo sigillato
     case 'prese': return apriPrese(preseOra());   // le prese in chiaro a fine smazzata (prese.js)
     case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
     case 'interrompi':

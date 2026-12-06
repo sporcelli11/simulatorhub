@@ -30,8 +30,10 @@ unisce, non se ne importa codice**.
   gioco al catalogo.
 - **Mai denaro**: dove la tradizione prevede una posta, gettoni di gioco senza valore che non si comprano e non si
   vincono. Nei testi mai «soldi», «scommessa», «vincita».
-- **Le informazioni private non lasciano il tavolo**: lo stato completo vive solo dove gira il tavolo (server);
-  telefoni e TV ricevono la propria vista. Ogni gioco ha prove che cercano le carte altrui nella vista.
+- **Le informazioni private non lasciano il tavolo durante la partita**: lo stato completo vive solo dove gira il
+  tavolo (server); telefoni e TV ricevono la propria vista. Ogni gioco ha prove che cercano le carte altrui nella vista.
+  A partita finita, e solo allora, il tavolo manda a tutti la prova del mazzo sigillato (G13: numero di partenza,
+  numeri dei telefoni, regole e mosse; `packages/engine/src/sigillo.js`), che fa vedere anche le carte degli altri.
 - **L'interfaccia non applica regole**: chiede le mosse valide e disegna la vista.
 - Si gioca senza account e senza installare niente: l'ospite non dà dati personali oltre al nome scelto per il tavolo e
   non crea righe nel database. L'account è **facoltativo** (G10): dai 14 anni, solo email, nome utente, nome visibile,
@@ -56,8 +58,9 @@ unisce, non se ne importa codice**.
 ## Come si aggiunge un gioco
 
 `games/<id>/rules.js` (contratto in `packages/engine/src/match.js`), `bot.js` se ha senso, `ui.js`, `style.css`,
-`test/games/<id>.test.mjs`; poi una riga in `games/index.js`, `games/catalog.js` e nella mappa `UI` di
-`apps/hub/src/main.js`. Modello: `games/briscola/`.
+`test/games/<id>.test.mjs`; poi una riga in `games/index.js`, `games/catalog.js`, nella mappa `UI` di
+`apps/hub/src/main.js`, in `GIOCHI` di `test/table/sigillo.test.mjs` e, se il gioco ha carte da mostrare nel foglio
+«Controlla la partita», in `games/carte-date.js`. Modello: `games/briscola/`.
 
 ## Comandi
 

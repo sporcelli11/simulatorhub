@@ -19,6 +19,7 @@ corri hub-giochi 900 node tools/e2e/hub-giochi.mjs
 corri hub-partita 900 node tools/e2e/hub-partita.mjs
 corri hub-ritmo 600 node tools/e2e/hub-ritmo.mjs
 corri hub-sostituto 400 node tools/e2e/hub-sostituto.mjs
+corri hub-sigillo 900 node tools/e2e/hub-sigillo.mjs
 corri gesti-giochi-a 1200 node tools/e2e/hub-gesti-giochi.mjs briscola tressette rubamazzo scopa
 corri gesti-giochi-b 900 node tools/e2e/hub-gesti-giochi.mjs scopone sette-e-mezzo cucu mercante-in-rete
 corri design 600 node tools/e2e/design-check.mjs inizio come regole

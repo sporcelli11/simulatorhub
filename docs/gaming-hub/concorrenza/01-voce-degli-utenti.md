@@ -857,6 +857,20 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    menzioni, la prova che gli utenti chiedono (P02), nessun concorrente la dà. **Non subito**: a fine partita tutti
    vedrebbero tutte le carte, e lo snapshot oggi «non va mai ai giocatori» (`match.js:105`). Serve una decisione
    dell'utente, in forma visiva.
+   **Fatto** (ramo `ci/sigillo`, 06/12; scelta dell'utente G13, «proposta A», con il mazzo mescolato insieme): al «Via!»
+   il tavolo estrae il numero di partenza (128 bit) e manda l'impronta (SHA-256); ogni telefono seduto e collegato
+   manda un suo numero entro 1,5 s (chi non risponde resta fuori, e il foglio lo dice; i computer non aggiungono
+   niente); il seme della partita viene in modo fisso dal numero di partenza e dai numeri (`packages/engine/src/sigillo.js`).
+   A partita finita, e solo allora, il tavolo manda numero di partenza, numeri, regole e mosse; il telefono controlla
+   l'impronta, il suo numero e rifà la partita con lo stesso motore: foglio «Controlla la partita» con tre spunte, le
+   carte date e il numero di partenza. Le 8 cifre dell'impronta sono nel menu ⋯ e nell'angolo della TV; la lega tiene
+   l'impronta con ogni partita.
+   Che cosa è provato: il tavolo non può cambiare il mazzo dopo l'impronta, non può sceglierlo dopo aver visto i numeri,
+   non può togliere il numero di un telefono senza che quel telefono lo veda; le mosse e il risultato tornano. Che cosa
+   **non** è provato: che il computer non guardi le carte degli altri durante la partita (lo garantisce solo il codice:
+   `bot(view)` riceve la vista del suo posto), né che il tavolo non mostri a un complice le carte di altri durante la
+   partita. Chi non risponde in tempo (telefono in tasca) lascia al tavolo la scelta di contarlo o no: il suo foglio lo
+   dice. Telefoni veri e iPhone (sessionStorage nelle schede private: DA VERIFICARE SU IPHONE) non provati.
 3. **Coppie al tavolo.** Nei giochi a coppie in 4 il salotto mostra «Noi» e «Loro»; il capotavola tocca due pedine per
    scambiarle; un messaggio `coppie` riordina i posti per parità; i computer si siedono di fronte agli umani per base;
    le coppie restano dopo «Ancora» e si vedono sulla TV. File: `services/table/src/table.js:201-231`,

@@ -53,11 +53,21 @@
 // programma non parte. presence() tiene da quando ognuno è scollegato (table.assenti); nella lega il rapporto segna il
 // posto sostituito (sostituito: true). Il posto resta della persona: la chiave, il codice del posto e «Eri seduto
 // qui?» non cambiano.
+// Mazzo sigillato (G13, «proposta A»; il procedimento è in packages/engine/src/sigillo.js): al «Via!» (e ad «Ancora»)
+// il tavolo estrae il numero di partenza e manda a tutti la sua impronta (table.mescola); ogni telefono seduto e
+// collegato risponde con «numero» { impronta, numero } entro TABLE_LIMITS.numeriMs. Appena hanno risposto tutti (o alla
+// sveglia, passata l'attesa) parte la partita, con il seme fatto dal numero di partenza e dai numeri arrivati
+// (table.sigillo). Durante l'attesa un cambio al tavolo (gioco, computer, regole, coppie, chi esce) annulla il via; chi
+// arriva aspetta come a partita iniziata. Il numero di partenza e i numeri non escono mai durante la partita: stateFor
+// li manda solo a partita finita, nella prova (out.prova), con le regole e le mosse.
 import { isCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
+import { newSeed } from '../../../packages/engine/src/rng.js';
+import { impronta, semePartita, isNumero } from '../../../packages/engine/src/sigillo.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
-  botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000 });
+  botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
+  numeriMs: 1500 });
 /** Il ritmo del tavolo (01-voce-degli-utenti.md §6.1, voce 28; schema P12): lo sceglie il capotavola prima della
  *  partita e lo vedono tutti. Il numero moltiplica le attese del computer (qui) e, sui telefoni e sulla TV, le pause
  *  dei fotogrammi e il tempo in vista delle scene (apps/hub/src/coda.js, FATTORE_RITMO: la prova controlla che siano
@@ -230,7 +240,7 @@ export function wakeAt(table, now = Date.now()){
   const sostAt = table.sostAttivo && table.phase === 'partita'
     ? Object.entries(table.assenti || {}).filter(([id]) => !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
     : [];
-  const due = [table.botAt, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
+  const due = [table.mescola?.fino ?? null, table.botAt, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
   return due.length ? Math.min(...due) : null;
 }
 
@@ -307,7 +317,9 @@ const postiLega = (t) => t.seats.map((id) => {
 /** A fine partita, se il tavolo gioca per una lega e il gioco conta: il rapporto da consegnare alla lega. */
 function rapportoLega(t, result){
   if (!t.lega || !t.lega.giochi.includes(t.game)) return;
-  (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-${t.played}`, gioco: t.game, n: t.seats.length, posti: postiLega(t), result, played: t.played, tentativi: 0 });
+  // l'impronta del mazzo (mazzo sigillato): con la prova della partita si ricontrolla il risultato anche più tardi
+  (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-${t.played}`, gioco: t.game, n: t.seats.length, posti: postiLega(t), result, played: t.played, tentativi: 0,
+    ...(t.sigillo?.impronta ? { impronta: t.sigillo.impronta } : {}) });
 }
 /** «Interrompi» a metà di una partita di lega (il tavolo gioca per la lega e il gioco conta): un rapporto senza
  *  risultato, con l'impronta di chi l'ha interrotta (la lega ci trova il nome, se è dei suoi). La partita non conta; se
@@ -391,6 +403,45 @@ async function riprendi(table, att, msg, { online, now }){
   return done();
 }
 
+/** Messaggi che durante l'attesa dei numeri annullano il via: cambiano chi gioca, a che cosa o con quali regole. */
+const ANNULLANO = new Set(['gioco', 'bot', 'via-bot', 'lega', 'sostituto', 'ritmo', 'salotto', 'coppie', 'esci']);
+/** Mazzo sigillato: finita l'attesa dei numeri (tutti arrivati, o la sveglia), la partita parte. I posti e il resto
+ *  come al «Via!»: chi siede dove, il codice di ogni posto, i posti per il database. */
+function iniziaPartita(table, games, now){
+  const mx = table.mescola;
+  table.mescola = null;
+  const g = games[table.game];
+  const n = table.members.length;
+  // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo. Si siedono tutti i
+  // presenti, anche chi è arrivato a partita finita. Nei giochi a coppie i posti seguono le squadre delle regole
+  // (coppieOf): girando di un posto i compagni restano di fronte, e le coppie restano dopo «Ancora».
+  for (const x of table.members) delete x.pronto;   // a ogni partita si ricomincia da «seduto»
+  let order = table.members.map((m) => m.id);
+  const cp = coppieOf(table, games);
+  if (cp){ const resto = cp.map((p) => p.slice()); order = squadre(g.rules, n).map((t) => resto[t].shift()); table.coppie = cp; }
+  const shift = g.rules.rotateDeal === false ? 0 : table.played % n;   // nei giochi con il banco, lo tiene il capotavola
+  table.seats = [...order.slice(shift), ...order.slice(0, shift)];
+  // il seme della partita: dal numero di partenza e dai numeri arrivati, posto per posto (sigillo.js, punto 3)
+  const numeri = table.seats.map((id, posto) => (mx.numeri[id] ? { posto, numero: mx.numeri[id] } : null)).filter(Boolean);
+  const saltati = table.seats.map((id, posto) => (humans(table).some((y) => y.id === id) && !mx.numeri[id] ? posto : null)).filter((p) => p != null);
+  table.sigillo = { seme: mx.seme, impronta: mx.impronta, numeri, saltati };
+  const m = createMatch(g.rules, { seats: n, options: table.options, seed: semePartita(mx.seme, numeri) });
+  table.phase = 'partita';
+  table.inizio = now;
+  table.idPartita = newMatchId();
+  table.posti = table.seats.map((id) => {
+    const x = table.members.find((y) => y.id === id);
+    return x.bot ? { bot: x.bot } : x.utente ? { utente: x.utente, sessione: x.sessione || null } : { utente: null };
+  });
+  // il codice di ogni posto di persona, nuovo a ogni partita; niente richieste e tentativi della partita di prima
+  for (const x of table.members) delete x.codice;
+  for (const x of humans(table)) if (table.seats.includes(x.id)) x.codice = codicePosto(table);
+  table.richieste = []; table.sbagli = 0;
+  table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
+  table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Tombola, Mercante) si aspetta
+  afterMove(table, m, games, now);
+}
+
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
  *  online: id dei giocatori collegati (per le mosse di servizio); senza, le mosse di servizio sono del capotavola. */
 export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null } = {}){
@@ -404,7 +455,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     const name = cleanName(msg.name);
     if (!me){
       // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
-      if (table.phase === 'partita') return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
+      if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null };
@@ -429,8 +480,20 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
   const me = memberOf(table, att);
   if (!me) return fail('ospite', 'Prima presentati.');
   const capo = capoOf(table)?.id === me.id;
+  // mazzo sigillato: un cambio al tavolo durante l'attesa dei numeri annulla il via (si ridà il via dopo). Lo fa solo
+  // chi quel cambio lo può fare (il capotavola; «esci» chiunque): un messaggio rifiutato non ferma il via degli altri
+  if (table.mescola && ANNULLANO.has(msg.t) && (capo || msg.t === 'esci')) table.mescola = null;
 
   switch (msg.t){
+    case 'numero': {
+      // il numero di un telefono per il mazzo: solo per l'impronta di adesso, solo da chi il tavolo aspetta, una volta
+      const x = table.mescola;
+      if (!x || msg.impronta !== x.impronta || !x.attesi.includes(me.id) || x.numeri[me.id] || !isNumero(msg.numero)) return { ok: true, changed: false };
+      x.numeri[me.id] = msg.numero;
+      if (!x.attesi.every((id) => x.numeri[id])) return { ok: true, changed: false };   // si aspettano gli altri
+      iniziaPartita(table, games, now);
+      return done();
+    }
     case 'gioco': {
       if (!capo) return fail('capotavola', 'Sceglie il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
@@ -472,30 +535,12 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (!g) return fail('gioco', 'Scegli prima un gioco.');
       const n = table.members.length;
       if (!seatsAllowed(g.rules, n)) return fail('giocatori', seatsMessage(g.rules, n));
-      // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo. Si siedono tutti i
-      // presenti, anche chi è arrivato a partita finita. Nei giochi a coppie i posti seguono le squadre delle regole
-      // (coppieOf): girando di un posto i compagni restano di fronte, e le coppie restano dopo «Ancora».
-      for (const x of table.members) delete x.pronto;   // a ogni partita si ricomincia da «seduto»
-      let order = table.members.map((m) => m.id);
-      const cp = coppieOf(table, games);
-      if (cp){ const resto = cp.map((p) => p.slice()); order = squadre(g.rules, n).map((t) => resto[t].shift()); table.coppie = cp; }
-      const shift = g.rules.rotateDeal === false ? 0 : table.played % n;   // nei giochi con il banco, lo tiene il capotavola
-      table.seats = [...order.slice(shift), ...order.slice(0, shift)];
-      const m = createMatch(g.rules, { seats: n, options: table.options });
-      table.phase = 'partita';
-      table.inizio = now;
-      table.idPartita = newMatchId();
-      table.posti = table.seats.map((id) => {
-        const x = table.members.find((y) => y.id === id);
-        return x.bot ? { bot: x.bot } : x.utente ? { utente: x.utente, sessione: x.sessione || null } : { utente: null };
-      });
-      // il codice di ogni posto di persona, nuovo a ogni partita; niente richieste e tentativi della partita di prima
-      for (const x of table.members) delete x.codice;
-      for (const x of humans(table)) if (table.seats.includes(x.id)) x.codice = codicePosto(table);
-      table.richieste = []; table.sbagli = 0;
-      table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
-      table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Tombola, Mercante) si aspetta
-      afterMove(table, m, games, now);
+      if (table.mescola) return { ok: true, changed: false };   // il via c'è già: si aspettano i numeri
+      // mazzo sigillato: il numero di partenza e la sua impronta; si aspettano i numeri dei telefoni collegati (le persone
+      // scollegate restano fuori subito). Senza nessuno da aspettare la partita parte adesso.
+      const seme = newSeed();
+      table.mescola = { seme, impronta: impronta(seme), fino: now + TABLE_LIMITS.numeriMs, attesi: humans(table).filter((m) => online?.has(m.id)).map((m) => m.id), numeri: {} };
+      if (!table.mescola.attesi.length) iniziaPartita(table, games, now);
       return done();
     }
     case 'mossa': {
@@ -539,7 +584,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     case 'salotto': {
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       if (table.phase === 'partita') rapportoInterrotta(table, me, now);   // «Interrompi»: in una partita di lega resta scritto
-      table.phase = 'salotto'; table.match = null; table.botAt = null; table.richieste = [];
+      table.phase = 'salotto'; table.match = null; table.botAt = null; table.richieste = []; table.sigillo = null;
       return done();
     }
     case 'coppie': {
@@ -577,6 +622,8 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
 
 /** Da chiamare quando scade botAt: fa giocare il computer. Restituisce true se qualcosa è cambiato. */
 export function tick(table, { games, now = Date.now(), rnd = Math.random } = {}){
+  // mazzo sigillato: finita l'attesa, la partita parte con i numeri arrivati (chi non ha risposto resta fuori)
+  if (table.mescola && now >= table.mescola.fino){ iniziaPartita(table, games, now); return true; }
   if (table.botAt == null || now < table.botAt || table.phase !== 'partita') return false;
   const m = matchOf(table, games);
   const bm = botMove(table, m, games);
@@ -619,7 +666,17 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
     out.legal = seat >= 0 ? legalAt(table, m, seat, online) : [];
     out.status = m.status();
     if (out.me) out.me.seat = seat >= 0 ? seat : null;
+    // mazzo sigillato: l'impronta del mazzo a tutti; a partita finita (mai prima) la prova completa
+    if (table.sigillo){
+      out.table.impronta = table.sigillo.impronta;
+      if (table.phase === 'fine'){
+        const { seme, numeri, saltati } = table.sigillo, s = table.match;
+        out.prova = { game: s.game, seats: s.seats, options: s.options, seme, numeri, saltati, log: s.log };
+      }
+    }
   }
+  // l'impronta del via appena dato: ogni telefono seduto risponde con il suo numero
+  if (table.mescola) out.table.mescola = { impronta: table.mescola.impronta };
   // riprendi il tuo posto (backlog 11): il codice del posto solo a chi ci siede, durante la partita; le richieste dei
   // telefoni nuovi solo al capotavola (il nome scritto sul telefono nuovo, mai la chiave); a un telefono che ha chiesto
   // un posto, a che punto è la sua richiesta

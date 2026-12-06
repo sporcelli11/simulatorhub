@@ -1,7 +1,9 @@
 // Motore · numeri casuali riproducibili. Ogni partita nasce da un seme (32 caratteri esadecimali, generato con il
 // generatore sicuro del sistema): con lo stesso seme e le stesse mosse la partita si ripete identica, quindi la
 // distribuzione delle carte è verificabile a posteriori. Il generatore è sfc32 (pubblico dominio), più che
-// sufficiente per mescolare; l'imprevedibilità viene dal seme, che resta su chi detiene lo stato (server o host).
+// sufficiente per mescolare; l'imprevedibilità viene dal seme, che resta su chi detiene lo stato (server o host) per
+// tutta la partita. Al tavolo il seme nasce dal numero di partenza e dai numeri dei telefoni (mazzo sigillato,
+// sigillo.js) e a partita finita va a tutti, con le mosse, per ricontrollarla.
 
 /** Seme nuovo dal generatore sicuro (browser, Node, Workers). */
 export function newSeed(){

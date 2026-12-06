@@ -257,3 +257,13 @@ test('dati: una lega sempre aperta ferma da 90 giorni si cancella, anche se la f
   registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 120 * GIORNO);
   assert.equal(scadenzaDati(l), T0 + 210 * GIORNO, 'una partita nuova sposta la scadenza');
 });
+
+test('mazzo sigillato: la partita registrata tiene l’impronta del mazzo (solo 64 cifre esadecimali), e la vista la mostra', () => {
+  const l = lega();
+  const imp = 'ab'.repeat(32);
+  assert.equal(registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], smazzate: [2, 0] }, { impronta: imp }), T0 + 1000).contata, true);
+  assert.equal(registra(l, partita('briscola', ['a', 'c'], { points: [70, 50], smazzate: [2, 0] }, { impronta: '<b>no</b>' }), T0 + 2000).contata, true);
+  assert.equal(l.partite[0].impronta, imp);
+  assert.equal(l.partite[1].impronta, undefined, 'un’impronta storta non si scrive');
+  assert.deepEqual(vista(l, H('b'), T0 + 3000).partite.map((p) => p.impronta ?? null), [null, imp]);
+});
