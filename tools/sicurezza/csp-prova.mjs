@@ -1,8 +1,9 @@
 // Prova della Content-Security-Policy nel browser (Chromium di Playwright), senza Cloudflare:
 //   npm run build && node tools/sicurezza/csp-prova.mjs [--applica]
 // Serve le pagine con il server di sviluppo e aggiunge a ogni pagina la CSP scritta in apps/public/_headers (il
-// server di sviluppo non legge _headers). Percorre inizio, catalogo, tavolo, TV, due telefoni, una partita con la TV,
-// una contro il computer e l'archivio, e raccoglie ogni violazione (evento securitypolicyviolation). Con --applica la
+// server di sviluppo non legge _headers). Percorre inizio, catalogo, regole, leghe (crea una lega), tavolo, TV, due
+// telefoni, una partita con la TV, una contro il computer e l'archivio, e raccoglie ogni violazione (evento
+// securitypolicyviolation); controlla anche che l'avviso dei browser vecchi non scatti (data-vecchio). Con --applica la
 // CSP è applicata davvero (Content-Security-Policy) invece che solo segnalata: serve a decidere se si può passare
 // dalla sola segnalazione all'applicazione. Esce con 1 se trova violazioni, con 2 se un passo non è riuscito (la CSP
 // di quel passo non è provata).
@@ -69,11 +70,31 @@ try {
   const tel2 = await pagina('telefono 2', { ...playwright.devices['Pixel 7'] });
   const tv = await pagina('tv', { viewport: { width: 1920, height: 1080 } });
   let code = null;
-  await passo(tel, 'inizio', async () => { await tel.goto(srv.url); await tel.waitForSelector('.inizio', { timeout: 5000 }); });
+  await passo(tel, 'inizio', async () => {
+    await tel.goto(srv.url); await tel.waitForSelector('.inizio', { timeout: 5000 });
+    // gli script dei browser vecchi sono file del sito: girano anche con la CSP applicata e non fermano la pagina
+    if (await tel.evaluate(() => window.tavolataSintassi) !== true) throw new Error('browser-sintassi.js non ha girato');
+    const v = await tel.getAttribute('html', 'data-vecchio');
+    if (v !== null) throw new Error(`avviso dei browser vecchi su Chromium nuovo: ${v}`);
+  });
   await passo(tel, 'catalogo e scheda', async () => {
     await scegliModo(tel, 'tv'); await tel.waitForSelector('.catalogo[data-modo="tv"]', { timeout: 5000 });
     await tel.goto(`${srv.url}/#/giochi`); await tel.waitForSelector('.categoria [data-game]', { timeout: 5000 });
     await tel.goto(`${srv.url}/#/gioco/briscola`); await tel.waitForSelector('.scheda-gioco', { timeout: 5000 });
+  });
+  // regole e leghe su un terzo telefono: il nome scritto per la lega resterebbe salvato e cambierebbe il passo del tavolo
+  const tel3 = await pagina('telefono 3', { ...playwright.devices['Pixel 7'] });
+  await passo(tel3, 'regole', async () => { await tel3.goto(`${srv.url}/#/gioco/briscola/regole`); await tel3.waitForSelector('.pagina-regole', { timeout: 5000 }); });
+  await passo(tel3, 'leghe', async () => {
+    // come tools/e2e/hub-leghe.mjs: elenco, «Crea una lega», la lega nuova con codice e QR (POST /api/leghe)
+    await tel3.goto(`${srv.url}/#/leghe`); await tel3.getByRole('heading', { name: 'Leghe' }).waitFor({ timeout: 5000 });
+    await tel3.getByRole('link', { name: 'Crea una lega' }).click({ timeout: 5000 });
+    await tel3.locator('input[name="nomeLega"]').fill('Giovedì', { timeout: 5000 });
+    await tel3.locator('input[name="nome"]').fill('Dario');
+    await tel3.locator('label.scelta-lega', { hasText: 'Scopa' }).first().click();
+    await tel3.getByRole('button', { name: 'Crea la lega' }).click();
+    await tel3.locator('.classifica-lega').waitFor({ timeout: 5000 });
+    await tel3.locator('.qr-lega').waitFor({ timeout: 5000 });
   });
   await passo(tel, 'tavolo', async () => {
     await tel.goto(`${srv.url}/#/modo/tv`); await tel.click('[data-apri="briscola"]', { timeout: 5000 });
