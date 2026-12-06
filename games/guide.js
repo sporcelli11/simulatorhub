@@ -265,6 +265,7 @@ export const GUIDE = Object.freeze({
         'L’ultima presa vale 1 punto.',
         'In una smazzata ci sono 11 punti: i terzi che avanzano non si contano. Con 5 punti e 2/3, ne conti 5.',
         'Vince chi arriva a 31.',
+        'Di solito si gioca fino in fondo: non ci si chiama fuori prima.',
       ] },
     ],
     carte: 'Dalla più forte: tre, due, asso, re, cavallo, fante, 7, 6, 5, 4.',
@@ -461,6 +462,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Il turno', punti: [
         'A turno chiedi carta o stai. Le carte che chiedi arrivano scoperte.',
         'Se superi sette e mezzo, **sballi** e perdi il gettone.',
+        'Di solito la prima carta non si cambia, nemmeno se è un 3 o un 4.',
       ], esempio: {
         testo: 'Hai un 6 e chiedi carta: arriva un cavallo, mezzo punto. Ora hai 6 e mezzo. Se chiedi ancora e arriva un 2, hai 8 e mezzo: hai sballato.',
         carte: [{ chi: 'Hai', carte: ['C6', 'S9'] }, { chi: 'Poi', carte: ['B2'] }],
