@@ -12,14 +12,21 @@ import { PERCHE } from '../../../packages/leghe/src/privata.js';
 /** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
 const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
 /** La fine sulla TV: con i dettagli (la tabella dell'ultima smazzata, i premi) in due colonne, a sinistra titolo,
- *  classifica e nota, a destra i dettagli; così entra tutto nello schermo, che non si può scorrere. */
-function fineTV(html, nota){
+ *  classifica e nota, a destra i dettagli; così entra tutto nello schermo, che non si può scorrere. fascia: il tavolo
+ *  mostra il conto dell'ultima smazzata (la tabella e le prese, prese.js: Scopa, Scopone, Tressette); la fine è una
+ *  fascia in alto, al posto della barra, e il conto resta in vista sotto, come a ogni fine smazzata (backlog #7). Nel
+ *  riquadro sopra il tavolo velato la tabella e le prese, una sotto l'altra, non entravano. */
+function fineTV(html, nota, { fascia = false } = {}){
+  if (fascia) return `<div class="tv-fine fascia"><div class="fine">${html}${nota}</div></div>`;
   const det = html.match(/<details class="dettagli"[^>]*>[\s\S]*?<\/details>/g);
   if (!det) return `<div class="tv-fine"><div class="fine">${html}${nota}</div></div>`;
   // il titolo sopra le due colonne, largo quanto il riquadro: in colonna andava a capo («Vincono Anna / e Carla»)
   const titolo = html.match(/<h2 class="fine-titolo">[\s\S]*?<\/h2>/)?.[0] || '';
   const resto = [...det, titolo].filter(Boolean).reduce((h, d) => h.replace(d, ''), html);
-  return `<div class="tv-fine"><div class="fine due">${titolo}<div class="fine-colonne"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div></div>`;
+  // con le prese fra i dettagli (la Briscola, prese.js) il riquadro prende tutta la larghezza: i semi di ognuno su una
+  // riga, e il contatore resta dentro anche in tre
+  const prese = det.some((d) => d.includes('prese-tv'));
+  return `<div class="tv-fine"><div class="fine due${prese ? ' con-prese' : ''}">${titolo}<div class="fine-colonne"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div></div>`;
 }
 
 /** Chi ridà le carte e decide se si gioca ancora (capotavola() di frasi.js, la regola del tavolo): il membro, con il
@@ -88,11 +95,14 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   const chi = frase ? turnoNelMomento(st, frase) : null;
   // a che punto è la partita (mano, smazzata, presa, traguardo): accanto al nome del gioco, nello stesso posto per tutti
   const avanza = !over && ui.avanza ? (ui.avanza(st) || []).filter(Boolean) : [];
-  return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}">${bars}${giraHTML()}
+  const tavolo = aperti(ui.table(st));
+  // a fine partita, se il tavolo mostra il conto dell'ultima smazzata (con-prese), la fine è una fascia (fineTV)
+  const fascia = over && tavolo.includes('con-prese');
+  return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}${fascia ? ' con-fascia' : ''}">${bars}${giraHTML()}
     <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}<span class="tv-codice-barra"><span class="tv-codice-parola" aria-hidden="true">Tavolo</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</span></header>
-    <main class="tv-tavolo">${aperti(ui.table(st))}</main>
+    <main class="tv-tavolo">${tavolo}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}</span></p>` : ''}
-    ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`) : ''}
+    ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`, { fascia }) : ''}
     ${mineLink(r.code)}
   </div>` };
 }

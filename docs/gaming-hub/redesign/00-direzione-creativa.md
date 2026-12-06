@@ -635,6 +635,7 @@ Nessun pacchetto cambia questi nomi.
 | `names` | il nome di ogni valore |
 | `help` | una frase su che cosa cambia |
 | `advanced` | booleano |
+| `regola` | facoltativo: `false` per una scelta del tavolo che non cambia le regole (Cucù, `girata`: chi gira le carte a fine mano). Non conta tra le regole cambiate, «Torna alle regole classiche» non la tocca, nel foglio delle regole sta a parte |
 | `when` | `{ seats?: number[], options?: { <nome>: <valore> } }` |
 
 PL-A legge questi campi con valori di riserva: senza `help`, niente frase.

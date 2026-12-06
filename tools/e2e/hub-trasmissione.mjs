@@ -53,7 +53,7 @@ const TRATTIENI_ESCI = () => {
   const send = WebSocket.prototype.send;
   window.__trattieni = false;
   WebSocket.prototype.send = function (d){
-    if (window.__trattieni && typeof d === 'string' && d.includes('"t":"esci"')){ const ws = this; window.__lascia = () => send.call(ws, d); return; }
+    if (window.__trattieni && typeof d === 'string' && d.includes('"t":"esci"')){ const ws = this; window.__wsTrattenuto = ws; window.__lascia = () => send.call(ws, d); return; }
     return send.call(this, d);
   };
 };
@@ -206,6 +206,9 @@ try {
   assert.match(elena.url(), new RegExp(`#/t/${codeD}$`), 'senza la conferma del tavolo il telefono resta al suo posto');
   assert.equal((await ricordi(elena, codeD)).seduto, '1');
   assert.ok((await ricordi(elena, codeD)).tavoli.includes(codeD), 'il tavolo resta tra gli ultimi');
+  // senza risposta entro mossaMs il telefono rifà il collegamento (net.js, send): l'«esci» trattenuto resta su quello
+  // vecchio, chiuso. Si aspetta il collegamento nuovo, poi si trattiene l'«esci» che parte da lì.
+  await elena.waitForFunction(() => window.__ws !== window.__wsTrattenuto && window.__ws?.readyState === 1 && window.__stato?.me);
   // il foglio aperto come da «Ricollega la TV» a fine partita, mentre il capotavola tocca «Ancora»; qui nel salotto con
   // «Via!»: il via arriva al tavolo prima dell'«esci», che il tavolo rifiuta ('iniziata'), e il posto resta
   await apriFoglio(elena);

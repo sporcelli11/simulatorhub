@@ -211,10 +211,20 @@ test('dati: il valore resta scritto, l\'icona lo accompagna, la frase intera va 
 
 test('dati: le icone accanto a un valore stanno nel vocabolario; icona + numero nudo solo per persone e orologio', () => {
   const g = gameInfo('scopa');
-  for (const x of [D.giocatori(g), D.durata(g), D.iscritti(4), D.punti(2), D.scadenzaLega(lega('s2', ORA(2026, 12, 7, 20)), ORA(2026, 12, 8))]){
+  for (const x of [D.giocatori(g), D.durata(g), D.iscritti(4), D.punti(2), D.scadenzaLega(lega('s2', ORA(2026, 12, 7, 20)), ORA(2026, 12, 8)), D.ritmoTavolo('calmo')]){
     if (x.ico) assert.ok(CON_VALORE.includes(x.ico), x.ico);
     if (/^[\d\-–'+ ]+$/.test(x.valore)) assert.ok(CON_NUMERO.includes(x.ico), `${x.ico} «${x.valore}»: serve la parola`);
   }
+});
+
+test('dati: il ritmo del tavolo è un dato con la parola, non uno stato, e solo quando è «calmo» (backlog 28)', () => {
+  // un'impostazione del tavolo come il mazzo: il tono «ok» degli stati vuol dire «va, è aperto»
+  assert.deepEqual(D.ritmoTavolo('calmo'), { valore: 'Ritmo calmo', classe: 'dato-ritmo' });
+  for (const r of ['normale', undefined, 'toString']) assert.equal(D.ritmoTavolo(r), null, String(r));
+  assert.ok(!Object.keys(D.STATI).some((k) => /ritmo/.test(k)) && !Object.values(D.STATI).some((s) => /ritmo/i.test(s.testo) || s.ico === 'ritmo'));
+  // senza icona: CON_VALORE è pieno (regola 6); il metronomo sta solo accanto alla parola «Ritmo», dove si sceglie
+  assert.ok(!CON_VALORE.includes('ritmo'));
+  assert.equal(D.dato(D.ritmoTavolo('calmo')), '<span class="dato dato-ritmo"><span>Ritmo calmo</span></span>');
 });
 
 test('dati: la persona ha la pedina di sempre, il nome scritto e i segni con la parola', () => {

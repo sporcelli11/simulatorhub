@@ -159,6 +159,9 @@ try {
   await tv.locator('.tv-fine .tv-esito-lega').waitFor({ timeout: 8000 });
   const testoTV = (await tv.locator('.tv-esito-lega').innerText()).replace(/\s+/g, ' ');
   ok(/\+?\d+ punt[oi] di lega/.test(testoTV) && !/\btu\b/.test(testoTV), `TV: i punti di lega con la parola, senza «tu» (${testoTV})`);
+  // con le prese nella fine della Briscola (backlog #7) il riquadro entra tutto, punti di lega compresi: la TV non si scorre
+  const taglio = await tv.evaluate(() => { const f = document.querySelector('.tv-fine .fine'); return { prese: !!f.querySelector('.prese-tv'), nascosto: f.scrollHeight - f.clientHeight }; });
+  ok(taglio.prese && taglio.nascosto <= 1, `TV: la fine con le prese e i punti di lega non taglia niente (${JSON.stringify(taglio)})`);
   await tv.screenshot({ path: `${OUT}leghe-9-fine-tv.png` });
 
   // 6b. «Interrompi» a metà di una partita di lega (backlog 31): la conferma dice la conseguenza, la partita non conta

@@ -21,6 +21,8 @@ test('opzioni: negli 11 giochi ogni variante ha domanda, nome di ogni valore, fr
       assert.ok(typeof o.label === 'string' && o.label.trim().length > 3, `${where}: label`);
       assert.ok(typeof o.help === 'string' && o.help.trim().length > 15 && /[.!?»]$/.test(o.help.trim()), `${where}: help è una frase`);
       assert.equal(typeof o.advanced, 'boolean', `${where}: advanced`);
+      // regola: false (una scelta del tavolo che non cambia le regole) o niente; una scelta del tavolo non sta tra le «Altre regole»
+      assert.ok(o.regola === undefined || (o.regola === false && o.advanced === false), `${where}: regola`);
       assert.ok(o.names && typeof o.names === 'object', `${where}: names`);
       for (const v of o.values){
         const n = o.names[String(v)];

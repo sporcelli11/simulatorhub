@@ -60,6 +60,14 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
   font: 700 .875rem/1.2 var(--font-testi); color: var(--avorio); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ovale .pedina.vuota .pedina-tondo { background: rgba(0, 0, 0, .22); color: var(--avorio); box-shadow: none; border: 2px dashed rgba(255, 248, 234, .55); }
 .ovale .pedina.altri .pedina-tondo { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); font-size: 1.25rem; }
+/* i giochi a coppie in quattro (backlog 3): al centro «Noi» (le due pedine a sinistra) e «Loro» (a destra), parole
+   piatte che non si toccano; tra le due, per il capotavola, il chip «Scambia». Mentre scambia, ogni pedina ha il filo
+   d'oro tratteggiato (si tocca) e la prima scelta il filo pieno e più spesso (forma diversa, non solo colore) */
+.ovale-coppie { position: absolute; top: 50%; left: 15%; right: 15%; transform: translateY(-50%); display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; }
+.coppia-etichetta { font: 400 var(--fs-pulsante)/1 var(--font-titoli); font-synthesis: none; color: var(--avorio); white-space: nowrap; }
+.ovale .pedine.scambia .pedina-tondo { outline: 2px dashed var(--oro-400); outline-offset: 4px; }
+.ovale .pedine.scambia .pedina-tondo.scelta { outline: 4px solid var(--oro-400); outline-offset: 3px; }
+.salotto .stato .nota-scambia { color: var(--attenzione-testo); }
 
 /* quando il gioco non va con chi c'è (backlog #14): «Aggiungi il computer», poi i giochi che vanno */
 .salotto > .aggiungi-computer { align-self: center; width: 100%; max-width: 22rem; }
@@ -94,6 +102,15 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .salotto .nota.con-segni > .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--oro-400); }
 .centro-modulo .btn.testo { align-self: center; }
 .pagina-attesa .ovale { margin-top: var(--spazio-2); }
+/* «Eri seduto qui?» (backlog 11): i posti scollegati da toccare (pillole con la persona) e il codice del posto */
+.riprendi { display: grid; gap: var(--spazio-2); padding: var(--spazio-2); border-radius: var(--r-2); background: var(--superficie-bassa); }
+.riprendi-titolo { margin: 0; font: 400 var(--fs-5)/1.2 var(--font-titoli); font-synthesis: none; color: var(--avorio); }
+.riprendi-posti { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.riprendi-posto { display: inline-flex; align-items: center; min-height: var(--bersaglio-grande); padding: .25rem 1rem .25rem .375rem; border: 0; border-radius: var(--r-pillola);
+  background: var(--incasso); box-shadow: inset 0 0 0 2px var(--oro-400); color: var(--avorio); font: inherit; cursor: pointer; touch-action: manipulation; }
+.riprendi-posto:active { transform: translateY(2px); }
+.riprendi-codice { display: grid; gap: var(--spazio-2); text-align: left; }
+.riprendi-codice input { font-family: var(--font-numeri); letter-spacing: .3em; }
 
 /* fogli del tavolo: Invita, Computer, Cambia gioco (sulla carta crema dei dialoghi) */
 .foglio-invita .invita-corpo { display: grid; justify-items: center; gap: var(--spazio-2); margin: var(--spazio-2) 0 var(--spazio-3); }

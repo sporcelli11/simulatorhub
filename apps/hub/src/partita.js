@@ -15,7 +15,8 @@ import { ICON } from './icons.js';
 import { onAir } from './cast.js';
 import { momento, capoChi, GUARDI } from './frasi.js';
 import { pedinaHTML, soloVoce } from './dati.js';
-import { esc } from './cards.js';
+import { esc, cardHTML } from './cards.js';
+import { PULSANTE_PRESE } from './prese.js';
 
 /** Il modo scelto per il tavolo all'apertura (08 §8.2): 'tv', 'telefoni' o 'computer'; null se non si sa. */
 export function modoTavolo(code){
@@ -79,6 +80,39 @@ export function rigaRisultato(html){
   return { titolo, punti: '' };
 }
 
+/**
+ * «Ultima presa» (01-voce-degli-utenti.md §6.1, voci 19 e 28; schemi P12 e P30): un chip sopra la mano che apre le
+ * carte dell'ultima presa, solo nei giochi in cui la regola tradizionale permette di guardarla, con la fonte scritta in
+ * docs/gaming-hub/ricerca/ (ULTIMA_PRESA: gioco → fonte). Il 06/12/2026 nessuna ricerca lo dice per nessun gioco, e per
+ * lo Scopone dice il contrario: il chip non si vede da nessuna parte. I giochi con le prese e che cosa dice la ricerca
+ * stanno in SENZA_FONTE; chi trova la fonte la scrive nella ricerca e sposta il gioco in ULTIMA_PRESA.
+ */
+export const ULTIMA_PRESA = Object.freeze({});
+export const SENZA_FONTE = Object.freeze({
+  briscola: 'carte-italiane.md, scheda 1: non dice se si può guardare l’ultima presa; la tabella delle famiglie (§0.3) scrive «prese fatte (coperte)»',
+  tressette: 'carte-italiane.md, schede 8 e 9: non lo dice (il tavolo del Tressette mostra già l’ultima presa accanto a chi l’ha fatta, games/tressette/ui.js)',
+  scopa: 'carte-italiane.md, scheda 19: non lo dice',
+  scopone: 'carte-italiane.md, scheda 20: «Le prese già fatte restano coperte (la memoria è il gioco: non offrire lo storico)»',
+  rubamazzo: 'carte-italiane.md, scheda 24, e giochi-delle-feste.md §5.8: si vede la carta in cima a ogni mazzetto (è già sul tavolo); dell’ultima presa non dicono',
+});
+/** Le carte dell'ultima presa nella vista: la presa intera (Briscola, Tressette: lastTrick) oppure la carta giocata con
+ *  le carte prese (Scopa, Scopone, Rubamazzo: last). → [carte] */
+export function carteUltimaPresa(v){
+  if (v?.lastTrick?.cards?.length) return v.lastTrick.cards.map((t) => t.card);
+  if (v?.last?.take?.length) return [v.last.card, ...v.last.take];
+  return [];
+}
+/** Il chip «Ultima presa» (un'azione: apre le carte) per il telefono seduto in partita, oppure ''. ammessi: le prove
+ *  passano un elenco finto per vedere il chip. Le carte non hanno data-card: ogni carta compare una volta sola per
+ *  disegno (motion.js e gesti.js la riconoscono da lì). */
+export function chipUltimaPresa(st, { ammessi = ULTIMA_PRESA } = {}){
+  if (!st?.table || !Object.hasOwn(ammessi, st.table.game)) return '';
+  const carte = carteUltimaPresa(st.view);
+  if (!carte.length) return '';
+  const facce = carte.map((c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(/ data-card="/, ' data-faccia="')).join('');
+  return `<details class="ultima-presa" data-k="ultima-presa"><summary class="chip">${ICON.prese}<span>Ultima presa</span></summary><span class="ultima-presa-carte">${facce}</span></details>`;
+}
+
 /** r: rotta { code }, st: vista del giocatore, ui: interfaccia del gioco, sel: scelta in corso. → html
  *  bars: avvisi sopra a tutto (rete, errori); striscia: HTML di una striscia sottile del contesto, sopra il momento
  *  (`.tel-striscia`, vedi partita.css); se non la si passa, è quella della TV scollegata quando serve (S21). */
@@ -111,11 +145,13 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // S28: in modo TV, con la TV collegata, la classifica completa è sulla TV; qui il tuo risultato e le azioni
   const corta = over && seduto && modoTavolo(r.code) === 'tv' && st.table.tv > 0;
   const riga = corta ? rigaRisultato(ui.result(st)) : null;
+  // le prese in chiaro (backlog #7, prese.js): a fine smazzata o di partita un pulsante apre il foglio con il conto
+  const prese = ui.prese?.(st) ? `<p class="tel-prese">${PULSANTE_PRESE}</p>` : '';
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${esito}</div>
+      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${prese}${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${esito}${st.me?.capo ? '' : decide(st, seduto)}</div>
+      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${prese}${esito}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}
@@ -124,7 +160,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <span class="tel-gioco">${g.name}</span>${!over && seduto && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, seduto ? sel : null)}</section>
-    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${ui.hand(st, sel)}</section>`
-      : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni"></div></section>`}
+    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${ui.hand(st, sel)}</section>`
+      : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni">${prese ? PULSANTE_PRESE : ''}</div></section>`}
   </div>`;
 }

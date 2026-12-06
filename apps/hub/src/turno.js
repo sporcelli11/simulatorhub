@@ -10,9 +10,9 @@
 // Tocca a te vuol dire: il nastro «Tocca a te» è sulla tua mano (la classe .tocca di momento(), frasi.js). Lo decide
 // l'interfaccia di ogni gioco con le mosse valide che manda il tavolo; avere una mossa valida non basta (nel Mercante
 // in rete chi ha carte può sempre venderle, ma il turno è del mercante). L'interfaccia non applica regole: legge.
-// main.js chiama mostra() dopo ogni stato disegnato (step(), anche i fotogrammi delle scene: la vibrazione arriva con
-// il nastro, non prima), azzera() a ogni cambio di pagina e quando il tavolo non c'è più (404).
-// Il titolo cambia anche con la pagina nascosta: step() non guarda document.hidden (prova: tools/e2e/hub-tavolo.mjs).
+// main.js chiama mostra() dopo ogni stato disegnato (dalla coda di coda.js, anche i fotogrammi delle scene: la
+// vibrazione arriva con il nastro, non prima), azzera() a ogni cambio di pagina e quando il tavolo non c'è più (404).
+// Il titolo cambia anche con la pagina nascosta: la coda non guarda document.hidden (prova: tools/e2e/hub-tavolo.mjs).
 
 export const TITOLO = 'Tavolata';
 export const TITOLO_TURNO = 'Tocca a te · Tavolata';
