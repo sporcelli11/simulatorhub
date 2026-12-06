@@ -23,7 +23,6 @@ ultime scelte dell'utente).
    in pacchetti git dentro il repository.
    ```sh
    git fetch docs/handoff/rami-locali/ondate-06-12.bundle \
-     unione/ondata5:unione/ondata5 ci/varianti:ci/varianti ci/varianti-a:ci/varianti-a ci/varianti-b:ci/varianti-b \
      ci/piattaforma:ci/piattaforma ci/leghe2:ci/leghe2 prova/sigillo:prova/sigillo
    git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infra/fondamenta
    ```
@@ -75,7 +74,10 @@ Dal passo 20 (06/12, sera) è pubblicata anche la **quarta ondata** (`unione/ond
 (`ci/rete2`), Cucù «Le carte a fine mano» (`ci/cucu-giro`), computer al posto di chi manca da oltre 1 minuto come
 opzione del tavolo (`ci/sostituto`), più il Mercante in 8 sulla TV con tante vendite su una riga ciascuna.
 
-Dettagli nel diario di `docs/AGENT_HANDOFF.md` (passi 16-20).
+Dal passo 21 (06/12, sera) sono pubblicate anche le **varianti delle regole** (`unione/ondata5`: `ci/varianti`,
+`ci/varianti-a`, `ci/varianti-b`), scelte prima della partita con la regola delle fonti più sicure di base.
+
+Dettagli nel diario di `docs/AGENT_HANDOFF.md` (passi 16-21).
 
 ---
 
@@ -96,11 +98,11 @@ Gli script vanno rilanciati con lo strumento Workflow; il flusso è sempre lo st
 | `unione/ondata4` | pubblicato (passo 20) | Quarta ondata | Batteria verde dopo due correzioni (trasmissione, Mercante B-7); `npm test` 933 | Niente: pubblicato |
 | `ci/rete2` | pubblicato (passo 20) | Telefono sempre collegato | Unito in `unione/ondata4` | Niente: pubblicato |
 | `ci/cucu-giro` | pubblicato (passo 20) | Cucù, «Le carte a fine mano» | Unito in `unione/ondata4`. Da chiedere all'utente: la scelta «Ognuno gira la sua» non si vede in partita | Niente: pubblicato |
-| `ci/varianti` | `9dd5155` | Ricerca sulle varianti regionali più l'«ok» dell'utente alle quattro scelte (`docs/DECISIONI.md` G13) | Unita in `unione/ondata5` | Pubblicare con `unione/ondata5` |
-| `ci/varianti-a` | `e9ac824` | Opzioni Briscola `partita` (al meglio di 3 di base) e `primiPari`, Scopa `reBello`/`napola`, Scopone `primiera`, Rubamazzo `somma`/`obbligo` | Verificata; corretta la ripresa di una Briscola salvata prima delle smazzate e S28 di `hub-partita`. `npm test` 948 verdi, `hub-partita` 1414 verdi | Unita in `unione/ondata5` |
-| `ci/varianti-b` | `4d4d5b1` | Opzioni Tressette `fuori`, Scala 40 `inManoSotto40`/`rientro`, Sette e mezzo `cambio`, Cucù `ponte`/`girata`, Tombola `stessaRiga` (Burraco saltato: manca la fonte) | Verificata (120 partite identiche con le scelte di base); seconda passata sui testi e le fonti. `npm test` 954 | Unita in `unione/ondata5`. Da decidere con l'utente: «Cambia» del Sette e mezzo è un pulsante, G11 vorrebbe un gesto |
-| `unione/ondata5` | `3a56d9b` | `unione/ondata4` + le tre varianti | `npm test` 968 verdi | Batteria intera, prove nel browser delle opzioni nuove, pubblicazione |
-| `ci/piattaforma` | `ec98d92` | `infra/fondamenta` unita (merge vero) sopra `f5a14ec`, più correzioni (server di sviluppo con le intestazioni di `_headers`) | Unione committata. Al salvataggio c'erano altre modifiche non committate (perse se la sessione si è chiusa). Verifica non fatta | Riparti da `ec98d92` con la voce `piattaforma` di `ondata-5.js`: controlla `wrangler deploy --dry-run` con e senza `--env staging`, tutte le prove, i documenti `docs/piattaforma/README.md` e `09-passi-dell-utente.md` |
+| `ci/varianti` | pubblicato (passo 21) | Ricerca sulle varianti regionali più l'«ok» dell'utente alle quattro scelte (`docs/DECISIONI.md` G13) | Unita in `unione/ondata5` | Niente: pubblicato |
+| `ci/varianti-a` | pubblicato (passo 21) | Opzioni Briscola `partita` (al meglio di 3 di base) e `primiPari`, Scopa `reBello`/`napola`, Scopone `primiera`, Rubamazzo `somma`/`obbligo` | Verificata; corretta la ripresa di una Briscola salvata prima delle smazzate e S28 di `hub-partita`. `npm test` 948 verdi, `hub-partita` 1414 verdi | Niente: pubblicato |
+| `ci/varianti-b` | pubblicato (passo 21) | Opzioni Tressette `fuori`, Scala 40 `inManoSotto40`/`rientro`, Sette e mezzo `cambio`, Cucù `ponte`/`girata`, Tombola `stessaRiga` (Burraco saltato: manca la fonte) | Verificata (120 partite identiche con le scelte di base); seconda passata sui testi e le fonti. `npm test` 954 | Pubblicato. Da decidere con l'utente: «Cambia» del Sette e mezzo è un pulsante, G11 vorrebbe un gesto |
+| `unione/ondata5` | pubblicato (passo 21) | `unione/ondata4` + le tre varianti | `npm test` 968 verdi | Niente: pubblicato |
+| `ci/piattaforma` | `1f73e7d` | Piattaforma (G10) unita con gli account spenti, quarta ondata dentro | Finita e verificata: `npm test` 998, `test:db` 46/46 con Postgres locale, dry-run di produzione, staging e sviluppo, CSP senza violazioni, prove nel browser verdi con la CSP applicata. Nelle sue cartelle serve `npm ci` (dipendenze della piattaforma) | Unire in `unione/ondata6` con le varianti pubblicate, batteria, pubblicare; poi i passi A dell'utente (staging, `docs/piattaforma/09-passi-dell-utente.md`). Punto aperto prima di accendere gli account: `table.posti` fissa l'account al via (posto passato con il codice o al computer) |
 | `ci/leghe2` | nessun commit | Leghe con giorno e ora di inizio e di fine, divisioni coi metalli (fino a Diamante), formati in più | Lavoro in corso, non committato al salvataggio (perso se la sessione si è chiusa: controlla `git log ci/leghe2`) | Rilancia la voce `leghe2` di `ondata-5.js` |
 | `ci/sigillo` | nessun commit | Mazzo sigillato A, con il mazzo mescolato insieme | In coda nel flusso al salvataggio (controlla `git log ci/sigillo`) | Rilancia la voce `sigillo` di `ondata-5.js` (prototipo di riferimento: `prova/sigillo`, `ce4d0dd`, che non si unisce) |
 | `ci/tavolo-t0` | nessun commit | Tavolo leggibile, passo T0: componente `apps/hub/src/tavolo.js` più un gioco finto e la prova di geometria | In coda nel flusso al salvataggio (controlla `git log ci/tavolo-t0`) | Rilancia la voce `t0` di `ondata-5.js`. Poi T1-T9, un gioco alla volta (doc 11 §9.2), **dopo** le altre unioni |
@@ -313,3 +315,11 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   `ci/tavolo-t0` fermi.
 - Prossimo passo: batteria su `unione/ondata5` e pubblicazione; poi la «presa in tre tempi» e il numero di giocatori
   chiaro, `ci/piattaforma`, `ci/leghe2`, `ci/sigillo`, T0.
+
+### 2026-12-06 sera (2) · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: varianti delle regole pubblicate (passo 21); prove nel browser adeguate alla Briscola al meglio di 3
+  (`hub-tavolo`, `hub-rete`, `hub-tocchi`, `hub-leghe`); `ci/piattaforma` finita e verificata da un agente (unione
+  della quarta ondata, conflitti in `table.js` risolti tenendo le due parti).
+- Prove: `npm test` 968; batteria verde dopo le correzioni; due rossi intermittenti del Burraco già presenti prima.
+- Non fatto / dubbi: `ci/leghe2` in corso; `ci/sigillo` e `ci/tavolo-t0` non iniziati.
+- Prossimo passo: `unione/ondata6` con `ci/piattaforma` (e `ci/leghe2` quando è verificata), batteria, pubblicazione.
