@@ -7,6 +7,11 @@
 // schermo acceso (navigator.wakeLock finto, che registra le richieste); la TV che si ricollega prende il posto del suo
 // collegamento di prima; la quinta TV legge «Ci sono già 4 TV: spegnine una» (mai «Sei senza rete») ed entra quando
 // una TV si spegne; un codice che non esiste: lì sì, «Tavolo non trovato», sul telefono e sulla TV.
+// Telefono sempre collegato (idee da Super Shot, 01-voce-degli-utenti.md §6.1): la strada del telefono di Bruno muore
+// senza avvisare (routeWebSocket: il socket resta aperto e nessun messaggio passa) e il battito se ne accorge entro
+// 12 s; la strada torna e Bruno è di nuovo al suo posto. pagehide chiude il collegamento di Anna e il tavolo lo vede
+// subito; pageshow dalla cache la rimette al posto. Il blocco dello schermo tolto a pagina visibile torna da solo, e
+// con un tocco.
 // Uso: npx vite build && node tools/e2e/hub-rete.mjs (screenshot in tools/e2e/out/rete-*.png).
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -38,6 +43,7 @@ const sveglia = () => {
   Object.defineProperty(Navigator.prototype, 'wakeLock', { configurable: true, get(){ return {
     request: async (tipo) => {
       if (window.__nascosta) throw new DOMException('pagina nascosta', 'NotAllowedError');
+      if (window.__rifiuta) throw new DOMException('risparmio energetico', 'NotAllowedError');
       window.__sveglia.push(tipo);
       const b = new EventTarget(); b.released = false; b.type = tipo;
       b.release = async () => { if (b.released) return; b.released = true; b.dispatchEvent(new Event('release')); };
@@ -50,7 +56,35 @@ const sveglia = () => {
     document.dispatchEvent(new Event('visibilitychange'));
   };
   window.__blocchiAttivi = () => blocchi.filter((b) => !b.released).length;
+  // il browser toglie il blocco a pagina visibile (risparmio energetico)
+  window.__togliBlocco = async () => { for (const b of blocchi) await b.release(); };
 };
+/** La strada di un telefono, con routeWebSocket di Playwright: tutto passa finché non «muore». Da morta nessun
+ *  messaggio passa, in nessuna delle due direzioni, e il socket resta aperto (dal Wi-Fi ai dati, una galleria senza
+ *  eventi): il telefono se ne accorge solo dal battito di net.js. I tentativi nuovi restano appesi e le GET al tavolo
+ *  falliscono, finché la strada non torna. */
+async function strada(ctx){
+  let morta = false, apri = () => {}, aperta = Promise.resolve(), alPong = null;
+  const codice = (c) => (c === 1000 || (c >= 3000 && c <= 4999) ? { code: c } : {});
+  await ctx.routeWebSocket((u) => /\/api\/tavoli\/[A-Z]{5}\/ws$/.test(u.pathname), async (ws) => {
+    let server = null, chiusa = false;
+    ws.onClose((c) => { chiusa = true; server?.close(codice(c)); });
+    await aperta;                              // da morta il tentativo resta appeso
+    if (chiusa) return;                        // net.js l'ha già lasciato (10 s)
+    server = ws.connectToServer();
+    ws.onMessage((m) => { if (!morta) server.send(m); });
+    server.onMessage((m) => { if (morta) return; ws.send(m); if (m === 'pong') alPong?.(); });
+  });
+  await ctx.route((u) => /^\/api\/tavoli\/[A-Z]{5}$/.test(u.pathname), (r) => (morta ? r.abort('internetdisconnected') : r.continue()));
+  return {
+    /** Muore appena il telefono ha ricevuto la risposta a un battito: il caso peggiore, il prossimo battito è lontano. */
+    async muoriDopoBattito(){
+      await new Promise((ok) => { alPong = ok; }); alPong = null;
+      morta = true; aperta = new Promise((ok) => { apri = ok; });
+    },
+    torna(){ morta = false; apri(); },
+  };
+}
 // la galleria: con window.__galleria il browser non manda «offline» né «online» alla pagina (il telefono crede di
 // avere ancora la rete). Nota: con setOffline Chromium tiene fermi i WebSocket già aperti (i messaggi arrivano dopo,
 // come in una galleria) e un close() dalla pagina resta in sospeso; una chiusura dal server arriva subito (1006).
@@ -63,10 +97,11 @@ const galleria = () => {
     const b = document.querySelector('.avviso-rete')?.textContent.trim(); if (b && window.__barre.at(-1) !== b) window.__barre.push(b);
   }).observe(document, { childList: true, subtree: true, characterData: true });
 };
-const page = async (opts, label) => {
+const page = async (opts, label, prepara) => {
   const ctx = await browser.newContext(opts);
   await ctx.addInitScript(sveglia);
   await ctx.addInitScript(galleria);
+  await prepara?.(ctx);
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(`${label}: ${m.text()}`); });
@@ -90,7 +125,8 @@ const hash = (p) => new URL(p.url()).hash;
 try {
   const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'tv');
   const anna = await page({ ...devices['Pixel 7'] }, 'anna');
-  const bruno = await page({ ...devices['Pixel 7'] }, 'bruno');
+  let stradaBruno = null;
+  const bruno = await page({ ...devices['Pixel 7'] }, 'bruno', async (ctx) => { stradaBruno = await strada(ctx); });
 
   step('Anna apre una briscola, la TV si collega, Bruno entra con il codice');
   await anna.goto(`${srv.url}/#/modo/tv`); await anna.click('[data-apri="briscola"]');
@@ -142,7 +178,7 @@ try {
   for (const c of tavolo.conns) if (c.att.id === idDi('Anna')) c.ws.terminate();
   const tGiu = Date.now();
   // di solito la chiusura arriva al telefono subito; a volte Chromium senza rete la trattiene (visto una volta nella
-  // batteria npm run e2e:hub): allora se ne accorge il battito di net.js, entro 20 + 6 s, come in una galleria vera
+  // batteria npm run e2e:hub): allora se ne accorge il battito di net.js, entro 5 + 5 s, come in una galleria vera
   const battito = RIPRESA.battitoMs + RIPRESA.rispostaMs + 4000;
   await tv.waitForFunction((t) => document.querySelector('.avviso-rete')?.textContent.includes(t), BARRA, { timeout: 8000 });
   await anna.waitForFunction((t) => document.querySelector('.avviso-rete')?.textContent.includes(t), BARRA, { timeout: battito });
@@ -205,6 +241,53 @@ try {
   for (let i = 0; i < 20 && mosse() === n; i++){ await giocaCarta(anna); await anna.waitForTimeout(300); }
   assert.equal(mosse(), n + 1, 'la prima carta di Anna dopo il rientro arriva al tavolo');
 
+  step('la strada del telefono di Bruno muore senza avvisare (dal Wi-Fi ai dati): il battito se ne accorge, poi la strada torna');
+  await bruno.waitForFunction(() => !document.querySelector('.avviso-rete'));
+  const collegato = (nome) => [...tavolo.conns].some((c) => c.att.id === idDi(nome));
+  await stradaBruno.muoriDopoBattito();
+  const tMorta = Date.now();
+  await bruno.waitForFunction((t) => document.querySelector('.avviso-rete')?.textContent.includes(t), BARRA, { timeout: 12000, polling: 50 });
+  const notata = Date.now() - tMorta;
+  console.log(`  strada morta subito dopo un battito, notata dal telefono in ${notata} ms (battito ogni ${RIPRESA.battitoMs / 1000} s, ${RIPRESA.rispostaMs / 1000} s per la risposta)`);
+  assert.ok(notata <= 12000, `strada morta notata entro 12 s: ${notata} ms`);
+  for (let i = 0; i < 8; i++){            // resta senza strada 4 s: la barra resta quella, «Tavolo non trovato» mai
+    assert.equal(await barra(bruno), BARRA); assert.equal(await nonTrovato(bruno), false);
+    await bruno.waitForTimeout(500);
+  }
+  await shot(bruno, 'telefono-strada-morta');
+  const tTorna = Date.now();
+  stradaBruno.torna();
+  await bruno.waitForFunction(() => !document.querySelector('.avviso-rete'), null, { timeout: 15000, polling: 20 });
+  console.log(`  strada tornata: Bruno di nuovo al tavolo in ${Date.now() - tTorna} ms`);
+  await bruno.waitForSelector('.tel-mano');
+  assert.deepEqual(tavolo.table.members.filter((m) => !m.bot).map((m) => m.name), ['Anna', 'Bruno'], 'nessun posto nuovo');
+  assert.ok(collegato('Bruno'), 'Bruno è collegato al suo posto');
+  assert.ok(tavolo.table.seats.includes(idDi('Bruno')), 'e seduto');
+  for (let i = 0; i < 20 && !toccaA('Bruno'); i++){ await giocaCarta(anna); await anna.waitForTimeout(300); }
+  const n2 = mosse();
+  for (let i = 0; i < 10 && mosse() === n2; i++){ await giocaCarta(bruno); await bruno.waitForTimeout(300); }
+  assert.equal(mosse(), n2 + 1, 'la prima carta di Bruno dopo il ritorno della strada arriva al tavolo');
+
+  step('pagehide: il collegamento di Anna si chiude pulito e il tavolo vede subito l’uscita; pageshow dalla cache la rimette al posto');
+  assert.ok(collegato('Anna'));
+  const tVia = Date.now();
+  await anna.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  while (collegato('Anna') && Date.now() - tVia < 3000) await anna.waitForTimeout(20);
+  const uscita = Date.now() - tVia;
+  console.log(`  il tavolo vede l'uscita di Anna dopo ${uscita} ms`);
+  assert.equal(collegato('Anna'), false, 'il tavolo vede subito l’uscita (prima: solo quando il sistema chiudeva il socket)');
+  assert.equal(tavolo.table.away?.id, idDi('Anna'), 'Anna è capotavola: l’orologio dei 60 s parte da adesso');
+  assert.ok(Date.now() - tavolo.table.away.since < 3000);
+  await anna.waitForTimeout(1500);
+  assert.equal(collegato('Anna'), false, 'pagina andata via: nessun tentativo');
+  await anna.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  const tCache = Date.now();
+  while (!collegato('Anna') && Date.now() - tCache < 3000) await anna.waitForTimeout(20);
+  console.log(`  ripresa dalla cache: Anna di nuovo al tavolo in ${Date.now() - tCache} ms`);
+  assert.ok(collegato('Anna'), 'pageshow dalla cache: di nuovo collegata');
+  await anna.waitForSelector('.tel-mano');
+  assert.equal(tavolo.table.away, null, 'il capotavola è tornato: l’orologio si ferma');
+
   step('la partita continua fino alla fine');
   for (let i = 0; i < 400; i++){
     if (await tv.locator('.tv-fine').count()) break;
@@ -226,6 +309,19 @@ try {
   assert.equal(await tv.evaluate(() => window.__blocchiAttivi()), 0);
   await tv.evaluate(() => window.__nascondi(false));
   await tv.waitForFunction((n) => window.__sveglia.length === n + 1 && window.__blocchiAttivi() === 1, prima, { timeout: 3000 });
+
+  step('schermo acceso: il browser toglie il blocco a pagina visibile; torna da solo dopo 1 s, e subito con un tocco');
+  const n1 = (await tv.evaluate(() => window.__sveglia)).length;
+  await tv.evaluate(() => window.__togliBlocco());
+  await tv.waitForFunction((n) => window.__sveglia.length === n + 1 && window.__blocchiAttivi() === 1, n1, { timeout: 2500 });
+  await tv.evaluate(() => { window.__rifiuta = true; return window.__togliBlocco(); });   // tolto e negato: si riprova da soli
+  await tv.waitForTimeout(1500);
+  assert.equal(await tv.evaluate(() => window.__blocchiAttivi()), 0);
+  await tv.evaluate(() => { window.__rifiuta = false; });
+  const tTocco = Date.now();
+  await tv.mouse.click(4, 4);                  // un tocco: chiede subito, senza aspettare l'attesa di 2 s
+  await tv.waitForFunction(() => window.__blocchiAttivi() === 1, null, { timeout: 1000, polling: 20 });
+  console.log(`  blocco ripreso ${Date.now() - tTocco} ms dopo il tocco`);
 
   step('quattro TV sul tavolo; la quinta legge «Ci sono già 4 TV: spegnine una», mai «Sei senza rete», ed entra quando una si spegne');
   const QUATTRO = 'Ci sono già 4 TV: spegnine una';
