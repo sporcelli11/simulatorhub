@@ -26,7 +26,7 @@ import { GAMES } from '../../games/index.js';
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = playwright;
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();

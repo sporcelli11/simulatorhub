@@ -280,3 +280,16 @@ button.bt.entra-codice { width: auto; padding: 0 var(--spazio-2); gap: .5rem; }
   .caselle { gap: .4rem; }
   button.bt.entra-codice { padding: 0 .75rem; gap: .375rem; }
 }
+
+/* ---------- il menu «⋯» nello stesso panno dell'app (scelta D10, revisione UX del 06/12): il foglio era crema dentro un'app verde.
+   Si rimappano i ruoli di colore del foglio; gli altri fogli (regole, invito, computer) restano chiari ---------- */
+dialog#menu-tavolo { background: var(--tavolo-basso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello), var(--ombra-3);
+  --superficie-bassa: var(--incasso); --testo: var(--avorio); --testo-2: var(--avorio); --linea: var(--anello); --attenzione-testo: var(--oro-400); --marca: var(--oro-400); }
+dialog#menu-tavolo .voce .ico, dialog#menu-tavolo .voce-aperta summary .ico { background: var(--incasso); color: var(--avorio); }
+dialog#menu-tavolo .voce[data-act="esci"], dialog#menu-tavolo .voce[data-act="interrompi"] { color: var(--attenzione-testo); }
+dialog#menu-tavolo .voce[data-act="esci"] .ico, dialog#menu-tavolo .voce[data-act="interrompi"] .ico { color: var(--attenzione-testo); background: var(--incasso); }
+dialog#menu-tavolo .pillola { background: transparent; color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); }
+dialog#menu-tavolo .pillola[aria-checked="true"], dialog#menu-tavolo .pillola[aria-pressed="true"] { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
+dialog#menu-tavolo .foglio-chiudi .btn.icona { background: var(--incasso); color: var(--avorio); }
+dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400); }
+@media (hover: hover) { dialog#menu-tavolo .voce:hover, dialog#menu-tavolo .voce-aperta summary:hover { background: var(--incasso); } }

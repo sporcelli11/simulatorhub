@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 let pw;
 try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium } = pw;
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 
 const args = process.argv.slice(2);
@@ -1085,7 +1085,7 @@ async function provaRisultato(){
         azioni: [...document.querySelectorAll('.tel-fine-piede .btn')].map((b) => b.textContent.trim()) };
     });
     // il nastro dice com'è andata; sotto, i tuoi punti e i loro con l'icona e la parola («61 a 59 punti»)
-    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && (/^Patta/.test(tel.riga || '') || (/^(Hai|Avete) (vinto|perso)$/.test(tel.riga || '') && /^\d+ a \d+ (punti|smazzate?)$/.test(tel.segna || ''))), JSON.stringify(tel));
+    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && (/^Patta/.test(tel.riga || '') || (/^((Hai|Avete) (vinto|perso)|Vince .+)$/.test(tel.riga || '') && /^\d+ a \d+ (punti|smazzate?)$/.test(tel.segna || ''))), JSON.stringify(tel));
     check('S28', 'telefono in modo TV: niente classifica, le due azioni', !tel.lista && tel.azioni.length === 2, JSON.stringify(tel));
     const vista = await tv.evaluate(() => ({ righe: document.querySelectorAll('.tv-fine .fine-punti li').length, vince: document.querySelectorAll('.tv-fine .fine-punti li.vince').length }));
     check('S28', 'TV: la classifica completa, con la riga di chi vince (M10)', vista.righe === 2 && vista.vince <= 1, JSON.stringify(vista));

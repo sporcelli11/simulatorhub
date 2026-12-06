@@ -680,3 +680,7 @@ fuori dal repository (il repository è pubblico).
   partecipanti di B e gli stati (sta entrando, seduto, pronto); Invita A senza WhatsApp; Partita B senza il pulsante «Gioca»;
   sì all'annullo della carta; via il trofeo delle Leghe; «Tavolata» resta il nome; via la frase «Gratis, senza pubblicità,
   senza account» dalla Home, dai metadati e da «Come funziona».
+- Passo 20 (06/12/2026, sera): **revisione UX/UI, seconda parte** (stesso ramo, sopra `ce888c2`): serata a fine partita, annullo
+  della carta e suoni nel menu, menu nel panno, Burraco in orizzontale, icone e manifest installabile, prove e script del browser
+  adattati alla lista di chi c'è e a Windows. Dettaglio, prove e ciò che manca (Tombola con il computer, Smorfia, Home A completa,
+  dominio breve, anteprima dei link, misure anonime, senza rete) nel Registro di `docs/RIPARTENZA_AGENTI.md` §8.

@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 
 export function bindingHyperdrive(testoWrangler){
-  const conf = JSON.parse(testoWrangler.split('\n').map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
+  const conf = JSON.parse(testoWrangler.split(/\r?\n/).map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
   const out = [];
   const leggi = (ambiente, livello) => { for (const h of livello.hyperdrive || []) out.push({ ambiente, binding: h.binding, id: h.id }); };
   leggi('produzione', conf);

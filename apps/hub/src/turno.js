@@ -38,7 +38,7 @@ export const soloComputer = (st) => (st?.table?.members || []).every((m) => m.id
  * L'avviso del turno di una pagina. doc, nav e media (matchMedia) si passano nelle prove; silenzioso() dice se la
  * vibrazione è spenta. → { mostra(st, { telefono, nastro }), azzera() }
  */
-export function avvisoTurno({ doc = globalThis.document, nav = globalThis.navigator, media = globalThis.matchMedia, silenzioso = () => false } = {}){
+export function avvisoTurno({ doc = globalThis.document, nav = globalThis.navigator, media = globalThis.matchMedia, silenzioso = () => false, suono = () => {} } = {}){
   let prima = null;   // toccava a me nell'ultimo stato mostrato? null: nessuno stato da questo collegamento
   const titolo = (t) => { if (doc && doc.title !== t) doc.title = t; };
   return {
@@ -49,6 +49,7 @@ export function avvisoTurno({ doc = globalThis.document, nav = globalThis.naviga
       const passa = prima === false && ora;
       prima = ora;
       titolo(ora ? TITOLO_TURNO : TITOLO);
+      if (passa && !soloComputer(st)) { try { suono(); } catch { /* il suono è un di più */ } }   // la nota di «tocca a te» (suoni.js), se è accesa
       if (!passa || silenzioso() || soloComputer(st) || !puoVibrare(nav, media)) return false;
       try { return nav.vibrate(VIBRAZIONE) !== false; } catch { return false; }
     },

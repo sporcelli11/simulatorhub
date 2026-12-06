@@ -4,8 +4,12 @@
   "description": "I giochi di carte e da tavolo di sempre. Il telefono è la tua mano, la TV è il tavolo.",
   "lang": "it",
   "start_url": "/",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#0A463D",
   "theme_color": "#0E5A4F",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }

@@ -47,8 +47,9 @@ import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, po
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese } from './menu-tavolo.js';
-import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
+import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, annulla, setAnnulla, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
+import { suona, leggi } from './suoni.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
 
@@ -77,7 +78,7 @@ let scambio = null;         // il capotavola scambia le coppie (backlog 3): { pr
 let riprendo = null;        // questo telefono riprende un posto (backlog 11): { id } chiesto al capotavola, { codice: true }
 let chiesta = null;         // la richiesta di un posto che il capotavola sta guardando (backlog 11): «id:at»
 // quando tocca a te (turno.js, backlog 25): vibrazione breve sul passaggio del turno e il titolo «Tocca a te · Tavolata»
-const turno = avvisoTurno({ silenzioso });
+const turno = avvisoTurno({ silenzioso, suono: () => suona('turno', suoni) });
 // i gesti sulle carte (10, gesti.js): prima di ogni disegno, perché render() e mostra() li chiedono
 const gesti = installaGesti({
   radice: app,
@@ -183,6 +184,15 @@ const tavoloVuoto = (st) => !!st?.me?.capo && st.table.phase === 'salotto' && !s
 const catalogo = (code) => { const m = modoDi(memo.get(`tavolata.modo.${code}`))?.id || modoScelto(); return m ? `#/modo/${m}` : '#/'; };
 
 // ---------- tavolo: comune ----------
+/** I suoni di uno stato disegnato (suoni.js): la nota di fine partita, una volta, sul telefono; sulla TV la voce che legge il
+ *  numero della Tombola appena uscito. Mai sul primo stato dopo il collegamento: chi apre la pagina non ha visto cambiare niente. */
+const visto = { fase: undefined, ultimo: undefined };
+function suoniDelloStato(st){
+  const tel = route().page === 'telefono', fase = st.table.phase, ultimo = st.view?.last ?? null;
+  if (tel && visto.fase !== undefined && visto.fase !== 'fine' && fase === 'fine') suona('fine', suoni);
+  if (!tel && st.table.game === 'tombola' && visto.ultimo !== undefined && ultimo != null && ultimo !== visto.ultimo && voce()) leggi(ultimo);
+  visto.fase = fase; visto.ultimo = ultimo;
+}
 /** Uno stato (o un fotogramma) della coda diventa quello sullo schermo (coda.js). */
 function mostra(st){
   shown = st;
@@ -195,6 +205,7 @@ function mostra(st){
   // tocca a te (turno.js): lo stesso segnale del nastro «Tocca a te» appena disegnato; vibra sul passaggio del turno,
   // non a ogni disegno
   turno.mostra(shown, { telefono: route().page === 'telefono', nastro: !!app.querySelector(NASTRO) });
+  suoniDelloStato(shown);
   aggiornaMenuTavolo(ctxTavolo());
   aggiornaFogli(ctxTavolo());
   aggiornaPrese(preseOra());
@@ -453,7 +464,8 @@ const ANNULLA_MS = 1000;
 let mossaInAttesa = false;
 function inviaMossa(action){
   if (!conn) return;
-  if (action?.type !== 'gioca'){ conn.send({ t: 'mossa', action }); return; }
+  if (action?.type === 'gioca') suona('carta', suoni);
+  if (action?.type !== 'gioca' || !annulla()){ conn.send({ t: 'mossa', action }); return; }
   if (mossaInAttesa) return;
   mossaInAttesa = true;
   const barra = document.createElement('div');
@@ -498,7 +510,7 @@ document.addEventListener('click', (e) => {
   const act = a.dataset.act, id = a.dataset.id, r = route();
   if (act.startsWith('lega-') && azioneLeghe(act, a, { route, go, avviso, openTable, conn, shown, modo: modoScelto() })) return;
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
-  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso') chiudiPiano(document.getElementById('menu-tavolo'));
+  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'annulla-carta' && act !== 'suoni') chiudiPiano(document.getElementById('menu-tavolo'));
   switch (act){
     // la mano dei modi (09 §4): un tocco sceglie e porta al catalogo; da tastiera o telecomando (il click arriva con detail 0)
     // sceglie soltanto, e «Gioca …» va avanti
@@ -551,6 +563,8 @@ document.addEventListener('click', (e) => {
     case 'esci': return chiediUscita();
     case 'conferma-si': return confermato();
     case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());
+    case 'suoni': setSuoni(a.dataset.val === 'si'); suona('carta', suoni); return aggiornaMenuTavolo(ctxTavolo());
+    case 'annulla-carta': setAnnulla(a.dataset.val === 'si'); return aggiornaMenuTavolo(ctxTavolo());
     case 'silenzioso': setSilenzioso(a.dataset.val === 'si'); return aggiornaMenuTavolo(ctxTavolo());
     case 'condividi': return condividi(a.dataset.code || r.code);
     case 'invita': return apriInvita(a.dataset.code || r.code);

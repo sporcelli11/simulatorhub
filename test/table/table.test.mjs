@@ -132,6 +132,34 @@ test('tavolo: mosse validate dal tavolo, partita fino alla fine, rivincita con i
   assert.notEqual(table.seats[0], first, 'alla rivincita comincia un altro');
 });
 
+// la serata (scelta D5): partite giocate e vittorie di ognuno tra un gioco e l'altro, solo nei giochi con i vincitori per posto o squadra
+test('serata: ogni partita finita somma una partita e una vittoria a chi ha vinto; un gioco senza vincitori per posto non conta', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  assert.equal(stateFor(table, atts[0], { games }).table.serata, null, "prima di giocare non c'è serata");
+  await send(table, atts[0], { t: 'gioco', game: 'briscola' });
+  await send(table, atts[0], { t: 'via' });
+  let guard = 0;
+  while (table.phase === 'partita'){
+    for (const att of atts){ const s = stateFor(table, att, { games }); if (s.legal.length) await send(table, att, { t: 'mossa', action: s.legal[0] }); }
+    assert.ok(++guard < 400);
+  }
+  const uno = stateFor(table, atts[0], { games }).table.serata;
+  assert.equal(uno.partite, 1);
+  const vinte = uno.voci.reduce((x, v) => x + v.n, 0);
+  const patta = stateFor(table, atts[0], { games }).status.result.draw;
+  assert.equal(vinte, patta ? 0 : 1, 'una vittoria in due, nessuna se è patta');
+  await send(table, atts[0], { t: 'ancora' });
+  guard = 0;
+  while (table.phase === 'partita'){
+    for (const att of atts){ const s = stateFor(table, att, { games }); if (s.legal.length) await send(table, att, { t: 'mossa', action: s.legal[0] }); }
+    assert.ok(++guard < 400);
+  }
+  const due = stateFor(table, atts[1], { games }).table.serata;
+  assert.equal(due.partite, 2);
+  assert.deepEqual(due.voci.map((v) => v.id), table.members.map((m) => m.id), 'una voce per ognuno al tavolo');
+  assert.ok(due.voci.reduce((x, v) => x + v.n, 0) <= 2);
+});
+
 /** Gioca la partita in corso fino alla fine con la prima mossa valida di chi può muovere. */
 async function playToEnd(table, atts){
   let guard = 0;

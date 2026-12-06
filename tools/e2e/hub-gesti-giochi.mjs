@@ -27,7 +27,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tool
 const { chromium, devices } = pw;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 // i giochi: posti e opzioni (partite brevi dove il gioco lo permette)
 const GIOCHI = {

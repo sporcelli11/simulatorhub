@@ -17,7 +17,7 @@ import { inizioLega } from '../../apps/hub/src/formati.js';
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium } = playwright;
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const LARGO = Number(process.env.LARGO) || 412;
 const fallito = (m) => { console.error(`ROSSO: ${m}`); process.exitCode = 1; };
 const ok = (cond, m) => { if (!cond) throw new Error(m); };
@@ -48,7 +48,8 @@ try {
 
   // 1. Anna: inizio → coppa → Leghe (vuota) → Crea
   await anna.goto(`${srv.url}/hub/#/`);
-  await anna.getByRole('link', { name: 'Leghe tra amici' }).click();
+  // il trofeo delle Leghe non è più nella Home (scelta D14): si entra dall'indirizzo
+  await anna.goto(`${srv.url}/hub/#/leghe`);
   await anna.getByRole('heading', { name: 'Leghe' }).waitFor();
   await foto(anna, '1-elenco-vuoto');
   await anna.getByRole('link', { name: 'Crea una lega' }).click();
@@ -110,7 +111,7 @@ try {
   const tavolo = anna.url().split('/').pop();
   await anna.locator('.riga-lega').waitFor();
   await bruno.goto(`${srv.url}/hub/#/t/${tavolo}`);
-  await anna.locator('.pedina').nth(1).waitFor();
+  await anna.locator('.posto-riga:not(.libero):not(.entrando), .pedina').nth(1).waitFor();
   if (!(await anna.locator('.chip-gioco').count())){
     await anna.getByRole('button', { name: 'Scegli il gioco' }).click();
     await anna.locator('#foglio-giochi [data-act="gioco"][data-id="briscola"]').click();
@@ -175,7 +176,7 @@ try {
   const tavolo3 = anna.url().split('/').pop();
   await anna.locator('.riga-lega').waitFor();
   await bruno.goto(`${srv.url}/hub/#/t/${tavolo3}`);
-  await anna.locator('.pedina').nth(1).waitFor();
+  await anna.locator('.posto-riga:not(.libero):not(.entrando), .pedina').nth(1).waitFor();
   if (!(await anna.locator('.chip-gioco').count())){
     await anna.getByRole('button', { name: 'Scegli il gioco' }).click();
     await anna.locator('#foglio-giochi [data-act="gioco"][data-id="briscola"]').click();
@@ -231,7 +232,7 @@ try {
   await anna.locator('[data-act="foglio-computer"]').click();
   await anna.locator('#foglio-computer [data-act="bot"][data-val="facile"]').click();
   await anna.locator('#foglio-computer .foglio-piede button').first().click();
-  await anna.locator('.pedina').nth(1).waitFor();
+  await anna.locator('.posto-riga:not(.libero):not(.entrando), .pedina').nth(1).waitFor();
   await anna.getByRole('button', { name: 'Via!' }).click();
   // il computer pensa e le carte scorrono: si aspetta a tempo (al massimo 4 minuti), non a giri
   for (const t0 = Date.now(); Date.now() - t0 < 240000 && !(await fine(anna));){
@@ -318,7 +319,7 @@ try {
     // prima Anna capotavola con la lega, poi Bruno: se Bruno arrivasse per primo sarebbe lui il capotavola
     await anna.locator('.riga-lega').waitFor();
     await bruno.goto(`${srv.url}/hub/#/t/${t}`);
-    await anna.locator('.pedina').nth(1).waitFor();
+    await anna.locator('.posto-riga:not(.libero):not(.entrando), .pedina').nth(1).waitFor();
     try { await anna.locator('.riga-lega:not(.non-conta)').waitFor({ timeout: 10000 }); }
     catch { await foto(anna, `${nome}-salotto-non-conta`); throw new Error(`${nome}: al tavolo la partita non conta (${(await anna.locator('.riga-lega').innerText()).replace(/\s+/g, ' ')})`); }
     await foto(anna, `${nome}-salotto`);
