@@ -20,7 +20,7 @@ let richieste = 0;
 globalThis.fetch = async (path, init) => { richieste++; return rete(path, JSON.parse(init.body)); };
 const risponde = (lega) => () => ({ ok: true, status: 200, json: async () => ({ lega }) });
 
-const { schermoLeghe, rigaLegaHTML, esitoLegaHTML, foglioLegaHTML, testoEsci } = await import('../../apps/hub/src/leghe.js');
+const { schermoLeghe, rigaLegaHTML, esitoLegaHTML, foglioLegaHTML, testoEsci, testoInterrompi, INTERROMPI, INTERROMPI_LEGA } = await import('../../apps/hub/src/leghe.js');
 const { ricordo } = await import('../../apps/hub/src/store.js');
 
 const H = (c) => c.repeat(64);
@@ -95,6 +95,44 @@ test('lo storico dice i nomi dei giochi e la nuova edizione, mai le chiavi inter
   assert.match(storico, /Anna ha rimesso una partita: Scala 40 · Anna, Bruno/);
   assert.match(storico, /Anna ha fatto ripartire la lega: edizione 2/);
   assert.ok(!/scala-40|riparte\b/.test(storico), storico);
+});
+
+test('una partita interrotta resta nello storico come frase, con il nome di chi l’ha interrotta (backlog 31)', async () => {
+  const l = legaDi('NTRRTA');
+  registra(l, { id: 'TAV9', gioco: 'briscola', n: 2, posti: [{ keyHash: H('a') }, { keyHash: H('b') }], interrotta: { keyHash: H('a') } }, T0 + 1000);
+  rete = risponde(vista(l, H('b'), T0 + 2000));
+  const html = await apri('NTRRTA');
+  const storico = html.match(/<details class="lega-storico dettagli">[\s\S]*?<\/details>/)[0];
+  assert.match(visibile(storico), /Anna ha interrotto una partita: Briscola · Anna, Bruno/);
+  assert.match(storico, /<li class="storia" data-categoria="partite">/, 'la categoria delle partite, come «ha annullato»');
+  assert.ok(!/briscola|interrompe/.test(visibile(storico)), 'mai le chiavi interne');
+  assert.ok(!/data-k="pTAV9"/.test(html), 'non è tra le ultime partite: non è stata giocata fino in fondo');
+  assert.equal(l.partite.length, 0);
+});
+
+test('«Interrompi la partita?»: una riga sulle conseguenze; «resta scritto» solo dove la lega lo scrive davvero', () => {
+  const lega = (extra) => ({ table: { game: 'briscola', lega: { code: 'NUSAAA', nome: 'Giovedì', giochi: ['briscola'], conta: true, fine: T0 + 3600e3, ...extra } } });
+  assert.equal(INTERROMPI, 'La partita finisce per tutti e tornate al tavolo.');
+  assert.equal(INTERROMPI_LEGA, 'La partita finisce per tutti e non conta per la lega: nel suo storico resta scritto che l’hai interrotta.');
+  assert.equal(testoInterrompi(lega(), T0), INTERROMPI_LEGA, 'partita di lega, lega in corso');
+  // la lega è finita mentre il tavolo giocava (una «serata» oltre le 24 ore): registra() risponde «finita» e non scrive
+  assert.equal(testoInterrompi(lega(), T0 + 3600e3), INTERROMPI);
+  assert.equal(testoInterrompi(lega({ fine: null }), T0 + 400 * 24 * 3600e3), INTERROMPI_LEGA, '«Sempre aperta» non finisce');
+  assert.equal(testoInterrompi(lega({ fine: undefined }), T0), INTERROMPI_LEGA, 'un tavolo entrato nella lega prima del campo fine');
+  assert.equal(testoInterrompi(lega({ conta: false }), T0), INTERROMPI, 'il gioco non conta per la lega: niente rapporto');
+  assert.equal(testoInterrompi({ table: { game: 'briscola', lega: null } }, T0), INTERROMPI);
+  assert.equal(testoInterrompi(null, T0), INTERROMPI);
+  // una riga, la lega una volta sola (la skill: una riga sulle conseguenze)
+  assert.equal((INTERROMPI_LEGA.match(/lega/g) || []).length, 1);
+});
+
+test('Lega Tavolata: la frase dice solo ciò che il codice garantisce, senza numeri promessi né data', () => {
+  const html = schermoLeghe({ view: 'leghe' }, {}).html;
+  const blocco = html.match(/<section class="lega-pubblica"[\s\S]*?<\/section>/)[0];
+  assert.match(blocco, /data-stato="in-arrivo"/);
+  assert.match(visibile(blocco), /Non ha una data\. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario\./);
+  // packages/leghe/src/pubblica.js non è collegato a nessun server: gironi, promozioni e stagioni non si promettono
+  assert.ok(!/gironi|promozioni|stagioni|lunedì|\d/.test(visibile(blocco)), visibile(blocco));
 });
 
 test('albo d’oro: il verbo al plurale con più primi a pari merito, «1 punto» e «1 partita» al singolare', async () => {

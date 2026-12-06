@@ -928,6 +928,18 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     l'elenco va preso da una fonte prima del codice.
 25. **Ti avvisa quando tocca a te.** Vibrazione breve e titolo «Tocca a te · Tavolata»; scelta «Silenzioso». File:
     `main.js:346, 444`, `menu-tavolo.js`, `store.js`.
+    **Fatto** (ramo `ci/avvisi`): `apps/hub/src/turno.js` (chiamato da `step()` in `main.js` dopo il disegno): sul
+    telefono seduto in partita il turno è il nastro «Tocca a te» disegnato sulla mano (non «hai una mossa valida»: nel
+    Mercante in rete chi ha carte può sempre venderle, ma il turno è del mercante). Quando il turno passa a te una
+    vibrazione di 120 ms, una volta sola, mai sul primo stato dopo il collegamento, mai sui ridisegni e mai quando gli
+    altri posti sono tutti del computer (non aspetti nessuno); il titolo «Tocca a te · Tavolata» finché tocca a te,
+    «Tavolata» quando hai giocato o il tavolo non c'è più (404). Nel menu «⋯» «Quando tocca a te: Vibra · Silenzioso»
+    (chiave `tavolata.silenzioso`), solo dove c'è `navigator.vibrate` e il dito (`pointer: coarse`): non sul computer.
+    Prove: `test/hub/turno.test.mjs` (anche una partita intera di Mercante in rete a 3), `test/hub/aiuti.test.mjs`,
+    `tools/e2e/hub-tavolo.mjs` (con le schede nascoste emulate: Chromium senza finestra non nasconde le schede).
+    Non provato su telefoni veri: il browser vibra solo con la pagina in vista, e Chrome rallenta i timer delle schede
+    nascoste (il nastro che segue una scena può arrivare più tardi); Safari su iPhone non ha `navigator.vibrate`,
+    resta il titolo: DA VERIFICARE SU IPHONE.
 26. **Togli e porta chiusa.** «Togli dal tavolo» sulla pedina di una persona (nel salotto e a fine partita) e «Chiudi il
     tavolo ai nuovi» nel menu ⋯; la TV nasconde il QR. File: `table.js:169-185, 212-231`, `salotto.js`,
     `menu-tavolo.js`, `tv-salotto.js`.
@@ -940,6 +952,17 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
 30. **Novità con «Come prima».** **Non subito**: serve quando arrivano i primi utenti veri.
 31. **Lega onesta.** «Interrompi» in una partita di lega scrive un rapporto «interrotta» con il nome; la frase sulla
     lega pubblica diventa prudente. File: `table.js:133-141, 261-264`, `lega.js`, `leghe.js:119-121`.
+    **Fatto** (ramo `ci/avvisi`): «Interrompi» del capotavola in una partita di lega (il gioco conta) manda alla lega
+    un rapporto senza risultato con l'impronta di chi l'ha interrotta (`rapportoInterrotta()` in `table.js`); la
+    lega non dà punti e scrive nello storico «Anna ha interrotto una partita: Briscola · Anna, Bruno» (`registra()` in
+    `packages/leghe/src/privata.js`; un ospite diventato capotavola resta «Un ospite del tavolo», la lega non tiene il
+    suo nome). La stessa persona che interrompe di nuovo la stessa partita nello stesso giorno non aggiunge righe: «Anna
+    ha interrotto 2 partite: …» (lo storico tiene 60 righe e una fila di interruzioni le spingeva fuori). La conferma
+    lo dice prima, in una riga, solo se la lega è ancora in corso (`table.lega.fine`): a lega finita la lega non
+    scrive niente. La Lega Tavolata non promette più gironi, promozioni e stagioni (le regole di `pubblica.js` non
+    sono collegate a nessun server): «In arrivo» e «Non ha una data. Prima servono l'account, che resterà
+    facoltativo, e regole contro chi gioca con due nomi o si accorda con l'avversario.» Prove:
+    `test/leghe/servizi.test.mjs`, `storico.test.mjs`, `pagine.test.mjs`, `tools/e2e/hub-leghe.mjs`.
 32. **Browser troppo vecchi.** Un controllo in `index.html` mostra «Questo browser è troppo vecchio per Tavolata: prova
     con Chrome aggiornato» invece della pagina bianca. **Fatto** (ramo `ci/piccole`): `browserMancano()` in
     `apps/hub/index.html` (moduli, sintassi ES2021, `Array.prototype.at`, WebSocket, proprietà CSS; Chromium 94

@@ -45,8 +45,9 @@ import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } f
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito } from './menu-tavolo.js';
-import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti } from './store.js';
-import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
+import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
+import { avvisoTurno, NASTRO } from './turno.js';
+import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
@@ -71,6 +72,8 @@ let aprendo = false;        // un tavolo si sta aprendo (niente doppio tocco)
 let helloKey = null;        // fase del tavolo in cui ci si è già presentati (chi arriva tardi si ripresenta da solo)
 let lastPhase = null;
 let rinviato = false;       // un disegno chiesto durante un trascinamento: si fa quando il dito si alza
+// quando tocca a te (turno.js, backlog 25): vibrazione breve sul passaggio del turno e il titolo «Tocca a te · Tavolata»
+const turno = avvisoTurno({ silenzioso });
 // i gesti sulle carte (10, gesti.js): prima di ogni disegno, perché render() e step() li chiedono
 const gesti = installaGesti({
   radice: app,
@@ -189,6 +192,9 @@ function step(){
   if (kept) sel = kept(shown, sel);
   else if (sel && typeof sel === 'string' && !shown.legal?.some((a) => a.card === sel)) sel = null;
   render();
+  // tocca a te (turno.js): lo stesso segnale del nastro «Tocca a te» appena disegnato; vibra sul passaggio del turno,
+  // non a ogni disegno
+  turno.mostra(shown, { telefono: route().page === 'telefono', nastro: !!app.querySelector(NASTRO) });
   aggiornaMenuTavolo(ctxTavolo());
   aggiornaFogli(ctxTavolo());
   if (f.ms > 0 || queue.length) timer = setTimeout(step, f.ms);
@@ -237,6 +243,7 @@ function enter(r){
   gesti.azzera();
   conn?.close(); conn = null; shown = null; queue = []; clearTimeout(timer); timer = null; sel = null; link = 'ok'; lastError = '';
   helloKey = null; lastPhase = null;
+  turno.azzera();
   if (leaving && leaving !== r.code) leaving = null;
   document.getElementById('aiuto-tv')?.close?.();
   chiudiFogli();
@@ -268,7 +275,8 @@ function enter(r){
       mostraErrore(e.msg || 'Ora non si può.');
     },
     // 'assente' arriva solo dopo un 404 vero del tavolo (net.js); gli altri stati senza collegamento hanno una barra
-    onLink: (s) => { link = s; if (s === 'assente') dimenticaTavolo(r.code); render(); },
+    // (e il titolo torna «Tavolata»: niente «Tocca a te» per un tavolo che non c'è più)
+    onLink: (s) => { link = s; if (s === 'assente'){ dimenticaTavolo(r.code); turno.azzera(); } render(); },
   });
   if (r.page === 'telefono') prepareCast(r.code);
   render();
@@ -427,7 +435,7 @@ document.addEventListener('click', (e) => {
   const act = a.dataset.act, id = a.dataset.id, r = route();
   if (act.startsWith('lega-') && azioneLeghe(act, a, { route, go, avviso, openTable, conn, shown, modo: modoScelto() })) return;
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
-  if (a.closest('#menu-tavolo') && act !== 'conferma') chiudiPiano(document.getElementById('menu-tavolo'));
+  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso') chiudiPiano(document.getElementById('menu-tavolo'));
   switch (act){
     // la mano dei modi (09 §4): un tocco sceglie e porta al catalogo; da tastiera o telecomando (il click arriva con detail 0)
     // sceglie soltanto, e «Gioca …» va avanti
@@ -471,13 +479,15 @@ document.addEventListener('click', (e) => {
     case 'esci': return chiediUscita();
     case 'conferma-si': return confermato();
     case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());
+    case 'silenzioso': setSilenzioso(a.dataset.val === 'si'); return aggiornaMenuTavolo(ctxTavolo());
     case 'condividi': return condividi(a.dataset.code || r.code);
     case 'invita': return apriInvita(a.dataset.code || r.code);
     case 'foglio-computer': return apriComputer(ctxTavolo());
     case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
     case 'interrompi':
-      return chiediConferma({ titolo: 'Interrompi la partita?', testo: 'La partita finisce per tutti e tornate al tavolo.', si: 'Interrompi', no: 'Continua',
-        onSi: () => conn?.send({ t: 'salotto' }) });
+      // in una partita di lega (il gioco conta, la lega non è finita) la riga dice che resta scritto (leghe.js)
+      return chiediConferma({ titolo: 'Interrompi la partita?', testo: testoInterrompi(shown),
+        si: 'Interrompi', no: 'Continua', onSi: () => conn?.send({ t: 'salotto' }) });
   }
   if (!conn) return;
   if (act === 'gioco'){

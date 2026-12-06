@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import worker, { Lega } from '../../services/signal/src/worker.js';
-import { createTable, handle, stateFor, consegnaLeghe, hashKey } from '../../services/table/src/table.js';
-import { creaLega, entra } from '../../packages/leghe/src/privata.js';
+import { createTable, handle, stateFor, consegnaLeghe, hashKey, presence, TABLE_LIMITS } from '../../services/table/src/table.js';
+import { creaLega, entra, vista as vistaLega, registra as registraDopo } from '../../packages/leghe/src/privata.js';
+import { rigaStoricoHTML } from '../../apps/hub/src/leghe.js';
 import { info, risultato } from '../../services/lega/src/lega.js';
 import { GAMES } from '../../games/index.js';
 
@@ -42,7 +43,8 @@ test('Durable Object Lega: crea, entra, vista privata, azioni di chi organizza, 
   }
   assert.equal((await post(obj, '/azione', { key: 'corta', azione: 'vedi' })).status, 400);
   const inf = await post(obj, '/interno/info', { keyHash: await hashKey(KB) });
-  assert.deepEqual(await inf.json(), { code: 'AB23CD', nome: 'Giovedì', giochi: ['briscola'], stato: 'in-corso' });
+  // fine: quando la lega finisce, per la conferma di «Interrompi» al tavolo (backlog 31)
+  assert.deepEqual(await inf.json(), { code: 'AB23CD', nome: 'Giovedì', giochi: ['briscola'], stato: 'in-corso', fine: ctx.store.get('lega').fine });
   assert.equal((await post(obj, '/interno/info', { keyHash: await hashKey(KC) })).status, 404, 'chi non è nella lega non può collegare un tavolo');
   assert.equal((await post(obj, '/azione', { key: KB, azione: 'elimina' })).status, 403);
   assert.equal((await post(obj, '/azione', { key: KA, azione: 'elimina' })).status, 200);
@@ -100,7 +102,7 @@ test('tavolo: il capotavola collega la sua lega; a fine partita il rapporto va a
   assert.equal((await handle(t, a, { t: 'lega', code: 'ZZ23CD' }, { games: GAMES, leghe })).error, 'lega');
   assert.equal((await handle(t, a, { t: 'lega', code: 'AB23CD' }, { games: GAMES, leghe })).ok, true);
   await handle(t, a, { t: 'gioco', game: 'briscola' }, { games: GAMES });
-  assert.deepEqual(stateFor(t, tv, { games: GAMES }).table.lega, { code: 'AB23CD', nome: 'Giovedì', conta: true, giochi: ['briscola'] });
+  assert.deepEqual(stateFor(t, tv, { games: GAMES }).table.lega, { code: 'AB23CD', nome: 'Giovedì', conta: true, giochi: ['briscola'], fine: lega.fine });
   await handle(t, a, { t: 'via' }, { games: GAMES });
   assert.equal((await handle(t, a, { t: 'lega', code: null }, { games: GAMES, leghe })).error, 'iniziata');
   for (let guard = 0; t.phase === 'partita'; guard++){
@@ -123,6 +125,111 @@ test('tavolo: il capotavola collega la sua lega; a fine partita il rapporto va a
   // la stessa partita, consegnata di nuovo per un errore di rete, non conta due volte
   const doppia = await leghe.registra('AB23CD', { ...structuredClone(lega.partite[0]), id: lega.partite[0].id, gioco: 'briscola', n: 2, posti: [{ keyHash: await hashKey(KA) }, { keyHash: await hashKey(KB) }], result: { points: [70, 50], winners: [0] } });
   assert.equal(doppia.perche, 'doppia');
+});
+
+/** Un tavolo di lega con Anna (chi organizza), Bruno (nella lega) e altri: in partita a Briscola. */
+async function tavoloDiLega({ giochi = ['briscola'], gioco = 'briscola', ospiti = [] } = {}){
+  const lega = creaLega({ code: 'AB23CD', nome: 'Giovedì', giochi, adminHash: await hashKey(KA), adminNome: 'Anna' });
+  entra(lega, { keyHash: await hashKey(KB), nome: 'Bruno' });
+  const leghe = legheInMemoria(lega);
+  const t = createTable('ABCDE');
+  const a = { role: 'p' }, b = { role: 'p' };
+  await handle(t, a, { t: 'ciao', name: 'Anna', key: KA }, { games: GAMES });
+  await handle(t, b, { t: 'ciao', name: 'Bruno', key: KB }, { games: GAMES });
+  const altri = [];
+  for (const [nome, key] of ospiti){ const o = { role: 'p' }; await handle(t, o, { t: 'ciao', name: nome, key }, { games: GAMES }); altri.push(o); }
+  await handle(t, a, { t: 'lega', code: 'AB23CD' }, { games: GAMES, leghe });
+  await handle(t, a, { t: 'gioco', game: gioco }, { games: GAMES });
+  await handle(t, a, { t: 'via' }, { games: GAMES });
+  return { lega, leghe, t, a, b, altri };
+}
+/** Le righe dello storico della lega come le vede Bruno, senza l'ora. */
+const righeStorico = async (lega) => vistaLega(lega, await hashKey(KB)).storico.map((s) => rigaStoricoHTML(s).replace(/<small class="storia-quando">.*?<\/small>/, '').replace(/<[^>]+>/g, '').trim());
+
+test('«Interrompi» in una partita di lega: non conta, e lo storico della lega dice chi l’ha interrotta (backlog 31)', async () => {
+  const { lega, leghe, t, a, b } = await tavoloDiLega();
+  const s = stateFor(t, a, { games: GAMES });
+  await handle(t, a, { t: 'mossa', action: s.legal[0] }, { games: GAMES });
+  assert.equal((await handle(t, b, { t: 'salotto' }, { games: GAMES })).error, 'capotavola', 'interrompe solo il capotavola');
+  assert.equal(t.uscita.length, 0);
+  assert.equal((await handle(t, a, { t: 'salotto' }, { games: GAMES })).ok, true);
+  assert.equal(t.phase, 'salotto');
+  assert.equal(t.uscita.length, 1);
+  const r = t.uscita[0];
+  assert.deepEqual(r.interrotta, { keyHash: await hashKey(KA) }, 'chi l\'ha interrotta: l\'impronta, il nome lo sa la lega');
+  assert.equal(r.result, undefined, 'senza risultato');
+  assert.ok(!JSON.stringify(stateFor(t, b, { games: GAMES })).includes(await hashKey(KA)), 'le impronte non escono dal tavolo');
+  assert.equal(await consegnaLeghe(t, leghe), false, 'niente esito da mostrare: il tavolo è già nel salotto');
+  assert.equal(t.uscita.length, 0);
+  assert.equal(t.esitoLega, null);
+  assert.equal(lega.partite.length, 0, 'non conta');
+  assert.deepEqual(lega.membri.map((m) => m.punti), [0, 0]);
+  assert.deepEqual((await righeStorico(lega))[0], 'Anna ha interrotto una partita: Briscola · Anna, Bruno');
+  // consegnato due volte (la risposta della lega persa per strada): una riga sola
+  assert.equal((await leghe.registra('AB23CD', r)).perche, 'doppia');
+  assert.equal(lega.storico.filter((x) => x.cosa === 'interrompe').length, 1);
+  // la partita dopo, interrotta di nuovo lo stesso giorno: il rapporto è nuovo (il codice ha l'ora, played non cresce),
+  // la riga è la stessa e dice quante volte
+  await handle(t, a, { t: 'via' }, { games: GAMES });
+  await handle(t, a, { t: 'salotto' }, { games: GAMES, now: Date.now() + 1000 });
+  assert.notEqual(t.uscita[0].id, r.id);
+  await consegnaLeghe(t, leghe);
+  assert.equal(lega.storico.filter((x) => x.cosa === 'interrompe').length, 1);
+  assert.deepEqual((await righeStorico(lega))[0], 'Anna ha interrotto 2 partite: Briscola · Anna, Bruno');
+});
+
+test('il tavolo sa quando finisce la lega (table.lega.fine), per la conferma di «Interrompi»; «Sempre aperta» non finisce', async () => {
+  const { lega, t, b } = await tavoloDiLega();
+  assert.equal(stateFor(t, b, { games: GAMES }).table.lega.fine, lega.fine);
+  const sempre = creaLega({ code: 'SEMPRE', nome: 'Sempre', giochi: ['briscola'], durata: 'sempre', adminHash: await hashKey(KA), adminNome: 'Anna' });
+  const t2 = createTable('FGHJK'), a2 = { role: 'p' };
+  await handle(t2, a2, { t: 'ciao', name: 'Anna', key: KA }, { games: GAMES });
+  assert.equal((await handle(t2, a2, { t: 'lega', code: 'SEMPRE' }, { games: GAMES, leghe: legheInMemoria(sempre) })).ok, true);
+  assert.equal(stateFor(t2, a2, { games: GAMES }).table.lega.fine, null, 'riparte ogni mese: dopo la fine del mese conta ancora');
+  // un tavolo entrato nella lega prima di questo campo: niente fine, come prima
+  delete t2.lega.fine;
+  assert.equal(stateFor(t2, a2, { games: GAMES }).table.lega.fine, null);
+});
+
+test('«Interrompi» a lega finita: la lega non scrive niente (la conferma non lo promette: testoInterrompi)', async () => {
+  const { lega, t, a } = await tavoloDiLega();
+  await handle(t, a, { t: 'salotto' }, { games: GAMES });
+  assert.equal(registraDopo(lega, t.uscita[0], lega.fine + 1).perche, 'finita');
+  assert.equal(lega.storico.filter((x) => x.cosa === 'interrompe').length, 0);
+});
+
+test('«Interrompi» lascia traccia solo nelle partite di lega; a fine partita o fuori dalla lega niente rapporto', async () => {
+  // il tavolo non gioca per una lega
+  const t = createTable('ABCDE');
+  const a = { role: 'p' }, b = { role: 'p' };
+  await handle(t, a, { t: 'ciao', name: 'Anna', key: KA }, { games: GAMES });
+  await handle(t, b, { t: 'ciao', name: 'Bruno', key: KB }, { games: GAMES });
+  await handle(t, a, { t: 'gioco', game: 'briscola' }, { games: GAMES });
+  await handle(t, a, { t: 'via' }, { games: GAMES });
+  await handle(t, a, { t: 'salotto' }, { games: GAMES });
+  assert.deepEqual(t.uscita, []);
+  // il tavolo gioca per la lega ma il gioco non conta (Scopa in una lega di sola Briscola)
+  const d = await tavoloDiLega({ gioco: 'scopa' });
+  await handle(d.t, d.a, { t: 'salotto' }, { games: GAMES });
+  assert.deepEqual(d.t.uscita, []);
+  // il salotto chiesto a partita finita non è un'interruzione
+  const f = await tavoloDiLega();
+  f.t.phase = 'fine';
+  await handle(f.t, f.a, { t: 'salotto' }, { games: GAMES });
+  assert.deepEqual(f.t.uscita, []);
+});
+
+test('«Interrompi» da un ospite diventato capotavola: la lega non tiene il suo nome', async () => {
+  const KC = 'c'.repeat(32);
+  const { lega, leghe, t } = await tavoloDiLega({ ospiti: [['Carla', KC]] });
+  const c = { role: 'p', id: t.members.find((m) => m.name === 'Carla').id };
+  const ora = Date.now();
+  presence(t, new Set([c.id]), ora);                              // Anna scollegata, solo Carla collegata
+  assert.equal(presence(t, new Set([c.id]), ora + TABLE_LIMITS.capoAwayMs), true, 'il capotavola passa a Carla');
+  assert.equal((await handle(t, c, { t: 'salotto' }, { games: GAMES })).ok, true);
+  await consegnaLeghe(t, leghe);
+  assert.equal((await righeStorico(lega))[0], 'Un ospite del tavolo ha interrotto una partita: Briscola · Anna, Bruno');
+  assert.ok(!JSON.stringify(lega).includes('Carla'), 'il nome dell\'ospite non resta nella lega');
 });
 
 test('tavolo: se la lega non risponde, il rapporto si riprova fino a 5 volte', async () => {
