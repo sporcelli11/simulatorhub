@@ -512,6 +512,8 @@ document.addEventListener('click', (e) => {
       if (r.page === 'menu' && prep){ prep.ritmo = a.dataset.val; return renderMenu(r); }
       if (conn && shown?.me?.capo) conn.send({ t: 'ritmo', ritmo: a.dataset.val });
       return;
+    // computer al posto di chi manca (G13): lo sceglie il capotavola nel salotto
+    case 'sostituto': if (conn && shown?.me?.capo) conn.send({ t: 'sostituto', si: a.dataset.val === 'si' }); return;
     case 'regole-computer': if (prep){ prep.aperte = !prep.aperte; renderMenu(r); } return;
     case 'regole-classiche':
       if (r.page === 'menu' && prep){ prep.opzioni = {}; return renderMenu(r); }

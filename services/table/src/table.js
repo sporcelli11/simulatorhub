@@ -6,6 +6,7 @@
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
 //   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega) ·
 //   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' }; da un
+//   sostituto { si } (computer al posto di chi manca) · da un
 //   telefono che non è al tavolo, durante la partita: posto { id, key, name } (chiede il posto scollegato id) · codice
 //   { codice, key } (il codice del posto)
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
@@ -39,11 +40,18 @@
 // in una partita resta solo la conferma del capotavola. Le richieste cadono quando il telefono di prima torna (ciao),
 // quando il capotavola risponde e a fine partita. Per la lega il posto resta di chi lo aveva al primo passaggio
 // (legaHash): la persona è la stessa, ha solo cambiato telefono.
+// Computer al posto di chi manca (G13, voce 6 passo 2): un'opzione del tavolo (table.sostituto), spenta se il
+// capotavola non la accende prima della partita («Se qualcuno si scollega: Aspettiamo / Gioca il computer dopo 1
+// minuto»). Accesa, una persona seduta e scollegata da più di TABLE_LIMITS.sostitutoMs gioca i suoi turni con il
+// computer di livello normale (table.sostituiti); appena torna riprende il posto e la mossa del computer già in
+// programma non parte. presence() tiene da quando ognuno è scollegato (table.assenti); nella lega il rapporto segna il
+// posto sostituito (sostituito: true). Il posto resta della persona: la chiave, il codice del posto e «Eri seduto
+// qui?» non cambiano.
 import { isCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
-  botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10 });
+  botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000 });
 /** Il ritmo del tavolo (01-voce-degli-utenti.md §6.1, voce 28; schema P12): lo sceglie il capotavola prima della
  *  partita e lo vedono tutti. Il numero moltiplica le attese del computer (qui) e, sui telefoni e sulla TV, le pause
  *  dei fotogrammi e il tempo in vista delle scene (apps/hub/src/coda.js, FATTORE_RITMO: la prova controlla che siano
@@ -169,6 +177,10 @@ const hashLega = (m) => m?.legaHash || m?.keyHash || null;
  * c'è nessuno collegato aspetta: il ruolo passa appena qualcuno torna. Restituisce true se il capotavola è cambiato.
  */
 export function presence(table, online, now = Date.now()){
+  const sost = sostituzioni(table, online, now);
+  return capoPresente(table, online, now) || sost;
+}
+function capoPresente(table, online, now){
   const capo = capoOf(table);
   if (!capo || online.has(capo.id)){ table.away = null; return false; }
   if (table.away?.id !== capo.id){ table.away = { id: capo.id, since: now }; return false; }
@@ -178,11 +190,38 @@ export function presence(table, online, now = Date.now()){
   table.capo = next.id; table.away = null;
   return true;
 }
+/** Computer al posto di chi manca: segna da quando ogni persona seduta è scollegata (table.assenti, solo in partita) e,
+ *  con l'opzione accesa, chi lo è da TABLE_LIMITS.sostitutoMs passa al computer (table.sostituiti); chi torna esce
+ *  subito dall'elenco. Chi comincia a essere sostituito ha la mossa del computer in programma, se gli tocca (tick la
+ *  ricontrolla con botMove). Restituisce true se l'elenco dei sostituiti è cambiato. */
+function sostituzioni(table, online, now){
+  const prima = (table.sostituiti || []).join();
+  if (table.phase !== 'partita'){ table.assenti = {}; table.sostituiti = []; return prima !== ''; }
+  const assenti = {};
+  for (const m of humans(table)){
+    if (!table.seats.includes(m.id) || online.has(m.id)) continue;
+    assenti[m.id] = table.assenti?.[m.id] ?? now;
+  }
+  table.assenti = assenti;
+  table.sostituiti = table.sostituto ? table.seats.filter((id) => assenti[id] != null && now - assenti[id] >= TABLE_LIMITS.sostitutoMs) : [];
+  const nuovi = table.sostituiti.filter((id) => !prima.split(',').includes(id));
+  if (nuovi.length){
+    (table.sostituitiPartita ||= []).push(...nuovi.filter((id) => !table.sostituitiPartita.includes(id)));
+    const at = now + TABLE_LIMITS.botDelayMs * fattoreDi(table);
+    if (table.botAt == null || table.botAt > at) table.botAt = at;
+  }
+  return prima !== table.sostituiti.join();
+}
 
-/** Quando chi ospita deve richiamare il tavolo (tick e presence): la mossa del computer o la scadenza del capotavola. */
+/** Quando chi ospita deve richiamare il tavolo (tick e presence): la mossa del computer, la scadenza del capotavola o
+ *  quella di chi passa al computer. */
 export function wakeAt(table, now = Date.now()){
   const capoAt = table.away ? table.away.since + TABLE_LIMITS.capoAwayMs : null;
-  const due = [table.botAt, capoAt != null && capoAt > now ? capoAt : null].filter((x) => x != null);
+  // il primo che passerà al computer (opzione accesa): a quell'ora presence() lo sostituisce
+  const sostAt = table.sostituto && table.phase === 'partita'
+    ? Object.entries(table.assenti || {}).filter(([id]) => !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
+    : [];
+  const due = [table.botAt, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
   return due.length ? Math.min(...due) : null;
 }
 
@@ -220,7 +259,7 @@ function botMove(t, m, games){
   if (!games[t.game].bot) return null;
   const st = m.status();
   if (st.over) return null;
-  const isBot = (seat) => !!t.members.find((x) => x.id === t.seats[seat])?.bot;
+  const isBot = (seat) => !!t.members.find((x) => x.id === t.seats[seat])?.bot || sostituito(t, t.seats[seat]);
   const all = t.seats.map((_, i) => i);
   const humanTypes = new Set(all.filter((seat) => !isBot(seat)).flatMap((seat) => m.legal(seat).map((a) => a.type)).filter((x) => SERVICE.has(x)));
   for (const seat of (st.turn != null ? [st.turn] : all)){
@@ -230,6 +269,8 @@ function botMove(t, m, games){
   }
   return null;
 }
+/** La persona (id) gioca adesso con il computer al suo posto (opzione del tavolo, presence()). */
+const sostituito = (t, id) => !!t.sostituto && t.phase === 'partita' && !!t.sostituiti?.includes(id);
 function scheduleBot(t, games, now){
   t.botAt = null;
   const m = matchOf(t, games);
@@ -241,11 +282,16 @@ function scheduleBot(t, games, now){
 }
 function afterMove(t, m, games, now){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; t.richieste = []; rapportoLega(t, m.status().result); }
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); }
   else scheduleBot(t, games, now);
 }
-/** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave. */
-const postiLega = (t) => t.seats.map((id) => { const x = t.members.find((m) => m.id === id); return x?.bot ? { bot: x.bot, nome: x.name } : { keyHash: hashLega(x), nome: x?.name || '' }; });
+/** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave (e
+ *  sostituito: true se il computer ha giocato al loro posto almeno una volta). */
+const postiLega = (t) => t.seats.map((id) => {
+  const x = t.members.find((m) => m.id === id);
+  if (x?.bot) return { bot: x.bot, nome: x.name };
+  return { keyHash: hashLega(x), nome: x?.name || '', ...(t.sostituitiPartita?.includes(id) ? { sostituito: true } : {}) };
+});
 /** A fine partita, se il tavolo gioca per una lega e il gioco conta: il rapporto da consegnare alla lega. */
 function rapportoLega(t, result){
   if (!t.lega || !t.lega.giochi.includes(t.game)) return;
@@ -404,6 +450,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       for (const x of table.members) delete x.codice;
       for (const x of humans(table)) if (table.seats.includes(x.id)) x.codice = codicePosto(table);
       table.richieste = []; table.sbagli = 0;
+      table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
       afterMove(table, m, games, now);
       return done();
     }
@@ -429,6 +476,13 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (!info) return fail('lega', 'Non sei in questa lega, oppure il codice è sbagliato.');
       if (info.stato !== 'in-corso') return fail('lega', 'Questa lega è finita.');
       table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null };
+      return done();
+    }
+    case 'sostituto': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      if (typeof msg.si !== 'boolean') return fail('sostituto', 'Scegli Aspettiamo o Gioca il computer.');
+      table.sostituto = msg.si;
       return done();
     }
     case 'ritmo': {
@@ -487,7 +541,8 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
   // una mossa del computer che non è tra quelle valide (o un errore nel suo codice) non ferma il tavolo: vale la prima
   // mossa valida. Altrimenti act() lancia, la sveglia non si ripunta e la partita resta ferma per tutti.
   let scelta = null;
-  try { scelta = games[table.game].bot(m.view(bm.seat), bm.legal, { level: member.bot, rnd }); } catch { /* vale la prima */ }
+  // chi gioca al posto di una persona scollegata ha il livello normale
+  try { scelta = games[table.game].bot(m.view(bm.seat), bm.legal, { level: member.bot || 'normale', rnd }); } catch { /* vale la prima */ }
   const action = bm.legal.some((a) => sameMove(a, scelta)) ? scelta : bm.legal[0];
   m.act(bm.seat, action);
   afterMove(table, m, games, now);
@@ -502,10 +557,10 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale',
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', sostituto: !!table.sostituto,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
-      members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
+      members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), ...(sostituito(table, m.id) ? { sost: true } : {}), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
   };

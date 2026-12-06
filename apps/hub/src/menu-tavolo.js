@@ -17,7 +17,7 @@ import { gameInfo, giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
-import { regoleHTML, opzioniHTML, ritmoHTML } from './regole.js';
+import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML } from './regole.js';
 import { conferma, silenzioso } from './store.js';
 import { puoVibrare } from './turno.js';
 import { MODI, cartaGioco } from './menu.js';
@@ -90,10 +90,10 @@ export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tav
 export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu-tavolo'); if (d?.open){ const det = d.querySelector('details')?.open; d.innerHTML = menuTavoloHTML(ctx); if (det) d.querySelector('details').open = true; } }
 
 // ---------- regole ----------
-/** Le scelte del capotavola in cima al foglio delle regole (08 S13), con il ritmo del tavolo in fondo (backlog 28): si
+/** Le scelte del capotavola in cima al foglio delle regole (08 S13), con il ritmo del tavolo e il computer al posto di chi manca in fondo (backlog 28, G13): si
  *  ridisegnano quando il tavolo cambia. */
 const scelteHTML = (st) => `<section class="regole-scelte" aria-labelledby="regole-scelte-titolo"><h3 id="regole-scelte-titolo">Le vostre regole</h3>
-  ${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}</section>`;
+  ${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${sostitutoHTML(!!st.table.sostituto)}</section>`;
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
  *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). */
 export function apriRegole(id, opzioni = null, st = null){

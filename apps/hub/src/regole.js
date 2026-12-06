@@ -95,6 +95,17 @@ export function ritmoHTML(ritmo = 'normale'){
     <p class="nota">${RITMO_NOTA}</p></fieldset>`;
 }
 
+/** Computer al posto di chi manca (G13; services/table/src/table.js, table.sostituto): come il ritmo non è una regola
+ *  del gioco, la sceglie il capotavola prima della partita. Spenta per base («Aspettiamo»). data-act="sostituto",
+ *  main.js. */
+export const SOSTITUTO_NOTA = 'Chi rientra riprende subito il suo posto.';
+export function sostitutoHTML(si = false){
+  const pill = (v, nome) => `<button type="button" class="pillola" role="radio" aria-checked="${si === v}" data-act="sostituto" data-val="${v ? 'si' : 'no'}"><span>${nome}</span>${v ? '' : DI_SOLITO}</button>`;
+  return `<fieldset class="opzione" data-k="opt-sostituto"><legend>Se qualcuno si scollega</legend>
+    <div class="pillole" role="radiogroup" aria-label="Se qualcuno si scollega">${pill(false, 'Aspettiamo')}${pill(true, 'Gioca il computer dopo 1 minuto')}</div>
+    ${si ? `<p class="nota">${SOSTITUTO_NOTA}</p>` : ''}</fieldset>`;
+}
+
 // le carte in ordine di forza o di valore, disegnate con il mazzo scelto (solo dove aiuta)
 const FILA = {
   briscola: ['S1', 'S3', 'S10', 'S9', 'S8', 'S7', 'S6', 'S5', 'S4', 'S2'],
