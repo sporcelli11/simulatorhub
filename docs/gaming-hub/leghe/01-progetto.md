@@ -73,7 +73,7 @@ Formati di punteggio:
   - **Server** (Durable Object «Lega»): conserva inizio e fine come **istanti** (millisecondi, nessun fuso) e li
     controlla (`controllaDate`, limiti `CALENDARIO`): fine dopo l'inizio; almeno 30 minuti; **al massimo 92 giorni**
     (tre mesi, quanto una stagione: una lega più lunga è meglio «Sempre aperta»); inizio passato al più da un'ora (chi
-    compila con calma alle 21:10 la serata delle 21) e al più fra 92 giorni.
+    compila con calma alle 21:10 la serata delle 21) e al più fra 92 giorni; la fine non già passata.
   - **Che cosa conta**: solo le partite finite tra inizio e fine. Prima la lega dice «inizia oggi, 21:15» e al tavolo
     la partita non conta (perché: «la lega non è ancora cominciata»); dalla fine la lega è «Finita».
   - **Ora di chi guarda**: il modulo legge giorno e ora nel fuso del telefono (`istanteDa` di `formati.js`, anche nei
@@ -163,7 +163,8 @@ Scelta dell'utente del 06/12/2026 (G13, «aggiungi formati»). Si sceglie alla c
 | Eliminazione | «Prepara il tabellone» (da 2 a 32 persone): sorteggio con `crypto`, posti vuoti sparsi nel primo turno (chi li incontra passa senza giocare); conta solo la partita a due del tabellone; pari: si rigioca; chi esce dalla lega o viene tolto lascia passare l'avversario. La finale chiude la lega e chi la vince va nell'albo d'oro; a tempo scaduto senza finale non vince nessuno | niente punti: si dice chi passa il turno | tabellone del Fantacalcio (§2.12) |
 | Arena a tempo | ogni partita tra persone della lega conta; la pagina mostra le prossime sfide tra vicini in classifica, non con chi si è appena incontrato. Dura al massimo 12 ore, come un appuntamento | 2 a chi vince, 1 a testa se pari, 0 a chi perde; niente punti doppi e niente «berserk» (sconsigliati in §2.3) | arene di Lichess (§2.3) |
 
-Scontri, eliminazione e arena vogliono una fine (non «Sempre aperta»). Annullare una partita (chi organizza) la toglie
+Negli scontri e nell'eliminazione l'incontro è tra le due persone della lega: se al tavolo c'è anche il computer o un
+ospite, vince chi delle due arriva più su (in Scala 40 in tre, secondo contro terzo). Scontri, eliminazione e arena vogliono una fine (non «Sempre aperta»). Annullare una partita (chi organizza) la toglie
 anche dal calendario o dal tabellone; nel tabellone solo se il vincitore non ha già giocato la partita dopo. A fine
 partita, nel tabellone, telefono e TV dicono «passa il turno», «esce dal tabellone», «pari: si rigioca», «vince il
 tabellone». Nel salotto, negli scontri e nell'eliminazione, la riga «Conta» dice «solo la partita del calendario» o
