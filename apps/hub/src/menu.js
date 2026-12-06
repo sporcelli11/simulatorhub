@@ -8,9 +8,11 @@ import { CATALOG, SCAFFALI, FAMIGLIE, MAZZI, gameInfo, giochiDi, tintaDi, durata
 import { GAMES } from '../../../games/index.js';
 import { cardHTML, backHTML, deckPickerHTML, esc } from './cards.js';
 import { ICON, LOGO } from './icons.js';
+import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, persona, soloVoce } from './dati.js';
+import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
 import { savedName } from './net.js';
-import { regoleHTML, opzioniHTML, riassuntoRegole, opzioniValide, passiHTML } from './regole.js';
+import { regoleHTML, opzioniHTML, riassuntoRegole, regoleCambiate, opzioniValide, passiHTML } from './regole.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 export const stagioneFeste = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
@@ -22,25 +24,12 @@ export const tondoBarra = (href, icon, label) => `<a class="tondo tondo-barra" h
 const testa = (title, back = '#/', h = 'h1', destra = '') => `<header class="barra">
   ${tondoBarra(back, 'indietro', 'Indietro')}${title ? `<${h} class="barra-titolo">${title}</${h}>` : '<span class="barra-vuoto"></span>'}${destra}</header>`;
 /** Chip del modo scelto: icona e una parola; porta all'inizio, dove il modo si cambia. */
-const chipModo = (m) => (m ? `<a class="chip chip-modo" href="#/" data-nav aria-label="${m.nome}: cambia modo">${ICON[m.icon]}<span>${m.breve}</span></a>` : '');
+const chipModo = (m) => (m ? `<a class="chip chip-modo" href="#/" data-nav aria-label="${m.breve}: cambia modo">${ICON[m.icon]}<span>${m.breve}</span></a>` : '');
 
-/** Giocatori in parole per la scheda: «2, 3 o 4 giocatori», «4 giocatori a coppie», «2 o 4 giocatori (in 4 a coppie)». */
-export function giocatoriTesto(g){
-  if (g.giocatori === '4 in coppia') return '4 giocatori a coppie';
-  if (/ in coppia$/.test(g.giocatori)) return `${g.giocatori.replace(/ in coppia$/, '')} giocatori (in 4 a coppie)`;
-  return g.giocatori === '1' ? '1 giocatore' : `${g.giocatori} giocatori`;
-}
-/** I giocatori in cifre per la scheda del catalogo (09 §2.3): «2-4», «2 o 4», «4», «2-30». */
-export function giocatoriCifre(g){
-  const t = String(g.giocatori).replace(/ in coppia$/, '');
-  const da = t.match(/^da (\d+) a (\d+)$/);
-  if (da) return `${da[1]}-${da[2]}`;
-  const tutti = t.split(/, | o /);
-  if (tutti.length > 2 && tutti.every((x, i) => i === 0 || Number(x) === Number(tutti[i - 1]) + 1)) return `${tutti[0]}-${tutti.at(-1)}`;
-  return t;
-}
+// giocatori e minuti stanno in dati.js (informazioni come entità, 14): qui restano per chi li prende dal menu
+export { giocatoriTesto, giocatoriCifre };
 /** I minuti in cifre: «10'», «15-25'». */
-export const minutiCifre = (g) => (Array.isArray(g.durata) ? `${g.durata[0] === g.durata[1] ? g.durata[0] : g.durata.join('-')}'` : '');
+export const minutiCifre = (g) => minuti(g.durata);
 /** Minimo di persone per i giochi senza computer: «servono almeno 3 persone». */
 const minimo = (id) => { const p = GAMES[id]?.rules.players; return p ? (p.allowed ? Math.min(...p.allowed) : p.min) : 2; };
 
@@ -58,8 +47,18 @@ export function emblemaHTML(g){
  *  Mercante in rete) l'emblema. */
 const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 'H13'], 'scala-40': ['P1', 'Q12'], tressette: ['S1', 'B3'],
   scopone: ['D7', 'S7'], rubamazzo: ['B10', 'C10'], cucu: ['B10', 'C5'], 'sette-e-mezzo': ['D10', 'C7'] };
-/** La prima carta del mazzetto, piccola, per il chip del gioco al tavolo (o l'icona delle carte). */
-export const cartaGioco = (g) => (MAZZETTO[g?.id] ? cardHTML(MAZZETTO[g.id][0], { tag: 'span', extra: 'carta-chip' }) : ICON.carte);
+/** La carta che riconosce il gioco negli elenchi piccoli (il chip del tavolo, le righe del foglio dei giochi, le leghe):
+ *  una per gioco, mai la stessa di un altro (Scopa e Scopone, Rubamazzo e Cucù avevano la stessa prima carta). */
+const CARTA_GIOCO = { briscola: 'B1', scopa: 'D7', scopone: 'S7', rubamazzo: 'B10', cucu: 'C5', tressette: 'S1', 'sette-e-mezzo': 'D10',
+  burraco: 'J1', 'scala-40': 'P1' };
+/** Senza carte, il segno dell'emblema su una carta piccola: il numero della tombola, la figura del mercante. */
+const SEGNO_GIOCO = { tombola: ['90', 'gm-numero'], 'mercante-in-rete': ['🎁', 'gm-figura'] };
+/** La carta del gioco, piccola, accanto al suo nome (solo per l'occhio: il nome è scritto). Senza carta, niente. */
+export function cartaGioco(g){
+  if (CARTA_GIOCO[g?.id]) return cardHTML(CARTA_GIOCO[g.id], { tag: 'span', extra: 'carta-chip', attrs: 'aria-hidden="true"' });
+  const s = SEGNO_GIOCO[g?.id];
+  return s ? `<span class="carta carta-chip gioco-mini ${s[1]}" aria-hidden="true">${s[0]}</span>` : '';
+}
 export const mazzettoHTML = (g) => (MAZZETTO[g.id] ? `<span class="mazzetto">${MAZZETTO[g.id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</span>` : emblemaHTML(g));
 
 /** I tre modi di giocare (08 §3, S4-S5): si sceglie prima del gioco, si ricorda in tavolata.modo. Sulla mano dell'inizio
@@ -78,7 +77,8 @@ export const modoScelto = () => modoDi(ricordo.get('tavolata.modo'))?.id || null
  *  e con i telefoni main.js apre invece subito il tavolo (data-apri, 08 S8). */
 function tile(g, modo = null){
   const apri = (modo === 'tv' || modo === 'telefoni') && g.stato === 'gioca' ? ` data-apri="${g.id}"` : '';
-  const dati = g.stato === 'gioca' ? `<span class="gioco-dati" aria-hidden="true">${ICON.persone}<span>${giocatoriCifre(g)}</span>${ICON.orologio}<span>${minutiCifre(g)}</span></span>` : '';
+  // persone e minuti: solo per l'occhio, la frase intera è nel nome del collegamento
+  const dati = g.stato === 'gioca' ? datiHTML([giocatori(g), durata(g)], { classe: 'gioco-dati', nascosta: true }) : '';
   return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${apri} data-nav aria-label="${g.name}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}">
     <span class="gioco-fascia" aria-hidden="true">${mazzettoHTML(g)}</span>
     <span class="gioco-nome">${g.name}</span>${dati}
@@ -92,14 +92,16 @@ function scaffale(id, feste, modo){
   const list = giochiDi(id).filter((g) => g.stato === 'gioca' && (modo !== 'computer' || g.computer));
   if (!list.length) return '';
   return `<section class="scaffale" data-scaffale="${id}" aria-labelledby="sc-${id}">
-    <h2 class="scaffale-titolo" id="sc-${id}">${BREVE[id]}${feste && id === 'natale' ? `<span class="nastrino" role="img" aria-label="È tempo di feste">${ICON.stella}</span>` : ''}</h2>
+    <h2 class="scaffale-titolo" id="sc-${id}">${BREVE[id]}${feste && id === 'natale' ? `<span class="nastrino" role="img" aria-label="È tempo di feste">${ICON.feste}</span>` : ''}</h2>
     <div class="griglia">${list.map((g) => tile(g, modo)).join('')}</div></section>`;
 }
+/** In arrivo: per ogni gruppo un titolo e i giochi, ognuno con il nome e le sue persone e i minuti (come le schede). */
 function presto(){
   const s = scaffaleDi('presto'), list = giochiDi('presto');
   const gruppi = [...new Set(list.map((g) => g.gruppo))];
+  const gioco = (g) => `<li class="presto-gioco"><b>${esc(g.name)}</b>${datiHTML([giocatori(g), durata(g)])}</li>`;
   return `<section class="scaffale presto" data-scaffale="presto" aria-labelledby="sc-presto"><h2 id="sc-presto">${s.name}</h2><p class="nota">${s.nota}</p>
-    ${gruppi.map((gr) => `<p class="presto-gruppo"><b>${gr}:</b> ${list.filter((g) => g.gruppo === gr).map((g) => g.name).join(' · ')}</p>`).join('')}</section>`;
+    ${gruppi.map((gr, i) => `<h3 class="presto-gruppo" id="presto-${i}">${gr}</h3><ul class="presto-giochi" aria-labelledby="presto-${i}">${list.filter((g) => g.gruppo === gr).map(gioco).join('')}</ul>`).join('')}</section>`;
 }
 /** Inizio (08 S1-S5, 09 §4): «Torna al tavolo» se c'è (chip nella barra), «Come giocate?» con la mano dei tre modi e
  *  il pulsante «Gioca …», «Hai un codice?» con cinque caselle e il tasto rosso. Il modo scelto si ricorda entrando nel
@@ -114,7 +116,7 @@ function menuInizio(oggi){
     <span class="carta-modo-tondo" aria-hidden="true">${ICON[m.icon]}</span><b>${m.breve}</b></button>`;
   return `<div class="pagina inizio">
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Tavolata: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Tavolata</span>'}</a>
-    ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="Torna al tavolo ${torna.codice}${tg ? `, ${tg.name}` : ''}">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
+    ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${torna.codice}: torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
     <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo">
     <h1 class="titolo-schermo" id="come-giocate">Come giocate?</h1>
@@ -153,7 +155,7 @@ function menuCategoria(id){
       <div class="griglia">${list.filter((g) => g.famiglia === f).map((g) => tile(g)).join('')}</div></section>`).join('');
   };
   const parte = (cat, titolo) => { const s = scaffaleDi(cat); return `${titolo ? `<h2 class="titolo-scaffale">${s.name}</h2>` : ''}<p class="intro">${s.intro}</p>${famiglie(cat)}
-    ${cat === 'classici' ? '<p class="nota">In arrivo tra i Classici: Ramino.</p>' : ''}${s.piede ? `<p class="nota">${s.piede}</p>` : ''}`; };
+    ${cat === 'classici' ? `<p class="nota presto-riga">${stato('in-arrivo')}<span>Ramino</span></p>` : ''}${s.piede ? `<p class="nota">${s.piede}</p>` : ''}`; };
   if (!id) return `<div class="pagina categoria">${testa('Tutti i giochi')}<main class="contenuto">${parte('classici', true)}${parte('natale', true)}${presto()}</main></div>`;
   return `<div class="pagina categoria" data-categoria="${id}">${testa(scaffaleDi(id).name)}<main class="contenuto">${parte(id, false)}</main></div>`;
 }
@@ -177,7 +179,7 @@ function menuGioco(id, { prep = null, forza = false } = {}){
   if (modo === 'computer' && ready && !prep) prep = sceltaComputer(id);
   const azione = ready ? `<aside class="modi-pannello" aria-label="Gioca a ${g.name}">${azioneScheda(g, modo, prep)}
       <p class="errore" role="alert" hidden></p></aside>`
-    : '<aside class="modi-pannello"><p class="modo-nota">In arrivo</p></aside>';
+    : `<aside class="modi-pannello"><p class="modo-nota">${stato('in-arrivo')}</p></aside>`;
   const indietro = modoScelto() ? `#/modo/${modoScelto()}` : '#/giochi';
   // la pagina del gioco: qui sta la descrizione (09 §4); i numeri con l'icona, una sola azione secondo il modo
   return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}">${testa('', indietro, 'p', chipModo(modoDi(modoScelto())))}
@@ -186,7 +188,7 @@ function menuGioco(id, { prep = null, forza = false } = {}){
       <div class="scheda-fascia" aria-hidden="true">${mazzettoHTML(g)}</div>
       <h1>${g.name}</h1>
       <p class="scheda-frase">${esc(g.tagline)}</p>
-      <ul class="dati"><li>${ICON.persone}<span>${giocatoriCifre(g)}</span></li>${ready ? `<li>${ICON.orologio}<span>${durataTesto(g, true)}</span></li><li>${ICON.carte}<span>${MAZZI[g.mazzo]}</span></li>` : ''}</ul>
+      ${datiHTML([giocatori(g, { lunga: true }), ready && durata(g, { lunga: true }), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'dati', tag: 'ul' })}
     </div>
     ${azione}
     ${ready ? `<section class="scheda-dettagli" aria-labelledby="come-si-gioca"><h2 id="come-si-gioca">Come si gioca</h2>${passiHTML(id)}
@@ -203,9 +205,10 @@ function menuRegole(id){
 
 // ---------- contro il computer ----------
 export const LIVELLI = [
-  { id: 'facile', name: 'Facile', nota: 'Facile: sbaglia spesso, per imparare.' },
-  { id: 'normale', name: 'Normale', nota: 'Normale: gioca come una persona attenta.' },
-  { id: 'bravo', name: 'Bravo', nota: 'Bravo: si ricorda le carte uscite.' },
+  // la nota non ripete il nome del livello: è già scritto sul chip scelto, sopra
+  { id: 'facile', name: 'Facile', nota: 'Sbaglia spesso, per imparare.' },
+  { id: 'normale', name: 'Normale', nota: 'Gioca come una persona attenta.' },
+  { id: 'bravo', name: 'Bravo', nota: 'Si ricorda le carte uscite.' },
 ];
 // giochi in cui in quattro si gioca a coppie (Rubamazzo e Scala 40 restano ognuno per sé)
 const COPPIE = new Set(['briscola', 'scopa', 'scopone', 'tressette', 'burraco']);
@@ -226,13 +229,16 @@ export function sceltaComputer(id){
 export const ricordaComputer = (s) => ricordo.set(`tavolata.computer.${s.id}`, JSON.stringify({ posti: s.posti, livello: s.livello, opzioni: s.opzioni }));
 const pill = (act, val, on, text) => `<button type="button" class="chip" role="radio" aria-checked="${on}" data-act="${act}" data-val="${val}">${text}</button>`;
 
-/** Riquadro «contro il computer» (08 S9): posti, livello, regole, nome solo se manca («Giochi come Sara · Cambia»),
- *  «Inizia». Sta nella scheda in modo computer e nella rotta #/gioco/<id>/computer. */
+/** Riquadro «contro il computer» (08 S9): posti, livello, regole («Regole classiche» o «2 regole cambiate», con
+ *  l'icona delle regole; quali, il lettore di schermo le legge e «Cambia» le mostra), nome solo se manca (la pedina e
+ *  il nome con «tu», «Cambia»), «Inizia». Sta nella scheda in modo computer e nella rotta #/gioco/<id>/computer. */
 function boxComputer(id, prep){
   const g = gameInfo(id), rules = GAMES[id]?.rules;
   const coppia = (n) => n === 4 && COPPIE.has(id);
   const nome = savedName();
   const liv = LIVELLI.find((l) => l.id === prep.livello);
+  const cambiate = regoleCambiate(rules, prep.opzioni);
+  const regole = cambiate ? `${cambiate} ${cambiate === 1 ? 'regola cambiata' : 'regole cambiate'}` : 'Regole classiche';
   // 09 §2: icone e parole corte; i posti con l'icona delle persone, il livello in tre chip, una riga che dice il livello
   const scelte = g.computer.scelte.length > 1 ? `<div class="pc-riga"><span class="pc-etichetta" id="cp-posti">${ICON.persone}<span>Giocatori</span></span>
     <div class="pillole" role="radiogroup" aria-labelledby="cp-posti">${g.computer.scelte.map((n) => pill('posti', n, n === prep.posti, coppia(n) ? '4 in coppia' : String(n))).join('')}</div></div>` : '';
@@ -241,10 +247,10 @@ function boxComputer(id, prep){
     <div class="pc-riga"><span class="pc-etichetta" id="cp-livello">${ICON.bot}<span>Livello</span></span>
     <div class="pillole" role="radiogroup" aria-labelledby="cp-livello">${LIVELLI.map((l) => pill('livello', l.id, l.id === prep.livello, l.name)).join('')}</div></div>
     <p class="nota">${liv.nota}</p>
-    <div class="regole-riga"><p>Regole: <b>${esc(riassuntoRegole(rules, prep.opzioni))}</b></p>
+    <div class="regole-riga"><p class="regole-quali">${ICON.regole}<span>${regole}</span>${cambiate ? soloVoce(`: ${riassuntoRegole(rules, prep.opzioni)}`) : ''}</p>
       <button type="button" class="btn testo" data-act="regole-computer" aria-expanded="${prep.aperte}">${prep.aperte ? 'Chiudi' : 'Cambia'}</button></div>
     ${prep.aperte ? opzioniHTML(rules, prep.opzioni, { seats: prep.posti }) : ''}
-    ${nome && !prep.nome ? `<p class="chi-sei">Giochi come <b>${esc(nome)}</b> · <button type="button" class="btn testo" data-act="nome-computer">Cambia</button></p>`
+    ${nome && !prep.nome ? `<p class="chi-sei">${soloVoce('Giochi come')}${persona({ nome, colore: 1, io: true })}<button type="button" class="btn testo" data-act="nome-computer" aria-label="Cambia il tuo nome">Cambia</button></p>`
     : `<label class="campo"><span>Come ti chiami?</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(nome || '')}"></label>`}
     <button class="bt rosso" type="submit">${ICON.gioca}<span>Inizia</span></button>
   </form>`;
@@ -281,7 +287,7 @@ function menuCome(){
     <h2>Domande</h2><dl class="parole">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
     <h2>Altro</h2><p class="altri-link"><a class="link" href="#/mazzo" data-nav>${ICON.carte}Il tuo mazzo</a><a class="link" href="#/giochi" data-nav>${ICON.regole}Tutti i giochi e le regole</a></p>
     <div class="barra-scelte"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Inizia a giocare</span></a><button class="btn secondario" type="button" data-act="rivedi-aiuti">Rivedi i suggerimenti</button></div>
-    <p class="nota" data-k="aiuti-ok" hidden>Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.</p>
+    <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.</span></p>
   </main></div>`;
 }
 

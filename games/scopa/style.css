@@ -113,3 +113,6 @@
 .tv-tavolo .sc-centro.sc-k11, .tv-tavolo .sc-centro.sc-k12 { --cw: 12vh; --fila: 6; }
 .tv-tavolo .sc-centro.sc-k13, .tv-tavolo .sc-centro.sc-k14 { --cw: 10.5vh; --fila: 7; }
 .tv-tavolo .sc-centro.sc-k15 { --cw: 9vh; --fila: 8; }
+
+/* sulla TV (radice 30 px a 1920) i «+1» della tabella restano ≥ 28 px */
+.tv .sc-conti .sc-punto { font-size: max(.8em, .9375rem); }

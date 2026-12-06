@@ -56,7 +56,7 @@ const want = (crit) => !only.length || only.includes(crit);
 
 // ---------- giocatori finti ----------
 class Giocatore {
-  constructor(code, i){ this.code = code; this.i = i; this.name = NAMES[i]; this.key = `prova-partita-${code}-${i}-chiave`; this.st = null; this.n = 0; this.fermo = false; }
+  constructor(code, i, nome = NAMES[i]){ this.code = code; this.i = i; this.name = nome; this.key = `prova-partita-${code}-${i}-chiave`; this.st = null; this.n = 0; this.fermo = false; }
   apri(){
     return new Promise((resolve, reject) => {
       this.ws = new WebSocket(`${srv.url.replace(/^http/, 'ws')}/api/tavoli/${this.code}/ws?role=p`, { origin: srv.url });
@@ -129,11 +129,11 @@ function semeFisso(hex){
   return () => { delete c.getRandomValues; };
 }
 
-async function tavolo(game, { n, options = {}, seed = 7, seme = null } = {}){
+async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = null } = {}){
   const r = await fetch(`${srv.url}/api/tavoli`, { method: 'POST' });
   const { code } = await r.json();
   const gs = [];
-  for (let i = 0; i < n; i++){ const g = new Giocatore(code, i); await g.apri(); gs.push(g); }
+  for (let i = 0; i < n; i++){ const g = new Giocatore(code, i, nomi?.[i]); await g.apri(); gs.push(g); }
   const T = new Tavolo(code, gs, seed);
   const all = async (f, ms = 5000) => { const t0 = Date.now(); while (!gs.every((g) => g.st && f(g.st))){ if (Date.now() - t0 > ms) throw new Error(`${game}: il tavolo non risponde`); await sleep(10); } };
   gs[0].send({ t: 'gioco', game, options });
@@ -197,6 +197,12 @@ async function misuraTelefono(p, crit, label){
       .map((el) => el.getBoundingClientRect()).filter((r) => r.left < -.5 || r.right > innerWidth + .5).map((r) => `${Math.round(r.left)}…${Math.round(r.right)}`);
   });
   check(crit, `${label}: carte della mano dentro lo schermo`, !fuori.length, fuori.slice(0, 4).join(', '));
+  // valutazione 3 e 6: nessuna carta copre nomi, pedine e contatori del tavolo; valutazione 2 e 16: le scritte del
+  // tavolo non escono dallo schermo né dalla parte visibile del tavolo
+  const coperti = await p.evaluate(copertiDaCarte, '.tel-tavolo');
+  check(crit, `${label}: nessuna carta copre nomi, pedine e contatori`, !coperti.length, coperti.slice(0, 4).join(' · '));
+  const tagliate = await p.evaluate(scritteTagliate, '.tel-tavolo');
+  check(crit, `${label}: scritte del tavolo intere, dentro lo schermo`, !tagliate.length, tagliate.slice(0, 4).join(' · '));
   if (want('B9')){
     // 05 P0-7 e P0-8: contrasti dei testi, testi del telefono ≥ 13 px, nessun testo sovrapposto. Le sovrapposizioni si
     // misurano sulla parte che si vede: ogni testo è ritagliato dai contenitori che scorrono (tavolo, cassetto, fine)
@@ -215,7 +221,7 @@ async function misuraTelefono(p, crit, label){
 }
 
 /** Testi che si sovrappongono nella parte visibile (nel browser). → ['«a» e «b» 12×8', …] */
-function sovrapposti(){
+function sovrapposti(tutti = false){
   const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
   const clip = (el, r) => {
     let { left, top, right, bottom } = r;
@@ -229,7 +235,8 @@ function sovrapposti(){
   const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.trim();
-    if (!t || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('.carta, svg, .mr-fig')) continue;
+    // .solo-voce: il testo per il lettore di schermo, ritagliato a 1 px (il suo rettangolo di testo resta lungo)
+    if (!t || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('.carta, svg, .mr-fig, .solo-voce')) continue;
     const range = document.createRange(); range.selectNodeContents(n);
     for (const r of range.getClientRects()){ const c = clip(n.parentElement, r); if (c.w > 1 && c.h > 1) boxes.push({ el: n.parentElement, t: t.slice(0, 30), ...c }); }
   }
@@ -243,10 +250,84 @@ function sovrapposti(){
       const x = Math.max(a.left, b.left) + w / 2, y = Math.max(a.top, b.top) + h / 2;
       const top = document.elementFromPoint(x, y);
       const sopraA = top && (a.el.contains(top) || top.contains(a.el)), sopraB = top && (b.el.contains(top) || top.contains(b.el));
-      if (sopraA && sopraB || (!sopraA && !sopraB)) out.push(`«${a.t}» e «${b.t}» ${Math.round(w)}×${Math.round(h)}`);
+      // con tutti (TV): conta anche chi è coperto, ma non le righe che si toccano di pochi px (numero grande sopra la parola)
+      if (tutti ? w > 8 && h > 10 : sopraA && sopraB || (!sopraA && !sopraB)) out.push(`«${a.t}» e «${b.t}» ${Math.round(w)}×${Math.round(h)}`);
     }
   }
   return out;
+}
+
+/** Le scritte che informano (nome, pedina, contatori, etichette) che una carta o una figura copre (valutazione 3 e 6:
+ *  le carte della tavola sul posto di Bruno, il cartellino del Mercante sul nome). Per ogni scritta si guardano 5 punti
+ *  della parte che si vede: se in uno sta sopra una carta che non la contiene, è coperta. root: '.tel-tavolo' o
+ *  '.tv-tavolo'. → ['«Bruno» sotto div.carta.c-B7', …] */
+function copertiDaCarte(root){
+  const box = document.querySelector(root);
+  if (!box) return [];
+  const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
+  const a = box.getBoundingClientRect();
+  const out = new Set();
+  for (const el of box.querySelectorAll('.chi-nome, .pedina, .conta, .targhetta, .stato-etichetta, .mr-fig-nome')){
+    if (el.closest('.carta, .solo-voce') || !vis(el)) continue;
+    const r = el.getBoundingClientRect();
+    const L = Math.max(r.left, a.left, 0), R = Math.min(r.right, a.right, innerWidth), T = Math.max(r.top, a.top, 0), B = Math.min(r.bottom, a.bottom, innerHeight);
+    if (R - L < 2 || B - T < 2) continue;
+    for (const [fx, fy] of [[.5, .5], [.2, .3], [.8, .3], [.2, .7], [.8, .7]]){
+      const top = document.elementFromPoint(L + (R - L) * fx, T + (B - T) * fy);
+      if (!top || el.contains(top) || top.contains(el)) continue;
+      const c = top.closest('.carta, .mr-fig');
+      if (c && !c.contains(el)){ out.add(`«${(el.textContent.trim() || el.className).slice(0, 24)}» sotto ${c.tagName.toLowerCase()}.${[...c.classList].slice(0, 3).join('.')}`); break; }
+    }
+  }
+  return [...out];
+}
+
+/** Le scritte che informano tagliate dal bordo (valutazione 2 e 16: le scritte della Scala 40 a 360 px, il contatore
+ *  del mazzo della Briscola a 360×640): di lato, fuori dallo schermo anche solo in parte; in alto e in basso, a metà sul
+ *  bordo della parte visibile del contenitore (root), che le taglia. Una scritta tutta sotto la piega di un tavolo che
+ *  scorre apposta (Burraco, Scopa) si raggiunge scorrendo e non conta; nemmeno le fasce che scorrono di lato apposta (i
+ *  posti del Sette e mezzo), se la fascia è tutta nello schermo. → ['«30 carte» 46,355–140,385 fuori da 0,40–360,370', …] */
+function scritteTagliate(root, sel = '.chi-nome, .conta, .targhetta, .stato-etichetta, .mr-fig-nome'){
+  const box = document.querySelector(root);
+  if (!box) return [];
+  const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
+  const scorreDiLato = (el) => { for (let e = el.parentElement; e && e !== box; e = e.parentElement){ if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1){ const q = e.getBoundingClientRect(); return q.left >= -.5 && q.right <= innerWidth + .5; } } return false; };
+  const a = box.getBoundingClientRect();
+  const L = Math.max(a.left, 0), R = Math.min(a.right, innerWidth), T = Math.max(a.top, 0), B = Math.min(a.bottom, innerHeight);
+  const out = [];
+  for (const el of box.querySelectorAll(sel)){
+    if (el.closest('.solo-voce') || !vis(el) || scorreDiLato(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    const aMeta = (r.top < T - .5 && r.bottom > T + .5) || (r.top < B - .5 && r.bottom > B + .5);
+    if (r.left < L - .5 || r.right > R + .5 || aMeta) out.push(`«${el.textContent.trim().slice(0, 24)}» ${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)} fuori da ${Math.round(L)},${Math.round(T)}–${Math.round(R)},${Math.round(B)}`);
+  }
+  return out;
+}
+
+/** I nomi che non entrano nel loro riquadro (scrollWidth > clientWidth: tagliati o con i puntini). → ['Mariangela 212 su 180'] */
+function nomiStretti(sel){
+  return [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length && el.scrollWidth > el.clientWidth + 1)
+    .map((el) => `${el.textContent.trim().slice(0, 24)} ${el.scrollWidth} su ${el.clientWidth}`);
+}
+
+/** Sulla TV: tavolo, barra e momento dentro lo schermo; nessuna scritta coperta da una carta; i nomi interi. */
+async function misuraTV(tv, crit, label){
+  const fuori = await tv.evaluate(() => [...document.querySelectorAll('.tv-gioco > header *, .tv-tavolo *, .tv-gioco .momento')].filter((el) => {
+    if (el.closest('.solo-voce, svg') || !el.getClientRects().length) return false;
+    const q = el.getBoundingClientRect();
+    return q.width > 1 && q.height > 1 && (q.left < -.5 || q.top < -.5 || q.right > innerWidth + .5 || q.bottom > innerHeight + .5);
+  }).map((el) => { const q = el.getBoundingClientRect(); return `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')} ${Math.round(q.left)},${Math.round(q.top)}–${Math.round(q.right)},${Math.round(q.bottom)}`; }));
+  const coperti = await tv.evaluate(copertiDaCarte, '.tv-tavolo');
+  const tagliate = await tv.evaluate(scritteTagliate, '.tv-tavolo');
+  const stretti = await tv.evaluate(nomiStretti, '.tv-tavolo .chi-nome, .tv-tavolo .posto-nome');
+  // sulla TV niente scorre e niente sta sopra apposta: ogni testo che ne tocca un altro conta, anche se uno lo copre
+  const sov = await tv.evaluate(sovrapposti, true);
+  check(crit, `${label}: tutto dentro lo schermo`, !fuori.length, fuori.slice(0, 4).join(' · '));
+  check(crit, `${label}: nessun testo sovrapposto`, !sov.length, sov.slice(0, 4).join(' · '));
+  check(crit, `${label}: nessuna carta copre nomi, pedine e contatori`, !coperti.length, coperti.slice(0, 4).join(' · '));
+  check(crit, `${label}: scritte intere, non tagliate dal bordo`, !tagliate.length, tagliate.slice(0, 4).join(' · '));
+  check(crit, `${label}: i nomi entrano interi (scrollWidth ≤ clientWidth)`, !stretti.length, stretti.slice(0, 4).join(' · '));
 }
 
 // ---------- B-1: la fine di ogni gioco ----------
@@ -286,8 +367,9 @@ async function provaFine(game){
       const f = await tv.evaluate(() => { const el = document.querySelector('.tv-fine'); const r = el.getBoundingClientRect(); return { z: Number(getComputedStyle(el).zIndex), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
       check('B-7', `${game} TV: .tv-fine sopra a tutto (z ${f.z}) e nello schermo`, f.z >= 30 && f.in, JSON.stringify(f));
       const m = await tv.evaluate(pageAudit);
-      const pb = problemi(m, { schermo: 'tv', bersagli: false }).filter((x) => /^testo di/.test(x));
-      check('B-7', `${game} TV fine: testi ≥ 24 px`, !pb.length, pb.slice(0, 4).join(' · '));
+      // 14 §1, regola 9: sulla TV i testi che informano sono di almeno 28 px a 1920 («testo TV di …»), non più 24
+      const pb = problemi(m, { schermo: 'tv', bersagli: false }).filter((x) => /^testo (TV )?di/.test(x));
+      check('B-7', `${game} TV fine: testi ≥ 28 px`, !pb.length, pb.slice(0, 4).join(' · '));
       await shot(tv, `${game}-fine-tv`);
       await tv.ctx.close();
     }
@@ -314,8 +396,8 @@ async function provaMeta(game){
     if (want('B-7') || want('B-8')){
       const tv = await apri(T, { tv: true });
       const m = await tv.evaluate(pageAudit);
-      const testi = problemi(m, { schermo: 'tv', bersagli: false, sovrapposizioni: false }).filter((x) => /^testo di/.test(x));
-      check('B-7', `${game} TV: testi ≥ 24 px`, !testi.length, testi.slice(0, 4).join(' · '));
+      const testi = problemi(m, { schermo: 'tv', bersagli: false, sovrapposizioni: false }).filter((x) => /^testo (TV )?di/.test(x));
+      check('B-7', `${game} TV: testi ≥ 28 px`, !testi.length, testi.slice(0, 4).join(' · '));
       const idx = m.cards.filter((c) => c.corner != null && c.ctx === 'tavolo-tv' && c.cornerFont < 26);
       check('B-8', `${game} TV: indici ≥ 26 px`, !idx.length, idx.map((c) => `${c.cornerFont} (carta ${c.w})`).slice(0, 4).join(', '));
       const sz = await tv.evaluate(([nome, punti]) => {
@@ -326,10 +408,61 @@ async function provaMeta(game){
         return { nome: Math.max(0, ...n), punti: p.length ? Math.min(...p) : null };
       }, PUNTI[game] || ['.posto-nome', '.punti']);
       check('B-7', `${game} TV: punteggi grandi almeno quanto i nomi`, sz.punti == null || sz.punti >= sz.nome, JSON.stringify(sz));
+      await misuraTV(tv, 'B-7', `${game} TV`);
       await shot(tv, `${game}-tv`);
       await tv.ctx.close();
     }
   } finally { T.chiudi(); }
+}
+
+// ---------- B-7: la TV con tutti i posti e nomi lunghi (valutazione 31-33, 38, 40, 52) ----------
+// I giochi in quattro o cinque, con i nomi lunghi delle prove dei giochi (Nonna Ada, Mariangela): la presa ferma sul
+// tavolo non copre il nome di chi sta sotto, i nomi del Cucù vanno a capo invece di tagliarsi. Il Mercante nelle sue tre
+// fasi (asta, estrazione, carte in vendita), in tre e in sei, anche sul telefono a 360×640.
+const NOMI_LUNGHI = ['Anna', 'Nonna Ada', 'Zio Pino', 'Mariangela', 'Bartolomeo', 'Francesca', 'Massimiliano', 'Gino'];
+const TV_PIENA = {
+  tressette: { n: 4, quando: (v) => (v.trick || []).length >= 3 },
+  rubamazzo: { n: 4, quando: (v) => (v.table || []).length >= 4 },
+  cucu: { n: 5, quando: () => true },
+};
+async function provaTVPiena(){
+  for (const [game, cfg] of Object.entries(TV_PIENA)){
+    if (onlyGames && !onlyGames.includes(game)) continue;
+    const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5, nomi: NOMI_LUNGHI });
+    try {
+      await T.avanza((t) => t.mosse >= 8 && t.st.table.phase === 'partita' && cfg.quando(t.st.view), { ms: 60000 });
+      const tv = await apri(T, { tv: true });
+      await misuraTV(tv, 'B-7', `${game} in ${cfg.n} TV`);
+      await shot(tv, `${game}-${cfg.n}-tv`);
+      await tv.ctx.close();
+    } finally { T.chiudi(); }
+  }
+}
+async function provaMercanteFasi(){
+  if (onlyGames && !onlyGames.includes('mercante-in-rete')) return;
+  for (const n of [3, 6, 8]){
+    const T = await tavolo('mercante-in-rete', { n, options: { monete: 30 }, seed: 5, nomi: NOMI_LUNGHI });
+    try {
+      // i giocatori finti scelgono a caso; qui li si guida un poco: all'asta offrono, poi mettono carte in vendita
+      const una = (tipo) => (st, legal, rnd) => { const m = legal.filter((x) => x.type === tipo); return m.length ? m[Math.floor(rnd() * m.length)] : null; };
+      for (const [fase, quando, scegli] of [
+        ['asta', (v) => v.phase === 'asta' && v.lot && v.lot.by != null, una('offri')],
+        ['estrazione', (v) => v.phase === 'estrazione' && v.drawn.length >= 2, una('estrai')],
+        ['offerte', (v) => (v.phase === 'estrazione' || v.phase === 'premi') && v.offers.length >= 3, una('vendi')],
+      ]){
+        await T.avanza((t) => t.st.table.phase === 'partita' && quando(t.st.view), { ms: 60000, scegli });
+        if (T.st.table.phase !== 'partita' || !quando(T.st.view)){ check('B-7', `mercante in ${n}: si arriva a «${fase}»`, false, `${T.st.table.phase} ${T.st.view?.phase}`); continue; }
+        const tv = await apri(T, { tv: true });
+        await misuraTV(tv, 'B-7', `mercante in ${n} TV, ${fase}`);
+        await shot(tv, `mercante-in-rete-${n}-tv-${fase}`);
+        await tv.ctx.close();
+        const p = await apri(T, { viewport: TEL[0] });
+        await misuraTelefono(p, 'B-8', `mercante in ${n} ${TEL[0].width}×${TEL[0].height}, ${fase}`);
+        await shot(p, `mercante-in-rete-${n}-telefono-${fase}`);
+        await p.ctx.close();
+      }
+    } finally { T.chiudi(); }
+  }
 }
 
 // ---------- B-2: Burraco con molti giochi e una mano lunga ----------
@@ -614,7 +747,8 @@ async function provaTVScollegata(){
     await tv.ctx.close();
     check('S21', 'la TV si chiude: la striscia compare al capotavola', await aspetta(anna, true));
     const s = await striscia(anna);
-    check('S21', '«La TV si è scollegata · Ricollega» con data-act="cast"', s && /La TV si è scollegata\s*Ricollega/.test(s.testo) && s.cast, JSON.stringify(s));
+    // l'icona della TV, lo stato in due parole («TV scollegata», 14 §1) e l'azione
+    check('S21', '«TV scollegata · Ricollega» con data-act="cast"', s && /TV scollegata\s*Ricollega/.test(s.testo) && s.cast, JSON.stringify(s));
     const pos = await anna.evaluate(() => { const a = document.querySelector('.tel-striscia').getBoundingClientRect(), m = document.querySelector('.momento').getBoundingClientRect(); return { sopra: a.bottom <= m.top + 1, dentro: !!document.querySelector('.tel-mano .tel-striscia') }; });
     check('S21', 'nel cassetto, sopra il momento', pos.sopra && pos.dentro, JSON.stringify(pos));
     await shot(anna, 'tv-scollegata');
@@ -708,10 +842,11 @@ async function provaRisultato(){
     await p.waitForSelector('.tel-fine.corta', { timeout: 5000 }).catch(() => {});
     const tel = await p.evaluate(() => {
       const f = document.querySelector('.tel-fine');
-      return { corta: !!f?.classList.contains('corta'), riga: f?.querySelector('.fine-titolo')?.textContent.trim(), lista: !!f?.querySelector('.fine-punti, table'),
+      return { corta: !!f?.classList.contains('corta'), riga: f?.querySelector('.fine-titolo')?.textContent.trim(), segna: f?.querySelector('.fine-segna')?.textContent.replace(/\s+/g, ' ').trim(), lista: !!f?.querySelector('.fine-punti, table'),
         azioni: [...document.querySelectorAll('.tel-fine-piede .btn')].map((b) => b.textContent.trim()) };
     });
-    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && /^(Hai|Avete) (vinto|perso) \d+ a \d+$|^Patta/.test(tel.riga || ''), JSON.stringify(tel));
+    // il nastro dice com'è andata; sotto, i tuoi punti e i loro con l'icona e la parola («61 a 59 punti»)
+    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && (/^Patta/.test(tel.riga || '') || (/^(Hai|Avete) (vinto|perso)$/.test(tel.riga || '') && /^\d+ a \d+ punti$/.test(tel.segna || ''))), JSON.stringify(tel));
     check('S28', 'telefono in modo TV: niente classifica, le due azioni', !tel.lista && tel.azioni.length === 2, JSON.stringify(tel));
     const vista = await tv.evaluate(() => ({ righe: document.querySelectorAll('.tv-fine .fine-punti li').length, vince: document.querySelectorAll('.tv-fine .fine-punti li.vince').length }));
     check('S28', 'TV: la classifica completa, con la riga di chi vince (M10)', vista.righe === 2 && vista.vince <= 1, JSON.stringify(vista));
@@ -728,7 +863,8 @@ async function provaRisultato(){
 // Si contano le parole (con almeno una lettera) dei testi che si vedono nella pagina del telefono senza aprire fogli:
 // anche quelli da scorrere, non quelli nascosti (display, visibility, opacity 0, dettagli chiusi: si conta il solo titolo).
 // Non contano i nomi dei giocatori e le loro iniziali sulle pedine, il codice del tavolo, i numeri (hanno la loro icona)
-// e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
+// con la loro parola («12 carte», «mano 3»: la parola del numero è parte del dato, 14 §1), il testo per il lettore di
+// schermo (.solo-voce) e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
 const TETTO = { partita: 12, fine: 20 };
 function testiVisibili(){
   const chiuso = (el) => { const d = el.closest('details:not([open])'); return !!d && !el.closest('summary'); };
@@ -738,7 +874,7 @@ function testiVisibili(){
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     const el = n.parentElement;
-    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina') || !vis(el)) continue;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-punti-parola') || !vis(el)) continue;
     out.push(t);
   }
   return out.join(' ');
@@ -876,6 +1012,7 @@ try {
   if (want('B-5')) await provaMomento();
   if (want('B-2')) await provaBurraco();
   if (want('B-7')) await provaScopaTV();
+  if (want('B-7')){ await provaTVPiena(); await provaMercanteFasi(); }
   if (want('B-5') || want('B-6') || want('B-7') || want('B-8') || want('B9')) for (const g of giochi) await provaMeta(g);
   if (want('B-1') || want('B-7') || want('B9')) for (const g of giochi) await provaFine(g);
 } catch (e){

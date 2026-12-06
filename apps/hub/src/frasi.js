@@ -3,6 +3,7 @@
 import { esc } from './cards.js';
 import { icona } from './icone-partita.js';
 import { scena } from './scena.js';
+import { pedinaHTML, soloVoce } from './dati.js';
 
 export { scena };
 
@@ -64,11 +65,51 @@ export const nomeDi = (st, seat) => st?.table?.members?.find((m) => m.seat === s
 /** «ad Anna», «a Bruno»: la d eufonica davanti a vocale (anche accentata). Testo semplice. */
 export const aNome = (nome) => (/^[aeiouàèéìòóù]/i.test(nome) ? 'ad ' : 'a ') + nome;
 
-/** «Tocca a te», «Tocca ad Anna», «Tocca a Bruno». HTML sicuro (il nome è già passato da esc). */
+/** Il colore della pedina di un posto: l'ordine di arrivo al tavolo (1-8), come nel salotto. */
+export const coloreDi = (st, seat) => Math.max(0, (st?.table?.members || []).findIndex((m) => m.seat === seat)) + 1;
+/** Chi siede in un posto, per le scene e le righe dei conti: { nome, colore } (testo semplice). */
+export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st, seat) });
+
+// Informazioni come entità (14-informazioni-come-entita.md): nel momento una persona ha la sua pedina (lo stesso
+// colore del suo posto al tavolo) davanti alla frase. La frase resta scritta: le parole già imparate restano accanto
+// alla forma nuova finché il test con le persone non dice che si può fare a meno (14 §9, L5). La pedina è solo per
+// l'occhio (aria-hidden): la regione aria-live del momento legge la frase.
+/**
+ * Una persona nel momento: pedina + frase. p: { nome, colore } (testo semplice); testo: la frase, HTML già sicuro
+ * (di base il nome); ico: un'icona di icons.js davanti (sempre accanto alla frase); anello: la classe della pedina
+ * ('turno', 'prende'). → HTML
+ */
+export function chiFa(p, { testo, ico = '', anello = '' } = {}){
+  return `<span class="chi-fa">${ico ? icona(ico) : ''}${pedinaHTML({ nome: p.nome, colore: p.colore, classe: anello })}<span class="chi-fa-testo">${testo ?? esc(p.nome)}</span></span>`;
+}
+/** Il testo visibile di un pezzo di HTML (per le prove e per le etichette): senza tag, senza il testo solo per la voce. */
+export const testoVisibile = (html) => String(html).replace(/<span class="solo-voce">[\s\S]*?<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** «Tocca a te» (il nastro); per gli altri la pedina con l'anello del turno e «Tocca ad Anna». HTML sicuro. */
 export function tocca(st, seat){
   if (seat == null) return '';
   if (st?.me?.seat != null && st.me.seat === seat) return 'Tocca a te';
-  return `Tocca ${esc(aNome(nomeDi(st, seat)))}`;
+  const p = chi(st, seat);
+  return chiFa(p, { testo: `Tocca ${esc(aNome(p.nome))}`, anello: 'turno' });
+}
+
+/** «Prende Bruno»: la pedina con l'anello di chi prende e la frase. HTML sicuro. */
+export function prende(st, seat){
+  const p = chi(st, seat);
+  return chiFa(p, { testo: `Prende ${esc(p.nome)}`, anello: 'prende' });
+}
+
+/** «Un attimo…»: si aspetta il tavolo (la clessidra accanto alla parola). */
+export const unAttimo = () => `<span class="chi-fa">${icona('clessidra')}<span class="chi-fa-testo">Un attimo…</span></span>`;
+
+/** Chi è al tavolo senza posto (arrivato a partita finita, o in più): guarda, come la TV. Una sola forma per tutti i
+ *  giochi (prima sei copie della frase): l'occhio e «Guardi la partita». */
+export const GUARDI = `<span class="chi-fa">${icona('occhio')}<span class="chi-fa-testo">Guardi la partita</span></span>`;
+
+/** Il capotavola collegato (o chi ne fa le veci): il membro del tavolo, oppure null. */
+function capo(st){
+  const ms = st?.table?.members || [];
+  return ms.find((m) => m.capo && m.on !== false) || ms.find((m) => !m.bot && m.on !== false && m.seat != null) || ms.find((m) => m.capo) || null;
 }
 
 /**
@@ -76,13 +117,35 @@ export function tocca(st, seat){
  * primo giocatore collegato, non computer, con un posto. HTML sicuro.
  */
 export function capotavola(st){
-  const ms = st?.table?.members || [];
-  const c = ms.find((m) => m.capo && m.on !== false) || ms.find((m) => !m.bot && m.on !== false && m.seat != null) || ms.find((m) => m.capo);
+  const c = capo(st);
   return c ? esc(c.name) : 'il capotavola';
 }
 
-/** Riepilogo della mano: «Dà le carte Anna» per chi non ha «Dai le carte» tra le mosse. */
-export const daLeCarte = (st) => `Dà le carte ${capotavola(st)}`;
+/** Il capotavola come persona: { nome, colore }, oppure null. */
+export function capoChi(st){
+  const c = capo(st);
+  if (!c) return null;
+  return { nome: c.name, colore: Math.max(0, (st.table.members || []).indexOf(c)) + 1 };
+}
+
+/** Riepilogo della mano: chi dà le carte, per chi non ha «Dai le carte» tra le mosse. L'icona del mazziere (la stessa
+ *  del pulsante «Dai le carte»), la pedina e «Dà le carte Anna». HTML sicuro. */
+export function daLeCarte(st){
+  const p = capoChi(st);
+  return p ? chiFa(p, { ico: 'mazziere', testo: `Dà le carte ${esc(p.nome)}` }) : 'Dà le carte il capotavola';
+}
+
+/** A fine mano, chi fa partire la prossima (il capotavola, che ha il pulsante «Prossima mano»): la corona di chi decide,
+ *  la pedina e «Prossima mano: decide Anna», come «Ancora? Decide Anna» alla fine. Non è il mazziere della mano dopo
+ *  (che ha la sua targhetta): per questo niente icona del mazziere. HTML sicuro. */
+export function prossimaMano(st){
+  const p = capoChi(st);
+  return p ? chiFa(p, { ico: 'corona', testo: `Prossima mano: decide ${esc(p.nome)}` }) : 'Prossima mano: decide il capotavola';
+}
+
+/** «Vince Anna», «Vincono Bruno e Dario»: il verbo al plurale quando chi vince sono due o più. nomi: testo semplice
+ *  (un nome, o un elenco). → HTML sicuro */
+export const vinceChi = (nomi) => { const l = [].concat(nomi).filter(Boolean); return `${l.length > 1 ? 'Vincono' : 'Vince'} ${l.map(esc).join(' e ')}`; };
 
 /** Nome di una coppia per chi guarda: «Noi» e «Loro» se sei seduto, altrimenti i nomi dei due giocatori. HTML sicuro. */
 export function coppia(st, team, teamOf){
@@ -103,17 +166,92 @@ export const perche = (st) => esc(st?.view?.vincolo || FERMA);
 // mossa), il posto per le due righe c'è sempre, così la mano sotto non salta quando la riga compare o sparisce
 export const momento = (testo, { turno = false, alto = false } = {}) => `<p class="momento${turno ? ' tocca' : ''}${alto ? ' momento-alto' : ''}" aria-live="polite"><span${turno ? ' class="nastro"' : ''}>${testo}</span></p>`;
 
-/**
- * Un conto con la sua icona (09 §2.3, «pillola dei conti»): «12» con le carte, «1» con la scopa. L'icona dice che cosa
- * conta; per chi non la vede c'è etichetta (aria-label, testo semplice: «12 carte prese»). ico: un nome di
- * icone-partita.js (carte, scopa, punti, gettone, vita, mazzo, giro…). piccola: nei posti degli altri.
- * La chiave data-k="conta-<ico>" tiene la pillola la stessa da un disegno all'altro (morph, motion.js) anche quando
- * un'altra le entra davanti: così salta (L1) proprio il conto che cresce. Due pillole sorelle non hanno la stessa icona.
- */
-export function conta(ico, n, etichetta, { piccola = false, classe = '' } = {}){
-  const c = ['conta', piccola && 'piccola', classe].filter(Boolean).join(' ');
-  return `<span class="${c}" data-k="conta-${String(ico).replace(/[^\w-]+/g, '_')}" role="img" aria-label="${esc(etichetta)}">${icona(ico)}${esc(String(n))}</span>`;
+/** Le parole dei conti, al singolare e al plurale, secondo l'icona (14 §1: icona + numero + parola). */
+const UNITA = { carte: ['carta', 'carte'], prese: ['presa', 'prese'], mazzo: ['carta', 'carte'], punti: ['punto', 'punti'],
+  gettone: ['gettone', 'gettoni'], vita: ['vita', 'vite'], scopa: ['scopa', 'scope'], giro: ['mano', 'mani'] };
+/** Le carte prese (il mazzetto di Briscola, Scopa, Rubamazzo): «carte prese», «1 carta presa». Nella barra stretta del
+ *  telefono basta «prese» sotto il numero (la parola di default dell'icona prese). */
+export function parolaPrese(n){
+  const x = Math.abs(parseFloat(String(n).replace('−', '-')));
+  return x === 1 ? 'carta presa' : 'carte prese';
 }
+/** La parola di un conto per n: «prese», «1 punto»… (n può essere «+3», «−2», «5½»). */
+export function parolaDi(ico, n){
+  const u = UNITA[ico];
+  if (!u) return '';
+  const x = Math.abs(parseFloat(String(n).replace('−', '-').replace('½', '.5')));
+  return x === 1 ? u[0] : u[1];
+}
+
+/** La chiave della pillola, data-k="conta-<icona>" (o della parola, per contaParola): tiene la pillola la stessa da un
+ *  disegno all'altro (morph, motion.js) anche quando un'altra le entra davanti, così salta (L1) proprio il conto che
+ *  cresce. Due pillole sorelle non hanno la stessa icona. */
+const chiaveConta = (x) => `data-k="conta-${String(x).replace(/[^\w-]+/g, '_')}"`;
+
+/**
+ * Un conto con la sua icona (09 §2.3, «pillola dei conti»; 14 §1): l'icona, il numero e la sua parola («12 prese»,
+ * «2 scope», «mano 4»). Icona + solo numero vale soltanto per persone e orologio: qui il numero ha sempre la parola.
+ * Per chi non la vede c'è etichetta (role="img" con aria-label, testo semplice: «12 carte prese»). ico: un nome di
+ * icons.js fra quelli dei valori (CON_VALORE: carte, prese, scopa, punti, gettone, vita, mazzo, giro…). piccola: nei
+ * posti degli altri. parola: la parola del conto se non è quella dell'icona (UNITA); prima: la parola va davanti
+ * («mano 4»). nascosta: dentro un pulsante che ha già il nome (aria-hidden, senza etichetta). tono: 'piu' (verde, si
+ * guadagna) o 'meno' (rosso, si perde), per le variazioni («+1 vita», «−2 gettoni»).
+ */
+export function conta(ico, n, etichetta, { piccola = false, classe = '', parola, prima = false, nascosta = false, tono = '' } = {}){
+  const c = ['conta', piccola && 'piccola', tono && `conta-${tono}`, classe].filter(Boolean).join(' ');
+  const w = parola ?? parolaDi(ico, n);
+  const num = `<b class="conta-n">${esc(String(n))}</b>`, par = w ? `<span class="conta-parola">${esc(w)}</span>` : '';
+  const testo = `<span class="conta-v">${prima ? `${par} ${num}` : `${num} ${par}`}</span>`;
+  const k = chiaveConta(ico);
+  return nascosta ? `<span class="${c}" ${k} aria-hidden="true">${icona(ico)}${testo}</span>` : `<span class="${c}" ${k} role="img" aria-label="${esc(etichetta)}">${icona(ico)}${testo}</span>`;
+}
+
+/** Un conto senza icona, quando nessuna icona del vocabolario dice quella cosa (CON_VALORE resta sotto 12): il sacchetto
+ *  della Tombola («76 nel sacchetto»), i pozzetti del Burraco («2 da prendere»). La stessa pillola: il numero e la parola. */
+export function contaParola(n, parola, etichetta, { piccola = false, classe = '', nascosta = false } = {}){
+  const c = ['conta', 'conta-senza', piccola && 'piccola', classe].filter(Boolean).join(' ');
+  const testo = `<span class="conta-v"><b class="conta-n">${esc(String(n))}</b> <span class="conta-parola">${esc(parola)}</span></span>`;
+  const k = chiaveConta(parola);
+  return nascosta ? `<span class="${c}" ${k} aria-hidden="true">${testo}</span>` : `<span class="${c}" ${k} role="img" aria-label="${esc(etichetta)}">${testo}</span>`;
+}
+
+/** Il tono di una variazione: 'piu' sopra lo zero, 'meno' sotto. n: numero o testo («+3», «−2»). */
+export const tonoDi = (n) => { const x = parseFloat(String(n).replace('−', '-')); return x > 0 ? 'piu' : x < 0 ? 'meno' : ''; };
+
+/**
+ * Il valore di una riga della fine (.fine-punti li) e dei riepiloghi: l'icona, il numero e la parola («75 punti»,
+ * «12 gettoni»). Il numero sta in .fine-n (rigaRisultato di partita.js lo legge). ico: chiave di icons.js; parola: di
+ * base quella dell'icona. La riga ha già il nome intero per il lettore di schermo (aria-label del li).
+ */
+export function valoreFine(n, { ico = 'punti', parola } = {}){
+  const w = parola ?? parolaDi(ico, n);
+  return `<b class="fine-valore">${icona(ico)}<span class="fine-n">${esc(String(n))}</span>${w ? ` <span class="fine-parola">${esc(w)}</span>` : ''}</b>`;
+}
+
+/**
+ * Una targhetta della partita (14 §1, regola 3): un ruolo o uno stato in una parola o due («Mazziere», «Fuori», «Ultimo
+ * giro»), piatta come le etichette di stato (.stato-etichetta di dati.js): non si tocca, non ha il filo d'oro né lo
+ * spessore. L'icona, se c'è, accompagna la parola. tono: ok, attenzione, spento, errore (gli stessi colori degli stati);
+ * voce: la frase intera, se la parola non basta a chi non vede.
+ */
+export function targhetta(parola, { ico = '', tono = 'spento', voce = '', classe = '' } = {}){
+  const t = voce ? `<span aria-hidden="true">${esc(parola)}</span>${soloVoce(voce)}` : `<span>${esc(parola)}</span>`;
+  return `<span class="stato-etichetta tono-${tono} targhetta${classe ? ` ${classe}` : ''}">${ico ? icona(ico) : ''}${t}</span>`;
+}
+
+/** Il segno della coppia (● la gialla, ■ l'azzurra; span.squadra, partita.css): dice la coppia con la forma, non solo
+ *  con il colore. Una sola forma per Briscola, Scopa, Scopone, Tressette e Burraco. */
+export const squadra = (team) => `<span class="squadra${team ? ' b' : ''}" role="img" aria-label="${team ? 'Coppia azzurra' : 'Coppia gialla'}"></span>`;
+
+/**
+ * Chi è in una riga della fine (una sola forma in tutti i giochi, 14 §2): una persona è la sua pedina e il nome; una
+ * coppia sono le due pedine sovrapposte e «Anna e Carla» su una riga (prima Burraco metteva due persone una sotto
+ * l'altra e lo Scopone solo il segno della coppia). seats: i posti. HTML sicuro.
+ */
+export const chiRiga = (st, seats) => `<span class="chi-riga${seats.length > 1 ? ' chi-insieme' : ''}"><span class="chi-pedine">${seats.map((s) => pedina(st, s)).join('')}</span><span class="chi-riga-nomi">${seats.map((s) => esc(nomeDi(st, s))).join(' e ')}</span></span>`;
+
+/** Le persone di una riga (fine, riepiloghi): pedina e nome di ognuno, in fila. seats: i posti; HTML sicuro. */
+export const persone = (st, seats) => seats.map((s) => `<span class="chi-riga">${pedina(st, s)}<span>${esc(nomeDi(st, s))}</span></span>`).join('');
 
 /**
  * La pedina di un giocatore (09 §4): un tondo con l'iniziale, nel colore che ha nel salotto (l'ordine di arrivo al
@@ -122,8 +260,7 @@ export function conta(ico, n, etichetta, { piccola = false, classe = '' } = {}){
 export function pedina(st, seat, { classe = '' } = {}){
   const ms = st?.table?.members || [];
   const i = Math.max(0, ms.findIndex((m) => m.seat === seat));
-  const nome = ms[i]?.name || '?';
-  return `<span class="pedina avatar g${(i % 8) + 1}${classe ? ` ${classe}` : ''}" aria-hidden="true">${esc((nome[0] || '?').toUpperCase())}</span>`;
+  return pedinaHTML({ nome: ms[i]?.name || '?', colore: i + 1, classe });
 }
 
 /**
@@ -154,7 +291,7 @@ export function azioni(btns = []){
  */
 export function fineMano(st, { pulsante = 'Dai le carte' } = {}){
   const puoi = (st?.legal || []).some((a) => a.type === 'avanti');
-  if (puoi) return `${momento('Tocca a te', { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${icona('carte')}${pulsante}</button>`])}`;
+  if (puoi) return `${momento('Tocca a te', { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${icona('mazziere')}${pulsante}</button>`])}`;
   return `${momento(daLeCarte(st))}${azioni()}`;
 }
 
@@ -166,6 +303,17 @@ export function conti(parti, classe){
   const p = parti.filter(Boolean);
   return p.length ? `<span class="${classe} conti-riga">${p.join('')}</span>` : '';
 }
+
+/**
+ * A che punto è la partita, sulla TV (tv.js lo mette nella barra in alto, lo stesso posto per ogni gioco): le stesse
+ * pillole della barra del telefono, con la parola davanti al numero («mano 4 di 10», «smazzata 1», «presa 8 di 20»).
+ * Il traguardo resta scritto («si vince a 21»: una condizione, non un conto; il vocabolario delle icone dei valori è
+ * pieno, CON_VALORE di icons.js). Ogni gioco dà le sue parti con avanza(st) della sua interfaccia.
+ */
+export const manoN = (n, tot = 0) => conta('giro', tot ? `${n} di ${tot}` : n, tot ? `Mano ${n} di ${tot}` : `Mano ${n}`, { parola: 'mano', prima: true });
+export const smazzataN = (n) => conta('giro', n, `Smazzata ${n}`, { parola: 'smazzata', prima: true });
+export const presaN = (n, tot) => conta('prese', `${n} di ${tot}`, `Presa ${n} di ${tot}`, { parola: 'presa', prima: true });
+export const siVinceA = (n, parola = 'si vince a') => `<span class="avanza-traguardo">${esc(parola)} ${esc(String(n))}</span>`;
 
 /**
  * Le classi di una riga della fine (.fine-punti li): vince (M10: la riga si accende) e mio (S28: il tuo risultato in

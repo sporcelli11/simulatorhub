@@ -176,7 +176,7 @@ test('scheda in modo computer (08 S9): il riquadro dentro la scheda; senza compu
   const html = conModo('computer', () => menuScreen({ view: 'gioco', id: 'scopa' }).html);
   assert.match(html, /data-form="computer"/);
   assert.match(html, /data-act="posti"/);
-  assert.match(html, /Regole: <b>classiche<\/b>/);
+  assert.match(html, /<p class="regole-quali"><svg[^>]*data-ico="regole"[\s\S]*?<span>Regole classiche<\/span><\/p>/, 'le regole: l\'icona e le parole');
   assert.equal(azioni(html), 1, 'il solo pulsante pieno è «Inizia»');
   assert.match(html, /class="bt rosso" type="submit">[\s\S]*?<span>Inizia<\/span>/);
   const riquadro = (h) => h.slice(h.indexOf('<aside'), h.indexOf('</aside>'));
@@ -193,11 +193,35 @@ test('nome una volta (08 S9, S16): con il nome ricordato «Giochi come Sara · C
     assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"/, 'senza nome si chiede');
     ls.set('tavolata.nome', 'Sara');
     const html = menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html;
-    assert.match(html, /Giochi come <b>Sara<\/b> · <button[^>]*data-act="nome-computer"[^>]*>Cambia</);
+    // la pedina e il nome con «tu»; «Giochi come» lo sente il lettore di schermo; «Cambia» dice che cosa cambia
+    assert.match(html, /<p class="chi-sei"><span class="solo-voce">Giochi come<\/span><span class="persona io">[\s\S]*?<span class="persona-nome">Sara <span class="persona-tu">tu<\/span><\/span><\/span><button[^>]*data-act="nome-computer" aria-label="Cambia il tuo nome">Cambia</);
     assert.ok(!/name="name"/.test(html), 'con il nome ricordato niente campo');
     prep.nome = true;
     assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"[^>]*value="Sara"/, '«Cambia»: il campo con il nome di prima');
   } finally { delete globalThis.localStorage; }
+});
+
+test('informazioni come entità nel menu (14): regole cambiate, livello, «di solito», In arrivo', () => {
+  const solo = (h) => h.replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ');
+  const prep = { ...sceltaComputer('briscola'), opzioni: { dueTolto: 'D' } };
+  const html = menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html;
+  // quante regole sono cambiate, con la parola; quali, il lettore di schermo le legge (e «Cambia» le mostra)
+  assert.match(html, /<p class="regole-quali"><svg[^>]*data-ico="regole"[\s\S]*?<span>1 regola cambiata<\/span><span class="solo-voce">: In tre: quale due si toglie\? Il due di denari<\/span><\/p>/);
+  // la nota del livello non ripete il nome scritto sul chip
+  assert.match(html, /<p class="nota">Gioca come una persona attenta\.<\/p>/);
+  assert.ok(!/Normale: /.test(html));
+  // la scelta di base: «di solito» come etichetta piccola, senza parentesi; il seme con la sua carta
+  const pill = opzioniHTML(GAMES.briscola.rules, {}, { seats: 3 });
+  assert.match(pill, /<span class="carta[^"]*carta-scelta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Il due di coppe<\/span><small class="di-solito">di solito<\/small><\/button>/);
+  assert.ok(!/\(di solito\)/.test(pill + regoleHTML('briscola')), 'niente parentesi');
+  // In arrivo: l'etichetta di stato nella pagina di un gioco che non c'è ancora, e tra i Classici
+  assert.match(menuScreen({ view: 'gioco', id: 'ramino' }).html, /<aside class="modi-pannello"><p class="modo-nota"><span class="stato-etichetta tono-spento" data-stato="in-arrivo">/);
+  const tutti = menuScreen({ view: 'giochi' }).html;
+  assert.match(tutti, /<p class="nota presto-riga"><span class="stato-etichetta[^"]*" data-stato="in-arrivo">[\s\S]*?<\/span><span>Ramino<\/span><\/p>/);
+  // i gruppi di In arrivo: un titolo e un elenco, ogni gioco con le persone (cifre per l'occhio, parole per la voce)
+  assert.match(tutti, /<h3 class="presto-gruppo" id="presto-0">Carte<\/h3><ul class="presto-giochi" aria-labelledby="presto-0"><li class="presto-gioco"><b>Ramino<\/b><span class="dati-riga"><span class="dato"><svg[^>]*data-ico="persone"[\s\S]*?<span aria-hidden="true">2-6<\/span><span class="solo-voce">da 2 a 6 giocatori<\/span>/);
+  assert.ok(!/<b>Carte:<\/b>/.test(tutti), 'niente «Carte: Ramino · Solitario»');
+  assert.ok(!/ · /.test(solo(tutti.slice(tutti.indexOf('data-scaffale="presto"')))), 'In arrivo senza file di nomi separate da punti');
 });
 
 test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora vivo', () => {
@@ -205,7 +229,7 @@ test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora 
   try {
     ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
     const html = menuScreen({ view: 'inizio' }, { oggi }).html;
-    assert.match(html, /class="chip torna" href="#\/t\/ABCDE"[^>]*aria-label="Torna al tavolo ABCDE, Briscola"[^>]*>[\s\S]*?<span>Briscola<\/span><b>ABCDE<\/b>/);
+    assert.match(html, /class="chip torna" href="#\/t\/ABCDE"[^>]*aria-label="Briscola ABCDE: torna al tavolo"[^>]*>[\s\S]*?<span>Briscola<\/span><b>ABCDE<\/b>/);
     assert.ok(html.indexOf('class="chip torna"') < html.indexOf('Come giocate?'), 'nella barra, prima dei modi');
     ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
     assert.ok(!/class="chip torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');

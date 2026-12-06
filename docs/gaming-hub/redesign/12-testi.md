@@ -122,7 +122,7 @@ riga lunga va a capo e sposta la mano, quindi il momento resta entro cinque paro
 | `games/sette-e-mezzo/rules.js` | «In questa mano non metti gettoni.», «Scegli tra i gettoni proposti.» |
 | `services/table/src/table.js` | «La partita è già iniziata: ti siedi appena finisce.» |
 | `games/scala-40/ui.js` | «Servono almeno 3 carte», «Né scala né tris», «Tallone finito: si rimescola il pozzo.», «fuori» al posto di «eliminato» |
-| `games/burraco/ui.js` | all'unione con il Burraco a gesti (commit 4e5ef4e): «Servono almeno 3 carte», «Né scala né tris», «Guardi la partita» senza punto; la frase breve «Non scartare la carta presa» ora segue il nuovo errore del motore |
+| `games/burraco/ui.js` | all'unione con il Burraco a gesti (commit 4e5ef4e): «Servono almeno 3 carte», «Né scala né tris», «Guardi la partita» senza punto (dal 06/12/2026 è una sola per tutti i giochi, `GUARDI` in `apps/hub/src/frasi.js`, con l'occhio); la frase breve «Non scartare la carta presa» ora segue il nuovo errore del motore |
 | `games/{briscola,scopa,scopone,rubamazzo,tressette}/ui.js`, `games/cucu/ui.js` | «Tocca ancora per giocarla» / «Tocca ancora per tenerla» al posto di «Tocca di nuovo» |
 | `games/scopa/ui.js`, `games/scopone/ui.js`, `games/rubamazzo/ui.js` | «L’ultima carta in tavola va ad Anna, che ha preso per ultimo.»; Rubamazzo: «Scegli che cosa prendere» |
 | `games/tressette/ui.js` | «Accusa prima di giocare» al posto di «Prima accusa»; nota dei terzi con il punto e virgola |

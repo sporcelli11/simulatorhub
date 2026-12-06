@@ -5,6 +5,7 @@
 // telefono prima lascia il posto: main.js, specchio; durante la partita il posto resta e il pulsante lo dice).
 import { ICON } from './icons.js';
 import { memo } from './store.js';
+import { soloVoce } from './dati.js';
 
 let cast = null, castCode = null, castState = '';
 let changed = () => {};
@@ -48,7 +49,14 @@ export function prepareCast(code){
 }
 export function stopCast(){ try { cast?.terminate(); } catch { /* */ } cast = null; castCode = null; changed(); }
 
-/** Aiuto alla trasmissione: Chromecast dove si può, altrimenti duplicazione dello schermo. */
+/** Le etichette dei dispositivi su cui vale una strada (non si toccano). */
+const dispositivi = (lista) => `<p class="dispositivi">${lista.map((d) => `<span class="dispositivo">${d}</span>`).join('')}</p>`;
+/** Che cosa va dove, in due coppie icona + parole (solo per l'occhio: la frase intera va al lettore di schermo). Il
+ *  telefono no: accanto allo specchio del titolo non si distinguerebbe (14 §1, due icone sulla stessa schermata). */
+const schema = (coppie, voce) => `<p class="schema-tv"><span class="schema-vista" aria-hidden="true">${coppie.map(([ico, t]) => `<span class="schema-voce">${ICON[ico]}<span>${t}</span></span>`).join('')}</span>${soloVoce(voce)}</p>`;
+
+/** Aiuto alla trasmissione: Chromecast dove si può, altrimenti duplicazione dello schermo. Per ogni strada: su che
+ *  cosa vale (etichette), il passo da fare in una riga, che cosa va sulla TV e che cosa resta qui (icona + parole). */
 export function castHelp(code, why = ''){
   let d = document.getElementById('aiuto-tv');
   if (!d){ d = document.createElement('dialog'); d.id = 'aiuto-tv'; d.className = 'dialogo foglio'; d.setAttribute('aria-labelledby', 'aiuto-tv-titolo'); document.body.append(d); }
@@ -57,20 +65,16 @@ export function castHelp(code, why = ''){
     <h2 id="aiuto-tv-titolo">Trasmetti il tavolo sulla TV</h2>
     ${why === 'nessuna' ? '<p class="avviso errore">Non trovo TV o Chromecast: devono essere accesi e sulla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
     <div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
-      <p>Con <b>Chrome</b> su Android o sul computer tocca «Collega la TV» e scegli la TV. La TV mostra il tavolo e <b>le tue carte restano su questo telefono</b>.</p>
+      ${dispositivi(['Chrome su Android', 'Chrome sul computer'])}
+      <p>Tocca «Collega la TV» e scegli la TV.</p>
+      ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo e le tue carte restano su questo telefono.')}
       ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.</p>'}</div>
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
-      <p>Su iPhone, iPad e Mac il browser può solo duplicare lo schermo intero. Così <b>questo schermo diventa il tavolo</b> e qui le carte non si vedono: si gioca dagli altri telefoni.</p>
+      ${dispositivi(['iPhone', 'iPad', 'Mac'])}
+      ${schema([['tv', 'questo schermo è il tavolo'], ['carte', 'le carte sugli altri telefoni']], 'Su iPhone, iPad e Mac il browser può solo duplicare lo schermo intero. Così questo schermo diventa il tavolo e qui le carte non si vedono: si gioca dagli altri telefoni.')}
       ${code && here.page !== 'tv' ? (here.inPartita
         ? '<button class="btn secondario" type="button" disabled aria-describedby="specchio-perche">Prima finisci la partita</button><p class="nota" id="specchio-perche">Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.</p>'
         : `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>`) : ''}
-      <p class="nota">Centro di Controllo › Duplica schermo (iPhone) · Impostazioni rapide › Trasmetti (Android).</p></div>`;
+      <ul class="nota percorsi-tv"><li><span class="dispositivo">iPhone</span>Centro di Controllo › Duplica schermo</li><li><span class="dispositivo">Android</span>Impostazioni rapide › Trasmetti</li></ul></div>`;
   if (!d.open) d.showModal();
-}
-
-/** Pulsante della trasmissione nel salotto (grande per il capotavola) o stato «in onda». */
-export function tvButton(code, big, invite){
-  if (onAir(code)) return `<div class="in-onda" role="status"><span class="spia" aria-hidden="true"></span><span>TV collegata: il tavolo è lì, le tue carte qui.</span><button class="link" type="button" data-act="ferma-tv">Ferma</button></div>`;
-  return big ? `<button class="btn grande btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button><p class="nota tv-nota">La TV mostra il tavolo, le tue carte restano su questo telefono.</p>`
-    : `<button class="link link-tv" type="button" data-act="cast">${ICON.tv}Collega la TV</button>`;
 }

@@ -168,6 +168,19 @@ Restano le parole entrate nell'uso comune e più chiare dell'alternativa: «link
 - Parole visibili per schermo del telefono: Inizio ≤ 15 · Che gioco ≤ 40 · Tavolo ≤ 20 · Partita ≤ 12 · Fine ≤ 20.
 - Sulle carte niente pulsanti «Gioca», «Prendi», «Scarta» (10-gesti-sulle-carte.md §1): il gesto è sulla carta.
 
+### Dati, date e stati (14-informazioni-come-entita.md)
+
+- **Un dato è un'etichetta, non una frase**: icona + valore o parola («5 iscritti», «fino a ven 18 dic»). Le
+  disegnano `dati.js` e `formati.js`: non si scrivono a mano. Il valore si vede sempre; icona + solo numero solo per
+  persone «2-4» e minuti «15'».
+- **Date e ore**: «oggi, 21:30», «ieri, 21:30», «ven 18 dic»; ore a 24 ore, mai «h» o «ore 21».
+- **Scadenze con il verso**: «fino a ven 18 dic», «ultimo giorno»; mai «mezzanotte». La chiusura
+  esatta una volta sola: «fino alle 23:59 di venerdì 18 dicembre».
+- **Stati**: un aggettivo di una o due parole, con la maiuscola: «Finita», «In corso», «Iscrizioni chiuse».
+- **Restano frasi** le righe dello storico, le condizioni, i motivi, gli errori e le conferme.
+- **Per il lettore di schermo** le parole intere («da 2 a 4 giocatori», «venerdì 18 dicembre»); il nome di un
+  pulsante comincia con la parola che si vede («Telefoni: cambia modo»).
+
 ## Come si scrivono le regole dei giochi
 
 Le regole non si inventano e non si semplificano cambiando il senso (CLAUDE.md). Le fonti sono in `games/guide.js`.

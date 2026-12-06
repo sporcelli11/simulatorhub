@@ -437,5 +437,6 @@ test('tressette: interfaccia — fotogrammi della presa, riepilogo, fine partita
   const end = uiState(m.state(), 0);
   const html = ui.result(end);
   assert.ok(/Avete (vinto|perso)/.test(html) && html.includes('Coppia gialla'));
-  assert.ok(ui.result({ ...end, me: null }).startsWith('<h2 class="fine-titolo">Vince'));
+  // chi guarda senza giocare: in quattro vince una coppia, il verbo al plurale (vinceChi)
+  assert.match(ui.result({ ...end, me: null }), /^<h2 class="fine-titolo">Vincono [^<]+ e [^<]+<\/h2>/);
 });

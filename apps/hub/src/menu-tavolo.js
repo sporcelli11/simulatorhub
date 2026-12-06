@@ -17,9 +17,10 @@ import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML } from './regole.js';
 import { conferma } from './store.js';
-import { MODI } from './menu.js';
+import { MODI, cartaGioco } from './menu.js';
 import { GAMES } from '../../../games/index.js';
-import { qrSvg, postiTavolo } from './salotto.js';
+import { qrSvg, postiTavolo, mancano } from './salotto.js';
+import { dato, datiHTML, giocatori, durata, codice, stato, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
 
 /** La finestra con quell'id (creata la prima volta, in fondo al body). */
@@ -52,10 +53,12 @@ export function menuTavoloHTML({ code, st, modo }){
   const uno = conferma() === 'uno';
   // nel salotto c'è già il passo «Collega la TV» (S10): qui solo in partita e a fine partita (R1)
   const ricollega = modo === 'tv' && st && !(st.table.tv > 0) && st.table.phase !== 'salotto';
-  return `${chiudiX}<h2 id="menu-tavolo-titolo">${g ? `${esc(g.name)} · ` : ''}Tavolo ${code}</h2>
+  // il titolo dice il gioco e il codice del tavolo, una volta sola: le voci sotto non li ripetono
+  const titolo = g ? `${cartaGioco(g)}<span>${esc(g.name)}</span>` : '<span>Tavolo</span>';
+  return `${chiudiX}<h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>
     <div class="voci">
-      ${g ? voce('regole', 'regole', `Regole di ${esc(g.name)}`) : ''}
-      ${voce('condividi', 'condividi', `Invita (<b>${code}</b>)`, `data-code="${code}"`)}
+      ${g ? voce('regole', 'regole', 'Regole') : ''}
+      ${voce('condividi', 'condividi', 'Invita', `data-code="${code}"`)}
       <fieldset class="voce-conferma"><legend>Conferma la carta</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
@@ -126,21 +129,23 @@ export function scegliModo(id){
   d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">Come giocate a ${esc(g.name)}?</h2>
     <div class="modi-scelta">${MODI.map((m) => (m.id === 'computer' && !g.computer
     ? `<p class="modo-nota">Senza computer: da ${minimo} persone</p>`
-    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}" aria-label="${m.nome}">${ICON[m.icon]}<b>${m.breve}</b></button>`)).join('')}</div>`;
+    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}" aria-label="${m.breve}: ${m.nome[0].toLowerCase()}${m.nome.slice(1)}">${ICON[m.icon]}<b>${m.breve}</b></button>`)).join('')}</div>`;
   apri(d);
 }
 
 // ---------- cambia gioco (08 S27) ----------
-/** Con p persone (i computer non contano): va (✓), va con il computer, o il motivo breve per cui no. */
+/** Con p persone (i computer non contano): va, va con il computer (bot), o il motivo per cui no, con le parole del
+ *  salotto («Manca 1 giocatore», «Siete troppi: si gioca in 4»). */
 function adatto(id, p, computer){
   const rules = GAMES[id].rules, pl = rules.players;
   const ok = pl.allowed || Array.from({ length: pl.max - pl.min + 1 }, (_, i) => pl.min + i);
-  if (computer || seatsAllowed(rules, p)) return { si: true, testo: '✓' };
-  const prossimo = ok.find((k) => k > p);
-  if (prossimo == null) return { si: false, testo: `Al massimo ${Math.max(...ok)}` };
-  if (GAMES[id].bot) return { si: true, testo: 'Con il computer' };
-  return { si: false, testo: `Servono ${prossimo} giocatori` };
+  if (computer || seatsAllowed(rules, p)) return { si: true };
+  if (ok.some((k) => k > p) && GAMES[id].bot) return { si: true, bot: true };
+  return { si: false, motivo: mancano(rules, p) };
 }
+/** Sotto il nome: «con il computer» (l'icona del computer e la parola) o il motivo per cui no (una frase). */
+const notaRiga = (a) => (a.bot ? `<span class="gioco-riga-nota">${ICON.bot}<span>con il computer</span></span>`
+  : a.motivo ? `<span class="gioco-riga-nota">${esc(a.motivo)}</span>` : '');
 /** Il catalogo del modo per cambiare gioco: prima quelli che vanno, poi gli altri spenti con il motivo; in ogni gruppo
  *  i Classici prima del Natale. Contro il computer solo i giochi con il computer. ctx: { st, modo } → html. */
 export function cambiaGiocoHTML({ st, modo }){
@@ -149,7 +154,9 @@ export function cambiaGiocoHTML({ st, modo }){
   const lista = giocabili().filter((x) => x.id !== st.table.game && (!computer || x.computer))
     .sort((a, b) => (a.categoria === 'classici' ? 0 : 1) - (b.categoria === 'classici' ? 0 : 1))
     .map((x) => ({ x, a: adatto(x.id, p, computer) }));
-  const riga = ({ x, a }) => `<button type="button" class="gioco-riga" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}><b>${x.name}</b><span>${a.testo}</span></button>`;
+  // la carta del gioco, il nome e le persone e i minuti come nel catalogo (solo per l'occhio: il nome del pulsante è
+  // il gioco con la sua nota)
+  const riga = ({ x, a }) => `<button type="button" class="gioco-riga${a.bot || a.motivo ? ' con-nota' : ''}" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}>${cartaGioco(x)}<b>${esc(x.name)}</b>${datiHTML([giocatori(x), durata(x)], { classe: 'gioco-riga-dati', nascosta: true })}${notaRiga(a)}</button>`;
   const si = lista.filter((r) => r.a.si), no = lista.filter((r) => !r.a.si);
   return `${chiudiX}<h2 id="foglio-giochi-titolo">Cambia gioco</h2>
     <div class="scelta-gioco">${si.map(riga).join('')}</div>
@@ -164,10 +171,11 @@ export function apriCambiaGioco(ctx){
 }
 
 // ---------- dal tavolo: Invita e Computer (09 §4) ----------
-/** Invita (modo telefoni, «+» e «Invita»): il codice grande, il QR, il link da condividere. */
+/** Invita (modo telefoni, «+» e «Invita»): il codice grande, il QR, il link da condividere. Il codice si vede grande e
+ *  il lettore di schermo lo legge lettera per lettera (testo nascosto, come il codice della lega). */
 export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Invita</h2>
     <div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
-      <p class="invita-codice"><b>${code}</b><span>${esc(location.host)}</span></p></div>
+      <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(location.host)}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}, su ${location.host}`)}</p></div>
     <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Condividi il link</span></button>`;
 export function apriInvita(code){
   const d = finestra('foglio-invita', 'foglio-invita');
@@ -180,11 +188,12 @@ export function computerHTML(st){
   const n = st.table.members.length;
   const pl = rules?.players, max = pl ? (pl.allowed ? Math.max(...pl.allowed) : pl.max) : n;
   const pieno = n >= max;
-  const conta = `${ICON.persone}<span>${n} di ${postiTavolo(rules, n)}</span>`;
+  // i posti: le persone e i computer seduti sui posti del tavolo, sempre con la parola («2 di 4 posti», mai «2 di 4»)
+  const conta = dato({ ico: 'persone', valore: `${n} di ${postiTavolo(rules, n)} posti` });
   return `${chiudiX}<h2 id="foglio-computer-titolo">Computer</h2>
     <p class="computer-conta" role="status">${conta}</p>
     <div class="livelli">${[['facile', 'Facile'], ['normale', 'Normale'], ['bravo', 'Bravo']].map(([v, t]) => `<button type="button" class="bt vetro" data-act="bot" data-val="${v}" ${pieno ? 'disabled' : ''}>${ICON.bot}<span>${t}</span></button>`).join('')}</div>
-    ${pieno ? '<p class="nota">Tavolo pieno</p>' : ''}
+    ${pieno ? `<p class="nota">${stato('pieno', { voce: 'Tavolo pieno' })}</p>` : ''}
     <form method="dialog" class="foglio-piede"><button class="bt"><span>Fatto</span></button></form>`;
 }
 export function apriComputer(ctx){

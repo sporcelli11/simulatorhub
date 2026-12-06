@@ -30,7 +30,10 @@ test('12-testi.md: il registro del secondo giro ha la riga del Burraco con le sc
   const scritte = virgolettati(riga);
   // le scritte cambiate all'unione ci sono tutte; la riga può dirne altre, purché siano in ui.js
   for (const q of ['Servono almeno 3 carte', 'Né scala né tris', 'Guardi la partita', 'Non scartare la carta presa']) assert.ok(scritte.includes(q), `la riga cita «${q}»`);
-  for (const q of scritte) assert.ok(ui.includes(`'${q}'`), `«${q}» in games/burraco/ui.js`);
+  // «Guardi la partita» dal 06/12/2026 è una sola, comune a tutti i giochi (GUARDI in apps/hub/src/frasi.js, con
+  // l'icona dell'occhio: 14 §2); il Burraco la usa
+  const comuni = { 'Guardi la partita': () => leggi('apps/hub/src/frasi.js').includes('>Guardi la partita</span>') && /momento\(GUARDI\b/.test(ui) };
+  for (const q of scritte) assert.ok(ui.includes(`'${q}'`) || comuni[q]?.(), `«${q}» in games/burraco/ui.js`);
   for (const vecchia of ['Servono tre carte', 'Non è un gioco', 'Guardi la partita.']) assert.ok(!ui.includes(`'${vecchia}'`), vecchia);
 });
 

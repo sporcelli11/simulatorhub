@@ -6,19 +6,18 @@
 .sm-testa { flex: none; display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-2); }
 .sm-banco { --cw: calc(var(--sm-w) * .7); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--spazio-1) var(--spazio-2); min-width: 34%;
   border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 3px var(--oro-400); text-align: center; }
-/* «Banco»: un piccolo nastro d'oro */
-.sm-etichetta { padding: 2px .75rem; border-radius: .375rem; background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore);
-  font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; letter-spacing: .04em; }
+/* «Banco»: una targhetta piatta (frasi.js targhetta(), tono attenzione), non un nastro con lo spessore: non si tocca */
+.sm-etichetta { margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
 .sm-posta { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--attenzione-testo); min-height: 1.3em; }
 .sm-stato { font: var(--peso-forte) var(--fs-2)/1.25 var(--font-testi); min-height: 1.3em; }
 /* com'è andata a ogni posto: la parola e i gettoni con l'icona e il segno (+2, -1) */
-.sm-delta { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; }
-.sm-delta .ico { width: 1em; height: 1em; color: var(--oro-400); }
+/* stato ed esito del posto: targhette (una parola, un tono) e i gettoni della mano con il segno (frasi.js) */
+.sm-stato { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.sm-stato .targhetta { margin: 0; }
 .sm-carte { display: flex; justify-content: center; min-height: calc(var(--cw) * var(--carta-rapporto)); padding-left: calc(var(--cw) * .45); }
 .sm-carte .carta { margin-left: calc(var(--cw) * -.45); }
 .sm-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 46%; }
 .sm-info p { margin: 0; }
-.sm-mano { font: 400 var(--fs-4)/1.1 var(--font-titoli); }
 .sm-nota { font-size: var(--fs-2); color: var(--testo-2); margin: 0; }
 
 .sm-giocatori { flex: 1 1 auto; min-height: 0; display: grid; gap: var(--spazio-1); grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: auto; }
@@ -56,6 +55,14 @@
 .tv-tavolo .sm-banco > .sm-stato { grid-area: 5 / 1; }
 .tv-tavolo .sm-banco > .sm-carte { grid-area: 1 / 2 / 7 / 3; }
 .tv-tavolo .sm-posto { --cw: calc(var(--sm-w) * .8); }
+/* TV da 2 a 4 posti per fila (posti larghi): lo stato con i punti e i gettoni stanno su una riga sotto il nome; uno
+   sotto l'altro, con le carte, le pillole si schiacciavano una sull'altra */
+.tv-tavolo .sm-c2 .sm-posto, .tv-tavolo .sm-c3 .sm-posto, .tv-tavolo .sm-c4 .sm-posto { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; justify-items: center; align-items: center; gap: 1vh 1vw; }
+.tv-tavolo .sm-c2 .sm-posto > *, .tv-tavolo .sm-c3 .sm-posto > *, .tv-tavolo .sm-c4 .sm-posto > * { grid-column: 1 / -1; margin: 0; }
+.tv-tavolo .sm-c2 .sm-posto > .sm-stato, .tv-tavolo .sm-c3 .sm-posto > .sm-stato, .tv-tavolo .sm-c4 .sm-posto > .sm-stato { grid-column: 1; justify-self: end; }
+.tv-tavolo .sm-c2 .sm-posto > .sm-gettoni, .tv-tavolo .sm-c3 .sm-posto > .sm-gettoni, .tv-tavolo .sm-c4 .sm-posto > .sm-gettoni { grid-column: 2; justify-self: start; }
+.tv-tavolo .sm-c2 .sm-posto > .sm-stato:empty, .tv-tavolo .sm-c3 .sm-posto > .sm-stato:empty, .tv-tavolo .sm-c4 .sm-posto > .sm-stato:empty { display: none; }
+.tv-tavolo .sm-c2 .sm-posto > .sm-stato:empty + .sm-gettoni, .tv-tavolo .sm-c3 .sm-posto > .sm-stato:empty + .sm-gettoni, .tv-tavolo .sm-c4 .sm-posto > .sm-stato:empty + .sm-gettoni { grid-column: 1 / -1; justify-self: center; }
 /* fino a 6 posti in una fila; con 5 e 6 i posti sono stretti e le carte più piccole */
 .tv-tavolo .sm-c5 .sm-posto { --cw: calc(var(--sm-w) * .7); }
 .tv-tavolo .sm-c6 .sm-posto { --cw: calc(var(--sm-w) * .6); }
@@ -95,6 +102,13 @@
 .tel-tavolo .sm-info { display: none; }
 .tel-tavolo .sm-banco { --cw: 56px; padding: 6px 10px; min-width: 0; }
 .tel-tavolo .sm-posto { --cw: 56px; padding: 6px 4px; }
+/* telefono: pedina e nome su una riga (il posto si abbassa di una pedina). Sugli schermi bassi (360×640), a fine mano,
+   il posto dice esito, gettoni e punti e lascia le carte alla TV e alla tua mano: con le carte usciva dal tavolo */
+.tel-tavolo .sm-posto .sm-chi { flex-direction: row; gap: 6px; }
+.tel-tavolo .sm-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
+@media (max-height: 700px) {
+  .tel-tavolo .sm-posto[class*="sm-es-"] .sm-carte { display: none; }
+}
 /* carte di 56 px sovrapposte del 70% (resta una striscia di 17 px con l'indice): 4 carte in 107 px; colonne da 120 px */
 .tel-tavolo .sm-giocatori { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); grid-auto-rows: auto; gap: 6px; }
 .tel-tavolo .sm-carte { padding-left: calc(var(--cw) * .7); }
@@ -128,9 +142,6 @@
 .sm-mia.sm-coperta .carta { outline: 4px solid var(--oro-400); outline-offset: 2px; }
 .sm-mia span { font: var(--peso-forte) var(--fs-2)/1.15 var(--font-testi); color: var(--attenzione-testo); text-align: center; }
 .sm-totale { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); }
-.sm-segno { display: inline-flex; align-items: center; gap: .375rem; height: 2.5rem; padding: 0 .875rem; border-radius: var(--r-pillola);
-  background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; }
-.sm-segno .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
 .sm-scegli-gettoni { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); }
 .sm-btn-punta { min-width: 72px; min-height: 64px; }
 .sm-btn-chiudi { width: 100%; }

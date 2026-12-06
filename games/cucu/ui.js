@@ -8,8 +8,9 @@
 // mazziere trascina il mazzo sulla sua carta (punto d'arrivo «mia»), o la carta sul mazzo, o tocca il mazzo.
 // Valori di data-act: mazzo (il mazzo), avanti; tengo e scambio restano per la tastiera e le prove. Scelta: la tua carta.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, daLeCarte, azioni, evento, rigaFine, conta, pedina, toccoCarta } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
+import { soloVoce } from '../../apps/hub/src/dati.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -56,12 +57,13 @@ function lastText(st){
   return '';
 }
 
-/** Il momento della TV (tv.js): di chi è il turno; a fine mano chi ridà le carte. */
+/** Il momento della TV (tv.js): di chi è il turno; a fine mano chi fa partire la prossima (la corona di chi decide:
+ *  il mazziere della mano dopo ha la sua targhetta al posto). */
 function moment(st){
   const v = st.view;
   if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>${v.turn === v.dealer ? 'tiene o cambia con il mazzo' : 'tiene o scambia'}</small>`;
   if (!v.summary) return '';
-  return v.summary.final ? 'Fine della partita' : `Fine della mano <small>${daLeCarte(st)}</small>`;
+  return v.summary.final ? 'Fine della partita' : prossimaMano(st);
 }
 
 /** A fine mano, sul tavolo: chi ha la carta più bassa e perde le vite, chi esce, chi vince. */
@@ -75,21 +77,30 @@ function summaryText(st){
   return text;
 }
 
+// Lo stato di un posto (14 §1): una targhetta di una o due parole, sempre dello stesso colore per lo stesso stato; le
+// vite perse o guadagnate sono un conto con il cuore («−1 vita», rosso; «+1 vita», verde). La frase intera, dove la
+// parola non basta, va al lettore di schermo.
+const VITE = { '-2': ['−2', 'perde due vite'], '-1': ['−1', 'perde una vita'], 1: ['+1', 'guadagna una vita'] };
+const viteDelta = (d) => conta('vita', VITE[d][0], VITE[d][1], { piccola: true, tono: d > 0 ? 'piu' : 'meno' });
+const MOSSA = {
+  tiene: ['Tiene'], scambia: ['Scambiato', 'ha scambiato'], bloccato: ['Niente scambio', 'ha chiesto lo scambio: cucù, niente scambio'],
+  mazzo: ['Dal mazzo', 'ha cambiato con il mazzo'], 'mazzo-re': ['Tiene', 're nel mazzo: tiene'],
+};
 function badge(st, seat){
   const v = st.view, p = v.players[seat], s = v.summary;
+  const fuori = (voce) => targhetta('Fuori', { voce });
   if (s){
-    if (s.replay) return p.in ? 'si rigioca' : 'fuori';
+    if (s.replay) return p.in ? targhetta('Si rigioca', { tono: 'attenzione' }) : fuori();
     const d = s.delta[seat];
-    if (s.out.includes(seat)) return s.together ? 'vince insieme' : d === -2 ? 'due vite: fuori' : 'fuori';
-    if (d === -2) return '−2 vite';   // corto: al telefono più posti insieme stanno nelle 12 parole (09 §2.5)
-    if (d === -1) return '−1 vita';
-    if (d === 1) return '+1 vita';
-    return p.out ? 'fuori' : (s.winners || []).includes(seat) ? 'vince!' : 'salvo';
+    if (s.out.includes(seat)) return s.together ? targhetta('Vince insieme', { tono: 'ok' }) : d === -2 ? `${viteDelta(-2)}${fuori('due vite perse: fuori')}` : fuori();
+    if (VITE[d]) return viteDelta(d);
+    return p.out ? fuori() : (s.winners || []).includes(seat) ? targhetta('Vince', { tono: 'ok' }) : targhetta('Salvo', { ico: 'spunta', tono: 'ok' });
   }
-  if (p.out) return 'fuori';
-  if (v.turn === seat) return 'sceglie';
-  if (p.shown) return 'cucù!';
-  return { tiene: 'tiene', scambia: 'ha scambiato', bloccato: 'ha chiesto: cucù', mazzo: 'ha cambiato con il mazzo', 'mazzo-re': 're nel mazzo: tiene' }[p.act] || '';
+  if (p.out) return fuori();
+  if (v.turn === seat) return targhetta('Sceglie', { ico: 'clessidra', tono: 'attenzione' });
+  if (p.shown) return targhetta('Cucù!', { tono: 'attenzione', voce: 'ha il re: cucù' });
+  const m = MOSSA[p.act];
+  return m ? targhetta(m[0], { voce: m[1] || '' }) : '';
 }
 
 export default {
@@ -97,10 +108,15 @@ export default {
 
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
 
-  /** I tuoi conti nella barra (09 §4): le tue vite e a che mano si è. */
+  /** I tuoi conti nella barra (09 §4): le tue vite e a che mano si è (il numero sopra la parola, come gli altri). */
   conti(st){
     const v = st.view;
-    return vite(v.players[st.me.seat].lives, v.maxLives) + conta('giro', v.hand, `Mano ${v.hand}`);
+    return vite(v.players[st.me.seat].lives, v.maxLives) + conta('giro', v.hand, `Mano ${v.hand}`, { parola: 'mano' });
+  },
+
+  /** A che punto è la partita, sulla TV (tv.js): la mano. Il mazziere ha la sua targhetta al posto. */
+  avanza(st){
+    return [manoN(st.view.hand)];
   },
 
   table(st){
@@ -120,17 +136,16 @@ export default {
         <div class="cu-carta">${card}</div>
         <div class="cu-dati">
           <span class="cu-chi chi">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span></span>
-          ${seat === v.dealer && !p.out ? '<span class="cu-etichetta">Mazziere</span>' : ''}
+          ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione' }) : ''}
           ${vite(p.lives, v.maxLives, { piccola: true })}
           <span class="cu-stato">${badge(st, seat)}</span>
         </div>${p.shown && !s ? evento('Cucù!', `cu-${v.hand}-${seat}`) : ''}
       </div>`;
     }).join('');
-    const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span>Dal mazzo</span></div>` : '';
+    const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span class="cu-taglio-nome">Dal mazzo</span></div>` : '';
     return `<div class="cu cu-c${cols} cu-r${rows}">
       <div class="cu-testa">
         <div class="cu-info">
-          <p class="cu-mano">Mano ${v.hand} · mazziere ${esc(nameOf(st, v.dealer))}</p>
           ${v.phase === 'giro' && lastText(st) ? `<p class="cu-ultima">${lastText(st)}</p>` : s ? `<p class="cu-ultima">${summaryText(st)}</p>` : ''}
           <p class="cu-nota">La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. Vite: segnalini senza valore.</p>
         </div>${cut}
@@ -141,7 +156,7 @@ export default {
 
   hand(st, sel){
     const v = st.view, seat = st.me?.seat;
-    if (seat == null) return momento('Guardi la partita');
+    if (seat == null) return momento(GUARDI);
     const p = v.players[seat], s = v.summary;
     // nel tuo turno la carta si tocca e si trascina (data-play); alzata dal primo tocco quando può anche andare altrove
     const mia = cartaMia(st), alzata = mia && sel === mia;
@@ -161,19 +176,20 @@ export default {
         hint = alzata ? 'Tocca ancora per tenerla' : 'Tocca a te';
         const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
-        if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${nextName} ha il re</p>`;
+        if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${chiFa(chiDi(st, v.next), { testo: `${nextName} ha il re` })}</p>`;
       } else hint = tocca(st, v.turn);
     } else if (s){
       const d = s.delta[seat];
       if (s.replay) hint = 'Si rigioca la mano';
       else if (s.together && s.winners.includes(seat)) hint = 'Vincete insieme!';
       else if (s.out.includes(seat)) hint = 'Sei fuori';
-      else if (d < 0) hint = d === -2 ? 'Perdi due vite' : 'Perdi una vita';
-      else if (d > 0) hint = 'Guadagni una vita';
+      // il verbo che si conosce già e le vite a pillola, rosse o verdi (14 §1: la parola resta accanto alla forma nuova)
+      else if (d < 0) hint = `Perdi${conta('vita', -d, d === -2 ? 'Perdi due vite' : 'Perdi una vita', { tono: 'meno', classe: 'conta-momento' })}`;
+      else if (d > 0) hint = `Guadagni${conta('vita', 1, 'Guadagni una vita', { tono: 'piu', classe: 'conta-momento' })}`;
       else if (!p.in) hint = 'Sei fuori';
-      else hint = s.final && s.winners.includes(seat) ? 'Hai vinto!' : 'Sei salvo';
+      else hint = s.final && s.winners.includes(seat) ? 'Hai vinto!' : `<span class="chi-fa">${icona('spunta')}<span class="chi-fa-testo">Sei salvo</span></span>`;
       if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : 'Prossima mano'}</button>`); }
-      else if (!s.final) hint += ` <small>${daLeCarte(st)}</small>`;
+      else if (!s.final) hint += ` <small>${prossimaMano(st)}</small>`;
     }
     return `${momento(hint, { turno: go })}<div class="mano-scorre">${mine}${spiega}</div>${azioni(btns)}`;
   },
@@ -210,10 +226,14 @@ export default {
     const r = st.status.result, me = st.me?.seat, v = st.view;
     const title = r.draw ? `Vincono insieme: ${names(st, r.winners)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`;
     const s = v.summary;
-    const last = s ? `<p class="cu-fine-nota">Ultima mano: ${(v.order || []).filter((p) => s.cards[p]).map((p) => `${esc(nameOf(st, p))} ${RANK[rankOf(s.cards[p])].replace(/^l’|^il /, '')}`).join(' · ')}</p>` : '';
-    // le vite con il cuore (09 §2.3); per chi legge con la voce, la riga dice «2 vite»
+    // l'ultima mano: ognuno con la faccia della sua carta (l'immagine vera al posto della parola «cavallo»)
+    const ultimi = s ? (v.order || []).filter((p) => s.cards[p]) : [];
+    // «Ultima mano» si legge (valutazione 11): l'icona del giro da sola non diceva che cosa sono quelle carte
+    const last = ultimi.length ? `<p class="cu-fine-nota cu-ultima-mano"><span class="cu-ultima-titolo" aria-hidden="true">Ultima mano</span><span aria-hidden="true">${ultimi.map((p) => `<span class="cu-chi-carta">${esc(nameOf(st, p))}${cardHTML(s.cards[p], { tag: 'span', extra: 'mini-faccia' })}</span>`).join('')}</span>${soloVoce(`Ultima mano: ${ultimi.map((p) => `${nameOf(st, p)} ${RANK[rankOf(s.cards[p])].replace(/^l’|^il /, '')}`).join(', ')}`)}</p>` : '';
+    // le vite con il cuore e la parola (14 §1); fuori, la targhetta; per chi legge con la voce, la riga dice «2 vite»
     const fine = (p) => (r.lives[p] > 0 ? livesText(r.lives[p]) : r.winners.includes(p) ? 'ultima vita' : 'fuori');
-    return `<h2 class="fine-titolo">${title}</h2><p class="cu-fine-nota">Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}</p>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${esc(nameOf(st, p))}: ${fine(p)}"><span>${esc(nameOf(st, p))}</span><b>${r.lives[p] > 0 ? `${icona('vita')}${r.lives[p]}` : fine(p)}</b></li>`).join('')}</ol>${last}`;
+    const valore = (p) => (r.lives[p] > 0 ? valoreFine(r.lives[p], { ico: 'vita' }) : r.winners.includes(p) ? `<b class="fine-valore">${icona('vita')}<span class="fine-parola">ultima vita</span></b>` : targhetta('Fuori'));
+    return `<h2 class="fine-titolo">${title}</h2><p class="cu-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`)}</p>
+      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${esc(nameOf(st, p))}: ${fine(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valore(p)}</li>`).join('')}</ol>${last}`;
   },
 };

@@ -6,7 +6,9 @@ html[data-schermo="tv"] { font-size: max(16px, 1.5625vw); }
    restano a 0 e le scene ferme (gli alias --dur-1…4 seguono da soli: tokens.css) */
 html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 400ms; --dur-lungo: 600ms; --dur-etichetta: 1500ms; --dur-scena: 2250ms; }
 @media (prefers-reduced-motion: reduce) { html[data-schermo="tv"] { --dur-rapido: 0ms; --dur-base: 0ms; --dur-ampio: 0ms; --dur-lungo: 0ms; --dur-etichetta: 1250ms; --dur-scena: 1750ms; } }
-.tv { height: 100vh; overflow: hidden; font-size: 1rem; }
+/* position: relative: i testi per il lettore di schermo (.solo-voce, assoluti) restano dentro la TV; senza, su un
+   telefono in verticale quelli delle colonne che escono allargano la pagina e «Gira lo schermo» esce dal centro */
+.tv { position: relative; height: 100vh; overflow: hidden; font-size: 1rem; }
 /* la barra della rete sulla TV (main.js, linkBar): in alto al centro, dentro i margini che molte TV tagliano; sopra il
    tavolo, fuori dalla griglia del salotto, così niente si sposta quando compare */
 .tv > .avviso-rete { position: fixed; top: 4vh; left: 50%; transform: translateX(-50%); z-index: calc(var(--z-avviso) + 1); margin: 0;
@@ -16,27 +18,43 @@ html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 4
 .tv-salotto h1 { font-size: 3.6em; } .tv-passi { font-size: 1.15em; max-width: 22ch; }
 .tv-codice { font: 800 6.2em/1 var(--titoli); letter-spacing: .08em; margin: .1em 0 0; color: var(--denari); }
 .tv-qr { background: var(--carta); border-radius: var(--r-3); padding: 1.2vw; } .tv-qr svg { display: block; width: 100%; height: auto; }
-/* TV in attesa: nella fascia del gioco persone e minuti come nelle schede del catalogo (icona + cifre); «2 di 4» quando
-   si può cominciare (chi dà il via lo dice il passo 3) */
-.tv-salotto .tv-gioco-dati { display: flex; align-items: center; gap: .4em; font: 400 1.2em/1.1 var(--font-titoli); font-synthesis: none; }
-.tv-salotto .tv-gioco-dati .ico { width: 1.1em; height: 1.1em; flex: none; }
-.tv-salotto .tv-gioco-dati span + .ico { margin-left: .6em; }
-.tv-salotto .tv-pronti { display: flex; align-items: center; gap: .4em; font: 400 1.4em/1.1 var(--font-titoli); font-synthesis: none; }
-.tv-salotto .tv-pronti .ico { width: 1.1em; height: 1.1em; flex: none; }
-.tv-seduti h2 { font-size: 1.6em; } .tv-seduti .membri li { font-size: 1.1em; min-height: 2.6em; } .tv-seduti .pallino { width: 1.9em; height: 1.9em; font-size: 1em; }
+/* TV in attesa: nella fascia del gioco persone e minuti come nelle schede del catalogo (la fila di dati.js, icona +
+   cifre, nel colore della fascia) */
+/* la stessa scrittura dei dati della scheda del catalogo (Atkinson forte): in Lilita One il trattino di «2-4» sembrava
+   una lineetta lunga («2–4»), anche se il carattere è lo stesso (giocatoriCifre di dati.js) */
+.tv-salotto .tv-gioco-dati { flex-wrap: nowrap; gap: .4em 1em; font: var(--peso-forte) 1.1em/1.1 var(--font-testi); color: var(--crema-50); }
+.tv-salotto .tv-gioco-dati .dato { gap: .4em; }
+.tv-salotto .tv-gioco-dati .dato .ico { width: 1.1em; height: 1.1em; color: currentColor; }
+.tv-seduti h2 { font-size: 1.6em; }
+/* chi è seduto: persona() di dati.js in una riga incassata (pedina, nome, segni con la parola) */
+.tv-seduti .tv-membri { gap: 1.2vh; }
+.tv-seduto { display: flex; align-items: center; min-height: 2.6em; padding: .3em .6em; border-radius: var(--r-2); background: var(--superficie-bassa); }
+.tv-seduto .persona { font-size: 1.1em; gap: .3em .5em; }
+.tv-seduto .pedina.avatar { width: 1.75em; height: 1.75em; font-size: 1em; }
 /* la partita sulla TV, pelle «Sul tavolo» (09): il panno della pagina, barra in Lilita One, misure in rem */
 .tv-gioco { display: flex; flex-direction: column; }
-p.tv-gioco { display: block; margin-top: 1em; }
+/* senza gioco: chi lo sceglie (la pedina del capotavola, o la corona se non c'è ancora nessuno) */
+.tv-salotto p.tv-gioco { display: flex; align-items: center; gap: .5em; margin-top: 1em; }
+.tv-salotto p.tv-gioco .pedina.avatar { width: 1.6em; height: 1.6em; font-size: 1em; flex: none; }
+.tv-salotto p.tv-gioco > .ico { width: 1.4em; height: 1.4em; flex: none; color: var(--oro-400); }
 .tv-barra { display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem 2.5rem 0; font: 400 1.25rem/1.1 var(--font-titoli); font-synthesis: none; }
 .tv-barra .marchio { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.25rem; }
 .tv-barra .marchio .logo { width: 1.75rem; height: 1.75rem; }
 .tv-nome-gioco { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 1.75rem; }
-.tv-codicino { font: var(--peso-forte) .9rem/1.1 var(--font-testi); color: var(--testo-2); }
+/* a che punto è la partita (avanza() dei giochi, frasi.js): le pillole del telefono in fila, accanto al nome; il
+   traguardo scritto, almeno 28 px */
+.tv-avanza { flex: none; display: inline-flex; align-items: center; gap: .75rem; font-size: 1rem; }
+.tv-avanza .conta { height: 2.5rem; }
+.tv-avanza .avanza-traguardo { font: var(--peso-forte) 1rem/1.2 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
+/* il codice del tavolo nella barra: il dato del codice (dati.js), lettere spaziate, almeno 28 px a 1920 */
+.tv-barra .tv-codicino { font: 400 1.125rem/1.1 var(--font-numeri); font-synthesis: none; letter-spacing: .12em; color: var(--testo-2); }
 .tv-tavolo { flex: 1; min-height: 0; padding: 1vh 3vw 3vh; --cw: 17vh; }
 .tv-tavolo .carta.mini { --cw: 3.4vh; margin-right: -1.8vh; } .tv-tavolo .bt-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
 /* il momento della TV: una frase in basso al centro, fuori dal tavolo (non copre carte né posti) */
 .tv .tv-momento { flex: none; justify-content: center; min-height: 0; margin: 0 3vw 2.4vh; font: 400 1.35em/1.2 var(--font-titoli); font-synthesis: none; color: var(--testo); }
-.tv .tv-momento > span { padding: .35em 1.1em; border-radius: var(--r-pillola); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); }
+.tv .tv-momento > span { display: inline-flex; align-items: center; gap: .45em; padding: .35em 1.1em; border-radius: var(--r-pillola); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); }
+/* «Tocca ad Anna»: la pedina di chi ha il turno, nel colore del suo posto, davanti al nome */
+.tv .tv-momento .tv-momento-pedina.pedina.avatar { width: 1.45em; height: 1.45em; margin-left: -.6em; font-size: .8em; flex: none; }
 .tv .tv-momento > span:empty { display: none; }
 .tv .tv-momento small { display: inline; margin-left: .5em; font-size: .72em; font-weight: var(--peso-forte); color: var(--testo-2); }
 /* fine sulla TV: un pannello di panno sopra il tavolo velato, il nastro col risultato, le righe incassate (partita.css) */
@@ -51,23 +69,41 @@ p.tv-gioco { display: block; margin-top: 1em; }
 .tv-fine .fine-col { display: flex; flex-direction: column; gap: 1.5rem; flex: 1 1 0; min-width: 0; }
 .tv-fine .fine-col > * { margin: 0; }
 .tv-fine .fine-col-dettagli { flex-grow: 1.3; }
-/* il nastro su una riga: il riquadro si allarga fino a 80vw (94vw con i dettagli) invece di mandarlo a capo */
-.tv-fine .fine-titolo { font-size: 2.75rem; white-space: nowrap; }
+/* il nastro su una riga: il riquadro è largo quanto il suo contenuto più largo (fino a 80vw, 94vw con i dettagli),
+   così il nastro non esce dalle code (valutazione 51: «Tombola di Anna» tagliato); oltre quella misura va a capo invece
+   di uscire */
+.tv-fine .fine { width: -webkit-max-content; width: max-content; }
+.tv-fine .fine-titolo { font-size: 2.75rem; white-space: normal; flex: none; }
 .tv-fine .fine-punti { font-size: 1.3em; } .tv-fine .fine-punti li { min-height: 3.25rem; }
 .tv-fine .dettagli > summary { display: none; }
 .tv-fine-nota { display: flex; align-items: center; justify-content: center; gap: .5rem; font: var(--peso-forte) 1rem/1.2 var(--font-testi); color: var(--testo); }
 .tv-fine-nota .ico { width: 1.25em; height: 1.25em; color: var(--oro-400); }
+.tv-fine-nota .pedina.avatar { width: 1.6em; height: 1.6em; font-size: 1em; flex: none; }
+/* i punti di lega sulla TV (esitoLegaTV di tv.js): la coppa e il nome della lega, poi ogni persona con la pedina e i
+   punti con la parola; il motivo di uno «0» o di «Non conta» accanto, scritto */
+.tv-fine .esito-lega.tv-esito-lega { display: grid; gap: .5rem; margin: 0; padding: .75rem 1.25rem; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
+.tv-esito-testa { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 0; }
+.tv-esito-nome { display: inline-flex; align-items: center; gap: .4em; color: var(--avorio); }
+.tv-esito-nome .ico { width: 1.2em; height: 1.2em; flex: none; color: var(--oro-400); }
+.tv-esito-lega.non-conta .tv-esito-nome { color: var(--testo-2); }
+.tv-esito-lega.non-conta .tv-esito-nome .ico { color: var(--testo-2); }
+.tv-esito-righe { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.tv-esito-righe li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
+.tv-esito-righe .persona { font-size: var(--fs-3); }
+.tv-esito-righe .pedina.avatar { width: 1.6em; height: 1.6em; font-size: 1em; }
+.tv-esito-righe .dato { font: 400 var(--fs-3)/1.2 var(--font-numeri); font-synthesis: none; color: var(--attenzione-testo); }
+.tv-esito-perche { color: var(--testo-2); font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
 .tv-tavolo .dettagli > summary { display: none; }
 .tv .tb { grid-template-columns: 1fr 2.1fr 1.2fr; grid-template-rows: 1fr; align-items: center; gap: 3vw; }
 .tv .tb-ultimo { flex-direction: column; text-align: center; } .tv .tb-numero { font-size: 11em; } .tv .tb-etichetta { font-size: 1.6em; } .tv .tb-restano { margin: 0; font-size: 1em; }
 .tv .tb-tabellone { gap: .7vh; } .tv .tb-n { font-size: 1.25em; }
 .tv .tb-lato h3 { font-size: 1.2em; }
-/* B7 · minimi della TV a 1920 (radice 30 px): nessun testo sotto .8rem (24 px); i punteggi grandi almeno quanto i nomi;
-   mai opacity sul testo. Quando un gioco passa ai componenti comuni (B13) la sua riga qui sparisce. */
-.tv .sc-punto, .tv .sn-punto, .tv .s4-conti small, .tv .bu-conti td small { font-size: max(.8em, .8rem); opacity: 1; }
-.tv-tavolo .s4-etichetta { font-size: .8rem; opacity: 1; }
+/* B7 · minimi della TV a 1920 (radice 30 px): nessun testo che informa sotto .9375rem (28 px, 14 §1 regola 9; prima la
+   soglia era .8rem, 24 px); i punteggi grandi almeno quanto i nomi; mai opacity sul testo. */
+.tv .sc-punto, .tv .sn-punto, .tv .s4-conti small, .tv .bu-conti td small { font-size: max(.8em, .9375rem); opacity: 1; }
+.tv-tavolo .s4-etichetta { font-size: .9375rem; opacity: 1; }
 .tv-tavolo .mr-piccola .mr-fig-nome { display: none; }
-.tv-tavolo .mr-mini small { font-size: .8rem; }
+.tv-tavolo .mr-mini small { font-size: .9375rem; }
 /* sulla TV le pillole dei conti hanno sempre la misura piena (le piccole servono al telefono): si leggono da 3 m */
 .tv-tavolo .conta.piccola { height: 2.5rem; padding: 0 .75rem; gap: .375rem; font-size: var(--fs-conta); }
 .tv-tavolo .conta.piccola .ico { width: 1.25rem; height: 1.25rem; }
@@ -76,10 +112,16 @@ p.tv-gioco { display: block; margin-top: 1em; }
 
 /* trasmissione: lo schermo che si manda sulla TV (telefono, tablet o computer) */
 .tv-trasmetti { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2vw; border-top: 2px solid rgba(253,253,251,.25); padding-top: 2vh; }
-.tv-trasmetti p { margin: 0; flex: 1 1 30ch; } .tv-trasmetti .btn { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); min-height: 44px; font-size: .9em; }
+.tv-trasmetti p { margin: 0; } .tv-trasmetti .btn { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); min-height: 44px; font-size: var(--fs-2); }
 .passi-tv div { display: block; } .passi-tv dt { font-weight: 800; }
+/* schermo stretto in verticale: «Gira lo schermo» copre la pagina (giraHTML di tv-salotto.js, un elemento vero e non
+   un ::before, così il lettore di schermo lo legge); la TV disegnata è come deve diventare lo schermo */
+.tv-gira { display: none; }
 @media (orientation: portrait) and (max-width: 700px) {
-  body[data-pagina="tv"]::before { content: "Gira lo schermo in orizzontale: così il tavolo riempie la TV."; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; text-align: center; padding: 28px; background: var(--panno); color: var(--carta); font: 800 1.5rem var(--titoli); }
+  .tv-gira { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+    padding: 28px; text-align: center; background: var(--panno); color: var(--carta); }
+  .tv-gira .ico { width: 6rem; height: 6rem; color: var(--oro-400); }
+  .tv-gira p { margin: 0; font: 800 1.5rem/1.25 var(--titoli); }
 }
 .passi-tv dd { text-align: left; margin: 0; }
 @media (max-height: 560px) {

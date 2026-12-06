@@ -9,9 +9,9 @@
 .bu-lato { min-height: 0; display: flex; flex-direction: column; gap: var(--spazio-1); padding: var(--spazio-1) var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); }
 .bu-testa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .bu-chi .conta { margin-left: 2px; }
-/* pozzetto e burraco: una pillola piena quando sono fatti, tratteggiata quando mancano (sul telefono solo i fatti) */
-.bu-stato { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); padding: 4px 10px; border-radius: var(--r-pillola); border: 2px dashed var(--linea-forte); color: var(--testo-2); }
-.bu-stato.bu-fatto { border: 2px solid var(--oro-400); color: var(--attenzione-testo); }
+/* pozzetto e burraco: targhette piatte (.stato-etichetta) con la loro icona e una parola, «Da prendere» / «Preso»,
+   «Da fare» / «Fatto»; il tono dice se è fatto (sul telefono solo il pozzetto preso) */
+.bu-stato { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); margin: 0; }
 .bu-punti { margin-left: auto; }
 .bu-giochi { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: calc(var(--cw) * .22) calc(var(--cw) * .34); }
 .bu-vuoto { color: var(--testo-2); font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); align-self: center; }
@@ -26,8 +26,8 @@
 .bu-gioco.bu-recente { box-shadow: inset 0 0 0 3px var(--anello); }
 .bu-gioco.bu-burraco.bu-recente { box-shadow: inset 0 0 0 3px var(--oro-400), 0 0 0 3px var(--anello); }
 .bu-tipo { padding-left: 4px; font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); white-space: nowrap; }
-/* il tipo di burraco e il pozzetto preso: scritti sulla TV, un'icona sul telefono (09 §2.5, poche parole) */
-.bu-tipo .ico, .bu-stato .ico { display: none; }
+/* il tipo di burraco: scritto sulla TV, un'icona sul telefono (09 §2.5, poche parole) */
+.bu-tipo .ico { display: none; }
 
 /* centro: tallone, pozzetti, monte degli scarti, turno */
 .bu-centro { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 3vw; }
@@ -89,10 +89,9 @@
 .tel-tavolo .bu-centro { --cw: max(56px, min(9vw, 5.6vh)); gap: 8px 14px; }
 .tel-tavolo .bu-centro .bu-riepilogo { padding: 6px 8px; }
 .tel-tavolo .bu-ultima { display: none; }
-.tel-tavolo .bu-scarti-n, .tel-tavolo .bu-giochi .bu-vuoto { display: none; }   /* sul telefono il monte degli scarti si vede: il numero è nell'aria-label */
+.tel-tavolo .bu-giochi .bu-vuoto { display: none; }
 /* telefono: di pozzetto e burraco solo ciò che è fatto; i punti della tua parte sono nella barra */
 .tel-tavolo .bu-stato { display: none; }
-.tel-tavolo .bu-stato.bu-fatto { display: inline-block; }
 .tel-tavolo .bu-nostri .bu-punti { display: none; }
 
 /* telefono (correzioni dopo la prova nel browser): i riquadri delle coppie crescono con il contenuto, così il centro
@@ -147,19 +146,20 @@
   display: inline-flex; align-items: center; justify-content: center; border: 2px dashed var(--linea-forte); border-radius: calc(var(--cw) * .12);
   background: none; color: var(--testo-2); cursor: pointer; }
 .bu-nuovo .ico { width: 1.5rem; height: 1.5rem; }
-/* il monte degli scarti vuoto: sul telefono un posto tratteggiato della misura di una carta (ci si scarta sopra) */
-.bu-posto { display: none; }
-.tel-tavolo .bu-fila-scarti .bu-vuoto { display: none; }
-.tel-tavolo .bu-posto { display: block; width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); border: 2px dashed var(--linea-forte); border-radius: calc(var(--cw) * .12); }
+/* il monte degli scarti vuoto (e i pozzetti finiti): un posto tratteggiato della misura di una carta (ci si scarta
+   sopra); niente «vuoto» scritto */
+.bu-posto { display: block; width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); border: 2px dashed var(--linea-forte); border-radius: calc(var(--cw) * .12); }
 /* la mano accesa (il tallone o gli scarti portati sopra): l'anello dentro, il cassetto taglierebbe quello fuori */
 .bu-mano.acceso { outline-offset: -3px; }
 .bu-mano.acceso.sotto { outline-offset: -6px; }
-/* telefono: l'icona del tipo di burraco e del pozzetto preso al posto delle parole; il burraco fatto non si scrive */
-.tel-tavolo .bu-tipo-testo, .tel-tavolo .bu-stato-testo { display: none; }
+/* telefono: l'icona del tipo di burraco al posto del nome (il gioco ha già l'anello d'oro; il nome è nel gruppo); il
+   pozzetto preso con la sua icona e la parola (14 §1: mai un'icona senza parola); il burraco fatto non si scrive */
+.tel-tavolo .bu-tipo-testo { display: none; }
+.tel-tavolo .bu-stato.bu-fatto { display: inline-flex; }
 .tel-tavolo .bu-tipo .ico { display: block; width: 1.25rem; height: 1.25rem; }
-.tel-tavolo .bu-stato .ico { display: block; width: 1.25rem; height: 1.25rem; }
-.tel-tavolo .bu-stato.bu-fatto { padding: 4px 8px; }
 .tel-tavolo .bu-stato.bu-stato-burraco { display: none; }
 /* telefono: il monte degli scarti sta in una fila con tallone e pozzetti; con tante carte si stringono (--n, ui.js),
    ognuna resta visibile per qualche px e quella in cima intera */
 .tel-tavolo .bu-scarti .bu-fila-scarti .carta + .carta { margin-left: max(calc(var(--cw) * -.92), min(calc(var(--cw) * -.66), calc((140px - var(--cw)) / max(1, var(--n) - 1) - var(--cw)))); }
+/* sulla TV (radice 30 px a 1920) le note della tabella dei punti restano ≥ 28 px */
+.tv .bu-conti td small, .tv .bu-conti th small { font-size: max(.8em, .9375rem); }

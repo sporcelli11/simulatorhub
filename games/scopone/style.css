@@ -8,9 +8,9 @@
 .sn-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); text-align: center; padding: 4px; min-width: 0; }
 .sn-posto.p-alto { grid-area: 1 / 2; } .sn-posto.p-basso { grid-area: 3 / 2; } .sn-posto.p-sinistra { grid-area: 2 / 1; } .sn-posto.p-destra { grid-area: 2 / 3; }
 /* il segno della coppia: pallino oro (gialla) o azzurro (blu), con il filo avorio */
-.sn-pallino { display: inline-block; flex: none; width: .75em; height: .75em; border-radius: 50%; border: 2px solid var(--avorio); vertical-align: -.05em; margin-right: 6px; }
-.sn-nome .sn-pallino { margin-right: 0; }
-.sn-pallino.sq-0 { background: var(--coppia-a); } .sn-pallino.sq-1 { background: var(--coppia-b); }
+/* la coppia: il segno comune .squadra (partita.css), ● la gialla e ■ l'azzurra: due forme, non solo due colori */
+.sn .squadra, .sn-riepilogo .squadra, .gioco-scopone .fine-punti .squadra { vertical-align: -.05em; margin-right: 6px; box-shadow: 0 0 0 2px var(--avorio); }
+.sn-nome .squadra { margin-right: 0; }
 .sn-dorsi { display: flex; padding-right: 12px; min-height: 36px; }
 
 .sn-coppia { align-self: start; display: flex; align-items: center; gap: var(--spazio-1); min-width: 0; min-height: var(--bersaglio); padding: 4px 4px 4px var(--spazio-2);
@@ -18,7 +18,7 @@
 .sn-coppia.c-0 { grid-area: 1 / 1; justify-self: start; }
 .sn-coppia.c-1 { grid-area: 1 / 3; justify-self: end; }
 .sn-coppia.mia { box-shadow: inset 0 0 0 2px var(--anello); }
-.sn-coppia .sn-pallino { margin: 0 4px 0 0; }
+.sn-coppia .squadra { margin: 0 4px 0 0; }
 .sn-info { grid-area: 3 / 1; align-self: end; display: flex; flex-direction: column; gap: 2px; font-size: max(var(--fs-1), .8em); color: var(--testo-2); min-width: 0; }
 
 .sn-centro { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); min-height: 0; min-width: 0; }
@@ -80,7 +80,7 @@
 .tel-tavolo .sn-posto.p-sinistra .chi, .tel-tavolo .sn-posto.p-destra .chi { position: relative; flex-direction: column; gap: 4px; }
 .tel-tavolo .sn-posto.p-sinistra .sn-nome, .tel-tavolo .sn-posto.p-destra .sn-nome { white-space: normal; text-align: center; line-height: 1.1; overflow-wrap: break-word; }
 /* ai lati il segno della coppia sta sull'angolo della pedina: accanto al nome lo spezzava a metà */
-.tel-tavolo .sn-posto.p-sinistra .sn-pallino, .tel-tavolo .sn-posto.p-destra .sn-pallino { position: absolute; top: 0; left: 0; }
+.tel-tavolo .sn-posto.p-sinistra .squadra, .tel-tavolo .sn-posto.p-destra .squadra { position: absolute; top: 0; left: 0; }
 .tel-tavolo .sn-posto.p-sinistra .carta.mini, .tel-tavolo .sn-posto.p-destra .carta.mini { --cw: 15px; margin-right: -10px; }
 .tel-tavolo .sn-posto.p-sinistra .sn-dorsi, .tel-tavolo .sn-posto.p-destra .sn-dorsi { padding-right: 10px; }
 /* la tavola: la misura più grande che sta in larghezza (--fila carte) e in altezza (--righe file, più la presa in
@@ -122,3 +122,6 @@
 .tv-tavolo .sn-centro.sn-k11, .tv-tavolo .sn-centro.sn-k12 { --cw: 12vh; --fila: 6; }
 .tv-tavolo .sn-centro.sn-k13, .tv-tavolo .sn-centro.sn-k14 { --cw: 10.5vh; --fila: 7; }
 .tv-tavolo .sn-centro.sn-k15 { --cw: 9vh; --fila: 8; }
+
+/* sulla TV (radice 30 px a 1920) i testi informativi restano ≥ 28 px: la smazzata e i «+1» della tabella */
+.tv .sn-info, .tv .sn-conti .sn-punto { font-size: max(.8em, .9375rem); }

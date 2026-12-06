@@ -10,10 +10,13 @@
 import { gameInfo } from '../../../games/catalog.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
+import { meseLungo, scadenza as scadenzaDi } from './formati.js';
+import { dato, datiHTML, codice, soloVoce, iscritti, scadenzaLega, quandoDato, punti, stato, persona, eventoHTML, CATEGORIA_STORICO_LEGA } from './dati.js';
 import { ricordo } from './store.js';
 import { guestKey, savedName, saveName } from './net.js';
 import { qrSvg } from './salotto.js';
 import { tondoBarra, cartaGioco } from './menu.js';
+import { esitoLegaTV, righeEsitoLega } from './tv.js';
 import { chiediConferma } from './menu-tavolo.js';
 import { FORMATI } from '../../../packages/leghe/src/punti.js';
 import { DURATE, GIOCHI_ABILITA, GIOCHI_SERATA, isCodiceLega, LEGA_LIMITI } from '../../../packages/leghe/src/privata.js';
@@ -36,7 +39,8 @@ const INDICE = 'tavolata.leghe';
 export const mieLeghe = () => ricordo.json(INDICE, []).filter((x) => x && isCodiceLega(x.code));
 function ricorda(l){
   const io = l.classifica?.find((r) => r.io);
-  const voce = { code: l.code, nome: l.nome, pos: io?.pos ?? null, n: l.membri, stato: l.stato, giochi: l.giochi };
+  // fine e durata: per scrivere nell'elenco fino a quando si gioca («fino a ven 18 dic»), come in testa alla lega
+  const voce = { code: l.code, nome: l.nome, pos: io?.pos ?? null, n: l.membri, stato: l.stato, giochi: l.giochi, fine: l.fine, durata: l.durata };
   ricordo.set(INDICE, JSON.stringify([voce, ...mieLeghe().filter((x) => x.code !== l.code)].slice(0, 20)));
 }
 const dimentica = (code) => ricordo.set(INDICE, JSON.stringify(mieLeghe().filter((x) => x.code !== code)));
@@ -72,29 +76,35 @@ export const legaCambiata = (code) => cache.delete(code);
 const testa = (titolo, back, destra = '') => `<header class="barra">${tondoBarra(back, 'indietro', 'Indietro')}<h1 class="barra-titolo">${titolo}</h1>${destra || '<span class="barra-vuoto"></span>'}</header>`;
 const nomeGioco = (id) => gameInfo(id)?.name || id;
 const chipGiochi = (giochi) => `<ul class="lega-giochi">${giochi.map((id) => `<li>${cartaGioco(gameInfo(id))}<span>${esc(nomeGioco(id))}</span></li>`).join('')}</ul>`;
-const ROMA = { timeZone: 'Europe/Rome' };
-const giorno = (ts) => new Date(ts).toLocaleDateString('it-IT', { ...ROMA, weekday: 'long', day: 'numeric', month: 'long' });
-const quando = (ts, now = Date.now()) => {
-  const d = new Date(ts), oggi = new Date(now).toLocaleDateString('it-IT', ROMA), ieri = new Date(now - 864e5).toLocaleDateString('it-IT', ROMA);
-  const ora = d.toLocaleTimeString('it-IT', { ...ROMA, hour: '2-digit', minute: '2-digit' });
-  const g = d.toLocaleDateString('it-IT', ROMA);
-  return g === oggi ? `oggi, ${ora}` : g === ieri ? `ieri, ${ora}` : `${d.toLocaleDateString('it-IT', { ...ROMA, day: 'numeric', month: 'short' })}, ${ora}`;
-};
+// Informazioni come entità (docs/gaming-hub/redesign/14-informazioni-come-entita.md): i dati della lega li disegnano
+// dati.js e formati.js (iscritti, scadenza, codice, punti, stati, persone, righe dello storico); qui restano frasi solo
+// regole, condizioni, motivi, errori e conferme.
 const quanti = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
-const persone = (n) => quanti(n, 'persona', 'persone');
 /** «Anna», «Anna e Bruno», «Anna, Bruno e Carla» (i nomi già protetti). */
 const nomiInFila = (vs) => { const n = vs.map((v) => esc(v.nome)); return n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}` : n.join(''); };
-/** «Finisce sabato 19 dicembre», «Edizione di dicembre: finisce il 31», «Finita». */
-function scadenza(l){
-  if (l.stato !== 'in-corso') return 'Finita';
-  if (l.durata === 'serata') return `Si chiude ${giorno(l.fine)} alle ${new Date(l.fine).toLocaleTimeString('it-IT', { ...ROMA, hour: '2-digit', minute: '2-digit' })}`;
-  if (l.durata === 'sempre'){
-    const mese = new Date(l.inizio ?? Date.now()).toLocaleDateString('it-IT', { ...ROMA, month: 'long' });
-    return `Classifica di ${mese}: si chiude ${giorno(l.fine - 1)}`;
-  }
-  return `Finisce ${giorno(l.fine - 1)} a mezzanotte`;
+/** Il colore della pedina di una persona nella lega: l'ordine di arrivo (m1, m2…), come al tavolo. */
+const coloreDi = (id) => Number(String(id || '').replace(/\D/g, '')) || 1;
+/**
+ * I dati in testa alla lega, sempre gli stessi e nello stesso ordine: (il codice, per chi non c'è ancora), gli iscritti,
+ * fino a quando si gioca («fino a ven 18 dic», «ultimo giorno»; formati.js, da fine - 1) oppure l'etichetta «Finita».
+ */
+function testaDati(l, { conCodice = false } = {}){
+  const s = scadenzaLega(l);
+  return `<p class="dati-riga lega-sotto">${conCodice ? dato(codice(l.code, { di: 'della lega' })) : ''}${dato(iscritti(l.membri))}${s ? dato(s) : stato('finita', { voce: 'Lega finita' })}</p>`;
 }
-const puntiTesto = (p) => (p > 0 ? `+${p}` : '0');
+/** La chiusura esatta, scritta una volta sola nella pagina della lega: decide se conta una partita finita a tarda sera.
+ *  «Contano le partite finite fino alle 23:59 di venerdì 18 dicembre.» (mai «mezzanotte»). '' se la lega è finita. */
+function chiusuraHTML(l){
+  const s = scadenzaDi(l);
+  return s ? `<p class="nota lega-chiusura">${s.mese ? `Classifica di ${s.mese}: contano` : 'Contano'} le partite finite ${s.esatta}.</p>` : '';
+}
+/** «Iscrizioni chiuse» (l'etichetta di stato) e la conseguenza, che resta una frase. */
+const chiuseHTML = (cls = '') => `<p class="lega-chiusa${cls ? ` ${cls}` : ''}">${stato('iscrizioni-chiuse')}<span>Con il codice non entra nessuno.</span></p>`;
+/** I punti di lega di una persona in una partita, una forma sola (valutazione 9): «+3 punti», «0 punti»; oltre il limite
+ *  del giorno lo «0» dice perché, accanto: «0 punti · oltre il limite del giorno». */
+const puntiLega = (r) => `<b>${r.punti > 0 ? '+' : ''}${r.punti}</b> ${r.punti === 1 ? 'punto' : 'punti'}${r.oltre ? '<small> · oltre il limite del giorno</small>' : ''}`;
+/** Il nome di chi ha giocato, con «tu» scritto per chi guarda (mai solo il colore o la sottolineatura). */
+const nomeTu = (r) => `${esc(r.nome)}${r.io ? ' <span class="persona-tu">tu</span>' : ''}`;
 
 /** Sei caselle per il codice della lega (lettere senza I e O, cifre da 2 a 9). */
 const moduloCodice = (etichetta) => `<form class="codice codice-lega" data-form="lega-codice" novalidate>
@@ -106,10 +116,15 @@ const moduloCodice = (etichetta) => `<form class="codice codice-lega" data-form=
 // ---------- #/leghe ----------
 function legheHTML(){
   const mie = mieLeghe();
-  const voce = (x) => `<li><a class="lega-voce" href="#/lega/${x.code}" data-nav>
+  // ogni voce: il nome, poi gli stessi dati nello stesso ordine (posizione, iscritti, fino a quando o «Finita»), il codice
+  const voce = (x) => {
+    const fine = x.stato === 'finita' ? stato('finita', { voce: 'Lega finita' }) : (x.stato === 'in-corso' && scadenzaLega(x)) ? dato(scadenzaLega(x)) : '';
+    const pos = x.pos ? dato({ valore: `${x.pos}° in classifica`, voce: `posizione ${x.pos} in classifica` }) : '';
+    return `<li><a class="lega-voce" href="#/lega/${x.code}" data-nav>
     <span class="lega-voce-coppa" aria-hidden="true">${ICON.coppa}</span>
-    <span class="lega-voce-testo"><b>${esc(x.nome)}</b><small>${x.stato === 'finita' ? 'Finita' : x.pos ? `Sei ${x.pos}° su ${x.n}` : persone(x.n || 1)}</small></span>
-    <span class="lega-voce-codice">${x.code}</span></a></li>`;
+    <span class="lega-voce-testo"><b>${esc(x.nome)}</b><span class="dati-riga">${pos}${dato(iscritti(x.n || 1))}${fine}</span></span>
+    ${dato({ ...codice(x.code, { di: 'della lega' }), classe: 'dato-codice lega-voce-codice' })}</a></li>`;
+  };
   return `<div class="pagina leghe">${testa('Leghe', '#/')}
   <main class="contenuto stretto">
     <p class="intro">Una classifica solo vostra, con le partite giocate al tavolo della lega.</p>
@@ -117,11 +132,11 @@ function legheHTML(){
     <a class="bt" href="#/leghe/nuova" data-nav>${ICON.piu}<span>Crea una lega</span></a>
     ${moduloCodice('Hai il codice di una lega?')}
     <section class="lega-pubblica" aria-labelledby="lega-pubblica-t">
-      <h2 id="lega-pubblica-t">${ICON.coppa}<span>Lega Tavolata</span></h2>
-      <p>Gironi di 20 giocatori, promozioni ogni lunedì, stagioni di tre mesi. Arriva con l’account, che resterà facoltativo.</p>
-      <span class="etichetta-presto">In arrivo</span>
+      <h2 id="lega-pubblica-t">${ICON.coppa}<span>Lega Tavolata</span></h2>${stato('in-arrivo')}
+      ${datiHTML([{ ico: 'persone', valore: 'gironi di 20', voce: 'gironi di 20 giocatori' }, { ico: 'calendario', valore: 'promozioni il lunedì', voce: 'promozioni ogni lunedì' }, { valore: 'stagioni di 3 mesi' }], { tag: 'p' })}
+      <p>Arriva con l’account, che resterà facoltativo.</p>
     </section>
-    <details class="leghe-come"><summary>Come funziona</summary>
+    <details class="leghe-come dettagli"><summary>Come funziona</summary>
       <ol class="passi-lega">
         <li><b>Crea la lega</b> e scegli giochi e durata.</li>
         <li><b>Manda il codice</b> agli amici: entrano con un nome, senza account.</li>
@@ -139,7 +154,9 @@ function legheHTML(){
 
 // ---------- #/leghe/nuova ----------
 function nuovaHTML(){
-  const scelta = (name, value, testo, { checked = false, type = 'radio', extra = '' } = {}) => `<label class="scelta-lega"><input type="${type}" name="${name}" value="${value}" ${checked ? 'checked' : ''} ${extra}><span>${testo}</span></label>`;
+  const scelta = (name, value, testo, { checked = false, type = 'radio', extra = '', cls = '' } = {}) => `<label class="scelta-lega"><input type="${type}" name="${name}" value="${value}" ${checked ? 'checked' : ''} ${extra}><span${cls ? ` class="${cls}"` : ''}>${testo}</span></label>`;
+  // il gioco si riconosce dalla sua carta (la stessa delle leghe e del tavolo), con il nome scritto accanto
+  const gioco = (id) => `${cartaGioco(gameInfo(id))}<span>${esc(nomeGioco(id))}</span>`;
   return `<div class="pagina lega-nuova">${testa('Crea una lega', '#/leghe')}
   <main class="contenuto stretto">
     <form class="modulo-lega" data-form="lega-nuova" novalidate>
@@ -149,8 +166,8 @@ function nuovaHTML(){
         <div class="scelte-lega">${Object.entries(DURATE).map(([k, d]) => scelta('durata', k, d.nome, { checked: k === 's2' })).join('')}</div>
         <p class="nota" data-k="nota-durata">«Sempre aperta» ha una classifica al mese.</p></fieldset>
       <fieldset class="gruppo-lega"><legend>Giochi che contano</legend>
-        <div class="scelte-lega">${GIOCHI_ABILITA.map((id) => scelta('giochi', id, esc(nomeGioco(id)), { type: 'checkbox', checked: id === 'briscola' })).join('')}</div>
-        <div class="scelte-lega giochi-serata">${GIOCHI_SERATA.map((id) => scelta('giochi', id, esc(nomeGioco(id)), { type: 'checkbox', extra: 'disabled' })).join('')}</div>
+        <div class="scelte-lega">${GIOCHI_ABILITA.map((id) => scelta('giochi', id, gioco(id), { type: 'checkbox', checked: id === 'briscola', cls: 'con-carta' })).join('')}</div>
+        <div class="scelte-lega giochi-serata">${GIOCHI_SERATA.map((id) => scelta('giochi', id, gioco(id), { type: 'checkbox', extra: 'disabled', cls: 'con-carta' })).join('')}</div>
         <p class="nota">I giochi di Natale contano solo in una lega di una serata.</p></fieldset>
       <fieldset class="gruppo-lega"><legend>Punti</legend>
         <div class="scelte-lega colonna">${Object.entries(FORMATI).map(([k, f]) => scelta('formato', k, `<b>${f.nome}</b><small>${f.spiega}</small>`, { checked: k === 'vittorie' })).join('')}</div></fieldset>
@@ -162,7 +179,7 @@ function nuovaHTML(){
 
 // ---------- #/lega/<CODICE> ----------
 function caricaHTML(code, testo = 'Apro la lega…'){
-  return `<div class="pagina lega">${testa('Lega', '#/leghe', `<span class="chip chip-codice">${code}</span>`)}<main class="contenuto stretto"><p class="lega-attesa" role="status">${testo}</p></main></div>`;
+  return `<div class="pagina lega">${testa('Lega', '#/leghe', dato(codice(code, { di: 'della lega' })))}<main class="contenuto stretto"><p class="lega-attesa" role="status">${testo}</p></main></div>`;
 }
 function erroreHTML(code, e){
   const via = e.status === 404;
@@ -173,13 +190,15 @@ function erroreHTML(code, e){
 }
 /** Chi non è ancora nella lega: che lega è (senza i nomi di chi c'è) e «Entra». */
 function anteprimaHTML(l){
-  const chiusa = l.tolto ? 'Non fai più parte di questa lega: chiedi a chi la organizza di farti rientrare.'
-    : l.stato !== 'in-corso' ? 'Questa lega è finita.' : !l.aperta ? 'Le iscrizioni sono chiuse.' : '';
+  // finita: lo dice l'etichetta in testa e il modulo non c'è; chiusa: l'etichetta e la conseguenza; tolto: la frase
+  const chiusa = l.tolto ? '<p class="lega-avviso">Non fai più parte di questa lega: chiedi a chi la organizza di farti rientrare.</p>'
+    : !l.aperta && l.stato === 'in-corso' ? chiuseHTML() : '';
+  const entra = !chiusa && l.stato === 'in-corso';
   return `<div class="pagina lega">${testa(esc(l.nome), '#/leghe')}
   <main class="contenuto stretto">
-    <section class="lega-testa"><p class="lega-sotto">Codice ${l.code} · ${persone(l.membri)} · ${esc(scadenza(l))}</p>${chipGiochi(l.giochi)}
-      <p class="nota">${esc(FORMATI[l.formato]?.spiega || '')}</p></section>
-    ${chiusa ? `<p class="lega-avviso">${chiusa}</p>` : `<form class="modulo-lega" data-form="lega-entra" data-code="${l.code}" novalidate>
+    <section class="lega-testa">${testaDati(l, { conCodice: true })}${chipGiochi(l.giochi)}
+      <p class="nota">${esc(FORMATI[l.formato]?.spiega || '')}</p>${chiusuraHTML(l)}</section>
+    ${chiusa}${!entra ? '' : `<form class="modulo-lega" data-form="lega-entra" data-code="${l.code}" novalidate>
       <label class="campo"><span>Il tuo nome nella lega</span><input name="nome" maxlength="${LEGA_LIMITI.nomeMax}" value="${esc(savedName() || '')}" placeholder="Il tuo nome" autocomplete="nickname" required></label>
       <button class="bt" type="submit">${ICON.entra}<span>Entra nella lega</span></button>
       <p class="nota">Il nome si vede in classifica e al tavolo, con i punti a fine partita.</p>
@@ -188,11 +207,12 @@ function anteprimaHTML(l){
 }
 function classificaHTML(l){
   if (!l.classifica.length) return '';
+  // la persona (pedina, nome, «tu»), vinte e partite con la loro parola (senza partite: «nessuna partita»), i punti
   const riga = (r) => `<li class="${r.io ? 'io' : ''}${r.pos === 1 && r.partite ? ' primo' : ''}" data-k="c${r.id}">
-    <span class="cl-pos">${r.pos === 1 && r.partite ? `<span class="cl-corona" aria-hidden="true">${ICON.corona}</span>` : ''}${r.pos}</span>
-    <span class="cl-nome">${esc(r.nome)}${r.io ? ' <small>(tu)</small>' : ''}</span>
-    <span class="cl-dati">${r.partite ? `${r.vinte} ${r.vinte === 1 ? 'vinta' : 'vinte'} su ${r.partite}` : 'nessuna partita'}</span>
-    <b class="cl-punti">${r.punti}</b></li>`;
+    <span class="cl-pos">${r.pos}</span>
+    ${persona({ nome: r.nome, colore: coloreDi(r.id), io: r.io }, { classe: 'cl-nome' })}
+    ${datiHTML(r.partite ? [{ valore: quanti(r.vinte, 'vinta', 'vinte') }, { valore: quanti(r.partite, 'partita', 'partite') }] : [{ valore: 'nessuna partita' }], { classe: 'cl-dati con-punti' })}
+    <span class="cl-punti"><b>${r.punti}</b><small>${r.punti === 1 ? 'punto' : 'punti'}</small></span></li>`;
   return `<section class="lega-sezione" aria-labelledby="cl-t"><h2 id="cl-t">Classifica</h2>
     <ol class="classifica-lega">${l.classifica.map(riga).join('')}</ol>
     <p class="nota">${esc(FORMATI[l.formato]?.spiega || '')} A pari punti: più vittorie, poi meno partite giocate.</p></section>`;
@@ -200,67 +220,74 @@ function classificaHTML(l){
 function partiteHTML(l){
   if (!l.partite.length) return `<p class="nota lega-vuota">${l.stato === 'in-corso' ? 'Ancora nessuna partita. Tocca «Gioca per la lega» e invita gli altri al tavolo.' : 'Nessuna partita giocata.'}</p>`;
   const admin = l.io.admin && l.stato === 'in-corso';
+  // il gioco (carta e nome), quando (senza icona: l'orologio è la durata), «Annullata»; chi ha giocato con i punti; chi
+  // non è nella lega resta una frase, con la persona tratteggiata (ospite)
   const voce = (p) => `<li class="${p.annullata ? 'annullata' : ''}" data-k="p${p.id}">
-    <span class="lp-testa">${cartaGioco(gameInfo(p.gioco))}<b>${esc(nomeGioco(p.gioco))}</b><small>${quando(p.at)}${p.annullata ? ' · annullata' : ''}</small></span>
-    <span class="lp-righe">${p.righe.map((r) => `<span class="${r.io ? 'io' : ''}">${esc(r.nome)} <b>${puntiTesto(r.punti)}</b>${r.oltre ? '<small> (oltre il limite del giorno)</small>' : ''}</span>`).join('')}${p.altri ? `<small>e ${p.altri === 1 ? 'un altro giocatore' : `altri ${p.altri}`} fuori lega</small>` : ''}</span>
+    <span class="lp-testa">${cartaGioco(gameInfo(p.gioco))}<b>${esc(nomeGioco(p.gioco))}</b>${dato(quandoDato(p.at))}${p.annullata ? stato('annullata', { voce: 'Partita annullata' }) : ''}</span>
+    <span class="lp-righe">${p.righe.map((r) => `<span class="${r.io ? 'io' : ''}">${nomeTu(r)} ${puntiLega(r)}</span>`).join('')}${p.altri ? `<small class="lp-altri">${ICON.ospite}<span>e ${p.altri === 1 ? 'un altro giocatore' : `altri ${p.altri}`} fuori lega</span></small>` : ''}</span>
     ${admin && p.corrente ? `<button class="btn testo" type="button" data-act="lega-annulla" data-id="${esc(p.id)}">${p.annullata ? 'Rimetti' : 'Annulla'}</button>` : ''}</li>`;
   return `<section class="lega-sezione" aria-labelledby="lp-t"><h2 id="lp-t">Ultime partite</h2><ul class="partite-lega">${l.partite.slice(0, 12).map(voce).join('')}</ul></section>`;
 }
 function alboHTML(l){
   if (!l.albo.length) return '';
-  const voce = (a) => `<li><span class="albo-quando">${a.mese ? new Date(a.dal).toLocaleDateString('it-IT', { ...ROMA, month: 'long', year: 'numeric' }) : `Edizione ${a.edizione}`}</span>
-    <b>${nomiInFila(a.vincitori)}</b><small>${quanti(a.vincitori[0]?.punti ?? 0, 'punto', 'punti')} · ${quanti(a.partite, 'partita', 'partite')}</small></li>`;
+  // il mese (lega sempre aperta) o l'edizione; chi ha vinto; punti e partite contate, ognuno con la sua parola
+  const voce = (a) => `<li>${a.mese ? dato({ ico: 'calendario', valore: meseLungo(a.dal), classe: 'albo-quando' }) : `<span class="albo-quando">Edizione ${a.edizione}</span>`}
+    <b>${nomiInFila(a.vincitori)}</b>${datiHTML([punti(a.vincitori[0]?.punti ?? 0), { valore: quanti(a.partite, 'partita', 'partite') }])}</li>`;
   return `<section class="lega-sezione" aria-labelledby="albo-t"><h2 id="albo-t">${ICON.coppa}<span>Albo d’oro</span></h2><ul class="albo-lega">${l.albo.map(voce).join('')}</ul></section>`;
 }
 function invitoHTML(l){
   // con le iscrizioni chiuse il codice non fa entrare nessuno (privata.js, entra()): niente invito. Chi organizza può
   // ancora riammettere chi aveva tolto (riammetti()), quindi il testo parla del codice e non di «nessuno»
-  if (!l.aperta) return `<p class="nota lega-chiusa">Iscrizioni chiuse: con il codice non entra nessuno.</p>`;
+  if (!l.aperta) return chiuseHTML('nota');
   return `<section class="lega-sezione lega-invito" aria-labelledby="inv-t"><h2 id="inv-t">Invita</h2>
     <p class="nota">Chi ha il codice entra con un nome. Niente account.</p>
-    <div class="invito-riga"><p class="codice-grande" aria-label="Codice ${[...l.code].join(' ')}">${l.code}</p><div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
+    <div class="invito-riga"><p class="codice-grande" aria-hidden="true">${l.code}</p>${soloVoce(`Codice della lega: ${[...l.code].join(' ')}`)}<div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
     <button class="bt vetro" type="button" data-act="lega-condividi" data-code="${l.code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
 }
 // Una frase per ogni «cosa» che il server scrive nello storico (packages/leghe/src/privata.js, nota()).
 const STORICO = { crea: 'ha creato la lega', entra: 'entra nella lega', rientra: 'rientra nella lega', esce: 'esce dalla lega', togli: 'ha tolto', riammetti: 'ha riammesso',
   passa: 'ha passato l’organizzazione a', apri: 'ha aperto le iscrizioni', chiudi: 'ha chiuso le iscrizioni', annulla: 'ha annullato una partita:',
   ripristina: 'ha rimesso una partita:', riparte: 'ha fatto ripartire la lega:', nome: 'ha cambiato nome: prima era' };
-/** Una riga di «Che cosa è successo nella lega»: quando, chi (col nome di adesso), che cosa, il dettaglio. Per annulla e
- *  ripristina il server scrive «<id del gioco> · nomi»: qui l'id diventa il nome del gioco. Le voci che questa pagina non
- *  conosce non si mostrano (mai una chiave interna sullo schermo). */
-export function rigaStoricoHTML(s){
+/** Una riga di «Che cosa è successo»: resta una frase (chi, col nome di adesso, che cosa, il dettaglio), con l'icona
+ *  della categoria e l'ora piccola (eventoHTML di dati.js). Per annulla e ripristina il server scrive «<id del gioco> ·
+ *  nomi»: qui l'id diventa il nome del gioco. Le voci che questa pagina non conosce non si mostrano (mai una chiave
+ *  interna sullo schermo). now: adesso (le prove lo fissano). */
+export function rigaStoricoHTML(s, now = Date.now()){
   if (!STORICO[s.cosa]) return '';
   let det = s.dettaglio || '';
   if (s.cosa === 'annulla' || s.cosa === 'ripristina') det = det.replace(/^([a-z0-9-]+)(?= · |$)/, (id) => nomeGioco(id));
-  return `<li><small>${quando(s.at)}</small> ${esc(s.chi)} ${STORICO[s.cosa]} ${esc(det)}</li>`;
+  return eventoHTML({ categoria: CATEGORIA_STORICO_LEGA[s.cosa], frase: `${esc(s.chi)} ${STORICO[s.cosa]}${det ? ` ${esc(det)}` : ''}`, at: s.at, now });
 }
 function adminHTML(l){
   const altri = l.classifica.filter((r) => !r.io);
   return `<section class="lega-sezione lega-admin" aria-labelledby="adm-t"><h2 id="adm-t">${ICON.corona}<span>Organizzi tu</span></h2>
     <div class="pillole" role="group" aria-label="Iscrizioni">
-      <button type="button" class="pillola" aria-pressed="${l.aperta}" data-act="lega-iscrizioni" data-val="${l.aperta ? '0' : '1'}">${l.aperta ? 'Iscrizioni aperte' : 'Iscrizioni chiuse'}</button></div>
-    ${altri.length ? `<ul class="membri-lega">${altri.map((r) => `<li data-k="a${r.id}"><span>${esc(r.nome)}</span>
+      <button type="button" class="pillola" aria-pressed="${l.aperta}" data-act="lega-iscrizioni" data-val="${l.aperta ? '0' : '1'}">${ICON[l.aperta ? 'lucchetto-aperto' : 'lucchetto']}<span>${l.aperta ? 'Iscrizioni aperte' : 'Iscrizioni chiuse'}</span></button></div>
+    ${altri.length ? `<ul class="membri-lega">${altri.map((r) => `<li data-k="a${r.id}">${persona({ nome: r.nome, colore: coloreDi(r.id) })}
       <button class="btn testo" type="button" data-act="lega-passa" data-id="${r.id}" data-nome="${esc(r.nome)}">Passa il ruolo</button>
       <button class="btn testo" type="button" data-act="lega-togli" data-id="${r.id}" data-nome="${esc(r.nome)}">Togli</button></li>`).join('')}</ul>` : ''}
-    ${l.tolti?.length ? `<p class="nota">Tolti dalla lega:</p><ul class="membri-lega">${l.tolti.map((r) => `<li><span>${esc(r.nome)}</span><button class="btn testo" type="button" data-act="lega-riammetti" data-id="${r.id}">Riammetti</button></li>`).join('')}</ul>` : ''}
+    ${l.tolti?.length ? `<h3 class="membri-titolo">Tolti dalla lega</h3><ul class="membri-lega">${l.tolti.map((r) => `<li>${persona({ nome: r.nome, colore: coloreDi(r.id) })}<button class="btn testo" type="button" data-act="lega-riammetti" data-id="${r.id}">Riammetti</button></li>`).join('')}</ul>` : ''}
     ${l.stato !== 'in-corso' ? `<button class="bt" type="button" data-act="lega-riparti">${ICON.gioca}<span>Fai ripartire la lega</span></button>` : ''}
     <button class="btn testo pericolo" type="button" data-act="lega-elimina">Elimina la lega</button></section>`;
 }
 function legaHTML(l){
   const inCorso = l.stato === 'in-corso';
   const vinto = l.albo[0]?.vincitori || [];
-  const storico = (l.storico || []).map(rigaStoricoHTML).join('');
+  const storico = (l.storico || []).map((s) => rigaStoricoHTML(s)).join('');
+  // chi organizza: la sua pedina, il nome e il segno «organizza» (con la corona: chi decide)
+  const capo = l.classifica.find((r) => r.nome === l.admin);
+  // finita: lo dice l'etichetta in testa; qui resta chi ha vinto
   return `<div class="pagina lega">${testa(esc(l.nome), '#/leghe')}
   <main class="contenuto stretto">
-    <section class="lega-testa"><p class="lega-sotto">${persone(l.membri)} · ${esc(scadenza(l))}</p>${chipGiochi(l.giochi)}</section>
-    ${inCorso ? `<button class="bt" type="button" data-act="lega-gioca" data-code="${l.code}">${ICON.gioca}<span>Gioca per la lega</span></button>`
-      : `<p class="lega-avviso">La lega è finita${vinto.length ? `: ${vinto.length > 1 ? 'hanno' : 'ha'} vinto ${nomiInFila(vinto)}` : ''}.</p>`}
+    <section class="lega-testa">${testaDati(l)}${chipGiochi(l.giochi)}</section>
+    ${inCorso ? `<button class="bt" type="button" data-act="lega-gioca" data-code="${l.code}">${ICON.gioca}<span>Gioca per la lega</span></button>${chiusuraHTML(l)}`
+      : vinto.length ? `<p class="lega-avviso">${vinto.length > 1 ? 'Hanno' : 'Ha'} vinto ${nomiInFila(vinto)}.</p>` : ''}
     ${classificaHTML(l)}
     ${inCorso ? invitoHTML(l) : ''}
     ${partiteHTML(l)}
     ${alboHTML(l)}
-    ${l.io.admin ? adminHTML(l) : `<p class="nota">Organizza ${esc(l.admin)}.</p>`}
-    ${storico ? `<details class="lega-storico"><summary>Che cosa è successo nella lega</summary><ul>${storico}</ul></details>` : ''}
+    ${l.io.admin ? adminHTML(l) : `<p class="lega-organizza">${persona({ nome: l.admin, colore: coloreDi(capo?.id), capo: 'organizza' })}</p>`}
+    ${storico ? `<details class="lega-storico dettagli"><summary>Che cosa è successo</summary><ul>${storico}</ul></details>` : ''}
     <button class="btn testo" type="button" data-act="lega-esci">Esci dalla lega</button>
   </main></div>`;
 }
@@ -447,9 +474,12 @@ export function rigaLegaHTML(st){
   const l = st?.table?.lega;
   if (!l) return '';
   // senza gioco scelto non si sa ancora se conta: si dice solo per quale lega si gioca
-  if (!st.table.game) return `<p class="riga-lega">${ICON.coppa}<span>Si gioca per la lega <b>${esc(l.nome)}</b></span></p>`;
+  // la lega è la coppa con il nome; se conta lo dice l'etichetta di stato (il gioco è già nella barra). Il lettore di
+  // schermo legge la frase intera
+  if (!st.table.game) return `<p class="riga-lega">${ICON.coppa}<span>${soloVoce('Si gioca per la lega')} <b>${esc(l.nome)}</b></span></p>`;
   const g = gameInfo(st.table.game);
-  return `<p class="riga-lega${l.conta ? '' : ' non-conta'}">${ICON.coppa}<span>${l.conta ? `Partita della lega <b>${esc(l.nome)}</b>` : `${g ? esc(g.name) : 'Questo gioco'} non conta per <b>${esc(l.nome)}</b>`}</span></p>`;
+  const voce = l.conta ? `Partita della lega ${l.nome}: conta` : `${g ? g.name : 'Questo gioco'} non conta per ${l.nome}`;
+  return `<p class="riga-lega${l.conta ? '' : ' non-conta'}">${ICON.coppa}<span aria-hidden="true"><b>${esc(l.nome)}</b></span>${stato(l.conta ? 'conta' : 'non-conta', { voce })}</p>`;
 }
 /** Il capotavola ha leghe su questo dispositivo? (allora nel salotto c'è il tondo «Lega»). */
 export const haLeghe = () => mieLeghe().some((x) => x.stato !== 'finita');
@@ -459,13 +489,14 @@ export function esitoLegaHTML(st, { tv = false } = {}){
   const e = st?.table?.esitoLega;
   if (!e) return '';
   legaCambiata(e.code);
+  if (tv) return esitoLegaTV(st);   // la TV (tv.js): persone con la pedina e punti con la parola, senza la classifica
   const nome = esc(e.nome || st.table.lega?.nome || 'la lega');
   if (!e.contata){
     const perche = e.perche === 'pochi' ? 'servono due persone della lega, una contro l’altra' : e.perche === 'finita' ? 'la lega è finita' : '';
     return perche ? `<p class="esito-lega non-conta">${ICON.coppa}<span>Non conta per <b>${nome}</b>: ${perche}.</span></p>` : '';
   }
-  // oltre il limite del giorno la partita vale 0: lo si dice, come nella pagina della lega
-  const righe = e.righe.map((r) => `<span class="${r.id && r.id === st.me?.id ? 'io' : ''}">${esc(r.nome)} <b>${puntiTesto(r.punti)}</b>${r.oltre ? ' <small>(oltre il limite del giorno)</small>' : ''}</span>`).join('');
-  return `<div class="esito-lega">${ICON.coppa}<div class="esito-lega-testo"><span class="esito-lega-nome">Lega <b>${nome}</b></span><span class="esito-lega-righe">${righe}</span></div>
+  // la stessa forma della TV (valutazione 54): ognuno con la pedina e «+3 punti di lega»; oltre il limite del giorno lo
+  // «0» dice perché, come nella pagina della lega. La lega è la coppa con il nome; il lettore di schermo sente «Lega …»
+  return `<div class="esito-lega">${ICON.coppa}<div class="esito-lega-testo"><span class="esito-lega-nome">${soloVoce('Lega')} <b>${nome}</b></span>${righeEsitoLega(st, e, { classe: 'esito-lega-righe' })}</div>
     ${tv ? '' : `<a class="btn testo" href="#/lega/${e.code}" data-nav>Classifica</a>`}</div>`;
 }

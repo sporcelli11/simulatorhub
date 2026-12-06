@@ -527,7 +527,8 @@ test('sette e mezzo: interfaccia con la posta fissa: monete, nessuna puntata, pu
   assert.deepEqual(ui.tap(), { sel: null });
   assert.equal(pointsText(0.5), 'mezzo'); assert.equal(pointsText(7.5), '7 e mezzo'); assert.equal(pointsText(4), '4');
   const all = drawAll(m);
-  const text = all.replace(/<[^>]*>/g, ' ');
+  // la parola dell'unità nella pillola dei punti della mano («½ punto», «9 punti», valutazione 39b) è un nome, non il verbo
+  const text = all.replace(/<span class="conta-parola">punt[oi]<\/span>/g, '').replace(/<[^>]*>/g, ' ');
   assert.ok(!/punt(a|o|i|ate|ata|are|ato)\b/i.test(text), `con la posta fissa non si parla di puntate: ${text.match(/.{30}punt.{20}/i)}`);
   assert.ok(!/data-act="punta/.test(all), 'nessun pulsante di puntata');
   assert.match(all, /data-act="carta"/); assert.match(all, /data-act="sto"/); assert.match(all, /data-act="avanti"/);
@@ -539,11 +540,12 @@ test('sette e mezzo: interfaccia con la posta fissa: monete, nessuna puntata, pu
   s = run(s, [[1, 'carta'], [2, 'sto'], [0, 'sto']]);
   const fake = { seats: 3, options: s.options, view: (i) => game.view(s, i ?? null), legal: (i) => game.legal(s, i), status: () => game.status(s) };
   assert.match(ui.table(stFor(fake, null)), /il reale dà il doppio: 2 gettoni/);
-  assert.match(ui.table(stFor(fake, null)), /perde <span class="sm-delta" role="img" aria-label="1 gettone">/);
-  assert.match(ui.hand(stFor(fake, 1)), /Il reale dà il doppio <small>Prendi 2 gettoni · il banco passa a te/);
-  assert.match(ui.hand(stFor(fake, 2)), /perdi 1 gettone/);
+  // l'esito è una targhetta (parola e tono), i gettoni una pillola con il segno, il numero e la parola
+  assert.match(ui.table(stFor(fake, null)), /<span class="stato-etichetta tono-errore targhetta"><span>Perde<\/span><\/span><span class="conta piccola conta-meno" data-k="conta-gettone" role="img" aria-label="[^"]+ perde 1 gettone">[^]*?<b class="conta-n">−1<\/b> <span class="conta-parola">gettone<\/span>/);
+  assert.match(ui.hand(stFor(fake, 1)), /Il reale dà il doppio<span class="conta conta-piu conta-momento" data-k="conta-gettone" role="img" aria-label="Prendi 2 gettoni">[^]*?<b class="conta-n">\+2<\/b> <span class="conta-parola">gettoni<\/span><\/span><\/span> <small>il banco passa a te/);
+  assert.match(ui.hand(stFor(fake, 2)), /aria-label="Perdi 1 gettone"/);
   // nei posti stretti della TV con molti giocatori c'è anche la forma breve (style.css sceglie quale si vede)
-  assert.match(ui.table(stFor(fake, null)), /<span class="sm-breve">doppio <span class="sm-delta" role="img" aria-label="2 gettoni">/);
+  assert.match(ui.table(stFor(fake, null)), /<span class="sm-breve"><span class="stato-etichetta tono-ok targhetta"><span>Doppio<\/span><\/span><span class="conta piccola conta-piu" data-k="conta-gettone" role="img" aria-label="[^"]+ prende 2 gettoni">/);
 });
 
 test('sette e mezzo: sulla TV fino a 6 posti in una fila, da 7 a 11 in due file compatte; le carte dicono quante sono', () => {

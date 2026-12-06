@@ -1,10 +1,15 @@
 // Misure nella pagina, comuni ai controlli del redesign (docs/gaming-hub/redesign/00-direzione-creativa.md §9.0):
 // testi (misura, peso, contrasto WCAG), bersagli da toccare, carte (larghezza e indice), testi sovrapposti, parole
-// spezzate fra due righe, trabocco.
+// spezzate fra due righe, trabocco; le informazioni come entità (14-informazioni-come-entita.md §8: testi della TV
+// ≥ 28 px, aria-label, nomi dei pulsanti, icone e numeri, chip ed etichette, pallini, «mezzanotte»). I posti già noti
+// stanno in lib/da-convertire.mjs (DA_CONVERTIRE): problemi() non li segnala finché qualcuno non li converte.
 // pageAudit() gira DENTRO la pagina: page.evaluate(pageAudit). problemi() gira in node sul risultato.
 // Nato da team/ds/audit-lib.mjs (agente 4); dal passo 0 non lo modifica nessun pacchetto fino all'unione.
+import { appendFileSync } from 'node:fs';
+import { CON_NUMERO, CON_VALORE } from '../../../apps/hub/src/icons.js';
+import { daConvertire } from './da-convertire.mjs';
 
-/** Da usare con page.evaluate(pageAudit). → { vw, vh, scrollW, texts, targets, cards, overlaps, spezzate } */
+/** Da usare con page.evaluate(pageAudit). → { vw, vh, scrollW, texts, targets, cards, overlaps, spezzate, entita } */
 export function pageAudit(){
   const parse = (c) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
   const over = (t, b) => { const a = t[3] + b[3] * (1 - t[3]); if (!a) return [0, 0, 0, 0]; return [0, 1, 2].map((i) => (t[i] * t[3] + b[i] * b[3] * (1 - t[3])) / a).concat([a]); };
@@ -26,9 +31,13 @@ export function pageAudit(){
   const opacityOf = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
   const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; return el.checkVisibility ? el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true }) : true; };
 
-  const texts = [], boxes = [], spezzate = [];
+  const texts = [], boxes = [], spezzate = [], entita = [];
+  // il testo che si vede dentro un elemento: senza icone e senza i testi solo per il lettore di schermo (.solo-voce)
+  const testoVisto = (el) => { let t = ''; const giu = (n) => { if (n.nodeType === 3){ t += n.textContent; return; } if (n.nodeType !== 1 || n.matches('svg, .solo-voce')) return; const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return; for (const c of n.childNodes) giu(c); }; giu(el); return t.replace(/\s+/g, ' ').trim(); };
+  const primoTesto = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()){ const p = n.parentElement; if (p.closest('svg, .solo-voce, [aria-hidden="true"]') || !n.textContent.trim()) continue; if (!p.getClientRects().length) continue; return n.textContent.replace(/\s+/g, ' ').trim(); } return ''; };
   for (const el of document.querySelectorAll('body *')){
-    if (el.closest('svg') || ['SCRIPT', 'STYLE', 'OPTION'].includes(el.tagName)) continue;
+    // .solo-voce: il testo per il lettore di schermo, nascosto alla vista (dati.js): non si misura
+    if (el.closest('svg, .solo-voce') || ['SCRIPT', 'STYLE', 'OPTION'].includes(el.tagName)) continue;
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     if (!own || !vis(el)) continue;
     const cs = getComputedStyle(el);
@@ -38,6 +47,7 @@ export function pageAudit(){
     const fg = over([col[0], col[1], col[2], col[3] * op], bg);
     const cr = ratio(fg, bg);
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
+    if (/mezzanotte/i.test(own)) entita.push({ regola: 'mezzanotte', el: path(el), testo: own.slice(0, 60) });
     texts.push({ el: path(el), text: own.slice(0, 40), size: Math.round(size * 10) / 10, weight, family: cs.fontFamily.split(',')[0].replace(/['"]/g, ''),
       fg: hex(fg), bg: hex(bg), bgImg: img, ratio: Math.round(cr * 100) / 100, need: large ? 3 : 4.5, ok: cr >= (large ? 3 : 4.5), op: Math.round(op * 100) / 100 });
     // una parola spezzata a metà fra due righe («Scop / a» nella barra): mai, fuori dalle carte e dai testi nascosti
@@ -83,15 +93,57 @@ export function pageAudit(){
     cards.push({ ctx, cls: [...el.classList].filter((c) => !/^seme-|^m-/.test(c)).join(' '), w: Math.round(r.width), h: Math.round(r.height),
       corner: corner ? Math.round(corner.getBoundingClientRect().height * 10) / 10 : null, cornerFont: corner ? parseFloat(getComputedStyle(corner).fontSize) : null });
   }
-  return { vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, texts, targets, cards, overlaps, spezzate };
+  // ---- informazioni come entità (14 §8): i fatti; problemi() li giudica con il registro delle icone ----
+  const norma = (t) => t.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  // aria-label su un elemento senza ruolo (p, span, div…: ARIA vieta di dare un nome a generic e paragraph): il lettore
+  // di schermo lo ignora o lo legge a metà. section, ul, ol, li possono avere un nome
+  for (const el of document.querySelectorAll('p[aria-label], span[aria-label], div[aria-label], small[aria-label], b[aria-label], strong[aria-label], i[aria-label], em[aria-label]')){
+    if (el.hasAttribute('role') || !vis(el) || el.closest('[aria-hidden="true"]')) continue;
+    entita.push({ regola: 'aria-label', el: path(el), testo: el.getAttribute('aria-label').slice(0, 60) });
+  }
+  // il nome di un collegamento o di un pulsante comincia con il testo che si vede (le iniziali e il «+» non contano)
+  for (const el of document.querySelectorAll('a[href][aria-label], button[aria-label], [role="button"][aria-label], [role="radio"][aria-label], summary[aria-label]')){
+    if (!vis(el)) continue;
+    const primo = primoTesto(el), nome = el.getAttribute('aria-label');
+    if (primo.length > 1 && !norma(nome).startsWith(norma(primo))) entita.push({ regola: 'nome', el: path(el), testo: primo.slice(0, 40), nome: nome.slice(0, 60) });
+  }
+  // icone: accanto a un numero nudo (il testo del contenitore è solo cifre), e quelle che accompagnano un valore
+  for (const svg of document.querySelectorAll('svg.ico[data-ico]')){
+    const p = svg.parentElement;
+    if (!p || p.closest('.carta') || !vis(p)) continue;
+    const ico = svg.getAttribute('data-ico'), t = testoVisto(p);
+    if (/^[+\-−]?\d+([\-–/]\d+)?'?$/.test(t)) entita.push({ regola: 'numero', el: path(p), ico, testo: t });
+    if (p.matches('.dato, .conta')) entita.push({ regola: 'valore', el: path(p), ico, testo: t.slice(0, 30) });
+  }
+  // chip che non si toccano, etichette che sembrano da toccare
+  const tocca = (el) => el.matches('a[href], button, label, input, select, summary, [role="button"], [role="radio"], [role="checkbox"], [role="switch"], [role="tab"]');
+  for (const el of document.querySelectorAll('.chip')){
+    if (vis(el) && !tocca(el)) entita.push({ regola: 'chip', el: path(el), testo: testoVisto(el).slice(0, 30) });
+  }
+  for (const el of document.querySelectorAll('.dato, .stato-etichetta, .persona-segno, .gioco-etichetta')){
+    if (!vis(el) || el.closest('a[href], button, label')) continue;
+    if (el.tabIndex >= 0 || el.hasAttribute('tabindex') || getComputedStyle(el).cursor === 'pointer') entita.push({ regola: 'etichetta', el: path(el), testo: testoVisto(el).slice(0, 30) });
+  }
+  // pallini: tondi piccoli e pieni, senza testo né icona (uno stato detto solo con un colore)
+  for (const el of document.querySelectorAll('body *')){
+    if (el.closest('svg, .carta, .casella, .burst, .pedina, .qr-lega, input') || el.children.length) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 4 || r.width > 16 || Math.abs(r.width - r.height) > 2 || el.textContent.trim()) continue;
+    const cs = getComputedStyle(el), rag = parseFloat(cs.borderTopLeftRadius), rp = /%$/.test(cs.borderTopLeftRadius);
+    if (!((rp && rag >= 40) || (!rp && rag >= r.width / 2 - 1)) || parse(cs.backgroundColor)[3] < .5 || !vis(el)) continue;
+    entita.push({ regola: 'pallino', el: path(el) });
+  }
+  return { vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, texts, targets, cards, overlaps, spezzate, entita };
 }
 
 /**
  * Elenco dei problemi di una misura, con le soglie della direzione creativa (§4.3, §8, §10.3).
  * opts.schermo: 'telefono' | 'tv'. Testo minimo 13 px sul telefono (--fs-1) e 24 px sulla TV; bersagli 44 × 44
  * (sulla TV non si tocca: non si controllano); indice delle carte ≥ 12 px sul telefono e ≥ 26 px sulla TV.
+ * opts.entita (sì di base): i controlli delle informazioni come entità (14 §8). Sulla TV i testi tra 24 e 28 px sono
+ * «testo TV di …» (la soglia nuova è 28 px a 1920×1080). I posti già noti (lib/da-convertire.mjs) non si segnalano.
  */
-export function problemi(m, { schermo = 'telefono', testoMin, indiceMin, bersagli = schermo !== 'tv', sovrapposizioni = true } = {}){
+export function problemi(m, { schermo = 'telefono', testoMin, indiceMin, bersagli = schermo !== 'tv', sovrapposizioni = true, entita = true } = {}){
   const out = [];
   const minT = testoMin ?? (schermo === 'tv' ? 24 : 13), minI = indiceMin ?? (schermo === 'tv' ? 26 : 12);
   if (m.scrollW > m.vw + 1) out.push(`trabocco orizzontale: ${m.scrollW} px su ${m.vw}`);
@@ -103,5 +155,37 @@ export function problemi(m, { schermo = 'telefono', testoMin, indiceMin, bersagl
   for (const c of m.cards) if (c.corner != null && c.cornerFont < minI && c.ctx !== 'menu') out.push(`indice di ${c.cornerFont} px < ${minI} (${c.ctx}, carta larga ${c.w})`);
   if (sovrapposizioni) for (const o of m.overlaps) out.push(`testi sovrapposti ${o.w}×${o.h}: «${o.testoA}» e «${o.testoB}»`);
   for (const w of m.spezzate || []) out.push(`parola spezzata fra due righe: «${w.parola}» (${w.el})`);
+  if (entita) out.push(...problemiEntita(m, { schermo, minT }));
+  return out;
+}
+
+/** Testo TV minimo per le informazioni (14 §5): 28 px a 1920×1080. */
+export const TESTO_TV_MIN = 28;
+/** I problemi delle informazioni come entità (14 §8), senza i posti di lib/da-convertire.mjs. */
+export function problemiEntita(m, { schermo = 'telefono', minT = schermo === 'tv' ? 24 : 13 } = {}){
+  const out = [];
+  // MISURE_ENTITA=<file>: scrive ogni posto trovato, anche quelli della lista, una riga JSON per posto (per chi
+  // converte: l'elenco intero, che i controlli tagliano ai primi quattro)
+  const elenco = typeof process !== 'undefined' ? process.env?.MISURE_ENTITA : '';
+  const segnala = (regola, chiave, testo) => {
+    if (elenco) appendFileSync(elenco, `${JSON.stringify({ regola, chiave, testo })}\n`);
+    if (!daConvertire(regola, chiave)) out.push(testo);
+  };
+  if (schermo === 'tv'){
+    for (const t of m.texts){
+      if (t.size >= minT && t.size < TESTO_TV_MIN && !/carta/.test(t.el)) segnala('testo TV', t.el, `testo TV di ${t.size} px < ${TESTO_TV_MIN}: «${t.text}» (${t.el})`);
+    }
+  }
+  for (const e of m.entita || []){
+    const chiave = `${e.el}${e.ico ? ` ico:${e.ico}` : ''}`;
+    if (e.regola === 'aria-label') segnala('aria-label senza ruolo', chiave, `aria-label senza ruolo: «${e.testo}» (${e.el})`);
+    else if (e.regola === 'nome') segnala('nome che non comincia dal testo visibile', chiave, `nome che non comincia dal testo visibile: «${e.testo}» → «${e.nome}» (${e.el})`);
+    else if (e.regola === 'numero' && !CON_NUMERO.includes(e.ico)) segnala('icona e numero nudo', chiave, `icona e numero nudo: ${e.ico} «${e.testo}» (${e.el})`);
+    else if (e.regola === 'valore' && !CON_VALORE.includes(e.ico)) segnala('icona fuori dal vocabolario dei valori', chiave, `icona fuori dal vocabolario dei valori: ${e.ico} «${e.testo}» (${e.el})`);
+    else if (e.regola === 'chip') segnala('chip che non si tocca', chiave, `chip che non si tocca: «${e.testo}» (${e.el})`);
+    else if (e.regola === 'etichetta') segnala('etichetta che si tocca', chiave, `etichetta che si tocca: «${e.testo}» (${e.el})`);
+    else if (e.regola === 'pallino') segnala('pallino senza parola', chiave, `pallino senza parola (${e.el})`);
+    else if (e.regola === 'mezzanotte') segnala('mezzanotte', chiave, `«mezzanotte» in un testo: «${e.testo}» (${e.el})`);
+  }
   return out;
 }

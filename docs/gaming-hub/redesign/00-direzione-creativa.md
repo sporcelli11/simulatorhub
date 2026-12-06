@@ -12,6 +12,10 @@ Ogni decisione porta la sua evidenza. Sigle:
 
 I numeri tipo «4/6» dicono su quante piattaforme provate si vede la cosa.
 
+Dopo questo documento: **[14 · Informazioni come entità](14-informazioni-come-entita.md)** (05/12/2026) decide come
+si mostrano date, ore, scadenze, persone, stati e numeri (un'etichetta con icona e parola al posto delle frasi). Dove
+§4.5 e §6 dicono altro su questi dati, vale 14.
+
 ---
 
 ## 1. Sintesi in 10 righe

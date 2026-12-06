@@ -9,6 +9,10 @@ html[data-schermo="tv"] { --indice-min: 26px; }
 .carta { position: relative; flex: none; width: var(--cw); height: calc(var(--cw) * var(--carta-rapporto)); padding: 0; background: var(--carta); color: var(--inchiostro);
   border: max(1.5px, calc(var(--cw) * .022)) solid var(--inchiostro); border-radius: calc(var(--cw) * .12); display: flex; align-items: center; justify-content: center;
   font-family: var(--titoli); box-shadow: 0 calc(var(--cw) * .03) calc(var(--cw) * .09) rgba(0,0,0,.2); }
+/* la carta di un gioco senza carte (menu.js, cartaGioco): il numero della tombola o la figura del mercante su una carta
+   crema piccola, accanto al nome del gioco (le misure le dà il contenitore, come per le carte vere) */
+.carta.gioco-mini { background: var(--crema-50, #FFF8EA); color: var(--inchiostro-900, #1F1A16); font: 400 calc(var(--cw) * .5)/1 var(--font-titoli, var(--titoli)); font-synthesis: none; }
+.carta.gioco-mini.gm-figura { font-size: calc(var(--cw) * .62); }
 /* la faccia disegnata (un <svg> con un <use>) riempie la carta */
 .carta .faccia { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 

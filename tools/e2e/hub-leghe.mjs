@@ -122,7 +122,45 @@ try {
   await anna.locator('.lega-voce').first().waitFor();
   await foto(anna, '8-elenco');
 
-  const errori = [...anna.errori, ...bruno.errori].filter((e) => !/favicon|WebSocket/.test(e));
+  // 6. la TV del tavolo a fine partita (valutazione 54): una forma sola con il telefono, «+3 punti di lega» con la
+  // pedina; sulla TV niente «tu», perché è di tutti
+  const tvCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce', locale: 'it-IT', timezoneId: 'Europe/Rome' });
+  const tv = await tvCtx.newPage();
+  tv.errori = []; tv.on('pageerror', (e) => tv.errori.push(e.message));
+  await tv.goto(`${srv.url}/hub/#/tv/${tavolo}`);
+  await tv.locator('.tv-fine .tv-esito-lega').waitFor({ timeout: 8000 });
+  const testoTV = (await tv.locator('.tv-esito-lega').innerText()).replace(/\s+/g, ' ');
+  ok(/\+?\d+ punt[oi] di lega/.test(testoTV) && !/\btu\b/.test(testoTV), `TV: i punti di lega con la parola, senza «tu» (${testoTV})`);
+  await tv.screenshot({ path: `${OUT}leghe-9-fine-tv.png` });
+
+  // 7. una partita che non conta: Anna da sola con il computer (un solo iscritto al tavolo). La TV lo dice
+  await anna.goto(`${srv.url}/hub/#/lega/${code}`);
+  await anna.getByRole('button', { name: 'Gioca per la lega' }).click();
+  await anna.waitForURL(/#\/t\/[A-Z]{5}$/);
+  const tavolo2 = anna.url().split('/').pop();
+  await anna.locator('.riga-lega').waitFor();
+  if (!(await anna.locator('.chip-gioco').count())){
+    await anna.getByRole('button', { name: 'Scegli il gioco' }).click();
+    await anna.locator('#foglio-giochi [data-act="gioco"][data-id="briscola"]').click();
+  }
+  await anna.locator('[data-act="foglio-computer"]').click();
+  await anna.locator('#foglio-computer [data-act="bot"][data-val="facile"]').click();
+  await anna.locator('#foglio-computer .foglio-piede button').first().click();
+  await anna.locator('.pedina').nth(1).waitFor();
+  await anna.getByRole('button', { name: 'Via!' }).click();
+  // il computer pensa e le carte scorrono: si aspetta a tempo (al massimo 4 minuti), non a giri
+  for (const t0 = Date.now(); Date.now() - t0 < 240000 && !(await fine(anna));){
+    const c = anna.locator('[data-play]:not([disabled])');
+    if (await c.count()){ try { await c.first().click({ timeout: 800 }); } catch { /* il turno è passato */ } }
+    await anna.waitForTimeout(150);
+  }
+  ok(await fine(anna), `la seconda partita finisce (${(await anna.locator('.momento').first().textContent().catch(() => '')) || 'nessun momento'})`);
+  await tv.goto(`${srv.url}/hub/#/tv/${tavolo2}`);
+  await tv.locator('.tv-fine .tv-esito-lega.non-conta').waitFor({ timeout: 8000 });
+  await tv.screenshot({ path: `${OUT}leghe-10-fine-tv-non-conta.png` });
+  await tvCtx.close();
+
+  const errori = [...anna.errori, ...bruno.errori, ...tv.errori].filter((e) => !/favicon|WebSocket/.test(e));
   ok(!errori.length, `errori nella pagina: ${errori.join(' | ')}`);
   console.log(`OK: leghe nel browser (${LARGO} px), lega ${code}, tavolo ${tavolo}`);
 } catch (e){ fallito(e.message); }

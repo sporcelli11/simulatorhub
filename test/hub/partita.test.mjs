@@ -86,7 +86,8 @@ for (const id of Object.keys(SEATS)){
     assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora"><svg[^]*?<\/svg>Ancora<\/button><button class="btn chiaro" type="button" data-act="cambia-gioco"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
     const ospite = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 1, 'fine'), UI[id], null);
     assert.match(ospite, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/);
-    assert.match(ospite, /class="tel-fine-nota"><svg[^]*?<\/svg><span>Decide Anna<\/span>/, 'chi decide: la corona e il nome del capotavola');
+    // chi decide: la corona, «Decide», la pedina e il nome del capotavola scritti; al lettore di schermo la frase intera
+    assert.match(ospite, /class="tel-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span aria-hidden="true">Decide<\/span><span class="pedina avatar g1" aria-hidden="true">A<\/span><span aria-hidden="true">Anna<\/span><span class="solo-voce">Decide Anna se si gioca ancora<\/span><\/p>/, 'chi decide: la corona e il nome del capotavola');
     assert.doesNotMatch(ospite, /data-act="ancora"/);
   });
 
@@ -109,10 +110,19 @@ for (const id of Object.keys(SEATS)){
     const { html } = tvScreen({ code: 'ABCDE' }, st, UI[id]);
     assert.match(html, /<main class="tv-tavolo">/);
     assert.doesNotMatch(html, /tel-mano|data-play=/);
+    // il codice nella barra: il dato del codice (le lettere sole; la voce le legge una per una), senza «Tavolo»
+    assert.match(html, /<span class="dato dato-codice tv-codicino"><span aria-hidden="true">ABCDE<\/span><span class="solo-voce">codice del tavolo A B C D E<\/span><\/span>/);
+    // «Tocca ad Anna»: il momento ha la pedina di chi ha il turno, nel colore del suo posto (tocca() di frasi.js), una sola
+    const mom = html.match(/<p class="momento tv-momento"[^>]*><span>([\s\S]*?)<\/p>/)?.[1] || '';
+    if (/Tocca a/.test(mom)){
+      assert.match(mom, /^<span class="chi-fa"><span class="pedina avatar g\d turno" aria-hidden="true">[^<]+<\/span><span class="chi-fa-testo">Tocca a/, mom);
+      assert.equal((mom.match(/class="pedina/g) || []).length, 1, `una pedina sola: ${mom}`);
+    }
     const end = play(id);
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
     assert.match(fin, /class="tv-fine"/);
-    assert.match(fin, /class="tv-fine-nota"><svg[^]*?<\/svg><span>Ancora\? Decide [^<]+<\/span>/);
+    // chi decide se si gioca ancora: la corona, le parole, la sua pedina e il nome
+    assert.match(fin, /class="tv-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Ancora\? Decide<\/span><span class="pedina avatar g\d" aria-hidden="true">[^<]+<\/span><b>[^<]+<\/b><\/p>/);
     // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
     const fine = fin.slice(fin.indexOf('class="tv-fine"'));
     if (fine.includes('class="dettagli"')){
@@ -213,7 +223,7 @@ test('striscia del contesto: il posto è sopra il momento, vuoto se nessuno la p
   const st = stateFor('briscola', m, 0, 'partita');
   const vuota = phoneGameHTML({ code: 'ABCDE' }, st, UI.briscola, null);
   assert.doesNotMatch(vuota, /tel-striscia/);
-  const s = '<p class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button">Ricollega</button></p>';
+  const s = '<p class="tel-striscia"><span class="tel-striscia-stato">TV scollegata</span><button class="btn-testo" type="button">Ricollega</button></p>';
   const html = phoneGameHTML({ code: 'ABCDE' }, st, UI.briscola, null, { striscia: s });
   assert.ok(html.indexOf('tel-striscia') < html.indexOf('class="momento'), 'la striscia sta sopra il momento');
   assert.ok(html.indexOf('tel-mano cassetto') < html.indexOf('tel-striscia'), 'dentro il cassetto');
@@ -231,7 +241,8 @@ test('S21: la striscia della TV scollegata compare e sparisce con table.tv, solo
       const st = stateFor('briscola', phase === 'fine' ? end : m, seat, phase);
       return phoneGameHTML({ code }, { ...st, table: { ...st.table, code, tv } }, UI.briscola, null);
     };
-    const striscia = (h) => /class="tel-striscia">La TV si è scollegata<button class="btn-testo" type="button" data-act="cast">Ricollega<\/button><\/p>/.test(h);
+    // l'icona della TV e lo stato in due parole, poi l'azione
+    const striscia = (h) => /class="tel-striscia"><span class="tel-striscia-stato"><svg[^>]*data-ico="tv"[^]*?<\/svg><span>TV scollegata<\/span><\/span><button class="btn-testo" type="button" data-act="cast">Ricollega<\/button><\/p>/.test(h);
     memoria['tavolata.modo.TVTVA'] = 'tv';
     assert.ok(!striscia(html('TVTVA', 0, 0)), 'nessuna TV vista ancora: niente striscia');
     assert.ok(!striscia(html('TVTVA', 0, 1)), 'TV collegata: niente striscia');
@@ -266,7 +277,7 @@ for (const id of Object.keys(SEATS)){
       const st = (code, seat, tv) => { const s = stateFor(id, m, seat, 'fine'); return { ...s, table: { ...s.table, code, tv } }; };
       for (const seat of [0, 1]){
         const corta = phoneGameHTML({ code: 'FINTV' }, st('FINTV', seat, 1), UI[id], null);
-        assert.match(corta, /<section class="tel-fine corta"[^>]*>\s*<div class="tel-fine-corpo fine"><h2 class="fine-titolo">[^<]+<\/h2><\/div>\s*<div class="tel-fine-piede">/, 'una riga e le azioni');
+        assert.match(corta, /<section class="tel-fine corta"[^>]*>\s*<div class="tel-fine-corpo fine"><h2 class="fine-titolo">[^<]+<\/h2>(<p class="fine-segna">[^]*?<\/p>)?<\/div>\s*<div class="tel-fine-piede">/, 'una riga (con i punti, se le righe sono due) e le azioni');
         assert.doesNotMatch(corta.slice(corta.indexOf('<section class="tel-fine')), /fine-punti|<table/, 'niente classifica nella fine del telefono');
         assert.match(corta, /class="tel [^"]*fine-corta/);
         const riga = corta.match(/<h2 class="fine-titolo">([^<]+)<\/h2>/)[1];
@@ -285,32 +296,35 @@ for (const id of Object.keys(SEATS)){
   });
 }
 
-test('S28: la riga del risultato con i punti quando le righe sono due', () => {
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Avete perso</h2><ol class="fine-punti"><li class="vince"><span>Loro</span><b>89</b></li><li class="mio"><span>Noi</span><b>31</b></li></ol>'), 'Avete perso 31 a 89');
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Hai vinto</h2><ol class="fine-punti"><li class="vince mio"><span>Anna</span><b>3 vite</b></li><li><span>Bruno</span><b>fuori</b></li></ol>'), 'Hai vinto');
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Patta: 60 pari</h2><ol class="fine-punti"><li class="mio"><b>60</b></li><li><b>60</b></li></ol>'), 'Patta: 60 pari');
+test('S28: la riga del risultato con i punti quando le righe sono due', async () => {
+  const { valoreFine } = await import('../../apps/hub/src/frasi.js');
+  const ico = valoreFine(1).match(/<svg[^]*?<\/svg>/)[0];
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Avete perso</h2><ol class="fine-punti"><li class="vince"><span>Loro</span>${valoreFine(89)}</li><li class="mio"><span>Noi</span>${valoreFine(31)}</li></ol>`),
+    { titolo: 'Avete perso', punti: `<p class="fine-segna">${ico}<b>31</b> a <b>89</b> punti</p>` }, 'sotto il nastro i tuoi punti e i loro, con l\'icona e la parola');
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Hai vinto</h2><ol class="fine-punti"><li class="vince mio"><span>Anna</span>${valoreFine(3, { ico: 'vita' })}</li><li><span>Bruno</span><b>fuori</b></li></ol>`), { titolo: 'Hai vinto', punti: '' });
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Patta: 60 pari</h2><ol class="fine-punti"><li class="mio">${valoreFine(60)}</li><li>${valoreFine(60)}</li></ol>`), { titolo: 'Patta: 60 pari', punti: '' }, 'il titolo dice già i numeri');
   // Briscola in 3: i primi pari sotto 60, il titolo dice già i punti e la riga resta quella
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Patta: 50 pari</h2><ol class="fine-punti"><li><b>50</b></li><li><b>50</b></li><li class="mio"><b>20</b></li></ol>'), 'Patta: 50 pari');
-  assert.equal(rigaRisultato('<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince"><b>9</b></li><li class="mio"><b>5</b></li><li><b>2</b></li></ol>'), 'Vince Bruno');
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Patta: 50 pari</h2><ol class="fine-punti"><li>${valoreFine(50)}</li><li>${valoreFine(50)}</li><li class="mio">${valoreFine(20)}</li></ol>`), { titolo: 'Patta: 50 pari', punti: '' }, 'in 3 il titolo dice già i punti dei primi');
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince">${valoreFine(9)}</li><li class="mio">${valoreFine(5)}</li><li>${valoreFine(2)}</li></ol>`), { titolo: 'Vince Bruno', punti: '' }, 'tre righe: solo il titolo');
 });
 
-// R12: i contatori solo quando valgono più di 0, i punti una volta
-test('R12: all’inizio nessun «0 carte prese», «0 scope», «0 punti» o «nessuna presa» sul tavolo', () => {
-  const ZERO = /(^|[^\d])0 (carte prese|carta presa|scope|scopa|punti|punto|prese|presa)\b|nessuna presa|<b>0<\/b>/;
+// R12 rivisto (valutazione «informazioni come entità», 46): nelle liste dei posti la pillola c'è sempre, anche a 0,
+// così le righe hanno la stessa forma; mai «nessuna presa» in parole
+test('46: i contatori dei posti ci sono sempre, anche a 0, con la parola; mai «nessuna presa»', () => {
   for (const id of ['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'scala-40', 'burraco']){
     const m = createMatch(GAMES[id].rules, { seats: SEATS[id], options: resolveOptions(GAMES[id].rules, OPTS[id] || {}) });
     for (const seat of [0, null]){
       const html = UI[id].table(stateFor(id, m, seat, 'partita'));
-      assert.doesNotMatch(html.replace(/<[^>]*aria-label="[^"]*"/g, ''), ZERO, `${id}: ${html.replace(/<[^>]*>/g, ' ').match(ZERO)?.[0]}`);
+      assert.doesNotMatch(html, /nessuna presa/, id);
     }
   }
-  // a metà partita i contatori ci sono, ciascuno una volta per posto o coppia
-  // (sul telefono il tuo posto non è al tavolo: si aspetta che l'altro abbia preso qualcosa)
   const m = play('scopa', { until: (mm) => mm.view(0).wonCounts[1] > 0 });
   const html = UI.scopa.table(stateFor('scopa', m, 0, 'partita'));
-  // 09 §2.3: i conti sono pillole icona + numero, con il testo intero per chi non vede l'icona
-  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" data-k="conta-carte" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
-  assert.doesNotMatch(html, /aria-label="0 /);
+  // 09 §2.3: i conti sono pillole icona + numero + parola, con il testo intero per chi non vede l'icona; la chiave
+  // data-k tiene la pillola la stessa da un disegno all'altro (morph, L1)
+  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" data-k="conta-prese" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
+  assert.match(html, /aria-label="\d+ scop[ae]"/, 'le scope ci sono anche a 0');
+  assert.match(html, /<span class="conta-parola">(carta presa|carte prese)<\/span>/, 'la parola delle carte prese si vede');
 });
 
 test('piede della fine: capotavola e ospite', () => {

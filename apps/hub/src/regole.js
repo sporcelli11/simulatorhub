@@ -35,16 +35,23 @@ function soloSe(rules, o, seats, options){
   return other ? `Vale solo con «${optName(other, v)}».` : 'Ora non vale.';
 }
 const frase = (label, name) => (/[?:]\s*$/.test(label) ? `${label} ${name}` : `${label}: ${name}`);
+/** L'etichetta della scelta di base: «di solito», una parola piccola accanto al nome (niente parentesi). */
+const DI_SOLITO = '<small class="di-solito">di solito</small>';
+/** Le scelte che sono un seme (il due che si toglie in tre, Briscola): la carta piccola accanto al nome, solo per l'occhio. */
+const cartaSeme = (o, v) => (o.values.every((x) => DUE[x]) ? cardHTML(`${v}2`, { tag: 'span', extra: 'carta-scelta', attrs: 'aria-hidden="true"' }) : '');
 
 /** Le scelte predefinite di un gioco. */
 export const predefinite = (rules) => Object.fromEntries(Object.entries(rules?.options || {}).map(([k, o]) => [k, o.default]));
 /** Le opzioni sono tutte quelle di base? */
 export const classiche = (rules, options) => Object.entries(rules?.options || {}).every(([k, o]) => options?.[k] === undefined || same(options[k], o.default));
+/** Le scelte diverse da quelle di base: [chiave, opzione]. */
+const diverse = (rules, options) => Object.entries(rules?.options || {}).filter(([k, o]) => options?.[k] !== undefined && !same(options[k], o.default));
+/** Quante regole sono cambiate (0: le classiche). */
+export const regoleCambiate = (rules, options) => diverse(rules, options).length;
 /** «classiche» oppure le scelte cambiate in parole. */
 export function riassuntoRegole(rules, options){
   if (classiche(rules, options)) return 'classiche';
-  return Object.entries(rules.options).filter(([k, o]) => options?.[k] !== undefined && !same(options[k], o.default))
-    .map(([k, o]) => frase(optLabel(o, k), optName(o, options[k]))).join(' · ');
+  return diverse(rules, options).map(([k, o]) => frase(optLabel(o, k), optName(o, options[k]))).join(' · ');
 }
 /** Solo le opzioni note, con valori ammessi (il server rifiuta il resto). */
 export function opzioniValide(rules, options){
@@ -55,7 +62,7 @@ export function opzioniValide(rules, options){
 
 /**
  * Le scelte delle regole come pulsanti (04 §3.10): in alto le base, sotto «Altre regole» (advanced), il predefinito
- * segnato «(di solito)», la frase di help; quelle che non valgono per i posti o per un'altra scelta: le base non si
+ * segnato «di solito», la frase di help; quelle che non valgono per i posti o per un'altra scelta: le base non si
  * mostrano, le avanzate restano spente con il motivo. options: scelte in uso; seats: persone al tavolo (o posti scelti).
  */
 export function opzioniHTML(rules, options, { seats = null } = {}){
@@ -65,10 +72,10 @@ export function opzioniHTML(rules, options, { seats = null } = {}){
   const group = ({ k, o, ok }) => {
     const cur = options?.[k] === undefined ? o.default : options[k];
     return `<fieldset class="opzione ${ok ? '' : 'spenta'}" data-k="opt-${k}"><legend>${esc(optLabel(o, k))}</legend>
-      <div class="pillole" role="radiogroup" aria-label="${esc(optLabel(o, k))}">${o.values.map((v) => `<button type="button" class="pillola" role="radio" aria-checked="${same(cur, v)}" data-opt="${esc(k)}" data-val="${esc(JSON.stringify(v))}" ${ok ? '' : 'disabled'}>${esc(optName(o, v))}${same(v, o.default) ? ' <small>(di solito)</small>' : ''}</button>`).join('')}</div>
+      <div class="pillole" role="radiogroup" aria-label="${esc(optLabel(o, k))}">${o.values.map((v) => `<button type="button" class="pillola" role="radio" aria-checked="${same(cur, v)}" data-opt="${esc(k)}" data-val="${esc(JSON.stringify(v))}" ${ok ? '' : 'disabled'}>${cartaSeme(o, v)}<span>${esc(optName(o, v))}</span>${same(v, o.default) ? DI_SOLITO : ''}</button>`).join('')}</div>
       ${o.help ? `<p class="nota">${esc(o.help)}</p>` : ''}${ok ? '' : `<p class="nota">${esc(soloSe(rules, o, seats, options))}</p>`}</fieldset>`;
   };
-  if (!all.length) return '<p class="nota">Questo gioco non ha varianti da scegliere.</p>';
+  if (!all.length) return '<p class="nota">Nessuna variante da scegliere.</p>';
   return `<div class="opzioni">${base.map(group).join('')}
     ${adv.length ? `<details class="altre-regole" data-k="altre-regole"><summary>Altre regole (${adv.length})</summary>${adv.map(group).join('')}</details>` : ''}
     ${classiche(rules, options) ? '' : '<button class="btn testo" type="button" data-act="regole-classiche">Torna alle regole classiche</button>'}</div>`;
@@ -98,13 +105,13 @@ function esempioHTML(e){
  * gioco, la regola da ricordare, i 3 passi), le sezioni del gioco con i loro titoli brevi, «Le carte», «Varianti»,
  * «Parole», «Fonti». In cima l'indice: un tocco porta alla sezione (data-salta, main.js).
  * pre: prefisso degli id (pagina e foglio non si confondono); opzioni: le varianti in uso al tavolo (null fuori dal
- * tavolo: si elencano tutte, con quella di base segnata «(di solito)»).
+ * tavolo: si elencano tutte, con quella di base segnata «di solito»).
  */
 export function regoleHTML(id, { pre = 'r', opzioni = null } = {}){
   const g = gameInfo(id), gd = guida(id), rules = GAMES[id]?.rules;
   if (!g || !gd) return '<p>Regole non trovate.</p>';
   const opts = Object.entries(rules?.options || {});
-  const nome = (o, v) => `${esc(optName(o, v))}${same(v, o.default) ? ' <span class="di-solito">(di solito)</span>' : ''}`;
+  const nome = (o, v) => `${esc(optName(o, v))}${same(v, o.default) ? ` ${DI_SOLITO}` : ''}`;
   const varianti = !opts.length ? '<p>Nessuna variante: si gioca così.</p>' : opzioni
     ? `<p>${classiche(rules, opzioni) ? 'In questa partita si gioca con le regole classiche.' : 'Le regole di questa partita:'}</p><ul class="elenco">${opts.map(([k, o]) => {
       const v = opzioni[k] === undefined ? o.default : opzioni[k];

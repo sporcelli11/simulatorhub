@@ -363,7 +363,9 @@ test('scopone: interfaccia — tocchi, scelta della presa, mano ordinata, fotogr
   const html = ui.table(st);
   assert.ok(html.includes('Pino &lt;b&gt;') && !html.includes('Pino <b>'), 'i nomi sono protetti');
   for (const c of s0.table) assert.ok(html.includes(`data-card="${c}"`));
-  for (const word of ['Coppia gialla', 'Coppia azzurra', 'Si vince a 11']) assert.ok(html.includes(word), word);
+  for (const word of ['Coppia gialla', 'Coppia azzurra']) assert.ok(html.includes(word), word);
+  // smazzata e traguardo stanno nella striscia della TV (avanza), non più in una riga del tavolo
+  assert.ok(ui.avanza(st).join('').includes('si vince a 11') && !html.includes('Si vince a'), 'il traguardo nella striscia della TV');
   assert.ok(ui.table(st, 'D2').includes('sn-scelta'), 'una sola presa: si evidenzia in tavola');
   // fotogrammi
   const s1 = scopone.apply(s0, 0, play('D7', 'C2', 'C5'));

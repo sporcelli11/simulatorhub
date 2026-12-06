@@ -154,7 +154,8 @@ test('il pulsante «Rivedi i suggerimenti» usa rivediAiuti() e nessun altro pre
 
 test('la conferma dice che cosa torna: la mano che mostra come trascinare le carte, non «i suggerimenti»', () => {
   const menu = sorgenti.find(([f]) => f === 'menu.js')[1];
-  const nota = /data-k="aiuti-ok"[^>]*>([^<]+)</.exec(menu)?.[1];
+  // il testo della nota, senza l'icona della spunta che lo accompagna (14 §1: l'icona accanto alla parola)
+  const nota = /data-k="aiuti-ok"[^>]*>([\s\S]*?)<\/p>/.exec(menu)?.[1].replace(/\$\{[^}]*\}/g, '').replace(/<[^>]*>/g, '').trim();
   assert.ok(nota, 'la nota dopo il pulsante (menu.js)');
   const letti = new Set(tutti.filter((u) => u.uso === 'legge' && aiuto(u.k)).map((u) => u.k));
   assert.deepEqual([...letti], [AIUTO], 'un solo aiuto con un ricordo: se ne arriva un altro, la conferma va riscritta');

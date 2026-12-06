@@ -36,6 +36,25 @@
 
 /* misure per contenitore */
 .tel-tavolo .rm { font-size: 1rem; gap: 4px; }
+/* telefono: la tavola ha la sua fila e si prende l'altezza che le serve (valutazione 6: le carte coprivano il posto di
+   Bruno e il tuo mazzetto); se il tavolo non basta, scorre lui, come nella Scopa. Oltre 5 carte si accavallano di un
+   quarto (l'indice in alto a sinistra resta scoperto), così 7 carte stanno in una fila da 360 px */
+.tel-tavolo .rm { height: auto; min-height: 100%; grid-template-rows: auto minmax(min-content, 1fr) auto; }
+.tel-tavolo .rm-tavola.rm-molte { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .25); }
+.tel-tavolo .rm-tavola.rm-molte .carta { margin-left: calc(var(--cw) * -.25); }
+/* in due, sul telefono: Bruno su una riga (pedina e nome, sotto i dorsi; accanto il mazzetto), la tavola nella sua fila,
+   in basso il tuo mazzetto con il mazzo accanto. Così a 360×640 tutto sta nel tavolo senza scorrere */
+.tel-tavolo .rm.n2 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto auto minmax(min-content, 1fr) auto; }
+.tel-tavolo .rm.n2 .rm-posto.p-alto { grid-area: 1 / 1 / 2 / 4; display: grid; grid-template-columns: auto auto; grid-template-areas: "chi mazzetto" "dorsi mazzetto"; justify-content: center; justify-items: start; align-items: center; gap: 4px var(--spazio-2); }
+.tel-tavolo .rm.n2 .p-alto .rm-chi { grid-area: chi; min-width: 0; }
+.tel-tavolo .rm.n2 .p-alto .rm-nome { white-space: normal; line-height: 1.1; }
+.tel-tavolo .rm.n2 .p-alto .rm-dorsi { grid-area: dorsi; }
+.tel-tavolo .rm.n2 .p-alto .rm-mazzetto { grid-area: mazzetto; }
+.tel-tavolo .rm.n2 .rm-centro { display: contents; }
+.tel-tavolo .rm.n2 .rm-mossa { grid-area: 2 / 1 / 3 / 4; justify-self: center; }
+.tel-tavolo .rm.n2 .rm-tavola, .tel-tavolo .rm.n2 .rm-finito { grid-area: 3 / 1 / 4 / 4; align-self: center; justify-self: center; }
+.tel-tavolo .rm.n2 .rm-posto.p-basso { grid-area: 4 / 2; padding: 0; }
+.tel-tavolo .rm.n2 .rm-mazzo { grid-area: 4 / 3; align-self: center; justify-self: start; }
 .tel-tavolo .rm-tavola .carta, .tel-tavolo .rm-mossa .carta { --cw: max(56px, min(14vw, 8vh)); }
 .tel-tavolo .rm-tavola.rm-fitte .carta { --cw: 56px; }
 .tel-tavolo .rm { --rm-cima: max(56px, min(11vw, 6.4vh)); }
@@ -44,7 +63,20 @@
 .tel-tavolo .rm-posto.p-sinistra .chi, .tel-tavolo .rm-posto.p-destra .chi { flex-direction: column; gap: 4px; }
 .tel-tavolo .rm-posto.p-sinistra .rm-nome, .tel-tavolo .rm-posto.p-destra .rm-nome { white-space: normal; text-align: center; line-height: 1.1; }
 .tv-tavolo .rm { --rm-cima: 11vh; }
+/* TV: i posti in alto e in basso stanno su una riga (pedina e nome, mazzetto, dorsi), così la tavola ha la sua fila e
+   non copre più il nome di chi sta sotto (valutazione 52); la carta appena giocata sta accanto alla tavola, il mazzo
+   sotto */
+.tv-tavolo .rm-posto.p-alto, .tv-tavolo .rm-posto.p-basso { flex-direction: row; gap: 1.5vw; }
+.tv-tavolo .rm:not(.n2) { --rm-cima: 9vh; }
+.tv-tavolo .rm-centro { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: center; justify-items: center; gap: 1.5vh 2vw; }
+.tv-tavolo .rm-mossa { grid-area: 1 / 1; }
+.tv-tavolo .rm-tavola { grid-area: 1 / 2; }
+.tv-tavolo .rm-tavola:first-child, .tv-tavolo .rm-finito, .tv-tavolo .rm-mazzo { grid-column: 1 / -1; }
+.tv-tavolo .rm-tavola.rm-molte:not(.rm-fitte) { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .25); }
+.tv-tavolo .rm-tavola.rm-molte:not(.rm-fitte) .carta { margin-left: calc(var(--cw) * -.25); }
 .tv-tavolo .rm-dorsi { min-height: 5vh; padding-right: 1.8vh; }
 .tv-tavolo .rm-tavola .carta { --cw: 15vh; }
+.tv-tavolo .rm:not(.n2) .rm-tavola .carta { --cw: 13vh; }
 .tv-tavolo .rm-tavola.rm-fitte .carta { --cw: 12.5vh; }
 .tv-tavolo .rm-mossa .carta { --cw: 13vh; }
+.tv-tavolo .rm:not(.n2) .rm-mossa .carta { --cw: 11vh; }

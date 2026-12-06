@@ -1,0 +1,101 @@
+// Prove della TV in attesa (apps/hub/src/tv-salotto.js) con le informazioni come entità
+// (docs/gaming-hub/redesign/14-informazioni-come-entita.md): le persone con la pedina e i segni scritti, lo stato del
+// tavolo come etichetta («Pronti») o come frase con i posti liberi tratteggiati, ogni dato una volta sola, la frase
+// intera al lettore di schermo, mai aria-label su p, span o div senza ruolo.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { GAMES } from '../../games/index.js';
+
+globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
+globalThis.document ??= { documentElement: { dataset: {}, requestFullscreen(){} } };
+const { tvSalottoHTML } = await import('../../apps/hub/src/tv-salotto.js');
+
+const membro = (id, name, x = {}) => ({ id, name, capo: false, on: true, seat: null, bot: null, ...x });
+const tv = (members, game = 'briscola', extra = {}) => tvSalottoHTML({ code: 'ABCDE' }, { table: { code: 'ABCDE', phase: 'salotto', game, members, ...extra }, me: null });
+/** Quello che si vede: senza i testi per il lettore di schermo e senza le icone. */
+const vista = (html) => html.replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+/** Quello che sente solo chi usa il lettore di schermo. */
+const voce = (html) => [...html.matchAll(/<span class="solo-voce">([^<]*)<\/span>/g)].map((m) => m[1]);
+const anna = membro('a', 'Anna', { capo: true }), bruno = membro('b', 'Bruno');
+
+test('TV in attesa, si può cominciare: «Pronti», le persone con la pedina, nessun conto ripetuto', () => {
+  const html = tv([anna, bruno]);
+  const v = vista(html);
+  assert.match(html, /<li class="tv-seduto" data-k="ma"><span class="persona"><span class="pedina avatar g1" aria-hidden="true">A<\/span><span class="persona-nome">Anna<\/span><span class="persona-segno segno-capo"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Capotavola<\/span><\/span><\/span><\/li>/);
+  assert.match(html, /<li class="tv-seduto" data-k="mb"><span class="persona"><span class="pedina avatar g2" aria-hidden="true">B<\/span><span class="persona-nome">Bruno<\/span><\/span><\/li>/);
+  assert.match(html, /<p class="tv-stato-tavolo"><span class="stato-etichetta tono-ok" data-stato="pronti">/);
+  assert.ok(voce(html).includes('2 al tavolo su 4 posti: si può cominciare'));
+  assert.match(v, / Al tavolo /);
+  assert.ok(!/Al tavolo \(|2 di 4|capotavola dà il via/.test(v), v);
+  assert.equal((v.match(/2-4/g) || []).length, 1, 'quanti ne vuole il gioco: una volta sola, nella fascia');
+  // la fascia del gioco: i dati della scheda, letti per intero
+  assert.ok(voce(html).includes('2, 3 o 4 giocatori') && voce(html).includes('circa 10 minuti'), voce(html).join(' | '));
+  // i passi: poche parole sullo schermo, la frase intera all'orecchio; chi dà il via con la sua pedina
+  assert.match(v, /Inquadra il QR oppure apri tavolata\.example Scrivi il tuo nome A Anna dà il via/, 'il posto vuoto con la matita, poi la pedina di Anna');
+  assert.match(html, /<span class="tv-posto-nuovo" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><span>Scrivi il tuo nome<\/span>/, 'passo 2: la matita in un posto vuoto tratteggiato, mai il «?» (valutazione 14/48)');
+  assert.ok(voce(html).includes('Inquadra il QR, oppure apri tavolata.example e scrivi il codice'));
+  assert.ok(voce(html).includes('Anna dà il via dal telefono'));
+  assert.ok(voce(html).includes('Codice del tavolo: A B C D E'));
+});
+
+test('TV in attesa: quanti mancano, con un posto tratteggiato per ognuno e il computer', () => {
+  const html = tv([anna], 'scopone');
+  assert.equal((html.match(/class="tv-libero"/g) || []).length, 3);
+  assert.match(vista(html), /Mancano 3 giocatori/, 'le stesse parole del telefono (mancano() di salotto.js)');
+  assert.equal(/o il computer/.test(vista(html)), !!GAMES.scopone.bot);
+  assert.ok(!/data-stato="pronti"/.test(html));
+  const vuoto = tv([]);
+  assert.equal((vuoto.match(/class="tv-libero"/g) || []).length, 2, 'nessuno al tavolo: i due posti che servono');
+  assert.ok(voce(vuoto).includes('Ancora nessuno al tavolo.'));
+  assert.match(vista(vuoto), /Il capotavola dà il via/);
+  assert.equal((vuoto.match(/class="tv-seduto/g) || []).length, 0);
+});
+
+test('TV in attesa: troppi al tavolo, la frase corta e quella intera all\'orecchio', () => {
+  const html = tv([anna, bruno, membro('c', 'Carla'), membro('d', 'Dario'), membro('e', 'Elena')]);
+  assert.match(vista(html), /Siete troppi/);
+  assert.ok(voce(html).includes('Siete troppi: si gioca in 2, 3 o 4'));
+  assert.ok(!/tv-libero|data-stato="pronti"/.test(html));
+});
+
+test('TV in attesa: il computer con il livello e chi non è collegato sono segni scritti, non sigle', () => {
+  const html = tv([anna, membro('p', 'Pino', { bot: 'bravo' }), membro('b', 'Bruno', { on: false }), membro('q', 'Ugo', { bot: 'normale' })]);
+  assert.match(html, /<span class="pedina avatar g2" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il computer ha il robot nella pedina');
+  assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>Computer bravo<\/span>/);
+  assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>Computer<\/span>/);
+  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente">[^]*?<span>Non collegato<\/span>/);
+  assert.ok(!/computer · |small class="ruolo"/.test(html));
+});
+
+test('TV in attesa senza gioco: chi lo sceglie, con la pedina o con la corona', () => {
+  assert.match(vista(tv([anna], null)), /A Anna sceglie il gioco/);
+  const nessuno = tv([], null);
+  assert.match(vista(nessuno), /Il primo che entra sceglie il gioco/);
+  assert.ok(voce(nessuno).includes('Il primo che entra è il capotavola e sceglie il gioco.'));
+});
+
+test('TV in attesa: la lega del tavolo, con «Non conta» se il gioco non vale', () => {
+  const lega = { code: 'GIOVAA', nome: 'Giovedì', conta: false, giochi: ['briscola'] };
+  const no = tv([anna, bruno], 'scopa', { lega });
+  assert.match(no, /<p class="tv-lega"><span class="tv-lega-vista" aria-hidden="true"><svg[^>]*data-ico="coppa"[^]*?<\/svg><span>Giovedì<\/span><span class="stato-etichetta tono-spento" data-stato="non-conta">/);
+  assert.ok(voce(no).includes('Scopa non conta per la lega Giovedì'));
+  const si = tv([anna, bruno], 'briscola', { lega: { ...lega, conta: true } });
+  assert.ok(voce(si).includes('Partita della lega Giovedì') && !/data-stato="non-conta"/.test(si));
+  assert.ok(!/tv-lega/.test(tv([anna, bruno])), 'senza lega niente riga');
+});
+
+test('TV in attesa sul computer che fa da tavolo: la striscia con poche parole e i pulsanti con l\'icona', () => {
+  const html = tv([anna, bruno]);
+  assert.match(vista(html), /Questo schermo è il tavolo: duplicalo sulla TV Le carte restano sui telefoni/);
+  assert.ok(voce(html).includes(': qui non si vedono le carte di nessuno.'));
+  assert.match(html, /data-act="come-tv"><svg[^>]*data-ico="aiuto"[^]*?<\/svg><span>Come si fa<\/span>/);
+  assert.match(html, /data-act="pieno"><svg[^>]*data-ico="schermo-intero"[^]*?<\/svg><span>Schermo intero<\/span>/);
+  assert.match(html, /<div class="tv-gira"><svg[^>]*data-ico="tv"[^]*?<\/svg><p>Gira lo schermo in orizzontale<\/p><\/div>/, '«Gira lo schermo» è un elemento vero');
+});
+
+test('TV in attesa: mai aria-label su p, span o div senza ruolo', () => {
+  for (const html of [tv([anna, bruno]), tv([anna], 'scopone'), tv([], null), tv([anna, bruno], 'scopa', { lega: { nome: 'G', conta: false } })]){
+    // (le carte dell'emblema del gioco stanno dentro un aria-hidden: cardHTML è nella lista da convertire)
+    for (const m of html.matchAll(/<(p|span|div|small|b)\b[^>]*\baria-label=[^>]*>/g)) if (!/class="carta /.test(m[0])) assert.match(m[0], /\brole="/, m[0]);
+  }
+});

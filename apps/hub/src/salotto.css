@@ -9,14 +9,16 @@
 .salotto p { margin: 0; }
 .salotto .nota { color: var(--testo-2); text-align: center; }
 
-/* barra: uscita, il gioco (chip), «⋯» */
+/* barra: uscita, il gioco (chip per il capotavola, etichetta per gli altri), «⋯» */
 .salotto-testa { display: flex; align-items: center; gap: .75rem; min-height: var(--tondo-barra); }
-.salotto-testa .chip-gioco { flex: 0 1 auto; min-width: 0; margin: 0 auto; }
+.salotto-testa .chip-gioco, .salotto-testa .gioco-etichetta { flex: 0 1 auto; min-width: 0; margin: 0 auto; }
 .chip-gioco { padding-left: .5rem; font: 400 var(--fs-conta)/1 var(--font-titoli); }
-.chip-gioco > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chip-gioco .carta { --cw: 1.375rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
-.chip-gioco .ico { width: 1.25rem; height: 1.25rem; }
-span.chip-gioco { cursor: default; }
+.chip-gioco > span, .gioco-etichetta > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip-gioco .carta, .gioco-etichetta .carta { --cw: 1.375rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
+.chip-gioco .ico, .gioco-etichetta .ico { width: 1.25rem; height: 1.25rem; }
+/* l'etichetta del gioco: stesse lettere del chip, niente filo d'oro né cursore a mano (non si tocca) */
+.gioco-etichetta { display: inline-flex; align-items: center; gap: .5rem; padding: 0 .25rem; color: var(--testo);
+  font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; white-space: nowrap; cursor: default; }
 
 /* il tavolo ovale (09 §4): panno chiaro con bordo di legno, le pedine sul bordo */
 /* alto quanto lo schermo permette (fino a 272 px): sui telefoni bassi «Via!» resta nel primo schermo */
@@ -53,11 +55,16 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .ovale .pedina.altri .pedina-tondo { background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); font-size: 1.25rem; }
 
 /* una riga di stato, il pulsante d'oro, i tondi, «Via!» */
-.salotto .stato { min-height: 1.5rem; text-align: center; font: 700 var(--fs-stato)/1.35 var(--font-testi); color: var(--avorio); }
+.salotto .stato { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .375rem .875rem; min-height: 1.5rem; text-align: center;
+  font: 700 var(--fs-stato)/1.35 var(--font-testi); color: var(--avorio); }
+.salotto .stato > .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--oro-400); }
+.salotto .stato .dato .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
+.salotto .stato .dato { white-space: normal; }
 .salotto .stato:empty { display: none; }
 .salotto > .bt { align-self: center; width: 100%; max-width: 22rem; }
 .salotto .tondi { justify-content: center; margin: var(--spazio-1) 0; }
-.tondo-segno { position: absolute; top: .125rem; right: .125rem; width: .75rem; height: .75rem; border-radius: 50%; background: var(--oro-400); box-shadow: 0 0 0 2px var(--tavolo); }
+/* il segno sotto l'etichetta del tondo: una parola («cambiate»), mai solo un pallino */
+.tondo-nota { margin-top: -.375rem; font: var(--peso-forte) var(--fs-1)/1.1 var(--font-testi); color: var(--attenzione-testo); }
 .tondo-ico { position: relative; }
 .salotto .via-bt { margin-top: var(--spazio-1); }
 
@@ -67,7 +74,10 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .centro-modulo input { text-align: center; }
 .modulo-nome { display: grid; gap: var(--spazio-2); text-align: left; }
 .salotto .campo { display: grid; gap: var(--spazio-1); font-weight: var(--peso-forte); margin: 0; }
-.chi-sei { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem; }
+.chi-sei { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .75rem; }
+/* una nota con l'icona o con la persona (pedina, nome, segni): in fila, al centro */
+.salotto .nota.con-segni { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .375rem .5rem; }
+.salotto .nota.con-segni > .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--oro-400); }
 .centro-modulo .btn.testo { align-self: center; }
 .pagina-attesa .ovale { margin-top: var(--spazio-2); }
 
@@ -79,6 +89,9 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .foglio-invita .invita-codice span { font-weight: 700; color: var(--inchiostro-700); }
 .foglio-computer .computer-conta { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 0 0 var(--spazio-2); font: 400 var(--fs-conta)/1 var(--font-titoli); }
 .foglio-computer .computer-conta .ico { width: 1.5rem; height: 1.5rem; }
+.foglio-computer .computer-conta .dato { gap: .5rem; }
+/* «Pieno» sulla carta crema: l'etichetta su un fondo chiaro (il fondo scuro di componenti.css è per il panno) */
+.foglio-computer .stato-etichetta { background: var(--crema-200); font-size: var(--fs-3); }
 .livelli { display: grid; gap: var(--spazio-2); margin-bottom: var(--spazio-3); }
 dialog.dialogo .livelli .bt + .bt { margin-top: 0; }
 .foglio-computer .nota { text-align: center; }
@@ -89,11 +102,23 @@ dialog.dialogo .livelli .bt + .bt { margin-top: 0; }
 .scelta-gioco { display: grid; gap: var(--sp-2); }
 .gioco-riga { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--bersaglio-grande); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-2);
   border: var(--bordo-2) solid var(--linea); background: var(--superficie-bassa); color: var(--testo); font: inherit; text-align: left; cursor: pointer; }
-.gioco-riga b { font: 400 var(--fs-3) var(--font-titoli); }
-.gioco-riga span { font-size: var(--fs-2); color: var(--testo-2); text-align: right; }
-.gioco-riga.attiva { border-color: var(--oro-400); }
-.gioco-riga.attiva b::before { content: "✓ "; color: var(--oro-400); }
+/* la riga: la carta a sinistra, il nome e i dati in alto, la nota sotto (anche sotto i dati: a 360 px non va a capo) */
+button.gioco-riga { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "carta nome dati";
+  align-items: center; column-gap: var(--sp-3); row-gap: .125rem; }
+button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota nota"; }
+.gioco-riga > .carta { grid-area: carta; --cw: 1.75rem; box-shadow: none; transform: rotate(-6deg); }
+.gioco-riga > .ico { grid-area: carta; width: 1.75rem; height: 1.75rem; color: var(--testo-2); }
+.gioco-riga b { grid-area: nome; font: 400 var(--fs-3)/1.15 var(--font-titoli); }
+.gioco-riga-nota { grid-area: nota; display: flex; align-items: center; gap: .3em; font-size: var(--fs-2); color: var(--testo-2); }
+.gioco-riga-nota .ico { width: 1.1em; height: 1.1em; flex: none; }
+.dati-riga.gioco-riga-dati { grid-area: dati; flex-wrap: nowrap; gap: .625rem; }
+.gioco-riga-dati .dato .ico { color: var(--testo-2); }
 .gioco-riga:disabled { cursor: default; border-style: dashed; }
+/* il titolo del menu «⋯»: la carta del gioco, il nome e il codice del tavolo (una volta sola) */
+.titolo-tavolo { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .625rem; }
+.titolo-tavolo > .carta { --cw: 1.5rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
+.titolo-tavolo > .ico { width: 1.5rem; height: 1.5rem; flex: none; }
+.titolo-tavolo .dato-codice { font-size: var(--fs-3); color: var(--testo-2); }
 
 /* la lista dei seduti della TV (tv-salotto.js usa memberList) */
 .membri { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
