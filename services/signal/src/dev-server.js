@@ -1,6 +1,8 @@
 // Segnalazione · server di sviluppo e di prova (Node). Stesso protocollo del Durable Object online (rooms.js):
 // serve le pagine costruite in dist/ e le stanze su /ws/<stanza>?role=screen|ctl.
 // Uso: `npm run serve` (dopo `npm run build`), oppure startDevServer() dalle prove nel browser.
+// Le pagine e i file ricevono le intestazioni di dist/_headers (da apps/public/_headers) come dagli «static assets» di
+// Cloudflare: le prove nel browser girano con la stessa Content-Security-Policy della produzione.
 // Solo HTTP: in locale (localhost) il browser considera la pagina sicura; il telefono vero usa il sito online (HTTPS).
 
 import http from 'node:http';
@@ -16,6 +18,23 @@ import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/priva
 import { GAMES } from '../../../games/index.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
+
+/** Le regole di un file _headers di Cloudflare: una riga senza rientro è un percorso (* = qualunque seguito, :nome = un
+ *  pezzo), le righe rientrate «Nome: valore» sono le sue intestazioni, # commento. → [{ re, intestazioni: [[n, v]] }] */
+export function leggiIntestazioni(testo){
+  const regole = [];
+  for (const riga of String(testo).split(/\r?\n/)){
+    if (!riga.trim() || riga.trim().startsWith('#')) continue;
+    if (!/^\s/.test(riga)){
+      const re = new RegExp(`^${riga.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/:\w+/g, '[^/]+')}$`);
+      regole.push({ re, intestazioni: [] });
+    } else if (regole.length){
+      const i = riga.indexOf(':');
+      if (i > 0) regole.at(-1).intestazioni.push([riga.slice(0, i).trim(), riga.slice(i + 1).trim()]);
+    }
+  }
+  return regole;
+}
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
@@ -27,6 +46,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     const s = statoConfig(apiEnv, { runtime: 'node' });
     if (!s.ok) log('API: configurazione non valida, risponde 503:', s.problemi.join(' · '));
   }).catch((e) => log('errore', e));
+  // intestazioni delle pagine (dist/_headers); senza il file, nessuna (le prove con una cartella finta)
+  const intestazioni = readFile(join(dist, '_headers'), 'utf8').then(leggiIntestazioni, () => []);
   const rooms = new Map();          // id → { room, conns: Set, serial }
   const roomOf = id => {
     let r = rooms.get(id);
@@ -136,7 +157,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       let target = file;
       if (s?.isDirectory()){ target = join(file, 'index.html'); s = await stat(target).catch(() => null); }
       if (!s){ res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('non trovato'); }
-      res.writeHead(200, { 'content-type': TYPES[extname(target)] || 'application/octet-stream', 'cache-control': 'no-store' });
+      const extra = Object.fromEntries((await intestazioni).filter((r) => r.re.test(url.pathname)).flatMap((r) => r.intestazioni));
+      res.writeHead(200, { ...extra, 'content-type': TYPES[extname(target)] || 'application/octet-stream', 'cache-control': 'no-store' });
       res.end(await readFile(target));
     } catch (e){ res.writeHead(500); res.end(String(e)); }
   });

@@ -1,5 +1,7 @@
 // Prova della Content-Security-Policy nel browser (Chromium di Playwright), senza Cloudflare:
-//   npm run build && node tools/sicurezza/csp-prova.mjs [--applica]
+//   npm run build && node tools/sicurezza/csp-prova.mjs [--applica] [--url https://…]
+// Con --url prova un sito già acceso (wrangler dev, lo staging) invece del server di sviluppo: le pagine arrivano con
+// le intestazioni vere e la prova aggiunge comunque la CSP di apps/public/_headers.
 // Serve le pagine con il server di sviluppo e aggiunge a ogni pagina la CSP scritta in apps/public/_headers (il
 // server di sviluppo non legge _headers). Percorre inizio, catalogo, regole, leghe (crea una lega), tavolo, TV, due
 // telefoni, una partita con la TV, una contro il computer e l'archivio, e raccoglie ogni violazione (evento
@@ -19,7 +21,9 @@ const csp = headers.split('\n').find((r) => /^\s*Content-Security-Policy-Report-
   .replace(/;\s*report-uri [^;]+/, '').replace(/;\s*report-to [^;]+/, '');
 const nome = applica ? 'content-security-policy' : 'content-security-policy-report-only';
 
-const srv = await startDevServer({ port: 0, apiEnv: { APP_ENV: 'sviluppo' } });
+const iUrl = process.argv.indexOf('--url'), urlFuori = iUrl > 0 ? process.argv[iUrl + 1]?.replace(/\/+$/, '') : null;
+if (iUrl > 0 && !/^https?:\/\/[^/]+$/.test(urlFuori || '')){ console.error('uso: --url https://indirizzo-del-sito (senza percorso)'); process.exit(2); }
+const srv = urlFuori ? { url: urlFuori, close: async () => {} } : await startDevServer({ port: 0, apiEnv: { APP_ENV: 'sviluppo' } });
 // Le pagine riscritte da ctx.route non hanno più l'indirizzo locale e Chromium bloccherebbe i WebSocket verso
 // 127.0.0.1 (controlli di Local Network Access): in produzione pagina e WebSocket hanno la stessa origine pubblica.
 const browser = await playwright.chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'] });
@@ -130,6 +134,7 @@ try {
   await passo(tel, 'archivio /controller/', async () => { await tel.goto(`${srv.url}/controller/`); await tel.waitForTimeout(500); });
 } finally { await browser.close(); await srv.close(); }
 
+console.log(`sito: ${urlFuori || 'server di sviluppo'}`);
 console.log(`CSP ${applica ? 'APPLICATA' : 'in sola segnalazione'}: ${csp}`);
 console.log(`percorsi: ${visti.join(', ') || 'nessuno'}`);
 for (const v of violazioni) console.log(`  violazione [${v.pagina}] ${v.direttiva} ← ${v.bloccato}${v.campione ? ` «${v.campione}»` : ''}`);
