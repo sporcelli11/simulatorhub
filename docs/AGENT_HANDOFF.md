@@ -9,7 +9,7 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 Ultimo aggiornamento: **06/12/2026**, **informazioni come entità pubblicate** (diario passo 17): date, numeri e stati
 in etichette con icona e parola, testo lungo solo per titoli, descrizioni e regole (regole e correttivi in
 `docs/gaming-hub/redesign/14-informazioni-come-entita.md`; pagina privata «Informazioni come entità: prima e dopo»,
-link nel diario); con loro il **compagno computer della Briscola** che segue le convenzioni (voce 8 del confronto).
+https://claude.ai/artifact/1CfFoyudd6vurBwhWPBV1X); con loro il **compagno computer della Briscola** che segue le convenzioni (voce 8 del confronto).
 Prima, lo stesso giorno: **prima ondata dal confronto con i concorrenti pubblicata** (diario passo
 16): il tavolo non sparisce dopo un buco di rete, lo schermo come tavolo senza giocatore fantasma, avviso per i browser
 troppo vecchi, fonti delle regole senza siti commerciali, «Rivedi i suggerimenti» che fa quello che dice. Pagine
@@ -554,7 +554,7 @@ fuori dal repository (il repository è pubblico).
   «Patta» della Briscola in 3, scene mai sopra la fine, «Prima finisci la partita»), altre due revisioni sulle
   schermate vere prima/dopo e correzioni. Documento: `docs/gaming-hub/redesign/14-informazioni-come-entita.md` (§11-§13
   su correttivi, unione e revisione). Pagina privata con 12 coppie di schermate vere: «Informazioni come entità: prima
-  e dopo» (link in §0 quando pubblicata). Compagno della Briscola: vedi la voce 8 in
+  e dopo» (https://claude.ai/artifact/1CfFoyudd6vurBwhWPBV1X). Compagno della Briscola: vedi la voce 8 in
   `docs/gaming-hub/concorrenza/01-voce-degli-utenti.md` (numeri prima/dopo su 2000 partite). La nota del menu «Bravo:
   si ricorda le carte uscite» ora vale anche per la Briscola, ma a 2 giocatori il «bravo» usa la memoria solo a tallone
   finito. Prove: `npm test` 797 (796 verdi, 1 da fare); dopo `npx vite build` verdi `hub-tavolo`, `hub-rete`,
