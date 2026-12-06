@@ -185,3 +185,8 @@ dei competitors.»
   si pubblica il disegno in una pagina privata accanto alle schermate di oggi e si aspetta il suo parere (in
   particolare i posti laterali spostati negli angoli in alto sul telefono e il mio posto in basso a destra: scelta
   nostra, non presa da un concorrente). Poi T0-T9 di §9.
+- **Varianti: quattro scelte** (https://claude.ai/artifact/JFm9H2cG7xwM19MWbvtk5a, 06/12 pomeriggio): «ok» alle
+  proposte. Tressette «Ci si può chiamare fuori?» presente con «No» di base; Scala 40 «Chiusura in mano anche sotto i
+  40?» con «No» di base (come la FISCA); Rubamazzo «Si prende per somma?» con «No, solo carte uguali» di base (le
+  fonti più sicure, non le più numerose); Briscola «Quante smazzate?» con «Al meglio di 3» di base. Le altre dieci
+  opzioni di `docs/gaming-hub/ricerca/varianti-regionali.md` §4 con la regola di base proposta lì.
