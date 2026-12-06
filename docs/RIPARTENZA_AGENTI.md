@@ -23,9 +23,8 @@ ultime scelte dell'utente).
    in pacchetti git dentro il repository.
    ```sh
    git fetch docs/handoff/rami-locali/ondate-06-12.bundle \
-     unione/ondata3:unione/ondata3 ci/posti:ci/posti ci/conto:ci/conto ci/ritmo:ci/ritmo \
-     ci/rete2:ci/rete2 ci/cucu-giro:ci/cucu-giro ci/varianti:ci/varianti ci/piattaforma:ci/piattaforma \
-     ci/leghe2:ci/leghe2 prova/sigillo:prova/sigillo
+     ci/rete2:ci/rete2 ci/cucu-giro:ci/cucu-giro ci/varianti:ci/varianti ci/sostituto:ci/sostituto \
+     ci/piattaforma:ci/piattaforma ci/leghe2:ci/leghe2 prova/sigillo:prova/sigillo
    git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infra/fondamenta
    ```
 3. **Una cartella di lavoro per ramo.**
