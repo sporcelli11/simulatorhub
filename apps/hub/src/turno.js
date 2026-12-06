@@ -50,7 +50,9 @@ export function avvisoTurno({ doc = globalThis.document, nav = globalThis.naviga
       const passa = prima === false && ora;
       prima = ora; inVolo = false;
       titolo(ora ? TITOLO_TURNO : TITOLO);
-      if (!passa || silenzioso() || soloComputer(st) || !puoVibrare(nav, media)) return false;
+      // prima di un tocco sulla pagina il browser non vibra e scrive un errore nella console (Chrome, «Blocked call to
+      // navigator.vibrate»): si chiede solo dopo il primo tocco (navigator.userActivation, dove c'è)
+      if (!passa || silenzioso() || soloComputer(st) || !puoVibrare(nav, media) || nav.userActivation?.hasBeenActive === false) return false;
       try { return nav.vibrate(VIBRAZIONE) !== false; } catch { return false; }
     },
     /** Pagina nuova (un altro tavolo, il menu, la TV) o tavolo sparito: si riparte senza avviso e con il titolo di

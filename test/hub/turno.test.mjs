@@ -307,3 +307,13 @@ test('la carta nel secondo di «Annulla»: il titolo torna «Tavolata» subito; 
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
   assert.match(main, /mossaInAttesa = true;\n\s*turno\.giocata\(\);/, 'inviaMossa() lo dice appena la carta parte');
 });
+
+test('prima del primo tocco sulla pagina non si chiede la vibrazione (il browser la blocca con un errore)', () => {
+  const doc = pagina(), nav = { ...telefono(), userActivation: { hasBeenActive: false } };
+  const a = avvisoTurno({ doc, nav, media: dito });
+  a.mostra(stato()); assert.equal(a.mostra(stato(), { nastro: true }), false);
+  assert.deepEqual(nav.v, []); assert.equal(doc.title, TITOLO_TURNO, 'il titolo cambia lo stesso');
+  nav.userActivation.hasBeenActive = true;
+  a.mostra(stato()); a.mostra(stato(), { nastro: true });
+  assert.deepEqual(nav.v, [VIBRAZIONE]);
+});
