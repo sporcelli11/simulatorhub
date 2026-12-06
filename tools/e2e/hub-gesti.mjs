@@ -350,6 +350,10 @@ try {
     await p.evaluate(() => localStorage.setItem('tavolata.aiuto.trascina', '1'));
     await p.reload(); await p.waitForSelector('.finto-mano [data-play]');
     const sopra = async (carta) => {
+      // la mano si richiude dopo la carta giocata prima (morph di motion.js): si misura quando ha finito di muoversi,
+      // come farebbe un dito che punta la carta dove si è fermata
+      await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running'
+        && a.effect?.target?.closest?.('.finto-mano') && a.effect.getTiming().iterations !== Infinity), null, { timeout: 3000 });
       const c = await centro(p, `[data-play="${carta}"]`);   // prima nello schermo (la mano scorre), poi la scena
       await p.evaluate((k) => window.__prova.scena(k), carta);
       await p.waitForSelector('.scene-strato .scena');
