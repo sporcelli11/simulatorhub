@@ -3,6 +3,16 @@
 // Le cartelle nascono a serie di sei: una serie contiene tutti i 90 numeri una volta sola.
 // Premi, nell'ordine: ambo, terno, quaterna, cinquina (numeri sulla stessa riga) e tombola (tutta la cartella).
 // Ogni premio si assegna una volta; se più giocatori lo fanno con lo stesso numero, lo dividono.
+// Variante `stessaRiga` (Wikipedia, https://it.wikipedia.org/wiki/Tombola: «talvolta si introduce anche la regola
+// secondo la quale chi vince un premio su una riga non può vincere il premio successivo sulla stessa riga della stessa
+// cartella. Quindi chi fa un ambo sulla prima riga non può fare terno sulla prima, ma solo sulla seconda o sulla terza,
+// ma può comunque fare quaterna sempre sulla prima riga.» Subito dopo: «l'interpretazione più corretta stabilisce che
+// l'ambo, il terno, la quaterna e la cinquina possono essere eseguiti sulla stessa riga»). Valori: «Sì, tutti»
+// (predefinito, la regola ufficiale) e «No»: la riga di una cartella che ha preso un premio non vale per il premio
+// subito dopo (ambo → terno, terno → quaterna, quaterna → cinquina); vale di nuovo per quello dopo ancora. La tombola
+// è di tutta la cartella e non cambia. Per questo ogni vincitore di ambo, terno, quaterna e cinquina porta la riga
+// (row, da 0 a 2): è un dato pubblico, come al tavolo dove chi grida il premio legge i suoi numeri.
+// Fonti: varianti-regionali.md §2.10 e §4.1 n. 11 (ramo ci/varianti).
 // Chi tiene il banco estrae i numeri (posto 0); gli altri segnano. Lo stato tiene l'ordine di estrazione deciso alla
 // mescolata: nessuno può sapere il prossimo numero tranne chi detiene lo stato (server o dispositivo-tavolo).
 import { shuffle } from '../../packages/engine/src/rng.js';
@@ -72,16 +82,26 @@ export function makeSeries(rng){
 const rowHits = (row, drawn) => row.reduce((t, n) => t + (n && drawn.has(n) ? 1 : 0), 0);
 export const cardHits = (card, drawn) => card.reduce((t, row) => t + rowHits(row, drawn), 0);
 
-/** Chi fa il premio con il numero appena uscito: [{ seat, card }]. */
-function winnersOf(prize, s, drawn, last){
+/** Chi fa il premio con il numero appena uscito: [{ seat, card }] per la tombola, [{ seat, card, row }] per gli altri.
+ *  blocked: le righe che non valgono per questo premio (variante `stessaRiga`), come 'posto:cartella:riga'. */
+function winnersOf(prize, s, drawn, last, blocked = new Set()){
   const out = [];
   s.cards.forEach((cards, seat) => cards.forEach((card, i) => {
-    const hit = prize === 'tombola'
-      ? cardHits(card, drawn) === 15 && card.some((row) => row.includes(last))
-      : card.some((row) => row.includes(last) && rowHits(row, drawn) >= NEED[prize]);
-    if (hit) out.push({ seat, card: i });
+    if (prize === 'tombola'){
+      if (cardHits(card, drawn) === 15 && card.some((row) => row.includes(last))) out.push({ seat, card: i });
+      return;
+    }
+    const r = card.findIndex((row) => row.includes(last));
+    if (r >= 0 && rowHits(card[r], drawn) >= NEED[prize] && !blocked.has(`${seat}:${i}:${r}`)) out.push({ seat, card: i, row: r });
   }));
   return out;
+}
+/** Variante `stessaRiga` «No»: le righe che hanno preso il premio subito prima di questo. */
+function bloccate(s, prize){
+  const prev = PRIZES[PRIZES.indexOf(prize) - 1];
+  if (s.options.stessaRiga !== false || !prev || prize === 'tombola') return new Set();
+  const p = s.prizes.find((x) => x.prize === prev);
+  return new Set((p?.winners || []).map((w) => `${w.seat}:${w.card}:${w.row}`));
 }
 
 export default {
@@ -99,6 +119,9 @@ export default {
     tombolino: { default: false, values: [false, true], advanced: false,
       label: 'Dopo la tombola', names: { false: 'Si finisce', true: 'Si continua per il tombolino' },
       help: 'Con il tombolino si gioca ancora per una seconda tombola.' },
+    stessaRiga: { default: true, values: [true, false], advanced: true,
+      label: 'Premi sulla stessa riga?', names: { true: 'Sì, tutti', false: 'No, il premio dopo su un’altra riga' },
+      help: 'No: chi fa un premio su una riga non può fare il premio subito dopo sulla stessa riga di quella cartella.' },
   },
 
   setup({ seats, options, rng }){
@@ -123,7 +146,7 @@ export default {
     const done = s.prizes.map((p) => p.prize);
     const next = PRIZES.find((p) => !done.includes(p)) || (s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null);
     if (next){
-      let win = winnersOf(next === 'tombolino' ? 'tombola' : next, s, drawn, last);
+      let win = winnersOf(next === 'tombolino' ? 'tombola' : next, s, drawn, last, bloccate(s, next));
       if (next === 'tombolino'){                       // il tombolino non va a una cartella che ha già fatto tombola
         const first = s.prizes.find((p) => p.prize === 'tombola').winners;
         win = win.filter((w) => !first.some((f) => f.seat === w.seat && f.card === w.card));
