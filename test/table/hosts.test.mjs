@@ -105,6 +105,11 @@ class FakeWS {
   deserializeAttachment(){ return this.att && structuredClone(this.att); }
   last(pred = () => true){ return this.sent.findLast(pred); }
 }
+/** Il telefono risponde all'impronta del via con il suo numero (mazzo sigillato), come fa apps/hub/src/controlla.js. */
+async function numero(obj, ws, n = 'ab'){
+  const imp = ws.last((m) => m.t === 'stato')?.table.mescola?.impronta;
+  if (imp) await obj.webSocketMessage(ws, JSON.stringify({ t: 'numero', impronta: imp, numero: n.repeat(16) }));
+}
 function fakeCtx(){
   const store = new Map(), sockets = [];
   return { sockets, store,
@@ -131,7 +136,12 @@ test('Durable Object Table: creazione, vista privata, stato salvato, il computer
     await obj.webSocketMessage(phone, JSON.stringify({ t: 'bot' }));
     obj = new Table(ctx, {});                                  // dopo l'ibernazione lo stato si ricarica
     await obj.webSocketMessage(phone, JSON.stringify({ t: 'via' }));
+    assert.equal(tv.last().table.phase, 'salotto', 'il tavolo aspetta il numero del telefono');
+    assert.match(phone.last().table.mescola.impronta, /^[0-9a-f]{64}$/);
+    assert.equal(ctx.store.get('__alarm'), ctx.store.get('table').mescola.fino, 'l’allarme è puntato sulla fine dell’attesa');
+    await numero(obj, phone);
     assert.equal(tv.last().table.phase, 'partita');
+    assert.equal(tv.last().table.impronta, phone.last().table.impronta);
     assert.equal(tv.last().view.hand, undefined);
     assert.equal(phone.last().view.hand.length, 3);
     let guard = 0;
@@ -367,6 +377,7 @@ test('Durable Object Table: utente e sessione arrivano solo dalle intestazioni d
     await obj.webSocketMessage(bruno, JSON.stringify({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) }));
     await obj.webSocketMessage(anna, JSON.stringify({ t: 'gioco', game: 'briscola' }));
     await obj.webSocketMessage(anna, JSON.stringify({ t: 'via' }));
+    await numero(obj, anna); await numero(obj, bruno, 'cd');
     let guard = 0;
     while (anna.last((m) => m.t === 'stato').table.phase === 'partita'){
       for (const ws of [anna, bruno]){ const s = ws.last((m) => m.t === 'stato'); if (s.legal.length) await obj.webSocketMessage(ws, JSON.stringify({ t: 'mossa', action: s.legal[0] })); }

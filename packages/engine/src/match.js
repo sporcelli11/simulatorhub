@@ -103,7 +103,8 @@ export function createMatch(game, { seats, options, seed, saved } = {}){
       return game.status(state);
     },
     log: () => log.slice(),
-    /** Tutto ciò che serve per riprendere o rigiocare la partita. Contiene carte coperte: non va mai ai giocatori. */
+    /** Tutto ciò che serve per riprendere o rigiocare la partita. Contiene carte coperte: non va mai ai giocatori durante
+     *  la partita. A partita finita il tavolo manda la prova (seme, numeri, regole e mosse: sigillo.js), mai lo stato. */
     snapshot: () => ({ game: game.id, seats: n, options: opts, seed: sd, state, log: log.slice() }),
   };
 }

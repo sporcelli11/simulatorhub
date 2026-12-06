@@ -473,7 +473,9 @@ export function registra(lega, rapporto, now = Date.now()){
     else { tab.x.vince = righe.find((r) => r.esito === 'vinta').m; tab.x.partita = id; avanzaTabellone(lega); }
   }
   lega.contate = contate(lega) + 1;
-  lega.partite.push({ id, gioco, at: now, edizione: lega.edizione, righe, altri: posti.length - membri.length, annullata: false, ...(rigioca ? { rigioca: true } : {}) });
+  // l'impronta del mazzo (mazzo sigillato, packages/engine/src/sigillo.js): chi ha la prova della partita la ricontrolla
+  const impronta = typeof rapporto.impronta === 'string' && /^[0-9a-f]{64}$/.test(rapporto.impronta) ? rapporto.impronta : null;
+  lega.partite.push({ id, gioco, at: now, edizione: lega.edizione, righe, altri: posti.length - membri.length, annullata: false, ...(rigioca ? { rigioca: true } : {}), ...(impronta ? { impronta } : {}) });
   if (lega.partite.length > LEGA_LIMITI.partite) lega.partite.splice(0, lega.partite.length - LEGA_LIMITI.partite);
   lega.ultima = now;
   // la finale decide la lega: finisce subito, con chi l'ha vinta nell'albo d'oro
@@ -564,7 +566,7 @@ export function vista(lega, keyHash, now = Date.now()){
     admin: nomeDi(lega, lega.admin),
     classifica: classificaDi(lega).map((r) => ({ ...r, io: r.id === io.id })),
     ...(gara ? { gara } : {}),
-    partite: lega.partite.slice(-30).reverse().map((p) => ({ id: p.id, gioco: p.gioco, at: p.at, annullata: p.annullata, corrente: p.edizione === lega.edizione, ...(p.rigioca ? { rigioca: true } : {}),
+    partite: lega.partite.slice(-30).reverse().map((p) => ({ id: p.id, gioco: p.gioco, at: p.at, annullata: p.annullata, corrente: p.edizione === lega.edizione, ...(p.rigioca ? { rigioca: true } : {}), ...(p.impronta ? { impronta: p.impronta } : {}),
       altri: p.altri, righe: p.righe.map((r) => ({ nome: nomeDi(lega, r.m), rank: r.rank, punti: r.punti, esito: r.esito, io: r.m === io.id, ...(r.oltre ? { oltre: true } : {}) })) })),
     albo: lega.albo.slice().reverse(),
     storico: lega.storico.slice(-20).reverse().map((s) => ({ at: s.at, chi: s.chi == null ? null : nomeDi(lega, s.chi), cosa: s.cosa, dettaglio: s.dettaglio, ...(s.volte > 1 ? { volte: s.volte } : {}) })),

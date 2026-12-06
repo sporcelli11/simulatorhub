@@ -19,6 +19,9 @@ async function tavolo(names, { sostituto = true, game = 'briscola' } = {}){
   if (sostituto) assert.ok((await handle(table, atts[0], { t: 'sostituto', si: true }, { games, now: 1000 })).ok);
   const tutti = new Set(atts.map((a) => a.id));
   assert.ok((await handle(table, atts[0], { t: 'via' }, { games, now: 2000, online: tutti })).ok);
+  // i telefoni rispondono all'impronta del via con il loro numero (mazzo sigillato)
+  for (const [i, att] of atts.entries()) await handle(table, att, { t: 'numero', impronta: table.mescola?.impronta, numero: String(i + 1).repeat(32) }, { games, now: 2000, online: tutti });
+  assert.equal(table.phase, 'partita');
   presence(table, tutti, 2000);
   return { table, atts };
 }
