@@ -12,7 +12,8 @@
 //   Object e, quando esistono, database e segreti propri.
 // - env.sviluppo = SOLO per `wrangler dev --env sviluppo` sul proprio computer (Hyperdrive verso il Postgres locale):
 //   non si pubblica (l'id di Hyperdrive è finto apposta).
-// I binding (durable_objects, hyperdrive, ratelimits) e le variabili (vars) NON si ereditano: ogni ambiente li ripete.
+// I binding (durable_objects, hyperdrive, ratelimits) e le variabili (vars) NON si ereditano: ogni ambiente li ripete
+// (ROOMS, TABLES e LEGHE: test/api/ambienti.test.mjs). Le migrazioni (v1-v3) invece si ereditano dal livello principale.
 // TAVOLI_GIURISDIZIONE = «eu»: i tavoli nuovi nascono e restano in UE (services/signal/src/worker.js). In produzione
 // si aggiunge UNA volta, nello stesso rilascio che mette ACCOUNTS=accesi (06-ambienti-e-rilascio.md §4): i tavoli
 // aperti in quel momento finiscono. In sviluppo no: workerd in locale non ha le giurisdizioni.
@@ -37,7 +38,7 @@
     "staging": {
       "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti", "TAVOLI_GIURISDIZIONE": "eu" },
       "durable_objects": {
-        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }]
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
       },
       // limiti di frequenza (binding «Rate Limiting» dei Workers; namespace_id: numero scelto da noi, unico nell'account)
       "ratelimits": [
@@ -55,7 +56,7 @@
     "sviluppo": {
       "vars": { "APP_ENV": "sviluppo", "ACCOUNTS": "spenti" },
       "durable_objects": {
-        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }]
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
       },
       "ratelimits": [
         { "name": "RL_SENSIBILE", "namespace_id": "4901", "simple": { "limit": 10, "period": 60 } },
