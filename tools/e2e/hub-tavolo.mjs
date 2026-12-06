@@ -61,6 +61,17 @@ try {
   assert.equal(await anna.locator('#come-giocate').count(), 1);
   for (const m of ['tv', 'telefoni', 'computer']) assert.equal(await anna.locator(`.inizio [data-modo="${m}"]`).count(), 1, `modo ${m}`);
   assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
+  // sul telefono l'Inizio resta entro 15 parole visibili (09 §2.5, come contaParole di hub-partita.mjs): sotto il marchio
+  // solo «Gratis» e niente «Usa come tavolo», che è per gli schermi grandi (voci 5 e 10 del confronto)
+  assert.equal((await anna.innerText('.inizio .inizio-promessa')).trim(), 'Gratis');
+  assert.equal(await anna.locator('.inizio [data-act="schermo-tavolo"]').isVisible(), false, '«Usa come tavolo» non c\'è sul telefono');
+  const paroleInizio = await anna.evaluate(() => {
+    const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false; } return el.getClientRects().length > 0; };
+    const out = [], walk = document.createTreeWalker(document.querySelector('.inizio'), NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce') && vis(el)) out.push(n.textContent); }
+    return out.join(' ').match(/\p{L}[\p{L}'’]*/gu) || [];
+  });
+  assert.ok(paroleInizio.length <= 15, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 15): ${paroleInizio.join(' ')}`);
   // con le frecce (telecomando, tastiera) la scelta si sposta senza andare avanti; «Gioca …» segue la scelta
   await anna.focus('.inizio .carta-modo[aria-checked="true"]');
   await anna.keyboard.press('ArrowRight');

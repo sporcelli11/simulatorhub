@@ -69,9 +69,14 @@ header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
 button.bt.entra-codice { width: 3.25rem; min-height: 3rem; padding: 0; border-radius: .75rem; box-shadow: 0 4px 0 var(--spessore); }
 button.bt.entra-codice:active { box-shadow: 0 1px 0 var(--spessore); transform: translateY(3px); }
 .codice .errore { margin: 0; text-align: center; }
-/* «Usa questo schermo come tavolo» (voce 5): discreto, sotto il codice; sul telefono può stare sotto la piega */
+/* «Usa come tavolo» (voce 5): discreto, sotto il codice */
 .inizio-corpo .schermo-tavolo { align-self: center; margin-top: calc(var(--spazio-2) - var(--spazio-3)); font-size: var(--fs-2); color: var(--testo-2); }
 .inizio-corpo .schermo-tavolo .ico { width: 1.25rem; height: 1.25rem; }
+/* sul telefono l'Inizio resta entro 15 parole (09 §2.5): «Usa come tavolo» è per gli schermi grandi (tablet, computer,
+   browser della TV) e sotto il marchio resta «Gratis» */
+@media (max-width: 599.98px) {
+  .inizio-corpo .schermo-tavolo, .inizio-promessa .promessa-resto { display: none; }
+}
 .entra-corpo .codice { margin-top: var(--spazio-4); }
 
 /* ---------- catalogo del modo (08 S7, 09 §4): scaffali con le schede-mazzo, il modo nel chip ---------- */
@@ -150,7 +155,7 @@ button.modo-scelta[data-modo="telefoni"] .ico { background: var(--azzurro-500); 
 /* la regola da ricordare: un riquadro con il filo d'oro */
 .regole-chiave { margin: 0 0 var(--sp-5); padding: var(--sp-3) var(--sp-4); border-left: .3rem solid var(--oro-400); border-radius: 0 var(--r-2) var(--r-2) 0;
   background: var(--superficie-bassa); font-size: var(--fs-3); font-weight: var(--peso-forte); line-height: 1.35; }
-/* il computer vede solo le sue carte (voce 10): una riga piana sotto i passi, con l'icona del computer */
+/* «Il computer vede solo…» (voce 10): una riga piana sotto i passi, con l'icona del computer */
 .regole-computer { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-3) 0 0; color: var(--testo-2); line-height: var(--interlinea-testo); }
 .regole-computer .ico { flex: none; width: 1.375rem; height: 1.375rem; margin-top: .1em; }
 .regole-chiave-titolo { display: block; margin-bottom: var(--sp-1); font-size: var(--fs-2); font-weight: var(--peso-forte); letter-spacing: var(--spaziatura-maiuscole); text-transform: uppercase; color: var(--attenzione-testo); }

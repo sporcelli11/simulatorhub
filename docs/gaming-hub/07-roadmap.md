@@ -25,9 +25,9 @@ TV veri. Prossimo passo consigliato: provarlo in casa (fase 2, L2) e intanto cos
 
 ## Come si prova adesso
 
-Sul sito pubblicato: aprire la pagina principale su TV, computer o tablet → «Usa questo schermo come tavolo» (in fondo,
-sotto i tre modi e il codice) → la pagina mostra subito codice e QR → con due telefoni inquadrare il QR e scrivere il
-nome: il primo che entra è il capotavola, sceglie il gioco e tocca «Via!». Dal telefono: «Con la TV» → il gioco →
-«Collega la TV» (Chromecast, oppure lo schermo duplicato).
+Sul sito pubblicato: aprire la pagina principale su TV, computer o tablet → «Usa come tavolo» (in fondo, sotto i tre
+modi e il codice; c'è solo sugli schermi larghi almeno 600 px, non sul telefono) → la pagina mostra subito codice e QR →
+con due telefoni inquadrare il QR e scrivere il nome: il primo che entra è il capotavola, sceglie il gioco e tocca
+«Via!». Dal telefono: «Con la TV» → il gioco → «Collega la TV» (Chromecast, oppure lo schermo duplicato).
 In sviluppo: `npm test` (prove), `npm run e2e:hub` (TV e telefoni simulati, screenshot in `tools/e2e/out/`),
 `npm run dev` (sito in locale su `http://127.0.0.1:8787`).

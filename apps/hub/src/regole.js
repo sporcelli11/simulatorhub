@@ -92,10 +92,12 @@ const FILA = {
 };
 
 /** Una riga in ogni foglio delle regole dei giochi con il computer (01-voce-degli-utenti.md §6.1, voce 10; schema P01:
- *  «il computer vede le mie carte»). È vero nel codice: il tavolo dà al computer solo la vista del suo posto e le mosse
- *  valide di quel posto (services/table/src/table.js, tick; la prova è in test/hub/muri.test.mjs). Scritta qui una volta
- *  per tutti i giochi, nella pagina delle regole e nel foglio al tavolo. */
-export const RIGA_COMPUTER = 'Il computer vede solo le sue carte e gioca le mosse che puoi fare tu.';
+ *  «il computer vede le mie carte»). È vero nel codice: il tavolo dà al computer la stessa vista che darebbe a un
+ *  telefono al suo posto e le mosse valide di quel posto (services/table/src/table.js, tick; la prova è in
+ *  test/hub/muri.test.mjs, anche nella Briscola in quattro). Non «solo le sue carte»: nella Briscola in quattro, finito il
+ *  mazzo, i compagni vedono le carte l'uno dell'altro (carteDelCompagno, Sì di solito), e così anche il computer
+ *  compagno. Scritta qui una volta per tutti i giochi, nella pagina delle regole e nel foglio al tavolo. */
+export const RIGA_COMPUTER = 'Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi fare tu.';
 
 /** Testo di una regola: sicuro, con «**parola**» in grassetto (si usa poco: la cosa che non si deve perdere). */
 const forte = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');

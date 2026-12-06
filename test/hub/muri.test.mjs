@@ -5,8 +5,10 @@
 //     abbonamento, sblocca): nelle pagine disegnate e nei file che hanno testi visibili;
 //   - le righe nuove ci sono: sotto il marchio, nell'invito, nella descrizione della pagina, in «Come funziona», nelle
 //     regole dei giochi con il computer (una riga sola, scritta una volta in regole.js);
-//   - quello che dicono è vero nel codice: il computer riceve solo la vista del suo posto e sceglie tra le mosse valide
-//     di quel posto (services/table/src/table.js, tick); nessun tempo per il turno; nessuno toglie una persona dal tavolo.
+//   - quello che dicono è vero nel codice: il computer riceve la stessa vista di un telefono al suo posto e sceglie tra
+//     le mosse valide di quel posto (services/table/src/table.js, tick), con il minimo e il massimo dei posti e nella
+//     Briscola in quattro fino alla fine (il compagno vede le carte del compagno); nessun tempo per il turno; nessuno
+//     toglie una persona dal tavolo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -75,16 +77,19 @@ test('la prova dei muri li trova davvero', () => {
 });
 
 // ---------- le righe che dicono ciò che è vero ----------
-test('inizio: sotto il marchio «Gratis, senza pubblicità, senza account», anche con «Torna al tavolo»', () => {
+// sul telefono resta «Gratis» (menu.css nasconde .promessa-resto sotto i 600 px): l'Inizio resta entro 15 parole
+const RIGA_PROMESSA = '<p class="inizio-promessa">Gratis<span class="promessa-resto">, senza pubblicità, senza account</span></p>';
+test('inizio: sotto il marchio «Gratis, senza pubblicità, senza account» (sul telefono «Gratis»), anche con «Torna al tavolo»', () => {
   assert.equal(PROMESSA, 'Gratis, senza pubblicità, senza account');
   const oggi = new Date('2026-12-06T10:00:00');
   const html = menuScreen({ view: 'inizio' }, { oggi }).html;
   const testa = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
-  assert.match(testa, /<a class="marchio"[\s\S]*?<\/a>[\s\S]*<p class="inizio-promessa">Gratis, senza pubblicità, senza account<\/p>/, 'nella barra, dopo il marchio');
-  assert.equal(vista(html).split(PROMESSA).length - 1, 1, 'una volta sola');
+  assert.ok(testa.indexOf('<a class="marchio"') < testa.indexOf(RIGA_PROMESSA), 'nella barra, dopo il marchio');
+  assert.equal(html.split('class="inizio-promessa"').length - 1, 1, 'una volta sola');
+  assert.equal(RIGA_PROMESSA.replace(/<[^>]+>/g, ''), PROMESSA, 'le due parti fanno la riga intera, senza spazi in più');
   try {
     ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
-    assert.match(menuScreen({ view: 'inizio' }, { oggi }).html, /<p class="inizio-promessa">Gratis, senza pubblicità, senza account<\/p>/, 'anche quando il nome del marchio lascia posto al tavolo');
+    assert.ok(menuScreen({ view: 'inizio' }, { oggi }).html.includes(RIGA_PROMESSA), 'anche quando il nome del marchio lascia posto al tavolo');
   } finally { ricordo.set('tavolata.tavoli', null); }
 });
 
@@ -111,8 +116,10 @@ test('«Come funziona»: «Si paga qualcosa?» e il tempo per il turno, una doma
   for (const parola of ['gratis', 'pubblicità']) assert.equal((vista(html).match(new RegExp(parola, 'gi')) || []).length, 1, `«${parola}» una volta sola`);
 });
 
-test('regole: nei giochi con il computer una riga dice che vede solo le sue carte; nella pagina e nel foglio, una volta', () => {
-  assert.equal(RIGA_COMPUTER, 'Il computer vede solo le sue carte e gioca le mosse che puoi fare tu.');
+test('regole: nei giochi con il computer una riga dice che vede solo quello che vedresti tu al suo posto; nella pagina e nel foglio, una volta', () => {
+  // non «solo le sue carte»: nella Briscola in quattro, finito il mazzo, il computer compagno vede le carte del compagno
+  // (carteDelCompagno, Sì di solito), come una persona al suo posto; la prova della verità è più in basso
+  assert.equal(RIGA_COMPUTER, 'Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi fare tu.');
   for (const id of Object.keys(GAMES)){
     for (const html of [regoleHTML(id, { pre: 'pr' }), regoleHTML(id, { pre: 'f', opzioni: predefinite(GAMES[id].rules) })]){
       const n = vista(html).split(RIGA_COMPUTER).length - 1;
@@ -120,7 +127,7 @@ test('regole: nei giochi con il computer una riga dice che vede solo le sue cart
         assert.equal(n, 1, `${id}: una volta`);
         // nella sezione «In breve», con l'icona del computer accanto (icons.js: bot, un giocatore del computer)
         const breve = html.slice(html.indexOf('-breve"'), html.indexOf('</section>', html.indexOf('-breve"')));
-        assert.match(breve, /<p class="regole-computer"><svg[^>]*data-ico="bot"[\s\S]*?<\/svg><span>Il computer vede solo le sue carte e gioca le mosse che puoi fare tu\.<\/span><\/p>/, id);
+        assert.match(breve, /<p class="regole-computer"><svg[^>]*data-ico="bot"[\s\S]*?<\/svg><span>Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi fare tu\.<\/span><\/p>/, id);
       } else assert.equal(n, 0, `${id}: senza computer la riga non c'è`);
     }
   }
@@ -137,34 +144,62 @@ async function tavolo(nomi, gioco){
   return { table, atts };
 }
 
-test('vero: il computer riceve solo la vista del suo posto e sceglie tra le mosse valide di quel posto (tick, table.js)', async () => {
-  for (const id of Object.keys(GAMES).filter((k) => GAMES[k].bot)){
-    const visti = [];
-    const spia = { ...GAMES, [id]: { ...GAMES[id], bot: (view, legal, opts) => { visti.push({ view, legal }); return GAMES[id].bot(view, legal, opts); } } };
-    const { table, atts } = await tavolo(['Anna'], id);
-    const min = GAMES[id].rules.players.allowed ? Math.min(...GAMES[id].rules.players.allowed) : GAMES[id].rules.players.min;
-    for (let i = 1; i < Math.max(2, min); i++) assert.ok((await handle(table, atts[0], { t: 'bot' }, { games, now: 1000 })).ok);
-    assert.ok((await handle(table, atts[0], { t: 'via' }, { games, now: 1000 })).ok, id);
-    let now = 1000;
-    for (let k = 0; k < 400 && table.phase === 'partita' && visti.length < 6; k++){
-      const s = stateFor(table, atts[0], { games });
-      // Anna gioca come il computer (così non gira a vuoto tra «prepara» e «togli» della Scala 40)
-      if (s.legal.length){ await handle(table, atts[0], { t: 'mossa', action: GAMES[id].bot(s.view, s.legal, { level: 'normale', rnd: Math.random }) }, { games, now }); continue; }
-      if (table.botAt == null) break;
-      now = table.botAt;
-      const prima = structuredClone(table), n = visti.length;
-      assert.ok(tick(table, { games: spia, now }), id);
-      const v = visti[n];
-      if (!v) continue;
-      // la vista data al computer è quella che riceverebbe un telefono seduto al suo posto; le mosse sono quelle del posto
-      const comeTelefono = (m) => stateFor(prima, { role: 'p', id: m.id }, { games });
-      const suo = prima.members.find((m) => m.bot && prima.seats.includes(m.id) && JSON.stringify(comeTelefono(m).view) === JSON.stringify(v.view));
-      assert.ok(suo, `${id}: il computer ha ricevuto una vista che non è quella del suo posto`);
-      const sueMosse = comeTelefono(suo).legal.map((a) => JSON.stringify(a));
-      for (const a of v.legal) assert.ok(sueMosse.includes(JSON.stringify(a)), `${id}: ${JSON.stringify(a)} non è una mossa valida del suo posto`);
-    }
-    assert.ok(visti.length > 0, `${id}: il computer ha giocato almeno una volta`);
+/** Anna e posti-1 computer giocano a id; a ogni mossa del computer (tick) si controlla che la vista che riceve sia quella
+ *  che riceverebbe un telefono seduto al suo posto e che scelga tra le mosse valide di quel posto. Restituisce le viste
+ *  date al computer. tutta: fino alla fine della partita (altrimenti bastano le prime 6 mosse del computer). */
+async function provaVistaDelComputer(id, posti, { tutta = false } = {}){
+  const visti = [];
+  const spia = { ...GAMES, [id]: { ...GAMES[id], bot: (view, legal, opts) => { visti.push({ view, legal }); return GAMES[id].bot(view, legal, opts); } } };
+  const { table, atts } = await tavolo(['Anna'], id);
+  for (let i = 1; i < posti; i++) assert.ok((await handle(table, atts[0], { t: 'bot' }, { games, now: 1000 })).ok);
+  assert.ok((await handle(table, atts[0], { t: 'via' }, { games, now: 1000 })).ok, `${id} in ${posti}`);
+  assert.equal(table.seats.length, posti, `${id}: ${posti} posti`);
+  let now = 1000;
+  for (let k = 0; k < (tutta ? 3000 : 400) && table.phase === 'partita' && (tutta || visti.length < 6); k++){
+    const s = stateFor(table, atts[0], { games });
+    // Anna gioca come il computer (così non gira a vuoto tra «prepara» e «togli» della Scala 40)
+    if (s.legal.length){ await handle(table, atts[0], { t: 'mossa', action: GAMES[id].bot(s.view, s.legal, { level: 'normale', rnd: Math.random }) }, { games, now }); continue; }
+    if (table.botAt == null) break;
+    now = table.botAt;
+    const prima = structuredClone(table), n = visti.length;
+    assert.ok(tick(table, { games: spia, now }), id);
+    const v = visti[n];
+    if (!v) continue;
+    // la vista data al computer è quella che riceverebbe un telefono seduto al suo posto; le mosse sono quelle del posto
+    const comeTelefono = (m) => stateFor(prima, { role: 'p', id: m.id }, { games });
+    const suo = prima.members.find((m) => m.bot && prima.seats.includes(m.id) && JSON.stringify(comeTelefono(m).view) === JSON.stringify(v.view));
+    assert.ok(suo, `${id} in ${posti}: il computer ha ricevuto una vista che non è quella del suo posto`);
+    const sueMosse = comeTelefono(suo).legal.map((a) => JSON.stringify(a));
+    for (const a of v.legal) assert.ok(sueMosse.includes(JSON.stringify(a)), `${id} in ${posti}: ${JSON.stringify(a)} non è una mossa valida del suo posto`);
   }
+  assert.ok(visti.length > 0, `${id} in ${posti}: il computer ha giocato almeno una volta`);
+  if (tutta) assert.notEqual(table.phase, 'partita', `${id} in ${posti}: la partita è arrivata alla fine`);
+  return visti;
+}
+/** I numeri di posti da provare: il minimo e il massimo del gioco (al massimo 8, quanti ne disegna il tavolo comune). */
+const postiDa = (rules) => {
+  const p = rules.players.allowed || [rules.players.min, rules.players.max];
+  return [...new Set([Math.max(2, Math.min(...p)), Math.min(8, Math.max(...p))])];
+};
+
+test('vero: il computer riceve solo la vista del suo posto e sceglie tra le mosse valide di quel posto (tick, table.js), con il minimo e il massimo dei posti', async () => {
+  for (const id of Object.keys(GAMES).filter((k) => GAMES[k].bot)){
+    for (const posti of postiDa(GAMES[id].rules)) await provaVistaDelComputer(id, posti);
+  }
+});
+
+test('vero anche nella Briscola in quattro: finito il mazzo il computer compagno vede le carte del compagno, come chi siede al suo posto', async () => {
+  // carteDelCompagno è Sì di solito (games/briscola/rules.js): la riga delle regole non può dire «solo le sue carte»
+  assert.equal(GAMES.briscola.rules.options.carteDelCompagno.default, true);
+  const visti = await provaVistaDelComputer('briscola', 4, { tutta: true });
+  const conCompagno = visti.filter((v) => v.view.partnerHand);
+  assert.ok(conCompagno.length > 0, 'il caso succede davvero: almeno una vista con le carte del compagno');
+  assert.ok(conCompagno.every((v) => v.view.stockCount === 0), 'solo a mazzo finito');
+  assert.doesNotMatch(RIGA_COMPUTER, /sue carte/);
+  // la pagina delle regole della Briscola dice tutte e due le cose, e non si contraddicono
+  const pagina = vista(regoleHTML('briscola', { pre: 'pr' }));
+  assert.ok(pagina.includes(RIGA_COMPUTER));
+  assert.match(pagina, /compagn/);
 });
 
 test('vero: nessun tempo per il turno (il tavolo non si sveglia per chi pensa) e nessuno toglie una persona dal tavolo', async () => {

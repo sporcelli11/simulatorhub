@@ -146,9 +146,10 @@ function renderMenu(r){
   paint(key, html);
 }
 /** Apre un tavolo nuovo e ci entra. extra: { game?, modo: 'tv' | 'telefoni' | 'computer', opzioni?, solo?: { posti, livello }, lega? }
- *  schermo: «Usa questo schermo come tavolo» dalla pagina d'inizio (01-voce-degli-utenti.md §6.1, voce 5): questo
- *  schermo va dritto alla pagina della TV (#/tv/CODICE), senza nome e senza posto; il QR c'è subito e il primo telefono
- *  che entra è il capotavola (table.js, capoOf). Il tavolo non si ricorda tra gli ultimi: qui non c'è un posto. */
+ *  schermo: «Usa come tavolo» dalla pagina d'inizio, sugli schermi da 600 px in su (01-voce-degli-utenti.md §6.1,
+ *  voce 5): questo schermo va dritto alla pagina della TV (#/tv/CODICE), senza nome e senza posto; il QR c'è subito e il
+ *  primo telefono che entra è il capotavola (table.js, capoOf). Il tavolo non si ricorda tra gli ultimi: qui non c'è un
+ *  posto. */
 async function openTable(extra, { schermo = false } = {}){
   const box = app.querySelector('.errore');
   if (aprendo) return;
@@ -566,10 +567,10 @@ document.addEventListener('submit', (e) => {
   }
 });
 // nel menu le frecce (anche del telecomando) spostano la scelta, come nel menu di un videogioco; nella mano dei modi
-// destra e sinistra cambiano la carta scelta (radiogroup), su e giù escono dalla mano. In un campo di una riga destra e
-// sinistra muovono il cursore, su e giù escono dal campo: con il telecomando dal codice dell'Inizio si arriva a «Entra»
-// e a «Usa questo schermo come tavolo» (prima le frecce restavano chiuse nel campo)
-const nelCampo = (e) => e.target.matches?.('select, textarea') || (e.target.matches?.('input') && /Left|Right/.test(e.key));
+// destra e sinistra cambiano la carta scelta (radiogroup), su e giù escono dalla mano. Nei campi le frecce restano al
+// campo (cursore, scelte a gruppo come «Quanto dura», caselle, nomi), tranne su e giù nel codice (le cinque caselle):
+// da lì con il telecomando si arriva a «Entra» e a «Usa come tavolo» dell'Inizio (prima restavano chiuse nel codice)
+const nelCampo = (e) => e.target.matches?.('select, textarea') || (e.target.matches?.('input') && (/Left|Right/.test(e.key) || !e.target.matches('.caselle input')));
 addEventListener('keydown', (e) => {
   if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || nelCampo(e) || document.querySelector('dialog[open]')) return;
   const carta = document.activeElement?.closest?.('.mano-modi .carta-modo');

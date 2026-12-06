@@ -105,16 +105,19 @@ function presto(){
 }
 /** Quello che è già vero, sotto il marchio (01-voce-degli-utenti.md §6.1, voce 10; schemi P35, P06): nessun prezzo,
  *  nessuna pubblicità (index.html non carica script di terzi), nessun account. La stessa frase nella descrizione della
- *  pagina (index.html); test/hub/muri.test.mjs controlla che ci sia. */
+ *  pagina (index.html); test/hub/muri.test.mjs controlla che ci sia. Sul telefono resta la prima parola, «Gratis»
+ *  (menu.css): con la riga intera l'Inizio avrebbe 19 parole, oltre il tetto di 15 (09-pelle-sul-tavolo.md §2.5). Che
+ *  non c'è pubblicità e non si chiede un account lo mostra la pagina stessa; che è gratis no. */
 export const PROMESSA = 'Gratis, senza pubblicità, senza account';
+const PROMESSA_TELEFONO = PROMESSA.split(',')[0];
 
 /** Inizio (08 S1-S5, 09 §4): «Torna al tavolo» se c'è (chip nella barra), sotto il marchio la PROMESSA, «Come
  *  giocate?» con la mano dei tre modi e il pulsante «Gioca …», «Hai un codice?» con cinque caselle e il tasto rosso, e
- *  in fondo, discreto, «Usa questo schermo come tavolo» (voce 5, schemi P25-P27: un tablet, un computer o il browser di
- *  una TV senza Chromecast apre un tavolo e ne è la TV, senza nome; main.js). Il modo scelto si ricorda entrando nel
- *  catalogo (#/modo/<modo>); la mano parte dall'ultimo modo scelto. Un tocco su una carta la sceglie e, dopo la
- *  pioggia di semi, porta al catalogo (08 §8: un tocco per il modo); con le frecce o il telecomando la scelta si sposta
- *  e «Gioca …» va avanti (main.js). */
+ *  in fondo, discreto e solo da 600 px in su, «Usa come tavolo» (voce 5, schemi P25-P27: un tablet, un computer o il
+ *  browser di una TV senza Chromecast apre un tavolo e ne è la TV, senza nome; main.js). Il modo scelto si ricorda
+ *  entrando nel catalogo (#/modo/<modo>); la mano parte dall'ultimo modo scelto. Un tocco su una carta la sceglie e,
+ *  dopo la pioggia di semi, porta al catalogo (08 §8: un tocco per il modo); con le frecce o il telecomando la scelta si
+ *  sposta e «Gioca …» va avanti (main.js). */
 function menuInizio(oggi){
   const torna = ultimoTavolo(oggi.getTime());
   const tg = torna && gameInfo(torna.gioco);
@@ -125,13 +128,13 @@ function menuInizio(oggi){
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Tavolata: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Tavolata</span>'}</a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${torna.codice}: torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
     <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span>
-    <p class="inizio-promessa">${PROMESSA}</p></header>
+    <p class="inizio-promessa">${PROMESSA_TELEFONO}<span class="promessa-resto">${PROMESSA.slice(PROMESSA_TELEFONO.length)}</span></p></header>
   <main class="contenuto inizio-corpo">
     <h1 class="titolo-schermo" id="come-giocate">Come giocate?</h1>
     <div class="mano-modi" role="radiogroup" aria-labelledby="come-giocate">${MODI.map(carta).join('')}</div>
     <a class="bt gioca-modo" href="#/modo/${scelto.id}" data-nav>${ICON.gioca}<span>${scelto.gioca}</span></a>
     ${moduloCodice('Hai un codice?')}
-    <button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo">${ICON.tv}<span>Usa questo schermo come tavolo</span></button>
+    <button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo">${ICON.tv}<span>Usa come tavolo</span>${soloVoce(' questo schermo')}</button>
   </main></div>`;
 }
 /** «Hai un codice?»: cinque caselle incassate (un campo solo sotto, le lettere le copia main.js) e il tasto rosso. */

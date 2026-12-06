@@ -6,9 +6,10 @@
 // (navigator.presentation.receiver) non mostra i comandi di duplicazione; «Usa questo schermo come tavolo» con due
 // telefoni: chi lo usa lascia il posto, l'altro diventa subito capotavola e la partita parte senza fantasma (#4); il
 // telefono passa alla TV solo quando il tavolo conferma l'uscita: se l'«esci» non arriva, o arriva dopo il via, resta
-// al suo posto (lo dice, oppure il foglio dice «Prima finisci la partita»); dalla pagina d'inizio «Usa questo schermo
-// come tavolo», raggiunto con le frecce del telecomando, apre un tavolo come TV con il QR subito, senza nome, e il primo
-// telefono che entra è il capotavola (#5).
+// al suo posto (lo dice, oppure il foglio dice «Prima finisci la partita»); dalla pagina d'inizio di uno schermo grande
+// «Usa come tavolo», raggiunto con le frecce del telecomando, apre un tavolo come TV con il QR subito, senza nome, e il
+// primo telefono che entra è il capotavola (#5); le frecce escono solo dal campo del codice, non dalle scelte a gruppo
+// né dagli altri campi (#/leghe/nuova).
 // Non prova un Chromecast vero: quello resta DA VERIFICARE con un dispositivo.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -216,12 +217,31 @@ try {
   assert.deepEqual(stD.table.members.map((m) => m.name).sort(), ['Dario', 'Elena']);
   assert.ok(stD.table.members.every((m) => m.seat != null && m.on), 'Elena è seduta e collegata: nessun fantasma');
 
-  console.log('· dalla pagina d\'inizio: «Usa questo schermo come tavolo» apre un tavolo come TV, con il QR; il primo telefono che entra è il capotavola (#5)');
+  console.log('· dalla pagina d\'inizio: «Usa come tavolo» apre un tavolo come TV, con il QR; il primo telefono che entra è il capotavola (#5)');
   // il browser di una TV senza Chromecast (o un computer, un tablet): niente trasmissione, si va con le frecce del telecomando
   const schermo = await page({ viewport: { width: 1920, height: 1080 } }, 'Schermo', [SENZA_TRASMISSIONE]);
+  // le frecce restano nei campi e nelle scelte a gruppo; escono solo dal codice (main.js, nelCampo)
+  await schermo.goto(`${srv.url}/#/leghe/nuova`);
+  await schermo.waitForSelector('[data-form="lega-nuova"] input[name="durata"]');
+  const durata = () => schermo.evaluate(() => ({ scelta: document.querySelector('input[name="durata"]:checked')?.value, fuoco: document.activeElement?.name }));
+  await schermo.focus('input[name="durata"]:checked');
+  const primaD = await durata();
+  await schermo.keyboard.press('ArrowDown');
+  const dopoD = await durata();
+  assert.equal(dopoD.fuoco, 'durata', `con giù il fuoco resta nella scelta «Quanto dura»: ${JSON.stringify(dopoD)}`);
+  assert.notEqual(dopoD.scelta, primaD.scelta, `con giù la durata cambia: ${JSON.stringify([primaD, dopoD])}`);
+  for (const campo of ['nomeLega', 'nome']){
+    await schermo.focus(`input[name="${campo}"]`);
+    for (const k of ['ArrowDown', 'ArrowUp']){
+      await schermo.keyboard.press(k);
+      assert.equal(await schermo.evaluate(() => document.activeElement?.name), campo, `${k} nel campo «${campo}»: il fuoco resta`);
+    }
+  }
   await schermo.goto(srv.url);
   await schermo.waitForSelector('.inizio [data-act="schermo-tavolo"]');
-  assert.match(await schermo.textContent('.inizio .inizio-promessa'), /^Gratis, senza pubblicità, senza account$/);
+  // da 600 px in su la riga sotto il marchio è intera e c'è il pulsante (sul telefono no: hub-tavolo.mjs)
+  assert.equal((await schermo.innerText('.inizio .inizio-promessa')).trim(), 'Gratis, senza pubblicità, senza account');
+  assert.equal((await schermo.innerText('.inizio [data-act="schermo-tavolo"] span:not(.solo-voce)')).trim(), 'Usa come tavolo');
   await schermo.focus('.inizio .gioca-modo');
   for (let i = 0; i < 4 && !await schermo.evaluate(() => document.activeElement?.dataset.act === 'schermo-tavolo'); i++) await schermo.keyboard.press('ArrowDown');
   assert.equal(await schermo.evaluate(() => document.activeElement?.dataset.act), 'schermo-tavolo', 'con le frecce del telecomando si arriva al pulsante, anche passando dal codice');
