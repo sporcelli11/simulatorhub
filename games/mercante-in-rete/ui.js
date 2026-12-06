@@ -28,6 +28,9 @@ const colsFor = (n) => (n <= 6 ? n : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n 
 /** Nome del premio: il più ricco è il primo. index 0 = il più piccolo. */
 const prizeName = (v, index) => `${v.prizes.length - index}° premio`;
 /** Il premio in breve: l'ordinale «1°» (sul telefono basta quello accanto al dorso; la parola «premio» resta sulla TV). */
+/** Da quante carte in vendita la fila delle vendite va su tre righe sulla TV (1920×1080, da 7 posti): allora la testa e
+ *  i posti si stringono (style.css, .mr-tante), altrimenti la terza riga finiva sotto i posti (hub-partita B-7). */
+const TANTE_VENDITE = 10;
 const prizeOrd = (v, index) => `${v.prizes.length - index}°<span class="mr-premio-parola"> premio</span>`;
 
 /** Una figura scoperta. */
@@ -141,7 +144,7 @@ export default {
     const doppie = iniziali(st);
     const sale = v.offers.length ? `<div class="mr-vendite" role="group" aria-label="In vendita tra giocatori">${etichetta('In vendita')}${v.offers.map((o) => offertaHTML(st, o, doppie)).join('')}</div>` : '';
     const cols = colsFor(seats.length);
-    return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : ''}">
+    return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : ''}${v.offers.length >= TANTE_VENDITE ? ' mr-tante' : ''}">
       <div class="mr-testa">
         <div class="mr-monte">${etichetta('In tavola')}<b>${gett(v.pot)}</b></div>
         <div class="mr-premi" role="group" aria-label="Carte premio">${prizesHTML(st)}</div>
