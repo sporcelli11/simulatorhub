@@ -152,3 +152,22 @@ test('motion.js: la carta lasciata dal dito parte da dove l\'ha lasciata (parten
     partenza('D7', null);
   } finally { Object.assign(g, prima); }
 });
+
+test('motion.js: la partenza può essere una funzione, letta all\'istantanea (la carta toccata è ancora in volo, 01 voce 19)', () => {
+  const g = globalThis;
+  const prima = { matchMedia: g.matchMedia, getComputedStyle: g.getComputedStyle, document: g.document };
+  g.matchMedia = () => ({ matches: false });
+  g.getComputedStyle = () => ({ getPropertyValue: () => '280ms' });
+  g.document = { documentElement: {} };
+  try {
+    const radice = { querySelectorAll: () => [], querySelector: () => null };
+    let dove = { left: 10, top: 300, width: 60, height: 100 };
+    partenza('B5', () => dove);
+    assert.deepEqual(snapshot(radice).get('B5').r, dove);
+    dove = { left: 40, top: 120, width: 60, height: 100 };   // la copia è salita verso il tavolo
+    assert.deepEqual(snapshot(radice).get('B5').r, dove, 'si legge dov\'è adesso, non dov\'era quando è partita');
+    dove = null;   // la copia non c'è più: nessuna partenza
+    assert.equal(snapshot(radice).has('B5'), false);
+    partenza('B5', null);
+  } finally { Object.assign(g, prima); }
+});

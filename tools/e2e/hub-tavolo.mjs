@@ -360,6 +360,8 @@ try {
   await nuovaPartita();   // fermi sulla mano: la mano disegnata compare una volta e si ricorda
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });
   await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
+  await solo.waitForTimeout(1500);
+  assert.equal(await solo.locator('.gesti-aiuto').count(), 0, 'una volta sola');
   assert.deepEqual(await aiuti(), ['tavolata.aiuto.trascina', 'tavolata.giocato.briscola', 'tavolata.intro'], 'aiuti già visti');
   await solo.evaluate(() => { location.hash = '#/come'; });
   await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');

@@ -13,7 +13,7 @@ import { ICON } from './icons.js';
 import { joinUrl } from './cast.js';
 import { classiche, predefinite } from './regole.js';
 import { cartaGioco } from './menu.js';
-import { dato, persona, segnoPersona, stato, soloVoce } from './dati.js';
+import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo } from './dati.js';
 import { testoVisibile } from './frasi.js';
 
 export function qrSvg(text){
@@ -201,11 +201,13 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   const invitaGrande = capo && g && !conTv && n === 1;
   // lega: la riga «Partita della lega …» (leghe.js); tondoLega: il capotavola ha leghe e può scegliere per quale si gioca
   const tondi = `<div class="tondi">${invitaGrande ? '' : tondo(invita, 'condividi', 'Invita', { extra: `data-code="${r.code}"` })}${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && GAMES[g?.id]?.bot ? tondo('foglio-computer', 'bot', 'Computer') : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
+  // il ritmo scelto dal capotavola (backlog 28), per tutti: un dato, scritto solo quando non è quello di sempre
+  const rt = ritmoTavolo(st.table.ritmo), ritmo = rt ? dato(rt) : '';
   if (!capo){
     const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Pronti: il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
     return `<div class="salotto">${bars}${testa(r, g, false)}
       ${ovale}
-      <p class="stato" role="status">${frase}</p>
+      <p class="stato" role="status">${frase}${ritmo ? `${soloVoce('.')}${ritmo}` : ''}</p>
       ${lega}
       ${tondi}
     </div>`;
@@ -218,7 +220,7 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   // la riga di stato: «TV collegata» (etichetta di stato) e quanti mancano (persone e parole)
   // mentre scambia le coppie, la riga dice l'unica cosa da fare: «posti», perché si toccano anche i computer
   const riga = scambia ? `<span class="nota-scambia">${scambia.primo ? 'Tocca l’altro posto' : 'Tocca due posti'}</span>`
-    : `${conTv && tvOk ? stato('tv-collegata') : ''}${manca ? dato({ ico: 'persone', valore: manca }) : ''}`;
+    : `${conTv && tvOk ? stato('tv-collegata') : ''}${manca ? dato({ ico: 'persone', valore: manca }) : ''}${ritmo}`;
   const principale = conTv ? (tvOk ? '' : `<button class="bt btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button>`)
     : (invitaGrande ? `<button class="bt" type="button" data-act="invita" data-code="${r.code}">${ICON.condividi}<span>Invita</span></button>` : '');
   const corpo = (proposte) => `${testa(r, g, true)}

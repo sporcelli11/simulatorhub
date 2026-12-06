@@ -22,6 +22,9 @@
 // posto partendo da dove l'ha lasciata il dito (motion.js, partenza); lasciata altrove torna in mano (RITORNO ms);
 // il lancio verso l'alto la lascia sul tavolo. Gli aggiornamenti del tavolo che arrivano a metà gesto aspettano che
 // il dito si alzi (occupato()); se la mossa non è più valida la carta torna in mano.
+// Il tocco che è una mossa fa lo stesso senza aspettare il tavolo (01-voce-degli-utenti.md, voce 19): la carta lascia
+// subito la mano e vola verso il punto d'arrivo che avrebbe preso trascinandola (toccata); se il tavolo rifiuta la
+// mossa, o non risponde, torna in mano. Una mossa che non porta la carta da nessuna parte («Tengo» del Cucù) non vola.
 // La prima volta che serve una mano disegnata mostra il gesto una volta sola, senza testo (tavolata.aiuto.trascina).
 import { partenza, durata } from './motion.js';
 import { ricordo } from './store.js';
@@ -152,7 +155,7 @@ const MANO_SVG = '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M13.5 24V
  *   stato(): lo stato disegnato · ultimo(): lo stato più recente arrivato (anche se non ancora disegnato) ·
  *   sel(): la scelta in corso · esegui(res): la stessa strada del tocco ({ action?, sel }) ·
  *   riprendi(): il gesto è finito, si disegna quello che è arrivato nel frattempo.
- * → { occupato(), dopoDisegno(), tocco(evento), errore(), azzera() }
+ * → { occupato(), dopoDisegno(), tocco(evento), toccata(carta, res), errore(), azzera() }
  */
 export function installaGesti(ctx){
   const { radice } = ctx;
@@ -255,8 +258,9 @@ export function installaGesti(ctx){
   function torna(carte, volo){
     const fine = () => { volo.strato.remove(); for (const k of carte) mostra(k); };
     if (ridotto() || !Element.prototype.animate) return fine();
-    // si fermano dove sono, poi ognuna vola al posto della sua originale
+    // si fermano dove sono, poi ognuna vola al posto della sua originale (il volo del tocco si ferma lì: toccata)
     const ferme = volo.copie.map((c) => c.getBoundingClientRect());
+    for (const a of volo.strato.getAnimations?.() || []) a.cancel();
     volo.braccio.style.transition = 'none';
     volo.strato.style.transform = 'none'; volo.braccio.style.transform = 'none';
     const voli = volo.copie.map((c, i) => {
@@ -274,6 +278,36 @@ export function installaGesti(ctx){
         { duration: durata('--dur-ampio') || RITORNO, easing: CURVA, fill: 'forwards' }).finished;
     });
     Promise.all(voli).then(fine, fine);
+  }
+  /**
+   * Una mossa toccata: le carte lasciano subito la mano e volano verso il punto d'arrivo d (il volo dura --dur-ampio;
+   * con il movimento ridotto ci vanno senza volare), poi aspettano il tavolo come quelle lasciate dal dito. Quando
+   * arriva lo stato nuovo motion.js le fa partire da dove sono in quel momento (partenza, letta all'istantanea).
+   */
+  function vola(carte, d){
+    const els = carte.map(carta);
+    const b = d && visibile(d);
+    if (!b || !els.length || !els.every(Boolean)) return false;
+    chiudiAttesa(false);
+    const da = centro(els[0].getBoundingClientRect());
+    const volo = voloDi(carte, els, els[0], da.x, da.y);
+    const via = `translate3d(${(b.left + b.right) / 2 - da.x}px, ${(b.top + b.bottom) / 2 - da.y}px, 0)`;
+    if (ridotto() || !Element.prototype.animate) volo.strato.style.transform = via;
+    else volo.strato.animate([{ transform: 'translate3d(0, 0, 0)' }, { transform: via }], { duration: durata('--dur-ampio') || RITORNO, easing: CURVA, fill: 'forwards' });
+    carte.forEach((k, i) => partenza(k, () => (volo.copie[i]?.isConnected ? volo.copie[i].getBoundingClientRect() : null)));
+    attesa = { carte, volo, timer: setTimeout(() => chiudiAttesa(true), ATTESA_TAVOLO) };
+    return true;
+  }
+  /** Il punto d'arrivo che si vede dove la carta, lasciata, farebbe proprio la mossa action (null se non ce n'è). */
+  function arrivoDi(u, st, carte, action){
+    const voluta = JSON.stringify(action);
+    for (const chiave of bersagliDi(u, st, carte)){
+      const r = prova(() => u.lascia(st, carte, chiave, ctx.sel()), null);
+      if (!r?.action || JSON.stringify(r.action) !== voluta) continue;
+      const d = [...radice.querySelectorAll(`[data-drop="${CSS.escape(chiave)}"]`)].find(visibile);
+      if (d) return d;
+    }
+    return null;
   }
   function chiudiAttesa(rimanda){
     if (!attesa) return;
@@ -442,8 +476,19 @@ export function installaGesti(ctx){
     if (!d || !radice.contains(d)) return false;
     const res = prova(() => u.lascia(st, carte, d.dataset.drop, ctx.sel()), null);
     if (!res) return false;
+    if (res.action) vola(carte, d);
     ctx.esegui(res);
     return true;
+  }
+
+  /**
+   * Tocco su una carta della mano (main.js, prima di esegui): se res è una mossa, la carta parte subito verso il punto
+   * d'arrivo che farebbe la stessa mossa trascinandola. → true se è partita
+   */
+  function toccata(k, res){
+    const u = ui();
+    if (!u || !res?.action || !nellaMano(k) || gesto?.fase === 'trascina') return false;
+    return vola([k], arrivoDi(u, ctx.stato(), [k], res.action));
   }
 
   // ---- la mano disegnata, una volta sola (10 §1.5) ----
@@ -532,6 +577,7 @@ export function installaGesti(ctx){
       forseAiuto();
     },
     tocco,
+    toccata,
     /** Il tavolo ha rifiutato una mossa: la carta che aspettava torna in mano. */
     errore(){ chiudiAttesa(true); },
     /** Cambio di pagina: niente gesti a metà. */

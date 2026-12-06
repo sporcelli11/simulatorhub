@@ -81,6 +81,8 @@ const DISEGNI = {
   matita: '<path d="M4.5 19.5 5.6 15 15.8 4.8a2.1 2.1 0 0 1 3 0l.4.4a2.1 2.1 0 0 1 0 3L9 18.4z"/><path d="M13.8 6.8l3.4 3.4"/>',
   // una partita giocata, nello storico della lega: il tavolo visto dall'alto con una carta sopra (prima le carte)
   partita: '<rect x="2.5" y="6" width="19" height="12" rx="6"/><rect x="9.5" y="8.5" width="5" height="7" rx="1"/>',
+  // il ritmo del tavolo (normale o calmo, backlog 28): il metronomo, la cassa a piramide e l'asta con il peso
+  ritmo: '<path d="M7 21h10L14 3.5h-4z"/><path d="M12 16.5 17.5 7"/><circle cx="16.4" cy="8.9" r="1.6" fill="currentColor" stroke="none"/>',
 };
 
 export const ICON = Object.freeze(Object.fromEntries(Object.entries(DISEGNI).map(([k, d]) => [k, ico(d, k)])));
@@ -138,6 +140,7 @@ export const SIGNIFICATI = Object.freeze({
   cambia: 'cambiare il gioco del tavolo',
   matita: 'scrivere il proprio nome',
   partita: 'una partita giocata (storico della lega)',
+  ritmo: 'il ritmo del tavolo: normale o calmo',
 });
 
 /**
@@ -148,7 +151,7 @@ export const SIGNIFICATI = Object.freeze({
 export const VICINE = Object.freeze([
   ['carte', 'mazzo'], ['carte', 'prese'], ['prese', 'mazzo'], ['mazzo', 'pozzetto'], ['carte', 'pozzetto'], ['carte', 'burraco'],
   ['mazzo', 'burraco'], ['pozzetto', 'burraco'], ['aiuto', 'matita'], ['entra', 'matita'], ['giro', 'cambia'], ['carte', 'cambia'],
-  ['gioca', 'cambia'], ['coppa', 'partita'], ['persone', 'partita'],
+  ['gioca', 'cambia'], ['coppa', 'partita'], ['persone', 'partita'], ['ritmo', 'persone'], ['ritmo', 'bot'], ['ritmo', 'regole'],
 ]);
 /** Quanto possono somigliarsi due icone VICINE (somiglianza in grigio a 24 px, spostandone una di 3 px al massimo).
  *  Il vecchio mazzo (due carte sfalsate) contro le carte in mano dava 0,51: la revisione del 06/12 lo ha visto uguale. */

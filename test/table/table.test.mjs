@@ -479,3 +479,55 @@ test('tavolo: una mossa del computer non valida, o un errore del computer, non f
   assert.equal(tick(table, { games: gs, now: table.botAt }), true, 'anche se il computer si rompe, il tavolo va avanti');
   assert.deepEqual(table.match.state.giocate, ['b0', 'a1', 'a0', 'a1']);
 });
+
+// 01-voce-degli-utenti.md, voce 28 «Ritmo calmo» (schema P12): il capotavola lo sceglie prima della partita, il tavolo
+// lo scrive nello stato di tutti, il computer aspetta il doppio (anche dopo il riepilogo di una mano)
+test('tavolo: ritmo «normale» o «calmo»: lo sceglie il capotavola fuori dalla partita, lo vedono tutti, il computer aspetta il doppio', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  const [anna, bruno] = atts;
+  assert.equal(table.ritmo, 'normale');
+  assert.equal(stateFor(table, bruno, { games }).table.ritmo, 'normale');
+  assert.equal((await send(table, bruno, { t: 'ritmo', ritmo: 'calmo' })).error, 'capotavola');
+  assert.equal((await send(table, anna, { t: 'ritmo', ritmo: 'lentissimo' })).error, 'ritmo');
+  assert.equal((await send(table, anna, { t: 'ritmo' })).error, 'ritmo');
+  assert.equal((await send(table, anna, { t: 'ritmo', ritmo: 'toString' })).error, 'ritmo', 'solo i ritmi veri, niente nomi ereditati');
+  assert.ok((await send(table, anna, { t: 'ritmo', ritmo: 'calmo' })).ok);
+  assert.equal(stateFor(table, bruno, { games }).table.ritmo, 'calmo', 'tutti lo vedono');
+  assert.equal(stateFor(table, { role: 'tv' }, { games }).table.ritmo, 'calmo', 'anche la TV');
+  // un tavolo salvato prima del ritmo vale «normale»
+  assert.equal(stateFor({ ...table, ritmo: undefined }, bruno, { games }).table.ritmo, 'normale');
+  // in partita non si cambia
+  await send(table, anna, { t: 'gioco', game: 'briscola' });
+  await send(table, bruno, { t: 'esci' });
+  assert.ok((await send(table, anna, { t: 'bot', level: 'bravo' })).ok);
+  assert.ok((await send(table, anna, { t: 'via' }, 5000)).ok);
+  assert.equal((await send(table, anna, { t: 'ritmo', ritmo: 'normale' })).error, 'iniziata');
+  // il computer: 2 × botDelayMs dopo la mossa che gli passa il turno
+  let now = 5000, visti = 0;
+  for (let i = 0; i < 12 && table.phase === 'partita'; i++){
+    const s = stateFor(table, anna, { games });
+    if (s.legal.length){ now += 1000; await send(table, anna, { t: 'mossa', action: s.legal[0] }, now); }
+    if (table.botAt != null){
+      assert.equal(table.botAt - now, 2 * TABLE_LIMITS.botDelayMs, 'con «calmo» il computer aspetta il doppio');
+      visti++;
+      now = table.botAt; tick(table, { games, now });
+    }
+  }
+  assert.ok(visti > 2, `il computer ha giocato (${visti})`);
+});
+
+test('tavolo: ritmo «calmo» e computer al banco: il riepilogo della mano resta il doppio', async () => {
+  const finto = { id: 'finto', players: { min: 2, max: 2 },
+    setup: () => ({ phase: 'gioca', hand: 1 }),
+    legal: (s, seat) => (s.phase === 'gioca' ? (seat === 0 ? [{ type: 'gioca' }] : []) : seat === 1 ? [{ type: 'avanti' }, { type: 'chiudi' }] : [{ type: 'chiudi' }]),
+    apply: (s, seat, a) => (a.type === 'gioca' ? { ...s, phase: 'riepilogo' } : a.type === 'avanti' ? { phase: 'gioca', hand: s.hand + 1 } : { ...s, phase: 'over' }),
+    view: (s) => ({ ...s }), status: (s) => ({ over: s.phase === 'over', turn: null }) };
+  const gs = { finto: { rules: finto, bot: (view, legal) => (legal.every((a) => a.type === 'chiudi') ? null : legal[0]) } };
+  const table = createTable('ABCDE', 0); const att = { role: 'p' };
+  const go = (msg, now) => handle(table, att, msg, { games: gs, now });
+  await go({ t: 'ciao', name: 'Anna', key: key(1) }, 0); await go({ t: 'gioco', game: 'finto' }, 0);
+  assert.ok((await go({ t: 'ritmo', ritmo: 'calmo' }, 0)).ok);
+  await go({ t: 'bot' }, 0); await go({ t: 'via' }, 0);
+  await go({ t: 'mossa', action: { type: 'gioca' } }, 1000);
+  assert.equal(table.botAt, 1000 + 2 * TABLE_LIMITS.botServiceDelayMs);
+});
