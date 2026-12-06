@@ -168,7 +168,7 @@ export default {
     // non è una regola (vedi in testa): sta tra le scelte di base, non in «Altre regole», e regola: false
     girata: { default: GIRATA.sole, values: [GIRATA.sole, GIRATA.ognuno], advanced: false, regola: false,
       label: 'Le carte a fine mano', names: { [GIRATA.sole]: 'Si girano da sole', [GIRATA.ognuno]: 'Ognuno gira la sua' },
-      help: 'Con «Ognuno gira la sua» giri tu la tua carta. Se qualcuno manca, il capotavola le gira tutte.' },
+      help: 'Con «Ognuno gira la sua» giri tu la tua carta. Se qualcuno manca, uno di voi le gira tutte.' },
   },
 
   setup({ seats, options, rng }){
