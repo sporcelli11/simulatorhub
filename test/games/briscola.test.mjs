@@ -270,6 +270,46 @@ test('briscola a 4: il «normale» ricorda anche i carichi usciti: carica se l�
   for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'S1', level);   // prima il «normale»: C4
 });
 
+// Superare la presa del compagno a mazzo finito (ricerca del «bravo»): la mossa di 37e5ab0 è nel commento.
+test('briscola a 4: da ultimo il «bravo» non supera con la briscola la presa del compagno, carica', () => {
+  // briscola spade; il compagno ha giocato il sei di spade e prende; io gioco per ultimo con tre di bastoni, fante e re di
+  // spade. La ricerca dava al re di spade 1,8 punti in più in media del tre di bastoni
+  const v = vista({ seat: 0, briscola: 'S10', trick: [{ seat: 1, card: 'B2' }, { seat: 2, card: 'S6' }, { seat: 3, card: 'C2' }],
+    hand: ['B3', 'S8', 'S10'], partnerHand: ['S1', 'S7'], others: { 1: ['S5', 'S9'], 3: ['D3', 'S3'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'B3', level);   // prima il «bravo»: S10
+  // mai, anche quando la ricerca vede di più (qui 11,5 punti in media col cavallo di bastoni): la presa resta comunque
+  // alla coppia, si carica l'asso di denari
+  const w = vista({ seat: 3, briscola: 'B9', trick: [{ seat: 0, card: 'C6' }, { seat: 1, card: 'B5' }, { seat: 2, card: 'S1' }],
+    hand: ['S9', 'D1', 'B9'], partnerHand: ['B1', 'B8'], others: { 0: ['S3', 'C7'], 2: ['B3', 'B7'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(w, level), 'D1', level);   // prima il «bravo»: B9
+});
+
+test('briscola a 4: da terzo il «bravo» supera il compagno solo per difendere la presa o per almeno 4 punti in media', () => {
+  // briscola bastoni; il compagno prende con il fante di bastoni, l'avversario dopo di me può avere l'asso o no: il tre
+  // di bastoni sopra il fante valeva 2 punti in media, sotto OVERTAKE_MARGIN
+  const v = vista({ seat: 0, briscola: 'B6', trick: [{ seat: 2, card: 'B8' }, { seat: 3, card: 'S10' }], hand: ['B3', 'S5'],
+    partnerHand: ['B9'], others: { 1: ['B7', 'D8'], 3: ['B1'] } });
+  assert.equal(gioca(v, 'bravo'), 'S5');   // prima: B3
+  // il compagno prende con il sei di coppe (briscola) sopra l'asso di bastoni; l'avversario dopo di me ha due carte tra
+  // nove di coppe, tre di coppe e nove di denari: una briscola che batte il sei ce l'ha di sicuro. L'asso di coppe difende
+  // la presa (1,7 punti in media: basta il margine solito di un punto)
+  const w = vista({ seat: 1, briscola: 'C3', trick: [{ seat: 3, card: 'C6' }, { seat: 0, card: 'B1' }], hand: ['S1', 'C1'],
+    partnerHand: ['C10'], others: { 0: ['C9'], 2: ['D9', 'C3'] } });
+  assert.equal(gioca(w, 'bravo'), 'C1');   // anche prima
+});
+
+test('briscola a 4: da ultimo non supera il compagno con un carico se ne ha un altro con meno di 4 punti in meno', () => {
+  // briscola denari, mazzo ancora in tavola; il compagno prende con il cavallo di bastoni: si carica il tre di spade e
+  // l'asso di bastoni resta in mano
+  const v = vista({ seat: 3, briscola: 'D4', stockCount: 8, trick: [{ seat: 0, card: 'B2' }, { seat: 1, card: 'B9' }, { seat: 2, card: 'B4' }],
+    hand: ['D6', 'S3', 'B1'], others: { 0: ['x', 'x'], 1: ['x', 'x'], 2: ['x', 'x'] }, played: [] });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'S3', level);   // prima: B1
+  // l'asso sul re del compagno quando l'unico carico che non lo supera è il fante: 9 punti in più, si carica l'asso
+  const w = vista({ seat: 3, briscola: 'D4', stockCount: 8, trick: [{ seat: 0, card: 'B2' }, { seat: 1, card: 'B10' }, { seat: 2, card: 'B4' }],
+    hand: ['D6', 'S8', 'B1'], others: { 0: ['x', 'x'], 1: ['x', 'x'], 2: ['x', 'x'] }, played: [] });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(w, level), 'B1', level);
+});
+
 test('briscola a 4: oltre SEARCH_BUDGET posizioni il «bravo» non cerca e gioca la carta delle regole', () => {
   // prima presa a mazzo finito, di mano, con le carte del compagno: la ricerca guarderebbe 35.334 posizioni e con un tetto
   // di 100.000 sceglierebbe D2. Il tetto tiene corta la sveglia del tavolo sul server: chi lo alza rifà le misure di tempo.
