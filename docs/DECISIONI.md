@@ -185,3 +185,36 @@ dei competitors.»
   si pubblica il disegno in una pagina privata accanto alle schermate di oggi e si aspetta il suo parere (in
   particolare i posti laterali spostati negli angoli in alto sul telefono e il mio posto in basso a destra: scelta
   nostra, non presa da un concorrente). Poi T0-T9 di §9.
+
+## G13 · 06/12/2026 · Scelte sulle pagine private e richieste del 06/12 (decisioni dell'utente)
+
+Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
+
+- **Mazzo sigillato** (https://claude.ai/artifact/MXGsoAsYNXRUzsRE11YeuH): «proposta A». Prova completa con il mazzo
+  mescolato insieme: impronta al «Via!», numero aggiunto da ogni telefono, a partita finita seme, regole e mosse; il
+  telefono rifà la partita e mostra le carte date. Cambia la regola di `CLAUDE.md`: le informazioni private non
+  lasciano il tavolo **durante la partita**.
+- **Regole: due scelte** (https://claude.ai/artifact/AMrVtysVRqpfZFATH3FjT7, Briscola in 3 con i primi pari e varianti
+  del Rubamazzo): «lascerei decidere questa regola all'utente in fase di creazione della partita, di default metterei
+  quella con le fonti più certe». Diventano opzioni del gioco; predefinita la regola con le fonti più sicure.
+- **Varianti regionali**: «Dai la possibilità di alcune personalizzazioni delle regole, magari non tutte, quelle che si
+  interpretano in modo diverso nelle regioni». Prima la ricerca con le fonti, poi un gruppo scelto (al più 2 per gioco).
+- **Cucù**: «giro della carta in cucù da impostare dall'admin/utente come automatico o non automatico». Letto come le
+  carte che si girano a fine mano: «Si girano da sole» oppure «Ognuno gira la sua», scelto da chi prepara il tavolo.
+- **Computer al posto di chi manca**: «sì, se è scollegato da più di 60 secondi. Lasciala come opzione per chi deve
+  creare la stanza.» Opzione del tavolo, spenta se non la si accende; il posto torna a chi rientra.
+- **Leghe** (https://claude.ai/artifact/Mr58dggNWmtgrv2R4JLkqo):
+  - Account: **senza account**. «Ad oggi non serve l'account per creare la lega ma in futuro sì.»
+  - Lega Tavolata: **via alla piattaforma**. «Unisci la piattaforma, prima in prova.»
+  - Divisioni: **metalli**. «I nomi vanno bene, Diamante, come in molte app.»
+  - Formati: **aggiungi formati**.
+  - Durata: «fai impostare direttamente una durata con data e ora tipo un calendario, non a parole "una serata". Usa
+    orario di inizio e orario di fine con rispettivi giorni selezionabili.»
+- **Tavolo leggibile** (https://claude.ai/artifact/7YjAPpsEucxyEuVYMtxvrv): Tavolo: **un solo tavolo comune** · Posti
+  degli altri: **in fila in alto** · I miei conti: **sul mio posto**. Sblocca `apps/hub/src/tavolo.js` e i passi T0-T9
+  di `docs/gaming-hub/redesign/11-tavolo-leggibile.md` §9, con queste tre scelte al posto di quelle del documento dove
+  differiscono.
+- **Rete**: verificare in Super Shot (che contiene la storia del simulatore NATPF) come il telefono resta collegato e
+  si ricollega da solo, e portare in Tavolata ciò che manca (con codice nostro: da `sporcellifitp/fitp-simulator` non si
+  importa niente).
+- **Concorrenti**: «Nessun controllo settimanale». Nessuna attività programmata sulle recensioni.
