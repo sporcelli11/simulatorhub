@@ -922,6 +922,14 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
 30. **Novità con «Come prima».** **Non subito**: serve quando arrivano i primi utenti veri.
 31. **Lega onesta.** «Interrompi» in una partita di lega scrive un rapporto «interrotta» con il nome; la frase sulla
     lega pubblica diventa prudente. File: `table.js:133-141, 261-264`, `lega.js`, `leghe.js:119-121`.
+    **Fatto** (ramo `ci/avvisi`): «Interrompi» del capotavola in una partita di lega (il gioco conta) manda alla lega
+    un rapporto senza risultato con l'impronta di chi l'ha interrotta (`rapportoInterrotta()` in `table.js`); la
+    lega non dà punti e scrive nello storico «Anna ha interrotto una partita: Briscola · Anna, Bruno» (`registra()` in
+    `packages/leghe/src/privata.js`; un ospite diventato capotavola resta «Un ospite del tavolo», la lega non tiene il
+    suo nome). La conferma lo dice prima. La Lega Tavolata non promette più gironi, promozioni e stagioni (le regole
+    di `pubblica.js` non sono collegate a nessun server): «In arrivo» e «Non ha una data. Prima servono l'account,
+    che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l'avversario.» Prove:
+    `test/leghe/servizi.test.mjs`, `storico.test.mjs`, `pagine.test.mjs`, `tools/e2e/hub-leghe.mjs`.
 32. **Browser troppo vecchi.** Un controllo in `index.html` mostra «Questo browser è troppo vecchio per Tavolata: prova
     con Chrome aggiornato» invece della pagina bianca. **Fatto** (ramo `ci/piccole`): `browserMancano()` in
     `apps/hub/index.html` (moduli, sintassi ES2021, `Array.prototype.at`, WebSocket, proprietà CSS; Chromium 94

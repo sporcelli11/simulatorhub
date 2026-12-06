@@ -239,6 +239,8 @@ export const giocoAmmesso = (lega, gioco) => lega.giochi.includes(gioco);
  * rapporto = { id, gioco, n, posti: [{ keyHash, nome, bot }], result, at }
  * Conta se: la lega è in corso, il gioco è tra i suoi, ci sono almeno due membri seduti su lati diversi.
  * Il computer e chi non è nella lega prendono il loro posto in classifica di partita, ma non prendono punti.
+ * Una partita interrotta dal capotavola (rapporto.interrotta = { keyHash } di chi l'ha interrotta, senza result) non conta mai: resta
+ * nello storico (interrotta()).
  * Restituisce { contata, perche?, righe: [{ keyHash, nome, rank, punti, esito, oltre? }] }.
  */
 export function registra(lega, rapporto, now = Date.now()){
@@ -248,6 +250,7 @@ export function registra(lega, rapporto, now = Date.now()){
   if (lega.visti.includes(id)) return { contata: false, perche: 'doppia', righe: [] };
   if (lega.stato !== 'in-corso') return { contata: false, perche: 'finita', righe: [] };
   if (!giocoAmmesso(lega, gioco)) return { contata: false, perche: 'gioco', righe: [] };
+  if (rapporto.interrotta) return interrotta(lega, rapporto, now);
   const pz = piazzamenti(result, n);
   const seduti = posti.map((p, seat) => ({ seat, m: p.bot ? null : attivi(lega).find((x) => x.keyHash === p.keyHash) || null }));
   const membri = seduti.filter((s) => s.m);
@@ -273,6 +276,21 @@ export function registra(lega, rapporto, now = Date.now()){
   lega.ultima = now;
   const byId = new Map(lega.membri.map((m) => [m.id, m]));
   return { contata: true, righe: righe.map((r) => ({ keyHash: byId.get(r.m).keyHash, nome: byId.get(r.m).nome, rank: r.rank, punti: r.punti, esito: r.esito, ...(r.oltre ? { oltre: true } : {}) })) };
+}
+
+/**
+ * «Interrompi» a metà di una partita di lega (backlog 31; 01-voce-degli-utenti.md P22, P11): niente punti, ma lo
+ * storico scrive chi l'ha interrotta (cosa 'interrompe') e, nel dettaglio, «<id del gioco> · i nomi della lega seduti
+ * al tavolo», come per una partita annullata. Chi non è nella lega (un ospite diventato capotavola) non lascia il suo
+ * nome: chi = null. Il codice del rapporto va tra i visti, così un rapporto consegnato due volte si scrive una volta.
+ */
+function interrotta(lega, { id, gioco, posti, interrotta: da }, now){
+  lega.visti.push(id);
+  if (lega.visti.length > LEGA_LIMITI.visti) lega.visti.splice(0, lega.visti.length - LEGA_LIMITI.visti);
+  const seduti = posti.map((p) => (p?.bot ? null : attivi(lega).find((x) => x.keyHash === p?.keyHash) || null)).filter(Boolean);
+  const chi = typeof da?.keyHash === 'string' ? socio(lega, da.keyHash) : null;
+  nota(lega, chi?.id ?? null, 'interrompe', [gioco, ...(seduti.length ? [seduti.map((m) => m.nome).join(', ')] : [])].join(' · '), now);
+  return { contata: false, perche: 'interrotta', righe: [] };
 }
 
 /** Quando cancellare i dati: lega finita da 30 giorni, oppure ferma da 90. Una lega «sempre aperta» non finisce mai e
@@ -305,7 +323,7 @@ export function vista(lega, keyHash, now = Date.now()){
     partite: lega.partite.slice(-30).reverse().map((p) => ({ id: p.id, gioco: p.gioco, at: p.at, annullata: p.annullata, corrente: p.edizione === lega.edizione,
       altri: p.altri, righe: p.righe.map((r) => ({ nome: nomeDi(lega, r.m), rank: r.rank, punti: r.punti, esito: r.esito, io: r.m === io.id, ...(r.oltre ? { oltre: true } : {}) })) })),
     albo: lega.albo.slice().reverse(),
-    storico: lega.storico.slice(-20).reverse().map((s) => ({ at: s.at, chi: nomeDi(lega, s.chi), cosa: s.cosa, dettaglio: s.dettaglio })),
+    storico: lega.storico.slice(-20).reverse().map((s) => ({ at: s.at, chi: s.chi == null ? null : nomeDi(lega, s.chi), cosa: s.cosa, dettaglio: s.dettaglio })),
     ...(amm ? { tolti: lega.membri.filter((m) => m.tolto).map((m) => ({ id: m.id, nome: m.nome })) } : {}),
   };
 }

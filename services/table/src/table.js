@@ -19,7 +19,9 @@
 // per quella lega. Chi ospita passa leghe = { info(code, keyHash), registra(code, rapporto) } (online i Durable Object
 // «Lega», in sviluppo la mappa in memoria; nel gioco in solitaria nel browser non c'è: le leghe non si usano). A fine
 // partita il tavolo mette il rapporto (con le impronte delle chiavi, che non escono mai dal server) in table.uscita;
-// chi ospita lo consegna con consegnaLeghe() e il tavolo mostra l'esito (table.esitoLega).
+// chi ospita lo consegna con consegnaLeghe() e il tavolo mostra l'esito (table.esitoLega). «Interrompi» a metà di una
+// partita di lega manda un rapporto «interrotta» con chi l'ha interrotta: la partita non conta, ma la lega lo scrive
+// nel suo storico (backlog 31, 01-voce-degli-utenti.md P22, P11).
 import { isCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 
@@ -148,11 +150,20 @@ function afterMove(t, m, games, now){
   if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; rapportoLega(t, m.status().result); }
   else scheduleBot(t, games, now);
 }
+/** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave. */
+const postiLega = (t) => t.seats.map((id) => { const x = t.members.find((m) => m.id === id); return x?.bot ? { bot: x.bot, nome: x.name } : { keyHash: x?.keyHash || null, nome: x?.name || '' }; });
 /** A fine partita, se il tavolo gioca per una lega e il gioco conta: il rapporto da consegnare alla lega. */
 function rapportoLega(t, result){
   if (!t.lega || !t.lega.giochi.includes(t.game)) return;
-  const posti = t.seats.map((id) => { const x = t.members.find((m) => m.id === id); return x?.bot ? { bot: x.bot, nome: x.name } : { keyHash: x?.keyHash || null, nome: x?.name || '' }; });
-  (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-${t.played}`, gioco: t.game, n: t.seats.length, posti, result, played: t.played, tentativi: 0 });
+  (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-${t.played}`, gioco: t.game, n: t.seats.length, posti: postiLega(t), result, played: t.played, tentativi: 0 });
+}
+/** «Interrompi» a metà di una partita di lega (il tavolo gioca per la lega e il gioco conta): un rapporto senza
+ *  risultato, con l'impronta di chi l'ha interrotta (la lega ci trova il nome, se è dei suoi). La partita non conta; la lega lo scrive nello storico (registra() in packages/leghe/src/privata.js). Il codice ha l'ora: dopo
+ *  un'interruzione table.played non cresce, e la partita dopo può essere interrotta di nuovo. */
+function rapportoInterrotta(t, chi, now){
+  if (!t.lega || !t.lega.giochi.includes(t.game) || !t.match) return;
+  (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-i${now.toString(36)}`, gioco: t.game, n: t.seats.length, posti: postiLega(t),
+    interrotta: { keyHash: chi.keyHash || null }, played: t.played, tentativi: 0 });
 }
 
 /**
@@ -168,6 +179,7 @@ export async function consegnaLeghe(table, leghe){
     try { esito = await leghe.registra(r.lega, r); }
     catch { if (++r.tentativi >= 5) table.uscita = table.uscita.filter((x) => x !== r); continue; }
     table.uscita = table.uscita.filter((x) => x !== r);
+    if (r.interrotta) continue;   // il tavolo è già nel salotto: niente esito da mostrare, la lega lo scrive nello storico
     const byHash = new Map(table.members.filter((m) => m.keyHash).map((m) => [m.keyHash, m.id]));
     table.esitoLega = { code: r.lega, nome: table.lega?.code === r.lega ? table.lega.nome : '', played: r.played, contata: !!esito.contata, perche: esito.perche || null,
       righe: (esito.righe || []).map((x) => ({ id: byHash.get(x.keyHash) || null, nome: x.nome, punti: x.punti, rank: x.rank, ...(x.oltre ? { oltre: true } : {}) })) };
@@ -275,6 +287,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     case 'salotto': {
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase === 'partita') rapportoInterrotta(table, me, now);   // «Interrompi»: in una partita di lega resta scritto
       table.phase = 'salotto'; table.match = null; table.botAt = null;
       return done();
     }

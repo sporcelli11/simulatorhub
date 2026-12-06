@@ -26,6 +26,8 @@ test('storico: ogni voce scritta dal server diventa una frase sul telefono', () 
   registra(l, { id: 'TAV1', gioco: 'briscola', n: 2, posti: [{ keyHash: H('a') }, { keyHash: H('b') }], result: { points: [70, 50], winners: [0] } }, ++t);
   annulla(l, { keyHash: H('a'), partita: l.partite[0].id, now: ++t });
   annulla(l, { keyHash: H('a'), partita: l.partite[0].id, now: ++t });       // la rimette
+  // «Interrompi» a metà di una partita di lega (backlog 31): il tavolo manda chi l'ha interrotta, senza risultato
+  registra(l, { id: 'TAV2', gioco: 'briscola', n: 2, posti: [{ keyHash: H('a') }, { keyHash: H('b') }], interrotta: { keyHash: H('b') } }, ++t);
   aggiorna(l, l.fine + 1);
   nuovaEdizione(l, { keyHash: H('a'), now: l.fine + 1 });
   passa(l, { keyHash: H('a'), id: 'm2', now: l.fine - 1 });
@@ -44,6 +46,7 @@ test('storico: ogni voce scritta dal server diventa una frase sul telefono', () 
     ['apri', 'Anna ha aperto le iscrizioni'],
     ['annulla', 'Anna ha annullato una partita: Briscola · Anna, Brunetto'],
     ['ripristina', 'Anna ha rimesso una partita: Briscola · Anna, Brunetto'],
+    ['interrompe', 'Brunetto ha interrotto una partita: Briscola · Anna, Brunetto'],
     ['riparte', 'Anna ha fatto ripartire la lega: edizione 2'],
     ['passa', 'Anna ha passato l’organizzazione a Brunetto'],
   ]);

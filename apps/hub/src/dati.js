@@ -153,7 +153,7 @@ export const CATEGORIE_EVENTO = Object.freeze({
 export const CATEGORIA_STORICO_LEGA = Object.freeze({
   crea: 'lega', apri: 'lega', chiudi: 'lega', riparte: 'lega',
   entra: 'persone', rientra: 'persone', esce: 'persone', togli: 'persone', riammetti: 'persone', passa: 'persone', nome: 'persone',
-  annulla: 'partite', ripristina: 'partite',
+  annulla: 'partite', ripristina: 'partite', interrompe: 'partite',
 });
 /**
  * Una riga dello storico: resta una frase (chi ha fatto che cosa a chi), con l'ora piccola e un'icona di categoria

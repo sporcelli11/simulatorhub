@@ -351,6 +351,8 @@ function lascia(dove = '#/', { conferma = false } = {}){
   leavingTimer = setTimeout(() => { if (leaving === code) conferma ? restaSeduto(NON_RISPONDE) : esciDavvero(); }, conferma ? 4000 : 1500);
 }
 const NON_RISPONDE = 'Il tavolo non risponde: riprova tra poco.';
+/** «Interrompi» in una partita di lega: la conseguenza, prima di farlo (backlog 31). */
+const INTERROTTA_LEGA = 'Per la lega non conta, e nella lega resta scritto che l’hai interrotta.';
 /** L'uscita non c'è stata: il tavolo ha dato il via prima dell'«esci», oppure non risponde (msg). Il telefono resta al
  *  suo posto e ricorda di nuovo il tavolo; se voleva fare da tavolo, il foglio dice «Prima finisci la partita». */
 function restaSeduto(msg = ''){
@@ -475,8 +477,9 @@ document.addEventListener('click', (e) => {
     case 'foglio-computer': return apriComputer(ctxTavolo());
     case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
     case 'interrompi':
-      return chiediConferma({ titolo: 'Interrompi la partita?', testo: 'La partita finisce per tutti e tornate al tavolo.', si: 'Interrompi', no: 'Continua',
-        onSi: () => conn?.send({ t: 'salotto' }) });
+      // in una partita di lega (il gioco conta) il tavolo lo manda alla lega, che lo scrive nel suo storico (table.js)
+      return chiediConferma({ titolo: 'Interrompi la partita?', testo: ['La partita finisce per tutti e tornate al tavolo.', ...(shown?.table.lega?.conta ? [INTERROTTA_LEGA] : [])],
+        si: 'Interrompi', no: 'Continua', onSi: () => conn?.send({ t: 'salotto' }) });
   }
   if (!conn) return;
   if (act === 'gioco'){

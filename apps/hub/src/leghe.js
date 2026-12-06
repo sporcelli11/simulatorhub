@@ -114,6 +114,11 @@ const moduloCodice = (etichetta) => `<form class="codice codice-lega" data-form=
   <p class="errore" role="alert" hidden></p></form>`;
 
 // ---------- #/leghe ----------
+/** La lega aperta a tutti (backlog 31, P22): solo ciò che il codice garantisce. Le sue regole (gironi, promozioni,
+ *  stagioni in packages/leghe/src/pubblica.js) non sono collegate a nessun server e chiedono l'account (G10) e
+ *  l'abbinamento, che non ci sono: niente numeri promessi e niente data. Prima di aprirla va scritto il piano contro gli
+ *  account doppi e gli accordi tra avversari (01-voce-degli-utenti.md, raccomandazioni). */
+export const LEGA_PUBBLICA = 'Non ha una data. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario.';
 function legheHTML(){
   const mie = mieLeghe();
   // ogni voce: il nome, poi gli stessi dati nello stesso ordine (posizione, iscritti, fino a quando o «Finita»), il codice
@@ -133,8 +138,7 @@ function legheHTML(){
     ${moduloCodice('Hai il codice di una lega?')}
     <section class="lega-pubblica" aria-labelledby="lega-pubblica-t">
       <h2 id="lega-pubblica-t">${ICON.coppa}<span>Lega Tavolata</span></h2>${stato('in-arrivo')}
-      ${datiHTML([{ ico: 'persone', valore: 'gironi di 20', voce: 'gironi di 20 giocatori' }, { valore: 'promozioni il lunedì', voce: 'promozioni ogni lunedì' }, { valore: 'stagioni di 3 mesi' }], { tag: 'p' })}
-      <p>Arriva con l’account, che resterà facoltativo.</p>
+      <p>${LEGA_PUBBLICA}</p>
     </section>
     <details class="leghe-come dettagli"><summary>Come funziona</summary>
       <ol class="passi-lega">
@@ -247,16 +251,19 @@ function invitoHTML(l){
 // Una frase per ogni «cosa» che il server scrive nello storico (packages/leghe/src/privata.js, nota()).
 const STORICO = { crea: 'ha creato la lega', entra: 'entra nella lega', rientra: 'rientra nella lega', esce: 'esce dalla lega', togli: 'ha tolto', riammetti: 'ha riammesso',
   passa: 'ha passato l’organizzazione a', apri: 'ha aperto le iscrizioni', chiudi: 'ha chiuso le iscrizioni', annulla: 'ha annullato una partita:',
-  ripristina: 'ha rimesso una partita:', riparte: 'ha fatto ripartire la lega:', nome: 'ha cambiato nome: prima era' };
+  ripristina: 'ha rimesso una partita:', riparte: 'ha fatto ripartire la lega:', nome: 'ha cambiato nome: prima era',
+  interrompe: 'ha interrotto una partita:' };
 /** Una riga di «Che cosa è successo»: resta una frase (chi, col nome di adesso, che cosa, il dettaglio), con l'icona
- *  della categoria e l'ora piccola (eventoHTML di dati.js). Per annulla e ripristina il server scrive «<id del gioco> ·
- *  nomi»: qui l'id diventa il nome del gioco. Le voci che questa pagina non conosce non si mostrano (mai una chiave
- *  interna sullo schermo). now: adesso (le prove lo fissano). */
+ *  della categoria e l'ora piccola (eventoHTML di dati.js). Per annulla, ripristina e interrompe il server scrive
+ *  «<id del gioco> · nomi»: qui l'id diventa il nome del gioco. Una partita interrotta da chi non è nella lega (un
+ *  ospite diventato capotavola) arriva senza nome (chi null): la lega non tiene i nomi degli ospiti. Le voci che questa
+ *  pagina non conosce non si mostrano (mai una chiave interna sullo schermo). now: adesso (le prove lo fissano). */
 export function rigaStoricoHTML(s, now = Date.now()){
   if (!STORICO[s.cosa]) return '';
   let det = s.dettaglio || '';
-  if (s.cosa === 'annulla' || s.cosa === 'ripristina') det = det.replace(/^([a-z0-9-]+)(?= · |$)/, (id) => nomeGioco(id));
-  return eventoHTML({ categoria: CATEGORIA_STORICO_LEGA[s.cosa], frase: `${esc(s.chi)} ${STORICO[s.cosa]}${det ? ` ${esc(det)}` : ''}`, at: s.at, now });
+  if (['annulla', 'ripristina', 'interrompe'].includes(s.cosa)) det = det.replace(/^([a-z0-9-]+)(?= · |$)/, (id) => nomeGioco(id));
+  const chi = s.chi == null ? 'Un ospite del tavolo' : esc(s.chi);
+  return eventoHTML({ categoria: CATEGORIA_STORICO_LEGA[s.cosa], frase: `${chi} ${STORICO[s.cosa]}${det ? ` ${esc(det)}` : ''}`, at: s.at, now });
 }
 function adminHTML(l){
   const altri = l.classifica.filter((r) => !r.io);

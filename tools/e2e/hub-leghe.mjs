@@ -1,6 +1,7 @@
 // Prova nel browser delle leghe tra amici (L1): due telefoni simulati. Anna crea la lega dalla pagina «Leghe», Bruno
 // entra con il codice, Anna apre il tavolo con «Gioca per la lega», giocano una briscola e alla fine compaiono i punti
-// di lega; la classifica della lega cambia. Schermate in tools/e2e/out/leghe-*.png. Uso: npm run build, poi
+// di lega; la classifica della lega cambia. Poi Anna interrompe una partita di lega e lo storico lo scrive (backlog 31);
+// la Lega Tavolata non promette numeri né date. Schermate in tools/e2e/out/leghe-*.png. Uso: npm run build, poi
 //   node tools/e2e/hub-leghe.mjs            (LARGO=360 per i telefoni stretti)
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -121,6 +122,10 @@ try {
   await anna.goto(`${srv.url}/hub/#/leghe`);
   await anna.locator('.lega-voce').first().waitFor();
   await foto(anna, '8-elenco');
+  // la Lega Tavolata (backlog 31): «In arrivo» e le condizioni, senza gironi, promozioni, stagioni né date
+  const pubblica = (await anna.locator('.lega-pubblica').innerText()).replace(/\s+/g, ' ');
+  ok(/In arrivo/.test(pubblica) && /Non ha una data\./.test(pubblica), `Lega Tavolata: ${pubblica}`);
+  ok(!/gironi|promozioni|stagioni|\d/.test(pubblica), `Lega Tavolata senza numeri promessi: ${pubblica}`);
 
   // 6. la TV del tavolo a fine partita (valutazione 54): una forma sola con il telefono, «+3 punti di lega» con la
   // pedina; sulla TV niente «tu», perché è di tutti
@@ -132,6 +137,47 @@ try {
   const testoTV = (await tv.locator('.tv-esito-lega').innerText()).replace(/\s+/g, ' ');
   ok(/\+?\d+ punt[oi] di lega/.test(testoTV) && !/\btu\b/.test(testoTV), `TV: i punti di lega con la parola, senza «tu» (${testoTV})`);
   await tv.screenshot({ path: `${OUT}leghe-9-fine-tv.png` });
+
+  // 6b. «Interrompi» a metà di una partita di lega (backlog 31): la conferma dice la conseguenza, la partita non conta
+  // e nello storico della lega resta la frase con il nome di chi l'ha interrotta
+  await anna.goto(`${srv.url}/hub/#/lega/${code}`);
+  await anna.getByRole('button', { name: 'Gioca per la lega' }).click();
+  await anna.waitForURL(/#\/t\/[A-Z]{5}$/);
+  const tavolo3 = anna.url().split('/').pop();
+  await anna.locator('.riga-lega').waitFor();
+  await bruno.goto(`${srv.url}/hub/#/t/${tavolo3}`);
+  await anna.locator('.pedina').nth(1).waitFor();
+  if (!(await anna.locator('.chip-gioco').count())){
+    await anna.getByRole('button', { name: 'Scegli il gioco' }).click();
+    await anna.locator('#foglio-giochi [data-act="gioco"][data-id="briscola"]').click();
+  }
+  await anna.locator('.riga-lega:not(.non-conta)').waitFor();
+  await anna.getByRole('button', { name: 'Via!' }).click();
+  await anna.locator('.tel-mano [data-play]').first().waitFor(); await bruno.locator('.tel-mano [data-play]').first().waitFor();
+  for (const p of [anna, bruno, anna, bruno]){
+    const c = p.locator('[data-play]:not([disabled])');
+    if (await c.count()){ try { await c.first().click({ timeout: 800 }); } catch { /* il turno è passato */ } }
+    await anna.waitForTimeout(400);
+  }
+  await anna.locator('.tel-menu[data-act="menu-tavolo"]').click();
+  await anna.locator('#menu-tavolo[open] [data-act="interrompi"]').click();
+  await anna.locator('#conferma[open]').waitFor();
+  const conferma = (await anna.locator('#conferma').innerText()).replace(/\s+/g, ' ');
+  ok(/Per la lega non conta, e nella lega resta scritto che l’hai interrotta\./.test(conferma), `la conferma dice la conseguenza: ${conferma}`);
+  await foto(anna, '8b-interrompi');
+  await anna.locator('#conferma [data-act="conferma-si"]').click();
+  await anna.locator('.salotto').waitFor();
+  await bruno.locator('.salotto').waitFor();
+  await bruno.goto(`${srv.url}/hub/#/lega/${code}`);
+  await bruno.locator('.lega-storico').waitFor();
+  await bruno.locator('.lega-storico summary').click();
+  const storia = await bruno.locator('.lega-storico li').first().innerText();
+  ok(/Anna ha interrotto una partita: Briscola · Anna, Bruno/.test(storia.replace(/\s+/g, ' ')), `lo storico scrive chi ha interrotto: ${storia}`);
+  ok(await bruno.locator('.lega-storico li[data-categoria="partite"]').first().count() === 1, 'la riga ha la categoria delle partite');
+  const partite = await bruno.locator('.partite-lega li').count();
+  ok(partite === 1, `la partita interrotta non è tra le ultime partite (${partite})`);
+  await bruno.locator('.lega-storico').scrollIntoViewIfNeeded();
+  await foto(bruno, '8c-storico-interrotta');
 
   // 7. una partita che non conta: Anna da sola con il computer (un solo iscritto al tavolo). La TV lo dice
   await anna.goto(`${srv.url}/hub/#/lega/${code}`);

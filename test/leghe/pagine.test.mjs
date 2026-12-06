@@ -97,6 +97,28 @@ test('lo storico dice i nomi dei giochi e la nuova edizione, mai le chiavi inter
   assert.ok(!/scala-40|riparte\b/.test(storico), storico);
 });
 
+test('una partita interrotta resta nello storico come frase, con il nome di chi l’ha interrotta (backlog 31)', async () => {
+  const l = legaDi('NTRRTA');
+  registra(l, { id: 'TAV9', gioco: 'briscola', n: 2, posti: [{ keyHash: H('a') }, { keyHash: H('b') }], interrotta: { keyHash: H('a') } }, T0 + 1000);
+  rete = risponde(vista(l, H('b'), T0 + 2000));
+  const html = await apri('NTRRTA');
+  const storico = html.match(/<details class="lega-storico dettagli">[\s\S]*?<\/details>/)[0];
+  assert.match(visibile(storico), /Anna ha interrotto una partita: Briscola · Anna, Bruno/);
+  assert.match(storico, /<li class="storia" data-categoria="partite">/, 'la categoria delle partite, come «ha annullato»');
+  assert.ok(!/briscola|interrompe/.test(visibile(storico)), 'mai le chiavi interne');
+  assert.ok(!/data-k="pTAV9"/.test(html), 'non è tra le ultime partite: non è stata giocata fino in fondo');
+  assert.equal(l.partite.length, 0);
+});
+
+test('Lega Tavolata: la frase dice solo ciò che il codice garantisce, senza numeri promessi né data', () => {
+  const html = schermoLeghe({ view: 'leghe' }, {}).html;
+  const blocco = html.match(/<section class="lega-pubblica"[\s\S]*?<\/section>/)[0];
+  assert.match(blocco, /data-stato="in-arrivo"/);
+  assert.match(visibile(blocco), /Non ha una data\. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario\./);
+  // packages/leghe/src/pubblica.js non è collegato a nessun server: gironi, promozioni e stagioni non si promettono
+  assert.ok(!/gironi|promozioni|stagioni|lunedì|\d/.test(visibile(blocco)), visibile(blocco));
+});
+
 test('albo d’oro: il verbo al plurale con più primi a pari merito, «1 punto» e «1 partita» al singolare', async () => {
   // una briscola finita pari: 1 punto a testa, Anna e Bruno primi insieme
   const pari = legaDi('ALBPRZ', { durata: 's1' });

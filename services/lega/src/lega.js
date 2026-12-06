@@ -8,7 +8,9 @@
 //            'riparti' | 'elimina', ... }                               → 200 { lega }
 // Solo dal server del tavolo (mai inoltrate dal Worker):
 //   info      { keyHash }  → 200 { code, nome, giochi, stato } se è un membro, altrimenti 404
-//   risultato { rapporto } → 200 esito di registra()
+//   risultato { rapporto } → 200 esito di registra(). Anche «Interrompi» a metà partita: rapporto.interrotta =
+//             { keyHash } di chi l'ha interrotta, senza result → { contata: false, perche: 'interrotta' } e una
+//             riga nello storico della lega (backlog 31)
 
 import { hashKey } from '../../table/src/table.js';
 import { creaLega, entra, esci, togli, riammetti, passa, iscrizioni, annulla, nuovaEdizione, registra, vista, perTavolo, socio,
@@ -75,7 +77,7 @@ export function info(lega, body, now = Date.now()){
   return { status: 200, data: perTavolo(lega) };
 }
 
-/** Il tavolo registra una partita finita. */
+/** Il tavolo registra una partita finita, o interrotta dal capotavola (registra() la scrive nello storico). */
 export function risultato(lega, body, now = Date.now()){
   try { return { status: 200, data: registra(lega, body, now), changed: true }; }
   catch (e){ if (e instanceof LegaError) return { status: 400, data: { error: e.code, msg: e.message } }; throw e; }
