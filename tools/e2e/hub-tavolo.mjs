@@ -2,13 +2,15 @@
 // TV» porta al catalogo del modo (Classici prima, poi Natale) e il tocco sul gioco apre subito il tavolo (S8). Una TV
 // (la pagina che si trasmette) e due telefoni giocano una briscola intera mentre una terza persona arriva a partita
 // iniziata e si siede dopo; poi «Cambia gioco» (S27) porta alla tombola, il capotavola lascia il tavolo, e una partita
-// da soli contro il computer dal catalogo del modo (S9).
+// da soli contro il computer dal catalogo del modo (S9). In partita: «Ti avvisa quando tocca a te» (backlog 25), con
+// navigator.vibrate finto che conta le vibrazioni, il titolo della pagina e «Silenzioso» nel menu «⋯».
 // Uso: npm run e2e:hub (costruisce le pagine, avvia il server di sviluppo, salva gli screenshot in tools/e2e/out/).
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { copertiDaCarte } from './lib/misure.mjs';
+import { TITOLO, TITOLO_TURNO, VIBRAZIONE } from '../../apps/hub/src/turno.js';
 
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -47,10 +49,22 @@ async function scegliModo(p, modo){
   await p.waitForSelector(`.catalogo[data-modo="${modo}"]`);
 }
 const nomeTavolo = (p) => p.evaluate(() => document.querySelector('.salotto')?.textContent || '');
+/** «Ti avvisa quando tocca a te» (backlog 25): prima di aprire la pagina, navigator.vibrate finto che conta le
+ *  vibrazioni e i titoli della pagina in fila (ogni cambio). ios: senza navigator.vibrate, come Safari su iPhone. */
+const spiaAvvisi = (p, { ios = false } = {}) => p.context().addInitScript((ios) => {
+  window.__vibra = []; window.__titoli = [];
+  if (ios) delete Navigator.prototype.vibrate;
+  else Navigator.prototype.vibrate = function (x){ window.__vibra.push(x); return true; };
+  const d = Object.getOwnPropertyDescriptor(Document.prototype, 'title');
+  Object.defineProperty(Document.prototype, 'title', { configurable: true, get(){ return d.get.call(this); }, set(v){ if (v !== d.get.call(this)) window.__titoli.push(v); d.set.call(this, v); } });
+}, ios);
+/** Il titolo, le vibrazioni del turno (non i 15 ms del tocco su una carta) e quante volte il titolo è diventato «Tocca a te». */
+const avvisi = (p) => p.evaluate(([ms, turno]) => ({ titolo: document.title, vibra: window.__vibra.filter((x) => x === ms).length, entrate: window.__titoli.filter((t) => t === turno).length }), [VIBRAZIONE, TITOLO_TURNO]);
 try {
   const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'tv');
   const anna = await page({ ...devices['Pixel 7'] }, 'anna');
   const bruno = await page({ ...devices['iPhone 13'] }, 'bruno');
+  await spiaAvvisi(anna); await spiaAvvisi(bruno, { ios: true });
 
   step('Inizio: «Come giocate?» con la mano dei tre modi e «Hai un codice?» (08 S4-S5, 09 §4)');
   await anna.goto(srv.url); await anna.waitForSelector('.inizio');
@@ -125,6 +139,12 @@ try {
 
   step('menu «⋯» del tavolo: il foglio delle regole ha le sezioni (A-6)');
   await anna.click('.salotto-testa [data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]'); await shot(anna, '04c-menu-tavolo');
+  // «Quando tocca a te»: Vibra di base; sull'iPhone (niente navigator.vibrate) la scelta non c'è
+  assert.equal(await anna.getAttribute('#menu-tavolo [data-act="silenzioso"][data-val="no"]', 'aria-checked'), 'true', 'di base il telefono vibra');
+  assert.equal((await anna.textContent('#menu-tavolo .voce-turno legend')).trim(), 'Quando tocca a te');
+  await bruno.click('.salotto-testa [data-act="menu-tavolo"]'); await bruno.waitForSelector('#menu-tavolo[open]');
+  assert.equal(await bruno.locator('#menu-tavolo [data-act="silenzioso"]').count(), 0, 'iPhone: niente «Silenzioso», non vibrerebbe comunque');
+  await bruno.keyboard.press('Escape'); await bruno.waitForFunction(() => !document.querySelector('dialog[open]'));
   await anna.click('#menu-tavolo [data-act="regole"]'); await anna.waitForSelector('#foglio-regole[open]');
   const foglio = await anna.textContent('#foglio-regole');
   for (const s of ['In breve', 'Da ricordare', 'Punti e fine', 'Varianti', 'Fonti']) assert.ok(foglio.includes(s), `foglio delle regole: ${s}`);
@@ -138,8 +158,26 @@ try {
     const fuori = await tv.evaluate(() => [...document.querySelectorAll('.tv-salotto *')].filter((el) => !el.closest('.solo-voce, svg') && el.getClientRects().length && el.getBoundingClientRect().bottom > innerHeight + .5).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`));
     assert.deepEqual(fuori, [], `TV in attesa: niente esce in basso (${fuori.slice(0, 4).join(', ')})`);
   }
+  for (const p of [anna, bruno]) assert.deepEqual(await avvisi(p), { titolo: TITOLO, vibra: 0, entrate: 0 }, 'nel salotto nessun avviso');
   await anna.click('[data-act="via"]');
   await tv.waitForSelector('.bt'); await anna.waitForSelector('.tel-mano [data-play]'); await bruno.waitForSelector('.tel-mano [data-play]');
+  step('tocca a te: il titolo «Tocca a te · Tavolata» e una vibrazione sul passaggio del turno, non a ogni disegno (backlog 25)');
+  {
+    const diTurno = async () => { for (let i = 0; i < 40; i++){ for (const p of [anna, bruno]) if ((await avvisi(p)).titolo === TITOLO_TURNO) return p; await anna.waitForTimeout(100); } return null; };
+    const p = await diTurno();
+    assert.ok(p, 'a uno dei due tocca: il suo titolo lo dice');
+    const altro = p === anna ? bruno : anna;
+    assert.match(await p.textContent('.momento'), /Tocca a te/);
+    assert.equal((await avvisi(altro)).titolo, TITOLO, 'all\'altro non tocca');
+    const prima = await avvisi(anna);
+    // ridisegni senza passaggio di turno: il menu «⋯» aperto e chiuso, la TV che si ricollega (uno stato nuovo a tutti)
+    await p.click('.tel-menu[data-act="menu-tavolo"]'); await p.waitForSelector('#menu-tavolo[open]');
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await tv.reload(); await tv.waitForSelector('.bt'); await anna.waitForTimeout(500);
+    assert.deepEqual(await avvisi(anna), prima, 'nessuna vibrazione in più sui ridisegni');
+    assert.equal(prima.vibra, p === anna ? 1 : 0, 'Anna vibra solo se il primo turno è suo');
+    assert.equal(await tv.evaluate(() => document.title), TITOLO, 'la TV non ha un turno');
+  }
   assert.equal(await tv.locator('[data-play]').count(), 0, 'la TV non mostra mani');
   assert.equal(await anna.locator('.tel-mano [data-play]').count(), 3);
 
@@ -156,9 +194,21 @@ try {
   await shot(carla, '05b-partita-in-corso');
 
   step('si gioca fino alla fine (un tocco o due per giocare una carta)');
-  let shots = 0;
+  let shots = 0, zitto = null;
   for (let i = 0; i < 500; i++){
     if (await tv.locator('.tv-fine').count()) break;
+    // dopo tre turni Anna sceglie «Silenzioso» dal menu «⋯»: il menu resta aperto, la scelta si ricorda (store.js)
+    if (!zitto && (await avvisi(anna)).vibra >= 3){
+      const prima = await avvisi(anna);
+      assert.equal(prima.vibra, prima.entrate, 'fin qui una vibrazione per ogni «Tocca a te»');
+      await anna.click('.tel-menu[data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]');
+      await anna.click('#menu-tavolo [data-act="silenzioso"][data-val="si"]');
+      await anna.waitForSelector('#menu-tavolo[open] [data-act="silenzioso"][data-val="si"][aria-checked="true"]');
+      await shot(anna, '06a-silenzioso');
+      assert.equal(await anna.evaluate(() => localStorage.getItem('tavolata.silenzioso')), '1');
+      await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+      zitto = await avvisi(anna);
+    }
     for (const p of [anna, bruno]){
       if (await giocaCarta(p)){
         if (shots === 2){
@@ -173,6 +223,16 @@ try {
     await tv.waitForTimeout(160);
   }
   await tv.waitForSelector('.tv-fine', { timeout: 40000 });
+  { // una vibrazione per ogni volta che il titolo è diventato «Tocca a te», mai di più; sull'iPhone solo il titolo
+    await anna.waitForSelector('.tel-fine'); await bruno.waitForSelector('.tel-fine');
+    const a = await avvisi(anna), b = await avvisi(bruno);
+    console.log(`  Anna: ${zitto?.vibra} vibrazioni in ${zitto?.entrate} turni, poi «Silenzioso»: ${a.entrate - zitto?.entrate} turni senza vibrare; Bruno (iPhone): ${b.entrate} volte «Tocca a te»`);
+    assert.ok(zitto, 'Anna ha scelto «Silenzioso» a partita in corso');
+    assert.ok(a.entrate > zitto.entrate, 'altri turni di Anna dopo «Silenzioso»: il titolo cambia ancora');
+    assert.equal(a.vibra, zitto.vibra, 'nessuna vibrazione dopo «Silenzioso»');
+    assert.ok(b.entrate >= 3 && b.vibra === 0, `Bruno: ${b.entrate} turni, nessuna vibrazione e nessun errore`);
+    for (const x of [a, b]) assert.equal(x.titolo, TITOLO, 'a partita finita il titolo torna «Tavolata»');
+  }
   // ogni riga della fine: l'icona, il numero e la parola («75 punti», valoreFine di frasi.js); si sommano i numeri
   const points = await tv.$$eval('.fine-punti .fine-n', (els) => els.map((e) => Number(e.textContent)));
   assert.equal(points.length, 2, `due righe con i punti (${points.length})`);
@@ -222,6 +282,7 @@ try {
 
   step('da soli contro il computer: Inizio → «Da solo» → Briscola → «Inizia» (S9, A-3)');
   const solo = await page({ ...devices['Pixel 7'] }, 'solo');
+  await spiaAvvisi(solo);
   await solo.goto(srv.url); await solo.waitForSelector('.inizio');
   await scegliModo(solo, 'computer');
   assert.equal(await solo.locator('.catalogo [data-game="tombola"]').count(), 0, 'contro il computer solo i giochi con il computer');
@@ -239,6 +300,11 @@ try {
     await solo.waitForTimeout(250);
   }
   await solo.waitForSelector('.tel-fine', { timeout: 20000 }); await shot(solo, '13-solo-fine');
+  { // contro il computer (che gioca dopo 1,1 s): una vibrazione a ogni turno, quando il titolo diventa «Tocca a te»
+    const x = await avvisi(solo);
+    console.log(`  da solo: ${x.vibra} vibrazioni, ${x.entrate} volte «Tocca a te»`);
+    assert.ok(x.entrate >= 3 && x.vibra === x.entrate, `da solo: ${x.vibra} vibrazioni per ${x.entrate} turni`);
+  }
 
   step('«Rivedi i suggerimenti» (Come funziona): la mano disegnata torna subito, senza ricaricare la pagina');
   const aiuti = () => solo.evaluate(() => Object.keys(localStorage).filter((k) => /^tavolata\.(aiuto\.|intro|giocato\.)/.test(k)).sort());

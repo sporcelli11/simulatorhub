@@ -18,8 +18,9 @@ const sorgenti = [
 ];
 const aiuto = (k) => AIUTI.some((p) => k.startsWith(p));
 // i ricordi che non sono aiuti: «Rivedi i suggerimenti» non li tocca
+// (tavolata.silenzioso: «Silenzioso» nel menu «⋯», niente vibrazione quando tocca a te; store.js, turno.js)
 const NON_AIUTI = ['tavolata.chiave', 'tavolata.nome', 'tavolata.seduto.', 'tavolata.mazzo', 'tavolata.indici', 'tavolata.conferma',
-  'tavolata.modo', 'tavolata.tavoli', 'tavolata.computer.', 'tavolata.leghe', 'tavolata.tv.'];
+  'tavolata.silenzioso', 'tavolata.modo', 'tavolata.tavoli', 'tavolata.computer.', 'tavolata.leghe', 'tavolata.tv.'];
 // scritti e letti da nessuno: main.js li scrive alla fine della prima partita, per gli aiuti della prima partita che
 // oggi non ci sono (01-voce-degli-utenti.md P15). Non sono aiuti, quindi il pulsante non li tocca; se un aiuto torna a
 // leggerli, la prova qui sotto fallisce e la chiave va spostata sotto tavolata.aiuto.
@@ -71,6 +72,15 @@ test('il pulsante azzera la mano disegnata; i ricordi della prima partita e tavo
   assert.ok(aiuto(AIUTO), 'la mano disegnata (gesti.js)');
   for (const k of ['tavolata.intro', 'tavolata.giocato.briscola']) assert.ok(!aiuto(k), `${k}: nessun aiuto lo legge`);
   assert.ok(!AIUTI.some((p) => p.startsWith('tavolata.guida')), 'tavolata.guida.* non lo scrive nessuno');
+});
+
+test('«Silenzioso» è una scelta da tenere: la sua chiave sta in NON_AIUTI e non sotto un prefisso degli aiuti', () => {
+  const store = readFileSync(new URL('store.js', SRC), 'utf8');
+  const chiavi = [...store.matchAll(/ricordo\.(?:get|set)\('(tavolata\.silenzioso)'/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(chiavi)], ['tavolata.silenzioso'], 'store.js la legge e la scrive');
+  assert.ok(NON_AIUTI.includes('tavolata.silenzioso'));
+  assert.ok(!aiuto('tavolata.silenzioso'), '«Rivedi i suggerimenti» non la tocca');
+  assert.match(store, /tavolata\.silenzioso \('1'/, 'è nell\'elenco delle chiavi in testa a store.js');
 });
 
 test('il lettore delle prove trova scritture, letture e contatori', () => {
@@ -126,7 +136,7 @@ test('«Rivedi i suggerimenti» toglie gli aiuti visti e lascia nome, posto, maz
   try {
     const aiutiVisti = [AIUTO, 'tavolata.aiuto.altro'];
     const resta = { 'tavolata.chiave': 'k1', 'tavolata.nome': 'Anna', 'tavolata.seduto.ABCDE': '1', 'tavolata.mazzo': 'napoletane',
-      'tavolata.indici': 'si', 'tavolata.conferma': 'due', 'tavolata.modo': 'tv', 'tavolata.tavoli': '[]',
+      'tavolata.indici': 'si', 'tavolata.conferma': 'due', 'tavolata.silenzioso': '1', 'tavolata.modo': 'tv', 'tavolata.tavoli': '[]',
       'tavolata.computer.briscola': '{}', 'tavolata.leghe': '[]', 'tavolata.intro': '1', 'tavolata.giocato.briscola': '2' };
     for (const k of aiutiVisti) ricordo.set(k, '1');
     for (const [k, v] of Object.entries(resta)) ricordo.set(k, v);

@@ -1,7 +1,8 @@
 // Fogli del tavolo · tre finestre (<dialog class="dialogo">) che si aprono sopra il salotto, la partita e la fine senza
 // cambiare rotta: il collegamento al tavolo resta aperto (00-direzione-creativa.md §5.2, 04-architettura §3.4, §3.12).
-//   - menu «⋯» (#menu-tavolo, 08 S20): Regole, Invita, Conferma la carta, Il tuo mazzo, Lascia il tavolo, Interrompi
-//     (solo il capotavola, in partita), «Ricollega la TV» solo con la TV e solo se la TV manca (table.tv 0);
+//   - menu «⋯» (#menu-tavolo, 08 S20): Regole, Invita, Conferma la carta, Quando tocca a te (Vibra · Silenzioso, solo
+//     dove il browser sa vibrare: turno.js), Il tuo mazzo, Lascia il tavolo, Interrompi (solo il capotavola, in
+//     partita), «Ricollega la TV» solo con la TV e solo se la TV manca (table.tv 0);
 //   - regole del gioco (#foglio-regole), con le varianti in uso al tavolo;
 //   - conferma (#conferma): una domanda, un sì e un no;
 //   - il nome (#foglio-nome): «Cambia» accanto al proprio nome (08 S16);
@@ -16,7 +17,7 @@ import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML } from './regole.js';
-import { conferma } from './store.js';
+import { conferma, silenzioso } from './store.js';
 import { MODI, cartaGioco } from './menu.js';
 import { GAMES } from '../../../games/index.js';
 import { qrSvg, postiTavolo, mancano } from './salotto.js';
@@ -46,11 +47,14 @@ export const aperto = (id) => !!document.getElementById(id)?.open;
 // ---------- menu «⋯» ----------
 const voce = (act, icon, testo, extra = '') => `<button type="button" class="voce" data-act="${act}" ${extra}>${ICON[icon] || ''}<span>${testo}</span></button>`;
 
-/** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer) } → html del menu. Niente TV fissa (08 R1). */
-export function menuTavoloHTML({ code, st, modo }){
+/** Il browser sa vibrare? Safari su iPhone no (DA VERIFICARE SU IPHONE): lì la scelta «Silenzioso» non c'è. */
+const puoVibrare = () => typeof globalThis.navigator?.vibrate === 'function';
+/** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer), vibra (le prove lo fissano) } → html del menu.
+ *  Niente TV fissa (08 R1). */
+export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
   const g = gameInfo(st?.table.game);
   const capo = !!st?.me?.capo, partita = st?.table.phase === 'partita';
-  const uno = conferma() === 'uno';
+  const uno = conferma() === 'uno', zitto = silenzioso();
   // nel salotto c'è già il passo «Collega la TV» (S10): qui solo in partita e a fine partita (R1)
   const ricollega = modo === 'tv' && st && !(st.table.tv > 0) && st.table.phase !== 'salotto';
   // il titolo dice il gioco e il codice del tavolo, una volta sola: le voci sotto non li ripetono
@@ -64,6 +68,10 @@ export function menuTavoloHTML({ code, st, modo }){
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div>
         <p class="nota">${uno ? 'Un tocco gioca la carta, quando la mossa è una sola.' : 'Il primo tocco alza la carta, il secondo la gioca.'}</p></fieldset>
+      ${vibra ? `<fieldset class="voce-conferma voce-turno"><legend>Quando tocca a te</legend>
+        <div class="pillole" role="radiogroup" aria-label="Quando tocca a te">
+          <button type="button" class="pillola" role="radio" aria-checked="${!zitto}" data-act="silenzioso" data-val="no">Vibra</button>
+          <button type="button" class="pillola" role="radio" aria-checked="${zitto}" data-act="silenzioso" data-val="si">Silenzioso</button></div></fieldset>` : ''}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>
       ${st?.me ? voce('esci', 'esci', 'Lascia il tavolo') : ''}
       ${capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : ''}

@@ -1,7 +1,8 @@
 // Piccoli archivi del dispositivo, sempre protetti: in navigazione privata o con i dati bloccati non si rompe nulla.
 // Chiavi in uso (docs/gaming-hub/redesign/00-direzione-creativa.md §9.1):
 //   sessionStorage (memo): tavolata.tv.<CODICE> (trasmissione da riprendere), tavolata.modo.<CODICE> (tv · insieme · solo)
-//   localStorage (ricordo): tavolata.conferma ('uno' | 'due'), tavolata.intro, tavolata.giocato.<id>, tavolata.aiuto.*,
+//   localStorage (ricordo): tavolata.conferma ('uno' | 'due'), tavolata.silenzioso ('1': niente vibrazione quando tocca
+//     a te, turno.js), tavolata.intro, tavolata.giocato.<id>, tavolata.aiuto.*,
 //     tavolata.tavoli (ultimi tavoli aperti, per «Torna al tavolo»), tavolata.computer.<id> (posti, livello, regole)
 //   (net.js e cards.js tengono le loro: tavolata.chiave, tavolata.nome, tavolata.seduto.<CODICE>, tavolata.mazzo, tavolata.indici)
 // tavolata.mondo non c'è più: nessuna pagina si apre da sola su Natale.
@@ -63,3 +64,7 @@ export function ultimoTavolo(now = Date.now()){
 /** Come si conferma la carta in partita: 'uno' (un tocco, di base) o 'due' (due tocchi). La legge frasi.js (PL-B). */
 export const conferma = () => (ricordo.get('tavolata.conferma') === 'due' ? 'due' : 'uno');
 export const setConferma = (v) => ricordo.set('tavolata.conferma', v === 'due' ? 'due' : 'uno');
+/** «Silenzioso» (menu «⋯»): quando tocca a te il telefono non vibra (turno.js). Una scelta da tenere, non un aiuto:
+ *  «Rivedi i suggerimenti» non la tocca (test/hub/aiuti.test.mjs, NON_AIUTI). Di base vibra: la chiave non c'è. */
+export const silenzioso = () => ricordo.get('tavolata.silenzioso') === '1';
+export const setSilenzioso = (v) => ricordo.set('tavolata.silenzioso', v ? '1' : null);

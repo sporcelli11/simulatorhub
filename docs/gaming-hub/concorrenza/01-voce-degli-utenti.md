@@ -903,6 +903,13 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     l'elenco va preso da una fonte prima del codice.
 25. **Ti avvisa quando tocca a te.** Vibrazione breve e titolo «Tocca a te · Tavolata»; scelta «Silenzioso». File:
     `main.js:346, 444`, `menu-tavolo.js`, `store.js`.
+    **Fatto** (ramo `ci/avvisi`): `apps/hub/src/turno.js` (chiamato da `step()` in `main.js`): sul telefono seduto in
+    partita, quando il turno passa a te (hai almeno una mossa valida) una vibrazione di 120 ms, una volta sola, mai sul
+    primo stato dopo il collegamento e mai sui ridisegni; il titolo «Tocca a te · Tavolata» finché tocca a te, anche
+    con la pagina nascosta. Nel menu «⋯» «Quando tocca a te: Vibra · Silenzioso» (chiave `tavolata.silenzioso`), solo
+    dove esiste `navigator.vibrate`. Prove: `test/hub/turno.test.mjs`, `test/hub/aiuti.test.mjs`,
+    `tools/e2e/hub-tavolo.mjs`. Non provato su telefoni veri (il browser vibra solo con la pagina in vista); Safari
+    su iPhone non ha `navigator.vibrate`, resta il titolo: DA VERIFICARE SU IPHONE.
 26. **Togli e porta chiusa.** «Togli dal tavolo» sulla pedina di una persona (nel salotto e a fine partita) e «Chiudi il
     tavolo ai nuovi» nel menu ⋯; la TV nasconde il QR. File: `table.js:169-185, 212-231`, `salotto.js`,
     `menu-tavolo.js`, `tv-salotto.js`.
