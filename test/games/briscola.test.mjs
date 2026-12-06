@@ -161,3 +161,160 @@ test('briscola: il computer non spreca il carico quando non può prendere', () =
   const legal = ['D1', 'S4', 'B10'].map((card) => ({ type: 'gioca', card }));
   assert.equal(chooseMove(view, legal).card, 'S4');
 });
+
+// ---------- vista con le carte uscite (view.played) e compagno con le convenzioni (backlog 8, P14) ----------
+
+test('briscola: la vista ha le carte delle prese chiuse e mai le mani degli altri né il mazzo, in 2, 3 e 4', () => {
+  for (const n of [2, 3, 4]) for (const carteDelCompagno of n === 4 ? [true, false] : [true]) for (let k = 0; k < 6; k++){
+    const seed = (k * 31337 + n).toString(16).padStart(32, '0');
+    const rng = createRng(seed);
+    const m = createMatch(briscola, { seats: n, seed, options: n === 4 ? { carteDelCompagno } : {} });
+    while (!m.status().over){
+      const s = m.state();
+      for (const seat of [null, ...Array.from({ length: n }, (_, i) => i)]){
+        const v = m.view(seat), text = JSON.stringify(v);
+        assert.deepEqual(v.played, s.won.flat().sort(), 'played: le carte delle prese chiuse');
+        // la briscola scoperta la vedono tutti, anche quando è già in mano a chi l'ha pescata
+        const hidden = s.stock.filter((c) => c !== s.briscola);
+        for (let o = 0; o < n; o++) if (o !== seat && !(v.partnerHand && o === (seat + 2) % 4)) hidden.push(...s.hands[o].filter((c) => c !== s.briscola));
+        for (const c of hidden) assert.ok(!text.includes(`"${c}"`), `in ${n}, la vista del posto ${seat} contiene ${c}`);
+      }
+      const seat = m.status().turn;
+      m.act(seat, m.legal(seat)[rng.int(m.legal(seat).length)]);
+    }
+  }
+});
+
+test('briscola: il computer non sbircia: stessa vista, stessa mossa, comunque siano divise le carte che non vede', () => {
+  let checked = 0;
+  for (let k = 0; k < 12; k++){
+    const seed = (k * 7727 + 3).toString(16).padStart(32, '0');
+    const m = createMatch(briscola, { seats: 4, seed });
+    while (!m.status().over){
+      const s = m.state(), seat = s.turn;
+      // le carte che il posto non vede (mani degli avversari, del compagno se non le mostra, mazzo senza la briscola) rimescolate
+      const v = briscola.view(s, seat);
+      const blind = [0, 1, 2, 3].filter((o) => o !== seat && !(v.partnerHand && o === (seat + 2) % 4));
+      const pool = [...blind.flatMap((o) => s.hands[o]), ...s.stock.slice(0, -1)];
+      const mixed = pool.slice().reverse();
+      const other = structuredClone(s);
+      for (const o of blind) other.hands[o] = mixed.splice(0, s.hands[o].length);
+      other.stock = [...mixed, ...s.stock.slice(-1)];
+      assert.deepEqual(briscola.view(other, seat), v, 'la vista non dipende dalle carte coperte');
+      const legal = m.legal(seat);
+      for (const level of ['normale', 'bravo']){
+        assert.equal(chooseMove(briscola.view(other, seat), legal, { level }).card, chooseMove(v, legal, { level }).card, `${level}: stessa mossa`);
+      }
+      checked++;
+      m.act(seat, chooseMove(v, legal, { level: 'bravo' }));
+    }
+  }
+  assert.ok(checked >= 400);
+});
+
+/** Vista in quattro costruita a mano. others: carte in mano agli altri (anche al compagno se non si vedono; 'x' per
+ *  una carta qualsiasi); played: di base tutte le carte che non sono in mano né sul tavolo (a mazzo finito); con
+ *  stockCount > 0 si passano le carte uscite. */
+function vista({ seat, briscola: br, trick = [], hand, partnerHand, others, stockCount = 0, played }){
+  const inGioco = [...hand, ...(partnerHand || []), ...Object.values(others).flat(), ...trick.map((x) => x.card)];
+  const handCounts = [0, 1, 2, 3].map((s) => (s === seat ? hand.length : s === (seat + 2) % 4 ? (partnerHand || others[s]).length : others[s].length));
+  return { phase: 'play', seats: 4, seat, teams: [0, 1, 0, 1], briscola: br, stockCount, trick, hand, handCounts,
+    ...(partnerHand ? { partnerHand } : {}), played: played || deck40().filter((c) => !inGioco.includes(c)).sort() };
+}
+const gioca = (view, level) => chooseMove(view, view.hand.map((card) => ({ type: 'gioca', card })), { level }).card;
+
+// Le posizioni sotto sono quelle in cui il computer di prima (8b982c5) rompeva la convenzione: la sua mossa è nel commento.
+test('briscola a 4: alla penultima non spende l’asso di briscola su 4 punti se il compagno, che gioca dopo, prende sicuro', () => {
+  // briscola coppe; di mano un avversario con il re di denari; il compagno ha il tre di coppe (nessuna briscola sopra in giro)
+  const v = vista({ seat: 1, briscola: 'C5', trick: [{ seat: 0, card: 'D10' }], hand: ['C1', 'S4'], partnerHand: ['C3', 'B2'],
+    others: { 0: ['S2'], 2: ['B4', 'D2'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'S4', level);   // prima: C1
+});
+
+test('briscola a 4: da terzo carica la presa del compagno quando nessuna briscola rimasta la batte (conta le briscole)', () => {
+  // il compagno è uscito con il tre di coppe; l'asso di coppe è già uscito, il sei è la briscola scoperta sotto il mazzo
+  const v = vista({ seat: 2, briscola: 'C6', stockCount: 20, trick: [{ seat: 0, card: 'C3' }, { seat: 1, card: 'S5' }], hand: ['D1', 'B4', 'S7'],
+    others: { 0: ['x', 'x'], 1: ['x', 'x'], 3: ['x', 'x', 'x'] }, played: ['B7', 'B8', 'C1', 'D5', 'D7', 'D9', 'S2', 'S6'] });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'D1', level);   // prima: B4
+});
+
+test('briscola a 4: secondo di mano, carica se il compagno che gioca per ultimo ha la carta che nessuno batte', () => {
+  const v = vista({ seat: 1, briscola: 'C7', trick: [{ seat: 0, card: 'D3' }], hand: ['S1', 'B2'], partnerHand: ['C1', 'D6'],
+    others: { 0: ['S10'], 2: ['C3', 'D4'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'S1', level);   // prima: B2
+});
+
+test('briscola a 4: secondo di mano, su pochi punti non taglia con la briscola se il compagno dopo può prendere', () => {
+  const v = vista({ seat: 1, briscola: 'C7', trick: [{ seat: 0, card: 'D10' }], hand: ['C2', 'S5'], partnerHand: ['D3', 'B6'],
+    others: { 0: ['S4'], 2: ['B5', 'S6'] } });
+  assert.equal(gioca(v, 'normale'), 'S5');   // prima: C2
+});
+
+test('briscola a 4: a mazzo finito tiene l’asso di briscola per la presa con il tre, invece di spenderlo su 4 punti', () => {
+  // ultimo di mano; prende un avversario con il re di denari; l'altro avversario ha ancora il tre di briscola
+  const v = vista({ seat: 3, briscola: 'C7', trick: [{ seat: 0, card: 'D10' }, { seat: 1, card: 'D4' }, { seat: 2, card: 'D5' }], hand: ['C1', 'S4'],
+    partnerHand: ['S2'], others: { 0: ['C3'], 2: ['B10'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'S4', level);   // prima: C1
+});
+
+test('briscola a 4: non taglia mai la presa sicura del compagno e da ultimo carica (anche prima era così: resta)', () => {
+  const v = vista({ seat: 3, briscola: 'C7', stockCount: 8, trick: [{ seat: 0, card: 'S10' }, { seat: 1, card: 'S1' }, { seat: 2, card: 'S4' }],
+    hand: ['C2', 'D3', 'B5'], others: { 0: ['x', 'x'], 1: ['x', 'x'], 2: ['x', 'x'] }, played: [] });
+  for (const level of ['facile', 'normale', 'bravo']) assert.equal(chooseMove(v, v.hand.map((card) => ({ type: 'gioca', card })), { level, rnd: () => 0.99 }).card, 'D3', level);
+});
+
+test('briscola a 4: il «normale» ricorda anche i carichi usciti: carica se l’asso e il tre del seme del compagno sono già usciti', () => {
+  // briscola bastoni, tutte uscite; il compagno gioca per ultimo e ha il re di denari; asso e tre di denari sono nelle prese
+  const v = vista({ seat: 1, briscola: 'B7', trick: [{ seat: 0, card: 'D2' }], hand: ['S1', 'C4'], partnerHand: ['D10', 'C2'],
+    others: { 0: ['C6'], 2: ['C7', 'S6'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'S1', level);   // prima il «normale»: C4
+});
+
+// Superare la presa del compagno a mazzo finito (ricerca del «bravo»): la mossa di 37e5ab0 è nel commento.
+test('briscola a 4: da ultimo il «bravo» non supera con la briscola la presa del compagno, carica', () => {
+  // briscola spade; il compagno ha giocato il sei di spade e prende; io gioco per ultimo con tre di bastoni, fante e re di
+  // spade. La ricerca dava al re di spade 1,8 punti in più in media del tre di bastoni
+  const v = vista({ seat: 0, briscola: 'S10', trick: [{ seat: 1, card: 'B2' }, { seat: 2, card: 'S6' }, { seat: 3, card: 'C2' }],
+    hand: ['B3', 'S8', 'S10'], partnerHand: ['S1', 'S7'], others: { 1: ['S5', 'S9'], 3: ['D3', 'S3'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'B3', level);   // prima il «bravo»: S10
+  // mai, anche quando la ricerca vede di più (qui 11,5 punti in media col cavallo di bastoni): la presa resta comunque
+  // alla coppia, si carica l'asso di denari
+  const w = vista({ seat: 3, briscola: 'B9', trick: [{ seat: 0, card: 'C6' }, { seat: 1, card: 'B5' }, { seat: 2, card: 'S1' }],
+    hand: ['S9', 'D1', 'B9'], partnerHand: ['B1', 'B8'], others: { 0: ['S3', 'C7'], 2: ['B3', 'B7'] } });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(w, level), 'D1', level);   // prima il «bravo»: B9
+});
+
+test('briscola a 4: da terzo il «bravo» supera il compagno solo per difendere la presa o per almeno 4 punti in media', () => {
+  // briscola bastoni; il compagno prende con il fante di bastoni, l'avversario dopo di me può avere l'asso o no: il tre
+  // di bastoni sopra il fante valeva 2 punti in media, sotto OVERTAKE_MARGIN
+  const v = vista({ seat: 0, briscola: 'B6', trick: [{ seat: 2, card: 'B8' }, { seat: 3, card: 'S10' }], hand: ['B3', 'S5'],
+    partnerHand: ['B9'], others: { 1: ['B7', 'D8'], 3: ['B1'] } });
+  assert.equal(gioca(v, 'bravo'), 'S5');   // prima: B3
+  // il compagno prende con il sei di coppe (briscola) sopra l'asso di bastoni; l'avversario dopo di me ha due carte tra
+  // nove di coppe, tre di coppe e nove di denari: una briscola che batte il sei ce l'ha di sicuro. L'asso di coppe difende
+  // la presa (1,7 punti in media: basta il margine solito di un punto)
+  const w = vista({ seat: 1, briscola: 'C3', trick: [{ seat: 3, card: 'C6' }, { seat: 0, card: 'B1' }], hand: ['S1', 'C1'],
+    partnerHand: ['C10'], others: { 0: ['C9'], 2: ['D9', 'C3'] } });
+  assert.equal(gioca(w, 'bravo'), 'C1');   // anche prima
+});
+
+test('briscola a 4: da ultimo non supera il compagno con un carico se ne ha un altro con meno di 4 punti in meno', () => {
+  // briscola denari, mazzo ancora in tavola; il compagno prende con il cavallo di bastoni: si carica il tre di spade e
+  // l'asso di bastoni resta in mano
+  const v = vista({ seat: 3, briscola: 'D4', stockCount: 8, trick: [{ seat: 0, card: 'B2' }, { seat: 1, card: 'B9' }, { seat: 2, card: 'B4' }],
+    hand: ['D6', 'S3', 'B1'], others: { 0: ['x', 'x'], 1: ['x', 'x'], 2: ['x', 'x'] }, played: [] });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(v, level), 'S3', level);   // prima: B1
+  // l'asso sul re del compagno quando l'unico carico che non lo supera è il fante: 9 punti in più, si carica l'asso
+  const w = vista({ seat: 3, briscola: 'D4', stockCount: 8, trick: [{ seat: 0, card: 'B2' }, { seat: 1, card: 'B10' }, { seat: 2, card: 'B4' }],
+    hand: ['D6', 'S8', 'B1'], others: { 0: ['x', 'x'], 1: ['x', 'x'], 2: ['x', 'x'] }, played: [] });
+  for (const level of ['normale', 'bravo']) assert.equal(gioca(w, level), 'B1', level);
+});
+
+test('briscola a 4: oltre SEARCH_BUDGET posizioni il «bravo» non cerca e gioca la carta delle regole', () => {
+  // prima presa a mazzo finito, di mano, con le carte del compagno: la ricerca guarderebbe 35.334 posizioni e con un tetto
+  // di 100.000 sceglierebbe D2. Il tetto tiene corta la sveglia del tavolo sul server: chi lo alza rifà le misure di tempo.
+  const v = vista({ seat: 3, briscola: 'D1', hand: ['D6', 'D2', 'C4'], partnerHand: ['D10', 'D3', 'S3'],
+    others: { 0: ['C3', 'C1', 'B4'], 2: ['C10', 'D9', 'D1'] } });
+  assert.equal(gioca(v, 'normale'), 'C4');
+  assert.equal(gioca(v, 'bravo'), 'C4');
+});

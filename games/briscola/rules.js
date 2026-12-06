@@ -86,13 +86,17 @@ export default {
     return s;
   },
 
-  /** seat null = tavolo comune (TV): nessuna carta in mano. I punti si contano alla fine, come al tavolo. */
+  /**
+   * seat null = tavolo comune (TV): nessuna carta in mano. I punti si contano alla fine, come al tavolo.
+   * played: le carte delle prese chiuse, che tutti hanno visto sul tavolo, ordinate per nome e non per presa: dicono
+   * quali carte sono uscite, non chi le ha prese. Mai il mazzo né le mani degli altri.
+   */
   view(s, seat){
     const over = s.phase === 'over';
     const v = {
       phase: s.phase, turn: s.turn, leader: s.leader, seats: s.n,
       briscola: s.briscola, stockCount: s.stock.length,
-      trick: s.trick, lastTrick: s.lastTrick,
+      trick: s.trick, lastTrick: s.lastTrick, played: s.won.flat().sort(),
       handCounts: s.hands.map((h) => h.length),
       wonCounts: s.won.map((w) => w.length),
       teams: Array.from({ length: s.n }, (_, i) => teamOf(s, i)),
