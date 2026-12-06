@@ -78,6 +78,9 @@
   background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 4px 0 var(--oro-spessore); font: 400 var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none;
   cursor: pointer; touch-action: manipulation; transition: transform var(--dur-rapido) var(--curva-arrivo); }
 .ts-pulsante:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--oro-spessore); }
+/* chiamarsi fuori (variante `fuori`): il pulsante chiaro, perché non è un'accusa; la conferma con la riga sopra i pulsanti */
+.ts-fuori-btn, .ts-fuori-no { background: var(--avorio); box-shadow: 0 4px 0 var(--oro-spessore); }
+.ts-fuori .ts-nota { flex: 0 0 100%; margin: 0; text-align: center; color: var(--testo); }
 /* i segnali al compagno (10 §4): gettoni d'oro con l'icona e una parola, punti d'arrivo della carta alzata */
 .ts-segnali { display: flex; justify-content: center; gap: var(--spazio-2); margin: 0 0 var(--spazio-1); }
 .ts-gettone { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 4.75rem; height: 4.75rem; padding: 0; border: 0;
