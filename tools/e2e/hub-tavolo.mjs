@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { copertiDaCarte } from './lib/misure.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -133,6 +134,10 @@ try {
   step('il capotavola dà il via');
   await anna.waitForSelector('[data-act="via"]:not([disabled])');
   await shot(anna, '04-tavolo-telefono'); await tv.waitForSelector('.tv-gioco-fascia h2'); await shot(tv, '05-salotto-tv');
+  { // la TV in attesa non scorre: tutto dentro lo schermo, anche la striscia del computer che fa da tavolo
+    const fuori = await tv.evaluate(() => [...document.querySelectorAll('.tv-salotto *')].filter((el) => !el.closest('.solo-voce, svg') && el.getClientRects().length && el.getBoundingClientRect().bottom > innerHeight + .5).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`));
+    assert.deepEqual(fuori, [], `TV in attesa: niente esce in basso (${fuori.slice(0, 4).join(', ')})`);
+  }
   await anna.click('[data-act="via"]');
   await tv.waitForSelector('.bt'); await anna.waitForSelector('.tel-mano [data-play]'); await bruno.waitForSelector('.tel-mano [data-play]');
   assert.equal(await tv.locator('[data-play]').count(), 0, 'la TV non mostra mani');
@@ -145,9 +150,9 @@ try {
   assert.equal(await carla.locator('.pagina-attesa [data-act="regole"]').count(), 1);
   assert.equal(await carla.locator('.pagina-attesa a[href="#/"]').count(), 1, 'una sola uscita: «Torna all\'inizio» (R11)');
   await carla.fill('input[name="name"]', 'Carla'); await carla.click('[data-form="nome"] button[type="submit"]');
-  // chi entrerà: la pedina e il nome con «tu» («Entrerai come» è per il lettore di schermo)
+  // chi entrerà: «Entri come», la pedina e il nome con «tu»
   await carla.waitForSelector('.chi-sei .persona.io');
-  assert.match(await carla.textContent('.chi-sei'), /Entrerai come\s*C\s*Carla tu/);
+  assert.match(await carla.textContent('.chi-sei'), /Entri come\s*C\s*Carla tu/);
   await shot(carla, '05b-partita-in-corso');
 
   step('si gioca fino alla fine (un tocco o due per giocare una carta)');
@@ -156,7 +161,12 @@ try {
     if (await tv.locator('.tv-fine').count()) break;
     for (const p of [anna, bruno]){
       if (await giocaCarta(p)){
-        if (shots === 2){ await shot(p, '06-mano-telefono'); await tv.waitForTimeout(120); await shot(tv, '07-tavolo-tv'); }
+        if (shots === 2){
+          await shot(p, '06-mano-telefono'); await tv.waitForTimeout(120); await shot(tv, '07-tavolo-tv');
+          // valutazione dopo l'unione, 9 e 16: la presa al centro copriva la pillola «carte prese» di Bruno
+          const coperti = await tv.evaluate(copertiDaCarte, '.tv-tavolo');
+          assert.deepEqual(coperti, [], `sulla TV nessuna carta copre nomi, pedine e contatori: ${coperti.join(' · ')}`);
+        }
         shots++;
       }
     }

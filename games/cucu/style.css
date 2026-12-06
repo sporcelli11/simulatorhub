@@ -79,6 +79,11 @@
 .tel-tavolo .cu-c1 .cu-chi, .tel-tavolo .cu-c2 .cu-chi { flex-direction: row; align-items: center; gap: 4px; }
 .tel-tavolo .cu-c1 .cu-nome, .tel-tavolo .cu-c2 .cu-nome { text-align: left; }
 .tel-tavolo .cu-nome { white-space: normal; text-align: center; line-height: 1.1; }
+/* in due o tre al telefono (360 px) accanto alla carta restano circa 90 px: le targhette («Mazziere», «Salvo», «−1
+   vita») scendono a 13 px, così stanno nella loro riga senza uscire; sopra e sotto 10 px, così l'anello della pedina
+   non tocca il bordo del posto (revisione del 06/12) */
+.tel-tavolo .cu-c1 .cu-posto, .tel-tavolo .cu-c2 .cu-posto { padding: 10px 4px; gap: 4px; }
+.tel-tavolo .cu-dati .targhetta { font-size: .8125rem; padding: .2em .45em; gap: .25em; white-space: nowrap; }
 .tel-tavolo .cu-taglio { --cw: 56px; }
 
 /* ---- telefono: la propria carta ----

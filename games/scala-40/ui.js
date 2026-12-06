@@ -193,7 +193,7 @@ export default {
   conti(st){
     const v = st.view, p = v.scores[st.me.seat];
     if (v.limit === UNA_MANO) return '';
-    return (p ? conta('punti', p, points(p)) : '') + conta('giro', v.hand, `Mano ${v.hand}, si esce a ${v.limit}`, { parola: 'mano' });
+    return (p ? conta('punti', p, points(p)) : '') + conta('giro', v.hand, `Mano ${v.hand}, si esce a ${v.limit}`, { parola: 'mano', prima: true });
   },
 
   /** A che punto è la partita, sulla TV (tv.js): la mano e il limite; con «una mano sola» solo quello. */
@@ -286,7 +286,7 @@ export default {
         // preparati, che si riprendono in mano trascinandoli sulle carte o toccandoli; con 40 punti i punti si toccano (o
         // si portano sul «+», come i giochi) per aprire
         const pronta = can('apri');
-        const punti = `${icona('punti')}<b>${v.stagePoints}</b>/40 <span class="s4-punti-parola">punti</span>`;
+        const punti = `${icona('punti')}<b>${v.stagePoints}</b> <span class="s4-di">di 40</span> <span class="s4-punti-parola">punti</span>`;
         const testa = pronta ? `<button class="s4-apri" type="button" data-trascina="${APERTURA}" data-act="apri" aria-label="Apri: cala i giochi, ${points(v.stagePoints)}">${punti}</button>`
           : `<p role="img" aria-label="Apertura: ${v.stagePoints} punti su 40${v.options?.aperturaSenzaJolly ? ', senza jolly' : ''}">${punti}</p>`;
         extra = `<div class="s4-apertura${pronta ? ' s4-pronta' : ''}">${testa}${stage.map((m, i) => `<div class="s4-preparato">${togli(st, i)

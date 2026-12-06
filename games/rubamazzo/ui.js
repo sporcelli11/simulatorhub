@@ -24,8 +24,9 @@ const arriviDi = (m) => (m.ruba != null ? [suMazzetto(m.ruba)] : m.take.length ?
 /** Chi ha appena preso o rubato, in poche parole (il momento del telefono e della TV): la sua pedina e la frase. */
 const mossa = (st, mv) => (mv.ruba != null ? chiFa(chiDi(st, mv.seat), { testo: `${esc(nameOf(st, mv.seat))} ruba ${esc(aNome(nameOf(st, mv.ruba)))}`, anello: 'prende' }) : prende(st, mv.seat));
 /** Le carte del mazzetto: l'icona delle prese con il numero e «carte prese» (la parola «carte» da sola, sotto i
- *  dorsi, si leggeva come le carte in mano). Nella barra stretta del telefono basta «prese» (barra: true). */
-const mazzetto = (n, etichetta, { barra = false, ...opts } = {}) => conta('prese', n, etichetta, barra ? opts : { parola: parolaPrese(n), ...opts });
+ *  dorsi, si leggeva come le carte in mano). Anche nella barra del telefono
+ *  «carte prese»: «prese» da sole sono le mani vinte (revisione del 06/12). */
+const mazzetto = (n, etichetta, opts = {}) => conta('prese', n, etichetta, { parola: parolaPrese(n), ...opts });
 
 
 export default {
@@ -39,7 +40,7 @@ export default {
   /** Il tuo mazzetto nella barra (09 §4): quante carte ci sono, quando ce ne sono (R12). */
   conti(st){
     const n = st.view.piles[st.me.seat]?.count;
-    return n ? mazzetto(n, `${count(n, 'carta presa', 'carte prese')} nel tuo mazzetto`, { barra: true }) : '';
+    return n ? mazzetto(n, `${count(n, 'carta presa', 'carte prese')} nel tuo mazzetto`) : '';
   },
 
   /** Fotogrammi: dopo una presa o un furto si vede per un attimo che cosa è stato preso, poi le carte vanno al mazzetto. */

@@ -26,11 +26,11 @@ export default {
     return [{ state: shown, ms: 1500 }, { state: next, ms: 0 }];
   },
 
-  /** I tuoi conti nella barra (09 §4): le carte prese da te o dalla tua coppia, quando ce ne sono (R12). Nella barra
-   *  stretta la parola è «prese», sotto il numero; il lettore di schermo sente «12 carte prese». */
+  /** I tuoi conti nella barra (09 §4): le carte prese da te o dalla tua coppia, quando ce ne sono (R12). La parola è
+   *  «carte prese» come ai posti degli altri (una cosa, una parola: «prese» sono le mani vinte, revisione del 06/12). */
   conti(st){
     const v = st.view, n = v.wonCounts[v.teams[st.me.seat]];
-    return n ? conta('prese', n, `${n} ${parolaPrese(n)}${v.seats === 4 ? ' dalla coppia' : ''}`) : '';
+    return n ? conta('prese', n, `${n} ${parolaPrese(n)}${v.seats === 4 ? ' dalla coppia' : ''}`, { parola: parolaPrese(n) }) : '';
   },
 
   /** Il tavolo: gli altri come pedine con il nome, i dorsi e le carte prese (icona + numero); al centro il mazzo con la

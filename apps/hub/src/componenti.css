@@ -85,6 +85,8 @@ button.bt:disabled, .bt[aria-disabled="true"] { --fondo: var(--incasso); --su: v
   border: 0; background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); color: var(--testo); font: var(--peso-forte) var(--fs-2) var(--font-testi); cursor: pointer; touch-action: manipulation; }
 .pillola[aria-pressed="true"], .pillola[aria-checked="true"], .pillola.attiva { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
 .pillola[aria-pressed="true"]::before, .pillola[aria-checked="true"]::before { content: "✓"; font-weight: var(--peso-display); }
+/* con un'icona che dice già lo stato (il lucchetto aperto delle iscrizioni) la spunta non si aggiunge: un segno solo */
+.pillola.senza-spunta[aria-pressed="true"]::before { content: none; }
 .pillola:disabled { color: var(--testo-2); box-shadow: inset 0 0 0 2px var(--linea); cursor: default; }
 .pillola small { font-size: var(--fs-1); font-weight: var(--peso-testo); }
 .pillole { display: flex; flex-wrap: wrap; gap: .5rem; }

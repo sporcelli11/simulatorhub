@@ -198,8 +198,8 @@ test('arrivato a partita iniziata (S17, R11): una sola uscita, «Torna all\'iniz
   const html = iniziataHTML(r, st, gameInfo('briscola'), { nome: 'Pino' });
   assert.equal(conta(html, /href="#\/"/g), 1);
   assert.match(html, /<a class="btn testo" href="#\/">Torna all’inizio<\/a>/);
-  // chi entrerà: la pedina, il nome e «tu»; «Entrerai come» lo sente il lettore di schermo
-  assert.match(html, /<p class="nota chi-sei"><span class="solo-voce">Entrerai come<\/span><span class="persona io">[\s\S]*?<span class="persona-nome">Pino <span class="persona-tu">tu<\/span><\/span><\/span><button[^>]*data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</);
+  // chi entrerà: «Entri come» scritto (valutazione dopo l'unione, 13), poi la pedina, il nome e «tu»
+  assert.match(html, /<p class="nota chi-sei"><span class="chi-sei-parola">Entri come<\/span><span class="persona io">[\s\S]*?<span class="persona-nome">Pino <span class="persona-tu">tu<\/span><\/span><\/span><button[^>]*data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</);
   assert.match(html, /aria-label="Regole di Briscola">[\s\S]*?<span>Regole<\/span>/, 'il gioco è nella barra: il pulsante dice «Regole», il nome intero lo dice al lettore');
 });
 test('movimento dell\'hub (08 §7.3): niente animazioni infinite, «chiama» una volta sola con transform', async () => {

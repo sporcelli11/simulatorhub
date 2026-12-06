@@ -85,7 +85,7 @@ export default {
   conti(st){
     const v = st.view;
     return gettoni(v, st.me.seat, { classe: 'sm-miei-gettoni' })
-      + conta('giro', v.hands > 0 ? `${v.hand} di ${v.hands}` : v.hand, v.hands > 0 ? `Mano ${v.hand} di ${v.hands}` : `Mano ${v.hand}`, { parola: 'mano' });
+      + conta('giro', v.hands > 0 ? `${v.hand} di ${v.hands}` : v.hand, v.hands > 0 ? `Mano ${v.hand} di ${v.hands}` : `Mano ${v.hand}`, { parola: 'mano', prima: true });
   },
 
   /** A che punto è la partita, sulla TV (tv.js): la mano («mano 4 di 10»). */

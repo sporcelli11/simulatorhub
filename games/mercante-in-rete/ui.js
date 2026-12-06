@@ -48,9 +48,17 @@ const gett = (n) => `<span class="mr-gett">${icona('gettone')}<span class="mr-n"
 /** Le etichette della scena («In tavola», «In vendita», «Estratta», il premio): targhette piatte con il tono
  *  dell'attenzione (valutazione 40), non nastri con lo spessore: non si toccano. */
 const etichetta = (t) => targhetta(t, { tono: 'attenzione', classe: 'mr-etichetta' });
-/** Le carte in vendita tra giocatori, sulla TV (valutazione 38): ognuna come un'entità, la figura, la pedina di chi la
- *  vende e il prezzo con l'icona e la parola; il nome intero per chi legge con la voce. */
-const offertaHTML = (st, o) => `<span class="mr-offerta-voce" role="img" aria-label="${esc(nomeFigura(o.card))} di ${who(st, o.seat)}: ${coinsText(o.price)}">${figHTML(o.card, { tag: 'span', extra: 'mr-mini-fig' })}${pedina(st, o.seat)}${gett(o.price)}</span>`;
+/** Le carte in vendita tra giocatori, sulla TV (valutazione 38): ognuna come un'entità, la figura con il suo nome
+ *  scritto, la pedina di chi la vende e il prezzo con l'icona e la parola; il nome intero per chi legge con la voce.
+ *  Revisione del 06/12: senza il nome da lontano non si sapeva che cosa è in vendita; quando due persone al tavolo
+ *  hanno la stessa iniziale (Mariangela e Massimiliano), accanto alla pedina c'è anche il nome di chi vende. */
+const offertaHTML = (st, o, doppie) => `<span class="mr-offerta-voce" role="img" aria-label="${esc(nomeFigura(o.card))} di ${who(st, o.seat)}: ${coinsText(o.price)}">${figHTML(o.card, { tag: 'span', extra: 'mr-mini-fig' })}<span class="mr-offerta-dati"><span class="mr-offerta-nome">${esc(nomeFigura(o.card))}</span><span class="mr-offerta-chi">${pedina(st, o.seat)}${doppie.has(o.seat) ? `<span class="mr-offerta-di">${who(st, o.seat)}</span>` : ''}${gett(o.price)}</span></span></span>`;
+/** I posti di chi ha la stessa iniziale di un altro al tavolo: la pedina da sola non basta a dire chi è. → Set */
+function iniziali(st){
+  const ms = (st.table.members || []).filter((m) => m.seat != null);
+  const lettera = (m) => String(m.name || '?')[0].toUpperCase();
+  return new Set(ms.filter((m) => ms.some((x) => x !== m && lettera(x) === lettera(m))).map((m) => m.seat));
+}
 
 /** Il centro del tavolo: che cosa sta succedendo adesso. */
 function centre(st){
@@ -130,7 +138,8 @@ export default {
     };
     // sul telefono il tuo posto non è al tavolo (i tuoi gettoni e le tue carte sono nella barra e sotto)
     const seats = Array.from({ length: v.seats }, (_, i) => i).filter((i) => i !== me);
-    const sale = v.offers.length ? `<div class="mr-vendite" role="group" aria-label="In vendita tra giocatori">${etichetta('In vendita')}${v.offers.map((o) => offertaHTML(st, o)).join('')}</div>` : '';
+    const doppie = iniziali(st);
+    const sale = v.offers.length ? `<div class="mr-vendite" role="group" aria-label="In vendita tra giocatori">${etichetta('In vendita')}${v.offers.map((o) => offertaHTML(st, o, doppie)).join('')}</div>` : '';
     const cols = colsFor(seats.length);
     return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : ''}">
       <div class="mr-testa">

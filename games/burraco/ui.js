@@ -158,8 +158,9 @@ function summaryHTML(st, { title = true } = {}){
     row('Carte rimaste in mano', (r) => (r.inHand ? `${signed(-r.inHand)}<small>${count(r.cardsLeft, 'carta', 'carte')}</small>` : '0')),
     row('Pozzetto', (r) => (r.pozzetto ? `${signed(r.pozzetto)}<small>non preso</small>` : 'preso')),
     row('Punti della mano', (r) => signed(r.total), 'bu-somma'),
-    row(v.target ? `Partita (si vince a ${v.target})` : 'Partita', (_, t) => v.scores[t], 'bu-partita'),
-  ].join('');
+    // alla fine della partita il totale sta già nelle righe della classifica: qui non si ripete (ogni dato una volta)
+    title && row(v.target ? `Partita (si vince a ${v.target})` : 'Partita', (_, t) => v.scores[t], 'bu-partita'),
+  ].filter(Boolean).join('');
   const why = s.reason === 'chiusura' ? `${esc(nameOf(st, s.closer))} ha chiuso.` : s.reason === 'tallone' ? 'Il tallone è finito: nessuno ha chiuso.' : 'Stallo: tutti hanno solo cambiato la carta degli scarti.';
   const top = Math.max(...v.scores);
   const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">Punteggio pari in testa: si gioca un’altra mano.</p>' : '';
@@ -186,12 +187,13 @@ function sideHTML(st, team, { where, drops = false }){
   }).join('');
   const pz = v.pozzetto[team];
   const fatto = melds.some((m) => m.burraco);
-  // pozzetto e burraco (valutazione 47): targhette piatte con la loro icona e una parola, «Da prendere» / «Preso» e
-  // «Da fare» / «Fatto»; sul telefono solo il pozzetto preso (il burraco fatto lo dicono l'anello d'oro e il gioco)
+  // pozzetto e burraco (valutazione 47): targhette piatte con la loro icona e il nome scritto, «Pozzetto da prendere» /
+  // «Pozzetto preso» e «Burraco da fare» / «Burraco fatto» (revisione del 06/12: senza il nome la targhetta diceva un
+  // verbo senza oggetto); sul telefono solo il pozzetto preso (il burraco fatto lo dicono l'anello d'oro e il gioco)
   // il pozzetto preso si annuncia una volta per mano (13 §5, livello 2), sulla parte di chi l'ha preso
   const pozzScena = pz ? scena({ livello: 2, titolo: 'Pozzetto', sotto: v.last?.pozzetto && v.teams[v.last.seat] === team && v.last.seat !== me ? nameOf(st, v.last.seat) : '', chiave: `bu-${v.deal}-pozzetto-${team}` }) : '';
-  const pozz = `${pozzScena}${targhetta(pz ? 'Preso' : 'Da prendere', { ico: 'pozzetto', tono: pz ? 'ok' : 'spento', voce: pz ? 'Pozzetto preso' : 'Pozzetto da prendere', classe: `bu-stato bu-stato-pozzetto${pz ? ' bu-fatto' : ''}` })}`
-    + targhetta(fatto ? 'Fatto' : 'Da fare', { ico: 'burraco', tono: fatto ? 'ok' : 'spento', voce: fatto ? 'Burraco fatto' : 'Burraco da fare', classe: `bu-stato bu-stato-burraco${fatto ? ' bu-fatto' : ''}` });
+  const pozz = `${pozzScena}${targhetta(pz ? 'Pozzetto preso' : 'Pozzetto da prendere', { ico: 'pozzetto', tono: pz ? 'ok' : 'spento', classe: `bu-stato bu-stato-pozzetto${pz ? ' bu-fatto' : ''}` })}`
+    + targhetta(fatto ? 'Burraco fatto' : 'Burraco da fare', { ico: 'burraco', tono: fatto ? 'ok' : 'spento', classe: `bu-stato bu-stato-burraco${fatto ? ' bu-fatto' : ''}` });
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
   const nuovo = drops ? `<button type="button" class="bu-nuovo" data-drop="${NUOVO}" aria-label="Gioco nuovo: porta qui le carte alzate">${icona('piu')}</button>` : '';
   const list = melds.length || nuovo
@@ -215,12 +217,13 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span>Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}`;
   // --n: quante carte ha il monte (sul telefono si stringono per stare in una fila con tallone e pozzetti, style.css)
   // le tre pile hanno la stessa forma (valutazione 47): il disegno, il nome, quante sono con la parola; vuoto, il monte
-  // degli scarti è un posto tratteggiato (niente «vuoto» scritto)
+  // degli scarti è un posto tratteggiato (niente «vuoto» scritto). I pozzetti hanno il nome nella pillola, «2 pozzetti»
+  // (revisione del 06/12: «Pozzetti» e «2 da prendere» si confondevano con la targhetta «Pozzetto da prendere»)
   const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span>'}</span><span>Scarti</span>${conta('carte', v.pile.length, `Scarti: ${count(v.pile.length, 'carta', 'carte')}`, { piccola: true, nascosta: true, classe: 'bu-scarti-n' })}`;
   const cls = `bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}`;
   return `<div class="bu-centro">
     ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Tallone, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
-    <div class="bu-mucchio bu-pozzetti" role="group" aria-label="Pozzetti da prendere: ${v.pozzettiLeft}">${backHTML(FR52).repeat(v.pozzettiLeft) || '<span class="bu-posto" aria-hidden="true"></span>'}<span aria-hidden="true">Pozzetti</span>${contaParola(v.pozzettiLeft, 'da prendere', '', { piccola: true, nascosta: true, classe: 'bu-pozzetti-n' })}</div>
+    <div class="bu-mucchio bu-pozzetti" role="group" aria-label="Pozzetti da prendere: ${v.pozzettiLeft}">${backHTML(FR52).repeat(v.pozzettiLeft) || '<span class="bu-posto" aria-hidden="true"></span>'}${contaParola(v.pozzettiLeft, v.pozzettiLeft === 1 ? 'pozzetto' : 'pozzetti', '', { piccola: true, nascosta: true, classe: 'bu-pozzetti-n' })}</div>
     ${raccogli ? `<button type="button" class="${cls}" data-trascina="${POZZO}" data-act="raccogli" aria-label="Prendi gli scarti: ${count(v.pile.length, 'carta', 'carte')}${cima}">${scarti}</button>`
     : `<div class="${cls}"${scarta ? ` data-drop="${POZZO}"` : ''}>${scarti}</div>`}
     ${lastText(st) ? `<p class="bu-ultima">${lastText(st)}</p>` : ''}

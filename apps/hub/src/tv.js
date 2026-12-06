@@ -86,7 +86,7 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   // a che punto è la partita (mano, smazzata, presa, traguardo): accanto al nome del gioco, nello stesso posto per tutti
   const avanza = !over && ui.avanza ? (ui.avanza(st) || []).filter(Boolean) : [];
   return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}">${bars}${giraHTML()}
-    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</header>
+    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}<span class="tv-codice-barra"><span class="tv-codice-parola" aria-hidden="true">Tavolo</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</span></header>
     <main class="tv-tavolo">${aperti(ui.table(st))}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}</span></p>` : ''}
     ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`) : ''}

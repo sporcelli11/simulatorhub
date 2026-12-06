@@ -101,6 +101,12 @@
 .tel-tavolo .ts-posto.p-sinistra .chi, .tel-tavolo .ts-posto.p-destra .chi { flex-direction: column; gap: 4px; }
 /* in due l'avversario in alto ha tutta la larghezza: pedina, dorsi e conti su una riga invece di tre */
 .tel-tavolo .ts.n2 .ts-posto.p-alto { grid-column: 1 / -1; }
+/* in due, a 360 px: nella prima riga la pedina con il nome sotto, i dorsi, la carta pescata e l'ultima presa; nella
+   seconda i conti e le accuse. Con un'accusa («Tre assi +3») la presa andava su una terza riga e il tavolo usciva in
+   basso a 360×640, con il mazzo tagliato (revisione del 06/12) */
+.tel-tavolo .ts.n2 .ts-posto.p-alto > .ts-chi { flex-direction: column; gap: 2px; }
+.tel-tavolo .ts.n2 .ts-posto.p-alto > .ts-pescata, .tel-tavolo .ts.n2 .ts-posto.p-alto > .ts-pila { order: 1; }
+.tel-tavolo .ts.n2 .ts-posto.p-alto > .ts-posto-conti, .tel-tavolo .ts.n2 .ts-posto.p-alto > .ts-accuse { order: 2; }
 /* in due, sul telefono, il tuo posto (le tue accuse, l'ultima presa) sta a sinistra della presa, nella colonna vuota:
    sotto il tavolo usciva dallo schermo a 360×640 */
 .tel-tavolo .ts.n2 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 2.2fr) minmax(0, 1fr); }
@@ -118,6 +124,10 @@
 /* TV in due: le due carte della presa affiancate, appena spostate verso chi le ha giocate. In colonna, con le carte da
    3 m, uscivano dal centro e coprivano i dorsi di chi sta in alto. */
 .tv-tavolo .ts.n2 .ts-centro { --cw: 17vh; }
+/* in due i posti in alto e in basso prendono tutta la larghezza (le colonne ai lati sono vuote): con accuse, carta
+   pescata e ultima presa andavano su due righe, la fila della presa si abbassava e la carta giocata copriva la pedina
+   di chi sta sotto (revisione del 06/12) */
+.tv-tavolo .ts.n2 .ts-posto.p-alto, .tv-tavolo .ts.n2 .ts-posto.p-basso { grid-column: 1 / -1; }
 /* in quattro la presa ha quattro carte una sopra l'altra: a 19vh copriva il nome di chi sta sotto (valutazione 52);
    a 15vh sta nella sua fila e l'indice resta sopra i 26 px */
 .tv-tavolo .ts.n4 .ts-centro { --cw: 15vh; }

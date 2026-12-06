@@ -31,7 +31,7 @@ test('TV in attesa, si può cominciare: «Pronti», le persone con la pedina, ne
   // la fascia del gioco: i dati della scheda, letti per intero
   assert.ok(voce(html).includes('2, 3 o 4 giocatori') && voce(html).includes('circa 10 minuti'), voce(html).join(' | '));
   // i passi: poche parole sullo schermo, la frase intera all'orecchio; chi dà il via con la sua pedina
-  assert.match(v, /Inquadra il QR oppure apri tavolata\.example Scrivi il tuo nome A Anna dà il via/, 'il posto vuoto con la matita, poi la pedina di Anna');
+  assert.match(v, /Inquadra il QR oppure apri tavolata\.example e scrivi il codice Scrivi il tuo nome A Anna dà il via/, 'il posto vuoto con la matita, poi la pedina di Anna');
   assert.match(html, /<span class="tv-posto-nuovo" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><span>Scrivi il tuo nome<\/span>/, 'passo 2: la matita in un posto vuoto tratteggiato, mai il «?» (valutazione 14/48)');
   assert.ok(voce(html).includes('Inquadra il QR, oppure apri tavolata.example e scrivi il codice'));
   assert.ok(voce(html).includes('Anna dà il via dal telefono'));
@@ -70,8 +70,8 @@ test('TV in attesa: il computer con il livello e chi non è collegato sono segni
 test('TV in attesa senza gioco: chi lo sceglie, con la pedina o con la corona', () => {
   assert.match(vista(tv([anna], null)), /A Anna sceglie il gioco/);
   const nessuno = tv([], null);
-  assert.match(vista(nessuno), /Il primo che entra sceglie il gioco/);
-  assert.ok(voce(nessuno).includes('Il primo che entra è il capotavola e sceglie il gioco.'));
+  assert.match(vista(nessuno), /Il primo che entra è il capotavola e sceglie il gioco/);
+  assert.ok(!voce(nessuno).some((t) => /primo che entra/.test(t)), 'la frase è scritta, non serve ripeterla al lettore');
 });
 
 test('TV in attesa: la lega del tavolo, con «Non conta» se il gioco non vale', () => {

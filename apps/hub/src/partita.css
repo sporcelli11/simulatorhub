@@ -186,6 +186,10 @@ div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
    mazzo resta nello schermo anche a 360×640 (valutazione 16); in due il posto prende tutta la larghezza */
 .tel-tavolo .bt-posto.p-alto { flex-direction: row; flex-wrap: wrap; gap: 4px var(--spazio-2); padding: 0 0 4px; }
 .tel-tavolo div.bt.n2 .bt-posto.p-alto { grid-column: 1 / -1; }
+/* TV: in alto e in basso pedina, dorsi e carte prese su una riga. In colonna la pillola delle carte prese era l'ultima,
+   attaccata al centro, e la carta giocata (che sale e scende di un terzo) la copriva (revisione del 06/12); in riga i
+   posti sono più bassi e il centro ha l'altezza della presa */
+.tv-tavolo .bt-posto.p-alto, .tv-tavolo .bt-posto.p-basso { flex-direction: row; flex-wrap: wrap; gap: var(--spazio-1) var(--spazio-3); }
 .bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * var(--carta-rapporto)); flex: none; }
 .bt-mazzo .briscola { position: absolute; left: calc(var(--cw) * .75); top: 0; transform: rotate(90deg); }
 .bt-mazzo .pila { position: absolute; left: 0; top: 0; }
@@ -250,7 +254,8 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .chi-riga .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .8em; box-shadow: 0 0 0 2px var(--avorio); }
 /* chiRiga di frasi.js: le pedine di una coppia sovrapposte, poi «Anna e Carla» su una riga */
 .chi-pedine { display: inline-flex; flex: none; }
-.chi-pedine .pedina.avatar + .pedina.avatar { margin-left: -.55em; }
+/* la seconda pedina copre al più un quinto della prima: l'iniziale di sotto resta intera (revisione del 06/12) */
+.chi-pedine .pedina.avatar + .pedina.avatar { margin-left: -.35em; }
 .fine-punti .chi-riga { margin-right: 0; min-width: 0; }
 .chi-riga-nomi { min-width: 0; }
 .fine-chi { min-width: 0; }
@@ -266,7 +271,10 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .fine-valore { display: inline-flex; align-items: baseline; gap: .3em; }
 .fine-valore .ico { align-self: center; width: .8em; height: .8em; color: var(--oro-400); }
 .fine-parola { font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--testo-2); }
-.fine-chi { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25em 0; min-width: 0; }
+/* il segno della coppia resta attaccato alle pedine, mai da solo su una riga: a capo vanno solo i nomi (revisione del
+   06/12, la fine del Burraco sulla TV) */
+.fine-chi { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: .25em 0; min-width: 0; }
+.fine-chi > .squadra { flex: none; margin-right: .45em; }
 .fine-segna { display: flex; align-items: center; justify-content: center; gap: .4em; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
 .fine-segna .ico { width: 1.25em; height: 1.25em; color: var(--oro-400); }
 .fine-segna b { font: 400 var(--fs-5)/1 var(--font-numeri); font-synthesis: none; }
@@ -279,6 +287,9 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 /* nella barra del telefono la parola va sotto il numero: la pillola resta stretta e il nome del gioco ci sta */
 .tel-conti .conta-v { flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
 .tel-conti .conta-parola { font-size: .8125rem; }
+/* due parole («carte prese»): accanto al numero, una sopra l'altra; sotto il numero la pillola avrebbe tre righe */
+.tel-conti .conta-lunga .conta-v { flex-direction: row; align-items: center; gap: .3em; }
+.tel-conti .conta-lunga .conta-parola { width: -webkit-min-content; width: min-content; line-height: 1.05; text-align: left; white-space: normal; }
 /* dentro il nastro d'oro (il tuo turno) pillole e targhette hanno il fondo scuro pieno: i colori restano leggibili */
 .nastro .conta, .nastro .stato-etichetta { background: var(--verde-950); }
 .momento .conta.conta-piu .conta-n { color: var(--ok); }

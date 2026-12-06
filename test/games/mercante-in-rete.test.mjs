@@ -512,7 +512,7 @@ test('mercante in rete: l’interfaccia disegna tutta la partita, senza carte co
 test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   const m = createMatch(game, { seats: 4, seed: SEED });
   // quante ne restano: il numero con la sua parola, la frase intera per il lettore di schermo
-  assert.match(ui.hand(stFor(m, 0)), /Quante carte vendi\? <small><span class="conta piccola" data-k="conta-carte" role="img" aria-label="Ne restano 4 da vendere">/);
+  assert.match(ui.hand(stFor(m, 0)), /Quante carte vendi\? <small><span class="conta piccola(?: conta-lunga)?" data-k="conta-carte" role="img" aria-label="Ne restano 4 da vendere">/);
   assert.match(vede(ui.hand(stFor(m, 0))), /Quante carte vendi\? 4 da vendere/);
   assert.match(vede(ui.hand(stFor(m, 1))), /Sceglie Ada/);
   assert.match(ui.hand(stFor(m, null)), /^<p class="momento" aria-live="polite"><span><span class="chi-fa"><svg[^>]*data-ico="occhio"[^]*<span class="chi-fa-testo">Guardi la partita<\/span><\/span><\/span><\/p>$/, 'il momento comune (PL-B, B6)');

@@ -49,7 +49,8 @@ export function prepareCast(code){
 }
 export function stopCast(){ try { cast?.terminate(); } catch { /* */ } cast = null; castCode = null; changed(); }
 
-/** Le etichette dei dispositivi su cui vale una strada (non si toccano). */
+/** Su che cosa vale una strada: i nomi dei dispositivi in fila, testo piatto (niente fondo: con il fondo chiaro
+ *  sembravano pulsanti spenti, come «Prima finisci la partita»; valutazione dopo l'unione, 22). */
 const dispositivi = (lista) => `<p class="dispositivi">${lista.map((d) => `<span class="dispositivo">${d}</span>`).join('')}</p>`;
 /** Che cosa va dove, in due coppie icona + parole (solo per l'occhio: la frase intera va al lettore di schermo). Il
  *  telefono no: accanto allo specchio del titolo non si distinguerebbe (14 §1, due icone sulla stessa schermata). */
@@ -71,7 +72,8 @@ export function castHelp(code, why = ''){
       ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.</p>'}</div>
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
       ${dispositivi(['iPhone', 'iPad', 'Mac'])}
-      ${schema([['tv', 'questo schermo è il tavolo'], ['carte', 'le carte sugli altri telefoni']], 'Su iPhone, iPad e Mac il browser può solo duplicare lo schermo intero. Così questo schermo diventa il tavolo e qui le carte non si vedono: si gioca dagli altri telefoni.')}
+      <p>Su questi dispositivi il browser può solo duplicare lo schermo intero.</p>
+      ${schema([['specchio', 'questo schermo sulla TV'], ['carte', 'le carte sugli altri telefoni']], 'Questo schermo va sulla TV e fa da tavolo: qui le carte non si vedono, si gioca dagli altri telefoni.')}
       ${code && here.page !== 'tv' ? (here.inPartita
         ? '<button class="btn secondario" type="button" disabled aria-describedby="specchio-perche">Prima finisci la partita</button><p class="nota" id="specchio-perche">Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.</p>'
         : `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>`) : ''}

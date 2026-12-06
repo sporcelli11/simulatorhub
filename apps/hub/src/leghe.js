@@ -133,7 +133,7 @@ function legheHTML(){
     ${moduloCodice('Hai il codice di una lega?')}
     <section class="lega-pubblica" aria-labelledby="lega-pubblica-t">
       <h2 id="lega-pubblica-t">${ICON.coppa}<span>Lega Tavolata</span></h2>${stato('in-arrivo')}
-      ${datiHTML([{ ico: 'persone', valore: 'gironi di 20', voce: 'gironi di 20 giocatori' }, { ico: 'calendario', valore: 'promozioni il lunedì', voce: 'promozioni ogni lunedì' }, { valore: 'stagioni di 3 mesi' }], { tag: 'p' })}
+      ${datiHTML([{ ico: 'persone', valore: 'gironi di 20', voce: 'gironi di 20 giocatori' }, { valore: 'promozioni il lunedì', voce: 'promozioni ogni lunedì' }, { valore: 'stagioni di 3 mesi' }], { tag: 'p' })}
       <p>Arriva con l’account, che resterà facoltativo.</p>
     </section>
     <details class="leghe-come dettagli"><summary>Come funziona</summary>
@@ -262,7 +262,7 @@ function adminHTML(l){
   const altri = l.classifica.filter((r) => !r.io);
   return `<section class="lega-sezione lega-admin" aria-labelledby="adm-t"><h2 id="adm-t">${ICON.corona}<span>Organizzi tu</span></h2>
     <div class="pillole" role="group" aria-label="Iscrizioni">
-      <button type="button" class="pillola" aria-pressed="${l.aperta}" data-act="lega-iscrizioni" data-val="${l.aperta ? '0' : '1'}">${ICON[l.aperta ? 'lucchetto-aperto' : 'lucchetto']}<span>${l.aperta ? 'Iscrizioni aperte' : 'Iscrizioni chiuse'}</span></button></div>
+      <button type="button" class="pillola senza-spunta" aria-pressed="${l.aperta}" data-act="lega-iscrizioni" data-val="${l.aperta ? '0' : '1'}">${ICON[l.aperta ? 'lucchetto-aperto' : 'lucchetto']}<span>${l.aperta ? 'Iscrizioni aperte' : 'Iscrizioni chiuse'}</span></button></div>
     ${altri.length ? `<ul class="membri-lega">${altri.map((r) => `<li data-k="a${r.id}">${persona({ nome: r.nome, colore: coloreDi(r.id) })}
       <button class="btn testo" type="button" data-act="lega-passa" data-id="${r.id}" data-nome="${esc(r.nome)}">Passa il ruolo</button>
       <button class="btn testo" type="button" data-act="lega-togli" data-id="${r.id}" data-nome="${esc(r.nome)}">Togli</button></li>`).join('')}</ul>` : ''}

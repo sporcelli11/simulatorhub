@@ -13,8 +13,19 @@ html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 4
    tavolo, fuori dalla griglia del salotto, così niente si sposta quando compare */
 .tv > .avviso-rete { position: fixed; top: 4vh; left: 50%; transform: translateX(-50%); z-index: calc(var(--z-avviso) + 1); margin: 0;
   max-width: 90vw; font-size: 1.1rem; box-shadow: var(--ombra-2); }
+/* in partita la barra sta in basso, al posto del momento: in alto copriva il nome del gioco (valutazione dopo l'unione,
+   31) e nel flusso abbassava il tavolo, così la carta giocata copriva il posto di fronte. Senza rete il momento è
+   fermo: la barra dice perché, e niente si sposta */
+.tv-gioco > .avviso-rete { top: auto; bottom: 3vh; }
+.tv-gioco > .avviso-rete ~ .tv-momento { visibility: hidden; }
 .tv .marchio { font-size: 1.4em; }
-.tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 4vw; align-items: center; padding: 5vh 5vw; }
+/* l'attesa della TV («Mi collego al tavolo ABCDE…», main.js): il corpo è a 18 px fissi, sulla TV la frase va alla misura
+   della radice (30 px a 1920, almeno 28 px: 14 §1 regola 9) */
+html[data-schermo="tv"] .centro { max-width: none; align-items: center; gap: 1rem; padding: 5vh 5vw; font-size: 1rem; text-align: center; }
+html[data-schermo="tv"] .centro > p { margin: 0; }
+/* fra le colonne 4vw, fra il salotto e la striscia del computer 3vh: con 4vw anche in verticale (77 px a 1920) e il
+   primo passo su tre righe la striscia usciva in basso (revisione del 06/12) */
+.tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 3vh 4vw; align-items: center; padding: 5vh 5vw; }
 .tv-salotto h1 { font-size: 3.6em; } .tv-passi { font-size: 1.15em; max-width: 22ch; }
 .tv-codice { font: 800 6.2em/1 var(--titoli); letter-spacing: .08em; margin: .1em 0 0; color: var(--denari); }
 .tv-qr { background: var(--carta); border-radius: var(--r-3); padding: 1.2vw; } .tv-qr svg { display: block; width: 100%; height: auto; }
@@ -48,6 +59,10 @@ html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 4
 .tv-avanza .avanza-traguardo { font: var(--peso-forte) 1rem/1.2 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
 /* il codice del tavolo nella barra: il dato del codice (dati.js), lettere spaziate, almeno 28 px a 1920 */
 .tv-barra .tv-codicino { font: 400 1.125rem/1.1 var(--font-numeri); font-synthesis: none; letter-spacing: .12em; color: var(--testo-2); }
+/* la parola davanti al codice (valutazione dopo l'unione, 25): da sole cinque lettere non dicono che sono il tavolo; la
+   voce del codice dice già «codice del tavolo», la parola è solo per l'occhio */
+.tv-codice-barra { flex: none; display: inline-flex; align-items: baseline; gap: .5rem; }
+.tv-codice-parola { font: var(--peso-forte) 1rem/1.1 var(--font-testi); color: var(--testo-2); }
 .tv-tavolo { flex: 1; min-height: 0; padding: 1vh 3vw 3vh; --cw: 17vh; }
 .tv-tavolo .carta.mini { --cw: 3.4vh; margin-right: -1.8vh; } .tv-tavolo .bt-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
 /* il momento della TV: una frase in basso al centro, fuori dal tavolo (non copre carte né posti) */
@@ -74,6 +89,10 @@ html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 4
    di uscire */
 .tv-fine .fine { width: -webkit-max-content; width: max-content; }
 .tv-fine .fine-titolo { font-size: 2.75rem; white-space: normal; flex: none; }
+/* il tetto del nastro in vw, non in %: il riquadro è largo quanto il contenuto, e una percentuale di una larghezza che
+   dipende dal nastro stesso lo mandava a capo («Tombola di / Bruno»). 80vw meno il padding (3rem per lato) e le code */
+.tv-fine .fine-titolo { max-width: calc(80vw - 7.75rem); }
+.tv-fine .fine.due .fine-titolo { max-width: calc(100% - 1.75rem); }
 .tv-fine .fine-punti { font-size: 1.3em; } .tv-fine .fine-punti li { min-height: 3.25rem; }
 .tv-fine .dettagli > summary { display: none; }
 .tv-fine-nota { display: flex; align-items: center; justify-content: center; gap: .5rem; font: var(--peso-forte) 1rem/1.2 var(--font-testi); color: var(--testo); }
@@ -98,6 +117,8 @@ html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 4
 .tv .tb-ultimo { flex-direction: column; text-align: center; } .tv .tb-numero { font-size: 11em; } .tv .tb-etichetta { font-size: 1.6em; } .tv .tb-restano { margin: 0; font-size: 1em; }
 .tv .tb-tabellone { gap: .7vh; } .tv .tb-n { font-size: 1.25em; }
 .tv .tb-lato h3 { font-size: 1.2em; }
+/* sulla TV il premio in palio è già nella lista dei premi (targhetta «In palio»): sotto il numero non si ripete */
+.tv .tb-ultimo .tb-in-palio { display: none; }
 /* B7 · minimi della TV a 1920 (radice 30 px): nessun testo che informa sotto .9375rem (28 px, 14 §1 regola 9; prima la
    soglia era .8rem, 24 px); i punteggi grandi almeno quanto i nomi; mai opacity sul testo. */
 .tv .sc-punto, .tv .sn-punto, .tv .s4-conti small, .tv .bu-conti td small { font-size: max(.8em, .9375rem); opacity: 1; }

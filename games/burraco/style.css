@@ -30,7 +30,10 @@
 .bu-tipo .ico { display: none; }
 
 /* centro: tallone, pozzetti, monte degli scarti, turno */
-.bu-centro { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 3vw; }
+/* le tre pile allineate in basso: le pillole dei conti stanno su una riga anche se i pozzetti non hanno il nome sopra
+   (lo dice la pillola, «2 pozzetti») */
+.bu-centro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 12px 3vw; }
+.bu-centro > .bu-ultima { align-self: center; }
 .bu-mucchio { display: flex; flex-direction: column; align-items: center; gap: 6px; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bu-pozzetti { flex-direction: column; }
 .bu-pozzetti .carta + .carta { margin-top: calc(var(--cw) * -1.45); transform: translateX(calc(var(--cw) * .14)); }
@@ -114,6 +117,14 @@
 .tel-tavolo .bu-testa .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
 .tel-tavolo .bu-centro { --cw: 56px; gap: 4px 18px; }
 .tel-tavolo .bu-mucchio { gap: 2px; }
+/* telefono in verticale: tallone, pozzetti e scarti restano su una riga (revisione del 06/12: con le parole accanto ai
+   numeri le pillole allargavano il centro, che andava a capo e portava tallone e pozzetti sopra il bordo). Nelle
+   pillole del centro la parola va sotto il numero, come nella barra */
+@media (orientation: portrait) {
+  .tel-tavolo .bu-centro { flex-wrap: nowrap; gap: 4px 12px; }
+  .tel-tavolo .bu-centro .conta.piccola { height: auto; min-height: 2rem; padding: 3px 8px; }
+  .tel-tavolo .bu-centro .conta-v { flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
+}
 /* computer e schermi larghi: avversari, centro e la tua parte affiancati; i giochi vanno a capo nella loro colonna */
 @media (orientation: landscape) {
   .tel-tavolo .bu { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto; grid-auto-rows: auto; align-items: start; align-content: start; }

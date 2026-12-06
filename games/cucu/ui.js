@@ -77,11 +77,12 @@ function summaryText(st){
   return text;
 }
 
-// Lo stato di un posto (14 §1): una targhetta di una o due parole, sempre dello stesso colore per lo stesso stato; le
-// vite perse o guadagnate sono un conto con il cuore («−1 vita», rosso; «+1 vita», verde). La frase intera, dove la
-// parola non basta, va al lettore di schermo.
-const VITE = { '-2': ['−2', 'perde due vite'], '-1': ['−1', 'perde una vita'], 1: ['+1', 'guadagna una vita'] };
-const viteDelta = (d) => conta('vita', VITE[d][0], VITE[d][1], { piccola: true, tono: d > 0 ? 'piu' : 'meno' });
+// Lo stato di un posto (14 §1): una targhetta di una o due parole, sempre dello stesso colore per lo stesso stato. Le
+// vite perse o guadagnate sono una targhetta con il cuore («−1 vita» nel tono dell'errore, «+1 vita» in quello che va):
+// piatta, diversa dalla pillola delle vite, così la variazione non sembra un secondo conto (revisione del 06/12). La
+// frase intera, dove la parola non basta, va al lettore di schermo.
+const VITE = { '-2': ['−2 vite', 'perde due vite'], '-1': ['−1 vita', 'perde una vita'], 1: ['+1 vita', 'guadagna una vita'] };
+const viteDelta = (d) => targhetta(VITE[d][0], { ico: 'vita', tono: d > 0 ? 'ok' : 'errore', voce: VITE[d][1], classe: 'cu-delta' });
 const MOSSA = {
   tiene: ['Tiene'], scambia: ['Scambiato', 'ha scambiato'], bloccato: ['Niente scambio', 'ha chiesto lo scambio: cucù, niente scambio'],
   mazzo: ['Dal mazzo', 'ha cambiato con il mazzo'], 'mazzo-re': ['Tiene', 're nel mazzo: tiene'],
@@ -111,7 +112,7 @@ export default {
   /** I tuoi conti nella barra (09 §4): le tue vite e a che mano si è (il numero sopra la parola, come gli altri). */
   conti(st){
     const v = st.view;
-    return vite(v.players[st.me.seat].lives, v.maxLives) + conta('giro', v.hand, `Mano ${v.hand}`, { parola: 'mano' });
+    return vite(v.players[st.me.seat].lives, v.maxLives) + conta('giro', v.hand, `Mano ${v.hand}`, { parola: 'mano', prima: true });
   },
 
   /** A che punto è la partita, sulla TV (tv.js): la mano. Il mazziere ha la sua targhetta al posto. */

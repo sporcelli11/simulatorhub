@@ -64,7 +64,11 @@
    con minmax(0, 1fr) la tavola usciva dalla riga, sopra il posto in alto e sotto la mano */
 .tel-tavolo .sc { height: auto; min-height: 100%; grid-template-rows: auto minmax(min-content, 1fr) auto; }
 .tel-tavolo .sc.n2 { grid-template-columns: minmax(0, 1fr); --lati: 0px; }
-.tel-tavolo .sc-posto.p-alto { grid-column: 1 / -1; flex-direction: row; flex-wrap: nowrap; gap: 4px var(--spazio-2); padding: 0 0 4px; }
+/* in alto: pedina, nome e dorsi su una riga, i conti su una seconda riga (sempre tre, anche a 0). Su una riga sola i
+   conti schiacciavano il nome fino a «E…» (revisione del 06/12): il nome resta intero */
+.tel-tavolo .sc-posto.p-alto { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 4px var(--spazio-2); padding: 0 0 4px; }
+.tel-tavolo .sc-posto.p-alto > .chi { flex: none; max-width: calc(100% - 5rem); }
+.tel-tavolo .sc-posto.p-alto > .sc-prese { flex: 1 0 100%; flex-wrap: nowrap; justify-content: center; }
 .tel-tavolo .sc-posto.p-sinistra, .tel-tavolo .sc-posto.p-destra { padding: 0; }
 .tel-tavolo .sc-posto.p-sinistra .chi, .tel-tavolo .sc-posto.p-destra .chi { position: relative; flex-direction: column; gap: 4px; }
 .tel-tavolo .sc-posto.p-sinistra .sc-nome, .tel-tavolo .sc-posto.p-destra .sc-nome { white-space: normal; text-align: center; line-height: 1.1; overflow-wrap: break-word; }
@@ -81,6 +85,8 @@
   --sc-fuori: calc(238px + 2 * min(var(--cw-mano), 15vh));
   --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - var(--lati) - 2px) / (var(--fila) * 1.12 - .12)),
     calc((100vh - var(--sc-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
+/* in due il posto in alto ha la seconda riga dei conti: 36 px in più fuori dalla tavola */
+.tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(274px + 2 * min(var(--cw-mano), 15vh)); }
 .tel-tavolo .sc-centro.sc-con-mossa { --piede: 16px; --file: calc(var(--righe) + 1); }
 .tel-tavolo .sc-centro.sc-k4, .tel-tavolo .sc-centro.sc-k5, .tel-tavolo .sc-centro.sc-k6 { --righe: 2; }
 .tel-tavolo .sc-centro.sc-k7, .tel-tavolo .sc-centro.sc-k8, .tel-tavolo .sc-centro.sc-k9 { --righe: 3; }
@@ -113,6 +119,12 @@
 .tv-tavolo .sc-centro.sc-k11, .tv-tavolo .sc-centro.sc-k12 { --cw: 12vh; --fila: 6; }
 .tv-tavolo .sc-centro.sc-k13, .tv-tavolo .sc-centro.sc-k14 { --cw: 10.5vh; --fila: 7; }
 .tv-tavolo .sc-centro.sc-k15 { --cw: 9vh; --fila: 8; }
+/* la pagina della TV su uno schermo basso (il telefono girato che si duplica sulla TV, 844×390): carte più piccole e
+   uno spazio fra le righe, così conti, tavola e mazzo non si toccano (revisione del 06/12) */
+@media (max-height: 560px) {
+  .tv-tavolo .sc { row-gap: 10px; }
+  .tv-tavolo .sc-centro.sc-k0, .tv-tavolo .sc-centro.sc-k1, .tv-tavolo .sc-centro.sc-k2, .tv-tavolo .sc-centro.sc-k3, .tv-tavolo .sc-centro.sc-k4, .tv-tavolo .sc-centro.sc-k5, .tv-tavolo .sc-centro.sc-k6, .tv-tavolo .sc-centro.sc-k7, .tv-tavolo .sc-centro.sc-k8, .tv-tavolo .sc-centro.sc-k9, .tv-tavolo .sc-centro.sc-k10 { --cw: 13vh; }
+}
 
 /* sulla TV (radice 30 px a 1920) i «+1» della tabella restano ≥ 28 px */
 .tv .sc-conti .sc-punto { font-size: max(.8em, .9375rem); }

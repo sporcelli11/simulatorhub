@@ -322,7 +322,7 @@ test('46: i contatori dei posti ci sono sempre, anche a 0, con la parola; mai «
   const html = UI.scopa.table(stateFor('scopa', m, 0, 'partita'));
   // 09 §2.3: i conti sono pillole icona + numero + parola, con il testo intero per chi non vede l'icona; la chiave
   // data-k tiene la pillola la stessa da un disegno all'altro (morph, L1)
-  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola" data-k="conta-prese" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
+  assert.match(html, /class="sc-prese conti-riga">.*?<span class="conta piccola(?: conta-lunga)?" data-k="conta-prese" role="img" aria-label="\d+ (carta presa|carte prese)"><svg/s);
   assert.match(html, /aria-label="\d+ scop[ae]"/, 'le scope ci sono anche a 0');
   assert.match(html, /<span class="conta-parola">(carta presa|carte prese)<\/span>/, 'la parola delle carte prese si vede');
 });

@@ -26,12 +26,12 @@ const faces = (cards) => facceGruppo(cards.map((c) => cardHTML(c, { tag: 'span',
 
 /** I conti di una coppia o di un giocatore come pillole icona + numero + parola (09 §2.3, 14 §1): ai posti sempre
  *  tutti e tre, anche a 0, così ogni posto ha gli stessi dati nello stesso ordine; nella barra del telefono solo quelli
- *  più grandi di 0 (R12, zeri: false) e le carte prese con la sola parola «prese» sotto il numero. */
-function pillole(v, team, { zeri = true, barra = false, ...opts } = {}){
+ *  più grandi di 0 (R12, zeri: false). Le carte prese sono «carte prese» anche nella barra (revisione del 06/12). */
+function pillole(v, team, { zeri = true, ...opts } = {}){
   const prese = v.wonCounts[team], scope = v.sweeps[team], punti = v.scores[team];
   const c = (n) => zeri || n;
   return [c(scope) && conta('scopa', scope, count(scope, 'scopa', 'scope'), opts),
-    c(prese) && conta('prese', prese, `${prese} ${parolaPrese(prese)}`, barra ? opts : { ...opts, parola: parolaPrese(prese) }),
+    c(prese) && conta('prese', prese, `${prese} ${parolaPrese(prese)}`, { ...opts, parola: parolaPrese(prese) }),
     c(punti) && conta('punti', punti, count(punti, 'punto', 'punti'), { ...opts, classe: 'sc-punti' })];
 }
 
@@ -62,8 +62,9 @@ function summaryHTML(st, { title = true } = {}){
     row('Primiera', (t) => cell(t, s.primiera[t] == null ? 'manca un seme' : s.primiera[t], s.winners.primiera === t)),
     row('Scope', (t) => `<td class="${s.sweeps[t] ? 'sc-vince' : ''}">${s.sweeps[t]}${s.sweeps[t] ? ` <span class="sc-punto">+${s.sweeps[t]}</span>` : ''}</td>`),
     `<tr class="sc-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
-    `<tr class="sc-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
-  ].join('');
+    // alla fine della partita il totale sta già nelle righe della classifica: qui non si ripete (ogni dato una volta)
+    title && `<tr class="sc-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
+  ].filter(Boolean).join('');
   const rest = s.rest ? `<p class="sc-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sc-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sc-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
@@ -99,7 +100,7 @@ export default {
 
   /** I tuoi conti nella barra (09 §4): scope, carte prese e punti tuoi o della tua coppia, quando ci sono (R12). */
   conti(st){
-    return pillole(st.view, st.view.teams[st.me.seat], { zeri: false, barra: true }).filter(Boolean).join('');
+    return pillole(st.view, st.view.teams[st.me.seat], { zeri: false }).filter(Boolean).join('');
   },
 
   /** A che punto è la partita, sulla TV (tv.js): la smazzata e il traguardo. */

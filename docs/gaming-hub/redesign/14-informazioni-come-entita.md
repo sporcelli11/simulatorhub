@@ -52,8 +52,8 @@ attributo ha **una** forma visiva, la stessa in tutto il prodotto, disegnata da 
 | Lega, tavolo | codice | lettere spaziate, senza icona | «RFRSCA» | `codice(c, { di })` |
 | Partita | quando | giorno e ora, senza icona (l'orologio è la durata) | «oggi, 21:30» · «3 dic, 21:30» | `quandoDato(ts)` |
 | Partita | punti | stella + numero e parola | «3 punti» | `punti(n)` |
-| Partita | a che punto è | parole accanto al nome del gioco, sulla TV | «smazzata 2 · presa 3 di 10 · si vince a 21» | `ui.avanza(st)`, `manoN`, `smazzataN`, `presaN`, `siVinceA` |
-| Partita | carte prese | mazzetto steso + numero e «carte prese»; nella barra stretta del telefono «prese» sotto il numero | «11 carte prese» · «4 prese» | `conta('prese', n, …, { parola: parolaPrese(n) })` |
+| Partita | a che punto è | giro + parola e numero, la parola prima; sulla TV accanto al nome del gioco | «smazzata 2 · presa 3 di 10 · si vince a 21» · «mano 4 di 10» | `ui.avanza(st)`, `manoN`, `smazzataN`, `presaN`, `siVinceA` |
+| Partita | carte prese | mazzetto steso + numero e «carte prese», anche nella barra del telefono (le due parole una sopra l'altra, accanto al numero); «prese» da sola solo per le prese del Tressette | «11 carte prese» · Tressette «4 prese» | `conta('prese', n, …, { parola: parolaPrese(n) })` |
 | Partita | quante ne restano | numero e parola, senza icona | «76 nel sacchetto» · «2 da prendere» | `contaParola(n, parola, voce)` |
 | Lega, a fine partita | punti di lega | persona + stella + «+3 punti di lega», uguale su TV e telefono; lo «0» oltre il limite dice perché | «Anna +3 punti di lega» | `righeEsitoLega(st, e)` |
 | Partita | conta per la lega | etichetta di stato | «Conta» · «Non conta» · «Annullata» | `stato('conta')` |
@@ -169,7 +169,8 @@ separatori). Due forme per ogni dato: breve sullo schermo, per esteso per il let
   Per vedere tutti i posti di uno schermo (i controlli ne stampano quattro): `MISURE_ENTITA=/percorso/elenco.jsonl`
   davanti al comando e2e scrive una riga per ogni posto trovato, anche quelli della lista.
 - `tools/e2e/hub-partita.mjs` (06/12/2026), sul telefono a 360×640 e 412×915 e sulla TV: **nessuna carta copre nomi,
-  pedine e contatori** (`copertiDaCarte`: cinque punti di ogni scritta, chi sta sopra); **scritte intere** (di lato
+  pedine e contatori** (`copertiDaCarte` di `lib/misure.mjs`: nove punti di ogni scritta, quattro sui bordi, chi sta
+  sopra; la usa anche `hub-tavolo.mjs` sulla TV della Briscola); **nomi del tavolo interi** anche sul telefono; **scritte intere** (di lato
   mai fuori dallo schermo; in alto e in basso mai a metà sul bordo del tavolo che scorre); sulla TV **tutto dentro lo
   schermo**, **nessun testo sovrapposto** (anche quando uno copre l'altro) e **nomi interi** (`scrollWidth ≤
   clientWidth`). In più: Tressette e Rubamazzo in quattro e Cucù in cinque sulla TV con i nomi lunghi delle prove dei
@@ -186,8 +187,10 @@ separatori). Due forme per ogni dato: breve sullo schermo, per esteso per il let
 Non verificato. Da provare con persone oltre i 65 anni e con bambini, su un telefono vero e su una TV:
 
 - persone «2-4» e orologio «15'» senza parola: si capiscono?
-- «11 carte prese» accanto all'avversario e «4 prese» nella barra: si capisce che sono le carte vinte, non quelle in
-  mano? E «smazzata 2 · presa 3 di 10» accanto al nome del gioco sulla TV?
+- «11 carte prese» accanto all'avversario e nella barra: si capisce che sono le carte vinte, non quelle in mano? E
+  «smazzata 2 · presa 3 di 10» accanto al nome del gioco sulla TV?
+- «Pozzetto da prendere» e «Burraco da fare» sulla TV, accanto a «2 pozzetti» al centro: si leggono come due cose
+  diverse?
 - «fino a ven 18 dic» e «ultimo giorno»: si capisce fino a quando si gioca?
 - le etichette di stato si distinguono dai pulsanti (nessuno prova a toccarle)?
 - il mazzetto steso (`prese`) si distingue dal mazzo da cui si pesca, sulla TV a tre metri?
@@ -262,3 +265,59 @@ aspetta la conferma del tavolo, «Rivedi i suggerimenti» e l'avviso per i brows
   (L1) va al conto che cresce anche con la parola accanto al numero.
 - Sulla TV la barra della rete è a 1,1 rem (33 px a 1920×1080) e «Tavolo non trovato» a 28 px: dentro la regola 9.
 - Il test con persone resta **da verificare con persone (L5)** (§9).
+
+## 13. Revisione visiva dopo l'unione (06/12/2026)
+
+Due revisori hanno guardato le schermate dopo l'unione. Fatto (il numero è quello della loro lista):
+
+- **1, 2, 3, 4 · telefono a 360 px.** Scopa: il nome in alto resta intero, le pillole vanno sulla riga sotto (prima
+  «E…»). Burraco: il centro su una riga, nelle pillole il numero sopra la parola, tolta la scritta «Pozzetti» (la
+  pillola dice già «2 pozzetti»). Cucù in tre: le targhette a 13 px, «Mazziere» resta nella sua targhetta. Mercante:
+  i conti in colonna, «25 gettoni» intero. Nuova prova: i nomi del tavolo interi anche sul telefono.
+- **5, 18 · una parola per le carte vinte.** «carte prese» dappertutto, anche nella barra del telefono (Briscola, Scopa,
+  Rubamazzo); «prese» da sola solo per le prese del Tressette. «presa 3 di 10» con l'icona del giro, non con quella
+  del mazzetto.
+- **6, 7, 8, 21 · la targhetta dice di che cosa parla.** Burraco sulla TV: «Pozzetto preso», «Pozzetto da prendere»,
+  «Burraco fatto», «Burraco da fare». Mercante sulla TV: le carte in vendita hanno il nome della figura scritto; se
+  due persone hanno la stessa iniziale (Mariangela e Massimiliano) accanto alla pedina c'è anche il nome. Tombola
+  sulla TV: «In palio» una volta sola, nella lista dei premi.
+- **9, 16 · Briscola sulla TV.** I posti in alto e in basso stanno su una riga: la carta giocata non copre più «carte
+  prese» di Bruno. `copertiDaCarte` guarda nove punti di ogni scritta, quattro sui bordi (i cinque punti di prima non
+  vedevano la fine della pillola), e `hub-tavolo.mjs` la usa sulla TV.
+- **10, 20 · fine del Burraco.** Il segno della coppia resta attaccato alle pedine, a capo vanno solo i nomi; la
+  seconda pedina copre meno della prima e l'iniziale si legge.
+- **11 · prima la parola.** «mano 4», «mano 4 di 10» anche nella barra del telefono; Scala 40 «21 di 40 punti».
+- **12, 27 · TV in attesa.** «oppure apri … e scrivi il codice» scritto sotto il primo passo; senza capotavola «Il
+  primo che entra è il capotavola e sceglie il gioco» scritto. Aiuto «Come si fa»: il motivo dello specchio scritto
+  («Su questi dispositivi il browser può solo duplicare lo schermo intero»), lo specchio per «questo schermo sulla TV»
+  (la TV vuol dire solo la TV), i dispositivi in testo piatto. Con il primo passo su tre righe la striscia del computer
+  usciva in basso: fra il salotto e la striscia ora c'è meno spazio, e `hub-tavolo.mjs` controlla che niente esca.
+- **13 · leghe e salotto.** «Iscrizioni aperte» con il lucchetto aperto, senza la spunta in più; «Entri come» scritto
+  davanti alla tua pedina.
+- **14, 31, 25 · TV.** «Mi collego al tavolo …» a 30 px; in partita la barra della rete sta in basso, al posto del
+  momento (senza rete è fermo): non copre più il nome del gioco e il tavolo non si sposta (`hub-rete.mjs` lo
+  controlla); «Tavolo» scritto davanti al codice; nei riepiloghi
+  di fine partita di Scopa e Burraco il totale della partita una volta sola (nella classifica).
+- **17 · Tombola, fine sulla TV.** Il nastro «Tombola di Bruno» su una riga (il tetto in vw: in % dipendeva dal nastro
+  stesso); «Ancora? Decide Anna» non tocca più il bordo.
+- **22, 28 · trasmissione.** Nell'aiuto i dispositivi non sembrano più pulsanti spenti; «iPhone» e «Android» in
+  colonna con i loro percorsi. Scopa sulla TV bassa (il telefono in orizzontale come tavolo): sotto i 560 px d'altezza
+  righe distanziate e carte a 13vh.
+- **24 · Mercante sulla TV.** «Mercante» sta nella riga del nome e va a capo, non copre più la pedina.
+- **29 · Cucù.** «−1 vita» è una targhetta piatta (rossa; «+1 vita» verde), diversa dalla pillola delle vite «2 vite».
+- **30 · leghe.** Il calendario solo per i giorni (tolto da «promozioni il lunedì»); le pedine dei punti di lega della
+  misura di quelle della classifica di fine partita.
+- **In più.** Tressette in due a 360×640: nella prima riga dell'avversario la pedina con il nome sotto, i dorsi, la carta
+  pescata e l'ultima presa; con un'accusa il mazzo usciva in basso. Sulla TV, in due, i posti in alto e in basso a
+  tutta larghezza. La prova dei contrasti non misura il nome del gioco che la barra stretta toglie alla vista apposta
+  (`.non-sta`, opacità 0, resta per il lettore di schermo): a 360 px, con due conti a due cifre, «Mercante in rete» non
+  ci sta e la prova lo contava come testo senza contrasto.
+
+Scelte diverse dalla proposta dei revisori, con il motivo:
+
+- **5 · «presa 3 di 10», non «mano 3 di 10».** Nel Tressette la presa è la parola delle regole (`games/guide.js`) e
+  «mano» negli altri giochi è il giro intero di carte: «mano 3 di 10» avrebbe due significati. Cambia l'icona (il giro).
+
+Non fatto:
+
+- Il test con persone oltre i 65 anni e con bambini: **da verificare con persone (L5)** (§9).

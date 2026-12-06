@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
-import { pageAudit, problemi } from './lib/misure.mjs';
+import { pageAudit, problemi, copertiDaCarte } from './lib/misure.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -203,12 +203,17 @@ async function misuraTelefono(p, crit, label){
   check(crit, `${label}: nessuna carta copre nomi, pedine e contatori`, !coperti.length, coperti.slice(0, 4).join(' · '));
   const tagliate = await p.evaluate(scritteTagliate, '.tel-tavolo');
   check(crit, `${label}: scritte del tavolo intere, dentro lo schermo`, !tagliate.length, tagliate.slice(0, 4).join(' · '));
+  // valutazione dopo l'unione, 1: il nome in alto della Scopa a 360 px ridotto a «E…» dalle pillole accanto
+  const stretti = await p.evaluate(nomiStretti, '.tel-tavolo .chi-nome, .tel-tavolo .posto-nome');
+  check(crit, `${label}: i nomi del tavolo entrano interi`, !stretti.length, stretti.slice(0, 4).join(' · '));
   if (want('B9')){
     // 05 P0-7 e P0-8: contrasti dei testi, testi del telefono ≥ 13 px, nessun testo sovrapposto. Le sovrapposizioni si
     // misurano sulla parte che si vede: ogni testo è ritagliato dai contenitori che scorrono (tavolo, cassetto, fine)
     const pb = problemi(m, { schermo: 'telefono', sovrapposizioni: false, bersagli: false });
-    // le emoji delle figure del Mercante hanno i loro colori: il contrasto del colore del testo non le riguarda
-    const con = pb.filter((x) => /^contrasto/.test(x) && !/mr-emoji/.test(x)), pic = pb.filter((x) => /^testo di/.test(x));
+    // le emoji delle figure del Mercante hanno i loro colori: il contrasto del colore del testo non le riguarda; il nome
+    // del gioco che non sta nella barra (.non-sta, adattaBarra di partita.js) è tolto alla vista apposta (opacità 0) e
+    // resta per il lettore di schermo: non ha un contrasto da misurare
+    const con = pb.filter((x) => /^contrasto/.test(x) && !/mr-emoji|\.non-sta\b/.test(x)), pic = pb.filter((x) => /^testo di/.test(x));
     check('B9', `${label}: contrasti dei testi`, !con.length, con.slice(0, 5).join(' · '));
     check('B9', `${label}: testi ≥ 13 px`, !pic.length, pic.slice(0, 5).join(' · '));
     const sov = await p.evaluate(sovrapposti);
@@ -255,31 +260,6 @@ function sovrapposti(tutti = false){
     }
   }
   return out;
-}
-
-/** Le scritte che informano (nome, pedina, contatori, etichette) che una carta o una figura copre (valutazione 3 e 6:
- *  le carte della tavola sul posto di Bruno, il cartellino del Mercante sul nome). Per ogni scritta si guardano 5 punti
- *  della parte che si vede: se in uno sta sopra una carta che non la contiene, è coperta. root: '.tel-tavolo' o
- *  '.tv-tavolo'. → ['«Bruno» sotto div.carta.c-B7', …] */
-function copertiDaCarte(root){
-  const box = document.querySelector(root);
-  if (!box) return [];
-  const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
-  const a = box.getBoundingClientRect();
-  const out = new Set();
-  for (const el of box.querySelectorAll('.chi-nome, .pedina, .conta, .targhetta, .stato-etichetta, .mr-fig-nome')){
-    if (el.closest('.carta, .solo-voce') || !vis(el)) continue;
-    const r = el.getBoundingClientRect();
-    const L = Math.max(r.left, a.left, 0), R = Math.min(r.right, a.right, innerWidth), T = Math.max(r.top, a.top, 0), B = Math.min(r.bottom, a.bottom, innerHeight);
-    if (R - L < 2 || B - T < 2) continue;
-    for (const [fx, fy] of [[.5, .5], [.2, .3], [.8, .3], [.2, .7], [.8, .7]]){
-      const top = document.elementFromPoint(L + (R - L) * fx, T + (B - T) * fy);
-      if (!top || el.contains(top) || top.contains(el)) continue;
-      const c = top.closest('.carta, .mr-fig');
-      if (c && !c.contains(el)){ out.add(`«${(el.textContent.trim() || el.className).slice(0, 24)}» sotto ${c.tagName.toLowerCase()}.${[...c.classList].slice(0, 3).join('.')}`); break; }
-    }
-  }
-  return [...out];
 }
 
 /** Le scritte che informano tagliate dal bordo (valutazione 2 e 16: le scritte della Scala 40 a 360 px, il contatore
@@ -863,7 +843,7 @@ async function provaRisultato(){
 // Si contano le parole (con almeno una lettera) dei testi che si vedono nella pagina del telefono senza aprire fogli:
 // anche quelli da scorrere, non quelli nascosti (display, visibility, opacity 0, dettagli chiusi: si conta il solo titolo).
 // Non contano i nomi dei giocatori e le loro iniziali sulle pedine, il codice del tavolo, i numeri (hanno la loro icona)
-// con la loro parola («12 carte», «mano 3»: la parola del numero è parte del dato, 14 §1), il testo per il lettore di
+// con la loro parola («12 carte», «mano 3», «21 di 40 punti»: la parola del numero è parte del dato, 14 §1), il testo per il lettore di
 // schermo (.solo-voce) e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
 const TETTO = { partita: 12, fine: 20 };
 function testiVisibili(){
@@ -874,7 +854,7 @@ function testiVisibili(){
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     const el = n.parentElement;
-    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-punti-parola') || !vis(el)) continue;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola') || !vis(el)) continue;
     out.push(t);
   }
   return out.join(' ');

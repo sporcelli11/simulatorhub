@@ -156,6 +156,9 @@
 .esito-lega-righe { list-style: none; margin: 0; padding: 0; display: grid; gap: .375rem; }
 .esito-lega-righe li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
 .esito-lega-righe li > .persona { flex: 1 1 auto; min-width: 0; }
+/* la pedina della misura delle righe della classifica di fine partita sopra (.chi-riga, partita.css): due misure nella
+   stessa schermata sembravano due cose diverse (valutazione dopo l'unione, 30) */
+.esito-lega-righe .pedina.avatar { flex: none; width: 1.5rem; height: 1.5rem; font-size: .85rem; box-shadow: 0 0 0 2px var(--avorio); }
 .esito-lega-righe .dato { color: var(--attenzione-testo); }
 .esito-lega-righe small { font-weight: var(--peso-testo); color: var(--testo-2); }
 .esito-lega .btn.testo { flex: none; min-height: 2.75rem; }

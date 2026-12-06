@@ -13,6 +13,7 @@ import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { copertiDaCarte } from './lib/misure.mjs';
 import { stateFor } from '../../services/table/src/table.js';
 import { RIPRESA } from '../../apps/hub/src/net.js';
 import { GAMES } from '../../games/index.js';
@@ -149,6 +150,10 @@ try {
   const t0 = Date.now();                       // da qui i 10 s senza rete con la barra
   const bt = await box(tv, '.avviso-rete');
   assert.ok(bt.y >= 1080 * 0.025 && bt.x >= 1920 * 0.025, `in partita la barra è dentro i margini sicuri: ${JSON.stringify(bt)}`);
+  const nome = await box(tv, '.tv-nome-gioco');
+  assert.ok(bt.y >= nome.y + nome.h && bt.y + bt.h <= 1080 * 0.975, `in partita la barra sta in basso, dentro i margini, e non copre il nome del gioco: barra ${JSON.stringify(bt)}, nome ${JSON.stringify(nome)}`);
+  const coperti = await tv.evaluate(copertiDaCarte, '.tv-tavolo');
+  assert.deepEqual(coperti, [], `senza rete il tavolo non si sposta e nessuna carta copre nomi e contatori: ${coperti.join(' · ')}`);
   await shot(anna, 'telefono-senza-rete'); await shot(tv, 'tv-senza-rete');
   const tvSulTavolo = () => [...tavolo.conns].filter((c) => c.att.role === 'tv').length;
   // online il tavolo può credere ancora aperto il collegamento della TV (la chiusura si è persa con la rete); qui

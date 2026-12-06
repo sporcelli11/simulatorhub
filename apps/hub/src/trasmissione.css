@@ -24,10 +24,11 @@
 .passo-tv h3 .ico { width: 1.5rem; height: 1.5rem; color: var(--marca); }
 .passo-tv .btn { width: 100%; margin: var(--sp-2) 0; }
 .passo-tv p { margin: var(--sp-2) 0; }
-/* su che cosa vale una strada: etichette piatte, non si toccano (niente bordo da pulsante, niente cursore a mano) */
-.dispositivi { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.dispositivo { display: inline-flex; align-items: center; padding: .15em .55em; border-radius: var(--r-1); background: var(--superficie-bassa);
-  color: var(--testo); font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); white-space: nowrap; cursor: default; }
+/* su che cosa vale una strada: i nomi in fila, testo piatto con il punto in mezzo. Niente fondo né bordo: con il fondo
+   chiaro sembravano pulsanti spenti (valutazione dopo l'unione, 22) */
+.dispositivi { display: flex; flex-wrap: wrap; gap: 0 var(--sp-2); }
+.dispositivo { display: inline-flex; align-items: center; color: var(--testo-2); font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); white-space: nowrap; cursor: default; }
+.dispositivi .dispositivo + .dispositivo::before { content: "·"; margin-right: var(--sp-2); }
 /* che cosa va sulla TV e che cosa resta qui: due coppie icona + parole */
 .schema-tv { margin: var(--sp-2) 0; }
 .schema-vista { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
@@ -35,8 +36,10 @@
 .schema-voce .ico { width: 1.5rem; height: 1.5rem; flex: none; color: var(--marca); }
 /* dove sta il comando sul dispositivo: una riga per dispositivo, con la sua etichetta davanti */
 .percorsi-tv { display: grid; gap: var(--sp-1); margin: var(--sp-2) 0 0; padding: 0; list-style: none; }
-.percorsi-tv li { display: grid; grid-template-columns: minmax(5.5rem, max-content) 1fr; align-items: baseline; gap: var(--sp-2); }
-.percorsi-tv .dispositivo { justify-self: start; }
+/* la colonna dell'etichetta ha la stessa misura in ogni riga (con max-content ogni riga aveva la sua e i percorsi non
+   erano in colonna) */
+.percorsi-tv li { display: grid; grid-template-columns: 5.5rem 1fr; align-items: baseline; gap: var(--sp-2); }
+.percorsi-tv .dispositivo { justify-self: start; white-space: normal; }
 
 /* TV in attesa (tv-salotto.js): fascia del gioco, codice, passi per chi entra, QR, chi è seduto, posti che mancano.
    Misure in em sulla base di .tv (tv.css: 1,55vw, circa 30 px a 1920): mai sotto i 24 px a 1920. */

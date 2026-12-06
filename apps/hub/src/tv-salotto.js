@@ -54,7 +54,8 @@ function legaTV(st, g){
   return `<p class="tv-lega"><span class="tv-lega-vista" aria-hidden="true">${ICON.coppa}<span>${nome}</span>${g && !l.conta ? stato('non-conta') : ''}</span>${soloVoce(voce)}</p>`;
 }
 
-/** I tre passi per chi arriva: icona o pedina accanto a poche parole; la frase intera va al lettore di schermo. Il
+/** I tre passi per chi arriva: icona o pedina accanto a poche parole; la frase intera va al lettore di schermo (e il
+ *  codice da scrivere si legge anche sotto il primo passo: valutazione dopo l'unione, 12). Il
  *  primo ha la freccia di «entra», che punta al QR (il telefono somiglia troppo allo specchio della striscia sotto); il
  *  secondo la matita in un posto vuoto tratteggiato (valutazione 14/48: il «?» nella pedina non diceva «scrivi»). */
 function passi(capo, iCapo){
@@ -63,7 +64,7 @@ function passi(capo, iCapo){
     ? `${pedinaHTML({ nome: capo.name, colore: iCapo + 1 })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} dà il via dal telefono`)}`
     : `${ICON.corona}<span aria-hidden="true">Il capotavola dà il via</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
   return `<ol class="tv-passi tv-passi-lista">
-          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il QR<small>oppure apri <b>${host}</b></small></span>${soloVoce(`Inquadra il QR, oppure apri ${location.host} e scrivi il codice`)}</li>
+          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il QR<small>oppure apri <b>${host}</b> e scrivi il codice</small></span>${soloVoce(`Inquadra il QR, oppure apri ${location.host} e scrivi il codice`)}</li>
           <li><span class="tv-posto-nuovo" aria-hidden="true">${ICON.matita}</span><span>Scrivi il tuo nome</span></li>
           <li>${via}</li></ol>`;
 }
@@ -79,7 +80,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
   // senza gioco: chi lo sceglie (il capotavola; se non c'è ancora nessuno, il primo che entra)
   const sceglie = capo
     ? `<p class="tv-gioco">${pedinaHTML({ nome: capo.name, colore: iCapo + 1 })}<span><b>${esc(capo.name)}</b> sceglie il gioco</span></p>`
-    : `<p class="tv-gioco">${ICON.corona}<span aria-hidden="true">Il primo che entra sceglie il gioco</span>${soloVoce('Il primo che entra è il capotavola e sceglie il gioco.')}</p>`;
+    : `<p class="tv-gioco">${ICON.corona}<span>Il primo che entra è il capotavola e sceglie il gioco</span></p>`;
   return `<div class="tv tv-salotto">${bars}${giraHTML()}
       <div class="tv-invito">
         <p class="marchio">${LOGO}Tavolata</p>

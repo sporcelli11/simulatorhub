@@ -189,3 +189,30 @@ export function problemiEntita(m, { schermo = 'telefono', minT = schermo === 'tv
   }
   return out;
 }
+
+/** Le scritte che informano (nome, pedina, contatori, etichette) che una carta o una figura copre (valutazione 3 e 6:
+ *  le carte della tavola sul posto di Bruno, il cartellino del Mercante sul nome). Per ogni scritta si guardano 9 punti
+ *  della parte che si vede, quattro sui bordi (valutazione dopo l'unione, 16: la presa della Briscola copriva solo la
+ *  fine della pillola «carte prese» di Bruno e i 5 punti in mezzo non la vedevano): se in uno sta sopra una carta che
+ *  non la contiene, è coperta. Si usa nel browser (page.evaluate). root: '.tel-tavolo' o
+ *  '.tv-tavolo'. → ['«Bruno» sotto div.carta.c-B7', …] */
+export function copertiDaCarte(root){
+  const box = document.querySelector(root);
+  if (!box) return [];
+  const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
+  const a = box.getBoundingClientRect();
+  const out = new Set();
+  for (const el of box.querySelectorAll('.chi-nome, .pedina, .conta, .targhetta, .stato-etichetta, .mr-fig-nome')){
+    if (el.closest('.carta, .solo-voce') || !vis(el)) continue;
+    const r = el.getBoundingClientRect();
+    const L = Math.max(r.left, a.left, 0), R = Math.min(r.right, a.right, innerWidth), T = Math.max(r.top, a.top, 0), B = Math.min(r.bottom, a.bottom, innerHeight);
+    if (R - L < 2 || B - T < 2) continue;
+    for (const [fx, fy] of [[.5, .5], [.2, .3], [.8, .3], [.2, .7], [.8, .7], [.04, .5], [.96, .5], [.5, .1], [.5, .9]]){
+      const top = document.elementFromPoint(L + (R - L) * fx, T + (B - T) * fy);
+      if (!top || el.contains(top) || top.contains(el)) continue;
+      const c = top.closest('.carta, .mr-fig');
+      if (c && !c.contains(el)){ out.add(`«${(el.textContent.trim() || el.className).slice(0, 24)}» sotto ${c.tagName.toLowerCase()}.${[...c.classList].slice(0, 3).join('.')}`); break; }
+    }
+  }
+  return [...out];
+}

@@ -169,8 +169,9 @@ export const momento = (testo, { turno = false, alto = false } = {}) => `<p clas
 /** Le parole dei conti, al singolare e al plurale, secondo l'icona (14 §1: icona + numero + parola). */
 const UNITA = { carte: ['carta', 'carte'], prese: ['presa', 'prese'], mazzo: ['carta', 'carte'], punti: ['punto', 'punti'],
   gettone: ['gettone', 'gettoni'], vita: ['vita', 'vite'], scopa: ['scopa', 'scope'], giro: ['mano', 'mani'] };
-/** Le carte prese (il mazzetto di Briscola, Scopa, Rubamazzo): «carte prese», «1 carta presa». Nella barra stretta del
- *  telefono basta «prese» sotto il numero (la parola di default dell'icona prese). */
+/** Le carte prese (il mazzetto di Briscola, Scopa, Rubamazzo): «carte prese», «1 carta presa», anche nella barra del
+ *  telefono. «Prese» da sola (la parola di default dell'icona prese) è solo del Tressette, dove conta le prese vinte:
+ *  in italiano la presa è la mano vinta, non la carta (revisione del 06/12). */
 export function parolaPrese(n){
   const x = Math.abs(parseFloat(String(n).replace('−', '-')));
   return x === 1 ? 'carta presa' : 'carte prese';
@@ -198,8 +199,10 @@ const chiaveConta = (x) => `data-k="conta-${String(x).replace(/[^\w-]+/g, '_')}"
  * guadagna) o 'meno' (rosso, si perde), per le variazioni («+1 vita», «−2 gettoni»).
  */
 export function conta(ico, n, etichetta, { piccola = false, classe = '', parola, prima = false, nascosta = false, tono = '' } = {}){
-  const c = ['conta', piccola && 'piccola', tono && `conta-${tono}`, classe].filter(Boolean).join(' ');
   const w = parola ?? parolaDi(ico, n);
+  // conta-lunga: la parola ha due parole («carte prese»): nella barra stretta del telefono va su due righe accanto al
+  // numero, invece che sotto (partita.css)
+  const c = ['conta', piccola && 'piccola', tono && `conta-${tono}`, / /.test(w) && 'conta-lunga', classe].filter(Boolean).join(' ');
   const num = `<b class="conta-n">${esc(String(n))}</b>`, par = w ? `<span class="conta-parola">${esc(w)}</span>` : '';
   const testo = `<span class="conta-v">${prima ? `${par} ${num}` : `${num} ${par}`}</span>`;
   const k = chiaveConta(ico);
@@ -312,7 +315,9 @@ export function conti(parti, classe){
  */
 export const manoN = (n, tot = 0) => conta('giro', tot ? `${n} di ${tot}` : n, tot ? `Mano ${n} di ${tot}` : `Mano ${n}`, { parola: 'mano', prima: true });
 export const smazzataN = (n) => conta('giro', n, `Smazzata ${n}`, { parola: 'smazzata', prima: true });
-export const presaN = (n, tot) => conta('prese', `${n} di ${tot}`, `Presa ${n} di ${tot}`, { parola: 'presa', prima: true });
+// la presa che si sta giocando (Tressette) ha l'icona del giro, come mano e smazzata: è a che punto è la partita.
+// L'icona delle prese resta a quello che si è vinto (revisione del 06/12: un'icona, un significato)
+export const presaN = (n, tot) => conta('giro', `${n} di ${tot}`, `Presa ${n} di ${tot}`, { parola: 'presa', prima: true });
 export const siVinceA = (n, parola = 'si vince a') => `<span class="avanza-traguardo">${esc(parola)} ${esc(String(n))}</span>`;
 
 /**
