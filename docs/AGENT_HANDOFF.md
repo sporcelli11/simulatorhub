@@ -6,7 +6,7 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 ## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
-Ultimo aggiornamento: **06/12/2026 sera**, **seconda ondata dal confronto pubblicata** (diario passo 18): «Usa questo
+Ultimo aggiornamento: **06/12/2026 sera**, **scelte dell'utente registrate** (`docs/DECISIONI.md` G13, diario passo 18 ter): mazzo sigillato A con il mazzo mescolato insieme, Briscola in 3 e Rubamazzo come opzioni (predefinita la regola con le fonti più sicure), varianti regionali con le fonti, Cucù «Si girano da sole» o «Ognuno gira la sua», computer al posto di chi manca da oltre 60 s come opzione del tavolo, leghe con data e ora di inizio e fine, divisioni coi metalli e formati in più, **piattaforma da unire prima in prova**, tavolo leggibile (un solo tavolo comune, posti in fila in alto, i miei conti sul mio posto: sblocca `tavolo.js` e T0-T9), rete con le lezioni di Super Shot, nessun controllo settimanale delle recensioni. In corso: terza ondata (`ci/posti`, `ci/conto`, `ci/ritmo`) e quarta ondata (`ci/rete2`, `ci/cucu-giro`, `ci/varianti`). Prima, lo stesso giorno: **seconda ondata dal confronto pubblicata** (diario passo 18): «Usa questo
 schermo come tavolo» dall'Inizio, le righe che dicono ciò che è già vero, chi manca si vede («Scollegato»), il computer
 si riconosce sempre, nomi con un tocco, giochi adatti a chi c'è, avviso quando tocca a te («Silenzioso»), «Interrompi»
 che lascia traccia nella lega. Prima, lo stesso giorno: **informazioni come entità pubblicate** (diario passo 17): date, numeri e stati
@@ -605,3 +605,11 @@ fuori dal repository (il repository è pubblico).
   disegnata sta anche in memoria (`ricordo` di `store.js`), quindi toglierlo solo da localStorage non bastava; ora la
   prova ricarica la pagina (5 corse su 5 verdi, una nel caso che prima falliva). Prove: `npm test` 842 (841 verdi, 1
   da fare); dopo `npx vite build` verdi `hub-trasmissione`, `hub-rete` e `hub-tavolo`.
+- Passo 18 ter (06/12/2026): **scelte dell'utente registrate** in `docs/DECISIONI.md` G13 (mazzo sigillato, regole,
+  varianti regionali, Cucù, computer al posto di chi manca, leghe, piattaforma in prova, tavolo leggibile, rete,
+  niente controllo settimanale). Letto Super Shot (`sporcellifitp/super-shot`, che contiene la storia del simulatore
+  NATPF; solo lettura, nessun codice copiato): Tavolata fa già il grosso (tentativi senza fine, ripresa subito al
+  ritorno di rete e pagina, chiave del posto, schermo acceso); mancano sei accorgimenti, in lavorazione sul ramo
+  `ci/rete2` (collegamento morto scoperto in circa 10 s invece di 26, controllo in ritardo che non chiude, cambio di
+  rete, schermo acceso richiesto di nuovo e a ogni tocco, chiusura della pagina detta subito al tavolo, tentativo al
+  tocco con il collegamento giù). Prove: nessun codice cambiato in questo passo.
