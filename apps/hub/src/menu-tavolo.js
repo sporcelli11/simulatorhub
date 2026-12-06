@@ -10,7 +10,9 @@
 //   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27);
 //   - dal tavolo (09 §4): Invita (#foglio-invita: codice grande, QR, «Condividi il link»), Computer (#foglio-computer:
 //     tre livelli, il conto dei posti), e per il capotavola le regole con le scelte in cima (#foglio-regole);
-//   - le prese (#foglio-prese): a fine smazzata le carte prese da ognuno, per seme, e il contatore (prese.js).
+//   - le prese (#foglio-prese): a fine smazzata le carte prese da ognuno, per seme, e il contatore (prese.js);
+//   - controlla la partita (#foglio-controlla): a partita finita le spunte del mazzo sigillato e le carte date
+//     (controlla.js); nel menu «⋯» l'impronta del mazzo, in partita e alla fine.
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
 import { gameInfo, giocabili } from '../../../games/catalog.js';
@@ -25,6 +27,8 @@ import { GAMES } from '../../../games/index.js';
 import { qrSvg, postiTavolo, mancano } from './salotto.js';
 import { dato, datiHTML, giocatori, durata, codice, stato, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
+import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
+import { controllaHTML } from './controlla.js';
 
 /** La finestra con quell'id (creata la prima volta, in fondo al body). */
 function finestra(id, extra = ''){
@@ -42,7 +46,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -53,6 +57,11 @@ const voce = (act, icon, testo, extra = '') => `<button type="button" class="voc
  *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */
 export const codicePostoHTML = (c) => `<div class="voce-posto"><p class="voce-posto-riga"><span>Codice del posto</span>${dato({ valore: c, voce: [...String(c)].join(' '), classe: 'dato-codice' })}</p>
       <p class="nota">Se cambi telefono, con questo codice riprendi il posto.</p></div>`;
+
+/** L'impronta del mazzo (mazzo sigillato, G13): le stesse 8 cifre su ogni telefono e sulla TV, dal «Via!». Le cifre
+ *  una per una all'orecchio. */
+export const improntaHTML = (imp) => `<div class="voce-posto voce-impronta"><p class="voce-posto-riga"><span>Impronta del mazzo</span>${dato({ valore: improntaCorta(imp), voce: [...improntaCorta(imp).replace(' ', '')].join(' '), classe: 'dato-codice' })}</p>
+      <p class="nota">A fine partita controlli che il mazzo non è cambiato.</p></div>`;
 
 /** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer), vibra (le prove lo fissano) } → html del menu.
  *  Niente TV fissa (08 R1). «Quando tocca a te» solo dove il telefono sa vibrare (puoVibrare in turno.js: non Safari
@@ -80,6 +89,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
           <button type="button" class="pillola" role="radio" aria-checked="${zitto}" data-act="silenzioso" data-val="si">Silenzioso</button></div></fieldset>` : ''}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>
       ${partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : ''}
+      ${st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : ''}
       ${st?.me ? voce('esci', 'esci', 'Lascia il tavolo') : ''}
       ${capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : ''}
       ${ricollega ? voce('cast', 'tv', 'Ricollega la TV') : ''}
@@ -231,6 +241,17 @@ export function apriComputer(ctx){
   d.innerHTML = computerHTML(ctx.st);
   apri(d);
 }
+// ---------- «Controlla la partita» (mazzo sigillato, G13): i controlli li fa il telefono (controlla.js) ----------
+export function apriControlla(st, calcola){
+  if (!st?.prova) return;
+  const d = finestra('foglio-controlla', 'foglio-controlla');
+  let corpo;
+  try { corpo = controllaHTML(st, calcola()); } catch { corpo = '<p class="nota">Questa partita non si riesce a controllare.</p>'; }
+  d.innerHTML = `${chiudiX}<h2 id="foglio-controlla-titolo">Controlla la partita</h2>${corpo}
+    <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
+  d.dataset.impronta = st.table.impronta || '';
+  apri(d);
+}
 // ---------- «Le prese» (backlog #7): il conto in chiaro a fine smazzata, html da ui.prese(st) del gioco ----------
 let preseVista = '';
 export function apriPrese(html){
@@ -274,6 +295,9 @@ export function aggiornaPrese(html){
 export function aggiornaFogli(ctx){
   const st = ctx.st;
   if (!st) return;
+  // il foglio dei controlli resta della sua partita: con la partita nuova si chiude
+  const fc = document.getElementById('foglio-controlla');
+  if (fc?.open && (!st.prova || fc.dataset.impronta !== (st.table.impronta || ''))) chiudiPiano(fc);
   const pc = document.getElementById('foglio-computer');
   if (pc?.open && st.table.game && st.me?.capo && st.table.phase === 'salotto') pc.innerHTML = computerHTML(st);
   else if (pc?.open) pc.close();

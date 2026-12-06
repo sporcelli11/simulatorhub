@@ -8,6 +8,7 @@ import { esc } from './cards.js';
 import { capotavola, nomeDi, pedina } from './frasi.js';
 import { dato, codice, pedinaHTML, persona, stato, soloVoce } from './dati.js';
 import { PERCHE } from '../../../packages/leghe/src/privata.js';
+import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
 
 /** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
 const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
@@ -87,6 +88,11 @@ export function righeEsitoLega(st, e, { classe = '', tu = true } = {}){
  * Il momento della TV (una frase in basso al centro, §6.1) lo dà ui.moment(st), se il gioco ce l'ha: «Tocca ad Anna».
  * È l'unica zona aria-live della TV; i giochi che non hanno moment() raccontano il momento al centro del tavolo.
  */
+/** L'impronta del mazzo (mazzo sigillato, G13): le 8 cifre piccole nell'angolo, le stesse del menu «⋯» dei telefoni. */
+const impronta = (st) => {
+  const c = improntaCorta(st.table.impronta);
+  return c ? `<span class="tv-codice-barra tv-impronta"><span class="tv-codice-parola" aria-hidden="true">Impronta</span>${dato({ valore: c, voce: `impronta del mazzo ${[...c.replace(' ', '')].join(' ')}`, classe: 'dato-codice tv-codicino' })}</span>` : '';
+};
 export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   if (st.table.phase === 'salotto' || !ui || !st.view) return { key: 'tv-salotto', html: tvSalottoHTML(r, st, { bars }), moving: false };
   const g = gameInfo(st.table.game);
@@ -99,7 +105,7 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   // a fine partita, se il tavolo mostra il conto dell'ultima smazzata (con-prese), la fine è una fascia (fineTV)
   const fascia = over && tavolo.includes('con-prese');
   return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}${fascia ? ' con-fascia' : ''}">${bars}${giraHTML()}
-    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}<span class="tv-codice-barra"><span class="tv-codice-parola" aria-hidden="true">Tavolo</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</span></header>
+    <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}<span class="tv-codice-barra"><span class="tv-codice-parola" aria-hidden="true">Tavolo</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</span>${impronta(st)}</header>
     <main class="tv-tavolo">${tavolo}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}</span></p>` : ''}
     ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`, { fascia }) : ''}

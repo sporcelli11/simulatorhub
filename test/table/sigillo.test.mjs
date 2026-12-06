@@ -156,7 +156,8 @@ test('sigillo: Briscola al meglio di 3 con «Dai le carte» fra le smazzate: tre
   const racc = raccogli('briscola', 2);
   const e = controlla(games.briscola.rules, fine.prova, { impronte: tels[1].impronte, risultato: fine.status.result, posto: fine.me.seat }, racc);
   assert.ok(e.impronta.ok && e.numero.ok && e.carte.ok && e.risultato.ok && e.mie.ok, JSON.stringify(e));
-  assert.equal(racc.date.length, Math.max(...fine.status.result.smazzate) + Math.min(...fine.status.result.smazzate), 'una riga per smazzata giocata');
+  assert.deepEqual(racc.date.map((d) => d.n), racc.date.map((_, i) => i + 1), 'una riga per smazzata giocata');
+  assert.ok(racc.date.length >= fine.status.result.smazzate.reduce((x, y) => x + y, 0), 'almeno una per smazzata vinta (le pari si rigiocano)');
   assert.ok(racc.date.every((d) => d.posti.every((h) => h.length === 3) && d.briscola.length === 1));
   // le mani delle smazzate dopo la prima non sono quelle della prima: ogni smazzata si rimescola dal generatore
   assert.notDeepEqual(racc.date[0].posti, racc.date[1].posti);
@@ -332,4 +333,43 @@ test('sigillo: server di sviluppo, messaggi veri: niente seme né numeri degli a
     const e = controlla(games.briscola.rules, fb.prova, { impronte: b.impronte, risultato: fb.status.result, posto: fb.me.seat });
     assert.ok(e.impronta.ok && e.numero.ok && e.carte.ok && e.risultato.ok, JSON.stringify(e));
   } finally { for (const ws of socks) ws.terminate(); await srv.close(); }
+});
+
+test('sigillo: il telefono (controlla.js) risponde, annota e disegna il foglio con tre spunte, le carte date e il numero di partenza', async () => {
+  const { rispondi, annota, esito, controllaHTML } = await import('../../apps/hub/src/controlla.js');
+  const { menuTavoloHTML } = await import('../../apps/hub/src/menu-tavolo.js');
+  const { table, atts } = await tavolo(1, 'briscola', { bot: 1 });
+  const on = tutti(table);
+  await handle(table, atts[0], { t: 'via' }, { games, now: 2000, online: on });
+  const mandati = [];
+  rispondi(stateFor(table, atts[0], { games, online: on }), (m) => mandati.push(m));
+  assert.equal(mandati.length, 1);
+  assert.ok(isNumero(mandati[0].numero));
+  rispondi(stateFor(table, atts[0], { games, online: on }), (m) => mandati.push(m));
+  assert.equal(mandati[1].numero, mandati[0].numero, 'lo stesso numero finché il tavolo aspetta');
+  await handle(table, atts[0], mandati[0], { games, now: 2000, online: on });
+  assert.equal(table.phase, 'partita');
+  const menu = menuTavoloHTML({ code: 'ABCDE', st: stateFor(table, atts[0], { games, online: on }), modo: 'telefoni', vibra: false });
+  assert.match(menu, new RegExp(`Impronta del mazzo.*${improntaCorta(table.sigillo.impronta)}`, 's'));
+  let now = 2000, guard = 0;
+  while (table.phase === 'partita'){
+    const s = stateFor(table, atts[0], { games, online: on });
+    annota(s);
+    if (s.legal.length) await handle(table, atts[0], { t: 'mossa', action: s.legal[0] }, { games, now, online: on });
+    else { now = table.botAt; tick(table, { games, now }); }
+    assert.ok(++guard < 1000);
+  }
+  const fine = stateFor(table, atts[0], { games, online: on });
+  const x = esito(fine);
+  assert.ok(x.e.impronta.ok && x.e.numero.ok && x.e.carte.ok && x.e.risultato.ok && x.e.mie?.ok, JSON.stringify(x.e));
+  const html = controllaHTML(fine, x);
+  assert.equal((html.match(/class="controllo"/g) || []).length, 3, 'tre spunte');
+  assert.doesNotMatch(html, /controllo no/);
+  assert.match(html, /Impronta<\/b> [0-9a-f]{4} [0-9a-f]{4}, la stessa del Via!/);
+  assert.match(html, /Hanno aggiunto un numero: Anna\. I computer non aggiungono numeri\./);
+  assert.match(html, /Le carte date/);
+  assert.match(html, /Smazzata 1/);
+  assert.ok(html.includes(fine.prova.seme.slice(0, 8)), 'il numero di partenza');
+  const testo = html.replace(/<[^>]*>/g, ' ');
+  assert.doesNotMatch(testo, /\bseme\b|soldi|scommess|vincit/i, 'niente «seme» per il numero: al tavolo il seme è denari, coppe…');
 });

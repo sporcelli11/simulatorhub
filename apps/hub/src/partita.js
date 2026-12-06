@@ -40,6 +40,9 @@ export function strisciaTV(r, st){
   return tvVista.has(r.code) && st.me?.capo && modoTavolo(r.code) === 'tv' ? STRISCIA_TV : '';
 }
 
+/** Il pulsante del foglio «Controlla la partita» (mazzo sigillato), sotto il risultato. */
+const PULSANTE_CONTROLLA = `<button class="btn chiaro" type="button" data-act="controlla" aria-label="Controlla la partita">${ICON.lucchetto}Controlla</button>`;
+
 /** Il piede della fine partita: due azioni con l'icona, sempre nello schermo (09 §2.1: icona + una o due parole). */
 export function finePiede(st){
   return st.me?.capo
@@ -146,7 +149,9 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   const corta = over && seduto && modoTavolo(r.code) === 'tv' && st.table.tv > 0;
   const riga = corta ? rigaRisultato(ui.result(st)) : null;
   // le prese in chiaro (backlog #7, prese.js): a fine smazzata o di partita un pulsante apre il foglio con il conto
-  const prese = ui.prese?.(st) ? `<p class="tel-prese">${PULSANTE_PRESE}</p>` : '';
+  // a partita finita, con la prova del mazzo sigillato (G13): «Controlla» apre il foglio dei controlli (controlla.js)
+  const controlla = over && seduto && st.prova ? PULSANTE_CONTROLLA : '';
+  const prese = ui.prese?.(st) || controlla ? `<p class="tel-prese">${ui.prese?.(st) ? PULSANTE_PRESE : ''}${controlla}</p>` : '';
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
       <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${prese}${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
