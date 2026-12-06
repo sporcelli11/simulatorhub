@@ -195,6 +195,12 @@ dialog.dialogo .barra-scelte form { display: contents; }
 .voce[data-act="esci"], .voce[data-act="interrompi"] { color: var(--marca); }
 .voce[data-act="esci"] .ico, .voce[data-act="interrompi"] .ico { color: var(--marca); background: #FBE3DD; }
 .voce-aperta .scelta-mazzo { padding: var(--sp-2) var(--sp-3) var(--sp-3); }
+/* il codice del posto nel menu «⋯» (backlog 11): la parola e le 4 cifre in fila, sotto una riga che dice a che cosa serve */
+.voce-posto { padding: var(--sp-2) var(--sp-3); }
+.voce-posto-riga { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); margin: 0;
+  font: var(--peso-forte) var(--fs-3) var(--font-testi); }
+.voce-posto-riga .dato-codice { font-size: var(--fs-5); }
+.voce-posto .nota { margin: var(--sp-1) 0 0; }
 .voce-conferma { min-width: 0; border: 0; border-top: var(--bordo-1) solid var(--linea); margin: var(--sp-2) 0; padding: var(--sp-3) var(--sp-3) 0; }
 .voce-conferma legend { float: left; width: 100%; padding: 0; margin-bottom: var(--sp-2); font: var(--peso-forte) var(--fs-3) var(--font-testi); }
 .voce-conferma .pillole { clear: both; }

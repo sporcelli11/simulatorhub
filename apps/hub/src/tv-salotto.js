@@ -27,6 +27,15 @@ export const giraHTML = () => `<div class="tv-gira">${ICON.tv}<p>Gira lo schermo
  *  con la parola: capotavola, computer e livello, scollegato. */
 const seduto = (m, i) => `<li class="tv-seduto${m.on ? '' : ' via'}" data-k="m${m.id}">${persona({ nome: m.name, colore: i + 1, capo: !!m.capo, bot: m.bot || false, assente: !m.bot && !m.on })}</li>`;
 
+/** Nei giochi a coppie in quattro (backlog 3): le due coppie, ognuna nel suo riquadro, e «contro» tra le due. Sulla TV
+ *  non c'è «Noi»: i nomi dicono chi gioca con chi (le pedine nel colore d'arrivo, come sul telefono). */
+function coppieTV(st){
+  const ms = st.table.members, cp = st.table.coppie;
+  if (!cp || ms.length !== 4) return '';
+  const coppia = (p) => `<ul class="membri tv-membri tv-coppia">${p.map((id) => { const i = ms.findIndex((m) => m.id === id); return i < 0 ? '' : seduto(ms[i], i); }).join('')}</ul>`;
+  return `<div class="tv-coppie">${coppia(cp[0])}<p class="tv-contro">contro</p>${coppia(cp[1])}</div>`;
+}
+
 /** Un posto libero: il tondo tratteggiato con il «+», come i posti vuoti dell'ovale del telefono. */
 const libero = () => `<span class="tv-libero">${ICON.piu}</span>`;
 
@@ -90,7 +99,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
       </div>
       <div class="tv-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>
       <div class="tv-seduti">${fascia}${legaTV(st, g)}
-        <h2>Al tavolo</h2><ul class="membri tv-membri">${ms.map(seduto).join('')}</ul>
+        <h2>Al tavolo</h2>${coppieTV(st) || `<ul class="membri tv-membri">${ms.map(seduto).join('')}</ul>`}
         ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}</div>
       ${isReceiver ? '' : `<div class="tv-trasmetti"><div class="tv-trasmetti-cosa"><p>${ICON.specchio}<span><b>Questo schermo è il tavolo:</b> duplicalo sulla TV</span></p>
         <p class="tv-promessa">${ICON.carte}<span>Le carte restano sui telefoni</span>${soloVoce(': qui non si vedono le carte di nessuno.')}</p></div>
