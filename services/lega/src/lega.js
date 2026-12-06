@@ -3,9 +3,12 @@
 // packages/leghe/src/privata.js.
 //
 // Da fuori (Worker: POST /api/leghe e POST /api/leghe/<CODICE>), sempre con la chiave del dispositivo nel corpo:
-//   crea   { key, nome, nomeLega, giochi, durata, formato }            → 201 { code, lega }
+//   crea   { key, nome, nomeLega, giochi, durata, inizio, fine, formula, formato }   → 201 { code, lega }
+//          durata 'calendario' con inizio e fine (istanti in millisecondi, scelti nel modulo all'ora di chi crea),
+//          oppure 'sempre' con inizio; le durate di prima ('serata', 's1', 's2', 's4') per le pagine vecchie
 //   azione { key, azione: 'vedi' | 'entra' | 'esci' | 'togli' | 'riammetti' | 'passa' | 'iscrizioni' | 'annulla' |
-//            'riparti' | 'elimina', ... }                               → 200 { lega }
+//            'prepara' | 'riparti' | 'elimina', ... }                   → 200 { lega }
+//          prepara: calendario degli scontri diretti o tabellone dell'eliminazione; riparti: { inizio, fine } facoltativi
 // Solo dal server del tavolo (mai inoltrate dal Worker):
 //   info      { keyHash }  → 200 { code, nome, giochi, stato } se è un membro, altrimenti 404
 //   risultato { rapporto } → 200 esito di registra(). Anche «Interrompi» a metà partita: rapporto.interrotta =
@@ -13,20 +16,35 @@
 //             riga nello storico della lega (backlog 31)
 
 import { hashKey } from '../../table/src/table.js';
-import { creaLega, entra, esci, togli, riammetti, passa, iscrizioni, annulla, nuovaEdizione, registra, vista, perTavolo, socio,
+import { creaLega, entra, esci, togli, riammetti, passa, iscrizioni, annulla, nuovaEdizione, prepara, registra, vista, perTavolo, socio,
   aggiorna, LegaError } from '../../../packages/leghe/src/privata.js';
 
 export const CORPO_MAX = 4096;
 
+/**
+ * L'interruttore per il futuro (docs/DECISIONI.md G13, «ad oggi non serve l'account per creare la lega ma in futuro
+ * sì»): con true crea() vuole un account verificato (opzioni.account, che passerà il Worker quando la piattaforma con
+ * l'account facoltativo sarà unita); entrare con il codice resta per tutti, anche da ospiti. Oggi è spento: si crea
+ * con il solo nome, come prima. Prova in test/leghe/calendario.test.mjs.
+ */
+export const CREA_SOLO_CON_ACCOUNT = false;
+
 const chiaveValida = (k) => typeof k === 'string' && k.length >= 16 && k.length <= 128;
 const sbaglio = (status, error, msg) => ({ status, data: { error, msg } });
 
-/** Crea la lega con il codice dato. Restituisce { status, data, lega }. */
-export async function crea(code, body, now = Date.now()){
+/** Un istante dal corpo: un numero; undefined se manca; NaN se c'è ma non è un numero (una stringa, un oggetto), così
+ *  privata.js risponde «Scegli giorno e ora…» invece di fare una lega di durata diversa. */
+const istante = (x) => (x == null ? undefined : typeof x === 'number' ? x : NaN);
+
+/** Crea la lega con il codice dato. Restituisce { status, data, lega }. opzioni: { soloConAccount, account } (vedi
+ *  CREA_SOLO_CON_ACCOUNT). */
+export async function crea(code, body, now = Date.now(), { soloConAccount = CREA_SOLO_CON_ACCOUNT, account = null } = {}){
   if (!body || !chiaveValida(body.key)) return sbaglio(400, 'chiave', 'Chiave non valida.');
+  if (soloConAccount && !account) return sbaglio(403, 'account', 'Per creare una lega serve l’account. Per entrare in una lega basta il codice.');
   try {
     const keyHash = await hashKey(body.key);
-    const lega = creaLega({ code, nome: body.nomeLega, giochi: body.giochi, durata: body.durata, formato: body.formato, adminHash: keyHash, adminNome: body.nome, now });
+    const lega = creaLega({ code, nome: body.nomeLega, giochi: body.giochi, durata: body.durata ?? undefined, inizio: istante(body.inizio), fine: istante(body.fine),
+      formula: body.formula ?? undefined, formato: body.formato ?? undefined, adminHash: keyHash, adminNome: body.nome, now });
     return { status: 201, data: { code, lega: vista(lega, keyHash, now) }, lega };
   } catch (e){
     if (e instanceof LegaError) return sbaglio(400, e.code, e.message);
@@ -43,7 +61,8 @@ const AZIONI = {
   passa: (l, h, b, now) => { passa(l, { keyHash: h, id: String(b.id), now }); return true; },
   iscrizioni: (l, h, b, now) => { iscrizioni(l, { keyHash: h, aperte: !!b.aperte, now }); return true; },
   annulla: (l, h, b, now) => { annulla(l, { keyHash: h, partita: String(b.partita), now }); return true; },
-  riparti: (l, h, b, now) => { nuovaEdizione(l, { keyHash: h, now }); return true; },
+  prepara: (l, h, b, now) => { prepara(l, { keyHash: h, now }); return true; },
+  riparti: (l, h, b, now) => { nuovaEdizione(l, { keyHash: h, inizio: istante(b.inizio), fine: istante(b.fine), now }); return true; },
 };
 
 /**
@@ -70,7 +89,7 @@ export async function azione(lega, body, now = Date.now()){
   }
 }
 
-/** Il tavolo chiede se chi lo tiene è nella lega, e quali giochi contano. */
+/** Il tavolo chiede se chi lo tiene è nella lega, quali giochi contano, quando comincia e finisce, che formato ha. */
 export function info(lega, body, now = Date.now()){
   aggiorna(lega, now);
   if (!body || typeof body.keyHash !== 'string' || !socio(lega, body.keyHash)) return { status: 404, data: { error: 'membro' } };

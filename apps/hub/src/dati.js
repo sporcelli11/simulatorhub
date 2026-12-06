@@ -11,7 +11,7 @@
 // I conti dal vivo della partita restano conta() di frasi.js.
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
-import { scadenza, quando, quandoVoce, minuti, minutiVoce } from './formati.js';
+import { scadenza, inizioLega, quando, quandoVoce, minuti, minutiVoce, FUSO } from './formati.js';
 
 /** Testo letto solo dal lettore di schermo (testo semplice). */
 export const soloVoce = (t) => (t ? `<span class="solo-voce">${esc(t)}</span>` : '');
@@ -63,9 +63,16 @@ export const giocatori = (g, { lunga = false } = {}) => ({ ico: 'persone', valor
 export const durata = (g, { lunga = false } = {}) => (g?.durata ? { ico: 'orologio', valore: lunga ? minutiVoce(g.durata) : minuti(g.durata), voce: minutiVoce(g.durata) } : null);
 /** Quante persone in una lega: «5 iscritti», «1 iscritto». */
 export const iscritti = (n) => ({ ico: 'persone', valore: `${n} ${n === 1 ? 'iscritto' : 'iscritti'}` });
-/** Fino a quando conta una lega: «fino a ven 18 dic», «ultimo giorno», «fino alle 23:30». null se è finita. */
-export function scadenzaLega(l, now = Date.now()){
-  const s = scadenza(l, now);
+/** Fino a quando conta una lega: «fino a ven 18 dic», «ultimo giorno», «fino alle 23:30». null se è finita. fuso:
+ *  l'ora di chi guarda (le pagine delle leghe passano fusoLocale() di formati.js). */
+export function scadenzaLega(l, now = Date.now(), fuso = FUSO){
+  const s = scadenza(l, now, fuso);
+  return s ? { ico: 'calendario', valore: s.breve, voce: s.voce } : null;
+}
+/** Quando comincia una lega a date che non è ancora cominciata: «inizia oggi, 21:15», «inizia sab 12 dic, 21:15».
+ *  null se è già cominciata. */
+export function inizioLegaDato(l, now = Date.now(), fuso = FUSO){
+  const s = inizioLega(l, now, fuso);
   return s ? { ico: 'calendario', valore: s.breve, voce: s.voce } : null;
 }
 /** Quando è successo: «oggi, 21:30» (voce «oggi alle 21:30»). Senza icona: l'orologio vuol dire durata. */
@@ -145,6 +152,8 @@ export const STATI = Object.freeze({
   'non-conta': { testo: 'Non conta', tono: 'spento' },
   annullata: { testo: 'Annullata', ico: 'chiudi', tono: 'spento' },
   'in-arrivo': { testo: 'In arrivo', ico: 'clessidra', tono: 'spento' },
+  'da-giocare': { testo: 'Da giocare', ico: 'clessidra', tono: 'attenzione' },
+  pari: { testo: 'Pari', tono: 'spento' },
   attesa: { testo: 'In attesa', ico: 'clessidra', tono: 'attenzione' },
   pieno: { testo: 'Pieno', tono: 'attenzione' },
   pronti: { testo: 'Pronti', ico: 'spunta', tono: 'ok' },
@@ -168,7 +177,7 @@ export const CATEGORIE_EVENTO = Object.freeze({
 });
 /** Le voci dello storico della lega (packages/leghe/src/privata.js, nota()) nelle tre categorie. */
 export const CATEGORIA_STORICO_LEGA = Object.freeze({
-  crea: 'lega', apri: 'lega', chiudi: 'lega', riparte: 'lega',
+  crea: 'lega', apri: 'lega', chiudi: 'lega', riparte: 'lega', prepara: 'lega',
   entra: 'persone', rientra: 'persone', esce: 'persone', togli: 'persone', riammetti: 'persone', passa: 'persone', nome: 'persone',
   annulla: 'partite', ripristina: 'partite', interrompe: 'partite',
 });

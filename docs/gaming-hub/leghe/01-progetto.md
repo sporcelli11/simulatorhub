@@ -1,9 +1,14 @@
-# Leghe: progetto e stato (05/12/2026)
+# Leghe: progetto e stato (05/12/2026, aggiornato il 06/12/2026)
 
 La ricerca con le fonti è in [00-ricerca.md](00-ricerca.md): 16 casi studiati (Duolingo, Chess.com, Lichess, Board
 Game Arena, Hearthstone, League of Legends, Clash Royale, Splatoon, Pokémon GO, Strava, Nike Run Club e Peloton,
 Fantacalcio e FPL, Wordle, Game Center e Play Games, app italiane di carte, sistemi di rating), i rischi e la proposta.
 Qui ci sono le regole scelte, che cosa è costruito, che cosa manca e le decisioni che spettano all'utente.
+
+**06/12/2026, scelte dell'utente** (`docs/DECISIONI.md` G13, risposte alla pagina «Leghe: quattro scelte»): leghe tra
+amici **senza account** (con un interruttore spento per il futuro, §4.3); divisioni con i **metalli** (§5); **formati in
+più** (§4.5); la **durata come in un calendario**, con giorno e ora di inizio e di fine (§4.1). Cosa è cambiato è
+descritto nelle sezioni, con il riepilogo in §10.
 
 ## 1. In breve
 
@@ -56,12 +61,37 @@ Formati di punteggio:
 
 ### 4.1 Regole (`packages/leghe/src/privata.js`)
 
-- **Creare**: nome della lega, il proprio nome, durata, giochi, punteggio. Chi crea organizza.
+- **Creare**: nome della lega, il proprio nome, quando si gioca (giorno e ora di inizio e di fine), giochi, formato
+  (§4.5) e, nella classifica a punti, il punteggio. Chi crea organizza.
 - **Codice**: 6 caratteri senza O, I, 0 e 1 (`ABCDEFGHJKLMNPQRSTUVWXYZ23456789`), più link e QR.
-- **Durata**: una serata (24 ore dalla creazione); una, due o quattro settimane (finiscono a mezzanotte di Roma);
-  sempre aperta (una classifica al mese, che si chiude a fine mese e va nell'albo d'oro).
+- **Quando si gioca** (dal 06/12/2026, G13: «fai impostare direttamente una durata con data e ora tipo un calendario,
+  non a parole»): il modulo ha due righe, **Inizio** e **Fine**, ognuna con il campo giorno (`type="date"`) e il campo
+  ora (`type="time"`) del browser, con il nome per il lettore di schermo («Giorno di inizio», «Ora di fine»): si usano
+  con il dito, la tastiera e il telecomando. Sotto, la riga «Dura 3 ore.» (in parole, mai «h») o che cosa non va.
+  - **Proposta**: inizio al quarto d'ora in corso (alle 21:07 propone 21:00, così le partite contano da subito) e fine
+    3 ore dopo: una serata di carte. Si cambia toccando giorno e ora.
+  - **Server** (Durable Object «Lega»): conserva inizio e fine come **istanti** (millisecondi, nessun fuso) e li
+    controlla (`controllaDate`, limiti `CALENDARIO`): fine dopo l'inizio; almeno 30 minuti; **al massimo 92 giorni**
+    (tre mesi, quanto una stagione: una lega più lunga è meglio «Sempre aperta»); inizio passato al più da un'ora (chi
+    compila con calma alle 21:10 la serata delle 21) e al più fra 92 giorni; la fine non già passata.
+  - **Che cosa conta**: solo le partite finite tra inizio e fine. Prima la lega dice «inizia oggi, 21:15» e al tavolo
+    la partita non conta (perché: «la lega non è ancora cominciata»); dalla fine la lega è «Finita».
+  - **Ora di chi guarda**: il modulo legge giorno e ora nel fuso del telefono (`istanteDa` di `formati.js`, anche nei
+    giorni del cambio dell'ora); pagine, elenco e salotto mostrano gli istanti nel fuso di chi guarda (`fusoLocale`).
+    Una fine alle 00:00 si scrive «fino alle 23:59» del giorno prima (mai «mezzanotte»).
+  - **Sempre aperta** resta una scelta a parte («Sempre aperta, senza fine»): nessuna fine, una classifica al mese che
+    va nell'albo d'oro; ora può cominciare da un giorno e un'ora scelti.
+  - **Leghe già create**: le durate di prima («Una serata» 24 ore, una, due o quattro settimane, «Sempre aperta») restano
+    in `DURATE` con `vecchia: true` e continuano a funzionare com'erano (prova in `test/leghe/calendario.test.mjs`); il
+    modulo nuovo non le offre più. Nessuna migrazione dei dati: le leghe vecchie non hanno `formula` e valgono come
+    classifica a punti.
+  - **Nuova edizione** di una lega a date: chi organizza sceglie giorno e ora nuovi (proposta: da adesso, lunga come la
+    prima), con gli stessi controlli.
 - **Giochi**: i classici (Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40, Burraco). I giochi di Natale
-  (Tombola, Sette e mezzo, Cucù, Mercante in fiera) solo in una lega di una serata (ricerca §3.8, §4.6 punto 4).
+  (Tombola, Sette e mezzo, Cucù, Mercante in fiera) solo in una lega di una serata (ricerca §3.8, §4.6 punto 4: sono
+  giochi dove domina il caso, e non devono accumulare punti da una serata all'altra). Con le date la serata diventa una
+  regola sulla durata: **al massimo 12 ore** (`CALENDARIO.serataMax`), così una lega non contiene due serate. Le leghe di
+  prima con «Una serata» restano valide.
 - **Che partita conta**: il tavolo gioca per la lega (lo sceglie il capotavola che ne fa parte), il gioco è della lega,
   e al tavolo ci sono almeno due persone della lega su lati diversi. Il computer e chi non è nella lega si siedono e
   prendono il loro posto in classifica di partita, ma non prendono punti.
@@ -94,9 +124,14 @@ Formati di punteggio:
   chiude l'edizione e cancella i dati scaduti. Binding `LEGHE`, migrazione `v3` in `wrangler.jsonc`.
 - `services/lega/src/lega.js`: la logica HTTP, la stessa nel server di sviluppo.
 - Percorsi (Worker, solo POST e solo dalle pagine del sito, corpo al massimo 4 KB):
-  - `POST /api/leghe` crea (6 tentativi se il codice è occupato);
-  - `POST /api/leghe/<CODICE>` con `azione`: vedi, entra, esci, togli, riammetti, passa, iscrizioni, annulla, riparti,
-    elimina.
+  - `POST /api/leghe` crea (6 tentativi se il codice è occupato), con `durata: 'calendario'`, `inizio`, `fine` (istanti)
+    oppure `durata: 'sempre'` e `inizio`, e `formula`;
+  - `POST /api/leghe/<CODICE>` con `azione`: vedi, entra, esci, togli, riammetti, passa, iscrizioni, annulla, prepara
+    (calendario o tabellone), riparti (con `inizio` e `fine` facoltativi), elimina.
+- **Account**: oggi si crea una lega senza account (G13: «ad oggi non serve l'account per creare la lega ma in futuro
+  sì»). L'interruttore per il futuro è `CREA_SOLO_CON_ACCOUNT` in `services/lega/src/lega.js`, **spento**: acceso,
+  `crea()` vuole un account (che passerà il Worker quando la piattaforma sarà unita); entrare con il codice resta per
+  tutti.
   - `info` e `risultato` li chiede solo il Durable Object del tavolo: il Worker non li inoltra mai.
 - Tavolo (`services/table/src/table.js`): messaggio `lega { code }` del capotavola (che deve essere nella lega); a fine
   partita il rapporto (posti con le impronte, risultato) va in `table.uscita`; chi ospita lo consegna con
@@ -117,6 +152,24 @@ Formati di punteggio:
   «Lega» per scegliere per quale lega si gioca; a fine partita, su telefono e TV, i punti di lega di ognuno e (sul
   telefono) «Classifica».
 
+### 4.5 Formati della gara (`packages/leghe/src/formule.js`)
+
+Scelta dell'utente del 06/12/2026 (G13, «aggiungi formati»). Si sceglie alla creazione; le leghe di prima sono a punti.
+
+| Formato | Come funziona | Punti e spareggi | Da dove viene |
+|---|---|---|---|
+| Classifica a punti | come prima: ogni partita tra persone della lega dà punti (Vittorie o Posizione) | §4.1 | — |
+| Scontri diretti | chi organizza tocca «Prepara il calendario» (da 2 a 12 persone, poi le iscrizioni si chiudono); calendario all'italiana col metodo del cerchio: ognuno contro ognuno una volta, una partita a giornata, chi è dispari riposa una volta. Conta solo la partita a due del calendario, in qualsiasi giornata | 3 a chi vince, 1 a testa se pari, 0 a chi perde; a pari punti la classifica avulsa (punti negli incontri tra chi è pari), poi più vittorie, poi il nome | head-to-head della FPL, calendario del Fantacalcio (ricerca §2.12) |
+| Eliminazione | «Prepara il tabellone» (da 2 a 32 persone): sorteggio con `crypto`, posti vuoti sparsi nel primo turno (chi li incontra passa senza giocare); conta solo la partita a due del tabellone; pari: si rigioca; chi esce dalla lega o viene tolto lascia passare l'avversario. La finale chiude la lega e chi la vince va nell'albo d'oro; a tempo scaduto senza finale non vince nessuno | niente punti: si dice chi passa il turno | tabellone del Fantacalcio (§2.12) |
+| Arena a tempo | ogni partita tra persone della lega conta; la pagina mostra le prossime sfide tra vicini in classifica, non con chi si è appena incontrato. Dura al massimo 12 ore, come un appuntamento | 2 a chi vince, 1 a testa se pari, 0 a chi perde; niente punti doppi e niente «berserk» (sconsigliati in §2.3) | arene di Lichess (§2.3) |
+
+Negli scontri e nell'eliminazione l'incontro è tra le due persone della lega: se al tavolo c'è anche il computer o un
+ospite, vince chi delle due arriva più su (in Scala 40 in tre, secondo contro terzo). Scontri, eliminazione e arena vogliono una fine (non «Sempre aperta»). Annullare una partita (chi organizza) la toglie
+anche dal calendario o dal tabellone; nel tabellone solo se il vincitore non ha già giocato la partita dopo. A fine
+partita, nel tabellone, telefono e TV dicono «passa il turno», «esce dal tabellone», «pari: si rigioca», «vince il
+tabellone». Nel salotto, negli scontri e nell'eliminazione, la riga «Conta» dice «solo la partita del calendario» o
+«del tabellone».
+
 ## 5. Lega Tavolata (pubblica)
 
 Regole costruite in `packages/leghe/src/pubblica.js` e `rating.js`, provate in `test/leghe/pubblica.test.mjs`:
@@ -125,7 +178,9 @@ Regole costruite in `packages/leghe/src/pubblica.js` e `rating.js`, provate in `
   53 settimane); a fine stagione si riparte due divisioni più in basso, mai sotto la prima.
 - **Gironi** di 20 persone della stessa divisione e di livello simile; si entra alla prima partita di lega della
   settimana.
-- **Sette divisioni** (nomi da scegliere, D3): Cortile, Piazza, Osteria, Circolo, Accademia, Palazzo, Maestri.
+- **Sette divisioni** con i metalli (scelta dell'utente del 06/12/2026, G13: «I nomi vanno bene, Diamante, come in molte
+  app»), dalla più bassa: Legno, Ferro, Bronzo, Argento, Oro, Platino, **Diamante** in cima (`DIVISIONI` in
+  `packages/leghe/src/pubblica.js`). Le pagine della Lega Tavolata non esistono ancora: non ci sono icone da cambiare.
   Salgono 8, 8, 6, 5, 4, 3, 0; scendono 0, 0, 0, 3, 3, 3, 3. Per salire servono 5 partite; chi è appena salito non
   scende; si scende di una divisione; nei gironi piccoli si scende in proporzione.
 - **Punti**: contano le 10 partite migliori della settimana (al massimo 30 punti); con gli stessi avversari contano al
@@ -166,7 +221,13 @@ limite di frequenza di Cloudflare: da fare con la piattaforma).
 - L1: `tools/e2e/hub-leghe.mjs` (`npm run e2e:leghe`), due telefoni simulati a 412 e 360 px: crea, entra con il codice,
   «Gioca per la lega», briscola intera, punti a fine partita, classifica; controlla che nessuna pagina esca di lato e che
   non ci siano errori nella pagina.
-- L2 (telefoni e TV dell'utente), L4 iPhone: **non verificato**. DA VERIFICARE SU IPHONE.
+- Dal 06/12/2026 (G13): `test/leghe/calendario.test.mjs` (date, fusi, limiti, finestra delle partite, leghe salvate
+  prima, interruttore dell'account) e `formule.test.mjs` (calendario, tabellone, arena, metalli); `hub-leghe.mjs` crea
+  con le date a 412 e 360 px, controlla «inizia …» a Roma e a New York, e gioca una lega per ogni formato nuovo fino a
+  classifica, calendario, tabellone o sfide (una briscola vera al tavolo, le altre partite consegnate alla lega dal
+  server come fa il tavolo).
+- L2 (telefoni e TV dell'utente), L4 iPhone: **non verificato**. DA VERIFICARE SU IPHONE (in particolare i campi data e
+  ora di Safari e dei browser delle TV col telecomando).
 - Online (Cloudflare): il Durable Object «Lega» non è ancora stato pubblicato; la migrazione `v3` parte con il primo push
   sul ramo pubblicato.
 
@@ -187,5 +248,21 @@ Proposte: D1 senza account, D2 sì alla piattaforma prima in prova, D3 i luoghi,
   l'account; senza la piattaforma non si potrebbe usare nulla. Alternativa: creare solo con l'account, entrare da ospiti.
 - **D2** Lega Tavolata: dare il via alla piattaforma (`infra/fondamenta`) e all'abbinamento automatico.
 - **D3** Nomi delle sette divisioni (proposta: Cortile, Piazza, Osteria, Circolo, Accademia, Palazzo, Maestri).
+  **Scelto (06/12): metalli**, §5.
 - **D4** Formati in più per le leghe tra amici (scontri diretti, eliminazione, arena a tempo): oggi solo classifica a
-  punti, con i formati Vittorie e Posizione.
+  punti, con i formati Vittorie e Posizione. **Scelto (06/12): aggiungi formati**, §4.5.
+- **D1 scelto (06/12): senza account**, con l'interruttore spento per il futuro (§4.3). **D2 scelto: via alla
+  piattaforma**, prima in prova (ramo `ci/piattaforma`).
+
+## 10. Che cosa è cambiato il 06/12/2026 (ramo `ci/leghe2`)
+
+- Durata come in un calendario (§4.1): campi giorno e ora, istanti nel server, ora di chi guarda nelle pagine, massimo
+  92 giorni, «Sempre aperta» a parte, leghe vecchie com'erano.
+- Giochi di Natale: la «serata» diventa «al massimo 12 ore».
+- Formati: scontri diretti, eliminazione, arena a tempo (§4.5).
+- Divisioni: i metalli (§5).
+- Account: si crea ancora senza; interruttore `CREA_SOLO_CON_ACCOUNT` spento.
+- Una lega che comincia fra molti giorni non si cancella prima di cominciare (`scadenzaDati`).
+- Non verificato: telefoni veri, TV col telecomando, iPhone (DA VERIFICARE SU IPHONE). I nomi dei metalli non sono stati
+  confrontati di nuovo con la pagina privata (non leggibile da questa sessione): vanno confermati dall'utente, in
+  particolare «Legno» in fondo, che non è un metallo.
