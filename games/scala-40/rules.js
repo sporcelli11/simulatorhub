@@ -49,7 +49,10 @@
 // who have reached or passed the target are reset equal to the highest score of any player who is below the
 // target.»; FISCA art. 8 e Wikipedia: chi arriva al limite esce, ed è il predefinito). Con il rientro: se dopo la mano
 // restano almeno due giocatori sotto il limite, chi lo ha raggiunto resta in gioco con i punti del più alto tra chi è
-// sotto; se ne resta uno solo (o nessuno), si esce come sempre e la partita finisce. FINISCE SEMPRE: in ogni mano
+// sotto; se ne resta uno solo (o nessuno), si esce come sempre e la partita finisce. SCELTA NOSTRA: pagat dice «more
+// than one player still in the game» e non spiega chi conta come «ancora in gioco»; qui lo leggiamo come «almeno due
+// giocatori sotto il limite dopo la mano», perché chi ha appena raggiunto il limite è proprio chi sta per uscire, e
+// con uno solo sotto il limite il rientro non lascerebbe mai finire la partita. FINISCE SEMPRE: in ogni mano
 // tutti tranne chi chiude prendono almeno 2 punti (ognuno ha almeno una carta, e la carta più bassa vale 2); chi
 // rientra prende un punteggio non più basso di chi resta sotto. Così la somma dei due punteggi più bassi cresce di
 // almeno 2 a ogni mano, e resta sotto il doppio del limite finché la partita continua: al massimo un limite di mani.
@@ -490,8 +493,8 @@ export default {
       label: 'Chiusura in mano anche sotto i 40?', names: { false: 'No', true: 'Sì' },
       help: 'Sì: se non hai ancora aperto e cali tutte le carte in un turno, scartando l’ultima, chiudi anche con meno di 40 punti.' },
     rientro: { default: false, values: [false, true], advanced: true,
-      label: 'Chi arriva al limite', names: { false: 'Esce', true: 'Rientra con i punti del più alto tra chi è sotto il limite' },
-      help: 'Rientra: finché restano almeno 2 giocatori sotto il limite, chi lo raggiunge resta in gioco con i punti del più alto di loro.' },
+      label: 'Chi arriva al limite?', names: { false: 'Esce', true: 'Rientra' },
+      help: 'Rientra: se dopo la mano restano almeno 2 giocatori sotto il limite, chi lo ha raggiunto resta in gioco con i punti del più alto di loro.' },
     nonApertoCento: { default: false, values: [false, true], advanced: true,
       label: 'Chi non ha aperto conta 100?', names: { false: 'No', true: 'Sì' },
       help: 'Sì: a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.' },
