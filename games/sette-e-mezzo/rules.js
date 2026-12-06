@@ -26,11 +26,21 @@
 //   batte sempre il 7 e mezzo con più carte).
 // - Rimescolata: pagat mescola e taglia a ogni mano; Wikipedia non lo dice (cita solo il banco che passa «a mazzo
 //   esaurito» quando il reale non è pagato doppio). Qui: mazzo intero rimescolato a ogni mano.
-// - Cambiare la prima carta (3 o 4), variante `cambio`. Wikipedia: «se si riceve come prima carta un 4, si può
-//   scegliere se cambiare carta o tenere il 4» e «In alcune varianti di gioco se uno o più giocatori possiedono come
-//   prima carta ... un 3 o un 4 hanno la possibilità di "bruciare" la loro carta all'inizio del gioco, ossia mostrarla
-//   al banco che dovrà prenderla e annullarla cedendo ai giocatori un'altra carta.» pagat: «Some allow a player whose
-//   initial face down card is a 4 to exchange it, receiving a new card from the dealer when his turn comes.»
+// - Cambiare la prima carta (3 o 4), variante `cambio`. Wikipedia (riletta il 06/12/2026, copia della pagina del
+//   08/04/2025), in tre punti diversi: «Se la prima carta distribuita dal mazziere è un 4, se ne può chiedere la
+//   sostituzione;», tra le regole opzionali «se si riceve come prima carta un 4, si può scegliere se cambiare carta o
+//   tenere il 4, a proprio piacimento.» e «In alcune
+//   varianti di gioco se uno o più giocatori possiedono come prima carta o ricevono da una chiamata un 3 o un 4 hanno la possibilità di "bruciare" la
+//   loro carta all'inizio del gioco, ossia mostrarla al banco che dovrà prenderla e annullarla cedendo ai giocatori
+//   un'altra carta. Il giocatore non è obbligato a bruciare sempre i 3 o i 4, ma nel caso in cui lo volesse fare può
+//   autonomamente agire in tale maniera poiché ha la libertà di bruciare tali carte ogni volta che vuole.» pagat:
+//   «Some allow a player whose initial face down card is a 4 to exchange it, receiving a new card from the dealer
+//   when his turn comes.»
+//   SCELTA NOSTRA: si cambia solo la prima carta (quella coperta), anche con «Il 3 e il 4». Il 3 o il 4 «ricevuto da
+//   una chiamata» (la carta scoperta chiesta al banco) non si cambia, perché la fonte non dice quando: la stessa frase
+//   dice «all'inizio del gioco», la frase dopo «ogni volta che vuole». E non dice che cosa succede se quel 3 o 4 fa
+//   sballare: qui chi sballa scopre subito le carte e il banco ritira subito il gettone, quindi servirebbe una regola
+//   che la fonte non dà. pagat e le prime due frasi di Wikipedia parlano solo della prima carta.
 //   Valori: «no» (predefinito: per tutte e due le fonti è una variante), «solo il 4», «il 3 e il 4». Mossa `cambia`:
 //   al proprio turno, prima di chiedere carta, solo per i giocatori (le fonti parlano di giocatori che ricevono la
 //   carta dal banco: il banco non cambia), solo con il 3 o il 4 come carta coperta e con il mazzo non finito. La carta

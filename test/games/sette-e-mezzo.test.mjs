@@ -598,6 +598,12 @@ test('sette e mezzo cambio: di base no; «Solo il 4», «Il 3 e il 4»; solo al 
   // dopo aver chiesto carta non si cambia più
   const u = game.apply(fx('il 3 e il 4', ['B5', 'C4', 'S3']), 1, { type: 'carta' });
   assert.ok(!game.legal(u, 1).some((a) => a.type === 'cambia'));
+  // un 3 o un 4 ricevuto chiedendo carta non si cambia (SCELTA NOSTRA, in testa a rules.js)
+  const r = game.apply(fx('il 3 e il 4', ['B5', 'C1', 'S3'], ['C3', 'S4', 'B2']), 1, { type: 'carta' });
+  assert.deepEqual(r.hands[1].cards, ['C1', 'C3']);
+  assert.equal(r.turn, 1, 'può ancora chiedere carta');
+  assert.ok(!game.legal(r, 1).some((a) => a.type === 'cambia'), 'il 3 chiesto non si cambia');
+  assert.throws(() => game.apply(r, 1, { type: 'cambia' }), RuleError);
   // mazzo finito: niente cambio
   assert.ok(!game.legal(fx('solo il 4', ['B5', 'C4', 'S3'], []), 1).some((a) => a.type === 'cambia'));
 });
