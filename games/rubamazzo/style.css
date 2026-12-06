@@ -60,7 +60,7 @@
 .tel-tavolo .rm { --rm-cima: max(56px, min(11vw, 6.4vh)); }
 .tel-tavolo .rm-dorsi { min-height: 24px; }
 /* telefono: i posti ai lati mettono la pedina sopra il nome, che va a capo invece di tagliarsi */
-.tel-tavolo .rm-posto.p-sinistra .chi, .tel-tavolo .rm-posto.p-destra .chi { flex-direction: column; gap: 4px; }
+.tel-tavolo .rm-posto.p-sinistra .chi, .tel-tavolo .rm-posto.p-destra .chi { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
 .tel-tavolo .rm-posto.p-sinistra .rm-nome, .tel-tavolo .rm-posto.p-destra .rm-nome { white-space: normal; text-align: center; line-height: 1.1; }
 .tv-tavolo .rm { --rm-cima: 11vh; }
 /* TV: i posti in alto e in basso stanno su una riga (pedina e nome, mazzetto, dorsi), così la tavola ha la sua fila e

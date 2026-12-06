@@ -9,7 +9,7 @@
 // Gesti (10 §4): «Carta» non è un pulsante. Nel tuo turno accanto alle tue carte c'è il mazzo: lo si trascina sulle
 // carte (punto d'arrivo «mano») o lo si tocca. Restano pulsanti le scelte che non sono una carta: gettoni, «Sto», «Chiudi».
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, aNome, evento, rigaFine, conta, pedina, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, azioni, aNome, evento, rigaFine, conta, pedina, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -46,7 +46,7 @@ const riga = (...parti) => parti.filter(Boolean).join(' ');
 /** I gettoni di un posto: pillola con l'icona e il numero; il testo intero per chi legge con la voce. */
 const gettoni = (v, seat, opts = {}) => conta('gettone', v.chips[seat], chipsText(v.chips[seat]), opts);
 /** Pedina e nome di un posto. */
-const chi = (st, seat) => `<span class="sm-chi chi">${pedina(st, seat)}<span class="sm-nome chi-nome">${esc(nameOf(st, seat))}</span></span>`;
+const chi = (st, seat) => `<span class="sm-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="sm-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>`;
 // colonne della griglia dei posti sulla TV: fino a 6 in una fila sola; da 7 a 11 due file (.sm-molti, più compatte)
 const colsFor = (n) => (n <= 6 ? Math.max(n, 1) : n <= 8 ? 4 : n <= 10 ? 5 : 6);
 /** Le carte di un posto, con la classe del loro numero (sm-k1…sm-k8): sulla TV si sovrappongono di più quando sono tante. */
@@ -236,6 +236,6 @@ export default {
     const title = r.draw ? `Pari in testa: ${names(st, r.winners)}` : (me == null ? `Vince ${esc(nameOf(st, r.winners[0]))}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`));
     // i gettoni con l'icona e la parola (09 §2.3, 14 §1); per chi legge con la voce, la riga dice «Anna: 12 gettoni»
     return `<h2 class="fine-titolo">${title}</h2><p class="sm-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { parola: r.hands === 1 ? 'mano' : 'mani', piccola: true })}</p>
-      <ol class="fine-punti">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${esc(nameOf(st, s))}: ${chipsText(r.chips[s])}"><span class="fine-chi">${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>`;
+      <ol class="fine-punti">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${voceChi(st, [s])}: ${chipsText(r.chips[s])}"><span class="fine-chi">${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>`;
   },
 };

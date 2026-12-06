@@ -8,7 +8,7 @@
 // mazziere trascina il mazzo sulla sua carta (punto d'arrivo «mia»), o la carta sul mazzo, o tocca il mazzo.
 // Valori di data-act: mazzo (il mazzo), avanti; tengo e scambio restano per la tastiera e le prove. Scelta: la tua carta.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
@@ -136,7 +136,7 @@ export default {
       return `<div class="${cls}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''}>
         <div class="cu-carta">${card}</div>
         <div class="cu-dati">
-          <span class="cu-chi chi">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span></span>
+          <span class="cu-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione' }) : ''}
           ${vite(p.lives, v.maxLives, { piccola: true })}
           <span class="cu-stato">${badge(st, seat)}</span>
@@ -235,6 +235,6 @@ export default {
     const fine = (p) => (r.lives[p] > 0 ? livesText(r.lives[p]) : r.winners.includes(p) ? 'ultima vita' : 'fuori');
     const valore = (p) => (r.lives[p] > 0 ? valoreFine(r.lives[p], { ico: 'vita' }) : r.winners.includes(p) ? `<b class="fine-valore">${icona('vita')}<span class="fine-parola">ultima vita</span></b>` : targhetta('Fuori'));
     return `<h2 class="fine-titolo">${title}</h2><p class="cu-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`)}</p>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${esc(nameOf(st, p))}: ${fine(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valore(p)}</li>`).join('')}</ol>${last}`;
+      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${fine(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valore(p)}</li>`).join('')}</ol>${last}`;
   },
 };

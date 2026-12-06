@@ -129,7 +129,7 @@ function semeFisso(hex){
   return () => { delete c.getRandomValues; };
 }
 
-async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = null } = {}){
+async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = null, computer = 0 } = {}){
   const r = await fetch(`${srv.url}/api/tavoli`, { method: 'POST' });
   const { code } = await r.json();
   const gs = [];
@@ -138,6 +138,8 @@ async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = nul
   const all = async (f, ms = 5000) => { const t0 = Date.now(); while (!gs.every((g) => g.st && f(g.st))){ if (Date.now() - t0 > ms) throw new Error(`${game}: il tavolo non risponde`); await sleep(10); } };
   gs[0].send({ t: 'gioco', game, options });
   await all((s) => s.table.game === game);
+  // computer: quanti computer si siedono (li muove il tavolo), dopo le persone
+  for (let k = 1; k <= computer; k++){ gs[0].send({ t: 'bot', level: 'normale' }); await all((s) => s.table.members.filter((m) => m.bot).length === k); }
   const disarma = seme ? semeFisso(seme) : () => {};
   try {
     gs[0].send({ t: 'via' });
@@ -842,7 +844,8 @@ async function provaRisultato(){
 // ---------- P (09 §2.5): parole visibili sul telefono, in partita ≤ 12 e alla fine ≤ 20, senza i nomi ----------
 // Si contano le parole (con almeno una lettera) dei testi che si vedono nella pagina del telefono senza aprire fogli:
 // anche quelli da scorrere, non quelli nascosti (display, visibility, opacity 0, dettagli chiusi: si conta il solo titolo).
-// Non contano i nomi dei giocatori e le loro iniziali sulle pedine, il codice del tavolo, i numeri (hanno la loro icona)
+// Non contano i nomi dei giocatori e le loro iniziali sulle pedine, i segni accanto al nome («Computer», «Scollegato»:
+// dicono chi siede, come il nome, 09 §2.5), il codice del tavolo, i numeri (hanno la loro icona)
 // con la loro parola («12 carte», «mano 3», «21 di 40 punti»: la parola del numero è parte del dato, 14 §1), il testo per il lettore di
 // schermo (.solo-voce) e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
 const TETTO = { partita: 12, fine: 20 };
@@ -854,14 +857,14 @@ function testiVisibili(){
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     const el = n.parentElement;
-    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola') || !vis(el)) continue;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .persona-segno, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola') || !vis(el)) continue;
     out.push(t);
   }
   return out.join(' ');
 }
 function parole(testo, T){
   let t = ` ${testo} `;
-  for (const nome of [...NAMES, T.code]) t = t.replace(new RegExp(`(^|[^\\p{L}])${nome}(?=[^\\p{L}]|$)`, 'gu'), '$1 ');
+  for (const nome of [...NAMES, ...(T.st?.table.members || []).map((m) => m.name), T.code]) t = t.replace(new RegExp(`(^|[^\\p{L}])${nome}(?=[^\\p{L}]|$)`, 'gu'), '$1 ');
   return t.match(/\p{L}[\p{L}'’]*/gu) || [];
 }
 const paroleMisurate = [];
@@ -871,28 +874,40 @@ async function contaParole(p, T, game, schermo){
   const tetto = schermo.startsWith('fine') ? TETTO.fine : TETTO.partita;
   check('P', `${game} ${schermo}: ${w.length} parole (tetto ${tetto})`, w.length <= tetto, w.join(' '));
 }
-async function provaParole(game){
+/** Con i computer al tavolo: «Computer» si vede accanto ai loro nomi (backlog #13) ed è fuori dal conto (09 §2.5). */
+const segniComputer = (p) => p.$$eval('.persona-segno.segno-bot', (els) => els.filter((e) => e.getClientRects().length).length);
+async function provaParole(game, { n = GIOCHI[game].n, computer = 0, mosse = 14 } = {}){
   const cfg = GIOCHI[game];
-  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 });
+  const nome = computer ? `${game} con ${computer} computer` : game;
+  // il conto «in partita» si fa a partita in corso: se finisce prima (nel Sette e mezzo i gettoni possono finire presto)
+  // si prova con un altro tavolo, al massimo tre volte
+  let T;
+  for (let prova = 1; ; prova++){
+    T = await tavolo(game, { n, options: cfg.options, seed: 5, computer });
+    await T.avanza((t) => t.mosse >= mosse && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    if (T.st.table.phase === 'partita' || prova === 3) break;
+    T.chiudi();
+  }
   try {
-    await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    if (T.st.table.phase !== 'partita') return check('P', `${nome}: la partita è ancora in corso`, false, T.st.table.phase);
     const vp = { width: 390, height: 844 };
     let p = await apri(T, { viewport: vp });
-    await contaParole(p, T, game, 'partita, tocca a te');
+    await contaParole(p, T, nome, 'partita, tocca a te');
+    if (computer) check('P', `${nome}: «Computer» accanto ai computer`, await segniComputer(p) === computer, String(await segniComputer(p)));
     await p.ctx.close();
     await T.avanza(() => false, { ms: 240000 });
-    if (T.st.table.phase !== 'fine') return check('P', `${game}: la partita finisce`, false, T.st.table.phase);
-    for (const i of [0, 1]){
+    if (T.st.table.phase !== 'fine') return check('P', `${nome}: la partita finisce`, false, T.st.table.phase);
+    for (const i of n > 1 ? [0, 1] : [0]){
       p = await apri(T, { i, viewport: vp });
       await p.waitForSelector('.tel-fine');
-      await contaParole(p, T, game, `fine ${i ? 'ospite' : 'capotavola'}`);
+      await contaParole(p, T, nome, `fine ${i ? 'ospite' : 'capotavola'}`);
       await p.ctx.close();
     }
     // in modo TV, con la TV accesa, il telefono ha la riga del risultato (S28)
     const tv = await apri(T, { tv: true });
     p = await apri(T, { viewport: vp, modo: 'tv' });
     await p.waitForSelector('.tel-fine.corta', { timeout: 5000 }).catch(() => {});
-    await contaParole(p, T, game, 'fine con la TV');
+    await contaParole(p, T, nome, 'fine con la TV');
     await p.ctx.close(); await tv.ctx.close();
   } finally { T.chiudi(); }
 }
@@ -978,6 +993,10 @@ async function provaMolti(){
 
 try {
   if (want('P')) for (const g of giochi) await provaParole(g);
+  // da soli contro due computer (backlog #13): «Computer» accanto a ognuno, fuori dal conto come i nomi (09 §2.5). Tre
+  // posti come il conto senza computer: in quattro il Sette e mezzo passa le 12 parole anche senza computer (13 il
+  // 06/12/2026: uno stato per posto, «Sta», «Sballato»), e non è il segno della persona a farlo
+  if (want('P') && giochi.includes('sette-e-mezzo')) await provaParole('sette-e-mezzo', { n: 1, computer: 2, mosse: 3 });
   if (only.includes('V')){   // solo a richiesta: 20 schermate per gioco
     for (const g of giochi) await provaVista(g);
     for (const [k, c] of Object.entries(VISTE_IN_PIU)) if (!onlyGames || onlyGames.includes(k)) await provaVista(k, c, c.gioco);

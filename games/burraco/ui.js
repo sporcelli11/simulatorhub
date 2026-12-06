@@ -17,7 +17,7 @@
 //   data-act="pesca" | "raccogli" | "avanti"
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, scena, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA, unAttimo, GUARDI, targhetta, valoreFine, tonoDi, chiFa, chi as chiDi, chiRiga, vinceChi, manoN, siVinceA, squadra, contaParola } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, scena, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA, unAttimo, GUARDI, targhetta, valoreFine, tonoDi, chiFa, chi as chiDi, chiRiga, vinceChi, manoN, siVinceA, squadra, contaParola, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
@@ -168,7 +168,7 @@ function summaryHTML(st, { title = true } = {}){
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita (fase 'over') c'è già il
   // pannello della fine (livello 4): nessuna scena sopra
   const chiude = title && v.phase !== 'over' && s.reason === 'chiusura' && s.closer != null ? scena({ livello: 3, titolo: 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `bu-${s.deal}-chiusura` }) : '';
-  const chi = title ? `${chiude}<ul class="bu-smazzata">${cols.map((t) => `<li aria-label="${esc(teamName(st, t))}: ${signed(s.teams[t].total)} punti nella mano"><span class="fine-chi" aria-hidden="true">${v.seats === 4 ? squadra(t) : ''}${chiRiga(st, seatsOf(v, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`, { nascosta: true, tono: tonoDi(s.teams[t].total) })}</li>`).join('')}</ul>` : '';
+  const chi = title ? `${chiude}<ul class="bu-smazzata">${cols.map((t) => `<li aria-label="${voceChi(st, seatsOf(v, t))}: ${signed(s.teams[t].total)} punti nella mano"><span class="fine-chi" aria-hidden="true">${v.seats === 4 ? squadra(t) : ''}${chiRiga(st, seatsOf(v, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`, { nascosta: true, tono: tonoDi(s.teams[t].total) })}</li>`).join('')}</ul>` : '';
   // la mano è un contatore (14 §2), come nella barra: il giro e «mano 3»
   return `<div class="bu-riepilogo">${title ? `<h3 class="bu-titolo">${conta('giro', s.deal, `Fine della mano ${s.deal}`, { parola: 'mano', prima: true })}</h3>` : ''}${chi}
     ${dettagli(title ? 'Punti' : 'Ultima mano', `<p class="bu-nota">${why}</p><table class="bu-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${pari}`)}</div>`;
@@ -183,7 +183,7 @@ function sideHTML(st, team, { where, drops = false }){
   const people = seatsOf(v, team).filter((seat) => seat !== me).map((seat) => {
     const turn = v.phase === 'play' && v.turn === seat;
     const covered = v.covered[seat] ? ', pozzetto coperto' : '';
-    return `<span class="bu-chi chi${turn ? ' turno' : ''}">${pedina(st, seat)}<span class="bu-nome chi-nome">${esc(nameOf(st, seat))}</span>${conta('carte', v.handCounts[seat], `${count(v.handCounts[seat], 'carta', 'carte')}${covered}`, { piccola: true })}</span>`;
+    return `<span class="bu-chi chi${turn ? ' turno' : ''}${conSegno(st, seat)}">${pedina(st, seat)}<span class="bu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}${conta('carte', v.handCounts[seat], `${count(v.handCounts[seat], 'carta', 'carte')}${covered}`, { piccola: true })}</span>`;
   }).join('');
   const pz = v.pozzetto[team];
   const fatto = melds.some((m) => m.burraco);
@@ -388,7 +388,7 @@ export default {
     const title = r.draw ? 'Pari' : mine == null ? vinceChi(seatsOf(v, groups[0].team).map((i) => nameOf(st, i))) : r.winners.includes(mine) ? (plural ? 'Avete vinto' : 'Hai vinto') : (plural ? 'Avete perso' : 'Hai perso');
     // i punti con la stella e la parola (14 §1); chi è una forma sola (valutazione 4): in coppia il segno, le due pedine
     // sovrapposte e «Anna e Carla» su una riga; l'ultima mano voce per voce nei dettagli
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${plural ? squadra(g.team) : ''}${chiRiga(st, seatsOf(v, g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, seatsOf(v, g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${plural ? squadra(g.team) : ''}${chiRiga(st, seatsOf(v, g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${summaryHTML(st, { title: false })}`;
   },
 };

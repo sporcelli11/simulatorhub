@@ -77,7 +77,7 @@
 .tel-tavolo .sn-dorsi { min-height: 26px; }
 .tel-tavolo .sn-posto.p-alto { grid-column: 1 / -1; flex-direction: row; flex-wrap: nowrap; gap: 4px var(--spazio-2); padding: 0 0 4px; }
 .tel-tavolo .sn-posto.p-sinistra, .tel-tavolo .sn-posto.p-destra { padding: 0; }
-.tel-tavolo .sn-posto.p-sinistra .chi, .tel-tavolo .sn-posto.p-destra .chi { position: relative; flex-direction: column; gap: 4px; }
+.tel-tavolo .sn-posto.p-sinistra .chi, .tel-tavolo .sn-posto.p-destra .chi { position: relative; flex-direction: column; flex-wrap: nowrap; gap: 4px; }
 .tel-tavolo .sn-posto.p-sinistra .sn-nome, .tel-tavolo .sn-posto.p-destra .sn-nome { white-space: normal; text-align: center; line-height: 1.1; overflow-wrap: break-word; }
 /* ai lati il segno della coppia sta sull'angolo della pedina: accanto al nome lo spezzava a metà */
 .tel-tavolo .sn-posto.p-sinistra .squadra, .tel-tavolo .sn-posto.p-destra .squadra { position: absolute; top: 0; left: 0; }

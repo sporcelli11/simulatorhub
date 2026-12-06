@@ -3,7 +3,7 @@
 import { esc } from './cards.js';
 import { icona } from './icone-partita.js';
 import { scena } from './scena.js';
-import { pedinaHTML, soloVoce } from './dati.js';
+import { pedinaHTML, segnoPersona, soloVoce } from './dati.js';
 
 export { scena };
 
@@ -67,8 +67,29 @@ export const aNome = (nome) => (/^[aeiouàèéìòóù]/i.test(nome) ? 'ad ' : '
 
 /** Il colore della pedina di un posto: l'ordine di arrivo al tavolo (1-8), come nel salotto. */
 export const coloreDi = (st, seat) => Math.max(0, (st?.table?.members || []).findIndex((m) => m.seat === seat)) + 1;
-/** Chi siede in un posto, per le scene e le righe dei conti: { nome, colore } (testo semplice). */
-export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st, seat) });
+/** Chi siede in un posto (il membro del tavolo), oppure undefined. */
+const membroDi = (st, seat) => st?.table?.members?.find((m) => m.seat === seat);
+/** Il posto è del computer (backlog #13: il computer si riconosce sempre). */
+export const computerDi = (st, seat) => !!membroDi(st, seat)?.bot;
+/** Chi siede nel posto è scollegato (backlog #6, passo 1): il tavolo lo dice con on (stateFor di table.js). Il computer
+ *  è sempre collegato; senza on (prove, viste vecchie) vale collegato. */
+export const scollegatoDi = (st, seat) => { const m = membroDi(st, seat); return !!m && !m.bot && m.on === false; };
+/** Chi siede in un posto, per le scene e le righe dei conti: { nome, colore, bot, assente } (testo semplice). */
+export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st, seat), bot: computerDi(st, seat), assente: scollegatoDi(st, seat) });
+/** I segni di chi siede in un posto, accanto al nome (sul telefono e sulla TV): «Computer» per il computer (il robot
+ *  è già nella pedina), «Scollegato» per chi ha perso il collegamento (la pedina è spenta). È il segno della persona di
+ *  segnoPersona() (dati.js, 14 §2): la stessa forma e lo stesso colore della TV in attesa e dell'ovale; il lettore di
+ *  schermo lo legge dopo il nome. HTML sicuro, '' se non c'è niente. */
+export function segniPosto(st, seat){
+  if (computerDi(st, seat)) return segnoPersona('bot', 'computer', { classe: 'segno-posto' });
+  if (scollegatoDi(st, seat)) return segnoPersona('assente', 'scollegato', { classe: 'segno-posto' });
+  return '';
+}
+/** La classe del contenitore .chi quando il posto ha un segno (segniPosto): il nome resta intero e il segno, se accanto
+ *  non c'è posto, va sotto il nome (partita.css). ' con-segno' o ''. */
+export const conSegno = (st, seat) => (computerDi(st, seat) || scollegatoDi(st, seat) ? ' con-segno' : '');
+/** Il nome per il lettore di schermo nelle righe dei risultati: «Anna e Nonna Ada (computer)». Testo già sicuro. */
+export const voceChi = (st, seats) => seats.map((s) => `${esc(nomeDi(st, s))}${computerDi(st, s) ? ' (computer)' : ''}`).join(' e ');
 
 // Informazioni come entità (14-informazioni-come-entita.md): nel momento una persona ha la sua pedina (lo stesso
 // colore del suo posto al tavolo) davanti alla frase. La frase resta scritta: le parole già imparate restano accanto
@@ -80,17 +101,20 @@ export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st,
  * ('turno', 'prende'). → HTML
  */
 export function chiFa(p, { testo, ico = '', anello = '' } = {}){
-  return `<span class="chi-fa">${ico ? icona(ico) : ''}${pedinaHTML({ nome: p.nome, colore: p.colore, classe: anello })}<span class="chi-fa-testo">${testo ?? esc(p.nome)}</span></span>`;
+  return `<span class="chi-fa">${ico ? icona(ico) : ''}${pedinaHTML({ nome: p.nome, colore: p.colore, bot: !!p.bot, assente: !!p.assente, classe: anello })}<span class="chi-fa-testo">${testo ?? esc(p.nome)}</span></span>`;
 }
 /** Il testo visibile di un pezzo di HTML (per le prove e per le etichette): senza tag, senza il testo solo per la voce. */
 export const testoVisibile = (html) => String(html).replace(/<span class="solo-voce">[\s\S]*?<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** «Tocca a te» (il nastro); per gli altri la pedina con l'anello del turno e «Tocca ad Anna». HTML sicuro. */
+/** «Tocca a te» (il nastro); per gli altri la pedina con l'anello del turno e «Tocca ad Anna». Se tocca a chi è
+ *  scollegato, accanto l'etichetta «Scollegato» (backlog #6: si capisce perché il tavolo aspetta, anche dalla TV); se
+ *  tocca al computer, il robot nella pedina e «computer» per il lettore di schermo (#13). HTML sicuro. */
 export function tocca(st, seat){
   if (seat == null) return '';
   if (st?.me?.seat != null && st.me.seat === seat) return 'Tocca a te';
   const p = chi(st, seat);
-  return chiFa(p, { testo: `Tocca ${esc(aNome(p.nome))}`, anello: 'turno' });
+  const frase = chiFa(p, { testo: `Tocca ${esc(aNome(p.nome))}${p.bot ? soloVoce(', computer') : ''}`, anello: 'turno' });
+  return p.assente ? `${frase}${segniPosto(st, seat)}` : frase;
 }
 
 /** «Prende Bruno»: la pedina con l'anello di chi prende e la frase. HTML sicuro. */
@@ -249,21 +273,24 @@ export const squadra = (team) => `<span class="squadra${team ? ' b' : ''}" role=
 /**
  * Chi è in una riga della fine (una sola forma in tutti i giochi, 14 §2): una persona è la sua pedina e il nome; una
  * coppia sono le due pedine sovrapposte e «Anna e Carla» su una riga (prima Burraco metteva due persone una sotto
- * l'altra e lo Scopone solo il segno della coppia). seats: i posti. HTML sicuro.
+ * l'altra e lo Scopone solo il segno della coppia). Il computer ha il robot nella pedina e «Computer» dopo il nome
+ * (backlog #13); il nome della riga per il lettore di schermo è voceChi(). seats: i posti. HTML sicuro.
  */
-export const chiRiga = (st, seats) => `<span class="chi-riga${seats.length > 1 ? ' chi-insieme' : ''}"><span class="chi-pedine">${seats.map((s) => pedina(st, s)).join('')}</span><span class="chi-riga-nomi">${seats.map((s) => esc(nomeDi(st, s))).join(' e ')}</span></span>`;
+export const chiRiga = (st, seats) => `<span class="chi-riga${seats.length > 1 ? ' chi-insieme' : ''}"><span class="chi-pedine">${seats.map((s) => pedina(st, s)).join('')}</span><span class="chi-riga-nomi">${seats.map((s) => `${esc(nomeDi(st, s))}${computerDi(st, s) ? segniPosto(st, s) : ''}`).join(' e ')}</span></span>`;
 
-/** Le persone di una riga (fine, riepiloghi): pedina e nome di ognuno, in fila. seats: i posti; HTML sicuro. */
-export const persone = (st, seats) => seats.map((s) => `<span class="chi-riga">${pedina(st, s)}<span>${esc(nomeDi(st, s))}</span></span>`).join('');
+/** Le persone di una riga (fine, riepiloghi): pedina e nome di ognuno, in fila; il computer con «Computer» dopo il
+ *  nome, come in chiRiga (backlog #13: anche il lettore di schermo lo sente). seats: i posti; HTML sicuro. */
+export const persone = (st, seats) => seats.map((s) => `<span class="chi-riga">${pedina(st, s)}<span>${esc(nomeDi(st, s))}${computerDi(st, s) ? segniPosto(st, s) : ''}</span></span>`).join('');
 
 /**
  * La pedina di un giocatore (09 §4): un tondo con l'iniziale, nel colore che ha nel salotto (l'ordine di arrivo al
- * tavolo, come memberList di salotto.js). Il nome si scrive accanto: la pedina è solo per l'occhio (aria-hidden).
+ * tavolo, come le pedine dell'ovale di salotto.js); il robot per il computer (#13), spenta per chi è scollegato (#6).
+ * Il nome si scrive accanto: la pedina è solo per l'occhio (aria-hidden).
  */
 export function pedina(st, seat, { classe = '' } = {}){
   const ms = st?.table?.members || [];
   const i = Math.max(0, ms.findIndex((m) => m.seat === seat));
-  return pedinaHTML({ nome: ms[i]?.name || '?', colore: i + 1, classe });
+  return pedinaHTML({ nome: ms[i]?.name || '?', colore: i + 1, bot: computerDi(st, seat), assente: scollegatoDi(st, seat), classe });
 }
 
 /**

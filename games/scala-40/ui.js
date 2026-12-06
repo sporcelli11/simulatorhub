@@ -23,7 +23,7 @@
 // data-act: tallone · pozzo · apri · avanti · togli|<i>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, siVinceA } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, siVinceA, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO, NUOVO, suGioco, sulJolly, variante, leggiChiave, inScelta, facceGruppo } from '../../apps/hub/src/arrivi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
@@ -169,7 +169,7 @@ function players(st){
     const status = out ? targhetta('Fuori') : v.opened[p] ? targhetta('Aperto', { ico: 'spunta', tono: 'ok' }) : '';
     const score = v.limit === UNA_MANO || !v.scores[p] ? '' : conta('punti', v.scores[p], points(v.scores[p]), { piccola: true, classe: 's4-punti' });   // R12: solo se più di 0
     return `<div class="s4-posto${v.turn === p ? ' turno' : ''}${out ? ' s4-fuori' : ''}">
-      <span class="s4-chi chi">${pedina(st, p)}<span class="s4-nome chi-nome">${esc(nameOf(st, p))}</span></span>
+      <span class="s4-chi chi${conSegno(st, p)}">${pedina(st, p)}<span class="s4-nome chi-nome">${esc(nameOf(st, p))}</span>${segniPosto(st, p)}</span>
       ${p === v.dealer && !out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 's4-ruolo' }) : ''}
       <span class="conti-riga">${out ? '' : conta('carte', v.handCounts[p], `${cardsText(v.handCounts[p])} in mano`, { piccola: true, classe: 's4-carte' })}${score}</span>
       ${status}
@@ -403,6 +403,6 @@ export default {
     // giocate a pillola, la regola che conta in parole
     const nota = r.single ? 'Vince chi chiude' : `${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { piccola: true })} <span>Meno punti è meglio</span>`;
     return `<h2 class="fine-titolo">${title}</h2><p class="s4-fine-nota">${nota}</p>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${esc(nameOf(st, p))}: ${val(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(n(p))}</li>`).join('')}</ol>`;
+      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${val(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(n(p))}</li>`).join('')}</ol>`;
   },
 };

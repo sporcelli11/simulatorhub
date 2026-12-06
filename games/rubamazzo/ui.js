@@ -8,7 +8,7 @@
 // tavolo; anche il lancio verso l'alto). Con la carta alzata gli stessi punti d'arrivo accesi si toccano.
 // sel: la carta scelta sul telefono (stringa, es. 'C7') oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina, scena, prende, unAttimo, targhetta, valoreFine, chiFa, chi as chiDi, parolaPrese, chiRiga, vinceChi } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina, scena, prende, unAttimo, targhetta, valoreFine, chiFa, chi as chiDi, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, inTavola } from '../../apps/hub/src/arrivi.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
@@ -78,7 +78,7 @@ export default {
       const top = pile.top ? cardHTML(pile.top, { extra: `rm-cima ${mark}` }) : '<span class="rm-vuoto" aria-hidden="true"></span>';
       const backs = mine ? '' : `<span class="rm-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="rm-posto p-${placeOf(seat, viewer, n)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}${robbed ? ' derubato' : ''}${mine ? ' mio' : ''}" data-k="rm-posto-${seat}">
-        ${mine ? '' : `<span class="rm-chi chi">${pedina(st, seat)}<span class="rm-nome chi-nome">${esc(nameOf(st, seat))}</span></span>`}
+        ${mine ? '' : `<span class="rm-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="rm-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>`}
         <div class="rm-mazzetto"${mine ? '' : ` data-drop="${suMazzetto(seat)}"`} role="group" aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta presa', 'carte prese')}">${top}${!mine ? mazzetto(pile.count, '', { piccola: true, classe: 'rm-conta', nascosta: true }) : ''}</div>
         ${backs}</div>`;
     }).join('');
@@ -150,6 +150,6 @@ export default {
     else title = 'Hai perso';
     // chi (pedina e nome) e il numero con l'icona delle prese e «carte prese» (09 §2.3, 14 §1); per chi legge con la
     // voce, la riga dice «Anna: 22 carte prese»
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })} aria-label="${esc(x.name)}: ${count(x.c, 'carta presa', 'carte prese')}"><span class="fine-chi">${chiRiga(st, [x.seat])}</span>${valoreFine(x.c, { ico: 'prese', parola: parolaPrese(x.c) })}</li>`).join('')}</ol>`;
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })} aria-label="${voceChi(st, [x.seat])}: ${count(x.c, 'carta presa', 'carte prese')}"><span class="fine-chi">${chiRiga(st, [x.seat])}</span>${valoreFine(x.c, { ico: 'prese', parola: parolaPrese(x.c) })}</li>`).join('')}</ol>`;
   },
 };

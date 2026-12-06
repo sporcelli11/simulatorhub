@@ -9,7 +9,7 @@
 // prende niente sul tavolo (data-drop="tavolo", anche il lancio verso l'alto). Con la carta alzata gli stessi punti
 // d'arrivo accesi si toccano. sel: la carta alzata (es. 'D7'), { carta, su } mentre si sceglie il gruppo, oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti, prende, unAttimo, valoreFine, squadra, chiFa, chi as chiDi, chiRiga, vinceChi, smazzataN, siVinceA } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti, prende, unAttimo, valoreFine, squadra, chiFa, chi as chiDi, chiRiga, vinceChi, smazzataN, siVinceA, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { scenePresa } from '../scopa/ui.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa } from '../../apps/hub/src/arrivi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
@@ -107,7 +107,7 @@ export default {
       const turn = v.turn === seat, takes = mv?.seat === seat;
       const backs = `<span class="sn-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="sn-posto p-${placeOf(seat, viewer)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}" data-k="sn-posto-${seat}">
-        <span class="sn-chi chi">${pedina(st, seat)}<span class="sn-nome chi-nome">${squadra(team)}${esc(nameOf(st, seat))}</span></span>${backs}</div>`;
+        <span class="sn-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="sn-nome chi-nome">${squadra(team)}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>${backs}</div>`;
     }).join('');
     // le due coppie negli angoli, sempre, con scope e punti anche a 0 (46)
     const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
@@ -198,7 +198,7 @@ export default {
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = mine == null ? vinceChi([groups[0].team, groups[0].team + 2].map((s) => nameOf(st, s))) : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
     return `<h2 class="fine-titolo">${title}</h2>${r.napoleone ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
-      <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${squadra(g.team)}${chiRiga(st, [g.team, g.team + 2])}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
+      <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, [g.team, g.team + 2])}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${squadra(g.team)}${chiRiga(st, [g.team, g.team + 2])}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${summaryHTML(st, { title: false })}`;
   },
 };

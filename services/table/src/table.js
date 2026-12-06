@@ -59,6 +59,20 @@ export function createTable(code, now = Date.now()){
 }
 
 const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, TABLE_LIMITS.nameMax);
+/**
+ * Il nome come lo vede il tavolo: se un altro al tavolo (persona o computer) ha già lo stesso nome, senza badare alle
+ * maiuscole («nonna» e «Nonna» sono lo stesso nome), il nuovo prende un numero, «Nonna 2», «Nonna 3», sempre nei
+ * TABLE_LIMITS.nameMax caratteri (i nomi dei chip del telefono, «Nonna», «Zio», «Ospite», si scelgono in tanti).
+ * me: chi cambia il proprio nome (non conta contro sé stesso).
+ */
+export function nomeLibero(table, name, me = null){
+  const presi = new Set(table.members.filter((m) => m !== me).map((m) => m.name.toLowerCase()));
+  if (!presi.has(name.toLowerCase())) return name;
+  for (let n = 2; ; n++){
+    const prova = `${name.slice(0, TABLE_LIMITS.nameMax - String(n).length - 1).trimEnd()} ${n}`;
+    if (!presi.has(prova.toLowerCase())) return prova;
+  }
+}
 const fail = (error, msg) => ({ ok: false, error, msg, changed: false });
 const done = () => ({ ok: true, changed: true });
 const humans = (t) => t.members.filter((m) => !m.bot);
@@ -192,9 +206,9 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.phase === 'partita') return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
-      me = { id: `g${table.nextId++}`, keyHash, name, bot: null };
+      me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null };
       table.members.push(me);
-    } else if (name) me.name = name;
+    } else if (name) me.name = nomeLibero(table, name, me);
     att.id = me.id;
     return done();
   }
@@ -219,8 +233,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (!table.game || !games[table.game].bot) return fail('bot', 'In questo gioco non c’è il computer.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', 'Il tavolo è pieno.');
       const level = ['facile', 'normale', 'bravo'].includes(msg.level) ? msg.level : 'normale';
-      const used = new Set(table.members.map((m) => m.name));
-      const name = BOT_NAMES.find((n) => !used.has(n)) || `Computer ${table.nextId}`;
+      const name = BOT_NAMES.find((n) => nomeLibero(table, n) === n) || nomeLibero(table, 'Computer');
       table.members.push({ id: `c${table.nextId++}`, keyHash: null, name, bot: level });
       return done();
     }

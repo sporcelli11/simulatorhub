@@ -264,13 +264,18 @@ dialog.dialogo .barra-scelte form { display: contents; }
 .persona.grande .pedina-tondo { width: var(--pedina); height: var(--pedina); flex: none; }
 .persona-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .persona-tu { color: var(--testo-2); font-size: var(--fs-2); }
+/* i segni di una persona (segnoPersona di dati.js): la stessa forma e lo stesso colore sulla TV in attesa, nei posti
+   della partita, nella riga del turno, nelle righe della fine e sul bordo delle pedine dell'ovale; non si toccano */
 .persona-segno { display: inline-flex; align-items: center; gap: .25em; padding: .1em .5em; border-radius: var(--r-1); background: rgba(0, 0, 0, .25);
-  color: var(--testo-2); font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); white-space: nowrap; }
+  color: var(--testo-2); font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); white-space: nowrap; cursor: default; vertical-align: middle; }
 .persona-segno .ico { width: 1.1em; height: 1.1em; flex: none; }
 .persona-segno.segno-capo { color: var(--attenzione-testo); }
 .persona-segno.segno-capo .ico { color: var(--oro-400); }
 .persona-segno.segno-turno { background: var(--attenzione); color: var(--su-attenzione); }
-.persona.assente .pedina, .persona.assente .pedina-tondo { opacity: .55; }
+/* «Scollegato»: il tono errore dello stato (STATI.scollegato), lo stesso colore dappertutto (14 §1, regola 3) */
+.persona-segno.segno-assente { color: var(--errore); }
+/* chi è scollegato: la pedina spenta (pedinaHTML di dati.js), la parola «Scollegato» accanto resta piena */
+.pedina.assente, .pedina-tondo.assente { opacity: .55; }
 /* (d) una riga dello storico: resta una frase; l'icona della categoria davanti, l'ora piccola */
 .storia { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .5rem; margin: 0; color: var(--testo); font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); }
 .storia-cat { display: inline-flex; align-self: center; color: var(--oro-400); }

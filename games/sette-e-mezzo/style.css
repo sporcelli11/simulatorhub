@@ -105,6 +105,7 @@
 /* telefono: pedina e nome su una riga (il posto si abbassa di una pedina). Sugli schermi bassi (360×640), a fine mano,
    il posto dice esito, gettoni e punti e lascia le carte alla TV e alla tua mano: con le carte usciva dal tavolo */
 .tel-tavolo .sm-posto .sm-chi { flex-direction: row; gap: 6px; }
+.tel-tavolo .sm-posto .sm-chi.con-segno { flex-wrap: wrap; }
 .tel-tavolo .sm-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
 @media (max-height: 700px) {
   .tel-tavolo .sm-posto[class*="sm-es-"] .sm-carte { display: none; }
@@ -113,7 +114,7 @@
 .tel-tavolo .sm-giocatori { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); grid-auto-rows: auto; gap: 6px; }
 .tel-tavolo .sm-carte { padding-left: calc(var(--cw) * .7); }
 .tel-tavolo .sm-carte .carta { margin-left: calc(var(--cw) * -.7); }
-.tel-tavolo .sm-chi { flex-direction: column; gap: 4px; }
+.tel-tavolo .sm-chi { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
 .tel-tavolo .sm-nome { white-space: normal; text-align: center; line-height: 1.1; }
 
 /* ---- telefono: la propria mano ----

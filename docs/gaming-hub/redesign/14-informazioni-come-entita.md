@@ -58,11 +58,23 @@ attributo ha **una** forma visiva, la stessa in tutto il prodotto, disegnata da 
 | Lega, a fine partita | punti di lega | persona + stella + «+3 punti di lega», uguale su TV e telefono; lo «0» oltre il limite dice perché | «Anna +3 punti di lega» | `righeEsitoLega(st, e)` |
 | Partita | conta per la lega | etichetta di stato | «Conta» · «Non conta» · «Annullata» | `stato('conta')` |
 | Persona | chi è | pedina con l'iniziale + nome scritto + segni con la parola | «Anna tu · Capotavola» | `persona(p)` |
-| Persona | segni | parola con la maiuscola (è un'etichetta), con l'icona solo dove ne ha una; «tu» resta minuscolo e non va mai sulla TV | Capotavola, Organizza, Ospite, Computer bravo, Non collegato, Di turno | `persona(p)` |
+| Persona | segni | parola con la maiuscola (è un'etichetta), con l'icona solo dove la pedina non la mostra già (il robot è nella pedina del computer: accanto la parola sola); «Scollegato» nel tono errore; «tu» resta minuscolo e non va mai sulla TV | Capotavola, Organizza, Ospite, Computer bravo, Scollegato, Di turno | `segnoPersona(k, parola)`, dentro `persona(p)` e negli altri posti qui sotto |
 | Evento | una cosa successa | frase + icona della categoria + ora | «oggi, 20:15 Bruno entra nella lega» | `eventoHTML(e)` |
 | Albo d'oro | mese | mese e anno | «dicembre 2026» | `meseLungo(x)` |
 
 Le categorie dello storico sono tre (persone, partite, lega), con le icone persone, carte, coppa.
+
+I segni di una persona si disegnano solo con `segnoPersona()` di `dati.js`, anche dove la persona intera non ci sta:
+
+| Dove | Chi lo mette | Perché non `persona(p)` |
+|---|---|---|
+| TV in attesa, leghe, «Al tavolo di» | `persona(p)` | — |
+| posti della partita (telefono e TV), riga del turno («Tocca a Zia Scollegato»), righe della fine e riepiloghi | `segniPosto(st, seat)` di `frasi.js`, anche dentro `chiRiga()` e `persone()` | pedina e nome li disegna il gioco, ognuno al suo posto |
+| ovale del salotto | `pedineHTML()` di `salotto.js`, sul bordo in basso della pedina (`.pedina-segno`) | sotto la pedina c'è il nome e accanto non c'è posto; il nome della pedina dice già il segno al lettore di schermo |
+
+Forma e colore vengono da una regola sola, `.persona-segno.segno-<k>` di `componenti.css`; il posto aggiunge solo misura
+e posizione (`.segno-posto`, `.pedina-segno`). `test/hub/tv.test.mjs` controlla che «Scollegato» abbia un colore solo.
+«Cambia» sul bordo della propria pedina non è un segno: è un'azione (pillola con il filo d'oro).
 
 ## 3. Forme e misure
 
@@ -81,7 +93,7 @@ I toni dello stato (colori fissi, ≥ 4,5:1 sul panno e sull'incasso):
 | ok | `--ok` (salvia) | In corso, Iscrizioni aperte, Conta, Pronti (la TV in attesa) |
 | attenzione | `--attenzione-testo` (oro chiaro) | Iscrizioni chiuse, In attesa, Pieno |
 | spento | `--testo-2` | Finita, Non conta, Annullata, In arrivo |
-| errore | `--errore` | Non collegato |
+| errore | `--errore` | Scollegato (anche il segno della persona) |
 
 La scheda del catalogo (`.gioco-dati`) è la stessa fila di dati con le misure della scheda (14 px) ed è nascosta al
 lettore di schermo, perché la frase intera sta nel nome del collegamento.
@@ -138,7 +150,7 @@ separatori). Due forme per ogni dato: breve sullo schermo, per esteso per il let
 | Pagina del gioco | il lettore di schermo leggeva «2-4» | «2, 3 o 4 giocatori», «circa 10 minuti», «Mazzo napoletano», ognuno con la sua icona |
 | Chip del modo | «Telefoni» letto «Ognuno dal suo telefono: cambia modo» | «Telefoni: cambia modo» |
 | Codice della lega e della TV | `<p aria-label="Codice …">` | il codice `aria-hidden` e il testo nascosto «Codice della lega: R F R S C A» |
-| TV in attesa: chi è seduto | «Anna · capotavola», «computer · bravo» in sigle piccole (26 px) | `persona()`: la pedina nel colore d'arrivo, il nome e i segni con la parola (capotavola, computer bravo, non collegato) |
+| TV in attesa: chi è seduto | «Anna · capotavola», «computer · bravo» in sigle piccole (26 px) | `persona()`: la pedina nel colore d'arrivo, il nome e i segni con la parola (capotavola, computer bravo, scollegato) |
 | TV in attesa: come sta il tavolo | «Al tavolo (2)», «2 di 4», «Si può cominciare: il capotavola dà il via dal telefono» | l'etichetta «Pronti»; se mancano persone «Mancano 3 giocatori» (le parole del telefono) con un posto tratteggiato per ognuno e «o il computer»; «2-4» solo nella fascia del gioco |
 | TV in attesa: i tre passi e la striscia del computer | frasi lunghe accanto al numero del passo | la freccia di «entra», un posto vuoto tratteggiato con la matita («Scrivi il tuo nome»), la pedina di chi dà il via; «Le carte restano sui telefoni» con le carte; la frase intera al lettore di schermo |
 | Barra della TV in partita | «Tavolo ABCDE» (27 px) | il codice come dato, letto lettera per lettera |
