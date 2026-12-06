@@ -8,7 +8,7 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 **Per ripartire: `docs/RIPARTENZA_AGENTI.md`** (lavori in corso, rami salvati nel pacchetto `docs/handoff/rami-locali/ondate-06-12.bundle`, istruzioni degli agenti in `docs/handoff/flussi/`, Registro da aggiornare a ogni passo).
 
-Ultimo aggiornamento: **06/12/2026, passo 19: terza ondata pubblicata** (coppie, «Riprendi il tuo posto», conto delle prese, ritmo; diario passo 19). Prima: **06/12/2026 sera**, **scelte dell'utente registrate** (`docs/DECISIONI.md` G13, diario passo 18 ter): mazzo sigillato A con il mazzo mescolato insieme, Briscola in 3 e Rubamazzo come opzioni (predefinita la regola con le fonti più sicure), varianti regionali con le fonti, Cucù «Si girano da sole» o «Ognuno gira la sua», computer al posto di chi manca da oltre 60 s come opzione del tavolo, leghe con data e ora di inizio e fine, divisioni coi metalli e formati in più, **piattaforma da unire prima in prova**, tavolo leggibile (un solo tavolo comune, posti in fila in alto, i miei conti sul mio posto: sblocca `tavolo.js` e T0-T9), rete con le lezioni di Super Shot, nessun controllo settimanale delle recensioni. In corso: terza ondata (`ci/posti`, `ci/conto`, `ci/ritmo`) e quarta ondata (`ci/rete2`, `ci/cucu-giro`, `ci/varianti`). Prima, lo stesso giorno: **seconda ondata dal confronto pubblicata** (diario passo 18): «Usa questo
+Ultimo aggiornamento: **06/12/2026, passo 20: quarta ondata pubblicata** (telefono sempre collegato, Cucù «Le carte a fine mano», computer al posto di chi manca; diario passo 20). Prima: **06/12/2026, passo 19: terza ondata pubblicata** (coppie, «Riprendi il tuo posto», conto delle prese, ritmo; diario passo 19). Prima: **06/12/2026 sera**, **scelte dell'utente registrate** (`docs/DECISIONI.md` G13, diario passo 18 ter): mazzo sigillato A con il mazzo mescolato insieme, Briscola in 3 e Rubamazzo come opzioni (predefinita la regola con le fonti più sicure), varianti regionali con le fonti, Cucù «Si girano da sole» o «Ognuno gira la sua», computer al posto di chi manca da oltre 60 s come opzione del tavolo, leghe con data e ora di inizio e fine, divisioni coi metalli e formati in più, **piattaforma da unire prima in prova**, tavolo leggibile (un solo tavolo comune, posti in fila in alto, i miei conti sul mio posto: sblocca `tavolo.js` e T0-T9), rete con le lezioni di Super Shot, nessun controllo settimanale delle recensioni. In corso: terza ondata (`ci/posti`, `ci/conto`, `ci/ritmo`) e quarta ondata (`ci/rete2`, `ci/cucu-giro`, `ci/varianti`). Prima, lo stesso giorno: **seconda ondata dal confronto pubblicata** (diario passo 18): «Usa questo
 schermo come tavolo» dall'Inizio, le righe che dicono ciò che è già vero, chi manca si vede («Scollegato»), il computer
 si riconosce sempre, nomi con un tocco, giochi adatti a chi c'è, avviso quando tocca a te («Silenzioso»), «Interrompi»
 che lascia traccia nella lega. Prima, lo stesso giorno: **informazioni come entità pubblicate** (diario passo 17): date, numeri e stati
@@ -145,7 +145,7 @@ git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infr
   `GET /api/tavoli/CODICE` sono provati sul server di sviluppo e con un Durable Object finto, non su Cloudflare. «Il
   tavolo non risponde» e «Il tavolo è pieno» solo con prove automatiche. Una mossa toccata senza rete non parte e non
   resta in coda (scelta da fare: rimandarla dopo può giocare una mossa vecchia). Un collegamento fermo senza eventi è
-  provato solo nelle prove automatiche (battito ogni 20 s, risposta entro 6 s).
+  provato solo nelle prove automatiche (battito ogni 5 s, risposta entro 5 s).
 - **Mazzo sigillato** (voce #2 del confronto): decisione dell'utente nella pagina privata «Mazzo sigillato: una
   scelta». A e B cambiano la regola «le informazioni private non lasciano il tavolo» dopo la fine della partita
   (`match.js:105`): non si fa niente prima della risposta.
@@ -633,3 +633,14 @@ fuori dal repository (il repository è pubblico).
   `hub-partita` intero 1395 verdi e 1 rosso intermittente nuovo, «B-11 tressette in 2 TV: il riepilogo nasconde 54
   px», 2 giri su 2 verdi dopo (da sistemare: dipende dalla partita). Non verificato: telefoni e TV veri, DA VERIFICARE
   SU IPHONE.
+- Passo 20 (06/12/2026): **quarta ondata pubblicata** (`unione/ondata4`: `ci/rete2` telefono sempre collegato con le
+  lezioni di Super Shot, battito ogni 5 s e risposta entro 5 s, un solo tentativo al ritorno dalla cache, blocco dello
+  schermo a `pointerup`/`click`; `ci/cucu-giro` opzione «Le carte a fine mano: Si girano da sole / Ognuno gira la
+  sua»; `ci/sostituto` opzione del tavolo «Se qualcuno si scollega: Aspettiamo / Gioca il computer dopo 1 minuto»).
+  Correzioni durante la batteria: la prova `hub-trasmissione` tratteneva il secondo «esci» sul collegamento vecchio,
+  che con `rete2` si rifà se il tavolo non risponde entro 4 s (ora aspetta il collegamento nuovo); Mercante in 8 sulla
+  TV con 10 vendite e nomi lunghi di nuovo sotto i posti (B-7): da 10 vendite ognuna sta su una riga, da 13 senza il
+  nome della carta, testo sempre di 28 px; misurato fino a 18 vendite. Prove: `npm test` 933 verdi; batteria intera:
+  tutte verdi tranne `hub-trasmissione` e `hub-partita` B-7, corretti e rifatti (trasmissione verde, B-7 3 su 3,
+  `hub-partita` intero 1414 verdi e 0 rossi). Non verificato: telefoni e TV veri, reti vere, Durable Object vero per
+  il computer al posto di chi manca, DA VERIFICARE SU IPHONE.
