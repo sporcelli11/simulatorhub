@@ -6,7 +6,9 @@
 // (navigator.presentation.receiver) non mostra i comandi di duplicazione; «Usa questo schermo come tavolo» con due
 // telefoni: chi lo usa lascia il posto, l'altro diventa subito capotavola e la partita parte senza fantasma (#4); il
 // telefono passa alla TV solo quando il tavolo conferma l'uscita: se l'«esci» non arriva, o arriva dopo il via, resta
-// al suo posto (lo dice, oppure il foglio dice «Prima finisci la partita»).
+// al suo posto (lo dice, oppure il foglio dice «Prima finisci la partita»); dalla pagina d'inizio «Usa questo schermo
+// come tavolo», raggiunto con le frecce del telecomando, apre un tavolo come TV con il QR subito, senza nome, e il primo
+// telefono che entra è il capotavola (#5).
 // Non prova un Chromecast vero: quello resta DA VERIFICARE con un dispositivo.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -213,6 +215,48 @@ try {
   const stD = await dario.evaluate(() => window.__stato);
   assert.deepEqual(stD.table.members.map((m) => m.name).sort(), ['Dario', 'Elena']);
   assert.ok(stD.table.members.every((m) => m.seat != null && m.on), 'Elena è seduta e collegata: nessun fantasma');
+
+  console.log('· dalla pagina d\'inizio: «Usa questo schermo come tavolo» apre un tavolo come TV, con il QR; il primo telefono che entra è il capotavola (#5)');
+  // il browser di una TV senza Chromecast (o un computer, un tablet): niente trasmissione, si va con le frecce del telecomando
+  const schermo = await page({ viewport: { width: 1920, height: 1080 } }, 'Schermo', [SENZA_TRASMISSIONE]);
+  await schermo.goto(srv.url);
+  await schermo.waitForSelector('.inizio [data-act="schermo-tavolo"]');
+  assert.match(await schermo.textContent('.inizio .inizio-promessa'), /^Gratis, senza pubblicità, senza account$/);
+  await schermo.focus('.inizio .gioca-modo');
+  for (let i = 0; i < 4 && !await schermo.evaluate(() => document.activeElement?.dataset.act === 'schermo-tavolo'); i++) await schermo.keyboard.press('ArrowDown');
+  assert.equal(await schermo.evaluate(() => document.activeElement?.dataset.act), 'schermo-tavolo', 'con le frecce del telecomando si arriva al pulsante, anche passando dal codice');
+  await schermo.screenshot({ path: `${OUT}tx-05-inizio-schermo.png` });
+  await schermo.keyboard.press('Enter');
+  await schermo.waitForSelector('.tv-salotto .tv-qr svg');
+  const codeS = new URL(schermo.url()).hash.match(/^#\/tv\/([A-Z]{5})$/)?.[1];
+  assert.ok(codeS, `dritto alla pagina della TV: ${schermo.url()}`);
+  assert.equal((await schermo.textContent('.tv-codice')).trim(), codeS);
+  const qr = await schermo.locator('.tv-qr').boundingBox();
+  assert.ok(qr && qr.width > 150 && qr.y >= 0 && qr.y + qr.height <= 1080, `il QR si vede subito, intero: ${JSON.stringify(qr)}`);
+  assert.equal(await schermo.locator('.tv-seduti .membri li').count(), 0, 'lo schermo non si siede: nessun nome, nessun posto');
+  assert.equal(await schermo.locator('.tv-mie').count(), 0);
+  assert.match(await schermo.textContent('.tv-gioco'), /Il primo che entra è il capotavola e sceglie il gioco/);
+  assert.deepEqual(await ricordi(schermo, codeS), { seduto: null, tavoli: [] }, 'il tavolo non si ricorda come un posto di questo schermo');
+  await schermo.screenshot({ path: `${OUT}tx-06-schermo-tavolo.png` });
+  // un telefono inquadra il QR (l'indirizzo del QR è joinUrl: #/t/CODICE), scrive il nome ed è il capotavola
+  const fede = await page({ ...devices['Pixel 7'] }, 'Fede', [SENZA_TRASMISSIONE, SPIA_STATO]);
+  await fede.goto(`${srv.url}/#/t/${codeS}`);
+  await fede.fill('input[name="name"]', 'Fede');
+  await fede.click('[data-form="nome"] button[type="submit"]');
+  await fede.waitForSelector('.salotto [data-act="cambia-gioco"]');
+  const stF = await fede.evaluate(() => window.__stato);
+  assert.equal(stF.me.capo, true, 'il primo telefono che entra è il capotavola');
+  assert.equal(stF.table.tv, 1, 'il tavolo sa che la TV c\'è');
+  await schermo.waitForFunction(() => /Fede/.test(document.querySelector('.tv-membri')?.textContent || ''));
+  assert.match(await schermo.textContent('.tv-membri'), /Fede\s*Capotavola/);
+  assert.match(await schermo.textContent('.tv-gioco'), /Fede sceglie il gioco/);
+  // il capotavola sceglie il gioco dal telefono: la TV lo mostra
+  await fede.click('.salotto [data-act="cambia-gioco"]');
+  await fede.click('#foglio-giochi [data-act="gioco"][data-id="briscola"]');
+  await schermo.waitForFunction(() => /Briscola/.test(document.querySelector('.tv-gioco-fascia')?.textContent || ''));
+  await fede.waitForSelector('.salotto [data-act="via"]');
+  await schermo.waitForTimeout(450);
+  await schermo.screenshot({ path: `${OUT}tx-07-schermo-capotavola.png` });
 
   assert.deepEqual(errors, []);
   console.log('OK: trasmissione (con Presentation API finta) superata');

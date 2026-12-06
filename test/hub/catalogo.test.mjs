@@ -60,6 +60,17 @@ test('inizio (08 S1-S5, 09 §4): «Come giocate?» con la mano dei tre modi, «G
   assert.match(come, /niente denaro/);
 });
 
+test('inizio (voce 5): sotto i tre modi «Usa questo schermo come tavolo», un pulsante discreto che apre il tavolo come TV', () => {
+  const html = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html;
+  // un pulsante (non un collegamento: apre un tavolo), testo sottolineato, raggiungibile con le frecce del telecomando
+  // (main.js: button.btn); il nome è il testo che si vede, l'icona della TV (icons.js: lo schermo grande del tavolo)
+  assert.match(html, /<button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo"><svg[^>]*data-ico="tv"[\s\S]*?<\/svg><span>Usa questo schermo come tavolo<\/span><\/button>/);
+  assert.equal((html.match(/data-act="schermo-tavolo"/g) || []).length, 1);
+  assert.ok(html.indexOf('class="mano-modi"') < html.indexOf('data-act="schermo-tavolo"'), 'sotto i tre modi');
+  assert.ok(html.indexOf('class="bt gioca-modo"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Gioca …»: non prende il posto dell\'azione principale');
+  assert.ok(html.indexOf('data-form="codice"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Hai un codice?», che sul telefono resta nello schermo');
+});
+
 test('catalogo contro il computer: solo i 9 giochi con il computer; con la TV e i telefoni il tocco apre il tavolo', () => {
   const pc = menuScreen({ view: 'modo', modo: 'computer' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
   const ids = [...pc.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]);

@@ -6,6 +6,7 @@ import { GAMES } from '../../../games/index.js';
 import { gameInfo } from '../../../games/catalog.js';
 import { guida } from '../../../games/guide.js';
 import { cardHTML, esc } from './cards.js';
+import { ICON } from './icons.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const NUMERI = { 2: 'due', 3: 'tre', 4: 'quattro', 5: 'cinque', 6: 'sei' };
@@ -90,6 +91,12 @@ const FILA = {
   cucu: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10'],
 };
 
+/** Una riga in ogni foglio delle regole dei giochi con il computer (01-voce-degli-utenti.md §6.1, voce 10; schema P01:
+ *  «il computer vede le mie carte»). È vero nel codice: il tavolo dà al computer solo la vista del suo posto e le mosse
+ *  valide di quel posto (services/table/src/table.js, tick; la prova è in test/hub/muri.test.mjs). Scritta qui una volta
+ *  per tutti i giochi, nella pagina delle regole e nel foglio al tavolo. */
+export const RIGA_COMPUTER = 'Il computer vede solo le sue carte e gioca le mosse che puoi fare tu.';
+
 /** Testo di una regola: sicuro, con «**parola**» in grassetto (si usa poco: la cosa che non si deve perdere). */
 const forte = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const elenco = (list, tag = 'ul', cls = 'elenco') => (list?.length ? `<${tag} class="${cls}">${list.map((t) => `<li>${forte(t)}</li>`).join('')}</${tag}>` : '');
@@ -122,7 +129,8 @@ export function regoleHTML(id, { pre = 'r', opzioni = null } = {}){
   // [chiave, titolo, contenuto], nell'ordine della pagina
   const sezioni = [
     ['breve', 'In breve', `<p class="regole-frase">${esc(g.tagline)}</p>
-      ${gd.chiave ? `<p class="regole-chiave"><span class="regole-chiave-titolo">Da ricordare</span>${forte(gd.chiave)}</p>` : ''}${elenco(gd.passi, 'ol', 'passi')}`],
+      ${gd.chiave ? `<p class="regole-chiave"><span class="regole-chiave-titolo">Da ricordare</span>${forte(gd.chiave)}</p>` : ''}${elenco(gd.passi, 'ol', 'passi')}
+      ${GAMES[id]?.bot ? `<p class="regole-computer">${ICON.bot}<span>${RIGA_COMPUTER}</span></p>` : ''}`],
     ...(gd.sezioni || []).map((s, i) => [`s${i + 1}`, s.titolo, `${elenco(s.passi, 'ol', 'passi')}${elenco(s.punti)}${esempioHTML(s.esempio)}`]),
     ...(gd.carte ? [['carte', 'Le carte', `<p>${forte(gd.carte)}</p>${FILA[id] ? `<div class="regole-fila" aria-hidden="true">${FILA[id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</div>` : ''}`]] : []),
     ['varianti', 'Varianti', varianti],

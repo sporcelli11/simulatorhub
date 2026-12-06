@@ -44,7 +44,7 @@ import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti } from './store.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
@@ -145,13 +145,17 @@ function renderMenu(r){
   const { key, html } = VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r, { prep });
   paint(key, html);
 }
-/** Apre un tavolo nuovo e ci entra. extra: { game?, modo: 'tv' | 'telefoni' | 'computer', opzioni?, solo?: { posti, livello }, lega? } */
-async function openTable(extra){
+/** Apre un tavolo nuovo e ci entra. extra: { game?, modo: 'tv' | 'telefoni' | 'computer', opzioni?, solo?: { posti, livello }, lega? }
+ *  schermo: «Usa questo schermo come tavolo» dalla pagina d'inizio (01-voce-degli-utenti.md §6.1, voce 5): questo
+ *  schermo va dritto alla pagina della TV (#/tv/CODICE), senza nome e senza posto; il QR c'è subito e il primo telefono
+ *  che entra è il capotavola (table.js, capoOf). Il tavolo non si ricorda tra gli ultimi: qui non c'è un posto. */
+async function openTable(extra, { schermo = false } = {}){
   const box = app.querySelector('.errore');
   if (aprendo) return;
   aprendo = true;
   try {
     const code = await createTableOnline();
+    if (schermo) return go(`#/tv/${code}`);
     intent = extra || null;
     tvHint = extra?.modo === 'tv';
     if (extra?.modo) memo.set(`tavolata.modo.${code}`, extra.modo);
@@ -382,7 +386,7 @@ function chiudiVuoto(code){
 /** Invita: il sistema di condivisione del telefono, oppure il link copiato. */
 async function condividi(code){
   const g = gameInfo(shown?.table.game), url = joinUrl(code);
-  const text = g ? `Vieni a giocare a ${g.name}: ${url}` : `Vieni al tavolo ${code}: ${url}`;
+  const text = testoInvito(code, url, g?.name);
   try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text, url }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato: mandalo a chi vuoi.'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
 }
@@ -428,6 +432,7 @@ document.addEventListener('click', (e) => {
     // sceglie soltanto, e «Gioca …» va avanti
     case 'mano-modo': return manoModo(a, e.detail > 0);
     case 'apri-tavolo': return openTable({ game: id, modo: modoScelto() });
+    case 'schermo-tavolo': return openTable(null, { schermo: true });
     case 'scegli-modo': return scegliModo(id);
     case 'modo-gioco': {
       // dal foglio dei modi della scheda (link diretto, senza modo): si ricorda il modo e si va avanti
@@ -561,9 +566,12 @@ document.addEventListener('submit', (e) => {
   }
 });
 // nel menu le frecce (anche del telecomando) spostano la scelta, come nel menu di un videogioco; nella mano dei modi
-// destra e sinistra cambiano la carta scelta (radiogroup), su e giù escono dalla mano
+// destra e sinistra cambiano la carta scelta (radiogroup), su e giù escono dalla mano. In un campo di una riga destra e
+// sinistra muovono il cursore, su e giù escono dal campo: con il telecomando dal codice dell'Inizio si arriva a «Entra»
+// e a «Usa questo schermo come tavolo» (prima le frecce restavano chiuse nel campo)
+const nelCampo = (e) => e.target.matches?.('select, textarea') || (e.target.matches?.('input') && /Left|Right/.test(e.key));
 addEventListener('keydown', (e) => {
-  if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.target.matches?.('input, select, textarea') || document.querySelector('dialog[open]')) return;
+  if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || nelCampo(e) || document.querySelector('dialog[open]')) return;
   const carta = document.activeElement?.closest?.('.mano-modi .carta-modo');
   if (carta && /Left|Right/.test(e.key)){
     const carte = [...carta.parentElement.querySelectorAll('.carta-modo')];

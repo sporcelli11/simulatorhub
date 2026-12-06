@@ -103,8 +103,15 @@ function presto(){
   return `<section class="scaffale presto" data-scaffale="presto" aria-labelledby="sc-presto"><h2 id="sc-presto">${s.name}</h2><p class="nota">${s.nota}</p>
     ${gruppi.map((gr, i) => `<h3 class="presto-gruppo" id="presto-${i}">${gr}</h3><ul class="presto-giochi" aria-labelledby="presto-${i}">${list.filter((g) => g.gruppo === gr).map(gioco).join('')}</ul>`).join('')}</section>`;
 }
-/** Inizio (08 S1-S5, 09 §4): «Torna al tavolo» se c'è (chip nella barra), «Come giocate?» con la mano dei tre modi e
- *  il pulsante «Gioca …», «Hai un codice?» con cinque caselle e il tasto rosso. Il modo scelto si ricorda entrando nel
+/** Quello che è già vero, sotto il marchio (01-voce-degli-utenti.md §6.1, voce 10; schemi P35, P06): nessun prezzo,
+ *  nessuna pubblicità (index.html non carica script di terzi), nessun account. La stessa frase nella descrizione della
+ *  pagina (index.html); test/hub/muri.test.mjs controlla che ci sia. */
+export const PROMESSA = 'Gratis, senza pubblicità, senza account';
+
+/** Inizio (08 S1-S5, 09 §4): «Torna al tavolo» se c'è (chip nella barra), sotto il marchio la PROMESSA, «Come
+ *  giocate?» con la mano dei tre modi e il pulsante «Gioca …», «Hai un codice?» con cinque caselle e il tasto rosso, e
+ *  in fondo, discreto, «Usa questo schermo come tavolo» (voce 5, schemi P25-P27: un tablet, un computer o il browser di
+ *  una TV senza Chromecast apre un tavolo e ne è la TV, senza nome; main.js). Il modo scelto si ricorda entrando nel
  *  catalogo (#/modo/<modo>); la mano parte dall'ultimo modo scelto. Un tocco su una carta la sceglie e, dopo la
  *  pioggia di semi, porta al catalogo (08 §8: un tocco per il modo); con le frecce o il telecomando la scelta si sposta
  *  e «Gioca …» va avanti (main.js). */
@@ -117,12 +124,14 @@ function menuInizio(oggi){
   return `<div class="pagina inizio">
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Tavolata: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Tavolata</span>'}</a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${torna.codice}: torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
-    <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
+    <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span>
+    <p class="inizio-promessa">${PROMESSA}</p></header>
   <main class="contenuto inizio-corpo">
     <h1 class="titolo-schermo" id="come-giocate">Come giocate?</h1>
     <div class="mano-modi" role="radiogroup" aria-labelledby="come-giocate">${MODI.map(carta).join('')}</div>
     <a class="bt gioca-modo" href="#/modo/${scelto.id}" data-nav>${ICON.gioca}<span>${scelto.gioca}</span></a>
     ${moduloCodice('Hai un codice?')}
+    <button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo">${ICON.tv}<span>Usa questo schermo come tavolo</span></button>
   </main></div>`;
 }
 /** «Hai un codice?»: cinque caselle incassate (un campo solo sotto, le lettere le copia main.js) e il tasto rosso. */
@@ -271,6 +280,10 @@ function menuCome(){
     ['Ho un iPhone: posso usare la TV?', 'Sì, con AirPlay duplichi lo schermo: il tuo iPhone diventa il tavolo e si gioca dagli altri telefoni.'],
     ['La TV non compare nell’elenco', 'TV e telefono devono essere sulla stessa rete Wi‑Fi. Con Chrome su Android va meglio.'],
     ['Qualcuno è uscito durante la partita', 'Il suo posto resta: può rientrare con il codice.'],
+    // vere nel codice (test/hub/muri.test.mjs): il tavolo non ha sveglie sul turno di una persona (table.js, wakeAt) e
+    // il capotavola toglie solo i computer (via-bot); nessuna pubblicità, niente da comprare
+    ['C’è un tempo per il turno?', 'No: pensi quanto vuoi e nessuno può toglierti dal tavolo.'],
+    ['Si paga qualcosa?', 'No: è tutto gratis e non c’è pubblicità.'],
     ['Si gioca con il denaro?', 'No, mai. Dove la tradizione usa una posta ci sono gettoni senza valore: non si comprano e non si vincono.'],
   ];
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
