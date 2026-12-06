@@ -9,7 +9,8 @@
 //   - i tre modi (#foglio-modi): «Gioca» sulla scheda aperta da un link, senza modo scelto (08 S8);
 //   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27);
 //   - dal tavolo (09 §4): Invita (#foglio-invita: codice grande, QR, «Condividi il link»), Computer (#foglio-computer:
-//     tre livelli, il conto dei posti), e per il capotavola le regole con le scelte in cima (#foglio-regole).
+//     tre livelli, il conto dei posti), e per il capotavola le regole con le scelte in cima (#foglio-regole);
+//   - le prese (#foglio-prese): a fine smazzata le carte prese da ognuno, per seme, e il contatore (prese.js).
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
 import { gameInfo, giocabili } from '../../../games/catalog.js';
@@ -41,7 +42,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -213,6 +214,24 @@ export function apriComputer(ctx){
   d.innerHTML = computerHTML(ctx.st);
   apri(d);
 }
+// ---------- «Le prese» (backlog #7): il conto in chiaro a fine smazzata, html da ui.prese(st) del gioco ----------
+let preseVista = '';
+const preseFoglio = (html) => `${chiudiX}<h2 id="foglio-prese-titolo">Le prese</h2>${html}
+    <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
+export function apriPrese(html){
+  if (!html) return;
+  const d = finestra('foglio-prese', 'foglio-prese');
+  d.innerHTML = preseFoglio(html); preseVista = html;
+  apri(d);
+}
+/** Il foglio aperto segue il tavolo: si chiude quando il conto non c'è più (le carte della smazzata dopo). */
+export function aggiornaPrese(html){
+  const d = document.getElementById('foglio-prese');
+  if (!d?.open) return;
+  if (!html) return chiudiPiano(d);
+  if (html !== preseVista){ d.innerHTML = preseFoglio(html); preseVista = html; }
+}
+
 /** I fogli aperti seguono il tavolo: il conto del foglio Computer, le scelte delle regole del capotavola. */
 export function aggiornaFogli(ctx){
   const st = ctx.st;

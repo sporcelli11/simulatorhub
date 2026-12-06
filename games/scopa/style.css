@@ -21,12 +21,19 @@
 .sc-piede { display: flex; align-items: center; justify-content: center; gap: var(--spazio-2); }
 .sc-mossa { display: flex; align-items: center; gap: var(--spazio-2); }
 
-/* riepilogo di smazzata: incassato nel panno; in vista i punti di ognuno, la tabella nei dettagli (aperti sulla TV) */
+/* riepilogo di smazzata: incassato nel panno; la tabella dei punti nei dettagli, aperti a fine smazzata (backlog #7).
+   In tre e in quattro prende le tre colonne e i posti di lato si tolgono (pedina e nome, nessuna carta in mano), come
+   nel Tressette (.ts-fine): la tabella aperta entra anche a 360 px, e sulla TV le prese accanto */
+.sc.sc-fine.n3 .sc-centro, .sc.sc-fine.n4 .sc-centro { grid-column: 1 / 4; }
+.sc.sc-fine .sc-posto.p-sinistra, .sc.sc-fine .sc-posto.p-destra { display: none; }
+/* in tre la tabella ha tre colonne: sul telefono le carte della primiera stanno una sotto l'altra, coperte dall'alto
+   (l'indice in alto resta in vista), e le celle sono più strette, così la tabella entra a 360 px */
+.tel-tavolo .sc.n3 .primiera-carte { flex-direction: column; align-items: center; }
+.tel-tavolo .sc.n3 .primiera-carte .carta.mini-faccia + .carta { margin-left: 0; margin-top: -48px; }
+.tel-tavolo .sc.n3 .sc-conti th, .tel-tavolo .sc.n3 .sc-conti td { padding-left: 4px; padding-right: 4px; }
 .sc-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); }
 .sc-centro .sc-riepilogo { padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--linea); }
 .sc-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
-.sc-smazzata { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-1); }
-.sc-smazzata li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
 .sc-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); color: var(--testo); }
 .sc-conti th, .sc-conti td { padding: var(--sp-1) var(--sp-2); border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
 .sc-conti tbody th { text-align: left; font-weight: var(--peso-forte); }

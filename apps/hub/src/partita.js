@@ -16,6 +16,7 @@ import { onAir } from './cast.js';
 import { momento, capoChi, GUARDI } from './frasi.js';
 import { pedinaHTML, soloVoce } from './dati.js';
 import { esc } from './cards.js';
+import { PULSANTE_PRESE } from './prese.js';
 
 /** Il modo scelto per il tavolo all'apertura (08 §8.2): 'tv', 'telefoni' o 'computer'; null se non si sa. */
 export function modoTavolo(code){
@@ -111,11 +112,13 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // S28: in modo TV, con la TV collegata, la classifica completa è sulla TV; qui il tuo risultato e le azioni
   const corta = over && seduto && modoTavolo(r.code) === 'tv' && st.table.tv > 0;
   const riga = corta ? rigaRisultato(ui.result(st)) : null;
+  // le prese in chiaro (backlog #7, prese.js): a fine smazzata o di partita un pulsante apre il foglio con il conto
+  const prese = ui.prese?.(st) ? `<p class="tel-prese">${PULSANTE_PRESE}</p>` : '';
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${esito}</div>
+      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${prese}${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${esito}${st.me?.capo ? '' : decide(st, seduto)}</div>
+      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${prese}${esito}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}
@@ -125,6 +128,6 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, seduto ? sel : null)}</section>
     ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${ui.hand(st, sel)}</section>`
-      : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni"></div></section>`}
+      : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni">${prese ? PULSANTE_PRESE : ''}</div></section>`}
   </div>`;
 }

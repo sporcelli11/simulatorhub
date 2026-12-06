@@ -6,7 +6,7 @@
 // pari è patta.
 // Posti in ordine di gioco (0, 1, 2…): nel gioco dal vivo si gira in senso antiorario. In quattro i compagni sono
 // 0+2 e 1+3. In tre si toglie un due (variante: quale) e ognuno gioca per sé.
-import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
+import { deck40, rankOf, suitOf, perSeme } from '../../packages/engine/src/cards.js';
 import { shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
 
@@ -15,6 +15,16 @@ const STRENGTH = [0, 10, 1, 9, 2, 3, 4, 5, 6, 7, 8];   // forza di presa per val
 export const cardPoints = (card) => POINTS[rankOf(card)] || 0;
 export const teamOf = (state, seat) => (state.n === 4 ? seat % 2 : seat);
 const teams = (n) => (n === 4 ? 2 : n);
+
+/**
+ * Il conto in chiaro a fine partita (01-voce-degli-utenti.md §6.1, voce 7: come al tavolo, a fine smazzata le prese si
+ * contano a carte scoperte): per ogni parte le carte prese divise per seme (dalla più forte), quelle che valgono punti
+ * (fanno) e i punti (n); totale: la somma, 120. L'interfaccia lo disegna e non conta niente.
+ */
+export function contoPrese(won){
+  const parti = won.map((w) => ({ semi: perSeme(w, (r) => STRENGTH[r]), fanno: w.filter((c) => cardPoints(c) > 0).sort(), n: w.reduce((t, c) => t + cardPoints(c), 0) }));
+  return { unita: 'punti', totale: parti.reduce((t, p) => t + p.n, 0), parti };
+}
 
 /** Chi prende la mano: indice dentro trick (carte in ordine di gioco). */
 export function trickWinner(trick, briscolaSuit){
@@ -89,7 +99,8 @@ export default {
   /**
    * seat null = tavolo comune (TV): nessuna carta in mano. I punti si contano alla fine, come al tavolo.
    * played: le carte delle prese chiuse, che tutti hanno visto sul tavolo, ordinate per nome e non per presa: dicono
-   * quali carte sono uscite, non chi le ha prese. Mai il mazzo né le mani degli altri.
+   * quali carte sono uscite, non chi le ha prese. Mai il mazzo né le mani degli altri. A partita finita le prese si
+   * contano in chiaro (conto, contoPrese): solo allora si sa chi ha preso che cosa.
    */
   view(s, seat){
     const over = s.phase === 'over';
@@ -101,7 +112,7 @@ export default {
       wonCounts: s.won.map((w) => w.length),
       teams: Array.from({ length: s.n }, (_, i) => teamOf(s, i)),
     };
-    if (over){ v.points = s.won.map((w) => w.reduce((t, c) => t + cardPoints(c), 0)); v.won = s.won; }
+    if (over){ v.points = s.won.map((w) => w.reduce((t, c) => t + cardPoints(c), 0)); v.won = s.won; v.conto = contoPrese(s.won); }
     if (seat != null){
       v.seat = seat; v.hand = s.hands[seat];
       if (s.n === 4 && s.options.carteDelCompagno && s.stock.length === 0 && !over) v.partnerHand = s.hands[(seat + 2) % 4];

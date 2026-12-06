@@ -1,4 +1,5 @@
-// Prova nel browser della partita (PL-B, criteri B-1…B-8 e B-10 di docs/gaming-hub/redesign/00-direzione-creativa.md §9.3).
+// Prova nel browser della partita (PL-B, criteri B-1…B-8 e B-10 di docs/gaming-hub/redesign/00-direzione-creativa.md §9.3;
+// B-11: «Le prese» a fine smazzata, backlog #7 di docs/gaming-hub/concorrenza/01-voce-degli-utenti.md §6.1).
 // I giocatori sono collegamenti WebSocket «finti» (in node) con la stessa chiave del telefono: giocano mosse valide a
 // caso (seme fisso) fino alla situazione che serve, poi si fermano e il browser apre il telefono o la TV di quel posto.
 // Così si arriva in fretta alla fine di ogni gioco, a un Burraco con molti giochi in tavola o a un Tressette con carte
@@ -680,6 +681,80 @@ async function provaScopaTV(){
   }
 }
 
+// ---------- B-11: «Le prese», il conto in chiaro a fine smazzata (01-voce-degli-utenti.md §6.1, voce 7) ----------
+// A fine smazzata della Scopa e a fine partita della Briscola: sul telefono (360×640 e 412×915) «Le prese» apre il foglio
+// con le carte di ognuno per seme e il contatore (40 carte, 120 punti), facce di almeno 40 px e niente trabocco; sulla TV
+// il conto sta aperto e entra nello schermo, con i testi di almeno 28 px. Durante la smazzata niente pulsante e niente
+// conto nella vista (le prese degli altri restano private).
+async function provaPrese(){
+  const casi = [
+    { game: 'scopa', n: 2, fine: (t) => t.st.view?.phase === 'smazzata', totale: 40, unita: 'carte prese' },
+    { game: 'briscola', n: 2, fine: (t) => t.st.table.phase === 'fine', totale: 120, unita: 'punti' },
+  ].filter((c) => !onlyGames || onlyGames.includes(c.game));
+  for (const c of casi){
+    const T = await tavolo(c.game, { n: c.n, seed: 13 });
+    try {
+      await T.avanza((t) => t.mosse >= 8 && t.st.table.phase === 'partita', { ms: 60000 });
+      const nessuno = T.gs.every((g) => g.st.view && g.st.view.conto == null);
+      check('B-11', `${c.game}: durante la smazzata nessuna vista ha il conto delle prese`, nessuno);
+      const meta = await apri(T, { viewport: TEL[0] });
+      check('B-11', `${c.game}: durante la smazzata niente «Le prese»`, !(await meta.$('[data-act="prese"]')));
+      await meta.ctx.close();
+      const arrivato = await T.avanza(c.fine, { ms: 240000 });
+      if (!arrivato || !c.fine(T)){ check('B-11', `${c.game}: si arriva alla fine della smazzata`, false, `${T.st.table.phase} ${T.st.view?.phase}`); continue; }
+      for (const vp of TEL.slice(0, 2)){
+        const label = `${c.game} ${vp.width}×${vp.height}`;
+        const p = await apri(T, { viewport: vp });
+        const b = await p.$('[data-act="prese"]');
+        check('B-11', `${label}: «Le prese» c'è`, !!b);
+        if (!b){ await p.ctx.close(); continue; }
+        await b.click();
+        await p.waitForSelector('#foglio-prese[open]', { timeout: 3000 }).catch(() => {});
+        await p.waitForTimeout(400);
+        const f = await p.evaluate(() => {
+          const d = document.querySelector('#foglio-prese[open]');
+          if (!d) return null;
+          const facce = [...d.querySelectorAll('.prese-carte [data-faccia]')];
+          return { facce: facce.length, diverse: new Set(facce.map((x) => x.dataset.faccia)).size, accese: d.querySelectorAll('.prese-punto').length,
+            strette: facce.filter((x) => x.getBoundingClientRect().width < 40).length,
+            totale: d.querySelector('.prese-somma .conta-n')?.textContent.trim(), parola: d.querySelector('.prese-somma .conta-parola')?.textContent.trim(),
+            voce: d.querySelector('.prese-somma .conta')?.getAttribute('aria-label') || '', trabocca: d.scrollWidth > d.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth };
+        });
+        check('B-11', `${label}: il foglio «Le prese» si apre`, !!f);
+        if (f){
+          check('B-11', `${label}: il contatore fa ${c.totale} ${c.unita}`, f.totale === String(c.totale) && f.parola === c.unita, `${f.totale} ${f.parola}`);
+          check('B-11', `${label}: tutte le 40 carte, ognuna una volta, quelle che contano accese`, f.facce === 40 && f.diverse === 40 && f.accese > 0, JSON.stringify(f));
+          check('B-11', `${label}: facce di almeno 40 px, niente trabocco`, !f.strette && !f.trabocca, JSON.stringify(f));
+          check('B-11', `${label}: il lettore di schermo sente il totale e le parti`, new RegExp(`^In tutto ${c.totale} `).test(f.voce) && /Anna \d+, Bruno \d+$/.test(f.voce), f.voce);
+          await shot(p, `prese-${c.game}-${vp.width}`);
+          await p.click('#foglio-prese .foglio-piede button');
+          await p.waitForTimeout(500);
+          check('B-11', `${label}: «Torna al tavolo» chiude il foglio`, !(await p.$('#foglio-prese[open]')));
+        }
+        if (p.errori.length) check('B-11', `${label}: nessun errore nella pagina`, false, p.errori.join(' | '));
+        await p.ctx.close();
+      }
+      const tv = await apri(T, { tv: true });
+      const t = await tv.evaluate(() => {
+        const x = [...document.querySelectorAll('.prese-tv')].find((e) => e.getClientRects().length);
+        if (!x) return null;
+        return { facce: x.querySelectorAll('.prese-carte [data-faccia]').length, totale: x.querySelector('.prese-somma .conta-n')?.textContent.trim(),
+          pulsante: !!document.querySelector('[data-act="prese"]') };
+      });
+      check('B-11', `${c.game} TV: il conto delle prese è aperto`, !!t);
+      if (t){
+        check('B-11', `${c.game} TV: il contatore fa ${c.totale}, tutte le 40 carte, nessun pulsante`, t.totale === String(c.totale) && t.facce === 40 && !t.pulsante, JSON.stringify(t));
+        const m = await tv.evaluate(pageAudit);
+        const testi = problemi(m, { schermo: 'tv', bersagli: false, sovrapposizioni: false }).filter((x) => /^testo (TV )?di/.test(x));
+        check('B-11', `${c.game} TV con le prese: testi ≥ 28 px`, !testi.length, testi.slice(0, 4).join(' · '));
+        if (c.game === 'scopa') await misuraTV(tv, 'B-11', `${c.game} TV con le prese`);
+        await shot(tv, `prese-${c.game}-tv`);
+      }
+      await tv.ctx.close();
+    } finally { T.chiudi(); }
+  }
+}
+
 // ---------- B-10: Sette e mezzo, «Chiudi la partita» con la conferma ----------
 // Si arriva al riepilogo di una mano (non l'ultima) dove Anna, capotavola, può chiudere. Il primo tocco apre la conferma
 // e non manda nulla (la partita resta al riepilogo); «Continua» la richiude; «Chiudi» chiude la partita per tutti.
@@ -1006,6 +1081,7 @@ try {
   if (want('M')) await provaMovimento();
   if (want('S21')) await provaTVScollegata();
   if (want('B-10')) await provaChiudi();
+  if (want('B-11')) await provaPrese();
   if (want('B-4')) await provaTocchi();
   if (want('B-3')) await provaTressette();
   if (want('B-5')) await provaMomento();

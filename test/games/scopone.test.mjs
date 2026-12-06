@@ -264,8 +264,11 @@ test('scopone: le viste non mostrano le mani altrui, i mazzetti (né quante cart
       for (let seat = 0; seat < 4; seat++){
         const v = m.view(seat), json = JSON.stringify(v);
         assert.deepEqual(v.hand, s.hands[seat]);
+        // a fine smazzata le prese si contano in chiaro (view.conto, backlog #7); durante la smazzata il conto non c'è
+        if (s.phase === 'play') assert.equal(v.conto, null, 'durante la smazzata niente conto');
         const visible = new Set([...s.table, ...s.hands[seat], ...(s.last ? [s.last.card, ...s.last.take] : []),
-          ...(v.summary ? [...Object.values(v.summary.primieraCards).flatMap((b) => Object.values(b)), ...(v.summary.rest?.cards || [])] : [])]);
+          ...(v.summary ? [...Object.values(v.summary.primieraCards).flatMap((b) => Object.values(b)), ...(v.summary.rest?.cards || [])] : []),
+          ...(s.phase === 'play' ? [] : s.won.flat())]);
         const hidden = [...s.hands.flatMap((h, i) => (i === seat ? [] : h)), ...s.won.flat()];
         for (const c of hidden) if (!visible.has(c)) assert.ok(!json.includes(`"${c}"`), `la vista del posto ${seat} contiene ${c}`);
         for (const c of s.hands[seat]) assert.ok(!tv.includes(`"${c}"`), `la vista della TV contiene ${c}`);
@@ -397,4 +400,52 @@ test('scopone: interfaccia — tocchi, scelta della presa, mano ordinata, fotogr
   assert.ok(res.includes('Avete vinto'));
   assert.ok(ui.result({ table: { members, phase: 'fine' }, me: { seat: 1 - w }, view: fin.view(1 - w), legal: [], status: fin.status() }).includes('Avete perso'));
   assert.ok(ui.result({ table: { members, phase: 'fine' }, me: null, view: fin.view(null), legal: [], status: fin.status() }).includes(w === 0 ? 'Ada e Gigi' : 'Pino &lt;b&gt; e Rosa'));
+});
+
+// Backlog #7 (01-voce-degli-utenti.md §6.1, P02 e P18): nello Scopone le prese restano coperte durante la smazzata (la
+// memoria è il gioco: la vista non dice nemmeno quante carte ha preso una coppia); a fine smazzata si contano in chiaro.
+test('scopone: le prese in chiaro solo a fine smazzata (view.conto), con re bello e napola fra le carte che fanno punto', () => {
+  let fini = 0;
+  for (const opts of [{}, { reBello: true, napola: true }, { carte: 9, reBello: true, napola: true, napoleone: true }]) for (let k = 0; k < 3; k++){
+    const seed = seedOf(k * 3571 + 11);
+    const rng = createRng(seed);
+    const m = createMatch(scopone, { seats: 4, seed, options: opts });
+    playOut(m, (legal) => legal[rng.int(legal.length)], (mm) => {
+      const s = mm.state();
+      for (const seat of [null, 0, 1, 2, 3]){
+        const v = mm.view(seat);
+        if (s.phase === 'play'){ assert.equal(v.conto, null, `durante la smazzata il posto ${seat} non vede il conto`); continue; }
+        const c = v.conto, sum = s.summary;
+        assert.equal(c.unita, 'carte');
+        assert.equal(c.totale, 40);
+        assert.deepEqual(c.parti.map((p) => p.n), sum.cards);
+        c.parti.forEach((p, t) => {
+          assert.deepEqual(Object.values(p.semi).flat().sort(), s.won[t].slice().sort());
+          const attese = [...(sum.settebello === t ? ['D7'] : []), ...(sum.winners.primiera === t ? Object.values(sum.primieraCards[t]) : []),
+            ...(sum.reBello === t ? ['D10'] : []), ...Array.from({ length: sum.napola[t] }, (_, i) => `D${i + 1}`)];
+          assert.deepEqual(p.fanno, [...new Set(attese)].sort());
+        });
+        fini++;
+      }
+    });
+  }
+  assert.ok(fini > 20);
+});
+
+test('scopone ui: «Le prese» a fine smazzata, la tabella «Punti» aperta con le carte della primiera', () => {
+  const a = ['D1', 'D2', 'D3', 'D4', 'D7', 'C7', 'S7', 'B6', 'C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'S4', 'B1', 'B2', 'B3'];
+  const b = deck40().filter((c) => !a.includes(c) && !['C5', 'S5'].includes(c));
+  const s = scopone.apply(state({ options: { napola: true }, turn: 3, hands: [[], [], [], ['C5']], table: ['S5'], won: [a.slice(), b.slice()], lastTaker: 0 }), 3, play('C5', 'S5'));
+  const gente = [0, 1, 2, 3].map((seat) => ({ seat, name: ['Ada', 'Pino', 'Gigi', 'Rosa'][seat] }));
+  const st = (seat) => ({ table: { members: gente, phase: 'partita' }, me: seat == null ? null : { seat }, view: scopone.view(s, seat), legal: scopone.legal(s, seat ?? 0), status: scopone.status(s) });
+  const html = ui.prese(st(1));
+  const accese = ['D7', 'C7', 'S7', 'B6', 'D1', 'D2', 'D3', 'D4'];   // settebello, primiera e napola fino al 4
+  for (const c of deck40()){
+    const f = html.match(new RegExp(`<span class="carta[^"]*" data-faccia="${c}"`, 'g')) || [];
+    assert.equal(f.length, 1, `${c}: una volta`);
+    assert.equal(/prese-punto/.test(f[0]), accese.includes(c), `${c}: accesa solo se ha fatto punto`);
+  }
+  assert.match(html, /aria-label="In tutto 40 carte prese: Ada e Gigi 19, Pino e Rosa 21"/);
+  assert.match(ui.table(st(1)), /<details class="dettagli" open><summary>Punti<\/summary>/);
+  assert.match(ui.hand(st(1), null), /data-act="prese"/);
 });

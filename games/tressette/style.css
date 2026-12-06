@@ -46,15 +46,17 @@
   background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore); font: 400 var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
 .ts-monte { grid-area: 3 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); text-align: center; }
 
-/* riepilogo di smazzata: incassato nel panno, prende tutta la larghezza del tavolo; in vista i punti, la tabella nei
-   dettagli (aperti sulla TV) */
+/* riepilogo di smazzata: incassato nel panno, prende tutta la larghezza del tavolo; la tabella dei punti e le accuse nei
+   dettagli, aperti a fine smazzata (backlog #7) */
 .ts.ts-fine .ts-centro { grid-column: 1 / 4; }
 .ts.ts-fine .ts-posto.p-sinistra, .ts.ts-fine .ts-posto.p-destra, .ts.ts-fine .ts-monte { display: none; }
 .ts-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); }
 .ts-centro .ts-riepilogo { padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--linea); }
 .ts-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
-.ts-smazzata { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-1); }
-.ts-smazzata li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
+/* le accuse della smazzata con il nome di chi le ha fatte (accuseFine, backlog #7) */
+.ts-accuse-fine { list-style: none; margin: var(--spazio-1) 0 0; padding: 0; display: grid; gap: .4rem; }
+.ts-accuse-fine li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.ts-accuse-voci { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
 .ts-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); color: var(--testo); }
 .ts-conti th, .ts-conti td { padding: var(--sp-1) var(--sp-2); border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
 .ts-conti tbody th { text-align: left; font-weight: var(--peso-forte); }

@@ -43,7 +43,7 @@
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
-import { captures, scoreDeal } from '../scopa/rules.js';
+import { captures, scoreDeal, contoPrese } from '../scopa/rules.js';
 
 const ZERO_SEED = '0'.repeat(32);       // serve solo alla firma di createRng: lo stato salvato decide tutto
 export const RE_BELLO = 'D10';
@@ -56,6 +56,12 @@ export function napolaOf(cards){
   let k = 0;
   while (k < 10 && cards.includes(`D${k + 1}`)) k++;
   return k >= 3 ? k : 0;
+}
+
+/** Il conto in chiaro a fine smazzata: quello della scopa, con il re bello e la scala della napola fra le carte che fanno punto. */
+function contoScopone(s){
+  const sum = s.summary;
+  return contoPrese(s.won, sum, s.won.map((_, t) => [...(sum.reBello === t ? [RE_BELLO] : []), ...Array.from({ length: sum.napola[t] }, (_, i) => `D${i + 1}`)]));
 }
 
 /** Punti di una smazzata: quelli della scopa (carte, denari, settebello, primiera, scope) più le varianti scelte. */
@@ -187,7 +193,10 @@ export default {
     return s;
   },
 
-  /** seat null = tavolo comune (TV). Mai le mani degli altri, i mazzetti (né quante carte contengono) o il generatore. */
+  /**
+   * seat null = tavolo comune (TV). Mai le mani degli altri, i mazzetti (né quante carte contengono) o il generatore.
+   * A fine smazzata i mazzetti si contano in chiaro (conto): re bello e napola fra le carte che fanno punto.
+   */
   view(s, seat){
     const o = s.options;
     const v = {
@@ -197,6 +206,7 @@ export default {
       rules: { carte: o.carte, reBello: o.reBello, napola: o.napola, napoleone: o.napoleone },
       teams: [0, 1, 0, 1],
       last: s.last, summary: s.phase === 'play' ? null : s.summary,
+      conto: s.phase === 'play' || !s.summary ? null : contoScopone(s),
     };
     if (seat != null){ v.seat = seat; v.hand = s.hands[seat]; }
     return v;

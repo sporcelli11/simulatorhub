@@ -17,6 +17,18 @@ export function deck40(){
   return out;
 }
 
+/**
+ * Le carte del mazzo italiano divise per seme, nell'ordine denari, coppe, spade, bastoni; in ogni seme dalla carta più
+ * forte. forza(valore) → numero, di base il valore. Serve al conto di fine smazzata, quando le prese si contano in chiaro
+ * (01-voce-degli-utenti.md §6.1, voce 7). → { D: [...], C: [...], S: [...], B: [...] }
+ */
+export function perSeme(cards, forza = (r) => r){
+  const out = Object.fromEntries(IT_SUITS.map((s) => [s, []]));
+  for (const c of cards) out[suitOf(c)]?.push(c);
+  for (const s of IT_SUITS) out[s].sort((a, b) => forza(rankOf(b)) - forza(rankOf(a)));
+  return out;
+}
+
 /** copies: quanti mazzi; jokers: jolly in tutto. Con più mazzi le carte doppie hanno lo stesso nome. */
 export function deck52({ copies = 1, jokers = 0 } = {}){
   const out = [];

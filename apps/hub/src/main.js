@@ -44,7 +44,7 @@ import { opzioniValide } from './regole.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese } from './menu-tavolo.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
@@ -137,7 +137,9 @@ let spazio = '';
 const partitaDi = (st) => (st ? spazio : '');
 /** Al telefono, quando la partita è anche sulla TV (trasmessa o collegata in modo TV), le scene si fermano al livello 2. */
 const ridotta = () => { const r = route(); return r.page === 'telefono' && !!r.code && (onAir(r.code) || (modoTavolo(r.code, shown) === 'tv' && shown?.table?.tv > 0)); };
-function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); aggiornaMenuTavolo(ctxTavolo()); aggiornaFogli(ctxTavolo()); }
+function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); else render(); aggiornaMenuTavolo(ctxTavolo()); aggiornaFogli(ctxTavolo()); aggiornaPrese(preseOra()); }
+/** Le prese in chiaro a fine smazzata (backlog #7), per il foglio del telefono: '' se non c'è niente da contare. */
+function preseOra(){ return route().page === 'telefono' && shown?.view ? UI[shown.table.game]?.prese?.(shown) || '' : ''; }
 /** Il telefono ha un posto nella partita in corso: il tavolo non lo lascia uscire (cast.js: «Prima finisci la partita»). */
 const inPartita = () => route().page === 'telefono' && shown?.table.phase === 'partita' && shown.me?.seat != null;
 initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita() }) });
@@ -197,6 +199,7 @@ function step(){
   turno.mostra(shown, { telefono: route().page === 'telefono', nastro: !!app.querySelector(NASTRO) });
   aggiornaMenuTavolo(ctxTavolo());
   aggiornaFogli(ctxTavolo());
+  aggiornaPrese(preseOra());
   if (f.ms > 0 || queue.length) timer = setTimeout(step, f.ms);
 }
 function follow(st){
@@ -483,6 +486,7 @@ document.addEventListener('click', (e) => {
     case 'condividi': return condividi(a.dataset.code || r.code);
     case 'invita': return apriInvita(a.dataset.code || r.code);
     case 'foglio-computer': return apriComputer(ctxTavolo());
+    case 'prese': return apriPrese(preseOra());   // le prese in chiaro a fine smazzata (prese.js)
     case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
     case 'interrompi':
       // in una partita di lega (il gioco conta, la lega non è finita) la riga dice che resta scritto (leghe.js)

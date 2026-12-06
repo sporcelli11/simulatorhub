@@ -27,12 +27,14 @@
 .sn-vuota { font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); border: var(--bordo-2) dashed var(--linea-forte); border-radius: var(--r-2); padding: calc(var(--cw) * .3) calc(var(--cw) * .5); }
 .sn-mossa { display: flex; align-items: center; gap: var(--spazio-2); }
 
-/* riepilogo di smazzata: incassato nel panno; in vista i punti delle coppie, la tabella nei dettagli */
+/* riepilogo di smazzata: incassato nel panno; la tabella dei punti nei dettagli, aperti a fine smazzata (backlog #7).
+   Prende le tre colonne e i posti di lato si tolgono (pedina e nome, nessuna carta in mano), come nel Tressette
+   (.ts-fine): la tabella aperta entra anche a 360 px, e sulla TV le prese accanto */
+.sn.sn-fine .sn-centro { grid-column: 1 / 4; }
+.sn.sn-fine .sn-posto.p-sinistra, .sn.sn-fine .sn-posto.p-destra { display: none; }
 .sn-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); }
 .sn-centro .sn-riepilogo { padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--linea); }
 .sn-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
-.sn-smazzata { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-1); }
-.sn-smazzata li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
 .sn-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); color: var(--testo); }
 .sn-conti th, .sn-conti td { padding: var(--sp-1) var(--sp-2); border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
 .sn-conti tbody th { text-align: left; font-weight: var(--peso-forte); }
