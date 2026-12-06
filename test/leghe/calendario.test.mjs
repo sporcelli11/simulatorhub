@@ -5,7 +5,7 @@
 // Natale diventano una regola sulla durata; l'interruttore spento «crea solo con l'account».
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { creaLega, controllaDate, entra, registra, vista, aggiorna, classificaDi, nuovaEdizione, perTavolo, anteprima, sorteAmmessi,
+import { creaLega, scadenzaDati, LEGA_LIMITI, controllaDate, entra, registra, vista, aggiorna, classificaDi, nuovaEdizione, perTavolo, anteprima, sorteAmmessi,
   CALENDARIO, DURATE, PERCHE, LegaError } from '../../packages/leghe/src/privata.js';
 import { mezzanotte, giorniDopo, inizioMeseDopo, GIORNO } from '../../packages/leghe/src/tempo.js';
 import { crea, azione, CREA_SOLO_CON_ACCOUNT } from '../../services/lega/src/lega.js';
@@ -110,6 +110,17 @@ test('«Sempre aperta»: senza fine, un’edizione al mese; ora anche da un gior
   assert.equal(registra(dopo, partita(['a', 'b']), T0 + GIORNO).perche, 'presto');
   assert.equal(registra(dopo, partita(['a', 'b']), T0 + 2 * GIORNO).contata, true);
   errore(() => creaLega({ code: 'AB23CD', nome: 'X', giochi: ['briscola'], durata: 'sempre', inizio: T0 - 2 * ORA, adminHash: H('a'), adminNome: 'Anna', now: T0 }), 'inizio-passato');
+});
+
+test('una lega che comincia fra tanti giorni non si cancella prima di cominciare (ferma conta dall’inizio)', () => {
+  const tardi = T0 + 80 * GIORNO;
+  const s = creaLega({ code: 'AB23CD', nome: 'Primavera', giochi: ['briscola'], durata: 'sempre', inizio: tardi, adminHash: H('a'), adminNome: 'Anna', now: T0 });
+  assert.equal(scadenzaDati(s), tardi + LEGA_LIMITI.datiFermi);
+  const c = creaLega({ code: 'AB23CD', nome: 'Primavera', giochi: ['briscola'], inizio: tardi, fine: tardi + 3 * ORA, adminHash: H('a'), adminNome: 'Anna', now: T0 });
+  assert.ok(scadenzaDati(c) > tardi + 3 * ORA);
+  // dalla seconda edizione di una «sempre aperta» l'inizio si sposta da solo di mese in mese: conta solo l'ultima partita
+  s.edizione = 2; s.inizio = tardi + 40 * GIORNO;
+  assert.equal(scadenzaDati(s), s.ultima + LEGA_LIMITI.datiFermi);
 });
 
 // ---------- le leghe salvate prima ----------

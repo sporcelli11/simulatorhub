@@ -504,9 +504,11 @@ function interrotta(lega, { id, gioco, posti, interrotta: da }, now){
 }
 
 /** Quando cancellare i dati: lega finita da 30 giorni, oppure ferma da 90. Una lega «sempre aperta» non finisce mai e
- *  la sua fine si sposta di mese in mese: conta solo da quanto è ferma. */
+ *  la sua fine si sposta di mese in mese: conta solo da quanto è ferma. Una lega che deve ancora cominciare (prima
+ *  edizione, inizio scelto fino a 92 giorni dopo) è «ferma» solo dall'inizio: non si cancella prima di cominciare. */
 export function scadenzaDati(lega){
-  const ferma = lega.ultima + LEGA_LIMITI.datiFermi;
+  const attesa = lega.edizione === 1 && Number.isFinite(lega.inizio) && lega.inizio > (lega.creata ?? 0) ? lega.inizio : 0;
+  const ferma = Math.max(lega.ultima, attesa) + LEGA_LIMITI.datiFermi;
   if (lega.durata === 'sempre') return ferma;
   return lega.stato === 'finita' ? Math.min(ferma, lega.fine + LEGA_LIMITI.datiDopoFine) : Math.max(ferma, lega.fine + LEGA_LIMITI.datiDopoFine);
 }

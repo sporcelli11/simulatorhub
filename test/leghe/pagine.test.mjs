@@ -386,7 +386,7 @@ test('modulo «Crea una lega»: giorno e ora di inizio e di fine (campi del brow
   assert.ok(!/serata|settiman|stasera/i.test(testo), 'niente durate a parole');
   assert.deepEqual([...html.matchAll(/name="formula" value="(\w+)"\s*(checked)?\s*(disabled)?/g)].map((m) => [m[1], !!m[2], !!m[3]]),
     [['punti', true, false], ['scontri', false, false], ['eliminazione', false, false], ['arena', false, false]]);
-  assert.match(testo, /Scontri diretti Un calendario: ognuno contro ognuno, una volta\./);
+  assert.match(testo, /Scontri diretti Ognuno contro ognuno, una volta, in un calendario\./);
   assert.match(testo, /Arena a tempo/);
   assert.ok(html.includes('data-k="gruppo-punti"'), 'i punti «Vittorie» o «Posizione» solo nella classifica a punti');
 });
@@ -438,7 +438,7 @@ test('pagina degli scontri diretti: «Prepara il calendario» per chi organizza;
   let html = await riapri('SCNTRA', l);
   assert.match(html, /data-act="lega-prepara"/);
   assert.match(visibile(html), /Prepara il calendario/);
-  assert.match(visibile(html), /Scontri diretti : un calendario: ognuno contro ognuno/);
+  assert.match(visibile(html), /Scontri diretti : ognuno contro ognuno, una volta, in un calendario/);
   assert.match(visibile(await riapri('SCNTRA', l, 'b')), /Il calendario lo prepara chi organizza, quando ci siete tutti\./);
   prepara(l, { keyHash: H('a'), now: Date.now() });
   const [x, y] = [l.gara.giornate[0].find((i) => i.b).a, l.gara.giornate[0].find((i) => i.b).b];

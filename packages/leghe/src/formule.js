@@ -13,8 +13,8 @@
 
 export const FORMULE = Object.freeze({
   punti: { nome: 'Classifica a punti', spiega: 'Ogni partita dà punti: vince chi ne ha di più alla fine.' },
-  scontri: { nome: 'Scontri diretti', spiega: 'Un calendario: ognuno contro ognuno, una volta. 3 punti a chi vince, 1 a testa se finisce pari.' },
-  eliminazione: { nome: 'Eliminazione', spiega: 'Un tabellone sorteggiato: chi perde esce, fino alla finale. Se finisce pari si rigioca.' },
+  scontri: { nome: 'Scontri diretti', spiega: 'Ognuno contro ognuno, una volta, in un calendario. 3 punti a chi vince, 1 a testa se finisce pari.' },
+  eliminazione: { nome: 'Eliminazione', spiega: 'Chi perde esce, turno dopo turno, fino alla finale. Il tabellone si sorteggia. Se finisce pari si rigioca.' },
   arena: { nome: 'Arena a tempo', spiega: 'Chi finisce una partita ne inizia subito un’altra, contro chi gli è vicino in classifica. 2 punti a chi vince, 1 a testa se finisce pari.' },
 });
 
