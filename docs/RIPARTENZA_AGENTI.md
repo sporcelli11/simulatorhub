@@ -418,3 +418,20 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   - la prova va in ogni stato della fine (mosse misurate: Briscola circa 3 kB, Burraco circa 8 kB, una partita
     lunga di più): da guardare se pesa sulle TV.
 - Prossimo passo: verificatore indipendente su `ci/sigillo`, poi unione con la batteria intera.
+
+### 2026-12-06 notte · verificatore · ci/sigillo @ (commit di questo file)
+- Trovato e corretto:
+  - un tavolo che mente passava tutte e tre le spunte: nella Briscola le mie ultime tre carte giocate in un altro
+    ordine danno un registro valido, con le stesse carte in mano e un altro vincitore (prova
+    `un tavolo che cambia le mosse…`). Ora il telefono tiene l'impronta (16 cifre) di ogni vista nuova del suo posto,
+    fino alla vista della fine (`annota`, `improntaVista`); `controlla()` le cerca nel rigioco, nello stesso ordine.
+    Se mancano: «Le mosse non sono quelle che hai visto.» (rosso);
+  - `rifai()` accettava un registro tagliato prima della fine: ora la partita rifatta deve essere finita;
+  - chi non è capotavola annullava il «Via!» con un messaggio rifiutato (per esempio `bot`): ora lo annulla solo chi
+    può fare quel cambio («esci» chiunque);
+  - il foglio: «Il tuo numero è arrivato tardi.» se il tavolo segna il posto fuori; un telefono che non ha visto il via
+    tiene l'impronta vista in partita («la stessa vista in partita») e il controllo delle viste; senza il proprio
+    numero la riga «Carte date» è rossa (prima era verde se il telefono non aveva mandato niente).
+- Margine che resta (non si toglie senza un secondo giro di messaggi): il tavolo può lasciare fuori i numeri che
+  vuole (arrivati tardi o mai chiesti), quindi scegliere fra 2^k mazzi con k telefoni; ogni telefono lasciato fuori
+  vede la riga rossa, gli altri no. Un telefono lento su reti vere (oltre 1,5 s) vede rosso anche se il tavolo è onesto.

@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createTable, handle, stateFor, tick, wakeAt, TABLE_LIMITS } from '../../services/table/src/table.js';
 import { GAMES as games } from '../../games/index.js';
-import { sha256, impronta, improntaCorta, semePartita, controlla, rifai, nuovoNumero, isNumero } from '../../packages/engine/src/sigillo.js';
+import { sha256, impronta, improntaCorta, improntaVista, semePartita, controlla, rifai, nuovoNumero, isNumero } from '../../packages/engine/src/sigillo.js';
 import { raccogli, manoVista, mostraCarte } from '../../games/carte-date.js';
-import { createMatch } from '../../packages/engine/src/match.js';
+import { createMatch, replay } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 
 const key = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
@@ -61,7 +61,7 @@ async function numeriDa(table, tels, now, { salta = [] } = {}){
     const s = stateFor(table, t.att, { games, online: tutti(table) });
     const imp = s.table.mescola?.impronta;
     if (!imp || salta.includes(i)) continue;
-    t.impronte[imp] = { numero: t.numero, mie: [] };
+    t.impronte[imp] = { numero: t.numero, mie: [], viste: [] };
     await handle(table, t.att, { t: 'numero', impronta: imp, numero: t.numero }, { games, now, online: tutti(table) });
   }
 }
@@ -82,6 +82,7 @@ async function finoInFondo(table, tels, rnd, { now = 2000 } = {}){
       assert.equal(chiavi, null, `niente mazzo né stato del generatore nelle viste (${game})`);
       const imp = s.table.impronta;
       if (t.impronte[imp]) for (const c of manoVista(table.game, s.view)) if (!t.impronte[imp].mie.includes(c)) t.impronte[imp].mie.push(c);
+      vede(t, s);
       if (!s.legal.length) continue;
       const g = games[table.game];
       let a = null;
@@ -96,7 +97,15 @@ async function finoInFondo(table, tels, rnd, { now = 2000 } = {}){
     if (!mosso && table.botAt != null){ now = table.botAt; tick(table, { games, now }); }
     assert.ok(++guard < 5000, 'la partita non finisce');
   }
+  for (const t of tels) vede(t, stateFor(table, t.att, { games, online: tutti(table) }));   // la vista della fine
   return now;
+}
+/** Il telefono tiene l'impronta di ogni vista nuova del suo posto (passata per JSON, come arriva dalla rete). */
+function vede(t, s){
+  const x = t.impronte[s.table.impronta];
+  if (!x || s.me?.seat == null) return;
+  const h = improntaVista(JSON.parse(JSON.stringify(s.view)));
+  if (x.viste.at(-1) !== h) x.viste.push(h);
 }
 
 const GIOCHI = [
@@ -127,6 +136,7 @@ for (const [game, n] of GIOCHI){
       const racc = raccogli(game, fine.prova.seats);
       const e = controlla(games[game].rules, fine.prova, { impronte: t.impronte, risultato: fine.status.result, posto: fine.me.seat }, racc);
       assert.ok(e.impronta.ok && e.numero.ok && e.carte.ok && e.risultato.ok, `${game}, posto ${i}: ${JSON.stringify(e)}`);
+      assert.ok(e.viste?.ok && e.viste.quante > 1, `${game}, posto ${i}: le viste avute ci sono tutte nel rigioco: ${JSON.stringify(e.viste)}`);
       if (mostraCarte(game)){
         assert.ok(racc.date.length >= 1 && racc.date[0].posti.length === n, 'le carte date, smazzata per smazzata');
         assert.ok(racc.date[0].posti.every((h) => h.length > 0), 'alla prima smazzata ognuno ha avuto delle carte');
@@ -155,7 +165,7 @@ test('sigillo: Briscola al meglio di 3 con «Dai le carte» fra le smazzate: tre
   assert.ok(fine.prova.log.some(([, a]) => a.type === 'avanti'), 'nel registro c’è «Dai le carte»');
   const racc = raccogli('briscola', 2);
   const e = controlla(games.briscola.rules, fine.prova, { impronte: tels[1].impronte, risultato: fine.status.result, posto: fine.me.seat }, racc);
-  assert.ok(e.impronta.ok && e.numero.ok && e.carte.ok && e.risultato.ok && e.mie.ok, JSON.stringify(e));
+  assert.ok(e.impronta.ok && e.numero.ok && e.carte.ok && e.risultato.ok && e.mie.ok && e.viste?.ok, JSON.stringify(e));
   assert.deepEqual(racc.date.map((d) => d.n), racc.date.map((_, i) => i + 1), 'una riga per smazzata giocata');
   assert.ok(racc.date.length >= fine.status.result.smazzate.reduce((x, y) => x + y, 0), 'almeno una per smazzata vinta (le pari si rigiocano)');
   assert.ok(racc.date.every((d) => d.posti.every((h) => h.length === 3) && d.briscola.length === 1));
@@ -220,6 +230,9 @@ test('sigillo: numeri non validi, doppi, di un’altra impronta o dalla TV non c
   assert.equal(table.mescola.impronta, imp);
   // chi arriva durante l'attesa aspetta la fine della partita
   assert.equal((await handle(table, { role: 'p' }, { t: 'ciao', name: 'Zeno', key: key(9) }, { games, now: 2000 })).error, 'iniziata');
+  // chi non è capotavola non annulla il via con un messaggio che gli viene rifiutato
+  assert.equal((await handle(table, atts[1], { t: 'bot' }, { games, now: 2000, online: on })).error, 'capotavola');
+  assert.equal(table.mescola?.impronta, imp, 'il via resta');
   // il capotavola chiama il computer: il via si annulla, l'impronta sparisce
   await handle(table, atts[0], { t: 'bot' }, { games, now: 2000, online: on });
   assert.equal(table.mescola, null);
@@ -372,4 +385,69 @@ test('sigillo: il telefono (controlla.js) risponde, annota e disegna il foglio c
   assert.ok(html.includes(fine.prova.seme.slice(0, 8)), 'il numero di partenza');
   const testo = html.replace(/<[^>]*>/g, ' ');
   assert.doesNotMatch(testo, /\bseme\b|soldi|scommess|vincit/i, 'niente «seme» per il numero: al tavolo il seme è denari, coppe…');
+});
+
+test('sigillo: un tavolo che cambia le mosse (le mie ultime carte in un altro ordine) o taglia il registro non passa', () => {
+  // Briscola: nelle ultime tre prese non si pesca, quindi le mie carte giocate in un altro ordine danno un registro
+  // valido, con le stesse carte in mano e un risultato diverso. Il tavolo manda quel risultato anche nello stato.
+  const g = games.briscola.rules;
+  let provate = 0;
+  for (let k = 0; k < 400 && provate < 3; k++){
+    const seme = k.toString(16).padStart(32, '0');
+    const numeri = [{ posto: 0, numero: 'a'.repeat(32) }, { posto: 1, numero: 'b'.repeat(32) }];
+    const seed = semePartita(seme, numeri);
+    const m = createMatch(g, { seats: 2, options: {}, seed });
+    const rnd = createRng(seed.replace(/./, 'f')).next;
+    const mio = { numero: 'a'.repeat(32), mie: [], viste: [] };
+    const guarda = () => {
+      for (const c of manoVista('briscola', m.view(0))) if (!mio.mie.includes(c)) mio.mie.push(c);
+      const h = improntaVista(m.view(0)); if (mio.viste.at(-1) !== h) mio.viste.push(h);
+    };
+    guarda();
+    while (!m.status().over){ const seat = [0, 1].find((x) => m.legal(x).length); const L = m.legal(seat); m.act(seat, L[Math.floor(rnd() * L.length)]); guarda(); }
+    const log = m.log(), vero = m.status().result;
+    const prova = { game: 'briscola', seats: 2, options: m.options, seme, numeri, saltati: [], log };
+    const visto = { impronte: { [impronta(seme)]: mio }, risultato: vero, posto: 0 };
+    const ok = controlla(g, prova, visto, raccogli('briscola', 2));
+    assert.ok(ok.impronta.ok && ok.numero.ok && ok.carte.ok && ok.risultato.ok && ok.mie.ok && ok.viste.ok, JSON.stringify(ok));
+    // tagliato prima della fine: non torna, anche se il «risultato» mandato è quello della partita tagliata
+    const corto = { ...prova, log: log.slice(0, -1) };
+    assert.equal(controlla(g, corto, { ...visto, risultato: undefined }).carte.ok, false, 'un registro tagliato non è la partita');
+    const idx = log.map((x, i) => (x[0] === 0 && x[1].type !== 'avanti' ? i : -1)).filter((i) => i >= 0).slice(-3);
+    for (const p of [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]){
+      const f = log.map((x) => [x[0], x[1]]);
+      p.forEach((q, j) => { f[idx[j]] = [0, log[idx[q]][1]]; });
+      let r; try { r = replay(g, { seats: 2, options: m.options, seed, log: f }); } catch { continue; }
+      if (!r.status().over || JSON.stringify(r.status().result) === JSON.stringify(vero)) continue;
+      const e = controlla(g, { ...prova, log: f }, { ...visto, risultato: r.status().result }, raccogli('briscola', 2));
+      assert.ok(e.impronta.ok && e.carte.ok && e.risultato.ok && e.mie.ok, 'il falso è fatto bene: impronta, mazzo, carte avute e risultato tornano');
+      assert.equal(e.viste.ok, false, 'ma le viste che il telefono ha avuto non ci sono');
+      provate++;
+      break;
+    }
+  }
+  assert.ok(provate >= 1, 'almeno un registro falso provato');
+});
+
+test('sigillo: il foglio segna in rosso il numero che manca e le viste che non tornano', async () => {
+  const { controllaHTML } = await import('../../apps/hub/src/controlla.js');
+  const st = { table: { members: [{ name: 'Anna', seat: 0 }, { name: 'Bruno', seat: 1 }] }, me: { seat: 1 },
+    prova: { game: 'briscola', seme: 'a'.repeat(32), numeri: [{ posto: 0, numero: 'b'.repeat(32) }], saltati: [1] } };
+  const racc = { date: [] };
+  const base = { impronta: { ok: true, vista: true, corta: 'abcd ef01' }, carte: { ok: true }, risultato: { ok: true }, mie: null, viste: { ok: true, quante: 9 } };
+  const rossi = (html) => (html.match(/class="controllo no"/g) || []).length;
+  // mandato e arrivato tardi: rosso, con la parola giusta
+  let html = controllaHTML(st, { e: { ...base, numero: { mandato: true, ok: false } }, racc });
+  assert.equal(rossi(html), 1);
+  assert.match(html, /Il tuo numero è arrivato tardi\./);
+  // il telefono non ha visto il via (impronta vista solo in partita): l'impronta torna, il numero manca
+  html = controllaHTML(st, { e: { ...base, numero: { mandato: false, ok: false } }, racc });
+  assert.match(html, /abcd ef01, la stessa vista in partita\./);
+  assert.match(html, /Il tuo numero non è arrivato in tempo\./);
+  assert.equal(rossi(html), 1, 'senza il proprio numero il mazzo poteva essere scelto: rosso');
+  // le viste che il telefono ha avuto non ci sono nel rigioco
+  html = controllaHTML({ ...st, prova: { ...st.prova, numeri: [...st.prova.numeri, { posto: 1, numero: 'c'.repeat(32) }], saltati: [] } },
+    { e: { ...base, numero: { mandato: true, ok: true }, viste: { ok: false, quante: 9 } }, racc });
+  assert.match(html, /Le mosse non sono quelle che hai visto\./);
+  assert.equal(rossi(html), 1);
 });

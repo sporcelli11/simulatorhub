@@ -479,8 +479,9 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
   const me = memberOf(table, att);
   if (!me) return fail('ospite', 'Prima presentati.');
   const capo = capoOf(table)?.id === me.id;
-  // mazzo sigillato: un cambio al tavolo durante l'attesa dei numeri annulla il via (si ridà il via dopo)
-  if (table.mescola && ANNULLANO.has(msg.t)) table.mescola = null;
+  // mazzo sigillato: un cambio al tavolo durante l'attesa dei numeri annulla il via (si ridà il via dopo). Lo fa solo
+  // chi quel cambio lo può fare (il capotavola; «esci» chiunque): un messaggio rifiutato non ferma il via degli altri
+  if (table.mescola && ANNULLANO.has(msg.t) && (capo || msg.t === 'esci')) table.mescola = null;
 
   switch (msg.t){
     case 'numero': {

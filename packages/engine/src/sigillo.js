@@ -14,7 +14,10 @@
 //    dei due può scegliere il mazzo.
 // 4. A partita finita (mai prima) il tavolo manda la prova: seme, numeri, chi è rimasto fuori, regole e mosse. Il
 //    telefono controlla che il seme dia l'impronta vista al «Via!», che il suo numero ci sia, e rifà la partita con lo
-//    stesso motore (replay in match.js) fino allo stesso risultato.
+//    stesso motore (replay in match.js) fino in fondo e allo stesso risultato. Durante la partita il telefono tiene
+//    l'impronta di ogni vista del suo posto (improntaVista): le viste rifatte devono contenerle tutte, nello stesso
+//    ordine. Così il tavolo non può cambiare le mosse (anche le proprie carte giocate in un altro ordine) senza che il
+//    telefono se ne accorga.
 //
 // SHA-256 è scritto qui, sincrono e senza dipendenze (FIPS 180-4; le prove lo confrontano con node:crypto): così il
 // tavolo lo usa anche nella sveglia (tick, sincrona) e il telefono non ha bisogno di crypto.subtle, che i browser danno
@@ -72,6 +75,9 @@ export const impronta = (seme) => sha256(`tavolata-impronta-v1:${seme}`);
 /** Le 8 cifre che si leggono a occhio, a gruppi di quattro: «3f9a c21b». */
 export const improntaCorta = (imp) => (isImpronta(imp) ? `${imp.slice(0, 4)} ${imp.slice(4, 8)}` : '');
 
+/** L'impronta di una vista (16 cifre): il telefono la tiene per ogni vista del suo posto, il rigioco la rifà. */
+export const improntaVista = (view) => sha256(JSON.stringify(view ?? null)).slice(0, 16);
+
 /** Il seme della partita (punto 3). numeri: [{ posto, numero }]. */
 export function semePartita(seme, numeri = []){
   if (!isSeed(seme)) throw new TypeError('numero di partenza non valido');
@@ -101,6 +107,8 @@ export function rifai(game, prova, osserva = null){
     const m = replay(game, { seats: prova.seats, options: prova.options, seed, log: [] });
     osserva?.(m.state(), m);
     for (const [seat, action] of prova.log || []){ m.act(seat, action); osserva?.(m.state(), m); }
+    // la prova arriva solo a partita finita: un registro tagliato prima della fine non è la partita
+    if (!m.status().over) return { ok: false, errore: 'la partita rifatta non è finita', seed };
     return { ok: true, match: m, seed };
   } catch (e){
     return { ok: false, errore: e.message, seed };
@@ -111,9 +119,10 @@ export function rifai(game, prova, osserva = null){
  * I controlli del foglio «Controlla la partita», fatti sul telefono.
  * prova: quella del tavolo a partita finita { game, seats, options, seme, numeri, saltati, log }.
  * visto: ciò che il telefono si è tenuto { impronte: { [impronta]: { numero, mie } } (sessionStorage), risultato
- * (status.result del tavolo), posto }. racc: chi raccoglie le carte date (games/carte-date.js: { osserva(state), avute }).
+ * (status.result del tavolo), posto }; impronte[impronta].viste: le impronte delle viste del suo posto (improntaVista), in
+ * ordine. racc: chi raccoglie le carte date (games/carte-date.js: { osserva(state), avute }).
  * → { impronta: { ok, corta, vista }, numero: { ok, mandato }, carte: { ok, errore }, mie: { ok, quante } | null,
- *     risultato: { ok } }
+ *     risultato: { ok }, viste: { ok, quante } | null }
  */
 export function controlla(game, prova, visto = {}, racc = null){
   const imp = isNumero(prova?.seme) ? impronta(prova.seme) : '';
@@ -122,9 +131,23 @@ export function controlla(game, prova, visto = {}, racc = null){
   // il mio numero: se questo telefono l'ha mandato, deve essere nella prova al mio posto
   const dentro = (prova?.numeri || []).find((x) => x.posto === visto.posto);
   out.numero = { mandato: !!mio?.numero, ok: !!mio?.numero && dentro?.numero === mio.numero };
-  const r = rifai(game, prova, racc ? (st) => racc.osserva(st) : null);
+  // le viste del mio posto nel rigioco, senza ripetizioni di fila (il telefono tiene solo quelle che cambiano)
+  const viste = [];
+  const posto = Number.isInteger(visto.posto) && visto.posto >= 0 && visto.posto < (prova?.seats ?? 0) ? visto.posto : null;
+  const conViste = posto != null && Array.isArray(mio?.viste) && mio.viste.length > 0;
+  const r = rifai(game, prova, (st, m) => {
+    racc?.osserva(st);
+    if (conViste){ const h = improntaVista(m.view(posto)); if (viste[viste.length - 1] !== h) viste.push(h); }
+  });
   out.carte = { ok: r.ok, errore: r.errore || null };
   out.risultato = { ok: r.ok && uguale(r.match.status().result, visto.risultato) };
+  // ogni vista che il telefono ha avuto c'è nel rigioco, nello stesso ordine (può averne perse, mai averne in più)
+  out.viste = null;
+  if (r.ok && conViste){
+    let i = 0;
+    for (const h of viste) if (i < mio.viste.length && h === mio.viste[i]) i++;
+    out.viste = { ok: i === mio.viste.length, quante: mio.viste.length };
+  }
   out.mie = null;
   // le carte che questo telefono ha avuto in mano durante la partita: tutte date dal seme al suo posto
   if (r.ok && racc?.avute && mio?.mie?.length && visto.posto != null){

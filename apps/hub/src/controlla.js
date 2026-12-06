@@ -2,7 +2,9 @@
 //   - rispondi(): al «Via!» il tavolo manda l'impronta del numero di partenza (st.table.mescola); il telefono la tiene in
 //     sessionStorage con un suo numero nuovo (crypto.getRandomValues) e manda il numero al tavolo. Lo rimanda uguale a
 //     ogni stato finché il tavolo aspetta (il tavolo tiene il primo).
-//   - annota(): durante la partita tiene le carte che passano nella propria mano (games/carte-date.js, manoVista).
+//   - annota(): durante la partita tiene le carte che passano nella propria mano (games/carte-date.js, manoVista) e
+//     l'impronta di ogni vista nuova del proprio posto (improntaVista in sigillo.js), fino alla vista della fine. Un
+//     telefono che non era collegato al «Via!» tiene l'impronta che vede in partita, senza numero.
 //   - esito() e controllaHTML(): a partita finita il tavolo manda la prova (st.prova); il telefono la controlla con lo
 //     stesso motore e il foglio «Controlla la partita» mostra le tre spunte, chi ha aggiunto un numero, le carte date e
 //     il numero di partenza.
@@ -11,7 +13,7 @@
 // DA VERIFICARE SU IPHONE: sessionStorage nelle schede private di Safari (senza, il telefono tiene l'impronta in
 // memoria finché la pagina resta aperta). crypto.subtle non serve: SHA-256 è in sigillo.js.
 import { GAMES } from '../../../games/index.js';
-import { controlla, nuovoNumero } from '../../../packages/engine/src/sigillo.js';
+import { controlla, nuovoNumero, improntaVista } from '../../../packages/engine/src/sigillo.js';
 import { raccogli, manoVista, mostraCarte } from '../../../games/carte-date.js';
 import { gameInfo } from '../../../games/catalog.js';
 import { cardHTML, esc } from './cards.js';
@@ -21,6 +23,7 @@ import { memo } from './store.js';
 
 const CHIAVE = 'tavolata.sigillo';
 const TIENI = 8;              // impronte tenute (una per partita): le più vecchie se ne vanno
+const VISTE_MAX = 3000;       // viste tenute per partita (16 cifre l'una): oltre, il controllo vale su quelle tenute
 let memoria = {};             // se sessionStorage non c'è (DA VERIFICARE SU IPHONE)
 function leggi(){
   try { const x = JSON.parse(memo.get(CHIAVE) || 'null'); if (x && typeof x === 'object') return x; } catch { /* */ }
@@ -37,18 +40,23 @@ export function rispondi(st, send){
   const imp = st?.table?.mescola?.impronta;
   if (!imp || !st.me) return;
   const x = leggi();
-  if (!x[imp]){ x[imp] = { numero: nuovoNumero(), mie: [], at: Date.now() }; scrivi(x); }
+  if (!x[imp]){ x[imp] = { numero: nuovoNumero(), mie: [], viste: [], at: Date.now() }; scrivi(x); }
   send({ t: 'numero', impronta: imp, numero: x[imp].numero });
 }
 
-/** Durante la partita: le carte della propria mano, per controllarle alla fine. */
+/** Durante la partita (e la sua fine): le carte della propria mano e le viste del proprio posto, per controllarle. */
 export function annota(st){
   const imp = st?.table?.impronta;
-  if (!imp || st.table.phase !== 'partita' || st.me?.seat == null) return;
-  const x = leggi(), mio = x[imp];
+  const fase = st?.table?.phase;
+  if (!imp || (fase !== 'partita' && fase !== 'fine') || st.me?.seat == null || !st.view) return;
+  const x = leggi();
+  let mio = x[imp], nuove = false;
+  // non c'era al «Via!»: l'impronta vista in partita vale lo stesso (il numero di partenza esce solo alla fine)
+  if (!mio && fase === 'partita'){ mio = x[imp] = { numero: null, mie: [], viste: [], at: Date.now() }; nuove = true; }
   if (!mio) return;
-  let nuove = false;
   for (const c of manoVista(st.table.game, st.view)) if (!mio.mie.includes(c)){ mio.mie.push(c); nuove = true; }
+  const viste = (mio.viste ||= []), h = improntaVista(st.view);
+  if (viste[viste.length - 1] !== h && viste.length < VISTE_MAX){ viste.push(h); nuove = true; }
   if (nuove) scrivi(x);
 }
 
@@ -73,12 +81,15 @@ export function controllaHTML(st, { e, racc }){
   const nomi = [];
   for (const m of st.table.members) if (m.seat != null) nomi[m.seat] = m.bot ? `${esc(m.name)} (computer)` : esc(m.name);
   const nome = (p) => nomi[p] || `Posto ${p + 1}`;
-  const imp = e.impronta.vista
-    ? `${e.impronta.corta}, la stessa del Via!`
-    : 'Questo telefono non ha l’impronta del Via!';
-  const tuo = e.numero.mandato ? (e.numero.ok ? 'Il tuo numero c’è.' : 'Il tuo numero non c’è.') : 'Il tuo numero non è arrivato in tempo.';
-  const carteOk = e.carte.ok && (!e.numero.mandato || e.numero.ok) && (!e.mie || e.mie.ok);
-  const carte = !e.carte.ok ? 'Una mossa non torna con il mazzo.' : e.mie && !e.mie.ok ? 'Le carte che hai avuto non tornano.' : `${tuo} Le mosse tornano con il mazzo.`;
+  const imp = !e.impronta.vista ? 'Questo telefono non ha l’impronta del Via!'
+    : e.numero.mandato ? `${e.impronta.corta}, la stessa del Via!` : `${e.impronta.corta}, la stessa vista in partita.`;
+  // il numero non contato (arrivato tardi, tolto, o il telefono non ha visto il via): il telefono non sa perché. La
+  // spunta resta rossa: lasciare fuori dei numeri è l'unico modo del tavolo per scegliere il mazzo.
+  const tardi = (st.prova.saltati || []).includes(st.me?.seat);
+  const tuo = e.numero.mandato ? (e.numero.ok ? 'Il tuo numero c’è.' : tardi ? 'Il tuo numero è arrivato tardi.' : 'Il tuo numero non c’è.') : 'Il tuo numero non è arrivato in tempo.';
+  const carteOk = e.carte.ok && e.numero.ok && (!e.mie || e.mie.ok) && (!e.viste || e.viste.ok);
+  const carte = !e.carte.ok ? 'Una mossa non torna con il mazzo.' : e.mie && !e.mie.ok ? 'Le carte che hai avuto non tornano.'
+    : e.viste && !e.viste.ok ? 'Le mosse non sono quelle che hai visto.' : `${tuo} Le mosse tornano con il mazzo.`;
   const righe = [
     riga(e.impronta.ok, 'Impronta', imp),
     riga(carteOk, 'Carte date', carte),

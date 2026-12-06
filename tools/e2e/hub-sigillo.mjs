@@ -93,6 +93,10 @@ try {
   console.log(`  ${giocate} tocchi sulle carte di Anna, ${date} volte «Dai le carte»`);
   const mie = await anna.evaluate((k) => JSON.parse(sessionStorage.getItem('tavolata.sigillo'))[k].mie.length, imp);
   assert.ok(mie >= 3, `il telefono ha annotato le carte avute in mano (${mie})`);
+  // le impronte delle viste del suo posto: il rigioco deve contenerle tutte (controlla() in sigillo.js)
+  const viste = await anna.evaluate((k) => JSON.parse(sessionStorage.getItem('tavolata.sigillo'))[k].viste.length, imp);
+  assert.ok(viste >= 20, `il telefono ha tenuto le viste del suo posto (${viste})`);
+  console.log(`  ${viste} viste tenute dal telefono`);
 
   step('«Controlla»: il foglio «Controlla la partita» con tre spunte, le carte date, il numero di partenza');
   await anna.waitForSelector('[data-act="controlla"]');
