@@ -357,9 +357,9 @@ test('sette e mezzo: variante «la matta da sola vale mezzo» e varianti sconosc
   assert.equal(game.view(s, 1).players[1].total, 7);
   assert.throws(() => resolveOptions(game, { monete: 75 }), RuleError);
   assert.throws(() => resolveOptions(game, { tripla: true }), RuleError);
-  assert.deepEqual(Object.keys(game.options), ['monete', 'mani', 'pari', 'reale', 'mattaDaSola'], 'solo le varianti utili con la posta fissa');
+  assert.deepEqual(Object.keys(game.options), ['monete', 'mani', 'pari', 'reale', 'mattaDaSola', 'cambio'], 'solo le varianti utili con la posta fissa');
   for (const k of ['posta', 'puntataMassima', 'puntata']) assert.throws(() => createMatch(game, { seats: 3, seed: SEED, options: { [k]: 'libera' } }), RuleError, `${k} non si può scegliere`);
-  assert.deepEqual(resolveOptions(game, {}), { monete: 20, mani: 10, pari: 'vince il banco', reale: 'sette e figura', mattaDaSola: 'da 1 a 7' });
+  assert.deepEqual(resolveOptions(game, {}), { monete: 20, mani: 10, pari: 'vince il banco', reale: 'sette e figura', mattaDaSola: 'da 1 a 7', cambio: 'no' });
 });
 
 test('sette e mezzo: mazzo finito, non si può più chiedere carta', () => {
@@ -494,6 +494,8 @@ test('sette e mezzo: posta fissa, fine dopo N mani e classifica per monete', () 
 });
 
 const members = [0, 1, 2].map((seat) => ({ id: `g${seat}`, name: ['Ada', 'Pino', '<b>Lella'][seat], seat, bot: null }));
+/** Una «partita» finta intorno a uno stato preparato, per disegnarlo con stFor. */
+const matchOf = (s) => ({ options: s.options, view: (seat) => game.view(s, seat), legal: (seat) => game.legal(s, seat), status: () => game.status(s) });
 const stFor = (m, seat) => ({ table: { members, options: m.options, game: 'sette-e-mezzo' }, me: seat == null ? null : { seat, id: `g${seat}` },
   view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() });
 /** Gioca tutta la partita raccogliendo ciò che disegnano TV e telefoni, e controlla i nomi dei pulsanti. */
@@ -566,4 +568,96 @@ test('sette e mezzo: interfaccia con la posta libera (interna): pulsanti di punt
   assert.equal(ui.act(stFor(m, 0), 'punta:5'), null, 'il banco non punta');
   assert.match(ui.hand(stFor(m, 1)), /data-act="punta:10"/);
   assert.match(drawAll(m), /data-act="punta:1"/);
+});
+
+// Variante `cambio` (varianti-regionali.md §2.8 e §4.1 n. 9; Wikipedia, pagat): chi ha come carta coperta un 4 (o un
+// 3) la può cambiare al suo turno. La carta cambiata la vedono solo lui e il banco, gli altri a fine mano.
+test('sette e mezzo cambio: di base no; «Solo il 4», «Il 3 e il 4»; solo al primo turno, mai il banco', () => {
+  assert.equal(game.options.cambio.default, 'no');
+  const fx = (cambio, hidden, stock = ['C6', 'S1', 'B2', 'D2']) => rigged({ hidden, stock, fixed: true, options: cambio ? { cambio } : {} });
+  assert.ok(!game.legal(fx(null, ['B5', 'C4', 'S3']), 1).some((a) => a.type === 'cambia'), 'di base non si cambia');
+  assert.throws(() => game.apply(fx(null, ['B5', 'C4', 'S3']), 1, { type: 'cambia' }), RuleError);
+  let s = fx('solo il 4', ['B4', 'C4', 'S3']);
+  assert.ok(game.legal(s, 1).some((a) => a.type === 'cambia'), 'il 4 si cambia');
+  assert.ok(!game.legal(s, 2).some((a) => a.type === 'cambia'), 'non è il suo turno');
+  s = game.apply(s, 1, { type: 'cambia' });
+  assert.deepEqual(s.hands[1].cards, ['C6'], 'la carta nuova dal mazzo prende il posto della coperta');
+  assert.equal(s.hands[1].bruciata, 'C4');
+  assert.equal(s.turn, 1, 'poi chiede carta o sta, come sempre');
+  assert.ok(!game.legal(s, 1).some((a) => a.type === 'cambia'), 'una volta sola');
+  assert.deepEqual(game.legal(s, 1), [{ type: 'carta' }, { type: 'sto' }]);
+  s = game.apply(s, 1, { type: 'sto' });
+  assert.ok(!game.legal(s, 2).some((a) => a.type === 'cambia'), 'con «Solo il 4» il 3 non si cambia');
+  s = game.apply(s, 2, { type: 'sto' });
+  assert.equal(s.phase, 'banco');
+  assert.ok(!game.legal(s, 0).some((a) => a.type === 'cambia'), 'il banco (posto 0, con un 4) non cambia');
+  const t = fx('il 3 e il 4', ['B5', 'C1', 'S3']);
+  assert.ok(!game.legal(t, 1).some((a) => a.type === 'cambia'), 'l’asso no');
+  const t2 = game.apply(t, 1, { type: 'sto' });
+  assert.ok(game.legal(t2, 2).some((a) => a.type === 'cambia'), 'con «Il 3 e il 4» anche il 3');
+  // dopo aver chiesto carta non si cambia più
+  const u = game.apply(fx('il 3 e il 4', ['B5', 'C4', 'S3']), 1, { type: 'carta' });
+  assert.ok(!game.legal(u, 1).some((a) => a.type === 'cambia'));
+  // mazzo finito: niente cambio
+  assert.ok(!game.legal(fx('solo il 4', ['B5', 'C4', 'S3'], []), 1).some((a) => a.type === 'cambia'));
+});
+
+test('sette e mezzo cambio: la carta cambiata la vedono chi l’ha cambiata e il banco; gli altri e la TV a fine mano', () => {
+  let s = rigged({ hidden: ['B5', 'C4', 'S6'], stock: ['C6', 'S1', 'B2'], fixed: true, options: { cambio: 'solo il 4' } });
+  s = game.apply(s, 1, { type: 'cambia' });
+  const v = (seat) => game.view(s, seat);
+  assert.equal(v(1).players[1].bruciata, 'C4', 'chi l’ha cambiata');
+  assert.equal(v(0).players[1].bruciata, 'C4', 'il banco');
+  assert.equal(v(2).players[1].bruciata, null, 'gli altri giocatori no');
+  assert.equal(v(null).players[1].bruciata, null, 'la TV no');
+  for (const seat of [2, null]){
+    const json = JSON.stringify(v(seat));
+    assert.ok(!json.includes('"C4"') && !json.includes('"C6"'), `posto ${seat}: né la carta cambiata né la nuova`);
+    assert.equal(v(seat).players[1].cambiata, true, 'che ci sia stato un cambio lo sanno tutti');
+  }
+  assert.ok(!JSON.stringify(v(0)).includes('"C6"'), 'il banco non vede la carta nuova');
+  // la TV e il telefono di un altro giocatore: la targhetta, mai la carta
+  const tv = ui.table(stFor(matchOf(s), null));
+  assert.ok(tv.includes('Cambiata') && !tv.includes('data-card="C4"'));
+  const banco = ui.table(stFor(matchOf(s), 0));
+  assert.ok(banco.includes('data-card="C4"'), 'il banco la vede al posto di chi ha cambiato');
+  // a fine mano tutti
+  s = game.apply(game.apply(game.apply(s, 1, { type: 'sto' }), 2, { type: 'sto' }), 0, { type: 'sto' });
+  assert.equal(s.phase, 'riepilogo');
+  assert.equal(game.view(s, null).players[1].bruciata, 'C4');
+  assert.equal(game.view(s, 2).players[1].bruciata, 'C4');
+});
+
+test('sette e mezzo cambio: il computer cambia il 4 e gioca solo mosse valide; partite intere senza carte altrui nella vista', () => {
+  const s = rigged({ hidden: ['B5', 'C4', 'S6'], stock: ['C6', 'S1', 'B2'], fixed: true, options: { cambio: 'il 3 e il 4' } });
+  assert.deepEqual(chooseMove(game.view(s, 1), game.legal(s, 1), { level: 'normale', rnd: () => 0.5 }), { type: 'cambia' });
+  let swaps = 0;
+  for (const cambio of ['solo il 4', 'il 3 e il 4']) for (let n = 3; n <= 9; n += 3){
+    const seed = seedOf(n * 13 + cambio.length);
+    const rng = createRng(seed);
+    const m = createMatch(game, { seats: n, seed, options: { mani: 10, cambio } });
+    const r = playOut(m, (legal, seat) => {
+      const a = chooseMove(m.view(seat), legal, { level: ['facile', 'normale', 'bravo'][seat % 3], rnd: rng.next });
+      assert.ok(legal.some((x) => JSON.stringify(x) === JSON.stringify(a)), `mossa non valida: ${JSON.stringify(a)}`);
+      if (a.type === 'cambia') swaps++;
+      return a;
+    }, { seatPick: () => m.status().turn, each(mm){
+      const st = mm.state();
+      if (st.phase === 'riepilogo' || st.phase === 'over') return;
+      for (const viewer of [null, ...seatsOf(mm)]){
+        const json = JSON.stringify(mm.view(viewer));
+        st.hands.forEach((h, i) => {
+          if (!h || i === viewer) return;
+          if (!h.shown) assert.ok(!json.includes(`"${h.cards[0]}"`), `la coperta del posto ${i} nella vista di ${viewer}`);
+          if (h.bruciata && viewer !== st.banco) assert.ok(!json.includes(`"${h.bruciata}"`), `la cambiata del posto ${i} nella vista di ${viewer}`);
+        });
+      }
+    } });
+    assert.equal(sum(r.chips), n * 20, 'i gettoni si conservano');
+  }
+  assert.ok(swaps > 0, 'il computer ha cambiato davvero');
+  // il telefono: «Cambia» tra le mosse
+  const st = stFor(matchOf(s), 1);
+  assert.ok(ui.hand(st).includes('data-act="cambia"'));
+  assert.deepEqual(ui.act(st, 'cambia'), { type: 'cambia' });
 });

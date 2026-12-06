@@ -26,7 +26,20 @@
 //   batte sempre il 7 e mezzo con più carte).
 // - Rimescolata: pagat mescola e taglia a ogni mano; Wikipedia non lo dice (cita solo il banco che passa «a mazzo
 //   esaurito» quando il reale non è pagato doppio). Qui: mazzo intero rimescolato a ogni mano.
-// - Varianti delle fonti NON realizzate: coppia di sette pagata tripla, 3 o 4 «bruciabile», asso a mezzo punto,
+// - Cambiare la prima carta (3 o 4), variante `cambio`. Wikipedia: «se si riceve come prima carta un 4, si può
+//   scegliere se cambiare carta o tenere il 4» e «In alcune varianti di gioco se uno o più giocatori possiedono come
+//   prima carta ... un 3 o un 4 hanno la possibilità di "bruciare" la loro carta all'inizio del gioco, ossia mostrarla
+//   al banco che dovrà prenderla e annullarla cedendo ai giocatori un'altra carta.» pagat: «Some allow a player whose
+//   initial face down card is a 4 to exchange it, receiving a new card from the dealer when his turn comes.»
+//   Valori: «no» (predefinito: per tutte e due le fonti è una variante), «solo il 4», «il 3 e il 4». Mossa `cambia`:
+//   al proprio turno, prima di chiedere carta, solo per i giocatori (le fonti parlano di giocatori che ricevono la
+//   carta dal banco: il banco non cambia), solo con il 3 o il 4 come carta coperta e con il mazzo non finito. La carta
+//   nuova arriva dal mazzo e prende il posto di quella coperta: resta coperta come lei (pagat dice «a new card», senza
+//   scoprirla). SCELTA DI PROGETTO sulla carta cambiata (le fonti non parlano degli altri giocatori): si mette da
+//   parte, la vedono chi l'ha cambiata e il banco (Wikipedia: «mostrarla al banco»); gli altri giocatori e la TV
+//   sanno solo che c'è stato un cambio (si fa davanti a tutti) e la vedono scoperta a fine mano, come le carte coperte.
+//   Fonti: varianti-regionali.md §2.8 e §4.1 n. 9 (ramo ci/varianti).
+// - Varianti delle fonti NON realizzate: coppia di sette pagata tripla, asso a mezzo punto,
 //   banco che passa a mazzo finito, banco venduto, carte chieste coperte (Spagna).
 //
 // ADATTAMENTI DEL PROGETTO (non sono regole tradizionali, le fonti non ne parlano):
@@ -60,6 +73,16 @@ const OPT = {
   libera: 'libera',
 };
 const FIXED_STAKE = 1;
+export const CAMBIO = Object.freeze({ no: 'no', quattro: 'solo il 4', treQuattro: 'il 3 e il 4' });
+/** Il posto può cambiare la sua carta coperta adesso (variante `cambio`)? */
+function canSwap(s, seat){
+  const opt = s.options.cambio || CAMBIO.no;
+  if (opt === CAMBIO.no || s.phase !== 'giro' || s.turn !== seat || seat === s.banco || !s.stock.length) return false;
+  const h = s.hands[seat];
+  if (!h || h.cards.length !== 1 || h.bruciata) return false;
+  const r = rankOf(h.cards[0]);
+  return r === 4 || (r === 3 && opt === CAMBIO.treQuattro);
+}
 const free = (s) => s.options.posta === OPT.libera;
 
 const plain = (card) => (rankOf(card) <= 7 ? rankOf(card) : 0.5);
@@ -178,6 +201,9 @@ export default {
     mattaDaSola: { default: 'da 1 a 7', values: ['da 1 a 7', OPT.mattaMezzo], advanced: true,
       label: 'La matta da sola vale', names: { 'da 1 a 7': 'Da 1 a 7', [OPT.mattaMezzo]: 'Mezzo punto' },
       help: 'Il re di denari, se è la tua unica carta, vale quanto ti conviene oppure solo mezzo punto.' },
+    cambio: { default: CAMBIO.no, values: [CAMBIO.no, CAMBIO.quattro, CAMBIO.treQuattro], advanced: true,
+      label: 'Prima carta 3 o 4: si cambia?', names: { [CAMBIO.no]: 'No', [CAMBIO.quattro]: 'Solo il 4', [CAMBIO.treQuattro]: 'Il 3 e il 4' },
+      help: 'Se la tua carta coperta è un 4 (o un 3), al tuo turno, prima di chiedere carta, puoi cambiarla con una del mazzo. Quella che cambi la vede solo il banco, gli altri a fine mano.' },
   },
 
   setup({ seats, options, rng }){
@@ -195,7 +221,9 @@ export default {
     }
     if (s.phase === 'giro' || s.phase === 'banco'){
       if (s.turn !== seat) return [];
-      return s.stock.length ? [{ type: 'carta' }, { type: 'sto' }] : [{ type: 'sto' }];
+      const out = s.stock.length ? [{ type: 'carta' }, { type: 'sto' }] : [{ type: 'sto' }];
+      if (canSwap(s, seat)) out.push({ type: 'cambia' });
+      return out;
     }
     if (s.phase === 'riepilogo'){
       const out = seat === s.banco ? [{ type: 'avanti' }] : [];
@@ -217,6 +245,14 @@ export default {
       if (!betChoices(s.options.puntataMassima ?? 10, s.chips[seat]).includes(action.amount)) throw new RuleError('Scegli tra i gettoni proposti.');
       s.bets[seat] = action.amount;
       if (s.order.every((p) => s.bets[p] != null)){ s.phase = 'giro'; s.turn = s.order[0]; }
+      return s;
+    }
+
+    if (type === 'cambia'){
+      if (!canSwap(s, seat)) throw new RuleError('Ora non puoi cambiare la carta.');
+      const h = s.hands[seat];
+      h.bruciata = h.cards[0];
+      h.cards[0] = s.stock.shift();
       return s;
     }
 
@@ -255,10 +291,12 @@ export default {
     const open = s.phase === 'riepilogo' || s.phase === 'over';
     const blind = s.phase === 'puntate' && s.options.puntata === OPT.prima;   // si punta senza aver visto la carta
     const players = s.hands.map((h, i) => {
-      if (!h) return { in: false, cards: [], state: 'fuori', total: null, open: 0, reale: false };
+      if (!h) return { in: false, cards: [], state: 'fuori', total: null, open: 0, reale: false, cambiata: false, bruciata: null };
       const see = open || h.shown || (i === seat && !blind);
       const up = h.cards.slice(1);
-      return { in: true, cards: see ? h.cards.slice() : [null, ...up], state: h.state,
+      // la carta cambiata (variante `cambio`): la vedono chi l'ha cambiata e il banco; gli altri a fine mano
+      const burnt = h.bruciata && (open || i === seat || (seat != null && seat === s.banco)) ? h.bruciata : null;
+      return { in: true, cards: see ? h.cards.slice() : [null, ...up], state: h.state, cambiata: !!h.bruciata, bruciata: burnt,
         total: see ? valueOf(s, h.cards) : null,                         // null: c'è una carta coperta che non puoi vedere
         open: up.length ? valueOf(s, up) : 0,                            // punti delle sole carte scoperte
         reale: see && realeOf(s, h.cards) };
