@@ -12,22 +12,25 @@ const chieste = [];               // gli indirizzi chiesti con fetch
 
 class FakeWS {
   constructor(url){ this.url = url; this.readyState = 0; this.sent = []; made.push(this); }
-  send(t){ this.sent.push(t); }
-  close(){ if (this.readyState === 3) return; this.readyState = 3; queueMicrotask(() => this.onclose?.({ code: 1000 })); }
+  // eco: il tavolo risponde «pong» a ogni battito (risposta automatica del Durable Object)
+  send(t){ this.sent.push(t); if (t === 'ping' && this.eco) queueMicrotask(() => this.readyState === 1 && this.riceve('pong')); }
+  close(code){ if (this.readyState === 3) return; this.readyState = 3; this.chiusoCon = code; queueMicrotask(() => this.onclose?.({ code: code ?? 1005 })); }
   apri(){ this.readyState = 1; this.onopen?.(); }
   cade(){ this.readyState = 3; this.onclose?.({ code: 1006 }); }
   riceve(m){ this.onmessage?.({ data: typeof m === 'string' ? m : JSON.stringify(m) }); }
 }
 const ultimo = () => made[made.length - 1];
 
-// finestra e documento: quanto basta per gli eventi online, offline, pageshow e visibilitychange
+// finestra e documento: quanto basta per gli eventi online, offline, pageshow, pagehide, visibilitychange e resume;
+// navigator.connection come Chrome su Android: il tipo di rete e le stime che cambiano di continuo
 const finestra = new EventTarget(), documento = new EventTarget();
 documento.visibilityState = 'visible';
+const tipoRete = Object.assign(new EventTarget(), { type: 'wifi', rtt: 50 });
 const salvati = {};
 for (const [k, v] of Object.entries({
   WebSocket: FakeWS, location: { origin: 'https://tavolata.test' },
   addEventListener: finestra.addEventListener.bind(finestra), removeEventListener: finestra.removeEventListener.bind(finestra),
-  document: documento,
+  document: documento, navigator: { connection: tipoRete },
   localStorage: { m: new Map(), getItem(k){ return this.m.get(k) ?? null; }, setItem(k, v){ this.m.set(k, String(v)); }, removeItem(k){ this.m.delete(k); } },
   fetch: async (url) => {
     chieste.push(url);
@@ -43,7 +46,7 @@ const { TABLE_LIMITS } = await import('../../services/table/src/table.js');
 /** Un tavolo collegato con l'orologio finto: lo stato del collegamento (onLink) finisce in links. */
 function collega(t, extra = {}){
   made.length = 0; chieste.length = 0; rete = true; risposta = { status: 200, body: { code: CODE } };
-  documento.visibilityState = 'visible';
+  documento.visibilityState = 'visible'; tipoRete.type = 'wifi'; tipoRete.rtt = 50;
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
   const links = [], stati = [];
   const conn = connectTable({ code: CODE, role: 'p', name: 'Anna', onState: (s) => stati.push(s), onError(){}, onLink: (s) => links.push(s), ...extra });
@@ -166,22 +169,201 @@ test('rete: al ritorno della pagina (visibilitychange) si riprova subito; a pagi
   assert.equal(made.length, prima + 1, 'pagina di nuovo visibile: tentativo subito');
 });
 
+const STATO = { t: 'stato', table: { phase: 'partita' }, me: { id: 'g1', seat: 0 } };
+/** Fa correre l'orologio finché la barra resta «ok» (al più entro ms): quanto ci ha messo. */
+async function finoAllaBarra(t, links, ms = 60000){
+  const t0 = Date.now();
+  while (links.at(-1) === 'ok' && Date.now() - t0 < ms){ t.mock.timers.tick(100); await giro(); }
+  return Date.now() - t0;
+}
+
 test('rete: un collegamento che non risponde più al battito si chiude e si riprende', async (t) => {
   const { links } = collega(t);
-  const ws = ultimo(); ws.apri();
-  await corri(t, 20000, 1000);
-  assert.deepEqual(ws.sent.filter((m) => m === 'ping'), ['ping'], 'battito ogni 20 s');
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  await corri(t, 5000, 1000);
+  assert.deepEqual(ws.sent.filter((m) => m === 'ping'), ['ping'], 'a pagina visibile un battito ogni 5 s');
   ws.riceve('pong');
-  await corri(t, 10000, 1000);
+  await corri(t, 4000, 1000);
   assert.equal(made.length, 1, 'ha risposto: resta lo stesso collegamento');
   // la galleria senza che il telefono se ne accorga: il socket sembra aperto ma nessuno risponde più
   rete = false;
-  await corri(t, 10000, 1000);               // secondo battito a 40 s, nessuna risposta
-  await corri(t, 7000, 1000);
+  await corri(t, 1000, 1000);                // secondo battito a 5 s dalla risposta, nessuna risposta
+  await corri(t, 5000, 1000);
   assert.equal(links.at(-1), 'attesa', 'collegamento muto: la barra compare');
   assert.equal(ws.readyState, 3, 'il socket muto si chiude');
   await corri(t, 1000, 100);
   assert.equal(made.length, 2, 'e si riprova');
+});
+
+// Super Shot (link-life.js, LIFE): ogni messaggio vale come segno di vita. Qui: un battito ogni 5 s e 5 s per la
+// risposta, solo a pagina visibile. Prima: un battito ogni 20 s e 6 s di finestra, anche a pagina nascosta.
+test('rete: a pagina visibile un collegamento muto (Wi-Fi → 4G, galleria) si nota entro 10 s; a pagina nascosta nessun battito', async (t) => {
+  const { links } = collega(t);
+  const ws = ultimo(); ws.apri(); ws.eco = true; ws.riceve(STATO);
+  await corri(t, 30000, 100);
+  assert.equal(links.at(-1), 'ok');
+  const battiti = ws.sent.filter((m) => m === 'ping').length;
+  assert.ok(battiti >= 5 && battiti <= 6, `un battito ogni 5 s a pagina visibile: ${battiti} in 30 s`);
+  // la strada muore (il telefono passa dal Wi-Fi ai dati): il socket resta aperto, nessuna risposta, nessun evento
+  ws.eco = false;
+  const dt = await finoAllaBarra(t, links);
+  assert.ok(dt <= 10000, `collegamento muto notato in ${dt} ms, al più 10 s (prima fino a 26 s)`);
+  assert.equal(ws.readyState, 3);
+  // il tentativo dopo riesce; la pagina si nasconde (schermo spento): nessun battito finché non torna
+  await corri(t, 1000, 100);
+  const ws2 = ultimo(); ws2.apri(); ws2.eco = true; ws2.riceve(STATO);
+  documento.visibilityState = 'hidden'; documento.dispatchEvent(new Event('visibilitychange'));
+  const prima = ws2.sent.length;
+  await corri(t, 60000, 1000);
+  assert.equal(ws2.sent.length, prima, 'a pagina nascosta nessun battito');
+  assert.equal(links.at(-1), 'ok');
+  documento.visibilityState = 'visible'; documento.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(ws2.sent.at(-1), 'ping', 'pagina di nuovo visibile: subito un battito');
+});
+
+// Super Shot (link-life.js, lateMs): un controllo che scatta con più di 2,5 s di ritardo vuol dire che la pagina stessa
+// era ferma (timer sospesi dal sistema): quel giro non giudica, si manda un battito nuovo con una finestra breve.
+test('rete: un controllo in ritardo (pagina ferma) non dichiara caduto il collegamento: battito nuovo e finestra breve', async (t) => {
+  const { links } = collega(t);
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  await corri(t, 5000, 100);
+  assert.equal(ws.sent.at(-1), 'ping', 'battito a 5 s');
+  let n = ws.sent.length;
+  // la pagina resta ferma 9 s: la finestra della risposta scade con 4 s di ritardo
+  t.mock.timers.tick(9000); await giro();
+  assert.equal(links.at(-1), 'ok', 'un controllo in ritardo non giudica');
+  assert.equal(ws.readyState, 1);
+  assert.equal(ws.sent.length, n + 1, 'un battito nuovo'); assert.equal(ws.sent.at(-1), 'ping');
+  ws.riceve('pong');                          // la risposta era in coda: il collegamento è vivo
+  await corri(t, 4000, 100);
+  assert.equal(made.length, 1); assert.equal(links.at(-1), 'ok');
+  // un'altra pausa, e stavolta nessuna risposta (la strada è morta): 3 s dopo il battito nuovo il collegamento si lascia
+  await corri(t, 1000, 100);
+  n = ws.sent.length; rete = false;
+  t.mock.timers.tick(9000); await giro();
+  assert.equal(ws.sent.length, n + 1, 'battito nuovo dopo la pausa');
+  await corri(t, 2900, 100);
+  assert.equal(links.at(-1), 'ok');
+  await corri(t, 200, 100);
+  assert.equal(links.at(-1), 'attesa', 'nessuna risposta nella finestra breve: collegamento muto');
+});
+
+// Super Shot (link-life.js, netTypeChanged e SUSPECT_MS; racchetta.js, onVisible): quando cambia davvero il tipo di
+// rete si controlla subito, con 4 s per la risposta; al ritorno della pagina (visibilitychange, resume) con 3 s.
+test('rete: tipo di rete cambiato (Wi-Fi ↔ dati) → battito subito e 4 s; ritorno della pagina e «resume» → 3 s', async (t) => {
+  const { links } = collega(t);
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  await corri(t, 1000, 100);
+  tipoRete.rtt = 300; tipoRete.dispatchEvent(new Event('change'));
+  assert.equal(ws.sent.filter((m) => m === 'ping').length, 0, 'cambiano solo le stime: niente');
+  rete = false;                               // la strada di prima è morta, anche per la GET
+  tipoRete.type = 'cellular'; tipoRete.dispatchEvent(new Event('change'));
+  assert.equal(ws.sent.at(-1), 'ping', 'tipo di rete cambiato: subito un battito');
+  await corri(t, 3900, 100);
+  assert.equal(links.at(-1), 'ok');
+  await corri(t, 200, 100);
+  assert.equal(links.at(-1), 'attesa', 'nessuna risposta in 4 s: la strada di prima è morta');
+  // il collegamento nuovo; il telefono si spegne e si riaccende con la strada morta
+  await corri(t, 1000, 100);
+  const ws2 = ultimo(); ws2.apri(); ws2.riceve(STATO);
+  documento.visibilityState = 'hidden'; documento.dispatchEvent(new Event('visibilitychange'));
+  await corri(t, 30000, 1000);
+  documento.visibilityState = 'visible'; documento.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(made.length, 2, 'a pagina nascosta nessun battito, quindi nessun giudizio');
+  assert.equal(ws2.sent.at(-1), 'ping');
+  await corri(t, 2900, 100);
+  assert.equal(links.at(-1), 'ok');
+  await corri(t, 200, 100);
+  assert.equal(links.at(-1), 'attesa', 'al ritorno della pagina 3 s per la risposta (prima 6 s)');
+  // pagina sospesa e ripresa da Chrome su Android («resume»): come il ritorno della pagina
+  await corri(t, 1000, 100);
+  const ws3 = ultimo(); ws3.apri(); ws3.riceve(STATO);
+  documento.dispatchEvent(new Event('resume'));
+  assert.equal(ws3.sent.at(-1), 'ping', '«resume»: subito un battito');
+  ws3.riceve('pong');
+  await corri(t, 4000, 100);
+  assert.equal(made.length, 3, 'ha risposto: resta lo stesso collegamento');
+});
+
+// Super Shot (racchetta.js, pageGoing): la pagina che se ne va lo dice subito. Qui: il collegamento si chiude pulito
+// (il tavolo vede l'uscita adesso, e l'orologio dei 60 s del capotavola parte da adesso) ma non per sempre, e la
+// pagina può entrare nella cache del browser; ripresa dalla cache (pageshow persisted) si ricollega subito.
+test('rete: pagehide chiude il collegamento pulito senza chiuderlo per sempre; pageshow dalla cache lo riapre', async (t) => {
+  const { links } = collega(t);
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  finestra.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+  assert.equal(ws.readyState, 3, 'collegamento chiuso subito: il tavolo vede l’uscita');
+  assert.equal(ws.chiusoCon, 1000, 'chiusura pulita');
+  await corri(t, 30000, 1000);
+  assert.equal(made.length, 1, 'pagina andata via: nessun tentativo');
+  assert.ok(!links.includes('assente'));
+  finestra.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  assert.equal(made.length, 2, 'ripresa dalla cache: tentativo subito');
+  ultimo().apri();
+  assert.equal(links.at(-1), 'ok');
+  assert.equal(JSON.parse(ultimo().sent[0]).key, JSON.parse(ws.sent[0]).key, 'la stessa chiave: lo stesso posto');
+  // pagehide senza cache: la pagina che torna (pageshow non dalla cache, o di nuovo visibile) riapre comunque
+  finestra.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: false }));
+  assert.equal(ultimo().readyState, 3);
+  finestra.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: false }));
+  assert.equal(made.length, 3, 'pageshow dopo pagehide, anche senza cache: tentativo subito');
+  ultimo().apri();
+  finestra.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: false }));
+  documento.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(made.length, 4, 'pagina di nuovo visibile: tentativo subito');
+  finestra.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: false }));
+  assert.equal(made.length, 4, 'tentativo già in corso: il pageshow non ne apre un altro');
+});
+
+test('rete: send() a collegamento chiuso → false e un tentativo subito (al più uno al secondo); aperto → true', async (t) => {
+  const { conn, links } = collega(t);
+  const mossa = { t: 'mossa', action: { type: 'gioca', carta: 'B1' } };
+  ultimo().apri(); ultimo().riceve(STATO);
+  assert.equal(conn.send(mossa), true, 'collegamento aperto: la mossa parte');
+  ultimo().riceve(STATO);
+  ultimo().cade();
+  await senzaRete(t, 30000);                  // ormai l'attesa è di 8 s
+  // il prossimo tentativo fallisce: da qui 8 s di attesa
+  const visti = made.length;
+  while (made.length === visti){ t.mock.timers.tick(50); await giro(); }
+  ultimo().cade(); await giro();
+  rete = true;
+  const n = made.length;
+  t.mock.timers.tick(1000); await giro();
+  assert.equal(made.length, n, 'nessun tentativo nel primo secondo dell’attesa');
+  assert.equal(conn.send(mossa), false, 'collegamento chiuso: la mossa non parte');
+  assert.equal(made.length, n + 1, 'un tocco vuol dire che la persona c’è: tentativo subito');
+  assert.equal(conn.send(mossa), false);
+  assert.equal(made.length, n + 1, 'tentativo in corso: nessun altro');
+  ultimo().cade(); await giro();
+  conn.send(mossa);
+  assert.equal(made.length, n + 1, 'tocchi di fila: al più un tentativo al secondo');
+  t.mock.timers.tick(1000); await giro();
+  conn.send(mossa);
+  assert.equal(made.length, n + 2);
+  ultimo().apri();
+  assert.equal(links.at(-1), 'ok');
+});
+
+// Il tavolo risponde sempre a un messaggio, a quel collegamento: uno stato (broadcast di durable.js e del server di
+// sviluppo dopo handle() riuscito: changed è sempre vero) o un errore (handle() non riuscito). Se dopo una mossa non
+// arriva niente in 4 s, il collegamento è muto.
+test('rete: dopo una mossa senza nessuna risposta in 4 s il collegamento si lascia; con uno stato o un errore no', async (t) => {
+  const { conn, links } = collega(t);
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  const mossa = { t: 'mossa', action: { type: 'gioca', carta: 'B1' } };
+  conn.send(mossa);
+  await corri(t, 1000, 100);
+  ws.riceve({ t: 'errore', code: 'turno', msg: 'Non tocca a te.' });
+  await corri(t, 4000, 100);
+  assert.equal(made.length, 1); assert.equal(links.at(-1), 'ok', 'un errore è una risposta');
+  rete = false;                               // la strada muore senza che il telefono se ne accorga
+  conn.send(mossa);
+  await corri(t, 3900, 100);
+  assert.equal(links.at(-1), 'ok');
+  await corri(t, 200, 100);
+  assert.equal(links.at(-1), 'attesa', 'nessuna risposta alla mossa in 4 s: collegamento muto');
+  assert.equal(ws.readyState, 3);
 });
 
 test('rete: «offline» chiude il collegamento che sembra aperto e mostra subito la barra; il ritorno della pagina lo controlla', async (t) => {
@@ -359,3 +541,30 @@ test('rete: il nome dato con nome() (un posto ripreso da un telefono prestato, b
 });
 
 test.after(() => { for (const [k, d] of Object.entries(salvati)){ if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });
+
+// Ordine vero degli eventi al ritorno dalla cache del browser (specifica HTML): prima visibilitychange (visibile), poi
+// pageshow con persisted. Il secondo non deve buttare via il collegamento aperto dal primo.
+test('rete: ritorno dalla cache con visibilitychange e poi pageshow: un solo tentativo', async (t) => {
+  collega(t);
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  documento.visibilityState = 'hidden';
+  documento.dispatchEvent(new Event('visibilitychange'));
+  finestra.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+  assert.equal(made.length, 1);
+  documento.visibilityState = 'visible';
+  documento.dispatchEvent(new Event('visibilitychange'));
+  finestra.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  assert.equal(made.length, 2, 'un solo collegamento nuovo');
+  assert.equal(ultimo().readyState, 0, 'il tentativo è ancora quello in apertura');
+});
+
+// Il tavolo che chiede alla lega (o consegna il rapporto di fine partita) può rispondere dopo mossaMs: «lega», «via» e
+// «ancora» non aprono la finestra breve.
+test('rete: i messaggi che aspettano una lega non contano il collegamento come morto dopo 4 s', async (t) => {
+  const { links, conn } = collega(t);
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  assert.ok(conn.send({ t: 'lega', code: 'ABCDEF' }));
+  await corri(t, 4500, 500);
+  assert.notEqual(links.at(-1), 'non-risponde');
+  assert.equal(made.length, 1, 'nessun nuovo tentativo');
+});
