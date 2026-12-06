@@ -43,6 +43,20 @@ test('meno movimento: snapshot e play non toccano la pagina (nessuna animazione)
   try { assert.equal(snapshot(pagina).size, 0); } finally { via(); }
 });
 
+test('movimento: le carte che il gioco gira sul posto (data-gira, il Cucù) non volano e non entrano dal mazzo', () => {
+  const carta = (k, gira) => ({ animate(){ this.mosse = (this.mosse || 0) + 1; return {}; }, getAttribute: (a) => (a === 'data-card' ? k : null),
+    closest: (sel) => (sel === '[data-gira]' && gira ? {} : null), getBoundingClientRect: () => ({ left: 10, top: 10, width: 50, height: 80 }) });
+  const girata = carta('B5', true), nuova = carta('C7', false);
+  const pagina = { querySelectorAll: (sel) => (sel === '[data-card]' ? [girata, nuova] : []), querySelector: () => null };
+  finto({ tokens: { '--dur-2': '200ms', '--dur-3': '320ms', '--dur-4': '480ms' } });
+  try {
+    const prima = new Map(); prima.fatto = true;   // annotato con il movimento acceso, senza carte (la girata comincia)
+    play(pagina, prima);
+    assert.equal(nuova.mosse, 1, 'una carta nuova entra dal mazzo (M3)');
+    assert.equal(girata.mosse, undefined, 'quella che si gira sul posto no: il giro è suo (games/cucu/style.css)');
+  } finally { via(); }
+});
+
 test('meno movimento: i token valgono 0 anche sulla TV; sulla TV con il movimento ×1,25 (13 §3)', () => {
   const t = css('apps/hub/src/tokens.css');
   // le quattro durate e i due tempi delle scene; i nomi di prima restano come alias

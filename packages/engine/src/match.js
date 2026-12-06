@@ -7,10 +7,11 @@
 //   id                     nome tecnico
 //   name                   (facoltativo) il nome del gioco come si scrive nelle frasi: «Scala 40», «Cucù»
 //   players                { min, max } oppure { allowed: [2, 4] }
-//   options                { chiave: { default, values: [...], label, names, help, advanced, when } } varianti
+//   options                { chiave: { default, values: [...], label, names, help, advanced, regola, when } } varianti
 //                          riconosciute, scelte prima di iniziare. Il motore legge solo default e values; gli altri
 //                          campi sono i testi per chi sceglie (label = la domanda, names = il nome di ogni valore,
-//                          help = che cosa cambia, advanced = secondo livello, when = { seats?, options? } quando vale)
+//                          help = che cosa cambia, advanced = secondo livello, regola: false = una scelta del tavolo che
+//                          non cambia le regole, when = { seats?, options? } quando vale)
 //   setup({ seats, options, rng }) → stato (solo dati JSON)
 //   legal(stato, posto)    → elenco di mosse valide per quel posto (vuoto se non tocca a lui)
 //   apply(stato, posto, mossa) → nuovo stato; lancia RuleError se la mossa non è valida. Non modifica lo stato dato.

@@ -8,7 +8,7 @@ import { CATALOG, giocabili, giochiDi, gameInfo, durataTesto } from '../../games
 import { GUIDE, guida } from '../../games/guide.js';
 import { GAMES } from '../../games/index.js';
 import { seatsAllowed } from '../../packages/engine/src/match.js';
-import { optName, predefinite, classiche, riassuntoRegole, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
+import { optName, predefinite, classiche, riassuntoRegole, regoleCambiate, scelteTavolo, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
 import { menuScreen, stagioneFeste, sceltaComputer } from '../../apps/hub/src/menu.js';
 import { ricordo } from '../../apps/hub/src/store.js';
 
@@ -167,6 +167,41 @@ test('regole di ogni gioco: predefinite = classiche, foglio con le sezioni, pill
     const visibile = (html + pill).replace(/<[^>]*>/g, ' ');   // i nomi interni delle opzioni (chiave «monete») non si vedono
     assert.ok(!DENARO.test(visibile), `${g.id}: parole di denaro visibili`);
   }
+});
+
+test('scelte del tavolo che non sono regole (regola: false): il Cucù con «Ognuno gira la sua» resta con le regole classiche', () => {
+  const rules = GAMES.cucu.rules, ognuno = rules.options.girata.values[1];
+  assert.equal(rules.options.girata.regola, false);
+  // contano solo le regole: la scelta del tavolo da sola non cambia niente
+  assert.equal(classiche(rules, { girata: ognuno }), true);
+  assert.equal(regoleCambiate(rules, { girata: ognuno }), 0);
+  assert.equal(riassuntoRegole(rules, { girata: ognuno }), 'classiche');
+  assert.equal(regoleCambiate(rules, { girata: ognuno, vite: 5 }), 1);
+  assert.equal(riassuntoRegole(rules, { girata: ognuno, vite: 5 }), 'Vite a testa: 5 vite');
+  // «Torna alle regole classiche» tiene le scelte del tavolo e toglie le regole
+  assert.deepEqual(scelteTavolo(rules, { girata: ognuno, vite: 5, mazziereRe: true }), { girata: ognuno });
+  assert.deepEqual(scelteTavolo(rules, { vite: 5 }), {});
+  assert.deepEqual(scelteTavolo(GAMES.scopa.rules, predefinite(GAMES.scopa.rules)), {}, 'negli altri giochi sono tutte regole');
+  const pill = opzioniHTML(rules, { girata: ognuno }, { seats: 4 });
+  assert.match(pill, /data-opt="girata"/, 'la scelta c’è tra quelle di base');
+  assert.ok(!/data-act="regole-classiche"/.test(pill), 'niente «Torna alle regole classiche»: le regole sono quelle');
+  assert.match(opzioniHTML(rules, { girata: ognuno, vite: 5 }, { seats: 4 }), /data-act="regole-classiche"/);
+  // il foglio delle regole al tavolo: classiche, e la scelta del tavolo a parte, dopo le regole
+  const testo = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const foglio = testo(regoleHTML('cucu', { opzioni: { girata: ognuno } }));
+  assert.match(foglio, /In questa partita si gioca con le regole classiche\./);
+  assert.ok(!/Le regole di questa partita/.test(foglio));
+  const iTavolo = foglio.indexOf('Scelte del tavolo, che non cambiano le regole:');
+  assert.ok(iTavolo > foglio.indexOf('Vite a testa: 3 vite'), 'dopo le regole');
+  assert.ok(foglio.indexOf('Le carte a fine mano: Ognuno gira la sua') > iTavolo, 'la scelta in uso, a parte');
+  assert.match(testo(regoleHTML('cucu', { opzioni: { girata: ognuno, vite: 5 } })), /Le regole di questa partita:/);
+  // la pagina delle regole fuori dal tavolo: anche lì a parte, con tutti e due i valori
+  const pagina = testo(regoleHTML('cucu'));
+  assert.ok(pagina.indexOf('Le carte a fine mano Si girano da sole di solito · Ognuno gira la sua') > pagina.indexOf('Scelte del tavolo, che non cambiano le regole:'));
+  // contro il computer: «Regole classiche», non «1 regola cambiata»
+  const html = menuScreen({ view: 'computer', id: 'cucu' }, { prep: { ...sceltaComputer('cucu'), opzioni: { girata: ognuno } } }).html;
+  assert.match(html, /<span>Regole classiche<\/span>/);
+  assert.ok(!/regola cambiata/.test(html));
 });
 
 test('contro il computer: la scelta di partenza ha i posti del catalogo e il livello normale', () => {

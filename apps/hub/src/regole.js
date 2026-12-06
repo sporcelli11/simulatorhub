@@ -1,7 +1,9 @@
 // Regole · il testo delle regole di un gioco (pagina #/gioco/<id>/regole e foglio sopra il tavolo) e le scelte delle
 // regole della partita (pillole del salotto e della preparazione contro il computer). Solo HTML: eventi in main.js.
 // Testi in games/guide.js; le varianti vere stanno in games/<id>/rules.js (options): qui si leggono label, names,
-// help, advanced e when (00-direzione-creativa.md §9.1), con valori di riserva quando mancano.
+// help, advanced, regola e when (00-direzione-creativa.md §9.1), con valori di riserva quando mancano. regola: false
+// è una scelta del tavolo che non cambia le regole (nel Cucù chi gira le carte a fine mano): non conta tra le regole
+// cambiate e nel foglio delle regole sta a parte.
 import { GAMES } from '../../../games/index.js';
 import { gameInfo } from '../../../games/catalog.js';
 import { guida } from '../../../games/guide.js';
@@ -43,10 +45,14 @@ const cartaSeme = (o, v) => (o.values.every((x) => DUE[x]) ? cardHTML(`${v}2`, {
 
 /** Le scelte predefinite di un gioco. */
 export const predefinite = (rules) => Object.fromEntries(Object.entries(rules?.options || {}).map(([k, o]) => [k, o.default]));
-/** Le opzioni sono tutte quelle di base? */
-export const classiche = (rules, options) => Object.entries(rules?.options || {}).every(([k, o]) => options?.[k] === undefined || same(options[k], o.default));
-/** Le scelte diverse da quelle di base: [chiave, opzione]. */
-const diverse = (rules, options) => Object.entries(rules?.options || {}).filter(([k, o]) => options?.[k] !== undefined && !same(options[k], o.default));
+/** L'opzione è una regola? No solo con regola: false (una scelta del tavolo, come chi gira le carte nel Cucù). */
+const eRegola = (o) => o.regola !== false;
+/** Le regole sono tutte quelle di base? Le scelte del tavolo (regola: false) non contano. */
+export const classiche = (rules, options) => Object.entries(rules?.options || {}).every(([k, o]) => !eRegola(o) || options?.[k] === undefined || same(options[k], o.default));
+/** Le regole diverse da quelle di base: [chiave, opzione]. Le scelte del tavolo non ci sono. */
+const diverse = (rules, options) => Object.entries(rules?.options || {}).filter(([k, o]) => eRegola(o) && options?.[k] !== undefined && !same(options[k], o.default));
+/** Le scelte del tavolo in uso (regola: false): «Torna alle regole classiche» le lascia come sono. */
+export const scelteTavolo = (rules, options) => Object.fromEntries(Object.entries(options || {}).filter(([k]) => rules?.options?.[k] && !eRegola(rules.options[k])));
 /** Quante regole sono cambiate (0: le classiche). */
 export const regoleCambiate = (rules, options) => diverse(rules, options).length;
 /** «classiche» oppure le scelte cambiate in parole. */
@@ -132,15 +138,20 @@ function esempioHTML(e){
 export function regoleHTML(id, { pre = 'r', opzioni = null } = {}){
   const g = gameInfo(id), gd = guida(id), rules = GAMES[id]?.rules;
   if (!g || !gd) return '<p>Regole non trovate.</p>';
-  const opts = Object.entries(rules?.options || {});
+  const all = Object.entries(rules?.options || {});
+  // le regole e, a parte, le scelte del tavolo che non le cambiano (regola: false)
+  const opts = all.filter(([, o]) => eRegola(o)), tavolo = all.filter(([, o]) => !eRegola(o));
   const nome = (o, v) => `${esc(optName(o, v))}${same(v, o.default) ? ` ${DI_SOLITO}` : ''}`;
-  const varianti = !opts.length ? '<p>Nessuna variante: si gioca così.</p>' : opzioni
-    ? `<p>${classiche(rules, opzioni) ? 'In questa partita si gioca con le regole classiche.' : 'Le regole di questa partita:'}</p><ul class="elenco">${opts.map(([k, o]) => {
-      const v = opzioni[k] === undefined ? o.default : opzioni[k];
-      return `<li>${esc(optLabel(o, k).replace(/[?:]\s*$/, ''))}: <b>${nome(o, v)}</b></li>`;
-    }).join('')}</ul>`
+  const inUso = (list) => `<ul class="elenco">${list.map(([k, o]) => {
+    const v = opzioni[k] === undefined ? o.default : opzioni[k];
+    return `<li>${esc(optLabel(o, k).replace(/[?:]\s*$/, ''))}: <b>${nome(o, v)}</b></li>`;
+  }).join('')}</ul>`;
+  const tutte = (list) => `<ul class="elenco">${list.map(([k, o]) => `<li><b>${esc(optLabel(o, k))}</b> ${o.values.map((v) => nome(o, v)).join(' · ')}</li>`).join('')}</ul>`;
+  const regoleV = !opts.length ? '<p>Nessuna variante: si gioca così.</p>' : opzioni
+    ? `<p>${classiche(rules, opzioni) ? 'In questa partita si gioca con le regole classiche.' : 'Le regole di questa partita:'}</p>${inUso(opts)}`
     : `<p>Di solito si gioca così. Il capotavola può cambiare queste regole prima del via.</p>
-      <ul class="elenco">${opts.map(([k, o]) => `<li><b>${esc(optLabel(o, k))}</b> ${o.values.map((v) => nome(o, v)).join(' · ')}</li>`).join('')}</ul>`;
+      ${tutte(opts)}`;
+  const varianti = `${regoleV}${tavolo.length ? `<p>Scelte del tavolo, che non cambiano le regole:</p>${opzioni ? inUso(tavolo) : tutte(tavolo)}` : ''}`;
   // [chiave, titolo, contenuto], nell'ordine della pagina
   const sezioni = [
     ['breve', 'In breve', `<p class="regole-frase">${esc(g.tagline)}</p>

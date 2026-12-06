@@ -17,7 +17,10 @@
 // DOVE LE FONTI DIFFERISCONO O TACCIONO (scelta fatta → variante, se c'è):
 // - Il mazziere non guarda la propria carta fino al termine del giocatore precedente (Wikipedia); pagat lascia
 //   guardare a tutti. Qui Wikipedia: sul telefono del mazziere la carta resta coperta finché non tocca a lui.
-// - Un giocatore che ha il re può comunque scambiare (nessuna fonte lo vieta: è solo una mossa sciocca).
+// - Un giocatore che ha il re può comunque scambiare (nessuna fonte lo vieta: è solo una mossa sciocca). Se l'aveva
+//   mostrato con il «cucù», il re passa al vicino coperto e la carta che riceve resta coperta: s.shown è del posto, non
+//   della carta, e si spegne quando la carta cambia (anche quando il mazziere cambia con il mazzo il re mostrato).
+//   Nessuna fonte dice se il re resta scoperto: qui nessuna carta si vede senza essere stata mostrata o girata.
 // - Pari all'ultima vita: se TUTTI quelli rimasti perderebbero l'ultima vita nella stessa mano, Wikipedia non dice
 //   niente; pagat elenca cinque soluzioni senza sceglierne una. Variante `ultimaParita`: «si rigioca» (pagat, regola
 //   2: tengono l'ultima vita e si ridà; predefinita) oppure «vincono insieme» (pagat, regola 1). Le regole 3-5 di
@@ -27,6 +30,23 @@
 //   posto 0. Il mazzo intero si rimescola a ogni mano.
 // - Il numero di giocatori: Wikipedia «da 2 a 20»; qui da 3 a 20, come nel catalogo (in due si arriva comunque
 //   giocando, quando gli altri sono stati eliminati).
+//
+// SCELTA DEL TAVOLO, NON VARIANTE: chi gira le carte a fine mano. Le fonti dicono soltanto che alla fine «si scoprono
+// tutte le carte» e non dicono chi le gira: le regole non cambiano, cambia solo chi fa il gesto. Opzione `girata`,
+// scelta prima della partita da chi prepara il tavolo:
+// - «Si girano da sole» (predefinita): come prima, la mano si chiude con l'ultima mossa del giro; l'interfaccia le fa
+//   girare una dopo l'altra in ordine di gioco (games/cucu/ui.js, frames).
+// - «Ognuno gira la sua»: dopo il giro c'è la fase 'girata'. Chi ha ancora la carta coperta ha la mossa { type: 'gira' }
+//   per la sua; tutti hanno { type: 'giratutte' }, che le gira tutte (per chi non c'è): il tavolo la lascia solo a chi fa
+//   le mosse di servizio (services/table/src/table.js, SERVICE), mai al computer, che gira la sua con il suo ritardo.
+//   Non si chiama 'scopri': SERVICE vale per tutti i giochi e 'scopri' è la mossa del mercante nel Mercante in rete,
+//   che deve restare sua e con il ritardo solito del computer.
+//   Le carte già mostrate (il re del «cucù», il re del mazziere con `mazziereRe`) contano come girate; il re pescato
+//   dal mazziere non è di nessuno e resta scoperto com'è. Girata l'ultima, la mano si chiude come sempre (settle).
+// L'opzione ha `regola: false`: l'hub non la conta tra le regole cambiate («Regole classiche» resta vero, il segno
+// «cambiate» non si accende, «Torna alle regole classiche» non la tocca) e nel foglio delle regole la elenca a parte
+// (apps/hub/src/regole.js). Il riepilogo della mano porta anche le vite di prima (summary.before): mentre le carte si
+// girano l'interfaccia mostra quelle, senza doverle prendere dalla vista precedente.
 //
 // VARIANTI REALIZZATE (tutte da Wikipedia, «Situazioni limite e varianti»):
 // - `vite`: 3 (predefinito) o 5. Le vite sono segnalini senza alcun valore: niente piatto, niente denaro.
@@ -49,6 +69,8 @@ export const KING = 10;
 export const ASSO_DENARI = 'D1';
 export const DIECI_DENARI = 'D10';
 export const OPT = Object.freeze({ rigioca: 'si rigioca', insieme: 'vincono insieme' });
+/** I valori dell'opzione `girata` (chi gira le carte a fine mano: una scelta del tavolo, non una variante). */
+export const GIRATA = Object.freeze({ sole: 'da sole', ognuno: 'ognuno la sua' });
 const isKing = (card) => rankOf(card) === KING;
 const aliveSeats = (s) => s.lives.flatMap((l, i) => (l > 0 ? [i] : []));
 
@@ -68,19 +90,30 @@ function deal(s){
   for (const p of s.order) s.cards[p] = deck.shift();
   s.stock = deck;
   s.shown = Array(s.n).fill(false);
+  s.girate = Array(s.n).fill(false);
   s.acts = Array(s.n).fill(null);
   s.cut = null; s.summary = null; s.last = null;
   s.phase = 'giro'; s.turn = s.order[0];
   if (s.options.mazziereRe && isKing(s.cards[s.dealer])){
     s.shown[s.dealer] = true;
     s.last = { n: ++s.moveNo, seat: s.dealer, type: 'mazziere-re' };
-    settle(s);
+    fineGiro(s);
   }
+}
+
+/** Le carte ancora da girare: in mano, non mostrate (il re del «cucù», il re del mazziere) e non girate. */
+const daGirare = (s) => s.order.filter((p) => !s.shown[p] && !s.girate?.[p]);
+
+/** Fine del giro: con «Ognuno gira la sua» ognuno scopre la propria carta (fase 'girata'), se ne resta qualcuna
+ *  coperta; altrimenti la mano si chiude subito. */
+function fineGiro(s){
+  if (s.options.girata === GIRATA.ognuno && daGirare(s).length){ s.phase = 'girata'; s.turn = null; return; }
+  settle(s);
 }
 
 /** Fine della mano: si scopre tutto, chi ha la carta più bassa perde una vita (a pari merito tutti). */
 function settle(s){
-  const alive = s.order.slice();
+  const alive = s.order.slice(), before = s.lives.slice();
   const low = Math.min(...alive.map((p) => rankOf(s.cards[p])));
   const losers = alive.filter((p) => rankOf(s.cards[p]) === low);
   const delta = Array(s.n).fill(0);
@@ -102,14 +135,14 @@ function settle(s){
   const left = aliveSeats(s);
   s.final = left.length <= 1 || together;
   s.summary = { hand: s.hand, cards: s.cards.slice(), low, losers, delta, out, replay, together,
-    winners: s.final ? (left.length ? left : out) : null };
+    winners: s.final ? (left.length ? left : out) : null, before };
   s.phase = 'scoperta'; s.turn = null;
 }
 
 function next(s, seat){
   const i = s.order.indexOf(seat);
   if (i < s.order.length - 1) s.turn = s.order[i + 1];
-  else settle(s);
+  else fineGiro(s);
 }
 
 export default {
@@ -132,11 +165,15 @@ export default {
     ultimaParita: { default: OPT.rigioca, values: [OPT.rigioca, OPT.insieme], advanced: true,
       label: 'Se tutti perdono l’ultima vita insieme', names: { [OPT.rigioca]: 'Si rigioca la mano', [OPT.insieme]: 'Vincono insieme' },
       help: 'Capita alla fine, quando restano in pochi.' },
+    // non è una regola (vedi in testa): sta tra le scelte di base, non in «Altre regole», e regola: false
+    girata: { default: GIRATA.sole, values: [GIRATA.sole, GIRATA.ognuno], advanced: false, regola: false,
+      label: 'Le carte a fine mano', names: { [GIRATA.sole]: 'Si girano da sole', [GIRATA.ognuno]: 'Ognuno gira la sua' },
+      help: 'Con «Ognuno gira la sua» giri tu la tua carta. Se qualcuno manca, uno di voi le gira tutte.' },
   },
 
   setup({ seats, options, rng }){
     const s = { n: seats, options, phase: 'giro', hand: 1, dealer: seats - 1, turn: null, moveNo: 0,
-      lives: Array(seats).fill(options.vite), rng: rng.state(), order: [], cards: [], stock: [], shown: [], acts: [],
+      lives: Array(seats).fill(options.vite), rng: rng.state(), order: [], cards: [], stock: [], shown: [], girate: [], acts: [],
       cut: null, last: null, summary: null, final: false, outOrder: [] };
     deal(s);
     return s;
@@ -144,6 +181,8 @@ export default {
 
   legal(s, seat){
     if (s.phase === 'scoperta') return [{ type: 'avanti' }];
+    // girata: la propria carta, se è ancora coperta; «giratutte» (le gira tutte) a tutti, il tavolo la lascia a uno solo
+    if (s.phase === 'girata') return [...(daGirare(s).includes(seat) ? [{ type: 'gira' }] : []), { type: 'giratutte' }];
     if (s.phase !== 'giro' || s.turn !== seat) return [];
     if (seat === s.dealer) return s.stock.length ? [{ type: 'tengo' }, { type: 'mazzo' }] : [{ type: 'tengo' }];
     return [{ type: 'tengo' }, { type: 'scambio' }];
@@ -160,6 +199,15 @@ export default {
       deal(s);
       return s;
     }
+    if (type === 'gira' || type === 'giratutte'){
+      if (s.phase !== 'girata') throw new RuleError('Le carte si girano alla fine del giro.', 'turno');
+      if (type === 'gira'){
+        if (!daGirare(s).includes(seat)) throw new RuleError('Non hai una carta da girare.');
+        s.girate[seat] = true;
+      } else for (const p of daGirare(s)) s.girate[p] = true;
+      if (!daGirare(s).length) settle(s);
+      return s;
+    }
     if (s.phase !== 'giro' || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     if (type === 'tengo'){
       s.acts[seat] = 'tiene';
@@ -172,6 +220,8 @@ export default {
         s.last = { n: ++s.moveNo, seat, type: 'cucu', to };
       } else {
         [s.cards[seat], s.cards[to]] = [s.cards[to], s.cards[seat]];
+        // il re mostrato (se è quello che dai) passa coperto; la carta che ricevi non l'ha mostrata nessuno (vedi in testa)
+        s.shown[seat] = false;
         s.acts[seat] = 'scambia';
         s.last = { n: ++s.moveNo, seat, type: 'scambia', to };
       }
@@ -183,7 +233,7 @@ export default {
         s.cut = card; s.acts[seat] = 'mazzo-re';
         s.last = { n: ++s.moveNo, seat, type: 'mazzo-re' };
       } else {
-        s.cards[seat] = card; s.acts[seat] = 'mazzo';
+        s.cards[seat] = card; s.shown[seat] = false; s.acts[seat] = 'mazzo';
         s.last = { n: ++s.moveNo, seat, type: 'mazzo' };
       }
     } else throw new RuleError('Questa mossa non esiste nel Cucù.');
@@ -192,14 +242,15 @@ export default {
   },
 
   /**
-   * seat null = tavolo comune (TV). Le carte si vedono solo alla scoperta; prima, solo i re mostrati con il «cucù».
-   * Ognuno vede la propria carta, tranne il mazziere finché non tocca a lui (Wikipedia). Mai il mazzo.
+   * seat null = tavolo comune (TV). Le carte si vedono solo alla scoperta; prima, solo i re mostrati con il «cucù» e,
+   * nella girata, quelle già girate. Ognuno vede la propria carta, tranne il mazziere finché non tocca a lui
+   * (Wikipedia). Mai il mazzo. daGirare: chi deve ancora girare la sua (nella girata; lo vede tutto il tavolo).
    */
   view(s, seat){
     const open = s.phase === 'scoperta' || s.phase === 'over';
     const players = s.lives.map((l, i) => {
       const inHand = s.cards[i] != null;
-      const visible = inHand && (open || s.shown[i]);
+      const visible = inHand && (open || s.shown[i] || !!s.girate?.[i]);
       return { in: l > 0 || (open && inHand), card: visible ? s.cards[i] : null, shown: !!s.shown[i], act: s.acts[i], lives: l, out: l <= 0 };
     });
     const v = {
@@ -207,6 +258,7 @@ export default {
       lives: s.lives.slice(), maxLives: s.options.vite, players, stockCount: s.stock.length,
       cut: s.cut, last: s.last, summary: open ? s.summary : null, final: open ? s.final : false,
       next: s.phase === 'giro' && s.turn != null && s.turn !== s.dealer ? s.order[s.order.indexOf(s.turn) + 1] : null,
+      daGirare: s.phase === 'girata' ? daGirare(s) : [],
     };
     if (seat != null){
       v.seat = seat;

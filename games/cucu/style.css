@@ -1,8 +1,9 @@
 /* Cucù · solo classi .cu-, nella pelle «Sul tavolo» (09): caselle incassate nel panno, pedine, vite a pillola con il
    cuore, il mazziere con un piccolo nastro d'oro. Pedine (.chi), conti (.conta), momento e fine (.fine…) sono in
    partita.css. Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix.
-   Nessuna animazione: le caselle si ridisegnano a ogni aggiornamento. Le carte si dimensionano con --cw: .cu legge
-   quella del contenitore (--cu-w) e la riduce secondo il numero di righe della griglia (in 20: quattro righe). */
+   Una sola animazione: le carte che si scoprono a fine mano fanno un giro sul posto (.cu-gira, in fondo); per il resto
+   le caselle si ridisegnano a ogni aggiornamento. Le carte si dimensionano con --cw: .cu legge quella del contenitore
+   (--cu-w) e la riduce secondo il numero di righe della griglia (in 20: quattro righe). */
 .cu { --cu-w: var(--cw); --cu-k: 1; height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
 .cu-r1 { --cu-k: 1.05; } .cu-r2 { --cu-k: .82; } .cu-r3 { --cu-k: .62; } .cu-r4 { --cu-k: .5; }
 .cu-testa { flex: none; display: flex; align-items: center; gap: var(--spazio-2); }
@@ -42,6 +43,19 @@
 .cu-perde .cu-stato { color: var(--errore); }
 .cu-vince { box-shadow: inset 0 0 0 3px var(--oro-400); }
 .cu-vince .cu-stato { color: var(--attenzione-testo); }
+
+/* ---- le carte che si girano a fine mano (13 §10 n. 5 e §11; ui.js giroCarte e giraCarta) ----
+   Un giro vero sul posto: .cu-gira-dentro fa mezzo giro sull'asse verticale (rotateY), con la faccia davanti e il dorso
+   dietro, ognuno con backface-visibility nascosta. Parte quando l'elemento entra nella pagina, dopo il suo ritardo
+   (--cu-ritardo, scritto da ui.js in ordine di gioco); prima e durante il ritardo si vede il dorso (backwards). Durata
+   dal token --dur-ampio (320 ms, sulla TV 400, 0 con meno movimento: allora ui.js non disegna nemmeno il giro). Solo
+   transform; con il ritardo a scalini si girano al più quattro carte per volta, anche in 20 (13 §8). La prospettiva è
+   otto volte la carta: il bordo vicino cresce di poco e non esce dalla casella. */
+.cu-gira { display: block; -webkit-perspective: calc(var(--cw) * 8); perspective: calc(var(--cw) * 8); }
+.cu-gira-dentro { position: relative; display: block; transform-style: preserve-3d; animation: cu-gira var(--dur-ampio) var(--curva-arrivo) backwards; animation-delay: var(--cu-ritardo); }
+.cu-gira-dentro > .carta { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.cu-gira-dentro > .cu-gira-dorso { position: absolute; top: 0; left: 0; transform: rotateY(180deg); }
+@keyframes cu-gira { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
 
 /* ---- TV ---- */
 .tv-tavolo .cu { gap: 1.6vh; }
