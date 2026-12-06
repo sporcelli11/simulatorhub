@@ -9,14 +9,15 @@
 //   - i tre modi (#foglio-modi): «Gioca» sulla scheda aperta da un link, senza modo scelto (08 S8);
 //   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27);
 //   - dal tavolo (09 §4): Invita (#foglio-invita: codice grande, QR, «Condividi il link»), Computer (#foglio-computer:
-//     tre livelli, il conto dei posti), e per il capotavola le regole con le scelte in cima (#foglio-regole).
+//     tre livelli, il conto dei posti), e per il capotavola le regole con le scelte in cima (#foglio-regole);
+//   - le prese (#foglio-prese): a fine smazzata le carte prese da ognuno, per seme, e il contatore (prese.js).
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
 import { gameInfo, giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
-import { regoleHTML, opzioniHTML } from './regole.js';
+import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML } from './regole.js';
 import { conferma, silenzioso } from './store.js';
 import { puoVibrare } from './turno.js';
 import { MODI, cartaGioco } from './menu.js';
@@ -41,12 +42,17 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
 // ---------- menu «⋯» ----------
 const voce = (act, icon, testo, extra = '') => `<button type="button" class="voce" data-act="${act}" ${extra}>${ICON[icon] || ''}<span>${testo}</span></button>`;
+
+/** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
+ *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */
+export const codicePostoHTML = (c) => `<div class="voce-posto"><p class="voce-posto-riga"><span>Codice del posto</span>${dato({ valore: c, voce: [...String(c)].join(' '), classe: 'dato-codice' })}</p>
+      <p class="nota">Se cambi telefono, con questo codice riprendi il posto.</p></div>`;
 
 /** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer), vibra (le prove lo fissano) } → html del menu.
  *  Niente TV fissa (08 R1). «Quando tocca a te» solo dove il telefono sa vibrare (puoVibrare in turno.js: non Safari
@@ -73,6 +79,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
           <button type="button" class="pillola" role="radio" aria-checked="${!zitto}" data-act="silenzioso" data-val="no">Vibra</button>
           <button type="button" class="pillola" role="radio" aria-checked="${zitto}" data-act="silenzioso" data-val="si">Silenzioso</button></div></fieldset>` : ''}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>
+      ${partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : ''}
       ${st?.me ? voce('esci', 'esci', 'Lascia il tavolo') : ''}
       ${capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : ''}
       ${ricollega ? voce('cast', 'tv', 'Ricollega la TV') : ''}
@@ -83,9 +90,10 @@ export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tav
 export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu-tavolo'); if (d?.open){ const det = d.querySelector('details')?.open; d.innerHTML = menuTavoloHTML(ctx); if (det) d.querySelector('details').open = true; } }
 
 // ---------- regole ----------
-/** Le scelte del capotavola in cima al foglio delle regole (08 S13): si ridisegnano quando il tavolo cambia. */
+/** Le scelte del capotavola in cima al foglio delle regole (08 S13), con il ritmo del tavolo e il computer al posto di chi manca in fondo (backlog 28, G13): si
+ *  ridisegnano quando il tavolo cambia. */
 const scelteHTML = (st) => `<section class="regole-scelte" aria-labelledby="regole-scelte-titolo"><h3 id="regole-scelte-titolo">Le vostre regole</h3>
-  ${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}</section>`;
+  ${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? sostitutoHTML(!!st.table.sostituto) : ''}</section>`;
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
  *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). */
 export function apriRegole(id, opzioni = null, st = null){
@@ -101,18 +109,28 @@ export function apriRegole(id, opzioni = null, st = null){
 }
 
 // ---------- conferma ----------
-let siFn = null;
-/** { titolo, testo, si, no, onSi } → apre la domanda. «No» e Esc chiudono e basta. */
-export function chiediConferma({ titolo, testo, si = 'Sì', no = 'No', onSi }){
+let siFn = null, noFn = null;
+/** { titolo, testo, si, no, onSi, onNo, tag } → apre la domanda. «No» e Esc chiudono; con onNo, chiudere senza il «sì»
+ *  lo chiama (la richiesta di un posto, backlog 11: il telefono nuovo deve sapere il no). tag: chi ha aperto la domanda
+ *  (chiudiConferma chiude solo la sua). */
+export function chiediConferma({ titolo, testo, si = 'Sì', no = 'No', onSi, onNo = null, tag = '' }){
   const d = finestra('conferma', 'conferma');
-  siFn = onSi;
+  siFn = onSi; noFn = onNo;
+  d.dataset.tag = tag;
+  d.onclose = () => { const f = noFn; noFn = null; f?.(); };
   d.innerHTML = `<h2 id="conferma-titolo">${esc(titolo)}</h2>${(Array.isArray(testo) ? testo : [testo]).map((t) => `<p>${esc(t)}</p>`).join('')}
     <div class="barra-scelte"><button type="button" class="bt" data-act="conferma-si">${esc(si)}</button>
       <form method="dialog"><button class="bt vetro">${esc(no)}</button></form></div>`;
   apri(d);
 }
 /** Il «sì» della conferma: chiude e fa. */
-export function confermato(){ const d = document.getElementById('conferma'); chiudiPiano(d); const f = siFn; siFn = null; f?.(); }
+export function confermato(){ const d = document.getElementById('conferma'); noFn = null; chiudiPiano(d); const f = siFn; siFn = null; f?.(); }
+/** Chiude la domanda aperta da tag, senza «sì» né «no» (la richiesta non c'è più: risolta altrove o il posto è tornato). */
+export function chiudiConferma(tag){
+  const d = document.getElementById('conferma');
+  if (!d?.open || d.dataset.tag !== tag) return;
+  siFn = noFn = null; d.close();
+}
 
 // ---------- nome ----------
 /** «Cambia» il nome (08 S16): il modulo data-form="rinomina" lo gestisce main.js. */
@@ -213,6 +231,45 @@ export function apriComputer(ctx){
   d.innerHTML = computerHTML(ctx.st);
   apri(d);
 }
+// ---------- «Le prese» (backlog #7): il conto in chiaro a fine smazzata, html da ui.prese(st) del gioco ----------
+let preseVista = '';
+export function apriPrese(html){
+  if (!html) return;
+  const d = finestra('foglio-prese', 'foglio-prese');
+  d.innerHTML = `${chiudiX}<h2 id="foglio-prese-titolo">Le prese</h2><div class="foglio-prese-corpo">${html}</div>
+    <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
+  preseVista = html;
+  apri(d);
+}
+/** L'html senza lo stato delle pedine (spenta per chi è scollegato: solo per l'occhio, aria-hidden). */
+function senzaStato(el){
+  const c = el.cloneNode(true);
+  for (const p of c.querySelectorAll('.pedina')) p.classList.remove('assente');
+  return c.innerHTML;
+}
+/**
+ * Il foglio aperto segue il tavolo: si chiude quando il conto non c'è più (le carte della smazzata dopo). Se cambia solo
+ * chi è collegato, si accendono o si spengono le pedine al loro posto; se cambia il conto si rifà il corpo e basta. La
+ * cornice («Chiudi», «Torna al tavolo») resta con il fuoco, e il foglio resta al punto in cui lo si leggeva.
+ */
+export function aggiornaPrese(html){
+  const d = document.getElementById('foglio-prese');
+  if (!d?.open) return;
+  if (!html) return chiudiPiano(d);
+  const corpo = d.querySelector('.foglio-prese-corpo');
+  if (html === preseVista || !corpo) return;
+  preseVista = html;
+  const nuovo = document.createElement('div'); nuovo.innerHTML = html;
+  const vecchie = corpo.querySelectorAll('.pedina'), nuove = nuovo.querySelectorAll('.pedina');
+  if (vecchie.length === nuove.length && senzaStato(corpo) === senzaStato(nuovo)){
+    vecchie.forEach((p, i) => { p.className = nuove[i].className; });
+    return;
+  }
+  const su = d.scrollTop;
+  corpo.replaceChildren(...nuovo.childNodes);
+  d.scrollTop = su;
+}
+
 /** I fogli aperti seguono il tavolo: il conto del foglio Computer, le scelte delle regole del capotavola. */
 export function aggiornaFogli(ctx){
   const st = ctx.st;

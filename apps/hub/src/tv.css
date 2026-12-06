@@ -42,6 +42,10 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-seduto { display: flex; align-items: center; min-height: 2.6em; padding: .3em .6em; border-radius: var(--r-2); background: var(--superficie-bassa); }
 .tv-seduto .persona { font-size: 1.1em; gap: .3em .5em; }
 .tv-seduto .pedina.avatar { width: 1.75em; height: 1.75em; font-size: 1em; }
+/* i giochi a coppie in quattro (backlog 3): ogni coppia nel suo riquadro, «contro» tra le due (33 px a 1920) */
+.tv-coppie { display: grid; gap: 1vh; }
+.tv-seduti .tv-coppia { padding: .5em; border-radius: var(--r-3); box-shadow: inset 0 0 0 2px var(--anello); }
+.tv-contro { margin: 0; text-align: center; font: 400 1.1em/1.1 var(--font-titoli); font-synthesis: none; color: var(--avorio); }
 /* la partita sulla TV, pelle «Sul tavolo» (09): il panno della pagina, barra in Lilita One, misure in rem */
 .tv-gioco { display: flex; flex-direction: column; }
 /* senza gioco: chi lo sceglie (la pedina del capotavola, o la corona se non c'è ancora nessuno) */
@@ -98,6 +102,25 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-fine-nota { display: flex; align-items: center; justify-content: center; gap: .5rem; font: var(--peso-forte) 1rem/1.2 var(--font-testi); color: var(--testo); }
 .tv-fine-nota .ico { width: 1.25em; height: 1.25em; color: var(--oro-400); }
 .tv-fine-nota .pedina.avatar { width: 1.6em; height: 1.6em; font-size: 1em; flex: none; }
+/* a fine partita con il conto dell'ultima smazzata sul tavolo (fineTV con fascia: Scopa, Scopone, Tressette, backlog
+   #7) la fine è una fascia in alto, al posto della barra, e il tavolo sotto resta in vista, senza velo: nella fascia il
+   nastro, la classifica in fila, chi decide e i punti di lega; sotto il conto (la tabella, le accuse e le prese), come
+   a ogni fine smazzata. Il nastro e «Ancora? Decide» nella prima riga, poi la classifica e i punti di lega: la fascia
+   resta bassa (al più 310 px con quattro nomi lunghi e la lega) e il conto sotto entra intero */
+.tv-gioco.con-fascia > .tv-barra { display: none; }
+.tv-fine.fascia { position: relative; inset: auto; order: -1; flex: none; display: block; padding: 1vh 3vw 0; background: none; }
+.tv-fine.fascia .fine { width: auto; min-width: 0; max-width: none; max-height: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: .4rem 2rem; padding: .5rem 1.25rem; }
+.tv-fine.fascia .fine-titolo { order: -2; font-size: 1.75rem; padding: .25rem 1rem; }
+.tv-fine.fascia .tv-fine-nota { order: -1; }
+.tv-fine.fascia .fine-punti { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; font-size: 1.1em; }
+.tv-fine.fascia .fine-punti li { gap: 1rem; min-height: 2.25rem; padding-top: .2rem; padding-bottom: .2rem; }
+/* nella fine della Briscola con le prese (due colonne) il riquadro prende tutta la larghezza, così il contatore resta
+   dentro anche in tre; righe e spazi più stretti: con i punti di lega di tre persone la colonna di sinistra superava il
+   riquadro (92vh) */
+.tv-fine .fine.due.con-prese { width: 94vw; gap: 1rem; padding-top: 2rem; padding-bottom: 2rem; }
+.tv-fine .fine.con-prese .fine-col { gap: 1rem; }
+.tv-fine .fine.con-prese .fine-punti li { min-height: 2.75rem; }
 /* i punti di lega sulla TV (esitoLegaTV di tv.js): la coppa e il nome della lega, poi ogni persona con la pedina e i
    punti con la parola; il motivo di uno «0» o di «Non conta» accanto, scritto */
 .tv-fine .esito-lega.tv-esito-lega { display: grid; gap: .5rem; margin: 0; padding: .75rem 1.25rem; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
@@ -112,7 +135,42 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-esito-righe .pedina.avatar { width: 1.6em; height: 1.6em; font-size: 1em; }
 .tv-esito-righe .dato { font: 400 var(--fs-3)/1.2 var(--font-numeri); font-synthesis: none; color: var(--attenzione-testo); }
 .tv-esito-perche { color: var(--testo-2); font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
+/* con il conto in vista (la fascia; le prese nella fine della Briscola) i punti di lega stanno più stretti, a 28 px; nella
+   fascia la coppa e il nome della lega a sinistra delle righe, che così stanno in due righe anche in quattro */
+.tv-fine.fascia .esito-lega.tv-esito-lega { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 1rem; padding: .25rem 1rem; }
+.tv-fine.fascia .esito-lega.tv-esito-lega, .tv-fine .con-prese .esito-lega.tv-esito-lega { font-size: var(--fs-2); }
+.tv-fine.fascia .tv-esito-righe { gap: 0 1.25rem; }
+.tv-fine .con-prese .tv-esito-righe { gap: .25rem 1.25rem; }
+.tv-fine.fascia .tv-esito-righe .persona, .tv-fine.fascia .tv-esito-righe .dato,
+.tv-fine .con-prese .tv-esito-righe .persona, .tv-fine .con-prese .tv-esito-righe .dato { font-size: var(--fs-2); }
 .tv-tavolo .dettagli > summary { display: none; }
+/* «Le prese» sulla TV (prese.js, backlog #7): a fine smazzata, e a fine partita sotto la fascia della fine, accanto alla
+   tabella dei punti (a sinistra la tabella, a destra le prese per tutta l'altezza); nella Briscola a fine partita nella
+   colonna dei dettagli. Le parti una sotto l'altra, i semi in fila. Accanto al nome di ogni parte non c'è il suo
+   conto: il numero di ogni parte sta negli addendi del contatore («16 + 24 = 40 carte prese»), e anche nella riga
+   «Carte» della tabella in Scopa e Scopone, nella classifica della fine nella Briscola. Righe della tabella più strette
+   e facce più piccole, perché tutto entri senza scorrere (testi a 28 px) */
+.tv-tavolo .con-prese { max-width: none; grid-template-columns: fit-content(58%) minmax(0, 1fr); grid-auto-flow: row dense; align-items: start; align-content: start; gap: .5rem 2.5rem; }
+.tv-tavolo .sc-centro .sc-riepilogo.con-prese, .tv-tavolo .sn-centro .sn-riepilogo.con-prese, .tv-tavolo .ts-centro .ts-riepilogo.con-prese, .tv-tavolo .bt-centro .bt-riepilogo.con-prese { font-size: 1em; }
+.tv-tavolo .con-prese > * { grid-column: 1; }
+/* «Smazzata 1» la TV lo dice già nella barra in alto (smazzataN, avanza): qui non si ripete, e resta l'altezza */
+.tv-tavolo .con-prese > .sc-titolo, .tv-tavolo .con-prese > .sn-titolo, .tv-tavolo .con-prese > .ts-titolo, .tv-tavolo .con-prese > .bt-titolo { display: none; }
+.tv-tavolo .con-prese > .prese { grid-column: 2; grid-row: 1 / span 4; }
+.tv-tavolo .con-prese table th, .tv-tavolo .con-prese table td { padding-top: .1rem; padding-bottom: .1rem; }
+.prese-tv { gap: .5rem; font-size: 1rem; }
+.prese-tv .prese-titolo { margin: 0; font: 400 1.1rem/1.1 var(--font-titoli); font-synthesis: none; }
+.prese-tv .prese-parte { gap: .25rem; }
+.prese-tv .prese-chi { font-size: 1rem; }
+.prese-tv .prese-semi { display: flex; flex-wrap: wrap; gap: .3rem .7rem; }
+.prese-tv .prese-carte .carta.mini-faccia { --cw: 1.3rem; }
+.prese-tv .prese-carte .carta.mini-faccia + .carta { margin-left: -.3rem; }
+.prese-tv .prese-legenda { font-size: 1rem; }
+.prese-tv .prese-somma { font-size: 1.1rem; }
+.prese-tv .conta { height: auto; padding: .25rem .7rem; font-size: 1.1rem; }
+.prese-tv .conta .ico { width: 1.1em; height: 1.1em; }
+.tv .primiera-carte { display: inline-flex; vertical-align: middle; margin: 0 0 0 .4rem; }
+.tv .primiera-carte .carta.mini-faccia { --cw: 1.2rem; }
+.tv .primiera-carte .carta.mini-faccia + .carta { margin-left: -.3rem; }
 .tv .tb { grid-template-columns: 1fr 2.1fr 1.2fr; grid-template-rows: 1fr; align-items: center; gap: 3vw; }
 .tv .tb-ultimo { flex-direction: column; text-align: center; } .tv .tb-numero { font-size: 11em; } .tv .tb-etichetta { font-size: 1.6em; } .tv .tb-restano { margin: 0; font-size: 1em; }
 .tv .tb-tabellone { gap: .7vh; } .tv .tb-n { font-size: 1.25em; }

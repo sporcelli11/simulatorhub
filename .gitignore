@@ -10,5 +10,11 @@ Thumbs.db
 *.key
 *-key.pem
 .dev.vars
+.dev.vars.*
+!.dev.vars.example
+!.env.example
+# Postgres locale delle prove (tools/db/pg-locale.sh)
+/.locale/
+.wrangler/
 # copie di lavoro degli agenti (git worktree)
 .claude/worktrees/

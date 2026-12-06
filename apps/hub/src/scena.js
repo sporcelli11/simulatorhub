@@ -86,10 +86,12 @@ export function scegliScena(eventi, { ridotta = false } = {}){
 }
 
 /** I tempi di una scena (ms): entra, resta, esce; totale è il tempo in vista (--dur-etichetta o --dur-scena). Con meno
- *  movimento entra ed esce valgono 0 (i token) e la scena è ferma. t: i token già letti. */
-export function tempi(livello, t){
-  const totale = livello >= 3 ? t.scena : t.etichetta;
-  const entra = Math.min(livello >= 3 ? t.ampio : t.base, totale / 3), esce = Math.min(t.base, totale / 4);
+ *  movimento entra ed esce valgono 0 (i token) e la scena è ferma. t: i token già letti. fattore: il ritmo del tavolo
+ *  (coda.js, fattoreRitmo: 2 con «calmo»), che allunga il tempo in vista; entrare e uscire restano movimenti dei token. */
+export function tempi(livello, t, fattore = 1){
+  const vista = livello >= 3 ? t.scena : t.etichetta;
+  const entra = Math.min(livello >= 3 ? t.ampio : t.base, vista / 3), esce = Math.min(t.base, vista / 4);
+  const totale = vista * (fattore > 0 ? fattore : 1);
   return { entra, esce, resta: Math.max(0, totale - entra - esce), totale };
 }
 
@@ -245,8 +247,9 @@ function htmlScena(sc){
   return `${sc.livello >= 3 ? '<span class="scena-luce"></span>' : ''}<span class="scena-targa">${carte}${ico}<span class="scena-testi"><b class="scena-titolo">${esc(sc.titolo)}</b>${sc.sotto ? `<span class="scena-sotto">${esc(sc.sotto)}</span>` : ''}</span></span>`;
 }
 
-/** Mostra una scena (da scegliScena) sopra la pagina, nel posto libero del tavolo di radice. */
-export function mostraScena(sc, radice){
+/** Mostra una scena (da scegliScena) sopra la pagina, nel posto libero del tavolo di radice. ritmo: il fattore del
+ *  ritmo del tavolo (tempi). */
+export function mostraScena(sc, radice, { ritmo = 1 } = {}){
   chiudiScena(true);
   const el = document.createElement('div');
   el.style.visibility = 'hidden';
@@ -268,7 +271,7 @@ export function mostraScena(sc, radice){
   if (p.i !== forme.length - 1) disegna(f);   // nel foglio c'è ancora l'ultima forma misurata
   sc = { ...sc, livello: f.livello };
   el.style.left = `${p.left}px`; el.style.top = `${p.top}px`; el.style.visibility = '';
-  const t = tempi(sc.livello, { base: durata('--dur-base'), ampio: durata('--dur-ampio'), etichetta: durata('--dur-etichetta') || 1200, scena: durata('--dur-scena') || 1800 });
+  const t = tempi(sc.livello, { base: durata('--dur-base'), ampio: durata('--dur-ampio'), etichetta: durata('--dur-etichetta') || 1200, scena: durata('--dur-scena') || 1800 }, ritmo);
   const a = { el, timer: 0 };
   aperta = a;
   if (t.entra && el.animate && !ridotto()){
@@ -293,10 +296,11 @@ export function mostraScena(sc, radice){
 /**
  * Dopo ogni disegno (main.js): i segni con una chiave nuova diventano una scena (la più importante). nuova: la schermata
  * è appena stata creata, i segni presenti si segnano come visti e basta; ridotta: al telefono con la TV, al più livello 2;
- * spazio: la partita (spazioScene: gioco e numero), perché le chiavi dei giochi ripartono a ogni partita.
+ * spazio: la partita (spazioScene: gioco e numero), perché le chiavi dei giochi ripartono a ogni partita; ritmo: il
+ * fattore del ritmo del tavolo (2 con «calmo»: la scena resta il doppio).
  * → la scena mostrata, o null
  */
-export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '' } = {}){
+export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '', ritmo = 1 } = {}){
   const nuovi = [];
   for (const s of radice.querySelectorAll('.scena-segno')){
     const k = s.getAttribute('data-k');
@@ -305,6 +309,6 @@ export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '
   }
   if (nuova || !nuovi.length) return null;
   const sc = scegliScena(nuovi.map(leggi), { ridotta });
-  if (sc) mostraScena(sc, radice);
+  if (sc) mostraScena(sc, radice, { ritmo });
   return sc;
 }

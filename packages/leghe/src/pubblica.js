@@ -9,14 +9,16 @@
 import { ordinale } from './rating.js';
 import { settimanaDi } from './tempo.js';
 
+/** Le sette divisioni, dalla più bassa alla più alta. Nomi dei metalli, scelti dall'utente il 06/12/2026
+ *  (docs/DECISIONI.md G13: «I nomi vanno bene, Diamante, come in molte app»): Diamante in cima. */
 export const DIVISIONI = Object.freeze([
-  { n: 1, nome: 'Cortile', salgono: 8, scendono: 0 },
-  { n: 2, nome: 'Piazza', salgono: 8, scendono: 0 },
-  { n: 3, nome: 'Osteria', salgono: 6, scendono: 0 },
-  { n: 4, nome: 'Circolo', salgono: 5, scendono: 3 },
-  { n: 5, nome: 'Accademia', salgono: 4, scendono: 3 },
-  { n: 6, nome: 'Palazzo', salgono: 3, scendono: 3 },
-  { n: 7, nome: 'Maestri', salgono: 0, scendono: 3 },
+  { n: 1, nome: 'Legno', salgono: 8, scendono: 0 },
+  { n: 2, nome: 'Ferro', salgono: 8, scendono: 0 },
+  { n: 3, nome: 'Bronzo', salgono: 6, scendono: 0 },
+  { n: 4, nome: 'Argento', salgono: 5, scendono: 3 },
+  { n: 5, nome: 'Oro', salgono: 4, scendono: 3 },
+  { n: 6, nome: 'Platino', salgono: 3, scendono: 3 },
+  { n: 7, nome: 'Diamante', salgono: 0, scendono: 3 },
 ]);
 
 export const PUBBLICA = Object.freeze({

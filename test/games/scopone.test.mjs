@@ -264,8 +264,11 @@ test('scopone: le viste non mostrano le mani altrui, i mazzetti (né quante cart
       for (let seat = 0; seat < 4; seat++){
         const v = m.view(seat), json = JSON.stringify(v);
         assert.deepEqual(v.hand, s.hands[seat]);
+        // a fine smazzata le prese si contano in chiaro (view.conto, backlog #7); durante la smazzata il conto non c'è
+        if (s.phase === 'play') assert.equal(v.conto, null, 'durante la smazzata niente conto');
         const visible = new Set([...s.table, ...s.hands[seat], ...(s.last ? [s.last.card, ...s.last.take] : []),
-          ...(v.summary ? [...Object.values(v.summary.primieraCards).flatMap((b) => Object.values(b)), ...(v.summary.rest?.cards || [])] : [])]);
+          ...(v.summary ? [...Object.values(v.summary.primieraCards).flatMap((b) => Object.values(b)), ...(v.summary.rest?.cards || [])] : []),
+          ...(s.phase === 'play' ? [] : s.won.flat())]);
         const hidden = [...s.hands.flatMap((h, i) => (i === seat ? [] : h)), ...s.won.flat()];
         for (const c of hidden) if (!visible.has(c)) assert.ok(!json.includes(`"${c}"`), `la vista del posto ${seat} contiene ${c}`);
         for (const c of s.hands[seat]) assert.ok(!tv.includes(`"${c}"`), `la vista della TV contiene ${c}`);
@@ -397,4 +400,105 @@ test('scopone: interfaccia — tocchi, scelta della presa, mano ordinata, fotogr
   assert.ok(res.includes('Avete vinto'));
   assert.ok(ui.result({ table: { members, phase: 'fine' }, me: { seat: 1 - w }, view: fin.view(1 - w), legal: [], status: fin.status() }).includes('Avete perso'));
   assert.ok(ui.result({ table: { members, phase: 'fine' }, me: null, view: fin.view(null), legal: [], status: fin.status() }).includes(w === 0 ? 'Ada e Gigi' : 'Pino &lt;b&gt; e Rosa'));
+});
+
+// Backlog #7 (01-voce-degli-utenti.md §6.1, P02 e P18): nello Scopone le prese restano coperte durante la smazzata (la
+// memoria è il gioco: la vista non dice nemmeno quante carte ha preso una coppia); a fine smazzata si contano in chiaro.
+test('scopone: le prese in chiaro solo a fine smazzata (view.conto), con re bello e napola fra le carte che fanno punto', () => {
+  let fini = 0;
+  for (const opts of [{}, { reBello: true, napola: true }, { carte: 9, reBello: true, napola: true, napoleone: true }]) for (let k = 0; k < 3; k++){
+    const seed = seedOf(k * 3571 + 11);
+    const rng = createRng(seed);
+    const m = createMatch(scopone, { seats: 4, seed, options: opts });
+    playOut(m, (legal) => legal[rng.int(legal.length)], (mm) => {
+      const s = mm.state();
+      for (const seat of [null, 0, 1, 2, 3]){
+        const v = mm.view(seat);
+        if (s.phase === 'play'){ assert.equal(v.conto, null, `durante la smazzata il posto ${seat} non vede il conto`); continue; }
+        const c = v.conto, sum = s.summary;
+        assert.equal(c.unita, 'carte');
+        assert.equal(c.totale, 40);
+        assert.deepEqual(c.parti.map((p) => p.n), sum.cards);
+        c.parti.forEach((p, t) => {
+          assert.deepEqual(Object.values(p.semi).flat().sort(), s.won[t].slice().sort());
+          const attese = [...(sum.settebello === t ? ['D7'] : []), ...(sum.winners.primiera === t ? Object.values(sum.primieraCards[t]) : []),
+            ...(sum.reBello === t ? ['D10'] : []), ...Array.from({ length: sum.napola[t] }, (_, i) => `D${i + 1}`)];
+          assert.deepEqual(p.fanno, [...new Set(attese)].sort());
+        });
+        fini++;
+      }
+    });
+  }
+  assert.ok(fini > 20);
+});
+
+test('scopone ui: «Le prese» a fine smazzata, la tabella «Punti» aperta con le carte della primiera', () => {
+  const a = ['D1', 'D2', 'D3', 'D4', 'D7', 'C7', 'S7', 'B6', 'C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'S4', 'B1', 'B2', 'B3'];
+  const b = deck40().filter((c) => !a.includes(c) && !['C5', 'S5'].includes(c));
+  const s = scopone.apply(state({ options: { napola: true }, turn: 3, hands: [[], [], [], ['C5']], table: ['S5'], won: [a.slice(), b.slice()], lastTaker: 0 }), 3, play('C5', 'S5'));
+  const gente = [0, 1, 2, 3].map((seat) => ({ seat, name: ['Ada', 'Pino', 'Gigi', 'Rosa'][seat] }));
+  const st = (seat) => ({ table: { members: gente, phase: 'partita' }, me: seat == null ? null : { seat }, view: scopone.view(s, seat), legal: scopone.legal(s, seat ?? 0), status: scopone.status(s) });
+  const html = ui.prese(st(1));
+  const accese = ['D7', 'C7', 'S7', 'B6', 'D1', 'D2', 'D3', 'D4'];   // settebello, primiera e napola fino al 4
+  for (const c of deck40()){
+    const f = html.match(new RegExp(`<span class="carta[^"]*" data-faccia="${c}"`, 'g')) || [];
+    assert.equal(f.length, 1, `${c}: una volta`);
+    assert.equal(/prese-punto/.test(f[0]), accese.includes(c), `${c}: accesa solo se ha fatto punto`);
+  }
+  assert.match(html, /aria-label="In tutto 40 carte prese: Ada e Gigi 19, Pino e Rosa 21"/);
+  assert.match(ui.table(st(1)), /<details class="dettagli" open><summary>Punti<\/summary>/);
+  assert.match(ui.hand(st(1), null), /data-act="prese"/);
+});
+
+// Backlog #7 sulla TV a fine partita: il conto dell'ultima smazzata (la tabella e le prese) sta sul tavolo, sotto la
+// fascia della fine (tv.js); la fascia non ripete la tabella né il napoleone, la tabella non ripete il totale.
+test('scopone: a fine partita la TV ha il conto dell’ultima smazzata sotto la fascia della fine', async () => {
+  const { tvScreen } = await import('../../apps/hub/src/tv.js');
+  for (const [k, options] of [[1, {}], [2, { reBello: true, napola: true }]]){
+    const seed = seedOf(k * 7919 + 5), rng = createRng(seed);
+    const m = createMatch(scopone, { seats: 4, seed, options });
+    playOut(m, (legal) => legal[rng.int(legal.length)]);
+    const members = [0, 1, 2, 3].map((i) => ({ seat: i, name: ['Anna', 'Bruno', 'Carla', 'Dario'][i] }));
+    const st = (seat) => ({ table: { code: 'ABCDE', game: 'scopone', members, phase: 'fine' }, me: seat == null ? null : { seat }, view: m.view(seat), legal: [], status: m.status() });
+    const tv = tvScreen({ code: 'ABCDE' }, st(null), ui).html;
+    assert.ok(tv.includes('<div class="tv-fine fascia">'), 'la fine è una fascia');
+    const fascia = tv.slice(tv.indexOf('<div class="tv-fine fascia">'));
+    assert.match(fascia, /<ol class="fine-punti">/);
+    assert.doesNotMatch(fascia, /<table|prese-tv|Napoleone/);
+    const tavolo = tv.slice(tv.indexOf('<main class="tv-tavolo">'), tv.indexOf('</main>'));
+    assert.match(tavolo, /<table class="sn-conti">/);
+    assert.doesNotMatch(tavolo, /sn-partita/, 'il totale della partita sta nella classifica, una volta');
+    const prese = tavolo.slice(tavolo.indexOf('class="prese prese-tv'));
+    const cards = m.view(null).summary.cards;
+    assert.equal((prese.match(/data-faccia="/g) || []).length, 40, 'tutte le 40 carte');
+    assert.match(prese, new RegExp(`${cards.join(' \\+ ')} =`));
+    assert.match(prese, /<b class="conta-n">40<\/b> <span class="conta-parola">carte prese<\/span>/);
+    const tel = ui.result(st(0));
+    assert.match(tel, /<summary>Ultima smazzata<\/summary>/);
+    assert.ok(!tel.includes('sn-partita') && !tel.includes('prese-tv'));
+  }
+});
+
+// ---------- «Le figure nella primiera» (varianti-regionali.md §2.3 e §4, 5): la funzione della primiera sta nella Scopa ----------
+
+test('scopone: «Le figure nella primiera», di base tutte 10; con re 10, cavallo 9, fante 8 cambia chi ha solo figure in un seme', async () => {
+  const { primiera, PRIMIERA_FIGURE } = await import('../../games/scopa/rules.js');
+  const o = scopone.options.primiera;
+  assert.equal(o.default, 'dieci');
+  assert.deepEqual(o.names, { dieci: 'Tutte 10', scalate: 'Re 10, cavallo 9, fante 8' });
+  assert.equal(primiera(['D8', 'C9', 'S10', 'B2']).total, 10 + 10 + 10 + 12);
+  assert.equal(primiera(['D8', 'C9', 'S10', 'B2'], PRIMIERA_FIGURE).total, 8 + 9 + 10 + 12);
+  assert.deepEqual(primiera(['S8', 'S10', 'S9'], PRIMIERA_FIGURE).best, { S: 'S10' }, 'il re è la figura migliore');
+  assert.equal(primiera(['D7', 'C6', 'S1', 'B5']).total, primiera(['D7', 'C6', 'S1', 'B5'], PRIMIERA_FIGURE).total, 'senza figure non cambia niente');
+  // la coppia 0 ha solo il fante di spade, la 1 solo il re: con tutte 10 la primiera va alla 0, con 10, 9, 8 alla 1
+  const a = ['D7', 'C6', 'S8', 'B1'], b = ['D6', 'C7', 'S10', 'B5'];
+  assert.equal(scoreScopone({ won: [a, b], sweeps: [0, 0] }, OPTS).winners.primiera, 0);
+  const scal = scoreScopone({ won: [a, b], sweeps: [0, 0] }, { ...OPTS, primiera: 'scalate' });
+  assert.equal(scal.winners.primiera, 1);
+  assert.deepEqual(scal.primiera, [21 + 18 + 8 + 16, 18 + 21 + 10 + 15]);
+  // nella partita vera: le scelte arrivano al conto di fine smazzata e alla vista
+  const m = createMatch(scopone, { seats: 4, seed: SEED, options: { primiera: 'scalate' } });
+  assert.equal(m.view(null).rules.primiera, 'scalate');
+  playOut(m);
+  assert.ok(m.status().over);
 });

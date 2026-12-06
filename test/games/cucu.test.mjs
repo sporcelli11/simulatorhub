@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import game, { OPT } from '../../games/cucu/rules.js';
+import game, { OPT, GIRATA } from '../../games/cucu/rules.js';
 import { chooseMove } from '../../games/cucu/bot.js';
-import ui, { colsFor } from '../../games/cucu/ui.js';
+import ui, { colsFor, giroCarte, GIRO_MAX } from '../../games/cucu/ui.js';
 import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
+import { rankOf } from '../../packages/engine/src/cards.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const seedOf = (k) => (k * 7919 + 13).toString(16).padStart(32, '0');
@@ -196,6 +197,7 @@ test('cucù: viste — la propria carta sì, quelle altrui solo alla scoperta; i
         for (const c of st.stock) if (c !== st.cut) assert.ok(!json.includes(`"${c}"`), `carta del mazzo ${c} visibile`);
         for (let p = 0; p < n; p++){
           const c = st.cards[p];
+          if (c && st.shown[p]) assert.equal(rankOf(c), 10, `posto ${p}: si vede solo un re mostrato a quel posto`);
           if (!c || open || st.shown[p]) continue;
           if (seat === p && !(p === st.dealer && st.turn !== p)) assert.equal(v.card, c, 'la propria carta');
           else assert.ok(!json.includes(`"${c}"`), `carta di ${p} visibile a ${seat}`);
@@ -258,6 +260,198 @@ test('cucù: il computer non chiede lo scambio a chi ha mostrato il re e tiene i
   assert.equal(chooseMove(game.view(low, 1), [], {}), null);
 });
 
+// ---------- le carte a fine mano: «Si girano da sole» (predefinita) o «Ognuno gira la sua» ----------
+const OGNUNO = { girata: GIRATA.ognuno };
+const tutti = (s) => seatsOf(s.n);
+
+test('cucù: le carte a fine mano — l’opzione c’è, «Si girano da sole» di solito, e le regole non cambiano', () => {
+  const o = game.options.girata;
+  assert.equal(o.default, GIRATA.sole);
+  assert.deepEqual(o.values, [GIRATA.sole, GIRATA.ognuno]);
+  assert.equal(o.advanced, false, 'non è una regola: sta tra le scelte di base');
+  assert.equal(o.names[GIRATA.sole], 'Si girano da sole');
+  assert.equal(o.names[GIRATA.ognuno], 'Ognuno gira la sua');
+  // predefinita: con l'ultima mossa del giro la mano si chiude come prima, senza fase in più
+  let s = rigged({ cards: ['C2', 'S5', 'B9', 'D4'] });
+  s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.equal(s.phase, 'scoperta');
+  // stesso giro con «Ognuno gira la sua»: stessa mano, stesso riepilogo, stesse vite
+  let o2 = rigged({ cards: ['C2', 'S5', 'B9', 'D4'], options: OGNUNO });
+  o2 = run(o2, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.equal(o2.phase, 'girata');
+  o2 = run(o2, [[2, 'gira'], [0, 'gira'], [3, 'gira'], [1, 'gira']]);
+  assert.equal(o2.phase, 'scoperta');
+  assert.deepEqual(o2.summary, s.summary);
+  assert.deepEqual(o2.lives, s.lives);
+  assert.deepEqual(o2.lives, [2, 3, 3, 3]);
+});
+
+test('cucù: «Ognuno gira la sua» — la girata: ognuno la sua, una volta, nessun turno; con l’ultima si chiude la mano', () => {
+  let s = rigged({ cards: ['C2', 'S5', 'B9', 'D4'], options: OGNUNO });
+  s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.equal(s.phase, 'girata');
+  assert.equal(s.summary, null, 'nessun riepilogo prima che siano girate tutte');
+  assert.deepEqual(s.lives, [3, 3, 3, 3], 'nessuna vita persa');
+  assert.deepEqual(game.status(s), { over: false, turn: null }, 'nella girata non c’è un turno');
+  for (const p of tutti(s)) assert.deepEqual(game.legal(s, p), [{ type: 'gira' }, { type: 'giratutte' }]);
+  assert.deepEqual(game.view(s, null).daGirare, [0, 1, 2, 3], 'chi deve girare, in ordine di gioco');
+  s = game.apply(s, 2, { type: 'gira' });
+  assert.ok(s.girate[2]);
+  assert.deepEqual(game.legal(s, 2), [{ type: 'giratutte' }], 'girata la sua, resta solo «giratutte»');
+  assert.throws(() => game.apply(s, 2, { type: 'gira' }), RuleError, 'non si gira due volte');
+  assert.throws(() => game.apply(s, 1, { type: 'tengo' }), RuleError, 'nella girata non si tiene');
+  assert.throws(() => game.apply(s, 1, { type: 'avanti' }), RuleError, 'la mano non è finita');
+  assert.equal(game.view(s, null).players[2].card, 'B9', 'la carta girata si vede sulla TV');
+  assert.deepEqual(game.view(s, 0).daGirare, [0, 1, 3]);
+  s = run(s, [[0, 'gira'], [1, 'gira']]);
+  assert.equal(s.phase, 'girata');
+  s = game.apply(s, 3, { type: 'gira' });
+  assert.equal(s.phase, 'scoperta', 'girata l’ultima, la mano si chiude');
+  assert.deepEqual(s.summary.losers, [0]);
+  assert.deepEqual(game.legal(s, 1), [{ type: 'avanti' }]);
+  // fuori dalla girata le due mosse non ci sono
+  const g = rigged({ cards: ['C2', 'S5', 'B9', 'D4'], options: OGNUNO });
+  assert.throws(() => game.apply(g, 0, { type: 'gira' }), RuleError, 'nel giro non si gira');
+  assert.throws(() => game.apply(s, 0, { type: 'giratutte' }), RuleError, 'alla scoperta non si scopre');
+  assert.ok(!game.legal(g, 0).some((a) => a.type === 'gira' || a.type === 'giratutte'));
+});
+
+test('cucù: «Ognuno gira la sua» — «giratutte» gira tutte quelle rimaste (per chi non c’è), da qualunque posto', () => {
+  let s = rigged({ cards: ['C2', 'S5', 'B9', 'D4'], options: OGNUNO });
+  s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo'], [1, 'gira']]);
+  const t = game.apply(s, 1, { type: 'giratutte' });
+  assert.equal(t.phase, 'scoperta');
+  assert.deepEqual(t.girate, [true, true, true, true]);
+  assert.deepEqual(t.summary.losers, [0]);
+  // anche chi è fuori dalla partita (il tavolo la lascia a chi fa le mosse di servizio)
+  let f = rigged({ cards: [null, 'S5', 'B9', 'D4'], lives: [0, 3, 3, 3], options: OGNUNO });
+  f = run(f, [[1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.deepEqual(game.legal(f, 0), [{ type: 'giratutte' }], 'chi è fuori non ha carta da girare');
+  assert.throws(() => game.apply(f, 0, { type: 'gira' }), RuleError);
+  assert.equal(game.apply(f, 0, { type: 'giratutte' }).phase, 'scoperta');
+});
+
+test('cucù: «Ognuno gira la sua» — le carte già mostrate contano come girate: re del cucù, re del mazziere; il re pescato non è di nessuno', () => {
+  // cucù: il posto 1 mostra il re
+  let s = rigged({ cards: ['C2', 'S10', 'B9', 'D4'], options: OGNUNO });
+  s = run(s, [[0, 'scambio'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.equal(s.phase, 'girata');
+  assert.deepEqual(game.view(s, null).daGirare, [0, 2, 3], 'il re mostrato non si gira');
+  assert.deepEqual(game.legal(s, 1), [{ type: 'giratutte' }]);
+  assert.throws(() => game.apply(s, 1, { type: 'gira' }), RuleError);
+  s = run(s, [[0, 'gira'], [2, 'gira'], [3, 'gira']]);
+  assert.equal(s.phase, 'scoperta');
+  // due re mostrati su tre: gira solo il posto 0; se fossero tutte già scoperte la mano si chiuderebbe subito
+  const k = rigged({ seats: 3, cards: ['C2', 'S10', 'B10'], options: OGNUNO });
+  k.shown = [false, true, true];
+  const kk = run(k, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo']]);
+  assert.equal(kk.phase, 'girata', 'il posto 0 deve ancora girare');
+  assert.deepEqual(game.view(kk, null).daGirare, [0]);
+  assert.equal(game.apply(kk, 0, { type: 'gira' }).phase, 'scoperta');
+  const z = rigged({ seats: 3, cards: ['C10', 'S10', 'B10'], options: OGNUNO });
+  z.shown = [true, true, true];
+  assert.equal(run(z, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo']]).phase, 'scoperta', 'niente da girare: niente girata');
+  // il re pescato dal mazziere resta scoperto com'è; il mazziere gira la sua carta
+  let c = rigged({ cards: ['C7', 'S8', 'B9', 'D1'], stock: ['S10', 'C3'], options: OGNUNO });
+  c = run(c, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'mazzo']]);
+  assert.equal(c.phase, 'girata');
+  assert.equal(game.view(c, null).cut, 'S10');
+  assert.ok(game.view(c, null).daGirare.includes(3), 'il mazziere deve girare la sua');
+  assert.equal(game.view(c, null).players[3].card, null, 'la carta del mazziere resta coperta');
+  // mazziereRe: il re del mazziere si mostra alla distribuzione e conta come girato; gli altri girano le loro
+  const opts = resolveOptions(game, { mazziereRe: true, ...OGNUNO });
+  let st = null;
+  for (let k2 = 1; k2 < 400 && !st; k2++){ const x = game.setup({ seats: 4, options: opts, rng: createRng(seedOf(k2)) }); if (x.last?.type === 'mazziere-re') st = x; }
+  assert.ok(st, 'qualche distribuzione dà il re al mazziere');
+  assert.equal(st.phase, 'girata');
+  assert.ok(!game.view(st, null).daGirare.includes(st.dealer));
+  assert.equal(game.view(st, null).players[st.dealer].card, st.cards[st.dealer], 'il re del mazziere si vede');
+  assert.deepEqual(game.legal(st, st.dealer), [{ type: 'giratutte' }]);
+  for (const p of st.order.filter((x) => x !== st.dealer)) st = game.apply(st, p, { type: 'gira' });
+  assert.equal(st.phase, 'scoperta');
+  assert.equal(st.last.type, 'mazziere-re');
+});
+
+test('cucù: «Ognuno gira la sua» — ultima mano e pari all’ultima vita (si rigioca) si chiudono come sempre', () => {
+  let e = rigged({ cards: [null, 'S2', null, 'D9'], lives: [0, 1, 0, 2], dealer: 3, options: OGNUNO });
+  e = run(e, [[1, 'tengo'], [3, 'tengo']]);
+  assert.equal(e.phase, 'girata');
+  assert.equal(e.final, false);
+  e = run(e, [[3, 'gira'], [1, 'gira']]);
+  assert.ok(e.final);
+  assert.deepEqual(e.summary.winners, [3]);
+  e = game.apply(e, 0, { type: 'avanti' });
+  assert.deepEqual(game.status(e).result.winners, [3]);
+  let r = rigged({ cards: [null, 'S2', 'C2', null], lives: [0, 1, 1, 0], dealer: 2, options: OGNUNO });
+  r = run(r, [[1, 'tengo'], [2, 'tengo'], [2, 'gira'], [1, 'gira']]);
+  assert.ok(r.summary.replay, 'si rigioca');
+  assert.deepEqual(r.lives, [0, 1, 1, 0]);
+  r = game.apply(r, 0, { type: 'avanti' });
+  assert.equal(r.phase, 'giro', 'la mano si ridà');
+  assert.deepEqual(r.girate, [false, false, false, false], 'nella mano nuova nessuna carta è girata');
+  let t = rigged({ cards: [null, 'S2', 'C2', null], lives: [0, 1, 1, 0], dealer: 2, options: { ...OGNUNO, ultimaParita: OPT.insieme } });
+  t = run(t, [[1, 'tengo'], [2, 'tengo'], [1, 'giratutte'], [0, 'avanti']]);
+  assert.deepEqual(game.status(t).result.winners, [1, 2]);
+});
+
+test('cucù: «Ognuno gira la sua» — viste: una carta non girata non la vede nessun altro, né la TV né gli altri telefoni', () => {
+  for (const n of [3, 4, 7, 12, 20]){
+    const m = createMatch(game, { seats: n, seed: seedOf(n + 70), options: OGNUNO });
+    const rng = createRng(seedOf(n + 71));
+    let guard = 0, girate = 0;
+    while (!m.status().over && guard++ < 4000){
+      const st = m.state();
+      if (st.phase === 'girata'){
+        girate++;
+        for (const seat of [null, ...seatsOf(n)]){
+          const v = m.view(seat), json = JSON.stringify(v);
+          assert.ok(!json.includes('"stock"') && !json.includes('rng') && !json.includes('girate'), 'mai il mazzo né lo stato interno');
+          for (const p of st.order){
+            const c = st.cards[p];
+            if (st.shown[p]) assert.equal(rankOf(c), 10, `posto ${p}: mostrata vuol dire un re mostrato a quel posto`);
+            if (st.shown[p] || st.girate[p]) assert.equal(v.players[p].card, c, 'girata (o mostrata): la vede tutto il tavolo');
+            else if (seat === p) assert.equal(v.card, c, 'la propria carta, anche se non è girata');
+            else assert.ok(!json.includes(`"${c}"`), `carta non girata di ${p} visibile a ${seat}`);
+          }
+        }
+      }
+      const chi = seatsOf(n).filter((p) => m.legal(p).length);
+      const seat = m.status().turn ?? chi[rng.int(chi.length)];
+      const legal = m.legal(seat);
+      // nella girata «giratutte» di rado, così si vedono tante viste a metà
+      const scelte = st.phase === 'girata' && legal.some((a) => a.type === 'gira') && rng.next() < 0.9 ? legal.filter((a) => a.type === 'gira') : legal;
+      m.act(seat, scelte[rng.int(scelte.length)]);
+    }
+    assert.ok(girate > 3, `in ${n}: viste della girata provate ${girate}`);
+  }
+});
+
+test('cucù: «Ognuno gira la sua» — partite intere a caso e con il computer, da 3 a 20, e replay', () => {
+  for (const n of [3, 5, 9, 14, 20]){
+    for (const [k, mode] of [[0, 'caso'], [1, 'normale'], [2, 'bravo']]){
+      const seed = seedOf(n * 13 + k);
+      const options = { ...OGNUNO, ...(k === 2 ? { mazziereRe: true, assoDenari: true } : {}) };
+      const m = createMatch(game, { seats: n, seed, options });
+      const rng = createRng(seedOf(n * 13 + k + 3));
+      let fasi = 0;
+      const result = playOut(m, (legal, seat, mm) => {
+        if (mm.state().phase === 'girata') fasi++;
+        if (mode === 'caso') return legal[rng.int(legal.length)];
+        // il computer al tavolo non vede «giratutte» (table.js la lascia a chi fa le mosse di servizio)
+        const mie = legal.filter((a) => a.type !== 'giratutte');
+        const mv = chooseMove(mm.view(seat), mie.length ? mie : legal, { level: mode, rnd: rng.next });
+        assert.ok(legal.some((a) => JSON.stringify(a) === JSON.stringify(mv)), 'il computer sceglie una mossa valida');
+        if (mie.length === 1 && mie[0].type === 'gira') assert.deepEqual(mv, { type: 'gira' }, 'il computer gira la sua');
+        return mv;
+      });
+      assert.ok(fasi > 0, 'la girata c’è stata');
+      assert.equal(result.ranking.length, n);
+      const again = replay(game, { seats: n, options, seed, log: m.log() });
+      assert.deepEqual(again.status(), m.status(), 'il replay dà lo stesso risultato');
+    }
+  }
+});
+
 // ---------- interfaccia ----------
 const membersOf = (n) => seatsOf(n).map((seat) => ({ id: `g${seat}`, name: seat === 1 ? '<b>Pino' : `Gioc ${seat}`, seat, bot: null }));
 const stFor = (m, seat) => ({ table: { members: membersOf(m.seats), options: m.options, game: 'cucu' }, me: seat == null ? null : { seat, id: `g${seat}` },
@@ -316,4 +510,398 @@ test('cucù: interfaccia — tutte le fasi con ogni numero di giocatori, fino al
       assert.ok(!res.includes('undefined'));
     }
   }
+});
+
+// ---------- interfaccia: le carte a fine mano ----------
+/** Una partita a «Ognuno gira la sua» portata alla girata (tutti tengono la carta). */
+function allaGirata(n = 4, seed = SEED){
+  const m = createMatch(game, { seats: n, seed, options: OGNUNO });
+  while (m.state().phase === 'giro') m.act(m.status().turn, { type: 'tengo' });
+  return m;
+}
+/** Come stFor, ma con le mosse che il tavolo lascia al posto: «giratutte» solo a chi fa le mosse di servizio. */
+const alTavolo = (m, seat, servizio = 0) => { const st = stFor(m, seat); if (seat != null && seat !== servizio) st.legal = st.legal.filter((a) => a.type !== 'giratutte'); return st; };
+
+test('cucù: interfaccia — la girata: la tua carta si tocca o va sul tavolo, «Gira tutte» per chi fa le mosse di servizio', () => {
+  const m = allaGirata(4);
+  assert.equal(m.state().phase, 'girata');
+  const card1 = m.state().cards[1];
+  const st1 = alTavolo(m, 1);
+  const h1 = ui.hand(st1);
+  assert.ok(h1.includes(`data-play="${card1}"`), 'la tua carta si tocca e si trascina');
+  assert.match(h1, /class="momento tocca"[^>]*><span class="nastro">Gira la tua carta</, 'il nastro: tocca a te');
+  assert.ok(!h1.includes('data-act="giratutte"'), '«Gira tutte» non è per tutti');
+  assert.match(ui.table(st1), /^<div class="cu [^"]*" data-drop="tavolo">/, 'il tavolo è il punto d’arrivo');
+  assert.deepEqual(ui.bersagli(st1, [card1]), ['tavolo']);
+  assert.deepEqual(ui.lascia(st1, [card1], 'tavolo', null), { action: { type: 'gira' }, sel: null });
+  assert.equal(ui.lascia(st1, [card1], 'posto:2', null), null, 'altrove torna in mano');
+  assert.deepEqual(ui.tap(st1, card1, null), { sel: card1 }, '«Due tocchi» (in node): il primo la alza');
+  assert.match(ui.hand(st1, card1), /Tocca ancora per girarla/);
+  assert.deepEqual(ui.tap(st1, card1, card1), { action: { type: 'gira' }, sel: null });
+  assert.deepEqual(ui.act(st1, 'gira'), { type: 'gira' });
+  assert.equal(ui.keep(st1, card1), card1);
+  // chi fa le mosse di servizio ha anche «Gira tutte»
+  const st0 = alTavolo(m, 0);
+  assert.match(ui.hand(st0), /data-act="giratutte"[^>]*>Gira tutte</);
+  assert.deepEqual(ui.act(st0, 'giratutte'), { type: 'giratutte' });
+  // la TV: le carte coperte non ci sono, chi deve girare ha la sua targhetta e l'anello
+  const tv = ui.table(alTavolo(m, null));
+  for (const c of m.state().cards) assert.ok(!tv.includes(`data-card="${c}"`), 'nessuna carta prima di girarla');
+  assert.equal((tv.match(/Da girare/g) || []).length, 4);
+  assert.match(ui.moment(alTavolo(m, null)), /^Ognuno gira la sua <small>.*4<\/b> <span class="conta-parola">da girare/);
+  // girano in tre: la TV dice a chi tocca; la carta girata si vede
+  m.act(1, { type: 'gira' }); m.act(0, { type: 'gira' }); m.act(3, { type: 'gira' });
+  const tv2 = ui.table(alTavolo(m, null));
+  for (const p of [0, 1, 3]) assert.ok(tv2.includes(`data-card="${m.state().cards[p]}"`), `la carta girata di ${p} si vede`);
+  assert.ok(!tv2.includes(`data-card="${m.state().cards[2]}"`), 'quella del posto 2 no');
+  assert.match(ui.moment(alTavolo(m, null)), /Tocca a Gioc 2/);
+  // chi ha girato aspetta: niente carta da toccare, il momento dice chi manca
+  const h1b = ui.hand(alTavolo(m, 1));
+  assert.ok(!h1b.includes('data-play'), 'girata: la carta non si tocca più');
+  assert.match(h1b, /Tocca a Gioc 2/);
+  assert.deepEqual(ui.bersagli(alTavolo(m, 1), [card1]), []);
+  m.act(2, { type: 'gira' });
+  assert.equal(m.state().phase, 'scoperta');
+  assert.match(ui.hand(alTavolo(m, 0)), /data-act="avanti"/, 'poi «Prossima mano» come sempre');
+  for (const seat of [null, 0, 1, 2, 3]){ const st = alTavolo(m, seat); const html = ui.table(st) + ui.hand(st); assert.ok(!/undefined|NaN/.test(html)); }
+});
+
+test('cucù: interfaccia — non applica la regola: disegna solo le mosse che il tavolo dà', () => {
+  const m = allaGirata(4);
+  const card1 = m.state().cards[1];
+  // la vista è quella della girata, ma il tavolo non dà «gira»: la carta non si tocca e non va da nessuna parte
+  const senza = { ...stFor(m, 1), legal: [] };
+  assert.ok(!ui.hand(senza).includes('data-play'));
+  assert.ok(!ui.table(senza).includes('data-drop="tavolo"'));
+  assert.deepEqual(ui.bersagli(senza, [card1]), []);
+  assert.deepEqual(ui.tap(senza, card1, null), { sel: null });
+  assert.equal(ui.act(senza, 'gira'), null);
+  assert.ok(!ui.hand(senza).includes('data-act="giratutte"'), 'senza «giratutte» tra le mosse, niente «Gira tutte»');
+  // il tavolo dà «giratutte» anche a chi ha già girato: il pulsante c'è perché c'è la mossa
+  const solo = { ...stFor(m, 1), legal: [{ type: 'giratutte' }] };
+  assert.match(ui.hand(solo), /data-act="giratutte"/);
+  assert.ok(!ui.hand(solo).includes('data-play'));
+  // nel giro, «gira» tra le mosse non cambia niente a chi non ha la vista della girata: decide la vista del tavolo
+  const g = createMatch(game, { seats: 4, seed: SEED, options: OGNUNO });
+  assert.ok(!ui.hand(stFor(g, 1)).includes('data-play'), 'fuori turno nel giro: niente carta da toccare');
+});
+
+test('cucù: le carte si girano una dopo l’altra in ordine di gioco, entro 3 s anche in 20; con meno movimento subito', () => {
+  // «Si girano da sole»: l'ultima mossa del giro scopre tutto; il giro va in ordine di gioco (primo dopo il mazziere)
+  for (const n of [3, 4, 8, 20]){
+    const m = createMatch(game, { seats: n, seed: seedOf(n + 5) });
+    while (m.state().phase === 'giro' && m.status().turn !== m.state().dealer) m.act(m.status().turn, { type: 'tengo' });
+    const prima = stFor(m, null);
+    m.act(m.state().dealer, { type: 'tengo' });
+    const dopo = stFor(m, null);
+    const shown = dopo.view.order.filter((p) => dopo.view.players[p].shown);
+    for (const d of [320, 400]){
+      const g = giroCarte(prima, dopo, d);
+      assert.deepEqual(g.nuove, dopo.view.order.filter((p) => !shown.includes(p)), 'in ordine di gioco, senza i re già mostrati');
+      const r = g.nuove.map((p) => g.gira.ritardi[p]);
+      assert.equal(r[0], 0);
+      for (let k = 1; k < r.length; k++) assert.ok(r[k] > r[k - 1], 'una dopo l’altra');
+      assert.ok(g.tot <= GIRO_MAX && GIRO_MAX <= 3000, `in ${n} finito entro 3 s (${g.tot} ms)`);
+      assert.equal(g.tot, r[r.length - 1] + d);
+    }
+    assert.equal(giroCarte(prima, dopo, 0), null, 'con meno movimento il token vale 0: niente giro');
+    // in node il token non c'è (0): un solo fotogramma, tutto subito
+    assert.deepEqual(ui.frames(prima, dopo), [{ state: dopo, ms: 0 }]);
+    // sul telefono la tua carta non è al tavolo: non entra nel giro
+    const tel = giroCarte({ ...prima, me: { seat: 0 } }, { ...dopo, me: { seat: 0 } }, 400);
+    assert.ok(!tel.nuove.includes(0));
+  }
+});
+
+test('cucù: il giro nella pagina — il riepilogo dopo l’ultima carta, il dorso dietro la faccia, i ritardi che non cambiano', () => {
+  // il browser finto: il token --dur-3 come sulla TV
+  globalThis.getComputedStyle = () => ({ getPropertyValue: (k) => (k === '--dur-3' ? '400ms' : '') });
+  globalThis.document = { documentElement: {} };
+  try {
+    const m = createMatch(game, { seats: 4, seed: SEED });
+    for (const p of [0, 1, 2]) m.act(p, { type: 'tengo' });
+    const prima = stFor(m, null);
+    m.act(3, { type: 'tengo' });
+    const dopo = stFor(m, null);
+    const fr = ui.frames(prima, dopo);
+    assert.equal(fr.length, 2, 'prima il giro, poi il riepilogo');
+    const [giro, fine] = fr;
+    assert.equal(giro.state.view.summary, null, 'durante il giro niente riepilogo');
+    assert.deepEqual(giro.state.legal, [], 'e niente «Prossima mano»');
+    assert.equal(giro.ms, 3 * 320 + 400, 'il fotogramma dura fino all’ultima carta');
+    assert.equal(fine.ms, 0);
+    assert.deepEqual(fine.state.view.summary, dopo.view.summary);
+    assert.deepEqual(giro.state.view.gira, fine.state.view.gira, 'i ritardi restano uguali: il giro non riparte');
+    // il risultato non si vede prima dell'ultima carta: le vite sono quelle di prima della mano
+    const vite = (st) => st.view.players.map((p) => p.lives);
+    assert.notDeepEqual(vite(dopo), vite(prima), 'la mano toglie una vita');
+    assert.deepEqual(vite(giro.state), vite(prima), 'durante il giro le vite di prima');
+    assert.deepEqual(giro.state.view.lives, prima.view.lives);
+    assert.ok(giro.state.view.players.every((p) => !p.out), 'nessuno è già fuori');
+    assert.deepEqual(vite(fine.state), vite(dopo), 'con il riepilogo le vite nuove');
+    const html = ui.table(giro.state);
+    assert.equal((html.match(/class="cu-gira"/g) || []).length, 4);
+    for (const [k, p] of [0, 1, 2, 3].entries()) assert.ok(html.includes(`data-k="cu-gira-1-${p}" style="--cu-ritardo: ${k * 320}ms"`), `posto ${p}`);
+    assert.ok(html.includes('cu-gira-dorso'), 'dietro la faccia c’è il dorso');
+    assert.match(ui.moment(giro.state), /Si girano le carte/);
+    assert.match(ui.hand({ ...giro.state, me: { seat: 0, id: 'g0' }, view: { ...giro.state.view, seat: 0 } }), /Si girano le carte/);
+    assert.match(ui.table(fine.state), /La più bassa/);
+    // un aggiornamento dopo (lo stesso stato): niente di nuovo da girare, i ritardi restano
+    assert.deepEqual(ui.frames(fine.state, stFor(m, null))[0].state.view.gira, fine.state.view.gira);
+    // «Ognuno gira la sua»: ogni carta girata fa il suo giro appena arriva, senza ritardo; le altre tengono il loro
+    const o = allaGirata(4);
+    let prev = stFor(o, null);
+    o.act(2, { type: 'gira' });
+    let next = stFor(o, null);
+    let f = ui.frames(prev, next);
+    assert.equal(f.length, 1);
+    assert.deepEqual(f[0].state.view.gira, { mano: 1, ritardi: { 2: 0 } });
+    prev = f[0].state;
+    o.act(0, { type: 'gira' });
+    f = ui.frames(prev, stFor(o, null));
+    assert.deepEqual(f[0].state.view.gira.ritardi, { 0: 0, 2: 0 });
+    prev = f[0].state;
+    // «Gira tutte»: le due rimaste si girano in ordine di gioco, poi il riepilogo
+    o.act(0, { type: 'giratutte' });
+    f = ui.frames(prev, stFor(o, null));
+    assert.equal(f.length, 2);
+    assert.deepEqual(f[1].state.view.gira.ritardi, { 0: 0, 1: 0, 2: 0, 3: 320 });
+    assert.equal(f[0].ms, 320 + 400);
+    // la mano dopo: elementi nuovi (data-k con la mano), nessun giro finché le carte sono coperte
+    o.act(0, { type: 'avanti' });
+    assert.equal(ui.frames(f[1].state, stFor(o, null)).length, 1);
+    assert.equal(ui.frames(f[1].state, stFor(o, null))[0].state.view.gira, undefined);
+    // l'ultima mano: «Vince…» e «Classifica» arrivano dopo l'ultima carta, come nelle altre mani
+    const u = createMatch(game, { seats: 3, seed: SEED });
+    let ultima = null;
+    for (let k = 0; k < 200 && !ultima; k++){
+      const p0 = stFor(u, null);
+      u.act(u.status().turn ?? 0, u.state().phase === 'scoperta' ? { type: 'avanti' } : { type: 'tengo' });
+      if (u.view(null).final) ultima = [p0, stFor(u, null)];
+    }
+    assert.ok(ultima, 'la partita arriva all’ultima mano');
+    const fu = ui.frames(...ultima);
+    assert.equal(fu.length, 2, 'anche nell’ultima mano prima il giro');
+    assert.equal(fu[0].state.view.final, false);
+    assert.equal(fu[0].state.view.summary, null);
+    assert.match(ui.moment(fu[0].state), /Si girano le carte/);
+    assert.ok(!/Vince|Vincono/.test(ui.table(fu[0].state)), 'chi vince non si vede prima');
+    assert.deepEqual(vite(fu[0].state), vite(ultima[0]));
+    assert.equal(fu[1].state.view.final, true);
+    assert.match(ui.table(fu[1].state), /Vince|Vincono/);
+  } finally { delete globalThis.getComputedStyle; delete globalThis.document; }
+});
+
+/** Lo stato al tavolo di uno stato preparato (rigged): la TV o il telefono di un posto. */
+const stDi = (s, seat = null) => ({ table: { members: membersOf(s.n), options: s.options, game: 'cucu' }, me: seat == null ? null : { seat, id: `g${seat}` },
+  view: game.view(s, seat), legal: seat == null ? [] : game.legal(s, seat) });
+
+test('cucù: il re mostrato che passa al vicino va coperto, e la carta ricevuta resta coperta per la TV e gli altri telefoni', () => {
+  for (const options of [{}, OGNUNO]){
+    let s = rigged({ cards: ['C2', 'S10', 'B4', 'D7'], options });
+    s = run(s, [[0, 'scambio']]);
+    assert.equal(s.last.type, 'cucu');
+    assert.equal(game.view(s, null).players[1].card, 'S10', 'il re del «cucù» si vede');
+    // il posto 1 scambia il re mostrato con il vicino (si può: è solo una mossa sciocca)
+    s = run(s, [[1, 'scambio']]);
+    assert.deepEqual(s.cards, ['C2', 'B4', 'S10', 'D7']);
+    assert.deepEqual(s.shown, [false, false, false, false], 'nessuna carta è mostrata al posto dove sta');
+    for (const seat of [null, 0, 2, 3]){
+      const v = game.view(s, seat), json = JSON.stringify(v);
+      assert.equal(v.players[1].card, null, `la carta ricevuta dal posto 1 non la vede ${seat}`);
+      assert.ok(!json.includes('"B4"'), `B4 nella vista di ${seat}`);
+      if (seat !== 2) assert.ok(!json.includes('"S10"'), `il re passato coperto nella vista di ${seat}`);
+    }
+    assert.equal(game.view(s, 1).card, 'B4', 'il posto 1 vede la sua carta');
+    assert.equal(game.view(s, 2).card, 'S10', 'chi riceve il re lo vede');
+    assert.equal(ui.table(stDi(s)).includes('Cucù!'), false, 'il segno del «cucù» non resta sulla carta nuova');
+    const prima = run(s, [[2, 'tengo']]);
+    s = run(prima, [[3, 'tengo']]);
+    if (options.girata){
+      assert.equal(s.phase, 'girata');
+      assert.deepEqual(game.view(s, null).daGirare, [0, 1, 2, 3], 'si girano tutte, anche quella del posto 1');
+      assert.deepEqual(game.legal(s, 1), [{ type: 'gira' }, { type: 'giratutte' }]);
+      for (const seat of [null, 0, 2, 3]) assert.equal(game.view(s, seat).players[1].card, null);
+      s = game.apply(s, 1, { type: 'gira' });
+      assert.equal(game.view(s, null).players[1].card, 'B4', 'girata, la vede tutto il tavolo');
+    } else {
+      assert.equal(s.phase, 'scoperta');
+      // «Si girano da sole»: la carta del posto 1 fa il suo giro con le altre
+      assert.deepEqual(giroCarte(stDi(prima), stDi(s), 400).nuove, [0, 1, 2, 3]);
+    }
+  }
+  // il mazziere che ha mostrato il re e cambia con il mazzo: la carta nuova resta coperta
+  let d = rigged({ cards: ['C2', 'S5', 'B4', 'D10'], stock: ['C3', 'S6'], options: OGNUNO });
+  d = run(d, [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.equal(d.last.type, 'cucu');
+  assert.ok(d.shown[3]);
+  d = game.apply(d, 3, { type: 'mazzo' });
+  assert.equal(d.cards[3], 'C3');
+  assert.equal(d.shown[3], false);
+  assert.equal(d.phase, 'girata');
+  for (const seat of [null, 0, 1, 2]) assert.ok(!JSON.stringify(game.view(d, seat)).includes('"C3"'), `C3 nella vista di ${seat}`);
+  assert.ok(game.view(d, null).daGirare.includes(3), 'il mazziere gira la sua');
+});
+
+test('cucù: il riepilogo porta le vite di prima della mano (summary.before), in tutte e due le scelte', () => {
+  for (const options of [{}, OGNUNO]){
+    let s = rigged({ cards: ['C2', 'S5', 'B9', 'D4'], lives: [2, 3, 1, 3], options });
+    s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+    if (s.phase === 'girata') s = game.apply(s, 0, { type: 'giratutte' });
+    assert.deepEqual(s.summary.before, [2, 3, 1, 3]);
+    assert.deepEqual(s.lives, [1, 3, 1, 3]);
+    assert.deepEqual(game.view(s, 2).summary.before, [2, 3, 1, 3], 'le vite di prima le vede tutto il tavolo');
+  }
+});
+
+test('cucù: il giro dopo «Ancora» — la mano nuova che si chiude subito mostra le sue vite di prima, non la fine della partita vecchia', () => {
+  globalThis.getComputedStyle = () => ({ getPropertyValue: (k) => (k === '--dur-3' ? '400ms' : '') });
+  globalThis.document = { documentElement: {} };
+  try {
+    const options = { mazziereRe: true };
+    // la partita vecchia finisce: qualcuno è fuori
+    const vecchia = createMatch(game, { seats: 4, seed: SEED, options });
+    playOut(vecchia, (legal) => legal.find((a) => a.type === 'avanti') || legal.find((a) => a.type === 'tengo') || legal[0]);
+    const fine = stFor(vecchia, null);
+    assert.equal(fine.view.phase, 'over');
+    assert.ok(fine.view.players.some((p) => p.out), 'nella partita vecchia c’è chi è fuori');
+    // la partita nuova: alla prima distribuzione il mazziere ha il re, la mano si chiude subito
+    let nuova = null;
+    for (let k = 1; k < 400 && !nuova; k++){ const x = createMatch(game, { seats: 4, seed: seedOf(k + 500), options }); if (x.state().phase === 'scoperta') nuova = x; }
+    assert.ok(nuova, 'qualche distribuzione dà il re al mazziere');
+    const dopo = stFor(nuova, null);
+    assert.equal(dopo.view.hand, 1);
+    for (const st of [fine, { ...fine, me: { seat: 0, id: 'g0' }, view: vecchia.view(0) }]){
+      const next = st.me ? stFor(nuova, 0) : dopo;
+      const fr = ui.frames(st, next);
+      assert.equal(fr.length, 2, 'prima il giro, poi il riepilogo');
+      const giro = fr[0].state.view;
+      assert.deepEqual(giro.players.map((p) => p.lives), [3, 3, 3, 3], 'le vite di prima della mano nuova');
+      assert.deepEqual(giro.lives, [3, 3, 3, 3]);
+      assert.deepEqual(giro.lives, next.view.summary.before);
+      assert.ok(giro.players.every((p) => !p.out), 'nessuno è fuori nella partita nuova');
+      assert.ok(!/Fuori/.test(ui.table(fr[0].state)), 'niente «Fuori» della partita vecchia');
+      assert.deepEqual(fr[1].state.view.lives, next.view.lives, 'con il riepilogo le vite dopo la mano');
+    }
+  } finally { delete globalThis.getComputedStyle; delete globalThis.document; }
+});
+
+// Variante `ponte` (saltacavallo; varianti-regionali.md §2.9 e §4.1 n. 10; Wikipedia, pagat Campli): il cavallo di chi
+// riceve la richiesta si mostra e lo scambio passa al giocatore dopo; il cavallo del mazziere manda al mazzo.
+const PONTE = { ponte: true };
+test('cucù ponte: di base il cavallo si scambia come le altre carte', () => {
+  assert.equal(game.options.ponte.default, false);
+  let s = rigged({ cards: ['C2', 'S9', 'B5', 'D6'] });
+  s = run(s, [[0, 'scambio']]);
+  assert.deepEqual(s.cards, ['S9', 'C2', 'B5', 'D6']);
+  assert.equal(s.last.type, 'scambia');
+});
+
+test('cucù ponte: il cavallo salta lo scambio, due cavalli saltano due volte (Wikipedia), il re dopo il cavallo dice cucù', () => {
+  // 0 chiede a 1, che ha il cavallo: scambia con 2
+  let s = run(rigged({ cards: ['C2', 'S9', 'B5', 'D6'], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(s.cards, ['B5', 'S9', 'C2', 'D6']);
+  assert.deepEqual(s.last, { n: s.last.n, seat: 0, type: 'ponte', to: 2, salti: [1] });
+  assert.equal(s.shown[1], true, 'il cavallo si mostra');
+  assert.equal(s.turn, 1, 'poi tocca a chi ha il cavallo, come sempre');
+  // due cavalli di fila: si scambia con il secondo giocatore dopo il cavallo
+  let t = run(rigged({ seats: 5, cards: ['C2', 'S9', 'B9', 'D5', 'C6'], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(t.cards, ['D5', 'S9', 'B9', 'C2', 'C6']);
+  assert.deepEqual(t.last.salti, [1, 2]);
+  // dopo il cavallo un re: cucù, niente scambio
+  let u = run(rigged({ cards: ['C2', 'S9', 'B10', 'D6'], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(u.cards, ['C2', 'S9', 'B10', 'D6']);
+  assert.equal(u.last.type, 'cucu');
+  assert.deepEqual(u.last.salti, [1]);
+  assert.ok(u.shown[1] && u.shown[2]);
+});
+
+test('cucù ponte: il cavallo del mazziere — chi scambia prende la carta in cima al mazzo, il mazziere tiene il cavallo', () => {
+  // 4 giocatori, mazziere 3 con il cavallo: 2 chiede a 3
+  let s = rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: ['C5', 'S6'], options: PONTE });
+  s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(s.cards, ['C7', 'S8', 'C5', 'D9']);
+  assert.deepEqual(s.stock, ['S6']);
+  assert.equal(s.last.type, 'ponte-mazzo');
+  assert.deepEqual(s.last.salti, [3]);
+  assert.equal(s.turn, 3, 'poi gioca il mazziere');
+  // cavallo dopo cavallo fino al mazziere: lo stesso
+  let w = run(rigged({ cards: ['C2', 'S9', 'B9', 'D9'], stock: ['C5'], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(w.cards, ['C5', 'S9', 'B9', 'D9']);
+  assert.deepEqual(w.last.salti, [1, 2, 3]);
+});
+
+test('cucù ponte: il cavallo del mazziere con il mazzo finito — niente scambio, anche dopo altri cavalli (SCELTA NOSTRA)', () => {
+  let s = rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: [], options: PONTE });
+  s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(s.cards, ['C7', 'S8', 'B2', 'D9'], 'nessuno scambia');
+  assert.equal(s.last.type, 'ponte-fermo');
+  assert.deepEqual(s.last.salti, [3]);
+  assert.equal(s.shown[3], true, 'il mazziere mostra il cavallo');
+  assert.equal(s.turn, 3, 'poi gioca il mazziere');
+  let w = run(rigged({ cards: ['C2', 'S9', 'B9', 'D9'], stock: [], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(w.cards, ['C2', 'S9', 'B9', 'D9']);
+  assert.equal(w.last.type, 'ponte-fermo');
+  assert.deepEqual(w.last.salti, [1, 2, 3]);
+  // senza il ponte il cavallo del mazziere si scambia come sempre, anche a mazzo finito
+  let x = run(rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: [] }), [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(x.cards, ['C7', 'S8', 'D9', 'B2']);
+});
+
+test('cucù ponte: viste — si vedono solo i cavalli mostrati, mai la carta presa dal mazzo o quelle scambiate', () => {
+  let s = run(rigged({ cards: ['C2', 'S9', 'B5', 'D6'], options: PONTE }), [[0, 'scambio']]);
+  for (const seat of [null, 1, 3]){
+    const json = JSON.stringify(game.view(s, seat));
+    assert.ok(json.includes('"S9"'), `posto ${seat}: il cavallo mostrato`);
+    assert.ok(!json.includes('"B5"') && !json.includes('"C2"'), `posto ${seat}: le carte scambiate restano coperte`);
+  }
+  assert.equal(game.view(s, 0).card, 'B5');
+  assert.equal(game.view(s, 2).card, 'C2');
+  let t = run(rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: ['C5', 'S6'], options: PONTE }), [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  for (const seat of [null, 0, 1, 3]){
+    const json = JSON.stringify(game.view(t, seat));
+    assert.ok(!json.includes('"C5"') && !json.includes('"B2"'), `posto ${seat}: né la carta del mazzo né quella data`);
+  }
+  assert.equal(game.view(t, 2).card, 'C5');
+  // la TV: «Cavallo», non «Cucù!»
+  const tv = ui.table(stDi(s));
+  assert.ok(tv.includes('Cavallo') && tv.includes('ha scambiato con'));
+  assert.ok(!tv.includes('Cucù!'));
+  const phone = ui.hand(stDi(s, 1));
+  assert.ok(!/ha il re/.test(phone));
+});
+
+test('cucù ponte: il computer gioca solo mosse valide, scambia oltre un cavallo mostrato; partite intere senza carte altrui nella vista', () => {
+  // posto 2 ha un 3; il vicino 3 ha mostrato il cavallo: con il ponte lo scambio passa, il computer scambia
+  let s = run(rigged({ seats: 5, cards: ['C2', 'S9', 'B3', 'D9', 'C6'], options: PONTE }), [[0, 'scambio']]);
+  s = run(s, [[1, 'tengo']]);
+  assert.equal(s.turn, 2);
+  assert.deepEqual(chooseMove(game.view(s, 2), game.legal(s, 2), { level: 'normale', rnd: () => 0.5 }), { type: 'scambio' });
+  let ponti = 0;
+  for (const n of [3, 5, 8, 13]) for (const options of [PONTE, { ...PONTE, ...OGNUNO }]){
+    const seed = seedOf(n * 17 + (options.girata ? 1 : 0));
+    const m = createMatch(game, { seats: n, seed, options });
+    const rng = createRng(seed);
+    let guard = 0;
+    while (!m.status().over){
+      const st = m.state();
+      if (st.phase === 'giro') for (const viewer of [null, ...seatsOf(n)]){
+        const json = JSON.stringify(m.view(viewer));
+        for (let p = 0; p < n; p++){
+          const c = st.cards[p];
+          if (!c || p === viewer || st.shown[p]) continue;
+          assert.ok(!json.includes(`"${c}"`), `carta di ${p} visibile a ${viewer}`);
+        }
+        for (let p = 0; p < n; p++) if (st.cards[p] && st.shown[p]) assert.ok([9, 10].includes(rankOf(st.cards[p])), 'si mostrano solo re e cavalli');
+      }
+      const seat = m.status().turn ?? seatsOf(n).find((i) => m.legal(i).length);
+      const legal = m.legal(seat);
+      const mv = chooseMove(m.view(seat), legal, { level: ['facile', 'normale', 'bravo'][seat % 3], rnd: rng.next });
+      assert.ok(legal.some((a) => JSON.stringify(a) === JSON.stringify(mv)), 'mossa valida');
+      m.act(seat, mv);
+      if (m.state().last?.salti && m.state().last.seat === seat && mv.type === 'scambio') ponti++;
+      assert.ok(++guard < 20000, 'la partita non finisce');
+    }
+  }
+  assert.ok(ponti > 0, 'il cavallo ha fatto saltare qualche scambio');
 });

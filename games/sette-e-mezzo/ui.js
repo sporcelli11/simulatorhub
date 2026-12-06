@@ -56,6 +56,9 @@ const carteBox = (p) => `<div class="sm-carte sm-k${Math.min(Math.max(p.cards.le
 export const MAZZO = 'mazzo';
 export const MANO = 'mano';
 const cartaDalMazzo = (st) => (st.legal || []).find((a) => a.type === 'carta') || null;
+/** Variante `cambio`: chi ha cambiato la carta coperta. La carta cambiata c'è nella vista solo per chi l'ha cambiata,
+ *  per il banco e, a fine mano, per tutti: qui si disegna solo se c'è. */
+const cambiataHTML = (p) => (p.cambiata ? `<span class="sm-cambiata">${targhetta('Cambiata', { tono: 'spento' })}${p.bruciata ? `<span role="img" aria-label="Carta cambiata">${cardHTML(p.bruciata, { tag: 'span', extra: 'mini-faccia' })}</span>` : ''}</span>` : '');
 /** Il mazzo da cui si chiede carta: due dorsi in pila; un pulsante (si tocca, si raggiunge con la tastiera). */
 const mazzoHTML = () => `<button class="sm-mazzo" type="button" data-trascina="${MAZZO}" data-act="carta" aria-label="Carta dal mazzo">${backHTML({ extra: 'pila' })}${backHTML()}</button>`;
 
@@ -114,7 +117,7 @@ export default {
         ${chi(st, seat)}<span class="sm-stato">${riga(badge, p.in && p.total != null && p.state !== 'gioca' ? puntiMano(p.total, undefined, { piccola: true }) : '')}</span>
         ${gettoni(v, seat, { piccola: true, classe: 'sm-gettoni' })}
         ${free ? `<span class="sm-posta">${bet}</span>` : ''}
-        ${carteBox(p)}${settemezzo(v, seat)}
+        ${carteBox(p)}${cambiataHTML(p)}${settemezzo(v, seat)}
       </div>`;
     };
     const bankState = sum ? `${delta(sum.deltas[v.banco], 'Il banco ')}${sum.saltato ? targhetta('Senza gettoni') : ''}` : stateText(bank);
@@ -170,6 +173,7 @@ export default {
         // la carta si chiede dal mazzo: trascinandolo sulle tue carte o toccandolo (10 §4)
         if (can('carta')) mazzo = mazzoHTML();
         btns.push('<button class="btn chiaro sm-btn-sto" type="button" data-act="sto">Sto</button>');
+        if (can('cambia')) btns.push('<button class="btn chiaro sm-btn-cambia" type="button" data-act="cambia" aria-label="Cambia la carta coperta">Cambia</button>');
         if (!can('carta')) extra = `<p class="sm-nota">${targhetta('Mazzo finito', { ico: 'mazzo', tono: 'attenzione' })}</p>`;
       } else if (p.state === 'sballato') hint = 'Hai sballato';
       else if (p.state === 'settemezzo') hint = 'Sette e mezzo!';
@@ -199,7 +203,7 @@ export default {
     }
     // le tue carte sono il punto d'arrivo del mazzo (si accendono quando lo si trascina); il mazzo sta alla loro destra
     return `${momento(hint, { turno: go })}
-      <div class="mano-scorre"><div class="sm-gioco${mazzo ? ' sm-con-mazzo' : ''}"><div class="sm-mie sm-n${nCarte}" data-drop="${MANO}">${cards}</div>${mazzo}</div>${total}${extra}</div>${azioni(btns)}`;
+      <div class="mano-scorre"><div class="sm-gioco${mazzo ? ' sm-con-mazzo' : ''}"><div class="sm-mie sm-n${nCarte}" data-drop="${MANO}">${cards}</div>${mazzo}</div>${total}${cambiataHTML(p)}${extra}</div>${azioni(btns)}`;
   },
 
   tap(){ return { sel: null }; },

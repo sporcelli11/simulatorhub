@@ -6,6 +6,8 @@
 // con un tocco, «Nonna 2», «Cambia», «Aggiungi il computer» e i giochi che vanno con chi c'è, il computer che si
 // riconosce e chi si è scollegato, sull'altro telefono e sulla TV. In partita: «Ti avvisa quando tocca a te» (backlog
 // 25), con navigator.vibrate finto che conta le vibrazioni, il titolo della pagina e «Silenzioso» nel menu «⋯».
+// Posti (backlog 3 e 11): Briscola a 4 con due telefoni e due computer, i telefoni in coppia («Noi» e «Loro», la TV,
+// «Scambia»); un telefono si chiude, il telefono nuovo trova «Eri seduto qui?», il capotavola conferma e si gioca.
 // Uso: npm run e2e:hub (costruisce le pagine, avvia il server di sviluppo, salva gli screenshot in tools/e2e/out/).
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -36,6 +38,9 @@ const shot = async (p, name) => { await p.waitForTimeout(450); return p.screensh
 const step = (s) => console.log('·', s);
 /** Gioca la prima carta giocabile: un tocco; se la carta resta solo scelta (doppio tocco), il secondo. */
 async function giocaCarta(p){
+  // briscola al meglio di 3 (scelta di base): fra le smazzate chi dà le carte tocca «Dai le carte»
+  const avanti = p.locator('[data-act="avanti"]');
+  if (await avanti.count()){ await avanti.first().click({ timeout: 1000 }).catch(() => {}); return true; }
   const card = p.locator('[data-play]:not([aria-disabled="true"]):not([disabled])').first();
   if (!await card.count()) return false;
   const id = await card.getAttribute('data-play');
@@ -273,8 +278,11 @@ try {
   // ogni riga della fine: l'icona, il numero e la parola («75 punti», valoreFine di frasi.js); si sommano i numeri
   const points = await tv.$$eval('.fine-punti .fine-n', (els) => els.map((e) => Number(e.textContent)));
   assert.equal(points.length, 2, `due righe con i punti (${points.length})`);
-  assert.equal(points.reduce((a, b) => a + b, 0), 120, 'i punti in tutto sono 120');
-  assert.ok((await tv.$$eval('.fine-punti .fine-valore', (els) => els.map((e) => e.textContent.trim()))).every((t) => /(^|\s)\d+ punt[oi]$/.test(t)), 'accanto al numero la parola «punti»');
+  // al meglio di 3 (scelta di base, 06/12): la fine conta le smazzate vinte, chi vince ne ha 2 (le carte di ogni
+  // smazzata, 120 punti in tutto, le contano le prove del motore in test/games/briscola.test.mjs)
+  assert.equal(Math.max(...points), 2, `al meglio di 3: chi vince ha 2 smazzate (${points})`);
+  assert.ok(points.reduce((a, b) => a + b, 0) <= 3, `al più 3 smazzate (${points})`);
+  assert.ok((await tv.$$eval('.fine-punti .fine-valore', (els) => els.map((e) => e.textContent.trim()))).every((t) => /(^|\s)\d+ smazzat[ae]$/.test(t)), 'accanto al numero la parola «smazzate»');
   await shot(tv, '08-fine-tv'); await anna.waitForSelector('.tel-fine'); await shot(anna, '09-fine-telefono');
   // chi aspetta entra al tavolo già alla fine, senza posto: «Ti siedi alla prossima partita»
   await carla.waitForFunction(() => /Ti siedi alla prossima partita/.test(document.body.textContent), null, { timeout: 3000 });
@@ -358,6 +366,8 @@ try {
   await nuovaPartita();   // fermi sulla mano: la mano disegnata compare una volta e si ricorda
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });
   await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
+  await solo.waitForTimeout(1500);
+  assert.equal(await solo.locator('.gesti-aiuto').count(), 0, 'una volta sola');
   assert.deepEqual(await aiuti(), ['tavolata.aiuto.trascina', 'tavolata.giocato.briscola', 'tavolata.intro'], 'aiuti già visti');
   await solo.evaluate(() => { location.hash = '#/come'; });
   await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');
@@ -476,6 +486,141 @@ try {
   assert.equal(await colore(zio, '.ovale .segno-assente'), rosso, 'ovale: lo stesso colore');
   await shot(tvCinque, '15f-tv-attesa-scollegato'); await shot(zio, '15g-ovale-scollegato');
   for (const ws of altri4.slice(0, 3)) ws.close();
+
+  step('Briscola a 4 con due telefoni e due computer: i telefoni sono in coppia, «Noi» e «Loro», le coppie sulla TV, «Scambia» (backlog 3)');
+  const quattro = await nuovoTavolo();
+  const mamma = await page({ ...devices['Pixel 7'] }, 'mamma');
+  await mamma.goto(`${srv.url}/#/t/${quattro}`); await mamma.waitForSelector('[data-act="nome-pronto"][data-nome="Mamma"]');
+  await mamma.click('[data-act="nome-pronto"][data-nome="Mamma"]'); await mamma.waitForSelector('.ovale [data-act="cambia-nome"]');
+  const papa = await page({ ...devices['iPhone 13'] }, 'papa');
+  await papa.goto(`${srv.url}/#/t/${quattro}`); await papa.waitForSelector('[data-act="nome-pronto"][data-nome="Papà"]');
+  await papa.click('[data-act="nome-pronto"][data-nome="Papà"]'); await papa.waitForSelector('.ovale [data-act="cambia-nome"]');
+  await mamma.waitForSelector('.salotto .chip-proposta[data-id="briscola"]'); await mamma.click('.salotto .chip-proposta[data-id="briscola"]');
+  await mamma.waitForSelector('.salotto [data-act="foglio-computer"]');
+  await mamma.click('.salotto [data-act="foglio-computer"]'); await mamma.waitForSelector('#foglio-computer[open] [data-act="bot"][data-val="normale"]');
+  for (const n of [3, 4]){
+    await mamma.click('#foglio-computer [data-act="bot"][data-val="normale"]');
+    await mamma.waitForFunction((n) => document.querySelectorAll('.ovale .pedina:not(.vuota):not(.altri)').length === n, n);
+  }
+  await mamma.click('#foglio-computer .foglio-piede button'); await mamma.waitForFunction(() => !document.querySelector('dialog[open]'));
+  const tvQuattro = await page({ viewport: { width: 1920, height: 1080 } }, 'tv-quattro');
+  await tvQuattro.goto(`${srv.url}/#/tv/${quattro}`); await tvQuattro.waitForSelector('.tv-coppie');
+  // l'ovale: «Noi» e «Loro» al centro, le pedine della propria coppia a sinistra; «Scambia» solo per il capotavola
+  const coppieOvale = (p) => p.$$eval('.ovale-coppie .coppia-etichetta', (els) => els.map((e) => e.textContent.trim()));
+  const voceCoppie = (p) => p.textContent('.ovale-coppie .solo-voce');
+  await mamma.waitForSelector('.ovale-coppie'); await papa.waitForSelector('.ovale-coppie');
+  assert.deepEqual(await coppieOvale(mamma), ['Noi', 'Loro']);
+  assert.deepEqual(await coppieOvale(papa), ['Noi', 'Loro']);
+  assert.match(await voceCoppie(mamma), /^Noi: Mamma e Papà\. Loro: .+ e .+\.$/, 'i due telefoni sono una coppia, i computer l’altra');
+  assert.match(await voceCoppie(papa), /^Noi: Mamma e Papà\./);
+  assert.equal(await mamma.locator('.ovale-coppie [data-act="scambia-coppie"]').count(), 1);
+  assert.equal(await papa.locator('[data-act="scambia-coppie"]').count(), 0, 'solo il capotavola scambia');
+  const lato = (p) => p.evaluate(() => [...document.querySelectorAll('.ovale .pedina:not(.vuota)')].map((li) => ({ nome: li.querySelector('.pedina-nome').textContent.trim(), x: li.getBoundingClientRect().left + li.getBoundingClientRect().width / 2 - document.querySelector('.ovale').getBoundingClientRect().left - document.querySelector('.ovale').getBoundingClientRect().width / 2 })));
+  for (const { nome, x } of await lato(mamma)) assert.ok(['Mamma', 'Papà'].includes(nome) ? x < 0 : x > 0, `${nome}: la propria coppia a sinistra (${x.toFixed(0)} px dal centro)`);
+  // la TV: due riquadri e «contro», leggibile (≥ 28 px a 1920×1080)
+  const coppieTv = () => tvQuattro.$$eval('.tv-coppie .tv-coppia', (uls) => uls.map((ul) => [...ul.querySelectorAll('.persona-nome')].map((e) => e.textContent.trim())));
+  assert.deepEqual((await coppieTv())[0], ['Mamma', 'Papà']);
+  assert.equal((await tvQuattro.textContent('.tv-contro')).trim(), 'contro');
+  assert.ok(parseFloat(await tvQuattro.$eval('.tv-contro', (e) => getComputedStyle(e).fontSize)) >= 28, '«contro» ≥ 28 px sulla TV');
+  await shot(mamma, '16a-coppie-noi-loro'); await shot(papa, '16b-coppie-papa'); await shot(tvQuattro, '16c-tv-coppie');
+  // «Scambia»: Papà con il primo computer, poi di nuovo come prima
+  const bots4 = (await coppieTv())[1];
+  const scambia = async (a, b) => {
+    await mamma.click('.ovale-coppie [data-act="scambia-coppie"]'); await mamma.waitForSelector('.ovale .pedine.scambia');
+    assert.equal((await mamma.textContent('#via-perche')).trim(), 'Tocca due posti');
+    await mamma.click(`.ovale [data-act="coppia"][aria-label^="Scambia ${a}"]`);
+    await mamma.waitForSelector('.ovale [data-act="coppia"].scelta[aria-pressed="true"]');
+    assert.equal((await mamma.textContent('#via-perche')).trim(), 'Tocca l’altro posto');
+    if (a === 'Papà') await shot(mamma, '16d-scambia');
+    await mamma.click(`.ovale [data-act="coppia"][aria-label^="Scambia ${b}"]`);
+    await mamma.waitForSelector('.ovale .pedine:not(.scambia)');
+  };
+  await scambia('Papà', bots4[0]);
+  await tvQuattro.waitForFunction((b) => document.querySelector('.tv-coppia')?.textContent.includes(b), bots4[0]);
+  assert.deepEqual((await coppieTv())[0], ['Mamma', bots4[0]]);
+  await papa.waitForFunction(() => /^Noi: Papà e [^.]+\. Loro: Mamma e /.test(document.querySelector('.ovale-coppie .solo-voce')?.textContent || ''));   // per Papà «Noi» è la sua coppia nuova
+  await scambia(bots4[0], 'Papà');
+  await tvQuattro.waitForFunction(() => document.querySelector('.tv-coppia')?.textContent.includes('Papà'));
+  assert.deepEqual((await coppieTv())[0], ['Mamma', 'Papà']);
+
+  step('«Via!»: Mamma e Papà sono compagni nella partita (la coppia delle regole, sulla TV); il codice del posto nel menu «⋯» (backlog 11)');
+  await mamma.click('[data-act="via"]');
+  await mamma.waitForSelector('.tel-mano [data-play]'); await papa.waitForSelector('.tel-mano [data-play]'); await tvQuattro.waitForSelector('.tv-tavolo .bt-posto');
+  const squadreTv = () => tvQuattro.$$eval('.tv-tavolo .bt-posto', (els) => Object.fromEntries(els.map((e) => [e.querySelector('.chi-nome').textContent.trim(), e.querySelector('.squadra')?.getAttribute('aria-label')])));
+  const sq = await squadreTv();
+  assert.equal(Object.keys(sq).length, 4);
+  assert.equal(sq.Mamma, sq['Papà'], `Mamma e Papà nella stessa coppia (${JSON.stringify(sq)})`);
+  assert.equal(sq[bots4[0]], sq[bots4[1]], 'i computer nell’altra');
+  assert.notEqual(sq.Mamma, sq[bots4[0]]);
+  await shot(tvQuattro, '16e-tv-partita-coppie');
+  // il codice del posto: 4 cifre nel menu «⋯» di Papà, diverso da quello di Mamma, mai sulla TV
+  const codiceMenu = async (p) => {
+    await p.click('.tel-menu[data-act="menu-tavolo"]'); await p.waitForSelector('#menu-tavolo[open] .voce-posto');
+    const c = (await p.textContent('#menu-tavolo .voce-posto .dato-codice [aria-hidden="true"]')).trim();
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+    return c;
+  };
+  const codicePapa = await codiceMenu(papa), codiceMamma = await codiceMenu(mamma);
+  assert.match(codicePapa, /^\d{4}$/); assert.match(codiceMamma, /^\d{4}$/);
+  assert.notEqual(codicePapa, codiceMamma, 'un codice per posto');
+  assert.ok(!new RegExp(`(^|\\D)${codicePapa}(\\D|$)`).test(await tvQuattro.textContent('body')), 'il codice non è sulla TV');
+
+  step('Papà chiude il telefono e ne apre un altro: «Eri seduto qui?», Mamma conferma, il telefono nuovo gioca (backlog 11)');
+  await papa.context().close();
+  await tvQuattro.waitForFunction(() => /Papà\s*Scollegato/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 5000 });
+  const papa2 = await page({ ...devices['iPhone 13'] }, 'papa-nuovo');
+  // un telefono prestato: il nome ricordato è quello di chi lo presta, Luca
+  await papa2.goto(srv.url); await papa2.evaluate(() => localStorage.setItem('tavolata.nome', 'Luca'));
+  await papa2.goto(`${srv.url}/#/t/${quattro}`); await papa2.waitForSelector('.riprendi');
+  assert.equal((await papa2.textContent('.riprendi-titolo')).trim(), 'Eri seduto qui?');
+  assert.deepEqual(await testi(papa2, '.riprendi [data-act="riprendi"] .persona-nome'), ['Papà'], 'solo il posto scollegato, non i computer né Mamma');
+  assert.equal(await papa2.getAttribute('.riprendi-codice input[name="codice"]', 'inputmode'), 'numeric');
+  assert.ok(!new RegExp(`(^|\\D)${codicePapa}(\\D|$)`).test(await papa2.textContent('body')), 'il codice non si legge sul telefono nuovo');
+  await shot(papa2, '16f-eri-seduto-qui');
+  await papa2.click('.riprendi [data-act="riprendi"]');
+  await papa2.waitForSelector('.riprendi [data-stato="attesa"]');
+  assert.match(await papa2.textContent('.riprendi [role="status"]'), /In attesa\s*Decide Mamma/);
+  await mamma.waitForSelector('#conferma[open]', { timeout: 5000 });
+  assert.equal((await mamma.textContent('#conferma-titolo')).trim(), 'Passi il posto di Papà al telefono nuovo?');
+  assert.match(await mamma.textContent('#conferma'), /Sul telefono nuovo c’è scritto Luca\.\s*Le carte di Papà vanno lì\. Il telefono di prima non apre più il posto\./);
+  assert.deepEqual(await testi(mamma, '#conferma button'), ['Passa il posto', 'Annulla'], 'il pulsante con il verbo della domanda');
+  await shot(papa2, '16g-in-attesa'); await shot(mamma, '16h-conferma-capotavola');
+  await mamma.click('#conferma [data-act="conferma-si"]');
+  await papa2.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
+  await tvQuattro.waitForFunction(() => !/Scollegato/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 5000 });
+  assert.equal((await squadreTv())['Papà'], sq['Papà'], 'stesso posto, stessa coppia');
+  assert.equal(await papa2.evaluate(() => localStorage.getItem('tavolata.nome')), 'Papà', 'il telefono nuovo si ricorda il nome del posto');
+  // la rete va e torna (net.js si ricollega e si ripresenta): il posto resta «Papà», non diventa «Luca»
+  const saluti = [];
+  papa2.on('websocket', (ws) => ws.on('framesent', (f) => { if (String(f.payload).includes('"t":"ciao"')) saluti.push(JSON.parse(String(f.payload))); }));
+  await papa2.evaluate(() => { window.dispatchEvent(new Event('offline')); window.dispatchEvent(new Event('online')); });
+  for (let i = 0; i < 50 && !saluti.length; i++) await papa2.waitForTimeout(100);
+  assert.equal(saluti.length, 1, 'un collegamento nuovo, con il suo saluto');
+  assert.equal(saluti[0].name, 'Papà', 'il saluto porta il nome del posto, non quello di prima');
+  await tvQuattro.waitForFunction(() => !/Scollegato/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 5000 });
+  await papa2.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
+  await papa2.waitForTimeout(500);
+  // (innerText: quello che si vede; la domanda chiusa di Mamma tiene ancora «c’è scritto Luca» nel suo HTML)
+  assert.ok(!/Luca/.test(await tvQuattro.innerText('body')), 'dopo il ricollegamento nessun posto si chiama Luca sulla TV');
+  assert.ok(!/Luca/.test(await mamma.innerText('body')), 'né sul telefono di Mamma');
+  assert.equal((await squadreTv())['Papà'], sq['Papà'], 'il posto si chiama ancora Papà');
+  // il telefono nuovo gioca una carta sua (le altre mosse le fanno Mamma e i computer)
+  // (una carta .gioca: il tavolo ha dato a quel telefono una mossa con quella carta, cioè tocca a lui)
+  let giocata = null;
+  for (let i = 0; i < 300 && !giocata; i++){
+    const carta = papa2.locator('.tel-mano [data-play].gioca').first();
+    if (await carta.count()){
+      const id = await carta.getAttribute('data-play');
+      await giocaCarta(papa2);
+      try { await papa2.waitForSelector(`.tel-mano [data-play="${id}"]`, { state: 'detached', timeout: 3000 }); giocata = id; } catch { /* si riprova */ }
+    } else if (await mamma.locator('.tel-mano [data-play].gioca').count()) await giocaCarta(mamma);
+    await papa2.waitForTimeout(150);
+  }
+  assert.ok(giocata, 'il telefono nuovo ha giocato una carta');
+  await shot(papa2, '16i-telefono-nuovo-gioca');
+  const codiceNuovo = await codiceMenu(papa2);
+  assert.match(codiceNuovo, /^\d{4}$/);
+  assert.notEqual(codiceNuovo, codicePapa, 'il codice di prima non vale più: ce n’è uno nuovo');
 
   step('browser troppo vecchio (senza Array.prototype.at, come Chromium 85-91): l\'avviso al posto della pagina');
   const vecchio = await page({ ...devices['Pixel 7'] }, 'vecchio');

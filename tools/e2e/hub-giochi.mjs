@@ -21,7 +21,7 @@ const MOVES = 24;
 // azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
 const NAV = new Set(['cast', 'ferma-tv', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
   'menu-tavolo', 'regole', 'esci', 'interrompi', 'condividi', 'conferma', 'conferma-si', 'regole-classiche', 'posti', 'livello',
-  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti']);
+  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti', 'prese']);
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 
 /** Quante persone e quanti computer: due persone se si può, poi computer fino a un numero di posti valido. */

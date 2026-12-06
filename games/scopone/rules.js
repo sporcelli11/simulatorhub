@@ -34,38 +34,37 @@
 //   - `napola`: chi ha preso asso, due e tre di denari segna tanti punti quanto è lunga la scala di denari che parte
 //     dall'asso (1-2-3 = 3, 1-2-3-4-5 = 5; senza il tre niente) (pagat; Wikipedia, stessi esempi).
 //   - `napoleone`: la coppia che prende tutti e dieci i denari vince la partita (pagat). Si applica a fine smazzata.
+//   - `primiera` (varianti-regionali.md §2.3 e §4): le figure nella primiera «Tutte 10» (predefinita: pagat Scopone e
+//     Scopa, Wikipedia «Primiera» e «Scopa») oppure «Re 10, cavallo 9, fante 8». pagat: «Gianni Millone reports that
+//     in southern Italy it is common to use the values king = 10, horse (queen) = 9, jack = 8 when comparing primes…
+//     It rarely makes a real difference». La tabella e il conto stanno nella Scopa (PRIMIERA_FIGURE, valoriPrimiera).
 // SCELTA DEL TAVOLO: le prese restano coperte (scheda 20: «la memoria è il gioco»): durante la smazzata la vista non dà
 //   il numero di carte prese, solo le scope (la carta della scopa si mette di traverso nel mazzetto: si vede).
 // NON REALIZZATE (documentate solo in parte o giochi a sé): «somma undici» e «tavola messa» (Wikipedia, facoltative);
 //   primo di mano che scopre le carte e l'avversario ne sceglie una (Wikipedia); gradi di vittoria (Chitarrella 25);
-//   punto di scopa all'ultima carta del mazziere nella forma a 10 («secondo alcuni», pagat); figure 10/9/8 nella
-//   primiera (pagat, Sud); asso piglia tutto / scopa d'assi (gioco a sé); variante a cinque (Wikipedia).
+//   punto di scopa all'ultima carta del mazziere nella forma a 10 («secondo alcuni», pagat); asso piglia tutto / scopa
+//   d'assi (una variante della scopa per Wikipedia e pagat, che le danno anche una voce a parte); variante a cinque
+//   (Wikipedia).
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
-import { captures, scoreDeal } from '../scopa/rules.js';
+import { captures, scoreDeal, contoPrese, RE_BELLO, napolaOf, OPZIONE_RE_BELLO, OPZIONE_NAPOLA } from '../scopa/rules.js';
 
+export { RE_BELLO, napolaOf };
 const ZERO_SEED = '0'.repeat(32);       // serve solo alla firma di createRng: lo stato salvato decide tutto
-export const RE_BELLO = 'D10';
 export const teamOf = (seat) => seat % 2;
 const sameCards = (a, b) => a.length === b.length && a.every((c, i) => c === b[i]);
 const isCoin = (c) => suitOf(c) === 'D';
 
-/** Napola: lunghezza della scala di denari che parte dall'asso, se arriva almeno al tre; altrimenti 0. */
-export function napolaOf(cards){
-  let k = 0;
-  while (k < 10 && cards.includes(`D${k + 1}`)) k++;
-  return k >= 3 ? k : 0;
-}
+/** Il conto in chiaro a fine smazzata: quello della scopa, che mette già re bello e napola fra le carte che fanno punto. */
+const contoScopone = (s) => contoPrese(s.won, s.summary);
 
-/** Punti di una smazzata: quelli della scopa (carte, denari, settebello, primiera, scope) più le varianti scelte. */
+/** Punti di una smazzata: quelli della scopa (carte, denari, settebello, primiera con la tabella scelta, scope, re
+ *  bello e napola se valgono) più il napoleone. */
 export function scoreScopone({ won, sweeps }, options = {}){
-  const base = scoreDeal({ won, sweeps });
-  const rb = options.reBello ? won.findIndex((w) => w.includes(RE_BELLO)) : -1;
-  const napola = won.map((w) => (options.napola ? napolaOf(w) : 0));
+  const base = scoreDeal({ won, sweeps }, options);
   const nap = options.napoleone ? won.findIndex((w) => w.filter(isCoin).length === 10) : -1;
-  const points = base.points.map((p, t) => p + (rb === t ? 1 : 0) + napola[t]);
-  return { ...base, reBello: rb < 0 ? null : rb, napola, napoleone: nap < 0 ? null : nap, points };
+  return { ...base, napoleone: nap < 0 ? null : nap };
 }
 
 /** Distribuzione da un mazzo già mescolato: comincia chi segue il mazziere. */
@@ -131,15 +130,15 @@ export default {
     punti: { default: 11, values: [11, 16, 21], advanced: false,
       label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
       help: 'Più punti, partita più lunga.' },
-    reBello: { default: false, values: [false, true], advanced: true,
-      label: 'Re bello?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: chi prende il re di denari fa un punto, come per il settebello.' },
-    napola: { default: false, values: [false, true], advanced: true,
-      label: 'Napola?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: chi prende asso, due e tre di denari fa tanti punti quanto è lunga la fila di denari che parte dall’asso.' },
+    // re bello e napola: le stesse opzioni della Scopa (games/scopa/rules.js), dove sta anche il conto
+    reBello: OPZIONE_RE_BELLO,
+    napola: OPZIONE_NAPOLA,
     napoleone: { default: false, values: [false, true], advanced: true,
       label: 'Napoleone?', names: { false: 'No', true: 'Sì' },
       help: 'Sì: la coppia che prende tutti e dieci i denari vince la partita (si conta a fine smazzata).' },
+    primiera: { default: 'dieci', values: ['dieci', 'scalate'], advanced: true,
+      label: 'Le figure nella primiera', names: { dieci: 'Tutte 10', scalate: 'Re 10, cavallo 9, fante 8' },
+      help: 'Cambia qualcosa solo se in un seme hai preso soltanto figure.' },
     treRe: { default: true, values: [true, false], advanced: true, when: { options: { carte: 9 } },
       label: 'Tre o quattro re in tavola?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
       help: 'Vale solo con 9 carte a testa, quando ci sono carte in tavola: con tre o quattro re si rimescola e si ridà.' },
@@ -187,16 +186,20 @@ export default {
     return s;
   },
 
-  /** seat null = tavolo comune (TV). Mai le mani degli altri, i mazzetti (né quante carte contengono) o il generatore. */
+  /**
+   * seat null = tavolo comune (TV). Mai le mani degli altri, i mazzetti (né quante carte contengono) o il generatore.
+   * A fine smazzata i mazzetti si contano in chiaro (conto): re bello e napola fra le carte che fanno punto.
+   */
   view(s, seat){
     const o = s.options;
     const v = {
       phase: s.phase, turn: s.turn, dealer: s.dealer, seats: 4, deal: s.dealNo,
       table: s.table, handCounts: s.hands.map((h) => h.length),
       sweeps: s.sweeps, scores: s.scores, target: o.punti,
-      rules: { carte: o.carte, reBello: o.reBello, napola: o.napola, napoleone: o.napoleone },
+      rules: { carte: o.carte, reBello: o.reBello, napola: o.napola, napoleone: o.napoleone, primiera: o.primiera },
       teams: [0, 1, 0, 1],
       last: s.last, summary: s.phase === 'play' ? null : s.summary,
+      conto: s.phase === 'play' || !s.summary ? null : contoScopone(s),
     };
     if (seat != null){ v.seat = seat; v.hand = s.hands[seat]; }
     return v;

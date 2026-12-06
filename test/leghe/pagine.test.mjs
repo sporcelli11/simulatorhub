@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { creaLega, entra, iscrizioni, annulla, nuovaEdizione, registra, vista, aggiorna, togli, riammetti } from '../../packages/leghe/src/privata.js';
 import { FORMATI, piazzamenti, puntiPartita } from '../../packages/leghe/src/punti.js';
 import { mezzanotte } from '../../packages/leghe/src/tempo.js';
-import { scadenza } from '../../apps/hub/src/formati.js';
+import { scadenza, fusoLocale } from '../../apps/hub/src/formati.js';
 
 // il browser che serve a leghe.js: location, i cambi di pagina (hashchange) e la rete finta
 const pagine = new EventTarget();
@@ -176,7 +176,7 @@ test('testa della lega e «Le tue leghe»: iscritti e «fino a …» in breve; l
   const ora = Date.now();
   const l = creaLega({ code: 'TSTAAA', nome: 'Giovedì', giochi: ['briscola'], adminHash: H('a'), adminNome: 'Anna', now: ora });
   entra(l, { keyHash: H('b'), nome: 'Bruno', now: ora });
-  const s = scadenza(l, ora);   // formati.js: da fine - 1
+  const s = scadenza(l, ora, fusoLocale());   // formati.js: da fine - 1, all'ora di chi guarda (G13)
   rete = risponde(vista(l, H('a'), ora));
   const html = await apri('TSTAAA');
   const testa = html.match(/<p class="dati-riga lega-sotto">[\s\S]*?<\/p>/)[0];
@@ -365,3 +365,154 @@ test('invito a 360 px: la riga va a capo e il codice non esce dallo schermo (CSS
   }
 });
 
+
+// ---------- G13: le date come in un calendario, i formati della gara ----------
+const { prepara } = await import('../../packages/leghe/src/privata.js');
+const { campiDa, inizioLega } = await import('../../apps/hub/src/formati.js');
+const { nuovaHTML, permessiModulo, notaDurata, legaCambiata } = await import('../../apps/hub/src/leghe.js');
+const ORA_MS = 3600e3, GIORNO_MS = 24 * ORA_MS;
+
+test('modulo «Crea una lega»: giorno e ora di inizio e di fine (campi del browser, con il nome), dal quarto d’ora in corso per 3 ore', () => {
+  const now = Date.UTC(2026, 11, 12, 20, 7), fuso = fusoLocale();
+  const html = nuovaHTML(now);
+  const i = campiDa(Date.UTC(2026, 11, 12, 20, 0), fuso), f = campiDa(Date.UTC(2026, 11, 12, 23, 0), fuso);
+  for (const [nome, k, c] of [['inizio', 'Inizio', i], ['fine', 'Fine', f]]){
+    assert.ok(html.includes(`<label class="campo campo-giorno"><span>Giorno<span class="solo-voce"> di ${nome}</span></span><input type="date" name="${nome}Giorno" value="${c.giorno}"`), `giorno di ${nome}`);
+    assert.ok(html.includes(`<label class="campo campo-ora"><span>Ora<span class="solo-voce"> di ${nome}</span></span><input type="time" name="${nome}Ora" value="${c.ora}"`), `ora di ${nome}`);
+    assert.match(html, new RegExp(`<span class="riga-data-nome" aria-hidden="true">${k}</span>`));
+  }
+  const testo = visibile(html);
+  assert.match(testo, /Quando si gioca Inizio Giorno Ora Fine Giorno Ora Sempre aperta, senza fine Dura 3 ore\./);
+  assert.ok(!/serata|settiman|stasera/i.test(testo), 'niente durate a parole');
+  assert.deepEqual([...html.matchAll(/name="formula" value="(\w+)"\s*(checked)?\s*(disabled)?/g)].map((m) => [m[1], !!m[2], !!m[3]]),
+    [['punti', true, false], ['scontri', false, false], ['eliminazione', false, false], ['arena', false, false]]);
+  assert.match(testo, /Scontri diretti Ognuno contro ognuno, una volta, in un calendario\./);
+  assert.match(testo, /Arena a tempo/);
+  assert.ok(html.includes('data-k="gruppo-punti"'), 'i punti «Vittorie» o «Posizione» solo nella classifica a punti');
+});
+
+test('modulo: le scelte che le date permettono e la riga della durata (le stesse regole del server)', () => {
+  const t = Date.UTC(2026, 11, 12, 20, 0);
+  assert.deepEqual(permessiModulo({ sempre: false, inizio: t, fine: t + 3 * ORA_MS }), { sorte: true, formule: { punti: true, scontri: true, eliminazione: true, arena: true } });
+  assert.deepEqual(permessiModulo({ sempre: false, inizio: t, fine: t + 13 * ORA_MS }), { sorte: false, formule: { punti: true, scontri: true, eliminazione: true, arena: false } });
+  assert.deepEqual(permessiModulo({ sempre: true, inizio: t, fine: NaN }), { sorte: false, formule: { punti: true, scontri: false, eliminazione: false, arena: false } });
+  assert.equal(notaDurata({ inizio: t, fine: t + 2.5 * ORA_MS }), 'Dura 2 ore e 30 minuti.');
+  assert.equal(notaDurata({ inizio: t, fine: t + 7 * GIORNO_MS }), 'Dura 7 giorni.');
+  assert.equal(notaDurata({ inizio: t, fine: t - ORA_MS }), 'La fine viene prima dell’inizio: controlla giorni e ore.');
+  assert.equal(notaDurata({ inizio: NaN, fine: t }), 'Scegli giorno e ora di inizio e di fine.');
+  assert.equal(notaDurata({ sempre: true }), 'Una classifica al mese, che va nell’albo d’oro.');
+});
+
+test('pagina della lega: prima dell’inizio «inizia …» all’ora di chi guarda, la chiusura con «dalle … fino alle …»; dopo la fine «Finita»', async () => {
+  const adesso = Date.now(), inizio = Math.ceil((adesso + 2 * GIORNO_MS) / 900e3) * 900e3;
+  const l = creaLega({ code: 'DTPRMA', nome: 'Sabato', giochi: ['briscola'], inizio, fine: inizio + 3 * ORA_MS, adminHash: H('a'), adminNome: 'Anna', now: adesso });
+  rete = risponde(vista(l, H('a'), adesso));
+  const html = await apri('DTPRMA');
+  const atteso = inizioLega(l, adesso, fusoLocale());
+  assert.match(atteso.breve, /^inizia \w{3} \d{1,2} \w{3}, \d\d:\d\d$/);
+  assert.ok(visibile(html).includes(atteso.breve), atteso.breve);
+  assert.ok(voci(html).includes(atteso.voce), 'il lettore di schermo sente giorno e mese interi');
+  assert.match(html, /<span class="dato[^"]*"[^>]*>(<svg[^>]*class="[^"]*"[\s\S]*?<\/svg>)/, 'con la sua icona');
+  assert.match(visibile(html), new RegExp(`Contano le partite finite dalle ${atteso.esatta.replace(/^alle /, '')} fino alle \\d\\d:\\d\\d di \\S+ \\d+ \\S+\\.`));
+  assert.ok(!/serata|mezzanotte/i.test(visibile(html)));
+  const f = creaLega({ code: 'DTFNTA', nome: 'Sabato', giochi: ['briscola'], inizio: adesso, fine: adesso + ORA_MS, adminHash: H('a'), adminNome: 'Anna', now: adesso });
+  rete = risponde(vista(f, H('a'), adesso + 2 * ORA_MS));
+  const finita = await apri('DTFNTA');
+  assert.match(finita, /data-stato="finita"/);
+  assert.match(visibile(finita), /Finita/);
+  assert.ok(!/inizia|fino a/.test(visibile(finita)));
+});
+
+/** Una lega del formato dato, in corso adesso, con Anna che organizza e altre persone. */
+function legaGara(code, formula, chi = ['b', 'c']){
+  const adesso = Date.now();
+  const l = creaLega({ code, nome: 'Torneo', giochi: ['briscola'], inizio: adesso - 60e3, fine: adesso - 60e3 + 3 * ORA_MS, formula, adminHash: H('a'), adminNome: 'Anna', now: adesso - 60e3 });
+  const nomi = { b: 'Bruno', c: 'Carla', d: 'Dario' };
+  for (const k of chi) entra(l, { keyHash: H(k), nome: nomi[k], now: adesso - 60e3 });
+  return l;
+}
+async function riapri(code, l, chi = 'a'){ legaCambiata(code); rete = risponde(vista(l, H(chi), Date.now())); return apri(code); }
+
+test('pagina degli scontri diretti: «Prepara il calendario» per chi organizza; poi le giornate con «Da giocare», «Vince», «Riposa»', async () => {
+  const l = legaGara('SCNTRA', 'scontri');
+  let html = await riapri('SCNTRA', l);
+  assert.match(html, /data-act="lega-prepara"/);
+  assert.match(visibile(html), /Prepara il calendario/);
+  assert.match(visibile(html), /Scontri diretti : ognuno contro ognuno, una volta, in un calendario/);
+  assert.match(visibile(await riapri('SCNTRA', l, 'b')), /Il calendario lo prepara chi organizza, quando ci siete tutti\./);
+  prepara(l, { keyHash: H('a'), now: Date.now() });
+  const [x, y] = [l.gara.giornate[0].find((i) => i.b).a, l.gara.giornate[0].find((i) => i.b).b];
+  const k = (id) => 'abc'[Number(id.slice(1)) - 1];
+  registra(l, partita('briscola', [k(x), k(y)], { points: [70, 50], winners: [0] }), Date.now());
+  html = await riapri('SCNTRA', l);
+  const testo = visibile(html);
+  assert.match(testo, /Calendario Giornata 1 /);
+  assert.match(testo, /Giornata 2 In corso/, 'in tre la prima giornata ha una partita sola: è finita');
+  assert.match(testo, /Giornata 3/);
+  assert.match(testo, /Vince/);
+  assert.match(testo, /Riposa/);
+  assert.match(testo, /Da giocare/);
+  assert.match(testo, /3 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde\. A pari punti: i punti negli incontri tra chi è pari, poi più vittorie\./);
+  assert.ok(!/data-act="lega-prepara"/.test(html));
+  assert.ok(!html.includes(H('a')), 'mai le impronte');
+});
+
+test('pagina dell’eliminazione: il tabellone con «Semifinali», «Finale», «Da decidere», «Passa senza giocare»; dopo la finale chi vince', async () => {
+  const l = legaGara('LMNZNE', 'eliminazione');
+  prepara(l, { keyHash: H('a'), randomInt: () => 0, now: Date.now() });
+  let testo = visibile(await riapri('LMNZNE', l));
+  assert.match(testo, /Tabellone Semifinali In corso/);
+  assert.match(testo, /Passa senza giocare/);
+  assert.match(testo, /Finale/);
+  assert.match(testo, /Da decidere/);
+  assert.ok(!/Classifica/.test(testo), 'nell’eliminazione conta il tabellone, non la classifica');
+  const k = (id) => 'abc'[Number(id.slice(1)) - 1];
+  const semi = l.gara.turni[0].find((x) => x.b !== '-');
+  registra(l, partita('briscola', [k(semi.a), k(semi.b)], { points: [60, 60] }), Date.now());
+  testo = visibile(await riapri('LMNZNE', l));
+  assert.match(testo, /finita pari una volta: si rigioca/);
+  assert.match(testo, /Pari/);
+  registra(l, partita('briscola', [k(semi.a), k(semi.b)], { points: [70, 50], winners: [0] }), Date.now());
+  const fin = l.gara.turni[1][0];
+  registra(l, partita('briscola', [k(fin.b), k(fin.a)], { points: [70, 50], winners: [0] }), Date.now());
+  const html = await riapri('LMNZNE', l);
+  testo = visibile(html);
+  assert.match(html, /data-stato="finita"/);
+  assert.match(testo, /Vince/);
+  assert.match(testo, /Albo d’oro Edizione 1 (Anna|Bruno|Carla) 3 partite/, 'nell’albo chi ha vinto la finale, senza punti (il pari è una partita contata)');
+  assert.match(testo, /Quando si gioca di nuovo .* Dura 3 ore\./, 'si riparte lunga come la prima, anche se la finale l’ha chiusa prima');
+  assert.match(testo, /passa/);
+  assert.match(testo, /esce/);
+});
+
+test('pagina dell’arena: le prossime sfide tra vicini in classifica, la regola dei punti', async () => {
+  const l = legaGara('RNTMPA', 'arena', ['b', 'c', 'd']);
+  registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), Date.now());
+  const testo = visibile(await riapri('RNTMPA', l));
+  assert.match(testo, /Prossime sfide/);
+  assert.match(testo, /Arena a tempo : chi finisce una partita ne inizia subito un’altra/);
+  assert.match(testo, /2 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde\./);
+  assert.match(testo, /Classifica/);
+});
+
+test('al tavolo: prima dell’inizio «inizia …» e «Interrompi» senza storico; negli scontri diretti la condizione; a fine partita il perché', () => {
+  const now = Date.UTC(2026, 11, 12, 10, 0), inizio = Date.UTC(2026, 11, 12, 20, 15);
+  const lega = { code: 'AB23CD', nome: 'Sabato', giochi: ['briscola'], stato: 'in-corso', inizio, fine: inizio + 3 * ORA_MS, formula: 'punti', conta: true };
+  const st = (l) => ({ table: { game: 'briscola', lega: l } });
+  const prima = rigaLegaHTML(st(lega), now);
+  assert.ok(visibile(prima).includes(inizioLega({ stato: 'in-corso', inizio }, now, fusoLocale()).breve));
+  assert.match(prima, /non-conta/);
+  assert.equal(testoInterrompi(st(lega), now), INTERROMPI, 'prima dell’inizio la lega non scrive niente');
+  assert.equal(testoInterrompi(st(lega), inizio + 1), INTERROMPI_LEGA);
+  const dopo = visibile(rigaLegaHTML(st({ ...lega, formula: 'scontri' }), inizio + 1));
+  assert.match(dopo, /Conta solo la partita del calendario/);
+  assert.match(visibile(rigaLegaHTML(st({ ...lega, formula: 'eliminazione' }), inizio + 1)), /solo la partita del tabellone/);
+  const esito = (e) => visibile(esitoLegaHTML({ table: { lega, esitoLega: { code: 'AB23CD', nome: 'Sabato', ...e } } }));
+  assert.match(esito({ contata: false, perche: 'presto' }), /Non conta per Sabato : la lega non è ancora cominciata\./);
+  assert.match(esito({ contata: false, perche: 'calendario' }), /Non conta per Sabato : non è una partita del calendario\./);
+  assert.match(esito({ contata: false, perche: 'tabellone' }), /Non conta per Sabato : non è una partita del tabellone\./);
+  const righe = [{ id: 'p1', nome: 'Anna', rank: 1, punti: 0 }, { id: 'p2', nome: 'Bruno', rank: 2, punti: 0 }];
+  assert.match(esito({ contata: true, tabellone: true, righe }), /Anna passa il turno B Bruno esce dal tabellone/);
+  assert.match(esito({ contata: true, tabellone: true, campione: true, righe }), /Anna vince il tabellone/);
+  assert.match(esito({ contata: true, tabellone: true, rigioca: true, righe: righe.map((r) => ({ ...r, rank: 1 })) }), /Anna pari: si rigioca B Bruno pari: si rigioca/);
+});

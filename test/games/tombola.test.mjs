@@ -79,3 +79,47 @@ test('tombola: trenta giocatori con sei cartelle', () => {
   assert.equal(m.state().cards.flat().length, 180);
   assert.equal(m.view(null).missing.length, 30);
 });
+
+// Variante `stessaRiga` (varianti-regionali.md §2.10 e §4.1 n. 11; Wikipedia): «No» vuol dire che la riga di una
+// cartella che ha preso un premio non vale per il premio subito dopo; vale di nuovo per quello dopo ancora.
+test('tombola stessaRiga: di base tutti i premi sulla stessa riga; con «No» il premio dopo va su un’altra riga', () => {
+  assert.equal(tombola.options.stessaRiga.default, true);
+  const pad = (nums) => [...nums, 0, 0, 0, 0];
+  const cards = [[[pad([1, 10, 20, 30, 40]), pad([2, 11, 21, 31, 41]), pad([3, 12, 22, 32, 42])]],
+    [[pad([50, 60, 70, 80, 90]), pad([51, 61, 71, 81, 89]), pad([52, 62, 72, 82, 88])]]];
+  const first = [1, 10, 20, 2, 11, 21, 30, 40, 31, 41];
+  const bag = [...first, ...Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !first.includes(n))];
+  const play = (stessaRiga, draws) => {
+    let s = tombola.setup({ seats: 2, options: { cartelle: 1, tombolino: false, stessaRiga }, rng: createRng(seedOf(1)) });
+    s = { ...s, cards, bag };
+    for (let i = 0; i < draws; i++) s = tombola.apply(s, 0, { type: 'estrai' });
+    return s.prizes.map((p) => `${p.prize}@${p.number}:${p.winners.map((w) => w.row).join()}`);
+  };
+  assert.deepEqual(play(true, 10), ['ambo@10:0', 'terno@20:0', 'quaterna@30:0', 'cinquina@40:0']);
+  // ambo sulla prima riga: il terno no (il 20 non basta), lo fa la seconda con il 21; la quaterna torna sulla prima
+  // (Wikipedia: «può comunque fare quaterna sempre sulla prima riga»); la cinquina allora non può stare sulla prima
+  assert.deepEqual(play(false, 10), ['ambo@10:0', 'terno@21:1', 'quaterna@30:0', 'cinquina@41:1']);
+  // la tombola è di tutta la cartella: arriva lo stesso
+  let s = tombola.setup({ seats: 2, options: { cartelle: 1, tombolino: false, stessaRiga: false }, rng: createRng(seedOf(1)) });
+  s = { ...s, cards, bag };
+  while (s.phase === 'play') s = tombola.apply(s, 0, { type: 'estrai' });
+  assert.equal(s.prizes.at(-1).prize, 'tombola');
+  // la TV non vede le cartelle anche con la variante; la riga dei premi è pubblica
+  const tv = tombola.view(s, null);
+  assert.equal(tv.cards, undefined);
+  assert.deepEqual(tombola.view(s, 1).cards, cards[1], 'il posto 1 vede solo la sua cartella');
+  assert.ok(!JSON.stringify(tombola.view(s, 1)).includes('[3,12,22'), 'non la riga del posto 0 che non ha fatto premi');
+});
+
+test('tombola stessaRiga: partite intere con «No» — ogni premio rispetta la riga del premio prima', () => {
+  for (let k = 1; k <= 40; k++){
+    const m = createMatch(tombola, { seats: 2 + (k % 7), seed: seedOf(k + 100), options: { cartelle: [1, 2, 3, 6][k % 4], stessaRiga: false } });
+    while (!m.status().over) m.act(0, { type: 'estrai' });
+    const prizes = m.state().prizes;
+    assert.deepEqual(prizes.map((p) => p.prize), PRIZES);
+    for (let i = 1; i < 4; i++){
+      const prev = new Set(prizes[i - 1].winners.map((w) => `${w.seat}:${w.card}:${w.row}`));
+      for (const w of prizes[i].winners) assert.ok(!prev.has(`${w.seat}:${w.card}:${w.row}`), `${prizes[i].prize} sulla riga del premio prima`);
+    }
+  }
+});

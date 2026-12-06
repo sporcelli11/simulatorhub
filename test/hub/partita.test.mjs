@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { GAMES } from '../../games/index.js';
 import { createMatch, resolveOptions } from '../../packages/engine/src/match.js';
 
-const { phoneGameHTML, finePiede } = await import('../../apps/hub/src/partita.js');
+const { phoneGameHTML, finePiede, ULTIMA_PRESA, SENZA_FONTE, chipUltimaPresa, carteUltimaPresa } = await import('../../apps/hub/src/partita.js');
 const { tvScreen } = await import('../../apps/hub/src/tv.js');
 const UI = {};
 for (const id of Object.keys(GAMES)) UI[id] = (await import(`../../games/${id}/ui.js`)).default;
@@ -25,9 +25,12 @@ function stateFor(id, m, seat, phase){
     me: seat == null ? null : { id: `g${seat}`, name: NAMES[seat], capo: seat === 0, seat },
     view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() };
 }
+// mazzo fisso: con un mazzo a caso una Scala 40 giocata a mosse casuali a volte non finiva entro max mosse (la prova
+// «fine in modo TV» cadeva circa una volta su cinque); le mosse restano quelle scelte da rng(17)
+const SEME_PROVA = '00000000000000000000000000000011';
 function play(id, { until = () => false, max = 20000 } = {}){
   const g = GAMES[id], n = SEATS[id];
-  const m = createMatch(g.rules, { seats: n, options: resolveOptions(g.rules, OPTS[id] || {}) });
+  const m = createMatch(g.rules, { seats: n, seed: SEME_PROVA, options: resolveOptions(g.rules, OPTS[id] || {}) });
   const rnd = rng(17);
   for (let k = 0; k < max && !m.status().over && !until(m, k); k++){
     const who = Array.from({ length: n }, (_, s) => s).filter((s) => m.legal(s).length);
@@ -120,13 +123,22 @@ for (const id of Object.keys(SEATS)){
     }
     const end = play(id);
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
-    assert.match(fin, /class="tv-fine"/);
+    assert.match(fin, /class="tv-fine( fascia)?"/);
     // chi decide se si gioca ancora: la corona, le parole, la sua pedina e il nome
     assert.match(fin, /class="tv-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Ancora\? Decide<\/span><span class="pedina avatar g\d" aria-hidden="true">[^<]+<\/span><b>[^<]+<\/b><\/p>/);
     // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
-    const fine = fin.slice(fin.indexOf('class="tv-fine"'));
-    if (fine.includes('class="dettagli"')){
-      assert.match(fine, /<div class="fine due"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
+    const fine = fin.slice(fin.indexOf('class="tv-fine'));
+    if (fine.startsWith('class="tv-fine fascia"')){
+      // il tavolo mostra il conto dell'ultima smazzata (la tabella e le prese, backlog #7): la fine è una fascia in alto
+      // con titolo, classifica e chi decide; la tabella non si ripete nella fascia (ogni dato una volta)
+      assert.match(fine, /^class="tv-fine fascia"><div class="fine"><h2 class="fine-titolo">[^<]+<\/h2>[\s\S]*?<ol class="fine-punti">/);
+      assert.doesNotMatch(fine, /class="dettagli"|<table/);
+      assert.match(fin, /<div class="tv tv-gioco gioco-[a-z-]+ con-fascia">/);
+      const tavolo = fin.slice(fin.indexOf('<main class="tv-tavolo">'), fin.indexOf('</main>'));
+      assert.match(tavolo, /con-prese[\s\S]*<details class="dettagli" open>[\s\S]*<table[\s\S]*class="prese prese-tv/);
+      assert.equal((fin.match(/<table/g) || []).length, 1, 'una tabella sola sullo schermo');
+    } else if (fine.includes('class="dettagli"')){
+      assert.match(fine, /<div class="fine due( con-prese)?"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
       const destra = fine.slice(fine.indexOf('fine-col-dettagli'));
       assert.equal((fine.match(/<details class="dettagli" open>/g) || []).length, (destra.match(/<details class="dettagli" open>/g) || []).length);
     } else assert.match(fine, /<div class="fine"><h2 class="fine-titolo">/);
@@ -286,7 +298,7 @@ for (const id of Object.keys(SEATS)){
         for (const [code, tv] of [['FINTV', 0], ['FINTE', 1], ['NOMOD', 1]]) assert.match(phoneGameHTML({ code }, st(code, seat, tv), UI[id], null), /<div class="tel-fine-corpo fine">[\s\S]*fine-punti/);
       }
       const tv = tvScreen({ code: 'FINTV' }, st('FINTV', null, 1), UI[id]).html;
-      assert.match(tv, /class="tv-fine"[\s\S]*fine-punti/, 'la TV mostra la classifica completa');
+      assert.match(tv, /class="tv-fine( fascia)?"[\s\S]*fine-punti/, 'la TV mostra la classifica completa');
       // M10: c'è una riga che si accende (salvo la patta), e al più una riga «mio» per lista
       const full = UI[id].result(stateFor(id, m, 0, 'fine'));
       const r = m.status().result;
@@ -365,4 +377,29 @@ test('10 §2: le mani lunghe di Burraco e Scala 40 stanno in due file al massimo
   const html = UI['scala-40'].hand(stateFor('scala-40', s4, 1, 'partita'));
   assert.equal((html.match(/class="s4-fila"/g) || []).length, 2, '13 carte in due file');
   assert.match(html, /<div class="s4-mano"><div class="s4-righe"><div class="s4-fila">/);
+});
+
+// 01-voce-degli-utenti.md, voci 19 e 28: il chip «Ultima presa» solo dove la regola tradizionale permette di guardare
+// l'ultima presa, con la fonte in docs/gaming-hub/ricerca/. Il 06/12/2026 nessuna ricerca lo dice (per lo Scopone dice
+// il contrario): il chip non c'è in nessun gioco, e i giochi con le prese sono elencati con quello che dice la ricerca.
+test('ultima presa: il chip solo nei giochi ammessi dalla ricerca (oggi nessuno); con un elenco finto compare, con le carte', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.deepEqual(Object.keys(ULTIMA_PRESA), [], 'nessun gioco ha una fonte che lo permetta');
+  const ricerca = (f) => readFileSync(new URL(`../../docs/gaming-hub/ricerca/${f}`, import.meta.url), 'utf8');
+  assert.match(ricerca('carte-italiane.md'), /Le prese già fatte restano \*\*coperte\*\* \(la memoria è il gioco: non offrire lo storico\)/, 'Scopone: la fonte citata in SENZA_FONTE');
+  for (const id of ['briscola', 'tressette', 'scopa', 'scopone', 'rubamazzo']){
+    assert.ok(SENZA_FONTE[id], `${id}: che cosa dice la ricerca`);
+    // a metà partita, con un'ultima presa nella vista: il chip non compare né nel guscio né da solo
+    const m = play(id, { until: (mm, k) => k > 6 && mm.legal(0).length > 0 && carteUltimaPresa(mm.view(0)).length > 0 });
+    const st = stateFor(id, m, 0, 'partita');
+    assert.ok(carteUltimaPresa(st.view).length >= 2, `${id}: c'è un'ultima presa`);
+    assert.equal(chipUltimaPresa(st), '');
+    assert.doesNotMatch(phoneGameHTML({ code: 'ABCDE' }, st, UI[id], null), /ultima-presa/);
+    // con il gioco ammesso (un elenco finto, come se la ricerca lo dicesse): il chip con le carte, senza data-card
+    const chip = chipUltimaPresa(st, { ammessi: { [id]: 'prova' } });
+    assert.match(chip, /<details class="ultima-presa" data-k="ultima-presa"><summary class="chip"><svg[^>]*>[\s\S]*?<\/svg><span>Ultima presa<\/span><\/summary>/);
+    for (const c of carteUltimaPresa(st.view)) assert.ok(chip.includes(`data-faccia="${c}"`), `${id}: la carta ${c}`);
+    assert.doesNotMatch(chip, /data-card=/, 'ogni carta una volta sola per disegno: niente data-card nel chip');
+  }
+  for (const id of ['tombola', 'sette-e-mezzo', 'burraco']) assert.equal(chipUltimaPresa(stateFor(id, play(id, { until: (mm, k) => k > 4 }), 0, 'partita'), { ammessi: { [id]: 'prova' } }), '', `${id}: niente prese, niente chip`);
 });

@@ -1,11 +1,28 @@
-// Pubblicazione su Cloudflare (opzione A, docs/DECISIONI.md): un Worker che serve le pagine costruite (dist/) e
-// le stanze della segnalazione (Durable Object «Room», uno per stanza, con storage SQLite), i tavoli di gioco
-// («Table», uno per tavolo) e le leghe tra amici («Lega», una per lega, docs/gaming-hub/leghe/01-progetto.md).
+// Pubblicazione su Cloudflare (opzione A, docs/DECISIONI.md): un Worker che serve le pagine costruite (dist/), le
+// stanze della segnalazione e dell'archivio sportivo (Durable Object «Room», uno per stanza, con storage SQLite), i
+// tavoli di gioco («Table», uno per tavolo), le leghe tra amici («Lega», una per lega,
+// docs/gaming-hub/leghe/01-progetto.md) e l'API della piattaforma (/api/, services/api).
 // Comando di build: npm ci && npm run build · comando di deploy: npx wrangler deploy
+//
+// Ambienti (docs/piattaforma/06-ambienti-e-rilascio.md):
+// - livello principale = PRODUZIONE, il Worker «simulatorhub» che Workers Builds pubblica a ogni push. Deve restare
+//   pubblicabile senza risorse che non esistono ancora: niente Hyperdrive qui finché l'utente non crea il database;
+//   ACCOUNTS=spenti → l'API degli account risponde 503 «account non ancora attivi».
+// - env.staging = Worker separato «simulatorhub-staging» (npx wrangler deploy --env staging), con i suoi Durable
+//   Object e, quando esistono, database e segreti propri.
+// - env.sviluppo = SOLO per `wrangler dev --env sviluppo` sul proprio computer (Hyperdrive verso il Postgres locale):
+//   non si pubblica (l'id di Hyperdrive è finto apposta).
+// I binding (durable_objects, hyperdrive, ratelimits) e le variabili (vars) NON si ereditano: ogni ambiente li ripete
+// (ROOMS, TABLES e LEGHE: test/api/ambienti.test.mjs). Le migrazioni (v1-v3) invece si ereditano dal livello principale.
+// TAVOLI_GIURISDIZIONE = «eu»: i tavoli nuovi nascono e restano in UE (services/signal/src/worker.js). In produzione
+// si aggiunge UNA volta, nello stesso rilascio che mette ACCOUNTS=accesi (06-ambienti-e-rilascio.md §4): i tavoli
+// aperti in quel momento finiscono. In sviluppo no: workerd in locale non ha le giurisdizioni.
 {
   "name": "simulatorhub",
   "main": "services/signal/src/worker.js",
   "compatibility_date": "2025-09-01",
+  // node-postgres (pg) e node:crypto (scrypt per le password) nel Worker
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
@@ -14,5 +31,40 @@
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "vars": { "APP_ENV": "produzione", "ACCOUNTS": "spenti" },
+
+  "env": {
+    "staging": {
+      "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti", "TAVOLI_GIURISDIZIONE": "eu" },
+      "durable_objects": {
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
+      },
+      // limiti di frequenza (binding «Rate Limiting» dei Workers; namespace_id: numero scelto da noi, unico nell'account)
+      "ratelimits": [
+        { "name": "RL_SENSIBILE", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_API", "namespace_id": "4102", "simple": { "limit": 120, "period": 60 } }
+      ]
+      // Quando l'utente ha creato il database di staging e la sua configurazione Hyperdrive SENZA cache
+      // (npx wrangler hyperdrive create tavolata-staging --caching-disabled --connection-string="postgres://…"; controllo:
+      // node tools/db/controlla-hyperdrive.mjs), togliere il commento. HYPERDRIVE è il solo binding per sessioni, account e
+      // statistiche; una cache, se servirà per le classifiche, avrà un binding suo (HYPERDRIVE_CLASSIFICHE).
+      // , "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<id restituito da wrangler hyperdrive create>" }]
+      // Email (Cloudflare Email Service, Workers Paid; dominio del mittente verificato), con EMAIL_PROVIDER=cloudflare:
+      // , "send_email": [{ "name": "EMAIL" }]
+    },
+    "sviluppo": {
+      "vars": { "APP_ENV": "sviluppo", "ACCOUNTS": "spenti" },
+      "durable_objects": {
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
+      },
+      "ratelimits": [
+        { "name": "RL_SENSIBILE", "namespace_id": "4901", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_API", "namespace_id": "4902", "simple": { "limit": 120, "period": 60 } }
+      ],
+      // Postgres locale: la stringa si dà con la variabile CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+      // (vedi .dev.vars.example), così nessuna password finisce nel repository.
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }]
+    }
+  }
 }

@@ -29,7 +29,7 @@ test('TV in attesa, si può cominciare: «Pronti», le persone con la pedina, ne
   assert.ok(!/Al tavolo \(|2 di 4|capotavola dà il via/.test(v), v);
   assert.equal((v.match(/2-4/g) || []).length, 1, 'quanti ne vuole il gioco: una volta sola, nella fascia');
   // la fascia del gioco: i dati della scheda, letti per intero
-  assert.ok(voce(html).includes('2, 3 o 4 giocatori') && voce(html).includes('circa 10 minuti'), voce(html).join(' | '));
+  assert.ok(voce(html).includes('2, 3 o 4 giocatori') && voce(html).includes('circa 20-30 minuti'), voce(html).join(' | '));
   // i passi: poche parole sullo schermo, la frase intera all'orecchio; chi dà il via con la sua pedina
   assert.match(v, /Inquadra il QR oppure apri tavolata\.example e scrivi il codice Scrivi il tuo nome A Anna dà il via/, 'il posto vuoto con la matita, poi la pedina di Anna');
   assert.match(html, /<span class="tv-posto-nuovo" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><span>Scrivi il tuo nome<\/span>/, 'passo 2: la matita in un posto vuoto tratteggiato, mai il «?» (valutazione 14/48)');
@@ -122,4 +122,14 @@ test('TV in attesa: mai aria-label su p, span o div senza ruolo', () => {
     // (le carte dell'emblema del gioco stanno dentro un aria-hidden: cardHTML è nella lista da convertire)
     for (const m of html.matchAll(/<(p|span|div|small|b)\b[^>]*\baria-label=[^>]*>/g)) if (!/class="carta /.test(m[0])) assert.match(m[0], /\brole="/, m[0]);
   }
+});
+
+test('TV nel salotto: «Ritmo calmo» come dato quando il capotavola lo sceglie (voce 28), niente con «normale»', () => {
+  const html = tv([anna, bruno], 'briscola', { ritmo: 'calmo' });
+  // un dato (impostazione del tavolo), non un'etichetta di stato: il verde di «Pronti» resta solo a «Pronti»
+  assert.match(html, /<p class="tv-stato-tavolo tv-ritmo"><span class="dato dato-ritmo"><span>Ritmo calmo<\/span><\/span><\/p>/);
+  assert.equal((html.match(/tono-ok/g) || []).length, (tv([anna, bruno], 'briscola').match(/tono-ok/g) || []).length);
+  assert.match(vista(html), /Ritmo calmo/);
+  assert.doesNotMatch(tv([anna, bruno], 'briscola'), /Ritmo calmo|dato-ritmo/);
+  assert.doesNotMatch(tv([anna, bruno], 'briscola', { ritmo: 'normale' }), /Ritmo calmo|dato-ritmo/);
 });

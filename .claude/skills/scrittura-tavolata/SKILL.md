@@ -139,6 +139,7 @@ Restano le parole entrate nell'uso comune e più chiare dell'alternativa: «link
 | capotavola | chi apre il tavolo: sceglie gioco e regole, dà il via | host, organizzatore, amministratore |
 | posto | dove sei seduto al tavolo; resta tuo se esci durante la partita | sedia, slot |
 | codice | le cinque lettere del tavolo | PIN, ID |
+| codice del posto | le quattro cifre che riaprono il proprio posto da un altro telefono (nel menu ⋯); sempre per intero, mai «codice» da solo | PIN, password |
 | partita | dal «Via!» al risultato finale | match, sfida |
 | smazzata | tutte le carte date e giocate, fino al conto dei punti (Briscola, Scopa, Scopone, Tressette, Rubamazzo) | round, mano |
 | mano | 1) le carte che hai in mano; 2) nei giochi dove la tradizione dice così (Burraco, Scala 40, Sette e mezzo, Cucù) un giro di carte fino al conto | round |

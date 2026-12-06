@@ -6,10 +6,13 @@
 // cosa sola). Gesti: la carta si trascina sulla carta in tavola da prendere (data-drop="t:<carta>"), sul mazzetto di un
 // avversario per rubarlo (data-drop="p:<posto>") o sul tavolo per lasciarla (data-drop="tavolo", la radice del
 // tavolo; anche il lancio verso l'alto). Con la carta alzata gli stessi punti d'arrivo accesi si toccano.
-// sel: la carta scelta sul telefono (stringa, es. 'C7') oppure null.
+// Con la presa per somma (opzione somma) una carta in tavola può stare in più prese: come nella Scopa la carta resta
+// alzata con la scelta { carta, su } e sopra la mano compaiono i gruppi possibili (data-drop="g:<i>"), che si toccano.
+// sel: la carta scelta sul telefono (stringa, es. 'C7'), { carta, su } mentre si sceglie il gruppo, oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina, scena, prende, unAttimo, targhetta, valoreFine, chiFa, chi as chiDi, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
-import { TAVOLO, DROP_TAVOLO, inTavola } from '../../apps/hub/src/arrivi.js';
+import { TAVOLO, DROP_TAVOLO, inTavola, inGruppo, cartaScelta, gruppiPresa, alzataPresa, facceGruppo } from '../../apps/hub/src/arrivi.js';
+import { cardName } from '../../packages/engine/src/cards.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -20,6 +23,10 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const suMazzetto = (seat) => `p:${seat}`;
 /** Il punto d'arrivo di una mossa: il mazzetto da rubare, le carte da prendere, oppure il tavolo (la carta si lascia). */
 const arriviDi = (m) => (m.ruba != null ? [suMazzetto(m.ruba)] : m.take.length ? m.take.map(inTavola) : [TAVOLO]);
+/** Con la somma una carta in tavola può stare in più prese della stessa carta: allora servono i gruppi (g:i). */
+const gruppiServono = (moves) => moves.some((m) => m.take.some((c) => moves.filter((x) => x.take.includes(c)).length > 1));
+// le facce nei gruppi non sono «le» carte: data-faccia, non data-card (arrivi.js, facceGruppo)
+const faces = (cards) => facceGruppo(cards.map((c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' })).join(''));
 
 /** Chi ha appena preso o rubato, in poche parole (il momento del telefono e della TV): la sua pedina e la frase. */
 const mossa = (st, mv) => (mv.ruba != null ? chiFa(chiDi(st, mv.seat), { testo: `${esc(nameOf(st, mv.seat))} ruba ${esc(aNome(nameOf(st, mv.ruba)))}`, anello: 'prende' }) : prende(st, mv.seat));
@@ -69,7 +76,7 @@ export default {
     const v = st.view, n = v.seats;
     const viewer = st.me?.seat ?? 0;
     const mv = v.showMove || null;
-    const selMoves = sel ? movesOf(st, sel) : [];
+    const selMoves = sel ? movesOf(st, cartaScelta(sel)) : [];
     const hint = selMoves.length === 1 ? selMoves[0] : null;
     const seats = Array.from({ length: n }, (_, seat) => {
       const mine = st.me?.seat === seat, pile = v.piles[seat];
@@ -103,10 +110,17 @@ export default {
   hand(st, sel){
     const v = st.view;
     const hand = v.hand || [];
-    const cards = hand.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, sel, movesOf(st, c)) })).join('');
+    const carta = cartaScelta(sel);
+    const cards = hand.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, carta, movesOf(st, c)) })).join('');
     const turno = turnoCarta(st);
     const can = new Set((st.legal || []).filter((a) => a.type === 'gioca').map((a) => a.card));
-    const moves = turno && sel && hand.includes(sel) ? movesOf(st, sel) : null;
+    const moves = turno && carta && hand.includes(carta) ? movesOf(st, carta) : null;
+    // presa per somma: la carta in tavola scelta sta in più prese, sopra la mano i gruppi possibili (solo le facce)
+    const gruppi = moves ? gruppiPresa(moves, sel) : [];
+    if (turno && gruppi.length > 1){
+      const choice = `<div class="rm-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="rm-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
+      return `${momento('Scegli la presa', { turno })}${choice}<div class="mano rm-mano n${hand.length}">${cards}</div>`;
+    }
     const must = can.size > 0 && can.size < hand.length;
     // con la carta alzata le scelte sono i punti d'arrivo accesi sul tavolo (gesti.js): niente pulsanti (10 §4)
     let frase;
@@ -124,19 +138,37 @@ export default {
    * Una carta ferma si alza e il momento dice perché.
    */
   tap(st, card, sel){
-    return toccoCarta(st, card, sel, { mosse: movesOf(st, card) });
+    return toccoCarta(st, card, cartaScelta(sel), { mosse: movesOf(st, card) });
   },
 
-  /** Gesti (10 §3): per la carta, le carte in tavola da prendere, i mazzetti da rubare e il tavolo se si può lasciare. */
+  /** Gesti (10 §3): per la carta, le carte in tavola da prendere, i mazzetti da rubare e il tavolo se si può lasciare;
+   *  con la somma, se una carta in tavola sta in più prese, anche i gruppi (accesi solo se disegnati). */
   bersagli(st, carte){
     const moves = carte.length === 1 ? movesOf(st, carte[0]) : [];
-    return [...new Set(moves.flatMap(arriviDi))];
+    const gruppi = gruppiServono(moves) ? moves.flatMap((m, i) => (m.take.length ? [inGruppo(i)] : [])) : [];
+    return [...new Set(moves.flatMap(arriviDi)), ...gruppi];
   },
 
-  /** Lasciata (o toccato il punto d'arrivo con la carta alzata): la mossa che ha lì il suo punto d'arrivo. */
+  /** Lasciata (o toccato il punto d'arrivo con la carta alzata): la mossa che ha lì il suo punto d'arrivo. Se la carta in
+   *  tavola sta in più prese (somma), la carta resta alzata e si sceglie il gruppo: { sel: { carta, su } }. */
   lascia(st, carte, chiave){
-    const moves = carte.length === 1 ? movesOf(st, carte[0]).filter((m) => arriviDi(m).includes(chiave)) : [];
+    if (carte.length !== 1) return null;
+    const all = movesOf(st, carte[0]), k = String(chiave);
+    if (/^g:\d+$/.test(k)){ const m = all[Number(k.slice(2))]; return m?.take.length ? { action: m, sel: null } : null; }
+    const moves = all.filter((m) => arriviDi(m).includes(k));
+    if (moves.length > 1 && k.startsWith('t:')) return { sel: { carta: carte[0], su: k.slice(2) } };
     return moves.length === 1 ? { action: moves[0], sel: null } : null;
+  },
+
+  /** Le carte alzate (gesti.js): la carta, anche mentre si sceglie il gruppo ({ carta, su }). */
+  alzate: alzataPresa,
+
+  /** La scelta che resta dopo un aggiornamento del tavolo (main.js): la carta se ha ancora mosse, la scelta del gruppo
+   *  se è ancora aperta. */
+  keep(st, sel){
+    const carta = cartaScelta(sel), moves = movesOf(st, carta);
+    if (!carta || !moves.length) return null;
+    return gruppiPresa(moves, sel).length > 1 ? sel : carta;
   },
 
   result(st){

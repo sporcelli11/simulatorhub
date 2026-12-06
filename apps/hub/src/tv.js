@@ -7,18 +7,26 @@ import { LOGO, ICON } from './icons.js';
 import { esc } from './cards.js';
 import { capotavola, nomeDi, pedina } from './frasi.js';
 import { dato, codice, pedinaHTML, persona, stato, soloVoce } from './dati.js';
+import { PERCHE } from '../../../packages/leghe/src/privata.js';
 
 /** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
 const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
 /** La fine sulla TV: con i dettagli (la tabella dell'ultima smazzata, i premi) in due colonne, a sinistra titolo,
- *  classifica e nota, a destra i dettagli; così entra tutto nello schermo, che non si può scorrere. */
-function fineTV(html, nota){
+ *  classifica e nota, a destra i dettagli; così entra tutto nello schermo, che non si può scorrere. fascia: il tavolo
+ *  mostra il conto dell'ultima smazzata (la tabella e le prese, prese.js: Scopa, Scopone, Tressette); la fine è una
+ *  fascia in alto, al posto della barra, e il conto resta in vista sotto, come a ogni fine smazzata (backlog #7). Nel
+ *  riquadro sopra il tavolo velato la tabella e le prese, una sotto l'altra, non entravano. */
+function fineTV(html, nota, { fascia = false } = {}){
+  if (fascia) return `<div class="tv-fine fascia"><div class="fine">${html}${nota}</div></div>`;
   const det = html.match(/<details class="dettagli"[^>]*>[\s\S]*?<\/details>/g);
   if (!det) return `<div class="tv-fine"><div class="fine">${html}${nota}</div></div>`;
   // il titolo sopra le due colonne, largo quanto il riquadro: in colonna andava a capo («Vincono Anna / e Carla»)
   const titolo = html.match(/<h2 class="fine-titolo">[\s\S]*?<\/h2>/)?.[0] || '';
   const resto = [...det, titolo].filter(Boolean).reduce((h, d) => h.replace(d, ''), html);
-  return `<div class="tv-fine"><div class="fine due">${titolo}<div class="fine-colonne"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div></div>`;
+  // con le prese fra i dettagli (la Briscola, prese.js) il riquadro prende tutta la larghezza: i semi di ognuno su una
+  // riga, e il contatore resta dentro anche in tre
+  const prese = det.some((d) => d.includes('prese-tv'));
+  return `<div class="tv-fine"><div class="fine due${prese ? ' con-prese' : ''}">${titolo}<div class="fine-colonne"><div class="fine-col">${resto}${nota}</div><div class="fine-col fine-col-dettagli">${det.join('')}</div></div></div></div>`;
 }
 
 /** Chi ridà le carte e decide se si gioca ancora (capotavola() di frasi.js, la regola del tavolo): il membro, con il
@@ -52,7 +60,7 @@ export function esitoLegaTV(st){
   const nome = e.nome || st.table.lega?.nome || 'la lega';
   const testa = `<span class="tv-esito-nome">${ICON.coppa}<span>${esc(nome)}</span></span>`;
   if (!e.contata){
-    const perche = e.perche === 'pochi' ? 'servono due persone della lega, una contro l’altra' : e.perche === 'finita' ? 'la lega è finita' : '';
+    const perche = PERCHE[e.perche] || '';
     return perche ? `<div class="esito-lega tv-esito-lega non-conta"><p class="tv-esito-testa" aria-hidden="true">${testa}${stato('non-conta')}<span class="tv-esito-perche">${perche}</span></p>${soloVoce(`Non conta per la lega ${nome}: ${perche}.`)}</div>` : '';
   }
   return `<div class="esito-lega tv-esito-lega"><p class="tv-esito-testa">${soloVoce('Lega')}${testa}</p>${righeEsitoLega(st, e, { classe: 'tv-esito-righe', tu: false })}</div>`;
@@ -60,13 +68,15 @@ export function esitoLegaTV(st){
 
 /** Le righe dei punti di lega a fine partita, una forma sola per TV e telefono (valutazione 54): la persona (pedina,
  *  nome, «tu» per chi guarda dal telefono, mai sulla TV che è di tutti) e «+3 punti di lega» con la stella; lo «0» oltre il limite del giorno dice perché,
- *  accanto («0 punti di lega · oltre il limite del giorno»). */
+ *  accanto («0 punti di lega · oltre il limite del giorno»). Nel tabellone di un'eliminazione non ci sono punti: si
+ *  dice chi passa il turno e chi esce, «si rigioca» se è finita pari, «vince il tabellone» dopo la finale. */
 export function righeEsitoLega(st, e, { classe = '', tu = true } = {}){
   const ms = st.table.members || [];
+  const turno = (r) => (e.rigioca ? 'pari: si rigioca' : (r.esito ? r.esito === 'vinta' : r.rank === 1) ? (e.campione ? 'vince il tabellone' : 'passa il turno') : 'esce dal tabellone');
   const righe = e.righe.map((r, j) => {
     const i = ms.findIndex((m) => m.id === r.id);
     const p = r.punti || 0;
-    const v = dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
+    const v = e.tabellone ? dato({ valore: turno(r) }) : dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
     return `<li>${persona({ nome: r.nome, colore: (i < 0 ? j : i) + 1, io: tu && !!(r.id && r.id === st.me?.id) })}${v}${r.oltre ? '<small class="tv-esito-perche">· oltre il limite del giorno</small>' : ''}</li>`;
   }).join('');
   return `<ul class="esito-righe${classe ? ` ${classe}` : ''}">${righe}</ul>`;
@@ -85,11 +95,14 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   const chi = frase ? turnoNelMomento(st, frase) : null;
   // a che punto è la partita (mano, smazzata, presa, traguardo): accanto al nome del gioco, nello stesso posto per tutti
   const avanza = !over && ui.avanza ? (ui.avanza(st) || []).filter(Boolean) : [];
-  return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}">${bars}${giraHTML()}
+  const tavolo = aperti(ui.table(st));
+  // a fine partita, se il tavolo mostra il conto dell'ultima smazzata (con-prese), la fine è una fascia (fineTV)
+  const fascia = over && tavolo.includes('con-prese');
+  return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}${fascia ? ' con-fascia' : ''}">${bars}${giraHTML()}
     <header class="tv-barra"><span class="marchio">${LOGO}Tavolata</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}<span class="tv-codice-barra"><span class="tv-codice-parola" aria-hidden="true">Tavolo</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</span></header>
-    <main class="tv-tavolo">${aperti(ui.table(st))}</main>
+    <main class="tv-tavolo">${tavolo}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}</span></p>` : ''}
-    ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`) : ''}
+    ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`, { fascia }) : ''}
     ${mineLink(r.code)}
   </div>` };
 }

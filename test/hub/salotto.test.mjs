@@ -80,6 +80,12 @@ test('chi manca in parole (S12) nella riga di stato; Regole (S13) e Computer sop
   const cambiata = salotto({ game: 'scopa', options: { [op[0]]: op[1].values.find((v) => JSON.stringify(v) !== JSON.stringify(op[1].default)) } }, 'telefoni');
   assert.match(cambiata, /data-act="regole-tavolo"\s*>[\s\S]*?<span>Regole<\/span><small class="tondo-nota">cambiate<\/small><\/button>/, 'regole cambiate: la parola sotto il tondo, mai solo un pallino');
   assert.ok(!/tondo-segno/.test(cambiata));
+  // nel Cucù chi gira le carte a fine mano è una scelta del tavolo (regola: false), non una regola cambiata
+  const girata = salotto({ game: 'cucu', n: 3, options: { girata: GAMES.cucu.rules.options.girata.values[1] } }, 'telefoni');
+  assert.match(girata, /data-act="regole-tavolo"/);
+  assert.ok(!/tondo-nota/.test(girata), '«Ognuno gira la sua» da sola: niente «cambiate»');
+  const conRegola = salotto({ game: 'cucu', n: 3, options: { girata: GAMES.cucu.rules.options.girata.values[1], vite: 5 } }, 'telefoni');
+  assert.match(conRegola, /<small class="tondo-nota">cambiate<\/small>/, 'con una regola vera cambiata il segno torna');
   assert.ok(!/data-act="foglio-computer"/.test(salotto({ game: 'tombola' }, 'telefoni')), 'Tombola: niente computer');
 });
 
@@ -365,4 +371,33 @@ test('«Il capotavola diventa…»: lo stesso giocatore che sceglie il tavolo, i
   for (const m of st.table.members.slice(1)) m.on = false;
   assert.equal(altroCapo(st).name, 'Bruno', 'nessuno collegato: il primo giocatore vero');
   assert.equal(altroCapo(stato({ n: 1 })), null);
+});
+
+// 01-voce-degli-utenti.md, voce 28: il ritmo scelto dal capotavola lo vedono tutti; si scrive solo quando è «calmo»
+// (normale è quello di sempre). È un'impostazione del tavolo, come il mazzo: un dato con la parola, non un'etichetta di
+// stato (il tono «ok» vuol dire «va, è aperto», come «TV collegata» accanto). Il capotavola lo sceglie nel foglio delle
+// regole.
+test('ritmo «calmo»: il dato «Ritmo calmo» nella riga di stato, per l\'ospite e per il capotavola; niente con «normale»', async () => {
+  const { ritmoHTML, RITMO_NOTA } = await import('../../apps/hub/src/regole.js');
+  const calmo = (me, tv = 0) => { const st = stato({ me }); st.table.ritmo = 'calmo'; st.table.tv = tv; return lobbyHTML(r, st, gameInfo('briscola'), { modo: 'tv' }); };
+  for (const me of ['g1', 'g2']){
+    const html = calmo(me);
+    assert.equal(conta(html, /Ritmo calmo/g), 1, `${me}: una volta`);
+    assert.match(html, /<span class="dato dato-ritmo"><span>Ritmo calmo<\/span><\/span>/);
+    assert.doesNotMatch(html, /stato-etichetta[^>]*>(?:(?!<\/span><\/span>).)*Ritmo calmo/, `${me}: non è un'etichetta di stato`);
+    assert.equal(conta(salotto({ me }, 'tv'), /Ritmo calmo|dato-ritmo/g), 0, `${me}: con il ritmo di sempre niente`);
+  }
+  // il capotavola con la TV collegata: «TV collegata» resta l'unica etichetta verde della riga
+  const riga = calmo('g1', 1).match(/<p class="stato" id="via-perche" role="status">([\s\S]*?)<\/p>/)[1];
+  assert.equal(conta(riga, /tono-ok/g), 1, riga);
+  assert.match(riga, /data-stato="tv-collegata"[\s\S]*<span class="dato dato-ritmo">/);
+  // l'ospite: la frase e il dato sono due frasi anche per il lettore di schermo
+  assert.match(calmo('g2'), /role="status">Pronti: il via lo dà Anna<span class="solo-voce">\.<\/span><span class="dato dato-ritmo">/);
+  // le pillole del capotavola: due scelte, una sola accesa, «Di solito» su Normale, la nota che dice che cosa cambia
+  const p = ritmoHTML('calmo');
+  assert.match(p, /<legend>Ritmo<\/legend>/);
+  assert.match(p, /aria-checked="false" data-act="ritmo" data-val="normale"><span>Normale<\/span>/);
+  assert.match(p, /aria-checked="true" data-act="ritmo" data-val="calmo"><span>Calmo<\/span><\/button>/);
+  assert.ok(p.includes(RITMO_NOTA));
+  assert.match(ritmoHTML(), /aria-checked="true" data-act="ritmo" data-val="normale"/);
 });

@@ -43,8 +43,9 @@ test('Durable Object Lega: crea, entra, vista privata, azioni di chi organizza, 
   }
   assert.equal((await post(obj, '/azione', { key: 'corta', azione: 'vedi' })).status, 400);
   const inf = await post(obj, '/interno/info', { keyHash: await hashKey(KB) });
-  // fine: quando la lega finisce, per la conferma di «Interrompi» al tavolo (backlog 31)
-  assert.deepEqual(await inf.json(), { code: 'AB23CD', nome: 'Giovedì', giochi: ['briscola'], stato: 'in-corso', fine: ctx.store.get('lega').fine });
+  // fine: quando la lega finisce, per la conferma di «Interrompi» al tavolo (backlog 31); inizio e formato: per la
+  // riga del salotto («inizia …», «solo la partita del calendario») e per i punti a fine partita (G13)
+  assert.deepEqual(await inf.json(), { code: 'AB23CD', nome: 'Giovedì', giochi: ['briscola'], stato: 'in-corso', inizio: ctx.store.get('lega').inizio, fine: ctx.store.get('lega').fine, formula: 'punti' });
   assert.equal((await post(obj, '/interno/info', { keyHash: await hashKey(KC) })).status, 404, 'chi non è nella lega non può collegare un tavolo');
   assert.equal((await post(obj, '/azione', { key: KB, azione: 'elimina' })).status, 403);
   assert.equal((await post(obj, '/azione', { key: KA, azione: 'elimina' })).status, 200);
@@ -77,8 +78,11 @@ test('Worker: /api/leghe solo in POST dalle pagine del sito; info e risultato no
   visti.length = 0;
   await worker.fetch(new Request('https://sito.example/api/leghe/AB23CD', { method: 'POST', headers: O, body: '{}' }), env);
   assert.deepEqual(visti, [['AB23CD', '/azione']], 'da fuori si arriva solo ad /azione');
-  assert.equal((await worker.fetch(new Request('https://sito.example/api/leghe/AB23CD/interno/risultato', { method: 'POST', headers: O, body: '{}' }), env)).status, 200, 'non è un percorso delle leghe: va alle pagine');
-  assert.equal(visti.length, 1);
+  // non è un percorso delle leghe: lo prende l'API della piattaforma (services/api), che non lo conosce
+  const fuori = await worker.fetch(new Request('https://sito.example/api/leghe/AB23CD/interno/risultato', { method: 'POST', headers: O, body: '{}' }), env);
+  assert.equal(fuori.status, 404, 'non è un percorso delle leghe: risponde l’API con «non trovato»');
+  assert.equal((await fuori.json()).errore, 'non-trovato');
+  assert.equal(visti.length, 1, 'la lega non lo riceve');
 });
 
 /** Leghe finte in memoria per le prove del tavolo, con la stessa logica del Durable Object. */
@@ -102,7 +106,7 @@ test('tavolo: il capotavola collega la sua lega; a fine partita il rapporto va a
   assert.equal((await handle(t, a, { t: 'lega', code: 'ZZ23CD' }, { games: GAMES, leghe })).error, 'lega');
   assert.equal((await handle(t, a, { t: 'lega', code: 'AB23CD' }, { games: GAMES, leghe })).ok, true);
   await handle(t, a, { t: 'gioco', game: 'briscola' }, { games: GAMES });
-  assert.deepEqual(stateFor(t, tv, { games: GAMES }).table.lega, { code: 'AB23CD', nome: 'Giovedì', conta: true, giochi: ['briscola'], fine: lega.fine });
+  assert.deepEqual(stateFor(t, tv, { games: GAMES }).table.lega, { code: 'AB23CD', nome: 'Giovedì', conta: true, giochi: ['briscola'], fine: lega.fine, inizio: lega.inizio, formula: 'punti' });
   await handle(t, a, { t: 'via' }, { games: GAMES });
   assert.equal((await handle(t, a, { t: 'lega', code: null }, { games: GAMES, leghe })).error, 'iniziata');
   for (let guard = 0; t.phase === 'partita'; guard++){

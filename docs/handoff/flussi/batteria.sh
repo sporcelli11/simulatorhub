@@ -1,5 +1,6 @@
 #!/bin/bash
-# Batteria di prove nel browser su unione/ondata3 (terza ondata): una riga di esito per prova
+# Batteria di prove nel browser prima di ogni pubblicazione: una riga di esito per prova.
+# Uso: cp docs/handoff/flussi/batteria.sh /tmp/ && CARTELLA=<cartella del ramo> ESITI=/tmp/batteria /tmp/batteria.sh
 cd "${CARTELLA:-/home/user/wt-unione3}"
 L="${ESITI:-/tmp/batteria}"
 mkdir -p $L; : > $L/esiti.log
@@ -17,10 +18,11 @@ corri hub-gesti 600 node tools/e2e/hub-gesti.mjs
 corri hub-giochi 900 node tools/e2e/hub-giochi.mjs
 corri hub-partita 900 node tools/e2e/hub-partita.mjs
 corri hub-ritmo 600 node tools/e2e/hub-ritmo.mjs
+corri hub-sostituto 400 node tools/e2e/hub-sostituto.mjs
 corri gesti-giochi-a 1200 node tools/e2e/hub-gesti-giochi.mjs briscola tressette rubamazzo scopa
 corri gesti-giochi-b 900 node tools/e2e/hub-gesti-giochi.mjs scopone sette-e-mezzo cucu mercante-in-rete
 corri design 600 node tools/e2e/design-check.mjs inizio come regole
-corri leghe-412 600 node tools/e2e/hub-leghe.mjs
-LARGO=360 corri leghe-360 600 node tools/e2e/hub-leghe.mjs
+corri leghe-412 1500 node tools/e2e/hub-leghe.mjs
+LARGO=360 corri leghe-360 1500 node tools/e2e/hub-leghe.mjs
 cd "${CARTELLA:-/home/user/wt-unione3}" && git checkout -- tools/e2e/out && git clean -fdq tools/e2e/out
 echo FINE >> $L/esiti.log

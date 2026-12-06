@@ -53,7 +53,8 @@ test('Briscola: vince chi ha più punti; in 2 e in 4 vuol dire più di 60, in 3 
   // in 3 (39 carte, 120 punti): 50, 40, 30 → vince chi ha 50, anche senza arrivare a 61
   const in3 = [['D1', 'C1', 'S1', 'B1', 'D10', 'D8'], ['D3', 'C3', 'S3', 'B3'], ['C10', 'S10', 'B10', 'D9', 'C9', 'S9', 'B9', 'C8', 'S8', 'B8']];
   assert.deepEqual(fine(in3), { points: [50, 40, 30], winners: [0], draw: false });
-  // in 3, primi pari: patta
+  // in 3, primi pari, con una smazzata e senza scelta: nessun vincitore (con le regole classiche si gioca ancora,
+  // test/games/briscola.test.mjs)
   const pari3 = [['D1', 'C1', 'S1', 'D10', 'C10', 'D9', 'C9', 'S9'], ['B1', 'D3', 'C3', 'S3', 'B9', 'D8', 'C8', 'S8'], ['B3', 'S10', 'B10', 'B8']];
   assert.deepEqual(fine(pari3), { points: [50, 50, 20], winners: [], draw: true });
   // in 2 e in 4 (due parti, 120 punti): più punti vuol dire più di 60; 60 a 60 è patta
@@ -70,9 +71,16 @@ test('Briscola: vince chi ha più punti; in 2 e in 4 vuol dire più di 60, in 3 
   }
   assert.ok(!/60/.test(gameInfo('briscola').tagline), 'la frase del catalogo vale anche in 3: niente soglia di 60');
   const tutte = frasi('briscola');
-  assert.ok(tutte.includes('Si gioca una smazzata: vince chi ha più punti.'));
+  assert.ok(tutte.includes('Vince la smazzata chi ha più punti.'));
   assert.ok(tutte.some((f) => /^In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61\./.test(f)));
-  assert.ok(tutte.includes('Se i primi sono pari, è patta.'));
+  // le regole classiche sono le scelte di base del motore: al meglio di 3, in 3 un'altra smazzata se i primi sono pari,
+  // 60 a 60 che non dà la smazzata a nessuno (varianti-regionali.md §4, decisione G13)
+  assert.equal(briscola.options.partita.default, 3);
+  assert.ok(tutte.includes('Di solito si gioca al meglio di 3: vince la partita chi vince 2 smazzate.'));
+  assert.equal(briscola.options.primiPari.default, 'spareggio');
+  assert.ok(tutte.includes('Se i primi sono pari, si gioca un’altra smazzata tra tutti e tre.'));
+  assert.ok(tutte.includes('Con 60 a 60 la smazzata non va a nessuno.'));
+  assert.ok(!tutte.some((f) => /è patta/.test(f)), 'con le regole classiche la briscola non finisce patta');
 });
 
 test('Tressette: le accuse si fanno alla prima presa; in 2 si riaprono dopo ogni pesca, solo con la carta pescata (motore)', () => {

@@ -5,6 +5,8 @@
 //   [PS] https://www.pagat.com/tressette/spizzichino.html, sezione «Tressette in Due a Metà Mazzo» (in due)
 //   [W]  https://it.wikipedia.org/wiki/Tressette (in quattro e «in due giocatori a pizzico»)
 //   [R]  docs/gaming-hub/ricerca/carte-italiane.md, schede 8 e 9
+//   [BIB] «La Bibbia del tressette», PDF ospitato da pagat: https://www.pagat.com/docs/bibbia_del_tressette.pdf
+//         (citazione da docs/gaming-hub/ricerca/varianti-regionali.md §2.4, letta il 05-06/12/2026)
 //
 // REGOLE (con la fonte):
 // - 40 carte. In quattro 10 a testa, cinque alla volta [P][W]. In due 10 a testa in due pacchetti da cinque; le
@@ -50,14 +52,28 @@
 //   nessuno vince in una sola smazzata]. Il punteggio si guarda a fine smazzata: vince chi ha raggiunto il punteggio
 //   con più punti dell'altra parte. SCELTA NOSTRA (le fonti non lo dicono): se le due parti sono pari sopra il
 //   punteggio si gioca un'altra smazzata, come nella scopa.
+// - Chiamarsi fuori [P][W][BIB], variante `fuori`. BIB: «CHIAMATA FUORI: Qualunque giocatore ritenga di aver
+//   raggiunto o superato il punteggio prefissato, può chiedere di chiamarsi fuori quando è di mano.» P: «claim to
+//   have reached 21 points with the tricks already won up to that point. If the claim is correct that side wins
+//   (irrespective of the other side's total) and if it is incorrect they lose.» W: «In alcune regioni (o previo
+//   accordo tra i giocatori)». Valori: «no» (predefinito, decisione dell'utente del 06/12/2026, G13 in
+//   docs/DECISIONI.md: il tressette di prima non cambia) e «mano»: chi è di mano (tocca a lui e la presa è vuota)
+//   ha la mossa `fuori`. DIVERGENZA sul momento: P «at any time», BIB «quando è di mano»: si segue BIB, italiana e
+//   più stretta (in un gioco a turni «in ogni momento» vuol dire comunque al proprio turno). Che cosa succede a chi
+//   sbaglia lo dice solo P: perde. Vale in 2 e in 4 (BIB «qualunque giocatore»): in 4 parla per la coppia.
+//   Il conto (SCELTA NOSTRA dove le fonti tacciono): punti delle smazzate prima, più le carte delle prese già fatte
+//   in questa smazzata (in terzi, i terzi che avanzano non contano, l'ultima presa non c'è ancora), più le accuse già
+//   fatte; con le accuse «obbligatorie» il tavolo segna prima quelle del giocatore, come se giocasse la carta.
+//   La partita finisce subito: vince la parte di chi si chiama fuori se il conto arriva al punteggio, altrimenti
+//   l'altra. Nella vista c'è soltanto quello che è successo (chi, con quanti punti, se bastano), a cose fatte.
 //
-// NON REALIZZATO (varianti o regole che le fonti descrivono, non fatte qui): chiamarsi fuori a metà smazzata [P][W];
+// NON REALIZZATO (varianti o regole che le fonti descrivono, non fatte qui):
 // cappotto, stramazzo e simili (P: valgono più partite; W: cappotto 17 punti, «senza fonte»: le fonti divergono);
 // 4 punti se il compagno ha l'asso che manca al tris [W, «alcune varianti»]; annullare la smazzata con una mano
 // povera [W, formulazione ambigua]; codice alternativo di segnali (ribusso, «la meglio», «tutto fuori») [P];
 // tressette a 36 carte piemontese [W]; tressette in due «a pizzichino» con i pacchetti scoperti [PS]; tressette in
 // tre (col morto), terziglio, a perdere: altri giochi.
-import { deck40, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
+import { deck40, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES, perSeme } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
 
@@ -68,6 +84,7 @@ export const STRENGTH = Object.freeze([0, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7]);
 export const ORDER = Object.freeze([3, 2, 1, 10, 9, 8, 7, 6, 5, 4]);
 export const ACCUSE = Object.freeze({ obbligatorie: 'obbligatorie', facoltative: 'facoltative', no: 'no' });
 export const SEGNALI = Object.freeze({ tutti: 'busso, striscio, volo', senzaStriscio: 'busso e volo', nessuno: 'nessuno' });
+export const FUORI = Object.freeze({ no: 'no', mano: 'mano' });
 
 /** Valore di una carta in terzi di punto: asso 3, tre/due/figure 1, il resto 0. */
 export const thirdsOf = (card) => { const r = rankOf(card); return r === 1 ? 3 : (r === 2 || r === 3 || r >= 8) ? 1 : 0; };
@@ -152,6 +169,17 @@ export function scoreDeal({ won, lastTeam, accuse }){
   return { thirds, last: lastTeam, cards, accuse: accuse.slice(), points: cards.map((p, i) => p + accuse[i]) };
 }
 
+/**
+ * Il conto in chiaro a fine smazzata (01-voce-degli-utenti.md §6.1, voce 7): per ogni parte le carte prese divise per
+ * seme dalla più forte, quelle che contano (fanno: asso, tre, due, figure), i terzi, se ha fatto l'ultima presa e i
+ * punti delle carte (n, quelli del riepilogo); totale: la somma, 11. L'interfaccia lo disegna e non conta niente.
+ */
+export function contoPrese(won, sum){
+  const parti = won.map((w, t) => ({ semi: perSeme(w, (r) => STRENGTH[r]), fanno: w.filter((c) => thirdsOf(c) > 0).sort(),
+    n: sum.cards[t], terzi: sum.thirds[t], ultima: sum.last === t }));
+  return { unita: 'punti', totale: parti.reduce((t, p) => t + p.n, 0), parti };
+}
+
 /** Nuova smazzata: cinque carte alla volta a cominciare da chi segue il mazziere. */
 function newDeal(s, rng){
   const stock = shuffle(deck40(), rng);
@@ -201,6 +229,21 @@ function finishDeal(s, lastWinner){
   s.phase = top >= s.options.punti && first === 1 ? 'over' : 'smazzata';
 }
 
+/** Il conto di chi si chiama fuori: i punti della partita più quelli della smazzata fin qui (prese già fatte, senza
+ *  ultima presa, e accuse dichiarate). Chiude la partita. */
+function chiamaFuori(s, seat){
+  if (s.options.accuse === ACCUSE.obbligatorie) for (const c of eligible(s, seat)) declare(s, seat, c);
+  const acc = Array(teams(s.n)).fill(0);
+  for (const a of s.accuse) acc[a.team] += a.points;
+  const sum = scoreDeal({ won: s.won, lastTeam: -1, accuse: acc });
+  s.scores = s.scores.map((p, i) => p + sum.points[i]);
+  const team = teamOf(s.n, seat);
+  s.fuori = { seat, team, points: s.scores[team], ok: s.scores[team] >= s.options.punti };
+  s.summary = { ...sum, deal: s.dealNo, tricks: s.tricks.slice() };
+  s.turn = null;
+  s.phase = 'over';
+}
+
 export default {
   id: 'tressette',
   name: 'Tressette',
@@ -217,12 +260,16 @@ export default {
       label: 'Segnali al compagno',
       names: { [SEGNALI.tutti]: 'Busso, striscio e volo', [SEGNALI.senzaStriscio]: 'Busso e volo', [SEGNALI.nessuno]: 'Nessuno' },
       help: 'Chi apre la mano può dire qualcosa al compagno sulle sue carte. Si vedono sulla TV, come al tavolo dove si dicono ad alta voce.' },
+    fuori: { default: FUORI.no, values: [FUORI.no, FUORI.mano], advanced: true,
+      label: 'Ci si può chiamare fuori?',
+      names: { [FUORI.no]: 'No', [FUORI.mano]: 'Sì, quando sei di mano' },
+      help: 'Quando sei di mano puoi dire che hai i punti per vincere (in 4, la tua coppia): contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.' },
   },
 
   setup({ seats, options, rng }){
     const s = { n: seats, options, phase: 'play', dealer: seats - 1, turn: 0, leader: 0, dealNo: 0,
       stock: [], hands: [], trick: [], trickNo: 0, played: [], draws: [], won: [], tricks: [], lastTrick: null,
-      accuse: [], acc: [], scores: Array(teams(seats)).fill(0), summary: null, rng: null };
+      accuse: [], acc: [], scores: Array(teams(seats)).fill(0), summary: null, fuori: null, rng: null };
     newDeal(s, rng);
     return s;
   },
@@ -232,6 +279,7 @@ export default {
     if (s.phase !== 'play' || s.turn !== seat) return [];
     const out = [];
     if (s.options.accuse === ACCUSE.facoltative) for (const c of eligible(s, seat)) out.push({ type: 'accusa', combo: c.id });
+    if (s.options.fuori === FUORI.mano && !s.trick.length) out.push({ type: 'fuori' });
     const hand = s.hands[seat];
     for (const card of playable(hand, s.trick)){
       out.push({ type: 'gioca', card });
@@ -257,6 +305,13 @@ export default {
       declare(s, seat, c);
       return s;
     }
+    if (action?.type === 'fuori'){
+      if (state.options.fuori !== FUORI.mano) throw new RuleError('In questa partita non ci si chiama fuori.');
+      if (state.trick.length) throw new RuleError('Ti chiami fuori solo quando sei di mano.');
+      const s = structuredClone(state);
+      chiamaFuori(s, seat);
+      return s;
+    }
     if (action?.type !== 'gioca') throw new RuleError('Questa mossa non esiste nel Tressette.');
     const hand = state.hands[seat];
     if (!hand.includes(action.card)) throw new RuleError('Non hai questa carta in mano.');
@@ -277,7 +332,8 @@ export default {
    * played: carte delle prese già chiuse in questa smazzata (le hanno viste tutti). draws: in due, le carte appena
    * pescate, che per regola si mostrano. accuse: ciò che è stato dichiarato. pending: solo nella vista del
    * giocatore, le accuse che il tavolo segnerà quando gioca la carta (variante «obbligatorie»). vincolo: una frase
-   * («Devi rispondere a coppe.») solo per chi è di turno e ha carte ferme; per tutti gli altri null.
+   * («Devi rispondere a coppe.») solo per chi è di turno e ha carte ferme; per tutti gli altri null. conto: a fine
+   * smazzata le prese di ogni parte in chiaro (contoPrese); durante la smazzata null.
    */
   view(s, seat){
     const v = {
@@ -288,7 +344,9 @@ export default {
       scores: s.scores, target: s.options.punti, options: s.options,
       teams: Array.from({ length: s.n }, (_, i) => teamOf(s.n, i)),
       summary: s.phase === 'play' ? null : s.summary,
+      conto: s.phase === 'play' || !s.summary ? null : contoPrese(s.won, s.summary),
       vincolo: seat != null ? vincoloOf(s, seat) : null,
+      fuori: s.fuori || null,
     };
     if (seat != null){
       v.seat = seat; v.hand = s.hands[seat];
@@ -300,6 +358,7 @@ export default {
 
   status(s){
     if (s.phase !== 'over') return { over: false, turn: s.phase === 'play' ? s.turn : null };
+    if (s.fuori) return { over: true, turn: null, result: { points: s.scores, winners: [s.fuori.ok ? s.fuori.team : 1 - s.fuori.team], draw: false, deals: s.dealNo } };
     const top = Math.max(...s.scores);
     return { over: true, turn: null, result: { points: s.scores, winners: [s.scores.indexOf(top)], draw: false, deals: s.dealNo } };
   },

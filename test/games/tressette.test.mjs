@@ -440,3 +440,218 @@ test('tressette: interfaccia — fotogrammi della presa, riepilogo, fine partita
   // chi guarda senza giocare: in quattro vince una coppia, il verbo al plurale (vinceChi)
   assert.match(ui.result({ ...end, me: null }), /^<h2 class="fine-titolo">Vincono [^<]+ e [^<]+<\/h2>/);
 });
+
+// Backlog #7 (01-voce-degli-utenti.md §6.1, P02 e P18): a fine smazzata le prese di ogni parte si contano in chiaro, per
+// seme e dalla più forte, con le carte che contano accese (asso, tre, due, figure), i terzi, l'ultima presa e il
+// contatore che fa 11 punti (i terzi che avanzano non contano). Le accuse si leggono con il nome di chi le ha fatte.
+// Durante la smazzata il conto non c'è (played dice quali carte sono uscite, non chi le ha prese).
+const ORDINE_TS = [3, 2, 1, 10, 9, 8, 7, 6, 5, 4];
+test('tressette: le prese in chiaro a fine smazzata (view.conto), mai durante la smazzata', () => {
+  let fini = 0;
+  for (const n of [2, 4]) for (let k = 0; k < 3; k++){
+    const seed = seedOf(k + n * 7 + 300);
+    const rng = createRng(seed);
+    const m = createMatch(ts, { seats: n, seed, options: { punti: 21 } });
+    const posti = [null, ...Array.from({ length: n }, (_, i) => i)];
+    let guard = 0;
+    while (!m.status().over){
+      const s = m.state();
+      for (const viewer of posti){
+        const v = m.view(viewer);
+        if (s.phase === 'play'){ assert.equal(v.conto, null, `durante la smazzata il posto ${viewer} non vede il conto`); continue; }
+        const c = v.conto, sum = s.summary;
+        assert.equal(c.unita, 'punti');
+        assert.equal(c.totale, 11, 'il contatore fa 11 punti');
+        assert.deepEqual(c.parti.map((p) => p.n), sum.cards, 'i punti delle carte (con l’ultima presa) del riepilogo');
+        assert.deepEqual(c.parti.map((p) => p.terzi), sum.thirds);
+        assert.deepEqual(c.parti.map((p) => p.ultima), c.parti.map((_, t) => sum.last === t));
+        c.parti.forEach((p, t) => {
+          assert.deepEqual(Object.values(p.semi).flat().sort(), s.won[t].slice().sort(), 'tutte le carte prese dalla parte');
+          for (const carte of Object.values(p.semi)){
+            const f = carte.map((x) => ORDINE_TS.indexOf(Number(x.slice(1))));
+            assert.deepEqual(f, f.slice().sort((a, b) => a - b), 'dalla più forte');
+          }
+          assert.deepEqual(p.fanno, s.won[t].filter((x) => thirdsOf(x) > 0).sort(), 'contano asso, tre, due e figure');
+          assert.equal(p.fanno.reduce((a, x) => a + thirdsOf(x), 0), p.terzi);
+        });
+        fini++;
+      }
+      const seat = m.status().turn ?? 0;
+      m.act(seat, m.legal(seat)[rng.int(m.legal(seat).length)]);
+      assert.ok(++guard < 6000);
+    }
+  }
+  assert.ok(fini > 10);
+});
+
+test('tressette ui: a fine smazzata «Le prese», la tabella «Punti» aperta e le accuse con il nome di chi le ha fatte', () => {
+  const { hands } = partition(4, ['D1', 'D2', 'D3', 'C3', 'S3']);   // Anna: napoletana di denari e tre tre; Dario: napoletana di bastoni
+  let s = crafted(4, hands);
+  while (s.phase === 'play') s = playFirst(s);
+  assert.equal(s.phase, 'smazzata');
+  const st = uiState(s, 1);
+  const t = ui.table(st);
+  assert.match(t, /<details class="dettagli" open><summary>Punti<\/summary>/);
+  const acc = t.match(/<ul class="ts-accuse-fine">([\s\S]*?)<\/ul>/)?.[1] || '';
+  assert.ok(/Anna[\s\S]*Napoletana di denari: 3 punti/.test(acc) && /Anna[\s\S]*Tre tre: manca il tre di bastoni: 3 punti/.test(acc) && /Dario[\s\S]*Napoletana di bastoni: 3 punti/.test(acc), acc);
+  assert.ok(!/class="ts-accuse"/.test(t), 'a fine smazzata le accuse non si ripetono ai posti');
+  const html = ui.prese(st);
+  for (const c of deck40()){
+    const f = html.match(new RegExp(`<span class="carta[^"]*" data-faccia="${c}"`, 'g')) || [];
+    assert.equal(f.length, 1, `${c}: una volta`);
+    assert.equal(/prese-punto/.test(f[0]), thirdsOf(c) > 0, `${c}: accesa solo se conta`);
+  }
+  const [a, b] = s.summary.cards;
+  assert.match(html, new RegExp(`${a} \\+ ${b} =`));
+  assert.match(html, /<b class="conta-n">11<\/b> <span class="conta-parola">punti<\/span>/);
+  assert.match(ui.hand(st, null), /data-act="prese"/);
+  // sulla TV il conto sta aperto accanto ai punti
+  assert.ok(ui.table(uiState(s, null)).includes('prese-tv'));
+});
+
+// Backlog #7 sulla TV a fine partita: il conto dell'ultima smazzata (la tabella, le accuse e le prese) sta sul tavolo,
+// sotto la fascia della fine (tv.js); la fascia non ripete la tabella, la tabella non ripete il totale della partita.
+test('tressette: a fine partita la TV ha il conto dell’ultima smazzata sotto la fascia della fine', async () => {
+  const { tvScreen } = await import('../../apps/hub/src/tv.js');
+  for (const n of [2, 4]){
+    const seed = seedOf(n + 40), rng = createRng(seed);
+    const m = createMatch(ts, { seats: n, seed, options: { punti: 21 } });
+    playOut(m, random(rng));
+    const members = Array.from({ length: n }, (_, i) => ({ seat: i, name: ['Anna', 'Bruno', 'Carla', 'Dario'][i] }));
+    const st = (seat) => ({ table: { code: 'ABCDE', game: 'tressette', members, phase: 'fine' }, me: seat == null ? null : { seat }, view: m.view(seat), legal: [], status: m.status() });
+    const tv = tvScreen({ code: 'ABCDE' }, st(null), ui).html;
+    assert.ok(tv.includes('<div class="tv-fine fascia">'), `in ${n}: la fine è una fascia`);
+    const fascia = tv.slice(tv.indexOf('<div class="tv-fine fascia">'));
+    assert.match(fascia, /<ol class="fine-punti">/);
+    assert.doesNotMatch(fascia, /<table|prese-tv/);
+    const tavolo = tv.slice(tv.indexOf('<main class="tv-tavolo">'), tv.indexOf('</main>'));
+    assert.match(tavolo, /<table class="ts-conti">/);
+    assert.doesNotMatch(tavolo, /ts-partita/, 'il totale della partita sta nella classifica, una volta');
+    const s = m.view(null).summary;
+    const prese = tavolo.slice(tavolo.indexOf('class="prese prese-tv'));
+    assert.equal((prese.match(/data-faccia="/g) || []).length, 40, `in ${n}: tutte le 40 carte`);
+    assert.match(prese, new RegExp(`${s.cards.join(' \\+ ')} =`), 'gli addendi sono i punti delle carte del riepilogo');
+    assert.match(prese, new RegExp(`<b class="conta-n">${s.cards[0] + s.cards[1]}</b> <span class="conta-parola">punti</span>`));
+    const tel = ui.result(st(0));
+    assert.match(tel, /<summary>Ultima smazzata<\/summary>/);
+    assert.ok(!tel.includes('ts-partita') && !tel.includes('prese-tv'));
+  }
+});
+
+// Variante `fuori` (varianti-regionali.md §2.4 e §4.1 n. 5; BIB, PG-TR, WP-TR): chi è di mano può dire di avere i
+// punti per vincere. Vero: vince subito la sua parte. Falso: vince l'altra. Predefinito «No» (G13).
+test('tressette fuori: di base non ci si chiama fuori; con «Sì, quando sei di mano» solo chi apre la presa', () => {
+  assert.equal(ts.options.fuori.default, 'no');
+  assert.deepEqual(ts.options.fuori.values, ['no', 'mano']);
+  const hands = [['D4', 'C1'], ['D9', 'S4'], ['C10', 'B4'], ['B1', 'B3']];
+  const base = crafted(4, hands);
+  assert.ok(!ts.legal(base, 0).some((a) => a.type === 'fuori'));
+  assert.throws(() => ts.apply(base, 0, { type: 'fuori' }), RuleError);
+  const s = crafted(4, hands, { options: { fuori: 'mano' } });
+  assert.deepEqual(ts.legal(s, 0).filter((a) => a.type === 'fuori'), [{ type: 'fuori' }], 'chi è di mano');
+  assert.deepEqual(ts.legal(s, 1), [], 'non tocca a lui');
+  const s1 = ts.apply(s, 0, { type: 'gioca', card: 'D4' });
+  assert.ok(!ts.legal(s1, 1).some((a) => a.type === 'fuori'), 'chi risponde non è di mano');
+  assert.throws(() => ts.apply(s1, 1, { type: 'fuori' }), RuleError);
+  // anche in due
+  const two = crafted(2, [['D4', 'C1'], ['D9', 'S4']], { options: { fuori: 'mano' }, stock: [] });
+  assert.ok(ts.legal(two, 0).some((a) => a.type === 'fuori'));
+});
+
+test('tressette fuori: il conto (partita + prese già fatte senza i terzi che avanzano + accuse); vero vince, falso perde', () => {
+  const hands = [['D4', 'C1'], ['D9', 'S4'], ['C10', 'B4'], ['B1', 'B3']];
+  const s = crafted(4, hands, { options: { fuori: 'mano', punti: 21 } });
+  s.scores = [17, 12];
+  s.won = [['D1', 'D2', 'D3', 'C2', 'C3'], ['S1', 'S5', 'S6', 'S7']];   // 0+2: 3 + 4 terzi = 7 terzi = 2 punti; 1+3: l’asso, 1 punto
+  s.tricks = [2, 1];
+  s.accuse = [{ seat: 2, team: 0, kind: 'tre', rank: 1, suit: 'B', points: 3, trick: 0 }];
+  // 17 + 2 + 3 = 22: bastano
+  const ok = ts.apply(s, 0, { type: 'fuori' });
+  assert.equal(ok.phase, 'over');
+  assert.deepEqual(ok.fuori, { seat: 0, team: 0, points: 22, ok: true });
+  assert.deepEqual(ts.status(ok), { over: true, turn: null, result: { points: [22, 13], winners: [0], draw: false, deals: 1 } });
+  assert.equal(ok.summary.last, -1, 'l’ultima presa non c’è ancora');
+  assert.deepEqual(ok.summary.points, [5, 1]);
+  assert.deepEqual(ts.legal(ok, 0), [], 'la partita è finita');
+  // senza l’accusa: 17 + 2 = 19, non bastano (il terzo che avanza non conta): vince l’altra coppia, anche con meno punti
+  const no = ts.apply({ ...s, accuse: [] }, 0, { type: 'fuori' });
+  assert.deepEqual(no.fuori, { seat: 0, team: 0, points: 19, ok: false });
+  assert.deepEqual(ts.status(no).result.winners, [1]);
+  // la coppia azzurra (posto 1 di mano): 12 + 1 = 13 su 21
+  const az = ts.apply({ ...s, turn: 1, leader: 1 }, 1, { type: 'fuori' });
+  assert.deepEqual([az.fuori.team, az.fuori.ok, ts.status(az).result.winners], [1, false, [0]]);
+});
+
+test('tressette fuori: con le accuse che segna il gioco contano anche quelle di chi si chiama fuori; in due parla per sé', () => {
+  // posto 0 con tre assi alla prima presa, a 3 punti dal traguardo
+  const s = crafted(4, [['D1', 'C1', 'S1', 'D4'], ['D9', 'S4', 'C4', 'B4'], ['C10', 'B5', 'C5', 'S5'], ['B1', 'B3', 'D5', 'D6']], { options: { fuori: 'mano', punti: 21 } });
+  s.scores = [18, 10];
+  const f = ts.apply(s, 0, { type: 'fuori' });
+  assert.deepEqual(f.fuori, { seat: 0, team: 0, points: 21, ok: true });
+  assert.equal(f.accuse.length, 1, 'il tavolo ha segnato i tre assi');
+  // con «Le dichiari tu» le accuse non dichiarate non contano
+  const g = ts.apply({ ...s, options: { ...s.options, accuse: 'facoltative' } }, 0, { type: 'fuori' });
+  assert.deepEqual(g.fuori.ok, false);
+  // in due: il posto 1 parla per sé
+  const two = crafted(2, [['D4', 'C1'], ['D9', 'S4']], { options: { fuori: 'mano', punti: 21 }, stock: [] });
+  two.scores = [20, 21]; two.turn = 1; two.leader = 1;
+  const t = ts.apply(two, 1, { type: 'fuori' });
+  assert.deepEqual([t.fuori.team, t.fuori.ok, ts.status(t).result.winners], [1, true, [1]]);
+});
+
+test('tressette fuori: le viste non mostrano carte altrui, prima e dopo; il computer si chiama fuori solo quando ha ragione', () => {
+  let claims = 0, games = 0;
+  for (const n of [2, 4]) for (const accuse of ['obbligatorie', 'facoltative']) for (let k = 0; k < 12; k++){
+    const seed = seedOf(k + n * 100);
+    const m = createMatch(ts, { seats: n, seed, options: { fuori: 'mano', accuse, punti: 21 } });
+    let guard = 0;
+    while (!m.status().over){
+      const st = m.state();
+      for (const viewer of [null, ...Array.from({ length: n }, (_, i) => i)]){
+        const text = JSON.stringify(m.view(viewer));
+        const shown = new Set((m.view(viewer).draws || []).map((d) => d.card));
+        for (let seat = 0; seat < n; seat++) if (seat !== viewer) for (const c of st.hands[seat]) if (!shown.has(c)) assert.ok(!text.includes(`"${c}"`), `posto ${viewer} vede ${c}`);
+      }
+      const seat = m.status().turn ?? 0;
+      const legal = m.legal(seat);
+      const move = chooseMove(m.view(seat), legal, { level: k % 2 ? 'bravo' : 'normale', rnd: () => 0.5 });
+      assert.ok(legal.some((a) => JSON.stringify(a) === JSON.stringify(move)), 'mossa del computer valida');
+      m.act(seat, move);
+      assert.ok(++guard < 6000);
+    }
+    const end = m.state();
+    if (end.fuori){ claims++; assert.ok(end.fuori.ok, 'il computer si chiama fuori solo con i punti giusti'); }
+    for (const viewer of [null, 0, 1]){
+      const v = m.view(viewer);
+      for (const key of Object.keys(v.fuori || {})) assert.ok(['seat', 'team', 'points', 'ok'].includes(key));
+    }
+    games++;
+  }
+  assert.ok(claims >= games / 2, `il computer si chiama fuori: ${claims} partite su ${games}`);
+});
+
+test('tressette fuori: interfaccia — «Chiamati fuori», la conferma con le conseguenze, l’esito alla fine', () => {
+  const hands = [['D4', 'C1'], ['D9', 'S4'], ['C10', 'B4'], ['B1', 'B3']];
+  const s = crafted(4, hands, { options: { fuori: 'mano', punti: 21 } });
+  s.scores = [18, 12];
+  const st = uiState(s, 0);
+  const h = ui.hand(st, null);
+  assert.ok(h.includes('data-act="fuori"') && h.includes('Chiamati fuori'));
+  assert.ok(!ui.hand(uiState(crafted(4, hands), 0), null).includes('data-act="fuori"'), 'di base il pulsante non c’è');
+  assert.ok(!ui.hand(uiState(s, 1), null).includes('data-act="fuori"'), 'solo a chi è di mano');
+  assert.deepEqual(ui.act(st, 'fuori'), { sel: 'fuori' }, 'il primo tocco chiede la conferma');
+  const c = ui.hand(st, 'fuori');
+  assert.ok(c.includes('data-act="fuori-si"') && c.includes('data-act="fuori-no"') && c.includes('Se non arrivate a 21, perdete.') && c.includes('data-act="fuori-si">Chiamati fuori<'));
+  assert.deepEqual(ui.act(st, 'fuori-no'), { sel: null });
+  assert.deepEqual(ui.act(st, 'fuori-si'), { action: { type: 'fuori' }, sel: null });
+  assert.equal(ui.act(uiState(crafted(4, hands), 0), 'fuori-si'), null, 'di base niente mossa');
+  // alla fine: chi si è chiamato fuori e se bastano; chi vince in cima anche con meno punti
+  const end = ts.apply(s, 0, { type: 'fuori' });
+  const r = ui.result(uiState(end, 1));
+  assert.match(r, /Avete vinto/);
+  assert.ok(r.includes('Anna si chiama fuori con 18 punti su 21: non bastano.'));
+  const lista = r.slice(r.indexOf('<ol'));
+  assert.ok(lista.indexOf('Bruno') < lista.indexOf('Anna'), 'la coppia che vince in cima');
+  assert.ok(ui.table(uiState(end, null)).includes('non bastano'), 'anche sulla TV');
+  for (const t of [h, c, r]) assert.doesNotMatch(t, /soldi|scommess|vincit/i);
+});

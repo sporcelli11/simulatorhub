@@ -211,10 +211,20 @@ test('dati: il valore resta scritto, l\'icona lo accompagna, la frase intera va 
 
 test('dati: le icone accanto a un valore stanno nel vocabolario; icona + numero nudo solo per persone e orologio', () => {
   const g = gameInfo('scopa');
-  for (const x of [D.giocatori(g), D.durata(g), D.iscritti(4), D.punti(2), D.scadenzaLega(lega('s2', ORA(2026, 12, 7, 20)), ORA(2026, 12, 8))]){
+  for (const x of [D.giocatori(g), D.durata(g), D.iscritti(4), D.punti(2), D.scadenzaLega(lega('s2', ORA(2026, 12, 7, 20)), ORA(2026, 12, 8)), D.ritmoTavolo('calmo')]){
     if (x.ico) assert.ok(CON_VALORE.includes(x.ico), x.ico);
     if (/^[\d\-–'+ ]+$/.test(x.valore)) assert.ok(CON_NUMERO.includes(x.ico), `${x.ico} «${x.valore}»: serve la parola`);
   }
+});
+
+test('dati: il ritmo del tavolo è un dato con la parola, non uno stato, e solo quando è «calmo» (backlog 28)', () => {
+  // un'impostazione del tavolo come il mazzo: il tono «ok» degli stati vuol dire «va, è aperto»
+  assert.deepEqual(D.ritmoTavolo('calmo'), { valore: 'Ritmo calmo', classe: 'dato-ritmo' });
+  for (const r of ['normale', undefined, 'toString']) assert.equal(D.ritmoTavolo(r), null, String(r));
+  assert.ok(!Object.keys(D.STATI).some((k) => /ritmo/.test(k)) && !Object.values(D.STATI).some((s) => /ritmo/i.test(s.testo) || s.ico === 'ritmo'));
+  // senza icona: CON_VALORE è pieno (regola 6); il metronomo sta solo accanto alla parola «Ritmo», dove si sceglie
+  assert.ok(!CON_VALORE.includes('ritmo'));
+  assert.equal(D.dato(D.ritmoTavolo('calmo')), '<span class="dato dato-ritmo"><span>Ritmo calmo</span></span>');
 });
 
 test('dati: la persona ha la pedina di sempre, il nome scritto e i segni con la parola', () => {
@@ -288,10 +298,10 @@ test('menu: il chip del modo e «Torna al tavolo» cominciano con la parola che 
   const html = (() => { ricordo.set('tavolata.modo', 'telefoni'); try { return menuScreen({ view: 'modo', modo: 'telefoni' }, { oggi: new Date('2026-12-04T10:00:00') }).html; } finally { ricordo.set('tavolata.modo', null); } })();
   assert.match(html, /class="chip chip-modo"[^>]*aria-label="Telefoni: cambia modo"[^>]*>[\s\S]*?<span>Telefoni<\/span>/);
   assert.match(html, /<span class="nastrino" role="img" aria-label="È tempo di feste"><svg class="ico" data-ico="feste"/);
-  assert.match(html, /aria-label="Briscola: 2, 3 o 4 giocatori, circa 10 minuti"[\s\S]*?<span class="dati-riga gioco-dati" aria-hidden="true">/);
+  assert.match(html, /aria-label="Briscola: 2, 3 o 4 giocatori, circa 20-30 minuti"[\s\S]*?<span class="dati-riga gioco-dati" aria-hidden="true">/);
   const scheda = menuScreen({ view: 'gioco', id: 'briscola' }).html;
   assert.match(scheda, /<ul class="dati-riga dati"><li><span class="dato"><svg class="ico" data-ico="persone"[^>]*>.*?<\/svg><span>2, 3 o 4 giocatori<\/span>/);
-  assert.match(scheda, /<span>circa 10 minuti<\/span>/);
+  assert.match(scheda, /<span>circa 20-30 minuti<\/span>/);
   assert.match(scheda, /data-ico="carte"[^>]*>.*?<\/svg><span>Mazzo napoletano<\/span>/);
 });
 

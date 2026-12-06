@@ -10,74 +10,120 @@ import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, cre
 import { isCode, newCode } from '../../table/src/table.js';
 import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { CORPO_MAX } from '../../lega/src/lega.js';
+import { conIntestazioni } from '../../api/src/http.js';
 export { Table } from '../../table/src/durable.js';
 export { Lega } from '../../lega/src/durable.js';
+import { INTESTAZIONI_DEL_SERVER } from '../../table/src/durable.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
 
 export default {
-  async fetch(request, env){
+  async fetch(request, env, ctx){
+    const r = await instrada(request, env, ctx);
+    if (r) return protetta(r, request);
+    // le pagine: intestazioni da apps/public/_headers, anche per «/» (verificato con wrangler dev e in produzione).
+    // Il Worker non le tocca: una 304 senza intestazioni riceverebbe la CSP dell'API e romperebbe la pagina in cache.
     const url = new URL(request.url);
-    const m = url.pathname.match(WS_PATH);
-    if (m){
-      if (!isRoomId(m[1])) return new Response('stanza non valida', { status: 400 });
-      if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
-      if (!ROLES.includes(url.searchParams.get('role'))) return new Response('ruolo non valido', { status: 400 });
-      // solo le pagine di questo sito possono aprire stanze (i browser mandano sempre Origin con i WebSocket)
-      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
-      return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(request);
-    }
-    // Gaming Hub: tavoli di gioco (uno per Durable Object «Table»)
-    if (url.pathname === '/api/tavoli' && request.method === 'POST'){
-      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
-      for (let i = 0; i < 6; i++){
-        const code = newCode();
-        const r = await env.TABLES.get(env.TABLES.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST' }));
-        if (r.status === 201) return r;
-      }
-      return new Response('nessun codice libero', { status: 503 });
-    }
-    // il tavolo c'è ancora? (apps/hub/src/net.js, dopo un collegamento non riuscito): 200 { code } oppure
-    // 404 { error: 'non-trovato' }; con ?role=tv|p (e &schermo= della TV) anche { pieno: 'troppe-tv'|'troppi' } se un
-    // collegamento nuovo resterebbe fuori. Dice solo questo, come già il WebSocket: niente nomi né carte.
-    const tg = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})$/);
-    if (tg && request.method === 'GET'){
-      if (!isCode(tg[1])) return new Response(JSON.stringify({ error: 'non-trovato' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-      return env.TABLES.get(env.TABLES.idFromName(tg[1])).fetch(new Request(new URL(`/esiste${url.search}`, url)));
-    }
-    const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
-    if (tm){
-      if (!isCode(tm[1])) return new Response('codice non valido', { status: 400 });
-      if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
-      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
-      return env.TABLES.get(env.TABLES.idFromName(tm[1])).fetch(request);
-    }
-    // Leghe tra amici (una per Durable Object «Lega»): da fuori solo crea e azione; info e risultato li chiede il tavolo
-    if (url.pathname === '/api/leghe' || /^\/api\/leghe\/[A-Z0-9]{6}$/.test(url.pathname)){
-      if (request.method !== 'POST') return new Response('serve POST', { status: 405 });
-      if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
-      if (!env.LEGHE) return new Response('leghe non attive', { status: 503 });
-      const body = await request.text();
-      if (body.length > CORPO_MAX) return new Response('richiesta troppo grande', { status: 413 });
-      const stub = (code) => env.LEGHE.get(env.LEGHE.idFromName(code));
-      if (url.pathname === '/api/leghe'){
-        for (let i = 0; i < 6; i++){
-          const code = nuovoCodiceLega();
-          const r = await stub(code).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST', body }));
-          if (r.status !== 409) return r;
-        }
-        return new Response('nessun codice libero', { status: 503 });
-      }
-      const code = url.pathname.slice(-6);
-      if (!isCodiceLega(code)) return new Response('codice non valido', { status: 400 });
-      return stub(code).fetch(new Request(new URL('/azione', url), { method: 'POST', body }));
-    }
-    if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     // la pagina dello schermo è anche la pagina principale del sito
     if (url.pathname === '/' || url.pathname === '/index.html') return env.ASSETS.fetch(new Request(new URL('/hub/', url), request));
     return env.ASSETS.fetch(request);
   },
 };
+
+/** Le risposte scritte dal Worker (errori, /health, tavolo creato) ricevono le intestazioni di sicurezza dell'API;
+ * l'API le mette da sé, i WebSocket (101) non ne hanno bisogno. */
+function protetta(r, request){
+  if (!(r instanceof Response) || r.status === 101 || r.webSocket || r.headers.has('x-content-type-options')) return r;
+  return conIntestazioni(r, { https: request.url.startsWith('https:') });
+}
+
+/** Le richieste che il Worker serve da sé; null per le pagine (static assets). */
+
+async function instrada(request, env, ctx){
+  const url = new URL(request.url);
+  const m = url.pathname.match(WS_PATH);
+  if (m){
+    if (!isRoomId(m[1])) return new Response('stanza non valida', { status: 400 });
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
+    if (!ROLES.includes(url.searchParams.get('role'))) return new Response('ruolo non valido', { status: 400 });
+    // solo le pagine di questo sito possono aprire stanze (i browser mandano sempre Origin con i WebSocket)
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(request);
+  }
+  // Gaming Hub: tavoli di gioco (uno per Durable Object «Table»)
+  if (url.pathname === '/api/tavoli' && request.method === 'POST'){
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const ns = tavoli(env);
+    for (let i = 0; i < 6; i++){
+      const code = newCode();
+      const r = await ns.get(ns.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST' }));
+      if (r.status === 201) return r;
+    }
+    return new Response('nessun codice libero', { status: 503 });
+  }
+  // il tavolo c'è ancora? (apps/hub/src/net.js, dopo un collegamento non riuscito): 200 { code } oppure
+  // 404 { error: 'non-trovato' }; con ?role=tv|p (e &schermo= della TV) anche { pieno: 'troppe-tv'|'troppi' } se un
+  // collegamento nuovo resterebbe fuori. Dice solo questo, come già il WebSocket: niente nomi né carte.
+  const tg = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})$/);
+  if (tg && request.method === 'GET'){
+    if (!isCode(tg[1])) return new Response(JSON.stringify({ error: 'non-trovato' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+    const ns = tavoli(env);                        // dove è nato il tavolo (in UE con TAVOLI_GIURISDIZIONE)
+    return ns.get(ns.idFromName(tg[1])).fetch(new Request(new URL(`/esiste${url.search}`, url)));
+  }
+  const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
+  if (tm){
+    if (!isCode(tm[1])) return new Response('codice non valido', { status: 400 });
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    // chi è il giocatore (account facoltativi): lo dice la sessione letta qui, mai un'intestazione del client
+    const ns = tavoli(env);
+    return ns.get(ns.idFromName(tm[1])).fetch(await perIlTavolo(request, env));
+  }
+  // Leghe tra amici (una per Durable Object «Lega»): da fuori solo crea e azione; info e risultato li chiede il tavolo
+  if (url.pathname === '/api/leghe' || /^\/api\/leghe\/[A-Z0-9]{6}$/.test(url.pathname)){
+    if (request.method !== 'POST') return new Response('serve POST', { status: 405 });
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    if (!env.LEGHE) return new Response('leghe non attive', { status: 503 });
+    const body = await request.text();
+    if (body.length > CORPO_MAX) return new Response('richiesta troppo grande', { status: 413 });
+    const stub = (code) => env.LEGHE.get(env.LEGHE.idFromName(code));
+    if (url.pathname === '/api/leghe'){
+      for (let i = 0; i < 6; i++){
+        const code = nuovoCodiceLega();
+        const r = await stub(code).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST', body }));
+        if (r.status !== 409) return r;
+      }
+      return new Response('nessun codice libero', { status: 503 });
+    }
+    const code = url.pathname.slice(-6);
+    if (!isCodiceLega(code)) return new Response('codice non valido', { status: 400 });
+    return stub(code).fetch(new Request(new URL('/azione', url), { method: 'POST', body }));
+  }
+  // API della piattaforma (stato, account, profilo): services/api, caricata alla prima richiesta che la usa
+  if (url.pathname.startsWith('/api/')) return (await import('../../api/src/index.js')).apiPer('worker').fetch(request, env, ctx);
+  if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+  return null;
+}
+
+/**
+ * I Durable Object dei tavoli. Con TAVOLI_GIURISDIZIONE («eu») gli oggetti nascono e restano in quella giurisdizione:
+ * lo stato del tavolo (con l'id dell'utente e l'impronta della sessione per posto) solo in UE. Lo stesso codice dà un
+ * id diverso con e senza giurisdizione: al cambio i tavoli aperti finiscono («tavolo non trovato») e le partite in coda
+ * le scrive l'allarme dell'oggetto di prima (07-dati-personali.md §6). Vuota in sviluppo: workerd in locale non ha le
+ * giurisdizioni. Le stanze del vecchio progetto (ROOMS) restano globali: archivio, nessun dato personale.
+ */
+export const tavoli = (env) => (env.TAVOLI_GIURISDIZIONE ? env.TABLES.jurisdiction(env.TAVOLI_GIURISDIZIONE) : env.TABLES);
+
+/** La richiesta per il Durable Object del tavolo: le intestazioni dell'utente e della sessione le mette solo il
+ * server. Senza cookie di sessione non si carica nemmeno l'API (gli ospiti non pagano niente). */
+async function perIlTavolo(request, env){
+  const cookie = /tavolata\.session_token=/.test(request.headers.get('cookie') || '');
+  if (cookie) return (await import('../../api/src/sessione-tavolo.js')).richiestaPerIlTavolo(request, env);
+  if (!INTESTAZIONI_DEL_SERVER.some((h) => request.headers.has(h))) return request;
+  const pulita = new Headers(request.headers);
+  for (const h of INTESTAZIONI_DEL_SERVER) pulita.delete(h);
+  return new Request(request, { headers: pulita });
+}
 
 /** Origine ammessa: la stessa del sito, più quelle elencate in ALLOWED_ORIGINS (separate da virgole), se c'è. */
 export function originAllowed(origin, url, env = {}){

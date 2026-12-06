@@ -1,6 +1,10 @@
 // Segnalazione · server di sviluppo e di prova (Node). Stesso protocollo del Durable Object online (rooms.js):
 // serve le pagine costruite in dist/ e le stanze su /ws/<stanza>?role=screen|ctl.
 // Uso: `npm run serve` (dopo `npm run build`), oppure startDevServer() dalle prove nel browser.
+// Le pagine e i file ricevono le intestazioni di dist/_headers (da apps/public/_headers) come dagli «static assets» di
+// Cloudflare: le prove nel browser girano con la stessa Content-Security-Policy della produzione. Chromium scrive le
+// violazioni della sola segnalazione come «info»: con TAVOLATA_CSP=applica la CSP si applica davvero, una violazione
+// diventa un errore nella console e le prove in tools/e2e la vedono (prova per il giorno in cui la si applica).
 // Solo HTTP: in locale (localhost) il browser considera la pagina sicura; il telefono vero usa il sito online (HTTPS).
 
 import http from 'node:http';
@@ -16,10 +20,37 @@ import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/priva
 import { GAMES } from '../../../games/index.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
+
+/** Le regole di un file _headers di Cloudflare: una riga senza rientro è un percorso (* = qualunque seguito, :nome = un
+ *  pezzo), le righe rientrate «Nome: valore» sono le sue intestazioni, # commento. → [{ re, intestazioni: [[n, v]] }] */
+export function leggiIntestazioni(testo){
+  const regole = [];
+  for (const riga of String(testo).split(/\r?\n/)){
+    if (!riga.trim() || riga.trim().startsWith('#')) continue;
+    if (!/^\s/.test(riga)){
+      const re = new RegExp(`^${riga.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/:\w+/g, '[^/]+')}$`);
+      regole.push({ re, intestazioni: [] });
+    } else if (regole.length){
+      const i = riga.indexOf(':');
+      if (i > 0) regole.at(-1).intestazioni.push([riga.slice(0, i).trim(), riga.slice(i + 1).trim()]);
+    }
+  }
+  return regole;
+}
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
-export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {} } = {}){
+export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {}, apiEnv = process.env, csp = process.env.TAVOLATA_CSP } = {}){
+  // API della piattaforma (services/api) sotto /api/, tranne i tavoli qui sotto. Configurazione controllata all'avvio:
+  // se non è valida l'API risponde 503 (fallisce chiusa) e il resto del server funziona come prima.
+  const api = import('../../api/src/index.js').then((m) => m.apiPer('node'));
+  import('../../api/src/config.js').then(({ statoConfig }) => {
+    const s = statoConfig(apiEnv, { runtime: 'node' });
+    if (!s.ok) log('API: configurazione non valida, risponde 503:', s.problemi.join(' · '));
+  }).catch((e) => log('errore', e));
+  // intestazioni delle pagine (dist/_headers); senza il file, nessuna (le prove con una cartella finta)
+  const applica = (r) => ({ ...r, intestazioni: r.intestazioni.map(([n, v]) => [/^content-security-policy-report-only$/i.test(n) ? 'Content-Security-Policy' : n, v]) });
+  const intestazioni = readFile(join(dist, '_headers'), 'utf8').then(leggiIntestazioni, () => []).then((rr) => (csp === 'applica' ? rr.map(applica) : rr));
   const rooms = new Map();          // id → { room, conns: Set, serial }
   const roomOf = id => {
     let r = rooms.get(id);
@@ -52,6 +83,18 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     async registra(code, rapporto){ const l = leghe.get(code); if (!l) throw new Error('lega non trovata'); const r = legaRisultato(l, rapporto); if (r.status !== 200) throw new Error(r.data.msg); return r.data; },
   };
   const leghePoi = async (t) => { if (t.table.uscita?.length && await consegnaLeghe(t.table, legheTavolo)) tableSend(t); };
+  // partite finite con almeno un utente: le scrive il tavolo (services/api/src/partite-tavolo.js), mai il client
+  const tableWrite = (t) => {
+    if (t.writing || !t.table.daScrivere?.length) return;
+    const coda = t.table.daScrivere.slice();
+    t.writing = import('../../api/src/partite-tavolo.js').then((m) => m.scriviCoda(coda, apiEnv, { runtime: 'node' }))
+      .catch((e) => { log('errore', e); return coda.map(() => 'riprova'); })
+      .then((esiti) => {
+        const fatte = new Set(coda.filter((_, i) => esiti[i] === 'fatto').map((p) => p.id));
+        t.table.daScrivere = t.table.daScrivere.filter((p) => !fatte.has(p.id));
+      })
+      .finally(() => { t.writing = null; });
+  };
   const tableWake = (t) => {
     clearTimeout(t.timer);
     const at = wakeAt(t.table, Date.now());
@@ -60,6 +103,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       const now = Date.now();
       const moved = tick(t.table, { games: GAMES, now });
       if (moved || presence(t.table, onlineOf(t), now)) tableSend(t);
+      tableWrite(t);
       tableWake(t);
       return leghePoi(t);
     }).catch((e) => log('errore', e)); }, Math.max(0, at - Date.now()));
@@ -104,6 +148,10 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         if (r.cancella) leghe.delete(code);
         return send(r.status, r.data);
       }
+      if (url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/tavoli/')){
+        const { serviConApi } = await import('../../api/src/node.js');
+        return await serviConApi(await api, req, res, apiEnv);
+      }
       if (url.pathname === '/health'){ res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
       let path = url.pathname === '/' ? '/hub/' : decodeURIComponent(url.pathname);
       if (path.endsWith('/')) path += 'index.html';
@@ -113,7 +161,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       let target = file;
       if (s?.isDirectory()){ target = join(file, 'index.html'); s = await stat(target).catch(() => null); }
       if (!s){ res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('non trovato'); }
-      res.writeHead(200, { 'content-type': TYPES[extname(target)] || 'application/octet-stream', 'cache-control': 'no-store' });
+      const extra = Object.fromEntries((await intestazioni).filter((r) => r.re.test(url.pathname)).flatMap((r) => r.intestazioni));
+      res.writeHead(200, { ...extra, 'content-type': TYPES[extname(target)] || 'application/octet-stream', 'cache-control': 'no-store' });
       res.end(await readFile(target));
     } catch (e){ res.writeHead(500); res.end(String(e)); }
   });
@@ -130,8 +179,13 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       const { role, schermo, vecchi, pieno } = ingresso(t, url);   // come il Durable Object: al più 4 TV
       if (pieno){ socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n'); socket.destroy(); return; }
       for (const c of vecchi){ t.conns.delete(c); c.ws.terminate(); }
-      wss.handleUpgrade(req, socket, head, (ws) => {
-        const conn = { ws, att: schermo ? { role, schermo } : { role } };
+      // l'account di chi apre (come online: dalla sessione, mai da un'intestazione del client)
+      const headers = new Headers(Object.entries(req.headers).filter(([, v]) => typeof v === 'string'));
+      const utente = role === 'p' && /tavolata\.session_token=/.test(headers.get('cookie') || '')
+        ? import('../../api/src/sessione-tavolo.js').then((m) => m.utenteDelTavolo(new Request(`http://${req.headers.host}${req.url}`, { headers }), apiEnv, { runtime: 'node' })).catch(() => null)
+        : Promise.resolve(null);
+      utente.then((chi) => wss.handleUpgrade(req, socket, head, (ws) => {
+        const conn = { ws, att: { role, ...(schermo ? { schermo } : {}), ...(chi ? { utente: chi.id, sessione: chi.sessione } : {}) } };
         t.conns.add(conn);
         ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
         tableSend(t);   // i telefoni sanno subito che la TV c'è (table.tv) e chi sta entrando (table.entrando)
@@ -143,12 +197,12 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
             let msg; try { msg = JSON.parse(text); } catch { return; }
             const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t), leghe: legheTavolo });
             if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
-            if (r.changed){ tableSend(t); tableWake(t); }
+            if (r.changed){ tableSend(t); tableWake(t); tableWrite(t); }
             await leghePoi(t);
           }).catch((e) => log('errore', e));
         });
         ws.on('close', () => { t.conns.delete(conn); t.queue = t.queue.then(() => { tableSend(t); tableWake(t); }).catch((e) => log('errore', e)); });
-      });
+      }));
       return;
     }
     const m = url.pathname.match(/^\/ws\/([A-Za-z0-9_-]{22})$/);

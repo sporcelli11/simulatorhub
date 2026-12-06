@@ -326,3 +326,101 @@ test('rubamazzo: interfaccia — tocchi, gesti (prendi, ruba, lascia: punti d\'a
   assert.ok(end(null).includes(r.draw ? 'Patta tra' : 'Vince'));
   assert.ok(ui.table({ table: { members, phase: 'fine' }, me: null, view: fin.view(null), legal: [], status: fin.status() }).includes('Mazzo finito'));
 });
+
+// ---------- «Si prende per somma?» e «Chi deve prendere?» (decisione G13; varianti-regionali.md §2.5 e §4.1) ----------
+
+test('rubamazzo: «Si prende per somma?», di base no; con «Sì, come a scopa» la carta uguale ha la precedenza e si ruba solo con la carta uguale', () => {
+  const o = rubamazzo.options.somma;
+  assert.equal(o.default, false, 'decisione dell’utente: solo carte uguali');
+  assert.deepEqual(o.names, { false: 'No, solo carte uguali', true: 'Sì, come a scopa' });
+  const mosse = (options, hands, table, piles) => movesFor(state({ options, hands, table, ...(piles ? { piles } : {}) }), 0);
+  // il 5 con 2 e 3 in tavola: senza somma non prende (e si cala), con la somma prende i due
+  assert.deepEqual(mosse({}, [['D5'], ['C1']], ['B2', 'S3']), [lascia('D5')]);
+  assert.deepEqual(mosse({ somma: true }, [['D5'], ['C1']], ['B2', 'S3']), [take('D5', 'B2', 'S3')]);
+  // con la somma più gruppi: si sceglie; la carta uguale ha la precedenza sulla somma
+  assert.deepEqual(mosse({ somma: true }, [['D6'], ['C1']], ['B2', 'S4', 'C1', 'S5']), [take('D6', 'B2', 'S4'), take('D6', 'C1', 'S5')]);
+  assert.deepEqual(mosse({ somma: true }, [['D5'], ['C1']], ['B2', 'S3', 'C5']), [take('D5', 'C5')], 'c’è il 5: si prende quello');
+  // rubare: solo con la carta uguale alla cima, mai per somma
+  assert.deepEqual(mosse({ somma: true }, [['D5'], ['C1']], ['B2'], [[], ['S2', 'C3']]), [lascia('D5')], 'il 5 non ruba la cima 3 più il 2');
+  assert.deepEqual(mosse({ somma: true }, [['D3'], ['C1']], ['B1', 'S2'], [[], ['S9', 'C3']]), [take('D3', 'B1', 'S2'), ruba('D3', 1)]);
+  // l'obbligo vale anche per la presa per somma: il 4 resta in mano
+  assert.deepEqual(mosse({ somma: true }, [['D5', 'C4'], ['C1']], ['B2', 'S3']), [take('D5', 'B2', 'S3')]);
+  // con prendeTutte e più carte uguali si prendono tutte, come senza somma
+  assert.deepEqual(mosse({ somma: true, prendeTutte: true }, [['D5'], ['C1']], ['B5', 'S5', 'B2', 'S3']), [take('D5', 'B5', 'S5')]);
+  // la mossa vera: le carte prese vanno nel mazzetto, la carta giocata in cima
+  const s = rubamazzo.apply(state({ options: { somma: true }, hands: [['D5'], ['C1']], table: ['B2', 'S3', 'C9'], stock: ['C2'] }), 0, take('D5', 'B2', 'S3'));
+  assert.deepEqual(s.piles[0], ['B2', 'S3', 'D5']);
+  assert.deepEqual(s.table, ['C9']);
+  assert.throws(() => rubamazzo.apply(state({ hands: [['D5'], ['C1']], table: ['B2', 'S3'] }), 0, take('D5', 'B2', 'S3')), RuleError, 'senza somma no');
+});
+
+test('rubamazzo: «Chi deve prendere?», di base chi può prendere; con «Solo la carta giocata» si sceglie la carta, ma quella che prende deve prendere', () => {
+  const o = rubamazzo.options.obbligo;
+  assert.equal(o.default, 'chi');
+  assert.deepEqual(o.names, { chi: 'Chi può prendere', carta: 'Solo la carta giocata' });
+  const mosse = (options, hands, table, piles) => movesFor(state({ options, hands, table, ...(piles ? { piles } : {}) }), 0).map((m) => `${m.card}:${m.take.join('+') || '-'}:${m.ruba ?? '-'}`).sort();
+  const hands = [['D5', 'B10', 'S7'], ['C1']], table = ['C5', 'B2'], piles = [[], ['S1', 'C10']];
+  // chi può prendere (motore di prima): il 5 prende o il re ruba; il 7 non si cala
+  assert.deepEqual(mosse({}, hands, table, piles), ['B10:-:1', 'D5:C5:-']);
+  assert.deepEqual(mosse({ obbligo: 'chi' }, hands, table, piles), ['B10:-:1', 'D5:C5:-']);
+  // solo la carta giocata: il 5 deve prendere; il re ruba o si cala; il 7 si cala
+  assert.deepEqual(mosse({ obbligo: 'carta' }, hands, table, piles), ['B10:-:-', 'B10:-:1', 'D5:C5:-', 'S7:-:-']);
+  // la carta che prende dalla tavola può anche rubare (agimeg), ma non si cala
+  assert.deepEqual(mosse({ obbligo: 'carta' }, [['D5', 'S7'], ['C1']], ['C5'], [[], ['S1', 'B5']]), ['D5:-:1', 'D5:C5:-', 'S7:-:-']);
+  // con la somma: la carta che prende per somma deve prendere
+  assert.deepEqual(mosse({ obbligo: 'carta', somma: true }, [['D5', 'S7'], ['C1']], ['B2', 'S3']), ['D5:B2+S3:-', 'S7:-:-']);
+  assert.throws(() => rubamazzo.apply(state({ options: { obbligo: 'carta' }, hands, table, piles }), 0, lascia('D5')), RuleError);
+  assert.equal(rubamazzo.apply(state({ options: { obbligo: 'carta' }, hands, table, piles, stock: ['C2', 'C3'] }), 0, lascia('S7')).table.includes('S7'), true);
+});
+
+test('rubamazzo con somma e «Solo la carta giocata»: partite complete, 40 carte, viste senza carte nascoste, computer con sole mosse valide', () => {
+  for (const options of [{ somma: true }, { obbligo: 'carta' }, { somma: true, obbligo: 'carta', prendeTutte: true }]) for (const n of [2, 3, 4]){
+    const seed = seedOf(n * 131 + Object.keys(options).length);
+    const rng = createRng(seed);
+    const m = createMatch(rubamazzo, { seats: n, seed, options });
+    while (!m.status().over){
+      const s = m.state();
+      checkCards(s);
+      for (let seat = 0; seat < n; seat++){
+        const json = JSON.stringify(m.view(seat));
+        const visible = new Set([...s.table, ...s.hands[seat], ...s.piles.map((p) => p.at(-1)).filter(Boolean), ...(s.last ? [s.last.card, ...s.last.take, s.last.stolenTop].filter(Boolean) : [])]);
+        for (const c of [...s.hands.flatMap((h, i) => (i === seat ? [] : h)), ...s.stock, ...s.piles.flatMap((p) => p.slice(0, -1))]) if (!visible.has(c)) assert.ok(!json.includes(`"${c}"`), `${c} nella vista del posto ${seat}`);
+      }
+      const t = m.status().turn, l = m.legal(t);
+      m.act(t, t === 0 ? chooseMove(m.view(t), l, { level: 'bravo' }) : l[rng.int(l.length)]);
+    }
+    assert.equal(m.status().result.points.reduce((a, b) => a + b, 0), 40);
+  }
+  // con la somma, fra due prese per somma il computer sceglie una delle due
+  const view = { seat: 0, seats: 2, hand: ['D6'], table: ['B2', 'S4', 'C1', 'S5'], piles: [{ count: 0, top: null }, { count: 0, top: null }], handCounts: [1, 3], stockCount: 10, rules: { somma: true } };
+  const legal = [take('D6', 'B2', 'S4'), take('D6', 'C1', 'S5')];
+  assert.ok(legal.some((a) => JSON.stringify(a) === JSON.stringify(chooseMove(view, legal))));
+});
+
+test('rubamazzo, interfaccia con la somma: la carta in tavola in più prese fa scegliere il gruppo', () => {
+  const members = [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Pino' }];
+  const s = state({ options: { somma: true }, hands: [['D6', 'C9'], ['B1']], table: ['B2', 'S4', 'C1', 'S5', 'D3', 'C3'], stock: ['C5', 'C6'] });
+  const st = { table: { members, phase: 'partita' }, me: { seat: 0 }, view: rubamazzo.view(s, 0), legal: rubamazzo.legal(s, 0), status: rubamazzo.status(s) };
+  const sei = movesOf6(st);
+  assert.ok(sei.length >= 3);
+  // il due sta in più prese (2+4, 2+1+3 con il tre di denari, 2+1+3 con quello di coppe): si sceglie il gruppo
+  const r = ui.lascia(st, ['D6'], 't:B2');
+  assert.deepEqual(r, { sel: { carta: 'D6', su: 'B2' } });
+  const hand = ui.hand(st, r.sel);
+  assert.match(hand, /Scegli la presa/);
+  assert.match(hand, /class="rm-gruppo"[^>]*data-drop="g:\d+"/);
+  assert.ok(ui.bersagli(st, ['D6']).some((k) => /^g:/.test(k)), 'i gruppi sono punti d’arrivo');
+  const i = sei.findIndex((m) => m.take.join() === 'B2,S4');
+  assert.deepEqual(ui.lascia(st, ['D6'], `g:${i}`), { action: sei[i], sel: null });
+  assert.deepEqual(ui.keep(st, r.sel), r.sel, 'la scelta del gruppo resta aperta');
+  assert.deepEqual(ui.alzate(r.sel), ['D6']);
+  // il cinque sta in una presa sola (1 + 5): prende subito
+  const cinque = sei.filter((m) => m.take.includes('S5'));
+  assert.equal(cinque.length, 1);
+  assert.deepEqual(ui.lascia(st, ['D6'], 't:S5'), { action: cinque[0], sel: null });
+  // senza somma niente gruppi
+  const plain = state({ hands: [['D9'], ['B1']], table: ['S9'], stock: ['C5', 'C6'] });
+  const sp = { ...st, view: rubamazzo.view(plain, 0), legal: rubamazzo.legal(plain, 0) };
+  assert.ok(!ui.bersagli(sp, ['D9']).some((k) => /^g:/.test(k)));
+});
+function movesOf6(st){ return st.legal.filter((a) => a.card === 'D6'); }
