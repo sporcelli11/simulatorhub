@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import game, { deck108, meldsFrom, meldPoints, attachOptions, findOpening, handPoints, cardPoints, face, sortHand, UNA_MANO } from '../../games/scala-40/rules.js';
+import game, { deck108, meldsFrom, meldPoints, attachOptions, findOpening, closeInHandPlan, handPoints, cardPoints, face, sortHand, UNA_MANO } from '../../games/scala-40/rules.js';
 import { chooseMove } from '../../games/scala-40/bot.js';
 import ui, { parseSel, shortName } from '../../games/scala-40/ui.js';
 import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
@@ -682,4 +682,127 @@ test('scala 40: interfaccia — il jolly: prenderlo con la carta vera, attaccarl
     assert.deepEqual(ui.lascia(st, ['Q5#1', 'Q6#1', 'J1'], `nuovo:${i}`, g.sel).action, a);
   });
   assert.equal(ui.lascia(st, ['Q5#1', 'Q6#1', 'J1'], 'nuovo:7', g.sel), null);
+});
+
+// Variante `inManoSotto40` (varianti-regionali.md §2.6 e §4.1 n. 6; Wikipedia, Scala 40 Più; contro FISCA art. 4.1):
+// chi non ha aperto può chiudere in mano anche con meno di 40 punti, solo calando tutto tranne lo scarto.
+test('scala 40: chiusura in mano sotto i 40 — di base no (FISCA); con «Sì» solo calando tutto tranne lo scarto', () => {
+  const low = ['H3#1', 'H4#1', 'H5#1', 'Q2#1', 'F2#1', 'P2#1', 'Q9#1'];       // scala 3-4-5 (12) e tris di 2 (6): 18 punti
+  const others = [['F7#1', 'F8#1'], ['Q10#1', 'Q11#1']];
+  const prep = (s) => {
+    s = act(s, 0, find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H3#1,H4#1,H5#1'));
+    return act(s, 0, find(s, 0, (a) => a.type === 'prepara' && a.cards.join() === 'Q2#1,F2#1,P2#1'));
+  };
+  assert.equal(game.options.inManoSotto40.default, false);
+  let base = prep(rigged({ hands: [low, ...others] }));
+  assert.equal(game.view(base, 0).stagePoints, 18);
+  assert.ok(!types(base, 0).includes('apri'), 'FISCA: servono 40 punti');
+  assert.throws(() => game.apply(base, 0, { type: 'apri' }), RuleError);
+
+  let s = prep(rigged({ hands: [low, ...others], options: { inManoSotto40: true } }));
+  assert.ok(types(s, 0).includes('apri'), 'resta solo lo scarto: si apre sotto i 40');
+  s = act(s, 0, { type: 'apri' });
+  assert.deepEqual(game.legal(s, 0), [{ type: 'scarta', card: 'Q9#1' }], 'poi si chiude scartando');
+  s = act(s, 0, { type: 'scarta', card: 'Q9#1' });
+  assert.equal(s.summary.closer, 0);
+  assert.deepEqual(s.summary.points, [0, 15, 20]);
+
+  // con una carta in più in mano non basta: la regola vale solo calando tutto
+  let more = rigged({ hands: [[...low, 'F13#1'], ...others], options: { inManoSotto40: true } });
+  more = prep(more);
+  assert.ok(!types(more, 0).includes('apri'), 'restano due carte: servono 40 punti');
+  // al primo giro non si chiude: neanche in mano
+  let first = rigged({ hands: [low, ...others], options: { inManoSotto40: true }, turns: [0, 0, 0] });
+  first = act(first, 0, find(first, 0, (a) => a.type === 'prepara' && a.cards.join() === 'H3#1,H4#1,H5#1'));
+  assert.ok(!find(first, 0, (a) => a.type === 'prepara' && a.cards.join() === 'Q2#1,F2#1,P2#1'), 'al primo giro si tengono due carte');
+  assert.ok(!types(first, 0).includes('apri'));
+  // con la variante dei punti doppi: chiusura in mano anche sotto i 40, e gli altri contano doppio
+  let dbl = prep(rigged({ hands: [low, ...others], options: { inManoSotto40: true, chiusuraInMano: true }, opened: [false, true, true] }));
+  dbl = act(act(dbl, 0, { type: 'apri' }), 0, { type: 'scarta', card: 'Q9#1' });
+  assert.ok(dbl.summary.inMano);
+  assert.deepEqual(dbl.summary.points, [0, 30, 40]);
+  // i giochi preparati restano privati anche qui
+  const staged = prep(rigged({ hands: [low, ...others], options: { inManoSotto40: true } }));
+  for (const seat of [null, 1, 2]) assert.ok(!JSON.stringify(game.view(staged, seat)).includes('H2#1'), 'i giochi preparati restano privati');
+  // l’etichetta del telefono dice che si chiude in mano
+  const st = { table: { phase: 'partita', members: [0, 1, 2].map((i) => ({ id: `g${i}`, name: ['Anna', 'Bruno', 'Carla'][i], seat: i })) }, me: { seat: 0 } };
+  const ready = prep(rigged({ hands: [low, ...others], options: { inManoSotto40: true } }));
+  const h = ui.hand({ ...st, view: game.view(ready, 0), legal: game.legal(ready, 0), status: game.status(ready) }, null);
+  assert.ok(h.includes('aria-label="Apri e chiudi in mano'), 'l’apertura sotto i 40 si chiama per nome');
+});
+
+test('scala 40: chiusura in mano sotto i 40 — il computer la trova (closeInHandPlan) e gioca solo mosse valide', () => {
+  assert.deepEqual(closeInHandPlan(['H3#1', 'H4#1', 'H5#1', 'Q2#1', 'F2#1', 'P2#1', 'Q9#1']).map((m) => m.cards.length), [3, 3]);
+  assert.equal(closeInHandPlan(['H2#1', 'H3#1', 'H4#1', 'Q9#1', 'Q5#1']), null, 'due carte sciolte: no');
+  let s = rigged({ hands: [['H3#1', 'H4#1', 'H5#1', 'Q2#1', 'F2#1', 'P2#1', 'Q9#1'], ['F7#1', 'F8#1'], ['Q10#1', 'Q11#1']], options: { inManoSotto40: true } });
+  for (let i = 0; i < 6 && s.phase === 'gioca'; i++){
+    const legal = game.legal(s, 0);
+    const mv = chooseMove(game.view(s, 0), legal, { level: 'normale', rnd: () => 0.5 });
+    assert.ok(legal.some((a) => same(a, mv)));
+    s = game.apply(s, 0, mv);
+  }
+  assert.equal(s.summary?.closer, 0, 'il computer ha chiuso in mano');
+});
+
+// Variante `rientro` (varianti-regionali.md §2.6 e §4.1 n. 7; pagat «Many people play»; FISCA art. 8 per «Esce»).
+test('scala 40: rientro — chi arriva al limite riprende i punti del più alto tra chi è sotto, finché sotto ne restano 2', () => {
+  assert.equal(game.options.rientro.default, false);
+  const hands = [['H5#1'], ['J1', 'H1#2', 'Q13#1', 'F7#1'], ['F2#1', 'F3#1'], ['Q4#1']];
+  const opened = [true, true, true, true];
+  // senza rientro: il posto 1 (60 + 53) esce
+  let a = rigged({ seats: 4, hands, opened, scores: [20, 60, 70, 30] });
+  a = act(a, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(a.summary.out, [1]);
+  // con il rientro: sotto restano 0 (20), 2 (75) e 3 (34): il posto 1 rientra a 75
+  let b = rigged({ seats: 4, hands, opened, scores: [20, 60, 70, 30], options: { rientro: true } });
+  b = act(b, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(b.summary.out, []);
+  assert.deepEqual(b.summary.rientro, [{ seat: 1, from: 113, to: 75 }]);
+  assert.deepEqual(b.scores, [20, 75, 75, 34]);
+  assert.ok(!b.final);
+  assert.ok(!b.out[1]);
+  // sotto ne resta uno solo: si esce come sempre e vince lui
+  let c = rigged({ seats: 3, hands: [['H5#1'], ['J1', 'H1#2'], ['F2#1', 'F3#1']], opened: [true, true, true], scores: [20, 80, 99], options: { rientro: true } });
+  c = act(c, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(c.summary.out, [1, 2]);
+  assert.deepEqual(c.summary.rientro, []);
+  assert.ok(c.final);
+  assert.deepEqual(c.summary.winners, [0]);
+  // con 201 vale lo stesso; con una mano sola non cambia niente
+  let d = rigged({ seats: 3, hands: [['H5#1'], ['J1', 'H1#2'], ['F2#1', 'F3#1']], opened: [true, true, true], scores: [20, 180, 10], options: { rientro: true, uscita: 201 } });
+  d = act(d, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(d.summary.rientro, [{ seat: 1, from: 216, to: 20 }]);
+  // la TV lo scrive
+  const st = { table: { phase: 'partita', members: ['Anna', 'Bruno', 'Carla', 'Dario'].map((name, i) => ({ id: `g${i}`, name, seat: i })) }, me: null };
+  const tv = ui.table({ ...st, view: game.view(b, null), legal: [], status: game.status(b) });
+  assert.ok(tv.includes('Bruno rientra a 75.'), 'il riepilogo dice chi rientra');
+  assert.ok(tv.includes('<small>rientra</small>'));
+});
+
+test('scala 40: rientro — la partita finisce sempre (a caso e con il computer, da 3 a 6 giocatori)', () => {
+  let rientri = 0;
+  for (let n = 3; n <= 6; n++) for (let k = 0; k < 6; k++){
+    const seed = seedOf(n * 97 + k);
+    const m = createMatch(game, { seats: n, seed, options: { rientro: true, ...(k % 3 === 2 ? { inManoSotto40: true } : {}) } });
+    const rng = createRng(seedOf(n * 97 + k + 3));
+    const mode = k % 2 ? 'caso' : 'normale';
+    let hands = 0;
+    const { result } = playOut(m, (legal, seat, mm) => {
+      if (mode === 'caso') return randomPick(rng)(legal);
+      const mv = chooseMove(mm.view(seat), legal, { level: 'normale', rnd: rng.next });
+      assert.ok(legal.some((a) => same(a, mv)), 'il computer sceglie una mossa valida');
+      return mv;
+    }, { each: (mm) => {
+      const s = mm.state();
+      if (s.phase === 'riepilogo' && s.summary.hand > hands){
+        hands = s.summary.hand;
+        rientri += s.summary.rientro.length;
+        const low = s.scores.filter((_, p) => !s.out[p]).sort((x, y) => x - y);
+        if (!s.final) assert.ok(low.length >= 2 && low.every((x) => x < 101), 'chi resta è sotto il limite');
+      }
+    } });
+    assert.ok(hands <= 101, `al massimo un limite di mani: ${hands}`);
+    assert.ok(result.winners.length >= 1);
+  }
+  assert.ok(rientri > 0, 'il rientro è successo davvero');
 });

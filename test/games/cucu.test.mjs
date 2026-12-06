@@ -785,3 +785,123 @@ test('cucù: il giro dopo «Ancora» — la mano nuova che si chiude subito most
     }
   } finally { delete globalThis.getComputedStyle; delete globalThis.document; }
 });
+
+// Variante `ponte` (saltacavallo; varianti-regionali.md §2.9 e §4.1 n. 10; Wikipedia, pagat Campli): il cavallo di chi
+// riceve la richiesta si mostra e lo scambio passa al giocatore dopo; il cavallo del mazziere manda al mazzo.
+const PONTE = { ponte: true };
+test('cucù ponte: di base il cavallo si scambia come le altre carte', () => {
+  assert.equal(game.options.ponte.default, false);
+  let s = rigged({ cards: ['C2', 'S9', 'B5', 'D6'] });
+  s = run(s, [[0, 'scambio']]);
+  assert.deepEqual(s.cards, ['S9', 'C2', 'B5', 'D6']);
+  assert.equal(s.last.type, 'scambia');
+});
+
+test('cucù ponte: il cavallo salta lo scambio, due cavalli saltano due volte (Wikipedia), il re dopo il cavallo dice cucù', () => {
+  // 0 chiede a 1, che ha il cavallo: scambia con 2
+  let s = run(rigged({ cards: ['C2', 'S9', 'B5', 'D6'], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(s.cards, ['B5', 'S9', 'C2', 'D6']);
+  assert.deepEqual(s.last, { n: s.last.n, seat: 0, type: 'ponte', to: 2, salti: [1] });
+  assert.equal(s.shown[1], true, 'il cavallo si mostra');
+  assert.equal(s.turn, 1, 'poi tocca a chi ha il cavallo, come sempre');
+  // due cavalli di fila: si scambia con il secondo giocatore dopo il cavallo
+  let t = run(rigged({ seats: 5, cards: ['C2', 'S9', 'B9', 'D5', 'C6'], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(t.cards, ['D5', 'S9', 'B9', 'C2', 'C6']);
+  assert.deepEqual(t.last.salti, [1, 2]);
+  // dopo il cavallo un re: cucù, niente scambio
+  let u = run(rigged({ cards: ['C2', 'S9', 'B10', 'D6'], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(u.cards, ['C2', 'S9', 'B10', 'D6']);
+  assert.equal(u.last.type, 'cucu');
+  assert.deepEqual(u.last.salti, [1]);
+  assert.ok(u.shown[1] && u.shown[2]);
+});
+
+test('cucù ponte: il cavallo del mazziere — chi scambia prende la carta in cima al mazzo, il mazziere tiene il cavallo', () => {
+  // 4 giocatori, mazziere 3 con il cavallo: 2 chiede a 3
+  let s = rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: ['C5', 'S6'], options: PONTE });
+  s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(s.cards, ['C7', 'S8', 'C5', 'D9']);
+  assert.deepEqual(s.stock, ['S6']);
+  assert.equal(s.last.type, 'ponte-mazzo');
+  assert.deepEqual(s.last.salti, [3]);
+  assert.equal(s.turn, 3, 'poi gioca il mazziere');
+  // cavallo dopo cavallo fino al mazziere: lo stesso
+  let w = run(rigged({ cards: ['C2', 'S9', 'B9', 'D9'], stock: ['C5'], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(w.cards, ['C5', 'S9', 'B9', 'D9']);
+  assert.deepEqual(w.last.salti, [1, 2, 3]);
+});
+
+test('cucù ponte: il cavallo del mazziere con il mazzo finito — niente scambio, anche dopo altri cavalli (SCELTA NOSTRA)', () => {
+  let s = rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: [], options: PONTE });
+  s = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(s.cards, ['C7', 'S8', 'B2', 'D9'], 'nessuno scambia');
+  assert.equal(s.last.type, 'ponte-fermo');
+  assert.deepEqual(s.last.salti, [3]);
+  assert.equal(s.shown[3], true, 'il mazziere mostra il cavallo');
+  assert.equal(s.turn, 3, 'poi gioca il mazziere');
+  let w = run(rigged({ cards: ['C2', 'S9', 'B9', 'D9'], stock: [], options: PONTE }), [[0, 'scambio']]);
+  assert.deepEqual(w.cards, ['C2', 'S9', 'B9', 'D9']);
+  assert.equal(w.last.type, 'ponte-fermo');
+  assert.deepEqual(w.last.salti, [1, 2, 3]);
+  // senza il ponte il cavallo del mazziere si scambia come sempre, anche a mazzo finito
+  let x = run(rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: [] }), [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(x.cards, ['C7', 'S8', 'D9', 'B2']);
+});
+
+test('cucù ponte: viste — si vedono solo i cavalli mostrati, mai la carta presa dal mazzo o quelle scambiate', () => {
+  let s = run(rigged({ cards: ['C2', 'S9', 'B5', 'D6'], options: PONTE }), [[0, 'scambio']]);
+  for (const seat of [null, 1, 3]){
+    const json = JSON.stringify(game.view(s, seat));
+    assert.ok(json.includes('"S9"'), `posto ${seat}: il cavallo mostrato`);
+    assert.ok(!json.includes('"B5"') && !json.includes('"C2"'), `posto ${seat}: le carte scambiate restano coperte`);
+  }
+  assert.equal(game.view(s, 0).card, 'B5');
+  assert.equal(game.view(s, 2).card, 'C2');
+  let t = run(rigged({ cards: ['C7', 'S8', 'B2', 'D9'], stock: ['C5', 'S6'], options: PONTE }), [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  for (const seat of [null, 0, 1, 3]){
+    const json = JSON.stringify(game.view(t, seat));
+    assert.ok(!json.includes('"C5"') && !json.includes('"B2"'), `posto ${seat}: né la carta del mazzo né quella data`);
+  }
+  assert.equal(game.view(t, 2).card, 'C5');
+  // la TV: «Cavallo», non «Cucù!»
+  const tv = ui.table(stDi(s));
+  assert.ok(tv.includes('Cavallo') && tv.includes('ha scambiato con'));
+  assert.ok(!tv.includes('Cucù!'));
+  const phone = ui.hand(stDi(s, 1));
+  assert.ok(!/ha il re/.test(phone));
+});
+
+test('cucù ponte: il computer gioca solo mosse valide, scambia oltre un cavallo mostrato; partite intere senza carte altrui nella vista', () => {
+  // posto 2 ha un 3; il vicino 3 ha mostrato il cavallo: con il ponte lo scambio passa, il computer scambia
+  let s = run(rigged({ seats: 5, cards: ['C2', 'S9', 'B3', 'D9', 'C6'], options: PONTE }), [[0, 'scambio']]);
+  s = run(s, [[1, 'tengo']]);
+  assert.equal(s.turn, 2);
+  assert.deepEqual(chooseMove(game.view(s, 2), game.legal(s, 2), { level: 'normale', rnd: () => 0.5 }), { type: 'scambio' });
+  let ponti = 0;
+  for (const n of [3, 5, 8, 13]) for (const options of [PONTE, { ...PONTE, ...OGNUNO }]){
+    const seed = seedOf(n * 17 + (options.girata ? 1 : 0));
+    const m = createMatch(game, { seats: n, seed, options });
+    const rng = createRng(seed);
+    let guard = 0;
+    while (!m.status().over){
+      const st = m.state();
+      if (st.phase === 'giro') for (const viewer of [null, ...seatsOf(n)]){
+        const json = JSON.stringify(m.view(viewer));
+        for (let p = 0; p < n; p++){
+          const c = st.cards[p];
+          if (!c || p === viewer || st.shown[p]) continue;
+          assert.ok(!json.includes(`"${c}"`), `carta di ${p} visibile a ${viewer}`);
+        }
+        for (let p = 0; p < n; p++) if (st.cards[p] && st.shown[p]) assert.ok([9, 10].includes(rankOf(st.cards[p])), 'si mostrano solo re e cavalli');
+      }
+      const seat = m.status().turn ?? seatsOf(n).find((i) => m.legal(i).length);
+      const legal = m.legal(seat);
+      const mv = chooseMove(m.view(seat), legal, { level: ['facile', 'normale', 'bravo'][seat % 3], rnd: rng.next });
+      assert.ok(legal.some((a) => JSON.stringify(a) === JSON.stringify(mv)), 'mossa valida');
+      m.act(seat, mv);
+      if (m.state().last?.salti && m.state().last.seat === seat && mv.type === 'scambio') ponti++;
+      assert.ok(++guard < 20000, 'la partita non finisce');
+    }
+  }
+  assert.ok(ponti > 0, 'il cavallo ha fatto saltare qualche scambio');
+});

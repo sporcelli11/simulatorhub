@@ -34,6 +34,10 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
     return list[Math.min(list.length - 1, Math.floor(q * list.length))];
   }
 
+  // variante `cambio`: un 3 o un 4 coperto è la carta peggiore (promise): si cambia («facile» solo a volte)
+  const cambia = find(legal, 'cambia');
+  if (cambia && (level !== 'facile' || rnd() < 0.5)) return cambia;
+
   const carta = find(legal, 'carta'), sto = find(legal, 'sto');
   if (carta && sto){
     const total = me.total ?? 0;

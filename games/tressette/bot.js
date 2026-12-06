@@ -64,6 +64,25 @@ function signal(view, card, legal){
   return null;
 }
 
+/**
+ * Chiamarsi fuori (variante `fuori`): il computer conta, come a memoria al tavolo, i punti della sua parte con quello
+ * che tutti hanno visto. Le prese chiuse (view.played, in ordine) si rifanno una per una: la prima la apre chi segue
+ * il mazziere, le altre chi ha preso la precedente. Si chiama fuori solo se il conto arriva di sicuro al punteggio.
+ */
+export function puntiFuori(view){
+  const n = view.seats, team = view.teams[view.seat], played = view.played || [];
+  let leader = (view.dealer + 1) % n, thirds = 0;
+  for (let i = 0; i + n <= played.length; i += n){
+    const trick = played.slice(i, i + n).map((card) => ({ card }));
+    const winner = (leader + trickWinner(trick)) % n;
+    if (view.teams[winner] === team) thirds += trick.reduce((t, x) => t + thirdsOf(x.card), 0);
+    leader = winner;
+  }
+  const accuse = (view.accuse || []).filter((a) => a.team === team).reduce((t, a) => t + a.points, 0)
+    + (view.pending || []).reduce((t, a) => t + a.points, 0);
+  return view.scores[team] + Math.floor(thirds / 3) + accuse;
+}
+
 /** Sceglie una mossa. rnd: funzione che dà un numero in [0, 1) (per le prove si passa un generatore fisso). */
 export function chooseMove(view, legal, { level = 'normale', rnd = Math.random } = {}){
   if (!legal.length) return null;
@@ -71,6 +90,8 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
   if (service) return service;
   const accusa = legal.find((a) => a.type === 'accusa');           // accusare porta sempre punti
   if (accusa) return accusa;
+  const fuori = legal.find((a) => a.type === 'fuori');
+  if (fuori && level !== 'facile' && puntiFuori(view) >= view.target) return fuori;
   const plain = legal.filter((a) => a.type === 'gioca' && !a.segnale);
   if (!plain.length) return legal[0];
   if (level === 'facile' && rnd() < 0.45) return plain[Math.floor(rnd() * plain.length)];

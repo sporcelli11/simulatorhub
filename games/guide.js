@@ -203,6 +203,7 @@ export const GUIDE = Object.freeze({
         'La prima volta devi calare giochi che valgono almeno **40 punti**.',
         'Dopo puoi attaccare carte ai giochi di tutti.',
         'Dopo puoi anche prendere un jolly in tavola mettendo al suo posto la carta vera: il jolly va usato subito.',
+        'Di solito servono 40 punti anche se cali tutto in un turno e chiudi senza aver aperto prima (chiusura in mano).',
       ], esempio: {
         testo: 'Tre re (30) e una scala 5, 6, 7 (18) fanno 48: puoi aprire.',
         carte: [{ chi: 'Tris', carte: ['P13', 'H13', 'F13'] }, { chi: 'Scala', carte: ['Q5', 'Q6', 'Q7'] }],
@@ -213,7 +214,7 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Punti e fine', punti: [
         'A fine mano gli altri contano le carte che hanno in mano: jolly 25, asso 11, figure 10, le altre il loro numero.',
-        'Chi arriva a 101 è fuori. Vince l’ultimo rimasto.',
+        'Chi arriva a 101 di solito è fuori. Vince l’ultimo rimasto.',
       ] },
     ],
     carte: 'Valori per aprire: figure 10, asso 1 o 11, le altre il loro numero. Il jolly vale la carta che sostituisce.',
@@ -266,6 +267,7 @@ export const GUIDE = Object.freeze({
         'L’ultima presa vale 1 punto.',
         'In una smazzata ci sono 11 punti: i terzi che avanzano non si contano. Con 5 punti e 2/3, ne conti 5.',
         'Vince chi arriva a 31.',
+        'Di solito si gioca fino in fondo: non ci si chiama fuori prima.',
       ] },
     ],
     carte: 'Dalla più forte: tre, due, asso, re, cavallo, fante, 7, 6, 5, 4.',
@@ -391,6 +393,7 @@ export const GUIDE = Object.freeze({
       ], punti: [
         'Ogni premio va al primo che lo fa.',
         'Se lo fanno in più persone con lo stesso numero, lo dividono.',
+        'Di solito puoi fare più premi sulla stessa riga, uno dopo l’altro.',
         'I premi sono solo onori, senza valore.',
       ], esempio: {
         testo: 'Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.',
@@ -423,6 +426,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Il turno', punti: [
         'Tieni la tua carta, oppure la scambi con quella di chi viene dopo di te.',
         'Se chi viene dopo ha un re, dice «cucù!» e non scambia.',
+        'Di solito il cavallo si scambia come le altre carte.',
         'Il mazziere gioca per ultimo: tiene la sua carta o ne prende una dal mazzo. Se dal mazzo esce un re, tiene la sua.',
       ] },
       { titolo: 'Vite e fine', punti: [
@@ -460,6 +464,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Il turno', punti: [
         'A turno chiedi carta o stai. Le carte che chiedi arrivano scoperte.',
         'Se superi sette e mezzo, **sballi** e perdi il gettone.',
+        'Di solito la prima carta non si cambia, nemmeno se è un 3 o un 4.',
       ], esempio: {
         testo: 'Hai un 6 e chiedi carta: arriva un cavallo, mezzo punto. Ora hai 6 e mezzo. Se chiedi ancora e arriva un 2, hai 8 e mezzo: hai sballato.',
         carte: [{ chi: 'Hai', carte: ['C6', 'S9'] }, { chi: 'Poi', carte: ['B2'] }],

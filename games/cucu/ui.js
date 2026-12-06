@@ -90,6 +90,12 @@ function lastText(st){
   const v = st.view, l = v.last;
   if (!l) return '';
   const who = esc(nameOf(st, l.seat));
+  // variante `ponte`: i cavalli mostrati, poi con chi si è scambiato (o il mazzo)
+  const cavalli = l.salti?.length ? `${names(st, l.salti)} ${l.salti.length === 1 ? 'ha' : 'hanno'} il cavallo` : '';
+  if (l.type === 'ponte') return `${cavalli}: ${who} ha scambiato con ${esc(nameOf(st, l.to))}.`;
+  if (l.type === 'ponte-mazzo') return `${cavalli}: ${who} ha preso una carta dal mazzo.`;
+  if (l.type === 'ponte-fermo') return `${cavalli}: niente scambio.`;
+  if (l.type === 'cucu' && cavalli) return `${cavalli}. Cucù! ${esc(nameOf(st, l.to))} ha il re: niente scambio.`;
   if (l.type === 'tiene') return `${who} tiene la sua carta.`;
   if (l.type === 'scambia') return `${who} ha scambiato con ${esc(nameOf(st, l.to))}.`;
   if (l.type === 'cucu') return `Cucù! ${esc(nameOf(st, l.to))} ha il re: niente scambio.`;
@@ -129,7 +135,10 @@ const viteDelta = (d) => targhetta(VITE[d][0], { ico: 'vita', tono: d > 0 ? 'ok'
 const MOSSA = {
   tiene: ['Tiene'], scambia: ['Scambiato', 'ha scambiato'], bloccato: ['Niente scambio', 'ha chiesto lo scambio: cucù, niente scambio'],
   mazzo: ['Dal mazzo', 'ha cambiato con il mazzo'], 'mazzo-re': ['Tiene', 're nel mazzo: tiene'],
+  'ponte-mazzo': ['Dal mazzo', 'il mazziere ha il cavallo: ha preso una carta dal mazzo'],
 };
+/** Variante `ponte`: la carta mostrata è un cavallo (lo scambio salta), non un re (cucù). */
+const cavallo = (p) => !!p.card && rankOf(p.card) === 9;
 function badge(st, seat){
   const v = st.view, p = v.players[seat], s = v.summary;
   const fuori = (voce) => targhetta('Fuori', { voce });
@@ -143,6 +152,7 @@ function badge(st, seat){
   if (p.out) return fuori();
   if (v.turn === seat) return targhetta('Sceglie', { ico: 'clessidra', tono: 'attenzione' });
   if (daGirare(v).includes(seat)) return targhetta('Da girare', { ico: 'clessidra', tono: 'attenzione', voce: 'deve girare la sua carta' });
+  if (p.shown && cavallo(p)) return targhetta('Cavallo', { tono: 'attenzione', voce: 'ha il cavallo: lo scambio salta' });
   if (p.shown) return targhetta('Cucù!', { tono: 'attenzione', voce: 'ha il re: cucù' });
   const m = MOSSA[p.act];
   return m ? targhetta(m[0], { voce: m[1] || '' }) : '';
@@ -199,7 +209,7 @@ export default {
           ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione' }) : ''}
           ${vite(p.lives, v.maxLives, { piccola: true })}
           <span class="cu-stato">${badge(st, seat)}</span>
-        </div>${p.shown && !s ? evento('Cucù!', `cu-${v.hand}-${seat}`) : ''}
+        </div>${p.shown && !s ? evento(cavallo(p) ? 'Cavallo!' : 'Cucù!', `cu-${v.hand}-${seat}`) : ''}
       </div>`;
     }).join('');
     const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span class="cu-taglio-nome">Dal mazzo</span></div>` : '';
@@ -247,7 +257,7 @@ export default {
         hint = alzata ? 'Tocca ancora per tenerla' : 'Tocca a te';
         const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
-        if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${chiFa(chiDi(st, v.next), { testo: `${nextName} ha il re` })}</p>`;
+        if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${chiFa(chiDi(st, v.next), { testo: `${nextName} ha ${cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'}` })}</p>`;
       } else hint = tocca(st, v.turn);
     } else if (s){
       const d = s.delta[seat];

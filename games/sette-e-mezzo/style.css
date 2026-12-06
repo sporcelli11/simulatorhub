@@ -147,3 +147,6 @@
 .sm-btn-punta { min-width: 72px; min-height: 64px; }
 .sm-btn-chiudi { width: 100%; }
 .sm-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
+/* variante `cambio`: la carta coperta cambiata, piccola accanto alle carte (solo per chi la può vedere) */
+.sm-cambiata { display: inline-flex; align-items: center; gap: .375rem; margin-top: .25rem; }
+.sm-cambiata .carta.mini-faccia { --cw: 2rem; }
