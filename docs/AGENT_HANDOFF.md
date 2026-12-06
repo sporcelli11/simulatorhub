@@ -6,7 +6,10 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 ## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
-Ultimo aggiornamento: **06/12/2026**, **informazioni come entità pubblicate** (diario passo 17): date, numeri e stati
+Ultimo aggiornamento: **06/12/2026 sera**, **seconda ondata dal confronto pubblicata** (diario passo 18): «Usa questo
+schermo come tavolo» dall'Inizio, le righe che dicono ciò che è già vero, chi manca si vede («Scollegato»), il computer
+si riconosce sempre, nomi con un tocco, giochi adatti a chi c'è, avviso quando tocca a te («Silenzioso»), «Interrompi»
+che lascia traccia nella lega. Prima, lo stesso giorno: **informazioni come entità pubblicate** (diario passo 17): date, numeri e stati
 in etichette con icona e parola, testo lungo solo per titoli, descrizioni e regole (regole e correttivi in
 `docs/gaming-hub/redesign/14-informazioni-come-entita.md`; pagina privata «Informazioni come entità: prima e dopo»,
 https://claude.ai/artifact/1CfFoyudd6vurBwhWPBV1X); con loro il **compagno computer della Briscola** che segue le convenzioni (voce 8 del confronto).
@@ -561,7 +564,7 @@ fuori dal repository (il repository è pubblico).
   `hub-trasmissione`, `hub-tocchi`, `hub-gesti`, `hub-giochi`, `hub-partita` (1201 controlli), gesti in tutti i giochi,
   Burraco 412, Scala 40 a 360 e 412, `hub-leghe` a 412 e 360; Burraco a 360 px 8 su 10 (§0.6). Non verificato:
   telefoni e TV veri (L2), DA VERIFICARE SU IPHONE, la prova con 5 persone oltre i 65 anni e 3 bambini (L5).
-- Ramo `ci/inizio` (06/12/2026, da unire; voci 5 e 10 del confronto, note «Fatto» in
+- Passo 18, parte «inizio» (06/12/2026, ramo `ci/inizio`; voci 5 e 10 del confronto, note «Fatto» in
   `docs/gaming-hub/concorrenza/01-voce-degli-utenti.md` §6.1). Voce 5: sull'Inizio degli schermi larghi almeno 600 px
   «Usa come tavolo» apre un tavolo e va dritto alla pagina della TV con codice e QR, senza nome; il primo telefono che
   entra è il capotavola (era già così in `table.js`). Con il telecomando su e giù escono solo dal campo del codice. Voce
@@ -577,3 +580,21 @@ fuori dal repository (il repository è pubblico).
   anche sul telefono porterebbe l'Inizio a 19 parole, oltre il tetto di G9. Non verificato: TV Samsung e LG con il loro
   browser e telecomando, tablet veri, foglio di condivisione dei telefoni veri; DA VERIFICARE SU IPHONE (iPad come
   tavolo, condivisione).
+- Passo 18 (06/12/2026): **seconda ondata dal confronto pubblicata** (unione `unione/ondata2` di tre rami, ciascuno con
+  un verificatore indipendente e una seconda passata; la parte «inizio» è descritta qui sopra). `ci/tavolo` (voci 6
+  passo 1, 13, 14, 15): pedina spenta e «Scollegato» nell'ovale, sulla TV e nei posti in partita, «Tocca a Zia ·
+  Scollegato»; robot e «Computer» accanto al nome nei posti, nelle righe della fine e nell'ovale, «(computer)» per il
+  lettore di schermo; chip dei nomi (Nonna, Nonno, Mamma, Papà, Zia, Zio, Ospite) con il numero aggiunto dal tavolo se
+  il nome c'è già; «Cambia» sulla propria pedina; per il capotavola «Aggiungi il computer» e fino a tre giochi adatti
+  a chi c'è, nel tetto di parole. `ci/avvisi` (voci 25 e 31): vibrazione breve e titolo «Tocca a te · Tavolata» quando
+  diventa il tuo turno, «Silenzioso» nel menu ⋯ (`apps/hub/src/turno.js`); «Interrompi» in una partita di lega scrive
+  nello storico chi l'ha interrotta, e la frase sulla lega pubblica promette solo ciò che il codice garantisce. Una
+  prova resa più solida: in `hub-gesti` «una scena sopra la carta» misura la carta quando la mano ha finito di
+  richiudersi (prima cadeva 2 volte su 12 sul ramo unito, con il codice dei gesti identico; dopo 22 su 22, 12 con
+  quattro prove insieme). Il passo 2 della voce 6 (il computer al posto di chi manca) non è fatto: è una scelta
+  dell'utente. Prove: `npm test` 842 (841 verdi, 1 da fare); dopo `npx vite build` verdi `hub-tavolo`, `hub-rete`,
+  `hub-trasmissione`, `hub-tocchi`, `hub-gesti`, `hub-giochi`, `hub-partita` (1205 controlli), gesti in tutti i giochi,
+  Burraco 412, Scala 40 a 360 e 412, `design-check` di Inizio, Come funziona e Regole (24 pagine), `hub-leghe` a 412 e
+  360; Burraco a 360 px 1 su 2 (§0.6). Non verificato: telefoni e TV veri (quanto tarda «Scollegato» quando un
+  telefono si addormenta; TV Samsung e LG con il loro browser e telecomando), DA VERIFICARE SU IPHONE (niente
+  vibrazione su iPhone; chip dei nomi; iPad come tavolo), persone vere (L5).

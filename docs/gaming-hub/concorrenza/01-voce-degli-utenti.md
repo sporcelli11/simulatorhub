@@ -845,6 +845,9 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    segna il posto sostituito. File: `table.js:109-122, 296-302`, `durable.js`, `frasi.js:68-72, 122-127`,
    `menu-tavolo.js`, `services/lega/src/lega.js`. Perché: 322 menzioni; gli utenti chiedono proprio un computer che
    entra con un'etichetta.
+   **Fatto il passo 1** (ramo `ci/tavolo`, 06/12): pedina spenta e «Scollegato» nell'ovale, sulla TV in attesa e nei
+   posti in partita (telefono e TV); «Tocca a Zia · Scollegato» quando è il suo turno. Il passo 2 (il computer al posto
+   di una persona) aspetta una decisione dell'utente.
 7. **Il conto si controlla a occhio.** A fine smazzata un foglio «Le prese» con le carte di ogni parte per seme, quelle
    che hanno fatto punto evidenziate, e un contatore che fa 40 carte (Scopa) o 120 punti (Briscola). La tabella
    «Punti» aperta; la primiera con le 4 carte; le accuse del Tressette con il nome. Le prese diventano pubbliche solo
@@ -899,10 +902,16 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     l'elenco c'è già nella ricerca e va solo riletto; per i segni della Briscola (#24) l'elenco manca del tutto.
 13. **Il computer si riconosce.** Robot nella pedina, etichetta «computer» (anche in `aria-label`) su telefoni, TV e
     risultati; i nomi caldi restano. File: `frasi.js:68-72, 122-127`, `icons.js`, `games/*/ui.js`, CSS.
+    **Fatto** (ramo `ci/tavolo`, 06/12): robot nella pedina in partita, «Computer» accanto al nome nei posti, nelle righe
+    della fine e nell'ovale, «(computer)» per il lettore di schermo in tutti i giochi; i nomi caldi restano.
 14. **«Siete in 5: giocate a…».** Fino a tre pulsanti con i giochi adatti al numero presente, e «Aggiungi il computer»
     quando mancano giocatori. File: `salotto.js:37, 136`, `menu-tavolo.js:146-158`, `games/catalog.js`.
+    **Fatto** (ramo `ci/tavolo`, 06/12): per il capotavola, se il gioco scelto non va con chi c'è, «Aggiungi il
+    computer» e fino a tre giochi adatti (`giochiPerVoi` in `salotto.js`), nel tetto di parole del salotto.
 15. **Siediti con un tocco.** Chip Nonna, Nonno, Mamma, Papà, Zia, Zio, Ospite; il server aggiunge un numero se il nome
     c'è già; «Cambia» accanto alla pedina. File: `salotto.js:141-150`, `main.js`, `table.js:169-185`.
+    **Fatto** (ramo `ci/tavolo`, 06/12): chip Nonna, Nonno, Mamma, Papà, Zia, Zio, Ospite; il tavolo aggiunge il numero
+    se il nome c'è già («Nonna 2», `nomeLibero` in `table.js`); «Cambia» sulla propria pedina.
 16. **«Consiglio» per chi impara.** Interruttore «Aiuti per chi impara» del capotavola, visibile a tutti; il server fa
     girare il computer del gioco sulla tua vista e manda solo a te la mossa suggerita; mai in lega. Più il foglio dei 3
     passi alla prima partita di ogni gioco. File: `table.js`, `durable.js`, `dev-server.js`, `games/*/bot.js`,
