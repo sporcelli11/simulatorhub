@@ -15,11 +15,11 @@ test('sostituto: due pillole, «Aspettiamo» scelta per base, la nota solo quand
   assert.match(acceso, /riprende subito il suo posto/);
 });
 
-test('sostituto: sul posto «Computer al posto di Bruno», con la parola sempre scritta; altrimenti «Scollegato»', () => {
+test('sostituto: sul posto «Gioca il computer», con la parola sempre scritta; altrimenti «Scollegato»', () => {
   const st = (sost) => ({ me: { seat: 0 }, table: { members: [{ id: 'g1', name: 'Anna', seat: 0, on: true }, { id: 'g2', name: 'Bruno', seat: 1, on: false, bot: null, ...(sost ? { sost: true } : {}) }] } });
-  assert.equal(testoVisibile(segniPosto(st(true), 1)), 'Computer al posto di Bruno');
+  assert.equal(testoVisibile(segniPosto(st(true), 1)), 'Gioca il computer');
   assert.equal(testoVisibile(segniPosto(st(false), 1)), 'Scollegato');
-  assert.match(testoVisibile(tocca(st(true), 1)), /Tocca a Bruno Computer al posto di Bruno/);
+  assert.match(testoVisibile(tocca(st(true), 1)), /Tocca a Bruno Gioca il computer/);
   const nomeStrano = { table: { members: [{ name: '<b>x', seat: 0, on: false, sost: true }] } };
   assert.doesNotMatch(segniPosto(nomeStrano, 0), /<b>/);
 });

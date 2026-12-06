@@ -162,3 +162,33 @@ test('sostituto: il posto resta della persona (codice del posto, chiave) e nella
   assert.ok((await handle(table, br, { t: 'ciao', name: 'Bruno', key: key(1) }, { games, now })).ok);
   assert.equal(br.id, bruno.id);
 });
+
+test('sostituto: nei giochi senza computer (Tombola, Mercante) non si sostituisce nessuno', async () => {
+  const { table, atts: [anna, bruno, carla] } = await tavolo(['Anna', 'Bruno', 'Carla'], { game: 'mercante-in-rete' });
+  presence(table, on(anna), 3000);
+  assert.equal(presence(table, on(anna), 3000 + MIN * 2), false);
+  assert.deepEqual(table.sostituiti, []);
+  assert.equal(stateFor(table, anna, { games, online: on(anna) }).table.members.find((m) => m.id === bruno.id).sost, undefined, 'nessuna etichetta falsa');
+  assert.equal(wakeAt(table, 3000 + 1), table.botAt ?? null);
+  void carla;
+});
+
+test('sostituto: con tutti scollegati il tavolo aspetta; appena qualcuno torna, chi manca da più di 60 s passa al computer', async () => {
+  const { table, atts: [anna, bruno] } = await tavolo(['Anna', 'Bruno']);
+  presence(table, on(), 3000);
+  assert.equal(presence(table, on(), 3000 + MIN * 3), false, 'nessuno al tavolo: nessuna sostituzione');
+  assert.deepEqual(table.sostituiti, []);
+  const prima = JSON.stringify(table.match);
+  tick(table, { games, now: 3000 + MIN * 3 });
+  assert.equal(JSON.stringify(table.match), prima, 'il computer non gioca la partita da solo');
+  assert.equal(presence(table, on(anna), 3000 + MIN * 3 + 5), true, 'Anna torna: Bruno passa al computer');
+  assert.deepEqual(table.sostituiti, [bruno.id]);
+});
+
+test('sostituto: una mossa del computer già in programma (riepilogo del banco) non si anticipa', async () => {
+  const { table, atts: [anna] } = await tavolo(['Anna', 'Bruno']);
+  table.botAt = 10 ** 9;
+  presence(table, on(anna), 3000);
+  presence(table, on(anna), 3000 + MIN);
+  assert.equal(table.botAt, 10 ** 9);
+});

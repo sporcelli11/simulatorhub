@@ -1,6 +1,6 @@
 // Prova nel browser (L1): computer al posto di chi manca (G13, voce 6 passo 2). Anna (capotavola) sceglie la Briscola
 // e nel foglio delle regole «Se qualcuno si scollega: Gioca il computer dopo 1 minuto». Bruno si scollega (la sua
-// pagina va altrove): dopo 60 s la TV e il telefono di Anna scrivono «Computer al posto di Bruno» e la partita va
+// pagina va altrove): dopo 60 s la TV e il telefono di Anna scrivono «Gioca il computer» accanto a Papà e la partita va
 // avanti da sola ai turni di Bruno. Bruno torna con lo stesso telefono: riprende il posto e l'etichetta sparisce.
 // Uso: npx vite build && node tools/e2e/hub-sostituto.mjs (dura poco più di un minuto e mezzo).
 import { createRequire } from 'node:module';
@@ -63,15 +63,15 @@ try {
   await anna.click('[data-act="via"]');
   await anna.waitForSelector('.tel-mano [data-play]'); await bruno.waitForSelector('.tel-mano [data-play]');
 
-  step('Bruno se ne va: prima «Scollegato», dopo 60 s «Computer al posto di Papà»');
+  step('Bruno se ne va: prima «Scollegato», dopo 60 s «Gioca il computer»');
   await bruno.goto('about:blank');
   const lasciato = Date.now();
   await tv.waitForFunction(() => /Scollegato/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 8000 });
-  assert.doesNotMatch(await testoTv(tv), /Computer al posto/);
-  await tv.waitForFunction(() => /Computer al posto di Papà/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 75000 });
+  assert.doesNotMatch(await testoTv(tv), /Gioca il computer/);
+  await tv.waitForFunction(() => /Papà\s*Gioca il computer/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 75000 });
   const dopo = (Date.now() - lasciato) / 1000;
   assert.ok(dopo >= 58, `non prima di un minuto (${dopo} s)`);
-  await anna.waitForFunction(() => /Computer al posto di Papà/.test(document.querySelector('.tel-tavolo')?.textContent || ''), null, { timeout: 5000 });
+  await anna.waitForFunction(() => /Papà\s*Gioca il computer/.test(document.querySelector('.tel-tavolo')?.textContent || ''), null, { timeout: 5000 });
   assert.doesNotMatch(await testoTv(tv), /Papà\s*Scollegato/, 'l’etichetta prende il posto di «Scollegato»');
   await shot(tv, '2-tv'); await shot(anna, '3-telefono');
 
@@ -88,8 +88,8 @@ try {
   step('Papà torna con lo stesso telefono: riprende il posto, l’etichetta sparisce');
   await bruno.goto(url);
   await bruno.waitForSelector('.tel-mano', { timeout: 15000 });
-  await tv.waitForFunction(() => !/Computer al posto di Papà/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 8000 });
-  await bruno.waitForFunction(() => !/Computer al posto/.test(document.body.textContent), null, { timeout: 5000 });
+  await tv.waitForFunction(() => !/Papà\s*Gioca il computer/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 8000 });
+  await bruno.waitForFunction(() => !/Gioca il computer/.test(document.body.textContent), null, { timeout: 5000 });
   await shot(bruno, '4-ritorno');
 
   const real = errors.filter((e) => !/WebSocket connection|404|Failed to load resource/.test(e));

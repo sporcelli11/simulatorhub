@@ -93,7 +93,7 @@ export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu
 /** Le scelte del capotavola in cima al foglio delle regole (08 S13), con il ritmo del tavolo e il computer al posto di chi manca in fondo (backlog 28, G13): si
  *  ridisegnano quando il tavolo cambia. */
 const scelteHTML = (st) => `<section class="regole-scelte" aria-labelledby="regole-scelte-titolo"><h3 id="regole-scelte-titolo">Le vostre regole</h3>
-  ${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${sostitutoHTML(!!st.table.sostituto)}</section>`;
+  ${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? sostitutoHTML(!!st.table.sostituto) : ''}</section>`;
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
  *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). */
 export function apriRegole(id, opzioni = null, st = null){

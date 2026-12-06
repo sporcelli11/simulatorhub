@@ -42,8 +42,8 @@
 // (legaHash): la persona è la stessa, ha solo cambiato telefono.
 // Computer al posto di chi manca (G13, voce 6 passo 2): un'opzione del tavolo (table.sostituto), spenta se il
 // capotavola non la accende prima della partita («Se qualcuno si scollega: Aspettiamo / Gioca il computer dopo 1
-// minuto»). Accesa, una persona seduta e scollegata da più di TABLE_LIMITS.sostitutoMs gioca i suoi turni con il
-// computer di livello normale (table.sostituiti); appena torna riprende il posto e la mossa del computer già in
+// minuto»; solo nei giochi con il computer). Accesa, una persona seduta e scollegata da più di TABLE_LIMITS.sostitutoMs gioca i suoi turni con il
+// computer di livello normale (table.sostituiti), purché al tavolo resti collegata almeno una persona; appena torna riprende il posto e la mossa del computer già in
 // programma non parte. presence() tiene da quando ognuno è scollegato (table.assenti); nella lega il rapporto segna il
 // posto sostituito (sostituito: true). Il posto resta della persona: la chiave, il codice del posto e «Eri seduto
 // qui?» non cambiano.
@@ -203,12 +203,15 @@ function sostituzioni(table, online, now){
     assenti[m.id] = table.assenti?.[m.id] ?? now;
   }
   table.assenti = assenti;
-  table.sostituiti = table.sostituto ? table.seats.filter((id) => assenti[id] != null && now - assenti[id] >= TABLE_LIMITS.sostitutoMs) : [];
+  // solo nei giochi con il computer (sostAttivo, deciso al «Via!») e solo se qualcuno al tavolo c'è ancora: con tutti
+  // scollegati (cade il Wi-Fi di casa) il tavolo aspetta, il computer non finisce la partita da solo
+  const qualcuno = table.seats.some((id) => humans(table).some((m) => m.id === id) && assenti[id] == null);
+  table.sostituiti = table.sostAttivo && qualcuno ? table.seats.filter((id) => assenti[id] != null && now - assenti[id] >= TABLE_LIMITS.sostitutoMs) : [];
   const nuovi = table.sostituiti.filter((id) => !prima.split(',').includes(id));
   if (nuovi.length){
     (table.sostituitiPartita ||= []).push(...nuovi.filter((id) => !table.sostituitiPartita.includes(id)));
-    const at = now + TABLE_LIMITS.botDelayMs * fattoreDi(table);
-    if (table.botAt == null || table.botAt > at) table.botAt = at;
+    // una mossa del computer già in programma (il riepilogo del banco) resta com'è
+    if (table.botAt == null) table.botAt = now + TABLE_LIMITS.botDelayMs * fattoreDi(table);
   }
   return prima !== table.sostituiti.join();
 }
@@ -218,7 +221,7 @@ function sostituzioni(table, online, now){
 export function wakeAt(table, now = Date.now()){
   const capoAt = table.away ? table.away.since + TABLE_LIMITS.capoAwayMs : null;
   // il primo che passerà al computer (opzione accesa): a quell'ora presence() lo sostituisce
-  const sostAt = table.sostituto && table.phase === 'partita'
+  const sostAt = table.sostAttivo && table.phase === 'partita'
     ? Object.entries(table.assenti || {}).filter(([id]) => !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
     : [];
   const due = [table.botAt, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
@@ -270,7 +273,7 @@ function botMove(t, m, games){
   return null;
 }
 /** La persona (id) gioca adesso con il computer al suo posto (opzione del tavolo, presence()). */
-const sostituito = (t, id) => !!t.sostituto && t.phase === 'partita' && !!t.sostituiti?.includes(id);
+const sostituito = (t, id) => !!t.sostAttivo && t.phase === 'partita' && !!t.sostituiti?.includes(id);
 function scheduleBot(t, games, now){
   t.botAt = null;
   const m = matchOf(t, games);
@@ -451,6 +454,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       for (const x of humans(table)) if (table.seats.includes(x.id)) x.codice = codicePosto(table);
       table.richieste = []; table.sbagli = 0;
       table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
+      table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Tombola, Mercante) si aspetta
       afterMove(table, m, games, now);
       return done();
     }

@@ -79,13 +79,13 @@ export const sostituitoDi = (st, seat) => !!membroDi(st, seat)?.sost;
 /** Chi siede in un posto, per le scene e le righe dei conti: { nome, colore, bot, assente } (testo semplice). */
 export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st, seat), bot: computerDi(st, seat), assente: scollegatoDi(st, seat) });
 /** I segni di chi siede in un posto, accanto al nome (sul telefono e sulla TV): «Computer» per il computer (il robot
- *  è già nella pedina), «Scollegato» per chi ha perso il collegamento (la pedina è spenta), «Computer al posto di Anna» quando il computer
- *  gioca per chi è scollegato da più di un minuto (G13). È il segno della persona di
+ *  è già nella pedina), «Scollegato» per chi ha perso il collegamento (la pedina è spenta), «Gioca il computer» accanto al nome quando il
+ *  computer gioca per chi è scollegato da più di un minuto (G13). È il segno della persona di
  *  segnoPersona() (dati.js, 14 §2): la stessa forma e lo stesso colore della TV in attesa e dell'ovale; il lettore di
  *  schermo lo legge dopo il nome. HTML sicuro, '' se non c'è niente. */
 export function segniPosto(st, seat){
   if (computerDi(st, seat)) return segnoPersona('bot', 'computer', { classe: 'segno-posto' });
-  if (sostituitoDi(st, seat)) return segnoPersona('bot', `computer al posto di ${nomeDi(st, seat)}`, { classe: 'segno-posto' });
+  if (sostituitoDi(st, seat)) return segnoPersona('bot', 'gioca il computer', { classe: 'segno-posto' });
   if (scollegatoDi(st, seat)) return segnoPersona('assente', 'scollegato', { classe: 'segno-posto' });
   return '';
 }
