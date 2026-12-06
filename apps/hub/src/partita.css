@@ -268,14 +268,15 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .momento .conta-momento { margin-left: .5em; vertical-align: middle; }
 .targhetta { margin: 0 .2em; }
 .targhetta > span { min-width: 0; }
-/* chi siede nel posto (segniPosto di frasi.js): «Computer», «Scollegato» accanto al nome, sul telefono e sulla TV;
-   nelle righe della fine dopo il nome del computer; nel momento dopo «Tocca a Bruno» (backlog #6 e #13) */
+/* chi siede nel posto (segniPosto di frasi.js, il segno della persona di componenti.css): «Computer», «Scollegato»
+   accanto al nome, sul telefono e sulla TV; nelle righe della fine dopo il nome del computer; nel momento dopo
+   «Tocca a Bruno» (backlog #6 e #13) */
 .chi > .segno-posto { flex: none; margin: 0; }
 /* con il segno il nome resta intero: se accanto non c'è posto, il segno va a capo, sotto il nome (conSegno). Dove un
    gioco mette la pedina sopra il nome (colonna) il segno è già sotto: lì il gioco torna a flex-wrap: nowrap */
 .chi.con-segno { flex-wrap: wrap; justify-content: center; row-gap: .25rem; }
 .tel-tavolo .segno-posto { padding: .15em .4em; font-size: .8125rem; }
-.chi-riga-nomi .segno-posto, .momento .segno-posto { margin: 0 .35em; }
+.chi-riga .segno-posto, .momento .segno-posto { margin: 0 .35em; }
 .fine-valore { display: inline-flex; align-items: baseline; gap: .3em; }
 .fine-valore .ico { align-self: center; width: .8em; height: .8em; color: var(--oro-400); }
 .fine-parola { font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--testo-2); }

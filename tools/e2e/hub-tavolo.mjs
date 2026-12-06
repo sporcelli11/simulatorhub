@@ -300,8 +300,8 @@ try {
   assert.equal(await zia.locator('.salotto .chip-proposta, .salotto .aggiungi-computer').count(), 0, 'le proposte solo al capotavola');
   await shot(nonna, '15b-scopone-in-due');
   await nonna.click('.salotto .aggiungi-computer');
-  await nonna.waitForSelector('.ovale .segno-computer');
-  assert.equal((await nonna.textContent('.ovale .segno-computer')).trim(), 'Computer');
+  await nonna.waitForSelector('.ovale .segno-bot');
+  assert.equal((await nonna.textContent('.ovale .segno-bot')).trim(), 'Computer');
   assert.match(await nonna.getAttribute('.ovale .pedina-tondo.bot', 'aria-label'), /computer normale/);
   await tvCasa.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 3);
   assert.match(await tvCasa.textContent('.tv-seduti .membri li:nth-child(3)'), /Computer/);
@@ -325,12 +325,18 @@ try {
   await nonna.waitForFunction(() => /Scollegato/.test(document.querySelector('.tel-tavolo')?.textContent || ''), null, { timeout: 5000 });
   assert.ok((await segni(nonna, '.tel-tavolo')).includes('Zia Scollegato'), 'telefono di Nonna: Zia «Scollegato»');
   assert.equal(await tvCasa.locator('.tv-tavolo .pedina.assente').count(), 1, 'la pedina di Zia spenta');
+  // un colore solo per «Scollegato» (14 §1, regola 3): il tono errore, sulla TV e sul telefono
+  const colore = (p, sel) => p.$eval(sel, (e) => getComputedStyle(e).color);
+  const rosso = await tvCasa.evaluate(() => { const e = document.createElement('span'); e.style.color = 'var(--errore)'; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; });
+  assert.equal(await colore(tvCasa, '.tv-tavolo .segno-assente'), rosso, 'TV in partita: «Scollegato» nel tono errore');
+  assert.equal(await colore(nonna, '.tel-tavolo .segno-assente'), rosso, 'telefono in partita: lo stesso colore');
   // si gioca finché tocca a Zia: la TV dice che tocca a lei e che è scollegata (il tavolo la aspetta)
   for (let i = 0; i < 120; i++){
     if (/Tocca a Zia/.test(await tvCasa.textContent('.tv-momento').catch(() => ''))) break;
     await giocaCarta(nonna); await nonna.waitForTimeout(200);
   }
   await tvCasa.waitForFunction(() => /Tocca a Zia\s*Scollegato/.test(document.querySelector('.tv-momento')?.textContent || ''), null, { timeout: 8000 });
+  assert.equal(await colore(tvCasa, '.tv-momento .segno-assente'), rosso, 'la riga del turno: lo stesso colore');
   assert.match(await nonna.textContent('.momento'), /Tocca a Zia\s*Scollegato/, 'anche sul telefono di Nonna');
   await shot(tvCasa, '15c-tv-zia-scollegata'); await shot(nonna, '15d-telefono-zia-scollegata');
 
@@ -353,7 +359,19 @@ try {
   await shot(zio, '15e-in-cinque');
   await zio.click(`.salotto .chip-proposta[data-id="${per5[0]}"]`);
   await zio.waitForSelector('[data-act="via"]:not([disabled])');
-  for (const ws of altri4) ws.close();
+  // il tavolo aspetta e il telefono di Dario si spegne: «Scollegato» sull'ovale di Zio e sulla TV in attesa, nello
+  // stesso colore della partita (prima la TV in attesa lo scriveva grigio)
+  const tvCinque = await page({ viewport: { width: 1920, height: 1080 } }, 'tv-cinque');
+  await tvCinque.goto(`${srv.url}/#/tv/${cinque}`); await tvCinque.waitForSelector('.tv-seduti .membri li');
+  altri4[3].close();
+  await tvCinque.waitForSelector('.tv-seduti .segno-assente', { timeout: 5000 });
+  assert.deepEqual(await tvCinque.$$eval('.tv-seduti .tv-seduto.via', (els) => els.map((e) => `${e.querySelector('.persona-nome').textContent.trim()} ${e.querySelector('.segno-assente').textContent.trim()}`)), ['Dario Scollegato'], 'TV in attesa: Dario «Scollegato»');
+  assert.equal(await colore(tvCinque, '.tv-seduti .segno-assente'), rosso, 'TV in attesa: lo stesso colore della partita');
+  await zio.waitForSelector('.ovale .segno-assente', { timeout: 5000 });
+  assert.equal((await zio.textContent('.ovale .segno-assente')).trim(), 'Scollegato');
+  assert.equal(await colore(zio, '.ovale .segno-assente'), rosso, 'ovale: lo stesso colore');
+  await shot(tvCinque, '15f-tv-attesa-scollegato'); await shot(zio, '15g-ovale-scollegato');
+  for (const ws of altri4.slice(0, 3)) ws.close();
 
   step('browser troppo vecchio (senza Array.prototype.at, come Chromium 85-91): l\'avviso al posto della pagina');
   const vecchio = await page({ ...devices['Pixel 7'] }, 'vecchio');

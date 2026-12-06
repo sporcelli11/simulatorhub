@@ -61,11 +61,34 @@ test('TV in attesa: troppi al tavolo, la frase corta e quella intera all\'orecch
 test('TV in attesa: il computer con il livello e chi è scollegato sono segni scritti, non sigle', () => {
   const html = tv([anna, membro('p', 'Pino', { bot: 'bravo' }), membro('b', 'Bruno', { on: false }), membro('q', 'Ugo', { bot: 'normale' })]);
   assert.match(html, /<span class="pedina avatar g2" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il computer ha il robot nella pedina');
-  assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>Computer bravo<\/span>/);
-  assert.match(html, /segno-bot"><svg[^>]*data-ico="bot"[^]*?<\/svg><span>Computer<\/span>/);
+  // il robot è nella pedina: accanto la parola sola, come nei posti della partita (segniPosto di frasi.js)
+  assert.match(html, /<span class="persona-segno segno-bot"><span>Computer bravo<\/span><\/span>/);
+  assert.match(html, /<span class="persona-segno segno-bot"><span>Computer<\/span><\/span>/);
+  assert.equal((html.match(/data-ico="bot"/g) || []).length, 2, 'un robot per computer, nella pedina');
   // backlog #6, passo 1: la pedina spenta e «Scollegato», la stessa parola del telefono e della partita
-  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente"><span class="pedina avatar g3 assente" aria-hidden="true">B<\/span>[^]*?<span>Scollegato<\/span>/);
+  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente"><span class="pedina avatar g3 assente" aria-hidden="true">B<\/span><span class="persona-nome">Bruno<\/span><span class="persona-segno segno-assente"><span>Scollegato<\/span><\/span>/);
   assert.ok(!/computer · |small class="ruolo"/.test(html));
+});
+
+test('«Scollegato» ha un colore solo: la TV in attesa, i posti della partita, la riga del turno e l’ovale (14 §1, regola 3)', async () => {
+  const { segniPosto, tocca } = await import('../../apps/hub/src/frasi.js');
+  const { pedineHTML } = await import('../../apps/hub/src/salotto.js');
+  const partita = { table: { members: [{ id: 'a', name: 'Anna', seat: 0, capo: true, on: true }, { id: 'b', name: 'Bruno', seat: 1, on: false }] }, me: { seat: 0 } };
+  const segno = /<span class="persona-segno segno-assente[^"]*"[^>]*><span>Scollegato<\/span><\/span>/;
+  // la stessa forma ovunque: il segno della persona (segnoPersona di dati.js), mai una targhetta di gioco a parte
+  for (const [dove, html] of [['TV in attesa', tv([anna, membro('b', 'Bruno', { on: false })])], ['posto della partita', segniPosto(partita, 1)],
+    ['riga del turno', tocca(partita, 1)], ['ovale', pedineHTML({ table: { ...partita.table, phase: 'salotto' }, me: partita.table.members[0] }, { posti: 2 })]]){
+    assert.match(html, segno, dove);
+    assert.ok(!/stato-etichetta[^"]*">(?:<[^>]+>)*Scollegato/.test(html), `${dove}: non una targhetta`);
+  }
+  // il colore lo dà una regola sola: il tono errore dello stato «Scollegato»
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const css = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  assert.match(css('../../apps/hub/src/componenti.css'), /\.persona-segno\.segno-assente \{ color: var\(--errore\); \}/);
+  const fogli = [...readdirSync(new URL('../../apps/hub/src/', import.meta.url)).filter((f) => f.endsWith('.css')).map((f) => `../../apps/hub/src/${f}`),
+    ...readdirSync(new URL('../../games/', import.meta.url)).map((g) => `../../games/${g}/style.css`).filter((f) => { try { css(f); return true; } catch { return false; } })];
+  const regole = fogli.flatMap((f) => [...css(f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*segno-(?:assente|scollegato)[^{]*)\{([^}]*)\}/g)].filter((m) => /(^|[^-])color\s*:/.test(m[2])).map((m) => `${f}: ${m[1].trim()}`));
+  assert.deepEqual(regole, ['../../apps/hub/src/componenti.css: .persona-segno.segno-assente'], 'nessun altro colore per «Scollegato»');
 });
 
 test('TV in attesa senza gioco: chi lo sceglie, con la pedina o con la corona', () => {

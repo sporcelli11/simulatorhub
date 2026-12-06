@@ -23,8 +23,10 @@ spazi doppi rispetto a oggi.**
    «1» con la scopa. Mai «12 carte prese», «Giocatori: 2-4».
 4. **Titoli di schermo: al massimo tre parole**, a domanda quando si sceglie («Come giocate?», «Che gioco?»).
 5. **Tetto di parole visibili per schermo del telefono** (prova automatica, testo visibile senza aprire fogli):
-   Inizio ≤ 15 · Che gioco ≤ 40 (con i nomi dei giochi) · Tavolo ≤ 20 · Partita ≤ 12 (senza i nomi dei giocatori) ·
-   Fine ≤ 20. Si misura prima e dopo e si scrive nel diario.
+   Inizio ≤ 15 · Che gioco ≤ 40 (con i nomi dei giochi) · Tavolo ≤ 20 · Partita ≤ 12 · Fine ≤ 20. Si misura prima e
+   dopo e si scrive nel diario. Nel tavolo, in partita e alla fine non contano i nomi dei giocatori, le iniziali delle
+   pedine e i segni accanto al nome («Computer», «Scollegato», `segnoPersona()`): dicono chi siede, come il nome. Nel
+   tavolo i giochi proposti entrano solo nelle parole che restano (`paroleTavolo()` di `salotto.js`).
 6. Restano le regole di sempre: italiano semplice, mai «soldi», «scommessa», «vincita» (gettoni).
 
 ## 3. Token

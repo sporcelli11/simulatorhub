@@ -3,7 +3,7 @@
 import { esc } from './cards.js';
 import { icona } from './icone-partita.js';
 import { scena } from './scena.js';
-import { pedinaHTML, soloVoce } from './dati.js';
+import { pedinaHTML, segnoPersona, soloVoce } from './dati.js';
 
 export { scena };
 
@@ -76,12 +76,13 @@ export const computerDi = (st, seat) => !!membroDi(st, seat)?.bot;
 export const scollegatoDi = (st, seat) => { const m = membroDi(st, seat); return !!m && !m.bot && m.on === false; };
 /** Chi siede in un posto, per le scene e le righe dei conti: { nome, colore, bot, assente } (testo semplice). */
 export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st, seat), bot: computerDi(st, seat), assente: scollegatoDi(st, seat) });
-/** Le etichette di chi siede in un posto, accanto al nome (sul telefono e sulla TV): «Computer» per il computer (il
- *  robot è già nella pedina), «Scollegato» per chi ha perso il collegamento (la pedina è spenta). Una parola, piatta,
- *  non si tocca (14 §1, regole 3 e 10); il lettore di schermo la legge dopo il nome. HTML sicuro, '' se non c'è niente. */
+/** I segni di chi siede in un posto, accanto al nome (sul telefono e sulla TV): «Computer» per il computer (il robot
+ *  è già nella pedina), «Scollegato» per chi ha perso il collegamento (la pedina è spenta). È il segno della persona di
+ *  segnoPersona() (dati.js, 14 §2): la stessa forma e lo stesso colore della TV in attesa e dell'ovale; il lettore di
+ *  schermo lo legge dopo il nome. HTML sicuro, '' se non c'è niente. */
 export function segniPosto(st, seat){
-  if (computerDi(st, seat)) return targhetta('Computer', { classe: 'segno-posto' });
-  if (scollegatoDi(st, seat)) return targhetta('Scollegato', { tono: 'errore', classe: 'segno-posto' });
+  if (computerDi(st, seat)) return segnoPersona('bot', 'computer', { classe: 'segno-posto' });
+  if (scollegatoDi(st, seat)) return segnoPersona('assente', 'scollegato', { classe: 'segno-posto' });
   return '';
 }
 /** La classe del contenitore .chi quando il posto ha un segno (segniPosto): il nome resta intero e il segno, se accanto
@@ -277,8 +278,9 @@ export const squadra = (team) => `<span class="squadra${team ? ' b' : ''}" role=
  */
 export const chiRiga = (st, seats) => `<span class="chi-riga${seats.length > 1 ? ' chi-insieme' : ''}"><span class="chi-pedine">${seats.map((s) => pedina(st, s)).join('')}</span><span class="chi-riga-nomi">${seats.map((s) => `${esc(nomeDi(st, s))}${computerDi(st, s) ? segniPosto(st, s) : ''}`).join(' e ')}</span></span>`;
 
-/** Le persone di una riga (fine, riepiloghi): pedina e nome di ognuno, in fila. seats: i posti; HTML sicuro. */
-export const persone = (st, seats) => seats.map((s) => `<span class="chi-riga">${pedina(st, s)}<span>${esc(nomeDi(st, s))}</span></span>`).join('');
+/** Le persone di una riga (fine, riepiloghi): pedina e nome di ognuno, in fila; il computer con «Computer» dopo il
+ *  nome, come in chiRiga (backlog #13: anche il lettore di schermo lo sente). seats: i posti; HTML sicuro. */
+export const persone = (st, seats) => seats.map((s) => `<span class="chi-riga">${pedina(st, s)}<span>${esc(nomeDi(st, s))}${computerDi(st, s) ? segniPosto(st, s) : ''}</span></span>`).join('');
 
 /**
  * La pedina di un giocatore (09 §4): un tondo con l'iniziale, nel colore che ha nel salotto (l'ordine di arrivo al

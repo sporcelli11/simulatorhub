@@ -388,7 +388,7 @@ export default {
     const title = r.draw ? 'Pari' : mine == null ? vinceChi(seatsOf(v, groups[0].team).map((i) => nameOf(st, i))) : r.winners.includes(mine) ? (plural ? 'Avete vinto' : 'Hai vinto') : (plural ? 'Avete perso' : 'Hai perso');
     // i punti con la stella e la parola (14 §1); chi è una forma sola (valutazione 4): in coppia il segno, le due pedine
     // sovrapposte e «Anna e Carla» su una riga; l'ultima mano voce per voce nei dettagli
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${esc(g.name)}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${plural ? squadra(g.team) : ''}${chiRiga(st, seatsOf(v, g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
+    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, seatsOf(v, g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${plural ? squadra(g.team) : ''}${chiRiga(st, seatsOf(v, g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${summaryHTML(st, { title: false })}`;
   },
 };

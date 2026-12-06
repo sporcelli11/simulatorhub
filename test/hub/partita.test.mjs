@@ -296,6 +296,22 @@ for (const id of Object.keys(SEATS)){
   });
 }
 
+// backlog #13: alla fine il computer si riconosce, con la parola scritta e nel nome della riga per il lettore di schermo
+test('fine: il computer ha «Computer» nella riga e «(computer)» nel nome della riga, in ogni gioco con il computer', () => {
+  for (const id of Object.keys(SEATS).filter((x) => GAMES[x].bot)){
+    const m = play(id);
+    const st = stateFor(id, m, 0, 'fine');
+    st.table.members[1] = { ...st.table.members[1], bot: 'normale' };   // Bruno è il computer
+    const righe = [...UI[id].result(st).matchAll(/<ol class="fine-punti[^"]*"[^>]*>([\s\S]*?)<\/ol>/g)].flatMap((l) => [...l[1].matchAll(/<li[^>]*aria-label="([^"]*)"[^>]*>([\s\S]*?)<\/li>/g)]);
+    const sue = righe.filter((x) => x[1].includes('Bruno'));
+    assert.ok(sue.length, `${id}: la riga di Bruno`);
+    for (const [, nome, corpo] of sue){
+      assert.match(nome, /Bruno \(computer\)/, `${id}: il nome della riga dice che è il computer («${nome}»)`);
+      assert.match(corpo, /<span class="persona-segno segno-bot segno-posto"><span>Computer<\/span><\/span>/, `${id}: «Computer» scritto`);
+    }
+  }
+});
+
 test('S28: la riga del risultato con i punti quando le righe sono due', async () => {
   const { valoreFine } = await import('../../apps/hub/src/frasi.js');
   const ico = valoreFine(1).match(/<svg[^]*?<\/svg>/)[0];

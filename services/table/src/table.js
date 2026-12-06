@@ -60,9 +60,10 @@ export function createTable(code, now = Date.now()){
 
 const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, TABLE_LIMITS.nameMax);
 /**
- * Il nome come lo vede il tavolo: se un altro al tavolo (persona o computer) ha già lo stesso nome, maiuscole comprese,
- * il nuovo prende un numero, «Nonna 2», «Nonna 3», sempre nei TABLE_LIMITS.nameMax caratteri (i nomi dei chip del
- * telefono, «Nonna», «Zio», «Ospite», si scelgono in tanti). me: chi cambia il proprio nome (non conta contro sé stesso).
+ * Il nome come lo vede il tavolo: se un altro al tavolo (persona o computer) ha già lo stesso nome, senza badare alle
+ * maiuscole («nonna» e «Nonna» sono lo stesso nome), il nuovo prende un numero, «Nonna 2», «Nonna 3», sempre nei
+ * TABLE_LIMITS.nameMax caratteri (i nomi dei chip del telefono, «Nonna», «Zio», «Ospite», si scelgono in tanti).
+ * me: chi cambia il proprio nome (non conta contro sé stesso).
  */
 export function nomeLibero(table, name, me = null){
   const presi = new Set(table.members.filter((m) => m !== me).map((m) => m.name.toLowerCase()));

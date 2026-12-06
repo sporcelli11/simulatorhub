@@ -2,7 +2,8 @@
 // secondo la memoria del dispositivo, le carte ferme e la riserva quando il tavolo non dice perché.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { tocca, aNome, unTocco, conferma, mosseDi, perche, FERMA, daLeCarte, coppia, momento, azioni, toccoCarta, cartaMano, turnoCarta, tuoTurno, conta, pedina, dettagli, conti, testoVisibile, prende, unAttimo, GUARDI, targhetta, valoreFine, parolaDi, squadra, chiFa, segniPosto, conSegno, chiRiga, voceChi } from '../../apps/hub/src/frasi.js';
+import { tocca, aNome, unTocco, conferma, mosseDi, perche, FERMA, daLeCarte, coppia, momento, azioni, toccoCarta, cartaMano, turnoCarta, tuoTurno, conta, pedina, dettagli, conti, testoVisibile, prende, unAttimo, GUARDI, targhetta, valoreFine, parolaDi, squadra, chiFa, segniPosto, conSegno, chiRiga, voceChi, persone } from '../../apps/hub/src/frasi.js';
+import { persona } from '../../apps/hub/src/dati.js';
 
 const members = [{ name: 'Anna', seat: 0, capo: true }, { name: 'Bruno', seat: 1 }, { name: 'Ugo <b>', seat: 2 }, { name: 'Èrica', seat: 3 }];
 const st = (seat, legal = [], view = {}) => ({ table: { members }, me: seat == null ? null : { seat }, legal, view });
@@ -104,8 +105,11 @@ test('chi siede nel posto: il computer con il robot e «Computer», chi è scoll
   assert.match(pedina(t, 1), /^<span class="pedina avatar g2" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il robot al posto dell’iniziale');
   assert.equal(pedina(t, 2), '<span class="pedina avatar g3 assente" aria-hidden="true">B</span>', 'la pedina spenta');
   assert.equal(pedina(t, 3), '<span class="pedina avatar g4" aria-hidden="true">C</span>', 'senza on (viste vecchie, prove): collegato');
-  assert.equal(segniPosto(t, 1), '<span class="stato-etichetta tono-spento targhetta segno-posto"><span>Computer</span></span>');
-  assert.equal(segniPosto(t, 2), '<span class="stato-etichetta tono-errore targhetta segno-posto"><span>Scollegato</span></span>');
+  // il segno della persona (segnoPersona di dati.js): la stessa forma della TV in attesa e dell'ovale (14 §2)
+  assert.equal(segniPosto(t, 1), '<span class="persona-segno segno-bot segno-posto"><span>Computer</span></span>');
+  assert.equal(segniPosto(t, 2), '<span class="persona-segno segno-assente segno-posto"><span>Scollegato</span></span>');
+  assert.ok(persona({ nome: 'Bruno', assente: true }).includes('<span class="persona-segno segno-assente"><span>Scollegato</span></span>'), 'TV in attesa: lo stesso segno');
+  assert.ok(persona({ nome: 'Nonna Ada', bot: 'normale' }).includes('<span class="persona-segno segno-bot"><span>Computer</span></span>'), 'il robot nella pedina, accanto la parola sola');
   assert.equal(segniPosto(t, 0), '');
   assert.equal(segniPosto(t, 3), '');
   // il posto con il segno ha la classe che tiene intero il nome (il segno va a capo)
@@ -113,7 +117,7 @@ test('chi siede nel posto: il computer con il robot e «Computer», chi è scoll
   // il turno: chi è scollegato ha «Scollegato» accanto (la TV dice perché il tavolo aspetta); il computer il robot e
   // «computer» per il lettore di schermo
   assert.equal(testoVisto(tocca(t, 2)), 'Tocca a Bruno Scollegato');
-  assert.match(tocca(t, 2), /class="pedina avatar g3 assente turno"[^]*Tocca a Bruno<\/span><\/span><span class="stato-etichetta tono-errore targhetta segno-posto"><span>Scollegato<\/span><\/span>$/);
+  assert.match(tocca(t, 2), /class="pedina avatar g3 assente turno"[^]*Tocca a Bruno<\/span><\/span><span class="persona-segno segno-assente segno-posto"><span>Scollegato<\/span><\/span>$/);
   assert.equal(testoVisto(tocca(t, 1)), 'Tocca a Nonna Ada');
   assert.match(tocca(t, 1), /data-ico="bot"[^]*Tocca a Nonna Ada<span class="solo-voce">, computer<\/span>/);
   assert.match(prende(t, 1), /data-ico="bot"[^]*Prende Nonna Ada/, 'il robot in ogni frase con la pedina');
@@ -121,6 +125,9 @@ test('chi siede nel posto: il computer con il robot e «Computer», chi è scoll
   assert.equal(testoVisto(chiRiga(t, [0, 1])), 'Anna e Nonna Ada Computer');
   assert.equal(voceChi(t, [0, 1]), 'Anna e Nonna Ada (computer)');
   assert.equal(voceChi({ table: { members: [{ name: 'Ugo <b>', seat: 0 }] } }, [0]), 'Ugo &lt;b&gt;');
+  // le persone dei riepiloghi (Scala 40, il Sette e mezzo che aspetta): «Computer» scritto, lo legge anche il lettore
+  assert.equal(testoVisto(persone(t, [0, 1, 2])), 'Anna Nonna Ada Computer Bruno');
+  assert.match(persone(t, [1]), /data-ico="bot"[^]*Nonna Ada<span class="persona-segno segno-bot segno-posto"><span>Computer<\/span><\/span>/);
 });
 
 test('le carte le dà il capotavola; coppie «Noi» e «Loro» per chi siede, i nomi per chi guarda', () => {

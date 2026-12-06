@@ -93,16 +93,28 @@ const LIVELLO = { facile: 'facile', normale: '', bravo: 'bravo' };
 /** Le etichette scritte cominciano con la maiuscola, come gli stati (valutazione 13: «Capotavola», «Ospite»). */
 const maiuscola = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 /**
+ * Un segno di una persona (14 §2): la parola con la maiuscola in un rettangolo piatto, che non si tocca, con il colore
+ * del suo significato (componenti.css, .persona-segno.segno-<k>: «Scollegato» rosso come lo stato, «Computer» spento).
+ * Una sola funzione per tutti i posti: persona() (la TV in attesa, le leghe), segniPosto() di frasi.js (i posti della
+ * partita, la riga del turno, le righe della fine) e l'ovale del salotto (pedineHTML, sul bordo della pedina).
+ * ico: solo se la pedina non lo mostra già (il robot è nella pedina del computer, la corona sopra quella grande).
+ * nascosto: solo per l'occhio, dove il nome della pedina dice già il segno al lettore di schermo. → HTML sicuro
+ */
+export function segnoPersona(k, parola, { ico = '', nascosto = false, classe = '' } = {}){
+  return `<span class="persona-segno segno-${k}${classe ? ` ${classe}` : ''}"${nascosto ? ' aria-hidden="true"' : ''}>${ico ? ICON[ico] : ''}<span>${esc(maiuscola(parola))}</span></span>`;
+}
+/**
  * Una persona: pedina + nome scritto + i suoi segni, ognuno con la parola. p: { nome, colore, io, capo, ospite, bot,
  * assente, turno }. capo: true («capotavola») o la parola del ruolo («organizza»); bot: il livello del computer.
  * parole: false solo dove la pedina sta in un disegno (l'ovale) e le parole sono già sullo schermo: i segni passano
- * al lettore di schermo, resta la corona. Chi non è collegato ha la pedina spenta (mai il testo).
+ * al lettore di schermo, resta la corona. Chi non è collegato ha la pedina spenta e il segno «Scollegato».
  */
 export function persona(p, { parole = true, grande = false, classe = '' } = {}){
   const segni = [
     p.capo && { ico: 'corona', parola: typeof p.capo === 'string' ? p.capo : 'capotavola', k: 'capo' },
     p.ospite && { ico: 'ospite', parola: 'ospite', k: 'ospite' },
-    p.bot && { ico: 'bot', parola: `computer${LIVELLO[p.bot] ? ` ${LIVELLO[p.bot]}` : ''}`, k: 'bot' },
+    // il robot è già nella pedina (pedinaHTML): accanto la parola sola, come nei posti della partita
+    p.bot && { parola: `computer${LIVELLO[p.bot] ? ` ${LIVELLO[p.bot]}` : ''}`, k: 'bot' },
     p.assente && { parola: 'scollegato', k: 'assente' },
     p.turno && { parola: p.io ? 'tocca a te' : 'di turno', k: 'turno' },
   ].filter(Boolean);
@@ -110,7 +122,7 @@ export function persona(p, { parole = true, grande = false, classe = '' } = {}){
   // la corona sta sopra la pedina grande (come nell'ovale); accanto alla pedina piccola va con la parola
   const conIcona = (s) => s.ico && !(s.k === 'capo' && grande);
   const scritti = parole
-    ? segni.map((s) => `<span class="persona-segno segno-${s.k}">${conIcona(s) ? ICON[s.ico] : ''}<span>${maiuscola(s.parola)}</span></span>`).join('')
+    ? segni.map((s) => segnoPersona(s.k, s.parola, { ico: conIcona(s) ? s.ico : '' })).join('')
     : soloVoce(segni.map((s) => s.parola).join(', '));
   return `<span class="${cls}">${pedinaHTML({ ...p, capo: grande && !!p.capo, grande })}<span class="persona-nome">${esc(p.nome)}${p.io ? ' <span class="persona-tu">tu</span>' : ''}</span>${scritti}</span>`;
 }

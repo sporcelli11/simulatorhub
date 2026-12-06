@@ -7,7 +7,7 @@ import { GAMES } from '../../games/index.js';
 import { gameInfo } from '../../games/catalog.js';
 
 globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
-const { lobbyHTML, mancano, postiTavolo, pedineHTML, altroCapo, giochiPerVoi, nomeHTML, NOMI_PRONTI } = await import('../../apps/hub/src/salotto.js');
+const { lobbyHTML, mancano, postiTavolo, pedineHTML, altroCapo, giochiPerVoi, nomeHTML, NOMI_PRONTI, paroleTavolo, TETTO_TAVOLO } = await import('../../apps/hub/src/salotto.js');
 
 const r = { code: 'ABCDE' };
 const persona = (id, name, capo = false) => ({ id, name, capo, on: true, seat: null, bot: null });
@@ -129,12 +129,14 @@ test('ovale: chi è scollegato ha la pedina spenta e «Scollegato»; il computer
   st.table.members[1].on = false;   // Bruno ha perso il collegamento
   st.table.members.push({ id: 'b1', name: 'Pino', capo: false, on: true, seat: null, bot: 'normale' });
   const html = pedineHTML(st, { posti: 4 });
-  assert.match(html, /<li class="pedina via" data-k="mg2"[^>]*><span class="pedina-tondo g2 assente" role="img" aria-label="Bruno, scollegato">B<\/span><span class="pedina-segno segno-scollegato" aria-hidden="true">Scollegato<\/span>/);
-  assert.match(html, /aria-label="Togli Pino \(computer normale\)">[^]*?<\/button><span class="pedina-segno segno-computer" aria-hidden="true">Computer<\/span><span class="pedina-nome" aria-hidden="true">Pino<\/span>/);
+  // il segno della persona (segnoPersona di dati.js): la stessa forma e lo stesso colore dei posti della partita e della
+  // TV (.persona-segno.segno-assente, .segno-bot), sul bordo della pedina (.pedina-segno)
+  assert.match(html, /<li class="pedina via" data-k="mg2"[^>]*><span class="pedina-tondo g2 assente" role="img" aria-label="Bruno, scollegato">B<\/span><span class="persona-segno segno-assente pedina-segno" aria-hidden="true"><span>Scollegato<\/span><\/span>/);
+  assert.match(html, /aria-label="Togli Pino \(computer normale\)">[^]*?<\/button><span class="persona-segno segno-bot pedina-segno" aria-hidden="true"><span>Computer<\/span><\/span><span class="pedina-nome" aria-hidden="true">Pino<\/span>/);
   const ospite = stato({ n: 3, me: 'g3' });
   ospite.table.members.push({ id: 'b1', name: 'Pino', capo: false, on: true, seat: null, bot: 'bravo' });
-  assert.match(pedineHTML(ospite, { posti: 4 }), /<span class="pedina-tondo g4 bot" role="img" aria-label="Pino, computer bravo">[^]*?<\/span><span class="pedina-segno segno-computer" aria-hidden="true">Computer<\/span>/, 'anche chi non è capotavola legge «Computer»');
-  assert.equal(conta(pedineHTML(stato({ n: 2 }), { posti: 4 }), /pedina-segno segno-(computer|scollegato)/g), 0, 'chi è collegato non ha parole in più');
+  assert.match(pedineHTML(ospite, { posti: 4 }), /<span class="pedina-tondo g4 bot" role="img" aria-label="Pino, computer bravo">[^]*?<\/span><span class="persona-segno segno-bot pedina-segno" aria-hidden="true"><span>Computer<\/span><\/span>/, 'anche chi non è capotavola legge «Computer»');
+  assert.equal(conta(pedineHTML(stato({ n: 2 }), { posti: 4 }), /persona-segno/g), 0, 'chi è collegato non ha parole in più');
 });
 
 test('«Siete in 5: giocate a…» (backlog #14): fino a tre giochi che vanno con chi c’è, solo per il capotavola', () => {
@@ -187,6 +189,48 @@ test('parole del tavolo (09 §2): al massimo 20 su ogni schermata del telefono',
     const p = parole(salotto(opts, modo));
     assert.ok(p.length <= 20, `${nome}: ${p.length} parole (${p.join(' ')})`);
   }
+});
+
+/** Un tavolo di n persone (Anna è il capotavola); bot: quanti computer in più; via: quanti scollegati (dal secondo). */
+const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gina', 'Ivo'];
+function tavoloDi(n, { game = 'briscola', bot = 0, via = 0, tv = 0 } = {}){
+  const members = NOMI.slice(0, n).map((name, i) => ({ ...persona(`g${i + 1}`, name, i === 0), on: !(i >= 1 && i <= via) }));
+  for (let i = 0; i < bot; i++) members.push({ id: `b${i}`, name: ['Nonna Ada', 'Zio Gino'][i], capo: false, on: true, seat: null, bot: 'normale' });
+  return { table: { code: r.code, game, phase: 'salotto', played: 0, tv, options: {}, members }, me: members[0] };
+}
+/** Le parole che contano per il tetto (09 §2.5): senza i nomi di chi è al tavolo, le iniziali delle pedine e i segni
+ *  accanto al nome («Computer», «Scollegato»), che dicono chi siede come il nome. */
+function paroleSenzaNomi(html, st){
+  const tolti = new Set(st.table.members.flatMap((m) => [...m.name.split(' '), m.name[0]]));
+  return parole(html.replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ')).filter((w) => !tolti.has(w));
+}
+test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 20 parole', () => {
+  for (const [n, game, modo, x] of [[5, 'briscola', 'tv'], [5, 'briscola', 'telefoni'], [7, 'briscola', 'tv'], [7, 'scopone', 'tv'], [8, 'briscola', 'tv'],
+    [7, 'briscola', 'tv', { via: 3 }], [3, 'scopone', 'tv', { bot: 0 }], [2, 'tressette', 'tv', { bot: 1, via: 1 }], [1, 'scopone', 'tv']]){
+    const st = tavoloDi(n, { game, ...x });
+    const html = lobbyHTML(r, st, gameInfo(game), { modo });
+    const p = paroleSenzaNomi(html, st);
+    assert.ok(p.length <= 20, `${n} ${game} ${modo} ${JSON.stringify(x || {})}: ${p.length} parole (${p.join(' ')})`);
+  }
+  // in sette alla Briscola: «Siete troppi: si gioca in 2, 3 o 4» è lunga, i giochi dopo Tombola e Cucù non ci stanno
+  // più (Sette e mezzo, Mercante in rete: tre parole ciascuno); prima erano 22 parole
+  const sette = tavoloDi(7);
+  const html = lobbyHTML(r, sette, gameInfo('briscola'), { modo: 'tv' });
+  assert.deepEqual([...html.matchAll(/chip-proposta" data-act="gioco" data-id="([^"]+)"/g)].map((m) => m[1]), ['tombola', 'cucu']);
+  assert.deepEqual(paroleSenzaNomi(html, sette), ['Briscola', 'Cambia', 'di', 'posti', 'Siete', 'troppi:', 'si', 'gioca', 'in', 'o', 'Tombola', 'Cucù', 'Collega', 'la', 'TV', 'Invita', 'Regole', 'Computer', 'Via!']);
+  // in cinque i nomi dei tre giochi stanno nelle parole libere
+  assert.deepEqual([...lobbyHTML(r, tavoloDi(5), gameInfo('briscola'), { modo: 'tv' }).matchAll(/chip-proposta" data-act="gioco" data-id="([^"]+)"/g)].map((m) => m[1]), ['scala-40', 'tombola', 'cucu']);
+  // il conto della pagina è quello della prova: i segni delle persone non contano, «Cambia» sì
+  const conSegni = tavoloDi(3, { game: 'scopone', bot: 1, via: 1 });
+  const ovale = pedineHTML(conSegni, { posti: 4 });
+  assert.equal(conta(ovale, /class="persona-segno /g), 2, '«Scollegato» e «Computer» sull’ovale');
+  assert.equal(paroleTavolo(ovale, conSegni), 1, 'resta «Cambia»');
+  assert.equal(paroleTavolo(lobbyHTML(r, sette, gameInfo('briscola'), { modo: 'tv' }), sette), 19);
+  assert.equal(TETTO_TAVOLO, 20);
+  // giochiPerVoi con le parole: un nome che non ci sta lascia il posto al gioco dopo
+  assert.deepEqual(giochiPerVoi(sette, { parole: 1 }).map((x) => x.id), ['tombola']);
+  assert.deepEqual(giochiPerVoi(sette, { parole: 4 }).map((x) => x.id), ['tombola', 'cucu']);
+  assert.deepEqual(giochiPerVoi(sette, { parole: 5 }).map((x) => x.id), ['tombola', 'cucu', 'sette-e-mezzo']);
 });
 
 const { cambiaGiocoHTML } = await import('../../apps/hub/src/menu-tavolo.js');
