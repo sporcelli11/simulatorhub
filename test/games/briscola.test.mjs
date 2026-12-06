@@ -318,3 +318,64 @@ test('briscola a 4: oltre SEARCH_BUDGET posizioni il «bravo» non cerca e gioca
   assert.equal(gioca(v, 'normale'), 'C4');
   assert.equal(gioca(v, 'bravo'), 'C4');
 });
+
+// Backlog #7 (01-voce-degli-utenti.md §6.1, P02 e P18): il conto si controlla a occhio. A fine partita (la Briscola è una
+// smazzata sola) le regole mandano le prese in chiaro, divise per seme, con le carte che valgono punti e un contatore
+// che fa 120; durante la partita no: chi ha preso che cosa non si vede (played dice solo quali carte sono uscite).
+const ORDINE_BRISCOLA = [1, 3, 10, 9, 8, 7, 6, 5, 4, 2];
+test('briscola: le prese in chiaro a fine partita (view.conto), mai durante la partita', () => {
+  for (const n of [2, 3, 4]) for (let k = 0; k < 4; k++){
+    const seed = (k * 4241 + n).toString(16).padStart(32, '0');
+    const rng = createRng(seed);
+    const m = createMatch(briscola, { seats: n, seed });
+    const posti = [null, ...Array.from({ length: n }, (_, i) => i)];
+    while (!m.status().over){
+      for (const seat of posti) assert.equal(m.view(seat).conto, undefined, `in ${n}, durante la partita il posto ${seat} non vede il conto`);
+      const seat = m.status().turn;
+      m.act(seat, m.legal(seat)[rng.int(m.legal(seat).length)]);
+    }
+    const s = m.state(), r = m.status().result;
+    for (const seat of posti){
+      const c = m.view(seat).conto;
+      assert.equal(c.unita, 'punti');
+      assert.equal(c.totale, 120, 'il contatore fa 120 punti');
+      assert.deepEqual(c.parti.map((p) => p.n), r.points, 'i punti del conto sono quelli del risultato');
+      c.parti.forEach((p, t) => {
+        assert.deepEqual(Object.keys(p.semi), ['D', 'C', 'S', 'B'], 'i semi in ordine: denari, coppe, spade, bastoni');
+        assert.deepEqual(Object.values(p.semi).flat().sort(), s.won[t].slice().sort(), 'tutte le carte prese dalla parte, nessuna in più');
+        for (const [seme, carte] of Object.entries(p.semi)){
+          assert.ok(carte.every((x) => x[0] === seme), `${seme}: solo carte del seme`);
+          assert.deepEqual(carte.map((x) => ORDINE_BRISCOLA.indexOf(Number(x.slice(1)))), carte.map((x) => ORDINE_BRISCOLA.indexOf(Number(x.slice(1)))).sort((a, b) => a - b), `${seme}: dalla più forte`);
+        }
+        assert.deepEqual(p.fanno, s.won[t].filter((x) => cardPoints(x) > 0).sort(), 'fanno punto le carte che valgono punti');
+        assert.equal(p.fanno.reduce((a, x) => a + cardPoints(x), 0), p.n, 'i punti di una parte sono la somma delle sue carte');
+      });
+    }
+  }
+});
+
+test('briscola: interfaccia del conto — «Le prese» con ogni carta presa, quelle che valgono punti accese, 99 + 21 = 120', () => {
+  const won = [['D1', 'D3', 'C1', 'C3', 'S1', 'S3', 'B1', 'B3', 'D10', 'C10', 'S10', 'D9', 'D2'], []];
+  won[1] = deck40().filter((c) => !won[0].includes(c));
+  const m = createMatch(briscola, { seats: 2, seed: SEED });
+  playOut(m);
+  const s = { ...m.state(), won };
+  const members = [{ seat: 0, name: 'Anna' }, { seat: 1, name: 'Bruno' }];
+  const st = (seat) => ({ table: { members, phase: 'fine' }, me: seat == null ? null : { seat }, view: briscola.view(s, seat), legal: [], status: briscola.status(s) });
+  for (const seat of [0, 1, null]){
+    const html = ui.prese(st(seat));
+    for (const c of deck40()){
+      const faccia = html.match(new RegExp(`<span class="carta[^"]*" data-faccia="${c}"`, 'g')) || [];
+      assert.equal(faccia.length, 1, `${c}: una volta`);
+      assert.equal(/prese-punto/.test(faccia[0]), cardPoints(c) > 0, `${c}: accesa solo se vale punti`);
+    }
+    assert.ok(!/data-card=/.test(html), 'le facce non sono «le» carte (motion.js le farebbe scorrere)');
+    assert.match(html, /99 \+ 21 =/, 'il contatore somma le parti');
+    assert.match(html, /aria-label="In tutto 120 punti: Anna 99, Bruno 21"/);
+    assert.match(html, /<b class="conta-n">120<\/b> <span class="conta-parola">punti<\/span>/);
+    assert.match(html, /<span class="solo-voce">Denari: asso, tre, re, cavallo, due; fanno punto asso, tre, re, cavallo\.<\/span>/, 'al lettore di schermo tutte le carte per seme');
+  }
+  // durante la partita non c'è niente da contare
+  const mid = createMatch(briscola, { seats: 2, seed: SEED });
+  assert.equal(ui.prese({ table: { members, phase: 'partita' }, me: { seat: 0 }, view: mid.view(0), legal: mid.legal(0), status: mid.status() }), '');
+});

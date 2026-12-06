@@ -120,13 +120,22 @@ for (const id of Object.keys(SEATS)){
     }
     const end = play(id);
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
-    assert.match(fin, /class="tv-fine"/);
+    assert.match(fin, /class="tv-fine( fascia)?"/);
     // chi decide se si gioca ancora: la corona, le parole, la sua pedina e il nome
     assert.match(fin, /class="tv-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Ancora\? Decide<\/span><span class="pedina avatar g\d" aria-hidden="true">[^<]+<\/span><b>[^<]+<\/b><\/p>/);
     // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
-    const fine = fin.slice(fin.indexOf('class="tv-fine"'));
-    if (fine.includes('class="dettagli"')){
-      assert.match(fine, /<div class="fine due"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
+    const fine = fin.slice(fin.indexOf('class="tv-fine'));
+    if (fine.startsWith('class="tv-fine fascia"')){
+      // il tavolo mostra il conto dell'ultima smazzata (la tabella e le prese, backlog #7): la fine è una fascia in alto
+      // con titolo, classifica e chi decide; la tabella non si ripete nella fascia (ogni dato una volta)
+      assert.match(fine, /^class="tv-fine fascia"><div class="fine"><h2 class="fine-titolo">[^<]+<\/h2>[\s\S]*?<ol class="fine-punti">/);
+      assert.doesNotMatch(fine, /class="dettagli"|<table/);
+      assert.match(fin, /<div class="tv tv-gioco gioco-[a-z-]+ con-fascia">/);
+      const tavolo = fin.slice(fin.indexOf('<main class="tv-tavolo">'), fin.indexOf('</main>'));
+      assert.match(tavolo, /con-prese[\s\S]*<details class="dettagli" open>[\s\S]*<table[\s\S]*class="prese prese-tv/);
+      assert.equal((fin.match(/<table/g) || []).length, 1, 'una tabella sola sullo schermo');
+    } else if (fine.includes('class="dettagli"')){
+      assert.match(fine, /<div class="fine due( con-prese)?"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
       const destra = fine.slice(fine.indexOf('fine-col-dettagli'));
       assert.equal((fine.match(/<details class="dettagli" open>/g) || []).length, (destra.match(/<details class="dettagli" open>/g) || []).length);
     } else assert.match(fine, /<div class="fine"><h2 class="fine-titolo">/);
@@ -286,7 +295,7 @@ for (const id of Object.keys(SEATS)){
         for (const [code, tv] of [['FINTV', 0], ['FINTE', 1], ['NOMOD', 1]]) assert.match(phoneGameHTML({ code }, st(code, seat, tv), UI[id], null), /<div class="tel-fine-corpo fine">[\s\S]*fine-punti/);
       }
       const tv = tvScreen({ code: 'FINTV' }, st('FINTV', null, 1), UI[id]).html;
-      assert.match(tv, /class="tv-fine"[\s\S]*fine-punti/, 'la TV mostra la classifica completa');
+      assert.match(tv, /class="tv-fine( fascia)?"[\s\S]*fine-punti/, 'la TV mostra la classifica completa');
       // M10: c'è una riga che si accende (salvo la patta), e al più una riga «mio» per lista
       const full = UI[id].result(stateFor(id, m, 0, 'fine'));
       const r = m.status().result;

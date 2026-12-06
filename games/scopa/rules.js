@@ -28,7 +28,7 @@
 //
 // DA FARE (giochi o varianti successive, qui NON implementati): scopa d'assi / asso pigliatutto, napola, re bello,
 // scopone e scopone scientifico, scopa di quindici, chiamarsi fuori, sistemi alternativi di calcolo della primiera.
-import { deck40, rankOf, suitOf, IT_SUITS } from '../../packages/engine/src/cards.js';
+import { deck40, rankOf, suitOf, IT_SUITS, perSeme } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
 
@@ -93,6 +93,20 @@ export function scoreDeal({ won, sweeps }){
   };
   const points = won.map((_, i) => sweeps[i] + Object.values(winners).filter((w) => w === i).length);
   return { cards, coins, settebello: winners.settebello, primiera: primeTotals, primieraCards: prime.map((p) => p.best), sweeps: sweeps.slice(), winners, points };
+}
+
+/**
+ * Il conto in chiaro a fine smazzata (01-voce-degli-utenti.md §6.1, voce 7): per ogni parte le carte prese divise per
+ * seme, in ogni seme dalla carta migliore per la primiera (la prima è quella che conta); le carte che hanno fatto punto
+ * (fanno: il settebello, le quattro della primiera vinta e quelle che il gioco aggiunge in altre, per esempio lo
+ * Scopone); n: quante carte; totale: la somma, 40. L'interfaccia lo disegna e non conta niente.
+ */
+export function contoPrese(won, sum, altre = []){
+  const parti = won.map((w, t) => {
+    const fanno = [...(sum.settebello === t ? [SETTEBELLO] : []), ...(sum.winners.primiera === t ? Object.values(sum.primieraCards[t]) : []), ...(altre[t] || [])];
+    return { semi: perSeme(w, (r) => PRIMIERA[r] * 100 + r), fanno: [...new Set(fanno)].sort(), n: w.length };
+  });
+  return { unita: 'carte', totale: parti.reduce((t, p) => t + p.n, 0), parti };
 }
 
 function dealHands(s){
@@ -199,7 +213,10 @@ export default {
     return s;
   },
 
-  /** seat null = tavolo comune (TV): nessuna carta in mano. Mai il mazzo, i mazzetti coperti o il generatore. */
+  /**
+   * seat null = tavolo comune (TV): nessuna carta in mano. Mai il mazzo, i mazzetti coperti o il generatore. A fine
+   * smazzata i mazzetti si contano in chiaro (conto, contoPrese), come al tavolo vero.
+   */
   view(s, seat){
     const v = {
       phase: s.phase, turn: s.turn, dealer: s.dealer, seats: s.n, deal: s.dealNo,
@@ -209,6 +226,7 @@ export default {
       sweeps: s.sweeps, scores: s.scores, target: s.options.punti,
       teams: Array.from({ length: s.n }, (_, i) => teamOf(s, i)),
       last: s.last, summary: s.phase === 'play' ? null : s.summary,
+      conto: s.phase === 'play' || !s.summary ? null : contoPrese(s.won, s.summary),
     };
     if (seat != null){ v.seat = seat; v.hand = s.hands[seat]; }
     return v;

@@ -296,9 +296,10 @@ export function pedina(st, seat, { classe = '' } = {}){
 /**
  * I conti di dettaglio (punti della smazzata, tabelle): sul telefono stanno chiusi sotto una parola («Punti») e si
  * aprono toccandola (09 §2.2: niente da leggere che non si è chiesto); la TV li mostra aperti (tv.js). titolo: testo
- * semplice, una o due parole.
+ * semplice, una o due parole. aperta: aperti anche sul telefono (i punti a fine smazzata, backlog #7: il conto si
+ * controlla senza cercarlo).
  */
-export const dettagli = (titolo, html) => `<details class="dettagli"><summary>${esc(titolo)}</summary>${html}</details>`;
+export const dettagli = (titolo, html, { aperta = false } = {}) => `<details class="dettagli"${aperta ? ' open' : ''}><summary>${esc(titolo)}</summary>${html}</details>`;
 
 /**
  * M9 · un evento del gioco («Scopa!», «Burraco!»): una scena (scena.js, 13 §5). Questo è l'alias di prima, di livello 2
@@ -317,12 +318,13 @@ export function azioni(btns = []){
 
 /**
  * Riepilogo della mano nel cassetto (§6.3): chi ridà le carte («avanti» in st.legal) ha il nastro e il pulsante, gli
- * altri leggono «Dà le carte Anna». I punti della smazzata li disegna il tavolo del gioco.
+ * altri leggono «Dà le carte Anna». I punti della smazzata li disegna il tavolo del gioco. altri: pulsanti in più
+ * («Le prese», prese.js), dopo quello del mazziere.
  */
-export function fineMano(st, { pulsante = 'Dai le carte' } = {}){
+export function fineMano(st, { pulsante = 'Dai le carte', altri = [] } = {}){
   const puoi = (st?.legal || []).some((a) => a.type === 'avanti');
-  if (puoi) return `${momento('Tocca a te', { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${icona('mazziere')}${pulsante}</button>`])}`;
-  return `${momento(daLeCarte(st))}${azioni()}`;
+  if (puoi) return `${momento('Tocca a te', { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${icona('mazziere')}${pulsante}</button>`, ...altri])}`;
+  return `${momento(daLeCarte(st))}${azioni(altri)}`;
 }
 
 /**

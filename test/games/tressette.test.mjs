@@ -440,3 +440,100 @@ test('tressette: interfaccia — fotogrammi della presa, riepilogo, fine partita
   // chi guarda senza giocare: in quattro vince una coppia, il verbo al plurale (vinceChi)
   assert.match(ui.result({ ...end, me: null }), /^<h2 class="fine-titolo">Vincono [^<]+ e [^<]+<\/h2>/);
 });
+
+// Backlog #7 (01-voce-degli-utenti.md §6.1, P02 e P18): a fine smazzata le prese di ogni parte si contano in chiaro, per
+// seme e dalla più forte, con le carte che contano accese (asso, tre, due, figure), i terzi, l'ultima presa e il
+// contatore che fa 11 punti (i terzi che avanzano non contano). Le accuse si leggono con il nome di chi le ha fatte.
+// Durante la smazzata il conto non c'è (played dice quali carte sono uscite, non chi le ha prese).
+const ORDINE_TS = [3, 2, 1, 10, 9, 8, 7, 6, 5, 4];
+test('tressette: le prese in chiaro a fine smazzata (view.conto), mai durante la smazzata', () => {
+  let fini = 0;
+  for (const n of [2, 4]) for (let k = 0; k < 3; k++){
+    const seed = seedOf(k + n * 7 + 300);
+    const rng = createRng(seed);
+    const m = createMatch(ts, { seats: n, seed, options: { punti: 21 } });
+    const posti = [null, ...Array.from({ length: n }, (_, i) => i)];
+    let guard = 0;
+    while (!m.status().over){
+      const s = m.state();
+      for (const viewer of posti){
+        const v = m.view(viewer);
+        if (s.phase === 'play'){ assert.equal(v.conto, null, `durante la smazzata il posto ${viewer} non vede il conto`); continue; }
+        const c = v.conto, sum = s.summary;
+        assert.equal(c.unita, 'punti');
+        assert.equal(c.totale, 11, 'il contatore fa 11 punti');
+        assert.deepEqual(c.parti.map((p) => p.n), sum.cards, 'i punti delle carte (con l’ultima presa) del riepilogo');
+        assert.deepEqual(c.parti.map((p) => p.terzi), sum.thirds);
+        assert.deepEqual(c.parti.map((p) => p.ultima), c.parti.map((_, t) => sum.last === t));
+        c.parti.forEach((p, t) => {
+          assert.deepEqual(Object.values(p.semi).flat().sort(), s.won[t].slice().sort(), 'tutte le carte prese dalla parte');
+          for (const carte of Object.values(p.semi)){
+            const f = carte.map((x) => ORDINE_TS.indexOf(Number(x.slice(1))));
+            assert.deepEqual(f, f.slice().sort((a, b) => a - b), 'dalla più forte');
+          }
+          assert.deepEqual(p.fanno, s.won[t].filter((x) => thirdsOf(x) > 0).sort(), 'contano asso, tre, due e figure');
+          assert.equal(p.fanno.reduce((a, x) => a + thirdsOf(x), 0), p.terzi);
+        });
+        fini++;
+      }
+      const seat = m.status().turn ?? 0;
+      m.act(seat, m.legal(seat)[rng.int(m.legal(seat).length)]);
+      assert.ok(++guard < 6000);
+    }
+  }
+  assert.ok(fini > 10);
+});
+
+test('tressette ui: a fine smazzata «Le prese», la tabella «Punti» aperta e le accuse con il nome di chi le ha fatte', () => {
+  const { hands } = partition(4, ['D1', 'D2', 'D3', 'C3', 'S3']);   // Anna: napoletana di denari e tre tre; Dario: napoletana di bastoni
+  let s = crafted(4, hands);
+  while (s.phase === 'play') s = playFirst(s);
+  assert.equal(s.phase, 'smazzata');
+  const st = uiState(s, 1);
+  const t = ui.table(st);
+  assert.match(t, /<details class="dettagli" open><summary>Punti<\/summary>/);
+  const acc = t.match(/<ul class="ts-accuse-fine">([\s\S]*?)<\/ul>/)?.[1] || '';
+  assert.ok(/Anna[\s\S]*Napoletana di denari: 3 punti/.test(acc) && /Anna[\s\S]*Tre tre: manca il tre di bastoni: 3 punti/.test(acc) && /Dario[\s\S]*Napoletana di bastoni: 3 punti/.test(acc), acc);
+  assert.ok(!/class="ts-accuse"/.test(t), 'a fine smazzata le accuse non si ripetono ai posti');
+  const html = ui.prese(st);
+  for (const c of deck40()){
+    const f = html.match(new RegExp(`<span class="carta[^"]*" data-faccia="${c}"`, 'g')) || [];
+    assert.equal(f.length, 1, `${c}: una volta`);
+    assert.equal(/prese-punto/.test(f[0]), thirdsOf(c) > 0, `${c}: accesa solo se conta`);
+  }
+  const [a, b] = s.summary.cards;
+  assert.match(html, new RegExp(`${a} \\+ ${b} =`));
+  assert.match(html, /<b class="conta-n">11<\/b> <span class="conta-parola">punti<\/span>/);
+  assert.match(ui.hand(st, null), /data-act="prese"/);
+  // sulla TV il conto sta aperto accanto ai punti
+  assert.ok(ui.table(uiState(s, null)).includes('prese-tv'));
+});
+
+// Backlog #7 sulla TV a fine partita: il conto dell'ultima smazzata (la tabella, le accuse e le prese) sta sul tavolo,
+// sotto la fascia della fine (tv.js); la fascia non ripete la tabella, la tabella non ripete il totale della partita.
+test('tressette: a fine partita la TV ha il conto dell’ultima smazzata sotto la fascia della fine', async () => {
+  const { tvScreen } = await import('../../apps/hub/src/tv.js');
+  for (const n of [2, 4]){
+    const seed = seedOf(n + 40), rng = createRng(seed);
+    const m = createMatch(ts, { seats: n, seed, options: { punti: 21 } });
+    playOut(m, random(rng));
+    const members = Array.from({ length: n }, (_, i) => ({ seat: i, name: ['Anna', 'Bruno', 'Carla', 'Dario'][i] }));
+    const st = (seat) => ({ table: { code: 'ABCDE', game: 'tressette', members, phase: 'fine' }, me: seat == null ? null : { seat }, view: m.view(seat), legal: [], status: m.status() });
+    const tv = tvScreen({ code: 'ABCDE' }, st(null), ui).html;
+    assert.ok(tv.includes('<div class="tv-fine fascia">'), `in ${n}: la fine è una fascia`);
+    const fascia = tv.slice(tv.indexOf('<div class="tv-fine fascia">'));
+    assert.match(fascia, /<ol class="fine-punti">/);
+    assert.doesNotMatch(fascia, /<table|prese-tv/);
+    const tavolo = tv.slice(tv.indexOf('<main class="tv-tavolo">'), tv.indexOf('</main>'));
+    assert.match(tavolo, /<table class="ts-conti">/);
+    assert.doesNotMatch(tavolo, /ts-partita/, 'il totale della partita sta nella classifica, una volta');
+    const s = m.view(null).summary;
+    const prese = tavolo.slice(tavolo.indexOf('class="prese prese-tv'));
+    assert.equal((prese.match(/data-faccia="/g) || []).length, 40, `in ${n}: tutte le 40 carte`);
+    assert.match(prese, new RegExp(`${s.cards.join(' \\+ ')} =`), 'gli addendi sono i punti delle carte del riepilogo');
+    assert.match(prese, new RegExp(`<b class="conta-n">${s.cards[0] + s.cards[1]}</b> <span class="conta-parola">punti</span>`));
+    const tel = ui.result(st(0));
+    assert.match(tel, /<summary>Ultima smazzata<\/summary>/);
+    assert.ok(!tel.includes('ts-partita') && !tel.includes('prese-tv'));
+  }
+});

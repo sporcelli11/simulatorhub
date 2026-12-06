@@ -122,6 +122,39 @@
 .conti td.vince::after { content: " +1"; font-size: var(--fs-1); color: var(--attenzione-testo); }
 .conti tr.totale td, .conti tr.totale th { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; border-top: var(--bordo-2) solid var(--testo); }
 
+/* «Le prese» (prese.js, backlog #7): il conto in chiaro a fine smazzata, nel foglio del telefono e sulla TV. Le facce si
+   coprono da destra, così l'indice in alto a sinistra resta in vista; quelle che fanno punto hanno il bordo d'oro, e la
+   legenda lo dice con lo stesso segno e una parola */
+.prese { display: grid; gap: var(--spazio-2); }
+.prese-parte { display: grid; gap: .5rem; min-width: 0; }
+.prese-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.prese-chi { margin: 0; font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
+.prese-chi .squadra { margin-right: 6px; vertical-align: -.05em; }
+.prese-chi .chi-riga { margin-right: 0; }
+.prese-conti { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.prese-semi { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.prese-carte { display: flex; }
+.prese-carte .carta.mini-faccia { --cw: 40px; margin: 0; }
+.prese-carte .carta.mini-faccia + .carta { margin-left: -16px; }
+.carta.mini-faccia.prese-punto { box-shadow: 0 0 0 3px var(--oro-400); }
+.prese-vuota { margin: 0; color: var(--testo-2); }
+.prese-piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.prese-legenda { display: inline-flex; align-items: center; gap: .6rem; margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
+.prese-segno { flex: none; width: .9em; height: 1.35em; border-radius: 3px; background: var(--carta); box-shadow: 0 0 0 3px var(--oro-400); }
+.prese-somma { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font: 400 var(--fs-conta)/1 var(--font-numeri); font-synthesis: none; }
+/* nel foglio (crema) l'oro chiaro non si vede: l'oro scuro, e le pillole sul crema */
+.foglio-prese .carta.mini-faccia.prese-punto, .foglio-prese .prese-segno { box-shadow: 0 0 0 3px var(--oro-800); }
+.foglio-prese .conta, .foglio-prese .stato-etichetta { background: var(--crema-200); }
+.foglio-prese .conta .ico { color: var(--oro-800); }
+.foglio-prese .prese { margin-top: var(--spazio-1); }
+.foglio-prese .prese-parte + .prese-parte { padding-top: var(--spazio-2); border-top: var(--bordo-1) solid var(--linea); }
+/* il pulsante «Le prese» sotto il risultato della fine */
+.tel-prese { display: flex; justify-content: center; margin: 0; }
+/* la primiera con le sue quattro carte, nella tabella dei punti (Scopa, Scopone) */
+.primiera-carte { display: flex; justify-content: center; margin-top: .3rem; }
+.primiera-carte .carta.mini-faccia { --cw: 40px; margin: 0; }
+.primiera-carte .carta.mini-faccia + .carta { margin-left: -24px; }
+
 /* dettagli (frasi.js dettagli()): chiusi sotto una parola sul telefono, aperti sulla TV */
 .dettagli { margin: 0; }
 .dettagli > summary { display: inline-flex; align-items: center; gap: .5rem; min-height: var(--bersaglio); padding: 0 var(--spazio-2); border-radius: var(--r-pillola);

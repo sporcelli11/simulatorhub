@@ -57,7 +57,7 @@
 // povera [W, formulazione ambigua]; codice alternativo di segnali (ribusso, «la meglio», «tutto fuori») [P];
 // tressette a 36 carte piemontese [W]; tressette in due «a pizzichino» con i pacchetti scoperti [PS]; tressette in
 // tre (col morto), terziglio, a perdere: altri giochi.
-import { deck40, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
+import { deck40, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES, perSeme } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
 
@@ -150,6 +150,17 @@ export function scoreDeal({ won, lastTeam, accuse }){
   const thirds = won.map((w) => w.reduce((t, c) => t + thirdsOf(c), 0));
   const cards = thirds.map((t, i) => Math.floor((t + (i === lastTeam ? 3 : 0)) / 3));
   return { thirds, last: lastTeam, cards, accuse: accuse.slice(), points: cards.map((p, i) => p + accuse[i]) };
+}
+
+/**
+ * Il conto in chiaro a fine smazzata (01-voce-degli-utenti.md §6.1, voce 7): per ogni parte le carte prese divise per
+ * seme dalla più forte, quelle che contano (fanno: asso, tre, due, figure), i terzi, se ha fatto l'ultima presa e i
+ * punti delle carte (n, quelli del riepilogo); totale: la somma, 11. L'interfaccia lo disegna e non conta niente.
+ */
+export function contoPrese(won, sum){
+  const parti = won.map((w, t) => ({ semi: perSeme(w, (r) => STRENGTH[r]), fanno: w.filter((c) => thirdsOf(c) > 0).sort(),
+    n: sum.cards[t], terzi: sum.thirds[t], ultima: sum.last === t }));
+  return { unita: 'punti', totale: parti.reduce((t, p) => t + p.n, 0), parti };
 }
 
 /** Nuova smazzata: cinque carte alla volta a cominciare da chi segue il mazziere. */
@@ -277,7 +288,8 @@ export default {
    * played: carte delle prese già chiuse in questa smazzata (le hanno viste tutti). draws: in due, le carte appena
    * pescate, che per regola si mostrano. accuse: ciò che è stato dichiarato. pending: solo nella vista del
    * giocatore, le accuse che il tavolo segnerà quando gioca la carta (variante «obbligatorie»). vincolo: una frase
-   * («Devi rispondere a coppe.») solo per chi è di turno e ha carte ferme; per tutti gli altri null.
+   * («Devi rispondere a coppe.») solo per chi è di turno e ha carte ferme; per tutti gli altri null. conto: a fine
+   * smazzata le prese di ogni parte in chiaro (contoPrese); durante la smazzata null.
    */
   view(s, seat){
     const v = {
@@ -288,6 +300,7 @@ export default {
       scores: s.scores, target: s.options.punti, options: s.options,
       teams: Array.from({ length: s.n }, (_, i) => teamOf(s.n, i)),
       summary: s.phase === 'play' ? null : s.summary,
+      conto: s.phase === 'play' || !s.summary ? null : contoPrese(s.won, s.summary),
       vincolo: seat != null ? vincoloOf(s, seat) : null,
     };
     if (seat != null){

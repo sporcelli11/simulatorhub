@@ -10,7 +10,8 @@
 // d'arrivo accesi si toccano. sel: la carta alzata (es. 'D7'), { carta, su } mentre si sceglie il gruppo, oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti, prende, unAttimo, valoreFine, squadra, chiFa, chi as chiDi, chiRiga, vinceChi, smazzataN, siVinceA, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
-import { scenePresa } from '../scopa/ui.js';
+import { scenePresa, primieraCarte } from '../scopa/ui.js';
+import { preseHTML, PULSANTE_PRESE } from '../../apps/hub/src/prese.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa } from '../../apps/hub/src/arrivi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 
@@ -35,33 +36,42 @@ const presa = (st, mv) => (mv.sweep ? chiFa(chiDi(st, mv.seat), { testo: `Scopa 
 const pillole = (v, t, { zeri = true, ...opts } = {}) => [(zeri || v.sweeps[t]) && conta('scopa', v.sweeps[t], count(v.sweeps[t], 'scopa', 'scope'), opts),
   (zeri || v.scores[t]) && conta('punti', v.scores[t], count(v.scores[t], 'punto', 'punti'), opts)];
 
-/** Riepilogo dei punti di una smazzata: in vista i punti delle coppie, la tabella nei dettagli (aperti sulla TV). */
+const PARTI = [[0, 2], [1, 3]];
+
+/**
+ * Riepilogo dei punti di una smazzata: la tabella «Punti», aperta anche sul telefono (backlog #7: i punti delle coppie
+ * stanno nella sua riga, una volta sola); la primiera con le sue carte. Sulla TV, a fine smazzata e a fine partita
+ * (l'ultima smazzata, sotto la fascia della fine: tv.js), accanto alla tabella le prese delle coppie (prese.js).
+ * title: false nella fine del telefono, dove la tabella è «Ultima smazzata», chiusa.
+ */
 function summaryHTML(st, { title = true } = {}){
   const v = st.view, s = v.summary, rules = v.rules || {};
   if (!s) return '';
   const cols = [0, 1];
+  // la napola (13 §5, livello 2) si annuncia nel riepilogo della smazzata, nella sua riga, accanto alla coppia che l'ha
+  // fatta; nell'ultima smazzata (fase 'over') la dice già il pannello della fine: nessuna scena sopra
+  const napola = (t) => (title && v.phase !== 'over' && rules.napola && s.napola?.[t] > 0 ? scena({ livello: 2, titolo: 'Napola', sotto: teamName(st, t), carte: ['D1', 'D2', 'D3'], chiave: `sn-${s.deal}-napola-${t}` }) : '');
   const cell = (text, wins, plus = 1) => `<td class="${wins ? 'sn-vince' : ''}">${text}${wins ? ` <span class="sn-punto">+${plus}</span>` : ''}</td>`;
   const row = (label, fn) => `<tr><th scope="row">${label}</th>${cols.map(fn).join('')}</tr>`;
   const rows = [
     row('Carte', (t) => cell(s.cards[t], s.winners.cards === t)),
     row('Denari', (t) => cell(s.coins[t], s.winners.coins === t)),
     row('Settebello', (t) => cell(s.settebello === t ? 'sì' : '—', s.settebello === t)),
-    row('Primiera', (t) => cell(s.primiera[t] == null ? 'manca un seme' : s.primiera[t], s.winners.primiera === t)),
+    row('Primiera', (t) => cell(`${s.primiera[t] == null ? 'manca un seme' : s.primiera[t]}${primieraCarte(teamName(st, t), s.primieraCards?.[t])}`, s.winners.primiera === t)),
     rules.reBello ? row('Re bello', (t) => cell(s.reBello === t ? 'sì' : '—', s.reBello === t)) : '',
-    rules.napola ? row('Napola', (t) => cell(s.napola[t] ? `fino al ${s.napola[t]}` : '—', s.napola[t] > 0, s.napola[t])) : '',
+    rules.napola ? row('Napola', (t) => cell(`${s.napola[t] ? `fino al ${s.napola[t]}` : '—'}${napola(t)}`, s.napola[t] > 0, s.napola[t])) : '',
     row('Scope', (t) => cell(s.sweeps[t], s.sweeps[t] > 0, s.sweeps[t])),
     `<tr class="sn-somma"><th scope="row">Punti della smazzata</th>${cols.map((t) => `<td>${s.points[t]}</td>`).join('')}</tr>`,
-    `<tr class="sn-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>`,
+    // alla fine della partita il totale sta già nelle righe della classifica (sulla TV nella fascia della fine, sopra la
+    // tabella): qui non si ripete (ogni dato una volta)
+    v.phase !== 'over' ? `<tr class="sn-partita"><th scope="row">Partita (si vince a ${v.target})</th>${cols.map((t) => `<td>${v.scores[t]}</td>`).join('')}</tr>` : '',
   ].join('');
   const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
   const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${squadra(t)}${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
-  // la napola (13 §5, livello 2) si annuncia nel riepilogo della smazzata, accanto ai punti della coppia che l'ha fatta;
-  // nell'ultima smazzata (fase 'over') la dice già il pannello della fine: nessuna scena sopra
-  const napola = (t) => (title && v.phase !== 'over' && rules.napola && s.napola?.[t] > 0 ? scena({ livello: 2, titolo: 'Napola', sotto: teamName(st, t), carte: ['D1', 'D2', 'D3'], chiave: `sn-${s.deal}-napola-${t}` }) : '');
-  const chi = title ? `<ul class="sn-smazzata">${cols.map((t) => `<li><span>${squadra(t)}${esc(teamName(st, t))}</span>${conta('punti', s.points[t], `${count(s.points[t], 'punto', 'punti')} nella smazzata`)}${napola(t)}</li>`).join('')}</ul>` : '';
-  return `<div class="sn-riepilogo">${title ? `<h3 class="sn-titolo">Smazzata ${s.deal}</h3>` : ''}${nap}${chi}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella)}</div>`;
+  const prese = title && !st.me && v.phase !== 'play' ? preseHTML(st, PARTI, { tv: true, coppie: true }) : '';
+  return `<div class="sn-riepilogo${prese ? ' con-prese' : ''}">${title ? `<h3 class="sn-titolo">Smazzata ${s.deal}</h3>` : ''}${nap}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella, { aperta: title })}${prese}</div>`;
 }
 
 export default {
@@ -131,12 +141,15 @@ export default {
       centre = `<div class="sn-tavola" role="group" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}`;
     }
     // sn-mano-lunga: sul telefono la mano va su due file (più di 5 carte) e al tavolo resta meno altezza
-    return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}" ${DROP_TAVOLO}>${teams}${seats}<div class="sn-centro${gioco}">${centre}</div>${info}</div>`;
+    // sn-fine: a fine smazzata il riepilogo (la tabella aperta, sulla TV anche le prese) prende tutta la larghezza e i
+    // posti di lato si tolgono, come nel Tressette (.ts-fine)
+    const fine = v.summary && v.phase !== 'play' ? ' sn-fine' : '';
+    return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}${fine}" ${DROP_TAVOLO}>${teams}${seats}<div class="sn-centro${gioco}">${centre}</div>${info}</div>`;
   },
 
   hand(st, sel){
     const v = st.view;
-    if (v.phase === 'smazzata') return fineMano(st);
+    if (v.phase === 'smazzata') return fineMano(st, { altri: [v.conto && PULSANTE_PRESE] });
     const hand = sorted(v.hand || []);
     const carta = cartaScelta(sel);
     const cards = hand.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, carta, movesOf(st, c)) })).join('');
@@ -185,6 +198,11 @@ export default {
     return tieniPresa(movesOf(st, cartaScelta(sel)), sel);
   },
 
+  /** Il foglio «Le prese» del telefono (prese.js): a fine smazzata le carte prese da ogni coppia, per seme. */
+  prese(st){
+    return preseHTML(st, PARTI, { tv: false, coppie: true });
+  },
+
   /** Pulsanti che non sono carte: «avanti» dà le carte della smazzata successiva. */
   act(st, name){
     if (name === 'avanti' && (st.legal || []).some((a) => a.type === 'avanti')) return { type: 'avanti' };
@@ -197,8 +215,10 @@ export default {
     groups.sort((a, b) => (b.team === r.winners[0]) - (a.team === r.winners[0]));
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const title = mine == null ? vinceChi([groups[0].team, groups[0].team + 2].map((s) => nameOf(st, s))) : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
-    return `<h2 class="fine-titolo">${title}</h2>${r.napoleone ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
+    // sulla TV la tabella dell'ultima smazzata (con il napoleone) e le prese stanno sul tavolo, sotto la fascia della
+    // fine (tv.js): qui non si ripetono
+    return `<h2 class="fine-titolo">${title}</h2>${r.napoleone && st.me ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
       <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, [g.team, g.team + 2])}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${squadra(g.team)}${chiRiga(st, [g.team, g.team + 2])}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
-      ${summaryHTML(st, { title: false })}`;
+      ${st.me ? summaryHTML(st, { title: false }) : ''}`;
   },
 };
