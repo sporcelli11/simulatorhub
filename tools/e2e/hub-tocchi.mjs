@@ -60,6 +60,9 @@ const nome = async (p, chi) => { await p.fill('[data-form="nome"] input[name="na
 const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
 /** Gioca la prima carta giocabile: un tocco; se la carta resta solo scelta (doppio tocco), il secondo. */
 async function giocaCarta(p){
+  // briscola al meglio di 3 (scelta di base): fra le smazzate chi dà le carte tocca «Dai le carte»
+  const avanti = p.locator('[data-act="avanti"]');
+  if (await avanti.count()){ await avanti.first().click({ timeout: 1000 }).catch(() => {}); return true; }
   const card = p.locator('.tel-mano [data-play]:not([aria-disabled="true"]):not([disabled])').first();
   if (!await card.count()) return false;
   const id = await card.getAttribute('data-play');

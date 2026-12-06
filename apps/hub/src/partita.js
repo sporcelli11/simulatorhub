@@ -74,7 +74,7 @@ export function rigaRisultato(html){
     const i = righe.findIndex((x) => x.mio);
     if (i >= 0 && righe.length === 2 && righe.every((x) => /^-?\d+$/.test(x.n))){
       const a = righe[i], b = righe[1 - i];
-      return { titolo, punti: `<p class="fine-segna">${a.ico}<b>${a.n}</b> a <b>${b.n}</b>${a.parola ? ` ${b.parola || a.parola}` : ''}</p>` };
+      return { titolo, punti: `<p class="fine-segna">${a.ico}<b>${a.n}</b> a <b>${b.n}</b>${a.parola ? ` ${a.n !== '1' ? a.parola : (b.parola || a.parola)}` : ''}</p>` };
     }
   }
   return { titolo, punti: '' };

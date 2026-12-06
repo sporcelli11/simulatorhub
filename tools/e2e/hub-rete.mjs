@@ -110,6 +110,9 @@ const page = async (opts, label, prepara) => {
 const shot = async (p, name) => { await p.waitForTimeout(450); return p.screenshot({ path: `${OUT}rete-${name}.png` }); };
 const step = (s) => console.log('·', s);
 async function giocaCarta(p){
+  // briscola al meglio di 3 (scelta di base): fra le smazzate chi dà le carte tocca «Dai le carte»
+  const avanti = p.locator('[data-act="avanti"]');
+  if (await avanti.count()){ await avanti.first().click({ timeout: 1000 }).catch(() => {}); return true; }
   const card = p.locator('.tel-mano [data-play]:not([aria-disabled="true"]):not([disabled])').first();
   if (!await card.count()) return false;
   const id = await card.getAttribute('data-play');
@@ -298,7 +301,10 @@ try {
   // ogni riga della fine: l'icona, il numero e la parola («75 punti», valoreFine di frasi.js); si sommano i numeri
   const points = await tv.$$eval('.fine-punti .fine-n', (els) => els.map((e) => Number(e.textContent)));
   assert.equal(points.length, 2, `due righe con i punti (${points.length})`);
-  assert.equal(points.reduce((a, b) => a + b, 0), 120, 'i punti in tutto sono 120: nessuna carta persa');
+  // al meglio di 3 (scelta di base, 06/12): la fine conta le smazzate vinte, chi vince ne ha 2 (le carte di ogni
+  // smazzata, 120 punti in tutto, le contano le prove del motore in test/games/briscola.test.mjs)
+  assert.equal(Math.max(...points), 2, `al meglio di 3: chi vince ha 2 smazzate (${points})`);
+  assert.ok(points.reduce((a, b) => a + b, 0) <= 3, `al più 3 smazzate (${points})`);
   await anna.waitForSelector('.tel-fine');
   await shot(tv, 'tv-fine');
   assert.equal(await anna.evaluate(() => window.__blocchiAttivi()), 0, 'a partita finita il telefono si spegne come sempre');

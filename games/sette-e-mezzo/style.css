@@ -96,6 +96,9 @@
 .sm-breve { display: none; }
 .tv-tavolo .sm-molti .sm-lungo { display: none; }
 .tv-tavolo .sm-molti .sm-breve { display: inline; }
+/* sul telefono il tavolo è piccolo e le parole contano (hub-partita P, tetto 12): «Doppio» e i gettoni, come sulla TV affollata */
+.tel-tavolo .sm-lungo { display: none; }
+.tel-tavolo .sm-breve { display: inline; }
 
 /* ---- telefono: tavolo in piccolo (il tuo posto non c'è: i tuoi gettoni e la mano sono nella barra) ---- */
 .tel-tavolo .sm { font-size: 1rem; gap: 6px; }
