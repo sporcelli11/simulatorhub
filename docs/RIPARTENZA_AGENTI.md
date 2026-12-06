@@ -24,7 +24,8 @@ ultime scelte dell'utente).
    ```sh
    git fetch docs/handoff/rami-locali/ondate-06-12.bundle \
      unione/ondata3:unione/ondata3 ci/posti:ci/posti ci/conto:ci/conto ci/ritmo:ci/ritmo \
-     ci/rete2:ci/rete2 ci/cucu-giro:ci/cucu-giro ci/piattaforma:ci/piattaforma prova/sigillo:prova/sigillo
+     ci/rete2:ci/rete2 ci/cucu-giro:ci/cucu-giro ci/varianti:ci/varianti ci/piattaforma:ci/piattaforma \
+     ci/leghe2:ci/leghe2 prova/sigillo:prova/sigillo
    git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infra/fondamenta
    ```
 3. **Una cartella di lavoro per ramo.**
@@ -252,3 +253,17 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   - `ci/varianti` e `ci/leghe2` erano a metà e non committati (persi se la sessione si chiude prima che finiscano);
   - per `ci/rete2` e `ci/cucu-giro` non so se verifica e seconda passata siano finite.
 - Prossimo passo: §5 punto 1, la batteria intera su `unione/ondata3`, poi la pubblicazione.
+
+### 2026-12-06 11:05 · coordinatore · interruzione per il limite d'uso (99%)
+- Fermati i flussi e la batteria. Il lavoro a metà è committato come «NON verificato» e salvato nel pacchetto:
+  - `ci/cucu-giro` `cfe01f9`: modifiche a `main.js` e `regole.js` dopo `f54fd8c`;
+  - `ci/piattaforma` `95b1750`: documenti dopo `6e5b516`;
+  - `ci/leghe2` `1e76070`: date, metalli e formati a metà.
+- Arrivati prima dell'interruzione:
+  - `ci/rete2` `5c7187c`: realizzato, verifica non conclusa;
+  - `ci/varianti` `f288f1a`: ricerca committata, 12 opzioni proposte, verifica non conclusa.
+- Mai iniziati: `ci/sigillo` e `ci/tavolo-t0`.
+- Batteria su `unione/ondata3`: 9 prove su 18 girate prima dello stop, 8 verdi lette; l'esito di `hub-tocchi` non è
+  stato controllato. Va rifatta intera.
+- Prossimo passo: §5 punto 1. Per ogni ramo con «NON verificato» si guarda il diff e si lancia il verificatore della
+  sua voce in `docs/handoff/flussi/`.
