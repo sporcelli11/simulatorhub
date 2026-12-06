@@ -25,9 +25,12 @@ function stateFor(id, m, seat, phase){
     me: seat == null ? null : { id: `g${seat}`, name: NAMES[seat], capo: seat === 0, seat },
     view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() };
 }
+// mazzo fisso: con un mazzo a caso una Scala 40 giocata a mosse casuali a volte non finiva entro max mosse (la prova
+// «fine in modo TV» cadeva circa una volta su cinque); le mosse restano quelle scelte da rng(17)
+const SEME_PROVA = '00000000000000000000000000000011';
 function play(id, { until = () => false, max = 20000 } = {}){
   const g = GAMES[id], n = SEATS[id];
-  const m = createMatch(g.rules, { seats: n, options: resolveOptions(g.rules, OPTS[id] || {}) });
+  const m = createMatch(g.rules, { seats: n, seed: SEME_PROVA, options: resolveOptions(g.rules, OPTS[id] || {}) });
   const rnd = rng(17);
   for (let k = 0; k < max && !m.status().over && !until(m, k); k++){
     const who = Array.from({ length: n }, (_, s) => s).filter((s) => m.legal(s).length);
