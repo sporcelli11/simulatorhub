@@ -322,7 +322,7 @@ export const GUIDE = Object.freeze({
   },
 
   rubamazzo: {
-    chiave: 'Si prende solo la carta di pari valore, mai per somma. Se puoi prendere dalla tavola, devi fare una presa.',
+    chiave: 'Qui non si prende per somma: solo la carta di pari valore. Se puoi prendere dalla tavola, devi fare una presa.',
     passi: [
       'Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.',
       'Giochi una carta: prendi dalla tavola quella di pari valore, oppure rubi il mazzetto di un altro se in cima c’è una carta uguale alla tua.',
@@ -335,7 +335,7 @@ export const GUIDE = Object.freeze({
         'Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.',
       ] },
       { titolo: 'Come si prende', punti: [
-        'Prendi dalla tavola una carta di pari valore. Non si prende per somma.',
+        'Prendi dalla tavola una carta di pari valore. Di solito non si prende per somma.',
         'Se puoi prendere dalla tavola, devi fare una presa: dalla tavola oppure rubando un mazzetto.',
         'Le carte che prendi formano il tuo mazzetto, con la carta giocata scoperta in cima.',
         'Di ogni mazzetto si vede solo la carta in cima.',
