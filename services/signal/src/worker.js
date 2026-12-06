@@ -67,7 +67,8 @@ async function instrada(request, env, ctx){
   const tg = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})$/);
   if (tg && request.method === 'GET'){
     if (!isCode(tg[1])) return new Response(JSON.stringify({ error: 'non-trovato' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-    return env.TABLES.get(env.TABLES.idFromName(tg[1])).fetch(new Request(new URL(`/esiste${url.search}`, url)));
+    const ns = tavoli(env);                        // dove è nato il tavolo (in UE con TAVOLI_GIURISDIZIONE)
+    return ns.get(ns.idFromName(tg[1])).fetch(new Request(new URL(`/esiste${url.search}`, url)));
   }
   const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
   if (tm){
