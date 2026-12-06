@@ -88,8 +88,8 @@ try {
   for (const m of ['tv', 'telefoni', 'computer']) assert.equal(await anna.locator(`.inizio [data-modo="${m}"]`).count(), 1, `modo ${m}`);
   assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
   // sul telefono l'Inizio resta entro 15 parole visibili (09 §2.5, come contaParole di hub-partita.mjs): sotto il marchio
-  // solo «Gratis» e niente «Usa come tavolo», che è per gli schermi grandi (voci 5 e 10 del confronto)
-  assert.equal((await anna.innerText('.inizio .inizio-promessa')).trim(), 'Gratis');
+  // niente promessa sotto il marchio (non decisa dall'utente) e niente «Usa come tavolo», che è per gli schermi grandi (voce 5)
+  assert.equal(await anna.locator('.inizio .inizio-promessa').count(), 0, 'nessuna promessa sotto il marchio');
   assert.equal(await anna.locator('.inizio [data-act="schermo-tavolo"]').isVisible(), false, '«Usa come tavolo» non c\'è sul telefono');
   const paroleInizio = await anna.evaluate(() => {
     const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false; } return el.getClientRects().length > 0; };

@@ -257,6 +257,12 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       table.members = table.members.filter((m) => !(m.bot && m.id === msg.id));
       return before === table.members.length ? fail('bot', 'Questo computer non è al tavolo.') : done();
     }
+    case 'pronto': {
+      // il segno «pronto» è un'informazione del salotto, non del gioco: il capotavola può partire anche senza
+      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      me.pronto = msg.on === true;
+      return done();
+    }
     case 'via':
     case 'ancora': {
       if (!capo) return fail('capotavola', 'Dà il via il capotavola.');
@@ -267,6 +273,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (!seatsAllowed(g.rules, n)) return fail('giocatori', seatsMessage(g.rules, n));
       // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo. Si siedono tutti i
       // presenti, anche chi è arrivato a partita finita.
+      for (const x of table.members) delete x.pronto;   // a ogni partita si ricomincia da «seduto»
       const order = table.members.map((m) => m.id);
       const shift = g.rules.rotateDeal === false ? 0 : table.played % n;   // nei giochi con il banco, lo tiene il capotavola
       table.seats = [...order.slice(shift), ...order.slice(0, shift)];
@@ -336,17 +343,18 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
 }
 
 /** Ciò che un collegamento può sapere. online: insieme degli id dei giocatori collegati in questo momento;
- *  tvs: quante TV sono collegate (table.tv: il telefono sa se la TV del tavolo c'è, senza un pulsante TV in partita). */
-export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}){
+ *  tvs: quante TV sono collegate (table.tv: il telefono sa se la TV del tavolo c'è, senza un pulsante TV in partita).
+ *  entrando: quanti telefoni sono collegati e non hanno ancora detto il nome (table.entrando: «Sta entrando» nel salotto). */
+export function stateFor(table, att, { games, online = new Set(), tvs = 0, entrando = 0 } = {}){
   const me = memberOf(table, att);
   const capo = capoOf(table);
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
-      members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
+      members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), pronto: !m.bot && !!m.pronto, seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
   };

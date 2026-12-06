@@ -621,3 +621,12 @@ fuori dal repository (il repository è pubblico).
   `ci/cucu-giro`, `ci/piattaforma`, `prova/sigillo`), istruzioni dei flussi e batteria in `docs/handoff/flussi/`. La
   terza ondata è unita in `unione/ondata3` (`d72ae6d`, `npm test` 893 verdi, batteria 5 su 18 al salvataggio) ma non
   pubblicata.
+- Passo 19 (06/12/2026): **revisione UX/UI di tutto il prodotto**, chiesta dall'utente («analizza tutto, proponimi le tue
+  modifiche»; poi mappa delle storie, percorso, inventario delle schermate, due versioni per schermata, 15 scelte
+  registrate sul canvas con le sue risposte). Il lavoro sul canvas non è nel repository. Realizzato in codice sul ramo locale
+  `ux/partita-briscola-seme` (non pubblicato): vedi la voce di oggi del Registro in `docs/RIPARTENZA_AGENTI.md` §8, con
+  l'elenco di ciò che è fatto, delle prove e di ciò che resta (conto della serata, suoni, dominio breve, Home A completa,
+  Burraco in orizzontale). Decisioni dell'utente di questo passo: A in quasi tutte le schermate; Salotto A con l'elenco dei
+  partecipanti di B e gli stati (sta entrando, seduto, pronto); Invita A senza WhatsApp; Partita B senza il pulsante «Gioca»;
+  sì all'annullo della carta; via il trofeo delle Leghe; «Tavolata» resta il nome; via la frase «Gratis, senza pubblicità,
+  senza account» dalla Home, dai metadati e da «Come funziona».

@@ -83,7 +83,7 @@ for (const id of Object.keys(SEATS)){
     assert.ok(m.status().over, 'la partita finisce');
     const capo = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 0, 'fine'), UI[id], null);
     assert.match(capo, /<div class="tel-fine-corpo fine">/);
-    assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora"><svg[^]*?<\/svg>Ancora<\/button><button class="btn chiaro" type="button" data-act="cambia-gioco"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
+    assert.match(capo, /<div class="tel-fine-piede"><button class="btn" type="button" data-act="ancora"><svg[^]*?<\/svg>Rigioca<\/button><button class="btn chiaro" type="button" data-act="cambia-gioco"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
     const ospite = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 1, 'fine'), UI[id], null);
     assert.match(ospite, /data-act="regole"><svg[^]*?<\/svg>Regole<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/);
     // chi decide: la corona, «Decide», la pedina e il nome del capotavola scritti; al lettore di schermo la frase intera

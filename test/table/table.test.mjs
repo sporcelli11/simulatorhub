@@ -59,6 +59,25 @@ test('tavolo: un nome già preso prende un numero, «Nonna 2», anche cambiando 
   assert.equal(t2.table.members[3].name, 'Zio Pino 2');
 });
 
+// salotto (revisione UX del 06/12): «Pronto» e «Sta entrando» sono segni del salotto, non del gioco
+test('salotto: «pronto» lo segna chi è seduto, si vede a tutti, il via lo toglie; «entrando» è quello che dice chi ospita', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  await send(table, atts[0], { t: 'gioco', game: 'briscola' });
+  assert.equal(stateFor(table, atts[0], { games }).table.members[1].pronto, false);
+  assert.ok((await send(table, atts[1], { t: 'pronto', on: true })).ok);
+  assert.equal(stateFor(table, atts[0], { games }).table.members[1].pronto, true, 'lo vede anche il capotavola');
+  assert.equal(stateFor(table, atts[1], { games }).table.members[1].pronto, true);
+  assert.ok((await send(table, atts[1], { t: 'pronto', on: false })).ok);
+  assert.equal(stateFor(table, atts[0], { games }).table.members[1].pronto, false);
+  await send(table, atts[1], { t: 'pronto', on: true });
+  assert.ok((await send(table, atts[0], { t: 'via' })).ok);
+  assert.equal(stateFor(table, atts[0], { games }).table.members[1].pronto, false, 'a ogni partita si ricomincia da «seduto»');
+  assert.equal((await send(table, atts[1], { t: 'pronto', on: true })).error, 'iniziata', 'a partita iniziata non si segna');
+  assert.equal((await send(table, { role: 'p' }, { t: 'pronto', on: true })).error, 'ospite', 'chi non ha detto il nome non è seduto');
+  assert.equal(stateFor(table, atts[0], { games }).table.entrando, 0);
+  assert.equal(stateFor(table, atts[0], { games, entrando: 2 }).table.entrando, 2, 'quanti sono collegati e non hanno ancora il nome');
+});
+
 test('tavolo: solo il capotavola sceglie e dà il via; numero di giocatori controllato', async () => {
   const { table, atts } = await seated(['Anna', 'Bruno']);
   assert.equal((await send(table, atts[1], { t: 'gioco', game: 'briscola' })).error, 'capotavola');

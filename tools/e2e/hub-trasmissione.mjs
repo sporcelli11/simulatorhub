@@ -248,8 +248,8 @@ try {
   }
   await schermo.goto(srv.url);
   await schermo.waitForSelector('.inizio [data-act="schermo-tavolo"]');
-  // da 600 px in su la riga sotto il marchio è intera e c'è il pulsante (sul telefono no: hub-tavolo.mjs)
-  assert.equal((await schermo.innerText('.inizio .inizio-promessa')).trim(), 'Gratis, senza pubblicità, senza account');
+  // da 600 px in su c'è il pulsante (sul telefono no: hub-tavolo.mjs); nessuna promessa sotto il marchio
+  assert.equal(await schermo.locator('.inizio .inizio-promessa').count(), 0);
   assert.equal((await schermo.innerText('.inizio [data-act="schermo-tavolo"] span:not(.solo-voce)')).trim(), 'Usa come tavolo');
   await schermo.focus('.inizio .gioca-modo');
   for (let i = 0; i < 4 && !await schermo.evaluate(() => document.activeElement?.dataset.act === 'schermo-tavolo'); i++) await schermo.keyboard.press('ArrowDown');

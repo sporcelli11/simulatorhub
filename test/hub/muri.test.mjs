@@ -17,7 +17,7 @@ globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.ex
 globalThis.document ??= { documentElement: { dataset: {}, requestFullscreen(){} } };
 const { CATALOG } = await import('../../games/catalog.js');
 const { GAMES } = await import('../../games/index.js');
-const { menuScreen, PROMESSA } = await import('../../apps/hub/src/menu.js');
+const { menuScreen } = await import('../../apps/hub/src/menu.js');
 const { regoleHTML, predefinite, RIGA_COMPUTER } = await import('../../apps/hub/src/regole.js');
 const { invitaHTML, testoInvito } = await import('../../apps/hub/src/menu-tavolo.js');
 const { tvSalottoHTML } = await import('../../apps/hub/src/tv-salotto.js');
@@ -77,26 +77,22 @@ test('la prova dei muri li trova davvero', () => {
 });
 
 // ---------- le righe che dicono ciò che è vero ----------
-// sul telefono resta «Gratis» (menu.css nasconde .promessa-resto sotto i 600 px): l'Inizio resta entro 15 parole
-const RIGA_PROMESSA = '<p class="inizio-promessa">Gratis<span class="promessa-resto">, senza pubblicità, senza account</span></p>';
-test('inizio: sotto il marchio «Gratis, senza pubblicità, senza account» (sul telefono «Gratis»), anche con «Torna al tavolo»', () => {
-  assert.equal(PROMESSA, 'Gratis, senza pubblicità, senza account');
+// la frase «Gratis, senza pubblicità, senza account» non è una decisione dell'utente (06/12/2026): l'Inizio non la mostra
+test('inizio: nessuna promessa «gratis, senza pubblicità, senza account» sotto il marchio, nemmeno con «Torna al tavolo»', () => {
   const oggi = new Date('2026-12-06T10:00:00');
   const html = menuScreen({ view: 'inizio' }, { oggi }).html;
-  const testa = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
-  assert.ok(testa.indexOf('<a class="marchio"') < testa.indexOf(RIGA_PROMESSA), 'nella barra, dopo il marchio');
-  assert.equal(html.split('class="inizio-promessa"').length - 1, 1, 'una volta sola');
-  assert.equal(RIGA_PROMESSA.replace(/<[^>]+>/g, ''), PROMESSA, 'le due parti fanno la riga intera, senza spazi in più');
+  assert.equal(html.includes('inizio-promessa'), false);
+  assert.doesNotMatch(html, /senza pubblicità/i);
   try {
     ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
-    assert.ok(menuScreen({ view: 'inizio' }, { oggi }).html.includes(RIGA_PROMESSA), 'anche quando il nome del marchio lascia posto al tavolo');
+    assert.equal(menuScreen({ view: 'inizio' }, { oggi }).html.includes('inizio-promessa'), false);
   } finally { ricordo.set('tavolata.tavoli', null); }
 });
 
-test('la descrizione della pagina (meta description) dice gratis, senza pubblicità, senza account e niente da installare', () => {
+test('la descrizione della pagina (meta description) dice niente da installare e non promette «gratis, senza pubblicità, senza account»', () => {
   const d = leggi('apps/hub/index.html').match(/<meta name="description" content="([^"]*)">/)?.[1] || '';
-  assert.match(d, /Gratis, senza pubblicità, senza account/);
-  assert.match(d, /niente da installare/);
+  assert.doesNotMatch(d, /gratis|senza pubblicità|senza account/i);
+  assert.match(d, /niente da installare/i);
   assert.ok(d.length <= 170, `descrizione di ${d.length} caratteri: i motori di ricerca tagliano dopo circa 160`);
 });
 
@@ -107,13 +103,13 @@ test('l\'invito dice che basta toccare il link e non c\'è niente da installare'
   assert.doesNotMatch(testoInvito('ABCDE', url, 'Briscola'), /soldi|scommess|vincit/i);
 });
 
-test('«Come funziona»: «Si paga qualcosa?» e il tempo per il turno, una domanda ciascuno', () => {
+test('«Come funziona»: il tempo per il turno e il denaro; niente promesse «gratis», «senza pubblicità», «senza account» (non decise)', () => {
   const html = menuScreen({ view: 'come' }).html;
   const dom = Object.fromEntries([...html.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)].map((m) => [m[1], m[2]]));
-  assert.equal(dom['Si paga qualcosa?'], 'No: è tutto gratis e non c’è pubblicità.');
   assert.equal(dom['C’è un tempo per il turno?'], 'No: pensi quanto vuoi e nessuno può toglierti dal tavolo.');
   assert.ok(dom['Si gioca con il denaro?'], 'la domanda sul denaro resta');
-  for (const parola of ['gratis', 'pubblicità']) assert.equal((vista(html).match(new RegExp(parola, 'gi')) || []).length, 1, `«${parola}» una volta sola`);
+  assert.equal(dom['Si paga qualcosa?'], undefined, 'la domanda sul prezzo non c’è più');
+  for (const parola of ['gratis', 'pubblicità', 'senza account', 'niente account']) assert.equal((vista(html).match(new RegExp(parola, 'gi')) || []).length, 0, `«${parola}» non compare`);
 });
 
 test('regole: nei giochi con il computer una riga dice che vede solo quello che vedresti tu al suo posto; nella pagina e nel foglio, una volta', () => {

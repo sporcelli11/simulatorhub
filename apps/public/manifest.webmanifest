@@ -1,0 +1,11 @@
+{
+  "name": "Tavolata",
+  "short_name": "Tavolata",
+  "description": "I giochi di carte e da tavolo di sempre. Il telefono è la tua mano, la TV è il tavolo.",
+  "lang": "it",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0A463D",
+  "theme_color": "#0E5A4F",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

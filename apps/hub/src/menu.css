@@ -22,6 +22,11 @@ header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(
 .barra-titolo { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 var(--fs-titolo-piccolo)/1.05 var(--font-titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barra-vuoto { flex: 1 1 auto; }
 .barra .chip { flex: none; }
+/* telefono: il chip del modo mostra solo il segno (la parola resta nell'aria-label), così il titolo «Che gioco?» sta intero
+   (a 390 px diventava «Che gioc…», revisione UX del 06/12) */
+@media (max-width: 430px) {
+  .barra .chip-modo span { display: none; }
+}
 
 /* ---------- inizio (08 S1-S5, 09 §4): mano dei modi, «Gioca …», caselle del codice ---------- */
 .barra-inizio .marchio { display: inline-flex; align-items: center; gap: .75rem; min-height: var(--bersaglio); margin: 0 auto 0 0; color: var(--testo); text-decoration: none;
@@ -30,10 +35,17 @@ header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(
   box-shadow: 0 3px 0 var(--oro-spessore); }
 .marchio-tondo .logo { width: 2rem; height: 2rem; }
 .barra-inizio .torna { margin-right: auto; min-width: 0; }
-/* sotto il marchio, su una riga sua, quello che è già vero (voce 10): una descrizione, non un dato */
 header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
-.inizio-promessa { flex: 1 1 100%; margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
 .torna span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* telefono stretto: con «Torna al tavolo» il marchio, il chip e i due tondi stanno su una riga sola se del chip resta il
+   codice (il nome del gioco c'è nell'aria-label); prima i tondi andavano a capo sotto il marchio (revisione UX del 06/12) */
+@media (max-width: 430px) {
+  .barra-inizio .torna span { display: none; }
+}
+/* telefoni bassi (360×640): spazi più stretti, così l'Inizio sta in uno schermo e il codice non esce dalla piega */
+@media (max-height: 700px) {
+  .inizio-corpo { gap: var(--spazio-2); }
+}
 .torna b { font-weight: 400; letter-spacing: .08em; }
 .inizio-corpo { display: flex; flex-direction: column; gap: var(--spazio-3); max-width: 30rem;
   min-height: calc(100vh - 5.625rem); min-height: calc(100dvh - 5.625rem); }
@@ -73,9 +85,9 @@ button.bt.entra-codice:active { box-shadow: 0 1px 0 var(--spessore); transform: 
 .inizio-corpo .schermo-tavolo { align-self: center; margin-top: calc(var(--spazio-2) - var(--spazio-3)); font-size: var(--fs-2); color: var(--testo-2); }
 .inizio-corpo .schermo-tavolo .ico { width: 1.25rem; height: 1.25rem; }
 /* sul telefono l'Inizio resta entro 15 parole (09 §2.5): «Usa come tavolo» è per gli schermi grandi (tablet, computer,
-   browser della TV) e sotto il marchio resta «Gratis» */
+   browser della TV) */
 @media (max-width: 599.98px) {
-  .inizio-corpo .schermo-tavolo, .inizio-promessa .promessa-resto { display: none; }
+  .inizio-corpo .schermo-tavolo { display: none; }
 }
 .entra-corpo .codice { margin-top: var(--spazio-4); }
 
@@ -236,4 +248,35 @@ button.modo-scelta[data-modo="telefoni"] .ico { background: var(--azzurro-500); 
   .scheda-dettagli { grid-column: 1; grid-row: 2; }
   .scheda-fascia { height: 11rem; }
   .scheda-fascia .mazzetto { --cw: 6rem; }
+}
+
+/* ---------- Come funziona in tre passi (scelta D9) ---------- */
+.passi { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-2); }
+.passo { display: flex; align-items: center; gap: var(--spazio-2); padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); }
+.passo-tondo { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900); }
+.passo-tondo .ico { width: 1.75rem; height: 1.75rem; }
+.passo-testo { display: grid; gap: .25rem; min-width: 0; font: 400 var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
+.passo-testo b { font: 400 var(--fs-pulsante)/1.1 var(--font-titoli); font-synthesis: none; color: var(--testo); }
+/* il tasto del codice ha la parola «Entra» accanto alla freccia */
+button.bt.entra-codice { width: auto; padding: 0 var(--spazio-2); gap: .5rem; }
+
+/* ---------- filtri del catalogo, livello sulla scheda (scelta D2) ---------- */
+.filtri { display: flex; gap: .5rem; overflow-x: auto; padding: var(--spazio-1) 0 var(--spazio-2); scrollbar-width: none; }
+.filtri::-webkit-scrollbar { display: none; }
+.filtri .chip { flex: none; cursor: pointer; }
+.filtri .chip[aria-pressed="true"] { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
+.gioco[hidden], .scaffale[hidden] { display: none; }
+.gioco-livello { position: absolute; top: .5rem; right: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: rgba(10, 70, 61, .85); color: var(--avorio); font: var(--peso-forte) .75rem/1.2 var(--font-testi); }
+.gioco-livello[data-livello="facile"] { color: var(--ok); }
+.gioco { position: relative; }
+.senza-computer { margin-top: var(--spazio-2); text-align: center; color: var(--testo-2); }
+/* scheda contro il computer (scelta D8): «Inizia» resta in vista in fondo allo schermo */
+.prepara-computer > .bt[type="submit"] { position: sticky; bottom: calc(var(--spazio-2) + env(safe-area-inset-bottom)); z-index: 2; }
+/* un alone dello stesso panno attorno a «Inizia», così il testo che gli scorre sotto non si confonde con il pulsante */
+.prepara-computer > .bt[type="submit"] { box-shadow: 0 6px 0 var(--spessore), 0 0 0 1rem rgba(10, 70, 61, .94); }
+/* telefoni stretti: le caselle un po' più piccole, così le cinque lettere e «Entra» stanno su una riga anche a 360 px */
+@media (max-width: 430px) {
+  .casella { width: 2.125rem; }
+  .caselle { gap: .4rem; }
+  button.bt.entra-codice { padding: 0 .75rem; gap: .375rem; }
 }

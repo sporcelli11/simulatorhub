@@ -41,6 +41,7 @@ import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, mod
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
 import { opzioniValide } from './regole.js';
+import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
@@ -404,8 +405,28 @@ async function condividi(code){
 /** La strada di ogni mossa sulle carte, toccata o trascinata: { action?, sel } → la mossa al tavolo, la scelta, il disegno. */
 function esegui(res){
   sel = res.sel;
-  if (res.action){ conn.send({ t: 'mossa', action: res.action }); navigator.vibrate?.(15); }
+  if (res.action){ inviaMossa(res.action); navigator.vibrate?.(15); }
   render();
+}
+/** Annulla l'ultima carta (scelta D13, revisione UX del 06/12): la carta giocata (mossa «gioca») parte al tavolo dopo un
+ *  secondo, con «Annulla» in vista; le altre mosse partono subito. Il tavolo non cambia: l'attesa è solo sul telefono. Una
+ *  carta alla volta; se il turno è passato nel frattempo, il tavolo rifiuta la mossa come sempre. */
+const ANNULLA_MS = 1000;
+let mossaInAttesa = false;
+function inviaMossa(action){
+  if (!conn) return;
+  if (action?.type !== 'gioca'){ conn.send({ t: 'mossa', action }); return; }
+  if (mossaInAttesa) return;
+  mossaInAttesa = true;
+  const barra = document.createElement('div');
+  barra.className = 'annulla-mossa';
+  barra.setAttribute('role', 'status');
+  barra.style.setProperty('--annulla-ms', ANNULLA_MS + 'ms');
+  barra.innerHTML = `<button type="button" class="annulla-bt">${ICON.indietro}<span>Annulla</span></button><span class="annulla-tempo" aria-hidden="true"></span>`;
+  document.body.append(barra);
+  const fine = (manda) => { clearTimeout(t); barra.remove(); mossaInAttesa = false; if (manda) conn?.send({ t: 'mossa', action }); };
+  const t = setTimeout(() => fine(true), ANNULLA_MS);
+  barra.querySelector('button').addEventListener('click', () => { fine(false); render(); });
 }
 
 // ---------- eventi ----------
@@ -440,6 +461,7 @@ document.addEventListener('click', (e) => {
     // la mano dei modi (09 §4): un tocco sceglie e porta al catalogo; da tastiera o telecomando (il click arriva con detail 0)
     // sceglie soltanto, e «Gioca …» va avanti
     case 'mano-modo': return manoModo(a, e.detail > 0);
+    case 'filtro': return filtraCatalogo(a);
     case 'apri-tavolo': return openTable({ game: id, modo: modoScelto() });
     case 'schermo-tavolo': return openTable(null, { schermo: true });
     case 'scegli-modo': return scegliModo(id);
@@ -498,6 +520,7 @@ document.addEventListener('click', (e) => {
     return conn.send({ t: 'gioco', game: id });
   }
   if (act === 'bot') return conn.send({ t: 'bot', level: a.dataset.val || 'normale' });
+  if (act === 'pronto') return conn.send({ t: 'pronto', on: a.dataset.val === 'si' });   // «Sono pronto» (salotto, scelta D3)
   if (act === 'via-bot') return conn.send({ t: 'via-bot', id });
   if (['via', 'ancora', 'salotto'].includes(act)) return conn.send({ t: act });
   // act(stato, nome, scelta) → mossa, oppure { action?, sel } per i giochi che scelgono più carte (es. «Cala»)
@@ -506,7 +529,7 @@ document.addEventListener('click', (e) => {
   const wrapped = typeof res === 'object' && ('sel' in res || 'action' in res) && !res.type;
   const action = wrapped ? res.action : res;
   if (wrapped) sel = res.sel ?? null;
-  if (action){ conn.send({ t: 'mossa', action }); navigator.vibrate?.(15); }
+  if (action){ inviaMossa(action); navigator.vibrate?.(15); }
   if (wrapped) render();
 });
 /** Ci si siede con un nome (il modulo del nome o un nome pronto, backlog #15): il saluto al tavolo con il nome. */
@@ -515,6 +538,27 @@ function siediti(name){
   screenKey = ''; helloKey = shown ? `${shown.table.phase}:${shown.table.played}` : helloKey;
   conn.hello(name);
   if (shown && !shown.me && shown.table.phase !== 'salotto') render();
+}
+/** Filtri del catalogo (scelta D2): un tocco mostra solo i giochi che vanno («In due», «In tanti», «Veloci») o solo il Natale;
+ *  gli scaffali senza giochi spariscono e, se non resta niente, una riga lo dice. */
+function filtraCatalogo(chip){
+  const barra = chip.closest('.filtri'), pagina = chip.closest('.catalogo');
+  if (!barra || !pagina) return;
+  const f = chip.dataset.f;
+  for (const c of barra.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === chip));
+  const va = (g) => {
+    const min = +g.dataset.min, max = +g.dataset.max, fine = +g.dataset.fine || 999;
+    return f === 'due' ? min <= 2 && max >= 2 : f === 'tanti' ? max >= 5 : f === 'veloci' ? fine <= 25 : true;
+  };
+  let visibili = 0;
+  for (const sc of pagina.querySelectorAll('.scaffale[data-scaffale]')){
+    const mio = f !== 'natale' || sc.dataset.scaffale === 'natale';
+    let n = 0;
+    for (const g of sc.querySelectorAll('.gioco')){ const si = mio && va(g); g.hidden = !si; if (si) n++; }
+    sc.hidden = !n; visibili += n;
+  }
+  const v = pagina.querySelector('.filtro-vuoto');
+  if (v) v.hidden = visibili > 0;
 }
 /** Sceglie una carta della mano dei modi: anello, pioggia, «Gioca …» che cambia; avanti: va al catalogo dopo la pioggia. */
 let manoTimer = null;

@@ -5,6 +5,13 @@
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, squadra, valoreFine, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, unica } from '../../apps/hub/src/arrivi.js';
+import { suitOf, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
+
+/** Il seme di briscola a parole, con il suo segno (audit UX del 06/12: la carta girata non dice da sola quale seme vince). */
+const semeBriscola = (card) => {
+  const s = suitOf(card);
+  return `<span class="bt-seme"><svg class="seme" viewBox="0 0 48 48" aria-hidden="true"><use href="#seme-${s}"/></svg>Briscola: ${IT_SUIT_NAMES[s]}</span>`;
+};
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -26,11 +33,15 @@ export default {
     return [{ state: shown, ms: 1500 }, { state: next, ms: 0 }];
   },
 
-  /** I tuoi conti nella barra (09 §4): le carte prese da te o dalla tua coppia, quando ce ne sono (R12). La parola è
-   *  «carte prese» come ai posti degli altri (una cosa, una parola: «prese» sono le mani vinte, revisione del 06/12). */
+  /** La striscia del punteggio in testa alla partita sul telefono (scelta D4, revisione UX del 06/12): chi gioca contro chi con
+   *  le carte prese, anche a zero (prima i tuoi erano nascosti a zero e quelli dell'avversario no), e il seme di briscola in
+   *  mezzo. In due: tu e l'avversario; in quattro: voi e loro; in tre: ognuno. Sta nella barra (partita.js, ui.conti). */
   conti(st){
-    const v = st.view, n = v.wonCounts[v.teams[st.me.seat]];
-    return n ? conta('prese', n, `${n} ${parolaPrese(n)}${v.seats === 4 ? ' dalla coppia' : ''}`, { parola: parolaPrese(n) }) : '';
+    const v = st.view, n = v.seats, io = st.me.seat;
+    const voci = n === 4 ? [['Voi', v.wonCounts[v.teams[io]]], ['Loro', v.wonCounts[v.teams[(io + 1) % 4]]]]
+      : Array.from({ length: n }, (_, k) => { const s = (io + k) % n; return [k === 0 ? 'Tu' : nameOf(st, s), v.wonCounts[v.teams[s]]]; });
+    const html = voci.map(([chi, c], k) => `<span class="bt-segna-voce${k === 0 ? ' mia' : ''}"><span class="bt-segna-chi">${esc(chi)}</span><b>${c}</b>${k === 0 ? '<span class="solo-voce">carte prese</span>' : ''}</span>${k === 0 ? `<span class="bt-segna-seme" aria-hidden="true"><svg class="seme" viewBox="0 0 48 48"><use href="#seme-${suitOf(v.briscola)}"/></svg></span>` : ''}`).join('');
+    return `<span class="bt-segna" role="group" aria-label="Carte prese">${html}</span>`;
   },
 
   /** Il tavolo: gli altri come pedine con il nome, i dorsi e le carte prese (icona + numero); al centro il mazzo con la
@@ -53,7 +64,7 @@ export default {
     }).join('');
     const played = v.trick.map((t) => `<div class="bt-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}</div>`).join('');
     const stock = v.stockCount > 0
-      ? `<div class="bt-mazzo">${cardHTML(v.briscola, { extra: 'briscola' })}${v.stockCount > 1 ? backHTML({ extra: 'pila' }) : ''}${conta('mazzo', v.stockCount, `${v.stockCount} carte nel mazzo`, { piccola: true, classe: 'bt-conta' })}</div>`
+      ? `<div class="bt-mazzo">${cardHTML(v.briscola, { extra: 'briscola' })}${v.stockCount > 1 ? backHTML({ extra: 'pila' }) : ''}<div class="bt-sotto">${conta('mazzo', v.stockCount, `${v.stockCount} carte nel mazzo`, { piccola: true, classe: 'bt-conta' })}${semeBriscola(v.briscola)}</div></div>`
       : `<div class="bt-mazzo finito"><span class="bt-conta">Briscola ${cardHTML(v.briscola, { extra: 'mini-faccia' })}</span></div>`;
     return `<div class="bt n${n}${st.me?.seat != null ? ' da-telefono' : ''}" ${DROP_TAVOLO}>${seats}<div class="bt-centro">${stock}<div class="bt-giocate">${played}</div></div></div>`;
   },
@@ -94,7 +105,7 @@ export default {
     groups.sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     // patta: in 2 e in 4 è 60 a 60; in 3 sono i primi pari (50, 50 e 20), e il titolo dice i loro punti
-    const title = r.draw ? `Patta: ${groups[0].p} pari` : (mine == null ? vinceChi(groups[0].names) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso')));
+    const title = r.draw ? `Patta: ${groups[0].p} pari` : (mine == null ? vinceChi(groups[0].names) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : vinceChi(groups[0].names)));
     // ogni riga: le persone (pedina e nome, come in tutte le fini) e i punti con la stella e la parola (14 §1); in
     // quattro il segno della coppia davanti
     const posti = (team) => Array.from({ length: n }, (_, s) => s).filter((s) => v.teams[s] === team);

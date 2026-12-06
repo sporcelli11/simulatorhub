@@ -144,6 +144,10 @@ export const STATI = Object.freeze({
   attesa: { testo: 'In attesa', ico: 'clessidra', tono: 'attenzione' },
   pieno: { testo: 'Pieno', tono: 'attenzione' },
   pronti: { testo: 'Pronti', ico: 'spunta', tono: 'ok' },
+  // i segni di chi è al tavolo nel salotto (revisione UX del 06/12): seduto, pronto, sta entrando
+  seduto: { testo: 'Seduto', tono: 'spento' },
+  pronto: { testo: 'Pronto', ico: 'spunta', tono: 'ok' },
+  'sta-entrando': { testo: 'Sta entrando', ico: 'clessidra', tono: 'attenzione' },
   scollegato: { testo: 'Scollegato', tono: 'errore' },
   'tv-collegata': { testo: 'TV collegata', ico: 'tv', tono: 'ok' },
 });

@@ -267,3 +267,38 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   stato controllato. Va rifatta intera.
 - Prossimo passo: §5 punto 1. Per ogni ramo con «NON verificato» si guarda il diff e si lancia il verificatore della
   sua voce in `docs/handoff/flussi/`.
+
+### 2026-12-06 · revisione UX/UI · ux/partita-briscola-seme (ramo locale, non pubblicato)
+- Fatto, sul ramo `claude/vibrant-cerf-nvguw5` (base `4eb3018`), su richiesta dell'utente dopo l'analisi di tutto il
+  prodotto e le scelte D1-D15 fatte sul canvas (non sono nel repository):
+  - Home: tolto il trofeo delle Leghe (D14) e la riga «Gratis, senza pubblicità, senza account» (mai decisa dall'utente,
+    tolta anche dai metadati e da «Come funziona»); intestazione su una riga con «Torna al tavolo»; tasto del codice con
+    «Entra»; l'Inizio sta in 360×640 senza scorrere;
+  - catalogo: chip del modo solo icona (il titolo «Che gioco?» non si taglia), filtri Tutti · Natale · In due · In tanti ·
+    Veloci, livello sulle schede, «servono altre persone» per i giochi senza computer;
+  - scheda contro il computer: «Inizia» fisso in basso; «Come funziona» in tre passi;
+  - salotto (D3, D6): pannello con QR, codice e «Invita» in cima; elenco di chi c'è al posto dell'ovale; stati «Pronto»,
+    «Sta entrando», «Scollegato», «Computer»; «Sono pronto» per gli ospiti; «Via!» in basso; l'ospite vede chi c'è prima
+    del nome; la TV in attesa mostra «Sta entrando» e «Pronto»;
+  - tavolo (`services/table`): messaggio `pronto`, campo `pronto` dei membri, `table.entrando` (telefoni collegati
+    senza nome; si passa da `stateFor`, sia nel Durable Object sia in `dev-server.js`; ora a ogni nuovo collegamento si
+    manda lo stato a tutti);
+  - partita: striscia del punteggio della Briscola (tu e avversari, anche a zero, seme di briscola); telefono in
+    orizzontale con tavolo a sinistra e mano a destra; «Annulla» per un secondo dopo ogni carta `gioca`; «Rigioca» al
+    posto di «Ancora»; nella Briscola chi perde vede «Vince X»; seme di briscola scritto accanto al mazzo;
+  - sito: `theme-color` verde, `favicon.svg`, `manifest.webmanifest`, titolo e descrizione per l'anteprima dei link.
+- Prove: `npm test` 844 prove, 841 verdi e 3 rosse. Due sono quelle di sempre (nastro di `momento()`, `azzera()` in
+  `onLink('assente')`); la terza è un test di velocità (Scala 40 o Burraco) che fallisce uguale senza queste modifiche
+  (macchina lenta). Verificato a occhio in Chrome a 360×640, 390×844 e 844×390 con un ospite finto (collegato senza nome,
+  poi con nome, poi «pronto»). **Non** lanciate le prove nel browser (`npm run e2e:hub`, mancano Playwright e Chromium
+  di prova), né iPhone, né Chromecast, né il Durable Object online.
+- Non fatto: conto della serata e «Com'è andata» a fine partita (servono i vincitori per gioco nel tavolo); menu «⋯» scuro
+  e «Suoni» (l'audio non c'è); Home A completa (titolo e selettore: il tetto di 15 parole e il tocco sulla carta che porta
+  già al catalogo); Natale resta dopo i Classici (G7); Burraco in orizzontale ha il blocco dell'avversario stretto;
+  dominio breve, immagine per l'anteprima dei link, misure anonime, installabile, voce della Tombola, Tombola da solo,
+  Smorfia.
+- Attenzione a chi unisce: `unione/ondata3` tocca gli stessi file (`main.js`, `salotto.js`, `tv-salotto.js`,
+  `table.js`, `partita.js`, `hub-tavolo.mjs`): ci saranno conflitti. Le prove di `salotto.test.mjs` sono state riscritte
+  per l'elenco al posto dell'ovale; `pedineHTML` resta (lo usano le prove e può servire alla TV).
+- Prossimo passo: l'utente decide se pubblicare (il push sul ramo `claude/vibrant-cerf-nvguw5` pubblica da solo) e in che
+  ordine unire con la terza ondata.

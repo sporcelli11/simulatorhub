@@ -42,7 +42,7 @@ export function strisciaTV(r, st){
 /** Il piede della fine partita: due azioni con l'icona, sempre nello schermo (09 §2.1: icona + una o due parole). */
 export function finePiede(st){
   return st.me?.capo
-    ? `<button class="btn" type="button" data-act="ancora">${ICON.gioca}Ancora</button><button class="btn chiaro" type="button" data-act="cambia-gioco">${ICON.cambia}Cambia gioco</button>`
+    ? `<button class="btn" type="button" data-act="ancora">${ICON.gioca}Rigioca</button><button class="btn chiaro" type="button" data-act="cambia-gioco">${ICON.cambia}Cambia gioco</button>`
     : `<button class="btn chiaro" type="button" data-act="regole">${ICON.regole}Regole</button><button class="btn chiaro" type="button" data-act="esci">${ICON.esci}Esci</button>`;
 }
 

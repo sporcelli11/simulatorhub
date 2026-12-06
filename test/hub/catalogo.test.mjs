@@ -57,8 +57,10 @@ test('inizio (08 S1-S5, 09 §4): «Come giocate?» con la mano dei tre modi, «G
   assert.equal((html.match(/data-game=/g) || []).length, 0, 'il catalogo sta in #/modo/<modo>');
   assert.ok(html.indexOf('Come giocate?') < html.indexOf('Hai un codice?'));
   const come = menuScreen({ view: 'come' }).html;
-  assert.match(come, /Chromecast o Google TV/);
-  assert.match(come, /niente denaro/);
+  assert.match(come, /class="passi"/, 'scelta D9: tre passi');
+  assert.equal((come.match(/class="passo"/g) || []).length, 3);
+  assert.match(come, /AirPlay/, 'le domande dicono cosa fare con l’iPhone');
+  assert.match(come, /denaro/, 'la domanda sul denaro resta');
 });
 
 test('inizio (voce 5): sotto i tre modi «Usa come tavolo», un pulsante discreto che apre il tavolo come TV', () => {
@@ -73,17 +75,17 @@ test('inizio (voce 5): sotto i tre modi «Usa come tavolo», un pulsante discret
   assert.ok(html.indexOf('data-form="codice"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Hai un codice?»');
 });
 
-test('inizio sul telefono: al massimo 15 parole (09 §2.5); «Usa come tavolo» e il resto della riga sotto il marchio solo da 600 px', () => {
-  // menu.css: sotto i 600 px il pulsante dello schermo e «, senza pubblicità, senza account» non si vedono
+test('inizio sul telefono: al massimo 15 parole (09 §2.5); «Usa come tavolo» solo da 600 px', () => {
+  // menu.css: sotto i 600 px il pulsante dello schermo non si vede
   const css = readFileSync(new URL('../../apps/hub/src/menu.css', import.meta.url), 'utf8');
-  assert.match(css, /@media \(max-width: 599\.98px\) \{\s*\.inizio-corpo \.schermo-tavolo, \.inizio-promessa \.promessa-resto \{ display: none; \}\s*\}/);
+  assert.match(css, /@media \(max-width: 599\.98px\) \{\s*\.inizio-corpo \.schermo-tavolo \{ display: none; \}\s*\}/);
   for (const modo of [null, 'tv', 'telefoni', 'computer']){
     const html = conModo(modo, () => menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html);
-    const telefono = html.replace(/<span class="promessa-resto">[^<]*<\/span>/, '').replace(/<button[^>]*schermo-tavolo[\s\S]*?<\/button>/, '')
+    const telefono = html.replace(/<button[^>]*schermo-tavolo[\s\S]*?<\/button>/, '')
       .replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<p class="errore"[^>]*hidden><\/p>/g, '').replace(/<[^>]+>/g, ' ');
     const w = telefono.match(/\p{L}[\p{L}'’]*/gu) || [];
     assert.ok(w.length <= 15, `modo ${modo}: ${w.length} parole: ${w.join(' ')}`);
-    assert.ok(w.includes('Gratis'), 'sotto il marchio resta «Gratis»');
+    assert.equal(w.includes('Gratis'), false, 'nessuna promessa «Gratis» sotto il marchio');
   }
 });
 

@@ -143,3 +143,40 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 .pallino { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--giocatore-1); color: var(--inchiostro-900);
   font: 400 var(--fs-3) var(--font-titoli); }
 .ovale .pedine.membri { display: block; }
+
+/* ---- il tavolo sul telefono (revisione UX del 06/12, scelta D3): il codice in cima e l'elenco di chi c'è, una riga a
+   testa con il suo stato in una parola. Niente nesting, :has, color-mix (browser delle TV). ---- */
+.pannello-codice { display: flex; align-items: center; gap: var(--spazio-2); width: 100%; padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); }
+.pannello-qr { flex: none; width: 6.5rem; height: 6.5rem; padding: .375rem; border-radius: .625rem; background: var(--bianco); }
+.pannello-qr svg { display: block; width: 100%; height: 100%; }
+.pannello-testo { display: grid; gap: .5rem; min-width: 0; flex: 1 1 auto; justify-items: start; }
+.pannello-lettere { max-width: 100%; font: 400 min(2.75rem, 12vw)/1 var(--font-titoli); font-synthesis: none; letter-spacing: .1em; color: var(--oro-400); }
+.pannello-testo .invita-bt { width: auto; min-height: 2.75rem; padding: 0 var(--spazio-2); }
+.elenco-posti { width: 100%; max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; }
+.posti-lista { gap: .5rem; }
+.posto-riga { display: flex; align-items: center; gap: .75rem; min-height: 3.75rem; padding: .375rem .75rem; border-radius: var(--r-3); background: var(--incasso); }
+.posto-riga.via { opacity: .65; }
+.posto-riga .pedina-tondo { flex: none; width: 2.75rem; height: 2.75rem; font: 400 1.25rem/1 var(--font-titoli); font-synthesis: none; }
+.posto-riga .pedina-tondo .ico { width: 1.5rem; height: 1.5rem; }
+.posto-testo { display: grid; gap: .125rem; min-width: 0; flex: 1 1 auto; }
+.posto-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--fs-pulsante)/1.1 var(--font-titoli); font-synthesis: none; }
+.posto-ruolo { display: inline-flex; align-items: center; gap: .25rem; color: var(--oro-400); font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); }
+.posto-ruolo .ico { width: .875rem; height: .875rem; }
+.posto-riga .btn.testo { flex: none; margin: 0; }
+.posto-riga.libero { justify-content: flex-start; background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 248, 234, .35); }
+.posto-riga.libero .pedina-tondo { background: rgba(0, 0, 0, .22); color: var(--avorio); border: 2px dashed rgba(255, 248, 234, .55); box-shadow: none; }
+.posto-riga.entrando { background: transparent; box-shadow: inset 0 0 0 2px var(--attenzione); }
+.posto-riga.entrando .pedina-tondo { background: rgba(0, 0, 0, .22); color: var(--attenzione-testo); border: 2px dashed var(--attenzione); display: grid; place-items: center; border-radius: 50%; }
+.pronto-bt { align-self: center; width: 100%; max-width: 22rem; }
+.pronto-bt[aria-pressed="true"] { --fondo: var(--ok); }
+.posto-riga .pedina-tondo[data-i]::before { content: attr(data-i); }
+/* chi c'è già al tavolo, sopra il nome (scelta D6): pedine piccole e posti liberi tratteggiati */
+.anteprima-tavolo { list-style: none; display: flex; justify-content: center; gap: .5rem; margin: 0; padding: 0; }
+.anteprima-tavolo .pedina-tondo { width: 2.75rem; height: 2.75rem; font: 400 1.25rem/1 var(--font-titoli); font-synthesis: none; }
+.anteprima-tavolo .pedina-tondo[data-i]::before { content: attr(data-i); }
+.anteprima-tavolo .pedina-tondo.vuota { background: rgba(0, 0, 0, .22); border: 2px dashed rgba(255, 248, 234, .55); box-shadow: none; }
+.anteprima-conta { margin: 0; text-align: center; color: var(--attenzione-testo); font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
+/* il tavolo occupa lo schermo e «Via!» sta in basso, a portata di pollice: niente vuoto sotto i pulsanti (scelta D3) */
+.salotto-tavolo { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
+.salotto-tavolo > .via-bt { margin-top: auto; }
+.salotto-tavolo .elenco-posti { max-height: 52vh; }

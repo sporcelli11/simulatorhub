@@ -89,3 +89,7 @@
   background: var(--tavolo-basso); color: var(--crema-50); text-decoration: none; font: var(--peso-forte) var(--fs-2) var(--font-testi); z-index: var(--z-barra); }
 .tv-trasmetti .tv-mie { position: static; background: transparent; border: var(--bordo-2) solid var(--linea-forte); }
 :root[data-ricevitore] .tv-mie { display: none; }
+
+/* TV in attesa: chi sta entrando, in diretta (scelta D11); «Pronto» accanto al nome */
+.tv-seduto.tv-entrando { opacity: .9; }
+.tv-seduto .stato-etichetta { margin-left: .75em; vertical-align: middle; }

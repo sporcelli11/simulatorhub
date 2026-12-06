@@ -39,6 +39,18 @@
 .turno .pedina, .pedina.turno { box-shadow: 0 0 0 3px var(--oro-400), 0 0 0 6px rgba(242, 179, 61, .35); }
 .tel-tavolo { flex: 1 1 0; min-height: 32%; overflow-x: hidden; overflow-y: auto; padding: var(--spazio-2) var(--margine-pagina) var(--spazio-1); --cw: max(56px, min(19vw, 10.5vh)); }
 
+/* telefono in orizzontale (844×390): il tavolo non si riduce più a una striscia. Il tavolo sta a sinistra con la barra, la
+   mano (momento, carte, azioni) a destra, a tutta altezza. In fine partita resta la colonna di sempre (revisione UX del
+   06/12: in orizzontale il tavolo era alto circa 50 px). Niente nesting, :has, color-mix (browser delle TV). */
+@media (orientation: landscape) and (max-height: 520px) {
+  .tel:not(.alla-fine) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); grid-template-rows: auto minmax(0, 1fr); }
+  .tel:not(.alla-fine) > .avviso-rete, .tel:not(.alla-fine) > .avviso-errore { position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-avviso); margin: 0; }
+  .tel:not(.alla-fine) > .tel-barra { grid-column: 1; grid-row: 1; padding-top: .5rem; }
+  .tel:not(.alla-fine) > .tel-tavolo { grid-column: 1; grid-row: 2; min-height: 0; }
+  .tel:not(.alla-fine) > .tel-mano { grid-column: 2; grid-row: 1 / span 2; max-height: none; min-height: 0; justify-content: center; }
+  .tel:not(.alla-fine) .mano { --cw: min(var(--cw-mano), 22vh); }
+}
+
 /* cassetto della mano: sul panno, senza fondo; non si stringe mai sotto il suo contenuto; oltre il 62% dello schermo
    scorre dentro di sé */
 .tel-mano { flex: none; max-height: 62%; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
@@ -193,7 +205,9 @@ div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
 .bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * var(--carta-rapporto)); flex: none; }
 .bt-mazzo .briscola { position: absolute; left: calc(var(--cw) * .75); top: 0; transform: rotate(90deg); }
 .bt-mazzo .pila { position: absolute; left: 0; top: 0; }
-.bt-mazzo .bt-conta { position: absolute; left: 0; top: calc(100% + var(--spazio-1)); }
+.bt-mazzo .bt-sotto { position: absolute; left: 0; top: calc(100% + var(--spazio-1)); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
+.bt-seme { display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
+.bt-seme .seme { width: 1.25rem; height: 1.25rem; flex: none; }
 .bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
 div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
@@ -305,3 +319,27 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .momento .conta.conta-meno .conta-n { color: var(--errore); }
 /* sulla TV le iniziali nelle pedine piccole restano ≥ 28 px */
 .tv .chi-fa .pedina.avatar, .tv .chi-riga .pedina.avatar { font-size: max(.8em, .9375rem); }
+
+/* ---- Briscola: la striscia del punteggio in testa (scelta D4, revisione UX del 06/12). Sta nella barra, su una riga sua
+   sotto il nome del gioco; tu a sinistra, il seme di briscola in mezzo, gli altri a destra. ---- */
+.tel.gioco-briscola .tel-barra { flex-wrap: wrap; row-gap: .5rem; }
+.tel.gioco-briscola .tel-conti { flex: 1 1 100%; order: 3; display: block; }
+.bt-segna { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .375rem var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); }
+.bt-segna-voce { display: flex; flex-direction: column; min-width: 0; line-height: 1; }
+.bt-segna-voce:last-child { align-items: flex-end; text-align: right; }
+.bt-segna-voce .bt-segna-chi { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); color: var(--testo-2); }
+.bt-segna-voce.mia .bt-segna-chi { color: var(--oro-400); }
+.bt-segna-voce b { font: 400 1.75rem/1.1 var(--font-numeri); font-synthesis: none; }
+.bt-segna-seme { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; }
+.bt-segna-seme .seme { width: 2rem; height: 2rem; }
+/* sul telefono le carte prese di chi sta di fronte sono già nella striscia: niente seconda pillola */
+.tel-tavolo .bt.da-telefono .bt-prese { display: none; }
+
+/* ---- «Annulla» per la carta appena giocata (scelta D13): un secondo, poi la mossa parte. Solo transform (08 §7.1) ---- */
+.annulla-mossa { position: fixed; left: 50%; bottom: calc(14rem + env(safe-area-inset-bottom)); z-index: var(--z-avviso); transform: translateX(-50%); display: grid; gap: 0;
+  min-width: 11rem; overflow: hidden; border-radius: var(--r-pillola); background: var(--verde-950); box-shadow: inset 0 0 0 2px var(--anello), var(--ombra-3); }
+.annulla-bt { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: var(--bersaglio-grande); padding: 0 var(--spazio-3); border: 0; background: transparent;
+  color: var(--attenzione-testo); font: 400 var(--fs-pulsante)/1 var(--font-titoli); font-synthesis: none; cursor: pointer; touch-action: manipulation; }
+.annulla-bt .ico { width: 1.25rem; height: 1.25rem; }
+.annulla-tempo { display: block; height: .25rem; background: var(--oro-400); transform-origin: left center; animation: annulla-tempo var(--annulla-ms) linear both; }
+@keyframes annulla-tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }

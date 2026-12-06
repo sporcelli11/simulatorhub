@@ -31,6 +31,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   const tables = new Map();         // codice → { table, conns: Set, queue, timer }
   const onlineOf = (t) => new Set([...t.conns].map((c) => c.att.id).filter(Boolean));
   const tvsOf = (t) => [...t.conns].filter((c) => c.att.role === 'tv').length;
+  const entrandoOf = (t) => [...t.conns].filter((c) => c.att.role === 'p' && !c.att.id).length;   // collegati, senza nome
   /** Come il Durable Object: chi entra con questo ruolo, i collegamenti di cui prende il posto (la stessa pagina della
    *  TV che si ricollega) e il rifiuto ('troppe-tv', 'troppi' o null). */
   const ingresso = (t, url) => {
@@ -40,9 +41,9 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     return { role, schermo, vecchi, pieno: rifiutaCollegamento(role, [...t.conns].filter((c) => !vecchi.includes(c)).map((c) => c.att.role)) };
   };
   const tableSend = (t) => {
-    const online = onlineOf(t), tvs = tvsOf(t);
+    const online = onlineOf(t), tvs = tvsOf(t), entrando = entrandoOf(t);
     presence(t.table, online, Date.now());          // il capotavola scollegato da troppo passa il ruolo
-    for (const c of t.conns){ try { c.ws.send(JSON.stringify(stateFor(t.table, c.att, { games: GAMES, online, tvs }))); } catch { /* caduto */ } }
+    for (const c of t.conns){ try { c.ws.send(JSON.stringify(stateFor(t.table, c.att, { games: GAMES, online, tvs, entrando }))); } catch { /* caduto */ } }
   };
   // Leghe tra amici in memoria, con la stessa logica del Durable Object «Lega» (services/lega/src/lega.js)
   const leghe = new Map();          // codice → stato della lega
@@ -133,8 +134,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         const conn = { ws, att: schermo ? { role, schermo } : { role } };
         t.conns.add(conn);
         ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
-        if (conn.att.role === 'tv') tableSend(t);   // i telefoni sanno subito che la TV c'è (table.tv)
-        else ws.send(JSON.stringify(stateFor(t.table, conn.att, { games: GAMES, online: onlineOf(t), tvs: tvsOf(t) })));
+        tableSend(t);   // i telefoni sanno subito che la TV c'è (table.tv) e chi sta entrando (table.entrando)
         ws.on('message', (data, isBinary) => {
           const text = data.toString();
           if (isBinary || text.length > 4096){ ws.close(4000, 'messaggio non valido'); return; }

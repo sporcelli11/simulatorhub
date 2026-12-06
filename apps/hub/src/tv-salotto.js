@@ -25,7 +25,9 @@ export const giraHTML = () => `<div class="tv-gira">${ICON.tv}<p>Gira lo schermo
 
 /** Una persona al tavolo: la pedina nel colore d'arrivo (lo stesso del telefono e della partita), il nome e i segni
  *  con la parola: capotavola, computer e livello, scollegato. */
-const seduto = (m, i) => `<li class="tv-seduto${m.on ? '' : ' via'}" data-k="m${m.id}">${persona({ nome: m.name, colore: i + 1, capo: !!m.capo, bot: m.bot || false, assente: !m.bot && !m.on })}</li>`;
+const seduto = (m, i) => `<li class="tv-seduto${m.on ? '' : ' via'}" data-k="m${m.id}">${persona({ nome: m.name, colore: i + 1, capo: !!m.capo, bot: m.bot || false, assente: !m.bot && !m.on })}${m.pronto && !m.capo ? stato('pronto') : ''}</li>`;
+/** Chi è collegato e non ha ancora il nome (st.table.entrando): una riga tratteggiata con «Sta entrando», in diretta. */
+const entrando = (n) => Array.from({ length: Math.max(0, Number(n) || 0) }, (_, j) => `<li class="tv-seduto tv-entrando" data-k="e${j}"><span class="tv-libero" aria-hidden="true">${ICON.altro}</span>${stato('sta-entrando')}</li>`).join('');
 
 /** Un posto libero: il tondo tratteggiato con il «+», come i posti vuoti dell'ovale del telefono. */
 const libero = () => `<span class="tv-libero">${ICON.piu}</span>`;
@@ -90,7 +92,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
       </div>
       <div class="tv-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>
       <div class="tv-seduti">${fascia}${legaTV(st, g)}
-        <h2>Al tavolo</h2><ul class="membri tv-membri">${ms.map(seduto).join('')}</ul>
+        <h2>Al tavolo</h2><ul class="membri tv-membri">${ms.map(seduto).join('')}${entrando(st.table.entrando)}</ul>
         ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}</div>
       ${isReceiver ? '' : `<div class="tv-trasmetti"><div class="tv-trasmetti-cosa"><p>${ICON.specchio}<span><b>Questo schermo è il tavolo:</b> duplicalo sulla TV</span></p>
         <p class="tv-promessa">${ICON.carte}<span>Le carte restano sui telefoni</span>${soloVoce(': qui non si vedono le carte di nessuno.')}</p></div>

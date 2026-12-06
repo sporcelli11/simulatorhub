@@ -75,13 +75,17 @@ export const modoScelto = () => modoDi(ricordo.get('tavolata.modo'))?.id || null
 /** Scheda-mazzo del catalogo (09 §4): fascia della famiglia con due carte vere, il nome, persone e minuti in icone.
  *  Niente descrizione (sta nella pagina del gioco). Tutta la scheda è un collegamento alla pagina del gioco; con la TV
  *  e con i telefoni main.js apre invece subito il tavolo (data-apri, 08 S8). */
+const LIVELLO_GIOCO = { facile: 'Facile', media: 'Medio' };
 function tile(g, modo = null){
   const apri = (modo === 'tv' || modo === 'telefoni') && g.stato === 'gioca' ? ` data-apri="${g.id}"` : '';
   // persone e minuti: solo per l'occhio, la frase intera è nel nome del collegamento
   const dati = g.stato === 'gioca' ? datiHTML([giocatori(g), durata(g)], { classe: 'gioco-dati', nascosta: true }) : '';
-  return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${apri} data-nav aria-label="${g.name}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}">
+  const n = String(g.giocatori || '').match(/\d+/g)?.map(Number) || [2];
+  const numeri = ` data-min="${Math.min(...n)}" data-max="${Math.max(...n)}" data-fine="${g.durata?.[1] ?? ''}"`;
+  const livello = g.stato === 'gioca' && LIVELLO_GIOCO[g.difficolta] ? `<span class="gioco-livello" data-livello="${g.difficolta}" aria-hidden="true">${LIVELLO_GIOCO[g.difficolta]}</span>` : '';
+  return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${numeri}${apri} data-nav aria-label="${g.name}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}">
     <span class="gioco-fascia" aria-hidden="true">${mazzettoHTML(g)}</span>
-    <span class="gioco-nome">${g.name}</span>${dati}
+    <span class="gioco-nome">${g.name}</span>${dati}${livello}
   </a>`;
 }
 const scaffaleDi = (id) => SCAFFALI.find((s) => s.id === id);
@@ -103,15 +107,7 @@ function presto(){
   return `<section class="scaffale presto" data-scaffale="presto" aria-labelledby="sc-presto"><h2 id="sc-presto">${s.name}</h2><p class="nota">${s.nota}</p>
     ${gruppi.map((gr, i) => `<h3 class="presto-gruppo" id="presto-${i}">${gr}</h3><ul class="presto-giochi" aria-labelledby="presto-${i}">${list.filter((g) => g.gruppo === gr).map(gioco).join('')}</ul>`).join('')}</section>`;
 }
-/** Quello che è già vero, sotto il marchio (01-voce-degli-utenti.md §6.1, voce 10; schemi P35, P06): nessun prezzo,
- *  nessuna pubblicità (index.html non carica script di terzi), nessun account. La stessa frase nella descrizione della
- *  pagina (index.html); test/hub/muri.test.mjs controlla che ci sia. Sul telefono resta la prima parola, «Gratis»
- *  (menu.css): con la riga intera l'Inizio avrebbe 19 parole, oltre il tetto di 15 (09-pelle-sul-tavolo.md §2.5). Che
- *  non c'è pubblicità e non si chiede un account lo mostra la pagina stessa; che è gratis no. */
-export const PROMESSA = 'Gratis, senza pubblicità, senza account';
-const PROMESSA_TELEFONO = PROMESSA.split(',')[0];
-
-/** Inizio (08 S1-S5, 09 §4): «Torna al tavolo» se c'è (chip nella barra), sotto il marchio la PROMESSA, «Come
+/** Inizio (08 S1-S5, 09 §4): «Torna al tavolo» se c'è (chip nella barra), «Come
  *  giocate?» con la mano dei tre modi e il pulsante «Gioca …», «Hai un codice?» con cinque caselle e il tasto rosso, e
  *  in fondo, discreto e solo da 600 px in su, «Usa come tavolo» (voce 5, schemi P25-P27: un tablet, un computer o il
  *  browser di una TV senza Chromecast apre un tavolo e ne è la TV, senza nome; main.js). Il modo scelto si ricorda
@@ -127,8 +123,7 @@ function menuInizio(oggi){
   return `<div class="pagina inizio">
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Tavolata: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Tavolata</span>'}</a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${torna.codice}: torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
-    <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span>
-    <p class="inizio-promessa">${PROMESSA_TELEFONO}<span class="promessa-resto">${PROMESSA.slice(PROMESSA_TELEFONO.length)}</span></p></header>
+    <span class="barra-tondi">${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo">
     <h1 class="titolo-schermo" id="come-giocate">Come giocate?</h1>
     <div class="mano-modi" role="radiogroup" aria-labelledby="come-giocate">${MODI.map(carta).join('')}</div>
@@ -142,19 +137,25 @@ function moduloCodice(etichetta){
   return `<form class="codice" data-form="codice" novalidate>
       <label class="codice-etichetta" for="codice-campo">${etichetta}</label>
       <div class="codice-riga"><div class="caselle"><input id="codice-campo" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" aria-label="Codice del tavolo, cinque lettere" required>${[0, 1, 2, 3, 4].map((i) => `<span class="casella${i ? '' : ' attiva'}" aria-hidden="true"></span>`).join('')}</div>
-        <button class="bt rosso entra-codice" type="submit" aria-label="Entra">${ICON.entra}</button></div>
+        <button class="bt rosso entra-codice" type="submit">${ICON.entra}<span>Entra</span></button></div>
       <p class="errore" role="alert" hidden></p>
     </form>`;
 }
 
 /** Catalogo del modo (08 S7): il modo in testa con «Cambia», poi Classici e Natale (contro il computer solo i giochi
  *  con il computer), In arrivo in fondo. */
+const FILTRI = [['tutti', 'Tutti'], ['natale', 'Natale'], ['due', 'In due'], ['tanti', 'In tanti'], ['veloci', 'Veloci']];
 function menuModo(id, oggi){
   const m = modoDi(id), feste = stagioneFeste(oggi);
+  // contro il computer i giochi senza computer non ci sono: si dice perché (scelta D2, N9)
+  const senza = id === 'computer' ? giochiDi('classici').concat(giochiDi('natale')).filter((g) => g.stato === 'gioca' && !g.computer).map((g) => g.name) : [];
   return `<div class="pagina catalogo" data-modo="${id}">${testa('Che gioco?', '#/', 'h1', chipModo(m))}
   <main class="contenuto">
+    <div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([f, t], i) => `<button type="button" class="chip" data-act="filtro" data-f="${f}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
     ${scaffale('classici', feste, id)}
     ${scaffale('natale', feste, id)}
+    <p class="nota filtro-vuoto" role="status" hidden>Nessun gioco così.</p>
+    ${senza.length ? `<p class="nota senza-computer">${senza.join(' e ')}: servono altre persone.</p>` : ''}
     <p class="altri-giochi"><a class="link" href="#/giochi" data-nav>Tutti i giochi</a></p>
   </main></div>`;
 }
@@ -278,28 +279,25 @@ function menuMazzo(){
     <div class="scelta-mazzo">${deckPickerHTML()}</div>
     <p class="nota">Burraco e Scala 40 si giocano sempre con il mazzo francese.</p></main></div>`;
 }
+// Come funziona (scelta D9): tre passi con icone, poi le domande vere (revisione UX del 06/12)
+const PASSI = [
+  ['tv', 'Scegliete come giocare', 'Con la TV, ognuno dal suo telefono o da solo contro il computer.'],
+  ['condividi', 'Fate entrare gli altri', 'Un codice di 5 lettere, un QR o un link. Niente da installare.'],
+  ['telefono', 'Giocate', 'La TV è il tavolo. Il telefono è la tua mano: le carte le vedi solo tu.'],
+];
 function menuCome(){
   const dom = [
+    ['Chi è il capotavola?', 'Chi apre il tavolo: sceglie gioco e regole, dà il via e decide se si gioca ancora. Se lascia il tavolo, il ruolo passa a chi è al tavolo da più tempo.'],
     ['Ho un iPhone: posso usare la TV?', 'Sì, con AirPlay duplichi lo schermo: il tuo iPhone diventa il tavolo e si gioca dagli altri telefoni.'],
     ['La TV non compare nell’elenco', 'TV e telefono devono essere sulla stessa rete Wi‑Fi. Con Chrome su Android va meglio.'],
     ['Qualcuno è uscito durante la partita', 'Il suo posto resta: può rientrare con il codice.'],
     // vere nel codice (test/hub/muri.test.mjs): il tavolo non ha sveglie sul turno di una persona (table.js, wakeAt) e
-    // il capotavola toglie solo i computer (via-bot); nessuna pubblicità, niente da comprare
+    // il capotavola toglie solo i computer (via-bot)
     ['C’è un tempo per il turno?', 'No: pensi quanto vuoi e nessuno può toglierti dal tavolo.'],
-    ['Si paga qualcosa?', 'No: è tutto gratis e non c’è pubblicità.'],
     ['Si gioca con il denaro?', 'No, mai. Dove la tradizione usa una posta ci sono gettoni senza valore: non si comprano e non si vincono.'],
   ];
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
-    <p class="intro">Tavolata è un tavolo da gioco che apri dal telefono. Niente account, niente da installare, niente denaro.</p>
-    <h2>Tre modi di giocare</h2>
-    <ul class="modi-lista">
-      <li>${ICON.tv}<span><b>Con la TV</b>: chi apre il tavolo lo trasmette sulla TV (Chromecast o Google TV; con iPhone si duplica lo schermo). Gli altri inquadrano il QR. La TV mostra il tavolo, il telefono le tue carte.</span></li>
-      <li>${ICON.telefono}<span><b>Ognuno dal suo telefono</b>: senza TV, ognuno vede il tavolo in piccolo e le sue carte. Si gioca anche a distanza: manda il codice o il link.</span></li>
-      <li>${ICON.bot}<span><b>Da solo contro il computer</b>: scegli quanti avversari e quanto sono bravi.</span></li>
-    </ul>
-    <h2>Il capotavola</h2><p>Chi apre il tavolo è il capotavola: sceglie gioco e regole, dà il via e decide se si gioca ancora. Se lascia il tavolo, il ruolo passa a chi è al tavolo da più tempo.</p>
-    <h2>Le tue carte le vedi solo tu</h2><p>La TV e gli altri telefoni non ricevono mai le tue carte.</p>
-    <h2>I giochi</h2><p>Classici: briscola, scopa, burraco e gli altri giochi di carte italiani. Giochi di Natale: per le feste, in tanti. Ogni gioco ha le regole complete; le varianti si scelgono prima del via.</p>
+    <ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b><span>${testo}</span></span></li>`).join('')}</ol>
     <h2>Domande</h2><dl class="parole">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
     <h2>Altro</h2><p class="altri-link"><a class="link" href="#/mazzo" data-nav>${ICON.carte}Il tuo mazzo</a><a class="link" href="#/giochi" data-nav>${ICON.regole}Tutti i giochi e le regole</a></p>
     <div class="barra-scelte"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Inizia a giocare</span></a><button class="btn secondario" type="button" data-act="rivedi-aiuti">Rivedi i suggerimenti</button></div>

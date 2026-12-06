@@ -34,7 +34,8 @@ export class Table {
     const all = this.sockets();
     const online = new Set(all.map((c) => c.att.id).filter(Boolean));
     const tvs = all.filter((c) => c.att.role === 'tv').length;
-    for (const c of all){ try { c.ws.send(JSON.stringify(stateFor(this.table, c.att, { games: GAMES, online, tvs }))); } catch { /* collegamento caduto */ } }
+    const entrando = all.filter((c) => c.att.role === 'p' && !c.att.id).length;   // collegati, senza nome: «Sta entrando»
+    for (const c of all){ try { c.ws.send(JSON.stringify(stateFor(this.table, c.att, { games: GAMES, online, tvs, entrando }))); } catch { /* collegamento caduto */ } }
   }
   async fetch(request){
     const url = new URL(request.url);
@@ -61,8 +62,7 @@ export class Table {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(schermo ? { role, schermo } : { role });
-    if (role === 'tv') this.broadcast();   // i telefoni sanno subito che la TV c'è (table.tv)
-    else server.send(JSON.stringify(stateFor(this.table, { role }, { games: GAMES, online: new Set(live.map((c) => c.att.id).filter(Boolean)), tvs: live.filter((c) => c.att.role === 'tv').length })));
+    this.broadcast();   // i telefoni sanno subito che la TV c'è (table.tv) e chi sta entrando (table.entrando)
     return new Response(null, { status: 101, webSocket: client });
   }
   async webSocketMessage(ws, message){
