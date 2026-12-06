@@ -122,7 +122,7 @@ export default {
     // le due coppie negli angoli, sempre, con scope e punti anche a 0 (46)
     const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
       ${squadra(t)}${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>`).join('');
-    const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone'].filter(Boolean);
+    const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone', v.rules?.primiera === 'scalate' && 'figure 10, 9, 8 nella primiera'].filter(Boolean);
     // smazzata e traguardo stanno nella striscia della TV (avanza); qui solo le regole scelte, che sono una condizione
     const info = extra.length ? `<div class="sn-info" data-k="sn-info"><span>Con ${extra.join(', ')}</span></div>` : '';
 
