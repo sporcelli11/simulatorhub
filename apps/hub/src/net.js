@@ -43,6 +43,8 @@ export async function createTableOnline(){
  *  a collegamento chiuso fa subito un tentativo, al più uno ogni spintaMs. */
 export const RIPRESA = Object.freeze({ primaMs: 400, massimoMs: 8000, aperturaMs: 10000, battitoMs: 5000, rispostaMs: 5000,
   ritornoMs: 3000, reteMs: 4000, mossaMs: 4000, ritardoMs: 2500, spintaMs: 1000, salutoMs: 3000 });
+/** I messaggi al tavolo che possono aspettare una lega (send): senza la finestra breve mossaMs. */
+export const LENTI = Object.freeze(new Set(['lega', 'via', 'ancora']));
 export const attesaRipresa = (n) => Math.min(RIPRESA.massimoMs, RIPRESA.primaMs * 2 ** n);
 
 /** Le barre del collegamento (main.js, linkBar), una per stato di onLink: ognuna dice solo ciò che net.js sa.
@@ -187,10 +189,14 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
     perso();
   }
   /** La rete o la pagina sono tornate: un battito con una finestra di ms se il collegamento sembra aperto; altrimenti
-   *  subito un tentativo nuovo (anche al posto di uno ancora in apertura, partito sulla rete di prima). */
+   *  subito un tentativo nuovo (anche al posto di uno ancora in apertura, partito sulla rete di prima). Un tentativo
+   *  partito da meno di spintaMs al ritorno della pagina resta: dalla cache del browser arrivano di fila
+   *  visibilitychange e pageshow, e il secondo non deve buttare via il collegamento aperto dal primo. Con la rete
+   *  tornata o cambiata (reteMs) no: il tentativo in apertura può essere sulla rete di prima. */
   function subito(ms){
     if (closed) return;
     if (ws?.readyState === 1) return controlla(ms);
+    if (ms === RIPRESA.ritornoMs && ws?.readyState === 0 && Date.now() - partito < RIPRESA.spintaMs) return;
     stacca(); open();
   }
   /** Un messaggio a collegamento chiuso: la persona c'è, si prova subito (non al posto di un tentativo in corso, e al
@@ -236,11 +242,13 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
     stacca();
   }
   /** Manda un messaggio al tavolo. → true se è partito. A collegamento chiuso → false e un tentativo subito; dopo un
-   *  messaggio partito il tavolo ha mossaMs per rispondere (uno stato o un errore: services/table/src/durable.js). */
+   *  messaggio partito il tavolo ha mossaMs per rispondere (uno stato o un errore: services/table/src/durable.js).
+   *  Non per i messaggi che possono aspettare una lega (LENTI): il tavolo chiede alla lega, o è in fila dietro la
+   *  consegna del rapporto di fine partita, e la risposta può arrivare dopo mossaMs senza che la rete sia morta. */
   function send(msg){
     if (ws?.readyState !== 1){ spinta(); return false; }
     try { ws.send(JSON.stringify(msg)); } catch { perso(); return false; }
-    aspetta(RIPRESA.mossaMs);
+    if (!LENTI.has(msg?.t)) aspetta(RIPRESA.mossaMs);
     return true;
   }
   open();

@@ -519,3 +519,30 @@ test('rete: i testi delle barre sono brevi e dicono il limite vero delle TV', ()
 });
 
 test.after(() => { for (const [k, d] of Object.entries(salvati)){ if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });
+
+// Ordine vero degli eventi al ritorno dalla cache del browser (specifica HTML): prima visibilitychange (visibile), poi
+// pageshow con persisted. Il secondo non deve buttare via il collegamento aperto dal primo.
+test('rete: ritorno dalla cache con visibilitychange e poi pageshow: un solo tentativo', async (t) => {
+  collega(t);
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  documento.visibilityState = 'hidden';
+  documento.dispatchEvent(new Event('visibilitychange'));
+  finestra.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+  assert.equal(made.length, 1);
+  documento.visibilityState = 'visible';
+  documento.dispatchEvent(new Event('visibilitychange'));
+  finestra.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  assert.equal(made.length, 2, 'un solo collegamento nuovo');
+  assert.equal(ultimo().readyState, 0, 'il tentativo è ancora quello in apertura');
+});
+
+// Il tavolo che chiede alla lega (o consegna il rapporto di fine partita) può rispondere dopo mossaMs: «lega», «via» e
+// «ancora» non aprono la finestra breve.
+test('rete: i messaggi che aspettano una lega non contano il collegamento come morto dopo 4 s', async (t) => {
+  const { links, conn } = collega(t);
+  const ws = ultimo(); ws.apri(); ws.riceve(STATO);
+  assert.ok(conn.send({ t: 'lega', code: 'ABCDEF' }));
+  await corri(t, 4500, 500);
+  assert.notEqual(links.at(-1), 'non-risponde');
+  assert.equal(made.length, 1, 'nessun nuovo tentativo');
+});

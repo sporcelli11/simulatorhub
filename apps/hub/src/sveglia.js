@@ -2,7 +2,7 @@
 // (docs/gaming-hub/concorrenza/01-voce-degli-utenti.md §6.1, voce 1). Il browser toglie il blocco quando la pagina si
 // nasconde, e può toglierlo o negarlo anche a pagina visibile (risparmio energetico, batteria scarica). Lo si chiede di
 // nuovo: subito al ritorno della pagina (visibilitychange, «resume» di Chrome su Android) e a ogni tocco sullo schermo
-// (iPhone, dopo lo schermo spento, lo ridà solo con un gesto); da soli dopo un rilascio o un rifiuto a pagina visibile,
+// (pointerup e click: iPhone, dopo lo schermo spento, lo ridà solo con un gesto); da soli dopo un rilascio o un rifiuto a pagina visibile,
 // con attese che crescono (RIPROVA_MS). Idea presa da Super Shot (site/js/tennis/phone-keep.js), codice nostro.
 // Dove l'API non c'è (Safari prima della 16.4, browser vecchi delle TV) non succede niente: lo schermo si spegne come
 // sempre. Prove: test/hub/sveglia.test.mjs, tools/e2e/hub-rete.mjs. Sui telefoni veri: DA VERIFICARE SU IPHONE.
@@ -45,7 +45,10 @@ export function creaSveglia({ nav = globalThis.navigator, doc = globalThis.docum
   }
   doc?.addEventListener?.('visibilitychange', () => { if (nascosta()) smetti(); else subito(); });
   doc?.addEventListener?.('resume', subito);                          // pagina sospesa e ripresa (Chrome su Android)
-  doc?.addEventListener?.('pointerdown', subito, { passive: true });  // con il blocco tenuto non fa niente
+  // con il blocco tenuto non fa niente. pointerup e non pointerdown: con il dito l'attivazione dell'utente (che iPhone
+  // vuole) arriva al sollevamento; una richiesta fatta a pointerdown senza attivazione sarebbe rifiutata e il tocco
+  // andrebbe perso. click per i casi senza eventi pointer; chiedi() non parte due volte mentre una richiesta è in corso
+  for (const ev of ['pointerup', 'click']) doc?.addEventListener?.(ev, subito, { passive: true });
   return {
     /** Lo schermo deve restare acceso? Si può chiamare a ogni disegno: chiede o toglie solo quando serve. */
     vuoi(si){

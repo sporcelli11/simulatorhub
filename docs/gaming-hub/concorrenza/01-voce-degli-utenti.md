@@ -816,14 +816,14 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    | Tecnica di Super Shot | In Tavolata | Perché |
    |---|---|---|
    | Blocco dello schermo ripreso dopo un rilascio o un rifiuto a pagina visibile, con attese di 1, 2, 4, 8 s (`createWakeKeeper`) | Preso: `RIPROVA_MS`, poi ogni 8 s, solo a pagina visibile e solo se serve | Prima restava perso fino al ritorno della pagina, e lo schermo si spegneva a metà partita |
-   | Blocco chiesto di nuovo a ogni tocco: iPhone vuole un gesto dopo lo schermo spento | Preso: `pointerdown` passivo sul documento; con il blocco tenuto non fa niente | Costa un confronto per tocco. DA VERIFICARE SU IPHONE |
+   | Blocco chiesto di nuovo a ogni tocco: iPhone vuole un gesto dopo lo schermo spento | Preso: `pointerup` e `click` passivi sul documento (con il dito l'attivazione dell'utente arriva al sollevamento, non a `pointerdown`); con il blocco tenuto non fa niente | Costa un confronto per tocco. DA VERIFICARE SU IPHONE |
    | `resume` del documento trattato come il ritorno della pagina | Preso, in `sveglia.js` e in `net.js` | Chrome su Android sospende e riprende le pagine |
    | Ogni messaggio vale come segno di vita; caduta dopo 10 s di silenzio vero (`LIFE`) | Preso con i nostri numeri: battito 5 s dopo l'ultimo messaggio, 5 s per la risposta; a pagina nascosta nessun battito | Una strada morta (socket aperto, nessuna risposta) si nota in 10 s al più. Al ping risponde `setWebSocketAutoResponse` senza svegliare il Durable Object |
    | Un controllo arrivato con più di 2,5 s di ritardo non giudica: la pagina stessa era ferma (`lateMs`) | Preso: battito nuovo e 3 s per la risposta | Senza, un telefono tolto di tasca lascerebbe un collegamento vivo prima di leggere i messaggi in coda |
    | Cambio vero del tipo di rete (`navigator.connection.type`, non le stime) o `online`: ping con 4 s (`netTypeChanged`, `suspectSeen`) | Preso: 4 s a collegamento aperto, tentativo subito a collegamento chiuso | Dal Wi-Fi ai dati la strada di prima muore ma il socket non si chiude. Il tipo lo dà solo Chrome su Android |
    | Ritorno della pagina: ping con 2 s (`onVisible`) | Preso con 3 s | Il telefono appena riacceso può avere la rete lenta a ripartire [ipotesi, da misurare]. Prima 6 s |
    | `pagehide`: lo si dice all'altra parte e si chiude (`pageGoing`) | Preso: chiusura pulita (1000) senza chiudere per sempre; `pageshow` dalla cache riapre | Il tavolo vede subito l'uscita: presenza e 60 s del capotavola partono dal momento vero. La pagina può entrare nella cache del browser: non verificato, perché il Chromium di Playwright la cache la spegne e le risposte `no-store` del server la bloccano |
-   | (nostro) Messaggio a collegamento chiuso: `send()` → false e un tentativo subito, al più uno al secondo; dopo un messaggio partito, 4 s per una risposta qualunque | Nuovo | Il tavolo risponde sempre a quel collegamento: `handle()` dà `fail()` (errore a chi ha mandato) o `done()` (stato a tutti, chi ha mandato compreso), in `durable.js` e in `dev-server.js`. Non risponde solo se il tavolo è stato cancellato (la GET dà 404: «Tavolo non trovato», giusto) o se il motore lancia un errore (il rientro riceve lo stato) |
+   | (nostro) Messaggio a collegamento chiuso: `send()` → false e un tentativo subito, al più uno al secondo; dopo un messaggio partito, 4 s per una risposta qualunque | Nuovo | Il tavolo risponde sempre a quel collegamento: `handle()` dà `fail()` (errore a chi ha mandato) o `done()` (stato a tutti, chi ha mandato compreso), in `durable.js` e in `dev-server.js`. Non risponde solo se il tavolo è stato cancellato (la GET dà 404: «Tavolo non trovato», giusto) o se il motore lancia un errore (il rientro riceve lo stato) Il tavolo può però rispondere tardi quando aspetta una lega (`lega`, oppure `via` e `ancora` in fila dietro la consegna del rapporto di fine partita): questi messaggi non aprono la finestra di 4 s (`LENTI` in `net.js`). |
 
    Non presi. Il racconto della caduta per il computer (`createDropStory`, `closeMotivo`): è telemetria, e in
    Tavolata l'ospite non lascia dati. Il velo «Tocca lo schermo per riprendere» (`createResumeVeil`): serve a far
@@ -836,7 +836,7 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    | Strada morta a pagina visibile, senza eventi | da 7 a 26 s, mediana 19 s | da 6 a 10 s, mediana 8 s |
    | Tipo di rete cambiato (Wi-Fi ↔ dati) con la strada morta | da 7 a 26 s | 4 s |
    | Ritorno della pagina con la strada morta | 6 s | 3 s |
-   | Mossa senza nessuna risposta | da 7 a 26 s | 4 s |
+   | Mossa senza nessuna risposta (non per `lega`, `via`, `ancora`) | da 7 a 26 s | 4 s |
    | Pagina che se ne va (`pagehide`), vista dal tavolo | quando il sistema chiude il socket | subito: da 3 a 24 ms nell’e2e |
    | Blocco dello schermo tolto a pagina visibile | perso fino al ritorno della pagina | dopo 1 s, o al primo tocco |
 

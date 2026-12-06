@@ -100,7 +100,7 @@ test('schermo acceso: perso o negato a pagina visibile si riprova dopo 1, 2, 4, 
 });
 
 // Super Shot (phone-keep.js, tap; racchetta.js): iPhone, dopo lo schermo spento, vuole un gesto per ridare il blocco.
-// Ogni tocco sullo schermo (pointerdown, ascoltatore passivo) lo chiede subito; se il blocco c'è, il tocco non fa niente.
+// Ogni tocco sullo schermo (pointerup e click, ascoltatori passivi) lo chiede subito; se il blocco c'è, il tocco non fa niente.
 test('schermo acceso: ogni tocco lo chiede subito se manca; se c’è non chiede niente; «resume» come il ritorno della pagina', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { doc, nav, chieste, blocchi } = finti({ rifiuta: true });
@@ -108,10 +108,10 @@ test('schermo acceso: ogni tocco lo chiede subito se manca; se c’è non chiede
   s.vuoi(true); await giro();
   assert.equal(chieste.length, 1);
   nav.wakeLock.rifiuta = false;              // iPhone: dopo il rifiuto, il gesto lo ridà
-  doc.dispatchEvent(new Event('pointerdown')); await giro();
+  doc.dispatchEvent(new Event('pointerup')); await giro();
   assert.equal(chieste.length, 2, 'il tocco chiede subito, senza aspettare il secondo di attesa');
   assert.equal(s.attivo, true);
-  for (let i = 0; i < 5; i++) doc.dispatchEvent(new Event('pointerdown'));
+  for (let i = 0; i < 5; i++) doc.dispatchEvent(new Event('pointerup'));
   await giro();
   assert.equal(chieste.length, 2, 'blocco tenuto: i tocchi non chiedono niente');
   // la pagina sospesa e ripresa (Chrome su Android, «resume») con il blocco perso
@@ -124,7 +124,7 @@ test('schermo acceso: ogni tocco lo chiede subito se manca; se c’è non chiede
   assert.equal(s.attivo, true);
   // quando non serve, il tocco non chiede
   s.vuoi(false);
-  doc.dispatchEvent(new Event('pointerdown')); await giro();
+  doc.dispatchEvent(new Event('pointerup')); await giro();
   assert.equal(chieste.length, n + 1);
 });
 
