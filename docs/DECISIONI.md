@@ -218,3 +218,8 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   si ricollega da solo, e portare in Tavolata ciò che manca (con codice nostro: da `sporcellifitp/fitp-simulator` non si
   importa niente).
 - **Concorrenti**: «Nessun controllo settimanale». Nessuna attività programmata sulle recensioni.
+- **Varianti: quattro scelte** (https://claude.ai/artifact/JFm9H2cG7xwM19MWbvtk5a, 06/12 pomeriggio): «ok» alle
+  proposte. Tressette «Ci si può chiamare fuori?» presente con «No» di base; Scala 40 «Chiusura in mano anche sotto i
+  40?» con «No» di base (come la FISCA); Rubamazzo «Si prende per somma?» con «No, solo carte uguali» di base (le
+  fonti più sicure, non le più numerose); Briscola «Quante smazzate?» con «Al meglio di 3» di base. Le altre dieci
+  opzioni di `docs/gaming-hub/ricerca/varianti-regionali.md` §4 con la regola di base proposta lì.
