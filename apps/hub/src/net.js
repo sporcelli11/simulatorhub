@@ -170,6 +170,9 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
   return {
     send,
     hello(n){ myName = n; saveName(n); send({ t: 'ciao', name: n, key: guestKey() }); },
+    /** Il nome di questo telefono cambia senza dirlo al tavolo (un posto ripreso tiene il suo nome, backlog 11): i
+     *  saluti dopo (ogni ricollegamento) lo mandano, e il tavolo non rinomina il posto con il nome di prima. */
+    nome(n){ myName = n; saveName(n); },
     close: chiudi,
   };
 }

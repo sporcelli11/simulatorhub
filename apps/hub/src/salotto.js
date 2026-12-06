@@ -113,8 +113,8 @@ export function latiCoppie(st, coppie){
   return { noi: coppie[i], loro: coppie[1 - i] };
 }
 /** Il centro dell'ovale nei giochi a coppie: «Noi» a sinistra e «Loro» a destra, sopra le loro pedine; tra le due, per
- *  il capotavola nel salotto, «Scambia» (si preme: poi due tocchi sulle pedine scambiano due persone). Le coppie intere
- *  al lettore di schermo. */
+ *  il capotavola nel salotto, «Scambia» (si preme: poi due tocchi sulle pedine scambiano due posti, anche di un
+ *  computer). Le coppie intere al lettore di schermo. */
 function centroCoppie(st, coppie, scambio){
   const { noi, loro } = latiCoppie(st, coppie);
   const nomi = (p) => p.map((id) => st.table.members.find((m) => m.id === id)?.name || '').join(' e ');
@@ -216,8 +216,8 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   if (!g) return conProposte((proposte) => `${testa(r, null, true)}${ovale}${lega}<h1 class="titolo-schermo">Che gioco?</h1>
     <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button>${proposte}`);
   // la riga di stato: «TV collegata» (etichetta di stato) e quanti mancano (persone e parole)
-  // mentre scambia le coppie, la riga dice l'unica cosa da fare
-  const riga = scambia ? `<span class="nota-scambia">${scambia.primo ? 'Tocca l’altra persona' : 'Tocca due persone'}</span>`
+  // mentre scambia le coppie, la riga dice l'unica cosa da fare: «posti», perché si toccano anche i computer
+  const riga = scambia ? `<span class="nota-scambia">${scambia.primo ? 'Tocca l’altro posto' : 'Tocca due posti'}</span>`
     : `${conTv && tvOk ? stato('tv-collegata') : ''}${manca ? dato({ ico: 'persone', valore: manca }) : ''}`;
   const principale = conTv ? (tvOk ? '' : `<button class="bt btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button>`)
     : (invitaGrande ? `<button class="bt" type="button" data-act="invita" data-code="${r.code}">${ICON.condividi}<span>Invita</span></button>` : '');

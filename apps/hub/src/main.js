@@ -242,9 +242,12 @@ function follow(st){
 }
 /** Riprendi il tuo posto (backlog 11), sul telefono nuovo: il capotavola ha detto sì, ci si presenta con la propria
  *  chiave (che ora apre il posto) e senza nome (il posto tiene il suo); no, o il posto è tornato collegato: lo si dice.
- *  Seduto, il nome del posto diventa il nome di questo telefono (i saluti dopo non lo cambiano). */
+ *  Seduto, il nome del posto diventa il nome di questo telefono, anche per il collegamento (conn.nome): i saluti dopo,
+ *  a ogni ricollegamento, mandano quello e non rinominano il posto. Finita o interrotta la partita, la richiesta
+ *  finisce con lei, senza avvisi. */
 function riprendiPosto(st){
-  if (st.me){ if (riprendo){ riprendo = null; saveName(st.me.name); } return; }
+  if (st.me){ if (riprendo){ riprendo = null; conn?.nome(st.me.name); } return; }
+  if (riprendo && st.table.phase !== 'partita'){ riprendo = null; return; }
   if (!riprendo?.id || st.posto?.id !== riprendo.id) return;
   if (st.posto.stato === 'si' && !riprendo.ciao){ riprendo.ciao = true; conn?.send({ t: 'ciao', name: '', key: guestKey() }); }
   if (st.posto.stato === 'no'){ riprendo = null; mostraErrore('Il posto resta all’altro telefono.'); }
@@ -259,9 +262,11 @@ function richiestaCapo(st){
   const x = rq[0], m = st.table.members.find((y) => y.id === x.id);
   if (!m) return;
   chiesta = k(x);
+  // una conferma prima di una cosa che non si annulla (scrittura-tavolata): la domanda con il verbo, le conseguenze, il
+  // pulsante con lo stesso verbo e «Annulla» (che dice no al telefono nuovo)
   const altro = x.nome && x.nome.toLowerCase() !== m.name.toLowerCase() ? [`Sul telefono nuovo c’è scritto ${x.nome}.`] : [];
-  chiediConferma({ titolo: `${m.name} ha cambiato telefono?`, testo: [...altro, `Con il sì, il posto e le carte di ${m.name} passano al telefono nuovo.`],
-    si: 'Sì', no: 'No', tag: chiesta,
+  chiediConferma({ titolo: `Passi il posto di ${m.name} al telefono nuovo?`, testo: [...altro, `Le carte di ${m.name} vanno lì. Il telefono di prima non apre più il posto.`],
+    si: 'Passa il posto', no: 'Annulla', tag: chiesta,
     onSi: () => conn?.send({ t: 'conferma-posto', id: x.id, si: true }),
     onNo: () => conn?.send({ t: 'conferma-posto', id: x.id, si: false }) });
 }

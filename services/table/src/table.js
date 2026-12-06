@@ -35,7 +35,9 @@
 // scollegata («Eri seduto qui?»): il capotavola conferma e la chiave del posto passa al telefono nuovo. Oppure il
 // codice del posto (4 cifre a caso, uno per posto, nuovo a ogni partita e dopo ogni passaggio): sta solo nella vista di
 // chi siede a quel posto e apre il posto solo mentre è scollegato; dopo TABLE_LIMITS.codiceTentativi codici sbagliati
-// in una partita resta solo la conferma del capotavola.
+// in una partita resta solo la conferma del capotavola. Le richieste cadono quando il telefono di prima torna (ciao),
+// quando il capotavola risponde e a fine partita. Per la lega il posto resta di chi lo aveva al primo passaggio
+// (legaHash): la persona è la stessa, ha solo cambiato telefono.
 import { isCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 
@@ -143,11 +145,16 @@ export function codicePosto(table, rnd = randomInt){
  *  senza (chi ospita non lo dice) nessun posto si può riprendere. */
 const postoLibero = (t, m, online) => !!m && !m.bot && t.phase === 'partita' && t.seats.includes(m.id) && !!online && !online.has(m.id);
 /** Il posto passa alla chiave nuova: la chiave di prima non lo apre più, il codice cambia, le richieste per il posto
- *  cadono. */
+ *  cadono. Per la lega il posto resta della chiave di prima (legaHash, tenuta al primo passaggio): chi gioca è la stessa
+ *  persona su un altro telefono, e il risultato va a lei, non al telefono prestato. */
 function passaPosto(t, m, keyHash){
+  m.legaHash ||= m.keyHash;
+  if (m.legaHash === keyHash) delete m.legaHash;   // il telefono di prima si riprende il suo posto
   m.keyHash = keyHash; delete m.codice; m.codice = codicePosto(t);
   t.richieste = (t.richieste || []).filter((r) => r.id !== m.id);
 }
+/** Chi è una persona per la lega: la chiave con cui sedeva prima di cambiare telefono (passaPosto), o la sua. */
+const hashLega = (m) => m?.legaHash || m?.keyHash || null;
 
 /**
  * Chi è collegato. Da chiamare quando i collegamenti cambiano (e alla sveglia di wakeAt): segna da quando il
@@ -230,7 +237,7 @@ function afterMove(t, m, games, now){
   else scheduleBot(t, games, now);
 }
 /** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave. */
-const postiLega = (t) => t.seats.map((id) => { const x = t.members.find((m) => m.id === id); return x?.bot ? { bot: x.bot, nome: x.name } : { keyHash: x?.keyHash || null, nome: x?.name || '' }; });
+const postiLega = (t) => t.seats.map((id) => { const x = t.members.find((m) => m.id === id); return x?.bot ? { bot: x.bot, nome: x.name } : { keyHash: hashLega(x), nome: x?.name || '' }; });
 /** A fine partita, se il tavolo gioca per una lega e il gioco conta: il rapporto da consegnare alla lega. */
 function rapportoLega(t, result){
   if (!t.lega || !t.lega.giochi.includes(t.game)) return;
@@ -243,7 +250,7 @@ function rapportoLega(t, result){
 function rapportoInterrotta(t, chi, now){
   if (!t.lega || !t.lega.giochi.includes(t.game) || !t.match) return;
   (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-i${now.toString(36)}`, gioco: t.game, n: t.seats.length, posti: postiLega(t),
-    interrotta: { keyHash: chi.keyHash || null }, played: t.played, tentativi: 0 });
+    interrotta: { keyHash: hashLega(chi) }, played: t.played, tentativi: 0 });
 }
 
 /**
@@ -260,7 +267,7 @@ export async function consegnaLeghe(table, leghe){
     catch { if (++r.tentativi >= 5) table.uscita = table.uscita.filter((x) => x !== r); continue; }
     table.uscita = table.uscita.filter((x) => x !== r);
     if (r.interrotta) continue;   // il tavolo è già nel salotto: niente esito da mostrare, la lega lo scrive nello storico
-    const byHash = new Map(table.members.filter((m) => m.keyHash).map((m) => [m.keyHash, m.id]));
+    const byHash = new Map(table.members.filter((m) => hashLega(m)).map((m) => [hashLega(m), m.id]));
     table.esitoLega = { code: r.lega, nome: table.lega?.code === r.lega ? table.lega.nome : '', played: r.played, contata: !!esito.contata, perche: esito.perche || null,
       righe: (esito.righe || []).map((x) => ({ id: byHash.get(x.keyHash) || null, nome: x.nome, punti: x.punti, rank: x.rank, ...(x.oltre ? { oltre: true } : {}) })) };
     changed = true;
@@ -322,8 +329,15 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null };
+      // il telefono di prima di un posto passato (passaPosto) torna come persona nuova: per la lega è lui, non il posto
+      for (const x of table.members) if (x.legaHash === keyHash) delete x.legaHash;
       table.members.push(me);
-    } else if (name) me.name = nomeLibero(table, name, me);
+    } else {
+      if (name) me.name = nomeLibero(table, name, me);
+      // il telefono del posto è tornato: le richieste dei telefoni nuovi per questo posto cadono (backlog 11), anche se
+      // il posto si scollega di nuovo più tardi
+      if (table.richieste?.length) table.richieste = table.richieste.filter((r) => r.id !== me.id);
+    }
     att.id = me.id; delete att.chiede;
     return done();
   }
@@ -403,7 +417,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (!leghe) return fail('lega', 'Le leghe si giocano al tavolo online.');
       if (!isCodiceLega(msg.code)) return fail('lega', 'Codice della lega non valido.');
       let info = null;
-      try { info = await leghe.info(msg.code, me.keyHash); } catch { return fail('lega', 'La lega non risponde: riprova tra poco.'); }
+      try { info = await leghe.info(msg.code, hashLega(me)); } catch { return fail('lega', 'La lega non risponde: riprova tra poco.'); }
       if (!info) return fail('lega', 'Non sei in questa lega, oppure il codice è sbagliato.');
       if (info.stato !== 'in-corso') return fail('lega', 'Questa lega è finita.');
       table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null };
@@ -499,7 +513,8 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}
     const rq = (table.richieste || []).filter((r) => postoLibero(table, table.members.find((x) => x.id === r.id), online));
     if (rq.length) out.richieste = rq.map((r) => ({ id: r.id, nome: r.nome, at: r.at }));
   }
-  if (!me && att?.role === 'p' && att.chiede){
+  // (solo in partita: a fine partita o dopo «Interrompi» la richiesta finisce con la partita, non è un no)
+  if (!me && att?.role === 'p' && att.chiede && table.phase === 'partita'){
     const { id, keyHash } = att.chiede, x = table.members.find((y) => y.id === id);
     const attesa = (table.richieste || []).some((r) => r.id === id && r.keyHash === keyHash) && postoLibero(table, x, online);
     out.posto = { id, stato: x?.keyHash === keyHash ? 'si' : attesa ? 'attesa' : 'no' };

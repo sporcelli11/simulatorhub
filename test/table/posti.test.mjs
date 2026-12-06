@@ -3,7 +3,7 @@
 // solo dalla chiave del telefono). Le regole non cambiano: cambia solo chi siede dove, e quale telefono apre un posto.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTable, handle, stateFor, tick, squadre, coppieOf, codicePosto, TABLE_LIMITS } from '../../services/table/src/table.js';
+import { createTable, handle, stateFor, tick, squadre, coppieOf, codicePosto, consegnaLeghe, hashKey, TABLE_LIMITS } from '../../services/table/src/table.js';
 import { GAMES as games } from '../../games/index.js';
 
 const key = (n) => `chiave-dei-posti-numero-${n}`.padEnd(24, 'x');
@@ -220,7 +220,8 @@ test('riprendi il posto: il capotavola dice no, oppure il posto torna collegato 
   assert.deepEqual(stateFor(table, nuovo, { games, online }).posto, { id: ziaId, stato: 'no' });
   assert.equal(stateFor(table, nonna, { games, online }).richieste, undefined);
   assert.equal((await send(table, nuovo, { t: 'ciao', name: 'Ugo', key: key(7) }, { online })).error, 'iniziata', 'il no non apre il posto');
-  // di nuovo, ma intanto il telefono di Zia torna: la richiesta cade e il sì non passa il posto
+  // di nuovo, ma intanto Zia risulta collegata (il saluto non è ancora arrivato): la richiesta non si vede più, il sì
+  // non passa il posto e la toglie (con il saluto cade subito: la prova «il telefono di prima torna» più sotto)
   await send(table, nuovo, { t: 'posto', id: ziaId, key: key(7), name: 'Ugo' }, { online });
   assert.equal(stateFor(table, nuovo, { games, online: tutti(table) }).posto.stato, 'no', 'Zia è tornata: niente attesa');
   assert.equal(stateFor(table, nonna, { games, online: tutti(table) }).richieste, undefined, 'il capotavola non vede più la richiesta');
@@ -290,4 +291,89 @@ test('riprendi il posto: chi è già al tavolo non chiede un altro posto; la TV 
   assert.equal((await send(table, { role: 'p' }, { t: 'posto', id: ziaId, key: key(0), name: 'Nonna' }, { online })).error, 'posto', 'la chiave di Nonna è già al tavolo');
   assert.equal((await send(table, { role: 'tv' }, { t: 'posto', id: ziaId, key: key(9), name: 'TV' }, { online })).error, 'ruolo');
   assert.equal((await send(table, nonna, { t: 'conferma-posto', id: ziaId, si: true }, { online })).error, 'posto', 'nessuno lo ha chiesto');
+});
+
+test('riprendi il posto: il telefono di prima torna, la richiesta cade e non torna quando si scollega di nuovo', async () => {
+  const { table, nonna, ziaId, online } = await conZiaScollegata();
+  const nuovo = { role: 'p' };
+  assert.ok((await send(table, nuovo, { t: 'posto', id: ziaId, key: key(7), name: 'Ugo' }, { online })).ok);
+  assert.equal(stateFor(table, nonna, { games, online }).richieste.length, 1);
+  // il telefono di Zia si ricollega (ciao con la sua chiave): la richiesta cade sul server, non solo nella vista
+  const zia = { role: 'p' };
+  assert.ok((await send(table, zia, { t: 'ciao', name: 'Zia', key: key(2) }, { online })).ok);
+  assert.equal(zia.id, ziaId);
+  assert.deepEqual(table.richieste, []);
+  assert.deepEqual(stateFor(table, nuovo, { games, online: tutti(table) }).posto, { id: ziaId, stato: 'no' }, 'il telefono nuovo legge che il posto resta all’altro telefono');
+  // dieci minuti dopo lo schermo di Zia si spegne di nuovo: il capotavola non rivede la richiesta di prima
+  assert.equal(stateFor(table, nonna, { games, online }).richieste, undefined);
+  assert.equal(stateFor(table, nuovo, { games, online }).posto.stato, 'no', 'niente attesa di nuovo');
+  const r = await send(table, nonna, { t: 'conferma-posto', id: ziaId, si: true }, { online, now: 600000 });
+  assert.equal(r.error, 'posto', 'un sì arrivato tardi non dà il posto al telefono nuovo');
+  assert.ok((await send(table, { role: 'p' }, { t: 'ciao', name: '', key: key(2) }, { online })).ok, 'la chiave di Zia apre ancora il suo posto');
+  assert.equal((await send(table, { role: 'p' }, { t: 'ciao', name: '', key: key(7) }, { online })).error, 'iniziata');
+});
+
+test('riprendi il posto: a fine partita o dopo «Interrompi» la richiesta finisce con la partita, senza un no', async () => {
+  for (const come of ['fine', 'interrompi']){
+    const { table, nonna, ziaId, online } = await conZiaScollegata();
+    const nuovo = { role: 'p' };
+    assert.ok((await send(table, nuovo, { t: 'posto', id: ziaId, key: key(7), name: 'Ugo' }, { online })).ok);
+    if (come === 'fine'){ table.richieste = []; finita(table); }   // come afterMove a fine partita
+    else assert.ok((await send(table, nonna, { t: 'salotto' }, { online })).ok);
+    assert.deepEqual(table.richieste, [], come);
+    assert.equal(stateFor(table, nuovo, { games, online }).posto, undefined, `${come}: il telefono nuovo non legge «no»`);
+    assert.equal(stateFor(table, nonna, { games, online }).richieste, undefined, come);
+  }
+});
+
+test('riprendi il posto in una partita di lega: il risultato resta della persona del posto, non del telefono nuovo', async () => {
+  const registrati = [];
+  const leghe = {
+    async info(code){ return { code, nome: 'Famiglia', giochi: ['briscola'], stato: 'in-corso', fine: null }; },
+    async registra(code, r){ registrati.push(r); return { contata: true, righe: r.posti.filter((p) => !p.bot).map((p, i) => ({ keyHash: p.keyHash, nome: p.nome, punti: 1, rank: i + 1 })) }; },
+  };
+  const { table, atts } = await tavolo(['Nonna', 'Bruno', 'Zia'], { game: 'briscola', bot: 1 });
+  const [nonna, bruno, zia] = atts;
+  assert.ok((await send(table, nonna, { t: 'lega', code: 'ABC234' }, { leghe })).ok);
+  assert.ok((await send(table, nonna, { t: 'via' })).ok);
+  const ziaId = zia.id, hashZia = await hashKey(key(2)), hashNuovo = await hashKey(key(7));
+  const codice = table.members.find((m) => m.id === ziaId).codice;
+  const nuovo = { role: 'p' };
+  assert.ok((await send(table, nuovo, { t: 'codice', codice, key: key(7) }, { online: senza(table, ziaId) })).ok);
+  assert.equal(table.members.find((m) => m.id === ziaId).keyHash, hashNuovo, 'il posto si apre con la chiave nuova');
+  // la partita fino in fondo, con il telefono nuovo al posto di Zia
+  const all = tutti(table);
+  let now = 10000;
+  for (let guard = 0; table.phase === 'partita' && guard < 500; guard++){
+    let mosso = false;
+    for (const a of [nonna, bruno, nuovo]){
+      const s = stateFor(table, a, { games, online: all });
+      if (s.legal.length){ await handle(table, a, { t: 'mossa', action: s.legal[0] }, { games, now, online: all }); mosso = true; }
+    }
+    if (!mosso && table.botAt != null){ now = table.botAt; tick(table, { games, now }); }
+  }
+  assert.equal(table.phase, 'fine');
+  const posto = table.uscita[0].posti[table.seats.indexOf(ziaId)];
+  assert.equal(posto.keyHash, hashZia, 'per la lega il posto è di Zia');
+  assert.ok(!JSON.stringify(table.uscita).includes(hashNuovo), 'la chiave del telefono prestato non va alla lega');
+  // l'esito della lega torna al posto di Zia
+  assert.ok(await consegnaLeghe(table, leghe));
+  assert.equal(table.esitoLega.righe.find((x) => x.nome === 'Zia').id, ziaId);
+  assert.ok(!JSON.stringify(stateFor(table, nuovo, { games, online: all })).includes(hashZia), 'l’impronta della chiave resta sul server');
+  // «Ancora» e «Interrompi»: anche il rapporto della partita interrotta dice Zia
+  assert.ok((await send(table, nonna, { t: 'ancora' })).ok);
+  assert.ok((await send(table, nonna, { t: 'salotto' }, { now: 20000 })).ok);
+  assert.equal(registrati.length, 1);
+  const interrotta = table.uscita.at(-1);
+  assert.ok(interrotta.interrotta);
+  assert.equal(interrotta.posti[table.seats.indexOf(ziaId)].keyHash, hashZia);
+  // il telefono di prima torna come persona nuova (nel salotto): per la lega è lui, e nessuna chiave conta due volte
+  assert.ok((await send(table, { role: 'p' }, { t: 'ciao', name: 'Zia', key: key(2) })).ok);
+  assert.equal(table.members.find((m) => m.id === ziaId).legaHash, undefined);
+  assert.ok((await send(table, nonna, { t: 'via-bot', id: table.members.find((m) => m.bot).id })).ok);
+  assert.ok((await send(table, nonna, { t: 'via' }, { now: 30000 })).ok);
+  assert.ok((await send(table, nonna, { t: 'salotto' }, { now: 40000 })).ok);
+  const chiavi = table.uscita.at(-1).posti.map((p) => p.keyHash);
+  assert.equal(new Set(chiavi).size, chiavi.length, `nessuna chiave due volte: ${chiavi}`);
+  assert.ok(chiavi.includes(hashZia) && chiavi.includes(hashNuovo));
 });
