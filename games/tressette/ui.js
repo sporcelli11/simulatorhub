@@ -240,10 +240,10 @@ export default {
       return `<button class="ts-pulsante ts-accusa-btn" type="button" data-act="accusa:${esc(a.combo)}">${esc(accusaText(c))} <b>+${c.points}</b></button>`;
     }).join('')}</div>` : '';
     // chiamarsi fuori (variante `fuori`): una mossa che chiude la partita e non si annulla. Il primo tocco chiede la
-    // conferma con le conseguenze, il secondo («Fuori») la manda; «Annulla» torna alle carte.
+    // conferma con le conseguenze, il secondo («Chiamati fuori») la manda; «Annulla» torna alle carte.
     const fuori = legal.some((a) => a.type === 'fuori');
     const fuoriHTML = !fuori ? '' : sel === FUORI_SEL
-      ? `<div class="ts-azioni ts-fuori" role="group" aria-label="Ti chiami fuori?"><p class="ts-nota">Ti chiami fuori? Contano le prese già fatte e le accuse. Se non arrivi a ${v.target}, ${v.seats === 4 ? 'perdete' : 'perdi'}.</p><button class="ts-pulsante ts-fuori-si" type="button" data-act="fuori-si">Fuori</button><button class="ts-pulsante ts-fuori-no" type="button" data-act="fuori-no">Annulla</button></div>`
+      ? `<div class="ts-azioni ts-fuori" role="group" aria-label="Ti chiami fuori?"><p class="ts-nota">Ti chiami fuori? Contano le prese già fatte e le accuse. ${v.seats === 4 ? `Se non arrivate a ${v.target}, perdete.` : `Se non arrivi a ${v.target}, perdi.`}</p><button class="ts-pulsante ts-fuori-si" type="button" data-act="fuori-si">Chiamati fuori</button><button class="ts-pulsante ts-fuori-no" type="button" data-act="fuori-no">Annulla</button></div>`
       : `<div class="ts-azioni" role="group" aria-label="Chiamarsi fuori"><button class="ts-pulsante ts-fuori-btn" type="button" data-act="fuori" aria-label="Chiamati fuori: dici che hai i punti per vincere">Chiamati fuori</button></div>`;
     const pending = (v.pending || []).length && myTurn
       ? `<p class="ts-avviso-accusa">${v.pending.map((a) => accusaPillola(a, `Accusi giocando: ${accusaText(a)}`)).join('')}</p>` : '';

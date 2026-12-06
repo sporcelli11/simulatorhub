@@ -602,12 +602,12 @@ test('tressette fuori: con le accuse che segna il gioco contano anche quelle di 
 test('tressette fuori: le viste non mostrano carte altrui, prima e dopo; il computer si chiama fuori solo quando ha ragione', () => {
   let claims = 0, games = 0;
   for (const n of [2, 4]) for (const accuse of ['obbligatorie', 'facoltative']) for (let k = 0; k < 12; k++){
-    const seed = seedOf(k + n * 100 + (accuse === 'no' ? 50 : 0));
+    const seed = seedOf(k + n * 100);
     const m = createMatch(ts, { seats: n, seed, options: { fuori: 'mano', accuse, punti: 21 } });
     let guard = 0;
     while (!m.status().over){
       const st = m.state();
-      if (k < 2) for (const viewer of [null, ...Array.from({ length: n }, (_, i) => i)]){
+      for (const viewer of [null, ...Array.from({ length: n }, (_, i) => i)]){
         const text = JSON.stringify(m.view(viewer));
         const shown = new Set((m.view(viewer).draws || []).map((d) => d.card));
         for (let seat = 0; seat < n; seat++) if (seat !== viewer) for (const c of st.hands[seat]) if (!shown.has(c)) assert.ok(!text.includes(`"${c}"`), `posto ${viewer} vede ${c}`);
@@ -641,7 +641,7 @@ test('tressette fuori: interfaccia — «Chiamati fuori», la conferma con le co
   assert.ok(!ui.hand(uiState(s, 1), null).includes('data-act="fuori"'), 'solo a chi è di mano');
   assert.deepEqual(ui.act(st, 'fuori'), { sel: 'fuori' }, 'il primo tocco chiede la conferma');
   const c = ui.hand(st, 'fuori');
-  assert.ok(c.includes('data-act="fuori-si"') && c.includes('data-act="fuori-no"') && c.includes('Se non arrivi a 21, perdete'));
+  assert.ok(c.includes('data-act="fuori-si"') && c.includes('data-act="fuori-no"') && c.includes('Se non arrivate a 21, perdete.') && c.includes('data-act="fuori-si">Chiamati fuori<'));
   assert.deepEqual(ui.act(st, 'fuori-no'), { sel: null });
   assert.deepEqual(ui.act(st, 'fuori-si'), { action: { type: 'fuori' }, sel: null });
   assert.equal(ui.act(uiState(crafted(4, hands), 0), 'fuori-si'), null, 'di base niente mossa');
