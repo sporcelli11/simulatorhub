@@ -536,3 +536,62 @@ test('scopa: a fine partita la TV ha il conto dell’ultima smazzata sotto la fa
     assert.match(ui.prese(st(0)), /<b class="conta-n">40<\/b>/);
   }
 });
+
+// ---------- re bello e napola (varianti-regionali.md §4, 3 e 4): le stesse opzioni e lo stesso conto dello Scopone ----------
+
+test('scopa: «Re bello?» e «Napola?» come nello Scopone, spente di base', async () => {
+  const { default: scopone } = await import('../../games/scopone/rules.js');
+  for (const k of ['reBello', 'napola']){
+    assert.equal(scopa.options[k], scopone.options[k], `${k}: la stessa opzione dello Scopone, non una copia`);
+    assert.equal(scopa.options[k].default, false);
+  }
+  assert.equal(scopa.options.napoleone, undefined, 'il napoleone resta solo nello Scopone');
+});
+
+test('scopa: re bello e napola danno i loro punti solo se scelti; il conto in chiaro le mostra fra le carte che fanno punto', () => {
+  const D = deck40();
+  const a = ['D1', 'D2', 'D3', 'D4', 'D10', 'C7', 'S7', 'B6', 'C1', 'C2', 'C3', 'C4', 'C5', 'S1', 'S2', 'S3', 'S4', 'S5', 'B1', 'B2'];
+  const b = D.filter((c) => !a.includes(c));
+  const plain = scoreDeal({ won: [a, b], sweeps: [0, 1] });
+  assert.equal(plain.reBello, null);
+  assert.deepEqual(plain.napola, [0, 0]);
+  const rich = scoreDeal({ won: [a, b], sweeps: [0, 1] }, { reBello: true, napola: true });
+  assert.equal(rich.reBello, 0);
+  assert.deepEqual(rich.napola, [4, 0], 'asso, due, tre e quattro di denari: 4');
+  assert.deepEqual(rich.points, [plain.points[0] + 1 + 4, plain.points[1]]);
+  // in tre la napola va a chi ha la fila
+  const tre = scoreDeal({ won: [['D2', 'D3'], ['D1', 'D10'], D.filter((c) => !['D1', 'D2', 'D3', 'D10'].includes(c))], sweeps: [0, 0, 0] }, { reBello: true, napola: true });
+  assert.deepEqual(tre.napola, [0, 0, 0], 'senza asso, due e tre insieme niente napola');
+  assert.equal(tre.reBello, 1);
+  // a fine smazzata, partita vera: punti, riepilogo e conto
+  const won = [a.filter((c) => c !== 'B2'), b.filter((c) => c !== 'S6')];
+  const s = state({ options: { punti: 21, treRe: true, reBello: true, napola: true }, hands: [['B2'], []], table: ['S6'], won, lastTaker: 1 });
+  const end = scopa.apply(s, 0, play('B2'));
+  assert.equal(end.phase, 'smazzata');
+  assert.equal(end.summary.reBello, 0);
+  assert.deepEqual(end.summary.napola, [4, 0]);
+  const v = scopa.view(end, null);
+  assert.deepEqual(v.rules, { reBello: true, napola: true });
+  for (const c of ['D10', 'D1', 'D2', 'D3', 'D4']) assert.ok(v.conto.parti[0].fanno.includes(c), `${c} fa punto`);
+  const members = [{ seat: 0, name: 'Anna' }, { seat: 1, name: 'Bruno' }];
+  const tv = ui.table({ table: { members, phase: 'partita' }, me: null, view: v, legal: [], status: scopa.status(end) });
+  assert.match(tv, /<th scope="row">Re bello<\/th>/);
+  assert.match(tv, /fino al 4 <span class="sc-punto">\+4<\/span>/);
+  // senza le varianti le righe non ci sono
+  const off = scopa.apply(state({ hands: [['B2'], []], table: ['S6'], won, lastTaker: 1 }), 0, play('B2'));
+  assert.equal(off.summary.reBello, null);
+  assert.doesNotMatch(ui.table({ table: { members, phase: 'partita' }, me: null, view: scopa.view(off, null), legal: [], status: scopa.status(off) }), /Re bello|Napola/);
+});
+
+test('scopa: con il re bello il computer prende il re di denari', () => {
+  const view = (reBello) => ({ seats: 2, seat: 0, table: ['D10', 'C7'], hand: ['S10', 'B7'], stockCount: 10, handCounts: [2, 3], rules: { reBello, napola: false } });
+  const legal = [play('B7', 'C7'), play('S10', 'D10')];
+  assert.deepEqual(chooseMove(view(true), legal), play('S10', 'D10'), 'con il re bello prende il re di denari');
+  assert.deepEqual(chooseMove(view(false), legal), play('B7', 'C7'), 'senza, i due sette della primiera');
+  // e con le partite intere gioca solo mosse valide
+  for (let k = 0; k < 6; k++){
+    const m = createMatch(scopa, { seats: 2 + (k % 3), seed: seedOf(k + 900), options: { reBello: true, napola: true } });
+    playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { level: 'bravo' }));
+    assert.ok(m.status().over);
+  }
+});

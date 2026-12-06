@@ -41,7 +41,7 @@ export const GUIDE = Object.freeze({
     passi: [
       'Hai 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.',
       'A turno ognuno gioca una carta. Prende la briscola più alta; se non ce ne sono, la carta più alta del primo seme giocato.',
-      'Chi prende pesca per primo e gioca per primo. Finite le carte, vince chi ha più punti.',
+      'Chi prende pesca per primo e gioca per primo. Finite le carte, chi ha più punti vince la smazzata.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
@@ -64,9 +64,10 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Punti e fine', punti: [
         'Asso 11, tre 10, re 4, cavallo 3, fante 2; le altre carte 0. In tutto 120 punti.',
-        'Si gioca una smazzata: vince chi ha più punti.',
-        'In 2 e in 4 vince chi fa più di 60 punti; in 4 si contano quelli della coppia. 60 a 60 è patta.',
-        'In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, è patta.',
+        'Vince la smazzata chi ha più punti.',
+        'In 2 e in 4 vince chi fa più di 60 punti; in 4 si contano quelli della coppia. Con 60 a 60 la smazzata non va a nessuno.',
+        'In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, si gioca un’altra smazzata tra tutti e tre.',
+        'Di solito si gioca al meglio di 3: vince la partita chi vince 2 smazzate.',
       ] },
     ],
     carte: 'Dalla più forte: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.',
@@ -118,6 +119,7 @@ export const GUIDE = Object.freeze({
       ['Settebello', 'il sette di denari: vale 1 punto da solo.'],
       ['Primiera', 'il punto di chi ha le carte migliori, una per seme; contano soprattutto i sette.'],
       ['Scopa', 'prendere tutte le carte in tavola.'],
+      ['Re bello, napola', 'punti in più che si possono scegliere prima del via.'],
     ],
     fonti: [PG('fishing/scopa.html', 'Scopa'), WP('Scopa_(gioco)', 'Scopa')],
   },
@@ -320,7 +322,7 @@ export const GUIDE = Object.freeze({
   },
 
   rubamazzo: {
-    chiave: 'Si prende solo la carta di pari valore, mai per somma. Se puoi prendere dalla tavola, devi fare una presa.',
+    chiave: 'Qui non si prende per somma: solo la carta di pari valore. Se puoi prendere dalla tavola, devi fare una presa.',
     passi: [
       'Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.',
       'Giochi una carta: prendi dalla tavola quella di pari valore, oppure rubi il mazzetto di un altro se in cima c’è una carta uguale alla tua.',
@@ -333,7 +335,7 @@ export const GUIDE = Object.freeze({
         'Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.',
       ] },
       { titolo: 'Come si prende', punti: [
-        'Prendi dalla tavola una carta di pari valore. Non si prende per somma.',
+        'Prendi dalla tavola una carta di pari valore. Di solito non si prende per somma.',
         'Se puoi prendere dalla tavola, devi fare una presa: dalla tavola oppure rubando un mazzetto.',
         'Le carte che prendi formano il tuo mazzetto, con la carta giocata scoperta in cima.',
         'Di ogni mazzetto si vede solo la carta in cima.',

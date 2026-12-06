@@ -239,6 +239,20 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 .bt-giocata { position: absolute; left: 50%; top: 50%; margin: calc(var(--cw) * -.8) 0 0 calc(var(--cw) * -.5); }
 .bt-giocata.p-basso { transform: translate(0, 34%) rotate(-3deg); } .bt-giocata.p-alto { transform: translate(0, -34%) rotate(4deg); }
 .bt-giocata.p-sinistra { transform: translate(-78%, 0) rotate(-8deg); } .bt-giocata.p-destra { transform: translate(78%, 0) rotate(7deg); }
+/* fra due smazzate (più smazzate, opzione partita) il riepilogo prende tutto il tavolo e i posti si tolgono, come
+   nella Scopa: la tabella dei punti e delle smazzate vinte, aperta, e a chi va la smazzata */
+div.bt.bt-fine { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
+.bt-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--linea); }
+.bt-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
+.bt-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); color: var(--testo); }
+.bt-conti th, .bt-conti td { padding: var(--sp-1) var(--sp-2); border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
+.bt-conti tbody th { text-align: left; font-weight: var(--peso-forte); }
+.bt-conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); }
+.bt-conti td.bt-vince { font-weight: var(--peso-forte); color: var(--attenzione-testo); box-shadow: inset 0 -3px 0 var(--oro-400); }
+.bt-conti .bt-partita th, .bt-conti .bt-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
+.bt-nota { margin: var(--spazio-1) 0 0; font-size: var(--fs-2); color: var(--testo-2); }
+.tv-tavolo .bt-centro .bt-riepilogo { font-size: 1.25em; padding: 2vh 2vw; }
 .mano-compagno .chi { margin-bottom: var(--spazio-1); }
 
 /* ---- tombola (pelle «Sul tavolo», 09): il numero uscito su un disco d'oro, tabellone e premi incassati nel panno ---- */

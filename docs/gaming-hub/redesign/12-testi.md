@@ -105,7 +105,7 @@ Burraco, Rubamazzo, Tombola, Sette e mezzo e Mercante in rete.
 | Senza briscola: rispondi al seme, conta i terzi e accusa il buon gioco. | Niente briscola: si risponde al seme e i punti si contano a terzi. Si arriva a 31. |
 | C’è denaro in gioco? | Si gioca con il denaro? |
 | Burraco pulito (senza matte) 200; semipulito (…) 150; sporco 100. Chiusura 100. | tre punti separati in «Punti e fine», uno per tipo di burraco, poi «La chiusura vale 100.» |
-| Rubamazzo: un paragrafo unico con presa, furto e obbligo | «Da ricordare: si prende solo la carta di pari valore, mai per somma. Se puoi prendere dalla tavola, devi fare una presa.» + sezioni «Come si prende» e «Rubare» con esempio (frase corretta nel terzo giro, §7) |
+| Rubamazzo: un paragrafo unico con presa, furto e obbligo | «Da ricordare: qui non si prende per somma: solo la carta di pari valore. Se puoi prendere dalla tavola, devi fare una presa.» (dal 06/12, con l’opzione «Si prende per somma?») + sezioni «Come si prende» e «Rubare» con esempio (frase corretta nel terzo giro, §7) |
 
 ## 5. Secondo giro: le scritte delle partite (05/12/2026)
 

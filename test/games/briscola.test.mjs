@@ -3,19 +3,22 @@ import assert from 'node:assert/strict';
 import briscola, { cardPoints, trickWinner } from '../../games/briscola/rules.js';
 import { chooseMove } from '../../games/briscola/bot.js';
 import ui from '../../games/briscola/ui.js';
-import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
+import { createMatch, replay, resolveOptions, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { deck40 } from '../../packages/engine/src/cards.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const t = (...cards) => cards.map((card, seat) => ({ seat, card }));
 
+/** Chi muove adesso: il posto di turno, oppure tra una smazzata e l'altra (turno null) il posto 0, che dà le carte. */
+const chiMuove = (m) => m.status().turn ?? 0;
+
 function playOut(m, pick = (legal) => legal[0]){
   let guard = 0;
   while (!m.status().over){
-    const seat = m.status().turn;
+    const seat = chiMuove(m);
     m.act(seat, pick(m.legal(seat), seat));
-    assert.ok(++guard < 200, 'la partita non finisce');
+    assert.ok(++guard < 1000, 'la partita non finisce');
   }
   return m.status().result;
 }
@@ -82,26 +85,27 @@ test('briscola: turni, mosse non valide e pescata', () => {
   assert.equal(s.hands[s.lastTrick.winner].at(-1), before.stock[0], 'chi prende pesca per primo');
 });
 
-test('briscola: partite complete, 120 punti distribuiti, risultato coerente', () => {
+test('briscola: partite di una smazzata complete, 120 punti distribuiti, risultato coerente', () => {
   for (const n of [2, 3, 4]) for (let k = 0; k < 20; k++){
     const seed = (k * 7919 + n).toString(16).padStart(32, '0');
     const rng = createRng(seed);
-    const m = createMatch(briscola, { seats: n, seed });
+    const m = createMatch(briscola, { seats: n, seed, options: { partita: 1 } });
     const r = playOut(m, (legal) => legal[rng.int(legal.length)]);
     const tolto = n === 3 ? 0 : 0;   // il due non vale punti
     assert.equal(r.points.reduce((a, b) => a + b, 0), 120 - tolto);
     assert.equal(r.points.length, n === 4 ? 2 : n);
-    if (r.draw) assert.deepEqual(r.winners, []); else assert.equal(r.points[r.winners[0]], Math.max(...r.points));
+    if (r.draw) assert.ok(n !== 3 ? r.winners.length === 0 : true); else assert.equal(r.points[r.winners[0]], Math.max(...r.points));
+    if (n === 3) assert.ok(!r.draw, 'in 3, con lo spareggio, la partita non finisce pari');
     assert.equal(m.view(0).won.flat().length, n === 3 ? 39 : 40);
     assert.throws(() => m.act(0, { type: 'gioca', card: 'D1' }), RuleError, 'a partita finita non si gioca');
   }
 });
 
-// La regola scritta dice «Se i primi sono pari, è patta» (in 3 anche sotto 60): il titolo della fine dice i loro punti.
+// Con una smazzata e, in 3, «Pari tra i primi»: se i primi sono pari è patta (in 3 anche sotto 60), il titolo dice i loro punti.
 test('briscola: il titolo della patta dice i punti dei primi («Patta: 50 pari» in 3, «Patta: 60 pari» in 2 e in 4)', () => {
   const nomi = ['Anna', 'Bruno', 'Carla', 'Dario'];
   const fine = (n, won) => {
-    const m = createMatch(briscola, { seats: n, seed: SEED });
+    const m = createMatch(briscola, { seats: n, seed: SEED, options: { partita: 1, primiPari: 'pari' } });
     playOut(m);
     const s = { ...m.state(), won }, status = briscola.status(s);
     const members = nomi.slice(0, n).map((name, seat) => ({ seat, name }));
@@ -111,7 +115,7 @@ test('briscola: il titolo della patta dice i punti dei primi («Patta: 50 pari»
   const zero = (tolto) => deck40().filter((c) => c !== tolto && !cardPoints(c));
   // in 3: 50, 50 e 20 (il due di coppe è fuori)
   const tre = fine(3, [['D1', 'C1', 'S1', 'B1', 'D10', 'D8'], ['D3', 'C3', 'S3', 'B3', 'C10', 'S10', 'C8'], ['B10', 'D9', 'C9', 'S9', 'B9', 'S8', 'B8', ...zero('C2')]]);
-  assert.deepEqual(tre.r, { points: [50, 50, 20], winners: [], draw: true });
+  assert.deepEqual(tre.r, { points: [50, 50, 20], winners: [0, 1], draw: true }, 'con «Pari tra i primi» i primi pari vincono insieme');
   assert.deepEqual(tre.titoli, Array(4).fill('Patta: 50 pari'), 'in 3 i primi sono pari a 50, non a 60');
   // in 2 e in 4: 60 a 60
   const meta = ['D1', 'C1', 'S1', 'B1', 'D3', 'D10', 'D8'];
@@ -126,8 +130,8 @@ test('briscola: il titolo della patta dice i punti dei primi («Patta: 50 pari»
 test('briscola: in quattro, a mazzo finito, i compagni vedono le carte (variante)', () => {
   for (const on of [true, false]){
     const m = createMatch(briscola, { seats: 4, seed: SEED, options: { carteDelCompagno: on } });
-    while (m.state().stock.length) { const s = m.status().turn; m.act(s, m.legal(s)[0]); }
-    while (m.state().trick.length) { const s = m.status().turn; m.act(s, m.legal(s)[0]); }
+    while (m.state().stock.length) { const s = chiMuove(m); m.act(s, m.legal(s)[0]); }
+    while (m.state().trick.length) { const s = chiMuove(m); m.act(s, m.legal(s)[0]); }
     if (m.status().over) continue;
     const v = m.view(0);
     if (on) assert.deepEqual(v.partnerHand, m.state().hands[2]); else assert.equal(v.partnerHand, undefined);
@@ -136,7 +140,7 @@ test('briscola: in quattro, a mazzo finito, i compagni vedono le carte (variante
 
 test('briscola: stessa partita dal seme e dal registro (verificabilità), ripresa da salvataggio', () => {
   const m = createMatch(briscola, { seats: 2, seed: SEED });
-  for (let i = 0; i < 9; i++){ const s = m.status().turn; m.act(s, m.legal(s).at(-1)); }
+  for (let i = 0; i < 9; i++){ const s = chiMuove(m); m.act(s, m.legal(s).at(-1)); }
   const snap = JSON.parse(JSON.stringify(m.snapshot()));
   const again = replay(briscola, snap);
   assert.deepEqual(again.state(), m.state());
@@ -179,7 +183,7 @@ test('briscola: la vista ha le carte delle prese chiuse e mai le mani degli altr
         for (let o = 0; o < n; o++) if (o !== seat && !(v.partnerHand && o === (seat + 2) % 4)) hidden.push(...s.hands[o].filter((c) => c !== s.briscola));
         for (const c of hidden) assert.ok(!text.includes(`"${c}"`), `in ${n}, la vista del posto ${seat} contiene ${c}`);
       }
-      const seat = m.status().turn;
+      const seat = chiMuove(m);
       m.act(seat, m.legal(seat)[rng.int(m.legal(seat).length)]);
     }
   }
@@ -189,7 +193,7 @@ test('briscola: il computer non sbircia: stessa vista, stessa mossa, comunque si
   let checked = 0;
   for (let k = 0; k < 12; k++){
     const seed = (k * 7727 + 3).toString(16).padStart(32, '0');
-    const m = createMatch(briscola, { seats: 4, seed });
+    const m = createMatch(briscola, { seats: 4, seed, options: { partita: 1 } });
     while (!m.status().over){
       const s = m.state(), seat = s.turn;
       // le carte che il posto non vede (mani degli avversari, del compagno se non le mostra, mazzo senza la briscola) rimescolate
@@ -327,11 +331,11 @@ test('briscola: le prese in chiaro a fine partita (view.conto), mai durante la p
   for (const n of [2, 3, 4]) for (let k = 0; k < 4; k++){
     const seed = (k * 4241 + n).toString(16).padStart(32, '0');
     const rng = createRng(seed);
-    const m = createMatch(briscola, { seats: n, seed });
+    const m = createMatch(briscola, { seats: n, seed, options: { partita: 1 } });
     const posti = [null, ...Array.from({ length: n }, (_, i) => i)];
     while (!m.status().over){
       for (const seat of posti) assert.equal(m.view(seat).conto, undefined, `in ${n}, durante la partita il posto ${seat} non vede il conto`);
-      const seat = m.status().turn;
+      const seat = chiMuove(m);
       m.act(seat, m.legal(seat)[rng.int(m.legal(seat).length)]);
     }
     const s = m.state(), r = m.status().result;
@@ -378,4 +382,204 @@ test('briscola: interfaccia del conto — «Le prese» con ogni carta presa, que
   // durante la partita non c'è niente da contare
   const mid = createMatch(briscola, { seats: 2, seed: SEED });
   assert.equal(ui.prese({ table: { members, phase: 'partita' }, me: { seat: 0 }, view: mid.view(0), legal: mid.legal(0), status: mid.status() }), '');
+});
+
+// ---------- quante smazzate (`partita`) e primi pari in tre (`primiPari`): varianti-regionali.md §4, decisione G13 ----------
+
+/** Una smazzata all'ultima presa: won sono le prese già fatte, last la carta che resta a ogni posto (senza punti). */
+function ultimaPresa(n, options, won, last, extra = {}){
+  const s = briscola.setup({ seats: n, options: resolveOptions(briscola, options), rng: createRng(SEED) });
+  Object.assign(s, { stock: [], hands: last.map((c) => [c]), trick: [], won, leader: 0, turn: 0 }, extra);
+  return s;
+}
+const giocaUltima = (s) => { for (let k = 0; k < s.n; k++) s = briscola.apply(s, k, { type: 'gioca', card: s.hands[k][0] }); return s; };
+const META60 = ['D1', 'C1', 'S1', 'B1', 'D3', 'D10', 'D8'];
+const ALTRI60 = ['C3', 'S3', 'B3', 'C10', 'S10', 'B10', 'D9', 'C9', 'S9', 'B9', 'C8', 'S8', 'B8'];
+const PARI3 = [['D1', 'C1', 'S1', 'D10', 'C10', 'D9', 'C9', 'S9'], ['B1', 'D3', 'C3', 'S3', 'B9', 'D8', 'C8', 'S8'], ['B3', 'S10', 'B10', 'B8']];
+
+test('briscola: «Quante smazzate?», di base al meglio di 3; si vince con 1, 2 o 3 smazzate', () => {
+  const o = briscola.options.partita;
+  assert.equal(o.default, 3, 'decisione dell’utente: al meglio di 3');
+  assert.deepEqual(o.values, [1, 3, 5]);
+  assert.deepEqual(o.names, { 1: 'Una smazzata', 3: 'Al meglio di 3', 5: 'Al meglio di 5' });
+  assert.equal(resolveOptions(briscola, {}).partita, 3);
+  for (const partita of [3, 5]) for (const n of [2, 3, 4]) for (let k = 0; k < 4; k++){
+    const seed = (k * 6007 + n * 11 + partita).toString(16).padStart(32, '0');
+    const rng = createRng(seed);
+    const m = createMatch(briscola, { seats: n, seed, options: { partita } });
+    let fini = 0;
+    while (!m.status().over){
+      const s = m.state();
+      if (s.phase === 'smazzata'){
+        fini++;
+        // fra una smazzata e l'altra: nessun turno, ognuno può dare le carte, il riepilogo e le prese in chiaro
+        assert.equal(m.status().turn, null);
+        for (let seat = 0; seat < n; seat++) assert.deepEqual(m.legal(seat), [{ type: 'avanti' }]);
+        for (const seat of [null, 0]){
+          const v = m.view(seat);
+          assert.deepEqual(v.summary.vinte, s.vinte);
+          assert.equal(v.conto.totale, 120);
+          assert.deepEqual(v.points, v.summary.points);
+        }
+        assert.throws(() => m.act(0, { type: 'gioca', card: 'D1' }), RuleError);
+        m.act(n - 1, { type: 'avanti' });
+        const d = m.state();
+        assert.equal(d.phase, 'play');
+        assert.equal(d.dealNo, s.dealNo + 1, 'la smazzata dopo');
+        assert.equal(d.dealer, (s.dealer + 1) % n, 'il mazziere gira');
+        assert.equal(d.turn, (d.dealer + 1) % n, 'comincia chi segue il mazziere');
+        assert.deepEqual(d.hands.map((h) => h.length), Array(n).fill(3));
+        assert.equal(new Set([...d.stock, ...d.hands.flat()]).size, n === 3 ? 39 : 40, 'mazzo intero, nuovo');
+        assert.ok(d.won.every((w) => w.length === 0), 'prese vuote');
+        assert.deepEqual(d.vinte, s.vinte, 'le smazzate vinte restano');
+        continue;
+      }
+      const seat = m.status().turn;
+      m.act(seat, m.legal(seat)[rng.int(m.legal(seat).length)]);
+    }
+    const r = m.status().result, s = m.state();
+    const need = (partita + 1) / 2;
+    assert.equal(Math.max(...r.smazzate), need, `al meglio di ${partita}: chi vince ne ha ${need}`);
+    assert.deepEqual(r.points, r.smazzate, 'i punti della partita sono le smazzate vinte');
+    assert.equal(r.winners.length, 1);
+    assert.equal(r.smazzate[r.winners[0]], need);
+    assert.equal(r.draw, false);
+    assert.equal(r.deals, s.dealNo);
+    assert.equal(fini, s.dealNo - 1, 'una pausa fra ogni smazzata');
+    assert.ok(r.smazzate.reduce((a, b) => a + b, 0) <= r.deals);
+    assert.equal(r.smazzate.length, n === 4 ? 2 : n);
+    assert.equal(m.view(null).summary.deal, s.dealNo, 'a fine partita il riepilogo dell’ultima smazzata');
+  }
+});
+
+test('briscola: con 60 pari la smazzata non va a nessuno; con una smazzata sola è patta', () => {
+  for (const n of [2, 4]){
+    const won = [META60, ALTRI60];
+    const tre = giocaUltima(ultimaPresa(n, { partita: 3 }, won.map((w) => w.slice()), ['D4', 'D5', 'D6', 'D7'].slice(0, n)));
+    assert.equal(tre.phase, 'smazzata', `in ${n}, al meglio di 3: si gioca un’altra smazzata`);
+    assert.deepEqual(tre.vinte, [0, 0]);
+    assert.deepEqual(tre.summary.winners, []);
+    assert.deepEqual(tre.summary.points, [60, 60]);
+    const una = giocaUltima(ultimaPresa(n, { partita: 1 }, won.map((w) => w.slice()), ['D4', 'D5', 'D6', 'D7'].slice(0, n)));
+    assert.equal(una.phase, 'over');
+    assert.deepEqual(briscola.status(una).result, { points: [60, 60], winners: [], draw: true });
+  }
+  // più di 60: la smazzata va a quella parte, e con 1 vinta su 2 la partita va avanti
+  const vinta = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5']));
+  assert.deepEqual(vinta.vinte, [1, 0]);
+  assert.equal(vinta.phase, 'smazzata');
+  const fine = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5'], { vinte: [1, 1] }));
+  assert.equal(fine.phase, 'over', 'alla seconda smazzata vinta la partita è finita');
+  assert.deepEqual(briscola.status(fine).result, { points: [2, 1], winners: [0], draw: false, deals: 1, smazzate: [2, 1] });
+});
+
+test('briscola in tre, primi pari: «Si gioca un’altra smazzata» (di base) o «Pari tra i primi»', () => {
+  const o = briscola.options.primiPari;
+  assert.equal(o.default, 'spareggio');
+  assert.deepEqual(o.when, { seats: [3] });
+  assert.deepEqual(o.names, { spareggio: 'Si gioca un’altra smazzata', pari: 'Pari tra i primi' });
+  const pari = (options, extra) => giocaUltima(ultimaPresa(3, options, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6'], extra));
+  // spareggio, una smazzata: nessuno la vince, se ne gioca un'altra tra tutti e tre; vince chi vince quella
+  let s = pari({ partita: 1 });
+  assert.equal(s.phase, 'smazzata');
+  assert.deepEqual(s.vinte, [0, 0, 0]);
+  assert.deepEqual(s.summary.points, [50, 50, 20]);
+  assert.equal(s.summary.pari, true);
+  s = briscola.apply(s, 2, { type: 'avanti' });
+  assert.equal(s.phase, 'play');
+  assert.equal(s.dealNo, 2);
+  assert.deepEqual(s.hands.map((h) => h.length), [3, 3, 3], 'la smazzata di spareggio è tra tutti e tre');
+  // una partita vera in 3 con una smazzata finisce sempre con un vincitore solo
+  for (let k = 0; k < 10; k++) assert.equal(playOut(createMatch(briscola, { seats: 3, seed: (k + 1).toString(16).padStart(32, '0'), options: { partita: 1 } })).winners.length, 1);
+  // spareggio al meglio di 3: la smazzata pari non conta
+  s = pari({ partita: 3 }, { vinte: [1, 0, 0] });
+  assert.equal(s.phase, 'smazzata');
+  assert.deepEqual(s.vinte, [1, 0, 0]);
+  // pari tra i primi, una smazzata: patta tra i primi, che sono tutti e due tra i vincitori
+  s = pari({ partita: 1, primiPari: 'pari' });
+  assert.equal(s.phase, 'over');
+  assert.deepEqual(briscola.status(s).result, { points: [50, 50, 20], winners: [0, 1], draw: true });
+  // pari tra i primi, al meglio di 3: la smazzata va a tutti e due; se arrivano insieme a 2, pari tra loro
+  s = pari({ partita: 3, primiPari: 'pari' });
+  assert.deepEqual(s.vinte, [1, 1, 0]);
+  assert.equal(s.phase, 'smazzata');
+  s = pari({ partita: 3, primiPari: 'pari' }, { vinte: [1, 1, 0] });
+  assert.equal(s.phase, 'over');
+  assert.deepEqual(briscola.status(s).result, { points: [2, 2, 0], winners: [0, 1], draw: true, deals: 1, smazzate: [2, 2, 0] });
+  s = pari({ partita: 3, primiPari: 'pari' }, { vinte: [1, 0, 1] });
+  assert.deepEqual(briscola.status(s).result.winners, [0], 'chi arriva a 2 da solo vince');
+  assert.throws(() => createMatch(briscola, { seats: 3, seed: SEED, options: { primiPari: 'x' } }), RuleError);
+});
+
+test('briscola al meglio di 3 e 5: il computer gioca solo mosse valide, dà le carte e batte il caso', () => {
+  assert.deepEqual(chooseMove({}, [{ type: 'avanti' }]), { type: 'avanti' });
+  let wins = 0;
+  for (let k = 0; k < 20; k++){
+    const seed = (k * 3571 + 5).toString(16).padStart(32, '0');
+    const rng = createRng(seed);
+    const n = [2, 3, 4][k % 3];
+    const m = createMatch(briscola, { seats: n, seed, options: { partita: k % 2 ? 5 : 3 } });
+    const r = playOut(m, (legal, seat) => (seat % (n === 4 ? 2 : n) === 0 ? chooseMove(m.view(seat), legal, { level: 'bravo', rnd: rng.next }) : legal[rng.int(legal.length)]));
+    if (r.winners.includes(0)) wins++;
+  }
+  assert.ok(wins >= 12, `il computer ha vinto ${wins}/20`);
+});
+
+test('briscola al meglio di 3: stessa partita dal seme e dal registro, anche dopo più smazzate', () => {
+  const m = createMatch(briscola, { seats: 3, seed: SEED });
+  playOut(m);
+  assert.ok(m.state().dealNo >= 2);
+  const again = replay(briscola, JSON.parse(JSON.stringify(m.snapshot())));
+  assert.deepEqual(again.state(), m.state());
+});
+
+test('briscola, interfaccia con più smazzate: riepilogo fra le smazzate (a chi va, smazzate vinte), «Dai le carte», fine con le smazzate', () => {
+  const members = [{ seat: 0, name: 'Anna' }, { seat: 1, name: 'Bruno' }, { seat: 2, name: 'Carla' }];
+  const st = (s, seat, legal = []) => ({ table: { members, phase: s.phase === 'over' ? 'fine' : 'partita' }, me: seat == null ? null : { seat }, view: briscola.view(s, seat), legal, status: briscola.status(s) });
+  // in 2, Anna vince la prima smazzata con 71
+  let s = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5']));
+  const tv = ui.table(st(s, null));
+  assert.match(tv, /Smazzata 1/);
+  assert.match(tv, /Smazzate vinte \(ne servono 2\)/);
+  assert.match(tv, /La smazzata va ad Anna\./);
+  assert.match(tv, /con-prese/, 'sulla TV accanto le prese');
+  assert.doesNotMatch(ui.table(st(s, 0)), /con-prese/, 'sul telefono le prese stanno nel foglio');
+  assert.match(ui.hand(st(s, 0, [{ type: 'avanti' }])), /data-act="avanti"/);
+  assert.doesNotMatch(ui.hand(st(s, 1)), /data-act="avanti"/);
+  assert.deepEqual(ui.act(st(s, 0, [{ type: 'avanti' }]), 'avanti'), { type: 'avanti' });
+  assert.equal(ui.act(st(s, 1), 'avanti'), null);
+  assert.equal(ui.avanza(st(s, null)).length, 2, 'sulla TV: la smazzata e «al meglio di 3»');
+  assert.match(ui.avanza(st(s, null)).join(''), /al meglio di 3/);
+  // 60 pari in 2; primi pari in 3, con lo spareggio e con «Pari tra i primi»
+  s = giocaUltima(ultimaPresa(2, {}, [META60, ALTRI60], ['D4', 'D5']));
+  assert.match(ui.table(st(s, null)), /60 pari: la smazzata non va a nessuno\./);
+  s = giocaUltima(ultimaPresa(3, {}, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6']));
+  assert.match(ui.table(st(s, null)), /Primi pari: si gioca un’altra smazzata\./);
+  s = giocaUltima(ultimaPresa(3, { primiPari: 'pari' }, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6']));
+  assert.match(ui.table(st(s, null)), /Primi pari: la smazzata va ad Anna e Bruno\./);
+  // fine: la classifica dice le smazzate vinte
+  s = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5'], { vinte: [1, 1] }));
+  const fine = ui.result(st(s, 0));
+  assert.match(fine, /<h2 class="fine-titolo">Hai vinto<\/h2>/);
+  assert.match(fine, /aria-label="[^"]*Anna[^"]*: 2 smazzate"/);
+  assert.match(fine, /aria-label="[^"]*Bruno[^"]*: 1 smazzata"/);
+  assert.match(fine, /Ultima smazzata/);
+  s = giocaUltima(ultimaPresa(3, { primiPari: 'pari' }, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6'], { vinte: [1, 1, 0] }));
+  assert.match(ui.result(st(s, 2)), /<h2 class="fine-titolo">Patta: 2 smazzate a testa<\/h2>/);
+});
+
+test('briscola: una partita salvata prima delle smazzate (senza vinte né dealNo) si chiude come allora, senza errori', () => {
+  for (const seats of [2, 3, 4]){
+    const m0 = createMatch(briscola, { seats, seed: SEED });
+    const snap = m0.snapshot();
+    const state = structuredClone(snap.state);
+    for (const k of ['vinte', 'dealNo', 'dealer', 'rng']) delete state[k];
+    delete state.options.partita; delete state.options.primiPari;
+    const options = { ...snap.options }; delete options.partita; delete options.primiPari;
+    const m = createMatch(briscola, { saved: { ...snap, state, options } });
+    playOut(m);
+    const r = m.status().result;
+    assert.equal(r.draw, r.winners.length !== 1);
+    assert.equal(r.points.reduce((a, b) => a + b, 0), 120);
+  }
 });

@@ -1,16 +1,22 @@
 // Scopa · avversario del computer. Vede soltanto la propria vista (view), mai lo stato completo: non può barare.
 // «facile» sceglie spesso a caso; «normale» segue le regole pratiche (fare scopa, prendere settebello, denari,
-// sette e sei, non lasciare in tavola una somma che regala la scopa); «bravo» pesa quel rischio contando le carte
-// di quel valore che vede (in tavola e in mano).
+// sette e sei, re bello e carte della napola se valgono, non lasciare in tavola una somma che regala la scopa o il re
+// bello); «bravo» pesa quel rischio contando le carte di quel valore che vede (in tavola e in mano).
 import { rankOf, suitOf } from '../../packages/engine/src/cards.js';
-import { SETTEBELLO } from './rules.js';
+import { SETTEBELLO, RE_BELLO } from './rules.js';
 
-/** Quanto vale avere una carta nel mazzetto: carte, denari, settebello, primiera (sette, sei, asso). */
-function worth(card){
+/** Quanto vale avere una carta nel mazzetto: carte, denari, settebello, primiera (sette, sei, asso), e se valgono
+ *  (rules della vista) il re bello e le carte della napola; nello Scopone anche il napoleone (lo importa da qui). */
+export function worth(card, rules = {}){
   const r = rankOf(card);
   let w = 0.5;
-  if (suitOf(card) === 'D') w += 1.5;
+  if (suitOf(card) === 'D'){
+    w += 1.5;
+    if (rules.napola && r <= 3) w += 1.5;
+    if (rules.napoleone) w += 0.5;
+  }
   if (card === SETTEBELLO) w += 8;
+  if (rules.reBello && card === RE_BELLO) w += 6;
   if (r === 7) w += 3; else if (r === 6) w += 1.5; else if (r === 1) w += 0.8;
   return w;
 }
@@ -21,9 +27,9 @@ function evaluate(view, a, level){
   const lastCard = view.stockCount === 0 && view.handCounts.reduce((x, y) => x + y, 0) === 1;
   let v = 0;
   if (taking){
-    for (const c of [a.card, ...a.take]) v += worth(c);
+    for (const c of [a.card, ...a.take]) v += worth(c, view.rules);
     if (!rest.length && !lastCard) v += 12;                      // scopa
-  } else v -= worth(a.card) - 0.4 + rankOf(a.card) * 0.02;         // scarto: la carta meno utile, a parità la più bassa
+  } else v -= worth(a.card, view.rules) - 0.4 + rankOf(a.card) * 0.02;         // scarto: la carta meno utile, a parità la più bassa
   if (rest.length && !lastCard){
     const sum = rest.reduce((t, c) => t + rankOf(c), 0);
     if (sum <= 10){
@@ -33,6 +39,7 @@ function evaluate(view, a, level){
       v -= level === 'bravo' ? (unseen ? 1.5 + unseen * 1.5 : 0) : 5;
     }
     if (rest.includes(SETTEBELLO)) v -= 3;                         // il settebello resta in tavola per gli altri
+    if (view.rules?.reBello && rest.includes(RE_BELLO)) v -= 2;     // anche il re bello, se vale
   }
   return v;
 }

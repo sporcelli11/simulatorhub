@@ -478,3 +478,27 @@ test('scopone: a fine partita la TV ha il conto dell’ultima smazzata sotto la 
     assert.ok(!tel.includes('sn-partita') && !tel.includes('prese-tv'));
   }
 });
+
+// ---------- «Le figure nella primiera» (varianti-regionali.md §2.3 e §4, 5): la funzione della primiera sta nella Scopa ----------
+
+test('scopone: «Le figure nella primiera», di base tutte 10; con re 10, cavallo 9, fante 8 cambia chi ha solo figure in un seme', async () => {
+  const { primiera, PRIMIERA_FIGURE } = await import('../../games/scopa/rules.js');
+  const o = scopone.options.primiera;
+  assert.equal(o.default, 'dieci');
+  assert.deepEqual(o.names, { dieci: 'Tutte 10', scalate: 'Re 10, cavallo 9, fante 8' });
+  assert.equal(primiera(['D8', 'C9', 'S10', 'B2']).total, 10 + 10 + 10 + 12);
+  assert.equal(primiera(['D8', 'C9', 'S10', 'B2'], PRIMIERA_FIGURE).total, 8 + 9 + 10 + 12);
+  assert.deepEqual(primiera(['S8', 'S10', 'S9'], PRIMIERA_FIGURE).best, { S: 'S10' }, 'il re è la figura migliore');
+  assert.equal(primiera(['D7', 'C6', 'S1', 'B5']).total, primiera(['D7', 'C6', 'S1', 'B5'], PRIMIERA_FIGURE).total, 'senza figure non cambia niente');
+  // la coppia 0 ha solo il fante di spade, la 1 solo il re: con tutte 10 la primiera va alla 0, con 10, 9, 8 alla 1
+  const a = ['D7', 'C6', 'S8', 'B1'], b = ['D6', 'C7', 'S10', 'B5'];
+  assert.equal(scoreScopone({ won: [a, b], sweeps: [0, 0] }, OPTS).winners.primiera, 0);
+  const scal = scoreScopone({ won: [a, b], sweeps: [0, 0] }, { ...OPTS, primiera: 'scalate' });
+  assert.equal(scal.winners.primiera, 1);
+  assert.deepEqual(scal.primiera, [21 + 18 + 8 + 16, 18 + 21 + 10 + 15]);
+  // nella partita vera: le scelte arrivano al conto di fine smazzata e alla vista
+  const m = createMatch(scopone, { seats: 4, seed: SEED, options: { primiera: 'scalate' } });
+  assert.equal(m.view(null).rules.primiera, 'scalate');
+  playOut(m);
+  assert.ok(m.status().over);
+});

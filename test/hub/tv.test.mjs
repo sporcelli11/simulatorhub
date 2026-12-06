@@ -29,7 +29,7 @@ test('TV in attesa, si può cominciare: «Pronti», le persone con la pedina, ne
   assert.ok(!/Al tavolo \(|2 di 4|capotavola dà il via/.test(v), v);
   assert.equal((v.match(/2-4/g) || []).length, 1, 'quanti ne vuole il gioco: una volta sola, nella fascia');
   // la fascia del gioco: i dati della scheda, letti per intero
-  assert.ok(voce(html).includes('2, 3 o 4 giocatori') && voce(html).includes('circa 10 minuti'), voce(html).join(' | '));
+  assert.ok(voce(html).includes('2, 3 o 4 giocatori') && voce(html).includes('circa 20-30 minuti'), voce(html).join(' | '));
   // i passi: poche parole sullo schermo, la frase intera all'orecchio; chi dà il via con la sua pedina
   assert.match(v, /Inquadra il QR oppure apri tavolata\.example e scrivi il codice Scrivi il tuo nome A Anna dà il via/, 'il posto vuoto con la matita, poi la pedina di Anna');
   assert.match(html, /<span class="tv-posto-nuovo" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><span>Scrivi il tuo nome<\/span>/, 'passo 2: la matita in un posto vuoto tratteggiato, mai il «?» (valutazione 14/48)');

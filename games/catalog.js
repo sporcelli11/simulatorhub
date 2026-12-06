@@ -52,9 +52,10 @@ export const MAZZI = Object.freeze({
 
 export const CATALOG = Object.freeze([
   // ---- Classici ----
+  // durata: al meglio di 3 (scelta dell'utente del 06/12), 2 o 3 smazzate da circa 10 minuti (02-benchmark-regole.md)
   { id: 'briscola', name: 'Briscola', categoria: 'classici', famiglia: 'prese', ordine: 1, stato: 'gioca', seme: 'B',
     tagline: 'Tre carte in mano e un seme che batte tutti: vince chi fa più punti.',
-    giocatori: '2, 3 o 4', durata: [10, 10], difficolta: 'facile', mazzo: 'napoletano',
+    giocatori: '2, 3 o 4', durata: [20, 30], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 2, scelte: [2, 3, 4] }, emblema: ['B1', 'B3', 'dorso'] },
   { id: 'scopa', name: 'Scopa', categoria: 'classici', famiglia: 'tavolo', ordine: 2, stato: 'gioca', seme: 'D',
     tagline: 'Prendi le carte in tavola con la carta uguale o con la somma. Si arriva a 11.',

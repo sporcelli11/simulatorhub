@@ -20,7 +20,7 @@ function client(url, origin){
   return { ws, got, until, send: (m) => ws.send(JSON.stringify(m)), open: () => new Promise((ok, no) => { ws.on('open', ok); ws.on('error', no); }) };
 }
 
-test('server di sviluppo: TV e due telefoni giocano una briscola intera; ognuno vede solo le sue carte', async () => {
+test('server di sviluppo: TV e due telefoni giocano una briscola intera (al meglio di 3); ognuno vede solo le sue carte', async () => {
   const srv = await startDevServer({ port: 0 });
   try {
     const { code } = await (await fetch(`${srv.url}/api/tavoli`, { method: 'POST' })).json();
@@ -50,7 +50,8 @@ test('server di sviluppo: TV e due telefoni giocano una briscola intera; ognuno 
     }
     const end = await tv.until((m) => m.table?.phase === 'fine');
     assert.equal(end.view.hand, undefined);
-    assert.equal(end.status.result.points.reduce((x, y) => x + y, 0), 120);
+    assert.equal(Math.max(...end.status.result.smazzate), 2, 'al meglio di 3, di base');
+    assert.equal(end.view.points.reduce((x, y) => x + y, 0), 120, 'i punti dell’ultima smazzata');
     const bad = new WebSocket(`${srv.url.replace('http', 'ws')}/api/tavoli/ZZZZZ/ws?role=p`, { origin: srv.url });
     await new Promise((ok) => { bad.on('error', ok); bad.on('unexpected-response', ok); });
     for (const c of [tv, a, b]) c.ws.terminate();

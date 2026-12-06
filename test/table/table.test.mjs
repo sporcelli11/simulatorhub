@@ -99,12 +99,14 @@ test('tavolo: mosse validate dal tavolo, partita fino alla fine, rivincita con i
       const s = stateFor(table, att, { games });
       if (s.legal.length) assert.ok((await send(table, att, { t: 'mossa', action: s.legal[0] })).ok);
     }
-    assert.ok(++guard < 100);
+    assert.ok(++guard < 400);
   }
   assert.equal(table.phase, 'fine');
   const end = stateFor(table, { role: 'tv' }, { games });
   assert.equal(end.status.over, true);
-  assert.equal(end.status.result.points.reduce((x, y) => x + y, 0), 120);
+  // al meglio di 3 (di base): chi vince ha 2 smazzate; i punti dell'ultima smazzata fanno 120
+  assert.equal(Math.max(...end.status.result.smazzate), 2);
+  assert.equal(end.view.points.reduce((x, y) => x + y, 0), 120);
   const first = table.seats[0];
   await send(table, atts[0], { t: 'ancora' });
   assert.equal(table.phase, 'partita');
