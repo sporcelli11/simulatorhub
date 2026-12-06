@@ -375,3 +375,46 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   `ci/tavolo-t0` non iniziati (T0-T9 fermo per le schermate di pen.dev).
 - Prossimo passo: `ci/sigillo` (voce `sigillo` di `docs/handoff/flussi/ondata-5.js`), poi la presa in tre tempi solo
   come logica dei tempi, il numero di giocatori chiaro (testo), i rossi intermittenti.
+
+### 2026-12-06 notte · agente · ci/sigillo @ (commit di questo file)
+- Fatto (voce `sigillo` di `docs/handoff/flussi/ondata-5.js`, G13 «proposta A», dal ramo pubblicato `b4168d9`; dal
+  prototipo `prova/sigillo` presi solo l'idea del foglio e di `controlla()`):
+  - `packages/engine/src/sigillo.js`: SHA-256 sincrono (uguale a node:crypto nelle prove; niente crypto.subtle),
+    impronta `SHA-256("tavolata-impronta-v1:<numero di partenza>")`, seme della partita = numero di partenza se nessun
+    telefono risponde, altrimenti le prime 32 cifre di `SHA-256("tavolata-mazzo-v1:<numero>:<posto>=<numero>,…")`
+    (posti in ordine). Tutte le mescolate di tutte le smazzate vengono da quel seme (stato del generatore nelle regole).
+  - `table.js`: al «Via!» e ad «Ancora» `table.mescola` (impronta a tutti); messaggio `numero` dai telefoni seduti e
+    collegati; attesa al più `TABLE_LIMITS.numeriMs` = 1500 ms (sveglia in `wakeAt`/`tick`), finisce prima se
+    rispondono tutti; chi non risponde va in `saltati`. Un cambio al tavolo durante l'attesa annulla il via; chi arriva
+    aspetta. A partita finita `out.prova` (numero di partenza, numeri, saltati, regole, mosse); il rapporto della lega e
+    la partita della lega tengono l'impronta.
+  - Telefono (`apps/hub/src/controlla.js`): numero da `crypto.getRandomValues`, impronta intera in sessionStorage
+    (`tavolata.sigillo`), carte della propria mano annotate; foglio «Controlla la partita» dal pulsante «Controlla»
+    accanto a «Le prese»: ✓ Impronta, ✓ Carte date (il tuo numero c'è, le mosse tornano, le carte che hai avuto sono
+    del mazzo), ✓ Risultato, chi ha aggiunto un numero e chi no, le carte date, il numero di partenza. 8 cifre nel
+    menu ⋯ («Impronta del mazzo») e sulla TV in basso a destra (nella testata coprivano «smazzata» del Tressette).
+    Solo componenti che c'erano già (niente rifacimenti: schermate pen.dev in arrivo).
+  - Parola per il seme: «numero di partenza» (al tavolo «seme» è denari, coppe, spade, bastoni); «il tuo numero» per
+    il contributo, «impronta» per l'hash.
+  - Carte date nel foglio (`games/carte-date.js`), smazzata per smazzata (o mano), le carte date all'inizio:
+    Briscola mani + briscola; Scopa, Scopone, Rubamazzo mani + «In tavola»; Tressette, Scala 40, Burraco mani; Sette e
+    mezzo la prima carta; Cucù la carta. Non mostrate (ma controllate dal rigioco): carte pescate dopo, ridate a metà
+    smazzata (Scopa, Rubamazzo), pozzetti e scarti del Burraco. Tombola e Mercante: niente carte nel foglio (cartelle
+    e figure), le tre spunte sì.
+  - `CLAUDE.md` («… durante la partita»), commenti di `match.js` e `rng.js`, backlog 2 di
+    `docs/gaming-hub/concorrenza/01-voce-degli-utenti.md` («Fatto» con che cosa è provato e che cosa no).
+- Prove: `npm test` 1092 (1091 verdi, 1 da fare; 1067 prima): `test/table/sigillo.test.mjs` 23 (rigioco degli 11
+  giochi, Briscola al meglio di 3 con «Dai le carte», telefono che non risponde, numeri falsi, «Ancora», privacy di
+  viste e messaggi veri del server di sviluppo), lega. Build verde. Browser: `hub-sigillo` (nuova, in batteria) OK
+  due volte, attesa dal «Via!» alle carte 66-73 ms in locale; `hub-tavolo` OK; `hub-giochi` OK (partita da soli sul
+  telefono in 116-120 ms); `hub-partita` 1414/1414 dopo aver spostato l'impronta della TV (prima 1412: due
+  sovrapposizioni nella testata del Tressette). `tools/e2e/out` ripristinato.
+- Non fatto / dubbi:
+  - reti vere: l'attesa di 1,5 s non è misurata su Wi-Fi e 4G; telefono in tasca o schermo spento al via = fuori;
+  - sessionStorage nelle schede private e in generale su Safari: DA VERIFICARE SU IPHONE (senza, l'impronta resta in
+    memoria finché la pagina è aperta: dopo un ricaricamento il foglio dice «Questo telefono non ha l'impronta»);
+  - non provato che il computer non guardi le carte altrui durante la partita (solo il codice lo garantisce);
+  - il foglio non è stato visto da un lettore di schermo vero; la pagina della lega non mostra ancora l'impronta;
+  - la prova va in ogni stato della fine (mosse misurate: Briscola circa 3 kB, Burraco circa 8 kB, una partita
+    lunga di più): da guardare se pesa sulle TV.
+- Prossimo passo: verificatore indipendente su `ci/sigillo`, poi unione con la batteria intera.

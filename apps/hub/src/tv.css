@@ -67,6 +67,8 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
    voce del codice dice già «codice del tavolo», la parola è solo per l'occhio */
 .tv-codice-barra { flex: none; display: inline-flex; align-items: baseline; gap: .5rem; }
 .tv-codice-parola { font: var(--peso-forte) 1rem/1.1 var(--font-testi); color: var(--testo-2); }
+.tv-impronta { position: absolute; right: 2.5rem; bottom: 1rem; margin: 0; opacity: .85; }
+.tv-impronta .tv-codicino { font-size: .9375rem; }
 .tv-tavolo { flex: 1; min-height: 0; padding: 1vh 3vw 3vh; --cw: 17vh; }
 .tv-tavolo .carta.mini { --cw: 3.4vh; margin-right: -1.8vh; } .tv-tavolo .bt-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
 /* il momento della TV: una frase in basso al centro, fuori dal tavolo (non copre carte né posti) */
