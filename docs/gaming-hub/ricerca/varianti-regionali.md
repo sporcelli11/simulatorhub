@@ -6,10 +6,14 @@ La richiesta dell'utente: «Dai la possibilità di alcune personalizzazioni dell
 si interpretano in modo diverso nelle regioni».
 
 Questo documento elenca, gioco per gioco, le regole che in Italia si giocano o si leggono in modo diverso da una zona
-all'altra o da una famiglia all'altra. In fondo c'è una proposta: 12 opzioni da fare dopo, al massimo 2 per gioco.
+all'altra o da una famiglia all'altra. In fondo c'è una proposta: 14 opzioni da fare dopo, al massimo 2 per gioco.
+Tre di queste (Briscola in 3 con i primi pari, due del Rubamazzo) vengono dalla decisione dell'utente del 06/12 (G13 in
+`docs/DECISIONI.md`): queste regole diventano opzioni scelte alla creazione della partita, con predefinita la regola
+che ha le fonti più sicure. Quali due opzioni del Rubamazzo, e i loro predefiniti, sono una proposta di questo
+documento (§2.5).
 
-Documenti collegati: `dubbi-regole.md` (le due scelte ancora aperte), `../redesign/02-benchmark-regole.md` (proposte
-P1 e P2 sulle opzioni), `carte-italiane.md` e `giochi-delle-feste.md` (schede dei giochi).
+Documenti collegati: `dubbi-regole.md` (fonti della Briscola in 3 e del Rubamazzo), `../redesign/02-benchmark-regole.md`
+(proposte P1 e P2 sulle opzioni), `carte-italiane.md` e `giochi-delle-feste.md` (schede dei giochi).
 
 ## 0. Come leggere
 
@@ -55,6 +59,11 @@ che in un'altra zona diventano un gioco con un altro nome:
 Aperte in questa ricerca. Le pagine di Wikipedia sono state lette nel testo sorgente (`action=raw`), alcune due volte
 (il 5 e il 6 dicembre) per ricontrollare le frasi.
 
+Seconda passata (06/12, dopo un verificatore indipendente): Wikipedia non era più raggiungibile in modo diretto (il
+proxy della sessione rifiuta `it.wikipedia.org`, 403). Le frasi contestate sono state rilette solo in una copia
+salvata dallo strumento di lettura, datata aprile 2025. Dove la frase non c'è in quella copia la segno «non
+verificata»: può essere stata aggiunta dopo, ma oggi nessuno dei due controlli la conferma.
+
 | Sigla | Fonte | Indirizzo |
 |---|---|---|
 | WP-BR | Wikipedia, Briscola | https://it.wikipedia.org/wiki/Briscola |
@@ -95,6 +104,7 @@ Aperte in questa ricerca. Le pagine di Wikipedia sono state lette nel testo sorg
 | PIU-BU | Burraco Più, regole (commerciale) | https://www.burracopiu.it/regole-del-gioco-del-burraco |
 | PIU-RB | Rubamazzo Più, regole (commerciale) | https://www.rubamazzopiu.it/regole-del-gioco-rubamazzetto |
 | RDG | regoledelgioco.com, Rubamazzo | https://regoledelgioco.com/giochi-di-carte/rubamazzo/ |
+| BOL | burraconline.com, regole (piattaforma commerciale, aperta nella seconda passata) | https://www.burraconline.com/en/how-to-play/ |
 | STV-CU | Studentville, Cucù (commerciale) | https://www.studentville.it/guide/cucu-come-si-gioca-con-le-carte-napoletane/ |
 | STV-SC | Studentville, Saltacavallo (commerciale) | https://www.studentville.it/guide/regole-del-saltacavallo-come-si-gioca-e-le-carte/ |
 | STV-ME | Studentville, Mercante in fiera (commerciale) | https://www.studentville.it/guide/mercante-in-fiera-regole-del-gioco/ |
@@ -139,13 +149,15 @@ Opzioni di oggi: `dueTolto` (in tre, quale due si toglie), `carteDelCompagno` (i
 
 **«Regola Bini»: chi prende pesca per primo, ma esce chi gli sta a sinistra**
 
-- Dove: «Al Nord, in particolare nell'area modenese».
+- Dove: «Al Nord, in particolare nell'area modenese» (zona **non verificata**, vedi sotto).
 - Fonte: WP-BR, «il giocatore che vince una mano pesca per primo dal tallone; tuttavia, la mano successiva viene
-  iniziata dal giocatore immediatamente alla sua sinistra.»
+  iniziata dal giocatore immediatamente alla sua sinistra.» **Non verificata** nella seconda passata: il verificatore
+  non l'ha trovata, e la copia di WP-BR riletta il 06/12 (aprile 2025) non parla né di Modena né del Nord; lì chi
+  vince la mano pesca per primo ed esce lui.
 - Già opzione: no.
 - Motore: piccolo (chi esce dopo la presa, in `games/briscola/rules.js` vicino a riga 34), ma cambia le strategie del
   computer in `bot.js`.
-- Fonti indipendenti: 1. Una ricerca sul web non ha trovato altro.
+- Fonti indipendenti: 0 confermate. Una ricerca sul web non ha trovato altro. Non proposta.
 
 **Silenzio, segni e parole**
 
@@ -177,12 +189,28 @@ Opzioni di oggi: `dueTolto` (in tre, quale due si toglie), `carteDelCompagno` (i
 
 **Briscola a quattro carte**
 
-- Dove: Friuli (WP-BR), con l'avviso «senza fonte».
-- Già opzione: no. Motore: medio (carte in mano, pesca). Non proposta: la fonte stessa la segna come non verificata.
+- Dove: Friuli Venezia Giulia (WP-BR, «In alcune zone del Friuli Venezia Giulia si gioca la Briscola a quattro
+  carte»).
+- Avvisi nella pagina: la frase che dice che imita il gioco in quattro ha «[non chiaro]»; quella che dice che dà più
+  strategia ha «[senza fonte]».
+- Già opzione: no. Motore: medio (carte in mano, pesca). Non proposta: la pagina stessa segna la voce come poco chiara
+  e senza fonte.
 
-**In attesa della scelta dell'utente**: Briscola in tre con i primi pari (spareggio con un'altra smazzata, fonti
-inglesi catsatcards e denexa; oppure patta tra i primi). Le fonti e le due strade sono in `dubbi-regole.md`, sezione
-«Briscola in 3». Qui non si decide.
+**Briscola in tre con i primi pari: decisa dall'utente (G13)**
+
+- Dove: nessuna zona. Le uniche fonti sono inglesi; nessuna fonte italiana tratta il caso.
+- Fonte (da `dubbi-regole.md`, sezione «Briscola in 3»):
+  - catsatcards, «a replacement hand should be played out amongst all three players to determine the winner»;
+  - denexa, «in the event of a tie, the winner of a tie-breaker hand wins the game».
+  - La patta tra i primi non ha fonti: è una scelta di prodotto.
+- Già opzione: no. Oggi il motore dà patta e lascia vuoti i vincitori (`status`, righe 108-114 di
+  `games/briscola/rules.js`).
+- Decisione dell'utente del 06/12: diventa un'opzione scelta alla creazione della partita, con predefinita la regola
+  con le fonti più sicure, cioè lo **spareggio con un'altra smazzata** (2 fonti contro 0). Vedi §4.
+- Motore: medio. Una smazzata di spareggio in 3 dopo quella finita pari in testa (`apply`, `status`), riepilogo in
+  `ui.js`. La smazzata di spareggio si gioca tra tutti e tre (catsatcards, «amongst all three players»). Il
+  predefinito cambia il gioco di oggi, che dà patta.
+- Fonti indipendenti: 2, secondarie e in inglese.
 
 ### 2.2 Scopa
 
@@ -206,8 +234,9 @@ Opzioni di oggi: `punti` (11, 16, 21), `treRe`.
 
 **Napola (asso, due e tre di denari)**
 
-- Dove: nessuna zona per la scopa. WP-SC la lega alla scopa d'assi; la «Variante Lombarda» di WP-SA fa vincere
-  subito chi prende tutti i denari («vince immediatamente la partita»).
+- Dove: nessuna zona. WP-SC la lega alla scopa d'assi. WP-SA ha il napoleone: «la squadra che in una smazzata ha
+  preso tutte le carte di denari vince immediatamente la partita». Nella prima passata lo legavo a una «Variante
+  Lombarda»: nella copia di WP-SA riletta il 06/12 quel nome non c'è (vedi «Asso piglia tutto»).
 - Fonte:
   - PG-SC, «Some award additional points for a sequence of at least three consecutive coins/diamonds beginning with
     the Ace... Some play that the maximum Napola is A-2-3-4-5-6 for 6 points. Others allow longer sequences»;
@@ -252,10 +281,11 @@ Opzioni di oggi: `punti` (11, 16, 21), `treRe`.
 
 **Scopa a 6 punti (nove bello e dieci bello)**
 
-- Dove: centro Italia, «in particolare nel Ternano».
+- Dove: centro Italia, «in particolare nel Ternano» (zona **non verificata**).
 - Fonte: WP-SC, «i punti sono 6, oltre i 4 punti classici sono sempre presenti il 9 bello e il 10 bello (9 e 10 di
-  denari)».
-- Già opzione: no. Motore: piccolo. Fonti indipendenti: 1.
+  denari)». **Non verificata** nella seconda passata: il verificatore non l'ha trovata, e la copia di WP-SC riletta
+  il 06/12 (aprile 2025) non parla né del Ternano né di 9 bello e 10 bello.
+- Già opzione: no. Motore: piccolo. Fonti indipendenti: 0 confermate. Non proposta.
 
 **Traguardo secondo i giocatori**
 
@@ -275,9 +305,12 @@ Opzioni di oggi: `punti` (11, 16, 21), `treRe`.
 
 **Asso piglia tutto e scopa d'assi**
 
-- Dove: Lombardia (la «Variante Lombarda» di WP-SA); Emilia per la Sbarazzina (PG-SC, «a variant Sbarazzina, which is
-  popular in Emilia. As in Scopa d'Assi an Ace takes all the cards on the table but this does not count as a sweep»;
-  la Sbarazzina aggiunge anche i punti della bazzica, quindi è più vicina a un altro gioco).
+- Dove: nessuna zona verificata per l'asso piglia tutto. Emilia solo per la Sbarazzina (PG-SC, «a variant Sbarazzina,
+  which is popular in Emilia. As in Scopa d'Assi an Ace takes all the cards on the table but this does not count as a
+  sweep»; la Sbarazzina aggiunge anche i punti della bazzica, quindi è più vicina a un altro gioco).
+- Lombardia: **tolta**. La prima passata citava una «Variante Lombarda» di WP-SA. Il verificatore non l'ha trovata e
+  nemmeno la copia di WP-SA riletta il 06/12 (aprile 2025): nessuna «Lombarda», nessuna «Lombardia». E anche se ci
+  fosse, riguarderebbe il napoleone (tutti i denari), non l'asso che prende tutto.
 - È una variante della scopa? Sì, per queste fonti:
   - WP-SA, «La scopa d'assi è una variante del popolare gioco di carte italiano della scopa»;
   - WP-SC la mette tra le varianti: «Asso pigliatutto detta anche Scopa d'assi: Variante nella quale giocando un asso
@@ -372,7 +405,11 @@ ognun per sè sia a coppie, con conteggio di accuse o senza».
     incorrect they lose.»;
   - BIB, «CHIAMATA FUORI: Qualunque giocatore ritenga di aver raggiunto o superato il punteggio prefissato, può
     chiedere di chiamarsi fuori quando è di mano.»
-- Per pagat e per la Bibbia è una regola di base; per Wikipedia è regionale.
+- Per pagat e per la Bibbia è una regola di base; per Wikipedia è regionale («In alcune regioni»).
+- Le fonti divergono sul momento: BIB solo «quando è di mano»; PG-TR «at any time».
+- Giocatori: BIB scrive «Qualunque giocatore»; PG-TR la mette nel gioco a coppie e non dice niente del gioco in due.
+  Il motore ha 2 o 4 giocatori (`players.allowed`, riga 207): l'opzione vale per tutti e due, e in due chi si chiama
+  fuori parla per sé.
 - Già opzione: no (il commento di `games/tressette/rules.js` riga 54 la dichiara non fatta).
 - Motore: medio. Una mossa nuova in `legal` e `apply` di `games/tressette/rules.js`; il conto dei punti delle prese
   già fatte (la funzione del conto di fine smazzata, vicino a riga 197); `status` per la fine immediata; il computer in
@@ -422,18 +459,36 @@ regioni del nord, «Trinca» in Sardegna (WP-TR). È una parola, non una regola:
 
 Opzione di oggi: `prendeTutte` (più carte uguali in tavola).
 
-Tutte le varianti che seguono sono **in attesa della scelta dell'utente**. Fonti, frasi e giudizi completi sono in
-`dubbi-regole.md`, sezione «Rubamazzo». Qui non si decide.
+**Decisione dell'utente del 06/12 (G13)**: le varianti del Rubamazzo diventano opzioni scelte alla creazione della
+partita, con predefinita la regola con le fonti più sicure. Fonti, frasi e giudizi completi sono in `dubbi-regole.md`,
+sezione «Rubamazzo». Le varianti trovate:
 
 - **Presa per somma** (centro-nord): RDG, «si possono svolgere delle addizioni solo per prendere le carte in tavola,
   mentre per rubare il mazzo è necessario avere lo stesso valore». Anche WP-SC elenca il «Rubamazzetto a somme» tra le
-  varianti della scopa. Motore: piccolo-medio (`movesFor` in `games/rubamazzo/rules.js`, si può riusare `captures`
-  della scopa). È la proposta P1-3.
+  varianti della scopa; Wikipedia 2016-2018 la diceva «conosciuta soprattutto nelle regioni del nord Italia». Motore:
+  piccolo-medio (`movesFor` in `games/rubamazzo/rules.js`, si può riusare `captures` della scopa). È la proposta P1-3.
 - **Furto per somma** (sud): RDG, «(principalmente giocata nel meridione)... è possibile rubare il mazzo anche
   attraverso una addizione». Motore: medio.
 - **Obbligo sulla carta giocata**: PG-RB, «If the card you play matches the rank of any of the face up centre cards,
   you must take the card you played and any matched cards». Nessuna zona. Motore: piccolo.
 - **Prima la tavola**: nessuna zona (Wikipedia 2019, agimeg, assopoker). Motore: piccolo.
+
+**Le due proposte (al massimo 2 per gioco)**: presa per somma (`somma`) e obbligo (`obbligo`). Sono le due su cui le
+fonti si dividono di più e quelle con più fonti (`dubbi-regole.md`, priorità ALTA e MEDIA). Il furto per somma resta
+fuori per il tetto di due: è la prima riserva (§4.2). «Prima la tavola» ha priorità bassa.
+
+Quale predefinito ha le fonti più sicure:
+
+- `somma`, predefinito **«No, solo carte uguali»**. Per conto la somma ha più fonti italiane (regoledelgioco,
+  comesigioca, Wikipedia 2016-2019, cavallore, Rubamazzo Più, Sky TG24). Per sicurezza no: sono siti di regole
+  amatoriali, un sito commerciale, un articolo di giornale e un testo di Wikipedia poi tolto. E non sono d'accordo tra
+  loro: regoledelgioco mette la somma nella versione del centro-nord, Wikipedia 2016-2018 «soprattutto» al nord. Dalla
+  parte del no ci sono pagat (la fonte più usata sui giochi di carte) e la Wikipedia di oggi. Il punto su cui **tutte**
+  le fonti concordano è la presa per carta uguale: è la regola più sicura, ed è quella del motore di oggi. Da dire
+  all'utente: con un conto diverso (numero di fonti) il predefinito sarebbe la somma.
+- `obbligo`, predefinito **«Chi può prendere deve prendere»** (lettura G). Fonti: regoledelgioco (e il Ticino che lo
+  ricopia), Wikipedia dal 2020, implicito in comesigioca, betflag e assopoker. L'obbligo sulla sola carta giocata
+  (lettura C) ha pagat, più agimeg e assopoker, recenti e deboli. È la regola del motore di oggi.
 
 ### 2.6 Scala 40
 
@@ -450,7 +505,9 @@ discostano da queste regole.»
   - WP-40, «Si può chiudere anche calando contemporaneamente tutte le carte, in questo caso si dice che si ha chiuso in
     mano, cioè senza avere mai aperto; quando si chiude in mano il valore totale delle carte può anche essere
     inferiore a 40 punti.»;
-  - PIU-40: la chiusura in mano permette un totale sotto i 40 (testo della pagina tagliato dopo «può»).
+  - PIU-40, «Si può anche calare tutte le carte che si hanno in mano nello stesso turno» e «il valore totale delle
+    carte calata può anche essere inferiore a 40» (riletta il 06/12: la frase è intera, non tagliata come diceva la
+    prima passata).
 - Contro: FISCA art. 4.1, «Per poter iniziare a calare dei 'giochi' è necessario che il valore delle carte 'calate' o
   giocate sia eguale o maggiore a 40 punti.» All'art. 9b, dove parla della chiusura in mano, non fa eccezioni.
   Wikipedia scrive questa regola nella sezione che dice di riassumere il regolamento FISCA, ma il testo FISCA non la
@@ -469,7 +526,7 @@ discostano da queste regole.»
   201 punti» esce.
 - Già opzione: no (il commento di `games/scala-40/rules.js` riga 40 la dichiara non fatta).
 - Motore: medio. `closeHand` (righe 284-300): oggi chi arriva al limite esce (`s.out`); con il rientro il punteggio
-  torna al più alto di chi è sotto. Cambiano la fine della partita, il riepilogo in `ui.js` e le prove.
+  torna al più alto tra chi è sotto il limite. Cambiano la fine della partita, il riepilogo in `ui.js` e le prove.
 - Fonti indipendenti: 1 (pagat, che però scrive «Many people play»).
 
 **Traguardo 151**
@@ -479,8 +536,9 @@ discostano da queste regole.»
 
 **Il jolly sostituito: da usare subito o da tenere**
 
-- FISCA art. 5.3: il jolly «si debba necessariamente utilizzare poi»; WP-40: «obbligatoriamente, usandolo subito»;
-  PIU-40: «utilizzati immediatamente». PG-40 invece: «take the Joker either to use in another meld or to keep in hand».
+- FISCA art. 5.3: il jolly «si debba necessariamente utilizzare poi»; WP-40: «obbligatoriamente, usandolo per formare
+  e calare un gioco» (la prima passata scriveva «usandolo subito»: corretto sulla copia riletta il 06/12); PIU-40:
+  «utilizzati immediatamente». PG-40 invece: «take the Joker either to use in another meld or to keep in hand».
 - Già opzione: no. Motore: medio. Non proposta: tre fonti su quattro dicono come il motore di oggi.
 
 **Altre varianti di pagat**: chiusura al primo giro (FISCA art. 6: «Non è possibile chiudere al primo giro»), chiusura
@@ -500,7 +558,11 @@ Fe.Bur.It., F.It.A.B.) con codici diversi.
 - Dove: nessuna zona; differenza tra federazioni.
 - Fonte:
   - FIBUR art. 18: «Pozzo non preso 100 punti» e «Se entrambe le linee non hanno preso il pozzo, questo non sarà
-    conteggiato.»;
+    conteggiato.» Letta nella prima passata. **Non riaperta** nella seconda: il PDF non si apriva al verificatore, e
+    il 06/12 non si apriva nemmeno qui (proxy 403 con curl; lo strumento di lettura non riesce a leggere il sito);
+  - seconda fonte per il «non conta»: **non trovata**. Due ricerche sul web danno solo FITAB, pagat e siti che non ne
+    parlano; burraconline.com scrive «a pozzetto that is not taken results in a negative score of -100 points», senza
+    eccezione per il caso in cui nessuno lo prende;
   - FITAB: nella tabella «Pozzetto non preso 100», senza eccezione;
   - PG-BU, «a team that has not taken its pozzetto minus 100 points»;
   - PIU-BU, «una riduzione di 100 punti nel caso non si sia riusciti a prendere il pozzetto».
@@ -508,7 +570,8 @@ Fe.Bur.It., F.It.A.B.) con codici diversi.
   `pozzettoNonPreso`.
 - Motore: piccolo. Una riga (475: `r.pozzetto = -NO_POZZETTO`) e `options` (riga 512); riepilogo in `ui.js`.
   È la proposta P1-1.
-- Fonti indipendenti: 3 per il «meno 100 sempre» (FITAB, pagat, Più); 1 per il «non conta» (FIBUR).
+- Fonti indipendenti: 4 per il «meno 100 sempre» (FITAB, pagat, Più, burraconline, piattaforma commerciale); 1 per il «non conta» (FIBUR),
+  letta una volta sola e non riverificata.
 
 **Mano ridata se nessuno prende il pozzetto**
 
@@ -670,45 +733,63 @@ Nessuna fonte nomina una regione.
 
 ## 3. Quanto le regole sono «regionali»: riepilogo
 
+Solo le zone che una fonte nomina e che sono state confermate. Le zone non verificate nella seconda passata sono segnate.
+
 | Gioco | Regole con una zona nominata | Già coperte da opzioni |
 |---|---|---|
-| Briscola | tre e sette (Piemonte, Oltrepò, Nuorese, Liguria); più partite (Romagna); regola Bini (modenese); 4 carte (Friuli, senza fonte) | carte del compagno, due tolto |
-| Scopa | re bello al posto della primiera (Sicilia); primiera veneta e milanese; 6 punti (Ternano); scopa d'assi (Lombardia); Sbarazzina (Emilia) | traguardo |
+| Briscola | tre e sette (Piemonte, Oltrepò, Nuorese, Liguria); più partite (Romagna); 4 carte (Friuli, «[non chiaro]» e «[senza fonte]»); regola Bini (modenese: **non verificata**) | carte del compagno, due tolto |
+| Scopa | re bello al posto della primiera (Sicilia); primiera veneta e milanese; Sbarazzina (Emilia); 6 punti (Ternano: **non verificata**). Asso piglia tutto: nessuna zona (la «Lombardia» della prima passata è tolta) | traguardo |
 | Scopone | primiera 10, 9, 8 (sud) | re bello, napola, carte |
 | Tressette | traguardo, accusa, chiamarsi fuori, chiedere il carico (tutte «secondo la regione», senza dire quale) | traguardo, accuse, segnali |
 | Rubamazzo | somma (centro-nord), furto per somma (sud) | prende tutte |
 | Scala 40 | nessuna | uscita, apertura, chiusura in mano |
-| Burraco | nessuna (federazioni) | traguardo, premi |
-| Sette e mezzo | barella (sud); triplèe (Novara) | matta, reale, pari |
+| Burraco | nessuna (differenze tra federazioni) | traguardo, premi |
+| Sette e mezzo | triplèe (Novara). Il sud vale solo per il nome «barella» del 4, non per la regola del cambio | matta, reale, pari |
 | Cucù | ponte (alcune regioni, Campli); Mamone (Bari) | mazziere con il re, denari, ultima parità |
-| Tombola | nessuna | tombolino |
+| Tombola | nessuna (usi di famiglia) | tombolino |
 | Mercante | nessuna | carte, premi |
 
-## 4. Proposta: 12 opzioni da fare dopo
+## 4. Proposta: 14 opzioni da fare dopo
 
 Criteri, nell'ordine: differenza regionale documentata; regola su cui si discute al tavolo; effetto sul motore non
-grande. Al massimo due per gioco. Il predefinito è la regola più diffusa, con la sua fonte; dove il conto delle fonti
-non basta lo dico.
+grande. Al massimo due per gioco, contando anche le tre opzioni che vengono dalla decisione dell'utente del 06/12 (G13).
+Il predefinito è la regola con le fonti più sicure; dove il conto delle fonti non basta lo dico.
 
-Il Rubamazzo e la Briscola in tre con i primi pari non sono contati: aspettano la scelta dell'utente (§2.1 e §2.5).
+**Non tutte hanno una differenza regionale.** La colonna «Zona» dice se una fonte nomina un luogo. Otto opzioni su
+quattordici non ne hanno. Due vengono dalla decisione dell'utente (sotto). Le altre sei entrano per il secondo
+criterio (se ne discute al tavolo): se l'utente vuole solo varianti regionali in senso stretto, sono queste da
+togliere:
 
-| # | Gioco | Chiave | Etichetta | Valori | Predefinito e fonte | Motore |
-|---|---|---|---|---|---|---|
-| 1 | Briscola | `partita` | Quante smazzate? | «Una smazzata» · «Al meglio di 3» · «Al meglio di 5» | «Al meglio di 3»: PG-BR «best of three or five», PIU-BR «al meglio di 3 o 5» | medio |
-| 2 | Briscola | `treSette` | Il sette vale più del tre? | «No» · «Sì» | «No»: tutte le altre fonti (PG-BR, PIU-BR, WP-BR nella regola di base) | piccolo |
-| 3 | Scopa | `reBello` | Re bello? | «No» · «Sì» | «No»: per PG-SC e WP-SC è un'aggiunta da decidere prima («Some award», «si può decidere») | piccolo |
-| 4 | Scopa | `napola` | Napola? | «No» · «Sì» | «No»: PG-SC «Some award», WP-SC, PIU-SC e BGA-SC la mettono tra le varianti | piccolo |
-| 5 | Scopone | `primiera` | Le figure nella primiera | «Tutte 10» · «Re 10, cavallo 9, fante 8» | «Tutte 10»: PG-SN, PG-SC, WP-PR | piccolo |
-| 6 | Tressette | `fuori` | Ci si può chiamare fuori? | «No» · «Sì, quando sei di mano» | «Sì, quando sei di mano»: BIB e PG-TR la danno come regola di base | medio |
-| 7 | Scala 40 | `inManoSotto40` | Chiusura in mano anche sotto i 40? | «No» · «Sì» | «No»: FISCA (art. 4 e 9b, nessuna eccezione) | piccolo |
-| 8 | Scala 40 | `rientro` | Chi arriva al limite | «Esce» · «Rientra con i punti del più alto» | «Esce»: FISCA art. 8, WP-40 | medio |
-| 9 | Burraco | `pozzettoNonPreso` | Se nessuno prende il pozzetto | «Meno 100 a tutti» · «Non conta» | «Meno 100 a tutti»: PG-BU, FITAB, PIU-BU | piccolo |
-| 10 | Sette e mezzo | `cambio` | Prima carta 3 o 4: si cambia? | «No» · «Solo il 4» · «Il 3 e il 4» | «No»: per PG-7M e WP-7M è una variante («Some allow», «In alcune varianti») | medio |
-| 11 | Cucù | `ponte` | Il cavallo fa saltare lo scambio? | «No» · «Sì» | «No»: WP-CU la mette tra le varianti, «in alcune regioni» | medio |
-| 12 | Tombola | `stessaRiga` | Premi sulla stessa riga? | «Sì, tutti» · «No, il premio dopo su un'altra riga» | «Sì, tutti»: WP-TO, «l'interpretazione più corretta» | piccolo |
+- Scopa `napola`: nessuna zona;
+- Scala 40 `inManoSotto40` e `rientro`: nessuna regione (tutte «Some play» o regolamenti);
+- Burraco `pozzettoNonPreso`: differenza tra federazioni, non tra regioni;
+- Tombola `stessaRiga`: uso di famiglia;
+- Sette e mezzo `cambio`: nessuna zona per la regola; il sud vale solo per il nome «barella».
 
-Per gioco: Briscola 2, Scopa 2, Scopone 1, Tressette 1, Scala 40 2, Burraco 1, Sette e mezzo 1, Cucù 1, Tombola 1.
-Rubamazzo e Mercante 0 (il primo aspetta la scelta dell'utente, il secondo non ha differenze regionali documentate).
+Anche la Scopa `reBello` è al limite: la Sicilia lo usa al posto della primiera, mentre l'opzione lo aggiunge. Le
+opzioni decise dall'utente (Briscola `primiPari`, Rubamazzo `obbligo`) non hanno zona, ma non dipendono da questo
+criterio.
+
+| # | Gioco | Chiave | Etichetta | Valori | Predefinito e fonte | Zona | Motore |
+|---|---|---|---|---|---|---|---|
+| 1 | Briscola | `partita` | Quante smazzate? | «Una smazzata» · «Al meglio di 3» · «Al meglio di 5» | «Al meglio di 3»: PG-BR «best of three or five», PIU-BR «al meglio di 3 o 5» | Romagna forlivese e ravennate (per «al meglio di 5») | medio |
+| 2 | Briscola | `primiPari` (**G13**) | In tre, se i primi sono pari | «Si gioca un'altra smazzata» · «Pari tra i primi» | «Si gioca un'altra smazzata»: catsatcards, denexa; il pari tra i primi non ha fonti | nessuna (solo fonti inglesi) | medio |
+| 3 | Scopa | `reBello` | Re bello? | «No» · «Sì» | «No»: per PG-SC e WP-SC è un'aggiunta da decidere prima («Some award», «si può decidere») | al limite: Sicilia, ma per il re bello al posto della primiera | piccolo |
+| 4 | Scopa | `napola` | Napola? | «No» · «Sì» | «No»: PG-SC «Some award», WP-SC, PIU-SC e BGA-SC la mettono tra le varianti | **nessuna** | piccolo |
+| 5 | Scopone | `primiera` | Le figure nella primiera | «Tutte 10» · «Re 10, cavallo 9, fante 8» | «Tutte 10»: PG-SN, PG-SC, WP-PR | sud (PG-SN, una persona riportata) | piccolo |
+| 6 | Tressette | `fuori` | Ci si può chiamare fuori? | «No» · «Sì, quando sei di mano» | **Domanda per l'utente.** Per le fonti «Sì, quando sei di mano» (BIB; PG-TR «at any time»), ma cambia il gioco di oggi | «In alcune regioni» (WP-TR), senza dire quali | medio |
+| 7 | Scala 40 | `inManoSotto40` | Chiusura in mano anche sotto i 40? | «No» · «Sì» | **Domanda per l'utente.** «No» per FISCA (art. 4 e 9b), «Sì» per WP-40 e PIU-40 | **nessuna** | piccolo |
+| 8 | Scala 40 | `rientro` | Chi arriva al limite | «Esce» · «Rientra con i punti del più alto tra chi è sotto il limite» | «Esce»: FISCA art. 8, WP-40 | **nessuna** | medio |
+| 9 | Burraco | `pozzettoNonPreso` | Se nessuno prende il pozzetto | «Meno 100 a tutti» · «Non conta» | «Meno 100 a tutti»: PG-BU, FITAB, PIU-BU, BOL. «Non conta» solo FIBUR, non riverificata | **nessuna** (federazioni) | piccolo |
+| 10 | Sette e mezzo | `cambio` | Prima carta 3 o 4: si cambia? | «No» · «Solo il 4» · «Il 3 e il 4» | «No»: per PG-7M e WP-7M è una variante («Some allow», «In alcune varianti») | **nessuna** per la regola (il sud solo per il nome «barella») | medio |
+| 11 | Cucù | `ponte` | Il cavallo fa saltare lo scambio? | «No» · «Sì» | «No»: WP-CU la mette tra le varianti, «in alcune regioni» | alcune regioni (WP-CU); Campli, Abruzzo (PG-CC) | medio |
+| 12 | Tombola | `stessaRiga` | Premi sulla stessa riga? | «Sì, tutti» · «No, il premio dopo su un'altra riga» | «Sì, tutti»: WP-TO, «l'interpretazione più corretta» | **nessuna** (uso di famiglia) | piccolo |
+| 13 | Rubamazzo | `somma` (**G13**) | Si prende per somma? | «No, solo carte uguali» · «Sì, come a scopa» | «No, solo carte uguali»: l'unico punto comune a tutte le fonti; pagat, Wikipedia di oggi; motore di oggi (§2.5) | centro-nord (RDG; Wikipedia 2016-2018 «nord Italia») | piccolo-medio |
+| 14 | Rubamazzo | `obbligo` (**G13**) | Chi deve prendere? | «Chi può prendere» · «Solo la carta giocata» | «Chi può prendere»: regoledelgioco, Wikipedia dal 2020, comesigioca; motore di oggi (§2.5) | nessuna | piccolo |
+
+Per gioco: Briscola 2, Scopa 2, Scopone 1, Tressette 1, Rubamazzo 2, Scala 40 2, Burraco 1, Sette e mezzo 1, Cucù 1,
+Tombola 1, Mercante 0 (nessuna differenza documentata). Totale 14, mai più di 2 per gioco. Per restare a 2 nella
+Briscola, `treSette` passa tra le riserve (§4.2).
 
 ### 4.1 Note per chi le fa
 
@@ -719,28 +800,39 @@ codice:
    una smazzata: con il predefinito proposto dura di più (rivedere i minuti in `games/catalog.js`). Se l'utente
    preferisce partite brevi, il predefinito resta «Una smazzata» e il 3 è la prima scelta. La Romagna («chi totalizza
    3 partite») è il valore «Al meglio di 5».
-2. **Briscola `treSette`**. Aiuto: «Sì: il sette vale 10 punti e batte tutto tranne l'asso; il tre diventa una carta
-   senza punti. Si gioca così in basso Piemonte, Oltrepò Pavese, Nuorese e Liguria.» Una fonte sola, senza nota:
-   se l'utente vuole solo regole con almeno due fonti, si toglie e al suo posto non entra niente. La zona sta
-   nell'aiuto e non nell'etichetta, per tenerla corta.
+2. **Briscola `primiPari`** (decisione dell'utente). Aiuto: «In tre, se due o tre giocatori finiscono primi a pari
+   punti, si gioca un'altra smazzata tra tutti e tre. Vince chi ne fa di più.» Il predefinito cambia il gioco di oggi
+   (oggi patta). Con «Pari tra i primi» i primi pari vanno nei vincitori con `draw` vero, come burraco, mercante e
+   cucù; il passo minimo di `dubbi-regole.md` (mettere i primi pari tra i vincitori) serve a tutti e due i valori.
+   Con `partita` al meglio di 3 o 5 lo spareggio vale per la smazzata, non per la partita: da provare insieme.
 3. **Scopa `reBello` e `napola`**. Stesse chiavi, etichette e testi dello scopone. La napola della scopa segue lo
    scopone (`napolaOf`); il napoleone resta solo nello scopone finché una fonte sulla scopa non dice quanto vale
    (PG-SC: vince la partita; WP-SC: «Alcuni»).
 4. **Scopone `primiera`**. Aiuto: «Conta solo quando un seme ha soltanto figure.» La funzione sta nella scopa: dopo,
    la stessa opzione si può dare anche alla scopa, e la primiera milanese (WP-SC) può diventare un terzo valore.
-5. **Tressette `fuori`**. Aiuto: «Quando sei di mano puoi dire che la tua coppia ha i punti per vincere. Se è vero,
-   vincete subito; se sbagli, perdete.» Il «perdete» viene da PG-TR; BIB non dice che cosa succede a chi sbaglia.
-   Il predefinito segue il conto delle fonti (2 su 3), ma oggi il motore non lo fa: con «Sì» nasce una mossa in più
-   che chi non la vuole può ignorare. La smazzata finisce comunque come oggi.
-6. **Scala 40 `inManoSotto40`**. Qui il criterio del più diffuso non decide: 2 fonti esplicite per il sì (una
-   commerciale) contro il regolamento FISCA, che chiede 40 punti e tace sull'eccezione. Proposta «No», come la FISCA e
-   il motore di oggi: da confermare con l'utente. Va accanto all'opzione `chiusuraInMano` (conta doppio), che è
-   un'altra cosa.
-7. **Scala 40 `rientro`**. Aiuto: «Chi arriva al limite resta in gioco con i punti del più alto tra gli altri.» Solo
-   pagat, ma con «Many people play». Va provato che la partita finisca sempre: con il rientro si esce solo quando resta
-   un giocatore sotto il limite.
+5. **Tressette `fuori`**. Aiuto: «Quando sei di mano puoi dire che hai i punti per vincere (in quattro, la tua
+   coppia). Se è vero, vinci subito; se sbagli, perdi.» Vale in 2 e in 4 giocatori. Il «perdi» viene da PG-TR; BIB
+   non dice che cosa succede a chi sbaglia.
+   - Le fonti divergono sul momento: BIB «quando è di mano», PG-TR «A player can stop the play at any time»
+     (https://www.pagat.com/tressette/tressette.html). Il valore «quando sei di mano» segue BIB, che è italiana e
+     più stretta; un terzo valore «In ogni momento» seguirebbe pagat, ma in un gioco a turni vuol dire comunque al
+     proprio turno.
+   - Per WP-TR è una regola regionale; per BIB e PG-TR è di base.
+   - **Domanda per l'utente**: il predefinito «Sì» cambia il gioco di oggi, dove non ci si chiama fuori. Proposta:
+     «Sì, quando sei di mano» se l'utente segue il conto delle fonti (2 su 3); «No» se vuole che il tressette di
+     oggi non cambi. La smazzata finisce comunque come oggi.
+6. **Scala 40 `inManoSotto40`**. **Domanda per l'utente**, non proposta chiusa. Il criterio del più diffuso non
+   decide: 2 fonti esplicite per il sì (WP-40 e PIU-40, una commerciale) contro il regolamento FISCA, che chiede 40
+   punti e tace sull'eccezione. «No» tiene la FISCA e il motore di oggi; «Sì» segue le due fonti che ne parlano. Va
+   accanto all'opzione `chiusuraInMano` (conta doppio), che è un'altra cosa.
+7. **Scala 40 `rientro`**. Aiuto: «Chi arriva al limite resta in gioco con i punti del più alto tra chi è ancora
+   sotto il limite.» PG-40: «reset equal to the highest score of any player who is below the target». Solo pagat, ma
+   con «Many people play». Va provato che la partita finisca sempre: con il rientro si esce solo quando resta un
+   giocatore sotto il limite.
 8. **Burraco `pozzettoNonPreso`**. Aiuto: «Non conta: se nessuna coppia ha preso il pozzetto, nessuno perde i 100
-   punti (regola F.I.Bur.).» Il commento del motore la prevede già.
+   punti (regola F.I.Bur.).» Il commento del motore la prevede già. Attenzione: il valore «Non conta» poggia su una
+   sola fonte, il codice FIBUR, che nella seconda passata non si è potuto riaprire e che nessun'altra fonte conferma.
+   Prima di scrivere il codice va riletto il PDF FIBUR; se non si apre, l'opzione non si fa.
 9. **Sette e mezzo `cambio`**. Aiuto: «Se la tua prima carta è un 4 (o un 3), puoi cambiarla con un'altra.» La carta
    cambiata va mostrata solo al banco (WP-7M) o tenuta coperta fino a fine mano: scelta di progetto da dichiarare,
    perché nessuna fonte parla di altri giocatori.
@@ -750,12 +842,31 @@ codice:
     intera, e scrivere la divergenza nel commento.
 11. **Tombola `stessaRiga`**. Aiuto: «No: chi fa un premio su una riga non può fare il premio subito dopo sulla stessa
     riga di quella cartella.» È un uso di famiglia, non regionale: entra perché si discute ogni Natale e costa poco.
+12. **Rubamazzo `somma`** (decisione dell'utente). Aiuto: «Sì: prendi dalla tavola anche le carte che sommate fanno il
+    valore della tua, come a scopa. Se c'è la carta uguale, prendi quella. Per rubare un mazzetto serve la carta
+    uguale.» Le due regole dopo la prima vengono da Rubamazzo Più («sarai obbligato a prendere la carta dello stesso
+    valore») e da RDG («per rubare il mazzo è necessario avere lo stesso valore»). Il predefinito «No» è la regola
+    più sicura (§2.5) ma non la più citata: dirlo all'utente. Il testo di `games/guide.js` «mai per somma» va cambiato
+    in «Qui non si prende per somma» (`dubbi-regole.md`).
+13. **Rubamazzo `obbligo`** (decisione dell'utente). Aiuto: «Chi può prendere: se una tua carta trova la sua uguale in
+    tavola, devi prendere. Solo la carta giocata: scegli tu la carta; se trova la sua uguale, prende.» Con «Solo la
+    carta giocata» puoi lasciare in tavola una carta che non prende anche se un'altra prenderebbe (PG-RB, agimeg).
 
 ### 4.2 Riserve (se l'utente ne vuole altre)
 
-In ordine: asso piglia tutto e scopa d'assi (Lombardia, 4 fonti, medio); primiera milanese (1 fonte); triplèe del
-sette e mezzo (Novara, 2 fonti discordi); chiedere il carico nel tressette (regionale, nodo di privacy); regola Bini
-(modenese, 1 fonte); Mamone (Bari, 1 fonte).
+In ordine:
+
+1. tre e sette invertiti nella briscola (`treSette`, basso Piemonte, Oltrepò Pavese, Nuorese, Liguria; 1 fonte,
+   piccolo). Era nella proposta della prima passata: esce per restare a 2 opzioni nella Briscola dopo `primiPari`.
+   Aiuto già scritto: «Sì: il sette vale 10 punti e batte tutto tranne l'asso; il tre diventa una carta senza punti.»;
+2. furto per somma nel rubamazzo (sud, medio);
+3. asso piglia tutto e scopa d'assi (nessuna zona verificata, 4 fonti, medio);
+4. primiera milanese (Milano, 1 fonte);
+5. triplèe del sette e mezzo (Novara, 2 fonti discordi);
+6. chiedere il carico nel tressette (regionale, nodo di privacy);
+7. Mamone (Bari, 1 fonte).
+
+La regola Bini della briscola esce dalle riserve: la frase di Wikipedia non è stata ritrovata (§2.1).
 
 ## 5. Fonti che non ho potuto aprire o che non ho usato
 
@@ -776,3 +887,26 @@ sette e mezzo (Novara, 2 fonti discordi); chiedere il carico nel tressette (regi
 - La voce Scopone di Wikipedia ha un vandalismo in apertura (una «regola» sui 10 punti persi da chi «ruba la carta»):
   non usata.
 - «Premio Esposito» (mercante) e «regola Bini» (briscola): cercati sul web, nessuna seconda fonte.
+- Seconda passata (06/12): Wikipedia diretta (`action=raw`) rifiutata dal proxy della sessione (403); lette solo copie
+  salvate di aprile 2025. PDF FIBUR: proxy 403 con curl, lo strumento di lettura non legge il sito
+  (burraconetwork.com). Nessuna seconda fonte trovata per il «non conta» del pozzetto.
+
+## 6. Seconda passata 06/12
+
+Dopo i rilievi di un verificatore indipendente:
+
+- **Decisione dell'utente (G13)**: Briscola in 3 con i primi pari e Rubamazzo diventano opzioni della partita. Entrano
+  nella proposta `primiPari` (Briscola), `somma` e `obbligo` (Rubamazzo), con il predefinito motivato (§2.1, §2.5, §4).
+  `treSette` passa tra le riserve per restare a 2 nella Briscola. Totale: 14 opzioni, al più 2 per gioco.
+- **Colonna «Zona»** nel §4, con l'elenco delle opzioni senza differenza regionale documentata; §3 corretto.
+- **Tressette `fuori`**: vale anche in 2; le fonti divergono sul momento (BIB e PG-TR); il predefinito è una domanda
+  per l'utente perché cambia il gioco di oggi.
+- **Scala 40**: `rientro` con «i punti del più alto tra chi è sotto il limite» (PG-40); `inManoSotto40` diventa una
+  domanda per l'utente; la frase di PIU-40 è intera (riletta).
+- **Zone tolte o non verificate**: «Lombardia» per l'asso piglia tutto tolta (nessuna «Variante Lombarda» nella copia di
+  WP-SA, e riguarderebbe il napoleone); regola Bini (modenese) e scopa a 6 punti (Ternano) non verificate; la regola
+  Bini esce dalle riserve.
+- **Citazioni corrette**: WP-40 sul jolly («usandolo per formare e calare un gioco»); briscola a quattro carte in
+  Friuli con «[non chiaro]» e «[senza fonte]».
+- **Burraco `pozzettoNonPreso`**: il «non conta» (FIBUR) non si è potuto riaprire e non ha una seconda fonte; aggiunta
+  BOL per il «meno 100».
