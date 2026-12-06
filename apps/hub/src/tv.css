@@ -42,6 +42,10 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-seduto { display: flex; align-items: center; min-height: 2.6em; padding: .3em .6em; border-radius: var(--r-2); background: var(--superficie-bassa); }
 .tv-seduto .persona { font-size: 1.1em; gap: .3em .5em; }
 .tv-seduto .pedina.avatar { width: 1.75em; height: 1.75em; font-size: 1em; }
+/* i giochi a coppie in quattro (backlog 3): ogni coppia nel suo riquadro, «contro» tra le due (33 px a 1920) */
+.tv-coppie { display: grid; gap: 1vh; }
+.tv-seduti .tv-coppia { padding: .5em; border-radius: var(--r-3); box-shadow: inset 0 0 0 2px var(--anello); }
+.tv-contro { margin: 0; text-align: center; font: 400 1.1em/1.1 var(--font-titoli); font-synthesis: none; color: var(--avorio); }
 /* la partita sulla TV, pelle «Sul tavolo» (09): il panno della pagina, barra in Lilita One, misure in rem */
 .tv-gioco { display: flex; flex-direction: column; }
 /* senza gioco: chi lo sceglie (la pedina del capotavola, o la corona se non c'è ancora nessuno) */

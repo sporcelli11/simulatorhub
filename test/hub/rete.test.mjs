@@ -336,4 +336,26 @@ test('rete: i testi delle barre sono brevi e dicono il limite vero delle TV', ()
   }
 });
 
+test('rete: il nome dato con nome() (un posto ripreso da un telefono prestato, backlog 11) è quello dei saluti dopo', async (t) => {
+  // il telefono ricordava «Anna» (il nome di chi lo presta); ripreso il posto di Papà, ogni ricollegamento si ripresenta
+  // come Papà: con il nome di prima il tavolo rinominava il posto a metà partita
+  const { conn } = collega(t);
+  const prima = ultimo(); prima.apri();
+  const ciao = (ws) => ws.sent.filter((m) => m.includes('"t":"ciao"')).map((m) => JSON.parse(m));
+  assert.equal(ciao(prima)[0].name, 'Anna');
+  conn.nome('Papà');
+  assert.equal(ciao(prima).length, 1, 'nome() non manda niente al tavolo');
+  assert.equal(localStorage.getItem('tavolata.nome'), 'Papà');
+  // il collegamento cade e si riprende; poi la rete va e torna
+  prima.cade();
+  await corri(t, 1000);
+  const dopo = ultimo(); dopo.apri();
+  assert.notEqual(dopo, prima);
+  assert.deepEqual(ciao(dopo).map((m) => m.name), ['Papà'], 'il ricollegamento si presenta con il nome del posto');
+  finestra.dispatchEvent(new Event('offline')); finestra.dispatchEvent(new Event('online'));
+  ultimo().apri();
+  assert.deepEqual(ciao(ultimo()).map((m) => m.name), ['Papà']);
+  assert.equal(ciao(dopo)[0].key, ciao(prima)[0].key, 'la stessa chiave');
+});
+
 test.after(() => { for (const [k, d] of Object.entries(salvati)){ if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });

@@ -48,6 +48,11 @@ export const aperto = (id) => !!document.getElementById(id)?.open;
 // ---------- menu «⋯» ----------
 const voce = (act, icon, testo, extra = '') => `<button type="button" class="voce" data-act="${act}" ${extra}>${ICON[icon] || ''}<span>${testo}</span></button>`;
 
+/** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
+ *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */
+export const codicePostoHTML = (c) => `<div class="voce-posto"><p class="voce-posto-riga"><span>Codice del posto</span>${dato({ valore: c, voce: [...String(c)].join(' '), classe: 'dato-codice' })}</p>
+      <p class="nota">Se cambi telefono, con questo codice riprendi il posto.</p></div>`;
+
 /** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer), vibra (le prove lo fissano) } → html del menu.
  *  Niente TV fissa (08 R1). «Quando tocca a te» solo dove il telefono sa vibrare (puoVibrare in turno.js: non Safari
  *  su iPhone, DA VERIFICARE SU IPHONE, e non il computer): una scelta che non fa niente non si mostra. */
@@ -73,6 +78,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
           <button type="button" class="pillola" role="radio" aria-checked="${!zitto}" data-act="silenzioso" data-val="no">Vibra</button>
           <button type="button" class="pillola" role="radio" aria-checked="${zitto}" data-act="silenzioso" data-val="si">Silenzioso</button></div></fieldset>` : ''}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>
+      ${partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : ''}
       ${st?.me ? voce('esci', 'esci', 'Lascia il tavolo') : ''}
       ${capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : ''}
       ${ricollega ? voce('cast', 'tv', 'Ricollega la TV') : ''}
@@ -101,18 +107,28 @@ export function apriRegole(id, opzioni = null, st = null){
 }
 
 // ---------- conferma ----------
-let siFn = null;
-/** { titolo, testo, si, no, onSi } → apre la domanda. «No» e Esc chiudono e basta. */
-export function chiediConferma({ titolo, testo, si = 'Sì', no = 'No', onSi }){
+let siFn = null, noFn = null;
+/** { titolo, testo, si, no, onSi, onNo, tag } → apre la domanda. «No» e Esc chiudono; con onNo, chiudere senza il «sì»
+ *  lo chiama (la richiesta di un posto, backlog 11: il telefono nuovo deve sapere il no). tag: chi ha aperto la domanda
+ *  (chiudiConferma chiude solo la sua). */
+export function chiediConferma({ titolo, testo, si = 'Sì', no = 'No', onSi, onNo = null, tag = '' }){
   const d = finestra('conferma', 'conferma');
-  siFn = onSi;
+  siFn = onSi; noFn = onNo;
+  d.dataset.tag = tag;
+  d.onclose = () => { const f = noFn; noFn = null; f?.(); };
   d.innerHTML = `<h2 id="conferma-titolo">${esc(titolo)}</h2>${(Array.isArray(testo) ? testo : [testo]).map((t) => `<p>${esc(t)}</p>`).join('')}
     <div class="barra-scelte"><button type="button" class="bt" data-act="conferma-si">${esc(si)}</button>
       <form method="dialog"><button class="bt vetro">${esc(no)}</button></form></div>`;
   apri(d);
 }
 /** Il «sì» della conferma: chiude e fa. */
-export function confermato(){ const d = document.getElementById('conferma'); chiudiPiano(d); const f = siFn; siFn = null; f?.(); }
+export function confermato(){ const d = document.getElementById('conferma'); noFn = null; chiudiPiano(d); const f = siFn; siFn = null; f?.(); }
+/** Chiude la domanda aperta da tag, senza «sì» né «no» (la richiesta non c'è più: risolta altrove o il posto è tornato). */
+export function chiudiConferma(tag){
+  const d = document.getElementById('conferma');
+  if (!d?.open || d.dataset.tag !== tag) return;
+  siFn = noFn = null; d.close();
+}
 
 // ---------- nome ----------
 /** «Cambia» il nome (08 S16): il modulo data-form="rinomina" lo gestisce main.js. */

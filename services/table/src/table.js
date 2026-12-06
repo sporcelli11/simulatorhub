@@ -4,7 +4,9 @@
 //
 // Collegamenti: att = { role: 'tv' } oppure { role: 'p', id } dopo il saluto.
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
-//   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega)
+//   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega) ·
+//   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si }; da un telefono che non è al tavolo, durante la
+//   partita: posto { id, key, name } (chiede il posto scollegato id) · codice { codice, key } (il codice del posto)
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
 // Chi ospita sa chi è collegato (online: insieme degli id dei giocatori) e lo passa a handle e stateFor; quando i
 // collegamenti cambiano chiama presence(), e punta la sveglia su wakeAt() (mossa del computer, capotavola assente).
@@ -22,11 +24,25 @@
 // chi ospita lo consegna con consegnaLeghe() e il tavolo mostra l'esito (table.esitoLega). «Interrompi» a metà di una
 // partita di lega manda un rapporto «interrotta» con chi l'ha interrotta: la partita non conta, ma la lega lo scrive
 // nel suo storico (backlog 31, 01-voce-degli-utenti.md P22, P11).
+//
+// Coppie al tavolo (backlog 3, 01-voce-degli-utenti.md P23): nei giochi a coppie in quattro (le regole danno due
+// squadre di due posti, view.teams: Briscola, Scopa, Tressette e Burraco in quattro, Scopone) le persone giocano
+// insieme prima dei computer, in ordine d'arrivo, a due a due: due amici e due computer sono compagni contro i
+// computer. Il capotavola cambia le coppie con «coppie»; al «Via!» i posti seguono le squadre delle regole e le coppie
+// restano dopo «Ancora» (il giro del mazzo sposta di un posto, e i compagni restano di fronte). Le regole non cambiano:
+// cambia solo chi siede dove.
+// Riprendi il tuo posto (backlog 11, P10): durante la partita un telefono nuovo può chiedere un posto di una persona
+// scollegata («Eri seduto qui?»): il capotavola conferma e la chiave del posto passa al telefono nuovo. Oppure il
+// codice del posto (4 cifre a caso, uno per posto, nuovo a ogni partita e dopo ogni passaggio): sta solo nella vista di
+// chi siede a quel posto e apre il posto solo mentre è scollegato; dopo TABLE_LIMITS.codiceTentativi codici sbagliati
+// in una partita resta solo la conferma del capotavola. Le richieste cadono quando il telefono di prima torna (ciao),
+// quando il capotavola risponde e a fine partita. Per la lega il posto resta di chi lo aveva al primo passaggio
+// (legaHash): la persona è la stessa, ha solo cambiato telefono.
 import { isCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
-  botServiceDelayMs: 4000, capoAwayMs: 60 * 1000 });
+  botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10 });
 /** Un collegamento nuovo con questo ruolo si rifiuta? 'troppe-tv' (il tavolo è già su TABLE_LIMITS.tvs TV), 'troppi'
  *  (già members * 2 + tvs collegamenti) oppure null. ruoli: i ruoli dei collegamenti aperti, senza quelli di cui il nuovo
  *  prende il posto (schermoDi). Lo usano il Durable Object, il server di sviluppo e GET /api/tavoli/CODICE, che lo dice
@@ -83,6 +99,62 @@ const humans = (t) => t.members.filter((m) => !m.bot);
 export const capoOf = (t) => humans(t).find((m) => m.id === t.capo) || humans(t)[0] || null;
 const memberOf = (t, att) => (att?.role === 'p' ? t.members.find((m) => m.id === att.id) : null);
 const BOT_NAMES = ['Nonna Ada', 'Zio Pino', 'Lella', 'Tonino', 'Rosa', 'Gigi'];
+
+// ---------- coppie (backlog 3) ----------
+const SQUADRE = new Map();
+/**
+ * Le squadre posto per posto come le danno le regole (view.teams di una partita di prova), se il gioco con n giocatori
+ * si gioca a coppie: due squadre di due posti. Briscola, Scopa, Tressette e Burraco in quattro e lo Scopone danno
+ * [0, 1, 0, 1] (compagni di fronte). Altrimenti null. Le regole sono la sola fonte: qui non si sceglie niente.
+ */
+export function squadre(rules, n){
+  const k = `${rules.id}:${n}`;
+  if (!SQUADRE.has(k)){
+    let t = null;
+    try { if (n === 4 && seatsAllowed(rules, n)) t = createMatch(rules, { seats: n }).view(null).teams; } catch { t = null; }
+    const ok = Array.isArray(t) && t.length === 4 && [0, 1].every((x) => t.filter((y) => y === x).length === 2);
+    SQUADRE.set(k, ok ? Object.freeze(t.slice()) : null);
+  }
+  return SQUADRE.get(k);
+}
+/** Le coppie sono due coppie di due persone diverse, e sono proprio chi è al tavolo? */
+const coppieValide = (cp, ids) => Array.isArray(cp) && cp.length === 2 && cp.every((p) => Array.isArray(p) && p.length === 2)
+  && new Set(cp.flat()).size === ids.length && cp.flat().every((id) => ids.includes(id));
+/**
+ * Le coppie della prossima partita, [[id, id], [id, id]], oppure null se il gioco scelto non è a coppie con chi è al
+ * tavolo. Quelle scelte dal capotavola (table.coppie) finché sono proprio chi è al tavolo; altrimenti le persone prima
+ * dei computer, in ordine d'arrivo, a due a due: due amici e due computer giocano insieme contro i computer.
+ */
+export function coppieOf(table, games){
+  const g = games?.[table.game];
+  if (!g || !squadre(g.rules, table.members.length)) return null;
+  const ids = table.members.map((m) => m.id);
+  if (coppieValide(table.coppie, ids)) return table.coppie.map((p) => p.slice());
+  const ordine = [...humans(table), ...table.members.filter((m) => m.bot)].map((m) => m.id);
+  return [ordine.slice(0, 2), ordine.slice(2, 4)];
+}
+
+// ---------- riprendi il tuo posto (backlog 11) ----------
+const randomInt = (n) => { const b = new Uint32Array(1); globalThis.crypto.getRandomValues(b); return b[0] % n; };
+/** Un codice del posto nuovo: 4 cifre a caso dal generatore sicuro, diverso da quelli degli altri posti del tavolo. */
+export function codicePosto(table, rnd = randomInt){
+  const presi = new Set(table.members.map((m) => m.codice).filter(Boolean));
+  for (;;){ const c = String(rnd(10000)).padStart(4, '0'); if (!presi.has(c)) return c; }
+}
+/** Un posto che si può riprendere: di una persona seduta alla partita in corso e scollegata. online: chi è collegato;
+ *  senza (chi ospita non lo dice) nessun posto si può riprendere. */
+const postoLibero = (t, m, online) => !!m && !m.bot && t.phase === 'partita' && t.seats.includes(m.id) && !!online && !online.has(m.id);
+/** Il posto passa alla chiave nuova: la chiave di prima non lo apre più, il codice cambia, le richieste per il posto
+ *  cadono. Per la lega il posto resta della chiave di prima (legaHash, tenuta al primo passaggio): chi gioca è la stessa
+ *  persona su un altro telefono, e il risultato va a lei, non al telefono prestato. */
+function passaPosto(t, m, keyHash){
+  m.legaHash ||= m.keyHash;
+  if (m.legaHash === keyHash) delete m.legaHash;   // il telefono di prima si riprende il suo posto
+  m.keyHash = keyHash; delete m.codice; m.codice = codicePosto(t);
+  t.richieste = (t.richieste || []).filter((r) => r.id !== m.id);
+}
+/** Chi è una persona per la lega: la chiave con cui sedeva prima di cambiare telefono (passaPosto), o la sua. */
+const hashLega = (m) => m?.legaHash || m?.keyHash || null;
 
 /**
  * Chi è collegato. Da chiamare quando i collegamenti cambiano (e alla sveglia di wakeAt): segna da quando il
@@ -161,11 +233,11 @@ function scheduleBot(t, games, now){
 }
 function afterMove(t, m, games, now){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; rapportoLega(t, m.status().result); }
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; t.richieste = []; rapportoLega(t, m.status().result); }
   else scheduleBot(t, games, now);
 }
 /** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave. */
-const postiLega = (t) => t.seats.map((id) => { const x = t.members.find((m) => m.id === id); return x?.bot ? { bot: x.bot, nome: x.name } : { keyHash: x?.keyHash || null, nome: x?.name || '' }; });
+const postiLega = (t) => t.seats.map((id) => { const x = t.members.find((m) => m.id === id); return x?.bot ? { bot: x.bot, nome: x.name } : { keyHash: hashLega(x), nome: x?.name || '' }; });
 /** A fine partita, se il tavolo gioca per una lega e il gioco conta: il rapporto da consegnare alla lega. */
 function rapportoLega(t, result){
   if (!t.lega || !t.lega.giochi.includes(t.game)) return;
@@ -178,7 +250,7 @@ function rapportoLega(t, result){
 function rapportoInterrotta(t, chi, now){
   if (!t.lega || !t.lega.giochi.includes(t.game) || !t.match) return;
   (t.uscita ||= []).push({ lega: t.lega.code, id: `${t.code}-${t.createdAt.toString(36)}-i${now.toString(36)}`, gioco: t.game, n: t.seats.length, posti: postiLega(t),
-    interrotta: { keyHash: chi.keyHash || null }, played: t.played, tentativi: 0 });
+    interrotta: { keyHash: hashLega(chi) }, played: t.played, tentativi: 0 });
 }
 
 /**
@@ -195,12 +267,49 @@ export async function consegnaLeghe(table, leghe){
     catch { if (++r.tentativi >= 5) table.uscita = table.uscita.filter((x) => x !== r); continue; }
     table.uscita = table.uscita.filter((x) => x !== r);
     if (r.interrotta) continue;   // il tavolo è già nel salotto: niente esito da mostrare, la lega lo scrive nello storico
-    const byHash = new Map(table.members.filter((m) => m.keyHash).map((m) => [m.keyHash, m.id]));
+    const byHash = new Map(table.members.filter((m) => hashLega(m)).map((m) => [hashLega(m), m.id]));
     table.esitoLega = { code: r.lega, nome: table.lega?.code === r.lega ? table.lega.nome : '', played: r.played, contata: !!esito.contata, perche: esito.perche || null,
       righe: (esito.righe || []).map((x) => ({ id: byHash.get(x.keyHash) || null, nome: x.nome, punti: x.punti, rank: x.rank, ...(x.oltre ? { oltre: true } : {}) })) };
     changed = true;
   }
   return changed;
+}
+
+/**
+ * Un telefono che non è al tavolo, durante la partita, riprende un posto scollegato (backlog 11). «codice»: il codice
+ * del posto giusto apre subito il posto (att diventa quel giocatore); sbagliato, o di un posto collegato, conta come
+ * tentativo sbagliato e la risposta è la stessa (non dice se il codice esiste). «posto»: la richiesta va al capotavola
+ * (table.richieste, con l'impronta della chiave nuova, che non esce mai dal server); att.chiede la ricorda, e stateFor
+ * dice al telefono se è in attesa, confermata o no.
+ */
+async function riprendi(table, att, msg, { online, now }){
+  if (att.role !== 'p') return fail('ruolo', 'Un posto lo riprende solo un telefono.');
+  if (memberOf(table, att)) return fail('posto', 'Hai già il tuo posto.');
+  if (table.phase !== 'partita') return fail('ferma', 'Non c’è una partita in corso.');
+  if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'Chiave non valida.');
+  const keyHash = await hashKey(msg.key);
+  // la chiave è già di un posto: se è quello chiesto, scollegato, è il suo telefono (come con «ciao»: il sì del
+  // capotavola arrivato mentre la pagina si ricaricava, o il telefono di prima che tocca il suo posto)
+  const suo = table.members.find((m) => m.keyHash === keyHash);
+  if (suo && msg.t === 'posto' && suo.id === msg.id && postoLibero(table, suo, online)){ att.id = suo.id; delete att.chiede; return done(); }
+  if (suo) return fail('posto', 'Hai già il tuo posto.');
+  if (msg.t === 'codice'){
+    if ((table.sbagli || 0) >= TABLE_LIMITS.codiceTentativi) return fail('codice', 'Troppi codici sbagliati: chiedi al capotavola.');
+    const m = typeof msg.codice === 'string' && /^\d{4}$/.test(msg.codice) ? table.members.find((x) => x.codice === msg.codice) : null;
+    if (!postoLibero(table, m, online)){
+      table.sbagli = (table.sbagli || 0) + 1;
+      return fail('codice', 'Codice sbagliato, oppure il posto è ancora collegato.');
+    }
+    passaPosto(table, m, keyHash);
+    att.id = m.id; delete att.chiede;
+    return done();
+  }
+  const m = table.members.find((x) => x.id === msg.id);
+  if (!postoLibero(table, m, online)) return fail('posto', 'Questo posto è collegato: non si può prendere.');
+  // una richiesta per posto e una per telefono: la nuova prende il posto di quella di prima
+  table.richieste = [...(table.richieste || []).filter((r) => r.id !== m.id && r.keyHash !== keyHash), { id: m.id, keyHash, nome: cleanName(msg.name), at: now }];
+  att.chiede = { id: m.id, keyHash };
+  return done();
 }
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
@@ -220,11 +329,19 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null };
+      // il telefono di prima di un posto passato (passaPosto) torna come persona nuova: per la lega è lui, non il posto
+      for (const x of table.members) if (x.legaHash === keyHash) delete x.legaHash;
       table.members.push(me);
-    } else if (name) me.name = nomeLibero(table, name, me);
-    att.id = me.id;
+    } else {
+      if (name) me.name = nomeLibero(table, name, me);
+      // il telefono del posto è tornato: le richieste dei telefoni nuovi per questo posto cadono (backlog 11), anche se
+      // il posto si scollega di nuovo più tardi
+      if (table.richieste?.length) table.richieste = table.richieste.filter((r) => r.id !== me.id);
+    }
+    att.id = me.id; delete att.chiede;
     return done();
   }
+  if (msg.t === 'posto' || msg.t === 'codice') return riprendi(table, att, msg, { online, now });
   const me = memberOf(table, att);
   if (!me) return fail('ospite', 'Prima presentati.');
   const capo = capoOf(table)?.id === me.id;
@@ -266,12 +383,19 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       const n = table.members.length;
       if (!seatsAllowed(g.rules, n)) return fail('giocatori', seatsMessage(g.rules, n));
       // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo. Si siedono tutti i
-      // presenti, anche chi è arrivato a partita finita.
-      const order = table.members.map((m) => m.id);
+      // presenti, anche chi è arrivato a partita finita. Nei giochi a coppie i posti seguono le squadre delle regole
+      // (coppieOf): girando di un posto i compagni restano di fronte, e le coppie restano dopo «Ancora».
+      let order = table.members.map((m) => m.id);
+      const cp = coppieOf(table, games);
+      if (cp){ const resto = cp.map((p) => p.slice()); order = squadre(g.rules, n).map((t) => resto[t].shift()); table.coppie = cp; }
       const shift = g.rules.rotateDeal === false ? 0 : table.played % n;   // nei giochi con il banco, lo tiene il capotavola
       table.seats = [...order.slice(shift), ...order.slice(0, shift)];
       const m = createMatch(g.rules, { seats: n, options: table.options });
       table.phase = 'partita';
+      // il codice di ogni posto di persona, nuovo a ogni partita; niente richieste e tentativi della partita di prima
+      for (const x of table.members) delete x.codice;
+      for (const x of humans(table)) if (table.seats.includes(x.id)) x.codice = codicePosto(table);
+      table.richieste = []; table.sbagli = 0;
       afterMove(table, m, games, now);
       return done();
     }
@@ -293,7 +417,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (!leghe) return fail('lega', 'Le leghe si giocano al tavolo online.');
       if (!isCodiceLega(msg.code)) return fail('lega', 'Codice della lega non valido.');
       let info = null;
-      try { info = await leghe.info(msg.code, me.keyHash); } catch { return fail('lega', 'La lega non risponde: riprova tra poco.'); }
+      try { info = await leghe.info(msg.code, hashLega(me)); } catch { return fail('lega', 'La lega non risponde: riprova tra poco.'); }
       if (!info) return fail('lega', 'Non sei in questa lega, oppure il codice è sbagliato.');
       if (info.stato !== 'in-corso') return fail('lega', 'Questa lega è finita.');
       table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null };
@@ -302,7 +426,27 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     case 'salotto': {
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       if (table.phase === 'partita') rapportoInterrotta(table, me, now);   // «Interrompi»: in una partita di lega resta scritto
-      table.phase = 'salotto'; table.match = null; table.botAt = null;
+      table.phase = 'salotto'; table.match = null; table.botAt = null; table.richieste = [];
+      return done();
+    }
+    case 'coppie': {
+      if (!capo) return fail('capotavola', 'Le coppie le fa il capotavola.');
+      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      if (!coppieOf(table, games)) return fail('coppie', 'In questo gioco, con chi è al tavolo, non si gioca a coppie.');
+      if (!coppieValide(msg.coppie, table.members.map((m) => m.id))) return fail('coppie', 'Ogni coppia ha due persone del tavolo.');
+      table.coppie = msg.coppie.map((p) => p.slice());
+      return done();
+    }
+    case 'conferma-posto': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      const r = (table.richieste || []).find((x) => x.id === msg.id);
+      if (!r || table.phase !== 'partita') return fail('posto', 'Nessuno chiede più questo posto.');
+      table.richieste = table.richieste.filter((x) => x !== r);
+      const m = table.members.find((x) => x.id === r.id);
+      if (msg.si !== true) return done();
+      // il posto è tornato collegato nel frattempo: resta alla chiave di prima (la richiesta è caduta, lo stato lo dice)
+      if (!postoLibero(table, m, online)) return { ...fail('posto', `Il posto di ${m?.name || 'questa persona'} è di nuovo collegato: resta com’era.`), changed: true };
+      passaPosto(table, m, r.keyHash);
       return done();
     }
     case 'esci': {
@@ -350,6 +494,9 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
   };
+  // le coppie (backlog 3): chi gioca con chi, per tutti (non è un segreto); nei giochi che non sono a coppie non c'è
+  const cp = coppieOf(table, games);
+  if (cp) out.table.coppie = cp;
   if (table.match && table.phase !== 'salotto'){
     const m = matchOf(table, games);
     const seat = me ? table.seats.indexOf(me.id) : -1;
@@ -357,6 +504,20 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0 } = {}
     out.legal = seat >= 0 ? legalAt(table, m, seat, online) : [];
     out.status = m.status();
     if (out.me) out.me.seat = seat >= 0 ? seat : null;
+  }
+  // riprendi il tuo posto (backlog 11): il codice del posto solo a chi ci siede, durante la partita; le richieste dei
+  // telefoni nuovi solo al capotavola (il nome scritto sul telefono nuovo, mai la chiave); a un telefono che ha chiesto
+  // un posto, a che punto è la sua richiesta
+  if (out.me?.seat != null && table.phase === 'partita' && me.codice) out.me.codice = me.codice;
+  if (out.me?.capo && table.phase === 'partita'){
+    const rq = (table.richieste || []).filter((r) => postoLibero(table, table.members.find((x) => x.id === r.id), online));
+    if (rq.length) out.richieste = rq.map((r) => ({ id: r.id, nome: r.nome, at: r.at }));
+  }
+  // (solo in partita: a fine partita o dopo «Interrompi» la richiesta finisce con la partita, non è un no)
+  if (!me && att?.role === 'p' && att.chiede && table.phase === 'partita'){
+    const { id, keyHash } = att.chiede, x = table.members.find((y) => y.id === id);
+    const attesa = (table.richieste || []).some((r) => r.id === id && r.keyHash === keyHash) && postoLibero(table, x, online);
+    out.posto = { id, stato: x?.keyHash === keyHash ? 'si' : attesa ? 'attesa' : 'no' };
   }
   return out;
 }
