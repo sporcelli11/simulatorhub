@@ -136,7 +136,7 @@ export function elencoPosti(st, { posti, code = '', contro = 'amici', livello = 
     const tondoCl = `pedina-tondo g${(i % 8) + 1}${m.bot ? ' bot' : ''}${via ? ' assente' : ''}`;
     const ruolo = m.capo ? `<small class="posto-ruolo">${ICON.corona}<span>Capotavola</span></small>` : '';
     const lv = LIVELLO[m.bot] || 'Normale';
-    const segno = m.bot ? (capoVede ? `<button class="chip chip-livello" type="button" data-act="foglio-computer" data-id="${m.id}" aria-label="${esc(m.name)}, computer ${m.bot}: cambia livello">${ICON.bot}<span>${lv}</span></button>` : segnoPersona('bot', 'computer', {}))
+    const segno = m.bot ? (capoVede ? `<button class="chip chip-livello" type="button" data-act="foglio-computer" data-id="${m.id}" aria-label="${lv}: livello di ${esc(m.name)}, computer. Cambia">${ICON.bot}<span>${lv}</span></button>` : segnoPersona('bot', 'computer', {}))
       : via ? segnoPersona('assente', 'scollegato', {}) : m.capo || !m.pronto ? '' : stato('pronto');
     const azione = io ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>'
       : m.bot && capoVede ? `<button class="btn testo" type="button" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${esc(m.name)} (computer ${m.bot})">Togli</button>` : '';

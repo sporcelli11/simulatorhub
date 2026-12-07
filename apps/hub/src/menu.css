@@ -269,7 +269,7 @@ button.bt.entra-codice { width: auto; padding: 0 var(--spazio-2); gap: .5rem; }
 .filtri .chip { flex: none; cursor: pointer; }
 .filtri .chip[aria-pressed="true"] { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
 .gioco[hidden], .scaffale[hidden] { display: none; }
-.gioco-livello { position: absolute; top: .5rem; right: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: rgba(10, 70, 61, .85); color: var(--avorio); font: var(--peso-forte) .75rem/1.2 var(--font-testi); }
+.gioco-livello { position: absolute; top: .5rem; right: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: rgba(10, 70, 61, .85); color: var(--avorio); font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); }
 .gioco-livello[data-livello="facile"] { color: var(--ok); }
 .gioco { position: relative; }
 .senza-computer { margin-top: var(--spazio-2); text-align: center; color: var(--testo-2); }

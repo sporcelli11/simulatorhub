@@ -44,7 +44,7 @@
 /* TV in attesa (tv-salotto.js): fascia del gioco, codice, passi per chi entra, QR, chi è seduto, posti che mancano.
    Misure in em sulla base di .tv (tv.css: 1,55vw, circa 30 px a 1920): mai sotto i 24 px a 1920. */
 .tv-salotto .tv-gioco-fascia { display: flex; align-items: center; gap: 1.2vw; margin-bottom: 2.5vh; padding: 1.4vh 1.4vw; border-radius: var(--r-3); background: var(--tinta-gioco); color: var(--crema-50); }
-.tv-salotto .tv-gioco-fascia h2 { margin: 0; font-size: 1.6em; color: var(--crema-50); }
+.tv-salotto .tv-gioco-fascia h2 { margin: 0 0 .15em; font-size: 1.6em; line-height: 1.15; color: var(--crema-50); }
 .tv-salotto .tv-gioco-fascia p { margin: 0; font-weight: var(--peso-forte); color: var(--crema-50); }
 .tv-salotto .tv-gioco-fascia .emblema { --cw: 5vh; }
 .tv-salotto .tv-gioco-fascia .emblema-scritta .scritta, .tv-salotto .tv-gioco-fascia .tombola-riga { display: none; }

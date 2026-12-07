@@ -559,6 +559,10 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Fatto: proposta 1 dello studio «Dove e contro chi» (passo 30 del diario): «Con gli amici» o «Contro il computer»,
   il tavolo unico con Invita e Computer sui posti vuoti, il livello del computer sul chip, «Dove si vede il tavolo»,
   il link nel foglio «Invita»; Tombola contro il computer; testi dell'inventario. DECISIONI aggiornate.
-- Prove: `npm test` verdi; nel browser `hub-giochi` verde (tutti i giochi, anche da soli), gli altri nel registro del
-  commit successivo se cambiano.
-- Prossimo passo: riepilogo R1 della Scopa, presa con il colore (P1, P2), sesto difetto, intermittenti di `hub-partita`.
+- Fatto anche: Scopa R1, P1, P2 e il tocco «Continua» con «calmo» (passo 31); `pausa` anche in Scopone e Rubamazzo;
+  controllo del design rimesso a verde (posti vuoti su una riga, codice più piccolo e più chiaro, livelli del catalogo
+  a 13 px, chip del livello con il nome che comincia dal testo visibile).
+- Prove: `npm test` 1113 verdi; nel browser verdi giochi (11, anche da soli), gesti nei giochi, tavolo, tocchi,
+  trasmissione, rete, sigillo, leghe, design (188 pagine). `hub-partita` non rigirato.
+- Prossimo passo: intermittenti di `hub-partita`; verificare dal vivo il sesto difetto della Scopa; `pausa` per
+  Briscola e Tressette se serve.

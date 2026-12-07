@@ -166,23 +166,25 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 /* ---- il tavolo sul telefono (revisione UX del 06/12, scelta D3): il codice in cima e l'elenco di chi c'è, una riga a
    testa con il suo stato in una parola. Niente nesting, :has, color-mix (browser delle TV). ---- */
 /* il codice piccolo in alto, con gli amici (studio «Dove e contro chi», 1b): per chi lo dice a voce */
-.testa-codice { flex: none; font: 400 var(--fs-pulsante)/1 var(--font-titoli); font-synthesis: none; letter-spacing: .1em; color: var(--oro-400); }
+.testa-codice { flex: none; font: 400 var(--fs-3)/1 var(--font-titoli); font-synthesis: none; letter-spacing: .06em; color: var(--oro-200); }
 .elenco-posti { width: 100%; max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; }
 .posti-lista { gap: .5rem; }
-.posto-riga { display: flex; align-items: center; gap: .75rem; min-height: 3.75rem; padding: .375rem .75rem; border-radius: var(--r-3); background: var(--incasso); }
+.posto-riga { flex: none; display: flex; align-items: center; gap: .75rem; min-height: 3.75rem; padding: .375rem .75rem; border-radius: var(--r-3); background: var(--incasso); }
 .posto-riga.via { opacity: .65; }
 .posto-riga .pedina-tondo { flex: none; width: 2.75rem; height: 2.75rem; font: 400 1.25rem/1 var(--font-titoli); font-synthesis: none; }
 .posto-riga .pedina-tondo .ico { width: 1.5rem; height: 1.5rem; }
-.posto-testo { display: grid; gap: .125rem; min-width: 0; flex: 1 1 auto; }
-.posto-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--fs-pulsante)/1.1 var(--font-titoli); font-synthesis: none; }
+.posto-testo { display: grid; gap: .5rem; min-width: 0; flex: 1 1 auto; }
+.posto-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--fs-pulsante)/1.3 var(--font-titoli); font-synthesis: none; }
 .posto-ruolo { display: inline-flex; align-items: center; gap: .25rem; color: var(--oro-400); font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); }
 .posto-ruolo .ico { width: .875rem; height: .875rem; }
 .posto-riga .btn.testo { flex: none; margin: 0; }
 .posto-riga.libero { justify-content: flex-start; background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 248, 234, .35); }
 .posto-riga.libero .pedina-tondo { background: rgba(0, 0, 0, .22); color: var(--avorio); border: 2px dashed rgba(255, 248, 234, .55); box-shadow: none; }
-.posto-riga.libero.con-scelte { flex-wrap: wrap; }
+.posto-riga.libero.con-scelte { gap: .5rem; padding-right: .5rem; }
 .posto-vuoto-scelte { display: flex; flex: 1 1 auto; gap: .5rem; min-width: 0; }
-.posto-vuoto-scelte .bt { flex: 1 1 0; width: auto; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0 .75rem; }
+.posto-vuoto-scelte .bt { flex: 1 1 0; width: auto; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0 .5rem; gap: .375rem; font-size: var(--fs-3); }
+.posto-vuoto-scelte .bt .ico { width: 1.125rem; height: 1.125rem; flex: none; }
+.posto-vuoto-scelte .bt span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .posto-riga .chip-livello { flex: none; margin: 0; }
 /* «Dove si vede il tavolo»: due pillole, poi «TV collegata» o «Collega» */
 .dove-tavolo { width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
