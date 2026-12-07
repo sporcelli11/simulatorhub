@@ -80,7 +80,11 @@ Dal passo 21 (06/12, sera) sono pubblicate anche le **varianti delle regole** (`
 Dal passo 22 (06/12, sera) sono pubblicate anche la **piattaforma con gli account spenti** (`ci/piattaforma`) e le
 **leghe con date, metalli e formati** (`ci/leghe2`), in `unione/ondata6`.
 
-Dettagli nel diario di `docs/AGENT_HANDOFF.md` (passi 16-22).
+Dal passo 23 (07/12, notte) è pubblicata la **revisione UX/UI** (prima e seconda parte) con le prove adeguate. Dal
+passo 24 (07/12, notte) è pubblicato anche il **mazzo sigillato** (`ci/sigillo`, in `unione/ondata8`): impronta al
+«Via!», numeri dei telefoni, foglio «Controlla la partita».
+
+Dettagli nel diario di `docs/AGENT_HANDOFF.md` (passi 16-24).
 
 ---
 
@@ -107,7 +111,7 @@ Gli script vanno rilanciati con lo strumento Workflow; il flusso è sempre lo st
 | `unione/ondata5` | pubblicato (passo 21) | `unione/ondata4` + le tre varianti | `npm test` 968 verdi | Niente: pubblicato |
 | `ci/piattaforma` | pubblicato (passo 22) | Piattaforma (G10) con gli account spenti | Unita in `unione/ondata6` | Passi A dell'utente sullo staging (`docs/piattaforma/09-passi-dell-utente.md`). Punto aperto prima di accendere gli account: `table.posti` fissa l'account al via |
 | `ci/leghe2` | pubblicato (passo 22) | Leghe con giorno e ora, «Sempre aperta», metalli, formati scontri / eliminazione / arena | Verificata, tre difetti corretti; unita in `unione/ondata6` | Da confermare con l'utente i nomi dei metalli («Legno» in fondo non è un metallo). Aperti: la lega non scrive il posto `sostituito`; una partita consegnata dopo la fine non conta; dopo «Fai ripartire» iscrizioni chiuse senza suggerimento |
-| `ci/sigillo` | nessun commit | Mazzo sigillato A, con il mazzo mescolato insieme | In coda nel flusso al salvataggio (controlla `git log ci/sigillo`) | Rilancia la voce `sigillo` di `ondata-5.js` (prototipo di riferimento: `prova/sigillo`, `ce4d0dd`, che non si unisce) |
+| `ci/sigillo` | pubblicato (passo 24) | Mazzo sigillato A: impronta al «Via!», numeri dei telefoni entro 1,5 s, foglio «Controlla la partita» | Verificato (un difetto grave corretto), unito in `unione/ondata8` sopra il passo 23; batteria verde salvo Burraco tocchi a 360 (intermittente noto) | Niente: pubblicato. Limite noto: il tavolo può scegliere fra 2^k mazzi scartando numeri, e se ne accorgono solo i telefoni esclusi |
 | `ci/tavolo-t0` | nessun commit | Tavolo leggibile, passo T0: componente `apps/hub/src/tavolo.js` più un gioco finto e la prova di geometria | In coda nel flusso al salvataggio (controlla `git log ci/tavolo-t0`) | Rilancia la voce `t0` di `ondata-5.js`. Poi T1-T9, un gioco alla volta (doc 11 §9.2), **dopo** le altre unioni Fermo per la grafica: l'utente fa disegnare nuove schermate con pen.dev (06/12) |
 | `prova/sigillo` | `ce4d0dd` | Prototipo del mazzo sigillato | Ramo di prova | Non si unisce mai |
 | `infra/fondamenta` | `5365f5e` | Piattaforma online (G10) | Contenuta in `ci/piattaforma` | Non serve più da solo |
@@ -502,3 +506,12 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Decisioni dell'utente: nome «Desco» (non ancora nel codice); schermate da pen.dev (niente rifacimenti grafici).
 - Da chiedere: dove rimettere l'accesso alle Leghe (pagina visiva).
 - Prossimo passo: mazzo sigillato sopra questo passo, batteria, pubblicazione.
+
+### 2026-12-07 notte (2) · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: mazzo sigillato (`ci/sigillo`) riunito sopra il passo 23 in `unione/ondata8` e pubblicato (passo 24).
+  `hub-sigillo` aggiornata al salotto a elenco (`.salotto` al posto di `.ovale`).
+- Prove: `npm test` 1103 verdi, 1 da fare; batteria 12 verde salvo Burraco tocchi a 360 (intermittente noto).
+- Da chiedere: accesso alle Leghe, pagina visiva mandata all'utente (proposta C+D: tondo «Lega» nel salotto per ogni
+  capotavola più una riga in «Come funziona»; alternative A riga in Home, B trofeo in alto).
+- Prossimo passo: la risposta sulle Leghe; poi solo logica (presa in tre tempi, testo dei posti / «sedie»,
+  intermittenti) finché non arrivano le schermate di pen.dev.

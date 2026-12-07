@@ -42,7 +42,7 @@ try {
   step('Anna al tavolo, la TV collegata, la Briscola e un computer');
   const anna = await page({ ...devices['Pixel 7'] }, 'anna');
   await anna.goto(url); await anna.click('[data-act="nome-pronto"][data-nome="Mamma"]');
-  await anna.waitForSelector('.ovale [data-act="cambia-nome"]');
+  await anna.waitForSelector('.salotto [data-act="cambia-nome"]');
   const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'tv');
   await tv.goto(`${srv.url}/#/tv/${code}`); await tv.waitForSelector('.tv-seduti .membri li');
   await anna.click('.salotto [data-act="cambia-gioco"]'); await anna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="briscola"]');

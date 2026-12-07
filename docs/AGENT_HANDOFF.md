@@ -695,3 +695,8 @@ fuori dal repository (il repository è pubblico).
   con accuse lunghe). **Le Leghe non si raggiungono più da nessun menu** (solo indirizzo diretto o link di una lega):
   decisione dell'utente da chiedere con una pagina visiva. Nome scelto dall'utente: «Desco» (marchio e dominio da
   verificare, codice non rinominato).
+- Passo 24 (07/12/2026): **mazzo sigillato pubblicato** (`ci/sigillo` riunito sopra il passo 23). Al «Via!» il
+  tavolo pesca un numero e mostra le 8 cifre dell'impronta (angolo della TV, menu «⋯» del telefono); i telefoni
+  mandano il loro numero entro 1,5 s; il mazzo nasce da tutti i numeri; a fine partita il foglio «Controlla la
+  partita» rigioca le mosse e dà tre spunte. Prove: `npm test` 1103 verdi; batteria verde salvo Burraco tocchi a 360
+  (intermittente noto); `hub-sigillo` adeguata al salotto a elenco. DA VERIFICARE SU IPHONE.
