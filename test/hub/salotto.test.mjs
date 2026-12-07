@@ -65,7 +65,7 @@ test('contro il computer: niente codice, un posto vuoto solo con «Computer», i
   assert.equal(conta(html, /class="posto-riga libero con-scelte"/g), 1);
   assert.ok(!/<span>Invita<\/span>/.test(html), 'niente «Invita»');
   assert.match(html, /class="posto-riga libero con-scelte"[\s\S]*?data-act="bot" data-val="normale">[\s\S]*?<span>Computer<\/span>/);
-  assert.match(html, /data-k="mb1"[\s\S]*?class="chip chip-livello" type="button" data-act="foglio-computer" data-id="b1" aria-label="Nonna Ada, computer normale: cambia livello">[\s\S]*?<span>Normale<\/span><\/button>[\s\S]*?data-act="via-bot" data-id="b1"/, 'si tocca il computer per il livello, e «Togli»');
+  assert.match(html, /data-k="mb1"[\s\S]*?class="chip chip-livello" type="button" data-act="foglio-computer" data-id="b1" aria-label="Normale: livello di Nonna Ada, computer. Cambia">[\s\S]*?<span>Normale<\/span><\/button>[\s\S]*?data-act="via-bot" data-id="b1"/, 'si tocca il computer per il livello, e «Togli»');
   assert.match(html, /data-act="via"\s*>/, 'in due: «Via!» pronto');
   assert.match(html, /dove-tavolo/, 'anche da soli la TV');
 });
