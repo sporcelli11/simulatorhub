@@ -173,7 +173,7 @@ async function misuraTelefono(p, crit, label){
     // i dorsi accanto ai nomi (.mini, senza indice) non contano
     const tav = await p.evaluate(() => [...document.querySelectorAll('.tel-tavolo :is(.carta, .mr-fig)')].filter((el) => el.getClientRects().length).map((el) => ({
       cls: [...el.classList].filter((c) => !/^seme-|^m-/.test(c)).join(' '), w: Math.round(el.getBoundingClientRect().width),
-      tipo: el.matches('.mini') ? 'mini' : el.matches('.mini-faccia') || el.closest('.bu-gioco, .s4-gioco, .ts-pila, .ts-pescata, .mr-premio') ? 'piccola' : 'tavolo' })));
+      tipo: el.matches('.mini') ? 'mini' : el.matches('.mini-faccia') || el.closest('.bu-gioco, .s4-gioco, .ts-pila, .ts-pescata, .mr-premio, .tel-tavolo .sc-mossa') ? 'piccola' : 'tavolo' })));
     const small = tav.filter((c) => (c.tipo === 'tavolo' && c.w < 56) || (c.tipo === 'piccola' && c.w < 40));
     check('B-8', `${label}: carte del tavolo ≥ 56 px, facce piccole ≥ 40 px`, !small.length, small.map((c) => `${c.tipo} ${c.cls} ${c.w}`).join(', '));
     const idx = m.cards.filter((c) => c.corner != null && c.ctx !== 'menu' && c.cornerFont < 12);

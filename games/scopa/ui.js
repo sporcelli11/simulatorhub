@@ -37,8 +37,8 @@ function pillole(v, team, { zeri = true, ...opts } = {}){
     c(punti) && conta('punti', punti, count(punti, 'punto', 'punti'), { ...opts, classe: 'sc-punti' })];
 }
 
-/** Chi ha appena preso: la pedina e la frase («Prende Anna», «Scopa di Anna!»). */
-const presa = (st, mv) => (mv.sweep ? chiFa(chiDi(st, mv.seat), { testo: `Scopa di ${esc(nameOf(st, mv.seat))}!`, anello: 'prende' }) : prende(st, mv.seat));
+/** Chi ha appena preso: la pedina e la frase («Prende Anna», «Scopa di Anna!»; a chi ha preso «Prendi», «Scopa!»). */
+const presa = (st, mv) => (mv.sweep ? chiFa(chiDi(st, mv.seat), { testo: st.me?.seat === mv.seat ? 'Scopa!' : `Scopa di ${esc(nameOf(st, mv.seat))}!`, anello: 'prende' }) : prende(st, mv.seat));
 
 /** Le scene di una presa (13 §5): «Scopa!» (livello 3, con la carta che l'ha fatta) e «Settebello» (livello 2). Chi
  *  l'ha fatta sotto il titolo, se non sei tu. base: la parte della chiave che dice la smazzata. → html dei segni */
@@ -48,6 +48,34 @@ export function scenePresa(st, mv, base){
   const sette = [mv.card, ...mv.take].includes('D7') && mv.take.length > 0;
   return (mv.sweep ? scena({ livello: 3, titolo: 'Scopa!', sotto: chi, carte: [mv.card], chiave: `${base}-${mv.n}-scopa` }) : '')
     + (sette ? scena({ livello: 2, titolo: 'Settebello', sotto: chi, carte: ['D7'], chiave: `${base}-${mv.n}-sette` }) : '');
+}
+
+/**
+ * La disposizione della tavola (studio della Scopa del 07/12: dopo una presa la tavola non si ridispone). prima: i posti
+ * di prima (carte e buchi, null), oppure la tavola di prima; tavola: le carte di adesso. Le carte rimaste restano al loro
+ * posto, al posto di ogni carta presa resta un buco; una carta nuova va nel primo buco, altrimenti in fondo. Quando la
+ * tavola si vuota (una scopa, la fine della smazzata) si ricomincia. → [carta | null]
+ */
+export function disponi(prima, tavola){
+  if (!tavola.length) return [];
+  if (!prima?.length) return tavola.slice();
+  const resta = new Set(tavola);
+  const posti = prima.map((c) => (c && resta.has(c) ? c : null));
+  const dentro = new Set(posti.filter(Boolean));
+  for (const c of tavola){
+    if (dentro.has(c)) continue;
+    const i = posti.indexOf(null);
+    if (i >= 0) posti[i] = c; else posti.push(c);
+  }
+  return posti;
+}
+
+/** I posti da disegnare: view.posti (ui.frames) se ha proprio le carte della tavola, altrimenti la tavola com'è. */
+function postiDi(v){
+  const p = v.posti;
+  if (!Array.isArray(p)) return v.table;
+  const carte = p.filter(Boolean);
+  return carte.length === v.table.length && carte.every((c) => v.table.includes(c)) ? p : v.table;
 }
 
 /** I posti di ogni parte (in quattro le coppie): [[0], [1]] oppure [[0, 2], [1, 3]]. */
@@ -108,9 +136,12 @@ export default {
    *  dopo la presa, non durante (13 §4: un movimento alla volta). */
   frames(prev, next){
     const last = next.view?.last, before = prev?.view;
+    // la disposizione della tavola passa da uno stato all'altro (disponi): nella stessa smazzata le carte restano ferme
+    const prima = before && before.deal === next.view?.deal && Array.isArray(before.table) ? postiDi(before) : null;
+    if (next.view?.table) next = { ...next, view: { ...next.view, posti: disponi(prima, next.view.table) } };
     const fresh = last && before?.last?.n !== last.n && before?.deal === next.view.deal;
     if (!fresh || !last.take.length || !last.take.every((c) => (before.table || []).includes(c))) return [{ state: next, ms: 0 }];
-    const view = { ...next.view, phase: 'play', summary: null, table: before.table, turn: null, showMove: last };
+    const view = { ...next.view, phase: 'play', summary: null, table: before.table, posti: prima, turn: null, showMove: last };
     if (next.view.stockCount !== before.stockCount){
       view.stockCount = before.stockCount;
       view.handCounts = before.handCounts.map((c, i) => Math.max(0, i === last.seat ? c - 1 : c));
@@ -154,7 +185,11 @@ export default {
     else {
       const selMoves = sel ? movesOf(st, cartaScelta(sel)) : [];
       const hint = selMoves.length === 1 ? selMoves[0].take : [];
-      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sc-presa presa' : ''} ${hint.includes(c) ? 'sc-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sc-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
+      // i buchi (disponi) tengono il posto delle carte prese: le altre non si spostano e non cambiano misura
+      const posti = postiDi(v);
+      // (il buco è un dorso nascosto del mazzo scelto: stessa misura delle carte, qualunque mazzo)
+      const cards = posti.map((c) => (c == null ? backHTML({ extra: 'sc-buco' })
+        : cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sc-presa presa' : ''} ${hint.includes(c) ? 'sc-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sc-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` }))).join('');
       // scene (13 §5), solo nel fotogramma della presa: la scopa è di livello 3, il settebello di livello 2, vicino a chi
       // l'ha preso; se nella stessa mossa ci sono tutti e due si vede la scopa
       const ev = scenePresa(st, mv, `sc-${v.deal}`);
@@ -163,8 +198,8 @@ export default {
       // sc-kN: quante carte ci sono in tavola (15 = 15 o più): lo stile ne ricava file e misura, perché si vedano tutte
       // intere; la presa in mostra e il mazzo stanno nel piede (sul telefono una riga sotto la tavola, sulla TV la
       // presa va a sinistra della tavola e il mazzo sotto)
-      gioco = ` sc-gioco sc-k${Math.min(v.table.length, 15)}${mv ? ' sc-con-mossa' : ''}`;
-      centre = `<div class="sc-tavola" role="group" aria-label="Carte in tavola">${cards || '<span class="sc-vuota">Tavola vuota</span>'}</div><div class="sc-piede">${move}${stock}</div>`;
+      gioco = ` sc-gioco sc-k${Math.min(posti.length, 15)}${mv ? ' sc-con-mossa' : ''}`;
+      centre = `<div class="sc-tavola" role="group" aria-label="Carte in tavola">${v.table.length ? cards : '<span class="sc-vuota">Tavola vuota</span>'}</div><div class="sc-piede">${move}${stock}</div>`;
     }
     // sc-fine: a fine smazzata il riepilogo (la tabella aperta, sulla TV anche le prese) prende tutta la larghezza e i
     // posti di lato si tolgono, come nel Tressette (.ts-fine)
@@ -193,7 +228,8 @@ export default {
       choice = `<div class="sc-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="sc-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
     } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca ancora per giocarla' : 'Non prende niente';
     else frase = 'Scegli la presa';
-    return `${momento(frase, { turno })}${choice}<div class="mano n${hand.length}">${cards}</div>`;
+    // la mano vuota (prima che si ridiano le carte) tiene la sua altezza: il tavolo sopra non si sposta (studio del 07/12)
+    return `${momento(frase, { turno })}${choice}<div class="mano n${hand.length}${hand.length ? '' : ' sc-mano-vuota'}">${cards}</div>`;
   },
 
   /**

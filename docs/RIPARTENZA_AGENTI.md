@@ -542,3 +542,15 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   Corretta la nota del Mercante sulla TV che finiva sotto l’impronta del mazzo.
 - Non fatto: il disegno del benvenuto è in CSS semplice, da rifare con le schermate di pen.dev; marchio e dominio
   «Desco» non verificati; il telecomando nel foglio «Come giocate a …?» usa il fuoco del foglio (non provato su TV vera).
+
+### 2026-12-07 pomeriggio · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: cinque difetti della Scopa dallo studio «Dove e contro chi» (passo 28, diario di AGENT_HANDOFF): niente «Tocca
+  a te» col pulsante «Dai le carte», «Prendi»/«Scopa!» per sé, carte in volo non più sopra la scritta, tavola che non si
+  ridispone dopo una presa, «Scopa!» che non copre le carte prese. Controllato in Chromium a 390 px: posizione e misura
+  delle carte rimaste identiche prima e dopo ogni presa (10 mosse).
+- Prove: `npm test` 1107 verdi; nel browser verdi ritmo, gesti, gesti nei giochi (Scopa, Briscola, Tressette), giochi,
+  tavolo, design. `hub-partita` due giri, ogni volta rosso su controlli diversi e di altri giochi, legati ai semi
+  casuali (giro 1: Tressette «6 carte» fuori a 360, Scopone B-11, Sette e mezzo B-5 e B-7; giro 2: Burraco «6 carte»
+  a 390): intermittenti da sistemare a parte, i controlli della Scopa sono verdi.
+- Non fatto: la riorganizzazione della Home e dei modi (aspetta la scelta dell'utente sulla pagina «Dove e contro chi»);
+  il sesto difetto (prima carta del computer già in tavola dopo la distribuzione) da riprodurre.

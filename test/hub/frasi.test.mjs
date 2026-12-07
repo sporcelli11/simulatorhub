@@ -2,7 +2,7 @@
 // secondo la memoria del dispositivo, le carte ferme e la riserva quando il tavolo non dice perché.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { tocca, aNome, unTocco, conferma, mosseDi, perche, FERMA, daLeCarte, coppia, momento, azioni, toccoCarta, cartaMano, turnoCarta, tuoTurno, conta, pedina, dettagli, conti, testoVisibile, prende, unAttimo, GUARDI, targhetta, valoreFine, parolaDi, squadra, chiFa, segniPosto, conSegno, chiRiga, voceChi, persone } from '../../apps/hub/src/frasi.js';
+import { fineMano, tocca, aNome, unTocco, conferma, mosseDi, perche, FERMA, daLeCarte, coppia, momento, azioni, toccoCarta, cartaMano, turnoCarta, tuoTurno, conta, pedina, dettagli, conti, testoVisibile, prende, unAttimo, GUARDI, targhetta, valoreFine, parolaDi, squadra, chiFa, segniPosto, conSegno, chiRiga, voceChi, persone } from '../../apps/hub/src/frasi.js';
 import { persona } from '../../apps/hub/src/dati.js';
 
 const members = [{ name: 'Anna', seat: 0, capo: true }, { name: 'Bruno', seat: 1 }, { name: 'Ugo <b>', seat: 2 }, { name: 'Èrica', seat: 3 }];
@@ -180,6 +180,9 @@ test('pelle «Sul tavolo» (09 §2.3, §4): conti con l\'icona, pedine con l\'in
 test('entità della partita: chi prende, un attimo, chi guarda, targhette, valori di fine, coppie', () => {
   assert.equal(testoVisto(prende(st(0), 1)), 'Prende Bruno');
   assert.match(prende(st(0), 1), /class="pedina avatar g2 prende" aria-hidden="true">B</);
+  // a chi ha preso, sul suo telefono: «Prendi», mai il suo nome in terza persona (studio della Scopa del 07/12)
+  assert.equal(testoVisto(prende(st(1), 1)), 'Prendi');
+  assert.equal(testoVisto(prende({ ...st(1), me: null }, 1)), 'Prende Bruno', 'sulla TV il nome');
   assert.equal(testoVisto(unAttimo()), 'Un attimo…');
   assert.match(unAttimo(), /data-ico="clessidra"/);
   assert.equal(testoVisto(GUARDI), 'Guardi la partita');
@@ -200,4 +203,15 @@ test('entità della partita: chi prende, un attimo, chi guarda, targhette, valor
   assert.equal(squadra(0), '<span class="squadra" role="img" aria-label="Coppia gialla"></span>');
   assert.equal(squadra(1), '<span class="squadra b" role="img" aria-label="Coppia azzurra"></span>');
   assert.equal(testoVisto(chiFa({ nome: 'Ugo <b>', colore: 3 })), 'Ugo &lt;b&gt;', 'il nome passa da esc');
+});
+
+test('fineMano: chi dà le carte ha il pulsante e «Fine della smazzata», mai «Tocca a te» (studio della Scopa del 07/12)', () => {
+  const capo = { table: { members: [{ name: 'Anna', seat: 0, capo: true, on: true }] }, me: { seat: 0 }, legal: [{ type: 'avanti' }] };
+  const html = fineMano(capo);
+  assert.doesNotMatch(html, /Tocca a te|class="nastro"/);
+  assert.match(html, /class="momento tocca"/, 'il turno resta (titolo e vibrazione), senza il nastro');
+  assert.match(html, /Fine della smazzata/);
+  assert.match(html, /data-act="avanti"/);
+  assert.equal((html.match(/class="momento/g) || []).length, 1, 'un solo momento');
+  assert.match(fineMano({ ...capo, me: { seat: 1 }, legal: [] }), /Dà le carte Anna/);
 });

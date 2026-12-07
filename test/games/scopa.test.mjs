@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import scopa, { captures, primiera, scoreDeal } from '../../games/scopa/rules.js';
 import { chooseMove } from '../../games/scopa/bot.js';
-import ui from '../../games/scopa/ui.js';
+import ui, { disponi } from '../../games/scopa/ui.js';
 import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { deck40, rankOf } from '../../packages/engine/src/cards.js';
@@ -406,7 +406,12 @@ test('scopa: interfaccia — tocchi, scelta della presa, fotogrammi', () => {
   const next = { ...st, view: scopa.view(s1, 0), legal: scopa.legal(s1, 0), status: scopa.status(s1) };
   const fr = ui.frames(st, next);
   assert.equal(fr.length, 2);
-  assert.ok(fr[0].ms > 0 && fr[1].state === next);
+  assert.ok(fr[0].ms > 0);
+  // lo stato dopo è quello vero, con in più la disposizione della tavola (i buchi delle carte prese)
+  assert.deepEqual({ ...fr[1].state, view: { ...fr[1].state.view, posti: undefined } }, { ...next, view: { ...next.view, posti: undefined } });
+  assert.deepEqual(fr[1].state.view.posti.filter(Boolean).sort(), [...next.view.table].sort());
+  assert.equal(fr[1].state.view.posti.filter((c) => c == null).length, 2, 'due buchi: le carte prese');
+  assert.equal((ui.table(fr[1].state).match(/sc-buco/g) || []).length, 2);
   assert.deepEqual(fr[0].state.view.table, base.table);
   assert.ok(ui.table(fr[0].state).includes('sc-presa'));
   assert.equal(ui.frames(next, next).length, 1, 'stesso stato: nessuna attesa');
@@ -594,4 +599,26 @@ test('scopa: con il re bello il computer prende il re di denari', () => {
     playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { level: 'bravo' }));
     assert.ok(m.status().over);
   }
+});
+
+test('scopa: la tavola non si ridispone dopo una presa (disponi, studio del 07/12)', () => {
+  assert.deepEqual(disponi(null, ['A', 'B']), ['A', 'B'], 'senza disposizione di prima: la tavola com’è');
+  assert.deepEqual(disponi(['A', 'B', 'C', 'D'], ['A', 'D']), ['A', null, null, 'D'], 'le carte prese lasciano un buco');
+  assert.deepEqual(disponi(['A', null, null, 'D'], ['A', 'D', 'E']), ['A', 'E', null, 'D'], 'la carta nuova va nel primo buco');
+  assert.deepEqual(disponi(['A', 'B'], ['A', 'B', 'C']), ['A', 'B', 'C'], 'senza buchi va in fondo');
+  assert.deepEqual(disponi(['A', null], []), [], 'tavola vuota (scopa): si ricomincia');
+  assert.deepEqual(disponi(['A', null, 'C'], ['C', 'X', 'Y']), ['X', 'Y', 'C']);
+});
+
+test('scopa: «Prendi» e «Scopa!» a chi ha preso, «Prende Anna» agli altri', () => {
+  const view = { seats: 2, teams: [0, 1], wonCounts: [2, 0], sweeps: [1, 0], scores: [0, 0], handCounts: [2, 3], table: [], phase: 'play', turn: 1, deal: 1, stockCount: 20, target: 11,
+    hand: ['C1', 'C2'], showMove: { seat: 0, card: 'D7', take: ['S3', 'B4'], sweep: true, n: 4 } };
+  const members = [{ name: 'Anna', seat: 0 }, { name: 'Ada', seat: 1, bot: true }];
+  const mio = { table: { members, phase: 'partita' }, me: { seat: 0 }, view, legal: [] };
+  assert.match(ui.hand(mio), />Scopa!</);
+  assert.doesNotMatch(ui.hand(mio), /Scopa di Anna/);
+  assert.match(ui.hand({ ...mio, me: { seat: 1 } }), /Scopa di Anna!/);
+  const presa = { ...view, showMove: { ...view.showMove, sweep: false } };
+  assert.match(ui.hand({ ...mio, view: presa }), />Prendi</);
+  assert.match(ui.moment({ ...mio, me: null, view: presa }), /Prende Anna/);
 });

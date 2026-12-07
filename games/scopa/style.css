@@ -62,7 +62,7 @@
 
 /* telefono: i posti ai lati stretti (pedina sopra il nome, che va a capo), quello in alto su una riga larga quanto il
    tavolo; la tavola prende la misura più grande che sta sia in larghezza (--fila carte) sia in altezza (--righe file,
-   più il piede: il mazzo, o la presa in mostra alta una carta). --sc-fuori: l'altezza dello schermo che non è tavola:
+   più il piede: il mazzo, o la presa in mostra con la carta piccola). --sc-fuori: l'altezza dello schermo che non è tavola:
    barra 66, mano (momento, cassetto e una carta di --cw-mano alta 1,7 più 0,3 di spazio: 84 + 2 --cw-mano), margini
    del tavolo 24, posto in alto 48, spazi 16. */
 .tel-tavolo .sc { font-size: 1rem; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; column-gap: 6px; --lati: calc(7rem + 12px); }
@@ -88,18 +88,25 @@
 .tel-tavolo .sc-dorsi { min-height: 30px; }
 /* mai sotto 56 px, la misura minima delle carte del tavolo (B-8): dove l'altezza non basta (360×640 con quattro carte
    o più) le carte restano intere e il tavolo del telefono scorre in verticale; dove manca la larghezza vanno a capo */
-.tel-tavolo .sc-centro.sc-gioco { --fila: 3; --righe: 1; --piede: 48px; --file: var(--righe);
+.tel-tavolo .sc-centro.sc-gioco { --fila: 3; --righe: 1; --piede: 72px; --file: var(--righe);
   --sc-fuori: calc(238px + 2 * min(var(--cw-mano), 15vh));
   --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - var(--lati) - 2px) / (var(--fila) * 1.12 - .12)),
     calc((100vh - var(--sc-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
 /* in due il posto in alto ha la seconda riga dei conti: 36 px in più fuori dalla tavola */
 .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(274px + 2 * min(var(--cw-mano), 15vh)); }
-.tel-tavolo .sc-centro.sc-con-mossa { --piede: 16px; --file: calc(var(--righe) + 1); }
 .tel-tavolo .sc-centro.sc-k4, .tel-tavolo .sc-centro.sc-k5, .tel-tavolo .sc-centro.sc-k6 { --righe: 2; }
 .tel-tavolo .sc-centro.sc-k7, .tel-tavolo .sc-centro.sc-k8, .tel-tavolo .sc-centro.sc-k9 { --righe: 3; }
 .tel-tavolo .sc-centro.sc-k10, .tel-tavolo .sc-centro.sc-k11, .tel-tavolo .sc-centro.sc-k12 { --righe: 3; --fila: 4; }
 .tel-tavolo .sc-centro.sc-k13, .tel-tavolo .sc-centro.sc-k14, .tel-tavolo .sc-centro.sc-k15 { --righe: 3; --fila: 5; }
 .tel-tavolo .sc-mossa { gap: 6px; }
+/* la presa in mostra sta nel piede, alta quanto il mazzo (72 px con la carta giocata piccola): la tavola non cambia
+   misura quando la presa compare e sparisce (studio della Scopa del 07/12; prima il piede cresceva di una fila e tutte
+   le carte rimpicciolivano per un attimo). I buchi delle carte prese (disponi, ui.js) tengono il posto e non si vedono */
+.tel-tavolo .sc-mossa .carta { --cw: 40px; }
+.tel-tavolo .sc-piede { height: 72px; }
+/* la mano vuota, mentre si aspettano le carte nuove, è alta quanto una mano con le carte (rientro 0,3 + carta 1,7) */
+.tel-mano .sc-mano-vuota { min-height: calc(var(--cw) * 2); }
+.sc-buco { visibility: hidden; }
 /* computer e schermi larghi: la larghezza avanza, le carte stanno su una fila fino a 8 (due oltre) e crescono */
 @media (orientation: landscape) {
   .tel-tavolo .sc-centro.sc-gioco { --righe: 1; --fila: 8; }

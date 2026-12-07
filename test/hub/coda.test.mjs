@@ -169,11 +169,14 @@ test('coda (voce 19): Scopa vera, stati più veloci delle scene: ogni presa si v
       o.avanza(300);
     }
     o.avanza(60000);
-    const attesi = [stati[0], ...stati.slice(1).flatMap((x, i) => scopaUI.frames(stati[i], x).map((f) => f.state))];
+    // i fotogrammi di ogni stato vengono dall'ultimo in coda (che porta la disposizione della tavola, view.posti)
+    const attesi = [stati[0]];
+    for (const x of stati.slice(1)) attesi.push(...scopaUI.frames(attesi.at(-1), x).map((f) => f.state));
     prese += attesi.length - stati.length;
     assert.equal(visti.length, attesi.length, `seme ${s}: ogni fotogramma si vede una volta`);
     visti.forEach((x, i) => assert.deepEqual(x.view, attesi[i].view, `seme ${s}, fotogramma ${i}`));
-    assert.equal(visti.at(-1), stati.at(-1), 'alla fine lo schermo ha lo stato più nuovo');
+    const { posti, ...resto } = visti.at(-1).view;
+    assert.deepEqual({ ...visti.at(-1), view: resto }, stati.at(-1), 'alla fine lo schermo ha lo stato più nuovo');
   }
   assert.ok(prese > 20, `abbastanza prese per provare (${prese})`);
   assert.ok(sbagliatePrima > 0, `con le scene dallo schermo qualche presa si perdeva o era sbagliata (${sbagliatePrima})`);

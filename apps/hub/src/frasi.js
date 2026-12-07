@@ -121,10 +121,11 @@ export function tocca(st, seat){
   return p.assente ? `${frase}${segniPosto(st, seat)}` : frase;
 }
 
-/** «Prende Bruno»: la pedina con l'anello di chi prende e la frase. HTML sicuro. */
+/** «Prende Bruno»: la pedina con l'anello di chi prende e la frase; a chi ha preso, sul suo telefono, «Prendi» (mai il
+ *  proprio nome in terza persona, studio della Scopa del 07/12). HTML sicuro. */
 export function prende(st, seat){
   const p = chi(st, seat);
-  return chiFa(p, { testo: `Prende ${esc(p.nome)}`, anello: 'prende' });
+  return chiFa(p, { testo: st?.me?.seat != null && st.me.seat === seat ? 'Prendi' : `Prende ${esc(p.nome)}`, anello: 'prende' });
 }
 
 /** «Un attimo…»: si aspetta il tavolo (la clessidra accanto alla parola). */
@@ -188,11 +189,12 @@ export const perche = (st) => esc(st?.view?.vincolo || FERMA);
 
 /**
  * Il momento: una sola scritta di stato, sempre allo stesso posto sopra la mano (classe .momento, aria-live), al più
- * cinque parole. turno: è il tuo turno, e la scritta è il nastro d'oro (.nastro, 09 §4). testo è già HTML sicuro.
+ * cinque parole. turno: è il tuo turno (titolo e vibrazione, turno.js), e la scritta è il nastro d'oro (.nastro, 09 §4)
+ * se non si passa nastro: false. testo è già HTML sicuro.
  */
 // alto: nei giochi in cui sotto la scritta può comparire una seconda riga piccola (<small>, la regola che ferma una
 // mossa), il posto per le due righe c'è sempre, così la mano sotto non salta quando la riga compare o sparisce
-export const momento = (testo, { turno = false, alto = false } = {}) => `<p class="momento${turno ? ' tocca' : ''}${alto ? ' momento-alto' : ''}" aria-live="polite"><span${turno ? ' class="nastro"' : ''}>${testo}</span></p>`;
+export const momento = (testo, { turno = false, alto = false, nastro = turno } = {}) => `<p class="momento${turno ? ' tocca' : ''}${alto ? ' momento-alto' : ''}" aria-live="polite"><span${nastro ? ' class="nastro"' : ''}>${testo}</span></p>`;
 
 /** Le parole dei conti, al singolare e al plurale, secondo l'icona (14 §1: icona + numero + parola). */
 const UNITA = { carte: ['carta', 'carte'], prese: ['presa', 'prese'], mazzo: ['carta', 'carte'], punti: ['punto', 'punti'],
@@ -321,13 +323,15 @@ export function azioni(btns = []){
 }
 
 /**
- * Riepilogo della mano nel cassetto (§6.3): chi ridà le carte («avanti» in st.legal) ha il nastro e il pulsante, gli
- * altri leggono «Dà le carte Anna». I punti della smazzata li disegna il tavolo del gioco. altri: pulsanti in più
+ * Riepilogo della mano nel cassetto (§6.3): chi ridà le carte («avanti» in st.legal) legge «Fine della smazzata» e ha il pulsante (niente
+ * «Tocca a te» sopra: la mossa è una sola, e il nastro diceva due cose da fare; studio della Scopa del 07/12), gli altri
+ * leggono «Dà le carte Anna». I punti della smazzata li disegna il tavolo del gioco. altri: pulsanti in più
  * («Le prese», prese.js), dopo quello del mazziere.
  */
 export function fineMano(st, { pulsante = 'Dai le carte', altri = [] } = {}){
   const puoi = (st?.legal || []).some((a) => a.type === 'avanti');
-  if (puoi) return `${momento('Tocca a te', { turno: true })}${azioni([`<button class="btn" type="button" data-act="avanti">${icona('mazziere')}${pulsante}</button>`, ...altri])}`;
+  // tocca a te (titolo e vibrazione, turno.js), ma senza il nastro «Tocca a te»: la cosa da fare è il pulsante
+  if (puoi) return `${momento('Fine della smazzata', { turno: true, nastro: false })}${azioni([`<button class="btn" type="button" data-act="avanti">${icona('mazziere')}${pulsante}</button>`, ...altri])}`;
   return `${momento(daLeCarte(st))}${azioni(altri)}`;
 }
 

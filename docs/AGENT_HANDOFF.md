@@ -713,3 +713,14 @@ fuori dal repository (il repository è pubblico).
   modo ricordato per gioco in `tavolata.modo.gioco.<id>`); «A distanza» apre il tavolo con i telefoni e il foglio
   «Invita»; contro il computer porta a `#/gioco/<id>/computer`. «Come funziona»: tre passi nuovi. Tocchi per aprire un
   tavolo: 4 (prima 3). Nome «Desco» in tutto ciò che si vede (codice: `sed` su «Tavolata», chiavi minuscole intatte).
+- Passo 28 (07/12/2026): **cinque difetti della Scopa** trovati nello studio «Dove e contro chi» (pagina privata del
+  07/12). 1) Fine smazzata: chi dà le carte legge «Fine della smazzata» e ha il pulsante, niente nastro «Tocca a te»
+  (titolo e vibrazione restano: `momento(…, { turno: true, nastro: false })` in `fineMano`, vale per Briscola, Scopa,
+  Scopone, Tressette). 2) «Prendi» e «Scopa!» a chi ha preso, sul suo telefono (`prende()` in `frasi.js`, `presa()`
+  della Scopa). 3) Le carte prese volavano verso la pedina della frase del momento, sopra la scritta: ora verso il posto
+  di chi prende, o i tuoi conti (`snapshot` di `motion.js` salta `.prende` dentro il momento). 4) La tavola non si
+  ridispone: `disponi()` in `games/scopa/ui.js` lascia un buco (dorso nascosto) al posto di ogni carta presa e passa la
+  disposizione da uno stato all'altro (`view.posti` nei fotogrammi); la presa in mostra sta nel piede, alto 72 px con
+  la carta giocata piccola, e la mano vuota tiene la sua altezza. 5) La scena «Scopa!» evita le carte appena prese
+  (peso 5 in `EVITA` di `scena.js`). Il sesto difetto dello studio (prima carta del computer già in tavola dopo la
+  distribuzione) non è stato rifatto e resta da verificare. DA VERIFICARE SU IPHONE.

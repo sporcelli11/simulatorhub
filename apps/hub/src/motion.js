@@ -111,7 +111,11 @@ export function snapshot(root){
   }
   at.fatto = true;                           // M3: annotato con il movimento acceso (anche senza carte)
   at.turno = rettangolo(root, '.turno');     // M1: la carta nuova dell'altro parte dal suo posto
-  at.prende = rettangolo(root, '.prende');   // M2: le carte prese vanno da chi prende
+  // M2: le carte prese vanno da chi prende: il suo posto, mai la pedina della frase del momento («Prende Anna»,
+  // «Prendi»): quando prendi tu, sul telefono il tuo posto non c'è e le carte volavano sopra la scritta (studio della
+  // Scopa del 07/12); senza posto vanno verso i tuoi conti nella barra (play)
+  const prende = [...root.querySelectorAll('.prende')].find((el) => !el.closest('.momento, .tv-momento'))?.getBoundingClientRect();
+  at.prende = prende && prende.width ? prende : null;
   const m = root.querySelector('.momento');
   at.momento = m ? { testo: m.textContent.trim(), tocca: m.classList.contains('tocca') } : null;
   // L1: i conti (pillole .conta, per identità: morph le tiene grazie a data-k) e i pulsanti della barra delle azioni,
