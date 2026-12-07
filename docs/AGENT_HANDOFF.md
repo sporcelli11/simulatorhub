@@ -757,3 +757,10 @@ fuori dal repository (il repository è pubblico).
   in alto nella sua cella (B-8 «6 carte» a 360×640, intermittente con la carta pescata nella fila sopra).
   `hub-partita` tre giri interi più due su Tressette e Scopa: gli altri intermittenti del passo 28 (Burraco «6 carte»,
   Sette e mezzo B-5/B-7, Scopone B-11) non si sono ripresentati.
+- Passo 33 (07/12/2026): **ridondanze** (richiesta dell'utente). Corrette senza cambiare il percorso: nel salotto
+  «Invita» non è più anche fra i tondi (resta sul posto vuoto «+» e nel menu «⋯», dove si chiama «Invita» e non più
+  «Condividi»); «Regole» nel menu «⋯» solo in partita (nel salotto c'è il tondo); «Ricollega» nel menu non compare
+  quando c'è già la striscia «TV scollegata»; Scopa a fine smazzata: scope e carte prese solo nel riepilogo (non più
+  sotto i posti e nella barra); dopo il nome il pulsante dice sempre «Siediti». Da decidere nella pagina privata
+  «Ridondanze: da decidere» (https://claude.ai/artifact/5FxYncwXQyzfoM6SpoGL47): un catalogo solo invece di tre
+  («Che gioco?», «Tutti i giochi», categorie) e il telefono essenziale quando c'è la TV.

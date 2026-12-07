@@ -175,11 +175,14 @@ try {
   await bruno.click('.salotto-testa [data-act="menu-tavolo"]'); await bruno.waitForSelector('#menu-tavolo[open]');
   assert.equal(await bruno.locator('#menu-tavolo [data-act="silenzioso"]').count(), 0, 'iPhone: niente «Silenzioso», non vibrerebbe comunque');
   await bruno.keyboard.press('Escape'); await bruno.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await anna.click('#menu-tavolo [data-act="regole"]'); await anna.waitForSelector('#foglio-regole[open]');
-  const foglio = await anna.textContent('#foglio-regole');
+  // nel salotto «Regole» sta sul tavolo, non anche nel menu (ridondanze, 07/12)
+  assert.equal(await anna.locator('#menu-tavolo [data-act="regole"]').count(), 0);
+  await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await bruno.click('.salotto .tondi [data-act="regole"]'); await bruno.waitForSelector('#foglio-regole[open]');
+  const foglio = await bruno.textContent('#foglio-regole');
   for (const s of ['In breve', 'Da ricordare', 'Punti e fine', 'Varianti', 'Fonti']) assert.ok(foglio.includes(s), `foglio delle regole: ${s}`);
-  await shot(anna, '04d-foglio-regole'); await anna.keyboard.press('Escape');
-  await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await shot(bruno, '04d-foglio-regole'); await bruno.keyboard.press('Escape');
+  await bruno.waitForFunction(() => !document.querySelector('dialog[open]'));
 
   step('il capotavola dà il via');
   await anna.waitForSelector('[data-act="via"]:not([disabled])');

@@ -27,6 +27,7 @@ import { puoVibrare } from './turno.js';
 import { MODI, LIVELLI, cartaGioco, modoDelGioco } from './menu.js';
 import { GAMES } from '../../../games/index.js';
 import { qrSvg, mancano } from './salotto.js';
+import { strisciaTV } from './partita.js';
 import { dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
 import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
@@ -73,13 +74,14 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
   const capo = !!st?.me?.capo, partita = st?.table.phase === 'partita';
   const uno = conferma() === 'uno', zitto = silenzioso(), conSuoni = suoni();
   // nel salotto c'è già il passo «Collega la TV» (S10): qui solo in partita e a fine partita (R1)
-  const ricollega = modo === 'tv' && st && !(st.table.tv > 0) && st.table.phase !== 'salotto';
+  // il capotavola che ha già la striscia «TV scollegata · Ricollega» sopra la mano non la ritrova anche qui (ridondanze)
+  const ricollega = modo === 'tv' && st && !(st.table.tv > 0) && st.table.phase !== 'salotto' && !strisciaTV({ code }, st);
   // il titolo dice il gioco e il codice del tavolo, una volta sola: le voci sotto non li ripetono
   const titolo = g ? `${cartaGioco(g)}<span>${esc(g.name)}</span>` : '<span>Tavolo</span>';
   return `${chiudiX}<h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>
     <div class="voci">
-      ${g ? voce('regole', 'regole', 'Regole') : ''}
-      ${voce('condividi', 'condividi', 'Invita', `data-code="${code}"`)}
+      ${g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : ''}
+      ${voce('invita', 'condividi', 'Invita', `data-code="${code}"`)}
       <fieldset class="voce-conferma"><legend>Conferma la carta</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>

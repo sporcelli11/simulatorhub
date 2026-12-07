@@ -566,3 +566,9 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   trasmissione, rete, sigillo, leghe, design (188 pagine). `hub-partita` non rigirato.
 - Prossimo passo: intermittenti di `hub-partita`; verificare dal vivo il sesto difetto della Scopa; `pausa` per
   Briscola e Tressette se serve.
+
+### 2026-12-07 notte · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: ridondanze ovvie (passo 33 del diario). Pagina privata «Ridondanze: da decidere» con due scelte di percorso.
+- Prove: `npm test` 1117 verdi; nel browser verdi giochi (Scopa, Briscola), tavolo, tocchi, design.
+- Prossimo passo: lavoro «Ora» del piano G14 (nome e animale, reazioni, fine partita che festeggia, cammino sul
+  telefono, mazzo sigillato in vista).

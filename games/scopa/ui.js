@@ -194,6 +194,8 @@ export default {
 
   /** I tuoi conti nella barra (09 §4): scope, carte prese e punti tuoi o della tua coppia, quando ci sono (R12). */
   conti(st){
+    // a fine smazzata i conti li dice il riepilogo (R1): qui e ai posti non si ripetono (ridondanze, 07/12)
+    if (st.view.summary && st.view.phase !== 'play') return '';
     return pillole(st.view, st.view.teams[st.me.seat], { zeri: false }).filter(Boolean).join('');
   },
 
@@ -217,7 +219,7 @@ export default {
       return `<div class="sc-posto p-${where}${turn ? ' turno' : ''}${takes ? ' prende' : ''}">
         <span class="sc-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="sc-nome chi-nome">${label}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
         <span class="sc-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
-        ${conti(pillole(v, team, { piccola: true }), 'sc-prese')}
+        ${v.summary && v.phase !== 'play' ? '' : conti(pillole(v, team, { piccola: true }), 'sc-prese')}
       </div>`;
     }).join('');
 

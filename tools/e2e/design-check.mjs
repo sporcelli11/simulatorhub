@@ -92,7 +92,8 @@ try {
           // lib/misure.mjs non sa che il foglio copre la pagina sotto (i testi sotto risulterebbero «sovrapposti»).
           await anna.click('.salotto-testa [data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]');
           await misura(anna, 'menu-tavolo', w, h, stagione, 'telefono', { sovrapposizioni: false });
-          await anna.click('#menu-tavolo [data-act="regole"]'); await anna.waitForSelector('#foglio-regole[open]');
+          await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+          await anna.click('.salotto .tondi [data-act="regole-tavolo"]'); await anna.waitForSelector('#foglio-regole[open]');
           await misura(anna, 'foglio-regole', w, h, stagione, 'telefono', { sovrapposizioni: false });
           await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
           await anna.click('.salotto .membri [data-act="cambia-nome"]'); await anna.waitForSelector('#foglio-nome[open]');

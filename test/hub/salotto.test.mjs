@@ -110,7 +110,7 @@ test('ospite: il gioco, chi c\'è, una riga di stato, le regole da leggere; nien
   assert.ok(!/data-act="cast"/.test(html));
   assert.ok(!/data-act="(bot|foglio-computer|dove)"/.test(html));
   assert.ok(!/data-act="cambia-gioco"/.test(html), 'il gioco lo cambia il capotavola');
-  assert.match(html, /data-act="invita"[^>]*>[\s\S]*?<span>Invita<\/span>/, 'chi non è capotavola invita dal tondo');
+  assert.ok(!/class="tondo[^"]*" [^>]*data-act="invita"/.test(html) && /class="pedina-tondo" data-act="invita"/.test(html), 'chi non è capotavola invita dal «+» del posto vuoto, non da un tondo in più');
   assert.match(html, /role="status">Pronti: il via lo dà Anna</);
   assert.match(html, /data-act="regole"/);
   assert.match(html, /data-act="menu-tavolo"/);
@@ -335,7 +335,7 @@ test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e 
   const st = stato({ tv: 1 });
   st.table.phase = 'partita';
   assert.deepEqual(voci(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })),
-    ['regole:Regole', 'condividi:Invita', 'Conferma la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo', 'interrompi:Interrompi la partita']);
+    ['regole:Regole', 'invita:Invita', 'Conferma la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo', 'interrompi:Interrompi la partita']);
   // il gioco e il codice una volta sola, nel titolo (le voci non li ripetono); il codice si legge lettera per lettera
   const titolo = menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' }).match(/<h2 id="menu-tavolo-titolo"[\s\S]*?<\/h2>/)[0];
   assert.match(titolo, /class="titolo-tavolo"><span class="carta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Briscola<\/span><span class="dato dato-codice"><span aria-hidden="true">ABCDE<\/span>/, 'la carta del gioco (solo per l\'occhio), il nome, il codice');
@@ -346,6 +346,7 @@ test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e 
   assert.ok(!/data-act="(cast|ferma-tv)"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni' })), 'con i telefoni niente TV');
   st.table.phase = 'salotto';
   assert.ok(!/data-act="cast"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })), 'nel salotto c\'è già «Collega la TV»');
+  assert.ok(!/data-act="regole"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })), 'nel salotto «Regole» è sul tavolo: nel menu no (ridondanze)');
   st.table.phase = 'partita';
   const ospite = stato({ me: 'g2' }); ospite.table.phase = 'partita';
   assert.ok(!/interrompi/.test(menuTavoloHTML({ code: 'ABCDE', st: ospite, modo: 'tv' })), 'Interrompi solo per il capotavola');

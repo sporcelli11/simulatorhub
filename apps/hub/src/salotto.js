@@ -253,7 +253,8 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
   const pronto = !!st.table.members.find((m) => m.id === st.me?.id)?.pronto;
   const cambiate = rules && !classiche(rules, { ...predefinite(rules), ...(st.table.options || {}) });
   // lega: la riga «Partita della lega …» (leghe.js); tondoLega: il capotavola ha leghe e può scegliere per quale si gioca
-  const tondi = `<div class="tondi">${capo ? '' : tondo('invita', 'condividi', 'Invita', { extra: `data-code="${r.code}"` })}${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
+  // ridondanze (07/12): «Invita» sta sui posti vuoti (il «+») e nel menu «⋯», non anche fra i tondi
+  const tondi = `<div class="tondi">${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
   // il ritmo scelto dal capotavola (backlog 28), per tutti: un dato, scritto solo quando non è quello di sempre
   const rt = ritmoTavolo(st.table.ritmo), ritmo = rt ? dato(rt) : '';
   if (!capo){
@@ -317,7 +318,7 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '' } = {})
       <h1 class="titolo-schermo">Come ti chiami?</h1><p class="nota con-segni">${frase}</p>${apre ? '' : anteprimaTavolo(st, g)}
       <div class="nomi-pronti" role="group" aria-label="Nomi pronti">${NOMI_PRONTI.map((n) => `<button class="chip" type="button" data-act="nome-pronto" data-nome="${n}">${n}</button>`).join('')}</div>
       <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" aria-label="Il tuo nome" required>
-      <button class="bt" type="submit">${ICON.entra}<span>${apre ? 'Apri il tavolo' : 'Siediti'}</span></button>
+      <button class="bt" type="submit">${ICON.entra}<span>Siediti</span></button>
       <p class="errore" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</p></form></div>`;
 }
 
