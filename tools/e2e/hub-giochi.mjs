@@ -16,7 +16,7 @@ let pw;
 try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = pw;
 const { WebSocket } = await import('ws');   // il WebSocket di Node passerebbe dal proxy dell'ambiente
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const MOVES = 24;
 // azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
 const NAV = new Set(['cast', 'ferma-tv', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',

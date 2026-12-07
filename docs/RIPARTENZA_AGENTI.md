@@ -408,3 +408,27 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   `table.js`, `partita.js`, `hub-tavolo.mjs`): ci saranno conflitti. Le prove di `salotto.test.mjs` sono state riscritte
   per l'elenco al posto dell'ovale; `pedineHTML` resta (lo usano le prove e può servire alla TV).
 - Prossimo passo: guardare il sito pubblicato su telefoni e TV veri (L2), poi le cose non fatte qui sopra.
+
+### 2026-12-06 sera · revisione UX/UI, seconda parte · ux/partita-briscola-seme
+- Fatto, sopra `ce888c2` (la prima parte è già pubblicata):
+  - **serata**: `table.serata` (partite giocate e vittorie di ognuno, solo nei giochi con i vincitori per posto o squadra:
+    Briscola, Scopa, Scopone, Tressette, Rubamazzo, Burraco, Scala 40), nello stato come `serata: { partite, voci }`;
+    sul telefono, a fine partita, la lista «Serata» dalla seconda partita (`serataHTML` in `partita.js`);
+  - **annulla la carta** e **suoni** nel menu «⋯»: l'annullo è acceso di base (spento sotto automazione, `navigator.webdriver`,
+    salvo scelta scritta); i suoni sono spenti di base (`apps/hub/src/suoni.js`: carta, tocca a te, fine; note Web Audio,
+    nessun file); la TV legge a voce i numeri della Tombola (`tavolata.voce = 'no'` la spegne);
+  - menu «⋯» nello stesso panno dell'app (solo `dialog#menu-tavolo`; gli altri fogli restano chiari);
+  - Burraco in orizzontale: torna la colonna del verticale, l'avversario non è più schiacciato;
+  - sito installabile: `manifest.webmanifest` in `standalone` con le icone PNG 192 e 512, `apple-touch-icon.png`;
+  - prove: i test su testo del codice e percorsi (`turno`, `csp-pagine`, `ambienti`, `config`) leggono anche file con i finali di riga di
+    Windows e percorsi `C:\\`; gli script di `tools/e2e/` fanno lo stesso (`OUT` e `QUI`) e seguono la lista di chi c'è
+    (`.elenco-posti`, `.posto-riga`) al posto dell'ovale, e le Leghe si raggiungono dall'indirizzo (via il trofeo).
+- Prove: `npm test` tutte verdi su Windows tranne eventuali test di velocità. Prove nel browser (Playwright con Chromium, installato fuori
+  dal repository: `npm i playwright` in una cartella a parte e `NODE_PATH`): tavolo, trasmissione, tocchi, rete, ritmo, sostituto, giochi, leghe e partita (1414 controlli verdi, 0 rossi) escono con 0; `hub-gesti` (prova del lancio verso l'alto) è instabile su questa macchina: fallisce anche sul commit pubblicato `ce888c2` in 2 prove su 3, dunque non dipende da queste modifiche.
+- Non fatto, e perché:
+  - **Tombola con il computer**: provato e tolto. Contraddice 08 S7 («contro il computer solo i 9 giochi con il computer»), la scelta
+    del 03/12 e una decina di prove; il banco è sempre il capotavola e il computer non avrebbe mosse. Va deciso dall'utente;
+  - **Smorfia**: manca l'elenco verificato su un'edizione a stampa (`02-catalogo.md`, voce 6 dei lavori da fare);
+  - **Home A completa** (titolo e selettore a tre voci): il tocco su una carta porta già al catalogo e il tetto è di 15 parole;
+  - **dominio breve, immagine per l'anteprima dei link, misure anonime, «Da solo» senza rete**: servono un dominio, un indirizzo
+    definitivo, un posto dove contare senza dati personali, il motore nel browser: decisioni e infrastruttura, non solo codice.

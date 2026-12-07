@@ -132,6 +132,14 @@
   .tel-tavolo .bu > .bu-centro { grid-column: 2; grid-row: 1 / span 2; max-width: 24rem; align-self: center; }
   .tel-tavolo .bu > .bu-nostri { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
 }
+/* telefono in orizzontale (844×390, revisione UX del 06/12): il tavolo sta nella colonna a sinistra (circa 450 px) e le tre
+   colonne affiancate schiacciavano l'avversario a 50 px. Qui torna la colonna del verticale: avversari, tua parte, centro. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .tel-tavolo .bu { display: flex; flex-direction: column-reverse; }
+  .tel-tavolo .bu > .bu-centro { grid-column: auto; grid-row: auto; order: 1; margin-bottom: auto; max-width: none; align-self: auto; }
+  .tel-tavolo .bu > .bu-nostri { grid-column: auto; grid-row: auto; order: 2; }
+  .tel-tavolo .bu > .bu-loro { grid-column: auto; order: 3; }
+}
 .bu-fila + .bu-fila { margin-top: calc(var(--cw) * -.42); }
 /* stacco tra due gruppi (semi, valori, matte) nella stessa riga */
 .bu-fila .carta.bu-stacco { margin-left: calc(var(--cw) * .14); }

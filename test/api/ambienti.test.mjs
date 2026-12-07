@@ -9,7 +9,7 @@ import * as worker from '../../services/signal/src/worker.js';
 /** wrangler.jsonc senza commenti di riga e virgole finali (le stringhe del file non contengono « //»). */
 function leggiWrangler(){
   const testo = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
-  return JSON.parse(testo.split('\n').map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
+  return JSON.parse(testo.split(/\r?\n/).map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
 }
 const conf = leggiWrangler();
 const AMBIENTI = ['staging', 'sviluppo'];

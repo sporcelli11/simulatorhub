@@ -5,9 +5,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const RADICE = new URL('../../', import.meta.url).pathname;
+const RADICE = fileURLToPath(new URL('../../', import.meta.url));
 const leggi = (p) => readFileSync(join(RADICE, p), 'utf8');
 const CSP = leggi('apps/public/_headers').split('\n').find((r) => /Content-Security-Policy-Report-Only:/i.test(r)).split(/:(.*)/s)[1].trim();
 const direttiva = (nome) => CSP.split(';').map((d) => d.trim().split(/\s+/)).find(([n]) => n === nome)?.slice(1) || [];

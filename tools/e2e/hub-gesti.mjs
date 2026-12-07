@@ -21,7 +21,7 @@ const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = pw;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const QUI = new URL('.', import.meta.url).pathname;
+const QUI = new URL('.', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SCHERMATE = process.argv[2] || null;
 if (SCHERMATE) mkdirSync(SCHERMATE, { recursive: true });
 const ORIGINE = 'http://prova.tavolata';

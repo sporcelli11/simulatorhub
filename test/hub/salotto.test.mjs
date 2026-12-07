@@ -147,7 +147,7 @@ test('elenco del salotto (scelta D3): chi è seduto, chi è pronto, chi sta entr
   assert.equal(conta(html, /class="posto-riga/g), 5, 'quattro righe di persone e computer, una «sta entrando», niente posti liberi (5 posti)');
   assert.match(html, /data-k="mg1"[^>]*>[\s\S]*?<span class="solo-voce">\(tu\)<\/span>[\s\S]*?<small class="posto-ruolo">[\s\S]*?<span>Capotavola<\/span>[\s\S]*?data-act="cambia-nome"/, 'la tua riga: capotavola e «Cambia»');
   assert.match(html, /data-k="mg2"[\s\S]*?data-stato="pronto"[\s\S]*?<span>Pronto<\/span>/, 'Bruno è pronto');
-  assert.match(html, /data-k="mg3"[\s\S]*?data-stato="scollegato"/, 'Carla è scollegata');
+  assert.match(html, /data-k="mg3"[\s\S]*?persona-segno segno-assente[\s\S]*?<span>Scollegato<\/span>/, 'Carla è scollegata, con lo stesso segno della partita e della TV');
   assert.match(html, /data-k="mb1"[\s\S]*?persona-segno segno-bot[\s\S]*?data-act="via-bot" data-id="b1"/, 'il computer si toglie');
   assert.match(html, /class="posto-riga entrando"[\s\S]*?data-stato="sta-entrando"[\s\S]*?<span>Sta entrando<\/span>/, 'chi sta entrando');
   assert.ok(!/data-stato="seduto"/.test(html), 'essere in elenco vuol dire essere seduti: nessuna parola in più');
@@ -318,7 +318,7 @@ test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e 
   const st = stato({ tv: 1 });
   st.table.phase = 'partita';
   assert.deepEqual(voci(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })),
-    ['regole:Regole', 'condividi:Invita', 'Conferma la carta', 'Il tuo mazzo', 'esci:Lascia il tavolo', 'interrompi:Interrompi la partita']);
+    ['regole:Regole', 'condividi:Invita', 'Conferma la carta', 'Annulla la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo', 'interrompi:Interrompi la partita']);
   // il gioco e il codice una volta sola, nel titolo (le voci non li ripetono); il codice si legge lettera per lettera
   const titolo = menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' }).match(/<h2 id="menu-tavolo-titolo"[\s\S]*?<\/h2>/)[0];
   assert.match(titolo, /class="titolo-tavolo"><span class="carta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Briscola<\/span><span class="dato dato-codice"><span aria-hidden="true">ABCDE<\/span>/, 'la carta del gioco (solo per l\'occhio), il nome, il codice');

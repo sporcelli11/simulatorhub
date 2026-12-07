@@ -125,7 +125,7 @@ export function elencoPosti(st, { posti, modo = 'tv', code = '' } = {}){
     const iniziale = m.bot ? '' : ` data-i="${esc((m.name[0] || '?').toUpperCase())}"`;
     const tondoCl = `pedina-tondo g${(i % 8) + 1}${m.bot ? ' bot' : ''}${via ? ' assente' : ''}`;
     const ruolo = m.capo ? `<small class="posto-ruolo">${ICON.corona}<span>Capotavola</span></small>` : '';
-    const segno = m.bot ? segnoPersona('bot', 'computer', {}) : via ? stato('scollegato') : m.capo || !m.pronto ? '' : stato('pronto');
+    const segno = m.bot ? segnoPersona('bot', 'computer', {}) : via ? segnoPersona('assente', 'scollegato', {}) : m.capo || !m.pronto ? '' : stato('pronto');
     const azione = io ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>'
       : m.bot && capoVede ? `<button class="btn testo" type="button" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${esc(m.name)} (computer ${m.bot})">Togli</button>` : '';
     return `<li class="posto-riga${io ? ' io' : ''}${via ? ' via' : ''}" data-k="m${m.id}"><span class="${tondoCl}"${iniziale} aria-hidden="true">${dentro}</span>

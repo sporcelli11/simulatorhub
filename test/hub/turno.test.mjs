@@ -35,7 +35,7 @@ test('il segnale è il nastro di momento(): la classe che main.js cerca con NAST
   assert.match(momento('Tocca a te', { turno: true }), /^<p class="momento tocca"/);
   assert.doesNotMatch(momento('Tocca ad Anna'), /tocca"/);
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /render\(\);\n(?:\s*\/\/.*\n)*\s*turno\.mostra\(shown, \{ telefono: route\(\)\.page === 'telefono', nastro: !!app\.querySelector\(NASTRO\) \}\);/,
+  assert.match(main, /render\(\);\r?\n(?:\s*\/\/.*\r?\n)*\s*turno\.mostra\(shown, \{ telefono: route\(\)\.page === 'telefono', nastro: !!app\.querySelector\(NASTRO\) \}\);/,
     'step() chiede il turno dopo il disegno, al nastro appena disegnato');
 });
 
@@ -147,7 +147,7 @@ test('la TV non ha un turno; cambiando pagina (o se il tavolo sparisce) il titol
 
 test('il tavolo che non c\'è più (404) rimette il titolo «Tavolata»: onLink(\'assente\') chiama azzera()', () => {
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
-  const onLink = main.match(/onLink: \(s\) => \{([^\n]*)\},\n/)?.[1] || '';
+  const onLink = main.match(/onLink: \(s\) => \{([^\r\n]*)\},\r?\n/)?.[1] || '';
   assert.match(onLink, /if \(s === 'assente'\)\{ dimenticaTavolo\(r\.code\); turno\.azzera\(\); \}/, onLink);
 });
 

@@ -17,7 +17,7 @@ import { pageAudit, problemi } from './lib/misure.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 await mkdir(OUT, { recursive: true });
 
 const MISURE = [[360, 640], [412, 915], [1366, 768], [1920, 1080]];
