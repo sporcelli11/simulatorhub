@@ -205,6 +205,11 @@ export default {
     return v;
   },
 
+  /** Il computer non gioca sopra la presa appena fatta (studio «Dove e contro chi», P2): i ms dei fotogrammi di ui.js. */
+  pausa(s){
+    return s.phase === 'play' && s.last?.take?.length ? (s.last.sweep ? 2200 : 1500) : 0;
+  },
+
   status(s){
     if (s.phase !== 'over') return { over: false, turn: s.phase === 'play' ? s.turn : null };
     return { over: true, turn: null, result: { points: s.scores, winners: [s.winner], draw: false, deals: s.dealNo, napoleone: s.summary?.napoleone != null } };

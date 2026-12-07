@@ -740,3 +740,14 @@ fuori dal repository (il repository è pubblico).
   link, scaffali, schede, gettoni, collegamento, «Usa questo schermo come TV», «Tocca di nuovo», «Non prendi niente»).
   Con la TV collegata e un posto vuoto le proposte di gioco possono non entrare nel tetto di parole: resta «Cambia
   gioco» sul chip del gioco. DA VERIFICARE SU IPHONE.
+- Passo 31 (07/12/2026): **Scopa R1, P1, P2** dello studio «Dove e contro chi». R1: `summaryHTML` di
+  `games/scopa/ui.js` (parti con numero e pillole dei punti presi, pari in grigio, barra «Partita a N», nota «Le 3
+  carte rimaste vanno a …», tabella in «Dettagli» chiusi; a fine partita sul telefono solo «Ultima smazzata»). P1:
+  `presa()` con i valori («asso», «fante», «cavallo», «re», i numeri), riga `.sc-presa-riga` sotto la tavola finché
+  non si gioca di nuovo, `--chi-prende` sul contenitore per l'anello delle carte prese. P2: `pausa(stato)` facoltativo
+  nel contratto dei giochi (`packages/engine/src/match.js`), per la Scopa uguale ai fotogrammi della presa; il tavolo
+  aspetta `pausa + dopoPausaMs` (500); con «calmo», dopo la mossa di una persona, `aspetta` nello stato e «Continua»
+  sul telefono (messaggio `continua`). Probabile causa del sesto difetto (la carta del computer già in tavola dopo la
+  presa che chiude la mano): ora il computer aspetta il fotogramma; non riprodotto prima, da verificare dal vivo.
+  `pausa` anche nello Scopone e nel Rubamazzo; Briscola e Tressette non ancora (la presa è a fine giro). DA
+  VERIFICARE SU IPHONE.

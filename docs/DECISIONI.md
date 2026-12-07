@@ -254,7 +254,10 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   nel tavolo, e la TV si collega da lì; «A distanza» non è più un modo: è il link nel foglio «Invita» («Chi è qui»: QR e
   codice; «Chi è lontano»: «Manda il link»). Sparisce la pagina a parte del computer. Frase della Home: «Briscola, scopa,
   tombola e altri giochi italiani.» (la seconda metà dello studio, «Con gli amici o contro il computer», non sta nelle 15
-  parole). Testi riscritti senza le formule generiche (inventario dello studio). Il riepilogo della Scopa (R1) e la presa
-  con il colore di chi prende (P1, P2) seguono in un passo a parte.
+  parole). Testi riscritti senza le formule generiche (inventario dello studio). Riepilogo della Scopa **R1** («chi ha preso i
+  punti»: numero grande e pillole, pari in grigio, «Partita a 11» come barra, numeri in «Dettagli»); presa **P1**
+  («Prendi 3 + 4», «Nonna Ada prende 3 + 4 con il 7», la riga resta fino alla giocata successiva, carte prese con il
+  colore di chi prende) e **P2** (il computer aspetta la fine della tua presa più mezzo secondo; con «Calmo» aspetta
+  il tocco su «Continua»).
 - **Tombola contro il computer** (07/12, stessa pagina): «Contro il computer» non è più spento nella Tombola. Il banco è
   la persona; i computer (fino a 5) segnano le cartelle da soli; di base 4 posti.

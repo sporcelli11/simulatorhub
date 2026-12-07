@@ -672,3 +672,14 @@ test('scopa: pausa dopo una presa = il fotogramma della presa sul telefono', () 
   const scopaPiena = scopa.apply(state({ hands: [['B3', 'C5'], ['C1', 'S2']], table: ['S3'], stock: ['B1', 'B2'] }), 0, play('B3', 'S3'));
   assert.equal(scopa.pausa(scopaPiena), 2200, 'la scopa resta di più');
 });
+
+test('pausa: Scopone e Rubamazzo dicono quanto dura il fotogramma della presa (P2)', async () => {
+  const scopone = (await import('../../games/scopone/rules.js')).default;
+  const rubamazzo = (await import('../../games/rubamazzo/rules.js')).default;
+  assert.equal(scopone.pausa({ phase: 'play', last: { take: ['D3'], sweep: false } }), 1500);
+  assert.equal(scopone.pausa({ phase: 'play', last: { take: ['D3'], sweep: true } }), 2200);
+  assert.equal(scopone.pausa({ phase: 'play', last: { take: [] } }), 0);
+  assert.equal(rubamazzo.pausa({ phase: 'play', last: { take: [], ruba: 1 } }), 1900);
+  assert.equal(rubamazzo.pausa({ phase: 'play', last: { take: ['D3'], ruba: null } }), 1300);
+  assert.equal(rubamazzo.pausa({ phase: 'over', last: { take: ['D3'], ruba: null } }), 0);
+});

@@ -185,6 +185,12 @@ export default {
     return v;
   },
 
+  /** Il computer non gioca sopra la presa o il mazzetto rubato (studio «Dove e contro chi», P2): i ms di ui.frames. */
+  pausa(s){
+    if (s.phase !== 'play' || !s.last) return 0;
+    return s.last.ruba != null ? 1900 : s.last.take?.length ? 1300 : 0;
+  },
+
   status(s){
     if (s.phase !== 'over') return { over: false, turn: s.turn };
     const { counts, winners } = s.summary;
