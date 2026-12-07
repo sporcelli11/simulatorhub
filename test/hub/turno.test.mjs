@@ -2,7 +2,7 @@
 // apps/hub/src/turno.js. Il turno è il nastro «Tocca a te» disegnato sulla mano (non «hai una mossa valida»: nel
 // Mercante in rete chi ha carte può sempre venderle). Una vibrazione breve solo sul passaggio del turno (mai a ogni
 // disegno, mai sul primo stato, mai con «Silenzioso», mai dove il telefono non vibra, mai contro il solo computer), il
-// titolo «Tocca a te · Tavolata» finché tocca a te, e «Silenzioso» nel menu «⋯» con la sua chiave (store.js).
+// titolo «Tocca a te · Desco» finché tocca a te, e «Silenzioso» nel menu «⋯» con la sua chiave (store.js).
 // Che il titolo cambi anche con la pagina nascosta lo prova tools/e2e/hub-tavolo.mjs: turno.js non guarda la pagina.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -66,7 +66,7 @@ test('vibra una volta sul passaggio del turno, mai a ogni disegno e mai sul prim
   assert.deepEqual(nav.v, [], 'il primo stato non vibra, anche se tocca a te');
   assert.equal(doc.title, TITOLO_TURNO);
   a.mostra(stato());                                // hai giocato
-  assert.equal(doc.title, TITOLO, 'quando hai giocato il titolo torna «Tavolata»');
+  assert.equal(doc.title, TITOLO, 'quando hai giocato il titolo torna «Desco»');
   a.mostra(stato()); a.mostra(stato());             // altri stati, tocca agli altri
   a.mostra(stato(), { nastro: true });              // tocca a te
   assert.deepEqual(nav.v, [VIBRAZIONE]);
@@ -77,7 +77,7 @@ test('vibra una volta sul passaggio del turno, mai a ogni disegno e mai sul prim
   assert.ok(VIBRAZIONE > 15 && VIBRAZIONE <= 200, 'breve, e diversa dai 15 ms del tocco su una carta');
 });
 
-test('il titolo resta «Tocca a te · Tavolata» a ogni ridisegno del tuo turno, finché non giochi', () => {
+test('il titolo resta «Tocca a te · Desco» a ogni ridisegno del tuo turno, finché non giochi', () => {
   const doc = pagina(), nav = telefono();
   const a = avvisoTurno({ doc, nav, media: dito });
   a.mostra(stato());
@@ -132,7 +132,7 @@ test('contro il solo computer non vibra (non aspetti nessuno); con una persona v
   assert.deepEqual(n2.v, [VIBRAZIONE]);
 });
 
-test('la TV non ha un turno; cambiando pagina (o se il tavolo sparisce) il titolo torna «Tavolata», il primo stato non vibra', () => {
+test('la TV non ha un turno; cambiando pagina (o se il tavolo sparisce) il titolo torna «Desco», il primo stato non vibra', () => {
   const doc = pagina(), nav = telefono();
   const a = avvisoTurno({ doc, nav, media: dito });
   a.mostra(stato(), { telefono: false }); a.mostra(stato(), { telefono: false, nastro: true });
@@ -145,7 +145,7 @@ test('la TV non ha un turno; cambiando pagina (o se il tavolo sparisce) il titol
   assert.deepEqual(nav.v, [VIBRAZIONE], 'nessuna vibrazione in più');
 });
 
-test('il tavolo che non c\'è più (404) rimette il titolo «Tavolata»: onLink(\'assente\') chiama azzera()', () => {
+test('il tavolo che non c\'è più (404) rimette il titolo «Desco»: onLink(\'assente\') chiama azzera()', () => {
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
   const onLink = main.match(/onLink: \(s\) => \{([^\r\n]*)\},\r?\n/)?.[1] || '';
   assert.match(onLink, /if \(s === 'assente'\)\{ dimenticaTavolo\(r\.code\); turno\.azzera\(\); \}/, onLink);
@@ -209,7 +209,7 @@ test('con il tavolo vero: in una briscola a due (al meglio di 3) ognuno vibra al
   }
   for (const i of [0, 1]){
     assert.ok(nav[i].v.length >= 1 && nav[i].v.length <= carte[i], `P${i}: ${nav[i].v.length} vibrazioni per ${carte[i]} carte`);
-    assert.equal(doc[i].title, TITOLO, 'a partita finita il titolo torna «Tavolata»');
+    assert.equal(doc[i].title, TITOLO, 'a partita finita il titolo torna «Desco»');
   }
 });
 
@@ -287,7 +287,7 @@ test('menu «⋯»: «Quando tocca a te» con Vibra e Silenzioso, solo dove il t
   }
 });
 
-test('la carta giocata: il titolo torna «Tavolata» subito; con un rifiuto del tavolo torna «Tocca a te», senza vibrare', () => {
+test('la carta giocata: il titolo torna «Desco» subito; con un rifiuto del tavolo torna «Tocca a te», senza vibrare', () => {
   const doc = pagina(), nav = telefono();
   const a = avvisoTurno({ doc, nav, media: dito });
   a.mostra(stato()); a.mostra(stato(), { nastro: true });

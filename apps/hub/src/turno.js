@@ -5,8 +5,8 @@
 //     «Silenzioso» (menu «⋯», store.js), dove il telefono non la sa fare (puoVibrare) e quando gli altri posti sono
 //     tutti del computer: lì non aspetti nessuno, il computer gioca dopo un secondo. Il browser vibra solo con la
 //     pagina in vista;
-//   - il titolo della pagina «Tocca a te · Tavolata» finché tocca a te: si legge nella scheda del browser mentre guardi
-//     altro. Quando hai giocato, o il tavolo non c'è più, torna «Tavolata».
+//   - il titolo della pagina «Tocca a te · Desco» finché tocca a te: si legge nella scheda del browser mentre guardi
+//     altro. Quando hai giocato, o il tavolo non c'è più, torna «Desco».
 // Tocca a te vuol dire: il nastro «Tocca a te» è sulla tua mano (la classe .tocca di momento(), frasi.js). Lo decide
 // l'interfaccia di ogni gioco con le mosse valide che manda il tavolo; avere una mossa valida non basta (nel Mercante
 // in rete chi ha carte può sempre venderle, ma il turno è del mercante). L'interfaccia non applica regole: legge.
@@ -14,8 +14,8 @@
 // vibrazione arriva con il nastro, non prima), azzera() a ogni cambio di pagina e quando il tavolo non c'è più (404).
 // Il titolo cambia anche con la pagina nascosta: la coda non guarda document.hidden (prova: tools/e2e/hub-tavolo.mjs).
 
-export const TITOLO = 'Tavolata';
-export const TITOLO_TURNO = 'Tocca a te · Tavolata';
+export const TITOLO = 'Desco';
+export const TITOLO_TURNO = 'Tocca a te · Desco';
 /** Millisecondi della vibrazione: breve, più lunga dei 15 ms del tocco su una carta (main.js), così si distingue. */
 export const VIBRAZIONE = 120;
 /** Il nastro «Tocca a te» nella mano del telefono, dopo il disegno (partita.js mette ui.hand() in .tel-mano). */
@@ -59,7 +59,7 @@ export function avvisoTurno({ doc = globalThis.document, nav = globalThis.naviga
     /** Pagina nuova (un altro tavolo, il menu, la TV) o tavolo sparito: si riparte senza avviso e con il titolo di
      *  sempre. */
     azzera(){ prima = null; inVolo = false; titolo(TITOLO); },
-    /** La carta giocata aspetta la risposta del tavolo: per te hai già giocato, il titolo torna «Tavolata». si = false
+    /** La carta giocata aspetta la risposta del tavolo: per te hai già giocato, il titolo torna «Desco». si = false
      *  (il tavolo ha rifiutato la mossa): di nuovo come nell'ultimo stato. Il turno ricordato non cambia, quindi niente
      *  vibrazione in più. Il prossimo stato mostrato riparte da sé. */
     giocata(si = true){ inVolo = !!si; titolo(prima && !inVolo ? TITOLO_TURNO : TITOLO); },

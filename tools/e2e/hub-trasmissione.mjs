@@ -77,7 +77,7 @@ const page = async (opts, label, init) => {
 /** Con la TV: #/modo/tv, poi il gioco nel catalogo apre subito il tavolo (08 S8); il codice dall'indirizzo (R4). */
 async function apriConTv(p, id, nome){
   await p.goto(`${srv.url}/#/modo/tv`);
-  await p.click(`[data-apri="${id}"]`);
+  await p.click(`[data-apri="${id}"]`); await p.click('#foglio-modi [data-act="modo-gioco"][data-modo="tv"]');
   await p.fill('input[name="name"]', nome);
   await p.click('[data-form="nome"] button[type="submit"]');
   await p.waitForSelector('.salotto [data-act="cast"]');
@@ -260,7 +260,7 @@ try {
   // da 600 px in su c'è il pulsante (sul telefono no: hub-tavolo.mjs); nessuna promessa sotto il marchio
   assert.equal(await schermo.locator('.inizio .inizio-promessa').count(), 0);
   assert.equal((await schermo.innerText('.inizio [data-act="schermo-tavolo"] span:not(.solo-voce)')).trim(), 'Usa come tavolo');
-  await schermo.focus('.inizio .gioca-modo');
+  await schermo.focus('.inizio .gioca-home');
   for (let i = 0; i < 4 && !await schermo.evaluate(() => document.activeElement?.dataset.act === 'schermo-tavolo'); i++) await schermo.keyboard.press('ArrowDown');
   assert.equal(await schermo.evaluate(() => document.activeElement?.dataset.act), 'schermo-tavolo', 'con le frecce del telecomando si arriva al pulsante, anche passando dal codice');
   await schermo.screenshot({ path: `${OUT}tx-05-inizio-schermo.png` });

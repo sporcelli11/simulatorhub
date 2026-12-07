@@ -15,12 +15,12 @@ const MINUTI_CODICE = 10;
 const NON_DARLO = 'Non dare questo codice a nessuno.';
 const SE_NON_TU = 'Se non l\'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.';
 const TESTI = {
-  'sign-in': { oggetto: 'Tavolata: il codice per entrare', frase: 'Ecco il codice per entrare in Tavolata', avviso: `${NON_DARLO} ${SE_NON_TU}` },
+  'sign-in': { oggetto: 'Desco: il codice per entrare', frase: 'Ecco il codice per entrare in Desco', avviso: `${NON_DARLO} ${SE_NON_TU}` },
   // l'account non confermato si cancella dopo un giorno (services/db/src/pulizia.js, ogni giorno)
-  'email-verification': { oggetto: 'Tavolata: conferma la tua email', frase: 'Ecco il codice per confermare la tua email su Tavolata',
+  'email-verification': { oggetto: 'Desco: conferma la tua email', frase: 'Ecco il codice per confermare la tua email su Desco',
     avviso: `${NON_DARLO} Se non hai chiesto tu un account, ignora questa email: senza codice l'account si cancella da solo dopo un giorno.` },
-  'forget-password': { oggetto: 'Tavolata: il codice per la nuova password', frase: 'Ecco il codice per scegliere una nuova password su Tavolata', avviso: `${NON_DARLO} ${SE_NON_TU}` },
-  'change-email': { oggetto: 'Tavolata: conferma il nuovo indirizzo', frase: 'Ecco il codice per usare questo indirizzo nel tuo account Tavolata',
+  'forget-password': { oggetto: 'Desco: il codice per la nuova password', frase: 'Ecco il codice per scegliere una nuova password su Desco', avviso: `${NON_DARLO} ${SE_NON_TU}` },
+  'change-email': { oggetto: 'Desco: conferma il nuovo indirizzo', frase: 'Ecco il codice per usare questo indirizzo nel tuo account Desco',
     avviso: `${NON_DARLO} Se non l'hai chiesto tu, ignora questa email: senza il codice l'indirizzo non cambia.` },
 };
 
@@ -32,20 +32,20 @@ export function mascheraEmail(email){
 
 /** Avviso al VECCHIO indirizzo dopo il cambio dell'email (nessun codice, nessun collegamento). */
 export function emailCambiata(nuova){
-  const frase = `L'email del tuo account Tavolata adesso è ${mascheraEmail(nuova)}.`;
-  const seNonTu = 'Se non sei stato tu, qualcuno è entrato nel tuo account: entra con il nome utente e la password (o con Google o Apple, se li avevi collegati), rimetti la tua email dal profilo e cambia la password. Se non riesci, scrivi al contatto indicato nell\'informativa di Tavolata.';
+  const frase = `L'email del tuo account Desco adesso è ${mascheraEmail(nuova)}.`;
+  const seNonTu = 'Se non sei stato tu, qualcuno è entrato nel tuo account: entra con il nome utente e la password (o con Google o Apple, se li avevi collegati), rimetti la tua email dal profilo e cambia la password. Se non riesci, scrivi al contatto indicato nell\'informativa di Desco.';
   return {
-    oggetto: 'Tavolata: l\'email del tuo account è cambiata',
-    testo: `${frase}\n\nSe sei stato tu, non devi fare niente.\n\n${seNonTu}\n\nTavolata`,
-    html: `<p>${frase}</p><p>Se sei stato tu, non devi fare niente.</p><p>${seNonTu}</p><p>Tavolata</p>`,
+    oggetto: 'Desco: l\'email del tuo account è cambiata',
+    testo: `${frase}\n\nSe sei stato tu, non devi fare niente.\n\n${seNonTu}\n\nDesco`,
+    html: `<p>${frase}</p><p>Se sei stato tu, non devi fare niente.</p><p>${seNonTu}</p><p>Desco</p>`,
   };
 }
 
 /** Testo dell'email con il codice di 6 cifre (solo testo e un HTML semplicissimo, senza immagini né collegamenti). */
 export function emailCodice(tipo, codice){
   const t = TESTI[tipo] || TESTI['sign-in'];
-  const testo = `${t.frase}:\n\n${codice}\n\nScade tra ${MINUTI_CODICE} minuti. ${t.avviso}\n\nTavolata`;
-  const html = `<p>${t.frase}:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${codice}</p><p>Scade tra ${MINUTI_CODICE} minuti. ${t.avviso}</p><p>Tavolata</p>`;
+  const testo = `${t.frase}:\n\n${codice}\n\nScade tra ${MINUTI_CODICE} minuti. ${t.avviso}\n\nDesco`;
+  const html = `<p>${t.frase}:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${codice}</p><p>Scade tra ${MINUTI_CODICE} minuti. ${t.avviso}</p><p>Desco</p>`;
   return { oggetto: t.oggetto, testo, html };
 }
 

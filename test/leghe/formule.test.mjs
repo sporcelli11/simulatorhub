@@ -1,6 +1,6 @@
 // Leghe tra amici · i formati della gara (G13, «aggiungi formati»): calendario all'italiana degli scontri diretti,
 // tabellone dell'eliminazione, arena a tempo. Prima le funzioni pure di formule.js, poi le leghe vere di privata.js
-// (che cosa conta, classifica, annullamenti, albo d'oro). E i nomi delle divisioni della Lega Tavolata (metalli).
+// (che cosa conta, classifica, annullamenti, albo d'oro). E i nomi delle divisioni della Lega Desco (metalli).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FORMULE, FORMULA_LIMITI, BYE, calendarioScontri, incontri, daGiocare, giornataCorrente, classificaScontri, tabellone, propaga,
@@ -283,8 +283,8 @@ test('nuova edizione: calendario e tabellone si rifanno; con le date scelte, lun
   assert.deepEqual([l.inizio, l.fine], [T0 + 48 * ORA, T0 + 50 * ORA]);
 });
 
-// ---------- Lega Tavolata ----------
-test('divisioni della Lega Tavolata: i metalli, dal Legno al Diamante in cima (G13)', () => {
+// ---------- Lega Desco ----------
+test('divisioni della Lega Desco: i metalli, dal Legno al Diamante in cima (G13)', () => {
   assert.deepEqual(DIVISIONI.map((d) => d.nome), ['Legno', 'Ferro', 'Bronzo', 'Argento', 'Oro', 'Platino', 'Diamante']);
   assert.equal(divisione(99).nome, 'Diamante');
   assert.equal(divisione(0).nome, 'Legno');

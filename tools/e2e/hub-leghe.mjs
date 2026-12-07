@@ -1,7 +1,7 @@
 // Prova nel browser delle leghe tra amici (L1): due telefoni simulati. Anna crea la lega dalla pagina «Leghe», Bruno
 // entra con il codice, Anna apre il tavolo con «Gioca per la lega», giocano una briscola e alla fine compaiono i punti
 // di lega; la classifica della lega cambia. Poi Anna interrompe due volte una partita di lega e lo storico lo scrive in
-// una riga (backlog 31); la Lega Tavolata non promette numeri né date. Dal 06/12/2026 (G13): la lega si crea con
+// una riga (backlog 31); la Lega Desco non promette numeri né date. Dal 06/12/2026 (G13): la lega si crea con
 // giorno e ora di inizio e di fine (campi del browser), una lega che comincia domani dice «inizia …» all'ora di chi
 // guarda (Roma e New York), e per ogni formato nuovo (scontri diretti, eliminazione, arena a tempo) una lega giocata
 // fino alla classifica o al tabellone, con una partita vera al tavolo. Schermate in tools/e2e/out/leghe-*.png.
@@ -153,10 +153,10 @@ try {
   await anna.goto(`${srv.url}/hub/#/leghe`);
   await anna.locator('.lega-voce').first().waitFor();
   await foto(anna, '8-elenco');
-  // la Lega Tavolata (backlog 31): «In arrivo» e le condizioni, senza gironi, promozioni, stagioni né date
+  // la Lega Desco (backlog 31): «In arrivo» e le condizioni, senza gironi, promozioni, stagioni né date
   const pubblica = (await anna.locator('.lega-pubblica').innerText()).replace(/\s+/g, ' ');
-  ok(/In arrivo/.test(pubblica) && /Non ha una data\./.test(pubblica), `Lega Tavolata: ${pubblica}`);
-  ok(!/gironi|promozioni|stagioni|\d/.test(pubblica), `Lega Tavolata senza numeri promessi: ${pubblica}`);
+  ok(/In arrivo/.test(pubblica) && /Non ha una data\./.test(pubblica), `Lega Desco: ${pubblica}`);
+  ok(!/gironi|promozioni|stagioni|\d/.test(pubblica), `Lega Desco senza numeri promessi: ${pubblica}`);
 
   // 6. la TV del tavolo a fine partita (valutazione 54): una forma sola con il telefono, «+3 punti di lega» con la
   // pedina; sulla TV niente «tu», perché è di tutti

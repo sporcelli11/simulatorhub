@@ -502,7 +502,7 @@ export const GUIDE = Object.freeze({
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
-        'Da 3 a 20 giocatori. Si usano 2 mazzi uguali di 40 figure disegnate da Tavolata: uno per i giocatori, uno per il mercante.',
+        'Da 3 a 20 giocatori. Si usano 2 mazzi uguali di 40 figure disegnate da Desco: uno per i giocatori, uno per il mercante.',
         'Il mercante è il capotavola, e gioca anche lui.',
         'Ognuno mette 5 gettoni nei premi e riceve lo stesso numero di carte, che tiene scoperte.',
         'Le carte di tutti si vedono, anche sulla TV.',

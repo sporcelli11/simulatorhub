@@ -1,5 +1,5 @@
 // Leghe · dal risultato di una partita al piazzamento di ogni posto e ai punti di lega. Logica pura, la stessa per
-// le leghe tra amici (services/lega) e per la Lega Tavolata pubblica (pubblica.js). Progetto:
+// le leghe tra amici (services/lega) e per la Lega Desco pubblica (pubblica.js). Progetto:
 // docs/gaming-hub/leghe/01-progetto.md §3.
 //
 // Il risultato è quello di status().result del gioco (packages/engine/src/match.js). Tre forme:
@@ -67,7 +67,7 @@ export function puntiPartita(rank, ranksLati, formato = 'vittorie'){
 }
 
 /**
- * Punti della Lega Tavolata pubblica (sempre positivi: una partita finita vale sempre qualcosa).
+ * Punti della Lega Desco pubblica (sempre positivi: una partita finita vale sempre qualcosa).
  * In due lati: vittoria 3, pari 2, sconfitta 1. In più lati: da 3 al primo a 1 all'ultimo, in proporzione.
  */
 export function puntiPubblici(rank, ranksLati){

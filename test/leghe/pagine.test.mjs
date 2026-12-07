@@ -126,7 +126,7 @@ test('«Interrompi la partita?»: una riga sulle conseguenze; «resta scritto» 
   assert.equal((INTERROMPI_LEGA.match(/lega/g) || []).length, 1);
 });
 
-test('Lega Tavolata: la frase dice solo ciò che il codice garantisce, senza numeri promessi né data', () => {
+test('Lega Desco: la frase dice solo ciò che il codice garantisce, senza numeri promessi né data', () => {
   const html = schermoLeghe({ view: 'leghe' }, {}).html;
   const blocco = html.match(/<section class="lega-pubblica"[\s\S]*?<\/section>/)[0];
   assert.match(blocco, /data-stato="in-arrivo"/);

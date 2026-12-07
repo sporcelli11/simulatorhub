@@ -1,4 +1,4 @@
-// Lega Tavolata (pubblica) · logica pura di divisioni, gironi settimanali, punti, promozioni e retrocessioni.
+// Lega Desco (pubblica) · logica pura di divisioni, gironi settimanali, punti, promozioni e retrocessioni.
 // Progetto: docs/gaming-hub/leghe/01-progetto.md §5. Richiede l'account (G10) e l'abbinamento automatico: le partite
 // in stanza, su invito o contro il computer non contano qui (contano nelle leghe tra amici). Il collegamento al
 // server arriva con la piattaforma (infra/fondamenta): qui ci sono le regole, provate da test/leghe/pubblica.test.mjs.

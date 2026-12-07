@@ -6,7 +6,7 @@
 //   - regole del gioco (#foglio-regole), con le varianti in uso al tavolo;
 //   - conferma (#conferma): una domanda, un sì e un no;
 //   - il nome (#foglio-nome): «Cambia» accanto al proprio nome (08 S16);
-//   - i tre modi (#foglio-modi): «Gioca» sulla scheda aperta da un link, senza modo scelto (08 S8);
+//   - come giocate (#foglio-modi): «Come giocate a …?» dal tocco su un gioco o da «Gioca» sulla sua scheda;
 //   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27);
 //   - dal tavolo (09 §4): Invita (#foglio-invita: codice grande, QR, «Condividi il link»), Computer (#foglio-computer:
 //     tre livelli, il conto dei posti), e per il capotavola le regole con le scelte in cima (#foglio-regole);
@@ -22,7 +22,7 @@ import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML } from './regole.js';
 import { conferma, silenzioso, suoni } from './store.js';
 import { puoVibrare } from './turno.js';
-import { MODI, cartaGioco } from './menu.js';
+import { MODI, cartaGioco, modoDelGioco } from './menu.js';
 import { GAMES } from '../../../games/index.js';
 import { qrSvg, postiTavolo, mancano } from './salotto.js';
 import { dato, datiHTML, giocatori, durata, codice, stato, soloVoce } from './dati.js';
@@ -159,17 +159,26 @@ export function chiediNome(nome = ''){
   d.querySelector('input')?.select();
 }
 
-// ---------- i tre modi ----------
-/** «Gioca» sulla scheda senza modo (link diretto, 08 S8): l'unico caso in cui il modo si sceglie dopo il gioco. */
-export function scegliModo(id){
+// ---------- come giocate (Home ripensata del 07/12) ----------
+/** «Come giocate a …?»: il tocco su un gioco di «Che gioco?» o «Gioca» sulla sua scheda. Quattro situazioni (MODI di
+ *  menu.js) con una parola di spiegazione; quella dell'ultima volta per questo gioco è segnata «Ultima volta» (la prima
+ *  volta, per la Tombola, «Consigliato» sulla TV: il tabellone). Contro il computer spento, con il motivo, nei giochi
+ *  senza computer. scheda: il foglio si apre dalla scheda del gioco (non serve il collegamento «Come si gioca»). */
+export function scegliModo(id, { scheda = false } = {}){
   const g = gameInfo(id);
   if (!g) return;
   const p = GAMES[id]?.rules.players, minimo = p ? (p.allowed ? Math.min(...p.allowed) : p.min) : 2;
+  const ultimo = modoDelGioco(id), segnato = ultimo || (id === 'tombola' ? 'tv' : null);
   const d = finestra('foglio-modi', 'foglio-modi');
+  const scelta = (m) => {
+    const no = m.id === 'computer' && !g.computer;
+    const segno = !no && m.id === segnato ? `<em class="modo-segno">${ultimo ? 'Ultima volta' : 'Consigliato'}</em>` : '';
+    return `<button type="button" class="modo-scelta${m.id === segnato ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
+      <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b><small>${no ? `Da ${minimo} persone` : m.nota}</small></span>${segno}</button>`;
+  };
   d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">Come giocate a ${esc(g.name)}?</h2>
-    <div class="modi-scelta">${MODI.map((m) => (m.id === 'computer' && !g.computer
-    ? `<p class="modo-nota">Senza computer: da ${minimo} persone</p>`
-    : `<button type="button" class="modo-scelta" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}" aria-label="${m.breve}: ${m.nome[0].toLowerCase()}${m.nome.slice(1)}">${ICON[m.icon]}<b>${m.breve}</b></button>`)).join('')}</div>`;
+    <div class="modi-scelta">${MODI.map(scelta).join('')}</div>
+    ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Come si gioca</a></p>`}`;
   apri(d);
 }
 

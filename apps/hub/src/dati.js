@@ -1,5 +1,5 @@
 // Informazioni come entità (docs/gaming-hub/redesign/14-informazioni-come-entita.md): i pezzi comuni che disegnano i
-// dati delle cose di Tavolata (persona, gioco, lega, partita, evento, tempo, stato). Ogni dato ha UNA funzione che lo
+// dati delle cose di Desco (persona, gioco, lega, partita, evento, tempo, stato). Ogni dato ha UNA funzione che lo
 // disegna; la parola o il valore restano sempre visibili, l'icona li accompagna; la frase intera va al lettore di
 // schermo (testo nascosto .solo-voce, mai aria-label su span o p). Solo HTML, niente DOM: lo usano pagine e prove.
 //   dato() e datiHTML()  icona + valore breve, in fila (al massimo 3 coppie per voce di elenco)

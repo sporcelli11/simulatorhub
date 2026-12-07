@@ -153,7 +153,7 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
   const fidati = [config.auth.url, ...config.origini, ...(config.auth.apple ? ['https://appleid.apple.com'] : [])];
 
   return betterAuth({
-    appName: 'Tavolata',
+    appName: 'Desco',
     baseURL: config.auth.url,
     basePath: '/api/auth',
     secret: config.auth.segreto,

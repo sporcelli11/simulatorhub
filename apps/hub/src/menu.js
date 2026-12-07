@@ -1,5 +1,6 @@
-// Menu · le schermate fuori dal tavolo, sul panno (pelle «Sul tavolo», 09; percorso del documento 08: il modo prima del
-// gioco): l'inizio (la mano dei tre modi, «Hai un codice?» con le caselle, «Torna al tavolo»), il catalogo del modo (#/modo/<modo>),
+// Menu · le schermate fuori dal tavolo, sul panno (pelle «Sul tavolo», 09). Percorso della Home ripensata del 07/12:
+// prima si capisce, poi il gioco, poi il modo. L'inizio (il benvenuto con «Gioca», «Hai un codice?» con le caselle,
+// «Torna al tavolo»), «Che gioco?» (#/gioca; il modo nel foglio «Come giocate a …?»),
 // tutti i giochi e le categorie (per leggere), la scheda del gioco, le regole, la preparazione contro il computer,
 // «Entra con un codice», «Il tuo mazzo», «Come funziona». Solo HTML: gli eventi sono in main.js. I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE, in ogni data (richiesta dell'utente, 04/12/2026): la
 // stagione delle feste cambia solo le decorazioni (stellina sul logo e accanto a «Natale»).
@@ -20,11 +21,9 @@ export const stagioneFeste = (d = new Date()) => { const m = d.getMonth() + 1; r
 /** Tondo della barra in alto (48 px, solo icona, con aria-label). */
 export const tondoBarra = (href, icon, label) => `<a class="tondo tondo-barra" href="${href}" aria-label="${label}" data-nav><span class="tondo-ico">${ICON[icon]}</span></a>`;
 /** Barra in alto delle pagine interne (09 §4): indietro, il titolo (h: 'h1' o 'p' quando il titolo vero è sotto), a
- *  destra il chip del modo (toccarlo = cambia modo) o niente. */
+ *  destra quello che serve, o niente. */
 const testa = (title, back = '#/', h = 'h1', destra = '') => `<header class="barra">
   ${tondoBarra(back, 'indietro', 'Indietro')}${title ? `<${h} class="barra-titolo">${title}</${h}>` : '<span class="barra-vuoto"></span>'}${destra}</header>`;
-/** Chip del modo scelto: icona e una parola; porta all'inizio, dove il modo si cambia. */
-const chipModo = (m) => (m ? `<a class="chip chip-modo" href="#/" data-nav aria-label="${m.breve}: cambia modo">${ICON[m.icon]}<span>${m.breve}</span></a>` : '');
 
 // giocatori e minuti stanno in dati.js (informazioni come entità, 14): qui restano per chi li prende dal menu
 export { giocatoriTesto, giocatoriCifre };
@@ -61,23 +60,26 @@ export function cartaGioco(g){
 }
 export const mazzettoHTML = (g) => (MAZZETTO[g.id] ? `<span class="mazzetto">${MAZZETTO[g.id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</span>` : emblemaHTML(g));
 
-/** I tre modi di giocare (08 §3, S4-S5): si sceglie prima del gioco, si ricorda in tavolata.modo. Sulla mano dell'inizio
- *  una parola (breve) e il pulsante «Gioca …» (09 §4); quello che serve sta in «Come funziona». */
+/** Come giocare (Home ripensata del 07/12, scelta dell'utente: prima il gioco, poi il modo). Quattro situazioni nel
+ *  foglio «Come giocate a …?» (menu-tavolo.js, scegliModo). «A distanza» al tavolo è come «Solo telefoni»: cambia solo
+ *  l'invito, che si apre subito (main.js). Il modo dell'ultima volta si ricorda per ogni gioco (tavolata.modo.gioco.<id>). */
 export const MODI = [
-  { id: 'tv', icon: 'tv', nome: 'Con la TV', breve: 'TV', gioca: 'Gioca con la TV', serve: 'Chromecast o Google TV. Con iPhone si duplica lo schermo.' },
-  { id: 'telefoni', icon: 'telefono', nome: 'Ognuno dal suo telefono', breve: 'Telefoni', gioca: 'Gioca sui telefoni', serve: 'Nella stessa stanza o a distanza, con un link.' },
-  { id: 'computer', icon: 'bot', nome: 'Da solo contro il computer', breve: 'Da solo', gioca: 'Gioca da solo', serve: 'Contro il computer, subito.' },
+  { id: 'tv', icon: 'tv', nome: 'Sulla TV', nota: 'La TV è il tavolo' },
+  { id: 'telefoni', icon: 'telefono', nome: 'Solo telefoni', nota: 'Tutti qui, senza TV' },
+  { id: 'distanza', icon: 'mondo', nome: 'A distanza', nota: 'Con un link' },
+  { id: 'computer', icon: 'bot', nome: 'Contro il computer', nota: 'Subito, da solo' },
 ];
 export const modoDi = (id) => MODI.find((m) => m.id === id) || null;
-/** L'ultimo modo scelto (tavolata.modo), se è ancora uno dei tre. */
-export const modoScelto = () => modoDi(ricordo.get('tavolata.modo'))?.id || null;
+/** Il modo dell'ultima volta per questo gioco, se c'è. */
+export const modoDelGioco = (id) => modoDi(ricordo.get(`tavolata.modo.gioco.${id}`))?.id || null;
+export const ricordaModo = (id, modo) => ricordo.set(`tavolata.modo.gioco.${id}`, modo);
 
 /** Scheda-mazzo del catalogo (09 §4): fascia della famiglia con due carte vere, il nome, persone e minuti in icone.
- *  Niente descrizione (sta nella pagina del gioco). Tutta la scheda è un collegamento alla pagina del gioco; con la TV
- *  e con i telefoni main.js apre invece subito il tavolo (data-apri, 08 S8). */
+ *  Niente descrizione (sta nella pagina del gioco). La scheda è un collegamento alla pagina del gioco; nel catalogo
+ *  «Che gioco?» main.js apre invece il foglio «Come giocate a …?» (data-apri). */
 const LIVELLO_GIOCO = { facile: 'Facile', media: 'Medio' };
-function tile(g, modo = null){
-  const apri = (modo === 'tv' || modo === 'telefoni') && g.stato === 'gioca' ? ` data-apri="${g.id}"` : '';
+function tile(g, apre = false){
+  const apri = apre && g.stato === 'gioca' ? ` data-apri="${g.id}"` : '';
   // persone e minuti: solo per l'occhio, la frase intera è nel nome del collegamento
   const dati = g.stato === 'gioca' ? datiHTML([giocatori(g), durata(g)], { classe: 'gioco-dati', nascosta: true }) : '';
   const n = String(g.giocatori || '').match(/\d+/g)?.map(Number) || [2];
@@ -90,14 +92,14 @@ function tile(g, modo = null){
 }
 const scaffaleDi = (id) => SCAFFALI.find((s) => s.id === id);
 const BREVE = { classici: 'Classici', natale: 'Natale' };
-/** Uno scaffale del catalogo del modo: i giochi della categoria che si giocano in quel modo. Nelle feste una stellina
- *  d'oro accanto a «Natale» (solo decorazione: l'ordine non cambia). */
-function scaffale(id, feste, modo){
-  const list = giochiDi(id).filter((g) => g.stato === 'gioca' && (modo !== 'computer' || g.computer));
+/** Uno scaffale del catalogo: tutti i giochi pronti della categoria (nessuno sparisce: il modo si sceglie dopo). Nelle
+ *  feste una stellina d'oro accanto a «Natale» (solo decorazione: l'ordine non cambia). */
+function scaffale(id, feste){
+  const list = giochiDi(id).filter((g) => g.stato === 'gioca');
   if (!list.length) return '';
   return `<section class="scaffale" data-scaffale="${id}" aria-labelledby="sc-${id}">
     <h2 class="scaffale-titolo" id="sc-${id}">${BREVE[id]}${feste && id === 'natale' ? `<span class="nastrino" role="img" aria-label="È tempo di feste">${ICON.feste}</span>` : ''}</h2>
-    <div class="griglia">${list.map((g) => tile(g, modo)).join('')}</div></section>`;
+    <div class="griglia">${list.map((g) => tile(g, true)).join('')}</div></section>`;
 }
 /** In arrivo: per ogni gruppo un titolo e i giochi, ognuno con il nome e le sue persone e i minuti (come le schede). */
 function presto(){
@@ -107,27 +109,24 @@ function presto(){
   return `<section class="scaffale presto" data-scaffale="presto" aria-labelledby="sc-presto"><h2 id="sc-presto">${s.name}</h2><p class="nota">${s.nota}</p>
     ${gruppi.map((gr, i) => `<h3 class="presto-gruppo" id="presto-${i}">${gr}</h3><ul class="presto-giochi" aria-labelledby="presto-${i}">${list.filter((g) => g.gruppo === gr).map(gioco).join('')}</ul>`).join('')}</section>`;
 }
-/** Inizio (08 S1-S5, 09 §4): «Torna al tavolo» se c'è (chip nella barra), «Come
- *  giocate?» con la mano dei tre modi e il pulsante «Gioca …», «Hai un codice?» con cinque caselle e il tasto rosso, e
- *  in fondo, discreto e solo da 600 px in su, «Usa come tavolo» (voce 5, schemi P25-P27: un tablet, un computer o il
- *  browser di una TV senza Chromecast apre un tavolo e ne è la TV, senza nome; main.js). Il modo scelto si ricorda
- *  entrando nel catalogo (#/modo/<modo>); la mano parte dall'ultimo modo scelto. Un tocco su una carta la sceglie e,
- *  dopo la pioggia di semi, porta al catalogo (08 §8: un tocco per il modo); con le frecce o il telecomando la scelta si
- *  sposta e «Gioca …» va avanti (main.js). */
+/** Inizio: il benvenuto (Home ripensata del 07/12, versione finale A). «Torna al tavolo» se c'è (chip nella barra), il
+ *  trofeo delle Leghe e «Come funziona»; il disegno (la TV in mezzo, i telefoni ai lati), una frase, le quattro
+ *  situazioni in icone, «Gioca» verso «Che gioco?», «Hai un codice?» per chi è invitato a voce. In fondo, discreto e solo
+ *  da 600 px in su, «Usa come tavolo» (un tablet, un computer o il browser di una TV apre un tavolo e ne è la TV). */
+const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-tel"><i></i><i></i><i></i></span><span class="sb-tv"><i></i><i></i><i></i></span><span class="sb-tel"><i></i><i></i><i></i></span></div>`;
+export const FRASE_BENVENUTO = 'Carte di casa, insieme: sulla TV o sul telefono.';   // 9 parole: con «Desco», «Gioca» e il codice la Home ne ha 15 (09 §2.5)
 function menuInizio(oggi){
   const torna = ultimoTavolo(oggi.getTime());
   const tg = torna && gameInfo(torna.gioco);
-  const scelto = modoDi(modoScelto()) || MODI[0];
-  const carta = (m) => `<button type="button" class="carta-modo" role="radio" aria-checked="${m === scelto}" tabindex="${m === scelto ? 0 : -1}" data-act="mano-modo" data-modo="${m.id}">
-    <span class="carta-modo-tondo" aria-hidden="true">${ICON[m.icon]}</span><b>${m.breve}</b></button>`;
   return `<div class="pagina inizio">
-  <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Tavolata: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Tavolata</span>'}</a>
+  <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Desco</span>'}</a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${torna.codice}: torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
     <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
-  <main class="contenuto inizio-corpo">
-    <h1 class="titolo-schermo" id="come-giocate">Come giocate?</h1>
-    <div class="mano-modi" role="radiogroup" aria-labelledby="come-giocate">${MODI.map(carta).join('')}</div>
-    <a class="bt gioca-modo" href="#/modo/${scelto.id}" data-nav>${ICON.gioca}<span>${scelto.gioca}</span></a>
+  <main class="contenuto inizio-corpo benvenuto">
+    ${SCENA}
+    <h1 class="titolo-schermo frase-benvenuto">${FRASE_BENVENUTO}</h1>
+    <ul class="modi-icone" aria-label="Si gioca così">${MODI.map((m) => `<li data-modo="${m.id}">${ICON[m.icon]}${soloVoce(m.nome)}</li>`).join('')}</ul>
+    <a class="bt gioca-home" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a>
     ${moduloCodice('Hai un codice?')}
     <button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo">${ICON.tv}<span>Usa come tavolo</span>${soloVoce(' questo schermo')}</button>
   </main></div>`;
@@ -142,20 +141,17 @@ function moduloCodice(etichetta){
     </form>`;
 }
 
-/** Catalogo del modo (08 S7): il modo in testa con «Cambia», poi Classici e Natale (contro il computer solo i giochi
- *  con il computer), In arrivo in fondo. */
+/** «Che gioco?» (dopo «Gioca»): Classici e Natale, tutti i giochi pronti, con i filtri. Il tocco su un gioco apre il
+ *  foglio «Come giocate a …?» (main.js). Gli indirizzi vecchi #/modo/<modo> portano qui. */
 const FILTRI = [['tutti', 'Tutti'], ['natale', 'Natale'], ['due', 'In due'], ['tanti', 'In tanti'], ['veloci', 'Veloci']];
-function menuModo(id, oggi){
-  const m = modoDi(id), feste = stagioneFeste(oggi);
-  // contro il computer i giochi senza computer non ci sono: si dice perché (scelta D2, N9)
-  const senza = id === 'computer' ? giochiDi('classici').concat(giochiDi('natale')).filter((g) => g.stato === 'gioca' && !g.computer).map((g) => g.name) : [];
-  return `<div class="pagina catalogo" data-modo="${id}">${testa('Che gioco?', '#/', 'h1', chipModo(m))}
+function menuCatalogo(oggi){
+  const feste = stagioneFeste(oggi);
+  return `<div class="pagina catalogo">${testa('Che gioco?', '#/', 'h1')}
   <main class="contenuto">
     <div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([f, t], i) => `<button type="button" class="chip" data-act="filtro" data-f="${f}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
-    ${scaffale('classici', feste, id)}
-    ${scaffale('natale', feste, id)}
+    ${scaffale('classici', feste)}
+    ${scaffale('natale', feste)}
     <p class="nota filtro-vuoto" role="status" hidden>Nessun gioco così.</p>
-    ${senza.length ? `<p class="nota senza-computer">${senza.join(' e ')}: servono altre persone.</p>` : ''}
     <p class="altri-giochi"><a class="link" href="#/giochi" data-nav>Tutti i giochi</a></p>
   </main></div>`;
 }
@@ -173,29 +169,25 @@ function menuCategoria(id){
   return `<div class="pagina categoria" data-categoria="${id}">${testa(scaffaleDi(id).name)}<main class="contenuto">${parte(id, false)}</main></div>`;
 }
 
-/** Azione della scheda secondo il modo (08 S8, S9): con la TV e con i telefoni «Apri il tavolo»; contro il computer il
- *  riquadro della preparazione; senza modo (link diretto) «Gioca», che apre il foglio dei tre modi. */
-function azioneScheda(g, modo, prep){
-  const m = modoDi(modo);
-  if (modo === 'computer' && g.computer && prep) return boxComputer(g.id, prep);
-  if (modo === 'computer') return `<p class="modo-nota">${ICON.persone}<span>Senza computer: da ${minimo(g.id)} persone</span></p>
-    <button class="bt" type="button" data-act="scegli-modo" data-id="${g.id}">${ICON.persone}<span>Gioca con altri</span></button>`;
-  if (m) return `<button class="bt" type="button" data-act="apri-tavolo" data-id="${g.id}">${ICON.gioca}<span>Apri il tavolo</span></button>`;
-  return `<button class="bt" type="button" data-act="scegli-modo" data-id="${g.id}">${ICON.gioca}<span>Gioca</span></button>`;
+/** Azione della scheda: «Gioca» apre il foglio «Come giocate a …?»; nella rotta #/gioco/<id>/computer il riquadro della
+ *  preparazione contro il computer. */
+function azioneScheda(g, computer, prep){
+  if (computer && g.computer && prep) return boxComputer(g.id, prep);
+  const senza = computer && !g.computer ? `<p class="modo-nota">${ICON.persone}<span>Senza computer: da ${minimo(g.id)} persone</span></p>` : '';
+  return `${senza}<button class="bt" type="button" data-act="scegli-modo" data-id="${g.id}">${ICON.gioca}<span>Gioca</span></button>`;
 }
 
-/** Scheda del gioco (08 S8): testata, frase, dati, 3 passi, «Regole complete» e un'azione sola secondo il modo.
- *  forza: la rotta #/gioco/<id>/computer mostra il riquadro del computer qualunque sia il modo. */
+/** Scheda del gioco (08 S8): testata, frase, dati, 3 passi, «Regole complete» e un'azione sola.
+ *  forza: la rotta #/gioco/<id>/computer mostra il riquadro del computer. */
 function menuGioco(id, { prep = null, forza = false } = {}){
   const g = gameInfo(id), ready = g.stato === 'gioca';
-  const modo = forza ? 'computer' : modoScelto();
-  if (modo === 'computer' && ready && !prep) prep = sceltaComputer(id);
-  const azione = ready ? `<aside class="modi-pannello" aria-label="Gioca a ${g.name}">${azioneScheda(g, modo, prep)}
+  if (forza && ready && !prep) prep = sceltaComputer(id);
+  const azione = ready ? `<aside class="modi-pannello" aria-label="Gioca a ${g.name}">${azioneScheda(g, forza, prep)}
       <p class="errore" role="alert" hidden></p></aside>`
     : `<aside class="modi-pannello"><p class="modo-nota">${stato('in-arrivo')}</p></aside>`;
-  const indietro = modoScelto() ? `#/modo/${modoScelto()}` : '#/giochi';
-  // la pagina del gioco: qui sta la descrizione (09 §4); i numeri con l'icona, una sola azione secondo il modo
-  return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}">${testa('', indietro, 'p', chipModo(modoDi(modoScelto())))}
+  const indietro = forza ? `#/gioco/${id}` : '#/gioca';
+  // la pagina del gioco: qui sta la descrizione (09 §4); i numeri con l'icona, una sola azione
+  return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}">${testa('', indietro, 'p')}
   <main class="contenuto scheda-griglia">
     <div class="scheda-capire">
       <div class="scheda-fascia" aria-hidden="true">${mazzettoHTML(g)}</div>
@@ -284,11 +276,11 @@ function menuMazzo(){
     <div class="scelta-mazzo">${deckPickerHTML()}</div>
     <p class="nota">Burraco e Scala 40 si giocano sempre con il mazzo francese.</p></main></div>`;
 }
-// Come funziona (scelta D9): tre passi con icone, poi le domande vere (revisione UX del 06/12)
+// Come funziona (scelta D9, passi della Home ripensata del 07/12): tre passi con icone, poi le domande vere (revisione UX del 06/12)
 const PASSI = [
-  ['tv', 'Scegliete come giocare', 'Con la TV, ognuno dal suo telefono o da solo contro il computer.'],
+  ['carte', 'Scegli un gioco', 'Tocca «Gioca» e poi il gioco che vuoi.'],
+  ['tv', 'Scegli come', 'Sulla TV, solo telefoni, a distanza o contro il computer.'],
   ['condividi', 'Fate entrare gli altri', 'Un codice di 5 lettere, un QR o un link. Niente da installare.'],
-  ['telefono', 'Giocate', 'La TV è il tavolo. Il telefono è la tua mano: le carte le vedi solo tu.'],
 ];
 function menuCome(){
   const dom = [
@@ -313,10 +305,10 @@ function menuCome(){
 /** Rotta del menu ({ view, cat, id }) → { key, html } da disegnare. oggi: la data (le prove la fissano); prep: contro il computer. */
 export function menuScreen(r, { oggi = new Date(), prep = null } = {}){
   const v = r.view;
-  const html = v === 'modo' ? menuModo(r.modo, oggi) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id, { prep }) : v === 'regole' ? menuRegole(r.id)
+  const html = v === 'gioca' ? menuCatalogo(oggi) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id, { prep }) : v === 'regole' ? menuRegole(r.id)
     : v === 'computer' ? menuGioco(r.id, { prep, forza: true }) : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
       : v === 'come' ? menuCome() : menuInizio(oggi);
-  return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || r.modo || ''}`, html };
+  return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || ''}`, html };
 }
 
 /** Tutti i giochi che si giocano, per il foglio «Cambia gioco»: prima i Classici, poi Natale. */

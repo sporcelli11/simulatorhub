@@ -234,3 +234,12 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   trofeo in alto». Il tondo del trofeo «Leghe tra amici» torna accanto a «?» nell'intestazione della Home, al posto
   della D14. La Home nel suo insieme è da ripensare (l'utente: prima si capisce che cosa si può fare, poi per ogni
   gioco si sceglie come giocarlo): studio a parte.
+- **Home: prima il gioco** (https://claude.ai/artifact/CPibpUhvEpPb1Riroe4WKe, 07/12): versione finale A. La Home è un
+  benvenuto (disegno della serata, una frase, le quattro situazioni in icone, «Gioca», «Hai un codice?»); «Gioca» porta a
+  «Che gioco?» con tutti i giochi; il tocco su un gioco apre «Come giocate a …?» con quattro situazioni: Sulla TV, Solo
+  telefoni, A distanza (tavolo con i telefoni e l'invito già aperto), Contro il computer (spento con il motivo nei giochi
+  senza computer). Si ricorda il modo dell'ultima volta per ogni gioco. Sostituisce il primo punto di G8 («il modo prima
+  del gioco»). Frase: «Carte di casa, insieme: sulla TV o sul telefono.» (senza «Le», per stare nelle 15 parole).
+- **Nome «Desco»** (07/12): «Cambia poi tutto e allinealo al nome Desco». Testi, titoli, manifest del sito installabile,
+  pagine, email e «Lega Desco». Restano come prima i nomi interni (chiavi `tavolata.*`, cartelle, repository, skill) e
+  il dominio. Marchio e dominio ancora da verificare.

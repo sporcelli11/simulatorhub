@@ -71,7 +71,7 @@ async function runGame(id){
     const players = [];
     const a = await page({ ...devices['Pixel 7'] }, 'Anna');
     await a.goto(`${srv.url}/#/modo/tv`);
-    await a.click(`[data-apri="${id}"]`);
+    await a.click(`[data-apri="${id}"]`); await a.click('#foglio-modi [data-act="modo-gioco"][data-modo="tv"]');
     await a.fill('input[name="name"]', 'Anna');
     await a.click('[data-form="nome"] button[type="submit"]');
     await a.waitForSelector('.salotto [data-act="via"]');   // c'è solo quando il gioco è scelto

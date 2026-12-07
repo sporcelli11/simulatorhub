@@ -1,4 +1,4 @@
-/* Tavolata · gesti sulle carte (10 §2, gesti.js): la carta che segue il dito, i punti d'arrivo accesi, il ritorno in
+/* Desco · gesti sulle carte (10 §2, gesti.js): la carta che segue il dito, i punti d'arrivo accesi, il ritorno in
    mano, la mano disegnata la prima volta. Oro di 09 §3 per ciò che si accende.
    CSS per i browser delle TV (Chromium 94-108, 09 §7): niente annidamento, :has, color-mix, light-dark(), zoom,
    translate/scale/rotate separati. Con prefers-reduced-motion le durate dei token valgono 0 (tokens.css) e gesti.js

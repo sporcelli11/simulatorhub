@@ -533,3 +533,12 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   leghe 412 e 360) tutte verdi.
 - Aperto: la Home da ripensare (l'utente vuole prima capire il sito, poi scegliere la modalità per ogni gioco): studio
   in un lavoro a parte, qui non si tocca.
+
+### 2026-12-07 mattina (3) · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: Home ripensata (versione finale A) e nome «Desco» in testi, titoli, manifest, email (passo 27, DECISIONI).
+- Prove: `npm test` 1104 verdi, 1 da fare; batteria 15 verde salvo intermittenti (Burraco a 360, gesti di Scala 40 e Scopa
+  senza la mossa cercata, B-5 e B-11 di `hub-partita`). Nuovi intermittenti visti, legati ai semi casuali: Mercante in 8
+  sulla TV con nomi lunghi e tante figure (riga del giocatore), Sette e mezzo sulla TV con «Vince …» sopra la nota.
+  Corretta la nota del Mercante sulla TV che finiva sotto l’impronta del mazzo.
+- Non fatto: il disegno del benvenuto è in CSS semplice, da rifare con le schermate di pen.dev; marchio e dominio
+  «Desco» non verificati; il telecomando nel foglio «Come giocate a …?» usa il fuoco del foglio (non provato su TV vera).

@@ -148,7 +148,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     else if (!FORNITORI_EMAIL.includes(fornitore)) problemi.push(`EMAIL_PROVIDER «${fornitore}» non è disponibile (per ora: ${FORNITORI_EMAIL.join(', ')})`);
     else if (fornitore === 'registro' && pubblico) problemi.push('EMAIL_PROVIDER=registro (email solo nel registro) non è ammesso in staging e produzione');
     else if (fornitore === 'cloudflare' && !(runtime === 'worker' && typeof env.EMAIL?.send === 'function')) problemi.push('EMAIL_PROVIDER=cloudflare: manca il binding EMAIL (send_email) in questo ambiente');
-    const mittente = leggiMittente(testo(env.EMAIL_FROM) || (pubblico ? '' : 'Tavolata <noreply@tavolata.invalid>'));
+    const mittente = leggiMittente(testo(env.EMAIL_FROM) || (pubblico ? '' : 'Desco <noreply@tavolata.invalid>'));
     if (!mittente) problemi.push('EMAIL_FROM manca o non è «Nome <indirizzo@dominio>» (il dominio deve essere quello verificato per l\'invio)');
     email = Object.freeze({ fornitore, mittente });
 
@@ -179,11 +179,11 @@ export function statoConfig(env, opzioni){
   return stato;
 }
 
-/** «Tavolata <noreply@dominio>» o «noreply@dominio» → { nome, email }; null se non è un indirizzo. */
+/** «Desco <noreply@dominio>» o «noreply@dominio» → { nome, email }; null se non è un indirizzo. */
 export function leggiMittente(v){
   const m = String(v || '').match(/^\s*(?:(.+?)\s*<([^<>\s]+@[^<>\s]+\.[^<>\s]+)>|([^<>\s]+@[^<>\s]+\.[^<>\s]+))\s*$/);
   if (!m) return null;
-  return Object.freeze({ nome: (m[1] || 'Tavolata').replace(/^"|"$/g, ''), email: (m[2] || m[3]).toLowerCase() });
+  return Object.freeze({ nome: (m[1] || 'Desco').replace(/^"|"$/g, ''), email: (m[2] || m[3]).toLowerCase() });
 }
 
 /** File di variabili KEY=valore (formato di .dev.vars e .env): righe vuote e commenti ignorati. */

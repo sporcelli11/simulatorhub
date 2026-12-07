@@ -1,5 +1,5 @@
-// Prova nel browser (L1) del Gaming Hub sui percorsi di 08 §8: l'Inizio chiede «Come giocate?» (tre modi); «Con la
-// TV» porta al catalogo del modo (Classici prima, poi Natale) e il tocco sul gioco apre subito il tavolo (S8). Una TV
+// Prova nel browser (L1) del Gaming Hub sui percorsi della Home ripensata del 07/12: l'Inizio è un benvenuto con «Gioca»;
+// «Gioca» porta a «Che gioco?» (Classici prima, poi Natale) e il tocco sul gioco apre «Come giocate a …?». Una TV
 // (la pagina che si trasmette) e due telefoni giocano una briscola intera mentre una terza persona arriva a partita
 // iniziata e si siede dopo; poi «Cambia gioco» (S27) porta alla tombola, il capotavola lascia il tavolo, e una partita
 // da soli contro il computer dal catalogo del modo (S9). Al tavolo di casa (backlog #6 passo 1, #13, #14, #15): il nome
@@ -53,10 +53,15 @@ async function giocaCarta(p){
 const testi = (p, sel) => p.$$eval(sel, (els) => els.map((e) => e.textContent.trim()));
 /** Il codice del tavolo dall'indirizzo (#/t/CODICE): il telefono non lo scrive nella testata (08 R4). */
 const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
-/** Inizio → un modo: un tocco sulla carta del modo la sceglie e, dopo la pioggia di semi, porta al catalogo (09 §4). */
-async function scegliModo(p, modo){
-  await p.click(`.inizio .carta-modo[data-modo="${modo}"]`);
-  await p.waitForSelector(`.catalogo[data-modo="${modo}"]`);
+/** Inizio → «Gioca» → «Che gioco?» (Home ripensata del 07/12). */
+async function vaiAiGiochi(p){
+  await p.click('.inizio .gioca-home');
+  await p.waitForSelector('.catalogo .scaffale');
+}
+/** Nel catalogo: il tocco sul gioco apre «Come giocate a …?», poi la situazione. */
+async function giocaA(p, id, modo){
+  await p.click(`.catalogo [data-apri="${id}"]`);
+  await p.click(`#foglio-modi [data-act="modo-gioco"][data-modo="${modo}"]`);
 }
 const nomeTavolo = (p) => p.evaluate(() => document.querySelector('.salotto')?.textContent || '');
 /** «Ti avvisa quando tocca a te» (backlog 25): prima di aprire la pagina, navigator.vibrate finto che conta le
@@ -83,14 +88,16 @@ try {
   const bruno = await page({ ...devices['iPhone 13'] }, 'bruno');
   await spiaAvvisi(anna); await spiaAvvisi(bruno, { ios: true });
 
-  step('Inizio: «Come giocate?» con la mano dei tre modi e «Hai un codice?» (08 S4-S5, 09 §4)');
+  step('Inizio: il benvenuto con «Gioca» e «Hai un codice?» (Home ripensata del 07/12)');
   await anna.goto(srv.url); await anna.waitForSelector('.inizio');
   await shot(anna, '01-inizio');
   // il controllo dei browser troppo vecchi (index.html, backlog 32): Chromium passa e la pagina non è segnata
   assert.deepEqual(await anna.evaluate(() => browserMancano(window)), [], 'Chromium passa il controllo dei browser vecchi');
   assert.equal(await anna.getAttribute('html', 'data-vecchio'), null);
-  assert.equal(await anna.locator('#come-giocate').count(), 1);
-  for (const m of ['tv', 'telefoni', 'computer']) assert.equal(await anna.locator(`.inizio [data-modo="${m}"]`).count(), 1, `modo ${m}`);
+  assert.equal(await anna.locator('.inizio .carta-modo').count(), 0, 'niente mano dei modi');
+  for (const m of ['tv', 'telefoni', 'distanza', 'computer']) assert.equal(await anna.locator(`.inizio .modi-icone [data-modo="${m}"]`).count(), 1, `situazione ${m}`);
+  assert.equal(await anna.title(), 'Desco');
+  assert.equal((await anna.textContent('.inizio .gioca-home')).trim(), 'Gioca');
   assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
   // sul telefono l'Inizio resta entro 15 parole visibili (09 §2.5, come contaParole di hub-partita.mjs): sotto il marchio
   // niente promessa sotto il marchio (non decisa dall'utente) e niente «Usa come tavolo», che è per gli schermi grandi (voce 5)
@@ -103,24 +110,14 @@ try {
     return out.join(' ').match(/\p{L}[\p{L}'’]*/gu) || [];
   });
   assert.ok(paroleInizio.length <= 15, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 15): ${paroleInizio.join(' ')}`);
-  // con le frecce (telecomando, tastiera) la scelta si sposta senza andare avanti; «Gioca …» segue la scelta
-  await anna.focus('.inizio .carta-modo[aria-checked="true"]');
-  await anna.keyboard.press('ArrowRight');
-  assert.equal(await anna.getAttribute('.inizio .carta-modo[data-modo="telefoni"]', 'aria-checked'), 'true');
-  assert.equal(await anna.evaluate(() => document.activeElement?.dataset.modo), 'telefoni', 'il fuoco segue la scelta');
-  assert.equal(await anna.getAttribute('.inizio .gioca-modo', 'href'), '#/modo/telefoni');
-  assert.equal((await anna.textContent('.inizio .gioca-modo')).trim(), 'Gioca sui telefoni');
-  assert.equal(new URL(anna.url()).hash || '#/', '#/', 'con le frecce si resta sull\'Inizio');
-  await anna.keyboard.press('ArrowLeft');
-  assert.equal(await anna.getAttribute('.inizio .carta-modo[data-modo="tv"]', 'aria-checked'), 'true');
   // le caselle del codice: il campo è uno, le lettere maiuscole compaiono nelle caselle
   await anna.fill('.inizio input[name="code"]', 'ab1c');
   assert.deepEqual(await testi(anna, '.inizio .casella'), ['A', 'B', 'C', '', '']);
   assert.equal(await anna.inputValue('.inizio input[name="code"]'), 'ABC');
   await anna.fill('.inizio input[name="code"]', '');
 
-  step('«Con la TV» → catalogo del modo: Classici prima, poi Natale (S7)');
-  await scegliModo(anna, 'tv');
+  step('«Gioca» → «Che gioco?»: Classici prima, poi Natale; tutti i giochi');
+  await vaiAiGiochi(anna);
   const scaffali = await testi(anna, '.catalogo .scaffale h2');
   assert.match(scaffali[0], /^Classici/, `primo scaffale: ${scaffali[0]}`);
   assert.ok(scaffali.findIndex((t) => /Natale/.test(t)) > 0, `Natale dopo i Classici: ${scaffali.join(' | ')}`);
@@ -132,11 +129,11 @@ try {
   await anna.goto(`${srv.url}/#/giochi`); await anna.waitForSelector('.categoria [data-game="tombola"]');
   const titoli = await testi(anna, '.categoria .titolo-scaffale');
   assert.ok(/^Classici/.test(titoli[0]) && /Natale/.test(titoli[1]), `scaffali: ${titoli.join(' | ')}`);
-  await anna.goto(`${srv.url}/#/gioco/briscola`); await anna.waitForSelector('.scheda-gioco [data-act="apri-tavolo"]');
+  await anna.goto(`${srv.url}/#/gioco/briscola`); await anna.waitForSelector('.scheda-gioco [data-act="scegli-modo"]');
   await shot(anna, '03-scheda');
 
-  step('dal catalogo con la TV: il tocco sulla Briscola apre subito il tavolo (S8); nome; «Collega la TV»');
-  await anna.goto(`${srv.url}/#/modo/tv`); await anna.click('[data-apri="briscola"]');
+  step('«Che gioco?» → Briscola → «Sulla TV» apre il tavolo; nome; «Collega la TV»');
+  await anna.goto(`${srv.url}/#/gioca`); await giocaA(anna, 'briscola', 'tv');
   await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
   await anna.waitForSelector('.salotto [data-act="cast"]');
   const code = codiceDi(anna);
@@ -189,7 +186,7 @@ try {
   for (const p of [anna, bruno]) assert.deepEqual(await avvisi(p), { titolo: TITOLO, vibra: 0, entrate: 0 }, 'nel salotto nessun avviso');
   await anna.click('[data-act="via"]');
   await tv.waitForSelector('.bt'); await anna.waitForSelector('.tel-mano [data-play]'); await bruno.waitForSelector('.tel-mano [data-play]');
-  step('tocca a te: il titolo «Tocca a te · Tavolata» e una vibrazione sul passaggio del turno, non a ogni disegno (backlog 25)');
+  step('tocca a te: il titolo «Tocca a te · Desco» e una vibrazione sul passaggio del turno, non a ogni disegno (backlog 25)');
   {
     const diTurno = async () => { for (let i = 0; i < 40; i++){ for (const p of [anna, bruno]) if ((await avvisi(p)).titolo === TITOLO_TURNO) return p; await anna.waitForTimeout(100); } return null; };
     const p = await diTurno();
@@ -211,14 +208,14 @@ try {
     assert.equal(await anna.evaluate(() => document.visibilityState), 'hidden');
     assert.ok(await giocaCarta(p), 'la prima carta della presa');
     await altro.waitForFunction((t) => document.title === t, TITOLO_TURNO, { timeout: 4000 });
-    assert.equal((await avvisi(p)).titolo, TITOLO, 'chi ha giocato torna «Tavolata»');
+    assert.equal((await avvisi(p)).titolo, TITOLO, 'chi ha giocato torna «Desco»');
     assert.ok(await giocaCarta(altro), 'la seconda carta chiude la presa');
     // dal 07/12 niente «Annulla»: la carta parte subito e per chi ha giocato non tocca già più
-    assert.equal((await avvisi(altro)).titolo, TITOLO, 'chi chiude la presa torna «Tavolata»');
+    assert.equal((await avvisi(altro)).titolo, TITOLO, 'chi chiude la presa torna «Desco»');
     await anna.waitForTimeout(300);   // la scena della presa dura 1,5 s: il fotogramma con le mosse non c'è ancora
     for (const q of [anna, bruno]) assert.equal((await avvisi(q)).titolo, TITOLO, 'durante la scena della presa non tocca a nessuno');
     const prende = await diTurno();   // dopo la scena: il fotogramma con il nastro, arrivato con il setTimeout di step()
-    assert.ok(prende, 'con le schede nascoste chi prende legge «Tocca a te · Tavolata» nel titolo');
+    assert.ok(prende, 'con le schede nascoste chi prende legge «Tocca a te · Desco» nel titolo');
     assert.match(await prende.textContent('.momento'), /Tocca a te/);
     await nascondi(anna, false); await nascondi(bruno, false);
   }
@@ -275,7 +272,7 @@ try {
     assert.ok(a.entrate > zitto.entrate, 'altri turni di Anna dopo «Silenzioso»: il titolo cambia ancora');
     assert.equal(a.vibra, zitto.vibra, 'nessuna vibrazione dopo «Silenzioso»');
     assert.ok(b.entrate >= 3 && b.vibra === 0, `Bruno: ${b.entrate} turni, nessuna vibrazione e nessun errore`);
-    for (const x of [a, b]) assert.equal(x.titolo, TITOLO, 'a partita finita il titolo torna «Tavolata»');
+    for (const x of [a, b]) assert.equal(x.titolo, TITOLO, 'a partita finita il titolo torna «Desco»');
   }
   // ogni riga della fine: l'icona, il numero e la parola («75 punti», valoreFine di frasi.js); si sommano i numeri
   const points = await tv.$$eval('.fine-punti .fine-n', (els) => els.map((e) => Number(e.textContent)));
@@ -327,13 +324,34 @@ try {
   console.log(`  Bruno capotavola in ${Date.now() - t4} ms`);
   assert.ok(!(await anna.textContent('.inizio')).includes(code), 'il tavolo lasciato non si propone più');
 
-  step('da soli contro il computer: Inizio → «Da solo» → Briscola → «Inizia» (S9, A-3)');
+  step('«A distanza»: il tavolo si apre con l\'invito già aperto (QR, codice, «Condividi il link»); la volta dopo «Ultima volta»');
+  {
+    const lontano = await page({ ...devices['Pixel 7'] }, 'lontano');
+    await lontano.goto(`${srv.url}/#/gioca`); await lontano.waitForSelector('.catalogo .scaffale');
+    await giocaA(lontano, 'scopa', 'distanza');
+    await lontano.fill('input[name="name"]', 'Zia'); await lontano.click('[data-form="nome"] button[type="submit"]');
+    await lontano.waitForSelector('#foglio-invita[open] [data-act="condividi"]');
+    assert.equal(await lontano.locator('.salotto [data-act="cast"]').count(), 0, 'a distanza niente TV');
+    await shot(lontano, '12c-distanza-invito');
+    await lontano.keyboard.press('Escape');
+    await lontano.goto(`${srv.url}/#/gioca`); await lontano.click('.catalogo [data-apri="scopa"]');
+    assert.equal(await lontano.getAttribute('#foglio-modi .segnato', 'data-modo'), 'distanza', 'il modo dell\'ultima volta per la Scopa');
+    assert.equal((await lontano.textContent('#foglio-modi .segnato .modo-segno')).trim(), 'Ultima volta');
+    await lontano.context().close();
+  }
+
+  step('da soli contro il computer: Inizio → «Gioca» → Briscola → «Contro il computer» → «Inizia» (S9, A-3)');
   const solo = await page({ ...devices['Pixel 7'] }, 'solo');
   await spiaAvvisi(solo);
   await solo.goto(srv.url); await solo.waitForSelector('.inizio');
-  await scegliModo(solo, 'computer');
-  assert.equal(await solo.locator('.catalogo [data-game="tombola"]').count(), 0, 'contro il computer solo i giochi con il computer');
-  await solo.click('.catalogo [data-game="briscola"]'); await solo.waitForSelector('[data-form="computer"]');
+  await vaiAiGiochi(solo);
+  // la Tombola si vede (nessun gioco sparisce) ma contro il computer è spenta, con il motivo
+  await solo.click('.catalogo [data-apri="tombola"]');
+  assert.equal(await solo.locator('#foglio-modi button[data-modo="computer"]').isDisabled(), true, 'Tombola: contro il computer spento');
+  assert.match(await solo.textContent('#foglio-modi button[data-modo="computer"]'), /Da 2 persone/);
+  assert.equal((await solo.textContent('#foglio-modi .segnato .modo-segno')).trim(), 'Consigliato', 'Tombola: la TV consigliata');
+  await solo.keyboard.press('Escape'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await giocaA(solo, 'briscola', 'computer'); await solo.waitForSelector('[data-form="computer"]');
   await solo.click('[data-act="livello"][data-val="bravo"]');
   if (await solo.locator('[data-form="computer"] input[name="name"]').count()) await solo.fill('[data-form="computer"] input[name="name"]', 'Dario');
   await shot(solo, '13b-computer');
@@ -643,7 +661,7 @@ try {
   await vecchio.goto(`${srv.url}/#/tv/ABCDE`); await vecchio.reload(); await vecchio.waitForSelector('.vecchio');
   assert.match(await vecchio.textContent('.vecchio'), /questa TV/);
 
-  step('sul computer niente «Silenzioso» (non vibra); il tavolo sparito mentre tocca a te: il titolo torna «Tavolata»');
+  step('sul computer niente «Silenzioso» (non vibra); il tavolo sparito mentre tocca a te: il titolo torna «Desco»');
   {
     const pc = await page({ viewport: { width: 1366, height: 768 } }, 'pc');
     await spiaAvvisi(pc);

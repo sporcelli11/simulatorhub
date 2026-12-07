@@ -1,4 +1,4 @@
-// Lega Tavolata (pubblica) · livello nascosto (Weng-Lin, Plackett-Luce), gironi, 10 migliori partite, promozioni e
+// Lega Desco (pubblica) · livello nascosto (Weng-Lin, Plackett-Luce), gironi, 10 migliori partite, promozioni e
 // retrocessioni protette, calendario all'ora di Roma.
 import test from 'node:test';
 import assert from 'node:assert/strict';

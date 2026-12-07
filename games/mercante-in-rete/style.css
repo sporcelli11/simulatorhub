@@ -92,7 +92,7 @@
 .tv-tavolo .mr-centro { grid-area: 1 / 2; justify-content: flex-start; }
 .tv-tavolo .mr-vendite { grid-area: 2 / 1 / 3 / -1; max-height: none; overflow: visible; }
 .tv-tavolo .mr-giocatori { grid-area: 3 / 1 / 4 / -1; align-self: end; }
-.tv-tavolo .mr-nota { grid-area: 4 / 1 / 5 / -1; }
+.tv-tavolo .mr-nota { grid-area: 4 / 1 / 5 / -1; padding: 0 18%; }   /* l’angolo in basso a destra è dell’impronta del mazzo (tv.css)*/
 .tv-tavolo .mr-testa { gap: 2vw; }
 .tv-tavolo .mr-monte { padding: 1vh 1.4vw; }
 .tv-tavolo .mr-monte b { font-size: 2em; }

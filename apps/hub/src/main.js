@@ -1,4 +1,4 @@
-// Tavolata · app del Gaming Hub. Una sola pagina con tre volti: menu (#/, #/giochi, #/gioco/ID…), telefono al tavolo
+// Desco · app del Gaming Hub. Una sola pagina con tre volti: menu (#/, #/giochi, #/gioco/ID…), telefono al tavolo
 // (#/t/CODICE), TV come tavolo comune (#/tv/CODICE: la pagina che si trasmette). Le regole stanno sul tavolo
 // autorevole: qui si disegna e si propone. Questo file tiene lo stato, i percorsi e gli eventi; le schermate sono in
 // menu.js (fuori dal tavolo), salotto.js (nome, attesa e salotto sul telefono), partita.js (telefono in partita),
@@ -38,7 +38,7 @@ import { avviso } from './avviso.js';   // avviso breve (toast) in basso
 import { connectTable, createTableOnline, savedName, saveName, guestKey, AVVISI_RETE } from './net.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
-import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, modoScelto } from './menu.js';
+import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, ricordaModo } from './menu.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
 import { opzioniValide, scelteTavolo } from './regole.js';
@@ -78,7 +78,7 @@ let rinviato = false;       // un disegno chiesto durante un trascinamento: si f
 let scambio = null;         // il capotavola scambia le coppie (backlog 3): { primo: id della prima pedina toccata o null }
 let riprendo = null;        // questo telefono riprende un posto (backlog 11): { id } chiesto al capotavola, { codice: true }
 let chiesta = null;         // la richiesta di un posto che il capotavola sta guardando (backlog 11): «id:at»
-// quando tocca a te (turno.js, backlog 25): vibrazione breve sul passaggio del turno e il titolo «Tocca a te · Tavolata»
+// quando tocca a te (turno.js, backlog 25): vibrazione breve sul passaggio del turno e il titolo «Tocca a te · Desco»
 const turno = avvisoTurno({ silenzioso, suono: () => suona('turno', suoni) });
 // i gesti sulle carte (10, gesti.js): prima di ogni disegno, perché render() e mostra() li chiedono
 const gesti = installaGesti({
@@ -104,7 +104,8 @@ const route = () => {
   const h = location.hash.replace(/^#\/?/, '').split('/');
   if (h[0] === 't' && CODE_RE.test(h[1] || '')) return { page: 'telefono', code: h[1] };
   if (h[0] === 'tv' && CODE_RE.test(h[1] || '')) return { page: 'tv', code: h[1] };
-  if (h[0] === 'modo' && modoDi(h[1])) return { page: 'menu', view: 'modo', modo: h[1] };
+  // «Che gioco?» dopo «Gioca»; gli indirizzi vecchi per modo (#/modo/tv …) portano qui (Home ripensata del 07/12)
+  if (h[0] === 'gioca' || h[0] === 'modo') return { page: 'menu', view: 'gioca' };
   if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', cat: ['classici', 'natale'].includes(h[1]) ? h[1] : null };
   if (h[0] === 'gioco' && gameInfo(h[1])){
     const g = gameInfo(h[1]);
@@ -181,8 +182,8 @@ async function openTable(extra, { schermo = false } = {}){
 }
 /** Il tavolo è vuoto: solo il capotavola (i computer non contano), partita mai iniziata (08 S8). */
 const tavoloVuoto = (st) => !!st?.me?.capo && st.table.phase === 'salotto' && !st.table.played && st.table.members.filter((m) => !m.bot).length === 1;
-/** Il catalogo del modo di questo tavolo (o dell'ultimo scelto), per tornarci da un tavolo vuoto. */
-const catalogo = (code) => { const m = modoDi(memo.get(`tavolata.modo.${code}`))?.id || modoScelto(); return m ? `#/modo/${m}` : '#/'; };
+/** «Che gioco?», per tornarci da un tavolo vuoto. */
+const catalogo = () => '#/gioca';
 
 // ---------- tavolo: comune ----------
 /** I suoni di uno stato disegnato (suoni.js): la nota di fine partita, una volta, sul telefono; sulla TV la voce che legge il
@@ -225,6 +226,7 @@ function follow(st){
     const it = intent; intent = null;
     const opts = it.opzioni && Object.keys(it.opzioni).length ? { options: it.opzioni } : {};
     if (it.game) conn.send({ t: 'gioco', game: it.game, ...opts });
+    if (it.invita) queueMicrotask(() => apriInvita(route().code));   // «A distanza»: l'invito con il link, subito
     if (it.lega) conn.send({ t: 'lega', code: it.lega });   // «Gioca per la lega» (leghe.js)
     if (it.ritmo && it.ritmo !== 'normale') conn.send({ t: 'ritmo', ritmo: it.ritmo });   // scelto contro il computer (backlog 28)
     if (it.solo){
@@ -300,9 +302,8 @@ function enter(r){
   document.documentElement.dataset.schermo = r.page === 'tv' ? 'tv' : 'telefono';
   if (r.page === 'menu'){
     document.body.dataset.pagina = 'menu';
-    if (r.view === 'modo') ricordo.set('tavolata.modo', r.modo);   // l'ultimo modo scelto (08 S4)
-    // la preparazione contro il computer: nella rotta /computer e nella scheda in modo computer (08 S9)
-    prep = r.view === 'computer' || (r.view === 'gioco' && modoScelto() === 'computer') ? sceltaComputer(r.id) : null;
+    // la preparazione contro il computer: nella rotta /computer (08 S9)
+    prep = r.view === 'computer' ? sceltaComputer(r.id) : null;
     screenKey = '';
     sveglia.vuoi(false);
     renderMenu(r);
@@ -325,7 +326,7 @@ function enter(r){
       mostraErrore(e.msg || 'Ora non si può.');
     },
     // 'assente' arriva solo dopo un 404 vero del tavolo (net.js); gli altri stati senza collegamento hanno una barra
-    // (e il titolo torna «Tavolata»: niente «Tocca a te» per un tavolo che non c'è più)
+    // (e il titolo torna «Desco»: niente «Tocca a te» per un tavolo che non c'è più)
     onLink: (s) => { link = s; if (s === 'assente'){ dimenticaTavolo(r.code); turno.azzera(); } render(); },
   });
   if (r.page === 'telefono') prepareCast(r.code);
@@ -351,7 +352,7 @@ function disegna(){
   const r = route();
   if (r.page === 'menu') return;
   if (link === 'assente') return paint('assente', goneHTML(r.code, { tv: r.page === 'tv' }));
-  if (!shown) return paint('attesa', `<div class="centro su-tavolo">${linkBar()}<p class="marchio">Tavolata</p><p>Mi collego al tavolo ${codiceInFrase(r.code)}…</p></div>`);
+  if (!shown) return paint('attesa', `<div class="centro su-tavolo">${linkBar()}<p class="marchio">Desco</p><p>Mi collego al tavolo ${codiceInFrase(r.code)}…</p></div>`);
   if (r.page === 'tv'){
     const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar(), esito: esitoLegaHTML(shown, { tv: true }) });
     return paint(key, html, moving);
@@ -371,7 +372,7 @@ function renderPhone(r, st){
       return paint(savedName() || attesa || postiDaRiprendere(st).length ? 'iniziata' : 'fermo:iniziata', iniziataHTML(r, st, g, { bars, nome: savedName(), attesa }));
     }
     // con il nome ricordato ci si siede da soli (il saluto parte con il collegamento): niente modulo che lampeggia (S16)
-    if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Tavolata</p><p>Ti siedi al tavolo ${codiceInFrase(r.code)} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
+    if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Ti siedi al tavolo ${codiceInFrase(r.code)} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
     return paint('fermo:nome', nomeHTML(r, st, intent ? gameInfo(intent.game) : g, { bars, apre: !!intent, error: lastError }));
   }
   // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
@@ -452,7 +453,7 @@ function chiudiVuoto(code){
 async function condividi(code){
   const g = gameInfo(shown?.table.game), url = joinUrl(code);
   const text = testoInvito(code, url, g?.name);
-  try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
+  try { if (navigator.share){ await navigator.share({ title: 'Desco', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato: mandalo a chi vuoi.'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
 }
 
@@ -485,39 +486,35 @@ document.addEventListener('click', (e) => {
   if (ix){ setIndici(ix.dataset.indici); return refresh(); }
   const salta = e.target.closest('[data-salta]');
   if (salta){ document.getElementById(salta.dataset.salta)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  // catalogo con la TV o con i telefoni: il tocco sul gioco apre subito il tavolo (08 S8, R13)
+  // «Che gioco?»: il tocco sul gioco apre il foglio «Come giocate a …?» (Home ripensata del 07/12)
   const gi = e.target.closest('a.gioco');
   const nuova = e.metaKey || e.ctrlKey || e.shiftKey;
   if (gi && route().page === 'menu' && !nuova) pioggia(gi.querySelector('.gioco-fascia') || gi);   // 09 §4
   const ap = e.target.closest('a[data-apri]');
-  if (ap && route().page === 'menu' && !nuova && ['tv', 'telefoni'].includes(modoScelto())){
+  if (ap && route().page === 'menu' && !nuova){
     e.preventDefault();
-    return openTable({ game: ap.dataset.apri, modo: modoScelto() });
+    return scegliModo(ap.dataset.apri);
   }
   const op = e.target.closest('[data-opt]');
   if (op && !op.disabled) return sceltaRegola(op.dataset.opt, JSON.parse(op.dataset.val));
   const a = e.target.closest('[data-act]');
   if (!a) return;
   const act = a.dataset.act, id = a.dataset.id, r = route();
-  if (act.startsWith('lega-') && azioneLeghe(act, a, { route, go, avviso, openTable, conn, shown, modo: modoScelto() })) return;
+  if (act.startsWith('lega-') && azioneLeghe(act, a, { route, go, avviso, openTable, conn, shown, modo: null })) return;
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
   if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni') chiudiPiano(document.getElementById('menu-tavolo'));
   switch (act){
-    // la mano dei modi (09 §4): un tocco sceglie e porta al catalogo; da tastiera o telecomando (il click arriva con detail 0)
-    // sceglie soltanto, e «Gioca …» va avanti
-    case 'mano-modo': return manoModo(a, e.detail > 0);
     case 'filtro': return filtraCatalogo(a);
-    case 'apri-tavolo': return openTable({ game: id, modo: modoScelto() });
     case 'schermo-tavolo': return openTable(null, { schermo: true });
-    case 'scegli-modo': return scegliModo(id);
+    case 'scegli-modo': return scegliModo(id, { scheda: r.view === 'gioco' || r.view === 'computer' });
     case 'modo-gioco': {
-      // dal foglio dei modi della scheda (link diretto, senza modo): si ricorda il modo e si va avanti
+      // dal foglio «Come giocate a …?»: si ricorda il modo per questo gioco e si va avanti. «A distanza» al tavolo è
+      // «Solo telefoni» con l'invito già aperto; contro il computer la preparazione
       const m = a.dataset.modo;
       chiudiPiano(document.getElementById('foglio-modi'));
-      ricordo.set('tavolata.modo', m);
-      if (m !== 'computer') return openTable({ game: id, modo: m });
-      prep = sceltaComputer(id); renderMenu(r);
-      return app.querySelector('.prepara-computer')?.scrollIntoView({ block: 'nearest' });
+      ricordaModo(id, m);
+      if (m === 'computer') return go(`#/gioco/${id}/computer`);
+      return openTable({ game: id, modo: m === 'tv' ? 'tv' : 'telefoni', invita: m === 'distanza' });
     }
     case 'nome-computer': if (prep){ prep.nome = true; renderMenu(r); app.querySelector('.prepara-computer input[name="name"]')?.focus(); } return;
     case 'cambia-nome': return chiediNome(shown?.me?.name || savedName());   // il nome al tavolo («Nonna 2»)
@@ -630,21 +627,6 @@ function filtraCatalogo(chip){
   const v = pagina.querySelector('.filtro-vuoto');
   if (v) v.hidden = visibili > 0;
 }
-/** Sceglie una carta della mano dei modi: anello, pioggia, «Gioca …» che cambia; avanti: va al catalogo dopo la pioggia. */
-let manoTimer = null;
-function manoModo(carta, avanti){
-  const mano = carta.closest('.mano-modi'), m = modoDi(carta.dataset.modo);
-  if (!mano || !m) return;
-  for (const c of mano.querySelectorAll('.carta-modo')){ const si = c === carta; c.setAttribute('aria-checked', String(si)); c.tabIndex = si ? 0 : -1; }
-  const bt = app.querySelector('.gioca-modo');
-  if (bt){ bt.setAttribute('href', `#/modo/${m.id}`); bt.querySelector('span').textContent = m.gioca; }
-  pioggia(carta);
-  clearTimeout(manoTimer);
-  if (avanti){
-    const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    manoTimer = setTimeout(() => { if (route().view === 'inizio') go(`#/modo/${m.id}`); }, fermo ? 0 : 320);
-  }
-}
 /** Le caselle del codice (09 §4): il campo vero è uno, sotto; le lettere si copiano nelle caselle, la prossima è accesa. */
 document.addEventListener('input', (e) => {
   const f = e.target.closest?.('[data-form="codice"]');
@@ -711,14 +693,7 @@ document.addEventListener('submit', (e) => {
 const nelCampo = (e) => e.target.matches?.('select, textarea') || (e.target.matches?.('input') && (/Left|Right/.test(e.key) || !e.target.matches('.caselle input')));
 addEventListener('keydown', (e) => {
   if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || nelCampo(e) || document.querySelector('dialog[open]')) return;
-  const carta = document.activeElement?.closest?.('.mano-modi .carta-modo');
-  if (carta && /Left|Right/.test(e.key)){
-    const carte = [...carta.parentElement.querySelectorAll('.carta-modo')];
-    const prossima = carte[(carte.indexOf(carta) + (e.key === 'ArrowRight' ? 1 : -1) + carte.length) % carte.length];
-    manoModo(prossima, false); prossima.focus(); e.preventDefault();
-    return;
-  }
-  const items = [...app.querySelectorAll('[data-nav], .carta-modo[aria-checked="true"], .modo-scelta, .mazzo-scelta, .pillola, .chip, button.btn, button.bt, .caselle input')].filter((el) => el.offsetParent);
+  const items = [...app.querySelectorAll('[data-nav], .modo-scelta, .mazzo-scelta, .pillola, .chip, button.btn, button.bt, .caselle input')].filter((el) => el.offsetParent);
   if (!items.length) return;
   const i = items.indexOf(document.activeElement), d = /Down|Right/.test(e.key) ? 1 : -1;
   items[(i < 0 ? (d > 0 ? 0 : items.length - 1) : (i + d + items.length) % items.length)].focus();

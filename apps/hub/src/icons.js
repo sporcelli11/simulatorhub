@@ -11,6 +11,8 @@ const DISEGNI = {
   // schermi e modi
   tv: '<rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 18v3"/>',
   specchio: '<rect x="7" y="2.5" width="10" height="17" rx="2.2"/><path d="M4 21.5h16"/>',
+  // il mondo: chi gioca da un altro posto (la situazione «A distanza» del foglio dei modi)
+  mondo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   telefono: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.3h2"/>',
   computer: '<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19.5h20"/><circle cx="9.5" cy="9.5" r=".8" fill="currentColor"/><circle cx="14.5" cy="9.5" r=".8" fill="currentColor"/>',
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M2 13v3M22 13v3"/><circle cx="12" cy="3.5" r="1"/>',
@@ -95,6 +97,7 @@ export const SIGNIFICATI = Object.freeze({
   tv: 'la TV, lo schermo grande del tavolo',
   specchio: 'duplicare lo schermo sulla TV',
   telefono: 'il telefono di chi gioca',
+  mondo: 'giocare a distanza, ognuno da casa sua',
   computer: 'giocare da soli contro il computer (il modo)',
   bot: 'un giocatore del computer',
   indietro: 'tornare indietro',

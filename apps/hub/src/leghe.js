@@ -1,6 +1,6 @@
 // Leghe tra amici · le pagine fuori dal tavolo, il foglio «Lega» del capotavola e i punti a fine partita.
 //   #/leghe              le tue leghe (ricordate da questo dispositivo), «Crea una lega», «Hai un codice?», la Lega
-//                        Tavolata (in arrivo con l'account) e come funziona
+//                        Desco (in arrivo con l'account) e come funziona
 //   #/leghe/nuova        crea: nome, il tuo nome, quando si gioca (giorno e ora di inizio e di fine, come in un
 //                        calendario, oppure «Sempre aperta»), giochi, formato (classifica a punti, scontri diretti,
 //                        eliminazione, arena a tempo), punti
@@ -159,7 +159,7 @@ function legheHTML(){
     <a class="bt" href="#/leghe/nuova" data-nav>${ICON.piu}<span>Crea una lega</span></a>
     ${moduloCodice('Hai il codice di una lega?')}
     <section class="lega-pubblica" aria-labelledby="lega-pubblica-t">
-      <h2 id="lega-pubblica-t">${ICON.coppa}<span>Lega Tavolata</span></h2>${stato('in-arrivo')}
+      <h2 id="lega-pubblica-t">${ICON.coppa}<span>Lega Desco</span></h2>${stato('in-arrivo')}
       <p>${LEGA_PUBBLICA}</p>
     </section>
     <details class="leghe-come dettagli"><summary>Come funziona</summary>
@@ -577,9 +577,9 @@ export function testoEsci(l){
 
 async function condividiLega(code){
   const l = cache.get(code)?.lega, url = linkLega(code);
-  const text = `Entra nella lega «${l?.nome || code}» su Tavolata: ${url}`;
+  const text = `Entra nella lega «${l?.nome || code}» su Desco: ${url}`;
   // il link sta già nel testo: anche come url, molte app lo mettevano due volte (come condividi() di main.js)
-  try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
+  try { if (navigator.share){ await navigator.share({ title: 'Desco', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); ctx.avviso?.('Link copiato: mandalo a chi vuoi.'); } catch { ctx.avviso?.(`Il codice della lega è ${code}.`); }
 }
 

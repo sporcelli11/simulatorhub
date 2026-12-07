@@ -1,4 +1,4 @@
-/* Tavolata · il telefono al tavolo fuori dalla partita, sul panno (body[data-pagina="telefono"]): nome, il tavolo
+/* Desco · il telefono al tavolo fuori dalla partita, sul panno (body[data-pagina="telefono"]): nome, il tavolo
    (ovale con le pedine, 09 §4), chi arriva a partita iniziata, chi aspetta di sedersi, tavolo non trovato; i fogli
    del tavolo (Invita, Computer, Cambia gioco). Colori dai ruoli del panno (tokens.css §3): testo avorio, azione oro.
    CSS per i browser delle TV (Chromium 94-108): niente annidamento, :has, color-mix, translate/scale separati. */

@@ -131,7 +131,7 @@ test('config: modi di entrare accesi uno per uno; Google e Apple solo con le cre
 });
 
 test('config: Turnstile acceso di base in staging e produzione, mai spento né con chiavi di prova in produzione', () => {
-  const prod = { ...base, EMAIL_PROVIDER: 'cloudflare', EMAIL: { send: async () => ({}) }, EMAIL_FROM: 'Tavolata <noreply@tavolata.example>' };
+  const prod = { ...base, EMAIL_PROVIDER: 'cloudflare', EMAIL: { send: async () => ({}) }, EMAIL_FROM: 'Desco <noreply@tavolata.example>' };
   assert.match(problemi(prod).join(), /TURNSTILE_SITE_KEY/);
   assert.match(problemi({ ...prod, TURNSTILE: 'spento' }).join(), /non si spegne in produzione/);
   assert.match(problemi({ ...prod, TURNSTILE_SITE_KEY: TURNSTILE_PROVA.sito, TURNSTILE_SECRET_KEY: TURNSTILE_PROVA.segreto }).join(), /chiavi di prova/);
@@ -148,10 +148,10 @@ test('config: Turnstile acceso di base in staging e produzione, mai spento né c
 
 test('config: email con Cloudflare solo nel Worker con il binding EMAIL; mittente «Nome <indirizzo>» obbligatorio fuori dallo sviluppo', () => {
   const t = { ...base, TURNSTILE_SITE_KEY: 'x', TURNSTILE_SECRET_KEY: 'y' };
-  assert.match(problemi({ ...t, EMAIL_PROVIDER: 'cloudflare', EMAIL_FROM: 'Tavolata <a@b.example>' }).join(), /binding EMAIL/);
+  assert.match(problemi({ ...t, EMAIL_PROVIDER: 'cloudflare', EMAIL_FROM: 'Desco <a@b.example>' }).join(), /binding EMAIL/);
   assert.match(problemi({ ...t, EMAIL_PROVIDER: 'cloudflare', EMAIL: { send(){} } }).join(), /EMAIL_FROM/);
   assert.match(problemi({ ...t, EMAIL_PROVIDER: 'brevo' }).join(), /brevo/);
-  assert.deepEqual({ ...leggiMittente('Tavolata <NoReply@Tavolata.example>') }, { nome: 'Tavolata', email: 'noreply@tavolata.example' });
-  assert.deepEqual({ ...leggiMittente('noreply@tavolata.example') }, { nome: 'Tavolata', email: 'noreply@tavolata.example' });
-  assert.equal(leggiMittente('Tavolata'), null);
+  assert.deepEqual({ ...leggiMittente('Desco <NoReply@Desco.example>') }, { nome: 'Desco', email: 'noreply@desco.example' });
+  assert.deepEqual({ ...leggiMittente('noreply@tavolata.example') }, { nome: 'Desco', email: 'noreply@tavolata.example' });
+  assert.equal(leggiMittente('Desco'), null);
 });

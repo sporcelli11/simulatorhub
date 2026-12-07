@@ -95,7 +95,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
     : `<p class="tv-gioco">${ICON.corona}<span>Il primo che entra è il capotavola e sceglie il gioco</span></p>`;
   return `<div class="tv tv-salotto">${bars}${giraHTML()}
       <div class="tv-invito">
-        <p class="marchio">${LOGO}Tavolata</p>
+        <p class="marchio">${LOGO}Desco</p>
         <h1>Siediti al tavolo</h1>
         <p class="tv-codice" aria-hidden="true">${r.code}</p>${soloVoce(`Codice del tavolo: ${r.code.split('').join(' ')}`)}
         ${passi(capo, iCapo)}

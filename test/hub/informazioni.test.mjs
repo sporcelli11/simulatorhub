@@ -294,9 +294,8 @@ test('dati: il CSS delle etichette regge le TV e non sembra da toccare', () => {
 });
 
 // ---------- difetti corretti (punto 6) ----------
-test('menu: il chip del modo e «Torna al tavolo» cominciano con la parola che si vede; la scheda legge i giocatori per intero', () => {
-  const html = (() => { ricordo.set('tavolata.modo', 'telefoni'); try { return menuScreen({ view: 'modo', modo: 'telefoni' }, { oggi: new Date('2026-12-04T10:00:00') }).html; } finally { ricordo.set('tavolata.modo', null); } })();
-  assert.match(html, /class="chip chip-modo"[^>]*aria-label="Telefoni: cambia modo"[^>]*>[\s\S]*?<span>Telefoni<\/span>/);
+test('menu: «Torna al tavolo» comincia con la parola che si vede; la scheda legge i giocatori per intero', () => {
+  const html = menuScreen({ view: 'gioca' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
   assert.match(html, /<span class="nastrino" role="img" aria-label="È tempo di feste"><svg class="ico" data-ico="feste"/);
   assert.match(html, /aria-label="Briscola: 2, 3 o 4 giocatori, circa 20-30 minuti"[\s\S]*?<span class="dati-riga gioco-dati" aria-hidden="true">/);
   const scheda = menuScreen({ view: 'gioco', id: 'briscola' }).html;

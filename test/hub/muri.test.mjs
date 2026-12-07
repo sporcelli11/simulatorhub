@@ -1,5 +1,5 @@
 // «Niente muri» e «dire quello che è già vero» (docs/gaming-hub/concorrenza/01-voce-degli-utenti.md §6.1, voce 10;
-// schemi P35, P06, P04, P01). Tavolata è gratis, senza pubblicità e senza account, e il computer gioca con la sua sola
+// schemi P35, P06, P04, P01). Desco è gratis, senza pubblicità e senza account, e il computer gioca con la sua sola
 // vista: il prodotto lo dice, una volta, dove serve. Qui:
 //   - nei testi che si leggono non compaiono le parole dei muri a pagamento dei concorrenti (Premium, VIP, Gold,
 //     abbonamento, sblocca): nelle pagine disegnate e nei file che hanno testi visibili;

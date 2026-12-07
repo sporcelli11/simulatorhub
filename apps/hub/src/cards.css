@@ -1,4 +1,4 @@
-/* Tavolata · carte da gioco (i disegni sono in cards.js, carte-napoletane.js, carte-francesi.js).
+/* Desco · carte da gioco (i disegni sono in cards.js, carte-napoletane.js, carte-francesi.js).
    Separato da hub.css, che tiene i colori di base (--carta, --inchiostro, --denari…). Compatibile con i browser delle
    TV (Chromium 94-108): niente nesting, :has, color-mix, container queries. Tutte le misure seguono --cw, la
    larghezza della carta. Proporzioni dal token --carta-rapporto (tokens.css): napoletane 1 : 1,7 (come le carte vere),

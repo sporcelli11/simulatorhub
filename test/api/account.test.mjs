@@ -72,7 +72,7 @@ test('email: il codice non sta nell\'oggetto; registro in memoria; Cloudflare Em
   assert.match(conferma.testo, /Non dare questo codice a nessuno\. Se non hai chiesto tu un account, ignora questa email: senza codice l'account si cancella da solo dopo un giorno\./);
   assert.ok(conferma.html.includes('Non dare questo codice a nessuno.'));
   for (const tipo of ['sign-in', 'forget-password', 'change-email']) assert.match(emailCodice(tipo, '1').testo, /Non dare questo codice a nessuno\. Se non l'hai chiesto tu/);
-  assert.match(emailCodice('change-email', '1').testo, /usare questo indirizzo nel tuo account Tavolata:\n\n1\n/);
+  assert.match(emailCodice('change-email', '1').testo, /usare questo indirizzo nel tuo account Desco:\n\n1\n/);
   // avviso al vecchio indirizzo dopo il cambio: il nuovo solo a metà, nessun codice, nessun collegamento
   assert.equal(mascheraEmail('bruno.rossi@esempio.it'), 'b•••@esempio.it');
   const avviso = emailCambiata('bruno.rossi@esempio.it');
@@ -86,10 +86,10 @@ test('email: il codice non sta nell\'oggetto; registro in memoria; Cloudflare Em
   assert.equal(postaInviata.at(-1).a, 'anna@esempio.it');
   assert.ok(!JSON.stringify(righe).includes('482913'), 'in prova il testo non va nel registro');
   const inviate = [];
-  const cf = creaPostino({ config: { ambiente: 'produzione', email: { fornitore: 'cloudflare', mittente: { nome: 'Tavolata', email: 'noreply@tavolata.example' } } },
+  const cf = creaPostino({ config: { ambiente: 'produzione', email: { fornitore: 'cloudflare', mittente: { nome: 'Desco', email: 'noreply@tavolata.example' } } },
     env: { EMAIL: { send: async (m) => { inviate.push(m); return { messageId: 'm1' }; } } }, log });
   await cf.invia({ a: 'anna@esempio.it', tipo: 'sign-in', ...e });
-  assert.deepEqual(inviate[0].from, { email: 'noreply@tavolata.example', name: 'Tavolata' });
+  assert.deepEqual(inviate[0].from, { email: 'noreply@tavolata.example', name: 'Desco' });
   assert.equal(inviate[0].to, 'anna@esempio.it');
   const rotto = creaPostino({ config: { ambiente: 'produzione', email: { fornitore: 'cloudflare', mittente: { nome: 'T', email: 'n@t.example' } } },
     env: { EMAIL: { send: async () => { throw Object.assign(new Error('no'), { code: 'E_SENDER_NOT_VERIFIED' }); } } }, log });

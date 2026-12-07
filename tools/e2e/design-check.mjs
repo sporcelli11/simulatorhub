@@ -75,7 +75,7 @@ try {
       try {
         const anna = await cAnna.newPage();
         // con la TV il tocco sul gioco del catalogo apre subito il tavolo (08 S8)
-        await anna.goto(`${srv.url}/#/modo/tv`); await anna.click('[data-apri="scopa"]');
+        await anna.goto(`${srv.url}/#/modo/tv`); await anna.click('[data-apri="scopa"]'); await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="tv"]');
         await anna.waitForSelector('[data-form="nome"]');
         if (vuoi('nome')) await misura(anna, 'nome-apre', w, h, stagione);
         await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
@@ -127,7 +127,7 @@ try {
       const cTel = await contesto(w, h, quando, 'telefoni');
       try {
         const elena = await cTel.newPage();
-        await elena.goto(`${srv.url}/#/modo/telefoni`); await elena.click('[data-apri="briscola"]');
+        await elena.goto(`${srv.url}/#/modo/telefoni`); await elena.click('[data-apri="briscola"]'); await elena.click('#foglio-modi [data-act="modo-gioco"][data-modo="telefoni"]');
         await elena.fill('input[name="name"]', 'Elena'); await elena.click('[data-form="nome"] button[type="submit"]');
         await elena.waitForSelector('.salotto [data-act="via"]');
         if (vuoi('telefoni')) await misura(elena, 'salotto-telefoni', w, h, stagione);

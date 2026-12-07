@@ -708,3 +708,8 @@ fuori dal repository (il repository è pubblico).
   **link d'invito una volta sola**: `navigator.share` riceveva il link sia nel testo sia come `url`, e WhatsApp e le
   altre app lo mettevano due volte (tavolo e lega). Ora solo nel testo; prova in `test/hub/muri.test.mjs`. Non
   verificato su telefoni veri: DA VERIFICARE SU IPHONE e su Android con WhatsApp.
+- Passo 27 (07/12/2026): **Home ripensata e nome «Desco»** (DECISIONI). Benvenuto con «Gioca» → «Che gioco?» (tutti i
+  giochi, `#/gioca`; `#/modo/*` porta lì) → foglio «Come giocate a …?» con quattro situazioni (`MODI` di `menu.js`,
+  modo ricordato per gioco in `tavolata.modo.gioco.<id>`); «A distanza» apre il tavolo con i telefoni e il foglio
+  «Invita»; contro il computer porta a `#/gioco/<id>/computer`. «Come funziona»: tre passi nuovi. Tocchi per aprire un
+  tavolo: 4 (prima 3). Nome «Desco» in tutto ciò che si vede (codice: `sed` su «Tavolata», chiavi minuscole intatte).

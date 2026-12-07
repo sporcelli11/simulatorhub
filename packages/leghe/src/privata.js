@@ -48,7 +48,7 @@ export const DURATE = Object.freeze({
 /** I limiti delle date scelte (docs/gaming-hub/leghe/01-progetto.md §4.1). */
 export const CALENDARIO = Object.freeze({
   durataMin: 30 * 60e3,          // almeno mezz'ora: meno di una partita non è una lega
-  durataMax: 92 * GIORNO,        // al massimo 92 giorni: tre mesi, una stagione come quelle della Lega Tavolata
+  durataMax: 92 * GIORNO,        // al massimo 92 giorni: tre mesi, una stagione come quelle della Lega Desco
   ritardoMax: 60 * 60e3,         // l'inizio può essere passato da un'ora al massimo (chi compila con calma alle 21:10 la serata delle 21)
   anticipoMax: 92 * GIORNO,      // e cominciare fra 92 giorni al massimo: una lega che aspetta non tiene dati per mesi
   serataMax: 12 * 3600e3,        // giochi di sorte e arena: al massimo 12 ore, una serata sola (vedi sorteAmmessi)

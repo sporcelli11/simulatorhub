@@ -1,4 +1,4 @@
-/* Tavolata · le pagine fuori dal tavolo, sul panno (pelle «Sul tavolo», 09-pelle-sul-tavolo.md §4): inizio con la mano
+/* Desco · le pagine fuori dal tavolo, sul panno (pelle «Sul tavolo», 09-pelle-sul-tavolo.md §4): inizio con la mano
    dei modi e le caselle del codice, catalogo del modo con le schede-mazzo, categorie, pagina del gioco, regole, contro
    il computer, entra, il tuo mazzo, come funziona. I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE: l'ordine sta nel codice,
    qui la stagione delle feste cambia solo decorazioni (stellina d'oro sul logo e accanto a «Natale»).
@@ -22,13 +22,8 @@ header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(
 .barra-titolo { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 var(--fs-titolo-piccolo)/1.05 var(--font-titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barra-vuoto { flex: 1 1 auto; }
 .barra .chip { flex: none; }
-/* telefono: il chip del modo mostra solo il segno (la parola resta nell'aria-label), così il titolo «Che gioco?» sta intero
-   (a 390 px diventava «Che gioc…», revisione UX del 06/12) */
-@media (max-width: 430px) {
-  .barra .chip-modo span { display: none; }
-}
 
-/* ---------- inizio (08 S1-S5, 09 §4): mano dei modi, «Gioca …», caselle del codice ---------- */
+/* ---------- inizio (Home ripensata del 07/12): benvenuto, «Gioca», caselle del codice ---------- */
 .barra-inizio .marchio { display: inline-flex; align-items: center; gap: .75rem; min-height: var(--bersaglio); margin: 0 auto 0 0; color: var(--testo); text-decoration: none;
   font: 400 1.5rem/1 var(--font-titoli); }
 .marchio-tondo { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; background: var(--oro-400);
@@ -50,21 +45,23 @@ header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
 .inizio-corpo { display: flex; flex-direction: column; gap: var(--spazio-3); max-width: 30rem;
   min-height: calc(100vh - 5.625rem); min-height: calc(100dvh - 5.625rem); }
 .titolo-schermo { margin: var(--spazio-2) 0 0; font: 400 var(--fs-titolo)/1.05 var(--font-titoli); text-align: center; }
-/* tre carte avorio a ventaglio (−6°, 0, +6°); la scelta si alza di 18 px, si raddrizza, scala 1,07 e prende l'anello oro */
-.mano-modi { position: relative; height: 13.375rem; flex: none; }
-.carta-modo { --x: 0rem; --r: 0deg; position: absolute; left: 50%; top: 1.375rem; width: 5.5rem; height: 10rem; margin-left: -2.75rem; padding: 0; border: 0; border-radius: .875rem;
-  display: grid; place-items: center; align-content: center; gap: .875rem; background: var(--avorio); color: var(--inchiostro-900); cursor: pointer; touch-action: manipulation;
-  transform: translateX(var(--x)) rotate(var(--r)); transform-origin: 50% 110%; box-shadow: 0 4px 0 rgba(0, 0, 0, .3);
-  transition: transform var(--dur-base) var(--curva-arrivo); -webkit-tap-highlight-color: transparent; }
-.carta-modo:nth-child(1) { --x: -5.125rem; --r: -6deg; }
-.carta-modo:nth-child(3) { --x: 5.125rem; --r: 6deg; }
-.carta-modo[aria-checked="true"] { z-index: 2; transform: translateX(var(--x)) translateY(-18px) rotate(0deg) scale(1.07); box-shadow: 0 0 0 4px var(--oro-400), 0 10px 0 rgba(0, 0, 0, .25); }
-.carta-modo:focus-visible { outline: var(--bordo-3) solid var(--fuoco); outline-offset: 6px; }
-.carta-modo b { font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; }
-.carta-modo-tondo { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--rosso-500); color: var(--bianco); }
-.carta-modo-tondo .ico { width: 2.25rem; height: 2.25rem; }
-.carta-modo[data-modo="tv"] .carta-modo-tondo { background: var(--oro-400); color: var(--inchiostro-900); }
-.carta-modo[data-modo="telefoni"] .carta-modo-tondo { background: var(--azzurro-500); }
+/* il benvenuto (Home ripensata del 07/12): il disegno della serata (la TV in mezzo, i telefoni ai lati), la frase, le
+   quattro situazioni in icone, «Gioca» grande. Solo forme in CSS, niente immagini */
+.scena-benvenuto { display: flex; align-items: flex-end; justify-content: center; gap: .875rem; margin-top: var(--spazio-4); flex: none; }
+.sb-tv { display: flex; align-items: center; justify-content: center; gap: .3rem; width: 9.5rem; height: 5.75rem; border-radius: .625rem;
+  background: var(--verde-950); box-shadow: inset 0 0 0 4px #08241E, 0 6px 0 rgba(0, 0, 0, .25); }
+.sb-tv i { width: 1.25rem; height: 1.75rem; border-radius: .25rem; background: var(--avorio); }
+.sb-tel { display: flex; align-items: flex-end; justify-content: center; gap: .15rem; width: 2.5rem; height: 4.25rem; padding-bottom: .375rem; border-radius: .5rem;
+  background: var(--verde-950); box-shadow: inset 0 0 0 3px #08241E, 0 5px 0 rgba(0, 0, 0, .25); }
+.sb-tel i { width: .5rem; height: .875rem; border-radius: .15rem; background: var(--avorio); }
+.frase-benvenuto { max-width: 20rem; margin-left: auto; margin-right: auto; }
+.modi-icone { display: flex; justify-content: center; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.modi-icone li { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--rosso-500); color: var(--bianco); }
+.modi-icone .ico { width: 1.5rem; height: 1.5rem; }
+.modi-icone [data-modo="tv"], .modo-tondo[data-modo="tv"] { background: var(--oro-400); color: var(--inchiostro-900); }
+.modi-icone [data-modo="telefoni"], .modo-tondo[data-modo="telefoni"] { background: var(--azzurro-500); }
+.modi-icone [data-modo="distanza"], .modo-tondo[data-modo="distanza"] { background: var(--gioco-verde); }
+a.bt.gioca-home { align-self: stretch; min-height: var(--bersaglio-grande); font-size: var(--fs-pulsante); }
 /* «Hai un codice?»: in basso, cinque caselle incassate e il tasto rosso */
 .codice { margin-top: auto; display: grid; justify-items: center; gap: .625rem; padding-top: var(--spazio-3); }
 .codice-etichetta { font: var(--peso-forte) var(--fs-stato)/1.2 var(--font-testi); color: var(--testo-2); }
@@ -141,16 +138,25 @@ ul.dati .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
 .scheda-dettagli h2 { margin-top: var(--spazio-2); }
 .scheda-dettagli .bt { margin-top: var(--spazio-3); }
 
-/* i tre modi nel foglio della pagina del gioco aperta da un link: le stesse carte dell'inizio, in fila */
-.foglio-modi .modi-scelta { display: flex; justify-content: center; gap: var(--spazio-2); flex-wrap: wrap; padding: var(--spazio-1) 0 var(--spazio-2); }
-button.modo-scelta { display: grid; place-items: center; align-content: center; gap: .625rem; width: 5.5rem; height: 8.5rem; padding: 0; border: 0; border-radius: .875rem;
-  background: var(--avorio); color: var(--inchiostro-900); box-shadow: 0 0 0 2px var(--crema-300), 0 4px 0 rgba(0, 0, 0, .18); cursor: pointer; touch-action: manipulation;
-  font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; transition: transform var(--dur-rapido) var(--curva-arrivo); }
-button.modo-scelta:active { transform: translateY(3px); }
-button.modo-scelta .ico { box-sizing: content-box; width: 2rem; height: 2rem; padding: .75rem; border-radius: 50%; background: var(--rosso-500); color: var(--bianco); }
-button.modo-scelta[data-modo="tv"] .ico { background: var(--oro-400); color: var(--inchiostro-900); }
-button.modo-scelta[data-modo="telefoni"] .ico { background: var(--azzurro-500); }
-.foglio-modi .modo-nota { flex: 1 1 100%; justify-content: center; }
+/* «Come giocate a …?»: quattro situazioni in colonna, icona tonda, nome e una parola di spiegazione; l'ultima volta
+   (o il consigliato) con l'anello oro e il cartellino; quella che il gioco non permette spenta, con il motivo */
+.foglio-modi .modi-scelta { display: grid; gap: .5rem; padding: var(--spazio-1) 0 var(--spazio-2); }
+button.modo-scelta { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: var(--bersaglio-grande); padding: .5rem .75rem; border: 0; border-radius: .875rem;
+  background: var(--bianco); color: var(--inchiostro-900); box-shadow: inset 0 0 0 2px var(--crema-300); cursor: pointer; touch-action: manipulation; text-align: left;
+  font: inherit; transition: transform var(--dur-rapido) var(--curva-arrivo); }
+button.modo-scelta:active { transform: translateY(2px); }
+button.modo-scelta.segnato { box-shadow: inset 0 0 0 3px var(--oro-400); }
+button.modo-scelta:disabled { opacity: .5; cursor: default; background: var(--avorio); }
+.modo-tondo { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--rosso-500); color: var(--bianco); }
+.modo-tondo .ico { width: 1.5rem; height: 1.5rem; }
+.modo-testo { display: grid; gap: .125rem; min-width: 0; }
+.modo-testo b { font: 400 var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none; }
+.modo-testo small { font-size: var(--fs-2); color: var(--crema-600); }
+.modo-segno { margin-left: auto; flex: none; padding: .2rem .5rem; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900);
+  font: var(--peso-forte) .8125rem/1 var(--font-testi); font-style: normal; }
+.modi-piede { margin: 0; text-align: center; }
+.modi-piede .link { display: inline-flex; align-items: center; gap: .375rem; }
+.modi-piede .ico { width: 1.25rem; height: 1.25rem; }
 
 /* ---------- regole (pagina e foglio) ----------
    Stesso ordine per ogni gioco (12-testi.md): indice, «In breve» con la regola da ricordare, sezioni brevi, esempi in

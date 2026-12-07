@@ -1,6 +1,6 @@
 /* Browser troppo vecchi (docs/gaming-hub/concorrenza/01-voce-degli-utenti.md §6.1, voce 32): invece della pagina
    bianca o di un menu che non risponde, un avviso. Script classico in ES5: deve girare proprio dove il resto non
-   parte. Che cosa serve a Tavolata, letto dal codice (prima versione di Chromium in parentesi):
+   parte. Che cosa serve a Desco, letto dal codice (prima versione di Chromium in parentesi):
      moduli    la pagina è uno script di tipo module (61)
      sintassi  ?. ?? ||= &&=: build con target es2022 (vite.config.js), il minificatore scrive anche &&= (85);
                lo prova browser-sintassi.js, caricato prima di questo
@@ -32,7 +32,7 @@ function browserMancano(w){
     + 'padding:1.5em;font:1.25em/1.5 sans-serif;color:#1D2320;background:#FAF5EA;border-radius:.5em">'
     + '<h1 style="margin:0 0 .5em;font-size:1.6em">Browser troppo vecchio</h1>'
     + (tv
-      ? '<p>Tavolata non funziona con il browser di questa TV. Aggiorna il software della TV, oppure giocate dai telefoni: il tavolo si vede anche lì.</p>'
-      : '<p>Tavolata non funziona con questo browser. Aggiornalo, oppure apri la pagina con un altro browser aggiornato: Chrome, Firefox, Safari o Edge.</p>')
+      ? '<p>Desco non funziona con il browser di questa TV. Aggiorna il software della TV, oppure giocate dai telefoni: il tavolo si vede anche lì.</p>'
+      : '<p>Desco non funziona con questo browser. Aggiornalo, oppure apri la pagina con un altro browser aggiornato: Chrome, Firefox, Safari o Edge.</p>')
     + '</div></div>';
 })(window);
