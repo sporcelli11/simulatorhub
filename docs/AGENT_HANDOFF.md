@@ -684,3 +684,14 @@ fuori dal repository (il repository è pubblico).
   della carta e suoni nel menu, menu nel panno, Burraco in orizzontale, icone e manifest installabile, prove e script del browser
   adattati alla lista di chi c'è e a Windows. Dettaglio, prove e ciò che manca (Tombola con il computer, Smorfia, Home A completa,
   dominio breve, anteprima dei link, misure anonime, senza rete) nel Registro di `docs/RIPARTENZA_AGENTI.md` §8.
+- Passo 23 (07/12/2026): **prove nel browser adeguate alla revisione UX/UI (prima e seconda parte) e difetti
+  corretti**. Su Linux la revisione era verde in `npm test` (le 6 rosse dipendevano da Windows) ma 10 prove nel
+  browser su 19 erano rosse. Difetti veri corretti: titolo «Tocca a te» nel secondo di «Annulla» (ora «Tavolata»
+  appena la carta parte, `turno.giocata()`), «20 carte» fuori schermo nella Briscola a 360×640, vibrazione chiesta
+  prima del primo tocco (errore in console), valore del jolly di Scala 40 a 6,8 px. Prove adeguate alle scelte
+  D1-D15: elenco del salotto, «Annulla» (acceso nelle prove con la memoria del browser, perché sotto automazione è
+  spento), «Vince X», Home senza Leghe, ritmo misurato dalla partenza vera della carta. Prove: `npm test` 1077 verdi;
+  batteria intera verde salvo intermittenti noti (Burraco B-2 a 390, Burraco tocchi a 360, Tressette P 13 parole
+  con accuse lunghe). **Le Leghe non si raggiungono più da nessun menu** (solo indirizzo diretto o link di una lega):
+  decisione dell'utente da chiedere con una pagina visiva. Nome scelto dall'utente: «Desco» (marchio e dominio da
+  verificare, codice non rinominato).

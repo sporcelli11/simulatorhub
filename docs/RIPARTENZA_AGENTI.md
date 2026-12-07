@@ -432,3 +432,12 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   - **Home A completa** (titolo e selettore a tre voci): il tocco su una carta porta già al catalogo e il tetto è di 15 parole;
   - **dominio breve, immagine per l'anteprima dei link, misure anonime, «Da solo» senza rete**: servono un dominio, un indirizzo
     definitivo, un posto dove contare senza dati personali, il motore nel browser: decisioni e infrastruttura, non solo codice.
+
+### 2026-12-07 notte · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: unite la revisione UX/UI (prima e seconda parte, `ce888c2` e `1e47d98`) con le prove nel browser adeguate e
+  quattro difetti corretti (diario passo 23). `ci/sigillo` verificato (un difetto grave corretto: un tavolo che
+  mentiva poteva avere tre spunte verdi) e unito in `unione/ondata8` sopra `ce888c2`, da riunire sopra questo passo.
+- Prove: `npm test` 1077; batteria verde salvo intermittenti noti.
+- Decisioni dell'utente: nome «Desco» (non ancora nel codice); schermate da pen.dev (niente rifacimenti grafici).
+- Da chiedere: dove rimettere l'accesso alle Leghe (pagina visiva).
+- Prossimo passo: mazzo sigillato sopra questo passo, batteria, pubblicazione.
