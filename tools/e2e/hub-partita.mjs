@@ -153,6 +153,8 @@ async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = nul
  *  tavolo scritto dall'Inizio (sessionStorage tavolata.modo.<CODICE>, 08 §8.2). */
 async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null, movimento = 'reduce' } = {}){
   const ctx = await browser.newContext({ viewport: viewport || (tv ? TV : TEL[0]), deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv, reducedMotion: movimento });
+  // «Annulla la carta» è acceso per le persone e spento sotto automazione (store.js, navigator.webdriver): qui si prova acceso
+  await ctx.addInitScript(() => { try { localStorage.setItem('tavolata.annulla', 'si'); } catch { /* niente memoria */ } });
   const g = T.gs[i];
   await ctx.addInitScript(([k, nm, c, code, modo]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); if (c) localStorage.setItem('tavolata.conferma', c); if (modo) sessionStorage.setItem(`tavolata.modo.${code}`, modo); } catch { /* */ } }, [g.key, g.name, conferma, T.code, modo]);
   const p = await ctx.newPage();

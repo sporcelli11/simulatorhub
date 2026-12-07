@@ -29,6 +29,8 @@ const browser = await chromium.launch();
 const errors = [];
 const page = async (opts, label) => {
   const ctx = await browser.newContext(opts);
+  // «Annulla la carta» è acceso per le persone e spento sotto automazione (store.js, navigator.webdriver): qui si prova acceso
+  await ctx.addInitScript(() => { try { localStorage.setItem('tavolata.annulla', 'si'); } catch { /* niente memoria */ } });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(`${label}: ${m.text()}`); });
@@ -490,11 +492,11 @@ try {
   await tvCinque.waitForSelector('.tv-seduti .segno-assente', { timeout: 5000 });
   assert.deepEqual(await tvCinque.$$eval('.tv-seduti .tv-seduto.via', (els) => els.map((e) => `${e.querySelector('.persona-nome').textContent.trim()} ${e.querySelector('.segno-assente').textContent.trim()}`)), ['Dario Scollegato'], 'TV in attesa: Dario «Scollegato»');
   assert.equal(await colore(tvCinque, '.tv-seduti .segno-assente'), rosso, 'TV in attesa: lo stesso colore della partita');
-  const scollegato = '.elenco-posti .posto-riga.via [data-stato="scollegato"]';
-  await zio.waitForSelector(scollegato, { timeout: 5000 });
-  assert.equal((await zio.textContent(scollegato)).trim(), 'Scollegato');
+  // l'elenco (revisione UX/UI, seconda parte): il segno della persona «Scollegato» (segnoPersona), sulla riga di Dario
+  await zio.waitForSelector('.elenco-posti .posto-riga.via .segno-assente', { timeout: 5000 });
+  assert.equal((await zio.textContent('.elenco-posti .posto-riga.via .segno-assente')).trim(), 'Scollegato');
   assert.equal((await zio.textContent('.elenco-posti .posto-riga.via .posto-nome')).trim(), 'Dario');
-  assert.equal(await colore(zio, scollegato), rosso, 'elenco del salotto: lo stesso colore');
+  assert.equal(await colore(zio, '.elenco-posti .posto-riga.via .segno-assente'), rosso, 'elenco del salotto: lo stesso colore');
   await shot(tvCinque, '15f-tv-attesa-scollegato'); await shot(zio, '15g-elenco-scollegato');
   for (const ws of altri4.slice(0, 3)) ws.close();
 

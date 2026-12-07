@@ -98,6 +98,8 @@ async function inizia(T, game, options = {}, { computer = 0 } = {}){
 async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' } = {}){
   const tv = !g;
   const ctx = await browser.newContext({ viewport: tv ? TV : TEL, deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv });
+  // «Annulla la carta» è acceso per le persone e spento sotto automazione (store.js, navigator.webdriver): qui si prova acceso
+  await ctx.addInitScript(() => { try { localStorage.setItem('tavolata.annulla', 'si'); } catch { /* niente memoria */ } });
   if (g) await ctx.addInitScript(([k, nm]) => { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); localStorage.setItem('tavolata.aiuto.trascina', '1'); }, [g.key, g.name]);
   // quando la mossa parte davvero verso il tavolo (Date.now() della pagina): la carta giocata aspetta il secondo di
   // «Annulla» sul telefono (scelta D13, main.js inviaMossa), e il ritmo si misura da lì
