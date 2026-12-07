@@ -6,7 +6,7 @@
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
 //   livello { id, level } (il livello di un computer seduto, nel salotto) ·
 //   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega) ·
-//   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' }; da un
+//   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' } · continua {} (con «calmo», dopo una presa); da un
 //   sostituto { si } (computer al posto di chi manca) · da un
 //   telefono che non è al tavolo, durante la partita: posto { id, key, name } (chiede il posto scollegato id) · codice
 //   { codice, key } (il codice del posto)
@@ -291,8 +291,8 @@ function botMove(t, m, games){
 }
 /** La persona (id) gioca adesso con il computer al suo posto (opzione del tavolo, presence()). */
 const sostituito = (t, id) => !!t.sostAttivo && t.phase === 'partita' && !!t.sostituiti?.includes(id);
-function scheduleBot(t, games, now){
-  t.botAt = null;
+function scheduleBot(t, games, now, { persona = false } = {}){
+  t.botAt = null; t.aspetta = false;
   const m = matchOf(t, games);
   if (!m || t.phase !== 'partita') return;
   const bm = botMove(t, m, games);
@@ -300,6 +300,10 @@ function scheduleBot(t, games, now){
   // telefoni mostrano ancora (rules.pausa, come la presa della Scopa) il computer aspetta che finisca, più mezzo secondo
   // (studio «Dove e contro chi», P2); con il ritmo «calmo» il computer aspetta il doppio
   const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
+  const servizio = bm && bm.legal.every((a) => SERVICE.has(a.type));
+  // con «calmo», dopo la mossa di una persona che i telefoni mostrano ancora, il computer aspetta un tocco
+  // («Continua», messaggio continua): ognuno guarda la presa finché vuole
+  if (bm && !servizio && persona && pausa && t.ritmo === 'calmo'){ t.aspetta = true; return; }
   if (bm) t.botAt = now + (bm.legal.every((a) => SERVICE.has(a.type)) ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0)) * fattoreDi(t);
 }
 /** Partite in coda per il database: al più max per tavolo, tries tentativi (chi ospita riprova, con attese che
@@ -318,10 +322,10 @@ function registraSerata(t, m){
   try { teams = m.view(null).teams; } catch { teams = null; }
   t.seats.forEach((id, seat) => { const sq = Array.isArray(teams) && teams.length === t.seats.length ? teams[seat] : seat; if (w.includes(sq)) s.vittorie[id] = (s.vittorie[id] || 0) + 1; });
 }
-function afterMove(t, m, games, now){
+function afterMove(t, m, games, now, opts = {}){
   t.match = m.snapshot();
   if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; registraSerata(t, m); t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); }
-  else scheduleBot(t, games, now);
+  else scheduleBot(t, games, now, opts);
 }
 /** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave (e
  *  sostituito: true se il computer ha giocato al loro posto almeno una volta). */
@@ -576,7 +580,16 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       const owner = serviceOwner(table, m, seat, msg.action?.type, online);
       if (owner) return fail('capotavola', msg.action.type === 'chiudi' ? `La partita la chiude ${owner.name}.` : `Le carte le dà ${owner.name}.`);
       try { m.act(seat, msg.action); } catch (e){ if (e instanceof RuleError) return fail(e.code, e.message); throw e; }
-      afterMove(table, m, games, now);
+      afterMove(table, m, games, now, { persona: true });
+      return done();
+    }
+    // con il ritmo «calmo» il computer aspetta un tocco dopo una presa (studio «Dove e contro chi», P2): lo dà chiunque
+    // abbia un posto nella partita
+    case 'continua': {
+      if (table.phase !== 'partita' || !table.aspetta) return fail('continua', 'Non c’è niente da aspettare.');
+      if (!table.seats.includes(me.id)) return fail('posto', 'Non hai un posto in questa partita.');
+      table.aspetta = false;
+      table.botAt = now + TABLE_LIMITS.dopoPausaMs;
       return done();
     }
     case 'lega': {
@@ -674,7 +687,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', sostituto: !!table.sostituto,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       serata: table.serata?.partite > 0 ? { partite: table.serata.partite, voci: table.members.map((m) => ({ id: m.id, n: table.serata.vittorie[m.id] || 0 })) } : null,

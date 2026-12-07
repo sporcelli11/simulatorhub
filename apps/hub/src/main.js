@@ -532,6 +532,8 @@ document.addEventListener('click', (e) => {
     case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
     case 'ho-capito': ricordo.set('tavolata.intro', '1'); return refresh();
     case 'rivedi-aiuti': rivediAiuti(); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
+    // con «calmo» il computer aspetta un tocco dopo una presa
+    case 'continua': if (conn) conn.send({ t: 'continua' }); return;
     // il ritmo del tavolo (backlog 28): lo manda il capotavola
     case 'ritmo':
       if (conn && shown?.me?.capo) conn.send({ t: 'ritmo', ritmo: a.dataset.val });

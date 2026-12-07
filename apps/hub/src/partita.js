@@ -153,6 +153,8 @@ export function adattaBarra(radice = document){
   barraVista = `${chiave}#${via ? 1 : 0}`;
 }
 
+/** Con il ritmo «calmo», dopo una presa il computer aspetta un tocco (studio «Dove e contro chi», P2). */
+const PULSANTE_CONTINUA = `<p class="tel-continua"><button class="bt chiaro" type="button" data-act="continua">${ICON.gioca}<span>Continua</span></button></p>`;
 export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '' } = {}){
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
@@ -178,7 +180,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <span class="tel-gioco">${g.name}</span>${!over && seduto && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, seduto ? sel : null)}</section>
-    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${ui.hand(st, sel)}</section>`
+    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`
       : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni">${prese ? PULSANTE_PRESE : ''}</div></section>`}
   </div>`;
 }

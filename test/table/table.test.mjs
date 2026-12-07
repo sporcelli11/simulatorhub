@@ -654,3 +654,42 @@ test('tavolo: Cucù «Ognuno gira la sua», «Gira tutte» (giratutte) a chi fa 
   assert.ok(stateFor(table, { role: 'tv' }, { games }).view.summary, 'il riepilogo come sempre');
   assert.equal(table.botAt, null, 'e il computer non ridà le carte al posto delle persone');
 });
+
+// Studio «Dove e contro chi» (07/12, P2): dopo la presa di una persona il computer aspetta che i telefoni l'abbiano
+// mostrata (rules.pausa) più mezzo secondo; con il ritmo «calmo» aspetta un tocco («continua»).
+for (const ritmo of ['normale', 'calmo']){
+  test(`tavolo: dopo la tua presa il computer aspetta (ritmo ${ritmo})`, async () => {
+    const { table, atts } = await seated(['Anna']);
+    await send(table, atts[0], { t: 'gioco', game: 'scopa' });
+    assert.ok((await send(table, atts[0], { t: 'bot', level: 'normale' })).ok);
+    assert.ok((await send(table, atts[0], { t: 'ritmo', ritmo })).ok);
+    await send(table, atts[0], { t: 'via' }, 5000);
+    let now = 5000, guard = 0, visto = false;
+    while (table.phase === 'partita' && !visto){
+      const s = stateFor(table, atts[0], { games });
+      const presa = s.legal.find((a) => a.take?.length);
+      if (presa){
+        now += 10;
+        await send(table, atts[0], { t: 'mossa', action: presa }, now);
+        const st = table.match ? stateFor(table, atts[0], { games }) : null;
+        if (st?.view?.phase !== 'play' || st.view.turn !== 1) continue; // la mano finita: niente da guardare
+        const last = st.view.last, attesa = (last.sweep ? 2200 : 1500) + 500;
+        if (ritmo === 'normale'){
+          assert.equal(table.botAt - now, attesa, 'la presa sul telefono, poi mezzo secondo');
+          assert.equal(st.table.aspetta, false);
+        } else {
+          assert.equal(table.botAt ?? null, null, 'con «calmo» il computer aspetta un tocco');
+          assert.equal(st.table.aspetta, true);
+          assert.equal((await send(table, atts[0], { t: 'continua' }, now + 9000)).ok, true);
+          assert.equal(table.botAt, now + 9000 + 500);
+          assert.equal((await send(table, atts[0], { t: 'continua' }, now + 9001)).ok, false, 'un tocco solo');
+        }
+        visto = true;
+      } else if (s.legal.length) await send(table, atts[0], { t: 'mossa', action: s.legal[0] }, now);
+      else if (table.botAt != null){ now = table.botAt; tick(table, { games, now }); }
+      else if (table.aspetta) await send(table, atts[0], { t: 'continua' }, now);
+      assert.ok(++guard < 300);
+    }
+    assert.ok(visto, 'una presa di Anna con il computer dopo');
+  });
+}
