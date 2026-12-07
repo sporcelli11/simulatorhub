@@ -4,6 +4,7 @@
 //
 // Collegamenti: att = { role: 'tv' } oppure { role: 'p', id } dopo il saluto.
 // Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
+//   livello { id, level } (il livello di un computer seduto, nel salotto) ·
 //   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega) ·
 //   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' }; da un
 //   sostituto { si } (computer al posto di chi manca) · da un
@@ -417,7 +418,7 @@ async function riprendi(table, att, msg, { online, now }){
 }
 
 /** Messaggi che durante l'attesa dei numeri annullano il via: cambiano chi gioca, a che cosa o con quali regole. */
-const ANNULLANO = new Set(['gioco', 'bot', 'via-bot', 'lega', 'sostituto', 'ritmo', 'salotto', 'coppie', 'esci']);
+const ANNULLANO = new Set(['gioco', 'bot', 'via-bot', 'livello', 'lega', 'sostituto', 'ritmo', 'salotto', 'coppie', 'esci']);
 /** Mazzo sigillato: finita l'attesa dei numeri (tutti arrivati, o la sveglia), la partita parte. I posti e il resto
  *  come al «Via!»: chi siede dove, il codice di ogni posto, i posti per il database. */
 function iniziaPartita(table, games, now){
@@ -451,7 +452,7 @@ function iniziaPartita(table, games, now){
   for (const x of humans(table)) if (table.seats.includes(x.id)) x.codice = codicePosto(table);
   table.richieste = []; table.sbagli = 0;
   table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
-  table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Tombola, Mercante) si aspetta
+  table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Mercante in rete) si aspetta
   afterMove(table, m, games, now);
 }
 
@@ -533,6 +534,15 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       const before = table.members.length;
       table.members = table.members.filter((m) => !(m.bot && m.id === msg.id));
       return before === table.members.length ? fail('bot', 'Questo computer non è al tavolo.') : done();
+    }
+    case 'livello': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      const m = table.members.find((x) => x.bot && x.id === msg.id);
+      if (!m) return fail('bot', 'Questo computer non è al tavolo.');
+      if (!['facile', 'normale', 'bravo'].includes(msg.level)) return fail('livello', 'Livello sconosciuto.');
+      m.bot = msg.level;
+      return done();
     }
     case 'pronto': {
       // il segno «pronto» è un'informazione del salotto, non del gioco: il capotavola può partire anche senza

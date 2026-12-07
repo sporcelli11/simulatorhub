@@ -132,9 +132,9 @@ try {
   const bruno = await page({ ...devices['Pixel 7'] }, 'bruno', async (ctx) => { stradaBruno = await strada(ctx); });
 
   step('Anna apre una briscola, la TV si collega, Bruno entra con il codice');
-  await anna.goto(`${srv.url}/#/modo/tv`); await anna.click('[data-apri="briscola"]'); await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="tv"]');
+  await anna.goto(`${srv.url}/#/gioca`); await anna.click('[data-apri="briscola"]'); await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
-  await anna.waitForSelector('.salotto [data-act="cast"]');
+  await anna.waitForSelector('.salotto [data-act="dove"]');
   const code = hash(anna).match(/^#\/t\/([A-Z]{5})$/)[1];
   await tv.goto(`${srv.url}/#/tv/${code}`); await tv.waitForSelector('.tv-codice');
   await bruno.goto(`${srv.url}/#/t/${code}`);

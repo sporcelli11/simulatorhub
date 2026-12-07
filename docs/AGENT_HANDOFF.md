@@ -727,3 +727,16 @@ fuori dal repository (il repository è pubblico).
 - Passo 29 (07/12/2026): **logo B di Desco** (DECISIONI): `LOGO` di `icons.js`, `apps/public/favicon.svg`, icone PNG
   192, 512 e 180 (disegnate in Chromium dallo stesso SVG), voce «maskable» nel manifest. Non verificato come icona
   installata su Android e iPhone: DA VERIFICARE SU IPHONE.
+- Passo 30 (07/12/2026): **«Dove e contro chi», proposta 1** (scelta dell'utente «Sì, tutto», DECISIONI). Dopo il
+  gioco una sola domanda, «Con gli amici» o «Contro il computer» (`MODI` di `menu.js`, ricordata in
+  `tavolata.modo.gioco.<id>`; i valori vecchi tv, telefoni e distanza valgono «amici»). Il tavolo è l'unico posto dove
+  si prepara la partita: `elencoPosti` dà a ogni posto vuoto «Invita» e «Computer» (al più due posti vuoti, uno contro
+  il computer, per il tetto di 20 parole); il computer seduto ha il chip del livello (`foglio-computer`, messaggio
+  nuovo `livello` del tavolo, solo capotavola e solo nel salotto); nell'ovale delle coppie la pedina del computer apre
+  lo stesso foglio. «Dove si vede il tavolo» (`doveHTML`: Questo telefono · TV, la TV collegata si legge sulla
+  pillola) sostituisce «Collega la TV»; il foglio «Invita» ha «Chi è qui» (QR, codice) e «Chi è lontano» («Manda il
+  link»); `#/gioco/<id>/computer` apre il tavolo con i computer; tolti la pagina del computer e `prep`. Tombola contro
+  il computer (`games/tombola/bot.js`, 4 posti di base). Testi riscritti dall'inventario dello studio (anteprima del
+  link, scaffali, schede, gettoni, collegamento, «Usa questo schermo come TV», «Tocca di nuovo», «Non prendi niente»).
+  Con la TV collegata e un posto vuoto le proposte di gioco possono non entrare nel tetto di parole: resta «Cambia
+  gioco» sul chip del gioco. DA VERIFICARE SU IPHONE.

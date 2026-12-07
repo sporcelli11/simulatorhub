@@ -89,17 +89,17 @@ test('inizio: nessuna promessa «gratis, senza pubblicità, senza account» sott
   } finally { ricordo.set('tavolata.tavoli', null); }
 });
 
-test('la descrizione della pagina (meta description) dice niente da installare e non promette «gratis, senza pubblicità, senza account»', () => {
+test('la descrizione della pagina (meta description) dice che si gioca dal browser e non promette «gratis, senza pubblicità, senza account»', () => {
   const d = leggi('apps/hub/index.html').match(/<meta name="description" content="([^"]*)">/)?.[1] || '';
   assert.doesNotMatch(d, /gratis|senza pubblicità|senza account/i);
-  assert.match(d, /niente da installare/i);
+  assert.match(d, /dal browser/i, 'si gioca dal browser, senza installare (studio «Dove e contro chi»)');
   assert.ok(d.length <= 170, `descrizione di ${d.length} caratteri: i motori di ricerca tagliano dopo circa 160`);
 });
 
-test('l\'invito dice che basta toccare il link e non c\'è niente da installare', () => {
+test('l\'invito dice chi aspetta, il gioco, il link e il codice per chi lo scrive a mano (studio «Dove e contro chi»)', () => {
   const url = 'https://tavolata.example/#/t/ABCDE';
-  assert.equal(testoInvito('ABCDE', url, 'Briscola'), `Vieni a giocare a Briscola: tocca il link, niente da installare. ${url}`);
-  assert.equal(testoInvito('ABCDE', url), `Vieni al tavolo ABCDE: tocca il link, niente da installare. ${url}`);
+  assert.equal(testoInvito('ABCDE', url, 'Briscola', 'Anna'), `Anna ti aspetta a Briscola. ${url} · codice ABCDE`);
+  assert.equal(testoInvito('ABCDE', url), `Ti aspettano al tavolo. ${url} · codice ABCDE`);
   assert.doesNotMatch(testoInvito('ABCDE', url, 'Briscola'), /soldi|scommess|vincit/i);
 });
 
@@ -115,7 +115,7 @@ test('condividere un invito manda il link una volta sola: è già nel testo, non
 test('«Come funziona»: il tempo per il turno e il denaro; niente promesse «gratis», «senza pubblicità», «senza account» (non decise)', () => {
   const html = menuScreen({ view: 'come' }).html;
   const dom = Object.fromEntries([...html.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)].map((m) => [m[1], m[2]]));
-  assert.equal(dom['C’è un tempo per il turno?'], 'No: pensi quanto vuoi e nessuno può toglierti dal tavolo.');
+  assert.equal(dom['C’è un tempo per il turno?'], 'No, pensa quanto vuoi.');
   assert.ok(dom['Si gioca con il denaro?'], 'la domanda sul denaro resta');
   assert.equal(dom['Si paga qualcosa?'], undefined, 'la domanda sul prezzo non c’è più');
   for (const parola of ['gratis', 'pubblicità', 'senza account', 'niente account']) assert.equal((vista(html).match(new RegExp(parola, 'gi')) || []).length, 0, `«${parola}» non compare`);
@@ -188,7 +188,8 @@ const postiDa = (rules) => {
 };
 
 test('vero: il computer riceve solo la vista del suo posto e sceglie tra le mosse valide di quel posto (tick, table.js), con il minimo e il massimo dei posti', async () => {
-  for (const id of Object.keys(GAMES).filter((k) => GAMES[k].bot)){
+  // la Tombola no: il computer tiene le cartelle e non ha mai una mossa (il banco è una persona, games/tombola/bot.js)
+  for (const id of Object.keys(GAMES).filter((k) => GAMES[k].bot && k !== 'tombola')){
     for (const posti of postiDa(GAMES[id].rules)) await provaVistaDelComputer(id, posti);
   }
 });

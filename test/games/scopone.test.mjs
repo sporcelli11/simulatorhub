@@ -362,7 +362,7 @@ test('scopone: interfaccia — tocchi, scelta della presa, mano ordinata, fotogr
   const order = [...ui.hand(st, null).matchAll(/data-play="([A-Z]\d+)"/g)].map((x) => x[1]);
   assert.deepEqual(order, ['C1', 'D2', 'D7', 'B8', 'C9', 'S10'], 'la mano è in ordine di valore');
   assert.ok(ui.hand(st, null).includes('sn-mano n6'));
-  assert.ok(ui.hand(st, 'D2').includes('Tocca ancora per giocarla'));
+  assert.ok(ui.hand(st, 'D2').includes('Tocca di nuovo'));
   const html = ui.table(st);
   assert.ok(html.includes('Pino &lt;b&gt;') && !html.includes('Pino <b>'), 'i nomi sono protetti');
   for (const c of s0.table) assert.ok(html.includes(`data-card="${c}"`));

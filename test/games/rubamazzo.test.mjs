@@ -283,7 +283,7 @@ test('rubamazzo: interfaccia — tocchi, gesti (prendi, ruba, lascia: punti d\'a
   assert.ok(/data-card="B4"/.test(ui.table(st1, 'C4')) && ui.table(st1, 'C4').includes('rm-scelta'), 'la carta da prendere');
   assert.ok(!ui.table(st1, null).includes('rm-scelta'));
   assert.deepEqual(ui.tap(st1, 'D9', 'D9'), { action: ruba('D9', 2), sel: null }, 'una sola mossa: il secondo tocco gioca');
-  assert.ok(ui.hand(st1, 'D9').includes('Tocca ancora per giocarla'));
+  assert.ok(ui.hand(st1, 'D9').includes('Tocca di nuovo'));
   const two = state({ n: 3, hands: [['D9', 'C3'], ['B1'], ['B2']], table: ['B4'], piles: [[], [], ['B3', 'B9']], stock: ['C1', 'C5', 'C6'] });
   const st2 = { ...st, view: rubamazzo.view(two, 0), legal: rubamazzo.legal(two, 0) };
   assert.deepEqual(ui.tap(st2, 'D9', 'D9'), { sel: 'D9' }, 'ruba o cala: due scelte');

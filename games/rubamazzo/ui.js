@@ -127,7 +127,7 @@ export default {
     if (!turno) frase = v.showMove ? mossa(st, v.showMove) : v.turn != null ? tocca(st, v.turn) : unAttimo();
     else if (!moves) frase = must ? 'Devi prendere' : tuoTurno();
     else if (!moves.length) frase = perche(st);
-    else if (moves.length === 1) frase = !moves[0].take.length && moves[0].ruba == null ? 'Non prende niente' : 'Tocca ancora per giocarla';
+    else if (moves.length === 1) frase = !moves[0].take.length && moves[0].ruba == null ? 'Non prendi niente' : 'Tocca di nuovo';
     else frase = 'Scegli che cosa prendere';
     return `${momento(frase, { turno })}<div class="mano rm-mano n${hand.length}">${cards}</div>`;
   },

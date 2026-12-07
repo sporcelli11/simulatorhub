@@ -1,6 +1,6 @@
 // Piccoli archivi del dispositivo, sempre protetti: in navigazione privata o con i dati bloccati non si rompe nulla.
 // Chiavi in uso (docs/gaming-hub/redesign/00-direzione-creativa.md §9.1):
-//   sessionStorage (memo): tavolata.tv.<CODICE> (trasmissione da riprendere), tavolata.modo.<CODICE> (tv · insieme · solo)
+//   sessionStorage (memo): tavolata.tv.<CODICE> (trasmissione da riprendere), tavolata.modo.<CODICE> (dove si vede il tavolo: tv · telefoni), tavolata.contro.<CODICE> (amici · computer)
 //     e tavolata.sigillo (mazzo sigillato: per ogni impronta del via il proprio numero e le carte avute; controlla.js)
 //   localStorage (ricordo): tavolata.conferma ('uno' | 'due'), tavolata.silenzioso ('1': niente vibrazione quando tocca
 //     a te, turno.js), tavolata.intro, tavolata.giocato.<id>, tavolata.aiuto.*,

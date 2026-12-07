@@ -6,10 +6,12 @@
 //   - regole del gioco (#foglio-regole), con le varianti in uso al tavolo;
 //   - conferma (#conferma): una domanda, un sì e un no;
 //   - il nome (#foglio-nome): «Cambia» accanto al proprio nome (08 S16);
-//   - come giocate (#foglio-modi): «Come giocate a …?» dal tocco su un gioco o da «Gioca» sulla sua scheda;
-//   - cambia gioco (#foglio-giochi): il catalogo del modo, i giochi adatti in cima (08 S27);
-//   - dal tavolo (09 §4): Invita (#foglio-invita: codice grande, QR, «Condividi il link»), Computer (#foglio-computer:
-//     tre livelli, il conto dei posti), e per il capotavola le regole con le scelte in cima (#foglio-regole);
+//   - contro chi (#foglio-modi): «Con gli amici» o «Contro il computer», dal tocco su un gioco o da «Gioca» sulla sua
+//     scheda (studio «Dove e contro chi» del 07/12);
+//   - cambia gioco (#foglio-giochi): il catalogo, i giochi adatti in cima (08 S27);
+//   - dal tavolo (09 §4): Invita (#foglio-invita: per chi è qui il QR e il codice, per chi è lontano «Manda il link»),
+//     il computer seduto (#foglio-computer: il suo livello, «Togli»), e per il capotavola le regole con le scelte in
+//     cima (#foglio-regole);
 //   - le prese (#foglio-prese): a fine smazzata le carte prese da ognuno, per seme, e il contatore (prese.js);
 //   - controlla la partita (#foglio-controlla): a partita finita le spunte del mazzo sigillato e le carte date
 //     (controlla.js); nel menu «⋯» l'impronta del mazzo, in partita e alla fine.
@@ -22,10 +24,10 @@ import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML } from './regole.js';
 import { conferma, silenzioso, suoni } from './store.js';
 import { puoVibrare } from './turno.js';
-import { MODI, cartaGioco, modoDelGioco } from './menu.js';
+import { MODI, LIVELLI, cartaGioco, modoDelGioco } from './menu.js';
 import { GAMES } from '../../../games/index.js';
-import { qrSvg, postiTavolo, mancano } from './salotto.js';
-import { dato, datiHTML, giocatori, durata, codice, stato, soloVoce } from './dati.js';
+import { qrSvg, mancano } from './salotto.js';
+import { dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
 import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
 import { controllaHTML } from './controlla.js';
@@ -159,50 +161,51 @@ export function chiediNome(nome = ''){
   d.querySelector('input')?.select();
 }
 
-// ---------- come giocate (Home ripensata del 07/12) ----------
-/** «Come giocate a …?»: il tocco su un gioco di «Che gioco?» o «Gioca» sulla sua scheda. Quattro situazioni (MODI di
- *  menu.js) con una parola di spiegazione; quella dell'ultima volta per questo gioco è segnata «Ultima volta» (la prima
- *  volta, per la Tombola, «Consigliato» sulla TV: il tabellone). Contro il computer spento, con il motivo, nei giochi
- *  senza computer. scheda: il foglio si apre dalla scheda del gioco (non serve il collegamento «Come si gioca»). */
+// ---------- contro chi (studio «Dove e contro chi», proposta 1) ----------
+/** Dopo il gioco una domanda sola: «Con gli amici» (qui o lontani) o «Contro il computer». Dove si vede il tavolo e
+ *  gli inviti si scelgono poi nel tavolo, uguale nei due casi. La scelta dell'ultima volta per questo gioco è segnata
+ *  «Ultima volta». Contro il computer spento, con il motivo, solo nei giochi senza computer (Mercante in rete).
+ *  scheda: il foglio si apre dalla scheda del gioco (non serve il collegamento alle regole). */
 export function scegliModo(id, { scheda = false } = {}){
   const g = gameInfo(id);
   if (!g) return;
   const p = GAMES[id]?.rules.players, minimo = p ? (p.allowed ? Math.min(...p.allowed) : p.min) : 2;
-  const ultimo = modoDelGioco(id), segnato = ultimo || (id === 'tombola' ? 'tv' : null);
+  const ultimo = modoDelGioco(id);
   const d = finestra('foglio-modi', 'foglio-modi');
   const scelta = (m) => {
     const no = m.id === 'computer' && !g.computer;
-    const segno = !no && m.id === segnato ? `<em class="modo-segno">${ultimo ? 'Ultima volta' : 'Consigliato'}</em>` : '';
-    return `<button type="button" class="modo-scelta${m.id === segnato ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
-      <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b><small>${no ? `Da ${minimo} persone` : m.nota}</small></span>${segno}</button>`;
+    const segno = !no && m.id === ultimo ? '<em class="modo-segno">Ultima volta</em>' : '';
+    const nota = no ? `Da ${minimo} persone` : m.nota;
+    return `<button type="button" class="modo-scelta${m.id === ultimo ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
+      <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b>${nota ? `<small>${nota}</small>` : ''}</span>${segno}</button>`;
   };
-  d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">Come giocate a ${esc(g.name)}?</h2>
+  d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">${cartaGioco(g)}<span>${esc(g.name)}</span></h2>
     <div class="modi-scelta">${MODI.map(scelta).join('')}</div>
-    ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Come si gioca</a></p>`}`;
+    ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Regole</a></p>`}`;
   apri(d);
 }
 
 // ---------- cambia gioco (08 S27) ----------
 /** Con p persone (i computer non contano): va, va con il computer (bot), o il motivo per cui no, con le parole del
  *  salotto («Manca 1 giocatore», «Siete troppi: si gioca in 4»). */
-function adatto(id, p, computer){
+function adatto(id, p){
   const rules = GAMES[id].rules, pl = rules.players;
   const ok = pl.allowed || Array.from({ length: pl.max - pl.min + 1 }, (_, i) => pl.min + i);
-  if (computer || seatsAllowed(rules, p)) return { si: true };
+  if (seatsAllowed(rules, p)) return { si: true };
   if (ok.some((k) => k > p) && GAMES[id].bot) return { si: true, bot: true };
   return { si: false, motivo: mancano(rules, p) };
 }
 /** Sotto il nome: «con il computer» (l'icona del computer e la parola) o il motivo per cui no (una frase). */
 const notaRiga = (a) => (a.bot ? `<span class="gioco-riga-nota">${ICON.bot}<span>con il computer</span></span>`
   : a.motivo ? `<span class="gioco-riga-nota">${esc(a.motivo)}</span>` : '');
-/** Il catalogo del modo per cambiare gioco: prima quelli che vanno, poi gli altri spenti con il motivo; in ogni gruppo
- *  i Classici prima del Natale. Contro il computer solo i giochi con il computer. ctx: { st, modo } → html. */
-export function cambiaGiocoHTML({ st, modo }){
+/** Il catalogo per cambiare gioco: prima quelli che vanno, poi gli altri spenti con il motivo; in ogni gruppo i
+ *  Classici prima del Natale. Contro il computer (da soli) i giochi senza computer restano tra gli altri, con il
+ *  motivo. ctx: { st } → html. */
+export function cambiaGiocoHTML({ st }){
   const p = st.table.members.filter((m) => !m.bot).length;
-  const computer = modo === 'computer';
-  const lista = giocabili().filter((x) => x.id !== st.table.game && (!computer || x.computer))
+  const lista = giocabili().filter((x) => x.id !== st.table.game)
     .sort((a, b) => (a.categoria === 'classici' ? 0 : 1) - (b.categoria === 'classici' ? 0 : 1))
-    .map((x) => ({ x, a: adatto(x.id, p, computer) }));
+    .map((x) => ({ x, a: adatto(x.id, p) }));
   // la carta del gioco, il nome e le persone e i minuti come nel catalogo (solo per l'occhio: il nome del pulsante è
   // il gioco con la sua nota)
   const riga = ({ x, a }) => `<button type="button" class="gioco-riga${a.bot || a.motivo ? ' con-nota' : ''}" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}>${cartaGioco(x)}<b>${esc(x.name)}</b>${datiHTML([giocatori(x), durata(x)], { classe: 'gioco-riga-dati', nascosta: true })}${notaRiga(a)}</button>`;
@@ -219,39 +222,38 @@ export function apriCambiaGioco(ctx){
   d.scrollTop = 0;
 }
 
-// ---------- dal tavolo: Invita e Computer (09 §4) ----------
-/** Invita (modo telefoni, «+» e «Invita»): il codice grande, il QR, il link da condividere. Il codice si vede grande e
- *  il lettore di schermo lo legge lettera per lettera (testo nascosto, come il codice della lega). */
+// ---------- dal tavolo: Invita e il computer seduto (09 §4, studio «Dove e contro chi») ----------
+/** Invita (il posto vuoto, «Invita» nel menu «⋯»): «A distanza» è diventato questo foglio. Per chi è qui il QR e il
+ *  codice (il lettore di schermo lo legge lettera per lettera), per chi è lontano «Manda il link». */
 export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Invita</h2>
-    <div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
-      <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(location.host)}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}, su ${location.host}`)}</p></div>
-    <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Condividi il link</span></button>`;
-/** Il testo dell'invito che parte con «Condividi il link» (main.js, condividi): basta toccare il link, niente da
- *  installare (01-voce-degli-utenti.md §6.1, voce 10; schema P27). nome: il gioco scelto, se c'è. */
-export const testoInvito = (code, url, nome = '') => `${nome ? `Vieni a giocare a ${nome}` : `Vieni al tavolo ${code}`}: tocca il link, niente da installare. ${url}`;
+    <section class="invita-parte" aria-labelledby="invita-qui"><h3 id="invita-qui">Chi è qui</h3>
+      <div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
+      <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(location.host)}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}, su ${location.host}`)}</p></div></section>
+    <section class="invita-parte" aria-labelledby="invita-lontano"><h3 id="invita-lontano">Chi è lontano</h3>
+      <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
+/** Il messaggio che parte con «Manda il link» (main.js, condividi): chi aspetta, il gioco, il link e il codice per chi
+ *  lo scrive a mano. chi: il nome di chi invita; nome: il gioco scelto, se c'è. */
+export const testoInvito = (code, url, nome = '', chi = '') => `${chi ? `${chi} ti aspetta` : 'Ti aspettano'} ${nome ? `a ${nome}` : 'al tavolo'}. ${url} · codice ${code}`;
 export function apriInvita(code){
   const d = finestra('foglio-invita', 'foglio-invita');
   d.innerHTML = invitaHTML(code);
   apri(d);
 }
-/** Computer: un livello = un computer seduto in più. Il foglio resta aperto (per due computer due tocchi). */
-export function computerHTML(st){
-  const rules = GAMES[st.table.game]?.rules;
-  const n = st.table.members.length;
-  const pl = rules?.players, max = pl ? (pl.allowed ? Math.max(...pl.allowed) : pl.max) : n;
-  const pieno = n >= max;
-  // i posti: le persone e i computer seduti sui posti del tavolo, sempre con la parola («2 di 4 posti», mai «2 di 4»)
-  const conta = dato({ ico: 'persone', valore: `${n} di ${postiTavolo(rules, n)} posti` });
-  return `${chiudiX}<h2 id="foglio-computer-titolo">Computer</h2>
-    <p class="computer-conta" role="status">${conta}</p>
-    <div class="livelli">${[['facile', 'Facile'], ['normale', 'Normale'], ['bravo', 'Bravo']].map(([v, t]) => `<button type="button" class="bt vetro" data-act="bot" data-val="${v}" ${pieno ? 'disabled' : ''}>${ICON.bot}<span>${t}</span></button>`).join('')}</div>
-    ${pieno ? `<p class="nota">${stato('pieno', { voce: 'Tavolo pieno' })}</p>` : ''}
-    <form method="dialog" class="foglio-piede"><button class="bt"><span>Fatto</span></button></form>`;
+/** Il computer seduto, toccato dal capotavola nel salotto: il suo livello (tre scelte con una riga ciascuna) e
+ *  «Togli». Il livello cambia subito al tavolo; il foglio resta aperto. m: il computer al tavolo. */
+export function livelloHTML(m){
+  return `${chiudiX}<h2 id="foglio-computer-titolo">${ICON.bot}<span>${esc(m.name)}</span></h2>
+    <div class="livelli" role="radiogroup" aria-label="Livello">${LIVELLI.map((l) => `<button type="button" class="livello-scelta" role="radio" aria-checked="${m.bot === l.id}" data-act="bot-livello" data-id="${m.id}" data-val="${l.id}"><b>${l.name}</b><small>${l.nota}</small></button>`).join('')}</div>
+    <div class="barra-scelte"><button type="button" class="bt vetro" data-act="via-bot" data-id="${m.id}">${ICON.chiudi}<span>Togli</span></button>
+      <form method="dialog"><button class="bt"><span>Fatto</span></button></form></div>`;
 }
-export function apriComputer(ctx){
-  if (!ctx.st?.table.game) return;
+/** Apre il foglio del computer id (solo il capotavola, nel salotto). */
+export function apriComputer(ctx, id){
+  const m = ctx.st?.table.members.find((x) => x.id === id && x.bot);
+  if (!m || !ctx.st.me?.capo || ctx.st.table.phase !== 'salotto') return;
   const d = finestra('foglio-computer', 'foglio-computer');
-  d.innerHTML = computerHTML(ctx.st);
+  d.dataset.id = id;
+  d.innerHTML = livelloHTML(m);
   apri(d);
 }
 // ---------- «Controlla la partita» (mazzo sigillato, G13): i controlli li fa il telefono (controlla.js) ----------
@@ -304,15 +306,17 @@ export function aggiornaPrese(html){
   d.scrollTop = su;
 }
 
-/** I fogli aperti seguono il tavolo: il conto del foglio Computer, le scelte delle regole del capotavola. */
+/** I fogli aperti seguono il tavolo: il livello del computer, le scelte delle regole del capotavola. */
 export function aggiornaFogli(ctx){
   const st = ctx.st;
   if (!st) return;
   // il foglio dei controlli resta della sua partita: con la partita nuova si chiude
   const fc = document.getElementById('foglio-controlla');
   if (fc?.open && (!st.prova || fc.dataset.impronta !== (st.table.impronta || ''))) chiudiPiano(fc);
+  // il foglio del computer segue il suo livello; si chiude se il computer non c'è più (Togli) o la partita parte
   const pc = document.getElementById('foglio-computer');
-  if (pc?.open && st.table.game && st.me?.capo && st.table.phase === 'salotto') pc.innerHTML = computerHTML(st);
+  const bot = pc?.open && st.table.members.find((m) => m.bot && m.id === pc.dataset.id);
+  if (bot && st.me?.capo && st.table.phase === 'salotto') pc.innerHTML = livelloHTML(bot);
   else if (pc?.open) pc.close();
   const sc = document.querySelector('#foglio-regole[open] .regole-scelte');
   if (sc && st.me?.capo && st.table.phase === 'salotto' && st.table.game === sc.closest('dialog').dataset.gioco){

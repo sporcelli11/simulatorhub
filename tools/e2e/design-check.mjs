@@ -1,8 +1,7 @@
 // Controllo del design delle pagine dell'hub (criterio A-8, docs/gaming-hub/redesign/00-direzione-creativa.md §10):
 // contrasto, misure del testo, bersagli da toccare, trabocco orizzontale e testi sovrapposti, con lib/misure.mjs.
-// Pagine: inizio, catalogo del modo (TV e computer), categoria, scheda (senza modo, con il foglio dei modi; in modo
-// computer con il riquadro), regole, contro il computer, entra, nome (chi apre e chi entra), tavolo con i telefoni e i
-// fogli Invita, Computer e regole del capotavola, salotto (capotavola e
+// Pagine: inizio, catalogo, categoria, scheda (con il foglio «Con gli amici / Contro il computer»), regole, entra,
+// nome (chi apre e chi entra), tavolo con i telefoni e i fogli Invita, livello del computer e regole del capotavola, salotto (capotavola e
 // ospite) con i fogli sopra (menu «⋯», regole, conferma dell'uscita, nome, cambia gioco), mazzo, come funziona e TV in attesa;
 // a 360×640, 412×915, 1366×768 e 1920×1080; con l'orologio
 // al 04/12/2026 (feste) e al 15/06/2026. La TV in attesa si misura con le soglie della TV (testo ≥ 24 px, niente
@@ -23,8 +22,8 @@ await mkdir(OUT, { recursive: true });
 const MISURE = [[360, 640], [412, 915], [1366, 768], [1920, 1080]];
 const STAGIONI = { feste: '2026-12-04T10:00:00', estate: '2026-06-15T10:00:00' };
 // pagina: rotta, oppure [rotta, modo ricordato in tavolata.modo]
-const MENU = { inizio: '/', 'modo-tv': ['/modo/tv', 'tv'], 'modo-pc': ['/modo/computer', 'computer'], categoria: '/giochi/classici', natale: '/giochi/natale',
-  scheda: '/gioco/briscola', 'scheda-pc': ['/gioco/scopa', 'computer'], regole: '/gioco/burraco/regole', computer: '/gioco/scopone/computer', entra: '/entra', mazzo: '/mazzo', come: '/come' };
+const MENU = { inizio: '/', catalogo: '/gioca', categoria: '/giochi/classici', natale: '/giochi/natale',
+  scheda: '/gioco/briscola', regole: '/gioco/burraco/regole', entra: '/entra', mazzo: '/mazzo', come: '/come' };
 const wanted = new Set(process.argv.slice(2));
 const vuoi = (p) => !wanted.size || wanted.has(p);
 
@@ -63,7 +62,7 @@ try {
           await p.goto(`${srv.url}/#${rotta}`); await p.waitForSelector('.pagina');
           if (vuoi(pagina)) await misura(p, pagina, w, h, stagione);
           if (pagina === 'scheda' && vuoi('fogli')){
-            // scheda aperta da un link, senza modo: «Gioca» apre il foglio dei tre modi (08 S8)
+            // scheda aperta da un link: «Gioca» apre il foglio «Con gli amici» o «Contro il computer»
             await p.click('[data-act="scegli-modo"]'); await p.waitForSelector('#foglio-modi[open]');
             await misura(p, 'foglio-modi', w, h, stagione, 'telefono', { sovrapposizioni: false });
           }
@@ -71,11 +70,11 @@ try {
       }
       // al tavolo: nome di chi apre, salotto del capotavola, nome di chi entra, salotto dell'ospite, TV in attesa
       if (!['nome', 'salotto', 'fogli', 'ospite', 'tv', 'telefoni'].some(vuoi)) continue;
-      const cAnna = await contesto(w, h, quando, 'tv'), cBruno = await contesto(w, h, quando);
+      const cAnna = await contesto(w, h, quando), cBruno = await contesto(w, h, quando);
       try {
         const anna = await cAnna.newPage();
-        // con la TV il tocco sul gioco del catalogo apre subito il tavolo (08 S8)
-        await anna.goto(`${srv.url}/#/modo/tv`); await anna.click('[data-apri="scopa"]'); await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="tv"]');
+        // il gioco nel catalogo, poi «Con gli amici»: il tavolo
+        await anna.goto(`${srv.url}/#/gioca`); await anna.click('[data-apri="scopa"]'); await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
         await anna.waitForSelector('[data-form="nome"]');
         if (vuoi('nome')) await misura(anna, 'nome-apre', w, h, stagione);
         await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
@@ -102,9 +101,10 @@ try {
           await anna.click('.salotto [data-act="regole-tavolo"]'); await anna.waitForSelector('#foglio-regole[open] .regole-scelte');
           await misura(anna, 'foglio-regole-capo', w, h, stagione, 'telefono', { sovrapposizioni: false });
           await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
-          await anna.click('.salotto [data-act="foglio-computer"]'); await anna.waitForSelector('#foglio-computer[open]');
+          await anna.click('.salotto .posto-computer >> nth=0'); await anna.waitForSelector('.salotto .chip-livello');
+          await anna.click('.salotto .chip-livello'); await anna.waitForSelector('#foglio-computer[open]');
           await misura(anna, 'foglio-computer', w, h, stagione, 'telefono', { sovrapposizioni: false });
-          await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
+          await anna.click('#foglio-computer [data-act="via-bot"]'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
           await anna.click('.salotto [data-act="cambia-gioco"]'); await anna.waitForSelector('#foglio-giochi[open]');
           await misura(anna, 'foglio-giochi', w, h, stagione, 'telefono', { sovrapposizioni: false });
           await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
@@ -122,17 +122,17 @@ try {
           } finally { await cTv.close(); }
         }
       } finally { await cAnna.close(); await cBruno.close(); }
-      // ognuno dal suo telefono: il tavolo con «Invita» grande e il foglio con codice e QR
+      // da sola con i posti vuoti: «Invita» e «Computer» su ogni posto, il foglio «Invita» con QR, codice e link
       if (!['telefoni', 'fogli'].some(vuoi)) continue;
-      const cTel = await contesto(w, h, quando, 'telefoni');
+      const cTel = await contesto(w, h, quando);
       try {
         const elena = await cTel.newPage();
-        await elena.goto(`${srv.url}/#/modo/telefoni`); await elena.click('[data-apri="briscola"]'); await elena.click('#foglio-modi [data-act="modo-gioco"][data-modo="telefoni"]');
+        await elena.goto(`${srv.url}/#/gioca`); await elena.click('[data-apri="briscola"]'); await elena.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
         await elena.fill('input[name="name"]', 'Elena'); await elena.click('[data-form="nome"] button[type="submit"]');
         await elena.waitForSelector('.salotto [data-act="via"]');
         if (vuoi('telefoni')) await misura(elena, 'salotto-telefoni', w, h, stagione);
         if (vuoi('fogli')){
-          await elena.click('.salotto .bt[data-act="invita"]'); await elena.waitForSelector('#foglio-invita[open]');
+          await elena.click('.salotto .posto-invita >> nth=0'); await elena.waitForSelector('#foglio-invita[open]');
           await misura(elena, 'foglio-invita', w, h, stagione, 'telefono', { sovrapposizioni: false });
         }
       } finally { await cTel.close(); }

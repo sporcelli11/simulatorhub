@@ -75,7 +75,7 @@ test('«Scambia»: ogni pedina si sceglie (niente «Cambia» né «Togli»), la 
   const prima = lobbyHTML(r, st, gameInfo('briscola'), { modo: 'tv', scambio: { primo: null } });
   assert.match(prima, /<ul class="membri pedine scambia">/);
   assert.equal(conta(prima, /data-act="coppia"/g), 4, 'quattro pedine da toccare');
-  assert.ok(!/data-act="(cambia-nome|via-bot)"/.test(prima), 'mentre scambia, la pedina non cambia il nome e non toglie il computer');
+  assert.ok(!/data-act="(cambia-nome|via-bot|foglio-computer)"/.test(prima), 'mentre scambia, la pedina non cambia il nome e non toglie il computer');
   assert.match(prima, /data-act="coppia" data-id="[^"]+" aria-pressed="false" aria-label="Scambia te"/);
   assert.match(prima, new RegExp(`data-act="coppia" data-id="${bruno.id}" aria-pressed="false" aria-label="Scambia Bruno"`));
   assert.match(prima, /aria-label="Scambia [^"]+ \(computer\)"/);

@@ -1,9 +1,10 @@
 // Prova nel browser (L1) del Gaming Hub sui percorsi della Home ripensata del 07/12: l'Inizio è un benvenuto con «Gioca»;
-// «Gioca» porta a «Che gioco?» (Classici prima, poi Natale) e il tocco sul gioco apre «Come giocate a …?». Una TV
+// «Gioca» porta a «Che gioco?» (Classici prima, poi Natale) e il tocco sul gioco apre «Con gli amici» o «Contro il
+// computer» (studio «Dove e contro chi» del 07/12: il tavolo è l'unico posto dove si prepara la partita). Una TV
 // (la pagina che si trasmette) e due telefoni giocano una briscola intera mentre una terza persona arriva a partita
 // iniziata e si siede dopo; poi «Cambia gioco» (S27) porta alla tombola, il capotavola lascia il tavolo, e una partita
 // da soli contro il computer dal catalogo del modo (S9). Al tavolo di casa (backlog #6 passo 1, #13, #14, #15): il nome
-// con un tocco, «Nonna 2», «Cambia», «Aggiungi il computer» e i giochi che vanno con chi c'è, il computer che si
+// con un tocco, «Nonna 2», «Cambia», «Computer» sul posto vuoto e i giochi che vanno con chi c'è, il computer che si
 // riconosce e chi si è scollegato, sull'altro telefono e sulla TV. In partita: «Ti avvisa quando tocca a te» (backlog
 // 25), con navigator.vibrate finto che conta le vibrazioni, il titolo della pagina e «Silenzioso» nel menu «⋯».
 // Posti (backlog 3 e 11): Briscola a 4 con due telefoni e due computer, i telefoni in coppia («Noi» e «Loro», la TV,
@@ -58,7 +59,7 @@ async function vaiAiGiochi(p){
   await p.click('.inizio .gioca-home');
   await p.waitForSelector('.catalogo .scaffale');
 }
-/** Nel catalogo: il tocco sul gioco apre «Come giocate a …?», poi la situazione. */
+/** Nel catalogo: il tocco sul gioco apre il foglio, poi «Con gli amici» (amici) o «Contro il computer» (computer). */
 async function giocaA(p, id, modo){
   await p.click(`.catalogo [data-apri="${id}"]`);
   await p.click(`#foglio-modi [data-act="modo-gioco"][data-modo="${modo}"]`);
@@ -95,7 +96,7 @@ try {
   assert.deepEqual(await anna.evaluate(() => browserMancano(window)), [], 'Chromium passa il controllo dei browser vecchi');
   assert.equal(await anna.getAttribute('html', 'data-vecchio'), null);
   assert.equal(await anna.locator('.inizio .carta-modo').count(), 0, 'niente mano dei modi');
-  for (const m of ['tv', 'telefoni', 'distanza', 'computer']) assert.equal(await anna.locator(`.inizio .modi-icone [data-modo="${m}"]`).count(), 1, `situazione ${m}`);
+  assert.equal(await anna.locator('.inizio .modi-icone').count(), 0, 'niente icone dei modi (studio «Dove e contro chi»)');
   assert.equal(await anna.title(), 'Desco');
   assert.equal((await anna.textContent('.inizio .gioca-home')).trim(), 'Gioca');
   assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
@@ -132,24 +133,28 @@ try {
   await anna.goto(`${srv.url}/#/gioco/briscola`); await anna.waitForSelector('.scheda-gioco [data-act="scegli-modo"]');
   await shot(anna, '03-scheda');
 
-  step('«Che gioco?» → Briscola → «Sulla TV» apre il tavolo; nome; «Collega la TV»');
-  await anna.goto(`${srv.url}/#/gioca`); await giocaA(anna, 'briscola', 'tv');
+  step('«Che gioco?» → Briscola → «Con gli amici» apre il tavolo; nome; il codice piccolo in alto, «Dove si vede il tavolo»');
+  await anna.goto(`${srv.url}/#/gioca`); await giocaA(anna, 'briscola', 'amici');
   await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
-  await anna.waitForSelector('.salotto [data-act="cast"]');
+  await anna.waitForSelector('.salotto .dove-tavolo');
   const code = codiceDi(anna);
   assert.match(code || '', /^[A-HJ-NP-Z]{5}$/, `codice nell'indirizzo: ${anna.url()}`);
-  assert.equal(await anna.locator('[data-act="cast"]').count(), 1, 'la TV compare una volta sola (R1)');
-  await shot(anna, '04a-tavolo-collega-tv');
+  assert.equal((await anna.textContent('.salotto .testa-codice b')).trim(), code, 'il codice piccolo in alto');
+  assert.equal(await anna.locator('.salotto [data-act="cast"], .salotto .pannello-codice').count(), 0, 'niente «Collega la TV» a parte e niente riquadro del QR');
+  assert.equal(await anna.getAttribute('.salotto [data-act="dove"][data-val="telefono"]', 'aria-checked'), 'true', 'di base il tavolo si vede su questo telefono');
+  assert.equal(await anna.locator('.salotto .posto-riga.libero.con-scelte').count(), 2, 'due posti vuoti con «Invita» e «Computer»');
+  await shot(anna, '04a-tavolo-amici');
 
-  step('trasmissione: senza Chromecast il pulsante spiega le strade; la TV apre la pagina del tavolo e il passo si chiude');
-  await anna.click('.salotto [data-act="cast"]');
+  step('«Dove si vede il tavolo» → «TV»: senza Chromecast l\'aiuto spiega le strade; la TV apre la pagina del tavolo, «TV collegata»');
+  await anna.click('.salotto [data-act="dove"][data-val="tv"]');
   await anna.waitForSelector('#aiuto-tv[open]', { timeout: 4000 }).then(() => shot(anna, '04b-aiuto-tv')).catch(() => {});
   if (await anna.locator('#aiuto-tv[open]').count()) await anna.keyboard.press('Escape');
+  assert.equal(await anna.locator('.salotto .pillola.da-collegare').count(), 1, 'la TV scelta, non ancora collegata');
   await tv.goto(`${srv.url}/#/tv/${code}`);
   await tv.waitForSelector('.tv-codice');
   assert.equal((await tv.textContent('.tv-codice')).trim(), code);
-  await anna.waitForFunction(() => !document.querySelector('.salotto [data-act="cast"]'), null, { timeout: 3000 });
-  assert.match(await nomeTavolo(anna), /TV collegata/);
+  await anna.waitForFunction(() => /TV collegata/.test(document.querySelector('.salotto .dove-tavolo [data-val="tv"]')?.textContent || ''), null, { timeout: 3000 });
+  assert.equal(await anna.locator('.salotto .pillola.da-collegare').count(), 0);
 
   step('Bruno entra con il codice e il nome');
   await bruno.goto(`${srv.url}/#/entra`);
@@ -160,7 +165,7 @@ try {
   await bruno.waitForSelector('.salotto');
   await tv.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 2);
   assert.equal(await bruno.locator('[data-act="via"]').count(), 0, 'solo il capotavola dà il via');
-  assert.equal(await bruno.locator('[data-act="cast"]').count(), 0, 'l\'ospite non collega la TV');
+  assert.equal(await bruno.locator('[data-act="cast"], [data-act="dove"]').count(), 0, 'l\'ospite non collega la TV');
 
   step('menu «⋯» del tavolo: il foglio delle regole ha le sezioni (A-6)');
   await anna.click('.salotto-testa [data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]'); await shot(anna, '04c-menu-tavolo');
@@ -324,39 +329,50 @@ try {
   console.log(`  Bruno capotavola in ${Date.now() - t4} ms`);
   assert.ok(!(await anna.textContent('.inizio')).includes(code), 'il tavolo lasciato non si propone più');
 
-  step('«A distanza»: il tavolo si apre con l\'invito già aperto (QR, codice, «Condividi il link»); la volta dopo «Ultima volta»');
+  step('«A distanza» è il link dell\'invito: dal posto vuoto «Invita» apre il foglio (QR e codice, «Manda il link»); la volta dopo «Ultima volta»');
   {
     const lontano = await page({ ...devices['Pixel 7'] }, 'lontano');
     await lontano.goto(`${srv.url}/#/gioca`); await lontano.waitForSelector('.catalogo .scaffale');
-    await giocaA(lontano, 'scopa', 'distanza');
+    await giocaA(lontano, 'scopa', 'amici');
     await lontano.fill('input[name="name"]', 'Zia'); await lontano.click('[data-form="nome"] button[type="submit"]');
-    await lontano.waitForSelector('#foglio-invita[open] [data-act="condividi"]');
-    assert.equal(await lontano.locator('.salotto [data-act="cast"]').count(), 0, 'a distanza niente TV');
-    await shot(lontano, '12c-distanza-invito');
+    await lontano.click('.salotto .posto-riga.libero [data-act="invita"] >> nth=0');
+    await lontano.waitForSelector('#foglio-invita[open] .invita-qr');
+    assert.match(await lontano.textContent('#foglio-invita'), /Chi è qui[\s\S]*Chi è lontano[\s\S]*Manda il link/);
+    await shot(lontano, '12c-invita');
     await lontano.keyboard.press('Escape');
     await lontano.goto(`${srv.url}/#/gioca`); await lontano.click('.catalogo [data-apri="scopa"]');
-    assert.equal(await lontano.getAttribute('#foglio-modi .segnato', 'data-modo'), 'distanza', 'il modo dell\'ultima volta per la Scopa');
+    assert.equal(await lontano.getAttribute('#foglio-modi .segnato', 'data-modo'), 'amici', 'la scelta dell\'ultima volta per la Scopa');
     assert.equal((await lontano.textContent('#foglio-modi .segnato .modo-segno')).trim(), 'Ultima volta');
     await lontano.context().close();
   }
 
-  step('da soli contro il computer: Inizio → «Gioca» → Briscola → «Contro il computer» → «Inizia» (S9, A-3)');
+  step('da soli contro il computer: Inizio → «Gioca» → Briscola → «Contro il computer» → il tavolo con il computer → «Via!»');
   const solo = await page({ ...devices['Pixel 7'] }, 'solo');
   await spiaAvvisi(solo);
   await solo.goto(srv.url); await solo.waitForSelector('.inizio');
   await vaiAiGiochi(solo);
-  // la Tombola si vede (nessun gioco sparisce) ma contro il computer è spenta, con il motivo
+  // la Tombola contro il computer c'è (07/12); Mercante in rete no, con il motivo
   await solo.click('.catalogo [data-apri="tombola"]');
-  assert.equal(await solo.locator('#foglio-modi button[data-modo="computer"]').isDisabled(), true, 'Tombola: contro il computer spento');
-  assert.match(await solo.textContent('#foglio-modi button[data-modo="computer"]'), /Da 2 persone/);
-  assert.equal((await solo.textContent('#foglio-modi .segnato .modo-segno')).trim(), 'Consigliato', 'Tombola: la TV consigliata');
+  assert.equal(await solo.locator('#foglio-modi button[data-modo="computer"]').isDisabled(), false, 'Tombola: contro il computer');
   await solo.keyboard.press('Escape'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await giocaA(solo, 'briscola', 'computer'); await solo.waitForSelector('[data-form="computer"]');
-  await solo.click('[data-act="livello"][data-val="bravo"]');
-  if (await solo.locator('[data-form="computer"] input[name="name"]').count()) await solo.fill('[data-form="computer"] input[name="name"]', 'Dario');
-  await shot(solo, '13b-computer');
+  await solo.click('.catalogo [data-apri="mercante-in-rete"]');
+  assert.equal(await solo.locator('#foglio-modi button[data-modo="computer"]').isDisabled(), true, 'Mercante in rete: contro il computer spento');
+  assert.match(await solo.textContent('#foglio-modi button[data-modo="computer"]'), /Da 3 persone/);
+  await solo.keyboard.press('Escape'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await giocaA(solo, 'briscola', 'computer');
+  await solo.fill('input[name="name"]', 'Dario'); await solo.click('[data-form="nome"] button[type="submit"]');
+  await solo.waitForSelector('.salotto .chip-livello');
+  assert.equal(await solo.locator('.salotto .testa-codice, .salotto [data-act="invita"]').count(), 0, 'contro il computer niente codice e niente inviti');
+  // il livello: si tocca il computer seduto
+  await solo.click('.salotto .chip-livello'); await solo.waitForSelector('#foglio-computer[open] [data-act="bot-livello"][data-val="bravo"]');
+  await shot(solo, '13b-livello');
+  await solo.click('#foglio-computer [data-act="bot-livello"][data-val="bravo"]');
+  await solo.waitForSelector('#foglio-computer [data-val="bravo"][aria-checked="true"]');
+  await solo.click('#foglio-computer form[method="dialog"] button'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
+  assert.equal((await solo.textContent('.salotto .chip-livello')).trim(), 'Bravo');
+  await shot(solo, '13c-tavolo-computer');
   const t3 = Date.now();
-  await solo.click('[data-form="computer"] button[type="submit"]');
+  await solo.click('.salotto [data-act="via"]');
   await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
   console.log(`  mano in ${Date.now() - t3} ms`);
   for (let i = 0; i < 600; i++){
@@ -373,9 +389,11 @@ try {
 
   step('«Rivedi i suggerimenti» (Come funziona): la mano disegnata torna subito, senza ricaricare la pagina');
   const aiuti = () => solo.evaluate(() => Object.keys(localStorage).filter((k) => /^tavolata\.(aiuto\.|intro|giocato\.)/.test(k)).sort());
+  // la rotta di prima (#/gioco/<id>/computer, per i link) apre il tavolo contro il computer
   const nuovaPartita = async () => {
-    await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('[data-form="computer"]');
-    await solo.click('[data-form="computer"] button[type="submit"]'); await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
+    await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('.salotto [data-act="via"]:not([disabled])');
+    assert.equal((await solo.textContent('.salotto .chip-livello')).trim(), 'Bravo', 'il livello dell\'ultima volta');
+    await solo.click('.salotto [data-act="via"]'); await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
   };
   // nella partita di prima, giocata a tocchi veloci, la mano può essere già comparsa o no (700 ms senza gesti):
   // si parte come chi non l'ha mai vista, così il passo non dipende dai tempi. Il ricordo sta anche in memoria
@@ -424,31 +442,35 @@ try {
   await tvCasa.waitForFunction(() => [...document.querySelectorAll('.tv-seduti .persona-nome')].some((e) => e.textContent.trim() === 'Zia'));
   assert.deepEqual(await seduti(), ['Nonna', 'Zia']);
 
-  step('Scopone in due: «Aggiungi il computer» e i giochi per due, solo per il capotavola (backlog #14); il computer si vede (#13)');
+  step('Scopone in due: «Computer» sul posto vuoto e i giochi per due, solo per il capotavola (backlog #14); il computer si vede (#13)');
   await nonna.waitForSelector('.salotto [data-act="cambia-gioco"]');
   assert.deepEqual(await nonna.$$eval('.salotto .chip-proposta', (els) => els.map((e) => e.dataset.id)), ['briscola', 'scopa', 'burraco'], 'senza gioco: i giochi per due');
   await nonna.click('.salotto [data-act="cambia-gioco"]'); await nonna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="scopone"]');
   await nonna.click('#foglio-giochi [data-act="gioco"][data-id="scopone"]');
-  await nonna.waitForSelector('.salotto .aggiungi-computer');
+  await nonna.waitForSelector('.salotto .posto-computer');
   const proposte = await nonna.$$eval('.salotto .chip-proposta', (els) => els.map((e) => e.dataset.id));
-  assert.ok(proposte.length >= 1 && proposte.length <= 3 && !proposte.includes('scopone'), `al massimo tre giochi (${proposte})`);
+  // le proposte stanno nelle parole che restano (tetto del tavolo): con la TV collegata e due posti vuoti possono non esserci
+  assert.ok(proposte.length <= 3 && !proposte.includes('scopone'), `al massimo tre giochi (${proposte})`);
   for (const id of proposte) assert.ok(seatsAllowed(GAMES[id].rules, 2), `${id} va in due`);
   await zia.waitForFunction(() => /Scopone/.test(document.querySelector('.salotto')?.textContent || ''));
-  assert.equal(await zia.locator('.salotto .chip-proposta, .salotto .aggiungi-computer').count(), 0, 'le proposte solo al capotavola');
+  assert.equal(await zia.locator('.salotto .chip-proposta, .salotto .posto-computer').count(), 0, 'le proposte e i computer solo al capotavola');
   await shot(nonna, '15b-scopone-in-due');
-  await nonna.click('.salotto .aggiungi-computer');
-  await nonna.waitForSelector('.elenco-posti .segno-bot');
-  assert.equal((await nonna.textContent('.elenco-posti .segno-bot')).trim(), 'Computer');
+  await nonna.click('.salotto .posto-computer >> nth=0');
+  await nonna.waitForSelector('.elenco-posti .chip-livello');
+  assert.equal((await nonna.textContent('.elenco-posti .chip-livello')).trim(), 'Normale', 'il capotavola legge il livello');
+  await zia.waitForSelector('.elenco-posti .segno-bot');
+  assert.equal((await zia.textContent('.elenco-posti .segno-bot')).trim(), 'Computer', 'gli altri leggono «Computer»');
   assert.equal(await nonna.locator('.elenco-posti .pedina-tondo.bot').count(), 1, 'il robot nella pedina del computer');
   assert.match(await nonna.getAttribute('.elenco-posti [data-act="via-bot"]', 'aria-label'), /computer normale/);
   await tvCasa.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 3);
   assert.match(await tvCasa.textContent('.tv-seduti .membri li:nth-child(3)'), /Computer/);
   // in tre lo Scopone non va ancora: i giochi per tre, un tocco e il tavolo cambia gioco
-  await nonna.waitForSelector('.salotto .chip-proposta[data-id="briscola"]');
+  // (con la TV collegata e un posto vuoto le parole del tavolo possono non lasciare posto alle proposte: allora «Cambia gioco»)
   for (const id of await nonna.$$eval('.salotto .chip-proposta', (els) => els.map((e) => e.dataset.id))) assert.ok(seatsAllowed(GAMES[id].rules, 3), `${id} va in tre`);
-  await nonna.click('.salotto .chip-proposta[data-id="briscola"]');
+  if (await nonna.locator('.salotto .chip-proposta[data-id="briscola"]').count()) await nonna.click('.salotto .chip-proposta[data-id="briscola"]');
+  else { await nonna.click('.salotto [data-act="cambia-gioco"]'); await nonna.click('#foglio-giochi [data-act="gioco"][data-id="briscola"]'); }
   await nonna.waitForSelector('[data-act="via"]:not([disabled])');
-  assert.equal(await nonna.locator('.salotto .chip-proposta, .salotto .aggiungi-computer').count(), 0, 'il gioco va: niente proposte');
+  assert.equal(await nonna.locator('.salotto .chip-proposta').count(), 0, 'il gioco va: niente proposte');
 
   step('Briscola in tre con il computer; Zia si scollega: «Scollegato» sul telefono di Nonna e sulla TV (backlog #6 passo 1, #13)');
   await nonna.click('[data-act="via"]');
@@ -522,14 +544,12 @@ try {
   await papa.goto(`${srv.url}/#/t/${quattro}`); await papa.waitForSelector('[data-act="nome-pronto"][data-nome="Papà"]');
   await papa.click('[data-act="nome-pronto"][data-nome="Papà"]'); await papa.waitForSelector('.salotto [data-act="cambia-nome"]');
   await mamma.waitForSelector('.salotto .chip-proposta[data-id="briscola"]'); await mamma.click('.salotto .chip-proposta[data-id="briscola"]');
-  await mamma.waitForSelector('.salotto [data-act="foglio-computer"]');
-  await mamma.click('.salotto [data-act="foglio-computer"]'); await mamma.waitForSelector('#foglio-computer[open] [data-act="bot"][data-val="normale"]');
+  await mamma.waitForSelector('.salotto .posto-computer');
   for (const n of [3, 4]){
-    await mamma.click('#foglio-computer [data-act="bot"][data-val="normale"]');
+    await mamma.click('.salotto .posto-computer >> nth=0');
     // in tre l'elenco (scelta D3), in quattro l'ovale delle coppie: si contano le righe o le pedine di chi è seduto
     await mamma.waitForFunction((n) => document.querySelectorAll('.salotto .membri > li:not(.vuota):not(.altri):not(.libero):not(.entrando)').length === n, n);
   }
-  await mamma.click('#foglio-computer .foglio-piede button'); await mamma.waitForFunction(() => !document.querySelector('dialog[open]'));
   const tvQuattro = await page({ viewport: { width: 1920, height: 1080 } }, 'tv-quattro');
   await tvQuattro.goto(`${srv.url}/#/tv/${quattro}`); await tvQuattro.waitForSelector('.tv-coppie');
   // l'ovale: «Noi» e «Loro» al centro, le pedine della propria coppia a sinistra; «Scambia» solo per il capotavola
@@ -666,9 +686,10 @@ try {
     const pc = await page({ viewport: { width: 1366, height: 768 } }, 'pc');
     await spiaAvvisi(pc);
     assert.equal(await pc.evaluate(() => typeof navigator.vibrate === 'function' && !matchMedia('(pointer: coarse)').matches), true, 'Chrome sul computer ha navigator.vibrate, ma niente dito');
-    await pc.goto(`${srv.url}/#/gioco/briscola/computer`); await pc.waitForSelector('[data-form="computer"]');
-    if (await pc.locator('[data-form="computer"] input[name="name"]').count()) await pc.fill('[data-form="computer"] input[name="name"]', 'Elena');
-    await pc.click('[data-form="computer"] button[type="submit"]'); await pc.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
+    await pc.goto(`${srv.url}/#/gioco/briscola/computer`);
+    await pc.fill('input[name="name"]', 'Elena'); await pc.click('[data-form="nome"] button[type="submit"]');
+    await pc.waitForSelector('.salotto [data-act="via"]:not([disabled])'); await pc.click('.salotto [data-act="via"]');
+    await pc.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
     await pc.click('.tel-menu[data-act="menu-tavolo"]'); await pc.waitForSelector('#menu-tavolo[open]');
     assert.equal(await pc.locator('#menu-tavolo .voce-turno, #menu-tavolo [data-act="silenzioso"]').count(), 0, 'computer: niente «Quando tocca a te»');
     await pc.keyboard.press('Escape'); await pc.waitForFunction(() => !document.querySelector('dialog[open]'));

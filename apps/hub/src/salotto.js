@@ -1,5 +1,6 @@
-// Salotto · le pagine del telefono al tavolo prima e intorno alla partita, sul panno: nome, il tavolo (ovale con le
-// pedine, 09 §4: chi c'è, i posti liberi con il «+», «Collega la TV», Invita · Regole · Computer, «Via!»), chi arriva
+// Salotto · le pagine del telefono al tavolo prima e intorno alla partita, sul panno: nome, il tavolo (studio «Dove e
+// contro chi» del 07/12: chi c'è, ogni posto vuoto con «Invita» o «Computer», «Dove si vede il tavolo», Regole, «Via!»;
+// l'unico posto dove si prepara la partita, anche contro il computer), chi arriva
 // a partita iniziata, chi aspetta di sedersi, tavolo non trovato. Più i pezzi in comune con la TV (elenco dei seduti,
 // QR). Solo HTML: eventi in main.js. Testi (09 §2): icona + una o due parole, una sola riga di stato.
 // Testi: docs/gaming-hub/redesign/04-architettura-navigazione.md §3.7-3.9, §3.16, con le correzioni di 00 §5.
@@ -10,7 +11,6 @@ import { giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
-import { joinUrl } from './cast.js';
 import { classiche, predefinite } from './regole.js';
 import { cartaGioco } from './menu.js';
 import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo } from './dati.js';
@@ -52,10 +52,12 @@ const tondo = (act, icon, testo, { extra = '', segno = '' } = {}) => `<button cl
 const chipGioco = (g, capo) => (capo
   ? `<button class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="${g.name}: cambia gioco">${cartaGioco(g)}<span>${g.name}</span></button>`
   : `<span class="gioco-etichetta">${cartaGioco(g)}<span>${g.name}</span></span>`);
-/** Barra del tavolo sul telefono: uscita, il gioco, menu «⋯». Niente codice e niente TV qui (08 R1, R4; 09 §4). */
-function testa(r, g, capo){
+/** Barra del tavolo sul telefono: uscita, il gioco, menu «⋯». Con gli amici il codice piccolo prima del menu, per
+ *  chi lo dice a voce (studio «Dove e contro chi», 1b; letto lettera per lettera); contro il computer niente codice. */
+function testa(r, g, capo, { codice = false } = {}){
+  const cod = codice && r.code ? `<span class="testa-codice"><b aria-hidden="true">${r.code}</b>${soloVoce(`Codice del tavolo: ${[...r.code].join(' ')}`)}</span>` : '';
   return `<header class="salotto-testa">
-    ${tondoBt('esci', 'indietro', 'Lascia il tavolo')}${g ? chipGioco(g, capo) : '<span class="barra-vuoto"></span>'}${tondoBt('menu-tavolo', 'altro', 'Menu del tavolo')}</header>`;
+    ${tondoBt('esci', 'indietro', 'Lascia il tavolo')}${g ? chipGioco(g, capo) : '<span class="barra-vuoto"></span>'}${cod}${tondoBt('menu-tavolo', 'altro', 'Menu del tavolo')}</header>`;
 }
 
 /** Quanti posti intorno al tavolo: il massimo del gioco se è piccolo (fino a 6), altrimenti chi c'è più uno (fino a 8). */
@@ -70,7 +72,7 @@ export function postiTavolo(rules, n){
  *  Sul bordo in basso della pedina una parola: «Cambia» sulla tua (si tocca, backlog #15), «Computer» sul computer (il
  *  robot è nella pedina, #13), «Scollegato» su chi ha perso il collegamento, con la pedina spenta (#6). La parola è solo
  *  per l'occhio: il nome della pedina la dice già al lettore di schermo. */
-export function pedineHTML(st, { posti, modo = 'tv', code = '', coppie = null, scambio = null } = {}){
+export function pedineHTML(st, { posti, code = '', coppie = null, scambio = null } = {}){
   const ms = st.table.members, me = st.me, capoVede = !!me?.capo && st.table.phase === 'salotto';
   // nei giochi a coppie in quattro (backlog 3): la tua coppia a sinistra (in alto e in basso), l'altra a destra; il
   // colore della pedina resta quello d'arrivo. scambio: { primo } mentre il capotavola scambia (tocca due pedine)
@@ -90,58 +92,76 @@ export function pedineHTML(st, { posti, modo = 'tv', code = '', coppie = null, s
     const corona = m.capo ? `<span class="corona" aria-hidden="true">${ICON.corona}</span>` : '';
     const dentro = m.bot ? ICON.bot : esc((m.name[0] || '?').toUpperCase());
     const chi = `${io ? 'tu, ' : ''}${nome(m)}${m.capo ? ', capotavola' : ''}${m.bot ? `, computer ${m.bot}` : ''}${via ? ', scollegato' : ''}`;
-    // mentre il capotavola scambia, ogni pedina (anche la sua e i computer) si sceglie: niente «Cambia», niente «Togli»
+    // mentre il capotavola scambia, ogni pedina (anche la sua e i computer) si sceglie: niente «Cambia», niente foglio
     const tondo = scambia ? `<button type="button" class="${cls}" data-act="coppia" data-id="${m.id}" aria-pressed="${scelta}" aria-label="Scambia ${io ? 'te' : nome(m)}${m.bot ? ' (computer)' : ''}">${corona}${dentro}</button>`
       : io ? `<button type="button" class="${cls}" data-act="cambia-nome" aria-label="Cambia nome: ${chi}">${corona}${dentro}<span class="pedina-segno segno-cambia" aria-hidden="true">Cambia</span></button>`
-        : m.bot && capoVede ? `<button type="button" class="${cls}" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${nome(m)} (computer ${m.bot})">${corona}${dentro}<span class="pedina-togli" aria-hidden="true">${ICON.chiudi}</span></button>`
+        // il computer (studio «Dove e contro chi»): toccandolo si apre il suo foglio, con il livello e «Togli»
+        : m.bot && capoVede ? `<button type="button" class="${cls}" data-act="foglio-computer" data-id="${m.id}" aria-label="${nome(m)}, computer ${m.bot}: cambia livello o togli">${corona}${dentro}</button>`
           : `<span class="${cls}" role="img" aria-label="${chi.charAt(0).toUpperCase()}${chi.slice(1)}">${corona}${dentro}</span>`;
     // il segno della persona (segnoPersona di dati.js): la stessa forma e lo stesso colore dei posti della partita e della TV
     const scritta = io ? '' : m.bot ? segnoPersona('bot', 'computer', { nascosto: true, classe: 'pedina-segno' })
       : via ? segnoPersona('assente', 'scollegato', { nascosto: true, classe: 'pedina-segno' }) : '';
     return `<li class="pedina ${via ? 'via' : ''}" data-k="m${m.id}" style="${dove(i)}">${tondo}${scritta}<span class="pedina-nome" aria-hidden="true">${nome(m)}</span></li>`;
   };
-  const invita = modo === 'telefoni' ? 'invita' : 'condividi';
   return `<ul class="membri pedine${scambia ? ' scambia' : ''}">${mostra.map(pedina).join('')}
     ${altri ? `<li class="pedina altri" style="${dove(mostra.length)}"><span class="pedina-tondo" role="img" aria-label="e altri ${altri}">+${altri}</span></li>` : ''}
-    ${Array.from({ length: vuoti }, (_, j) => `<li class="pedina vuota" data-k="v${j}" style="${dove(mostra.length + (altri ? 1 : 0) + j)}"><button type="button" class="pedina-tondo" data-act="${invita}" data-code="${code}" aria-label="Invita">${ICON.piu}</button></li>`).join('')}</ul>`;
+    ${Array.from({ length: vuoti }, (_, j) => `<li class="pedina vuota" data-k="v${j}" style="${dove(mostra.length + (altri ? 1 : 0) + j)}"><button type="button" class="pedina-tondo" data-act="invita" data-code="${code}" aria-label="Invita">${ICON.piu}</button></li>`).join('')}</ul>`;
 }
 
 /**
  * L'elenco di chi è al tavolo sul telefono (revisione UX del 06/12, scelta D3): una riga per persona, al posto dell'ovale.
  * Essere in elenco vuol dire essere seduti (nessuna parola: con 8 persone sarebbero 8 parole, oltre il tetto del tavolo,
  * 09 §2.5); gli stati che cambiano le cose hanno la loro parola: «Pronto» (lo segna chi è seduto), «Scollegato»,
- * «Computer» (si toglie dal capotavola), «Sta entrando» per chi è collegato e non ha ancora il nome (st.table.entrando).
- * Capotavola con la corona. I posti liberi sono righe tratteggiate con il «+» che invita. La propria riga ha «Cambia».
- * L'iniziale della pedina è un attributo (data-i, disegnata dal CSS): non è una parola da leggere né da contare.
+ * «Computer», «Sta entrando» per chi è collegato e non ha ancora il nome (st.table.entrando). Capotavola con la corona.
+ * La propria riga ha «Cambia». L'iniziale della pedina è un attributo (data-i, disegnata dal CSS): non è una parola da
+ * leggere né da contare.
+ * Studio «Dove e contro chi» (07/12): per il capotavola nel salotto ogni posto vuoto ha «Invita» (con gli amici) e
+ * «Computer» (nei giochi che lo hanno: un computer al livello dell'ultima volta); contro il computer un posto vuoto
+ * solo, con «Computer». Il computer seduto mostra il suo livello: toccandolo si cambia (foglio-computer), e «Togli».
+ * Per gli altri i posti vuoti sono righe tratteggiate con il «+» che invita.
+ * opts: { posti, code, contro: 'amici' | 'computer', livello: il livello dei computer nuovi }
  */
-export function elencoPosti(st, { posti, modo = 'tv', code = '' } = {}){
+export function elencoPosti(st, { posti, code = '', contro = 'amici', livello = 'normale' } = {}){
   const ms = st.table.members, me = st.me, capoVede = !!me?.capo && st.table.phase === 'salotto';
   const entrando = Math.max(0, Number(st.table.entrando) || 0);
-  const vuoti = Math.max(0, Math.min(posti, 8) - ms.length - entrando);
-  const invita = modo === 'telefoni' ? 'invita' : 'condividi';
+  const conBot = !!GAMES[st.table.game]?.bot;
+  const tutti = Math.max(0, Math.min(posti, 8) - ms.length - entrando);
+  // il capotavola vede al più due posti vuoti con le scelte (uno contro il computer): quando ne riempie uno, compare il
+  // prossimo; la riga di stato dice quanti mancano (il tetto del tavolo, 09 §2.5)
+  const vuoti = capoVede ? Math.min(tutti, contro === 'computer' ? (conBot ? 1 : 0) : 2) : tutti;
   const riga = (m, i) => {
     const io = m.id === me?.id, via = !m.bot && !m.on;
     const dentro = m.bot ? ICON.bot : '';
     const iniziale = m.bot ? '' : ` data-i="${esc((m.name[0] || '?').toUpperCase())}"`;
     const tondoCl = `pedina-tondo g${(i % 8) + 1}${m.bot ? ' bot' : ''}${via ? ' assente' : ''}`;
     const ruolo = m.capo ? `<small class="posto-ruolo">${ICON.corona}<span>Capotavola</span></small>` : '';
-    const segno = m.bot ? segnoPersona('bot', 'computer', {}) : via ? segnoPersona('assente', 'scollegato', {}) : m.capo || !m.pronto ? '' : stato('pronto');
+    const lv = LIVELLO[m.bot] || 'Normale';
+    const segno = m.bot ? (capoVede ? `<button class="chip chip-livello" type="button" data-act="foglio-computer" data-id="${m.id}" aria-label="${esc(m.name)}, computer ${m.bot}: cambia livello">${ICON.bot}<span>${lv}</span></button>` : segnoPersona('bot', 'computer', {}))
+      : via ? segnoPersona('assente', 'scollegato', {}) : m.capo || !m.pronto ? '' : stato('pronto');
     const azione = io ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>'
       : m.bot && capoVede ? `<button class="btn testo" type="button" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${esc(m.name)} (computer ${m.bot})">Togli</button>` : '';
     return `<li class="posto-riga${io ? ' io' : ''}${via ? ' via' : ''}" data-k="m${m.id}"><span class="${tondoCl}"${iniziale} aria-hidden="true">${dentro}</span>
       <span class="posto-testo"><b class="posto-nome">${esc(m.name)}${io ? ' <span class="solo-voce">(tu)</span>' : ''}</b>${ruolo}</span>${segno}${azione}</li>`;
   };
   const inArrivo = Array.from({ length: entrando }, (_, j) => `<li class="posto-riga entrando" data-k="e${j}"><span class="pedina-tondo" aria-hidden="true">${ICON.altro}</span><span class="posto-testo"><b class="posto-nome"></b></span>${stato('sta-entrando')}</li>`).join('');
-  const liberi = Array.from({ length: vuoti }, (_, j) => `<li class="posto-riga libero" data-k="v${j}"><button type="button" class="pedina-tondo" data-act="${invita}" data-code="${code}" aria-label="Posto libero: invita">${ICON.piu}</button></li>`).join('');
+  // il posto vuoto del capotavola: le due strade per riempirlo, una accanto all'altra
+  const scelte = () => `<span class="posto-vuoto-scelte">${contro !== 'computer' ? `<button type="button" class="bt vetro posto-invita" data-act="invita" data-code="${code}">${ICON.condividi}<span>Invita</span></button>` : ''}${conBot ? `<button type="button" class="bt vetro posto-computer" data-act="bot" data-val="${livello}">${ICON.bot}<span>Computer</span></button>` : ''}</span>`;
+  const liberi = Array.from({ length: vuoti }, (_, j) => (capoVede
+    ? `<li class="posto-riga libero con-scelte" data-k="v${j}"><span class="pedina-tondo" aria-hidden="true"></span>${soloVoce('Posto libero')}${scelte()}</li>`
+    : `<li class="posto-riga libero" data-k="v${j}"><button type="button" class="pedina-tondo" data-act="invita" data-code="${code}" aria-label="Posto libero: invita">${ICON.piu}</button></li>`)).join('');
   return `<section class="elenco-posti" aria-label="Al tavolo: ${ms.length} ${ms.length === 1 ? 'persona' : 'persone'}"><ul class="membri posti-lista">${ms.map(riga).join('')}${inArrivo}${liberi}</ul></section>`;
 }
-/** Il codice del tavolo in cima al salotto (scelta D3): il QR, il codice grande e «Invita». Con la TV «Invita» condivide il
- *  link; con i telefoni apre il foglio con codice e QR (menu-tavolo.js). Il codice si legge lettera per lettera. */
-export function pannelloCodice(code, { modo = 'tv' } = {}){
-  const invita = modo === 'telefoni' ? 'invita' : 'condividi';
-  return `<section class="pannello-codice" aria-label="Il codice del tavolo"><div class="pannello-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
-    <div class="pannello-testo"><b class="pannello-lettere" aria-hidden="true">${code}</b>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}`)}
-    <button class="bt invita-bt" type="button" data-act="${invita}" data-code="${code}">${ICON.condividi}<span>Invita</span></button></div></section>`;
+/** Il livello del computer, come si scrive sul suo posto. */
+const LIVELLO = { facile: 'Facile', normale: 'Normale', bravo: 'Bravo' };
+/** «Dove si vede il tavolo» (studio «Dove e contro chi»): su questo telefono o sulla TV, per il capotavola nel salotto.
+ *  «TV» prova subito a collegarla (main.js, dove); finché la TV non c'è la pillola è tratteggiata e un altro tocco
+ *  riprova; con la TV collegata, «TV collegata». tv: la TV scelta; tvOk: una TV è collegata al tavolo. */
+export function doveHTML({ tv = false, tvOk = false } = {}){
+  const su = tv || tvOk, attesa = tv && !tvOk;
+  return `<fieldset class="dove-tavolo"><legend>Dove si vede il tavolo</legend>
+    <div class="pillole" role="radiogroup" aria-label="Dove si vede il tavolo">
+      <button type="button" class="pillola" role="radio" aria-checked="${!su}" data-act="dove" data-val="telefono">${ICON.telefono}<span>Questo telefono</span></button>
+      <button type="button" class="pillola${attesa ? ' da-collegare' : ''}" role="radio" aria-checked="${su}" data-act="dove" data-val="tv">${ICON.tv}<span>${tvOk ? 'TV collegata' : 'TV'}</span>${attesa ? soloVoce(': non collegata, tocca per collegarla') : ''}</button></div></fieldset>`;
 }
 /** Le due coppie viste da chi guarda (backlog 3): «Noi» è la coppia di chi guarda (se non è in una coppia, la prima),
  *  «Loro» l'altra. coppie: st.table.coppie del tavolo (table.js, coppieOf). → { noi: [id, id], loro: [id, id] } */
@@ -165,10 +185,11 @@ export const TETTO_TAVOLO = 20;
 const contaParole = (testo) => String(testo).split(/\s+/).filter((t) => /\p{L}/u.test(t)).length;
 /** Le parole del tavolo che contano per il tetto (09 §2.5): il testo che si vede (senza il testo per il lettore di
  *  schermo), i pezzi con almeno una lettera; non contano i nomi di chi è al tavolo, le iniziali delle pedine e i segni
- *  accanto al nome («Computer», «Scollegato», segnoPersona di dati.js): dicono chi siede, come il nome. html: un pezzo
+ *  accanto al nome («Computer», «Scollegato», segnoPersona di dati.js): dicono chi siede, come il nome; e il codice
+ *  del tavolo in alto (cinque lettere da dire a voce, non una parola). html: un pezzo
  *  del tavolo; st: lo stato (i nomi). → numero */
 export function paroleTavolo(html, st){
-  let t = ` ${testoVisibile(String(html).replace(/<span class="persona-segno[^"]*"[^>]*>[\s\S]*?<\/span><\/span>/g, ' '))} `;
+  let t = ` ${testoVisibile(String(html).replace(/<span class="persona-segno[^"]*"[^>]*>[\s\S]*?<\/span><\/span>/g, ' ').replace(/<span class="testa-codice">[\s\S]*?<\/span><\/span>/g, ' '))} `;
   const via = (x) => { if (x) t = t.replace(new RegExp(`(?<=\\s)${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s)`, 'g'), ' '); };
   for (const m of st.table.members){ via(esc(m.name)); via(esc((m.name[0] || '').toUpperCase())); }
   return contaParole(t);
@@ -189,30 +210,25 @@ export function giochiPerVoi(st, { max = 3, parole = Infinity } = {}){
   }
   return out;
 }
-/** Quando il gioco scelto non va con chi c'è (o il gioco non c'è ancora), solo per il capotavola: «Aggiungi il
- *  computer» se mancano giocatori e il gioco ha il computer (un tocco, un computer «normale»; i livelli restano nel
- *  foglio Computer), poi fino a tre giochi che vanno, come chip con la carta del gioco: un tocco e il tavolo cambia
- *  gioco. parole: quante ne restano sotto il tetto del tavolo (09 §2.5) senza le proposte: «Aggiungi il computer»
- *  resta sempre (è la strada più corta), i giochi entrano finché i loro nomi ci stanno. «Oppure giocate a» solo per il
- *  lettore di schermo, per lo stesso tetto. */
-function proposteHTML(st, rules, g, parole = TETTO_TAVOLO){
-  const n = st.table.members.length;
-  const ok = rules && (rules.players.allowed || Array.from({ length: rules.players.max - rules.players.min + 1 }, (_, i) => rules.players.min + i));
-  const aggiungi = ok && ok.some((k) => k > n) && GAMES[g.id]?.bot ? `<button class="bt vetro aggiungi-computer" type="button" data-act="bot" data-val="normale">${ICON.bot}<span>Aggiungi il computer</span></button>` : '';
-  const giochi = giochiPerVoi(st, { parole: parole - paroleTavolo(aggiungi, st) });
-  const altri = giochi.length ? `<p class="proposte">${soloVoce('Oppure giocate a')}${giochi.map((x) => `<button type="button" class="chip chip-proposta" data-act="gioco" data-id="${x.id}">${cartaGioco(x)}<span>${x.name}</span></button>`).join('')}</p>` : '';
-  return `${aggiungi}${altri}`;
+/** Quando il gioco scelto non va con chi c'è (o il gioco non c'è ancora), solo per il capotavola: fino a tre giochi
+ *  che vanno, come chip con la carta del gioco: un tocco e il tavolo cambia gioco. Il computer non si propone qui: è
+ *  sul posto vuoto (studio «Dove e contro chi»). parole: quante ne restano sotto il tetto del tavolo (09 §2.5) senza le
+ *  proposte; i giochi entrano finché i loro nomi ci stanno. «Oppure giocate a» solo per il lettore di schermo, per lo
+ *  stesso tetto. */
+function proposteHTML(st, parole = TETTO_TAVOLO){
+  const giochi = giochiPerVoi(st, { parole });
+  return giochi.length ? `<p class="proposte">${soloVoce('Oppure giocate a')}${giochi.map((x) => `<button type="button" class="chip chip-proposta" data-act="gioco" data-id="${x.id}">${cartaGioco(x)}<span>${x.name}</span></button>`).join('')}</p>` : '';
 }
 
-/** Il tavolo sul telefono (08 S10-S14, 09 §4). invite: «Collega la TV» chiama l'attenzione; modo: tv · telefoni ·
- *  computer (main.js lo ricava anche per chi è diventato capotavola entrando con il codice).
- *  - Con la TV: «Collega la TV» finché st.table.tv è 0 (poi «TV collegata» nella riga di stato); «Invita» condivide il
- *    link (codice e QR sono sulla TV).
- *  - Con i telefoni: «Invita» apre il foglio con il codice grande e il QR.
- *  - Dalla seconda partita, con la TV collegata (o senza TV): nessun passo in più (S14).
- *  Sempre: l'ovale con chi c'è, una riga di stato (quanti mancano, S12), Regole (S13: il foglio con le scelte) e
- *  Computer, poi «Via!». */
-export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, lega = '', tondoLega = false, scambio = null } = {}){
+/** Il tavolo sul telefono (08 S10-S14, 09 §4; studio «Dove e contro chi» del 07/12, proposta 1): l'unico posto dove si
+ *  prepara la partita, con gli amici o contro il computer.
+ *  opts: { bars, modo: 'tv' | 'telefoni' (dove si vede il tavolo), contro: 'amici' | 'computer', livello (dei
+ *  computer nuovi), lega, tondoLega, scambio }
+ *  - Il capotavola: i posti (ogni posto vuoto con «Invita» o «Computer»), una riga di stato (quanti mancano, S12),
+ *    «Dove si vede il tavolo» (questo telefono o la TV), Regole (S13: il foglio con le scelte), «Via!». Con gli amici il
+ *    codice piccolo in alto; il QR e il link stanno nel foglio «Invita».
+ *  - Gli altri: i posti, chi dà il via, «Sono pronto», Invita e Regole. */
+export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', livello = 'normale', lega = '', tondoLega = false, scambio = null } = {}){
   const capo = st.me.capo;
   const rules = g ? GAMES[g.id].rules : null;
   const n = st.table.members.length;
@@ -230,15 +246,14 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
   const coppie = st.table.coppie && n === 4 ? st.table.coppie : null;
   const scambia = coppie && capo ? scambio : null;
   const centro = coppie ? centroCoppie(st, coppie, scambia) : `<p class="ovale-centro" aria-hidden="true">${ICON.persone}<span>${quanti}</span></p>`;
-  const ovale = `<section class="ovale${coppie ? ' a-coppie' : ''}" aria-label="Al tavolo: ${quanti}">${pedineHTML(st, { posti, modo: conTv ? 'tv' : 'telefoni', code: r.code, coppie, scambio: scambia })}
+  const ovale = `<section class="ovale${coppie ? ' a-coppie' : ''}" aria-label="Al tavolo: ${quanti}">${pedineHTML(st, { posti, code: r.code, coppie, scambio: scambia })}
     ${centro}</section>`;
   // l'elenco di chi c'è (scelta D3) sta al posto dell'ovale; nei giochi a coppie in quattro resta l'ovale con «Noi» e «Loro»
-  const elenco = coppie ? ovale : elencoPosti(st, { posti, modo: conTv ? 'tv' : 'telefoni', code: r.code });
+  const elenco = coppie ? ovale : elencoPosti(st, { posti, code: r.code, contro, livello });
   const pronto = !!st.table.members.find((m) => m.id === st.me?.id)?.pronto;
-  const invita = conTv ? 'condividi' : 'invita';
   const cambiate = rules && !classiche(rules, { ...predefinite(rules), ...(st.table.options || {}) });
   // lega: la riga «Partita della lega …» (leghe.js); tondoLega: il capotavola ha leghe e può scegliere per quale si gioca
-  const tondi = `<div class="tondi">${capo ? '' : tondo(invita, 'condividi', 'Invita', { extra: `data-code="${r.code}"` })}${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && GAMES[g?.id]?.bot ? tondo('foglio-computer', 'bot', 'Computer') : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
+  const tondi = `<div class="tondi">${capo ? '' : tondo('invita', 'condividi', 'Invita', { extra: `data-code="${r.code}"` })}${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
   // il ritmo scelto dal capotavola (backlog 28), per tutti: un dato, scritto solo quando non è quello di sempre
   const rt = ritmoTavolo(st.table.ritmo), ritmo = rt ? dato(rt) : '';
   if (!capo){
@@ -252,24 +267,23 @@ export function lobbyHTML(r, st, g, { bars = '', invite = false, modo = null, le
       ${tondi}
     </div>`;
   }
+  const codice = contro !== 'computer';
+  const dove = doveHTML({ tv: conTv, tvOk });
   // le proposte (backlog #14) entrano nelle parole che il resto del tavolo lascia libere (09 §2.5); le barre della
   // rete sono un avviso che passa e non tolgono le proposte
-  const conProposte = (corpo) => `<div class="salotto salotto-tavolo">${bars}${corpo(proposteHTML(st, rules, g, TETTO_TAVOLO - paroleTavolo(corpo(''), st)))}</div>`;
-  if (!g) return conProposte((proposte) => `${testa(r, null, true)}${pannelloCodice(r.code, { modo: conTv ? 'tv' : 'telefoni' })}${elenco}${lega}<h1 class="titolo-schermo">Che gioco?</h1>
+  const conProposte = (corpo) => `<div class="salotto salotto-tavolo">${bars}${corpo(proposteHTML(st, TETTO_TAVOLO - paroleTavolo(corpo(''), st)))}</div>`;
+  if (!g) return conProposte((proposte) => `${testa(r, null, true, { codice })}${elenco}${lega}<h1 class="titolo-schermo">Che gioco?</h1>
     <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button>${proposte}`);
-  // la riga di stato: «TV collegata» (etichetta di stato) e quanti mancano (persone e parole)
+  // la riga di stato: quanti mancano (persone e parole) e il ritmo; la TV collegata la dice «Dove si vede il tavolo»
   // mentre scambia le coppie, la riga dice l'unica cosa da fare: «posti», perché si toccano anche i computer
   const riga = scambia ? `<span class="nota-scambia">${scambia.primo ? 'Tocca l’altro posto' : 'Tocca due posti'}</span>`
-    : `${conTv && tvOk ? stato('tv-collegata') : ''}${manca ? dato({ ico: 'persone', valore: manca }) : ''}${ritmo}`;
-  const principale = conTv ? (tvOk ? '' : `<button class="bt btn-tv ${invite ? 'invito' : ''}" type="button" data-act="cast">${ICON.tv}<span>Collega la TV</span></button>`)
-    : '';
-  const corpo = (proposte) => `${testa(r, g, true)}
-    ${pannelloCodice(r.code, { modo: conTv ? 'tv' : 'telefoni' })}
+    : `${manca ? dato({ ico: 'persone', valore: manca }) : ''}${ritmo}`;
+  const corpo = (proposte) => `${testa(r, g, true, { codice })}
     ${elenco}
     <p class="stato" id="via-perche" role="status">${riga}</p>
     ${proposte}
     ${lega}
-    ${principale}
+    ${dove}
     ${tondi}
     <button class="bt rosso via-bt" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok || !manca ? '' : 'aria-describedby="via-perche"'}>${ICON.gioca}<span>Via!</span></button>
   `;

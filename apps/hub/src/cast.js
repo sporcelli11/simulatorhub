@@ -73,7 +73,7 @@ export function castHelp(code, why = ''){
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
       ${dispositivi(['iPhone', 'iPad', 'Mac'])}
       <p>Su questi dispositivi il browser può solo duplicare lo schermo intero.</p>
-      ${schema([['specchio', 'questo schermo sulla TV'], ['carte', 'le carte sugli altri telefoni']], 'Questo schermo va sulla TV e fa da tavolo: qui le carte non si vedono, si gioca dagli altri telefoni.')}
+      ${schema([['specchio', 'questo schermo sulla TV'], ['carte', 'le carte sugli altri telefoni']], 'Qui si vede il tavolo, non le carte. Si gioca dai telefoni.')}
       ${code && here.page !== 'tv' ? (here.inPartita
         ? '<button class="btn secondario" type="button" disabled aria-describedby="specchio-perche">Prima finisci la partita</button><p class="nota" id="specchio-perche">Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.</p>'
         : `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>`) : ''}

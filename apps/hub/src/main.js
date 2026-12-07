@@ -38,10 +38,10 @@ import { avviso } from './avviso.js';   // avviso breve (toast) in basso
 import { connectTable, createTableOnline, savedName, saveName, guestKey, AVVISI_RETE } from './net.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
-import { stagioneFeste, menuScreen, sceltaComputer, ricordaComputer, modoDi, ricordaModo } from './menu.js';
+import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello } from './menu.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
-import { opzioniValide, scelteTavolo } from './regole.js';
+import { scelteTavolo } from './regole.js';
 import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
@@ -64,11 +64,10 @@ installCardSymbols();
 let conn = null;            // collegamento al tavolo corrente
 let shown = null;           // ultimo stato disegnato
 let sel = null;             // carta scelta sul telefono
-let link = 'ok', lastError = '', intent = null, screenKey = '', tvHint = false;
-let prep = null;            // preparazione «contro il computer» della pagina aperta
+let link = 'ok', lastError = '', intent = null, screenKey = '';
 let leaving = null;         // codice del tavolo che si sta lasciando (aspetta la conferma del server)
 let leavingTo = '#/';       // dove si va dopo averlo lasciato (il catalogo, se il tavolo era vuoto: 08 S8)
-let leavingModo = null, leavingTimer = null;   // il modo del tavolo da rimettere se l'uscita non c'è (restaSeduto)
+let leavingModo = null, leavingContro = null, leavingTimer = null;   // dove e contro chi, da rimettere se l'uscita non c'è (restaSeduto)
 let aperto = null;          // codice del tavolo di questa pagina (per chiudere il tavolo vuoto quando si torna indietro)
 let nomeRifiutato = false;  // il saluto con il nome ricordato non è passato (tavolo pieno…): si chiede il nome
 let aprendo = false;        // un tavolo si sta aprendo (niente doppio tocco)
@@ -110,6 +109,7 @@ const route = () => {
   if (h[0] === 'gioco' && gameInfo(h[1])){
     const g = gameInfo(h[1]);
     if (h[2] === 'regole' && GAMES[h[1]]) return { page: 'menu', view: 'regole', id: h[1] };
+    // la rotta di prima contro il computer (08 §8.1, i link restano): apre il tavolo contro il computer (follow)
     if (h[2] === 'computer' && g.stato === 'gioca') return { page: 'menu', view: 'computer', id: h[1] };
     return { page: 'menu', view: 'gioco', id: h[1] };
   }
@@ -156,10 +156,11 @@ initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita() }) });
 // ---------- menu ----------
 function renderMenu(r){
   // le leghe (leghe.js) arrivano dalla rete: quando ci sono si ridisegna la stessa pagina, se è ancora quella
-  const { key, html } = VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r, { prep });
+  const { key, html } = VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r);
   paint(key, html);
 }
-/** Apre un tavolo nuovo e ci entra. extra: { game?, modo: 'tv' | 'telefoni' | 'computer', opzioni?, ritmo?, solo?: { posti, livello }, lega? }
+/** Apre un tavolo nuovo e ci entra. extra: { game?, modo?: 'tv' | 'telefoni' (dove si vede il tavolo, di base questo
+ *  telefono), contro?: 'amici' | 'computer', solo?: { posti, livello } (i computer da sedere subito), lega? }
  *  schermo: «Usa come tavolo» dalla pagina d'inizio, sugli schermi da 600 px in su (01-voce-degli-utenti.md §6.1,
  *  voce 5): questo schermo va dritto alla pagina della TV (#/tv/CODICE), senza nome e senza posto; il QR c'è subito e il
  *  primo telefono che entra è il capotavola (table.js, capoOf). Il tavolo non si ricorda tra gli ultimi: qui non c'è un
@@ -172,8 +173,8 @@ async function openTable(extra, { schermo = false } = {}){
     const code = await createTableOnline();
     if (schermo) return go(`#/tv/${code}`);
     intent = extra || null;
-    tvHint = extra?.modo === 'tv';
-    if (extra?.modo) memo.set(`tavolata.modo.${code}`, extra.modo);
+    memo.set(`tavolata.modo.${code}`, extra?.modo === 'tv' ? 'tv' : 'telefoni');
+    memo.set(`tavolata.contro.${code}`, extra?.contro === 'computer' ? 'computer' : 'amici');
     ricordaTavolo(code, extra?.game);
     go(`#/t/${code}`);
   } catch (e){
@@ -220,19 +221,15 @@ function follow(st){
     // il via è arrivato al tavolo prima dell'«esci»: il posto resta (table.js risponde 'iniziata'), il telefono pure
     if (st.table.phase === 'partita' && st.me.seat != null) restaSeduto();
   }
-  // intenzione presa dal menu: il capotavola sceglie subito il gioco (con le regole scelte) e, contro il computer,
-  // chiama i computer che servono con il livello scelto e dà il via (00 §5.3, P1)
+  // intenzione presa dal menu: il capotavola sceglie subito il gioco e, contro il computer, siede i computer del
+  // catalogo al livello dell'ultima volta. Il via lo dà lui, dal tavolo (studio «Dove e contro chi»: il tavolo è
+  // l'unico posto dove si prepara la partita)
   if (intent && st.me?.capo && st.table.phase === 'salotto'){
     const it = intent; intent = null;
     const opts = it.opzioni && Object.keys(it.opzioni).length ? { options: it.opzioni } : {};
     if (it.game) conn.send({ t: 'gioco', game: it.game, ...opts });
-    if (it.invita) queueMicrotask(() => apriInvita(route().code));   // «A distanza»: l'invito con il link, subito
     if (it.lega) conn.send({ t: 'lega', code: it.lega });   // «Gioca per la lega» (leghe.js)
-    if (it.ritmo && it.ritmo !== 'normale') conn.send({ t: 'ritmo', ritmo: it.ritmo });   // scelto contro il computer (backlog 28)
-    if (it.solo){
-      for (let i = 1; i < it.solo.posti; i++) conn.send({ t: 'bot', level: it.solo.livello });
-      conn.send({ t: 'via' });
-    }
+    if (it.solo) for (let i = 1; i < it.solo.posti; i++) conn.send({ t: 'bot', level: it.solo.livello });
   }
   // chi arriva tardi: quando la partita non è più in corso si ripresenta da solo (con il server di oggi entra nel
   // salotto; con quello nuovo anche a partita finita). Nella fase del primo stato il saluto l'ha già mandato net.js.
@@ -302,12 +299,14 @@ function enter(r){
   document.documentElement.dataset.schermo = r.page === 'tv' ? 'tv' : 'telefono';
   if (r.page === 'menu'){
     document.body.dataset.pagina = 'menu';
-    // la preparazione contro il computer: nella rotta /computer (08 S9)
-    prep = r.view === 'computer' ? sceltaComputer(r.id) : null;
+    // la rotta di prima contro il computer: si apre il tavolo contro il computer, come dal foglio (resta per i link)
+    const contro = r.view === 'computer' ? r.id : null;
+    if (contro){ history.replaceState(null, '', `#/gioco/${contro}`); r = { page: 'menu', view: 'gioco', id: contro }; }
     screenKey = '';
     sveglia.vuoi(false);
     renderMenu(r);
     scrollTo(0, 0);
+    if (contro) apriContro(contro, 'computer');
     return;
   }
   screenKey = '';
@@ -352,7 +351,7 @@ function disegna(){
   const r = route();
   if (r.page === 'menu') return;
   if (link === 'assente') return paint('assente', goneHTML(r.code, { tv: r.page === 'tv' }));
-  if (!shown) return paint('attesa', `<div class="centro su-tavolo">${linkBar()}<p class="marchio">Desco</p><p>Mi collego al tavolo ${codiceInFrase(r.code)}…</p></div>`);
+  if (!shown) return paint('attesa', `<div class="centro su-tavolo">${linkBar()}<p class="marchio">Desco</p><p>Collegamento…</p></div>`);
   if (r.page === 'tv'){
     const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar(), esito: esitoLegaHTML(shown, { tv: true }) });
     return paint(key, html, moving);
@@ -379,14 +378,23 @@ function renderPhone(r, st){
   if (st.me.seat == null && st.table.phase !== 'salotto') return paint('aspetta', aspettaHTML(r, st, g, { bars }));
   if (scambio && !(st.me.capo && st.table.phase === 'salotto' && st.table.coppie)) scambio = null;   // le coppie non si scambiano più
   if (st.table.phase === 'salotto' || !ui || !st.view){
-    return paint('salotto', lobbyHTML(r, st, g, { bars, invite: tvHint, modo: modoTavolo(r.code, st), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio }));
+    return paint('salotto', lobbyHTML(r, st, g, { bars, modo: modoTavolo(r.code, st), contro: controTavolo(r.code), livello: livelloComputer(st.table.game), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio }));
   }
   paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st) }), true);
 }
 
-/** Il modo del tavolo (08 §3): quello con cui si è aperto; per chi è diventato capotavola entrando con il codice, «con
- *  la TV» se una TV è collegata, altrimenti «ognuno dal suo telefono» (codice e QR sul telefono). */
-const modoTavolo = (code, st) => modoDi(memo.get(`tavolata.modo.${code}`))?.id || (st?.table.tv > 0 ? 'tv' : 'telefoni');
+/** Dove si vede il tavolo (studio «Dove e contro chi»): 'tv' se il capotavola l'ha scelto in «Dove si vede il tavolo»
+ *  o se una TV è collegata, altrimenti 'telefoni' (questo telefono). */
+const modoTavolo = (code, st) => (memo.get(`tavolata.modo.${code}`) === 'tv' || st?.table.tv > 0 ? 'tv' : 'telefoni');
+/** Contro chi si è aperto il tavolo: 'computer' (un posto vuoto solo, niente codice) o 'amici'. */
+const controTavolo = (code) => (memo.get(`tavolata.contro.${code}`) === 'computer' ? 'computer' : 'amici');
+/** Apre il tavolo di un gioco, con gli amici o contro il computer (i computer del catalogo, al livello dell'ultima
+ *  volta per questo gioco). */
+function apriContro(id, contro){
+  const g = gameInfo(id);
+  if (contro === 'computer' && g?.computer) return openTable({ game: id, contro, solo: { posti: g.computer.posti, livello: livelloComputer(id) } });
+  return openTable({ game: id, contro: 'amici' });
+}
 /** Quello che serve ai fogli del tavolo. */
 const ctxTavolo = () => { const r = route(); return { code: r.code, st: shown, air: r.code ? onAir(r.code) : false, modo: r.code ? modoTavolo(r.code, shown) : null }; };
 
@@ -408,19 +416,19 @@ function chiediUscita(){
  *  riprovare, perché passare alla TV con il posto ancora al tavolo lascerebbe un giocatore scollegato. */
 function lascia(dove = '#/', { conferma = false } = {}){
   const code = route().code;
-  leaving = code; leavingTo = dove; leavingModo = memo.get(`tavolata.modo.${code}`);
+  leaving = code; leavingTo = dove; leavingModo = memo.get(`tavolata.modo.${code}`); leavingContro = memo.get(`tavolata.contro.${code}`);
   conn?.send({ t: 'esci' });
-  forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null);
+  forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null); memo.set(`tavolata.contro.${code}`, null);
   clearTimeout(leavingTimer);
   leavingTimer = setTimeout(() => { if (leaving === code) conferma ? restaSeduto(NON_RISPONDE) : esciDavvero(); }, conferma ? 4000 : 1500);
 }
-const NON_RISPONDE = 'Il tavolo non risponde: riprova tra poco.';
+const NON_RISPONDE = 'Connessione persa. Riprova tra poco.';
 /** L'uscita non c'è stata: il tavolo ha dato il via prima dell'«esci», oppure non risponde (msg). Il telefono resta al
  *  suo posto e ricorda di nuovo il tavolo; se voleva fare da tavolo, il foglio dice «Prima finisci la partita». */
 function restaSeduto(msg = ''){
   const code = leaving, tv = leavingTo === `#/tv/${code}`;
   leaving = null; leavingTo = '#/'; clearTimeout(leavingTimer);
-  memo.set(`tavolata.modo.${code}`, leavingModo);
+  memo.set(`tavolata.modo.${code}`, leavingModo); memo.set(`tavolata.contro.${code}`, leavingContro);
   ricordaPosto(code); ricordaTavolo(code, shown?.table.game);
   if (msg) mostraErrore(msg);
   else if (tv) setTimeout(() => { if (route().code === code) castHelp(code); });   // dopo il disegno della partita
@@ -445,16 +453,16 @@ function specchio(code){
 /** Chiude il tavolo vuoto che si sta lasciando con «indietro» del browser: il capotavola se ne va e lo dimentica. */
 function chiudiVuoto(code){
   conn?.send({ t: 'esci' });
-  forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null);
+  forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null); memo.set(`tavolata.contro.${code}`, null);
 }
 
 /** Invita: il sistema di condivisione del telefono, oppure il link copiato. Il link sta già nel testo: passato anche
  *  come url, WhatsApp e gli altri lo mettevano due volte (segnalato dall'utente il 07/12). */
 async function condividi(code){
   const g = gameInfo(shown?.table.game), url = joinUrl(code);
-  const text = testoInvito(code, url, g?.name);
+  const text = testoInvito(code, url, g?.name, shown?.me?.name || savedName());
   try { if (navigator.share){ await navigator.share({ title: 'Desco', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato: mandalo a chi vuoi.'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
+  try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
 }
 
 // ---------- gesti sulle carte (10, gesti.js) ----------
@@ -506,17 +514,14 @@ document.addEventListener('click', (e) => {
   switch (act){
     case 'filtro': return filtraCatalogo(a);
     case 'schermo-tavolo': return openTable(null, { schermo: true });
-    case 'scegli-modo': return scegliModo(id, { scheda: r.view === 'gioco' || r.view === 'computer' });
+    case 'scegli-modo': return scegliModo(id, { scheda: r.view === 'gioco' });
     case 'modo-gioco': {
-      // dal foglio «Come giocate a …?»: si ricorda il modo per questo gioco e si va avanti. «A distanza» al tavolo è
-      // «Solo telefoni» con l'invito già aperto; contro il computer la preparazione
-      const m = a.dataset.modo;
+      // dal foglio «Con gli amici» o «Contro il computer»: si ricorda la scelta per questo gioco e si apre il tavolo
+      const m = a.dataset.modo === 'computer' ? 'computer' : 'amici';
       chiudiPiano(document.getElementById('foglio-modi'));
       ricordaModo(id, m);
-      if (m === 'computer') return go(`#/gioco/${id}/computer`);
-      return openTable({ game: id, modo: m === 'tv' ? 'tv' : 'telefoni', invita: m === 'distanza' });
+      return apriContro(id, m);
     }
-    case 'nome-computer': if (prep){ prep.nome = true; renderMenu(r); app.querySelector('.prepara-computer input[name="name"]')?.focus(); } return;
     case 'cambia-nome': return chiediNome(shown?.me?.name || savedName());   // il nome al tavolo («Nonna 2»)
     case 'nome-pronto': return siediti(a.dataset.nome);   // un tocco e ti siedi con quel nome (backlog #15)
     case 'cambia-gioco': return apriCambiaGioco(ctxTavolo());
@@ -527,19 +532,19 @@ document.addEventListener('click', (e) => {
     case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
     case 'ho-capito': ricordo.set('tavolata.intro', '1'); return refresh();
     case 'rivedi-aiuti': rivediAiuti(); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
-    case 'posti': if (prep){ prep.posti = Number(a.dataset.val); renderMenu(r); } return;
-    case 'livello': if (prep){ prep.livello = a.dataset.val; renderMenu(r); } return;
-    // il ritmo del tavolo (backlog 28): nella preparazione contro il computer resta qui; nel salotto lo manda il capotavola
+    // il ritmo del tavolo (backlog 28): lo manda il capotavola
     case 'ritmo':
-      if (r.page === 'menu' && prep){ prep.ritmo = a.dataset.val; return renderMenu(r); }
       if (conn && shown?.me?.capo) conn.send({ t: 'ritmo', ritmo: a.dataset.val });
       return;
+    // «Dove si vede il tavolo»: la TV prova subito a collegarsi (il tocco è il gesto che il browser chiede)
+    case 'dove':
+      memo.set(`tavolata.modo.${r.code}`, a.dataset.val === 'tv' ? 'tv' : 'telefoni');
+      if (a.dataset.val === 'tv' && !(shown?.table.tv > 0)) castTo(r.code);
+      return render();
     // computer al posto di chi manca (G13): lo sceglie il capotavola nel salotto
     case 'sostituto': if (conn && shown?.me?.capo) conn.send({ t: 'sostituto', si: a.dataset.val === 'si' }); return;
-    case 'regole-computer': if (prep){ prep.aperte = !prep.aperte; renderMenu(r); } return;
     case 'regole-classiche':
       // le scelte del tavolo che non sono regole (regola: false, regole.js) restano come sono
-      if (r.page === 'menu' && prep){ prep.opzioni = scelteTavolo(GAMES[prep.id]?.rules, prep.opzioni); return renderMenu(r); }
       if (conn && shown?.me?.capo) conn.send({ t: 'gioco', game: shown.table.game, options: scelteTavolo(GAMES[shown.table.game]?.rules, shown.table.options) });
       return;
     case 'menu-tavolo': return apriMenuTavolo(ctxTavolo());
@@ -555,7 +560,7 @@ document.addEventListener('click', (e) => {
     case 'silenzioso': setSilenzioso(a.dataset.val === 'si'); return aggiornaMenuTavolo(ctxTavolo());
     case 'condividi': return condividi(a.dataset.code || r.code);
     case 'invita': return apriInvita(a.dataset.code || r.code);
-    case 'foglio-computer': return apriComputer(ctxTavolo());
+    case 'foglio-computer': return apriComputer(ctxTavolo(), id);   // il computer seduto: livello e «Togli»
     case 'controlla': return shown?.prova && apriControlla(shown, () => esitoControlli(shown));   // mazzo sigillato
     case 'prese': return apriPrese(preseOra());   // le prese in chiaro a fine smazzata (prese.js)
     case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
@@ -566,16 +571,26 @@ document.addEventListener('click', (e) => {
   }
   if (!conn) return;
   if (act === 'gioco'){
-    // dal foglio «Cambia gioco» (08 S27): tutti restano al tavolo con il gioco nuovo; contro il computer si torna al
-    // riquadro della scheda del gioco nuovo (il tavolo di prima si lascia: lo vedeva solo chi giocava)
+    // dal foglio «Cambia gioco» (08 S27): tutti restano al tavolo con il gioco nuovo. Contro il computer i computer
+    // diventano quelli del gioco nuovo (i posti del catalogo, allo stesso livello), nello stesso giro di messaggi
     chiudiPiano(document.getElementById('foglio-giochi'));
-    if (modoTavolo(r.code, shown) === 'computer'){ ricordo.set('tavolata.modo', 'computer'); return lascia(`#/gioco/${id}`); }
+    const g = gameInfo(id);
+    if (controTavolo(r.code) === 'computer' && shown && g?.computer){
+      const bots = shown.table.members.filter((m) => m.bot), persone = shown.table.members.length - bots.length;
+      const livello = bots[0]?.bot || livelloComputer(id);
+      for (const b of bots) conn.send({ t: 'via-bot', id: b.id });
+      conn.send({ t: 'gioco', game: id });
+      for (let i = persone; i < g.computer.posti; i++) conn.send({ t: 'bot', level: livello });
+      return;
+    }
     return conn.send({ t: 'gioco', game: id });
   }
   if (act === 'scambia-coppie'){ scambio = scambio ? null : { primo: null }; return render(); }
   if (act === 'coppia') return toccaCoppia(id);
   if (act === 'riprendi'){ riprendo = { id }; return conn.send({ t: 'posto', id, key: guestKey(), name: savedName() }); }
   if (act === 'bot') return conn.send({ t: 'bot', level: a.dataset.val || 'normale' });
+  // il livello del computer seduto (foglio-computer): al tavolo subito, e si ricorda per questo gioco
+  if (act === 'bot-livello'){ if (shown?.table.game) ricordaLivello(shown.table.game, a.dataset.val); return conn.send({ t: 'livello', id, level: a.dataset.val }); }
   if (act === 'pronto') return conn.send({ t: 'pronto', on: a.dataset.val === 'si' });   // «Sono pronto» (salotto, scelta D3)
   if (act === 'via-bot') return conn.send({ t: 'via-bot', id });
   if (['via', 'ancora', 'salotto'].includes(act)) return conn.send({ t: act });
@@ -636,10 +651,8 @@ document.addEventListener('input', (e) => {
   f.querySelectorAll('.casella').forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('attiva', i === Math.min(v.length, 4)); });
   const err = f.querySelector('.errore'); if (err) err.hidden = true;
 });
-/** Una scelta delle regole: nella preparazione contro il computer resta qui; nel salotto la manda il capotavola. */
+/** Una scelta delle regole: nel salotto la manda il capotavola. */
 function sceltaRegola(k, v){
-  const r = route();
-  if (r.page === 'menu' && prep){ prep.opzioni = opzioniValide(GAMES[prep.id]?.rules, { ...prep.opzioni, [k]: v }); return renderMenu(r); }
   if (conn && shown?.me?.capo && shown.table.game) conn.send({ t: 'gioco', game: shown.table.game, options: { ...shown.table.options, [k]: v } });
 }
 document.addEventListener('submit', (e) => {
@@ -677,13 +690,6 @@ document.addEventListener('submit', (e) => {
     chiudiPiano(f.closest('dialog'));
     if (conn && route().page === 'telefono') conn.hello(name); else saveName(name);
     return refresh();
-  }
-  if (f.dataset.form === 'computer' && prep){
-    const field = f.elements.name;
-    if (field){ const name = field.value.trim(); if (!name){ field.focus(); return err('Scrivi il tuo nome.'); } saveName(name); }
-    ricordaComputer(prep);
-    f.querySelector('button[type="submit"]')?.classList.add('carica');
-    return openTable({ game: prep.id, modo: 'computer', opzioni: prep.opzioni, ritmo: prep.ritmo, solo: { posti: prep.posti, livello: prep.livello } });
   }
 });
 // nel menu le frecce (anche del telecomando) spostano la scelta, come nel menu di un videogioco; nella mano dei modi

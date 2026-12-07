@@ -245,10 +245,35 @@ test('tavolo: il computer gioca quando tocca a lui, con la sua sola vista', asyn
   assert.equal(table.phase, 'fine');
 });
 
-test('tavolo: tombola a più giocatori, senza computer; il capotavola tiene il banco', async () => {
+test('tavolo: tombola contro il computer (studio «Dove e contro chi», 07/12): i computer tengono le cartelle, il banco resta alla persona', async () => {
+  const { table, atts } = await seated(['Anna']);
+  await send(table, atts[0], { t: 'gioco', game: 'tombola' });
+  for (let i = 0; i < 3; i++) assert.ok((await send(table, atts[0], { t: 'bot', level: 'normale' })).ok);
+  assert.ok((await send(table, atts[0], { t: 'via' })).ok);
+  assert.equal(table.seats[0], atts[0].id, 'Anna al posto 0: tiene il banco');
+  assert.equal(table.botAt ?? null, null, 'il computer non ha mosse da fare');
+  while (table.phase === 'partita') await send(table, atts[0], { t: 'mossa', action: { type: 'estrai' } });
+  assert.equal(table.phase, 'fine');
+});
+
+test('tavolo: il livello di un computer seduto lo cambia il capotavola nel salotto, non in partita (livello)', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  await send(table, atts[0], { t: 'gioco', game: 'briscola' });
+  await send(table, atts[0], { t: 'bot', level: 'facile' });
+  const c = table.members.find((m) => m.bot);
+  assert.equal((await send(table, atts[1], { t: 'livello', id: c.id, level: 'bravo' })).error, 'capotavola');
+  assert.equal((await send(table, atts[0], { t: 'livello', id: c.id, level: 'fortissimo' })).error, 'livello');
+  assert.equal((await send(table, atts[0], { t: 'livello', id: 'nessuno', level: 'bravo' })).error, 'bot');
+  assert.ok((await send(table, atts[0], { t: 'livello', id: c.id, level: 'bravo' })).ok);
+  assert.equal(table.members.find((m) => m.id === c.id).bot, 'bravo');
+  assert.equal(table.members.indexOf(c), 2, 'stesso posto in elenco, stesso nome');
+  await send(table, atts[0], { t: 'via' });
+  assert.equal((await send(table, atts[0], { t: 'livello', id: c.id, level: 'facile' })).error, 'iniziata');
+});
+
+test('tavolo: tombola a più giocatori; il capotavola tiene il banco', async () => {
   const { table, atts } = await seated(['Anna', 'Bruno', 'Carla', 'Dario', 'Elsa']);
   await send(table, atts[0], { t: 'gioco', game: 'tombola', options: { cartelle: 3 } });
-  assert.equal((await send(table, atts[0], { t: 'bot' })).error, 'bot');
   await send(table, atts[0], { t: 'via' });
   assert.equal(stateFor(table, atts[3], { games }).view.cards.length, 3);
   assert.equal(stateFor(table, { role: 'tv' }, { games }).view.cards, undefined);

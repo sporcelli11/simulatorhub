@@ -554,3 +554,11 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   a 390): intermittenti da sistemare a parte, i controlli della Scopa sono verdi.
 - Non fatto: la riorganizzazione della Home e dei modi (aspetta la scelta dell'utente sulla pagina «Dove e contro chi»);
   il sesto difetto (prima carta del computer già in tavola dopo la distribuzione) da riprodurre.
+
+### 2026-12-07 sera · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: proposta 1 dello studio «Dove e contro chi» (passo 30 del diario): «Con gli amici» o «Contro il computer»,
+  il tavolo unico con Invita e Computer sui posti vuoti, il livello del computer sul chip, «Dove si vede il tavolo»,
+  il link nel foglio «Invita»; Tombola contro il computer; testi dell'inventario. DECISIONI aggiornate.
+- Prove: `npm test` verdi; nel browser `hub-giochi` verde (tutti i giochi, anche da soli), gli altri nel registro del
+  commit successivo se cambiano.
+- Prossimo passo: riepilogo R1 della Scopa, presa con il colore (P1, P2), sesto difetto, intermittenti di `hub-partita`.

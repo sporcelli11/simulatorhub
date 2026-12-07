@@ -55,12 +55,7 @@ header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
   background: var(--verde-950); box-shadow: inset 0 0 0 3px #08241E, 0 5px 0 rgba(0, 0, 0, .25); }
 .sb-tel i { width: .5rem; height: .875rem; border-radius: .15rem; background: var(--avorio); }
 .frase-benvenuto { max-width: 20rem; margin-left: auto; margin-right: auto; }
-.modi-icone { display: flex; justify-content: center; gap: .75rem; margin: 0; padding: 0; list-style: none; }
-.modi-icone li { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--rosso-500); color: var(--bianco); }
-.modi-icone .ico { width: 1.5rem; height: 1.5rem; }
-.modi-icone [data-modo="tv"], .modo-tondo[data-modo="tv"] { background: var(--oro-400); color: var(--inchiostro-900); }
-.modi-icone [data-modo="telefoni"], .modo-tondo[data-modo="telefoni"] { background: var(--azzurro-500); }
-.modi-icone [data-modo="distanza"], .modo-tondo[data-modo="distanza"] { background: var(--gioco-verde); }
+.modo-tondo[data-modo="amici"] { background: var(--gioco-verde); }
 a.bt.gioca-home { align-self: stretch; min-height: var(--bersaglio-grande); font-size: var(--fs-pulsante); }
 /* «Hai un codice?»: in basso, cinque caselle incassate e il tasto rosso */
 .codice { margin-top: auto; display: grid; justify-items: center; gap: .625rem; padding-top: var(--spazio-3); }
@@ -138,8 +133,10 @@ ul.dati .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
 .scheda-dettagli h2 { margin-top: var(--spazio-2); }
 .scheda-dettagli .bt { margin-top: var(--spazio-3); }
 
-/* «Come giocate a …?»: quattro situazioni in colonna, icona tonda, nome e una parola di spiegazione; l'ultima volta
-   (o il consigliato) con l'anello oro e il cartellino; quella che il gioco non permette spenta, con il motivo */
+/* contro chi (studio «Dove e contro chi»): due scelte grandi in colonna, icona tonda, nome e una riga; l'ultima volta
+   con l'anello oro e il cartellino; quella che il gioco non permette spenta, con il motivo. Il titolo è il gioco. */
+#foglio-modi-titolo { display: flex; align-items: center; gap: .5rem; }
+#foglio-modi-titolo .carta-chip { --cw: 1.5rem; flex: none; }
 .foglio-modi .modi-scelta { display: grid; gap: .5rem; padding: var(--spazio-1) 0 var(--spazio-2); }
 button.modo-scelta { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: var(--bersaglio-grande); padding: .5rem .75rem; border: 0; border-radius: .875rem;
   background: var(--bianco); color: var(--inchiostro-900); box-shadow: inset 0 0 0 2px var(--crema-300); cursor: pointer; touch-action: manipulation; text-align: left;

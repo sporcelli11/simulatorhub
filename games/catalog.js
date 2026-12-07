@@ -19,12 +19,11 @@
 // Nei testi mai parole di denaro: dove la tradizione usa una posta ci sono gettoni senza valore.
 
 export const SCAFFALI = Object.freeze([
-  { id: 'classici', name: 'Classici', nota: 'I giochi di carte italiani che si fanno in famiglia.',
-    intro: 'Briscola e tressette, scopa e scopone, burraco e scala 40: si gioca in 2, in 3 o a coppie.' },
-  { id: 'natale', name: 'Giochi di Natale', nota: 'Per le serate delle feste, in tanti: dalla tombola al cucù.',
-    intro: 'Per tavolate grandi, con nonni e bambini. Il tabellone sta sulla TV, cartelle e carte sui telefoni.',
-    piede: 'A Natale si gioca anche a briscola, scopa e rubamazzo: li trovi tra i Classici.' },
-  { id: 'presto', name: 'In arrivo', nota: 'Regole già studiate: stiamo preparando il tavolo.' },
+  { id: 'classici', name: 'Classici', nota: 'Da 2 a 6 giocatori, anche a coppie.',
+    intro: 'Da 2 a 6 giocatori, anche a coppie.' },
+  { id: 'natale', name: 'Giochi di Natale', nota: 'Fino a 30 giocatori.',
+    intro: 'Fino a 30 giocatori.' },
+  { id: 'presto', name: 'In arrivo', nota: 'Presto.' },
 ]);
 
 export const FAMIGLIE = Object.freeze({
@@ -32,7 +31,7 @@ export const FAMIGLIE = Object.freeze({
   tavolo: { name: 'Si prende in tavola', nota: 'Con la tua carta prendi le carte scoperte al centro.' },
   scale: { name: 'Scale e combinazioni', nota: 'Peschi, cali scale e tris, scarti. Con il mazzo francese.' },
   tutti: { name: 'Per tutti, anche i bambini', nota: 'Regole in un minuto, fino a 30 persone.' },
-  gettoni: { name: 'Con i gettoni', nota: 'Gettoni di gioco senza valore: non si comprano e non si vincono.' },
+  gettoni: { name: 'Con i gettoni', nota: 'Si gioca con i gettoni.' },
 });
 
 /** Tinta di famiglia (data-famiglia nel CSS): i giochi di Natale hanno tutti la tovaglia delle feste. */
@@ -54,7 +53,7 @@ export const CATALOG = Object.freeze([
   // ---- Classici ----
   // durata: al meglio di 3 (scelta dell'utente del 06/12), 2 o 3 smazzate da circa 10 minuti (02-benchmark-regole.md)
   { id: 'briscola', name: 'Briscola', categoria: 'classici', famiglia: 'prese', ordine: 1, stato: 'gioca', seme: 'B',
-    tagline: 'Tre carte in mano e un seme che batte tutti: vince chi fa più punti.',
+    tagline: 'Tre carte in mano. La briscola batte gli altri semi.',
     giocatori: '2, 3 o 4', durata: [20, 30], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 2, scelte: [2, 3, 4] }, emblema: ['B1', 'B3', 'dorso'] },
   { id: 'scopa', name: 'Scopa', categoria: 'classici', famiglia: 'tavolo', ordine: 2, stato: 'gioca', seme: 'D',
@@ -78,14 +77,14 @@ export const CATALOG = Object.freeze([
     giocatori: '4 in coppia', durata: [30, 40], difficolta: 'media', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [4] }, emblema: ['C7', 'D7', 'S7', 'B7'] },
   { id: 'rubamazzo', name: 'Rubamazzo', categoria: 'classici', famiglia: 'tavolo', ordine: 7, stato: 'gioca', seme: 'B',
-    tagline: 'Prendi la carta uguale o ruba il mazzetto agli altri. Piace ai bambini.',
+    tagline: 'Prendi la carta uguale o ruba il mazzetto agli altri.',
     giocatori: 'da 2 a 4', durata: [5, 15], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 2, scelte: [2, 3, 4] }, emblema: ['B10', 'C10'] },
   // ---- Giochi di Natale (sempre dopo i Classici) ----
   { id: 'tombola', name: 'Tombola', categoria: 'natale', famiglia: 'tutti', ordine: 1, stato: 'gioca', seme: 'D',
     tagline: 'Il tabellone sulla TV, le cartelle sul telefono. I numeri si segnano da soli.',
     giocatori: 'da 2 a 30', durata: [15, 30], difficolta: 'facile', mazzo: 'numeri',
-    computer: false, emblema: { numero: 90 } },
+    computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: { numero: 90 } },
   { id: 'cucu', name: 'Cucù', categoria: 'natale', famiglia: 'tutti', ordine: 2, stato: 'gioca', seme: 'B',
     tagline: 'Una carta sola: tienila o scambiala con il vicino. La più bassa perde una vita.',
     giocatori: 'da 3 a 20', durata: [15, 30], difficolta: 'facile', mazzo: 'napoletano',
@@ -95,7 +94,7 @@ export const CATALOG = Object.freeze([
     giocatori: 'da 2 a 12', durata: [15, 30], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C7', 'D8'] },
   { id: 'mercante-in-rete', name: 'Mercante in rete', categoria: 'natale', famiglia: 'gettoni', ordine: 4, stato: 'gioca', seme: 'D',
-    tagline: 'L’asta delle feste: compra, vendi e spera che esca la tua figura tra i premi.',
+    tagline: 'Compri e vendi carte all’asta. I premi vanno a chi ha le carte estratte.',
     giocatori: 'da 3 a 20', durata: [20, 40], difficolta: 'media', mazzo: 'figure',
     computer: false, emblema: { figure: ['abete', 'regalo'] } },
   // ---- In arrivo ----

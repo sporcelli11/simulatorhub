@@ -51,7 +51,7 @@ export const attesaRipresa = (n) => Math.min(RIPRESA.massimoMs, RIPRESA.primaMs 
  *  4 è TABLE_LIMITS.tvs (services/table/src/table.js; la prova in test/hub/rete.test.mjs controlla che siano uguali). */
 export const AVVISI_RETE = Object.freeze({
   attesa: 'Sei senza rete: riprendo appena torna',     // nessuna risposta dal sito: la rete non c'è (o non ancora)
-  'non-risponde': 'Il tavolo non risponde: riprovo',   // il sito risponde e il tavolo c'è, ma il collegamento non si apre
+  'non-risponde': 'Connessione persa. Collegamento…', // il sito risponde e il tavolo c'è, ma il collegamento non si apre
   'troppe-tv': 'Ci sono già 4 TV: spegnine una',       // il tavolo rifiuta la quinta TV (429 'troppe-tv')
   troppi: 'Il tavolo è pieno: riprovo tra poco',       // il tavolo rifiuta un collegamento in più (429 'troppi')
 });
@@ -128,7 +128,7 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
   }
   /** Il collegamento non serve più (chiuso, muto, appeso, rete giù): lo si lascia e si riprova. Fino alla risposta
    *  della GET resta il perché di prima (dopo un collegamento riuscito: senza rete), così la barra non cambia a ogni
-   *  tentativo; una pagina mai collegata resta su «Mi collego al tavolo…» finché la GET non risponde. */
+   *  tentativo; una pagina mai collegata resta su «Collegamento…» finché la GET non risponde. */
   function perso(){
     stacca();
     if (closed) return;

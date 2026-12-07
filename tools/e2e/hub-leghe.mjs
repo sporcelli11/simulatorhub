@@ -233,9 +233,11 @@ try {
     await anna.getByRole('button', { name: 'Scegli il gioco' }).click();
     await anna.locator('#foglio-giochi [data-act="gioco"][data-id="briscola"]').click();
   }
-  await anna.locator('[data-act="foglio-computer"]').click();
-  await anna.locator('#foglio-computer [data-act="bot"][data-val="facile"]').click();
-  await anna.locator('#foglio-computer .foglio-piede button').first().click();
+  await anna.locator('.posto-riga.libero [data-act="bot"]').first().click();
+  await anna.locator('.salotto .chip-livello').click();
+  await anna.locator('#foglio-computer [data-act="bot-livello"][data-val="facile"]').click();
+  await anna.locator('#foglio-computer [data-val="facile"][aria-checked="true"]').waitFor();
+  await anna.keyboard.press('Escape');
   await anna.locator(SEDUTI).nth(1).waitFor();
   await anna.getByRole('button', { name: 'Via!' }).click();
   // il computer pensa e le carte scorrono: si aspetta a tempo, non a giri. Al massimo 6 minuti: al meglio di 3 sono fino a

@@ -246,3 +246,15 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
 - **Logo di Desco** (pagina «Desco più videogioco», https://claude.ai/artifact/S15SQ5x9Xdf4NeoeuXHVXh, 07/12): scelta B,
   il tavolino corallo con gli occhi che tiene tre carte. Va nell'intestazione, sulla TV, nella favicon e nelle icone
   dell'app (anche «maskable»). Bozza fino alle schermate di pen.dev; marchio non verificato. Tolta la stellina delle feste.
+- **Dove e contro chi** (https://claude.ai/artifact/XNE1xM21pdGio9LDMLszMq, 07/12 pomeriggio): «Sì, tutto», proposta 1.
+  Sostituisce le quattro situazioni di «Home: prima il gioco» e quindi, ancora, il primo punto di G8. Dopo il gioco una
+  sola domanda: **«Con gli amici»** o **«Contro il computer»** (si ricorda per ogni gioco). Il **tavolo** è l'unico posto
+  dove si prepara la partita: ogni posto vuoto ha «Invita» e «Computer»; il computer seduto mostra il livello
+  (Facile, Normale, Bravo) e toccandolo si cambia o si toglie; **«Dove si vede il tavolo»** (Questo telefono · TV) sta
+  nel tavolo, e la TV si collega da lì; «A distanza» non è più un modo: è il link nel foglio «Invita» («Chi è qui»: QR e
+  codice; «Chi è lontano»: «Manda il link»). Sparisce la pagina a parte del computer. Frase della Home: «Briscola, scopa,
+  tombola e altri giochi italiani.» (la seconda metà dello studio, «Con gli amici o contro il computer», non sta nelle 15
+  parole). Testi riscritti senza le formule generiche (inventario dello studio). Il riepilogo della Scopa (R1) e la presa
+  con il colore di chi prende (P1, P2) seguono in un passo a parte.
+- **Tombola contro il computer** (07/12, stessa pagina): «Contro il computer» non è più spento nella Tombola. Il banco è
+  la persona; i computer (fino a 5) segnano le cartelle da soli; di base 4 posti.

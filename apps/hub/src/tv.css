@@ -19,7 +19,7 @@ html[data-schermo="tv"] { --dur-rapido: 125ms; --dur-base: 250ms; --dur-ampio: 4
 .tv-gioco > .avviso-rete { top: auto; bottom: 3vh; }
 .tv-gioco > .avviso-rete ~ .tv-momento { visibility: hidden; }
 .tv .marchio { font-size: 1.4em; }
-/* l'attesa della TV («Mi collego al tavolo ABCDE…», main.js): il corpo è a 18 px fissi, sulla TV la frase va alla misura
+/* l'attesa della TV («Collegamento…», main.js): il corpo è a 18 px fissi, sulla TV la frase va alla misura
    della radice (30 px a 1920, almeno 28 px: 14 §1 regola 9) */
 html[data-schermo="tv"] .centro { max-width: none; align-items: center; gap: 1rem; padding: 5vh 5vw; font-size: 1rem; text-align: center; }
 html[data-schermo="tv"] .centro > p { margin: 0; }

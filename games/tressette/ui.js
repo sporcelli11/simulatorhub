@@ -229,7 +229,7 @@ export default {
     let hint;
     if (!myTurn) hint = v.showWinner != null ? prende(st, v.showWinner) : v.turn != null ? tocca(st, v.turn) : unAttimo();
     else if (picked && !picked.length) hint = perche(st);
-    else if (picked) hint = 'Tocca ancora per giocarla';
+    else if (picked) hint = 'Tocca di nuovo';
     else if (v.vincolo) hint = `${tuoTurno()} <small>${esc(v.vincolo)}</small>`;
     else hint = tuoTurno();
 

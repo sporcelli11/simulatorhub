@@ -580,7 +580,7 @@ async function condividiLega(code){
   const text = `Entra nella lega «${l?.nome || code}» su Desco: ${url}`;
   // il link sta già nel testo: anche come url, molte app lo mettevano due volte (come condividi() di main.js)
   try { if (navigator.share){ await navigator.share({ title: 'Desco', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); ctx.avviso?.('Link copiato: mandalo a chi vuoi.'); } catch { ctx.avviso?.(`Il codice della lega è ${code}.`); }
+  try { await navigator.clipboard.writeText(url); ctx.avviso?.('Link copiato'); } catch { ctx.avviso?.(`Il codice della lega è ${code}.`); }
 }
 
 /** I moduli data-form="lega-…". err(testo) mostra l'errore nel modulo. Restituisce true se l'ha gestito. */

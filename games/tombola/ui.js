@@ -2,7 +2,7 @@
 // Pelle «Sul tavolo» (09): il numero uscito su un disco d'oro, i premi a pillola; sul telefono il tabellone e i più
 // vicini restano sulla TV, i numeri nel sacchetto vanno nella barra (conti).
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, contaParola, tuoTurno, scena, targhetta, persone, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, contaParola, tuoTurno, scena, targhetta, persone, chiFa, voceChi, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
@@ -11,6 +11,8 @@ const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name
 const ilNumero = (n) => `${n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) ? 'l’' : 'il '}${n}`;
 const seatsOf = (p) => [...new Set(p.winners.map((w) => w.seat))];
 const who = (st, p) => [...new Set(p.winners.map((w) => w.seat))].map((s) => esc(nameOf(st, s))).join(', ');
+/** Chi ha fatto il premio per il lettore di schermo: i computer con «(computer)» (backlog #13). */
+const whoVoce = (st, p) => voceChi(st, [...new Set(p.winners.map((w) => w.seat))]);
 
 export default {
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
@@ -31,7 +33,7 @@ export default {
         sotto: [...new Set(won.winners.map((w) => w.seat))].map((s) => nameOf(st, s)).join(', '), chiave: `tb-${p}-${won.number}` }) : '';
       // la stessa forma delle righe della fine (valutazione 43): il premio, il numero che l'ha fatto nel suo disco, chi
       // l'ha fatto con la pedina; il premio in palio con la sua targhetta
-      return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}"${won ? ` aria-label="${PRIZE_NAMES[p]} con ${ilNumero(won.number)}: ${who(st, won)}"` : ''}>${annuncio}<span>${PRIZE_NAMES[p]}${won ? ` <span class="tb-con">${won.number}</span>` : ''}</span>${won ? `<span class="fine-chi">${persone(st, seatsOf(won))}</span>` : v.nextPrize === p ? targhetta('In palio', { tono: 'attenzione' }) : ''}</li>`;
+      return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}"${won ? ` aria-label="${PRIZE_NAMES[p]} con ${ilNumero(won.number)}: ${whoVoce(st, won)}"` : ''}>${annuncio}<span>${PRIZE_NAMES[p]}${won ? ` <span class="tb-con">${won.number}</span>` : ''}</span>${won ? `<span class="fine-chi">${persone(st, seatsOf(won))}</span>` : v.nextPrize === p ? targhetta('In palio', { tono: 'attenzione' }) : ''}</li>`;
     }).join('');
     // sul telefono, sotto il numero, solo il premio in palio: una targhetta piatta, senza anello (valutazione 15)
     const inPalio = v.nextPrize ? targhetta(`In palio: ${PRIZE_NAMES[v.nextPrize].toLowerCase()}`, { tono: 'attenzione', classe: 'tb-in-palio' }) : '';
@@ -67,6 +69,6 @@ export default {
     const prizes = st.status.result.prizes;
     const t = prizes.find((p) => p.prize === 'tombola');
     // il premio e il numero che l'ha fatto (a pillola), poi chi l'ha fatto
-    return `<h2 class="fine-titolo">${t ? `Tombola di ${who(st, t)}` : 'Sacchetto finito'}</h2><ol class="fine-punti">${prizes.map((p) => `<li${rigaFine({ vince: p.prize === 'tombola', mio: st.me?.seat != null && p.winners.some((w) => w.seat === st.me.seat) })} aria-label="${PRIZE_NAMES[p.prize]} con ${ilNumero(p.number)}: ${who(st, p)}"><span>${PRIZE_NAMES[p.prize]} <span class="tb-con">${p.number}</span></span><span class="fine-chi">${persone(st, seatsOf(p))}</span></li>`).join('')}</ol>`;
+    return `<h2 class="fine-titolo">${t ? `Tombola di ${who(st, t)}` : 'Sacchetto finito'}</h2><ol class="fine-punti">${prizes.map((p) => `<li${rigaFine({ vince: p.prize === 'tombola', mio: st.me?.seat != null && p.winners.some((w) => w.seat === st.me.seat) })} aria-label="${PRIZE_NAMES[p.prize]} con ${ilNumero(p.number)}: ${whoVoce(st, p)}"><span>${PRIZE_NAMES[p.prize]} <span class="tb-con">${p.number}</span></span><span class="fine-chi">${persone(st, seatsOf(p))}</span></li>`).join('')}</ol>`;
   },
 };

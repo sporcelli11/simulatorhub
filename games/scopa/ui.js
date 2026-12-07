@@ -226,7 +226,7 @@ export default {
     else if (gruppi.length > 1){
       frase = 'Scegli la presa';
       choice = `<div class="sc-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="sc-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
-    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca ancora per giocarla' : 'Non prende niente';
+    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca di nuovo' : 'Non prendi niente';
     else frase = 'Scegli la presa';
     // la mano vuota (prima che si ridiano le carte) tiene la sua altezza: il tavolo sopra non si sposta (studio del 07/12)
     return `${momento(frase, { turno })}${choice}<div class="mano n${hand.length}${hand.length ? '' : ' sc-mano-vuota'}">${cards}</div>`;

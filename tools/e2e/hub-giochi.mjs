@@ -1,9 +1,9 @@
-// Prova nel browser di tutti i giochi accesi nel catalogo (L1): per ciascuno Anna sceglie «Con la TV» (#/modo/tv) e
-// tocca il gioco nel catalogo: il tavolo si apre subito (08 S8). La TV apre la pagina del tavolo, gli altri entrano con
-// il link, il capotavola aggiunge i computer e dà il via; poi i telefoni giocano a caso (carte con un tocco o due,
+// Prova nel browser di tutti i giochi accesi nel catalogo (L1): per ciascuno Anna tocca il gioco in «Che gioco?» e
+// «Con gli amici»: il tavolo si apre. La TV apre la pagina del tavolo, gli altri entrano con il link, il capotavola
+// siede i computer dal posto vuoto («Computer») e dà il via; poi i telefoni giocano a caso (carte con un tocco o due,
 // pulsanti del gioco) per un certo numero di mosse. Per i giochi con il computer, poi, una partita da soli da
-// #/gioco/<id>/computer con «Bravo» (criterio A-3, la rotta resta per i link: 08 §8.1): entro 5 s la partita è sul
-// telefono, al tavolo ci sono i posti del catalogo e i computer sono «bravo».
+// #/gioco/<id>/computer (la rotta resta per i link: 08 §8.1) con «Bravo» ricordato dall'ultima volta: il tavolo ha i
+// posti del catalogo e i computer «bravo», e dal «Via!» entro 5 s la partita è sul telefono (criterio A-3).
 // Controlla: la partita parte su TV e telefoni, le mosse passano, nessun errore nella pagina.
 // Uso: node tools/e2e/hub-giochi.mjs [id ...]   (senza id: tutti i giochi accesi). Schermate in tools/e2e/out/giochi-*.
 import { createRequire } from 'node:module';
@@ -21,7 +21,7 @@ const MOVES = 24;
 // azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
 const NAV = new Set(['cast', 'ferma-tv', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
   'menu-tavolo', 'regole', 'esci', 'interrompi', 'condividi', 'conferma', 'conferma-si', 'regole-classiche', 'posti', 'livello',
-  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti', 'prese']);
+  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'bot-livello', 'dove', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti', 'prese']);
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 
 /** Quante persone e quanti computer: due persone se si può, poi computer fino a un numero di posti valido. */
@@ -41,14 +41,9 @@ const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
  *  «+» e chi sta ancora entrando non contano. */
 const SEDUTI = '.salotto .membri > li:not(.vuota):not(.altri):not(.libero):not(.entrando)';
 const seduti = (p) => p.locator(SEDUTI).count();
-/** Aggiunge un computer: dal pulsante nel tavolo o, se il tavolo ha il foglio «Computer», da lì. */
+/** Siede un computer: «Computer» sul primo posto vuoto (studio «Dove e contro chi»). */
 async function aggiungiComputer(p, livello){
-  const bt = p.locator(`[data-act="bot"][data-val="${livello}"]:visible`);
-  if (!await bt.count()){
-    await p.click('[data-act="foglio-computer"]');
-    await p.waitForSelector(`dialog[open] [data-act="bot"][data-val="${livello}"]`);
-  }
-  await p.locator(`[data-act="bot"][data-val="${livello}"]:visible`).first().click();
+  await p.locator(`.posto-riga.libero [data-act="bot"][data-val="${livello}"]:visible`).first().click();
 }
 
 const wanted = process.argv.slice(2);
@@ -70,8 +65,8 @@ async function runGame(id){
     const { humans, bots } = seatsFor(id);
     const players = [];
     const a = await page({ ...devices['Pixel 7'] }, 'Anna');
-    await a.goto(`${srv.url}/#/modo/tv`);
-    await a.click(`[data-apri="${id}"]`); await a.click('#foglio-modi [data-act="modo-gioco"][data-modo="tv"]');
+    await a.goto(`${srv.url}/#/gioca`);
+    await a.click(`[data-apri="${id}"]`); await a.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
     await a.fill('input[name="name"]', 'Anna');
     await a.click('[data-form="nome"] button[type="submit"]');
     await a.waitForSelector('.salotto [data-act="via"]');   // c'è solo quando il gioco è scelto
@@ -164,7 +159,8 @@ function statoTavolo(code){
   });
 }
 
-/** A-3: #/gioco/<id>/computer → «Bravo» → «Inizia»: entro 5 s la partita è sul telefono, con i posti del catalogo. */
+/** A-3: #/gioco/<id>/computer con «Bravo» ricordato → il tavolo con i posti del catalogo → «Via!»: entro 5 s la partita
+ *  è sul telefono. */
 async function runSolo(id){
   const g = gameInfo(id);
   if (!g?.computer) return;
@@ -173,13 +169,13 @@ async function runSolo(id){
   try {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(srv.url);
+    await p.evaluate((id) => { localStorage.setItem(`tavolata.computer.${id}`, JSON.stringify({ livello: 'bravo' })); localStorage.setItem('tavolata.nome', 'Sara'); }, id);
     await p.goto(`${srv.url}/#/gioco/${id}/computer`);
-    await p.waitForSelector('[data-form="computer"]');
-    await p.click('[data-act="livello"][data-val="bravo"]');
-    const nome = p.locator('[data-form="computer"] input[name="name"]');
-    if (await nome.count()) await nome.fill('Sara');
+    await p.waitForSelector('.salotto [data-act="via"]:not([disabled])');
+    await p.waitForFunction((n) => document.querySelectorAll('.salotto .posto-riga:not(.libero), .salotto .pedina:not(.vuota):not(.altri)').length === n, g.computer.posti);
     const t0 = Date.now();
-    await p.click('[data-form="computer"] button[type="submit"]');
+    await p.click('.salotto [data-act="via"]');
     await p.waitForSelector('.tel-tavolo', { timeout: 5000 });
     const ms = Date.now() - t0;
     const code = new URL(p.url()).hash.match(/#\/t\/([A-Z]{5})/)?.[1];

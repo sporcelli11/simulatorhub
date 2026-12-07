@@ -1,7 +1,7 @@
 // Prova nel browser della trasmissione sulla TV (L1), con una Presentation API finta: Chromium senza Chromecast non
 // trova schermi, quindi qui si sostituisce PresentationRequest con un oggetto che «si collega» subito.
-// Controlla: dal tavolo «Collega la TV» apre la pagina giusta (#/tv/CODE); quando la TV è collegata il passo si chiude
-// («TV collegata», 08 S10-S11); durante la partita la mano resta sul telefono e la TV non mostra mani; se la barra della
+// Controlla: dal tavolo «TV» in «Dove si vede il tavolo» apre la pagina giusta (#/tv/CODE); quando la TV è collegata
+// «TV collegata» (08 S10-S11, studio «Dove e contro chi»); durante la partita la mano resta sul telefono e la TV non mostra mani; se la barra della
 // partita ha ancora il pulsante TV (prima di B2) «In onda» e «Ferma»; la pagina ricevente
 // (navigator.presentation.receiver) non mostra i comandi di duplicazione; «Usa questo schermo come tavolo» con due
 // telefoni: chi lo usa lascia il posto, l'altro diventa subito capotavola e la partita parte senza fantasma (#4); il
@@ -74,21 +74,22 @@ const page = async (opts, label, init) => {
   p.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
   return p;
 };
-/** Con la TV: #/modo/tv, poi il gioco nel catalogo apre subito il tavolo (08 S8); il codice dall'indirizzo (R4). */
+/** «Con gli amici» dal catalogo apre il tavolo; la TV si sceglie lì («Dove si vede il tavolo»). Il codice
+ *  dall'indirizzo (R4). */
 async function apriConTv(p, id, nome){
-  await p.goto(`${srv.url}/#/modo/tv`);
-  await p.click(`[data-apri="${id}"]`); await p.click('#foglio-modi [data-act="modo-gioco"][data-modo="tv"]');
+  await p.goto(`${srv.url}/#/gioca`);
+  await p.click(`[data-apri="${id}"]`); await p.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await p.fill('input[name="name"]', nome);
   await p.click('[data-form="nome"] button[type="submit"]');
-  await p.waitForSelector('.salotto [data-act="cast"]');
+  await p.waitForSelector('.salotto [data-act="dove"][data-val="tv"]');
   return new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
 }
 try {
-  console.log('· dal tavolo: «Collega la TV» → la TV apre la pagina del tavolo; collegata, il passo si chiude');
+  console.log('· dal tavolo: «Dove si vede il tavolo» → «TV» → la TV apre la pagina del tavolo; collegata, «TV collegata»');
   const anna = await page({ ...devices['Pixel 7'] }, 'Anna', FAKE_SENDER);
   const code = await apriConTv(anna, 'briscola', 'Anna');
   assert.ok(code, `rotta inattesa ${anna.url()}`);
-  await anna.click('.salotto [data-act="cast"]');
+  await anna.click('.salotto [data-act="dove"][data-val="tv"]');
   await anna.waitForFunction(() => window.__aperti?.length > 0);
   const opened = await anna.evaluate(() => window.__aperti);
   assert.equal(opened.length, 1);
@@ -103,12 +104,9 @@ try {
   await tv.waitForSelector('.tv-salotto');
   assert.equal(await tv.locator('.tv-trasmetti').count(), 0);
   assert.equal(await tv.locator('.tv-mie').count(), 0);
-  await anna.waitForFunction(() => !document.querySelector('.salotto [data-act="cast"]') && /TV collegata/.test(document.querySelector('.salotto').textContent), null, { timeout: 3000 });
+  await anna.waitForFunction(() => /TV collegata/.test(document.querySelector('.salotto .dove-tavolo [data-val="tv"]')?.textContent || ''), null, { timeout: 3000 });
 
   console.log('· in partita: la mano resta sul telefono, la TV non mostra mani');
-  if (!await anna.locator('[data-act="bot"][data-val="normale"]:visible').count()){
-    await anna.click('[data-act="foglio-computer"]'); await anna.waitForSelector('dialog[open] [data-act="bot"][data-val="normale"]');
-  }
   await anna.locator('[data-act="bot"][data-val="normale"]:visible').first().click();
   await anna.keyboard.press('Escape');
   await anna.waitForSelector('[data-act="via"]:not([disabled])');
@@ -139,7 +137,7 @@ try {
   await carla.click('[data-form="nome"] button[type="submit"]');
   await carla.waitForSelector('.salotto');
   assert.equal(await carla.locator('[data-act="via"]').count(), 0, 'il via lo dà Bruno, il capotavola');
-  await bruno.click('.salotto [data-act="cast"]');
+  await bruno.click('.salotto [data-act="dove"][data-val="tv"]');
   await bruno.waitForSelector('#aiuto-tv[open] [data-act="specchio"]');
 
   console.log('· «Usa questo schermo come tavolo»: Bruno lascia il posto, Carla è subito capotavola e dà il via senza fantasma (#4)');
@@ -158,9 +156,6 @@ try {
   assert.match(await bruno.textContent('.tv-passi'), /Carla dà il via/);
   // il ruolo passa subito (non dopo i 60 s del capotavola assente): il «Via!» compare sul telefono di Carla
   await carla.waitForSelector('[data-act="via"]', { timeout: 5000 });
-  if (!await carla.locator('[data-act="bot"][data-val="normale"]:visible').count()){
-    await carla.click('[data-act="foglio-computer"]'); await carla.waitForSelector('dialog[open] [data-act="bot"][data-val="normale"]');
-  }
   await carla.locator('[data-act="bot"][data-val="normale"]:visible').first().click();
   await carla.keyboard.press('Escape');
   await carla.waitForFunction(() => !document.querySelector('dialog[open]'));
@@ -202,7 +197,7 @@ try {
   await elena.evaluate(() => { window.__trattieni = true; });
   await apriFoglio(elena);
   await elena.click('#aiuto-tv [data-act="specchio"]');
-  await elena.locator('.avviso-errore', { hasText: 'Il tavolo non risponde: riprova tra poco.' }).waitFor({ timeout: 8000 });
+  await elena.locator('.avviso-errore', { hasText: 'Connessione persa. Riprova tra poco.' }).waitFor({ timeout: 8000 });
   assert.match(elena.url(), new RegExp(`#/t/${codeD}$`), 'senza la conferma del tavolo il telefono resta al suo posto');
   assert.equal((await ricordi(elena, codeD)).seduto, '1');
   assert.ok((await ricordi(elena, codeD)).tavoli.includes(codeD), 'il tavolo resta tra gli ultimi');
@@ -259,7 +254,7 @@ try {
   await schermo.waitForSelector('.inizio [data-act="schermo-tavolo"]');
   // da 600 px in su c'è il pulsante (sul telefono no: hub-tavolo.mjs); nessuna promessa sotto il marchio
   assert.equal(await schermo.locator('.inizio .inizio-promessa').count(), 0);
-  assert.equal((await schermo.innerText('.inizio [data-act="schermo-tavolo"] span:not(.solo-voce)')).trim(), 'Usa come tavolo');
+  assert.equal((await schermo.innerText('.inizio [data-act="schermo-tavolo"] span:not(.solo-voce)')).trim(), 'Usa questo schermo come TV');
   await schermo.focus('.inizio .gioca-home');
   for (let i = 0; i < 4 && !await schermo.evaluate(() => document.activeElement?.dataset.act === 'schermo-tavolo'); i++) await schermo.keyboard.press('ArrowDown');
   assert.equal(await schermo.evaluate(() => document.activeElement?.dataset.act), 'schermo-tavolo', 'con le frecce del telecomando si arriva al pulsante, anche passando dal codice');

@@ -9,7 +9,7 @@ import { GUIDE, guida } from '../../games/guide.js';
 import { GAMES } from '../../games/index.js';
 import { seatsAllowed } from '../../packages/engine/src/match.js';
 import { optName, predefinite, classiche, riassuntoRegole, regoleCambiate, scelteTavolo, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
-import { menuScreen, stagioneFeste, sceltaComputer, FRASE_BENVENUTO } from '../../apps/hub/src/menu.js';
+import { menuScreen, stagioneFeste, livelloComputer, FRASE_BENVENUTO } from '../../apps/hub/src/menu.js';
 import { ricordo } from '../../apps/hub/src/store.js';
 
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
@@ -38,15 +38,15 @@ for (const oggi of ['2026-12-04T10:00:00', '2026-06-15T10:00:00', '2027-01-05T10
 }
 
 
-test('inizio (Home ripensata del 07/12): il benvenuto con la frase, le quattro situazioni, «Gioca», «Hai un codice?», niente modi né catalogo', () => {
+test('inizio (Home ripensata del 07/12): il benvenuto con la frase, «Gioca», «Hai un codice?», niente modi né catalogo', () => {
   const oggi = new Date('2026-12-04T10:00:00');
   const { html } = menuScreen({ view: 'inizio' }, { oggi });
   assert.ok(!/Come giocate\?/.test(html), 'il modo non si chiede prima del gioco');
   assert.ok(!/mano-modi|carta-modo/.test(html), 'niente mano dei modi');
   assert.match(html, new RegExp(`<h1 class="titolo-schermo frase-benvenuto">${FRASE_BENVENUTO}</h1>`));
   assert.match(html, /class="scena-benvenuto" aria-hidden="true"/, 'il disegno della serata');
-  const modi = [...html.matchAll(/<li data-modo="([a-z]+)">/g)].map((m) => m[1]);
-  assert.deepEqual(modi, ['tv', 'telefoni', 'distanza', 'computer'], 'le quattro situazioni in icone');
+  assert.equal(FRASE_BENVENUTO, 'Briscola, scopa, tombola e altri giochi italiani.', 'la frase dice che cosa c\'è (studio «Dove e contro chi»)');
+  assert.ok(!/modi-icone|data-modo=/.test(html), 'niente icone dei modi (studio «Dove e contro chi»)');
   assert.match(html, /class="bt gioca-home" href="#\/gioca"[^>]*>[\s\S]*?<span>Gioca<\/span>/);
   assert.match(html, /Hai un codice\?/);
   assert.equal((html.match(/class="casella/g) || []).length, 5, 'cinque caselle');
@@ -57,17 +57,17 @@ test('inizio (Home ripensata del 07/12): il benvenuto con la frase, le quattro s
   assert.ok(html.indexOf('gioca-home') < html.indexOf('Hai un codice?'), 'il codice in fondo');
   const come = menuScreen({ view: 'come' }).html;
   assert.match(come, /class="passi"/, 'tre passi');
-  assert.deepEqual([...come.matchAll(/<span class="passo-testo"><b>([^<]+)<\/b>/g)].map((m) => m[1]), ['Scegli un gioco', 'Scegli come', 'Fate entrare gli altri']);
+  assert.deepEqual([...come.matchAll(/<span class="passo-testo"><b>([^<]+)<\/b>/g)].map((m) => m[1]), ['Scegli il gioco', 'Con gli amici o contro il computer', 'Invita']);
   assert.match(come, /AirPlay/, 'le domande dicono cosa fare con l’iPhone');
   assert.match(come, /denaro/, 'la domanda sul denaro resta');
 });
 
-test('inizio (voce 5): sotto il codice «Usa come tavolo», un pulsante discreto che apre il tavolo come TV', () => {
+test('inizio (voce 5): sotto il codice «Usa questo schermo come TV», un pulsante discreto che apre il tavolo come TV', () => {
   const html = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html;
   // un pulsante (non un collegamento: apre un tavolo), testo sottolineato, raggiungibile con le frecce del telecomando
   // (main.js: button.btn); un verbo e due parole (scrittura-tavolata: pulsanti), l'icona della TV (icons.js: lo schermo
-  // grande del tavolo); per il lettore di schermo il nome intero comincia con il testo che si vede
-  assert.match(html, /<button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo"><svg[^>]*data-ico="tv"[\s\S]*?<\/svg><span>Usa come tavolo<\/span><span class="solo-voce"> questo schermo<\/span><\/button>/);
+  // grande del tavolo); «tavolo» resta il tavolo da gioco: lo schermo fa da TV (studio «Dove e contro chi»)
+  assert.match(html, /<button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo"><svg[^>]*data-ico="tv"[\s\S]*?<\/svg><span>Usa questo schermo come TV<\/span><\/button>/);
   assert.equal((html.match(/data-act="schermo-tavolo"/g) || []).length, 1);
   assert.ok(html.indexOf('class="bt gioca-home"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Gioca»: non prende il posto dell\'azione principale');
   assert.ok(html.indexOf('data-form="codice"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Hai un codice?»');
@@ -197,21 +197,20 @@ test('scelte del tavolo che non sono regole (regola: false): il Cucù con «Ognu
   // la pagina delle regole fuori dal tavolo: anche lì a parte, con tutti e due i valori
   const pagina = testo(regoleHTML('cucu'));
   assert.ok(pagina.indexOf('Le carte a fine mano Si girano da sole di solito · Ognuno gira la sua') > pagina.indexOf('Scelte del tavolo, che non cambiano le regole:'));
-  // contro il computer: «Regole classiche», non «1 regola cambiata»
-  const html = menuScreen({ view: 'computer', id: 'cucu' }, { prep: { ...sceltaComputer('cucu'), opzioni: { girata: ognuno } } }).html;
-  assert.match(html, /<span>Regole classiche<\/span>/);
-  assert.ok(!/regola cambiata/.test(html));
 });
 
-test('contro il computer: la scelta di partenza ha i posti del catalogo e il livello normale', () => {
-  const s = sceltaComputer('scopone');
-  assert.equal(s.posti, 4);
-  assert.equal(s.livello, 'normale');
-  const { html } = menuScreen({ view: 'computer', id: 'cucu' }, { prep: sceltaComputer('cucu') });
-  assert.match(html, /data-form="computer"/);
-  assert.match(html, /data-act="livello"/);
-  assert.equal(sceltaComputer('tombola'), null, 'senza computer non c\'è preparazione');
-  assert.match(menuScreen({ view: 'computer', id: 'tombola' }).html, /Senza computer: da 2 persone/);
+test('contro il computer: il livello dell\'ultima volta per ogni gioco, «normale» la prima volta', () => {
+  const ls = new Map();
+  globalThis.localStorage = { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) };
+  try {
+    assert.equal(livelloComputer('scopone'), 'normale');
+    ls.set('tavolata.computer.scopone', JSON.stringify({ livello: 'bravo', posti: 4 }));
+    assert.equal(livelloComputer('scopone'), 'bravo', 'anche dai ricordi di prima (con i posti)');
+    ls.set('tavolata.computer.scopone', JSON.stringify({ livello: 'fortissimo' }));
+    assert.equal(livelloComputer('scopone'), 'normale');
+  } finally { delete globalThis.localStorage; }
+  assert.ok(gameInfo('tombola').computer, 'la Tombola ha il computer (07/12)');
+  assert.equal(gameInfo('mercante-in-rete').computer, false);
 });
 
 // la scheda (08 S8, S9, S16): un'azione sola che segue il modo; il nome si chiede una volta. Azione principale: un .bt
@@ -228,43 +227,8 @@ test('scheda (08 S8): niente «Come giocate?» scritto, un solo pulsante princip
     assert.equal(azioni(html), 1);
   }
 });
-test('scheda contro il computer (rotta /computer, 08 S9): il riquadro dentro la scheda; senza computer si dice perché', () => {
-  const html = menuScreen({ view: 'computer', id: 'scopa' }, { prep: sceltaComputer('scopa') }).html;
-  assert.match(html, /data-form="computer"/);
-  assert.match(html, /data-act="posti"/);
-  assert.match(html, /<p class="regole-quali"><svg[^>]*data-ico="regole"[\s\S]*?<span>Regole classiche<\/span><\/p>/, 'le regole: l\'icona e le parole');
-  assert.equal(azioni(html), 1, 'il solo pulsante pieno è «Inizia»');
-  assert.match(html, /class="bt rosso" type="submit">[\s\S]*?<span>Inizia<\/span>/);
-  assert.match(html, /href="#\/gioco\/scopa"/, 'indietro: la scheda del gioco');
-  const tombola = menuScreen({ view: 'computer', id: 'tombola' }).html;
-  assert.match(tombola, /Senza computer: da 2 persone/);
-  assert.match(tombola, /data-act="scegli-modo"/);
-});
-test('nome una volta (08 S9, S16): con il nome ricordato «Giochi come Sara · Cambia», senza campo', () => {
-  const ls = new Map();
-  globalThis.localStorage = { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) };
-  try {
-    const prep = sceltaComputer('briscola');
-    assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"/, 'senza nome si chiede');
-    ls.set('tavolata.nome', 'Sara');
-    const html = menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html;
-    // la pedina e il nome con «tu»; «Giochi come» lo sente il lettore di schermo; «Cambia» dice che cosa cambia
-    assert.match(html, /<p class="chi-sei"><span class="solo-voce">Giochi come<\/span><span class="persona io">[\s\S]*?<span class="persona-nome">Sara <span class="persona-tu">tu<\/span><\/span><\/span><button[^>]*data-act="nome-computer" aria-label="Cambia il tuo nome">Cambia</);
-    assert.ok(!/name="name"/.test(html), 'con il nome ricordato niente campo');
-    prep.nome = true;
-    assert.match(menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html, /name="name"[^>]*value="Sara"/, '«Cambia»: il campo con il nome di prima');
-  } finally { delete globalThis.localStorage; }
-});
-
-test('informazioni come entità nel menu (14): regole cambiate, livello, «di solito», In arrivo', () => {
+test('informazioni come entità nel menu (14): «di solito», In arrivo', () => {
   const solo = (h) => h.replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ');
-  const prep = { ...sceltaComputer('briscola'), opzioni: { dueTolto: 'D' } };
-  const html = menuScreen({ view: 'computer', id: 'briscola' }, { prep }).html;
-  // quante regole sono cambiate, con la parola; quali, il lettore di schermo le legge (e «Cambia» le mostra)
-  assert.match(html, /<p class="regole-quali"><svg[^>]*data-ico="regole"[\s\S]*?<span>1 regola cambiata<\/span><span class="solo-voce">: In tre: quale due si toglie\? Il due di denari<\/span><\/p>/);
-  // la nota del livello non ripete il nome scritto sul chip
-  assert.match(html, /<p class="nota">Gioca come una persona attenta\.<\/p>/);
-  assert.ok(!/Normale: /.test(html));
   // la scelta di base: «di solito» come etichetta piccola, senza parentesi; il seme con la sua carta
   const pill = opzioniHTML(GAMES.briscola.rules, {}, { seats: 3 });
   assert.match(pill, /<span class="carta[^"]*carta-scelta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Il due di coppe<\/span><small class="di-solito">di solito<\/small><\/button>/);

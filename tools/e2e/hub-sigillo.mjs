@@ -48,11 +48,10 @@ try {
   await anna.click('.salotto [data-act="cambia-gioco"]'); await anna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="briscola"]');
   await anna.click('#foglio-giochi [data-act="gioco"][data-id="briscola"]');
   await anna.waitForSelector('.salotto [data-act="regole-tavolo"]');
-  if (!await anna.locator('[data-act="bot"][data-val="facile"]:visible').count()){
-    await anna.click('[data-act="foglio-computer"]');
-    await anna.waitForSelector('dialog[open] [data-act="bot"][data-val="facile"]');
-  }
-  await anna.locator('[data-act="bot"][data-val="facile"]:visible').first().click();
+  await anna.locator('.posto-riga.libero [data-act="bot"]:visible').first().click();
+  await anna.waitForSelector('.salotto .chip-livello');
+  await anna.click('.salotto .chip-livello'); await anna.click('#foglio-computer [data-act="bot-livello"][data-val="facile"]');
+  await anna.waitForSelector('#foglio-computer [data-val="facile"][aria-checked="true"]');
   await tv.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 2);
   await anna.keyboard.press('Escape');
 

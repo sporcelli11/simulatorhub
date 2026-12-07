@@ -166,7 +166,7 @@ export default {
     else if (gruppi.length > 1){
       frase = 'Scegli la presa';
       choice = `<div class="sn-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="sn-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
-    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca ancora per giocarla' : 'Non prende niente';
+    } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca di nuovo' : 'Non prendi niente';
     else frase = 'Scegli la presa';
     return `${momento(frase, { turno })}${choice}<div class="mano sn-mano n${hand.length}">${cards}</div>`;
   },

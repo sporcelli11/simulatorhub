@@ -452,7 +452,7 @@ test('rete: dopo close() nessun tentativo, nemmeno con «online» o il ritorno d
 
 // Una barra dice solo ciò che net.js sa (revisione del 05/12/2026): con la rete che funziona e il tavolo che rifiuta
 // il collegamento (429 'troppe-tv' o 'troppi' del Durable Object) «Sei senza rete» sarebbe falso.
-test('rete: il sito risponde e il tavolo c’è, ma il collegamento non si apre: «Il tavolo non risponde», non «senza rete»', async (t) => {
+test('rete: il sito risponde e il tavolo c’è, ma il collegamento non si apre: «Connessione persa», non «senza rete»', async (t) => {
   const { links } = collega(t);
   ultimo().apri();
   ultimo().cade();
@@ -476,7 +476,7 @@ test('rete: la quinta TV legge «Ci sono già 4 TV», mai «Sei senza rete»; ri
   const { links } = collega(t, { role: 'tv', name: '' });
   risposta = { status: 200, body: { code: CODE, pieno: 'troppe-tv' } };
   ultimo().cade();                            // il tavolo rifiuta il collegamento (429 'troppe-tv')
-  assert.deepEqual(links, [], 'mai collegata: resta «Mi collego al tavolo…» finché la GET non risponde');
+  assert.deepEqual(links, [], 'mai collegata: resta «Collegamento…» finché la GET non risponde');
   await giro();
   assert.deepEqual(links, ['troppe-tv']);
   await cadono(t, 40000);
