@@ -724,3 +724,6 @@ fuori dal repository (il repository è pubblico).
   la carta giocata piccola, e la mano vuota tiene la sua altezza. 5) La scena «Scopa!» evita le carte appena prese
   (peso 5 in `EVITA` di `scena.js`). Il sesto difetto dello studio (prima carta del computer già in tavola dopo la
   distribuzione) non è stato rifatto e resta da verificare. DA VERIFICARE SU IPHONE.
+- Passo 29 (07/12/2026): **logo B di Desco** (DECISIONI): `LOGO` di `icons.js`, `apps/public/favicon.svg`, icone PNG
+  192, 512 e 180 (disegnate in Chromium dallo stesso SVG), voce «maskable» nel manifest. Non verificato come icona
+  installata su Android e iPhone: DA VERIFICARE SU IPHONE.

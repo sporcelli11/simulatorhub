@@ -243,3 +243,6 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
 - **Nome «Desco»** (07/12): «Cambia poi tutto e allinealo al nome Desco». Testi, titoli, manifest del sito installabile,
   pagine, email e «Lega Desco». Restano come prima i nomi interni (chiavi `tavolata.*`, cartelle, repository, skill) e
   il dominio. Marchio e dominio ancora da verificare.
+- **Logo di Desco** (pagina «Desco più videogioco», https://claude.ai/artifact/S15SQ5x9Xdf4NeoeuXHVXh, 07/12): scelta B,
+  il tavolino corallo con gli occhi che tiene tre carte. Va nell'intestazione, sulla TV, nella favicon e nelle icone
+  dell'app (anche «maskable»). Bozza fino alle schermate di pen.dev; marchio non verificato. Tolta la stellina delle feste.
