@@ -26,7 +26,7 @@ import { GAMES } from '../../games/index.js';
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = playwright;
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
@@ -168,7 +168,12 @@ try {
   const idDi = (nome) => tavolo.table.members.find((m) => m.name === nome).id;
   const mosse = () => tavolo.table.match.log.length;
   const toccaA = (nome) => stateFor(tavolo.table, { role: 'p', id: idDi(nome) }, { games: GAMES }).legal.length > 0;
-  for (let i = 0; i < 20 && !toccaA('Bruno'); i++){ await giocaCarta(anna); await anna.waitForTimeout(300); }
+  // la carta giocata parte al tavolo dopo il secondo di «Annulla» (scelta D13): prima di guardare di chi è il turno si
+  // aspetta che nessun telefono abbia una carta in attesa (prima una carta di Bruno partiva a rete già caduta e il turno
+  // passava ad Anna: rosso intermittente del 06/12)
+  const ferme = async () => { for (const p of [anna, bruno]) await p.waitForSelector('.annulla-mossa', { state: 'detached', timeout: 5000 }); await tv.waitForTimeout(150); };
+  await ferme();
+  for (let i = 0; i < 20 && !toccaA('Bruno'); i++){ await giocaCarta(anna); await ferme(); }
   assert.ok(toccaA('Bruno'), 'la rete cade quando tocca a Bruno');
 
   step(`buco di rete per ${SENZA_RETE_MS / 1000} s: la TV perde il Wi-Fi, il telefono di Anna entra in una galleria`);

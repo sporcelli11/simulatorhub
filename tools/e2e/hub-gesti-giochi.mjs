@@ -27,7 +27,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tool
 const { chromium, devices } = pw;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 // i giochi: posti e opzioni (partite brevi dove il gioco lo permette)
 const GIOCHI = {
@@ -535,7 +535,9 @@ async function partita(game, modo){
         }
       } else {
         for (const passo of come.tocca){
-          if (p.mandate.length > prima) break;   // il tocco di prima ha già giocato
+          // il tocco di prima ha già giocato: la mossa è partita, o la carta aspetta il secondo di «Annulla» (scelta D13,
+          // main.js inviaMossa: parte al tavolo alla fine del secondo; prima del 06/12 si toccava ancora il punto d'arrivo)
+          if (p.mandate.length > prima || await p.locator('.annulla-mossa').count()) break;
           if (typeof passo === 'string' && passo.startsWith('g:')) conti.gruppi++;
           if (/:\d+$/.test(passo.drop ?? '') && game === 'scala-40') conti.varianti++;
           if (process.env.DEBUG) console.error('  [prova] tocco', toccato(passo, m));

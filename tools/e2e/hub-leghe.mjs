@@ -17,10 +17,13 @@ import { inizioLega } from '../../apps/hub/src/formati.js';
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium } = playwright;
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const LARGO = Number(process.env.LARGO) || 412;
 const fallito = (m) => { console.error(`ROSSO: ${m}`); process.exitCode = 1; };
 const ok = (cond, m) => { if (!cond) throw new Error(m); };
+/** Chi siede al tavolo nel salotto: le righe dell'elenco (scelta D3 della revisione UX del 06/12) o le pedine dell'ovale
+ *  delle coppie; i posti liberi «+» e chi sta ancora entrando non contano. */
+const SEDUTI = '.salotto .membri > li:not(.vuota):not(.altri):not(.libero):not(.entrando)';
 
 await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
@@ -46,9 +49,13 @@ try {
   };
   const anna = await telefono('a'.repeat(32)), bruno = await telefono('b'.repeat(32));
 
-  // 1. Anna: inizio → coppa → Leghe (vuota) → Crea
+  // 1. Anna: Leghe (vuota) → Crea. Dal 06/12 la Home non ha più il trofeo delle Leghe (scelta D14 della revisione UX) e
+  // nessun menu porta a #/leghe: ci si arriva solo con l'indirizzo (o il link di una lega). Dove metterle lo decide
+  // l'utente; intanto la prova controlla che l'Inizio non le mostri e apre l'indirizzo
   await anna.goto(`${srv.url}/hub/#/`);
-  await anna.getByRole('link', { name: 'Leghe tra amici' }).click();
+  await anna.locator('.inizio').waitFor();
+  ok(await anna.locator('a[href="#/leghe"]').count() === 0, 'la Home non ha il trofeo delle Leghe (D14)');
+  await anna.goto(`${srv.url}/hub/#/leghe`);
   await anna.getByRole('heading', { name: 'Leghe' }).waitFor();
   await foto(anna, '1-elenco-vuoto');
   await anna.getByRole('link', { name: 'Crea una lega' }).click();
@@ -110,7 +117,7 @@ try {
   const tavolo = anna.url().split('/').pop();
   await anna.locator('.riga-lega').waitFor();
   await bruno.goto(`${srv.url}/hub/#/t/${tavolo}`);
-  await anna.locator('.pedina').nth(1).waitFor();
+  await anna.locator(SEDUTI).nth(1).waitFor();
   if (!(await anna.locator('.chip-gioco').count())){
     await anna.getByRole('button', { name: 'Scegli il gioco' }).click();
     await anna.locator('#foglio-giochi [data-act="gioco"][data-id="briscola"]').click();
@@ -175,7 +182,7 @@ try {
   const tavolo3 = anna.url().split('/').pop();
   await anna.locator('.riga-lega').waitFor();
   await bruno.goto(`${srv.url}/hub/#/t/${tavolo3}`);
-  await anna.locator('.pedina').nth(1).waitFor();
+  await anna.locator(SEDUTI).nth(1).waitFor();
   if (!(await anna.locator('.chip-gioco').count())){
     await anna.getByRole('button', { name: 'Scegli il gioco' }).click();
     await anna.locator('#foglio-giochi [data-act="gioco"][data-id="briscola"]').click();
@@ -231,10 +238,12 @@ try {
   await anna.locator('[data-act="foglio-computer"]').click();
   await anna.locator('#foglio-computer [data-act="bot"][data-val="facile"]').click();
   await anna.locator('#foglio-computer .foglio-piede button').first().click();
-  await anna.locator('.pedina').nth(1).waitFor();
+  await anna.locator(SEDUTI).nth(1).waitFor();
   await anna.getByRole('button', { name: 'Via!' }).click();
-  // il computer pensa e le carte scorrono: si aspetta a tempo (al massimo 4 minuti), non a giri
-  for (const t0 = Date.now(); Date.now() - t0 < 240000 && !(await fine(anna));){
+  // il computer pensa e le carte scorrono: si aspetta a tempo, non a giri. Al massimo 6 minuti: al meglio di 3 sono fino a
+  // 60 prese, e dal 06/12 ogni carta di Anna parte dopo il secondo di «Annulla» (scelta D13): con 4 minuti, a 360 px
+  // nella batteria, la partita non arrivava in fondo (rosso del 07/12, «Prende Nonna Ada»)
+  for (const t0 = Date.now(); Date.now() - t0 < 360000 && !(await fine(anna));){
     const avanti = anna.locator('[data-act="avanti"]');   // fra le smazzate (al meglio di 3)
     if (await avanti.count()){ try { await avanti.first().click({ timeout: 800 }); } catch { /* già date */ } }
     const c = anna.locator('[data-play]:not([disabled])');
@@ -318,7 +327,7 @@ try {
     // prima Anna capotavola con la lega, poi Bruno: se Bruno arrivasse per primo sarebbe lui il capotavola
     await anna.locator('.riga-lega').waitFor();
     await bruno.goto(`${srv.url}/hub/#/t/${t}`);
-    await anna.locator('.pedina').nth(1).waitFor();
+    await anna.locator(SEDUTI).nth(1).waitFor();
     try { await anna.locator('.riga-lega:not(.non-conta)').waitFor({ timeout: 10000 }); }
     catch { await foto(anna, `${nome}-salotto-non-conta`); throw new Error(`${nome}: al tavolo la partita non conta (${(await anna.locator('.riga-lega').innerText()).replace(/\s+/g, ' ')})`); }
     await foto(anna, `${nome}-salotto`);

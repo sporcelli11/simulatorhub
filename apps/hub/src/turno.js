@@ -36,10 +36,11 @@ export const soloComputer = (st) => (st?.table?.members || []).every((m) => m.id
 
 /**
  * L'avviso del turno di una pagina. doc, nav e media (matchMedia) si passano nelle prove; silenzioso() dice se la
- * vibrazione è spenta. → { mostra(st, { telefono, nastro }), azzera() }
+ * vibrazione è spenta. → { mostra(st, { telefono, nastro }), azzera(), giocata(si) }
  */
-export function avvisoTurno({ doc = globalThis.document, nav = globalThis.navigator, media = globalThis.matchMedia, silenzioso = () => false } = {}){
+export function avvisoTurno({ doc = globalThis.document, nav = globalThis.navigator, media = globalThis.matchMedia, silenzioso = () => false, suono = () => {} } = {}){
   let prima = null;   // toccava a me nell'ultimo stato mostrato? null: nessuno stato da questo collegamento
+  let inVolo = false;    // la tua carta è partita dalla mano e aspetta il secondo di «Annulla» o la risposta del tavolo
   const titolo = (t) => { if (doc && doc.title !== t) doc.title = t; };
   return {
     /** Uno stato disegnato. telefono: la pagina è quella del telefono (la TV non ha un turno); nastro: il disegno ha
@@ -47,13 +48,21 @@ export function avvisoTurno({ doc = globalThis.document, nav = globalThis.naviga
     mostra(st, { telefono = true, nastro = false } = {}){
       const ora = telefono && toccaAMe(st, nastro);
       const passa = prima === false && ora;
-      prima = ora;
+      prima = ora; inVolo = false;
       titolo(ora ? TITOLO_TURNO : TITOLO);
-      if (!passa || silenzioso() || soloComputer(st) || !puoVibrare(nav, media)) return false;
+      if (passa && !soloComputer(st)) { try { suono(); } catch { /* il suono è un di più */ } }   // la nota di «tocca a te» (suoni.js), se è accesa
+      // prima di un tocco sulla pagina il browser non vibra e scrive un errore nella console (Chrome, «Blocked call to
+      // navigator.vibrate»): si chiede solo dopo il primo tocco (navigator.userActivation, dove c'è)
+      if (!passa || silenzioso() || soloComputer(st) || !puoVibrare(nav, media) || nav.userActivation?.hasBeenActive === false) return false;
       try { return nav.vibrate(VIBRAZIONE) !== false; } catch { return false; }
     },
     /** Pagina nuova (un altro tavolo, il menu, la TV) o tavolo sparito: si riparte senza avviso e con il titolo di
      *  sempre. */
-    azzera(){ prima = null; titolo(TITOLO); },
+    azzera(){ prima = null; inVolo = false; titolo(TITOLO); },
+    /** La carta giocata aspetta il secondo di «Annulla» (main.js, inviaMossa): per te hai già giocato, il titolo torna
+     *  «Tavolata» subito, non quando arriva lo stato dopo (prima diceva «Tocca a te» per tutto il secondo e durante la
+     *  presa). si = false (hai toccato «Annulla», il tavolo ha rifiutato la mossa): di nuovo come nell'ultimo stato. Il
+     *  turno ricordato non cambia, quindi niente vibrazione in più. Il prossimo stato mostrato riparte da sé. */
+    giocata(si = true){ inVolo = !!si; titolo(prima && !inVolo ? TITOLO_TURNO : TITOLO); },
   };
 }

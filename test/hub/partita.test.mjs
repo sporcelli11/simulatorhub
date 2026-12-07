@@ -403,3 +403,14 @@ test('ultima presa: il chip solo nei giochi ammessi dalla ricerca (oggi nessuno)
   }
   for (const id of ['tombola', 'sette-e-mezzo', 'burraco']) assert.equal(chipUltimaPresa(stateFor(id, play(id, { until: (mm, k) => k > 4 }), 0, 'partita'), { ammessi: { [id]: 'prova' } }), '', `${id}: niente prese, niente chip`);
 });
+
+test('serata a fine partita (scelta D5): da due partite in poi, chi ne ha vinte di più sta sopra; con una sola niente', async () => {
+  const { serataHTML } = await import('../../apps/hub/src/partita.js');
+  const st = { table: { members: [{ id: 'g1', name: 'Anna' }, { id: 'g2', name: 'Bruno' }, { id: 'c1', name: 'Nonna Ada' }], serata: { partite: 1, voci: [{ id: 'g1', n: 1 }, { id: 'g2', n: 0 }, { id: 'c1', n: 0 }] } } };
+  assert.equal(serataHTML(st), '', 'una sola partita: niente da sommare');
+  st.table.serata = { partite: 3, voci: [{ id: 'g1', n: 0 }, { id: 'g2', n: 2 }, { id: 'c1', n: 1 }] };
+  const html = serataHTML(st);
+  assert.match(html, /aria-label="La serata: 3 partite"/);
+  assert.deepEqual([...html.matchAll(/<span class="fine-serata-nome">([^<]+)<\/span><b>(\d+)<\/b>/g)].map((m) => m[1] + m[2]), ['Bruno2', 'Nonna Ada1', 'Anna0']);
+  assert.equal(serataHTML({ table: { members: [], serata: null } }), '');
+});

@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 let pw;
 try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium } = pw;
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 
 const args = process.argv.slice(2);
@@ -153,6 +153,8 @@ async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = nul
  *  tavolo scritto dall'Inizio (sessionStorage tavolata.modo.<CODICE>, 08 §8.2). */
 async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null, movimento = 'reduce' } = {}){
   const ctx = await browser.newContext({ viewport: viewport || (tv ? TV : TEL[0]), deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv, reducedMotion: movimento });
+  // «Annulla la carta» è acceso per le persone e spento sotto automazione (store.js, navigator.webdriver): qui si prova acceso
+  await ctx.addInitScript(() => { try { localStorage.setItem('tavolata.annulla', 'si'); } catch { /* niente memoria */ } });
   const g = T.gs[i];
   await ctx.addInitScript(([k, nm, c, code, modo]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); if (c) localStorage.setItem('tavolata.conferma', c); if (modo) sessionStorage.setItem(`tavolata.modo.${code}`, modo); } catch { /* */ } }, [g.key, g.name, conferma, T.code, modo]);
   const p = await ctx.newPage();
@@ -946,7 +948,11 @@ async function provaMovimento(){
     let p = await apri(T, { movimento: 'no-preference' });
     let { anim, presa } = await giocaEGuarda(T, p);
     // le scene degli eventi (scena.js, 13 §5) hanno i loro tempi (--dur-etichetta, --dur-scena): si contano a parte
-    const mie = anim.filter((a) => !/\bscena/.test(a.classe));
+    // e la barra del tempo di «Annulla» (scelta D13): non è un movimento ma il secondo in cui si può annullare, e dura
+    // quanto quel secondo (ANNULLA_MS di main.js, 13 §3.1): eccezione ai token, controllata a parte
+    const mie = anim.filter((a) => !/\bscena/.test(a.classe) && a.nome !== 'annulla-tempo');
+    const annulla = anim.filter((a) => a.nome === 'annulla-tempo');
+    check('M', 'movimento: la barra di «Annulla» dura il secondo della finestra, una volta', annulla.length === 1 && annulla[0].dur === 1000 && annulla[0].iter === 1 && annulla[0].props.join() === 'transform', JSON.stringify(annulla));
     console.log(`  · movimento: ${mie.length} animazioni, tempi ${[...new Set(mie.map((a) => a.dur))].join(', ')} ms; presa in vista ${Math.round(presa)} ms`);
     check('M', 'movimento: la carta giocata si muove (M1)', mie.some((a) => a.props.includes('transform') && a.dur === 320), JSON.stringify(mie.slice(0, 4)));
     // solo transform e opacity, anche nelle scene degli eventi (l'etichetta di prima usava visibility: non c'è più)
@@ -1085,7 +1091,8 @@ async function provaRisultato(){
         azioni: [...document.querySelectorAll('.tel-fine-piede .btn')].map((b) => b.textContent.trim()) };
     });
     // il nastro dice com'è andata; sotto, i tuoi punti e i loro con l'icona e la parola («61 a 59 punti»)
-    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && (/^Patta/.test(tel.riga || '') || (/^(Hai|Avete) (vinto|perso)$/.test(tel.riga || '') && /^\d+ a \d+ (punti|smazzate?)$/.test(tel.segna || ''))), JSON.stringify(tel));
+    // chi vince legge «Hai vinto»; chi perde legge chi ha vinto, «Vince Bruno» (revisione UX del 06/12, scelta dell'utente)
+    check('S28', 'telefono in modo TV: il tuo risultato in una riga', tel.corta && (/^Patta/.test(tel.riga || '') || (/^(Hai|Avete) vinto$|^Vinc(e|ono) \S/.test(tel.riga || '') && /^\d+ a \d+ (punti|smazzate?)$/.test(tel.segna || ''))), JSON.stringify(tel));
     check('S28', 'telefono in modo TV: niente classifica, le due azioni', !tel.lista && tel.azioni.length === 2, JSON.stringify(tel));
     const vista = await tv.evaluate(() => ({ righe: document.querySelectorAll('.tv-fine .fine-punti li').length, vince: document.querySelectorAll('.tv-fine .fine-punti li.vince').length }));
     check('S28', 'TV: la classifica completa, con la riga di chi vince (M10)', vista.righe === 2 && vista.vince <= 1, JSON.stringify(vista));

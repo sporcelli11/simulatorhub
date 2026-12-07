@@ -17,7 +17,7 @@ import { pageAudit, problemi } from './lib/misure.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 await mkdir(OUT, { recursive: true });
 
 const MISURE = [[360, 640], [412, 915], [1366, 768], [1920, 1080]];
@@ -86,7 +86,7 @@ try {
         if (vuoi('nome')) await misura(bruno, 'nome-entra', w, h, stagione);
         await bruno.fill('input[name="name"]', 'Bruno'); await bruno.click('[data-form="nome"] button[type="submit"]');
         await bruno.waitForSelector('.salotto .membri');
-        await anna.waitForFunction(() => document.querySelectorAll('.salotto .membri li:not(.vuota)').length === 2);
+        await anna.waitForFunction(() => document.querySelectorAll('.salotto .membri li:not(.vuota):not(.libero):not(.entrando)').length === 2);
         if (vuoi('salotto')) await misura(anna, 'salotto-capo', w, h, stagione);
         if (vuoi('fogli')){
           // fogli sopra il salotto: menu «⋯», regole, conferma dell'uscita. Senza il controllo delle sovrapposizioni:

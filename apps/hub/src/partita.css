@@ -255,9 +255,14 @@ div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
 .bt-mazzo { position: relative; width: calc(var(--cw) * 1.9); height: calc(var(--cw) * var(--carta-rapporto)); flex: none; }
 .bt-mazzo .briscola { position: absolute; left: calc(var(--cw) * .75); top: 0; transform: rotate(90deg); }
 .bt-mazzo .pila { position: absolute; left: 0; top: 0; }
-.bt-mazzo .bt-sotto { position: absolute; left: 0; top: calc(100% + var(--spazio-1)); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
+.bt-mazzo .bt-sotto { position: absolute; left: 0; top: calc(100% + var(--spazio-1)); display: flex; flex-direction: row; align-items: center; gap: 4px 10px; white-space: nowrap; }
 .bt-seme { display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-seme .seme { width: 1.25rem; height: 1.25rem; flex: none; }
+/* sul telefono in due il tavolo è basso (a 360×640 circa 240 px sotto la striscia del punteggio): il mazzo sta in alto
+   nel centro e sotto il mazzo il numero delle carte e il seme stanno su una riga sola, così restano nella parte del
+   tavolo che si vede (prima «20 carte» usciva in basso e «Briscola: coppe» finiva sotto il nastro «Tocca a te») */
+div.bt.n2.da-telefono .bt-mazzo { align-self: flex-start; }
+div.bt.n2.da-telefono .bt-mazzo .bt-sotto { flex-direction: row; align-items: center; gap: .75rem; }
 .bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
 div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
@@ -396,6 +401,12 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .bt-segna-voce b { font: 400 1.75rem/1.1 var(--font-numeri); font-synthesis: none; }
 .bt-segna-seme { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; }
 .bt-segna-seme .seme { width: 2rem; height: 2rem; }
+/* telefoni bassi (360×640): la striscia occupa meno altezza, così al tavolo restano il mazzo e le sue scritte */
+@media (max-height: 700px) {
+  .tel.gioco-briscola .tel-barra { row-gap: .25rem; }
+  .bt-segna { padding: .125rem var(--spazio-2); }
+  .bt-segna-voce b { font-size: 1.375rem; }
+}
 /* sul telefono le carte prese di chi sta di fronte sono già nella striscia: niente seconda pillola */
 .tel-tavolo .bt.da-telefono .bt-prese { display: none; }
 
@@ -407,3 +418,12 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .annulla-bt .ico { width: 1.25rem; height: 1.25rem; }
 .annulla-tempo { display: block; height: .25rem; background: var(--oro-400); transform-origin: left center; animation: annulla-tempo var(--annulla-ms) linear both; }
 @keyframes annulla-tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---- la serata a fine partita (scelta D5): vittorie di ognuno tra un gioco e l'altro ---- */
+.fine-serata { width: 100%; padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); }
+.fine-serata-titolo { display: flex; align-items: center; gap: .5rem; margin: 0 0 var(--spazio-1); font: 400 var(--fs-pulsante)/1.1 var(--font-titoli); font-synthesis: none; }
+.fine-serata-titolo .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
+.fine-serata-titolo small { margin-left: auto; font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); color: var(--testo-2); }
+.fine-serata-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.fine-serata-lista li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spazio-2); font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); }
+.fine-serata-lista b { font: 400 var(--fs-4) var(--font-numeri); font-synthesis: none; color: var(--oro-400); }

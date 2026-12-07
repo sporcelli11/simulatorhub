@@ -223,3 +223,7 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   40?» con «No» di base (come la FISCA); Rubamazzo «Si prende per somma?» con «No, solo carte uguali» di base (le
   fonti più sicure, non le più numerose); Briscola «Quante smazzate?» con «Al meglio di 3» di base. Le altre dieci
   opzioni di `docs/gaming-hub/ricerca/varianti-regionali.md` §4 con la regola di base proposta lì.
+- **Nome del prodotto** (06/12 sera): «Ho deciso: usiamo Desco», al posto di Tavolata. Marchio e dominio non ancora
+  verificati: il codice e i testi restano «Tavolata» finché non lo sono.
+- **Schermate nuove** (06/12): l'utente le fa disegnare con pen.dev; fino ad allora niente rifacimenti grafici (il
+  tavolo leggibile T0-T9 resta fermo per la parte grafica).

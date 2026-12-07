@@ -302,9 +302,22 @@ function scheduleBot(t, games, now){
 /** Partite in coda per il database: al più max per tavolo, tries tentativi (chi ospita riprova, con attese che
  *  partono da retryMs e raddoppiano fino a 64 volte: in tutto circa 7 ore). */
 export const PENDING = Object.freeze({ max: 20, tries: 12, retryMs: 60_000 });
+/** I giochi in cui result.winners dice chi ha vinto per posto o per squadra (view.teams): solo questi entrano nella serata. */
+const SERATA_GIOCHI = new Set(['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'burraco', 'scala-40']);
+/** La serata (scelta D5, revisione UX del 06/12): quante partite si sono giocate a questo tavolo e quante ne ha vinte ognuno, tra
+ *  un gioco e l'altro. Una patta non è la vittoria di nessuno. Solo sul tavolo: non entra in nessuna lega. */
+function registraSerata(t, m){
+  const r = m.status().result, w = Array.isArray(r?.winners) ? r.winners : [];
+  const s = (t.serata ||= { partite: 0, vittorie: {} });
+  s.partite++;
+  if (!SERATA_GIOCHI.has(t.game) || !w.length || r.draw) return;
+  let teams = null;
+  try { teams = m.view(null).teams; } catch { teams = null; }
+  t.seats.forEach((id, seat) => { const sq = Array.isArray(teams) && teams.length === t.seats.length ? teams[seat] : seat; if (w.includes(sq)) s.vittorie[id] = (s.vittorie[id] || 0) + 1; });
+}
 function afterMove(t, m, games, now){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); }
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; registraSerata(t, m); t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); }
   else scheduleBot(t, games, now);
 }
 /** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave (e
@@ -652,6 +665,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
       code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', sostituto: !!table.sostituto,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
+      serata: table.serata?.partite > 0 ? { partite: table.serata.partite, voci: table.members.map((m) => ({ id: m.id, n: table.serata.vittorie[m.id] || 0 })) } : null,
       members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), pronto: !m.bot && !!m.pronto, ...(sostituito(table, m.id) ? { sost: true } : {}), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,

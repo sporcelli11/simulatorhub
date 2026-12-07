@@ -93,7 +93,7 @@ test('statoConfig: un solo controllo per env; problemi restituiti invece di lanc
 test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spenti; staging separato', () => {
   const testo = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
   // via i commenti di riga (le stringhe di questo file non contengono «//» dopo uno spazio)
-  const conf = JSON.parse(testo.split('\n').map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
+  const conf = JSON.parse(testo.split(/\r?\n/).map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
   assert.equal(conf.name, 'simulatorhub');
   assert.equal(conf.hyperdrive, undefined);
   assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti' });

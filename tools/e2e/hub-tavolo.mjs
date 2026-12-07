@@ -22,13 +22,15 @@ import { TITOLO, TITOLO_TURNO, VIBRAZIONE } from '../../apps/hub/src/turno.js';
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = playwright;
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
 const errors = [];
 const page = async (opts, label) => {
   const ctx = await browser.newContext(opts);
+  // «Annulla la carta» è acceso per le persone e spento sotto automazione (store.js, navigator.webdriver): qui si prova acceso
+  await ctx.addInitScript(() => { try { localStorage.setItem('tavolata.annulla', 'si'); } catch { /* niente memoria */ } });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(`${label}: ${m.text()}`); });
@@ -213,6 +215,11 @@ try {
     await altro.waitForFunction((t) => document.title === t, TITOLO_TURNO, { timeout: 4000 });
     assert.equal((await avvisi(p)).titolo, TITOLO, 'chi ha giocato torna «Tavolata»');
     assert.ok(await giocaCarta(altro), 'la seconda carta chiude la presa');
+    // «Annulla» per un secondo (scelta D13): per chi ha giocato non tocca già più; la carta parte al tavolo alla fine del
+    // secondo, e solo allora comincia la scena della presa
+    await altro.waitForSelector('.annulla-mossa');
+    assert.equal((await avvisi(altro)).titolo, TITOLO, 'nel secondo di «Annulla» il titolo non dice più «Tocca a te»');
+    await altro.waitForSelector('.annulla-mossa', { state: 'detached', timeout: 3000 });
     await anna.waitForTimeout(300);   // la scena della presa dura 1,5 s: il fotogramma con le mosse non c'è ancora
     for (const q of [anna, bruno]) assert.equal((await avvisi(q)).titolo, TITOLO, 'durante la scena della presa non tocca a nessuno');
     const prende = await diTurno();   // dopo la scena: il fotogramma con il nastro, arrivato con il setTimeout di step()
@@ -384,18 +391,21 @@ try {
   assert.deepEqual(await testi(nonna, '.nomi-pronti [data-act="nome-pronto"]'), ['Nonna', 'Nonno', 'Mamma', 'Papà', 'Zia', 'Zio', 'Ospite']);
   await shot(nonna, '15a-nomi-pronti');
   await nonna.click('[data-act="nome-pronto"][data-nome="Nonna"]');
-  await nonna.waitForSelector('.ovale [data-act="cambia-nome"]');
-  assert.equal(await nonna.getAttribute('.ovale [data-act="cambia-nome"]', 'aria-label'), 'Cambia nome: tu, Nonna, capotavola');
-  assert.equal((await nonna.textContent('.ovale [data-act="cambia-nome"] .segno-cambia')).trim(), 'Cambia');
+  // l'elenco del salotto (scelta D3): la propria riga con il nome, la corona del capotavola e «Cambia»
+  await nonna.waitForSelector('.elenco-posti .posto-riga.io [data-act="cambia-nome"]');
+  assert.equal(await nonna.getAttribute('.elenco-posti .posto-riga.io [data-act="cambia-nome"]', 'aria-label'), 'Cambia il tuo nome');
+  assert.equal((await nonna.textContent('.elenco-posti .posto-riga.io [data-act="cambia-nome"]')).trim(), 'Cambia');
+  assert.equal((await nonna.textContent('.elenco-posti .posto-riga.io .posto-nome')).trim(), 'Nonna (tu)');
+  assert.equal((await nonna.textContent('.elenco-posti .posto-riga.io .posto-ruolo')).trim(), 'Capotavola');
   const tvCasa = await page({ viewport: { width: 1920, height: 1080 } }, 'tv-casa');
   await tvCasa.goto(`${srv.url}/#/tv/${casa}`); await tvCasa.waitForSelector('.tv-seduti .membri li');
   const seduti = () => testi(tvCasa, '.tv-seduti .membri li .persona-nome');
   const zia = await page({ ...devices['iPhone 13'] }, 'zia');
   await zia.goto(`${srv.url}/#/t/${casa}`); await zia.waitForSelector('[data-act="nome-pronto"][data-nome="Nonna"]');
-  await zia.click('[data-act="nome-pronto"][data-nome="Nonna"]'); await zia.waitForSelector('.ovale [data-act="cambia-nome"]');
+  await zia.click('[data-act="nome-pronto"][data-nome="Nonna"]'); await zia.waitForSelector('.salotto [data-act="cambia-nome"]');
   await tvCasa.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 2);
   assert.deepEqual(await seduti(), ['Nonna', 'Nonna 2'], 'il server dà il numero al nome già preso');
-  await zia.click('.ovale [data-act="cambia-nome"]'); await zia.waitForSelector('#foglio-nome[open] input[name="name"]');
+  await zia.click('.salotto [data-act="cambia-nome"]'); await zia.waitForSelector('#foglio-nome[open] input[name="name"]');
   assert.equal(await zia.inputValue('#foglio-nome input[name="name"]'), 'Nonna 2');
   await zia.fill('#foglio-nome input[name="name"]', 'Zia'); await zia.click('#foglio-nome button[type="submit"]');
   await tvCasa.waitForFunction(() => [...document.querySelectorAll('.tv-seduti .persona-nome')].some((e) => e.textContent.trim() === 'Zia'));
@@ -414,9 +424,10 @@ try {
   assert.equal(await zia.locator('.salotto .chip-proposta, .salotto .aggiungi-computer').count(), 0, 'le proposte solo al capotavola');
   await shot(nonna, '15b-scopone-in-due');
   await nonna.click('.salotto .aggiungi-computer');
-  await nonna.waitForSelector('.ovale .segno-bot');
-  assert.equal((await nonna.textContent('.ovale .segno-bot')).trim(), 'Computer');
-  assert.match(await nonna.getAttribute('.ovale .pedina-tondo.bot', 'aria-label'), /computer normale/);
+  await nonna.waitForSelector('.elenco-posti .segno-bot');
+  assert.equal((await nonna.textContent('.elenco-posti .segno-bot')).trim(), 'Computer');
+  assert.equal(await nonna.locator('.elenco-posti .pedina-tondo.bot').count(), 1, 'il robot nella pedina del computer');
+  assert.match(await nonna.getAttribute('.elenco-posti [data-act="via-bot"]', 'aria-label'), /computer normale/);
   await tvCasa.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 3);
   assert.match(await tvCasa.textContent('.tv-seduti .membri li:nth-child(3)'), /Computer/);
   // in tre lo Scopone non va ancora: i giochi per tre, un tocco e il tavolo cambia gioco
@@ -458,14 +469,14 @@ try {
   const cinque = await nuovoTavolo();
   const zio = await page({ ...devices['Pixel 7'] }, 'zio');
   await zio.goto(`${srv.url}/#/t/${cinque}`); await zio.waitForSelector('[data-act="nome-pronto"][data-nome="Zio"]');
-  await zio.click('[data-act="nome-pronto"][data-nome="Zio"]'); await zio.waitForSelector('.ovale [data-act="cambia-nome"]');
+  await zio.click('[data-act="nome-pronto"][data-nome="Zio"]'); await zio.waitForSelector('.salotto [data-act="cambia-nome"]');
   const altri4 = await Promise.all(['Anna', 'Bruno', 'Carla', 'Dario'].map((name) => new Promise((ok, ko) => {
     const ws = new WebSocket(`${srv.url.replace(/^http/, 'ws')}/api/tavoli/${cinque}/ws?role=p`, { origin: srv.url });
     ws.on('open', () => ws.send(JSON.stringify({ t: 'ciao', name, key: `e2e-cinque-${name}-chiave-abbastanza-lunga` })));
     ws.on('message', (d) => { if (String(d) !== 'pong' && JSON.parse(d).me) ok(ws); });
     ws.on('error', ko);
   })));
-  await zio.waitForFunction(() => document.querySelectorAll('.ovale .pedina:not(.vuota):not(.altri)').length === 5);
+  await zio.waitForFunction(() => document.querySelectorAll('.elenco-posti .posto-riga:not(.libero):not(.entrando)').length === 5);
   await zio.waitForSelector('.salotto .chip-proposta');
   const per5 = await zio.$$eval('.salotto .chip-proposta', (els) => els.map((e) => e.dataset.id));
   assert.ok(per5.length >= 1 && per5.length <= 3, `da uno a tre giochi (${per5})`);
@@ -473,7 +484,7 @@ try {
   await shot(zio, '15e-in-cinque');
   await zio.click(`.salotto .chip-proposta[data-id="${per5[0]}"]`);
   await zio.waitForSelector('[data-act="via"]:not([disabled])');
-  // il tavolo aspetta e il telefono di Dario si spegne: «Scollegato» sull'ovale di Zio e sulla TV in attesa, nello
+  // il tavolo aspetta e il telefono di Dario si spegne: «Scollegato» nell'elenco di Zio e sulla TV in attesa, nello
   // stesso colore della partita (prima la TV in attesa lo scriveva grigio)
   const tvCinque = await page({ viewport: { width: 1920, height: 1080 } }, 'tv-cinque');
   await tvCinque.goto(`${srv.url}/#/tv/${cinque}`); await tvCinque.waitForSelector('.tv-seduti .membri li');
@@ -481,26 +492,29 @@ try {
   await tvCinque.waitForSelector('.tv-seduti .segno-assente', { timeout: 5000 });
   assert.deepEqual(await tvCinque.$$eval('.tv-seduti .tv-seduto.via', (els) => els.map((e) => `${e.querySelector('.persona-nome').textContent.trim()} ${e.querySelector('.segno-assente').textContent.trim()}`)), ['Dario Scollegato'], 'TV in attesa: Dario «Scollegato»');
   assert.equal(await colore(tvCinque, '.tv-seduti .segno-assente'), rosso, 'TV in attesa: lo stesso colore della partita');
-  await zio.waitForSelector('.ovale .segno-assente', { timeout: 5000 });
-  assert.equal((await zio.textContent('.ovale .segno-assente')).trim(), 'Scollegato');
-  assert.equal(await colore(zio, '.ovale .segno-assente'), rosso, 'ovale: lo stesso colore');
-  await shot(tvCinque, '15f-tv-attesa-scollegato'); await shot(zio, '15g-ovale-scollegato');
+  // l'elenco (revisione UX/UI, seconda parte): il segno della persona «Scollegato» (segnoPersona), sulla riga di Dario
+  await zio.waitForSelector('.elenco-posti .posto-riga.via .segno-assente', { timeout: 5000 });
+  assert.equal((await zio.textContent('.elenco-posti .posto-riga.via .segno-assente')).trim(), 'Scollegato');
+  assert.equal((await zio.textContent('.elenco-posti .posto-riga.via .posto-nome')).trim(), 'Dario');
+  assert.equal(await colore(zio, '.elenco-posti .posto-riga.via .segno-assente'), rosso, 'elenco del salotto: lo stesso colore');
+  await shot(tvCinque, '15f-tv-attesa-scollegato'); await shot(zio, '15g-elenco-scollegato');
   for (const ws of altri4.slice(0, 3)) ws.close();
 
   step('Briscola a 4 con due telefoni e due computer: i telefoni sono in coppia, «Noi» e «Loro», le coppie sulla TV, «Scambia» (backlog 3)');
   const quattro = await nuovoTavolo();
   const mamma = await page({ ...devices['Pixel 7'] }, 'mamma');
   await mamma.goto(`${srv.url}/#/t/${quattro}`); await mamma.waitForSelector('[data-act="nome-pronto"][data-nome="Mamma"]');
-  await mamma.click('[data-act="nome-pronto"][data-nome="Mamma"]'); await mamma.waitForSelector('.ovale [data-act="cambia-nome"]');
+  await mamma.click('[data-act="nome-pronto"][data-nome="Mamma"]'); await mamma.waitForSelector('.salotto [data-act="cambia-nome"]');
   const papa = await page({ ...devices['iPhone 13'] }, 'papa');
   await papa.goto(`${srv.url}/#/t/${quattro}`); await papa.waitForSelector('[data-act="nome-pronto"][data-nome="Papà"]');
-  await papa.click('[data-act="nome-pronto"][data-nome="Papà"]'); await papa.waitForSelector('.ovale [data-act="cambia-nome"]');
+  await papa.click('[data-act="nome-pronto"][data-nome="Papà"]'); await papa.waitForSelector('.salotto [data-act="cambia-nome"]');
   await mamma.waitForSelector('.salotto .chip-proposta[data-id="briscola"]'); await mamma.click('.salotto .chip-proposta[data-id="briscola"]');
   await mamma.waitForSelector('.salotto [data-act="foglio-computer"]');
   await mamma.click('.salotto [data-act="foglio-computer"]'); await mamma.waitForSelector('#foglio-computer[open] [data-act="bot"][data-val="normale"]');
   for (const n of [3, 4]){
     await mamma.click('#foglio-computer [data-act="bot"][data-val="normale"]');
-    await mamma.waitForFunction((n) => document.querySelectorAll('.ovale .pedina:not(.vuota):not(.altri)').length === n, n);
+    // in tre l'elenco (scelta D3), in quattro l'ovale delle coppie: si contano le righe o le pedine di chi è seduto
+    await mamma.waitForFunction((n) => document.querySelectorAll('.salotto .membri > li:not(.vuota):not(.altri):not(.libero):not(.entrando)').length === n, n);
   }
   await mamma.click('#foglio-computer .foglio-piede button'); await mamma.waitForFunction(() => !document.querySelector('dialog[open]'));
   const tvQuattro = await page({ viewport: { width: 1920, height: 1080 } }, 'tv-quattro');

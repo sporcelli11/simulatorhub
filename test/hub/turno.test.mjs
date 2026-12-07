@@ -35,7 +35,7 @@ test('il segnale è il nastro di momento(): la classe che main.js cerca con NAST
   assert.match(momento('Tocca a te', { turno: true }), /^<p class="momento tocca"/);
   assert.doesNotMatch(momento('Tocca ad Anna'), /tocca"/);
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /render\(\);\n(?:\s*\/\/.*\n)*\s*turno\.mostra\(shown, \{ telefono: route\(\)\.page === 'telefono', nastro: !!app\.querySelector\(NASTRO\) \}\);/,
+  assert.match(main, /render\(\);\r?\n(?:\s*\/\/.*\r?\n)*\s*turno\.mostra\(shown, \{ telefono: route\(\)\.page === 'telefono', nastro: !!app\.querySelector\(NASTRO\) \}\);/,
     'step() chiede il turno dopo il disegno, al nastro appena disegnato');
 });
 
@@ -147,7 +147,7 @@ test('la TV non ha un turno; cambiando pagina (o se il tavolo sparisce) il titol
 
 test('il tavolo che non c\'è più (404) rimette il titolo «Tavolata»: onLink(\'assente\') chiama azzera()', () => {
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
-  const onLink = main.match(/onLink: \(s\) => \{([^\n]*)\},\n/)?.[1] || '';
+  const onLink = main.match(/onLink: \(s\) => \{([^\r\n]*)\},\r?\n/)?.[1] || '';
   assert.match(onLink, /if \(s === 'assente'\)\{ dimenticaTavolo\(r\.code\); turno\.azzera\(\); \}/, onLink);
 });
 
@@ -285,4 +285,35 @@ test('menu «⋯»: «Quando tocca a te» con Vibra e Silenzioso, solo dove il t
     if (nav) Object.defineProperty(globalThis, 'navigator', nav); else delete globalThis.navigator;
     if (mm) globalThis.matchMedia = mm; else delete globalThis.matchMedia;
   }
+});
+
+test('la carta nel secondo di «Annulla»: il titolo torna «Tavolata» subito; con «Annulla» o un rifiuto torna «Tocca a te», senza vibrare', () => {
+  const doc = pagina(), nav = telefono();
+  const a = avvisoTurno({ doc, nav, media: dito });
+  a.mostra(stato()); a.mostra(stato(), { nastro: true });
+  assert.equal(doc.title, TITOLO_TURNO); assert.deepEqual(nav.v, [VIBRAZIONE]);
+  a.giocata();                                      // inviaMossa(): la carta parte dalla mano, «Annulla» per un secondo
+  assert.equal(doc.title, TITOLO, 'hai giocato: non tocca più a te');
+  a.giocata(false);                                 // «Annulla»: la carta torna in mano
+  assert.equal(doc.title, TITOLO_TURNO);
+  a.giocata(); a.mostra(stato(), { nastro: true }); // uno stato arrivato nel secondo: main.js richiama giocata()
+  a.giocata();
+  assert.equal(doc.title, TITOLO);
+  a.mostra(stato());                                // la mossa è arrivata: tocca a un altro
+  assert.equal(doc.title, TITOLO);
+  a.giocata(false);                                 // un rifiuto dopo: il titolo segue l'ultimo stato
+  assert.equal(doc.title, TITOLO);
+  assert.deepEqual(nav.v, [VIBRAZIONE], 'nessuna vibrazione in più');
+  const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /mossaInAttesa = true;\n\s*turno\.giocata\(\);/, 'inviaMossa() lo dice appena la carta parte');
+});
+
+test('prima del primo tocco sulla pagina non si chiede la vibrazione (il browser la blocca con un errore)', () => {
+  const doc = pagina(), nav = { ...telefono(), userActivation: { hasBeenActive: false } };
+  const a = avvisoTurno({ doc, nav, media: dito });
+  a.mostra(stato()); assert.equal(a.mostra(stato(), { nastro: true }), false);
+  assert.deepEqual(nav.v, []); assert.equal(doc.title, TITOLO_TURNO, 'il titolo cambia lo stesso');
+  nav.userActivation.hasBeenActive = true;
+  a.mostra(stato()); a.mostra(stato(), { nastro: true });
+  assert.deepEqual(nav.v, [VIBRAZIONE]);
 });

@@ -11,7 +11,7 @@ import { startDevServer } from '../../services/signal/src/dev-server.js';
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = playwright;
-const OUT = new URL('./out/', import.meta.url).pathname;
+const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
@@ -42,7 +42,7 @@ try {
   step('Anna e Bruno al tavolo, la TV collegata');
   const anna = await page({ ...devices['Pixel 7'] }, 'anna');
   await anna.goto(url); await anna.click('[data-act="nome-pronto"][data-nome="Mamma"]');
-  await anna.waitForSelector('.ovale [data-act="cambia-nome"]');
+  await anna.waitForSelector('.salotto [data-act="cambia-nome"]');
   const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'tv');
   await tv.goto(`${srv.url}/#/tv/${code}`); await tv.waitForSelector('.tv-seduti .membri li');
   const bruno = await page({ ...devices['Pixel 7'] }, 'bruno');

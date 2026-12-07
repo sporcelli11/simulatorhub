@@ -44,6 +44,19 @@ export function strisciaTV(r, st){
 const PULSANTE_CONTROLLA = `<button class="btn chiaro" type="button" data-act="controlla" aria-label="Controlla la partita">${ICON.lucchetto}Controlla</button>`;
 
 /** Il piede della fine partita: due azioni con l'icona, sempre nello schermo (09 §2.1: icona + una o due parole). */
+/**
+ * La serata a fine partita (scelta D5): le partite giocate a questo tavolo e le vittorie di ognuno, da chi ne ha di più. Solo dalla
+ * seconda partita (con una sola non c'è niente da sommare). → html o ''
+ */
+export function serataHTML(st){
+  const s = st.table.serata;
+  if (!s || s.partite < 2 || !s.voci?.length) return '';
+  const nome = (id) => st.table.members.find((m) => m.id === id)?.name || '';
+  const righe = [...s.voci].filter((v) => nome(v.id)).sort((a, b) => b.n - a.n)
+    .map((v) => `<li><span class="fine-serata-nome">${esc(nome(v.id))}</span><b>${v.n}</b></li>`).join('');
+  return `<section class="fine-serata" aria-label="La serata: ${s.partite} partite"><h3 class="fine-serata-titolo">${ICON.traguardo}<span>Serata</span><small>${s.partite} partite</small></h3><ol class="fine-serata-lista">${righe}</ol></section>`;
+}
+
 export function finePiede(st){
   return st.me?.capo
     ? `<button class="btn" type="button" data-act="ancora">${ICON.gioca}Rigioca</button><button class="btn chiaro" type="button" data-act="cambia-gioco">${ICON.cambia}Cambia gioco</button>`
@@ -156,7 +169,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${prese}${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${prese}${esito}${st.me?.capo ? '' : decide(st, seduto)}</div>
+      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${prese}${esito}${serataHTML(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}

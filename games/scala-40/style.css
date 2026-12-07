@@ -33,7 +33,7 @@
 .s4-gioco > .carta, .s4-gioco > .s4-jolly { margin-left: calc(var(--cw) * -.62); }
 .s4-gioco .carta { box-shadow: -2px 0 0 rgba(0, 0, 0, .12); }
 .s4-jolly { position: relative; flex: none; display: block; line-height: 0; }
-.s4-vale { position: absolute; left: 0; top: calc(var(--cw) * -.3); background: var(--oro-400); color: var(--inchiostro-900); font: 400 calc(var(--cw) * .2)/1.2 var(--font-titoli);
+.s4-vale { position: absolute; left: 0; top: calc(var(--cw) * -.3); background: var(--oro-400); color: var(--inchiostro-900); font: 400 max(13px, calc(var(--cw) * .2))/1.2 var(--font-titoli);   /* nei giochi piccoli (s4-piccolo) .2 della carta era 6,8 px: almeno 13 px (B9) */
   padding: 0 calc(var(--cw) * .06); border-radius: 6px; white-space: nowrap; }
 .s4-gioco.acceso, .s4-jolly.acceso { border-radius: calc(var(--cw) * .12); }
 .s4-jolly.acceso { outline-offset: 2px; }
