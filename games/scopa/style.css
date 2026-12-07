@@ -167,5 +167,7 @@
 .tv .sc-conti .sc-punto { font-size: max(.8em, .9375rem); }
 /* la presa (studio «Dove e contro chi», P1): le carte prese con l'anello del colore di chi prende; la riga che resta */
 .sc .carta.sc-presa { outline-color: var(--chi-prende, var(--attenzione)); }
-.sc-presa-riga { display: flex; align-items: center; min-width: 0; font-size: var(--fs-2); }
-.sc-presa-riga .chi-fa-testo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-presa-riga { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; font-size: var(--fs-3); }
+.sc-presa-riga .chi-fa { min-width: 0; }
+.sc-presa-riga .chi-fa-testo { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; }
+.sc-piede .sc-mazzo { flex: none; }

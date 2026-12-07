@@ -751,3 +751,9 @@ fuori dal repository (il repository è pubblico).
   presa che chiude la mano): ora il computer aspetta il fotogramma; non riprodotto prima, da verificare dal vivo.
   `pausa` anche nello Scopone e nel Rubamazzo; Briscola e Tressette non ancora (la presa è a fine giro). DA
   VERIFICARE SU IPHONE.
+- Passo 32 (07/12/2026): **riepilogo della Scopa sulla TV** senza la tabella dei numeri (entrava di 75 px sotto lo
+  schermo in quattro, B-11): le parti R1 e le prese accanto; i numeri restano nei «Dettagli» del telefono. Riga della
+  presa a 17 px su due righe al più, il mazzo non esce più dal piede a 360 px. Tressette in due: il contatore del monte
+  in alto nella sua cella (B-8 «6 carte» a 360×640, intermittente con la carta pescata nella fila sopra).
+  `hub-partita` tre giri interi più due su Tressette e Scopa: gli altri intermittenti del passo 28 (Burraco «6 carte»,
+  Sette e mezzo B-5/B-7, Scopone B-11) non si sono ripresentati.

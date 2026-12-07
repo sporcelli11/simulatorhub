@@ -135,8 +135,10 @@ for (const id of Object.keys(SEATS)){
       assert.doesNotMatch(fine, /class="dettagli"|<table/);
       assert.match(fin, /<div class="tv tv-gioco gioco-[a-z-]+ con-fascia">/);
       const tavolo = fin.slice(fin.indexOf('<main class="tv-tavolo">'), fin.indexOf('</main>'));
-      assert.match(tavolo, /con-prese[\s\S]*<details class="dettagli" open>[\s\S]*<table[\s\S]*class="prese prese-tv/);
-      assert.equal((fin.match(/<table/g) || []).length, 1, 'una tabella sola sullo schermo');
+      // la Scopa (R1, studio «Dove e contro chi»): chi ha preso i punti al posto della tabella, accanto le prese
+      if (id === 'scopa') assert.match(tavolo, /con-prese[\s\S]*<ul class="sc-parti[\s\S]*class="prese prese-tv/);
+      else assert.match(tavolo, /con-prese[\s\S]*<details class="dettagli" open>[\s\S]*<table[\s\S]*class="prese prese-tv/);
+      assert.equal((fin.match(/<table/g) || []).length, id === 'scopa' ? 0 : 1, 'una tabella al più sullo schermo');
     } else if (fine.includes('class="dettagli"')){
       assert.match(fine, /<div class="fine due( con-prese)?"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
       const destra = fine.slice(fine.indexOf('fine-col-dettagli'));

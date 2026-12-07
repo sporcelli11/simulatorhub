@@ -529,8 +529,8 @@ test('scopa: a fine partita la TV ha il conto dell’ultima smazzata sotto la fa
     assert.match(fascia, /<ol class="fine-punti">/);
     assert.doesNotMatch(fascia, /<table|prese-tv/, 'la fascia non ripete la tabella né le prese');
     const tavolo = tv.slice(tv.indexOf('<main class="tv-tavolo">'), tv.indexOf('</main>'));
-    assert.match(tavolo, /<table class="sc-conti">/);
-    assert.doesNotMatch(tavolo, /sc-partita/, 'il totale della partita sta nella classifica, una volta');
+    assert.match(tavolo, /<ul class="sc-parti n/);
+    assert.doesNotMatch(tavolo, /sc-partita|<table/, 'il totale della partita sta nella classifica, una volta; i numeri solo sul telefono');
     const prese = tavolo.slice(tavolo.indexOf('class="prese prese-tv'));
     const cards = m.view(null).summary.cards;
     assert.equal((prese.match(/data-faccia="/g) || []).length, 40, `in ${n}: tutte le 40 carte`);
@@ -582,8 +582,11 @@ test('scopa: re bello e napola danno i loro punti solo se scelti; il conto in ch
   for (const c of ['D10', 'D1', 'D2', 'D3', 'D4']) assert.ok(v.conto.parti[0].fanno.includes(c), `${c} fa punto`);
   const members = [{ seat: 0, name: 'Anna' }, { seat: 1, name: 'Bruno' }];
   const tv = ui.table({ table: { members, phase: 'partita' }, me: null, view: v, legal: [], status: scopa.status(end) });
-  assert.match(tv, /<th scope="row">Re bello<\/th>/);
-  assert.match(tv, /fino al 4 <span class="sc-punto">\+4<\/span>/);
+  assert.match(tv, /<span class="sc-preso">Re bello<\/span>/);
+  assert.match(tv, /<span class="sc-preso">Napola \+4<\/span>/);
+  const tel = ui.table({ table: { members, phase: 'partita' }, me: { seat: 0 }, view: scopa.view(end, 0), legal: [], status: scopa.status(end) });
+  assert.match(tel, /<th scope="row">Re bello<\/th>/);
+  assert.match(tel, /fino al 4 <span class="sc-punto">\+4<\/span>/);
   // senza le varianti le righe non ci sono
   const off = scopa.apply(state({ hands: [['B2'], []], table: ['S6'], won, lastTaker: 1 }), 0, play('B2'));
   assert.equal(off.summary.reBello, null);

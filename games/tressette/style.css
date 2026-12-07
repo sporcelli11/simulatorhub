@@ -102,6 +102,7 @@
 .tel-tavolo .ts-pescata .carta { --cw: 40px; }
 /* il monte in due sta nella colonna stretta di destra: il numero sopra la parola, come nella barra, dentro la cornice */
 .tel-tavolo .ts-monte .conta { height: auto; min-height: 2.5rem; padding: 4px .5rem; }
+.tel-tavolo .ts-monte { justify-content: flex-start; }   /* il contatore in alto nella sua cella: con la carta pescata nella fila sopra non scende sotto la piega (hub-partita B-8) */
 .tel-tavolo .ts-monte .conta-v { flex-direction: column; align-items: center; gap: 1px; line-height: 1; }   /* la carta pescata dall'altro: faccia piccola, come l'ultima presa */
 .tel-tavolo .ts-posto.p-sinistra .chi, .tel-tavolo .ts-posto.p-destra .chi { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
 /* in due l'avversario in alto ha tutta la larghezza: pedina, dorsi e conti su una riga invece di tre */

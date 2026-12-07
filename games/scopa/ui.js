@@ -109,8 +109,8 @@ export function primieraCarte(nome, best){
  * Riepilogo dei punti di una smazzata (studio «Dove e contro chi» del 07/12, R1 «Chi ha preso i punti»): per ogni
  * parte un numero grande, i punti della smazzata, e sotto le pillole dei punti presi («Denari», «Settebello»,
  * «Primiera», «Scopa»); i pari in una riga grigia («Carte: 20 a 20, pari»); la partita come barra verso il traguardo
- * («Partita a 11»); i numeri (carte, denari, la primiera con le sue carte) in «Dettagli», chiusi. Sulla TV, a fine
- * smazzata e a fine partita, accanto le prese di ognuno (prese.js).
+ * («Partita a 11»); sul telefono i numeri (carte, denari, la primiera con le sue carte) in «Dettagli», chiusi. Sulla
+ * TV al posto dei numeri le prese di ognuno (prese.js), che non si scorre: i dettagli non entrerebbero.
  * title: false nella fine del telefono: solo i numeri dell'ultima smazzata, in «Ultima smazzata» (il totale è nella
  * classifica).
  */
@@ -160,7 +160,7 @@ function summaryHTML(st, { title = true } = {}){
   const rest = s.rest ? `<p class="sc-nota">${s.rest.cards.length === 1 ? 'L’ultima carta rimasta va' : `Le ${s.rest.cards.length} carte rimaste vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}.</p>` : '';
   const ancora = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sc-nota">Pari: si gioca un’altra smazzata.</p>' : '';
   const prese = !st.me && v.phase !== 'play' ? preseHTML(st, parti, { tv: true, coppie: v.seats === 4 }) : '';
-  return `<div class="sc-riepilogo${prese ? ' con-prese' : ''}"><ul class="sc-parti n${cols.length}">${cols.map(parte).join('')}</ul>${grigio}${partita}${rest}${ancora}${dettagli('Dettagli', tabella)}${prese}</div>`;
+  return `<div class="sc-riepilogo${prese ? ' con-prese' : ''}"><ul class="sc-parti n${cols.length}">${cols.map(parte).join('')}</ul>${grigio}${partita}${rest}${ancora}${st.me ? dettagli('Dettagli', tabella) : ''}${prese}</div>`;
 }
 
 export default {
