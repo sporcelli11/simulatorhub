@@ -240,8 +240,10 @@ try {
   await anna.locator('#foglio-computer .foglio-piede button').first().click();
   await anna.locator(SEDUTI).nth(1).waitFor();
   await anna.getByRole('button', { name: 'Via!' }).click();
-  // il computer pensa e le carte scorrono: si aspetta a tempo (al massimo 4 minuti), non a giri
-  for (const t0 = Date.now(); Date.now() - t0 < 240000 && !(await fine(anna));){
+  // il computer pensa e le carte scorrono: si aspetta a tempo, non a giri. Al massimo 6 minuti: al meglio di 3 sono fino a
+  // 60 prese, e dal 06/12 ogni carta di Anna parte dopo il secondo di «Annulla» (scelta D13): con 4 minuti, a 360 px
+  // nella batteria, la partita non arrivava in fondo (rosso del 07/12, «Prende Nonna Ada»)
+  for (const t0 = Date.now(); Date.now() - t0 < 360000 && !(await fine(anna));){
     const avanti = anna.locator('[data-act="avanti"]');   // fra le smazzate (al meglio di 3)
     if (await avanti.count()){ try { await avanti.first().click({ timeout: 800 }); } catch { /* già date */ } }
     const c = anna.locator('[data-play]:not([disabled])');
