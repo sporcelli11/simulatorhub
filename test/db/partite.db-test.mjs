@@ -273,6 +273,10 @@ test('Durable Object: utente dall\'intestazione del Worker, partita contro il co
     await obj.webSocketMessage(phone, JSON.stringify({ t: 'gioco', game: 'briscola' }));
     await obj.webSocketMessage(phone, JSON.stringify({ t: 'bot', level: 'facile' }));
     await obj.webSocketMessage(phone, JSON.stringify({ t: 'via' }));
+    // mazzo sigillato: il telefono risponde all'impronta del via con il suo numero, come fa apps/hub/src/controlla.js
+    const imp = phone.last((m) => m.t === 'stato')?.table.mescola?.impronta;
+    assert.ok(imp, 'al via il tavolo manda l’impronta');
+    await obj.webSocketMessage(phone, JSON.stringify({ t: 'numero', impronta: imp, numero: 'c'.repeat(32) }));
     let guard = 0;
     while (phone.last((m) => m.t === 'stato').table.phase === 'partita'){
       const s = phone.last((m) => m.t === 'stato');

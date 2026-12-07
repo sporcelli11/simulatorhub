@@ -511,6 +511,8 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Fatto: mazzo sigillato (`ci/sigillo`) riunito sopra il passo 23 in `unione/ondata8` e pubblicato (passo 24).
   `hub-sigillo` aggiornata al salotto a elenco (`.salotto` al posto di `.ovale`).
 - Prove: `npm test` 1103 verdi, 1 da fare; batteria 12 verde salvo Burraco tocchi a 360 (intermittente noto).
+  Dopo il push la prova del database del Durable Object era rossa in CI (il telefono finto non mandava il suo
+  numero al via): corretta; `npm run test:db` 46 verdi su Postgres 16 locale.
 - Da chiedere: accesso alle Leghe, pagina visiva mandata all'utente (proposta C+D: tondo «Lega» nel salotto per ogni
   capotavola più una riga in «Come funziona»; alternative A riga in Home, B trofeo in alto).
 - Prossimo passo: la risposta sulle Leghe; poi solo logica (presa in tre tempi, testo dei posti / «sedie»,
