@@ -103,6 +103,15 @@ test('l\'invito dice che basta toccare il link e non c\'è niente da installare'
   assert.doesNotMatch(testoInvito('ABCDE', url, 'Briscola'), /soldi|scommess|vincit/i);
 });
 
+test('condividere un invito manda il link una volta sola: è già nel testo, non si passa anche come url (07/12)', () => {
+  for (const f of ['main.js', 'leghe.js']){
+    const src = readFileSync(new URL(`../../apps/hub/src/${f}`, import.meta.url), 'utf8');
+    const chiamate = [...src.matchAll(/navigator\.share\(\{([^}]*)\}\)/g)].map((m) => m[1]);
+    assert.ok(chiamate.length >= 1, `${f}: la condivisione c'è`);
+    for (const c of chiamate) assert.doesNotMatch(c, /\burl\b/, `${f}: navigator.share({${c}}) passa anche url, e il link esce due volte`);
+  }
+});
+
 test('«Come funziona»: il tempo per il turno e il denaro; niente promesse «gratis», «senza pubblicità», «senza account» (non decise)', () => {
   const html = menuScreen({ view: 'come' }).html;
   const dom = Object.fromEntries([...html.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)].map((m) => [m[1], m[2]]));

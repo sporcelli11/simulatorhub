@@ -704,3 +704,7 @@ fuori dal repository (il repository è pubblico).
   pulsante, niente secondo di attesa, niente voce nel menu «⋯». La carta parte nello stesso tocco e il titolo torna
   «Tavolata» subito (`turno.giocata()` in `inviaMossa`). Prove nel browser adeguate (tavolo, rete, ritmo, partita,
   gesti nei giochi).
+- Passo 26 (07/12/2026): **trofeo delle Leghe di nuovo in alto nella Home** (scelta B dell'utente, DECISIONI) e
+  **link d'invito una volta sola**: `navigator.share` riceveva il link sia nel testo sia come `url`, e WhatsApp e le
+  altre app lo mettevano due volte (tavolo e lega). Ora solo nel testo; prova in `test/hub/muri.test.mjs`. Non
+  verificato su telefoni veri: DA VERIFICARE SU IPHONE e su Android con WhatsApp.

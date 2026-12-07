@@ -447,11 +447,12 @@ function chiudiVuoto(code){
   forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null);
 }
 
-/** Invita: il sistema di condivisione del telefono, oppure il link copiato. */
+/** Invita: il sistema di condivisione del telefono, oppure il link copiato. Il link sta già nel testo: passato anche
+ *  come url, WhatsApp e gli altri lo mettevano due volte (segnalato dall'utente il 07/12). */
 async function condividi(code){
   const g = gameInfo(shown?.table.game), url = joinUrl(code);
   const text = testoInvito(code, url, g?.name);
-  try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text, url }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
+  try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato: mandalo a chi vuoi.'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
 }
 

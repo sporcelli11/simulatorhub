@@ -525,3 +525,11 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prove: `npm test` 1103 verdi, 1 da fare; batteria 13 verde salvo un Burraco a 360 su due (intermittente noto).
   `hub-ritmo`: carta toccata → TV 14 ms al massimo, mossa mandata entro 3 ms dal tocco.
 - Da chiedere: accesso alle Leghe (pagina visiva mandata, proposta C+D).
+
+### 2026-12-07 mattina (2) · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: trofeo delle Leghe in alto nella Home (scelta B dell'utente); link d'invito non più doppio (`navigator.share`
+  senza `url`, il link è nel testo). `hub-leghe` entra dalle Leghe toccando il trofeo.
+- Prove: `npm test` 1104 verdi, 1 da fare; prove nel browser toccate (design, tocchi, tavolo, trasmissione, giochi,
+  leghe 412 e 360) tutte verdi.
+- Aperto: la Home da ripensare (l'utente vuole prima capire il sito, poi scegliere la modalità per ogni gioco): studio
+  in un lavoro a parte, qui non si tocca.

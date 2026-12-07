@@ -123,7 +123,7 @@ function menuInizio(oggi){
   return `<div class="pagina inizio">
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Tavolata: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Tavolata</span>'}</a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${torna.codice}: torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
-    <span class="barra-tondi">${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
+    <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo">
     <h1 class="titolo-schermo" id="come-giocate">Come giocate?</h1>
     <div class="mano-modi" role="radiogroup" aria-labelledby="come-giocate">${MODI.map(carta).join('')}</div>

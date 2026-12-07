@@ -49,13 +49,11 @@ try {
   };
   const anna = await telefono('a'.repeat(32)), bruno = await telefono('b'.repeat(32));
 
-  // 1. Anna: Leghe (vuota) → Crea. Dal 06/12 la Home non ha più il trofeo delle Leghe (scelta D14 della revisione UX) e
-  // nessun menu porta a #/leghe: ci si arriva solo con l'indirizzo (o il link di una lega). Dove metterle lo decide
-  // l'utente; intanto la prova controlla che l'Inizio non le mostri e apre l'indirizzo
+  // 1. Anna: Leghe (vuota) → Crea. Dal 07/12 il trofeo delle Leghe è di nuovo in alto nella Home (scelta B dell'utente,
+  // al posto di D14): Anna lo tocca
   await anna.goto(`${srv.url}/hub/#/`);
   await anna.locator('.inizio').waitFor();
-  ok(await anna.locator('a[href="#/leghe"]').count() === 0, 'la Home non ha il trofeo delle Leghe (D14)');
-  await anna.goto(`${srv.url}/hub/#/leghe`);
+  await anna.locator('.barra-tondi a[href="#/leghe"][aria-label="Leghe tra amici"]').click();
   await anna.getByRole('heading', { name: 'Leghe' }).waitFor();
   await foto(anna, '1-elenco-vuoto');
   await anna.getByRole('link', { name: 'Crea una lega' }).click();

@@ -578,7 +578,8 @@ export function testoEsci(l){
 async function condividiLega(code){
   const l = cache.get(code)?.lega, url = linkLega(code);
   const text = `Entra nella lega «${l?.nome || code}» su Tavolata: ${url}`;
-  try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text, url }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
+  // il link sta già nel testo: anche come url, molte app lo mettevano due volte (come condividi() di main.js)
+  try { if (navigator.share){ await navigator.share({ title: 'Tavolata', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); ctx.avviso?.('Link copiato: mandalo a chi vuoi.'); } catch { ctx.avviso?.(`Il codice della lega è ${code}.`); }
 }
 

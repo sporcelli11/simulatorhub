@@ -230,3 +230,7 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
 - **Annulla la carta** (07/12 mattina): «Togli il tasto annulla per le mosse fatte, non mi piace». Tolti il pulsante
   «Annulla» dopo ogni carta, il secondo di attesa prima che la carta parta e la voce «Annulla la carta» nel menu «⋯».
   Sostituisce la scelta D13 della revisione UX del 06/12. La carta parte al tavolo nello stesso tocco.
+- **Leghe: dove si trovano** (https://claude.ai/artifact/MN2Z5DdTybL1k45MqJX81U, 07/12): «Per le leghe preferisco B,
+  trofeo in alto». Il tondo del trofeo «Leghe tra amici» torna accanto a «?» nell'intestazione della Home, al posto
+  della D14. La Home nel suo insieme è da ripensare (l'utente: prima si capisce che cosa si può fare, poi per ogni
+  gioco si sceglie come giocarlo): studio a parte.
