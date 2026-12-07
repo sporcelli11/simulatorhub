@@ -153,8 +153,6 @@ async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = nul
  *  tavolo scritto dall'Inizio (sessionStorage tavolata.modo.<CODICE>, 08 §8.2). */
 async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null, movimento = 'reduce' } = {}){
   const ctx = await browser.newContext({ viewport: viewport || (tv ? TV : TEL[0]), deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv, reducedMotion: movimento });
-  // «Annulla la carta» è acceso per le persone e spento sotto automazione (store.js, navigator.webdriver): qui si prova acceso
-  await ctx.addInitScript(() => { try { localStorage.setItem('tavolata.annulla', 'si'); } catch { /* niente memoria */ } });
   const g = T.gs[i];
   await ctx.addInitScript(([k, nm, c, code, modo]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); if (c) localStorage.setItem('tavolata.conferma', c); if (modo) sessionStorage.setItem(`tavolata.modo.${code}`, modo); } catch { /* */ } }, [g.key, g.name, conferma, T.code, modo]);
   const p = await ctx.newPage();
@@ -947,12 +945,10 @@ async function provaMovimento(){
     // con il movimento
     let p = await apri(T, { movimento: 'no-preference' });
     let { anim, presa } = await giocaEGuarda(T, p);
-    // le scene degli eventi (scena.js, 13 §5) hanno i loro tempi (--dur-etichetta, --dur-scena): si contano a parte
-    // e la barra del tempo di «Annulla» (scelta D13): non è un movimento ma il secondo in cui si può annullare, e dura
-    // quanto quel secondo (ANNULLA_MS di main.js, 13 §3.1): eccezione ai token, controllata a parte
-    const mie = anim.filter((a) => !/\bscena/.test(a.classe) && a.nome !== 'annulla-tempo');
-    const annulla = anim.filter((a) => a.nome === 'annulla-tempo');
-    check('M', 'movimento: la barra di «Annulla» dura il secondo della finestra, una volta', annulla.length === 1 && annulla[0].dur === 1000 && annulla[0].iter === 1 && annulla[0].props.join() === 'transform', JSON.stringify(annulla));
+    // le scene degli eventi (scena.js, 13 §5) hanno i loro tempi (--dur-etichetta, --dur-scena): si contano a parte.
+    // Dal 07/12 non c'è più la barra del tempo di «Annulla»: nessuna animazione deve averne il nome
+    const mie = anim.filter((a) => !/\bscena/.test(a.classe));
+    check('M', 'movimento: niente barra di «Annulla» (tolta il 07/12)', !anim.some((a) => a.nome === 'annulla-tempo'), JSON.stringify(anim.filter((a) => a.nome === 'annulla-tempo')));
     console.log(`  · movimento: ${mie.length} animazioni, tempi ${[...new Set(mie.map((a) => a.dur))].join(', ')} ms; presa in vista ${Math.round(presa)} ms`);
     check('M', 'movimento: la carta giocata si muove (M1)', mie.some((a) => a.props.includes('transform') && a.dur === 320), JSON.stringify(mie.slice(0, 4)));
     // solo transform e opacity, anche nelle scene degli eventi (l'etichetta di prima usava visibility: non c'è più)

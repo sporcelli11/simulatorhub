@@ -29,8 +29,6 @@ const browser = await chromium.launch();
 const errors = [];
 const page = async (opts, label) => {
   const ctx = await browser.newContext(opts);
-  // «Annulla la carta» è acceso per le persone e spento sotto automazione (store.js, navigator.webdriver): qui si prova acceso
-  await ctx.addInitScript(() => { try { localStorage.setItem('tavolata.annulla', 'si'); } catch { /* niente memoria */ } });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(`${label}: ${m.text()}`); });
@@ -215,11 +213,8 @@ try {
     await altro.waitForFunction((t) => document.title === t, TITOLO_TURNO, { timeout: 4000 });
     assert.equal((await avvisi(p)).titolo, TITOLO, 'chi ha giocato torna «Tavolata»');
     assert.ok(await giocaCarta(altro), 'la seconda carta chiude la presa');
-    // «Annulla» per un secondo (scelta D13): per chi ha giocato non tocca già più; la carta parte al tavolo alla fine del
-    // secondo, e solo allora comincia la scena della presa
-    await altro.waitForSelector('.annulla-mossa');
-    assert.equal((await avvisi(altro)).titolo, TITOLO, 'nel secondo di «Annulla» il titolo non dice più «Tocca a te»');
-    await altro.waitForSelector('.annulla-mossa', { state: 'detached', timeout: 3000 });
+    // dal 07/12 niente «Annulla»: la carta parte subito e per chi ha giocato non tocca già più
+    assert.equal((await avvisi(altro)).titolo, TITOLO, 'chi chiude la presa torna «Tavolata»');
     await anna.waitForTimeout(300);   // la scena della presa dura 1,5 s: il fotogramma con le mosse non c'è ancora
     for (const q of [anna, bruno]) assert.equal((await avvisi(q)).titolo, TITOLO, 'durante la scena della presa non tocca a nessuno');
     const prende = await diTurno();   // dopo la scena: il fotogramma con il nastro, arrivato con il setTimeout di step()

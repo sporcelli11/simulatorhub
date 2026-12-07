@@ -287,16 +287,16 @@ test('menu «⋯»: «Quando tocca a te» con Vibra e Silenzioso, solo dove il t
   }
 });
 
-test('la carta nel secondo di «Annulla»: il titolo torna «Tavolata» subito; con «Annulla» o un rifiuto torna «Tocca a te», senza vibrare', () => {
+test('la carta giocata: il titolo torna «Tavolata» subito; con un rifiuto del tavolo torna «Tocca a te», senza vibrare', () => {
   const doc = pagina(), nav = telefono();
   const a = avvisoTurno({ doc, nav, media: dito });
   a.mostra(stato()); a.mostra(stato(), { nastro: true });
   assert.equal(doc.title, TITOLO_TURNO); assert.deepEqual(nav.v, [VIBRAZIONE]);
-  a.giocata();                                      // inviaMossa(): la carta parte dalla mano, «Annulla» per un secondo
+  a.giocata();                                      // inviaMossa(): la carta parte dalla mano verso il tavolo
   assert.equal(doc.title, TITOLO, 'hai giocato: non tocca più a te');
-  a.giocata(false);                                 // «Annulla»: la carta torna in mano
+  a.giocata(false);                                 // il tavolo rifiuta la mossa: la carta torna in mano
   assert.equal(doc.title, TITOLO_TURNO);
-  a.giocata(); a.mostra(stato(), { nastro: true }); // uno stato arrivato nel secondo: main.js richiama giocata()
+  a.giocata(); a.mostra(stato(), { nastro: true }); // uno stato arrivato prima della mossa, poi giocata()
   a.giocata();
   assert.equal(doc.title, TITOLO);
   a.mostra(stato());                                // la mossa è arrivata: tocca a un altro
@@ -305,7 +305,8 @@ test('la carta nel secondo di «Annulla»: il titolo torna «Tavolata» subito; 
   assert.equal(doc.title, TITOLO);
   assert.deepEqual(nav.v, [VIBRAZIONE], 'nessuna vibrazione in più');
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /mossaInAttesa = true;\n\s*turno\.giocata\(\);/, 'inviaMossa() lo dice appena la carta parte');
+  assert.match(main, /if \(action\?\.type === 'gioca'\)\{ suona\('carta', suoni\); turno\.giocata\(\); \}/, 'inviaMossa() lo dice appena la carta parte');
+  assert.doesNotMatch(main, /annulla-mossa|ANNULLA_MS/, 'niente più «Annulla la carta» (tolto il 07/12)');
 });
 
 test('prima del primo tocco sulla pagina non si chiede la vibrazione (il browser la blocca con un errore)', () => {

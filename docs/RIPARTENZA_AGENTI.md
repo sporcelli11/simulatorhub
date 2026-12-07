@@ -517,3 +517,11 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   capotavola più una riga in «Come funziona»; alternative A riga in Home, B trofeo in alto).
 - Prossimo passo: la risposta sulle Leghe; poi solo logica (presa in tre tempi, testo dei posti / «sedie»,
   intermittenti) finché non arrivano le schermate di pen.dev.
+
+### 2026-12-07 mattina · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: tolto «Annulla la carta» (pulsante, secondo di attesa, voce del menu) su richiesta dell'utente; scritto in
+  `docs/DECISIONI.md`. Le prove nel browser non accendono più `tavolata.annulla`; `hub-ritmo` misura di nuovo dal
+  tocco alla TV e controlla che la mossa parta subito.
+- Prove: `npm test` 1103 verdi, 1 da fare; batteria 13 verde salvo un Burraco a 360 su due (intermittente noto).
+  `hub-ritmo`: carta toccata → TV 14 ms al massimo, mossa mandata entro 3 ms dal tocco.
+- Da chiedere: accesso alle Leghe (pagina visiva mandata, proposta C+D).

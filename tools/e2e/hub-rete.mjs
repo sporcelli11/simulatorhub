@@ -168,10 +168,8 @@ try {
   const idDi = (nome) => tavolo.table.members.find((m) => m.name === nome).id;
   const mosse = () => tavolo.table.match.log.length;
   const toccaA = (nome) => stateFor(tavolo.table, { role: 'p', id: idDi(nome) }, { games: GAMES }).legal.length > 0;
-  // la carta giocata parte al tavolo dopo il secondo di «Annulla» (scelta D13): prima di guardare di chi è il turno si
-  // aspetta che nessun telefono abbia una carta in attesa (prima una carta di Bruno partiva a rete già caduta e il turno
-  // passava ad Anna: rosso intermittente del 06/12)
-  const ferme = async () => { for (const p of [anna, bruno]) await p.waitForSelector('.annulla-mossa', { state: 'detached', timeout: 5000 }); await tv.waitForTimeout(150); };
+  // prima di guardare di chi è il turno si lascia arrivare al tavolo la carta appena giocata
+  const ferme = async () => { await tv.waitForTimeout(150); };
   await ferme();
   for (let i = 0; i < 20 && !toccaA('Bruno'); i++){ await giocaCarta(anna); await ferme(); }
   assert.ok(toccaA('Bruno'), 'la rete cade quando tocca a Bruno');

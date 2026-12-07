@@ -48,7 +48,7 @@ import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
-import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, annulla, setAnnulla, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
+import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
 import { suona, leggi } from './suoni.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
@@ -206,7 +206,6 @@ function mostra(st){
   // tocca a te (turno.js): lo stesso segnale del nastro «Tocca a te» appena disegnato; vibra sul passaggio del turno,
   // non a ogni disegno
   turno.mostra(shown, { telefono: route().page === 'telefono', nastro: !!app.querySelector(NASTRO) });
-  if (mossaInAttesa) turno.giocata();   // uno stato arrivato nel secondo di «Annulla»: la carta è ancora giocata
   suoniDelloStato(shown);
   aggiornaMenuTavolo(ctxTavolo());
   aggiornaFogli(ctxTavolo());
@@ -463,27 +462,11 @@ function esegui(res){
   if (res.action){ inviaMossa(res.action); navigator.vibrate?.(15); }
   render();
 }
-/** Annulla l'ultima carta (scelta D13, revisione UX del 06/12): la carta giocata (mossa «gioca») parte al tavolo dopo un
- *  secondo, con «Annulla» in vista; le altre mosse partono subito. Il tavolo non cambia: l'attesa è solo sul telefono. Una
- *  carta alla volta; se il turno è passato nel frattempo, il tavolo rifiuta la mossa come sempre. */
-const ANNULLA_MS = 1000;
-let mossaInAttesa = false;
+/** La mossa al tavolo, subito. Dal 07/12 non c'è più «Annulla la carta» (scelta dell'utente, docs/DECISIONI.md). */
 function inviaMossa(action){
   if (!conn) return;
-  if (action?.type === 'gioca') suona('carta', suoni);
-  if (action?.type !== 'gioca' || !annulla()){ conn.send({ t: 'mossa', action }); return; }
-  if (mossaInAttesa) return;
-  mossaInAttesa = true;
-  turno.giocata();   // per te hai già giocato: il titolo non dice più «Tocca a te» (turno.js)
-  const barra = document.createElement('div');
-  barra.className = 'annulla-mossa';
-  barra.setAttribute('role', 'status');
-  barra.style.setProperty('--annulla-ms', ANNULLA_MS + 'ms');
-  barra.innerHTML = `<button type="button" class="annulla-bt">${ICON.indietro}<span>Annulla</span></button><span class="annulla-tempo" aria-hidden="true"></span>`;
-  document.body.append(barra);
-  const fine = (manda) => { clearTimeout(t); barra.remove(); mossaInAttesa = false; if (manda) conn?.send({ t: 'mossa', action }); };
-  const t = setTimeout(() => fine(true), ANNULLA_MS);
-  barra.querySelector('button').addEventListener('click', () => { fine(false); render(); turno.giocata(false); });
+  if (action?.type === 'gioca'){ suona('carta', suoni); turno.giocata(); }   // per te hai già giocato: via «Tocca a te» dal titolo
+  conn.send({ t: 'mossa', action });
 }
 
 // ---------- eventi ----------
@@ -517,7 +500,7 @@ document.addEventListener('click', (e) => {
   const act = a.dataset.act, id = a.dataset.id, r = route();
   if (act.startsWith('lega-') && azioneLeghe(act, a, { route, go, avviso, openTable, conn, shown, modo: modoScelto() })) return;
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
-  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'annulla-carta' && act !== 'suoni') chiudiPiano(document.getElementById('menu-tavolo'));
+  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni') chiudiPiano(document.getElementById('menu-tavolo'));
   switch (act){
     // la mano dei modi (09 §4): un tocco sceglie e porta al catalogo; da tastiera o telecomando (il click arriva con detail 0)
     // sceglie soltanto, e «Gioca …» va avanti
@@ -571,7 +554,6 @@ document.addEventListener('click', (e) => {
     case 'conferma-si': return confermato();
     case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());
     case 'suoni': setSuoni(a.dataset.val === 'si'); suona('carta', suoni); return aggiornaMenuTavolo(ctxTavolo());
-    case 'annulla-carta': setAnnulla(a.dataset.val === 'si'); return aggiornaMenuTavolo(ctxTavolo());
     case 'silenzioso': setSilenzioso(a.dataset.val === 'si'); return aggiornaMenuTavolo(ctxTavolo());
     case 'condividi': return condividi(a.dataset.code || r.code);
     case 'invita': return apriInvita(a.dataset.code || r.code);

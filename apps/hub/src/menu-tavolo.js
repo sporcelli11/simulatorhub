@@ -20,7 +20,7 @@ import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML } from './regole.js';
-import { conferma, silenzioso, annulla, suoni } from './store.js';
+import { conferma, silenzioso, suoni } from './store.js';
 import { puoVibrare } from './turno.js';
 import { MODI, cartaGioco } from './menu.js';
 import { GAMES } from '../../../games/index.js';
@@ -69,7 +69,7 @@ export const improntaHTML = (imp) => `<div class="voce-posto voce-impronta"><p c
 export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
   const g = gameInfo(st?.table.game);
   const capo = !!st?.me?.capo, partita = st?.table.phase === 'partita';
-  const uno = conferma() === 'uno', zitto = silenzioso(), conAnnulla = annulla(), conSuoni = suoni();
+  const uno = conferma() === 'uno', zitto = silenzioso(), conSuoni = suoni();
   // nel salotto c'è già il passo «Collega la TV» (S10): qui solo in partita e a fine partita (R1)
   const ricollega = modo === 'tv' && st && !(st.table.tv > 0) && st.table.phase !== 'salotto';
   // il titolo dice il gioco e il codice del tavolo, una volta sola: le voci sotto non li ripetono
@@ -83,11 +83,6 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div>
         <p class="nota">${uno ? 'Un tocco gioca la carta, quando la mossa è una sola.' : 'Il primo tocco alza la carta, il secondo la gioca.'}</p></fieldset>
-      <fieldset class="voce-conferma voce-annulla"><legend>Annulla la carta</legend>
-        <div class="pillole" role="radiogroup" aria-label="Annulla la carta">
-          <button type="button" class="pillola" role="radio" aria-checked="${conAnnulla}" data-act="annulla-carta" data-val="si">Sì</button>
-          <button type="button" class="pillola" role="radio" aria-checked="${!conAnnulla}" data-act="annulla-carta" data-val="no">No</button></div>
-        <p class="nota">${conAnnulla ? 'Un secondo per tornare indietro dopo ogni carta.' : 'La carta parte subito.'}</p></fieldset>
       <fieldset class="voce-conferma voce-suoni"><legend>Suoni</legend>
         <div class="pillole" role="radiogroup" aria-label="Suoni">
           <button type="button" class="pillola" role="radio" aria-checked="${conSuoni}" data-act="suoni" data-val="si">Sì</button>

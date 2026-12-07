@@ -700,3 +700,7 @@ fuori dal repository (il repository è pubblico).
   mandano il loro numero entro 1,5 s; il mazzo nasce da tutti i numeri; a fine partita il foglio «Controlla la
   partita» rigioca le mosse e dà tre spunte. Prove: `npm test` 1103 verdi; batteria verde salvo Burraco tocchi a 360
   (intermittente noto); `hub-sigillo` adeguata al salotto a elenco. DA VERIFICARE SU IPHONE.
+- Passo 25 (07/12/2026): **via «Annulla la carta»** su richiesta dell'utente (DECISIONI, sostituisce D13): niente
+  pulsante, niente secondo di attesa, niente voce nel menu «⋯». La carta parte nello stesso tocco e il titolo torna
+  «Tavolata» subito (`turno.giocata()` in `inviaMossa`). Prove nel browser adeguate (tavolo, rete, ritmo, partita,
+  gesti nei giochi).

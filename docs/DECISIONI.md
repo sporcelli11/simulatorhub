@@ -227,3 +227,6 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   verificati: il codice e i testi restano «Tavolata» finché non lo sono.
 - **Schermate nuove** (06/12): l'utente le fa disegnare con pen.dev; fino ad allora niente rifacimenti grafici (il
   tavolo leggibile T0-T9 resta fermo per la parte grafica).
+- **Annulla la carta** (07/12 mattina): «Togli il tasto annulla per le mosse fatte, non mi piace». Tolti il pulsante
+  «Annulla» dopo ogni carta, il secondo di attesa prima che la carta parta e la voce «Annulla la carta» nel menu «⋯».
+  Sostituisce la scelta D13 della revisione UX del 06/12. La carta parte al tavolo nello stesso tocco.

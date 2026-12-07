@@ -40,7 +40,7 @@ export const soloComputer = (st) => (st?.table?.members || []).every((m) => m.id
  */
 export function avvisoTurno({ doc = globalThis.document, nav = globalThis.navigator, media = globalThis.matchMedia, silenzioso = () => false, suono = () => {} } = {}){
   let prima = null;   // toccava a me nell'ultimo stato mostrato? null: nessuno stato da questo collegamento
-  let inVolo = false;    // la tua carta è partita dalla mano e aspetta il secondo di «Annulla» o la risposta del tavolo
+  let inVolo = false;    // la tua carta è partita dalla mano e aspetta la risposta del tavolo
   const titolo = (t) => { if (doc && doc.title !== t) doc.title = t; };
   return {
     /** Uno stato disegnato. telefono: la pagina è quella del telefono (la TV non ha un turno); nastro: il disegno ha
@@ -59,10 +59,9 @@ export function avvisoTurno({ doc = globalThis.document, nav = globalThis.naviga
     /** Pagina nuova (un altro tavolo, il menu, la TV) o tavolo sparito: si riparte senza avviso e con il titolo di
      *  sempre. */
     azzera(){ prima = null; inVolo = false; titolo(TITOLO); },
-    /** La carta giocata aspetta il secondo di «Annulla» (main.js, inviaMossa): per te hai già giocato, il titolo torna
-     *  «Tavolata» subito, non quando arriva lo stato dopo (prima diceva «Tocca a te» per tutto il secondo e durante la
-     *  presa). si = false (hai toccato «Annulla», il tavolo ha rifiutato la mossa): di nuovo come nell'ultimo stato. Il
-     *  turno ricordato non cambia, quindi niente vibrazione in più. Il prossimo stato mostrato riparte da sé. */
+    /** La carta giocata aspetta la risposta del tavolo: per te hai già giocato, il titolo torna «Tavolata». si = false
+     *  (il tavolo ha rifiutato la mossa): di nuovo come nell'ultimo stato. Il turno ricordato non cambia, quindi niente
+     *  vibrazione in più. Il prossimo stato mostrato riparte da sé. */
     giocata(si = true){ inVolo = !!si; titolo(prima && !inVolo ? TITOLO_TURNO : TITOLO); },
   };
 }

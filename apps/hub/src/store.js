@@ -67,10 +67,6 @@ export const conferma = () => (ricordo.get('tavolata.conferma') === 'due' ? 'due
 export const setConferma = (v) => ricordo.set('tavolata.conferma', v === 'due' ? 'due' : 'uno');
 /** «Silenzioso» (menu «⋯»): quando tocca a te il telefono non vibra (turno.js). Una scelta da tenere, non un aiuto:
  *  «Rivedi i suggerimenti» non la tocca (test/hub/aiuti.test.mjs, NON_AIUTI). Di base vibra: la chiave non c'è. */
-/** «Annulla la carta» (scelta D13): un secondo per tornare indietro dopo aver giocato una carta. Di base sì; il browser pilotato
- *  da una prova automatica (navigator.webdriver) parte senza, salvo che la scelta sia scritta. */
-export const annulla = () => { const v = ricordo.get('tavolata.annulla'); return v === 'si' ? true : v === 'no' ? false : !globalThis.navigator?.webdriver; };
-export const setAnnulla = (v) => ricordo.set('tavolata.annulla', v ? 'si' : 'no');
 /** I suoni (suoni.js): spenti di base, si accendono dal menu «⋯». */
 export const suoni = () => ricordo.get('tavolata.suoni') === 'si';
 export const setSuoni = (v) => ricordo.set('tavolata.suoni', v ? 'si' : 'no');
