@@ -17,6 +17,8 @@
 //   apply(stato, posto, mossa) → nuovo stato; lancia RuleError se la mossa non è valida. Non modifica lo stato dato.
 //   view(stato, posto)     → ciò che quel posto può vedere; posto null = il tavolo comune (TV): mai carte private
 //   status(stato)          → { over, turn: posto | null, result? }
+//   pausa(stato)           (facoltativo) per quanti ms telefoni e TV mostrano ancora l'ultima mossa (i fotogrammi
+//                          dell'interfaccia, ui.frames): il computer aspetta che finisca, più mezzo secondo (table.js)
 import { createRng, isSeed, newSeed } from './rng.js';
 
 export class RuleError extends Error {

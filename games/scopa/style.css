@@ -41,9 +41,28 @@
 /* chi vince la voce: testo d'oro chiaro e un filo d'oro sotto (niente fondi tinti: il contrasto resta 6,6:1) */
 .sc-conti td.sc-vince { font-weight: var(--peso-forte); color: var(--attenzione-testo); box-shadow: inset 0 -3px 0 var(--oro-400); }
 .sc-punto { font-size: max(var(--fs-1), .8em); font-weight: var(--peso-forte); white-space: nowrap; }
-.sc-conti .sc-somma th, .sc-conti .sc-somma td { font-weight: var(--peso-forte); border-top: var(--bordo-2) solid var(--testo); }
-.sc-conti .sc-partita th, .sc-conti .sc-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
 .sc-nota { margin: var(--spazio-1) 0 0; font-size: var(--fs-2); color: var(--testo-2); }
+/* riepilogo R1 (studio «Dove e contro chi», 07/12): chi ha preso i punti, i pari, la partita come barra */
+.sc-parti { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spazio-2); }
+.sc-parti.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sc-parte { display: grid; justify-items: center; align-content: start; gap: var(--sp-1); padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); text-align: center; }
+.sc-parte.vince { box-shadow: inset 0 0 0 2px var(--oro-400); }
+.sc-parte-chi { font-weight: var(--peso-forte); font-size: var(--fs-2); }
+.sc-parte-n { font: 400 var(--fs-6)/1 var(--font-titoli); }
+.sc-presi { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); }
+.sc-preso { padding: 2px 8px; border-radius: 99px; background: var(--avorio); color: var(--verde-800); font-size: var(--fs-2); font-weight: var(--peso-forte); white-space: nowrap; }
+.sc-pari { margin: 0; text-align: center; font-size: var(--fs-2); color: var(--testo-2); }
+.sc-sez { margin: 0 0 var(--sp-1); font: 400 var(--fs-3) var(--font-titoli); }
+.sc-barre { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.sc-barre li { display: grid; grid-template-columns: minmax(3.5em, auto) 1fr 2em; gap: var(--sp-2); align-items: center; font-size: var(--fs-2); }
+.sc-barra-chi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-barre b { text-align: right; }
+.sc-barra { position: relative; height: 12px; border-radius: 99px; background: var(--linea); overflow: hidden; }
+.sc-barra i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--oro-400); }
+.sc-barra-g1 { background: var(--giocatore-1) !important; } .sc-barra-g2 { background: var(--giocatore-2) !important; }
+.sc-barra-g3 { background: var(--giocatore-3) !important; } .sc-barra-g4 { background: var(--giocatore-4) !important; }
+.sc-barra-g5 { background: var(--giocatore-5) !important; } .sc-barra-g6 { background: var(--giocatore-6) !important; }
+.sc-barra-g7 { background: var(--giocatore-7) !important; } .sc-barra-g8 { background: var(--giocatore-8) !important; }
 
 /* telefono: i gruppi fra cui scegliere la presa, sopra le carte della mano (10 §4): solo le facce; si toccano, o ci si
    porta sopra la carta. Acceso: l'anello oro di gesti.css */
@@ -146,3 +165,7 @@
 
 /* sulla TV (radice 30 px a 1920) i «+1» della tabella restano ≥ 28 px */
 .tv .sc-conti .sc-punto { font-size: max(.8em, .9375rem); }
+/* la presa (studio «Dove e contro chi», P1): le carte prese con l'anello del colore di chi prende; la riga che resta */
+.sc .carta.sc-presa { outline-color: var(--chi-prende, var(--attenzione)); }
+.sc-presa-riga { display: flex; align-items: center; min-width: 0; font-size: var(--fs-2); }
+.sc-presa-riga .chi-fa-testo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

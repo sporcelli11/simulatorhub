@@ -68,7 +68,7 @@ import { impronta, semePartita, isNumero } from '../../../packages/engine/src/si
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
-  numeriMs: 1500 });
+  numeriMs: 1500, dopoPausaMs: 500 });
 /** Il ritmo del tavolo (01-voce-degli-utenti.md §6.1, voce 28; schema P12): lo sceglie il capotavola prima della
  *  partita e lo vedono tutti. Il numero moltiplica le attese del computer (qui) e, sui telefoni e sulla TV, le pause
  *  dei fotogrammi e il tempo in vista delle scene (apps/hub/src/coda.js, FATTORE_RITMO: la prova controlla che siano
@@ -296,9 +296,11 @@ function scheduleBot(t, games, now){
   const m = matchOf(t, games);
   if (!m || t.phase !== 'partita') return;
   const bm = botMove(t, m, games);
-  // il riepilogo di una mano che chiude il computer (banco) resta un po' di più, per leggerlo; con il ritmo «calmo»
-  // il computer aspetta il doppio
-  if (bm) t.botAt = now + (bm.legal.every((a) => SERVICE.has(a.type)) ? TABLE_LIMITS.botServiceDelayMs : TABLE_LIMITS.botDelayMs) * fattoreDi(t);
+  // il riepilogo di una mano che chiude il computer (banco) resta un po' di più, per leggerlo; dopo una mossa che i
+  // telefoni mostrano ancora (rules.pausa, come la presa della Scopa) il computer aspetta che finisca, più mezzo secondo
+  // (studio «Dove e contro chi», P2); con il ritmo «calmo» il computer aspetta il doppio
+  const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
+  if (bm) t.botAt = now + (bm.legal.every((a) => SERVICE.has(a.type)) ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0)) * fattoreDi(t);
 }
 /** Partite in coda per il database: al più max per tavolo, tries tentativi (chi ospita riprova, con attese che
  *  partono da retryMs e raddoppiano fino a 64 volte: in tutto circa 7 ore). */

@@ -494,9 +494,11 @@ test('scopa: interfaccia del conto — «Le prese» per seme, settebello e primi
   }
   assert.match(html, /19 \+ 21 =/);
   assert.match(html, /aria-label="In tutto 40 carte prese: Anna 19, Bruno 21"/);
-  // la tabella «Punti» è aperta a fine smazzata, e la primiera ha le sue quattro carte
+  // a fine smazzata chi ha preso i punti (R1, studio «Dove e contro chi»); i numeri in «Dettagli», chiusi, e la primiera
+  // con le sue quattro carte
   const t = ui.table(st(0));
-  assert.match(t, /<details class="dettagli" open><summary>Punti<\/summary>/);
+  assert.match(t, /<ul class="sc-parti n2">/);
+  assert.match(t, /<details class="dettagli"><summary>Dettagli<\/summary>/);
   const prim = t.match(/<tr><th scope="row">Primiera<\/th>([\s\S]*?)<\/tr>/)[1];
   for (const c of ['D7', 'C7', 'S7', 'B6']) assert.ok(prim.includes(`data-faccia="${c}"`), `primiera di Anna: ${c}`);
   assert.ok(prim.includes('Primiera di Anna: sette di denari, sette di coppe, sette di spade, sei di bastoni'), 'il lettore di schermo sente le quattro carte');
@@ -619,6 +621,54 @@ test('scopa: «Prendi» e «Scopa!» a chi ha preso, «Prende Anna» agli altri'
   assert.doesNotMatch(ui.hand(mio), /Scopa di Anna/);
   assert.match(ui.hand({ ...mio, me: { seat: 1 } }), /Scopa di Anna!/);
   const presa = { ...view, showMove: { ...view.showMove, sweep: false } };
-  assert.match(ui.hand({ ...mio, view: presa }), />Prendi</);
-  assert.match(ui.moment({ ...mio, me: null, view: presa }), /Prende Anna/);
+  assert.match(ui.hand({ ...mio, view: presa }), />Prendi 3 \+ 4</);
+  assert.match(ui.moment({ ...mio, me: null, view: presa }), />Anna prende 3 \+ 4 con il 7</);
+  // la presa resta scritta sotto la tavola fino alla giocata successiva; le carte prese hanno il colore di chi prende
+  const dopo = { ...view, showMove: null, last: { ...view.showMove, sweep: false }, table: ['C6'] };
+  assert.match(ui.table({ ...mio, me: { seat: 1 }, view: dopo }), /<span class="sc-presa-riga">[\s\S]*?Anna prende 3 \+ 4 con il 7/);
+  assert.doesNotMatch(ui.table({ ...mio, me: { seat: 1 }, view: { ...dopo, last: { seat: 1, card: 'C1', take: [], sweep: false, n: 5 } } }), /sc-presa-riga/, 'una giocata senza presa la toglie');
+  assert.match(ui.table({ ...mio, view: { ...presa, table: ['S3', 'B4'] } }), /class="sc n2" style="--chi-prende: var\(--giocatore-1\)"/);
+  assert.match(ui.moment({ ...mio, me: null, view: { ...presa, showMove: { seat: 1, card: 'B10', take: ['C1', 'S9'], sweep: false, n: 5 } } }), />Ada prende asso \+ cavallo con il re</);
+});
+
+// Studio «Dove e contro chi» (07/12), R1: a fine smazzata un numero per persona e i punti che ha preso, i pari in grigio,
+// la partita come barra, le carte rimaste in una frase corta, i numeri in «Dettagli»; sul telefono un solo «Dai le carte».
+test('scopa: riepilogo R1 — chi ha preso i punti, i pari, «Partita a 11», «Dettagli»', () => {
+  const summary = { deal: 1, cards: [20, 20], coins: [4, 6], settebello: 1, primiera: [69, 76], primieraCards: [{}, {}],
+    sweeps: [1, 1], points: [1, 4], winners: { cards: null, coins: 1, primiera: 1 }, rest: { seat: 1, cards: ['S3', 'B9', 'C7'] }, reBello: null, napola: null };
+  const view = { phase: 'smazzata', seats: 2, teams: [0, 1], scores: [1, 4], wonCounts: [20, 20], sweeps: [1, 1], target: 11, deal: 1, summary, table: [], handCounts: [0, 0], hand: [], stockCount: 0 };
+  const members = [{ seat: 0, name: 'Anna' }, { seat: 1, name: 'Nonna Ada', bot: 'normale' }];
+  const st = { table: { members, phase: 'partita' }, me: { seat: 0 }, view, legal: [{ type: 'avanti' }], status: {} };
+  const t = ui.table(st);
+  const parti = t.match(/<li class="sc-parte[\s\S]*?<\/li>/g);
+  assert.equal(parti.length, 2);
+  assert.match(parti[0], /<b class="sc-parte-n" aria-hidden="true">1<\/b>/);
+  assert.deepEqual([...parti[0].matchAll(/<span class="sc-preso">([^<]+)</g)].map((x) => x[1]), ['Scopa']);
+  assert.match(parti[1], /class="sc-parte vince"/);
+  assert.deepEqual([...parti[1].matchAll(/<span class="sc-preso">([^<]+)</g)].map((x) => x[1]), ['Denari', 'Settebello', 'Primiera', 'Scopa']);
+  assert.match(t, /<p class="sc-pari">Carte: 20 a 20, pari<\/p>/);
+  assert.match(t, /<p class="sc-sez">Partita a 11<\/p>/);
+  assert.match(t, /style="width:36%"/, 'Nonna Ada a 4 su 11');
+  assert.match(t, /<p class="sc-nota">Le 3 carte rimaste vanno a Nonna Ada\.<\/p>/);
+  assert.match(t, /<details class="dettagli"><summary>Dettagli<\/summary><table class="sc-conti">/);
+  assert.ok(!/Punti della smazzata|si vince a/.test(t), 'niente righe ripetute');
+  const mano = ui.hand(st, null);
+  assert.equal((mano.match(/data-act="avanti"/g) || []).length, 1, 'un solo «Dai le carte»');
+  assert.doesNotMatch(mano, /Tocca a te/);
+});
+
+// Studio «Dove e contro chi» (07/12, P2): il computer aspetta che la presa di chi ha appena giocato finisca sui telefoni
+// (rules.pausa uguale al fotogramma di ui.frames), poi mezzo secondo (services/table/src/table.js, dopoPausaMs).
+test('scopa: pausa dopo una presa = il fotogramma della presa sul telefono', () => {
+  const members = [{ seat: 0, name: 'Anna' }, { seat: 1, name: 'Bruno' }];
+  const prima = state({ hands: [['B3', 'C5'], ['C1', 'S2']], table: ['S3', 'D6'], stock: ['B1', 'B2'] });
+  for (const [mossa, attesa] of [[play('B3', 'S3'), 1500], [play('C5'), 0]]){
+    const dopo = scopa.apply(prima, 0, mossa);
+    assert.equal(scopa.pausa(dopo), attesa);
+    const st = (s) => ({ table: { members, phase: 'partita' }, me: { seat: 1 }, view: scopa.view(s, 1), legal: [], status: scopa.status(s) });
+    const f = ui.frames(st(prima), st(dopo));
+    assert.equal(f.length > 1 ? f[0].ms : 0, attesa);
+  }
+  const scopaPiena = scopa.apply(state({ hands: [['B3', 'C5'], ['C1', 'S2']], table: ['S3'], stock: ['B1', 'B2'] }), 0, play('B3', 'S3'));
+  assert.equal(scopa.pausa(scopaPiena), 2200, 'la scopa resta di più');
 });
