@@ -96,7 +96,9 @@ try {
   // P2 · con la TV (capotavola), P2b ospite, poi il secondo gioco
   {
     const c = contatore();
-    const anna = await page({ ...devices['Pixel 7'] }, 'Anna', FAKE_SENDER);
+    // trasmissione finta: il telefono si presenta come Chrome sul computer (Chrome su Android non trasmette una pagina
+    // qualsiasi, cast.js); con il ricevitore Cast registrato su Android il tocco resta uno, il foglio dei dispositivi
+    const anna = await page({ ...devices['Pixel 7'], userAgent: devices['Desktop Chrome'].userAgent }, 'Anna', FAKE_SENDER);
     await anna.goto(srv.url); await anna.waitForSelector('.inizio');
     await scegliGioco(anna, c, 'briscola', 'amici');
     await nome(anna, 'Anna');

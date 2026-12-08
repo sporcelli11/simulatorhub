@@ -508,6 +508,11 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prossimo passo: mazzo sigillato sopra questo passo, batteria, pubblicazione.
 
 
+### 2026-12-08 sera · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: trasmissione da Android (passo 36, G16): foglio onesto, ricevitore Cast e mittente pronti.
+- Da chiedere: l'ID dell'app Cast dell'utente (registrazione su cast.google.com/publish), poi metterlo in
+  `CAST_APP_ID`, provare sulla TV e pubblicare l'app nel Cast Console.
+
 ### 2026-12-08 pomeriggio · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
 - Fatto: scelte della pagina «Ridondanze» (passo 35, DECISIONI G15): titolo «Scegli il gioco», cataloghi come sono;
   telefono essenziale con la TV nei giochi con le prese.

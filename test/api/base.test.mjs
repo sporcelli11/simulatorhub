@@ -136,7 +136,7 @@ test('pagine: _headers con CSP (in sola segnalazione, raccolta su /api/csp), HST
   const csp = righe['content-security-policy-report-only'];
   assert.ok(csp, 'CSP in sola segnalazione');
   const dir = Object.fromEntries(csp.split(';').map((d) => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
-  assert.deepEqual(dir['script-src'], ["'self'"]);
+  assert.deepEqual(dir['script-src'], ["'self'", 'https://www.gstatic.com']);   // più solo gli script di Google Cast (cast.js: mittente su Android e ricevitore sulla TV)
   assert.deepEqual(dir['object-src'], ["'none'"]);
   assert.deepEqual(dir['frame-ancestors'], ["'none'"]);
   assert.deepEqual(dir['report-uri'], ['/api/csp']);

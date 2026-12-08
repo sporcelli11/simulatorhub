@@ -13,9 +13,90 @@ let where = () => ({});
 /** Collega il modulo all'app: refresh() ridisegna, route() dice dove siamo (inPartita: seduto in una partita in corso). */
 export function initCast({ refresh, route }){ changed = refresh; where = route; }
 
-export const castSupported = () => typeof window.PresentationRequest === 'function' && !!navigator.presentation;
-export const isReceiver = !!navigator.presentation?.receiver;
+/** Chrome su Android manda al Chromecast solo un'app registrata da Google (ricevitore Cast con il suo ID), non una pagina
+ *  qualsiasi: con un indirizzo https la ricerca finisce sempre in «nessuna TV», anche sulla stessa rete (segnalazione
+ *  dell'utente dell'08/12). Finché Desco non ha il suo ID, su Android si spiega la strada del computer. Chrome sul
+ *  computer trasmette anche una scheda qualsiasi (menu ⋮ › Trasmetti). */
+export const CAST_APP_ID = null;
+/** Il canale dei messaggi fra il telefono e il ricevitore Cast: il telefono manda il codice del tavolo. */
+export const CAST_NS = 'urn:x-cast:it.desco.tavolo';
+export const suAndroid = () => /Android/i.test(navigator.userAgent || '');
+/** Su Android con l'ID registrato si passa dal Cast SDK di Chrome (cast_sender.js), non dalla Presentation API. */
+const conSdk = () => suAndroid() && !!CAST_APP_ID;
+export const castSupported = () => conSdk() || (typeof window.PresentationRequest === 'function' && !!navigator.presentation && !suAndroid());
+/** La pagina aperta dal Chromecast come ricevitore Cast (indirizzo registrato: /?ricevitore=cast). */
+export const isCastReceiver = /(?:^|[?&])ricevitore=cast(?:&|$)/.test(globalThis.location?.search || '');
+export const isReceiver = !!navigator.presentation?.receiver || isCastReceiver;
 if (isReceiver) document.documentElement.dataset.ricevitore = '1';
+
+/** Carica uno script di Google Cast una volta sola. → Promise */
+const caricati = new Map();
+function carica(src){
+  if (!caricati.has(src)) caricati.set(src, new Promise((ok, no) => {
+    const el = document.createElement('script'); el.src = src; el.async = true;
+    el.onload = () => ok(); el.onerror = () => { caricati.delete(src); no(new Error('cast-sdk')); };
+    document.head.append(el);
+  }));
+  return caricati.get(src);
+}
+
+/**
+ * Il ricevitore Cast: la TV apre /?ricevitore=cast, avvia il contesto del ricevitore (CAF) e aspetta il codice del
+ * tavolo dal telefono; allora mostra #/tv/CODICE nella stessa pagina (cambia solo l'hash: il contesto resta vivo).
+ */
+export function avviaRicevitoreCast(){
+  if (!isCastReceiver) return;
+  carica('https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js').then(() => {
+    const f = window.cast?.framework;
+    if (!f) return;
+    const ctx = f.CastReceiverContext.getInstance();
+    ctx.addCustomMessageListener(CAST_NS, (e) => {
+      let d = e?.data;
+      if (typeof d === 'string'){ try { d = JSON.parse(d); } catch { d = null; } }
+      const c = String(d?.codice || '').toUpperCase();
+      if (/^[A-Z]{5}$/.test(c) && location.hash !== `#/tv/${c}`) location.hash = `#/tv/${c}`;
+    });
+    const o = new f.CastReceiverOptions();
+    o.disableIdleTimeout = true;   // nessun video: senza questo il ricevitore si chiude dopo qualche minuto
+    o.customNamespaces = { [CAST_NS]: f.system.MessageType.JSON };
+    ctx.start(o);
+  }).catch(() => { /* fuori dal Chromecast lo script non serve */ });
+}
+
+/** Il telefono Android chiede la TV con il Cast SDK e le manda il codice del tavolo. La sessione fa da «connessione»
+ *  come quella della Presentation API (stato, chiusura), così il resto dell'app non cambia. */
+let sdkPronto = null;
+function sdkMittente(){
+  if (!sdkPronto) sdkPronto = new Promise((ok, no) => {
+    window.__onGCastApiAvailable = (disponibile) => (disponibile ? ok() : no(new Error('cast-sdk')));
+    carica('https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1').catch(no);
+  }).then(() => {
+    const ctx = window.cast.framework.CastContext.getInstance();
+    ctx.setOptions({ receiverApplicationId: CAST_APP_ID, autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED });
+    return ctx;
+  }).catch((e) => { sdkPronto = null; throw e; });
+  return sdkPronto;
+}
+class ConnessioneCast extends EventTarget {
+  constructor(ctx, session){
+    super(); this.ctx = ctx; this.id = session.getSessionId?.() || 'cast'; this.state = 'connected';
+    const f = window.cast.framework;
+    ctx.addEventListener(f.CastContextEventType.SESSION_STATE_CHANGED, (e) => {
+      if (e.sessionState === f.SessionState.SESSION_ENDED){ this.state = 'terminated'; this.dispatchEvent(new Event('terminate')); }
+    });
+  }
+  terminate(){ try { this.ctx.endCurrentSession(true); } catch { /* */ } }
+}
+function castConSdk(code){
+  sdkMittente().then((ctx) => ctx.requestSession().then(() => {
+    const s = ctx.getCurrentSession();
+    s.sendMessage(CAST_NS, { codice: code });
+    attachCast(new ConnessioneCast(ctx, s), code);
+  }, (err) => {
+    if (err === 'cancel') return;
+    castHelp(code, err === 'receiver_unavailable' ? 'nessuna' : '');
+  })).catch(() => castHelp(code));
+}
 export const tvUrl = (code) => `${location.origin}${location.pathname}#/tv/${code}`;
 export const joinUrl = (code) => `${location.origin}${location.pathname}#/t/${code}`;
 
@@ -29,6 +110,7 @@ function attachCast(c, code){
 export const onAir = (code) => !!cast && castCode === code && castState !== 'terminated' && castState !== 'closed';
 export function castTo(code){
   if (!castSupported()) return castHelp(code);
+  if (conSdk()) return castConSdk(code);
   let req;
   try { req = new PresentationRequest([tvUrl(code)]); } catch { return castHelp(code); }
   req.start().then((c) => attachCast(c, code)).catch((e) => {
@@ -37,7 +119,7 @@ export function castTo(code){
   });
 }
 export function prepareCast(code){
-  if (!castSupported()) return;
+  if (!castSupported() || conSdk()) return;
   try {
     // il menu «Trasmetti» del browser (Chrome sul computer) manda il tavolo invece della scheda intera
     const req = new PresentationRequest([tvUrl(code)]);
@@ -62,16 +144,22 @@ export function castHelp(code, why = ''){
   let d = document.getElementById('aiuto-tv');
   if (!d){ d = document.createElement('dialog'); d.id = 'aiuto-tv'; d.className = 'dialogo foglio'; d.setAttribute('aria-labelledby', 'aiuto-tv-titolo'); document.body.append(d); }
   const here = where();
+  const android = suAndroid() && !conSdk();
   d.innerHTML = `<form method="dialog" class="foglio-chiudi"><button class="btn icona" aria-label="Chiudi">${ICON.chiudi}</button></form>
     <h2 id="aiuto-tv-titolo">Trasmetti il tavolo sulla TV</h2>
     ${why === 'nessuna' ? '<p class="avviso errore">Non trovo TV o Chromecast: devono essere accesi e sulla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
-    <div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
-      ${dispositivi(['Chrome su Android', 'Chrome sul computer'])}
+    ${android ? `<div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
+      ${dispositivi(['Chrome sul computer'])}
+      <p>Chrome su Android non trasmette questa pagina. Sul computer apri questo indirizzo con Chrome, poi ⋮ › Trasmetti e scegli la TV.</p>
+      ${code ? `<p class="indirizzo-tv"><code>${tvUrl(code).replace(/^https?:\/\//, '')}</code></p>` : ''}
+      ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo e le tue carte restano su questo telefono.')}</div>`
+    : `<div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
+      ${dispositivi(conSdk() ? ['Chrome su Android'] : ['Chrome sul computer'])}
       <p>Tocca «Collega la TV» e scegli la TV.</p>
       ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo e le tue carte restano su questo telefono.')}
-      ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.</p>'}</div>
+      ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.</p>'}</div>`}
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
-      ${dispositivi(['iPhone', 'iPad', 'Mac'])}
+      ${dispositivi(android ? ['Android', 'iPhone', 'iPad'] : ['iPhone', 'iPad', 'Mac'])}
       <p>Su questi dispositivi il browser può solo duplicare lo schermo intero.</p>
       ${schema([['specchio', 'questo schermo sulla TV'], ['carte', 'le carte sugli altri telefoni']], 'Qui si vede il tavolo, non le carte. Si gioca dai telefoni.')}
       ${code && here.page !== 'tv' ? (here.inPartita

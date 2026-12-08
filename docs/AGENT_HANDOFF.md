@@ -787,3 +787,10 @@ fuori dal repository (il repository è pubblico).
   telefono non disegna i conti nella barra e il CSS toglie posti, coppie, punteggio e mazzo contato; la tavola sta al
   centro, più grande; la mano arriva al 19% dell'altezza; nella Briscola le carte giocate stanno sopra il mazzo. Prova in
   test/hub/partita.test.mjs. DA VERIFICARE SU IPHONE.
+- Passo 36 (08/12/2026): **trasmissione da Android** (DECISIONI G16). Chrome su Android non trasmette una pagina
+  qualsiasi: foglio della TV con l'indirizzo da aprire sul computer; ricevitore Cast (`/?ricevitore=cast`,
+  `avviaRicevitoreCast`) e mittente con il Cast SDK su Android, accesi quando `CAST_APP_ID` avrà l'ID dell'utente.
+  `hub-trasmissione` prova il foglio su Android e il ricevitore con un framework finto; `hub-tocchi` e
+  `hub-trasmissione` provano la Presentation API finta con l'agente di Chrome sul computer. Non provato su un
+  Chromecast vero.
+

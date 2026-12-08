@@ -86,7 +86,9 @@ async function apriConTv(p, id, nome){
 }
 try {
   console.log('· dal tavolo: «Dove si vede il tavolo» → «TV» → la TV apre la pagina del tavolo; collegata, «TV collegata»');
-  const anna = await page({ ...devices['Pixel 7'] }, 'Anna', FAKE_SENDER);
+  // Chrome su Android non trasmette una pagina qualsiasi (cast.js, CAST_APP_ID): la trasmissione finta si prova con il
+  // telefono che si presenta come Chrome sul computer
+  const anna = await page({ ...devices['Pixel 7'], userAgent: devices['Desktop Chrome'].userAgent }, 'Anna', FAKE_SENDER);
   const code = await apriConTv(anna, 'briscola', 'Anna');
   assert.ok(code, `rotta inattesa ${anna.url()}`);
   await anna.click('.salotto [data-act="dove"][data-val="tv"]');
@@ -290,6 +292,37 @@ try {
   await fede.waitForSelector('.salotto [data-act="via"]');
   await schermo.waitForTimeout(450);
   await schermo.screenshot({ path: `${OUT}tx-07-schermo-capotavola.png` });
+
+  console.log('· Chrome su Android senza ricevitore registrato: niente «Non trovo TV», il foglio dà l\'indirizzo da aprire sul computer');
+  {
+    const gino = await page({ ...devices['Pixel 7'] }, 'Gino', FAKE_SENDER);
+    const c = await apriConTv(gino, 'scopa', 'Gino');
+    await gino.click('.salotto [data-act="dove"][data-val="tv"]');
+    await gino.waitForSelector('#aiuto-tv[open]');
+    assert.equal(await gino.evaluate(() => window.__aperti.length), 0, 'su Android la Presentation API non si prova: non trova mai la TV');
+    assert.equal(await gino.locator('#aiuto-tv .avviso.errore').count(), 0);
+    assert.match(await gino.textContent('#aiuto-tv .indirizzo-tv'), new RegExp(`/#/tv/${c}$`));
+    await gino.screenshot({ path: `${OUT}tx-08-android-computer.png` });
+  }
+
+  console.log('· ricevitore Cast (/?ricevitore=cast): con il codice dal telefono la TV mostra il tavolo');
+  {
+    const tvc = await page({ viewport: { width: 1280, height: 720 } }, 'Ricevitore');
+    // il framework del ricevitore finto: tiene l'ascoltatore del canale e lo espone alla prova
+    await tvc.route('https://www.gstatic.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: `
+      window.__avviato = null; window.__ascolta = {};
+      window.cast = { framework: { system: { MessageType: { JSON: 'JSON' } },
+        CastReceiverOptions: function(){},
+        CastReceiverContext: { getInstance: () => ({ addCustomMessageListener: (ns, f) => { window.__ascolta[ns] = f; }, start: (o) => { window.__avviato = o; } }) } } };` }));
+    const codeR = await apriConTv(await page({ ...devices['Pixel 7'] }, 'Ivo'), 'briscola', 'Ivo');
+    await tvc.goto(`${srv.url}/?ricevitore=cast`);
+    await tvc.waitForFunction(() => window.__avviato && window.__ascolta['urn:x-cast:it.desco.tavolo']);
+    assert.equal(await tvc.evaluate(() => window.__avviato.disableIdleTimeout), true, 'il ricevitore non si chiude da solo');
+    await tvc.evaluate((c) => window.__ascolta['urn:x-cast:it.desco.tavolo']({ data: { codice: c } }), codeR);
+    await tvc.waitForSelector('.tv-codice');
+    assert.equal((await tvc.textContent('.tv-codice')).trim(), codeR);
+    assert.equal(await tvc.evaluate(() => document.documentElement.dataset.ricevitore), '1', 'sul ricevitore niente comandi di duplicazione');
+  }
 
   assert.deepEqual(errors, []);
   console.log('OK: trasmissione (con Presentation API finta) superata');

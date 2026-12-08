@@ -22,6 +22,8 @@
 .passo-tv { padding: var(--sp-3) 0; border-top: var(--bordo-1) solid var(--linea); }
 .passo-tv h3 { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-4); }
 .passo-tv h3 .ico { width: 1.5rem; height: 1.5rem; color: var(--marca); }
+/* su Android: l'indirizzo del tavolo da aprire sul computer, intero e da copiare (va a capo dove serve) */
+.indirizzo-tv { margin: var(--sp-2) 0; } .indirizzo-tv code { display: block; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-2); box-shadow: inset 0 0 0 2px var(--linea); font-size: var(--fs-3); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
 .passo-tv .btn { width: 100%; margin: var(--sp-2) 0; }
 .passo-tv p { margin: var(--sp-2) 0; }
 /* su che cosa vale una strada: i nomi in fila, testo piatto con il punto in mezzo. Niente fondo né bordo: con il fondo

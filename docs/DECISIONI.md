@@ -304,3 +304,18 @@ dell'08/12.
   Scala 40 e Mercante restano come sono: lì i posti sono il gioco. La fine partita resta quella di S28.
 - **Il tavolo va riordinato** («lo vedo ancora molto confusionario»): ogni ritocco del tavolo passa dalla guida di
   frontend-design (un elemento forte, il resto quieto).
+
+## G16 · 08/12/2026 · Trasmettere da Android: ricevitore Google Cast registrato (decisione dell'utente)
+
+Segnalazione dell'utente: Chrome su Android, stessa rete Wi-Fi, «Non trovo TV o Chromecast». Causa: Chrome su Android
+non manda al Chromecast una pagina qualsiasi con la Presentation API, solo un'app registrata da Google (ricevitore Cast
+con il suo ID). Chrome sul computer invece trasmette anche una scheda qualsiasi.
+
+- L'utente apre l'account sviluppatore Google Cast (5 dollari una volta) e registra il ricevitore «Desco» con indirizzo
+  `https://simulatorhub.s-porcelli.workers.dev/?ricevitore=cast` (Custom Receiver), più la sua TV per le prove.
+- Il codice: `CAST_APP_ID` in `apps/hub/src/cast.js`. Senza ID, su Android il foglio della TV dà l'indirizzo
+  `…/#/tv/CODICE` da aprire sul computer (⋮ › Trasmetti) e la duplicazione dello schermo; niente più «Non trovo TV».
+  Con l'ID, su Android il telefono usa il Cast SDK (`cast_sender.js`) e manda il codice sul canale
+  `urn:x-cast:it.desco.tavolo`; la TV apre `/?ricevitore=cast` (CAF, `disableIdleTimeout`) e passa a `#/tv/CODICE`.
+- CSP: `script-src` ammette anche `https://www.gstatic.com` (solo gli script di Google Cast).
+- Prima di pubblicare l'app nel Cast Console: provarla sulla TV dell'utente. DA VERIFICARE con un Chromecast vero.

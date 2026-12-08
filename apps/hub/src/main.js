@@ -40,7 +40,7 @@ import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
 import { registra as registraCammino, festaHTML } from './cammino.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
-import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
+import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello } from './menu.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
@@ -155,6 +155,7 @@ function preseOra(){ return route().page === 'telefono' && shown?.view ? UI[show
 /** Il telefono ha un posto nella partita in corso: il tavolo non lo lascia uscire (cast.js: «Prima finisci la partita»). */
 const inPartita = () => route().page === 'telefono' && shown?.table.phase === 'partita' && shown.me?.seat != null;
 initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita() }) });
+avviaRicevitoreCast();   // solo sulla TV che apre /?ricevitore=cast (Chromecast, ricevitore registrato)
 
 // ---------- menu ----------
 function renderMenu(r){

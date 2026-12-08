@@ -14,7 +14,7 @@ const CSP = leggi('apps/public/_headers').split('\n').find((r) => /Content-Secur
 const direttiva = (nome) => CSP.split(';').map((d) => d.trim().split(/\s+/)).find(([n]) => n === nome)?.slice(1) || [];
 
 test('la CSP: script solo dal sito, senza eccezioni per script nella pagina o eval', () => {
-  assert.deepEqual(direttiva('script-src'), ["'self'"]);
+  assert.deepEqual(direttiva('script-src'), ["'self'", 'https://www.gstatic.com']);   // più solo gli script di Google Cast (cast.js: mittente su Android e ricevitore sulla TV)
   assert.deepEqual(direttiva('default-src'), ["'self'"]);
   assert.deepEqual(direttiva('object-src'), ["'none'"]);
   assert.deepEqual(direttiva('frame-ancestors'), ["'none'"]);
