@@ -318,4 +318,6 @@ con il suo ID). Chrome sul computer invece trasmette anche una scheda qualsiasi.
   Con l'ID, su Android il telefono usa il Cast SDK (`cast_sender.js`) e manda il codice sul canale
   `urn:x-cast:it.desco.tavolo`; la TV apre `/?ricevitore=cast` (CAF, `disableIdleTimeout`) e passa a `#/tv/CODICE`.
 - CSP: `script-src` ammette anche `https://www.gstatic.com` (solo gli script di Google Cast).
-- Prima di pubblicare l'app nel Cast Console: provarla sulla TV dell'utente. DA VERIFICARE con un Chromecast vero.
+- 08/12 sera: ID dell'app `6FCB88E9`, in `CAST_APP_ID`. L'utente non registra una TV sola («la TV cambia»): l'app
+  si pubblica nel Cast Console e vale su tutti i dispositivi Cast. Su Android senza Cast (Samsung Internet, Firefox)
+  si torna al foglio con l'indirizzo per il computer. DA VERIFICARE con un Chromecast vero.

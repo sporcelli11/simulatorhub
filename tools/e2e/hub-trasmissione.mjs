@@ -293,16 +293,39 @@ try {
   await schermo.waitForTimeout(450);
   await schermo.screenshot({ path: `${OUT}tx-07-schermo-capotavola.png` });
 
-  console.log('· Chrome su Android senza ricevitore registrato: niente «Non trovo TV», il foglio dà l\'indirizzo da aprire sul computer');
+  console.log('· Chrome su Android: il Cast SDK con il ricevitore «Desco» (6FCB88E9) e il codice del tavolo sul canale');
   {
     const gino = await page({ ...devices['Pixel 7'] }, 'Gino', FAKE_SENDER);
+    // il Cast SDK finto: requestSession «si collega» subito e ricorda i messaggi
+    await gino.route('https://www.gstatic.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: `
+      window.__cast = { opzioni: null, messaggi: [] };
+      const ascolta = [];
+      window.chrome = window.chrome || {}; window.chrome.cast = { AutoJoinPolicy: { ORIGIN_SCOPED: 'origin_scoped' } };
+      const sessione = { getSessionId: () => 's1', sendMessage: (ns, m) => { window.__cast.messaggi.push([ns, m]); return Promise.resolve(); } };
+      const ctx = { setOptions: (o) => { window.__cast.opzioni = o; }, requestSession: () => Promise.resolve(), getCurrentSession: () => sessione,
+        addEventListener: (t, f) => ascolta.push(f), endCurrentSession: () => ascolta.forEach((f) => f({ sessionState: 'SESSION_ENDED' })) };
+      window.cast = { framework: { CastContext: { getInstance: () => ctx }, CastContextEventType: { SESSION_STATE_CHANGED: 'cambia' }, SessionState: { SESSION_ENDED: 'SESSION_ENDED' } } };
+      setTimeout(() => window.__onGCastApiAvailable(true));` }));
     const c = await apriConTv(gino, 'scopa', 'Gino');
     await gino.click('.salotto [data-act="dove"][data-val="tv"]');
-    await gino.waitForSelector('#aiuto-tv[open]');
-    assert.equal(await gino.evaluate(() => window.__aperti.length), 0, 'su Android la Presentation API non si prova: non trova mai la TV');
-    assert.equal(await gino.locator('#aiuto-tv .avviso.errore').count(), 0);
-    assert.match(await gino.textContent('#aiuto-tv .indirizzo-tv'), new RegExp(`/#/tv/${c}$`));
-    await gino.screenshot({ path: `${OUT}tx-08-android-computer.png` });
+    await gino.waitForFunction(() => window.__cast?.messaggi.length > 0);
+    const cast = await gino.evaluate(() => window.__cast);
+    assert.equal(cast.opzioni.receiverApplicationId, '6FCB88E9');
+    assert.deepEqual(cast.messaggi, [['urn:x-cast:it.desco.tavolo', { codice: c }]]);
+    assert.equal(await gino.evaluate(() => window.__aperti.length), 0, 'su Android niente Presentation API: non trova mai la TV');
+    assert.equal(await gino.locator('#aiuto-tv[open]').count(), 0);
+  }
+
+  console.log('· Android senza Cast (Samsung Internet): il foglio dà l\'indirizzo da aprire sul computer');
+  {
+    const lia = await page({ ...devices['Pixel 7'] }, 'Lia');
+    await lia.route('https://www.gstatic.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: 'setTimeout(() => window.__onGCastApiAvailable(false));' }));
+    const c = await apriConTv(lia, 'scopa', 'Lia');
+    await lia.click('.salotto [data-act="dove"][data-val="tv"]');
+    await lia.waitForSelector('#aiuto-tv[open] .indirizzo-tv');
+    assert.equal(await lia.locator('#aiuto-tv .avviso.errore').count(), 0);
+    assert.match(await lia.textContent('#aiuto-tv .indirizzo-tv'), new RegExp(`/#/tv/${c}$`));
+    await lia.screenshot({ path: `${OUT}tx-08-android-computer.png` });
   }
 
   console.log('· ricevitore Cast (/?ricevitore=cast): con il codice dal telefono la TV mostra il tavolo');

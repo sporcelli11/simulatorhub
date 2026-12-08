@@ -793,4 +793,5 @@ fuori dal repository (il repository è pubblico).
   `hub-trasmissione` prova il foglio su Android e il ricevitore con un framework finto; `hub-tocchi` e
   `hub-trasmissione` provano la Presentation API finta con l'agente di Chrome sul computer. Non provato su un
   Chromecast vero.
-
+  Poi: `CAST_APP_ID = '6FCB88E9'`; `hub-trasmissione` prova il Cast SDK finto (ID e codice sul canale) e Android senza
+  Cast (foglio con l'indirizzo).

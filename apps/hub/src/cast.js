@@ -17,12 +17,13 @@ export function initCast({ refresh, route }){ changed = refresh; where = route; 
  *  qualsiasi: con un indirizzo https la ricerca finisce sempre in «nessuna TV», anche sulla stessa rete (segnalazione
  *  dell'utente dell'08/12). Finché Desco non ha il suo ID, su Android si spiega la strada del computer. Chrome sul
  *  computer trasmette anche una scheda qualsiasi (menu ⋮ › Trasmetti). */
-export const CAST_APP_ID = null;
+export const CAST_APP_ID = '6FCB88E9';   // ricevitore «Desco» registrato dall'utente l'08/12 (G16)
 /** Il canale dei messaggi fra il telefono e il ricevitore Cast: il telefono manda il codice del tavolo. */
 export const CAST_NS = 'urn:x-cast:it.desco.tavolo';
 export const suAndroid = () => /Android/i.test(navigator.userAgent || '');
 /** Su Android con l'ID registrato si passa dal Cast SDK di Chrome (cast_sender.js), non dalla Presentation API. */
-const conSdk = () => suAndroid() && !!CAST_APP_ID;
+let sdkFallito = false;   // browser senza Cast (Samsung Internet, Firefox su Android): si torna alla strada del computer
+const conSdk = () => suAndroid() && !!CAST_APP_ID && !sdkFallito;
 export const castSupported = () => conSdk() || (typeof window.PresentationRequest === 'function' && !!navigator.presentation && !suAndroid());
 /** La pagina aperta dal Chromecast come ricevitore Cast (indirizzo registrato: /?ricevitore=cast). */
 export const isCastReceiver = /(?:^|[?&])ricevitore=cast(?:&|$)/.test(globalThis.location?.search || '');
@@ -74,7 +75,7 @@ function sdkMittente(){
     const ctx = window.cast.framework.CastContext.getInstance();
     ctx.setOptions({ receiverApplicationId: CAST_APP_ID, autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED });
     return ctx;
-  }).catch((e) => { sdkPronto = null; throw e; });
+  }).catch((e) => { sdkPronto = null; sdkFallito = true; throw e; });
   return sdkPronto;
 }
 class ConnessioneCast extends EventTarget {
