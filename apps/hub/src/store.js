@@ -5,7 +5,7 @@
 //   localStorage (ricordo): tavolata.conferma ('uno' | 'due'), tavolata.silenzioso ('1': niente vibrazione quando tocca
 //     a te, turno.js), tavolata.intro, tavolata.giocato.<id>, tavolata.aiuto.*,
 //     tavolata.tavoli (ultimi tavoli aperti, per «Torna al tavolo»), tavolata.computer.<id> (posti, livello, regole)
-//   (net.js e cards.js tengono le loro: tavolata.chiave, tavolata.nome, tavolata.seduto.<CODICE>, tavolata.mazzo, tavolata.indici)
+//   (net.js e cards.js tengono le loro: tavolata.chiave, tavolata.nome, tavolata.animale e tavolata.colore (G14), tavolata.seduto.<CODICE>, tavolata.mazzo, tavolata.indici)
 // tavolata.mondo non c'è più: nessuna pagina si apre da sola su Natale.
 
 /** Memoria della scheda del browser (sessionStorage): finisce quando si chiude la scheda. */

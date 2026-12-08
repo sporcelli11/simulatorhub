@@ -507,6 +507,15 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Da chiedere: dove rimettere l'accesso alle Leghe (pagina visiva).
 - Prossimo passo: mazzo sigillato sopra questo passo, batteria, pubblicazione.
 
+
+### 2026-12-08 · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: lavoro «Ora» di G14 (passo 34 del diario): animale e colore del giocatore, filtro dei nomi, il capotavola
+  rinomina o toglie, reazioni sulla TV, fine partita che festeggia, «Il tuo cammino» sul telefono, mazzo sigillato in
+  vista. Regole aggiornate (CLAUDE.md, G5, G14).
+- Prove: `npm test` 1127 verdi; nel browser verdi giochi (11), tavolo (con animale e reazione sulla TV), tocchi,
+  partita, design (188 pagine).
+- Prossimo passo: le scelte della pagina «Ridondanze: da decidere»; poi «Poi» di G14 con l'account (livelli e
+  traguardi del server, Descoin, classifiche con gli ospiti).
 ### 2026-12-07 notte (2) · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
 - Fatto: mazzo sigillato (`ci/sigillo`) riunito sopra il passo 23 in `unione/ondata8` e pubblicato (passo 24).
   `hub-sigillo` aggiornata al salotto a elenco (`.salotto` al posto di `.ovale`).

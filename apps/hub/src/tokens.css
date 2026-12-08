@@ -155,6 +155,7 @@ html { font-size: 100%; }
   --dur-lungo: 480ms;      /* presa che va al mazzetto, risultato, pioggia, mano disegnata */
   --dur-etichetta: 1200ms; /* livello 2: quanto resta in vista l'etichetta di un evento */
   --dur-scena: 1800ms;     /* livello 3: quanto resta in vista la scena di un evento grande */
+  --dur-reazione: 2200ms;  /* G14: quanto resta sulla TV una reazione (REAZIONE_MS di packages/giocatore) */
   --curva-arrivo: cubic-bezier(.2, .8, .2, 1);    /* parte decisa e si posa: entrare, muovere, alzarsi */
   --curva-uscita: cubic-bezier(.3, 0, 1, 1);      /* parte piano e se ne va: uscire, chiudere, svanire */
   --curva-enfasi: cubic-bezier(.34, 1.4, .64, 1); /* supera di poco e torna: solo scene e numeri che saltano */

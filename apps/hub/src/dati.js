@@ -11,6 +11,7 @@
 // I conti dal vivo della partita restano conta() di frasi.js.
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
+import { animaleSVG } from './animali.js';
 import { scadenza, inizioLega, quando, quandoVoce, minuti, minutiVoce, FUSO } from './formati.js';
 
 /** Testo letto solo dal lettore di schermo (testo semplice). */
@@ -94,11 +95,17 @@ export const ritmoTavolo = (r) => (r === 'calmo' ? { valore: 'Ritmo calmo', clas
  * tondo grande, quello piccolo non ha posto). bot: il robot al posto dell'iniziale (il computer si riconosce sempre,
  * backlog #13); assente: chi è scollegato ha la pedina spenta (#6), la parola «Scollegato» la scrive chi la usa.
  */
-export function pedinaHTML({ nome = '?', colore = 1, bot = false, capo = false, io = false, grande = false, assente = false, classe = '' } = {}){
+/** Il colore di un membro del tavolo (G14): quello che gli ha dato il tavolo (il suo, se era libero), altrimenti l'ordine
+ *  d'arrivo (viste vecchie). m: il membro di stateFor, i: la sua posizione. → 1-8 */
+export const coloreMembro = (m, i = 0) => m?.colore || (Math.max(0, i) % 8) + 1;
+/** Che cosa sta dentro la pedina (G14): il robot per il computer, l'animale scelto, altrimenti l'iniziale. HTML sicuro. */
+export const dentroPedina = ({ nome = '?', bot = false, animale = null } = {}) => (bot ? ICON.bot : animale && animaleSVG(animale) ? animaleSVG(animale) : esc((String(nome)[0] || '?').toUpperCase()));
+
+export function pedinaHTML({ nome = '?', colore = 1, bot = false, capo = false, io = false, grande = false, assente = false, classe = '', animale = null, chiId = null } = {}){
   const g = `g${((Math.max(1, colore) - 1) % 8) + 1}`;
-  const cls = [grande ? 'pedina-tondo' : 'pedina avatar', g, io && grande ? 'io' : '', bot && grande ? 'bot' : '', assente ? 'assente' : '', classe].filter(Boolean).join(' ');
-  const dentro = bot ? ICON.bot : esc((String(nome)[0] || '?').toUpperCase());
-  return `<span class="${cls}" aria-hidden="true">${capo ? `<span class="corona" aria-hidden="true">${ICON.corona}</span>` : ''}${dentro}</span>`;
+  const cls = [grande ? 'pedina-tondo' : 'pedina avatar', g, io && grande ? 'io' : '', bot && grande ? 'bot' : '', assente ? 'assente' : '', !bot && animale ? 'con-animale' : '', classe].filter(Boolean).join(' ');
+  const dentro = dentroPedina({ nome, bot, animale });
+  return `<span class="${cls}"${chiId ? ` data-chi="${esc(chiId)}"` : ''} aria-hidden="true">${capo ? `<span class="corona" aria-hidden="true">${ICON.corona}</span>` : ''}${dentro}</span>`;
 }
 const LIVELLO = { facile: 'facile', normale: '', bravo: 'bravo' };
 /** Le etichette scritte cominciano con la maiuscola, come gli stati (valutazione 13: «Capotavola», «Ospite»). */

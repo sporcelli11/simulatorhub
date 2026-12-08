@@ -32,6 +32,8 @@ import { dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
 import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
 import { controllaHTML } from './controlla.js';
+import { sceltaGiocatoreHTML } from './giocatore.js';
+import { REAZIONI, FRASI } from '../../../packages/giocatore/src/reazioni.js';
 
 /** La finestra con quell'id (creata la prima volta, in fondo al body). */
 function finestra(id, extra = ''){
@@ -82,6 +84,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
     <div class="voci">
       ${g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : ''}
       ${voce('invita', 'condividi', 'Invita', `data-code="${code}"`)}
+      ${st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' ? voce('reazioni', 'reazione', 'Manda una reazione') : ''}
       <fieldset class="voce-conferma"><legend>Conferma la carta</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
@@ -91,6 +94,10 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
         <div class="pillole" role="radiogroup" aria-label="Suoni">
           <button type="button" class="pillola" role="radio" aria-checked="${conSuoni}" data-act="suoni" data-val="si">Sì</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!conSuoni}" data-act="suoni" data-val="no">No</button></div></fieldset>
+      ${capo ? `<fieldset class="voce-conferma voce-reazioni"><legend>Reazioni sulla TV</legend>
+        <div class="pillole" role="radiogroup" aria-label="Reazioni sulla TV">
+          <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni !== false}" data-act="reazioni-si" data-val="si">Sì</button>
+          <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni === false}" data-act="reazioni-si" data-val="no">No</button></div></fieldset>` : ''}
       ${vibra ? `<fieldset class="voce-conferma voce-turno"><legend>Quando tocca a te</legend>
         <div class="pillole" role="radiogroup" aria-label="Quando tocca a te">
           <button type="button" class="pillola" role="radio" aria-checked="${!zitto}" data-act="silenzioso" data-val="no">Vibra</button>
@@ -151,16 +158,35 @@ export function chiudiConferma(tag){
 }
 
 // ---------- nome ----------
-/** «Cambia» il nome (08 S16): il modulo data-form="rinomina" lo gestisce main.js. */
-export function chiediNome(nome = ''){
+/** «Cambia» il nome (08 S16) e l'animale con il colore (G14): il modulo data-form="rinomina" lo gestisce main.js;
+ *  animale e colore si salvano al tocco (main.js, data-act="animale" e "colore"). */
+export function chiediNome(nome = '', { animale = null, colore = 0 } = {}){
   const d = finestra('foglio-nome', 'foglio-nome');
-  d.innerHTML = `${chiudiX}<h2 id="foglio-nome-titolo">Il tuo nome</h2>
+  d.innerHTML = `${chiudiX}<h2 id="foglio-nome-titolo">Chi sei al tavolo</h2>
     <form class="modulo-nome" data-form="rinomina" novalidate>
-      <label class="campo"><span>Come ti chiami?</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(nome)}"></label>
+      <label class="campo"><span>Il tuo nome</span><input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(nome)}"></label>
+      ${animale ? sceltaGiocatoreHTML({ animale, colore }) : ''}
       <button class="bt" type="submit">Salva</button>
       <p class="errore" role="alert" hidden></p></form>`;
   apri(d);
   d.querySelector('input')?.select();
+}
+
+/** Le reazioni rapide (G14): sei facce e sei frasi pronte; un tocco la manda e il foglio si chiude. */
+export function apriReazioni(){
+  const d = finestra('foglio-reazioni', 'foglio-reazioni');
+  d.innerHTML = `${chiudiX}<h2 id="foglio-reazioni-titolo">Manda al tavolo</h2>
+    <div class="reazioni-facce">${REAZIONI.map((r) => `<button type="button" class="reazione-faccia" data-act="reazione" data-r="${r.id}" aria-label="${r.voce}">${r.emoji}</button>`).join('')}</div>
+    <div class="reazioni-frasi">${FRASI.map((r) => `<button type="button" class="chip" data-act="reazione" data-r="${r.id}">${esc(r.testo)}</button>`).join('')}</div>`;
+  apri(d);
+}
+
+/** Solo l'animale e il colore (G14), dalla pagina del nome prima di sedersi: si salvano al tocco. */
+export function chiediAnimale({ animale, colore = 0 }){
+  const d = finestra('foglio-animale', 'foglio-animale');
+  d.innerHTML = `${chiudiX}<h2 id="foglio-animale-titolo">Il tuo animale</h2>${sceltaGiocatoreHTML({ animale, colore })}
+    <form method="dialog" class="foglio-piede"><button class="bt">Fatto</button></form>`;
+  apri(d);
 }
 
 // ---------- contro chi (studio «Dove e contro chi», proposta 1) ----------

@@ -17,6 +17,7 @@ import { momento, capoChi, GUARDI } from './frasi.js';
 import { pedinaHTML, soloVoce } from './dati.js';
 import { esc, cardHTML } from './cards.js';
 import { PULSANTE_PRESE } from './prese.js';
+import { scena, chiaveScena } from './scena.js';
 
 /** Il modo scelto per il tavolo all'apertura (08 §8.2): 'tv', 'telefoni' o 'computer'; null se non si sa. */
 export function modoTavolo(code){
@@ -40,8 +41,11 @@ export function strisciaTV(r, st){
   return tvVista.has(r.code) && st.me?.capo && modoTavolo(r.code) === 'tv' ? STRISCIA_TV : '';
 }
 
+/** G14: il tondo delle reazioni rapide, in alto a destra (apre il foglio con facce e frasi pronte). */
+export const PULSANTE_REAZIONI = `<button class="tel-menu tel-reazioni" type="button" data-act="reazioni" aria-label="Manda una reazione" aria-haspopup="dialog">${ICON.reazione}</button>`;
+
 /** Il pulsante del foglio «Controlla la partita» (mazzo sigillato), sotto il risultato. */
-const PULSANTE_CONTROLLA = `<button class="btn chiaro" type="button" data-act="controlla" aria-label="Controlla la partita">${ICON.lucchetto}Controlla</button>`;
+const PULSANTE_CONTROLLA = `<button class="btn chiaro controlla-evidente" type="button" data-act="controlla" aria-label="Controlla la partita">${ICON.lucchetto}Controlla</button>`;
 
 /** Il piede della fine partita: due azioni con l'icona, sempre nello schermo (09 §2.1: icona + una o due parole). */
 /**
@@ -59,8 +63,9 @@ export function serataHTML(st){
 
 export function finePiede(st){
   return st.me?.capo
-    ? `<button class="btn" type="button" data-act="ancora">${ICON.gioca}Rigioca</button><button class="btn chiaro" type="button" data-act="cambia-gioco">${ICON.cambia}Cambia gioco</button>`
-    : `<button class="btn chiaro" type="button" data-act="regole">${ICON.regole}Regole</button><button class="btn chiaro" type="button" data-act="esci">${ICON.esci}Esci</button>`;
+    ? `<button class="btn ancora-una" type="button" data-act="ancora">${ICON.gioca}Ancora una</button><button class="btn chiaro" type="button" data-act="cambia-gioco">${ICON.cambia}Cambia gioco</button>`
+    // G14: chi non decide chiede «Ancora una?» al tavolo (la frase pronta sulla TV); le regole sono nel menu «⋯»
+    : `${st.table?.reazioni !== false ? `<button class="btn ancora-una" type="button" data-act="reazione" data-r="ancora">${ICON.gioca}Ancora una?</button>` : ''}<button class="btn chiaro" type="button" data-act="esci">${ICON.esci}Esci</button>`;
 }
 
 /** Sotto il risultato, per chi non è il capotavola: chi decide se si gioca ancora. La corona vuol dire «chi decide»
@@ -68,7 +73,7 @@ export function finePiede(st){
  *  aspetta di sedersi ha la clessidra (una sola idea per icona). */
 function decide(st, seduto){
   const c = capoChi(st);
-  const chi = c ? `<span aria-hidden="true">Decide</span>${pedinaHTML({ nome: c.nome, colore: c.colore })}<span aria-hidden="true">${esc(c.nome)}</span>${soloVoce(`Decide ${c.nome} se si gioca ancora`)}` : '<span>Decide il capotavola</span>';
+  const chi = c ? `<span aria-hidden="true">Decide</span>${pedinaHTML({ nome: c.nome, colore: c.colore, animale: c.animale })}<span aria-hidden="true">${esc(c.nome)}</span>${soloVoce(`Decide ${c.nome} se si gioca ancora`)}` : '<span>Decide il capotavola</span>';
   return `<p class="tel-fine-nota">${seduto ? ICON.corona : ICON.clessidra}${seduto ? chi : '<span>Ti siedi alla prossima</span>'}</p>`;
 }
 
@@ -155,7 +160,7 @@ export function adattaBarra(radice = document){
 
 /** Con il ritmo «calmo», dopo una presa il computer aspetta un tocco (studio «Dove e contro chi», P2). */
 const PULSANTE_CONTINUA = `<p class="tel-continua"><button class="bt chiaro" type="button" data-act="continua">${ICON.gioca}<span>Continua</span></button></p>`;
-export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '' } = {}){
+export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '', festa = '' } = {}){
   const g = gameInfo(st.table.game);
   const over = st.table.phase === 'fine';
   const air = onAir(r.code);
@@ -167,19 +172,21 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // a partita finita, con la prova del mazzo sigillato (G13): «Controlla» apre il foglio dei controlli (controlla.js)
   const controlla = over && seduto && st.prova ? PULSANTE_CONTROLLA : '';
   const prese = ui.prese?.(st) || controlla ? `<p class="tel-prese">${ui.prese?.(st) ? PULSANTE_PRESE : ''}${controlla}</p>` : '';
+  // G14, mazzo sigillato in vista: al «Via!» (la prima volta che si vede la partita) l'etichetta «Mazzo sigillato»
+  const sigillo = !over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code, st.table.played) }) : '';
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${prese}${esito}</div>
+      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${festa}${prese}${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${prese}${esito}${serataHTML(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
+      <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${festa}${prese}${esito}${serataHTML(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
-      <span class="tel-gioco">${g.name}</span>${!over && seduto && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}
+      <span class="tel-gioco">${g.name}</span>${!over && seduto && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false ? PULSANTE_REAZIONI : ''}
     </header>
-    <section class="tel-tavolo" aria-label="Il tavolo">${ui.table(st, seduto ? sel : null)}</section>
+    <section class="tel-tavolo" aria-label="Il tavolo">${sigillo}${ui.table(st, seduto ? sel : null)}</section>
     ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`
       : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni">${prese ? PULSANTE_PRESE : ''}</div></section>`}
   </div>`;

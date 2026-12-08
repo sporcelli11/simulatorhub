@@ -167,6 +167,23 @@ try {
   assert.equal(await bruno.locator('[data-act="via"]').count(), 0, 'solo il capotavola dà il via');
   assert.equal(await bruno.locator('[data-act="cast"], [data-act="dove"]').count(), 0, 'l\'ospite non collega la TV');
 
+  step('G14: chi sei al tavolo (animale e colore) e una reazione di Bruno sulla TV, vicino alla sua pedina');
+  await bruno.click('.salotto [data-act="cambia-nome"]'); await bruno.waitForSelector('#foglio-nome[open] .griglia-animali');
+  assert.equal(await bruno.locator('#foglio-nome [data-act="animale"]').count(), 24, '24 animali');
+  await bruno.click('#foglio-nome [data-act="animale"][data-id="gufo"]');
+  await bruno.click('#foglio-nome [data-act="colore"][data-val="5"]');
+  await shot(bruno, '04f-chi-sei');
+  await bruno.keyboard.press('Escape');
+  await tv.waitForFunction(() => /gufo|<svg class="animale"/.test(document.querySelector('.tv-seduti')?.innerHTML || '') && document.querySelectorAll('.tv-seduti svg.animale').length >= 1, null, { timeout: 4000 });
+  await bruno.click('.salotto-testa [data-act="menu-tavolo"]'); await bruno.waitForSelector('#menu-tavolo[open] [data-act="reazioni"]');
+  await bruno.click('#menu-tavolo [data-act="reazioni"]'); await bruno.waitForSelector('#foglio-reazioni[open]');
+  assert.equal(await bruno.locator('#foglio-reazioni [data-act="reazione"]').count(), 12, 'sei facce e sei frasi');
+  await bruno.click('#foglio-reazioni [data-act="reazione"][data-r="ciao"]');
+  await tv.waitForSelector('.nuvolette .nuvola', { timeout: 3000 });
+  assert.match(await tv.textContent('.nuvolette .nuvola'), /Ciao a tutti!/);
+  await shot(tv, '04g-reazione-tv');
+  await tv.waitForFunction(() => !document.querySelector('.nuvolette .nuvola'), null, { timeout: 4000 });
+
   step('menu «⋯» del tavolo: il foglio delle regole ha le sezioni (A-6)');
   await anna.click('.salotto-testa [data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]'); await shot(anna, '04c-menu-tavolo');
   // «Quando tocca a te»: Vibra di base; sull'iPhone (niente navigator.vibrate) la scelta non c'è

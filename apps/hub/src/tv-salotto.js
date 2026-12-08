@@ -14,7 +14,7 @@ import { isReceiver, joinUrl } from './cast.js';
 import { seated } from './store.js';
 import { qrSvg, mancano as mancanoTesto } from './salotto.js';
 import { emblemaHTML } from './menu.js';
-import { soloVoce, datiHTML, giocatori, durata, persona, pedinaHTML, stato, dato, ritmoTavolo } from './dati.js';
+import { soloVoce, datiHTML, giocatori, durata, persona, pedinaHTML, stato, dato, ritmoTavolo, coloreMembro } from './dati.js';
 
 /** «Le mie carte»: dal computer che fa da tavolo torna al proprio telefono (mai sul ricevitore della TV). */
 export const mineLink = (code) => (!isReceiver && seated(code) ? `<a class="tv-mie" href="#/t/${code}">${ICON.carte}<span>Le mie carte</span></a>` : '');
@@ -25,7 +25,7 @@ export const giraHTML = () => `<div class="tv-gira">${ICON.tv}<p>Gira lo schermo
 
 /** Una persona al tavolo: la pedina nel colore d'arrivo (lo stesso del telefono e della partita), il nome e i segni
  *  con la parola: capotavola, computer e livello, scollegato. */
-const seduto = (m, i) => `<li class="tv-seduto${m.on ? '' : ' via'}" data-k="m${m.id}">${persona({ nome: m.name, colore: i + 1, capo: !!m.capo, bot: m.bot || false, assente: !m.bot && !m.on })}${m.pronto && !m.capo ? stato('pronto') : ''}</li>`;
+const seduto = (m, i) => `<li class="tv-seduto${m.on ? '' : ' via'}" data-k="m${m.id}">${persona({ nome: m.name, colore: coloreMembro(m, i), animale: m.animale, chiId: m.id, capo: !!m.capo, bot: m.bot || false, assente: !m.bot && !m.on })}${m.pronto && !m.capo ? stato('pronto') : ''}</li>`;
 /** Chi è collegato e non ha ancora il nome (st.table.entrando): una riga tratteggiata con «Sta entrando», in diretta. */
 const entrando = (n) => Array.from({ length: Math.max(0, Number(n) || 0) }, (_, j) => `<li class="tv-seduto tv-entrando" data-k="e${j}"><span class="tv-libero" aria-hidden="true">${ICON.altro}</span>${stato('sta-entrando')}</li>`).join('');
 
@@ -72,7 +72,7 @@ function legaTV(st, g){
 function passi(capo, iCapo){
   const host = esc(location.host);
   const via = capo
-    ? `${pedinaHTML({ nome: capo.name, colore: iCapo + 1 })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} dà il via dal telefono`)}`
+    ? `${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} dà il via dal telefono`)}`
     : `${ICON.corona}<span aria-hidden="true">Il capotavola dà il via</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
   return `<ol class="tv-passi tv-passi-lista">
           <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il QR<small>oppure apri <b>${host}</b> e scrivi il codice</small></span>${soloVoce(`Inquadra il QR, oppure apri ${location.host} e scrivi il codice`)}</li>
@@ -91,7 +91,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
       <div><h2>${g.name}</h2>${datiHTML([giocatori(g), durata(g)], { classe: 'tv-gioco-dati', tag: 'p' })}</div></div>` : '';
   // senza gioco: chi lo sceglie (il capotavola; se non c'è ancora nessuno, il primo che entra)
   const sceglie = capo
-    ? `<p class="tv-gioco">${pedinaHTML({ nome: capo.name, colore: iCapo + 1 })}<span><b>${esc(capo.name)}</b> sceglie il gioco</span></p>`
+    ? `<p class="tv-gioco">${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span><b>${esc(capo.name)}</b> sceglie il gioco</span></p>`
     : `<p class="tv-gioco">${ICON.corona}<span>Il primo che entra è il capotavola e sceglie il gioco</span></p>`;
   return `<div class="tv tv-salotto">${bars}${giraHTML()}
       <div class="tv-invito">

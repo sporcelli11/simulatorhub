@@ -21,8 +21,8 @@ const anna = membro('a', 'Anna', { capo: true }), bruno = membro('b', 'Bruno');
 test('TV in attesa, si può cominciare: «Pronti», le persone con la pedina, nessun conto ripetuto', () => {
   const html = tv([anna, bruno]);
   const v = vista(html);
-  assert.match(html, /<li class="tv-seduto" data-k="ma"><span class="persona"><span class="pedina avatar g1" aria-hidden="true">A<\/span><span class="persona-nome">Anna<\/span><span class="persona-segno segno-capo"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Capotavola<\/span><\/span><\/span><\/li>/);
-  assert.match(html, /<li class="tv-seduto" data-k="mb"><span class="persona"><span class="pedina avatar g2" aria-hidden="true">B<\/span><span class="persona-nome">Bruno<\/span><\/span><\/li>/);
+  assert.match(html, /<li class="tv-seduto" data-k="ma"><span class="persona"><span class="pedina avatar g1" data-chi="[^"]+" aria-hidden="true">A<\/span><span class="persona-nome">Anna<\/span><span class="persona-segno segno-capo"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Capotavola<\/span><\/span><\/span><\/li>/);
+  assert.match(html, /<li class="tv-seduto" data-k="mb"><span class="persona"><span class="pedina avatar g2" data-chi="[^"]+" aria-hidden="true">B<\/span><span class="persona-nome">Bruno<\/span><\/span><\/li>/);
   assert.match(html, /<p class="tv-stato-tavolo"><span class="stato-etichetta tono-ok" data-stato="pronti">/);
   assert.ok(voce(html).includes('2 al tavolo su 4 posti: si può cominciare'));
   assert.match(v, / Al tavolo /);
@@ -60,13 +60,13 @@ test('TV in attesa: troppi al tavolo, la frase corta e quella intera all\'orecch
 
 test('TV in attesa: il computer con il livello e chi è scollegato sono segni scritti, non sigle', () => {
   const html = tv([anna, membro('p', 'Pino', { bot: 'bravo' }), membro('b', 'Bruno', { on: false }), membro('q', 'Ugo', { bot: 'normale' })]);
-  assert.match(html, /<span class="pedina avatar g2" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il computer ha il robot nella pedina');
+  assert.match(html, /<span class="pedina avatar g2" data-chi="[^"]+" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il computer ha il robot nella pedina');
   // il robot è nella pedina: accanto la parola sola, come nei posti della partita (segniPosto di frasi.js)
   assert.match(html, /<span class="persona-segno segno-bot"><span>Computer bravo<\/span><\/span>/);
   assert.match(html, /<span class="persona-segno segno-bot"><span>Computer<\/span><\/span>/);
   assert.equal((html.match(/data-ico="bot"/g) || []).length, 2, 'un robot per computer, nella pedina');
   // backlog #6, passo 1: la pedina spenta e «Scollegato», la stessa parola del telefono e della partita
-  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente"><span class="pedina avatar g3 assente" aria-hidden="true">B<\/span><span class="persona-nome">Bruno<\/span><span class="persona-segno segno-assente"><span>Scollegato<\/span><\/span>/);
+  assert.match(html, /<li class="tv-seduto via" data-k="mb"><span class="persona assente"><span class="pedina avatar g3 assente" data-chi="[^"]+" aria-hidden="true">B<\/span><span class="persona-nome">Bruno<\/span><span class="persona-segno segno-assente"><span>Scollegato<\/span><\/span>/);
   assert.ok(!/computer · |small class="ruolo"/.test(html));
 });
 

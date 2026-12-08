@@ -3,7 +3,7 @@
 import { esc } from './cards.js';
 import { icona } from './icone-partita.js';
 import { scena } from './scena.js';
-import { pedinaHTML, segnoPersona, soloVoce } from './dati.js';
+import { pedinaHTML, segnoPersona, soloVoce, coloreMembro } from './dati.js';
 
 export { scena };
 
@@ -66,7 +66,9 @@ export const nomeDi = (st, seat) => st?.table?.members?.find((m) => m.seat === s
 export const aNome = (nome) => (/^[aeiouàèéìòóù]/i.test(nome) ? 'ad ' : 'a ') + nome;
 
 /** Il colore della pedina di un posto: l'ordine di arrivo al tavolo (1-8), come nel salotto. */
-export const coloreDi = (st, seat) => Math.max(0, (st?.table?.members || []).findIndex((m) => m.seat === seat)) + 1;
+export const coloreDi = (st, seat) => { const ms = st?.table?.members || [], i = ms.findIndex((m) => m.seat === seat); return coloreMembro(ms[i], i); };
+/** L'animale di chi siede in un posto (G14), o null. */
+export const animaleDi = (st, seat) => st?.table?.members?.find((m) => m.seat === seat)?.animale || null;
 /** Chi siede in un posto (il membro del tavolo), oppure undefined. */
 const membroDi = (st, seat) => st?.table?.members?.find((m) => m.seat === seat);
 /** Il posto è del computer (backlog #13: il computer si riconosce sempre). */
@@ -77,7 +79,7 @@ export const scollegatoDi = (st, seat) => { const m = membroDi(st, seat); return
 /** Il computer gioca al posto di chi siede qui, scollegato da più di un minuto (G13, sost di stateFor). */
 export const sostituitoDi = (st, seat) => !!membroDi(st, seat)?.sost;
 /** Chi siede in un posto, per le scene e le righe dei conti: { nome, colore, bot, assente } (testo semplice). */
-export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st, seat), bot: computerDi(st, seat), assente: scollegatoDi(st, seat) });
+export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st, seat), animale: animaleDi(st, seat), bot: computerDi(st, seat), assente: scollegatoDi(st, seat) });
 /** I segni di chi siede in un posto, accanto al nome (sul telefono e sulla TV): «Computer» per il computer (il robot
  *  è già nella pedina), «Scollegato» per chi ha perso il collegamento (la pedina è spenta), «Gioca il computer» accanto al nome quando il
  *  computer gioca per chi è scollegato da più di un minuto (G13). È il segno della persona di
@@ -105,7 +107,7 @@ export const voceChi = (st, seats) => seats.map((s) => `${esc(nomeDi(st, s))}${c
  * ('turno', 'prende'). → HTML
  */
 export function chiFa(p, { testo, ico = '', anello = '' } = {}){
-  return `<span class="chi-fa">${ico ? icona(ico) : ''}${pedinaHTML({ nome: p.nome, colore: p.colore, bot: !!p.bot, assente: !!p.assente, classe: anello })}<span class="chi-fa-testo">${testo ?? esc(p.nome)}</span></span>`;
+  return `<span class="chi-fa">${ico ? icona(ico) : ''}${pedinaHTML({ nome: p.nome, colore: p.colore, animale: p.animale, bot: !!p.bot, assente: !!p.assente, classe: anello })}<span class="chi-fa-testo">${testo ?? esc(p.nome)}</span></span>`;
 }
 /** Il testo visibile di un pezzo di HTML (per le prove e per le etichette): senza tag, senza il testo solo per la voce. */
 export const testoVisibile = (html) => String(html).replace(/<span class="solo-voce">[\s\S]*?<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -154,7 +156,8 @@ export function capotavola(st){
 export function capoChi(st){
   const c = capo(st);
   if (!c) return null;
-  return { nome: c.name, colore: Math.max(0, (st.table.members || []).indexOf(c)) + 1 };
+  const i = (st.table.members || []).indexOf(c);
+  return { nome: c.name, colore: coloreMembro(c, i), animale: c.animale || null };
 }
 
 /** Riepilogo della mano: chi dà le carte, per chi non ha «Dai le carte» tra le mosse. L'icona del mazziere (la stessa
@@ -296,7 +299,7 @@ export const persone = (st, seats) => seats.map((s) => `<span class="chi-riga">$
 export function pedina(st, seat, { classe = '' } = {}){
   const ms = st?.table?.members || [];
   const i = Math.max(0, ms.findIndex((m) => m.seat === seat));
-  return pedinaHTML({ nome: ms[i]?.name || '?', colore: i + 1, bot: computerDi(st, seat), assente: scollegatoDi(st, seat), classe });
+  return pedinaHTML({ nome: ms[i]?.name || '?', colore: coloreMembro(ms[i], i), animale: ms[i]?.animale, chiId: ms[i]?.id, bot: computerDi(st, seat), assente: scollegatoDi(st, seat), classe });
 }
 
 /**

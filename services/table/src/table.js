@@ -3,7 +3,8 @@
 // ogni collegamento riceve soltanto la propria vista (il telefono le sue carte, la TV il tavolo comune).
 //
 // Collegamenti: att = { role: 'tv' } oppure { role: 'p', id } dopo il saluto.
-// Messaggi dal dispositivo: ciao { name, key } · gioco { game, options } · bot { level } · via-bot { id } ·
+// Messaggi dal dispositivo: ciao { name, key, animale?, colore? } · rinomina { id, name } · togli { id } (il capotavola,
+//   nel salotto) · reazione { r } · reazioni { si } (il capotavola le accende o le spegne) · gioco { game, options } · bot { level } · via-bot { id } ·
 //   livello { id, level } (il livello di un computer seduto, nel salotto) ·
 //   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega) ·
 //   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' } · continua {} (con «calmo», dopo una presa); da un
@@ -65,6 +66,9 @@ import { isCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 import { newSeed } from '../../../packages/engine/src/rng.js';
 import { impronta, semePartita, isNumero } from '../../../packages/engine/src/sigillo.js';
+import { animaleValido, coloreValido, coloreLibero } from '../../../packages/giocatore/src/avatar.js';
+import { nomeOffensivo } from '../../../packages/giocatore/src/nomi.js';
+import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages/giocatore/src/reazioni.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
@@ -317,10 +321,11 @@ function registraSerata(t, m){
   const r = m.status().result, w = Array.isArray(r?.winners) ? r.winners : [];
   const s = (t.serata ||= { partite: 0, vittorie: {} });
   s.partite++;
+  t.vinti = [];
   if (!SERATA_GIOCHI.has(t.game) || !w.length || r.draw) return;
   let teams = null;
   try { teams = m.view(null).teams; } catch { teams = null; }
-  t.seats.forEach((id, seat) => { const sq = Array.isArray(teams) && teams.length === t.seats.length ? teams[seat] : seat; if (w.includes(sq)) s.vittorie[id] = (s.vittorie[id] || 0) + 1; });
+  t.seats.forEach((id, seat) => { const sq = Array.isArray(teams) && teams.length === t.seats.length ? teams[seat] : seat; if (w.includes(sq)){ s.vittorie[id] = (s.vittorie[id] || 0) + 1; t.vinti.push(id); } });
 }
 function afterMove(t, m, games, now, opts = {}){
   t.match = m.snapshot();
@@ -473,21 +478,27 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     const keyHash = await hashKey(msg.key);
     let me = table.members.find((m) => m.keyHash === keyHash);
     const name = cleanName(msg.name);
+    // G14: il filtro delle parole offensive (packages/giocatore/src/nomi.js); il nome lo vedono tutti, anche sulla TV
+    if (name && nomeOffensivo(name)) return fail('nome', 'Questo nome non va bene: scegline un altro.');
     if (!me){
       // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
       if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
-      me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null };
+      me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null, colore: coloreLibero(table.members.map((x) => x.colore), coloreValido(msg.colore)) };
       // il telefono di prima di un posto passato (passaPosto) torna come persona nuova: per la lega è lui, non il posto
       for (const x of table.members) if (x.legaHash === keyHash) delete x.legaHash;
       table.members.push(me);
     } else {
       if (name) me.name = nomeLibero(table, name, me);
+      // un colore nuovo, se nessun altro ce l'ha (G14)
+      const voluto = coloreValido(msg.colore);
+      if (voluto && voluto !== me.colore && !table.members.some((x) => x !== me && x.colore === voluto)) me.colore = voluto;
       // il telefono del posto è tornato: le richieste dei telefoni nuovi per questo posto cadono (backlog 11), anche se
       // il posto si scollega di nuovo più tardi
       if (table.richieste?.length) table.richieste = table.richieste.filter((r) => r.id !== me.id);
     }
+    me.animale = animaleValido(msg.animale) || me.animale || null;   // l'animale scelto sul telefono (G14)
     me.utente = att.utente || null;             // l'account di questo collegamento (o nessuno): lo decide chi ospita
     me.sessione = me.utente ? att.sessione || null : null;
     // rientrato a partita in corso con un'altra sessione dello stesso account: per il suo posto vale quella nuova
@@ -531,7 +542,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', 'Il tavolo è pieno.');
       const level = ['facile', 'normale', 'bravo'].includes(msg.level) ? msg.level : 'normale';
       const name = BOT_NAMES.find((n) => nomeLibero(table, n) === n) || nomeLibero(table, 'Computer');
-      table.members.push({ id: `c${table.nextId++}`, keyHash: null, name, bot: level });
+      table.members.push({ id: `c${table.nextId++}`, keyHash: null, name, bot: level, colore: coloreLibero(table.members.map((x) => x.colore)) });
       return done();
     }
     case 'via-bot': {
@@ -548,6 +559,42 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (!m) return fail('bot', 'Questo computer non è al tavolo.');
       if (!['facile', 'normale', 'bravo'].includes(msg.level)) return fail('livello', 'Livello sconosciuto.');
       m.bot = msg.level;
+      return done();
+    }
+    case 'rinomina': {
+      // G14: il capotavola cambia un nome che non va (il filtro non prende tutto); nel salotto, mai il computer
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      const m = table.members.find((x) => !x.bot && x.id === msg.id);
+      if (!m) return fail('persona', 'Questa persona non è al tavolo.');
+      const nuovo = cleanName(msg.name);
+      if (!nuovo) return fail('nome', 'Scrivi il nome.');
+      if (nomeOffensivo(nuovo)) return fail('nome', 'Questo nome non va bene: scegline un altro.');
+      m.name = nomeLibero(table, nuovo, m);
+      return done();
+    }
+    case 'togli': {
+      // G14: il capotavola toglie un posto nel salotto; chi è tolto può rientrare con il codice (un nome nuovo)
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      const m = table.members.find((x) => !x.bot && x.id === msg.id && x.id !== me.id);
+      if (!m) return fail('persona', 'Questa persona non è al tavolo.');
+      table.members = table.members.filter((x) => x !== m);
+      return done();
+    }
+    case 'reazione': {
+      // G14: una faccia o una frase pronta, sulla TV vicino al posto per REAZIONE_MS; niente testo libero
+      const r = reazioneValida(msg.r);
+      if (!r) return fail('reazione', 'Reazione sconosciuta.');
+      if (table.reazioniNo) return fail('reazioni', 'Il capotavola ha spento le reazioni.');
+      if (me.reazioneAt && now - me.reazioneAt < REAZIONE_OGNI_MS) return { ok: true, changed: false };
+      me.reazioneAt = now;
+      table.reazioni = [...(table.reazioni || []).filter((x) => now - x.at < REAZIONE_MS), { n: (table.reazioniN = (table.reazioniN || 0) + 1), id: me.id, r, at: now }].slice(-12);
+      return done();
+    }
+    case 'reazioni': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      table.reazioniNo = msg.si === false;
+      if (table.reazioniNo) table.reazioni = [];
       return done();
     }
     case 'pronto': {
@@ -687,14 +734,19 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       serata: table.serata?.partite > 0 ? { partite: table.serata.partite, voci: table.members.map((m) => ({ id: m.id, n: table.serata.vittorie[m.id] || 0 })) } : null,
-      members: table.members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), pronto: !m.bot && !!m.pronto, ...(sostituito(table, m.id) ? { sost: true } : {}), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
+      members: table.members.map((m, i) => ({ id: m.id, name: m.name, bot: m.bot, colore: m.colore || (i % 8) + 1, ...(m.animale ? { animale: m.animale } : {}), capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), pronto: !m.bot && !!m.pronto, ...(sostituito(table, m.id) ? { sost: true } : {}), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
   };
+  // le reazioni ancora da mostrare (G14): il numero n dice alla TV quali ha già visto
+  const vive = (table.reazioni || []).filter((x) => x.at >= (table.touchedAt || 0) - REAZIONE_MS);
+  if (vive.length) out.table.reazioniOra = vive.map(({ n, id, r }) => ({ n, id, r }));
+  // chi ha vinto l'ultima partita (G14, la fine che festeggia): id dei giocatori; vuoto per una patta o un gioco senza vincitori
+  if (table.phase === 'fine' && Array.isArray(table.vinti)) out.table.vinti = table.vinti;
   // le coppie (backlog 3): chi gioca con chi, per tutti (non è un segreto); nei giochi che non sono a coppie non c'è
   const cp = coppieOf(table, games);
   if (cp) out.table.coppie = cp;

@@ -21,7 +21,7 @@ const aiuto = (k) => AIUTI.some((p) => k.startsWith(p));
 // (tavolata.silenzioso: «Silenzioso» nel menu «⋯», niente vibrazione quando tocca a te; store.js, turno.js)
 const NON_AIUTI = ['tavolata.chiave', 'tavolata.nome', 'tavolata.seduto.', 'tavolata.mazzo', 'tavolata.indici', 'tavolata.conferma',
   'tavolata.silenzioso', 'tavolata.modo', 'tavolata.contro.', 'tavolata.tavoli', 'tavolata.computer.', 'tavolata.leghe', 'tavolata.tv.',
-  'tavolata.sigillo'];
+  'tavolata.sigillo', 'tavolata.animale', 'tavolata.colore', 'tavolata.cammino', 'tavolata.reazioni'];
 // scritti e letti da nessuno: main.js li scrive alla fine della prima partita, per gli aiuti della prima partita che
 // oggi non ci sono (01-voce-degli-utenti.md P15). Non sono aiuti, quindi il pulsante non li tocca; se un aiuto torna a
 // leggerli, la prova qui sotto fallisce e la chiave va spostata sotto tavolata.aiuto.

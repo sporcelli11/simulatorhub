@@ -16,6 +16,10 @@ const DISEGNI = {
   telefono: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.3h2"/>',
   computer: '<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19.5h20"/><circle cx="9.5" cy="9.5" r=".8" fill="currentColor"/><circle cx="14.5" cy="9.5" r=".8" fill="currentColor"/>',
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M2 13v3M22 13v3"/><circle cx="12" cy="3.5" r="1"/>',
+  // G14: un traguardo del cammino (una medaglia con il nastro)
+  medaglia: '<circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5 6 3h4l2 5 2-5h4l-2.5 7.5"/><path d="m12 12.6.9 1.6 1.7.3-1.3 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.3-1.2 1.7-.3z" fill="currentColor" stroke="none"/>',
+  // G14: le reazioni rapide al tavolo (una faccia che sorride)
+  reazione: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/>',
   // azioni (sempre con la parola del pulsante, tranne i tondi della barra in alto)
   indietro: '<path d="M15 5.5 8.5 12 15 18.5"/>',
   avanti: '<path d="M9 5.5 15.5 12 9 18.5"/>',
@@ -100,6 +104,8 @@ export const SIGNIFICATI = Object.freeze({
   mondo: 'giocare a distanza, ognuno da casa sua',
   computer: 'giocare da soli contro il computer (il modo)',
   bot: 'un giocatore del computer',
+  reazione: 'mandare una reazione o una frase pronta al tavolo',
+  medaglia: 'un traguardo del tuo cammino su questo telefono',
   indietro: 'tornare indietro',
   avanti: 'andare avanti',
   altro: 'il menu con le altre voci',

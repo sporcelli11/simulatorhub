@@ -1,6 +1,8 @@
 // Collegamento a un tavolo: WebSocket verso il tavolo autorevole, con ripresa automatica. Il giocatore è un
 // «ospite»: una chiave casuale salvata sul telefono lo fa ritrovare al suo posto se la pagina si ricarica.
 // Prove: test/hub/rete.test.mjs (ripresa con orologio finto), tools/e2e/hub-rete.mjs (rete tolta nel browser).
+import { ANIMALI, animaleValido, coloreValido } from '../../../packages/giocatore/src/avatar.js';
+
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch { /* navigazione privata */ } },
@@ -17,6 +19,18 @@ export function guestKey(){
 }
 export const savedName = () => store.get('tavolata.nome') || '';
 export const saveName = (n) => store.set('tavolata.nome', n);
+/** L'animale e il colore di questo telefono (G14, packages/giocatore): la prima volta un animale a caso, poi quello
+ *  scelto. Il colore 0 vuol dire «quello che c'è» (il tavolo dà il primo libero). */
+export function savedAnimale(){
+  let a = animaleValido(store.get('tavolata.animale'));
+  if (!a){ a = ANIMALI[Math.floor(Math.random() * ANIMALI.length)].id; store.set('tavolata.animale', a); }
+  return a;
+}
+export const saveAnimale = (a) => { if (animaleValido(a)) store.set('tavolata.animale', a); };
+export const savedColore = () => coloreValido(Number(store.get('tavolata.colore'))) || 0;
+export const saveColore = (c) => store.set('tavolata.colore', String(coloreValido(Number(c)) || 0));
+/** Il saluto al tavolo: nome, chiave, animale e colore (G14). */
+const ciao = (name) => ({ t: 'ciao', name, key: guestKey(), animale: savedAnimale(), ...(savedColore() ? { colore: savedColore() } : {}) });
 
 /** Il segno della pagina della TV (services/table/src/table.js, schermoDi): 16 cifre esadecimali a caso. */
 function segno(){
@@ -88,7 +102,7 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
   const url = `${location.origin.replace(/^http/, 'ws')}/api/tavoli/${code}/ws?${chi}`;
   const hello = () => {
     if (role !== 'p' || !(myName || store.get(`tavolata.seduto.${code}`))) return;
-    send({ t: 'ciao', name: myName || '', key: guestKey() });
+    send(ciao(myName || ''));
     saluto = { stato: null, timer: setTimeout(risposto, RIPRESA.salutoMs) };
   };
   /** La risposta al saluto è arrivata (o non arriva): lo stato tenuto da parte, se c'è, passa alla pagina. */
@@ -254,7 +268,7 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
   open();
   return {
     send,
-    hello(n){ myName = n; saveName(n); send({ t: 'ciao', name: n, key: guestKey() }); },
+    hello(n){ myName = n; saveName(n); send(ciao(n)); },
     /** Il nome di questo telefono cambia senza dirlo al tavolo (un posto ripreso tiene il suo nome, backlog 11): i
      *  saluti dopo (ogni ricollegamento) lo mandano, e il tavolo non rinomina il posto con il nome di prima. */
     nome(n){ myName = n; saveName(n); },

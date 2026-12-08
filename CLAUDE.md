@@ -28,16 +28,20 @@ unisce, non se ne importa codice**.
 - **Niente giochi proprietari**, niente nomi che sono marchi, niente disegni ricalcati da mazzi in commercio: carte e
   figure si disegnano da zero. Controllare `docs/gaming-hub/ricerca/proprieta-intellettuale.md` prima di aggiungere un
   gioco al catalogo.
-- **Mai denaro**: dove la tradizione prevede una posta, gettoni di gioco senza valore che non si comprano e non si
-  vincono. Nei testi mai «soldi», «scommessa», «vincita».
+- **Mai denaro sul tavolo**: dove la tradizione prevede una posta, gettoni di gioco senza valore che non si comprano e non
+  si vincono. Nei testi mai «soldi», «scommessa», «vincita». I Descoin (G14) si ricevono giocando, non si comprano, non
+  si mettono in gioco e non si cambiano in niente; con l'account si potranno vendere in euro solo cose da guardare
+  (dorsi, panni, cornici), mai premi a sorte, mai vantaggi in partita.
 - **Le informazioni private non lasciano il tavolo durante la partita**: lo stato completo vive solo dove gira il
   tavolo (server); telefoni e TV ricevono la propria vista. Ogni gioco ha prove che cercano le carte altrui nella vista.
   A partita finita, e solo allora, il tavolo manda a tutti la prova del mazzo sigillato (G13: numero di partenza,
   numeri dei telefoni, regole e mosse; `packages/engine/src/sigillo.js`), che fa vedere anche le carte degli altri.
 - **L'interfaccia non applica regole**: chiede le mosse valide e disegna la vista.
-- Si gioca senza account e senza installare niente: l'ospite non dà dati personali oltre al nome scelto per il tavolo e
-  non crea righe nel database. L'account è **facoltativo** (G10): dai 14 anni, solo email, nome utente, nome visibile,
-  statistiche e consensi; risultati e statistiche li scrive solo il server (il tavolo), mai il client.
+- Si gioca senza account e senza installare niente: l'ospite sceglie un nome e un animale (ricordati sul suo telefono) e
+  non dà altri dati. Il suo cammino (livello, traguardi) resta sul telefono e non entra in classifica. Quando le
+  classifiche saranno accese (G14) il server terrà dell'ospite solo un codice anonimo, il nome e i risultati, e li
+  cancellerà dopo 12 mesi senza giocare. L'account è **facoltativo** (G10): dai 14 anni, solo email, nome utente, nome
+  visibile, statistiche e consensi; risultati, statistiche e Descoin li scrive solo il server (il tavolo), mai il client.
 - Testi in italiano semplice; documenti in italiano. Niente dipendenze pesanti. Il CSS dell'hub deve reggere i
   browser delle TV (Chromium 94-108): niente nesting, `:has`, `color-mix`.
 

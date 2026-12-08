@@ -58,6 +58,8 @@ Aperte: `docs/gaming-hub/03-strategia.md` §8.
 - Sette e mezzo: «nessun gioco d'azzardo, non bisogna puntare al momento»: posta fissa di 1 moneta virtuale a mano.
 - Il gioco del mercante si chiama «Mercante in rete», con figure nostre e monete virtuali senza valore.
 - Carte: stile napoletano disegnato da noi, più altri mazzi a scelta di chi gioca.
+- **Aggiornata il 07/12/2026 (G14)**: le monete del tavolo restano senza valore e senza legame con altro. Si aggiungono i
+  Descoin (ricevuti giocando, mai comprati) e, più avanti, la vendita in euro di sole cose da guardare. Vedi G14.
 
 ## G6 · 04/12/2026 · Il tavolo si trasmette, non si apre sulla TV (decisione dell'utente)
 
@@ -261,3 +263,29 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   il tocco su «Continua»).
 - **Tombola contro il computer** (07/12, stessa pagina): «Contro il computer» non è più spento nella Tombola. Il banco è
   la persona; i computer (fino a 5) segnano le cartelle da soli; di base 4 posti.
+
+## G14 · 07/12/2026 · Desco più videogioco: giocatore, Descoin, ospiti in classifica (decisioni dell'utente)
+
+Pagina privata «Desco più videogioco» (https://claude.ai/artifact/S15SQ5x9Xdf4NeoeuXHVXh), scelte fatte il 07/12.
+
+- **Ordine**: prima il lavoro «Ora», senza account: nome e animale del giocatore, reazioni rapide, fine partita che
+  festeggia, «Il cammino su questo telefono», mazzo sigillato in vista, logo B. Poi, con l'account: livelli, traguardi,
+  sfida del giorno, classifiche, missioni.
+- **Avatar**: 24 animali disegnati da noi più un colore, ricordati sul telefono; al tavolo sostituiscono l'iniziale.
+  Nome fino a 16 lettere con un filtro delle parole offensive; il capotavola può cambiare un nome o togliere un posto.
+- **Reazioni**: sei reazioni e sei frasi pronte dal telefono, sulla TV vicino al posto per circa 2 secondi. Niente chat
+  libera. Il capotavola le può spegnere.
+- **Il cammino su questo telefono**: livello e traguardi dell'ospite vivono solo sul suo telefono e non entrano mai nelle
+  classifiche.
+- **Logo**: B, il Desco con gli occhi (tavolino corallo che sorride).
+- **Ospiti in classifica** (con l'account acceso, «Poi»): il telefono dell'ospite riceve un codice anonimo; il server
+  tiene solo quel codice, il nome scelto e i risultati, niente email. Dopo 12 mesi senza giocare si cancella tutto. Con
+  l'account il codice si unisce al profilo. Sostituisce la regola «l'ospite non crea righe nel database».
+- **Descoin** («Poi», con l'account): 500 all'inizio, si ricevono giocando (10-25 a partita, il doppio a chi vince),
+  tetto di 1.500 a settimana (500 contro il computer, tetto a parte). Non servono per entrare nelle partite, non si
+  regalano, non si cambiano in premi veri. Solo con l'account: l'ospite vede l'invito a crearlo.
+- **Guadagnare**: acquisti diretti in euro a prezzo fisso e l'abbonamento «Desco Più», solo per cose da guardare (dorsi,
+  panni, cornici, temi). Niente gemme né seconda moneta; i Descoin non si vendono mai.
+- **Fisse**: mai una posta sulle partite, mai premi a sorte, mai vantaggi in partita, niente conti alla rovescia, niente
+  premio per chi torna ogni giorno, acquisti spenti di base fra i 14 e i 17 anni. Prima di vendere qualcosa serve il
+  controllo di un legale.

@@ -1,0 +1,61 @@
+// G14 · «Il cammino su questo telefono»: punti, livelli e traguardi, una volta per partita, solo sul telefono.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { registra, livelloDi, perLivello, leggi, festaHTML, camminoHTML, CHIAVE, PUNTI } from '../../apps/hub/src/cammino.js';
+
+const finto = () => { const m = new Map(); return { get: (k) => (m.has(k) ? m.get(k) : null), set: (k, v) => m.set(k, String(v)), json(k, f = null){ const v = m.get(k); return v == null ? f : JSON.parse(v); }, m }; };
+const fine = ({ code = 'ABCDE', played = 1, game = 'scopa', vinti = [], me = 'g1', seat = 0, bravo = false, serata = 1 } = {}) => ({
+  table: { code, played, game, phase: 'fine', vinti, serata: { partite: serata }, members: [{ id: 'g1', name: 'Anna', seat: 0 }, { id: 'c2', name: 'Zio Pino', bot: bravo ? 'bravo' : 'normale', seat: 1 }] },
+  me: { id: me, seat },
+});
+
+test('i livelli: 100 punti il primo, 50 in più ogni livello; si sale e basta', () => {
+  assert.deepEqual(livelloDi(0), { livello: 1, dentro: 0, serve: 100 });
+  assert.deepEqual(livelloDi(99), { livello: 1, dentro: 99, serve: 100 });
+  assert.deepEqual(livelloDi(100), { livello: 2, dentro: 0, serve: 150 });
+  assert.equal(livelloDi(100 + 150 + 200).livello, 4);
+  assert.equal(perLivello(3), 200);
+});
+
+test('una partita conta una volta sola, anche se lo stato arriva tante volte', () => {
+  const r = finto();
+  const a = registra(fine({ vinti: ['g1'] }), r);
+  assert.equal(a.guadagno, PUNTI.partita + PUNTI.vittoria + PUNTI.giocoNuovo);
+  assert.deepEqual(a.nuovi, ['prima-partita', 'prima-vittoria']);
+  assert.deepEqual(registra(fine({ vinti: ['g1'] }), r), a, 'stesso esito, non contato di nuovo');
+  const c = leggi(r);
+  assert.equal(c.partite, 1); assert.equal(c.vinte, 1); assert.equal(c.xp, a.guadagno);
+  const b = registra(fine({ played: 2 }), r);
+  assert.equal(b.guadagno, PUNTI.partita, 'persa e gioco già fatto');
+  assert.deepEqual(b.nuovi, []);
+});
+
+test('chi guarda senza posto e le partite in corso non contano', () => {
+  const r = finto();
+  assert.equal(registra(fine({ seat: null }), r), null);
+  assert.equal(registra({ ...fine(), table: { ...fine().table, phase: 'partita' } }), null);
+  assert.equal(r.m.has(CHIAVE), false);
+});
+
+test('traguardi: tre giochi, il computer bravo battuto, la serata', () => {
+  const r = finto();
+  registra(fine({ game: 'scopa' }), r);
+  registra(fine({ game: 'briscola', played: 2 }), r);
+  const x = registra(fine({ game: 'tressette', played: 3, vinti: ['g1'], bravo: true, serata: 3 }), r);
+  assert.deepEqual(x.nuovi.sort(), ['computer-bravo', 'giochi-3', 'prima-vittoria', 'serata']);
+});
+
+test('la festa e la pagina: punti, barra, traguardo, «solo su questo telefono»', () => {
+  const r = finto();
+  const html = festaHTML(registra(fine({ vinti: ['g1'] }), r));
+  assert.match(html, /<b class="festa-punti">\+120<\/b>/);
+  assert.match(html, /Livello 2!/);
+  assert.match(html, /<span>Prima partita<\/span>/, 'il primo traguardo nuovo');
+  assert.doesNotMatch(html, /Prima vittoria/, 'uno solo: il tetto di parole della fine');
+  assert.match(html, /<a class="festa" href="#\/cammino" data-nav aria-label="120 punti: partita giocata, vittoria, gioco nuovo\. Livello 2/);
+  assert.equal(festaHTML(null), '');
+  const pagina = camminoHTML(leggi(r));
+  assert.match(pagina, /Livello 2/);
+  assert.match(pagina, /Resta su questo telefono e non entra nelle classifiche/);
+  assert.equal((pagina.match(/class="preso"/g) || []).length, 2);
+});

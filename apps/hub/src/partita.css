@@ -420,3 +420,36 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .fine-serata-lista b { font: 400 var(--fs-4) var(--font-numeri); font-synthesis: none; color: var(--oro-400); }
 /* con «calmo», dopo una presa: «Continua» (studio «Dove e contro chi», P2) */
 .tel-continua { display: flex; justify-content: center; margin: 0 0 var(--spazio-1, .5rem); }
+
+/* G14 · le reazioni: la nuvoletta vicino alla pedina, per circa 2 secondi (nuvolette.js); il tondo sul telefono */
+.tel-reazioni { margin-left: auto; }
+.nuvolette { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+.nuvola { position: absolute; display: flex; align-items: center; gap: .4em; padding: .3em .7em; border: 3px solid var(--inchiostro-900); border-radius: 1.2em;
+  background: var(--avorio); color: var(--inchiostro-900); font: var(--peso-display) var(--fs-4)/1.1 var(--font-titoli); white-space: nowrap;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .25); animation: nuvola var(--dur-reazione) var(--curva-arrivo) both; }
+.nuvola.sopra { transform: translate(-50%, -100%); }
+.nuvola.sotto { transform: translate(-50%, 0); }
+.nuvola.in-basso { left: 50%; bottom: 6%; transform: translate(-50%, 0); }
+.nuvola-faccia { font-size: 1.6em; line-height: 1; }
+[data-schermo="tv"] .nuvola { font-size: var(--fs-6, 2rem); }
+@keyframes nuvola { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce){ .nuvola { animation: none; } }
+.reazioni-facce { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); }
+.reazione-faccia { aspect-ratio: 1; border: 0; border-radius: 50%; background: var(--superficie); font-size: 1.75rem; line-height: 1; cursor: pointer; }
+.reazione-faccia:active { transform: scale(.92); }
+.reazioni-frasi { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: center; margin-top: var(--sp-3); }
+
+/* G14 · la fine partita che festeggia (cammino.js): i punti, la barra del livello, il traguardo; «Ancora una» grande */
+.festa { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0; padding: var(--sp-3); border-radius: var(--r-2); background: rgba(0, 0, 0, .22); color: inherit; text-decoration: none; text-align: center; }
+.festa-riga { display: flex; align-items: baseline; justify-content: center; gap: .6em; }
+.festa-punti { font: var(--peso-display) var(--fs-6)/1 var(--font-titoli); color: var(--oro-400); }
+.festa-livello { font-weight: var(--peso-forte); }
+.cammino-barra { display: block; height: .875rem; border: 2px solid var(--inchiostro-900); border-radius: 999px; background: rgba(255, 248, 234, .25); overflow: hidden; }
+.cammino-barra.grande { height: 1.25rem; }
+.cammino-barra i { display: block; height: 100%; background: var(--oro-400); transform-origin: left; animation: barra-cresce var(--dur-lungo) var(--curva-arrivo) both; }
+@keyframes barra-cresce { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce){ .cammino-barra i { animation: none; } }
+.festa-traguardo { display: inline-flex; align-items: center; justify-self: center; gap: .4em; padding: .3em .8em; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900); font-weight: var(--peso-forte); }
+.festa-traguardo .ico { width: 1.25rem; height: 1.25rem; }
+.tel-fine-piede .btn.ancora-una { flex: 1.6; font-size: var(--fs-4); }
+.controlla-evidente { border-color: var(--oro-400); color: var(--oro-200, var(--oro-400)); }

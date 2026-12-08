@@ -210,3 +210,19 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 .salotto-tavolo { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
 .salotto-tavolo > .via-bt { margin-top: auto; }
 .salotto-tavolo .elenco-posti { max-height: 52vh; }
+
+/* G14 · chi sei al tavolo: la tua pedina con l'animale, la griglia dei 24 animali e la fila degli 8 colori */
+.riga-animale { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); margin: 0; }
+.mia-pedina { width: var(--pedina); height: var(--pedina); flex: none; }
+.scelta-giocatore { display: grid; gap: var(--sp-3); }
+.griglia-animali { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); }
+.scelta-animale, .scelta-colore { position: relative; padding: 0; border: 0; border-radius: 50%; cursor: pointer; aspect-ratio: 1; }
+.scelta-animale { display: grid; place-items: center; background: var(--giocatore-1); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+.scelta-animale svg.animale { width: 92%; height: 92%; }
+.scelta-animale.g2, .scelta-colore.g2 { background: var(--giocatore-2); } .scelta-animale.g3, .scelta-colore.g3 { background: var(--giocatore-3); }
+.scelta-animale.g4, .scelta-colore.g4 { background: var(--giocatore-4); } .scelta-animale.g5, .scelta-colore.g5 { background: var(--giocatore-5); }
+.scelta-animale.g6, .scelta-colore.g6 { background: var(--giocatore-6); } .scelta-animale.g7, .scelta-colore.g7 { background: var(--giocatore-7); }
+.scelta-animale.g8, .scelta-colore.g8 { background: var(--giocatore-8); } .scelta-colore.g1 { background: var(--giocatore-1); }
+.scelta-animale[aria-checked="true"], .scelta-colore[aria-checked="true"] { box-shadow: 0 0 0 3px var(--tavolo), 0 0 0 6px var(--oro-400); }
+.fila-colori { display: grid; grid-template-columns: repeat(4, 2.75rem); justify-content: center; gap: var(--sp-2) var(--sp-3); }
+.scelta-colore { width: 2.75rem; height: 2.75rem; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }

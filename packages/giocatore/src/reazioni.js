@@ -1,0 +1,28 @@
+// Desco · le reazioni rapide al tavolo (piano «Ora», 07/12/2026): sei facce e sei frasi pronte, dal telefono alla TV,
+// vicino al posto di chi le manda, per circa 2 secondi. Niente chat libera: il tavolo accetta solo questi id.
+// Le frasi sono gentili e brevi; mai prese in giro.
+
+export const REAZIONI = Object.freeze([
+  { id: 'applauso', emoji: '👏', voce: 'Applauso' },
+  { id: 'ride', emoji: '😄', voce: 'Risata' },
+  { id: 'wow', emoji: '😮', voce: 'Sorpresa' },
+  { id: 'pensa', emoji: '🤔', voce: 'Ci penso' },
+  { id: 'cuore', emoji: '❤️', voce: 'Cuore' },
+  { id: 'dai', emoji: '💪', voce: 'Forza' },
+]);
+export const FRASI = Object.freeze([
+  { id: 'bella', testo: 'Bella giocata!' },
+  { id: 'ancora', testo: 'Ancora una?' },
+  { id: 'fortuna', testo: 'Che fortuna!' },
+  { id: 'attimo', testo: 'Un attimo!' },
+  { id: 'grazie', testo: 'Grazie!' },
+  { id: 'ciao', testo: 'Ciao a tutti!' },
+]);
+const TUTTE = new Map([...REAZIONI, ...FRASI].map((r) => [r.id, r]));
+/** La reazione se è una delle dodici, altrimenti null. */
+export const reazioneValida = (x) => (typeof x === 'string' && TUTTE.has(x) ? x : null);
+/** id → { id, emoji?, testo?, voce? } */
+export const reazione = (id) => TUTTE.get(id) || null;
+/** Quanto resta sulla TV (ms) e ogni quanto se ne può mandare una (ms). */
+export const REAZIONE_MS = 2200;
+export const REAZIONE_OGNI_MS = 1500;

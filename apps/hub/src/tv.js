@@ -6,9 +6,10 @@ import { tvSalottoHTML, mineLink, giraHTML } from './tv-salotto.js';
 import { LOGO, ICON } from './icons.js';
 import { esc } from './cards.js';
 import { capotavola, nomeDi, pedina } from './frasi.js';
-import { dato, codice, pedinaHTML, persona, stato, soloVoce } from './dati.js';
+import { dato, codice, pedinaHTML, persona, stato, soloVoce, coloreMembro } from './dati.js';
 import { PERCHE } from '../../../packages/leghe/src/privata.js';
 import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
+import { scena, chiaveScena } from './scena.js';
 
 /** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
 const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
@@ -40,7 +41,7 @@ function chiDecide(st){
 /** Fine sulla TV: «Ancora? Decide» e la persona che decide (la corona, la sua pedina e il nome). */
 function ancora(st){
   const c = chiDecide(st);
-  return `<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide</span>${c ? `${pedinaHTML({ nome: c.m.name, colore: c.i + 1, bot: !!c.m.bot })}<b>${esc(c.m.name)}</b>` : '<b>il capotavola</b>'}</p>`;
+  return `<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide</span>${c ? `${pedinaHTML({ nome: c.m.name, colore: coloreMembro(c.m, c.i), animale: c.m.animale, bot: !!c.m.bot })}<b>${esc(c.m.name)}</b>` : '<b>il capotavola</b>'}</p>`;
 }
 /** Il posto di chi ha il turno, se il momento comincia con «Tocca a…» e nomina proprio lui: allora il momento prende la
  *  sua pedina (la forma del posto acceso). Altrimenti null (il momento racconta altro: «Prende Anna»). Serve solo ai
@@ -78,7 +79,7 @@ export function righeEsitoLega(st, e, { classe = '', tu = true } = {}){
     const i = ms.findIndex((m) => m.id === r.id);
     const p = r.punti || 0;
     const v = e.tabellone ? dato({ valore: turno(r) }) : dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
-    return `<li>${persona({ nome: r.nome, colore: (i < 0 ? j : i) + 1, io: tu && !!(r.id && r.id === st.me?.id) })}${v}${r.oltre ? '<small class="tv-esito-perche">· oltre il limite del giorno</small>' : ''}</li>`;
+    return `<li>${persona({ nome: r.nome, colore: i < 0 ? (j % 8) + 1 : coloreMembro(ms[i], i), animale: ms[i]?.animale, io: tu && !!(r.id && r.id === st.me?.id) })}${v}${r.oltre ? '<small class="tv-esito-perche">· oltre il limite del giorno</small>' : ''}</li>`;
   }).join('');
   return `<ul class="esito-righe${classe ? ` ${classe}` : ''}">${righe}</ul>`;
 }
@@ -107,7 +108,7 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   const fascia = over && tavolo.includes('con-prese');
   return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}${fascia ? ' con-fascia' : ''}">${bars}${giraHTML()}
     <header class="tv-barra"><span class="marchio">${LOGO}Desco</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}<span class="tv-codice-barra"><span class="tv-codice-parola" aria-hidden="true">Tavolo</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</span></header>
-    <main class="tv-tavolo">${tavolo}</main>
+    <main class="tv-tavolo">${!over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code, st.table.played) }) : ''}${tavolo}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}</span></p>` : ''}
     ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`, { fascia }) : ''}
     ${impronta(st)}${mineLink(r.code)}

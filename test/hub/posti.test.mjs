@@ -123,7 +123,7 @@ test('«Eri seduto qui?»: a partita iniziata, chi arriva vede i posti scollegat
   const { table, zia } = await conZiaScollegata();
   const nuovo = { role: 'p' };
   const st = vista(table, nuovo, [zia.id]);
-  assert.deepEqual(postiDaRiprendere(st), [{ id: zia.id, nome: 'Zia', colore: 3 }]);
+  assert.deepEqual(postiDaRiprendere(st), [{ id: zia.id, nome: 'Zia', colore: 3, animale: undefined }]);
   const html = iniziataHTML(r, st, gameInfo('briscola'), { nome: 'Zia' });
   assert.match(html, /<h2 id="riprendi-titolo" class="riprendi-titolo">Eri seduto qui\?<\/h2>/);
   assert.equal(conta(html, /data-act="riprendi"/g), 1, 'un solo posto da riprendere');

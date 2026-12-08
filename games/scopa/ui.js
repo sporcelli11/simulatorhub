@@ -39,7 +39,7 @@ function pillole(v, team, { zeri = true, ...opts } = {}){
 
 /** Chi ha appena preso: la pedina e la frase («Prende Anna», «Scopa di Anna!»; a chi ha preso «Prendi», «Scopa!»). */
 /** Il colore di una persona (14 §2, --giocatore-N): l'ordine d'arrivo al tavolo, come le pedine (pedina di frasi.js). */
-const coloreDi = (st, seat) => (Math.max(0, (st?.table?.members || []).findIndex((m) => m.seat === seat)) % 8) + 1;
+const coloreDi = (st, seat) => { const ms = st?.table?.members || [], i = Math.max(0, ms.findIndex((m) => m.seat === seat)); return ms[i]?.colore || (i % 8) + 1; };
 
 /** Il valore di una carta nelle frasi della presa: «3», «asso», «fante», «cavallo», «re». */
 const VALORE = { 1: 'asso', 8: 'fante', 9: 'cavallo', 10: 're' };

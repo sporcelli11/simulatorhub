@@ -12,6 +12,7 @@ import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato } fr
 import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
 import { regoleHTML, passiHTML } from './regole.js';
+import { camminoHTML, leggi as leggiCammino } from './cammino.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 export const stagioneFeste = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
@@ -239,7 +240,7 @@ function menuCome(){
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
     <ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>
     <h2>Domande</h2><dl class="parole">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
-    <h2>Altro</h2><p class="altri-link"><a class="link" href="#/mazzo" data-nav>${ICON.carte}Il tuo mazzo</a><a class="link" href="#/giochi" data-nav>${ICON.regole}Tutti i giochi e le regole</a></p>
+    <h2>Altro</h2><p class="altri-link"><a class="link" href="#/cammino" data-nav>${ICON.medaglia}Il tuo cammino</a><a class="link" href="#/mazzo" data-nav>${ICON.carte}Il tuo mazzo</a><a class="link" href="#/giochi" data-nav>${ICON.regole}Tutti i giochi e le regole</a></p>
     <div class="barra-scelte"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a><button class="btn secondario" type="button" data-act="rivedi-aiuti">Rivedi i suggerimenti</button></div>
     <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.</span></p>
   </main></div>`;
@@ -250,7 +251,7 @@ export function menuScreen(r, { oggi = new Date() } = {}){
   const v = r.view;
   const html = v === 'gioca' ? menuCatalogo(oggi) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
     : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
-      : v === 'come' ? menuCome() : menuInizio(oggi);
+      : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo)) : menuInizio(oggi);
   return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || ''}`, html };
 }
 

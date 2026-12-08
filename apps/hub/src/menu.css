@@ -296,3 +296,16 @@ dialog#menu-tavolo .pillola[aria-checked="true"], dialog#menu-tavolo .pillola[ar
 dialog#menu-tavolo .foglio-chiudi .btn.icona { background: var(--incasso); color: var(--avorio); }
 dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400); }
 @media (hover: hover) { dialog#menu-tavolo .voce:hover, dialog#menu-tavolo .voce-aperta summary:hover { background: var(--incasso); } }
+
+/* G14 · «Il tuo cammino» (#/cammino, cammino.js): solo su questo telefono */
+.pagina-cammino { display: grid; gap: var(--sp-3); max-width: 32rem; margin: 0 auto; padding: var(--sp-3); }
+.cammino-testa { display: grid; gap: var(--sp-2); text-align: center; }
+.cammino-livello { margin: 0; font: var(--peso-display) var(--fs-6)/1 var(--font-titoli); color: var(--oro-400); }
+.cammino-conti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; text-align: center; }
+.cammino-conti li { display: grid; padding: var(--sp-2); border-radius: var(--r-2); background: var(--superficie); }
+.cammino-conti b { font: var(--peso-display) var(--fs-5)/1.1 var(--font-titoli); }
+.cammino-traguardi { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.cammino-traguardi li { display: flex; align-items: center; gap: var(--sp-2); min-height: 2.75rem; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-2); background: var(--superficie); }
+.cammino-traguardi li.preso { background: var(--oro-400); color: var(--inchiostro-900); font-weight: var(--peso-forte); }
+.cammino-traguardi li.da-prendere { color: var(--testo-2); }
+.cammino-traguardi .ico { width: 1.25rem; height: 1.25rem; flex: none; }

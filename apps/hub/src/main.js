@@ -35,7 +35,10 @@ import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
 import { creaCoda, fattoreRitmo } from './coda.js';
 import { avviso } from './avviso.js';   // avviso breve (toast) in basso
-import { connectTable, createTableOnline, savedName, saveName, guestKey, AVVISI_RETE } from './net.js';
+import { connectTable, createTableOnline, savedName, saveName, guestKey, AVVISI_RETE, savedAnimale, saveAnimale, savedColore, saveColore } from './net.js';
+import { segnaScelta } from './giocatore.js';
+import { mostraReazioni } from './nuvolette.js';
+import { registra as registraCammino, festaHTML } from './cammino.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello } from './menu.js';
@@ -46,7 +49,7 @@ import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { tvScreen } from './tv.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
@@ -113,7 +116,7 @@ const route = () => {
     if (h[2] === 'computer' && g.stato === 'gioca') return { page: 'menu', view: 'computer', id: h[1] };
     return { page: 'menu', view: 'gioco', id: h[1] };
   }
-  if (['entra', 'mazzo', 'come'].includes(h[0])) return { page: 'menu', view: h[0] };
+  if (['entra', 'mazzo', 'come', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
   if (h[0] === 'leghe') return { page: 'menu', view: h[1] === 'nuova' ? 'lega-nuova' : 'leghe' };
   if (h[0] === 'lega' && CODICE_LEGA_RE.test(h[1] || '')) return { page: 'menu', view: 'lega', code: h[1] };
   return { page: 'menu', view: 'inizio' };
@@ -208,6 +211,7 @@ function mostra(st){
   // tocca a te (turno.js): lo stesso segnale del nastro «Tocca a te» appena disegnato; vibra sul passaggio del turno,
   // non a ogni disegno
   turno.mostra(shown, { telefono: route().page === 'telefono', nastro: !!app.querySelector(NASTRO) });
+  mostraReazioni(shown, { tv: route().page === 'tv' });
   suoniDelloStato(shown);
   aggiornaMenuTavolo(ctxTavolo());
   aggiornaFogli(ctxTavolo());
@@ -372,7 +376,7 @@ function renderPhone(r, st){
     }
     // con il nome ricordato ci si siede da soli (il saluto parte con il collegamento): niente modulo che lampeggia (S16)
     if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Ti siedi al tavolo ${codiceInFrase(r.code)} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
-    return paint('fermo:nome', nomeHTML(r, st, intent ? gameInfo(intent.game) : g, { bars, apre: !!intent, error: lastError }));
+    return paint('fermo:nome', nomeHTML(r, st, intent ? gameInfo(intent.game) : g, { bars, apre: !!intent, error: lastError, animale: savedAnimale(), colore: savedColore() }));
   }
   // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
   if (st.me.seat == null && st.table.phase !== 'salotto') return paint('aspetta', aspettaHTML(r, st, g, { bars }));
@@ -380,7 +384,7 @@ function renderPhone(r, st){
   if (st.table.phase === 'salotto' || !ui || !st.view){
     return paint('salotto', lobbyHTML(r, st, g, { bars, modo: modoTavolo(r.code, st), contro: controTavolo(r.code), livello: livelloComputer(st.table.game), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio }));
   }
-  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st) }), true);
+  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st), festa: festaHTML(registraCammino(st, ricordo)) }), true);
 }
 
 /** Dove si vede il tavolo (studio «Dove e contro chi»): 'tv' se il capotavola l'ha scelto in «Dove si vede il tavolo»
@@ -522,7 +526,18 @@ document.addEventListener('click', (e) => {
       ricordaModo(id, m);
       return apriContro(id, m);
     }
-    case 'cambia-nome': return chiediNome(shown?.me?.name || savedName());   // il nome al tavolo («Nonna 2»)
+    case 'cambia-nome': return chiediNome(shown?.me?.name || savedName(), { animale: savedAnimale(), colore: mioColore() });   // il nome al tavolo («Nonna 2»)
+    case 'reazioni': return apriReazioni();
+    case 'reazione': if (conn) conn.send({ t: 'reazione', r: a.dataset.r }); if (!a.closest('dialog')) a.disabled = true; return chiudiPiano(a.closest('dialog'));
+    case 'reazioni-si': if (conn && shown?.me?.capo) conn.send({ t: 'reazioni', si: a.dataset.val === 'si' }); return;
+    case 'scegli-animale': return chiediAnimale({ animale: savedAnimale(), colore: savedColore() });
+    case 'animale': case 'colore': {
+      // G14: un tocco salva; al tavolo il saluto lo dice subito a tutti (il colore solo se nessun altro ce l'ha)
+      if (act === 'animale') saveAnimale(a.dataset.id); else saveColore(a.dataset.val);
+      segnaScelta(a.closest('.scelta-giocatore'), { animale: savedAnimale(), colore: savedColore() });
+      if (conn && shown?.me) conn.hello(shown.me.name);
+      return;
+    }
     case 'nome-pronto': return siediti(a.dataset.nome);   // un tocco e ti siedi con quel nome (backlog #15)
     case 'cambia-gioco': return apriCambiaGioco(ctxTavolo());
     case 'come-tv': return castHelp(r.code);
@@ -617,6 +632,8 @@ function toccaCoppia(id){
   render();
 }
 /** Ci si siede con un nome (il modulo del nome o un nome pronto, backlog #15): il saluto al tavolo con il nome. */
+/** Il colore da segnare nel foglio «Chi sei al tavolo»: quello che il tavolo mi ha dato, se sono seduto (G14). */
+const mioColore = () => shown?.table?.members?.find((m) => m.id === shown?.me?.id)?.colore || savedColore();
 function siediti(name){
   if (!conn) return;
   screenKey = ''; helloKey = shown ? `${shown.table.phase}:${shown.table.played}` : helloKey;

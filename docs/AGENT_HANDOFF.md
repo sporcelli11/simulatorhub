@@ -764,3 +764,20 @@ fuori dal repository (il repository è pubblico).
   sotto i posti e nella barra); dopo il nome il pulsante dice sempre «Siediti». Da decidere nella pagina privata
   «Ridondanze: da decidere» (https://claude.ai/artifact/5FxYncwXQyzfoM6SpoGL47): un catalogo solo invece di tre
   («Che gioco?», «Tutti i giochi», categorie) e il telefono essenziale quando c'è la TV.
+- Passo 34 (08/12/2026): **lavoro «Ora» di G14** (Desco più videogioco, senza account).
+  - Giocatore: `packages/giocatore/src/` (avatar: 24 animali e 8 colori; nomi: filtro delle parole offensive, parola per
+    parola, senza bloccare Cazzaniga o Troiano; reazioni: 6 facce e 6 frasi) e `apps/hub/src/animali.js` (i disegni,
+    nostri). Il tavolo tiene `animale` e `colore` del membro (il colore scelto se è libero, poi il primo libero; anche il
+    computer), rifiuta i nomi offensivi; nuovi messaggi `rinomina`, `togli` (capotavola, nel salotto), `reazione`,
+    `reazioni` (il capotavola le spegne). `stateFor`: `colore`, `animale`, `table.reazioni`, `table.reazioniOra`
+    (`n` crescente), `table.vinti` a fine partita. Le pedine usano `coloreMembro` e `dentroPedina` (dati.js): l'animale
+    al posto dell'iniziale, `data-chi` per trovare il posto.
+  - Telefono: «Cambia animale» nella pagina del nome, il foglio «Chi sei al tavolo» (nome, animale, colore);
+    ricordati in `tavolata.animale` e `tavolata.colore`. Reazioni: tondo in alto in partita, voce del menu nel salotto,
+    «Ancora una?» a fine partita per chi non decide; la TV le mostra 2,2 s vicino alla pedina (nuvolette.js); sui
+    telefoni solo senza TV.
+  - Fine partita che festeggia e «Il tuo cammino» (`cammino.js`, ricordo `tavolata.cammino`, rotta `#/cammino`, link in
+    «Come funziona»): +40 a partita, +60 a chi vince, +20 per un gioco nuovo; livelli 100, 150, 200…; 9 traguardi.
+    Solo sul telefono, mai nelle classifiche. «Rigioca» diventa «Ancora una», grande.
+  - Mazzo sigillato in vista: etichetta «Mazzo sigillato» al via (telefono e TV), «Controlla» con il bordo d'oro.
+  - Regole: CLAUDE.md e DECISIONI G5 aggiornate, nuova G14. DA VERIFICARE SU IPHONE (emoji delle reazioni e disegni).
