@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { GAMES } from '../../games/index.js';
 import { createMatch, resolveOptions } from '../../packages/engine/src/match.js';
 
-const { phoneGameHTML, finePiede, ULTIMA_PRESA, SENZA_FONTE, chipUltimaPresa, carteUltimaPresa } = await import('../../apps/hub/src/partita.js');
+const { phoneGameHTML, finePiede, ULTIMA_PRESA, SENZA_FONTE, chipUltimaPresa, carteUltimaPresa, ESSENZIALE_CON_TV, essenziale } = await import('../../apps/hub/src/partita.js');
 const { tvScreen } = await import('../../apps/hub/src/tv.js');
 const UI = {};
 for (const id of Object.keys(GAMES)) UI[id] = (await import(`../../games/${id}/ui.js`)).default;
@@ -417,3 +417,27 @@ test('serata a fine partita (scelta D5): da due partite in poi, chi ne ha vinte 
   assert.deepEqual([...html.matchAll(/<span class="fine-serata-nome">([^<]+)<\/span><b>(\d+)<\/b>/g)].map((m) => m[1] + m[2]), ['Bruno2', 'Nonna Ada1', 'Anna0']);
   assert.equal(serataHTML({ table: { members: [], serata: null } }), '');
 });
+
+// Ridondanze, scelta A dell'08/12: con la TV collegata il telefono tiene tavola, momento e mano; i conti della barra
+// spariscono e la classe «essenziale» toglie i posti (partita.css). Senza TV e negli altri giochi non cambia niente.
+for (const id of Object.keys(SEATS)){
+  test(`${id}: telefono essenziale solo con la TV collegata e solo nei giochi con le prese`, () => {
+    const m = play(id, { until: (mm, k) => k > 12 && mm.legal(0).length > 0 });
+    const st = stateFor(id, m, 0, 'partita');
+    const senza = phoneGameHTML({ code: 'ABCDE' }, { ...st, table: { ...st.table, tv: 0 } }, UI[id], null);
+    const con = phoneGameHTML({ code: 'ABCDE' }, { ...st, table: { ...st.table, tv: 1 } }, UI[id], null);
+    assert.doesNotMatch(senza, /\bessenziale\b/, 'senza TV non cambia niente');
+    if (ESSENZIALE_CON_TV.includes(id)){
+      assert.match(con, /<div class="tel [^"]*\bessenziale\b/);
+      assert.doesNotMatch(con, /class="tel-conti"/, 'i conti stanno sulla TV');
+      assert.match(con, /class="tel-tavolo"/, 'le carte in tavola restano');
+      assert.match(con, /class="tel-mano cassetto"/, 'la mano resta');
+    } else {
+      assert.doesNotMatch(con, /\bessenziale\b/, 'qui i posti sono il gioco');
+      assert.equal(/class="tel-conti"/.test(con), /class="tel-conti"/.test(senza));
+    }
+    // chi guarda senza posto e la fine partita restano come sono
+    assert.equal(essenziale({ ...st, table: { ...st.table, phase: 'fine', tv: 1 } }), false);
+    assert.equal(essenziale({ ...st, me: { ...st.me, seat: null }, table: { ...st.table, tv: 1 } }), false);
+  });
+}

@@ -453,3 +453,32 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .festa-traguardo .ico { width: 1.25rem; height: 1.25rem; }
 .tel-fine-piede .btn.ancora-una { flex: 1.6; font-size: var(--fs-4); }
 .controlla-evidente { border-color: var(--oro-400); color: var(--oro-200, var(--oro-400)); }
+
+/* Telefono essenziale con la TV (ridondanze, scelta A dell'08/12; partita.js, essenziale): con la TV collegata, nei
+   giochi con le prese, il telefono è la mano sotto il bordo del tavolo. Restano le carte in tavola (servono per
+   scegliere la presa), il momento e la mano; posti, conti e mazzo contato sono sulla TV. La tavola sta al centro del
+   panno, da sola, e le carte crescono nello spazio lasciato dai posti; la mano cresce fino al 19% dell'altezza.
+   Il Rubamazzo tiene i mazzetti degli altri (sono bersagli della mossa) con pedina e nome, senza i dorsi. */
+.tel.essenziale .tel-tavolo .bt-posto, .tel.essenziale .tel-tavolo .sc-posto, .tel.essenziale .tel-tavolo .sn-posto,
+.tel.essenziale .tel-tavolo .ts-posto, .tel.essenziale .tel-tavolo .ts-punteggio, .tel.essenziale .tel-tavolo .sn-coppia,
+.tel.essenziale .tel-tavolo .sn-info, .tel.essenziale .tel-tavolo .rm-dorsi,
+.tel.essenziale .tel-tavolo .sc-mazzo .conta, .tel.essenziale .tel-tavolo .rm-mazzo .conta,
+.tel.essenziale .tel-tavolo .ts-monte .conta, .tel.essenziale .tel-tavolo .bt-sotto .conta,
+.tel.essenziale .tel-tavolo .rm-mazzetto .conta { display: none; }
+.tel.essenziale .tel-tavolo div.bt, .tel.essenziale .tel-tavolo .sc, .tel.essenziale .tel-tavolo .sn,
+.tel.essenziale .tel-tavolo .ts { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); height: auto; min-height: 100%; }
+.tel.essenziale .tel-tavolo .bt-centro, .tel.essenziale .tel-tavolo .sc-centro, .tel.essenziale .tel-tavolo .sn-centro,
+.tel.essenziale .tel-tavolo .ts-centro { width: 100%; }
+.tel.essenziale .mano { --cw: min(var(--cw-mano), 19vh); }
+/* le carte in tavola: la misura più grande che sta senza i posti (niente lati, niente riga in alto) */
+.tel.essenziale .tel-tavolo .bt-centro { --cw: max(64px, min(22vw, 11vh)); flex-direction: column; gap: var(--spazio-2); }
+/* Briscola: le carte giocate in mezzo, il mazzo con la briscola sotto, più piccolo (accanto uscivano a sinistra) */
+.tel.essenziale .tel-tavolo .bt-giocate { order: -1; }
+.tel.essenziale .tel-tavolo div.bt .bt-mazzo { --cw: 56px; margin-bottom: 1.75rem; align-self: center; }
+.tel.essenziale .tel-tavolo .ts-centro { --cw: max(64px, min(20vw, 11vh)); }
+.tel.essenziale .tel-tavolo .sc { --lati: 0px; }
+.tel.essenziale .tel-tavolo .sc-centro.sc-gioco, .tel.essenziale .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(190px + 2 * min(var(--cw-mano), 19vh)); }
+.tel.essenziale .tel-tavolo .sn-centro.sn-gioco { --sn-fuori: calc(190px + .3 * min(var(--cw-mano), 19vh) + 1.7 * min(18.5vw, 118px, 15vh));
+  --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - 2px) / (var(--fila) * 1.12 - .12)),
+    calc((100vh - var(--sn-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
+.tel.essenziale .tel-tavolo .sn.sn-mano-lunga .sn-centro.sn-gioco { --sn-fuori: calc(198px + .3 * min(var(--cw-mano), 19vh) + 3.4 * min(calc((100vw - 2 * var(--margine-pagina) - 24px) / 5 - .5px), 92px, 10.5vh)); }

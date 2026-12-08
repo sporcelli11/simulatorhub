@@ -508,6 +508,12 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prossimo passo: mazzo sigillato sopra questo passo, batteria, pubblicazione.
 
 
+### 2026-12-08 pomeriggio · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: scelte della pagina «Ridondanze» (passo 35, DECISIONI G15): titolo «Scegli il gioco», cataloghi come sono;
+  telefono essenziale con la TV nei giochi con le prese.
+- Prove: vedi il diario del passo 35.
+- Prossimo passo: «Poi» di G14 con l'account; ogni ritocco del tavolo con frontend-design.
+
 ### 2026-12-08 · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
 - Fatto: lavoro «Ora» di G14 (passo 34 del diario): animale e colore del giocatore, filtro dei nomi, il capotavola
   rinomina o toglie, reazioni sulla TV, fine partita che festeggia, «Il tuo cammino» sul telefono, mazzo sigillato in

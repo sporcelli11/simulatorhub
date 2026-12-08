@@ -138,12 +138,12 @@ function moduloCodice(etichetta){
     </form>`;
 }
 
-/** «Che gioco?» (dopo «Gioca»): Classici e Natale, tutti i giochi pronti, con i filtri. Il tocco su un gioco apre il
+/** «Scegli il gioco» (era «Che gioco?» fino all'08/12) (dopo «Gioca»): Classici e Natale, tutti i giochi pronti, con i filtri. Il tocco su un gioco apre il
  *  foglio «Come giocate a …?» (main.js). Gli indirizzi vecchi #/modo/<modo> portano qui. */
 const FILTRI = [['tutti', 'Tutti'], ['natale', 'Natale'], ['due', 'In due'], ['tanti', 'In tanti'], ['veloci', 'Veloci']];
 function menuCatalogo(oggi){
   const feste = stagioneFeste(oggi);
-  return `<div class="pagina catalogo">${testa('Che gioco?', '#/', 'h1')}
+  return `<div class="pagina catalogo">${testa('Scegli il gioco', '#/', 'h1')}
   <main class="contenuto">
     <div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([f, t], i) => `<button type="button" class="chip" data-act="filtro" data-f="${f}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
     ${scaffale('classici', feste)}

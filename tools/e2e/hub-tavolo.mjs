@@ -1,5 +1,5 @@
 // Prova nel browser (L1) del Gaming Hub sui percorsi della Home ripensata del 07/12: l'Inizio è un benvenuto con «Gioca»;
-// «Gioca» porta a «Che gioco?» (Classici prima, poi Natale) e il tocco sul gioco apre «Con gli amici» o «Contro il
+// «Gioca» porta a «Scegli il gioco» (Classici prima, poi Natale) e il tocco sul gioco apre «Con gli amici» o «Contro il
 // computer» (studio «Dove e contro chi» del 07/12: il tavolo è l'unico posto dove si prepara la partita). Una TV
 // (la pagina che si trasmette) e due telefoni giocano una briscola intera mentre una terza persona arriva a partita
 // iniziata e si siede dopo; poi «Cambia gioco» (S27) porta alla tombola, il capotavola lascia il tavolo, e una partita
@@ -54,7 +54,7 @@ async function giocaCarta(p){
 const testi = (p, sel) => p.$$eval(sel, (els) => els.map((e) => e.textContent.trim()));
 /** Il codice del tavolo dall'indirizzo (#/t/CODICE): il telefono non lo scrive nella testata (08 R4). */
 const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
-/** Inizio → «Gioca» → «Che gioco?» (Home ripensata del 07/12). */
+/** Inizio → «Gioca» → «Scegli il gioco» (Home ripensata del 07/12). */
 async function vaiAiGiochi(p){
   await p.click('.inizio .gioca-home');
   await p.waitForSelector('.catalogo .scaffale');
@@ -117,7 +117,7 @@ try {
   assert.equal(await anna.inputValue('.inizio input[name="code"]'), 'ABC');
   await anna.fill('.inizio input[name="code"]', '');
 
-  step('«Gioca» → «Che gioco?»: Classici prima, poi Natale; tutti i giochi');
+  step('«Gioca» → «Scegli il gioco»: Classici prima, poi Natale; tutti i giochi');
   await vaiAiGiochi(anna);
   const scaffali = await testi(anna, '.catalogo .scaffale h2');
   assert.match(scaffali[0], /^Classici/, `primo scaffale: ${scaffali[0]}`);
@@ -133,7 +133,7 @@ try {
   await anna.goto(`${srv.url}/#/gioco/briscola`); await anna.waitForSelector('.scheda-gioco [data-act="scegli-modo"]');
   await shot(anna, '03-scheda');
 
-  step('«Che gioco?» → Briscola → «Con gli amici» apre il tavolo; nome; il codice piccolo in alto, «Dove si vede il tavolo»');
+  step('«Scegli il gioco» → Briscola → «Con gli amici» apre il tavolo; nome; il codice piccolo in alto, «Dove si vede il tavolo»');
   await anna.goto(`${srv.url}/#/gioca`); await giocaA(anna, 'briscola', 'amici');
   await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
   await anna.waitForSelector('.salotto .dove-tavolo');

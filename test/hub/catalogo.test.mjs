@@ -26,7 +26,7 @@ test('i Classici vengono prima del Natale, e Briscola è la prima', () => {
 });
 
 for (const oggi of ['2026-12-04T10:00:00', '2026-06-15T10:00:00', '2027-01-05T10:00:00']){
-  test(`«Che gioco?» al ${oggi.slice(0, 10)}: «Classici» è il primo scaffale, Briscola la prima carta`, () => {
+  test(`«Scegli il gioco» al ${oggi.slice(0, 10)}: «Classici» è il primo scaffale, Briscola la prima carta`, () => {
     const { html } = menuScreen({ view: 'gioca' }, { oggi: new Date(oggi) });
     const titoli = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((m) => m[1].trim());
     const iCl = titoli.findIndex((t) => /^Classici/.test(t)), iNa = titoli.findIndex((t) => /Natale/.test(t));
@@ -85,14 +85,14 @@ test('inizio sul telefono: al massimo 15 parole (09 §2.5); «Usa come tavolo» 
   assert.equal(w.includes('Gratis'), false, 'nessuna promessa «Gratis» sotto il marchio');
 });
 
-test('«Che gioco?»: tutti gli 11 giochi pronti, nessuno sparisce; il tocco apre il foglio «Come giocate a …?» (data-apri)', () => {
+test('«Scegli il gioco»: tutti gli 11 giochi pronti, nessuno sparisce; il tocco apre il foglio «Come giocate a …?» (data-apri)', () => {
   const html = menuScreen({ view: 'gioca' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
   const ids = [...html.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(ids.length, 11);
   assert.ok(ids.includes('tombola') && ids.includes('mercante-in-rete'));
   assert.equal((html.match(/data-apri="/g) || []).length, 11);
   assert.ok(!/chip-modo/.test(html), 'niente chip del modo');
-  assert.match(html, /<h1 class="barra-titolo">Che gioco\?<\/h1>/);
+  assert.match(html, /<h1 class="barra-titolo">Scegli il gioco<\/h1>/);
 });
 
 test('la stagione delle feste va dal 1° dicembre al 6 gennaio', () => {
@@ -223,7 +223,7 @@ test('scheda (08 S8): niente «Come giocate?» scritto, un solo pulsante princip
     assert.ok(!/Come giocate\?/.test(html), `${id}: la domanda sta nel foglio`);
     assert.ok(!/si impara|Facile:/.test(html), `${id}: niente riga della difficoltà (R7)`);
     assert.match(html, pulsante('scegli-modo', 'Gioca'), `${id}: «Gioca» apre il foglio dei modi`);
-    assert.match(html, /href="#\/gioca"/, `${id}: si torna a «Che gioco?»`);
+    assert.match(html, /href="#\/gioca"/, `${id}: si torna a «Scegli il gioco»`);
     assert.equal(azioni(html), 1);
   }
 });

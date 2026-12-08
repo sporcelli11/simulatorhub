@@ -158,6 +158,17 @@ export function adattaBarra(radice = document){
   barraVista = `${chiave}#${via ? 1 : 0}`;
 }
 
+/**
+ * Telefono essenziale con la TV (ridondanze, scelta A dell'utente dell'08/12): quando la TV è collegata, nei giochi
+ * con le prese il telefono tiene le carte in tavola, il momento («Tocca a te») e la mano; posti e conti degli altri, e
+ * i tuoi nella barra, stanno solo sulla TV. Senza TV non cambia niente. Cucù, Sette e mezzo, Burraco, Scala 40 e
+ * Mercante restano come sono: lì i posti sono il gioco (le carte da scambiare, i giochi a cui attaccare).
+ */
+export const ESSENZIALE_CON_TV = Object.freeze(['briscola', 'tressette', 'scopa', 'scopone', 'rubamazzo']);
+export function essenziale(st){
+  return st?.table?.phase !== 'fine' && st?.me?.seat != null && st.table.tv > 0 && ESSENZIALE_CON_TV.includes(st.table.game);
+}
+
 /** Con il ritmo «calmo», dopo una presa il computer aspetta un tocco (studio «Dove e contro chi», P2). */
 const PULSANTE_CONTINUA = `<p class="tel-continua"><button class="bt chiaro" type="button" data-act="continua">${ICON.gioca}<span>Continua</span></button></p>`;
 export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '', festa = '' } = {}){
@@ -165,6 +176,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   const over = st.table.phase === 'fine';
   const air = onAir(r.code);
   const seduto = st.me?.seat != null;
+  const ess = essenziale(st);
   // S28: in modo TV, con la TV collegata, la classifica completa è sulla TV; qui il tuo risultato e le azioni
   const corta = over && seduto && modoTavolo(r.code) === 'tv' && st.table.tv > 0;
   const riga = corta ? rigaRisultato(ui.result(st)) : null;
@@ -181,10 +193,10 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${festa}${prese}${esito}${serataHTML(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
-  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}
+  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}">${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
-      <span class="tel-gioco">${g.name}</span>${!over && seduto && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}
+      <span class="tel-gioco">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${sigillo}${ui.table(st, seduto ? sel : null)}</section>
     ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`

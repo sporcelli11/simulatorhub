@@ -781,3 +781,9 @@ fuori dal repository (il repository è pubblico).
     Solo sul telefono, mai nelle classifiche. «Rigioca» diventa «Ancora una», grande.
   - Mazzo sigillato in vista: etichetta «Mazzo sigillato» al via (telefono e TV), «Controlla» con il bordo d'oro.
   - Regole: CLAUDE.md e DECISIONI G5 aggiornate, nuova G14. DA VERIFICARE SU IPHONE (emoji delle reazioni e disegni).
+- Passo 35 (08/12/2026): **scelte della pagina «Ridondanze»** (DECISIONI G15). Il catalogo dopo «Gioca» si chiama
+  «Scegli il gioco»; i tre cataloghi restano. Telefono essenziale con la TV (`essenziale(st)` e `ESSENZIALE_CON_TV` in
+  partita.js, classe `.tel.essenziale`, regole in fondo a partita.css): nei giochi con le prese, con `table.tv > 0`, il
+  telefono non disegna i conti nella barra e il CSS toglie posti, coppie, punteggio e mazzo contato; la tavola sta al
+  centro, più grande; la mano arriva al 19% dell'altezza; nella Briscola le carte giocate stanno sopra il mazzo. Prova in
+  test/hub/partita.test.mjs. DA VERIFICARE SU IPHONE.

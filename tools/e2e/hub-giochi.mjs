@@ -1,4 +1,4 @@
-// Prova nel browser di tutti i giochi accesi nel catalogo (L1): per ciascuno Anna tocca il gioco in «Che gioco?» e
+// Prova nel browser di tutti i giochi accesi nel catalogo (L1): per ciascuno Anna tocca il gioco in «Scegli il gioco» e
 // «Con gli amici»: il tavolo si apre. La TV apre la pagina del tavolo, gli altri entrano con il link, il capotavola
 // siede i computer dal posto vuoto («Computer») e dà il via; poi i telefoni giocano a caso (carte con un tocco o due,
 // pulsanti del gioco) per un certo numero di mosse. Per i giochi con il computer, poi, una partita da soli da

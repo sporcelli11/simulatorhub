@@ -289,3 +289,18 @@ Pagina privata «Desco più videogioco» (https://claude.ai/artifact/S15SQ5x9Xdf
 - **Fisse**: mai una posta sulle partite, mai premi a sorte, mai vantaggi in partita, niente conti alla rovescia, niente
   premio per chi torna ogni giorno, acquisti spenti di base fra i 14 e i 17 anni. Prima di vendere qualcosa serve il
   controllo di un legale.
+
+## G15 · 08/12/2026 · Ridondanze che cambiano il percorso (decisioni dell'utente)
+
+Pagina privata «Ridondanze: da decidere» (https://claude.ai/artifact/5FxYncwXQyzfoM6SpoGL47), risposte nei commenti
+dell'08/12.
+
+- **Cataloghi: restano come sono** (opzione B). «Tutti i giochi» e le pagine di categoria («Classici») tengono il loro
+  ingresso. Cambia solo il titolo del catalogo dopo «Gioca»: da «Che gioco?» a **«Scegli il gioco»**.
+- **Telefono essenziale con la TV** (opzione A). Con la TV collegata, nei giochi con le prese (Briscola, Tressette,
+  Scopa, Scopone, Rubamazzo) il telefono tiene le carte in tavola, il momento («Tocca a te») e la mano; posti, conti
+  degli altri, i tuoi conti nella barra e il mazzo contato stanno solo sulla TV. Il Rubamazzo tiene i mazzetti degli
+  altri (sono bersagli della mossa) con pedina e nome. Senza TV non cambia niente. Cucù, Sette e mezzo, Burraco,
+  Scala 40 e Mercante restano come sono: lì i posti sono il gioco. La fine partita resta quella di S28.
+- **Il tavolo va riordinato** («lo vedo ancora molto confusionario»): ogni ritocco del tavolo passa dalla guida di
+  frontend-design (un elemento forte, il resto quieto).
