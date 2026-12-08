@@ -184,7 +184,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}">${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
-      <span class="tel-gioco">${g.name}</span>${!over && seduto && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false ? PULSANTE_REAZIONI : ''}
+      <span class="tel-gioco">${g.name}</span>${!over && seduto && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${sigillo}${ui.table(st, seduto ? sel : null)}</section>
     ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`

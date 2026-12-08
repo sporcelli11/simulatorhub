@@ -84,7 +84,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
     <div class="voci">
       ${g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : ''}
       ${voce('invita', 'condividi', 'Invita', `data-code="${code}"`)}
-      ${st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' ? voce('reazioni', 'reazione', 'Manda una reazione') : ''}
+      ${st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : ''}
       <fieldset class="voce-conferma"><legend>Conferma la carta</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
