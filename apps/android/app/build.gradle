@@ -9,7 +9,7 @@ android {
   compileSdk 34
   defaultConfig {
     applicationId 'it.desco.app'
-    minSdk 24          // Android 7
+    minSdk 26          // Android 8
     targetSdk 34
     versionCode appCode
     versionName appVersion
