@@ -316,6 +316,17 @@ try {
     assert.equal(await gino.locator('#aiuto-tv[open]').count(), 0);
   }
 
+  console.log('· app Desco per Android: «TV» chiede all\'app la lista degli schermi (ponte DescoApp) e la risposta «collegata» la segna');
+  {
+    const APP = () => { window.DescoApp = { collegaTv(c){ window.__chiesto = c; setTimeout(() => window.__descoTv({ stato: 'collegata', codice: c, nome: '[TV] Prova' }), 50); }, scollegaTv(){ window.__scollegata = true; }, versione: () => '0.1.0' }; };
+    const ugo = await page({ ...devices['Pixel 7'] }, 'Ugo', APP);
+    const c = await apriConTv(ugo, 'briscola', 'Ugo');
+    await ugo.click('.salotto [data-act="dove"][data-val="tv"]');
+    await ugo.waitForFunction(() => window.__chiesto);
+    assert.equal(await ugo.evaluate(() => window.__chiesto), c);
+    assert.equal(await ugo.locator('#aiuto-tv[open]').count(), 0, 'nell\'app niente foglio d\'aiuto: la lista è dell\'app');
+  }
+
   console.log('· Android senza Cast (Samsung Internet): il foglio dà l\'indirizzo da aprire sul computer');
   {
     const lia = await page({ ...devices['Pixel 7'] }, 'Lia');

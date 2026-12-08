@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' }
+
+def appVersion = '0.1.0'
+def appCode = 1
+
+android {
+  // Identificativo PROVVISORIO, da confermare con l'utente prima di Google Play (lì non si cambia più)
+  namespace 'it.desco.app'
+  compileSdk 34
+  defaultConfig {
+    applicationId 'it.desco.app'
+    minSdk 24          // Android 7
+    targetSdk 34
+    versionCode appCode
+    versionName appVersion
+    // il sito che l'app apre (lo stesso del browser): si cambia qui quando ci sarà il dominio di Desco
+    buildConfigField 'String', 'SITO', '"https://simulatorhub.s-porcelli.workers.dev/"'
+    buildConfigField 'String', 'CAST_APP_ID', '"6FCB88E9"'
+  }
+  buildFeatures { buildConfig true }
+  // Firma: nessuna chiave nel repository (è pubblico). Con DESCO_KEYSTORE si firma con la chiave di Desco (da creare
+  // con l'utente prima di Google Play); senza, la build di prova usa la chiave di debug
+  signingConfigs {
+    desco {
+      def ks = System.getenv('DESCO_KEYSTORE')
+      if (ks) {
+        storeFile file(ks)
+        storePassword System.getenv('DESCO_KEYSTORE_PASSWORD')
+        keyAlias System.getenv('DESCO_KEY_ALIAS') ?: 'desco'
+        keyPassword System.getenv('DESCO_KEY_PASSWORD') ?: System.getenv('DESCO_KEYSTORE_PASSWORD')
+      }
+    }
+  }
+  buildTypes {
+    release {
+      minifyEnabled false
+      signingConfig System.getenv('DESCO_KEYSTORE') ? signingConfigs.desco : signingConfigs.debug
+    }
+  }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+  testOptions { unitTests.returnDefaultValues = true }
+  lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+  implementation 'androidx.mediarouter:mediarouter:1.7.0'
+  implementation 'com.google.android.gms:play-services-cast-framework:21.5.0'
+  implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+  testImplementation 'junit:junit:4.13.2'
+}

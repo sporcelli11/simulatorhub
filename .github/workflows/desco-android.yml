@@ -1,0 +1,49 @@
+name: Desco app Android
+
+# L'app Desco per Android (apps/android, DECISIONI G17): il sito dentro l'app e «Collega la TV» con la lista degli schermi
+# di casa (Chromecast con il ricevitore «Desco», TV Samsung Tizen). Qui: test di unità e APK di prova (chiave di debug).
+# Niente pubblicazione: l'APK resta negli Artifacts dell'esecuzione (30 giorni).
+on:
+  push:
+    branches:
+      - claude/vibrant-cerf-nvguw5
+    paths:
+      - 'apps/android/**'
+      - '.github/workflows/desco-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desco-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Test e APK
+        working-directory: apps/android
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle --no-daemon testReleaseUnitTest assembleRelease
+          v=$(grep -oE "appVersion = '[^']+'" app/build.gradle | grep -oE "[0-9][^']*")
+          sha=$(git rev-parse --short HEAD)
+          mkdir -p ../../apk-out
+          cp app/build/outputs/apk/release/app-release.apk "../../apk-out/Desco-$v-prova-$sha.apk"
+          (cd ../../apk-out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt && ls -l)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desco-apk
+          path: apk-out/
+          retention-days: 30

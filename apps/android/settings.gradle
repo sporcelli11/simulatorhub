@@ -1,0 +1,11 @@
+// Desco · app Android: il sito dentro l'app e un vero «Collega la TV» con la lista degli schermi di casa
+// (DECISIONI G17). Si costruisce nel workflow .github/workflows/desco-android.yml.
+pluginManagement {
+  repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+  repositories { google(); mavenCentral() }
+}
+rootProject.name = 'desco'
+include ':app'
