@@ -254,6 +254,21 @@ Non c'è niente da chiamare: le partite le scrive **solo il tavolo**, e non esis
 traguardo, descoin, quando, gioco }], ultimaPartita: { gioco, finita, descoin, traguardi } | null }`. La prima volta crea
 la riga con i 500 Descoin d'inizio. Chiede i consensi di oggi (403 `consensi-mancanti`). Niente id di partite o utenti.
 
+### `GET /api/io/amici?gioco=<id>&periodo=settimana|mese` (G14)
+
+Come le classifiche, ma solo tu e chi si è seduto al tuo tavolo negli ultimi 90 giorni; basta una partita. La tua riga
+ha `io: true`.
+
+### `POST /api/io/ospite` (G14)
+
+Corpo `{ "chiave": "<32 cifre esadecimali>" }`: la chiave del telefono. Il server ne ricava il codice dell'ospite e
+sposta sull'account le sue partite e statistiche, poi cancella il codice. Risposta `{ partite }`. Gruppo «sensibile».
+
+### `GET /api/sfida?giorno=AAAA-MM-GG` (G14)
+
+Pubblica, 503 con gli account spenti. Di base oggi (ora italiana). `{ giorno, gioco, righe: [{ posto, nome, animale,
+esito, punti }] }`. Lo stato della tua sfida di oggi è in `GET /api/io/progressi` (`sfida`).
+
 ### `GET /api/classifiche?gioco=<id>&periodo=settimana|mese` (G14)
 
 Pubblica (non serve entrare), ma 503 con gli account spenti. Solo le partite fra persone (nessun computer al tavolo)

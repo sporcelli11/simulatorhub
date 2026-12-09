@@ -46,7 +46,7 @@ test('classifiche: gioco e periodo, ospiti segnati, niente parole da gioco d’a
   _imposta({ account: 'accesi', classifiche: { 'scopa:mese': { gioco: 'scopa', periodo: 'mese', minimo: 10, righe: [
     { posto: 1, nome: 'Nonna <b>', animale: 'gatto', ospite: true, partite: 12, vinte: 9 }, { posto: 2, nome: 'Anna', animale: null, ospite: false, partite: 10, vinte: 4 }] } } });
   const { key, html } = schermoPremi({ view: 'classifiche', id: 'scopa', periodo: 'mese' });
-  assert.equal(key, 'menu:classifiche:scopa:mese');
+  assert.equal(key, 'menu:classifiche:scopa:mese:tutti');
   assert.match(html, /Nonna &lt;b&gt;/);
   assert.match(html, /<b>9<\/b> su 12/);
   assert.match(html, /aria-current="page">Scopa</);
@@ -56,4 +56,26 @@ test('classifiche: gioco e periodo, ospiti segnati, niente parole da gioco d’a
   assert.match(schermoPremi({ view: 'classifiche', id: 'niente' }).html, /almeno 10 partite/);
   for (const t of [html, riquadroCamminoHTML()]) assert.doesNotMatch(t, /soldi|scommess|vincit|guadagn|vinci /i);
   assert.ok(GIOCHI_CLASSIFICA.includes('briscola'));
+});
+
+test('classifica degli amici solo da entrati; sfida del giorno nel riquadro e #/sfida', () => {
+  reteVietata();
+  _imposta({ account: 'accesi', progressi: { ...progressi, sfida: { gioco: 'briscola', fatta: false } }, classifiche: {
+    'amici:scopa:settimana': { minimo: 1, righe: [{ posto: 1, nome: 'Anna', animale: null, ospite: false, partite: 2, vinte: 2, io: true }] },
+    sfida: { giorno: '2026-12-09', gioco: 'briscola', righe: [{ posto: 1, nome: 'Bea', animale: 'gatto', esito: 'vinto', punti: 71 }] } } });
+  const a = schermoPremi({ view: 'classifiche', id: 'scopa', periodo: 'settimana', chi: 'amici' });
+  assert.equal(a.key, 'menu:classifiche:scopa:settimana:amici');
+  assert.match(a.html, /aria-current="page">Amici</);
+  assert.match(a.html, /<li class="io">/);
+  assert.match(a.html, /negli ultimi 90 giorni/);
+  assert.match(riquadroCamminoHTML(), /Sfida del giorno: Briscola/);
+  const s = schermoPremi({ view: 'sfida' }).html;
+  assert.match(s, /Bea/);
+  assert.match(s, /vinta · <b>71<\/b>/);
+  _imposta({ account: 'accesi', progressi: { ...progressi, sfida: { gioco: 'briscola', fatta: true, esito: 'perso' } } });
+  assert.match(riquadroCamminoHTML(), /Sfida di oggi: persa/);
+  // fuori: niente «Amici» e l'invito porta a #/account
+  _imposta({ account: 'accesi', progressi: 'fuori', classifiche: { 'scopa:settimana': { minimo: 10, righe: [] } } });
+  assert.doesNotMatch(schermoPremi({ view: 'classifiche', id: 'scopa' }).html, />Amici</);
+  assert.match(riquadroCamminoHTML(), /href="#\/account"/);
 });

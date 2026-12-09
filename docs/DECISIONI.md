@@ -300,14 +300,23 @@ confermare guardando le schermate quando gli account si accendono:
 - **Stesso gruppo**: dalla 7ª partita in 24 ore con le stesse persone (utenti e ospiti con il codice) la vittoria vale
   metà. **Chi lascia il posto al computer** (scollegato) non riceve punti né Descoin; la partita conta nelle statistiche.
 - **Traguardi** con Descoin (50-200, `TRAGUARDI` in `packages/giocatore/src/progressi.js`), presi una volta.
-- **Classifiche**: per gioco, settimana e mese, solo partite fra persone, almeno 10 partite; ordine per vittorie. Gli
-  «amici» aspettano un elenco di amici (non c'è ancora). L'unione del codice dell'ospite con l'account non è fatta.
+- **Classifiche**: per gioco, settimana e mese, solo partite fra persone, almeno 10 partite; ordine per vittorie.
+  **Amici** (passo 45): niente richieste d'amicizia; sono le persone sedute al tuo tavolo negli ultimi 90 giorni, con
+  una partita basta.
+- **Unione ospite-account** (passo 45): dopo la prima entrata il telefono manda la sua chiave; il server sposta
+  sull'account partite e statistiche di quel codice e lo cancella. Niente Descoin né punti per le partite da ospite.
 - **Ospite**: codice = impronta della chiave del telefono con un prefisso suo (`hashOspite` in `table.js`), diversa da
   quella del tavolo e delle leghe. Una partita di soli ospiti si scrive solo fra persone e con almeno due ospiti.
 - **Telefono**: Descoin e livello dell'account in cima a «Il tuo cammino», «Hai ricevuto N Descoin» a fine partita,
   #/classifiche, «Bottega: in arrivo». Senza account acceso non si vede niente di nuovo. Nei testi «ricevi», mai
   «vinci» o «guadagni».
-- **Sfida del giorno**: non ancora fatta (prossimo passo).
+- **Sfida del giorno** (passo 45): ogni giorno (ora italiana) un gioco a turno fra Briscola, Scopa, Tressette e
+  Rubamazzo, da soli contro il computer «normale», regole classiche, stesso mazzo per tutti (numero di partenza dal
+  segreto `SFIDA_SEGRETO`, uguale impronta al via, prova del mazzo a fine partita). Conta la prima del giorno di ogni
+  account; classifica del giorno per vittoria, poi punti, poi chi ha finito prima. Limite noto: chi ha due account
+  può vedere le carte con il primo.
+- **Entrare dal telefono** (passo 45, #/account): codice all'email (la prima volta crea l'account) o password; i tre
+  consensi alla prima entrata; Turnstile solo dove il server lo chiede. Nome e animale del telefono passano al profilo.
 
 ## G15 · 08/12/2026 · Ridondanze che cambiano il percorso (decisioni dell'utente)
 

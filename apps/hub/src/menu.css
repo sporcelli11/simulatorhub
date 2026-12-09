@@ -356,3 +356,13 @@ dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400
 .classifica-animale, .classifica svg.classifica-animale { width: 2.5rem; height: 2.5rem; flex: none; }
 .classifica-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .classifica-vinte { font-variant-numeric: tabular-nums; }
+
+/* entrare con l'account (conto.js) */
+.conto-modulo { display: flex; flex-direction: column; gap: .5rem; margin: 1rem 0; }
+.conto-modulo input:not([type="checkbox"]) { min-height: var(--bersaglio); padding: 0 .75rem; border: 0; border-radius: .75rem; font: inherit; }
+.conto-modulo .btn { align-self: flex-start; }
+.conto-modulo .spunta { display: flex; align-items: center; gap: .75rem; min-height: var(--bersaglio); }
+.conto-modulo .spunta input { width: 1.5rem; height: 1.5rem; flex: none; margin: 0; }
+.conto-chi { display: flex; align-items: center; gap: .5rem; }
+.conto-chi .ico, .conto-chi svg { width: 1.25rem; height: 1.25rem; }
+.classifica li.io { font-weight: 700; }
