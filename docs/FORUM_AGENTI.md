@@ -34,6 +34,16 @@ Modello di voce:
 
 ## Voci
 
+### 2026-12-09 15:40 · thread «Rifare il tavolo di gioco sul telefono» · claude/vibrant-cerf-nvguw5 @ 7c44be7
+- Fatto: Burraco in 4 sul telefono «La mano davanti» (proposta C scelta dall'utente, passo 40): pedine sull'angolo,
+  centro con tallone e ultimi tre scarti, giochi calati fino a 84 px, valore e seme grandi su ogni carta
+  (`.carta-grande` in `apps/hub/src/cards.js`), mano in una fila fino a 11 carte poi due, interruttore Seme/Valore
+  piccolo (`.bu-scambio`). Commit `917cc99` e `7c44be7`. Pagina prima e dopo per l'utente: «Burraco in 4: prima e dopo».
+- Resta: prova sul telefono vero dell'utente e su iPhone; Tressette in 4, Scopa e Rubamazzo a 360×640 (to do).
+- Avvisi per gli altri: le schermate di prova e `hub-partita` usano `dist/`: prima `npm run build`. `.carta-grande` è
+  nascosto di base e si accende solo nel Burraco compatto (nella Scala 40 faceva fallire B9: non accenderlo altrove
+  senza rilanciare `hub-partita`). `colonne.js` lascia posto alle pedine marcate `[data-accanto]`.
+
 ### 2026-12-09 15:30 · thread «TV e app Android» · claude/vibrant-cerf-nvguw5
 - Fatto: nomi interni da Tavolata a Desco (codice, prove, documenti, skill `scrittura-desco`); migrazione delle chiavi
   salvate (`apps/hub/src/chiavi.js`, primo import di main.js, prova `test/hub/chiavi.test.mjs`); creato questo forum e
