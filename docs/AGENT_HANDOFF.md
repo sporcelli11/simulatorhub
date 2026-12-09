@@ -817,3 +817,11 @@ fuori dal repository (il repository è pubblico).
   degli schermi con Cast e SSDP, TV Samsung Tizen via canale del telecomando, «Cerca aggiornamenti» dalla Release
   `desco-android`). Il sito usa il ponte in cast.js e mostra «Cerca aggiornamenti» solo nell'app. Build e Release nel
   workflow «Desco app Android». Da fare: app Desco per TV Samsung 2015 (Tizen 2.3). Non provato su dispositivi veri.
+- Passo 40 (09/12/2026): **Burraco in 4 sul telefono, «La mano davanti»** (proposta C della pagina «Burraco in 4: tre
+  proposte», scelta dall'utente, con le sue richieste: mano e centro più grandi, carte più riconoscibili, ordine più
+  discreto). Niente riquadri: pedine sull'angolo in alto a destra di ogni parte con il numero delle carte in mano
+  (colonne.js lascia loro posto: `[data-accanto]`); centro con tallone e ultimi tre scarti (pozzetti solo sulla TV);
+  giochi calati fino a 84 px di carta. Indice grande del mazzo da 52 (`.carta-grande` in cards.js, valore e seme grandi,
+  jolly ★), acceso solo in `.tel.compatto`. Mano in una fila sola fino a 11 carte (10 sotto i 390 px, `.bu-11`), poi due
+  file (`.bu-righe`), almeno 28 px per carta. Seme/Valore: interruttore piccolo (`.bu-scambio`, bersaglio 44 px).
+  Prove: `npm test` 1143, hub-partita burraco 184, gesti nei giochi e giochi (burraco) verdi. DA VERIFICARE SU IPHONE.

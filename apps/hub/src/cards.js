@@ -65,6 +65,10 @@ const FR_NAME = { D: 'quadri', C: 'cuori', S: 'picche', B: 'fiori' };
 const FR52 = { H: 'C', Q: 'D', F: 'B', P: 'S' };
 const semeModerno = (s, cls) => `<svg class="seme ${cls}" viewBox="0 0 48 48" aria-hidden="true"><use href="#seme-${s}"/></svg>`;
 const faccia = (sym, vb) => `<svg class="faccia" viewBox="${vb}" aria-hidden="true"><use href="#${sym}"/></svg>`;
+// indice grande del mazzo da 52: valore e seme grandi sull'angolo, nascosto di solito; lo accendono i tavoli stretti del
+// telefono (Burraco, .tel.compatto), dove l'indice disegnato nella faccia sarebbe di pochi pixel (richiesta del 09/12/2026)
+const LETTERA52 = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+const grande = (s, r) => `<span class="carta-grande" aria-hidden="true"><b${r === 10 ? ' class="dieci"' : ''}>${LETTERA52[r] || r}</b><svg viewBox="0 0 48 48"><use href="#frs-${s}"/></svg></span>`;
 
 /** Carta scoperta. extra: classi in più; attrs: attributi in più (es. data-…); deck: mazzo diverso da quello scelto (anteprime). */
 export function cardHTML(id, { extra = '', attrs = '', tag = 'div', deck: d = deck } = {}){
@@ -72,11 +76,11 @@ export function cardHTML(id, { extra = '', attrs = '', tag = 'div', deck: d = de
   const card = String(id).split('#')[0];
   if (card[0] === 'J'){
     const n = rankOf(card) || 1;
-    return `<${tag} class="carta m-francese fr52 jolly ${extra}" data-card="${id}" aria-label="jolly" ${attrs}>${faccia(`frc-J${n % 2 ? 1 : 2}`, '0 0 100 160')}</${tag}>`;
+    return `<${tag} class="carta m-francese fr52 jolly ${extra}" data-card="${id}" aria-label="jolly" ${attrs}>${faccia(`frc-J${n % 2 ? 1 : 2}`, '0 0 100 160')}<span class="carta-grande jolly-g" aria-hidden="true"><b>★</b></span></${tag}>`;
   }
   if (FR52[card[0]]){
     const s = FR52[card[0]], r = rankOf(card);
-    return `<${tag} class="carta m-francese fr52 seme-${s} ${s === 'C' || s === 'D' ? 'rosso' : ''} ${r > 10 ? 'figura' : ''} ${extra}" data-card="${id}" aria-label="${cardName(card)}" ${attrs}>${faccia(`frc-${s}${r}`, '0 0 100 160')}</${tag}>`;
+    return `<${tag} class="carta m-francese fr52 seme-${s} ${s === 'C' || s === 'D' ? 'rosso' : ''} ${r > 10 ? 'figura' : ''} ${extra}" data-card="${id}" aria-label="${cardName(card)}" ${attrs}>${faccia(`frc-${s}${r}`, '0 0 100 160')}${grande(s, r)}</${tag}>`;
   }
   const s = suitOf(card), r = rankOf(card);
   const fig = FIGURE[r];

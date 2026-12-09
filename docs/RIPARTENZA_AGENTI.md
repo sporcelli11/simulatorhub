@@ -600,3 +600,4 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prossimo passo: lo stesso per Scala 40 (avversari tagliati di lato in 4) e per Tressette in 4, Scopa, Rubamazzo a
   360×640 (scorrono di poco). DA VERIFICARE SU IPHONE.
 - Poi: Scala 40 compatta sul telefono (passo 38): posti a capo, numero sulle carte del centro.
+- Poi: Burraco in 4 «La mano davanti» (passo 40): indici grandi sulle carte, mano in una fila, interruttore Seme/Valore piccolo.

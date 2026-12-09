@@ -9,12 +9,13 @@
 //     il riquadro è basso la prima carta tiene l'angolo intero (--s1), quelle in mezzo si stringono, l'ultima è intera.
 // Il riquadro ([data-colonne]) ha altezza e larghezza decise dal guscio (flex), non dal contenuto: le misure non
 // cambiano il riquadro. Senza .tel.compatto, o in orizzontale, le proprietà si tolgono e vale il CSS del gioco.
-const MAX = 60, MIN = 30, LEGGIBILE = 40, PASSO = 0.42, ANGOLO = 0.32, STRETTA = 2, GAP = 6, VISTA = 0.58;
+const MAX = 84, MIN = 30, LEGGIBILE = 40, PASSO = 0.42, ANGOLO = 0.32, STRETTA = 2, GAP = 6, VISTA = 0.58;
 const PROPRIETA = ['--cwm', '--passo'];
 
 function pulisci(el){
   for (const p of PROPRIETA) el.style.removeProperty(p);
   for (const c of el.children){ c.style.removeProperty('--s'); c.style.removeProperty('--s1'); }
+  el.style.removeProperty('margin-right');
 }
 
 /** Misure di un riquadro: W e H in px, le colonne con quante carte hanno. Funzione pura (si prova senza browser).
@@ -48,6 +49,10 @@ export function misureColonne(W, H, carte, rapporto = 1.6){
 
 function misura(el, verticale){
   if (!verticale || !el.closest('.tel.compatto')){ pulisci(el); return; }
+  // le pedine messe sopra il riquadro, sull'angolo in alto a destra ([data-accanto], assolute): le colonne stanno alla loro sinistra
+  const accanto = el.parentElement?.querySelector(':scope > [data-accanto]');
+  const largo = accanto && getComputedStyle(accanto).position === 'absolute' ? accanto.offsetWidth + 12 : 0;
+  if (largo) el.style.setProperty('margin-right', `${largo}px`); else el.style.removeProperty('margin-right');
   const cols = [...el.children].filter((c) => c.getClientRects().length);
   const carte = cols.map((c) => Math.max(1, c.querySelectorAll('.carta').length));
   const rapporto = parseFloat(getComputedStyle(el).getPropertyValue('--carta-rapporto')) || 1.6;

@@ -33,6 +33,15 @@ html[data-schermo="tv"] { --indice-min: 26px; }
 .carta.m-francese { display: block; background: #FFFFFF; color: #16181C; border: max(1px, calc(var(--cw) * .011)) solid rgba(22,24,28,.45);
   border-radius: calc(var(--cw) * .08); overflow: hidden; }
 .carta.m-francese.rosso, .carta.m-francese.seme-D, .carta.m-francese.seme-C { color: #C8202F; }
+/* indice grande (cards.js, solo mazzo da 52): spento qui, lo accendono i tavoli stretti del telefono. Copre l'indice
+   disegnato nella faccia: valore grande sopra, seme sotto */
+.carta-grande { display: none; position: absolute; top: 0; left: 0; z-index: 1; flex-direction: column; align-items: center;
+  padding: calc(var(--cw) * .04) calc(var(--cw) * .03) calc(var(--cw) * .05); min-width: calc(var(--cw) * .4);
+  background: #FFFFFF; border-bottom-right-radius: calc(var(--cw) * .1); pointer-events: none; }
+.carta-grande b { font: 800 calc(var(--cw) * .4)/.9 var(--font-carte); letter-spacing: -.04em; }
+.carta-grande b.dieci { letter-spacing: -.1em; font-size: calc(var(--cw) * .34); margin-left: -.06em; }
+.carta-grande svg { display: block; width: calc(var(--cw) * .28); height: calc(var(--cw) * .28); margin-top: calc(var(--cw) * .03); }
+.carta-grande.jolly-g b { color: #C8202F; font-size: calc(var(--cw) * .36); }
 
 /* ---- moderno: un seme grande e il numero ---- */
 .carta-angolo { position: absolute; top: 5%; left: 8%; display: flex; flex-direction: column; align-items: center; font-size: max(var(--indice-min), calc(var(--cw) * .27)); font-weight: 800; line-height: .95; }

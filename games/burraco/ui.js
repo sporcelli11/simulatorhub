@@ -82,6 +82,9 @@ function choices(st, cards){
  *  che aprono un gruppo. */
 export const ROW_MAX = 8;
 export const RIGHE_MAX = 2;
+// sul telefono in verticale (.tel.compatto) la mano sta in una fila sola finché ogni carta mostra 28 px: fino a 11 carte
+// (10 sui telefoni sotto i 390 px, .bu-11); oltre, due file una sull'altra (style.css)
+export const MANO_UNA_FILA = 11;
 export function rowsOf(hand, order){
   for (let max = Math.max(ROW_MAX, Math.ceil(hand.length / RIGHE_MAX)); ; max++){
     const r = packRows(hand, order, max);
@@ -202,7 +205,7 @@ function sideHTML(st, team, { where, drops = false }){
   // --peso: quanto spazio in altezza chiede la parte sul telefono (colonne, colonne.js): la colonna più lunga
   const lunga = Math.max(1, ...melds.map((m) => m.cards.length));
   return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}" style="--peso:${(1.6 + 0.42 * (lunga - 1)).toFixed(2)}" aria-label="Giochi di ${esc(teamName(st, team))}">
-    <header class="bu-testa">${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
+    <header class="bu-testa" data-accanto>${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
     <div class="bu-giochi" data-colonne>${list}</div></section>`;
 }
 
@@ -329,17 +332,16 @@ export default {
     const chosen = new Set(cards);
     const rows = v.covered[me]
       ? `<div class="bu-fila">${backHTML(FR52).repeat(Math.min(v.handCounts[me], 11))}</div>`
-      : (({ rows: lines, gaps }) => lines.map((row) => `<div class="bu-fila ${row.length > 6 ? 'bu-stretta' : row.length > 4 ? 'bu-media' : ''}">${row.map((c) => cardHTML(c, {
+      : (({ rows: lines, gaps }) => lines.map((row) => `<div class="bu-fila ${row.length > 6 ? 'bu-stretta' : row.length > 4 ? 'bu-media' : ''}" style="--nr:${row.length}">${row.map((c) => cardHTML(c, {
         tag: 'button', extra: `${chosen.has(c) ? 'scelta' : ''} ${fresh.has(c) ? 'bu-nuova' : ''} ${gaps.has(c) ? 'bu-stacco' : ''}`,
         attrs: `type="button" data-play="${c}" aria-pressed="${chosen.has(c)}"`,
       })).join('')}</div>`).join(''))(rowsOf(hand, s.o));
     // con due carte alzate o più, al posto del conto delle carte: abbassale tutte (una croce e il numero, senza parole)
     const tools = `<div class="mano-strumenti bu-ordina" role="group" aria-label="Ordina le carte">
-      <button type="button" class="bu-pillola ${s.o === 'seme' ? 'attiva' : ''}" data-play="o:seme" aria-pressed="${s.o === 'seme'}">Seme</button>
-      <button type="button" class="bu-pillola ${s.o === 'valore' ? 'attiva' : ''}" data-play="o:valore" aria-pressed="${s.o === 'valore'}">Valore</button>
+      <span class="bu-scambio">${['seme', 'valore'].map((o) => `<button type="button" class="bu-ord ${s.o === o ? 'attiva' : ''}" data-play="o:${o}" aria-pressed="${s.o === o}" aria-label="Ordina per ${o}"><span>${o === 'seme' ? 'Seme' : 'Valore'}</span></button>`).join('')}</span>
       ${cards.length >= 2 ? `<button type="button" class="bu-pillola bu-via" data-play="via" aria-label="Abbassa le ${cards.length} carte alzate">${icona('chiudi')}Abbassa ${cards.length}</button>` : conta('carte', v.handCounts[me], `${count(v.handCounts[me], 'carta', 'carte')} in mano`, { piccola: true })}</div>`;
     return `${momento(hint, { turno: go, alto: true })}${tools}
-      <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''}"${pesca ? ` data-drop="${MANO}"` : ''}>${rows}</div>`;
+      <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''} ${hand.length > MANO_UNA_FILA ? 'bu-righe' : hand.length === MANO_UNA_FILA ? 'bu-11' : ''}" style="--nm:${v.covered[me] ? Math.min(v.handCounts[me], 11) : hand.length}"${pesca ? ` data-drop="${MANO}"` : ''}>${rows}</div>`;
   },
 
   /** Tocco: una carta (la alza o la abbassa), l'ordine, «via» (abbassa tutte). Non manda mosse: { sel }. */

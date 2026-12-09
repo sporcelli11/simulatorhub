@@ -67,6 +67,15 @@
 /* abbassa le carte alzate: una croce e quante sono */
 .bu-via { display: inline-flex; align-items: center; gap: 4px; padding: 0 14px 0 10px; }
 .bu-via .ico { width: 1.25rem; height: 1.25rem; }
+/* l'ordine della mano: un interruttore piccolo a due voci (richiesta del 09/12/2026: le due pillole erano troppo
+   grandi). Il bersaglio resta di 44 px, la capsula che si vede è di 32 */
+.bu-scambio { position: relative; display: inline-flex; align-items: center; }
+.bu-scambio::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2rem; margin-top: -1rem; border-radius: 999px;
+  background: rgba(0, 0, 0, .24); box-shadow: inset 0 0 0 1px rgba(255, 253, 246, .28); }
+.bu-ord { position: relative; min-width: 44px; min-height: var(--bersaglio); padding: 0 2px; border: 0; background: none; color: var(--avorio);
+  font: 700 .8125rem/1 var(--font-testi); cursor: pointer; touch-action: manipulation; }
+.bu-ord > span { display: block; padding: .5rem .7rem; border-radius: 999px; }
+.bu-ord.attiva > span { background: var(--avorio); color: var(--inchiostro-900); }
 
 /* le carte in righe: per seme una riga per seme, le matte in fondo; righe e carte si sovrappongono quando sono tante */
 .bu-mano { --cw: min(15vw, 66px); display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--cw) * .22); }
@@ -184,24 +193,31 @@
 .tv .bu-conti td small, .tv .bu-conti th small { font-size: max(.8em, .9375rem); }
 
 /* ---- telefono in verticale, tavolo «tutto in uno schermo» (.tel.compatto, partita.js; richiesta dell'utente
-   dell'08/12/2026: nel 2 contro 2 si doveva scorrere). Dall'alto: avversari, centro (tallone, pozzetti, scarti), la
-   tua parte con il «+», poi momento e ordine su una riga e la mano. Niente scorre: i giochi calati sono colonne che
-   colonne.js misura sul riquadro (--cwm, --passo, --s); dei mucchi restano le carte con il numero sopra. ---- */
+   dell'08/12/2026: nel 2 contro 2 si doveva scorrere). Disposizione «La mano davanti» (proposta C, scelta il
+   09/12/2026): niente riquadri; avversari in alto e tu in basso, ognuno con le pedine sull'angolo; al centro tallone e
+   ultimi scarti; sotto, una riga con il momento e l'ordine, poi la mano in una fila sola, grande e tagliata dal bordo.
+   Gerarchia: carte della mano e del centro grandi, giochi calati che riempiono il loro spazio (colonne.js), indici
+   grandi (.carta-grande, cards.js) su ogni carta, il resto piccolo. ---- */
 @media (orientation: portrait) {
   .tel.compatto .tel-barra { padding-top: .5rem; }
-  .tel.compatto .tel-tavolo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 6px 12px 0; }
-  .tel.compatto .tel-tavolo > .bu { flex: 1 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
-  .tel.compatto .tel-tavolo .bu > .bu-lato { order: 0; flex: var(--peso, 1) 1 0; min-height: 0; margin: 0; padding: 6px 8px 8px; gap: 6px; }
-  .tel.compatto .tel-tavolo .bu > .bu-centro { order: 0; flex: none; margin: 0; }
-  .tel.compatto .tel-tavolo .bu-testa { flex: none; flex-wrap: nowrap; gap: 12px; min-height: 2rem; overflow: hidden; }
-  .tel.compatto .tel-tavolo .bu-chi { min-width: 0; }
-  .tel.compatto .tel-tavolo .bu-testa .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; box-shadow: 0 0 0 2px var(--avorio); }
-  .tel.compatto .tel-tavolo .bu-testa .turno .pedina { box-shadow: 0 0 0 2px var(--oro-400), 0 0 0 5px rgba(242, 179, 61, .35); }
-  .tel.compatto .tel-tavolo .bu-chi { gap: 6px; }
-  .tel.compatto .tel-tavolo .bu-chi .conta.piccola { height: 1.625rem; padding: 0 .5rem; }
+  .tel.compatto .tel-tavolo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 4px 12px 0; }
+  .tel.compatto .tel-tavolo > .bu { flex: 1 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .tel.compatto .carta.fr52 .carta-grande { display: flex; }
 
-  /* i giochi calati: colonne in fila, misurate da colonne.js */
-  .tel.compatto .tel-tavolo .bu-giochi { --cw: var(--cwm, 44px); flex: 1 1 0; min-height: 0; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 0; overflow: hidden; padding-top: 2px; }
+  /* le due parti: niente riquadro; le pedine in alto a destra, il numero delle carte in mano su ogni pedina */
+  .tel.compatto .tel-tavolo .bu > .bu-lato { position: relative; order: 0; flex: var(--peso, 1) 1 0; min-height: 0; margin: 0; padding: 0; gap: 0; background: none; box-shadow: none; }
+  .tel.compatto .tel-tavolo .bu-testa { position: absolute; top: 4px; right: 8px; z-index: 4; flex: none; flex-direction: row; flex-wrap: nowrap; gap: 10px; min-height: 0; overflow: visible; }
+  .tel.compatto .tel-tavolo .bu-chi { position: relative; min-width: 0; flex-direction: column; gap: 2px; }
+  .tel.compatto .tel-tavolo .bu-testa .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; box-shadow: 0 0 0 2px var(--avorio); }
+  .tel.compatto .tel-tavolo .bu-testa .turno .pedina { box-shadow: 0 0 0 2px var(--oro-400), 0 0 0 5px rgba(242, 179, 61, .35); }
+  .tel.compatto .tel-tavolo .bu-chi .chi-nome { font-size: .8125rem; }
+  .tel.compatto .tel-tavolo .bu-chi .conta.piccola { position: absolute; top: -5px; right: -9px; height: 1.375rem; min-width: 1.375rem; min-height: 0; padding: 0 3px; justify-content: center;
+    background: var(--avorio); color: var(--inchiostro-900); box-shadow: none; font-size: .8125rem; }
+  .tel.compatto .tel-tavolo .bu-chi .conta .ico, .tel.compatto .tel-tavolo .bu-chi .conta-parola { display: none; }
+
+  /* i giochi calati: colonne in fila, misurate da colonne.js; il valore e il seme grandi su ogni striscia */
+  .tel.compatto .tel-tavolo .bu-giochi { --cw: var(--cwm, 44px); flex: 1 1 0; min-height: 0; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 0; overflow: hidden;
+    padding-top: 0; }
   .tel.compatto .tel-tavolo .bu-giochi > * + * { margin-left: var(--passo, 6px); }
   .tel.compatto .tel-tavolo .bu-gioco { position: relative; flex: none; display: block; padding: 0; border-radius: calc(var(--cw) * .1); background: none; }
   .tel.compatto .tel-tavolo .bu-fila-gioco { flex-direction: column; }
@@ -209,6 +225,10 @@
     margin-left: 0; margin-top: calc(var(--s, 18px) - var(--cw) * var(--carta-rapporto)); }
   .tel.compatto .tel-tavolo .bu-fila-gioco .carta:nth-child(2) { margin-top: calc(var(--s1, var(--s, 18px)) - var(--cw) * var(--carta-rapporto)); }
   .tel.compatto .tel-tavolo .bu-fila-gioco .carta { box-shadow: 0 -1px 0 rgba(0, 0, 0, .18); }
+  .tel.compatto .tel-tavolo .bu-fila-gioco .carta-grande { flex-direction: row; align-items: center; min-height: calc(var(--cw) * .46); gap: calc(var(--cw) * .05); padding: calc(var(--cw) * .03) calc(var(--cw) * .06) calc(var(--cw) * .02) calc(var(--cw) * .05); }
+  .tel.compatto .tel-tavolo .bu-fila-gioco .carta-grande b { font-size: calc(var(--cw) * .34); }
+  .tel.compatto .tel-tavolo .bu-fila-gioco .carta-grande b.dieci { font-size: calc(var(--cw) * .3); }
+  .tel.compatto .tel-tavolo .bu-fila-gioco .carta-grande svg { margin-top: 0; width: calc(var(--cw) * .26); height: calc(var(--cw) * .26); }
   .tel.compatto .tel-tavolo .bu-gioco.bu-burraco { box-shadow: 0 0 0 3px var(--oro-400); }
   .tel.compatto .tel-tavolo .bu-gioco.bu-recente { box-shadow: 0 0 0 3px var(--anello); }
   .tel.compatto .tel-tavolo .bu-gioco.bu-burraco.bu-recente { box-shadow: 0 0 0 3px var(--oro-400), 0 0 0 6px var(--anello); }
@@ -218,50 +238,58 @@
   .tel.compatto .tel-tavolo .bu-tipo .ico { width: 1rem; height: 1rem; }
   .tel.compatto .tel-tavolo .bu-nuovo { width: var(--cw); margin: 0; }
 
-  /* il centro: tallone, pozzetti e scarti in una fila, il numero sopra la carta (il nome è nell'etichetta) */
-  .tel.compatto .tel-tavolo .bu-centro { --cw: 56px; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 18px; padding: 2px 0; }
+  /* il centro: tallone e ultimi tre scarti, grandi, il numero in un tondo (i pozzetti sono sulla TV e nel menu) */
+  .tel.compatto .tel-tavolo .bu > .bu-centro { order: 0; flex: none; margin: 0; }
+  .tel.compatto .tel-tavolo .bu-centro { --cw: 68px; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 18px; padding: 4px 0; }
+  .tel.compatto .tel-tavolo .bu-pozzetti { display: none; }
   .tel.compatto .tel-tavolo .bu-mucchio { position: relative; }
   .tel.compatto .tel-tavolo .bu-nome-mucchio, .tel.compatto .tel-tavolo .bu-pozzetti-n { display: none; }
-  .tel.compatto .tel-tavolo .bu-mucchio > .conta.piccola { position: absolute; z-index: 3; min-width: 2rem; height: 2rem; min-height: 0; padding: 0 .4rem; justify-content: center;
-    background: var(--inchiostro-900); color: var(--avorio); box-shadow: 0 0 0 2px var(--avorio); }
+  .tel.compatto .tel-tavolo .bu-mucchio > .conta.piccola { position: absolute; z-index: 3; min-width: 1.75rem; height: 1.75rem; min-height: 0; padding: 0 .35rem; justify-content: center;
+    background: var(--inchiostro-900); color: var(--avorio); box-shadow: 0 0 0 2px var(--avorio); font-size: .875rem; }
   .tel.compatto .tel-tavolo .bu-mucchio > .conta.piccola .ico, .tel.compatto .tel-tavolo .bu-mucchio > .conta.piccola .conta-parola { display: none; }
   .tel.compatto .tel-tavolo .bu-tallone > .conta.piccola { top: 50%; left: 50%; transform: translate(-50%, -50%); }
   .tel.compatto .tel-tavolo .bu-scarti > .conta.piccola { right: -8px; bottom: -8px; }
-  .tel.compatto .tel-tavolo .bu-pozzetti .carta + .carta { margin-top: calc(var(--cw) * -1.5); }
-  .tel.compatto .tel-tavolo .bu-scarti .bu-fila-scarti .carta + .carta { margin-left: max(calc(var(--cw) * -.92), min(calc(var(--cw) * -.6), calc((150px - var(--cw)) / max(1, var(--n) - 1) - var(--cw)))); }
+  .tel.compatto .tel-tavolo .bu-fila-scarti .carta:nth-last-child(n+4) { display: none; }
+  .tel.compatto .tel-tavolo .bu-scarti .bu-fila-scarti .carta + .carta { margin-left: calc(var(--cw) * -.56); }
+  .tel.compatto .tel-tavolo .bu-scarti .bu-fila-scarti .carta:nth-last-child(3) { margin-left: 0; }
 
-  /* sopra la mano: il momento a sinistra, l'ordine a destra, su una riga */
-  .tel.compatto .tel-mano { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding-top: 4px; padding-left: 12px; padding-right: 12px; }
+  /* sopra la mano: il momento a sinistra (una pillola), l'ordine a destra, piccolo */
+  .tel.compatto .tel-mano { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; overflow: hidden; padding: 2px 12px 0; }
   .tel.compatto .tel-mano > * { grid-column: 1 / -1; }
-  .tel.compatto .tel-mano > .momento { grid-column: 1; justify-content: flex-start; min-height: 3rem; margin: 0; text-align: left; }
-  .tel.compatto .tel-mano > .momento .nastro { margin-left: .875rem; padding: .5rem 1.1rem; font-size: 1.125rem; }
-  .tel.compatto .tel-mano > .bu-ordina { grid-column: 2; flex-wrap: nowrap; gap: 4px; }
+  .tel.compatto .tel-mano > .momento { grid-column: 1; justify-content: flex-start; min-height: 2.75rem; margin: 0; text-align: left; }
+  .tel.compatto .tel-mano > .momento .nastro { margin: 0; padding: .3rem .85rem; font-size: 1rem; border-radius: 999px; }
+  .tel.compatto .tel-mano > .momento .nastro::before, .tel.compatto .tel-mano > .momento .nastro::after { display: none; }
+  .tel.compatto .tel-mano > .bu-ordina { grid-column: 2; flex-wrap: nowrap; gap: 6px; }
   .tel.compatto .tel-mano > .bu-ordina > .conta { display: none; }
-  .tel.compatto .bu-pillola { min-height: 2.75rem; padding: 0 12px; font-size: 1rem; }
-  .tel.compatto .bu-via { padding: 0 10px 0 8px; }
-  /* la mano: due file, la seconda copre la prima fino all'angolo (numero e seme restano in vista) */
-  .tel.compatto .bu-mano { padding-top: calc(var(--cw) * .2); }
-  .tel.compatto .bu-fila + .bu-fila { margin-top: calc(var(--cw) * -.9); }
+  .tel.compatto .bu-via { min-height: 2.75rem; padding: 0 10px 0 8px; font-size: .9375rem; }
+  /* la mano: una fila sola, carte grandi; il passo si stringe con tante carte perché la fila stia nello schermo
+     (--nm, ui.js); il bordo in basso taglia le carte, che restano leggibili dall'indice grande */
+  .tel.compatto .bu-mano { --cw: max(66.7px, min(96px, calc((100vw - 24px) / (1.25 + (var(--nm, 11) - 1) * .42))));
+    --passo-m: min(calc(var(--cw) * .42), calc((100vw - 24px - var(--cw) * 1.25) / max(1, var(--nm, 11) - 1)));
+    flex-direction: row; align-items: flex-start; overflow: visible; padding-top: 14px; margin-bottom: calc(var(--cw) * -.55); }
+  .tel.compatto .bu-mano .bu-fila { margin: 0; max-width: none; }
+  .tel.compatto .bu-mano .bu-fila:first-child { margin-left: auto; }
+  .tel.compatto .bu-mano .bu-fila:last-child { margin-right: auto; }
+  .tel.compatto .bu-mano .bu-fila .carta + .carta, .tel.compatto .bu-mano .bu-fila + .bu-fila { margin-left: calc(var(--passo-m) - var(--cw)); }
+  .tel.compatto .bu-mano .bu-fila .carta.bu-stacco { margin-left: calc(var(--passo-m) - var(--cw) + var(--cw) * .06); }
+  .tel.compatto .bu-mano .bu-fila + .bu-fila { margin-top: 0; margin-left: calc(var(--passo-m) - var(--cw) + var(--cw) * .06); }
+  /* con più di 14 carte (.bu-righe, ui.js): due file, la seconda copre la prima fino sotto l'indice; ogni fila ha il suo
+     passo (--nr) */
+  .tel.compatto .bu-mano.bu-righe { --cw: 68px; flex-direction: column; align-items: center; margin-bottom: calc(var(--cw) * -.6); }
+  .tel.compatto .bu-mano.bu-righe .bu-fila { --passo-m: min(calc(var(--cw) * .42), calc((100vw - 24px - var(--cw) * 1.25) / max(1, var(--nr) - 1))); margin: 0; }
+  .tel.compatto .bu-mano.bu-righe .bu-fila + .bu-fila { margin: calc(var(--cw) * -.86) 0 0; }
 }
-/* telefoni stretti: nella testa due persone stanno su una riga; del conto delle carte restano l'icona e il numero
-   (il nome intero è nell'etichetta) */
-@media (orientation: portrait) and (max-width: 380px) {
-  .tel.compatto .tel-tavolo .bu-chi .conta-parola { display: none; }
+/* telefoni sotto i 390 px: con 11 carte la fila sola darebbe meno di 28 px a carta, quindi due file */
+@media (orientation: portrait) and (max-width: 389px) {
+  .tel.compatto .bu-mano.bu-11 { --cw: 68px; flex-direction: column; align-items: center; margin-bottom: calc(var(--cw) * -.6); }
+  .tel.compatto .bu-mano.bu-11 .bu-fila { --passo-m: min(calc(var(--cw) * .42), calc((100vw - 24px - var(--cw) * 1.25) / max(1, var(--nr) - 1))); margin: 0; }
+  .tel.compatto .bu-mano.bu-11 .bu-fila + .bu-fila { margin: calc(var(--cw) * -.86) 0 0; }
 }
 /* telefoni bassi (640): barra e riga del momento più strette, così i giochi calati hanno più posto */
 @media (orientation: portrait) and (max-height: 700px) {
   .tel.compatto .tel-barra { padding-top: .25rem; }
-  .tel.compatto .tel-tavolo { padding-top: 4px; }
   .tel.compatto .tel-tavolo .bu { gap: 4px; }
-  .tel.compatto .tel-tavolo .bu > .bu-lato { padding: 4px 8px 6px; gap: 4px; }
-  .tel.compatto .tel-mano > .momento { min-height: 2.75rem; }
-  /* la mano in una fila sola, che scorre di lato (come le mani lunghe, 10 §2): due file costavano 40 px di tavolo */
-  .tel.compatto .bu-mano { flex-direction: row; align-items: flex-end; }
-  .tel.compatto .bu-mano .bu-fila + .bu-fila { margin-top: 0; margin-left: calc(var(--cw) * -.2); }
-  .tel.compatto .bu-mano .bu-fila { margin-left: 0; margin-right: 0; }
-  .tel.compatto .bu-mano .bu-fila:first-child { margin-left: auto; }
-  .tel.compatto .bu-mano .bu-fila:last-child { margin-right: auto; }
-  .tel.compatto .tel-tavolo .bu-testa { min-height: 1.75rem; }
-  .tel.compatto .tel-tavolo .bu-testa .pedina.avatar { width: 1.5rem; height: 1.5rem; font-size: .8125rem; }
-  .tel.compatto .tel-tavolo .bu-chi .conta.piccola { height: 1.5rem; }
+  .tel.compatto .tel-tavolo .bu-centro { --cw: 60px; padding: 2px 0; }
+  .tel.compatto .tel-mano > .momento { min-height: 2.5rem; }
+  .tel.compatto .bu-mano { padding-top: 10px; margin-bottom: calc(var(--cw) * -.7); }
 }

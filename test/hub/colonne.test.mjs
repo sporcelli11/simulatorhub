@@ -7,7 +7,7 @@ const alta = (cw, s, n, R = 1.6, s1 = s) => R * cw + (n > 1 ? s1 + s * (n - 2) :
 
 test('colonne: poche colonne in un riquadro grande, carte grandi e passo pieno', () => {
   const m = misureColonne(372, 210, [4, 3, 3]);
-  assert.equal(m.cw, 60);
+  assert.ok(Math.abs(m.cw - 210 / (1.6 + 0.42 * 3)) < 1e-9, 'la colonna più lunga riempie l\'altezza');
   assert.ok(Math.abs(m.passo - 6) < 1e-9, 'colonne staccate di 6 px');
   assert.ok(m.s.every((s, i) => s <= 0.42 * m.cw + 1e-9 && alta(m.cw, s, [4, 3, 3][i]) <= 210));
 });
