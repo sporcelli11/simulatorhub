@@ -848,3 +848,14 @@ fuori dal repository (il repository è pubblico).
   dispositivo lette come `desco.*`.
 - Aperto: conferma della lista dei giochi di Natale; passi dell'utente per gli account; conto delle partite per gioco
   sul server per i «più giocati» veri.
+
+### 09/12/2026 · Passo 43 · Tavolo: le scelte della partita in vista (G18)
+
+- `scelteBase()` in `apps/hub/src/regole.js`; in `lobbyHTML` (`salotto.js`) la riga `.scelte-rapide` prima di «Dove si
+  vede il tavolo»: un'etichetta per ogni scelta di base del gioco. Il capotavola la tocca (`data-opt`, `data-val` con
+  il valore dopo: lo stesso messaggio del foglio «Regole»); gli altri la leggono (`.ferma`). Le avanzate restano nel
+  foglio. `paroleTavolo` non conta le etichette (sono valori).
+- Prove: `npm test` 1148, `e2e:hub` e `e2e:giochi` verdi. Guardato a 390 px in Chromium (Briscola). DA VERIFICARE SU
+  IPHONE e con i giochi che hanno due scelte e nomi lunghi (Scopone, Cucù) su un telefono vero.
+- `main` non è stato allineato: il push su `main` è bloccato dai permessi di questa sessione e la regola dell'utente
+  dice «push solo su claude/vibrant-cerf-nvguw5». Chiesto all'utente.

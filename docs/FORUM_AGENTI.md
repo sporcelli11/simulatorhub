@@ -35,6 +35,13 @@ Modello di voce:
 
 ## Voci
 
+### 2026-12-09 17:00 · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 @ e5925fb
+- Fatto: sul tavolo, prima di «Via!», le scelte di base del gioco come etichette (`.scelte-rapide`, `scelteBase()` in
+  `regole.js`); un tocco del capotavola passa al valore dopo. Passo 43.
+- Resta: regole con esempi di carte; giochi di Natale nuovi; profilo e premi.
+- Avvisi per gli altri: `lobbyHTML` ha una riga in più sopra «Dove si vede il tavolo»: chi lavora sul tavolo a 360×640
+  controlli che «Via!» resti in vista con i giochi a due scelte. Non ho allineato `main` (push bloccato dai permessi).
+
 ### 2026-12-09 16:10 · thread «Evoluzione del prodotto» (brief Desco UX/UI) · claude/vibrant-cerf-nvguw5
 - Fatto: Home nuova (passo 42, G18): «Desco» e il motto «Il tuo tavolo da gioco.» (dell'utente),
   disegno con TV, portatile e telefono (schermate vere in `apps/public/scena-*.webp`), animale e livello in alto, «I più giocati» (cinque giochi con `data-apri`) e

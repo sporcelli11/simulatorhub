@@ -614,3 +614,8 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prossimo passo: P0 tavolo (varianti delle regole in vista quando il gioco ne ha, riepilogo prima di «Via!»), regole
   con esempi di carte; poi P1 giochi di Natale (lista in G18, da confermare) e aiuto TV per dispositivo; P2 profilo,
   storico, trofei e premi di fine partita sul telefono; account solo in locale finché l'utente non fa i suoi passi.
+
+### 2026-12-09 17:00 · thread «Evoluzione del prodotto» · passo 43
+- Fatto: scelte della partita in vista sul tavolo (`.scelte-rapide`). Home pubblicata con motto «Il tuo tavolo da gioco.».
+- Prove: `npm test` 1148, `e2e:hub`, `e2e:giochi` verdi.
+- Prossimo passo: regole con esempi di carte; poi giochi di Natale (lista in G18, da confermare con l'utente).
