@@ -58,7 +58,8 @@ export function festaHTML(esito){
   const sale = esito.dopo.livello > esito.prima.livello;
   const voce = `${esito.guadagno} punti: ${esito.voci.map((v) => v.voce.toLowerCase()).join(', ')}. Livello ${esito.dopo.livello}, mancano ${esito.dopo.serve - esito.dopo.dentro} punti. Apri il tuo cammino`;
   const nuovo = esito.nuovi[0];
-  return `<a class="festa" href="#/cammino" data-nav aria-label="${esc(voce)}">
+  // il nome comincia dal testo che si vede (il traguardo nuovo; punti e livello sono nascosti al lettore di schermo)
+  return `<a class="festa" href="#/cammino" data-nav aria-label="${esc(nuovo ? `${nomeTraguardo(nuovo)}. ${voce}` : voce)}">
     <span class="festa-riga" aria-hidden="true"><b class="festa-punti">+${esito.guadagno}</b><span class="festa-livello">${sale ? `Livello ${esito.dopo.livello}!` : `Livello ${esito.dopo.livello}`}</span></span>
     ${barra(esito.dopo)}
     ${nuovo ? `<span class="festa-traguardo">${ICON.medaglia}<span>${esc(nomeTraguardo(nuovo))}</span></span>` : ''}</a>`;
