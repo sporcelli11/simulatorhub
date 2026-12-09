@@ -598,3 +598,4 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prove: `npm test` verdi; nel browser verdi hub-partita (burraco), gesti nei giochi (burraco), giochi (burraco), e2e:hub.
 - Prossimo passo: lo stesso per Scala 40 (avversari tagliati di lato in 4) e per Tressette in 4, Scopa, Rubamazzo a
   360×640 (scorrono di poco). DA VERIFICARE SU IPHONE.
+- Poi: Scala 40 compatta sul telefono (passo 38): posti a capo, numero sulle carte del centro.

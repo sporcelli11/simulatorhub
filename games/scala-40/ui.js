@@ -191,6 +191,10 @@ export default {
 
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
 
+  /** Sul telefono in verticale tutto in uno schermo (partita.js) mentre si pesca e si gioca; il riepilogo
+   *  della mano torna al tavolo che scorre. */
+  compatto: (st) => st.view?.phase === 'pesca' || st.view?.phase === 'gioca',
+
   /** I tuoi conti nella barra (09 §4): i tuoi punti (quando ci sono) e a che mano si è. */
   conti(st){
     const v = st.view, p = v.scores[st.me.seat];
@@ -228,8 +232,8 @@ export default {
         ${centre}
         <div class="s4-lato">
           <div class="s4-mazzi">
-            <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span class="s4-mazzo-dati"><span>Tallone</span>${conta('mazzo', v.talloneCount, `${cardsText(v.talloneCount)} nel tallone`, { piccola: true })}</span></div>
-            <div class="s4-mazzo s4-pozzo"${mio ? ` data-drop="${POZZO}" role="group" aria-label="Pozzo: scarta"` : ''}>${pozzo}<span class="s4-mazzo-dati"><span>Pozzo</span></span></div>
+            <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span class="s4-mazzo-dati"><span class="s4-nome-mazzo">Tallone</span>${conta('mazzo', v.talloneCount, `${cardsText(v.talloneCount)} nel tallone`, { piccola: true })}</span></div>
+            <div class="s4-mazzo s4-pozzo"${mio ? ` data-drop="${POZZO}" role="group" aria-label="Pozzo: scarta"` : ''}>${pozzo}<span class="s4-mazzo-dati"><span class="s4-nome-mazzo">Pozzo</span></span></div>
           </div>
           ${tableText(st) ? `<p class="s4-ultima">${tableText(st)}</p>` : ''}
         </div>

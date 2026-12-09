@@ -807,3 +807,9 @@ fuori dal repository (il repository è pubblico).
   (184 controlli, B-8 con le facce ≥ 40 px anche a 360×640), gesti nei giochi, giochi, e2e:hub verdi. Gli altri giochi a
   390 e 412 px non scorrono; a 360×640 scorrono di poco Tressette in 4, Scopa e Rubamazzo; Scala 40 in 4 taglia gli
   avversari di lato: prossimi. DA VERIFICARE SU IPHONE e sul telefono dell'utente.
+- Passo 38 (09/12/2026): **Scala 40 sul telefono compatta** (stesso `ui.compatto(st)`, fasi `pesca` e `gioca`): in quattro
+  i posti degli altri vanno a capo invece di scorrere di lato (mazziere solo sulla TV, «Computer» letto dalla voce perché
+  il robot è nella pedina, regola in partita.css), tallone e pozzo con il numero sulla carta, barra delle azioni vuota
+  senza spazio, momento più basso. I giochi calati restano in fila (in colonna le scale fino a 13 carte si
+  schiacciavano): se sono tantissimi scorre solo la loro zona. Prove: hub-partita (scala-40 e burraco, 269 controlli),
+  gesti nei giochi, giochi verdi. DA VERIFICARE SU IPHONE.
