@@ -619,3 +619,9 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Fatto: scelte della partita in vista sul tavolo (`.scelte-rapide`). Home pubblicata con motto «Il tuo tavolo da gioco.».
 - Prove: `npm test` 1148, `e2e:hub`, `e2e:giochi` verdi.
 - Prossimo passo: regole con esempi di carte; poi giochi di Natale (lista in G18, da confermare con l'utente).
+
+### 2026-12-09 17:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 (passo 44)
+- Fatto: G14 «Poi» pronto ma spento: migrazione 0003, punti, Descoin, traguardi scritti dal tavolo, ospiti in
+  classifica con codice anonimo, `GET /api/io/progressi`, `GET /api/classifiche`, pagine del telefono in `premi.js`.
+- Prove: `npm test` e `npm run test:db` verdi.
+- Prossimo passo: sfida del giorno (seme dal mazzo sigillato); prima di accendere gli account `npm run db:migrate`.

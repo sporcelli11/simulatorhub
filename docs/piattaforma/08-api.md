@@ -223,7 +223,7 @@ oggi; risponde `{ "consensiMancanti": [] }`.
 
 Scarica **tutti i dati** dell'account in un file JSON (`content-disposition: attachment;
 filename="tavolata-i-miei-dati.json"`): utente, modi di entrare, sessioni, profilo, consensi, ruoli, statistiche,
-partite, eventi di sicurezza. Niente impronte delle password, niente token, niente impronte degli IP. Gruppo
+partite, eventi di sicurezza, progressi (punti e Descoin), movimenti dei Descoin, traguardi. Niente impronte delle password, niente token, niente impronte degli IP. Gruppo
 «sensibile» (10 al minuto).
 
 ### `DELETE /api/io`
@@ -243,8 +243,22 @@ Non c'è niente da chiamare: le partite le scrive **solo il tavolo**, e non esis
   aperto il tavolo è ancora aperta. Altrimenti è un ospite (il gioco non cambia).
 - Chi entra a partita già aperta deve **riaprire il collegamento** (ricaricare la pagina del telefono) perché la
   partita successiva conti per l'account: la sessione si legge solo all'apertura.
-- Statistiche e partite di un account oggi si leggono solo nell'esportazione (`GET /api/io/dati`). Una rotta per le
-  statistiche nel profilo (e le classifiche) non c'è ancora: si fa quando servono le schermate.
+- G14 («Poi»): nella stessa transazione il tavolo scrive punti esperienza, Descoin e traguardi di ogni account
+  (`services/api/src/progressi.js`, regole in `packages/giocatore/src/progressi.js`), e gli ospiti con il codice
+  anonimo del telefono (`guest_players`: codice, nome, animale). Una partita di soli ospiti si scrive solo se è fra
+  persone (niente computer) con almeno due ospiti.
+
+### `GET /api/io/progressi` (G14)
+
+`{ xp, livello: { livello, dentro, serve }, descoin, traguardi: [{ id, nome, descoin, preso }], movimenti: [{ motivo,
+traguardo, descoin, quando, gioco }], ultimaPartita: { gioco, finita, descoin, traguardi } | null }`. La prima volta crea
+la riga con i 500 Descoin d'inizio. Chiede i consensi di oggi (403 `consensi-mancanti`). Niente id di partite o utenti.
+
+### `GET /api/classifiche?gioco=<id>&periodo=settimana|mese` (G14)
+
+Pubblica (non serve entrare), ma 503 con gli account spenti. Solo le partite fra persone (nessun computer al tavolo)
+della settimana (da lunedì) o del mese, ora italiana; entra chi ne ha giocate almeno 10; prime 50 righe per vittorie.
+`{ gioco, periodo, minimo, righe: [{ posto, nome, animale, ospite, partite, vinte }] }`: né id, né email, né codici.
 
 ## 6. Segnalazioni della CSP · `POST /api/csp`
 

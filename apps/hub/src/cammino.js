@@ -65,12 +65,13 @@ export function festaHTML(esito){
 }
 
 /** La pagina «Il tuo cammino» (#/cammino): livello, conti, traguardi presi e da prendere. */
-export function camminoHTML(c){
+/** conto: il riquadro dell'account (premi.js), vuoto con gli account spenti. */
+export function camminoHTML(c, conto = ''){
   const lv = livelloDi(c.xp);
   const giochi = Object.entries(c.giochi).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${esc(gameInfo(id)?.name || id)} ${n}`).join(' · ');
   return `<main class="pagina pagina-cammino">
     <header class="barra-pagina"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a><h1>Il tuo cammino</h1></header>
-    <section class="cammino-testa"><p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="nota">${lv.dentro} punti su ${lv.serve}</p></section>
+    ${conto}<section class="cammino-testa"><p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="nota">${lv.dentro} punti su ${lv.serve}</p></section>
     <ul class="cammino-conti"><li><b>${c.partite}</b><span>partite</span></li><li><b>${c.vinte}</b><span>vinte</span></li><li><b>${Object.keys(c.giochi).length}</b><span>giochi</span></li></ul>
     ${giochi ? `<p class="nota">${giochi}</p>` : ''}
     <h2>Traguardi</h2>

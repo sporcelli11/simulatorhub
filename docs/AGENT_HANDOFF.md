@@ -859,3 +859,23 @@ fuori dal repository (il repository è pubblico).
   IPHONE e con i giochi che hanno due scelte e nomi lunghi (Scopone, Cucù) su un telefono vero.
 - `main` non è stato allineato: il push su `main` è bloccato dai permessi di questa sessione e la regola dell'utente
   dice «push solo su claude/vibrant-cerf-nvguw5». Chiesto all'utente.
+
+### 09/12/2026 · Passo 44 · G14 «Poi» pronto ma spento (thread «Rendere Desco più videogioco»)
+
+- Migrazione `0003_progressi_descoin`: `user_progress`, `descoin_ledger` (solo entrate: inizio, partita, vittoria,
+  traguardo; una partita non si conta due volte), `user_achievements`, `guest_players` (codice, nome, animale, date),
+  `match_players.guest_id`. **Prima di accendere gli account: `npm run db:migrate`** (le migrazioni non partono da sole).
+- Regole in `packages/giocatore/src/progressi.js` (punti, livelli, traguardi, Descoin con tetti, bravura, gruppo);
+  `apps/hub/src/cammino.js` le importa da lì.
+- `services/table/src/table.js`: `hashOspite(key)` (prefisso `desco-ospite-v1:`), posti degli ospiti con `ospite`,
+  `nome`, `animale`; in coda anche le partite fra ospiti (almeno due, niente computer); `lasciato` sui posti presi dal
+  computer; `serata` nella partita in coda.
+- `services/api/src/partite.js` + `progressi.js`: nella transazione della partita punti, Descoin e traguardi degli
+  account; ospiti in `guest_players`. Rotte `GET /api/io/progressi` e `GET /api/classifiche` (`rotte-progressi.js`);
+  `GET /api/io/dati` con progressi e Descoin. Pulizia: ospiti fermi da 12 mesi.
+- Telefono (`apps/hub/src/premi.js`): riquadro Descoin in «Il tuo cammino», «Hai ricevuto N Descoin» a fine partita,
+  `#/classifiche`. Con gli account spenti (oggi) non si vede niente di nuovo.
+- Prove: `npm test` 1152 verdi; `npm run test:db` verdi (nuovo `test/db/progressi.db-test.mjs`, 7 prove);
+  `test/hub/premi.test.mjs`. L1: schermate di cammino e classifiche con l'API finta, nessun errore. Non provato con gli
+  account accesi su Neon.
+- Resta: sfida del giorno; amici; unione del codice dell'ospite con l'account; bottega; pagine di accesso nel telefono.

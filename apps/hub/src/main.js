@@ -40,6 +40,7 @@ import { connectTable, createTableOnline, savedName, saveName, guestKey, AVVISI_
 import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
 import { registra as registraCammino, festaHTML } from './cammino.js';
+import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno } from './premi.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello } from './menu.js';
@@ -119,6 +120,7 @@ const route = () => {
     return { page: 'menu', view: 'gioco', id: h[1] };
   }
   if (['entra', 'mazzo', 'come', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
+  if (h[0] === 'classifiche') return { page: 'menu', view: 'classifiche', id: h[1] || null, periodo: h[2] || null };
   if (h[0] === 'leghe') return { page: 'menu', view: h[1] === 'nuova' ? 'lega-nuova' : 'leghe' };
   if (h[0] === 'lega' && CODICE_LEGA_RE.test(h[1] || '')) return { page: 'menu', view: 'lega', code: h[1] };
   return { page: 'menu', view: 'inizio' };
@@ -158,13 +160,14 @@ function refresh(){ const r = route(); if (r.page === 'menu') renderMenu(r); els
 function preseOra(){ return route().page === 'telefono' && shown?.view ? UI[shown.table.game]?.prese?.(shown) || '' : ''; }
 /** Il telefono ha un posto nella partita in corso: il tavolo non lo lascia uscire (cast.js: «Prima finisci la partita»). */
 const inPartita = () => route().page === 'telefono' && shown?.table.phase === 'partita' && shown.me?.seat != null;
+impostaRidisegno(() => refresh());   // Descoin e classifiche dal server (premi.js), solo con gli account accesi
 initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita() }) });
 avviaRicevitoreCast();   // solo sulla TV che apre /?ricevitore=cast (Chromecast, ricevitore registrato)
 
 // ---------- menu ----------
 function renderMenu(r){
   // le leghe (leghe.js) arrivano dalla rete: quando ci sono si ridisegna la stessa pagina, se è ancora quella
-  const { key, html } = VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r);
+  const { key, html } = VISTE_PREMI.has(r.view) ? schermoPremi(r) : VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r);
   paint(key, html);
 }
 /** Apre un tavolo nuovo e ci entra. extra: { game?, modo?: 'tv' | 'telefoni' (dove si vede il tavolo, di base questo
@@ -389,7 +392,7 @@ function renderPhone(r, st){
   if (st.table.phase === 'salotto' || !ui || !st.view){
     return paint('salotto', lobbyHTML(r, st, g, { bars, modo: modoTavolo(r.code, st), contro: controTavolo(r.code), livello: livelloComputer(st.table.game), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio }));
   }
-  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st), festa: festaHTML(registraCammino(st, ricordo)) }), true);
+  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st), festa: festaHTML(registraCammino(st, ricordo)) + descoinFineHTML(st) }), true);
 }
 
 /** Dove si vede il tavolo (studio «Dove e contro chi»): 'tv' se il capotavola l'ha scelto in «Dove si vede il tavolo»

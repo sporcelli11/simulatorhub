@@ -14,6 +14,7 @@ import { ricordo, ultimoTavolo } from './store.js';
 import { regoleHTML, passiHTML } from './regole.js';
 import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
 import { animaleSVG } from './animali.js';
+import { riquadroCamminoHTML } from './premi.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 export const stagioneFeste = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
@@ -281,7 +282,7 @@ export function menuScreen(r, { oggi = new Date() } = {}){
   const v = r.view;
   const html = v === 'gioca' ? menuCatalogo(oggi) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
     : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
-      : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo)) : menuInizio(oggi);
+      : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo), riquadroCamminoHTML()) : menuInizio(oggi);
   return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || ''}`, html };
 }
 

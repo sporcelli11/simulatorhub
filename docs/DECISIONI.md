@@ -290,6 +290,25 @@ Pagina privata «Desco più videogioco» (https://claude.ai/artifact/S15SQ5x9Xdf
   premio per chi torna ogni giorno, acquisti spenti di base fra i 14 e i 17 anni. Prima di vendere qualcosa serve il
   controllo di un legale.
 
+### G14 · «Poi» pronto ma spento (09/12/2026, scelta dell'utente: «'Poi' pronto ma spento», poi «Procedi»)
+
+Costruito e provato in locale; si accende con gli account (oggi spenti). Scelte di dettaglio fatte dall'agente, da
+confermare guardando le schermate quando gli account si accendono:
+- **Durata** di un gioco dalla stima del catalogo (media di `durata`): fino a 12 minuti «corta» (10 Descoin), fino a 25
+  «media» (15), oltre «lunga» (25). Chi vince ne riceve altrettanti; contro il computer la vittoria vale ×1 (facile),
+  ×1,5 (normale), ×2 (bravo). Tetti della settimana da lunedì, ora italiana; oltre il tetto 2 Descoin a partita.
+- **Stesso gruppo**: dalla 7ª partita in 24 ore con le stesse persone (utenti e ospiti con il codice) la vittoria vale
+  metà. **Chi lascia il posto al computer** (scollegato) non riceve punti né Descoin; la partita conta nelle statistiche.
+- **Traguardi** con Descoin (50-200, `TRAGUARDI` in `packages/giocatore/src/progressi.js`), presi una volta.
+- **Classifiche**: per gioco, settimana e mese, solo partite fra persone, almeno 10 partite; ordine per vittorie. Gli
+  «amici» aspettano un elenco di amici (non c'è ancora). L'unione del codice dell'ospite con l'account non è fatta.
+- **Ospite**: codice = impronta della chiave del telefono con un prefisso suo (`hashOspite` in `table.js`), diversa da
+  quella del tavolo e delle leghe. Una partita di soli ospiti si scrive solo fra persone e con almeno due ospiti.
+- **Telefono**: Descoin e livello dell'account in cima a «Il tuo cammino», «Hai ricevuto N Descoin» a fine partita,
+  #/classifiche, «Bottega: in arrivo». Senza account acceso non si vede niente di nuovo. Nei testi «ricevi», mai
+  «vinci» o «guadagni».
+- **Sfida del giorno**: non ancora fatta (prossimo passo).
+
 ## G15 · 08/12/2026 · Ridondanze che cambiano il percorso (decisioni dell'utente)
 
 Pagina privata «Ridondanze: da decidere» (https://claude.ai/artifact/5FxYncwXQyzfoM6SpoGL47), risposte nei commenti
