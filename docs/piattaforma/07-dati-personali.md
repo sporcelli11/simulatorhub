@@ -36,6 +36,8 @@ sicurezza come interesse legittimo, art. 6.1.f).
 | Ruoli (moderatore, amministratore) | `user_roles` | permessi | finché l'account esiste |
 | Partite finite: gioco, varianti, mosse, durata (nessun dato personale) e per ogni posto utente/ospite/computer, esito, punti | `matches`, `match_players` | statistiche e, in futuro, classifiche | le partite restano; alla cancellazione dell'account il suo posto diventa **anonimo** |
 | Statistiche per gioco | `user_game_stats` | profilo | finché l'account esiste |
+| Cammino dell'account: punti, livello, Descoin (movimenti con motivo e data), traguardi, sfide del giorno fatte | `user_progress`, `descoin_ledger`, `user_achievements`, `daily_challenges` | livello, Descoin, traguardi, classifica della sfida (G14) | finché l'account esiste |
+| Ospiti in classifica: codice anonimo (impronta della chiave del telefono), nome e animale scelti, ultima partita | `guest_players` (+ `match_players.guest_id`) | classifiche fra persone (G14) | **12 mesi** senza giocare; se l'ospite crea l'account le sue partite passano all'account e la riga si cancella |
 | Eventi di sicurezza: tipo (registrazione, blocco, collegamento, password cambiata, cancellazione…), utente, impronta della rete, dettagli brevi | `security_events` | sicurezza degli account | **90 giorni**; alla cancellazione dell'account restano senza utente |
 | Tentativi di accesso sbagliati: impronta con chiave dell'email o del nome utente, numero, blocco | `login_throttle` | fermare chi prova le password | **1 giorno** dopo l'ultimo; cancellati con l'account |
 | Account cancellati: impronta HMAC con chiave dell'id, contrassegno della chiave, data | `deletion_log` | non far tornare gli account cancellati se si ripristina un backup (§4) | **35 giorni** |

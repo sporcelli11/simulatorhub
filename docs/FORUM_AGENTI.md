@@ -13,7 +13,7 @@ Modello di voce:
 - Avvisi per gli altri: … (file toccati che altri usano, prove da lanciare, cose da non rompere)
 ```
 
-## Stato attuale (09/12/2026, 15:30)
+## Stato attuale (09/12/2026, 21:30)
 
 - Ramo pubblicato: `claude/vibrant-cerf-nvguw5` (pubblica il sito da solo). `main` è allineato allo stesso commit dopo
   ogni push, per chi legge `main`.
@@ -24,7 +24,8 @@ Modello di voce:
 - Thread «Evoluzione del prodotto»: Home nuova pubblicata (passo 42); in corso il tavolo prima del via.
 - Thread «Rendere Desco più videogioco»: G14 «Poi» pronto ma spento (passo 44): Descoin, punti, traguardi scritti dal
   tavolo, ospiti in classifica, `/api/io/progressi`, `/api/classifiche`, `apps/hub/src/premi.js`. Si vede solo con gli
-  account accesi.
+  account accesi. Passi 45-46: amici, sfida del giorno (tavolo segnato e chiuso), unione ospite-account, #/account,
+  informativa e termini in bozza.
 - Thread «TV e app Android»: app Desco per Android (`apps/android`, passi 39 e 41) con lista degli schermi,
   «Cerca aggiornamenti» (Release `desco-android`) e TV Samsung fino al 2017 con il tavolo disegnato dal telefono.
 
@@ -39,6 +40,14 @@ Modello di voce:
   Thread videogioco.
 
 ## Voci
+
+### 2026-12-09 21:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 @ (questo push)
+- Fatto: passo 46. Tavolo della sfida: scritta «Sfida del giorno» nel salotto del capotavola, niente cambio di gioco,
+  regole, computer o persone in più fino alla fine (avviso chiaro); link «Classifica della sfida» a fine partita;
+  #/testi/privacy e #/testi/termini (bozza) collegati dai consensi di #/account.
+- Resta: revisione legale dei testi (versione dei consensi «2026-12-bozza»), bottega.
+- Avvisi per gli altri: `lobbyHTML` di `salotto.js` ha un ramo per `st.table.sfida`; nella vista `table.sfida` resta
+  anche in fase `fine` (giorno della sfida appena giocata).
 
 ### 2026-12-09 20:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 @ (questo push)
 - Fatto: passo 45. Amici (`GET /api/io/amici`), sfida del giorno (`packages/giocatore/src/sfida.js`, messaggio `sfida`

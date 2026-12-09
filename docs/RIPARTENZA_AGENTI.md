@@ -626,6 +626,12 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prove: `npm test` e `npm run test:db` verdi.
 - Prossimo passo: sfida del giorno (seme dal mazzo sigillato); prima di accendere gli account `npm run db:migrate`.
 
+### 2026-12-09 21:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 (passo 46)
+- Fatto: tavolo della sfida segnato «Sfida del giorno» e chiuso a computer, regole e persone in più; informativa e
+  termini (bozza) collegati ai consensi.
+- Prove: `npm test`, `npm run test:db` verdi; L1 in locale.
+- Prossimo passo: revisione legale dei testi; bottega; prima di accendere gli account `npm run db:migrate` e `SFIDA_SEGRETO`.
+
 ### 2026-12-09 20:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 (passo 45)
 - Fatto: classifica degli amici, sfida del giorno, unione dell'ospite con l'account, #/account per entrare dal telefono.
 - Prove: `npm test`, `npm run test:db` verdi; L1 con gli account accesi in locale.

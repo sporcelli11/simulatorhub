@@ -897,3 +897,15 @@ fuori dal repository (il repository è pubblico).
   Neon, telefoni veri.
 - Resta: sulla TV/telefono il tavolo della sfida non dice ancora «Sfida del giorno» e lascia aggiungere computer (la
   sfida decade in silenzio); testi di informativa e termini da collegare ai consensi; bottega.
+
+### 09/12/2026 · Passo 46 · Sfida del giorno: tavolo segnato e chiuso, informativa e termini
+
+- Tavolo (`services/table/src/table.js`): con la sfida in corso rifiuta cambio di gioco, computer in più, «via» con
+  computer e nuove persone (`SFIDA_FERMA`); a fine partita `sfidaFinita` tiene il giorno per la vista, `ancora` lo toglie.
+- Telefono: `salotto.js` mostra «Sfida del giorno» (medaglia, «Stesse carte per tutti. Conta la prima di oggi.», dove
+  si vede il tavolo, Regole, Via!); `premi.js` link «Classifica della sfida» a fine partita; `conto.js` pagine
+  #/testi/privacy e #/testi/termini (bozza) collegate dai consensi.
+- Documenti: DECISIONI G14 «Poi», `docs/piattaforma/07-dati-personali.md` con le tabelle di G14.
+- Prove: `npm test` 1161 verdi, `npm run test:db` 56 verdi, build ok; L1 con il server di sviluppo: tavolo della sfida e
+  informativa (schermate nel thread). Non provato: telefoni veri, TV.
+- Resta: revisione legale dei testi, bottega; prima di accendere gli account `npm run db:migrate` e `SFIDA_SEGRETO`.

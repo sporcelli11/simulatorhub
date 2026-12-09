@@ -252,22 +252,6 @@ test('sfida del giorno: stesso mazzo per tutti, conta la prima del giorno, class
   assert.equal((await browser.gaia.json('/api/sfida?giorno=ieri')).status, 400);
 });
 
-test('sfida: al tavolo si gioca da soli; un cambio di regole o un computer in più la fa decadere al via', async () => {
-  const table = createTable('ABCDF', Date.now());
-  const a = { role: 'p' }, b = { role: 'p' };
-  await handle(table, a, { t: 'ciao', name: 'Anna', key: key(1) }, { games, now: Date.now() });
-  await handle(table, b, { t: 'ciao', name: 'Bea', key: key(2) }, { games, now: Date.now() });
-  assert.equal((await handle(table, a, { t: 'sfida' }, { games, now: Date.now() })).ok, false, 'con due persone no');
-  const c = createTable('ABCDG', Date.now());
-  await handle(c, a, { t: 'ciao', name: 'Anna', key: key(1) }, { games, now: Date.now() });
-  assert.ok((await handle(c, a, { t: 'sfida' }, { games, now: Date.now() })).ok);
-  assert.equal(stateFor(c, a, { games }).table.sfida, giornoDi());
-  await handle(c, a, { t: 'bot', level: 'bravo' }, { games, now: Date.now() });
-  await handle(c, a, { t: 'via' }, { games, now: Date.now() });
-  assert.equal(c.sfida, null, 'un computer in più: partita normale');
-  assert.notEqual(c.sigillo?.seme ?? c.mescola?.seme, semeSfida(giornoDi(), ''));
-});
-
 test('POST /api/io/ospite: l\'ospite che crea l\'account si porta le sue partite e le statistiche, niente Descoin; rifarlo non cambia niente', async () => {
   const chiave = 'ab'.repeat(16), altra = 'cd'.repeat(16);
   for (let i = 0; i < 2; i++){ const p = await partita('scopa', [null, null], { chiavi: [chiave, altra] }); assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta'); }

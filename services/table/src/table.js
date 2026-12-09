@@ -330,7 +330,7 @@ function registraSerata(t, m){
 }
 function afterMove(t, m, games, now, opts = {}){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; registraSerata(t, m); t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); }
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; registraSerata(t, m); t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
   else scheduleBot(t, games, now, opts);
 }
 /** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave (e
@@ -381,6 +381,8 @@ export async function consegnaLeghe(table, leghe){
   }
   return changed;
 }
+/** Al tavolo della sfida del giorno (G14) non si cambiano gioco, regole e computer: la sfida è uguale per tutti. */
+const SFIDA_FERMA = 'Nella sfida del giorno gioco, regole e computer sono quelli di tutti. Per un’altra partita torna indietro.';
 /** La sfida del giorno è ancora quella (G14): lo stesso giorno, il suo gioco con le regole classiche, una persona e un
  *  solo computer «normale». Un cambio al tavolo dopo «sfida» la fa decadere al via. */
 function sfidaValida(t, games, now){
@@ -498,6 +500,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     // G14: il filtro delle parole offensive (packages/giocatore/src/nomi.js); il nome lo vedono tutti, anche sulla TV
     if (name && nomeOffensivo(name)) return fail('nome', 'Questo nome non va bene: scegline un altro.');
     if (!me){
+      if (table.sfida) return fail('sfida', 'Questo tavolo è una sfida del giorno: si gioca da soli.');
       // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
       if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
@@ -544,6 +547,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       return done();
     }
     case 'gioco': {
+      if (table.sfida && table.phase !== 'partita') return fail('sfida', SFIDA_FERMA);
       if (!capo) return fail('capotavola', 'Sceglie il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const g = games[msg.game];
@@ -568,6 +572,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       return done();
     }
     case 'bot': {
+      if (table.sfida && table.phase !== 'partita') return fail('sfida', SFIDA_FERMA);
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       if (!table.game || !games[table.game].bot) return fail('bot', 'In questo gioco non c’è il computer.');
@@ -578,6 +583,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       return done();
     }
     case 'via-bot': {
+      if (table.sfida && table.phase !== 'partita') return fail('sfida', SFIDA_FERMA);
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const before = table.members.length;
@@ -805,7 +811,9 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   }
   // l'impronta del via appena dato: ogni telefono seduto risponde con il suo numero
   if (table.mescola) out.table.mescola = { impronta: table.mescola.impronta };
-  if (table.sfida) out.table.sfida = table.sfida.giorno;   // sfida del giorno (G14): il telefono la nomina
+  // sfida del giorno (G14): il telefono la nomina, prima e durante la partita e alla fine
+  if (table.sfida) out.table.sfida = table.sfida.giorno;
+  else if (table.sfidaFinita && table.phase === 'fine') out.table.sfida = table.sfidaFinita;
   // riprendi il tuo posto (backlog 11): il codice del posto solo a chi ci siede, durante la partita; le richieste dei
   // telefoni nuovi solo al capotavola (il nome scritto sul telefono nuovo, mai la chiave); a un telefono che ha chiesto
   // un posto, a che punto è la sua richiesta

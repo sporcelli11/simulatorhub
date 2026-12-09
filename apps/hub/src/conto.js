@@ -9,7 +9,28 @@ import { ICON } from './icons.js';
 import { statoAccount, chiaveTurnstile, dimenticaProgressi, riquadroCamminoHTML } from './premi.js';
 import { guestKey, savedName, savedAnimale } from './net.js';
 
-export const VISTE_CONTO = new Set(['account']);
+export const VISTE_CONTO = new Set(['account', 'testi']);
+
+/** Informativa e termini in parole semplici (#/testi/privacy, #/testi/termini). BOZZA: vanno scritti o rivisti da un
+ *  legale prima di accendere gli account (docs/piattaforma/09-passi-dell-utente.md §7); la versione dei consensi resta
+ *  «2026-12-bozza» finché non lo sono. Il contenuto viene da docs/piattaforma/07-dati-personali.md. */
+export const TESTI = Object.freeze({
+  privacy: { titolo: 'Informativa', punti: [
+    'Senza account non ti chiediamo niente: nome e animale restano sul tuo telefono.',
+    'Con l’account teniamo: email, nome utente, nome al tavolo, animale, consensi, partite, statistiche, punti, Descoin e traguardi.',
+    'Da ospite, se giochi fra persone, teniamo un codice anonimo del telefono, il nome e l’animale scelti e i risultati. Dopo 12 mesi senza giocare li cancelliamo.',
+    'Non teniamo il tuo indirizzo IP né la posizione. Le password non le leggiamo: teniamo solo un’impronta.',
+    'Puoi scaricare i tuoi dati e cancellare l’account quando vuoi. Le partite restano senza il tuo nome.',
+    'I dati stanno in Europa. Niente pubblicità e niente vendita dei dati.',
+  ] },
+  termini: { titolo: 'Termini', punti: [
+    'L’account è facoltativo e serve almeno 14 anni.',
+    'A Desco non si gioca con il denaro. I Descoin si ricevono giocando: non si comprano, non si regalano, non si cambiano in niente.',
+    'Un account a testa. Chi usa più account o si mette d’accordo per vincere esce dalle classifiche.',
+    'Nomi offensivi e comportamenti scorretti portano alla chiusura dell’account.',
+    'Le regole dei giochi sono quelle tradizionali, scritte nelle pagine delle regole.',
+  ] },
+});
 
 let ridisegna = () => {};
 export const impostaRidisegnoConto = (fn) => { ridisegna = fn; };
@@ -82,8 +103,8 @@ function moduloPassword(){
 function moduloConsensi(mancanti){
   return `<form class="conto-modulo" data-form="conto-consensi" novalidate>
     <p>Prima di usare l’account:</p>
-    <label class="spunta"><input type="checkbox" name="privacy" required> Ho letto l’informativa sulla privacy</label>
-    <label class="spunta"><input type="checkbox" name="termini" required> Accetto i termini</label>
+    <label class="spunta"><input type="checkbox" name="privacy" required> <span>Ho letto l’<a class="link" href="#/testi/privacy" data-nav>informativa</a></span></label>
+    <label class="spunta"><input type="checkbox" name="termini" required> <span>Accetto i <a class="link" href="#/testi/termini" data-nav>termini</a></span></label>
     <label class="spunta"><input type="checkbox" name="eta" required> Ho almeno 14 anni</label>
     ${errore}<button class="btn" type="submit">Continua</button></form>
     <p class="altri-link"><button class="link" type="button" data-act="conto-esci">Esci</button></p>`;
@@ -95,8 +116,14 @@ function dentroHTML(io){
     <p class="altri-link"><button class="link" type="button" data-act="conto-esci">Esci</button></p>`;
 }
 
-/** La schermata #/account → { key, html }. */
-export function schermoConto(){
+/** La schermata #/account o #/testi/<id> → { key, html }. */
+export function schermoConto(r = {}){
+  if (r.view === 'testi'){
+    const t = TESTI[r.id] || TESTI.privacy;
+    return { key: `menu:testi:${r.id}`, html: `<div class="pagina conto">${testa(t.titolo).replace('href="#/cammino"', 'href="#/account"')}<main class="contenuto stretto">
+      <p class="nota conto-bozza">Bozza: da rivedere con un legale prima che gli account si accendano.</p>
+      <ul class="conto-testo">${t.punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></main></div>` };
+  }
   const a = statoAccount();
   if (a !== 'accesi') return { key: 'menu:account:spenti', html: pagina('Account', `<p class="nota">${a === undefined ? 'Un momento…' : 'Gli account arrivano presto. Intanto si gioca senza.'}</p>`) };
   if (s.io === undefined) leggiIo();
