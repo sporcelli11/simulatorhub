@@ -603,3 +603,13 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   360×640 (scorrono di poco). DA VERIFICARE SU IPHONE.
 - Poi: Scala 40 compatta sul telefono (passo 38): posti a capo, numero sulle carte del centro.
 - Poi: Burraco in 4 «La mano davanti» (passo 40): indici grandi sulle carte, mano in una fila, interruttore Seme/Valore piccolo.
+
+### 2026-12-09 pomeriggio · coordinatore · claude/vibrant-cerf-nvguw5 · passo 41
+- Fatto: Home nuova (nome, motto, disegno con carte vere, giochi in Home, animale e livello in alto), G18 in
+  `docs/DECISIONI.md`, pagina privata con motto, prima e dopo, audit e piano (https://claude.ai/artifact/Tkr2k9yPHJfSbPB4GJyJZL).
+- Prove: `npm test` 1143 verdi; `e2e:hub` e `e2e:giochi` verdi. DA VERIFICARE SU IPHONE.
+- Dubbi: il motto pubblicato («Il tuo tavolo da gioco.») è provvisorio, l'utente deve scegliere tra quattro. Le frasi
+  dell'agente non piacciono all'utente: nei testi nuovi stare sulle sue parole, poche, e mostrargliele prima.
+- Prossimo passo: P0 tavolo (varianti delle regole in vista quando il gioco ne ha, riepilogo prima di «Via!»), regole
+  con esempi di carte; poi P1 giochi di Natale (lista in G18, da confermare) e aiuto TV per dispositivo; P2 profilo,
+  storico, trofei e premi di fine partita sul telefono; account solo in locale finché l'utente non fa i suoi passi.

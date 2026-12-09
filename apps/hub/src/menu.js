@@ -12,7 +12,8 @@ import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato } fr
 import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
 import { regoleHTML, passiHTML } from './regole.js';
-import { camminoHTML, leggi as leggiCammino } from './cammino.js';
+import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
+import { animaleSVG } from './animali.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 export const stagioneFeste = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
@@ -109,23 +110,44 @@ function presto(){
  *  trofeo delle Leghe e «Come funziona»; il disegno (la TV in mezzo, i telefoni ai lati), una frase che dice che cosa
  *  c'è (studio «Dove e contro chi»: niente slogan, niente icone dei modi), «Gioca» verso «Che gioco?», «Hai un codice?» per chi è invitato a voce. In fondo, discreto e solo
  *  da 600 px in su, «Usa come tavolo» (un tablet, un computer o il browser di una TV apre un tavolo e ne è la TV). */
-const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-tel"><i></i><i></i><i></i></span><span class="sb-tv"><i></i><i></i><i></i></span><span class="sb-tel"><i></i><i></i><i></i></span></div>`;
-// la frase dello studio «Dove e contro chi» senza la seconda parte («Con gli amici o contro il computer», 7 parole), che
-// è la domanda subito dopo il gioco: con «Desco», «Gioca» e il codice la Home resta sotto le 15 parole (09 §2.5)
-export const FRASE_BENVENUTO = 'Briscola, scopa, tombola e altri giochi italiani.';
+const carteScena = (ids) => ids.map((c) => (c === 'dorso' ? backHTML({ extra: 'sb-carta' }) : cardHTML(c, { tag: 'span', extra: 'sb-carta' }))).join('');
+/** Il disegno che spiega Desco senza parole (brief del 09/12): la TV in mezzo con le carte giocate, a sinistra il tuo
+ *  telefono con le tue carte scoperte, a destra quello di un altro, di cui vedi solo i dorsi. Carte vere, di cardHTML. */
+const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-tel sb-mio">${carteScena(['B1', 'D10', 'C7'])}</span><span class="sb-tv"><span class="sb-panno">${carteScena(['S3', 'D1'])}</span></span><span class="sb-tel sb-altro">${carteScena(['dorso', 'dorso', 'dorso'])}</span></div>`;
+// Home del 09/12 (brief «Desco, Product & UX/UI Evolution», G18): il nome grande e un motto, sulla linea chiesta
+// dall'utente il 09/12 («il tuo tavolo da gioco», «il tuo mazzo di carte»: il mazzo che porti con te, il tavolo sulla
+// TV). Niente frasi che spiegano o promettono: spiega il disegno. Per ora la prima frase dell'utente; la scelta tra le
+// quattro (pagina privata del 09/12) è aperta.
+export const MOTTO = 'Il tuo tavolo da gioco.';
+/** Chi sei, in alto: il tuo animale e il livello di questo telefono; porta al cammino. Senza animale, la medaglia. */
+function tondoProfilo(){
+  const animale = ricordo.get('desco.animale'), colore = Number(ricordo.get('desco.colore')) || 1;
+  const lv = livelloDi(leggiCammino(ricordo).xp).livello;
+  const dentro = animale && animaleSVG(animale) ? `<span class="profilo-pedina g${((colore - 1) % 8) + 1}">${animaleSVG(animale)}</span>` : `<span class="tondo-ico">${ICON.medaglia}</span>`;
+  return `<a class="tondo tondo-barra tondo-profilo" href="#/cammino" aria-label="Il tuo cammino: livello ${lv}" data-nav>${dentro}<b class="profilo-livello" aria-hidden="true">${lv}</b></a>`;
+}
+/** I giochi già in Home: una fila che scorre, un tocco apre «Con gli amici» o «Contro il computer» (un passo in meno).
+ *  Prima i Classici, poi Natale, come ovunque. In fondo «Tutti», verso «Scegli il gioco» con i filtri. */
+function striscia(){
+  const list = ['classici', 'natale'].flatMap(giochiDi).filter((g) => g.stato === 'gioca');
+  return `<section class="striscia" aria-labelledby="striscia-t"><h2 class="striscia-titolo" id="striscia-t">Giochi</h2>
+    <div class="striscia-fila">${list.map((g) => tile(g, true)).join('')}<a class="gioco gioco-tutti" href="#/gioca" data-nav><span class="gioco-fascia" aria-hidden="true">${ICON.carte}</span><span class="gioco-nome">Tutti</span></a></div></section>`;
+}
 function menuInizio(oggi){
   const torna = ultimoTavolo(oggi.getTime());
   const tg = torna && gameInfo(torna.gioco);
   return `<div class="pagina inizio">
-  <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span>${torna ? '' : '<span class="marchio-nome">Desco</span>'}</a>
+  <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span></a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${torna.codice}: torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}<b>${torna.codice}</b></a>` : ''}
-    <span class="barra-tondi">${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
+    <span class="barra-tondi">${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo benvenuto">
     ${SCENA}
-    <h1 class="titolo-schermo frase-benvenuto">${FRASE_BENVENUTO}</h1>
+    <h1 class="titolo-schermo nome-benvenuto">Desco</h1>
+    <p class="motto">${MOTTO.split(/(?<=\.) /).map((f) => `<span>${f}</span>`).join(' ')}</p>
     <a class="bt gioca-home" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a>
     ${moduloCodice('Hai un codice?')}
     <button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo">${ICON.tv}<span>Usa questo schermo come TV</span></button>
+    ${striscia()}
   </main></div>`;
 }
 /** «Hai un codice?»: cinque caselle incassate (un campo solo sotto, le lettere le copia main.js) e il tasto rosso. */

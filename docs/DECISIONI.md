@@ -345,3 +345,31 @@ diventa il tavolo e le carte restano sul telefono. Niente duplicazione manuale, 
   `:8001/api/v2/` («model» «15_…») o dalla sigla (UE32**J**6300); se non si capisce, si va sul sicuro (immagine).
   Se l'applicazione web non basta, il passo dopo è un pacchetto Tizen installato (`.wgt`, certificato Samsung).
 - DA VERIFICARE su un telefono vero e sulle TV dell'utente.
+
+## G18 · 09/12/2026 · «Desco, Product & UX/UI Evolution»: risposte dell'utente e Home nuova
+
+Brief dell'utente del 09/12 (identità e prima esperienza, percorso, meno testo, configurazione della partita, TV,
+catalogo e Natale, account e profili, progressi e premi, amici e classifiche). Risposte alle quattro domande:
+
+- **Grafica**: il blocco in attesa di pen.dev è tolto. L'interfaccia la ridisegna l'agente; la direzione si mostra in
+  una pagina privata prima di applicarla ovunque.
+- **Giochi di Natale da aggiungere**: Nomi, cose, città; Gioco dell'oca; giochi di gruppo nuovi; altre carte delle
+  feste. Lista proposta nella pagina privata (Nomi cose città, Oca, Mimi, Trentuno, Asino, Quiz delle feste), da
+  confermare. Regole dalla fonte e controllo di nomi e marchi prima di ogni motore, come sempre.
+- **Account**: l'utente non ha ancora fatto i passi (Neon, piano Workers, dominio, email). Si costruisce e si prova in
+  locale; `ACCOUNTS` resta `spenti` sui siti.
+- **Paletti di G14**: restano tutti (niente premi per chi torna ogni giorno, niente conti alla rovescia, ospiti fuori
+  dalle classifiche, Descoin mai in palio).
+
+**Motto** (messaggio dell'utente durante il lavoro): le frasi dell'agente («La TV fa da tavolo…», «E nessuno sbircia»)
+sono state bocciate: «AI slop». L'utente vuole un motto tipo «Desco, il tuo tavolo da gioco» o «il tuo mazzo di carte»,
+che richiami il mazzo che si porta con sé e il gioco sulla TV. In Home c'è solo il nome e il motto, nessuna frase che
+spiega o promette. Pubblicato per ora «Il tuo tavolo da gioco.» (parole dell'utente). **Scelta aperta** tra quattro,
+nella pagina privata «Desco · motto, Home nuova, piano» (https://claude.ai/artifact/Tkr2k9yPHJfSbPB4GJyJZL): A «Il tuo
+tavolo da gioco.», B «Il tuo mazzo di carte.», C «Il mazzo in tasca. Il tavolo sulla TV.» (proposta), D «Il tuo mazzo
+di carte, sempre in tasca.». Il motto è la costante `MOTTO` in `apps/hub/src/menu.js`.
+
+**Home del 09/12** (sostituisce la Home del 07/12 e il tetto di 15 parole contato sui nomi dei giochi): disegno con
+carte vere (la TV con le carte giocate, il proprio telefono con le carte scoperte, quello di un altro con i dorsi),
+nome e motto, «Gioca», «Hai un codice?», poi la fila dei giochi (un tocco apre «Con gli amici» o «Contro il computer»).
+In alto l'animale con il livello, verso «Il tuo cammino». Il tetto di 15 parole vale per ciò che sta sopra i giochi.

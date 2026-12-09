@@ -107,10 +107,10 @@ try {
   const paroleInizio = await anna.evaluate(() => {
     const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false; } return el.getClientRects().length > 0; };
     const out = [], walk = document.createTreeWalker(document.querySelector('.inizio'), NodeFilter.SHOW_TEXT);
-    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce') && vis(el)) out.push(n.textContent); }
+    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce, .striscia') && vis(el)) out.push(n.textContent); }
     return out.join(' ').match(/\p{L}[\p{L}'’]*/gu) || [];
   });
-  assert.ok(paroleInizio.length <= 15, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 15): ${paroleInizio.join(' ')}`);
+  assert.ok(paroleInizio.length <= 15, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 15, senza i nomi dei giochi): ${paroleInizio.join(' ')}`);
   // le caselle del codice: il campo è uno, le lettere maiuscole compaiono nelle caselle
   await anna.fill('.inizio input[name="code"]', 'ab1c');
   assert.deepEqual(await testi(anna, '.inizio .casella'), ['A', 'B', 'C', '', '']);

@@ -9,7 +9,7 @@ import { GUIDE, guida } from '../../games/guide.js';
 import { GAMES } from '../../games/index.js';
 import { seatsAllowed } from '../../packages/engine/src/match.js';
 import { optName, predefinite, classiche, riassuntoRegole, regoleCambiate, scelteTavolo, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
-import { menuScreen, stagioneFeste, livelloComputer, FRASE_BENVENUTO } from '../../apps/hub/src/menu.js';
+import { menuScreen, stagioneFeste, livelloComputer, MOTTO } from '../../apps/hub/src/menu.js';
 import { ricordo } from '../../apps/hub/src/store.js';
 
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
@@ -38,23 +38,26 @@ for (const oggi of ['2026-12-04T10:00:00', '2026-06-15T10:00:00', '2027-01-05T10
 }
 
 
-test('inizio (Home ripensata del 07/12): il benvenuto con la frase, «Gioca», «Hai un codice?», niente modi né catalogo', () => {
+test('inizio (Home del 09/12, G18): il disegno, la frase che spiega, «Gioca», «Hai un codice?», i giochi in fila; niente modi', () => {
   const oggi = new Date('2026-12-04T10:00:00');
   const { html } = menuScreen({ view: 'inizio' }, { oggi });
   assert.ok(!/Come giocate\?/.test(html), 'il modo non si chiede prima del gioco');
   assert.ok(!/mano-modi|carta-modo/.test(html), 'niente mano dei modi');
-  assert.match(html, new RegExp(`<h1 class="titolo-schermo frase-benvenuto">${FRASE_BENVENUTO}</h1>`));
+  assert.match(html, /<h1 class="titolo-schermo nome-benvenuto">Desco<\/h1>\s*<p class="motto"><span>Il tuo tavolo da gioco\.<\/span><\/p>/);
+  assert.equal(MOTTO, 'Il tuo tavolo da gioco.', 'il motto: parole dell\'utente del 09/12, in attesa della scelta tra le quattro (pagina privata)');
+  assert.match(html, /class="sb-tel sb-altro">(<div class="carta dorso [^"]*sb-carta"[^>]*><\/div>){3}<\/span>/, 'del telefono degli altri si vedono solo i dorsi');
+  assert.match(html, /class="tondo tondo-barra tondo-profilo" href="#\/cammino" aria-label="Il tuo cammino: livello 1"/, 'chi sei, in alto');
   assert.match(html, /class="scena-benvenuto" aria-hidden="true"/, 'il disegno della serata');
-  assert.equal(FRASE_BENVENUTO, 'Briscola, scopa, tombola e altri giochi italiani.', 'la frase dice che cosa c\'è (studio «Dove e contro chi»)');
   assert.ok(!/modi-icone|data-modo=/.test(html), 'niente icone dei modi (studio «Dove e contro chi»)');
   assert.match(html, /class="bt gioca-home" href="#\/gioca"[^>]*>[\s\S]*?<span>Gioca<\/span>/);
   assert.match(html, /Hai un codice\?/);
   assert.equal((html.match(/class="casella/g) || []).length, 5, 'cinque caselle');
   assert.match(html, /href="#\/come"/, '«?»: Come funziona, dove stanno le spiegazioni');
   assert.match(html, /href="#\/leghe"[^>]*aria-label="Leghe tra amici"/, 'il trofeo delle Leghe in alto (scelta B del 07/12)');
-  assert.match(html, /<span class="marchio-nome">Desco<\/span>/);
-  assert.equal((html.match(/data-game=/g) || []).length, 0, 'i giochi stanno in #/gioca');
-  assert.ok(html.indexOf('gioca-home') < html.indexOf('Hai un codice?'), 'il codice in fondo');
+  assert.equal((html.match(/data-game=/g) || []).length, 11, 'tutti i giochi pronti già in Home');
+  assert.equal((html.match(/data-apri=/g) || []).length, 11, 'un tocco apre «Con gli amici» o «Contro il computer»');
+  assert.match(html, /class="gioco gioco-tutti" href="#\/gioca"/, '«Tutti» porta a «Scegli il gioco»');
+  assert.ok(html.indexOf('gioca-home') < html.indexOf('Hai un codice?') && html.indexOf('Hai un codice?') < html.indexOf('class="striscia"'), '«Gioca», il codice, poi i giochi');
   const come = menuScreen({ view: 'come' }).html;
   assert.match(come, /class="passi"/, 'tre passi');
   assert.deepEqual([...come.matchAll(/<span class="passo-testo"><b>([^<]+)<\/b>/g)].map((m) => m[1]), ['Scegli il gioco', 'Con gli amici o contro il computer', 'Invita']);
@@ -73,15 +76,15 @@ test('inizio (voce 5): sotto il codice «Usa questo schermo come TV», un pulsan
   assert.ok(html.indexOf('data-form="codice"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Hai un codice?»');
 });
 
-test('inizio sul telefono: al massimo 15 parole (09 §2.5); «Usa come tavolo» solo da 600 px', () => {
+test('inizio sul telefono: sopra i giochi al massimo 25 parole; «Usa come tavolo» solo da 600 px', () => {
   // menu.css: sotto i 600 px il pulsante dello schermo non si vede
   const css = readFileSync(new URL('../../apps/hub/src/menu.css', import.meta.url), 'utf8');
   assert.match(css, /@media \(max-width: 599\.98px\) \{\s*\.inizio-corpo \.schermo-tavolo \{ display: none; \}\s*\}/);
   const html = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html;
-  const telefono = html.replace(/<button[^>]*schermo-tavolo[\s\S]*?<\/button>/, '')
-    .replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<p class="errore"[^>]*hidden><\/p>/g, '').replace(/<[^>]+>/g, ' ');
+  const telefono = html.slice(0, html.indexOf('<section class="striscia"')).replace(/<button[^>]*schermo-tavolo[\s\S]*?<\/button>/, '')
+    .replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<div class="scena-benvenuto"[\s\S]*?<\/div>/, ' ').replace(/<b class="profilo-livello"[^>]*>[^<]*<\/b>/, ' ').replace(/<p class="errore"[^>]*hidden><\/p>/g, '').replace(/<[^>]+>/g, ' ');
   const w = telefono.match(/\p{L}[\p{L}'’]*/gu) || [];
-  assert.ok(w.length <= 15, `${w.length} parole: ${w.join(' ')}`);
+  assert.ok(w.length <= 25, `${w.length} parole: ${w.join(' ')}`);
   assert.equal(w.includes('Gratis'), false, 'nessuna promessa «Gratis» sotto il marchio');
 });
 
@@ -249,7 +252,7 @@ test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora 
     ricordo.set('desco.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
     const html = menuScreen({ view: 'inizio' }, { oggi }).html;
     assert.match(html, /class="chip torna" href="#\/t\/ABCDE"[^>]*aria-label="Briscola ABCDE: torna al tavolo"[^>]*>[\s\S]*?<span>Briscola<\/span><b>ABCDE<\/b>/);
-    assert.ok(html.indexOf('class="chip torna"') < html.indexOf('frase-benvenuto'), 'nella barra, prima del benvenuto');
+    assert.ok(html.indexOf('class="chip torna"') < html.indexOf('nome-benvenuto'), 'nella barra, prima del benvenuto');
     ricordo.set('desco.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
     assert.ok(!/class="chip torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');
   } finally { ricordo.set('desco.tavoli', null); }
