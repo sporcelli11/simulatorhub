@@ -639,3 +639,8 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prove: `npm test`, `npm run test:db` verdi; L1 con gli account accesi in locale.
 - Prossimo passo: prima di accendere gli account `npm run db:migrate` e `SFIDA_SEGRETO`; il tavolo della sfida va
   segnato come tale.
+
+### 2026-12-10 00:40 · thread «Dare ordine alle schermate di Desco» · claude/vibrant-cerf-nvguw5 (passo 49)
+- Fatto: sistema dell'ordine delle schermate (redesign/15) e tavolo prima del «Via!» in tre sezioni.
+- Prove: `npm test` verdi; L1 tavolo, sigillo, sostituto, ritmo, leghe, giochi e design-check verdi.
+- Prossimo passo: le altre schermate della tabella in redesign/15, una alla volta.

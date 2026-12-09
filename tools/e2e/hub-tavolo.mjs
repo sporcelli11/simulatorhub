@@ -195,7 +195,7 @@ try {
   // nel salotto «Regole» sta sul tavolo, non anche nel menu (ridondanze, 07/12)
   assert.equal(await anna.locator('#menu-tavolo [data-act="regole"]').count(), 0);
   await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await bruno.click('.salotto .tondi [data-act="regole"]'); await bruno.waitForSelector('#foglio-regole[open]');
+  await bruno.click('.salotto .sezione-azione[data-act="regole"]'); await bruno.waitForSelector('#foglio-regole[open]');
   const foglio = await bruno.textContent('#foglio-regole');
   for (const s of ['In breve', 'Da ricordare', 'Punti e fine', 'Varianti', 'Fonti']) assert.ok(foglio.includes(s), `foglio delle regole: ${s}`);
   await shot(bruno, '04d-foglio-regole'); await bruno.keyboard.press('Escape');
@@ -481,7 +481,7 @@ try {
   await zia.waitForSelector('.elenco-posti .segno-bot');
   assert.equal((await zia.textContent('.elenco-posti .segno-bot')).trim(), 'Computer', 'gli altri leggono «Computer»');
   assert.equal(await nonna.locator('.elenco-posti .pedina-tondo.bot').count(), 1, 'il robot nella pedina del computer');
-  assert.match(await nonna.getAttribute('.elenco-posti [data-act="via-bot"]', 'aria-label'), /computer normale/);
+  assert.equal(await nonna.locator('.elenco-posti [data-act="via-bot"]').count(), 0, 'una sola azione per riga: «Togli» sta nel foglio del computer');
   await tvCasa.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 3);
   assert.match(await tvCasa.textContent('.tv-seduti .membri li:nth-child(3)'), /Computer/);
   // in tre lo Scopone non va ancora: i giochi per tre, un tocco e il tavolo cambia gioco

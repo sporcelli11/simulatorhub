@@ -80,7 +80,7 @@ test('«Scambia»: ogni pedina si sceglie (niente «Cambia» né «Togli»), la 
   assert.match(prima, new RegExp(`data-act="coppia" data-id="${bruno.id}" aria-pressed="false" aria-label="Scambia Bruno"`));
   assert.match(prima, /aria-label="Scambia [^"]+ \(computer\)"/);
   assert.match(prima, /data-act="scambia-coppie" aria-pressed="true">Scambia</);
-  assert.match(prima, /id="via-perche" role="status"><span class="nota-scambia">Tocca due posti<\/span>/);
+  assert.match(prima, /<span class="sezione-nota"><span id="via-perche"><span class="nota-scambia">Tocca due posti<\/span>/);
   const dopo = lobbyHTML(r, st, gameInfo('briscola'), { modo: 'tv', scambio: { primo: c1 } });
   assert.match(dopo, new RegExp(`class="pedina-tondo g3 bot scelta" data-act="coppia" data-id="${c1}" aria-pressed="true"`));
   assert.equal(conta(dopo, /aria-pressed="true" aria-label="Scambia/g), 1, 'una sola pedina scelta');

@@ -276,13 +276,16 @@ async function controComputer(ritmo){
     await anna.waitForSelector('[data-act="ritmo"][data-val="calmo"]');
     await anna.click('[data-act="ritmo"][data-val="calmo"]');
     await anna.waitForSelector('[data-act="ritmo"][data-val="calmo"][aria-checked="true"]', { timeout: 5000 });
-    await bruno.waitForSelector('.dato-ritmo', { timeout: 5000 });
+    // sul telefono (ordine delle schermate, 09/12) il ritmo è una riga della sezione «Regole»: «Ritmo · Calmo»
+    await bruno.waitForSelector('.voce-regola >> text=Ritmo', { timeout: 5000 });
     await tv.waitForSelector('.dato-ritmo', { timeout: 5000 });
-    check('Ritmo: il capotavola sceglie «Calmo» nel foglio delle regole; Bruno e la TV vedono «Ritmo calmo»', true);
+    check('Ritmo: il capotavola sceglie «Calmo» nel foglio delle regole; Bruno e la TV lo vedono', true);
     const fs = await tv.locator('.dato-ritmo').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     check('Ritmo: sulla TV il dato è grande almeno 28 px', fs >= 28, `${fs} px`);
     // un dato (14 §2, un'impostazione del tavolo come il mazzo), non un'etichetta di stato: il verde «ok» non c'è
-    for (const [chi, p] of [['Bruno', bruno], ['TV', tv]]){
+    const rb = await bruno.locator('.voce-regola', { hasText: 'Ritmo' }).evaluate((el) => ({ testo: el.innerText.replace(/\s+/g, ' ').trim(), una: document.querySelectorAll('.voce-regola').length, stato: !!el.querySelector('.stato-etichetta') }));
+    check('Ritmo: Bruno legge «Ritmo · Calmo» nelle Regole, non come etichetta di stato', rb.testo === 'Ritmo Calmo' && !rb.stato, JSON.stringify(rb));
+    for (const [chi, p] of [['TV', tv]]){
       const d = await p.locator('.dato-ritmo').evaluate((el) => ({ testo: el.innerText.trim(), stato: !!el.closest('.stato-etichetta') || el.matches('.stato-etichetta'), una: document.querySelectorAll('.dato-ritmo').length }));
       check(`Ritmo: ${chi} vede «Ritmo calmo» una volta, come dato e non come etichetta di stato`, d.testo === 'Ritmo calmo' && !d.stato && d.una === 1, JSON.stringify(d));
     }

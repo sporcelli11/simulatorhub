@@ -922,3 +922,16 @@ fuori dal repository (il repository è pubblico).
   Scopa in due e in quattro corretto (sforava di 16 px a 390×844 e 412×915). Prove: V scopa, rubamazzo, scopa-4 (tutte
   le misure tranne una), hub-partita scopa e rubamazzo, gesti nei giochi, giochi verdi. Resta: Scopa in quattro a
   360×640 senza TV (475 px su 330): con le carte mai sotto 56 px non entra senza togliere informazioni; da decidere.
+
+### 09/12/2026 · Passo 49 · Ordine delle schermate: il tavolo prima del «Via!» in tre sezioni
+
+- Richiesta dell'utente: schermate senza sezioni né gerarchia. Sistema in `docs/gaming-hub/redesign/15-ordine-delle-schermate.md`
+  (scheda per domanda con titolo, quattro misure di testo, una sola azione principale, una azione per riga, oro con tre
+  usi); l'utente ha scelto «Ok, applica a tutte» sulla pagina privata «Desco · ordine nelle schermate».
+- Tavolo (`apps/hub/src/salotto.js`, `salotto.css`): sezioni «Giocatori» (quanti mancano in alto a destra), «Regole»
+  (le scelte di base come righe «etichetta · valore», il ritmo, la lega, «Tutte» apre il foglio), «Dove si vede il
+  tavolo»; «Via!» o «Sono pronto» in fondo (`.azione-schermo`). Niente «Togli» sulla riga del computer (sta nel suo
+  foglio). `sezioneHTML()` esportata per le altre schermate. I titoli delle sezioni non contano nel tetto delle parole.
+- Prove: `npm test` verdi; L1 hub-tavolo, sigillo, sostituto, ritmo, leghe, design-check (salotto e fogli, 4 misure)
+  verdi; a 360×640 le tre sezioni e «Via!» stanno nel primo schermo. DA VERIFICARE SU IPHONE e sui telefoni dell'utente.
+- Resta: le altre sei schermate della tabella in 15.
