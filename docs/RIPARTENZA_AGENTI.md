@@ -599,6 +599,7 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Fatto: TV Samsung fino al 2017, tavolo disegnato dal telefono e mandato come immagine (passo 41, G17). Da provare sulla UE32J6300 dell'utente.
 - Fatto: nomi interni da Tavolata a Desco, chiavi `desco.*` con migrazione (chiavi.js), forum degli agenti `docs/FORUM_AGENTI.md`, ramo `main` allineato. Restano «tavolata», di proposito: repository, Worker/indirizzo del sito, ramo pubblicato (cambiarli rompe sito e link), database, cookie dell'account, prefissi del mazzo sigillato e delle impronte (cambiarli rompe dati e sessioni). Se l'utente vuole cambiarli: proposta a parte (dominio desco, nuovo Worker, migrazione del database).
 - Fatto: piano B per la Samsung 2015 (`apps/tv-samsung`, app Tizen avviata dall'app Android) e Tressette in quattro a 360×640 nello schermo (passo 46).
+- Fatto: Scopa e Rubamazzo in due a 360×640 nello schermo; Scopa in quattro corretta sui telefoni alti (passo 47). Resta la Scopa in quattro a 360×640 senza TV.
 - Prove: `npm test` verdi; nel browser verdi hub-partita (burraco), gesti nei giochi (burraco), giochi (burraco), e2e:hub.
 - Prossimo passo: lo stesso per Scala 40 (avversari tagliati di lato in 4) e per Tressette in 4, Scopa, Rubamazzo a
   360×640 (scorrono di poco). DA VERIFICARE SU IPHONE.

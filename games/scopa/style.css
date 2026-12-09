@@ -111,8 +111,9 @@
   --sc-fuori: calc(238px + 2 * min(var(--cw-mano), 15vh));
   --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - var(--lati) - 2px) / (var(--fila) * 1.12 - .12)),
     calc((100vh - var(--sc-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
-/* in due il posto in alto ha la seconda riga dei conti: 36 px in più fuori dalla tavola */
-.tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(274px + 2 * min(var(--cw-mano), 15vh)); }
+/* in due il posto in alto ha la seconda riga dei conti: 36 px in più fuori dalla tavola, più 18 px che la tavola
+   in due file sfora a 390×844 (V del 09/12: tavolo 507 px su 491) */
+.tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(292px + 2 * min(var(--cw-mano), 15vh)); }
 .tel-tavolo .sc-centro.sc-k4, .tel-tavolo .sc-centro.sc-k5, .tel-tavolo .sc-centro.sc-k6 { --righe: 2; }
 .tel-tavolo .sc-centro.sc-k7, .tel-tavolo .sc-centro.sc-k8, .tel-tavolo .sc-centro.sc-k9 { --righe: 3; }
 .tel-tavolo .sc-centro.sc-k10, .tel-tavolo .sc-centro.sc-k11, .tel-tavolo .sc-centro.sc-k12 { --righe: 3; --fila: 4; }
@@ -171,3 +172,15 @@
 .sc-presa-riga .chi-fa { min-width: 0; }
 .sc-presa-riga .chi-fa-testo { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; }
 .sc-piede .sc-mazzo { flex: none; }
+
+/* telefoni bassi (360×640), senza TV: la mano un po' più piccola (12,5vh invece di 15vh) lascia al tavolo i 4 px che
+   mancavano; --sc-fuori segue la stessa misura della mano */
+@media (max-height: 700px) {
+  .tel.gioco-scopa:not(.essenziale) .mano { --cw: min(var(--cw-mano), 12.5vh); }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc-centro.sc-gioco { --sc-fuori: calc(238px + 2 * min(var(--cw-mano), 12.5vh)); }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(292px + 2 * min(var(--cw-mano), 12.5vh)); }
+}
+
+/* in quattro (anche sui telefoni alti) la tavola in due file sforava di 16 px a 390×844 e 412×915 (V del 09/12) */
+.tel-tavolo .sc.n4 .sc-centro.sc-gioco { --sc-fuori: calc(256px + 2 * min(var(--cw-mano), 15vh)); }
+

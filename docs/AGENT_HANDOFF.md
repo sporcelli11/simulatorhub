@@ -904,3 +904,8 @@ fuori dal repository (il repository è pubblico).
   Tressette in quattro sui telefoni sotto i 760 px: senza dorsi, pedine piccole, compagno su una riga, presa bassa
   (games/tressette/style.css); in hub-partita la vista `tressette-4` e la misura «piccolo» 360×640 in V. Non provato
   su TV vere. DA VERIFICARE SU IPHONE.
+- Passo 47 (09/12/2026): **Scopa e Rubamazzo sui telefoni bassi**. Sotto i 700 px di altezza, senza TV, la mano è un po'
+  più piccola (Scopa 12,5vh, Rubamazzo 12vh invece di 15vh) e il tavolo sta nello schermo a 360×640; `--sc-fuori` della
+  Scopa in due e in quattro corretto (sforava di 16 px a 390×844 e 412×915). Prove: V scopa, rubamazzo, scopa-4 (tutte
+  le misure tranne una), hub-partita scopa e rubamazzo, gesti nei giochi, giochi verdi. Resta: Scopa in quattro a
+  360×640 senza TV (475 px su 330): con le carte mai sotto 56 px non entra senza togliere informazioni; da decidere.

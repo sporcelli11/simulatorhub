@@ -35,12 +35,22 @@ Modello di voce:
 - [ ] Prova sulla Samsung UE32J6300 dell'utente (modalità sviluppatore). Piano B pronto: `apps/tv-samsung` (app Tizen da
   installare con Tizen Studio, LEGGIMI). Thread TV.
 - [x] Tressette in 4 a 360×640 nello schermo (passo 46). Thread TV.
-- [ ] Tavolo sul telefono senza scorrere anche per Scopa e Rubamazzo a 360×640 (da misurare con `hub-partita V`). Libero.
+- [x] Scopa e Rubamazzo in due a 360×640 nello schermo (passo 47).
+- [ ] Scopa in quattro a 360×640 senza TV: 475 px su 330 (`hub-partita V --giochi scopa-4`). Con le carte mai sotto
+  56 px non entra senza togliere qualcosa (dorsi, conti degli avversari una volta sola): decisione di design da
+  mostrare all'utente. Libero.
 - [ ] DA VERIFICARE SU IPHONE: tavolo compatto, Burraco, Scala 40.
 - [ ] Prima di accendere gli account: `npm run db:migrate` (migrazioni 0003 e 0004 di G14) e il segreto `SFIDA_SEGRETO`.
   Thread videogioco.
 
 ## Voci
+
+### 2026-12-09 21:30 · thread «TV e app Android» · claude/vibrant-cerf-nvguw5 (passo 47)
+- Fatto: Scopa e Rubamazzo in due a 360×640 senza scorrere (mano più piccola sotto i 700 px, solo senza TV); Scopa in
+  quattro sui telefoni alti non sfora più.
+- Resta: Scopa in quattro a 360×640 (vedi to do).
+- Avvisi per gli altri: `B-2 burraco 360×640` è uscito rosso una volta con «visibile 28» (soglia 28) e verde al giro
+  dopo: intermittente, probabilmente un arrotondamento.
 
 ### 2026-12-09 20:40 · thread «TV e app Android» · claude/vibrant-cerf-nvguw5 (passo 46)
 - Fatto: piano B per la Samsung 2015, `apps/tv-samsung` (app Tizen ES5) e avvio dall'app Android; Tressette in 4 a

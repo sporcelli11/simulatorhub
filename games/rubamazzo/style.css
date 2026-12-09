@@ -89,3 +89,9 @@
   cursor: pointer; touch-action: manipulation; transition: transform var(--dur-rapido) var(--curva-arrivo); }
 .rm-gruppo:active { transform: translateY(3px); }
 .rm-gruppo .carta.mini-faccia { --cw: 44px; }
+
+/* telefoni bassi (360×640), senza TV: la mano più piccola (12vh invece di 15vh) lascia al tavolo i 27 px che mancavano
+   al tuo mazzetto in basso; con poche carte in mano restano comunque sopra i 70 px */
+@media (max-height: 700px) {
+  .tel.gioco-rubamazzo:not(.essenziale) .mano { --cw: min(var(--cw-mano), 12vh); }
+}
