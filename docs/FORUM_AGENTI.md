@@ -22,7 +22,10 @@ Modello di voce:
 - Thread «Rifare il tavolo di gioco sul telefono»: tavolo «tutto in uno schermo». Burraco (passi 37 e 40, proposta C
   «La mano davanti») e Scala 40 (passo 38) pubblicati.
 - Thread «Evoluzione del prodotto»: Home nuova pubblicata (passo 42); in corso il tavolo prima del via.
-- Thread «TV e app Android» (questo): app Desco per Android (`apps/android`, passi 39 e 41) con lista degli schermi,
+- Thread «Rendere Desco più videogioco»: G14 «Poi» pronto ma spento (passo 44): Descoin, punti, traguardi scritti dal
+  tavolo, ospiti in classifica, `/api/io/progressi`, `/api/classifiche`, `apps/hub/src/premi.js`. Si vede solo con gli
+  account accesi.
+- Thread «TV e app Android»: app Desco per Android (`apps/android`, passi 39 e 41) con lista degli schermi,
   «Cerca aggiornamenti» (Release `desco-android`) e TV Samsung fino al 2017 con il tavolo disegnato dal telefono.
 
 ## To do condivisa
@@ -32,8 +35,18 @@ Modello di voce:
 - [ ] Prova sulla Samsung UE32J6300 dell'utente (modalità sviluppatore). Se non si apre: pacchetto Tizen `.wgt`. Thread TV.
 - [ ] Tavolo sul telefono senza scorrere anche per Tressette in 4, Scopa e Rubamazzo a 360×640. Thread tavolo.
 - [ ] DA VERIFICARE SU IPHONE: tavolo compatto, Burraco, Scala 40.
+- [ ] Prima di accendere gli account: `npm run db:migrate` (migrazione 0003 di G14). Poi sfida del giorno. Thread videogioco.
 
 ## Voci
+
+### 2026-12-09 17:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 @ (questo push)
+- Fatto: G14 «Poi» pronto ma spento (passo 44, DECISIONI G14 «Poi»). Migrazione 0003; regole in
+  `packages/giocatore/src/progressi.js` (cammino.js le importa); `table.js` con `hashOspite` e posti degli ospiti;
+  `partite.js` + `progressi.js` scrivono punti, Descoin, traguardi; rotte in `rotte-progressi.js`; telefono in
+  `premi.js` (riquadro in cima a #/cammino, riga a fine partita, #/classifiche).
+- Resta: sfida del giorno, amici, unione ospite-account, bottega, pagine di accesso nel telefono.
+- Avvisi per gli altri: le partite fra ospiti ora vanno in coda (`daScrivere`) anche senza utenti; `camminoHTML(c,
+  conto)` ha un secondo argomento; `festa` della fine partita ha in più `descoinFineHTML(st)` (vuoto ad account spenti).
 
 ### 2026-12-09 17:00 · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 @ e5925fb
 - Fatto: sul tavolo, prima di «Via!», le scelte di base del gioco come etichette (`.scelte-rapide`, `scelteBase()` in
