@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- il tavolo visto dall'alto: un ovale d'oro con il panno verde, al centro dell'icona adattiva (zona sicura 66 dp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:fillColor="#F0B43C" android:pathData="M30,54a24,18 0 1,0 48,0a24,18 0 1,0 -48,0z" />
+  <path android:fillColor="#1B6B52" android:pathData="M35,54a19,13 0 1,0 38,0a19,13 0 1,0 -38,0z" />
+</vector>

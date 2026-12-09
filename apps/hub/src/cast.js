@@ -24,7 +24,10 @@ export const suAndroid = () => /Android/i.test(navigator.userAgent || '');
 /** Su Android con l'ID registrato si passa dal Cast SDK di Chrome (cast_sender.js), non dalla Presentation API. */
 let sdkFallito = false;   // browser senza Cast (Samsung Internet, Firefox su Android): si torna alla strada del computer
 const conSdk = () => suAndroid() && !!CAST_APP_ID && !sdkFallito;
-export const castSupported = () => conSdk() || (typeof window.PresentationRequest === 'function' && !!navigator.presentation && !suAndroid());
+/** Dentro l'app Desco per Android (apps/android) il ponte DescoApp mostra la lista degli schermi di casa (Chromecast,
+ *  TV Samsung) e risponde con window.__descoTv({stato, nome, codice}) (DECISIONI G17). */
+const app = () => globalThis.DescoApp || null;
+export const castSupported = () => !!app() || conSdk() || (typeof window.PresentationRequest === 'function' && !!navigator.presentation && !suAndroid());
 /** La pagina aperta dal Chromecast come ricevitore Cast (indirizzo registrato: /?ricevitore=cast). */
 export const isCastReceiver = /(?:^|[?&])ricevitore=cast(?:&|$)/.test(globalThis.location?.search || '');
 export const isReceiver = !!navigator.presentation?.receiver || isCastReceiver;
@@ -109,7 +112,18 @@ function attachCast(c, code){
   changed();
 }
 export const onAir = (code) => !!cast && castCode === code && castState !== 'terminated' && castState !== 'closed';
+class ConnessioneApp extends EventTarget {
+  constructor(code){ super(); this.id = `app-${code}`; this.state = 'connected'; }
+  terminate(){ try { app()?.scollegaTv(); } catch { /* */ } }
+  chiusa(){ this.state = 'terminated'; this.dispatchEvent(new Event('terminate')); }
+}
+if (typeof window !== 'undefined') window.__descoTv = (s) => {
+  const code = String(s?.codice || '');
+  if (s?.stato === 'collegata' && /^[A-Z]{5}$/.test(code)){ if (!onAir(code)) attachCast(new ConnessioneApp(code), code); }
+  else if (s?.stato === 'chiusa' && cast instanceof ConnessioneApp) cast.chiusa();
+};
 export function castTo(code){
+  if (app()){ try { app().collegaTv(code); } catch { castHelp(code); } return; }
   if (!castSupported()) return castHelp(code);
   if (conSdk()) return castConSdk(code);
   let req;
@@ -120,7 +134,7 @@ export function castTo(code){
   });
 }
 export function prepareCast(code){
-  if (!castSupported() || conSdk()) return;
+  if (!castSupported() || conSdk() || app()) return;
   try {
     // il menu «Trasmetti» del browser (Chrome sul computer) manda il tavolo invece della scheda intera
     const req = new PresentationRequest([tvUrl(code)]);
