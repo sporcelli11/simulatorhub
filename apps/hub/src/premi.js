@@ -9,14 +9,14 @@ import { gameInfo } from '../../../games/catalog.js';
 
 /** I giochi con le classifiche: quelli in cui si vince per posto o per coppia (come la serata del tavolo). */
 export const GIOCHI_CLASSIFICA = Object.freeze(['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'burraco', 'scala-40']);
-export const VISTE_PREMI = new Set(['classifiche']);
+export const VISTE_PREMI = new Set(['classifiche', 'sfida']);
 
 let ridisegna = () => {};
 /** main.js: come ridisegnare la schermata quando arrivano i dati. */
 export const impostaRidisegno = (fn) => { ridisegna = fn; };
 
 // ---------- dati dal server ----------
-const stato = { account: undefined, progressi: undefined, classifiche: new Map(), inCorso: new Set() };
+const stato = { account: undefined, turnstile: null, progressi: undefined, classifiche: new Map(), inCorso: new Set() };
 /** Per le prove: dati finti al posto della rete. */
 export function _imposta({ account, progressi, classifiche } = {}){
   stato.account = account; stato.progressi = progressi; stato.classifiche = new Map(Object.entries(classifiche || {})); stato.inCorso.clear();
@@ -34,9 +34,14 @@ async function leggi(chiave, url, salva){
 }
 /** «accesi», «spenti» o undefined (ancora da chiedere: si chiede adesso). */
 function account(){
-  if (stato.account === undefined) leggi('stato', '/api/stato', (d) => { stato.account = d?.account === 'accesi' ? 'accesi' : 'spenti'; });
+  if (stato.account === undefined) leggi('stato', '/api/stato', (d) => { stato.account = d?.account === 'accesi' ? 'accesi' : 'spenti'; stato.turnstile = d?.turnstile?.chiaveSito || null; });
   return stato.account;
 }
+/** Per le pagine dell'account (conto.js): account accesi o spenti, la chiave del widget Turnstile (o null). */
+export const statoAccount = () => account();
+export const chiaveTurnstile = () => stato.turnstile;
+/** Dopo un'entrata o un'uscita: progressi e classifiche degli amici da chiedere di nuovo. */
+export function dimenticaProgressi(){ stato.progressi = undefined; for (const k of [...stato.classifiche.keys()]) if (k.startsWith('amici:')) stato.classifiche.delete(k); }
 /** I progressi dell'utente entrato: oggetto, «fuori» (non è entrato), «errore» o undefined (in arrivo). */
 function progressi({ forza = false } = {}){
   if (account() !== 'accesi') return undefined;
@@ -46,15 +51,21 @@ function progressi({ forza = false } = {}){
 
 // ---------- cammino ----------
 /** Il riquadro dell'account nella pagina «Il tuo cammino»: Descoin e livello scritti dal server, o l'invito. */
-export function riquadroCamminoHTML(){
+export function riquadroCamminoHTML({ suAccount = false } = {}){
   if (account() !== 'accesi') return '';
   const p = progressi();
-  if (p === 'fuori') return `<section class="premi-invito"><p>Con l’account ricevi Descoin giocando ed entri nelle classifiche.</p></section>`;
+  if (p === 'fuori') return `<section class="premi-invito"><p>Con l’account ricevi Descoin giocando ed entri nelle classifiche.</p>
+    <p class="altri-link"><a class="link" href="#/account" data-nav>${ICON.entra}Entra</a></p></section>`;
   if (!p || p === 'errore') return '';
+  const sf = p.sfida;
+  const sfida = !sf ? '' : sf.fatta
+    ? `<a class="link" href="#/sfida" data-nav>Sfida di oggi: ${sf.esito === 'vinto' ? 'vinta' : sf.esito === 'pari' ? 'pari' : 'persa'}</a>`
+    : `<button class="btn" type="button" data-act="sfida-gioca" data-gioco="${esc(sf.gioco)}">Sfida del giorno: ${esc(gameInfo(sf.gioco)?.name || sf.gioco)}</button>`;
   return `<section class="premi-conto" aria-label="Con l’account">
     <p class="premi-descoin"><b>${p.descoin}</b> Descoin</p>
     <p class="nota">Livello ${p.livello.livello} con l’account</p>
-    <p class="altri-link"><a class="link" href="#/classifiche" data-nav>${ICON.medaglia}Classifiche</a><span class="link spento">Bottega: in arrivo</span></p>
+    ${sfida ? `<p class="premi-sfida">${sfida}</p>` : ''}
+    <p class="altri-link"><a class="link" href="#/classifiche" data-nav>${ICON.medaglia}Classifiche</a>${suAccount ? '' : '<a class="link" href="#/account" data-nav>Account</a>'}<span class="link spento">Bottega: in arrivo</span></p>
   </section>`;
 }
 
@@ -79,28 +90,47 @@ export function descoinFineHTML(st, { adesso = Date.now(), attesaMs = 4000 } = {
 const PERIODI = [['settimana', 'Settimana'], ['mese', 'Mese']];
 const testa = (titolo) => `<header class="barra"><a class="tondo tondo-barra" href="#/cammino" data-nav aria-label="Indietro"><span class="tondo-ico">${ICON.indietro}</span></a><h1 class="barra-titolo">${titolo}</h1></header>`;
 
-function righeHTML(d){
+function righeHTML(d, amici = false){
   if (d === 'errore') return '<p class="nota">Le classifiche non si caricano. Riprova tra poco.</p>';
   if (!d) return '<p class="nota">Un momento…</p>';
-  if (!d.righe.length) return `<p class="nota">Ancora nessuno: in classifica entra chi ha fatto almeno ${d.minimo} partite.</p>`;
-  return `<ol class="classifica">${d.righe.map((x) => `<li><span class="classifica-posto">${x.posto}</span>${x.animale ? animaleSVG(x.animale, { classe: 'animale classifica-animale' }) : '<span class="classifica-animale"></span>'}<span class="classifica-nome">${esc(x.nome)}${x.ospite ? ' <span class="nota">ospite</span>' : ''}</span><span class="classifica-vinte"><b>${x.vinte}</b> su ${x.partite}</span></li>`).join('')}</ol>
-    <p class="nota">Partite fra persone, almeno ${d.minimo}.</p>`;
+  if (!d.righe.length) return amici ? '<p class="nota">Ancora nessuno: gioca con qualcuno e lo trovi qui.</p>' : `<p class="nota">Ancora nessuno: in classifica entra chi ha fatto almeno ${d.minimo} partite.</p>`;
+  return `<ol class="classifica">${d.righe.map((x) => `<li${x.io ? ' class="io"' : ''}><span class="classifica-posto">${x.posto}</span>${x.animale ? animaleSVG(x.animale, { classe: 'animale classifica-animale' }) : '<span class="classifica-animale"></span>'}<span class="classifica-nome">${esc(x.nome)}${x.ospite ? ' <span class="nota">ospite</span>' : ''}</span><span class="classifica-vinte"><b>${x.vinte}</b> su ${x.partite}</span></li>`).join('')}</ol>
+    <p class="nota">${amici ? 'Tu e chi ha giocato con te negli ultimi 90 giorni.' : `Partite fra persone, almeno ${d.minimo}.`}</p>`;
+}
+
+const ESITI = { vinto: 'vinta', perso: 'persa', pari: 'pari' };
+/** #/sfida: la classifica della sfida di oggi. */
+function schermoSfida(){
+  const key = 'menu:sfida';
+  if (account() !== 'accesi') return { key, html: `<div class="pagina classifiche">${testa('Sfida di oggi')}<main class="contenuto stretto"><p class="nota">La sfida del giorno arriva con l’account.</p></main></div>` };
+  if (!stato.classifiche.has('sfida')) leggi('c:sfida', '/api/sfida', (d) => { stato.classifiche.set('sfida', d === 'fuori' ? 'errore' : d); });
+  const d = stato.classifiche.get('sfida');
+  const corpo = d === 'errore' ? '<p class="nota">La classifica non si carica. Riprova tra poco.</p>' : !d ? '<p class="nota">Un momento…</p>'
+    : `<p class="nota">${esc(gameInfo(d.gioco)?.name || d.gioco)} contro il computer, stesse carte per tutti.</p>${!d.righe.length ? '<p class="nota">Ancora nessuno oggi.</p>'
+      : `<ol class="classifica">${d.righe.map((x) => `<li><span class="classifica-posto">${x.posto}</span>${x.animale ? animaleSVG(x.animale, { classe: 'animale classifica-animale' }) : '<span class="classifica-animale"></span>'}<span class="classifica-nome">${esc(x.nome)}</span><span class="classifica-vinte">${ESITI[x.esito] || ''}${x.punti != null ? ` · <b>${x.punti}</b>` : ''}</span></li>`).join('')}</ol>`}`;
+  return { key, html: `<div class="pagina classifiche">${testa('Sfida di oggi')}<main class="contenuto stretto">${corpo}</main></div>` };
 }
 
 /** La schermata #/classifiche[/gioco[/periodo]] → { key, html }. */
 export function schermoPremi(r){
+  if (r.view === 'sfida') return schermoSfida();
   const gioco = GIOCHI_CLASSIFICA.includes(r.id) ? r.id : GIOCHI_CLASSIFICA[0];
   const periodo = r.periodo === 'mese' ? 'mese' : 'settimana';
-  const key = `menu:classifiche:${gioco}:${periodo}`;
+  const dentro = typeof progressi() === 'object' && progressi() !== null;
+  const amici = dentro && r.chi === 'amici';
+  const key = `menu:classifiche:${gioco}:${periodo}:${amici ? 'amici' : 'tutti'}`;
   const a = account();
   if (a !== 'accesi'){
     return { key, html: `<div class="pagina classifiche">${testa('Classifiche')}<main class="contenuto stretto"><p class="nota">${a === undefined ? 'Un momento…' : 'Le classifiche arrivano con l’account.'}</p></main></div>` };
   }
-  const k = `${gioco}:${periodo}`;
-  if (!stato.classifiche.has(k)) leggi(`c:${k}`, `/api/classifiche?gioco=${gioco}&periodo=${periodo}`, (d) => { stato.classifiche.set(k, d === 'fuori' ? 'errore' : d); });
-  const giochi = GIOCHI_CLASSIFICA.map((id) => `<a class="chip${id === gioco ? ' scelto' : ''}" href="#/classifiche/${id}/${periodo}" data-nav${id === gioco ? ' aria-current="page"' : ''}>${esc(gameInfo(id)?.name || id)}</a>`).join('');
-  const periodi = PERIODI.map(([id, nome]) => `<a class="chip${id === periodo ? ' scelto' : ''}" href="#/classifiche/${gioco}/${id}" data-nav${id === periodo ? ' aria-current="page"' : ''}>${nome}</a>`).join('');
+  const k = `${amici ? 'amici:' : ''}${gioco}:${periodo}`;
+  if (!stato.classifiche.has(k)) leggi(`c:${k}`, `/api/${amici ? 'io/amici' : 'classifiche'}?gioco=${gioco}&periodo=${periodo}`, (d) => { stato.classifiche.set(k, d === 'fuori' ? 'errore' : d); });
+  const coda = amici ? '/amici' : '';
+  const chip = (href, nome, si) => `<a class="chip" href="${href}" data-nav${si ? ' aria-current="page"' : ''}>${nome}</a>`;
+  const giochi = GIOCHI_CLASSIFICA.map((id) => chip(`#/classifiche/${id}/${periodo}${coda}`, esc(gameInfo(id)?.name || id), id === gioco)).join('');
+  const periodi = PERIODI.map(([id, nome]) => chip(`#/classifiche/${gioco}/${id}${coda}`, nome, id === periodo)).join('');
+  const chi = dentro ? `<nav class="chip-riga" aria-label="Chi">${chip(`#/classifiche/${gioco}/${periodo}`, 'Tutti', !amici)}${chip(`#/classifiche/${gioco}/${periodo}/amici`, 'Amici', amici)}</nav>` : '';
   return { key, html: `<div class="pagina classifiche">${testa('Classifiche')}<main class="contenuto stretto">
-    <nav class="chip-riga" aria-label="Gioco">${giochi}</nav><nav class="chip-riga" aria-label="Periodo">${periodi}</nav>
-    ${righeHTML(stato.classifiche.get(k))}</main></div>` };
+    ${chi}<nav class="chip-riga" aria-label="Gioco">${giochi}</nav><nav class="chip-riga" aria-label="Periodo">${periodi}</nav>
+    ${righeHTML(stato.classifiche.get(k), amici)}</main></div>` };
 }

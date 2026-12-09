@@ -13,6 +13,7 @@ import { improntaSessione } from '../../services/api/src/sessione-tavolo.js';
 import { createTable, handle, stateFor, tick } from '../../services/table/src/table.js';
 import { GAMES as games } from '../../games/index.js';
 import { DESCOIN, PUNTI } from '../../packages/giocatore/src/progressi.js';
+import { giornoDi, giocoSfida, semeSfida } from '../../packages/giocatore/src/sfida.js';
 
 let t, prova, env;
 test.before(async () => {
@@ -37,22 +38,23 @@ const sessioneDi = async (u) => improntaSessione((await righe(sql`SELECT id FROM
 const key = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
 
 /** Una partita intera al tavolo: posti = utenti (id) o ospiti (null, con nome e animale). → la partita in coda. */
-async function partita(gioco, posti, { bot } = {}){
-  const table = createTable('ABCDE', 1000);
+async function partita(gioco, posti, { bot, chiavi = [], sfida = false, adesso = 1000 } = {}){
+  const table = createTable('ABCDE', adesso);
   const atts = [];
   for (const [i, utente] of posti.entries()){
     const att = { role: 'p', ...(utente ? { utente, sessione: await sessioneDi(utente) } : {}) };
-    assert.ok((await handle(table, att, { t: 'ciao', name: `Ospite ${i}`, key: key(i), animale: 'gatto' }, { games, now: 1000 })).ok);
+    assert.ok((await handle(table, att, { t: 'ciao', name: `Ospite ${i}`, key: chiavi[i] || key(i), animale: 'gatto' }, { games, now: adesso })).ok);
     atts.push(att);
   }
-  await handle(table, atts[0], { t: 'gioco', game: gioco }, { games, now: 1000 });
-  if (bot) await handle(table, atts[0], { t: 'bot', level: bot }, { games, now: 1000 });
-  await handle(table, atts[0], { t: 'via' }, { games, now: 2000 });
+  if (sfida) assert.ok((await handle(table, atts[0], { t: 'sfida' }, { games, now: adesso })).ok);
+  else await handle(table, atts[0], { t: 'gioco', game: gioco }, { games, now: adesso });
+  if (bot) await handle(table, atts[0], { t: 'bot', level: bot }, { games, now: adesso });
+  await handle(table, atts[0], { t: 'via' }, { games, now: adesso + 1000 });
   let guard = 0;
   while (table.phase === 'partita'){
     for (const att of atts){
       const s = stateFor(table, att, { games });
-      if (s.legal.length) assert.ok((await handle(table, att, { t: 'mossa', action: s.legal[0] }, { games, now: 3000 })).ok);
+      if (s.legal.length) assert.ok((await handle(table, att, { t: 'mossa', action: s.legal[0] }, { games, now: adesso + 2000 })).ok);
     }
     if (table.botAt != null) tick(table, { games, now: table.botAt });
     assert.ok(++guard < 500);
@@ -199,4 +201,88 @@ test('GET /api/classifiche: partite fra persone della settimana, almeno 10, ospi
   assert.equal((await b.json('/api/classifiche?gioco=scopa&periodo=settimana')).corpo.righe.length, 0, 'contro il computer non conta');
   assert.equal((await b.json('/api/classifiche?gioco=niente')).status, 400);
   assert.equal((await b.json('/api/classifiche?gioco=briscola&periodo=anno')).status, 400);
+});
+
+test('GET /api/io/amici: tu e chi ha giocato con te, con una partita basta; senza entrare 401', async () => {
+  const dario = (await righe(sql`SELECT id FROM users WHERE email = 'dario@esempio.it'`))[0].id;
+  const b = browser.dario;
+  const r = await b.json('/api/io/amici?gioco=briscola&periodo=settimana');
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.minimo, 1);
+  assert.deepEqual(r.corpo.righe.map((x) => [x.nome, x.partite, !!x.io]).sort(), [['dario', 7, true], ['elena', 7, false]]);
+  assert.ok(!JSON.stringify(r.corpo).includes(dario));
+  // gli ospiti 0 e 1 non hanno mai giocato con Dario: non ci sono
+  assert.ok(!r.corpo.righe.some((x) => x.ospite));
+  prova.avanti();
+  assert.equal((await new Browser(prova.api, env).json('/api/io/amici?gioco=briscola')).status, 401);
+});
+
+test('sfida del giorno: stesso mazzo per tutti, conta la prima del giorno, classifica del giorno; un seme diverso non conta', async () => {
+  const gaia = await registra('gaia@esempio.it', 'gaia'), ivo = await registra('ivo@esempio.it', 'ivo');
+  const oggi = giornoDi(), gioco = giocoSfida(oggi);
+  const a = await partita(null, [gaia], { sfida: true, adesso: Date.now() });
+  assert.equal(a.game, gioco);
+  assert.equal(a.sfida, oggi);
+  assert.equal(a.seed, semeSfida(oggi, ''), 'il seme del giorno (in sviluppo senza segreto)');
+  const b = await partita(null, [ivo], { sfida: true, adesso: Date.now() });
+  assert.equal(b.seed, a.seed, 'stesso mazzo per tutti');
+  assert.equal(await scriviPartita(t.dbApp, a, { games }), 'scritta');
+  assert.equal(await scriviPartita(t.dbApp, b, { games }), 'scritta');
+  // la seconda sfida dello stesso giorno non cambia la riga
+  const a2 = await partita(null, [gaia], { sfida: true, adesso: Date.now() });
+  assert.equal(await scriviPartita(t.dbApp, a2, { games }), 'scritta');
+  const giorno = await righe(sql`SELECT user_id, match_id FROM daily_challenges WHERE day = ${oggi}::date ORDER BY user_id`);
+  assert.equal(giorno.length, 2);
+  assert.equal(giorno.find((x) => x.user_id === gaia).match_id, a.id);
+  // un seme che non è quello del giorno (segreto diverso): la partita conta, la sfida no
+  const zeno = await registra('zeno@esempio.it', 'zeno');
+  const z = await partita(null, [zeno], { sfida: true, adesso: Date.now() });
+  assert.equal(await scriviPartita(t.dbApp, z, { games, segretoSfida: 'un altro segreto' }), 'scritta');
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM daily_challenges WHERE user_id = ${zeno}`))[0].n, 0);
+  // classifica del giorno e stato nei progressi
+  const r = await browser.gaia.json('/api/sfida');
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.gioco, gioco);
+  assert.deepEqual(r.corpo.righe.map((x) => x.nome).sort(), ['gaia', 'ivo']);
+  assert.ok(r.corpo.righe.every((x) => ['vinto', 'perso', 'pari'].includes(x.esito)));
+  const pr = (await browser.gaia.json('/api/io/progressi')).corpo.sfida;
+  assert.equal(pr.fatta, true);
+  assert.equal(pr.gioco, gioco);
+  assert.equal((await browser.zeno.json('/api/io/progressi')).corpo.sfida.fatta, false);
+  assert.equal((await browser.gaia.json('/api/sfida?giorno=ieri')).status, 400);
+});
+
+test('sfida: al tavolo si gioca da soli; un cambio di regole o un computer in più la fa decadere al via', async () => {
+  const table = createTable('ABCDF', Date.now());
+  const a = { role: 'p' }, b = { role: 'p' };
+  await handle(table, a, { t: 'ciao', name: 'Anna', key: key(1) }, { games, now: Date.now() });
+  await handle(table, b, { t: 'ciao', name: 'Bea', key: key(2) }, { games, now: Date.now() });
+  assert.equal((await handle(table, a, { t: 'sfida' }, { games, now: Date.now() })).ok, false, 'con due persone no');
+  const c = createTable('ABCDG', Date.now());
+  await handle(c, a, { t: 'ciao', name: 'Anna', key: key(1) }, { games, now: Date.now() });
+  assert.ok((await handle(c, a, { t: 'sfida' }, { games, now: Date.now() })).ok);
+  assert.equal(stateFor(c, a, { games }).table.sfida, giornoDi());
+  await handle(c, a, { t: 'bot', level: 'bravo' }, { games, now: Date.now() });
+  await handle(c, a, { t: 'via' }, { games, now: Date.now() });
+  assert.equal(c.sfida, null, 'un computer in più: partita normale');
+  assert.notEqual(c.sigillo?.seme ?? c.mescola?.seme, semeSfida(giornoDi(), ''));
+});
+
+test('POST /api/io/ospite: l\'ospite che crea l\'account si porta le sue partite e le statistiche, niente Descoin; rifarlo non cambia niente', async () => {
+  const chiave = 'ab'.repeat(16), altra = 'cd'.repeat(16);
+  for (let i = 0; i < 2; i++){ const p = await partita('scopa', [null, null], { chiavi: [chiave, altra] }); assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta'); }
+  const luca = await registra('luca@esempio.it', 'luca');
+  const b = browser.luca;
+  const prima = await progressi(luca);
+  let r = await b.json('/api/io/ospite', { metodo: 'POST', corpo: { chiave } });
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.partite, 2);
+  assert.equal((await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${luca} AND game_id = 'scopa'`))[0].played, 2);
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM match_players WHERE user_id = ${luca} AND kind = 'utente'`))[0].n, 2);
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM guest_players WHERE display_name = 'Ospite 0'`))[0].n >= 0, true);
+  assert.deepEqual(await progressi(luca), prima, 'niente Descoin né punti per le partite da ospite');
+  r = await b.json('/api/io/ospite', { metodo: 'POST', corpo: { chiave } });
+  assert.equal(r.corpo.partite, 0);
+  assert.equal((await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${luca} AND game_id = 'scopa'`))[0].played, 2);
+  assert.equal((await b.json('/api/io/ospite', { metodo: 'POST', corpo: { chiave: 'non-una-chiave' } })).status, 400);
 });

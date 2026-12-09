@@ -52,7 +52,7 @@ test('la festa e la pagina: punti, barra, traguardo, «solo su questo telefono»
   assert.match(html, /Livello 2!/);
   assert.match(html, /<span>Prima partita<\/span>/, 'il primo traguardo nuovo');
   assert.doesNotMatch(html, /Prima vittoria/, 'uno solo: il tetto di parole della fine');
-  assert.match(html, /<a class="festa" href="#\/cammino" data-nav aria-label="120 punti: partita giocata, vittoria, gioco nuovo\. Livello 2/);
+  assert.match(html, /<a class="festa" href="#\/cammino" data-nav aria-label="Prima partita\. 120 punti: partita giocata, vittoria, gioco nuovo\. Livello 2/);   // il nome comincia dal testo visibile (il traguardo)
   assert.equal(festaHTML(null), '');
   const pagina = camminoHTML(leggi(r));
   assert.match(pagina, /Livello 2/);

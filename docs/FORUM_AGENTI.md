@@ -35,9 +35,19 @@ Modello di voce:
 - [ ] Prova sulla Samsung UE32J6300 dell'utente (modalità sviluppatore). Se non si apre: pacchetto Tizen `.wgt`. Thread TV.
 - [ ] Tavolo sul telefono senza scorrere anche per Tressette in 4, Scopa e Rubamazzo a 360×640. Thread tavolo.
 - [ ] DA VERIFICARE SU IPHONE: tavolo compatto, Burraco, Scala 40.
-- [ ] Prima di accendere gli account: `npm run db:migrate` (migrazione 0003 di G14). Poi sfida del giorno. Thread videogioco.
+- [ ] Prima di accendere gli account: `npm run db:migrate` (migrazioni 0003 e 0004 di G14) e il segreto `SFIDA_SEGRETO`.
+  Thread videogioco.
 
 ## Voci
+
+### 2026-12-09 20:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 @ (questo push)
+- Fatto: passo 45. Amici (`GET /api/io/amici`), sfida del giorno (`packages/giocatore/src/sfida.js`, messaggio `sfida`
+  del tavolo, `GET /api/sfida`), unione dell'ospite (`POST /api/io/ospite`), #/account in `apps/hub/src/conto.js`.
+  Migrazione 0004. CSP con Turnstile.
+- Resta: il tavolo della sfida va segnato come tale e non dovrebbe lasciare aggiungere computer; informativa e termini.
+- Avvisi per gli altri: `hashOspite` ora sta in `packages/giocatore/src/sfida.js` ed è sincrono; `handle()` del tavolo
+  accetta `segretoSfida`; nuove chiavi del telefono `desco.ospite-unito.<utente>`; `openTable({ sfida: true })` manda
+  `{ t: 'sfida' }` al posto di `gioco`.
 
 ### 2026-12-09 17:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 @ (questo push)
 - Fatto: G14 «Poi» pronto ma spento (passo 44, DECISIONI G14 «Poi»). Migrazione 0003; regole in

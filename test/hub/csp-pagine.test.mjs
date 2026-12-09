@@ -14,7 +14,10 @@ const CSP = leggi('apps/public/_headers').split('\n').find((r) => /Content-Secur
 const direttiva = (nome) => CSP.split(';').map((d) => d.trim().split(/\s+/)).find(([n]) => n === nome)?.slice(1) || [];
 
 test('la CSP: script solo dal sito, senza eccezioni per script nella pagina o eval', () => {
-  assert.deepEqual(direttiva('script-src'), ["'self'", 'https://www.gstatic.com']);   // più solo gli script di Google Cast (cast.js: mittente su Android e ricevitore sulla TV)
+  // più solo gli script di Google Cast (cast.js: mittente su Android e ricevitore sulla TV) e di Turnstile, la verifica
+  // che dall'altra parte ci sia una persona quando si chiede il codice per entrare (conto.js, solo con gli account accesi)
+  assert.deepEqual(direttiva('script-src'), ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com']);
+  assert.deepEqual(direttiva('frame-src'), ['https://challenges.cloudflare.com']);
   assert.deepEqual(direttiva('default-src'), ["'self'"]);
   assert.deepEqual(direttiva('object-src'), ["'none'"]);
   assert.deepEqual(direttiva('frame-ancestors'), ["'none'"]);

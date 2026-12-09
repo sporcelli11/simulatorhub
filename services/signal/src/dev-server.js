@@ -195,7 +195,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
           if (text === 'ping'){ ws.send('pong'); return; }
           t.queue = t.queue.then(async () => {
             let msg; try { msg = JSON.parse(text); } catch { return; }
-            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t), leghe: legheTavolo });
+            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t), leghe: legheTavolo, segretoSfida: apiEnv?.SFIDA_SEGRETO || '' });
             if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
             if (r.changed){ tableSend(t); tableWake(t); tableWrite(t); }
             await leghePoi(t);

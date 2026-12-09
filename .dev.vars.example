@@ -18,6 +18,8 @@ AUTH_SECRET=
 # da backup): almeno 32 caratteri casuali, diversa da AUTH_SECRET. In produzione non si cambia e se ne tiene una copia
 # con la chiave privata dei backup (06-ambienti-e-rilascio.md §7).  openssl rand -base64 48
 CANCELLAZIONI_CHIAVE=
+# sfida del giorno (G14): un terzo valore casuale, diverso dagli altri (openssl rand -base64 48); in sviluppo può restare vuoto
+SFIDA_SEGRETO=
 
 # Modi di entrare accesi, separati da virgole: password (email + nome utente + password), codice (6 cifre via email),
 # google, apple. Predefinito: password,codice. Google e Apple chiedono le loro credenziali (sotto).

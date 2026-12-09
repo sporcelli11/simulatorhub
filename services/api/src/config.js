@@ -96,6 +96,11 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     if (!segretoBuono(chiaveCancellazioni)) problemi.push(`CANCELLAZIONI_CHIAVE manca o è debole (almeno ${SEGRETO_MIN} caratteri casuali: openssl rand -base64 48)`);
     else if (chiaveCancellazioni === testo(env.AUTH_SECRET)) problemi.push('CANCELLAZIONI_CHIAVE deve essere diversa da AUTH_SECRET');
 
+    // sfida del giorno (G14, packages/giocatore/src/sfida.js): il numero di partenza del giorno viene da questo segreto,
+    // così nessuno può calcolare il mazzo in anticipo. In sviluppo può mancare (seme dal giorno soltanto).
+    const segretoSfida = testo(env.SFIDA_SEGRETO) || '';
+    if (pubblico && !segretoBuono(segretoSfida)) problemi.push(`SFIDA_SEGRETO manca o è debole (almeno ${SEGRETO_MIN} caratteri casuali: openssl rand -base64 48)`);
+
     // modi di entrare: ognuno si accende da sé; Google e Apple chiedono le loro credenziali
     const accessi = [...new Set((testo(env.ACCESSI) || 'password,codice').split(',').map((x) => x.trim()).filter(Boolean))];
     for (const m of accessi) if (!METODI_ACCESSO.includes(m)) problemi.push(`ACCESSI: «${m}» non è un modo di entrare (${METODI_ACCESSO.join(', ')})`);
@@ -108,6 +113,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
       url: base ? base.origin : null,
       segreto: testo(env.AUTH_SECRET),
       chiaveCancellazioni,
+      segretoSfida,
       accessi: Object.freeze(accessi.filter((m) => METODI_ACCESSO.includes(m))),
       google: accessi.includes('google') && google ? Object.freeze({ clientId: google[0], clientSecret: google[1] }) : null,
       apple: accessi.includes('apple') && apple ? Object.freeze({ clientId: apple[0], clientSecret: apple[1], bundleId: testo(env.APPLE_APP_BUNDLE_ID) || null }) : null,

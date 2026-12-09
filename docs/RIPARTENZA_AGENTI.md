@@ -625,3 +625,9 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   classifica con codice anonimo, `GET /api/io/progressi`, `GET /api/classifiche`, pagine del telefono in `premi.js`.
 - Prove: `npm test` e `npm run test:db` verdi.
 - Prossimo passo: sfida del giorno (seme dal mazzo sigillato); prima di accendere gli account `npm run db:migrate`.
+
+### 2026-12-09 20:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 (passo 45)
+- Fatto: classifica degli amici, sfida del giorno, unione dell'ospite con l'account, #/account per entrare dal telefono.
+- Prove: `npm test`, `npm run test:db` verdi; L1 con gli account accesi in locale.
+- Prossimo passo: prima di accendere gli account `npm run db:migrate` e `SFIDA_SEGRETO`; il tavolo della sfida va
+  segnato come tale.

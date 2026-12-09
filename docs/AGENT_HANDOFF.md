@@ -879,3 +879,21 @@ fuori dal repository (il repository è pubblico).
   `test/hub/premi.test.mjs`. L1: schermate di cammino e classifiche con l'API finta, nessun errore. Non provato con gli
   account accesi su Neon.
 - Resta: sfida del giorno; amici; unione del codice dell'ospite con l'account; bottega; pagine di accesso nel telefono.
+
+### 09/12/2026 · Passo 45 · G14 «Poi»: amici, sfida del giorno, unione dell'ospite, entrare dal telefono
+
+- Migrazione `0004_sfida_unione_ospite` (`daily_challenges`; UPDATE di `kind, user_id, guest_id` su `match_players` e
+  DELETE su `guest_players` per l'app). **Prima di accendere gli account: `npm run db:migrate`** e il segreto
+  `SFIDA_SEGRETO` (`docs/piattaforma/06-ambienti-e-rilascio.md`; obbligatorio in staging e produzione).
+- `packages/giocatore/src/sfida.js`: giorno italiano, gioco del giorno, seme dal segreto, `hashOspite` (ora sincrono,
+  usato da tavolo e server). Tavolo: messaggio `sfida`, seme del giorno al via (niente numeri dei telefoni), `sfida`
+  nella partita in coda e nella vista; un cambio di gioco, regole o computer la fa decadere.
+- Rotte: `GET /api/io/amici`, `POST /api/io/ospite`, `GET /api/sfida`; `sfida` in `/api/io/progressi`.
+- Telefono: `apps/hub/src/conto.js` (#/account: codice o password, consensi, esci, poi nome/animale e partite da
+  ospite sull'account), `premi.js` (pulsante della sfida, #/sfida, Tutti/Amici nelle classifiche). CSP: Turnstile in
+  `script-src` e `frame-src`.
+- Prove: `npm test` 1159 verdi; `npm run test:db` verdi; L1 con il server di sviluppo e gli account accesi su Postgres
+  locale: entrata con il codice, consensi, 500 Descoin, sfida aperta (schermate nel thread). Non provato: Turnstile vero,
+  Neon, telefoni veri.
+- Resta: sulla TV/telefono il tavolo della sfida non dice ancora «Sfida del giorno» e lascia aggiungere computer (la
+  sfida decade in silenzio); testi di informativa e termini da collegare ai consensi; bottega.
