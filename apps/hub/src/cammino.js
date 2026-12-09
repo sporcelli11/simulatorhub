@@ -5,31 +5,11 @@
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
 import { gameInfo } from '../../../games/catalog.js';
+import { PUNTI, TRAGUARDI, perLivello, livelloDi, traguardiNuovi } from '../../../packages/giocatore/src/progressi.js';
 
 export const CHIAVE = 'desco.cammino';
-/** Quanto vale una partita: finita, vinta, un gioco nuovo. */
-export const PUNTI = Object.freeze({ partita: 40, vittoria: 60, giocoNuovo: 20 });
-/** I traguardi di questo telefono: id, nome e la condizione sui conti dopo la partita. */
-export const TRAGUARDI = Object.freeze([
-  { id: 'prima-partita', nome: 'Prima partita', se: (c) => c.partite >= 1 },
-  { id: 'prima-vittoria', nome: 'Prima vittoria', se: (c) => c.vinte >= 1 },
-  { id: 'partite-10', nome: '10 partite', se: (c) => c.partite >= 10 },
-  { id: 'partite-50', nome: '50 partite', se: (c) => c.partite >= 50 },
-  { id: 'vinte-10', nome: '10 vittorie', se: (c) => c.vinte >= 10 },
-  { id: 'giochi-3', nome: '3 giochi diversi', se: (c) => Object.keys(c.giochi).length >= 3 },
-  { id: 'giochi-6', nome: '6 giochi diversi', se: (c) => Object.keys(c.giochi).length >= 6 },
-  { id: 'serata', nome: 'Una serata: 3 partite allo stesso tavolo', se: (c, x) => x.serata >= 3 },
-  { id: 'computer-bravo', nome: 'Hai battuto il computer bravo', se: (c, x) => x.vinto && x.bravo },
-]);
-
-/** Punti per passare dal livello l al successivo: 100 il primo, poi 50 in più ogni livello. */
-export const perLivello = (l) => 100 + 50 * (l - 1);
-/** Dai punti al livello: { livello, dentro (punti nel livello), serve (punti del livello) }. */
-export function livelloDi(xp){
-  let l = 1, resto = Math.max(0, xp | 0);
-  while (resto >= perLivello(l)){ resto -= perLivello(l); l++; }
-  return { livello: l, dentro: resto, serve: perLivello(l) };
-}
+// punti, livelli e traguardi: le stesse regole del server con l'account (packages/giocatore/src/progressi.js)
+export { PUNTI, TRAGUARDI, perLivello, livelloDi };
 
 const vuoto = () => ({ xp: 0, partite: 0, vinte: 0, giochi: {}, traguardi: [], visti: [], ultimo: null });
 /** I conti salvati (sempre validi, anche se il ricordo è rotto). */
@@ -59,7 +39,7 @@ export function registra(st, ricordo){
   c.giochi[st.table.game] = (c.giochi[st.table.game] || 0) + 1;
   const bravo = (st.table.members || []).some((m) => m.bot === 'bravo' && m.seat != null);
   const extra = { vinto, bravo, serata: st.table.serata?.partite || 0 };
-  const nuovi = TRAGUARDI.filter((t) => !c.traguardi.includes(t.id) && t.se(c, extra)).map((t) => t.id);
+  const nuovi = traguardiNuovi(c.traguardi, { partite: c.partite, vinte: c.vinte, giochi: Object.keys(c.giochi).length }, extra).map((t) => t.id);
   c.traguardi.push(...nuovi);
   c.visti = [...c.visti, chiave].slice(-30);
   const esito = { chiave, voci, guadagno, prima, dopo: livelloDi(c.xp), nuovi };

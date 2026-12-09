@@ -83,7 +83,7 @@ async function daiConsensi(c){
 async function esporta(c){
   const { db } = c.servizi, id = c.utente.id;
   const q = (s) => s.execute(db).then((r) => r.rows);
-  const [utente, accessi, sessioni, profilo, consensi, ruoli, statistiche, partite, eventi] = await Promise.all([
+  const [utente, accessi, sessioni, profilo, consensi, ruoli, statistiche, partite, eventi, progressi, descoin, traguardi] = await Promise.all([
     q(sql`SELECT email, email_verified, name, username, display_username, created_at, updated_at FROM users WHERE id = ${id}`),
     q(sql`SELECT provider_id, created_at FROM auth_accounts WHERE user_id = ${id} ORDER BY created_at`),
     q(sql`SELECT created_at, expires_at, user_agent FROM sessions WHERE user_id = ${id} ORDER BY created_at`),
@@ -93,8 +93,12 @@ async function esporta(c){
     q(sql`SELECT game_id, played, won, lost, drawn, points_total, last_played_at FROM user_game_stats WHERE user_id = ${id}`),
     q(sql`SELECT m.id, m.game_id, m.ended_at, p.seat, p.team, p.outcome, p.points FROM match_players p JOIN matches m ON m.id = p.match_id WHERE p.user_id = ${id} ORDER BY m.ended_at`),
     q(sql`SELECT kind, occurred_at FROM security_events WHERE user_id = ${id} ORDER BY occurred_at`),
+    q(sql`SELECT xp, descoin, updated_at FROM user_progress WHERE user_id = ${id}`),
+    q(sql`SELECT reason, detail, vs_computer, amount, match_id, created_at FROM descoin_ledger WHERE user_id = ${id} ORDER BY id`),
+    q(sql`SELECT achievement_id, match_id, achieved_at FROM user_achievements WHERE user_id = ${id} ORDER BY achieved_at`),
   ]);
-  const dati = { esportato: new Date().toISOString(), utente: utente[0], accessi, sessioni, profilo: profilo[0] || null, consensi, ruoli, statistiche, partite, eventiDiSicurezza: eventi };
+  const dati = { esportato: new Date().toISOString(), utente: utente[0], accessi, sessioni, profilo: profilo[0] || null, consensi, ruoli, statistiche, partite, eventiDiSicurezza: eventi,
+    progressi: progressi[0] || null, descoin, traguardi };
   return json(dati, 200, { 'content-disposition': 'attachment; filename="desco-i-miei-dati.json"' });
 }
 

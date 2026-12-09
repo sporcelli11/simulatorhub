@@ -102,10 +102,11 @@ export function newCode(randomInt = (n) => { const b = new Uint32Array(1); globa
   return out;
 }
 
-export async function hashKey(key){
-  const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(`tavolo:${key}`));
-  return Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
-}
+const sha256 = async (s) => Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (x) => x.toString(16).padStart(2, '0')).join('');
+export const hashKey = (key) => sha256(`tavolo:${key}`);
+/** Il codice anonimo dell'ospite per le classifiche (G14): un'impronta della chiave del telefono con un prefisso suo,
+ *  diversa da keyHash (che usano tavolo e leghe), così le due non si collegano. Al server va solo questa. */
+export const hashOspite = (key) => sha256(`desco-ospite-v1:${key}`);
 
 export function createTable(code, now = Date.now()){
   return { v: 1, code, phase: 'salotto', members: [], nextId: 1, game: null, options: {}, match: null, seats: [], botAt: null, played: 0,
@@ -380,12 +381,18 @@ export async function consegnaLeghe(table, leghe){
   }
   return changed;
 }
-/** A fine partita, se al tavolo c'era almeno un utente: seme, varianti, mosse e posti, da rigiocare e scrivere. */
+/** A fine partita, se al tavolo c'era almeno un utente, o almeno due ospiti senza computer (le classifiche degli ospiti
+ *  contano solo le partite fra persone, G14): seme, varianti, mosse e posti, da rigiocare e scrivere. Il posto in cui
+ *  il computer ha giocato per uno scollegato porta «lasciato» (niente punti né Descoin); «serata» è il numero di
+ *  partite fatte a questo tavolo (per il traguardo della serata). */
 function queueResult(t, now){
-  if (!t.posti?.some((p) => p.utente)) return;
+  const fraPersone = !t.posti?.some((p) => p.bot) && t.posti?.filter((p) => p.ospite).length >= 2;
+  if (!t.posti?.some((p) => p.utente) && !fraPersone) return;
   const { seed, options, seats, log } = t.match;
   const id = t.idPartita || newMatchId();
-  t.daScrivere = [...(t.daScrivere || []), { id, game: t.game, seed, options, seats, log, posti: t.posti, inizio: t.inizio ?? now, fine: now, tentativi: 0 }].slice(-PENDING.max);
+  const posti = t.posti.map((p, i) => (t.sostituitiPartita?.includes(t.seats[i]) && !p.bot ? { ...p, lasciato: true } : p));
+  t.daScrivere = [...(t.daScrivere || []), { id, game: t.game, seed, options, seats, log, posti, serata: t.serata?.partite || 1,
+    inizio: t.inizio ?? now, fine: now, tentativi: 0 }].slice(-PENDING.max);
 }
 /** Id della partita nel database: casuale (128 bit), deciso al via. Non dipende dal seme, così due partite con lo
  *  stesso seme restano due; i tentativi di scrittura portano lo stesso id, quindi scrivere due volte non duplica. */
@@ -456,7 +463,8 @@ function iniziaPartita(table, games, now){
   table.idPartita = newMatchId();
   table.posti = table.seats.map((id) => {
     const x = table.members.find((y) => y.id === id);
-    return x.bot ? { bot: x.bot } : x.utente ? { utente: x.utente, sessione: x.sessione || null } : { utente: null };
+    return x.bot ? { bot: x.bot } : x.utente ? { utente: x.utente, sessione: x.sessione || null }
+      : { utente: null, ...(x.ospite ? { ospite: x.ospite, nome: x.name, ...(x.animale ? { animale: x.animale } : {}) } : {}) };
   });
   // il codice di ogni posto di persona, nuovo a ogni partita; niente richieste e tentativi della partita di prima
   for (const x of table.members) delete x.codice;
@@ -499,6 +507,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.richieste?.length) table.richieste = table.richieste.filter((r) => r.id !== me.id);
     }
     me.animale = animaleValido(msg.animale) || me.animale || null;   // l'animale scelto sul telefono (G14)
+    me.ospite = await hashOspite(msg.key);      // per le classifiche, se gioca da ospite (G14)
     me.utente = att.utente || null;             // l'account di questo collegamento (o nessuno): lo decide chi ospita
     me.sessione = me.utente ? att.sessione || null : null;
     // rientrato a partita in corso con un'altra sessione dello stesso account: per il suo posto vale quella nuova

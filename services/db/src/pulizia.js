@@ -13,6 +13,8 @@ export const CONSERVAZIONE = Object.freeze({
   // registro delle cancellazioni: serve finché può esistere un backup di prima della cancellazione (30 giorni) più un
   // margine
   registroCancellazioniGiorni: 35,
+  // ospiti nelle classifiche (G14): dopo 12 mesi senza giocare spariscono codice, nome e animale
+  ospitiGiorni: 365,
 });
 
 export async function pulizia(db, adesso = new Date()){
@@ -31,5 +33,6 @@ export async function pulizia(db, adesso = new Date()){
       .executeTakeFirst()),
     registroCancellazioni: conta(await db.deleteFrom('deletion_log')
       .where('deleted_at', '<', giorni(CONSERVAZIONE.registroCancellazioniGiorni)).executeTakeFirst()),
+    ospiti: conta(await db.deleteFrom('guest_players').where('last_seen', '<', giorni(CONSERVAZIONE.ospitiGiorni)).executeTakeFirst()),
   };
 }
