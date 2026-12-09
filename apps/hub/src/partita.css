@@ -482,3 +482,8 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
   --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - 2px) / (var(--fila) * 1.12 - .12)),
     calc((100vh - var(--sn-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
 .tel.essenziale .tel-tavolo .sn.sn-mano-lunga .sn-centro.sn-gioco { --sn-fuori: calc(198px + .3 * min(var(--cw-mano), 19vh) + 3.4 * min(calc((100vw - 2 * var(--margine-pagina) - 24px) / 5 - .5px), 92px, 10.5vh)); }
+/* tavolo «tutto in uno schermo» (.tel.compatto, partita.js): accanto alla pedina col robot la parola «Computer» si
+   legge solo con la voce (il robot lo dice già all'occhio), così i posti degli altri stanno su una riga */
+@media (orientation: portrait) {
+  .tel.compatto .tel-tavolo .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

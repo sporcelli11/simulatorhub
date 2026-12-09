@@ -48,6 +48,7 @@ import { scelteTavolo } from './regole.js';
 import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
+import { adattaColonne } from './colonne.js';
 import { tvScreen } from './tv.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
@@ -128,6 +129,7 @@ function paint(key, html, moving = false){
   if (key === screenKey){
     const before = moving ? snapshot(app) : null;
     morph(app, html);
+    adattaColonne(app);   // prima del movimento: le carte volano verso le misure finali
     // la scena prima del movimento: il suo posto si sceglie sulle posizioni finali (durante il volo le carte sono altrove)
     if (moving) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) });
     if (moving) play(app, before);
@@ -136,6 +138,7 @@ function paint(key, html, moving = false){
   const fresh = !screenKey.startsWith(key.split(':')[0]);
   screenKey = key;
   app.innerHTML = html;
+  adattaColonne(app);
   if (moving && fresh) play(app, null, { deal: true });
   // scene degli eventi (13 §5): su una schermata nuova gli eventi già successi si segnano come visti, senza scena
   scene(app, { nuova: true, spazio: partitaDi(shown) });
@@ -740,5 +743,5 @@ function verso(){
 // browser troppo vecchio (controllo in index.html): resta il suo avviso e nessun tavolo si apre
 const vecchio = document.documentElement.hasAttribute('data-vecchio');
 if (!vecchio) addEventListener('hashchange', () => { verso(); enter(route()); });
-addEventListener('resize', () => adattaBarra());   // il telefono girato: il nome del gioco si rimisura
+addEventListener('resize', () => { adattaBarra(); adattaColonne(app); });   // il telefono girato: il nome del gioco si rimisura
 if (!vecchio) enter(route());

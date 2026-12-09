@@ -795,8 +795,25 @@ fuori dal repository (il repository è pubblico).
   Chromecast vero.
   Poi: `CAST_APP_ID = '6FCB88E9'`; `hub-trasmissione` prova il Cast SDK finto (ID e codice sul canale) e Android senza
   Cast (foglio con l'indirizzo).
-- Passo 37 (09/12/2026): **app Desco per Android** (DECISIONI G17): `apps/android` (WebView, ponte `DescoApp`, lista
+- Passo 37 (09/12/2026): **Burraco sul telefono tutto in uno schermo** (richiesta dell'utente dell'08/12: nel 2 contro 2
+  doveva scorrere; tavolo «pulito ed efficace»). Sul telefono in verticale, mentre si gioca (`ui.compatto(st)`, classe
+  `.tel.compatto` da `compatto()` di partita.js): avversari in alto, tallone/pozzetti/scarti in una fila con il numero
+  sulla carta, la tua parte con il «+», momento e Seme/Valore su una riga, la mano. I giochi calati sono colonne (carte
+  una sotto l'altra, si vede l'angolo di ognuna) misurate da `apps/hub/src/colonne.js` sul riquadro (ResizeObserver,
+  chiamato in `paint` prima del movimento): carte fino a 60 px, colonne accostate quando sono tante, sui telefoni bassi
+  la prima carta con l'angolo, quelle in mezzo strette, l'ultima intera. Sotto i 700 px di altezza la mano sta in una
+  fila che scorre di lato. Le altezze delle due parti seguono la colonna più lunga (`--peso`). Riepilogo della mano,
+  fine partita, orizzontale e TV come prima. Prove: `npm test` (nuova test/hub/colonne.test.mjs), hub-partita burraco
+  (184 controlli, B-8 con le facce ≥ 40 px anche a 360×640), gesti nei giochi, giochi, e2e:hub verdi. Gli altri giochi a
+  390 e 412 px non scorrono; a 360×640 scorrono di poco Tressette in 4, Scopa e Rubamazzo; Scala 40 in 4 taglia gli
+  avversari di lato: prossimi. DA VERIFICARE SU IPHONE e sul telefono dell'utente.
+- Passo 38 (09/12/2026): **Scala 40 sul telefono compatta** (stesso `ui.compatto(st)`, fasi `pesca` e `gioca`): in quattro
+  i posti degli altri vanno a capo invece di scorrere di lato (mazziere solo sulla TV, «Computer» letto dalla voce perché
+  il robot è nella pedina, regola in partita.css), tallone e pozzo con il numero sulla carta, barra delle azioni vuota
+  senza spazio, momento più basso. I giochi calati restano in fila (in colonna le scale fino a 13 carte si
+  schiacciavano): se sono tantissimi scorre solo la loro zona. Prove: hub-partita (scala-40 e burraco, 269 controlli),
+  gesti nei giochi, giochi verdi. DA VERIFICARE SU IPHONE.
+- Passo 39 (09/12/2026): **app Desco per Android** (DECISIONI G17): `apps/android` (WebView, ponte `DescoApp`, lista
   degli schermi con Cast e SSDP, TV Samsung Tizen via canale del telecomando, «Cerca aggiornamenti» dalla Release
   `desco-android`). Il sito usa il ponte in cast.js e mostra «Cerca aggiornamenti» solo nell'app. Build e Release nel
   workflow «Desco app Android». Da fare: app Desco per TV Samsung 2015 (Tizen 2.3). Non provato su dispositivi veri.
-

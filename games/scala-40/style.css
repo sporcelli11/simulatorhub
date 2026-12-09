@@ -153,3 +153,47 @@
 .s4-fine-nota { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em; }
 /* sulla TV (radice 30 px a 1920) le note della tabella dei punti restano ≥ 28 px */
 .tv .s4-conti th small, .tv .s4-conti td small { font-size: max(.8em, .9375rem); }
+
+/* ---- telefono in verticale, tavolo «tutto in uno schermo» (.tel.compatto, partita.js; richiesta dell'utente
+   dell'08/12/2026, come nel Burraco): i posti degli altri vanno a capo invece di scorrere di lato; tallone e pozzo in
+   una fila con il numero sulla carta; la barra delle azioni vuota non tiene posto. ---- */
+@media (orientation: portrait) {
+  .tel.compatto .tel-barra { padding-top: .5rem; }
+  .tel.compatto .tel-tavolo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 6px 12px 0; }
+  .tel.compatto .tel-tavolo > .s4 { flex: 1 1 auto; min-height: 0; height: auto; overflow: hidden; gap: 6px; }
+  .tel.compatto .tel-tavolo .s4-giocatori { flex-wrap: wrap; overflow: visible; gap: 4px; }
+  .tel.compatto .tel-tavolo .s4-posto { flex: 0 1 auto; flex-wrap: nowrap; padding: 3px 8px 3px 4px; gap: 6px; }
+  .tel.compatto .tel-tavolo .s4-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; box-shadow: 0 0 0 2px var(--avorio); }
+  .tel.compatto .tel-tavolo .s4-posto.turno .pedina { box-shadow: 0 0 0 2px var(--oro-400), 0 0 0 5px rgba(242, 179, 61, .35); }
+  .tel.compatto .tel-tavolo .s4-chi { gap: 6px; min-width: 0; }
+  .tel.compatto .tel-tavolo .s4-posto .conta.piccola { height: 1.625rem; padding: 0 .5rem; }
+  .tel.compatto .tel-tavolo .s4-posto .conta-parola { display: none; }
+  /* il mazziere si vede sulla TV; qui tolto per tenere i posti su una riga */
+  .tel.compatto .tel-tavolo .s4-ruolo { display: none; }
+  .tel.compatto .tel-tavolo .s4-posto .targhetta, .tel.compatto .tel-tavolo .s4-posto .segno-posto { font-size: .8125rem; padding: .1em .45em; }
+  .tel.compatto .tel-tavolo .s4-posto .targhetta .ico { width: .9rem; height: .9rem; }
+  .tel.compatto .tel-tavolo .s4-centro { flex: 1 1 auto; min-height: 0; gap: 6px; }
+  /* tallone e pozzo: la carta e il numero sopra; il nome è nell'etichetta */
+  .tel.compatto .tel-tavolo .s4-lato { flex: none; justify-content: center; }
+  .tel.compatto .tel-tavolo .s4-mazzi { --cw: 56px; gap: 18px; }
+  .tel.compatto .tel-tavolo .s4-mazzo { position: relative; }
+  .tel.compatto .tel-tavolo .s4-nome-mazzo { display: none; }
+  .tel.compatto .tel-tavolo .s4-mazzo-dati { position: absolute; top: 50%; left: 28px; transform: translate(-50%, -50%); z-index: 3; }
+  .tel.compatto .tel-tavolo .s4-mazzo-dati .conta.piccola { min-width: 2rem; height: 2rem; padding: 0 .4rem; justify-content: center; background: var(--inchiostro-900); color: var(--avorio);
+    box-shadow: 0 0 0 2px var(--avorio); }
+  .tel.compatto .tel-tavolo .s4-mazzo-dati .conta.piccola .ico, .tel.compatto .tel-tavolo .s4-mazzo-dati .conta-parola { display: none; }
+  /* i giochi calati restano in fila come sul tavolo vero (le scale arrivano a 13 carte: in colonna si schiacciavano);
+     se sono tanti scorrono solo loro, il resto sta fermo */
+  .tel.compatto .tel-tavolo .s4-calate { flex: 1 1 auto; min-height: 0; overflow-y: auto; gap: 6px; }
+  /* sopra la mano: il momento più basso, allineato a sinistra */
+  .tel.compatto .tel-mano { padding-top: 4px; padding-left: 12px; padding-right: 12px; }
+  .tel.compatto .tel-mano > .momento { min-height: 3rem; margin: 0 0 4px; }
+  .tel.compatto .tel-mano > .momento .nastro { padding: .45rem 1.1rem; font-size: 1.125rem; }
+  .tel.compatto .tel-mano > .momento .nastro small { font-size: .9375rem; }
+  /* la barra delle azioni vuota non tiene il suo posto: è tavolo in più */
+  .tel.compatto .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .tel.compatto .tel-barra { padding-top: .25rem; }
+  .tel.compatto .tel-mano > .momento { min-height: 2.75rem; }
+}
