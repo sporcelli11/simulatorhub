@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- App Desco per le TV Samsung Tizen (piano B per il 2015, DECISIONI G17). Non disegna il tavolo: mostra quello che il
+     telefono disegna (app Android, Specchio). L'indirizzo del telefono arriva sul canale Multiscreen «it.desco.tavolo». -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://desco.app/tv" version="1.0.0" viewmodes="maximized">
+  <tizen:application id="DescoTavol.Desco" package="DescoTavol" required_version="2.3"/>
+  <tizen:profile name="tv"/>
+  <content src="index.html"/>
+  <icon src="icon.png"/>
+  <name>Desco</name>
+  <access origin="*" subdomains="true"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
+                 encryption="disable" install-location="auto" hwkey-event="enable"/>
+  <tizen:metadata key="http://samsung.com/tv/metadata/multiscreen.support" value="false"/>
+  <tizen:content-security-policy>default-src 'self' http: ws:; img-src 'self' http: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'</tizen:content-security-policy>
+</widget>
