@@ -1,8 +1,10 @@
 name: Desco app Android
 
 # L'app Desco per Android (apps/android, DECISIONI G17): il sito dentro l'app e «Collega la TV» con la lista degli schermi
-# di casa (Chromecast con il ricevitore «Desco», TV Samsung Tizen). Qui: test di unità e APK di prova (chiave di debug).
-# Niente pubblicazione: l'APK resta negli Artifacts dell'esecuzione (30 giorni).
+# di casa (Chromecast con il ricevitore «Desco», TV Samsung Tizen). Qui: test di unità, APK e, con la chiave di Desco nei
+# segreti (DESCO_KEYSTORE_B64, DESCO_KEYSTORE_PASSWORD), la pubblicazione nella Release fissa «desco-android»
+# (Desco.apk e versione.json), da cui l'app scarica gli aggiornamenti («Cerca aggiornamenti»). Senza la chiave l'APK
+# è firmato con una chiave di debug e resta solo negli Artifacts: non si aggiornerebbe sopra un'app già installata.
 on:
   push:
     branches:
@@ -13,16 +15,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: desco-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DESCO_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -32,18 +36,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
+      - name: Chiave di Desco (dai segreti)
+        env:
+          B64: ${{ secrets.DESCO_KEYSTORE_B64 }}
+          PW: ${{ secrets.DESCO_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$B64" ] && [ -n "$PW" ]; then
+            echo "$B64" | base64 -d > "$RUNNER_TEMP/desco.p12"
+            echo "DESCO_KEYSTORE=$RUNNER_TEMP/desco.p12" >> "$GITHUB_ENV"
+            echo "DESCO_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+            echo "PUBBLICA=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Senza DESCO_KEYSTORE_B64 e DESCO_KEYSTORE_PASSWORD l'APK è di prova e non si pubblica"
+          fi
       - name: Test e APK
         working-directory: apps/android
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           gradle --no-daemon testReleaseUnitTest assembleRelease
-          v=$(grep -oE "appVersion = '[^']+'" app/build.gradle | grep -oE "[0-9][^']*")
-          sha=$(git rev-parse --short HEAD)
           mkdir -p ../../apk-out
-          cp app/build/outputs/apk/release/app-release.apk "../../apk-out/Desco-$v-prova-$sha.apk"
-          (cd ../../apk-out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt && ls -l)
+          cp app/build/outputs/apk/release/app-release.apk ../../apk-out/Desco.apk
+          printf '{"versionCode":%s,"versionName":"0.1.%s","commit":"%s"}\n' "$DESCO_BUILD" "$DESCO_BUILD" "${GITHUB_SHA::7}" > ../../apk-out/versione.json
+          (cd ../../apk-out && sha256sum Desco.apk > SHA256SUMS.txt && cat versione.json SHA256SUMS.txt && ls -l)
       - uses: actions/upload-artifact@v4
         with:
           name: desco-apk
           path: apk-out/
           retention-days: 30
+      - name: Pubblica nella Release «desco-android»
+        if: env.PUBBLICA == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view desco-android >/dev/null 2>&1 || gh release create desco-android --target "$GITHUB_SHA" \
+            --title "Desco per Android" --notes "Ultima versione dell'app Desco per Android. Si installa da Desco.apk; dopo, l'app si aggiorna da sola con «Cerca aggiornamenti»."
+          # prima l'APK, poi versione.json: l'app vede il numero nuovo solo quando il file è già al suo posto
+          gh release upload desco-android apk-out/Desco.apk apk-out/SHA256SUMS.txt --clobber
+          gh release upload desco-android apk-out/versione.json --clobber

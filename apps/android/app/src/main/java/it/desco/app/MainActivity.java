@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
   private final Handler ui = new Handler(Looper.getMainLooper());
   private WebView web;
   private Schermi schermi;
+  private Aggiornamenti aggiornamenti;
   private SessionManager sessioni;
   private String codice;
   private String nomeTv = "";
@@ -72,6 +73,8 @@ public class MainActivity extends Activity {
     });
     setContentView(web);
     schermi = new Schermi(this);
+    aggiornamenti = new Aggiornamenti(this);
+    aggiornamenti.cerca(true);   // all'avvio, in silenzio: se c'è una versione nuova lo propone
     try {
       sessioni = CastContext.getSharedInstance(this).getSessionManager();
       sessioni.addSessionManagerListener(ascolta, CastSession.class);
@@ -140,6 +143,7 @@ public class MainActivity extends Activity {
       if (c == null || !c.matches("[A-Z]{5}")) return;
       ui.post(() -> { codice = c; schermi.mostra(MainActivity.this::scegli); });
     }
+    @JavascriptInterface public void cercaAggiornamenti() { ui.post(() -> aggiornamenti.cerca(false)); }
     @JavascriptInterface public void scollegaTv() {
       ui.post(() -> { if (sessioni != null) sessioni.endCurrentSession(true); stato("chiusa"); });
     }

@@ -321,3 +321,18 @@ con il suo ID). Chrome sul computer invece trasmette anche una scheda qualsiasi.
 - 08/12 sera: ID dell'app `6FCB88E9`, in `CAST_APP_ID`. L'utente non registra una TV sola («la TV cambia»): l'app
   si pubblica nel Cast Console e vale su tutti i dispositivi Cast. Su Android senza Cast (Samsung Internet, Firefox)
   si torna al foglio con l'indirizzo per il computer. DA VERIFICARE con un Chromecast vero.
+
+## G17 · 09/12/2026 · App Desco per Android e per TV Samsung (decisioni dell'utente)
+
+Requisito fisso dell'utente: «Collega la TV» mostra la lista degli schermi di casa come YouTube; scelto lo schermo, quello
+diventa il tavolo e le carte restano sul telefono. Niente duplicazione manuale, niente cavi.
+
+- **App Android** (`apps/android`, workflow «Desco app Android»): il sito dentro l'app (WebView) e il ponte `DescoApp`.
+  Lista: Chromecast e Google TV (ricevitore Cast «Desco»), TV Samsung trovate con SSDP. Samsung dal 2016: il browser
+  della TV si apre su `#/tv/CODICE` (canale del telecomando, «Consenti» la prima volta). Samsung 2015 (serie J, come la
+  UE32J6300 dell'utente): serve l'app Desco sulla TV (Tizen), in preparazione. Sky Q: piattaforma chiusa.
+- **Aggiornamenti** (09/12): «Cerca aggiornamenti» in «Come funziona» (solo nell'app) e un controllo silenzioso
+  all'avvio. L'app legge `versione.json` dalla Release fissa `desco-android` del repository (pubblico) e scarica
+  `Desco.apk`. Gli APK si firmano sempre con la chiave di Desco, che sta solo nei segreti di GitHub
+  (`DESCO_KEYSTORE_B64`, `DESCO_KEYSTORE_PASSWORD`); una copia è nei file del progetto, mai nel repository.
+- DA VERIFICARE su un telefono vero e sulle TV dell'utente.

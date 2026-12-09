@@ -543,6 +543,8 @@ document.addEventListener('click', (e) => {
     case 'cambia-gioco': return apriCambiaGioco(ctxTavolo());
     case 'come-tv': return castHelp(r.code);
     case 'cast': return castTo(r.code);
+    // app Desco per Android: l'app controlla la Release su GitHub e propone l'aggiornamento (apps/android, Aggiornamenti)
+    case 'aggiornamenti': try { globalThis.DescoApp?.cercaAggiornamenti(); } catch { /* app vecchia */ } return;
     case 'ferma-tv': return stopCast();
     case 'specchio': return specchio(a.dataset.code);
     case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});

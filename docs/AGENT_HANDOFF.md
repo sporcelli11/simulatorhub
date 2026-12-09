@@ -795,3 +795,8 @@ fuori dal repository (il repository è pubblico).
   Chromecast vero.
   Poi: `CAST_APP_ID = '6FCB88E9'`; `hub-trasmissione` prova il Cast SDK finto (ID e codice sul canale) e Android senza
   Cast (foglio con l'indirizzo).
+- Passo 37 (09/12/2026): **app Desco per Android** (DECISIONI G17): `apps/android` (WebView, ponte `DescoApp`, lista
+  degli schermi con Cast e SSDP, TV Samsung Tizen via canale del telecomando, «Cerca aggiornamenti» dalla Release
+  `desco-android`). Il sito usa il ponte in cast.js e mostra «Cerca aggiornamenti» solo nell'app. Build e Release nel
+  workflow «Desco app Android». Da fare: app Desco per TV Samsung 2015 (Tizen 2.3). Non provato su dispositivi veri.
+
