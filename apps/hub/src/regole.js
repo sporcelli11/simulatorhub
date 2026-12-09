@@ -67,6 +67,17 @@ export function opzioniValide(rules, options){
   return out;
 }
 
+/** Le scelte di base del gioco che valgono adesso (non «Altre regole»), per le etichette sul tavolo prima del via
+ *  (brief del 09/12: la partita si prepara in vista, le scelte avanzate restano nel foglio). Per ognuna: la chiave,
+ *  la domanda, il nome del valore in uso e il valore che viene dopo (un tocco passa al prossimo, dall'ultimo al primo). */
+export function scelteBase(rules, options, { seats = null } = {}){
+  options = { ...predefinite(rules), ...(options || {}) };
+  return Object.entries(rules?.options || {}).filter(([, o]) => !o.advanced && seatsOk(o, seats) && optsOk(o, options) && o.values.length > 1).map(([k, o]) => {
+    const i = Math.max(0, o.values.findIndex((v) => same(v, options[k])));
+    return { k, label: optLabel(o, k), nome: optName(o, o.values[i]), prossimo: o.values[(i + 1) % o.values.length] };
+  });
+}
+
 /**
  * Le scelte delle regole come pulsanti (04 §3.10): in alto le base, sotto «Altre regole» (advanced), il predefinito
  * segnato «di solito», la frase di help; quelle che non valgono per i posti o per un'altra scelta: le base non si

@@ -260,7 +260,8 @@ function tavoloDi(n, { game = 'briscola', bot = 0, via = 0, tv = 0 } = {}){
  *  accanto al nome («Computer», «Scollegato»), che dicono chi siede come il nome. */
 function paroleSenzaNomi(html, st){
   const tolti = new Set(st.table.members.flatMap((m) => [...m.name.split(' '), m.name[0]]));
-  return parole(html.replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ')).filter((w) => !tolti.has(w));
+  // le scelte della partita in vista (G18) sono valori («Al meglio di 3»), non contano come i numeri con l'icona
+  return parole(html.replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide"[\s\S]*?<\/div>/g, ' ')).filter((w) => !tolti.has(w));
 }
 test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 20 parole', () => {
   for (const [n, game, modo, x] of [[5, 'briscola', 'tv'], [5, 'briscola', 'telefoni'], [7, 'briscola', 'tv'], [7, 'scopone', 'tv'], [8, 'briscola', 'tv'],
@@ -421,4 +422,21 @@ test('ritmo «calmo»: il dato «Ritmo calmo» nella riga di stato, per l\'ospit
   assert.match(p, /aria-checked="true" data-act="ritmo" data-val="calmo"><span>Calmo<\/span><\/button>/);
   assert.ok(p.includes(RITMO_NOTA));
   assert.match(ritmoHTML(), /aria-checked="true" data-act="ritmo" data-val="normale"/);
+});
+
+test('la partita in vista prima del via (G18): le scelte di base come etichette; il capotavola le cambia con un tocco', () => {
+  const st = tavoloDi(2, { game: 'briscola' });
+  const capo = lobbyHTML(r, st, gameInfo('briscola'), { modo: 'tv' });
+  // Briscola: una scelta di base, «Quante smazzate?»; di solito al meglio di 3, il tocco passa a 5
+  assert.match(capo, /<div class="scelte-rapide" role="group" aria-label="La partita"><button type="button" class="chip scelta-rapida" data-k="sr-partita" data-opt="partita" data-val="5" aria-label="Quante smazzate\? Al meglio di 3\. Tocca per cambiare">[\s\S]*?<span>Al meglio di 3<\/span><\/button><\/div>/);
+  assert.ok(capo.indexOf('scelte-rapide') < capo.indexOf('data-act="via"'), 'prima di «Via!»');
+  // dall'ultimo valore si torna al primo
+  const ultimo = lobbyHTML(r, { ...st, table: { ...st.table, options: { partita: 5 } } }, gameInfo('briscola'), { modo: 'tv' });
+  assert.match(ultimo, /data-opt="partita" data-val="1"[^>]*>[\s\S]*?<span>Al meglio di 5<\/span>/);
+  // le regole avanzate (in tre: quale due si toglie) non sono etichette: restano nel foglio «Regole»
+  assert.ok(!/data-opt="dueTolto"/.test(lobbyHTML(r, tavoloDi(3, { game: 'briscola' }), gameInfo('briscola'), { modo: 'tv' })));
+  // chi non è capotavola le legge e non le tocca
+  const altro = lobbyHTML(r, { ...st, me: { ...st.me, capo: false, id: st.table.members[1].id } }, gameInfo('briscola'), { modo: 'tv' });
+  assert.match(altro, /<span class="chip scelta-rapida ferma" data-k="sr-partita"><span>Al meglio di 3<\/span><\/span>/);
+  assert.ok(!/data-opt=/.test(altro));
 });

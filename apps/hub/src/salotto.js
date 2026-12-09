@@ -11,7 +11,7 @@ import { giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
-import { classiche, predefinite } from './regole.js';
+import { classiche, predefinite, scelteBase } from './regole.js';
 import { cartaGioco } from './menu.js';
 import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo, coloreMembro, dentroPedina } from './dati.js';
 import { testoVisibile } from './frasi.js';
@@ -187,10 +187,11 @@ const contaParole = (testo) => String(testo).split(/\s+/).filter((t) => /\p{L}/u
 /** Le parole del tavolo che contano per il tetto (09 §2.5): il testo che si vede (senza il testo per il lettore di
  *  schermo), i pezzi con almeno una lettera; non contano i nomi di chi è al tavolo, le iniziali delle pedine e i segni
  *  accanto al nome («Computer», «Scollegato», segnoPersona di dati.js): dicono chi siede, come il nome; e il codice
- *  del tavolo in alto (cinque lettere da dire a voce, non una parola). html: un pezzo
+ *  del tavolo in alto (cinque lettere da dire a voce, non una parola); e le scelte della partita in vista (G18, 09/12:
+ *  «Al meglio di 3», «11 punti»: sono valori, come i numeri con l'icona). html: un pezzo
  *  del tavolo; st: lo stato (i nomi). → numero */
 export function paroleTavolo(html, st){
-  let t = ` ${testoVisibile(String(html).replace(/<span class="persona-segno[^"]*"[^>]*>[\s\S]*?<\/span><\/span>/g, ' ').replace(/<span class="testa-codice">[\s\S]*?<\/span><\/span>/g, ' '))} `;
+  let t = ` ${testoVisibile(String(html).replace(/<span class="persona-segno[^"]*"[^>]*>[\s\S]*?<\/span><\/span>/g, ' ').replace(/<span class="testa-codice">[\s\S]*?<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide"[\s\S]*?<\/div>/g, ' '))} `;
   const via = (x) => { if (x) t = t.replace(new RegExp(`(?<=\\s)${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s)`, 'g'), ' '); };
   for (const m of st.table.members){ via(esc(m.name)); via(esc((m.name[0] || '').toUpperCase())); }
   return contaParole(t);
@@ -258,12 +259,19 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
   const tondi = `<div class="tondi">${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
   // il ritmo scelto dal capotavola (backlog 28), per tutti: un dato, scritto solo quando non è quello di sempre
   const rt = ritmoTavolo(st.table.ritmo), ritmo = rt ? dato(rt) : '';
+  // la partita in vista prima del via (brief del 09/12): le scelte di base del gioco come etichette. Il capotavola le
+  // tocca e passano al valore dopo; gli altri le leggono. Le altre regole restano nel foglio «Regole».
+  const base = g ? scelteBase(rules, st.table.options, { seats: n }) : [];
+  const partita = !base.length ? '' : `<div class="scelte-rapide" role="group" aria-label="La partita">${base.map((b) => (capo
+    ? `<button type="button" class="chip scelta-rapida" data-k="sr-${esc(b.k)}" data-opt="${esc(b.k)}" data-val="${esc(JSON.stringify(b.prossimo))}" aria-label="${esc(b.label)} ${esc(b.nome)}. Tocca per cambiare">${ICON.cambia}<span>${esc(b.nome)}</span></button>`
+    : `<span class="chip scelta-rapida ferma" data-k="sr-${esc(b.k)}"><span>${esc(b.nome)}</span></span>`)).join('')}</div>`;
   if (!capo){
     const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Pronti: il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
     const prontoBt = g && ok ? `<button class="bt pronto-bt" type="button" data-act="pronto" data-val="${pronto ? 'no' : 'si'}" aria-pressed="${pronto}">${ICON.spunta}<span>Sono pronto</span></button>` : '';
     return `<div class="salotto salotto-tavolo">${bars}${testa(r, g, false)}
       ${elenco}
       <p class="stato" role="status">${frase}${ritmo ? `${soloVoce('.')}${ritmo}` : ''}</p>
+      ${partita}
       ${lega}
       ${prontoBt}
       ${tondi}
@@ -285,6 +293,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
     <p class="stato" id="via-perche" role="status">${riga}</p>
     ${proposte}
     ${lega}
+    ${partita}
     ${dove}
     ${tondi}
     <button class="bt rosso via-bt" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok || !manca ? '' : 'aria-describedby="via-perche"'}>${ICON.gioca}<span>Via!</span></button>
