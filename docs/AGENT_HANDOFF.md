@@ -795,3 +795,15 @@ fuori dal repository (il repository è pubblico).
   Chromecast vero.
   Poi: `CAST_APP_ID = '6FCB88E9'`; `hub-trasmissione` prova il Cast SDK finto (ID e codice sul canale) e Android senza
   Cast (foglio con l'indirizzo).
+- Passo 37 (09/12/2026): **Burraco sul telefono tutto in uno schermo** (richiesta dell'utente dell'08/12: nel 2 contro 2
+  doveva scorrere; tavolo «pulito ed efficace»). Sul telefono in verticale, mentre si gioca (`ui.compatto(st)`, classe
+  `.tel.compatto` da `compatto()` di partita.js): avversari in alto, tallone/pozzetti/scarti in una fila con il numero
+  sulla carta, la tua parte con il «+», momento e Seme/Valore su una riga, la mano. I giochi calati sono colonne (carte
+  una sotto l'altra, si vede l'angolo di ognuna) misurate da `apps/hub/src/colonne.js` sul riquadro (ResizeObserver,
+  chiamato in `paint` prima del movimento): carte fino a 60 px, colonne accostate quando sono tante, sui telefoni bassi
+  la prima carta con l'angolo, quelle in mezzo strette, l'ultima intera. Sotto i 700 px di altezza la mano sta in una
+  fila che scorre di lato. Le altezze delle due parti seguono la colonna più lunga (`--peso`). Riepilogo della mano,
+  fine partita, orizzontale e TV come prima. Prove: `npm test` (nuova test/hub/colonne.test.mjs), hub-partita burraco
+  (184 controlli, B-8 con le facce ≥ 40 px anche a 360×640), gesti nei giochi, giochi, e2e:hub verdi. Gli altri giochi a
+  390 e 412 px non scorrono; a 360×640 scorrono di poco Tressette in 4, Scopa e Rubamazzo; Scala 40 in 4 taglia gli
+  avversari di lato: prossimi. DA VERIFICARE SU IPHONE e sul telefono dell'utente.

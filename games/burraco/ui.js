@@ -126,7 +126,7 @@ function meldLabel(m){
 function meldHTML(m, { drop = false, recent = false, deal = 0 } = {}){
   const cls = `bu-gioco ${m.burraco ? `bu-burraco bu-${m.burraco}` : ''} ${recent ? 'bu-recente' : ''} ${m.cards.length > 10 ? 'bu-lungo' : ''}`;
   const attrs = drop ? `data-drop="${inGioco(m.id)}"` : '';
-  return `<div class="${cls}" ${attrs} role="group" aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('burraco')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
+  return `<div class="${cls}" ${attrs} style="--n:${m.cards.length}" role="group" aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('burraco')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
 }
 
 /** Che cosa è appena successo, in una frase. */
@@ -199,9 +199,11 @@ function sideHTML(st, team, { where, drops = false }){
   const list = melds.length || nuovo
     ? melds.map((m) => meldHTML(m, { drop: drops, recent: m.id === recent, deal: v.deal })).join('') + nuovo
     : '<span class="bu-vuoto">Nessun gioco</span>';
-  return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}" aria-label="Giochi di ${esc(teamName(st, team))}">
+  // --peso: quanto spazio in altezza chiede la parte sul telefono (colonne, colonne.js): la colonna più lunga
+  const lunga = Math.max(1, ...melds.map((m) => m.cards.length));
+  return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}" style="--peso:${(1.6 + 0.42 * (lunga - 1)).toFixed(2)}" aria-label="Giochi di ${esc(teamName(st, team))}">
     <header class="bu-testa">${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
-    <div class="bu-giochi">${list}</div></section>`;
+    <div class="bu-giochi" data-colonne>${list}</div></section>`;
 }
 
 /** Il centro: tallone, pozzetti, monte degli scarti. Nel tuo turno (telefono) tallone e scarti sono le sorgenti dei
@@ -214,12 +216,12 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   const cima = v.pile.length ? `, in cima ${label(v.pile[v.pile.length - 1])}` : '';
   // il tallone: il dorso, il nome e il conto a pillola (come il mazzo di Scopa e Briscola); finito, la targhetta
   // «Ultimo giro». Dentro il pulsante la pillola è solo per l'occhio: il nome intero è quello del pulsante
-  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span>Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}`;
+  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span class="bu-nome-mucchio">Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}`;
   // --n: quante carte ha il monte (sul telefono si stringono per stare in una fila con tallone e pozzetti, style.css)
   // le tre pile hanno la stessa forma (valutazione 47): il disegno, il nome, quante sono con la parola; vuoto, il monte
   // degli scarti è un posto tratteggiato (niente «vuoto» scritto). I pozzetti hanno il nome nella pillola, «2 pozzetti»
   // (revisione del 06/12: «Pozzetti» e «2 da prendere» si confondevano con la targhetta «Pozzetto da prendere»)
-  const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span>'}</span><span>Scarti</span>${conta('carte', v.pile.length, `Scarti: ${count(v.pile.length, 'carta', 'carte')}`, { piccola: true, nascosta: true, classe: 'bu-scarti-n' })}`;
+  const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span>'}</span><span class="bu-nome-mucchio">Scarti</span>${conta('carte', v.pile.length, `Scarti: ${count(v.pile.length, 'carta', 'carte')}`, { piccola: true, nascosta: true, classe: 'bu-scarti-n' })}`;
   const cls = `bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}`;
   return `<div class="bu-centro">
     ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Tallone, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
@@ -243,6 +245,10 @@ function bersagli(st, carte){
 
 export default {
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
+
+  /** Sul telefono in verticale tutto in uno schermo (partita.js, colonne.js) mentre si gioca; il riepilogo della mano
+   *  e la fine tornano al tavolo che scorre. */
+  compatto: (st) => st.view?.phase === 'play',
 
   /** I tuoi conti nella barra (09 §4): i punti della tua parte, quando non sono 0 (anche negativi). */
   conti(st){

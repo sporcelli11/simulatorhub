@@ -592,3 +592,9 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prove: `npm test` 1117 verdi; nel browser verdi giochi (Scopa, Briscola), tavolo, tocchi, design.
 - Prossimo passo: lavoro «Ora» del piano G14 (nome e animale, reazioni, fine partita che festeggia, cammino sul
   telefono, mazzo sigillato in vista).
+
+### 2026-12-09 notte · thread «Rifare il tavolo di gioco sul telefono» · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
+- Fatto: Burraco sul telefono tutto in uno schermo, giochi calati in colonne (passo 37 del diario di AGENT_HANDOFF).
+- Prove: `npm test` verdi; nel browser verdi hub-partita (burraco), gesti nei giochi (burraco), giochi (burraco), e2e:hub.
+- Prossimo passo: lo stesso per Scala 40 (avversari tagliati di lato in 4) e per Tressette in 4, Scopa, Rubamazzo a
+  360×640 (scorrono di poco). DA VERIFICARE SU IPHONE.

@@ -169,6 +169,14 @@ export function essenziale(st){
   return st?.table?.phase !== 'fine' && st?.me?.seat != null && st.table.tv > 0 && ESSENZIALE_CON_TV.includes(st.table.game);
 }
 
+/**
+ * Tavolo «tutto in uno schermo» (richiesta dell'utente dell'08/12/2026, Burraco 2 contro 2 che scorreva): sul telefono
+ * in verticale il tavolo e la mano stanno in uno schermo, senza scorrere. Lo chiede il gioco con ui.compatto(st) (per
+ * esempio solo mentre si gioca, non sul riepilogo della mano); i giochi calati sono colonne misurate da colonne.js.
+ * In orizzontale, a fine partita e sulla TV non cambia niente.
+ */
+export const compatto = (st, ui) => st.table.phase !== 'fine' && !!ui.compatto?.(st);
+
 /** Con il ritmo «calmo», dopo una presa il computer aspetta un tocco (studio «Dove e contro chi», P2). */
 const PULSANTE_CONTINUA = `<p class="tel-continua"><button class="bt chiaro" type="button" data-act="continua">${ICON.gioca}<span>Continua</span></button></p>`;
 export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '', festa = '' } = {}){
@@ -193,7 +201,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${festa}${prese}${esito}${serataHTML(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
-  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}">${bars}
+  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}${compatto(st, ui) ? ' compatto' : ''}">${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
       <span class="tel-gioco">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}
