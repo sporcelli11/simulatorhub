@@ -46,23 +46,17 @@ header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
 .titolo-schermo { margin: var(--spazio-2) 0 0; font: 400 var(--fs-titolo)/1.05 var(--font-titoli); text-align: center; }
 /* il benvenuto (Home ripensata del 07/12): il disegno della serata (la TV in mezzo, i telefoni ai lati), la frase, le
    quattro situazioni in icone, «Gioca» grande. Solo forme in CSS, niente immagini */
-.scena-benvenuto { display: flex; align-items: flex-end; justify-content: center; gap: .75rem; margin-top: var(--spazio-3); flex: none; }
-.sb-tv { position: relative; display: flex; align-items: center; justify-content: center; width: 10.5rem; height: 6.5rem; margin-bottom: .625rem; border-radius: .75rem;
-  background: #08241E; box-shadow: 0 6px 0 rgba(0, 0, 0, .25); }
-.sb-tv::after { content: ""; position: absolute; left: 50%; bottom: -.625rem; width: 3.5rem; height: .375rem; margin-left: -1.75rem; border-radius: 0 0 .375rem .375rem; background: #08241E; }
-.sb-panno { display: flex; align-items: center; justify-content: center; position: absolute; top: .375rem; right: .375rem; bottom: .375rem; left: .375rem; border-radius: .5rem;
-  background: var(--gioco-verde, #2F8F4E); --cw: 2.25rem; }
-.sb-panno .sb-carta { flex: none; margin: 0 -.125rem; box-shadow: 0 2px 0 rgba(0, 0, 0, .28); }
-.sb-panno .sb-carta:first-child { transform: rotate(-8deg); }
-.sb-panno .sb-carta:last-child { transform: rotate(7deg) translateY(.25rem); }
-.sb-tel { display: flex; align-items: flex-end; justify-content: center; width: 3.75rem; height: 6rem; padding-bottom: .625rem; border-radius: .75rem; overflow: hidden;
-  background: var(--verde-950); box-shadow: inset 0 0 0 3px #08241E, 0 5px 0 rgba(0, 0, 0, .25); --cw: 1.5rem; }
-.sb-tel .sb-carta { flex: none; margin: 0 -.3rem; transform-origin: 50% 100%; box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
-.sb-tel .sb-carta:nth-child(1) { transform: rotate(-14deg); }
-.sb-tel .sb-carta:nth-child(3) { transform: rotate(14deg); }
-.sb-mio { transform: rotate(-5deg); }
-.sb-altro { transform: rotate(5deg); }
-.sb-mio .sb-carta:nth-child(2) { transform: translateY(-.5rem); }
+.scena-benvenuto { position: relative; width: 17.5rem; height: 9.5rem; margin: var(--spazio-2) auto 0; flex: none; }
+.scena-benvenuto img { display: block; position: absolute; top: .3rem; left: .3rem; width: calc(100% - .6rem); height: calc(100% - .6rem); border-radius: .375rem; object-fit: cover; background: var(--verde-800); }
+/* la TV, dietro */
+.sb-tv { position: absolute; top: 0; left: 2.25rem; width: 12rem; height: 7.0125rem; border-radius: .625rem; background: #08241E; box-shadow: 0 5px 0 rgba(0, 0, 0, .25); }
+.sb-tv::after { content: ""; position: absolute; left: 50%; bottom: -.5rem; width: 4rem; height: .5rem; margin-left: -2rem; border-radius: 0 0 .375rem .375rem; background: #08241E; }
+/* il portatile, davanti a destra */
+.sb-pc { position: absolute; right: 0; bottom: .5rem; width: 7rem; height: 4.2rem; border-radius: .5rem .5rem 0 0; background: #08241E; box-shadow: 0 0 0 2px rgba(0, 0, 0, .2); }
+.sb-pc::after { content: ""; position: absolute; left: -.625rem; right: -.625rem; bottom: -.5rem; height: .5rem; border-radius: 0 0 .5rem .5rem; background: #C9CFCB; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+/* il telefono, davanti a sinistra */
+.sb-tel { position: absolute; left: 0; bottom: 0; width: 3.75rem; height: 7.2rem; border-radius: .75rem; background: #08241E; box-shadow: 0 5px 0 rgba(0, 0, 0, .25), 0 0 0 2px rgba(0, 0, 0, .2); transform: rotate(-4deg); }
+.scena-benvenuto .sb-tel img { border-radius: .5rem; }
 .nome-benvenuto { margin: 0; font-size: 3.5rem; line-height: 1; }
 .motto { margin: calc(var(--spazio-1) - var(--spazio-3)) 0 0; text-align: center; color: var(--oro-400); font: 400 var(--fs-nome-gioco)/1.25 var(--font-titoli); }
 .motto span { display: inline-block; white-space: nowrap; }
@@ -81,9 +75,7 @@ header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
 .striscia-fila .gioco { flex: 0 0 9.25rem; scroll-snap-align: start; }
 .striscia-fila .gioco-fascia { height: 5.5rem; }
 .striscia-fila .gioco-livello { display: none; }
-.gioco-tutti .gioco-fascia { align-items: center; background: rgba(0, 0, 0, .25); color: var(--oro-400); }
-.gioco-tutti .gioco-fascia .ico { width: 2.5rem; height: 2.5rem; }
-.gioco-tutti .gioco-nome { padding-bottom: .875rem; }
+.striscia .tutti-giochi { display: flex; box-sizing: border-box; width: calc(100% - 2 * var(--margine-pagina)); margin: 0 var(--margine-pagina); }
 .modo-tondo[data-modo="amici"] { background: var(--gioco-verde); }
 a.bt.gioca-home { align-self: stretch; min-height: var(--bersaglio-grande); font-size: var(--fs-pulsante); }
 /* «Hai un codice?»: in basso, cinque caselle incassate e il tasto rosso */
@@ -345,4 +337,5 @@ dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400
   .striscia-titolo { margin-left: 0; margin-right: 0; }
   .striscia-fila { flex-wrap: wrap; overflow: visible; padding-left: 0; padding-right: 0; }
   .striscia-fila .gioco { flex: 1 1 8.5rem; }
+  .striscia .tutti-giochi { width: 100%; margin: var(--spazio-2) 0 0; }
 }

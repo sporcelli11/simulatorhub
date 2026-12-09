@@ -110,14 +110,14 @@ function presto(){
  *  trofeo delle Leghe e «Come funziona»; il disegno (la TV in mezzo, i telefoni ai lati), una frase che dice che cosa
  *  c'è (studio «Dove e contro chi»: niente slogan, niente icone dei modi), «Gioca» verso «Che gioco?», «Hai un codice?» per chi è invitato a voce. In fondo, discreto e solo
  *  da 600 px in su, «Usa come tavolo» (un tablet, un computer o il browser di una TV apre un tavolo e ne è la TV). */
-const carteScena = (ids) => ids.map((c) => (c === 'dorso' ? backHTML({ extra: 'sb-carta' }) : cardHTML(c, { tag: 'span', extra: 'sb-carta' }))).join('');
-/** Il disegno che spiega Desco senza parole (brief del 09/12): la TV in mezzo con le carte giocate, a sinistra il tuo
- *  telefono con le tue carte scoperte, a destra quello di un altro, di cui vedi solo i dorsi. Carte vere, di cardHTML. */
-const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-tel sb-mio">${carteScena(['B1', 'D10', 'C7'])}</span><span class="sb-tv"><span class="sb-panno">${carteScena(['S3', 'D1'])}</span></span><span class="sb-tel sb-altro">${carteScena(['dorso', 'dorso', 'dorso'])}</span></div>`;
+/** Il disegno che spiega Desco senza parole (brief del 09/12 e commenti dell'utente sulla pagina privata): tre schermi
+ *  diversi e vicini con schermate vere di Desco, la stessa partita di Briscola. La TV dietro e il portatile mostrano il
+ *  tavolo, il telefono la mano. Le immagini (apps/public/scena-*.webp) vengono dalle schermate di `npm run e2e:hub`
+ *  (hub-07-tavolo-tv, hub-06-mano-telefono): quando il tavolo cambia aspetto si rifanno da lì. */
+const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-tv"><img src="/scena-tv.webp" alt="" width="560" height="315" decoding="async"></span><span class="sb-pc"><img src="/scena-tv.webp" alt="" width="560" height="315" decoding="async"></span><span class="sb-tel"><img src="/scena-tel.webp" alt="" width="240" height="488" decoding="async"></span></div>`;
 // Home del 09/12 (brief «Desco, Product & UX/UI Evolution», G18): il nome grande e un motto, sulla linea chiesta
 // dall'utente il 09/12 («il tuo tavolo da gioco», «il tuo mazzo di carte»: il mazzo che porti con te, il tavolo sulla
-// TV). Niente frasi che spiegano o promettono: spiega il disegno. Per ora la prima frase dell'utente; la scelta tra le
-// quattro (pagina privata del 09/12) è aperta.
+// TV). Niente frasi che spiegano o promettono: spiega il disegno. «Il tuo tavolo da gioco.»: l'utente il 09/12 ha prima scelto C («Il mazzo in tasca…»), poi, vista la schermata, è tornato a questa.
 export const MOTTO = 'Il tuo tavolo da gioco.';
 /** Chi sei, in alto: il tuo animale e il livello di questo telefono; porta al cammino. Senza animale, la medaglia. */
 function tondoProfilo(){
@@ -126,12 +126,20 @@ function tondoProfilo(){
   const dentro = animale && animaleSVG(animale) ? `<span class="profilo-pedina g${((colore - 1) % 8) + 1}">${animaleSVG(animale)}</span>` : `<span class="tondo-ico">${ICON.medaglia}</span>`;
   return `<a class="tondo tondo-barra tondo-profilo" href="#/cammino" aria-label="Il tuo cammino: livello ${lv}" data-nav>${dentro}<b class="profilo-livello" aria-hidden="true">${lv}</b></a>`;
 }
-/** I giochi già in Home: una fila che scorre, un tocco apre «Con gli amici» o «Contro il computer» (un passo in meno).
- *  Prima i Classici, poi Natale, come ovunque. In fondo «Tutti», verso «Scegli il gioco» con i filtri. */
-function striscia(){
+/** Quanti giochi mostra la Home. */
+export const IN_HOME = 5;
+/** «I più giocati» in Home (commento dell'utente del 09/12): prima i giochi più giocati su questo dispositivo (i conti
+ *  del cammino), poi l'ordine del catalogo (Classici, poi Natale). Il conto di tutto il sito non c'è ancora: quando il
+ *  tavolo conterà le partite per gioco, l'ordine verrà da lì. Un tocco apre «Con gli amici» o «Contro il computer»;
+ *  sotto, «Tutti i giochi» verso «Scegli il gioco». */
+export function piuGiocati(conti = {}, n = IN_HOME){
   const list = ['classici', 'natale'].flatMap(giochiDi).filter((g) => g.stato === 'gioca');
-  return `<section class="striscia" aria-labelledby="striscia-t"><h2 class="striscia-titolo" id="striscia-t">Giochi</h2>
-    <div class="striscia-fila">${list.map((g) => tile(g, true)).join('')}<a class="gioco gioco-tutti" href="#/gioca" data-nav><span class="gioco-fascia" aria-hidden="true">${ICON.carte}</span><span class="gioco-nome">Tutti</span></a></div></section>`;
+  return list.map((g, i) => ({ g, i, n: Number(conti[g.id]) || 0 })).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, n).map((x) => x.g);
+}
+function striscia(){
+  return `<section class="striscia" aria-labelledby="striscia-t"><h2 class="striscia-titolo" id="striscia-t">I più giocati</h2>
+    <div class="striscia-fila">${piuGiocati(leggiCammino(ricordo).giochi).map((g) => tile(g, true)).join('')}</div>
+    <a class="bt vetro tutti-giochi" href="#/gioca" data-nav>${ICON.carte}<span>Tutti i giochi</span></a></section>`;
 }
 function menuInizio(oggi){
   const torna = ultimoTavolo(oggi.getTime());

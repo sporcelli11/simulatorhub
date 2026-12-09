@@ -373,3 +373,14 @@ di carte, sempre in tasca.». Il motto è la costante `MOTTO` in `apps/hub/src/m
 carte vere (la TV con le carte giocate, il proprio telefono con le carte scoperte, quello di un altro con i dorsi),
 nome e motto, «Gioca», «Hai un codice?», poi la fila dei giochi (un tocco apre «Con gli amici» o «Contro il computer»).
 In alto l'animale con il livello, verso «Il tuo cammino». Il tetto di 15 parole vale per ciò che sta sopra i giochi.
+
+**Aggiornamento del 09/12, pomeriggio (scelte dell'utente):**
+- **Motto: «Il tuo tavolo da gioco.»**. L'utente ha prima scelto C («Il mazzo in tasca. Il tavolo sulla TV.»), poi,
+  vista sulla schermata, l'ha scartata («il mazzo in tasca non mi piace») ed è tornato alla sua frase.
+- **Disegno della Home** (commento sulla pagina privata): tre schermi diversi e vicini, non due telefoni: TV dietro,
+  portatile davanti a destra, telefono davanti a sinistra. Dentro, schermate vere di Desco e non carte a caso (secondo
+  commento): `apps/public/scena-tv.webp` e `scena-tel.webp`, prese dalle schermate di `e2e:hub`.
+- **Giochi in Home** (commento): la fila si chiama «I più giocati», cinque giochi, e sotto il pulsante «Tutti i giochi»
+  verso la lista completa. Il conto di tutto il sito non esiste ancora: l'ordine viene dalle partite fatte sul
+  dispositivo (`piuGiocati()` in `menu.js`), poi dal catalogo. Da fare con le statistiche: il tavolo conta le partite
+  per gioco e la Home legge quell'ordine.

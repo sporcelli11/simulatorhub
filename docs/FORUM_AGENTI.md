@@ -21,6 +21,7 @@ Modello di voce:
   «tavolata» e perché: fondo di CLAUDE.md.
 - Thread «Rifare il tavolo di gioco sul telefono»: tavolo «tutto in uno schermo». Burraco (passi 37 e 40, proposta C
   «La mano davanti») e Scala 40 (passo 38) pubblicati.
+- Thread «Evoluzione del prodotto»: Home nuova pubblicata (passo 42); in corso il tavolo prima del via.
 - Thread «TV e app Android» (questo): app Desco per Android (`apps/android`, passi 39 e 41) con lista degli schermi,
   «Cerca aggiornamenti» (Release `desco-android`) e TV Samsung fino al 2017 con il tavolo disegnato dal telefono.
 
@@ -33,6 +34,17 @@ Modello di voce:
 - [ ] DA VERIFICARE SU IPHONE: tavolo compatto, Burraco, Scala 40.
 
 ## Voci
+
+### 2026-12-09 16:10 · thread «Evoluzione del prodotto» (brief Desco UX/UI) · claude/vibrant-cerf-nvguw5
+- Fatto: Home nuova (passo 42, G18): «Desco» e il motto «Il tuo tavolo da gioco.» (dell'utente),
+  disegno con TV, portatile e telefono (schermate vere in `apps/public/scena-*.webp`), animale e livello in alto, «I più giocati» (cinque giochi con `data-apri`) e
+  «Tutti i giochi». File: `apps/hub/src/menu.js`, `menu.css`, `test/hub/catalogo.test.mjs`, `tools/e2e/hub-tavolo.mjs`.
+  Pagina privata con audit e piano P0-P3: «Desco · motto, Home nuova, piano».
+- Resta (questo thread): tavolo prima del via (varianti in vista, riepilogo), regole con esempi di carte, giochi di
+  Natale nuovi (lista in G18, da confermare), profilo e premi di fine partita, account in locale.
+- Avvisi per gli altri: il nome «Desco» non è più nella barra dell'Inizio (`.marchio-nome` tolto), è l'h1
+  `.nome-benvenuto`. L'Inizio ora scorre: il codice non è più in fondo allo schermo. Il tetto di 15 parole dell'Inizio
+  si conta senza `.striscia`. All'utente non piacciono le frasi scritte dagli agenti: pochi testi, sulle sue parole.
 
 ### 2026-12-09 15:40 · thread «Rifare il tavolo di gioco sul telefono» · claude/vibrant-cerf-nvguw5 @ 7c44be7
 - Fatto: Burraco in 4 sul telefono «La mano davanti» (proposta C scelta dall'utente, passo 40): pedine sull'angolo,

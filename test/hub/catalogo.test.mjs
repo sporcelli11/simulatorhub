@@ -9,7 +9,7 @@ import { GUIDE, guida } from '../../games/guide.js';
 import { GAMES } from '../../games/index.js';
 import { seatsAllowed } from '../../packages/engine/src/match.js';
 import { optName, predefinite, classiche, riassuntoRegole, regoleCambiate, scelteTavolo, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
-import { menuScreen, stagioneFeste, livelloComputer, MOTTO } from '../../apps/hub/src/menu.js';
+import { menuScreen, stagioneFeste, livelloComputer, MOTTO, piuGiocati } from '../../apps/hub/src/menu.js';
 import { ricordo } from '../../apps/hub/src/store.js';
 
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
@@ -44,8 +44,9 @@ test('inizio (Home del 09/12, G18): il disegno, la frase che spiega, «Gioca», 
   assert.ok(!/Come giocate\?/.test(html), 'il modo non si chiede prima del gioco');
   assert.ok(!/mano-modi|carta-modo/.test(html), 'niente mano dei modi');
   assert.match(html, /<h1 class="titolo-schermo nome-benvenuto">Desco<\/h1>\s*<p class="motto"><span>Il tuo tavolo da gioco\.<\/span><\/p>/);
-  assert.equal(MOTTO, 'Il tuo tavolo da gioco.', 'il motto: parole dell\'utente del 09/12, in attesa della scelta tra le quattro (pagina privata)');
-  assert.match(html, /class="sb-tel sb-altro">(<div class="carta dorso [^"]*sb-carta"[^>]*><\/div>){3}<\/span>/, 'del telefono degli altri si vedono solo i dorsi');
+  assert.equal(MOTTO, 'Il tuo tavolo da gioco.', 'il motto dell\'utente (09/12)');
+  assert.deepEqual([...html.matchAll(/<span class="(sb-tv|sb-pc|sb-tel)">/g)].map((m) => m[1]), ['sb-tv', 'sb-pc', 'sb-tel'], 'tre schermi diversi: TV, portatile, telefono');
+  for (const f of ['scena-tv.webp', 'scena-tel.webp']){ assert.ok(html.includes(`src="/${f}"`), f); assert.ok(readFileSync(new URL(`../../apps/public/${f}`, import.meta.url)).length < 40000, `${f}: una schermata vera, leggera`); }
   assert.match(html, /class="tondo tondo-barra tondo-profilo" href="#\/cammino" aria-label="Il tuo cammino: livello 1"/, 'chi sei, in alto');
   assert.match(html, /class="scena-benvenuto" aria-hidden="true"/, 'il disegno della serata');
   assert.ok(!/modi-icone|data-modo=/.test(html), 'niente icone dei modi (studio «Dove e contro chi»)');
@@ -54,9 +55,10 @@ test('inizio (Home del 09/12, G18): il disegno, la frase che spiega, «Gioca», 
   assert.equal((html.match(/class="casella/g) || []).length, 5, 'cinque caselle');
   assert.match(html, /href="#\/come"/, '«?»: Come funziona, dove stanno le spiegazioni');
   assert.match(html, /href="#\/leghe"[^>]*aria-label="Leghe tra amici"/, 'il trofeo delle Leghe in alto (scelta B del 07/12)');
-  assert.equal((html.match(/data-game=/g) || []).length, 11, 'tutti i giochi pronti già in Home');
-  assert.equal((html.match(/data-apri=/g) || []).length, 11, 'un tocco apre «Con gli amici» o «Contro il computer»');
-  assert.match(html, /class="gioco gioco-tutti" href="#\/gioca"/, '«Tutti» porta a «Scegli il gioco»');
+  assert.match(html, /<h2 class="striscia-titolo" id="striscia-t">I più giocati<\/h2>/);
+  assert.deepEqual([...html.matchAll(/data-apri="([^"]+)"/g)].map((m) => m[1]), ['briscola', 'scopa', 'burraco', 'scala-40', 'tressette'], 'cinque giochi; senza partite, l\'ordine del catalogo');
+  assert.deepEqual(piuGiocati({ tombola: 4, scopa: 9, cucu: 4 }).map((g) => g.id), ['scopa', 'tombola', 'cucu', 'briscola', 'burraco'], 'prima i più giocati su questo dispositivo');
+  assert.match(html, /<a class="bt vetro tutti-giochi" href="#\/gioca" data-nav>[\s\S]*?<span>Tutti i giochi<\/span><\/a>/, 'il pulsante porta alla lista completa');
   assert.ok(html.indexOf('gioca-home') < html.indexOf('Hai un codice?') && html.indexOf('Hai un codice?') < html.indexOf('class="striscia"'), '«Gioca», il codice, poi i giochi');
   const come = menuScreen({ view: 'come' }).html;
   assert.match(come, /class="passi"/, 'tre passi');
