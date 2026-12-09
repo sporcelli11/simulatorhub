@@ -187,9 +187,6 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 .posto-vuoto-scelte .bt span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .posto-riga .chip-livello { flex: none; margin: 0; }
 /* «Dove si vede il tavolo»: due pillole, poi «TV collegata» o «Collega» */
-.dove-tavolo { width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
-.dove-tavolo legend { padding: 0; margin-bottom: .5rem; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--avorio); }
-.dove-tavolo .pillole { flex-wrap: nowrap; }
 .dove-tavolo .pillola { flex: 1 1 0; justify-content: center; min-width: 0; background: transparent; color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); }
 .dove-tavolo .pillola[aria-checked="true"] { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
 .dove-tavolo .pillola[aria-checked="true"]::before { content: none; }
@@ -227,8 +224,64 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 .fila-colori { display: grid; grid-template-columns: repeat(4, 2.75rem); justify-content: center; gap: var(--sp-2) var(--sp-3); }
 .scelta-colore { width: 2.75rem; height: 2.75rem; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
 
-/* la partita in vista prima del via: le scelte di base come etichette (il capotavola le tocca, gli altri le leggono) */
-.scelte-rapide { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; }
-.scelte-rapide .scelta-rapida { flex: 1 1 auto; max-width: 100%; white-space: normal; text-align: left; line-height: 1.15; padding-top: .375rem; padding-bottom: .375rem; }
-.scelte-rapide .scelta-rapida.ferma { cursor: default; box-shadow: inset 0 0 0 2px var(--anello); color: var(--avorio); }
-.scelte-rapide .scelta-rapida .ico { flex: none; }
+/* ---- ordine delle schermate (09/12): la sezione ----
+   Una scheda incassata nel panno per ogni domanda della schermata (chi gioca, con quali regole, dove si vede), con il
+   suo titolo. Quattro livelli di testo, ognuno con un compito solo:
+   1 titolo dello schermo (Lilita, fs-6 o il gioco nella barra) · 2 titolo di sezione (Lilita 20, avorio) ·
+   3 voce: nome, valore scelto (Atkinson 700, 17) · 4 nota: ruolo, etichetta, spiegazione (Atkinson 400, 15, testo-2).
+   Il grassetto è solo del livello 3; l'oro solo per chi decide (capotavola), la scelta fatta e l'azione principale.
+   Dentro la scheda le righe non hanno un fondo loro: le divide un filo. */
+.sezione { display: grid; gap: .25rem; padding: .75rem 1rem .5rem; border-radius: var(--r-3); background: var(--incasso); }
+.sezione-testa { display: flex; align-items: center; gap: .5rem 1rem; min-height: 2.75rem; }
+.sezione-titolo { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; color: var(--avorio); }
+.sezione-nota { flex: none; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--attenzione-testo); }
+.sezione-azione.btn.testo { flex: none; min-height: 2.75rem; margin: 0 -.5rem 0 0; font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--avorio); }
+/* i giocatori: righe divise da un filo, il nome al livello 3, il ruolo al livello 4 */
+.sezione .elenco-posti { max-height: none; overflow: visible; }
+.sezione .posti-lista { gap: 0; }
+.sezione .posto-riga { min-height: 3.5rem; padding: .5rem 0; border-radius: 0; background: transparent; box-shadow: none; border-top: 1px solid var(--linea); }
+.sezione .posto-riga:first-child { border-top: 0; }
+.sezione .posto-riga .pedina-tondo { width: 2.5rem; height: 2.5rem; }
+.sezione .posto-testo { gap: .125rem; }
+.sezione .posto-nome { font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
+.sezione .posto-ruolo { font: var(--peso-testo) var(--fs-2)/1.2 var(--font-testi); color: var(--attenzione-testo); }
+.sezione .posto-ruolo.nota { color: var(--testo-2); text-align: left; }
+.sezione .posto-riga .btn.testo { min-height: 2.75rem; padding: 0; font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); }
+.sezione .posto-riga .chip-livello { min-height: 2.5rem; padding: 0 .75rem; font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); }
+.sezione .posto-riga.libero { box-shadow: none; }
+.sezione .posto-riga.libero .pedina-tondo { width: 2.5rem; height: 2.5rem; }
+.sezione .posto-vuoto-scelte .bt { min-height: 2.5rem; font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); }
+.sezione .proposte { justify-content: flex-start; padding: .5rem 0; border-top: 1px solid var(--linea); }
+/* le regole: una riga per scelta, «etichetta» a sinistra (livello 4) e il valore a destra (livello 3) */
+.voci-regole { display: grid; }
+.voce-regola { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; margin: 0; padding: .5rem 0; border: 0; border-top: 1px solid var(--linea);
+  background: transparent; color: var(--avorio); text-align: left; font: inherit; cursor: pointer; touch-action: manipulation; }
+.voci-regole > .voce-regola:first-child { border-top: 0; }
+.voce-regola.ferma { cursor: default; }
+.voce-etichetta { flex: 1 1 auto; min-width: 0; font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
+.voce-valore { flex: none; max-width: 60%; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); color: var(--avorio); text-align: right; }
+.voce-segno { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--oro-400); color: var(--oro-400); }
+.voce-segno .ico { width: 1rem; height: 1rem; }
+.voce-regola:active .voce-segno { background: var(--oro-400); color: var(--inchiostro-900); }
+.sezione .riga-lega, .sezione > p { border-top: 1px solid var(--linea); padding: .5rem 0; }
+/* dove si vede il tavolo: le due pillole sotto il titolo */
+.sezione.dove-tavolo { padding-bottom: 1rem; }
+.sezione.dove-tavolo .pillole { flex-wrap: nowrap; }
+.sezione.dove-tavolo .pillola { padding: 0 .75rem; white-space: nowrap; }
+/* telefoni bassi (360×640): le tre sezioni e «Via!» stanno nel primo schermo */
+@media (max-height: 700px) {
+  .salotto-tavolo { gap: .625rem; }
+  .sezione { padding: .375rem .875rem .25rem; gap: 0; }
+  .sezione-testa { min-height: 2.25rem; }
+  .sezione .posto-riga, .voce-regola { min-height: 2.75rem; padding: .25rem 0; }
+  .sezione .posto-riga .pedina-tondo { width: 2.25rem; height: 2.25rem; }
+  .sezione.dove-tavolo { padding-bottom: .625rem; }
+}
+/* l'azione della schermata: in fondo, sola, con sopra (se serve) una riga che dice chi deve fare che cosa */
+.azione-schermo { display: grid; gap: var(--spazio-1); padding-top: var(--spazio-1); }
+.salotto-tavolo > .azione-schermo { margin-top: auto; }
+.azione-schermo .bt { width: 100%; max-width: 22rem; justify-self: center; margin: 0; }
+.azione-schermo .stato { font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
+@media (max-width: 380px) {
+  .sezione.dove-tavolo .pillola { gap: .375rem; padding: 0 .5rem; }
+}

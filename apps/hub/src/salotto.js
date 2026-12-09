@@ -135,12 +135,15 @@ export function elencoPosti(st, { posti, code = '', contro = 'amici', livello = 
     const dentro = m.bot ? ICON.bot : m.animale ? dentroPedina(m) : '';
     const iniziale = m.bot || m.animale ? '' : ` data-i="${esc((m.name[0] || '?').toUpperCase())}"`;
     const tondoCl = `pedina-tondo g${coloreMembro(m, i)}${m.bot ? ' bot' : ''}${via ? ' assente' : ''}`;
-    const ruolo = m.capo ? `<small class="posto-ruolo">${ICON.corona}<span>Capotavola</span></small>` : '';
     const lv = LIVELLO[m.bot] || 'Normale';
-    const segno = m.bot ? (capoVede ? `<button class="chip chip-livello" type="button" data-act="foglio-computer" data-id="${m.id}" aria-label="${lv}: livello di ${esc(m.name)}, computer. Cambia">${ICON.bot}<span>${lv}</span></button>` : segnoPersona('bot', 'computer', {}))
+    // la riga (ordine delle schermate, 09/12): a sinistra chi è (nome, sotto il ruolo in piccolo), a destra una sola
+    // azione. Il computer dice «Computer · livello» sotto il nome; per il capotavola il livello è il chip che apre il
+    // suo foglio (livello e «Togli»): niente «Togli» in più sulla riga
+    const ruolo = m.capo ? `<small class="posto-ruolo">${ICON.corona}<span>Capotavola</span></small>`
+      : m.bot && !capoVede ? `<small class="posto-ruolo nota">Computer · ${lv}</small>` : '';
+    const segno = m.bot ? (capoVede ? `<button class="chip chip-livello" type="button" data-act="foglio-computer" data-id="${m.id}" aria-label="${lv}: livello di ${esc(m.name)}, computer. Cambia">${ICON.bot}<span>${lv}</span></button>` : '')
       : via ? segnoPersona('assente', 'scollegato', {}) : m.capo || !m.pronto ? '' : stato('pronto');
-    const azione = io ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>'
-      : m.bot && capoVede ? `<button class="btn testo" type="button" data-act="via-bot" data-id="${m.id}" aria-label="Togli ${esc(m.name)} (computer ${m.bot})">Togli</button>` : '';
+    const azione = io ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>' : '';
     return `<li class="posto-riga${io ? ' io' : ''}${via ? ' via' : ''}" data-k="m${m.id}"><span class="${tondoCl}"${iniziale} aria-hidden="true">${dentro}</span>
       <span class="posto-testo"><b class="posto-nome">${esc(m.name)}${io ? ' <span class="solo-voce">(tu)</span>' : ''}</b>${ruolo}</span>${segno}${azione}</li>`;
   };
@@ -150,7 +153,7 @@ export function elencoPosti(st, { posti, code = '', contro = 'amici', livello = 
   const liberi = Array.from({ length: vuoti }, (_, j) => (capoVede
     ? `<li class="posto-riga libero con-scelte" data-k="v${j}"><span class="pedina-tondo" aria-hidden="true"></span>${soloVoce('Posto libero')}${scelte()}</li>`
     : `<li class="posto-riga libero" data-k="v${j}"><button type="button" class="pedina-tondo" data-act="invita" data-code="${code}" aria-label="Posto libero: invita">${ICON.piu}</button></li>`)).join('');
-  return `<section class="elenco-posti" aria-label="Al tavolo: ${ms.length} ${ms.length === 1 ? 'persona' : 'persone'}"><ul class="membri posti-lista">${ms.map(riga).join('')}${inArrivo}${liberi}</ul></section>`;
+  return `<div class="elenco-posti" role="group" aria-label="Al tavolo: ${ms.length} ${ms.length === 1 ? 'persona' : 'persone'}"><ul class="membri posti-lista">${ms.map(riga).join('')}${inArrivo}${liberi}</ul></div>`;
 }
 /** Il livello del computer, come si scrive sul suo posto. */
 const LIVELLO = { facile: 'Facile', normale: 'Normale', bravo: 'Bravo' };
@@ -159,10 +162,15 @@ const LIVELLO = { facile: 'Facile', normale: 'Normale', bravo: 'Bravo' };
  *  riprova; con la TV collegata, «TV collegata». tv: la TV scelta; tvOk: una TV è collegata al tavolo. */
 export function doveHTML({ tv = false, tvOk = false } = {}){
   const su = tv || tvOk, attesa = tv && !tvOk;
-  return `<fieldset class="dove-tavolo"><legend>Dove si vede il tavolo</legend>
-    <div class="pillole" role="radiogroup" aria-label="Dove si vede il tavolo">
+  return sezioneHTML('dove', 'Dove si vede il tavolo', `<div class="pillole" role="radiogroup" aria-labelledby="sz-dove">
       <button type="button" class="pillola" role="radio" aria-checked="${!su}" data-act="dove" data-val="telefono">${ICON.telefono}<span>Questo telefono</span></button>
-      <button type="button" class="pillola${attesa ? ' da-collegare' : ''}" role="radio" aria-checked="${su}" data-act="dove" data-val="tv">${ICON.tv}<span>${tvOk ? 'TV collegata' : 'TV'}</span>${attesa ? soloVoce(': non collegata, tocca per collegarla') : ''}</button></div></fieldset>`;
+      <button type="button" class="pillola${attesa ? ' da-collegare' : ''}" role="radio" aria-checked="${su}" data-act="dove" data-val="tv">${ICON.tv}<span>${tvOk ? 'TV collegata' : 'TV'}</span>${attesa ? soloVoce(': non collegata, tocca per collegarla') : ''}</button></div>`, { classe: 'dove-tavolo' });
+}
+/** Una sezione della schermata (ordine delle schermate, 09/12): una scheda incassata nel panno con il suo titolo, che
+ *  risponde a una domanda sola (chi gioca, con quali regole, dove si vede). In alto a destra, se serve, un dato breve
+ *  (nota) e una sola azione di testo. id: per aria-labelledby; corpo: l'HTML dentro. */
+export function sezioneHTML(id, titolo, corpo, { nota = '', azione = '', classe = '' } = {}){
+  return `<section class="sezione${classe ? ` ${classe}` : ''}" aria-labelledby="sz-${id}"><div class="sezione-testa"><h2 class="sezione-titolo" id="sz-${id}">${titolo}</h2>${nota ? `<span class="sezione-nota">${nota}</span>` : ''}${azione}</div>${corpo}</section>`;
 }
 /** Le due coppie viste da chi guarda (backlog 3): «Noi» è la coppia di chi guarda (se non è in una coppia, la prima),
  *  «Loro» l'altra. coppie: st.table.coppie del tavolo (table.js, coppieOf). → { noi: [id, id], loro: [id, id] } */
@@ -256,25 +264,29 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
   const cambiate = rules && !classiche(rules, { ...predefinite(rules), ...(st.table.options || {}) });
   // lega: la riga «Partita della lega …» (leghe.js); tondoLega: il capotavola ha leghe e può scegliere per quale si gioca
   // ridondanze (07/12): «Invita» sta sui posti vuoti (il «+») e nel menu «⋯», non anche fra i tondi
-  const tondi = `<div class="tondi">${g ? tondo(capo ? 'regole-tavolo' : 'regole', 'regole', 'Regole', { segno: cambiate ? 'cambiate' : '' }) : ''}${capo && (tondoLega || st.table.lega) ? tondo('lega-tavolo', 'coppa', 'Lega') : ''}</div>`;   // la lega in uso la dice già la riga della lega
-  // il ritmo scelto dal capotavola (backlog 28), per tutti: un dato, scritto solo quando non è quello di sempre
-  const rt = ritmoTavolo(st.table.ritmo), ritmo = rt ? dato(rt) : '';
-  // la partita in vista prima del via (brief del 09/12): le scelte di base del gioco come etichette. Il capotavola le
-  // tocca e passano al valore dopo; gli altri le leggono. Le altre regole restano nel foglio «Regole».
+  // L'ordine del tavolo (ordine delle schermate, 09/12): tre sezioni con il titolo, dalla domanda più importante alla
+  // meno, e una sola azione principale in fondo. 1 «Giocatori»: chi siede e i posti vuoti (in alto a destra quanti
+  // mancano). 2 «Regole della partita»: le scelte di base come righe «etichetta · valore» (il capotavola le tocca e
+  // passano al valore dopo; gli altri le leggono), il ritmo, la lega e, in alto a destra, «Tutte le regole» (il foglio).
+  // 3 «Dove si vede il tavolo» (solo il capotavola). Poi «Via!» (o «Sono pronto»).
+  const rt = ritmoTavolo(st.table.ritmo);
   const base = g ? scelteBase(rules, st.table.options, { seats: n }) : [];
-  const partita = !base.length ? '' : `<div class="scelte-rapide" role="group" aria-label="La partita">${base.map((b) => (capo
-    ? `<button type="button" class="chip scelta-rapida" data-k="sr-${esc(b.k)}" data-opt="${esc(b.k)}" data-val="${esc(JSON.stringify(b.prossimo))}" aria-label="${esc(b.label)} ${esc(b.nome)}. Tocca per cambiare">${ICON.cambia}<span>${esc(b.nome)}</span></button>`
-    : `<span class="chip scelta-rapida ferma" data-k="sr-${esc(b.k)}"><span>${esc(b.nome)}</span></span>`)).join('')}</div>`;
+  const voce = (b) => (capo
+    ? `<button type="button" class="voce-regola" data-k="sr-${esc(b.k)}" data-opt="${esc(b.k)}" data-val="${esc(JSON.stringify(b.prossimo))}" aria-label="${esc(b.label)} ${esc(b.nome)}. Tocca per cambiare"><span class="voce-etichetta">${esc(b.label)}</span><span class="voce-valore">${esc(b.nome)}</span><span class="voce-segno" aria-hidden="true">${ICON.cambia}</span></button>`
+    : `<p class="voce-regola ferma" data-k="sr-${esc(b.k)}"><span class="voce-etichetta">${esc(b.label)}</span><span class="voce-valore">${esc(b.nome)}</span></p>`);
+  const righeRegole = `${base.map(voce).join('')}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}`;
+  const legaBt = capo && (tondoLega || st.table.lega) ? `<button type="button" class="voce-regola" data-act="lega-tavolo"><span class="voce-etichetta">Lega</span><span class="voce-valore">${st.table.lega ? 'Sì' : 'Nessuna'}</span><span class="voce-segno" aria-hidden="true">${ICON.coppa}</span></button>` : '';
+  const regole = !g ? '' : sezioneHTML('regole', 'Regole',
+    `<div class="scelte-rapide voci-regole" role="group" aria-label="La partita">${righeRegole || `<p class="voce-regola ferma"><span class="voce-etichetta">${cambiate ? 'Regole cambiate' : 'Regole classiche'}</span></p>`}</div>${lega}${legaBt}`,
+    { nota: cambiate && righeRegole ? 'cambiate' : '', azione: `<button class="btn testo sezione-azione" type="button" data-act="${capo ? 'regole-tavolo' : 'regole'}" aria-label="Tutte le regole">Tutte</button>` });
+  const giocatori = (nota, dopo = '') => sezioneHTML('giocatori', 'Giocatori', `${elenco}${dopo}`, { nota });
   if (!capo){
-    const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Pronti: il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
+    const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
     const prontoBt = g && ok ? `<button class="bt pronto-bt" type="button" data-act="pronto" data-val="${pronto ? 'no' : 'si'}" aria-pressed="${pronto}">${ICON.spunta}<span>Sono pronto</span></button>` : '';
     return `<div class="salotto salotto-tavolo">${bars}${testa(r, g, false)}
-      ${elenco}
-      <p class="stato" role="status">${frase}${ritmo ? `${soloVoce('.')}${ritmo}` : ''}</p>
-      ${partita}
-      ${lega}
-      ${prontoBt}
-      ${tondi}
+      ${giocatori(manca)}
+      ${regole}
+      <div class="azione-schermo"><p class="stato" role="status">${frase}</p>${prontoBt}</div>
     </div>`;
   }
   const codice = contro !== 'computer';
@@ -293,21 +305,15 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
   // le proposte (backlog #14) entrano nelle parole che il resto del tavolo lascia libere (09 §2.5); le barre della
   // rete sono un avviso che passa e non tolgono le proposte
   const conProposte = (corpo) => `<div class="salotto salotto-tavolo">${bars}${corpo(proposteHTML(st, TETTO_TAVOLO - paroleTavolo(corpo(''), st)))}</div>`;
-  if (!g) return conProposte((proposte) => `${testa(r, null, true, { codice })}${elenco}${lega}<h1 class="titolo-schermo">Che gioco?</h1>
+  if (!g) return conProposte((proposte) => `${testa(r, null, true, { codice })}${giocatori('', lega)}<h1 class="titolo-schermo">Che gioco?</h1>
     <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button>${proposte}`);
-  // la riga di stato: quanti mancano (persone e parole) e il ritmo; la TV collegata la dice «Dove si vede il tavolo»
-  // mentre scambia le coppie, la riga dice l'unica cosa da fare: «posti», perché si toccano anche i computer
-  const riga = scambia ? `<span class="nota-scambia">${scambia.primo ? 'Tocca l’altro posto' : 'Tocca due posti'}</span>`
-    : `${manca ? dato({ ico: 'persone', valore: manca }) : ''}${ritmo}`;
+  // in alto a destra della sezione «Giocatori» quanti mancano; mentre scambia le coppie, l'unica cosa da fare
+  const nota = scambia ? `<span class="nota-scambia">${scambia.primo ? 'Tocca l’altro posto' : 'Tocca due posti'}</span>` : manca;
   const corpo = (proposte) => `${testa(r, g, true, { codice })}
-    ${elenco}
-    <p class="stato" id="via-perche" role="status">${riga}</p>
-    ${proposte}
-    ${lega}
-    ${partita}
+    ${giocatori(nota, proposte)}
+    ${regole}
     ${dove}
-    ${tondi}
-    <button class="bt rosso via-bt" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok || !manca ? '' : 'aria-describedby="via-perche"'}>${ICON.gioca}<span>Via!</span></button>
+    <div class="azione-schermo"><span class="solo-voce" id="via-perche">${manca}</span><button class="bt rosso via-bt" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok || !manca ? '' : 'aria-describedby="via-perche"'}>${ICON.gioca}<span>Via!</span></button></div>
   `;
   return ok ? `<div class="salotto salotto-tavolo">${bars}${corpo('')}</div>` : conProposte(corpo);
 }
