@@ -24,8 +24,9 @@ import okhttp3.WebSocketListener;
 /**
  * TV Samsung Tizen (dal 2016): il canale del telecomando di rete (porta 8002 con il permesso salvato, oppure 8001) apre
  * il browser della TV sulla pagina del tavolo (#/tv/CODICE). La prima volta la TV chiede «Consenti»: il permesso
- * (token) resta in memoria per quella TV. Le TV del 2015 (serie J, Tizen 2.3) non hanno questo canale: per loro serve
- * l'app Desco sulla TV (passo successivo).
+ * (token) resta in memoria per quella TV. Le TV del 2015 (serie J, Tizen 2.3) non hanno questo canale: a loro si chiede
+ * di aprire la pagina come applicazione web (apriWeb, servizio Multiscreen sulla porta 8001), cosa che la TV accetta
+ * con la modalità sviluppatore accesa. Niente di questo è provato su una TV vera.
  */
 public final class TvSamsung {
   public interface Esito { void aperta(); void errore(String perche); void chiediConsenso(); }
@@ -80,6 +81,36 @@ public final class TvSamsung {
         else esito.errore("La TV non risponde.");
       }
     });
+  }
+
+  /** Il messaggio Multiscreen che apre una pagina come applicazione web della TV. */
+  public static String avviaWeb(String url) throws Exception {
+    return new JSONObject().put("method", "ms.webapplication.start").put("id", "desco-avvio")
+        .put("params", new JSONObject().put("url", url)).toString();
+  }
+
+  /** TV del 2015: apre la pagina del telefono come applicazione web, sul canale Multiscreen di Desco. */
+  public static void apriWeb(String ip, String url, Esito esito) {
+    String nome = Base64.encodeToString("Desco".getBytes(), Base64.NO_WRAP);
+    Request req = new Request.Builder().url("ws://" + ip + ":8001/api/v2/channels/it.desco.tavolo?name=" + nome).build();
+    new OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
+        .newWebSocket(req, new WebSocketListener() {
+          boolean finito = false;
+          @Override public void onMessage(WebSocket ws, String testo) {
+            try {
+              JSONObject m = new JSONObject(testo);
+              if ("ms.channel.connect".equals(m.optString("event"))) { ws.send(avviaWeb(url)); return; }
+              if (!"desco-avvio".equals(m.optString("id"))) return;
+              finito = true;
+              if (m.has("error")) esito.errore("La TV non apre Desco: serve la modalità sviluppatore (vedi «Prepara la TV»).");
+              else esito.aperta();
+              ws.close(1000, null);
+            } catch (Exception e) { finito = true; esito.errore("Risposta della TV non capita."); }
+          }
+          @Override public void onFailure(WebSocket ws, Throwable t, Response r) {
+            if (!finito) { finito = true; esito.errore("La TV non risponde."); }
+          }
+        });
   }
 
   /** La TV ha un certificato suo, non firmato: lo si accetta solo per l'indirizzo della TV nella rete di casa. */

@@ -825,3 +825,8 @@ fuori dal repository (il repository è pubblico).
   jolly ★), acceso solo in `.tel.compatto`. Mano in una fila sola fino a 11 carte (10 sotto i 390 px, `.bu-11`), poi due
   file (`.bu-righe`), almeno 28 px per carta. Seme/Valore: interruttore piccolo (`.bu-scambio`, bersaglio 44 px).
   Prove: `npm test` 1143, hub-partita burraco 184, gesti nei giochi e giochi (burraco) verdi. DA VERIFICARE SU IPHONE.
+- Passo 41 (09/12/2026): **TV Samsung fino al 2017 con l'app Android** (DECISIONI G17): il telefono disegna il tavolo
+  (`TavoloTv`, WebView 1280×720 dietro a quella del giocatore) e lo offre in JPEG (`Specchio`, `assets/tv/index.html`);
+  la TV apre la pagina del telefono con il browser (2016-2017) o come applicazione web Multiscreen (2015, modalità
+  sviluppatore). `Modello` legge l'anno. Prove: `ModelloTest`, `SpecchioTest`; pagina della TV provata in Chromium
+  con lo Specchio vero (4 quadri al secondo). Non provato su telefono né TV veri.

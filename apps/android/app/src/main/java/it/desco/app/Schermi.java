@@ -32,11 +32,12 @@ import java.util.Map;
  * Cast «Desco») e le TV Samsung (ricerca SSDP nella rete Wi-Fi). Si aggiorna mentre è aperta.
  */
 public final class Schermi {
-  /** Uno schermo della lista. tipo: cast, tizen (Samsung dal 2016), samsung2015. */
+  /** Uno schermo della lista. tipo: cast, tizen (Samsung dal 2018, il browser della TV disegna il tavolo), vecchia
+   *  (Samsung fino al 2017: il tavolo lo disegna il telefono, TavoloTv e Specchio). */
   public static final class Schermo {
-    final String id, nome, tipo, ip; final MediaRouter.RouteInfo rotta;
+    final String id, nome, tipo, ip; final MediaRouter.RouteInfo rotta; int anno;
     Schermo(String id, String nome, String tipo, String ip, MediaRouter.RouteInfo rotta) { this.id = id; this.nome = nome; this.tipo = tipo; this.ip = ip; this.rotta = rotta; }
-    @Override public String toString() { return "samsung2015".equals(tipo) ? nome + "  (TV del 2015)" : nome; }
+    @Override public String toString() { return nome; }
   }
   public interface Scelta { void scelto(Schermo s); }
 
@@ -139,10 +140,12 @@ public final class Schermi {
   private void descrivi(String ip, String loc) {
     String xml = leggi(loc, 2500);
     if (xml == null || !Ssdp.samsung(xml)) return;
-    // dal 2016 le TV Tizen rispondono su :8001/api/v2/ (le stesse del canale del telecomando)
+    // le TV Tizen descrivono sé stesse su :8001/api/v2/ («model»: «16_JAZZM…»); altrimenti vale la sigla (UE32J6300)
     String info = leggi("http://" + ip + ":8001/api/v2/", 2000);
-    boolean tizen = info != null && info.contains("\"device\"");
-    metti(new Schermo("samsung:" + ip, Ssdp.nome(xml), tizen ? "tizen" : "samsung2015", ip, null));
+    int anno = Modello.anno(info, Ssdp.campo(xml, "modelName"));
+    Schermo tv = new Schermo("samsung:" + ip, Ssdp.nome(xml), Modello.vecchia(anno) ? "vecchia" : "tizen", ip, null);
+    tv.anno = anno;
+    metti(tv);
   }
 
   static String leggi(String indirizzo, int ms) {

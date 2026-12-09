@@ -596,6 +596,7 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 ### 2026-12-09 notte · thread «Rifare il tavolo di gioco sul telefono» · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
 - Fatto: Burraco sul telefono tutto in uno schermo, giochi calati in colonne (passo 37 del diario di AGENT_HANDOFF).
 - Fatto: app Desco per Android con lista degli schermi e «Cerca aggiornamenti» dalla Release `desco-android` (passo 39, G17). Per pubblicare servono i segreti `DESCO_KEYSTORE_B64` e `DESCO_KEYSTORE_PASSWORD`.
+- Fatto: TV Samsung fino al 2017, tavolo disegnato dal telefono e mandato come immagine (passo 41, G17). Da provare sulla UE32J6300 dell'utente.
 - Prove: `npm test` verdi; nel browser verdi hub-partita (burraco), gesti nei giochi (burraco), giochi (burraco), e2e:hub.
 - Prossimo passo: lo stesso per Scala 40 (avversari tagliati di lato in 4) e per Tressette in 4, Scopa, Rubamazzo a
   360×640 (scorrono di poco). DA VERIFICARE SU IPHONE.

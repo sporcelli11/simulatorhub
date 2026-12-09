@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Desco</title>
+<!-- La pagina che la TV vecchia (Samsung fino al 2017) apre dal telefono: mostra a schermo intero il tavolo che il
+     telefono disegna (Specchio.java). Solo JavaScript ES3/ES5 e CSS 2: il motore web di quelle TV è del 2013. -->
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f4d3c; overflow: hidden; }
+  #tavolo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #attesa { position: absolute; left: 0; top: 45%; width: 100%; text-align: center; color: #f3e9cf;
+            font: bold 48px sans-serif; }
+</style>
+</head>
+<body>
+<div id="attesa">Desco · apro il tavolo…</div>
+<img id="tavolo" alt="">
+<script>
+(function () {
+  var img = document.getElementById('tavolo');
+  var attesa = document.getElementById('attesa');
+  var n = 0;
+  function chiedi() { n += 1; img.src = 'quadro.jpg?n=' + n; }
+  img.onload = function () { attesa.style.display = 'none'; chiedi(); };
+  img.onerror = function () { attesa.style.display = 'block'; attesa.innerHTML = 'Desco · aspetto il telefono…'; setTimeout(chiedi, 1500); };
+  chiedi();
+})();
+</script>
+</body>
+</html>

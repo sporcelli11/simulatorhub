@@ -330,9 +330,18 @@ diventa il tavolo e le carte restano sul telefono. Niente duplicazione manuale, 
 - **App Android** (`apps/android`, workflow «Desco app Android»): il sito dentro l'app (WebView) e il ponte `DescoApp`.
   Lista: Chromecast e Google TV (ricevitore Cast «Desco»), TV Samsung trovate con SSDP. Samsung dal 2016: il browser
   della TV si apre su `#/tv/CODICE` (canale del telecomando, «Consenti» la prima volta). Samsung 2015 (serie J, come la
-  UE32J6300 dell'utente): serve l'app Desco sulla TV (Tizen), in preparazione. Sky Q: piattaforma chiusa.
+  UE32J6300 dell'utente): vedi sotto. Sky Q: piattaforma chiusa.
 - **Aggiornamenti** (09/12): «Cerca aggiornamenti» in «Come funziona» (solo nell'app) e un controllo silenzioso
   all'avvio. L'app legge `versione.json` dalla Release fissa `desco-android` del repository (pubblico) e scarica
   `Desco.apk`. Gli APK si firmano sempre con la chiave di Desco, che sta solo nei segreti di GitHub
   (`DESCO_KEYSTORE_B64`, `DESCO_KEYSTORE_PASSWORD`); una copia è nei file del progetto, mai nel repository.
+- **Samsung fino al 2017** (09/12): il motore web di queste TV è vecchio (WebKit del 2013 nel 2015-2016, Chromium 47
+  nel 2017; fonte: Samsung, «Web Engine Specifications»): niente `var(--…)`, griglie, ES2015, fetch. Il tavolo di Desco
+  non si disegna lì. Lo disegna il telefono: una seconda pagina `#/tv/CODICE` dietro a quella del giocatore
+  (`TavoloTv`, 1280×720), fotografata fino a 4 volte al secondo e offerta in JPEG da un piccolo server del telefono
+  (`Specchio`, pagina `assets/tv/index.html` in ES3). La TV apre `http://<telefono>:<porta>/`: dal 2016 con il browser
+  (canale del telecomando), nel 2015 come applicazione web Multiscreen (`ms.webapplication.start` sulla porta 8001), che
+  vuole la modalità sviluppatore della TV con l'indirizzo del telefono (passi mostrati dall'app). Anno della TV da
+  `:8001/api/v2/` («model» «15_…») o dalla sigla (UE32**J**6300); se non si capisce, si va sul sicuro (immagine).
+  Se l'applicazione web non basta, il passo dopo è un pacchetto Tizen installato (`.wgt`, certificato Samsung).
 - DA VERIFICARE su un telefono vero e sulle TV dell'utente.
