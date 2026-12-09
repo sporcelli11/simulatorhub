@@ -119,7 +119,7 @@ export class Table {
       if (!(await this.load())) return;
       let msg; try { msg = JSON.parse(message); } catch { return; }
       const att = ws.deserializeAttachment() || {};
-      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online(), leghe: this.leghe });
+      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online(), leghe: this.leghe, segretoSfida: this.env?.SFIDA_SEGRETO || '' });
       ws.serializeAttachment(att);
       if (!r.ok){ try { ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg })); } catch { /* */ } }
       const moved = presence(this.table, this.online(), Date.now());   // chi rientra ferma l'orologio del capotavola

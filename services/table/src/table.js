@@ -66,6 +66,7 @@ import { isCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } from '../../../packages/engine/src/match.js';
 import { newSeed } from '../../../packages/engine/src/rng.js';
 import { impronta, semePartita, isNumero } from '../../../packages/engine/src/sigillo.js';
+import { hashOspite, giornoDi, giocoSfida, semeSfida, LIVELLO_SFIDA } from '../../../packages/giocatore/src/sfida.js';
 import { animaleValido, coloreValido, coloreLibero } from '../../../packages/giocatore/src/avatar.js';
 import { nomeOffensivo } from '../../../packages/giocatore/src/nomi.js';
 import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages/giocatore/src/reazioni.js';
@@ -104,9 +105,8 @@ export function newCode(randomInt = (n) => { const b = new Uint32Array(1); globa
 
 const sha256 = async (s) => Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (x) => x.toString(16).padStart(2, '0')).join('');
 export const hashKey = (key) => sha256(`tavolo:${key}`);
-/** Il codice anonimo dell'ospite per le classifiche (G14): un'impronta della chiave del telefono con un prefisso suo,
- *  diversa da keyHash (che usano tavolo e leghe), così le due non si collegano. Al server va solo questa. */
-export const hashOspite = (key) => sha256(`desco-ospite-v1:${key}`);
+// il codice anonimo dell'ospite per le classifiche (G14): packages/giocatore/src/sfida.js
+export { hashOspite };
 
 export function createTable(code, now = Date.now()){
   return { v: 1, code, phase: 'salotto', members: [], nextId: 1, game: null, options: {}, match: null, seats: [], botAt: null, played: 0,
@@ -381,6 +381,15 @@ export async function consegnaLeghe(table, leghe){
   }
   return changed;
 }
+/** La sfida del giorno è ancora quella (G14): lo stesso giorno, il suo gioco con le regole classiche, una persona e un
+ *  solo computer «normale». Un cambio al tavolo dopo «sfida» la fa decadere al via. */
+function sfidaValida(t, games, now){
+  const s = t.sfida, g = games[s?.game];
+  if (!s || !g || t.game !== s.game || s.giorno !== giornoDi(now)) return false;
+  const bots = t.members.filter((m) => m.bot);
+  return humans(t).length === 1 && bots.length === 1 && bots[0].bot === LIVELLO_SFIDA
+    && JSON.stringify(t.options) === JSON.stringify(resolveOptions(g.rules, {}));
+}
 /** A fine partita, se al tavolo c'era almeno un utente, o almeno due ospiti senza computer (le classifiche degli ospiti
  *  contano solo le partite fra persone, G14): seme, varianti, mosse e posti, da rigiocare e scrivere. Il posto in cui
  *  il computer ha giocato per uno scollegato porta «lasciato» (niente punti né Descoin); «serata» è il numero di
@@ -391,7 +400,7 @@ function queueResult(t, now){
   const { seed, options, seats, log } = t.match;
   const id = t.idPartita || newMatchId();
   const posti = t.posti.map((p, i) => (t.sostituitiPartita?.includes(t.seats[i]) && !p.bot ? { ...p, lasciato: true } : p));
-  t.daScrivere = [...(t.daScrivere || []), { id, game: t.game, seed, options, seats, log, posti, serata: t.serata?.partite || 1,
+  t.daScrivere = [...(t.daScrivere || []), { id, game: t.game, seed, options, seats, log, posti, serata: t.serata?.partite || 1, ...(t.sfida ? { sfida: t.sfida.giorno } : {}),
     inizio: t.inizio ?? now, fine: now, tentativi: 0 }].slice(-PENDING.max);
 }
 /** Id della partita nel database: casuale (128 bit), deciso al via. Non dipende dal seme, così due partite con lo
@@ -477,7 +486,7 @@ function iniziaPartita(table, games, now){
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
  *  online: id dei giocatori collegati (per le mosse di servizio); senza, le mosse di servizio sono del capotavola. */
-export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null } = {}){
+export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null, segretoSfida = '' } = {}){
   if (!msg || typeof msg !== 'object') return fail('messaggio', 'Messaggio non valido.');
   table.touchedAt = now;
   if (msg.t === 'ciao'){
@@ -507,7 +516,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.richieste?.length) table.richieste = table.richieste.filter((r) => r.id !== me.id);
     }
     me.animale = animaleValido(msg.animale) || me.animale || null;   // l'animale scelto sul telefono (G14)
-    me.ospite = await hashOspite(msg.key);      // per le classifiche, se gioca da ospite (G14)
+    me.ospite = hashOspite(msg.key);             // per le classifiche, se gioca da ospite (G14)
     me.utente = att.utente || null;             // l'account di questo collegamento (o nessuno): lo decide chi ospita
     me.sessione = me.utente ? att.sessione || null : null;
     // rientrato a partita in corso con un'altra sessione dello stesso account: per il suo posto vale quella nuova
@@ -542,6 +551,20 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       try { table.options = resolveOptions(g.rules, msg.options || {}); } catch (e){ return fail('variante', e.message); }
       table.game = msg.game; table.phase = 'salotto'; table.match = null;
       if (!g.bot) table.members = table.members.filter((m) => !m.bot);
+      return done();
+    }
+    case 'sfida': {
+      // sfida del giorno (G14): il gioco del giorno, regole classiche, tu e un computer «normale». Solo da soli.
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'C’è una partita in corso.');
+      if (humans(table).length !== 1) return fail('sfida', 'La sfida del giorno si gioca da soli contro il computer.');
+      const giorno = giornoDi(now), game = giocoSfida(giorno);
+      if (!games[game]?.bot) return fail('gioco', 'Gioco non disponibile.');
+      table.game = game; table.options = resolveOptions(games[game].rules, {}); table.phase = 'salotto'; table.match = null;
+      table.members = table.members.filter((m) => !m.bot);
+      const name = BOT_NAMES.find((n) => nomeLibero(table, n) === n) || nomeLibero(table, 'Computer');
+      table.members.push({ id: `c${table.nextId++}`, keyHash: null, name, bot: LIVELLO_SFIDA, colore: coloreLibero(table.members.map((x) => x.colore)) });
+      table.sfida = { giorno, game };
       return done();
     }
     case 'bot': {
@@ -623,8 +646,13 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.mescola) return { ok: true, changed: false };   // il via c'è già: si aspettano i numeri
       // mazzo sigillato: il numero di partenza e la sua impronta; si aspettano i numeri dei telefoni collegati (le persone
       // scollegate restano fuori subito). Senza nessuno da aspettare la partita parte adesso.
-      const seme = newSeed();
-      table.mescola = { seme, impronta: impronta(seme), fino: now + TABLE_LIMITS.numeriMs, attesi: humans(table).filter((m) => online?.has(m.id)).map((m) => m.id), numeri: {} };
+      // sfida del giorno (G14): «Ancora» la chiude e si gioca una partita normale; il seme è quello del giorno, uguale
+      // per tutti, e i telefoni non aggiungono numeri
+      if (msg.t === 'ancora' && table.sfida) table.sfida = null;
+      const sfida = table.sfida && sfidaValida(table, games, now);
+      if (table.sfida && !sfida) table.sfida = null;
+      const seme = sfida ? semeSfida(table.sfida.giorno, segretoSfida) : newSeed();
+      table.mescola = { seme, impronta: impronta(seme), fino: now + TABLE_LIMITS.numeriMs, attesi: sfida ? [] : humans(table).filter((m) => online?.has(m.id)).map((m) => m.id), numeri: {} };
       if (!table.mescola.attesi.length) iniziaPartita(table, games, now);
       return done();
     }
@@ -777,6 +805,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   }
   // l'impronta del via appena dato: ogni telefono seduto risponde con il suo numero
   if (table.mescola) out.table.mescola = { impronta: table.mescola.impronta };
+  if (table.sfida) out.table.sfida = table.sfida.giorno;   // sfida del giorno (G14): il telefono la nomina
   // riprendi il tuo posto (backlog 11): il codice del posto solo a chi ci siede, durante la partita; le richieste dei
   // telefoni nuovi solo al capotavola (il nome scritto sul telefono nuovo, mai la chiave); a un telefono che ha chiesto
   // un posto, a che punto è la sua richiesta

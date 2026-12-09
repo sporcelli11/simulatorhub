@@ -8,7 +8,7 @@ import { leggiConfig, statoConfig, ConfigError, segretoBuono, leggiFileVariabili
 const SEGRETO = 'q7Vb9kLm2Xr4Tz8Wn5Pc3Hd6Jf1Gs0Ya';
 const rl = { limit: async () => ({ success: true }) };
 const CHIAVE_CANC = 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz';
-const base = { APP_ENV: 'produzione', ACCOUNTS: 'accesi', AUTH_URL: 'https://desco.example', AUTH_SECRET: SEGRETO, CANCELLAZIONI_CHIAVE: CHIAVE_CANC,
+const base = { APP_ENV: 'produzione', ACCOUNTS: 'accesi', AUTH_URL: 'https://desco.example', AUTH_SECRET: SEGRETO, CANCELLAZIONI_CHIAVE: CHIAVE_CANC, SFIDA_SEGRETO: 'Wb4Nc8Hd3Jf6Gs0Ya5PeTzRk7Vq2Lm9Xt1',
   HYPERDRIVE: { connectionString: 'postgres://u:p@h:5432/d' }, EMAIL_PROVIDER: 'registro', RL_SENSIBILE: rl, RL_API: rl };
 const problemi = (env, opz) => { try { leggiConfig(env, opz); return []; } catch (e){ assert.ok(e instanceof ConfigError); return e.problemi; } };
 
@@ -59,6 +59,9 @@ test('config: chiave del registro delle cancellazioni obbligatoria con gli accou
   assert.equal(leggiConfig(svil).auth.chiaveCancellazioni, CHIAVE_CANC);
   assert.match(problemi({ ...svil, CANCELLAZIONI_CHIAVE: undefined }).join(), /CANCELLAZIONI_CHIAVE manca/);
   assert.match(problemi({ ...svil, CANCELLAZIONI_CHIAVE: 'corta' }).join(), /CANCELLAZIONI_CHIAVE manca o è debole/);
+  // sfida del giorno: in staging e produzione serve il segreto, in sviluppo no
+  assert.match(problemi({ ...base, SFIDA_SEGRETO: undefined }).join(), /SFIDA_SEGRETO manca o è debole/);
+  assert.ok(!problemi({ ...svil, SFIDA_SEGRETO: undefined }).join().includes('SFIDA_SEGRETO'));
   const p = problemi({ ...svil, CANCELLAZIONI_CHIAVE: SEGRETO });
   assert.match(p.join(), /diversa da AUTH_SECRET/);
   assert.ok(!p.join().includes(SEGRETO));

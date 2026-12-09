@@ -117,10 +117,11 @@ test('rotte di Better Auth: solo un elenco chiuso; quelle che toccano l\'account
   assert.deepEqual(ROTTE_AUTH.filter((r) => r.origini).map((r) => [r.metodo, r.percorso, r.origini]), [['POST', '/api/auth/callback/:id', ['https://appleid.apple.com']]]);
   assert.ok(ROTTE.every((r) => r.permesso && r.limite));
   assert.deepEqual(ROTTE.filter((r) => r.percorso.startsWith('/api/io')).map((r) => `${r.metodo} ${r.percorso} ${r.permesso}`),
-    ['GET /api/io io:leggi', 'PATCH /api/io/profilo io:modifica', 'POST /api/io/consensi io:modifica', 'GET /api/io/dati io:leggi', 'DELETE /api/io io:cancella', 'GET /api/io/progressi io:leggi']);
+    ['GET /api/io io:leggi', 'PATCH /api/io/profilo io:modifica', 'POST /api/io/consensi io:modifica', 'GET /api/io/dati io:leggi', 'DELETE /api/io io:cancella', 'GET /api/io/progressi io:leggi', 'GET /api/io/amici io:leggi', 'POST /api/io/ospite io:modifica']);
   // G14: le classifiche si leggono senza entrare, ma solo con gli account accesi; nessuna rotta scrive punti o Descoin
   assert.deepEqual(ROTTE.filter((r) => /classific|progress|descoin/i.test(r.percorso)).map((r) => `${r.metodo} ${r.percorso} ${r.permesso} ${r.account}`),
     ['GET /api/io/progressi io:leggi true', 'GET /api/classifiche pubblico true']);
+  assert.deepEqual(ROTTE.filter((r) => /sfida/.test(r.percorso)).map((r) => `${r.metodo} ${r.percorso} ${r.permesso} ${r.account}`), ['GET /api/sfida pubblico true']);
 });
 
 test('nomi: solo il nome di battesimo, niente caratteri di controllo o di direzione; email nascosta di Apple', () => {

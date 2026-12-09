@@ -21,9 +21,10 @@
 // utenti, non si scrive niente.
 import { sql } from 'kysely';
 import { VERSIONI_TESTI } from './consensi.js';
-import { replay } from '../../../packages/engine/src/match.js';
+import { replay, resolveOptions } from '../../../packages/engine/src/match.js';
 import { isSeed } from '../../../packages/engine/src/rng.js';
 import { durataGioco } from '../../../packages/giocatore/src/progressi.js';
+import { isGiorno, giornoDi, giocoSfida, semeSfida, LIVELLO_SFIDA } from '../../../packages/giocatore/src/sfida.js';
 import { gameInfo } from '../../../games/catalog.js';
 import { applicaPartita } from './progressi.js';
 
@@ -77,7 +78,7 @@ function controlla(p, games){
  * Lancia ErrorePartita se la partita non è valida (non si riprova) e gli errori del database così come sono.
  * @param {import('kysely').Kysely<any>} db
  */
-export async function scriviPartita(db, p, { games }){
+export async function scriviPartita(db, p, { games, segretoSfida = '' }){
   const g = controlla(p, games);
   let m;
   try { m = replay(g.rules, { seats: p.seats, options: p.options, seed: p.seed, log: p.log }); }
@@ -98,6 +99,10 @@ export async function scriviPartita(db, p, { games }){
   const bots = p.posti.filter((x) => x?.bot).map((x) => (LIVELLI.has(x.bot) ? x.bot : 'normale'));
   const persone = p.posti.length - bots.length;
   const computer = bots.length > 0 && persone === 1;
+  // sfida del giorno (G14): conta solo se è davvero quella del giorno (gioco, seme, regole classiche, un computer normale)
+  const sfida = p.sfida != null && isGiorno(p.sfida) && p.sfida === giornoDi(p.inizio) && p.game === giocoSfida(p.sfida)
+    && p.seed === semeSfida(p.sfida, segretoSfida) && persone === 1 && bots.length === 1 && bots[0] === LIVELLO_SFIDA
+    && JSON.stringify(m.options || {}) === JSON.stringify(resolveOptions(g.rules, {})) ? p.sfida : null;
   const bravura = bots.length ? ORDINE_LIVELLI[Math.max(...bots.map((b) => ORDINE_LIVELLI.indexOf(b)))] : null;
 
   const id = p.id;
@@ -146,6 +151,11 @@ export async function scriviPartita(db, p, { games }){
     const durata = durataGioco(gameInfo(p.game));
     const serata = Number.isInteger(p.serata) && p.serata > 0 ? p.serata : 1;
     for (const u of daAggiornare) await applicaPartita(t, { ...u, partita: id, gioco: p.game, durata, computer, bravura, serata, gruppo, fine });
+    if (sfida) for (const e of esiti){
+      const utente = confermati.has(candidati[e.seat]) ? candidati[e.seat] : null;
+      if (utente) await sql`INSERT INTO daily_challenges (user_id, day, game_id, match_id, outcome, points)
+        VALUES (${utente}, ${sfida}::date, ${p.game}, ${id}, ${e.outcome}, ${e.points}) ON CONFLICT DO NOTHING`.execute(t);
+    }
     return 'scritta';
   });
 }
@@ -167,7 +177,7 @@ export async function scriviPartite(elenco, { config, games, log, creaDb }){
   try {
     for (const p of elenco){
       try {
-        const e = await scriviPartita(db, p, { games });
+        const e = await scriviPartita(db, p, { games, segretoSfida: config.auth?.segretoSfida || '' });
         log.info('partita-registrata', { gioco: p.game, esito: e });
         esiti.push('fatto');
       } catch (e){
