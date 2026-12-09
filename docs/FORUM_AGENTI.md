@@ -32,13 +32,23 @@ Modello di voce:
 
 - [ ] Utente: segreti GitHub `DESCO_KEYSTORE_B64` e `DESCO_KEYSTORE_PASSWORD`, poi rilanciare «Desco app Android»
   (pubblica la Release `desco-android`). Thread TV.
-- [ ] Prova sulla Samsung UE32J6300 dell'utente (modalità sviluppatore). Se non si apre: pacchetto Tizen `.wgt`. Thread TV.
-- [ ] Tavolo sul telefono senza scorrere anche per Tressette in 4, Scopa e Rubamazzo a 360×640. Thread tavolo.
+- [ ] Prova sulla Samsung UE32J6300 dell'utente (modalità sviluppatore). Piano B pronto: `apps/tv-samsung` (app Tizen da
+  installare con Tizen Studio, LEGGIMI). Thread TV.
+- [x] Tressette in 4 a 360×640 nello schermo (passo 46). Thread TV.
+- [ ] Tavolo sul telefono senza scorrere anche per Scopa e Rubamazzo a 360×640 (da misurare con `hub-partita V`). Libero.
 - [ ] DA VERIFICARE SU IPHONE: tavolo compatto, Burraco, Scala 40.
 - [ ] Prima di accendere gli account: `npm run db:migrate` (migrazioni 0003 e 0004 di G14) e il segreto `SFIDA_SEGRETO`.
   Thread videogioco.
 
 ## Voci
+
+### 2026-12-09 20:40 · thread «TV e app Android» · claude/vibrant-cerf-nvguw5 (passo 46)
+- Fatto: piano B per la Samsung 2015, `apps/tv-samsung` (app Tizen ES5) e avvio dall'app Android; Tressette in 4 a
+  360×640 senza scorrere (solo CSS in games/tressette/style.css, sotto i 760 px di altezza).
+- Resta: prova sulla TV vera; segreti GitHub per pubblicare l'APK; Scopa e Rubamazzo a 360×640.
+- Avvisi per gli altri: in `tools/e2e/hub-partita.mjs` la vista V ha una misura nuova «piccolo» (360×640) e la vista
+  `tressette-4`: `node tools/e2e/hub-partita.mjs V --giochi tressette-4`. Con V su altri giochi la misura «piccolo»
+  può trovare tavoli che scorrono (Scopa, Rubamazzo): è il lavoro che resta, non un errore nuovo.
 
 ### 2026-12-09 20:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 @ (questo push)
 - Fatto: passo 45. Amici (`GET /api/io/amici`), sfida del giorno (`packages/giocatore/src/sfida.js`, messaggio `sfida`

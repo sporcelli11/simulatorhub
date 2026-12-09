@@ -371,7 +371,8 @@ diventa il tavolo e le carte restano sul telefono. Niente duplicazione manuale, 
   (canale del telecomando), nel 2015 come applicazione web Multiscreen (`ms.webapplication.start` sulla porta 8001), che
   vuole la modalità sviluppatore della TV con l'indirizzo del telefono (passi mostrati dall'app). Anno della TV da
   `:8001/api/v2/` («model» «15_…») o dalla sigla (UE32**J**6300); se non si capisce, si va sul sicuro (immagine).
-  Se l'applicazione web non basta, il passo dopo è un pacchetto Tizen installato (`.wgt`, certificato Samsung).
+  Se l'applicazione web non si apre, l'app Android avvia l'app Desco installata sulla TV (`apps/tv-samsung`, piano B,
+  installazione una volta con Tizen Studio e certificato Samsung).
 - DA VERIFICARE su un telefono vero e sulle TV dell'utente.
 
 ## G18 · 09/12/2026 · «Desco, Product & UX/UI Evolution»: risposte dell'utente e Home nuova
