@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Desco</title>
+<!-- Solo JavaScript ES3/ES5 e CSS 2: le TV Samsung del 2015 hanno un motore web del 2013. -->
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f4d3c; overflow: hidden; }
+  #tavolo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; }
+  #attesa { position: absolute; left: 0; top: 40%; width: 100%; text-align: center; color: #f3e9cf; font: bold 48px sans-serif; }
+  #sotto { display: block; margin-top: 24px; font: 28px sans-serif; color: #d8cfb6; }
+</style>
+</head>
+<body>
+<div id="attesa">Desco<span id="sotto">Sul telefono tocca «Collega la TV» e scegli questa TV.</span></div>
+<img id="tavolo" alt="">
+<script src="desco-tv.js"></script>
+</body>
+</html>

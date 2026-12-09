@@ -44,7 +44,7 @@ const GIOCHI = {
 };
 const giochi = Object.keys(GIOCHI).filter((g) => !onlyGames || onlyGames.includes(g));
 // V: altre disposizioni da guardare oltre a quelle di GIOCHI (la Scopa in quattro, a coppie)
-const VISTE_IN_PIU = { 'scopa-4': { gioco: 'scopa', n: 4 } };
+const VISTE_IN_PIU = { 'scopa-4': { gioco: 'scopa', n: 4 }, 'tressette-4': { gioco: 'tressette', n: 4, options: { punti: 21 } } };
 
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
@@ -1196,7 +1196,7 @@ async function provaVista(game, cfg = GIOCHI[game], gioco = game){
   try {
     await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
     for (const [stagione, quando] of Object.entries(STAGIONI)){
-      for (const [nome, opts] of [['tel', { viewport: { width: 390, height: 844 } }], ['p7', { viewport: { width: 412, height: 915 } }], ['pc', { viewport: { width: 1366, height: 768 } }], ['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }]]){
+      for (const [nome, opts] of [['piccolo', { viewport: { width: 360, height: 640 } }], ['tel', { viewport: { width: 390, height: 844 } }], ['p7', { viewport: { width: 412, height: 915 } }], ['pc', { viewport: { width: 1366, height: 768 } }], ['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }]]){
         const p = await apriIl(T, quando, opts);
         const m = await p.evaluate(pageAudit);
         const pb = problemi(m, { schermo: nome === 'tv' ? 'tv' : 'telefono', bersagli: false, sovrapposizioni: false }).filter((x) => !/mr-emoji/.test(x));

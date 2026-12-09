@@ -897,8 +897,16 @@ fuori dal repository (il repository è pubblico).
   Neon, telefoni veri.
 - Resta: sulla TV/telefono il tavolo della sfida non dice ancora «Sfida del giorno» e lascia aggiungere computer (la
   sfida decade in silenzio); testi di informativa e termini da collegare ai consensi; bottega.
+- Passo 46 (09/12/2026): **piano B per la Samsung 2015 e Tressette in quattro a 360×640**. `apps/tv-samsung`: app
+  Tizen 2.3 in ES5 (canale Multiscreen `it.desco.tavolo`, evento `apri` con l'indirizzo del telefono, risposta
+  `pronta`); l'app Android la avvia (`ms.application.start`, `DescoTavol.Desco`) se l'applicazione web non si apre.
+  Installazione in `apps/tv-samsung/LEGGIMI.md` (Tizen Studio, certificato Samsung). Prova `test/hub/tv-vecchia.test.mjs`.
+  Tressette in quattro sui telefoni sotto i 760 px: senza dorsi, pedine piccole, compagno su una riga, presa bassa
+  (games/tressette/style.css); in hub-partita la vista `tressette-4` e la misura «piccolo» 360×640 in V. Non provato
+  su TV vere. DA VERIFICARE SU IPHONE.
 
-### 09/12/2026 · Passo 46 · Sfida del giorno: tavolo segnato e chiuso, informativa e termini
+
+### 09/12/2026 · Passo 47 · Sfida del giorno: tavolo segnato e chiuso, informativa e termini
 
 - Tavolo (`services/table/src/table.js`): con la sfida in corso rifiuta cambio di gioco, computer in più, «via» con
   computer e nuove persone (`SFIDA_FERMA`); a fine partita `sfidaFinita` tiene il giorno per la vista, `ancora` lo toglie.

@@ -120,6 +120,23 @@
 .tel-tavolo .ts.n2 .ts-posto.p-basso .ts-accusa { white-space: normal; text-align: center; font-size: .8125rem; }
 .tel-tavolo .ts-posto.p-sinistra .ts-nome, .tel-tavolo .ts-posto.p-destra .ts-nome { white-space: normal; text-align: center; line-height: 1.1; }
 
+/* in quattro sui telefoni bassi (360×640): il tavolo sta nello schermo senza scorrere. La presa al centro è la cosa da
+   guardare; intorno solo chi gioca. Via i dorsi: in quattro tutti hanno le stesse carte della tua mano (una in meno chi
+   ha già giocato, e la sua carta è nella presa), quindi non dicono niente di nuovo. Pedine più piccole, il compagno su
+   una riga sola con l'ultima presa, la presa più stretta in altezza. */
+@media (max-height: 760px) {
+  .tel-tavolo .ts.n4 .ts-dorsi { display: none; }
+  .tel-tavolo .ts.n4 .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+  .tel-tavolo .ts.n4 .ts-posto { padding: 0; gap: 2px 6px; justify-content: flex-start; }
+  .tel-tavolo .ts.n4 .ts-posto.p-alto { grid-column: 1 / -1; flex-wrap: nowrap; justify-content: center; }
+  .tel-tavolo .ts.n4 .ts-posto.p-basso:empty, .tel-tavolo .ts.n4 .ts-posto.p-basso.mio { min-height: 0; padding: 0; }
+  .tel-tavolo .ts.n4 .ts-centro { --cw: max(44px, min(13vw, 6.8vh)); }
+  .tel-tavolo .ts.n4 .ts-giocate { height: calc(var(--cw) * 2.5); }
+  .tel-tavolo .ts.n4 .ts-giocata.p-basso { transform: translate(0, 28%) rotate(-2deg); }
+  .tel-tavolo .ts.n4 .ts-giocata.p-alto { transform: translate(0, -28%) rotate(3deg); }
+  .tel-tavolo .ts.n4 .ts-pila .carta { --cw: 40px; margin-right: -28px; }
+}
+
 /* TV */
 .tv-tavolo .ts { gap: 1vh 1vw; }
 .tv-tavolo .ts-centro { --cw: 19vh; }

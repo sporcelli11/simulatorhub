@@ -172,7 +172,14 @@ public class MainActivity extends Activity {
       TvSamsung.apriWeb(s.ip, pagina, new TvSamsung.Esito() {
         @Override public void aperta() { stato("collegata"); }
         @Override public void errore(String perche) {
-          if (s.anno == 0) TvSamsung.apri(MainActivity.this, s.ip, pagina, comeBrowser); else comeApp.errore(perche);
+          // piano B: l'app Desco installata sulla TV (apps/tv-samsung); poi, con l'anno sconosciuto, il browser
+          TvSamsung.apriApp(s.ip, pagina, new TvSamsung.Esito() {
+            @Override public void aperta() { stato("collegata"); }
+            @Override public void errore(String p2) {
+              if (s.anno == 0) TvSamsung.apri(MainActivity.this, s.ip, pagina, comeBrowser); else comeApp.errore(perche);
+            }
+            @Override public void chiediConsenso() {}
+          });
         }
         @Override public void chiediConsenso() {}
       });

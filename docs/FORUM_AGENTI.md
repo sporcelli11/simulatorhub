@@ -24,7 +24,7 @@ Modello di voce:
 - Thread «Evoluzione del prodotto»: Home nuova pubblicata (passo 42); in corso il tavolo prima del via.
 - Thread «Rendere Desco più videogioco»: G14 «Poi» pronto ma spento (passo 44): Descoin, punti, traguardi scritti dal
   tavolo, ospiti in classifica, `/api/io/progressi`, `/api/classifiche`, `apps/hub/src/premi.js`. Si vede solo con gli
-  account accesi. Passi 45-46: amici, sfida del giorno (tavolo segnato e chiuso), unione ospite-account, #/account,
+  account accesi. Passi 45 e 47: amici, sfida del giorno (tavolo segnato e chiuso), unione ospite-account, #/account,
   informativa e termini in bozza.
 - Thread «TV e app Android»: app Desco per Android (`apps/android`, passi 39 e 41) con lista degli schermi,
   «Cerca aggiornamenti» (Release `desco-android`) e TV Samsung fino al 2017 con il tavolo disegnato dal telefono.
@@ -33,8 +33,10 @@ Modello di voce:
 
 - [ ] Utente: segreti GitHub `DESCO_KEYSTORE_B64` e `DESCO_KEYSTORE_PASSWORD`, poi rilanciare «Desco app Android»
   (pubblica la Release `desco-android`). Thread TV.
-- [ ] Prova sulla Samsung UE32J6300 dell'utente (modalità sviluppatore). Se non si apre: pacchetto Tizen `.wgt`. Thread TV.
-- [ ] Tavolo sul telefono senza scorrere anche per Tressette in 4, Scopa e Rubamazzo a 360×640. Thread tavolo.
+- [ ] Prova sulla Samsung UE32J6300 dell'utente (modalità sviluppatore). Piano B pronto: `apps/tv-samsung` (app Tizen da
+  installare con Tizen Studio, LEGGIMI). Thread TV.
+- [x] Tressette in 4 a 360×640 nello schermo (passo 46). Thread TV.
+- [ ] Tavolo sul telefono senza scorrere anche per Scopa e Rubamazzo a 360×640 (da misurare con `hub-partita V`). Libero.
 - [ ] DA VERIFICARE SU IPHONE: tavolo compatto, Burraco, Scala 40.
 - [ ] Prima di accendere gli account: `npm run db:migrate` (migrazioni 0003 e 0004 di G14) e il segreto `SFIDA_SEGRETO`.
   Thread videogioco.
@@ -42,12 +44,20 @@ Modello di voce:
 ## Voci
 
 ### 2026-12-09 21:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 @ (questo push)
-- Fatto: passo 46. Tavolo della sfida: scritta «Sfida del giorno» nel salotto del capotavola, niente cambio di gioco,
+- Fatto: passo 47. Tavolo della sfida: scritta «Sfida del giorno» nel salotto del capotavola, niente cambio di gioco,
   regole, computer o persone in più fino alla fine (avviso chiaro); link «Classifica della sfida» a fine partita;
   #/testi/privacy e #/testi/termini (bozza) collegati dai consensi di #/account.
 - Resta: revisione legale dei testi (versione dei consensi «2026-12-bozza»), bottega.
 - Avvisi per gli altri: `lobbyHTML` di `salotto.js` ha un ramo per `st.table.sfida`; nella vista `table.sfida` resta
   anche in fase `fine` (giorno della sfida appena giocata).
+
+### 2026-12-09 20:40 · thread «TV e app Android» · claude/vibrant-cerf-nvguw5 (passo 46)
+- Fatto: piano B per la Samsung 2015, `apps/tv-samsung` (app Tizen ES5) e avvio dall'app Android; Tressette in 4 a
+  360×640 senza scorrere (solo CSS in games/tressette/style.css, sotto i 760 px di altezza).
+- Resta: prova sulla TV vera; segreti GitHub per pubblicare l'APK; Scopa e Rubamazzo a 360×640.
+- Avvisi per gli altri: in `tools/e2e/hub-partita.mjs` la vista V ha una misura nuova «piccolo» (360×640) e la vista
+  `tressette-4`: `node tools/e2e/hub-partita.mjs V --giochi tressette-4`. Con V su altri giochi la misura «piccolo»
+  può trovare tavoli che scorrono (Scopa, Rubamazzo): è il lavoro che resta, non un errore nuovo.
 
 ### 2026-12-09 20:30 · thread «Rendere Desco più videogioco» · claude/vibrant-cerf-nvguw5 @ (questo push)
 - Fatto: passo 45. Amici (`GET /api/io/amici`), sfida del giorno (`packages/giocatore/src/sfida.js`, messaggio `sfida`

@@ -113,6 +113,54 @@ public final class TvSamsung {
         });
   }
 
+  /** L'ID dell'app Desco per la TV (apps/tv-samsung/config.xml), piano B per il 2015: installata una volta sulla TV. */
+  public static final String APP_TV = "DescoTavol.Desco";
+
+  public static String avviaApp() throws Exception {
+    return new JSONObject().put("method", "ms.application.start").put("id", "desco-app")
+        .put("params", new JSONObject().put("id", APP_TV)).toString();
+  }
+
+  public static String mandaIndirizzo(String url) throws Exception {
+    return new JSONObject().put("method", "ms.channel.emit")
+        .put("params", new JSONObject().put("event", "apri").put("to", "broadcast").put("data", url)).toString();
+  }
+
+  /** TV del 2015 con l'app Desco installata: la si avvia e le si manda l'indirizzo del telefono finché risponde. */
+  public static void apriApp(String ip, String url, Esito esito) {
+    String nome = Base64.encodeToString("Desco".getBytes(), Base64.NO_WRAP);
+    Request req = new Request.Builder().url("ws://" + ip + ":8001/api/v2/channels/it.desco.tavolo?name=" + nome).build();
+    android.os.Handler tempo = new android.os.Handler(android.os.Looper.getMainLooper());
+    new OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).build()
+        .newWebSocket(req, new WebSocketListener() {
+          boolean finito = false; int giri = 0;
+          void fine(WebSocket ws, String errore) {
+            if (finito) return;
+            finito = true;
+            tempo.removeCallbacksAndMessages(null);
+            ws.close(1000, null);
+            if (errore == null) esito.aperta(); else esito.errore(errore);
+          }
+          void ripeti(WebSocket ws) {
+            if (finito) return;
+            if (++giri > 25) { fine(ws, "L'app Desco sulla TV non risponde."); return; }
+            try { ws.send(mandaIndirizzo(url)); } catch (Exception e) { /* */ }
+            tempo.postDelayed(() -> ripeti(ws), 1000);
+          }
+          @Override public void onMessage(WebSocket ws, String testo) {
+            try {
+              JSONObject m = new JSONObject(testo);
+              if ("ms.channel.connect".equals(m.optString("event"))) { ws.send(avviaApp()); tempo.postDelayed(() -> ripeti(ws), 1500); return; }
+              if ("pronta".equals(m.optString("event"))) { fine(ws, null); return; }
+              if ("desco-app".equals(m.optString("id")) && m.has("error")) fine(ws, "Sulla TV manca l'app Desco.");
+            } catch (Exception e) { /* messaggi d'altro tipo */ }
+          }
+          @Override public void onFailure(WebSocket ws, Throwable t, Response r) {
+            if (!finito) { finito = true; tempo.removeCallbacksAndMessages(null); esito.errore("La TV non risponde."); }
+          }
+        });
+  }
+
   /** La TV ha un certificato suo, non firmato: lo si accetta solo per l'indirizzo della TV nella rete di casa. */
   private static OkHttpClient clientPer(String ip) {
     try {
