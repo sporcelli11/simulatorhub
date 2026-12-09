@@ -904,7 +904,20 @@ fuori dal repository (il repository è pubblico).
   Tressette in quattro sui telefoni sotto i 760 px: senza dorsi, pedine piccole, compagno su una riga, presa bassa
   (games/tressette/style.css); in hub-partita la vista `tressette-4` e la misura «piccolo» 360×640 in V. Non provato
   su TV vere. DA VERIFICARE SU IPHONE.
-- Passo 47 (09/12/2026): **Scopa e Rubamazzo sui telefoni bassi**. Sotto i 700 px di altezza, senza TV, la mano è un po'
+
+
+### 09/12/2026 · Passo 47 · Sfida del giorno: tavolo segnato e chiuso, informativa e termini
+
+- Tavolo (`services/table/src/table.js`): con la sfida in corso rifiuta cambio di gioco, computer in più, «via» con
+  computer e nuove persone (`SFIDA_FERMA`); a fine partita `sfidaFinita` tiene il giorno per la vista, `ancora` lo toglie.
+- Telefono: `salotto.js` mostra «Sfida del giorno» (medaglia, «Stesse carte per tutti. Conta la prima di oggi.», dove
+  si vede il tavolo, Regole, Via!); `premi.js` link «Classifica della sfida» a fine partita; `conto.js` pagine
+  #/testi/privacy e #/testi/termini (bozza) collegate dai consensi.
+- Documenti: DECISIONI G14 «Poi», `docs/piattaforma/07-dati-personali.md` con le tabelle di G14.
+- Prove: `npm test` 1161 verdi, `npm run test:db` 56 verdi, build ok; L1 con il server di sviluppo: tavolo della sfida e
+  informativa (schermate nel thread). Non provato: telefoni veri, TV.
+- Resta: revisione legale dei testi, bottega; prima di accendere gli account `npm run db:migrate` e `SFIDA_SEGRETO`.
+- Passo 48 (09/12/2026): **Scopa e Rubamazzo sui telefoni bassi**. Sotto i 700 px di altezza, senza TV, la mano è un po'
   più piccola (Scopa 12,5vh, Rubamazzo 12vh invece di 15vh) e il tavolo sta nello schermo a 360×640; `--sc-fuori` della
   Scopa in due e in quattro corretto (sforava di 16 px a 390×844 e 412×915). Prove: V scopa, rubamazzo, scopa-4 (tutte
   le misure tranne una), hub-partita scopa e rubamazzo, gesti nei giochi, giochi verdi. Resta: Scopa in quattro a

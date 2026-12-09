@@ -317,6 +317,12 @@ confermare guardando le schermate quando gli account si accendono:
   può vedere le carte con il primo.
 - **Entrare dal telefono** (passo 45, #/account): codice all'email (la prima volta crea l'account) o password; i tre
   consensi alla prima entrata; Turnstile solo dove il server lo chiede. Nome e animale del telefono passano al profilo.
+- **Tavolo della sfida** (passo 47): il telefono del capotavola mostra «Sfida del giorno» al posto delle scelte; fino
+  alla fine della partita il tavolo rifiuta cambio di gioco, regole, computer in più e altre persone, con un avviso
+  («Nella sfida del giorno gioco, regole e computer sono quelli di tutti. Per un’altra partita torna indietro.»). A fine partita il link «Classifica della sfida».
+- **Informativa e termini** (passo 47): #/testi/privacy e #/testi/termini, collegati dai consensi di #/account. Sono
+  una **bozza** (lo dicono in cima) da rivedere con un legale prima di accendere gli account; versione dei consensi
+  ancora «2026-12-bozza».
 
 ## G15 · 08/12/2026 · Ridondanze che cambiano il percorso (decisioni dell'utente)
 

@@ -366,3 +366,9 @@ dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400
 .conto-chi { display: flex; align-items: center; gap: .5rem; }
 .conto-chi .ico, .conto-chi svg { width: 1.25rem; height: 1.25rem; }
 .classifica li.io { font-weight: 700; }
+
+.conto-testo { padding-left: 1.25rem; line-height: 1.5; }
+.conto-testo li { margin: .5rem 0; }
+.conto-bozza { padding: .5rem .75rem; border-radius: .75rem; background: rgba(242, 179, 61, .15); }
+.sfida-titolo { display: flex; align-items: center; gap: .5rem; }
+.sfida-titolo svg { width: 1.75rem; height: 1.75rem; flex: none; }

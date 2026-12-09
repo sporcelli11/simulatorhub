@@ -279,6 +279,17 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
   }
   const codice = contro !== 'computer';
   const dove = doveHTML({ tv: conTv, tvOk });
+  // sfida del giorno (G14): gioco, regole e computer sono quelli di tutti. Niente posti da riempire, niente scelte:
+  // il titolo, chi gioca, dove si vede, le regole da leggere e il via
+  if (st.table.sfida){
+    return `<div class="salotto salotto-tavolo salotto-sfida">${bars}${testa(r, g, true, { codice: false })}
+      <h1 class="titolo-schermo sfida-titolo">${ICON.medaglia}<span>Sfida del giorno</span></h1>
+      <p class="stato" role="status">Stesse carte per tutti. Conta la prima di oggi.</p>
+      ${dove}
+      <div class="tondi">${tondo('regole', 'regole', 'Regole')}</div>
+      <button class="bt rosso via-bt" type="button" data-act="via">${ICON.gioca}<span>Via!</span></button>
+    </div>`;
+  }
   // le proposte (backlog #14) entrano nelle parole che il resto del tavolo lascia libere (09 §2.5); le barre della
   // rete sono un avviso che passa e non tolgono le proposte
   const conProposte = (corpo) => `<div class="salotto salotto-tavolo">${bars}${corpo(proposteHTML(st, TETTO_TAVOLO - paroleTavolo(corpo(''), st)))}</div>`;

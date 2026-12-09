@@ -83,7 +83,7 @@ export function descoinFineHTML(st, { adesso = Date.now(), attesaMs = 4000 } = {
   }
   const u = stato.progressi?.ultimaPartita;
   if (!u || u.gioco !== st.table.game || adesso - Date.parse(u.finita) > 10 * 60_000) return '';
-  return `<p class="premi-fine">Hai ricevuto <b>${u.descoin}</b> Descoin</p>`;
+  return `<p class="premi-fine">Hai ricevuto <b>${u.descoin}</b> Descoin</p>${st.table.sfida ? '<p class="premi-fine"><a class="link" href="#/sfida" data-nav>Classifica della sfida</a></p>' : ''}`;
 }
 
 // ---------- classifiche ----------
