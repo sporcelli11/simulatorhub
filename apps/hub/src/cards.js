@@ -28,7 +28,7 @@ export const DECKS = [
   { id: 'moderno', name: 'Moderno', note: 'Un seme grande e il numero: si legge bene da lontano.' },
   { id: 'francese', name: 'Francese', note: 'Cuori per coppe, quadri per denari, fiori per bastoni, picche per spade.' },
 ];
-const KEY = 'tavolata.mazzo', KEY_INDICI = 'tavolata.indici';
+const KEY = 'desco.mazzo', KEY_INDICI = 'desco.indici';
 let deck = 'napoletano';
 try { const d = localStorage.getItem(KEY); if (DECKS.some((x) => x.id === d)) deck = d; } catch { /* navigazione privata */ }
 export const currentDeck = () => deck;

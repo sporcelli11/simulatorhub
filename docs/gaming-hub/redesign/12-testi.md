@@ -3,7 +3,7 @@
 Richiesta dell'utente del 05/12/2026: rivedere tutti i testi dell'interfaccia perché siano naturali, chiari e
 coerenti, e rendere le regole dei giochi facili da consultare. Ramo locale `redesign/testi`.
 
-Il metodo completo sta nella skill di progetto `.claude/skills/scrittura-tavolata/SKILL.md`: va letta prima di
+Il metodo completo sta nella skill di progetto `.claude/skills/scrittura-desco/SKILL.md`: va letta prima di
 scrivere o correggere un testo visibile. Qui c'è il riassunto, le fonti e il registro delle modifiche.
 
 ## 1. Il metodo in breve
@@ -14,7 +14,7 @@ scrivere o correggere un testo visibile. Qui c'è il riassunto, le fonti e il re
 2. **Si tolgono i segni della scrittura automatica**: aperture del tipo «Ecco…», «non solo… ma anche», chiuse a effetto,
    triadi messe lì per ritmo, trattino lungo, esclamativi, parole gonfie («fondamentale», «esperienza»), verbi lunghi
    al posto di «è» e «ha», nominalizzazioni, passivi, calchi dall'inglese. Esempi prima/dopo nella skill.
-3. **Voce di Tavolata**: si dà del tu, frasi corte con soggetto e verbo, parole di casa («dai le carte», «tocca a te»),
+3. **Voce di Desco**: si dà del tu, frasi corte con soggetto e verbo, parole di casa («dai le carte», «tocca a te»),
    nessun tono da ufficio, nessuna promessa. Numeri in cifre quando contano (2 mazzi, 40 punti).
 4. **Tetti di parole** (09-pelle-sul-tavolo.md §2): pulsante = icona + una o due parole; una riga di stato di al più
    cinque parole; titoli di al più tre parole; niente paragrafi sugli schermi di gioco.
@@ -74,7 +74,7 @@ Tipografia: virgolette «», apostrofo ’, puntini … in un solo carattere, ni
 
 | File | Che cosa cambia |
 |---|---|
-| `.claude/skills/scrittura-tavolata/SKILL.md` | nuova skill: metodo, segni AI in italiano con esempi, voce, glossario, tetti di parole, regole, lista finale, fonti |
+| `.claude/skills/scrittura-desco/SKILL.md` | nuova skill: metodo, segni AI in italiano con esempi, voce, glossario, tetti di parole, regole, lista finale, fonti |
 | `games/guide.js` | regole degli 11 giochi riscritte con la struttura del §1; tolti `inBreve` e `punti` (doppioni dei passi), nuovi `chiave` e `sezioni` con esempi; stesse regole, stesse fonti |
 | `apps/hub/src/regole.js` | disegna «Da ricordare», sezioni, elenchi, esempi con le carte; indice a pillole per ogni sezione; testi di Varianti e Fonti più corti |
 | `apps/hub/src/menu.css` | stile delle regole: indice fermo in cima, riquadro «Da ricordare», esempio tratteggiato, due colonne da 900 px (CSS adatto a Chromium 94) |
@@ -165,7 +165,7 @@ per questo i vincoli non cominciano con un imperativo come «Prendi lo scarto…
 - Burraco: «In 4 c’è un pozzetto per coppia» riprende «uno per coppia» del testo di prima.
 - Tressette: «chi gioca per primo in una presa» al posto di «chi ha cominciato»: stesso senso, da rileggere.
 - Mercante in rete: i nomi delle figure restano con l'iniziale maiuscola, come nel codice del gioco.
-- `cast.js`: tolta la riga «In arrivo l'app Tavolata…». Se l'utente vuole annunciare l'app, va rimessa con il suo
+- `cast.js`: tolta la riga «In arrivo l'app Desco…». Se l'utente vuole annunciare l'app, va rimessa con il suo
   consenso (G6 la tratta come idea).
 - Non verificato su TV vere né su iPhone: le regole sono state viste solo nel Chromium delle prove.
 - Secondo giro: «Né scala né tris» copre anche il poker (4 carte dello stesso valore), che è un tris più lungo;

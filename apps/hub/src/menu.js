@@ -59,7 +59,7 @@ export const mazzettoHTML = (g) => (MAZZETTO[g.id] ? `<span class="mazzetto">${M
 
 /** Contro chi (studio «Dove e contro chi», proposta 1, approvata il 07/12): dopo il gioco una domanda sola, nel foglio
  *  di scegliModo (menu-tavolo.js). Dove si vede il tavolo (questo telefono o la TV) si sceglie nel tavolo, e «A
- *  distanza» è il link dell'invito. La scelta dell'ultima volta si ricorda per ogni gioco (tavolata.modo.gioco.<id>);
+ *  distanza» è il link dell'invito. La scelta dell'ultima volta si ricorda per ogni gioco (desco.modo.gioco.<id>);
  *  le scelte di prima (tv, telefoni, distanza) valgono «Con gli amici». */
 export const MODI = [
   { id: 'amici', icon: 'persone', nome: 'Con gli amici', nota: 'Qui o lontani' },
@@ -67,8 +67,8 @@ export const MODI = [
 ];
 export const modoDi = (id) => MODI.find((m) => m.id === id) || null;
 /** Contro chi l'ultima volta per questo gioco, se c'è. */
-export const modoDelGioco = (id) => { const v = ricordo.get(`tavolata.modo.gioco.${id}`); return v === 'computer' ? 'computer' : v ? 'amici' : null; };
-export const ricordaModo = (id, modo) => ricordo.set(`tavolata.modo.gioco.${id}`, modo);
+export const modoDelGioco = (id) => { const v = ricordo.get(`desco.modo.gioco.${id}`); return v === 'computer' ? 'computer' : v ? 'amici' : null; };
+export const ricordaModo = (id, modo) => ricordo.set(`desco.modo.gioco.${id}`, modo);
 
 /** Scheda-mazzo del catalogo (09 §4): fascia della famiglia con due carte vere, il nome, persone e minuti in icone.
  *  Niente descrizione (sta nella pagina del gioco). La scheda è un collegamento alla pagina del gioco; nel catalogo
@@ -203,12 +203,12 @@ export const LIVELLI = [
   { id: 'normale', name: 'Normale', nota: 'Gioca bene.' },
   { id: 'bravo', name: 'Bravo', nota: 'Si ricorda le carte uscite.' },
 ];
-/** Il livello dell'ultima volta contro il computer in questo gioco (tavolata.computer.<id>), «normale» la prima volta. */
+/** Il livello dell'ultima volta contro il computer in questo gioco (desco.computer.<id>), «normale» la prima volta. */
 export function livelloComputer(id){
-  const saved = ricordo.json(`tavolata.computer.${id}`, {}) || {};
+  const saved = ricordo.json(`desco.computer.${id}`, {}) || {};
   return LIVELLI.some((l) => l.id === saved.livello) ? saved.livello : 'normale';
 }
-export const ricordaLivello = (id, livello) => ricordo.set(`tavolata.computer.${id}`, JSON.stringify({ livello }));
+export const ricordaLivello = (id, livello) => ricordo.set(`desco.computer.${id}`, JSON.stringify({ livello }));
 
 function menuEntra(){
   return `<div class="pagina entra">${testa('Entra al tavolo')}<main class="contenuto stretto entra-corpo">

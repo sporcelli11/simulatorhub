@@ -57,9 +57,9 @@ test('Turnstile: chiavi di prova in sviluppo, nome host controllato con le chiav
   assert.equal((await verificaTurnstile(prova, '', { fetch: risponde({ success: true }) })).ok, false);
   assert.equal((await verificaTurnstile(prova, 'x', { fetch: risponde({ success: false, 'error-codes': ['timeout-or-duplicate'] }) })).motivo, 'timeout-or-duplicate');
   assert.equal((await verificaTurnstile(prova, 'x', { fetch: async () => { throw new TypeError('rete'); } })).ok, false);
-  const vera = { ...prova, turnstile: { attivo: true, sito: '0x4', segreto: '0x4s', prova: false }, auth: { url: 'https://tavolata.example' } };
+  const vera = { ...prova, turnstile: { attivo: true, sito: '0x4', segreto: '0x4s', prova: false }, auth: { url: 'https://desco.example' } };
   assert.equal((await verificaTurnstile(vera, 'x', { fetch: risponde({ success: true, hostname: 'altro.example' }) })).motivo, 'altro-sito');
-  assert.equal((await verificaTurnstile(vera, 'x', { fetch: risponde({ success: true, hostname: 'tavolata.example' }) })).ok, true);
+  assert.equal((await verificaTurnstile(vera, 'x', { fetch: risponde({ success: true, hostname: 'desco.example' }) })).ok, true);
 });
 
 test('email: il codice non sta nell\'oggetto; registro in memoria; Cloudflare Email Service con il binding', async () => {
@@ -86,10 +86,10 @@ test('email: il codice non sta nell\'oggetto; registro in memoria; Cloudflare Em
   assert.equal(postaInviata.at(-1).a, 'anna@esempio.it');
   assert.ok(!JSON.stringify(righe).includes('482913'), 'in prova il testo non va nel registro');
   const inviate = [];
-  const cf = creaPostino({ config: { ambiente: 'produzione', email: { fornitore: 'cloudflare', mittente: { nome: 'Desco', email: 'noreply@tavolata.example' } } },
+  const cf = creaPostino({ config: { ambiente: 'produzione', email: { fornitore: 'cloudflare', mittente: { nome: 'Desco', email: 'noreply@desco.example' } } },
     env: { EMAIL: { send: async (m) => { inviate.push(m); return { messageId: 'm1' }; } } }, log });
   await cf.invia({ a: 'anna@esempio.it', tipo: 'sign-in', ...e });
-  assert.deepEqual(inviate[0].from, { email: 'noreply@tavolata.example', name: 'Desco' });
+  assert.deepEqual(inviate[0].from, { email: 'noreply@desco.example', name: 'Desco' });
   assert.equal(inviate[0].to, 'anna@esempio.it');
   const rotto = creaPostino({ config: { ambiente: 'produzione', email: { fornitore: 'cloudflare', mittente: { nome: 'T', email: 'n@t.example' } } },
     env: { EMAIL: { send: async () => { throw Object.assign(new Error('no'), { code: 'E_SENDER_NOT_VERIFIED' }); } } }, log });

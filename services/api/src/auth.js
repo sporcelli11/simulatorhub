@@ -270,6 +270,7 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
       },
     },
     advanced: {
+      // resta «tavolata» (nome vecchio del prodotto): cambiarlo farebbe uscire dall'account chi è dentro
       cookiePrefix: 'tavolata',
       useSecureCookies: https,
       defaultCookieAttributes: { sameSite: 'lax', httpOnly: true, secure: https },

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { GAMES as games } from '../../games/index.js';
 import { gameInfo } from '../../games/catalog.js';
 
-globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
+globalThis.location ??= { host: 'desco.example', origin: 'https://desco.example', pathname: '/' };
 globalThis.document ??= { documentElement: { dataset: {}, requestFullscreen(){} } };
 const { createTable, handle, stateFor } = await import('../../services/table/src/table.js');
 const { lobbyHTML, iniziataHTML, postiDaRiprendere, latiCoppie, paroleTavolo, TETTO_TAVOLO } = await import('../../apps/hub/src/salotto.js');

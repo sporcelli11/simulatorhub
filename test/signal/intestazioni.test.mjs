@@ -38,7 +38,7 @@ test('server di sviluppo: le pagine e i file hanno le intestazioni di dist/_head
   } finally { await srv.close(); await rm(dist, { recursive: true }); }
 });
 
-test('server di sviluppo con csp «applica» (TAVOLATA_CSP=applica): la stessa CSP, applicata davvero', async () => {
+test('server di sviluppo con csp «applica» (DESCO_CSP=applica): la stessa CSP, applicata davvero', async () => {
   const dist = await mkdtemp(join(tmpdir(), 'simhub-applica-'));
   await mkdir(join(dist, 'hub')); await writeFile(join(dist, 'hub', 'index.html'), '<h1>tavolo</h1>');
   await writeFile(join(dist, '_headers'), await readFile(new URL('../../apps/public/_headers', import.meta.url), 'utf8'));

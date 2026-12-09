@@ -95,7 +95,7 @@ async function esporta(c){
     q(sql`SELECT kind, occurred_at FROM security_events WHERE user_id = ${id} ORDER BY occurred_at`),
   ]);
   const dati = { esportato: new Date().toISOString(), utente: utente[0], accessi, sessioni, profilo: profilo[0] || null, consensi, ruoli, statistiche, partite, eventiDiSicurezza: eventi };
-  return json(dati, 200, { 'content-disposition': 'attachment; filename="tavolata-i-miei-dati.json"' });
+  return json(dati, 200, { 'content-disposition': 'attachment; filename="desco-i-miei-dati.json"' });
 }
 
 /** DELETE /api/io · cancella l'account. Serve una sessione fresca (entrati da meno di 10 minuti: chi trova un telefono

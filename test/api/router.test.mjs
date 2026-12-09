@@ -8,7 +8,7 @@ import { json, INTESTAZIONI_API, CORPO_MAX } from '../../services/api/src/http.j
 import { ROTTE } from '../../services/api/src/index.js';
 import { PERMESSI, RUOLI, haPermesso, PUBBLICO } from '../../services/api/src/permessi.js';
 
-const SITO = 'https://tavolata.example';
+const SITO = 'https://desco.example';
 const ENV = { APP_ENV: 'prova' };
 const req = (path, { method = 'GET', body, headers = {}, origin = SITO } = {}) => new Request(`${SITO}${path}`, {
   method, body: typeof body === 'string' || body == null ? body : JSON.stringify(body),

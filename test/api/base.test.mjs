@@ -12,7 +12,7 @@ import { limitatoreInMemoria, limitatoreWorkers } from '../../services/api/src/l
 import worker from '../../services/signal/src/worker.js';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 
-const SITO = 'https://tavolata.example';
+const SITO = 'https://desco.example';
 
 test('GET /api/stato: account spenti, nessun modo di entrare, versioni dei testi', async () => {
   const r = await apiPer('worker').fetch(new Request(`${SITO}/api/stato`), { APP_ENV: 'produzione', ACCOUNTS: 'spenti' });

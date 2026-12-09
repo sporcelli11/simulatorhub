@@ -12,7 +12,7 @@ descritto nelle sezioni, con il riepilogo in §10.
 
 ## 1. In breve
 
-| | Leghe tra amici | Lega Tavolata (pubblica) |
+| | Leghe tra amici | Lega Desco (pubblica) |
 |---|---|---|
 | Stato | **costruita e collegata**: server, tavolo, pagine, prove (L0 e L1) | **regole costruite e provate** (L0), non collegate |
 | Chi entra | chiunque abbia il codice, senza account | solo con l'account (G10, facoltativo) |
@@ -55,7 +55,7 @@ Formati di punteggio:
 |---|---|---|
 | Vittorie (consigliato) | leghe tra amici | 3 a chi vince (nei giochi a coppie, a tutti e due i compagni), 1 a testa a chi finisce pari al primo posto, 0 agli altri |
 | Posizione | leghe tra amici | l'ultimo 1, ogni posto più su uno in più (in due: 2 e 1; in quattro: 4, 3, 2, 1) |
-| Pubblico | Lega Tavolata | in due: 3, 2 (pari), 1. In più: da 3 al primo a 1 all'ultimo, in proporzione |
+| Pubblico | Lega Desco | in due: 3, 2 (pari), 1. In più: da 3 al primo a 1 all'ultimo, in proporzione |
 
 ## 4. Leghe tra amici
 
@@ -107,7 +107,7 @@ Formati di punteggio:
 
 ### 4.2 Dati e privacy
 
-- Niente account: la lega riconosce il dispositivo dalla sua chiave segreta (`tavolata.chiave`, la stessa del tavolo).
+- Niente account: la lega riconosce il dispositivo dalla sua chiave segreta (`desco.chiave`, la stessa del tavolo).
   Si conserva solo l'impronta (SHA-256 di `tavolo:<chiave>`), mai la chiave.
 - Dati: il nome scelto per la lega, punti e partite. Nessuna email, nessun dato personale.
 - Chi non è nella lega vede solo nome, giochi, durata e quante persone ci sono: **nessun nome**.
@@ -116,7 +116,7 @@ Formati di punteggio:
 - Cancellazione: una lega finita e non ripresa si cancella 30 giorni dopo la fine; una lega ferma da 90 giorni si
   cancella; chi organizza può eliminarla subito. I dati stanno nello storage del Durable Object della lega, non nel
   database (la regola «l'ospite non crea righe nel database» resta rispettata; vedi la decisione D1 in §9).
-- Il dispositivo ricorda l'elenco delle proprie leghe in `tavolata.leghe` (localStorage): solo codice, nome, posizione.
+- Il dispositivo ricorda l'elenco delle proprie leghe in `desco.leghe` (localStorage): solo codice, nome, posizione.
 
 ### 4.3 Server
 
@@ -142,7 +142,7 @@ Formati di punteggio:
 ### 4.4 Pagine (`apps/hub/src/leghe.js`, `leghe.css`)
 
 - Inizio: la coppa nella barra in alto porta a **Leghe**.
-- **Leghe** (`#/leghe`): le tue leghe, «Crea una lega», «Hai il codice di una lega?» (6 caselle), la Lega Tavolata
+- **Leghe** (`#/leghe`): le tue leghe, «Crea una lega», «Hai il codice di una lega?» (6 caselle), la Lega Desco
   «In arrivo», «Come funziona» (tre passi e le regole in quattro righe).
 - **Crea una lega** (`#/leghe/nuova`).
 - **La lega** (`#/lega/<CODICE>`): per chi non c'è, anteprima senza nomi e «Entra nella lega»; per chi c'è «Gioca per
@@ -170,7 +170,7 @@ partita, nel tabellone, telefono e TV dicono «passa il turno», «esce dal tabe
 tabellone». Nel salotto, negli scontri e nell'eliminazione, la riga «Conta» dice «solo la partita del calendario» o
 «del tabellone».
 
-## 5. Lega Tavolata (pubblica)
+## 5. Lega Desco (pubblica)
 
 Regole costruite in `packages/leghe/src/pubblica.js` e `rating.js`, provate in `test/leghe/pubblica.test.mjs`:
 
@@ -180,7 +180,7 @@ Regole costruite in `packages/leghe/src/pubblica.js` e `rating.js`, provate in `
   settimana.
 - **Sette divisioni** con i metalli (scelta dell'utente del 06/12/2026, G13: «I nomi vanno bene, Diamante, come in molte
   app»), dalla più bassa: Legno, Ferro, Bronzo, Argento, Oro, Platino, **Diamante** in cima (`DIVISIONI` in
-  `packages/leghe/src/pubblica.js`). Le pagine della Lega Tavolata non esistono ancora: non ci sono icone da cambiare.
+  `packages/leghe/src/pubblica.js`). Le pagine della Lega Desco non esistono ancora: non ci sono icone da cambiare.
   Salgono 8, 8, 6, 5, 4, 3, 0; scendono 0, 0, 0, 3, 3, 3, 3. Per salire servono 5 partite; chi è appena salito non
   scende; si scende di una divisione; nei gironi piccoli si scende in proporzione.
 - **Punti**: contano le 10 partite migliori della settimana (al massimo 30 punti); con gli stessi avversari contano al
@@ -192,7 +192,7 @@ Regole costruite in `packages/leghe/src/pubblica.js` e `rating.js`, provate in `
 **Che cosa manca per accenderla**, in quest'ordine:
 
 1. la piattaforma con l'account facoltativo (`infra/fondamenta`, aspetta il via dell'utente);
-2. l'**abbinamento automatico** (una coda per gioco che forma i tavoli: oggi Tavolata non ce l'ha, si gioca solo con chi
+2. l'**abbinamento automatico** (una coda per gioco che forma i tavoli: oggi Desco non ce l'ha, si gioca solo con chi
    si invita);
 3. il Durable Object del girone settimanale, che riceve i risultati dai tavoli abbinati, e lo storico delle stagioni nel
    database della piattaforma;
@@ -200,7 +200,7 @@ Regole costruite in `packages/leghe/src/pubblica.js` e `rating.js`, provate in `
 
 ## 6. Contro gli imbrogli
 
-| Rischio | Leghe tra amici (oggi) | Lega Tavolata (quando c'è) |
+| Rischio | Leghe tra amici (oggi) | Lega Desco (quando c'è) |
 |---|---|---|
 | Risultati inventati | li scrive solo il tavolo, da Durable Object a Durable Object; nessun percorso pubblico | uguale |
 | Stessa partita due volte | id unico, 400 id ricordati | id unico per partita |
@@ -246,7 +246,7 @@ Proposte: D1 senza account, D2 sì alla piattaforma prima in prova, D3 i luoghi,
 
 - **D1** Leghe tra amici senza account, anche per crearle (oggi così). La ricerca proponeva la creazione solo con
   l'account; senza la piattaforma non si potrebbe usare nulla. Alternativa: creare solo con l'account, entrare da ospiti.
-- **D2** Lega Tavolata: dare il via alla piattaforma (`infra/fondamenta`) e all'abbinamento automatico.
+- **D2** Lega Desco: dare il via alla piattaforma (`infra/fondamenta`) e all'abbinamento automatico.
 - **D3** Nomi delle sette divisioni (proposta: Cortile, Piazza, Osteria, Circolo, Accademia, Palazzo, Maestri).
   **Scelto (06/12): metalli**, §5.
 - **D4** Formati in più per le leghe tra amici (scontri diretti, eliminazione, arena a tempo): oggi solo classifica a

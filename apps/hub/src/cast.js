@@ -106,8 +106,8 @@ export const joinUrl = (code) => `${location.origin}${location.pathname}#/t/${co
 
 function attachCast(c, code){
   cast = c; castCode = code; castState = c.state;
-  memo.set(`tavolata.tv.${code}`, c.id);
-  const upd = () => { castState = c.state; if (c.state === 'terminated'){ memo.set(`tavolata.tv.${code}`, null); if (cast === c){ cast = null; castCode = null; } } changed(); };
+  memo.set(`desco.tv.${code}`, c.id);
+  const upd = () => { castState = c.state; if (c.state === 'terminated'){ memo.set(`desco.tv.${code}`, null); if (cast === c){ cast = null; castCode = null; } } changed(); };
   c.addEventListener?.('connect', upd); c.addEventListener?.('close', upd); c.addEventListener?.('terminate', upd);
   changed();
 }
@@ -140,8 +140,8 @@ export function prepareCast(code){
     const req = new PresentationRequest([tvUrl(code)]);
     navigator.presentation.defaultRequest = req;
     req.onconnectionavailable = (e) => attachCast(e.connection, code);
-    const id = memo.get(`tavolata.tv.${code}`);
-    if (id && !onAir(code)) new PresentationRequest([tvUrl(code)]).reconnect(id).then((c) => attachCast(c, code)).catch(() => memo.set(`tavolata.tv.${code}`, null));
+    const id = memo.get(`desco.tv.${code}`);
+    if (id && !onAir(code)) new PresentationRequest([tvUrl(code)]).reconnect(id).then((c) => attachCast(c, code)).catch(() => memo.set(`desco.tv.${code}`, null));
   } catch { /* browser senza trasmissione */ }
 }
 export function stopCast(){ try { cast?.terminate(); } catch { /* */ } cast = null; castCode = null; changed(); }

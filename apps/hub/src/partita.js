@@ -21,7 +21,7 @@ import { scena, chiaveScena } from './scena.js';
 
 /** Il modo scelto per il tavolo all'apertura (08 §8.2): 'tv', 'telefoni' o 'computer'; null se non si sa. */
 export function modoTavolo(code){
-  try { return globalThis.sessionStorage?.getItem(`tavolata.modo.${code}`) ?? null; } catch { return null; }
+  try { return globalThis.sessionStorage?.getItem(`desco.modo.${code}`) ?? null; } catch { return null; }
 }
 
 // S21: tavoli in cui questo telefono ha visto almeno una TV collegata (table.tv > 0). Solo in memoria: dopo un

@@ -15,7 +15,7 @@ import { momento } from '../../apps/hub/src/frasi.js';
 import { avvisoTurno, toccaAMe, puoVibrare, soloComputer, NASTRO, TITOLO, TITOLO_TURNO, VIBRAZIONE } from '../../apps/hub/src/turno.js';
 import { silenzioso, setSilenzioso, ricordo } from '../../apps/hub/src/store.js';
 
-globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
+globalThis.location ??= { host: 'desco.example', origin: 'https://desco.example', pathname: '/' };
 const { menuTavoloHTML } = await import('../../apps/hub/src/menu-tavolo.js');
 
 /** Persone sedute: io al posto 0, gli altri persone vere (bot: il livello del computer per i posti dal secondo). */
@@ -251,13 +251,13 @@ test('Mercante in rete: nell\'estrazione e nei premi tocca al mercante, anche se
   for (const i of giocatori.keys()) assert.ok(nav[i].v.length <= entrate[i], `posto ${i}: ${nav[i].v.length} vibrazioni per ${entrate[i]} nastri «Tocca a te»`);
 });
 
-test('«Silenzioso» è una chiave sola (tavolata.silenzioso), di base il telefono vibra', () => {
+test('«Silenzioso» è una chiave sola (desco.silenzioso), di base il telefono vibra', () => {
   assert.equal(silenzioso(), false);
   setSilenzioso(true);
-  assert.equal(ricordo.get('tavolata.silenzioso'), '1');
+  assert.equal(ricordo.get('desco.silenzioso'), '1');
   assert.equal(silenzioso(), true);
   setSilenzioso(false);
-  assert.equal(ricordo.get('tavolata.silenzioso'), null, 'tornando a «Vibra» la chiave sparisce');
+  assert.equal(ricordo.get('desco.silenzioso'), null, 'tornando a «Vibra» la chiave sparisce');
   assert.equal(silenzioso(), false);
 });
 

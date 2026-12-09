@@ -3,7 +3,7 @@
 // Uso: `npm run serve` (dopo `npm run build`), oppure startDevServer() dalle prove nel browser.
 // Le pagine e i file ricevono le intestazioni di dist/_headers (da apps/public/_headers) come dagli «static assets» di
 // Cloudflare: le prove nel browser girano con la stessa Content-Security-Policy della produzione. Chromium scrive le
-// violazioni della sola segnalazione come «info»: con TAVOLATA_CSP=applica la CSP si applica davvero, una violazione
+// violazioni della sola segnalazione come «info»: con DESCO_CSP=applica la CSP si applica davvero, una violazione
 // diventa un errore nella console e le prove in tools/e2e la vedono (prova per il giorno in cui la si applica).
 // Solo HTTP: in locale (localhost) il browser considera la pagina sicura; il telefono vero usa il sito online (HTTPS).
 
@@ -40,7 +40,7 @@ export function leggiIntestazioni(testo){
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
-export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {}, apiEnv = process.env, csp = process.env.TAVOLATA_CSP } = {}){
+export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {}, apiEnv = process.env, csp = process.env.DESCO_CSP } = {}){
   // API della piattaforma (services/api) sotto /api/, tranne i tavoli qui sotto. Configurazione controllata all'avvio:
   // se non è valida l'API risponde 503 (fallisce chiusa) e il resto del server funziona come prima.
   const api = import('../../api/src/index.js').then((m) => m.apiPer('node'));

@@ -366,10 +366,10 @@ test('Durable Object Table: utente e sessione arrivano solo dalle intestazioni d
     const obj = new Table(ctx, {});                         // nessuna configurazione: il database non si raggiunge
     await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
     const sess = 'a1'.repeat(32);
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'utenteAnna0001', 'x-tavolata-sessione': sess }) });
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'non va bene!', 'x-tavolata-sessione': sess }) });
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv', headers: new Headers({ 'x-tavolata-utente': 'utenteTv000001', 'x-tavolata-sessione': sess }) });
-    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-tavolata-utente': 'utenteSenzaSess' }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-desco-utente': 'utenteAnna0001', 'x-desco-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-desco-utente': 'non va bene!', 'x-desco-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=tv', headers: new Headers({ 'x-desco-utente': 'utenteTv000001', 'x-desco-sessione': sess }) });
+    await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p', headers: new Headers({ 'x-desco-utente': 'utenteSenzaSess' }) });
     const [anna, bruno, tv, senza] = ctx.sockets;
     assert.deepEqual([anna.att, bruno.att, tv.att, senza.att], [{ role: 'p', utente: 'utenteAnna0001', sessione: sess }, { role: 'p' }, { role: 'tv' }, { role: 'p' }]);
     senza.close(1000, 'prova'); await obj.webSocketClose(senza, 1000);

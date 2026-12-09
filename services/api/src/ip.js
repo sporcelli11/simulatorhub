@@ -28,6 +28,7 @@ const chiaviHmac = new Map();
 async function chiave(segreto, scopo){
   const k = `${scopo}\u0000${segreto}`;
   if (!chiaviHmac.has(k)){
+    // «tavolata:» resta: cambiarlo cambierebbe tutte le impronte già salvate (limiti e registri)
     chiaviHmac.set(k, crypto.subtle.importKey('raw', new TextEncoder().encode(`tavolata:${scopo}:${segreto}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']));
   }
   return chiaviHmac.get(k);

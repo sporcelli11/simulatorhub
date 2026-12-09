@@ -171,7 +171,7 @@ async function runSolo(id){
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(srv.url);
-    await p.evaluate((id) => { localStorage.setItem(`tavolata.computer.${id}`, JSON.stringify({ livello: 'bravo' })); localStorage.setItem('tavolata.nome', 'Sara'); }, id);
+    await p.evaluate((id) => { localStorage.setItem(`desco.computer.${id}`, JSON.stringify({ livello: 'bravo' })); localStorage.setItem('desco.nome', 'Sara'); }, id);
     await p.goto(`${srv.url}/#/gioco/${id}/computer`);
     await p.waitForSelector('.salotto [data-act="via"]:not([disabled])');
     await p.waitForFunction((n) => document.querySelectorAll('.salotto .posto-riga:not(.libero), .salotto .pedina:not(.vuota):not(.altri)').length === n, g.computer.posti);

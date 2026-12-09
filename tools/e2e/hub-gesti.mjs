@@ -24,10 +24,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const QUI = new URL('.', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SCHERMATE = process.argv[2] || null;
 if (SCHERMATE) mkdirSync(SCHERMATE, { recursive: true });
-const ORIGINE = 'http://prova.tavolata';
+const ORIGINE = 'http://prova.desco';
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
-const dir = mkdtempSync(join(tmpdir(), 'tavolata-gesti-'));
+const dir = mkdtempSync(join(tmpdir(), 'desco-gesti-'));
 const errori = [];
 let browser;
 try {
@@ -107,7 +107,7 @@ try {
     await foto(p, 'aiuto');
     await p.evaluate(() => document.querySelector('.gesti-aiuto').getAnimations().find((x) => x.id === 'aiuto-via').play());
     await p.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 3000 });
-    assert.equal(await p.evaluate(() => localStorage.getItem('tavolata.aiuto.trascina')), '1');
+    assert.equal(await p.evaluate(() => localStorage.getItem('desco.aiuto.trascina')), '1');
     await p.reload(); await p.waitForSelector('.finto-mano [data-play]');
     await sleep(1500);
     assert.equal(await p.locator('.gesti-aiuto').count(), 0, 'la seconda volta niente mano');
@@ -366,7 +366,7 @@ try {
   {
     console.log('· una scena sopra la carta');
     const { ctx, p } = await pagina();
-    await p.evaluate(() => localStorage.setItem('tavolata.aiuto.trascina', '1'));
+    await p.evaluate(() => localStorage.setItem('desco.aiuto.trascina', '1'));
     await p.reload(); await p.waitForSelector('.finto-mano [data-play]');
     const sopra = async (carta) => {
       // la mano si richiude dopo la carta giocata prima (morph di motion.js): si misura quando ha finito di muoversi,
@@ -434,7 +434,7 @@ try {
   {
     console.log('· quadri del trascinamento, CPU ×4');
     const { ctx, p, cdp } = await pagina();
-    await p.evaluate(() => localStorage.setItem('tavolata.aiuto.trascina', '1'));
+    await p.evaluate(() => localStorage.setItem('desco.aiuto.trascina', '1'));
     await p.reload(); await p.waitForSelector('.finto-mano [data-play]');
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const b5 = await centro(p, '[data-play="B5"]');

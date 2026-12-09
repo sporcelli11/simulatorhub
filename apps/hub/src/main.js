@@ -1,3 +1,4 @@
+import './chiavi.js';   // per primo: le scelte salvate passano da desco.* a desco.*
 // Desco · app del Gaming Hub. Una sola pagina con tre volti: menu (#/, #/giochi, #/gioco/ID…), telefono al tavolo
 // (#/t/CODICE), TV come tavolo comune (#/tv/CODICE: la pagina che si trasmette). Le regole stanno sul tavolo
 // autorevole: qui si disegna e si propone. Questo file tiene lo stato, i percorsi e gli eventi; le schermate sono in
@@ -180,8 +181,8 @@ async function openTable(extra, { schermo = false } = {}){
     const code = await createTableOnline();
     if (schermo) return go(`#/tv/${code}`);
     intent = extra || null;
-    memo.set(`tavolata.modo.${code}`, extra?.modo === 'tv' ? 'tv' : 'telefoni');
-    memo.set(`tavolata.contro.${code}`, extra?.contro === 'computer' ? 'computer' : 'amici');
+    memo.set(`desco.modo.${code}`, extra?.modo === 'tv' ? 'tv' : 'telefoni');
+    memo.set(`desco.contro.${code}`, extra?.contro === 'computer' ? 'computer' : 'amici');
     ricordaTavolo(code, extra?.game);
     go(`#/t/${code}`);
   } catch (e){
@@ -248,8 +249,8 @@ function follow(st){
     ricordaTavolo(r.code, st.table.game);
     // ricordo della prima partita (04 §5.2: O1, O3): oggi nessun aiuto lo legge (01-voce-degli-utenti.md P15)
     if (st.table.phase === 'fine' && lastPhase === 'partita' && st.me.seat != null){
-      ricordo.set('tavolata.intro', '1');
-      ricordo.set(`tavolata.giocato.${st.table.game}`, (Number(ricordo.get(`tavolata.giocato.${st.table.game}`)) || 0) + 1);
+      ricordo.set('desco.intro', '1');
+      ricordo.set(`desco.giocato.${st.table.game}`, (Number(ricordo.get(`desco.giocato.${st.table.game}`)) || 0) + 1);
     }
   }
   lastPhase = st.table.phase;
@@ -282,7 +283,7 @@ function richiestaCapo(st){
   const x = rq[0], m = st.table.members.find((y) => y.id === x.id);
   if (!m) return;
   chiesta = k(x);
-  // una conferma prima di una cosa che non si annulla (scrittura-tavolata): la domanda con il verbo, le conseguenze, il
+  // una conferma prima di una cosa che non si annulla (scrittura-desco): la domanda con il verbo, le conseguenze, il
   // pulsante con lo stesso verbo e «Annulla» (che dice no al telefono nuovo)
   const altro = x.nome && x.nome.toLowerCase() !== m.name.toLowerCase() ? [`Sul telefono nuovo c’è scritto ${x.nome}.`] : [];
   chiediConferma({ titolo: `Passi il posto di ${m.name} al telefono nuovo?`, testo: [...altro, `Le carte di ${m.name} vanno lì. Il telefono di prima non apre più il posto.`],
@@ -393,9 +394,9 @@ function renderPhone(r, st){
 
 /** Dove si vede il tavolo (studio «Dove e contro chi»): 'tv' se il capotavola l'ha scelto in «Dove si vede il tavolo»
  *  o se una TV è collegata, altrimenti 'telefoni' (questo telefono). */
-const modoTavolo = (code, st) => (memo.get(`tavolata.modo.${code}`) === 'tv' || st?.table.tv > 0 ? 'tv' : 'telefoni');
+const modoTavolo = (code, st) => (memo.get(`desco.modo.${code}`) === 'tv' || st?.table.tv > 0 ? 'tv' : 'telefoni');
 /** Contro chi si è aperto il tavolo: 'computer' (un posto vuoto solo, niente codice) o 'amici'. */
-const controTavolo = (code) => (memo.get(`tavolata.contro.${code}`) === 'computer' ? 'computer' : 'amici');
+const controTavolo = (code) => (memo.get(`desco.contro.${code}`) === 'computer' ? 'computer' : 'amici');
 /** Apre il tavolo di un gioco, con gli amici o contro il computer (i computer del catalogo, al livello dell'ultima
  *  volta per questo gioco). */
 function apriContro(id, contro){
@@ -424,9 +425,9 @@ function chiediUscita(){
  *  riprovare, perché passare alla TV con il posto ancora al tavolo lascerebbe un giocatore scollegato. */
 function lascia(dove = '#/', { conferma = false } = {}){
   const code = route().code;
-  leaving = code; leavingTo = dove; leavingModo = memo.get(`tavolata.modo.${code}`); leavingContro = memo.get(`tavolata.contro.${code}`);
+  leaving = code; leavingTo = dove; leavingModo = memo.get(`desco.modo.${code}`); leavingContro = memo.get(`desco.contro.${code}`);
   conn?.send({ t: 'esci' });
-  forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null); memo.set(`tavolata.contro.${code}`, null);
+  forgetSeat(code); dimenticaTavolo(code); memo.set(`desco.modo.${code}`, null); memo.set(`desco.contro.${code}`, null);
   clearTimeout(leavingTimer);
   leavingTimer = setTimeout(() => { if (leaving === code) conferma ? restaSeduto(NON_RISPONDE) : esciDavvero(); }, conferma ? 4000 : 1500);
 }
@@ -436,7 +437,7 @@ const NON_RISPONDE = 'Connessione persa. Riprova tra poco.';
 function restaSeduto(msg = ''){
   const code = leaving, tv = leavingTo === `#/tv/${code}`;
   leaving = null; leavingTo = '#/'; clearTimeout(leavingTimer);
-  memo.set(`tavolata.modo.${code}`, leavingModo); memo.set(`tavolata.contro.${code}`, leavingContro);
+  memo.set(`desco.modo.${code}`, leavingModo); memo.set(`desco.contro.${code}`, leavingContro);
   ricordaPosto(code); ricordaTavolo(code, shown?.table.game);
   if (msg) mostraErrore(msg);
   else if (tv) setTimeout(() => { if (route().code === code) castHelp(code); });   // dopo il disegno della partita
@@ -461,7 +462,7 @@ function specchio(code){
 /** Chiude il tavolo vuoto che si sta lasciando con «indietro» del browser: il capotavola se ne va e lo dimentica. */
 function chiudiVuoto(code){
   conn?.send({ t: 'esci' });
-  forgetSeat(code); dimenticaTavolo(code); memo.set(`tavolata.modo.${code}`, null); memo.set(`tavolata.contro.${code}`, null);
+  forgetSeat(code); dimenticaTavolo(code); memo.set(`desco.modo.${code}`, null); memo.set(`desco.contro.${code}`, null);
 }
 
 /** Invita: il sistema di condivisione del telefono, oppure il link copiato. Il link sta già nel testo: passato anche
@@ -551,7 +552,7 @@ document.addEventListener('click', (e) => {
     case 'ferma-tv': return stopCast();
     case 'specchio': return specchio(a.dataset.code);
     case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
-    case 'ho-capito': ricordo.set('tavolata.intro', '1'); return refresh();
+    case 'ho-capito': ricordo.set('desco.intro', '1'); return refresh();
     case 'rivedi-aiuti': rivediAiuti(); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
     // con «calmo» il computer aspetta un tocco dopo una presa
     case 'continua': if (conn) conn.send({ t: 'continua' }); return;
@@ -561,7 +562,7 @@ document.addEventListener('click', (e) => {
       return;
     // «Dove si vede il tavolo»: la TV prova subito a collegarsi (il tocco è il gesto che il browser chiede)
     case 'dove':
-      memo.set(`tavolata.modo.${r.code}`, a.dataset.val === 'tv' ? 'tv' : 'telefoni');
+      memo.set(`desco.modo.${r.code}`, a.dataset.val === 'tv' ? 'tv' : 'telefoni');
       if (a.dataset.val === 'tv' && !(shown?.table.tv > 0)) castTo(r.code);
       return render();
     // computer al posto di chi manca (G13): lo sceglie il capotavola nel salotto

@@ -32,7 +32,7 @@ const browser = await chromium.launch({ env: { ...process.env, LANG: 'it_IT.UTF-
 try {
   const telefono = async (chiave, fuso = 'Europe/Rome') => {
     const ctx = await browser.newContext({ viewport: { width: LARGO, height: 860 }, deviceScaleFactor: Number(process.env.SCALA) || 1, hasTouch: true, isMobile: true, locale: 'it-IT', timezoneId: fuso });
-    await ctx.addInitScript((k) => { try { localStorage.setItem('tavolata.chiave', k); } catch {} }, chiave);
+    await ctx.addInitScript((k) => { try { localStorage.setItem('desco.chiave', k); } catch {} }, chiave);
     const p = await ctx.newPage();
     const errori = [];
     p.on('pageerror', (e) => errori.push(e.message));

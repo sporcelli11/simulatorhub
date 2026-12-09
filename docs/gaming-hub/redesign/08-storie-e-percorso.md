@@ -30,7 +30,7 @@ B7).
 
 ---
 
-## 2. Chi usa Tavolata
+## 2. Chi usa Desco
 
 | Persona | Situazione | Che cosa le importa | Che cosa la blocca |
 |---|---|---|---|
@@ -63,7 +63,7 @@ B7).
 
 ## 4. Mappa delle storie
 
-Le colonne sono le attività di chi usa Tavolata, da sinistra a destra nell'ordine della serata. Le righe sono i
+Le colonne sono le attività di chi usa Desco, da sinistra a destra nell'ordine della serata. Le righe sono i
 rilasci: **R1** = unione del redesign (adesso), **R2** = Fase 5 e dopo. I codici rimandano alle storie del §5.
 
 | Arrivare | Scegliere come | Scegliere il gioco | Preparare il tavolo | Entrare (ospite) | Imparare | Giocare | Finire e rigiocare | Uscire e tornare |
@@ -86,7 +86,7 @@ PL-A), **B2** = partita (agente PL-B), **base** = orchestratore, **fatto** = gi�
 ### Arrivare
 
 **S1 · L'Inizio dice che cosa si può fare** (R1, A2)
-Come chi apre Tavolata la prima volta, voglio capire in un colpo d'occhio come si gioca, per scegliere senza leggere
+Come chi apre Desco la prima volta, voglio capire in un colpo d'occhio come si gioca, per scegliere senza leggere
 istruzioni.
 - A 360 × 640 sopra la piega: logo, «Come giocate?» e le tre scelte, ognuna con una riga su che cosa serve.
 - Niente altro pulsante principale. «Come funziona» e «Il tuo mazzo» vanno nel piede.
@@ -99,14 +99,14 @@ Come ospite, voglio entrare al tavolo senza passare dal catalogo.
 
 **S3 · Torna al tavolo** (R1, A2)
 Come capotavola che ha chiuso la pagina per sbaglio, voglio tornare al mio tavolo con un tocco.
-- Se `tavolata.tavoli` ha un tavolo vivo, in cima all'Inizio: «Torna al tavolo ABCDE · Briscola».
+- Se `desco.tavoli` ha un tavolo vivo, in cima all'Inizio: «Torna al tavolo ABCDE · Briscola».
 
 ### Scegliere come
 
 **S4 · Tre modi, prima del gioco** (R1, A2)
 Come capotavola, voglio dire subito come giochiamo, così il resto si adatta.
 - Tre scelte grandi: **Con la TV** · **Ognuno dal suo telefono** · **Da solo contro il computer**.
-- La scelta si ricorda in `tavolata.modo` (localStorage) e porta a `#/modo/<modo>`.
+- La scelta si ricorda in `desco.modo` (localStorage) e porta a `#/modo/<modo>`.
 - Il catalogo ha in testa il modo scelto con «Cambia» (torna all'Inizio).
 
 **S5 · Che cosa serve, prima** (R1, A2)
@@ -136,7 +136,7 @@ Come capotavola, voglio arrivare al tavolo con un tocco sul gioco.
 - La scheda `#/gioco/<id>` resta per chi legge senza giocare (`#/giochi`, dal piede) e per i link diretti:
   - testata, frase, dati, 3 passi, «Regole complete»;
   - **niente «Come giocate?»**;
-  - un solo pulsante principale, che segue `tavolata.modo`;
+  - un solo pulsante principale, che segue `desco.modo`;
   - senza modo il pulsante è «Gioca» e apre un foglio con i tre modi: è l'unico caso in cui il modo si sceglie dopo
     il gioco.
 
@@ -394,8 +394,8 @@ Escono dal percorso principale: `#/giochi/classici` e `#/giochi/natale` (restano
 | Contratto | Prima | Dopo | Chi |
 |---|---|---|---|
 | `stateFor().table.tv` | — | Numero di TV collegate; il server manda lo stato a tutti quando una TV arriva o va via | base, **fatto** (`d9b436f`) |
-| `tavolata.modo` (localStorage) | — | `'tv' \| 'telefoni' \| 'computer'`, l'ultimo modo scelto | A2 |
-| `tavolata.modo.<CODICE>` (sessionStorage) | Modo del tavolo | Uguale: lo scrive l'Inizio quando apre il tavolo, lo leggono il tavolo e la partita (S14, S21) | A2, B2 |
+| `desco.modo` (localStorage) | — | `'tv' \| 'telefoni' \| 'computer'`, l'ultimo modo scelto | A2 |
+| `desco.modo.<CODICE>` (sessionStorage) | Modo del tavolo | Uguale: lo scrive l'Inizio quando apre il tavolo, lo leggono il tavolo e la partita (S14, S21) | A2, B2 |
 | `data-act` | `cast`, `ferma-tv` nella barra | `cast` solo nel passo «Collega la TV», nella striscia di S21 e in «⋯ › Ricollega la TV». Nuovo `cambia-gioco` (foglio di S27) | A2, B2 |
 | 00 §5.4 «Il pulsante TV sta sempre nella barra» | Vale | **Non vale più** | — |
 
@@ -404,7 +404,7 @@ Escono dal percorso principale: `#/giochi/classici` e `#/giochi/natale` (restano
 ## 9. Lavoro e verifica
 
 **A2 · Hub (agente PL-A), in quest'ordine, un commit per passo:**
-1. S4-S5 Inizio con i tre modi, `tavolata.modo`, `#/modo/<modo>` (S7). Toglie R6 e R8.
+1. S4-S5 Inizio con i tre modi, `desco.modo`, `#/modo/<modo>` (S7). Toglie R6 e R8.
 2. S8-S9 Dal catalogo dritti al tavolo (TV, telefoni); scheda con il riquadro del computer; scheda senza «Come
    giocate?»; nome una volta (S16). Toglie R7, R9 e R13.
 3. S10-S14 Tavolo per modo, «Collega la TV» con `table.tv`, il secondo gioco salta la preparazione. Toglie R1, R3 e

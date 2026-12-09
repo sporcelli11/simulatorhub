@@ -1,4 +1,4 @@
-# Tavolata · UX della partita (redesign)
+# Desco · UX della partita (redesign)
 
 Agente 2 · Gaming UX/UI Designer · 04/12/2026. Documento di proposta: **nessun codice è stato modificato**.
 Si collega a `04-architettura-navigazione.md` (menu ⋯ §3.12, fine partita §3.13, aiuti §5, P0-3 «Contro il

@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
-globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
+globalThis.location ??= { host: 'desco.example', origin: 'https://desco.example', pathname: '/' };
 globalThis.document ??= { documentElement: { dataset: {}, requestFullscreen(){} } };
 const { CATALOG } = await import('../../games/catalog.js');
 const { GAMES } = await import('../../games/index.js');
@@ -47,7 +47,7 @@ test('niente muri nelle pagine: inizio, catalogo, schede, regole, «Come funzion
     const t = leggibile(regoleHTML(id, { pre: 'f', opzioni: predefinite(GAMES[id].rules) }));
     assert.doesNotMatch(t, MURI, `foglio delle regole di ${id}: «${muro(t)}»`);
   }
-  const altri = { invito: invitaHTML('ABCDE') + testoInvito('ABCDE', 'https://tavolata.example/#/t/ABCDE', 'Briscola'),
+  const altri = { invito: invitaHTML('ABCDE') + testoInvito('ABCDE', 'https://desco.example/#/t/ABCDE', 'Briscola'),
     tv: tvSalottoHTML({ code: 'ABCDE' }, { table: { code: 'ABCDE', phase: 'salotto', game: null, members: [] }, me: null }) };
   for (const [dove, html] of Object.entries(altri)) assert.doesNotMatch(leggibile(html), MURI, `${dove}: «${muro(leggibile(html))}»`);
 });
@@ -84,9 +84,9 @@ test('inizio: nessuna promessa «gratis, senza pubblicità, senza account» sott
   assert.equal(html.includes('inizio-promessa'), false);
   assert.doesNotMatch(html, /senza pubblicità/i);
   try {
-    ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
+    ricordo.set('desco.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
     assert.equal(menuScreen({ view: 'inizio' }, { oggi }).html.includes('inizio-promessa'), false);
-  } finally { ricordo.set('tavolata.tavoli', null); }
+  } finally { ricordo.set('desco.tavoli', null); }
 });
 
 test('la descrizione della pagina (meta description) dice che si gioca dal browser e non promette «gratis, senza pubblicità, senza account»', () => {
@@ -97,7 +97,7 @@ test('la descrizione della pagina (meta description) dice che si gioca dal brows
 });
 
 test('l\'invito dice chi aspetta, il gioco, il link e il codice per chi lo scrive a mano (studio «Dove e contro chi»)', () => {
-  const url = 'https://tavolata.example/#/t/ABCDE';
+  const url = 'https://desco.example/#/t/ABCDE';
   assert.equal(testoInvito('ABCDE', url, 'Briscola', 'Anna'), `Anna ti aspetta a Briscola. ${url} · codice ABCDE`);
   assert.equal(testoInvito('ABCDE', url), `Ti aspettano al tavolo. ${url} · codice ABCDE`);
   assert.doesNotMatch(testoInvito('ABCDE', url, 'Briscola'), /soldi|scommess|vincit/i);

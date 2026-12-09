@@ -27,7 +27,7 @@ ACCESSI=password,codice
 # terminale di wrangler dev). «cloudflare» = Cloudflare Email Service (binding EMAIL, Workers Paid, dominio verificato).
 EMAIL_PROVIDER=registro
 # Mittente: «Nome <indirizzo@dominio>», con il dominio verificato per l'invio (obbligatorio in staging e produzione)
-# EMAIL_FROM=Tavolata <noreply@tuo-dominio.example>
+# EMAIL_FROM=Desco <noreply@tuo-dominio.example>
 
 # Turnstile (verifica che dall'altra parte ci sia una persona) su registrazione e richiesta dei codici: acceso | spento.
 # Spento di base in sviluppo, acceso di base in staging e produzione (in produzione non si spegne).

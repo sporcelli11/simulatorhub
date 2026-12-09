@@ -21,7 +21,7 @@ await mkdir(OUT, { recursive: true });
 
 const MISURE = [[360, 640], [412, 915], [1366, 768], [1920, 1080]];
 const STAGIONI = { feste: '2026-12-04T10:00:00', estate: '2026-06-15T10:00:00' };
-// pagina: rotta, oppure [rotta, modo ricordato in tavolata.modo]
+// pagina: rotta, oppure [rotta, modo ricordato in desco.modo]
 const MENU = { inizio: '/', catalogo: '/gioca', categoria: '/giochi/classici', natale: '/giochi/natale',
   scheda: '/gioco/briscola', regole: '/gioco/burraco/regole', entra: '/entra', mazzo: '/mazzo', come: '/come' };
 const wanted = new Set(process.argv.slice(2));
@@ -35,7 +35,7 @@ let totale = 0;
 async function contesto(w, h, quando, modo = null){
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800, isMobile: w < 800 });
   await ctx.clock.setFixedTime(new Date(quando));
-  if (modo) await ctx.addInitScript((m) => localStorage.setItem('tavolata.modo', m), modo);
+  if (modo) await ctx.addInitScript((m) => localStorage.setItem('desco.modo', m), modo);
   return ctx;
 }
 async function misura(p, pagina, w, h, stagione, schermo = 'telefono', opts = {}){

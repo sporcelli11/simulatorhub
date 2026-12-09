@@ -2,9 +2,9 @@
 
 Data: 04/12/2026. Autore: agente 1 della squadra del redesign (ricerca competitiva, parte B: piattaforme
 internazionali e riferimenti «telefono + TV»). Che cosa contiene: le 5 piattaforme internazionali più utili a
-Tavolata (più una sesta di complemento), provate davvero con partite contro il computer; due riferimenti per il
+Desco (più una sesta di complemento), provate davvero con partite contro il computer; due riferimenti per il
 modello «il telefono è la mano, la TV è il tavolo»; le convenzioni che i giocatori conoscono già; il confronto con
-Tavolata di oggi; raccomandazioni con priorità e file da toccare. Nessun file di codice è stato modificato.
+Desco di oggi; raccomandazioni con priorità e file da toccare. Nessun file di codice è stato modificato.
 
 Documenti vicini: `01a-benchmark-italia.md` (parte A: piattaforme italiane, Board Game Arena compresa),
 `02-benchmark-regole.md` (regole e varianti), `03-ux-partita.md` (modello d'interazione della partita),
@@ -21,7 +21,7 @@ qui si rimanda e non si ripete.
 - Le schermate dei concorrenti **non sono nel repository** (è pubblico). Stanno nella cartella di lavoro della
   squadra, `scratchpad/team/shots/<sito>/`, con l'indice `scratchpad/team/shots/INDICE-mondo.md`. Qui scrivo solo
   il nome del file, per esempio `worldofcardgames/07-rummy-tre-carte-pulsante-meld`.
-- Le schermate di Tavolata citate sono quelle del repository, in `tools/e2e/out/`. Il codice citato è quello del
+- Le schermate di Desco citate sono quelle del repository, in `tools/e2e/out/`. Il codice citato è quello del
   commit `0ada5da`.
 - Niente iPhone: tutto ciò che riguarda Safari è **DA VERIFICARE SU IPHONE**.
 
@@ -44,7 +44,7 @@ qui si rimanda e non si ripete.
   adesso; contro il computer si gioca subito e si configura dopo; regole e suggerimenti dentro il gioco; carte
   giocabili accese e le altre spente; tabella di fine mano con le voci del punteggio; nel «telefono + TV» codice corto
   + QR + indirizzo corto, posti vuoti visibili, il primo arrivato conferma che ci sono tutti.
-- **I punti deboli più gravi di Tavolata** (visti con occhi internazionali): nessun aiuto contestuale al gioco
+- **I punti deboli più gravi di Desco** (visti con occhi internazionali): nessun aiuto contestuale al gioco
   (suggerimenti, carte compatibili accese) nei giochi a combinazioni; pannello della mano del Burraco affollato, con
   azioni sempre presenti e spente invece che contestuali; fine mano e fine partita povere, sulla TV anche impaginate
   male; la TV come tavolo è poco usata (spazi vuoti, nessuna memoria dell'ultima mossa per giocatore, nessun posto
@@ -59,19 +59,19 @@ qui si rimanda e non si ripete.
 1. **Popolarità**: visite mensili stimate (Semrush) per i siti, download e recensioni per le app, numeri d'uso
    pubblicati dai siti stessi.
 2. **Varietà**: quanti giochi e quante famiglie (prese, combinazioni, solitari), quanto sono vicini a quelli di
-   Tavolata (Briscola, Burraco, Scala 40, Ramino in arrivo, Solitario in arrivo).
+   Desco (Briscola, Burraco, Scala 40, Ramino in arrivo, Solitario in arrivo).
 3. **Qualità UX riconosciuta**: aiuti per chi inizia, chiarezza sul telefono, giudizio dopo la prova.
 4. **Accessibilità per la prova**: si gioca nel browser come ospite, contro il computer, senza account.
 
 ### 1.2 Le scelte
 
-| # | Piattaforma | Popolarità (fonte) | Giochi vicini a Tavolata | Accesso per la prova | Perché è nella lista |
+| # | Piattaforma | Popolarità (fonte) | Giochi vicini a Desco | Accesso per la prova | Perché è nella lista |
 |---|---|---|---|---|---|
 | 1 | **cardgames.io** | ~**14,77 mln** di visite a luglio 2025, sessione media 23 min ([Semrush][cg-sem]); ~13,85 mln in un confronto di aprile 2026 ([Semrush][cg-sem2]) [da fonte] | Gin Rummy, Briscola, Hearts, Solitario, Scala/Rummy | Browser, nessun account, nessun nome [verificato] | Il sito di carte classiche più visitato: è «la norma» per milioni di persone |
 | 2 | **World of Card Games** | ~**530 mila** visite ad agosto 2025, ~415 mila a ottobre ([Semrush][wocg-sem], [Semrush][wocg-sem2]) [da fonte]; «LIVE 500 playing 273 tables» in home [verificato `01-home-catalogo`]; Rummy: «Games played here: 248,000», durata media 30 minuti ([pagina][wocg-rummy]) [da fonte]. Il suo Gin Rummy è distribuito anche da Arkadium («By World of Card Games») [verificato `arkadium/01-…`] | Rummy (parente stretto di Ramino, Scala 40, Burraco), Gin Rummy, Hearts | Browser, ospite con nome automatico, la partita parte da sola [verificato] | Il modello più guidato per le combinazioni: suggerimenti con frecce, pulsante «Meld» contestuale |
 | 3 | **CardzMania** | In home: 238 mila utenti, 875 mln di clic, 175 varianti, 50+ giochi [verificato `01-home-catalogo`] | Canasta (parente del Burraco), Rummy, Scopa e altri | Browser, «No Ads, No Sign Up», partita già avviata con i computer [verificato] | La più configurabile (preset + opzioni) e la più automatica nel calare |
 | 4 | **Trickster Cards** | App iOS: ~141,6 mila installazioni, 6-7 mila utenti attivi al mese ([AppGoblin][tr-app]) [da fonte]; sito web gratuito | 9 giochi a prese (Hearts, Spades, Euchre, Bridge…) | Browser, ospite con nome scelto da me (generico), tavolo privato con codice [verificato] | Il miglior flusso «gioca con gli amici»: posti, codice di 5 lettere, computer nei posti vuoti, aiuti progressivi |
-| 5 | **Solitaired** | ~**22,1 mln** di visite a novembre 2025, 26,9 mln a ottobre ([Semrush][sol-sem]) [da fonte] | Klondike e altri solitari (Tavolata ha «Solitario» in arrivo) | Browser, partita già pronta [verificato] | Il più visitato del campione: modello per suggerimento, annulla, mossa automatica, statistiche |
+| 5 | **Solitaired** | ~**22,1 mln** di visite a novembre 2025, 26,9 mln a ottobre ([Semrush][sol-sem]) [da fonte] | Klondike e altri solitari (Desco ha «Solitario» in arrivo) | Browser, partita già pronta [verificato] | Il più visitato del campione: modello per suggerimento, annulla, mossa automatica, statistiche |
 | 6* | **PlayingCards.io** (complemento) | ~109 mila visite a novembre 2025 ([Semrush][pc-sem]) [da fonte] | Rummy, Gin Rummy, Hearts, Crazy Eights su un tavolo virtuale | Browser, stanza con codice, si entra dal telefono [verificato] | L'unica piattaforma di carte del campione nata per «più dispositivi nella stessa stanza» |
 
 \* **Sovrapposizione con la parte A.** cardgames.io è anche nella parte A, ma lì è provata solo la Briscola sul
@@ -83,7 +83,7 @@ se contarla al posto di cardgames.io.
 
 | Riferimento | Popolarità (fonte) | Che cosa ho provato | Perché |
 |---|---|---|---|
-| **AirConsole** | App Android 10 mln+ download, 4,8★ su 300 mila recensioni [verificato `airconsole/02-…`, pagina di Google Play]; [sito][ac-info] | Ingresso completo: schermo grande con codice e QR, un telefono che entra, conferma del capo, catalogo sulla TV | Il riferimento più vicino a Tavolata: il browser del grande schermo è la console, i telefoni sono i controller |
+| **AirConsole** | App Android 10 mln+ download, 4,8★ su 300 mila recensioni [verificato `airconsole/02-…`, pagina di Google Play]; [sito][ac-info] | Ingresso completo: schermo grande con codice e QR, un telefono che entra, conferma del capo, catalogo sulla TV | Il riferimento più vicino a Desco: il browser del grande schermo è la console, i telefoni sono i controller |
 | **Jackbox** (jackbox.tv) | Party Pack: in genere 4-8 giocatori ([Wikipedia][jb-wiki]), più un pubblico fino a 10.000 persone ([guida][jb-stream]) [da fonte] | Ingresso dal telefono: codice + nome, codice sbagliato | Lo standard «codice di 4 lettere» delle serate in salotto; il gioco però si compra, quindi la parte TV è solo [da fonte] |
 
 ### 1.3 Scartate, e perché
@@ -180,7 +180,7 @@ fotosensibili; riordino della mano trascinando.
 
 ### 2.2 World of Card Games (Rummy, Hearts)
 
-**Perché conta.** È il modello più guidato per i **giochi a combinazioni**, la famiglia più difficile per Tavolata
+**Perché conta.** È il modello più guidato per i **giochi a combinazioni**, la famiglia più difficile per Desco
 (Burraco, Scala 40, Ramino). Gira anche su portali terzi (Arkadium) [verificato `arkadium/01-…`].
 
 **Accesso e che cosa ho provato davvero.** Ospite con nome automatico («Guest 771») [verificato `01-home-catalogo`].
@@ -309,7 +309,7 @@ tattica); mano su una sola fila illeggibile sul telefono.
 ### 2.4 Trickster Cards (Hearts)
 
 **Perché conta.** Il flusso «gioca con gli amici» più curato del campione, con aiuti progressivi per chi inizia.
-Tavolata ha lo stesso problema: far sedere persone e computer allo stesso tavolo.
+Desco ha lo stesso problema: far sedere persone e computer allo stesso tavolo.
 
 **Accesso e che cosa ho provato davvero.** Ospite con un nome generico. Tavolo privato di Hearts creato da me,
 codice d'invito, tre computer nei posti vuoti; **una mano intera** (13 prese).
@@ -366,19 +366,19 @@ come modello di selezione multipla.
 le regole in una riga; carte giocabili accese; consigli uno alla volta; conferma della carta come **opzione**
 (spenta, due tocchi, finestra); tempi di animazione dichiarati e regolabili; registro testuale delle mosse.
 
-**Da evitare:** la modalità «Compete» con classifiche (non serve a Tavolata e porta pressione); la sigla 13+ e i
+**Da evitare:** la modalità «Compete» con classifiche (non serve a Desco e porta pressione); la sigla 13+ e i
 termini d'uso all'ingresso dell'ospite.
 
 ---
 
 ### 2.5 Solitaired (Klondike)
 
-**Perché conta.** Il sito più visitato del campione [da fonte][sol-sem]. Tavolata ha «Solitario» in arrivo: qui c'è
+**Perché conta.** Il sito più visitato del campione [da fonte][sol-sem]. Desco ha «Solitario» in arrivo: qui c'è
 lo standard di suggerimento, annulla e mossa automatica.
 
 **Accesso e che cosa ho provato davvero.** Klondike su desktop: qualche mossa, un suggerimento, un annulla.
 
-**Giochi in comune o vicini.** Solitario (in arrivo in Tavolata).
+**Giochi in comune o vicini.** Solitario (in arrivo in Desco).
 
 **Le 8 dimensioni**
 
@@ -413,7 +413,7 @@ contatore di mosse e tempo discreti.
 ### 2.6 PlayingCards.io (Rummy a mano libera) · complemento
 
 **Perché conta.** È un tavolo virtuale per giocare «a distanza o nella stessa stanza»: stanza con codice, ognuno
-entra dal suo dispositivo, area privata per la mano. È il caso più vicino a Tavolata tra i siti di carte, e mostra
+entra dal suo dispositivo, area privata per la mano. È il caso più vicino a Desco tra i siti di carte, e mostra
 che cosa succede **senza** regole e **senza** un'interfaccia per il telefono.
 
 **Accesso e che cosa ho provato davvero.** Stanza «Rummy» creata dal desktop; ingresso dal Pixel 7 con il codice;
@@ -455,7 +455,7 @@ gesto.
 ### 2.7 Riferimento «telefono + TV»: AirConsole
 
 **Perché conta.** Il browser del computer o della TV fa da console, i telefoni da controller: è lo schema di
-Tavolata. 10 mln+ download dell'app controller [verificato `02-…`].
+Desco. 10 mln+ download dell'app controller [verificato `02-…`].
 
 **Che cosa ho provato davvero.** Schermo grande (TV 1920×1080) e un telefono (Pixel 7), dal primo schermo al catalogo.
 
@@ -475,7 +475,7 @@ Tavolata. 10 mln+ download dell'app controller [verificato `02-…`].
 visibili; il primo conferma «ci siamo tutti»; codice sempre visibile per chi arriva dopo.
 
 **Da evitare:** l'invito a installare l'app; la pubblicità dichiarata sullo store [verificato `02-…`]; la domanda
-«su che schermo giochi?» (Tavolata lo sa già dal percorso).
+«su che schermo giochi?» (Desco lo sa già dal percorso).
 
 ### 2.8 Riferimento «telefono + TV»: Jackbox
 
@@ -492,7 +492,7 @@ visibili; il primo conferma «ci siamo tutti»; codice sempre visibile per chi a
 **Da adottare:** codice + nome nello stesso schermo; verifica del codice mentre si scrive; «ci siamo tutti» del
 primo arrivato; spettatori.
 
-**Da evitare:** niente di specifico per Tavolata (le funzioni per lo streaming non servono).
+**Da evitare:** niente di specifico per Desco (le funzioni per lo streaming non servono).
 
 ---
 
@@ -571,12 +571,12 @@ i comandi (o la mano).
 
 ---
 
-## 5. Confronto con Tavolata oggi
+## 5. Confronto con Desco oggi
 
-Fonti per Tavolata: codice al commit `0ada5da` e schermate `tools/e2e/out/`. Dove la parte A ha già fatto il
+Fonti per Desco: codice al commit `0ada5da` e schermate `tools/e2e/out/`. Dove la parte A ha già fatto il
 confronto (contatori, mazzo, regole, difficoltà, un tocco, fine partita), rimando al suo §5.
 
-| # | Convenzione | Tavolata oggi | Giudizio |
+| # | Convenzione | Desco oggi | Giudizio |
 |---|---|---|---|
 | M1 | Carta alzata, ritocco per togliere | Burraco: la carta scelta si alza e ha un bordo giallo (`games/burraco/style.css:87`); Scala 40 uguale (`games/scala-40/style.css:81`); ritoccando si toglie (`games/burraco/ui.js:254`) | **segue** |
 | M2 | Azioni contestuali vicino alle carte | Burraco: «Cala» e «Scarta» sempre presenti sopra la mano e **spenti** quando non si può (`burraco/ui.js:224-225`); in più «Per seme», «Per valore», «Togli la scelta (n)» e due etichette «Pozzetto da prendere», «Burraco da fare» (`burraco/ui.js:228-240`). Pannello affollato (`giochi-burraco-telefono.png`) | **fa diversamente** (azioni fisse, non contestuali) |
@@ -607,11 +607,11 @@ confronto (contatori, mazzo, regole, difficoltà, un tocco, fine partita), riman
 | T9 | Spettatori | Chi non è seduto vede «Guardi la partita.» (`burraco/ui.js:177`) | **segue in parte** |
 | T10 | Interfaccia propria del telefono | Mano dedicata sul telefono, tavolo sulla TV | **segue** |
 
-**Tavolata con lo stesso metro della matrice** (giudizio mio, da schermate e codice): Menu 3 (Natale prima dei
+**Desco con lo stesso metro della matrice** (giudizio mio, da schermate e codice): Menu 3 (Natale prima dei
 Classici a dicembre) · Configurazione 2 · Preparazione 4 · Selezione 3 · Combinazioni 3 · Informazioni 3 · Feedback 3 ·
 Regole 1 · Carte 4 · UX 3.
 
-**Dove Tavolata è già meglio dei siti internazionali.** Le frasi del Burraco spiegano perché una scelta non va (WOCG
+**Dove Desco è già meglio dei siti internazionali.** Le frasi del Burraco spiegano perché una scelta non va (WOCG
 nasconde solo il pulsante). Il contatore dell'apertura a 40 della Scala 40 è sempre visibile. Ognuno sceglie il suo
 mazzo. Niente pubblicità, niente account, niente classifiche. Il telefono ha un'interfaccia sua (PlayingCards.io no).
 

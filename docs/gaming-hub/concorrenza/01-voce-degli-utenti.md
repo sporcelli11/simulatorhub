@@ -1,8 +1,8 @@
-# Concorrenti: che cosa dicono gli utenti, e che cosa fare in Tavolata
+# Concorrenti: che cosa dicono gli utenti, e che cosa fare in Desco
 
 Data: 05/12/2026. Autore: agente della ricerca sui concorrenti (voce degli utenti, passo finale).
 Che cosa contiene: i problemi che gli utenti dei giochi di carte italiani raccontano nelle recensioni e nelle
-discussioni, come falliscono i concorrenti, dove sta Tavolata oggi (con la prova nel codice), un backlog con i
+discussioni, come falliscono i concorrenti, dove sta Desco oggi (con la prova nel codice), un backlog con i
 punteggi e che cosa realizzare subito. Nessun file del repository è stato modificato.
 
 Documenti vicini: `docs/gaming-hub/redesign/01a-benchmark-italia.md` e `01b-benchmark-mondo.md` confrontano le
@@ -10,7 +10,7 @@ funzioni provate a mano. Qui contano le parole degli utenti: non si ripete quel 
 
 ## Come leggere questo rapporto
 
-- **[verificato]**: si vede nei dati raccolti (recensioni, discussioni, pagine) oppure nel codice di Tavolata, con il
+- **[verificato]**: si vede nei dati raccolti (recensioni, discussioni, pagine) oppure nel codice di Desco, con il
   link o il file e la riga.
 - **[ipotesi]**: è una mia interpretazione dei dati, oppure una cosa che non ho provato.
 - **[raccomandazione]**: che cosa propongo di fare.
@@ -34,7 +34,7 @@ funzioni provate a mano. Qui contano le parole degli utenti: non si ripete quel 
 - **I reclami più frequenti** [verificato]: blocchi e uscite che fanno perdere la partita (999 menzioni), troppa
   pubblicità (814), mazzo e computer «truccati» (736), chi abbandona o temporeggia (322), chat con sconosciuti
   tossica (292), monete e gettoni che razionano il gioco (266), computer spacciati per persone (218).
-- **Tavolata evita per progetto quasi tutta la parte economica e sociale** [verificato nel codice]: niente
+- **Desco evita per progetto quasi tutta la parte economica e sociale** [verificato nel codice]: niente
   pubblicità, monete, abbonamenti, limiti giornalieri, chat, matchmaking pubblico, tempo per turno. Però non lo dice
   da nessuna parte: nell'interfaccia non c'è né «gratis» né «pubblicità».
 - **Tre difetti sul momento d'uso centrale** [verificato con simulazioni sul codice vero]: dopo circa 3 secondi senza
@@ -70,10 +70,10 @@ funzioni provate a mano. Qui contano le parole degli utenti: non si ripete quel 
 | **Board Game Arena** | Grande piattaforma web con Premium | Muri a pagamento per giocare nella stessa casa, moderazione contestata, tempi per turno |
 | **Burraconline / Burraco e Pinelle**, **GameTwist**, **PlayOK** | Siti con abbonamenti o valuta virtuale | Voce degli utenti su Trustpilot e opinioni.it, limiti di partite al giorno |
 | **Ludopoli, Burracoreale, Flashgames, Sisal** | Siti italiani di giochi di carte | Pochi elementi (opinioni.it, Reddit): limiti al giorno, registrazione, giochi di carte di un operatore del gioco |
-| **AirConsole** | TV più telefoni come controller | Il modello più vicino a Tavolata: si vede che cosa si rompe (muri, collegamento, lentezza) |
+| **AirConsole** | TV più telefoni come controller | Il modello più vicino a Desco: si vede che cosa si rompe (muri, collegamento, lentezza) |
 | **Jackbox** | Giochi di gruppo con il telefono come controller | Riferimento per «entri con un codice»; problemi di ritorno al posto e di gioco a distanza |
 | **PlayingCards.io, Trickster Cards** | Tavoli di carte virtuali | Pochi elementi; regole della casa e accesso senza registrazione |
-| **BrisKola** e un progetto «TV come tavolo di carte» | Progetti indipendenti presentati su Reddit nel 2026 | Commenti diretti a un concetto vicino a Tavolata |
+| **BrisKola** e un progetto «TV come tavolo di carte» | Progetti indipendenti presentati su Reddit nel 2026 | Commenti diretti a un concetto vicino a Desco |
 
 Fatti di mercato, non voce degli utenti e non contati: nel 2025-2026 playcosy, burracozzy, Burraco Arena,
 briscola.ai, BrisKola e Jogada si presentano come gratis, senza pubblicità e senza registrazione; playcosy promette un
@@ -98,7 +98,7 @@ briscola.ai, BrisKola e Jogada si presentano come gratis, senza pubblicità e se
 | Trustpilot | Board Game Arena 50, cardgames.io 36, Burraconline 40, GameTwist 40, PlayOK 6, Jackbox 4, AirConsole 1 | 177 | automation-lab/trustpilot | [BGA](https://www.trustpilot.com/review/boardgamearena.com) · [cardgames.io](https://www.trustpilot.com/review/cardgames.io) · [Burraconline](https://www.trustpilot.com/review/www.burraconline.com) · [GameTwist](https://www.trustpilot.com/review/www.gametwist.com) |
 | opinioni.it | Burraconline / Burraco e Pinelle | 17 | apify--web-fetch | [opinioni.it](https://opinioni.it/burraconline/) |
 | Ricerca web | Nuovi concorrenti, Tombola in Famiglia, pagine di regole | circa 20 ricerche | apify--web-search, apify--web-fetch | fatti di mercato, non contati come voce degli utenti |
-| Codice di Tavolata | Repository, ramo `lavoro/scene` (HEAD 2cdb304) | 55 prove, 3 simulazioni | lettura del codice; simulazioni node sui moduli veri | file e righe nella sezione 5 |
+| Codice di Desco | Repository, ramo `lavoro/scene` (HEAD 2cdb304) | 55 prove, 3 simulazioni | lettura del codice; simulazioni node sui moduli veri | file e righe nella sezione 5 |
 
 Spesa Apify dichiarata dai raccoglitori: circa 0,13 + 0,3 + 0,2 + 0,1 + 1,6 USD, più una cifra non riportata per la
 ricerca su AirConsole, Jackbox e BGA; sotto il tetto di 3 USD. Questo passo finale non ha fatto richieste esterne.
@@ -178,7 +178,7 @@ ricorrenza; dove una parte è isolata, lo scrivo.
   Store 53/900 (Burraco Più: 6 recensioni arrabbiate in due settimane dopo le monete, marzo 2025); Jogatina 15/187;
   Scala 40 Online 24/150; Burraconline Elite 18/106; GameTwist 7/40.
 - **Stato.** [verificato ricorrente]. [ipotesi] Anche una valuta senza valore aggiunge tensione e fa sembrare
-  costruite le sconfitte. Vale per i gettoni di Tavolata: devono restare dentro la partita.
+  costruite le sconfitte. Vale per i gettoni di Desco: devono restare dentro la partita.
 
 #### P04 · Pubblicità troppe e troppo lunghe, che rompono la partita
 
@@ -239,7 +239,7 @@ ricorrenza; dove una parte è isolata, lo scrivo.
 - **Frequenza.** 130 menzioni, 4 fonti: AirConsole 119 recensioni Play su 220 (14 citano il limite di 2 giocatori; anche 6
   discussioni Reddit su 18 dicono lo stesso); BGA 6 (3/70 recensioni e 3 discussioni); Trustpilot 1; limiti
   giornalieri 4 (opinioni.it, Reddit).
-- **Stato.** [verificato ricorrente]. [ipotesi] È proprio il momento d'uso di Tavolata: una famiglia davanti alla TV.
+- **Stato.** [verificato ricorrente]. [ipotesi] È proprio il momento d'uso di Desco: una famiglia davanti alla TV.
 
 #### P35 · Niente pubblicità e niente denaro viene premiato, e i nuovi concorrenti lo promettono già
 
@@ -577,7 +577,7 @@ ricorrenza; dove una parte è isolata, lo scrivo.
   - «Everyone owns a phone so you never run out of controllers like you do with the Switch.» AirConsole (Android TV), Google Play, 5/5, 14/07/2021. [Scheda](https://play.google.com/store/apps/details?id=com.airconsole.androidtv)
 - **Frequenza.** 67 menzioni, 2 fonti: AirConsole 55 lodi (probabilmente gonfiate da una campagna di recensioni il
   22/06/2021 e il 14/07/2021), Reddit 8, PlayingCards.io 4.
-- **Stato.** [verificato ricorrente]. [ipotesi] È l'asticella per l'ingresso di Tavolata.
+- **Stato.** [verificato ricorrente]. [ipotesi] È l'asticella per l'ingresso di Desco.
 
 ### 4.9 Ingresso, aggiornamenti, famiglie
 
@@ -660,10 +660,10 @@ ricorrenza; dove una parte è isolata, lo scrivo.
 
 ---
 
-## 5. Tavolata oggi, schema per schema
+## 5. Desco oggi, schema per schema
 
-Stato: **già meglio** = il problema non può nascere in Tavolata; **in parte** = una parte c'è, una manca; **stesso
-difetto** = Tavolata sbaglia come i concorrenti. Le prove sono [verificato] con la lettura del codice (ramo
+Stato: **già meglio** = il problema non può nascere in Desco; **in parte** = una parte c'è, una manca; **stesso
+difetto** = Desco sbaglia come i concorrenti. Le prove sono [verificato] con la lettura del codice (ramo
 `lavoro/scene`, HEAD 2cdb304); i percorsi partono dalla radice del repository. Le righe con [simulazione] sono state
 riprodotte con node sui moduli veri.
 
@@ -690,7 +690,7 @@ riprodotte con node sui moduli veri.
 | P19 Mazzi regionali | in parte | Ognuno sceglie il mazzo sul suo schermo (`apps/hub/src/cards.js:25-44`); Napoletane disegnate da zero (`apps/hub/src/carte-napoletane.js:1-5`); indici negli angoli (`cards.js:46-60`) | Un solo mazzo regionale; nessuna prova automatica sul disegno delle carte |
 | P20 Segnali al compagno | in parte | Tressette: busso, striscio e volo strutturati, veri e pubblici, con variante `segnali` (`games/tressette/rules.js:41-47`); nessuna chat | Briscola a 4 senza segni (`games/briscola/rules.js:73-76`) |
 | P21 Chat tossica | già meglio | Nessuna chat né testo libero; si entra solo con codice o link; nomi puliti e corti (`table.js` `cleanName`) | Il capotavola toglie solo i computer (`table.js:212-218`); un link inoltrato fa sedere chiunque (`table.js:169-185, 219-231`) |
-| P22 Sconosciuti e classifiche | già meglio | Nessun matchmaking pubblico; leghe tra amici con al massimo 20 partite contate al giorno (`packages/leghe/src/privata.js:15`), computer senza punti, organizzatori con poteri e registro | La pagina promette la «Lega Tavolata» con gironi di 20 (`apps/hub/src/leghe.js:119-121`); un capotavola che perde può interrompere e la partita non conta (`table.js:133-141, 261-264`) |
+| P22 Sconosciuti e classifiche | già meglio | Nessun matchmaking pubblico; leghe tra amici con al massimo 20 partite contate al giorno (`packages/leghe/src/privata.js:15`), computer senza punti, organizzatori con poteri e registro | La pagina promette la «Lega Desco» con gironi di 20 (`apps/hub/src/leghe.js:119-121`); un capotavola che perde può interrompere e la partita non conta (`table.js:133-141, 261-264`) |
 | P23 Giocare con gli amici | in parte | Tavolo privato con codice, QR e link senza account; invito con `navigator.share` (`main.js:335-340`); «Ancora» con un tocco | [simulazione] I compagni non si scelgono: posti in ordine d'arrivo ruotati di uno (`table.js:229-231`), squadre = posto % 2 (`games/briscola/rules.js:16`), computer in coda (`table.js:209`): due amici e due computer sono sempre avversari |
 | P24 Amici a distanza | in parte | Gioco a distanza con il link (`menu.js:67-71`) | Nessuna reazione; nessun avviso del turno (vibrazione solo dopo la propria mossa, `main.js:346`); tavolo cancellato dopo 6 ore (`table.js:26, 316`) |
 | P25 Stessa stanza | in parte | La TV riceve solo la vista pubblica, il telefono tiene la mano, tre modi (`menu.js:67-71`) | Nessuna entrata «questo schermo è il tavolo» dalla pagina d'inizio (`menu.js:109-124`); la frase per la TV a `tv-salotto.js:47` non si raggiunge; la roadmap la descrive ancora (`docs/gaming-hub/07-roadmap.md:28`) |
@@ -728,10 +728,10 @@ Conteggio: già meglio 10, in parte 23, stesso difetto 2.
   (`games/briscola/bot.js:3, 22`): il codice non lo fa, e la prova dei livelli controlla solo «bravo» contro «facile».
   La scelta del livello promette a tutti «Bravo: si ricorda le carte uscite» (`apps/hub/src/menu.js:208`): per la
   Briscola oggi non è vero.
-- «Rivedi i suggerimenti» (`main.js:402`) azzera chiavi mai scritte (`tavolata.guida.*`); in pratica torna solo il
-  suggerimento del trascinamento. **Sistemato** (ramo `ci/piccole`): il pulsante azzera `tavolata.aiuto.*`, cioè la
+- «Rivedi i suggerimenti» (`main.js:402`) azzera chiavi mai scritte (`desco.guida.*`); in pratica torna solo il
+  suggerimento del trascinamento. **Sistemato** (ramo `ci/piccole`): il pulsante azzera `desco.aiuto.*`, cioè la
   mano disegnata, l'unico aiuto che legge un ricordo (`store.js`, `AIUTI`); la mano torna anche senza ricaricare
-  (`gesti.js`, `azzera`) e la conferma dice proprio questo. `tavolata.intro` e `tavolata.giocato.<id>` restano scritti
+  (`gesti.js`, `azzera`) e la conferma dice proprio questo. `desco.intro` e `desco.giocato.<id>` restano scritti
   e non letti (P15). Prove: `test/hub/aiuti.test.mjs`, `tools/e2e/hub-tavolo.mjs`.
 - Le schermate in `tools/e2e/out` (per esempio `giochi-briscola-telefono.png`) non corrispondono al codice di oggi
   (`apps/hub/src/partita.js:107-110`, `games/briscola/ui.js:41`): vanno rigenerate prima di usarle come prova.
@@ -748,8 +748,8 @@ sforzo × 0,15.**
 - **Frequenza**: dal numero di menzioni dello schema che la voce risolve davvero: 500 o più = 5; 200-499 = 4;
   100-199 = 3; 40-99 = 2; meno di 40 = 1. Dove la voce risolve solo una parte, scendo di un punto.
 - **Impatto**: quanto cambia l'esperienza nel momento d'uso (TV e telefoni, partita tra amici, da soli). Dove
-  Tavolata ha già tolto la causa, l'impatto riguarda solo il resto.
-- **Vantaggio**: quanto distingue Tavolata dai concorrenti visti.
+  Desco ha già tolto la causa, l'impatto riguarda solo il resto.
+- **Vantaggio**: quanto distingue Desco dai concorrenti visti.
 - **Strategia**: quanto è vicino al cuore del prodotto (telefono come mano, TV come tavolo, famiglie, regole
   tradizionali, mai denaro).
 - **Subito**: sì solo se taglia S o M, nessuna infrastruttura nuova (account, matchmaking, pagamenti, notifiche push),
@@ -804,7 +804,7 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    della pagina (anche la TV). In `tick()` una mossa illegale del computer ricade su `legal[0]`. File:
    `apps/hub/src/net.js:43-49`, `main.js:255-257, 273`, `salotto.js:176-178`, `services/signal/src/worker.js`,
    `dev-server.js`, `services/table/src/durable.js`, `table.js:283-284`, `test/signal/worker.test.mjs`. Perché: è il
-   reclamo più frequente (999) e Tavolata, che la partita la tiene, dice al giocatore che è sparita.
+   reclamo più frequente (999) e Desco, che la partita la tiene, dice al giocatore che è sparita.
 
    #### Telefono sempre collegato: che cosa abbiamo preso da Super Shot
 
@@ -813,7 +813,7 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    nostro: `apps/hub/src/net.js` e `apps/hub/src/sveglia.js`. Prove: `test/hub/rete.test.mjs`,
    `test/hub/sveglia.test.mjs` (orologio finto), `tools/e2e/hub-rete.mjs`.
 
-   | Tecnica di Super Shot | In Tavolata | Perché |
+   | Tecnica di Super Shot | In Desco | Perché |
    |---|---|---|
    | Blocco dello schermo ripreso dopo un rilascio o un rifiuto a pagina visibile, con attese di 1, 2, 4, 8 s (`createWakeKeeper`) | Preso: `RIPROVA_MS`, poi ogni 8 s, solo a pagina visibile e solo se serve | Prima restava perso fino al ritorno della pagina, e lo schermo si spegneva a metà partita |
    | Blocco chiesto di nuovo a ogni tocco: iPhone vuole un gesto dopo lo schermo spento | Preso: `pointerup` e `click` passivi sul documento (con il dito l'attivazione dell'utente arriva al sollevamento, non a `pointerdown`); con il blocco tenuto non fa niente | Costa un confronto per tocco. DA VERIFICARE SU IPHONE |
@@ -826,7 +826,7 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
    | (nostro) Messaggio a collegamento chiuso: `send()` → false e un tentativo subito, al più uno al secondo; dopo un messaggio partito, 4 s per una risposta qualunque | Nuovo | Il tavolo risponde sempre a quel collegamento: `handle()` dà `fail()` (errore a chi ha mandato) o `done()` (stato a tutti, chi ha mandato compreso), in `durable.js` e in `dev-server.js`. Non risponde solo se il tavolo è stato cancellato (la GET dà 404: «Tavolo non trovato», giusto) o se il motore lancia un errore (il rientro riceve lo stato) Il tavolo può però rispondere tardi quando aspetta una lega (`lega`, oppure `via` e `ancora` in fila dietro la consegna del rapporto di fine partita): questi messaggi non aprono la finestra di 4 s (`LENTI` in `net.js`). |
 
    Non presi. Il racconto della caduta per il computer (`createDropStory`, `closeMotivo`): è telemetria, e in
-   Tavolata l'ospite non lascia dati. Il velo «Tocca lo schermo per riprendere» (`createResumeVeil`): serve a far
+   Desco l'ospite non lascia dati. Il velo «Tocca lo schermo per riprendere» (`createResumeVeil`): serve a far
    ripartire insieme sensori e blocco; qui i sensori di movimento non ci sono e il tocco chiede già il blocco. I
    tentativi più lenti dopo il decimo (`retryPlan`, uno ogni 10 s): il nostro tetto è già 8 s; la GET di `cerca()`
    parte una volta per tentativo non riuscito e una alla volta, quindi a rete giù al più una ogni 8 s.
@@ -940,7 +940,7 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     «niente tempo per turno, nessuno ti caccia»; in ogni foglio delle regole «Il computer vede solo le sue carte e
     gioca le mosse che puoi fare tu»; una prova «niente muri» (Premium, VIP, Gold, abbonamento, sblocca). File:
     `menu.js:109-124, 263-271`, `main.js:335-340`, `apps/hub/index.html`, `games/guide.js`,
-    `test/hub/catalogo.test.mjs`. Testi con la skill `scrittura-tavolata`.
+    `test/hub/catalogo.test.mjs`. Testi con la skill `scrittura-desco`.
     **Fatto** (ramo `ci/inizio`, 06/12): sotto il marchio «Gratis, senza pubblicità, senza account» sugli schermi da
     600 px in su; sul telefono solo «Gratis», perché la riga intera porta l'Inizio a 19 parole contro il tetto di 15
     (`redesign/09-pelle-sul-tavolo.md` §2.5, decisione G9): la riga intera anche sul telefono è una scelta dell'utente.
@@ -1025,15 +1025,15 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     Dopo la #12.
 24. **Segni nella Briscola a 4.** **Non subito**: la ricerca nomina i segni (`carte-italiane.md:106, 111-112`) ma
     l'elenco va preso da una fonte prima del codice.
-25. **Ti avvisa quando tocca a te.** Vibrazione breve e titolo «Tocca a te · Tavolata»; scelta «Silenzioso». File:
+25. **Ti avvisa quando tocca a te.** Vibrazione breve e titolo «Tocca a te · Desco»; scelta «Silenzioso». File:
     `main.js:346, 444`, `menu-tavolo.js`, `store.js`.
     **Fatto** (ramo `ci/avvisi`): `apps/hub/src/turno.js` (chiamato da `step()` in `main.js` dopo il disegno): sul
     telefono seduto in partita il turno è il nastro «Tocca a te» disegnato sulla mano (non «hai una mossa valida»: nel
     Mercante in rete chi ha carte può sempre venderle, ma il turno è del mercante). Quando il turno passa a te una
     vibrazione di 120 ms, una volta sola, mai sul primo stato dopo il collegamento, mai sui ridisegni e mai quando gli
-    altri posti sono tutti del computer (non aspetti nessuno); il titolo «Tocca a te · Tavolata» finché tocca a te,
-    «Tavolata» quando hai giocato o il tavolo non c'è più (404). Nel menu «⋯» «Quando tocca a te: Vibra · Silenzioso»
-    (chiave `tavolata.silenzioso`), solo dove c'è `navigator.vibrate` e il dito (`pointer: coarse`): non sul computer.
+    altri posti sono tutti del computer (non aspetti nessuno); il titolo «Tocca a te · Desco» finché tocca a te,
+    «Desco» quando hai giocato o il tavolo non c'è più (404). Nel menu «⋯» «Quando tocca a te: Vibra · Silenzioso»
+    (chiave `desco.silenzioso`), solo dove c'è `navigator.vibrate` e il dito (`pointer: coarse`): non sul computer.
     Prove: `test/hub/turno.test.mjs` (anche una partita intera di Mercante in rete a 3), `test/hub/aiuti.test.mjs`,
     `tools/e2e/hub-tavolo.mjs` (con le schede nascoste emulate: Chromium senza finestra non nasconde le schede).
     Non provato su telefoni veri: il browser vibra solo con la pagina in vista, e Chrome rallenta i timer delle schede
@@ -1071,11 +1071,11 @@ A parità di totale l'ordine segue impatto, poi sforzo, poi frequenza.
     suo nome). La stessa persona che interrompe di nuovo la stessa partita nello stesso giorno non aggiunge righe: «Anna
     ha interrotto 2 partite: …» (lo storico tiene 60 righe e una fila di interruzioni le spingeva fuori). La conferma
     lo dice prima, in una riga, solo se la lega è ancora in corso (`table.lega.fine`): a lega finita la lega non
-    scrive niente. La Lega Tavolata non promette più gironi, promozioni e stagioni (le regole di `pubblica.js` non
+    scrive niente. La Lega Desco non promette più gironi, promozioni e stagioni (le regole di `pubblica.js` non
     sono collegate a nessun server): «In arrivo» e «Non ha una data. Prima servono l'account, che resterà
     facoltativo, e regole contro chi gioca con due nomi o si accorda con l'avversario.» Prove:
     `test/leghe/servizi.test.mjs`, `storico.test.mjs`, `pagine.test.mjs`, `tools/e2e/hub-leghe.mjs`.
-32. **Browser troppo vecchi.** Un controllo in `index.html` mostra «Questo browser è troppo vecchio per Tavolata: prova
+32. **Browser troppo vecchi.** Un controllo in `index.html` mostra «Questo browser è troppo vecchio per Desco: prova
     con Chrome aggiornato» invece della pagina bianca. **Fatto** (ramo `ci/piccole`): `browserMancano()` in
     `apps/hub/index.html` (moduli, sintassi ES2021, `Array.prototype.at`, WebSocket, proprietà CSS; Chromium 94
     passa) e l'avviso «Browser troppo vecchio», con un testo apposta per la TV. Prove:
@@ -1145,7 +1145,7 @@ sigillato (#2) e quella del tavolo leggibile (G12, #9).
   un saldo, mai un limite giornaliero, mai un premio fuori dalla partita.
 - **Mai gioco automatico sull'interruzione** [raccomandazione]. Il computer al posto di una persona solo se il
   capotavola lo chiede, con l'etichetta, e reversibile (#6). Il contrario è il reclamo WhatWapp del 2026.
-- **Niente chat libera, niente matchmaking pubblico** [raccomandazione]. Lasciare la «Lega Tavolata» pubblica ferma
+- **Niente chat libera, niente matchmaking pubblico** [raccomandazione]. Lasciare la «Lega Desco» pubblica ferma
   finché i tavoli aperti della lega (#17) non sono provati; scrivere prima il piano contro account multipli,
   collusione e moderazione.
 - **Mazzi regionali** [raccomandazione]. Dopo le Napoletane, le Piacentine e le Trevisane (#21), con la prova automatica
@@ -1193,7 +1193,7 @@ sigillato (#2) e quella del tavolo leggibile (G12, #9).
 - **Guasti tecnici.** Il download dei dataset Apify ha risposto 403: tutto è passato a pagine. Due ricerche web sono
   scadute (Mercante in fiera; lo sviluppatore di Scala 40 Online, non verificato). Il numero di installazioni non è
   stato controllato per Tombola, Sette e mezzo e Scala 40.
-- **Lato Tavolata.** Lettura del codice e simulazioni node, nessun `npm test`, nessuna build, nessun dispositivo vero.
+- **Lato Desco.** Lettura del codice e simulazioni node, nessun `npm test`, nessuna build, nessun dispositivo vero.
   Lo scivolamento delle scene (P09) è da lettura, non riprodotto. Le schermate e2e in `tools/e2e/out` sono vecchie.
 
 ### 9.2 Che cosa rilanciare, e quando
@@ -1217,7 +1217,7 @@ menzioni di TV, Chromecast, AirPlay e stessa stanza (oggi 0 su circa 3.100); chi
 Lacune da colmare a mano, senza raccolta automatica dietro un accesso: gruppi Facebook di burraco e briscola (lettura,
 niente nomi), recensioni Steam di Jackbox, CardzMania, l'app Scopa! che dichiara VoiceOver.
 
-Lato Tavolata, prima di ripetere il confronto: prove L2 con 4-8 telefoni e una TV vera (latenza, specchio, Chromecast);
+Lato Desco, prima di ripetere il confronto: prove L2 con 4-8 telefoni e una TV vera (latenza, specchio, Chromecast);
 iPhone per wake lock e memoria del browser (DA VERIFICARE SU IPHONE); schermate e2e rigenerate dal codice di oggi.
 
 Tetto di spesa: sotto 1,5 USD a trimestre con questo piano.

@@ -56,7 +56,7 @@ export const profiloVecchio = (impronta) => !String(impronta).startsWith(`scrypt
 export async function volteCompromessa(password, { fetch = globalThis.fetch, timeoutMs = 3000 } = {}){
   const sha1 = createHash('sha1').update(password.normalize('NFKC'), 'utf8').digest('hex').toUpperCase();
   const r = await fetch(`https://api.pwnedpasswords.com/range/${sha1.slice(0, 5)}`, {
-    headers: { 'add-padding': 'true', 'user-agent': 'tavolata-controllo-password' },
+    headers: { 'add-padding': 'true', 'user-agent': 'desco-controllo-password' },
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!r.ok) throw new Error(`Pwned Passwords ha risposto ${r.status}`);

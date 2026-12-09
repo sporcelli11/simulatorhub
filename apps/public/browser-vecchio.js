@@ -17,7 +17,7 @@ function browserMancano(w){
   /* Ogni browser con Array.prototype.at (Chromium 92, Firefox 90, Safari 15.4) capisce già ?. ?? ||= &&= (Chromium 85,
      Firefox 79, Safari 14): senza il segno di browser-sintassi.js ma con at, quel file non è arrivato (rete) e la
      pagina non si ferma per questo. */
-  if (w.tavolataSintassi !== true && !at) m.push('sintassi');
+  if (w.descoSintassi !== true && !at) m.push('sintassi');
   if (!at) m.push('at');
   if (!w.WebSocket) m.push('websocket');
   if (!w.CSS || typeof w.CSS.supports !== 'function' || !w.CSS.supports('color', 'var(--prova)')) m.push('css');

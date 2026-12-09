@@ -20,7 +20,7 @@ Questo documento **segnala**; il codice dell'hub e dei giochi non è stato tocca
 | Intestazioni delle pagine | `apps/public/_headers` → `dist/_headers` | `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `X-Frame-Options: DENY` |
 
 **Ospiti.** Chi gioca non ha account: il telefono genera una chiave casuale da 128 bit (`localStorage`
-`tavolata.chiave`), la manda nel saluto `ciao`, il tavolo ne tiene solo l'impronta SHA-256 (`hashKey`). Con la stessa
+`desco.chiave`), la manda nel saluto `ciao`, il tavolo ne tiene solo l'impronta SHA-256 (`hashKey`). Con la stessa
 chiave si ritrova il posto. Nessun dato va in un database: lo stato vive nel Durable Object e scade.
 
 **Limiti già presenti.** Messaggi WebSocket fino a 4.096 caratteri, solo testo, JSON; 30 persone e 4 TV per tavolo;

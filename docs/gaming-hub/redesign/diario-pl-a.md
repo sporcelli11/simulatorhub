@@ -31,11 +31,11 @@ File: `games/catalog.js`, `games/guide.js`, `apps/hub/src/{regole,store,icons,me
   stagione) → In arrivo → Tre modi → piede «Niente denaro, mai: si gioca per il gusto di giocare.».
 - `#/gioco/<id>/computer`: posti (se più scelte), livello Facile/Normale/Bravo, «Regole: classiche · Cambia», nome se
   manca, «Inizia». `follow()` manda `gioco` con le opzioni, `bot` × (posti − 1) con il livello, poi `via`. Ricorda la
-  scelta in `tavolata.computer.<id>`.
+  scelta in `desco.computer.<id>`.
 - Uscita: freccia del salotto e «Lascia il tavolo» chiedono conferma, mandano `esci`, dimenticano il posto e il
   tavolo, tornano a `#/` (con 1,5 s di riserva se il server non risponde). In partita il testo onesto: «Lasci la
   partita?» e il posto resta.
-- Menu «⋯» (`menu-tavolo.js`): Regole, TV, Invita, Il tuo mazzo, Conferma la carta (`tavolata.conferma`), Interrompi
+- Menu «⋯» (`menu-tavolo.js`): Regole, TV, Invita, Il tuo mazzo, Conferma la carta (`desco.conferma`), Interrompi
   (solo il capotavola in partita), Lascia il tavolo. Gestori `menu-tavolo`, `regole`, `esci` in `main.js`.
 - Chi arriva tardi: «Partita in corso» con «Regole di {Gioco}» e «Torna all'inizio»; se il nome manca lo si scrive
   lì. Quando la fase cambia e non è `partita`, il telefono rimanda `ciao` da solo. Con il server di PL-C (seduto a
@@ -142,7 +142,7 @@ senza problemi.
 
 | Criterio | Stato |
 |---|---|
-| A-1 Classici primi al 04/12 e al 15/06, niente `tavolata.mondo`, niente rosso pieno | **Fatto**: prova `catalogo.test.mjs` (tre date) e `hub-tavolo`; `#C8362F` non c'è più nell'hub; il Natale ha solo bordo, stellina e nastrino |
+| A-1 Classici primi al 04/12 e al 15/06, niente `desco.mondo`, niente rosso pieno | **Fatto**: prova `catalogo.test.mjs` (tre date) e `hub-tavolo`; `#C8362F` non c'è più nell'hub; il Natale ha solo bordo, stellina e nastrino |
 | A-2 a 360×640 campo del codice e una carta entro 640 px | **Fatto** (screenshot: codice a 220 px, Briscola a 535 px) |
 | A-3 computer per i 9 giochi, entro 5 s, posti giusti, «bravo» | **Fatto**: `hub-giochi`, 118-160 ms |
 | A-4 il capotavola lascia dal salotto, Bruno capotavola entro 2 s | **Fatto**: `hub-tavolo`, 29-45 ms |
@@ -173,10 +173,10 @@ si sceglie prima del gioco (08). A13 (TV in attesa) era già fatto (passo 5) e r
 ## Documento 08: il modo prima del gioco (lavoro «A2», 08 §9)
 
 Ripresa del 04/12 dopo la decisione G8 dell'utente. Unito `redesign/base` fino a `39bfb79` (documento 08 e
-`table.tv` nel server), `npm test` 462 (461 verdi, 1 «todo» di PL-C). Valori di `tavolata.modo` e di
-`tavolata.modo.<CODICE>`: `'tv' | 'telefoni' | 'computer'` (08 §8.2); quelli vecchi `'insieme'` e `'solo'` spariscono.
+`table.tv` nel server), `npm test` 462 (461 verdi, 1 «todo» di PL-C). Valori di `desco.modo` e di
+`desco.modo.<CODICE>`: `'tv' | 'telefoni' | 'computer'` (08 §8.2); quelli vecchi `'insieme'` e `'solo'` spariscono.
 
-### A2-1 · S4, S5, S7: l'Inizio con i tre modi, `tavolata.modo`, `#/modo/<modo>`
+### A2-1 · S4, S5, S7: l'Inizio con i tre modi, `desco.modo`, `#/modo/<modo>`
 
 File: `apps/hub/src/menu.js`, `apps/hub/src/menu.css`, `apps/hub/src/main.js`, `test/hub/catalogo.test.mjs`, questo diario.
 
@@ -186,7 +186,7 @@ File: `apps/hub/src/menu.js`, `apps/hub/src/menu.css`, `apps/hub/src/main.js`, `
   dall'Inizio il catalogo, il benvenuto, «Tre modi di giocare» e i collegamenti in testata (R6).
 - `#/modo/tv|telefoni|computer`: il modo in testa con «Cambia» (torna all'Inizio), Classici poi Natale (contro il
   computer solo i 9 giochi con il computer), In arrivo in fondo senza azione. Entrare nella rotta scrive
-  `tavolata.modo`. Gli scaffali non hanno più «Tutti ›» (R8): le categorie restano raggiungibili da `#/giochi`.
+  `desco.modo`. Gli scaffali non hanno più «Tutti ›» (R8): le categorie restano raggiungibili da `#/giochi`.
 - La scheda torna al catalogo del modo (o a `#/giochi` se il modo non c'è).
 - Prove: i Classici primi nel catalogo dei tre modi in tre date; l'Inizio ha i tre modi e niente carte di gioco;
   contro il computer 9 giochi.
@@ -204,7 +204,7 @@ File: `apps/hub/src/main.js`, `apps/hub/src/menu.js`, `apps/hub/src/menu-tavolo.
   e riporta al catalogo del modo (`#/modo/<modo>`); anche l'«indietro» del browser o del telefono lascia il tavolo
   (manda `esci` e lo dimentica, niente «Torna al tavolo» per un tavolo vuoto).
 - Scheda `#/gioco/<id>`: niente «Come giocate?» e niente riga della difficoltà (R7, resta l'etichetta). Un solo
-  pulsante grande secondo `tavolata.modo`: con la TV e con i telefoni «Apri il tavolo» (con il modo e «Cambia modo»);
+  pulsante grande secondo `desco.modo`: con la TV e con i telefoni «Apri il tavolo» (con il modo e «Cambia modo»);
   contro il computer il riquadro di S9; senza modo (link diretto, `#/giochi`) «Gioca», che apre il foglio dei tre modi
   (`#foglio-modi`): «Da solo» mostra il riquadro nella scheda, gli altri aprono il tavolo. Per Tombola e Mercante
   contro il computer: «Qui il computer non gioca…» e «Gioca con altre persone».
@@ -215,7 +215,7 @@ File: `apps/hub/src/main.js`, `apps/hub/src/menu.js`, `apps/hub/src/menu-tavolo.
   saluto non passa (tavolo pieno) torna il modulo con l'errore. «Cambia» accanto al proprio nome nell'elenco dei
   seduti apre il foglio del nome (`#foglio-nome`): il server lo aggiorna con `ciao` (PL-C); a partita iniziata
   «Entrerai come Pino · Cambia».
-- Modi del tavolo ora `tv | telefoni | computer` (`tavolata.modo.<CODICE>`); il passo della TV del salotto c'è solo
+- Modi del tavolo ora `tv | telefoni | computer` (`desco.modo.<CODICE>`); il passo della TV del salotto c'è solo
   con la TV o senza modo (chi diventa capotavola entrando con il codice). Il resto del salotto è A2-3.
 - `design-check`: catalogo del modo (TV, computer), scheda in modo computer, foglio dei modi e foglio del nome; chi
   apre il tavolo parte dal catalogo con la TV.
@@ -555,7 +555,7 @@ Unita prima la base (7e2aaad, G11 e doc 10) in `redesign/pl-a`: merge 5fc3a35. N
     tutti così.
 - **`gesti.css`** (in `hub.css`, ultimo): niente regole vietate per le TV. È aggiunto alla prova del CSS delle TV.
 - **Mano disegnata**: una carta con una mano (SVG disegnato qui) va dalla prima carta giocabile al punto d'arrivo
-  (il tavolo se c'è), 1,8 s, una volta sola (`tavolata.aiuto.trascina`; anche il primo trascinamento riuscito la
+  (il tavolo se c'è), 1,8 s, una volta sola (`desco.aiuto.trascina`; anche il primo trascinamento riuscito la
   spegne). Senza testo. Parte 700 ms dopo che serve, così non si sovrappone alla distribuzione.
 - Parole: nessun testo nuovo (0 parole in più su ogni schermata).
 

@@ -1,4 +1,4 @@
-# Tavolata · catalogo unificato e prioritizzato
+# Desco · catalogo unificato e prioritizzato
 
 Stato: consolidamento del 03/12/2026 delle cinque ricerche in `ricerca/`. **Nessuna ricerca nuova**: qui si unisce, si
 riconcilia e si ordina. Le fasce sono una proposta: decide l'utente. Le regole complete **non** sono ripetute: ogni
@@ -324,7 +324,7 @@ Fonte: PI §2.3–2.4 (EUIPO e USPTO consultati; UIBM in parte; **TMview non con
 | Smorfia (parola descrittiva) | folclore | «Smorfia» come nome di prodotto; illustrazioni di un'edizione | — |
 
 Regole generali (PI §2.4): nome comune italiano in minuscolo nel testo; mai «tipo X» o «stile X» con X marchio; il nome
-del prodotto e degli scaffali non coincide mai con il nome di un gioco; «Tavolata» stesso **non è stato verificato**.
+del prodotto e degli scaffali non coincide mai con il nome di un gioco; «Desco» stesso **non è stato verificato**.
 
 ## 7. Giochi delle feste
 
@@ -383,7 +383,7 @@ indipendenti (PI §6.3), e si riscrivono con parole nostre.
 | # | Verifica | Per che cosa | Chi |
 |---|---|---|---|
 | 1 | **Parere legale su gettoni e minorenni**: art. 721 c.p., d.lgs. 41/2024 (letto solo l'art. 1), posizione ADM sulla valuta virtuale, PEGI | Sette e mezzo e Mercante in fiera (fascia 1); Poker, Blackjack (fascia 4); decisione n. 2 | legale + utente |
-| 2 | **Registri dei marchi a mano su TMview**: Mercante in fiera, Tombola, Reversi, Forza 4, Sette e mezzo, Scala 40, Burraco (classe 41), Non t'arrabbiare, Mafia, Yatzy; e il nome «Tavolata» | nomi dei giochi di fascia 1 e del prodotto | utente o consulente |
+| 2 | **Registri dei marchi a mano su TMview**: Mercante in fiera, Tombola, Reversi, Forza 4, Sette e mezzo, Scala 40, Burraco (classe 41), Non t'arrabbiare, Mafia, Yatzy; e il nome «Desco» | nomi dei giochi di fascia 1 e del prodotto | utente o consulente |
 | 3 | Rilettura sulla fonte dei giochi di fascia 1 non ancora scritti: Cucù, Mercante in fiera (distribuzione iniziale), Rubamazzo, Asino, Oca (numerazione), Nomi-cose-città (punteggio: 20 punti solo in FE) | pacchetto delle feste | agente |
 | 4 | **Codice di gara FIBUR** (non recuperato) e scelta del codice di riferimento | Burraco | agente |
 | 5 | **Regolamento FID** (pagina non individuata): orientamento della damiera, gerarchia delle prese, «soffio» | Dama italiana | agente |

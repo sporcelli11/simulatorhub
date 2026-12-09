@@ -2,7 +2,7 @@
 // l'albo d'oro. Gira nel Durable Object «Lega» (services/lega/src/durable.js) e nel server di sviluppo.
 // Progetto e regole: docs/gaming-hub/leghe/01-progetto.md §4.
 //
-// Identità: come al tavolo, ogni dispositivo ha una chiave segreta (tavolata.chiave); qui si conserva solo la sua
+// Identità: come al tavolo, ogni dispositivo ha una chiave segreta (desco.chiave); qui si conserva solo la sua
 // impronta (hashKey, SHA-256), mai la chiave. Chi crea la lega la amministra. Nessun dato oltre al nome scelto.
 // Le partite le registra solo il server del tavolo (Durable Object «Table»), mai il telefono: registra() non è
 // raggiungibile da fuori (vedi services/signal/src/worker.js).

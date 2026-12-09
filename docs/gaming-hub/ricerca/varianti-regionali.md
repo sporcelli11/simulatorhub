@@ -48,7 +48,7 @@ che in un'altra zona diventano un gioco con un altro nome:
 - la briscola con gli accusi, che in Toscana «viene considerata un gioco diverso chiamato 151» (WP-BR);
 - briscola a cinque, Venceslao, Mariaggia (WP-VB): giochi a sé.
 
-**Escluse perché valgono solo con le carte francesi** (Tavolata usa il mazzo italiano da 40):
+**Escluse perché valgono solo con le carte francesi** (Desco usa il mazzo italiano da 40):
 
 - il fante e la donna che si scambiano di valore. WP-BR: in Toscana «il fante (chiamato gobbo) e la donna si
   invertono». PG-BR: «many players, especially in the south, reverse the role of the Queen and Jack». Con le carte
@@ -793,7 +793,7 @@ Briscola, `treSette` passa tra le riserve (§4.2).
 
 ### 4.1 Note per chi le fa
 
-Testi (aiuto dell'opzione, `help`), da rivedere con `.claude/skills/scrittura-tavolata/SKILL.md` quando si scrive il
+Testi (aiuto dell'opzione, `help`), da rivedere con `.claude/skills/scrittura-desco/SKILL.md` quando si scrive il
 codice:
 
 1. **Briscola `partita`**. Aiuto: «Al meglio di 3: vince chi vince 2 smazzate. 60 pari non conta.» Oggi la partita è

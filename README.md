@@ -1,4 +1,4 @@
-# Tavolata (repository SimulatorHub)
+# Desco (repository SimulatorHub)
 
 Gaming hub web di giochi di carte e da tavolo tradizionali: **il telefono è la tua mano, la TV è il tavolo**.
 Si apre il sito su una TV o un computer, compare un codice; ognuno entra dal proprio telefono, senza installare niente.

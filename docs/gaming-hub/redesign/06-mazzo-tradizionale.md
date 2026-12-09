@@ -152,7 +152,7 @@ Nelle mani e sui tavoli larghi la carta resta come la tradizione.
 «Mai». Funziona così:
 
 - è un attributo su `<html>`, `data-carte-indici="auto|si|no"`, che `cards.css` legge;
-- `setIndici()` lo cambia e lo ricorda sul dispositivo, in `tavolata.indici`;
+- `setIndici()` lo cambia e lo ricorda sul dispositivo, in `desco.indici`;
 - per aggiungere un contesto basta una riga di CSS, senza toccare i giochi;
 - l'attributo ha un nome diverso da `data-indici` dei pulsanti perché `main.js` cerca i pulsanti con
   `closest('[data-indici]')`, e `<html>` non deve corrispondere.

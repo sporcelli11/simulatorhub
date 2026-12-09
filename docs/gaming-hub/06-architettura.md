@@ -1,4 +1,4 @@
-# Tavolata · architettura
+# Desco · architettura
 
 Fonti: `01-audit.md` (che cosa c'era), `ricerca/fattibilita-tecnica.md` (che cosa è possibile, con i riferimenti).
 **Fatto** = nel repository con prove automatiche; **previsto** = progettato, non costruito.

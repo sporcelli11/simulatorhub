@@ -217,7 +217,7 @@ try {
   assert.ok(mosseSenzaRete >= 1, 'Bruno ha giocato mentre Anna era senza rete');
   assert.equal(toccaA('Anna'), true, 'ora tocca ad Anna: il tavolo la aspetta');
   assert.equal(hash(anna), `#/t/${code}`); assert.equal(hash(tv), `#/tv/${code}`);
-  const ricordati = await anna.evaluate(() => localStorage.getItem('tavolata.tavoli') || '');
+  const ricordati = await anna.evaluate(() => localStorage.getItem('desco.tavoli') || '');
   assert.ok(ricordati.includes(code), 'il tavolo resta tra gli ultimi aperti (niente dimenticaTavolo)');
 
   step('torna la rete: telefono e TV riprendono lo stesso tavolo');

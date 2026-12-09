@@ -17,7 +17,7 @@ const senzaPassword = (u) => { try { const x = new URL(u); if (x.password) x.pas
 
 async function main(){
   if (!url){ console.error('Manca MIGRATION_DATABASE_URL (ruolo proprietario dello schema). Vedi .env.example.'); return 2; }
-  const { db, chiudi } = creaDb(url, { max: 1, applicationName: 'tavolata-migrazioni' });
+  const { db, chiudi } = creaDb(url, { max: 1, applicationName: 'desco-migrazioni' });
   try {
     const v = await versioneServer(db);
     if (v < 160000){ console.error(`Postgres ${v}: serve la versione 16 o successiva.`); return 1; }

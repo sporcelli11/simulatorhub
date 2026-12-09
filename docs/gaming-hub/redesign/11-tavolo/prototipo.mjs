@@ -1,4 +1,4 @@
-// Genera prototipo.html: disegno statico del «tavolo leggibile» (doc 11) con le carte vere di Tavolata.
+// Genera prototipo.html: disegno statico del «tavolo leggibile» (doc 11) con le carte vere di Desco.
 // Uso: node prototipo.mjs <cartella-repo> <cartella-tavolo>
 // Legge dal repository (senza toccarlo): cards.js (carte vere), tokens.css, cards.css; i caratteri da node_modules;
 // le schermate di oggi da <tavolo>/oggi-jpg/. Scrive <tavolo>/prototipo.html.
@@ -93,7 +93,7 @@ function scopaTv(){
   const carte = caselle(SC_TAVOLA, 12, cw, (c) => c === 'D2'
     ? `${nap(c, cw, 'ultima')}${ultimaDi('D', 4)}` : nap(c, cw));
   return `<div class="tv" data-gioco="scopa">
-  <div class="tv-barra" data-zona="stato"><b class="logo">${ico('cards')}Tavolata</b><b class="gioco">Scopa</b>
+  <div class="tv-barra" data-zona="stato"><b class="logo">${ico('cards')}Desco</b><b class="gioco">Scopa</b>
     <span class="destra"><span class="codice">Tavolo DMWXV</span><span class="punteggio">${ico('stella')}${squadra('a')}<b>4</b>${squadra('b')}<b>6</b></span></span></div>
   <div class="tappeto t-prese" data-zona="tappeto">
     ${posto({ dove: 'alto', ini: 'C', g: 3, nome: 'Carla', coppia: 'a', conti: dorsi(3) })}
@@ -153,7 +153,7 @@ function burracoTel(){
 
 function burracoTv(){
   return `<div class="tv" data-gioco="burraco">
-  <div class="tv-barra" data-zona="stato"><b class="logo">${ico('cards')}Tavolata</b><b class="gioco">Burraco</b>
+  <div class="tv-barra" data-zona="stato"><b class="logo">${ico('cards')}Desco</b><b class="gioco">Burraco</b>
     <span class="destra"><span class="codice">Tavolo ESTAM</span><span class="punteggio">${ico('stella')}${squadra('a')}<b>620</b>${squadra('b')}<b>470</b></span></span></div>
   <div class="tappeto t-combinazioni" data-zona="tappeto">
     ${posto({ dove: 'alto', ini: 'C', g: 3, nome: 'Carla', coppia: 'a', conti: dorsi(11) })}
@@ -188,7 +188,7 @@ const html = `<!doctype html>
 <style>
 @font-face { font-family: 'Lilita One'; font-weight: 400; font-display: block; src: url(data:font/woff2;base64,${lilita}) format('woff2'); }
 @font-face { font-family: 'Atkinson Hyperlegible Next Variable'; font-weight: 200 800; font-display: block; src: url(data:font/woff2;base64,${atkinson}) format('woff2'); }
-/* tokens.css e cards.css di Tavolata, copiati così come sono */
+/* tokens.css e cards.css di Desco, copiati così come sono */
 ${tokens}
 ${cardsCss}
 /* stile del disegno */
@@ -201,7 +201,7 @@ ${cardSymbolsSVG()}
 <header class="testa">
   <div class="disegno-banda" role="note"><b>DISEGNO</b> · non è il gioco vero: è una proposta da guardare, ferma, senza gesti né movimento</div>
   <h1>Tavolo leggibile</h1>
-  <p class="sotto">Le stesse zone in ogni gioco: tappeto con il bordo, posti attorno con me in basso, carte in caselle, mazzo sempre in basso a sinistra. Carte vere di Tavolata; a sinistra la schermata di oggi, a destra il disegno.</p>
+  <p class="sotto">Le stesse zone in ogni gioco: tappeto con il bordo, posti attorno con me in basso, carte in caselle, mazzo sempre in basso a sinistra. Carte vere di Desco; a sinistra la schermata di oggi, a destra il disegno.</p>
   <button type="button" class="interruttore" id="zone" aria-pressed="false">Mostra le zone</button>
   <ul class="legenda" aria-label="Colori delle zone">
     <li><i class="z-posto"></i>posto</li><li><i class="z-centro"></i>centro</li><li><i class="z-dock"></i>mazzo e scarti</li>

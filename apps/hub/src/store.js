@@ -1,12 +1,12 @@
 // Piccoli archivi del dispositivo, sempre protetti: in navigazione privata o con i dati bloccati non si rompe nulla.
 // Chiavi in uso (docs/gaming-hub/redesign/00-direzione-creativa.md §9.1):
-//   sessionStorage (memo): tavolata.tv.<CODICE> (trasmissione da riprendere), tavolata.modo.<CODICE> (dove si vede il tavolo: tv · telefoni), tavolata.contro.<CODICE> (amici · computer)
-//     e tavolata.sigillo (mazzo sigillato: per ogni impronta del via il proprio numero e le carte avute; controlla.js)
-//   localStorage (ricordo): tavolata.conferma ('uno' | 'due'), tavolata.silenzioso ('1': niente vibrazione quando tocca
-//     a te, turno.js), tavolata.intro, tavolata.giocato.<id>, tavolata.aiuto.*,
-//     tavolata.tavoli (ultimi tavoli aperti, per «Torna al tavolo»), tavolata.computer.<id> (posti, livello, regole)
-//   (net.js e cards.js tengono le loro: tavolata.chiave, tavolata.nome, tavolata.animale e tavolata.colore (G14), tavolata.seduto.<CODICE>, tavolata.mazzo, tavolata.indici)
-// tavolata.mondo non c'è più: nessuna pagina si apre da sola su Natale.
+//   sessionStorage (memo): desco.tv.<CODICE> (trasmissione da riprendere), desco.modo.<CODICE> (dove si vede il tavolo: tv · telefoni), desco.contro.<CODICE> (amici · computer)
+//     e desco.sigillo (mazzo sigillato: per ogni impronta del via il proprio numero e le carte avute; controlla.js)
+//   localStorage (ricordo): desco.conferma ('uno' | 'due'), desco.silenzioso ('1': niente vibrazione quando tocca
+//     a te, turno.js), desco.intro, desco.giocato.<id>, desco.aiuto.*,
+//     desco.tavoli (ultimi tavoli aperti, per «Torna al tavolo»), desco.computer.<id> (posti, livello, regole)
+//   (net.js e cards.js tengono le loro: desco.chiave, desco.nome, desco.animale e desco.colore (G14), desco.seduto.<CODICE>, desco.mazzo, desco.indici)
+// desco.mondo non c'è più: nessuna pagina si apre da sola su Natale.
 
 /** Memoria della scheda del browser (sessionStorage): finisce quando si chiude la scheda. */
 export const memo = {
@@ -32,45 +32,45 @@ export const ricordo = {
 };
 
 /** I ricordi degli aiuti che si vedono una volta sola, come prefissi di chiave. Oggi l'unico aiuto che legge un
- *  ricordo è la mano disegnata, tavolata.aiuto.trascina (gesti.js, AIUTO); un aiuto nuovo usa tavolata.aiuto.<nome>.
- *  tavolata.intro e tavolata.giocato.<id> non sono aiuti: main.js li scrive alla fine della prima partita, ma nessun
+ *  ricordo è la mano disegnata, desco.aiuto.trascina (gesti.js, AIUTO); un aiuto nuovo usa desco.aiuto.<nome>.
+ *  desco.intro e desco.giocato.<id> non sono aiuti: main.js li scrive alla fine della prima partita, ma nessun
  *  aiuto li legge (01-voce-degli-utenti.md P15), quindi qui non stanno. Prova: test/hub/aiuti.test.mjs. */
-export const AIUTI = ['tavolata.aiuto.'];
+export const AIUTI = ['desco.aiuto.'];
 /** «Rivedi i suggerimenti» (Come funziona): dimentica gli aiuti già visti. Nome, mazzo, tavoli, leghe e scelte restano. */
 export function rivediAiuti(){ for (const p of AIUTI) ricordo.azzera(p); }
 
 /** Questo dispositivo è seduto al tavolo CODE (ha un posto da giocatore)? */
-export const seated = (code) => { try { return !!localStorage.getItem(`tavolata.seduto.${code}`); } catch { return false; } };
+export const seated = (code) => { try { return !!localStorage.getItem(`desco.seduto.${code}`); } catch { return false; } };
 /** Dimentica il posto al tavolo CODE (dopo «Lascia il tavolo»): tornando al codice si chiede di nuovo il nome. */
-export const forgetSeat = (code) => { try { localStorage.removeItem(`tavolata.seduto.${code}`); } catch { /* */ } };
+export const forgetSeat = (code) => { try { localStorage.removeItem(`desco.seduto.${code}`); } catch { /* */ } };
 /** Lo ricorda di nuovo quando l'uscita non c'è stata (main.js, restaSeduto). */
-export const ricordaPosto = (code) => { try { localStorage.setItem(`tavolata.seduto.${code}`, '1'); } catch { /* */ } };
+export const ricordaPosto = (code) => { try { localStorage.setItem(`desco.seduto.${code}`, '1'); } catch { /* */ } };
 
 // ---- ultimi tavoli, per «Torna al tavolo ABCDE» nella pagina d'inizio (un tavolo vive 6 ore senza giocare) ----
 const VITA_TAVOLO = 6 * 3600 * 1000;
 /** Ricorda (o rinfresca) un tavolo aperto o in cui si è seduti. */
 export function ricordaTavolo(code, game, now = Date.now()){
-  const list = ricordo.json('tavolata.tavoli', []).filter((t) => t && t.codice !== code && now - t.quando < VITA_TAVOLO);
-  ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: code, gioco: game || null, quando: now }, ...list].slice(0, 3)));
+  const list = ricordo.json('desco.tavoli', []).filter((t) => t && t.codice !== code && now - t.quando < VITA_TAVOLO);
+  ricordo.set('desco.tavoli', JSON.stringify([{ codice: code, gioco: game || null, quando: now }, ...list].slice(0, 3)));
 }
 export function dimenticaTavolo(code){
-  ricordo.set('tavolata.tavoli', JSON.stringify(ricordo.json('tavolata.tavoli', []).filter((t) => t && t.codice !== code)));
+  ricordo.set('desco.tavoli', JSON.stringify(ricordo.json('desco.tavoli', []).filter((t) => t && t.codice !== code)));
 }
 /** Il tavolo più recente ancora vivo, oppure null. */
 export function ultimoTavolo(now = Date.now()){
-  const t = ricordo.json('tavolata.tavoli', []).find((x) => x && typeof x.codice === 'string' && now - x.quando < VITA_TAVOLO);
+  const t = ricordo.json('desco.tavoli', []).find((x) => x && typeof x.codice === 'string' && now - x.quando < VITA_TAVOLO);
   return t || null;
 }
 
 /** Come si conferma la carta in partita: 'uno' (un tocco, di base) o 'due' (due tocchi). La legge frasi.js (PL-B). */
-export const conferma = () => (ricordo.get('tavolata.conferma') === 'due' ? 'due' : 'uno');
-export const setConferma = (v) => ricordo.set('tavolata.conferma', v === 'due' ? 'due' : 'uno');
+export const conferma = () => (ricordo.get('desco.conferma') === 'due' ? 'due' : 'uno');
+export const setConferma = (v) => ricordo.set('desco.conferma', v === 'due' ? 'due' : 'uno');
 /** «Silenzioso» (menu «⋯»): quando tocca a te il telefono non vibra (turno.js). Una scelta da tenere, non un aiuto:
  *  «Rivedi i suggerimenti» non la tocca (test/hub/aiuti.test.mjs, NON_AIUTI). Di base vibra: la chiave non c'è. */
 /** I suoni (suoni.js): spenti di base, si accendono dal menu «⋯». */
-export const suoni = () => ricordo.get('tavolata.suoni') === 'si';
-export const setSuoni = (v) => ricordo.set('tavolata.suoni', v ? 'si' : 'no');
+export const suoni = () => ricordo.get('desco.suoni') === 'si';
+export const setSuoni = (v) => ricordo.set('desco.suoni', v ? 'si' : 'no');
 /** La voce dei numeri della Tombola sulla TV: accesa di base. */
-export const voce = () => ricordo.get('tavolata.voce') !== 'no';
-export const silenzioso = () => ricordo.get('tavolata.silenzioso') === '1';
-export const setSilenzioso = (v) => ricordo.set('tavolata.silenzioso', v ? '1' : null);
+export const voce = () => ricordo.get('desco.voce') !== 'no';
+export const silenzioso = () => ricordo.get('desco.silenzioso') === '1';
+export const setSilenzioso = (v) => ricordo.set('desco.silenzioso', v ? '1' : null);

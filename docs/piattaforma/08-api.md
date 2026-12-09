@@ -169,7 +169,7 @@ e con l'email nascosta di Apple (lo chiede chi è già entrato).
    conferma di nuovo chi sei») e si riparte.
 2. `POST /api/auth/email-otp/request-email-change` con `{ newEmail, turnstile }`: risposta sempre `{ success: true }`.
    Testo: «Ti abbiamo mandato un codice al nuovo indirizzo. Se non arriva, controlla lo spam: se l'indirizzo è già
-   usato da un altro account Tavolata, il codice non arriva.» (frase generica: non dice se quell'indirizzo è
+   usato da un altro account Desco, il codice non arriva.» (frase generica: non dice se quell'indirizzo è
    iscritto). Al più 5 codici all'ora per lo stesso indirizzo (429 `troppe-richieste`).
 3. `POST /api/auth/email-otp/change-email` con `{ newEmail, otp }`: l'email cambia ed è già confermata (se
    l'indirizzo aveva un account mai confermato, registrato da qualcun altro, quell'account si cancella); la sessione

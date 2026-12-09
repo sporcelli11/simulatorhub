@@ -1,4 +1,4 @@
-# Tavolata · identità e sistema visivo «la tovaglia e il panno»
+# Desco · identità e sistema visivo «la tovaglia e il panno»
 
 Applicato in `apps/hub/src/hub.css` e `apps/hub/src/cards.js`. Sostituisce «il pavimento del palazzetto» del vecchio
 concept sportivo (`docs/DESIGN.md`), di cui tiene solo il carattere dei testi e le regole di scrittura.

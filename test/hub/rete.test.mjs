@@ -28,7 +28,7 @@ documento.visibilityState = 'visible';
 const tipoRete = Object.assign(new EventTarget(), { type: 'wifi', rtt: 50 });
 const salvati = {};
 for (const [k, v] of Object.entries({
-  WebSocket: FakeWS, location: { origin: 'https://tavolata.test' },
+  WebSocket: FakeWS, location: { origin: 'https://desco.test' },
   addEventListener: finestra.addEventListener.bind(finestra), removeEventListener: finestra.removeEventListener.bind(finestra),
   document: documento, navigator: { connection: tipoRete },
   localStorage: { m: new Map(), getItem(k){ return this.m.get(k) ?? null; }, setItem(k, v){ this.m.set(k, String(v)); }, removeItem(k){ this.m.delete(k); } },
@@ -527,7 +527,7 @@ test('rete: il nome dato con nome() (un posto ripreso da un telefono prestato, b
   assert.equal(ciao(prima)[0].name, 'Anna');
   conn.nome('Papà');
   assert.equal(ciao(prima).length, 1, 'nome() non manda niente al tavolo');
-  assert.equal(localStorage.getItem('tavolata.nome'), 'Papà');
+  assert.equal(localStorage.getItem('desco.nome'), 'Papà');
   // il collegamento cade e si riprende; poi la rete va e torna
   prima.cade();
   await corri(t, 1000);

@@ -1,4 +1,4 @@
-# Ripartenza per gli agenti · Tavolata
+# Ripartenza per gli agenti · Desco
 
 Salvataggio del coordinatore del **06/12/2026, mattina** (sessione vicina al limite d'uso). Questo file dice:
 - che cosa è fatto e che cosa è in corso;
@@ -43,7 +43,7 @@ ultime scelte dell'utente).
 - Le decisioni dell'utente si mostrano sempre in forma visiva, in una pagina privata (artifact), con schermate vere.
 - Mai le parole «soldi», «scommessa», «vincita»: si usano i gettoni.
 - CSS sicuro per le TV (Chromium 94-108). Carte disegnate da zero. Testi in italiano semplice: skill
-  `.claude/skills/scrittura-tavolata/SKILL.md`.
+  `.claude/skills/scrittura-desco/SKILL.md`.
 - Non toccare `sporcellifitp/fitp-simulator`: da lì non si importa codice. `sporcellifitp/super-shot` si legge e basta.
 - Non dichiarare verificato ciò che non hai provato. Su iPhone scrivi «DA VERIFICARE SU IPHONE».
 - A ogni passo:
@@ -427,7 +427,7 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
     aspetta. A partita finita `out.prova` (numero di partenza, numeri, saltati, regole, mosse); il rapporto della lega e
     la partita della lega tengono l'impronta.
   - Telefono (`apps/hub/src/controlla.js`): numero da `crypto.getRandomValues`, impronta intera in sessionStorage
-    (`tavolata.sigillo`), carte della propria mano annotate; foglio «Controlla la partita» dal pulsante «Controlla»
+    (`desco.sigillo`), carte della propria mano annotate; foglio «Controlla la partita» dal pulsante «Controlla»
     accanto a «Le prese»: ✓ Impronta, ✓ Carte date (il tuo numero c'è, le mosse tornano, le carte che hai avuto sono
     del mazzo), ✓ Risultato, chi ha aggiunto un numero e chi no, le carte date, il numero di partenza. 8 cifre nel
     menu ⋯ («Impronta del mazzo») e sulla TV in basso a destra (nella testata coprivano «smazzata» del Tressette).
@@ -481,7 +481,7 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
     sul telefono, a fine partita, la lista «Serata» dalla seconda partita (`serataHTML` in `partita.js`);
   - **annulla la carta** e **suoni** nel menu «⋯»: l'annullo è acceso di base (spento sotto automazione, `navigator.webdriver`,
     salvo scelta scritta); i suoni sono spenti di base (`apps/hub/src/suoni.js`: carta, tocca a te, fine; note Web Audio,
-    nessun file); la TV legge a voce i numeri della Tombola (`tavolata.voce = 'no'` la spegne);
+    nessun file); la TV legge a voce i numeri della Tombola (`desco.voce = 'no'` la spegne);
   - menu «⋯» nello stesso panno dell'app (solo `dialog#menu-tavolo`; gli altri fogli restano chiari);
   - Burraco in orizzontale: torna la colonna del verticale, l'avversario non è più schiacciato;
   - sito installabile: `manifest.webmanifest` in `standalone` con le icone PNG 192 e 512, `apple-touch-icon.png`;
@@ -540,7 +540,7 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 
 ### 2026-12-07 mattina · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
 - Fatto: tolto «Annulla la carta» (pulsante, secondo di attesa, voce del menu) su richiesta dell'utente; scritto in
-  `docs/DECISIONI.md`. Le prove nel browser non accendono più `tavolata.annulla`; `hub-ritmo` misura di nuovo dal
+  `docs/DECISIONI.md`. Le prove nel browser non accendono più `desco.annulla`; `hub-ritmo` misura di nuovo dal
   tocco alla TV e controlla che la mossa parta subito.
 - Prove: `npm test` 1103 verdi, 1 da fare; batteria 13 verde salvo un Burraco a 360 su due (intermittente noto).
   `hub-ritmo`: carta toccata → TV 14 ms al massimo, mossa mandata entro 3 ms dal tocco.
@@ -597,6 +597,7 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Fatto: Burraco sul telefono tutto in uno schermo, giochi calati in colonne (passo 37 del diario di AGENT_HANDOFF).
 - Fatto: app Desco per Android con lista degli schermi e «Cerca aggiornamenti» dalla Release `desco-android` (passo 39, G17). Per pubblicare servono i segreti `DESCO_KEYSTORE_B64` e `DESCO_KEYSTORE_PASSWORD`.
 - Fatto: TV Samsung fino al 2017, tavolo disegnato dal telefono e mandato come immagine (passo 41, G17). Da provare sulla UE32J6300 dell'utente.
+- Fatto: nomi interni da Tavolata a Desco, chiavi `desco.*` con migrazione (chiavi.js), forum degli agenti `docs/FORUM_AGENTI.md`, ramo `main` allineato. Restano «tavolata», di proposito: repository, Worker/indirizzo del sito, ramo pubblicato (cambiarli rompe sito e link), database, cookie dell'account, prefissi del mazzo sigillato e delle impronte (cambiarli rompe dati e sessioni). Se l'utente vuole cambiarli: proposta a parte (dominio desco, nuovo Worker, migrazione del database).
 - Prove: `npm test` verdi; nel browser verdi hub-partita (burraco), gesti nei giochi (burraco), giochi (burraco), e2e:hub.
 - Prossimo passo: lo stesso per Scala 40 (avversari tagliati di lato in 4) e per Tressette in 4, Scopa, Rubamazzo a
   360×640 (scorrono di poco). DA VERIFICARE SU IPHONE.

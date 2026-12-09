@@ -1,4 +1,4 @@
-# Tavolata · esperienza d'uso e percorsi
+# Desco · esperienza d'uso e percorsi
 
 Stato dei percorsi: **F** = fatto e provato nel browser (L1, `npm run e2e:hub`), **P** = progettato, non costruito.
 Nulla è stato ancora provato su telefoni e TV veri (L2).

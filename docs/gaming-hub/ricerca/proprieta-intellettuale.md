@@ -1,6 +1,6 @@
 # Proprietà intellettuale e vincoli normativi · analisi prudente per il catalogo
 
-Ricerca del 3 dicembre 2026 per il Gaming Hub («Tavolata»).
+Ricerca del 3 dicembre 2026 per il Gaming Hub («Desco»).
 
 > **Questo documento non è un parere legale.** È una ricognizione fatta da un agente software su fonti pubbliche, per
 > decidere con prudenza che cosa mettere nel catalogo e che cosa far vedere a un avvocato. I registri dei marchi
@@ -144,7 +144,7 @@ figurativi n. 014060438 e n. 018769677), **Don Clemente / Lotería Don Clemente*
 
 **RACCOMANDAZIONI sui nomi**
 
-1. Il **prodotto** e gli scaffali hanno nomi propri («Tavolata», «Giochi delle feste»): prima del lancio una ricerca
+1. Il **prodotto** e gli scaffali hanno nomi propri («Desco», «Giochi delle feste»): prima del lancio una ricerca
    di anteriorità professionale su quei nomi, che qui non è stata fatta.
 2. I giochi si chiamano con il **nome comune italiano**, in minuscolo nel testo corrente («una partita a briscola»),
    senza simboli ® o ™ e senza loghi.

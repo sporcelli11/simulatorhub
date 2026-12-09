@@ -95,7 +95,7 @@ async function inizia(T, game, options = {}, { computer = 0 } = {}){
 async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' } = {}){
   const tv = !g;
   const ctx = await browser.newContext({ viewport: tv ? TV : TEL, deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv });
-  if (g) await ctx.addInitScript(([k, nm]) => { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', nm); localStorage.setItem('tavolata.intro', '1'); localStorage.setItem('tavolata.aiuto.trascina', '1'); }, [g.key, g.name]);
+  if (g) await ctx.addInitScript(([k, nm]) => { localStorage.setItem('desco.chiave', k); localStorage.setItem('desco.nome', nm); localStorage.setItem('desco.intro', '1'); localStorage.setItem('desco.aiuto.trascina', '1'); }, [g.key, g.name]);
   // quando la mossa parte davvero verso il tavolo (Date.now() della pagina): subito, nello stesso tocco
   if (g) await ctx.addInitScript(() => {
     window.__mosse = [];

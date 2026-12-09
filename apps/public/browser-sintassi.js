@@ -1,5 +1,5 @@
 /* Sintassi nuova che usa il resto di Desco: ?. ?? ||= &&= (build con target es2022, vite.config.js; Chromium 85).
-   Un browser che non la capisce non fa girare questo file, e browser-vecchio.js lo vede (tavolataSintassi assente).
+   Un browser che non la capisce non fa girare questo file, e browser-vecchio.js lo vede (descoSintassi assente).
    File a parte, caricato prima di browser-vecchio.js: la Content-Security-Policy (apps/public/_headers) vieta eval e
    new Function, che prima servivano a questa prova. */
-(function (w) { var a = {}; a ||= {}; a &&= a; w.tavolataSintassi = (a?.b ?? 1) === 1; })(window);
+(function (w) { var a = {}; a ||= {}; a &&= a; w.descoSintassi = (a?.b ?? 1) === 1; })(window);

@@ -1,7 +1,7 @@
 # 02 · Benchmark delle regole e delle configurazioni
 
 Data: 04/12/2026. Autore: agente 1 della squadra del redesign (ricerca competitiva, parte C: regole e configurazioni).
-Che cosa contiene: per ognuno degli 11 giochi giocabili, il confronto tra **come lo fa Tavolata oggi**
+Che cosa contiene: per ognuno degli 11 giochi giocabili, il confronto tra **come lo fa Desco oggi**
 (`games/<id>/rules.js`) e **le regole e le opzioni più diffuse** nelle fonti e sulle piattaforme digitali.
 Nessun file di codice è stato modificato: qui ci sono solo proposte, con il file, la riga e le prove da aggiungere.
 
@@ -144,7 +144,7 @@ Le durate del burraco e della scala 40 nel catalogo andrebbero riviste con prove
 
 ### 3.1 Briscola
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | 2, 3, 4 (`rules.js` riga 43) | PG-BR: 2, 3, 4, 6 (5 = chiamata); WP: 2-6; BGA-BR: 2-5; PIU-BR: 2 o 4 | 2 e 4 | tenere; a 6 è P2 |
 | Mazzo | 40; in tre si toglie un due, default coppe (`dueTolto`, riga 46) | WP: in tre «il 2 di coppe o fiori»; PG-BR: si toglie un 2 | 40 carte | tenere |
@@ -165,7 +165,7 @@ Le durate del burraco e della scala 40 nel catalogo andrebbero riviste con prove
 
 **Durata e difficoltà**: 10 minuti a smazzata; difficoltà bassa (stima).
 
-**Regole in un minuto (come le fa Tavolata oggi)**
+**Regole in un minuto (come le fa Desco oggi)**
 1. Si gioca con 40 carte: in due, in tre (si toglie il due di coppe) o in quattro a coppie, con il compagno di fronte.
 2. Ognuno ha tre carte. La carta scoperta sotto il mazzo dice il seme di briscola: è l'ultima che si pesca.
 3. A turno ognuno gioca una carta, senza obbligo di rispondere al seme.
@@ -181,7 +181,7 @@ Varianti del salotto: in tre, quale due togliere; in quattro, vedere o no le car
 
 ### 3.2 Scopa
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | 2, 3, 4 (in 4 a coppie), riga 140 | PIU-SC: «di solito 2 o 4»; WP: da 2 a 4; PG-SC: 2 o 4 (anche 6) | 2 e 4 | tenere |
 | Distribuzione | 3 a testa, 4 in tavola; poi altre 3 | PG-SC, WP, PIU-SC uguali | uguale | tenere |
@@ -219,7 +219,7 @@ Varianti del salotto: si gioca a 16 o a 21; molti contano anche il re bello e la
 
 ### 3.3 Scopone
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | 4 a coppie | tutte | 4 | tenere |
 | Carte a testa | **10, tavola vuota** (default, riga 125); variante 9 + 4 in tavola | PG-SN: forma principale 9 + 4, il 10 è «10-card Scopone (Scopone Scientifico)»; WP: 9 + 4 è la forma «più antica» e si chiama scientifico, 10 carte variante; PIU-SN: «classico» 9 + 4, «scientifico» 10; Chitarrella (regola 8): 9 + 4; app Scopone Più: «variante a 4 giocatori e 10 carte» [da fonte]; BGA-SC: entrambe | nelle regole scritte 9 + 4; nelle app il 10 è molto presente | **P1-4**: da decidere |
@@ -254,7 +254,7 @@ Varianti del salotto: 9 carte e 4 in tavola; re bello, napola, napoleone; 16 o 2
 
 ### 3.4 Tressette
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | 2 (con il monte) o 4 a coppie (riga 197) | WP: 2 o 4; PIU-TR: in quattro a coppie, in due a pizzico; PG-TR: 4 | 4 a coppie | tenere |
 | Chi comincia | chi segue il mazziere | PG-TR: «the player to dealer's right leads first»; WP: chi ha il 4 di denari se le coppie si tirano a sorte con il 4 e il 5 di denari, altrimenti chi segue il mazziere; PIU-TR: «inizia quello che ha il 4 di denari» | divise | tenere; P2-5: opzione «esce chi ha il 4 di denari» |
@@ -295,7 +295,7 @@ Varianti del salotto: 21 o 41 punti; accuse facoltative o niente accuse; senza s
 
 ### 3.5 Burraco
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | 2 o 4 a coppie (riga 455) | PG-BU: «usual game is four players in fixed partnerships»; PIU-BU: 2, 4, 6 a coppie, 2, 3, 5 senza coppie; WhatWapp: 2 o 4 [da fonte]; WP: 2-5 | 4 a coppie, poi 2 | tenere; P2-9: 3 giocatori |
 | Mazzo e distribuzione | 108 carte, 11 a testa, 2 pozzetti da 11 | FIBUR art. 1, PG-BU, WP, PIU-BU | uguale | tenere |
@@ -338,7 +338,7 @@ Varianti del salotto: semipulito 150 (oggi spento, ma è la regola federale), su
 
 ### 3.6 Scala 40
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | da 2 a 6, ognuno per sé (riga 403) | PG-40, WP, PIU-40: da 2 a 6; WhatWapp: 2 o 4; Scala 40 Più (app): fino a 4 [da fonte]; FISCA non lo dice | da 2 a 6 | tenere |
 | Mazzo e distribuzione | 108 carte, 13 a testa | FISCA art. 2.1, PG-40, WP, PIU-40 | uguale | tenere |
@@ -375,7 +375,7 @@ Varianti del salotto: 201 o una mano sola; apertura con lo scarto; chiusura in m
 
 ### 3.7 Rubamazzo
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | da 2 a 4 | WP: «spesso solo da 2 persone, ma si può giocare anche in 3 e in 4»; PG-RB: 2, 3 o 4; PIU-RB: «di solito in due… fino a 10» | 2 | tenere; P2-12: più giocatori da verificare |
 | Distribuzione | 3 a testa, 4 in tavola | WP, PIU-RB: 3 + 4; PG-RB: 4 a testa nel gioco a 52 | 3 + 4 | tenere |
@@ -411,7 +411,7 @@ non disponibile).
 
 ### 3.8 Tombola
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | da 2 a 30 (riga 89) | WP: da 2 a illimitati | molti | tenere |
 | Cartelle | 2 a testa (riga 92; 1, 2, 3, 4, 6) | «La Tombola!»: da una a tre [da fonte]; WP: numero variabile | 1-3 | tenere |
@@ -442,7 +442,7 @@ Varianti del salotto: da una a sei cartelle; dopo la tombola si continua per il 
 
 ### 3.9 Sette e mezzo
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | da 2 a 12 | WP: 2-12, ideale 4-6; PG-7M: limitato solo dal mazzo; Zavatta: tavoli da 2, 4 e 6 [da fonte] | 4-6 | tenere |
 | Valori | asso 1, 2-7, figure mezzo punto | PG-7M, WP | uguale | tenere |
@@ -482,7 +482,7 @@ mezzo punto.
 
 ### 3.10 Mercante in rete
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | da 3 a 20 (riga 99) | WP: «un numero qualsiasi»; ricerca interna: 4-30 | molti | tenere |
 | Mazzi | due mazzi identici da 40 figure, dorsi diversi | WP; Capone [da fonte] | uguale | tenere |
@@ -519,7 +519,7 @@ Varianti del salotto: 4 o 5 premi; tutte le carte distribuite, senza asta.
 
 ### 3.11 Cucù
 
-| Aspetto | Tavolata oggi | Fonti | Più diffuso | Proposta |
+| Aspetto | Desco oggi | Fonti | Più diffuso | Proposta |
 |---|---|---|---|---|
 | Giocatori | da 3 a 20 (riga 117) | WP: «da 2 a 20», oltre con più mazzi; PG-CU: 3 o più | molti | tenere |
 | Carte | una coperta a testa; asso la più bassa, re la più alta | WP, PG-CU | uguale | tenere |

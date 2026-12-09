@@ -77,7 +77,7 @@ try {
   await passo(tel, 'inizio', async () => {
     await tel.goto(srv.url); await tel.waitForSelector('.inizio', { timeout: 5000 });
     // gli script dei browser vecchi sono file del sito: girano anche con la CSP applicata e non fermano la pagina
-    if (await tel.evaluate(() => window.tavolataSintassi) !== true) throw new Error('browser-sintassi.js non ha girato');
+    if (await tel.evaluate(() => window.descoSintassi) !== true) throw new Error('browser-sintassi.js non ha girato');
     const v = await tel.getAttribute('html', 'data-vecchio');
     if (v !== null) throw new Error(`avviso dei browser vecchi su Chromium nuovo: ${v}`);
   });

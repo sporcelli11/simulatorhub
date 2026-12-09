@@ -84,7 +84,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
   if (accesi){
     // indirizzo pubblico del sito: base dei collegamenti nelle email e dei ritorni di Google e Apple
     const base = url(testo(env.AUTH_URL));
-    if (!base) problemi.push('AUTH_URL manca o non è un indirizzo (es. https://tavolata.example)');
+    if (!base) problemi.push('AUTH_URL manca o non è un indirizzo (es. https://desco.example)');
     else if (base.pathname !== '/' || base.search || base.hash) problemi.push('AUTH_URL deve essere solo l\'origine, senza percorso');
     else if (pubblico && (base.protocol !== 'https:' || locale(base))) problemi.push('AUTH_URL in staging e produzione deve essere https e non locale');
     else if (!pubblico && base.protocol !== 'https:' && !locale(base)) problemi.push('AUTH_URL in http è ammesso solo verso localhost');
@@ -148,7 +148,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     else if (!FORNITORI_EMAIL.includes(fornitore)) problemi.push(`EMAIL_PROVIDER «${fornitore}» non è disponibile (per ora: ${FORNITORI_EMAIL.join(', ')})`);
     else if (fornitore === 'registro' && pubblico) problemi.push('EMAIL_PROVIDER=registro (email solo nel registro) non è ammesso in staging e produzione');
     else if (fornitore === 'cloudflare' && !(runtime === 'worker' && typeof env.EMAIL?.send === 'function')) problemi.push('EMAIL_PROVIDER=cloudflare: manca il binding EMAIL (send_email) in questo ambiente');
-    const mittente = leggiMittente(testo(env.EMAIL_FROM) || (pubblico ? '' : 'Desco <noreply@tavolata.invalid>'));
+    const mittente = leggiMittente(testo(env.EMAIL_FROM) || (pubblico ? '' : 'Desco <noreply@desco.invalid>'));
     if (!mittente) problemi.push('EMAIL_FROM manca o non è «Nome <indirizzo@dominio>» (il dominio deve essere quello verificato per l\'invio)');
     email = Object.freeze({ fornitore, mittente });
 

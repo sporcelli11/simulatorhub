@@ -70,6 +70,8 @@ export const isNumero = isSeed;
 /** Un'impronta: 64 cifre esadecimali minuscole. */
 export const isImpronta = (x) => typeof x === 'string' && /^[0-9a-f]{64}$/.test(x);
 
+// I prefissi «tavolata-…-v1» restano (nome vecchio del prodotto): fanno parte del protocollo del mazzo sigillato e
+// un telefono con la pagina vecchia deve calcolare le stesse impronte del tavolo.
 /** L'impronta del numero di partenza (punto 1). */
 export const impronta = (seme) => sha256(`tavolata-impronta-v1:${seme}`);
 /** Le 8 cifre che si leggono a occhio, a gruppi di quattro: «3f9a c21b». */

@@ -3,7 +3,7 @@
 Data: 04/12/2026. Autore: agente 1 della squadra del redesign (ricerca competitiva, parte A: piattaforme italiane).
 Che cosa contiene: le 5 piattaforme più significative per Scopa, Briscola, Burraco, Scala 40 e Tressette, provate
 davvero dove si poteva; che cosa fanno bene e male; le convenzioni che i giocatori italiani si aspettano; il confronto
-con Tavolata di oggi; raccomandazioni con priorità e file da toccare. Nessun file di codice è stato modificato.
+con Desco di oggi; raccomandazioni con priorità e file da toccare. Nessun file di codice è stato modificato.
 
 Documenti vicini: `02-benchmark-regole.md` (regole e varianti di ogni gioco) e `04-architettura-navigazione.md`
 (rotte, scheda del gioco, regole, «Contro il computer»). Qui non si ripetono: si rimanda.
@@ -18,7 +18,7 @@ Documenti vicini: `02-benchmark-regole.md` (regole e varianti di ogni gioco) e `
 - Le schermate dei concorrenti **non sono nel repository** (è pubblico). Stanno nella cartella di lavoro della squadra,
   `scratchpad/team/shots/<sito>/`, con l'indice `scratchpad/team/shots/INDICE-italia.md`. Qui scrivo solo il nome
   del file, per esempio `spaghetti-piu/14-…`.
-- Le schermate di Tavolata citate sono quelle del repository, in `tools/e2e/out/`.
+- Le schermate di Desco citate sono quelle del repository, in `tools/e2e/out/`.
 
 ## In breve
 
@@ -34,7 +34,7 @@ Documenti vicini: `02-benchmark-regole.md` (regole e varianti di ogni gioco) e `
 - Le convenzioni più forti: contatori sempre visibili, mazzi regionali a scelta, carte italiane «come quelle di casa»,
   regole a un tocco, fine partita con tabella e un solo pulsante, difficoltà del computer a 3 livelli, configurazione
   in un pannello solo, turno scritto a parole, un tocco per giocare.
-- I punti deboli più gravi di Tavolata: niente configurazione né difficoltà «Contro il computer», niente regole
+- I punti deboli più gravi di Desco: niente configurazione né difficoltà «Contro il computer», niente regole
   nel prodotto, varianti nascoste, difetti di impaginazione sul telefono, due tocchi anche quando la mossa è una sola.
 
 ---
@@ -81,7 +81,7 @@ loro è **[da fonte]**.
 
 ### 2.1 Spaghetti Interactive «Più» (scopapiu, burracopiu, scala40piu, tressettepiu…)
 
-**Perché conta.** È l'unica piattaforma italiana con tutti i giochi di Tavolata che si può provare nel browser. Ha un
+**Perché conta.** È l'unica piattaforma italiana con tutti i giochi di Desco che si può provare nel browser. Ha un
 sito per gioco (per esempio `scopapiu.spaghetti-interactive.it`) e le stesse app sugli store.
 
 **Accesso e che cosa ho provato davvero.** Browser come ospite, nome automatico («Player2388»). Modalità
@@ -92,7 +92,7 @@ sito per gioco (per esempio `scopapiu.spaghetti-interactive.it`) e le stesse app
 - Scala 40 su desktop: apertura con il jolly e qualche giro.
 - Tressette su desktop: qualche presa.
 
-**Giochi in comune con Tavolata.** Scopa, Scopone, Briscola, Tressette, Burraco, Scala 40 (sei su sette Classici).
+**Giochi in comune con Desco.** Scopa, Scopone, Briscola, Tressette, Burraco, Scala 40 (sei su sette Classici).
 
 **Le 8 dimensioni**
 
@@ -213,9 +213,9 @@ carte francesi con indici grandi [verificato `14-…`, `20-…`].
 - Punti della presa mostrati sul momento (ma in Tressette meglio «2 figure» o «2/3» che «0.7»).
 
 **Da evitare**
-- Monete virtuali, negozio, «piggy», incassi: contro la regola «mai denaro» di Tavolata.
+- Monete virtuali, negozio, «piggy», incassi: contro la regola «mai denaro» di Desco.
 - Pubblicità video accanto al tavolo; testi in inglese.
-- Errore dopo il tocco invece di carte spente prima (Tavolata è già meglio).
+- Errore dopo il tocco invece di carte spente prima (Desco è già meglio).
 - Riga di riepilogo tagliata sul telefono.
 
 ---
@@ -228,7 +228,7 @@ carte francesi con indici grandi [verificato `14-…`, `20-…`].
 [verificato `whatwapp/00-…`]. Ho letto le descrizioni degli store e guardato le immagini promozionali
 [da fonte `whatwapp/01-…` … `04-…`].
 
-**Giochi in comune con Tavolata.** Scopa, Scopone, Briscola, Tressette, Burraco.
+**Giochi in comune con Desco.** Scopa, Scopone, Briscola, Tressette, Burraco.
 
 **Le 8 dimensioni** (tutto [da fonte])
 
@@ -277,7 +277,7 @@ download ciascuna [da fonte][dn-scopa], [dn-bris].
 **Accesso e che cosa ho provato davvero.** Solo app: niente partita. Store e immagini promozionali
 [da fonte `dal-negro/01-…`].
 
-**Giochi in comune con Tavolata.** Scopa, Briscola.
+**Giochi in comune con Desco.** Scopa, Briscola.
 
 **Le 8 dimensioni** (tutto [da fonte])
 
@@ -313,7 +313,7 @@ il gioco. Ha un solo gioco italiano (Briscola).
 **Accesso e che cosa ho provato davvero.** Browser su Pixel 7, nessun account, nessun nome da scrivere. Una partita
 intera di Briscola a 2 contro il computer, vinta 70 a 50 [verificato `cardgames-io/01-…` … `05-…`].
 
-**Giochi in comune con Tavolata.** Briscola.
+**Giochi in comune con Desco.** Briscola.
 
 **Le 8 dimensioni**
 
@@ -368,7 +368,7 @@ migliaia di partite [da fonte][bga-scopa], [bga-bris].
 **Accesso e che cosa ho provato davvero.** Per giocare serve un account (non l'ho creato). Da ospite («Visitor») ho
 aperto la scheda pubblica della Scopa e il **replay di una partita vera** [verificato `01-…`, `02-…`].
 
-**Giochi in comune con Tavolata.** Scopa, Briscola.
+**Giochi in comune con Desco.** Scopa, Briscola.
 
 **Le 8 dimensioni**
 
@@ -443,15 +443,15 @@ in Briscola il problema non c'è. Nessuna piattaforma provata mostra un **timer*
 
 ---
 
-## 5. Confronto con Tavolata oggi
+## 5. Confronto con Desco oggi
 
-Fonti per Tavolata: codice al commit `856beed` e schermate `tools/e2e/out/`.
+Fonti per Desco: codice al commit `856beed` e schermate `tools/e2e/out/`.
 
-| # | Convenzione | Tavolata oggi | Giudizio |
+| # | Convenzione | Desco oggi | Giudizio |
 |---|---|---|---|
 | C1 | Contatori sempre visibili | Ci sono («12 carte nel mazzo», «Tallone: 41», «0 punti»), ma sul telefono alcuni si sovrappongono ad altri testi (`giochi-scopa-telefono.png`) | **segue**, con difetti |
 | C2 | Scelta del mazzo | Tre mazzi disegnati da noi: Napoletano, Moderno, Francese (`apps/hub/src/cards.js:32`). Ognuno sceglie il suo, anche in partita. Ma nel salotto la scelta è chiusa in `<details>` «Il tuo mazzo di carte» (`salotto.js:40`) | **segue in parte** (meglio per la scelta personale; meno mazzi regionali) |
-| C3 | Carte «come quelle di casa» | Il Napoletano di Tavolata ha l'**indice nell'angolo** (numero o lettera della figura e seme piccolo, `cards.js:111`) | **fa diversamente**: più leggibile sul telefono, meno tradizionale |
+| C3 | Carte «come quelle di casa» | Il Napoletano di Desco ha l'**indice nell'angolo** (numero o lettera della figura e seme piccolo, `cards.js:111`) | **fa diversamente**: più leggibile sul telefono, meno tradizionale |
 | C4 | Regole a un tocco | Nessuna pagina di regole; per i giochi non pronti la scheda dice «le regole sono già studiate» (`menu.js:60`) | **non segue** |
 | C5 | Fine con tabella e un pulsante | Scopa: tabella con le voci classiche (`games/scopa/ui.js:21-40`). Briscola e Burraco: classifica dei punti (`briscola/ui.js:59`, `burraco/ui.js:280`) | **segue in parte** |
 | C6 | Difficoltà del computer | Il livello è fisso: `level: 'normale'` (`apps/hub/src/main.js:115` e `:190`), anche se il server accetta facile/normale/bravo (`services/table/src/table.js:110`) e i bot li sanno usare (`games/briscola/bot.js`, `games/burraco/bot.js`) | **non segue** |
@@ -465,11 +465,11 @@ Fonti per Tavolata: codice al commit `856beed` e schermate `tools/e2e/out/`.
 | C14 | Scope come carta di traverso | Scritta «Scopa di …!» per 2,2 secondi e conteggio «0 scope» (`scopa/ui.js:51`, `:70`, `:81`) | **fa diversamente** |
 | C15 | Jolly e apertura provvisoria | Pulsanti «Cala il gioco con il jolly come …» e «Prepara per l'apertura», contatore «Apertura: 0 punti su 40» (`scala-40/ui.js:181-186`) | **segue** (anzi più chiaro: il contatore dei 40 punti è sempre visibile) |
 
-**Dove Tavolata è già meglio.** Carte non giocabili spente prima del tocco (`tressette/ui.js:4`, `scopa/ui.js`
+**Dove Desco è già meglio.** Carte non giocabili spente prima del tocco (`tressette/ui.js:4`, `scopa/ui.js`
 classi `gioca`/`ferma`), invece dell'errore dopo (Spaghetti `27-…`). Mazzo scelto da ognuno sul proprio schermo.
 Contatore dell'apertura a 40 in Scala 40. Nessuna pubblicità, nessuna moneta.
 
-**Difetti visti nelle schermate di Tavolata** (telefono 390 px circa)
+**Difetti visti nelle schermate di Desco** (telefono 390 px circa)
 - Scopa: «12 carte nel mazzo» sopra «4 carte prese · 0 scope» e «Bruno (tu)»; «Coppia blu» tagliato
   (`giochi-scopa-telefono.png`).
 - Briscola: il mazzo copre il nome «Zio Pino»; le carte giocate coprono «Bruno» (`giochi-briscola-telefono.png`).
@@ -492,7 +492,7 @@ Ogni raccomandazione dice la prova e i file. Il CSS deve restare compatibile con
    mazzo e scarti in una riga, tavolo al centro, frase del turno, mano in basso; testi su una riga con
    l'ellissi; nessun nome coperto da carte.
    *Prove:* cardgames.io `02-…`, `03-…` (zone fisse); Spaghetti `24-…` (carte grandi sul telefono); difetti di
-   Tavolata al §5.
+   Desco al §5.
    *File:* `games/scopa/style.css`, `games/briscola/style.css`, `games/scala-40/style.css`,
    `games/burraco/style.css`, `apps/hub/src/partita.css`, `apps/hub/src/cards.css`; controllo con
    `npm run e2e:giochi` (schermate `giochi-*-telefono.png`).
@@ -573,7 +573,7 @@ Ogni raccomandazione dice la prova e i file. Il CSS deve restare compatibile con
 
 Monete virtuali, negozio, «piggy», ruote, minigiochi, puntate su tavoli (Spaghetti `08-…`, WhatWapp `04-…`,
 Dal Negro `01-…`); pubblicità accanto al tavolo; personaggi che deridono chi perde; account obbligatorio.
-Sono contro le regole di Tavolata (mai denaro, niente account) e contro il tono «luogo dove ritrovarsi».
+Sono contro le regole di Desco (mai denaro, niente account) e contro il tono «luogo dove ritrovarsi».
 
 ---
 

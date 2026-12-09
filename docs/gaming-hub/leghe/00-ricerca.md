@@ -1,4 +1,4 @@
-# Leghe per Tavolata: ricerca e proposta
+# Leghe per Desco: ricerca e proposta
 
 Data di consultazione di tutte le fonti: **5 dicembre 2026**.
 
@@ -23,7 +23,7 @@ Dove un numero non l'ho trovato, lo scrivo.
 7. I rischi sono noti: ansia, abbandono di chi resta in fondo, «farming» di punti facili, smurf, abbandoni a partita persa. Le difese sono note anche loro.
 8. In Italia i premi devono restare **senza valore economico**. Le parole chiave sono: non acquistabili, non trasferibili, non convertibili. Altrimenti si rischia la disciplina dei concorsi a premio (DPR 430/2001).
 9. Per gli utenti dai 14 anni le linee guida UE (luglio 2025) chiedono di spegnere per default streak e notifiche push, e di non sfruttare valute virtuali e loot box.
-10. Proposta: una **Lega Tavolata settimanale** con gironi da 20 e 7 divisioni. Stagioni da 12 settimane. Rating nascosto per gioco (modello OpenSkill). **Leghe tra amici** create con un codice, aperte anche agli ospiti. Premi solo estetici.
+10. Proposta: una **Lega Desco settimanale** con gironi da 20 e 7 divisioni. Stagioni da 12 settimane. Rating nascosto per gioco (modello OpenSkill). **Leghe tra amici** create con un codice, aperte anche agli ospiti. Premi solo estetici.
 
 ---
 
@@ -81,8 +81,8 @@ Fonti: https://blog.duolingo.com/duolingo-leagues-leaderboards/ · https://duoli
 
 **Che cosa NON importare e perché**
 
-- Le regole sulla «manipolazione» sono severe: chi abbassa apposta il rating (sandbagging) riceve un avvertimento, perde i punti e la posizione della settimana; la seconda volta l'account viene chiuso. [da fonte] Per Tavolata la chiusura dell'account è eccessiva tra amici: meglio annullare i punti. [dedotto]
-- I tornei con premi in denaro, come Titled Tuesday («prize fund» in dollari) e la classifica sulle «migliori otto prestazioni». [da estratto] Il denaro è escluso per Tavolata. L'idea di contare solo i migliori risultati invece è utile. [dedotto]
+- Le regole sulla «manipolazione» sono severe: chi abbassa apposta il rating (sandbagging) riceve un avvertimento, perde i punti e la posizione della settimana; la seconda volta l'account viene chiuso. [da fonte] Per Desco la chiusura dell'account è eccessiva tra amici: meglio annullare i punti. [dedotto]
+- I tornei con premi in denaro, come Titled Tuesday («prize fund» in dollari) e la classifica sulle «migliori otto prestazioni». [da estratto] Il denaro è escluso per Desco. L'idea di contare solo i migliori risultati invece è utile. [dedotto]
 
 Fonti: https://support.chess.com/en/articles/8557800-what-is-the-players-league-how-do-i-join · https://support.chess.com/en/articles/8566476-how-do-ratings-work-on-chess-com · https://support.chess.com/en/articles/8724787-how-do-ratings-work-in-4-player-chess · https://www.chess.com/legal/fair-play · https://www.chess.com/article/view/titled-tuesday (solo estratto)
 
@@ -135,7 +135,7 @@ Fonti: https://raw.githubusercontent.com/lichess-org/lila/master/translation/sou
 **Che cosa NON importare e perché**
 
 - Le regole dell'Arena cambiano da una stagione all'altra e sono spiegate soprattutto nel forum. Per gli utenti è confuso. [da fonte + dedotto]
-- I biglietti per un campionato dal vivo, con volo e albergo, come premio stagionale (Ark Nova, 2027). [da fonte] Sono premi con valore economico: vietati per Tavolata. [dedotto]
+- I biglietti per un campionato dal vivo, con volo e albergo, come premio stagionale (Ark Nova, 2027). [da fonte] Sono premi con valore economico: vietati per Desco. [dedotto]
 
 Fonti: https://en.doc.boardgamearena.com/Rating · https://it.doc.boardgamearena.com/Rating · https://en.boardgamearena.com/news?id=1151 · https://en.boardgamearena.com/news?id=430 · https://en.boardgamearena.com/news?id=304 · https://forum.boardgamearena.com/viewtopic.php?p=104380
 
@@ -210,7 +210,7 @@ Fonti: https://support.riotgames.com/league-of-legends/gameplay/mmr-rank-and-lp 
 
 **Che cosa NON importare e perché**
 
-- I livelli delle carte che si potenziano, anche pagando. La stessa Supercell ammette la «pressione» delle carte di livello alto. [da fonte] Per Tavolata ogni vantaggio comprabile è escluso. [dedotto]
+- I livelli delle carte che si potenziano, anche pagando. La stessa Supercell ammette la «pressione» delle carte di livello alto. [da fonte] Per Desco ogni vantaggio comprabile è escluso. [dedotto]
 - Le regole che cambiano ogni anno. [dedotto]
 
 Fonti: https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-feature-enter-the-trophy-road · https://supercell.com/en/games/clashroyale/blog/news/what-will-happen-to-your-trophies-2 · https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2025/ · https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/
@@ -237,7 +237,7 @@ Fonti: https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-
 
 **Che cosa NON importare e perché**
 
-- La «quota» in punti per entrare in una serie. Somiglia a una posta. Per Tavolata è da evitare anche nell'apparenza. [dedotto]
+- La «quota» in punti per entrare in una serie. Somiglia a una posta. Per Desco è da evitare anche nell'apparenza. [dedotto]
 
 Fonte: https://nintendo.com/en-gb/News/2024/December/Beginner-basics-for-Splatoon-3-the-ins-and-outs-of-playing-online-2645154.html
 
@@ -281,7 +281,7 @@ Fonte: https://www.serebii.net/pokemongo/battleleague/season28.shtml
 
 **Che cosa NON importare e perché**
 
-- Grafici e classifiche complete solo per gli abbonati. Gli utenti gratuiti vedono solo i primi 10. [da fonte] Tavolata non ha abbonamenti con vantaggi. [dedotto]
+- Grafici e classifiche complete solo per gli abbonati. Gli utenti gratuiti vedono solo i primi 10. [da fonte] Desco non ha abbonamenti con vantaggi. [dedotto]
 - Una classifica di costanza pura senza limiti. Premia chi ha più tempo libero. Va usata solo come distintivo. [dedotto]
 
 Fonti: https://support.strava.com/hc/en-us/articles/216918347-Strava-Clubs · https://www.bikeradar.com/news/strava-local-legend/
@@ -305,7 +305,7 @@ Fonti: https://support.strava.com/hc/en-us/articles/216918347-Strava-Clubs · ht
 
 **Che cosa NON importare e perché**
 
-- Le funzioni complete solo sull'hardware a pagamento (Peloton). [da estratto] Non si applica a Tavolata. [dedotto]
+- Le funzioni complete solo sull'hardware a pagamento (Peloton). [da estratto] Non si applica a Desco. [dedotto]
 
 Fonti: https://www.nike.com/help/a/nrc-challenges · https://www.onepeloton.com/blog/peloton-community-features
 
@@ -331,7 +331,7 @@ Fonti: https://www.nike.com/help/a/nrc-challenges · https://www.onepeloton.com/
 
 **Che cosa NON importare e perché**
 
-- La tradizione delle quote e dei «premi» in denaro nelle leghe di fantacalcio tra amici. [dedotto: è un'abitudine diffusa, non l'ho verificata] Tavolata non deve prevederla, nemmeno come campo libero «premio». [dedotto]
+- La tradizione delle quote e dei «premi» in denaro nelle leghe di fantacalcio tra amici. [dedotto: è un'abitudine diffusa, non l'ho verificata] Desco non deve prevederla, nemmeno come campo libero «premio». [dedotto]
 - I regolamenti con decine di opzioni (una piattaforma ne dichiara 120). [da estratto] Scoraggiano chi crea la lega. [dedotto]
 
 Fonti: https://www.fantasyfootballscout.co.uk/2026/07/20/how-to-join-and-create-an-fpl-mini-league-2 · https://www.premierleague.com/en/news/2174934 (solo estratto) · https://www.fantacalcio.it/regolamenti/leghe-private
@@ -408,12 +408,12 @@ Fonti: https://developer.apple.com/design/human-interface-guidelines/game-center
 
 **Che cosa le rende efficaci**
 
-- Il pubblico è proprio quello di Tavolata. Leghe settimanali, livelli e classifiche mensili sono già familiari ai giocatori italiani di carte. [dedotto]
+- Il pubblico è proprio quello di Desco. Leghe settimanali, livelli e classifiche mensili sono già familiari ai giocatori italiani di carte. [dedotto]
 
 **Che cosa NON importare e perché**
 
-- Ruote della fortuna, giri («spin»), loot box, monete e gemme acquistabili, «jackpot» e montepremi in monete. Sono esattamente le meccaniche escluse dalle regole di Tavolata e indicate dalle linee guida UE sui minori. [da fonte + dedotto]
-- Una classificazione 13+ per «gioco d'azzardo simulato» è il segnale da evitare: Tavolata deve poter dire «niente meccaniche d'azzardo». [dedotto]
+- Ruote della fortuna, giri («spin»), loot box, monete e gemme acquistabili, «jackpot» e montepremi in monete. Sono esattamente le meccaniche escluse dalle regole di Desco e indicate dalle linee guida UE sui minori. [da fonte + dedotto]
+- Una classificazione 13+ per «gioco d'azzardo simulato» è il segnale da evitare: Desco deve poter dire «niente meccaniche d'azzardo». [dedotto]
 
 Fonti: https://apps.apple.com/us/app/scopa-classica/id1542258088 · https://apps.apple.com/app/id1019117289 · https://apps.apple.com/it/app/burraco-pi%C3%B9-giochi-di-carte/id1282977975 (solo estratto)
 
@@ -429,7 +429,7 @@ Fonti: https://apps.apple.com/us/app/scopa-classica/id1542258088 · https://apps
 - **OpenSkill** (modello Weng-Lin) è una libreria JavaScript con licenza MIT. Si presenta come alternativa «a licenza aperta» a TrueSkill. Supporta squadre anche asimmetriche e classifiche a più giocatori. `ordinal()` restituisce μ − 3σ. [da fonte]
 - BGA tratta le partite a più giocatori come sfide a due. Chess.com assegna al piazzamento un valore in vittorie (sezioni 2.2 e 2.4). [da fonte]
 
-**Perché conta per Tavolata**
+**Perché conta per Desco**
 
 - Glicko-2 vuole molte partite per periodo. Chi gioca a carte qualche sera a settimana non le raggiunge. [dedotto]
 - Un modello come OpenSkill si aggiorna dopo ogni partita e gestisce Scopone e Burraco a coppie e Scala 40 a più giocatori con un solo metodo. È in JavaScript, quindi gira nei Cloudflare Workers. [dedotto]
@@ -450,13 +450,13 @@ Fonti: http://www.glicko.net/glicko/glicko2.pdf · https://www.microsoft.com/en-
   - Splatoon dà pesi diversi alle partite con amici (Open) e da soli (Series). [da fonte]
   - Riot cambia gli abbinamenti e i punti quando si gioca in gruppo. [da fonte]
   - Valorant elenca che cosa resta permesso tra amici. [da fonte]
-- **Per Tavolata** [dedotto]: nella lega pubblica contano solo le partite online con abbinamento automatico. Le partite «in stanza», su invito o con codice valgono solo nelle leghe private. Nei giochi a coppie, con un compagno fisso, gli avversari arrivano comunque dall'abbinamento.
+- **Per Desco** [dedotto]: nella lega pubblica contano solo le partite online con abbinamento automatico. Le partite «in stanza», su invito o con codice valgono solo nelle leghe private. Nei giochi a coppie, con un compagno fisso, gli avversari arrivano comunque dall'abbinamento.
 
 ### 3.2 Partite truccate e win trading
 
 - **Definizione** (Riot): «qualsiasi azione di uno o più giocatori per fissare il risultato di una partita». Le penalità sono la perdita del rango, della posizione in classifica e dei premi, 7 giorni di sospensione e il ban per chi lo rifà. [da fonte]
 - Chess.com chiude gli account che si mettono d'accordo per manipolare la lega. [da fonte] Valorant riporta indietro rango e premi anche per chi «approfitta» giocando insieme a chi bara. [da fonte]
-- **Per Tavolata** [dedotto]: cercare schemi ripetuti, per esempio stessi 4 giocatori, stesso esito, partite brevissime. Limitare quante partite contro gli stessi avversari contano in una settimana. Per prima cosa annullare i punti, senza chiudere account.
+- **Per Desco** [dedotto]: cercare schemi ripetuti, per esempio stessi 4 giocatori, stesso esito, partite brevissime. Limitare quante partite contro gli stessi avversari contano in una settimana. Per prima cosa annullare i punti, senza chiudere account.
 
 ### 3.3 Account multipli e smurf
 
@@ -464,7 +464,7 @@ Fonti: http://www.glicko.net/glicko/glicko2.pdf · https://www.microsoft.com/en-
 - Chess.com punisce il sandbagging: alla prima volta toglie i punti della settimana, alla seconda chiude l'account. [da fonte]
 - Con Glicko e TrueSkill un account nuovo ha molta incertezza e si sposta in fretta verso il suo livello vero. [da fonte] Così uno smurf resta poco tempo nelle fasce basse. [dedotto]
 - Rocket League alza dopo il piazzamento i ranghi giudicati troppo bassi. [da estratto]
-- **Per Tavolata** [dedotto]: nelle leghe pubbliche entra solo chi ha un account con email verificata. Un account a persona, scritto nei termini. Ci sono partite di piazzamento. I punti visibili non dipendono dal rating, quindi abbassare il rating non porta in un girone più facile: il girone si forma su divisione e livello.
+- **Per Desco** [dedotto]: nelle leghe pubbliche entra solo chi ha un account con email verificata. Un account a persona, scritto nei termini. Ci sono partite di piazzamento. I punti visibili non dipendono dal rating, quindi abbassare il rating non porta in un girone più facile: il girone si forma su divisione e livello.
 
 ### 3.4 «Farming» contro il computer e punti facili
 
@@ -472,7 +472,7 @@ Fonti: http://www.glicko.net/glicko/glicko2.pdf · https://www.microsoft.com/en-
 - La classifica di Duolingo a XP spinge a ripetere esercizi facili. [da estratto]
 - Uno studio con 111 partecipanti mostra che chi è in cima a una classifica tende a «scegliere modi facili per mantenere la posizione». [da fonte: Na e Han, 2023]
 - Apple consiglia di contare l'ultimo punteggio e non il migliore. [da fonte]
-- **Per Tavolata** [dedotto]: le partite contro il computer non danno punti di lega pubblica e non toccano il rating pubblico. Si contano solo i migliori risultati della settimana fino a un tetto, così il volume ha un limite.
+- **Per Desco** [dedotto]: le partite contro il computer non danno punti di lega pubblica e non toccano il rating pubblico. Si contano solo i migliori risultati della settimana fino a un tetto, così il volume ha un limite.
 
 ### 3.5 Abbandoni a partita persa
 
@@ -480,7 +480,7 @@ Fonti: http://www.glicko.net/glicko/glicko2.pdf · https://www.microsoft.com/en-
 - Riot ha penalità crescenti, dall'attesa in coda al blocco della coda classificata. [da estratto]
 - Lichess non rimborsa le disconnessioni, ma annulla le partite interrotte da un riavvio del server. [da fonte]
 - Apple, per le partite tra amici, consiglia di poter entrare tardi, uscire prima e rientrare. [da fonte]
-- **Per Tavolata** [dedotto]:
+- **Per Desco** [dedotto]:
   - Nelle leghe pubbliche chi abbandona prende l'ultimo posto e 0 punti di lega. Un giocatore automatico finisce la mano al suo posto. Gli altri ricevono i punti della posizione in cui si trovavano.
   - C'è un tempo di grazia per riconnettersi.
   - Si mostra un indicatore semplice di «affidabilità».
@@ -493,7 +493,7 @@ Fonti: http://www.glicko.net/glicko/glicko2.pdf · https://www.microsoft.com/en-
 - Duolingo toglie dalle classifiche chi guadagna XP in modo illegittimo. [da fonte]
 - Google fissa limiti di punteggio, nasconde in automatico i punteggi sospetti e può nascondere i giocatori. [da fonte]
 - Lichess rimborsa in automatico chi ha perso punti contro un baro (al massimo 150). [da fonte]
-- **Per Tavolata** [dedotto]: il server è già l'unico arbitro, perché le carte sono sul telefono e i risultati li scrive il server. Bisogna aggiungere limiti di frequenza, controlli sui tempi di gioco disumani e il rimborso automatico dei punti a chi ha perso contro un account sanzionato.
+- **Per Desco** [dedotto]: il server è già l'unico arbitro, perché le carte sono sul telefono e i risultati li scrive il server. Bisogna aggiungere limiti di frequenza, controlli sui tempi di gioco disumani e il rimborso automatico dei punti a chi ha perso contro un account sanzionato.
 
 ### 3.7 Effetti negativi delle classifiche
 
@@ -525,7 +525,7 @@ Fonti: http://www.glicko.net/glicko/glicko2.pdf · https://www.microsoft.com/en-
 **Gioco pubblico (ADM)**
 
 - Il D.Lgs. 41/2024 definisce il «gioco pubblico a distanza» come giochi, anche di abilità, con premi in denaro, per cui si paga «una posta costituita da una somma di denaro». I «giochi di abilità» sono quelli in cui l'esito dipende soprattutto dall'abilità. [da fonte: art. 2]
-- Tavolata non chiede poste in denaro e non dà premi in denaro, quindi resta fuori da questa definizione. [dedotto]
+- Desco non chiede poste in denaro e non dà premi in denaro, quindi resta fuori da questa definizione. [dedotto]
 - Il rischio è l'apparenza: gettoni che si accumulano, si comprano o si scambiano renderebbero la differenza sottile. [dedotto]
 
 **Concorsi a premio (DPR 430/2001)**
@@ -538,10 +538,10 @@ Fonti: http://www.glicko.net/glicko/glicko2.pdf · https://www.microsoft.com/en-
 - Il Ministero non ha fissato una cifra per il «minimo valore» che esclude dalla disciplina. [da fonte: FAQ MIMIT, n. 10]
 - Le sanzioni vanno da una a tre volte l'IVA sul montepremi, con un minimo di 2.582,28 euro. Sono più pesanti se ADM rileva che il concorso coincide con giochi riservati allo Stato. [da fonte: FAQ MIMIT, n. 73]
 
-**Che cosa ne deduco per Tavolata** [dedotto]
+**Che cosa ne deduco per Desco** [dedotto]
 
 - Un oggetto digitale che si può vendere, trasferire o scambiare ha un valore economico (è il caso degli NFT). Un oggetto estetico **legato all'account, non acquistabile, non trasferibile e non convertibile** non ha mercato, quindi non ha un «valore normale».
-- Se un giorno Tavolata vendesse cosmetici, gli stessi cosmetici dati come premio di lega avrebbero un prezzo, quindi un valore. I premi di lega devono restare una categoria **mai in vendita**.
+- Se un giorno Desco vendesse cosmetici, gli stessi cosmetici dati come premio di lega avrebbero un prezzo, quindi un valore. I premi di lega devono restare una categoria **mai in vendita**.
 - Niente premi fisici: carte vere, gadget, buoni, biglietti, sponsor. Anche un mazzo di carte è un bene con valore.
 - Nei testi niente «montepremi», «jackpot», «puntata», «ruota della fortuna», oltre alle parole già vietate dalle regole del prodotto.
 - Sette e mezzo, Cucù, Mercante in fiera e Tombola sono giochi dove domina il caso. Non devono stare nelle leghe competitive, nemmeno con i gettoni: vanno solo nelle serate tra amici, con gettoni che si azzerano a fine serata.
@@ -555,11 +555,11 @@ Fonti: http://www.glicko.net/glicko/glicko2.pdf · https://www.microsoft.com/en-
   - togliere il design persuasivo «mirato soprattutto al coinvolgimento»;
   - non sfruttare la scarsa esperienza commerciale dei minori, citando «certe valute virtuali o loot box».
   - Le linee guida sono volontarie, ma la Commissione le usa come riferimento.
-- **Per Tavolata** [dedotto]: Tavolata non sa con certezza chi ha 14 o 17 anni. Conviene applicare queste scelte **a tutti**: niente streak giornaliero, notifiche solo se richieste, profilo e leghe private per default.
+- **Per Desco** [dedotto]: Desco non sa con certezza chi ha 14 o 17 anni. Conviene applicare queste scelte **a tutti**: niente streak giornaliero, notifiche solo se richieste, profilo e leghe private per default.
 
 ---
 
-## 4. Proposta per Tavolata
+## 4. Proposta per Desco
 
 Legenda accanto a ogni elemento:
 
@@ -582,7 +582,7 @@ Legenda accanto a ogni elemento:
 11. **Uscire è facile. Nessuna pressione.** *Da: profilo privato di Duolingo, «Leave League» di Chess.com, modalità zen di Lichess, congelamenti di Duolingo, linee guida DSA.*
 12. **Il server decide e protegge chi gioca pulito.** *Da: rimborsi di Lichess, protezione dei punteggi di Google, karma di BGA, regole di Valorant e Riot.*
 
-### 4.2 Leghe pubbliche: la «Lega Tavolata»
+### 4.2 Leghe pubbliche: la «Lega Desco»
 
 **Chi partecipa**
 
@@ -591,7 +591,7 @@ Legenda accanto a ogni elemento:
 
 **Una lega unica per tutti i giochi**
 
-- I punti arrivano da qualsiasi gioco «da lega»: Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40, Burraco. Così i gruppi restano pieni anche con pochi utenti per gioco. Duolingo mette insieme tutte le lingue nello stesso modo. [da fonte per Duolingo; dedotto per Tavolata]
+- I punti arrivano da qualsiasi gioco «da lega»: Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40, Burraco. Così i gruppi restano pieni anche con pochi utenti per gioco. Duolingo mette insieme tutte le lingue nello stesso modo. [da fonte per Duolingo; dedotto per Desco]
 - Esclusi i giochi di sorte: Tombola, Sette e mezzo, Cucù, Mercante in fiera (vedi 3.8).
 
 **Calendario**
@@ -754,7 +754,7 @@ Sono 7. I nomi sono un esempio, da scegliere con gli utenti: 1 Cortile, 2 Piazza
   - Il gioco funziona da ospite, con lo storico sul dispositivo. **[Ospite]**
   - Il confronto con gli amici richiede l'account. **[Account]**
 - **Settimana a tema**: per esempio «Settimana dello Scopone», con una tovaglia speciale per chi gioca almeno 3 partite di quel gioco. **[Account]**
-- **Natale**: «Tombolata di Tavolata» e serate di Sette e mezzo, solo in leghe private o serate. I gettoni sono uguali per tutti all'inizio, valgono solo al tavolo e **si azzerano a fine serata**. Nessuna classifica pubblica di gettoni. Per chi partecipa nel periodo c'è una tovaglia natalizia, senza classifica. **[Ospite]**
+- **Natale**: «Tombolata di Desco» e serate di Sette e mezzo, solo in leghe private o serate. I gettoni sono uguali per tutti all'inizio, valgono solo al tavolo e **si azzerano a fine serata**. Nessuna classifica pubblica di gettoni. Per chi partecipa nel periodo c'è una tovaglia natalizia, senza classifica. **[Ospite]**
 
 **Notifiche** [dedotto, su DSA]
 
@@ -764,7 +764,7 @@ Sono 7. I nomi sono un esempio, da scegliere con gli utenti: 1 Cortile, 2 Piazza
 
 ### 4.5 Prevenzione dei comportamenti scorretti, adatta a gruppi di amici
 
-| Rischio | Regola per Tavolata | Dove vale |
+| Rischio | Regola per Desco | Dove vale |
 |---|---|---|
 | Collusione tra amici | Nella lega pubblica contano solo le partite con abbinamento automatico. Le partite in stanza o su invito valgono solo nelle leghe private. | Pubblica **[Account]** |
 | Stessi giocatori che si «aiutano» | Contano al massimo 2 partite a settimana con gli stessi avversari. Si cercano schemi ripetuti (stesso esito, partite brevissime). | Pubblica |
@@ -775,7 +775,7 @@ Sono 7. I nomi sono un esempio, da scegliere con gli utenti: 1 Cortile, 2 Piazza
 | Abbandoni | Chi abbandona prende l'ultimo posto e 0 punti. Un giocatore automatico finisce la mano. Tempo di grazia di 90 secondi. Indicatore di «affidabilità». Sospensioni brevi e crescenti, solo dalle leghe pubbliche. | Pubblica |
 | Cadute del server | Se il Durable Object del tavolo cade, la partita viene annullata e nessuno perde nulla. | Tutte |
 | Bot e cheat | Risultati scritti solo dal server, limiti di frequenza, controllo dei tempi di gioco. Rimborso automatico dei punti a chi ha perso contro un account sanzionato. | Tutte |
-| Liti nelle leghe private | Il creatore fa da arbitro (annulla, toglie), con uno storico visibile a tutti. Tavolata non interviene, salvo segnalazioni di abuso. | Private **[Ospite, limitato]** |
+| Liti nelle leghe private | Il creatore fa da arbitro (annulla, toglie), con uno storico visibile a tutti. Desco non interviene, salvo segnalazioni di abuso. | Private **[Ospite, limitato]** |
 
 Il principio è punire prima i punti e poi, solo se si ripete, l'accesso alle leghe pubbliche. Mai l'accesso alle serate con gli amici. [dedotto]
 
@@ -799,7 +799,7 @@ Il principio è punire prima i punti e poi, solo se si ripete, l'accesso alle le
 | Elemento | Ospite | Account |
 |---|---|---|
 | Giocare partite pubbliche, in stanza, contro il computer | sì | sì |
-| Lega Tavolata (gironi, divisioni, stagioni) | no | sì |
+| Lega Desco (gironi, divisioni, stagioni) | no | sì |
 | Rating per gioco e fasce visibili | solo nella sessione, senza storico | sì, su tutti i dispositivi |
 | Classifiche di stagione per gioco e titoli | no | sì |
 | Creare una lega tra amici | no | sì (dai 14 anni) |

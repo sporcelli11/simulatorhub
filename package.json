@@ -2,7 +2,7 @@
   "name": "simulatorhub",
   "private": true,
   "version": "0.1.0",
-  "description": "Tavolata: gaming hub di giochi di carte e da tavolo. Il telefono è la mano del giocatore, la TV è il tavolo condiviso.",
+  "description": "Desco: gaming hub di giochi di carte e da tavolo. Il telefono è la mano del giocatore, la TV è il tavolo condiviso.",
   "type": "module",
   "engines": {
     "node": ">=22.12"

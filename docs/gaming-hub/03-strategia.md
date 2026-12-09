@@ -1,6 +1,6 @@
-# Tavolata · strategia di prodotto
+# Desco · strategia di prodotto
 
-Stato: proposta del 03/12/2026, da confermare con l'utente nei punti segnati **DECISIONE**. «Tavolata» è un nome di
+Stato: proposta del 03/12/2026, da confermare con l'utente nei punti segnati **DECISIONE**. «Desco» è un nome di
 lavoro: prima di usarlo in pubblico va verificato come marchio e come dominio (non fatto).
 
 ## 1. Che cos'è
@@ -9,7 +9,7 @@ lavoro: prima di usarlo in pubblico va verificato come marchio e come dominio (n
 Non una raccolta di minigiochi e non un casinò: i giochi di carte e da tavolo di sempre, con le loro regole, resi
 portatili. Non servono mazzi, tabelloni, fiches, segnapunti: bastano i telefoni e uno schermo.
 
-Frase di posizionamento: *per famiglie e gruppi di amici che vogliono giocare ai giochi che conoscono già, Tavolata è
+Frase di posizionamento: *per famiglie e gruppi di amici che vogliono giocare ai giochi che conoscono già, Desco è
 il tavolo da gioco che si apre in dieci secondi su qualunque schermo, senza installare niente e senza che nessuno
 veda le carte degli altri.*
 
@@ -76,10 +76,10 @@ gettoni. **DECISIONE** rimandata: non serve per le prime fasi.
 ## 8. Decisioni prese da me (reversibili) e decisioni che spettano all'utente
 
 Prese: stesso repository, sport archiviati e non cancellati; pagina principale del sito = hub; nome di lavoro
-Tavolata; nessun account nella prima fase; stato della partita sempre sul server; italiano soltanto.
+Desco; nessun account nella prima fase; stato della partita sempre sul server; italiano soltanto.
 
 **DECISIONE dell'utente**:
-1. Nome del prodotto (Tavolata o altro) e dominio.
+1. Nome del prodotto (Desco o altro) e dominio.
 2. Giochi con puntata (Sette e mezzo, Poker, Blackjack) in un prodotto aperto anche ai minorenni: sì con gettoni
    senza valore, oppure no.
 3. Giochi d'autore non tradizionali ma con meccaniche libere (quattro in fila, alcuni solitari): dentro o fuori.

@@ -10,7 +10,7 @@ const st = (seat, legal = [], view = {}) => ({ table: { members }, me: seat == n
 
 /** Un finto browser con la sua memoria: getItem può anche lanciare un errore, come in certe navigazioni private. */
 function browser(value, { rompi = false } = {}){
-  globalThis.window = { localStorage: { getItem(k){ if (rompi) throw new Error('vietato'); return k === 'tavolata.conferma' ? value : null; } } };
+  globalThis.window = { localStorage: { getItem(k){ if (rompi) throw new Error('vietato'); return k === 'desco.conferma' ? value : null; } } };
 }
 afterEach(() => { delete globalThis.window; });
 /** Il testo che si legge a parole: quello visibile senza l'iniziale nella pedina (aria-hidden, è un disegno). */

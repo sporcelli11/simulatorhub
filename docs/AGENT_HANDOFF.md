@@ -1,4 +1,4 @@
-# Passaggio di consegne · Tavolata (repository SimulatorHub)
+# Passaggio di consegne · Desco (repository SimulatorHub)
 
 File di ripresa per ogni agente. **Dal 03/12/2026 il progetto è un Gaming Hub di giochi di carte e da tavolo**
 (richiesta dell'utente: «abbandonare il concept attuale e riposizionarlo completamente»). Le sezioni 1-9 qui sotto
@@ -37,7 +37,7 @@ passo fino al passo 10; i passi successivi sono riassunti qui e nei diari dei pa
 
 ### 0.1 Che cosa è il prodotto e dove si vede
 
-- **Tavolata**: giochi di carte e da tavolo tradizionali italiani sul web. Il **telefono è la mano privata**, la **TV
+- **Desco**: giochi di carte e da tavolo tradizionali italiani sul web. Il **telefono è la mano privata**, la **TV
   (o il computer) è il tavolo**. Tre modi: con la TV, ognuno dal suo telefono, da solo contro il computer. Senza
   account e senza installare niente. 11 giochi: Classici (Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40,
   Burraco) sempre prima dei giochi di Natale (Tombola, Sette e mezzo, Cucù, Mercante in rete).
@@ -104,7 +104,7 @@ git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infr
 
 ### 0.5 Prossimi passi, in ordine
 
-1. **Fatto il 05/12, si aspettano le risposte.** Pagina privata «Tavolata: che cosa provare»
+1. **Fatto il 05/12, si aspettano le risposte.** Pagina privata «Desco: che cosa provare»
    (https://claude.ai/artifact/UJnMVZKRYikqnoaVN9j2Mj, solo per l'utente) con schermate vere rifatte il 05/12 dal codice
    pubblicato (Inizio, catalogo, tavolo, Da solo, TV, gesti nella Scopa) e la scelta A/B dell'Inizio (proposta: A, com'è
    oggi). Quando l'utente risponde: la scelta in `docs/DECISIONI.md` (G13) e, se sceglie B, cambiare solo
@@ -381,7 +381,7 @@ con nome diverso («Mercante in rete»).
 
 - **Mazzi** (`apps/hub/src/cards.js`, `hub.css`): Napoletano (predefinito, disegno nostro: semi ripetuti, fante,
   cavallo, re; numero piccolo negli angoli per leggere da lontano), Moderno, Francese. Scelta per dispositivo
-  (`localStorage` `tavolata.mazzo`), dalla home e dal salotto.
+  (`localStorage` `desco.mazzo`), dalla home e dal salotto.
 - **Sette e mezzo**: posta fissa di 1 moneta a mano, nessuna fase di puntata; la posta libera resta nel motore come
   parametro interno non esposto. Acceso nel catalogo.
 - **Mercante in rete** (`games/mercante-in-rete/`): 40 figure nostre (emoji provvisorie: illustrazioni da fare), asta
@@ -427,7 +427,7 @@ Burraco compreso.
   Presentation API finta, «In onda», pagina ricevente senza comandi, mano mai sulla TV, ripiego sulla duplicazione.
   Prove: `npm test` 417 verdi; `e2e:hub` e `e2e:giochi` superati. **Non verificato**: tutto ciò che è L2 e oltre.
 
-### 04/12/2026 · redesign di Tavolata (in corso)
+### 04/12/2026 · redesign di Desco (in corso)
 
 Richiesta dell'utente: benchmark dei 10 principali siti di giochi di carte con partite vere, regole e configurazioni
 più diffuse, carte napoletane tradizionali (riferimento: il mazzo napoletano completo su Wikimedia, disegnato da zero
@@ -449,7 +449,7 @@ fuori dal repository (il repository è pubblico).
   tavolo; chi arriva a partita iniziata resta fuori anche alla partita dopo; in partita gli ospiti non hanno uscita.
 - Passo 4: `redesign/05-design-system.md` (agente 4, parte A): inventario misurato (turno disegnato in 6 modi, indici
   delle carte di 4-6 px sul telefono, 122 testi sotto soglia di contrasto, 30 colori e 64 misure di testo scritti a
-  mano, `#/entra` più larga dello schermo a 360 px), tre direzioni d'identità con raccomandata «Tavolata: carta, panno
+  mano, `#/entra` più larga dello schermo a 360 px), tre direzioni d'identità con raccomandata «Desco: carta, panno
   e vermiglio», token CSS e 20 componenti, piano di migrazione P0-P2. Nessun codice cambiato.
 - Passo 5: `redesign/03-ux-partita.md` (agente 2): 19 partite giocate toccando l'interfaccia su 11 giochi, 574
   schermate (fuori dal repository). Bloccanti: fine partita non raggiungibile a 360×640 (la pagina non scorre),
@@ -480,7 +480,7 @@ fuori dal repository (il repository è pubblico).
   (ordine C, A, B). Un riavvio del container li ha interrotti una volta: PL-C aveva già committato i P0 (Burraco
   semipulito, chi arriva tardi, testi delle opzioni, messaggi d'errore), PL-A e PL-B avevano lavoro su disco; ripresi.
   Pagina privata del benchmark con le schermate dei concorrenti (fuori dal repository): artifact «Benchmark di
-  Tavolata».
+  Desco».
 - Decisioni dell'utente (G7 in `docs/DECISIONI.md`), mostrate in una pagina visiva con schermate vere: Scopone 10 a
   testa di base, Briscola al meglio di 3 di base (Fase 5, dopo l'unione), rami separati con pubblicazione all'unione.
   Nuova regola in `CLAUDE.md`: le decisioni dell'utente si mostrano sempre in forma visiva.
@@ -496,7 +496,7 @@ fuori dal repository (il repository è pubblico).
   607 prove, 606 verdi, 0 rosse, 1 da fare; build; `hub-tavolo` verde, `hub-giochi` verde (11 giochi). Schermate nuove
   (telefono Pixel 7 a 412 px, TV 1920×1080) con due script nella cartella temporanea della sessione: Scopa a 3 con carta
   toccata e prese accese, carta a metà trascinamento, TV nello stesso momento; Inizio, scelta con le frecce, cataloghi.
-  Pagina privata «Tavolata: che cosa provare» pubblicata (§0.5 passo 1). Nessun codice cambiato.
+  Pagina privata «Desco: che cosa provare» pubblicata (§0.5 passo 1). Nessun codice cambiato.
 
 - Passo 13 (05/12/2026): **Scala 40 con i gesti pubblicata**. Unione di `redesign/pl-a` nel ramo pubblicato (`700a433`)
   e correzione delle prove (`57720a9`): il dito tocca la carta in alto, dove si vede, e aspetta che cambi; la scritta
@@ -588,7 +588,7 @@ fuori dal repository (il repository è pubblico).
   Scollegato»; robot e «Computer» accanto al nome nei posti, nelle righe della fine e nell'ovale, «(computer)» per il
   lettore di schermo; chip dei nomi (Nonna, Nonno, Mamma, Papà, Zia, Zio, Ospite) con il numero aggiunto dal tavolo se
   il nome c'è già; «Cambia» sulla propria pedina; per il capotavola «Aggiungi il computer» e fino a tre giochi adatti
-  a chi c'è, nel tetto di parole. `ci/avvisi` (voci 25 e 31): vibrazione breve e titolo «Tocca a te · Tavolata» quando
+  a chi c'è, nel tetto di parole. `ci/avvisi` (voci 25 e 31): vibrazione breve e titolo «Tocca a te · Desco» quando
   diventa il tuo turno, «Silenzioso» nel menu ⋯ (`apps/hub/src/turno.js`); «Interrompi» in una partita di lega scrive
   nello storico chi l'ha interrotta, e la frase sulla lega pubblica promette solo ciò che il codice garantisce. Una
   prova resa più solida: in `hub-gesti` «una scena sopra la carta» misura la carta quando la mano ha finito di
@@ -610,7 +610,7 @@ fuori dal repository (il repository è pubblico).
 - Passo 18 ter (06/12/2026): **scelte dell'utente registrate** in `docs/DECISIONI.md` G13 (mazzo sigillato, regole,
   varianti regionali, Cucù, computer al posto di chi manca, leghe, piattaforma in prova, tavolo leggibile, rete,
   niente controllo settimanale). Letto Super Shot (`sporcellifitp/super-shot`, che contiene la storia del simulatore
-  NATPF; solo lettura, nessun codice copiato): Tavolata fa già il grosso (tentativi senza fine, ripresa subito al
+  NATPF; solo lettura, nessun codice copiato): Desco fa già il grosso (tentativi senza fine, ripresa subito al
   ritorno di rete e pagina, chiave del posto, schermo acceso); mancano sei accorgimenti, in lavorazione sul ramo
   `ci/rete2` (collegamento morto scoperto in circa 10 s invece di 26, controllo in ritardo che non chiude, cambio di
   rete, schermo acceso richiesto di nuovo e a ogni tocco, chiusura della pagina detta subito al tavolo, tentativo al
@@ -678,7 +678,7 @@ fuori dal repository (il repository è pubblico).
   l'elenco di ciò che è fatto, delle prove e di ciò che resta (conto della serata, suoni, dominio breve, Home A completa,
   Burraco in orizzontale). Decisioni dell'utente di questo passo: A in quasi tutte le schermate; Salotto A con l'elenco dei
   partecipanti di B e gli stati (sta entrando, seduto, pronto); Invita A senza WhatsApp; Partita B senza il pulsante «Gioca»;
-  sì all'annullo della carta; via il trofeo delle Leghe; «Tavolata» resta il nome; via la frase «Gratis, senza pubblicità,
+  sì all'annullo della carta; via il trofeo delle Leghe; «Desco» resta il nome; via la frase «Gratis, senza pubblicità,
   senza account» dalla Home, dai metadati e da «Come funziona».
 - Passo 20 (06/12/2026, sera): **revisione UX/UI, seconda parte** (stesso ramo, sopra `ce888c2`): serata a fine partita, annullo
   della carta e suoni nel menu, menu nel panno, Burraco in orizzontale, icone e manifest installabile, prove e script del browser
@@ -686,7 +686,7 @@ fuori dal repository (il repository è pubblico).
   dominio breve, anteprima dei link, misure anonime, senza rete) nel Registro di `docs/RIPARTENZA_AGENTI.md` §8.
 - Passo 23 (07/12/2026): **prove nel browser adeguate alla revisione UX/UI (prima e seconda parte) e difetti
   corretti**. Su Linux la revisione era verde in `npm test` (le 6 rosse dipendevano da Windows) ma 10 prove nel
-  browser su 19 erano rosse. Difetti veri corretti: titolo «Tocca a te» nel secondo di «Annulla» (ora «Tavolata»
+  browser su 19 erano rosse. Difetti veri corretti: titolo «Tocca a te» nel secondo di «Annulla» (ora «Desco»
   appena la carta parte, `turno.giocata()`), «20 carte» fuori schermo nella Briscola a 360×640, vibrazione chiesta
   prima del primo tocco (errore in console), valore del jolly di Scala 40 a 6,8 px. Prove adeguate alle scelte
   D1-D15: elenco del salotto, «Annulla» (acceso nelle prove con la memoria del browser, perché sotto automazione è
@@ -702,7 +702,7 @@ fuori dal repository (il repository è pubblico).
   (intermittente noto); `hub-sigillo` adeguata al salotto a elenco. DA VERIFICARE SU IPHONE.
 - Passo 25 (07/12/2026): **via «Annulla la carta»** su richiesta dell'utente (DECISIONI, sostituisce D13): niente
   pulsante, niente secondo di attesa, niente voce nel menu «⋯». La carta parte nello stesso tocco e il titolo torna
-  «Tavolata» subito (`turno.giocata()` in `inviaMossa`). Prove nel browser adeguate (tavolo, rete, ritmo, partita,
+  «Desco» subito (`turno.giocata()` in `inviaMossa`). Prove nel browser adeguate (tavolo, rete, ritmo, partita,
   gesti nei giochi).
 - Passo 26 (07/12/2026): **trofeo delle Leghe di nuovo in alto nella Home** (scelta B dell'utente, DECISIONI) e
   **link d'invito una volta sola**: `navigator.share` riceveva il link sia nel testo sia come `url`, e WhatsApp e le
@@ -710,7 +710,7 @@ fuori dal repository (il repository è pubblico).
   verificato su telefoni veri: DA VERIFICARE SU IPHONE e su Android con WhatsApp.
 - Passo 27 (07/12/2026): **Home ripensata e nome «Desco»** (DECISIONI). Benvenuto con «Gioca» → «Che gioco?» (tutti i
   giochi, `#/gioca`; `#/modo/*` porta lì) → foglio «Come giocate a …?» con quattro situazioni (`MODI` di `menu.js`,
-  modo ricordato per gioco in `tavolata.modo.gioco.<id>`); «A distanza» apre il tavolo con i telefoni e il foglio
+  modo ricordato per gioco in `desco.modo.gioco.<id>`); «A distanza» apre il tavolo con i telefoni e il foglio
   «Invita»; contro il computer porta a `#/gioco/<id>/computer`. «Come funziona»: tre passi nuovi. Tocchi per aprire un
   tavolo: 4 (prima 3). Nome «Desco» in tutto ciò che si vede (codice: `sed` su «Tavolata», chiavi minuscole intatte).
 - Passo 28 (07/12/2026): **cinque difetti della Scopa** trovati nello studio «Dove e contro chi» (pagina privata del
@@ -729,7 +729,7 @@ fuori dal repository (il repository è pubblico).
   installata su Android e iPhone: DA VERIFICARE SU IPHONE.
 - Passo 30 (07/12/2026): **«Dove e contro chi», proposta 1** (scelta dell'utente «Sì, tutto», DECISIONI). Dopo il
   gioco una sola domanda, «Con gli amici» o «Contro il computer» (`MODI` di `menu.js`, ricordata in
-  `tavolata.modo.gioco.<id>`; i valori vecchi tv, telefoni e distanza valgono «amici»). Il tavolo è l'unico posto dove
+  `desco.modo.gioco.<id>`; i valori vecchi tv, telefoni e distanza valgono «amici»). Il tavolo è l'unico posto dove
   si prepara la partita: `elencoPosti` dà a ogni posto vuoto «Invita» e «Computer» (al più due posti vuoti, uno contro
   il computer, per il tetto di 20 parole); il computer seduto ha il chip del livello (`foglio-computer`, messaggio
   nuovo `livello` del tavolo, solo capotavola e solo nel salotto); nell'ovale delle coppie la pedina del computer apre
@@ -773,10 +773,10 @@ fuori dal repository (il repository è pubblico).
     (`n` crescente), `table.vinti` a fine partita. Le pedine usano `coloreMembro` e `dentroPedina` (dati.js): l'animale
     al posto dell'iniziale, `data-chi` per trovare il posto.
   - Telefono: «Cambia animale» nella pagina del nome, il foglio «Chi sei al tavolo» (nome, animale, colore);
-    ricordati in `tavolata.animale` e `tavolata.colore`. Reazioni: tondo in alto in partita, voce del menu nel salotto,
+    ricordati in `desco.animale` e `desco.colore`. Reazioni: tondo in alto in partita, voce del menu nel salotto,
     «Ancora una?» a fine partita per chi non decide; la TV le mostra 2,2 s vicino alla pedina (nuvolette.js); sui
     telefoni solo senza TV.
-  - Fine partita che festeggia e «Il tuo cammino» (`cammino.js`, ricordo `tavolata.cammino`, rotta `#/cammino`, link in
+  - Fine partita che festeggia e «Il tuo cammino» (`cammino.js`, ricordo `desco.cammino`, rotta `#/cammino`, link in
     «Come funziona»): +40 a partita, +60 a chi vince, +20 per un gioco nuovo; livelli 100, 150, 200…; 9 traguardi.
     Solo sul telefono, mai nelle classifiche. «Rigioca» diventa «Ancora una», grande.
   - Mazzo sigillato in vista: etichetta «Mazzo sigillato» al via (telefono e TV), «Controlla» con il bordo d'oro.

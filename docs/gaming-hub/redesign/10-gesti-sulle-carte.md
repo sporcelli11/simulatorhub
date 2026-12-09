@@ -24,7 +24,7 @@ può giocare si spiega al tocco, il tavolo dice quali mosse sono valide, l'inter
    le puntate in gettoni, l'asta del Mercante, «Sto» e «Chiudi» del Sette e mezzo, le accuse del Tressette. Anche questi
    con icona e al massimo due parole (09 §2).
 5. **Niente testo per spiegare il gesto.** La prima volta che serve, una mano disegnata mostra il gesto una volta sola
-   (movimento di 09 §6, spento con `prefers-reduced-motion`); poi mai più (`tavolata.aiuto.trascina`).
+   (movimento di 09 §6, spento con `prefers-reduced-motion`); poi mai più (`desco.aiuto.trascina`).
 
 ## 2. Come si comporta il trascinamento (uguale in tutti i giochi)
 

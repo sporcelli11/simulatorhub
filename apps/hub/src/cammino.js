@@ -1,12 +1,12 @@
 // Desco · «Il cammino su questo telefono» e la fine partita che festeggia (G14, piano «Ora»). Punti esperienza,
-// livello e traguardi dell'ospite vivono solo su questo telefono (ricordo 'tavolata.cammino'): non vanno al server e
+// livello e traguardi dell'ospite vivono solo su questo telefono (ricordo 'desco.cammino'): non vanno al server e
 // non entrano mai nelle classifiche (lì conterà solo ciò che scrive il server, con l'account). Il livello misura
 // quanto hai giocato: si sale sempre, non si scende mai. Prove: test/hub/cammino.test.mjs.
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
 import { gameInfo } from '../../../games/catalog.js';
 
-export const CHIAVE = 'tavolata.cammino';
+export const CHIAVE = 'desco.cammino';
 /** Quanto vale una partita: finita, vinta, un gioco nuovo. */
 export const PUNTI = Object.freeze({ partita: 40, vittoria: 60, giocoNuovo: 20 });
 /** I traguardi di questo telefono: id, nome e la condizione sui conti dopo la partita. */

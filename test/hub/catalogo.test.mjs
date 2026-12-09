@@ -65,7 +65,7 @@ test('inizio (Home ripensata del 07/12): il benvenuto con la frase, «Gioca», �
 test('inizio (voce 5): sotto il codice «Usa questo schermo come TV», un pulsante discreto che apre il tavolo come TV', () => {
   const html = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html;
   // un pulsante (non un collegamento: apre un tavolo), testo sottolineato, raggiungibile con le frecce del telecomando
-  // (main.js: button.btn); un verbo e due parole (scrittura-tavolata: pulsanti), l'icona della TV (icons.js: lo schermo
+  // (main.js: button.btn); un verbo e due parole (scrittura-desco: pulsanti), l'icona della TV (icons.js: lo schermo
   // grande del tavolo); «tavolo» resta il tavolo da gioco: lo schermo fa da TV (studio «Dove e contro chi»)
   assert.match(html, /<button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo"><svg[^>]*data-ico="tv"[\s\S]*?<\/svg><span>Usa questo schermo come TV<\/span><\/button>/);
   assert.equal((html.match(/data-act="schermo-tavolo"/g) || []).length, 1);
@@ -204,9 +204,9 @@ test('contro il computer: il livello dell\'ultima volta per ogni gioco, «normal
   globalThis.localStorage = { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) };
   try {
     assert.equal(livelloComputer('scopone'), 'normale');
-    ls.set('tavolata.computer.scopone', JSON.stringify({ livello: 'bravo', posti: 4 }));
+    ls.set('desco.computer.scopone', JSON.stringify({ livello: 'bravo', posti: 4 }));
     assert.equal(livelloComputer('scopone'), 'bravo', 'anche dai ricordi di prima (con i posti)');
-    ls.set('tavolata.computer.scopone', JSON.stringify({ livello: 'fortissimo' }));
+    ls.set('desco.computer.scopone', JSON.stringify({ livello: 'fortissimo' }));
     assert.equal(livelloComputer('scopone'), 'normale');
   } finally { delete globalThis.localStorage; }
   assert.ok(gameInfo('tombola').computer, 'la Tombola ha il computer (07/12)');
@@ -246,11 +246,11 @@ test('informazioni come entità nel menu (14): «di solito», In arrivo', () => 
 test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora vivo', () => {
   const oggi = new Date('2026-12-04T10:00:00');
   try {
-    ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
+    ricordo.set('desco.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
     const html = menuScreen({ view: 'inizio' }, { oggi }).html;
     assert.match(html, /class="chip torna" href="#\/t\/ABCDE"[^>]*aria-label="Briscola ABCDE: torna al tavolo"[^>]*>[\s\S]*?<span>Briscola<\/span><b>ABCDE<\/b>/);
     assert.ok(html.indexOf('class="chip torna"') < html.indexOf('frase-benvenuto'), 'nella barra, prima del benvenuto');
-    ricordo.set('tavolata.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
+    ricordo.set('desco.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
     assert.ok(!/class="chip torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');
-  } finally { ricordo.set('tavolata.tavoli', null); }
+  } finally { ricordo.set('desco.tavoli', null); }
 });

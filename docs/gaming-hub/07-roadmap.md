@@ -1,4 +1,4 @@
-# Tavolata · roadmap
+# Desco · roadmap
 
 Ogni fase si chiude solo con i suoi criteri di accettazione. Livelli di prova come in `docs/VALIDAZIONE.md`:
 L0 automatiche · L1 browser in sviluppo · L2 telefoni e TV dell'utente · L5 altre persone.

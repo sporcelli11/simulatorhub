@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../../games/index.js';
 
-globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
+globalThis.location ??= { host: 'desco.example', origin: 'https://desco.example', pathname: '/' };
 globalThis.document ??= { documentElement: { dataset: {}, requestFullscreen(){} } };
 const { tvSalottoHTML } = await import('../../apps/hub/src/tv-salotto.js');
 
@@ -31,9 +31,9 @@ test('TV in attesa, si può cominciare: «Pronti», le persone con la pedina, ne
   // la fascia del gioco: i dati della scheda, letti per intero
   assert.ok(voce(html).includes('2, 3 o 4 giocatori') && voce(html).includes('circa 20-30 minuti'), voce(html).join(' | '));
   // i passi: poche parole sullo schermo, la frase intera all'orecchio; chi dà il via con la sua pedina
-  assert.match(v, /Inquadra il QR oppure apri tavolata\.example e scrivi il codice Scrivi il tuo nome A Anna dà il via/, 'il posto vuoto con la matita, poi la pedina di Anna');
+  assert.match(v, /Inquadra il QR oppure apri desco\.example e scrivi il codice Scrivi il tuo nome A Anna dà il via/, 'il posto vuoto con la matita, poi la pedina di Anna');
   assert.match(html, /<span class="tv-posto-nuovo" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><span>Scrivi il tuo nome<\/span>/, 'passo 2: la matita in un posto vuoto tratteggiato, mai il «?» (valutazione 14/48)');
-  assert.ok(voce(html).includes('Inquadra il QR, oppure apri tavolata.example e scrivi il codice'));
+  assert.ok(voce(html).includes('Inquadra il QR, oppure apri desco.example e scrivi il codice'));
   assert.ok(voce(html).includes('Anna dà il via dal telefono'));
   assert.ok(voce(html).includes('Codice del tavolo: A B C D E'));
 });

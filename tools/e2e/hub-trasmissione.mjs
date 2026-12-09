@@ -59,7 +59,7 @@ const TRATTIENI_ESCI = () => {
 };
 /** Apre il foglio della trasmissione come «Ricollega la TV» (striscia e menu ⋯) su un telefono senza trasmissione. */
 const apriFoglio = (p) => p.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'cast'; document.body.append(b); b.click(); b.remove(); });
-const ricordi = (p, c) => p.evaluate((c) => ({ seduto: localStorage.getItem(`tavolata.seduto.${c}`), tavoli: JSON.parse(localStorage.getItem('tavolata.tavoli') || '[]').map((t) => t.codice) }), c);
+const ricordi = (p, c) => p.evaluate((c) => ({ seduto: localStorage.getItem(`desco.seduto.${c}`), tavoli: JSON.parse(localStorage.getItem('desco.tavoli') || '[]').map((t) => t.codice) }), c);
 const FAKE_RECEIVER = () => {
   Object.defineProperty(navigator, 'presentation', { value: { receiver: { connectionList: Promise.resolve({ connections: [] }) } }, configurable: true });
 };
@@ -147,8 +147,8 @@ try {
   await bruno.click('#aiuto-tv [data-act="specchio"]');
   // mentre l'«esci» di Bruno viaggia al tavolo cambia qualcosa (Carla si ripresenta, come dopo «Cambia» il nome): lo
   // stato che arriva a Bruno ha ancora il suo posto e il telefono ricorda di nuovo il tavolo
-  await carla.evaluate(() => window.__ws.send(JSON.stringify({ t: 'ciao', name: 'Carla', key: localStorage.getItem('tavolata.chiave') })));
-  await bruno.waitForFunction((c) => JSON.parse(localStorage.getItem('tavolata.tavoli') || '[]').some((t) => t.codice === c), codeB);
+  await carla.evaluate(() => window.__ws.send(JSON.stringify({ t: 'ciao', name: 'Carla', key: localStorage.getItem('desco.chiave') })));
+  await bruno.waitForFunction((c) => JSON.parse(localStorage.getItem('desco.tavoli') || '[]').some((t) => t.codice === c), codeB);
   await bruno.evaluate(() => window.__lascia());
   await bruno.waitForSelector('.tv-salotto .tv-trasmetti');
   assert.match(bruno.url(), new RegExp(`#/tv/${codeB}$`));

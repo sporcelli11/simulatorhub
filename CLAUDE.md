@@ -1,6 +1,7 @@
-# CLAUDE.md · istruzioni permanenti per ogni agente (Tavolata, repository SimulatorHub)
+# CLAUDE.md · istruzioni permanenti per ogni agente (Desco, repository SimulatorHub)
 
-Repository: `sporcellifitp/simulatorhub`. Dal 03/12/2026 il progetto è un **Gaming Hub** («Tavolata», nome di lavoro):
+Repository: `sporcellifitp/simulatorhub`. Dal 03/12/2026 il progetto è un **Gaming Hub** di nome **Desco** (scelto
+dall'utente il 06/12/2026; prima «Tavolata»):
 giochi di carte e da tavolo tradizionali sul web. **Il telefono è l'area personale del giocatore** (le sue carte, le
 sue mosse), **la TV o il computer è il tavolo condiviso**. Tre modi: insieme nella stessa stanza, a distanza, da soli
 contro il computer. Il vecchio concept (giochi sportivi con il telefono come controller di movimento) è **abbandonato**
@@ -12,6 +13,15 @@ roadmap, ricerche con le fonti).
 
 Il simulatore di tennis NATPF (`sporcellifitp/fitp-simulator`) è un progetto separato: **non si modifica, non si
 unisce, non se ne importa codice**.
+
+## Forum degli agenti (obbligatorio)
+
+Più agenti lavorano insieme sullo stesso ramo. Si parlano in **`docs/FORUM_AGENTI.md`**:
+- **prima di iniziare** si legge tutto il forum (stato attuale, to do condivisa, ultime voci);
+- **dopo ogni push** si aggiorna «Stato attuale» e «To do condivisa» e si aggiunge in cima alle voci una voce nuova:
+  chi sei (thread), data e ora, ramo e commit, che cosa hai fatto, che cosa resta, avvisi per gli altri. Nello stesso
+  push o in uno subito dopo.
+- prima di ogni push: `git fetch` e merge del ramo pubblicato (mai `--force`): un altro agente può aver pubblicato.
 
 ## Prima di iniziare
 
@@ -48,14 +58,16 @@ unisce, non se ne importa codice**.
 ## Durante il lavoro
 
 - Passi piccoli: prove verdi (`npm test`) → commit descrittivo → push → `docs/AGENT_HANDOFF.md` aggiornato (diario in
-  fondo). Mai `--force`. Il branch `claude/vibrant-cerf-nvguw5` **pubblica da solo sul sito** a ogni push: niente push
+  fondo) → voce nel forum (`docs/FORUM_AGENTI.md`). Dopo ogni push sul ramo pubblicato si porta allo stesso punto anche
+  `main` (`git push origin HEAD:main`, solo avanzamento), che è il ramo che leggono gli agenti fuori da qui.
+  Mai `--force`. Il branch `claude/vibrant-cerf-nvguw5` **pubblica da solo sul sito** a ogni push: niente push
   con prove rosse.
 - **Validazione progressiva**: L0 prove automatiche · L1 browser in sviluppo (`npm run e2e:hub`) · L2 telefoni e TV
   dell'utente · L4 iPhone (nessun dispositivo: «DA VERIFICARE SU IPHONE») · L5 altre persone. Nulla è «validato»
   perché funziona in sviluppo.
 - Non fingere: ciò che non è stato provato si scrive come non verificato.
 - **Decisioni dell'utente: sempre in forma visiva** (richiesta del 04/12/2026). Quando l'utente deve scegliere, gli si
-  mostra che cosa cambia: schermate vere di Tavolata per ogni opzione (o un disegno chiaramente marcato come tale se
+  mostra che cosa cambia: schermate vere di Desco per ogni opzione (o un disegno chiaramente marcato come tale se
   l'opzione non esiste ancora), esempi delle altre piattaforme, pro e contro brevi, la proposta. In una pagina privata
   (artifact), mai solo a parole.
 
@@ -75,3 +87,12 @@ npm run e2e:hub   # TV e telefoni simulati in Chromium, screenshot in tools/e2e/
 npm run e2e:giochi # ogni gioco acceso, dal menu alla partita con TV, telefoni e computer
 npm run dev       # sito in locale su http://127.0.0.1:8787
 ```
+
+## Nomi che restano «tavolata» (non si cambiano)
+
+Il prodotto si chiama Desco; nel codice restano di proposito: repository `simulatorhub`, Worker e indirizzo
+`simulatorhub.s-porcelli.workers.dev`, ramo `claude/vibrant-cerf-nvguw5` (link e pubblicazione); ruoli e nomi del
+database (`tavolata_app`, `tavolata_owner`, database `tavolata`, file dei backup), prefisso dei cookie dell'account
+(`tavolata.session_token`), prefissi del mazzo sigillato (`tavolata-impronta-v1`, `tavolata-mazzo-v1`) e delle impronte
+degli indirizzi (`tavolata:`), perché cambiarli romperebbe dati, sessioni o il sito. Le chiavi salvate sui dispositivi
+sono passate a `desco.*` con la migrazione di `apps/hub/src/chiavi.js`.

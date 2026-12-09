@@ -10,8 +10,8 @@ import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, conse
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
-export const INTESTAZIONE_UTENTE = 'x-tavolata-utente';
-export const INTESTAZIONE_SESSIONE = 'x-tavolata-sessione';
+export const INTESTAZIONE_UTENTE = 'x-desco-utente';
+export const INTESTAZIONE_SESSIONE = 'x-desco-sessione';
 /** Le intestazioni che mette solo il server: il Worker le toglie sempre dalla richiesta del browser. */
 export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE]);
 const ID_UTENTE = /^[A-Za-z0-9_-]{8,64}$/, IMPRONTA = /^[0-9a-f]{64}$/;

@@ -62,7 +62,7 @@ try {
   await anna.waitForSelector('.tel-mano [data-play]', { timeout: 10000 });
   const attesa = Date.now() - t0;
   console.log(`  dal tocco su «Via!» alle carte in mano: ${attesa} ms (attesa massima del tavolo 1500 ms)`);
-  const salvato = await anna.evaluate(() => JSON.parse(sessionStorage.getItem('tavolata.sigillo') || '{}'));
+  const salvato = await anna.evaluate(() => JSON.parse(sessionStorage.getItem('desco.sigillo') || '{}'));
   const imp = Object.keys(salvato)[0];
   assert.match(imp || '', /^[0-9a-f]{64}$/, 'il telefono tiene l’impronta intera in sessionStorage');
   assert.match(salvato[imp].numero, /^[0-9a-f]{32}$/, 'e il suo numero');
@@ -90,10 +90,10 @@ try {
     await anna.waitForTimeout(250);
   }
   console.log(`  ${giocate} tocchi sulle carte di Anna, ${date} volte «Dai le carte»`);
-  const mie = await anna.evaluate((k) => JSON.parse(sessionStorage.getItem('tavolata.sigillo'))[k].mie.length, imp);
+  const mie = await anna.evaluate((k) => JSON.parse(sessionStorage.getItem('desco.sigillo'))[k].mie.length, imp);
   assert.ok(mie >= 3, `il telefono ha annotato le carte avute in mano (${mie})`);
   // le impronte delle viste del suo posto: il rigioco deve contenerle tutte (controlla() in sigillo.js)
-  const viste = await anna.evaluate((k) => JSON.parse(sessionStorage.getItem('tavolata.sigillo'))[k].viste.length, imp);
+  const viste = await anna.evaluate((k) => JSON.parse(sessionStorage.getItem('desco.sigillo'))[k].viste.length, imp);
   assert.ok(viste >= 20, `il telefono ha tenuto le viste del suo posto (${viste})`);
   console.log(`  ${viste} viste tenute dal telefono`);
 

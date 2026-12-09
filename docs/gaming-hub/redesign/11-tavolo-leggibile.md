@@ -60,7 +60,7 @@ gioco dice che cosa c'è, il tavolo decide dove sta.
 
 ## 2. Che cosa fanno i concorrenti
 
-Dieci concorrenti di carte più Clubhouse Games per la TV, scelti per coprire le tre famiglie di Tavolata e il modo
+Dieci concorrenti di carte più Clubhouse Games per la TV, scelti per coprire le tre famiglie di Desco e il modo
 «TV + telefoni». Per ognuno: posti, centro,
 mazzo e scarti, turno e ultima mossa, zone, misure, perché si legge.
 
@@ -157,7 +157,7 @@ computer rimpicciolito e una mano minuscola.
 
 ---
 
-## 3. Tavolata oggi, gioco per gioco
+## 3. Desco oggi, gioco per gioco
 
 Schermate del 04/12/2026 sul codice di `redesign/base` **5ad9f69** (21:14, dopo B-8 di PL-B), fatte su una copia
 del repository con `tools/e2e/hub-partita.mjs` modificato:
@@ -530,7 +530,7 @@ TELEFONO 390×844 · Scopa a 4 (io = Anna, coppia ●)
 
 TV 1920×1080 · Scopa a 4 (posto 0 in basso; 6 caselle da 144 per riga)
 ┌────────────────────────────────────────────────────────────────────────┐
-│  Tavolata              Scopa                 Tavolo DMWXV   ● 3  ■ 5  │
+│  Desco              Scopa                 Tavolo DMWXV   ● 3  ■ 5  │
 │ ╭────────────────────────────────────────────────────────────────────╮ │
 │ │                          (C) ● Carla  ▮▮ 3                         │ │
 │ │                                                                    │ │
@@ -569,7 +569,7 @@ TELEFONO 390×844 · Briscola a 2
 
 TV 1920×1080 · Tressette a 4 (antiorario)
 ┌────────────────────────────────────────────────────────────────────────┐
-│  Tavolata             Tressette              Tavolo KQRTZ   ● 11  ■ 7 │
+│  Desco             Tressette              Tavolo KQRTZ   ● 11  ■ 7 │
 │ ╭────────────────────────────────────────────────────────────────────╮ │
 │ │                          (C) ● Carla  ▮▮ 7                         │ │
 │ │                              [ C ]                                 │ │
@@ -616,7 +616,7 @@ TELEFONO 390×844 · Burraco a 4 (orario: il prossimo è a sinistra)
 
 TV 1920×1080 · Burraco a 4
 ┌────────────────────────────────────────────────────────────────────────┐
-│  Tavolata             Burraco          Tavolo ESTAM   ★ ● 620  ■ 470   │
+│  Desco             Burraco          Tavolo ESTAM   ★ ● 620  ■ 470   │
 │ ╭────────────────────────────────────────────────────────────────────╮ │
 │ │                          (C) ● Carla  ▮▮ 11                        │ │
 │ │             ┌────────────────────────────────────┐                 │ │
@@ -640,7 +640,7 @@ seguono la tabella del §4.2 e il centro scorre in verticale.
 ```
 TV 1920×1080 · Cucù a 8 (ellisse; il mazziere ha il segno del mazzo)
 ┌────────────────────────────────────────────────────────────────────────┐
-│  Tavolata               Cucù                 Tavolo NATAL              │
+│  Desco               Cucù                 Tavolo NATAL              │
 │ ╭────────────────────────────────────────────────────────────────────╮ │
 │ │              (E) ♥♥♥    (F) ♥♥     (G) ♥♥♥                         │ │
 │ │       (D) ♥♥                               (H) ♥                   │ │
@@ -722,7 +722,7 @@ Regole per i punti d'arrivo:
     (`.tel-tavolo` / `.tv-tavolo`, già presenti), non `@container`.
 - **Tetti di parole** (09 §2.5): Partita ≤ 12 parole visibili al telefono, senza i nomi dei giocatori. Il tavolo
   comune non aggiunge parole: zone con sagome e icone, numeri con l'icona, nomi delle zone solo in `aria-label`.
-- **Carte disegnate da zero**: si usano solo `napoletaneSVG()` e `francesiSVG()` di Tavolata. Dai concorrenti si
+- **Carte disegnate da zero**: si usano solo `napoletaneSVG()` e `francesiSVG()` di Desco. Dai concorrenti si
   prendono le idee di disposizione, non i disegni: niente tavoli, avatar, dorsi o colori ricalcati. Le loro immagini
   non entrano nel repository.
 - **Le informazioni private non vanno sulla TV**:

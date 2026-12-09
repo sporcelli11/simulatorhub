@@ -26,7 +26,7 @@ function finestra({ senza = [], hash = '' } = {}){
       documentElement: { setAttribute: (k, v) => { attributi[k] = v; } },
     },
     // il segno di browser-sintassi.js: c'è dove quel file ha potuto girare
-    ...(senza.includes('sintassi') ? {} : { tavolataSintassi: true }),
+    ...(senza.includes('sintassi') ? {} : { descoSintassi: true }),
     Array: { prototype: senza.includes('at') ? {} : { at(){} } },
     WebSocket: senza.includes('websocket') ? undefined : function(){},
     CSS: senza.includes('css') ? undefined : { supports: () => true },
@@ -79,13 +79,13 @@ test('riconosce una per una le cose che mancano', () => {
 test('browser-sintassi.js: un motore che capisce ?. ?? ||= &&= mette il segno; uno che non li capisce non lo fa girare', () => {
   const w = {};
   vm.runInContext(SINTASSI, vm.createContext({ window: w }));
-  assert.equal(w.tavolataSintassi, true, 'node capisce la sintassi nuova');
+  assert.equal(w.descoSintassi, true, 'node capisce la sintassi nuova');
   for (const t of ['?.', '??', '||=', '&&=']) assert.ok(SINTASSI.includes(t), `prova ${t}`);
   // un motore vecchio: la stessa sintassi gli è sconosciuta (qui la si rende sconosciuta anche a node)
   const vecchio = SINTASSI.replace(/\?\?|\?\.|\|\|=|&&=/g, '@');
   const w2 = {};
   assert.throws(() => vm.runInContext(vecchio, vm.createContext({ window: w2 })), { name: 'SyntaxError' });
-  assert.equal(w2.tavolataSintassi, undefined);
+  assert.equal(w2.descoSintassi, undefined);
   const r = gira(finestra());
   assert.deepEqual(r.mancano(finestra({ senza: ['sintassi', 'at'] }).w), ['sintassi', 'at']);
 });

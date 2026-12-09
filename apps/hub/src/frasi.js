@@ -11,13 +11,13 @@ export { scena };
 export const FERMA = 'Ora non puoi giocarla';
 
 /**
- * «Conferma la carta» del dispositivo (tavolata.conferma, la scrive il menu «⋯»): 'uno' (di base) o 'due'.
+ * «Conferma la carta» del dispositivo (desco.conferma, la scrive il menu «⋯»): 'uno' (di base) o 'due'.
  * Nel browser la chiave assente vale 'uno'; se la memoria non si può leggere (navigazione privata) vale 'uno'.
  * Fuori dal browser (le prove in node, dove non c'è un dispositivo) vale la forma esplicita, 'due'.
  */
 export function conferma(){
   if (typeof window === 'undefined') return 'due';
-  try { return window.localStorage?.getItem('tavolata.conferma') === 'due' ? 'due' : 'uno'; } catch { return 'uno'; }
+  try { return window.localStorage?.getItem('desco.conferma') === 'due' ? 'due' : 'uno'; } catch { return 'uno'; }
 }
 
 /** Le mosse valide di una carta, così come le ha date il tavolo. */

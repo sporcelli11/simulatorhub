@@ -8,7 +8,7 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
 - `npm test` (node:test): prove del gioco e del tavolo (di PL-C, invariate) più le nuove `test/hub/frasi.test.mjs` e
   `test/hub/partita.test.mjs` (il guscio in tutti gli 11 giochi, a metà partita e alla fine, giocati a caso).
 - `tools/e2e/hub-partita.mjs` (nuovo): i criteri B-1…B-8 nel browser. I giocatori sono collegamenti WebSocket in node
-  con la stessa chiave del telefono (`tavolata.chiave`): giocano mosse valide a caso con seme fisso fino alla
+  con la stessa chiave del telefono (`desco.chiave`): giocano mosse valide a caso con seme fisso fino alla
   situazione che serve (fine partita, Burraco con 6 giochi e 14 carte, Tressette con carte ferme, Scopa con 2 prese o
   con 6-10 carte in tavola), poi si fermano e Chromium apre il telefono o la TV di quel posto. Schermate in
   `tools/e2e/out/partita-*.png` (non committate). Uso: `npx vite build && node tools/e2e/hub-partita.mjs [B-1 …]
@@ -94,7 +94,7 @@ nessun push. Ogni passo: commit, file, che cosa, verifiche con i numeri, che cos
   riabbassa).
 - **Che cosa** (§6.3), uguale nei 5 giochi di prese, tutto deciso da `st.legal`:
   - **un tocco**: una carta con una sola mossa valida si gioca al primo tocco; con «Due tocchi»
-    (`tavolata.conferma === 'due'`) il primo la alza e il secondo la gioca; più mosse (prese diverse, rubare o
+    (`desco.conferma === 'due'`) il primo la alza e il secondo la gioca; più mosse (prese diverse, rubare o
     prendere, segnali del Tressette) alzano la carta e mostrano le scelte, un secondo tocco non sceglie al posto tuo
     (Tressette: il secondo tocco gioca senza segnale, come prima);
   - **carte ferme**: `.ferma` e `aria-disabled="true"` **solo nel tuo turno** e solo per le carte senza mosse; fuori
@@ -348,7 +348,7 @@ sotto, nessun pulsante TV in partita né a fine partita.
   (`main.js` non cambia). La striscia `<p class="tel-striscia">La TV si è scollegata<button … data-act="cast">Ricollega
   </button></p>` sta nel cassetto sopra il momento (e in cima al pannello della fine) solo se: `table.tv` è un numero,
   vale 0, questo telefono ha già visto `table.tv > 0` per quel tavolo, `me.capo`, e `sessionStorage
-  tavolata.modo.<CODICE>` è `'tv'`. Con `table.tv > 0` sparisce. «Ho visto la TV» resta solo in memoria: dopo un
+  desco.modo.<CODICE>` è `'tv'`. Con `table.tv > 0` sparisce. «Ho visto la TV» resta solo in memoria: dopo un
   ricaricamento del telefono con la TV spenta la striscia non c'è finché la TV non torna (nessun dato inventato).
   `modoTavolo(code)` legge il modo (null se non si legge). `data-act="cast"` lo gestisce già `main.js` (`castTo`).
 - **Verifiche**: `npm test` 532 prove, 531 verdi, 1 da fare (nuova: S21 in `partita.test.mjs`: niente striscia senza
@@ -415,7 +415,7 @@ sotto, nessun pulsante TV in partita né a fine partita.
   Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40, Burraco), `test/hub/partita.test.mjs`,
   `tools/e2e/hub-partita.mjs` (passo `S28`), una riga di `test/games/mercante-in-rete.test.mjs` (vedi richieste).
 - **Che cosa**:
-  - **S28**: in modo TV (`sessionStorage tavolata.modo.<CODICE>` = `'tv'`) e con la TV collegata (`table.tv > 0`) la
+  - **S28**: in modo TV (`sessionStorage desco.modo.<CODICE>` = `'tv'`) e con la TV collegata (`table.tv > 0`) la
     fine sul telefono di chi siede è `<section class="tel-fine corta">` con il solo titolo in una riga e il piede con
     le due azioni; il tavolo sopra resta grande. La riga viene da `ui.result`: il titolo («Hai perso») e, se le righe
     sono due con punti numerici e una è `li.mio`, i punti «59 a 61» (righe vere: «Avete perso 150 a 250», «Hai vinto 24

@@ -9,26 +9,26 @@ const store = {
 };
 let memKey = null;
 export function guestKey(){
-  let k = store.get('tavolata.chiave') || memKey;
+  let k = store.get('desco.chiave') || memKey;
   if (!k){
     const b = new Uint8Array(16); crypto.getRandomValues(b);
     k = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
-    store.set('tavolata.chiave', k); memKey = k;
+    store.set('desco.chiave', k); memKey = k;
   }
   return k;
 }
-export const savedName = () => store.get('tavolata.nome') || '';
-export const saveName = (n) => store.set('tavolata.nome', n);
+export const savedName = () => store.get('desco.nome') || '';
+export const saveName = (n) => store.set('desco.nome', n);
 /** L'animale e il colore di questo telefono (G14, packages/giocatore): la prima volta un animale a caso, poi quello
  *  scelto. Il colore 0 vuol dire «quello che c'è» (il tavolo dà il primo libero). */
 export function savedAnimale(){
-  let a = animaleValido(store.get('tavolata.animale'));
-  if (!a){ a = ANIMALI[Math.floor(Math.random() * ANIMALI.length)].id; store.set('tavolata.animale', a); }
+  let a = animaleValido(store.get('desco.animale'));
+  if (!a){ a = ANIMALI[Math.floor(Math.random() * ANIMALI.length)].id; store.set('desco.animale', a); }
   return a;
 }
-export const saveAnimale = (a) => { if (animaleValido(a)) store.set('tavolata.animale', a); };
-export const savedColore = () => coloreValido(Number(store.get('tavolata.colore'))) || 0;
-export const saveColore = (c) => store.set('tavolata.colore', String(coloreValido(Number(c)) || 0));
+export const saveAnimale = (a) => { if (animaleValido(a)) store.set('desco.animale', a); };
+export const savedColore = () => coloreValido(Number(store.get('desco.colore'))) || 0;
+export const saveColore = (c) => store.set('desco.colore', String(coloreValido(Number(c)) || 0));
 /** Il saluto al tavolo: nome, chiave, animale e colore (G14). */
 const ciao = (name) => ({ t: 'ciao', name, key: guestKey(), animale: savedAnimale(), ...(savedColore() ? { colore: savedColore() } : {}) });
 
@@ -101,7 +101,7 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
   const chi = role === 'tv' ? `role=tv&schermo=${segno()}` : `role=${role}`;
   const url = `${location.origin.replace(/^http/, 'ws')}/api/tavoli/${code}/ws?${chi}`;
   const hello = () => {
-    if (role !== 'p' || !(myName || store.get(`tavolata.seduto.${code}`))) return;
+    if (role !== 'p' || !(myName || store.get(`desco.seduto.${code}`))) return;
     send(ciao(myName || ''));
     saluto = { stato: null, timer: setTimeout(risposto, RIPRESA.salutoMs) };
   };
@@ -127,7 +127,7 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
       if (m.t === 'stato'){
         if (saluto && !m.me){ saluto.stato = m; return; }   // il tavolo non sa ancora chi sei: si aspetta la risposta
         if (saluto){ clearTimeout(saluto.timer); saluto = null; }
-        if (m.me) store.set(`tavolata.seduto.${code}`, '1');
+        if (m.me) store.set(`desco.seduto.${code}`, '1');
         onState?.(m);
       } else if (m.t === 'errore'){ risposto(); onError?.(m); }
     };

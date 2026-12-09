@@ -1,4 +1,4 @@
-# Tavolata · architettura dell'informazione e navigazione (redesign)
+# Desco · architettura dell'informazione e navigazione (redesign)
 
 Stato: proposta del 04/12/2026, Agente 3 (product design e architettura dell'informazione). Niente codice cambiato.
 Base provata: build in `dist/` al commit `e39cab3`, server locale (`startDevServer`), Chromium con Playwright su
@@ -14,7 +14,7 @@ Come leggere le prove:
 
 ## 0. In breve
 
-1. Oggi Tavolata è un **menu di pulsanti**: due tocchi prima di vedere un gioco, il mondo «Giochi di Natale» a sinistra
+1. Oggi Desco è un **menu di pulsanti**: due tocchi prima di vedere un gioco, il mondo «Giochi di Natale» a sinistra
    e aperto da solo a dicembre, una scheda del gioco di una riga, **nessuna regola in tutta l'app**.
 2. Intorno alla partita ci sono **vicoli ciechi veri**: «Contro il computer» non parte per Scopone e Cucù; la freccia
    «Indietro» del salotto non fa uscire dal tavolo e blocca gli altri; chi arriva tardi aspetta per sempre; durante e
@@ -139,7 +139,7 @@ trasmessa con la Presentation API continuano a funzionare.
 |---|---|---|---|
 | `#/` | logo e 4 pulsanti | **Inizio = catalogo** (identità, codice, scaffali) | stessa rotta |
 | `#/giochi` | scheda «mondo» (Natale a dicembre) | **Tutti i giochi**: Classici, Natale, In arrivo, filtro «Quanti siete?» | mai più un mondo aperto da solo |
-| `#/giochi/natale`, `#/giochi/classici` | scheda «mondo» | pagina di categoria con sottogruppi | stesse rotte; `tavolata.mondo` non serve più |
+| `#/giochi/natale`, `#/giochi/classici` | scheda «mondo» | pagina di categoria con sottogruppi | stesse rotte; `desco.mondo` non serve più |
 | `#/gioco/<id>` | frase + modi | scheda completa | stessa rotta; Indietro → la pagina da cui si è venuti, altrimenti `#/` |
 | — | — | `#/gioco/<id>/regole` | nuova; la stessa pagina si apre come foglio sopra il tavolo |
 | — | — | `#/gioco/<id>/computer` | nuova: posti e livello prima di partire (il tasto Indietro di Android funziona) |
@@ -153,7 +153,7 @@ trasmessa con la Presentation API continuano a funzionare.
 | Dove | Oggi | Domani |
 |---|---|---|
 | `WORLDS` in `main.js` | Natale primo | Classici primo; niente schede: due scaffali uno sotto l'altro |
-| `lastWorld()` e `tavolata.mondo` | a dicembre apre Natale | **tolti**: nessuna pagina si apre da sola su Natale |
+| `lastWorld()` e `desco.mondo` | a dicembre apre Natale | **tolti**: nessuna pagina si apre da sola su Natale |
 | Ordine di `CATALOG` | mescolato | nuovo campo `ordine` e campo `categoria` (`classici` · `natale` · `presto`); tutti gli elenchi (inizio, «Cambia gioco», salotto, TV) ordinano Classici poi Natale |
 | Stagione (`data-stagione="feste"`) | tovaglia rossa e Natale in testa | solo decorazione (decide l'Agente 4); sullo scaffale Natale un nastrino «È tempo di feste» dal 1/12 al 6/1, **dopo** Classici |
 | `03-strategia.md` §4-5, `04-ux-flussi.md` percorso 8, `DECISIONI.md` G6 ultima riga | «Natale in cima a dicembre»; «mondi: Natale, Classici» | da aggiornare con la richiesta dell'utente del 04/12 (vedi §6.4) |
@@ -179,7 +179,7 @@ testi. I testi tra virgolette sono quelli da usare. `{…}` = dato del catalogo 
 
 ### 3.1 Inizio (`#/`)
 
-**Scopo**: far capire in cinque secondi che cos'è Tavolata e portare a un gioco in un tocco, oppure al tavolo di chi
+**Scopo**: far capire in cinque secondi che cos'è Desco e portare a un gioco in un tocco, oppure al tavolo di chi
 ha già un codice.
 
 **Contenuto, in ordine**: marchio e motto con il ventaglio di carte (identità) · «Hai un codice?» · «Torna al tavolo»
@@ -190,7 +190,7 @@ ha già un codice.
 ```
 TELEFONO (360 px)                          COMPUTER / TV (1366-1920 px, contenuto largo al massimo 1120 px)
 ┌──────────────────────────────┐          ┌───────────────────────────────────────────────────────────────┐
-│ Tavolata    Come funziona  ⚙ │          │ Tavolata                         Come funziona · Il tuo mazzo │
+│ Desco    Come funziona  ⚙ │          │ Desco                         Come funziona · Il tuo mazzo │
 │   ╱▔╲╱▔╲╱▔╲╱▔╲  (ventaglio)  │          │ ┌──────────────────────────────┐ ┌──────────────────────────┐ │
 │ Il telefono è la tua mano.   │          │ │ ventaglio   Il telefono è la │ │ Hai un codice?           │ │
 │ La TV è il tavolo.           │          │ │ di carte    tua mano. La TV  │ │ [ A B C D E ]  [ Entra ] │ │
@@ -303,7 +303,7 @@ TELEFONO                                   COMPUTER / TV
 
 **Testi** (comuni; quelli di ogni gioco sono in §4)
 - Fila di dati: «{giocatori} giocatori» · «{durata}» · «Facile» / «Media» / «Impegnativa» · «Mazzo napoletano» /
-  «Mazzo francese» / «90 numeri» / «Figure di Tavolata».
+  «Mazzo francese» / «90 numeri» / «Figure di Desco».
 - Difficoltà, frase sotto al tocco: Facile «Si impara in due minuti.» · Media «Si impara giocando una partita.» ·
   Impegnativa «Conviene leggere le regole o fare una partita contro il computer.»
 - «Come giocate?»
@@ -401,7 +401,7 @@ P2, come Jackbox ([verificato]): codice e nome nella stessa schermata, «Siediti
 
 ```
 ┌──────────────────────────────┐
-│ Tavolata                     │
+│ Desco                     │
 │ Tavolo ABCDE · Briscola      │   ← ospite: gioco e capotavola presi dallo stato del tavolo
 │ Come ti chiami?              │
 │ Si gioca a Briscola con Anna.│
@@ -594,7 +594,7 @@ l'elemento più grande (05-brand §8).
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ Tavolata                                                        Tavolo ABCDE │
+│ Desco                                                        Tavolo ABCDE │
 │ Siediti al tavolo          ┌──────┐        Al tavolo (3)                     │
 │ Inquadra il QR, oppure     │  QR  │        ● Anna · capotavola               │
 │ apri {host} e scrivi       │      │        ● Bruno                           │
@@ -648,7 +648,7 @@ Chromecast vero.
 **Scopo**: spiegare tutto il prodotto in una pagina, per chi vuole capire prima di giocare.
 
 **Testi**
-- Titolo «Come funziona» · «Tavolata è un tavolo da gioco che si apre sul telefono. Niente account, niente da
+- Titolo «Come funziona» · «Desco è un tavolo da gioco che si apre sul telefono. Niente account, niente da
   installare, niente denaro.»
 - «Tre modi di giocare»
   - «Con la TV» · «Chi apre il tavolo lo trasmette sulla TV. Gli altri inquadrano il QR. Sulla TV si vede il tavolo,
@@ -900,16 +900,16 @@ Solitario (carte, da soli), Dama italiana, Scacchi, Backgammon, Domino (da tavol
 
 | # | Dove | Quando compare | Testo | Quando smette | Chiave (`localStorage`) |
 |---|---|---|---|---|---|
-| O1 | Inizio | primo accesso, in cima, come scheda in linea (non finestra) | «Benvenuto a Tavolata» · «Il telefono è la tua mano: le tue carte le vedi solo tu.» · «La TV è il tavolo: lo trasmetti dal telefono. Niente TV? Ognuno gioca dal suo telefono.» · «Niente account e niente denaro: scegli un gioco e chiama gli altri.» · «Ho capito» · «Come funziona» | «Ho capito», oppure dopo la prima partita | `tavolata.intro` = `'1'` |
-| O2 | Nome, arrivo dal QR o dal codice | primo tavolo da ospite | riga in più: «Il tuo telefono sarà la tua mano: le tue carte le vedi solo tu.» | dopo il primo tavolo | `tavolata.intro` |
-| O3 | Salotto (tutti) | prima volta con questo gioco | «Come si gioca a {Gioco}» **aperto**; ospite: «Mentre aspetti, ecco come si gioca.» | dopo la prima partita di quel gioco (poi chiuso) | `tavolata.giocato.<id>` = numero di partite |
+| O1 | Inizio | primo accesso, in cima, come scheda in linea (non finestra) | «Benvenuto a Desco» · «Il telefono è la tua mano: le tue carte le vedi solo tu.» · «La TV è il tavolo: lo trasmetti dal telefono. Niente TV? Ognuno gioca dal suo telefono.» · «Niente account e niente denaro: scegli un gioco e chiama gli altri.» · «Ho capito» · «Come funziona» | «Ho capito», oppure dopo la prima partita | `desco.intro` = `'1'` |
+| O2 | Nome, arrivo dal QR o dal codice | primo tavolo da ospite | riga in più: «Il tuo telefono sarà la tua mano: le tue carte le vedi solo tu.» | dopo il primo tavolo | `desco.intro` |
+| O3 | Salotto (tutti) | prima volta con questo gioco | «Come si gioca a {Gioco}» **aperto**; ospite: «Mentre aspetti, ecco come si gioca.» | dopo la prima partita di quel gioco (poi chiuso) | `desco.giocato.<id>` = numero di partite |
 | O4 | Salotto (capotavola) | sempre | la lista «Prepara il tavolo» è l'aiuto: i passi fatti si spuntano | — | — |
 | O5 | Salotto › Dai il via spento | sempre | frase dei giocatori che mancano e che cosa fare (§3.8) | — | — |
 | O6 | Salotto › TV | primo tocco su «Trasmetti» senza TV trovata | finestra d'aiuto (già fatta) | — | — |
-| O7 | Partita › menu ⋯ | prima partita in assoluto, dopo 5 s | fumetto vicino a ⋯: «Regole, TV e uscita sono qui.» | al tocco o dopo la prima partita | `tavolata.aiuto.menu` = conteggio (max 2) |
-| O8 | Partita (Agente 2) | prima volta che compare un tipo di mossa (da `st.legal`, es. `raccogli`, `cala`, `accusa`, `offri`) | frase del gioco, es. «Puoi prendere tutti gli scarti: tocca il monte.» | dopo 2 volte per tipo | `tavolata.aiuto.<id>.<tipo>` |
-| O9 | Scheda › Contro il computer | gioco con `tutorial: true`, primo accesso | in cima: «Prima volta? Fai una partita guidata: il computer ti spiega le mosse.» · «Partita guidata» · «No, grazie» | scelta fatta | `tavolata.guida.<id>` |
-| O10 | Fine | prima fine come capotavola | sotto «Un'altra partita»: «Stesso gioco, stesse regole. Le persone arrivate tardi si siedono adesso.» | dopo la prima volta | `tavolata.aiuto.fine` |
+| O7 | Partita › menu ⋯ | prima partita in assoluto, dopo 5 s | fumetto vicino a ⋯: «Regole, TV e uscita sono qui.» | al tocco o dopo la prima partita | `desco.aiuto.menu` = conteggio (max 2) |
+| O8 | Partita (Agente 2) | prima volta che compare un tipo di mossa (da `st.legal`, es. `raccogli`, `cala`, `accusa`, `offri`) | frase del gioco, es. «Puoi prendere tutti gli scarti: tocca il monte.» | dopo 2 volte per tipo | `desco.aiuto.<id>.<tipo>` |
+| O9 | Scheda › Contro il computer | gioco con `tutorial: true`, primo accesso | in cima: «Prima volta? Fai una partita guidata: il computer ti spiega le mosse.» · «Partita guidata» · «No, grazie» | scelta fatta | `desco.guida.<id>` |
+| O10 | Fine | prima fine come capotavola | sotto «Un'altra partita»: «Stesso gioco, stesse regole. Le persone arrivate tardi si siedono adesso.» | dopo la prima volta | `desco.aiuto.fine` |
 
 Gli aiuti O8 si appoggiano solo sulle mosse valide mandate dal tavolo: l'interfaccia non applica regole.
 
@@ -939,14 +939,14 @@ export const ricordo = {
 };
 ```
 
-Chiavi: `tavolata.intro`, `tavolata.giocato.<id>`, `tavolata.aiuto.*`, `tavolata.guida.<id>`, `tavolata.ultimo`
-(ultimo gioco aperto), `tavolata.tavoli` (JSON degli ultimi tavoli `{codice, gioco, quando}`, per «Torna al tavolo»:
-si mostrano solo quelli di meno di 6 ore, il tempo di vita del tavolo), `tavolata.computer.<id>` (posti e livello
-scelti), `tavolata.modo.<CODICE>` (in `sessionStorage`: il modo scelto, per il salotto dopo un ricaricamento). Da
-togliere: `tavolata.mondo`. Esistenti e invariate: `tavolata.chiave`, `tavolata.nome`, `tavolata.seduto.<CODICE>`,
-`tavolata.mazzo`, `tavolata.tv.<CODICE>`.
-«Rivedi i suggerimenti» (Come funziona) = `azzera('tavolata.aiuto.')`, `azzera('tavolata.intro')`,
-`azzera('tavolata.guida.')`. Nessun dato personale oltre al nome, che è già salvato.
+Chiavi: `desco.intro`, `desco.giocato.<id>`, `desco.aiuto.*`, `desco.guida.<id>`, `desco.ultimo`
+(ultimo gioco aperto), `desco.tavoli` (JSON degli ultimi tavoli `{codice, gioco, quando}`, per «Torna al tavolo»:
+si mostrano solo quelli di meno di 6 ore, il tempo di vita del tavolo), `desco.computer.<id>` (posti e livello
+scelti), `desco.modo.<CODICE>` (in `sessionStorage`: il modo scelto, per il salotto dopo un ricaricamento). Da
+togliere: `desco.mondo`. Esistenti e invariate: `desco.chiave`, `desco.nome`, `desco.seduto.<CODICE>`,
+`desco.mazzo`, `desco.tv.<CODICE>`.
+«Rivedi i suggerimenti» (Come funziona) = `azzera('desco.aiuto.')`, `azzera('desco.intro')`,
+`azzera('desco.guida.')`. Nessun dato personale oltre al nome, che è già salvato.
 
 ## 6. Modifiche
 
@@ -954,7 +954,7 @@ togliere: `tavolata.mondo`. Esistenti e invariate: `tavolata.chiave`, `tavolata.
 
 | # | Modifica | File | Criterio di accettazione (verificabile) |
 |---|---|---|---|
-| P0-1 | **Classici prima di Natale**: niente schede-mondo, due scaffali in ordine Classici → Natale; tolti `lastWorld()` e `tavolata.mondo`; `categoria` e `ordine` nel catalogo; «Cambia gioco» del salotto raggruppato Classici poi Natale | `apps/hub/src/main.js` (`WORLDS`, `menuGiochi`, `lobby`), `games/catalog.js` | Prova nel browser con la data fissata al 04/12 (`page.clock.setFixedTime`) e al 15/06: in `#/` e `#/giochi` il primo gioco nel DOM è Briscola e il titolo «Classici» precede «Giochi di Natale»; nel foglio «Cambia gioco» il primo pulsante è Briscola e Tombola viene dopo Rubamazzo |
+| P0-1 | **Classici prima di Natale**: niente schede-mondo, due scaffali in ordine Classici → Natale; tolti `lastWorld()` e `desco.mondo`; `categoria` e `ordine` nel catalogo; «Cambia gioco» del salotto raggruppato Classici poi Natale | `apps/hub/src/main.js` (`WORLDS`, `menuGiochi`, `lobby`), `games/catalog.js` | Prova nel browser con la data fissata al 04/12 (`page.clock.setFixedTime`) e al 15/06: in `#/` e `#/giochi` il primo gioco nel DOM è Briscola e il titolo «Classici» precede «Giochi di Natale»; nel foglio «Cambia gioco» il primo pulsante è Briscola e Tombola viene dopo Rubamazzo |
 | P0-2 | **Inizio = catalogo**: identità, «Hai un codice?» in linea, scaffali, tre modi, piede corretto | `main.js` (`menuInizio`, `renderMenu`), `hub.css` | Su Pixel 7: campo del codice e prima fila dei Classici entro 1,5 altezze di schermo; un gioco si apre con **un** tocco da `#/`; il codice scritto in home porta a `#/t/CODICE` |
 | P0-3 | **«Contro il computer» parte sempre**: computer aggiunti fino ai posti predefiniti del gioco (§4.2), poi via | `main.js` (`openTable`, `follow`), `games/catalog.js` (`computer.posti`) | Prova nel browser (si può partire da `team/ia/solo.mjs`): per ognuno dei 9 giochi con il computer, dopo il nome compare `.tel-tavolo` entro 5 s e nessun `.avviso-errore` |
 | P0-4 | **Lascia il tavolo vero**: la freccia del salotto e «Lascia il tavolo» mandano `{ t: 'esci' }` con conferma, poi `#/` | `main.js` (`lobby`, gestore dei clic) | Prova con due telefoni: Anna (capotavola) lascia; entro 2 s Bruno vede «Bruno (tu)» con «capotavola» e il pulsante «Dai il via» |
@@ -979,7 +979,7 @@ togliere: `tavolata.mondo`. Esistenti e invariate: `tavolata.chiave`, `tavolata.
 | P1-8 | Emblemi e colori di famiglia nelle carte del catalogo (con l'Agente 4) | `games/catalog.js`, `main.js` (`tile`), `hub.css` | Nessuna coppia di giochi con lo stesso emblema; Burraco e Scala 40 mostrano carte francesi |
 | P1-9 | Codice: messaggio per O e I, oppure niente Q nei codici | `main.js` (`CODE_RE`, errore), eventualmente `services/table/src/table.js` (`CODE_ALPHABET`) e test | Scrivendo «ABCDO» compare «Nei codici non c'è la lettera O: forse è una Q?» |
 | P1-10 | «Interrompi la partita» e «Condividi il link» (`navigator.share`, con copia come ripiego) | `main.js` | Il capotavola interrompe: tutti tornano al salotto; senza `navigator.share` il link si copia e compare «Link copiato» |
-| P1-11 | Come funziona riscritta (§3.17) e «Rivedi i suggerimenti» | `main.js` (`menuCome`) | La pagina nomina i tre modi, il capotavola e iPhone; il pulsante azzera le chiavi `tavolata.aiuto.*` |
+| P1-11 | Come funziona riscritta (§3.17) e «Rivedi i suggerimenti» | `main.js` (`menuCome`) | La pagina nomina i tre modi, il capotavola e iPhone; il pulsante azzera le chiavi `desco.aiuto.*` |
 
 ### 6.3 P2
 

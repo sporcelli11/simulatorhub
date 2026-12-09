@@ -25,7 +25,7 @@
 // Il tocco che è una mossa fa lo stesso senza aspettare il tavolo (01-voce-degli-utenti.md, voce 19): la carta lascia
 // subito la mano e vola verso il punto d'arrivo che avrebbe preso trascinandola (toccata); se il tavolo rifiuta la
 // mossa, o non risponde, torna in mano. Una mossa che non porta la carta da nessuna parte («Tengo» del Cucù) non vola.
-// La prima volta che serve una mano disegnata mostra il gesto una volta sola, senza testo (tavolata.aiuto.trascina).
+// La prima volta che serve una mano disegnata mostra il gesto una volta sola, senza testo (desco.aiuto.trascina).
 import { partenza, durata } from './motion.js';
 import { ricordo } from './store.js';
 import { TAVOLO } from './arrivi.js';
@@ -39,7 +39,7 @@ export const MARGINE = 16;         // px attorno ai punti d'arrivo: chi li manca
 export const RITORNO = 260;        // ms del volo di ritorno in mano, se manca il token --dur-ampio (13 §3: di solito 320)
 export const ATTESA_TAVOLO = 4000; // ms: se il tavolo non risponde alla mossa, la carta torna in mano
 export { TAVOLO };                 // la chiave data-drop del tavolo (arrivi.js, con le altre chiavi dei giochi)
-export const AIUTO = 'tavolata.aiuto.trascina';
+export const AIUTO = 'desco.aiuto.trascina';
 const AIUTO_FERMO = 500;           // ms: la mano disegnata si ferma sul punto d'arrivo prima di svanire
 const CURVA = 'cubic-bezier(.2,.8,.2,1)';   // --curva-arrivo di tokens.css (le Web Animations non leggono var())
 const PRESA = 'rotate(-4deg) scale(1.08)';  // la carta presa dal dito: un po' più grande e inclinata (10 §2)

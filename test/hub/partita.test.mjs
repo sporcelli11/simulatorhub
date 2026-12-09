@@ -257,7 +257,7 @@ test('S21: la striscia della TV scollegata compare e sparisce con table.tv, solo
     };
     // l'icona della TV e lo stato in due parole, poi l'azione
     const striscia = (h) => /class="tel-striscia"><span class="tel-striscia-stato"><svg[^>]*data-ico="tv"[^]*?<\/svg><span>TV scollegata<\/span><\/span><button class="btn-testo" type="button" data-act="cast">Ricollega<\/button><\/p>/.test(h);
-    memoria['tavolata.modo.TVTVA'] = 'tv';
+    memoria['desco.modo.TVTVA'] = 'tv';
     assert.ok(!striscia(html('TVTVA', 0, 0)), 'nessuna TV vista ancora: niente striscia');
     assert.ok(!striscia(html('TVTVA', 0, 1)), 'TV collegata: niente striscia');
     const giu = html('TVTVA', 0, 0);
@@ -268,7 +268,7 @@ test('S21: la striscia della TV scollegata compare e sparisce con table.tv, solo
     assert.ok(striscia(html('TVTVA', 0, 0, 'fine')), 'anche a fine partita');
     assert.ok(!striscia(html('TVTVA', 0, 2)), 'la TV è tornata: la striscia sparisce');
     // modo telefoni (o modo sconosciuto): mai
-    memoria['tavolata.modo.TELEF'] = 'telefoni';
+    memoria['desco.modo.TELEF'] = 'telefoni';
     html('TELEF', 0, 1);
     assert.ok(!striscia(html('TELEF', 0, 0)), 'modo telefoni: niente striscia');
     html('NOMOD', 0, 1);
@@ -283,7 +283,7 @@ test('S21: la striscia della TV scollegata compare e sparisce con table.tv, solo
 const { rigaRisultato } = await import('../../apps/hub/src/partita.js');
 for (const id of Object.keys(SEATS)){
   test(`${id}: fine in modo TV, una riga sul telefono e la classifica sulla TV (S28); riga di chi vince (M10)`, () => {
-    const memoria = { 'tavolata.modo.FINTV': 'tv', 'tavolata.modo.FINTE': 'telefoni' };
+    const memoria = { 'desco.modo.FINTV': 'tv', 'desco.modo.FINTE': 'telefoni' };
     globalThis.sessionStorage = { getItem: (k) => (k in memoria ? memoria[k] : null) };
     try {
       const m = play(id);

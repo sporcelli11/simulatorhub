@@ -48,7 +48,7 @@ La decisione si documenta qui con i numeri.
 |---|---|---|
 | G1 | Il concept sportivo (telefono come controller di movimento) è **abbandonato**. Il progetto diventa un hub di giochi di carte e da tavolo tradizionali: telefono = area personale, TV = tavolo condiviso; modi Party, Online, Solo | utente, 03/12/2026 |
 | G2 | Regole originali, varianti documentate e selezionabili; niente giochi proprietari; architettura modulare; catalogo espandibile; sezione stagionale «Christmas Games» dentro l'hub | utente, 03/12/2026 |
-| G3 | Stesso repository; codice sportivo archiviato e non cancellato; stato delle partite sul server; nessun account nella prima fase; nome di lavoro «Tavolata» | scelte dell'agente, reversibili: da confermare |
+| G3 | Stesso repository; codice sportivo archiviato e non cancellato; stato delle partite sul server; nessun account nella prima fase; nome di lavoro «Desco» | scelte dell'agente, reversibili: da confermare |
 | G4 | Le decisioni D3 (laccio, movimento) ed E1-E7 valgono solo per l'archivio sportivo | conseguenza di G1 |
 
 Aperte: `docs/gaming-hub/03-strategia.md` §8.
@@ -75,7 +75,7 @@ Aperte: `docs/gaming-hub/03-strategia.md` §8.
 
 ## G7 · 04/12/2026 · Redesign: Classici prima, default delle regole, modo di lavorare (decisioni dell'utente)
 
-Mostrate in forma visiva (pagina privata «Decisioni per Tavolata», con schermate vere del gioco) e scelte dall'utente:
+Mostrate in forma visiva (pagina privata «Decisioni per Desco», con schermate vere del gioco) e scelte dall'utente:
 
 - **I giochi Classici vengono sempre prima dei giochi di Natale**, in ogni data (dal brief del redesign); il Natale è
   decorazione, non ordine. Sostituisce il «Natale per primo a dicembre» del menu di G6.
@@ -126,7 +126,7 @@ sopra 05 e 00 §4 dove dicono altro).
 
 ## G10 · 04/12/2026 · Piattaforma online: PostgreSQL, accessi, nome prima del dominio, account dai 14 anni (decisione dell'utente)
 
-Richiesta: fondamenta solide, sicure e scalabili per portare Tavolata online (database, backend, account e
+Richiesta: fondamenta solide, sicure e scalabili per portare Desco online (database, backend, account e
 autenticazione, sicurezza, ambienti), in parallelo ai giochi e senza rallentarli. Analisi e benchmark con le fonti in
 `docs/piattaforma/` (ramo `infra/fondamenta`, ricerca del 04/12/2026). Mostrate in forma visiva (pagina privata
 «Account e database», con disegni delle schermate nella nuova pelle e le pagine di accesso di sei piattaforme) e
@@ -139,7 +139,7 @@ scelte dall'utente, tutte come proposte:
   prove con persone vere; passkey in seguito. Più modi, un solo account: collegamento automatico solo con email
   verificata da provider fidati, altrimenti dal profilo (sempre per l'email nascosta di Apple). Autenticazione con
   la libreria Better Auth nel Worker: dati nel nostro database in UE, nessun costo per utente.
-- **Prima il nome definitivo, poi il dominio**: «Tavolata» resta nome di lavoro; intanto si sviluppa in locale e
+- **Prima il nome definitivo, poi il dominio**: «Desco» resta nome di lavoro; intanto si sviluppa in locale e
   sullo staging. Il dominio si compra (in Cloudflare) quando il nome è deciso e controllato.
 - **Account dai 14 anni** (consenso digitale, art. 2-quinquies del Codice privacy), casella salvata con data e
   versione; da ospite si gioca a qualunque età. Da far verificare a un legale prima del lancio.
@@ -207,7 +207,7 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   creare la stanza.» Opzione del tavolo, spenta se non la si accende; il posto torna a chi rientra.
 - **Leghe** (https://claude.ai/artifact/Mr58dggNWmtgrv2R4JLkqo):
   - Account: **senza account**. «Ad oggi non serve l'account per creare la lega ma in futuro sì.»
-  - Lega Tavolata: **via alla piattaforma**. «Unisci la piattaforma, prima in prova.»
+  - Lega Desco: **via alla piattaforma**. «Unisci la piattaforma, prima in prova.»
   - Divisioni: **metalli**. «I nomi vanno bene, Diamante, come in molte app.»
   - Formati: **aggiungi formati**.
   - Durata: «fai impostare direttamente una durata con data e ora tipo un calendario, non a parole "una serata". Usa
@@ -217,7 +217,7 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   di `docs/gaming-hub/redesign/11-tavolo-leggibile.md` §9, con queste tre scelte al posto di quelle del documento dove
   differiscono.
 - **Rete**: verificare in Super Shot (che contiene la storia del simulatore NATPF) come il telefono resta collegato e
-  si ricollega da solo, e portare in Tavolata ciò che manca (con codice nostro: da `sporcellifitp/fitp-simulator` non si
+  si ricollega da solo, e portare in Desco ciò che manca (con codice nostro: da `sporcellifitp/fitp-simulator` non si
   importa niente).
 - **Concorrenti**: «Nessun controllo settimanale». Nessuna attività programmata sulle recensioni.
 - **Varianti: quattro scelte** (https://claude.ai/artifact/JFm9H2cG7xwM19MWbvtk5a, 06/12 pomeriggio): «ok» alle
@@ -226,7 +226,7 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   fonti più sicure, non le più numerose); Briscola «Quante smazzate?» con «Al meglio di 3» di base. Le altre dieci
   opzioni di `docs/gaming-hub/ricerca/varianti-regionali.md` §4 con la regola di base proposta lì.
 - **Nome del prodotto** (06/12 sera): «Ho deciso: usiamo Desco», al posto di Tavolata. Marchio e dominio non ancora
-  verificati: il codice e i testi restano «Tavolata» finché non lo sono.
+  verificati: il codice e i testi restano «Desco» finché non lo sono.
 - **Schermate nuove** (06/12): l'utente le fa disegnare con pen.dev; fino ad allora niente rifacimenti grafici (il
   tavolo leggibile T0-T9 resta fermo per la parte grafica).
 - **Annulla la carta** (07/12 mattina): «Togli il tasto annulla per le mosse fatte, non mi piace». Tolti il pulsante

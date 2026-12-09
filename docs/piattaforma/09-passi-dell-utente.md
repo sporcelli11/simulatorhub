@@ -80,7 +80,7 @@ segreti senza `--env staging`), **testi legali e contatto** (§7), **backup e pu
 account (§5), GitHub (§6). Nello **stesso rilascio** che accende gli account in produzione si aggiunge
 `TAVOLI_GIURISDIZIONE=eu` (§8 e 06 §4): i tavoli aperti in quel momento finiscono, quindi quando nessuno gioca.
 
-Poi la **Lega Tavolata** (lega pubblica con l'abbinamento automatico): i passi in `README.md` §«Prossimi passi».
+Poi la **Lega Desco** (lega pubblica con l'abbinamento automatico): i passi in `README.md` §«Prossimi passi».
 
 ---
 

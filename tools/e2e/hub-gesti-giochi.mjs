@@ -247,7 +247,7 @@ async function telefono(T){
   // LARGO=360: lo stesso telefono più stretto (le schermate a metà gesto si guardano anche così)
   const largo = Number(process.env.LARGO) || 0;
   const ctx = await browser.newContext({ ...devices['Pixel 7'], ...(largo ? { viewport: { width: largo, height: Math.round(largo * 2) } } : {}) });
-  await ctx.addInitScript(([k]) => { try { localStorage.setItem('tavolata.chiave', k); localStorage.setItem('tavolata.nome', 'Anna'); localStorage.setItem('tavolata.intro', '1'); } catch { /* */ } }, [T.gs[0].key]);
+  await ctx.addInitScript(([k]) => { try { localStorage.setItem('desco.chiave', k); localStorage.setItem('desco.nome', 'Anna'); localStorage.setItem('desco.intro', '1'); } catch { /* */ } }, [T.gs[0].key]);
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') p.errori.push(m.text()); else if (process.env.DEBUG) console.error('  [pagina]', m.text()); });

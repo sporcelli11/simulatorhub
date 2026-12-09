@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { GAMES } from '../../games/index.js';
 import { gameInfo } from '../../games/catalog.js';
 
-globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/' };
+globalThis.location ??= { host: 'desco.example', origin: 'https://desco.example', pathname: '/' };
 const { lobbyHTML, elencoPosti, mancano, postiTavolo, pedineHTML, altroCapo, giochiPerVoi, nomeHTML, NOMI_PRONTI, paroleTavolo, TETTO_TAVOLO } = await import('../../apps/hub/src/salotto.js');
 
 const r = { code: 'ABCDE' };

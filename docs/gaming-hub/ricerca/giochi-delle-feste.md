@@ -1,6 +1,6 @@
 # Giochi delle feste · ricerca per lo scaffale «Christmas Games»
 
-Ricerca del 3 dicembre 2026 per il Gaming Hub («Tavolata»): giochi che in Italia e all'estero si fanno a Natale,
+Ricerca del 3 dicembre 2026 per il Gaming Hub («Desco»): giochi che in Italia e all'estero si fanno a Natale,
 Capodanno ed Epifania in famiglia e tra amici, adatti a gruppi numerosi e al formato **TV = tavolo condiviso,
 telefono = area privata**. Solo giochi tradizionali, nessun gioco commerciale proprietario.
 

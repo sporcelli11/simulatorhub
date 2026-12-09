@@ -2,7 +2,7 @@
 // (#/gioco/<id>/regole) e nel foglio delle regole al tavolo, disegnate da apps/hub/src/regole.js. La frase breve del
 // gioco è `tagline` in games/catalog.js.
 //
-// Forma (skill .claude/skills/scrittura-tavolata, docs/gaming-hub/redesign/12-testi.md): uguale per tutti i giochi,
+// Forma (skill .claude/skills/scrittura-desco, docs/gaming-hub/redesign/12-testi.md): uguale per tutti i giochi,
 // così una regola si trova sempre nello stesso posto.
 //   chiave   la regola da ricordare: una sola, quella che sbaglia chi conosce un gioco simile (riquadro in testa)
 //   passi    «Come si gioca» in 3 passi (scheda del gioco e testa delle regole)

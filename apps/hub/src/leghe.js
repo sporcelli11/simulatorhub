@@ -7,7 +7,7 @@
 //   #/lega/<CODICE>      la lega: per chi non c'è ancora l'anteprima e «Entra»; per chi c'è la classifica, «Gioca per
 //                        la lega», l'invito, le ultime partite, l'albo d'oro, gli strumenti di chi organizza
 // Progetto: docs/gaming-hub/leghe/01-progetto.md §4 e §6. Niente account: la lega riconosce il dispositivo dalla sua
-// chiave (tavolata.chiave), come il tavolo. I punti li scrive solo il server del tavolo.
+// chiave (desco.chiave), come il tavolo. I punti li scrive solo il server del tavolo.
 // Solo HTML e richieste; main.js chiama schermoLeghe(), azioneLeghe() e moduloLeghe().
 import { gameInfo } from '../../../games/catalog.js';
 import { esc } from './cards.js';
@@ -38,7 +38,7 @@ async function chiama(path, body = {}){
 }
 
 // ---------- le leghe di questo dispositivo ----------
-const INDICE = 'tavolata.leghe';
+const INDICE = 'desco.leghe';
 export const mieLeghe = () => ricordo.json(INDICE, []).filter((x) => x && isCodiceLega(x.code));
 function ricorda(l){
   const io = l.classifica?.find((r) => r.io);

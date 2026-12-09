@@ -1,6 +1,6 @@
-# Piattaforma online di Tavolata
+# Piattaforma online di Desco
 
-Le fondamenta per portare Tavolata online con gli account: database PostgreSQL, API, accessi (password, codice via
+Le fondamenta per portare Desco online con gli account: database PostgreSQL, API, accessi (password, codice via
 email, Google, Apple), sicurezza, ambienti, backup. Lavoro di PL-D sul ramo **`infra/fondamenta`** (04/12/2026).
 
 **Stato al 06/12/2026**: **unita nella linea pubblicata, con gli account spenti** (decisione G13: «Unisci la
@@ -80,9 +80,9 @@ Cloudflare. Elenco completo in `05-sicurezza.md` §10.
    sul contratto di `08-api.md`.
 3. **Produzione con gli account**: solo dopo la prova sullo staging e il via dell'utente (§C).
 
-### Lega Tavolata: dopo gli account sullo staging
+### Lega Desco: dopo gli account sullo staging
 
-La Lega Tavolata (lega pubblica con l'abbinamento automatico, `docs/gaming-hub/leghe/01-progetto.md` §5; regole già in
+La Lega Desco (lega pubblica con l'abbinamento automatico, `docs/gaming-hub/leghe/01-progetto.md` §5; regole già in
 `packages/leghe/src/pubblica.js` e `rating.js`) **non si costruisce adesso**: chiede l'account, e l'account si prova
 prima sullo staging. Ordine:
 

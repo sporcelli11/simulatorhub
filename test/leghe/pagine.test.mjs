@@ -14,7 +14,7 @@ import { scadenza, fusoLocale } from '../../apps/hub/src/formati.js';
 const pagine = new EventTarget();
 globalThis.addEventListener ??= pagine.addEventListener.bind(pagine);
 globalThis.dispatchEvent ??= pagine.dispatchEvent.bind(pagine);
-globalThis.location ??= { host: 'tavolata.example', origin: 'https://tavolata.example', pathname: '/', hash: '' };
+globalThis.location ??= { host: 'desco.example', origin: 'https://desco.example', pathname: '/', hash: '' };
 let rete = () => { throw new Error('nessuna risposta preparata'); };
 let richieste = 0;
 globalThis.fetch = async (path, init) => { richieste++; return rete(path, JSON.parse(init.body)); };
@@ -307,7 +307,7 @@ test('nel salotto: senza gioco scelto la riga non dice «non conta»', () => {
 });
 
 test('foglio «Lega»: il capotavola nuovo vede la lega in uso anche se non è sua, e la può togliere', () => {
-  ricordo.set('tavolata.leghe', null);   // questo dispositivo non ricorda nessuna lega
+  ricordo.set('desco.leghe', null);   // questo dispositivo non ricorda nessuna lega
   const st = { me: { id: 'g2', capo: true }, table: { lega: { code: 'NUSAAA', nome: 'Giovedì', conta: true, giochi: ['briscola'] } } };
   const html = foglioLegaHTML(st);
   assert.match(html, /class="voce attiva" data-act="lega-scegli" data-code="NUSAAA" aria-pressed="true">[\s\S]*?<span>Giovedì<\/span>/);

@@ -271,7 +271,7 @@ try {
       await anna.click('#menu-tavolo [data-act="silenzioso"][data-val="si"]');
       await anna.waitForSelector('#menu-tavolo[open] [data-act="silenzioso"][data-val="si"][aria-checked="true"]');
       await shot(anna, '06a-silenzioso');
-      assert.equal(await anna.evaluate(() => localStorage.getItem('tavolata.silenzioso')), '1');
+      assert.equal(await anna.evaluate(() => localStorage.getItem('desco.silenzioso')), '1');
       await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
       zitto = await avvisi(anna);
     }
@@ -408,7 +408,7 @@ try {
   }
 
   step('«Rivedi i suggerimenti» (Come funziona): la mano disegnata torna subito, senza ricaricare la pagina');
-  const aiuti = () => solo.evaluate(() => Object.keys(localStorage).filter((k) => /^tavolata\.(aiuto\.|intro|giocato\.)/.test(k)).sort());
+  const aiuti = () => solo.evaluate(() => Object.keys(localStorage).filter((k) => /^desco\.(aiuto\.|intro|giocato\.)/.test(k)).sort());
   // la rotta di prima (#/gioco/<id>/computer, per i link) apre il tavolo contro il computer
   const nuovaPartita = async () => {
     await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('.salotto [data-act="via"]:not([disabled])');
@@ -418,7 +418,7 @@ try {
   // nella partita di prima, giocata a tocchi veloci, la mano può essere già comparsa o no (700 ms senza gesti):
   // si parte come chi non l'ha mai vista, così il passo non dipende dai tempi. Il ricordo sta anche in memoria
   // (ricordo di store.js, per i browser senza localStorage): dopo averlo tolto si ricarica la pagina
-  const giaVista = await solo.evaluate(() => { const v = localStorage.getItem('tavolata.aiuto.trascina'); localStorage.removeItem('tavolata.aiuto.trascina'); return v; });
+  const giaVista = await solo.evaluate(() => { const v = localStorage.getItem('desco.aiuto.trascina'); localStorage.removeItem('desco.aiuto.trascina'); return v; });
   console.log(`  mano disegnata già vista nella partita di prima: ${giaVista ? 'sì' : 'no'}`);
   await solo.reload();
   await nuovaPartita();   // fermi sulla mano: la mano disegnata compare una volta e si ricorda
@@ -426,11 +426,11 @@ try {
   await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
   await solo.waitForTimeout(1500);
   assert.equal(await solo.locator('.gesti-aiuto').count(), 0, 'una volta sola');
-  assert.deepEqual(await aiuti(), ['tavolata.aiuto.trascina', 'tavolata.giocato.briscola', 'tavolata.intro'], 'aiuti già visti');
+  assert.deepEqual(await aiuti(), ['desco.aiuto.trascina', 'desco.giocato.briscola', 'desco.intro'], 'aiuti già visti');
   await solo.evaluate(() => { location.hash = '#/come'; });
   await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');
   assert.match(await solo.textContent('[data-k="aiuti-ok"]'), /torna la mano che mostra come trascinare le carte/);
-  assert.deepEqual(await aiuti(), ['tavolata.giocato.briscola', 'tavolata.intro'], 'si dimentica solo la mano; i ricordi della prima partita restano');
+  assert.deepEqual(await aiuti(), ['desco.giocato.briscola', 'desco.intro'], 'si dimentica solo la mano; i ricordi della prima partita restano');
   await nuovaPartita();
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
 
@@ -637,7 +637,7 @@ try {
   await tvQuattro.waitForFunction(() => /Papà\s*Scollegato/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 5000 });
   const papa2 = await page({ ...devices['iPhone 13'] }, 'papa-nuovo');
   // un telefono prestato: il nome ricordato è quello di chi lo presta, Luca
-  await papa2.goto(srv.url); await papa2.evaluate(() => localStorage.setItem('tavolata.nome', 'Luca'));
+  await papa2.goto(srv.url); await papa2.evaluate(() => localStorage.setItem('desco.nome', 'Luca'));
   await papa2.goto(`${srv.url}/#/t/${quattro}`); await papa2.waitForSelector('.riprendi');
   assert.equal((await papa2.textContent('.riprendi-titolo')).trim(), 'Eri seduto qui?');
   assert.deepEqual(await testi(papa2, '.riprendi [data-act="riprendi"] .persona-nome'), ['Papà'], 'solo il posto scollegato, non i computer né Mamma');
@@ -656,7 +656,7 @@ try {
   await papa2.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
   await tvQuattro.waitForFunction(() => !/Scollegato/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 5000 });
   assert.equal((await squadreTv())['Papà'], sq['Papà'], 'stesso posto, stessa coppia');
-  assert.equal(await papa2.evaluate(() => localStorage.getItem('tavolata.nome')), 'Papà', 'il telefono nuovo si ricorda il nome del posto');
+  assert.equal(await papa2.evaluate(() => localStorage.getItem('desco.nome')), 'Papà', 'il telefono nuovo si ricorda il nome del posto');
   // la rete va e torna (net.js si ricollega e si ripresenta): il posto resta «Papà», non diventa «Luca»
   const saluti = [];
   papa2.on('websocket', (ws) => ws.on('framesent', (f) => { if (String(f.payload).includes('"t":"ciao"')) saluti.push(JSON.parse(String(f.payload))); }));

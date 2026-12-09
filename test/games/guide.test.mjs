@@ -1,6 +1,6 @@
 // Regole scritte (games/guide.js, frase del catalogo, help delle opzioni) contro i motori (games/<id>/rules.js): dove
 // un testo dice chi vince, quando si fa una cosa o che cosa è obbligatorio, la prova chiede al motore e controlla che
-// il testo dica lo stesso e che due frasi non si contraddicano. Skill .claude/skills/scrittura-tavolata,
+// il testo dica lo stesso e che due frasi non si contraddicano. Skill .claude/skills/scrittura-desco,
 // docs/gaming-hub/redesign/12-testi.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -127,7 +127,7 @@ test('Scala 40: il pozzo è la pila degli scarti e si prende solo la carta in ci
   assert.equal(tv.pozzo, pila.at(-1), 'si vede la carta in cima');
   assert.equal(tv.pozzoCount, pila.length);
 
-  const skill = readFileSync(new URL('../../.claude/skills/scrittura-tavolata/SKILL.md', import.meta.url), 'utf8');
+  const skill = readFileSync(new URL('../../.claude/skills/scrittura-desco/SKILL.md', import.meta.url), 'utf8');
   const voce = skill.match(/^\| pozzo \| ([^|]+) \|/m)[1].trim();
   assert.equal(voce, 'nella Scala 40, la pila degli scarti');
   const [, def] = guida('scala-40').parole.find(([p]) => p === 'Pozzo');

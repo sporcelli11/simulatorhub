@@ -8,7 +8,7 @@
 //   - esito() e controllaHTML(): a partita finita il tavolo manda la prova (st.prova); il telefono la controlla con lo
 //     stesso motore e il foglio «Controlla la partita» mostra le tre spunte, chi ha aggiunto un numero, le carte date e
 //     il numero di partenza.
-// Parole (skill scrittura-tavolata): «seme» al tavolo vuol dire denari, coppe, spade, bastoni; qui non si usa. Il seme
+// Parole (skill scrittura-desco): «seme» al tavolo vuol dire denari, coppe, spade, bastoni; qui non si usa. Il seme
 // del motore si chiama «numero di partenza», il contributo del telefono «il tuo numero», l'hash «impronta».
 // DA VERIFICARE SU IPHONE: sessionStorage nelle schede private di Safari (senza, il telefono tiene l'impronta in
 // memoria finché la pagina resta aperta). crypto.subtle non serve: SHA-256 è in sigillo.js.
@@ -21,7 +21,7 @@ import { ICON } from './icons.js';
 import { soloVoce } from './dati.js';
 import { memo } from './store.js';
 
-const CHIAVE = 'tavolata.sigillo';
+const CHIAVE = 'desco.sigillo';
 const TIENI = 8;              // impronte tenute (una per partita): le più vecchie se ne vanno
 const VISTE_MAX = 3000;       // viste tenute per partita (16 cifre l'una): oltre, il controllo vale su quelle tenute
 let memoria = {};             // se sessionStorage non c'è (DA VERIFICARE SU IPHONE)

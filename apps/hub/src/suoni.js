@@ -4,7 +4,7 @@
 //   fine    tre note a fine partita
 // Sono spenti di base: si accendono dal menu «⋯» (store.js, suoni). Con «meno movimento» il sistema non c'entra: il suono è
 // una scelta a parte. La voce dei numeri della Tombola sta sulla TV (tv): legge il numero uscito, in italiano; si spegne
-// scrivendo tavolata.voce = 'no' sul dispositivo della TV. Se il browser non ha l'audio o non lo lascia partire (serve un
+// scrivendo desco.voce = 'no' sul dispositivo della TV. Se il browser non ha l'audio o non lo lascia partire (serve un
 // tocco prima), non succede niente: nessun errore, nessun avviso.
 
 let contesto = null;

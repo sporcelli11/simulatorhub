@@ -1,4 +1,4 @@
-# Redesign di Tavolata · direzione creativa e piano di lavoro
+# Redesign di Desco · direzione creativa e piano di lavoro
 
 Agente 5 · Design Supervisor. 04/12/2026. Base: commit `41c9146` (421 prove verdi, `e2e:giochi` 11 su 11).
 
@@ -74,7 +74,7 @@ si mostrano date, ore, scadenze, persone, stati e numeri (un'etichetta con icona
 | Trickster Cards | 4 | 5 | 4 | 5 | n.a. | 5 | 4 | 5 | 4 | 5 | v |
 | Solitaired | – | 3 | 5 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | v |
 | PlayingCards.io | 3 | 1 | 4 | 2 | 1 | 2 | 2 | 2 | 3 | 2 | v |
-| **Tavolata oggi** ² | **2** | **2** | **3** | **3** | **2** | **3** | **3** | **1** | **4** | **2** | v |
+| **Desco oggi** ² | **2** | **2** | **3** | **3** | **2** | **3** | **3** | **1** | **4** | **2** | v |
 | *Obiettivo dopo PL-A, PL-B, PL-C* | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | — |
 
 ¹ **cardgames.io unificato.** Dove 01a e 01b divergono ho preso il voto con la prova più vicina al nostro uso:
@@ -85,7 +85,7 @@ si mostrano date, ore, scadenze, persone, stati e numeri (un'etichetta con icona
 - Regole 4: regole sotto il gioco e valori a schermo [v 01a, che dava 5], ma nessun aiuto in partita [v 01b, che dava 3].
 - Carte 3: carte italiane in stile spagnolo [v 01a].
 
-² **Tavolata oggi.** Il mio voto è più severo di quello di 01b in Menu, Prep., Comb. e UX, perché tengo conto dei difetti provati da 03 e 04:
+² **Desco oggi.** Il mio voto è più severo di quello di 01b in Menu, Prep., Comb. e UX, perché tengo conto dei difetti provati da 03 e 04:
 
 | Dimensione | Voto | Perché |
 |---|---|---|
@@ -99,9 +99,9 @@ si mostrano date, ore, scadenze, persone, stati e numeri (un'etichetta con icona
 
 ### 2.2 Buone pratiche da adottare
 
-Il conto è fatto sulle piattaforme dove la cosa si poteva vedere. «Pacchetto» dice chi la porta in Tavolata.
+Il conto è fatto sulle piattaforme dove la cosa si poteva vedere. «Pacchetto» dice chi la porta in Desco.
 
-| # | Pratica | Quante | Tavolata oggi | Decisione | Pacchetto |
+| # | Pratica | Quante | Desco oggi | Decisione | Pacchetto |
 |---|---|---|---|---|---|
 | B1 | Regole a un tocco, anche dentro il gioco | C4 4/5, M6 5/6 | assenti | **P0** | PL-A |
 | B2 | Contatori sempre visibili (mazzo, punti) | C1 5/5 | ci sono, ma si sovrappongono a 360 | **P0** (sovrapposizioni) | PL-B |
@@ -136,7 +136,7 @@ Il conto è fatto sulle piattaforme dove la cosa si poteva vedere. «Pacchetto»
 | # | Proposta | Agente | Evidenza | Decisione | Motivo |
 |---|---|---|---|---|---|
 | 1 | L'inizio è il catalogo, con il codice in alto | 3 (anche 4A) | B3, B4; A7 [v] | **Approvata, P0** | Toglie un passo prima di vedere un gioco. Il ventaglio di carte e il motto restano come testata. |
-| 2 | Classici prima di Natale, via `lastWorld` e `tavolata.mondo` | 3, 4A | requisito fisso; menu delle feste a 1,84:1 [m] | **Approvata, P0** | Si prova con l'orologio al 04/12 e al 15/06. |
+| 2 | Classici prima di Natale, via `lastWorld` e `desco.mondo` | 3, 4A | requisito fisso; menu delle feste a 1,84:1 [m] | **Approvata, P0** | Si prova con l'orologio al 04/12 e al 15/06. |
 | 3 | Direzione B «carta, panno e vermiglio» | 4A | contrasti misurati (§4.2); stessi caratteri di oggi | **Approvata** | Calda, lontana dal casinò, nessun carattere in più. Dalla C prende solo «la TV è sempre panno». |
 | 4 | Famiglie colorate con i semi pieni | 3 | denari 1,55:1 e bastoni 3,05:1 sotto testo crema [m 05 §4.9] | **Corretta**: tinte scure di 4A | Con i semi pieni il testo sopra non si legge. |
 | 5 | Emblemi fatti con le carte vere (`cardHTML`) | 3, 4A | nessun disegno nuovo; B21 | **Approvata, P1** | Riconoscibili, zero peso. |
@@ -233,7 +233,7 @@ Valori e ruoli completi in 05 §4.2. Contrasti misurati da 4A [m]; le ultime rig
    - Non compare mai sul tavolo né sulla TV.
 2. **Ombra d'appoggio**: 4 px pieni sotto, per ciò che «sta sulla tovaglia» (pulsanti, carte del catalogo). Le carte al tavolo hanno invece l'ombra morbida.
 3. **Logo**: un tavolo verde visto dall'alto, con quattro posti colorati e una carta crema al centro.
-   - Accanto, «Tavolata» in Bricolage 800.
+   - Accanto, «Desco» in Bricolage 800.
    - Deve leggersi a 16 px.
 4. **Tinta di famiglia + emblema di carte vere** per ogni gioco (§4.7).
 5. **Tovaglie del tavolo**: panno (carte), rosso feste (giochi di Natale), legno (giochi da tavolo, P2). Cambiano solo il tavolo, non i componenti.
@@ -337,7 +337,7 @@ Lascia il tavolo · (Interrompi la partita, solo il capotavola)
 **Si tolgono**:
 
 - `lastWorld()`;
-- la memoria `tavolata.mondo`;
+- la memoria `desco.mondo`;
 - la scheda «mondi» con Natale per primo.
 
 ### 5.3 Percorsi
@@ -457,7 +457,7 @@ Le zone vanno dall'alto in basso. Sono uguali in tutti i giochi.
 |---|---|---|
 | Scegliere una carta | Il tocco la alza di `.28 × cw`; un altro tocco la abbassa; un tocco altrove la abbassa | M1 4/4 |
 | Giocare una carta (Briscola, Tressette, Scopa, Scopone, Rubamazzo) | Se la carta ha **una sola mossa valida** in `st.legal`, un tocco la gioca. Se ne ha più di una (prese diverse), il tocco la alza e compaiono le scelte (`.btn.scelta` con le carte piccole). | B7, 3 piattaforme [v] |
-| Conferma | Nel menu «⋯» c'è «Conferma la carta» con due scelte: «Un tocco» (di base) e «Due tocchi». Vale per il dispositivo (`tavolata.conferma`). | Trickster [v] |
+| Conferma | Nel menu «⋯» c'è «Conferma la carta» con due scelte: «Un tocco» (di base) e «Due tocchi». Vale per il dispositivo (`desco.conferma`). | Trickster [v] |
 | Carte non giocabili | `.ferma` e `aria-disabled="true"`, **solo nel tuo turno**. Il tocco alza la carta e il momento dice perché («Rispondi a coppe»). La carta non si gioca. | B12; 05 §5.4 |
 | Più carte (Burraco, Scala 40) | Il tocco alza e abbassa. «Cala», «Attacca» e «Scarta» compaiono quando la scelta forma una mossa in `st.legal`; il momento dice che cosa manca. «Togli la scelta» compare con 2 o più carte. | M2 4/6, M1 4/4 |
 | Pescare | Restano i pulsanti grandi «Pesca» e «Prendi gli scarti (n)». In più (P1) si pesca toccando il tallone o gli scarti. | M4 4/6 |
@@ -616,10 +616,10 @@ Nessun pacchetto cambia questi nomi.
 
 | Chiave | Valori | Chi scrive | Chi legge |
 |---|---|---|---|
-| `tavolata.conferma` (localStorage) | `'uno'` (assente vale `'uno'`) o `'due'` | PL-A, dal menu «⋯» | PL-B (`frasi.js`, con try/catch) |
-| `tavolata.ordine` | `'seme'` o `'valore'` | PL-B | PL-B |
-| `tavolata.intro`, `tavolata.giocato.<id>`, `tavolata.aiuto.*`, `tavolata.tavoli`, `tavolata.computer.<id>`, `tavolata.modo.<CODICE>` (sessionStorage) | come 04 §5.4 | PL-A | PL-A |
-| `tavolata.mondo` | **da togliere** | — | — |
+| `desco.conferma` (localStorage) | `'uno'` (assente vale `'uno'`) o `'due'` | PL-A, dal menu «⋯» | PL-B (`frasi.js`, con try/catch) |
+| `desco.ordine` | `'seme'` o `'valore'` | PL-B | PL-B |
+| `desco.intro`, `desco.giocato.<id>`, `desco.aiuto.*`, `desco.tavoli`, `desco.computer.<id>`, `desco.modo.<CODICE>` (sessionStorage) | come 04 §5.4 | PL-A | PL-A |
+| `desco.mondo` | **da togliere** | — | — |
 
 **Vista della partita** (da PL-C a PL-B)
 
@@ -672,20 +672,20 @@ PL-A legge questi campi con valori di riserva: senza `help`, niente frase.
 | # | Pri. | Che cosa | Note |
 |---|---|---|---|
 | A0 | P0 | Passo 0 (§9.0), se non l'ha già fatto l'orchestratore | — |
-| A1 | P0 | **Classici prima**: via `lastWorld`, `tavolata.mondo` e la scheda «mondi»; il catalogo ordinato per `categoria` e `ordine`; menu delle feste senza rosso pieno | `menu.js:11-16`, `base.css:15`, `menu.css` |
+| A1 | P0 | **Classici prima**: via `lastWorld`, `desco.mondo` e la scheda «mondi»; il catalogo ordinato per `categoria` e `ordine`; menu delle feste senza rosso pieno | `menu.js:11-16`, `base.css:15`, `menu.css` |
 | A2 | P0 | **Inizio = catalogo** nella nuova identità: crema, bordo a quadretti, logo, motto e ventaglio, «Hai un codice?», scaffali Classici, Natale e In arrivo, tre modi, piede «Niente denaro, mai: si gioca per il gusto di giocare.» | testi di 04 §3.1 |
 | A3 | P0 | **Catalogo**: campi `categoria`, `famiglia`, `ordine`, `tagline`, `giocatori`, `durata` (intervalli), `difficolta`, `mazzo`, `computer: { posti, scelte }`, e `emblema` (P1); «gettoni» al posto di «monete» | 04 §4.1-4.2, §5.5 qui |
 | A4 | P0 | **`#/gioco/<id>/computer`**: posti, livello (Facile, Normale, Bravo), «Regole: classiche · Cambia», «Inizia». Manda `bot` × n con il livello, poi `via`. Ricorda la scelta. | Risolve T3 |
 | A5 | P0 | **Lascia il tavolo vero** (`esci` con conferma), freccia del salotto uguale; in partita il testo onesto del §5.3 | `main.js` |
-| A6 | P0 | **Menu «⋯»** (`menu-tavolo.js`, `dialog.dialogo`): Regole, TV, Invita (codice), Il tuo mazzo, Conferma la carta (`tavolata.conferma`), Lascia il tavolo, Interrompi (solo il capotavola). Gestori `menu-tavolo`, `regole`, `esci` in `main.js`. | §9.1 |
+| A6 | P0 | **Menu «⋯»** (`menu-tavolo.js`, `dialog.dialogo`): Regole, TV, Invita (codice), Il tuo mazzo, Conferma la carta (`desco.conferma`), Lascia il tavolo, Interrompi (solo il capotavola). Gestori `menu-tavolo`, `regole`, `esci` in `main.js`. | §9.1 |
 | A7 | P0 | **Regole**: `games/guide.js` per gli 11 giochi, con frase e 3 passi (04 §4.3) e «Regole in breve» (02 §3.x, «Regole in un minuto»). Pagina `#/gioco/<id>/regole` e foglio nel tavolo con le sezioni In breve, Come si gioca, Punti e fine, Varianti (quelle in uso al tavolo), Fonti. | Scrivere il Burraco con il semipulito di base e lo Scopone «10 a testa (scopone scientifico)» |
 | A8 | P0 | **Chi arriva tardi, lato telefono**: testo onesto con «Regole di {Gioco}» e «Torna all'inizio». Quando la fase non è più `partita`, il saluto si ripete da solo. | Con il server di oggi entra quando il capotavola torna al salotto; con PL-C anche dalla fine |
 | A9 | P0 | **Correzioni di 05 P0 nei file dell'hub**: `#/entra` senza trabocco; focus per superficie (`--fuoco`); bersagli di almeno 44 px (`.tel-tv`, `summary`, `.link`); «Dai il via» spento con il motivo scritto | 05 §6.1 P0-2, P0-4, P0-5, P0-6 (parti dell'hub) |
 | A10 | P0 | `tools/e2e/design-check.mjs` sulle pagine dell'hub (usa `lib/misure.mjs`) e aggiornamento degli e2e esistenti ai percorsi nuovi | 05 §6.4 |
 | A11 | P1 | **Scheda del gioco completa**: testata nella tinta di famiglia con l'emblema, dati, tre modi con le frasi di 04 §3.3, 3 passi, «Regole complete» | — |
-| A12 | P1 | **Salotto «Prepara il tavolo»** a passi secondo il modo (`tavolata.modo.<CODICE>`); salotto dell'ospite; foglio delle regole a pulsanti (base e «Altre regole», «(di solito)», `help`, `when`, «Torna alle regole classiche») | 04 §3.8-3.10 |
+| A12 | P1 | **Salotto «Prepara il tavolo»** a passi secondo il modo (`desco.modo.<CODICE>`); salotto dell'ospite; foglio delle regole a pulsanti (base e «Altre regole», «(di solito)», `help`, `when`, «Torna alle regole classiche») | 04 §3.8-3.10 |
 | A13 | P1 | **TV in attesa** (`tv-salotto.js`): gioco, 3 passi, posti vuoti («Servono ancora 2 giocatori») | B20 |
-| A14 | P1 | «Cambia gioco» (foglio), «Torna al tavolo ABCDE» (`tavolata.tavoli`), «Come funziona» nuovo, «Il tuo mazzo» con anteprime | 04 §3.11, §3.17-3.18 |
+| A14 | P1 | «Cambia gioco» (foglio), «Torna al tavolo ABCDE» (`desco.tavoli`), «Come funziona» nuovo, «Il tuo mazzo» con anteprime | 04 §3.11, §3.17-3.18 |
 | A15 | P1 | Aiuti O1, O3, O7, O10 con `ricordo` in `store.js`; «Rivedi i suggerimenti» | 04 §5 |
 | A16 | P1 | Tutto l'hub sui ruoli: crema fuori, panno nel salotto; pagine di categoria con le famiglie | 05 P1-1, P1-3 |
 | — | P2 | Filtro «Quanti siete?», tutorial guidati, alto contrasto, tovaglia di legno | §11 |
@@ -694,7 +694,7 @@ PL-A legge questi campi con valori di riserva: senza `help`, niente frase.
 
 | # | Criterio |
 |---|---|
-| A-1 | Con l'orologio al 2026-12-04 e al 2026-06-15, a 360×640 su `#/`: il primo titolo di scaffale è «Classici» e la prima carta del catalogo è Briscola. Nessuna memoria `tavolata.mondo`. A dicembre nessun fondo `#C8362F` copre più del 20% della pagina. |
+| A-1 | Con l'orologio al 2026-12-04 e al 2026-06-15, a 360×640 su `#/`: il primo titolo di scaffale è «Classici» e la prima carta del catalogo è Briscola. Nessuna memoria `desco.mondo`. A dicembre nessun fondo `#C8362F` copre più del 20% della pagina. |
 | A-2 | A 360×640 su `#/`: il campo del codice e almeno una carta di gioco iniziano entro 640 px. |
 | A-3 | Per ognuno dei 9 giochi con il computer: `#/gioco/<id>/computer` → «Inizia» → entro 5 s il telefono mostra la mano e il tavolo ha i posti predefiniti (Scopone 4, Cucù 5). Con «Bravo» il server ha `members[].bot === 'bravo'`. |
 | A-4 | Due telefoni: Anna, capotavola, lascia il tavolo dal salotto → è su `#/`. Entro 2 s Bruno vede «capotavola» accanto al suo nome e il pulsante «Dai il via». |
@@ -728,7 +728,7 @@ PL-A legge questi campi con valori di riserva: senza `help`, niente frase.
   - `partita.js`, `partita.css`;
   - `tv.js` (dopo il passo 0: solo il tavolo e la fine), `tv.css`;
   - `cards.css`, `cards.js`, `carte-napoletane.js`, `carte-francesi.js`, `motion.js`;
-  - `frasi.js` (nuovo: `tocca(st, seat)` per «Tocca a te», «Tocca ad Anna», «Tocca a Bruno»; nomi delle coppie; `unTocco(st, card)`, che legge `tavolata.conferma` e `st.legal`).
+  - `frasi.js` (nuovo: `tocca(st, seat)` per «Tocca a te», «Tocca ad Anna», «Tocca a Bruno»; nomi delle coppie; `unTocco(st, card)`, che legge `desco.conferma` e `st.legal`).
 - `games/*/ui.js` e `games/*/style.css` (tutti gli 11 giochi).
 - `test/hub/carte.test.mjs`, `test/hub/frasi.test.mjs` e `test/hub/partita.test.mjs` (nuovi).
 - `tools/e2e/hub-partita.mjs` (nuovo).
@@ -743,7 +743,7 @@ PL-A legge questi campi con valori di riserva: senza `help`, niente frase.
 | B1 | P0 | **Guscio** in `partita.js` e `partita.css`: le zone di §6.1, con `.posto`, `.momento`, `.cassetto` e `.barra-azioni` dall'Appendice A di 05 | La barra ha «⋯» (`menu-tavolo`), il gioco e la TV |
 | B2 | P0 | **Fine partita** che scorre, con il piede fisso e le azioni del §6.1 (`ancora`, `salotto`, `regole`, `esci`) | Risolve T1 |
 | B3 | P0 | **Burraco e Scala 40**: la mano resta nello schermo (fino a 3 file, striscia di 28 px, poi scorre nel cassetto); il foglio «Attacca a» scorre; azioni contestuali; «Togli la scelta» solo con 2 o più carte; le scritte fisse «Pozzetto da prendere» e «Burraco da fare» vanno nei posti | Risolve T2 e T8 |
-| B4 | P0 | **Un tocco** nei 5 giochi di prese e di presa (`unTocco` in `ui.tap`); «Due tocchi» se `tavolata.conferma === 'due'`; con più prese possibili, le scelte | §6.3 |
+| B4 | P0 | **Un tocco** nei 5 giochi di prese e di presa (`unTocco` in `ui.tap`); «Due tocchi» se `desco.conferma === 'due'`; con più prese possibili, le scelte | §6.3 |
 | B5 | P0 | **Carte ferme** (`.ferma` + `aria-disabled`) da `st.legal` nel tuo turno; tocco su una carta ferma: la carta si alza e il momento scrive `view.vincolo` o la frase di riserva | Tressette subito; gli altri dove serve |
 | B6 | P0 | **Momento unico** con `tocca()` in tutti i giochi; mai «a lui» né «a Anna»; con il capotavola che ridà le carte: «Le carte le dà Anna» quando `avanti` manca da `legal` | T5, T7, T14 |
 | B7 | P0 | **TV leggibile**: `html[data-schermo="tv"]` con la radice di §4.3; punteggi in `em` e almeno grandi quanto i nomi; `.tv-fine` con `z-index` ≥ 30 dentro lo schermo; momento in basso al centro; Scopa con 6 o più carte senza sovrapposizioni | T11, 06 §8 |
@@ -751,7 +751,7 @@ PL-A legge questi campi con valori di riserva: senza `help`, niente frase.
 | B9 | P0 | **Sovrapposizioni a 360** (Scopa, Briscola, Rubamazzo, Tressette: contatori dentro i dati del posto, nomi con ellissi); contrasti dei giochi (coppie senza opacità, turno di Scala 40 e Cucù come pillola oro, Tombola segnata in inchiostro su oro) | 05 P0-7, P0-8 |
 | B10 | P0 | Sette e mezzo: «Chiudi la partita» con conferma; «gettoni» al posto di «monete» e «puntata» in tutti gli `ui.js` | T15, T22 |
 | B11 | P1 | Ultima mossa (`ui.last?`); punti delle coppie scritti una volta; tabelle classiche di fine mano e di fine partita (la Briscola mostra i punti per coppia) | B13, B16 |
-| B12 | P1 | «Seme» / «Valore» in Scala 40 e in ogni mano di 7 o più carte (`tavolata.ordine`); pescare toccando tallone e scarti | B14, B15 |
+| B12 | P1 | «Seme» / «Valore» in Scala 40 e in ogni mano di 7 o più carte (`desco.ordine`); pescare toccando tallone e scarti | B14, B15 |
 | B13 | P1 | Ogni gioco sui token, uno per commit: Briscola → Scopa → Scopone → Rubamazzo → Tressette → Sette e mezzo → Cucù → Mercante → Scala 40 → Burraco → Tombola; nessun esadecimale nei `style.css` | 05 P1-4 |
 | B14 | P1 | Tablet e computer (largo almeno 700 px): testo base di almeno 17 px, pulsanti larghi al massimo 380 px, carte della mano di almeno 96 px | 03 P1-12 |
 | — | P2 | Carte compatibili accese nelle combinazioni, «Aiutami», velocità del computer, trascinare, `.con-tv` (tavolo ridotto quando la TV è in onda), figure del Mercante disegnate | §11 |
@@ -763,7 +763,7 @@ PL-A legge questi campi con valori di riserva: senza `help`, niente frase.
 | B-1 | A 360×640, alla fine di ognuno degli 11 giochi: i pulsanti del piede (capotavola «Un'altra partita», ospite «Lascia il tavolo») sono interamente nello schermo senza scorrere; la tabella si raggiunge scorrendo il pannello; `scrollWidth === innerWidth`. |
 | B-2 | Burraco in 4 a 360×640 e a 390×844, con almeno 6 giochi in tavola e almeno 14 carte in mano: ogni carta della mano ha almeno 28 px visibili in orizzontale e sta nello schermo, o nel cassetto che scorre; nessuna barra orizzontale sulla pagina. |
 | B-3 | Tressette nel tuo turno: le carte assenti da `st.legal` hanno `.ferma` e `aria-disabled="true"`. Un tocco su una di esse non manda mosse (lo stato del server resta uguale per 1 s) e il testo del momento cambia. |
-| B-4 | Briscola senza `tavolata.conferma`: un clic su una carta della mano la fa comparire sul tavolo entro 1,5 s. Con `'due'`: il primo clic dà `.scelta`, il secondo gioca. Scopa con una carta che ha 2 o più prese: il clic mostra le scelte e non gioca. |
+| B-4 | Briscola senza `desco.conferma`: un clic su una carta della mano la fa comparire sul tavolo entro 1,5 s. Con `'due'`: il primo clic dà `.scelta`, il secondo gioca. Scopa con una carta che ha 2 o più prese: il clic mostra le scelte e non gioca. |
 | B-5 | Nella pagina della partita c'è un solo `.momento`, con `aria-live="polite"`, nella stessa posizione (±4 px) per 10 turni di fila. Il testo corrisponde a `^Tocca a te|^Tocca ad? \p{Lu}` e non contiene mai «a lui» né `/\ba [AEIOU]/`. |
 | B-6 | In `.barra-azioni` ci sono al massimo 2 `.btn` visibili più «Altro…», e nessun `button:disabled` visibile. |
 | B-7 | TV a 1920×1080, in ogni gioco: punteggi grandi almeno quanto i nomi; `.tv-fine` dentro lo schermo con `z-index` ≥ 30; tutti i testi di almeno 24 px. Scopa con 6-10 carte in tavola: nessuna sovrapposizione tra carte e scritte dei posti. |
@@ -922,7 +922,7 @@ Va scritto così nel diario dell'unione:
 
 ### 11.2 Decisioni che spettano all'utente
 
-> **Decise dall'utente il 04/12/2026** (pagina visiva «Decisioni per Tavolata», `docs/DECISIONI.md` G7): Scopone 10 a
+> **Decise dall'utente il 04/12/2026** (pagina visiva «Decisioni per Desco», `docs/DECISIONI.md` G7): Scopone 10 a
 > testa di base; Briscola al meglio di 3 di base (Fase 5); rami separati con pubblicazione all'unione. Le tre proposte
 > qui sotto sono quindi approvate.
 

@@ -1,4 +1,4 @@
-# Tavolata · design system v2 e identità visiva (redesign)
+# Desco · design system v2 e identità visiva (redesign)
 
 Stato: proposta del 04/12/2026, Agente 4 (Technical UI Artist, parte A: design system e identità visiva).
 Niente codice cambiato, niente commit. Il collega della parte B («mazzo») ridisegna le carte: per lui c'è il §5.
@@ -30,7 +30,7 @@ Come leggere:
    lato** (433 px su 360); **sulla TV il punteggio finale è più piccolo dei nomi** (19 px contro 38); **il menu delle
    feste** ha testi a 3,4:1 e un messaggio d'errore a **1,84:1**; **l'anello del focus** non si vede su giallo, panno e
    rosso (2,49 · 2,06 · 1,33:1); il «blu della coppia» ha 3 valori e nessuno arriva a 4,5:1 (da 3,2 a 4,39).
-3. Tre direzioni: **A «Circolo»** (panno e ottone, serio), **B «Tavolata: carta, panno e vermiglio»** (calda, di casa),
+3. Tre direzioni: **A «Circolo»** (panno e ottone, serio), **B «Desco: carta, panno e vermiglio»** (calda, di casa),
    **C «Sera»** (fondo notte, da TV). **Raccomando B**: crema `#FAF5EA` fuori dal gioco con il bordo a quadretti della
    tovaglia, panno `#0F4B3F` appena c'è un tavolo (salotto, partita, TV), vermiglio `#B8321F` per la marca e l'azione
    principale, oro `#F2B33D` per turno e selezione, azzurro `#8CC4FF` per la seconda coppia. Caratteri invariati:
@@ -283,7 +283,7 @@ Le schermate stanno solo nella cartella di lavoro (`team/shots/ds-identita/`), n
 - **Contro**: è l'aspetto «di genere» (panno, ottone, bordeaux): **richiama la sala da gioco e il casinò**, proprio
   quello che il progetto non vuole (niente denaro). Un carattere in più. Poco riconoscibile.
 
-### 3.3 Direzione B · «Tavolata: carta, panno e vermiglio» (raccomandata)
+### 3.3 Direzione B · «Desco: carta, panno e vermiglio» (raccomandata)
 
 **L'idea in una riga**: la tavola di casa dopo cena; fuori dal gioco una tovaglia a quadretti su carta crema, appena
 c'è un tavolo il panno verde.
@@ -308,7 +308,7 @@ c'è un tavolo il panno verde.
   2. l'**ombra d'appoggio**: ombra piena di 4 px sotto, senza sfocatura, per tutto ciò che «sta sul tavolo» (pulsanti,
      carte del catalogo); nella partita le carte hanno un'ombra morbida vera;
   3. il **logo**: un tavolo verde visto dall'alto, quattro posti colorati (oro, corallo, azzurro, salvia) e una carta
-     crema al centro, più la parola «Tavolata» in Bricolage 800; leggibile a 16 px;
+     crema al centro, più la parola «Desco» in Bricolage 800; leggibile a 16 px;
   4. ogni gioco ha la **tinta della sua famiglia** e il suo **emblema** fatto con le sue carte (§4.9);
   5. le **tovaglie del tavolo** per famiglia: panno verde (carte), tovaglia rossa delle feste (Natale), legno (giochi da
      tavolo, P2). Cambiano solo il tavolo, non i componenti.
@@ -353,7 +353,7 @@ c'è un tavolo il panno verde.
 
 ### 3.5 Confronto e raccomandazione
 
-| Criterio | A Circolo | B Tavolata | C Sera |
+| Criterio | A Circolo | B Desco | C Sera |
 |---|---|---|---|
 | Calore, «di casa» | medio | **alto** | basso |
 | Lontananza dal casinò e dal denaro | **bassa** | alta | media |
@@ -363,7 +363,7 @@ c'è un tavolo il panno verde.
 | Peso (caratteri in più) | +1 carattere | 0 | 0 |
 | Riconoscibilità | bassa | **alta** (quadretti, vermiglio, logo) | media |
 
-**Raccomando B «Tavolata: carta, panno e vermiglio»**. Tiene ciò che funziona oggi (panno, caratteri, carte bianche),
+**Raccomando B «Desco: carta, panno e vermiglio»**. Tiene ciò che funziona oggi (panno, caratteri, carte bianche),
 toglie il giallo pieno che stanca e che fa male ai contrasti, dà una marca riconoscibile (quadretti, vermiglio, logo
 del tavolo) e non somiglia a una sala da gioco. Dalla C si prende una cosa: **la TV resta sempre scura (panno)**.
 
@@ -397,7 +397,7 @@ dell'Appendice A): **0 testi sotto soglia**, testo minimo 15 px sul telefono e 2
 sotto 44 px. La pagina di prova non è una prova sui dispositivi veri.
 
 ```css
-/* Tavolata · token del design system v2 «carta, panno e vermiglio».
+/* Desco · token del design system v2 «carta, panno e vermiglio».
    Solo custom properties e selettori semplici: niente nesting, :has, color-mix, @layer, container queries
    (browser delle TV: Chromium 94-108). Le misure sono in rem: sulla TV la radice cresce e tutto scala insieme. */
 
@@ -985,7 +985,7 @@ sulla TV, 0 bersagli sotto 44). Da copiare in
 `apps/hub/src/componenti.css` a P1-2 e adattare ai nomi delle classi esistenti.
 
 ```css
-/* Tavolata · componenti comuni v2 (usa solo i ruoli di tokens.css). */
+/* Desco · componenti comuni v2 (usa solo i ruoli di tokens.css). */
 body { background: var(--sfondo); color: var(--testo); font: var(--peso-testo) var(--fs-3)/var(--interlinea-testo) var(--font-testi); -webkit-text-size-adjust: 100%; }
 h1, h2, h3 { font-family: var(--font-titoli); font-weight: var(--peso-titolo); line-height: var(--interlinea-titoli); letter-spacing: -.01em; margin: 0 0 var(--sp-2); }
 h1 { font-size: var(--fs-6); font-weight: var(--peso-display); } h2 { font-size: var(--fs-5); } h3 { font-size: var(--fs-4); }

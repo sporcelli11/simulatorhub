@@ -84,7 +84,7 @@ più carte scelte, Cucù con la TV, l'Inizio con la pioggia di semi, il menu «�
 | JB Oger, *Hearthstone: dramatic signs & feedbacks* — https://jboger.substack.com/p/hearthstone | Il compito del riscontro in un gioco di carte è dire la conseguenza di un'azione e come cambia lo stato; struttura in tre tempi: attesa, enfasi, pausa per capire prima della mossa dopo; le eccezioni alle regole si drammatizzano. [da fonte] |
 | B. Crosley, analisi del riscontro in un gioco di carte (Balatro) — https://blakecrosley.com/guides/design/balatro | Le carte scivolano dalla mano alla zona dei punti; i contatori «rotolano» invece di saltare; più canali di riscontro piccoli per lo stesso evento invece di uno solo enorme. [da fonte; nessuna immagine ripresa] |
 
-Da qui, per Tavolata **[dedotto]**:
+Da qui, per Desco **[dedotto]**:
 
 1. **Ogni movimento risponde a una domanda**: da dove viene questa carta, dove va, che cosa è cambiato, a chi tocca.
    Se non risponde a niente, non c'è.
