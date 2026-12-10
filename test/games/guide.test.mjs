@@ -14,11 +14,26 @@ import scala40 from '../../games/scala-40/rules.js';
 import { chooseMove as scala40Bot } from '../../games/scala-40/bot.js';
 import { createMatch } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
+import { GUIDE } from '../../games/guide.js';
+import { ICON } from '../../apps/hub/src/icons.js';
+import { cardPoints as puntiBriscola, trickWinner as prendeBriscola } from '../../games/briscola/rules.js';
+import { captures } from '../../games/scopa/rules.js';
+import { trickWinner as prendeTressette, thirdsOf } from '../../games/tressette/rules.js';
+import * as burraco from '../../games/burraco/rules.js';
+import * as scala from '../../games/scala-40/rules.js';
+import { handValue, TARGET, MATTA } from '../../games/sette-e-mezzo/rules.js';
+import { KING } from '../../games/cucu/rules.js';
+import * as trentuno from '../../games/trentuno/rules.js';
+import * as oca from '../../games/oca/rules.js';
+import { PUNTI as PUNTI_NOMI } from '../../games/nomi-cose-citta/rules.js';
+import { PRIZES } from '../../games/tombola/rules.js';
+import mercante, { RAISES } from '../../games/mercante-in-rete/rules.js';
+import { rankOf } from '../../packages/engine/src/cards.js';
 
 /** I testi di un gioco, una voce per riga: regola da ricordare, passi, punti, esempi, carte, parole, frase del catalogo. */
 function voci(id){
   const g = guida(id);
-  const testi = [g.chiave, ...g.passi, g.carte || '', gameInfo(id).tagline];
+  const testi = [g.chiave, ...g.passi, g.carte || '', gameInfo(id).tagline, g.esempio?.riga || '', ...(g.breve || []).map((p) => p.testo), g.puntiNota || ''];
   for (const s of g.sezioni) testi.push(...(s.passi || []), ...(s.punti || []), s.esempio?.testo || '');
   for (const [parola, cosa] of g.parole || []) testi.push(`${parola}: ${cosa}`);
   return testi.map((t) => t.replace(/\*\*/g, '')).filter(Boolean);
@@ -136,4 +151,112 @@ test('Scala 40: il pozzo è la pila degli scarti e si prende solo la carta in ci
     assert.ok(!/ultim[oa] (carta )?scart[oa]\w*[^.]*pozzo|pozzo[^.]*l’ultima carta scartata/i.test(f), `«${f}»: il pozzo non è l’ultimo scarto`);
   }
   assert.ok(frasi('scala-40').some((f) => /la carta in cima al pozzo/.test(f)), '«Il turno» dice che si prende la carta in cima');
+});
+
+// ---------- la forma disegnata (10/12/2026): esempio, passi con l'icona, tabellina dei punti ----------
+const parole = (t) => t.trim().split(/\s+/).length;
+const MAZZO_40 = /^[DCSB](10|[1-9])$/, MAZZO_108 = /^([HQFP](1[0-3]|[1-9])|J[12])$/;
+const cartaDi = (id) => (gameInfo(id).mazzo === 'francese2' ? MAZZO_108 : gameInfo(id).mazzo === 'napoletano' ? MAZZO_40 : /^$/);
+const vociPunti = (id) => (guida(id).punti || []).flatMap((gr) => gr.voci || []);
+const voce = (id, nome) => vociPunti(id).find((v) => v.nome === nome);
+/** Il rango di una carta del mazzo da 108 ('P13' → 13). */
+const rango108 = (c) => Number(c.slice(1));
+
+test('forma disegnata: ogni gioco ha al massimo 5 passi con un’icona sua, e dove ci sono un esempio di una riga e i punti in tabellina', () => {
+  for (const [id, g] of Object.entries(GUIDE)){
+    assert.ok(g.breve.length >= 3 && g.breve.length <= 5, `${id}: da 3 a 5 passi in vista`);
+    for (const p of g.breve){
+      assert.ok(ICON[p.ico], `${id}: l’icona «${p.ico}» non c’è`);
+      assert.ok(parole(p.testo) <= 13, `${id}: passo lungo: ${p.testo}`);
+    }
+    assert.equal(new Set(g.breve.map((p) => p.ico)).size, g.breve.length, `${id}: un’icona per passo, mai due volte`);
+    if (g.esempio){
+      assert.ok(parole(g.esempio.riga) <= 12, `${id}: l’esempio ha una riga sola`);
+      const carte = g.esempio.carte.flatMap((gr) => gr.carte || []);
+      for (const c of carte) assert.match(c, cartaDi(id), `${id}: ${c} non è una carta del suo mazzo`);
+      for (const c of g.esempio.presi || []) assert.ok(carte.includes(c), `${id}: ${c} cerchiata ma non disegnata`);
+      for (const gr of g.esempio.carte) assert.ok(gr.chi && (gr.carte?.length || gr.segni?.length), `${id}: gruppo vuoto`);
+    }
+    for (const v of vociPunti(id)){
+      assert.ok(v.nome && String(v.valore).length, `${id}: voce dei punti senza nome o valore`);
+      for (const c of v.carte || []) assert.match(c, cartaDi(id), `${id}: ${c} non è una carta del suo mazzo`);
+      if (v.ico) assert.ok(ICON[v.ico], `${id}: ${v.ico}`);
+    }
+  }
+  // dove l'esempio non si può disegnare senza inventare, non c'è; dove non ci sono punti, niente tabellina
+  assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].esempio).sort(), ['mercante-in-rete', 'mimi', 'quiz']);
+  assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].punti).sort(), ['asino', 'rubamazzo']);
+});
+
+test('esempi disegnati: quello che dice la riga è quello che fa il motore', () => {
+  // Briscola: con briscola bastoni il due di bastoni batte l'asso di coppe
+  assert.equal(prendeBriscola([{ card: 'C1' }, { card: 'B2' }], 'B'), 1);
+  assert.equal(guida('briscola').esempio.carte.find((gr) => gr.segno === 'Prende').carte[0], 'B2');
+  // Scopa e Scopone: con la carta uguale in tavola si prende quella, non la somma
+  assert.deepEqual(captures('B10', ['C10', 'C6', 'S4']), [['C10']]);
+  assert.deepEqual(captures('B10', ['C6', 'S4']), [['C6', 'S4']], 'senza il re si prenderebbe la somma');
+  assert.deepEqual(captures('D9', ['S5', 'B4', 'C9']), [['C9']]);
+  assert.deepEqual(guida('scopa').esempio.presi, ['C10']);
+  assert.deepEqual(guida('scopone').esempio.presi, ['C9']);
+  // Rubamazzo: il 5 prende il 5; il 2 e il 3 restano (niente somma)
+  const s = { n: 2, options: { prendeTutte: false }, phase: 'play', dealer: 1, turn: 0, moveNo: 0, stock: ['D1'], hands: [['D5'], ['C1']], table: ['C5', 'B2', 'S3'], piles: [[], []], lastTaker: null, last: null, summary: null };
+  assert.deepEqual(rubamazzo.legal(s, 0).map((m) => [m.card, m.take]), [['D5', ['C5']]]);
+  // Tressette: chi non risponde al seme non prende, nemmeno con il tre
+  assert.equal(prendeTressette([{ card: 'S5' }, { card: 'C3' }]), 0);
+  // Burraco: 7 carte in fila senza matte sono un burraco pulito, 200 punti
+  const fila = guida('burraco').esempio.carte[0].carte;
+  assert.equal(burraco.burracoType(burraco.meldInfo(fila)), 'pulito');
+  assert.equal(burraco.BONUS.pulito, 200);
+  // Scala 40: tre re (30) e la scala 5, 6, 7 (18) fanno 48, più di 40
+  const [tris, fila40] = guida('scala-40').esempio.carte.map((gr) => scala.meldPoints(scala.meldsFrom(gr.carte)[0]));
+  assert.deepEqual([tris, fila40], [30, 18]);
+  assert.ok(tris + fila40 >= scala.OPENING);
+  // Sette e mezzo: 6 e un cavallo fanno 6 e mezzo; con il 2 si sballa
+  assert.equal(handValue(['C6', 'S9']), 6.5);
+  assert.ok(handValue(['C6', 'S9', 'B2']) > TARGET);
+  // Cucù: chi viene dopo ha un re
+  assert.equal(rankOf(guida('cucu').esempio.carte[1].carte[0]), KING);
+  // Trentuno: stesso seme 31, semi diversi 11
+  assert.deepEqual(guida('trentuno').esempio.carte.map((gr) => [gr.chi, trentuno.punteggio(gr.carte)]), [['31', 31], ['11', 11]]);
+  // Oca: dalla 60 con 5 ci si ferma alla 61
+  assert.equal(oca.mossa(60, 2, 3).a, 61);
+  // Tombola: i cinque numeri dell'esempio stanno in cinque colonne diverse e in ordine, come in una riga vera
+  const riga = guida('tombola').esempio.carte[0].segni.map((x) => Number(x.t ?? x));
+  assert.equal(new Set(riga.map((n) => (n === 90 ? 8 : Math.floor(n / 10)))).size, 5);
+  assert.deepEqual([...riga].sort((a, b) => a - b), riga);
+});
+
+test('tabellina dei punti: i valori sono quelli del motore', () => {
+  for (const v of vociPunti('briscola')) for (const c of v.carte) assert.equal(String(puntiBriscola(c)), v.valore, `briscola ${c}`);
+  assert.equal(['S1', 'S3', 'S10', 'S9', 'S8'].reduce((t, c) => t + puntiBriscola(c) * 4, 0), 120, 'in tutto 120 punti');
+  // Tressette: l'asso un punto intero (3 terzi), tre, due e figure un terzo
+  assert.equal(thirdsOf('S1'), 3);
+  for (const c of voce('tressette', 'Tre, due e figure').carte) assert.equal(thirdsOf(c), 1, c);
+  // Burraco: premi e carte
+  const B = burraco.BONUS;
+  assert.deepEqual(['Burraco pulito', 'Semipulito', 'Sporco', 'Chiusura', 'Senza pozzetto'].map((n) => voce('burraco', n).valore),
+    [B.pulito, B.semipulito, B.sporco, burraco.CLOSING_BONUS].map(String).concat(`−${burraco.NO_POZZETTO}`));
+  for (const v of guida('burraco').punti.find((gr) => gr.nome === 'Carte').voci) for (const c of v.carte) assert.equal(String(burraco.cardPoints(c)), v.valore, `burraco ${c}`);
+  // Scala 40: le carte rimaste in mano
+  for (const v of guida('scala-40').punti[0].voci) for (const c of v.carte) assert.ok(v.valore === 'il numero' ? scala.cardPoints(c) === rango108(c) : String(scala.cardPoints(c)) === v.valore, `scala 40 ${c}`);
+  // Sette e mezzo: asso 1, dal 2 al 7 il numero, figure mezzo, il re di denari è la matta
+  assert.equal(handValue(['C1']), 1);
+  for (const c of voce('sette-e-mezzo', 'Dal 2 al 7').carte) assert.equal(handValue([c]), rankOf(c));
+  for (const c of voce('sette-e-mezzo', 'Figure').carte) assert.equal(handValue([c]), 0.5);
+  assert.deepEqual(voce('sette-e-mezzo', 'Re di denari').carte, [MATTA]);
+  // Trentuno
+  for (const v of vociPunti('trentuno')) for (const c of v.carte) assert.ok(v.valore === 'il numero' ? trentuno.valore(c) === rankOf(c) : String(trentuno.valore(c)) === v.valore, `trentuno ${c}`);
+  // Oca: le oche e le caselle disegnate
+  assert.deepEqual(guida('oca').punti[0].segni.map(Number), [...oca.OCHE]);
+  assert.deepEqual(vociPunti('oca').map((v) => [Number(v.segno), v.nome.toLowerCase()]).sort((a, b) => a[0] - b[0]),
+    Object.entries(oca.CASELLE).filter(([, n]) => !['dadi', 'arrivo'].includes(n)).map(([k, n]) => [Number(k), n]));
+  assert.deepEqual([oca.mossa(4, 1, 1).a, oca.mossa(40, 1, 1).a, oca.mossa(56, 1, 1).a], [12, 39, 0], 'ponte, labirinto, scheletro');
+  // Nomi, cose, città
+  assert.deepEqual(vociPunti('nomi-cose-citta').map((v) => Number(v.valore)), [PUNTI_NOMI.unica, PUNTI_NOMI.doppia, PUNTI_NOMI.sola, 0]);
+  // Tombola: i premi nell'ordine del motore
+  assert.deepEqual(vociPunti('tombola').map((v) => v.nome.toLowerCase()), [...PRIZES]);
+  // Mercante in rete: gettoni nei premi, carte premio, rilanci
+  assert.equal(String(mercante.options.quota.default), voce('mercante-in-rete', 'Gettoni nei premi, a testa').valore);
+  assert.equal(String(mercante.options.premi.default), voce('mercante-in-rete', 'Carte premio').valore);
+  assert.equal(voce('mercante-in-rete', 'Rilanci all’asta').valore, `${RAISES.slice(0, -1).join(', ')} o ${RAISES.at(-1)}`);
 });

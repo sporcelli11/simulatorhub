@@ -1,5 +1,13 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-scopa#34f89e90,Regole · Scopa,regola da ricordare,"Se puoi prendere, devi prendere. Se in tavola c’è la carta uguale alla tua, prendi quella.",,
+30-regole-scopa#f5878b24,Regole · Scopa,riga dell’esempio,"Prendi il re, non il 6 e il 4.",,"una riga sola, al massimo 12 parole"
+30-regole-scopa#2a821d85,Regole · Scopa,nome nell’esempio,Giochi,,compare 2 volte
+30-regole-scopa#419bf851,Regole · Scopa,nome nell’esempio,In tavola,,compare 2 volte
+30-regole-scopa#406dbae3,Regole · Scopa,passo con l’icona,"3 carte a testa, 4 scoperte in tavola.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa#aebd65fb,Regole · Scopa,passo con l’icona,A turno giochi una carta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa#b3ced8b0,Regole · Scopa,passo con l’icona,"Prendi la carta uguale, o più carte che fanno la somma.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa#06191926,Regole · Scopa,passo con l’icona,Se svuoti la tavola fai scopa: 1 punto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa#6958d367,Regole · Scopa,passo con l’icona,Finito il mazzo si contano i punti. Vince chi arriva a 11.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-scopa#db6465ff,Regole · Scopa,regola,"Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
 30-regole-scopa#99e03958,Regole · Scopa,regola,"Giochi una carta e prendi quella di pari valore, oppure più carte che sommate fanno il suo valore. Se svuoti la tavola fai scopa.",,regola: circa 20 parole al massimo
 30-regole-scopa#ec02107d,Regole · Scopa,regola,"Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a 11.",,regola: circa 20 parole al massimo
@@ -14,8 +22,6 @@
 30-regole-scopa#46620ec9,Regole · Scopa,regola,"Se in tavola c’è la carta uguale, prendi quella e non la somma.",,regola: circa 20 parole al massimo
 30-regole-scopa#c3e2aed9,Regole · Scopa,regola,"Se ci sono somme diverse, scegli tu quale prendere.",,regola: circa 20 parole al massimo
 30-regole-scopa#ece8dd48,Regole · Scopa,regola,"Giochi un re, che vale 10. In tavola ci sono un 6 e un 4: li prendi tutti e due, perché 6 + 4 fa 10. Se ci fosse anche un re, dovresti prendere il re.",,regola: circa 20 parole al massimo
-30-regole-scopa#2a821d85,Regole · Scopa,nome nell’esempio,Giochi,,
-30-regole-scopa#419bf851,Regole · Scopa,nome nell’esempio,In tavola,,
 30-regole-scopa#c39ec281,Regole · Scopa,titolo di regola,Scopa,,titolo: da 1 a 3 parole | compare 4 volte
 30-regole-scopa#bf45d0df,Regole · Scopa,regola,Se prendi tutte le carte in tavola fai **scopa**: vale 1 punto.,,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-scopa#531e65c8,Regole · Scopa,regola,Con l’ultima carta della smazzata non si fa scopa.,,regola: circa 20 parole al massimo

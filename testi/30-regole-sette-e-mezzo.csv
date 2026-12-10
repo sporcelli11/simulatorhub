@@ -1,5 +1,19 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-sette-e-mezzo#71be6707,Regole · Sette e mezzo,regola da ricordare,"Avvicinati a sette e mezzo senza superarlo: se lo superi, sballi e perdi il gettone.",,
+30-regole-sette-e-mezzo#060142cf,Regole · Sette e mezzo,riga dell’esempio,6 e mezzo. Con il 2 fai 8 e mezzo: hai sballato.,,"una riga sola, al massimo 12 parole"
+30-regole-sette-e-mezzo#916c7bfc,Regole · Sette e mezzo,nome nell’esempio,Hai,,compare 2 volte
+30-regole-sette-e-mezzo#2c0f7086,Regole · Sette e mezzo,nome nell’esempio,Poi,,compare 2 volte
+30-regole-sette-e-mezzo#5cda5489,Regole · Sette e mezzo,passo con l’icona,Una carta coperta a testa e un gettone in gioco.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#22a14da7,Regole · Sette e mezzo,passo con l’icona,A turno chiedi carta o stai.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#7beb603d,Regole · Sette e mezzo,passo con l’icona,Oltre sette e mezzo sballi: il gettone va al banco.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#6f2eb344,Regole · Sette e mezzo,passo con l’icona,Per ultimo gioca il banco: con più punti di lui ricevi un gettone.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#3713bc65,Regole · Sette e mezzo,passo con l’icona,Dopo 10 mani vince chi ha più gettoni.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#9902196a,Regole · Sette e mezzo,titolo di regola,Le carte,,titolo: da 1 a 3 parole
+30-regole-sette-e-mezzo#b47040f3,Regole · Sette e mezzo,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-sette-e-mezzo#e191099b,Regole · Sette e mezzo,voce della tabellina,Dal 2 al 7,,poche parole: sta sotto un disegno piccolo
+30-regole-sette-e-mezzo#f3057b7e,Regole · Sette e mezzo,valore nella tabellina,il numero,,
+30-regole-sette-e-mezzo#1f20e66b,Regole · Sette e mezzo,voce della tabellina,Figure,,poche parole: sta sotto un disegno piccolo
+30-regole-sette-e-mezzo#c68671d1,Regole · Sette e mezzo,voce della tabellina,Re di denari,,poche parole: sta sotto un disegno piccolo
 30-regole-sette-e-mezzo#117aadb0,Regole · Sette e mezzo,regola,"Ognuno riceve una carta coperta e mette in gioco un gettone. Asso 1, dal 2 al 7 il loro numero, figure mezzo punto; il re di denari è la matta.",,regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#2e6308d8,Regole · Sette e mezzo,regola,A turno chiedi carta o stai. Se superi sette e mezzo hai sballato e il gettone va al banco.,,regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#ebdff880,Regole · Sette e mezzo,regola,"Alla fine gioca il banco: chi ha più punti del banco riceve un gettone, chi ne ha uguali o meno lo cede. Dopo 10 mani vince chi ha più gettoni.",,regola: circa 20 parole al massimo
@@ -12,8 +26,6 @@
 30-regole-sette-e-mezzo#0f0924e1,Regole · Sette e mezzo,regola,"Se superi sette e mezzo, **sballi** e perdi il gettone.",,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#4f66fb3a,Regole · Sette e mezzo,regola,"Di solito la prima carta non si cambia, nemmeno se è un 3 o un 4.",,regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#f5a33940,Regole · Sette e mezzo,regola,"Hai un 6 e chiedi carta: arriva un cavallo, mezzo punto. Ora hai 6 e mezzo. Se chiedi ancora e arriva un 2, hai 8 e mezzo: hai sballato.",,regola: circa 20 parole al massimo
-30-regole-sette-e-mezzo#916c7bfc,Regole · Sette e mezzo,nome nell’esempio,Hai,,
-30-regole-sette-e-mezzo#2c0f7086,Regole · Sette e mezzo,nome nell’esempio,Poi,,
 30-regole-sette-e-mezzo#1e076ed3,Regole · Sette e mezzo,titolo di regola,Il banco,,titolo: da 1 a 3 parole
 30-regole-sette-e-mezzo#fc468e23,Regole · Sette e mezzo,regola,Il banco gioca per ultimo.,,regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#4701eb4b,Regole · Sette e mezzo,regola,"Se sballa, dà un gettone a chi è rimasto in gioco.",,regola: circa 20 parole al massimo

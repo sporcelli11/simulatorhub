@@ -1,5 +1,18 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-cucu#3ae2b2bd,Regole · Cucù,regola da ricordare,Chi ha un re dice «cucù!»: con lui non si scambia.,,
+30-regole-cucu#d6dc59e3,Regole · Cucù,riga dell’esempio,Ha un re: lo scambio non si fa.,,"una riga sola, al massimo 12 parole"
+30-regole-cucu#b44892b7,Regole · Cucù,nome nell’esempio,Tu,,compare 2 volte
+30-regole-cucu#6919f76f,Regole · Cucù,nome nell’esempio,Chi viene dopo,,
+30-regole-cucu#0ce8b9a2,Regole · Cucù,etichetta nell’esempio,Cucù!,,
+30-regole-cucu#ab1fac7c,Regole · Cucù,passo con l’icona,Una carta coperta e 3 vite a testa.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#d924b429,Regole · Cucù,passo con l’icona,A turno tieni la carta o la scambi con chi viene dopo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#48f88eeb,Regole · Cucù,passo con l’icona,"Il mazziere, per ultimo, può cambiarla con una del mazzo.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#5dc23901,Regole · Cucù,passo con l’icona,Si scoprono le carte: la più bassa perde una vita.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#2b990719,Regole · Cucù,passo con l’icona,Senza vite esci. Vince l’ultimo rimasto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#9902196a,Regole · Cucù,titolo di regola,Le carte,,titolo: da 1 a 3 parole
+30-regole-cucu#19f067a3,Regole · Cucù,voce della tabellina,La più bassa,,poche parole: sta sotto un disegno piccolo
+30-regole-cucu#48d9e8ae,Regole · Cucù,voce della tabellina,La più alta,,poche parole: sta sotto un disegno piccolo
+30-regole-cucu#b1999579,Regole · Cucù,regola,Il seme non conta.,,regola: circa 20 parole al massimo
 30-regole-cucu#a113e0a3,Regole · Cucù,regola,"Ognuno riceve una carta coperta. Il re è la più alta, l’asso la più bassa; il seme non conta.",,regola: circa 20 parole al massimo
 30-regole-cucu#94efd662,Regole · Cucù,regola,"A turno tieni la carta o la scambi con chi viene dopo di te. Se lui ha un re dice «cucù!» e lo scambio non si fa. Il mazziere, per ultimo, può cambiare la sua con una carta del mazzo.",,regola: circa 20 parole al massimo
 30-regole-cucu#2d9e0305,Regole · Cucù,regola,"Si scoprono le carte: chi ha la più bassa perde una vita. Chi resta senza vite esce; vince l’ultimo rimasto.",,regola: circa 20 parole al massimo
@@ -20,7 +33,6 @@
 30-regole-cucu#1e0c5f15,Regole · Cucù,regola,"Anna e Bruno hanno un 2, tu un fante: Anna e Bruno perdono una vita tutti e due.",,regola: circa 20 parole al massimo
 30-regole-cucu#0dc3c11c,Regole · Cucù,nome nell’esempio,Anna,,
 30-regole-cucu#8ed1a4fb,Regole · Cucù,nome nell’esempio,Bruno,,
-30-regole-cucu#b44892b7,Regole · Cucù,nome nell’esempio,Tu,,
 30-regole-cucu#7665219c,Regole · Cucù,regola,"Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.",,regola: circa 20 parole al massimo
 30-regole-cucu#404b90de,Regole · Cucù,parola del gioco,Cucù,,compare 2 volte
 30-regole-cucu#48fccbac,Regole · Cucù,parola del gioco,quello che dice chi ha il re: lo scambio non si fa.,,

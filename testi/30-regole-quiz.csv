@@ -1,6 +1,13 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-quiz#fc67c4a4,Regole · Quiz delle feste,regola da ricordare,Rispondi una volta sola: la risposta non si cambia.,,
-30-regole-quiz#1aae76d3,Regole · Quiz delle feste,regola,La TV mostra una domanda e 4 risposte. Una sola è giusta.,,regola: circa 20 parole al massimo
+30-regole-quiz#1aae76d3,Regole · Quiz delle feste,passo con l’icona,La TV mostra una domanda e 4 risposte. Una sola è giusta.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-quiz#eee3e296,Regole · Quiz delle feste,passo con l’icona,Rispondi dal telefono. Gli altri vedono solo che hai risposto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-quiz#4f95dfff,Regole · Quiz delle feste,passo con l’icona,Quando hanno risposto tutti si scopre la risposta giusta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-quiz#08e918a6,Regole · Quiz delle feste,passo con l’icona,Ogni risposta giusta vale 1 punto.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-quiz#fc4d1dc6,Regole · Quiz delle feste,passo con l’icona,Dopo l’ultima domanda vince chi ha più punti.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-quiz#b2cfc02d,Regole · Quiz delle feste,voce della tabellina,Risposta giusta,,poche parole: sta sotto un disegno piccolo
+30-regole-quiz#f208ef20,Regole · Quiz delle feste,voce della tabellina,Risposta sbagliata,,poche parole: sta sotto un disegno piccolo
+30-regole-quiz#85eac0a6,Regole · Quiz delle feste,voce della tabellina,Nessuna risposta,,poche parole: sta sotto un disegno piccolo
 30-regole-quiz#7e083b2d,Regole · Quiz delle feste,regola,Ognuno sceglie la risposta dal telefono. Gli altri vedono solo che hai risposto.,,regola: circa 20 parole al massimo
 30-regole-quiz#4df56299,Regole · Quiz delle feste,regola,Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#d884b8cc,Regole · Quiz delle feste,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
@@ -15,11 +22,9 @@
 30-regole-quiz#af7c48e3,Regole · Quiz delle feste,regola,"Non c’è un tempo: se qualcuno tarda, il capotavola chiude la domanda.",,regola: circa 20 parole al massimo
 30-regole-quiz#429915b8,Regole · Quiz delle feste,regola,Chi non ha risposto non prende punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#2ebc56fd,Regole · Quiz delle feste,titolo di regola,I punti,,titolo: da 1 a 3 parole
-30-regole-quiz#08e918a6,Regole · Quiz delle feste,regola,Ogni risposta giusta vale 1 punto.,,regola: circa 20 parole al massimo
 30-regole-quiz#aa50dc69,Regole · Quiz delle feste,regola,Rispondere per primi non dà punti in più.,,regola: circa 20 parole al massimo
 30-regole-quiz#0641ac29,Regole · Quiz delle feste,regola,Una risposta sbagliata non toglie punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#226d7ec9,Regole · Quiz delle feste,titolo di regola,Fine,,titolo: da 1 a 3 parole
-30-regole-quiz#fc4d1dc6,Regole · Quiz delle feste,regola,Dopo l’ultima domanda vince chi ha più punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#513fb3ca,Regole · Quiz delle feste,regola,"Se i primi sono pari, vincono insieme.",,regola: circa 20 parole al massimo
 30-regole-quiz#e555ad6a,Regole · Quiz delle feste,parola del gioco,Chiudere la domanda,,
 30-regole-quiz#2d596810,Regole · Quiz delle feste,parola del gioco,il capotavola scopre la risposta giusta senza aspettare chi manca.,,

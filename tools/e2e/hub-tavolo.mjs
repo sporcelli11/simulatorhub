@@ -197,7 +197,12 @@ try {
   await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));
   await bruno.click('.salotto .sezione-azione[data-act="regole"]'); await bruno.waitForSelector('#foglio-regole[open]');
   const foglio = await bruno.textContent('#foglio-regole');
-  for (const s of ['In breve', 'Da ricordare', 'Punti e fine', 'Varianti', 'Fonti']) assert.ok(foglio.includes(s), `foglio delle regole: ${s}`);
+  for (const s of ['Da ricordare', 'Come si gioca', 'I punti', 'Punti e fine', 'Varianti', 'Fonti']) assert.ok(foglio.includes(s), `foglio delle regole: ${s}`);
+  // il testo completo è nelle sezioni che si aprono: chiuse all'inizio, un tocco le apre
+  assert.equal(await bruno.locator('#foglio-regole details[open]').count(), 0, 'sezioni chiuse all’inizio');
+  await bruno.locator('#foglio-regole details.regole-sezione summary').first().click();
+  assert.equal(await bruno.locator('#foglio-regole details.regole-sezione[open] .regole-corpo').count(), 1, 'un tocco apre la sezione');
+  await bruno.locator('#foglio-regole details.regole-sezione summary').first().click();
   await shot(bruno, '04d-foglio-regole'); await bruno.keyboard.press('Escape');
   await bruno.waitForFunction(() => !document.querySelector('dialog[open]'));
 

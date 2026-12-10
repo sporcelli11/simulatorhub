@@ -24,17 +24,22 @@
 05-pagina-delle-regole#4c7e00d3,Pagina delle regole (cornice),frase,Gioca il computer dopo 1 minuto,,
 05-pagina-delle-regole#62558fb7,Pagina delle regole (cornice),frase,Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi fare tu.,,
 05-pagina-delle-regole#aaded9e5,Pagina delle regole (cornice),etichetta,Esempio,,
+05-pagina-delle-regole#774a8c07,Pagina delle regole (cornice),frase,Fai un giro di prova,,
 05-pagina-delle-regole#5ea73600,Pagina delle regole (cornice),frase,Regole non trovate.,,
+05-pagina-delle-regole#b4485c3b,Pagina delle regole (cornice),etichetta,cambiata,,
 05-pagina-delle-regole#333dc0d5,Pagina delle regole (cornice),frase,Nessuna variante: si gioca così.,,
 05-pagina-delle-regole#c7a4f690,Pagina delle regole (cornice),frase,In questa partita si gioca con le regole classiche.,,
 05-pagina-delle-regole#587f9104,Pagina delle regole (cornice),frase,Le regole di questa partita:,,
-05-pagina-delle-regole#a10e99df,Pagina delle regole (cornice),frase,Di solito si gioca così. Il capotavola può cambiare queste regole prima del via.,,
+05-pagina-delle-regole#c635b921,Pagina delle regole (cornice),frase,Il capotavola può cambiarle prima del via.,,
+05-pagina-delle-regole#8048e7a1,Pagina delle regole (cornice),etichetta,Altre varianti ({1}),,Lascia {1}: il programma ci mette un valore. {1} = altre.length
 05-pagina-delle-regole#6e1fa569,Pagina delle regole (cornice),frase,"Scelte del tavolo, che non cambiano le regole:",,
-05-pagina-delle-regole#96bb9ea2,Pagina delle regole (cornice),etichetta,In breve,,
-05-pagina-delle-regole#7ad42d7c,Pagina delle regole (cornice),titolo,Da ricordare,,titolo: al massimo 3 parole
+05-pagina-delle-regole#ada30166,Pagina delle regole (cornice),etichetta,Passo per passo,,
 05-pagina-delle-regole#9902196a,Pagina delle regole (cornice),etichetta,Le carte,,
+05-pagina-delle-regole#7ad42d7c,Pagina delle regole (cornice),etichetta,Da ricordare,,compare 2 volte
+05-pagina-delle-regole#a4af3cf0,Pagina delle regole (cornice),etichetta,Come si gioca,,
+05-pagina-delle-regole#2ebc56fd,Pagina delle regole (cornice),etichetta,I punti,,
+05-pagina-delle-regole#061904d3,Pagina delle regole (cornice),etichetta,Tutte le regole,,
 05-pagina-delle-regole#f0488d71,Pagina delle regole (cornice),etichetta,Varianti,,
-05-pagina-delle-regole#766819c5,Pagina delle regole (cornice),etichetta,Parole,,
+05-pagina-delle-regole#7ce2e75e,Pagina delle regole (cornice),etichetta,Parole del gioco,,
 05-pagina-delle-regole#8764a9a4,Pagina delle regole (cornice),etichetta,Fonti,,
 05-pagina-delle-regole#08f17f70,Pagina delle regole (cornice),frase,Abbiamo controllato le regole su queste fonti.,,
-05-pagina-delle-regole#c25bcce8,Pagina delle regole (cornice),voce per lettore di schermo,Sezioni delle regole,,"si sente, non si vede: parole intere, niente sigle"

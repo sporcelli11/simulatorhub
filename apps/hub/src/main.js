@@ -440,6 +440,9 @@ function apriContro(id, contro){
   if (contro === 'computer' && g?.computer) return openTable({ game: id, contro, solo: { posti: g.computer.posti, livello: livelloComputer(id) } });
   return openTable({ game: id, contro: 'amici' });
 }
+/** «Fai un giro di prova» nel foglio delle regole: sul telefono e sul computer in un'altra scheda (chi è seduto non
+ *  lascia il tavolo); sulla TV e dentro un giro di prova non c'è. */
+const provaNelFoglio = () => { const r = route(); return r.page === 'tv' || r.prova ? false : 'nuova'; };
 /** Quello che serve ai fogli del tavolo. */
 const ctxTavolo = () => { const r = route(); return { code: r.code, st: shown, air: r.code ? onAir(r.code) : false, modo: r.code ? modoTavolo(r.code, shown) : null }; };
 
@@ -638,7 +641,7 @@ document.addEventListener('click', (e) => {
     case 'menu-tavolo': return apriMenuTavolo(ctxTavolo());
     case 'regole': {
       const gid = shown?.table.game || r.id;
-      if (gid) apriRegole(gid, shown?.table.game ? shown.table.options : null);
+      if (gid) apriRegole(gid, shown?.table.game ? shown.table.options : null, null, { prova: provaNelFoglio() });
       return;
     }
     case 'esci': return chiediUscita();
@@ -651,7 +654,7 @@ document.addEventListener('click', (e) => {
     case 'foglio-computer': return apriComputer(ctxTavolo(), id);   // il computer seduto: livello e «Togli»
     case 'controlla': return shown?.prova && apriControlla(shown, () => esitoControlli(shown));   // mazzo sigillato
     case 'prese': return apriPrese(preseOra());   // le prese in chiaro a fine smazzata (prese.js)
-    case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown);
+    case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown, { prova: provaNelFoglio() });
     case 'interrompi':
       // in una partita di lega (il gioco conta, la lega non è finita) la riga dice che resta scritto (leghe.js)
       return chiediConferma({ titolo: 'Interrompi la partita?', testo: testoInterrompi(shown),

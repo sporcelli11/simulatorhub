@@ -1,5 +1,13 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-scopone#c35ca4c8,Regole · Scopone,regola da ricordare,"Se puoi prendere, devi prendere. Le prese restano coperte: conta la memoria.",,
+30-regole-scopone#23785939,Regole · Scopone,riga dell’esempio,"Prendi il cavallo, non il 5 e il 4.",,"una riga sola, al massimo 12 parole"
+30-regole-scopone#2a821d85,Regole · Scopone,nome nell’esempio,Giochi,,compare 2 volte
+30-regole-scopone#419bf851,Regole · Scopone,nome nell’esempio,In tavola,,compare 2 volte
+30-regole-scopone#7a58a80f,Regole · Scopone,passo con l’icona,"Siete in 4, a coppie: il compagno è di fronte.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopone#ef813b03,Regole · Scopone,passo con l’icona,Di solito 10 carte a testa e tavola vuota.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopone#4215980f,Regole · Scopone,passo con l’icona,"Prendi la carta uguale; se non c’è, la somma.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopone#06191926,Regole · Scopone,passo con l’icona,Se svuoti la tavola fai scopa: 1 punto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopone#17239572,Regole · Scopone,passo con l’icona,A fine smazzata si conta. Vince la coppia che arriva a 11.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-scopone#3605bea8,Regole · Scopone,regola,"Siete in 4, due coppie, con il compagno di fronte. Ognuno riceve subito 10 carte e la tavola è vuota.",,regola: circa 20 parole al massimo
 30-regole-scopone#24ac0b20,Regole · Scopone,regola,"Si prende come nella Scopa: la carta uguale o la somma. Se puoi prendere, devi farlo. Non si pesca.",,regola: circa 20 parole al massimo
 30-regole-scopone#7876eed3,Regole · Scopone,regola,"A fine smazzata contano carte, denari, settebello, primiera e scope. Vince la prima coppia che arriva a 11.",,regola: circa 20 parole al massimo
@@ -14,8 +22,6 @@
 30-regole-scopone#cdfb19ea,Regole · Scopone,regola,"Se puoi prendere, devi prendere.",,regola: circa 20 parole al massimo
 30-regole-scopone#de300a4a,Regole · Scopone,regola,Le prese restano coperte: conta la memoria.,,regola: circa 20 parole al massimo
 30-regole-scopone#a5372f35,Regole · Scopone,regola,"Giochi un cavallo, che vale 9. In tavola ci sono un 5, un 4 e un altro cavallo: devi prendere il cavallo, non il 5 e il 4.",,regola: circa 20 parole al massimo
-30-regole-scopone#2a821d85,Regole · Scopone,nome nell’esempio,Giochi,,
-30-regole-scopone#419bf851,Regole · Scopone,nome nell’esempio,In tavola,,
 30-regole-scopone#c39ec281,Regole · Scopone,titolo di regola,Scopa,,titolo: da 1 a 3 parole
 30-regole-scopone#051eb058,Regole · Scopone,regola,Se svuoti la tavola fai **scopa**: 1 punto.,,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-scopone#bd19dc15,Regole · Scopone,regola,Con l’ultima carta non si fa scopa.,,regola: circa 20 parole al massimo

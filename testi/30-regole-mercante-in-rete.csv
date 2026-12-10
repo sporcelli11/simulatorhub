@@ -1,5 +1,15 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-mercante-in-rete#b8ed2c38,Regole · Mercante in rete,regola da ricordare,"Quando il mercante scopre una figura, chi ha la gemella la perde. Le carte che restano alla fine prendono i premi.",,
+30-regole-mercante-in-rete#570f5c31,Regole · Mercante in rete,passo con l’icona,Ricevi carte figura e gettoni. Una parte dei gettoni va nei premi.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#6ecc9193,Regole · Mercante in rete,passo con l’icona,Il mercante mette all’asta le carte avanzate.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#95bc61dd,Regole · Mercante in rete,passo con l’icona,Poi scopre le sue carte: chi ha la figura uguale la perde.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#cef061c4,Regole · Mercante in rete,passo con l’icona,Intanto puoi vendere e comprare carte.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#f8633330,Regole · Mercante in rete,passo con l’icona,Alla fine chi ha la gemella di una carta premio prende quel premio.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#94ab031b,Regole · Mercante in rete,titolo di regola,I gettoni,,titolo: da 1 a 3 parole
+30-regole-mercante-in-rete#52be97df,Regole · Mercante in rete,voce della tabellina,"Gettoni nei premi, a testa",,poche parole: sta sotto un disegno piccolo
+30-regole-mercante-in-rete#a2cfec1d,Regole · Mercante in rete,voce della tabellina,Carte premio,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-mercante-in-rete#dc8869d4,Regole · Mercante in rete,voce della tabellina,Rilanci all’asta,,poche parole: sta sotto un disegno piccolo
+30-regole-mercante-in-rete#c62d7a60,Regole · Mercante in rete,regola,Vince chi ha più gettoni.,,regola: circa 20 parole al massimo | compare 2 volte
 30-regole-mercante-in-rete#b15b4ae1,Regole · Mercante in rete,regola,"Ognuno riceve alcune carte figura e dei gettoni senza valore; una parte dei gettoni va nei premi. Il mercante è il capotavola e gioca anche lui.",,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#4e0d4c20,Regole · Mercante in rete,regola,"Il mercante mette all’asta le carte avanzate, poi scopre le sue carte una alla volta: chi ha la figura uguale la perde. Intanto si possono vendere e comprare carte.",,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#3c7487d5,Regole · Mercante in rete,regola,"Alla fine si scoprono le carte premio, dalla più piccola alla più ricca: chi ha la figura uguale prende il premio. Vince chi ha più gettoni.",,regola: circa 20 parole al massimo
@@ -20,10 +30,8 @@
 30-regole-mercante-in-rete#d0fad92a,Regole · Mercante in rete,titolo di regola,Premi e fine,,titolo: da 1 a 3 parole
 30-regole-mercante-in-rete#05a73f6a,Regole · Mercante in rete,regola,"Alla fine si scoprono le carte premio, dalla più piccola alla più ricca.",,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#c37cd65e,Regole · Mercante in rete,regola,Chi ha la gemella di una carta premio prende quel premio.,,regola: circa 20 parole al massimo
-30-regole-mercante-in-rete#c62d7a60,Regole · Mercante in rete,regola,Vince chi ha più gettoni.,,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#0081ae71,Regole · Mercante in rete,regola,I gettoni sono di gioco: non si comprano e non si vincono.,,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#54949bfb,Regole · Mercante in rete,parola del gioco,Mercante,,
 30-regole-mercante-in-rete#5d978a3e,Regole · Mercante in rete,parola del gioco,chi scopre le carte e batte l’asta: il capotavola.,,
-30-regole-mercante-in-rete#a2cfec1d,Regole · Mercante in rete,parola del gioco,Carte premio,,
 30-regole-mercante-in-rete#308952db,Regole · Mercante in rete,parola del gioco,le carte coperte che alla fine danno i premi.,,
 30-regole-mercante-in-rete#18f606ed,Regole · Mercante in rete,regola,Mercante in fiera,,regola: circa 20 parole al massimo

@@ -1,5 +1,25 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-burraco#c315419c,Regole · Burraco,regola da ricordare,"Per chiudere servono il pozzetto e almeno un burraco, cioè un gioco di almeno 7 carte.",,
+30-regole-burraco#abe386fc,Regole · Burraco,riga dell’esempio,"7 carte in fila senza matte: burraco pulito, 200 punti.",,"una riga sola, al massimo 12 parole"
+30-regole-burraco#d5b472f4,Regole · Burraco,nome nell’esempio,Burraco,,compare 4 volte
+30-regole-burraco#0e23eafc,Regole · Burraco,passo con l’icona,"Hai 11 carte. Da parte, 2 pozzetti da 11.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#42ecafb4,Regole · Burraco,passo con l’icona,"Peschi dal tallone, o prendi tutti gli scarti.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#9510fd16,Regole · Burraco,passo con l’icona,"Se vuoi, cali giochi o attacchi carte.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#f3c939b3,Regole · Burraco,passo con l’icona,Scarti una carta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#143d585d,Regole · Burraco,passo con l’icona,"Finite le carte, prendi il pozzetto e continui.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#166c6e48,Regole · Burraco,voce della tabellina,Premi,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#70d3be0a,Regole · Burraco,voce della tabellina,Burraco pulito,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#f764f1c7,Regole · Burraco,voce della tabellina,Semipulito,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#e00ebc88,Regole · Burraco,voce della tabellina,Sporco,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#ca956c1d,Regole · Burraco,voce della tabellina,Chiusura,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#34bc29ff,Regole · Burraco,voce della tabellina,Senza pozzetto,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#8bb68357,Regole · Burraco,voce della tabellina,Carte,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#ddd3bf52,Regole · Burraco,voce della tabellina,Jolly,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#145caf29,Regole · Burraco,voce della tabellina,Due,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#b47040f3,Regole · Burraco,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#bf78e211,Regole · Burraco,voce della tabellina,Dal re all’otto,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#607ce50d,Regole · Burraco,voce della tabellina,Dal sette al tre,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#0616a442,Regole · Burraco,regola,Vince chi arriva a 1005.,,regola: circa 20 parole al massimo | compare 2 volte
 30-regole-burraco#c4b9f078,Regole · Burraco,regola,"Si gioca con 2 mazzi francesi e 4 jolly. Hai 11 carte; da parte ci sono 2 pozzetti da 11.",,regola: circa 20 parole al massimo
 30-regole-burraco#4efc34d9,Regole · Burraco,regola,"Al tuo turno peschi dal tallone o prendi tutti gli scarti, cali o attacchi, poi scarti una carta.",,regola: circa 20 parole al massimo
 30-regole-burraco#89d2ea63,Regole · Burraco,regola,Chi finisce le carte prende il pozzetto e continua. Per chiudere servono il pozzetto e almeno un burraco. Si gioca fino a 1005.,,regola: circa 20 parole al massimo
@@ -29,13 +49,11 @@
 30-regole-burraco#a3c6ace5,Regole · Burraco,regola,La chiusura vale 100.,,regola: circa 20 parole al massimo
 30-regole-burraco#4544bb2e,Regole · Burraco,regola,"Si contano le carte calate e i premi, meno le carte rimaste in mano.",,regola: circa 20 parole al massimo
 30-regole-burraco#e09dfa2a,Regole · Burraco,regola,Chi non ha preso il pozzetto perde 100 punti.,,regola: circa 20 parole al massimo
-30-regole-burraco#0616a442,Regole · Burraco,regola,Vince chi arriva a 1005.,,regola: circa 20 parole al massimo
 30-regole-burraco#a75d094e,Regole · Burraco,regola,"Valori: jolly 30, due 20, asso 15, dal re all’otto 10, dal sette al tre 5.",,regola: circa 20 parole al massimo
 30-regole-burraco#26492add,Regole · Burraco,parola del gioco,Pozzetto,,
 30-regole-burraco#221e701a,Regole · Burraco,parola del gioco,le 11 carte da parte che prende chi finisce le carte in mano.,,
 30-regole-burraco#0044d358,Regole · Burraco,parola del gioco,Matta,,
 30-regole-burraco#cd997872,Regole · Burraco,parola del gioco,"jolly o due, che prende il posto di un’altra carta.",,
-30-regole-burraco#d5b472f4,Regole · Burraco,parola del gioco,Burraco,,compare 3 volte
 30-regole-burraco#710e763e,Regole · Burraco,parola del gioco,un gioco di almeno 7 carte.,,
 30-regole-burraco#bf2301da,Regole · Burraco,parola del gioco,Tallone,,
 30-regole-burraco#b2d4d3b2,Regole · Burraco,parola del gioco,le carte coperte da cui si pesca.,,

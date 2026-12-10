@@ -41,7 +41,6 @@
 01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#774a8c07,Inizio e menu,frase,Fai un giro di prova,,
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#1188aac4,Inizio e menu,voce per lettore di schermo,Il tuo cammino: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
@@ -569,20 +568,25 @@
 05-pagina-delle-regole#4c7e00d3,Pagina delle regole (cornice),frase,Gioca il computer dopo 1 minuto,,
 05-pagina-delle-regole#62558fb7,Pagina delle regole (cornice),frase,Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi fare tu.,,
 05-pagina-delle-regole#aaded9e5,Pagina delle regole (cornice),etichetta,Esempio,,
+05-pagina-delle-regole#774a8c07,Pagina delle regole (cornice),frase,Fai un giro di prova,,
 05-pagina-delle-regole#5ea73600,Pagina delle regole (cornice),frase,Regole non trovate.,,
+05-pagina-delle-regole#b4485c3b,Pagina delle regole (cornice),etichetta,cambiata,,
 05-pagina-delle-regole#333dc0d5,Pagina delle regole (cornice),frase,Nessuna variante: si gioca così.,,
 05-pagina-delle-regole#c7a4f690,Pagina delle regole (cornice),frase,In questa partita si gioca con le regole classiche.,,
 05-pagina-delle-regole#587f9104,Pagina delle regole (cornice),frase,Le regole di questa partita:,,
-05-pagina-delle-regole#a10e99df,Pagina delle regole (cornice),frase,Di solito si gioca così. Il capotavola può cambiare queste regole prima del via.,,
+05-pagina-delle-regole#c635b921,Pagina delle regole (cornice),frase,Il capotavola può cambiarle prima del via.,,
+05-pagina-delle-regole#8048e7a1,Pagina delle regole (cornice),etichetta,Altre varianti ({1}),,Lascia {1}: il programma ci mette un valore. {1} = altre.length
 05-pagina-delle-regole#6e1fa569,Pagina delle regole (cornice),frase,"Scelte del tavolo, che non cambiano le regole:",,
-05-pagina-delle-regole#96bb9ea2,Pagina delle regole (cornice),etichetta,In breve,,
-05-pagina-delle-regole#7ad42d7c,Pagina delle regole (cornice),titolo,Da ricordare,,titolo: al massimo 3 parole
+05-pagina-delle-regole#ada30166,Pagina delle regole (cornice),etichetta,Passo per passo,,
 05-pagina-delle-regole#9902196a,Pagina delle regole (cornice),etichetta,Le carte,,
+05-pagina-delle-regole#7ad42d7c,Pagina delle regole (cornice),etichetta,Da ricordare,,compare 2 volte
+05-pagina-delle-regole#a4af3cf0,Pagina delle regole (cornice),etichetta,Come si gioca,,
+05-pagina-delle-regole#2ebc56fd,Pagina delle regole (cornice),etichetta,I punti,,
+05-pagina-delle-regole#061904d3,Pagina delle regole (cornice),etichetta,Tutte le regole,,
 05-pagina-delle-regole#f0488d71,Pagina delle regole (cornice),etichetta,Varianti,,
-05-pagina-delle-regole#766819c5,Pagina delle regole (cornice),etichetta,Parole,,
+05-pagina-delle-regole#7ce2e75e,Pagina delle regole (cornice),etichetta,Parole del gioco,,
 05-pagina-delle-regole#8764a9a4,Pagina delle regole (cornice),etichetta,Fonti,,
 05-pagina-delle-regole#08f17f70,Pagina delle regole (cornice),frase,Abbiamo controllato le regole su queste fonti.,,
-05-pagina-delle-regole#c25bcce8,Pagina delle regole (cornice),voce per lettore di schermo,Sezioni delle regole,,"si sente, non si vede: parole intere, niente sigle"
 06-leghe#dcbd73d3,Leghe,errore,Manca la rete: la lega non risponde.,,
 06-leghe#07f97510,Leghe,errore,Questa lega non c’è: controlla il codice.,,compare 2 volte
 06-leghe#c82957c1,Leghe,errore,La lega non risponde: riprova tra poco.,,
@@ -3128,6 +3132,7 @@
 20-catalogo#b545efb5,Catalogo · MAZZI,etichetta,Mazzo napoletano,,
 20-catalogo#8d5174da,Catalogo · MAZZI,frase,2 mazzi francesi e 4 jolly,,
 20-catalogo#805ef1a4,Catalogo · MAZZI,etichetta,90 numeri,,
+20-catalogo#29f441d2,Catalogo · MAZZI,etichetta,Due dadi,,
 20-catalogo#2ea9c0a5,Catalogo · MAZZI,etichetta,Figure di Desco,,
 20-catalogo#789577ef,Catalogo · MAZZI,etichetta,Domande di Desco,,
 20-catalogo#79cf7a74,Catalogo · MAZZI,etichetta,Senza carte,,
@@ -3193,6 +3198,13 @@
 20-catalogo#a7a0265d,Catalogo · domino,frase del gioco,"Le tessere in mano sul telefono, la fila sul tavolo.",,
 20-catalogo#abbe75ad,Catalogo · durataTesto,etichetta,circa {1} minuti,,Lascia {1}: il programma ci mette un valore. {1} = n
 30-regole-asino#60abfdc6,Regole · Asino,regola da ricordare,"La carta del vicino si pesca coperta: non la scegli, la trovi.",,
+30-regole-asino#b9ee9b72,Regole · Asino,riga dell’esempio,Scarti i due sette. Restano il re e il 4.,,"una riga sola, al massimo 12 parole"
+30-regole-asino#b44892b7,Regole · Asino,nome nell’esempio,Tu,,compare 2 volte
+30-regole-asino#32345d81,Regole · Asino,passo con l’icona,Si toglie una carta coperta e si danno tutte le altre.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-asino#fc95029f,Regole · Asino,passo con l’icona,Scarti le coppie di carte dello stesso valore.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-asino#5294bb3e,Regole · Asino,passo con l’icona,A turno peschi una carta coperta da chi ha giocato prima di te.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-asino#17d2a35d,Regole · Asino,passo con l’icona,Chi finisce le carte è salvo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-asino#b7e53b61,Regole · Asino,passo con l’icona,Chi resta con l’ultima carta è l’asino.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-asino#7620ffb4,Regole · Asino,regola,Si toglie una carta dal mazzo senza guardarla e si danno tutte le altre. Ognuno scarta le coppie di carte dello stesso valore.,,regola: circa 20 parole al massimo
 30-regole-asino#67bb530b,Regole · Asino,regola,"A turno peschi una carta coperta da chi ha giocato prima di te. Se fa coppia con una delle tue, la coppia si scarta.",,regola: circa 20 parole al massimo
 30-regole-asino#1b31e6b3,Regole · Asino,regola,"Chi finisce le carte è salvo. Chi resta con l’ultima carta, quella senza gemella, è l’asino.",,regola: circa 20 parole al massimo
@@ -3202,7 +3214,6 @@
 30-regole-asino#79f463b6,Regole · Asino,regola,Qualcuno può avere una carta in meno: va bene così.,,regola: circa 20 parole al massimo
 30-regole-asino#fe9ed2af,Regole · Asino,regola,"Ognuno scarta le coppie dello stesso valore: due assi, due re, due cinque. Il seme non conta.",,regola: circa 20 parole al massimo
 30-regole-asino#7f5c7958,Regole · Asino,regola,"Hai due sette, un re e un 4: scarti i due sette e resti con il re e il 4.",,regola: circa 20 parole al massimo
-30-regole-asino#b44892b7,Regole · Asino,nome nell’esempio,Tu,,
 30-regole-asino#cfff5a54,Regole · Asino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
 30-regole-asino#057c108e,Regole · Asino,regola,Comincia chi ha più carte in mano.,,regola: circa 20 parole al massimo
 30-regole-asino#b3db4bbc,Regole · Asino,regola,"Peschi una carta coperta dal giocatore alla tua sinistra, che è quello che ha appena giocato.",,regola: circa 20 parole al massimo
@@ -3219,6 +3230,23 @@
 30-regole-asino#d569ac8d,Regole · Asino,parola del gioco,Salvo,,
 30-regole-asino#3fb63e96,Regole · Asino,parola del gioco,chi ha finito le carte.,,
 30-regole-briscola#4a628068,Regole · Briscola,regola da ricordare,Non devi rispondere al seme: puoi giocare la carta che vuoi.,,
+30-regole-briscola#492cfb2f,Regole · Briscola,riga dell’esempio,Briscola bastoni: il due batte l’asso di coppe.,,"una riga sola, al massimo 12 parole"
+30-regole-briscola#1b9c6239,Regole · Briscola,nome nell’esempio,Briscola,,compare 4 volte
+30-regole-briscola#0dc3c11c,Regole · Briscola,nome nell’esempio,Anna,,compare 2 volte
+30-regole-briscola#8ed1a4fb,Regole · Briscola,nome nell’esempio,Bruno,,compare 2 volte
+30-regole-briscola#82f49fcd,Regole · Briscola,etichetta nell’esempio,Prende,,
+30-regole-briscola#f0258444,Regole · Briscola,passo con l’icona,Hai 3 carte. Sotto il mazzo c’è la briscola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#78eb6e7a,Regole · Briscola,passo con l’icona,A turno giochi una carta: quella che vuoi.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#efc8abcf,Regole · Briscola,passo con l’icona,"Prende la briscola più alta; senza briscole, la più alta del primo seme.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#dd0058e6,Regole · Briscola,passo con l’icona,Chi prende pesca e gioca per primo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#6fc185f8,Regole · Briscola,passo con l’icona,"Finite le carte, vince chi ha più punti.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#b47040f3,Regole · Briscola,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#1094fcec,Regole · Briscola,voce della tabellina,Tre,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#e39422d2,Regole · Briscola,voce della tabellina,Re,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#42bfcf34,Regole · Briscola,voce della tabellina,Cavallo,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#34aadbd3,Regole · Briscola,voce della tabellina,Fante,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#f0b6cb08,Regole · Briscola,voce della tabellina,Le altre,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#3dbfea96,Regole · Briscola,regola,In tutto 120 punti.,,regola: circa 20 parole al massimo
 30-regole-briscola#07f08c6b,Regole · Briscola,regola,Hai 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.,,regola: circa 20 parole al massimo
 30-regole-briscola#e12e244e,Regole · Briscola,regola,"A turno ognuno gioca una carta. Prende la briscola più alta; se non ce ne sono, la carta più alta del primo seme giocato.",,regola: circa 20 parole al massimo
 30-regole-briscola#d05d17c1,Regole · Briscola,regola,"Chi prende pesca per primo e gioca per primo. Finite le carte, chi ha più punti vince la smazzata.",,regola: circa 20 parole al massimo
@@ -3232,8 +3260,6 @@
 30-regole-briscola#47acef39,Regole · Briscola,regola,"Se nessuno ha giocato briscola, prende la carta più alta del seme giocato per primo.",,regola: circa 20 parole al massimo
 30-regole-briscola#61dc674d,Regole · Briscola,regola,Chi prende pesca per primo e gioca per primo nella presa dopo.,,regola: circa 20 parole al massimo
 30-regole-briscola#7e9284c3,Regole · Briscola,regola,"La briscola è bastoni. Anna gioca l’asso di coppe, Bruno il due di bastoni: prende Bruno, perché ha giocato briscola.",,regola: circa 20 parole al massimo
-30-regole-briscola#0dc3c11c,Regole · Briscola,nome nell’esempio,Anna,,
-30-regole-briscola#8ed1a4fb,Regole · Briscola,nome nell’esempio,Bruno,,
 30-regole-briscola#a3fb62d3,Regole · Briscola,titolo di regola,In quattro,,titolo: da 1 a 3 parole
 30-regole-briscola#570f06ea,Regole · Briscola,regola,"Si gioca a coppie, con il compagno di fronte.",,regola: circa 20 parole al massimo
 30-regole-briscola#5dc5339c,Regole · Briscola,regola,"Finito il mazzo, i compagni vedono le carte l’uno dell’altro.",,regola: circa 20 parole al massimo
@@ -3244,13 +3270,32 @@
 30-regole-briscola#bdd8feaf,Regole · Briscola,regola,"In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, si gioca un’altra smazzata tra tutti e tre.",,regola: circa 20 parole al massimo
 30-regole-briscola#5aae243e,Regole · Briscola,regola,Di solito si gioca al meglio di 3: vince la partita chi vince 2 smazzate.,,regola: circa 20 parole al massimo
 30-regole-briscola#e0c4b189,Regole · Briscola,regola,"Dalla più forte: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.",,regola: circa 20 parole al massimo
-30-regole-briscola#1b9c6239,Regole · Briscola,parola del gioco,Briscola,,compare 3 volte
 30-regole-briscola#24a30c8f,Regole · Briscola,parola del gioco,il seme che batte tutti gli altri.,,
 30-regole-briscola#a5d1d67e,Regole · Briscola,parola del gioco,Carico,,
 30-regole-briscola#c6edf29f,Regole · Briscola,parola del gioco,"asso o tre, le carte che valgono di più.",,
 30-regole-briscola#5ac30593,Regole · Briscola,parola del gioco,Liscio,,
 30-regole-briscola#21416d29,Regole · Briscola,parola del gioco,una carta che vale 0 punti.,,
 30-regole-burraco#c315419c,Regole · Burraco,regola da ricordare,"Per chiudere servono il pozzetto e almeno un burraco, cioè un gioco di almeno 7 carte.",,
+30-regole-burraco#abe386fc,Regole · Burraco,riga dell’esempio,"7 carte in fila senza matte: burraco pulito, 200 punti.",,"una riga sola, al massimo 12 parole"
+30-regole-burraco#d5b472f4,Regole · Burraco,nome nell’esempio,Burraco,,compare 4 volte
+30-regole-burraco#0e23eafc,Regole · Burraco,passo con l’icona,"Hai 11 carte. Da parte, 2 pozzetti da 11.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#42ecafb4,Regole · Burraco,passo con l’icona,"Peschi dal tallone, o prendi tutti gli scarti.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#9510fd16,Regole · Burraco,passo con l’icona,"Se vuoi, cali giochi o attacchi carte.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#f3c939b3,Regole · Burraco,passo con l’icona,Scarti una carta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#143d585d,Regole · Burraco,passo con l’icona,"Finite le carte, prendi il pozzetto e continui.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-burraco#166c6e48,Regole · Burraco,voce della tabellina,Premi,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#70d3be0a,Regole · Burraco,voce della tabellina,Burraco pulito,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#f764f1c7,Regole · Burraco,voce della tabellina,Semipulito,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#e00ebc88,Regole · Burraco,voce della tabellina,Sporco,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#ca956c1d,Regole · Burraco,voce della tabellina,Chiusura,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#34bc29ff,Regole · Burraco,voce della tabellina,Senza pozzetto,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#8bb68357,Regole · Burraco,voce della tabellina,Carte,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#ddd3bf52,Regole · Burraco,voce della tabellina,Jolly,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#145caf29,Regole · Burraco,voce della tabellina,Due,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#b47040f3,Regole · Burraco,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#bf78e211,Regole · Burraco,voce della tabellina,Dal re all’otto,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#607ce50d,Regole · Burraco,voce della tabellina,Dal sette al tre,,poche parole: sta sotto un disegno piccolo
+30-regole-burraco#0616a442,Regole · Burraco,regola,Vince chi arriva a 1005.,,regola: circa 20 parole al massimo | compare 2 volte
 30-regole-burraco#c4b9f078,Regole · Burraco,regola,"Si gioca con 2 mazzi francesi e 4 jolly. Hai 11 carte; da parte ci sono 2 pozzetti da 11.",,regola: circa 20 parole al massimo
 30-regole-burraco#4efc34d9,Regole · Burraco,regola,"Al tuo turno peschi dal tallone o prendi tutti gli scarti, cali o attacchi, poi scarti una carta.",,regola: circa 20 parole al massimo
 30-regole-burraco#89d2ea63,Regole · Burraco,regola,Chi finisce le carte prende il pozzetto e continua. Per chiudere servono il pozzetto e almeno un burraco. Si gioca fino a 1005.,,regola: circa 20 parole al massimo
@@ -3280,13 +3325,11 @@
 30-regole-burraco#a3c6ace5,Regole · Burraco,regola,La chiusura vale 100.,,regola: circa 20 parole al massimo
 30-regole-burraco#4544bb2e,Regole · Burraco,regola,"Si contano le carte calate e i premi, meno le carte rimaste in mano.",,regola: circa 20 parole al massimo
 30-regole-burraco#e09dfa2a,Regole · Burraco,regola,Chi non ha preso il pozzetto perde 100 punti.,,regola: circa 20 parole al massimo
-30-regole-burraco#0616a442,Regole · Burraco,regola,Vince chi arriva a 1005.,,regola: circa 20 parole al massimo
 30-regole-burraco#a75d094e,Regole · Burraco,regola,"Valori: jolly 30, due 20, asso 15, dal re all’otto 10, dal sette al tre 5.",,regola: circa 20 parole al massimo
 30-regole-burraco#26492add,Regole · Burraco,parola del gioco,Pozzetto,,
 30-regole-burraco#221e701a,Regole · Burraco,parola del gioco,le 11 carte da parte che prende chi finisce le carte in mano.,,
 30-regole-burraco#0044d358,Regole · Burraco,parola del gioco,Matta,,
 30-regole-burraco#cd997872,Regole · Burraco,parola del gioco,"jolly o due, che prende il posto di un’altra carta.",,
-30-regole-burraco#d5b472f4,Regole · Burraco,parola del gioco,Burraco,,compare 3 volte
 30-regole-burraco#710e763e,Regole · Burraco,parola del gioco,un gioco di almeno 7 carte.,,
 30-regole-burraco#bf2301da,Regole · Burraco,parola del gioco,Tallone,,
 30-regole-burraco#b2d4d3b2,Regole · Burraco,parola del gioco,le carte coperte da cui si pesca.,,
@@ -3294,7 +3337,26 @@
 30-regole-comuni#0f847339,Regole · comuni a più giochi,fonte,pagat.com · {1},,Lascia {1}: il programma ci mette un valore. {1} = titolo
 30-regole-comuni#931655b5,Regole · comuni a più giochi,fonte,Wikipedia · {1},,Lascia {1}: il programma ci mette un valore. {1} = titolo
 30-regole-comuni#afa6b6c2,Regole · comuni a più giochi,regola,"Primiera: conta la carta migliore di ogni seme. Sette 21, sei 18, asso 16, cinque 15, quattro 14, tre 13, due 12, figure 10. Serve almeno una carta per seme.",,regola: circa 20 parole al massimo
+30-regole-comuni#d9c1c3ff,Regole · comuni a più giochi,voce della tabellina,1 punto ciascuno,,poche parole: sta sotto un disegno piccolo
+30-regole-comuni#8f9ffda3,Regole · comuni a più giochi,voce della tabellina,Più carte,,poche parole: sta sotto un disegno piccolo
+30-regole-comuni#87db054a,Regole · comuni a più giochi,voce della tabellina,Più denari,,poche parole: sta sotto un disegno piccolo
+30-regole-comuni#312be91a,Regole · comuni a più giochi,voce della tabellina,Settebello,,poche parole: sta sotto un disegno piccolo
+30-regole-comuni#d6318833,Regole · comuni a più giochi,voce della tabellina,Primiera,,poche parole: sta sotto un disegno piccolo
+30-regole-comuni#ebc63f70,Regole · comuni a più giochi,voce della tabellina,Ogni scopa,,poche parole: sta sotto un disegno piccolo
 30-regole-cucu#3ae2b2bd,Regole · Cucù,regola da ricordare,Chi ha un re dice «cucù!»: con lui non si scambia.,,
+30-regole-cucu#d6dc59e3,Regole · Cucù,riga dell’esempio,Ha un re: lo scambio non si fa.,,"una riga sola, al massimo 12 parole"
+30-regole-cucu#b44892b7,Regole · Cucù,nome nell’esempio,Tu,,compare 2 volte
+30-regole-cucu#6919f76f,Regole · Cucù,nome nell’esempio,Chi viene dopo,,
+30-regole-cucu#0ce8b9a2,Regole · Cucù,etichetta nell’esempio,Cucù!,,
+30-regole-cucu#ab1fac7c,Regole · Cucù,passo con l’icona,Una carta coperta e 3 vite a testa.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#d924b429,Regole · Cucù,passo con l’icona,A turno tieni la carta o la scambi con chi viene dopo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#48f88eeb,Regole · Cucù,passo con l’icona,"Il mazziere, per ultimo, può cambiarla con una del mazzo.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#5dc23901,Regole · Cucù,passo con l’icona,Si scoprono le carte: la più bassa perde una vita.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#2b990719,Regole · Cucù,passo con l’icona,Senza vite esci. Vince l’ultimo rimasto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#9902196a,Regole · Cucù,titolo di regola,Le carte,,titolo: da 1 a 3 parole
+30-regole-cucu#19f067a3,Regole · Cucù,voce della tabellina,La più bassa,,poche parole: sta sotto un disegno piccolo
+30-regole-cucu#48d9e8ae,Regole · Cucù,voce della tabellina,La più alta,,poche parole: sta sotto un disegno piccolo
+30-regole-cucu#b1999579,Regole · Cucù,regola,Il seme non conta.,,regola: circa 20 parole al massimo
 30-regole-cucu#a113e0a3,Regole · Cucù,regola,"Ognuno riceve una carta coperta. Il re è la più alta, l’asso la più bassa; il seme non conta.",,regola: circa 20 parole al massimo
 30-regole-cucu#94efd662,Regole · Cucù,regola,"A turno tieni la carta o la scambi con chi viene dopo di te. Se lui ha un re dice «cucù!» e lo scambio non si fa. Il mazziere, per ultimo, può cambiare la sua con una carta del mazzo.",,regola: circa 20 parole al massimo
 30-regole-cucu#2d9e0305,Regole · Cucù,regola,"Si scoprono le carte: chi ha la più bassa perde una vita. Chi resta senza vite esce; vince l’ultimo rimasto.",,regola: circa 20 parole al massimo
@@ -3315,7 +3377,6 @@
 30-regole-cucu#1e0c5f15,Regole · Cucù,regola,"Anna e Bruno hanno un 2, tu un fante: Anna e Bruno perdono una vita tutti e due.",,regola: circa 20 parole al massimo
 30-regole-cucu#0dc3c11c,Regole · Cucù,nome nell’esempio,Anna,,
 30-regole-cucu#8ed1a4fb,Regole · Cucù,nome nell’esempio,Bruno,,
-30-regole-cucu#b44892b7,Regole · Cucù,nome nell’esempio,Tu,,
 30-regole-cucu#7665219c,Regole · Cucù,regola,"Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.",,regola: circa 20 parole al massimo
 30-regole-cucu#404b90de,Regole · Cucù,parola del gioco,Cucù,,compare 2 volte
 30-regole-cucu#48fccbac,Regole · Cucù,parola del gioco,quello che dice chi ha il re: lo scambio non si fa.,,
@@ -3323,6 +3384,16 @@
 30-regole-cucu#4d01ec50,Regole · Cucù,parola del gioco,chi dà le carte e gioca per ultimo.,,
 30-regole-cucu#bcdd9058,Regole · Cucù,regola,Cuckoo (Cucù),,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#b8ed2c38,Regole · Mercante in rete,regola da ricordare,"Quando il mercante scopre una figura, chi ha la gemella la perde. Le carte che restano alla fine prendono i premi.",,
+30-regole-mercante-in-rete#570f5c31,Regole · Mercante in rete,passo con l’icona,Ricevi carte figura e gettoni. Una parte dei gettoni va nei premi.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#6ecc9193,Regole · Mercante in rete,passo con l’icona,Il mercante mette all’asta le carte avanzate.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#95bc61dd,Regole · Mercante in rete,passo con l’icona,Poi scopre le sue carte: chi ha la figura uguale la perde.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#cef061c4,Regole · Mercante in rete,passo con l’icona,Intanto puoi vendere e comprare carte.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#f8633330,Regole · Mercante in rete,passo con l’icona,Alla fine chi ha la gemella di una carta premio prende quel premio.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mercante-in-rete#94ab031b,Regole · Mercante in rete,titolo di regola,I gettoni,,titolo: da 1 a 3 parole
+30-regole-mercante-in-rete#52be97df,Regole · Mercante in rete,voce della tabellina,"Gettoni nei premi, a testa",,poche parole: sta sotto un disegno piccolo
+30-regole-mercante-in-rete#a2cfec1d,Regole · Mercante in rete,voce della tabellina,Carte premio,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-mercante-in-rete#dc8869d4,Regole · Mercante in rete,voce della tabellina,Rilanci all’asta,,poche parole: sta sotto un disegno piccolo
+30-regole-mercante-in-rete#c62d7a60,Regole · Mercante in rete,regola,Vince chi ha più gettoni.,,regola: circa 20 parole al massimo | compare 2 volte
 30-regole-mercante-in-rete#b15b4ae1,Regole · Mercante in rete,regola,"Ognuno riceve alcune carte figura e dei gettoni senza valore; una parte dei gettoni va nei premi. Il mercante è il capotavola e gioca anche lui.",,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#4e0d4c20,Regole · Mercante in rete,regola,"Il mercante mette all’asta le carte avanzate, poi scopre le sue carte una alla volta: chi ha la figura uguale la perde. Intanto si possono vendere e comprare carte.",,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#3c7487d5,Regole · Mercante in rete,regola,"Alla fine si scoprono le carte premio, dalla più piccola alla più ricca: chi ha la figura uguale prende il premio. Vince chi ha più gettoni.",,regola: circa 20 parole al massimo
@@ -3343,14 +3414,20 @@
 30-regole-mercante-in-rete#d0fad92a,Regole · Mercante in rete,titolo di regola,Premi e fine,,titolo: da 1 a 3 parole
 30-regole-mercante-in-rete#05a73f6a,Regole · Mercante in rete,regola,"Alla fine si scoprono le carte premio, dalla più piccola alla più ricca.",,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#c37cd65e,Regole · Mercante in rete,regola,Chi ha la gemella di una carta premio prende quel premio.,,regola: circa 20 parole al massimo
-30-regole-mercante-in-rete#c62d7a60,Regole · Mercante in rete,regola,Vince chi ha più gettoni.,,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#0081ae71,Regole · Mercante in rete,regola,I gettoni sono di gioco: non si comprano e non si vincono.,,regola: circa 20 parole al massimo
 30-regole-mercante-in-rete#54949bfb,Regole · Mercante in rete,parola del gioco,Mercante,,
 30-regole-mercante-in-rete#5d978a3e,Regole · Mercante in rete,parola del gioco,chi scopre le carte e batte l’asta: il capotavola.,,
-30-regole-mercante-in-rete#a2cfec1d,Regole · Mercante in rete,parola del gioco,Carte premio,,
 30-regole-mercante-in-rete#308952db,Regole · Mercante in rete,parola del gioco,le carte coperte che alla fine danno i premi.,,
 30-regole-mercante-in-rete#18f606ed,Regole · Mercante in rete,regola,Mercante in fiera,,regola: circa 20 parole al massimo
 30-regole-mimi#bdf248f7,Regole · Mimi,regola da ricordare,"Chi mima non parla e non indica oggetti. La parola la vede solo lui, sul suo telefono.",,
+30-regole-mimi#8a0b832d,Regole · Mimi,passo con l’icona,Due squadre: i Gialli e gli Azzurri.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#08644b25,Regole · Mimi,passo con l’icona,Chi mima tocca «Via»: parte il tempo e vede la parola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#89a7dfee,Regole · Mimi,passo con l’icona,"Solo la sua squadra indovina, a voce.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#51f54f61,Regole · Mimi,passo con l’icona,"Parola indovinata: 1 punto, e ne arriva un’altra.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#80cdd6c0,Regole · Mimi,passo con l’icona,Vince la squadra che indovina più parole.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#cc6be7c4,Regole · Mimi,voce della tabellina,Indovinata,,poche parole: sta sotto un disegno piccolo
+30-regole-mimi#f7164826,Regole · Mimi,voce della tabellina,Passo,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-mimi#b010b732,Regole · Mimi,voce della tabellina,Rimasta a tempo scaduto,,poche parole: sta sotto un disegno piccolo
 30-regole-mimi#7fadd875,Regole · Mimi,regola,"Due squadre: i Gialli e gli Azzurri. A turno uno mima, e solo la sua squadra indovina, a voce.",,regola: circa 20 parole al massimo
 30-regole-mimi#5dc9965e,Regole · Mimi,regola,Chi mima tocca «Via» e vede la parola. Se la squadra la indovina tocca «Indovinata» e ne arriva un’altra.,,regola: circa 20 parole al massimo
 30-regole-mimi#19005295,Regole · Mimi,regola,Quando il tempo scade tocca all’altra squadra. Vince la squadra che indovina più parole.,,regola: circa 20 parole al massimo
@@ -3377,12 +3454,24 @@
 30-regole-mimi#22eb2d4f,Regole · Mimi,regola,"Se il telefono di chi mima si spegne, il capotavola chiude il turno.",,regola: circa 20 parole al massimo
 30-regole-mimi#b03d802b,Regole · Mimi,parola del gioco,Mimo,,
 30-regole-mimi#6d064d01,Regole · Mimi,parola del gioco,"chi fa indovinare la parola con i gesti, senza parlare.",,
-30-regole-mimi#f7164826,Regole · Mimi,parola del gioco,Passo,,
 30-regole-mimi#085081ee,Regole · Mimi,parola del gioco,"lasci la parola e ne prendi un’altra, senza punto.",,
 30-regole-mimi#8a813f3e,Regole · Mimi,parola del gioco,Giro,,
 30-regole-mimi#fcab1982,Regole · Mimi,parola del gioco,tutti i turni che servono perché ognuno mimi una volta.,,
 30-regole-mimi#6d9e5605,Regole · Mimi,fonte,Wikipedia in inglese · Charades,,
 30-regole-nomi-cose-citta#9481da7f,"Regole · Nomi, cose, città",regola da ricordare,Una parola che ha scritto anche un altro vale la metà: cerca quella a cui nessuno pensa.,,
+30-regole-nomi-cose-citta#adca49e6,"Regole · Nomi, cose, città",riga dell’esempio,"Lettera M, frutta: Anna e Bruno 5 punti, Carla 10.",,"una riga sola, al massimo 12 parole"
+30-regole-nomi-cose-citta#0dc3c11c,"Regole · Nomi, cose, città",nome nell’esempio,Anna,,
+30-regole-nomi-cose-citta#8ed1a4fb,"Regole · Nomi, cose, città",nome nell’esempio,Bruno,,
+30-regole-nomi-cose-citta#5f126c57,"Regole · Nomi, cose, città",nome nell’esempio,Carla,,
+30-regole-nomi-cose-citta#7f5023df,"Regole · Nomi, cose, città",passo con l’icona,Esce una lettera: scrivi una parola per ogni categoria.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-nomi-cose-citta#41c719e6,"Regole · Nomi, cose, città",passo con l’icona,Il primo che le ha scritte tutte dice «Finito».,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-nomi-cose-citta#2a68e464,"Regole · Nomi, cose, città",passo con l’icona,Gli altri si fermano e consegnano quello che hanno.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-nomi-cose-citta#51121a64,"Regole · Nomi, cose, città",passo con l’icona,"Si confrontano le parole, una categoria alla volta.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-nomi-cose-citta#4c895246,"Regole · Nomi, cose, città",passo con l’icona,Dopo l’ultima manche vince chi ha più punti.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-nomi-cose-citta#890f92cd,"Regole · Nomi, cose, città",voce della tabellina,Parola che hai scritto solo tu,,poche parole: sta sotto un disegno piccolo
+30-regole-nomi-cose-citta#4a17ea3e,"Regole · Nomi, cose, città",voce della tabellina,Stessa parola di un altro,,poche parole: sta sotto un disegno piccolo
+30-regole-nomi-cose-citta#1867a248,"Regole · Nomi, cose, città",voce della tabellina,Sei l’unico con una parola valida,,poche parole: sta sotto un disegno piccolo
+30-regole-nomi-cose-citta#13324d98,"Regole · Nomi, cose, città",voce della tabellina,Mancante o annullata,,poche parole: sta sotto un disegno piccolo
 30-regole-nomi-cose-citta#ef8af264,"Regole · Nomi, cose, città",regola,"Esce una lettera. Scrivi una parola per ogni categoria, tutte con quella lettera.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#a72cd411,"Regole · Nomi, cose, città",regola,Il primo che le ha scritte tutte dice «Finito»: gli altri si fermano e consegnano quello che hanno.,,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#a87719c8,"Regole · Nomi, cose, città",regola,"Si confrontano le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.",,regola: circa 20 parole al massimo
@@ -3411,6 +3500,29 @@
 30-regole-nomi-cose-citta#8b17c4f1,"Regole · Nomi, cose, città",parola del gioco,Finito,,
 30-regole-nomi-cose-citta#fd2a722d,"Regole · Nomi, cose, città",parola del gioco,quello che dice chi ha riempito tutte le categorie: chiude la manche.,,
 30-regole-oca#709e2419,Regole · Gioco dell’oca,regola da ricordare,Alla 63 si arriva con il tiro giusto: i punti in più si fanno all’indietro.,,
+30-regole-oca#e0235817,Regole · Gioco dell’oca,riga dell’esempio,"Tre passi fino alla 63, poi due indietro.",,"una riga sola, al massimo 12 parole"
+30-regole-oca#3e720547,Regole · Gioco dell’oca,nome nell’esempio,Sei alla,,
+30-regole-oca#ffcc1fd7,Regole · Gioco dell’oca,nome nell’esempio,Fai,,
+30-regole-oca#28f28b83,Regole · Gioco dell’oca,nome nell’esempio,Ti fermi alla,,
+30-regole-oca#31d40d2a,Regole · Gioco dell’oca,passo con l’icona,Tutte le pedine partono dal via.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#5697f68c,Regole · Gioco dell’oca,passo con l’icona,A turno lanci due dadi e avanzi della somma.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#18ab36f9,Regole · Gioco dell’oca,passo con l’icona,Su un’oca avanzi ancora dello stesso tiro.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#909f9b9f,Regole · Gioco dell’oca,passo con l’icona,Le altre caselle disegnate ti spostano o ti fermano.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#220cdfe3,Regole · Gioco dell’oca,passo con l’icona,Vince chi arriva per primo alla 63.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#360b473d,Regole · Gioco dell’oca,titolo di regola,Le caselle,,titolo: da 1 a 3 parole | compare 2 volte
+30-regole-oca#c34d7832,Regole · Gioco dell’oca,voce della tabellina,Le oche,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-oca#f0b6cb08,Regole · Gioco dell’oca,voce della tabellina,Le altre,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#b79aac94,Regole · Gioco dell’oca,voce della tabellina,Ponte,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#cc8a440b,Regole · Gioco dell’oca,valore nella tabellina,vai alla 12,,
+30-regole-oca#1d084be3,Regole · Gioco dell’oca,voce della tabellina,Locanda,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#7a999d41,Regole · Gioco dell’oca,valore nella tabellina,salti un turno,,
+30-regole-oca#8a8c84bd,Regole · Gioco dell’oca,voce della tabellina,Pozzo,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#22d08008,Regole · Gioco dell’oca,valore nella tabellina,fermo finché arriva un altro,,compare 2 volte
+30-regole-oca#bbe30d4a,Regole · Gioco dell’oca,voce della tabellina,Prigione,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#cf9953ab,Regole · Gioco dell’oca,voce della tabellina,Labirinto,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#849edb21,Regole · Gioco dell’oca,valore nella tabellina,torni alla 39,,
+30-regole-oca#c0939600,Regole · Gioco dell’oca,voce della tabellina,Scheletro,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#14cfb4fd,Regole · Gioco dell’oca,valore nella tabellina,torni al via,,
 30-regole-oca#7a47b380,Regole · Gioco dell’oca,regola,Tutte le pedine partono dal via. A turno lanci due dadi e avanzi della somma.,,regola: circa 20 parole al massimo
 30-regole-oca#ebb89393,Regole · Gioco dell’oca,regola,Se arrivi su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.,,regola: circa 20 parole al massimo
 30-regole-oca#93b4e818,Regole · Gioco dell’oca,regola,Vince chi arriva per primo alla casella 63.,,regola: circa 20 parole al massimo
@@ -3418,12 +3530,10 @@
 30-regole-oca#7f62814f,Regole · Gioco dell’oca,regola,Lanci due dadi e avanzi della somma.,,regola: circa 20 parole al massimo
 30-regole-oca#141384ac,Regole · Gioco dell’oca,regola,Se arrivi su una casella occupata prendi il posto: l’altra pedina va nella casella da cui sei partito.,,regola: circa 20 parole al massimo
 30-regole-oca#4a875a73,Regole · Gioco dell’oca,regola,Il primo a lanciare si tira a sorte.,,regola: circa 20 parole al massimo
-30-regole-oca#c34d7832,Regole · Gioco dell’oca,titolo di regola,Le oche,,titolo: da 1 a 3 parole
 30-regole-oca#b305f787,Regole · Gioco dell’oca,regola,"Le oche sono alle caselle 5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54 e 59.",,regola: circa 20 parole al massimo
 30-regole-oca#88cfa892,Regole · Gioco dell’oca,regola,"Chi arriva su un’oca avanza ancora dello stesso tiro. Se trova un’altra oca, avanza ancora.",,regola: circa 20 parole al massimo
 30-regole-oca#91879a5b,Regole · Gioco dell’oca,regola,"Dal via, con 6 e 3 vai alla 26 e con 5 e 4 vai alla 53: con le oche arriveresti subito alla 63.",,regola: circa 20 parole al massimo
 30-regole-oca#2ff29acf,Regole · Gioco dell’oca,regola,"Sei alla 7 e fai 2: arrivi alla 9, un’oca. Avanzi ancora di 2 e ti fermi alla 11.",,regola: circa 20 parole al massimo
-30-regole-oca#360b473d,Regole · Gioco dell’oca,titolo di regola,Le caselle,,titolo: da 1 a 3 parole
 30-regole-oca#0dccba1a,Regole · Gioco dell’oca,regola,"6, il ponte: vai alla 12.",,regola: circa 20 parole al massimo
 30-regole-oca#6b1d60ff,Regole · Gioco dell’oca,regola,"19, la locanda: salti un turno.",,regola: circa 20 parole al massimo
 30-regole-oca#52e0e407,Regole · Gioco dell’oca,regola,"31, il pozzo, e 52, la prigione: resti fermo finché un altro arriva lì e prende il tuo posto.",,regola: circa 20 parole al massimo
@@ -3441,7 +3551,14 @@
 30-regole-oca#d2282626,Regole · Gioco dell’oca,parola del gioco,la casella che fa ripetere il tiro.,,
 30-regole-oca#f0c7c036,Regole · Gioco dell’oca,regola,Gioco dell’oca,,regola: circa 20 parole al massimo
 30-regole-quiz#fc67c4a4,Regole · Quiz delle feste,regola da ricordare,Rispondi una volta sola: la risposta non si cambia.,,
-30-regole-quiz#1aae76d3,Regole · Quiz delle feste,regola,La TV mostra una domanda e 4 risposte. Una sola è giusta.,,regola: circa 20 parole al massimo
+30-regole-quiz#1aae76d3,Regole · Quiz delle feste,passo con l’icona,La TV mostra una domanda e 4 risposte. Una sola è giusta.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-quiz#eee3e296,Regole · Quiz delle feste,passo con l’icona,Rispondi dal telefono. Gli altri vedono solo che hai risposto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-quiz#4f95dfff,Regole · Quiz delle feste,passo con l’icona,Quando hanno risposto tutti si scopre la risposta giusta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-quiz#08e918a6,Regole · Quiz delle feste,passo con l’icona,Ogni risposta giusta vale 1 punto.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-quiz#fc4d1dc6,Regole · Quiz delle feste,passo con l’icona,Dopo l’ultima domanda vince chi ha più punti.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-quiz#b2cfc02d,Regole · Quiz delle feste,voce della tabellina,Risposta giusta,,poche parole: sta sotto un disegno piccolo
+30-regole-quiz#f208ef20,Regole · Quiz delle feste,voce della tabellina,Risposta sbagliata,,poche parole: sta sotto un disegno piccolo
+30-regole-quiz#85eac0a6,Regole · Quiz delle feste,voce della tabellina,Nessuna risposta,,poche parole: sta sotto un disegno piccolo
 30-regole-quiz#7e083b2d,Regole · Quiz delle feste,regola,Ognuno sceglie la risposta dal telefono. Gli altri vedono solo che hai risposto.,,regola: circa 20 parole al massimo
 30-regole-quiz#4df56299,Regole · Quiz delle feste,regola,Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#d884b8cc,Regole · Quiz delle feste,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
@@ -3456,16 +3573,22 @@
 30-regole-quiz#af7c48e3,Regole · Quiz delle feste,regola,"Non c’è un tempo: se qualcuno tarda, il capotavola chiude la domanda.",,regola: circa 20 parole al massimo
 30-regole-quiz#429915b8,Regole · Quiz delle feste,regola,Chi non ha risposto non prende punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#2ebc56fd,Regole · Quiz delle feste,titolo di regola,I punti,,titolo: da 1 a 3 parole
-30-regole-quiz#08e918a6,Regole · Quiz delle feste,regola,Ogni risposta giusta vale 1 punto.,,regola: circa 20 parole al massimo
 30-regole-quiz#aa50dc69,Regole · Quiz delle feste,regola,Rispondere per primi non dà punti in più.,,regola: circa 20 parole al massimo
 30-regole-quiz#0641ac29,Regole · Quiz delle feste,regola,Una risposta sbagliata non toglie punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#226d7ec9,Regole · Quiz delle feste,titolo di regola,Fine,,titolo: da 1 a 3 parole
-30-regole-quiz#fc4d1dc6,Regole · Quiz delle feste,regola,Dopo l’ultima domanda vince chi ha più punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#513fb3ca,Regole · Quiz delle feste,regola,"Se i primi sono pari, vincono insieme.",,regola: circa 20 parole al massimo
 30-regole-quiz#e555ad6a,Regole · Quiz delle feste,parola del gioco,Chiudere la domanda,,
 30-regole-quiz#2d596810,Regole · Quiz delle feste,parola del gioco,il capotavola scopre la risposta giusta senza aspettare chi manca.,,
 30-regole-quiz#25c86f6a,Regole · Quiz delle feste,regola,Quiz,,regola: circa 20 parole al massimo
 30-regole-rubamazzo#5474872c,Regole · Rubamazzo,regola da ricordare,"Qui non si prende per somma: solo la carta di pari valore. Se puoi prendere dalla tavola, devi fare una presa.",,
+30-regole-rubamazzo#c0e1a551,Regole · Rubamazzo,riga dell’esempio,Prendi il 5. Il 2 e il 3 restano.,,"una riga sola, al massimo 12 parole"
+30-regole-rubamazzo#2a821d85,Regole · Rubamazzo,nome nell’esempio,Giochi,,compare 3 volte
+30-regole-rubamazzo#419bf851,Regole · Rubamazzo,nome nell’esempio,In tavola,,compare 2 volte
+30-regole-rubamazzo#406dbae3,Regole · Rubamazzo,passo con l’icona,"3 carte a testa, 4 scoperte in tavola.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-rubamazzo#6bfaeff9,Regole · Rubamazzo,passo con l’icona,Giochi una carta e prendi dalla tavola quella di pari valore.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-rubamazzo#06ca4e0d,Regole · Rubamazzo,passo con l’icona,"Oppure rubi un mazzetto, se in cima c’è una carta uguale.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-rubamazzo#aabfe431,Regole · Rubamazzo,passo con l’icona,"Finite le carte in mano, se ne danno altre 3.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-rubamazzo#9c41ccb1,Regole · Rubamazzo,passo con l’icona,Alla fine vince chi ha più carte.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-rubamazzo#db6465ff,Regole · Rubamazzo,regola,"Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#34dc5bc0,Regole · Rubamazzo,regola,"Giochi una carta: prendi dalla tavola quella di pari valore, oppure rubi il mazzetto di un altro se in cima c’è una carta uguale alla tua.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#a7a66cab,Regole · Rubamazzo,regola,"Finite le carte, quelle rimaste in tavola vanno a chi ha preso per ultimo. Vince chi ha più carte.",,regola: circa 20 parole al massimo
@@ -3479,8 +3602,6 @@
 30-regole-rubamazzo#61273295,Regole · Rubamazzo,regola,"Le carte che prendi formano il tuo mazzetto, con la carta giocata scoperta in cima.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#12b22801,Regole · Rubamazzo,regola,Di ogni mazzetto si vede solo la carta in cima.,,regola: circa 20 parole al massimo
 30-regole-rubamazzo#2c327d8e,Regole · Rubamazzo,regola,"Giochi un 5. In tavola c’è un 5: lo prendi. Il 2 e il 3 restano, anche se insieme fanno 5.",,regola: circa 20 parole al massimo
-30-regole-rubamazzo#2a821d85,Regole · Rubamazzo,nome nell’esempio,Giochi,,compare 2 volte
-30-regole-rubamazzo#419bf851,Regole · Rubamazzo,nome nell’esempio,In tavola,,
 30-regole-rubamazzo#39170433,Regole · Rubamazzo,titolo di regola,Rubare,,titolo: da 1 a 3 parole | compare 2 volte
 30-regole-rubamazzo#b7968b5e,Regole · Rubamazzo,regola,"Se la tua carta è uguale a quella in cima al mazzetto di un avversario, puoi rubargli tutto il mazzetto.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#2703e192,Regole · Rubamazzo,regola,"Rubare non è mai obbligatorio. Se nessuna tua carta prende dalla tavola, puoi lasciare in tavola quella che vuoi.",,regola: circa 20 parole al massimo
@@ -3497,6 +3618,23 @@
 30-regole-rubamazzo#0e387d44,Regole · Rubamazzo,regola,Stealing Bundles (Rubamazzo),,regola: circa 20 parole al massimo
 30-regole-rubamazzo#efad71cf,Regole · Rubamazzo,regola,Rubamazzetto,,regola: circa 20 parole al massimo
 30-regole-scala-40#c6bc5c3d,Regole · Scala 40,regola da ricordare,La prima volta che cali devi aprire: giochi che valgono almeno 40 punti.,,
+30-regole-scala-40#c6a6e7d2,Regole · Scala 40,riga dell’esempio,30 + 18 fa 48: puoi aprire.,,"una riga sola, al massimo 12 parole"
+30-regole-scala-40#afa413e0,Regole · Scala 40,nome nell’esempio,Tris,,compare 2 volte
+30-regole-scala-40#7b7e70bc,Regole · Scala 40,nome nell’esempio,Scala,,compare 2 volte
+30-regole-scala-40#7d3b48a4,Regole · Scala 40,passo con l’icona,Hai 13 carte.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scala-40#023c6c87,Regole · Scala 40,passo con l’icona,Peschi una carta dal tallone.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scala-40#a5df6dfa,Regole · Scala 40,passo con l’icona,Cali giochi o attacchi carte. La prima volta devi aprire.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scala-40#f3c939b3,Regole · Scala 40,passo con l’icona,Scarti una carta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scala-40#9d73187b,Regole · Scala 40,passo con l’icona,Chi scarta l’ultima carta chiude.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scala-40#27877261,Regole · Scala 40,voce della tabellina,Carte rimaste in mano,,poche parole: sta sotto un disegno piccolo
+30-regole-scala-40#ddd3bf52,Regole · Scala 40,voce della tabellina,Jolly,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-scala-40#b47040f3,Regole · Scala 40,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-scala-40#1f20e66b,Regole · Scala 40,voce della tabellina,Figure,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-scala-40#f0b6cb08,Regole · Scala 40,voce della tabellina,Le altre,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-scala-40#f3057b7e,Regole · Scala 40,valore nella tabellina,il numero,,compare 2 volte
+30-regole-scala-40#572eeda6,Regole · Scala 40,voce della tabellina,Per aprire,,poche parole: sta sotto un disegno piccolo
+30-regole-scala-40#c2ae6473,Regole · Scala 40,valore nella tabellina,la carta che sostituisce,,
+30-regole-scala-40#8df81bbc,Regole · Scala 40,regola,Chi arriva a 101 di solito è fuori. Vince l’ultimo rimasto.,,regola: circa 20 parole al massimo | compare 2 volte
 30-regole-scala-40#a0f04dd1,Regole · Scala 40,regola,Si gioca con 2 mazzi francesi e 4 jolly. Hai 13 carte.,,regola: circa 20 parole al massimo
 30-regole-scala-40#0bc6674b,Regole · Scala 40,regola,"Al tuo turno peschi dal tallone, cali o attacchi, poi scarti. La prima volta devi aprire con almeno 40 punti; dopo puoi attaccare ai giochi di tutti.",,regola: circa 20 parole al massimo
 30-regole-scala-40#3ba576ad,Regole · Scala 40,regola,"Chi scarta l’ultima carta chiude; gli altri contano le carte che hanno in mano. A 101 punti sei fuori: vince l’ultimo rimasto.",,regola: circa 20 parole al massimo
@@ -3517,14 +3655,11 @@
 30-regole-scala-40#d148d198,Regole · Scala 40,regola,Dopo puoi anche prendere un jolly in tavola mettendo al suo posto la carta vera: il jolly va usato subito.,,regola: circa 20 parole al massimo
 30-regole-scala-40#2a5a38c1,Regole · Scala 40,regola,Di solito servono 40 punti anche se cali tutto in un turno e chiudi senza aver aperto prima (chiusura in mano).,,regola: circa 20 parole al massimo
 30-regole-scala-40#af6d31e2,Regole · Scala 40,regola,"Tre re (30) e una scala 5, 6, 7 (18) fanno 48: puoi aprire.",,regola: circa 20 parole al massimo
-30-regole-scala-40#afa413e0,Regole · Scala 40,nome nell’esempio,Tris,,
-30-regole-scala-40#7b7e70bc,Regole · Scala 40,nome nell’esempio,Scala,,
 30-regole-scala-40#32a14da4,Regole · Scala 40,titolo di regola,Scarto e chiusura,,titolo: da 1 a 3 parole
 30-regole-scala-40#854569f2,Regole · Scala 40,regola,"Non puoi scartare una carta che si attacca a un gioco in tavola, tranne quando chiudi. In 2, dopo aver aperto, puoi.",,regola: circa 20 parole al massimo
 30-regole-scala-40#77f45244,Regole · Scala 40,regola,"Chi scarta l’ultima carta chiude, ma non al primo giro.",,regola: circa 20 parole al massimo
 30-regole-scala-40#b6213418,Regole · Scala 40,titolo di regola,Punti e fine,,titolo: da 1 a 3 parole
 30-regole-scala-40#e3729e67,Regole · Scala 40,regola,"A fine mano gli altri contano le carte che hanno in mano: jolly 25, asso 11, figure 10, le altre il loro numero.",,regola: circa 20 parole al massimo
-30-regole-scala-40#8df81bbc,Regole · Scala 40,regola,Chi arriva a 101 di solito è fuori. Vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
 30-regole-scala-40#d919ae53,Regole · Scala 40,regola,"Finito il tallone, il pozzo si rimescola. Se succede due volte di fila e nessuno cala o attacca, alla terza la mano finisce: ognuno conta le carte in mano.",,regola: circa 20 parole al massimo
 30-regole-scala-40#7a53f58f,Regole · Scala 40,regola,"Valori per aprire: figure 10, asso 1 o 11, le altre il loro numero. Il jolly vale la carta che sostituisce.",,regola: circa 20 parole al massimo
 30-regole-scala-40#c3034bdf,Regole · Scala 40,parola del gioco,calare per la prima volta giochi da almeno 40 punti.,,
@@ -3537,6 +3672,14 @@
 30-regole-scala-40#c28a6604,Regole · Scala 40,fonte,F.I.S.C.A. · regolamento della Scala 40,,
 30-regole-scala-40#b6e7ad93,Regole · Scala 40,regola,Scala 40,,regola: circa 20 parole al massimo
 30-regole-scopa#34f89e90,Regole · Scopa,regola da ricordare,"Se puoi prendere, devi prendere. Se in tavola c’è la carta uguale alla tua, prendi quella.",,
+30-regole-scopa#f5878b24,Regole · Scopa,riga dell’esempio,"Prendi il re, non il 6 e il 4.",,"una riga sola, al massimo 12 parole"
+30-regole-scopa#2a821d85,Regole · Scopa,nome nell’esempio,Giochi,,compare 2 volte
+30-regole-scopa#419bf851,Regole · Scopa,nome nell’esempio,In tavola,,compare 2 volte
+30-regole-scopa#406dbae3,Regole · Scopa,passo con l’icona,"3 carte a testa, 4 scoperte in tavola.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa#aebd65fb,Regole · Scopa,passo con l’icona,A turno giochi una carta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa#b3ced8b0,Regole · Scopa,passo con l’icona,"Prendi la carta uguale, o più carte che fanno la somma.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa#06191926,Regole · Scopa,passo con l’icona,Se svuoti la tavola fai scopa: 1 punto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa#6958d367,Regole · Scopa,passo con l’icona,Finito il mazzo si contano i punti. Vince chi arriva a 11.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-scopa#db6465ff,Regole · Scopa,regola,"Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
 30-regole-scopa#99e03958,Regole · Scopa,regola,"Giochi una carta e prendi quella di pari valore, oppure più carte che sommate fanno il suo valore. Se svuoti la tavola fai scopa.",,regola: circa 20 parole al massimo
 30-regole-scopa#ec02107d,Regole · Scopa,regola,"Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a 11.",,regola: circa 20 parole al massimo
@@ -3551,8 +3694,6 @@
 30-regole-scopa#46620ec9,Regole · Scopa,regola,"Se in tavola c’è la carta uguale, prendi quella e non la somma.",,regola: circa 20 parole al massimo
 30-regole-scopa#c3e2aed9,Regole · Scopa,regola,"Se ci sono somme diverse, scegli tu quale prendere.",,regola: circa 20 parole al massimo
 30-regole-scopa#ece8dd48,Regole · Scopa,regola,"Giochi un re, che vale 10. In tavola ci sono un 6 e un 4: li prendi tutti e due, perché 6 + 4 fa 10. Se ci fosse anche un re, dovresti prendere il re.",,regola: circa 20 parole al massimo
-30-regole-scopa#2a821d85,Regole · Scopa,nome nell’esempio,Giochi,,
-30-regole-scopa#419bf851,Regole · Scopa,nome nell’esempio,In tavola,,
 30-regole-scopa#c39ec281,Regole · Scopa,titolo di regola,Scopa,,titolo: da 1 a 3 parole | compare 4 volte
 30-regole-scopa#bf45d0df,Regole · Scopa,regola,Se prendi tutte le carte in tavola fai **scopa**: vale 1 punto.,,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-scopa#531e65c8,Regole · Scopa,regola,Con l’ultima carta della smazzata non si fa scopa.,,regola: circa 20 parole al massimo
@@ -3570,6 +3711,14 @@
 30-regole-scopa#b05b4e3b,Regole · Scopa,parola del gioco,"Re bello, napola",,
 30-regole-scopa#f01fc9d6,Regole · Scopa,parola del gioco,punti in più che si possono scegliere prima del via.,,
 30-regole-scopone#c35ca4c8,Regole · Scopone,regola da ricordare,"Se puoi prendere, devi prendere. Le prese restano coperte: conta la memoria.",,
+30-regole-scopone#23785939,Regole · Scopone,riga dell’esempio,"Prendi il cavallo, non il 5 e il 4.",,"una riga sola, al massimo 12 parole"
+30-regole-scopone#2a821d85,Regole · Scopone,nome nell’esempio,Giochi,,compare 2 volte
+30-regole-scopone#419bf851,Regole · Scopone,nome nell’esempio,In tavola,,compare 2 volte
+30-regole-scopone#7a58a80f,Regole · Scopone,passo con l’icona,"Siete in 4, a coppie: il compagno è di fronte.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopone#ef813b03,Regole · Scopone,passo con l’icona,Di solito 10 carte a testa e tavola vuota.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopone#4215980f,Regole · Scopone,passo con l’icona,"Prendi la carta uguale; se non c’è, la somma.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopone#06191926,Regole · Scopone,passo con l’icona,Se svuoti la tavola fai scopa: 1 punto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopone#17239572,Regole · Scopone,passo con l’icona,A fine smazzata si conta. Vince la coppia che arriva a 11.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-scopone#3605bea8,Regole · Scopone,regola,"Siete in 4, due coppie, con il compagno di fronte. Ognuno riceve subito 10 carte e la tavola è vuota.",,regola: circa 20 parole al massimo
 30-regole-scopone#24ac0b20,Regole · Scopone,regola,"Si prende come nella Scopa: la carta uguale o la somma. Se puoi prendere, devi farlo. Non si pesca.",,regola: circa 20 parole al massimo
 30-regole-scopone#7876eed3,Regole · Scopone,regola,"A fine smazzata contano carte, denari, settebello, primiera e scope. Vince la prima coppia che arriva a 11.",,regola: circa 20 parole al massimo
@@ -3584,8 +3733,6 @@
 30-regole-scopone#cdfb19ea,Regole · Scopone,regola,"Se puoi prendere, devi prendere.",,regola: circa 20 parole al massimo
 30-regole-scopone#de300a4a,Regole · Scopone,regola,Le prese restano coperte: conta la memoria.,,regola: circa 20 parole al massimo
 30-regole-scopone#a5372f35,Regole · Scopone,regola,"Giochi un cavallo, che vale 9. In tavola ci sono un 5, un 4 e un altro cavallo: devi prendere il cavallo, non il 5 e il 4.",,regola: circa 20 parole al massimo
-30-regole-scopone#2a821d85,Regole · Scopone,nome nell’esempio,Giochi,,
-30-regole-scopone#419bf851,Regole · Scopone,nome nell’esempio,In tavola,,
 30-regole-scopone#c39ec281,Regole · Scopone,titolo di regola,Scopa,,titolo: da 1 a 3 parole
 30-regole-scopone#051eb058,Regole · Scopone,regola,Se svuoti la tavola fai **scopa**: 1 punto.,,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-scopone#bd19dc15,Regole · Scopone,regola,Con l’ultima carta non si fa scopa.,,regola: circa 20 parole al massimo
@@ -3602,6 +3749,20 @@
 30-regole-scopone#f83a5313,Regole · Scopone,parola del gioco,premi in più che si possono scegliere prima del via.,,
 30-regole-scopone#dccd7c12,Regole · Scopone,regola,Scopone,,regola: circa 20 parole al massimo | compare 2 volte
 30-regole-sette-e-mezzo#71be6707,Regole · Sette e mezzo,regola da ricordare,"Avvicinati a sette e mezzo senza superarlo: se lo superi, sballi e perdi il gettone.",,
+30-regole-sette-e-mezzo#060142cf,Regole · Sette e mezzo,riga dell’esempio,6 e mezzo. Con il 2 fai 8 e mezzo: hai sballato.,,"una riga sola, al massimo 12 parole"
+30-regole-sette-e-mezzo#916c7bfc,Regole · Sette e mezzo,nome nell’esempio,Hai,,compare 2 volte
+30-regole-sette-e-mezzo#2c0f7086,Regole · Sette e mezzo,nome nell’esempio,Poi,,compare 2 volte
+30-regole-sette-e-mezzo#5cda5489,Regole · Sette e mezzo,passo con l’icona,Una carta coperta a testa e un gettone in gioco.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#22a14da7,Regole · Sette e mezzo,passo con l’icona,A turno chiedi carta o stai.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#7beb603d,Regole · Sette e mezzo,passo con l’icona,Oltre sette e mezzo sballi: il gettone va al banco.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#6f2eb344,Regole · Sette e mezzo,passo con l’icona,Per ultimo gioca il banco: con più punti di lui ricevi un gettone.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#3713bc65,Regole · Sette e mezzo,passo con l’icona,Dopo 10 mani vince chi ha più gettoni.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-sette-e-mezzo#9902196a,Regole · Sette e mezzo,titolo di regola,Le carte,,titolo: da 1 a 3 parole
+30-regole-sette-e-mezzo#b47040f3,Regole · Sette e mezzo,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-sette-e-mezzo#e191099b,Regole · Sette e mezzo,voce della tabellina,Dal 2 al 7,,poche parole: sta sotto un disegno piccolo
+30-regole-sette-e-mezzo#f3057b7e,Regole · Sette e mezzo,valore nella tabellina,il numero,,
+30-regole-sette-e-mezzo#1f20e66b,Regole · Sette e mezzo,voce della tabellina,Figure,,poche parole: sta sotto un disegno piccolo
+30-regole-sette-e-mezzo#c68671d1,Regole · Sette e mezzo,voce della tabellina,Re di denari,,poche parole: sta sotto un disegno piccolo
 30-regole-sette-e-mezzo#117aadb0,Regole · Sette e mezzo,regola,"Ognuno riceve una carta coperta e mette in gioco un gettone. Asso 1, dal 2 al 7 il loro numero, figure mezzo punto; il re di denari è la matta.",,regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#2e6308d8,Regole · Sette e mezzo,regola,A turno chiedi carta o stai. Se superi sette e mezzo hai sballato e il gettone va al banco.,,regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#ebdff880,Regole · Sette e mezzo,regola,"Alla fine gioca il banco: chi ha più punti del banco riceve un gettone, chi ne ha uguali o meno lo cede. Dopo 10 mani vince chi ha più gettoni.",,regola: circa 20 parole al massimo
@@ -3614,8 +3775,6 @@
 30-regole-sette-e-mezzo#0f0924e1,Regole · Sette e mezzo,regola,"Se superi sette e mezzo, **sballi** e perdi il gettone.",,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#4f66fb3a,Regole · Sette e mezzo,regola,"Di solito la prima carta non si cambia, nemmeno se è un 3 o un 4.",,regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#f5a33940,Regole · Sette e mezzo,regola,"Hai un 6 e chiedi carta: arriva un cavallo, mezzo punto. Ora hai 6 e mezzo. Se chiedi ancora e arriva un 2, hai 8 e mezzo: hai sballato.",,regola: circa 20 parole al massimo
-30-regole-sette-e-mezzo#916c7bfc,Regole · Sette e mezzo,nome nell’esempio,Hai,,
-30-regole-sette-e-mezzo#2c0f7086,Regole · Sette e mezzo,nome nell’esempio,Poi,,
 30-regole-sette-e-mezzo#1e076ed3,Regole · Sette e mezzo,titolo di regola,Il banco,,titolo: da 1 a 3 parole
 30-regole-sette-e-mezzo#fc468e23,Regole · Sette e mezzo,regola,Il banco gioca per ultimo.,,regola: circa 20 parole al massimo
 30-regole-sette-e-mezzo#4701eb4b,Regole · Sette e mezzo,regola,"Se sballa, dà un gettone a chi è rimasto in gioco.",,regola: circa 20 parole al massimo
@@ -3636,6 +3795,21 @@
 30-regole-sette-e-mezzo#1ae107b4,Regole · Sette e mezzo,parola del gioco,"il re di denari, che vale quanto ti conviene.",,
 30-regole-sette-e-mezzo#8259995d,Regole · Sette e mezzo,regola,Sette e mezzo,,regola: circa 20 parole al massimo
 30-regole-tombola#274d2a32,Regole · Tombola,regola da ricordare,"Ambo, terno, quaterna e cinquina valgono solo con i numeri sulla stessa riga.",,
+30-regole-tombola#a5b8d169,Regole · Tombola,riga dell’esempio,Due numeri usciti sulla stessa riga: ambo.,,"una riga sola, al massimo 12 parole"
+30-regole-tombola#034b8e56,Regole · Tombola,nome nell’esempio,Una riga della cartella,,
+30-regole-tombola#81bf8051,Regole · Tombola,passo con l’icona,Hai le cartelle sul telefono: di solito 2.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tombola#a2a2075f,Regole · Tombola,passo con l’icona,Il capotavola tiene il banco ed estrae i numeri da 1 a 90.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tombola#936adbde,Regole · Tombola,passo con l’icona,I numeri usciti si segnano da soli.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tombola#2772d7a1,Regole · Tombola,passo con l’icona,Ogni premio va al primo che lo fa.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-tombola#bb14dbda,Regole · Tombola,passo con l’icona,La partita finisce con la tombola.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-tombola#b21a2cb1,Regole · Tombola,titolo di regola,I premi,,titolo: da 1 a 3 parole | compare 2 volte
+30-regole-tombola#a8aa181f,Regole · Tombola,voce della tabellina,Numeri usciti sulla stessa riga,,poche parole: sta sotto un disegno piccolo
+30-regole-tombola#55a1c64d,Regole · Tombola,voce della tabellina,Ambo,,poche parole: sta sotto un disegno piccolo
+30-regole-tombola#f43c015a,Regole · Tombola,voce della tabellina,Terno,,poche parole: sta sotto un disegno piccolo
+30-regole-tombola#c28cd9b1,Regole · Tombola,voce della tabellina,Quaterna,,poche parole: sta sotto un disegno piccolo
+30-regole-tombola#fdfa613d,Regole · Tombola,voce della tabellina,Cinquina,,poche parole: sta sotto un disegno piccolo
+30-regole-tombola#fbe48946,Regole · Tombola,voce della tabellina,Tutta la cartella,,poche parole: sta sotto un disegno piccolo
+30-regole-tombola#1fae6750,Regole · Tombola,voce della tabellina,Tombola,,poche parole: sta sotto un disegno piccolo | compare 3 volte
 30-regole-tombola#eaa0b321,Regole · Tombola,regola,"Ognuno ha le sue cartelle sul telefono: 2, se non si cambia la regola. Il capotavola tiene il banco ed estrae i numeri da 1 a 90.",,regola: circa 20 parole al massimo
 30-regole-tombola#0d65cf69,Regole · Tombola,regola,"I numeri usciti si segnano da soli, sulle cartelle e sul tabellone della TV.",,regola: circa 20 parole al massimo
 30-regole-tombola#81dd5ada,Regole · Tombola,regola,"I premi vanno in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella. Ogni premio va al primo che lo fa.",,regola: circa 20 parole al massimo
@@ -3647,27 +3821,36 @@
 30-regole-tombola#cdbfa53c,Regole · Tombola,regola,Il banco estrae i numeri da 1 a 90.,,regola: circa 20 parole al massimo
 30-regole-tombola#27dc3c59,Regole · Tombola,regola,I numeri usciti si segnano da soli sulle cartelle e sul tabellone della TV.,,regola: circa 20 parole al massimo
 30-regole-tombola#f4db1a2a,Regole · Tombola,regola,Il tabellone serve solo a vedere i numeri usciti: non gioca.,,regola: circa 20 parole al massimo
-30-regole-tombola#b21a2cb1,Regole · Tombola,titolo di regola,I premi,,titolo: da 1 a 3 parole
 30-regole-tombola#8148d411,Regole · Tombola,regola,Ambo: 2 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#a3411bfd,Regole · Tombola,regola,Terno: 3 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#2b72bf5c,Regole · Tombola,regola,Quaterna: 4 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#c01a1369,Regole · Tombola,regola,Cinquina: 5 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#50283998,Regole · Tombola,regola,Tombola: tutti i 15 numeri della cartella.,,regola: circa 20 parole al massimo
-30-regole-tombola#2772d7a1,Regole · Tombola,regola,Ogni premio va al primo che lo fa.,,regola: circa 20 parole al massimo
 30-regole-tombola#4c568b86,Regole · Tombola,regola,"Se lo fanno in più persone con lo stesso numero, lo dividono.",,regola: circa 20 parole al massimo
 30-regole-tombola#989cd3c7,Regole · Tombola,regola,"Di solito puoi fare più premi sulla stessa riga, uno dopo l’altro.",,regola: circa 20 parole al massimo
 30-regole-tombola#921871af,Regole · Tombola,regola,"I premi sono solo onori, senza valore.",,regola: circa 20 parole al massimo
 30-regole-tombola#33d44c63,Regole · Tombola,regola,"Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.",,regola: circa 20 parole al massimo
 30-regole-tombola#226d7ec9,Regole · Tombola,titolo di regola,Fine,,titolo: da 1 a 3 parole
-30-regole-tombola#bb14dbda,Regole · Tombola,regola,La partita finisce con la tombola.,,regola: circa 20 parole al massimo
 30-regole-tombola#29970afd,Regole · Tombola,regola,Con il tombolino si continua per una seconda tombola.,,regola: circa 20 parole al massimo
 30-regole-tombola#a06e0e6a,Regole · Tombola,parola del gioco,"Ambo, terno, quaterna, cinquina",,
 30-regole-tombola#dcea094f,Regole · Tombola,parola del gioco,"due, tre, quattro o cinque numeri usciti sulla stessa riga.",,
-30-regole-tombola#1fae6750,Regole · Tombola,parola del gioco,Tombola,,compare 2 volte
 30-regole-tombola#9e28e48b,Regole · Tombola,parola del gioco,tutti i 15 numeri di una cartella.,,
 30-regole-tombola#d5b41c78,Regole · Tombola,parola del gioco,Tombolino,,
 30-regole-tombola#96c44559,Regole · Tombola,parola del gioco,"la seconda tombola, se si sceglie di continuare.",,
 30-regole-trentuno#936e4748,Regole · Trentuno,regola da ricordare,"Contano solo le carte dello stesso seme: due assi di semi diversi fanno 11, non 22.",,
+30-regole-trentuno#c4f687b3,Regole · Trentuno,riga dell’esempio,Stesso seme: 31. Semi diversi: solo 11.,,"una riga sola, al massimo 12 parole"
+30-regole-trentuno#221dfe82,Regole · Trentuno,passo con l’icona,3 carte e 3 vite a testa.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#34795a47,Regole · Trentuno,passo con l’icona,"A turno peschi dal mazzo o dal pozzo, poi scarti.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#1e4df052,Regole · Trentuno,passo con l’icona,Al posto di pescare puoi bussare: è l’ultimo giro.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#4feebffe,Regole · Trentuno,passo con l’icona,Chi ha il punteggio più basso perde una vita.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#2b990719,Regole · Trentuno,passo con l’icona,Senza vite esci. Vince l’ultimo rimasto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#9902196a,Regole · Trentuno,titolo di regola,Le carte,,titolo: da 1 a 3 parole
+30-regole-trentuno#9efab25f,Regole · Trentuno,voce della tabellina,Si sommano solo le carte dello stesso seme,,poche parole: sta sotto un disegno piccolo
+30-regole-trentuno#b47040f3,Regole · Trentuno,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-trentuno#1f20e66b,Regole · Trentuno,voce della tabellina,Figure,,poche parole: sta sotto un disegno piccolo
+30-regole-trentuno#f43a0170,Regole · Trentuno,voce della tabellina,Dal 7 al 2,,poche parole: sta sotto un disegno piccolo
+30-regole-trentuno#f3057b7e,Regole · Trentuno,valore nella tabellina,il numero,,
+30-regole-trentuno#b4ac9295,Regole · Trentuno,regola,Con 31 mostri le carte: tutti gli altri perdono una vita.,,regola: circa 20 parole al massimo
 30-regole-trentuno#237a8d2d,Regole · Trentuno,regola,"Hai 3 carte. Il tuo punteggio è la somma delle carte di un solo seme: asso 11, figure 10.",,regola: circa 20 parole al massimo
 30-regole-trentuno#6cc056f2,Regole · Trentuno,regola,"A turno prendi una carta, dal mazzo o dal pozzo, e ne scarti una. Con 31 mostri le carte: gli altri perdono una vita.",,regola: circa 20 parole al massimo
 30-regole-trentuno#6742b891,Regole · Trentuno,regola,"Al posto di pescare puoi bussare: è l’ultimo giro, poi chi ha il punteggio più basso perde una vita. Vince l’ultimo rimasto.",,regola: circa 20 parole al massimo
@@ -3704,6 +3887,21 @@
 30-regole-trentuno#2aa36347,Regole · Trentuno,regola,Trentuno,,regola: circa 20 parole al massimo
 30-regole-trentuno#150d94c1,Regole · Trentuno,regola,Thirty-One (Scat),,regola: circa 20 parole al massimo
 30-regole-tressette#127853b6,Regole · Tressette,regola da ricordare,"Devi rispondere al seme. Se non ce l’hai, giochi quello che vuoi, ma non prendi.",,
+30-regole-tressette#4ae0ab24,Regole · Tressette,riga dell’esempio,Non hai spade: il tre di coppe non prende.,,"una riga sola, al massimo 12 parole"
+30-regole-tressette#0dc3c11c,Regole · Tressette,nome nell’esempio,Anna,,compare 2 volte
+30-regole-tressette#b44892b7,Regole · Tressette,nome nell’esempio,Tu,,compare 2 volte
+30-regole-tressette#8a6126aa,Regole · Tressette,passo con l’icona,Hai 10 carte. Non c’è briscola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tressette#4a65390a,Regole · Tressette,passo con l’icona,"Rispondi al seme, se ce l’hai.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tressette#53ea434b,Regole · Tressette,passo con l’icona,Prende la carta più alta del primo seme.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tressette#aa861be6,Regole · Tressette,passo con l’icona,"In 2, dopo ogni presa si pesca dal monte.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tressette#4f054120,Regole · Tressette,passo con l’icona,Vince chi arriva a 31.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-tressette#b47040f3,Regole · Tressette,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-tressette#af3eca4c,Regole · Tressette,voce della tabellina,"Tre, due e figure",,poche parole: sta sotto un disegno piccolo
+30-regole-tressette#86de891c,Regole · Tressette,voce della tabellina,Ultima presa,,poche parole: sta sotto un disegno piccolo
+30-regole-tressette#c7a07744,Regole · Tressette,voce della tabellina,Le accuse,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-tressette#97c08737,Regole · Tressette,voce della tabellina,Napoletana,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-tressette#3edd4068,Regole · Tressette,voce della tabellina,"Tre assi, tre due o tre tre",,poche parole: sta sotto un disegno piccolo
+30-regole-tressette#059db667,Regole · Tressette,voce della tabellina,Tutti e quattro,,poche parole: sta sotto un disegno piccolo
 30-regole-tressette#cb7a22ad,Regole · Tressette,regola,Hai 10 carte. Non c’è briscola: prende la carta più alta del seme giocato per primo.,,regola: circa 20 parole al massimo
 30-regole-tressette#22436fe8,Regole · Tressette,regola,"Devi rispondere al seme; se non ce l’hai giochi quello che vuoi, ma non prendi. In 2 si pesca dal monte dopo ogni presa.",,regola: circa 20 parole al massimo
 30-regole-tressette#23c60197,Regole · Tressette,regola,"Contano assi, tre, due, figure e l’ultima presa, più le accuse. Vince chi arriva a 31.",,regola: circa 20 parole al massimo
@@ -3718,9 +3916,6 @@
 30-regole-tressette#b9741127,Regole · Tressette,regola,"Devi rispondere al seme, se ce l’hai.",,regola: circa 20 parole al massimo
 30-regole-tressette#c7aac15d,Regole · Tressette,regola,"Se non ce l’hai, giochi la carta che vuoi, ma non prendi.",,regola: circa 20 parole al massimo
 30-regole-tressette#dbf2cb2a,Regole · Tressette,regola,"Anna gioca il 5 di spade. Tu non hai spade e giochi il tre di coppe: non prendi, anche se il tre è la carta più forte.",,regola: circa 20 parole al massimo
-30-regole-tressette#0dc3c11c,Regole · Tressette,nome nell’esempio,Anna,,
-30-regole-tressette#b44892b7,Regole · Tressette,nome nell’esempio,Tu,,
-30-regole-tressette#c7a07744,Regole · Tressette,titolo di regola,Le accuse,,titolo: da 1 a 3 parole
 30-regole-tressette#264b39bc,Regole · Tressette,regola,"Danno punti in più. Si fanno al proprio turno, prima di giocare la carta.",,regola: circa 20 parole al massimo
 30-regole-tressette#6481b792,Regole · Tressette,regola,In 4 si fanno solo alla prima presa.,,regola: circa 20 parole al massimo
 30-regole-tressette#d30a8c68,Regole · Tressette,regola,"In 2 si fanno alla prima presa. Poi, dopo ogni pesca, valgono solo le accuse con la carta appena pescata.",,regola: circa 20 parole al massimo
@@ -3734,7 +3929,6 @@
 30-regole-tressette#e51b2516,Regole · Tressette,regola,"L’asso vale 1 punto. Tre, due, re, cavallo e fante valgono 1/3 di punto ciascuno.",,regola: circa 20 parole al massimo
 30-regole-tressette#eb535ed9,Regole · Tressette,regola,L’ultima presa vale 1 punto.,,regola: circa 20 parole al massimo
 30-regole-tressette#b0aa37c4,Regole · Tressette,regola,"In una smazzata ci sono 11 punti: i terzi che avanzano non si contano. Con 5 punti e 2/3, ne conti 5.",,regola: circa 20 parole al massimo
-30-regole-tressette#4f054120,Regole · Tressette,regola,Vince chi arriva a 31.,,regola: circa 20 parole al massimo
 30-regole-tressette#dc0f530f,Regole · Tressette,regola,Di solito si gioca fino in fondo: non ci si chiama fuori prima.,,regola: circa 20 parole al massimo
 30-regole-tressette#0e2f272d,Regole · Tressette,regola,"Dalla più forte: tre, due, asso, re, cavallo, fante, 7, 6, 5, 4.",,regola: circa 20 parole al massimo
 30-regole-tressette#a576c019,Regole · Tressette,parola del gioco,Busso,,
@@ -3743,7 +3937,6 @@
 30-regole-tressette#ce2af015,Regole · Tressette,parola del gioco,ho altre carte di questo seme.,,
 30-regole-tressette#a07e3a21,Regole · Tressette,parola del gioco,Volo,,
 30-regole-tressette#0da07e00,Regole · Tressette,parola del gioco,è la mia ultima carta di questo seme.,,
-30-regole-tressette#97c08737,Regole · Tressette,parola del gioco,Napoletana,,
 30-regole-tressette#6c2c2c82,Regole · Tressette,parola del gioco,"asso, due e tre dello stesso seme.",,
 30-regole-tressette#75a47bf1,Regole · Tressette,regola,Tressette,,regola: circa 20 parole al massimo | compare 2 volte
 35-prova-asino#ed0c4225,Giro di prova · Asino,frase,Le coppie dello stesso valore sono già scartate. Queste carte restano.,,

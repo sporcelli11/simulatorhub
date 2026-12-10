@@ -11,8 +11,7 @@ import { ICON, LOGO } from './icons.js';
 import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, sezioneHTML } from './dati.js';
 import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
-import { regoleHTML, passiHTML, primoEsempioHTML } from './regole.js';
-import { haProva } from '../../../games/prove.js';
+import { regoleHTML, comeSiGiocaHTML, provaInvitoHTML } from './regole.js';
 import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
 import { animaleSVG } from './animali.js';
 import { riquadroCamminoHTML } from './premi.js';
@@ -122,7 +121,7 @@ const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-t
 // dall'utente il 09/12 («il tuo tavolo da gioco», «il tuo mazzo di carte»: il mazzo che porti con te, il tavolo sulla
 // TV). Niente frasi che spiegano o promettono: spiega il disegno. «Il tuo tavolo da gioco.»: l'utente il 09/12 ha prima scelto C («Il mazzo in tasca…»), poi, vista la schermata, è tornato a questa.
 /** «Fai un giro di prova» (prova.js): il pulsante nella scheda e nelle regole, per i giochi che hanno i passi (games/prove.js). */
-export const provaInvito = (id) => (haProva(id) ? `<p class="prova-invito"><a class="bt primario" href="#/prova/${id}" data-nav>${ICON.gioca || ''}<span>Fai un giro di prova</span></a></p>` : '');
+export const provaInvito = (id) => provaInvitoHTML(id);
 
 export const MOTTO = 'Il tuo tavolo da gioco.';
 /** Chi sei, in alto: il tuo animale e il livello di questo telefono; porta al cammino. Senza animale, la medaglia. */
@@ -220,7 +219,7 @@ function menuGioco(id){
       ${datiHTML([giocatori(g, { lunga: true }), ready && durata(g, { lunga: true }), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'dati', tag: 'ul' })}
     </div>
     ${azione}
-    ${ready ? sezioneHTML('come-si-gioca', 'Come si gioca', `${provaInvito(id)}${passiHTML(id)}${primoEsempioHTML(id)}`, { classe: 'scheda-dettagli',
+    ${ready ? sezioneHTML('come-si-gioca', 'Come si gioca', `${comeSiGiocaHTML(id)}${provaInvito(id)}`, { classe: 'scheda-dettagli',
       azione: `<a class="btn testo sezione-azione" href="#/gioco/${g.id}/regole" data-nav aria-label="Tutte le regole di ${g.name}">Tutte le regole</a>` }) : ''}
   </main></div>`;
 }
@@ -228,7 +227,7 @@ function menuGioco(id){
 function menuRegole(id){
   const g = gameInfo(id);
   return `<div class="pagina pagina-regole" data-famiglia="${tintaDi(g)}">${testa(`Regole · ${g.name}`, `#/gioco/${id}`)}
-    <main class="contenuto">${provaInvito(id)}${regoleHTML(id, { pre: 'pr' })}
+    <main class="contenuto">${regoleHTML(id, { pre: 'pr' })}
     ${g.stato === 'gioca' ? `<p class="regole-piede"><a class="bt" href="#/gioco/${id}" data-nav>${ICON.gioca}<span>Gioca a ${g.name}</span></a></p>` : ''}</main></div>`;
 }
 

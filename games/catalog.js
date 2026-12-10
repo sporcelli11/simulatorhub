@@ -46,6 +46,7 @@ export const MAZZI = Object.freeze({
   napoletano: 'Mazzo napoletano',
   francese2: '2 mazzi francesi e 4 jolly',
   numeri: '90 numeri',
+  dadi: 'Due dadi',
   figure: 'Figure di Desco',
   domande: 'Domande di Desco',
   senza: 'Senza carte',

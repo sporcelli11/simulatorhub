@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { CATALOG, giocabili, giochiDi, gameInfo, durataTesto } from '../../games/catalog.js';
 import { GUIDE, guida } from '../../games/guide.js';
 import { GAMES } from '../../games/index.js';
+import { haProva } from '../../games/prove.js';
 import { seatsAllowed } from '../../packages/engine/src/match.js';
 import { optName, predefinite, classiche, riassuntoRegole, regoleCambiate, scelteTavolo, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
 import { menuScreen, stagioneFeste, livelloComputer, MOTTO, piuGiocati } from '../../apps/hub/src/menu.js';
@@ -164,8 +165,20 @@ test('regole di ogni gioco: predefinite = classiche, foglio con le sezioni, pill
     assert.equal(riassuntoRegole(rules, def), 'classiche', g.id);
     assert.deepEqual(opzioniValide(rules, def), def, g.id);
     const html = regoleHTML(g.id);
-    for (const s of ['In breve', 'Da ricordare', 'Varianti', 'Parole', 'Fonti', ...guida(g.id).sezioni.map((x) => x.titolo)]) assert.ok(html.includes(`>${s}<`), `${g.id}: ${s}`);
-    assert.equal((html.match(/data-salta="/g) || []).length, (html.match(/class="regole-sezione"/g) || []).length, `${g.id}: l'indice porta a ogni sezione`);
+    for (const s of ['Da ricordare', 'Come si gioca', 'Tutte le regole', 'Passo per passo', 'Varianti', 'Parole del gioco', 'Fonti', ...guida(g.id).sezioni.map((x) => x.titolo)]) assert.ok(html.includes(`>${s}<`), `${g.id}: ${s}`);
+    // l'ordine è fisso, dal più importante: in una riga, da ricordare, come si gioca, i punti, tutte le regole, varianti, fonti
+    const ordine = ['-riga"', '-ricorda"', '-come"', ...(guida(g.id).punti ? ['-punti"'] : []), '-tutte"', '-varianti"', '-parole"', '-fonti"'].map((k) => html.indexOf(`id="r${k}`));
+    assert.ok(ordine.every((x, i) => x >= 0 && (i === 0 || x > ordine[i - 1])), `${g.id}: ordine delle sezioni ${ordine}`);
+    // il testo completo sta nelle sezioni che si aprono, chiuse all'inizio: una per sezione della guida
+    assert.equal((html.match(/<details class="regole-apri regole-sezione"/g) || []).length, guida(g.id).sezioni.length, `${g.id}: una sezione che si apre per ogni sezione`);
+    assert.ok(!/<details[^>]* open/.test(html), `${g.id}: le sezioni sono chiuse all'inizio`);
+    // in vista restano poche parole: fuori dalle sezioni che si aprono meno di 220, titoli e pulsanti compresi (prima da 400 a 650)
+    const inVista = html.replace(/<div class="variante-corpo">[\s\S]*?<\/div><\/details>/g, ' ').replace(/<div class="regole-corpo">[\s\S]*?<\/div><\/details>/g, ' ').replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<span class="carta-indice">[^<]*<\/span>/g, ' ').replace(/<[^>]+>/g, ' ');
+    assert.ok(parole(inVista) < 220, `${g.id}: ${parole(inVista)} parole in vista`);
+    // «Fai un giro di prova» è nel foglio dove il gioco ha il suo giro; al tavolo si apre in un'altra scheda
+    assert.equal(/href="#\/prova\//.test(html), haProva(g.id), `${g.id}: giro di prova`);
+    assert.equal(/href="#\/prova\/[^"]+" target="_blank"/.test(regoleHTML(g.id, { pre: 'f', opzioni: def, prova: 'nuova' })), haProva(g.id), g.id);
+    assert.ok(!/#\/prova\//.test(regoleHTML(g.id, { prova: false })), `${g.id}: sulla TV niente giro di prova`);
     const pill = opzioniHTML(rules, {}, { seats: g.computer?.posti || rules.players.min });
     if (Object.keys(rules.options || {}).length) assert.match(pill, /data-opt=/, g.id);
     const visibile = (html + pill).replace(/<[^>]*>/g, ' ');   // i nomi interni delle opzioni (chiave «monete») non si vedono
@@ -201,7 +214,8 @@ test('scelte del tavolo che non sono regole (regola: false): il Cucù con «Ognu
   assert.match(testo(regoleHTML('cucu', { opzioni: { girata: ognuno, vite: 5 } })), /Le regole di questa partita:/);
   // la pagina delle regole fuori dal tavolo: anche lì a parte, con tutti e due i valori
   const pagina = testo(regoleHTML('cucu'));
-  assert.ok(pagina.indexOf('Le carte a fine mano Si girano da sole di solito · Ognuno gira la sua') > pagina.indexOf('Scelte del tavolo, che non cambiano le regole:'));
+  assert.ok(pagina.indexOf('Le carte a fine mano: Si girano da sole di solito') > pagina.indexOf('Scelte del tavolo, che non cambiano le regole:'));
+  assert.match(pagina, /Si girano da sole di solito · Ognuno gira la sua/, 'al tocco, tutti e due i valori');
 });
 
 test('contro il computer: il livello dell\'ultima volta per ogni gioco, «normale» la prima volta', () => {

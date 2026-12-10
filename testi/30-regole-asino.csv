@@ -1,5 +1,12 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-asino#60abfdc6,Regole · Asino,regola da ricordare,"La carta del vicino si pesca coperta: non la scegli, la trovi.",,
+30-regole-asino#b9ee9b72,Regole · Asino,riga dell’esempio,Scarti i due sette. Restano il re e il 4.,,"una riga sola, al massimo 12 parole"
+30-regole-asino#b44892b7,Regole · Asino,nome nell’esempio,Tu,,compare 2 volte
+30-regole-asino#32345d81,Regole · Asino,passo con l’icona,Si toglie una carta coperta e si danno tutte le altre.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-asino#fc95029f,Regole · Asino,passo con l’icona,Scarti le coppie di carte dello stesso valore.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-asino#5294bb3e,Regole · Asino,passo con l’icona,A turno peschi una carta coperta da chi ha giocato prima di te.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-asino#17d2a35d,Regole · Asino,passo con l’icona,Chi finisce le carte è salvo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-asino#b7e53b61,Regole · Asino,passo con l’icona,Chi resta con l’ultima carta è l’asino.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-asino#7620ffb4,Regole · Asino,regola,Si toglie una carta dal mazzo senza guardarla e si danno tutte le altre. Ognuno scarta le coppie di carte dello stesso valore.,,regola: circa 20 parole al massimo
 30-regole-asino#67bb530b,Regole · Asino,regola,"A turno peschi una carta coperta da chi ha giocato prima di te. Se fa coppia con una delle tue, la coppia si scarta.",,regola: circa 20 parole al massimo
 30-regole-asino#1b31e6b3,Regole · Asino,regola,"Chi finisce le carte è salvo. Chi resta con l’ultima carta, quella senza gemella, è l’asino.",,regola: circa 20 parole al massimo
@@ -9,7 +16,6 @@
 30-regole-asino#79f463b6,Regole · Asino,regola,Qualcuno può avere una carta in meno: va bene così.,,regola: circa 20 parole al massimo
 30-regole-asino#fe9ed2af,Regole · Asino,regola,"Ognuno scarta le coppie dello stesso valore: due assi, due re, due cinque. Il seme non conta.",,regola: circa 20 parole al massimo
 30-regole-asino#7f5c7958,Regole · Asino,regola,"Hai due sette, un re e un 4: scarti i due sette e resti con il re e il 4.",,regola: circa 20 parole al massimo
-30-regole-asino#b44892b7,Regole · Asino,nome nell’esempio,Tu,,
 30-regole-asino#cfff5a54,Regole · Asino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
 30-regole-asino#057c108e,Regole · Asino,regola,Comincia chi ha più carte in mano.,,regola: circa 20 parole al massimo
 30-regole-asino#b3db4bbc,Regole · Asino,regola,"Peschi una carta coperta dal giocatore alla tua sinistra, che è quello che ha appena giocato.",,regola: circa 20 parole al massimo
