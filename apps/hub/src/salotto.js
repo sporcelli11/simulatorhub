@@ -274,7 +274,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
   const regole = !g ? '' : sezioneHTML('regole', 'Regole',
     `${righeRegole ? `<div class="scelte-rapide voci-regole" role="group" aria-label="La partita">${righeRegole}</div>` : ''}${lega}${legaBt}`,
     { nota: cambiate ? 'cambiate' : '', azione: `<button class="btn testo sezione-azione" type="button" data-act="${capo ? 'regole-tavolo' : 'regole'}" aria-label="Tutte le regole">Tutte</button>` });
-  const giocatori = (nota, dopo = '') => sezioneHTML('giocatori', 'Giocatori', `${elenco}${dopo}`, { nota });
+  const giocatori = (nota, dopo = '') => sezioneHTML('giocatori', 'Giocatori', `${elenco}${dopo}`, { nota, classe: 'sezione-tavolo' });
   if (!capo){
     const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
     const prontoBt = g && ok ? `<button class="bt pronto-bt" type="button" data-act="pronto" data-val="${pronto ? 'no' : 'si'}" aria-pressed="${pronto}">${ICON.spunta}<span>Sono pronto</span></button>` : '';

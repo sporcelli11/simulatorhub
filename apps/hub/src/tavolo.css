@@ -34,12 +34,14 @@
 }
 
 /* ---------- 3. Il posto: un solo disegno (11 §4.3). Il gioco mette .t-posto sulla radice del suo posto ---------- */
-.t-posto { background: rgba(4, 18, 13, .3); border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255, 248, 234, .1); padding: 5px 8px; transition: box-shadow var(--durata-2, .2s), background-color var(--durata-2, .2s); }
-/* tocca a lui: bordo d'oro e alone che respira; prende: lampo d'oro */
-.t-posto.turno { background: rgba(4, 18, 13, .46); box-shadow: inset 0 0 0 2px var(--oro-400), 0 0 0 4px rgba(242, 179, 61, .22); animation: t-respira 1.8s ease-in-out infinite; }
+.t-posto { position: relative; background: rgba(4, 18, 13, .3); border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255, 248, 234, .1); padding: 5px 8px; }
+/* tocca a lui: bordo d'oro e un alone che si allarga una volta sola quando il turno arriva (13 §4.8: solo transform e
+   opacity, tempi dei token, niente che giri all'infinito); prende: fondo d'oro */
+.t-posto.turno { background: rgba(4, 18, 13, .46); box-shadow: inset 0 0 0 2px var(--oro-400), 0 0 0 4px rgba(242, 179, 61, .22); }
+.t-posto.turno::after { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; border-radius: inherit; border: 3px solid var(--oro-400); opacity: 0; pointer-events: none; animation: t-alone var(--dur-lungo) var(--curva-arrivo) 1 both; }
 .t-posto.prende { background: rgba(242, 179, 61, .26); box-shadow: inset 0 0 0 2px var(--oro-400), 0 0 18px 2px rgba(242, 179, 61, .5); }
-@keyframes t-respira { 0%, 100% { box-shadow: inset 0 0 0 2px var(--oro-400), 0 0 0 3px rgba(242, 179, 61, .16); } 50% { box-shadow: inset 0 0 0 2px var(--oro-400), 0 0 0 7px rgba(242, 179, 61, .3); } }
-@media (prefers-reduced-motion: reduce){ .t-posto.turno { animation: none; } }
+@keyframes t-alone { from { opacity: .9; transform: scale(.94); } to { opacity: 0; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce){ .t-posto.turno::after { animation: none; } }
 /* sul telefono il posto è piccolo: pedina 36, nome su una riga con i puntini */
 .tel-tavolo .t-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
 .tel-tavolo .t-posto .chi-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -68,3 +70,23 @@
 @media (min-width: 900px) and (min-height: 560px) {
   .tel-tavolo .t-fila > .t-posto { flex-direction: column; }
 }
+
+/* ---------- 5. Il tavolo d'attesa (salotto.js, sezione «Giocatori»): lo stesso panno con lo stesso bordo ----------
+   Chi aspetta vede già il tavolo dove giocherà: i giocatori sono seduti sul panno, i posti liberi sono sedie vuote. */
+.sezione.sezione-tavolo {
+  margin: 6px 5px 8px; border-radius: 22px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .018) 0 2px, rgba(0, 0, 0, .018) 2px 4px),
+    radial-gradient(120% 90% at 50% 30%, var(--tavolo-alto) 0%, var(--tavolo) 60%, var(--tavolo-basso) 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 248, 234, .14), inset 0 3px 14px rgba(0, 0, 0, .3),
+    0 0 0 5px var(--legno-tavolo), 0 0 0 7px var(--legno-filo), 0 8px 18px 2px rgba(0, 0, 0, .3);
+}
+.sezione.sezione-tavolo .posto-riga { border-top-color: rgba(255, 248, 234, .12); }
+
+/* ---------- 6. Entrata: i pezzi di una schermata salgono in fila, una volta (16 §3) ---------- */
+@keyframes t-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.salotto-tavolo > .sezione { animation: t-entra var(--dur-ampio) var(--curva-arrivo) both; }
+.salotto-tavolo > .sezione:nth-of-type(2) { animation-delay: 40ms; }
+.salotto-tavolo > .sezione:nth-of-type(3) { animation-delay: 80ms; }
+.salotto-tavolo > .sezione:nth-of-type(4) { animation-delay: 120ms; }
+@media (prefers-reduced-motion: reduce){ .salotto-tavolo > .sezione { animation: none; } }
