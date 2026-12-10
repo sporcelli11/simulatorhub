@@ -13,7 +13,7 @@ Modello di voce:
 - Avvisi per gli altri: … (file toccati che altri usano, prove da lanciare, cose da non rompere)
 ```
 
-## Stato attuale (09/12/2026, 21:30)
+## Stato attuale (10/12/2026, 11:45)
 
 - Ramo pubblicato: `claude/vibrant-cerf-nvguw5` (pubblica il sito da solo). `main` è allineato allo stesso commit dopo
   ogni push, per chi legge `main`.
@@ -29,6 +29,8 @@ Modello di voce:
   informativa e termini in bozza.
 - Thread «Dare ordine alle schermate di Desco»: sistema delle sezioni (`docs/gaming-hub/redesign/15-ordine-delle-schermate.md`),
   tavolo prima del «Via!» in tre sezioni e altre sei schermate rifatte (passo 49).
+  Passo 50: «Tutti i giochi ›» piccolo accanto a «I più giocati», presa della Scopa e dello Scopone 0,9 s (scopa 1,6 s,
+  `PAUSA_PRESA`/`PAUSA_SCOPA` in `games/scopa/rules.js`), sul telefono i conti degli altri ai posti solo icona e numero.
 - Thread «Personalizzare il tavolo da gioco»: tovaglia del tavolo (passo 52). Verde di base, Natale dal 1/12 al 6/1,
   la sceglie il capotavola dal menu «⋯». Quadretti blu e Noce aspettano la bottega dei Descoin.
 - Thread «TV e app Android»: app Desco per Android (`apps/android`, passi 39 e 41) con lista degli schermi,
