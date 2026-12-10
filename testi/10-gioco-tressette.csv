@@ -48,7 +48,8 @@
 10-gioco-tressette#97c08737,Tressette · partita,etichetta,Napoletana,,
 10-gioco-tressette#ede4e319,Tressette · partita,etichetta,Quattro,,
 10-gioco-tressette#1094fcec,Tressette · partita,etichetta,Tre,,
-10-gioco-tressette#ab1a7483,Tressette · partita,voce per lettore di schermo,{1}: {2} punti,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(etichetta) · {2} = a.points | si sente, non si vede: parole intere, niente sigle"
+10-gioco-tressette#ab1a7483,Tressette · partita,voce per lettore di schermo,{1}: {2} punti,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(etichetta) · {2} = a.points | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+10-gioco-tressette#355df4b1,Tressette · partita,etichetta,{1} accuse,,Lascia {1}: il programma ci mette un valore. {1} = lista.length
 10-gioco-tressette#dc9dbafc,Tressette · partita,etichetta,Napoletana di {1},,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[a.suit]
 10-gioco-tressette#016e5b78,Tressette · partita,etichetta,Quattro {1},,Lascia {1}: il programma ci mette un valore. {1} = PLURAL[a.rank]
 10-gioco-tressette#04f70fce,Tressette · partita,etichetta,Tre {1}: manca {2}{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = PLURAL[a.rank] · {2} = a.rank === 1 ? 'l’' : 'il ' · {3} = missing"
@@ -82,6 +83,7 @@
 10-gioco-tressette#3b8aea4a,Tressette · partita,frase,"Se non arrivi a {1}, perdi.",,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-tressette#e4ff8aef,Tressette · partita,voce per lettore di schermo,Chiamarsi fuori,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tressette#591bc317,Tressette · partita,voce per lettore di schermo,Chiamati fuori: dici che hai i punti per vincere,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tressette#9f0eeffb,Tressette · partita,etichetta,Accusi giocando:,,
 10-gioco-tressette#343ad6d2,Tressette · partita,etichetta,Accusi giocando: {1},,Lascia {1}: il programma ci mette un valore. {1} = accusaText(a)
 10-gioco-tressette#3d07f021,Tressette · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
 10-gioco-tressette#4cd5624d,Tressette · partita,titolo,Hai vinto,,titolo: al massimo 3 parole

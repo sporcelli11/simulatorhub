@@ -144,7 +144,9 @@ async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = nul
   await all((s) => s.table.game === game);
   // computer: quanti computer si siedono (li muove il tavolo), dopo le persone
   for (let k = 1; k <= computer; k++){ gs[0].send({ t: 'bot', level: 'normale' }); await all((s) => s.table.members.filter((m) => m.bot).length === k); }
-  const disarma = seme ? semeFisso(seme) : () => {};
+  // senza un seme esplicito le carte dipendono dal `seed` della prova: la stessa prova dà sempre la stessa partita
+  // (prima il mazzo era a caso e qualche controllo, come il tetto delle parole, andava rosso una volta su tante)
+  const disarma = semeFisso(seme || ((seed >>> 0) + 0x9e3779b1 >>> 0).toString(16).padStart(32, '0'));
   try {
     gs[0].send({ t: 'via' });
     await all((s) => s.table.phase === 'partita' && s.view);

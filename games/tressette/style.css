@@ -210,3 +210,11 @@
 .tv-tavolo .ts.ts-fine .ts-centro { grid-area: 1 / 1 / 5 / -1; }
 
 .ts-parte .conta { height: 2rem; }
+
+/* più accuse dello stesso giocatore: sulla TV i nomi uno per uno, sul telefono una targhetta sola con il totale */
+.ts-accuse-tutte { display: contents; }
+.ts-posto .ts-accuse-somma { display: none; }
+.tel-tavolo .ts-accuse-tutte { display: none; }
+.tel-tavolo .ts-posto .ts-accuse-somma { display: inline-flex; }
+/* telefono basso (360×640) in due con il monte: il contatore del monte usciva di 6 px dal panno (hub-partita B-8) */
+@media (max-height: 700px) { .tel-tavolo .ts-monte .conta { min-height: 2rem; padding: 2px .5rem; } }

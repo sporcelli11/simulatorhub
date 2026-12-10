@@ -48,6 +48,10 @@ const accusaBreve = (a) => (a.kind === 'napoletana' ? 'Napoletana' : `${a.kind =
  *  «Napoletana +3», sulla TV «Napoletana · +3 punti»; il testo intero per chi legge con la voce. nome: il nome scritto
  *  (di base quello breve; a fine smazzata quello intero, «Napoletana di denari», perché due napoletane si distinguano). */
 const accusaPillola = (a, etichetta = accusaText(a), nome = accusaBreve(a)) => `<span class="ts-accusa stato-etichetta tono-attenzione targhetta" role="img" aria-label="${esc(etichetta)}: ${a.points} punti"><span>${esc(nome)}</span><span class="ts-accusa-punti"><span class="ts-accusa-sep" aria-hidden="true">·</span><b>+${a.points}</b><span class="ts-accusa-unita">punti</span></span></span>`;
+/** Più accuse dello stesso giocatore in una targhetta sola: «2 accuse +6» (sul telefono tre nomi di accusa in fila
+ *  portavano le parole oltre il tetto e stringevano il tavolo). Il dettaglio resta sulla TV e a fine smazzata; chi legge
+ *  con la voce sente tutti i nomi. */
+const accuseSomma = (lista, prima = '') => `<span class="ts-accusa ts-accuse-somma stato-etichetta tono-attenzione targhetta" role="img" aria-label="${esc(prima + lista.map(accusaText).join(', '))}: ${lista.reduce((t, a) => t + a.points, 0)} punti"><span>${lista.length} accuse</span><span class="ts-accusa-punti"><b>+${lista.reduce((t, a) => t + a.points, 0)}</b></span></span>`;
 /** Testo di un'accusa: «Napoletana di denari», «Tre assi: manca l’asso di spade», «Quattro tre». */
 export function accusaText(a){
   if (a.kind === 'napoletana') return `Napoletana di ${IT_SUIT_NAMES[a.suit]}`;
@@ -174,7 +178,8 @@ export default {
       const mine = st.me?.seat === seat;
       const team = v.teams[seat];
       const turn = v.turn === seat, wins = v.showWinner === seat;
-      const acc = v.accuse.filter((a) => a.seat === seat).map((a) => accusaPillola(a)).join('');
+      const sue = v.accuse.filter((a) => a.seat === seat);
+      const acc = sue.length > 1 ? `<span class="ts-accuse-tutte">${sue.map((a) => accusaPillola(a)).join('')}</span>${accuseSomma(sue)}` : sue.map((a) => accusaPillola(a)).join('');
       // ogni accusa si annuncia una volta (13 §5, livello 2), al posto di chi l'ha dichiarata
       const accScene = v.accuse.filter((a) => a.seat === seat).map((a) => scena({ livello: 2, titolo: accusaBreve(a), sotto: mine ? '' : nameOf(st, seat),
         chiave: `ts-${v.deal}-accusa-${seat}-${a.kind}-${a.rank ?? ''}-${a.suit ?? ''}` })).join('');
@@ -248,7 +253,7 @@ export default {
       ? `<div class="ts-azioni ts-fuori" role="group" aria-label="Ti chiami fuori?"><p class="ts-nota">Ti chiami fuori? Contano le prese già fatte e le accuse. ${v.seats === 4 ? `Se non arrivate a ${v.target}, perdete.` : `Se non arrivi a ${v.target}, perdi.`}</p><button class="ts-pulsante ts-fuori-si" type="button" data-act="fuori-si">Chiamati fuori</button><button class="ts-pulsante ts-fuori-no" type="button" data-act="fuori-no">Annulla</button></div>`
       : `<div class="ts-azioni" role="group" aria-label="Chiamarsi fuori"><button class="ts-pulsante ts-fuori-btn" type="button" data-act="fuori" aria-label="Chiamati fuori: dici che hai i punti per vincere">Chiamati fuori</button></div>`;
     const pending = (v.pending || []).length && myTurn
-      ? `<p class="ts-avviso-accusa">${v.pending.map((a) => accusaPillola(a, `Accusi giocando: ${accusaText(a)}`)).join('')}</p>` : '';
+      ? `<p class="ts-avviso-accusa">${v.pending.length > 1 ? accuseSomma(v.pending, 'Accusi giocando: ') : v.pending.map((a) => accusaPillola(a, `Accusi giocando: ${accusaText(a)}`)).join('')}</p>` : '';
     // i segnali: tre gettoni d'oro con l'icona e una parola, punti d'arrivo della carta alzata (10 §4); che cosa
     // vogliono dire sta nell'etichetta e nelle regole. Senza segnale: un secondo tocco sulla carta, o la carta sul tavolo.
     const sigHTML = sigs.length ? `<div class="ts-segnali" role="group" aria-label="Segnali al compagno">${sigs.map((a) => `<button class="ts-gettone" type="button" data-drop="${SEGNALE}${a.segnale}" aria-label="${SIGNALS[a.segnale][0]}: ${SIGNALS[a.segnale][1]}">${ICONE_SEGNALI[a.segnale]}<span>${SIGNALS[a.segnale][0]}</span></button>`).join('')}</div>` : '';
