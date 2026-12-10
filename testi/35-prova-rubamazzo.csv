@@ -1,0 +1,11 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-rubamazzo#6d4fed18,Giro di prova · Rubamazzo,frase,In tavola ci sono 4 carte scoperte.,,
+35-prova-rubamazzo#7167994d,Giro di prova · Rubamazzo,frase,Le tue 3 carte. Prendi solo la carta di pari valore.,,
+35-prova-rubamazzo#ec96a35d,Giro di prova · Rubamazzo,frase,Con {1} prendi {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take) | compare 2 volte"
+35-prova-rubamazzo#2cddf045,Giro di prova · Rubamazzo,frase,Non hai carte uguali a quelle in tavola: lascia {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-rubamazzo#535ed8f5,Giro di prova · Rubamazzo,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-rubamazzo#4f906f25,Giro di prova · Rubamazzo,frase,{1} ti ha rubato il mazzetto: aveva una carta uguale a quella in cima.,,Lascia {1}: il programma ci mette un valore. {1} = Maiuscola(chi)
+35-prova-rubamazzo#ac5f8db0,Giro di prova · Rubamazzo,frase,"Le carte prese vanno nel mazzetto, scoperte. Chi ha una carta uguale a quella in cima te lo ruba.",,
+35-prova-rubamazzo#e1e311dd,Giro di prova · Rubamazzo,frase,Hai una carta uguale a quella in cima al mazzetto di {1}: rubalo.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, a.ruba)"
+35-prova-rubamazzo#8569fd5c,Giro di prova · Rubamazzo,frase,Lascia in tavola {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-rubamazzo#03d7bf29,Giro di prova · Rubamazzo,frase,Finite le carte vince chi ne ha di più nel mazzetto.,,

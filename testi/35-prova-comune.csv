@@ -1,0 +1,39 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-comune#ef43bd9a,Giro di prova · comune,etichetta,il computer,,
+35-prova-comune#dfc47ff3,Giro di prova · comune,etichetta,Il computer,,
+35-prova-comune#ec96a35d,Giro di prova · comune,frase,Con {1} prendi {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take)"
+35-prova-comune#b313d12e,Giro di prova · comune,frase,Con queste carte non prendi niente: lascia in tavola {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-comune#05e5e5b7,Giro di prova · comune,frase,Tocca di nuovo a te.,,
+35-prova-comune#7283fb7a,Giro di prova · comune,frase,{1} {2} preso {3} con {4}.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = Maiuscola(chi) · {2} = chi === 'tu' ? 'hai' : 'ha' · {3} = elenco(l.take) · {4} = la(l.card)"
+35-prova-comune#58d86975,Giro di prova · comune,frase,{1} {2} lasciato in tavola {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = Maiuscola(chi) · {2} = chi === 'tu' ? 'hai' : 'ha' · {3} = la(l.card)"
+35-prova-comune#32e6b757,Giro di prova · comune,frase,"Asso 1 punto; tre, due e figure un terzo.",,
+35-prova-comune#2681be41,Giro di prova · comune,etichetta,e mezzo,,
+35-prova-comune#23536c5e,Giro di prova · comune,frase,"Sei il banco: gli altri giocano prima, tu per ultimo. Ognuno ha messo in gioco un gettone.",,
+35-prova-comune#093bff88,Giro di prova · comune,frase,"Asso 1, dal 2 al 7 il loro numero, le figure mezzo punto. Oltre sette e mezzo sballi.",,
+35-prova-comune#028adcd6,Giro di prova · comune,frase,"Tocca a te. Hai {1}: è poco, chiedi una carta.",,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
+35-prova-comune#5beed6cd,Giro di prova · comune,frase,Hai {1}: fermati.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st)) | compare 2 volte
+35-prova-comune#0c9c80ec,Giro di prova · comune,frase,Ora hai {1}: chiedi ancora.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
+35-prova-comune#81708ece,Giro di prova · comune,frase,Ora hai {1}: fermati.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
+35-prova-comune#9f794b61,Giro di prova · comune,frase,"{1} Chi ha più punti del banco riceve un gettone, gli altri lo cedono.",,Lascia {1}: il programma ci mette un valore. {1} = t > 7.5 ? 'Hai sballato: dai un gettone a chi è rimasto in gioco.' : …
+35-prova-comune#e1c3fe47,Giro di prova · comune,frase,Hai sballato: dai un gettone a chi è rimasto in gioco.,,
+35-prova-comune#bde6aaae,Giro di prova · comune,frase,Hai {1}.,,Lascia {1}: il programma ci mette un valore. {1} = numero(t)
+35-prova-comune#6ff8135e,Giro di prova · comune,frase,I gettoni non valgono niente: servono a contare. Dopo 10 mani vince chi ne ha di più.,,
+35-prova-comune#48141b56,Giro di prova · comune,frase,Hai 13 carte. Devi fare scale dello stesso seme e tris.,,
+35-prova-comune#4a48a0ce,Giro di prova · comune,frase,Ogni turno comincia pescando. Pesca dal tallone.,,
+35-prova-comune#c6bc5c3d,Giro di prova · comune,frase,La prima volta che cali devi aprire: giochi che valgono almeno 40 punti.,,
+35-prova-comune#f32c27c3,Giro di prova · comune,frase,"Il turno finisce con uno scarto. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-comune#6a3eb993,Giro di prova · comune,frase,"Giocano gli altri: pescano, calano se possono, scartano.",,
+35-prova-comune#c264fc42,Giro di prova · comune,frase,Chi scarta l’ultima carta chiude. Gli altri contano le carte rimaste in mano: a 101 punti sei fuori.,,
+35-prova-comune#22002cb6,Giro di prova · comune,frase,Le tue figure. Qui tutti vedono le figure di tutti.,,
+35-prova-comune#cfe7fb0a,Giro di prova · comune,frase,Sei il mercante. Metti all’asta la carta avanzata.,,
+35-prova-comune#75540410,Giro di prova · comune,frase,Gli altri offrono gettoni.,,
+35-prova-comune#e80ec93b,Giro di prova · comune,frase,{1} offre {2}: aggiudica la carta.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, st.view.lot?.by)) · {2} = st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`"
+35-prova-comune#ad8b5e5d,Giro di prova · comune,etichetta,1 gettone,,
+35-prova-comune#a2f7ae98,Giro di prova · comune,etichetta,{1} gettoni,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lot?.bid
+35-prova-comune#9be92a42,Giro di prova · comune,frase,Ora scopri una carta del tuo mazzo.,,
+35-prova-comune#4cdf6c85,Giro di prova · comune,frase,È uscita la figura «{1}». {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.card · {2} = l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.s…"
+35-prova-comune#b63ee43a,Giro di prova · comune,frase,Non l’aveva nessuno.,,
+35-prova-comune#a31dacd4,Giro di prova · comune,etichetta,la perdi,,
+35-prova-comune#51701f4f,Giro di prova · comune,etichetta,la perde,,
+35-prova-comune#b9eb0c80,Giro di prova · comune,frase,Chi ha la figura uguale la perde.,,
+35-prova-comune#0a5255fb,Giro di prova · comune,frase,Alla fine si scoprono le carte premio: chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.,,

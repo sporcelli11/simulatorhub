@@ -8,7 +8,8 @@
 01-inizio-e-menu#7d4a6212,Inizio e menu,frase,Le carte di {1} vanno lì. Il telefono di prima non apre più il posto.,,Lascia {1}: il programma ci mette un valore. {1} = m.name
 01-inizio-e-menu#2e1ea0cd,Inizio e menu,etichetta,Passa il posto,,
 01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,
-01-inizio-e-menu#d192449b,Inizio e menu,frase,Ora non si può.,,
+01-inizio-e-menu#b44892b7,Inizio e menu,nome,Tu,,
+01-inizio-e-menu#d192449b,Inizio e menu,frase,Ora non si può.,,compare 2 volte
 01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 8 volte
 01-inizio-e-menu#4a0065e3,Inizio e menu,frase,Collegamento…,,
 01-inizio-e-menu#35e33f9d,Inizio e menu,frase,Ti siedi al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = savedName().replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
@@ -40,6 +41,7 @@
 01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#774a8c07,Inizio e menu,frase,Fai un giro di prova,,
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#1188aac4,Inizio e menu,voce per lettore di schermo,Il tuo cammino: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
@@ -856,10 +858,10 @@
 07-account#93cbaeda,Account,frase,"Da ospite, se giochi fra persone, teniamo un codice anonimo del telefono, il nome e l’animale scelti e i risultati. Dopo 12 mesi senza giocare li cancelliamo.",,
 07-account#ca2188d0,Account,frase,Non teniamo il tuo indirizzo IP né la posizione. Le password non le leggiamo: teniamo solo un’impronta.,,
 07-account#84dd6d16,Account,frase,Puoi scaricare i tuoi dati e cancellare l’account quando vuoi. Le partite restano senza il tuo nome.,,
-07-account#33ab68ae,Account,frase,I dati stanno in Europa. Niente pubblicità e niente vendita dei dati.,,
+07-account#5f480ffd,Account,frase,I dati stanno in Europa. Non li vendiamo.,,
 07-account#b7cf918a,Account,titolo,Termini,,titolo: al massimo 3 parole
 07-account#782e8517,Account,frase,L’account è facoltativo e serve almeno 14 anni.,,
-07-account#6d8331ab,Account,frase,"A Desco non si gioca con il denaro. I Descoin si ricevono giocando: non si comprano, non si regalano, non si cambiano in niente.",,
+07-account#6a1e10a6,Account,frase,A Desco non si gioca con il denaro. I Descoin si ricevono giocando e non si cambiano in denaro.,,
 07-account#0018e9b9,Account,frase,Un account a testa. Chi usa più account o si mette d’accordo per vincere esce dalle classifiche.,,
 07-account#a8b9dd83,Account,frase,Nomi offensivi e comportamenti scorretti portano alla chiusura dell’account.,,
 07-account#66ea7200,Account,frase,"Le regole dei giochi sono quelle tradizionali, scritte nelle pagine delle regole.",,
@@ -926,6 +928,34 @@
 08-tv-e-trasmissione#d8ddc2b5,Collega la TV,pulsante,Prima finisci la partita,,pulsante: al massimo 2 parole
 08-tv-e-trasmissione#f6d827f1,Collega la TV,frase,"Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.",,
 08-tv-e-trasmissione#101ddf4b,Collega la TV,pulsante,Usa questo schermo come tavolo,,pulsante: al massimo 2 parole
+09-altre-schermate#b44892b7,Altro · prova-tavolo,nome,Tu,,compare 2 volte
+09-altre-schermate#636e6cf3,Altro · prova-tavolo,errore,giro di prova: {1},,Lascia {1}: il programma ci mette un valore. {1} = msg.t | DA CONTROLLARE: forse non è un testo che si vede
+09-altre-schermate#34bc51ea,Altro · prova-tavolo,etichetta,Nonna Ada,,
+09-altre-schermate#9c934e4f,Altro · prova-tavolo,etichetta,Zio Pino,,
+09-altre-schermate#bf0f8820,Altro · prova-tavolo,etichetta,Lella,,
+09-altre-schermate#66c10f6e,Altro · prova-tavolo,etichetta,Tonino,,
+09-altre-schermate#4f49d8d1,Altro · prova-tavolo,etichetta,Marisa,,
+09-altre-schermate#20830ace,Altro · prova-tavolo,errore,giro di prova: comparsa,,DA CONTROLLARE: forse non è un testo che si vede
+09-altre-schermate#d192449b,Altro · prova-tavolo,frase,Ora non si può.,,
+09-altre-schermate#16a8ec03,Altro · prova,frase,Fatto.,,
+09-altre-schermate#a81daf38,Altro · prova,frase,Aspetta un momento.,,
+09-altre-schermate#d102649b,Altro · prova,frase,Il giro di prova è finito.,,
+09-altre-schermate#099f37dd,Altro · prova,frase,Prima tocca «Avanti».,,
+09-altre-schermate#adc8ee22,Altro · prova,frase,Per ora fai la mossa accesa.,,
+09-altre-schermate#11e76951,Altro · prova,etichetta,Giro di prova{1},,Lascia {1}: il programma ci mette un valore. {1} = nome ? ` · ${nome}` : ''
+09-altre-schermate#5bbc442e,Altro · prova,pulsante,Ricomincia,,pulsante: al massimo 2 parole
+09-altre-schermate#d139555f,Altro · prova,pulsante,Gioca,,pulsante: al massimo 2 parole
+09-altre-schermate#83c96810,Altro · prova,pulsante,Indietro,,pulsante: al massimo 2 parole
+09-altre-schermate#5d6a4e0f,Altro · prova,pulsante,Avanti,,pulsante: al massimo 2 parole
+09-altre-schermate#63d903ad,Altro · prova,frase,Aspetta…,,
+09-altre-schermate#059ec215,Altro · prova,etichetta,Tocca 2 volte,,
+09-altre-schermate#475fbfbf,Altro · prova,etichetta,Tocca a te,,
+09-altre-schermate#f7164826,Altro · prova,voce per lettore di schermo,Passo,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#78269bfb,Altro · prova,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.i + 1 · {2} = p.n"
+09-altre-schermate#3aff263a,Altro · prova,voce per lettore di schermo,Ricomincia il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#e99fbe4d,Altro · prova,voce per lettore di schermo,Chiudi il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#53848d73,Altro · tovaglie,titolo,Tovaglia,,titolo: al massimo 3 parole | compare 2 volte
+09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,
 10-gioco-briscola#1b9c6239,Briscola · regole del motore,nome,Briscola,,compare 2 volte
 10-gioco-briscola#79853725,Briscola · scelte prima del via,opzione (domanda),Quante smazzate?,,domanda breve
 10-gioco-briscola#61dfb0b4,Briscola · scelte prima del via,opzione (scelta),Una smazzata,,
@@ -2403,6 +2433,101 @@
 30-regole-tressette#97c08737,Regole · Tressette,parola del gioco,Napoletana,,
 30-regole-tressette#6c2c2c82,Regole · Tressette,parola del gioco,"asso, due e tre dello stesso seme.",,
 30-regole-tressette#75a47bf1,Regole · Tressette,regola,Tressette,,regola: circa 20 parole al massimo | compare 2 volte
+35-prova-briscola#33b7f602,Giro di prova · Briscola,frase,La carta sotto il mazzo dice la briscola: {1}. Batte gli altri semi.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[suitOf(st.view.briscola)]
+35-prova-briscola#21d2f178,Giro di prova · Briscola,frase,Le tue 3 carte. Ne giochi una per volta.,,
+35-prova-briscola#37a455b8,Giro di prova · Briscola,frase,Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-briscola#1de29e7f,Giro di prova · Briscola,frase,{1} risponde con la carta che vuole.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-briscola#19299469,Giro di prova · Briscola,frase,La presa è finita.,,
+35-prova-briscola#90da091e,Giro di prova · Briscola,frase,{1}: {2} punti. Chi prende pesca e gioca per primo.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}` · {2} = pt"
+35-prova-briscola#3acd05a9,Giro di prova · Briscola,etichetta,Hai preso tu,,
+35-prova-briscola#e60e1e71,Giro di prova · Briscola,etichetta,Ha preso {1},,Lascia {1}: il programma ci mette un valore. {1} = chi
+35-prova-briscola#f928cc3c,Giro di prova · Briscola,frase,Si va avanti così fino all’ultima carta. Vince chi fa più di 60 punti su 120.,,
+35-prova-burraco#2c562d60,Giro di prova · Burraco,frase,"Giochi in coppia con {1}. Hai 11 carte; da parte ci sono 2 pozzetti.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
+35-prova-burraco#4a48a0ce,Giro di prova · Burraco,frase,Ogni turno comincia pescando. Pesca dal tallone.,,
+35-prova-burraco#e07a873d,Giro di prova · Burraco,frase,"Hai tre carte di fila dello stesso seme: è una scala. Toccale una per una, poi cala.",,
+35-prova-burraco#120edbbb,Giro di prova · Burraco,frase,"Il turno finisce con uno scarto. Tocca {1}, poi gli scarti.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-burraco#8de31357,Giro di prova · Burraco,frase,Giocano gli altri tre.,,
+35-prova-burraco#1e956966,Giro di prova · Burraco,frase,Un gioco di almeno 7 carte è un burraco. Per chiudere servono il pozzetto e almeno un burraco. Si gioca fino a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
+35-prova-comune#ef43bd9a,Giro di prova · comune,etichetta,il computer,,
+35-prova-comune#dfc47ff3,Giro di prova · comune,etichetta,Il computer,,
+35-prova-comune#ec96a35d,Giro di prova · comune,frase,Con {1} prendi {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take)"
+35-prova-comune#b313d12e,Giro di prova · comune,frase,Con queste carte non prendi niente: lascia in tavola {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-comune#05e5e5b7,Giro di prova · comune,frase,Tocca di nuovo a te.,,
+35-prova-comune#7283fb7a,Giro di prova · comune,frase,{1} {2} preso {3} con {4}.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = Maiuscola(chi) · {2} = chi === 'tu' ? 'hai' : 'ha' · {3} = elenco(l.take) · {4} = la(l.card)"
+35-prova-comune#58d86975,Giro di prova · comune,frase,{1} {2} lasciato in tavola {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = Maiuscola(chi) · {2} = chi === 'tu' ? 'hai' : 'ha' · {3} = la(l.card)"
+35-prova-comune#32e6b757,Giro di prova · comune,frase,"Asso 1 punto; tre, due e figure un terzo.",,
+35-prova-comune#2681be41,Giro di prova · comune,etichetta,e mezzo,,
+35-prova-comune#23536c5e,Giro di prova · comune,frase,"Sei il banco: gli altri giocano prima, tu per ultimo. Ognuno ha messo in gioco un gettone.",,
+35-prova-comune#093bff88,Giro di prova · comune,frase,"Asso 1, dal 2 al 7 il loro numero, le figure mezzo punto. Oltre sette e mezzo sballi.",,
+35-prova-comune#028adcd6,Giro di prova · comune,frase,"Tocca a te. Hai {1}: è poco, chiedi una carta.",,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
+35-prova-comune#5beed6cd,Giro di prova · comune,frase,Hai {1}: fermati.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st)) | compare 2 volte
+35-prova-comune#0c9c80ec,Giro di prova · comune,frase,Ora hai {1}: chiedi ancora.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
+35-prova-comune#81708ece,Giro di prova · comune,frase,Ora hai {1}: fermati.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
+35-prova-comune#9f794b61,Giro di prova · comune,frase,"{1} Chi ha più punti del banco riceve un gettone, gli altri lo cedono.",,Lascia {1}: il programma ci mette un valore. {1} = t > 7.5 ? 'Hai sballato: dai un gettone a chi è rimasto in gioco.' : …
+35-prova-comune#e1c3fe47,Giro di prova · comune,frase,Hai sballato: dai un gettone a chi è rimasto in gioco.,,
+35-prova-comune#bde6aaae,Giro di prova · comune,frase,Hai {1}.,,Lascia {1}: il programma ci mette un valore. {1} = numero(t)
+35-prova-comune#6ff8135e,Giro di prova · comune,frase,I gettoni non valgono niente: servono a contare. Dopo 10 mani vince chi ne ha di più.,,
+35-prova-comune#48141b56,Giro di prova · comune,frase,Hai 13 carte. Devi fare scale dello stesso seme e tris.,,
+35-prova-comune#4a48a0ce,Giro di prova · comune,frase,Ogni turno comincia pescando. Pesca dal tallone.,,
+35-prova-comune#c6bc5c3d,Giro di prova · comune,frase,La prima volta che cali devi aprire: giochi che valgono almeno 40 punti.,,
+35-prova-comune#f32c27c3,Giro di prova · comune,frase,"Il turno finisce con uno scarto. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-comune#6a3eb993,Giro di prova · comune,frase,"Giocano gli altri: pescano, calano se possono, scartano.",,
+35-prova-comune#c264fc42,Giro di prova · comune,frase,Chi scarta l’ultima carta chiude. Gli altri contano le carte rimaste in mano: a 101 punti sei fuori.,,
+35-prova-comune#22002cb6,Giro di prova · comune,frase,Le tue figure. Qui tutti vedono le figure di tutti.,,
+35-prova-comune#cfe7fb0a,Giro di prova · comune,frase,Sei il mercante. Metti all’asta la carta avanzata.,,
+35-prova-comune#75540410,Giro di prova · comune,frase,Gli altri offrono gettoni.,,
+35-prova-comune#e80ec93b,Giro di prova · comune,frase,{1} offre {2}: aggiudica la carta.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, st.view.lot?.by)) · {2} = st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`"
+35-prova-comune#ad8b5e5d,Giro di prova · comune,etichetta,1 gettone,,
+35-prova-comune#a2f7ae98,Giro di prova · comune,etichetta,{1} gettoni,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lot?.bid
+35-prova-comune#9be92a42,Giro di prova · comune,frase,Ora scopri una carta del tuo mazzo.,,
+35-prova-comune#4cdf6c85,Giro di prova · comune,frase,È uscita la figura «{1}». {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.card · {2} = l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.s…"
+35-prova-comune#b63ee43a,Giro di prova · comune,frase,Non l’aveva nessuno.,,
+35-prova-comune#a31dacd4,Giro di prova · comune,etichetta,la perdi,,
+35-prova-comune#51701f4f,Giro di prova · comune,etichetta,la perde,,
+35-prova-comune#b9eb0c80,Giro di prova · comune,frase,Chi ha la figura uguale la perde.,,
+35-prova-comune#0a5255fb,Giro di prova · comune,frase,Alla fine si scoprono le carte premio: chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.,,
+35-prova-cucu#ea651e79,Giro di prova · Cucù,frase,"Hai una carta sola, coperta per gli altri. Il re è la più alta, l’asso la più bassa.",,
+35-prova-cucu#1a46ae4e,Giro di prova · Cucù,frase,"{1} è basso: scambialo con {2}. Tocca la carta, poi il suo posto.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(VALE[rankOf(st.view.card)] === 'asso' ? 'l’asso' : `il ${VA… · {2} = nomeDi(st, st.view.next)"
+35-prova-cucu#e2ffccfa,Giro di prova · Cucù,frase,{1} è alto: tienilo.,,Lascia {1}: il programma ci mette un valore. {1} = Maiuscola(`il ${VALE[rankOf(st.view.card)]}`)
+35-prova-cucu#d7c4f40a,Giro di prova · Cucù,frase,Gli altri tengono o scambiano con chi viene dopo. Chi ha un re dice «cucù!» e non scambia.,,
+35-prova-cucu#b71a2c6e,Giro di prova · Cucù,frase,Si scoprono le carte.,,
+35-prova-cucu#39172031,Giro di prova · Cucù,frase,Carte scoperte. La più bassa è di {1}: {2} una vita.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi.join(' e ') · {2} = chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? '…"
+35-prova-cucu#3f12603c,Giro di prova · Cucù,frase,Chi resta senza vite esce. Vince l’ultimo rimasto.,,
+35-prova-rubamazzo#6d4fed18,Giro di prova · Rubamazzo,frase,In tavola ci sono 4 carte scoperte.,,
+35-prova-rubamazzo#7167994d,Giro di prova · Rubamazzo,frase,Le tue 3 carte. Prendi solo la carta di pari valore.,,
+35-prova-rubamazzo#ec96a35d,Giro di prova · Rubamazzo,frase,Con {1} prendi {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take) | compare 2 volte"
+35-prova-rubamazzo#2cddf045,Giro di prova · Rubamazzo,frase,Non hai carte uguali a quelle in tavola: lascia {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-rubamazzo#535ed8f5,Giro di prova · Rubamazzo,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-rubamazzo#4f906f25,Giro di prova · Rubamazzo,frase,{1} ti ha rubato il mazzetto: aveva una carta uguale a quella in cima.,,Lascia {1}: il programma ci mette un valore. {1} = Maiuscola(chi)
+35-prova-rubamazzo#ac5f8db0,Giro di prova · Rubamazzo,frase,"Le carte prese vanno nel mazzetto, scoperte. Chi ha una carta uguale a quella in cima te lo ruba.",,
+35-prova-rubamazzo#e1e311dd,Giro di prova · Rubamazzo,frase,Hai una carta uguale a quella in cima al mazzetto di {1}: rubalo.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, a.ruba)"
+35-prova-rubamazzo#8569fd5c,Giro di prova · Rubamazzo,frase,Lascia in tavola {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-rubamazzo#03d7bf29,Giro di prova · Rubamazzo,frase,Finite le carte vince chi ne ha di più nel mazzetto.,,
+35-prova-scopa#6d4fed18,Giro di prova · Scopa,frase,In tavola ci sono 4 carte scoperte.,,
+35-prova-scopa#a7ac32bc,Giro di prova · Scopa,frase,"Le tue 3 carte. Con una carta prendi quella uguale, o più carte che sommate fanno il suo valore.",,
+35-prova-scopa#535ed8f5,Giro di prova · Scopa,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-scopa#78ee66d8,Giro di prova · Scopa,frase,{1} Chi svuota la tavola fa scopa: 1 punto.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
+35-prova-scopa#732c954d,Giro di prova · Scopa,frase,"Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
+35-prova-scopone#ca27b3f4,Giro di prova · Scopone,frase,"Giochi in coppia con {1}, seduto di fronte.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
+35-prova-scopone#8b26794f,Giro di prova · Scopone,frase,Hai 10 carte e la tavola è vuota. Non si pesca.,,
+35-prova-scopone#8de31357,Giro di prova · Scopone,frase,Giocano gli altri tre.,,
+35-prova-scopone#aafb243c,Giro di prova · Scopone,frase,{1} Si prende come nella Scopa: la carta uguale o la somma.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
+35-prova-scopone#cff77163,Giro di prova · Scopone,frase,"A fine smazzata contano carte, denari, settebello, primiera e scope. Vince la coppia che arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
+35-prova-tombola#8637b918,Giro di prova · Tombola,frase,Le tue 2 cartelle. I numeri usciti si segnano da soli.,,
+35-prova-tombola#af89cb16,Giro di prova · Tombola,frase,Tieni tu il banco: estrai un numero.,,
+35-prova-tombola#a595af06,Giro di prova · Tombola,frase,È uscito il {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.last
+35-prova-tombola#cf37912b,Giro di prova · Tombola,frase,Estrai ancora.,,
+35-prova-tombola#8ee6c87c,Giro di prova · Tombola,frase,E ancora.,,
+35-prova-tombola#d48f7e21,Giro di prova · Tombola,frase,"I premi, in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella.",,
+35-prova-tombola#2772d7a1,Giro di prova · Tombola,frase,Ogni premio va al primo che lo fa.,,
+35-prova-tressette#ca27b3f4,Giro di prova · Tressette,frase,"Giochi in coppia con {1}, seduto di fronte.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
+35-prova-tressette#0ee83620,Giro di prova · Tressette,frase,"Hai 10 carte. Non c’è briscola. Dalla più forte: tre, due, asso, re, cavallo, fante, poi 7, 6, 5, 4.",,
+35-prova-tressette#5e1dce91,Giro di prova · Tressette,frase,Apri tu la presa. Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-tressette#3cfdd950,Giro di prova · Tressette,frase,"Gli altri devono rispondere al seme. Chi non ce l’ha gioca quello che vuole, ma non prende.",,
+35-prova-tressette#6f61d986,Giro di prova · Tressette,frase,{1}: la carta più alta del seme giocato per primo.,,Lascia {1}: il programma ci mette un valore. {1} = chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`
+35-prova-tressette#3acd05a9,Giro di prova · Tressette,etichetta,Hai preso tu,,
+35-prova-tressette#e60e1e71,Giro di prova · Tressette,etichetta,Ha preso {1},,Lascia {1}: il programma ci mette un valore. {1} = chi
+35-prova-tressette#85167812,Giro di prova · Tressette,frase,Contano anche l’ultima presa e le accuse. Vince la coppia che arriva a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
 40-giocatore#0e3ba829,Giocatore · avatar,etichetta,Volpe,,
 40-giocatore#add13876,Giocatore · avatar,etichetta,Gatto,,
 40-giocatore#c154f7de,Giocatore · avatar,etichetta,Orso,,
@@ -2450,6 +2575,8 @@
 40-giocatore#b2741dbf,Giocatore · reazioni,frase,Un attimo!,,
 40-giocatore#71962405,Giocatore · reazioni,frase,Grazie!,,
 40-giocatore#1744effd,Giocatore · reazioni,frase,Ciao a tutti!,,
+40-giocatore#daba544d,Giocatore · tovaglie,etichetta,Verde,,
+40-giocatore#7e3640ea,Giocatore · tovaglie,etichetta,Natale,,
 50-app-android#8872a8e3,App Android,avviso,Hai già l'ultima versione (,,
 50-app-android#4b816ed8,App Android,avviso,Non riesco a controllare gli aggiornamenti. Controlla la connessione e riprova.,,
 50-app-android#cb8eee0c,App Android,titolo,Aggiornamento disponibile,,titolo: al massimo 3 parole
@@ -2516,7 +2643,7 @@
 90-errori-del-tavolo#4432cb8f,Tavolo (server) · errori e nomi,errore,Sceglie il capotavola.,,
 90-errori-del-tavolo#177a10b8,Tavolo (server) · errori e nomi,errore,C’è una partita in corso.,,compare 11 volte
 90-errori-del-tavolo#1de841d8,Tavolo (server) · errori e nomi,errore,Gioco non disponibile.,,compare 2 volte
-90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 12 volte
+90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 13 volte
 90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
 90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 2 volte
 90-errori-del-tavolo#05e3732d,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è il computer.,,
@@ -2541,6 +2668,7 @@
 90-errori-del-tavolo#14fd369f,Tavolo (server) · errori e nomi,errore,Questa lega è finita.,,
 90-errori-del-tavolo#c9db67f1,Tavolo (server) · errori e nomi,errore,Scegli Aspettiamo o Gioca il computer.,,
 90-errori-del-tavolo#0af56965,Tavolo (server) · errori e nomi,errore,Scegli Normale o Calmo.,,
+90-errori-del-tavolo#d050d10f,Tavolo (server) · errori e nomi,errore,Questa tovaglia oggi non c’è.,,
 90-errori-del-tavolo#8c0f2823,Tavolo (server) · errori e nomi,errore,Le coppie le fa il capotavola.,,
 90-errori-del-tavolo#8f7d5976,Tavolo (server) · errori e nomi,errore,"In questo gioco, con chi è al tavolo, non si gioca a coppie.",,
 90-errori-del-tavolo#9a9e1771,Tavolo (server) · errori e nomi,errore,Ogni coppia ha due persone del tavolo.,,

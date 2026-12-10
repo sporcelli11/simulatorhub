@@ -1,0 +1,9 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-tressette#ca27b3f4,Giro di prova · Tressette,frase,"Giochi in coppia con {1}, seduto di fronte.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
+35-prova-tressette#0ee83620,Giro di prova · Tressette,frase,"Hai 10 carte. Non c’è briscola. Dalla più forte: tre, due, asso, re, cavallo, fante, poi 7, 6, 5, 4.",,
+35-prova-tressette#5e1dce91,Giro di prova · Tressette,frase,Apri tu la presa. Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-tressette#3cfdd950,Giro di prova · Tressette,frase,"Gli altri devono rispondere al seme. Chi non ce l’ha gioca quello che vuole, ma non prende.",,
+35-prova-tressette#6f61d986,Giro di prova · Tressette,frase,{1}: la carta più alta del seme giocato per primo.,,Lascia {1}: il programma ci mette un valore. {1} = chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`
+35-prova-tressette#3acd05a9,Giro di prova · Tressette,etichetta,Hai preso tu,,
+35-prova-tressette#e60e1e71,Giro di prova · Tressette,etichetta,Ha preso {1},,Lascia {1}: il programma ci mette un valore. {1} = chi
+35-prova-tressette#85167812,Giro di prova · Tressette,frase,Contano anche l’ultima presa e le accuse. Vince la coppia che arriva a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target

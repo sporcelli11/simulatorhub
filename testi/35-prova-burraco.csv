@@ -1,0 +1,7 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-burraco#2c562d60,Giro di prova · Burraco,frase,"Giochi in coppia con {1}. Hai 11 carte; da parte ci sono 2 pozzetti.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
+35-prova-burraco#4a48a0ce,Giro di prova · Burraco,frase,Ogni turno comincia pescando. Pesca dal tallone.,,
+35-prova-burraco#e07a873d,Giro di prova · Burraco,frase,"Hai tre carte di fila dello stesso seme: è una scala. Toccale una per una, poi cala.",,
+35-prova-burraco#120edbbb,Giro di prova · Burraco,frase,"Il turno finisce con uno scarto. Tocca {1}, poi gli scarti.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-burraco#8de31357,Giro di prova · Burraco,frase,Giocano gli altri tre.,,
+35-prova-burraco#1e956966,Giro di prova · Burraco,frase,Un gioco di almeno 7 carte è un burraco. Per chiudere servono il pozzetto e almeno un burraco. Si gioca fino a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target

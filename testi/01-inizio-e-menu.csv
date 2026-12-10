@@ -8,7 +8,8 @@
 01-inizio-e-menu#7d4a6212,Inizio e menu,frase,Le carte di {1} vanno lì. Il telefono di prima non apre più il posto.,,Lascia {1}: il programma ci mette un valore. {1} = m.name
 01-inizio-e-menu#2e1ea0cd,Inizio e menu,etichetta,Passa il posto,,
 01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,
-01-inizio-e-menu#d192449b,Inizio e menu,frase,Ora non si può.,,
+01-inizio-e-menu#b44892b7,Inizio e menu,nome,Tu,,
+01-inizio-e-menu#d192449b,Inizio e menu,frase,Ora non si può.,,compare 2 volte
 01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 8 volte
 01-inizio-e-menu#4a0065e3,Inizio e menu,frase,Collegamento…,,
 01-inizio-e-menu#35e33f9d,Inizio e menu,frase,Ti siedi al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = savedName().replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
@@ -40,6 +41,7 @@
 01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#774a8c07,Inizio e menu,frase,Fai un giro di prova,,
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#1188aac4,Inizio e menu,voce per lettore di schermo,Il tuo cammino: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole

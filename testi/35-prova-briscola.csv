@@ -1,0 +1,10 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-briscola#33b7f602,Giro di prova · Briscola,frase,La carta sotto il mazzo dice la briscola: {1}. Batte gli altri semi.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[suitOf(st.view.briscola)]
+35-prova-briscola#21d2f178,Giro di prova · Briscola,frase,Le tue 3 carte. Ne giochi una per volta.,,
+35-prova-briscola#37a455b8,Giro di prova · Briscola,frase,Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-briscola#1de29e7f,Giro di prova · Briscola,frase,{1} risponde con la carta che vuole.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-briscola#19299469,Giro di prova · Briscola,frase,La presa è finita.,,
+35-prova-briscola#90da091e,Giro di prova · Briscola,frase,{1}: {2} punti. Chi prende pesca e gioca per primo.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}` · {2} = pt"
+35-prova-briscola#3acd05a9,Giro di prova · Briscola,etichetta,Hai preso tu,,
+35-prova-briscola#e60e1e71,Giro di prova · Briscola,etichetta,Ha preso {1},,Lascia {1}: il programma ci mette un valore. {1} = chi
+35-prova-briscola#f928cc3c,Giro di prova · Briscola,frase,Si va avanti così fino all’ultima carta. Vince chi fa più di 60 punti su 120.,,

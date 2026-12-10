@@ -1,0 +1,29 @@
+﻿id,dove,tipo,testo,nuovo,note
+09-altre-schermate#b44892b7,Altro · prova-tavolo,nome,Tu,,compare 2 volte
+09-altre-schermate#636e6cf3,Altro · prova-tavolo,errore,giro di prova: {1},,Lascia {1}: il programma ci mette un valore. {1} = msg.t | DA CONTROLLARE: forse non è un testo che si vede
+09-altre-schermate#34bc51ea,Altro · prova-tavolo,etichetta,Nonna Ada,,
+09-altre-schermate#9c934e4f,Altro · prova-tavolo,etichetta,Zio Pino,,
+09-altre-schermate#bf0f8820,Altro · prova-tavolo,etichetta,Lella,,
+09-altre-schermate#66c10f6e,Altro · prova-tavolo,etichetta,Tonino,,
+09-altre-schermate#4f49d8d1,Altro · prova-tavolo,etichetta,Marisa,,
+09-altre-schermate#20830ace,Altro · prova-tavolo,errore,giro di prova: comparsa,,DA CONTROLLARE: forse non è un testo che si vede
+09-altre-schermate#d192449b,Altro · prova-tavolo,frase,Ora non si può.,,
+09-altre-schermate#16a8ec03,Altro · prova,frase,Fatto.,,
+09-altre-schermate#a81daf38,Altro · prova,frase,Aspetta un momento.,,
+09-altre-schermate#d102649b,Altro · prova,frase,Il giro di prova è finito.,,
+09-altre-schermate#099f37dd,Altro · prova,frase,Prima tocca «Avanti».,,
+09-altre-schermate#adc8ee22,Altro · prova,frase,Per ora fai la mossa accesa.,,
+09-altre-schermate#11e76951,Altro · prova,etichetta,Giro di prova{1},,Lascia {1}: il programma ci mette un valore. {1} = nome ? ` · ${nome}` : ''
+09-altre-schermate#5bbc442e,Altro · prova,pulsante,Ricomincia,,pulsante: al massimo 2 parole
+09-altre-schermate#d139555f,Altro · prova,pulsante,Gioca,,pulsante: al massimo 2 parole
+09-altre-schermate#83c96810,Altro · prova,pulsante,Indietro,,pulsante: al massimo 2 parole
+09-altre-schermate#5d6a4e0f,Altro · prova,pulsante,Avanti,,pulsante: al massimo 2 parole
+09-altre-schermate#63d903ad,Altro · prova,frase,Aspetta…,,
+09-altre-schermate#059ec215,Altro · prova,etichetta,Tocca 2 volte,,
+09-altre-schermate#475fbfbf,Altro · prova,etichetta,Tocca a te,,
+09-altre-schermate#f7164826,Altro · prova,voce per lettore di schermo,Passo,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#78269bfb,Altro · prova,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.i + 1 · {2} = p.n"
+09-altre-schermate#3aff263a,Altro · prova,voce per lettore di schermo,Ricomincia il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#e99fbe4d,Altro · prova,voce per lettore di schermo,Chiudi il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#53848d73,Altro · tovaglie,titolo,Tovaglia,,titolo: al massimo 3 parole | compare 2 volte
+09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,

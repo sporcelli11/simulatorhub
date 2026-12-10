@@ -1,0 +1,8 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-tombola#8637b918,Giro di prova · Tombola,frase,Le tue 2 cartelle. I numeri usciti si segnano da soli.,,
+35-prova-tombola#af89cb16,Giro di prova · Tombola,frase,Tieni tu il banco: estrai un numero.,,
+35-prova-tombola#a595af06,Giro di prova · Tombola,frase,È uscito il {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.last
+35-prova-tombola#cf37912b,Giro di prova · Tombola,frase,Estrai ancora.,,
+35-prova-tombola#8ee6c87c,Giro di prova · Tombola,frase,E ancora.,,
+35-prova-tombola#d48f7e21,Giro di prova · Tombola,frase,"I premi, in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella.",,
+35-prova-tombola#2772d7a1,Giro di prova · Tombola,frase,Ogni premio va al primo che lo fa.,,

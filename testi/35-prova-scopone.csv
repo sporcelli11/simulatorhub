@@ -1,0 +1,6 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-scopone#ca27b3f4,Giro di prova · Scopone,frase,"Giochi in coppia con {1}, seduto di fronte.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
+35-prova-scopone#8b26794f,Giro di prova · Scopone,frase,Hai 10 carte e la tavola è vuota. Non si pesca.,,
+35-prova-scopone#8de31357,Giro di prova · Scopone,frase,Giocano gli altri tre.,,
+35-prova-scopone#aafb243c,Giro di prova · Scopone,frase,{1} Si prende come nella Scopa: la carta uguale o la somma.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
+35-prova-scopone#cff77163,Giro di prova · Scopone,frase,"A fine smazzata contano carte, denari, settebello, primiera e scope. Vince la coppia che arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target

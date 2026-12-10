@@ -1,0 +1,6 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-scopa#6d4fed18,Giro di prova · Scopa,frase,In tavola ci sono 4 carte scoperte.,,
+35-prova-scopa#a7ac32bc,Giro di prova · Scopa,frase,"Le tue 3 carte. Con una carta prendi quella uguale, o più carte che sommate fanno il suo valore.",,
+35-prova-scopa#535ed8f5,Giro di prova · Scopa,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-scopa#78ee66d8,Giro di prova · Scopa,frase,{1} Chi svuota la tavola fa scopa: 1 punto.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
+35-prova-scopa#732c954d,Giro di prova · Scopa,frase,"Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
