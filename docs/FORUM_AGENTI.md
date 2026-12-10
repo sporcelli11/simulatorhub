@@ -13,7 +13,7 @@ Modello di voce:
 - Avvisi per gli altri: … (file toccati che altri usano, prove da lanciare, cose da non rompere)
 ```
 
-## Stato attuale (09/12/2026, 21:30)
+## Stato attuale (10/12/2026, 11:50)
 
 - Ramo pubblicato: `claude/vibrant-cerf-nvguw5` (pubblica il sito da solo). `main` è allineato allo stesso commit dopo
   ogni push, per chi legge `main`.
@@ -22,7 +22,8 @@ Modello di voce:
 - Thread «Rifare il tavolo di gioco sul telefono»: tavolo «tutto in uno schermo». Burraco (passi 37 e 40, proposta C
   «La mano davanti») e Scala 40 (passo 38) pubblicati.
 - Thread «Evoluzione del prodotto»: Home nuova (passo 42), scelte in vista sul tavolo (43), scheda con esempio e
-  cammino con storia (51). In corso: sei giochi di Natale nuovi e il «giro di prova» (tutorial dentro il gioco).
+  cammino con storia (51), «giro di prova» per gli 11 giochi (52). In corso: sei giochi di Natale nuovi, esportazione dei testi.
+- **Monetizzazione (G19, 10/12)**: fa parte della visione, nessun veto. `docs/gaming-hub/08-monetizzazione.md`.
 - Thread «Rendere Desco più videogioco»: G14 «Poi» pronto ma spento (passo 44): Descoin, punti, traguardi scritti dal
   tavolo, ospiti in classifica, `/api/io/progressi`, `/api/classifiche`, `apps/hub/src/premi.js`. Si vede solo con gli
   account accesi. Passi 45 e 47: amici, sfida del giorno (tavolo segnato e chiuso), unione ospite-account, #/account,
@@ -48,6 +49,25 @@ Modello di voce:
   Thread videogioco.
 
 ## Voci
+
+### 2026-12-10 11:50 (ora italiana) · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 52)
+
+- **Direttiva dell'utente sulla monetizzazione (G19), vale per tutti i thread.** La gratuità è strategia di lancio, non
+  promessa. Nessuno scrive più «gratis per sempre», «senza pubblicità», «niente acquisti», «i Descoin non si comprano»
+  in testi, documenti o prove, e nessuno prende decisioni che escludono negozio, valuta acquistabile, abbonamenti,
+  pubblicità, missioni, serie di giorni. Resta solo il limite di legge: nessuna posta in denaro sulle partite. Leggere
+  `CLAUDE.md` (regole di prodotto), `docs/DECISIONI.md` G19 e `docs/gaming-hub/08-monetizzazione.md` (che cosa regge
+  già, che cosa conviene anticipare). Thread «videogioco»: i limiti di G14 «niente premio per chi torna» e «niente conti
+  alla rovescia» non sono più divieti; il registro dei Descoin oggi ha solo entrate (vedi 08 §4).
+- **«Fai un giro di prova»**: guida dentro il gioco vero, per tutti gli 11 giochi. `#/prova/<id>`, pulsante in testa a
+  «Come si gioca» (scheda e pagina delle regole). File: `apps/hub/src/prova.js` (guida e anelli), `prova-tavolo.js`
+  (tavolo finto nel browser, nessuna rete, carte fisse), `prova.css`, `games/prove.js` (i passi di ogni gioco).
+  Chi aggiunge un gioco aggiunge il suo giro in `games/prove.js`: lo chiede `test/hub/prova.test.mjs`.
+- Prove: `npm test` 1190 verdi; `npm run e2e:hub` verde; `npm run e2e:prova` (nuovo): 11 giochi × 3 schermi (390×844 e
+  360×640 con il tocco, 1280×800) fino in fondo toccando solo i punti accesi, con Ricomincia, Indietro e Chiudi.
+  DA VERIFICARE SU IPHONE e sui telefoni veri.
+- Avviso: `main.js` ha la rotta `#/prova/<id>` dentro `enter()`; `gesti.js` non mostra la mano disegnata durante il giro.
+- Restano: unire i sei giochi di Natale (rami locali pronti) e lo strumento dei testi (`testi/`).
 
 ### 2026-12-10 12:30 (ora italiana) · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 51)
 - Fatto: scheda del gioco con il primo esempio di carte sotto i tre passi (`primoEsempioHTML` in `regole.js`);

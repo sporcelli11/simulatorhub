@@ -1,6 +1,8 @@
 // «Niente muri» e «dire quello che è già vero» (docs/gaming-hub/concorrenza/01-voce-degli-utenti.md §6.1, voce 10;
-// schemi P35, P06, P04, P01). Desco è gratis, senza pubblicità e senza account, e il computer gioca con la sua sola
-// vista: il prodotto lo dice, una volta, dove serve. Qui:
+// schemi P35, P06, P04, P01). Il computer gioca con la sua sola vista: il prodotto lo dice, una volta, dove serve.
+// ATTENZIONE (G19, 10/12/2026): la monetizzazione fa parte della visione. Questa prova NON è un divieto di vendere:
+// controlla solo che oggi, con niente in vendita, non compaiano per sbaglio parole di cose che non esistono. Quando
+// l'utente accende negozio, abbonamento o contenuti premium, l'elenco MURI qui sotto si aggiorna o si toglie. Qui:
 //   - nei testi che si leggono non compaiono le parole dei muri a pagamento dei concorrenti (Premium, VIP, Gold,
 //     abbonamento, sblocca): nelle pagine disegnate e nei file che hanno testi visibili;
 //   - le righe nuove ci sono: sotto il marchio, nell'invito, nella descrizione della pagina, in «Come funziona», nelle

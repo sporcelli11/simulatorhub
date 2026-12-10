@@ -67,11 +67,12 @@ dell'hub diventa rossa; il resto dell'identità non cambia. Pacchetto minimo per
 
 ## 7. Come si sostiene (compatibile con la visione)
 
-Proposta: **gratuito per giocare in casa**, con costi di gestione bassi (stima in `ricerca/fattibilita-tecnica.md`:
-piano gratuito fino a qualche centinaio di partite al giorno, poi circa 5 $ al mese). Possibili entrate future, tutte
-senza toccare le regole né introdurre denaro nei giochi: mazzi e tavoli decorativi, pacchetti regionali, un
-abbonamento «famiglia» per statistiche e tornei privati. Niente pubblicità durante le partite, niente acquisto di
-gettoni. **DECISIONE** rimandata: non serve per le prime fasi.
+**Aggiornato il 10/12/2026 (direttiva dell'utente, `docs/DECISIONI.md` G19).** Desco è un prodotto con un potenziale
+commerciale: la gratuità di oggi è la strategia di lancio, non una promessa. Costi di gestione bassi (stima in
+`ricerca/fattibilita-tecnica.md`). Entrate previste, da accendere per gradi quando lo decide l'utente: negozio di
+personalizzazioni, valuta virtuale anche acquistabile, microtransazioni, abbonamento, contenuti premium, pubblicità
+non invadente e con ricompensa, eventi e tornei. Unico limite fisso: nessuna posta in denaro sulle partite (legge).
+Dettaglio in `08-monetizzazione.md`.
 
 ## 8. Decisioni prese da me (reversibili) e decisioni che spettano all'utente
 

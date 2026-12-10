@@ -284,11 +284,11 @@ Pagina privata «Desco più videogioco» (https://claude.ai/artifact/S15SQ5x9Xdf
 - **Descoin** («Poi», con l'account): 500 all'inizio, si ricevono giocando (10-25 a partita, il doppio a chi vince),
   tetto di 1.500 a settimana (500 contro il computer, tetto a parte). Non servono per entrare nelle partite, non si
   regalano, non si cambiano in premi veri. Solo con l'account: l'ospite vede l'invito a crearlo.
-- **Guadagnare**: acquisti diretti in euro a prezzo fisso e l'abbonamento «Desco Più», solo per cose da guardare (dorsi,
-  panni, cornici, temi). Niente gemme né seconda moneta; i Descoin non si vendono mai.
-- **Fisse**: mai una posta sulle partite, mai premi a sorte, mai vantaggi in partita, niente conti alla rovescia, niente
-  premio per chi torna ogni giorno, acquisti spenti di base fra i 14 e i 17 anni. Prima di vendere qualcosa serve il
-  controllo di un legale.
+- **Guadagnare** e **Fisse**: *superate da G19 (10/12/2026)*. Il testo di allora era: acquisti diretti in euro e
+  abbonamento «Desco Più» solo per cose da guardare, niente seconda moneta, Descoin mai in vendita; mai premi a sorte,
+  mai vantaggi in partita, niente conti alla rovescia, niente premio per chi torna ogni giorno, acquisti spenti di base
+  fra i 14 e i 17 anni. Di queste resta ferma solo «mai una posta in denaro sulle partite» (legge). Le altre non sono
+  più divieti: sono scelte aperte che spettano all'utente.
 
 ### G14 · «Poi» pronto ma spento (09/12/2026, scelta dell'utente: «'Poi' pronto ma spento», poi «Procedi»)
 
@@ -419,3 +419,28 @@ In alto l'animale con il livello, verso «Il tuo cammino». Il tetto di 15 parol
   verso la lista completa. Il conto di tutto il sito non esiste ancora: l'ordine viene dalle partite fatte sul
   dispositivo (`piuGiocati()` in `menu.js`), poi dal catalogo. Da fare con le statistiche: il tavolo conta le partite
   per gioco e la Home legge quell'ordine.
+
+## G19 · 10/12/2026 · La monetizzazione fa parte della visione (direttiva dell'utente)
+
+Parole dell'utente: «La gratuità iniziale è una strategia di lancio, non una promessa per sempre. La monetizzazione
+futura è parte integrante della visione del prodotto e nessun agente deve prendere decisioni che la escludano senza una
+mia esplicita autorizzazione.»
+
+- **Niente veti**: non sono requisiti del prodotto «gratis per sempre», «senza pubblicità», «niente acquisti», «niente
+  vantaggi a pagamento», «niente negozio o economia virtuale». Chi li trova in un documento, in un testo o in una prova
+  li toglie.
+- **Che cosa deve restare possibile**: livelli ed esperienza, missioni del giorno e della settimana, traguardi, sfide,
+  classifiche, serie di giorni; negozio; valuta virtuale anche acquistabile; microtransazioni; personalizzazione
+  (avatar, temi, tavoli, mazzi, effetti, distintivi); abbonamenti; pubblicità non invadente e con ricompensa; eventi,
+  tornei e stagioni.
+- **Tempi**: oggi la priorità resta il gioco. Niente di tutto questo si accende senza una decisione dell'utente, e chi
+  non spende deve poter giocare bene.
+- **Supera**: in G14 le voci «Guadagnare» e «Fisse» (tranne la posta in denaro) e i limiti «niente premio per chi torna
+  ogni giorno», «niente conti alla rovescia», «Descoin mai in vendita»; in `03-strategia.md` §7 «niente pubblicità
+  durante le partite, niente acquisto di gettoni».
+- **Resta, perché è legge e non stile**: nessuna posta in denaro sulle partite e nessuna valuta che si cambia in denaro
+  o in premi veri (sarebbe gioco con vincita in denaro, riservato ai concessionari); controllo di un legale prima di
+  vendere (minori di 18 anni, diritto di recesso, premi a sorte, regole dei negozi delle app, consenso per la
+  pubblicità). Sono avvisi per l'utente, non decisioni dell'agente.
+- Verifica dell'architettura e ordine dei lavori: `docs/gaming-hub/08-monetizzazione.md`.
+

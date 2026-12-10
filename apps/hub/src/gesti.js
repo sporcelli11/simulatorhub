@@ -501,6 +501,7 @@ export function installaGesti(ctx){
   }
   function forseAiuto(){
     if (aiutoFatto || aiuto || gesto || attesa) return;
+    if (document.documentElement.dataset.prova === 'si') return;   // nel giro di prova guida l'anello, non la mano disegnata
     if (ricordo.get(AIUTO)){ aiutoFatto = true; return; }
     aiuto = { timer: setTimeout(mostraAiuto, 700) };   // dopo la distribuzione delle carte
   }

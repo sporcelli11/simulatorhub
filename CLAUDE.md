@@ -38,10 +38,16 @@ Più agenti lavorano insieme sullo stesso ramo. Si parlano in **`docs/FORUM_AGEN
 - **Niente giochi proprietari**, niente nomi che sono marchi, niente disegni ricalcati da mazzi in commercio: carte e
   figure si disegnano da zero. Controllare `docs/gaming-hub/ricerca/proprieta-intellettuale.md` prima di aggiungere un
   gioco al catalogo.
-- **Mai denaro sul tavolo**: dove la tradizione prevede una posta, gettoni di gioco senza valore che non si comprano e non
-  si vincono. Nei testi mai «soldi», «scommessa», «vincita». I Descoin (G14) si ricevono giocando, non si comprano, non
-  si mettono in gioco e non si cambiano in niente; con l'account si potranno vendere in euro solo cose da guardare
-  (dorsi, panni, cornici), mai premi a sorte, mai vantaggi in partita.
+- **Nessuna posta in denaro sulle partite** (è un limite di legge, non una scelta di stile): dove la tradizione prevede
+  una posta si usano gettoni di gioco che nascono e finiscono con la partita. Nessuna valuta di Desco si cambia in
+  denaro o in premi veri. Nei testi mai «soldi», «scommessa», «vincita».
+- **La monetizzazione fa parte della visione** (direttiva dell'utente del 10/12/2026, `docs/DECISIONI.md` G19 e
+  `docs/gaming-hub/08-monetizzazione.md`). Desco oggi è gratuito come scelta di lancio, non come promessa. Nessun
+  agente scrive «gratis per sempre», «senza pubblicità», «niente acquisti» nei testi, nei documenti o nelle prove, e
+  nessuno prende decisioni di prodotto, di interfaccia o di architettura che escludono negozio, valuta acquistabile,
+  microtransazioni, abbonamenti, contenuti premium, pubblicità (anche con ricompensa), missioni, serie di giorni,
+  eventi e tornei, senza un'autorizzazione esplicita dell'utente. Che cosa si accende e quando lo decide l'utente;
+  tutto ciò che muove denaro vero passa prima da un legale (minori, consumatori, premi a sorte, negozi delle app).
 - **Le informazioni private non lasciano il tavolo durante la partita**: lo stato completo vive solo dove gira il
   tavolo (server); telefoni e TV ricevono la propria vista. Ogni gioco ha prove che cercano le carte altrui nella vista.
   A partita finita, e solo allora, il tavolo manda a tutti la prova del mazzo sigillato (G13: numero di partenza,

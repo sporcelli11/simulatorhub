@@ -7,7 +7,8 @@
 //   guest_players      · l'ospite nelle classifiche: solo un codice anonimo (impronta), il nome e l'animale scelti, quando
 //                        ha giocato. Niente email, niente altro. Dopo 12 mesi senza giocare si cancella (pulizia).
 //   match_players.guest_id · il posto di un ospite con il codice (per le classifiche)
-// I Descoin non si comprano, non si cedono e non si cambiano: nessuna tabella di acquisti o di scambi.
+// Oggi i Descoin si ricevono soltanto: acquisti, spese e negozio arriveranno con migrazioni nuove (G19,
+// docs/gaming-hub/08-monetizzazione.md), non cambiando questa.
 import { sql } from 'kysely';
 import { RUOLO_APP } from './0001_schema_iniziale.js';
 

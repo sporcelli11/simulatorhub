@@ -60,6 +60,8 @@ import { avvisoTurno, NASTRO } from './turno.js';
 import { suona, leggi } from './suoni.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
+import { connettiProva, CODICE_PROVA } from './prova.js';
+import { PROVE } from '../../../games/prove.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
 const app = document.getElementById('app');
@@ -111,6 +113,8 @@ const route = () => {
   if (h[0] === 't' && CODE_RE.test(h[1] || '')) return { page: 'telefono', code: h[1] };
   if (h[0] === 'tv' && CODE_RE.test(h[1] || '')) return { page: 'tv', code: h[1] };
   // «Che gioco?» dopo «Gioca»; gli indirizzi vecchi per modo (#/modo/tv …) portano qui (Home ripensata del 07/12)
+  // «Fai un giro di prova» (prova.js): il gioco vero su un tavolo che vive solo in questa pagina
+  if (h[0] === 'prova' && PROVE[h[1]] && GAMES[h[1]]) return { page: 'telefono', code: CODICE_PROVA, prova: h[1] };
   if (h[0] === 'gioca' || h[0] === 'modo') return { page: 'menu', view: 'gioca' };
   if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', cat: ['classici', 'natale'].includes(h[1]) ? h[1] : null };
   if (h[0] === 'gioco' && gameInfo(h[1])){
@@ -253,7 +257,7 @@ function follow(st){
   const fase = `${st.table.phase}:${st.table.played}`;
   if (helloKey == null) helloKey = fase;
   else if (!st.me && st.table.phase !== 'partita' && savedName() && !leaving && helloKey !== fase){ helloKey = fase; conn.hello(savedName()); }
-  if (st.me){
+  if (st.me && !r.prova){
     ricordaTavolo(r.code, st.table.game);
     // ricordo della prima partita (04 §5.2: O1, O3): oggi nessun aiuto lo legge (01-voce-degli-utenti.md P15)
     if (st.table.phase === 'fine' && lastPhase === 'partita' && st.me.seat != null){
@@ -328,6 +332,14 @@ function enter(r){
   }
   screenKey = '';
   document.body.dataset.pagina = r.page;
+  if (r.prova){
+    // niente rete e niente ricordi: il tavolo del giro di prova non è un tavolo vero
+    conn = connettiProva({ games: GAMES, gioco: r.prova, prova: PROVE[r.prova], ui: UI[r.prova], nome: savedName() || 'Tu', animale: savedAnimale(), titolo: gameInfo(r.prova)?.name,
+      onState: (st, o) => { if (o?.daCapo){ coda.svuota(); gesti.azzera(); sel = null; azzeraScene(); } follow(st); },
+      onError: (e) => { gesti.errore(); turno.giocata(false); mostraErrore(e.msg || 'Ora non si può.'); },
+      esci: () => go(`#/gioco/${r.prova}`), gioca: () => { go(`#/gioco/${r.prova}`); setTimeout(() => scegliModo(r.prova, { scheda: true })); } });
+    return render();
+  }
   conn = connectTable({
     code: r.code, role: r.page === 'tv' ? 'tv' : 'p', name: r.page === 'tv' ? '' : savedName(),
     onState: follow,
@@ -397,7 +409,7 @@ function renderPhone(r, st){
   if (st.table.phase === 'salotto' || !ui || !st.view){
     return paint('salotto', lobbyHTML(r, st, g, { bars, modo: modoTavolo(r.code, st), contro: controTavolo(r.code), livello: livelloComputer(st.table.game), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio }));
   }
-  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st), festa: festaHTML(registraCammino(st, ricordo)) + descoinFineHTML(st) }), true);
+  paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st), festa: r.prova ? '' : festaHTML(registraCammino(st, ricordo)) + descoinFineHTML(st) }), true);
 }
 
 /** Dove si vede il tavolo (studio «Dove e contro chi»): 'tv' se il capotavola l'ha scelto in «Dove si vede il tavolo»
@@ -418,6 +430,7 @@ const ctxTavolo = () => { const r = route(); return { code: r.code, st: shown, a
 // ---------- uscire (00 §5.3, P5) ----------
 function chiediUscita(){
   const r = route(), st = shown;
+  if (r.prova) return go(`#/gioco/${r.prova}`);
   if (r.page !== 'telefono' || !st?.me){ conn?.close(); return go('#/'); }
   if (tavoloVuoto(st)) return lascia(catalogo(r.code));
   if (st.table.phase === 'partita' && st.me.seat != null){

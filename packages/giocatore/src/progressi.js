@@ -3,8 +3,9 @@
 // che le applica nella transazione della partita). Il livello misura quanto hai giocato: si sale sempre, non si scende
 // mai, e non serve ad abbinare i giocatori (per quello c'è il livello nascosto delle leghe).
 //
-// Descoin (G14, pagina «Desco più videogioco»): si ricevono giocando, non si comprano, non si mettono in gioco, non si
-// regalano, non si cambiano in niente. Valgono solo con l'account; li scrive solo il server.
+// Descoin (G14): oggi si ricevono giocando. Non si mettono in gioco sulle partite e non si cambiano in denaro (legge).
+// Comprarli, spenderli nel negozio o riceverli in altri modi resta possibile (G19, docs/gaming-hub/08-monetizzazione.md):
+// lo decide l'utente. Valgono solo con l'account; li scrive solo il server.
 
 /** Punti esperienza di una partita: finita, vinta, un gioco mai fatto prima. */
 export const PUNTI = Object.freeze({ partita: 40, vittoria: 60, giocoNuovo: 20 });

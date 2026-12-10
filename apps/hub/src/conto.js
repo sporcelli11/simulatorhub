@@ -21,11 +21,11 @@ export const TESTI = Object.freeze({
     'Da ospite, se giochi fra persone, teniamo un codice anonimo del telefono, il nome e l’animale scelti e i risultati. Dopo 12 mesi senza giocare li cancelliamo.',
     'Non teniamo il tuo indirizzo IP né la posizione. Le password non le leggiamo: teniamo solo un’impronta.',
     'Puoi scaricare i tuoi dati e cancellare l’account quando vuoi. Le partite restano senza il tuo nome.',
-    'I dati stanno in Europa. Niente pubblicità e niente vendita dei dati.',
+    'I dati stanno in Europa. Non li vendiamo.',
   ] },
   termini: { titolo: 'Termini', punti: [
     'L’account è facoltativo e serve almeno 14 anni.',
-    'A Desco non si gioca con il denaro. I Descoin si ricevono giocando: non si comprano, non si regalano, non si cambiano in niente.',
+    'A Desco non si gioca con il denaro. I Descoin si ricevono giocando e non si cambiano in denaro.',
     'Un account a testa. Chi usa più account o si mette d’accordo per vincere esce dalle classifiche.',
     'Nomi offensivi e comportamenti scorretti portano alla chiusura dell’account.',
     'Le regole dei giochi sono quelle tradizionali, scritte nelle pagine delle regole.',
