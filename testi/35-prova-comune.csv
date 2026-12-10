@@ -37,3 +37,8 @@
 35-prova-comune#51701f4f,Giro di prova · comune,etichetta,la perde,,
 35-prova-comune#b9eb0c80,Giro di prova · comune,frase,Chi ha la figura uguale la perde.,,
 35-prova-comune#0a5255fb,Giro di prova · comune,frase,Alla fine si scoprono le carte premio: chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.,,
+35-prova-comune#ce774879,Giro di prova · comune,frase,"È uscita la lettera {1}. Serve una parola per ogni riga, tutte con la {2}.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = st.view.lettera · {2} = st.view.lettera"
+35-prova-comune#90f97238,Giro di prova · comune,frase,"Scrivi un nome nella prima riga, poi tocca fuori.",,
+35-prova-comune#aff9edfb,Giro di prova · comune,etichetta,{1}runo,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lettera
+35-prova-comune#cbaa4490,Giro di prova · comune,frase,Il primo che le ha scritte tutte tocca «Finito»: gli altri si fermano e consegnano.,,
+35-prova-comune#e6cc17db,Giro di prova · comune,frase,Poi si confrontano le parole. Una parola scritta anche da un altro vale la metà.,,

@@ -198,5 +198,79 @@ const mercante = {
   ],
 };
 
-export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante });
+// ---- Asino: una pescata ----
+const asino = {
+  posti: 3, seme: 'asino-1',
+  passi: [
+    { dice: 'Le coppie dello stesso valore sono già scartate. Queste carte restano.', mostra: '.tel-mano' },
+    { dice: (st) => `Pesca una carta coperta da ${nomeDi(st, st.view.from)}. Se fa coppia con una delle tue, la scarti.`, mossa: (st) => mosse(st, 'pesca')[0] || null, mostra: '[data-act="pesca-0"]' },
+    { dice: 'Ora gli altri pescano, uno dopo l’altro.', aspetta: true },
+    { dice: 'Chi finisce le carte è salvo. Chi resta con l’ultima, quella senza gemella, è l’asino.', fine: true },
+  ],
+};
+
+// ---- Trentuno: un turno ----
+const trentuno = {
+  posti: 3, seme: 'trentuno-1',
+  passi: [
+    { dice: (st) => `Hai 3 carte. Conta un seme solo: asso 11, figure 10. Ora hai ${st.view.punteggio}.`, mostra: '.tel-mano' },
+    { dice: 'Prendi una carta: dal mazzo o dal pozzo. Pesca dal mazzo.', mossa: (st) => (st.legal || []).find((a) => a.type === 'pesca' && a.da === 'mazzo') || null, mostra: '[data-act="mazzo"]' },
+    { dice: (st, a) => `Ora ne scarti una. Tocca ${la(a.card)}, poi il pozzo.`, mossa: (st) => mosse(st, 'scarta')[0] || null },
+    { dice: 'Giocano gli altri.', aspetta: true },
+    { dice: 'Dal secondo giro puoi bussare al posto di pescare: è l’ultimo giro. Chi ha il punteggio più basso perde una vita.', fine: true },
+  ],
+};
+
+// ---- Gioco dell'oca: un lancio ----
+const oca = {
+  posti: 3, seme: 'oca-1',
+  passi: [
+    { dice: 'Tutte le pedine partono dal via. Vince chi arriva per primo alla casella 63.' },
+    { dice: 'Tocca a te: lancia i due dadi.', mossa: (st) => mosse(st, 'lancia')[0] || null, mostra: '[data-act="lancia"]' },
+    { dice: (st) => `Sei alla casella ${st.view.pos[st.me.seat]}. Ora lanciano gli altri.`, aspetta: true },
+    { dice: 'Su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.', fine: true },
+  ],
+};
+
+// ---- Quiz delle feste: una domanda ----
+const quiz = {
+  posti: 3, seme: 'quiz-1',
+  passi: [
+    { dice: 'Una domanda e 4 risposte. Una sola è giusta.' },
+    { dice: 'Scegli una risposta. Non si cambia.', mossa: (st) => mosse(st, 'rispondi').find((a) => st.view.risposte[a.r] === 'Charles Dickens') || mosse(st, 'rispondi')[0] || null,
+      mostra: (st, a) => `[data-act="rispondi:${a?.r}"]` },
+    { dice: 'Gli altri vedono solo che hai risposto. Ora rispondono loro.', aspetta: (st) => st.view.phase !== 'domanda' },
+    { dice: 'Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.', fine: true },
+  ],
+};
+
+// ---- Nomi, cose, città: la prima parola ----
+const nomiCoseCitta = {
+  posti: 3, seme: 'nomi-1',
+  altri: () => null,   // le comparse non scrivono: il giro si ferma prima della consegna
+  passi: [
+    { dice: (st) => `È uscita la lettera ${st.view.lettera}. Serve una parola per ogni riga, tutte con la ${st.view.lettera}.` },
+    { dice: 'Scrivi un nome nella prima riga, poi tocca fuori.', mossa: (st) => mosse(st, 'scrivi')[0] || null, va: (a) => a.type === 'scrivi' && a.parole.some((x) => x),
+      esempio: (st) => ({ type: 'scrivi', parole: [`${st.view.lettera}runo`, '', '', '', ''] }), mostra: 'input[data-campo="0"]' },
+    { dice: 'Il primo che le ha scritte tutte tocca «Finito»: gli altri si fermano e consegnano.', mostra: '[data-act="finito"]' },
+    { dice: 'Poi si confrontano le parole. Una parola scritta anche da un altro vale la metà.', fine: true },
+  ],
+};
+
+// ---- Mimi: un turno da mimo ----
+const mimi = {
+  posti: 4, seme: 'mimi-1',
+  altri: () => null,
+  passi: [
+    { dice: 'Due squadre. Tocca a te mimare: indovina solo la tua squadra, a voce.' },
+    { dice: 'Tocca «Via»: parte il tempo e vedi la parola.', mossa: (st) => mosse(st, 'via')[0] || null, mostra: '[data-act="mm-via"]' },
+    { dice: 'Mimala senza parlare. La squadra l’ha detta: tocca «Indovinata».', mossa: (st) => mosse(st, 'indovinata')[0] || null, mostra: '[data-act="indovinata"]' },
+    { dice: 'Troppo difficile? Con «Passo» ne arriva un’altra, senza punto.', mossa: (st) => mosse(st, 'passo')[0] || null, mostra: '[data-act="passo"]' },
+    { dice: 'Quando il tempo scade tocca all’altra squadra. Vince chi indovina più parole.', fine: true },
+  ],
+};
+
+
+export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
+  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi });
 export const haProva = (id) => !!PROVE[id];

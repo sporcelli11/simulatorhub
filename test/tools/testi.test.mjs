@@ -89,7 +89,7 @@ test('estrazione: niente selettori, classi, percorsi, chiavi o codici', () => {
     assert.ok(/\p{L}{2}/u.test(t), `senza parole: ${t}`);
   }
   const testi = new Set([...dati.gruppi.values()].map((g) => g.testo));
-  for (const no of ['dialogo foglio', 'pedina avatar', '.caselle input', 'gioca', 'ferma', 'turno', 'spareggio', 'B1', 'dorso', 'click', 'desco.conferma']) assert.ok(!testi.has(no), `«${no}» non è un testo`);
+  for (const no of ['dialogo foglio', 'pedina avatar', '.caselle input', 'gioca', 'ferma', 'spareggio', 'B1', 'dorso', 'click', 'desco.conferma']) assert.ok(!testi.has(no), `«${no}» non è un testo`);
   // le parolacce del filtro dei nomi non si vedono: non devono uscire
   assert.ok(![...testi].some((t) => /^(merda|stronzo)$/i.test(t)));
 });

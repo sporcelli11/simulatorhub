@@ -21,7 +21,9 @@ async function giro(id){
   return { pr, ui, tavolo, guida, scarica };
 }
 /** Fa tutto il giro come una persona che segue la guida. → i passi visti: [{ i, testo, bersagli, attesa }] */
-async function percorri({ guida, scarica, tavolo, ui }, fino = Infinity){
+/** La mossa da mandare: quella del passo, o l'esempio dove il passo accetta un testo libero. */
+const mossaDi = (pr, p, tavolo) => pr.passi[p.i].esempio?.(tavolo.stato()) || p.attesa;
+async function percorri({ pr, guida, scarica, tavolo, ui }, fino = Infinity){
   const visti = [];
   for (let k = 0; k < 200; k++){
     scarica();
@@ -29,7 +31,7 @@ async function percorri({ guida, scarica, tavolo, ui }, fino = Infinity){
     if (!visti.some((v) => v.i === p.i && v.testo === p.testo)) visti.push({ i: p.i, testo: p.testo, bersagli: p.bersagli, attesa: p.attesa, strada: p.attesa ? strada(ui, tavolo.stato(), p.attesa) : null });
     if (p.fine || p.i >= fino) return visti;
     if (p.puoAvanti){ guida.avanti(); continue; }
-    if (p.attesa){ assert.deepEqual(await guida.manda({ t: 'mossa', action: p.attesa }), { ok: true }); continue; }
+    if (p.attesa){ assert.deepEqual(await guida.manda({ t: 'mossa', action: mossaDi(pr, p, tavolo) }), { ok: true }); continue; }
     assert.fail(`il giro si ferma al passo ${p.i + 1}: ${p.testo}`);
   }
   assert.fail('il giro non finisce');
@@ -87,7 +89,7 @@ for (const id of Object.keys(PROVE)){
       assert.equal(JSON.stringify(g.tavolo.stato().view), prima, 'e il tavolo non cambia');
     }
     const passoMossa = p.i;
-    assert.deepEqual(await g.guida.manda({ t: 'mossa', action: p.attesa }), { ok: true });
+    assert.deepEqual(await g.guida.manda({ t: 'mossa', action: mossaDi(g.pr, p, g.tavolo) }), { ok: true });
     g.scarica();
     assert.notEqual(JSON.stringify(g.tavolo.stato().view), prima);
     // indietro: di nuovo alla mossa, con il tavolo di prima

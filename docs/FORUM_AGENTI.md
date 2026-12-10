@@ -13,7 +13,7 @@ Modello di voce:
 - Avvisi per gli altri: … (file toccati che altri usano, prove da lanciare, cose da non rompere)
 ```
 
-## Stato attuale (10/12/2026, 11:50)
+## Stato attuale (10/12/2026, 12:40)
 
 - Ramo pubblicato: `claude/vibrant-cerf-nvguw5` (pubblica il sito da solo). `main` è allineato allo stesso commit dopo
   ogni push, per chi legge `main`.
@@ -22,7 +22,7 @@ Modello di voce:
 - Thread «Rifare il tavolo di gioco sul telefono»: tavolo «tutto in uno schermo». Burraco (passi 37 e 40, proposta C
   «La mano davanti») e Scala 40 (passo 38) pubblicati.
 - Thread «Evoluzione del prodotto»: Home nuova (passo 42), scelte in vista sul tavolo (43), scheda con esempio e
-  cammino con storia (51), «giro di prova» per gli 11 giochi (53). In corso: sei giochi di Natale nuovi, esportazione dei testi.
+  cammino con storia (51), «giro di prova» (53), sei giochi di Natale nuovi e testi in `testi/` (54): 17 giochi.
 - **Monetizzazione (G19, 10/12)**: fa parte della visione, nessun veto. `docs/gaming-hub/08-monetizzazione.md`.
 - Thread «Rendere Desco più videogioco»: G14 «Poi» pronto ma spento (passo 44): Descoin, punti, traguardi scritti dal
   tavolo, ospiti in classifica, `/api/io/progressi`, `/api/classifiche`, `apps/hub/src/premi.js`. Si vede solo con gli
@@ -55,6 +55,20 @@ Modello di voce:
   Thread videogioco.
 
 ## Voci
+
+### 2026-12-10 12:40 (ora italiana) · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 54)
+
+- **Sei giochi di Natale nuovi** (lista confermata dall'utente): Trentuno, Asino, Gioco dell'oca, Nomi cose città, Mimi,
+  Quiz delle feste. Il catalogo ha 17 giochi (Natale: ordine 5-10). Ognuno ha motore, prove, pagina, guida e giro di prova.
+- **Testi**: cartella `testi/` con tutti i testi italiani in CSV (colonna `nuovo` per l'utente), `npm run testi:estrai`
+  e `npm run testi:applica`. Chi cambia un testo visibile rilancia `testi:estrai` prima del push. Leggere `testi/LEGGIMI.md`.
+- Novità che toccano tutti: il motore accetta mosse con testo libero (`libere` in `packages/engine/src/match.js`);
+  `main.js` ha `ui.campo` e `ui.dopo` (campi di testo del gioco) e passa `app` a `ui.act`; `SERATA_GIOCHI` ha `mimi`;
+  i conteggi nelle prove sono 17; `test/table/sigillo.test.mjs` accetta nell'Asino chi resta senza carte alla distribuzione.
+- Prove: `npm test` verdi; `e2e:hub`, `e2e:giochi` (17 giochi), `e2e:prova` (17 giochi × 3 schermi) verdi.
+- Non verificato: le 125 domande del Quiz sono scritte a memoria, vanno rilette da una persona; Mimi usa un cronometro
+  per schermo (può differire di circa 1 s fra gli schermi); Trentuno in 6-8 e la fine dell'Asino in 8 a 360×640 sono
+  stretti. Niente su telefoni veri. DA VERIFICARE SU IPHONE.
 
 ### 2026-12-10 11:50 (ora italiana) · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 53)
 

@@ -1,0 +1,93 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-trentuno#d317aaff,Trentuno · regole del motore,frase,un turno a testa,,
+10-gioco-trentuno#acc3357f,Trentuno · regole del motore,etichetta,fino al mazziere,,
+10-gioco-trentuno#0210d9f6,Trentuno · regole del motore,frase,perde chi ha bussato,,
+10-gioco-trentuno#00a5f119,Trentuno · regole del motore,etichetta,perdono gli altri,,
+10-gioco-trentuno#2aa36347,Trentuno · regole del motore,nome,Trentuno,,
+10-gioco-trentuno#493e2849,Trentuno · scelte prima del via,opzione (domanda),Si può bussare al primo giro?,,domanda breve
+10-gioco-trentuno#816c52fd,Trentuno · scelte prima del via,opzione (scelta),No,,compare 2 volte
+10-gioco-trentuno#13ba2ac2,Trentuno · scelte prima del via,opzione (scelta),Sì,,compare 2 volte
+10-gioco-trentuno#10eba9ff,Trentuno · scelte prima del via,opzione (spiegazione),Con «No» ognuno gioca almeno un turno prima che qualcuno bussi.,,
+10-gioco-trentuno#6633448c,Trentuno · scelte prima del via,opzione (domanda),Dopo la bussata,,domanda breve
+10-gioco-trentuno#d753bdcb,Trentuno · scelte prima del via,opzione (scelta),Un turno a testa,,
+10-gioco-trentuno#3028ed94,Trentuno · scelte prima del via,opzione (scelta),Si arriva al mazziere,,
+10-gioco-trentuno#6520424e,Trentuno · scelte prima del via,opzione (spiegazione),Con «Si arriva al mazziere» chi viene dopo il mazziere non gioca più.,,
+10-gioco-trentuno#53e00b5a,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è al riparo dal 31?,,domanda breve
+10-gioco-trentuno#01c9d39f,Trentuno · scelte prima del via,opzione (spiegazione),"Con «Sì», se un altro fa 31 nell’ultimo giro chi ha bussato non perde la vita.",,
+10-gioco-trentuno#ad5d2908,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è il più basso alla pari,,domanda breve
+10-gioco-trentuno#13001dc6,Trentuno · scelte prima del via,opzione (scelta),Perde lui solo,,
+10-gioco-trentuno#e127c7e4,Trentuno · scelte prima del via,opzione (scelta),Perdono gli altri,,
+10-gioco-trentuno#a9df56e7,Trentuno · scelte prima del via,opzione (spiegazione),"Vale quando chi ha bussato e un altro hanno lo stesso punteggio, il più basso.",,
+10-gioco-trentuno#54b1b59b,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è il più basso da solo,,domanda breve
+10-gioco-trentuno#0ae6a912,Trentuno · scelte prima del via,opzione (scelta),Perde una vita,,
+10-gioco-trentuno#34c951c3,Trentuno · scelte prima del via,opzione (scelta),Perde due vite,,
+10-gioco-trentuno#5c9d8fbf,Trentuno · scelte prima del via,opzione (spiegazione),Con «Perde due vite» bussare con poco è un rischio.,,
+10-gioco-trentuno#c1c2b9f9,Trentuno · regole del motore,errore,La partita è finita.,,
+10-gioco-trentuno#97475cc8,Trentuno · regole del motore,errore,La mano non è ancora finita.,,
+10-gioco-trentuno#a4018cde,Trentuno · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-trentuno#cd106716,Trentuno · regole del motore,errore,Hai già pescato: ora scarta una carta.,,compare 2 volte
+10-gioco-trentuno#7ae855bd,Trentuno · regole del motore,errore,Il mazzo è finito.,,
+10-gioco-trentuno#290906c0,Trentuno · regole del motore,errore,Il pozzo è vuoto.,,
+10-gioco-trentuno#084de55f,Trentuno · regole del motore,errore,Si pesca dal mazzo o dal pozzo.,,
+10-gioco-trentuno#0cc2c233,Trentuno · regole del motore,errore,"Prima pesca una carta, dal mazzo o dal pozzo.",,
+10-gioco-trentuno#6fcc3d81,Trentuno · regole del motore,errore,Questa carta non è nella tua mano.,,
+10-gioco-trentuno#83313507,Trentuno · regole del motore,errore,La carta presa dal pozzo non si scarta subito.,,compare 2 volte
+10-gioco-trentuno#d7566f8f,Trentuno · regole del motore,errore,Si bussa al posto di pescare.,,
+10-gioco-trentuno#5c233e1a,Trentuno · regole del motore,errore,Qualcuno ha già bussato: è l’ultimo giro.,,
+10-gioco-trentuno#9bf13f2d,Trentuno · regole del motore,errore,Al primo giro non si bussa.,,compare 2 volte
+10-gioco-trentuno#f1f1da1b,Trentuno · regole del motore,errore,Il mazzo non è finito: pesca una carta.,,
+10-gioco-trentuno#22be7f70,Trentuno · regole del motore,errore,Questa mossa non esiste nel Trentuno.,,
+10-gioco-trentuno#c6c4b38b,Trentuno · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-trentuno#ef0f0c9d,Trentuno · partita,etichetta,1 vita,,
+10-gioco-trentuno#b345015f,Trentuno · partita,frase,{1} prende dal pozzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-trentuno#c6613ff9,Trentuno · partita,frase,{1} pesca dal mazzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-trentuno#d462de24,Trentuno · partita,frase,{1} bussa: ultimo giro.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-trentuno#0ca962bf,Trentuno · partita,frase,Mazzo finito: carte in tavola.,,
+10-gioco-trentuno#6e6d30fc,Trentuno · partita,frase,Tutti pari all’ultima vita: si rigioca.,,
+10-gioco-trentuno#11534d95,Trentuno · partita,frase,Trentuno di {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.chi)"
+10-gioco-trentuno#1037ad3e,Trentuno · partita,frase,"Il più basso: {1}, {2} punti.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = names(st, s.losers) · {2} = s.low"
+10-gioco-trentuno#d011d56d,Trentuno · partita,etichetta,Esce,,
+10-gioco-trentuno#f1bd2548,Trentuno · partita,etichetta,Escono,,
+10-gioco-trentuno#3dec97ab,Trentuno · partita,frase,Vince {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
+10-gioco-trentuno#d4470756,Trentuno · partita,etichetta,ultimo giro,,compare 2 volte
+10-gioco-trentuno#9b2fdac1,Trentuno · partita,etichetta,pesca,,compare 2 volte
+10-gioco-trentuno#6e349c56,Trentuno · partita,etichetta,scarta,,
+10-gioco-trentuno#280600be,Trentuno · partita,etichetta,Fine della partita,,
+10-gioco-trentuno#6aab663e,Trentuno · partita,etichetta,perde due vite,,
+10-gioco-trentuno#858351e8,Trentuno · partita,etichetta,perde una vita,,
+10-gioco-trentuno#90b2ae8f,Trentuno · partita,etichetta,Fuori,,compare 2 volte
+10-gioco-trentuno#694798f5,Trentuno · partita,etichetta,Si rigioca,,
+10-gioco-trentuno#2b6faf77,Trentuno · partita,frase,Trentuno!,,compare 2 volte
+10-gioco-trentuno#27b7c809,Trentuno · partita,etichetta,Vince,,
+10-gioco-trentuno#d569ac8d,Trentuno · partita,etichetta,Salvo,,
+10-gioco-trentuno#b4b8f76f,Trentuno · partita,etichetta,Ha bussato,,
+10-gioco-trentuno#73d8a9f7,Trentuno · partita,etichetta,Mazzo,,
+10-gioco-trentuno#8a8c84bd,Trentuno · partita,etichetta,Pozzo,,
+10-gioco-trentuno#af15da8b,Trentuno · partita,etichetta,{1} carte nel mazzo,,Lascia {1}: il programma ci mette un valore. {1} = v.stockCount
+10-gioco-trentuno#53379e0c,Trentuno · partita,voce per lettore di schermo,I tuoi punti,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-trentuno#36876535,Trentuno · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.hand
+10-gioco-trentuno#abf1aa4a,Trentuno · partita,etichetta,mano,,
+10-gioco-trentuno#4ac9ef7f,Trentuno · partita,etichetta,Mazziere,,
+10-gioco-trentuno#8d05324e,Trentuno · partita,frase,Busso!,,
+10-gioco-trentuno#2ef65f4a,Trentuno · partita,etichetta,Sei fuori <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = prossimaMano(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-trentuno#3cef0c89,Trentuno · partita,etichetta,Sei fuori,,compare 2 volte
+10-gioco-trentuno#e68277a3,Trentuno · partita,etichetta,Classifica,,compare 2 volte
+10-gioco-trentuno#84b86443,Trentuno · partita,etichetta,Prossima mano,,compare 2 volte
+10-gioco-trentuno#6dac8d75,Trentuno · partita,voce per lettore di schermo,Pesca dal mazzo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-trentuno#98e46f2a,Trentuno · partita,voce per lettore di schermo,Prendi dal pozzo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-trentuno#a3841a98,Trentuno · partita,pulsante,Bussa,,pulsante: al massimo 2 parole
+10-gioco-trentuno#a37adfda,Trentuno · partita,frase,Si rigioca la mano,,
+10-gioco-trentuno#f11ac24c,Trentuno · partita,frase,Hai vinto!,,
+10-gioco-trentuno#9de96640,Trentuno · partita,etichetta,Perdi{1},,"Lascia {1}: il programma ci mette un valore. {1} = conta('vita', -d, d === -2 ? 'Perdi due vite' : 'Perdi una vita', { t…"
+10-gioco-trentuno#bf412128,Trentuno · partita,etichetta,Perdi due vite,,
+10-gioco-trentuno#8787f2ab,Trentuno · partita,etichetta,Perdi una vita,,
+10-gioco-trentuno#8b4cc75a,Trentuno · partita,etichetta,Sei salvo,,
+10-gioco-trentuno#fa4a80f5,Trentuno · partita,etichetta,ultimo giro: pesca,,
+10-gioco-trentuno#bca16955,Trentuno · partita,pulsante,Carte in tavola,,pulsante: al massimo 2 parole
+10-gioco-trentuno#784851e8,Trentuno · partita,frase,Tocca ancora per scartarla,,
+10-gioco-trentuno#727acbfe,Trentuno · partita,etichetta,{1} <small>scarta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tuoTurno() | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-trentuno#4cd5624d,Trentuno · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-trentuno#11acc8f7,Trentuno · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
+10-gioco-trentuno#ffd6108d,Trentuno · partita,titolo,Ultima mano,,titolo: al massimo 3 parole
+10-gioco-trentuno#d71616b5,Trentuno · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
+10-gioco-trentuno#93c7131b,Trentuno · partita,etichetta,una mano,,

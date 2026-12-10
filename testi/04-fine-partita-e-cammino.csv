@@ -23,6 +23,8 @@
 04-fine-partita-e-cammino#6538e313,Fine partita · «Controlla la partita»,etichetta,non torna,,
 04-fine-partita-e-cammino#a7b84b86,Fine partita · «Controlla la partita»,etichetta,le cartelle,,
 04-fine-partita-e-cammino#9d5de66d,Fine partita · «Controlla la partita»,etichetta,le figure,,
+04-fine-partita-e-cammino#a88b05a7,Fine partita · «Controlla la partita»,etichetta,le domande,,
+04-fine-partita-e-cammino#3e9ced92,Fine partita · «Controlla la partita»,etichetta,le parole,,
 04-fine-partita-e-cammino#c6c4b38b,Fine partita · «Controlla la partita»,nome,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = p + 1
 04-fine-partita-e-cammino#2f38c510,Fine partita · «Controlla la partita»,frase,Questo telefono non ha l’impronta del Via!,,
 04-fine-partita-e-cammino#3114e67b,Fine partita · «Controlla la partita»,frase,"{1}, la stessa del Via!",,Lascia {1}: il programma ci mette un valore. {1} = e.impronta.corta

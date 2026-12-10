@@ -1,0 +1,72 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-nomi-cose-citta#52da797c,"Nomi, cose, città · regole del motore",etichetta,Nomi,,
+10-gioco-nomi-cose-citta#0b0cef8b,"Nomi, cose, città · regole del motore",etichetta,Cose,,
+10-gioco-nomi-cose-citta#ac8c15cb,"Nomi, cose, città · regole del motore",etichetta,Città,,
+10-gioco-nomi-cose-citta#fe994476,"Nomi, cose, città · regole del motore",etichetta,Animali,,
+10-gioco-nomi-cose-citta#4cdbbce1,"Nomi, cose, città · regole del motore",etichetta,Frutta,,
+10-gioco-nomi-cose-citta#b9bd76aa,"Nomi, cose, città · regole del motore",etichetta,Mestieri,,
+10-gioco-nomi-cose-citta#15f196db,"Nomi, cose, città · regole del motore",etichetta,Cibi e bevande,,
+10-gioco-nomi-cose-citta#27d493bc,"Nomi, cose, città · regole del motore",errore,Serve una parola per ogni categoria.,,
+10-gioco-nomi-cose-citta#cee55fff,"Nomi, cose, città · regole del motore",nome,"Nomi, cose, città",,
+10-gioco-nomi-cose-citta#15b26465,"Nomi, cose, città · scelte prima del via",opzione (domanda),Quante manche?,,domanda breve
+10-gioco-nomi-cose-citta#70a0fd79,"Nomi, cose, città · scelte prima del via",opzione (scelta),3 manche,,
+10-gioco-nomi-cose-citta#505570eb,"Nomi, cose, città · scelte prima del via",opzione (scelta),5 manche,,
+10-gioco-nomi-cose-citta#efbb6a29,"Nomi, cose, città · scelte prima del via",opzione (scelta),7 manche,,
+10-gioco-nomi-cose-citta#b2b5b9af,"Nomi, cose, città · scelte prima del via",opzione (spiegazione),A ogni manche si sorteggia una lettera nuova.,,
+10-gioco-nomi-cose-citta#8f12a2e4,"Nomi, cose, città · scelte prima del via",opzione (domanda),Quante categorie?,,domanda breve
+10-gioco-nomi-cose-citta#04306d6c,"Nomi, cose, città · scelte prima del via",opzione (scelta),"3: nomi, cose, città",,
+10-gioco-nomi-cose-citta#6bd8d3a6,"Nomi, cose, città · scelte prima del via",opzione (scelta),5: anche animali e frutta,,
+10-gioco-nomi-cose-citta#89d16a4d,"Nomi, cose, città · scelte prima del via",opzione (scelta),"7: anche mestieri, cibi e bevande",,
+10-gioco-nomi-cose-citta#b720d9b4,"Nomi, cose, città · scelte prima del via",opzione (spiegazione),Con più categorie ogni manche dura di più.,,
+10-gioco-nomi-cose-citta#c1c2b9f9,"Nomi, cose, città · regole del motore",errore,La partita è finita.,,
+10-gioco-nomi-cose-citta#8b939f46,"Nomi, cose, città · regole del motore",errore,Questo posto non c’è al tavolo.,,
+10-gioco-nomi-cose-citta#fed7461c,"Nomi, cose, città · regole del motore",errore,La manche è chiusa: ora non si scrive.,,
+10-gioco-nomi-cose-citta#e4b5f7a0,"Nomi, cose, città · regole del motore",errore,Prima scrivi una parola per ogni categoria.,,
+10-gioco-nomi-cose-citta#d734d708,"Nomi, cose, città · regole del motore",errore,Ogni parola comincia con la lettera {1}.,,Lascia {1}: il programma ci mette un valore. {1} = s.lettere[s.manche]
+10-gioco-nomi-cose-citta#d51306da,"Nomi, cose, città · regole del motore",errore,Ora non si consegna.,,
+10-gioco-nomi-cose-citta#bfce42bd,"Nomi, cose, città · regole del motore",errore,Hai già consegnato.,,
+10-gioco-nomi-cose-citta#4ecba27a,"Nomi, cose, città · regole del motore",errore,Le parole si giudicano nel confronto.,,
+10-gioco-nomi-cose-citta#3f0c2a0c,"Nomi, cose, città · regole del motore",errore,Questa categoria non è in esame.,,
+10-gioco-nomi-cose-citta#4daab88c,"Nomi, cose, città · regole del motore",errore,Puoi segnare solo le parole degli altri.,,
+10-gioco-nomi-cose-citta#5fdc6796,"Nomi, cose, città · regole del motore",errore,Questa parola non conta già.,,
+10-gioco-nomi-cose-citta#b8423788,"Nomi, cose, città · regole del motore",errore,Hai scritto la stessa parola.,,
+10-gioco-nomi-cose-citta#8a57b966,"Nomi, cose, città · regole del motore",errore,"Questa mossa non esiste in Nomi, cose, città.",,
+10-gioco-nomi-cose-citta#85ba51ae,"Nomi, cose, città · partita",etichetta,1 punto,,
+10-gioco-nomi-cose-citta#a34ea797,"Nomi, cose, città · partita",etichetta,Niente,,
+10-gioco-nomi-cose-citta#c2702a8f,"Nomi, cose, città · partita",etichetta,Non con {1},,Lascia {1}: il programma ci mette un valore. {1} = lettera
+10-gioco-nomi-cose-citta#0748edcc,"Nomi, cose, città · partita",etichetta,Non vale,,
+10-gioco-nomi-cose-citta#3ffe918e,"Nomi, cose, città · partita",etichetta,"{1}, non comincia con {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(v.testo) · {2} = lettera"
+10-gioco-nomi-cose-citta#b666a6da,"Nomi, cose, città · partita",etichetta,"{1}, non vale",,Lascia {1}: il programma ci mette un valore. {1} = esc(v.testo)
+10-gioco-nomi-cose-citta#e68277a3,"Nomi, cose, città · partita",voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
+10-gioco-nomi-cose-citta#024af6c5,"Nomi, cose, città · partita",etichetta,Manche {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.manche · {2} = v.manches"
+10-gioco-nomi-cose-citta#4d4365b7,"Nomi, cose, città · partita",etichetta,manche,,
+10-gioco-nomi-cose-citta#80163bed,"Nomi, cose, città · partita",frase,Una parola per categoria,,
+10-gioco-nomi-cose-citta#44fe6aaa,"Nomi, cose, città · partita",etichetta,Stop! Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.primo) | compare 2 volte"
+10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",frase,Stop!,,compare 2 volte
+10-gioco-nomi-cose-citta#6d81bcea,"Nomi, cose, città · partita",frase,Non vale? Toccala sul telefono,,
+10-gioco-nomi-cose-citta#949cc861,"Nomi, cose, città · partita",voce per lettore di schermo,Lettera {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.lettera | si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#6cfe849b,"Nomi, cose, città · partita",etichetta,{1} no,,Lascia {1}: il programma ci mette un valore. {1} = x.no.length
+10-gioco-nomi-cose-citta#78269bfb,"Nomi, cose, città · partita",etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c + 1 · {2} = n"
+10-gioco-nomi-cose-citta#8b17c4f1,"Nomi, cose, città · partita",etichetta,Finito,,compare 2 volte
+10-gioco-nomi-cose-citta#33cad766,"Nomi, cose, città · partita",etichetta,Fatto,,
+10-gioco-nomi-cose-citta#492af92a,"Nomi, cose, città · partita",voce per lettore di schermo,{1}: {2} di {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who(st, i) · {2} = v.scritte[i] · {3} = n | si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#28967f46,"Nomi, cose, città · partita",domanda,Fermi la manche per tutti?,,
+10-gioco-nomi-cose-citta#c9ec8305,"Nomi, cose, città · partita",pulsante,Ferma,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#6c3de538,"Nomi, cose, città · partita",pulsante,Annulla,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#d253ecd1,"Nomi, cose, città · partita",etichetta,Parole con la {1},,Lascia {1}: il programma ci mette un valore. {1} = v.lettera
+10-gioco-nomi-cose-citta#59cef02c,"Nomi, cose, città · partita",voce per lettore di schermo,Ferma la manche per tutti,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#9e253470,"Nomi, cose, città · partita",pulsante,Stop,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#16bd5bae,"Nomi, cose, città · partita",frase,Hai finito per primo,,
+10-gioco-nomi-cose-citta#0a31fc32,"Nomi, cose, città · partita",voce per lettore di schermo,Avanti senza aspettare chi manca,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#65388fb9,"Nomi, cose, città · partita",pulsante,Non aspettare,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#b44892b7,"Nomi, cose, città · partita",etichetta,Tu,,
+10-gioco-nomi-cose-citta#9a8cdb3e,"Nomi, cose, città · partita",etichetta,Per te no,,
+10-gioco-nomi-cose-citta#e4d6423a,"Nomi, cose, città · partita",frase,Togli il tuo no,,
+10-gioco-nomi-cose-citta#58147cec,"Nomi, cose, città · partita",etichetta,Segna: non vale,,
+10-gioco-nomi-cose-citta#c199ebe2,"Nomi, cose, città · partita",etichetta,Prossima lettera,,
+10-gioco-nomi-cose-citta#5d6a4e0f,"Nomi, cose, città · partita",etichetta,Avanti,,
+10-gioco-nomi-cose-citta#c5f48fab,"Nomi, cose, città · partita",voce per lettore di schermo,Tocca una parola che non vale,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#ad32a423,"Nomi, cose, città · partita",etichetta,{1} con la {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeCat(v.categorie[c])) · {2} = v.lettera"
+10-gioco-nomi-cose-citta#626e1d8c,"Nomi, cose, città · partita",titolo,Pari in testa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.winners.map((s) => who(st, s)).join(', ') | titolo: al massimo 3 parole"
+10-gioco-nomi-cose-citta#4cd5624d,"Nomi, cose, città · partita",titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-nomi-cose-citta#11acc8f7,"Nomi, cose, città · partita",titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, r.winners[0]) | titolo: al massimo 3 parole"

@@ -660,3 +660,8 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prove: `npm test` 1190 verdi; `e2e:hub`, `e2e:giochi` e `e2e:prova` verdi.
 - Prossimo passo: unire i rami locali dei giochi di Natale e `lavoro/testi`; decisioni dell'utente in `08-monetizzazione.md` §5.
 
+### 2026-12-10 12:40 · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 54)
+- Fatto: sei giochi di Natale nuovi (17 giochi), giro di prova per tutti, testi dell'app in `testi/`.
+- Prove: `npm test` verdi; `e2e:hub`, `e2e:giochi`, `e2e:prova` verdi.
+- Prossimo passo: testi nuovi dell'utente da applicare; rilettura delle domande del Quiz; decisioni sulla monetizzazione.
+

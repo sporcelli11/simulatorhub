@@ -1,0 +1,39 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-asino#3c3bbd72,Asino · regole del motore,etichetta,a caso,,
+10-gioco-asino#3f30724e,Asino · regole del motore,nome,Asino,,compare 3 volte
+10-gioco-asino#cee9b3ce,Asino · scelte prima del via,opzione (domanda),La carta dell’asino,,domanda breve | compare 2 volte
+10-gioco-asino#9e4d3743,Asino · scelte prima del via,opzione (scelta),Una a caso,,
+10-gioco-asino#970ab119,Asino · scelte prima del via,opzione (scelta),Fante di spade,,
+10-gioco-asino#70472ce5,Asino · scelte prima del via,opzione (scelta),Tre di bastoni,,
+10-gioco-asino#0585068d,Asino · scelte prima del via,opzione (scelta),Un cavallo,,
+10-gioco-asino#9dee749e,Asino · scelte prima del via,opzione (spiegazione),"Una a caso: nessuno sa qual è. Fante di spade è la «vecia» del Veneto, tre di bastoni il «gatto mammone», un cavallo il «ciuccio».",,
+10-gioco-asino#c1c2b9f9,Asino · regole del motore,errore,La partita è finita.,,
+10-gioco-asino#a4018cde,Asino · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-asino#afe6a894,Asino · regole del motore,errore,Questa mossa non esiste nell’Asino.,,
+10-gioco-asino#03667fc2,Asino · regole del motore,errore,Questa carta non c’è.,,
+10-gioco-asino#686fabed,Asino · partita,etichetta,1 carta,,
+10-gioco-asino#135ae8ff,Asino · partita,etichetta,1 coppia,,
+10-gioco-asino#61865b1d,Asino · partita,etichetta,scartata,,
+10-gioco-asino#7ba6a51e,Asino · partita,etichetta,scartate,,
+10-gioco-asino#6e1f3272,Asino · partita,etichetta,coppia,,
+10-gioco-asino#9e1d4516,Asino · partita,etichetta,coppie,,
+10-gioco-asino#7ec3d50c,Asino · partita,frase,resta con la carta spaiata: è l’asino,,
+10-gioco-asino#d569ac8d,Asino · partita,etichetta,Salvo,,compare 2 volte
+10-gioco-asino#4b3b6977,Asino · partita,etichetta,Pesca,,
+10-gioco-asino#61536fdc,Asino · partita,etichetta,L’asino è {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.asino.seat) | compare 2 volte"
+10-gioco-asino#f3a9bfef,Asino · partita,etichetta,{1} pesca da {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, l.seat) · {2} = nome(st, l.from)"
+10-gioco-asino#11abd3a8,Asino · partita,voce per lettore di schermo,coppia: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(l.pair.map(cardName).join(' e ')) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#b714fef1,Asino · partita,etichetta,{1} <small>pesca da {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tocca(st, v.turn) · {2} = nome(st, v.from) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-asino#506b8d73,Asino · partita,etichetta,in mano,,compare 2 volte
+10-gioco-asino#b3cf7673,Asino · partita,frase,Coppia!,,compare 2 volte
+10-gioco-asino#bf318b77,Asino · partita,etichetta,Carta tolta,,compare 2 volte
+10-gioco-asino#fe972631,Asino · partita,etichetta,ti ha preso,,
+10-gioco-asino#8b4cc75a,Asino · partita,etichetta,Sei salvo,,
+10-gioco-asino#475fbfbf,Asino · partita,etichetta,Tocca a te,,
+10-gioco-asino#d77978b4,Asino · partita,voce per lettore di schermo,Carte coperte di {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.from) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#8f75bb49,Asino · partita,etichetta,Pesca da {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.from)"
+10-gioco-asino#414f712f,Asino · partita,voce per lettore di schermo,Carta {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = i + 1 · {2} = mosse.length | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#e00291a1,Asino · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#9fac0ced,Asino · partita,titolo,Sei l’asino,,titolo: al massimo 3 parole
+10-gioco-asino#c32b9526,Asino · partita,etichetta,asino,,
+10-gioco-asino#7af5c96b,Asino · partita,etichetta,salvo,,

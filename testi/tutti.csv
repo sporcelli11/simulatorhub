@@ -477,6 +477,8 @@
 04-fine-partita-e-cammino#6538e313,Fine partita · «Controlla la partita»,etichetta,non torna,,
 04-fine-partita-e-cammino#a7b84b86,Fine partita · «Controlla la partita»,etichetta,le cartelle,,
 04-fine-partita-e-cammino#9d5de66d,Fine partita · «Controlla la partita»,etichetta,le figure,,
+04-fine-partita-e-cammino#a88b05a7,Fine partita · «Controlla la partita»,etichetta,le domande,,
+04-fine-partita-e-cammino#3e9ced92,Fine partita · «Controlla la partita»,etichetta,le parole,,
 04-fine-partita-e-cammino#c6c4b38b,Fine partita · «Controlla la partita»,nome,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = p + 1
 04-fine-partita-e-cammino#2f38c510,Fine partita · «Controlla la partita»,frase,Questo telefono non ha l’impronta del Via!,,
 04-fine-partita-e-cammino#3114e67b,Fine partita · «Controlla la partita»,frase,"{1}, la stessa del Via!",,Lascia {1}: il programma ci mette un valore. {1} = e.impronta.corta
@@ -956,6 +958,44 @@
 09-altre-schermate#e99fbe4d,Altro · prova,voce per lettore di schermo,Chiudi il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#53848d73,Altro · tovaglie,titolo,Tovaglia,,titolo: al massimo 3 parole | compare 2 volte
 09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,
+10-gioco-asino#3c3bbd72,Asino · regole del motore,etichetta,a caso,,
+10-gioco-asino#3f30724e,Asino · regole del motore,nome,Asino,,compare 3 volte
+10-gioco-asino#cee9b3ce,Asino · scelte prima del via,opzione (domanda),La carta dell’asino,,domanda breve | compare 2 volte
+10-gioco-asino#9e4d3743,Asino · scelte prima del via,opzione (scelta),Una a caso,,
+10-gioco-asino#970ab119,Asino · scelte prima del via,opzione (scelta),Fante di spade,,
+10-gioco-asino#70472ce5,Asino · scelte prima del via,opzione (scelta),Tre di bastoni,,
+10-gioco-asino#0585068d,Asino · scelte prima del via,opzione (scelta),Un cavallo,,
+10-gioco-asino#9dee749e,Asino · scelte prima del via,opzione (spiegazione),"Una a caso: nessuno sa qual è. Fante di spade è la «vecia» del Veneto, tre di bastoni il «gatto mammone», un cavallo il «ciuccio».",,
+10-gioco-asino#c1c2b9f9,Asino · regole del motore,errore,La partita è finita.,,
+10-gioco-asino#a4018cde,Asino · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-asino#afe6a894,Asino · regole del motore,errore,Questa mossa non esiste nell’Asino.,,
+10-gioco-asino#03667fc2,Asino · regole del motore,errore,Questa carta non c’è.,,
+10-gioco-asino#686fabed,Asino · partita,etichetta,1 carta,,
+10-gioco-asino#135ae8ff,Asino · partita,etichetta,1 coppia,,
+10-gioco-asino#61865b1d,Asino · partita,etichetta,scartata,,
+10-gioco-asino#7ba6a51e,Asino · partita,etichetta,scartate,,
+10-gioco-asino#6e1f3272,Asino · partita,etichetta,coppia,,
+10-gioco-asino#9e1d4516,Asino · partita,etichetta,coppie,,
+10-gioco-asino#7ec3d50c,Asino · partita,frase,resta con la carta spaiata: è l’asino,,
+10-gioco-asino#d569ac8d,Asino · partita,etichetta,Salvo,,compare 2 volte
+10-gioco-asino#4b3b6977,Asino · partita,etichetta,Pesca,,
+10-gioco-asino#61536fdc,Asino · partita,etichetta,L’asino è {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.asino.seat) | compare 2 volte"
+10-gioco-asino#f3a9bfef,Asino · partita,etichetta,{1} pesca da {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, l.seat) · {2} = nome(st, l.from)"
+10-gioco-asino#11abd3a8,Asino · partita,voce per lettore di schermo,coppia: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(l.pair.map(cardName).join(' e ')) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#b714fef1,Asino · partita,etichetta,{1} <small>pesca da {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tocca(st, v.turn) · {2} = nome(st, v.from) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-asino#506b8d73,Asino · partita,etichetta,in mano,,compare 2 volte
+10-gioco-asino#b3cf7673,Asino · partita,frase,Coppia!,,compare 2 volte
+10-gioco-asino#bf318b77,Asino · partita,etichetta,Carta tolta,,compare 2 volte
+10-gioco-asino#fe972631,Asino · partita,etichetta,ti ha preso,,
+10-gioco-asino#8b4cc75a,Asino · partita,etichetta,Sei salvo,,
+10-gioco-asino#475fbfbf,Asino · partita,etichetta,Tocca a te,,
+10-gioco-asino#d77978b4,Asino · partita,voce per lettore di schermo,Carte coperte di {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.from) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#8f75bb49,Asino · partita,etichetta,Pesca da {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.from)"
+10-gioco-asino#414f712f,Asino · partita,voce per lettore di schermo,Carta {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = i + 1 · {2} = mosse.length | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#e00291a1,Asino · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#9fac0ced,Asino · partita,titolo,Sei l’asino,,titolo: al massimo 3 parole
+10-gioco-asino#c32b9526,Asino · partita,etichetta,asino,,
+10-gioco-asino#7af5c96b,Asino · partita,etichetta,salvo,,
 10-gioco-briscola#1b9c6239,Briscola · regole del motore,nome,Briscola,,compare 2 volte
 10-gioco-briscola#79853725,Briscola · scelte prima del via,opzione (domanda),Quante smazzate?,,domanda breve
 10-gioco-briscola#61dfb0b4,Briscola · scelte prima del via,opzione (scelta),Una smazzata,,
@@ -1432,6 +1472,989 @@
 10-gioco-mercante-in-rete#cd9a13e1,Mercante in rete · partita,frase,Il premio senza padrone è diviso tra tutti,,
 10-gioco-mercante-in-rete#e68277a3,Mercante in rete · partita,voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#166c6e48,Mercante in rete · partita,etichetta,Premi,,
+10-gioco-mimi#fe994476,Mimi · parole,nome,Animali,,
+10-gioco-mimi#e9eb5a25,Mimi · parole,etichetta,gatto,,
+10-gioco-mimi#95df5d1b,Mimi · parole,etichetta,cane,,
+10-gioco-mimi#ecdd4db4,Mimi · parole,etichetta,gallina,,
+10-gioco-mimi#4b86b0fe,Mimi · parole,etichetta,mucca,,
+10-gioco-mimi#84e8c1d4,Mimi · parole,etichetta,cavallo,,
+10-gioco-mimi#64d188b8,Mimi · parole,etichetta,maiale,,
+10-gioco-mimi#20eca97f,Mimi · parole,etichetta,pecora,,
+10-gioco-mimi#4a136cc9,Mimi · parole,etichetta,coniglio,,
+10-gioco-mimi#5892ced4,Mimi · parole,etichetta,scimmia,,
+10-gioco-mimi#5480e9c0,Mimi · parole,etichetta,elefante,,
+10-gioco-mimi#1db86fdd,Mimi · parole,etichetta,giraffa,,
+10-gioco-mimi#e7a44f3d,Mimi · parole,etichetta,leone,,
+10-gioco-mimi#fc1a0719,Mimi · parole,etichetta,canguro,,
+10-gioco-mimi#fb37a6bb,Mimi · parole,etichetta,pinguino,,
+10-gioco-mimi#6fe7eb5b,Mimi · parole,etichetta,serpente,,
+10-gioco-mimi#80c0ff17,Mimi · parole,etichetta,rana,,
+10-gioco-mimi#68f788a3,Mimi · parole,etichetta,tartaruga,,
+10-gioco-mimi#e53ce236,Mimi · parole,etichetta,farfalla,,
+10-gioco-mimi#abc1f33c,Mimi · parole,etichetta,ape,,
+10-gioco-mimi#35ae12a1,Mimi · parole,etichetta,zanzara,,
+10-gioco-mimi#0b90c5d7,Mimi · parole,etichetta,ragno,,
+10-gioco-mimi#6fbec0ad,Mimi · parole,etichetta,pesce,,
+10-gioco-mimi#b436bb45,Mimi · parole,etichetta,squalo,,
+10-gioco-mimi#affcf3a6,Mimi · parole,etichetta,delfino,,
+10-gioco-mimi#ac58af44,Mimi · parole,etichetta,granchio,,
+10-gioco-mimi#f92fcc9f,Mimi · parole,etichetta,polpo,,
+10-gioco-mimi#677756d0,Mimi · parole,etichetta,lumaca,,
+10-gioco-mimi#7e0dfbfc,Mimi · parole,etichetta,gufo,,
+10-gioco-mimi#2933095e,Mimi · parole,etichetta,pappagallo,,
+10-gioco-mimi#88490558,Mimi · parole,etichetta,aquila,,
+10-gioco-mimi#163690f4,Mimi · parole,etichetta,anatra,,
+10-gioco-mimi#b488dfcc,Mimi · parole,etichetta,cigno,,
+10-gioco-mimi#986d4b52,Mimi · parole,etichetta,gallo,,
+10-gioco-mimi#d945ba1d,Mimi · parole,etichetta,tacchino,,
+10-gioco-mimi#fd7b95ad,Mimi · parole,etichetta,orso,,
+10-gioco-mimi#ea476da6,Mimi · parole,etichetta,lupo,,
+10-gioco-mimi#221bb72e,Mimi · parole,etichetta,volpe,,
+10-gioco-mimi#130d432e,Mimi · parole,etichetta,scoiattolo,,
+10-gioco-mimi#efab682e,Mimi · parole,etichetta,riccio,,
+10-gioco-mimi#5e1e5ee9,Mimi · parole,etichetta,topo,,
+10-gioco-mimi#eaabf5ea,Mimi · parole,etichetta,pipistrello,,
+10-gioco-mimi#9faf7775,Mimi · parole,etichetta,coccodrillo,,
+10-gioco-mimi#d6acf10d,Mimi · parole,etichetta,cammello,,
+10-gioco-mimi#c32b9526,Mimi · parole,etichetta,asino,,
+10-gioco-mimi#920ec696,Mimi · parole,etichetta,capra,,
+10-gioco-mimi#2b03870b,Mimi · parole,etichetta,formica,,
+10-gioco-mimi#390a0483,Mimi · parole,etichetta,lucertola,,
+10-gioco-mimi#76667d45,Mimi · parole,etichetta,foca,,
+10-gioco-mimi#d08c4172,Mimi · parole,etichetta,picchio,,
+10-gioco-mimi#511d3ba9,Mimi · parole,etichetta,struzzo,,
+10-gioco-mimi#b9bd76aa,Mimi · parole,nome,Mestieri,,
+10-gioco-mimi#68f35479,Mimi · parole,etichetta,cuoco,,
+10-gioco-mimi#fcf11eae,Mimi · parole,etichetta,pizzaiolo,,
+10-gioco-mimi#451fbe60,Mimi · parole,etichetta,panettiere,,
+10-gioco-mimi#0f98d379,Mimi · parole,etichetta,barbiere,,
+10-gioco-mimi#8bd5a665,Mimi · parole,etichetta,parrucchiera,,
+10-gioco-mimi#cbea60a0,Mimi · parole,etichetta,dottore,,
+10-gioco-mimi#be6a629c,Mimi · parole,etichetta,dentista,,
+10-gioco-mimi#32a8a4b8,Mimi · parole,etichetta,infermiera,,
+10-gioco-mimi#65c6b5f3,Mimi · parole,etichetta,maestra,,
+10-gioco-mimi#ee1e08fe,Mimi · parole,etichetta,pompiere,,
+10-gioco-mimi#99170be4,Mimi · parole,etichetta,vigile,,
+10-gioco-mimi#c801d2db,Mimi · parole,etichetta,poliziotto,,
+10-gioco-mimi#8661663c,Mimi · parole,etichetta,postino,,
+10-gioco-mimi#0ee0450a,Mimi · parole,etichetta,muratore,,
+10-gioco-mimi#b64666a2,Mimi · parole,etichetta,imbianchino,,
+10-gioco-mimi#9cb00bdb,Mimi · parole,etichetta,idraulico,,
+10-gioco-mimi#f1e3dc30,Mimi · parole,etichetta,elettricista,,
+10-gioco-mimi#7af2bf0b,Mimi · parole,etichetta,falegname,,
+10-gioco-mimi#428b37b0,Mimi · parole,etichetta,meccanico,,
+10-gioco-mimi#a6d592b4,Mimi · parole,etichetta,contadino,,
+10-gioco-mimi#2fe453c7,Mimi · parole,etichetta,pescatore,,
+10-gioco-mimi#3d287f93,Mimi · parole,etichetta,pastore,,
+10-gioco-mimi#cc1dbcd9,Mimi · parole,etichetta,giardiniere,,
+10-gioco-mimi#1becbb74,Mimi · parole,etichetta,sarta,,
+10-gioco-mimi#8f404e0f,Mimi · parole,etichetta,calzolaio,,
+10-gioco-mimi#9041d399,Mimi · parole,etichetta,cameriere,,
+10-gioco-mimi#e1386ca0,Mimi · parole,etichetta,barista,,
+10-gioco-mimi#39703239,Mimi · parole,etichetta,gelataio,,
+10-gioco-mimi#c6ff179a,Mimi · parole,etichetta,macellaio,,
+10-gioco-mimi#dcf7f3d1,Mimi · parole,etichetta,fruttivendolo,,
+10-gioco-mimi#170e41b6,Mimi · parole,etichetta,fotografo,,
+10-gioco-mimi#51ae737b,Mimi · parole,etichetta,pittore,,
+10-gioco-mimi#cbcdecb4,Mimi · parole,etichetta,scultore,,
+10-gioco-mimi#3c3cedce,Mimi · parole,etichetta,violinista,,
+10-gioco-mimi#a7b8b222,Mimi · parole,etichetta,direttore d’orchestra,,
+10-gioco-mimi#f9c7805b,Mimi · parole,etichetta,cantante,,
+10-gioco-mimi#14fd3c92,Mimi · parole,etichetta,ballerina,,
+10-gioco-mimi#2f2627b1,Mimi · parole,etichetta,attore,,
+10-gioco-mimi#a0c30c3a,Mimi · parole,etichetta,pagliaccio,,
+10-gioco-mimi#fd154138,Mimi · parole,etichetta,mago,,
+10-gioco-mimi#5bf4da8a,Mimi · parole,etichetta,giocoliere,,
+10-gioco-mimi#89fbbf63,Mimi · parole,etichetta,pilota,,
+10-gioco-mimi#cf26d8d3,Mimi · parole,etichetta,autista,,
+10-gioco-mimi#d058de93,Mimi · parole,etichetta,tassista,,
+10-gioco-mimi#a67080df,Mimi · parole,etichetta,astronauta,,
+10-gioco-mimi#4d5ec90e,Mimi · parole,etichetta,marinaio,,
+10-gioco-mimi#3b3870e4,Mimi · parole,etichetta,bagnino,,
+10-gioco-mimi#535b8582,Mimi · parole,etichetta,arbitro,,
+10-gioco-mimi#2dec5668,Mimi · parole,etichetta,spazzacamino,,
+10-gioco-mimi#cd55a1d5,Mimi · parole,etichetta,veterinario,,
+10-gioco-mimi#2fc8d47e,Mimi · parole,nome,Azioni,,
+10-gioco-mimi#4d817d78,Mimi · parole,etichetta,dormire,,
+10-gioco-mimi#cd584f3f,Mimi · parole,etichetta,russare,,
+10-gioco-mimi#0bdf06b8,Mimi · parole,etichetta,sbadigliare,,
+10-gioco-mimi#3c899e09,Mimi · parole,etichetta,starnutire,,
+10-gioco-mimi#c08a0dfb,Mimi · parole,etichetta,ridere,,
+10-gioco-mimi#b178f1c0,Mimi · parole,etichetta,piangere,,
+10-gioco-mimi#860c7c75,Mimi · parole,etichetta,lavarsi i denti,,
+10-gioco-mimi#8a19d573,Mimi · parole,etichetta,pettinarsi,,
+10-gioco-mimi#1e3216ca,Mimi · parole,etichetta,farsi la doccia,,
+10-gioco-mimi#8be8b23a,Mimi · parole,etichetta,vestirsi,,
+10-gioco-mimi#e3f8ec2c,Mimi · parole,etichetta,allacciarsi le scarpe,,
+10-gioco-mimi#ac8f4080,Mimi · parole,etichetta,mangiare gli spaghetti,,
+10-gioco-mimi#8227feee,Mimi · parole,etichetta,bere il caffè,,
+10-gioco-mimi#7c93cb35,Mimi · parole,etichetta,cucinare,,
+10-gioco-mimi#2b207186,Mimi · parole,etichetta,apparecchiare,,
+10-gioco-mimi#7e83400c,Mimi · parole,etichetta,lavare i piatti,,
+10-gioco-mimi#c9711e9d,Mimi · parole,etichetta,stirare,,
+10-gioco-mimi#b9b28d97,Mimi · parole,etichetta,spazzare,,
+10-gioco-mimi#34055c14,Mimi · parole,etichetta,spolverare,,
+10-gioco-mimi#c9fbb4ea,Mimi · parole,etichetta,stendere i panni,,
+10-gioco-mimi#83099f28,Mimi · parole,etichetta,annaffiare i fiori,,
+10-gioco-mimi#fc1c0836,Mimi · parole,etichetta,leggere il giornale,,
+10-gioco-mimi#04bef63d,Mimi · parole,etichetta,scrivere una lettera,,
+10-gioco-mimi#746713a6,Mimi · parole,etichetta,telefonare,,
+10-gioco-mimi#515a1034,Mimi · parole,etichetta,fare una foto,,
+10-gioco-mimi#816026f2,Mimi · parole,etichetta,guardare la TV,,
+10-gioco-mimi#214583e9,Mimi · parole,etichetta,guidare,,
+10-gioco-mimi#ea5245f8,Mimi · parole,etichetta,andare in bicicletta,,
+10-gioco-mimi#7b9616a3,Mimi · parole,etichetta,aspettare l’autobus,,
+10-gioco-mimi#b5c80965,Mimi · parole,etichetta,fare l’autostop,,
+10-gioco-mimi#435ad25d,Mimi · parole,etichetta,correre,,
+10-gioco-mimi#802ebb8a,Mimi · parole,etichetta,saltare la corda,,
+10-gioco-mimi#533cb4c9,Mimi · parole,etichetta,arrampicarsi,,
+10-gioco-mimi#3aca7f93,Mimi · parole,etichetta,remare,,
+10-gioco-mimi#f20a7ebf,Mimi · parole,etichetta,ballare,,
+10-gioco-mimi#a9e719d6,Mimi · parole,etichetta,cantare,,
+10-gioco-mimi#d608de4c,Mimi · parole,etichetta,suonare la chitarra,,
+10-gioco-mimi#d24fe695,Mimi · parole,etichetta,suonare il pianoforte,,
+10-gioco-mimi#5660d90a,Mimi · parole,etichetta,applaudire,,
+10-gioco-mimi#10d8554e,Mimi · parole,etichetta,fischiare,,
+10-gioco-mimi#fc57b070,Mimi · parole,etichetta,salutare,,
+10-gioco-mimi#b9647e6a,Mimi · parole,etichetta,abbracciare,,
+10-gioco-mimi#9fe20ed0,Mimi · parole,etichetta,fare la spesa,,
+10-gioco-mimi#2f96963b,Mimi · parole,etichetta,ripararsi dalla pioggia,,
+10-gioco-mimi#0f75c3ac,Mimi · parole,etichetta,avere freddo,,
+10-gioco-mimi#9ce8cc7e,Mimi · parole,etichetta,avere caldo,,
+10-gioco-mimi#20c7bb74,Mimi · parole,etichetta,infilare l’ago,,
+10-gioco-mimi#616bfd38,Mimi · parole,etichetta,piantare un chiodo,,
+10-gioco-mimi#e3237c47,Mimi · parole,etichetta,cambiare una lampadina,,
+10-gioco-mimi#7642a633,Mimi · parole,etichetta,fare la valigia,,
+10-gioco-mimi#19052878,Mimi · parole,nome,Sport e giochi,,
+10-gioco-mimi#11b77325,Mimi · parole,etichetta,calcio,,
+10-gioco-mimi#86890a68,Mimi · parole,etichetta,pallavolo,,
+10-gioco-mimi#f345393b,Mimi · parole,etichetta,pallacanestro,,
+10-gioco-mimi#9c881bdb,Mimi · parole,etichetta,tennis,,
+10-gioco-mimi#dda00f3d,Mimi · parole,etichetta,tennis da tavolo,,
+10-gioco-mimi#78b1c2ba,Mimi · parole,etichetta,nuoto,,
+10-gioco-mimi#bd8d8a35,Mimi · parole,etichetta,tuffi,,
+10-gioco-mimi#d39590e8,Mimi · parole,etichetta,sci,,
+10-gioco-mimi#462440e4,Mimi · parole,etichetta,pattinaggio,,
+10-gioco-mimi#a66e4087,Mimi · parole,etichetta,ciclismo,,
+10-gioco-mimi#eec009fd,Mimi · parole,etichetta,corsa a ostacoli,,
+10-gioco-mimi#bed583bc,Mimi · parole,etichetta,salto in alto,,
+10-gioco-mimi#78891cbd,Mimi · parole,etichetta,salto in lungo,,
+10-gioco-mimi#97616c61,Mimi · parole,etichetta,lancio del peso,,
+10-gioco-mimi#54485836,Mimi · parole,etichetta,sollevamento pesi,,
+10-gioco-mimi#cea1f033,Mimi · parole,etichetta,pugilato,,
+10-gioco-mimi#95513ec3,Mimi · parole,etichetta,judo,,
+10-gioco-mimi#c204f4f1,Mimi · parole,etichetta,karate,,
+10-gioco-mimi#fc4401d8,Mimi · parole,etichetta,scherma,,
+10-gioco-mimi#6ed28f46,Mimi · parole,etichetta,tiro con l’arco,,
+10-gioco-mimi#e53d92ca,Mimi · parole,etichetta,golf,,
+10-gioco-mimi#c3999cf1,Mimi · parole,etichetta,bowling,,
+10-gioco-mimi#15caf441,Mimi · parole,etichetta,bocce,,
+10-gioco-mimi#42b35bcc,Mimi · parole,etichetta,biliardo,,
+10-gioco-mimi#7fa55d91,Mimi · parole,etichetta,canottaggio,,
+10-gioco-mimi#eb1c0d7a,Mimi · parole,etichetta,vela,,
+10-gioco-mimi#a001cca4,Mimi · parole,etichetta,surf,,
+10-gioco-mimi#df067c56,Mimi · parole,etichetta,equitazione,,
+10-gioco-mimi#33156731,Mimi · parole,etichetta,ginnastica,,
+10-gioco-mimi#6b3bebb6,Mimi · parole,etichetta,yoga,,
+10-gioco-mimi#033b785d,Mimi · parole,etichetta,alpinismo,,
+10-gioco-mimi#68208df6,Mimi · parole,etichetta,rugby,,
+10-gioco-mimi#a2c901c8,Mimi · parole,etichetta,baseball,,
+10-gioco-mimi#f2847b1b,Mimi · parole,etichetta,hockey,,
+10-gioco-mimi#0cc2809e,Mimi · parole,etichetta,pallanuoto,,
+10-gioco-mimi#bb3da95f,Mimi · parole,etichetta,maratona,,
+10-gioco-mimi#ccfe991a,Mimi · parole,etichetta,staffetta,,
+10-gioco-mimi#bd0b7bdd,Mimi · parole,etichetta,tiro alla fune,,
+10-gioco-mimi#efb21957,Mimi · parole,etichetta,braccio di ferro,,
+10-gioco-mimi#eb0ab3f6,Mimi · parole,etichetta,lotta,,
+10-gioco-mimi#910e0bdb,Mimi · parole,etichetta,nascondino,,
+10-gioco-mimi#b8b20aab,Mimi · parole,etichetta,mosca cieca,,
+10-gioco-mimi#5b78f4e9,Mimi · parole,etichetta,morra cinese,,
+10-gioco-mimi#c7765f7f,Mimi · parole,etichetta,girotondo,,
+10-gioco-mimi#315443dc,Mimi · parole,etichetta,altalena,,
+10-gioco-mimi#e49566c5,Mimi · parole,etichetta,scivolo,,
+10-gioco-mimi#bbbc14de,Mimi · parole,etichetta,aquilone,,
+10-gioco-mimi#96da94c2,Mimi · parole,etichetta,freccette,,
+10-gioco-mimi#b978a2eb,Mimi · parole,etichetta,calcio balilla,,
+10-gioco-mimi#bf90d8fa,Mimi · parole,etichetta,trottola,,
+10-gioco-mimi#8bc61e0c,Mimi · parole,nome,Cose di casa,,
+10-gioco-mimi#ef7113fb,Mimi · parole,etichetta,sedia,,
+10-gioco-mimi#cb38c875,Mimi · parole,etichetta,tavolo,,
+10-gioco-mimi#58157f03,Mimi · parole,etichetta,letto,,
+10-gioco-mimi#c345989e,Mimi · parole,etichetta,cuscino,,
+10-gioco-mimi#2fde4c43,Mimi · parole,etichetta,coperta,,
+10-gioco-mimi#baf98f2f,Mimi · parole,etichetta,armadio,,
+10-gioco-mimi#1da59fbe,Mimi · parole,etichetta,specchio,,
+10-gioco-mimi#8dd0c695,Mimi · parole,etichetta,lampada,,
+10-gioco-mimi#3d9a5cdf,Mimi · parole,etichetta,orologio,,
+10-gioco-mimi#4b15f21a,Mimi · parole,etichetta,sveglia,,
+10-gioco-mimi#7fdfca78,Mimi · parole,etichetta,campanello,,
+10-gioco-mimi#f889fc99,Mimi · parole,etichetta,televisore,,
+10-gioco-mimi#b1ddc8d1,Mimi · parole,etichetta,telecomando,,
+10-gioco-mimi#d432c352,Mimi · parole,etichetta,radio,,
+10-gioco-mimi#f5b29df6,Mimi · parole,etichetta,frigorifero,,
+10-gioco-mimi#1912344a,Mimi · parole,etichetta,forno,,
+10-gioco-mimi#6eed4f73,Mimi · parole,etichetta,lavatrice,,
+10-gioco-mimi#9832ac74,Mimi · parole,etichetta,mattarello,,
+10-gioco-mimi#0b6f8bfb,Mimi · parole,etichetta,aspirapolvere,,
+10-gioco-mimi#14655a9b,Mimi · parole,etichetta,scopa,,
+10-gioco-mimi#98f3074f,Mimi · parole,etichetta,secchio,,
+10-gioco-mimi#d2e47dda,Mimi · parole,etichetta,spugna,,
+10-gioco-mimi#8fd0eb75,Mimi · parole,etichetta,pentola,,
+10-gioco-mimi#a806d7f9,Mimi · parole,etichetta,padella,,
+10-gioco-mimi#6ee8f37b,Mimi · parole,etichetta,mestolo,,
+10-gioco-mimi#01e5c75d,Mimi · parole,etichetta,scolapasta,,
+10-gioco-mimi#bd3689ed,Mimi · parole,etichetta,grattugia,,
+10-gioco-mimi#68f77c44,Mimi · parole,etichetta,cavatappi,,
+10-gioco-mimi#440a2111,Mimi · parole,etichetta,forchetta,,
+10-gioco-mimi#9717c1f4,Mimi · parole,etichetta,coltello,,
+10-gioco-mimi#88fd771a,Mimi · parole,etichetta,cucchiaio,,
+10-gioco-mimi#4f4b5308,Mimi · parole,etichetta,bicchiere,,
+10-gioco-mimi#da3da60b,Mimi · parole,etichetta,bottiglia,,
+10-gioco-mimi#ff5db9e8,Mimi · parole,etichetta,caffettiera,,
+10-gioco-mimi#f6933d2a,Mimi · parole,etichetta,tazza,,
+10-gioco-mimi#2ed09116,Mimi · parole,etichetta,tovaglia,,
+10-gioco-mimi#8373edc8,Mimi · parole,etichetta,forbici,,
+10-gioco-mimi#fcd17b60,Mimi · parole,etichetta,martello,,
+10-gioco-mimi#11dc5612,Mimi · parole,etichetta,cacciavite,,
+10-gioco-mimi#54274eda,Mimi · parole,etichetta,scala,,
+10-gioco-mimi#22b15892,Mimi · parole,etichetta,chiave,,
+10-gioco-mimi#3d39703a,Mimi · parole,etichetta,ombrello,,
+10-gioco-mimi#b5896358,Mimi · parole,etichetta,valigia,,
+10-gioco-mimi#1f72731b,Mimi · parole,etichetta,occhiali,,
+10-gioco-mimi#6e028063,Mimi · parole,etichetta,pettine,,
+10-gioco-mimi#fa64791a,Mimi · parole,etichetta,spazzolino,,
+10-gioco-mimi#339537f1,Mimi · parole,etichetta,asciugamano,,
+10-gioco-mimi#070128e2,Mimi · parole,etichetta,sapone,,
+10-gioco-mimi#ff7612ef,Mimi · parole,etichetta,asciugacapelli,,
+10-gioco-mimi#59ccaef7,Mimi · parole,etichetta,ventaglio,,
+10-gioco-mimi#8a862e95,Mimi · parole,nome,Feste,,
+10-gioco-mimi#5c023e11,Mimi · parole,etichetta,albero di Natale,,
+10-gioco-mimi#55f3c84b,Mimi · parole,etichetta,presepe,,
+10-gioco-mimi#0f188c29,Mimi · parole,etichetta,stella cometa,,
+10-gioco-mimi#3a68a741,Mimi · parole,etichetta,Babbo Natale,,
+10-gioco-mimi#64b4c87c,Mimi · parole,etichetta,renna,,
+10-gioco-mimi#f1b495ab,Mimi · parole,etichetta,slitta,,
+10-gioco-mimi#721e8c82,Mimi · parole,etichetta,regalo,,
+10-gioco-mimi#1087accf,Mimi · parole,etichetta,fiocco,,
+10-gioco-mimi#617ea143,Mimi · parole,etichetta,pallina di Natale,,
+10-gioco-mimi#a6a6f5b1,Mimi · parole,etichetta,candela,,
+10-gioco-mimi#0055f738,Mimi · parole,etichetta,panettone,,
+10-gioco-mimi#497b8a15,Mimi · parole,etichetta,torrone,,
+10-gioco-mimi#b33063c3,Mimi · parole,etichetta,spumante,,
+10-gioco-mimi#def04a14,Mimi · parole,etichetta,brindisi,,
+10-gioco-mimi#cbc6497d,Mimi · parole,etichetta,tombola,,
+10-gioco-mimi#512f3462,Mimi · parole,etichetta,cenone,,
+10-gioco-mimi#6057f27c,Mimi · parole,etichetta,fuochi d’artificio,,
+10-gioco-mimi#fb07c188,Mimi · parole,etichetta,Befana,,
+10-gioco-mimi#29e719e9,Mimi · parole,etichetta,calza della Befana,,
+10-gioco-mimi#7c17e090,Mimi · parole,etichetta,carbone,,
+10-gioco-mimi#4c2b2db0,Mimi · parole,etichetta,camino,,
+10-gioco-mimi#394104b4,Mimi · parole,etichetta,neve,,
+10-gioco-mimi#6ea865a5,Mimi · parole,etichetta,pupazzo di neve,,
+10-gioco-mimi#2d259e62,Mimi · parole,etichetta,palla di neve,,
+10-gioco-mimi#a1111142,Mimi · parole,etichetta,sciarpa,,
+10-gioco-mimi#0a0d2bf5,Mimi · parole,etichetta,guanti,,
+10-gioco-mimi#a1e34fc5,Mimi · parole,etichetta,zampognaro,,
+10-gioco-mimi#720a9c05,Mimi · parole,etichetta,coro,,
+10-gioco-mimi#0285a792,Mimi · parole,etichetta,campane,,
+10-gioco-mimi#d489b904,Mimi · parole,etichetta,angelo,,
+10-gioco-mimi#06359df8,Mimi · parole,etichetta,re magi,,
+10-gioco-mimi#0a6c16cd,Mimi · parole,etichetta,vischio,,
+10-gioco-mimi#4df42bcf,Mimi · parole,etichetta,ghirlanda,,
+10-gioco-mimi#eaf91396,Mimi · parole,etichetta,biglietto d’auguri,,
+10-gioco-mimi#0200425e,Mimi · parole,etichetta,letterina,,
+10-gioco-mimi#211a9a9c,Mimi · parole,etichetta,tortellini,,
+10-gioco-mimi#1d1a19bb,Mimi · parole,etichetta,mandarino,,
+10-gioco-mimi#e2392ea2,Mimi · parole,etichetta,schiaccianoci,,
+10-gioco-mimi#813acfdf,Mimi · parole,etichetta,mezzanotte,,
+10-gioco-mimi#932e60a6,Mimi · parole,etichetta,conto alla rovescia,,
+10-gioco-mimi#380a451c,Mimi · parole,etichetta,trenino di Capodanno,,
+10-gioco-mimi#08ad6974,Mimi · parole,etichetta,coriandoli,,
+10-gioco-mimi#59ab7e28,Mimi · parole,etichetta,stelle filanti,,
+10-gioco-mimi#4bf2b48f,Mimi · parole,etichetta,maschera,,
+10-gioco-mimi#877f8fe7,Mimi · parole,etichetta,uovo di Pasqua,,
+10-gioco-mimi#d7bef424,Mimi · parole,etichetta,torta di compleanno,,
+10-gioco-mimi#0ebbf30a,Mimi · parole,etichetta,soffiare le candeline,,
+10-gioco-mimi#eecf560c,Mimi · parole,etichetta,palloncino,,
+10-gioco-mimi#810ed08e,Mimi · parole,etichetta,girandola,,
+10-gioco-mimi#6b66bfea,Mimi · parole,etichetta,lanterna,,
+10-gioco-mimi#65a46369,Mimi · regole del motore,nome,Mimi,,
+10-gioco-mimi#a0d20db7,Mimi · scelte prima del via,opzione (domanda),Quanto dura un turno?,,domanda breve
+10-gioco-mimi#4af04441,Mimi · scelte prima del via,opzione (scelta),45 secondi,,
+10-gioco-mimi#e9caa06a,Mimi · scelte prima del via,opzione (scelta),60 secondi,,
+10-gioco-mimi#1acf6176,Mimi · scelte prima del via,opzione (scelta),90 secondi,,
+10-gioco-mimi#e1b1e6be,Mimi · scelte prima del via,opzione (spiegazione),Il tempo che ha il mimo per far indovinare più parole che può.,,
+10-gioco-mimi#66f84031,Mimi · scelte prima del via,opzione (domanda),Quanti giri?,,domanda breve
+10-gioco-mimi#0315c981,Mimi · scelte prima del via,opzione (scelta),1 giro,,
+10-gioco-mimi#bdab89e2,Mimi · scelte prima del via,opzione (scelta),2 giri,,
+10-gioco-mimi#8c5726f6,Mimi · scelte prima del via,opzione (scelta),3 giri,,
+10-gioco-mimi#b9d65462,Mimi · scelte prima del via,opzione (spiegazione),"In un giro mimano tutti una volta. Se le squadre non sono pari, nella più piccola qualcuno mima una volta in più.",,
+10-gioco-mimi#4feb8e18,Mimi · scelte prima del via,opzione (domanda),Quali parole?,,domanda breve
+10-gioco-mimi#f89ce898,Mimi · scelte prima del via,opzione (scelta),Tutte,,
+10-gioco-mimi#e0a4e16f,Mimi · scelte prima del via,opzione (scelta),Per i più piccoli,,
+10-gioco-mimi#f78dc437,Mimi · scelte prima del via,opzione (spiegazione),"Per i più piccoli: solo animali, azioni e cose di casa.",,
+10-gioco-mimi#c1c2b9f9,Mimi · regole del motore,errore,La partita è finita.,,
+10-gioco-mimi#8b939f46,Mimi · regole del motore,errore,Questo posto non c’è al tavolo.,,
+10-gioco-mimi#0a1d4c1a,Mimi · regole del motore,errore,Lo fa solo chi mima.,,
+10-gioco-mimi#214163e5,Mimi · regole del motore,errore,Il turno è già partito.,,
+10-gioco-mimi#2bbabf83,Mimi · regole del motore,errore,Prima tocca «Via».,,
+10-gioco-mimi#637a1250,Mimi · regole del motore,errore,Questa parola è già passata.,,
+10-gioco-mimi#d3cface6,Mimi · regole del motore,errore,Questa mossa non esiste nei Mimi.,,
+10-gioco-mimi#1736271f,Mimi · partita,etichetta,Gialli,,
+10-gioco-mimi#e12ab08f,Mimi · partita,etichetta,Azzurri,,
+10-gioco-mimi#a3f648b8,Mimi · partita,etichetta,Squadra azzurra,,
+10-gioco-mimi#44cc421d,Mimi · partita,etichetta,Squadra gialla,,
+10-gioco-mimi#0d19152c,Mimi · partita,etichetta,1 parola,,
+10-gioco-mimi#f4aa5910,Mimi · partita,voce per lettore di schermo,{1} secondi a turno,,"Lascia {1}: il programma ci mette un valore. {1} = v.tempo | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mimi#899658e2,Mimi · partita,voce per lettore di schermo,Tempo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-mimi#a3da4c63,Mimi · partita,etichetta,tu,,
+10-gioco-mimi#ebd3ec67,Mimi · partita,etichetta,Mimi tu,,
+10-gioco-mimi#a5e596c7,Mimi · partita,etichetta,Mima {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo) | compare 2 volte"
+10-gioco-mimi#83592796,Mimi · partita,etichetta,parola,,compare 2 volte
+10-gioco-mimi#d28b882c,Mimi · partita,etichetta,parole,,compare 2 volte
+10-gioco-mimi#04bc52b9,Mimi · partita,titolo,Tempo!,,titolo: al massimo 3 parole
+10-gioco-mimi#51ccc573,Mimi · partita,etichetta,Turno {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.turno · {2} = v.turni"
+10-gioco-mimi#bf9e3dc4,Mimi · partita,etichetta,turno,,
+10-gioco-mimi#69a7be7d,Mimi · partita,pulsante,Via,,pulsante: al massimo 2 parole
+10-gioco-mimi#f7164826,Mimi · partita,pulsante,Passo,,pulsante: al massimo 2 parole
+10-gioco-mimi#cc6be7c4,Mimi · partita,pulsante,Indovinata,,pulsante: al massimo 2 parole
+10-gioco-mimi#663c9ff0,Mimi · partita,pulsante,Chiudi il turno,,pulsante: al massimo 2 parole
+10-gioco-mimi#06bd5d50,Mimi · partita,pulsante,Salta il turno,,pulsante: al massimo 2 parole
+10-gioco-mimi#8f8b542b,Mimi · partita,etichetta,Indovini tu,,
+10-gioco-mimi#5672123e,Mimi · partita,etichetta,Indovinano loro,,
+10-gioco-mimi#0a87172c,Mimi · partita,titolo,Pari: {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = r.points[0] · {2} = r.points[1] | titolo: al massimo 3 parole"
+10-gioco-mimi#a13cb08b,Mimi · partita,titolo,Vincono i {1},,Lascia {1}: il programma ci mette un valore. {1} = SQUADRE[r.winners[0]] | titolo: al massimo 3 parole | compare 2 volte
+10-gioco-mimi#3d07f021,Mimi · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
+10-gioco-mimi#8bf28d8b,Mimi · partita,etichetta,I mimi,,
+10-gioco-nomi-cose-citta#52da797c,"Nomi, cose, città · regole del motore",etichetta,Nomi,,
+10-gioco-nomi-cose-citta#0b0cef8b,"Nomi, cose, città · regole del motore",etichetta,Cose,,
+10-gioco-nomi-cose-citta#ac8c15cb,"Nomi, cose, città · regole del motore",etichetta,Città,,
+10-gioco-nomi-cose-citta#fe994476,"Nomi, cose, città · regole del motore",etichetta,Animali,,
+10-gioco-nomi-cose-citta#4cdbbce1,"Nomi, cose, città · regole del motore",etichetta,Frutta,,
+10-gioco-nomi-cose-citta#b9bd76aa,"Nomi, cose, città · regole del motore",etichetta,Mestieri,,
+10-gioco-nomi-cose-citta#15f196db,"Nomi, cose, città · regole del motore",etichetta,Cibi e bevande,,
+10-gioco-nomi-cose-citta#27d493bc,"Nomi, cose, città · regole del motore",errore,Serve una parola per ogni categoria.,,
+10-gioco-nomi-cose-citta#cee55fff,"Nomi, cose, città · regole del motore",nome,"Nomi, cose, città",,
+10-gioco-nomi-cose-citta#15b26465,"Nomi, cose, città · scelte prima del via",opzione (domanda),Quante manche?,,domanda breve
+10-gioco-nomi-cose-citta#70a0fd79,"Nomi, cose, città · scelte prima del via",opzione (scelta),3 manche,,
+10-gioco-nomi-cose-citta#505570eb,"Nomi, cose, città · scelte prima del via",opzione (scelta),5 manche,,
+10-gioco-nomi-cose-citta#efbb6a29,"Nomi, cose, città · scelte prima del via",opzione (scelta),7 manche,,
+10-gioco-nomi-cose-citta#b2b5b9af,"Nomi, cose, città · scelte prima del via",opzione (spiegazione),A ogni manche si sorteggia una lettera nuova.,,
+10-gioco-nomi-cose-citta#8f12a2e4,"Nomi, cose, città · scelte prima del via",opzione (domanda),Quante categorie?,,domanda breve
+10-gioco-nomi-cose-citta#04306d6c,"Nomi, cose, città · scelte prima del via",opzione (scelta),"3: nomi, cose, città",,
+10-gioco-nomi-cose-citta#6bd8d3a6,"Nomi, cose, città · scelte prima del via",opzione (scelta),5: anche animali e frutta,,
+10-gioco-nomi-cose-citta#89d16a4d,"Nomi, cose, città · scelte prima del via",opzione (scelta),"7: anche mestieri, cibi e bevande",,
+10-gioco-nomi-cose-citta#b720d9b4,"Nomi, cose, città · scelte prima del via",opzione (spiegazione),Con più categorie ogni manche dura di più.,,
+10-gioco-nomi-cose-citta#c1c2b9f9,"Nomi, cose, città · regole del motore",errore,La partita è finita.,,
+10-gioco-nomi-cose-citta#8b939f46,"Nomi, cose, città · regole del motore",errore,Questo posto non c’è al tavolo.,,
+10-gioco-nomi-cose-citta#fed7461c,"Nomi, cose, città · regole del motore",errore,La manche è chiusa: ora non si scrive.,,
+10-gioco-nomi-cose-citta#e4b5f7a0,"Nomi, cose, città · regole del motore",errore,Prima scrivi una parola per ogni categoria.,,
+10-gioco-nomi-cose-citta#d734d708,"Nomi, cose, città · regole del motore",errore,Ogni parola comincia con la lettera {1}.,,Lascia {1}: il programma ci mette un valore. {1} = s.lettere[s.manche]
+10-gioco-nomi-cose-citta#d51306da,"Nomi, cose, città · regole del motore",errore,Ora non si consegna.,,
+10-gioco-nomi-cose-citta#bfce42bd,"Nomi, cose, città · regole del motore",errore,Hai già consegnato.,,
+10-gioco-nomi-cose-citta#4ecba27a,"Nomi, cose, città · regole del motore",errore,Le parole si giudicano nel confronto.,,
+10-gioco-nomi-cose-citta#3f0c2a0c,"Nomi, cose, città · regole del motore",errore,Questa categoria non è in esame.,,
+10-gioco-nomi-cose-citta#4daab88c,"Nomi, cose, città · regole del motore",errore,Puoi segnare solo le parole degli altri.,,
+10-gioco-nomi-cose-citta#5fdc6796,"Nomi, cose, città · regole del motore",errore,Questa parola non conta già.,,
+10-gioco-nomi-cose-citta#b8423788,"Nomi, cose, città · regole del motore",errore,Hai scritto la stessa parola.,,
+10-gioco-nomi-cose-citta#8a57b966,"Nomi, cose, città · regole del motore",errore,"Questa mossa non esiste in Nomi, cose, città.",,
+10-gioco-nomi-cose-citta#85ba51ae,"Nomi, cose, città · partita",etichetta,1 punto,,
+10-gioco-nomi-cose-citta#a34ea797,"Nomi, cose, città · partita",etichetta,Niente,,
+10-gioco-nomi-cose-citta#c2702a8f,"Nomi, cose, città · partita",etichetta,Non con {1},,Lascia {1}: il programma ci mette un valore. {1} = lettera
+10-gioco-nomi-cose-citta#0748edcc,"Nomi, cose, città · partita",etichetta,Non vale,,
+10-gioco-nomi-cose-citta#3ffe918e,"Nomi, cose, città · partita",etichetta,"{1}, non comincia con {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(v.testo) · {2} = lettera"
+10-gioco-nomi-cose-citta#b666a6da,"Nomi, cose, città · partita",etichetta,"{1}, non vale",,Lascia {1}: il programma ci mette un valore. {1} = esc(v.testo)
+10-gioco-nomi-cose-citta#e68277a3,"Nomi, cose, città · partita",voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
+10-gioco-nomi-cose-citta#024af6c5,"Nomi, cose, città · partita",etichetta,Manche {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.manche · {2} = v.manches"
+10-gioco-nomi-cose-citta#4d4365b7,"Nomi, cose, città · partita",etichetta,manche,,
+10-gioco-nomi-cose-citta#80163bed,"Nomi, cose, città · partita",frase,Una parola per categoria,,
+10-gioco-nomi-cose-citta#44fe6aaa,"Nomi, cose, città · partita",etichetta,Stop! Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.primo) | compare 2 volte"
+10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",frase,Stop!,,compare 2 volte
+10-gioco-nomi-cose-citta#6d81bcea,"Nomi, cose, città · partita",frase,Non vale? Toccala sul telefono,,
+10-gioco-nomi-cose-citta#949cc861,"Nomi, cose, città · partita",voce per lettore di schermo,Lettera {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.lettera | si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#6cfe849b,"Nomi, cose, città · partita",etichetta,{1} no,,Lascia {1}: il programma ci mette un valore. {1} = x.no.length
+10-gioco-nomi-cose-citta#78269bfb,"Nomi, cose, città · partita",etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c + 1 · {2} = n"
+10-gioco-nomi-cose-citta#8b17c4f1,"Nomi, cose, città · partita",etichetta,Finito,,compare 2 volte
+10-gioco-nomi-cose-citta#33cad766,"Nomi, cose, città · partita",etichetta,Fatto,,
+10-gioco-nomi-cose-citta#492af92a,"Nomi, cose, città · partita",voce per lettore di schermo,{1}: {2} di {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who(st, i) · {2} = v.scritte[i] · {3} = n | si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#28967f46,"Nomi, cose, città · partita",domanda,Fermi la manche per tutti?,,
+10-gioco-nomi-cose-citta#c9ec8305,"Nomi, cose, città · partita",pulsante,Ferma,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#6c3de538,"Nomi, cose, città · partita",pulsante,Annulla,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#d253ecd1,"Nomi, cose, città · partita",etichetta,Parole con la {1},,Lascia {1}: il programma ci mette un valore. {1} = v.lettera
+10-gioco-nomi-cose-citta#59cef02c,"Nomi, cose, città · partita",voce per lettore di schermo,Ferma la manche per tutti,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#9e253470,"Nomi, cose, città · partita",pulsante,Stop,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#16bd5bae,"Nomi, cose, città · partita",frase,Hai finito per primo,,
+10-gioco-nomi-cose-citta#0a31fc32,"Nomi, cose, città · partita",voce per lettore di schermo,Avanti senza aspettare chi manca,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#65388fb9,"Nomi, cose, città · partita",pulsante,Non aspettare,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#b44892b7,"Nomi, cose, città · partita",etichetta,Tu,,
+10-gioco-nomi-cose-citta#9a8cdb3e,"Nomi, cose, città · partita",etichetta,Per te no,,
+10-gioco-nomi-cose-citta#e4d6423a,"Nomi, cose, città · partita",frase,Togli il tuo no,,
+10-gioco-nomi-cose-citta#58147cec,"Nomi, cose, città · partita",etichetta,Segna: non vale,,
+10-gioco-nomi-cose-citta#c199ebe2,"Nomi, cose, città · partita",etichetta,Prossima lettera,,
+10-gioco-nomi-cose-citta#5d6a4e0f,"Nomi, cose, città · partita",etichetta,Avanti,,
+10-gioco-nomi-cose-citta#c5f48fab,"Nomi, cose, città · partita",voce per lettore di schermo,Tocca una parola che non vale,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#ad32a423,"Nomi, cose, città · partita",etichetta,{1} con la {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeCat(v.categorie[c])) · {2} = v.lettera"
+10-gioco-nomi-cose-citta#626e1d8c,"Nomi, cose, città · partita",titolo,Pari in testa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.winners.map((s) => who(st, s)).join(', ') | titolo: al massimo 3 parole"
+10-gioco-nomi-cose-citta#4cd5624d,"Nomi, cose, città · partita",titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-nomi-cose-citta#11acc8f7,"Nomi, cose, città · partita",titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, r.winners[0]) | titolo: al massimo 3 parole"
+10-gioco-oca#f0c7c036,Gioco dell’oca · regole del motore,nome,Gioco dell’oca,,
+10-gioco-oca#c1c2b9f9,Gioco dell’oca · regole del motore,errore,La partita è finita.,,
+10-gioco-oca#a4018cde,Gioco dell’oca · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-oca#3daf0523,Gioco dell’oca · regole del motore,errore,Qui si lanciano solo i dadi.,,
+10-gioco-oca#b79aac94,Gioco dell’oca · partita,etichetta,Ponte,,
+10-gioco-oca#1d084be3,Gioco dell’oca · partita,etichetta,Locanda,,
+10-gioco-oca#8a8c84bd,Gioco dell’oca · partita,etichetta,Pozzo,,compare 2 volte
+10-gioco-oca#cf9953ab,Gioco dell’oca · partita,etichetta,Labirinto,,
+10-gioco-oca#bbe30d4a,Gioco dell’oca · partita,etichetta,Prigione,,compare 2 volte
+10-gioco-oca#c0939600,Gioco dell’oca · partita,etichetta,Scheletro,,
+10-gioco-oca#84e7696a,Gioco dell’oca · partita,etichetta,Arrivo,,compare 2 volte
+10-gioco-oca#c62a080b,Gioco dell’oca · partita,etichetta,Dadi,,
+10-gioco-oca#7b0b72bb,Gioco dell’oca · partita,etichetta,Oca,,
+10-gioco-oca#01d24f16,Gioco dell’oca · partita,etichetta,{1} e {2}: alla {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = Math.max(...l.dadi) · {2} = Math.min(...l.dadi) · {3} = l.a"
+10-gioco-oca#f8c132c8,Gioco dell’oca · partita,frase,{1} oche: ancora {2} ogni volta,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = oche · {2} = t"
+10-gioco-oca#978ab858,Gioco dell’oca · partita,etichetta,Oca: ancora {1},,Lascia {1}: il programma ci mette un valore. {1} = t
+10-gioco-oca#b264eeb8,Gioco dell’oca · partita,etichetta,Troppo: torna indietro,,
+10-gioco-oca#02afa6f7,Gioco dell’oca · partita,etichetta,Ponte: alla 12,,
+10-gioco-oca#83ea220a,Gioco dell’oca · partita,frase,Locanda: salta un turno,,
+10-gioco-oca#470ce1c9,Gioco dell’oca · partita,etichetta,Pozzo: aspetta,,
+10-gioco-oca#f36cbb29,Gioco dell’oca · partita,etichetta,Prigione: aspetta,,
+10-gioco-oca#9788303e,Gioco dell’oca · partita,frase,Labirinto: torna alla 39,,
+10-gioco-oca#23f5bb87,Gioco dell’oca · partita,etichetta,Scheletro: da capo,,
+10-gioco-oca#5b1b5912,Gioco dell’oca · partita,etichetta,va alla {1},,Lascia {1}: il programma ci mette un valore. {1} = l.scambio.a
+10-gioco-oca#bd7f9818,Gioco dell’oca · partita,etichetta,torna al via,,
+10-gioco-oca#0e49f11e,Gioco dell’oca · partita,frase,Tutti fermi: liberi tutti,,
+10-gioco-oca#42805b15,Gioco dell’oca · partita,etichetta,Salta,,
+10-gioco-oca#ac085ac2,Gioco dell’oca · partita,frase,alla locanda: salta un turno,,
+10-gioco-oca#4a29fdaa,Gioco dell’oca · partita,frase,nel pozzo: aspetta un altro,,
+10-gioco-oca#9987341e,Gioco dell’oca · partita,frase,in prigione: aspetta un altro,,
+10-gioco-oca#b5011d7b,Gioco dell’oca · partita,etichetta,al via,,compare 4 volte
+10-gioco-oca#69a7be7d,Gioco dell’oca · partita,etichetta,Via,,
+10-gioco-oca#56565614,Gioco dell’oca · partita,voce per lettore di schermo,Tabellone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(voce) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-oca#47659572,Gioco dell’oca · partita,etichetta,casella {1},,Lascia {1}: il programma ci mette un valore. {1} = v.pos[seat] | compare 2 volte
+10-gioco-oca#b73b70fd,Gioco dell’oca · partita,etichetta,di 63,,
+10-gioco-oca#2c534a77,Gioco dell’oca · partita,etichetta,Casella {1} di 63,,Lascia {1}: il programma ci mette un valore. {1} = c
+10-gioco-oca#765efd91,Gioco dell’oca · partita,etichetta,Sei al via,,compare 2 volte
+10-gioco-oca#475fbfbf,Gioco dell’oca · partita,etichetta,Tocca a te,,
+10-gioco-oca#3d320ae5,Gioco dell’oca · partita,etichetta,Sei alla <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = v.pos[seat] | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-oca#4416a3cb,Gioco dell’oca · partita,voce per lettore di schermo,Lancia i dadi,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-oca#cee88a2e,Gioco dell’oca · partita,pulsante,{1}Lancia,,Lascia {1}: il programma ci mette un valore. {1} = DISEGNI.dadi | pulsante: al massimo 2 parole
+10-gioco-oca#4cd5624d,Gioco dell’oca · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-oca#11acc8f7,Gioco dell’oca · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
+10-gioco-oca#33cc20cb,Gioco dell’oca · partita,etichetta,casella,,
+10-gioco-quiz#56462e52,Quiz delle feste · domande,domanda,In che giorno si festeggia il Natale?,,
+10-gioco-quiz#ebfccc02,Quiz delle feste · domande,etichetta,25 dicembre,,compare 2 volte
+10-gioco-quiz#506a8e3d,Quiz delle feste · domande,etichetta,24 dicembre,,compare 3 volte
+10-gioco-quiz#5d2cea61,Quiz delle feste · domande,etichetta,26 dicembre,,compare 4 volte
+10-gioco-quiz#d4837b36,Quiz delle feste · domande,etichetta,6 gennaio,,compare 2 volte
+10-gioco-quiz#57191f8a,Quiz delle feste · domande,domanda,Che giorno è Santo Stefano?,,
+10-gioco-quiz#6078f709,Quiz delle feste · domande,etichetta,27 dicembre,,
+10-gioco-quiz#c39bd6c3,Quiz delle feste · domande,etichetta,1 gennaio,,compare 3 volte
+10-gioco-quiz#69f3c7b0,Quiz delle feste · domande,domanda,In che giorno cade l’Epifania?,,
+10-gioco-quiz#de7a002b,Quiz delle feste · domande,etichetta,5 gennaio,,
+10-gioco-quiz#e1c43545,Quiz delle feste · domande,etichetta,2 febbraio,,
+10-gioco-quiz#3acfaafc,Quiz delle feste · domande,domanda,In che giorno è la festa dell’Immacolata?,,
+10-gioco-quiz#b3c5745c,Quiz delle feste · domande,etichetta,8 dicembre,,compare 3 volte
+10-gioco-quiz#1ea363f8,Quiz delle feste · domande,etichetta,13 dicembre,,compare 3 volte
+10-gioco-quiz#ba761641,Quiz delle feste · domande,etichetta,6 dicembre,,compare 3 volte
+10-gioco-quiz#e6728005,Quiz delle feste · domande,etichetta,1 novembre,,
+10-gioco-quiz#dec57259,Quiz delle feste · domande,domanda,In che giorno si festeggia Santa Lucia?,,
+10-gioco-quiz#847b5b39,Quiz delle feste · domande,etichetta,21 dicembre,,
+10-gioco-quiz#43b4a51d,Quiz delle feste · domande,domanda,In che giorno è San Silvestro?,,
+10-gioco-quiz#308fe4c1,Quiz delle feste · domande,etichetta,31 dicembre,,compare 2 volte
+10-gioco-quiz#effe139a,Quiz delle feste · domande,etichetta,30 dicembre,,
+10-gioco-quiz#22b8ff40,Quiz delle feste · domande,domanda,In che giorno si festeggia San Nicola?,,
+10-gioco-quiz#0a5242b1,Quiz delle feste · domande,domanda,Che giorno è la Vigilia di Natale?,,
+10-gioco-quiz#5a77175a,Quiz delle feste · domande,etichetta,23 dicembre,,
+10-gioco-quiz#48f35f8c,Quiz delle feste · domande,domanda,Quanti giorni dopo Natale arriva l’Epifania?,,
+10-gioco-quiz#feac0998,Quiz delle feste · domande,etichetta,Dodici,,compare 3 volte
+10-gioco-quiz#d0df2c35,Quiz delle feste · domande,etichetta,Sette,,compare 6 volte
+10-gioco-quiz#770b1997,Quiz delle feste · domande,etichetta,Dieci,,compare 4 volte
+10-gioco-quiz#2356c29e,Quiz delle feste · domande,etichetta,Quindici,,
+10-gioco-quiz#5f08bd54,Quiz delle feste · domande,domanda,Quanti giorni ha dicembre?,,
+10-gioco-quiz#33c13528,Quiz delle feste · domande,domanda,Come si chiama il periodo che prepara al Natale?,,
+10-gioco-quiz#b60d97d7,Quiz delle feste · domande,etichetta,Avvento,,
+10-gioco-quiz#76de55e6,Quiz delle feste · domande,etichetta,Quaresima,,
+10-gioco-quiz#41a40ecd,Quiz delle feste · domande,etichetta,Carnevale,,
+10-gioco-quiz#4ace578c,Quiz delle feste · domande,etichetta,Pentecoste,,
+10-gioco-quiz#7f087bfc,Quiz delle feste · domande,domanda,Quante candele ha la corona dell’Avvento?,,
+10-gioco-quiz#ede4e319,Quiz delle feste · domande,etichetta,Quattro,,compare 7 volte
+10-gioco-quiz#1094fcec,Quiz delle feste · domande,etichetta,Tre,,compare 8 volte
+10-gioco-quiz#6abeb62f,Quiz delle feste · domande,domanda,Come si chiama la grande cena del 31 dicembre?,,
+10-gioco-quiz#2385d1ac,Quiz delle feste · domande,etichetta,Cenone,,
+10-gioco-quiz#c46f8918,Quiz delle feste · domande,etichetta,Merenda,,
+10-gioco-quiz#b70f4238,Quiz delle feste · domande,etichetta,Colazione,,
+10-gioco-quiz#b7fbaf9c,Quiz delle feste · domande,etichetta,Spuntino,,
+10-gioco-quiz#93cc7e3d,Quiz delle feste · domande,domanda,A che ora comincia l’anno nuovo?,,
+10-gioco-quiz#a830d0c5,Quiz delle feste · domande,etichetta,A mezzanotte,,
+10-gioco-quiz#d04afd3a,Quiz delle feste · domande,etichetta,A mezzogiorno,,
+10-gioco-quiz#0b49b303,Quiz delle feste · domande,etichetta,All’alba,,
+10-gioco-quiz#2386cff7,Quiz delle feste · domande,etichetta,Al tramonto,,
+10-gioco-quiz#c545b921,Quiz delle feste · domande,domanda,Chi tira la slitta di Babbo Natale?,,
+10-gioco-quiz#f33f01fd,Quiz delle feste · domande,etichetta,Le renne,,
+10-gioco-quiz#5a285446,Quiz delle feste · domande,etichetta,I cavalli,,
+10-gioco-quiz#59912b7a,Quiz delle feste · domande,etichetta,I cani,,
+10-gioco-quiz#49a8b703,Quiz delle feste · domande,etichetta,Gli asini,,
+10-gioco-quiz#f555f561,Quiz delle feste · domande,domanda,"Da dove entra in casa Babbo Natale, secondo la tradizione?",,
+10-gioco-quiz#bd677377,Quiz delle feste · domande,etichetta,Dal camino,,
+10-gioco-quiz#e66a82de,Quiz delle feste · domande,etichetta,Dalla finestra,,
+10-gioco-quiz#2036126e,Quiz delle feste · domande,etichetta,Dalla porta,,
+10-gioco-quiz#201d0443,Quiz delle feste · domande,etichetta,Dal balcone,,
+10-gioco-quiz#0fffcb31,Quiz delle feste · domande,domanda,Come si chiama la renna con il naso rosso?,,
+10-gioco-quiz#03e7d2f4,Quiz delle feste · domande,etichetta,Rudolph,,
+10-gioco-quiz#5b0930ef,Quiz delle feste · domande,etichetta,Cometa,,
+10-gioco-quiz#57c1af08,Quiz delle feste · domande,etichetta,Fulmine,,
+10-gioco-quiz#c1e33b83,Quiz delle feste · domande,etichetta,Saetta,,
+10-gioco-quiz#188e049b,Quiz delle feste · domande,domanda,Da quale santo viene la figura di Babbo Natale?,,
+10-gioco-quiz#4750af55,Quiz delle feste · domande,etichetta,San Nicola,,compare 2 volte
+10-gioco-quiz#c8c3a084,Quiz delle feste · domande,etichetta,San Martino,,compare 2 volte
+10-gioco-quiz#5c984872,Quiz delle feste · domande,etichetta,San Giuseppe,,compare 2 volte
+10-gioco-quiz#9d384610,Quiz delle feste · domande,etichetta,San Silvestro,,
+10-gioco-quiz#39a7720a,Quiz delle feste · domande,domanda,"In che paese è Rovaniemi, con il villaggio di Babbo Natale?",,
+10-gioco-quiz#c0c28a85,Quiz delle feste · domande,etichetta,Finlandia,,
+10-gioco-quiz#f366b69b,Quiz delle feste · domande,etichetta,Norvegia,,
+10-gioco-quiz#3388f724,Quiz delle feste · domande,etichetta,Svezia,,
+10-gioco-quiz#f2851bb7,Quiz delle feste · domande,etichetta,Islanda,,
+10-gioco-quiz#2aa2b99b,Quiz delle feste · domande,domanda,In che città italiana sono le reliquie di San Nicola?,,
+10-gioco-quiz#9f5f2cc6,Quiz delle feste · domande,etichetta,Bari,,compare 2 volte
+10-gioco-quiz#d42dbc20,Quiz delle feste · domande,etichetta,Brindisi,,
+10-gioco-quiz#713c54a5,Quiz delle feste · domande,etichetta,Lecce,,
+10-gioco-quiz#0d7e1202,Quiz delle feste · domande,etichetta,Ancona,,
+10-gioco-quiz#d970fb66,Quiz delle feste · domande,domanda,Che cosa porta la Befana ai bambini che non sono stati buoni?,,
+10-gioco-quiz#b371c3ff,Quiz delle feste · domande,etichetta,Carbone,,
+10-gioco-quiz#77d79fac,Quiz delle feste · domande,etichetta,Sassi,,
+10-gioco-quiz#e7ea0698,Quiz delle feste · domande,etichetta,Sabbia,,
+10-gioco-quiz#134d85a5,Quiz delle feste · domande,etichetta,Foglie secche,,
+10-gioco-quiz#f7771eb3,Quiz delle feste · domande,domanda,Su che cosa vola la Befana?,,
+10-gioco-quiz#ab6e5995,Quiz delle feste · domande,etichetta,Una scopa,,
+10-gioco-quiz#cffc24cf,Quiz delle feste · domande,etichetta,Una slitta,,
+10-gioco-quiz#719c4836,Quiz delle feste · domande,etichetta,Un tappeto,,
+10-gioco-quiz#430518fa,Quiz delle feste · domande,etichetta,Una nuvola,,
+10-gioco-quiz#7eca3e5b,Quiz delle feste · domande,domanda,Dove mette i dolci la Befana?,,
+10-gioco-quiz#acac6d30,Quiz delle feste · domande,etichetta,Nella calza,,
+10-gioco-quiz#88fe180c,Quiz delle feste · domande,etichetta,Sotto il cuscino,,
+10-gioco-quiz#90fd040f,Quiz delle feste · domande,etichetta,Nel cappello,,
+10-gioco-quiz#367939c5,Quiz delle feste · domande,etichetta,Nell’armadio,,
+10-gioco-quiz#1da3bbc3,Quiz delle feste · domande,domanda,In che città c’è la festa della Befana di piazza Navona?,,
+10-gioco-quiz#de5429d6,Quiz delle feste · domande,etichetta,Roma,,compare 2 volte
+10-gioco-quiz#ff91b693,Quiz delle feste · domande,etichetta,Milano,,compare 3 volte
+10-gioco-quiz#9f486ee5,Quiz delle feste · domande,etichetta,Firenze,,compare 3 volte
+10-gioco-quiz#5fe88c06,Quiz delle feste · domande,etichetta,Napoli,,compare 4 volte
+10-gioco-quiz#08df1b6e,Quiz delle feste · domande,domanda,Chi porta i doni ai bambini il 13 dicembre in molte città del Nord?,,
+10-gioco-quiz#abf4785b,Quiz delle feste · domande,etichetta,Santa Lucia,,
+10-gioco-quiz#8e6ab4c4,Quiz delle feste · domande,etichetta,La Befana,,
+10-gioco-quiz#f3de893e,Quiz delle feste · domande,domanda,Quanti sono i Re Magi nella tradizione?,,
+10-gioco-quiz#145caf29,Quiz delle feste · domande,etichetta,Due,,compare 3 volte
+10-gioco-quiz#f2cddffa,Quiz delle feste · domande,domanda,Quale di questi NON è un dono dei Re Magi?,,
+10-gioco-quiz#be278914,Quiz delle feste · domande,etichetta,Argento,,
+10-gioco-quiz#2860c303,Quiz delle feste · domande,etichetta,Oro,,
+10-gioco-quiz#d05dfc28,Quiz delle feste · domande,etichetta,Incenso,,
+10-gioco-quiz#de60809b,Quiz delle feste · domande,etichetta,Mirra,,
+10-gioco-quiz#c0ff574e,Quiz delle feste · domande,domanda,Che cosa guida i Re Magi fino alla capanna?,,
+10-gioco-quiz#ec4f94dc,Quiz delle feste · domande,etichetta,Una stella,,compare 2 volte
+10-gioco-quiz#6cde6d5b,Quiz delle feste · domande,etichetta,La luna,,
+10-gioco-quiz#56498f92,Quiz delle feste · domande,etichetta,Un faro,,
+10-gioco-quiz#9d1e7cd1,Quiz delle feste · domande,etichetta,Una colomba,,
+10-gioco-quiz#f65580f2,Quiz delle feste · domande,domanda,Quali animali scaldano Gesù Bambino nel presepe?,,
+10-gioco-quiz#f7bc7016,Quiz delle feste · domande,frase,Il bue e l’asinello,,
+10-gioco-quiz#0fb1c7a9,Quiz delle feste · domande,frase,La pecora e il cane,,
+10-gioco-quiz#8cfc252a,Quiz delle feste · domande,frase,Il cavallo e la capra,,
+10-gioco-quiz#fcae3dc8,Quiz delle feste · domande,frase,Il gallo e il gatto,,
+10-gioco-quiz#5c9f5f72,Quiz delle feste · domande,domanda,"In che città nasce Gesù, secondo i Vangeli?",,
+10-gioco-quiz#fd57a9bd,Quiz delle feste · domande,etichetta,Betlemme,,
+10-gioco-quiz#49a519a7,Quiz delle feste · domande,etichetta,Nazaret,,
+10-gioco-quiz#eab63a73,Quiz delle feste · domande,etichetta,Gerusalemme,,
+10-gioco-quiz#cec04525,Quiz delle feste · domande,etichetta,Gerico,,
+10-gioco-quiz#75c041f6,Quiz delle feste · domande,domanda,"Secondo la tradizione, chi fece il primo presepe a Greccio?",,
+10-gioco-quiz#e25c8c05,Quiz delle feste · domande,etichetta,San Francesco d’Assisi,,compare 2 volte
+10-gioco-quiz#c2548a47,Quiz delle feste · domande,etichetta,Sant’Antonio da Padova,,
+10-gioco-quiz#031ee93d,Quiz delle feste · domande,etichetta,San Benedetto,,
+10-gioco-quiz#d163de1b,Quiz delle feste · domande,domanda,In che strada di Napoli ci sono le botteghe dei presepi?,,
+10-gioco-quiz#40652528,Quiz delle feste · domande,etichetta,San Gregorio Armeno,,
+10-gioco-quiz#d72bf008,Quiz delle feste · domande,etichetta,Via Toledo,,
+10-gioco-quiz#00309680,Quiz delle feste · domande,etichetta,Via Chiaia,,
+10-gioco-quiz#365430e9,Quiz delle feste · domande,etichetta,Via Caracciolo,,
+10-gioco-quiz#f2256d40,Quiz delle feste · domande,domanda,Che cosa vuol dire la parola «Epifania»?,,
+10-gioco-quiz#7903f5fb,Quiz delle feste · domande,etichetta,Manifestazione,,
+10-gioco-quiz#bd436a53,Quiz delle feste · domande,etichetta,Fine delle feste,,
+10-gioco-quiz#fe527717,Quiz delle feste · domande,etichetta,Dono,,
+10-gioco-quiz#ca23f28a,Quiz delle feste · domande,etichetta,Viaggio,,
+10-gioco-quiz#d68bd63b,Quiz delle feste · domande,domanda,Come si chiamano i suonatori di zampogna del periodo di Natale?,,
+10-gioco-quiz#638034f2,Quiz delle feste · domande,etichetta,Zampognari,,
+10-gioco-quiz#b7bf0d84,Quiz delle feste · domande,etichetta,Menestrelli,,
+10-gioco-quiz#dd984c5b,Quiz delle feste · domande,etichetta,Cantastorie,,
+10-gioco-quiz#5ebc0089,Quiz delle feste · domande,etichetta,Tamburini,,
+10-gioco-quiz#3611129f,Quiz delle feste · domande,domanda,«L’Epifania tutte le feste…»: come finisce il proverbio?,,
+10-gioco-quiz#1c2ca33b,Quiz delle feste · domande,etichetta,si porta via,,
+10-gioco-quiz#6b13e538,Quiz delle feste · domande,etichetta,le fa cominciare,,
+10-gioco-quiz#d60356bd,Quiz delle feste · domande,etichetta,le raddoppia,,
+10-gioco-quiz#7f9859b9,Quiz delle feste · domande,etichetta,le fa tornare,,
+10-gioco-quiz#a96eb943,Quiz delle feste · domande,domanda,"«Natale con i tuoi, Pasqua…»: come finisce il proverbio?",,
+10-gioco-quiz#eb910e28,Quiz delle feste · domande,etichetta,con chi vuoi,,
+10-gioco-quiz#9cabc98c,Quiz delle feste · domande,etichetta,con i nonni,,
+10-gioco-quiz#df4c0d7e,Quiz delle feste · domande,etichetta,con i suoi,,
+10-gioco-quiz#eb08e538,Quiz delle feste · domande,etichetta,da soli,,
+10-gioco-quiz#a6d2b7ed,Quiz delle feste · domande,domanda,Chi ha scritto «Canto di Natale»?,,
+10-gioco-quiz#1d1f0d88,Quiz delle feste · domande,etichetta,Charles Dickens,,
+10-gioco-quiz#2b221642,Quiz delle feste · domande,etichetta,Mark Twain,,
+10-gioco-quiz#a07465e8,Quiz delle feste · domande,etichetta,Hans Christian Andersen,,compare 2 volte
+10-gioco-quiz#c6557078,Quiz delle feste · domande,etichetta,Carlo Collodi,,
+10-gioco-quiz#909545c9,Quiz delle feste · domande,domanda,Come si chiama l’avaro di «Canto di Natale»?,,
+10-gioco-quiz#dd762cfc,Quiz delle feste · domande,etichetta,Ebenezer Scrooge,,
+10-gioco-quiz#e0c42a8a,Quiz delle feste · domande,etichetta,Oliver Twist,,
+10-gioco-quiz#46446e6d,Quiz delle feste · domande,etichetta,Il Grinch,,
+10-gioco-quiz#708df49a,Quiz delle feste · domande,etichetta,Mastro Geppetto,,
+10-gioco-quiz#7f8ed7cd,Quiz delle feste · domande,domanda,Chi ha scritto la fiaba «La piccola fiammiferaia»?,,
+10-gioco-quiz#2a49d4a9,Quiz delle feste · domande,etichetta,I fratelli Grimm,,
+10-gioco-quiz#fe1f436f,Quiz delle feste · domande,etichetta,Charles Perrault,,
+10-gioco-quiz#3a366b46,Quiz delle feste · domande,etichetta,Gianni Rodari,,
+10-gioco-quiz#b392b27b,Quiz delle feste · domande,domanda,Chi ha scritto la musica del balletto «Lo schiaccianoci»?,,
+10-gioco-quiz#ee890f24,Quiz delle feste · domande,etichetta,Čajkovskij,,
+10-gioco-quiz#06ca76e8,Quiz delle feste · domande,etichetta,Mozart,,
+10-gioco-quiz#b318afd5,Quiz delle feste · domande,etichetta,Verdi,,
+10-gioco-quiz#a096261b,Quiz delle feste · domande,etichetta,Vivaldi,,
+10-gioco-quiz#6d4a9db5,Quiz delle feste · domande,domanda,Chi ha scritto «Tu scendi dalle stelle»?,,
+10-gioco-quiz#f6f102c3,Quiz delle feste · domande,frase,Sant’Alfonso Maria de’ Liguori,,
+10-gioco-quiz#46a7e138,Quiz delle feste · domande,etichetta,Giuseppe Verdi,,
+10-gioco-quiz#3f65da5f,Quiz delle feste · domande,etichetta,Gioachino Rossini,,
+10-gioco-quiz#b9e4ee84,Quiz delle feste · domande,domanda,«Astro del ciel» è la versione italiana di quale canto?,,
+10-gioco-quiz#785c3ce2,Quiz delle feste · domande,etichetta,Stille Nacht,,
+10-gioco-quiz#09054f67,Quiz delle feste · domande,etichetta,Jingle Bells,,compare 2 volte
+10-gioco-quiz#89842978,Quiz delle feste · domande,etichetta,Adeste Fideles,,
+10-gioco-quiz#ef871869,Quiz delle feste · domande,etichetta,O Tannenbaum,,
+10-gioco-quiz#38c57383,Quiz delle feste · domande,domanda,Come si intitola «Bianco Natale» in inglese?,,
+10-gioco-quiz#135c0b47,Quiz delle feste · domande,etichetta,White Christmas,,
+10-gioco-quiz#f319af35,Quiz delle feste · domande,etichetta,Silent Night,,
+10-gioco-quiz#7df54569,Quiz delle feste · domande,etichetta,Last Christmas,,
+10-gioco-quiz#9c1bc8d5,Quiz delle feste · domande,domanda,Come si dice «Buon Natale» in inglese?,,
+10-gioco-quiz#ebcefcf2,Quiz delle feste · domande,etichetta,Merry Christmas,,
+10-gioco-quiz#132bc9c8,Quiz delle feste · domande,etichetta,Happy Easter,,
+10-gioco-quiz#9ac72ae1,Quiz delle feste · domande,etichetta,Happy New Year,,
+10-gioco-quiz#bf7d9c40,Quiz delle feste · domande,etichetta,Good Night,,
+10-gioco-quiz#d9a2d554,Quiz delle feste · domande,domanda,Come si dice «Buon Natale» in spagnolo?,,
+10-gioco-quiz#52a10b0b,Quiz delle feste · domande,etichetta,Feliz Navidad,,
+10-gioco-quiz#76a97c59,Quiz delle feste · domande,etichetta,Feliz Año Nuevo,,
+10-gioco-quiz#9dde4988,Quiz delle feste · domande,etichetta,Buenas Noches,,
+10-gioco-quiz#1548e8f1,Quiz delle feste · domande,etichetta,Buen Provecho,,
+10-gioco-quiz#04d1c6f0,Quiz delle feste · domande,domanda,Come si dice «Buon Natale» in francese?,,
+10-gioco-quiz#67306134,Quiz delle feste · domande,etichetta,Joyeux Noël,,
+10-gioco-quiz#2fd6e00f,Quiz delle feste · domande,etichetta,Bonne Année,,
+10-gioco-quiz#fe82383c,Quiz delle feste · domande,etichetta,Bon Appétit,,
+10-gioco-quiz#5440a080,Quiz delle feste · domande,etichetta,Bonne Nuit,,
+10-gioco-quiz#9a6c0dd3,Quiz delle feste · domande,domanda,In che città si tiene il Concerto di Capodanno del Musikverein?,,
+10-gioco-quiz#8b6cea61,Quiz delle feste · domande,etichetta,Vienna,,
+10-gioco-quiz#c728a6b0,Quiz delle feste · domande,etichetta,Salisburgo,,
+10-gioco-quiz#0c4d8fa3,Quiz delle feste · domande,etichetta,Berlino,,
+10-gioco-quiz#4a9ba9a1,Quiz delle feste · domande,etichetta,Praga,,
+10-gioco-quiz#595b5815,Quiz delle feste · domande,domanda,Quale teatro di Venezia ha il suo Concerto di Capodanno?,,
+10-gioco-quiz#b6b35fad,Quiz delle feste · domande,etichetta,La Fenice,,
+10-gioco-quiz#4fe5926a,Quiz delle feste · domande,etichetta,La Scala,,
+10-gioco-quiz#d9cb2896,Quiz delle feste · domande,etichetta,Il San Carlo,,
+10-gioco-quiz#f2232a40,Quiz delle feste · domande,etichetta,Il Regio,,
+10-gioco-quiz#7cbaf339,Quiz delle feste · domande,domanda,In che città americana scende la sfera di Times Square a Capodanno?,,
+10-gioco-quiz#3dddf7fe,Quiz delle feste · domande,etichetta,New York,,
+10-gioco-quiz#34971b8f,Quiz delle feste · domande,etichetta,Chicago,,
+10-gioco-quiz#1e377a41,Quiz delle feste · domande,etichetta,Boston,,
+10-gioco-quiz#96d0aa70,Quiz delle feste · domande,etichetta,Los Angeles,,
+10-gioco-quiz#1358a1a4,Quiz delle feste · domande,domanda,"In Spagna, quanti chicchi d’uva si mangiano a mezzanotte di Capodanno?",,
+10-gioco-quiz#52961a82,Quiz delle feste · domande,etichetta,Ventiquattro,,
+10-gioco-quiz#f0849919,Quiz delle feste · domande,domanda,In che stagione cade il Natale in Australia?,,
+10-gioco-quiz#817a657d,Quiz delle feste · domande,etichetta,Estate,,
+10-gioco-quiz#b3da21bb,Quiz delle feste · domande,etichetta,Inverno,,
+10-gioco-quiz#6235c52a,Quiz delle feste · domande,etichetta,Autunno,,
+10-gioco-quiz#a37994bf,Quiz delle feste · domande,etichetta,Primavera,,
+10-gioco-quiz#9bac2c30,Quiz delle feste · domande,domanda,"Di solito, che albero si usa come albero di Natale?",,
+10-gioco-quiz#0066b141,Quiz delle feste · domande,etichetta,L’abete,,compare 2 volte
+10-gioco-quiz#6a81a477,Quiz delle feste · domande,etichetta,La quercia,,compare 2 volte
+10-gioco-quiz#9732e3cb,Quiz delle feste · domande,etichetta,Il cipresso,,
+10-gioco-quiz#c03592a6,Quiz delle feste · domande,etichetta,Il pioppo,,
+10-gioco-quiz#2c40dd22,Quiz delle feste · domande,domanda,Quale pianta con le foglie rosse si regala a Natale?,,
+10-gioco-quiz#66fb5e8b,Quiz delle feste · domande,frase,La stella di Natale,,
+10-gioco-quiz#2b7302c5,Quiz delle feste · domande,etichetta,Il ciclamino,,
+10-gioco-quiz#5bb5e680,Quiz delle feste · domande,etichetta,Il geranio,,
+10-gioco-quiz#5789719c,Quiz delle feste · domande,etichetta,La rosa,,
+10-gioco-quiz#fd965ac0,Quiz delle feste · domande,domanda,Sotto quale pianta ci si bacia durante le feste?,,
+10-gioco-quiz#aa26d9d9,Quiz delle feste · domande,etichetta,Il vischio,,compare 2 volte
+10-gioco-quiz#261f3091,Quiz delle feste · domande,etichetta,L’agrifoglio,,compare 2 volte
+10-gioco-quiz#e217226b,Quiz delle feste · domande,etichetta,Il pungitopo,,
+10-gioco-quiz#79d4612b,Quiz delle feste · domande,domanda,Quale di queste piante ha foglie che pungono e bacche rosse?,,
+10-gioco-quiz#2ce4eeea,Quiz delle feste · domande,etichetta,Il pino,,
+10-gioco-quiz#14c7e2d1,Quiz delle feste · domande,etichetta,L’edera,,
+10-gioco-quiz#a44e822f,Quiz delle feste · domande,domanda,Di che colore sono le bacche del vischio?,,
+10-gioco-quiz#498d45bd,Quiz delle feste · domande,etichetta,Bianche,,
+10-gioco-quiz#9172c814,Quiz delle feste · domande,etichetta,Rosse,,
+10-gioco-quiz#1c9e45bb,Quiz delle feste · domande,etichetta,Blu,,
+10-gioco-quiz#5513f307,Quiz delle feste · domande,etichetta,Nere,,
+10-gioco-quiz#6404e31a,Quiz delle feste · domande,domanda,Di che città è tipico il panettone?,,
+10-gioco-quiz#2eaa8009,Quiz delle feste · domande,etichetta,Verona,,compare 2 volte
+10-gioco-quiz#d14872dc,Quiz delle feste · domande,etichetta,Torino,,compare 2 volte
+10-gioco-quiz#13749bd2,Quiz delle feste · domande,domanda,Di che città è tipico il pandoro?,,
+10-gioco-quiz#a38fc495,Quiz delle feste · domande,etichetta,Siena,,compare 2 volte
+10-gioco-quiz#46d0501e,Quiz delle feste · domande,etichetta,Genova,,compare 2 volte
+10-gioco-quiz#09324b89,Quiz delle feste · domande,domanda,Di che città è tipico il panforte?,,
+10-gioco-quiz#31f7ab91,Quiz delle feste · domande,etichetta,Pisa,,
+10-gioco-quiz#9ef1efaf,Quiz delle feste · domande,etichetta,Perugia,,
+10-gioco-quiz#e064b57e,Quiz delle feste · domande,domanda,Di che città sono tipici gli struffoli?,,
+10-gioco-quiz#90f07c59,Quiz delle feste · domande,etichetta,Palermo,,
+10-gioco-quiz#5216ad8a,Quiz delle feste · domande,domanda,Di che città è tipico il pandolce?,,
+10-gioco-quiz#eaf79ec4,Quiz delle feste · domande,etichetta,Venezia,,
+10-gioco-quiz#9633d9f7,Quiz delle feste · domande,etichetta,Bologna,,
+10-gioco-quiz#c7c42a71,Quiz delle feste · domande,etichetta,Cagliari,,
+10-gioco-quiz#d6bcec16,Quiz delle feste · domande,domanda,Di che città è tipico lo zampone?,,
+10-gioco-quiz#d2ead2bd,Quiz delle feste · domande,etichetta,Modena,,
+10-gioco-quiz#8b550599,Quiz delle feste · domande,domanda,Quale città è famosa per il torrone?,,
+10-gioco-quiz#6005864d,Quiz delle feste · domande,etichetta,Cremona,,
+10-gioco-quiz#c4ac6992,Quiz delle feste · domande,etichetta,Como,,
+10-gioco-quiz#3fe8793c,Quiz delle feste · domande,etichetta,Ravenna,,
+10-gioco-quiz#c9192d1a,Quiz delle feste · domande,etichetta,Trieste,,
+10-gioco-quiz#bed685bb,Quiz delle feste · domande,domanda,Di che regione sono le cartellate?,,
+10-gioco-quiz#ab4c48cf,Quiz delle feste · domande,etichetta,Puglia,,
+10-gioco-quiz#ca0bf1c7,Quiz delle feste · domande,etichetta,Piemonte,,
+10-gioco-quiz#5b11e366,Quiz delle feste · domande,etichetta,Liguria,,
+10-gioco-quiz#8626003a,Quiz delle feste · domande,etichetta,Veneto,,
+10-gioco-quiz#2258116f,Quiz delle feste · domande,domanda,Di che regione è lo zelten?,,
+10-gioco-quiz#134693bf,Quiz delle feste · domande,etichetta,Trentino-Alto Adige,,
+10-gioco-quiz#2382cb0e,Quiz delle feste · domande,etichetta,Sicilia,,
+10-gioco-quiz#634c3988,Quiz delle feste · domande,etichetta,Sardegna,,
+10-gioco-quiz#2e255ae0,Quiz delle feste · domande,etichetta,Lazio,,
+10-gioco-quiz#3a566459,Quiz delle feste · domande,domanda,Di che regione è il parrozzo?,,
+10-gioco-quiz#4c71bb1c,Quiz delle feste · domande,etichetta,Abruzzo,,
+10-gioco-quiz#663de595,Quiz delle feste · domande,etichetta,Calabria,,
+10-gioco-quiz#d4a7a8e5,Quiz delle feste · domande,etichetta,Umbria,,
+10-gioco-quiz#35e06712,Quiz delle feste · domande,etichetta,Friuli-Venezia Giulia,,
+10-gioco-quiz#c124bba4,Quiz delle feste · domande,domanda,Che cosa c’è nel panettone classico?,,
+10-gioco-quiz#86fc7adb,Quiz delle feste · domande,etichetta,Uvetta e canditi,,
+10-gioco-quiz#b0490749,Quiz delle feste · domande,etichetta,Crema e cioccolato,,
+10-gioco-quiz#49f39cdf,Quiz delle feste · domande,etichetta,Noci e miele,,
+10-gioco-quiz#d4c58145,Quiz delle feste · domande,etichetta,Mele e cannella,,
+10-gioco-quiz#b10b684b,Quiz delle feste · domande,domanda,Che forma ha il pandoro?,,
+10-gioco-quiz#a65cb5a9,Quiz delle feste · domande,etichetta,Una ciambella,,
+10-gioco-quiz#05c1400b,Quiz delle feste · domande,etichetta,Una cupola,,
+10-gioco-quiz#95d58971,Quiz delle feste · domande,etichetta,Un cuore,,
+10-gioco-quiz#dc497565,Quiz delle feste · domande,domanda,Che cosa si spolvera sul pandoro?,,
+10-gioco-quiz#78f087e8,Quiz delle feste · domande,etichetta,Zucchero a velo,,
+10-gioco-quiz#e0abdd9f,Quiz delle feste · domande,etichetta,Cacao,,
+10-gioco-quiz#bf2e17fb,Quiz delle feste · domande,etichetta,Cannella,,
+10-gioco-quiz#ab5344b8,Quiz delle feste · domande,etichetta,Farina di cocco,,
+10-gioco-quiz#6d0575b4,Quiz delle feste · domande,domanda,Con che cosa si ricoprono gli struffoli?,,
+10-gioco-quiz#6b7b2fcc,Quiz delle feste · domande,etichetta,Miele,,
+10-gioco-quiz#0976d46c,Quiz delle feste · domande,etichetta,Cioccolato,,
+10-gioco-quiz#00d19bc1,Quiz delle feste · domande,etichetta,Panna,,
+10-gioco-quiz#eeae1911,Quiz delle feste · domande,etichetta,Marmellata,,
+10-gioco-quiz#a8e62fe7,Quiz delle feste · domande,domanda,Di che cosa è fatto il torrone classico?,,
+10-gioco-quiz#fa0c720a,Quiz delle feste · domande,frase,"Miele, albume e mandorle",,
+10-gioco-quiz#89211705,Quiz delle feste · domande,frase,"Latte, cacao e nocciole",,
+10-gioco-quiz#5a1521e4,Quiz delle feste · domande,frase,"Farina, uova e burro",,
+10-gioco-quiz#777f6071,Quiz delle feste · domande,frase,"Riso, latte e cannella",,
+10-gioco-quiz#04cb0f9c,Quiz delle feste · domande,domanda,Che cosa sono i ricciarelli?,,
+10-gioco-quiz#c847656c,Quiz delle feste · domande,etichetta,Biscotti di mandorle,,
+10-gioco-quiz#d070fc10,Quiz delle feste · domande,etichetta,Formaggi freschi,,
+10-gioco-quiz#6adf15f9,Quiz delle feste · domande,etichetta,Pasta ripiena,,
+10-gioco-quiz#bde87bad,Quiz delle feste · domande,etichetta,Funghi secchi,,
+10-gioco-quiz#4c3c15c5,Quiz delle feste · domande,domanda,Quale dolce di Natale ha la forma di un tronco?,,
+10-gioco-quiz#fcdbb8a6,Quiz delle feste · domande,etichetta,Il tronchetto,,
+10-gioco-quiz#2b05af1b,Quiz delle feste · domande,etichetta,Il pandoro,,
+10-gioco-quiz#88e6c2ae,Quiz delle feste · domande,etichetta,Il torrone,,
+10-gioco-quiz#4a413f2a,Quiz delle feste · domande,etichetta,Il panforte,,
+10-gioco-quiz#8b612a55,Quiz delle feste · domande,domanda,Di che cosa sono fatti i marron glacé?,,
+10-gioco-quiz#d4d089c3,Quiz delle feste · domande,etichetta,Castagne,,
+10-gioco-quiz#f253470e,Quiz delle feste · domande,etichetta,Noci,,
+10-gioco-quiz#93703665,Quiz delle feste · domande,etichetta,Mandorle,,
+10-gioco-quiz#963377a6,Quiz delle feste · domande,etichetta,Albicocche,,
+10-gioco-quiz#0f1cd5ad,Quiz delle feste · domande,domanda,Che cosa sono le caldarroste?,,
+10-gioco-quiz#43f7b071,Quiz delle feste · domande,etichetta,Castagne arrostite,,
+10-gioco-quiz#cf3044b6,Quiz delle feste · domande,etichetta,Patate fritte,,
+10-gioco-quiz#de474941,Quiz delle feste · domande,etichetta,Mandorle tostate,,
+10-gioco-quiz#ac7594f6,Quiz delle feste · domande,etichetta,Mele cotte,,
+10-gioco-quiz#43dbc6b5,Quiz delle feste · domande,domanda,"Che cosa si mangia a Capodanno come portafortuna, per tradizione?",,
+10-gioco-quiz#eaa95b7a,Quiz delle feste · domande,etichetta,Lenticchie,,
+10-gioco-quiz#87de4184,Quiz delle feste · domande,etichetta,Carciofi,,
+10-gioco-quiz#c2cbc952,Quiz delle feste · domande,etichetta,Zucchine,,
+10-gioco-quiz#09635a69,Quiz delle feste · domande,etichetta,Melanzane,,
+10-gioco-quiz#b4260d7d,Quiz delle feste · domande,domanda,In che cosa è insaccato lo zampone?,,
+10-gioco-quiz#cabe1c8f,Quiz delle feste · domande,frase,Nella zampa del maiale,,
+10-gioco-quiz#ffc39247,Quiz delle feste · domande,frase,In una foglia di vite,,
+10-gioco-quiz#583bb2ea,Quiz delle feste · domande,frase,In una crosta di pane,,
+10-gioco-quiz#2007b98f,Quiz delle feste · domande,frase,Nel budello di agnello,,
+10-gioco-quiz#66ae511b,Quiz delle feste · domande,domanda,Di che carne è fatto il cotechino?,,
+10-gioco-quiz#659380e6,Quiz delle feste · domande,etichetta,Maiale,,
+10-gioco-quiz#f7d1b049,Quiz delle feste · domande,etichetta,Manzo,,
+10-gioco-quiz#a055775f,Quiz delle feste · domande,etichetta,Pollo,,
+10-gioco-quiz#ef8089e9,Quiz delle feste · domande,etichetta,Agnello,,
+10-gioco-quiz#1a5ee668,Quiz delle feste · domande,domanda,"A Bologna, per tradizione, come si mangiano i tortellini a Natale?",,
+10-gioco-quiz#4cff6932,Quiz delle feste · domande,etichetta,In brodo,,
+10-gioco-quiz#82e10442,Quiz delle feste · domande,etichetta,Al ragù,,
+10-gioco-quiz#bf0a6273,Quiz delle feste · domande,etichetta,Al pesto,,
+10-gioco-quiz#98cf1da8,Quiz delle feste · domande,etichetta,Al forno,,
+10-gioco-quiz#fb20e912,Quiz delle feste · domande,domanda,Che pesce è il capitone della Vigilia napoletana?,,
+10-gioco-quiz#7d8a5a3f,Quiz delle feste · domande,etichetta,Un’anguilla,,
+10-gioco-quiz#e96612a5,Quiz delle feste · domande,etichetta,Un tonno,,
+10-gioco-quiz#645028a7,Quiz delle feste · domande,etichetta,Un merluzzo,,
+10-gioco-quiz#3cb2b7a7,Quiz delle feste · domande,etichetta,Una trota,,
+10-gioco-quiz#eecace35,Quiz delle feste · domande,domanda,Che cos’è il baccalà?,,
+10-gioco-quiz#8a4c126e,Quiz delle feste · domande,etichetta,Merluzzo sotto sale,,
+10-gioco-quiz#69628868,Quiz delle feste · domande,etichetta,Tonno affumicato,,
+10-gioco-quiz#0067a9c0,Quiz delle feste · domande,etichetta,Salmone marinato,,
+10-gioco-quiz#c0119ffe,Quiz delle feste · domande,etichetta,Sardina fritta,,
+10-gioco-quiz#51b29ffe,Quiz delle feste · domande,domanda,Che bevanda calda si fa con vino rosso e spezie?,,
+10-gioco-quiz#3dc466d3,Quiz delle feste · domande,etichetta,Vin brulé,,
+10-gioco-quiz#add83278,Quiz delle feste · domande,etichetta,Spritz,,
+10-gioco-quiz#a8ac92ad,Quiz delle feste · domande,etichetta,Limoncello,,
+10-gioco-quiz#95d39c45,Quiz delle feste · domande,etichetta,Sangria,,
+10-gioco-quiz#11083d41,Quiz delle feste · domande,domanda,Quale di questi frutti matura d’inverno?,,
+10-gioco-quiz#5a731375,Quiz delle feste · domande,etichetta,Il mandarino,,
+10-gioco-quiz#ca893366,Quiz delle feste · domande,etichetta,La pesca,,
+10-gioco-quiz#18552e23,Quiz delle feste · domande,etichetta,La ciliegia,,
+10-gioco-quiz#4c05b08f,Quiz delle feste · domande,etichetta,L’albicocca,,
+10-gioco-quiz#1109513c,Quiz delle feste · domande,domanda,In che mese comincia l’inverno in Italia?,,
+10-gioco-quiz#452518c7,Quiz delle feste · domande,etichetta,Dicembre,,compare 3 volte
+10-gioco-quiz#632580af,Quiz delle feste · domande,etichetta,Novembre,,compare 3 volte
+10-gioco-quiz#dadd67a5,Quiz delle feste · domande,etichetta,Gennaio,,compare 3 volte
+10-gioco-quiz#a20a591d,Quiz delle feste · domande,etichetta,Ottobre,,
+10-gioco-quiz#4bf7c9cb,Quiz delle feste · domande,domanda,In che mese c’è il giorno più corto dell’anno in Italia?,,
+10-gioco-quiz#c86266cf,Quiz delle feste · domande,etichetta,Febbraio,,compare 2 volte
+10-gioco-quiz#b5c4a02a,Quiz delle feste · domande,domanda,Qual è il mese più corto dell’anno?,,
+10-gioco-quiz#f1d857cf,Quiz delle feste · domande,domanda,Quante punte ha un cristallo di neve?,,
+10-gioco-quiz#5b093894,Quiz delle feste · domande,etichetta,Sei,,compare 3 volte
+10-gioco-quiz#16c5db18,Quiz delle feste · domande,etichetta,Cinque,,compare 7 volte
+10-gioco-quiz#bf6fce7e,Quiz delle feste · domande,etichetta,Otto,,compare 4 volte
+10-gioco-quiz#49e61180,Quiz delle feste · domande,domanda,A quanti gradi centigradi gela l’acqua?,,
+10-gioco-quiz#1b2ef631,Quiz delle feste · domande,etichetta,0 gradi,,
+10-gioco-quiz#25504154,Quiz delle feste · domande,etichetta,10 gradi,,
+10-gioco-quiz#60969966,Quiz delle feste · domande,etichetta,4 gradi,,
+10-gioco-quiz#3885dbc9,Quiz delle feste · domande,etichetta,100 gradi,,
+10-gioco-quiz#847eecf8,Quiz delle feste · domande,domanda,Quale di questi animali va in letargo d’inverno?,,
+10-gioco-quiz#b41e80ea,Quiz delle feste · domande,etichetta,Il ghiro,,
+10-gioco-quiz#8d43ed7e,Quiz delle feste · domande,etichetta,La volpe,,
+10-gioco-quiz#b909203f,Quiz delle feste · domande,etichetta,Il lupo,,
+10-gioco-quiz#08c67fd6,Quiz delle feste · domande,etichetta,La lepre,,
+10-gioco-quiz#2085e21a,Quiz delle feste · domande,domanda,"Di solito, con che cosa si fa il naso del pupazzo di neve?",,
+10-gioco-quiz#755859b2,Quiz delle feste · domande,etichetta,Una carota,,
+10-gioco-quiz#28fbb06f,Quiz delle feste · domande,etichetta,Una patata,,
+10-gioco-quiz#dc09e04a,Quiz delle feste · domande,etichetta,Una mela,,
+10-gioco-quiz#d4685049,Quiz delle feste · domande,etichetta,Una pigna,,
+10-gioco-quiz#d1bc4519,Quiz delle feste · domande,domanda,Quale di questi sport si gioca sul ghiaccio?,,
+10-gioco-quiz#a5e1425c,Quiz delle feste · domande,etichetta,Il curling,,
+10-gioco-quiz#5a0b3d54,Quiz delle feste · domande,etichetta,La pallavolo,,
+10-gioco-quiz#66821315,Quiz delle feste · domande,etichetta,Il canottaggio,,
+10-gioco-quiz#c5eaa699,Quiz delle feste · domande,etichetta,La scherma,,
+10-gioco-quiz#7ee4e506,Quiz delle feste · domande,domanda,Come si chiama la pioggia che cade in chicchi di ghiaccio?,,
+10-gioco-quiz#07cc7745,Quiz delle feste · domande,etichetta,Grandine,,compare 2 volte
+10-gioco-quiz#a5e830d5,Quiz delle feste · domande,etichetta,Brina,,compare 2 volte
+10-gioco-quiz#6f4b7a2c,Quiz delle feste · domande,etichetta,Rugiada,,compare 2 volte
+10-gioco-quiz#c47c0d34,Quiz delle feste · domande,etichetta,Nebbia,,
+10-gioco-quiz#9e1d476b,Quiz delle feste · domande,domanda,Come si chiama il velo di ghiaccio sui prati nelle mattine fredde?,,
+10-gioco-quiz#ed912f8f,Quiz delle feste · domande,etichetta,Foschia,,
+10-gioco-quiz#952e790e,Quiz delle feste · domande,domanda,Quale vento freddo soffia su Trieste?,,
+10-gioco-quiz#dc14096e,Quiz delle feste · domande,etichetta,La bora,,
+10-gioco-quiz#1c76e0a1,Quiz delle feste · domande,etichetta,Lo scirocco,,
+10-gioco-quiz#f2b6ca3f,Quiz delle feste · domande,etichetta,Il libeccio,,
+10-gioco-quiz#76baaeb6,Quiz delle feste · domande,etichetta,Il maestrale,,
+10-gioco-quiz#aacd4ecc,Quiz delle feste · domande,domanda,Da quale albero vengono le castagne?,,
+10-gioco-quiz#fd7306a2,Quiz delle feste · domande,etichetta,Il castagno,,
+10-gioco-quiz#c9e1079b,Quiz delle feste · domande,etichetta,Il noce,,
+10-gioco-quiz#444cb015,Quiz delle feste · domande,etichetta,Il faggio,,
+10-gioco-quiz#91744b2d,Quiz delle feste · domande,domanda,Quanti numeri ha la tombola?,,
+10-gioco-quiz#a7b85359,Quiz delle feste · domande,domanda,"Nella tombola, quanti numeri ha una cartella?",,
+10-gioco-quiz#cf0cb8f9,Quiz delle feste · domande,domanda,"Nella tombola, come si chiamano due numeri usciti sulla stessa riga?",,
+10-gioco-quiz#55a1c64d,Quiz delle feste · domande,etichetta,Ambo,,
+10-gioco-quiz#f43c015a,Quiz delle feste · domande,etichetta,Terno,,compare 2 volte
+10-gioco-quiz#569cf0cb,Quiz delle feste · domande,etichetta,Coppia,,
+10-gioco-quiz#77f14f56,Quiz delle feste · domande,etichetta,Duetto,,
+10-gioco-quiz#6bec4436,Quiz delle feste · domande,domanda,"Nella tombola, quanti numeri servono per un terno?",,
+10-gioco-quiz#0db624d4,Quiz delle feste · domande,domanda,"Nella tombola, quattro numeri sulla stessa riga: che premio è?",,
+10-gioco-quiz#c28cd9b1,Quiz delle feste · domande,etichetta,Quaterna,,
+10-gioco-quiz#fdfa613d,Quiz delle feste · domande,etichetta,Cinquina,,
+10-gioco-quiz#725c36a8,Quiz delle feste · domande,etichetta,Poker,,
+10-gioco-quiz#664ee96b,Quiz delle feste · domande,domanda,"Nella smorfia napoletana, che numero è «la paura»?",,
+10-gioco-quiz#2473a661,Quiz delle feste · domande,domanda,"Nella smorfia napoletana, che numero è «Natale»?",,
+10-gioco-quiz#61cdb08d,Quiz delle feste · domande,domanda,"Nella smorfia napoletana, che numero è «il morto che parla»?",,
+10-gioco-quiz#fe07ebd8,Quiz delle feste · domande,domanda,Quante carte ha il mazzo napoletano?,,
+10-gioco-quiz#3193c2a8,Quiz delle feste · domande,domanda,Quali sono i semi delle carte napoletane?,,
+10-gioco-quiz#f3562402,Quiz delle feste · domande,frase,"Coppe, denari, spade e bastoni",,
+10-gioco-quiz#c09ed396,Quiz delle feste · domande,frase,"Cuori, quadri, fiori e picche",,
+10-gioco-quiz#e0d3b9da,Quiz delle feste · domande,frase,"Coppe, ori, fiori e spade",,
+10-gioco-quiz#861b9d78,Quiz delle feste · domande,frase,"Sole, luna, stelle e spade",,
+10-gioco-quiz#55619aa2,Quiz delle feste · domande,domanda,"Nel mazzo napoletano, che numero ha il re?",,
+10-gioco-quiz#a8f19064,Quiz delle feste · domande,domanda,Quante carte ha un mazzo francese senza i jolly?,,
+10-gioco-quiz#07601117,Quiz delle feste · domande,domanda,"Nella Scopa, quale carta è il settebello?",,
+10-gioco-quiz#94c49317,Quiz delle feste · domande,frase,Il sette di denari,,
+10-gioco-quiz#92b06f09,Quiz delle feste · domande,frase,Il sette di coppe,,
+10-gioco-quiz#2847efda,Quiz delle feste · domande,etichetta,L’asso di denari,,
+10-gioco-quiz#e1fed289,Quiz delle feste · domande,frase,Il re di denari,,
+10-gioco-quiz#838c1bd2,Quiz delle feste · domande,domanda,"Nella Scopa, quante carte riceve ognuno all’inizio?",,
+10-gioco-quiz#ee8748fc,Quiz delle feste · domande,domanda,"Nella Scopa, quante carte si mettono in tavola all’inizio?",,
+10-gioco-quiz#8877f07c,Quiz delle feste · domande,domanda,"Nello Scopone scientifico, quante carte riceve ognuno?",,
+10-gioco-quiz#77155e50,Quiz delle feste · domande,etichetta,Nove,,
+10-gioco-quiz#f8b0fdeb,Quiz delle feste · domande,domanda,"Nella Briscola, quanti punti vale l’asso?",,
+10-gioco-quiz#b3c73be1,Quiz delle feste · domande,domanda,"Nella Briscola, quanti punti vale il tre?",,
+10-gioco-quiz#aeff8b05,Quiz delle feste · domande,domanda,Quanti punti ci sono in tutto nel mazzo della Briscola?,,
+10-gioco-quiz#b2b7c9cd,Quiz delle feste · domande,domanda,"Nella Briscola, quante carte ha in mano ogni giocatore?",,
+10-gioco-quiz#960e7aee,Quiz delle feste · domande,domanda,"A Briscola in due, quanti punti servono almeno per vincere?",,
+10-gioco-quiz#ca39305b,Quiz delle feste · domande,domanda,"Nel Tressette, qual è la carta più forte di ogni seme?",,
+10-gioco-quiz#07d00a45,Quiz delle feste · domande,etichetta,Il tre,,
+10-gioco-quiz#5781f053,Quiz delle feste · domande,etichetta,L’asso,,
+10-gioco-quiz#2e9c371a,Quiz delle feste · domande,etichetta,Il re,,
+10-gioco-quiz#026b25fc,Quiz delle feste · domande,etichetta,Il due,,
+10-gioco-quiz#27b53cce,Quiz delle feste · domande,domanda,"Nel Sette e mezzo, quanto vale il fante?",,
+10-gioco-quiz#b1108bb9,Quiz delle feste · domande,etichetta,Mezzo punto,,
+10-gioco-quiz#1811003b,Quiz delle feste · domande,etichetta,Un punto,,
+10-gioco-quiz#4b6e3427,Quiz delle feste · domande,etichetta,Otto punti,,
+10-gioco-quiz#afc6c457,Quiz delle feste · domande,etichetta,Zero,,
+10-gioco-quiz#a5734b69,Quiz delle feste · domande,domanda,"Nel Sette e mezzo, che cosa succede se superi sette e mezzo?",,
+10-gioco-quiz#5d35785b,Quiz delle feste · domande,etichetta,Sballi,,
+10-gioco-quiz#3edfa7c4,Quiz delle feste · domande,etichetta,Fai scopa,,
+10-gioco-quiz#c15d30e1,Quiz delle feste · domande,etichetta,Bussi,,
+10-gioco-quiz#0c953ce6,Quiz delle feste · domande,etichetta,Raddoppi,,
+10-gioco-quiz#88b084a7,Quiz delle feste · domande,domanda,"Nella Scala 40, quanti punti servono per aprire?",,
+10-gioco-quiz#a64ebc91,Quiz delle feste · domande,domanda,"Nel Burraco, quante carte servono almeno per fare un burraco?",,
+10-gioco-quiz#1a8f829d,Quiz delle feste · domande,domanda,"Nei giochi di carte, chi è il mazziere?",,
+10-gioco-quiz#a17cb492,Quiz delle feste · domande,frase,Chi dà le carte,,
+10-gioco-quiz#02a70326,Quiz delle feste · domande,frase,Chi segna i punti,,
+10-gioco-quiz#051a8599,Quiz delle feste · domande,frase,Chi gioca per ultimo,,
+10-gioco-quiz#3db34c83,Quiz delle feste · domande,frase,Chi vince la mano,,
+10-gioco-quiz#9f93c1a3,Quiz delle feste · domande,domanda,Quanto fa la somma di due facce opposte di un dado?,,
+10-gioco-quiz#437daca8,Quiz delle feste · domande,domanda,Quante caselle ha il gioco dell’oca classico?,,
+10-gioco-quiz#3f83f9b5,Quiz delle feste · domande,domanda,"Nella dama italiana, quante pedine ha ognuno all’inizio?",,
+10-gioco-quiz#4ecc4e0c,Quiz delle feste · regole del motore,nome,Quiz delle feste,,
+10-gioco-quiz#35e6499b,Quiz delle feste · scelte prima del via,opzione (domanda),Quante domande?,,domanda breve
+10-gioco-quiz#52c14c13,Quiz delle feste · scelte prima del via,opzione (scelta),10 domande,,
+10-gioco-quiz#6dd9f2dd,Quiz delle feste · scelte prima del via,opzione (scelta),15 domande,,
+10-gioco-quiz#1c0a5b2d,Quiz delle feste · scelte prima del via,opzione (scelta),20 domande,,
+10-gioco-quiz#fac66e63,Quiz delle feste · scelte prima del via,opzione (spiegazione),Ogni domanda dura circa un minuto.,,
+10-gioco-quiz#c1c2b9f9,Quiz delle feste · regole del motore,errore,La partita è finita.,,
+10-gioco-quiz#8b939f46,Quiz delle feste · regole del motore,errore,Questo posto non c’è al tavolo.,,
+10-gioco-quiz#5af171ba,Quiz delle feste · regole del motore,errore,La domanda è chiusa.,,
+10-gioco-quiz#0431e761,Quiz delle feste · regole del motore,errore,Hai già risposto.,,
+10-gioco-quiz#9079ea5a,Quiz delle feste · regole del motore,errore,Scegli una delle quattro risposte.,,
+10-gioco-quiz#c2a09cf2,Quiz delle feste · regole del motore,errore,La domanda è già chiusa.,,
+10-gioco-quiz#ed868136,Quiz delle feste · regole del motore,errore,Prima si scopre la risposta giusta.,,
+10-gioco-quiz#3c43ce09,Quiz delle feste · regole del motore,errore,Questa mossa non esiste nel Quiz delle feste.,,
+10-gioco-quiz#85ba51ae,Quiz delle feste · partita,etichetta,1 punto,,
+10-gioco-quiz#b4e4a90f,Quiz delle feste · partita,etichetta,Domanda {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.numero · {2} = v.tot | compare 2 volte"
+10-gioco-quiz#3bea6338,Quiz delle feste · partita,etichetta,domanda,,
+10-gioco-quiz#6d7b8e41,Quiz delle feste · partita,etichetta,{1}: {2}. {3}Scelta da {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = LETTERE[i] · {2} = t · {3} = i === v.giusta ? 'Giusta. ' : '' · {4} = quanti"
+10-gioco-quiz#af66a831,Quiz delle feste · partita,frase,Giusta.,,
+10-gioco-quiz#182cdaaa,Quiz delle feste · partita,nome,(computer),,DA CONTROLLARE: forse non è un testo che si vede
+10-gioco-quiz#bddf6650,Quiz delle feste · partita,etichetta,ha risposto,,
+10-gioco-quiz#552d20d5,Quiz delle feste · partita,frase,non ha ancora risposto,,
+10-gioco-quiz#6f3de95e,Quiz delle feste · partita,etichetta,", risposta giusta",,
+10-gioco-quiz#e68277a3,Quiz delle feste · partita,etichetta,Classifica,,compare 2 volte
+10-gioco-quiz#f2fc2eb7,Quiz delle feste · partita,etichetta,Hanno risposto {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = quanti · {2} = v.seats | compare 2 volte"
+10-gioco-quiz#4813c0c4,Quiz delle feste · partita,etichetta,Avanti: decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
+10-gioco-quiz#533a3bb2,Quiz delle feste · partita,frase,Avanti: decide il capotavola,,
+10-gioco-quiz#fee6b471,Quiz delle feste · partita,etichetta,", giusta",,
+10-gioco-quiz#592afdd9,Quiz delle feste · partita,etichetta,", la tua, sbagliata",,
+10-gioco-quiz#91c3cd79,Quiz delle feste · partita,etichetta,", la tua",,
+10-gioco-quiz#2ee6bbfe,Quiz delle feste · partita,frase,Hai risposto <small>Hanno risposto {1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = quanti | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-quiz#aa550a29,Quiz delle feste · partita,voce per lettore di schermo,Chiudi la domanda,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-quiz#a3be8a9a,Quiz delle feste · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole
+10-gioco-quiz#f8fe307d,Quiz delle feste · partita,etichetta,Non hai risposto,,
+10-gioco-quiz#b2cfc02d,Quiz delle feste · partita,etichetta,Risposta giusta,,
+10-gioco-quiz#f208ef20,Quiz delle feste · partita,etichetta,Risposta sbagliata,,
+10-gioco-quiz#5d6a4e0f,Quiz delle feste · partita,etichetta,Avanti,,
+10-gioco-quiz#0d2a611b,Quiz delle feste · partita,titolo,Primi pari con {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiTesto(max) | titolo: al massimo 3 parole
+10-gioco-quiz#4cd5624d,Quiz delle feste · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-quiz#11acc8f7,Quiz delle feste · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, r.winners[0])) | titolo: al massimo 3 parole"
 10-gioco-rubamazzo#cd07c838,Rubamazzo · regole del motore,nome,Rubamazzo,,
 10-gioco-rubamazzo#559db631,Rubamazzo · scelte prima del via,opzione (domanda),Più carte uguali in tavola?,,domanda breve
 10-gioco-rubamazzo#f7e99406,Rubamazzo · scelte prima del via,opzione (scelta),Se ne prende una,,
@@ -1898,6 +2921,98 @@
 10-gioco-tombola#5631d2a3,Tombola · partita,etichetta,Hai fatto {1},,Lascia {1}: il programma ci mette un valore. {1} = fatti
 10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, t)"
 10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,
+10-gioco-trentuno#d317aaff,Trentuno · regole del motore,frase,un turno a testa,,
+10-gioco-trentuno#acc3357f,Trentuno · regole del motore,etichetta,fino al mazziere,,
+10-gioco-trentuno#0210d9f6,Trentuno · regole del motore,frase,perde chi ha bussato,,
+10-gioco-trentuno#00a5f119,Trentuno · regole del motore,etichetta,perdono gli altri,,
+10-gioco-trentuno#2aa36347,Trentuno · regole del motore,nome,Trentuno,,
+10-gioco-trentuno#493e2849,Trentuno · scelte prima del via,opzione (domanda),Si può bussare al primo giro?,,domanda breve
+10-gioco-trentuno#816c52fd,Trentuno · scelte prima del via,opzione (scelta),No,,compare 2 volte
+10-gioco-trentuno#13ba2ac2,Trentuno · scelte prima del via,opzione (scelta),Sì,,compare 2 volte
+10-gioco-trentuno#10eba9ff,Trentuno · scelte prima del via,opzione (spiegazione),Con «No» ognuno gioca almeno un turno prima che qualcuno bussi.,,
+10-gioco-trentuno#6633448c,Trentuno · scelte prima del via,opzione (domanda),Dopo la bussata,,domanda breve
+10-gioco-trentuno#d753bdcb,Trentuno · scelte prima del via,opzione (scelta),Un turno a testa,,
+10-gioco-trentuno#3028ed94,Trentuno · scelte prima del via,opzione (scelta),Si arriva al mazziere,,
+10-gioco-trentuno#6520424e,Trentuno · scelte prima del via,opzione (spiegazione),Con «Si arriva al mazziere» chi viene dopo il mazziere non gioca più.,,
+10-gioco-trentuno#53e00b5a,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è al riparo dal 31?,,domanda breve
+10-gioco-trentuno#01c9d39f,Trentuno · scelte prima del via,opzione (spiegazione),"Con «Sì», se un altro fa 31 nell’ultimo giro chi ha bussato non perde la vita.",,
+10-gioco-trentuno#ad5d2908,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è il più basso alla pari,,domanda breve
+10-gioco-trentuno#13001dc6,Trentuno · scelte prima del via,opzione (scelta),Perde lui solo,,
+10-gioco-trentuno#e127c7e4,Trentuno · scelte prima del via,opzione (scelta),Perdono gli altri,,
+10-gioco-trentuno#a9df56e7,Trentuno · scelte prima del via,opzione (spiegazione),"Vale quando chi ha bussato e un altro hanno lo stesso punteggio, il più basso.",,
+10-gioco-trentuno#54b1b59b,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è il più basso da solo,,domanda breve
+10-gioco-trentuno#0ae6a912,Trentuno · scelte prima del via,opzione (scelta),Perde una vita,,
+10-gioco-trentuno#34c951c3,Trentuno · scelte prima del via,opzione (scelta),Perde due vite,,
+10-gioco-trentuno#5c9d8fbf,Trentuno · scelte prima del via,opzione (spiegazione),Con «Perde due vite» bussare con poco è un rischio.,,
+10-gioco-trentuno#c1c2b9f9,Trentuno · regole del motore,errore,La partita è finita.,,
+10-gioco-trentuno#97475cc8,Trentuno · regole del motore,errore,La mano non è ancora finita.,,
+10-gioco-trentuno#a4018cde,Trentuno · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-trentuno#cd106716,Trentuno · regole del motore,errore,Hai già pescato: ora scarta una carta.,,compare 2 volte
+10-gioco-trentuno#7ae855bd,Trentuno · regole del motore,errore,Il mazzo è finito.,,
+10-gioco-trentuno#290906c0,Trentuno · regole del motore,errore,Il pozzo è vuoto.,,
+10-gioco-trentuno#084de55f,Trentuno · regole del motore,errore,Si pesca dal mazzo o dal pozzo.,,
+10-gioco-trentuno#0cc2c233,Trentuno · regole del motore,errore,"Prima pesca una carta, dal mazzo o dal pozzo.",,
+10-gioco-trentuno#6fcc3d81,Trentuno · regole del motore,errore,Questa carta non è nella tua mano.,,
+10-gioco-trentuno#83313507,Trentuno · regole del motore,errore,La carta presa dal pozzo non si scarta subito.,,compare 2 volte
+10-gioco-trentuno#d7566f8f,Trentuno · regole del motore,errore,Si bussa al posto di pescare.,,
+10-gioco-trentuno#5c233e1a,Trentuno · regole del motore,errore,Qualcuno ha già bussato: è l’ultimo giro.,,
+10-gioco-trentuno#9bf13f2d,Trentuno · regole del motore,errore,Al primo giro non si bussa.,,compare 2 volte
+10-gioco-trentuno#f1f1da1b,Trentuno · regole del motore,errore,Il mazzo non è finito: pesca una carta.,,
+10-gioco-trentuno#22be7f70,Trentuno · regole del motore,errore,Questa mossa non esiste nel Trentuno.,,
+10-gioco-trentuno#c6c4b38b,Trentuno · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-trentuno#ef0f0c9d,Trentuno · partita,etichetta,1 vita,,
+10-gioco-trentuno#b345015f,Trentuno · partita,frase,{1} prende dal pozzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-trentuno#c6613ff9,Trentuno · partita,frase,{1} pesca dal mazzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-trentuno#d462de24,Trentuno · partita,frase,{1} bussa: ultimo giro.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-trentuno#0ca962bf,Trentuno · partita,frase,Mazzo finito: carte in tavola.,,
+10-gioco-trentuno#6e6d30fc,Trentuno · partita,frase,Tutti pari all’ultima vita: si rigioca.,,
+10-gioco-trentuno#11534d95,Trentuno · partita,frase,Trentuno di {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.chi)"
+10-gioco-trentuno#1037ad3e,Trentuno · partita,frase,"Il più basso: {1}, {2} punti.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = names(st, s.losers) · {2} = s.low"
+10-gioco-trentuno#d011d56d,Trentuno · partita,etichetta,Esce,,
+10-gioco-trentuno#f1bd2548,Trentuno · partita,etichetta,Escono,,
+10-gioco-trentuno#3dec97ab,Trentuno · partita,frase,Vince {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
+10-gioco-trentuno#d4470756,Trentuno · partita,etichetta,ultimo giro,,compare 2 volte
+10-gioco-trentuno#9b2fdac1,Trentuno · partita,etichetta,pesca,,compare 2 volte
+10-gioco-trentuno#6e349c56,Trentuno · partita,etichetta,scarta,,
+10-gioco-trentuno#280600be,Trentuno · partita,etichetta,Fine della partita,,
+10-gioco-trentuno#6aab663e,Trentuno · partita,etichetta,perde due vite,,
+10-gioco-trentuno#858351e8,Trentuno · partita,etichetta,perde una vita,,
+10-gioco-trentuno#90b2ae8f,Trentuno · partita,etichetta,Fuori,,compare 2 volte
+10-gioco-trentuno#694798f5,Trentuno · partita,etichetta,Si rigioca,,
+10-gioco-trentuno#2b6faf77,Trentuno · partita,frase,Trentuno!,,compare 2 volte
+10-gioco-trentuno#27b7c809,Trentuno · partita,etichetta,Vince,,
+10-gioco-trentuno#d569ac8d,Trentuno · partita,etichetta,Salvo,,
+10-gioco-trentuno#b4b8f76f,Trentuno · partita,etichetta,Ha bussato,,
+10-gioco-trentuno#73d8a9f7,Trentuno · partita,etichetta,Mazzo,,
+10-gioco-trentuno#8a8c84bd,Trentuno · partita,etichetta,Pozzo,,
+10-gioco-trentuno#af15da8b,Trentuno · partita,etichetta,{1} carte nel mazzo,,Lascia {1}: il programma ci mette un valore. {1} = v.stockCount
+10-gioco-trentuno#53379e0c,Trentuno · partita,voce per lettore di schermo,I tuoi punti,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-trentuno#36876535,Trentuno · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.hand
+10-gioco-trentuno#abf1aa4a,Trentuno · partita,etichetta,mano,,
+10-gioco-trentuno#4ac9ef7f,Trentuno · partita,etichetta,Mazziere,,
+10-gioco-trentuno#8d05324e,Trentuno · partita,frase,Busso!,,
+10-gioco-trentuno#2ef65f4a,Trentuno · partita,etichetta,Sei fuori <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = prossimaMano(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-trentuno#3cef0c89,Trentuno · partita,etichetta,Sei fuori,,compare 2 volte
+10-gioco-trentuno#e68277a3,Trentuno · partita,etichetta,Classifica,,compare 2 volte
+10-gioco-trentuno#84b86443,Trentuno · partita,etichetta,Prossima mano,,compare 2 volte
+10-gioco-trentuno#6dac8d75,Trentuno · partita,voce per lettore di schermo,Pesca dal mazzo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-trentuno#98e46f2a,Trentuno · partita,voce per lettore di schermo,Prendi dal pozzo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-trentuno#a3841a98,Trentuno · partita,pulsante,Bussa,,pulsante: al massimo 2 parole
+10-gioco-trentuno#a37adfda,Trentuno · partita,frase,Si rigioca la mano,,
+10-gioco-trentuno#f11ac24c,Trentuno · partita,frase,Hai vinto!,,
+10-gioco-trentuno#9de96640,Trentuno · partita,etichetta,Perdi{1},,"Lascia {1}: il programma ci mette un valore. {1} = conta('vita', -d, d === -2 ? 'Perdi due vite' : 'Perdi una vita', { t…"
+10-gioco-trentuno#bf412128,Trentuno · partita,etichetta,Perdi due vite,,
+10-gioco-trentuno#8787f2ab,Trentuno · partita,etichetta,Perdi una vita,,
+10-gioco-trentuno#8b4cc75a,Trentuno · partita,etichetta,Sei salvo,,
+10-gioco-trentuno#fa4a80f5,Trentuno · partita,etichetta,ultimo giro: pesca,,
+10-gioco-trentuno#bca16955,Trentuno · partita,pulsante,Carte in tavola,,pulsante: al massimo 2 parole
+10-gioco-trentuno#784851e8,Trentuno · partita,frase,Tocca ancora per scartarla,,
+10-gioco-trentuno#727acbfe,Trentuno · partita,etichetta,{1} <small>scarta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tuoTurno() | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-trentuno#4cd5624d,Trentuno · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-trentuno#11acc8f7,Trentuno · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
+10-gioco-trentuno#ffd6108d,Trentuno · partita,titolo,Ultima mano,,titolo: al massimo 3 parole
+10-gioco-trentuno#d71616b5,Trentuno · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
+10-gioco-trentuno#93c7131b,Trentuno · partita,etichetta,una mano,,
 10-gioco-tressette#ebd56c65,Tressette · regole del motore,etichetta,"busso, striscio, volo",,
 10-gioco-tressette#b251ac51,Tressette · regole del motore,etichetta,busso e volo,,
 10-gioco-tressette#fa97f420,Tressette · regole del motore,frase,Devi rispondere a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[suitOf(s.trick[0].card)]
@@ -2012,6 +3127,9 @@
 20-catalogo#8d5174da,Catalogo · MAZZI,frase,2 mazzi francesi e 4 jolly,,
 20-catalogo#805ef1a4,Catalogo · MAZZI,etichetta,90 numeri,,
 20-catalogo#2ea9c0a5,Catalogo · MAZZI,etichetta,Figure di Desco,,
+20-catalogo#789577ef,Catalogo · MAZZI,etichetta,Domande di Desco,,
+20-catalogo#79cf7a74,Catalogo · MAZZI,etichetta,Senza carte,,
+20-catalogo#c693ff3a,Catalogo · MAZZI,frase,300 parole di Desco,,
 20-catalogo#1b9c6239,Catalogo · Briscola,nome,Briscola,,
 20-catalogo#ae78ac1b,Catalogo · Briscola,frase del gioco,Tre carte in mano. La briscola batte gli altri semi.,,
 20-catalogo#c39ec281,Catalogo · Scopa,nome,Scopa,,
@@ -2032,7 +3150,7 @@
 20-catalogo#8d74f6af,Catalogo · Rubamazzo,frase,da 2 a 4,,compare 2 volte
 20-catalogo#1fae6750,Catalogo · Tombola,nome,Tombola,,
 20-catalogo#3dbe9fa6,Catalogo · Tombola,frase del gioco,"Il tabellone sulla TV, le cartelle sul telefono. I numeri si segnano da soli.",,
-20-catalogo#76796d5d,Catalogo · Tombola,frase,da 2 a 30,,
+20-catalogo#76796d5d,Catalogo · Tombola,frase,da 2 a 30,,compare 2 volte
 20-catalogo#404b90de,Catalogo · Cucù,nome,Cucù,,
 20-catalogo#b8dc2ada,Catalogo · Cucù,frase del gioco,Una carta sola: tienila o scambiala con il vicino. La più bassa perde una vita.,,
 20-catalogo#b07366ad,Catalogo · Cucù,frase,da 3 a 20,,compare 2 volte
@@ -2042,6 +3160,21 @@
 20-catalogo#7a9f45b9,Catalogo · Sette e mezzo,frase,da 2 a 12,,
 20-catalogo#43f406f1,Catalogo · Mercante in rete,nome,Mercante in rete,,
 20-catalogo#9c193b27,Catalogo · Mercante in rete,frase del gioco,Compri e vendi carte all’asta. I premi vanno a chi ha le carte estratte.,,
+20-catalogo#3f30724e,Catalogo · Asino,nome,Asino,,
+20-catalogo#2b36674a,Catalogo · Asino,frase del gioco,Scarta le coppie e pesca una carta coperta dal vicino. Chi resta con la carta spaiata è l’asino.,,
+20-catalogo#dcb08a4c,Catalogo · Asino,frase,da 2 a 8,,compare 3 volte
+20-catalogo#2aa36347,Catalogo · Trentuno,nome,Trentuno,,
+20-catalogo#fc3e8503,Catalogo · Trentuno,frase del gioco,Tre carte dello stesso seme per arrivare a 31. Chi bussa chiude il giro: il più basso perde una vita.,,
+20-catalogo#f0c7c036,Catalogo · Gioco dell’oca,nome,Gioco dell’oca,,
+20-catalogo#f88070ce,Catalogo · Gioco dell’oca,frase del gioco,"Due dadi e 63 caselle. Il tabellone sulla TV, i dadi sul telefono.",,
+20-catalogo#4ecc4e0c,Catalogo · Quiz delle feste,nome,Quiz delle feste,,
+20-catalogo#fa23f1a9,Catalogo · Quiz delle feste,frase del gioco,"La domanda sulla TV, la risposta dal telefono. Ogni risposta giusta vale 1 punto.",,
+20-catalogo#cee55fff,"Catalogo · Nomi, cose, città",nome,"Nomi, cose, città",,
+20-catalogo#12a54918,"Catalogo · Nomi, cose, città",frase del gioco,Esce una lettera: scrivi una parola per categoria prima degli altri.,,
+20-catalogo#708e527b,"Catalogo · Nomi, cose, città",frase,da 2 a 20,,
+20-catalogo#65a46369,Catalogo · Mimi,nome,Mimi,,
+20-catalogo#338f3ab8,Catalogo · Mimi,frase del gioco,Mimi la parola che vedi sul telefono. La tua squadra indovina a voce.,,
+20-catalogo#3dcc04e6,Catalogo · Mimi,frase,"da 4 a 20, a squadre",,
 20-catalogo#b9f09bde,Catalogo · ramino,nome,Ramino,,
 20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,compare 2 volte
 20-catalogo#ad0ac460,Catalogo · ramino,frase del gioco,"Pesca, cala scale e tris, scarta. Con il mazzo francese.",,
@@ -2057,6 +3190,32 @@
 20-catalogo#ed0bf98f,Catalogo · domino,nome,Domino,,
 20-catalogo#a7a0265d,Catalogo · domino,frase del gioco,"Le tessere in mano sul telefono, la fila sul tavolo.",,
 20-catalogo#abbe75ad,Catalogo · durataTesto,etichetta,circa {1} minuti,,Lascia {1}: il programma ci mette un valore. {1} = n
+30-regole-asino#60abfdc6,Regole · Asino,regola da ricordare,"La carta del vicino si pesca coperta: non la scegli, la trovi.",,
+30-regole-asino#7620ffb4,Regole · Asino,regola,Si toglie una carta dal mazzo senza guardarla e si danno tutte le altre. Ognuno scarta le coppie di carte dello stesso valore.,,regola: circa 20 parole al massimo
+30-regole-asino#67bb530b,Regole · Asino,regola,"A turno peschi una carta coperta da chi ha giocato prima di te. Se fa coppia con una delle tue, la coppia si scarta.",,regola: circa 20 parole al massimo
+30-regole-asino#1b31e6b3,Regole · Asino,regola,"Chi finisce le carte è salvo. Chi resta con l’ultima carta, quella senza gemella, è l’asino.",,regola: circa 20 parole al massimo
+30-regole-asino#d884b8cc,Regole · Asino,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-asino#1c9a3213,Regole · Asino,regola,"Da 2 a 8 giocatori, mazzo da 40 carte.",,regola: circa 20 parole al massimo
+30-regole-asino#7196b23c,Regole · Asino,regola,"Il mazziere toglie una carta senza farla vedere a nessuno, poi dà tutte le altre, una per volta.",,regola: circa 20 parole al massimo
+30-regole-asino#79f463b6,Regole · Asino,regola,Qualcuno può avere una carta in meno: va bene così.,,regola: circa 20 parole al massimo
+30-regole-asino#fe9ed2af,Regole · Asino,regola,"Ognuno scarta le coppie dello stesso valore: due assi, due re, due cinque. Il seme non conta.",,regola: circa 20 parole al massimo
+30-regole-asino#7f5c7958,Regole · Asino,regola,"Hai due sette, un re e un 4: scarti i due sette e resti con il re e il 4.",,regola: circa 20 parole al massimo
+30-regole-asino#b44892b7,Regole · Asino,nome nell’esempio,Tu,,
+30-regole-asino#cfff5a54,Regole · Asino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-asino#057c108e,Regole · Asino,regola,Comincia chi ha più carte in mano.,,regola: circa 20 parole al massimo
+30-regole-asino#b3db4bbc,Regole · Asino,regola,"Peschi una carta coperta dal giocatore alla tua sinistra, che è quello che ha appena giocato.",,regola: circa 20 parole al massimo
+30-regole-asino#0c04621b,Regole · Asino,regola,"Se la carta fa coppia con una delle tue, la coppia si scarta.",,regola: circa 20 parole al massimo
+30-regole-asino#e3c1f979,Regole · Asino,regola,Poi tocca al giocatore alla tua destra.,,regola: circa 20 parole al massimo
+30-regole-asino#8b02ee51,Regole · Asino,regola,Qui le carte coperte si mescolano a ogni turno: nessuno sa dov’è finita una carta.,,regola: circa 20 parole al massimo
+30-regole-asino#226d7ec9,Regole · Asino,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-asino#15417ac1,Regole · Asino,regola,Chi resta senza carte è salvo e non gioca più.,,regola: circa 20 parole al massimo
+30-regole-asino#c597f05a,Regole · Asino,regola,"Alla fine resta una carta sola, senza gemella: chi ce l’ha è l’asino.",,regola: circa 20 parole al massimo
+30-regole-asino#3f30724e,Regole · Asino,parola del gioco,Asino,,compare 2 volte
+30-regole-asino#b5bf63f2,Regole · Asino,parola del gioco,"chi resta con l’ultima carta, e la carta stessa.",,
+30-regole-asino#569cf0cb,Regole · Asino,parola del gioco,Coppia,,
+30-regole-asino#bfe92e88,Regole · Asino,parola del gioco,"due carte dello stesso valore, di qualunque seme.",,
+30-regole-asino#d569ac8d,Regole · Asino,parola del gioco,Salvo,,
+30-regole-asino#3fb63e96,Regole · Asino,parola del gioco,chi ha finito le carte.,,
 30-regole-briscola#4a628068,Regole · Briscola,regola da ricordare,Non devi rispondere al seme: puoi giocare la carta che vuoi.,,
 30-regole-briscola#07f08c6b,Regole · Briscola,regola,Hai 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.,,regola: circa 20 parole al massimo
 30-regole-briscola#e12e244e,Regole · Briscola,regola,"A turno ognuno gioca una carta. Prende la briscola più alta; se non ce ne sono, la carta più alta del primo seme giocato.",,regola: circa 20 parole al massimo
@@ -2189,6 +3348,121 @@
 30-regole-mercante-in-rete#a2cfec1d,Regole · Mercante in rete,parola del gioco,Carte premio,,
 30-regole-mercante-in-rete#308952db,Regole · Mercante in rete,parola del gioco,le carte coperte che alla fine danno i premi.,,
 30-regole-mercante-in-rete#18f606ed,Regole · Mercante in rete,regola,Mercante in fiera,,regola: circa 20 parole al massimo
+30-regole-mimi#bdf248f7,Regole · Mimi,regola da ricordare,"Chi mima non parla e non indica oggetti. La parola la vede solo lui, sul suo telefono.",,
+30-regole-mimi#7fadd875,Regole · Mimi,regola,"Due squadre: i Gialli e gli Azzurri. A turno uno mima, e solo la sua squadra indovina, a voce.",,regola: circa 20 parole al massimo
+30-regole-mimi#5dc9965e,Regole · Mimi,regola,Chi mima tocca «Via» e vede la parola. Se la squadra la indovina tocca «Indovinata» e ne arriva un’altra.,,regola: circa 20 parole al massimo
+30-regole-mimi#19005295,Regole · Mimi,regola,Quando il tempo scade tocca all’altra squadra. Vince la squadra che indovina più parole.,,regola: circa 20 parole al massimo
+30-regole-mimi#d884b8cc,Regole · Mimi,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-mimi#bb3d8ca6,Regole · Mimi,regola,"Da 4 a 20 giocatori, in due squadre: i posti si alternano, uno giallo e uno azzurro.",,regola: circa 20 parole al massimo
+30-regole-mimi#44e387ad,Regole · Mimi,regola,In 4 il capotavola può cambiare le coppie prima di cominciare.,,regola: circa 20 parole al massimo
+30-regole-mimi#cc5aa25e,Regole · Mimi,regola,"Se siete dispari, una squadra ha una persona in più.",,regola: circa 20 parole al massimo
+30-regole-mimi#7491495f,Regole · Mimi,regola,"Le parole sono di Desco: animali, mestieri, azioni, sport e giochi, cose di casa, feste.",,regola: circa 20 parole al massimo
+30-regole-mimi#cfff5a54,Regole · Mimi,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-mimi#3a566470,Regole · Mimi,regola,Chi mima tocca «Via»: parte il tempo e sul suo telefono compare la parola.,,regola: circa 20 parole al massimo
+30-regole-mimi#3ebc7cef,Regole · Mimi,regola,Mima senza parlare. La sua squadra dice le parole ad alta voce.,,regola: circa 20 parole al massimo
+30-regole-mimi#a9eb6a1c,Regole · Mimi,regola,Parola indovinata: tocca «Indovinata». Vale 1 punto e ne arriva un’altra.,,regola: circa 20 parole al massimo
+30-regole-mimi#98cda6f1,Regole · Mimi,regola,"Parola troppo difficile: tocca «Passo». Niente punto, ne arriva un’altra.",,regola: circa 20 parole al massimo
+30-regole-mimi#36f4566f,Regole · Mimi,regola,Quando il tempo scade il turno finisce. La parola rimasta non vale.,,regola: circa 20 parole al massimo
+30-regole-mimi#0748edcc,Regole · Mimi,titolo di regola,Non vale,,titolo: da 1 a 3 parole
+30-regole-mimi#3a3fe02b,Regole · Mimi,regola,"Parlare, fare versi o muovere le labbra.",,regola: circa 20 parole al massimo
+30-regole-mimi#cb99ce91,Regole · Mimi,regola,Indicare un oggetto nella stanza.,,regola: circa 20 parole al massimo
+30-regole-mimi#a44d2483,Regole · Mimi,regola,Scrivere lettere nell’aria.,,regola: circa 20 parole al massimo
+30-regole-mimi#b0b52082,Regole · Mimi,regola,"Suggerire, se sei dell’altra squadra.",,regola: circa 20 parole al massimo
+30-regole-mimi#0d01d91b,Regole · Mimi,titolo di regola,Turni e fine,,titolo: da 1 a 3 parole
+30-regole-mimi#def9f504,Regole · Mimi,regola,Le squadre mimano una volta per una. Dentro la squadra si mima a turno.,,regola: circa 20 parole al massimo
+30-regole-mimi#c3b42276,Regole · Mimi,regola,"In un giro mimano tutti una volta. Se siete dispari, nella squadra più piccola qualcuno mima una volta in più.",,regola: circa 20 parole al massimo
+30-regole-mimi#e8998935,Regole · Mimi,regola,Finiti i giri vince la squadra con più parole. Si può finire pari.,,regola: circa 20 parole al massimo
+30-regole-mimi#22eb2d4f,Regole · Mimi,regola,"Se il telefono di chi mima si spegne, il capotavola chiude il turno.",,regola: circa 20 parole al massimo
+30-regole-mimi#b03d802b,Regole · Mimi,parola del gioco,Mimo,,
+30-regole-mimi#6d064d01,Regole · Mimi,parola del gioco,"chi fa indovinare la parola con i gesti, senza parlare.",,
+30-regole-mimi#f7164826,Regole · Mimi,parola del gioco,Passo,,
+30-regole-mimi#085081ee,Regole · Mimi,parola del gioco,"lasci la parola e ne prendi un’altra, senza punto.",,
+30-regole-mimi#8a813f3e,Regole · Mimi,parola del gioco,Giro,,
+30-regole-mimi#fcab1982,Regole · Mimi,parola del gioco,tutti i turni che servono perché ognuno mimi una volta.,,
+30-regole-mimi#6d9e5605,Regole · Mimi,fonte,Wikipedia in inglese · Charades,,
+30-regole-nomi-cose-citta#9481da7f,"Regole · Nomi, cose, città",regola da ricordare,Una parola che ha scritto anche un altro vale la metà: cerca quella a cui nessuno pensa.,,
+30-regole-nomi-cose-citta#ef8af264,"Regole · Nomi, cose, città",regola,"Esce una lettera. Scrivi una parola per ogni categoria, tutte con quella lettera.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#a72cd411,"Regole · Nomi, cose, città",regola,Il primo che le ha scritte tutte dice «Finito»: gli altri si fermano e consegnano quello che hanno.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#a87719c8,"Regole · Nomi, cose, città",regola,"Si confrontano le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#d884b8cc,"Regole · Nomi, cose, città",titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-nomi-cose-citta#fa5f71b6,"Regole · Nomi, cose, città",regola,"Da 2 a 20 giocatori, ognuno per sé.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#c59bc36a,"Regole · Nomi, cose, città",regola,"Si giocano 5 manche con 5 categorie: nomi, cose, città, animali, frutta.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#1f746161,"Regole · Nomi, cose, città",regola,"A ogni manche esce una lettera nuova. Non escono mai H, J, K, Q, W, X, Y, Z.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#a814ad1a,"Regole · Nomi, cose, città",titolo di regola,La manche,,titolo: da 1 a 3 parole
+30-regole-nomi-cose-citta#7fd63446,"Regole · Nomi, cose, città",regola,Scrivi una parola per categoria. Ogni parola comincia con la lettera uscita.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#c56178d1,"Regole · Nomi, cose, città",regola,Chi le scrive tutte per primo tocca «Finito» e la manche si chiude.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#b500fa83,"Regole · Nomi, cose, città",regola,Gli altri consegnano le parole che hanno già scritto.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#4e4091ff,"Regole · Nomi, cose, città",regola,"Se nessuno riesce a finire, il capotavola ferma la manche.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#06782b4a,"Regole · Nomi, cose, città",titolo di regola,Il confronto,,titolo: da 1 a 3 parole
+30-regole-nomi-cose-citta#54cc60e1,"Regole · Nomi, cose, città",regola,Si guarda una categoria alla volta.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#614095ec,"Regole · Nomi, cose, città",regola,"Se una parola non ti convince, toccala: per te non vale.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#0ec566ae,"Regole · Nomi, cose, città",regola,La parola è annullata se la tocca più della metà di chi non l’ha scritta. In 2 basta l’altro giocatore.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#d446777d,"Regole · Nomi, cose, città",regola,Maiuscole e accenti non contano: «Cantù» e «cantu» sono la stessa parola.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#2ebc56fd,"Regole · Nomi, cose, città",titolo di regola,I punti,,titolo: da 1 a 3 parole
+30-regole-nomi-cose-citta#114c6d8f,"Regole · Nomi, cose, città",regola,**10 punti** per una parola che hai scritto solo tu.,,**parola** = grassetto | regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#f0aa3f1e,"Regole · Nomi, cose, città",regola,**5 punti** se un altro ha scritto la stessa parola.,,**parola** = grassetto | regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#706d493b,"Regole · Nomi, cose, città",regola,**20 punti** se in quella categoria sei l’unico ad avere una parola valida.,,**parola** = grassetto | regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#f45332e8,"Regole · Nomi, cose, città",regola,"Nessun punto per una parola mancante, annullata o con un’altra iniziale.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#bde9365a,"Regole · Nomi, cose, città",regola,"Lettera M, categoria frutta. Anna e Bruno scrivono «mela», Carla scrive «mango»: Anna e Bruno prendono 5 punti, Carla 10.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#e4458133,"Regole · Nomi, cose, città",parola del gioco,Manche,,
+30-regole-nomi-cose-citta#a3f3fbe5,"Regole · Nomi, cose, città",parola del gioco,"un giro con una lettera: si scrive, si confronta, si contano i punti.",,
+30-regole-nomi-cose-citta#8b17c4f1,"Regole · Nomi, cose, città",parola del gioco,Finito,,
+30-regole-nomi-cose-citta#fd2a722d,"Regole · Nomi, cose, città",parola del gioco,quello che dice chi ha riempito tutte le categorie: chiude la manche.,,
+30-regole-oca#709e2419,Regole · Gioco dell’oca,regola da ricordare,Alla 63 si arriva con il tiro giusto: i punti in più si fanno all’indietro.,,
+30-regole-oca#7a47b380,Regole · Gioco dell’oca,regola,Tutte le pedine partono dal via. A turno lanci due dadi e avanzi della somma.,,regola: circa 20 parole al massimo
+30-regole-oca#ebb89393,Regole · Gioco dell’oca,regola,Se arrivi su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.,,regola: circa 20 parole al massimo
+30-regole-oca#93b4e818,Regole · Gioco dell’oca,regola,Vince chi arriva per primo alla casella 63.,,regola: circa 20 parole al massimo
+30-regole-oca#cfff5a54,Regole · Gioco dell’oca,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-oca#7f62814f,Regole · Gioco dell’oca,regola,Lanci due dadi e avanzi della somma.,,regola: circa 20 parole al massimo
+30-regole-oca#141384ac,Regole · Gioco dell’oca,regola,Se arrivi su una casella occupata prendi il posto: l’altra pedina va nella casella da cui sei partito.,,regola: circa 20 parole al massimo
+30-regole-oca#4a875a73,Regole · Gioco dell’oca,regola,Il primo a lanciare si tira a sorte.,,regola: circa 20 parole al massimo
+30-regole-oca#c34d7832,Regole · Gioco dell’oca,titolo di regola,Le oche,,titolo: da 1 a 3 parole
+30-regole-oca#b305f787,Regole · Gioco dell’oca,regola,"Le oche sono alle caselle 5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54 e 59.",,regola: circa 20 parole al massimo
+30-regole-oca#88cfa892,Regole · Gioco dell’oca,regola,"Chi arriva su un’oca avanza ancora dello stesso tiro. Se trova un’altra oca, avanza ancora.",,regola: circa 20 parole al massimo
+30-regole-oca#91879a5b,Regole · Gioco dell’oca,regola,"Dal via, con 6 e 3 vai alla 26 e con 5 e 4 vai alla 53: con le oche arriveresti subito alla 63.",,regola: circa 20 parole al massimo
+30-regole-oca#2ff29acf,Regole · Gioco dell’oca,regola,"Sei alla 7 e fai 2: arrivi alla 9, un’oca. Avanzi ancora di 2 e ti fermi alla 11.",,regola: circa 20 parole al massimo
+30-regole-oca#360b473d,Regole · Gioco dell’oca,titolo di regola,Le caselle,,titolo: da 1 a 3 parole
+30-regole-oca#0dccba1a,Regole · Gioco dell’oca,regola,"6, il ponte: vai alla 12.",,regola: circa 20 parole al massimo
+30-regole-oca#6b1d60ff,Regole · Gioco dell’oca,regola,"19, la locanda: salti un turno.",,regola: circa 20 parole al massimo
+30-regole-oca#52e0e407,Regole · Gioco dell’oca,regola,"31, il pozzo, e 52, la prigione: resti fermo finché un altro arriva lì e prende il tuo posto.",,regola: circa 20 parole al massimo
+30-regole-oca#42cfb54b,Regole · Gioco dell’oca,regola,"42, il labirinto: torni alla 39.",,regola: circa 20 parole al massimo
+30-regole-oca#90d0e5dc,Regole · Gioco dell’oca,regola,"58, lo scheletro: torni al via.",,regola: circa 20 parole al massimo
+30-regole-oca#2cdb5ac9,Regole · Gioco dell’oca,regola,"Se siete in due e siete fermi tutti e due, tornate liberi.",,regola: circa 20 parole al massimo
+30-regole-oca#226d7ec9,Regole · Gioco dell’oca,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-oca#98f3bae5,Regole · Gioco dell’oca,regola,Alla 63 si arriva con il tiro giusto.,,regola: circa 20 parole al massimo
+30-regole-oca#a6a84437,Regole · Gioco dell’oca,regola,"Se il tiro è troppo alto, arrivi alla 63 e torni indietro dei punti in più.",,regola: circa 20 parole al massimo
+30-regole-oca#cce0d967,Regole · Gioco dell’oca,regola,"Se tornando indietro trovi un’oca, vai ancora indietro dello stesso tiro.",,regola: circa 20 parole al massimo
+30-regole-oca#3aa47a5d,Regole · Gioco dell’oca,regola,"Sei alla 60 e fai 5: tre passi fino alla 63, poi due indietro. Ti fermi alla 61.",,regola: circa 20 parole al massimo
+30-regole-oca#69a7be7d,Regole · Gioco dell’oca,parola del gioco,Via,,
+30-regole-oca#d7a9b4fd,Regole · Gioco dell’oca,parola del gioco,"la casella di partenza, prima della 1.",,
+30-regole-oca#7b0b72bb,Regole · Gioco dell’oca,parola del gioco,Oca,,
+30-regole-oca#d2282626,Regole · Gioco dell’oca,parola del gioco,la casella che fa ripetere il tiro.,,
+30-regole-oca#f0c7c036,Regole · Gioco dell’oca,regola,Gioco dell’oca,,regola: circa 20 parole al massimo
+30-regole-quiz#fc67c4a4,Regole · Quiz delle feste,regola da ricordare,Rispondi una volta sola: la risposta non si cambia.,,
+30-regole-quiz#1aae76d3,Regole · Quiz delle feste,regola,La TV mostra una domanda e 4 risposte. Una sola è giusta.,,regola: circa 20 parole al massimo
+30-regole-quiz#7e083b2d,Regole · Quiz delle feste,regola,Ognuno sceglie la risposta dal telefono. Gli altri vedono solo che hai risposto.,,regola: circa 20 parole al massimo
+30-regole-quiz#4df56299,Regole · Quiz delle feste,regola,Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.,,regola: circa 20 parole al massimo
+30-regole-quiz#d884b8cc,Regole · Quiz delle feste,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-quiz#6fca2be6,Regole · Quiz delle feste,regola,"Da 2 a 30 giocatori, ognuno per sé.",,regola: circa 20 parole al massimo
+30-regole-quiz#628e1b63,Regole · Quiz delle feste,regola,"Le domande sono 10, se non si cambia la regola. Parlano di Natale, Capodanno, Epifania, cucina delle feste, inverno e giochi di carte.",,regola: circa 20 parole al massimo
+30-regole-quiz#aebfc194,Regole · Quiz delle feste,regola,Domande e ordine delle risposte cambiano a ogni partita.,,regola: circa 20 parole al massimo
+30-regole-quiz#5b6522e2,Regole · Quiz delle feste,titolo di regola,La domanda,,titolo: da 1 a 3 parole
+30-regole-quiz#2f6eef80,Regole · Quiz delle feste,regola,La domanda e le 4 risposte compaiono sulla TV e sui telefoni.,,regola: circa 20 parole al massimo
+30-regole-quiz#3c2d9199,Regole · Quiz delle feste,regola,Ognuno tocca la sua risposta. Non si cambia.,,regola: circa 20 parole al massimo
+30-regole-quiz#33cbbad9,Regole · Quiz delle feste,regola,"Quando hanno risposto tutti, la risposta giusta si scopre da sola.",,regola: circa 20 parole al massimo
+30-regole-quiz#d9067a5f,Regole · Quiz delle feste,regola,Il capotavola passa alla domanda dopo.,,regola: circa 20 parole al massimo
+30-regole-quiz#af7c48e3,Regole · Quiz delle feste,regola,"Non c’è un tempo: se qualcuno tarda, il capotavola chiude la domanda.",,regola: circa 20 parole al massimo
+30-regole-quiz#429915b8,Regole · Quiz delle feste,regola,Chi non ha risposto non prende punti.,,regola: circa 20 parole al massimo
+30-regole-quiz#2ebc56fd,Regole · Quiz delle feste,titolo di regola,I punti,,titolo: da 1 a 3 parole
+30-regole-quiz#08e918a6,Regole · Quiz delle feste,regola,Ogni risposta giusta vale 1 punto.,,regola: circa 20 parole al massimo
+30-regole-quiz#aa50dc69,Regole · Quiz delle feste,regola,Rispondere per primi non dà punti in più.,,regola: circa 20 parole al massimo
+30-regole-quiz#0641ac29,Regole · Quiz delle feste,regola,Una risposta sbagliata non toglie punti.,,regola: circa 20 parole al massimo
+30-regole-quiz#226d7ec9,Regole · Quiz delle feste,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-quiz#fc4d1dc6,Regole · Quiz delle feste,regola,Dopo l’ultima domanda vince chi ha più punti.,,regola: circa 20 parole al massimo
+30-regole-quiz#513fb3ca,Regole · Quiz delle feste,regola,"Se i primi sono pari, vincono insieme.",,regola: circa 20 parole al massimo
+30-regole-quiz#e555ad6a,Regole · Quiz delle feste,parola del gioco,Chiudere la domanda,,
+30-regole-quiz#2d596810,Regole · Quiz delle feste,parola del gioco,il capotavola scopre la risposta giusta senza aspettare chi manca.,,
+30-regole-quiz#25c86f6a,Regole · Quiz delle feste,regola,Quiz,,regola: circa 20 parole al massimo
 30-regole-rubamazzo#5474872c,Regole · Rubamazzo,regola da ricordare,"Qui non si prende per somma: solo la carta di pari valore. Se puoi prendere dalla tavola, devi fare una presa.",,
 30-regole-rubamazzo#db6465ff,Regole · Rubamazzo,regola,"Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#34dc5bc0,Regole · Rubamazzo,regola,"Giochi una carta: prendi dalla tavola quella di pari valore, oppure rubi il mazzetto di un altro se in cima c’è una carta uguale alla tua.",,regola: circa 20 parole al massimo
@@ -2390,6 +3664,42 @@
 30-regole-tombola#9e28e48b,Regole · Tombola,parola del gioco,tutti i 15 numeri di una cartella.,,
 30-regole-tombola#d5b41c78,Regole · Tombola,parola del gioco,Tombolino,,
 30-regole-tombola#96c44559,Regole · Tombola,parola del gioco,"la seconda tombola, se si sceglie di continuare.",,
+30-regole-trentuno#936e4748,Regole · Trentuno,regola da ricordare,"Contano solo le carte dello stesso seme: due assi di semi diversi fanno 11, non 22.",,
+30-regole-trentuno#237a8d2d,Regole · Trentuno,regola,"Hai 3 carte. Il tuo punteggio è la somma delle carte di un solo seme: asso 11, figure 10.",,regola: circa 20 parole al massimo
+30-regole-trentuno#6cc056f2,Regole · Trentuno,regola,"A turno prendi una carta, dal mazzo o dal pozzo, e ne scarti una. Con 31 mostri le carte: gli altri perdono una vita.",,regola: circa 20 parole al massimo
+30-regole-trentuno#6742b891,Regole · Trentuno,regola,"Al posto di pescare puoi bussare: è l’ultimo giro, poi chi ha il punteggio più basso perde una vita. Vince l’ultimo rimasto.",,regola: circa 20 parole al massimo
+30-regole-trentuno#d884b8cc,Regole · Trentuno,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-trentuno#1c9a3213,Regole · Trentuno,regola,"Da 2 a 8 giocatori, mazzo da 40 carte.",,regola: circa 20 parole al massimo
+30-regole-trentuno#1e485696,Regole · Trentuno,regola,Ognuno ha 3 vite e riceve 3 carte coperte.,,regola: circa 20 parole al massimo
+30-regole-trentuno#9f7d687c,Regole · Trentuno,regola,Il mazzo va al centro. Accanto si scopre una carta: è il pozzo.,,regola: circa 20 parole al massimo
+30-regole-trentuno#cfff5a54,Regole · Trentuno,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-trentuno#1c5e7037,Regole · Trentuno,regola,"Prendi la carta in cima al mazzo o quella in cima al pozzo, poi scarti una carta sul pozzo.",,regola: circa 20 parole al massimo
+30-regole-trentuno#386dc5a8,Regole · Trentuno,regola,La carta presa dal pozzo non si scarta nello stesso turno.,,regola: circa 20 parole al massimo
+30-regole-trentuno#f653d28c,Regole · Trentuno,regola,"Se dopo lo scarto hai 31, mostri le carte e la mano finisce: tutti gli altri perdono una vita.",,regola: circa 20 parole al massimo
+30-regole-trentuno#1596fcaf,Regole · Trentuno,regola,Chi riceve 31 dal mazziere lo mostra subito.,,regola: circa 20 parole al massimo
+30-regole-trentuno#5bd7387a,Regole · Trentuno,regola,"Asso, re e fante di coppe: 31. Asso di denari, asso di bastoni e re di spade: 11.",,regola: circa 20 parole al massimo
+30-regole-trentuno#dc8e0945,Regole · Trentuno,titolo di regola,Bussare,,titolo: da 1 a 3 parole | compare 2 volte
+30-regole-trentuno#f54966c6,Regole · Trentuno,regola,"Al tuo turno, al posto di pescare, puoi bussare: tieni le carte che hai.",,regola: circa 20 parole al massimo
+30-regole-trentuno#44aea774,Regole · Trentuno,regola,Di solito al primo giro non si bussa.,,regola: circa 20 parole al massimo
+30-regole-trentuno#62b2c9ce,Regole · Trentuno,regola,"Gli altri giocano ancora un turno a testa, poi si scoprono le carte.",,regola: circa 20 parole al massimo
+30-regole-trentuno#599e3487,Regole · Trentuno,regola,"Chi ha il punteggio più basso perde una vita. Se sono più d’uno, la perdono tutti.",,regola: circa 20 parole al massimo
+30-regole-trentuno#1733163b,Regole · Trentuno,regola,"Se uno dei più bassi è chi ha bussato, di solito perde la vita lui solo.",,regola: circa 20 parole al massimo
+30-regole-trentuno#140ad571,Regole · Trentuno,regola,"Se nell’ultimo giro un altro fa 31, di solito chi ha bussato non perde la vita.",,regola: circa 20 parole al massimo
+30-regole-trentuno#ec6369d3,Regole · Trentuno,titolo di regola,Mazzo finito,,titolo: da 1 a 3 parole
+30-regole-trentuno#12de6cf7,Regole · Trentuno,regola,"Puoi prendere dal pozzo, bussare o mettere le carte in tavola.",,regola: circa 20 parole al massimo
+30-regole-trentuno#cfb3425c,Regole · Trentuno,regola,Con le carte in tavola la mano finisce: il più basso perde una vita.,,regola: circa 20 parole al massimo
+30-regole-trentuno#524e0155,Regole · Trentuno,titolo di regola,Vite e fine,,titolo: da 1 a 3 parole
+30-regole-trentuno#3f12603c,Regole · Trentuno,regola,Chi resta senza vite esce. Vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
+30-regole-trentuno#e4ede0e1,Regole · Trentuno,regola,"Se tutti quelli rimasti perderebbero l’ultima vita insieme, si rigioca la mano.",,regola: circa 20 parole al massimo
+30-regole-trentuno#6a493b35,Regole · Trentuno,regola,Le vite sono segnalini senza valore.,,regola: circa 20 parole al massimo
+30-regole-trentuno#35576813,Regole · Trentuno,regola,"Asso 11. Re, cavallo e fante 10. Dal 7 al 2 il loro numero. Si sommano solo le carte dello stesso seme.",,regola: circa 20 parole al massimo
+30-regole-trentuno#cbf39226,Regole · Trentuno,parola del gioco,chiudere il giro al posto di pescare: gli altri giocano ancora una volta.,,
+30-regole-trentuno#8a8c84bd,Regole · Trentuno,parola del gioco,Pozzo,,
+30-regole-trentuno#f539503e,Regole · Trentuno,parola del gioco,"le carte scartate, scoperte: si può prendere solo quella in cima.",,
+30-regole-trentuno#4ac9ef7f,Regole · Trentuno,parola del gioco,Mazziere,,
+30-regole-trentuno#1ef8d289,Regole · Trentuno,parola del gioco,chi dà le carte. Comincia chi viene dopo di lui.,,
+30-regole-trentuno#2aa36347,Regole · Trentuno,regola,Trentuno,,regola: circa 20 parole al massimo
+30-regole-trentuno#150d94c1,Regole · Trentuno,regola,Thirty-One (Scat),,regola: circa 20 parole al massimo
 30-regole-tressette#127853b6,Regole · Tressette,regola da ricordare,"Devi rispondere al seme. Se non ce l’hai, giochi quello che vuoi, ma non prendi.",,
 30-regole-tressette#cb7a22ad,Regole · Tressette,regola,Hai 10 carte. Non c’è briscola: prende la carta più alta del seme giocato per primo.,,regola: circa 20 parole al massimo
 30-regole-tressette#22436fe8,Regole · Tressette,regola,"Devi rispondere al seme; se non ce l’hai giochi quello che vuoi, ma non prendi. In 2 si pesca dal monte dopo ogni presa.",,regola: circa 20 parole al massimo
@@ -2433,6 +3743,10 @@
 30-regole-tressette#97c08737,Regole · Tressette,parola del gioco,Napoletana,,
 30-regole-tressette#6c2c2c82,Regole · Tressette,parola del gioco,"asso, due e tre dello stesso seme.",,
 30-regole-tressette#75a47bf1,Regole · Tressette,regola,Tressette,,regola: circa 20 parole al massimo | compare 2 volte
+35-prova-asino#ed0c4225,Giro di prova · Asino,frase,Le coppie dello stesso valore sono già scartate. Queste carte restano.,,
+35-prova-asino#0e91ffa2,Giro di prova · Asino,frase,"Pesca una carta coperta da {1}. Se fa coppia con una delle tue, la scarti.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.from)"
+35-prova-asino#ffeb253e,Giro di prova · Asino,frase,"Ora gli altri pescano, uno dopo l’altro.",,
+35-prova-asino#fa8c6fc5,Giro di prova · Asino,frase,"Chi finisce le carte è salvo. Chi resta con l’ultima, quella senza gemella, è l’asino.",,
 35-prova-briscola#33b7f602,Giro di prova · Briscola,frase,La carta sotto il mazzo dice la briscola: {1}. Batte gli altri semi.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[suitOf(st.view.briscola)]
 35-prova-briscola#21d2f178,Giro di prova · Briscola,frase,Le tue 3 carte. Ne giochi una per volta.,,
 35-prova-briscola#37a455b8,Giro di prova · Briscola,frase,Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
@@ -2486,6 +3800,11 @@
 35-prova-comune#51701f4f,Giro di prova · comune,etichetta,la perde,,
 35-prova-comune#b9eb0c80,Giro di prova · comune,frase,Chi ha la figura uguale la perde.,,
 35-prova-comune#0a5255fb,Giro di prova · comune,frase,Alla fine si scoprono le carte premio: chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.,,
+35-prova-comune#ce774879,Giro di prova · comune,frase,"È uscita la lettera {1}. Serve una parola per ogni riga, tutte con la {2}.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = st.view.lettera · {2} = st.view.lettera"
+35-prova-comune#90f97238,Giro di prova · comune,frase,"Scrivi un nome nella prima riga, poi tocca fuori.",,
+35-prova-comune#aff9edfb,Giro di prova · comune,etichetta,{1}runo,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lettera
+35-prova-comune#cbaa4490,Giro di prova · comune,frase,Il primo che le ha scritte tutte tocca «Finito»: gli altri si fermano e consegnano.,,
+35-prova-comune#e6cc17db,Giro di prova · comune,frase,Poi si confrontano le parole. Una parola scritta anche da un altro vale la metà.,,
 35-prova-cucu#ea651e79,Giro di prova · Cucù,frase,"Hai una carta sola, coperta per gli altri. Il re è la più alta, l’asso la più bassa.",,
 35-prova-cucu#1a46ae4e,Giro di prova · Cucù,frase,"{1} è basso: scambialo con {2}. Tocca la carta, poi il suo posto.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(VALE[rankOf(st.view.card)] === 'asso' ? 'l’asso' : `il ${VA… · {2} = nomeDi(st, st.view.next)"
 35-prova-cucu#e2ffccfa,Giro di prova · Cucù,frase,{1} è alto: tienilo.,,Lascia {1}: il programma ci mette un valore. {1} = Maiuscola(`il ${VALE[rankOf(st.view.card)]}`)
@@ -2493,6 +3812,19 @@
 35-prova-cucu#b71a2c6e,Giro di prova · Cucù,frase,Si scoprono le carte.,,
 35-prova-cucu#39172031,Giro di prova · Cucù,frase,Carte scoperte. La più bassa è di {1}: {2} una vita.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi.join(' e ') · {2} = chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? '…"
 35-prova-cucu#3f12603c,Giro di prova · Cucù,frase,Chi resta senza vite esce. Vince l’ultimo rimasto.,,
+35-prova-mimi#5b238285,Giro di prova · Mimi,frase,"Due squadre. Tocca a te mimare: indovina solo la tua squadra, a voce.",,
+35-prova-mimi#d756106b,Giro di prova · Mimi,frase,Tocca «Via»: parte il tempo e vedi la parola.,,
+35-prova-mimi#b7a586ff,Giro di prova · Mimi,frase,Mimala senza parlare. La squadra l’ha detta: tocca «Indovinata».,,
+35-prova-mimi#14cfc679,Giro di prova · Mimi,frase,"Troppo difficile? Con «Passo» ne arriva un’altra, senza punto.",,
+35-prova-mimi#e1d4ca60,Giro di prova · Mimi,frase,Quando il tempo scade tocca all’altra squadra. Vince chi indovina più parole.,,
+35-prova-oca#b261fe49,Giro di prova · Gioco dell’oca,frase,Tutte le pedine partono dal via. Vince chi arriva per primo alla casella 63.,,
+35-prova-oca#625daa5b,Giro di prova · Gioco dell’oca,frase,Tocca a te: lancia i due dadi.,,
+35-prova-oca#67b67062,Giro di prova · Gioco dell’oca,frase,Sei alla casella {1}. Ora lanciano gli altri.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.pos[st.me.seat]
+35-prova-oca#eb711bd6,Giro di prova · Gioco dell’oca,frase,Su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.,,
+35-prova-quiz#5237dbe6,Giro di prova · Quiz delle feste,frase,Una domanda e 4 risposte. Una sola è giusta.,,
+35-prova-quiz#72cb24f9,Giro di prova · Quiz delle feste,frase,Scegli una risposta. Non si cambia.,,
+35-prova-quiz#920a987d,Giro di prova · Quiz delle feste,frase,Gli altri vedono solo che hai risposto. Ora rispondono loro.,,
+35-prova-quiz#4df56299,Giro di prova · Quiz delle feste,frase,Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.,,
 35-prova-rubamazzo#6d4fed18,Giro di prova · Rubamazzo,frase,In tavola ci sono 4 carte scoperte.,,
 35-prova-rubamazzo#7167994d,Giro di prova · Rubamazzo,frase,Le tue 3 carte. Prendi solo la carta di pari valore.,,
 35-prova-rubamazzo#ec96a35d,Giro di prova · Rubamazzo,frase,Con {1} prendi {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take) | compare 2 volte"
@@ -2520,6 +3852,11 @@
 35-prova-tombola#8ee6c87c,Giro di prova · Tombola,frase,E ancora.,,
 35-prova-tombola#d48f7e21,Giro di prova · Tombola,frase,"I premi, in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella.",,
 35-prova-tombola#2772d7a1,Giro di prova · Tombola,frase,Ogni premio va al primo che lo fa.,,
+35-prova-trentuno#e7b9ce13,Giro di prova · Trentuno,frase,"Hai 3 carte. Conta un seme solo: asso 11, figure 10. Ora hai {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.punteggio
+35-prova-trentuno#97528a2e,Giro di prova · Trentuno,frase,Prendi una carta: dal mazzo o dal pozzo. Pesca dal mazzo.,,
+35-prova-trentuno#87d737d1,Giro di prova · Trentuno,frase,"Ora ne scarti una. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-trentuno#8d7d338e,Giro di prova · Trentuno,frase,Giocano gli altri.,,
+35-prova-trentuno#3f1b4891,Giro di prova · Trentuno,frase,Dal secondo giro puoi bussare al posto di pescare: è l’ultimo giro. Chi ha il punteggio più basso perde una vita.,,
 35-prova-tressette#ca27b3f4,Giro di prova · Tressette,frase,"Giochi in coppia con {1}, seduto di fronte.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
 35-prova-tressette#0ee83620,Giro di prova · Tressette,frase,"Hai 10 carte. Non c’è briscola. Dalla più forte: tre, due, asso, re, cavallo, fante, poi 7, 6, 5, 4.",,
 35-prova-tressette#5e1dce91,Giro di prova · Tressette,frase,Apri tu la presa. Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)

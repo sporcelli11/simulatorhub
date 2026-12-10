@@ -143,7 +143,8 @@ for (const [game, n] of GIOCHI){
       if (mostraCarte(game)){
         assert.ok(racc.date.length >= 1 && racc.date[0].posti.length === n, 'le carte date, smazzata per smazzata');
         assert.ok(racc.date[0].posti.every((h) => h.length > 0), 'alla prima smazzata ognuno ha avuto delle carte');
-        assert.ok(e.mie?.ok, `le carte viste in mano sono quelle del seme: ${JSON.stringify(e.mie)}`);
+        // nell'Asino chi scarta tutto in coppie alla distribuzione non vede mai carte in mano: lì non c'è niente da confrontare
+        assert.ok(e.mie ? e.mie.ok : game === 'asino', `le carte viste in mano sono quelle del seme: ${JSON.stringify(e.mie)}`);
       } else assert.deepEqual(racc.date, []);
     }
     // una prova con un altro numero di partenza non torna con l'impronta; con un numero cambiato non torna il risultato

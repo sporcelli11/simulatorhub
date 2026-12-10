@@ -1,0 +1,6 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-trentuno#e7b9ce13,Giro di prova · Trentuno,frase,"Hai 3 carte. Conta un seme solo: asso 11, figure 10. Ora hai {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.punteggio
+35-prova-trentuno#97528a2e,Giro di prova · Trentuno,frase,Prendi una carta: dal mazzo o dal pozzo. Pesca dal mazzo.,,
+35-prova-trentuno#87d737d1,Giro di prova · Trentuno,frase,"Ora ne scarti una. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-trentuno#8d7d338e,Giro di prova · Trentuno,frase,Giocano gli altri.,,
+35-prova-trentuno#3f1b4891,Giro di prova · Trentuno,frase,Dal secondo giro puoi bussare al posto di pescare: è l’ultimo giro. Chi ha il punteggio più basso perde una vita.,,

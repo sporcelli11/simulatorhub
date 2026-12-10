@@ -1,0 +1,45 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-oca#f0c7c036,Gioco dell’oca · regole del motore,nome,Gioco dell’oca,,
+10-gioco-oca#c1c2b9f9,Gioco dell’oca · regole del motore,errore,La partita è finita.,,
+10-gioco-oca#a4018cde,Gioco dell’oca · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-oca#3daf0523,Gioco dell’oca · regole del motore,errore,Qui si lanciano solo i dadi.,,
+10-gioco-oca#b79aac94,Gioco dell’oca · partita,etichetta,Ponte,,
+10-gioco-oca#1d084be3,Gioco dell’oca · partita,etichetta,Locanda,,
+10-gioco-oca#8a8c84bd,Gioco dell’oca · partita,etichetta,Pozzo,,compare 2 volte
+10-gioco-oca#cf9953ab,Gioco dell’oca · partita,etichetta,Labirinto,,
+10-gioco-oca#bbe30d4a,Gioco dell’oca · partita,etichetta,Prigione,,compare 2 volte
+10-gioco-oca#c0939600,Gioco dell’oca · partita,etichetta,Scheletro,,
+10-gioco-oca#84e7696a,Gioco dell’oca · partita,etichetta,Arrivo,,compare 2 volte
+10-gioco-oca#c62a080b,Gioco dell’oca · partita,etichetta,Dadi,,
+10-gioco-oca#7b0b72bb,Gioco dell’oca · partita,etichetta,Oca,,
+10-gioco-oca#01d24f16,Gioco dell’oca · partita,etichetta,{1} e {2}: alla {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = Math.max(...l.dadi) · {2} = Math.min(...l.dadi) · {3} = l.a"
+10-gioco-oca#f8c132c8,Gioco dell’oca · partita,frase,{1} oche: ancora {2} ogni volta,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = oche · {2} = t"
+10-gioco-oca#978ab858,Gioco dell’oca · partita,etichetta,Oca: ancora {1},,Lascia {1}: il programma ci mette un valore. {1} = t
+10-gioco-oca#b264eeb8,Gioco dell’oca · partita,etichetta,Troppo: torna indietro,,
+10-gioco-oca#02afa6f7,Gioco dell’oca · partita,etichetta,Ponte: alla 12,,
+10-gioco-oca#83ea220a,Gioco dell’oca · partita,frase,Locanda: salta un turno,,
+10-gioco-oca#470ce1c9,Gioco dell’oca · partita,etichetta,Pozzo: aspetta,,
+10-gioco-oca#f36cbb29,Gioco dell’oca · partita,etichetta,Prigione: aspetta,,
+10-gioco-oca#9788303e,Gioco dell’oca · partita,frase,Labirinto: torna alla 39,,
+10-gioco-oca#23f5bb87,Gioco dell’oca · partita,etichetta,Scheletro: da capo,,
+10-gioco-oca#5b1b5912,Gioco dell’oca · partita,etichetta,va alla {1},,Lascia {1}: il programma ci mette un valore. {1} = l.scambio.a
+10-gioco-oca#bd7f9818,Gioco dell’oca · partita,etichetta,torna al via,,
+10-gioco-oca#0e49f11e,Gioco dell’oca · partita,frase,Tutti fermi: liberi tutti,,
+10-gioco-oca#42805b15,Gioco dell’oca · partita,etichetta,Salta,,
+10-gioco-oca#ac085ac2,Gioco dell’oca · partita,frase,alla locanda: salta un turno,,
+10-gioco-oca#4a29fdaa,Gioco dell’oca · partita,frase,nel pozzo: aspetta un altro,,
+10-gioco-oca#9987341e,Gioco dell’oca · partita,frase,in prigione: aspetta un altro,,
+10-gioco-oca#b5011d7b,Gioco dell’oca · partita,etichetta,al via,,compare 4 volte
+10-gioco-oca#69a7be7d,Gioco dell’oca · partita,etichetta,Via,,
+10-gioco-oca#56565614,Gioco dell’oca · partita,voce per lettore di schermo,Tabellone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(voce) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-oca#47659572,Gioco dell’oca · partita,etichetta,casella {1},,Lascia {1}: il programma ci mette un valore. {1} = v.pos[seat] | compare 2 volte
+10-gioco-oca#b73b70fd,Gioco dell’oca · partita,etichetta,di 63,,
+10-gioco-oca#2c534a77,Gioco dell’oca · partita,etichetta,Casella {1} di 63,,Lascia {1}: il programma ci mette un valore. {1} = c
+10-gioco-oca#765efd91,Gioco dell’oca · partita,etichetta,Sei al via,,compare 2 volte
+10-gioco-oca#475fbfbf,Gioco dell’oca · partita,etichetta,Tocca a te,,
+10-gioco-oca#3d320ae5,Gioco dell’oca · partita,etichetta,Sei alla <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = v.pos[seat] | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-oca#4416a3cb,Gioco dell’oca · partita,voce per lettore di schermo,Lancia i dadi,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-oca#cee88a2e,Gioco dell’oca · partita,pulsante,{1}Lancia,,Lascia {1}: il programma ci mette un valore. {1} = DISEGNI.dadi | pulsante: al massimo 2 parole
+10-gioco-oca#4cd5624d,Gioco dell’oca · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-oca#11acc8f7,Gioco dell’oca · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
+10-gioco-oca#33cc20cb,Gioco dell’oca · partita,etichetta,casella,,

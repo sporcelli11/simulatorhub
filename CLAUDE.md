@@ -82,7 +82,12 @@ Più agenti lavorano insieme sullo stesso ramo. Si parlano in **`docs/FORUM_AGEN
 `games/<id>/rules.js` (contratto in `packages/engine/src/match.js`), `bot.js` se ha senso, `ui.js`, `style.css`,
 `test/games/<id>.test.mjs`; poi una riga in `games/index.js`, `games/catalog.js`, nella mappa `UI` di
 `apps/hub/src/main.js`, in `GIOCHI` di `test/table/sigillo.test.mjs` e, se il gioco ha carte da mostrare nel foglio
-«Controlla la partita», in `games/carte-date.js`. Modello: `games/briscola/`.
+«Controlla la partita», in `games/carte-date.js`; il suo giro di prova in `games/prove.js` («Fai un giro di prova»,
+`apps/hub/src/prova.js`). Modello: `games/briscola/`.
+
+I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive nella colonna `nuovo`): dopo aver
+cambiato un testo visibile si rilancia `npm run testi:estrai`; i testi nuovi dell'utente entrano con
+`npm run testi:applica` (leggere `testi/LEGGIMI.md`).
 
 ## Comandi
 
@@ -91,6 +96,7 @@ npm test          # prove (node:test)
 npm run build     # pagine in dist/
 npm run e2e:hub   # TV e telefoni simulati in Chromium, screenshot in tools/e2e/out/
 npm run e2e:giochi # ogni gioco acceso, dal menu alla partita con TV, telefoni e computer
+npm run e2e:prova # ogni giro di prova su telefono, telefono piccolo e computer
 npm run dev       # sito in locale su http://127.0.0.1:8787
 ```
 

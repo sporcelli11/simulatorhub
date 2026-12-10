@@ -1,0 +1,5 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-oca#b261fe49,Giro di prova · Gioco dell’oca,frase,Tutte le pedine partono dal via. Vince chi arriva per primo alla casella 63.,,
+35-prova-oca#625daa5b,Giro di prova · Gioco dell’oca,frase,Tocca a te: lancia i due dadi.,,
+35-prova-oca#67b67062,Giro di prova · Gioco dell’oca,frase,Sei alla casella {1}. Ora lanciano gli altri.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.pos[st.me.seat]
+35-prova-oca#eb711bd6,Giro di prova · Gioco dell’oca,frase,Su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.,,

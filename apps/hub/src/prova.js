@@ -56,6 +56,7 @@ export const TEMPI = Object.freeze({ bene: 700, computer: 1100 });
  * tavolo: creaTavoloProva(). passi: l'elenco del gioco. emetti(st, { daCapo }): lo stato da disegnare.
  * ui: l'interfaccia del gioco (games/<id>/ui.js): da lì la guida ricava dove toccare per la mossa del passo.
  * cambia(): la guida è cambiata (ridisegnare il riquadro). dopo(fn, ms): un timer (nelle prove: subito).
+ * Un passo con `va(action, st)` accetta ogni mossa che va bene a quella funzione (testo libero: «Nomi, cose, città»).
  * → { passo(), avanti(), indietro(), ricomincia(), manda(msg), chiudi() }
  */
 export function creaGuida({ tavolo, passi, ui = null, emetti = () => {}, cambia = () => {}, dopo = (fn, ms) => setTimeout(fn, ms) }){
@@ -126,7 +127,7 @@ export function creaGuida({ tavolo, passi, ui = null, emetti = () => {}, cambia 
       if (chiusa || msg?.t !== 'mossa') return { ok: true, ignorato: true };
       if (fase === 'aspetta' || fase === 'bene') return { ok: false, msg: 'Aspetta un momento.' };
       if (!attesa) return { ok: false, msg: passi[i]?.fine ? 'Il giro di prova è finito.' : 'Prima tocca «Avanti».' };
-      if (!uguali(msg.action, attesa)) return { ok: false, msg: val(passi[i].altra, st(), attesa) || 'Per ora fai la mossa accesa.' };
+      if (!(passi[i].va ? passi[i].va(msg.action, st()) : uguali(msg.action, attesa))) return { ok: false, msg: val(passi[i].altra, st(), attesa) || 'Per ora fai la mossa accesa.' };
       const r = await tavolo.manda(msg);
       if (!r.ok) return r;
       const g = giro;

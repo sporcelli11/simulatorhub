@@ -25,6 +25,9 @@
 20-catalogo#8d5174da,Catalogo · MAZZI,frase,2 mazzi francesi e 4 jolly,,
 20-catalogo#805ef1a4,Catalogo · MAZZI,etichetta,90 numeri,,
 20-catalogo#2ea9c0a5,Catalogo · MAZZI,etichetta,Figure di Desco,,
+20-catalogo#789577ef,Catalogo · MAZZI,etichetta,Domande di Desco,,
+20-catalogo#79cf7a74,Catalogo · MAZZI,etichetta,Senza carte,,
+20-catalogo#c693ff3a,Catalogo · MAZZI,frase,300 parole di Desco,,
 20-catalogo#1b9c6239,Catalogo · Briscola,nome,Briscola,,
 20-catalogo#ae78ac1b,Catalogo · Briscola,frase del gioco,Tre carte in mano. La briscola batte gli altri semi.,,
 20-catalogo#c39ec281,Catalogo · Scopa,nome,Scopa,,
@@ -45,7 +48,7 @@
 20-catalogo#8d74f6af,Catalogo · Rubamazzo,frase,da 2 a 4,,compare 2 volte
 20-catalogo#1fae6750,Catalogo · Tombola,nome,Tombola,,
 20-catalogo#3dbe9fa6,Catalogo · Tombola,frase del gioco,"Il tabellone sulla TV, le cartelle sul telefono. I numeri si segnano da soli.",,
-20-catalogo#76796d5d,Catalogo · Tombola,frase,da 2 a 30,,
+20-catalogo#76796d5d,Catalogo · Tombola,frase,da 2 a 30,,compare 2 volte
 20-catalogo#404b90de,Catalogo · Cucù,nome,Cucù,,
 20-catalogo#b8dc2ada,Catalogo · Cucù,frase del gioco,Una carta sola: tienila o scambiala con il vicino. La più bassa perde una vita.,,
 20-catalogo#b07366ad,Catalogo · Cucù,frase,da 3 a 20,,compare 2 volte
@@ -55,6 +58,21 @@
 20-catalogo#7a9f45b9,Catalogo · Sette e mezzo,frase,da 2 a 12,,
 20-catalogo#43f406f1,Catalogo · Mercante in rete,nome,Mercante in rete,,
 20-catalogo#9c193b27,Catalogo · Mercante in rete,frase del gioco,Compri e vendi carte all’asta. I premi vanno a chi ha le carte estratte.,,
+20-catalogo#3f30724e,Catalogo · Asino,nome,Asino,,
+20-catalogo#2b36674a,Catalogo · Asino,frase del gioco,Scarta le coppie e pesca una carta coperta dal vicino. Chi resta con la carta spaiata è l’asino.,,
+20-catalogo#dcb08a4c,Catalogo · Asino,frase,da 2 a 8,,compare 3 volte
+20-catalogo#2aa36347,Catalogo · Trentuno,nome,Trentuno,,
+20-catalogo#fc3e8503,Catalogo · Trentuno,frase del gioco,Tre carte dello stesso seme per arrivare a 31. Chi bussa chiude il giro: il più basso perde una vita.,,
+20-catalogo#f0c7c036,Catalogo · Gioco dell’oca,nome,Gioco dell’oca,,
+20-catalogo#f88070ce,Catalogo · Gioco dell’oca,frase del gioco,"Due dadi e 63 caselle. Il tabellone sulla TV, i dadi sul telefono.",,
+20-catalogo#4ecc4e0c,Catalogo · Quiz delle feste,nome,Quiz delle feste,,
+20-catalogo#fa23f1a9,Catalogo · Quiz delle feste,frase del gioco,"La domanda sulla TV, la risposta dal telefono. Ogni risposta giusta vale 1 punto.",,
+20-catalogo#cee55fff,"Catalogo · Nomi, cose, città",nome,"Nomi, cose, città",,
+20-catalogo#12a54918,"Catalogo · Nomi, cose, città",frase del gioco,Esce una lettera: scrivi una parola per categoria prima degli altri.,,
+20-catalogo#708e527b,"Catalogo · Nomi, cose, città",frase,da 2 a 20,,
+20-catalogo#65a46369,Catalogo · Mimi,nome,Mimi,,
+20-catalogo#338f3ab8,Catalogo · Mimi,frase del gioco,Mimi la parola che vedi sul telefono. La tua squadra indovina a voce.,,
+20-catalogo#3dcc04e6,Catalogo · Mimi,frase,"da 4 a 20, a squadre",,
 20-catalogo#b9f09bde,Catalogo · ramino,nome,Ramino,,
 20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,compare 2 volte
 20-catalogo#ad0ac460,Catalogo · ramino,frase del gioco,"Pesca, cala scale e tris, scarta. Con il mazzo francese.",,

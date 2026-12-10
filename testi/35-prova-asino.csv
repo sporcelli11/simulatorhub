@@ -1,0 +1,5 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-asino#ed0c4225,Giro di prova · Asino,frase,Le coppie dello stesso valore sono già scartate. Queste carte restano.,,
+35-prova-asino#0e91ffa2,Giro di prova · Asino,frase,"Pesca una carta coperta da {1}. Se fa coppia con una delle tue, la scarti.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.from)"
+35-prova-asino#ffeb253e,Giro di prova · Asino,frase,"Ora gli altri pescano, uno dopo l’altro.",,
+35-prova-asino#fa8c6fc5,Giro di prova · Asino,frase,"Chi finisce le carte è salvo. Chi resta con l’ultima, quella senza gemella, è l’asino.",,

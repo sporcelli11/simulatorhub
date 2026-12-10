@@ -41,7 +41,7 @@ const anello = (p, j) => p.evaluate((j) => {
   const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   const sotto = document.elementFromPoint(x, y);
   return { x, y, dentro: r.width > 8 && r.height > 8 && x > 0 && y > 0 && x < innerWidth && y < innerHeight,
-    guida: !!sotto?.closest('.guida-prova'), tocco: !!sotto?.closest('[data-play],[data-act],[data-drop],button,a'), che: sotto ? (sotto.closest('[data-play],[data-act],[data-drop]')?.outerHTML || sotto.outerHTML).slice(0, 90) : 'niente' };
+    guida: !!sotto?.closest('.guida-prova'), tocco: !!sotto?.closest('[data-play],[data-act],[data-drop],button,a,input'), campo: !!sotto?.matches('input'), che: sotto ? (sotto.closest('[data-play],[data-act],[data-drop]')?.outerHTML || sotto.outerHTML).slice(0, 90) : 'niente' };
 }, j);
 
 /** Fa il giro fino all'ultimo passo toccando solo gli anelli. → i passi visti [{ conto, testo }] */
@@ -66,6 +66,7 @@ async function giro(p, dove, foto){
         if (a.guida) throw new Error(`passo ${i.conto}: il riquadro della guida copre il punto da toccare`);
         if (!a.tocco) throw new Error(`passo ${i.conto}: sotto il punto acceso non c'è niente da toccare (${a.che})`);
         await p.mouse.click(a.x, a.y);
+        if (a.campo){ await p.keyboard.type('Bruno'); await p.evaluate(() => document.activeElement?.blur()); }   // testo libero: si scrive e si esce dal campo
         await p.waitForTimeout(380);
         if ((await leggi(p)).conto !== i.conto) break;
       }
