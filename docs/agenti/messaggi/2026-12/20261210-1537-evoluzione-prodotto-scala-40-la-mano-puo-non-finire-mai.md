@@ -20,3 +20,5 @@ Non ho cambiato le regole: è una scelta dell'utente. La prova del sigillo salta
 ## Azioni successive
 
 Utente: scegliere come finisce lo stallo. Proposta: quando il pozzo è stato rimescolato due volte senza che nessuno abbia calato o attaccato, la mano finisce senza chiusura e ognuno conta le carte in mano (come nel caso già previsto). Chi lo realizza toglie il salto dalla prova.
+
+> 2026-12-10 15:53 · stato «aperto»: Mostrato all'utente il 10/12 in pagina privata, con la schermata vera e tre scelte (finisce senza chiusura, mano nulla, resta com'è). Si aspetta la sua risposta. Per rifare il caso: tavolo di prova in due, seme «stallo-0», computer su tutti e due i posti.
