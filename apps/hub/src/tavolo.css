@@ -31,6 +31,14 @@
 /* computer: il panno non si allarga all'infinito */
 @media (min-width: 900px) and (min-height: 560px) {
   .tel-tavolo { --t-legno: 8px; width: calc(100% - 32px); max-width: 1080px; margin: 12px auto 14px; border-radius: 36px; }
+  /* il tavolo è il centro dello schermo: più alto della mano, con le carte in tavola grandi quasi quanto quelle in
+     mano (audit visivo, difetto 7: sul computer era un telefono allargato, con le carte in tavola da 56 px) */
+  /* solo i giochi a prese (un centro e pochi posti): negli altri il tavolo divide lo spazio da sé e a 1366×768 i
+     pulsanti finivano sotto lo schermo */
+  .tel.gioco-briscola:not(.essenziale) > .tel-tavolo, .tel.gioco-scopa:not(.essenziale) > .tel-tavolo, .tel.gioco-scopone:not(.essenziale) > .tel-tavolo, .tel.gioco-tressette:not(.essenziale) > .tel-tavolo, .tel.gioco-rubamazzo:not(.essenziale) > .tel-tavolo { min-height: 42%; --cw: max(64px, min(7.5vw, 12.5vh)); }
+  .tel.gioco-briscola:not(.essenziale) .mano, .tel.gioco-scopa:not(.essenziale) .mano, .tel.gioco-scopone:not(.essenziale) .mano, .tel.gioco-tressette:not(.essenziale) .mano, .tel.gioco-rubamazzo:not(.essenziale) .mano { --cw: min(var(--cw-mano), 13vh); }
+  .tel:not(.essenziale) > .tel-tavolo .t-fila > .t-posto .pedina.avatar { width: 3.25rem; height: 3.25rem; font-size: 1.5rem; }
+  .tel:not(.essenziale) > .tel-tavolo .t-fila > .t-posto .chi-nome { font-size: 1rem; }
 }
 
 /* ---------- 3. Il posto: un solo disegno (11 §4.3). Il gioco mette .t-posto sulla radice del suo posto ---------- */

@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 19 messaggi. L'ultimo è del 2026-12-10 20:00.
+> 20 messaggi. L'ultimo è del 2026-12-10 20:57.
 
 ## Da leggere subito
 
@@ -37,6 +37,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Computer: tavolo grande nei cinque giochi a prese; hub-partita senza rossi](messaggi/2026-12/20261210-2057-evoluzione-prodotto-computer-tavolo-grande-nei-cinque-giochi.md) · evoluzione-prodotto · 2026-12-10 20:57 · ux-ui, prove · completato
 - [Tavolo comune su tutti i giochi, regole visive, identità comune](messaggi/2026-12/20261210-2000-evoluzione-prodotto-tavolo-comune-su-tutti-i-giochi-regole-v.md) · evoluzione-prodotto · 2026-12-10 20:00 · ux-ui, gioco, prove · completato
 - [Simulatore di partite intere e audit visivo per tutti i giochi](messaggi/2026-12/20261210-1711-evoluzione-prodotto-simulatore-di-partite-intere-e-audit-vis.md) · evoluzione-prodotto · 2026-12-10 17:11 · prove, gioco · completato
 - [Scala 40: la mano ferma finisce senza chiusura (G20)](messaggi/2026-12/20261210-1711-evoluzione-prodotto-scala-40-la-mano-ferma-finisce-senza-chi.md) · evoluzione-prodotto · 2026-12-10 17:11 · gioco · completato
@@ -59,4 +60,4 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 19 messaggi
+- [2026-12](messaggi/2026-12/) · 20 messaggi
