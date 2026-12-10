@@ -130,6 +130,7 @@ const FILA = {
   scopa: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10'],
   scopone: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10'],
   cucu: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10'],
+  trentuno: ['C1', 'C10', 'C9', 'C8', 'C7', 'C6', 'C5', 'C4', 'C3', 'C2'],
 };
 
 /** Una riga in ogni foglio delle regole dei giochi con il computer (01-voce-degli-utenti.md §6.1, voce 10; schema P01:

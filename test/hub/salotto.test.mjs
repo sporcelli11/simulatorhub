@@ -291,7 +291,7 @@ test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 2
   assert.equal(TETTO_TAVOLO, 20);
   // giochiPerVoi con le parole: un nome che non ci sta lascia il posto al gioco dopo
   assert.deepEqual(giochiPerVoi(sette, { parole: 1 }).map((x) => x.id), ['tombola']);
-  assert.deepEqual(giochiPerVoi(sette, { parole: 4 }).map((x) => x.id), ['tombola', 'cucu']);
+  assert.deepEqual(giochiPerVoi(sette, { parole: 4 }).map((x) => x.id), ['tombola', 'cucu', 'trentuno']);
   assert.deepEqual(giochiPerVoi(sette, { parole: 5 }).map((x) => x.id), ['tombola', 'cucu', 'sette-e-mezzo']);
 });
 

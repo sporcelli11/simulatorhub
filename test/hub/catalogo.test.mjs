@@ -93,9 +93,9 @@ test('inizio sul telefono: sopra i giochi al massimo 25 parole; «Usa come tavol
 test('«Scegli il gioco»: tutti gli 11 giochi pronti, nessuno sparisce; il tocco apre il foglio «Come giocate a …?» (data-apri)', () => {
   const html = menuScreen({ view: 'gioca' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
   const ids = [...html.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(ids.length, 11);
+  assert.equal(ids.length, 12);
   assert.ok(ids.includes('tombola') && ids.includes('mercante-in-rete'));
-  assert.equal((html.match(/data-apri="/g) || []).length, 11);
+  assert.equal((html.match(/data-apri="/g) || []).length, 12);
   assert.ok(!/chip-modo/.test(html), 'niente chip del modo');
   assert.match(html, /<h1 class="barra-titolo">Scegli il gioco<\/h1>/);
 });
@@ -131,8 +131,8 @@ test('ogni gioco del catalogo ha i campi nuovi; chi si gioca ha un motore e la g
       assert.ok(seatsAllowed(GAMES[g.id].rules, g.computer.posti), `${g.id}: ${g.computer.posti} posti ammessi`);
     }
   }
-  assert.equal(giocabili().length, 11);
-  assert.equal(Object.keys(GUIDE).length, 11);
+  assert.equal(giocabili().length, 12);
+  assert.equal(Object.keys(GUIDE).length, 12);
   assert.equal(gameInfo('scopone').computer.posti, 4);
   assert.equal(gameInfo('cucu').computer.posti, 5);
 });

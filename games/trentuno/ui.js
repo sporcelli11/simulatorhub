@@ -1,0 +1,224 @@
+// Trentuno · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
+// table(): il tavolo comune (TV, e in piccolo sul telefono): mazzo e pozzo, i giocatori in griglia (fino a 8) con le
+// vite, il mazziere, chi ha bussato; a fine mano le carte di tutti e il punteggio. Sul telefono il tuo posto non c'è
+// (vite e mano nella barra, carte nella mano) e nemmeno mazzo e pozzo, che stanno accanto alle tue carte.
+// hand(): le tue carte grandi, i punti seme per seme, il mazzo e il pozzo da toccare, «Bussa».
+// Gesti (10 §4, chiavi di apps/hub/src/arrivi.js): pescare = tocco sul mazzo o sul pozzo (data-act), o trascinati sulle
+// tue carte (data-drop="mano"); scartare = tocco sulla carta (data-play), o la carta trascinata sul pozzo
+// (data-drop="pozzo"). data-act: mazzo · pozzo · bussa · basta · avanti.
+import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
+import { momento, tocca, tuoTurno, prossimaMano, azioni, evento, rigaFine, conta, pedina, toccoCarta, cartaMano, mosseDi, perche, GUARDI, targhetta, valoreFine, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { icona } from '../../apps/hub/src/icone-partita.js';
+import { MANO, MAZZO, POZZO } from '../../apps/hub/src/arrivi.js';
+import { IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
+
+const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
+const names = (st, seats) => seats.map((s) => esc(nameOf(st, s))).join(', ');
+const livesText = (n) => (n === 1 ? '1 vita' : `${n} vite`);
+const legalOf = (st) => st.legal || [];
+const mossa = (st, type, da) => legalOf(st).find((a) => a.type === type && (da == null || a.da === da)) || null;
+const maiuscola = (s) => s[0].toUpperCase() + s.slice(1);
+const perSemeOrdine = (cards) => cards.slice().sort((a, b) => IT_SUITS.indexOf(a[0]) - IT_SUITS.indexOf(b[0]) || Number(b.slice(1)) - Number(a.slice(1)));
+
+/** Colonne della griglia dei giocatori. */
+export const colsFor = (n) => (n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4);
+
+const vite = (lives, max, opts = {}) => (lives > 0 ? conta('vita', lives, `${livesText(lives)} su ${max}`, { ...opts, classe: 'tr-vite' }) : '');
+const punti = (n, opts = {}) => conta('punti', n, `${n} punti`, { ...opts, classe: 'tr-punti', parola: '' });
+
+/** Che cosa è appena successo, in poche parole. */
+function lastText(st){
+  const l = st.view.last;
+  if (!l) return '';
+  const who = esc(nameOf(st, l.seat));
+  if (l.type === 'pesca') return l.da === 'pozzo' ? `${who} prende dal pozzo.` : `${who} pesca dal mazzo.`;
+  if (l.type === 'scarta') return `${who} scarta.`;
+  if (l.type === 'bussa') return `${who} bussa: ultimo giro.`;
+  if (l.type === 'basta') return 'Mazzo finito: carte in tavola.';
+  return '';
+}
+
+function summaryText(st){
+  const s = st.view.summary;
+  if (!s) return '';
+  let text;
+  if (s.replay) text = 'Tutti pari all’ultima vita: si rigioca.';
+  else if (s.motivo === 'trentuno') text = `Trentuno di ${names(st, s.chi)}!`;
+  else text = `Il più basso: ${names(st, s.losers)}, ${s.low} punti.`;
+  if (s.out.length) text += ` ${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}.`;
+  if (s.winners?.length) text += ` Vince ${names(st, s.winners)}!`;
+  return text;
+}
+
+function moment(st){
+  const v = st.view;
+  if (v.phase === 'pesca' || v.phase === 'scarta') return `${tocca(st, v.turn)} <small>${v.knocker != null ? 'ultimo giro' : v.phase === 'pesca' ? 'pesca' : 'scarta'}</small>`;
+  if (!v.summary) return '';
+  return v.summary.winners ? 'Fine della partita' : prossimaMano(st);
+}
+
+const VITE = { '-2': ['−2 vite', 'perde due vite'], '-1': ['−1 vita', 'perde una vita'] };
+const viteDelta = (d) => targhetta(VITE[d][0], { ico: 'vita', tono: 'errore', voce: VITE[d][1], classe: 'tr-delta' });
+
+/** Lo stato di un posto: una targhetta di una o due parole. */
+function badge(st, seat){
+  const v = st.view, p = v.players[seat], s = v.summary;
+  const fuori = () => targhetta('Fuori');
+  if (s){
+    if (!p.in) return fuori();
+    if (s.replay) return targhetta('Si rigioca', { tono: 'attenzione' });
+    const d = s.delta[seat];
+    if (s.out.includes(seat)) return `${d === -2 ? viteDelta(-2) : ''}${fuori()}`;
+    if (VITE[d]) return viteDelta(d);
+    if (s.chi.includes(seat)) return targhetta('Trentuno!', { tono: 'ok' });
+    return (s.winners || []).includes(seat) ? targhetta('Vince', { tono: 'ok' }) : targhetta('Salvo', { ico: 'spunta', tono: 'ok' });
+  }
+  if (p.out) return fuori();
+  if (v.knocker === seat) return targhetta('Ha bussato', { tono: 'attenzione' });
+  return '';
+}
+
+/** Mazzo e pozzo al centro (TV): il mazzo con quante carte restano, la carta in cima al pozzo. */
+function centro(st){
+  const v = st.view;
+  const mazzo = v.stockCount ? backHTML() : '<span class="tr-vuoto"></span>';
+  const pozzo = v.pozzo ? cardHTML(v.pozzo) : '<span class="tr-vuoto"></span>';
+  return `<div class="tr-centro">
+    <div class="tr-pila"><div class="tr-pila-carta">${mazzo}</div><span class="tr-pila-nome">Mazzo</span>${conta('mazzo', v.stockCount, `${v.stockCount} carte nel mazzo`, { piccola: true })}</div>
+    <div class="tr-pila"><div class="tr-pila-carta">${pozzo}</div><span class="tr-pila-nome">Pozzo</span></div>
+  </div>`;
+}
+
+/** I punti seme per seme: il seme migliore è acceso. */
+function puntiSemi(v){
+  const p = v.punti || {}, semi = IT_SUITS.filter((s) => p[s]);
+  const max = Math.max(0, ...semi.map((s) => p[s]));
+  return `<div class="tr-semi" role="group" aria-label="I tuoi punti">${semi.map((s) => `<span class="tr-seme${p[s] === max ? ' tr-meglio' : ''}"><span class="tr-seme-nome">${maiuscola(IT_SUIT_NAMES[s])}</span> <b>${p[s]}</b></span>`).join('')}</div>`;
+}
+
+/** Le carte di cui si parla nei gesti: la carta della mano che si può scartare. */
+const scarto = (st, card) => mosseDi(st, card).find((a) => a.type === 'scarta') || null;
+
+function bersagli(st, carte){
+  if (carte.length !== 1) return [];
+  const k = String(carte[0]);
+  if (k === MAZZO) return mossa(st, 'pesca', 'mazzo') ? [MANO] : [];
+  if (k === POZZO) return mossa(st, 'pesca', 'pozzo') ? [MANO] : [];
+  return scarto(st, k) ? [POZZO] : [];
+}
+
+export default {
+  moment,
+
+  conti(st){
+    const v = st.view;
+    return vite(v.players[st.me.seat].lives, v.maxLives) + conta('giro', v.hand, `Mano ${v.hand}`, { parola: 'mano', prima: true });
+  },
+
+  avanza(st){
+    return [manoN(st.view.hand)];
+  },
+
+  table(st){
+    const v = st.view, n = v.seats, me = st.me?.seat, s = v.summary;
+    const seats = me == null ? Array.from({ length: n }, (_, seat) => seat) : Array.from({ length: n - 1 }, (_, k) => (me + 1 + k) % n);
+    const cols = colsFor(seats.length), rows = Math.ceil(seats.length / cols);
+    const tiles = seats.map((seat) => {
+      const p = v.players[seat];
+      const carte = !p.in ? '' : p.cards ? perSemeOrdine(p.cards).map((c) => cardHTML(c)).join('') : Array.from({ length: p.count }, () => backHTML()).join('');
+      const lost = s && s.delta[seat] < 0, won = s && ((s.winners || []).includes(seat) || s.chi.includes(seat));
+      const cls = ['tr-posto', v.turn === seat ? 'turno' : '', p.out && !(s && p.in) ? 'tr-fuori' : '', lost ? 'tr-perde' : '', won ? 'tr-vince' : '',
+        v.knocker === seat && !s ? 'tr-bussa' : '', p.cards ? 'tr-scoperte' : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}">
+        <div class="tr-dati">
+          <span class="tr-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="tr-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
+          ${vite(p.lives, v.maxLives, { piccola: true })}
+        </div>
+        <div class="tr-carte">${carte}</div>
+        <span class="tr-stato">${p.score != null ? punti(p.score, { piccola: true }) : ''}${badge(st, seat)}${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'tr-mazziere' }) : ''}</span>${v.knocker === seat && !s && v.last?.type === 'bussa' ? evento('Busso!', `tr-${v.hand}-${v.last.n}`) : ''}
+      </div>`;
+    }).join('');
+    const info = s ? summaryText(st) : lastText(st);
+    return `<div class="tr tr-c${cols} tr-r${rows}">
+      <div class="tr-testa">${centro(st)}<p class="tr-ultima">${info}</p></div>
+      <div class="tr-giocatori">${tiles}</div>
+    </div>`;
+  },
+
+  hand(st, sel){
+    const v = st.view, seat = st.me?.seat;
+    if (seat == null) return momento(GUARDI);
+    const p = v.players[seat], s = v.summary;
+    if (!p.in) return `${momento(s && !s.winners && !mossa(st, 'avanti') ? `Sei fuori <small>${prossimaMano(st)}</small>` : 'Sei fuori', { turno: !!mossa(st, 'avanti') })}${azioni(mossa(st, 'avanti') ? [`<button class="btn" type="button" data-act="avanti">${s?.winners ? 'Classifica' : 'Prossima mano'}</button>`] : [])}`;
+    const mio = v.turn === seat, mano = v.mano || [];
+    const pescaMazzo = mossa(st, 'pesca', 'mazzo'), pescaPozzo = mossa(st, 'pesca', 'pozzo');
+    // le carte: nel tuo turno di scarto si toccano (o si portano sul pozzo); quella appena presa dal pozzo è ferma
+    const cardOf = (c) => {
+      if (!(mio && v.phase === 'scarta')) return cardHTML(c);
+      const k = cartaMano(st, c, sel);
+      return cardHTML(c, { tag: 'button', extra: `${k.extra}${c === v.pescata ? ' tr-pescata' : ''}`, attrs: `${k.attrs} aria-pressed="${sel === c}"` });
+    };
+    const carte = `<div class="tr-mie tr-n${mano.length}${s ? ' tr-fine' : ''}"${pescaMazzo || pescaPozzo ? ` data-drop="${MANO}"` : ''}>${mano.map(cardOf).join('')}</div>`;
+    // mazzo e pozzo accanto alle carte: si toccano per pescare; il pozzo riceve lo scarto
+    const mazzo = pescaMazzo ? `<button class="tr-pesca" type="button" data-trascina="${MAZZO}" data-act="mazzo" aria-label="Pesca dal mazzo">${backHTML()}</button>`
+      : `<span class="tr-pesca">${v.stockCount ? backHTML() : '<span class="tr-vuoto"></span>'}</span>`;
+    const faccia = v.pozzo ? cardHTML(v.pozzo, { tag: 'span' }).replace(' data-card=', ' data-faccia=') : '<span class="tr-vuoto"></span>';
+    const pozzo = pescaPozzo ? `<button class="tr-pesca" type="button" data-trascina="${POZZO}" data-act="pozzo" aria-label="Prendi dal pozzo">${faccia}</button>`
+      : `<span class="tr-pesca"${mio && v.phase === 'scarta' ? ` data-drop="${POZZO}"` : ''}>${faccia}</span>`;
+    const pile = `<div class="tr-pile">${s ? '' : `${mazzo}${pozzo}`}${puntiSemi(v)}${mossa(st, 'bussa') ? '<button class="btn chiaro tr-bussa-btn" type="button" data-act="bussa">Bussa</button>' : ''}</div>`;
+    let hint = '', go = false;
+    const btns = [];
+    if (s){
+      const d = s.delta[seat];
+      if (s.replay) hint = 'Si rigioca la mano';
+      else if (s.winners?.includes(seat)) hint = 'Hai vinto!';
+      else if (s.out.includes(seat)) hint = 'Sei fuori';
+      else if (d < 0) hint = `Perdi${conta('vita', -d, d === -2 ? 'Perdi due vite' : 'Perdi una vita', { tono: 'meno', classe: 'conta-momento' })}`;
+      else hint = s.chi.includes(seat) ? 'Trentuno!' : `<span class="chi-fa">${icona('spunta')}<span class="chi-fa-testo">Sei salvo</span></span>`;
+      if (mossa(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.winners ? 'Classifica' : 'Prossima mano'}</button>`); }
+      else if (!s.winners) hint += ` <small>${prossimaMano(st)}</small>`;
+    } else if (!mio) hint = `${tocca(st, v.turn)}${v.knocker != null ? ' <small>ultimo giro</small>' : ''}`;
+    else if (v.phase === 'pesca'){
+      go = true;
+      hint = `${tuoTurno()} <small>${v.knocker != null ? 'ultimo giro: pesca' : 'pesca'}</small>`;
+      if (mossa(st, 'basta')) btns.push(`<button class="btn chiaro" type="button" data-act="basta">Carte in tavola</button>`);
+    } else {
+      go = true;
+      // la carta ferma alzata: il momento dice perché (view.vincolo)
+      hint = sel && mano.includes(sel) && !scarto(st, sel) ? perche(st) : sel && scarto(st, sel) ? 'Tocca ancora per scartarla' : `${tuoTurno()} <small>scarta</small>`;
+    }
+    return `${momento(hint, { turno: go })}<div class="mano-scorre tr-zona${s ? ' tr-zona-fine' : ''}">${carte}${pile}</div>${azioni(btns)}`;
+  },
+
+  keep(st, sel){ return typeof sel === 'string' && (st.view?.mano || []).includes(sel) && st.view.phase === 'scarta' && st.view.turn === st.me?.seat ? sel : null; },
+
+  tap(st, card, sel){
+    return toccoCarta(st, card, sel, { mano: st.view?.mano || [] });
+  },
+
+  bersagli,
+
+  lascia(st, carte, chiave){
+    if (!bersagli(st, carte).includes(String(chiave))) return null;
+    const k = String(carte[0]);
+    const action = k === MAZZO ? mossa(st, 'pesca', 'mazzo') : k === POZZO ? mossa(st, 'pesca', 'pozzo') : scarto(st, k);
+    return action ? { action, sel: null } : null;
+  },
+
+  act(st, name){
+    const type = String(name);
+    if (type === 'mazzo' || type === 'pozzo') return mossa(st, 'pesca', type);
+    return ['bussa', 'basta', 'avanti'].includes(type) ? mossa(st, type) : null;
+  },
+
+  result(st){
+    const r = st.status.result, me = st.me?.seat, v = st.view, s = v.summary;
+    const title = me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`;
+    const ultimi = s ? (v.order || []).filter((p) => s.hands[p]?.length) : [];
+    const last = ultimi.length ? `<div class="tr-fine-nota tr-ultima-mano"><span class="tr-ultima-titolo">Ultima mano</span>${ultimi.map((p) => `<span class="tr-chi-carte"><span>${esc(nameOf(st, p))}</span><span class="tr-fine-carte" aria-hidden="true">${perSemeOrdine(s.hands[p]).map((c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=')).join('')}</span><b>${s.scores[p]}</b></span>`).join('')}</div>` : '';
+    const fine = (p) => (r.lives[p] > 0 ? livesText(r.lives[p]) : 'fuori');
+    const valore = (p) => (r.lives[p] > 0 ? valoreFine(r.lives[p], { ico: 'vita' }) : targhetta('Fuori'));
+    return `<h2 class="fine-titolo">${title}</h2><p class="tr-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`)}</p>
+      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${fine(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valore(p)}</li>`).join('')}</ol>${last}`;
+  },
+};

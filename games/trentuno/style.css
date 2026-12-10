@@ -1,0 +1,107 @@
+/* Trentuno · solo classi .tr-, nella pelle «Sul tavolo» (09): caselle incassate nel panno, pedine, vite a pillola.
+   Pedine (.chi), conti (.conta), momento e fine (.fine…) sono in partita.css. Solo token; niente CSS recente (TV ferme
+   a Chromium 94-108): niente nesting, :has, color-mix. Nessuna animazione: le caselle si ridisegnano a ogni mossa e le
+   carte le muove motion.js. Sulla TV mazzo e pozzo stanno a sinistra, i giocatori in griglia a destra (fino a 4 × 2). */
+.tr { height: 100%; display: flex; gap: var(--spazio-2); min-height: 0; }
+.tr-testa { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); }
+.tr-centro { flex: none; display: flex; align-items: flex-start; gap: var(--spazio-2); }
+.tr-pila { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tr-pila-carta { line-height: 0; }
+.tr-pila-nome { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+.tr-vuoto { display: block; width: var(--cw); height: calc(var(--cw) * 1.7); border: var(--bordo-2) dashed var(--linea-forte); border-radius: calc(var(--cw) * .12); box-sizing: border-box; }
+.tr-ultima { margin: 0; min-height: 2.6em; text-align: center; font: var(--peso-forte) 1.05em/1.3 var(--font-testi); color: var(--testo); }
+
+.tr-giocatori { flex: 1 1 auto; min-width: 0; min-height: 0; display: grid; gap: var(--spazio-1); grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tr-c1 .tr-giocatori { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.tr-c2 .tr-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tr-c3 .tr-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tr-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 0;
+  padding: var(--spazio-1) .5rem; border-radius: var(--r-2); background: var(--incasso); }
+.tr-dati { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; min-width: 0; max-width: 100%; }
+.tr-posto .targhetta { margin: 0; max-width: 100%; }
+.tr-stato { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); min-height: 1.9em; }
+.tr-carte { flex: none; display: flex; gap: calc(var(--cw) * .08); line-height: 0; min-height: calc(var(--cw) * 1.7); }
+.tr-posto.turno { box-shadow: inset 0 0 0 3px var(--oro-400); }
+.tr-bussa { box-shadow: inset 0 0 0 2px var(--attenzione-testo); }
+.tr-bussa.turno { box-shadow: inset 0 0 0 3px var(--oro-400); }
+.tr-fuori .tr-nome { color: var(--testo-2); }
+.tr-perde { box-shadow: inset 0 0 0 2px var(--errore); }
+.tr-vince { box-shadow: inset 0 0 0 3px var(--oro-400); }
+
+/* ---- TV: le carte si misurano sullo schermo (larghezza e altezza), secondo righe e colonne della griglia ---- */
+.tv-tavolo .tr { gap: 2vw; }
+.tv-tavolo .tr-testa { width: 22vw; }
+.tv-tavolo .tr-centro { --cw: min(8vw, 15vh); }
+.tv-tavolo .tr-ultima { font-size: 1.2em; }
+.tv-tavolo .tr-giocatori { gap: 1.4vh 1vw; overflow: hidden; }
+.tv-tavolo .tr-posto { --cw: min(6vw, 13vh); }
+.tv-tavolo .tr-r2 .tr-posto { --cw: min(5vw, 7.4vh); }
+.tv-tavolo .tr-c4 .tr-posto { --cw: min(4.4vw, 7.4vh); }
+.tv-tavolo .tr-stato { flex-wrap: nowrap; }
+/* quattro colonne: accanto a «Ha bussato» del mazziere resta l'icona; a fine mano, con punti e vite, non c'è */
+.tv-tavolo .tr-c4 .tr-scoperte .tr-mazziere { display: none; }
+.tv-tavolo .tr-c4 .tr-bussa .tr-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tv-tavolo .tr-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+
+/* ---- telefono: tavolo in piccolo. Mazzo e pozzo stanno nella mano; le carte coperte degli altri non si disegnano ---- */
+.tel-tavolo .tr { flex-direction: column; font-size: 1rem; gap: 4px; }
+.tel-tavolo .tr-centro { display: none; }
+.tel-tavolo .tr-ultima { min-height: 1.3em; font-size: .9375rem; }
+.tel-tavolo .tr-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 6px; overflow: auto; align-content: start; }
+.tel-tavolo .tr-c1 .tr-giocatori { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.tel-tavolo .tr-c2 .tr-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tel-tavolo .tr-c3 .tr-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tel-tavolo .tr-posto { --cw: 22px; justify-content: flex-start; gap: 3px; padding: 4px 2px; text-align: center; }
+/* la casella: pedina e vite su una riga (icona e numero, come i conti degli altri negli altri giochi), il nome sotto */
+.tel-tavolo .tr-dati { gap: 2px 6px; }
+.tel-tavolo .tr-chi { display: contents; }
+.tel-tavolo .tr-chi .pedina { order: 1; }
+.tel-tavolo .tr-dati .conta { order: 2; }
+.tel-tavolo .tr-nome { order: 3; flex: 0 0 100%; display: block; white-space: normal; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+.tel-tavolo .tr-chi .segno-posto { order: 4; }
+.tel-tavolo .tr-posto .conta-parola { display: none; }
+.tel-tavolo .tr-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
+.tel-tavolo .tr-c4 .tr-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: 1rem; }
+.tel-tavolo .tr-c4 .tr-dati { gap: 2px 3px; }
+.tel-tavolo .tr-c4 .tr-posto .conta { padding: 2px 6px; gap: 3px; min-width: 0; }
+.tel-tavolo .tr-posto .targhetta { font-size: .8125rem; padding: .2em .45em; gap: .25em; white-space: nowrap; }
+.tel-tavolo .tr-stato { min-height: 0; }
+.tel-tavolo .tr-carte { display: none; }
+.tel-tavolo .tr-scoperte .tr-carte { display: flex; min-height: 0; }
+/* in quattro colonne la casella è stretta: del mazziere resta l'icona */
+.tel-tavolo .tr-c4 .tr-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* in quattro colonne a fine mano: i punti e chi perde la vita («Salvo» non si scrive) */
+.tel-tavolo .tr-c4 .tr-stato .tono-ok { display: none; }
+/* telefono basso e due righe di posti: a fine mano restano i punti, le carte degli altri si vedono sulla TV */
+@media (max-height: 700px) { .tel-tavolo .tr-r2 .tr-scoperte .tr-carte { display: none; } }
+
+/* ---- telefono: le tue carte grandi; sotto, mazzo e pozzo da toccare, i punti seme per seme, «Bussa» ---- */
+.tr-zona { display: flex; flex-direction: column; align-items: center; gap: var(--spazio-1); padding: 0 4px 4px; }
+.tr-mie { --cw: min(25vw, 13.5vh, 120px); display: flex; justify-content: center; gap: calc(var(--cw) * .08); padding: calc(var(--cw) * .2) 6px 4px; line-height: 0; border-radius: var(--r-2); }
+.tr-mie.tr-n4 { --cw: min(19.5vw, 13.5vh, 110px); }
+.tr-mie.tr-fine { --cw: min(18vw, 10vh, 100px); }
+/* a fine mano le carte sono più piccole e i punti stanno accanto: il tavolo ha più posto */
+.tr-zona-fine { flex-direction: row; justify-content: center; }
+.tr-zona-fine .tr-pile { width: auto; padding-top: 0; }
+.tr-mie button.carta { cursor: pointer; }
+.tr-mie.acceso { outline-offset: -3px; }
+.tr-pescata { outline: 3px solid var(--oro-400); outline-offset: 2px; }
+.tr-pile { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding-top: 4px; }
+.tr-pesca { --cw: min(14vw, 8vh, 60px); flex: none; display: block; margin: 0; padding: 0; border: 0; background: none; line-height: 0; border-radius: calc(var(--cw) * .12); }
+button.tr-pesca { cursor: pointer; outline: 3px solid var(--oro-400); outline-offset: 2px; }
+.tr-pesca .carta { box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.tr-semi { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 5.5em; }
+.tr-seme { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); padding: .1em .5em; border-radius: var(--r-2); white-space: nowrap; }
+.tr-seme b { color: var(--testo); font-size: 1.15em; }
+.tr-meglio { background: var(--incasso); color: var(--testo); box-shadow: inset 0 0 0 2px var(--oro-400); }
+.tel .tr-bussa-btn { flex: 0 1 auto; min-height: 3rem; padding: .4rem .9rem; }
+.tel.gioco-trentuno .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }
+
+/* ---- fine partita: l'ultima mano ---- */
+.tr-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
+.tr-ultima-mano { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
+.tr-ultima-titolo { flex: 0 0 100%; }
+.tr-chi-carte { display: inline-flex; align-items: center; gap: 6px; color: var(--testo); }
+.tr-fine-carte { display: inline-flex; gap: 2px; }
+/* sul telefono la fine ha poco posto: l'ultima mano resta sulla TV (le carte si sono già viste a fine mano) */
+.tel .tr-ultima-mano { display: none; }
