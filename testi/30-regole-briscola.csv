@@ -1,5 +1,22 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-briscola#4a628068,Regole · Briscola,regola da ricordare,Non devi rispondere al seme: puoi giocare la carta che vuoi.,,
+30-regole-briscola#492cfb2f,Regole · Briscola,riga dell’esempio,Briscola bastoni: il due batte l’asso di coppe.,,"una riga sola, al massimo 12 parole"
+30-regole-briscola#1b9c6239,Regole · Briscola,nome nell’esempio,Briscola,,compare 4 volte
+30-regole-briscola#0dc3c11c,Regole · Briscola,nome nell’esempio,Anna,,compare 2 volte
+30-regole-briscola#8ed1a4fb,Regole · Briscola,nome nell’esempio,Bruno,,compare 2 volte
+30-regole-briscola#82f49fcd,Regole · Briscola,etichetta nell’esempio,Prende,,
+30-regole-briscola#f0258444,Regole · Briscola,passo con l’icona,Hai 3 carte. Sotto il mazzo c’è la briscola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#78eb6e7a,Regole · Briscola,passo con l’icona,A turno giochi una carta: quella che vuoi.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#efc8abcf,Regole · Briscola,passo con l’icona,"Prende la briscola più alta; senza briscole, la più alta del primo seme.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#dd0058e6,Regole · Briscola,passo con l’icona,Chi prende pesca e gioca per primo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#6fc185f8,Regole · Briscola,passo con l’icona,"Finite le carte, vince chi ha più punti.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola#b47040f3,Regole · Briscola,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#1094fcec,Regole · Briscola,voce della tabellina,Tre,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#e39422d2,Regole · Briscola,voce della tabellina,Re,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#42bfcf34,Regole · Briscola,voce della tabellina,Cavallo,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#34aadbd3,Regole · Briscola,voce della tabellina,Fante,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#f0b6cb08,Regole · Briscola,voce della tabellina,Le altre,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola#3dbfea96,Regole · Briscola,regola,In tutto 120 punti.,,regola: circa 20 parole al massimo
 30-regole-briscola#07f08c6b,Regole · Briscola,regola,Hai 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.,,regola: circa 20 parole al massimo
 30-regole-briscola#e12e244e,Regole · Briscola,regola,"A turno ognuno gioca una carta. Prende la briscola più alta; se non ce ne sono, la carta più alta del primo seme giocato.",,regola: circa 20 parole al massimo
 30-regole-briscola#d05d17c1,Regole · Briscola,regola,"Chi prende pesca per primo e gioca per primo. Finite le carte, chi ha più punti vince la smazzata.",,regola: circa 20 parole al massimo
@@ -13,8 +30,6 @@
 30-regole-briscola#47acef39,Regole · Briscola,regola,"Se nessuno ha giocato briscola, prende la carta più alta del seme giocato per primo.",,regola: circa 20 parole al massimo
 30-regole-briscola#61dc674d,Regole · Briscola,regola,Chi prende pesca per primo e gioca per primo nella presa dopo.,,regola: circa 20 parole al massimo
 30-regole-briscola#7e9284c3,Regole · Briscola,regola,"La briscola è bastoni. Anna gioca l’asso di coppe, Bruno il due di bastoni: prende Bruno, perché ha giocato briscola.",,regola: circa 20 parole al massimo
-30-regole-briscola#0dc3c11c,Regole · Briscola,nome nell’esempio,Anna,,
-30-regole-briscola#8ed1a4fb,Regole · Briscola,nome nell’esempio,Bruno,,
 30-regole-briscola#a3fb62d3,Regole · Briscola,titolo di regola,In quattro,,titolo: da 1 a 3 parole
 30-regole-briscola#570f06ea,Regole · Briscola,regola,"Si gioca a coppie, con il compagno di fronte.",,regola: circa 20 parole al massimo
 30-regole-briscola#5dc5339c,Regole · Briscola,regola,"Finito il mazzo, i compagni vedono le carte l’uno dell’altro.",,regola: circa 20 parole al massimo
@@ -25,7 +40,6 @@
 30-regole-briscola#bdd8feaf,Regole · Briscola,regola,"In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61. Se i primi sono pari, si gioca un’altra smazzata tra tutti e tre.",,regola: circa 20 parole al massimo
 30-regole-briscola#5aae243e,Regole · Briscola,regola,Di solito si gioca al meglio di 3: vince la partita chi vince 2 smazzate.,,regola: circa 20 parole al massimo
 30-regole-briscola#e0c4b189,Regole · Briscola,regola,"Dalla più forte: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.",,regola: circa 20 parole al massimo
-30-regole-briscola#1b9c6239,Regole · Briscola,parola del gioco,Briscola,,compare 3 volte
 30-regole-briscola#24a30c8f,Regole · Briscola,parola del gioco,il seme che batte tutti gli altri.,,
 30-regole-briscola#a5d1d67e,Regole · Briscola,parola del gioco,Carico,,
 30-regole-briscola#c6edf29f,Regole · Briscola,parola del gioco,"asso o tre, le carte che valgono di più.",,

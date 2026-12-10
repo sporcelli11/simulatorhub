@@ -131,14 +131,15 @@ export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu
 const scelteHTML = (st) => sezioneHTML('regole-scelte', 'Le vostre regole',
   `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? sostitutoHTML(!!st.table.sostituto) : ''}`, { classe: 'regole-scelte' });
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
- *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). */
-export function apriRegole(id, opzioni = null, st = null){
+ *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). prova: «Fai un giro di prova» nel foglio
+ *  ('nuova': in un'altra scheda, così chi è seduto non lascia il tavolo; false: niente, sulla TV). */
+export function apriRegole(id, opzioni = null, st = null, { prova = 'nuova' } = {}){
   const g = gameInfo(id);
   if (!g) return;
   const d = finestra('foglio-regole', 'foglio-regole');
   const scelte = st?.me?.capo && st.table.phase === 'salotto' && st.table.game === id;
   d.dataset.gioco = id;
-  d.innerHTML = `${chiudiX}<h2 id="foglio-regole-titolo">Regole · ${esc(g.name)}</h2>${scelte ? scelteHTML(st) : ''}${regoleHTML(id, { pre: 'f', opzioni })}
+  d.innerHTML = `${chiudiX}<h2 id="foglio-regole-titolo">Regole · ${esc(g.name)}</h2>${scelte ? scelteHTML(st) : ''}${regoleHTML(id, { pre: 'f', opzioni, prova })}
     <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
   apri(d);
   d.scrollTop = 0;

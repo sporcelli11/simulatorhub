@@ -89,6 +89,19 @@ const DISEGNI = {
   partita: '<rect x="2.5" y="6" width="19" height="12" rx="6"/><rect x="9.5" y="8.5" width="5" height="7" rx="1"/>',
   // il ritmo del tavolo (normale o calmo, backlog 28): il metronomo, la cassa a piramide e l'asta con il peso
   ritmo: '<path d="M7 21h10L14 3.5h-4z"/><path d="M12 16.5 17.5 7"/><circle cx="16.4" cy="8.9" r="1.6" fill="currentColor" stroke="none"/>',
+  // ---- i passi delle regole (games/guide.js, breve): un disegno per ogni mossa che non ne aveva uno ----
+  // scartare: una carta e la freccia che la porta giù
+  scarta: '<rect x="6.5" y="2.5" width="11" height="12" rx="2"/><path d="M12 17.5v4M9.2 19.2 12 21.8l2.8-2.6"/>',
+  // calare un gioco: tre carte una sull'altra, in fila, appoggiate sul tavolo
+  cala: '<rect x="2.5" y="4.5" width="8" height="11.5" rx="1.6"/><path d="M13.5 4.5h1a1.6 1.6 0 0 1 1.6 1.6V16h-2.6"/><path d="M19 4.5h1a1.6 1.6 0 0 1 1.6 1.6V16H19"/><path d="M2.5 20h19"/>',
+  // scambiare una carta con un altro: due carte e le due frecce che le incrociano
+  scambia: '<rect x="2.5" y="8" width="6" height="9" rx="1.3"/><rect x="15.5" y="8" width="6" height="9" rx="1.3"/><path d="M9.5 4.8h5M12.7 3l1.9 1.8-1.9 1.8"/><path d="M14.5 20.2h-5M11.3 18.4 9.4 20.2l1.9 1.8"/>',
+  // lanciare i dadi: un dado con tre punti
+  dado: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>',
+  // scoprire quello che era coperto: una carta e la freccia che la gira
+  scopri: '<rect x="9" y="7" width="10" height="14" rx="2"/><path d="M5 14.5A8 8 0 0 1 12.5 3.2"/><path d="M9.6 1.6 12.7 3.2 11 6.2"/>',
+  // dire una cosa al tavolo: il fumetto
+  voce: '<path d="M4 4.5h16v11.5h-8.5L7 20v-4H4z"/><path d="M8.5 8.7h7M8.5 11.8h4.5"/>',
 };
 
 export const ICON = Object.freeze(Object.fromEntries(Object.entries(DISEGNI).map(([k, d]) => [k, ico(d, k)])));
@@ -147,9 +160,15 @@ export const SIGNIFICATI = Object.freeze({
   occhio: 'guardare la partita senza un posto',
   pozzetto: 'il pozzetto del Burraco',
   cambia: 'cambiare il gioco del tavolo',
-  matita: 'scrivere il proprio nome',
+  matita: 'scrivere: il proprio nome, le parole di un gioco',
   partita: 'una partita giocata (storico della lega)',
   ritmo: 'il ritmo del tavolo: normale o calmo',
+  scarta: 'scartare una carta',
+  cala: '<rect x="2.5" y="4.5" width="8" height="11.5" rx="1.6"/><path d="M13.5 4.5h1a1.6 1.6 0 0 1 1.6 1.6V16h-2.6"/><path d="M19 4.5h1a1.6 1.6 0 0 1 1.6 1.6V16H19"/><path d="M2.5 20h19"/>',
+  scambia: 'scambiare, vendere o comprare una carta con un altro giocatore',
+  dado: 'lanciare i dadi',
+  scopri: 'scoprire quello che era coperto: le carte, la risposta giusta, le parole scritte',
+  voce: 'dire una cosa al tavolo: bussare, «Finito», l’asta, indovinare a voce',
 });
 
 /**
@@ -161,6 +180,10 @@ export const VICINE = Object.freeze([
   ['carte', 'mazzo'], ['carte', 'prese'], ['prese', 'mazzo'], ['mazzo', 'pozzetto'], ['carte', 'pozzetto'], ['carte', 'burraco'],
   ['mazzo', 'burraco'], ['pozzetto', 'burraco'], ['aiuto', 'matita'], ['entra', 'matita'], ['giro', 'cambia'], ['carte', 'cambia'],
   ['gioca', 'cambia'], ['coppa', 'partita'], ['persone', 'partita'], ['ritmo', 'persone'], ['ritmo', 'bot'], ['ritmo', 'regole'],
+  // i passi delle regole: le icone di uno stesso gioco stanno una sotto l'altra
+  ['mazzo', 'scarta'], ['mazzo', 'cala'], ['cala', 'scarta'], ['carte', 'scarta'], ['pozzetto', 'cala'], ['pozzetto', 'scarta'],
+  ['mazziere', 'scambia'], ['mazzo', 'scopri'], ['scambia', 'scopri'], ['gettone', 'scopri'], ['voce', 'scopri'], ['voce', 'tv'],
+  ['telefono', 'scopri'], ['matita', 'voce'], ['dado', 'ferma'], ['mazzo', 'voce'], ['mazziere', 'cala'], ['carte', 'scopri'],
 ]);
 /** Quanto possono somigliarsi due icone VICINE (somiglianza in grigio a 24 px, spostandone una di 3 px al massimo).
  *  Il vecchio mazzo (due carte sfalsate) contro le carte in mano dava 0,51: la revisione del 06/12 lo ha visto uguale. */

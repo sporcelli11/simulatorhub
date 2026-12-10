@@ -1,5 +1,18 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-trentuno#936e4748,Regole · Trentuno,regola da ricordare,"Contano solo le carte dello stesso seme: due assi di semi diversi fanno 11, non 22.",,
+30-regole-trentuno#c4f687b3,Regole · Trentuno,riga dell’esempio,Stesso seme: 31. Semi diversi: solo 11.,,"una riga sola, al massimo 12 parole"
+30-regole-trentuno#221dfe82,Regole · Trentuno,passo con l’icona,3 carte e 3 vite a testa.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#34795a47,Regole · Trentuno,passo con l’icona,"A turno peschi dal mazzo o dal pozzo, poi scarti.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#1e4df052,Regole · Trentuno,passo con l’icona,Al posto di pescare puoi bussare: è l’ultimo giro.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#4feebffe,Regole · Trentuno,passo con l’icona,Chi ha il punteggio più basso perde una vita.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#2b990719,Regole · Trentuno,passo con l’icona,Senza vite esci. Vince l’ultimo rimasto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-trentuno#9902196a,Regole · Trentuno,titolo di regola,Le carte,,titolo: da 1 a 3 parole
+30-regole-trentuno#9efab25f,Regole · Trentuno,voce della tabellina,Si sommano solo le carte dello stesso seme,,poche parole: sta sotto un disegno piccolo
+30-regole-trentuno#b47040f3,Regole · Trentuno,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-trentuno#1f20e66b,Regole · Trentuno,voce della tabellina,Figure,,poche parole: sta sotto un disegno piccolo
+30-regole-trentuno#f43a0170,Regole · Trentuno,voce della tabellina,Dal 7 al 2,,poche parole: sta sotto un disegno piccolo
+30-regole-trentuno#f3057b7e,Regole · Trentuno,valore nella tabellina,il numero,,
+30-regole-trentuno#b4ac9295,Regole · Trentuno,regola,Con 31 mostri le carte: tutti gli altri perdono una vita.,,regola: circa 20 parole al massimo
 30-regole-trentuno#237a8d2d,Regole · Trentuno,regola,"Hai 3 carte. Il tuo punteggio è la somma delle carte di un solo seme: asso 11, figure 10.",,regola: circa 20 parole al massimo
 30-regole-trentuno#6cc056f2,Regole · Trentuno,regola,"A turno prendi una carta, dal mazzo o dal pozzo, e ne scarti una. Con 31 mostri le carte: gli altri perdono una vita.",,regola: circa 20 parole al massimo
 30-regole-trentuno#6742b891,Regole · Trentuno,regola,"Al posto di pescare puoi bussare: è l’ultimo giro, poi chi ha il punteggio più basso perde una vita. Vince l’ultimo rimasto.",,regola: circa 20 parole al massimo

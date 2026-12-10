@@ -693,6 +693,12 @@ function tipoDi(u){
   if (f === 'games/guide.js'){
     if (ultima === 'titolo') return 'titolo di regola';
     if (ultima === 'chiave') return 'regola da ricordare';
+    // la forma disegnata (10/12/2026): i passi con l'icona, l'esempio di una riga, la tabellina dei punti
+    if (k.includes('breve')) return 'passo con l’icona';
+    if (ultima === 'riga') return 'riga dell’esempio';
+    if (ultima === 'segno' && k.includes('esempio')) return 'etichetta nell’esempio';
+    if ((k.includes('punti') && !k.includes('sezioni')) || k.includes('PUNTI_SCOPA')) return ultima === 'valore' ? 'valore nella tabellina' : 'voce della tabellina';
+    if (ultima === 'puntiTitolo') return 'titolo di regola';
     if (ultima === 'nome') return 'fonte';
     if (ultima === 'chi') return 'nome nell’esempio';
     if (k.includes('parole')) return 'parola del gioco';
@@ -724,6 +730,9 @@ const LIMITI = {
   titolo: 'titolo: al massimo 3 parole',
   'titolo di regola': 'titolo: da 1 a 3 parole',
   regola: 'regola: circa 20 parole al massimo',
+  'passo con l’icona': 'passo in vista: una riga, al massimo 13 parole',
+  'riga dell’esempio': 'una riga sola, al massimo 12 parole',
+  'voce della tabellina': 'poche parole: sta sotto un disegno piccolo',
   'voce per lettore di schermo': 'si sente, non si vede: parole intere, niente sigle',
   'opzione (domanda)': 'domanda breve',
   'nome del computer': 'nome di un giocatore finto',

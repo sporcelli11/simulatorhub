@@ -1,5 +1,28 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-oca#709e2419,Regole · Gioco dell’oca,regola da ricordare,Alla 63 si arriva con il tiro giusto: i punti in più si fanno all’indietro.,,
+30-regole-oca#e0235817,Regole · Gioco dell’oca,riga dell’esempio,"Tre passi fino alla 63, poi due indietro.",,"una riga sola, al massimo 12 parole"
+30-regole-oca#3e720547,Regole · Gioco dell’oca,nome nell’esempio,Sei alla,,
+30-regole-oca#ffcc1fd7,Regole · Gioco dell’oca,nome nell’esempio,Fai,,
+30-regole-oca#28f28b83,Regole · Gioco dell’oca,nome nell’esempio,Ti fermi alla,,
+30-regole-oca#31d40d2a,Regole · Gioco dell’oca,passo con l’icona,Tutte le pedine partono dal via.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#5697f68c,Regole · Gioco dell’oca,passo con l’icona,A turno lanci due dadi e avanzi della somma.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#18ab36f9,Regole · Gioco dell’oca,passo con l’icona,Su un’oca avanzi ancora dello stesso tiro.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#909f9b9f,Regole · Gioco dell’oca,passo con l’icona,Le altre caselle disegnate ti spostano o ti fermano.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#220cdfe3,Regole · Gioco dell’oca,passo con l’icona,Vince chi arriva per primo alla 63.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-oca#360b473d,Regole · Gioco dell’oca,titolo di regola,Le caselle,,titolo: da 1 a 3 parole | compare 2 volte
+30-regole-oca#c34d7832,Regole · Gioco dell’oca,voce della tabellina,Le oche,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-oca#f0b6cb08,Regole · Gioco dell’oca,voce della tabellina,Le altre,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#b79aac94,Regole · Gioco dell’oca,voce della tabellina,Ponte,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#cc8a440b,Regole · Gioco dell’oca,valore nella tabellina,vai alla 12,,
+30-regole-oca#1d084be3,Regole · Gioco dell’oca,voce della tabellina,Locanda,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#7a999d41,Regole · Gioco dell’oca,valore nella tabellina,salti un turno,,
+30-regole-oca#8a8c84bd,Regole · Gioco dell’oca,voce della tabellina,Pozzo,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#22d08008,Regole · Gioco dell’oca,valore nella tabellina,fermo finché arriva un altro,,compare 2 volte
+30-regole-oca#bbe30d4a,Regole · Gioco dell’oca,voce della tabellina,Prigione,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#cf9953ab,Regole · Gioco dell’oca,voce della tabellina,Labirinto,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#849edb21,Regole · Gioco dell’oca,valore nella tabellina,torni alla 39,,
+30-regole-oca#c0939600,Regole · Gioco dell’oca,voce della tabellina,Scheletro,,poche parole: sta sotto un disegno piccolo
+30-regole-oca#14cfb4fd,Regole · Gioco dell’oca,valore nella tabellina,torni al via,,
 30-regole-oca#7a47b380,Regole · Gioco dell’oca,regola,Tutte le pedine partono dal via. A turno lanci due dadi e avanzi della somma.,,regola: circa 20 parole al massimo
 30-regole-oca#ebb89393,Regole · Gioco dell’oca,regola,Se arrivi su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.,,regola: circa 20 parole al massimo
 30-regole-oca#93b4e818,Regole · Gioco dell’oca,regola,Vince chi arriva per primo alla casella 63.,,regola: circa 20 parole al massimo
@@ -7,12 +30,10 @@
 30-regole-oca#7f62814f,Regole · Gioco dell’oca,regola,Lanci due dadi e avanzi della somma.,,regola: circa 20 parole al massimo
 30-regole-oca#141384ac,Regole · Gioco dell’oca,regola,Se arrivi su una casella occupata prendi il posto: l’altra pedina va nella casella da cui sei partito.,,regola: circa 20 parole al massimo
 30-regole-oca#4a875a73,Regole · Gioco dell’oca,regola,Il primo a lanciare si tira a sorte.,,regola: circa 20 parole al massimo
-30-regole-oca#c34d7832,Regole · Gioco dell’oca,titolo di regola,Le oche,,titolo: da 1 a 3 parole
 30-regole-oca#b305f787,Regole · Gioco dell’oca,regola,"Le oche sono alle caselle 5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54 e 59.",,regola: circa 20 parole al massimo
 30-regole-oca#88cfa892,Regole · Gioco dell’oca,regola,"Chi arriva su un’oca avanza ancora dello stesso tiro. Se trova un’altra oca, avanza ancora.",,regola: circa 20 parole al massimo
 30-regole-oca#91879a5b,Regole · Gioco dell’oca,regola,"Dal via, con 6 e 3 vai alla 26 e con 5 e 4 vai alla 53: con le oche arriveresti subito alla 63.",,regola: circa 20 parole al massimo
 30-regole-oca#2ff29acf,Regole · Gioco dell’oca,regola,"Sei alla 7 e fai 2: arrivi alla 9, un’oca. Avanzi ancora di 2 e ti fermi alla 11.",,regola: circa 20 parole al massimo
-30-regole-oca#360b473d,Regole · Gioco dell’oca,titolo di regola,Le caselle,,titolo: da 1 a 3 parole
 30-regole-oca#0dccba1a,Regole · Gioco dell’oca,regola,"6, il ponte: vai alla 12.",,regola: circa 20 parole al massimo
 30-regole-oca#6b1d60ff,Regole · Gioco dell’oca,regola,"19, la locanda: salti un turno.",,regola: circa 20 parole al massimo
 30-regole-oca#52e0e407,Regole · Gioco dell’oca,regola,"31, il pozzo, e 52, la prigione: resti fermo finché un altro arriva lì e prende il tuo posto.",,regola: circa 20 parole al massimo

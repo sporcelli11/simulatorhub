@@ -5,7 +5,17 @@
 // Forma (skill .claude/skills/scrittura-desco, docs/gaming-hub/redesign/12-testi.md): uguale per tutti i giochi,
 // così una regola si trova sempre nello stesso posto.
 //   chiave   la regola da ricordare: una sola, quella che sbaglia chi conosce un gioco simile (riquadro in testa)
-//   passi    «Come si gioca» in 3 passi (scheda del gioco e testa delle regole)
+//   esempio  l'esempio accanto alla regola da ricordare: { riga, carte: [{ chi, carte | segni, segno? }], presi? }.
+//            riga: una riga sola; carte: codici del motore, disegnati con il mazzo scelto; segni: caselle con un
+//            numero o una parola dove il gioco non ha carte ({ t, on } è la casella accesa); segno: l'etichetta di
+//            un gruppo («Prende»); presi: le carte da cerchiare. Facoltativo: dove un esempio non si può disegnare
+//            senza inventare, non c'è (Quiz, Mimi, Mercante in rete)
+//   breve    i passi in vista, al massimo 5, una riga l'uno: { ico, testo }. ico è una chiave di icons.js, usata con
+//            il suo significato (SIGNIFICATI) e mai due volte nello stesso gioco
+//   punti    la tabellina: [{ nome?, voci: [{ carte | ico | segno | tacche, nome, valore }] | segni }]. Facoltativa
+//            (Rubamazzo e Asino non hanno punti); puntiTitolo cambia il titolo («Le carte», «I premi»), puntiNota
+//            aggiunge una riga sotto
+//   passi    il gioco in 3 passi, per esteso (dentro «Passo per passo», nel foglio)
 //   sezioni  [{ titolo, passi?, punti?, esempio? }]: titolo di una-tre parole che dice l'argomento; passi: una
 //            sequenza (elenco numerato); punti: una regola per punto (elenco); esempio: { testo, carte?: [{ chi,
 //            carte }] }, con le carte vere (codici del motore) disegnate in un riquadro
@@ -35,9 +45,30 @@ const WP = (voce, titolo = voce.replace(/_/g, ' ')) => ({ nome: `Wikipedia · ${
 // valori della primiera (games/scopa/rules.js, PRIMIERA): uguali in Scopa e Scopone
 const PRIMIERA = 'Primiera: conta la carta migliore di ogni seme. Sette 21, sei 18, asso 16, cinque 15, quattro 14, tre 13, due 12, figure 10. Serve almeno una carta per seme.';
 
+// i punti di fine smazzata della Scopa e dello Scopone, 1 ciascuno (games/scopa/rules.js)
+const PUNTI_SCOPA = [{ nome: '1 punto ciascuno', voci: [
+  { ico: 'carte', nome: 'Più carte', valore: '1' }, { carte: ['D2', 'D5', 'D9'], nome: 'Più denari', valore: '1' },
+  { carte: ['D7'], nome: 'Settebello', valore: '1' }, { carte: ['D7', 'C7', 'S7', 'B7'], nome: 'Primiera', valore: '1' },
+  { ico: 'scopa', nome: 'Ogni scopa', valore: '1' },
+] }];
+
 export const GUIDE = Object.freeze({
   briscola: {
     chiave: 'Non devi rispondere al seme: puoi giocare la carta che vuoi.',
+    esempio: { riga: 'Briscola bastoni: il due batte l’asso di coppe.',
+      carte: [{ chi: 'Briscola', carte: ['B5'] }, { chi: 'Anna', carte: ['C1'] }, { chi: 'Bruno', carte: ['B2'], segno: 'Prende' }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Hai 3 carte. Sotto il mazzo c’è la briscola.' },
+      { ico: 'carte', testo: 'A turno giochi una carta: quella che vuoi.' },
+      { ico: 'prese', testo: 'Prende la briscola più alta; senza briscole, la più alta del primo seme.' },
+      { ico: 'mazzo', testo: 'Chi prende pesca e gioca per primo.' },
+      { ico: 'traguardo', testo: 'Finite le carte, vince chi ha più punti.' },
+    ],
+    punti: [{ voci: [
+      { carte: ['S1'], nome: 'Asso', valore: '11' }, { carte: ['S3'], nome: 'Tre', valore: '10' }, { carte: ['S10'], nome: 'Re', valore: '4' },
+      { carte: ['S9'], nome: 'Cavallo', valore: '3' }, { carte: ['S8'], nome: 'Fante', valore: '2' }, { carte: ['S7', 'S4', 'S2'], nome: 'Le altre', valore: '0' },
+    ] }],
+    puntiNota: 'In tutto 120 punti.',
     passi: [
       'Hai 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.',
       'A turno ognuno gioca una carta. Prende la briscola più alta; se non ce ne sono, la carta più alta del primo seme giocato.',
@@ -81,6 +112,16 @@ export const GUIDE = Object.freeze({
 
   scopa: {
     chiave: 'Se puoi prendere, devi prendere. Se in tavola c’è la carta uguale alla tua, prendi quella.',
+    esempio: { riga: 'Prendi il re, non il 6 e il 4.', presi: ['C10'],
+      carte: [{ chi: 'Giochi', carte: ['B10'] }, { chi: 'In tavola', carte: ['C10', 'C6', 'S4'] }] },
+    breve: [
+      { ico: 'mazziere', testo: '3 carte a testa, 4 scoperte in tavola.' },
+      { ico: 'carte', testo: 'A turno giochi una carta.' },
+      { ico: 'prese', testo: 'Prendi la carta uguale, o più carte che fanno la somma.' },
+      { ico: 'scopa', testo: 'Se svuoti la tavola fai scopa: 1 punto.' },
+      { ico: 'traguardo', testo: 'Finito il mazzo si contano i punti. Vince chi arriva a 11.' },
+    ],
+    punti: PUNTI_SCOPA,
     passi: [
       'Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.',
       'Giochi una carta e prendi quella di pari valore, oppure più carte che sommate fanno il suo valore. Se svuoti la tavola fai scopa.',
@@ -126,6 +167,23 @@ export const GUIDE = Object.freeze({
 
   burraco: {
     chiave: 'Per chiudere servono il pozzetto e almeno un burraco, cioè un gioco di almeno 7 carte.',
+    esempio: { riga: '7 carte in fila senza matte: burraco pulito, 200 punti.',
+      carte: [{ chi: 'Burraco', carte: ['H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Hai 11 carte. Da parte, 2 pozzetti da 11.' },
+      { ico: 'mazzo', testo: 'Peschi dal tallone, o prendi tutti gli scarti.' },
+      { ico: 'cala', testo: 'Se vuoi, cali giochi o attacchi carte.' },
+      { ico: 'scarta', testo: 'Scarti una carta.' },
+      { ico: 'pozzetto', testo: 'Finite le carte, prendi il pozzetto e continui.' },
+    ],
+    punti: [{ nome: 'Premi', voci: [
+      { nome: 'Burraco pulito', valore: '200' }, { nome: 'Semipulito', valore: '150' }, { nome: 'Sporco', valore: '100' },
+      { nome: 'Chiusura', valore: '100' }, { nome: 'Senza pozzetto', valore: '−100' },
+    ] }, { nome: 'Carte', voci: [
+      { carte: ['J1'], nome: 'Jolly', valore: '30' }, { carte: ['P2'], nome: 'Due', valore: '20' }, { carte: ['P1'], nome: 'Asso', valore: '15' },
+      { carte: ['P13', 'P10', 'P8'], nome: 'Dal re all’otto', valore: '10' }, { carte: ['P7', 'P5', 'P3'], nome: 'Dal sette al tre', valore: '5' },
+    ] }],
+    puntiNota: 'Vince chi arriva a 1005.',
     passi: [
       'Si gioca con 2 mazzi francesi e 4 jolly. Hai 11 carte; da parte ci sono 2 pozzetti da 11.',
       'Al tuo turno peschi dal tallone o prendi tutti gli scarti, cali o attacchi, poi scarti una carta.',
@@ -179,6 +237,23 @@ export const GUIDE = Object.freeze({
 
   'scala-40': {
     chiave: 'La prima volta che cali devi aprire: giochi che valgono almeno 40 punti.',
+    esempio: { riga: '30 + 18 fa 48: puoi aprire.',
+      carte: [{ chi: 'Tris', carte: ['P13', 'H13', 'F13'] }, { chi: 'Scala', carte: ['Q5', 'Q6', 'Q7'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Hai 13 carte.' },
+      { ico: 'mazzo', testo: 'Peschi una carta dal tallone.' },
+      { ico: 'cala', testo: 'Cali giochi o attacchi carte. La prima volta devi aprire.' },
+      { ico: 'scarta', testo: 'Scarti una carta.' },
+      { ico: 'traguardo', testo: 'Chi scarta l’ultima carta chiude.' },
+    ],
+    punti: [{ nome: 'Carte rimaste in mano', voci: [
+      { carte: ['J1'], nome: 'Jolly', valore: '25' }, { carte: ['P1'], nome: 'Asso', valore: '11' },
+      { carte: ['P13', 'P12', 'P11'], nome: 'Figure', valore: '10' }, { carte: ['P9', 'P6', 'P3'], nome: 'Le altre', valore: 'il numero' },
+    ] }, { nome: 'Per aprire', voci: [
+      { carte: ['H13', 'H12', 'H11'], nome: 'Figure', valore: '10' }, { carte: ['H1'], nome: 'Asso', valore: '1 o 11' },
+      { carte: ['H9', 'H6', 'H3'], nome: 'Le altre', valore: 'il numero' }, { carte: ['J1'], nome: 'Jolly', valore: 'la carta che sostituisce' },
+    ] }],
+    puntiNota: 'Chi arriva a 101 di solito è fuori. Vince l’ultimo rimasto.',
     passi: [
       'Si gioca con 2 mazzi francesi e 4 jolly. Hai 13 carte.',
       'Al tuo turno peschi dal tallone, cali o attacchi, poi scarti. La prima volta devi aprire con almeno 40 punti; dopo puoi attaccare ai giochi di tutti.',
@@ -230,6 +305,22 @@ export const GUIDE = Object.freeze({
 
   tressette: {
     chiave: 'Devi rispondere al seme. Se non ce l’hai, giochi quello che vuoi, ma non prendi.',
+    esempio: { riga: 'Non hai spade: il tre di coppe non prende.',
+      carte: [{ chi: 'Anna', carte: ['S5'] }, { chi: 'Tu', carte: ['C3'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Hai 10 carte. Non c’è briscola.' },
+      { ico: 'carte', testo: 'Rispondi al seme, se ce l’hai.' },
+      { ico: 'prese', testo: 'Prende la carta più alta del primo seme.' },
+      { ico: 'mazzo', testo: 'In 2, dopo ogni presa si pesca dal monte.' },
+      { ico: 'traguardo', testo: 'Vince chi arriva a 31.' },
+    ],
+    punti: [{ voci: [
+      { carte: ['S1'], nome: 'Asso', valore: '1' }, { carte: ['S3', 'S2', 'S10'], nome: 'Tre, due e figure', valore: '1/3' },
+      { ico: 'prese', nome: 'Ultima presa', valore: '1' },
+    ] }, { nome: 'Le accuse', voci: [
+      { carte: ['D1', 'D2', 'D3'], nome: 'Napoletana', valore: '3' }, { carte: ['D3', 'C3', 'S3'], nome: 'Tre assi, tre due o tre tre', valore: '3' },
+      { carte: ['D1', 'C1', 'S1', 'B1'], nome: 'Tutti e quattro', valore: '4' },
+    ] }],
     passi: [
       'Hai 10 carte. Non c’è briscola: prende la carta più alta del seme giocato per primo.',
       'Devi rispondere al seme; se non ce l’hai giochi quello che vuoi, ma non prendi. In 2 si pesca dal monte dopo ogni presa.',
@@ -283,6 +374,16 @@ export const GUIDE = Object.freeze({
 
   scopone: {
     chiave: 'Se puoi prendere, devi prendere. Le prese restano coperte: conta la memoria.',
+    esempio: { riga: 'Prendi il cavallo, non il 5 e il 4.', presi: ['C9'],
+      carte: [{ chi: 'Giochi', carte: ['D9'] }, { chi: 'In tavola', carte: ['S5', 'B4', 'C9'] }] },
+    breve: [
+      { ico: 'persone', testo: 'Siete in 4, a coppie: il compagno è di fronte.' },
+      { ico: 'mazziere', testo: 'Di solito 10 carte a testa e tavola vuota.' },
+      { ico: 'prese', testo: 'Prendi la carta uguale; se non c’è, la somma.' },
+      { ico: 'scopa', testo: 'Se svuoti la tavola fai scopa: 1 punto.' },
+      { ico: 'traguardo', testo: 'A fine smazzata si conta. Vince la coppia che arriva a 11.' },
+    ],
+    punti: PUNTI_SCOPA,
     passi: [
       'Siete in 4, due coppie, con il compagno di fronte. Ognuno riceve subito 10 carte e la tavola è vuota.',
       'Si prende come nella Scopa: la carta uguale o la somma. Se puoi prendere, devi farlo. Non si pesca.',
@@ -326,6 +427,15 @@ export const GUIDE = Object.freeze({
 
   rubamazzo: {
     chiave: 'Qui non si prende per somma: solo la carta di pari valore. Se puoi prendere dalla tavola, devi fare una presa.',
+    esempio: { riga: 'Prendi il 5. Il 2 e il 3 restano.', presi: ['C5'],
+      carte: [{ chi: 'Giochi', carte: ['D5'] }, { chi: 'In tavola', carte: ['C5', 'B2', 'S3'] }] },
+    breve: [
+      { ico: 'mazziere', testo: '3 carte a testa, 4 scoperte in tavola.' },
+      { ico: 'carte', testo: 'Giochi una carta e prendi dalla tavola quella di pari valore.' },
+      { ico: 'prese', testo: 'Oppure rubi un mazzetto, se in cima c’è una carta uguale.' },
+      { ico: 'mazzo', testo: 'Finite le carte in mano, se ne danno altre 3.' },
+      { ico: 'traguardo', testo: 'Alla fine vince chi ha più carte.' },
+    ],
     passi: [
       'Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.',
       'Giochi una carta: prendi dalla tavola quella di pari valore, oppure rubi il mazzetto di un altro se in cima c’è una carta uguale alla tua.',
@@ -369,6 +479,22 @@ export const GUIDE = Object.freeze({
 
   tombola: {
     chiave: 'Ambo, terno, quaterna e cinquina valgono solo con i numeri sulla stessa riga.',
+    esempio: { riga: 'Due numeri usciti sulla stessa riga: ambo.',
+      carte: [{ chi: 'Una riga della cartella', segni: [{ t: '7', on: true }, '23', { t: '61', on: true }, '70', '88'] }] },
+    breve: [
+      { ico: 'telefono', testo: 'Hai le cartelle sul telefono: di solito 2.' },
+      { ico: 'corona', testo: 'Il capotavola tiene il banco ed estrae i numeri da 1 a 90.' },
+      { ico: 'spunta', testo: 'I numeri usciti si segnano da soli.' },
+      { ico: 'punti', testo: 'Ogni premio va al primo che lo fa.' },
+      { ico: 'traguardo', testo: 'La partita finisce con la tombola.' },
+    ],
+    puntiTitolo: 'I premi',
+    punti: [{ nome: 'Numeri usciti sulla stessa riga', voci: [
+      { tacche: [2, 5], nome: 'Ambo', valore: '2' }, { tacche: [3, 5], nome: 'Terno', valore: '3' },
+      { tacche: [4, 5], nome: 'Quaterna', valore: '4' }, { tacche: [5, 5], nome: 'Cinquina', valore: '5' },
+    ] }, { nome: 'Tutta la cartella', voci: [
+      { tacche: [15, 15], nome: 'Tombola', valore: '15' },
+    ] }],
     passi: [
       'Ognuno ha le sue cartelle sul telefono: 2, se non si cambia la regola. Il capotavola tiene il banco ed estrae i numeri da 1 a 90.',
       'I numeri usciti si segnano da soli, sulle cartelle e sul tabellone della TV.',
@@ -414,6 +540,21 @@ export const GUIDE = Object.freeze({
 
   trentuno: {
     chiave: 'Contano solo le carte dello stesso seme: due assi di semi diversi fanno 11, non 22.',
+    esempio: { riga: 'Stesso seme: 31. Semi diversi: solo 11.',
+      carte: [{ chi: '31', carte: ['C1', 'C10', 'C8'] }, { chi: '11', carte: ['D1', 'B1', 'S10'] }] },
+    breve: [
+      { ico: 'mazziere', testo: '3 carte e 3 vite a testa.' },
+      { ico: 'mazzo', testo: 'A turno peschi dal mazzo o dal pozzo, poi scarti.' },
+      { ico: 'voce', testo: 'Al posto di pescare puoi bussare: è l’ultimo giro.' },
+      { ico: 'vita', testo: 'Chi ha il punteggio più basso perde una vita.' },
+      { ico: 'traguardo', testo: 'Senza vite esci. Vince l’ultimo rimasto.' },
+    ],
+    puntiTitolo: 'Le carte',
+    punti: [{ nome: 'Si sommano solo le carte dello stesso seme', voci: [
+      { carte: ['C1'], nome: 'Asso', valore: '11' }, { carte: ['C10', 'C9', 'C8'], nome: 'Figure', valore: '10' },
+      { carte: ['C7', 'C4', 'C2'], nome: 'Dal 7 al 2', valore: 'il numero' },
+    ] }],
+    puntiNota: 'Con 31 mostri le carte: tutti gli altri perdono una vita.',
     passi: [
       'Hai 3 carte. Il tuo punteggio è la somma delle carte di un solo seme: asso 11, figure 10.',
       'A turno prendi una carta, dal mazzo o dal pozzo, e ne scarti una. Con 31 mostri le carte: gli altri perdono una vita.',
@@ -462,6 +603,20 @@ export const GUIDE = Object.freeze({
   },
   cucu: {
     chiave: 'Chi ha un re dice «cucù!»: con lui non si scambia.',
+    esempio: { riga: 'Ha un re: lo scambio non si fa.',
+      carte: [{ chi: 'Tu', carte: ['B4'] }, { chi: 'Chi viene dopo', carte: ['C10'], segno: 'Cucù!' }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Una carta coperta e 3 vite a testa.' },
+      { ico: 'scambia', testo: 'A turno tieni la carta o la scambi con chi viene dopo.' },
+      { ico: 'mazzo', testo: 'Il mazziere, per ultimo, può cambiarla con una del mazzo.' },
+      { ico: 'scopri', testo: 'Si scoprono le carte: la più bassa perde una vita.' },
+      { ico: 'traguardo', testo: 'Senza vite esci. Vince l’ultimo rimasto.' },
+    ],
+    puntiTitolo: 'Le carte',
+    punti: [{ voci: [
+      { carte: ['B1'], nome: 'La più bassa', valore: 'asso' }, { carte: ['B10'], nome: 'La più alta', valore: 're' },
+    ] }],
+    puntiNota: 'Il seme non conta.',
     passi: [
       'Ognuno riceve una carta coperta. Il re è la più alta, l’asso la più bassa; il seme non conta.',
       'A turno tieni la carta o la scambi con chi viene dopo di te. Se lui ha un re dice «cucù!» e lo scambio non si fa. Il mazziere, per ultimo, può cambiare la sua con una carta del mazzo.',
@@ -499,6 +654,15 @@ export const GUIDE = Object.freeze({
 
   asino: {
     chiave: 'La carta del vicino si pesca coperta: non la scegli, la trovi.',
+    esempio: { riga: 'Scarti i due sette. Restano il re e il 4.', presi: ['D7', 'S7'],
+      carte: [{ chi: 'Tu', carte: ['D7', 'S7', 'C10', 'B4'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Si toglie una carta coperta e si danno tutte le altre.' },
+      { ico: 'scarta', testo: 'Scarti le coppie di carte dello stesso valore.' },
+      { ico: 'carte', testo: 'A turno peschi una carta coperta da chi ha giocato prima di te.' },
+      { ico: 'spunta', testo: 'Chi finisce le carte è salvo.' },
+      { ico: 'traguardo', testo: 'Chi resta con l’ultima carta è l’asino.' },
+    ],
     passi: [
       'Si toglie una carta dal mazzo senza guardarla e si danno tutte le altre. Ognuno scarta le coppie di carte dello stesso valore.',
       'A turno peschi una carta coperta da chi ha giocato prima di te. Se fa coppia con una delle tue, la coppia si scarta.',
@@ -536,6 +700,21 @@ export const GUIDE = Object.freeze({
 
   oca: {
     chiave: 'Alla 63 si arriva con il tiro giusto: i punti in più si fanno all’indietro.',
+    esempio: { riga: 'Tre passi fino alla 63, poi due indietro.',
+      carte: [{ chi: 'Sei alla', segni: ['60'] }, { chi: 'Fai', segni: ['5'] }, { chi: 'Ti fermi alla', segni: [{ t: '61', on: true }] }] },
+    breve: [
+      { ico: 'gioca', testo: 'Tutte le pedine partono dal via.' },
+      { ico: 'dado', testo: 'A turno lanci due dadi e avanzi della somma.' },
+      { ico: 'avanti', testo: 'Su un’oca avanzi ancora dello stesso tiro.' },
+      { ico: 'ferma', testo: 'Le altre caselle disegnate ti spostano o ti fermano.' },
+      { ico: 'traguardo', testo: 'Vince chi arriva per primo alla 63.' },
+    ],
+    puntiTitolo: 'Le caselle',
+    punti: [{ nome: 'Le oche', segni: ['5', '9', '14', '18', '23', '27', '32', '36', '41', '45', '50', '54', '59'] }, { nome: 'Le altre', voci: [
+      { segno: '6', nome: 'Ponte', valore: 'vai alla 12' }, { segno: '19', nome: 'Locanda', valore: 'salti un turno' },
+      { segno: '31', nome: 'Pozzo', valore: 'fermo finché arriva un altro' }, { segno: '52', nome: 'Prigione', valore: 'fermo finché arriva un altro' },
+      { segno: '42', nome: 'Labirinto', valore: 'torni alla 39' }, { segno: '58', nome: 'Scheletro', valore: 'torni al via' },
+    ] }],
     passi: [
       'Tutte le pedine partono dal via. A turno lanci due dadi e avanzi della somma.',
       'Se arrivi su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.',
@@ -579,6 +758,20 @@ export const GUIDE = Object.freeze({
 
   'sette-e-mezzo': {
     chiave: 'Avvicinati a sette e mezzo senza superarlo: se lo superi, sballi e perdi il gettone.',
+    esempio: { riga: '6 e mezzo. Con il 2 fai 8 e mezzo: hai sballato.',
+      carte: [{ chi: 'Hai', carte: ['C6', 'S9'] }, { chi: 'Poi', carte: ['B2'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Una carta coperta a testa e un gettone in gioco.' },
+      { ico: 'carte', testo: 'A turno chiedi carta o stai.' },
+      { ico: 'ferma', testo: 'Oltre sette e mezzo sballi: il gettone va al banco.' },
+      { ico: 'gettone', testo: 'Per ultimo gioca il banco: con più punti di lui ricevi un gettone.' },
+      { ico: 'traguardo', testo: 'Dopo 10 mani vince chi ha più gettoni.' },
+    ],
+    puntiTitolo: 'Le carte',
+    punti: [{ voci: [
+      { carte: ['C1'], nome: 'Asso', valore: '1' }, { carte: ['C2', 'C5', 'C7'], nome: 'Dal 2 al 7', valore: 'il numero' },
+      { carte: ['S8', 'S9', 'S10'], nome: 'Figure', valore: 'mezzo' }, { carte: ['D10'], nome: 'Re di denari', valore: 'matta' },
+    ] }],
     passi: [
       'Ognuno riceve una carta coperta e mette in gioco un gettone. Asso 1, dal 2 al 7 il loro numero, figure mezzo punto; il re di denari è la matta.',
       'A turno chiedi carta o stai. Se superi sette e mezzo hai sballato e il gettone va al banco.',
@@ -624,6 +817,19 @@ export const GUIDE = Object.freeze({
 
   'mercante-in-rete': {
     chiave: 'Quando il mercante scopre una figura, chi ha la gemella la perde. Le carte che restano alla fine prendono i premi.',
+    breve: [
+      { ico: 'gettone', testo: 'Ricevi carte figura e gettoni. Una parte dei gettoni va nei premi.' },
+      { ico: 'voce', testo: 'Il mercante mette all’asta le carte avanzate.' },
+      { ico: 'scopri', testo: 'Poi scopre le sue carte: chi ha la figura uguale la perde.' },
+      { ico: 'scambia', testo: 'Intanto puoi vendere e comprare carte.' },
+      { ico: 'traguardo', testo: 'Alla fine chi ha la gemella di una carta premio prende quel premio.' },
+    ],
+    puntiTitolo: 'I gettoni',
+    punti: [{ voci: [
+      { ico: 'gettone', nome: 'Gettoni nei premi, a testa', valore: '5' }, { nome: 'Carte premio', valore: '3' },
+      { nome: 'Rilanci all’asta', valore: '1, 2 o 5' },
+    ] }],
+    puntiNota: 'Vince chi ha più gettoni.',
     passi: [
       'Ognuno riceve alcune carte figura e dei gettoni senza valore; una parte dei gettoni va nei premi. Il mercante è il capotavola e gioca anche lui.',
       'Il mercante mette all’asta le carte avanzate, poi scopre le sue carte una alla volta: chi ha la figura uguale la perde. Intanto si possono vendere e comprare carte.',
@@ -665,6 +871,16 @@ export const GUIDE = Object.freeze({
   // (games/quiz/rules.js). Le domande sono scritte da Desco (games/quiz/domande.js).
   quiz: {
     chiave: 'Rispondi una volta sola: la risposta non si cambia.',
+    breve: [
+      { ico: 'tv', testo: 'La TV mostra una domanda e 4 risposte. Una sola è giusta.' },
+      { ico: 'telefono', testo: 'Rispondi dal telefono. Gli altri vedono solo che hai risposto.' },
+      { ico: 'scopri', testo: 'Quando hanno risposto tutti si scopre la risposta giusta.' },
+      { ico: 'punti', testo: 'Ogni risposta giusta vale 1 punto.' },
+      { ico: 'traguardo', testo: 'Dopo l’ultima domanda vince chi ha più punti.' },
+    ],
+    punti: [{ voci: [
+      { nome: 'Risposta giusta', valore: '1' }, { nome: 'Risposta sbagliata', valore: '0' }, { nome: 'Nessuna risposta', valore: '0' },
+    ] }],
     passi: [
       'La TV mostra una domanda e 4 risposte. Una sola è giusta.',
       'Ognuno sceglie la risposta dal telefono. Gli altri vedono solo che hai risposto.',
@@ -702,6 +918,19 @@ export const GUIDE = Object.freeze({
   },
   'nomi-cose-citta': {
     chiave: 'Una parola che ha scritto anche un altro vale la metà: cerca quella a cui nessuno pensa.',
+    esempio: { riga: 'Lettera M, frutta: Anna e Bruno 5 punti, Carla 10.',
+      carte: [{ chi: 'Anna', segni: ['mela'] }, { chi: 'Bruno', segni: ['mela'] }, { chi: 'Carla', segni: [{ t: 'mango', on: true }] }] },
+    breve: [
+      { ico: 'matita', testo: 'Esce una lettera: scrivi una parola per ogni categoria.' },
+      { ico: 'voce', testo: 'Il primo che le ha scritte tutte dice «Finito».' },
+      { ico: 'ferma', testo: 'Gli altri si fermano e consegnano quello che hanno.' },
+      { ico: 'scopri', testo: 'Si confrontano le parole, una categoria alla volta.' },
+      { ico: 'traguardo', testo: 'Dopo l’ultima manche vince chi ha più punti.' },
+    ],
+    punti: [{ voci: [
+      { nome: 'Parola che hai scritto solo tu', valore: '10' }, { nome: 'Stessa parola di un altro', valore: '5' },
+      { nome: 'Sei l’unico con una parola valida', valore: '20' }, { nome: 'Mancante o annullata', valore: '0' },
+    ] }],
     passi: [
       'Esce una lettera. Scrivi una parola per ogni categoria, tutte con quella lettera.',
       'Il primo che le ha scritte tutte dice «Finito»: gli altri si fermano e consegnano quello che hanno.',
@@ -743,6 +972,16 @@ export const GUIDE = Object.freeze({
   // Mimi: tradizione orale (games/mimi/rules.js dice che cosa è stato riletto e che cosa è una scelta nostra)
   mimi: {
     chiave: 'Chi mima non parla e non indica oggetti. La parola la vede solo lui, sul suo telefono.',
+    breve: [
+      { ico: 'persone', testo: 'Due squadre: i Gialli e gli Azzurri.' },
+      { ico: 'gioca', testo: 'Chi mima tocca «Via»: parte il tempo e vede la parola.' },
+      { ico: 'voce', testo: 'Solo la sua squadra indovina, a voce.' },
+      { ico: 'spunta', testo: 'Parola indovinata: 1 punto, e ne arriva un’altra.' },
+      { ico: 'traguardo', testo: 'Vince la squadra che indovina più parole.' },
+    ],
+    punti: [{ voci: [
+      { nome: 'Indovinata', valore: '1' }, { nome: 'Passo', valore: '0' }, { nome: 'Rimasta a tempo scaduto', valore: '0' },
+    ] }],
     passi: [
       'Due squadre: i Gialli e gli Azzurri. A turno uno mima, e solo la sua squadra indovina, a voce.',
       'Chi mima tocca «Via» e vede la parola. Se la squadra la indovina tocca «Indovinata» e ne arriva un’altra.',

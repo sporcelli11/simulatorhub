@@ -1,5 +1,13 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-mimi#bdf248f7,Regole · Mimi,regola da ricordare,"Chi mima non parla e non indica oggetti. La parola la vede solo lui, sul suo telefono.",,
+30-regole-mimi#8a0b832d,Regole · Mimi,passo con l’icona,Due squadre: i Gialli e gli Azzurri.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#08644b25,Regole · Mimi,passo con l’icona,Chi mima tocca «Via»: parte il tempo e vede la parola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#89a7dfee,Regole · Mimi,passo con l’icona,"Solo la sua squadra indovina, a voce.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#51f54f61,Regole · Mimi,passo con l’icona,"Parola indovinata: 1 punto, e ne arriva un’altra.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#80cdd6c0,Regole · Mimi,passo con l’icona,Vince la squadra che indovina più parole.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-mimi#cc6be7c4,Regole · Mimi,voce della tabellina,Indovinata,,poche parole: sta sotto un disegno piccolo
+30-regole-mimi#f7164826,Regole · Mimi,voce della tabellina,Passo,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-mimi#b010b732,Regole · Mimi,voce della tabellina,Rimasta a tempo scaduto,,poche parole: sta sotto un disegno piccolo
 30-regole-mimi#7fadd875,Regole · Mimi,regola,"Due squadre: i Gialli e gli Azzurri. A turno uno mima, e solo la sua squadra indovina, a voce.",,regola: circa 20 parole al massimo
 30-regole-mimi#5dc9965e,Regole · Mimi,regola,Chi mima tocca «Via» e vede la parola. Se la squadra la indovina tocca «Indovinata» e ne arriva un’altra.,,regola: circa 20 parole al massimo
 30-regole-mimi#19005295,Regole · Mimi,regola,Quando il tempo scade tocca all’altra squadra. Vince la squadra che indovina più parole.,,regola: circa 20 parole al massimo
@@ -26,7 +34,6 @@
 30-regole-mimi#22eb2d4f,Regole · Mimi,regola,"Se il telefono di chi mima si spegne, il capotavola chiude il turno.",,regola: circa 20 parole al massimo
 30-regole-mimi#b03d802b,Regole · Mimi,parola del gioco,Mimo,,
 30-regole-mimi#6d064d01,Regole · Mimi,parola del gioco,"chi fa indovinare la parola con i gesti, senza parlare.",,
-30-regole-mimi#f7164826,Regole · Mimi,parola del gioco,Passo,,
 30-regole-mimi#085081ee,Regole · Mimi,parola del gioco,"lasci la parola e ne prendi un’altra, senza punto.",,
 30-regole-mimi#8a813f3e,Regole · Mimi,parola del gioco,Giro,,
 30-regole-mimi#fcab1982,Regole · Mimi,parola del gioco,tutti i turni che servono perché ognuno mimi una volta.,,

@@ -299,7 +299,6 @@ dialog.dialogo .sezione-titolo { color: var(--inchiostro-900); }
 .regole-scelte .opzioni > .opzione:first-child { border-top: 0; padding-top: .25rem; }
 .regole-scelte .opzione legend, .regole-scelte > fieldset legend { font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
 .regole-scelte .nota { text-align: left; }
-#foglio-regole .regole-sezione h2 { font: 400 var(--fs-4)/1.2 var(--font-titoli); margin: 0 0 var(--sp-3); }
 .regole-scelte fieldset { border: 0; margin: 0; min-width: 0; }
 .regole-scelte .opzione, .regole-scelte > fieldset, .regole-scelte .altre-regole { border-top: 0; box-shadow: inset 0 1px 0 var(--linea); }
 .regole-scelte .opzioni > .opzione:first-child { box-shadow: none; }

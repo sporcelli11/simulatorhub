@@ -1,14 +1,18 @@
-// Regole · il testo delle regole di un gioco (pagina #/gioco/<id>/regole e foglio sopra il tavolo) e le scelte delle
+// Regole · le regole di un gioco, più disegnate che scritte (pagina #/gioco/<id>/regole, foglio sopra il tavolo e
+// «Come si gioca» nella scheda) e le scelte delle
 // regole della partita (pillole del salotto e della preparazione contro il computer). Solo HTML: eventi in main.js.
 // Testi in games/guide.js; le varianti vere stanno in games/<id>/rules.js (options): qui si leggono label, names,
 // help, advanced, regola e when (00-direzione-creativa.md §9.1), con valori di riserva quando mancano. regola: false
 // è una scelta del tavolo che non cambia le regole (nel Cucù chi gira le carte a fine mano): non conta tra le regole
 // cambiate e nel foglio delle regole sta a parte.
 import { GAMES } from '../../../games/index.js';
-import { gameInfo } from '../../../games/catalog.js';
+import { gameInfo, MAZZI } from '../../../games/catalog.js';
 import { guida } from '../../../games/guide.js';
+import { haProva } from '../../../games/prove.js';
+import { cardName } from '../../../packages/engine/src/cards.js';
 import { cardHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
+import { datiHTML, giocatori, durata } from './dati.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const NUMERI = { 2: 'due', 3: 'tre', 4: 'quattro', 5: 'cinque', 6: 'sei' };
@@ -144,57 +148,98 @@ export const RIGA_COMPUTER = 'Il computer vede solo quello che vedresti tu al su
 /** Testo di una regola: sicuro, con «**parola**» in grassetto (si usa poco: la cosa che non si deve perdere). */
 const forte = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const elenco = (list, tag = 'ul', cls = 'elenco') => (list?.length ? `<${tag} class="${cls}">${list.map((t) => `<li>${forte(t)}</li>`).join('')}</${tag}>` : '');
-/** L'esempio di una sezione: un riquadro con le carte vere (a gruppi, ognuno con un'etichetta breve) e una o due frasi. */
+
+// ---------- i pezzi disegnati: carte vere, caselle, tacche ----------
+/** Una fila di carte vere (codici del motore), disegnate con il mazzo scelto; da 6 in su si stringono. presi: quelle
+ *  da cerchiare (la presa, la coppia che si scarta). */
+const filaHTML = (carte, presi = []) => `<span class="esempio-fila${carte.length >= 6 ? ' fitta' : ''}">${carte.map((c) => cardHTML(c, { tag: 'span', extra: presi.includes(c) ? 'presa' : '' })).join('')}</span>`;
+/** Una casella con un numero o una parola (cartella della tombola, casella dell'oca, parola scritta); on: accesa. */
+const casella = (s) => { const o = typeof s === 'string' ? { t: s } : s; return `<span class="casella-segno${o.on ? ' accesa' : ''}">${esc(o.t)}</span>`; };
+/** Un esempio per chi non vede: «Giochi: re di bastoni. In tavola: re di coppe, 6 di coppe, 4 di spade.» */
+const esempioVoce = (gruppi) => gruppi.map((gr) => `${gr.chi}: ${(gr.carte || []).map((c) => cardName(String(c).split('#')[0])).concat((gr.segni || []).map((s) => (typeof s === 'string' ? s : s.t))).join(', ')}${gr.segno ? ` (${gr.segno})` : ''}.`).join(' ');
+/** I gruppi di un esempio: l'etichetta breve, le carte o le caselle, e il segno di chi prende. */
+const gruppiHTML = (gruppi, presi) => (gruppi || []).map((gr) => `<span class="esempio-gruppo"><span class="esempio-chi">${esc(gr.chi)}</span>${gr.carte ? filaHTML(gr.carte, presi) : `<span class="esempio-fila">${(gr.segni || []).map(casella).join('')}</span>`}${gr.segno ? `<span class="esempio-segno">${esc(gr.segno)}</span>` : ''}</span>`).join('');
+/** L'esempio di una sezione (dentro le sezioni che si aprono): le carte vere a gruppi e una o due frasi. */
 function esempioHTML(e){
   if (!e) return '';
-  const gruppi = (e.carte || []).map((gr) => `<span class="esempio-gruppo"><span class="esempio-chi">${esc(gr.chi)}</span><span class="esempio-fila">${gr.carte.map((c) => cardHTML(c, { tag: 'span' })).join('')}</span></span>`).join('');
+  const gruppi = gruppiHTML(e.carte);
   return `<figure class="regole-esempio"><figcaption>Esempio</figcaption>${gruppi ? `<div class="esempio-carte" aria-hidden="true">${gruppi}</div>` : ''}<p>${forte(e.testo)}</p></figure>`;
 }
+/** «Da ricordare»: la regola sola e, accanto, l'esempio disegnato con una riga (guide.js, chiave ed esempio). */
+function ricordaHTML(gd){
+  if (!gd?.chiave) return '';
+  const e = gd.esempio;
+  return `<p class="regole-chiave">${forte(gd.chiave)}</p>${e ? `<figure class="ricorda-esempio"><div class="esempio-carte" aria-hidden="true">${gruppiHTML(e.carte, e.presi)}</div><span class="solo-voce">${esc(esempioVoce(e.carte))}</span><figcaption>${forte(e.riga)}</figcaption></figure>` : ''}`;
+}
+/** I passi in vista: una riga l'uno, ognuno con la sua icona (guide.js, breve). */
+const breveHTML = (gd) => (gd?.breve?.length ? `<ol class="passi-ico">${gd.breve.map((p) => `<li><span class="passo-ico" aria-hidden="true">${ICON[p.ico] || ''}</span><span class="passo-riga">${forte(p.testo)}</span></li>`).join('')}</ol>` : '');
+/** Una voce della tabellina dei punti: il disegno (carte, icona, casella o tacche), il nome e il valore. */
+function puntoHTML(v){
+  const figura = v.carte ? `<span class="punto-carte${v.carte.length > 1 ? ' ventaglio' : ''}">${v.carte.map((c) => cardHTML(c, { tag: 'span' })).join('')}</span>`
+    : v.ico ? ICON[v.ico] || ''
+    : v.segno ? casella(v.segno)
+    : v.tacche ? `<span class="tacche">${Array.from({ length: v.tacche[1] }, (_, i) => `<i${i < v.tacche[0] ? ' class="piena"' : ''}></i>`).join('')}</span>` : '';
+  return `<li class="punto${figura ? '' : ' senza-figura'}">${figura ? `<span class="punto-figura" aria-hidden="true">${figura}</span>` : ''}<span class="punto-nome">${esc(v.nome)}</span><b class="punto-valore${String(v.valore).length > 5 ? ' lungo' : ''}">${esc(v.valore)}</b></li>`;
+}
+/** La tabellina dei punti (guide.js, punti): gruppi di voci disegnate, o una fila di caselle (le oche). */
+function puntiHTML(gd){
+  if (!gd?.punti?.length) return '';
+  return `${gd.punti.map((gr) => `<div class="punti-gruppo">${gr.nome ? `<h3 class="punti-nome">${esc(gr.nome)}</h3>` : ''}${gr.segni ? `<p class="punti-segni">${gr.segni.map(casella).join('')}</p>` : `<ul class="punti-griglia">${gr.voci.map(puntoHTML).join('')}</ul>`}</div>`).join('')}${gd.puntiNota ? `<p class="punti-nota">${forte(gd.puntiNota)}</p>` : ''}`;
+}
+/** «Fai un giro di prova» (games/prove.js): il gioco vero, guidato. nuova: si apre in un'altra scheda, così chi è
+ *  seduto a un tavolo non lo lascia (il foglio delle regole al tavolo). */
+export const provaInvitoHTML = (id, { nuova = false } = {}) => (haProva(id) ? `<p class="prova-invito"><a class="bt primario" href="#/prova/${id}" ${nuova ? 'target="_blank" rel="noopener"' : 'data-nav'}>${ICON.gioca}<span>Fai un giro di prova</span></a></p>` : '');
+
+/** Una sezione che si apre (chiusa all'inizio): il titolo è il pulsante. */
+const apribile = (k, titolo, corpo, classe = '') => `<details class="regole-apri${classe ? ` ${classe}` : ''}" id="${k}" data-k="${k}"><summary><span>${esc(titolo)}</span></summary><div class="regole-corpo">${corpo}</div></details>`;
 
 /**
- * Le regole di un gioco, sempre nello stesso ordine (docs/gaming-hub/redesign/12-testi.md): «In breve» (la frase del
- * gioco, la regola da ricordare, i 3 passi), le sezioni del gioco con i loro titoli brevi, «Le carte», «Varianti»,
- * «Parole», «Fonti». In cima l'indice: un tocco porta alla sezione (data-salta, main.js).
+ * Le regole di un gioco, sempre nello stesso ordine, dal più importante: in una riga (tre dati e la frase del
+ * gioco), «Da ricordare» (una regola e il suo esempio disegnato), «Come si gioca» (al massimo cinque passi con
+ * l'icona, e «Fai un giro di prova»), i punti (una tabellina disegnata), «Tutte le regole» (le sezioni del gioco, che si
+ * aprono: lì c'è il testo completo), «Varianti» (etichette: nome e valore, l'aiuto esce al tocco), «Parole del gioco»,
+ * «Fonti». In vista restano poche parole; nessun fatto si perde, sta nelle sezioni che si aprono.
  * pre: prefisso degli id (pagina e foglio non si confondono); opzioni: le varianti in uso al tavolo (null fuori dal
- * tavolo: si elencano tutte, con quella di base segnata «di solito»).
+ * tavolo: si mostra quella di base, segnata «di solito»); prova: false toglie «Fai un giro di prova» (la TV), 'nuova'
+ * lo apre in un'altra scheda (chi è seduto a un tavolo).
  */
-export function regoleHTML(id, { pre = 'r', opzioni = null } = {}){
+export function regoleHTML(id, { pre = 'r', opzioni = null, prova = true } = {}){
   const g = gameInfo(id), gd = guida(id), rules = GAMES[id]?.rules;
   if (!g || !gd) return '<p>Regole non trovate.</p>';
   const all = Object.entries(rules?.options || {});
   // le regole e, a parte, le scelte del tavolo che non le cambiano (regola: false)
   const opts = all.filter(([, o]) => eRegola(o)), tavolo = all.filter(([, o]) => !eRegola(o));
-  const nome = (o, v) => `${esc(optName(o, v))}${same(v, o.default) ? ` ${DI_SOLITO}` : ''}`;
-  const inUso = (list) => `<ul class="elenco">${list.map(([k, o]) => {
-    const v = opzioni[k] === undefined ? o.default : opzioni[k];
-    return `<li>${esc(optLabel(o, k).replace(/[?:]\s*$/, ''))}: <b>${nome(o, v)}</b></li>`;
-  }).join('')}</ul>`;
-  const tutte = (list) => `<ul class="elenco">${list.map(([k, o]) => `<li><b>${esc(optLabel(o, k))}</b> ${o.values.map((v) => nome(o, v)).join(' · ')}</li>`).join('')}</ul>`;
-  const regoleV = !opts.length ? '<p>Nessuna variante: si gioca così.</p>' : opzioni
-    ? `<p>${classiche(rules, opzioni) ? 'In questa partita si gioca con le regole classiche.' : 'Le regole di questa partita:'}</p>${inUso(opts)}`
-    : `<p>Di solito si gioca così. Il capotavola può cambiare queste regole prima del via.</p>
-      ${tutte(opts)}`;
-  const varianti = `${regoleV}${tavolo.length ? `<p>Scelte del tavolo, che non cambiano le regole:</p>${opzioni ? inUso(tavolo) : tutte(tavolo)}` : ''}`;
-  // [chiave, titolo, contenuto], nell'ordine della pagina
-  const sezioni = [
-    ['breve', 'In breve', `<p class="regole-frase">${esc(g.tagline)}</p>
-      ${gd.chiave ? `<p class="regole-chiave"><span class="regole-chiave-titolo">Da ricordare</span>${forte(gd.chiave)}</p>` : ''}${elenco(gd.passi, 'ol', 'passi')}
-      ${GAMES[id]?.bot ? `<p class="regole-computer">${ICON.bot}<span>${RIGA_COMPUTER}</span></p>` : ''}`],
-    ...(gd.sezioni || []).map((s, i) => [`s${i + 1}`, s.titolo, `${elenco(s.passi, 'ol', 'passi')}${elenco(s.punti)}${esempioHTML(s.esempio)}`]),
-    ...(gd.carte ? [['carte', 'Le carte', `<p>${forte(gd.carte)}</p>${FILA[id] ? `<div class="regole-fila" aria-hidden="true">${FILA[id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</div>` : ''}`]] : []),
-    ['varianti', 'Varianti', varianti],
-    ['parole', 'Parole', `<dl class="parole">${gd.parole.map(([p, d]) => `<div><dt>${esc(p)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`],
-    ['fonti', 'Fonti', `<p class="nota">Abbiamo controllato le regole su queste fonti.</p><ul class="fonti">${gd.fonti.map((f) => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></li>`).join('')}</ul>`],
-  ];
+  const inUso = (k, o) => (opzioni && opzioni[k] !== undefined ? opzioni[k] : o.default);
+  // una variante: l'etichetta con il nome e il valore; al tocco l'aiuto e gli altri valori
+  const variante = ([k, o]) => {
+    const v = inUso(k, o), cambiata = !same(v, o.default);
+    return `<details class="variante${cambiata ? ' cambiata' : ''}" data-k="${pre}-var-${esc(k)}"><summary><span class="variante-nome">${esc(optLabel(o, k).replace(/[?:]\s*$/, ''))}:</span> <b class="variante-valore">${esc(optName(o, v))}</b> ${cambiata ? '<small class="variante-segno">cambiata</small>' : DI_SOLITO}</summary>
+      <div class="variante-corpo">${o.help ? `<p>${esc(o.help)}</p>` : ''}<p class="variante-scelte">${o.values.map((x) => `${esc(optName(o, x))}${same(x, o.default) ? ` ${DI_SOLITO}` : ''}`).join(' · ')}</p></div></details>`;
+  };
+  const elencoVarianti = (list) => `<div class="varianti">${list.map(variante).join('')}</div>`;
+  // in vista le varianti di base e quelle cambiate al tavolo; le altre si aprono
+  const vista = opts.filter(([k, o]) => !o.advanced || !same(inUso(k, o), o.default)), altre = opts.filter((x) => !vista.includes(x));
+  const regoleV = !opts.length ? '<p class="nota">Nessuna variante: si gioca così.</p>'
+    : `<p class="nota">${opzioni ? (classiche(rules, opzioni) ? 'In questa partita si gioca con le regole classiche.' : 'Le regole di questa partita:') : 'Il capotavola può cambiarle prima del via.'}</p>
+      ${elencoVarianti(vista)}${altre.length ? apribile(`${pre}-altre`, `Altre varianti (${altre.length})`, elencoVarianti(altre)) : ''}`;
+  const varianti = `${regoleV}${tavolo.length ? `<p class="nota">Scelte del tavolo, che non cambiano le regole:</p>${elencoVarianti(tavolo)}` : ''}`;
+  const blocco = (k, titolo, corpo, classe = '') => `
+    <section class="regole-blocco${classe ? ` ${classe}` : ''}" id="${pre}-${k}" data-k="${pre}-${k}"><h2>${esc(titolo)}</h2>${corpo}</section>`;
+  const punti = puntiHTML(gd);
+  // il testo completo: i tre passi per esteso, le sezioni del gioco con i loro titoli brevi, le carte
+  const tutte = [
+    apribile(`${pre}-passi`, 'Passo per passo', elenco(gd.passi, 'ol', 'passi')),
+    ...(gd.sezioni || []).map((s, i) => apribile(`${pre}-s${i + 1}`, s.titolo, `${elenco(s.passi, 'ol', 'passi')}${elenco(s.punti)}${esempioHTML(s.esempio)}`, 'regole-sezione')),
+    ...(gd.carte ? [apribile(`${pre}-carte`, 'Le carte', `<p>${forte(gd.carte)}</p>${FILA[id] ? `<div class="regole-fila" aria-hidden="true">${FILA[id].map((c) => cardHTML(c, { tag: 'span' })).join('')}</div>` : ''}`)] : []),
+  ].join('');
   return `<div class="regole">
-    <nav class="regole-indice" aria-label="Sezioni delle regole">${sezioni.map(([k, t]) => `<button type="button" class="pillola" data-salta="${pre}-${k}">${esc(t)}</button>`).join('')}</nav>
-    <div class="regole-testo">${sezioni.map(([k, t, body]) => `
-      <section class="regole-sezione" id="${pre}-${k}" data-k="${pre}-${k}"><h2>${esc(t)}</h2>${body}</section>`).join('')}
-    </div></div>`;
+    <header class="regole-testa" id="${pre}-riga" data-k="${pre}-riga">${datiHTML([giocatori(g), durata(g), MAZZI[g.mazzo] && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'regole-dati', tag: 'ul' })}
+      <p class="regole-frase">${esc(g.tagline)}</p></header>${blocco('ricorda', 'Da ricordare', ricordaHTML(gd), 'regole-ricorda')}${blocco('come', 'Come si gioca', `${breveHTML(gd)}${prova ? provaInvitoHTML(id, { nuova: prova === 'nuova' }) : ''}
+      ${GAMES[id]?.bot ? `<p class="regole-computer">${ICON.bot}<span>${RIGA_COMPUTER}</span></p>` : ''}`)}${punti ? blocco('punti', gd.puntiTitolo || 'I punti', punti) : ''}${blocco('tutte', 'Tutte le regole', tutte)}${blocco('varianti', 'Varianti', varianti)}
+    <section class="regole-blocco regole-fine" id="${pre}-altro" data-k="${pre}-altro">${apribile(`${pre}-parole`, 'Parole del gioco', `<dl class="parole">${gd.parole.map(([p, d]) => `<div><dt>${esc(p)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`)}${apribile(`${pre}-fonti`, 'Fonti', `<p class="nota">Abbiamo controllato le regole su queste fonti.</p><ul class="fonti">${gd.fonti.map((f) => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></li>`).join('')}</ul>`)}</section>
+  </div>`;
 }
 
-/** I 3 passi di «Come si gioca» (scheda, salotto, TV). */
-export const passiHTML = (id, cls = 'passi') => { const gd = guida(id); return gd ? elenco(gd.passi, 'ol', cls) : ''; };
-
-/** Il primo esempio con le carte della guida del gioco: nella scheda, sotto i 3 passi (G18: far vedere, non spiegare). */
-export const primoEsempioHTML = (id) => esempioHTML((guida(id)?.sezioni || []).find((s) => s.esempio?.carte?.length)?.esempio);
+/** «Come si gioca» nella scheda del gioco: la regola da ricordare con il suo esempio disegnato e i passi con l'icona
+ *  (G18: far vedere, non spiegare). Il testo completo sta in «Tutte le regole». */
+export const comeSiGiocaHTML = (id) => { const gd = guida(id); return gd ? `<div class="regole regole-scheda"><div class="regole-ricorda"><h3 class="regole-etichetta">Da ricordare</h3>${ricordaHTML(gd)}</div>${breveHTML(gd)}</div>` : ''; };
