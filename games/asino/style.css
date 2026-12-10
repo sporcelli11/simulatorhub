@@ -100,3 +100,39 @@
 }
 /* la lettera sulla pedina di «Peschi da…» era di 12 px (hub-partita B9: testi almeno 13 px) */
 .as-da .pedina.avatar { font-size: 13px; }
+
+/* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
+   Prima era il telefono allargato: targhe con i soli numeri in un panno mezzo vuoto e la mano in colonna (le carte da
+   pescare sopra, le tue sotto). Ora le carte da pescare e le tue stanno una accanto all'altra (la mano è più bassa e
+   le carte più grandi), il panno è più largo, ogni targa mostra il ventaglio di carte coperte del suo giocatore e la
+   coppia scartata al centro è più grande; il tutto sta a metà altezza del panno. Solo qui: telefono e TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-asino:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as { --as-pc: max(36px, min(3vw, 6vh, 52px)); gap: 10px; }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-giocatori { --t-pc: max(9rem, calc(var(--as-pc) * 3.5 + 24px)); margin-top: auto; }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-testa { flex: none; margin-bottom: auto; }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-ultima { font-size: 1.0625rem; }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-coppia-ora .carta.mini-faccia, .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-tolta .carta.mini-faccia { --cw: max(56px, min(8vh, 88px)); }
+  /* la mano: a sinistra le carte coperte da cui peschi, a destra le tue */
+  .tel.gioco-asino:not(.essenziale) > .tel-mano { display: grid; grid-template-columns: minmax(0, auto) minmax(0, auto); justify-content: center; align-items: end; column-gap: 44px; }
+  .tel.gioco-asino:not(.essenziale) > .tel-mano > * { grid-column: 1 / -1; }
+  .tel.gioco-asino:not(.essenziale) > .tel-mano > .momento { order: -2; }
+  .tel.gioco-asino:not(.essenziale) > .tel-mano > .as-esito { order: -1; }
+  .tel.gioco-asino:not(.essenziale) > .tel-mano > .as-pesca { grid-column: 1; margin-bottom: var(--spazio-2); }
+  .tel.gioco-asino:not(.essenziale) > .tel-mano > .as-pesca + .as-mano, .tel.gioco-asino:not(.essenziale) > .tel-mano > .as-pesca + .as-esito + .as-mano { grid-column: 2; }
+  .tel.gioco-asino:not(.essenziale) .as-ventaglio { --cw: max(52px, min(9vh, 84px)); gap: 8px; }
+  .tel.gioco-asino:not(.essenziale) .as-ventaglio.as-vmolte { --cw: max(48px, min(8vh, 72px)); }
+  .tel.gioco-asino:not(.essenziale) .as-mano { --cw: max(56px, min(11.5vh, 124px)); }
+  .tel.gioco-asino:not(.essenziale) .as-mano.as-fitte { --cw: max(56px, min(11vh, 6.2vw, 118px)); }
+}
+/* il ventaglio coperto nelle targhe: solo dove le targhe stanno in una fila */
+@media (min-width: 1200px) and (min-height: 600px) {
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-posto { --as-cw: var(--as-pc); }
+  /* fino a cinque giocatori le mani sono lunghe (in due, 20 carte): targhe più larghe, il ventaglio ci sta intero */
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as:not(.as-tanti) .as-giocatori { --t-pc: calc(var(--as-pc) * 6 + 24px); }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-carte { display: flex; min-height: 0; }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-carte:empty { display: none; }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-dorsi { padding-left: calc(var(--as-cw) * .75); }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-dorsi .carta { margin-left: calc(var(--as-cw) * -.75); }
+  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-asino .as-carte { --as-cw: max(56px, var(--as-pc)); }
+}

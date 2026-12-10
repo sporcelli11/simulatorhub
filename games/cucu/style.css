@@ -136,3 +136,28 @@
   .tel-tavolo .cu-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
   .tel-tavolo .cu-testa { justify-content: center; }
 }
+
+/* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
+   Prima le carte degli altri erano da 72 px in un panno stretto e basso, e la tua, sotto, teneva mezza pagina. Ora il
+   panno è più largo, fino a dieci posti le carte in tavola crescono con l'altezza che resta sopra la mano (--cu-pc) e
+   la carta presa dal mazzo sta accanto alla fila; la tua carta è un po' più piccola a 768 px e più grande sugli schermi
+   alti, e il pulsante non è più largo tutto lo schermo. Solo qui: telefono e TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-cucu:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r1 { --cu-pc: max(72px, min(calc((74vh - 405px) / 1.7), 8vw, 130px)); }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r2 { --cu-pc: max(72px, min(calc((74vh - 405px) / 1.7), 6.4vw, 120px)); }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r1, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r2 { flex-direction: row; align-items: flex-start; justify-content: center; gap: 14px; }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r1 > *, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r2 > * { margin-top: auto; margin-bottom: auto; }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r1 .cu-giocatori, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r2 .cu-giocatori { flex: 0 1 auto; --t-pc: max(8rem, calc(var(--cu-pc) + 28px)); }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r1 .cu-posto, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r2 .cu-posto { --cw: var(--cu-pc); min-width: var(--t-pc); }
+  /* in due o in tre la targa è in riga (carta, poi pedina, vite e nome): più larga */
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-c1 .cu-giocatori, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-c2 .cu-giocatori { --t-pc: calc(var(--cu-pc) + 9.5rem); }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-c1 .cu-posto, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-c2 .cu-posto { gap: 14px; }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r1 .cu-taglio, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r2 .cu-taglio { --cw: calc(var(--cu-pc) * .8); margin-left: 0; font-size: .9375rem; }
+  .tel.gioco-cucu:not(.essenziale) .cu-mia { --cw: max(72px, min(13vh, 140px)); }
+  .tel.gioco-cucu:not(.essenziale) .cu-mazzo { --cw: max(56px, min(11vh, 110px)); }
+  /* il mazzo: un dorso solo con lo spessore disegnato dall'ombra (il secondo dorso, spostato di 4 px, sul computer non serve) */
+  .tel.gioco-cucu:not(.essenziale) .cu-mazzo .carta + .carta { display: none; }
+  .tel.gioco-cucu:not(.essenziale) .cu-mazzo .carta { box-shadow: -3px -3px 0 #FFFDF6, -4px -4px 0 rgba(31, 26, 22, .5), 0 2px 0 rgba(0, 0, 0, .25); }
+  .tel.gioco-cucu:not(.essenziale) .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+}

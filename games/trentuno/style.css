@@ -112,3 +112,35 @@ button.tr-pesca { cursor: pointer; outline: 3px solid var(--oro-400); outline-of
   .tel-tavolo .tr-giocatori { --t-pc: 9.5rem; }
   .tel-tavolo .tr-aperte .tr-giocatori { --t-pc: 13rem; }
 }
+
+/* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
+   Prima era il telefono allargato: targhe senza carte in un panno mezzo vuoto e, sotto, la mano in colonna (carte,
+   poi mazzo e pozzo piccoli) che teneva più di metà schermo; a fine mano in sette la seconda fila di targhe usciva
+   dal panno. Ora mazzo, pozzo, punti e «Bussa» stanno accanto alle tue carte (la mano è più bassa), il panno è più
+   largo, ogni targa mostra le carte coperte del suo giocatore e a fine mano le targhe stanno in una fila. Le misure
+   seguono lo schermo (--tr-pc). Solo qui: telefono e TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-trentuno:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr { --tr-pc: max(40px, min(3.3vw, 6vh)); gap: 10px; }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr.tr-aperte { --tr-pc: max(56px, min(3.4vw, 7vh)); }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-giocatori { --t-pc: max(9.5rem, calc(var(--tr-pc) * 3.15 + 22px)); margin-top: auto; }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-testa { flex: none; margin-bottom: auto; }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-ultima { font-size: 1.0625rem; }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-posto { --cw: var(--tr-pc); gap: 6px; }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-carte .carta { flex: none; }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-carte .carta + .carta { margin-left: min(4px, calc((100% - var(--cw)) / 2 - var(--cw))); }
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-carte.tr-k4 .carta + .carta { margin-left: calc(var(--cw) * -.3); }
+  /* la mano: le tue carte e, accanto, mazzo, pozzo, punti e «Bussa» */
+  .tel.gioco-trentuno:not(.essenziale) .tr-zona { flex-direction: row; justify-content: center; align-items: center; gap: 8px 32px; }
+  .tel.gioco-trentuno:not(.essenziale) .tr-zona .tr-pile { width: auto; padding-top: 0; gap: 14px; }
+  .tel.gioco-trentuno:not(.essenziale) .tr-pesca { --cw: max(52px, min(9vh, 96px)); }
+  .tel.gioco-trentuno:not(.essenziale) .tr-mie { --cw: min(13.5vh, 150px); }
+  .tel.gioco-trentuno:not(.essenziale) .tr-mie.tr-n4 { --cw: min(12.5vh, 140px); }
+  .tel.gioco-trentuno:not(.essenziale) .tr-mie.tr-fine { --cw: min(10.5vh, 116px); }
+  .tel.gioco-trentuno:not(.essenziale) .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+}
+/* le carte coperte degli altri nelle targhe: solo dove le targhe stanno in una fila (in una finestra stretta e bassa
+   andavano su due file e il panno scorreva) */
+@media (min-width: 1200px) and (min-height: 600px) {
+  .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-carte { display: flex; justify-content: center; width: 100%; min-height: 0; gap: 0; }
+}
