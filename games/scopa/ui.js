@@ -217,7 +217,7 @@ export default {
       const team = v.teams[seat];
       const turn = v.turn === seat, takes = mv?.seat === seat;
       const label = n === 4 ? squadra(team) : '';
-      return `<div class="sc-posto p-${where}${turn ? ' turno' : ''}${takes ? ' prende' : ''}">
+      return `<div class="t-posto sc-posto p-${where}${turn ? ' turno' : ''}${takes ? ' prende' : ''}">
         <span class="sc-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="sc-nome chi-nome">${label}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
         <span class="sc-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
         ${v.summary && v.phase !== 'play' ? '' : conti(pillole(v, team, { piccola: true }), 'sc-prese')}
@@ -250,7 +250,13 @@ export default {
     // sc-fine: a fine smazzata il riepilogo (la tabella aperta, sulla TV anche le prese) prende tutta la larghezza e i
     // posti di lato si tolgono, come nel Tressette (.ts-fine)
     const fine = v.summary && v.phase !== 'play' ? ' sc-fine' : '';
-    return `<div class="sc n${n}${fine}"${colorePresa(st, mv)} ${DROP_TAVOLO}>${seats}<div class="sc-centro${gioco}">${centre}</div></div>`;
+    // t-fila (tavolo.css): sul telefono, in tre e in quattro, gli altri stanno in fila in alto e la tavola è larga quanto il panno
+    const fila = st.me?.seat != null && n > 2 ? ' t-fila' : '';
+    // in quattro, sul telefono, i conti dell'altra coppia stanno una volta sola sotto la tavola (come nello Scopone):
+    // nelle targhe in fila tre pillole non entrano; sul computer restano ai posti e questa riga non si vede (style.css)
+    const altra = fila && n === 4 && !fine ? 1 - v.teams[st.me.seat] : null;
+    const coppia = altra == null ? '' : `<div class="sc-coppia" data-k="sc-coppia" role="group" aria-label="${altra ? 'Coppia azzurra' : 'Coppia gialla'}">${squadra(altra)}${conti(pillole(v, altra, { piccola: true }), 'sc-coppia-conti')}</div>`;
+    return `<div class="sc n${n}${fine}${fila}"${colorePresa(st, mv)} ${DROP_TAVOLO}>${seats}<div class="t-centro sc-centro${gioco}">${centre}</div>${coppia}</div>`;
   },
 
   hand(st, sel){
