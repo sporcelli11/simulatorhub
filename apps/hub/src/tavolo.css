@@ -136,3 +136,4 @@
   .tel-tavolo .t-striscia > .t-posto .chi-nome { font-size: 1rem; }
   .tel-tavolo .t-striscia > .t-posto .targhetta { font-size: .9375rem; }
 }
+.tel-tavolo .t-striscia > .t-posto.turno::after { display: none; }   /* la fila che scorre taglierebbe l’alone */
