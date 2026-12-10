@@ -105,6 +105,10 @@ export const CATALOG = Object.freeze([
     tagline: 'Tre carte dello stesso seme per arrivare a 31. Chi bussa chiude il giro: il più basso perde una vita.',
     giocatori: 'da 2 a 8', durata: [15, 25], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 3, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C1', 'C10'] },
+  { id: 'oca', name: 'Gioco dell’oca', categoria: 'natale', famiglia: 'tutti', ordine: 5, stato: 'gioca', seme: 'D',
+    tagline: 'Due dadi e 63 caselle. Il tabellone sulla TV, i dadi sul telefono.',
+    giocatori: 'da 2 a 8', durata: [15, 30], difficolta: 'facile', mazzo: 'dadi',
+    computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: { figure: ['dadi', 'dadi'] } },
   // ---- In arrivo ----
   { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',
     tagline: 'Pesca, cala scale e tris, scarta. Con il mazzo francese.', giocatori: 'da 2 a 6', durata: [20, 30] },

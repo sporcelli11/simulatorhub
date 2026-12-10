@@ -25,6 +25,8 @@ import asino from './asino/rules.js';
 import { chooseMove as asinoBot } from './asino/bot.js';
 import trentuno from './trentuno/rules.js';
 import { chooseMove as trentunoBot } from './trentuno/bot.js';
+import oca from './oca/rules.js';
+import { chooseMove as ocaBot } from './oca/bot.js';
 
 export const GAMES = Object.freeze({
   briscola: { rules: briscola, bot: briscolaBot },
@@ -40,4 +42,5 @@ export const GAMES = Object.freeze({
   burraco: { rules: burraco, bot: burracoBot },
   asino: { rules: asino, bot: asinoBot },
   trentuno: { rules: trentuno, bot: trentunoBot },
+  oca: { rules: oca, bot: ocaBot },
 });
