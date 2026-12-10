@@ -6,7 +6,7 @@
 //     scarti). Serve al controllo delle carte che il telefono ha visto nella propria mano.
 // manoVista() dice quali carte un telefono vede nella propria mano, dalla sua vista: il telefono le annota durante la
 // partita (apps/hub/src/controlla.js).
-// Tombola e Mercante in rete: niente carte da mostrare (cartelle e figure non si disegnano nel foglio); il controllo
+// Tombola e Mercante in fiera: niente carte da mostrare (cartelle e figure non si disegnano nel foglio); il controllo
 // delle mosse e del risultato vale lo stesso.
 
 const carte = (xs) => (Array.isArray(xs) ? xs.filter((c) => typeof c === 'string') : []);

@@ -204,7 +204,7 @@ export function chiediAnimale({ animale, colore = 0 }){
 // ---------- contro chi (studio «Dove e contro chi», proposta 1) ----------
 /** Dopo il gioco una domanda sola: «Con gli amici» (qui o lontani) o «Contro il computer». Dove si vede il tavolo e
  *  gli inviti si scelgono poi nel tavolo, uguale nei due casi. La scelta dell'ultima volta per questo gioco è segnata
- *  «Ultima volta». Contro il computer spento, con il motivo, solo nei giochi senza computer (Mercante in rete).
+ *  «Ultima volta». Contro il computer spento, con il motivo, solo nei giochi senza computer (Mercante in fiera).
  *  scheda: il foglio si apre dalla scheda del gioco (non serve il collegamento alle regole). */
 export function scegliModo(id, { scheda = false } = {}){
   const g = gameInfo(id);

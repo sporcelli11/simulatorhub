@@ -43,7 +43,7 @@ export function emblemaHTML(g){
 }
 
 /** Due carte vere per la scheda del catalogo (09 §4: il gioco è il suo mazzo, −9° e +8°). Senza carte (Tombola,
- *  Mercante in rete) l'emblema. */
+ *  Mercante in fiera) l'emblema. */
 const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 'H13'], 'scala-40': ['P1', 'Q12'], tressette: ['S1', 'B3'],
   scopone: ['D7', 'S7'], rubamazzo: ['B10', 'C10'], cucu: ['B10', 'C5'], 'sette-e-mezzo': ['D10', 'C7'], asino: ['S9', 'C9'], trentuno: ['C1', 'C10'] };
 /** La carta che riconosce il gioco negli elenchi piccoli (il chip del tavolo, le righe del foglio dei giochi, le leghe):

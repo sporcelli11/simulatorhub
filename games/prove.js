@@ -182,7 +182,7 @@ const burraco = {
   ],
 };
 
-// ---- Mercante in rete: un'asta e una carta scoperta (senza computer: gli altri sono comparse) ----
+// ---- Mercante in fiera: un'asta e una carta scoperta (senza computer: gli altri sono comparse) ----
 const mercante = {
   posti: 3, seme: 'mercante-1',
   // le comparse fanno solo la prima offerta all'asta; non vendono e non comprano

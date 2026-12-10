@@ -49,7 +49,7 @@ test('con gli amici: il codice piccolo in alto, ogni posto vuoto con «Invita» 
   assert.match(lobbyHTML(r, stato({ n: 1 }), gameInfo('briscola'), { modo: 'telefoni', livello: 'bravo' }), /data-act="bot" data-val="bravo"/);
   assert.ok(!/aggiungi-computer|data-act="foglio-computer"|<span>Aggiungi il computer/.test(html), 'una strada sola per il computer: il posto vuoto');
   const mercante = salotto({ game: 'mercante-in-rete', n: 1 }, 'telefoni');
-  assert.ok(/<span>Invita<\/span>/.test(mercante) && !/<span>Computer<\/span>/.test(mercante), 'Mercante in rete: solo «Invita»');
+  assert.ok(/<span>Invita<\/span>/.test(mercante) && !/<span>Computer<\/span>/.test(mercante), 'Mercante in fiera: solo «Invita»');
   const { invitaHTML } = await import('../../apps/hub/src/menu-tavolo.js');
   const foglio = invitaHTML('ABCDE');
   assert.match(foglio, /<h3 id="invita-qui">Chi è qui<\/h3>[\s\S]*?invita-qr[\s\S]*?class="invita-codice"><b aria-hidden="true">ABCDE<\/b>/, 'per chi è qui il QR e il codice grande');
@@ -316,7 +316,7 @@ test('cambia gioco (S27): il catalogo, prima i giochi che vanno, gli altri spent
   assert.ok(tv.every((x) => x.dati), 'ogni riga ha persone e minuti, solo per l\'occhio');
   assert.ok(tv.find((x) => x.id === 'tombola' && !x.off), 'Tombola va in 3');
   const due = righe(cambiaGiocoHTML({ st: stato({ n: 1 }) }));
-  assert.deepEqual(due.find((x) => x.id === 'mercante-in-rete'), { id: 'mercante-in-rete', off: true, testo: 'Mancano 2 giocatori', dati: true }, 'da solo: Mercante in rete (senza computer) spento con il motivo, con le parole del salotto');
+  assert.deepEqual(due.find((x) => x.id === 'mercante-in-rete'), { id: 'mercante-in-rete', off: true, testo: 'Mancano 2 giocatori', dati: true }, 'da solo: Mercante in fiera (senza computer) spento con il motivo, con le parole del salotto');
   assert.equal(due.find((x) => x.id === 'tombola').testo, 'con il computer', 'da solo: la Tombola va con il computer (07/12)');
   assert.ok(due.filter((x) => !x.off).every((x) => gameInfo(x.id).computer), 'da solo vanno i giochi con il computer');
   assert.match(salotto({ played: 1 }, 'telefoni'), /class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="Briscola: cambia gioco"/, 'nel tavolo il chip del gioco apre il foglio');

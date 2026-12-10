@@ -376,12 +376,12 @@ try {
   await spiaAvvisi(solo);
   await solo.goto(srv.url); await solo.waitForSelector('.inizio');
   await vaiAiGiochi(solo);
-  // la Tombola contro il computer c'è (07/12); Mercante in rete no, con il motivo
+  // la Tombola contro il computer c'è (07/12); Mercante in fiera no, con il motivo
   await solo.click('.catalogo [data-apri="tombola"]');
   assert.equal(await solo.locator('#foglio-modi button[data-modo="computer"]').isDisabled(), false, 'Tombola: contro il computer');
   await solo.keyboard.press('Escape'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
   await solo.click('.catalogo [data-apri="mercante-in-rete"]');
-  assert.equal(await solo.locator('#foglio-modi button[data-modo="computer"]').isDisabled(), true, 'Mercante in rete: contro il computer spento');
+  assert.equal(await solo.locator('#foglio-modi button[data-modo="computer"]').isDisabled(), true, 'Mercante in fiera: contro il computer spento');
   assert.match(await solo.textContent('#foglio-modi button[data-modo="computer"]'), /Da 3 persone/);
   await solo.keyboard.press('Escape'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
   await giocaA(solo, 'briscola', 'computer');

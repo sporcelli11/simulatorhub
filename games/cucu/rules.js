@@ -39,7 +39,7 @@
 // - «Ognuno gira la sua»: dopo il giro c'è la fase 'girata'. Chi ha ancora la carta coperta ha la mossa { type: 'gira' }
 //   per la sua; tutti hanno { type: 'giratutte' }, che le gira tutte (per chi non c'è): il tavolo la lascia solo a chi fa
 //   le mosse di servizio (services/table/src/table.js, SERVICE), mai al computer, che gira la sua con il suo ritardo.
-//   Non si chiama 'scopri': SERVICE vale per tutti i giochi e 'scopri' è la mossa del mercante nel Mercante in rete,
+//   Non si chiama 'scopri': SERVICE vale per tutti i giochi e 'scopri' è la mossa del mercante nel Mercante in fiera,
 //   che deve restare sua e con il ritardo solito del computer.
 //   Le carte già mostrate (il re del «cucù», il re del mazziere con `mazziereRe`) contano come girate; il re pescato
 //   dal mazziere non è di nessuno e resta scoperto com'è. Girata l'ultima, la mano si chiude come sempre (settle).

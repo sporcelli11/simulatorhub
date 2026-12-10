@@ -1,16 +1,17 @@
-/* Mercante in rete · solo classi .mr-, nella pelle «Sul tavolo» (09): i gettoni in tavola come un disco d'oro,
+/* Mercante in fiera · solo classi .mr-, nella pelle «Sul tavolo» (09): i gettoni in tavola come un disco d'oro,
    premi e posti incassati nel panno, pedine, gettoni e carte a pillola. Pedine (.chi), conti (.conta), momento e fine
    (.fine…) sono in partita.css. Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has,
-   color-mix, :is, ombre interne. Le figure si dimensionano con --fw (larghezza della carta). Il disegno è un'emoji:
-   provvisorio. */
+   color-mix, :is, ombre interne. Le figure si dimensionano con --fw (larghezza della carta). Il disegno è un SVG
+   nostro (figure.js), su una carta crema con la cornice colorata e il nome sotto, come nei mazzi di una volta. */
 .mr { --fw: 64px; height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
 
 /* ---- figura ---- */
 .mr-fig { position: relative; flex: none; box-sizing: border-box; width: var(--fw); height: calc(var(--fw) * 1.35); padding: calc(var(--fw) * .05);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--fw) * .03);
-  color: var(--inchiostro-900); border: max(1.5px, calc(var(--fw) * .025)) solid var(--inchiostro-900); border-radius: calc(var(--fw) * .12);
+  color: var(--inchiostro-900); background: var(--crema-50); border: max(2px, calc(var(--fw) * .045)) solid var(--inchiostro-900); border-radius: calc(var(--fw) * .12);
   box-shadow: 0 calc(var(--fw) * .045) 0 rgba(0, 0, 0, .22); text-align: center; overflow: hidden; }
-.mr-emoji { font-size: calc(var(--fw) * .5); line-height: 1.1; }
+.mr-dis { display: block; flex: none; width: calc(var(--fw) * .78); height: calc(var(--fw) * .78); }
+.mr-dis-mini { width: 1.4em; height: 1.4em; }
 /* il nome della figura su una fascia crema: sui colori delle figure l'inchiostro scendeva a 4,2:1 (05 P0-7) */
 .mr-fig-nome { font: 400 calc(var(--fw) * .135)/1.05 var(--font-titoli); font-synthesis: none; max-width: 100%; background: var(--crema-50); color: var(--inchiostro-900); border-radius: 4px; padding: 0 .2em; }
 .mr-dorso { background: var(--inchiostro-900); border-color: var(--avorio);
@@ -52,7 +53,7 @@
 .mr-vendite { flex: none; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
 .mr-offerta-voce { --fw: 2.4em; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: var(--r-2); background: var(--incasso); white-space: nowrap; }
 .mr-offerta-voce .mr-fig-nome { display: none; }
-.mr-offerta-voce .mr-emoji { font-size: calc(var(--fw) * .6); }
+.mr-offerta-voce .mr-dis { width: calc(var(--fw) * .86); height: calc(var(--fw) * .86); }
 .mr-offerta-voce .pedina.avatar { width: 1.5em; height: 1.5em; font-size: 1em; }   /* sulla TV la lettera resta ≥ 28 px */
 .mr-offerta-voce .mr-gett .ico { width: .9em; height: .9em; color: var(--oro-400); }
 /* accanto alla figura: il nome scritto sopra, sotto chi vende (pedina, e il nome se l'iniziale non basta) e il prezzo */
@@ -218,7 +219,7 @@
 .tel-tavolo .mr-scorre .mr-posto:last-child { margin-right: 0; }
 /* le figure al centro del tavolo: larghe quanto serve al nome intero su due righe, e basse */
 .tel-tavolo .mr-centro .mr-fig { --fw: 74px; height: calc(var(--fw) * 1.12); }
-.tel-tavolo .mr-centro .mr-fig .mr-emoji { font-size: calc(var(--fw) * .4); }
+.tel-tavolo .mr-centro .mr-fig .mr-dis { width: calc(var(--fw) * .54); height: calc(var(--fw) * .54); }
 .tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; background: var(--verde-950); }
 .tel-tavolo .mr-premio { gap: 2px; padding: 4px 8px; }
 .tel-tavolo .mr-monte { gap: 2px; padding: 4px 12px; }
@@ -288,7 +289,7 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 /* sul banco le figure sono larghe e basse: il disegno piccolo e sotto il nome intero (in una figura da 43 px il nome
    era tagliato) */
 .mr-banco .mr-fig { height: auto; min-height: calc(var(--fw) * .78); padding-top: 2px; padding-bottom: 3px; }
-.mr-banco .mr-emoji { font-size: 1.375rem; }
+.mr-banco .mr-dis { width: 1.75rem; height: 1.75rem; }
 .mr-banco-vuoto { display: block; width: var(--fw); height: calc(var(--fw) * .78); border: 2px dashed var(--linea-forte); border-radius: calc(var(--fw) * .12); }
 .mr-banco .mr-mia { cursor: pointer; }
 .mr-banco.acceso { outline-offset: 2px; }
@@ -343,6 +344,7 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
   .tel-tavolo .mr-monte .mr-etichetta { font-size: var(--fs-1); }
   .tel-tavolo .mr-centro { padding: 0; }
   .tel-tavolo .mr-centro .mr-fig { height: calc(var(--fw) * .95); }
+  .tel-tavolo .mr-centro .mr-fig .mr-dis { width: calc(var(--fw) * .38); height: calc(var(--fw) * .38); }
 }
 /* la barra delle azioni vuota non tiene il suo posto: è posto in più per le tue carte */
 .tel.gioco-mercante-in-rete .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }

@@ -1,10 +1,10 @@
-// Mercante in rete · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
+// Mercante in fiera · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
 // table(): il tavolo comune (TV, e in piccolo sul telefono): i gettoni in tavola, carte premio coperte con il loro
 //   valore, la carta in asta o la carta appena estratta, i giocatori (fino a 20) con pedina, gettoni e carte a pillola
 //   (pelle «Sul tavolo», 09). Gettoni di gioco senza valore (B10): nei testi solo «gettoni» e «in tavola».
 //   Sul telefono il tuo posto non c'è (i tuoi gettoni e le tue carte sono nella barra) e le spiegazioni sono nascoste.
 // hand(): sul telefono, le proprie figure, i pulsanti d'offerta, la compravendita, i comandi del mercante; frasi corte.
-// Le figure sono disegnate con un'emoji: PROVVISORIO (figure illustrate da fare, vedi figure.js).
+// Le figure sono disegni nostri in SVG sui soggetti del mazzo tradizionale (vedi figure.js).
 // Tocchi: data-play="<figura>" sceglie una propria carta da vendere; data-act="offri:6", "lotto:2",
 // "vendi:<figura>:<prezzo>", "togli:<figura>", "compra:<figura>", "aggiudica", "ritira", "estrai", "scopri".
 // Gesti (10 §4): durante l'estrazione sopra le tue carte c'è il banco (punto d'arrivo «banco»). Vendere: la carta si
@@ -15,7 +15,7 @@ import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, persone, chiRiga, segniPosto, conSegno } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
-import { figura, nomeFigura } from './figure.js';
+import { figura, nomeFigura, disegnoFigura } from './figure.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -47,7 +47,7 @@ const prizeOrd = (v, index) => `${v.prizes.length - index}°<span class="mr-prem
 export function figHTML(id, { tag = 'div', extra = '', attrs = '' } = {}){
   const f = figura(id);
   if (!f) return '';
-  return `<${tag} class="mr-fig ${extra}" style="background:${f.colore}" data-fig="${f.id}" ${attrs}><span class="mr-emoji" aria-hidden="true">${f.emoji}</span><span class="mr-fig-nome">${f.nome.replace('’', '’<wbr>')}</span></${tag}>`;
+  return `<${tag} class="mr-fig ${extra}" style="border-color:${f.colore}" data-fig="${f.id}" ${attrs}>${disegnoFigura(f.id)}<span class="mr-fig-nome">${f.nome.replace('’', '’<wbr>')}</span></${tag}>`;
 }
 const backHTML = (extra = '') => `<div class="mr-fig mr-dorso ${extra}" aria-hidden="true"></div>`;
 const figs = (cards, extra = '') => cards.map((c) => figHTML(c, { extra })).join('');
@@ -142,7 +142,7 @@ export default {
       const price = (c) => v.offers.find((o) => o.card === c)?.price;
       // le figure di chi gioca, in piccolo; quelle in vendita sul fondo chiaro (il prezzo sta una volta sola, fra le
       // carte in vendita: valutazione 38, niente numeri nudi accanto alle figure)
-      const minis = v.hands[i].map((c) => `<span class="mr-mini ${price(c) != null ? 'mr-vende' : ''}" title="${nomeFigura(c)}">${figura(c).emoji}</span>`).join('');
+      const minis = v.hands[i].map((c) => `<span class="mr-mini ${price(c) != null ? 'mr-vende' : ''}" title="${nomeFigura(c)}">${disegnoFigura(c, 'mr-dis mr-dis-mini')}</span>`).join('');
       const mark = v.lot?.by === i ? 'mr-offre' : lastLost === i ? 'mr-colpito' : '';
       return `<div class="t-posto mr-posto ${mark} ${v.hands[i].length ? '' : 'mr-senza'}">
         <span class="mr-chi chi${conSegno(st, i)}">${pedina(st, i)}<span class="mr-nome chi-nome">${who(st, i)}</span>${segniPosto(st, i)}${i === v.mercante ? targhetta('Mercante', { tono: 'attenzione', classe: 'mr-ruolo' }) : ''}</span>

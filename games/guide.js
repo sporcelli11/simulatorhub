@@ -9,7 +9,7 @@
 //            riga: una riga sola; carte: codici del motore, disegnati con il mazzo scelto; segni: caselle con un
 //            numero o una parola dove il gioco non ha carte ({ t, on } è la casella accesa); segno: l'etichetta di
 //            un gruppo («Prende»); presi: le carte da cerchiare. Facoltativo: dove un esempio non si può disegnare
-//            senza inventare, non c'è (Quiz, Mimi, Mercante in rete)
+//            senza inventare, non c'è (Quiz, Mimi, Mercante in fiera)
 //   breve    i passi in vista, al massimo 5, una riga l'uno: { ico, testo }. ico è una chiave di icons.js, usata con
 //            il suo significato (SIGNIFICATI) e mai due volte nello stesso gioco
 //   punti    la tabellina: [{ nome?, voci: [{ carte | ico | segno | tacche, nome, valore }] | segni }]. Facoltativa

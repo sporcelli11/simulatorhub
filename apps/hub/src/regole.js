@@ -27,7 +27,7 @@ export function optName(o, v){
   return DUE[v] || String(v);
 }
 /** Etichetta di un'opzione. Rete di sicurezza «mai denaro»: un'etichetta vecchia con parole di denaro diventa quella
- *  che i motori aggiornati da PL-C scrivono già (Sette e mezzo, Mercante in rete). */
+ *  che i motori aggiornati da PL-C scrivono già (Sette e mezzo, Mercante in fiera). */
 const SENZA_DENARO = { quota: 'Gettoni che ognuno mette nei premi' };
 const DENARO = /mon[e]t|sold[i]|scomm[e]ss|vinc[i]t|punt[a]t|montepr[e]mi/i;   // tra parentesi: il controllo A-9 non trova le parole qui
 export const optLabel = (o, k) => { const t = o.label || o.title || k; return DENARO.test(t) ? SENZA_DENARO[k] || 'Gettoni a testa' : t; };

@@ -208,7 +208,7 @@ test('tavolo: il messaggio sul numero di giocatori dice il gioco e i numeri', as
   await send(one.table, one.atts[0], { t: 'gioco', game: 'briscola' });
   assert.equal((await send(one.table, one.atts[0], { t: 'via' })).msg, 'A Briscola si gioca in 2, 3 o 4: ora ci sei solo tu.');
   await send(one.table, one.atts[0], { t: 'gioco', game: 'mercante-in-rete' });
-  assert.equal((await send(one.table, one.atts[0], { t: 'via' })).msg, 'A Mercante in rete si gioca da 3 a 20: ora ci sei solo tu.');
+  assert.equal((await send(one.table, one.atts[0], { t: 'via' })).msg, 'A Mercante in fiera si gioca da 3 a 20: ora ci sei solo tu.');
   // chi arriva a partita finita può far saltare il numero: la rivincita lo dice
   const four = await seated(['Anna', 'Bruno', 'Carla', 'Dario']);
   await send(four.table, four.atts[0], { t: 'gioco', game: 'briscola' });

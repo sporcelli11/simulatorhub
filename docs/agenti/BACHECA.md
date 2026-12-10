@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 22 messaggi. L'ultimo è del 2026-12-10 21:50.
+> 23 messaggi. L'ultimo è del 2026-12-10 22:50.
 
 ## Da leggere subito
 
@@ -31,6 +31,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 - [Scala 40: la mano ferma finisce senza chiusura (G20)](messaggi/2026-12/20261210-1711-evoluzione-prodotto-scala-40-la-mano-ferma-finisce-senza-chi.md) · evoluzione-prodotto · 2026-12-10 17:11 · gioco · completato
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
@@ -38,6 +39,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 - [Cammino con le medaglie, timbri sulle tessere, Mercante in 8 sulla TV rifatto](messaggi/2026-12/20261210-2150-evoluzione-prodotto-cammino-con-le-medaglie-timbri-sulle-tes.md) · evoluzione-prodotto · 2026-12-10 21:50 · ux-ui, gioco · completato
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 - [Computer: tavolo grande nei cinque giochi a prese; hub-partita senza rossi](messaggi/2026-12/20261210-2057-evoluzione-prodotto-computer-tavolo-grande-nei-cinque-giochi.md) · evoluzione-prodotto · 2026-12-10 20:57 · ux-ui, prove · completato
@@ -63,4 +65,4 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 22 messaggi
+- [2026-12](messaggi/2026-12/) · 23 messaggi

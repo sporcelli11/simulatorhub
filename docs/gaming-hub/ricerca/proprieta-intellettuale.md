@@ -216,6 +216,14 @@ figurativi n. 014060438 e n. 018769677), **Don Clemente / Lotería Don Clemente*
   conviene scegliere soggetti propri invece di rifare gli stessi dei mazzi noti con altro tratto: evita ogni
   discussione e dà identità allo scaffale delle feste.
 
+- **DECISIONE DELL'UTENTE (10/12/2026)**: il gioco si chiama «Mercante in fiera» e usa i **soggetti del mazzo
+  tradizionale** (elenco dei 40 nomi da due fonti pubbliche: https://comesigioca.net/mercante-in-fiera-come-si-gioca-regole-e-consigli e
+  https://casino.superscommesse.it/mercante-in-fiera-carte-regole-gioco-banditore-10275/), con
+  **disegni nostri fatti da zero**: nessuna immagine dei mazzi in commercio è stata guardata o ricalcata. Il nome di un
+  soggetto («il Lattante») è un'idea, non un'opera; il disegno di un editore sì. Rischio accettato dall'utente e ancora
+  **da verificare con un legale**: il nome (marchio 2023, classi 38 e 41) e la scelta degli stessi 40 soggetti. Mai
+  richiami al programma TV; il nome non va in pubblicità prima della verifica.
+
 ### 3.5 Smorfia napoletana
 
 - **FATTO**: è una tradizione che associa numeri a cose e persone, legata al lotto; le figure cambiano da città a

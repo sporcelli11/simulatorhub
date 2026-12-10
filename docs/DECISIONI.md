@@ -56,7 +56,7 @@ Aperte: `docs/gaming-hub/03-strategia.md` §8.
 ## G5 · 03/12/2026 · Niente puntate, monete virtuali, nomi nostri (decisione dell'utente)
 
 - Sette e mezzo: «nessun gioco d'azzardo, non bisogna puntare al momento»: posta fissa di 1 moneta virtuale a mano.
-- Il gioco del mercante si chiama «Mercante in rete», con figure nostre e monete virtuali senza valore.
+- Il gioco del mercante si chiama «Mercante in fiera» (decisione dell'utente del 10/12/2026; prima «Mercante in rete»). Le 40 figure hanno i soggetti del mazzo tradizionale (il Lattante, la Giapponesina, la Gondola…), ma i disegni sono nostri, fatti da zero: non si ricalcano i mazzi in commercio. Gettoni virtuali senza valore. Resta DA VERIFICARE CON UN LEGALE il nome (marchio del 2023 di un programma TV, classi 38 e 41): mai richiami al programma, e il nome non va in pubblicità prima della verifica. L'identificativo interno resta `mercante-in-rete`, per non rompere link e dati.
 - Carte: stile napoletano disegnato da noi, più altri mazzi a scelta di chi gioca.
 - **Aggiornata il 07/12/2026 (G14)**: le monete del tavolo restano senza valore e senza legame con altro. Si aggiungono i
   Descoin (ricevuti giocando, mai comprati) e, più avanti, la vendita in euro di sole cose da guardare. Vedi G14.

@@ -1,6 +1,6 @@
 // «Ti avvisa quando tocca a te» (backlog 25, docs/gaming-hub/concorrenza/01-voce-degli-utenti.md §6.1; P24, P11):
 // apps/hub/src/turno.js. Il turno è il nastro «Tocca a te» disegnato sulla mano (non «hai una mossa valida»: nel
-// Mercante in rete chi ha carte può sempre venderle). Una vibrazione breve solo sul passaggio del turno (mai a ogni
+// Mercante in fiera chi ha carte può sempre venderle). Una vibrazione breve solo sul passaggio del turno (mai a ogni
 // disegno, mai sul primo stato, mai con «Silenzioso», mai dove il telefono non vibra, mai contro il solo computer), il
 // titolo «Tocca a te · Desco» finché tocca a te, e «Silenzioso» nel menu «⋯» con la sua chiave (store.js).
 // Che il titolo cambi anche con la pagina nascosta lo prova tools/e2e/hub-tavolo.mjs: turno.js non guarda la pagina.
@@ -213,7 +213,7 @@ test('con il tavolo vero: in una briscola a due (al meglio di 3) ognuno vibra al
   }
 });
 
-test('Mercante in rete: nell\'estrazione e nei premi tocca al mercante, anche se chi ha carte può sempre venderle', async () => {
+test('Mercante in fiera: nell\'estrazione e nei premi tocca al mercante, anche se chi ha carte può sempre venderle', async () => {
   const { t, giocatori, online, nav, doc, avvisi, stati } = await tavolo('mercante-in-rete', 3);
   await handle(t, giocatori[0], { t: 'via' }, { games: GAMES });
   const visti = { vendeSenzaNastro: 0, stati: 0 };

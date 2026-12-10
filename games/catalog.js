@@ -97,7 +97,7 @@ export const CATALOG = Object.freeze([
     tagline: 'Avvicinati a sette e mezzo senza sballare. Si gioca con gettoni senza valore.',
     giocatori: 'da 2 a 12', durata: [15, 30], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C7', 'D8'] },
-  { id: 'mercante-in-rete', name: 'Mercante in rete', categoria: 'natale', famiglia: 'gettoni', ordine: 4, stato: 'gioca', seme: 'D',
+  { id: 'mercante-in-rete', name: 'Mercante in fiera', categoria: 'natale', famiglia: 'gettoni', ordine: 4, stato: 'gioca', seme: 'D',
     tagline: 'Compri e vendi carte all’asta. I premi vanno a chi ha le carte estratte.',
     giocatori: 'da 3 a 20', durata: [20, 40], difficolta: 'media', mazzo: 'figure',
     computer: false, emblema: { figure: ['abete', 'regalo'] } },

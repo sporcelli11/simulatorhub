@@ -68,7 +68,7 @@ Fino a `f5a14ec` sono pubblicati:
 
 Dal passo 19 (06/12, pomeriggio) è pubblicata anche la **terza ondata** (`unione/ondata3`): coppie «Noi/Loro»,
 «Eri seduto qui?» e codice del posto, foglio «Le prese», coda delle scene e «Ritmo calmo», più la correzione del
-Mercante in rete sulla TV con tante carte in vendita.
+Mercante in fiera sulla TV con tante carte in vendita.
 
 Dal passo 20 (06/12, sera) è pubblicata anche la **quarta ondata** (`unione/ondata4`): telefono sempre collegato
 (`ci/rete2`), Cucù «Le carte a fine mano» (`ci/cucu-giro`), computer al posto di chi manca da oltre 1 minuto come

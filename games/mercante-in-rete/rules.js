@@ -1,5 +1,5 @@
-// Mercante in rete · regole. Stesse dinamiche del gioco tradizionale del mercante (asta e lotteria con un banditore),
-// con nome e figure nostri (games/mercante-in-rete/figure.js).
+// Mercante in fiera · regole. Stesse dinamiche del gioco tradizionale del mercante (asta e lotteria con un banditore),
+// con il nome e i soggetti della tradizione e i disegni nostri (games/mercante-in-rete/figure.js).
 // Fonti lette il 03/12/2026: https://it.wikipedia.org/wiki/Mercante_in_fiera (sezioni «Come si gioca» e «Variante»);
 // sezione 4 di docs/gaming-hub/ricerca/giochi-delle-feste.md e scheda 36 di docs/gaming-hub/ricerca/carte-italiane.md.
 // Su pagat.com non ho trovato una pagina del gioco: NON esiste un regolamento unico, la fonte lascia molto alla casa.
@@ -101,7 +101,7 @@ function finish(s){
 
 export default {
   id: 'mercante-in-rete',
-  name: 'Mercante in rete',
+  name: 'Mercante in fiera',
   players: { min: 3, max: 20 },
   rotateDeal: false,          // il mercante è il posto 0 (il capotavola)
   options: {
@@ -258,7 +258,7 @@ export default {
       s.offers.push({ seat, card: action.card, price: action.price });
       return s;
     }
-    throw new RuleError('Questa mossa non esiste nel Mercante in rete.');
+    throw new RuleError('Questa mossa non esiste nel Mercante in fiera.');
   },
 
   /**

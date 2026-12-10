@@ -21,7 +21,7 @@ export function semeDa(parola){
 
 /**
  * games: GAMES di games/index.js. → { stato(), manda(msg), avanza(), toccaAMe(), finita(), salva(), ripristina(s) }
- * altri(vista, mosse, posto): nei giochi senza computer (Mercante in rete) gli altri posti sono comparse: la mossa che
+ * altri(vista, mosse, posto): nei giochi senza computer (Mercante in fiera) gli altri posti sono comparse: la mossa che
  *   fanno (di base la prima valida che non sia di servizio; null: non fanno niente).
  * nome: come si chiama chi prova; posti: quanti giocatori; opzioni: le varianti; seme: il numero delle carte.
  */

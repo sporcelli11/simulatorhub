@@ -51,7 +51,7 @@ function playRandom(m, rnd, each){
 /** Dove si trova ogni carta del primo mazzo. */
 const deckAOf = (s) => [...s.hands.flat(), ...s.lost.flat(), ...s.auction, ...(s.lot?.cards || []), ...s.unsold, ...s.payouts.filter((p) => p.seat != null).map((p) => p.card)];
 
-test('mercante in rete: contratto del gioco e numero di giocatori', () => {
+test('mercante in fiera: contratto del gioco e numero di giocatori', () => {
   validateGame(game);
   assert.equal(game.id, 'mercante-in-rete');
   assert.equal(game.rotateDeal, false);
@@ -61,21 +61,24 @@ test('mercante in rete: contratto del gioco e numero di giocatori', () => {
   assert.throws(() => createMatch(game, { seats: 4, seed: SEED, options: { quota: 0 } }), RuleError);
 });
 
-test('mercante in rete: 40 figure nostre, tutte diverse', () => {
+test('mercante in fiera: 40 figure della tradizione, disegnate da noi, tutte diverse', () => {
   assert.equal(FIGURE.length, 40);
   assert.equal(new Set(FIGURE.map((f) => f.id)).size, 40);
   assert.equal(new Set(FIGURE.map((f) => f.nome)).size, 40);
-  assert.equal(new Set(FIGURE.map((f) => f.emoji)).size, 40);
-  const tinte = ['#FFC53D', '#F0524B', '#3F7CF0', '#2FA66A', '#FDFDFB'];
+  assert.equal(new Set(FIGURE.map((f) => f.disegno)).size, 40);
+  const tinte = ['#FFC53D', '#F0524B', '#3F7CF0', '#2FA66A'];
   for (const f of FIGURE){
     assert.match(f.id, /^[a-z]+$/);
-    assert.ok(f.nome && f.emoji && tinte.includes(f.colore));
+    assert.ok(f.nome && tinte.includes(f.colore));
+    // il disegno è nostro, in SVG semplice: niente testo, niente riferimenti, niente stili (TV vecchie)
+    assert.ok(f.disegno.length > 80, `${f.id}: manca il disegno`);
+    assert.ok(!/<text|<defs|<image|\bid=|style=|url\(|<script|href/.test(f.disegno), `${f.id}: SVG non semplice`);
     assert.equal(figura(f.id), f);
   }
   assert.equal(figura('niente'), null);
 });
 
-test('mercante in rete: distribuzione, 80 carte e nessuna persa', () => {
+test('mercante in fiera: distribuzione, 80 carte e nessuna persa', () => {
   for (let n = 3; n <= 20; n++){
     for (const premi of [3, 4, 5]){
       const m = createMatch(game, { seats: n, seed: seedOf(n * 10 + premi), options: { premi } });
@@ -97,7 +100,7 @@ test('mercante in rete: distribuzione, 80 carte e nessuna persa', () => {
   assert.equal(cardsEach(3), 13); assert.equal(cardsEach(4), 9); assert.equal(cardsEach(6), 6); assert.equal(cardsEach(20), 1);
 });
 
-test('mercante in rete: variante senza asta e quote', () => {
+test('mercante in fiera: variante senza asta e quote', () => {
   const m = createMatch(game, { seats: 4, seed: SEED, options: { carte: 'il più possibile, anche senza asta', quota: 10, monete: 30, premi: 4 } });
   const s = m.state();
   assert.ok(s.hands.every((h) => h.length === 10));
@@ -110,7 +113,7 @@ test('mercante in rete: variante senza asta e quote', () => {
   assert.equal(m7.state().auction.length, 5, 'se avanzano carte, l’asta c’è comunque');
 });
 
-test('mercante in rete: ripartizione dei premi', () => {
+test('mercante in fiera: ripartizione dei premi', () => {
   assert.deepEqual(splitPot(60, 3), [10, 20, 30]);
   assert.deepEqual(splitPot(100, 4), [10, 20, 30, 40]);
   assert.deepEqual(splitPot(15, 5), [1, 2, 3, 4, 5]);
@@ -123,7 +126,7 @@ test('mercante in rete: ripartizione dei premi', () => {
   }
 });
 
-test('mercante in rete: lo stato segreto non entra in nessuna vista', () => {
+test('mercante in fiera: lo stato segreto non entra in nessuna vista', () => {
   for (const n of [3, 7, 20]){
     const m = createMatch(game, { seats: n, seed: seedOf(n), options: { premi: 5 } });
     const rnd = createRng(seedOf(n + 100));
@@ -163,7 +166,7 @@ test('mercante in rete: lo stato segreto non entra in nessuna vista', () => {
   }
 });
 
-test('mercante in rete: asta con offerte contemporanee, rilancio minimo e limite delle monete', () => {
+test('mercante in fiera: asta con offerte contemporanee, rilancio minimo e limite delle monete', () => {
   const m = createMatch(game, { seats: 3, seed: SEED, options: { monete: 30, quota: 10 } });   // 20 monete a testa
   const lotCard = m.state().auction[0];
   assert.deepEqual(m.legal(0), [{ type: 'lotto', n: 1 }], 'una sola carta da vendere');
@@ -220,7 +223,7 @@ test('mercante in rete: asta con offerte contemporanee, rilancio minimo e limite
   assert.equal(before.lot.bid, 20, 'apply non modifica lo stato precedente');
 });
 
-test('mercante in rete: lotti di più carte e carte che nessuno vuole', () => {
+test('mercante in fiera: lotti di più carte e carte che nessuno vuole', () => {
   const m = createMatch(game, { seats: 6, seed: SEED });                 // 6 carte a testa, 4 all'asta
   const [a, b, c, d] = m.state().auction;
   assert.deepEqual(m.legal(0), [1, 2, 3].map((n) => ({ type: 'lotto', n })));
@@ -245,7 +248,7 @@ test('mercante in rete: lotti di più carte e carte che nessuno vuole', () => {
   assert.deepEqual(m.view(null).unsold, [d]);
 });
 
-test('mercante in rete: le figure estratte si perdono, poi tocca ai premi', () => {
+test('mercante in fiera: le figure estratte si perdono, poi tocca ai premi', () => {
   const m = skipAuction(createMatch(game, { seats: 5, seed: SEED, options: { premi: 4 } }));
   const start = m.state();
   assert.equal(start.deckB.length, 36);
@@ -275,7 +278,7 @@ test('mercante in rete: le figure estratte si perdono, poi tocca ai premi', () =
   assert.deepEqual(m.legal(0).filter((a) => SERVICE.includes(a.type)), [{ type: 'scopri' }]);
 });
 
-test('mercante in rete: i premi si scoprono dal più piccolo e chi ha la figura incassa', () => {
+test('mercante in fiera: i premi si scoprono dal più piccolo e chi ha la figura incassa', () => {
   const m = createMatch(game, { seats: 3, seed: SEED, options: { premi: 3 } });
   m.act(0, { type: 'lotto', n: 1 });
   m.act(1, { type: 'offri', amount: 5 });
@@ -314,7 +317,7 @@ test('mercante in rete: i premi si scoprono dal più piccolo e chi ha la figura 
   assert.throws(() => game.apply(end, 0, { type: 'scopri' }), RuleError);
 });
 
-test('mercante in rete: premio di una carta di nessuno (adattamento dichiarato)', () => {
+test('mercante in fiera: premio di una carta di nessuno (adattamento dichiarato)', () => {
   const base = skipAuction(createMatch(game, { seats: 4, seed: SEED, options: { premi: 3 } })).state();   // 9 a testa, 4 invendute
   let s = structuredClone(base);
   while (s.phase === 'estrazione') s = game.apply(s, 0, { type: 'estrai' });
@@ -347,7 +350,7 @@ test('mercante in rete: premio di una carta di nessuno (adattamento dichiarato)'
   assert.deepEqual(game.status(u).result.split, [3, 3, 3, 2]);
 });
 
-test('mercante in rete: compravendita tra giocatori', () => {
+test('mercante in fiera: compravendita tra giocatori', () => {
   const m = skipAuction(createMatch(game, { seats: 4, seed: SEED, options: { monete: 30, quota: 10 } }));   // 20 monete a testa
   const s0 = m.state();
   const card = s0.hands[1][0];
@@ -390,7 +393,7 @@ test('mercante in rete: compravendita tra giocatori', () => {
   assert.throws(() => game.apply(fresh.state(), 1, { type: 'vendi', card: fresh.state().hands[1][0], price: 5 }), RuleError);
 });
 
-test('mercante in rete: mosse non valide rifiutate, lo stato dato non cambia', () => {
+test('mercante in fiera: mosse non valide rifiutate, lo stato dato non cambia', () => {
   const m = createMatch(game, { seats: 4, seed: SEED });
   const s = m.state(), copy = JSON.stringify(s);
   const bad = [
@@ -413,7 +416,7 @@ test('mercante in rete: mosse non valide rifiutate, lo stato dato non cambia', (
   for (const seat of [0, 1, 2, 3]) for (const a of game.legal(open, seat)) assert.ok(game.apply(open, seat, a).chips.every((c) => c >= 0));
 });
 
-test('mercante in rete: partite complete casuali da 3 a 20 giocatori, le monete si conservano', () => {
+test('mercante in fiera: partite complete casuali da 3 a 20 giocatori, le monete si conservano', () => {
   const monete = [30, 50, 100], quote = [5, 10], premi = [3, 4, 5];
   const carte = game.options.carte.values;
   let games = 0;
@@ -455,7 +458,7 @@ test('mercante in rete: partite complete casuali da 3 a 20 giocatori, le monete 
   assert.equal(games, 72);
 });
 
-test('mercante in rete: stesso seme stessa mescolata, semi diversi mescolate diverse; si riprende da un salvataggio', () => {
+test('mercante in fiera: stesso seme stessa mescolata, semi diversi mescolate diverse; si riprende da un salvataggio', () => {
   const a = createMatch(game, { seats: 8, seed: SEED }), b = createMatch(game, { seats: 8, seed: SEED });
   assert.deepEqual(a.state(), b.state());
   const c = createMatch(game, { seats: 8, seed: seedOf(5) });
@@ -474,7 +477,7 @@ const stFor = (m, seat) => ({ table: { members: membersOf(m.seats), options: m.o
   view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() });
 const actName = (a) => (a.type === 'lotto' ? `lotto:${a.n}` : a.type === 'offri' ? `offri:${a.amount}` : a.type === 'vendi' ? `vendi:${a.card}:${a.price}` : a.type === 'togli' || a.type === 'compra' ? `${a.type}:${a.card}` : a.type);
 
-test('mercante in rete: l’interfaccia disegna tutta la partita, senza carte coperte e senza parole vietate', () => {
+test('mercante in fiera: l’interfaccia disegna tutta la partita, senza carte coperte e senza parole vietate', () => {
   for (const n of [3, 6, 20]){
     const m = createMatch(game, { seats: n, seed: seedOf(n + 40), options: { premi: 5 } });
     const rnd = createRng(seedOf(n + 41));
@@ -509,7 +512,7 @@ test('mercante in rete: l’interfaccia disegna tutta la partita, senza carte co
   }
 });
 
-test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
+test('mercante in fiera: pulsanti del telefono nelle varie fasi', () => {
   const m = createMatch(game, { seats: 4, seed: SEED });
   // quante ne restano: il numero con la sua parola, la frase intera per il lettore di schermo
   assert.match(ui.hand(stFor(m, 0)), /Quante carte vendi\? <small><span class="conta piccola(?: conta-lunga)?" data-k="conta-carte" role="img" aria-label="Ne restano 4 da vendere">/);
@@ -572,10 +575,13 @@ test('mercante in rete: pulsanti del telefono nelle varie fasi', () => {
   assert.equal((fine.match(/<li[ >]/g) || []).length, 3 + 4);   // la riga di chi vince ha class="vince" (PL-B, M10)
 });
 
-test('mercante in rete: file senza il nome altrui, senza parole vietate e senza CSS recente', () => {
+test('mercante in fiera: file senza richiami al programma TV, senza parole vietate e senza CSS recente', () => {
   const dir = new URL('../../games/mercante-in-rete/', import.meta.url);
   const read = (f) => readFileSync(new URL(f, dir), 'utf8');
-  for (const f of ['figure.js', 'ui.js', 'style.css']) assert.ok(!/in fiera|denaro|soldi|\beuro\b|scommess/i.test(read(f)), f);
+  for (const f of ['figure.js', 'ui.js', 'style.css']) assert.ok(!/denaro|soldi|\beuro\b|scommess/i.test(read(f)), f);
+  // il nome «Mercante in fiera» è una decisione dell'utente del 10/12/2026 (docs/DECISIONI.md); restano vietati i
+  // richiami al programma televisivo e ai mazzi degli editori
+  for (const f of ['figure.js', 'ui.js', 'style.css', 'rules.js']) assert.ok(!/programma|televisiv|canale|conduttor|dal negro|modiano|masenghini/i.test(read(f).replace(/\/\/.*$/gm, '')), f);
   assert.ok(!/\beuro\b|scommess|soldi/i.test(read('rules.js')));
   const css = read('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/:has\(|color-mix|@container|@layer|:is\(|:where\(|\binset\b|aspect-ratio/.test(css), 'niente CSS recente');

@@ -216,7 +216,7 @@ async function misuraTelefono(p, crit, label){
     // 05 P0-7 e P0-8: contrasti dei testi, testi del telefono ≥ 13 px, nessun testo sovrapposto. Le sovrapposizioni si
     // misurano sulla parte che si vede: ogni testo è ritagliato dai contenitori che scorrono (tavolo, cassetto, fine)
     const pb = problemi(m, { schermo: 'telefono', sovrapposizioni: false, bersagli: false });
-    // le emoji delle figure del Mercante hanno i loro colori: il contrasto del colore del testo non le riguarda; il nome
+    // i disegni delle figure del Mercante hanno i loro colori: il contrasto del colore del testo non le riguarda; il nome
     // del gioco che non sta nella barra (.non-sta, adattaBarra di partita.js) è tolto alla vista apposta (opacità 0) e
     // resta per il lettore di schermo: non ha un contrasto da misurare
     const con = pb.filter((x) => /^contrasto/.test(x) && !/mr-emoji|\.non-sta\b/.test(x)), pic = pb.filter((x) => /^testo di/.test(x));

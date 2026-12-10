@@ -255,7 +255,7 @@ test('tabellina dei punti: i valori sono quelli del motore', () => {
   assert.deepEqual(vociPunti('nomi-cose-citta').map((v) => Number(v.valore)), [PUNTI_NOMI.unica, PUNTI_NOMI.doppia, PUNTI_NOMI.sola, 0]);
   // Tombola: i premi nell'ordine del motore
   assert.deepEqual(vociPunti('tombola').map((v) => v.nome.toLowerCase()), [...PRIZES]);
-  // Mercante in rete: gettoni nei premi, carte premio, rilanci
+  // Mercante in fiera: gettoni nei premi, carte premio, rilanci
   assert.equal(String(mercante.options.quota.default), voce('mercante-in-rete', 'Gettoni nei premi, a testa').valore);
   assert.equal(String(mercante.options.premi.default), voce('mercante-in-rete', 'Carte premio').valore);
   assert.equal(voce('mercante-in-rete', 'Rilanci all’asta').valore, `${RAISES.slice(0, -1).join(', ')} o ${RAISES.at(-1)}`);

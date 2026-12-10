@@ -483,7 +483,7 @@ function iniziaPartita(table, games, now){
   for (const x of humans(table)) if (table.seats.includes(x.id)) x.codice = codicePosto(table);
   table.richieste = []; table.sbagli = 0;
   table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
-  table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Mercante in rete) si aspetta
+  table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Mercante in fiera) si aspetta
   afterMove(table, m, games, now);
 }
 
