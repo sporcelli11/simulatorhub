@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { sql } from 'kysely';
 import { Migrator, FileMigrationProvider } from 'kysely/migration';
 import { sincronizzaGiochi } from './giochi.js';
+import { sincronizzaProdotti } from './prodotti.js';
 
 export const CARTELLA = fileURLToPath(new URL('../migrations/', import.meta.url));
 
@@ -17,11 +18,12 @@ function esito({ error, results }){
   return passi;
 }
 
-/** Porta lo schema all'ultima versione e ricopia il catalogo dei giochi. */
+/** Porta lo schema all'ultima versione e ricopia il catalogo dei giochi e l'elenco dei prodotti. */
 export async function migraTutto(db){
   const passi = esito(await creaMigratore(db).migrateToLatest());
   const giochi = await sincronizzaGiochi(db);
-  return { passi, giochi };
+  const prodotti = await sincronizzaProdotti(db);
+  return { passi, giochi, prodotti };
 }
 
 /** Torna indietro di una migrazione. Solo sviluppo e prove: il chiamante controlla l'ambiente. */

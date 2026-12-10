@@ -52,10 +52,10 @@ Sì: non c'è niente da disfare. Quello che esiste è la base giusta, quello che
 |---|---|---|
 | Account e profilo con progressione | Fatto, spento (`services/api`, tabelle `users`, `user_progress`) | Accenderlo (decisione dell'utente, serve il database) |
 | XP, livelli, traguardi, ricompense | Fatto in un punto solo (`packages/giocatore/src/progressi.js`), scritto dal server nella transazione della partita | Missioni, serie di giorni, stagioni: tabelle e regole nuove nello stesso pacchetto |
-| Portafoglio e valuta | `descoin_ledger`: registro con una riga per movimento e chiavi che impediscono i doppi | Solo entrate e solo quattro motivi: servono le uscite, i motivi nuovi (acquisto, spesa, pubblicità, rimborso) e, se si vuole, una seconda valuta |
-| Catalogo dei prodotti e negozio | Mazzi, animali e colori esistono come dati con un id (`games/catalog.js` MAZZI, `packages/giocatore/src/avatar.js`) | Tabella dei prodotti con prezzo, tipo e disponibilità; pagina del negozio |
-| Diritti (chi possiede che cosa) | Non c'è: ogni mazzo è di tutti e la scelta vive sul telefono (`desco.mazzo`) | Tabella dei diritti sull'account e una sola funzione «questo giocatore può usare X?» chiesta da telefono, TV e server |
-| Gratis, premium, acquistabile | Non c'è distinzione | Un campo sul prodotto e sul gioco (`accesso`), letto dalla stessa funzione dei diritti |
+| Portafoglio e valuta | `descoin_ledger`: registro con una riga per movimento. Dalla migrazione 0005 accetta entrate e uscite, motivi nuovi, una colonna per la valuta e una chiave contro i doppi; `muoviDescoin` (`services/api/src/progressi.js`) non fa scendere il saldo sotto zero. Nessuna rotta lo chiama | Decidere che cosa si spende e che cosa si riceve; le rotte |
+| Catalogo dei prodotti e negozio | Ogni gioco, mazzo, tovaglia, animale e colore ha un id stabile (`packages/giocatore/src/prodotti.js`), copiato nella tabella `products` (0005). Tutti liberi | Prezzi e disponibilità (decisione dell'utente); pagina del negozio |
+| Diritti (chi possiede che cosa) | Tabella `entitlements` (0005) e una sola funzione, `puoUsare()` in `prodotti.js`. Oggi risponde sempre sì: tutto è libero | Chiederla da telefono, TV e server quando nasce il primo prodotto riservato; salvare la scelta del mazzo anche sull'account |
+| Gratis, premium, acquistabile | Campo `accesso` sul prodotto: `libero` o `riservato`. Una prova tiene tutto libero finché l'utente non decide | La decisione dell'utente su che cosa riservare |
 | Abbonamenti e pagamenti | Non c'è | Fornitore di pagamenti, ricezione delle conferme firmate dal fornitore, tabella degli ordini; nell'app la fatturazione del negozio |
 | Pubblicità | Nessuno script di terzi, nessun banner del consenso | Punti della pagina dove può stare (fuori dalla partita, tra una partita e l'altra), consenso, conferma lato server per le ricompense |
 | Storico delle transazioni | Il registro dei Descoin c'è | Storico degli ordini in denaro, separato dal registro della valuta |
@@ -77,12 +77,14 @@ Punti di attenzione veri:
 
 **Conviene farlo adesso (costa poco oggi, costa molto dopo). Gli account sono spenti e il database è vuoto: cambiare lo
 schema ora è gratis.**
-1. Registro della valuta con entrate e uscite, motivi aperti e una chiave contro i doppi per ogni movimento; colonna
-   della valuta, così una seconda moneta non chiede una tabella nuova.
-2. Tabelle `prodotti` e `diritti` e la funzione unica «può usare?», con tutto ciò che esiste oggi segnato come gratuito.
+1. **Fatto il 10/12 (migrazione 0005, provata su Postgres locale).** Registro della valuta con entrate e uscite,
+   motivi aperti e una chiave contro i doppi per ogni movimento; colonna della valuta, così una seconda moneta non
+   chiede una tabella nuova.
+2. **Fatto il 10/12.** Tabelle `products` e `entitlements` e la funzione unica `puoUsare()`, con tutto ciò che esiste
+   oggi segnato come libero.
    Nessuna pagina del negozio: solo il punto di controllo, così ogni cosa nuova nasce già con il suo diritto.
-3. Un id stabile per ogni cosa personalizzabile (mazzo, dorso, panno, animale, cornice, effetto) e la scelta salvata
-   anche sull'account, non solo sul telefono.
+3. **Fatto per metà il 10/12:** un id stabile per ogni gioco, mazzo, tovaglia, animale e colore. Manca: la scelta
+   salvata anche sull'account, non solo sul telefono (si fa quando si accendono gli account).
 4. Un registro degli eventi di prodotto (partita iniziata, finita, ritorno, invito accettato), anonimo e nostro: senza
    numeri non si decide che cosa vendere né a chi.
 5. Nei testi legali niente promesse nuove su prezzo e pubblicità (fatto oggi).

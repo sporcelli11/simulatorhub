@@ -177,6 +177,8 @@ test('GET /api/io/progressi: livello, Descoin, traguardi, ultima partita; senza 
   assert.equal(dati.progressi.descoin, conti.descoin);
   assert.equal(dati.descoin.length, (await righe(sql`SELECT count(*)::int AS n FROM descoin_ledger WHERE user_id = ${fede}`))[0].n);
   assert.ok(dati.traguardi.length >= 1);
+  assert.deepEqual(dati.diritti, [], 'oggi nessun diritto: tutto è libero');
+  assert.ok(dati.descoin.every((v) => v.currency === 'descoin'));
   // senza sessione
   prova.avanti();
   assert.equal((await new Browser(prova.api, env).json('/api/io/progressi')).status, 401);

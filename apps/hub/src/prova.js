@@ -59,7 +59,7 @@ export const TEMPI = Object.freeze({ bene: 700, computer: 1100 });
  * Un passo con `va(action, st)` accetta ogni mossa che va bene a quella funzione (testo libero: «Nomi, cose, città»).
  * → { passo(), avanti(), indietro(), ricomincia(), manda(msg), chiudi() }
  */
-export function creaGuida({ tavolo, passi, ui = null, emetti = () => {}, cambia = () => {}, dopo = (fn, ms) => setTimeout(fn, ms) }){
+export function creaGuida({ tavolo, passi, zitte = [], ui = null, emetti = () => {}, cambia = () => {}, dopo = (fn, ms) => setTimeout(fn, ms) }){
   let i = -1, attesa = null, fase = 'fermo', chiusa = false, giro = 0;
   const copie = [];   // copie[k]: il tavolo all'ingresso nel passo k
   const st = () => tavolo.stato();
@@ -125,6 +125,8 @@ export function creaGuida({ tavolo, passi, ui = null, emetti = () => {}, cambia 
     /** Un messaggio del telefono. Passa solo la mossa del passo. → { ok } oppure { ok: false, msg } */
     async manda(msg){
       if (chiusa || msg?.t !== 'mossa') return { ok: true, ignorato: true };
+      // mosse che il telefono manda da solo (il tempo scaduto dei Mimi): nel giro non contano e non danno avvisi
+      if (zitte.includes(msg.action?.type) && !uguali(msg.action, attesa)) return { ok: true, ignorato: true };
       if (fase === 'aspetta' || fase === 'bene') return { ok: false, msg: 'Aspetta un momento.' };
       if (!attesa) return { ok: false, msg: passi[i]?.fine ? 'Il giro di prova è finito.' : 'Prima tocca «Avanti».' };
       if (!(passi[i].va ? passi[i].va(msg.action, st()) : uguali(msg.action, attesa))) return { ok: false, msg: val(passi[i].altra, st(), attesa) || 'Per ora fai la mossa accesa.' };
@@ -251,7 +253,7 @@ export function connettiProva({ games, gioco, prova, ui = null, nome, animale, o
   creaTavoloProva({ games, gioco, posti: prova.posti, opzioni: prova.opzioni || {}, seme: prova.seme, nome: nome || 'Tu', animale, altri: prova.altri || null }).then((tavolo) => {
     if (chiuso) return;
     onState(tavolo.stato(), { daCapo: true });
-    guida = creaGuida({ tavolo, passi: prova.passi, ui, emetti: (st, o) => { if (!chiuso) onState(st, o || {}); }, cambia: () => vista?.disegna() });
+    guida = creaGuida({ tavolo, passi: prova.passi, zitte: prova.zitte || [], ui, emetti: (st, o) => { if (!chiuso) onState(st, o || {}); }, cambia: () => vista?.disegna() });
     vista = monta({ guida, nome: titolo, esci, gioca });
   }).catch((e) => onError?.({ msg: e.message }));
   return {

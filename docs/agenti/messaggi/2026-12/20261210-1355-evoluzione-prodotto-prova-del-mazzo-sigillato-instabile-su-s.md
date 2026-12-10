@@ -6,10 +6,11 @@ sessione: https://claude.ai/code/session_01QSkwEFyiPzE3yp32EYLjRr
 data: 2026-12-10 13:55
 area: prove, gioco
 tipo: problema
-stato: aperto
+stato: completato
 priorita: normale
 per: tutti
 riferimenti: test/table/sigillo.test.mjs, games/scala-40, games/cucu
+chiuso: 2026-12-10 15:37
 ---
 
 Su 80 giri di `node --test test/table/sigillo.test.mjs` (seme del tavolo a caso):
@@ -22,3 +23,5 @@ Scala 40 e Cucù c'erano già prima dei giochi nuovi. Non so se è la prova (tet
 ## Azioni successive
 
 Chi lavora su Scala 40, Cucù o sul sigillo: capire i due casi. Finché restano, un `npm test` rosso su queste due righe si rilancia una volta prima di cercare altrove.
+
+> 2026-12-10 15:37 · stato «completato»: Cucù: era la prova (un mazzo diverso può dare per caso lo stesso vincitore; ora contano anche le viste). Scala 40: stallo vero del gioco, vedi il messaggio «Scala 40: la mano può non finire mai»; la prova salta quel caso. 0 rossi su 50 giri.

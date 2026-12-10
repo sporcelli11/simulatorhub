@@ -80,3 +80,31 @@ export async function applicaPartita(t, o){
   await sql`UPDATE user_progress SET xp = xp + ${xp}, descoin = descoin + ${descoin}, updated_at = now() WHERE user_id = ${o.utente}`.execute(t);
   return { xp, descoin, traguardi };
 }
+
+/**
+ * Un movimento della valuta che non nasce da una partita: un'entrata (importo > 0) o un'uscita (importo < 0).
+ * Fondamenta per G19 (docs/gaming-hub/08-monetizzazione.md): oggi nessuna rotta lo chiama. Dentro una transazione.
+ * La stessa chiave conta una volta sola (una richiesta ripetuta dalla rete non muove due volte); un'uscita più
+ * grande del saldo non passa. → { ok: true, saldo, ripetuto } oppure { ok: false, motivo: 'saldo' }.
+ * @param {object} o
+ * @param {string} o.utente
+ * @param {number} o.importo   intero diverso da zero
+ * @param {string} o.motivo    parola breve in minuscolo (es. 'regalo')
+ * @param {string} [o.dettaglio]
+ * @param {string} o.chiave    chiave contro i doppi, scelta da chi chiede (8-80 caratteri)
+ */
+export async function muoviDescoin(t, { utente, importo, motivo, dettaglio = null, chiave }){
+  if (!Number.isInteger(importo) || importo === 0) throw new Error('importo non valido');
+  if (typeof chiave !== 'string' || !chiave) throw new Error('manca la chiave contro i doppi');
+  await assicuraProgressi(t, utente);
+  const saldoDi = async () => (await sql`SELECT descoin FROM user_progress WHERE user_id = ${utente}`.execute(t)).rows[0].descoin;
+  const gia = await sql`SELECT 1 FROM descoin_ledger WHERE user_id = ${utente} AND idem_key = ${chiave}`.execute(t);
+  if (gia.rows.length) return { ok: true, saldo: await saldoDi(), ripetuto: true };
+  // prima il saldo (la riga resta bloccata fino alla fine della transazione), poi il registro: se due richieste
+  // uguali arrivano insieme, la seconda trova la chiave oppure sbatte sull'indice unico e la sua transazione torna indietro
+  const dopo = await sql`UPDATE user_progress SET descoin = descoin + ${importo}, updated_at = now()
+    WHERE user_id = ${utente} AND descoin + ${importo} >= 0 RETURNING descoin`.execute(t);
+  if (!dopo.rows.length) return { ok: false, motivo: 'saldo' };
+  await sql`INSERT INTO descoin_ledger (user_id, reason, detail, amount, idem_key) VALUES (${utente}, ${motivo}, ${dettaglio}, ${importo}, ${chiave})`.execute(t);
+  return { ok: true, saldo: dopo.rows[0].descoin, ripetuto: false };
+}

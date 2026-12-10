@@ -260,6 +260,7 @@ const nomiCoseCitta = {
 // ---- Mimi: un turno da mimo ----
 const mimi = {
   posti: 4, seme: 'mimi-1',
+  zitte: ['tempo'],   // il cronometro del telefono chiude il turno da solo: nel giro non succede niente
   altri: () => null,
   passi: [
     { dice: 'Due squadre. Tocca a te mimare: indovina solo la tua squadra, a voce.' },

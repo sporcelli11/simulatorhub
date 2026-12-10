@@ -16,7 +16,7 @@ async function giro(id){
   const pr = PROVE[id], ui = await uiDi(id);
   const tavolo = await creaTavoloProva({ games: GAMES, gioco: id, posti: pr.posti, opzioni: pr.opzioni || {}, seme: pr.seme, altri: pr.altri || null });
   const coda = [];
-  const guida = creaGuida({ tavolo, passi: pr.passi, ui, dopo: (fn) => coda.push(fn) });
+  const guida = creaGuida({ tavolo, passi: pr.passi, zitte: pr.zitte || [], ui, dopo: (fn) => coda.push(fn) });
   const scarica = () => { let n = 0; while (coda.length && n++ < 2000) coda.shift()(); };
   return { pr, ui, tavolo, guida, scarica };
 }
@@ -115,4 +115,12 @@ test('le mosse con le carte hanno una strada nell’interfaccia vera (tocchi su 
     const visti = await percorri(g);
     for (const v of visti.filter((x) => x.attesa?.card || x.attesa?.cards)) assert.ok(v.strada?.length, `${id}, passo ${v.i + 1}: nessuna strada per ${JSON.stringify(v.attesa)}`);
   }
+});
+
+test('mimi: il tempo che scade da solo non dà avvisi e non cambia il tavolo', async () => {
+  const g = await giro('mimi');
+  for (let k = 0; k < 20; k++){ g.scarica(); const p = g.guida.passo(); if (p.attesa?.type === 'indovinata') break; if (p.puoAvanti) g.guida.avanti(); else if (p.attesa) await g.guida.manda({ t: 'mossa', action: p.attesa }); }
+  const prima = JSON.stringify(g.tavolo.stato().view);
+  assert.deepEqual(await g.guida.manda({ t: 'mossa', action: { type: 'tempo' } }), { ok: true, ignorato: true });
+  assert.equal(JSON.stringify(g.tavolo.stato().view), prima);
 });

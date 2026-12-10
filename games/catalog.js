@@ -48,7 +48,7 @@ export const MAZZI = Object.freeze({
   numeri: '90 numeri',
   figure: 'Figure di Desco',
   domande: 'Domande di Desco',
-  parole: 'Senza carte',
+  senza: 'Senza carte',
   parole: '300 parole di Desco',
 });
 
@@ -119,7 +119,7 @@ export const CATALOG = Object.freeze([
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: { segno: '?' } },
   { id: 'nomi-cose-citta', name: 'Nomi, cose, città', categoria: 'natale', famiglia: 'tutti', ordine: 8, stato: 'gioca', seme: 'C',
     tagline: 'Esce una lettera: scrivi una parola per categoria prima degli altri.',
-    giocatori: 'da 2 a 20', durata: [15, 30], difficolta: 'facile', mazzo: 'parole',
+    giocatori: 'da 2 a 20', durata: [15, 30], difficolta: 'facile', mazzo: 'senza',
     computer: false, emblema: { figure: ['A', 'Z'] } },
   // durata: 2 giri da 60 secondi in 6-10 persone, con i cambi (stima, non misurata)
   { id: 'mimi', name: 'Mimi', categoria: 'natale', famiglia: 'tutti', ordine: 9, stato: 'gioca', seme: 'C',

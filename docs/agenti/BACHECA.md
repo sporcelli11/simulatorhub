@@ -1,17 +1,18 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 12 messaggi. L'ultimo è del 2026-12-10 13:55.
+> 15 messaggi. L'ultimo è del 2026-12-10 15:49.
 
 ## Da leggere subito
 
+- **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · aperto · per **utente**
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
 - **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
 
 ## Richieste aperte
 
 - [Prova sulla TV Samsung UE32J6300 e sui telefoni veri (anche iPhone)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-sulla-tv-samsung-ue32j6300-e-sui-t.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app · da-verificare · per **utente**
-- [Prima di accendere gli account: migrazioni 0003 e 0004 e il segreto SFIDA_SEGRETO](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prima-di-accendere-gli-account-migrazion.md) · evoluzione-prodotto · 2026-12-10 13:55 · database, backend · aperto
+- [Prima di accendere gli account: migrazioni 0003, 0004 e 0005 e il segreto SFIDA_SEGRETO](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prima-di-accendere-gli-account-migrazion.md) · evoluzione-prodotto · 2026-12-10 13:55 · database, backend · aperto
 - [App Android: servono i due segreti su GitHub](messaggi/2026-12/20261210-1355-evoluzione-prodotto-app-android-servono-i-due-segreti-su-git.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app, infrastruttura · aperto · per **utente**
 
 ## Chi sta lavorando su che cosa
@@ -20,9 +21,9 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
+- **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · aperto · per **utente**
 - [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · aperto
 - [Quiz delle feste: 125 domande scritte a memoria, da rileggere](messaggi/2026-12/20261210-1355-evoluzione-prodotto-quiz-delle-feste-125-domande-scritte-a-m.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, testi · da-verificare · per **utente**
-- [Prova del mazzo sigillato instabile su Scala 40 e Cucù (circa 1 volta su 25)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-del-mazzo-sigillato-instabile-su-s.md) · evoluzione-prodotto · 2026-12-10 13:55 · prove, gioco · aperto
 
 ## Da verificare
 
@@ -37,14 +38,17 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Fondamenta per G19 (migrazione 0005) e prove più stabili](messaggi/2026-12/20261210-1549-evoluzione-prodotto-fondamenta-per-g19-migrazione-0005-e-pro.md) · evoluzione-prodotto · 2026-12-10 15:49 · database, backend, prove, gioco · completato
+- **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · aperto · per **utente**
+- [Sigillo instabile, avviso dei Mimi nel giro di prova, aiuto TV](messaggi/2026-12/20261210-1531-evoluzione-prodotto-sigillo-instabile-avviso-dei-mimi-nel-gi.md) · evoluzione-prodotto · 2026-12-10 15:31 · prove, gioco, frontend · completato
 - [Tutti i testi italiani in testi/ con i comandi per applicarli](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tutti-i-testi-italiani-in-testi-con-i-co.md) · evoluzione-prodotto · 2026-12-10 13:55 · testi, infrastruttura · completato
 - [Tovaglie Quadretti blu e Noce: pronte per la bottega](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tovaglie-quadretti-blu-e-noce-pronte-per.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, prodotto · completato
 - [Sei giochi di Natale nuovi: il catalogo ha 17 giochi](messaggi/2026-12/20261210-1355-evoluzione-prodotto-sei-giochi-di-natale-nuovi-il-catalogo-h.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, frontend · da-verificare
 - [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · aperto
 - [Quiz delle feste: 125 domande scritte a memoria, da rileggere](messaggi/2026-12/20261210-1355-evoluzione-prodotto-quiz-delle-feste-125-domande-scritte-a-m.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, testi · da-verificare · per **utente**
 - [Prova sulla TV Samsung UE32J6300 e sui telefoni veri (anche iPhone)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-sulla-tv-samsung-ue32j6300-e-sui-t.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app · da-verificare · per **utente**
-- [Prova del mazzo sigillato instabile su Scala 40 e Cucù (circa 1 volta su 25)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-del-mazzo-sigillato-instabile-su-s.md) · evoluzione-prodotto · 2026-12-10 13:55 · prove, gioco · aperto
-- [Prima di accendere gli account: migrazioni 0003 e 0004 e il segreto SFIDA_SEGRETO](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prima-di-accendere-gli-account-migrazion.md) · evoluzione-prodotto · 2026-12-10 13:55 · database, backend · aperto
+- [Prova del mazzo sigillato instabile su Scala 40 e Cucù (circa 1 volta su 25)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-del-mazzo-sigillato-instabile-su-s.md) · evoluzione-prodotto · 2026-12-10 13:55 · prove, gioco · completato
+- [Prima di accendere gli account: migrazioni 0003, 0004 e 0005 e il segreto SFIDA_SEGRETO](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prima-di-accendere-gli-account-migrazion.md) · evoluzione-prodotto · 2026-12-10 13:55 · database, backend · aperto
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
 - **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
 - [Giro di prova per tutti i 17 giochi](messaggi/2026-12/20261210-1355-evoluzione-prodotto-giro-di-prova-per-tutti-i-17-giochi.md) · evoluzione-prodotto · 2026-12-10 13:55 · frontend, gioco, ux-ui · da-verificare
@@ -52,4 +56,4 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 12 messaggi
+- [2026-12](messaggi/2026-12/) · 15 messaggi

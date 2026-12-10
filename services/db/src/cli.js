@@ -24,10 +24,11 @@ async function main(){
     console.log(`database: ${senzaPassword(url)} · Postgres ${Math.floor(v / 10000)}`);
     switch (comando){
       case 'migra': {
-        const { passi, giochi } = await migraTutto(db);
+        const { passi, giochi, prodotti } = await migraTutto(db);
         for (const p of passi) console.log(`  ${p.stato === 'Success' ? 'fatta' : p.stato}: ${p.nome}`);
         if (!passi.length) console.log('  nessuna migrazione da fare');
         console.log(`  giochi: ${giochi.giochi} nel catalogo${giochi.ritirati.length ? `, ritirati: ${giochi.ritirati.join(', ')}` : ''}`);
+        console.log(`  prodotti: ${prodotti.prodotti}${prodotti.ritirati.length ? `, ritirati: ${prodotti.ritirati.join(', ')}` : ''}`);
         return 0;
       }
       case 'stato': {
