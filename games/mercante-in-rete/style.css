@@ -420,3 +420,13 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 .tv-tavolo div.mr.mr-file.mr-f-asta .mr-centro .mr-media, .tv-tavolo div.mr.mr-file.mr-f-asta .mr-centro .mr-grande { --fw: 13vh; }
 .tv-tavolo div.mr:not(.mr-file) .mr-centro .mr-media { --fw: 24vh; }
 .tv-tavolo div.mr:not(.mr-file) .mr-giocatori { font-size: 1.2em; }
+/* da 11 a 20 giocatori: ogni posto è una tessera bassa. Pedina e nome su una riga (il nome lungo va sotto la pedina), gettoni e
+   carte sulla riga sotto, uno accanto all'altro. Così tre file di posti stanno sotto il centro senza coprire niente. */
+.tv-tavolo div.mr.mr-molti .mr-posto { padding: .5vh .3vw; gap: .4vh; }
+.tv-tavolo div.mr.mr-molti .mr-chi { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em; max-width: 100%; min-width: 0; }
+.tv-tavolo div.mr.mr-molti .mr-chi .pedina.avatar { flex: none; width: 1.8em; height: 1.8em; }
+.tv-tavolo div.mr.mr-molti .mr-chi .mr-nome { white-space: nowrap; line-height: 1.1; }
+.tv-tavolo div.mr.mr-molti .mr-ruolo { display: none; }
+.tv-tavolo div.mr.mr-molti .mr-conti { display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: center; gap: .3em; }
+.tv-tavolo div.mr.mr-molti .mr-centro .mr-media, .tv-tavolo div.mr.mr-molti .mr-centro .mr-grande { --fw: 13vh; }
+.tv-tavolo div.mr.mr-molti .mr-giocatori { row-gap: .8vh; }

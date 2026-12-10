@@ -416,7 +416,7 @@ async function provaMeta(game){
 // I giochi in quattro o cinque, con i nomi lunghi delle prove dei giochi (Nonna Ada, Mariangela): la presa ferma sul
 // tavolo non copre il nome di chi sta sotto, i nomi del Cucù vanno a capo invece di tagliarsi. Il Mercante nelle sue tre
 // fasi (asta, estrazione, carte in vendita), in tre e in sei, anche sul telefono a 360×640.
-const NOMI_LUNGHI = ['Anna', 'Nonna Ada', 'Zio Pino', 'Mariangela', 'Bartolomeo', 'Francesca', 'Massimiliano', 'Gino'];
+const NOMI_LUNGHI = ['Anna', 'Nonna Ada', 'Zio Pino', 'Mariangela', 'Bartolomeo', 'Francesca', 'Massimiliano', 'Gino', 'Carla', 'Peppe', 'Margherita', 'Ugo', 'Elisabetta', 'Leo'];
 const TV_PIENA = {
   tressette: { n: 4, quando: (v) => (v.trick || []).length >= 3 },
   rubamazzo: { n: 4, quando: (v) => (v.table || []).length >= 4 },
@@ -437,7 +437,7 @@ async function provaTVPiena(){
 }
 async function provaMercanteFasi(){
   if (onlyGames && !onlyGames.includes('mercante-in-rete')) return;
-  for (const n of [3, 6, 8]){
+  for (const n of [3, 6, 8, 14]){
     const T = await tavolo('mercante-in-rete', { n, options: { monete: 30 }, seed: 5, nomi: NOMI_LUNGHI });
     try {
       // i giocatori finti scelgono a caso; qui li si guida un poco: all'asta offrono, poi mettono carte in vendita
