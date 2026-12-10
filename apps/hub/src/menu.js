@@ -44,11 +44,11 @@ export function emblemaHTML(g){
 /** Due carte vere per la scheda del catalogo (09 §4: il gioco è il suo mazzo, −9° e +8°). Senza carte (Tombola,
  *  Mercante in rete) l'emblema. */
 const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 'H13'], 'scala-40': ['P1', 'Q12'], tressette: ['S1', 'B3'],
-  scopone: ['D7', 'S7'], rubamazzo: ['B10', 'C10'], cucu: ['B10', 'C5'], 'sette-e-mezzo': ['D10', 'C7'] };
+  scopone: ['D7', 'S7'], rubamazzo: ['B10', 'C10'], cucu: ['B10', 'C5'], 'sette-e-mezzo': ['D10', 'C7'], asino: ['S9', 'C9'] };
 /** La carta che riconosce il gioco negli elenchi piccoli (il chip del tavolo, le righe del foglio dei giochi, le leghe):
  *  una per gioco, mai la stessa di un altro (Scopa e Scopone, Rubamazzo e Cucù avevano la stessa prima carta). */
 const CARTA_GIOCO = { briscola: 'B1', scopa: 'D7', scopone: 'S7', rubamazzo: 'B10', cucu: 'C5', tressette: 'S1', 'sette-e-mezzo': 'D10',
-  burraco: 'J1', 'scala-40': 'P1' };
+  burraco: 'J1', 'scala-40': 'P1', asino: 'S9' };
 /** Senza carte, il segno dell'emblema su una carta piccola: il numero della tombola, la figura del mercante. */
 const SEGNO_GIOCO = { tombola: ['90', 'gm-numero'], 'mercante-in-rete': ['🎁', 'gm-figura'] };
 /** La carta del gioco, piccola, accanto al suo nome (solo per l'occhio: il nome è scritto). Senza carta, niente. */

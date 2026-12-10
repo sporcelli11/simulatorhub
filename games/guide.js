@@ -448,6 +448,43 @@ export const GUIDE = Object.freeze({
     fonti: [PG('cuckoo/cuckoo.html', 'Cuckoo (Cucù)'), WP('Cucù_(gioco_di_carte)', 'Cucù')],
   },
 
+  asino: {
+    chiave: 'La carta del vicino si pesca coperta: non la scegli, la trovi.',
+    passi: [
+      'Si toglie una carta dal mazzo senza guardarla e si danno tutte le altre. Ognuno scarta le coppie di carte dello stesso valore.',
+      'A turno peschi una carta coperta da chi ha giocato prima di te. Se fa coppia con una delle tue, la coppia si scarta.',
+      'Chi finisce le carte è salvo. Chi resta con l’ultima carta, quella senza gemella, è l’asino.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 2 a 8 giocatori, mazzo da 40 carte.',
+        'Il mazziere toglie una carta senza farla vedere a nessuno, poi dà tutte le altre, una per volta.',
+        'Qualcuno può avere una carta in meno: va bene così.',
+        'Ognuno scarta le coppie dello stesso valore: due assi, due re, due cinque. Il seme non conta.',
+      ], esempio: {
+        testo: 'Hai due sette, un re e un 4: scarti i due sette e resti con il re e il 4.',
+        carte: [{ chi: 'Tu', carte: ['D7', 'S7', 'C10', 'B4'] }],
+      } },
+      { titolo: 'Il turno', punti: [
+        'Comincia chi ha più carte in mano.',
+        'Peschi una carta coperta dal giocatore alla tua sinistra, che è quello che ha appena giocato.',
+        'Se la carta fa coppia con una delle tue, la coppia si scarta.',
+        'Poi tocca al giocatore alla tua destra.',
+        'Qui le carte coperte si mescolano a ogni turno: nessuno sa dov’è finita una carta.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Chi resta senza carte è salvo e non gioca più.',
+        'Alla fine resta una carta sola, senza gemella: chi ce l’ha è l’asino.',
+      ] },
+    ],
+    parole: [
+      ['Asino', 'chi resta con l’ultima carta, e la carta stessa.'],
+      ['Coppia', 'due carte dello stesso valore, di qualunque seme.'],
+      ['Salvo', 'chi ha finito le carte.'],
+    ],
+    fonti: [WP('Asino_(gioco_di_carte)', 'Asino')],
+  },
+
   'sette-e-mezzo': {
     chiave: 'Avvicinati a sette e mezzo senza superarlo: se lo superi, sballi e perdi il gettone.',
     passi: [

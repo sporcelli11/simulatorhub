@@ -22,6 +22,8 @@ const GIOCHI = {
   cucu: { smazzata: (s) => s.hand, mani: (s) => s.cards.map((c) => [c]) },
   'scala-40': { smazzata: (s) => s.handNo, mani: (s) => s.hands },
   burraco: { smazzata: (s) => s.dealNo, mani: (s) => s.hands },
+  // Asino: le carte date sono quelle di prima dello scarto delle coppie (s.dealt); poi le mani vere
+  asino: { smazzata: () => 1, mani: (s) => (s.moveNo ? s.hands : s.dealt) },
 };
 
 /** In questo gioco il foglio mostra le carte date? */

@@ -97,6 +97,10 @@ export const CATALOG = Object.freeze([
     tagline: 'Compri e vendi carte all’asta. I premi vanno a chi ha le carte estratte.',
     giocatori: 'da 3 a 20', durata: [20, 40], difficolta: 'media', mazzo: 'figure',
     computer: false, emblema: { figure: ['abete', 'regalo'] } },
+  { id: 'asino', name: 'Asino', categoria: 'natale', famiglia: 'tutti', ordine: 5, stato: 'gioca', seme: 'S',
+    tagline: 'Scarta le coppie e pesca una carta coperta dal vicino. Chi resta con la carta spaiata è l’asino.',
+    giocatori: 'da 2 a 8', durata: [5, 10], difficolta: 'facile', mazzo: 'napoletano',
+    computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['S9', 'C9'] },
   // ---- In arrivo ----
   { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',
     tagline: 'Pesca, cala scale e tris, scarta. Con il mazzo francese.', giocatori: 'da 2 a 6', durata: [20, 30] },
