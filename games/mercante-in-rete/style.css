@@ -356,3 +356,40 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
    lunghi): del prezzo restano il gettone e il numero già da qui, e la fila non supera le tre righe */
 .tv-tavolo .mr-tante .mr-vendite .mr-u { display: none; }
 .tv-tavolo .mr-tante .mr-vendite { max-height: calc(3 * 2.5em + 8px); overflow: hidden; }
+/* parecchie vendite (ui.js, PARECCHIE_VENDITE): due righe. La testa si abbassa come con tante vendite */
+.tv-tavolo .mr-file.mr-parecchie .mr-premio .mr-piccola { display: none; }
+.tv-tavolo .mr-file.mr-parecchie .mr-centro .mr-media { --fw: 7.5vh; }
+
+/* ---- TV da 7 a 10 posti, rifatta (10/12 notte: «non si capisce nulla»). Tre fasce nette e meno parole:
+   1. in alto i gettoni in tavola, i tre premi senza la carta coperta, la carta estratta e chi la perde;
+   2. le vendite in etichette corte (disegno, chi vende, prezzo: il nome della carta lo dice il disegno);
+   3. i posti come tessere su quattro colonne: pedina e nome, sotto gettoni e carte con la sola icona, sotto le
+      figure su una riga. Niente più righe lunghe in due colonne con le figure che andavano a capo. ---- */
+.tv-tavolo .mr.mr-tessere { row-gap: 1.6vh; }
+.tv-tavolo .mr-tessere .mr-premio .mr-piccola { display: none; }
+.tv-tavolo .mr-tessere .mr-premio { padding: 1vh 1vw; }
+.tv-tavolo .mr-tessere .mr-premio .mr-u { display: none; }
+.tv-tavolo .mr-tessere .mr-centro .mr-media { --fw: 9vh; }
+.tv-tavolo .mr-tessere .mr-vendite { gap: .8vh .8vw; max-height: calc(2 * 2.7em + .8vh); overflow: hidden; }
+.tv-tavolo .mr-tessere .mr-offerta-nome, .tv-tavolo .mr-tessere .mr-vendite .mr-u { display: none; }
+.tv-tavolo .mr-tessere .mr-offerta-dati { flex-direction: row; align-items: center; gap: .4em; }
+.tv-tavolo .mr-tessere .mr-offerta-voce { --fw: 1.9em; }
+.tv-tavolo .mr.mr-tessere .mr-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4vh 1vw; }
+.tv-tavolo .mr.mr-tessere .mr-posto.t-posto { flex-direction: column; align-items: stretch; justify-content: flex-start; row-gap: .8vh; padding: 1.2vh .9vw; }
+.tv-tavolo .mr.mr-tessere .mr-posto > .mr-chi { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .6em; row-gap: 0; }
+.tv-tavolo .mr.mr-tessere .mr-chi .pedina { grid-row: 1 / span 2; }
+.tv-tavolo .mr.mr-tessere .mr-chi .mr-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 1.1em; }
+.tv-tavolo .mr.mr-tessere .mr-chi .mr-nome:last-child { grid-row: 1 / span 2; }
+.tv-tavolo .mr.mr-tessere .mr-ruolo { grid-column: 2; justify-self: start; }
+.tv-tavolo .mr.mr-tessere .mr-posto > .mr-conti { flex: none; justify-content: flex-start; flex-wrap: nowrap; gap: .6vw; }
+.tv-tavolo .mr.mr-tessere .mr-conti .conta-parola { display: none; }
+.tv-tavolo .mr.mr-tessere .mr-posto > .mr-minis { flex: none; flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; max-height: none; height: 1.7em; }
+.tv-tavolo .mr.mr-tessere .mr-nota { font-size: .8em; }
+/* le tessere basse: così due righe di vendite e due file di posti stanno nel panno senza toccarsi */
+.tv-tavolo .mr.mr-tessere .mr-giocatori { align-self: start; gap: 1.1vh 1vw; }
+.tv-tavolo .mr.mr-tessere .mr-posto.t-posto { row-gap: .4vh; padding: .8vh .8vw; }
+.tv-tavolo .mr.mr-tessere .mr-posto .pedina.avatar { width: 2.1em; height: 2.1em; }
+.tv-tavolo .mr.mr-tessere .mr-conti .conta { padding-top: .2vh; padding-bottom: .2vh; }
+.tv-tavolo .mr.mr-tessere .mr-posto > .mr-minis { height: 1.5em; }
+.tv-tavolo .mr.mr-tessere .mr-premio .mr-premio-chi { font-size: .85em; }
+.tv-tavolo .mr.mr-tessere .mr-monte { padding: .6vh 1.2vw; }

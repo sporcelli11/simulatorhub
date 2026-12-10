@@ -84,8 +84,12 @@ function tile(g, apre = false){
   const n = String(g.giocatori || '').match(/\d+/g)?.map(Number) || [2];
   const numeri = ` data-min="${Math.min(...n)}" data-max="${Math.max(...n)}" data-fine="${g.durata?.[1] ?? ''}"`;
   const livello = g.stato === 'gioca' && LIVELLO_GIOCO[g.difficolta] ? `<span class="gioco-livello" data-livello="${g.difficolta}" aria-hidden="true">${LIVELLO_GIOCO[g.difficolta]}</span>` : '';
-  return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${numeri}${apri} data-nav aria-label="${g.name}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}">
-    <span class="gioco-fascia" aria-hidden="true">${mazzettoHTML(g)}</span>
+  // il timbro (16 §2): su questo telefono l'hai già giocato (spunta) o vinto (coppa e quante volte)
+  const mio = leggiCammino(ricordo), giocate = mio.giochi[g.id] || 0, vinte = mio.vinteGiochi?.[g.id] || 0;
+  const timbro = giocate ? `<span class="timbro${vinte ? ' timbro-vinto' : ''}" aria-hidden="true">${vinte ? `${ICON.coppa}<b>${vinte}</b>` : ICON.spunta}</span>` : '';
+  const mioTesto = giocate ? `. ${vinte ? `Vinto ${vinte} ${vinte === 1 ? 'volta' : 'volte'}` : 'Già giocato'}` : '';
+  return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${numeri}${apri} data-nav aria-label="${g.name}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}${mioTesto}">
+    <span class="gioco-fascia" aria-hidden="true">${mazzettoHTML(g)}</span>${timbro}
     <span class="gioco-nome">${g.name}</span>${dati}${livello}
   </a>`;
 }
@@ -130,6 +134,13 @@ function tondoProfilo(){
   const lv = livelloDi(leggiCammino(ricordo).xp).livello;
   const dentro = animale && animaleSVG(animale) ? `<span class="profilo-pedina g${((colore - 1) % 8) + 1}">${animaleSVG(animale)}</span>` : `<span class="tondo-ico">${ICON.medaglia}</span>`;
   return `<a class="tondo tondo-barra tondo-profilo" href="#/cammino" aria-label="Il tuo cammino: livello ${lv}" data-nav>${dentro}<b class="profilo-livello" aria-hidden="true">${lv}</b></a>`;
+}
+/** Chi sei nella pagina del cammino: la pedina con il tuo animale (se l'hai scelto) e il nome di questo telefono. */
+function chiSono(){
+  const animale = ricordo.get('desco.animale'), colore = Number(ricordo.get('desco.colore')) || 1, nome = ricordo.get('desco.nome') || '';
+  if (!(animale && animaleSVG(animale)) && !nome) return null;
+  const dentro = animale && animaleSVG(animale) ? animaleSVG(animale) : esc(nome.trim().charAt(0).toUpperCase());
+  return { nome, pedina: `<span class="cammino-pedina g${((colore - 1) % 8) + 1}" aria-hidden="true">${dentro}</span>` };
 }
 /** Quanti giochi mostra la Home. */
 export const IN_HOME = 5;
@@ -290,7 +301,7 @@ export function menuScreen(r, { oggi = new Date() } = {}){
   const v = r.view;
   const html = v === 'gioca' ? menuCatalogo(oggi) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
     : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
-      : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo), riquadroCamminoHTML()) : menuInizio(oggi);
+      : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo), riquadroCamminoHTML(), chiSono()) : menuInizio(oggi);
   return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || ''}`, html };
 }
 

@@ -31,6 +31,9 @@ const prizeName = (v, index) => `${v.prizes.length - index}° premio`;
 /** Da quante carte in vendita la fila delle vendite va su tre righe sulla TV (1920×1080, da 7 posti): allora la testa e
  *  i posti si stringono (style.css, .mr-tante), altrimenti la terza riga finiva sotto i posti (hub-partita B-7). */
 const TANTE_VENDITE = 10;
+/** Da qui le vendite vanno su due righe sulla TV: la testa perde le carte coperte dei premi, altrimenti con i nomi
+ *  di chi vende la seconda riga finiva sui posti (hub-partita B-7, Mercante in 8 con 7 vendite). */
+const PARECCHIE_VENDITE = 5;
 /** Da qui le vendite perdono anche il nome della carta (resta il disegno; il nome è nell'etichetta): style.css,
  *  .mr-tantissime. Uguale a TANTE_VENDITE: con i nomi delle carte, da 10 a 12 vendite su una riga ciascuna arrivavano
  *  ancora ai posti (hub-partita B-7, 1 volta su 4). */
@@ -151,7 +154,7 @@ export default {
     const doppie = iniziali(st);
     const sale = v.offers.length ? `<div class="mr-vendite" role="group" aria-label="In vendita tra giocatori">${etichetta('In vendita')}${v.offers.map((o) => offertaHTML(st, o, doppie)).join('')}</div>` : '';
     const cols = colsFor(seats.length);
-    return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : ''}${v.offers.length >= TANTE_VENDITE ? ' mr-tante' : ''}${v.offers.length >= TANTISSIME_VENDITE ? ' mr-tantissime' : ''}${v.offers.length >= FOLLA_VENDITE ? ' mr-folla' : ''}${seats.length > 3 ? ' mr-scorre' : ''}">
+    return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : seats.length > cols ? 'mr-tessere' : ''}${v.offers.length >= PARECCHIE_VENDITE ? ' mr-parecchie' : ''}${v.offers.length >= TANTE_VENDITE ? ' mr-tante' : ''}${v.offers.length >= TANTISSIME_VENDITE ? ' mr-tantissime' : ''}${v.offers.length >= FOLLA_VENDITE ? ' mr-folla' : ''}${seats.length > 3 ? ' mr-scorre' : ''}">
       <div class="mr-testa">
         <div class="mr-monte">${etichetta('In tavola')}<b>${gett(v.pot)}</b></div>
         <div class="mr-premi" role="group" aria-label="Carte premio">${prizesHTML(st)}</div>

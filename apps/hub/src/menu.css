@@ -424,11 +424,29 @@ dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400
 .cammino-storia li span:first-child { flex: 1; min-width: 0; }
 .cammino-storia .cammino-giorno { color: var(--testo-2); font-size: var(--fs-1); }
 .cammino-storia b { color: var(--oro-400); }
-.cammino-traguardi { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
-.cammino-traguardi li { display: flex; align-items: center; gap: var(--sp-2); min-height: 2.75rem; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-2); background: var(--superficie); }
-.cammino-traguardi li.preso { background: var(--oro-400); color: var(--inchiostro-900); font-weight: var(--peso-forte); }
-.cammino-traguardi li.da-prendere { color: var(--testo-2); }
-.cammino-traguardi .ico { width: 1.25rem; height: 1.25rem; flex: none; }
+.cammino-traguardi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-2); margin: 0; padding: var(--sp-3) var(--sp-2); list-style: none; border-radius: var(--r-3); background: var(--superficie); }
+.cammino-traguardi li { display: grid; justify-items: center; align-content: start; gap: .25rem; text-align: center; animation: medaglia-entra var(--dur-ampio) var(--curva-arrivo) both; animation-delay: calc(var(--i, 0) * 40ms); }
+/* la medaglia (16 §2): tondo d'oro con l'icona e il suo spessore sotto; grigia con il lucchetto se manca */
+.medaglia { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900); border: 2px solid var(--inchiostro-900); box-shadow: inset 0 0 0 3px rgba(255, 248, 234, .55), 0 4px 0 var(--inchiostro-900); }
+.medaglia .ico { width: 1.75rem; height: 1.75rem; }
+.da-prendere .medaglia { background: rgba(255, 248, 234, .12); color: var(--testo-2); border-color: rgba(255, 248, 234, .3); box-shadow: none; }
+.da-prendere .medaglia .ico { width: 1.375rem; height: 1.375rem; }
+.medaglia-nome { font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); }
+.da-prendere .medaglia-nome { color: var(--testo-2); }
+.medaglia-quanto { font-size: var(--fs-1); line-height: 1.2; color: var(--oro-400); font-weight: var(--peso-forte); }
+@keyframes medaglia-entra { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce){ .cammino-traguardi li { animation: none; } }
+.cammino-titolo { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); }
+.cammino-presi { font: var(--peso-forte) var(--fs-1)/1 var(--font-testi); color: var(--oro-400); }
+/* chi sei: la pedina grande con il nome, sopra il livello */
+.cammino-testa { padding: var(--sp-4) var(--sp-3); border-radius: var(--r-3); background: var(--superficie); }
+.cammino-chi { display: grid; justify-items: center; gap: var(--sp-1); }
+.cammino-chi b { font: var(--peso-display) var(--fs-4)/1.1 var(--font-titoli); }
+.cammino-pedina { display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; overflow: hidden; font: var(--peso-display) 2.25rem/1 var(--font-titoli); color: var(--inchiostro-900); box-shadow: 0 0 0 3px var(--avorio), 0 4px 0 3px rgba(0, 0, 0, .25); }
+.cammino-pedina.g1 { background: var(--giocatore-1); } .cammino-pedina.g2 { background: var(--giocatore-2); } .cammino-pedina.g3 { background: var(--giocatore-3); } .cammino-pedina.g4 { background: var(--giocatore-4); }
+.cammino-pedina.g5 { background: var(--giocatore-5); } .cammino-pedina.g6 { background: var(--giocatore-6); } .cammino-pedina.g7 { background: var(--giocatore-7); } .cammino-pedina.g8 { background: var(--giocatore-8); }
+.cammino-pedina .animale { width: 4.25rem; height: 4.25rem; }
+.cammino-conti .ico { width: 1.375rem; height: 1.375rem; justify-self: center; color: var(--oro-400); }
 
 /* la fila dei giochi in Home sugli schermi larghi: va a capo invece di scorrere */
 @media (min-width: 600px) {
@@ -484,3 +502,12 @@ dialog#menu-tavolo .voci > .voce[data-act="esci"] { justify-content: center; }
 dialog#menu-tavolo .sezione .voce-conferma .nota { margin: .5rem 0 0; font: var(--peso-testo) var(--fs-2)/1.35 var(--font-testi); color: var(--panno-testo-2); text-align: left; }
 dialog#menu-tavolo .sezione { background: var(--incasso); box-shadow: none; color: var(--avorio); }
 dialog#menu-tavolo .sezione-titolo { color: var(--avorio); }
+/* impostazioni in riga (16 §4): il nome a sinistra, la scelta a destra; se non ci stanno la scelta va sotto da sé */
+dialog#menu-tavolo .sezione .voce-conferma legend { width: auto; margin: 0 .75rem 0 0; line-height: 2.75rem; color: var(--avorio); }
+dialog#menu-tavolo .sezione .voce-conferma .pillole { clear: none; float: right; }
+dialog#menu-tavolo .sezione .voce-conferma::after { content: ''; display: block; clear: both; }
+dialog#menu-tavolo .sezione .voce-conferma .nota { clear: both; padding-top: .5rem; margin: 0; }
+/* il timbro sulla tessera (16 §2): tondo d'oro un po' storto, in alto a sinistra; con la coppa se l'hai vinto */
+.timbro { position: absolute; top: .375rem; left: .375rem; display: inline-flex; align-items: center; gap: .15rem; min-width: 1.625rem; height: 1.625rem; padding: 0 .3rem; justify-content: center; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900); border: 2px solid var(--inchiostro-900); box-shadow: 0 2px 0 var(--inchiostro-900); transform: rotate(-8deg); font: var(--peso-display) var(--fs-1)/1 var(--font-titoli); }
+.timbro .ico { width: .875rem; height: .875rem; }
+.timbro:not(.timbro-vinto) { background: var(--avorio); }

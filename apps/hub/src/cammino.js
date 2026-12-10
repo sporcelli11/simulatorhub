@@ -67,24 +67,49 @@ export function festaHTML(esito){
   return `<a class="festa" href="#/cammino" data-nav aria-label="${esc(nuovo ? `${nomeTraguardo(nuovo)}. ${voce}` : voce)}">
     <span class="festa-riga" aria-hidden="true"><b class="festa-punti">+${esito.guadagno}</b><span class="festa-livello">${sale ? `Livello ${esito.dopo.livello}!` : `Livello ${esito.dopo.livello}`}</span></span>
     ${barra(esito.dopo)}
-    ${nuovo ? `<span class="festa-traguardo">${ICON.medaglia}<span>${esc(nomeTraguardo(nuovo))}</span></span>` : ''}</a>`;
+    ${nuovo ? `<span class="festa-traguardo"><span class="medaglia" aria-hidden="true">${ICON[MEDAGLIE[nuovo]?.ico] || ICON.medaglia}</span><span>${esc(nomeTraguardo(nuovo))}</span></span>` : ''}</a>`;
 }
 
-/** La pagina «Il tuo cammino» (#/cammino): livello, conti, traguardi presi e da prendere. */
-/** conto: il riquadro dell'account (premi.js), vuoto con gli account spenti. */
-export function camminoHTML(c, conto = ''){
+/** Le medaglie (16 §2): per ogni traguardo l'icona, il nome corto sotto il tondo e, dove si conta, quanto manca.
+ *  Il nome intero resta quello di TRAGUARDI (lo legge il lettore di schermo). */
+const MEDAGLIE = {
+  'prima-partita': { ico: 'gioca', corto: 'Prima partita' },
+  'prima-vittoria': { ico: 'coppa', corto: 'Prima vittoria' },
+  'partite-10': { ico: 'partita', corto: '10 partite', conta: (c) => c.partite, su: 10 },
+  'partite-50': { ico: 'partita', corto: '50 partite', conta: (c) => c.partite, su: 50 },
+  'vinte-10': { ico: 'corona', corto: '10 vittorie', conta: (c) => c.vinte, su: 10 },
+  'giochi-3': { ico: 'carte', corto: '3 giochi', conta: (c) => Object.keys(c.giochi).length, su: 3 },
+  'giochi-6': { ico: 'mazzo', corto: '6 giochi', conta: (c) => Object.keys(c.giochi).length, su: 6 },
+  serata: { ico: 'feste', corto: 'Una serata' },
+  'computer-bravo': { ico: 'bot', corto: 'Computer bravo' },
+};
+function medagliaHTML(t, c, i){
+  const m = MEDAGLIE[t.id] || { ico: 'medaglia', corto: t.nome };
+  const ok = c.traguardi.includes(t.id);
+  const fatto = m.conta ? Math.min(m.su, m.conta(c)) : 0;
+  const quanto = !ok && m.conta ? `<span class="medaglia-quanto" aria-hidden="true">${fatto} di ${m.su}</span>` : '';
+  const voce = `${t.nome}${ok ? ': preso' : m.conta ? `: da prendere, ${fatto} di ${m.su}` : ': da prendere'}`;
+  return `<li class="${ok ? 'preso' : 'da-prendere'}" style="--i:${i}"><span class="medaglia" aria-hidden="true">${ICON[ok ? m.ico : 'lucchetto'] || ICON.medaglia}</span><span class="medaglia-nome" aria-hidden="true">${esc(m.corto)}</span>${quanto}<span class="solo-voce">${esc(voce)}</span></li>`;
+}
+
+/** La pagina «Il tuo cammino» (#/cammino): chi sei, livello, conti, medaglie prese e da prendere. */
+/** conto: il riquadro dell'account (premi.js), vuoto con gli account spenti. chi: { nome, pedina } di questo telefono. */
+export function camminoHTML(c, conto = '', chi = null){
   const lv = livelloDi(c.xp);
   const nome = (id) => esc(gameInfo(id)?.name || id);
   const giochi = Object.entries(c.giochi).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<tr><th scope="row">${nome(id)}</th><td>${n}</td><td>${c.vinteGiochi?.[id] || 0}</td></tr>`).join('');
   const giorno = (t) => { const d = new Date(t); return Number.isFinite(d.getTime()) ? `${d.getDate()}/${d.getMonth() + 1}` : ''; };
   const storia = (c.storia || []).map((p) => `<li${p.v ? ' class="vinta"' : ''}><span>${nome(p.g)}</span><span class="cammino-giorno">${giorno(p.t)}</span>${p.v ? `<b>Vinta</b>` : ''}</li>`).join('');
+  const presi = TRAGUARDI.filter((t) => c.traguardi.includes(t.id)).length;
+  const conto3 = (ico, n, parola) => `<li>${ICON[ico]}<b>${n}</b><span>${parola}</span></li>`;
   return `<main class="pagina pagina-cammino">
     <header class="barra-pagina"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a><h1>Il tuo cammino</h1></header>
-    ${conto}<section class="cammino-testa"><p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="nota">${lv.dentro} punti su ${lv.serve}</p></section>
-    <ul class="cammino-conti"><li><b>${c.partite}</b><span>partite</span></li><li><b>${c.vinte}</b><span>vinte</span></li><li><b>${Object.keys(c.giochi).length}</b><span>giochi</span></li></ul>
+    ${conto}<section class="cammino-testa">${chi?.pedina ? `<span class="cammino-chi">${chi.pedina}${chi.nome ? `<b>${esc(chi.nome)}</b>` : ''}</span>` : ''}
+      <p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="nota">${lv.dentro} punti su ${lv.serve}</p></section>
+    <ul class="cammino-conti">${conto3('partita', c.partite, 'partite')}${conto3('coppa', c.vinte, 'vinte')}${conto3('carte', Object.keys(c.giochi).length, 'giochi')}</ul>
+    <h2 class="cammino-titolo">Traguardi <span class="cammino-presi">${presi} di ${TRAGUARDI.length}</span></h2>
+    <ul class="cammino-traguardi">${TRAGUARDI.map((t, i) => medagliaHTML(t, c, i)).join('')}</ul>
     ${giochi ? `<h2>I tuoi giochi</h2><table class="cammino-giochi"><thead><tr><th scope="col"><span class="solo-voce">Gioco</span></th><th scope="col">Partite</th><th scope="col">Vinte</th></tr></thead><tbody>${giochi}</tbody></table>` : ''}
     ${storia ? `<h2>Ultime partite</h2><ol class="cammino-storia">${storia}</ol>` : ''}
-    <h2>Traguardi</h2>
-    <ul class="cammino-traguardi">${TRAGUARDI.map((t) => { const ok = c.traguardi.includes(t.id); return `<li class="${ok ? 'preso' : 'da-prendere'}">${ok ? ICON.medaglia : ''}<span>${esc(t.nome)}</span>${ok ? '' : '<span class="solo-voce">: da prendere</span>'}</li>`; }).join('')}</ul>
     <p class="nota cammino-nota">Resta su questo telefono e non entra nelle classifiche.</p></main>`;
 }

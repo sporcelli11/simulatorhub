@@ -38,6 +38,10 @@
 01-inizio-e-menu#5571cf57,Inizio e menu,nome,Contro il computer,,
 01-inizio-e-menu#4419de8c,Inizio e menu,etichetta,Facile,,compare 2 volte
 01-inizio-e-menu#5ae9f5bf,Inizio e menu,etichetta,Medio,,
+01-inizio-e-menu#2fe10e55,Inizio e menu,etichetta,Vinto {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = vinte · {2} = vinte === 1 ? 'volta' : 'volte'"
+01-inizio-e-menu#d11c07a2,Inizio e menu,etichetta,volta,,
+01-inizio-e-menu#62b0fe49,Inizio e menu,etichetta,volte,,
+01-inizio-e-menu#999851f1,Inizio e menu,etichetta,Già giocato,,
 01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"

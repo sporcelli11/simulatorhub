@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 21 messaggi. L'ultimo è del 2026-12-10 21:04.
+> 22 messaggi. L'ultimo è del 2026-12-10 21:50.
 
 ## Da leggere subito
 
@@ -38,6 +38,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Cammino con le medaglie, timbri sulle tessere, Mercante in 8 sulla TV rifatto](messaggi/2026-12/20261210-2150-evoluzione-prodotto-cammino-con-le-medaglie-timbri-sulle-tes.md) · evoluzione-prodotto · 2026-12-10 21:50 · ux-ui, gioco · completato
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 - [Computer: tavolo grande nei cinque giochi a prese; hub-partita senza rossi](messaggi/2026-12/20261210-2057-evoluzione-prodotto-computer-tavolo-grande-nei-cinque-giochi.md) · evoluzione-prodotto · 2026-12-10 20:57 · ux-ui, prove · completato
 - [Tavolo comune su tutti i giochi, regole visive, identità comune](messaggi/2026-12/20261210-2000-evoluzione-prodotto-tavolo-comune-su-tutti-i-giochi-regole-v.md) · evoluzione-prodotto · 2026-12-10 20:00 · ux-ui, gioco, prove · completato
@@ -62,4 +63,4 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 21 messaggi
+- [2026-12](messaggi/2026-12/) · 22 messaggi

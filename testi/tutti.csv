@@ -38,6 +38,10 @@
 01-inizio-e-menu#5571cf57,Inizio e menu,nome,Contro il computer,,
 01-inizio-e-menu#4419de8c,Inizio e menu,etichetta,Facile,,compare 2 volte
 01-inizio-e-menu#5ae9f5bf,Inizio e menu,etichetta,Medio,,
+01-inizio-e-menu#2fe10e55,Inizio e menu,etichetta,Vinto {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = vinte · {2} = vinte === 1 ? 'volta' : 'volte'"
+01-inizio-e-menu#d11c07a2,Inizio e menu,etichetta,volta,,
+01-inizio-e-menu#62b0fe49,Inizio e menu,etichetta,volte,,
+01-inizio-e-menu#999851f1,Inizio e menu,etichetta,Già giocato,,
 01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
@@ -458,13 +462,23 @@
 04-fine-partita-e-cammino#ab991a9a,Fine partita · il cammino,frase,"{1} punti: {2}. Livello {3}, mancano {4} punti. Apri il tuo cammino",,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = esito.guadagno · {2} = esito.voci.map((v) => v.voce.toLowerCase()).join(', ') · {3} = esito.dopo.livello · {4} = esito.dopo.serve - esito.dopo.dentro"
 04-fine-partita-e-cammino#6a9ee052,Fine partita · il cammino,frase,Livello {1}!,,Lascia {1}: il programma ci mette un valore. {1} = esito.dopo.livello
 04-fine-partita-e-cammino#1cd97bc9,Fine partita · il cammino,etichetta,Livello {1},,Lascia {1}: il programma ci mette un valore. {1} = esito.dopo.livello | compare 2 volte
+04-fine-partita-e-cammino#6de96376,Fine partita · il cammino,etichetta,Prima partita,,
+04-fine-partita-e-cammino#dec6b8a9,Fine partita · il cammino,etichetta,Prima vittoria,,
+04-fine-partita-e-cammino#a6c64935,Fine partita · il cammino,etichetta,10 partite,,
+04-fine-partita-e-cammino#1b95644f,Fine partita · il cammino,etichetta,50 partite,,
+04-fine-partita-e-cammino#fdcd7365,Fine partita · il cammino,etichetta,10 vittorie,,
+04-fine-partita-e-cammino#8f8791e2,Fine partita · il cammino,etichetta,3 giochi,,
+04-fine-partita-e-cammino#e80c9c5a,Fine partita · il cammino,etichetta,6 giochi,,
+04-fine-partita-e-cammino#ff30fbf0,Fine partita · il cammino,etichetta,Una serata,,
+04-fine-partita-e-cammino#576c23fd,Fine partita · il cammino,etichetta,Computer bravo,,
+04-fine-partita-e-cammino#78269bfb,Fine partita · il cammino,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = fatto · {2} = m.su | compare 2 volte"
+04-fine-partita-e-cammino#4b9d4714,Fine partita · il cammino,etichetta,: preso,,
+04-fine-partita-e-cammino#0a73489f,Fine partita · il cammino,etichetta,": da prendere, {1} di {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = fatto · {2} = m.su"
+04-fine-partita-e-cammino#8c7d906c,Fine partita · il cammino,etichetta,: da prendere,,
 04-fine-partita-e-cammino#04adeeb1,Fine partita · il cammino,etichetta,Vinta,,
 04-fine-partita-e-cammino#2750c7a5,Fine partita · il cammino,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle"
 04-fine-partita-e-cammino#046b80b7,Fine partita · il cammino,titolo,Il tuo cammino,,titolo: al massimo 3 parole
 04-fine-partita-e-cammino#c38000c9,Fine partita · il cammino,etichetta,{1} punti su {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = lv.dentro · {2} = lv.serve"
-04-fine-partita-e-cammino#39aecb16,Fine partita · il cammino,etichetta,partite,,
-04-fine-partita-e-cammino#d6b8c826,Fine partita · il cammino,etichetta,vinte,,
-04-fine-partita-e-cammino#419c3976,Fine partita · il cammino,etichetta,giochi,,
 04-fine-partita-e-cammino#689daf8e,Fine partita · il cammino,titolo,Traguardi,,titolo: al massimo 3 parole
 04-fine-partita-e-cammino#8fec46fd,Fine partita · il cammino,frase,Resta su questo telefono e non entra nelle classifiche.,,
 04-fine-partita-e-cammino#14834ce5,Fine partita · il cammino,titolo,I tuoi giochi,,titolo: al massimo 3 parole
@@ -472,7 +486,6 @@
 04-fine-partita-e-cammino#0f343b2b,Fine partita · il cammino,etichetta,Partite,,
 04-fine-partita-e-cammino#5d96345d,Fine partita · il cammino,etichetta,Vinte,,
 04-fine-partita-e-cammino#21cf99a9,Fine partita · il cammino,titolo,Ultime partite,,titolo: al massimo 3 parole
-04-fine-partita-e-cammino#8c7d906c,Fine partita · il cammino,voce per lettore di schermo,: da prendere,,"si sente, non si vede: parole intere, niente sigle"
 04-fine-partita-e-cammino#6538e313,Fine partita · «Controlla la partita»,etichetta,non torna,,
 04-fine-partita-e-cammino#a7b84b86,Fine partita · «Controlla la partita»,etichetta,le cartelle,,
 04-fine-partita-e-cammino#9d5de66d,Fine partita · «Controlla la partita»,etichetta,le figure,,
