@@ -31,7 +31,8 @@ const COPPIE = ['briscola', 'scopa', 'scopone', 'burraco', 'tressette'];
 
 test('coppie: i giochi a coppie sono quelli in cui le regole danno due squadre di due posti, in quattro', () => {
   const aCoppie = Object.keys(games).filter((id) => squadre(games[id].rules, 4));
-  assert.deepEqual(aCoppie.sort(), [...COPPIE].sort());
+  // i Mimi in quattro sono due squadre di due: il capotavola può cambiare le coppie; non hanno il computer (COPPIE no)
+  assert.deepEqual(aCoppie.sort(), [...COPPIE, 'mimi'].sort());
   for (const id of COPPIE) assert.deepEqual([...squadre(games[id].rules, 4)], [0, 1, 0, 1], `${id}: compagni di fronte`);
   for (const id of ['briscola', 'scopa', 'burraco', 'tressette']) assert.equal(squadre(games[id].rules, 2), null, `${id} in due: ognuno per sé`);
   assert.equal(squadre(games.briscola.rules, 3), null);

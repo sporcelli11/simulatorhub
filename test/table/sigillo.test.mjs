@@ -83,11 +83,14 @@ async function finoInFondo(table, tels, rnd, { now = 2000 } = {}){
       const imp = s.table.impronta;
       if (t.impronte[imp]) for (const c of manoVista(table.game, s.view)) if (!t.impronte[imp].mie.includes(c)) t.impronte[imp].mie.push(c);
       vede(t, s);
-      if (!s.legal.length) continue;
+      // nei Mimi il capotavola ha sempre «avanti» (chiude il turno se il telefono del mimo è sparito): qui i telefoni ci
+      // sono tutti e i turni li chiude il mimo con «tempo», altrimenti il capotavola chiuderebbe ogni turno degli altri
+      const legali = game === 'mimi' ? s.legal.filter((x) => x.type !== 'avanti') : s.legal;
+      if (!legali.length) continue;
       const g = games[table.game];
       let a = null;
-      try { a = g.bot ? g.bot(s.view, s.legal, { level: 'normale', rnd }) : null; } catch { a = null; }
-      if (!s.legal.some((x) => JSON.stringify(x) === JSON.stringify(a))) a = s.legal[Math.floor(rnd() * s.legal.length)];
+      try { a = g.bot ? g.bot(s.view, legali, { level: 'normale', rnd }) : null; } catch { a = null; }
+      if (!legali.some((x) => JSON.stringify(x) === JSON.stringify(a))) a = legali[Math.floor(rnd() * legali.length)];
       const r = await handle(table, t.att, { t: 'mossa', action: a }, { games, now, online: tutti(table) });
       assert.ok(r.ok, r.msg);
       mosso = true;
@@ -110,7 +113,7 @@ function vede(t, s){
 
 const GIOCHI = [
   ['briscola', 2], ['scopa', 2], ['tressette', 2], ['burraco', 2], ['tombola', 3], ['cucu', 3], ['sette-e-mezzo', 3],
-  ['scopone', 4], ['rubamazzo', 2], ['scala-40', 2], ['mercante-in-rete', 3],
+  ['scopone', 4], ['rubamazzo', 2], ['scala-40', 2], ['mercante-in-rete', 3], ['mimi', 4],
 ];
 for (const [game, n] of GIOCHI){
   test(`sigillo: ${game} in ${n}, impronta al via, numeri, prova solo alla fine, il telefono rifà la partita`, async () => {
