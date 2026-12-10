@@ -172,7 +172,7 @@ function players(st){
     const score = v.limit === UNA_MANO || !v.scores[p] ? '' : conta('punti', v.scores[p], points(v.scores[p]), { piccola: true, classe: 's4-punti' });   // R12: solo se più di 0
     return `<div class="t-posto s4-posto${v.turn === p ? ' turno' : ''}${out ? ' s4-fuori' : ''}">
       <span class="s4-chi chi${conSegno(st, p)}">${pedina(st, p)}<span class="s4-nome chi-nome">${esc(nameOf(st, p))}</span>${segniPosto(st, p)}</span>
-      ${p === v.dealer && !out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 's4-ruolo' }) : ''}
+      ${p === v.dealer && !out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', voce: 'Mazziere', classe: 's4-ruolo' }) : ''}
       <span class="conti-riga">${out ? '' : conta('carte', v.handCounts[p], `${cardsText(v.handCounts[p])} in mano`, { piccola: true, classe: 's4-carte' })}${score}</span>
       ${status}
     </div>`;
@@ -186,19 +186,14 @@ function players(st){
  * su due. Sul telefono queste misure non contano (i giochi lì scorrono dentro la loro area).
  * → { k: quanto è larga la carta rispetto a quella del tavolo (--s4-k), col: colonne di gruppi }
  */
-const MISURE_TV = [0.56, 0.5, 0.46, 0.42, 0.38, 0.34, 0.31, 0.28, 0.26].flatMap((k) => [[1, k], [2, k]]);
+const MISURE_TV = [0.72, 0.64, 0.56, 0.5, 0.46, 0.42, 0.38, 0.34, 0.31, 0.28, 0.26].flatMap((k) => [[1, k], [2, k]]);
 export function misuraTV(v, owners, nomi = []){
   const n = v.seats;
-  // la fila dei posti: pedina e nome 88, «Mazziere» e lo stato 49, ogni pillola 79. In cinque e in sei ogni cosa sta
-  // su una riga sua; in quattro «Mazziere» sta accanto a un nome corto e le due pillole accanto, se i punti hanno due
-  // cifre; in due e in tre le righe sono al più due e tre
-  const punti = (p) => (v.limit !== UNA_MANO && v.scores[p] ? v.scores[p] : 0);
   const stato = (p) => (v.out[p] || v.opened[p] ? 49 : 0);
-  const mazziere = (p) => p === v.dealer && !v.out[p];
-  const posto = n === 4
-    ? (p) => 100 + (mazziere(p) && String(nomi[p] || '').length > 9 ? 49 : 0) + 79 * (v.out[p] || !punti(p) ? 1 : punti(p) > 99 ? 2 : 1) + stato(p)
-    : (p) => 100 + (mazziere(p) ? 49 : 0) + (v.out[p] ? 0 : 79) + (punti(p) ? 79 : 0) + stato(p);
-  const fila = n <= 2 ? 174 : n === 3 ? 228 : Math.max(...Array.from({ length: n }, (_, p) => posto(p)));
+  // sulla TV (style.css, «TV, letta da lontano») il posto è basso: pedina e nome 100, sotto le pillole senza parola 79,
+  // sotto ancora il segno dello stato 49 quando non sta accanto alle pillole (in cinque e in sei)
+  const posto = (p) => 100 + 79 + (n >= 4 ? stato(p) : 0);
+  const fila = Math.max(...Array.from({ length: n }, (_, p) => posto(p)));
   const alto = 773 - fila - 8;
   const gruppi = owners.map((p) => v.melds.filter((m) => m.owner === p).map((m) => m.cards.length)).filter((g) => g.length);
   if (!gruppi.length) return { k: 0.56, col: 1 };

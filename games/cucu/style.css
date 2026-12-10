@@ -136,3 +136,18 @@
   .tel-tavolo .cu-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
   .tel-tavolo .cu-testa { justify-content: center; }
 }
+
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Sulla TV restano le carte, grandi, e per ogni posto la pedina, il nome, le vite (cuore e numero) e una targhetta con
+   com'è andata. Il racconto della mossa e la regola non ci sono: di chi è il turno lo dice la riga sotto il tavolo, chi
+   perde la vita lo dicono le targhe. La nota sui segnalini resta, in fondo. `div.cu` vince sulle regole di
+   prima senza riscriverle. */
+.tv-tavolo div.cu .cu-ultima, .tv-tavolo div.cu .cu-regola { display: none; }
+.tv-tavolo div.cu .cu-testa { order: 2; justify-content: center; }
+.tv-tavolo div.cu .cu-info { flex: 0 1 auto; }
+.tv-tavolo div.cu .cu-nota { text-align: center; }
+.tv-tavolo div.cu .cu-taglio { flex-direction: row; gap: .5em; }
+.tv-tavolo div.cu .conta-parola { display: none; }
+.tv-tavolo div.cu.cu-r1 { --cu-k: 1.5; } .tv-tavolo div.cu.cu-r2 { --cu-k: 1; } .tv-tavolo div.cu.cu-r3 { --cu-k: .72; } .tv-tavolo div.cu.cu-r4 { --cu-k: .56; }
+.tv-tavolo div.cu .cu-posto { justify-content: center; }
+.tv-tavolo div.cu .cu-nome { font-size: 1.15em; }

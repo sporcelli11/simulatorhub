@@ -224,7 +224,7 @@ export default {
       <div class="cu-testa">
         <div class="cu-info">
           ${info ? `<p class="cu-ultima">${info}</p>` : ''}
-          <p class="cu-nota">La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. Vite: segnalini senza valore.</p>
+          <p class="cu-nota"><span class="cu-regola">La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. </span>Vite: segnalini senza valore.</p>
         </div>${cut}
       </div>
       <div class="cu-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>

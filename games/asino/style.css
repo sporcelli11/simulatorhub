@@ -100,3 +100,18 @@
 }
 /* la lettera sulla pedina di «Peschi da…» era di 12 px (hub-partita B9: testi almeno 13 px) */
 .as-da .pedina.avatar { font-size: 13px; }
+
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Sulla TV restano le carte coperte di ognuno, più grandi, l'ultima coppia, e i due conti col segno e il numero, senza
+   la parola ripetuta a ogni posto. Il racconto dell'ultima pesca non c'è: chi pesca e da chi lo dice la riga sotto il
+   tavolo, e i posti lo mostrano con l'anello e il bordo. `div.as` vince sulle regole di prima senza riscriverle. */
+.tv-tavolo div.as .as-ultima { display: none; }
+.tv-tavolo div.as .as-testa { min-height: 0; }
+.tv-tavolo div.as .as-conti .conta-parola { display: none; }
+.tv-tavolo div.as .as-nome { font-size: 1.15em; }
+.tv-tavolo div.as .as-posto { --as-cw: 5vw; }
+.tv-tavolo div.as .as-pila .carta.mini-faccia { --cw: 3.8vw; }
+.tv-tavolo div.as.as-c4 .as-posto { --as-cw: 4vw; }
+.tv-tavolo div.as.as-r2 .as-posto { --as-cw: 3.5vw; }
+.tv-tavolo div.as.as-r2 .as-pila .carta.mini-faccia { --cw: 2.9vw; }
+.tv-tavolo div.as.as-r2.as-c4 .as-posto { --as-cw: 3.1vw; }

@@ -205,3 +205,20 @@
   .tel-tavolo .sm-chi .sm-nome { font-size: .9375rem; max-width: 6.5rem; }
   .tel-tavolo .sm.sm-scorre::after { display: none; }
 }
+
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Sulla TV restano le carte, più grandi, e per ogni posto pedina, nome, gettoni (il segno e il numero, senza la parola
+   ripetuta a ogni posto) e una targhetta con lo stato. La nota sui gettoni resta accanto al banco. I gettoni
+   in gioco con la posta libera tengono la parola: senza, si confondono con quelli che uno ha. `div.sm` vince sulle
+   regole di prima senza riscriverle. */
+.tv-tavolo div.sm .sm-gettoni .conta-parola, .tv-tavolo div.sm .sm-stato .conta-parola { display: none; }
+.tv-tavolo div.sm .sm-info { max-width: 16vw; }
+.tv-tavolo div.sm .sm-nome { font-size: 1.15em; }
+.tv-tavolo div.sm.sm-molti .sm-banco { --cw: calc(var(--sm-w) * .72); }
+.tv-tavolo div.sm.sm-molti .sm-posto { --cw: calc(var(--sm-w) * .5); }
+/* da 8 giocatori: pillole un po' più basse, perché gettoni, stato e punti stiano uno sotto l'altro senza toccarsi */
+.tv-tavolo div.sm.sm-molti .sm-posto .conta.piccola { height: 1.5rem; }
+.tv-tavolo div.sm.sm-molti .sm-posto .sm-stato { gap: 2px 4px; line-height: 1.1; min-height: 0; }
+.tv-tavolo div.sm.sm-molti .sm-posto { gap: .3vh 1vw; }
+.tv-tavolo div.sm.sm-molti .sm-nome { font-size: 1em; }
+.tv-tavolo div.sm.sm-molti .sm-posto .pedina.avatar { width: 1.9rem; height: 1.9rem; }
