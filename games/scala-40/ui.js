@@ -168,15 +168,55 @@ function players(st){
   return Array.from({ length: v.seats }, (_, p) => p).filter((p) => p !== me).map((p) => {
     const out = v.out[p];
     // lo stato in una targhetta (parola e tono fisso): fuori dalla partita, ha aperto; il mazziere con la sua icona
-    const status = out ? targhetta('Fuori') : v.opened[p] ? targhetta('Aperto', { ico: 'spunta', tono: 'ok' }) : '';
+    const status = out ? targhetta('Fuori') : v.opened[p] ? targhetta('Aperto', { ico: 'spunta', tono: 'ok', voce: 'Aperto', classe: 's4-stato-aperto' }) : '';
     const score = v.limit === UNA_MANO || !v.scores[p] ? '' : conta('punti', v.scores[p], points(v.scores[p]), { piccola: true, classe: 's4-punti' });   // R12: solo se più di 0
-    return `<div class="s4-posto${v.turn === p ? ' turno' : ''}${out ? ' s4-fuori' : ''}">
+    return `<div class="t-posto s4-posto${v.turn === p ? ' turno' : ''}${out ? ' s4-fuori' : ''}">
       <span class="s4-chi chi${conSegno(st, p)}">${pedina(st, p)}<span class="s4-nome chi-nome">${esc(nameOf(st, p))}</span>${segniPosto(st, p)}</span>
       ${p === v.dealer && !out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 's4-ruolo' }) : ''}
       <span class="conti-riga">${out ? '' : conta('carte', v.handCounts[p], `${cardsText(v.handCounts[p])} in mano`, { piccola: true, classe: 's4-carte' })}${score}</span>
       ${status}
     </div>`;
   }).join('');
+}
+
+/**
+ * Sulla TV niente scorre: i giochi in tavola devono stare nel panno (audit visivo del 10/12, punto 6: in sei uscivano in
+ * basso). Qui si stima, con le misure di style.css su uno schermo 16:9 (in px a 1920×1080), quanto posto resta sotto la
+ * fila dei posti e quante righe servono ai gruppi; si prende la carta più grande che ci sta, su una colonna di gruppi o
+ * su due. Sul telefono queste misure non contano (i giochi lì scorrono dentro la loro area).
+ * → { k: quanto è larga la carta rispetto a quella del tavolo (--s4-k), col: colonne di gruppi }
+ */
+const MISURE_TV = [0.56, 0.5, 0.46, 0.42, 0.38, 0.34, 0.31, 0.28, 0.26].flatMap((k) => [[1, k], [2, k]]);
+export function misuraTV(v, owners, nomi = []){
+  const n = v.seats;
+  // la fila dei posti: pedina e nome 88, «Mazziere» e lo stato 49, ogni pillola 79. In cinque e in sei ogni cosa sta
+  // su una riga sua; in quattro «Mazziere» sta accanto a un nome corto e le due pillole accanto, se i punti hanno due
+  // cifre; in due e in tre le righe sono al più due e tre
+  const punti = (p) => (v.limit !== UNA_MANO && v.scores[p] ? v.scores[p] : 0);
+  const stato = (p) => (v.out[p] || v.opened[p] ? 49 : 0);
+  const mazziere = (p) => p === v.dealer && !v.out[p];
+  const posto = n === 4
+    ? (p) => 100 + (mazziere(p) && String(nomi[p] || '').length > 9 ? 49 : 0) + 79 * (v.out[p] || !punti(p) ? 1 : punti(p) > 99 ? 2 : 1) + stato(p)
+    : (p) => 100 + (mazziere(p) ? 49 : 0) + (v.out[p] ? 0 : 79) + (punti(p) ? 79 : 0) + stato(p);
+  const fila = n <= 2 ? 174 : n === 3 ? 228 : Math.max(...Array.from({ length: n }, (_, p) => posto(p)));
+  const alto = 773 - fila - 8;
+  const gruppi = owners.map((p) => v.melds.filter((m) => m.owner === p).map((m) => m.cards.length)).filter((g) => g.length);
+  if (!gruppi.length) return { k: 0.56, col: 1 };
+  for (const [col, k] of MISURE_TV){
+    const c = 183.6 * k, largo = col === 1 ? 1246 : 534;
+    const alti = gruppi.map((g) => {
+      let righe = 1, x = 0;
+      for (const carte of g){
+        const w = c * (1 + 0.38 * (carte - 1));
+        if (x && x + 16 + w > largo){ righe++; x = w; } else x += (x ? 16 : 0) + w;
+      }
+      return righe * 1.9 * c + (righe - 1) * 6;
+    });
+    let tot = 0, file = 0;
+    for (let i = 0; i < alti.length; i += col){ tot += Math.max(...alti.slice(i, i + col)); file++; }
+    if (tot + (file - 1) * 13 <= alto) return { k, col };
+  }
+  return { k: 0.26, col: 2 };
 }
 
 export default {
@@ -225,8 +265,8 @@ export default {
     const pozzo = v.pozzo ? cardHTML(v.pozzo) : '<span class="s4-vuoto"></span>';
     const centre = v.summary && (v.phase === 'riepilogo' || v.phase === 'over') ? summaryHTML(st)
       : `<div class="s4-calate" role="group" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}</div>`;
-    const density = v.melds.length > 14 ? 's4-d2' : v.melds.length > 8 ? 's4-d1' : '';
-    return `<div class="s4 s4-n${n} ${density}">
+    const d = misuraTV(v, owners, Array.from({ length: n }, (_, p) => nameOf(st, p)));
+    return `<div class="s4 s4-n${n}${d.col > 1 ? ' s4-col2' : ''}" style="--s4-k:${d.k}">
       <div class="s4-giocatori">${players(st)}</div>
       <div class="s4-centro">
         ${centre}

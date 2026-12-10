@@ -115,6 +115,10 @@
 .tv-tavolo .mr-detto > span { font-size: 1.25em; }
 .tv-tavolo .mr-detto .mr-poi, .tv-tavolo .mr-detto .mr-affare { font-size: .95em; }
 .tv-tavolo .mr-giocatori { gap: 1vh .7vw; }
+/* la targa del posto (tavolo.css) qui riempie la sua casella della griglia e tiene i margini stretti di prima: con
+   quelli larghi della targa comune, in 6 e in 8, i nomi finivano sui conti. Sta prima delle regole per i tavoli
+   affollati, che la stringono ancora */
+.tv-tavolo .mr-posto.t-posto { align-self: stretch; justify-self: stretch; padding: 6px 4px; border-radius: var(--r-2); }
 .tv-tavolo .mr-molti .mr-posto { font-size: .8em; padding: .5vh .3vw; }
 /* TV: «Mercante» accanto al nome, come nell'elenco da 7 posti; quando non c'è posto va sotto. Sul bordo in alto del
    posto copriva la pedina (revisione del 06/12) */
@@ -147,6 +151,11 @@
 /* ancora di più (ui.js, TANTISSIME_VENDITE): resta il disegno della carta, il nome si toglie */
 .tv-tavolo .mr-tantissime .mr-offerta-nome { display: none; }
 .tv-tavolo .mr-tantissime .mr-offerta-voce { --fw: 1.9em; }
+/* una folla di vendite (ui.js, FOLLA_VENDITE): del prezzo restano il gettone e il numero, e la fila non sale mai
+   sopra i posti: ciò che non sta in tre righe resta sotto il bordo della fila (le carte in vendita si vedono anche sul
+   posto di chi vende, sul fondo chiaro) */
+.tv-tavolo .mr-folla .mr-vendite .mr-u { display: none; }
+.tv-tavolo .mr-folla .mr-vendite { max-height: calc(3 * 2.5em + 8px); overflow: hidden; }
 /* da 7 posti anche la testa si abbassa: premi e gettoni in tavola più piccoli, così vendite e posti stanno sotto */
 .tv-tavolo .mr-file .mr-premio { --fw: 5vh; }
 .tv-tavolo .mr-file .mr-monte b { font-size: 1.6em; }
@@ -189,23 +198,43 @@
 .tel-tavolo .mr-giocatori, .tel-tavolo .mr-c5 .mr-giocatori, .tel-tavolo .mr-c6 .mr-giocatori, .tel-tavolo .mr-c7 .mr-giocatori,
 .tel-tavolo .mr-c8 .mr-giocatori, .tel-tavolo .mr-c9 .mr-giocatori, .tel-tavolo .mr-c10 .mr-giocatori { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden;
   overscroll-behavior-x: contain; padding: 10px 0 2px; }
-.tel-tavolo .mr-posto { flex: none; position: relative; padding: 8px 10px 6px; }
+.tel-tavolo .mr-posto.t-posto { flex: none; position: relative; padding: 6px 8px 5px; gap: 3px; border-radius: 14px; }
 .tel-tavolo .mr-posto:first-child { margin-left: auto; }
 .tel-tavolo .mr-posto:last-child { margin-right: auto; }
 .tel-tavolo .mr-chi { gap: 6px; }
 /* gettoni sopra, carte sotto: affiancati, il secondo posto usciva dallo schermo con «25 gett…» (revisione del 06/12);
    il valore resta intero, mai con i puntini */
-.tel-tavolo .mr-conti { flex-direction: column; align-items: center; flex-wrap: nowrap; gap: 4px; }
-.tel-tavolo .mr-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+.tel-tavolo .mr-conti { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 4px; }
+.tel-tavolo .mr-conti .conta.piccola { height: 1.5rem; padding: 0 .375rem; gap: .2rem; font-size: .875rem; }
+.tel-tavolo .mr-conti .conta.piccola .ico { width: .875rem; height: .875rem; }
+.tel-tavolo .mr-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; }
+.tel-tavolo .mr-posto .chi-nome { font-size: .875rem; overflow: visible; }
+/* tavolo comune (tavolo.css): la fila dei posti sta in alto, come negli altri giochi; sotto i gettoni in tavola, i
+   premi e che cosa succede. Con più di tre posti la fila scorre di lato: il bordo destro sfuma, così si capisce che
+   continua, e in fondo c'è uno spazio perché l'ultimo posto esca dalla sfumatura */
+.tel-tavolo .mr-giocatori { order: -1; }
+.tel-tavolo .mr-scorre .mr-giocatori { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), rgba(0, 0, 0, .15)); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), rgba(0, 0, 0, .15)); }
+.tel-tavolo .mr-scorre .mr-giocatori::after { content: ''; flex: 0 0 24px; }
+.tel-tavolo .mr-scorre .mr-posto:last-child { margin-right: 0; }
+/* le figure al centro del tavolo: larghe quanto serve al nome intero su due righe, e basse */
+.tel-tavolo .mr-centro .mr-fig { --fw: 74px; height: calc(var(--fw) * 1.12); }
+.tel-tavolo .mr-centro .mr-fig .mr-emoji { font-size: calc(var(--fw) * .4); }
 .tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; background: var(--verde-950); }
 .tel-tavolo .mr-premio { gap: 2px; padding: 4px 8px; }
 .tel-tavolo .mr-monte { gap: 2px; padding: 4px 12px; }
-.tel-tavolo .mr-grande { --fw: 60px; }
+.tel-tavolo .mr-grande { --fw: 74px; }
 .tel-tavolo .mr-centro { padding: 2px 0; }
 .tel-tavolo .mr-scena { gap: var(--spazio-1) var(--spazio-2); }
 /* la mano (le tue figure, il mercato, le offerte) scorre dentro di sé: qualcosa meno del 62% comune lascia al tavolo
    l'altezza per testa, centro e posti anche durante l'asta (a 390×844 servono 297 px) */
 .tel.gioco-mercante-in-rete .tel-mano { max-height: 57%; }
+/* telefono in verticale: il panno è alto quanto ciò che contiene (posti, testa, centro) e il resto è della mano; prima
+   il panno teneva una parte fissa e a 360×640 la fila dei posti finiva sotto il bordo, o le tue carte sparivano. Il
+   panno non passa mai il 56% dello schermo: oltre, scorre dentro di sé */
+@media (orientation: portrait) {
+  .tel.gioco-mercante-in-rete:not(.alla-fine) > .tel-tavolo { flex: 0 1 auto; min-height: 0; max-height: 56%; }
+  .tel.gioco-mercante-in-rete:not(.alla-fine) > .tel-mano { flex: 1 1 0; max-height: none; min-height: 0; }
+}
 /* computer e schermi larghi: testa e centro su una riga, i posti sotto */
 @media (orientation: landscape) {
   .tel-tavolo .mr { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--spazio-3); }
@@ -250,13 +279,17 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
    prezzi): le tue carte in vendita con il cartellino (si trascinano in mano
    o si toccano per ritirarle); vuoto, un posto tratteggiato. Si accende quando ci si porta una carta (gesti.css): il
    margine attorno lascia vedere l'anello, che lo scorrimento della mano taglierebbe; quello delle tue carte sta dentro */
-.mr-banco { flex: none; --fw: min(12vw, 52px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px var(--spazio-1);
+.mr-banco { flex: none; --fw: min(20.5vw, 80px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px var(--spazio-1);
   margin: 8px 10px var(--spazio-1); padding: 6px 8px; border: 2px dashed var(--linea-forte); border-radius: var(--r-3); }
 /* sul banco il cartellino col prezzo sta sotto la carta, con l'unità sotto il numero: a cavallo della carta i
    cartellini si coprivano fra loro e coprivano i nomi delle figure (valutazione 3) */
 .mr-banco .mr-mia .mr-cartellino { max-width: calc(var(--fw) + 12px); padding: 0 4px; line-height: 1.1; border-radius: var(--r-1); }
 .mr-banco > .mr-etichetta { flex: none; }
-.mr-banco-vuoto { display: block; width: var(--fw); height: calc(var(--fw) * 1.35); border: 2px dashed var(--linea-forte); border-radius: calc(var(--fw) * .12); }
+/* sul banco le figure sono larghe e basse: il disegno piccolo e sotto il nome intero (in una figura da 43 px il nome
+   era tagliato) */
+.mr-banco .mr-fig { height: auto; min-height: calc(var(--fw) * .78); padding-top: 2px; padding-bottom: 3px; }
+.mr-banco .mr-emoji { font-size: 1.375rem; }
+.mr-banco-vuoto { display: block; width: var(--fw); height: calc(var(--fw) * .78); border: 2px dashed var(--linea-forte); border-radius: calc(var(--fw) * .12); }
 .mr-banco .mr-mia { cursor: pointer; }
 .mr-banco.acceso { outline-offset: 2px; }
 .mr-banco.acceso.sotto { outline-offset: 5px; }
@@ -272,7 +305,11 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 
 /* figure piccole (premi, elenchi): il nome sta nell'etichetta; dentro la figura sarebbe di 5 px */
 .tel .mr-piccola .mr-fig-nome { display: none; }
-.tel .mr-fig-nome { font-size: max(var(--fs-1), calc(var(--fw) * .135)); }
+/* il nome della figura si legge intero (audit visivo, 1: «La Tartar», «La Bicicle», «Il Panett»): va a capo fra le
+   parole, prende tutta la larghezza della figura e resta di 13 px, il minimo dei testi sul telefono (la parola più
+   lunga, «Campanella», a 13 px è larga 65,5 px: sta nelle figure da 74 px in su, cioè al centro, nel banco e in mano
+   da 360 px di schermo) */
+.tel .mr-fig-nome { font-size: var(--fs-1); line-height: 1.08; letter-spacing: -.15px; margin: 0 calc(var(--fw) * -.035); max-width: none; padding: 0 .08em; }
 
 /* ---- gettoni con la parola (14 §1: icona + numero solo per persone e minuti) ---- */
 .mr-gett { display: inline-flex; align-items: center; gap: .2em; white-space: nowrap; }
@@ -291,3 +328,21 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 .mr-monte b .mr-gett, .mr-premio .mr-gett { flex-wrap: wrap; justify-content: center; row-gap: 2px; }
 .mr-monte b .mr-u, .mr-premio .mr-u { flex-basis: 100%; text-align: center; }
 .tv-tavolo .mr-detto { min-width: 0; }
+
+/* telefoni bassi (640): il tavolo prende metà schermo (la mano scorre dentro di sé) e le figure al centro sono un po'
+   più basse, così la fila dei posti, la testa e il centro stanno nel panno */
+@media (orientation: portrait) and (max-height: 700px) {
+  .tel.gioco-mercante-in-rete .tel-tavolo { padding-top: 8px; padding-bottom: 6px; }
+  .tel-tavolo .mr { gap: 4px; }
+  .tel-tavolo .mr-giocatori { padding-top: 8px; padding-bottom: 0; }
+  .tel-tavolo .mr-posto.t-posto { padding: 4px 8px 3px; gap: 2px; }
+  .tel-tavolo .mr-posto .pedina.avatar { width: 1.625rem; height: 1.625rem; }
+  .tel-tavolo .mr-conti .conta.piccola { height: 1.375rem; }
+  .tel-tavolo .mr-monte, .tel-tavolo .mr-premio { gap: 0; padding-top: 2px; padding-bottom: 2px; }
+  .tel-tavolo .mr-monte b { font-size: 1.4em; }
+  .tel-tavolo .mr-monte .mr-etichetta { font-size: var(--fs-1); }
+  .tel-tavolo .mr-centro { padding: 0; }
+  .tel-tavolo .mr-centro .mr-fig { height: calc(var(--fw) * .95); }
+}
+/* la barra delle azioni vuota non tiene il suo posto: è posto in più per le tue carte */
+.tel.gioco-mercante-in-rete .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }

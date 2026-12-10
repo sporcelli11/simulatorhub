@@ -73,11 +73,23 @@
 .tv-tavolo .s4 { gap: 1.6vh; }
 .tv-tavolo .s4-ultima { font-size: 1.1em; }
 .tv-tavolo .s4-calate { overflow: hidden; }
+/* TV: i giochi in tavola restano nel panno (audit visivo, 6: in sei uscivano in basso). ui.js stima quante righe servono
+   e sceglie la misura delle carte (--s4-k) e, quando una colonna non basta, due colonne di gruppi (.s4-col2) */
+.tv-tavolo .s4-di { width: 7vw; }
+.tv-tavolo .s4-giochi { gap: .56vh 1.5vh; }
+.tv-tavolo .s4-calate { gap: 1.2vh; }
+.tv-tavolo .s4-col2 .s4-calate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: min-content; align-content: start; gap: 1.2vh 1.5vw; }
+/* la targa del posto (tavolo.css) qui riempie la sua parte della fila, come prima */
+.tv-tavolo .s4-posto.t-posto { align-self: stretch; justify-self: stretch; padding: 6px 12px; border-radius: var(--r-2); }
 
 /* ---- telefono: il tavolo in piccolo (il tuo posto non c'è; regola e ultima mossa restano sulla TV) ---- */
 .tel-tavolo .s4 { font-size: 1rem; gap: 6px; overflow: auto; }
-.tel-tavolo .s4-giocatori { overflow-x: auto; gap: 6px; }
-.tel-tavolo .s4-posto { flex: 1 0 auto; padding: 4px 8px; gap: 4px 6px; }
+/* i posti vanno a capo dentro il panno (prima la fila usciva a destra e scorreva senza farlo capire: audit visivo, 5) */
+.tel-tavolo .s4-giocatori { flex-wrap: wrap; gap: 6px; }
+.tel-tavolo .s4-posto { flex: 1 1 auto; padding: 4px 8px; gap: 4px 6px; }
+/* il nome del gioco su una riga sola: «Scala» sopra «40» non si leggeva come un nome; se non sta, partita.js lo
+   toglie alla vista (resta nel menu e per il lettore di schermo) */
+.tel.gioco-scala-40 .tel-gioco { display: block; white-space: nowrap; }
 .tel-tavolo .s4-ultima, .tel-tavolo .s4-niente { display: none; }
 .tel-tavolo .s4-centro { flex-direction: column; gap: 6px; }
 .tel-tavolo .s4-lato { order: -1; width: auto; flex-direction: row; align-items: center; text-align: left; gap: var(--spazio-1); }
@@ -161,17 +173,32 @@
   .tel.compatto .tel-barra { padding-top: .5rem; }
   .tel.compatto .tel-tavolo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 6px 12px 0; }
   .tel.compatto .tel-tavolo > .s4 { flex: 1 1 auto; min-height: 0; height: auto; overflow: hidden; gap: 6px; }
-  .tel.compatto .tel-tavolo .s4-giocatori { flex-wrap: wrap; overflow: visible; gap: 4px; }
-  .tel.compatto .tel-tavolo .s4-posto { flex: 0 1 auto; flex-wrap: nowrap; padding: 3px 8px 3px 4px; gap: 6px; }
+  /* tavolo comune (11 §4.3): i posti degli altri sono targhe in una griglia, tutte in vista senza scorrere. Una targa:
+     pedina e nome, sotto carte in mano e punti; chi ha aperto ha la spunta verde sull'angolo (in cinque e in sei non
+     c'è posto per la parola, che resta per il lettore di schermo); di chi è il turno lo dice il bordo d'oro. */
+  .tel.compatto .tel-tavolo .s4-giocatori { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; overflow: visible; padding: 3px 5px 0; }
+  .tel.compatto .tel-tavolo .s4-n2 .s4-giocatori { grid-template-columns: minmax(0, 1fr); }
+  .tel.compatto .tel-tavolo .s4-n3 .s4-giocatori, .tel.compatto .tel-tavolo .s4-n5 .s4-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tel.compatto .tel-tavolo .s4-posto.t-posto { position: relative; min-width: 0; flex-wrap: wrap; justify-content: center; align-items: center; padding: 4px; gap: 2px 8px; border-radius: 14px; }
   .tel.compatto .tel-tavolo .s4-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; box-shadow: 0 0 0 2px var(--avorio); }
-  .tel.compatto .tel-tavolo .s4-posto.turno .pedina { box-shadow: 0 0 0 2px var(--oro-400), 0 0 0 5px rgba(242, 179, 61, .35); }
-  .tel.compatto .tel-tavolo .s4-chi { gap: 6px; min-width: 0; }
-  .tel.compatto .tel-tavolo .s4-posto .conta.piccola { height: 1.625rem; padding: 0 .5rem; }
+  .tel.compatto .tel-tavolo .s4-posto.turno .pedina { box-shadow: 0 0 0 2px var(--oro-400); }
+  .tel.compatto .tel-tavolo .s4-chi { gap: 5px; min-width: 0; max-width: 100%; }
+  .tel.compatto .tel-tavolo .s4-chi .chi-nome { font-size: .875rem; }
+  .tel.compatto .tel-tavolo .s4-posto .conti-riga { flex-wrap: nowrap; gap: 8px; }
+  .tel.compatto .tel-tavolo .s4-posto .conta.piccola { height: 1.375rem; padding: 0; gap: .2rem; font-size: .875rem; background: none; box-shadow: none; }
+  .tel.compatto .tel-tavolo .s4-posto .conta.piccola .ico { width: .875rem; height: .875rem; }
   .tel.compatto .tel-tavolo .s4-posto .conta-parola { display: none; }
-  /* il mazziere si vede sulla TV; qui tolto per tenere i posti su una riga */
+  /* il mazziere si vede sulla TV; qui tolto per tenere le targhe basse */
   .tel.compatto .tel-tavolo .s4-ruolo { display: none; }
   .tel.compatto .tel-tavolo .s4-posto .targhetta, .tel.compatto .tel-tavolo .s4-posto .segno-posto { font-size: .8125rem; padding: .1em .45em; }
   .tel.compatto .tel-tavolo .s4-posto .targhetta .ico { width: .9rem; height: .9rem; }
+  /* «Aperto» in quattro, cinque e sei: la spunta in un tondo verde sull'angolo della targa */
+  .tel.compatto .tel-tavolo .s4-n4 .s4-stato-aperto, .tel.compatto .tel-tavolo .s4-n5 .s4-stato-aperto, .tel.compatto .tel-tavolo .s4-n6 .s4-stato-aperto {
+    position: absolute; top: -3px; right: -3px; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin: 0; padding: 0; border-radius: 50%;
+    background: var(--verde-950); box-shadow: 0 0 0 2px var(--ok); }
+  .tel.compatto .tel-tavolo .s4-n4 .s4-stato-aperto > span[aria-hidden], .tel.compatto .tel-tavolo .s4-n5 .s4-stato-aperto > span[aria-hidden],
+  .tel.compatto .tel-tavolo .s4-n6 .s4-stato-aperto > span[aria-hidden] { display: none; }
+  .tel.compatto .tel-tavolo .s4-n4 .s4-stato-aperto .ico, .tel.compatto .tel-tavolo .s4-n5 .s4-stato-aperto .ico, .tel.compatto .tel-tavolo .s4-n6 .s4-stato-aperto .ico { margin: 0; }
   .tel.compatto .tel-tavolo .s4-centro { flex: 1 1 auto; min-height: 0; gap: 6px; }
   /* tallone e pozzo: la carta e il numero sopra; il nome è nell'etichetta */
   .tel.compatto .tel-tavolo .s4-lato { flex: none; justify-content: center; }
