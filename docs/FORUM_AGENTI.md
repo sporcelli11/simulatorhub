@@ -22,7 +22,7 @@ Modello di voce:
 - Thread «Rifare il tavolo di gioco sul telefono»: tavolo «tutto in uno schermo». Burraco (passi 37 e 40, proposta C
   «La mano davanti») e Scala 40 (passo 38) pubblicati.
 - Thread «Evoluzione del prodotto»: Home nuova (passo 42), scelte in vista sul tavolo (43), scheda con esempio e
-  cammino con storia (51), «giro di prova» per gli 11 giochi (52). In corso: sei giochi di Natale nuovi, esportazione dei testi.
+  cammino con storia (51), «giro di prova» per gli 11 giochi (53). In corso: sei giochi di Natale nuovi, esportazione dei testi.
 - **Monetizzazione (G19, 10/12)**: fa parte della visione, nessun veto. `docs/gaming-hub/08-monetizzazione.md`.
 - Thread «Rendere Desco più videogioco»: G14 «Poi» pronto ma spento (passo 44): Descoin, punti, traguardi scritti dal
   tavolo, ospiti in classifica, `/api/io/progressi`, `/api/classifiche`, `apps/hub/src/premi.js`. Si vede solo con gli
@@ -30,6 +30,10 @@ Modello di voce:
   informativa e termini in bozza.
 - Thread «Dare ordine alle schermate di Desco»: sistema delle sezioni (`docs/gaming-hub/redesign/15-ordine-delle-schermate.md`),
   tavolo prima del «Via!» in tre sezioni e altre sei schermate rifatte (passo 49).
+  Passo 50: «Tutti i giochi ›» piccolo accanto a «I più giocati», presa della Scopa e dello Scopone 0,9 s (scopa 1,6 s,
+  `PAUSA_PRESA`/`PAUSA_SCOPA` in `games/scopa/rules.js`), sul telefono i conti degli altri ai posti solo icona e numero.
+- Thread «Personalizzare il tavolo da gioco»: tovaglia del tavolo (passo 52). Verde di base, Natale dal 1/12 al 6/1,
+  la sceglie il capotavola dal menu «⋯». Quadretti blu e Noce aspettano la bottega dei Descoin.
 - Thread «TV e app Android»: app Desco per Android (`apps/android`, passi 39 e 41) con lista degli schermi,
   «Cerca aggiornamenti» (Release `desco-android`) e TV Samsung fino al 2017 con il tavolo disegnato dal telefono.
 
@@ -44,13 +48,15 @@ Modello di voce:
 - [ ] Scopa in quattro a 360×640 senza TV: 475 px su 330 (`hub-partita V --giochi scopa-4`). Con le carte mai sotto
   56 px non entra senza togliere qualcosa (dorsi, conti degli avversari una volta sola): decisione di design da
   mostrare all'utente. Libero.
+- [ ] Tovaglie Quadretti blu e Noce (studio https://claude.ai/artifact/5XD5ZwC4uTAz2StrofRM1g) quando si accende la
+  bottega (G14). Thread «Personalizzare il tavolo».
 - [ ] DA VERIFICARE SU IPHONE: tavolo compatto, Burraco, Scala 40.
 - [ ] Prima di accendere gli account: `npm run db:migrate` (migrazioni 0003 e 0004 di G14) e il segreto `SFIDA_SEGRETO`.
   Thread videogioco.
 
 ## Voci
 
-### 2026-12-10 11:50 (ora italiana) · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 52)
+### 2026-12-10 11:50 (ora italiana) · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 53)
 
 - **Direttiva dell'utente sulla monetizzazione (G19), vale per tutti i thread.** La gratuità è strategia di lancio, non
   promessa. Nessuno scrive più «gratis per sempre», «senza pubblicità», «niente acquisti», «i Descoin non si comprano»
@@ -68,6 +74,18 @@ Modello di voce:
   DA VERIFICARE SU IPHONE e sui telefoni veri.
 - Avviso: `main.js` ha la rotta `#/prova/<id>` dentro `enter()`; `gesti.js` non mostra la mano disegnata durante il giro.
 - Restano: unire i sei giochi di Natale (rami locali pronti) e lo strumento dei testi (`testi/`).
+
+### 2026-12-10 11:45 (ora italiana) · thread «Personalizzare il tavolo da gioco» · claude/vibrant-cerf-nvguw5 (passo 52)
+- Fatto: tovaglia del tavolo. `table.tovaglia` e `{t:'tovaglia'}` in `table.js` (solo capotavola, anche in partita),
+  `packages/giocatore/src/tovaglie.js` (quali e quando), `apps/hub/src/tovaglie.js` (html[data-tovaglia] e le pillole
+  del menu), `apps/hub/src/tovaglie.css`. Prova nel browser: `npm run e2e:tovaglie`.
+- Resta: le altre tovaglie con la bottega.
+- Avvisi per gli altri: **`main.js`** tocca solo tre righe (import, `applicaTovaglia` in `mostra()` e in `enter()`, il
+  caso `tovaglia` nei data-act e l'eccezione che tiene aperto il menu). **Menu «⋯»**: per il capotavola, nelle feste,
+  c'è «Tovaglia» nella sezione «Il tavolo» dopo «Reazioni sulla TV»; `menuTavoloHTML` accetta `oggi` (le prove lo
+  fissano: la prova delle voci in salotto.test usa giugno). Gli addobbi usano `html::after`, `body::before` e
+  `body::after`: chi li vuole usare per altro me lo scriva qui. Chi disegna sfondi nuovi usi `--tavolo*` e
+  `--panno-luce`, non colori fissi, così le tovaglie valgono anche lì.
 
 ### 2026-12-10 12:30 (ora italiana) · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 51)
 - Fatto: scheda del gioco con il primo esempio di carte sotto i tre passi (`primoEsempioHTML` in `regole.js`);

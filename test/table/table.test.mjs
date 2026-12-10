@@ -557,6 +557,35 @@ test('tavolo: una mossa del computer non valida, o un errore del computer, non f
   assert.deepEqual(table.match.state.giocate, ['b0', 'a1', 'a0', 'a1']);
 });
 
+// la tovaglia del tavolo (packages/giocatore/src/tovaglie.js): la sceglie il capotavola, anche in partita; la vedono
+// tutti, la TV compresa; Natale solo dal 1° dicembre al 6 gennaio, poi il tavolo torna verde da solo
+test('tavolo: tovaglia Verde o Natale: la sceglie il capotavola, la vedono tutti, fuori stagione torna verde', async () => {
+  const { table, atts } = await seated(['Anna', 'Bruno']);
+  const [anna, bruno] = atts;
+  const dicembre = new Date(2026, 11, 10).getTime(), giugno = new Date(2026, 5, 1).getTime();
+  assert.equal(stateFor(table, bruno, { games }).table.tovaglia, 'verde', 'il verde è il tavolo di base');
+  assert.equal((await send(table, bruno, { t: 'tovaglia', tovaglia: 'natale' }, dicembre)).error, 'capotavola');
+  assert.equal((await send(table, anna, { t: 'tovaglia', tovaglia: 'oro' }, dicembre)).error, 'tovaglia');
+  assert.equal((await send(table, anna, { t: 'tovaglia', tovaglia: 'toString' }, dicembre)).error, 'tovaglia');
+  assert.equal((await send(table, anna, { t: 'tovaglia' }, dicembre)).error, 'tovaglia');
+  assert.equal((await send(table, anna, { t: 'tovaglia', tovaglia: 'natale' }, giugno)).error, 'tovaglia', 'a giugno Natale non c\'è');
+  assert.ok((await send(table, anna, { t: 'tovaglia', tovaglia: 'natale' }, dicembre)).ok);
+  assert.equal(table.tovaglia, 'natale');
+  // in partita si cambia lo stesso: si guarda e basta
+  await send(table, anna, { t: 'gioco', game: 'briscola' });
+  assert.ok((await send(table, anna, { t: 'via' }, 5000)).ok);
+  assert.ok((await send(table, anna, { t: 'tovaglia', tovaglia: 'verde' }, dicembre)).ok);
+  assert.ok((await send(table, anna, { t: 'tovaglia', tovaglia: 'natale' }, dicembre)).ok);
+  const { tovagliaDelTavolo } = await import('../../packages/giocatore/src/tovaglie.js');
+  assert.equal(tovagliaDelTavolo('natale', new Date(dicembre)), 'natale');
+  assert.equal(tovagliaDelTavolo('natale', new Date(2027, 0, 6)), 'natale', 'fino all\'Epifania');
+  assert.equal(tovagliaDelTavolo('natale', new Date(2027, 0, 7)), 'verde', 'dopo torna verde da solo');
+  assert.equal(tovagliaDelTavolo(undefined), 'verde', 'i tavoli di prima sono verdi');
+  assert.equal(tovagliaDelTavolo('hasOwnProperty'), 'verde');
+  // nello stato di tutti, TV compresa (oggi: la data vera decide se Natale c'è)
+  assert.equal(stateFor(table, { role: 'tv' }, { games }).table.tovaglia, tovagliaDelTavolo('natale'));
+});
+
 // 01-voce-degli-utenti.md, voce 28 «Ritmo calmo» (schema P12): il capotavola lo sceglie prima della partita, il tavolo
 // lo scrive nello stato di tutti, il computer aspetta il doppio (anche dopo il riepilogo di una mano)
 test('tavolo: ritmo «normale» o «calmo»: lo sceglie il capotavola fuori dalla partita, lo vedono tutti, il computer aspetta il doppio', async () => {

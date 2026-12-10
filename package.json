@@ -21,6 +21,7 @@
     "e2e:giochi": "vite build && node tools/e2e/hub-giochi.mjs",
     "e2e:prova": "vite build && node tools/e2e/hub-prova.mjs",
     "e2e:design": "vite build && node tools/e2e/design-check.mjs",
+    "e2e:tovaglie": "vite build && node tools/e2e/hub-tovaglie.mjs",
     "e2e:leghe": "vite build && node tools/e2e/hub-leghe.mjs && LARGO=360 node tools/e2e/hub-leghe.mjs",
     "config:controlla": "node services/api/src/config-cli.js",
     "test:db": "node tools/db/prove-db.mjs",

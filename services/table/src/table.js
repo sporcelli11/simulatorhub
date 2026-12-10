@@ -67,6 +67,7 @@ import { createMatch, resolveOptions, seatsAllowed, seatsMessage, RuleError } fr
 import { newSeed } from '../../../packages/engine/src/rng.js';
 import { impronta, semePartita, isNumero } from '../../../packages/engine/src/sigillo.js';
 import { hashOspite, giornoDi, giocoSfida, semeSfida, LIVELLO_SFIDA } from '../../../packages/giocatore/src/sfida.js';
+import { TOVAGLIE, tovagliaDisponibile, tovagliaDelTavolo } from '../../../packages/giocatore/src/tovaglie.js';
 import { animaleValido, coloreValido, coloreLibero } from '../../../packages/giocatore/src/avatar.js';
 import { nomeOffensivo } from '../../../packages/giocatore/src/nomi.js';
 import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages/giocatore/src/reazioni.js';
@@ -709,6 +710,14 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       table.ritmo = msg.ritmo;
       return done();
     }
+    // la tovaglia del tavolo (packages/giocatore/src/tovaglie.js): la sceglie il capotavola, anche in partita (si guarda e
+    // basta, non cambia niente del gioco); solo quelle che oggi ci sono
+    case 'tovaglia': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (typeof msg.tovaglia !== 'string' || !TOVAGLIE.includes(msg.tovaglia) || !tovagliaDisponibile(msg.tovaglia, new Date(now))) return fail('tovaglia', 'Questa tovaglia oggi non c’è.');
+      table.tovaglia = msg.tovaglia;
+      return done();
+    }
     case 'salotto': {
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       if (table.phase === 'partita') rapportoInterrotta(table, me, now);   // «Interrompi»: in una partita di lega resta scritto
@@ -777,7 +786,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', tovaglia: tovagliaDelTavolo(table.tovaglia), reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       serata: table.serata?.partite > 0 ? { partite: table.serata.partite, voci: table.members.map((m) => ({ id: m.id, n: table.serata.vittorie[m.id] || 0 })) } : null,

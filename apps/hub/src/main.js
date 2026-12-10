@@ -53,6 +53,7 @@ import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, po
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { adattaColonne } from './colonne.js';
 import { tvScreen } from './tv.js';
+import { applicaTovaglia } from './tovaglie.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
@@ -218,6 +219,7 @@ function suoniDelloStato(st){
 /** Uno stato (o un fotogramma) della coda diventa quello sullo schermo (coda.js). */
 function mostra(st){
   shown = st;
+  applicaTovaglia(st.table.tovaglia);   // la tovaglia scelta dal capotavola (tovaglie.js), uguale su TV e telefoni
   spazio = contaPartite(shown);
   // la scelta sopravvive all'aggiornamento solo se ha ancora senso; i giochi che scelgono più carte decidono da sé (keep)
   const kept = UI[shown.table.game]?.keep;
@@ -310,6 +312,7 @@ function enter(r){
   nomeRifiutato = false;
   gesti.azzera();
   conn?.close(); conn = null; shown = null; coda.svuota(); sel = null; link = 'ok'; lastError = '';
+  applicaTovaglia(null);
   helloKey = null; lastPhase = null; scambio = null; riprendo = null; chiesta = null;
   turno.azzera();
   if (leaving && leaving !== r.code) leaving = null;
@@ -543,7 +546,7 @@ document.addEventListener('click', (e) => {
   // sfida del giorno (G14): un tavolo da soli contro il computer; il tavolo mette gioco, regole e computer del giorno
   if (act === 'sfida-gioca') return openTable({ game: a.dataset.gioco, contro: 'computer', sfida: true });
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
-  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni') chiudiPiano(document.getElementById('menu-tavolo'));
+  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni' && act !== 'tovaglia') chiudiPiano(document.getElementById('menu-tavolo'));
   switch (act){
     case 'filtro': return filtraCatalogo(a);
     case 'schermo-tavolo': return openTable(null, { schermo: true });
@@ -584,6 +587,8 @@ document.addEventListener('click', (e) => {
     case 'ritmo':
       if (conn && shown?.me?.capo) conn.send({ t: 'ritmo', ritmo: a.dataset.val });
       return;
+    // la tovaglia del tavolo (tovaglie.js): la manda il capotavola, anche in partita
+    case 'tovaglia': if (conn && shown?.me?.capo) conn.send({ t: 'tovaglia', tovaglia: a.dataset.val }); return;
     // «Dove si vede il tavolo»: la TV prova subito a collegarsi (il tocco è il gesto che il browser chiede)
     case 'dove':
       memo.set(`desco.modo.${r.code}`, a.dataset.val === 'tv' ? 'tv' : 'telefoni');

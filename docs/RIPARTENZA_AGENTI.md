@@ -650,7 +650,12 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prove: `npm test` verdi; L1 tavolo, sigillo, sostituto, ritmo, leghe, giochi e design-check verdi.
 - Prossimo passo: le osservazioni dell'utente sui telefoni veri.
 
-### 2026-12-10 11:50 · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 52)
+### 2026-12-10 · thread «Personalizzare il tavolo da gioco» · claude/vibrant-cerf-nvguw5 (passo 52)
+- Fatto: tovaglia del tavolo (Verde, Natale nelle feste), scelta dal capotavola nel menu «⋯».
+- Prove: `npm test` verdi; L1 `e2e:tovaglie` e `hub-tavolo` verdi.
+- Prossimo passo: Quadretti blu e Noce quando c'è la bottega dei Descoin (G14).
+
+### 2026-12-10 11:50 · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 53)
 - Fatto: «Fai un giro di prova» per gli 11 giochi; direttiva G19 sulla monetizzazione nei documenti e nei testi.
 - Prove: `npm test` 1190 verdi; `e2e:hub`, `e2e:giochi` e `e2e:prova` verdi.
 - Prossimo passo: unire i rami locali dei giochi di Natale e `lavoro/testi`; decisioni dell'utente in `08-monetizzazione.md` §5.
