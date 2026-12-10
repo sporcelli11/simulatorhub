@@ -393,3 +393,28 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 .tv-tavolo .mr.mr-tessere .mr-posto > .mr-minis { height: 1.5em; }
 .tv-tavolo .mr.mr-tessere .mr-premio .mr-premio-chi { font-size: .85em; }
 .tv-tavolo .mr.mr-tessere .mr-monte { padding: .6vh 1.2vw; }
+.mr-vendite-n { display: none; }
+
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Sulla TV resta ciò che serve a tutti in quel momento: la carta estratta o in asta, grande, e chi la perde; il mazzo;
+   i gettoni in tavola e i premi; chi gioca, con quante carte e quanti gettoni. Il dettaglio sta sul telefono di chi lo
+   vuole: le carte di ognuno, le vendite una per una (lì si compra), le carte fuori dal gioco. Vale per ogni numero
+   di posti. `div.mr` vince sulle regole di prima senza riscriverle. */
+.tv-tavolo div.mr .mr-minis { display: none; }
+.tv-tavolo div.mr .mr-fuori { display: none; }
+.tv-tavolo div.mr .mr-vendite { display: flex; align-items: center; justify-content: center; gap: .5em; max-height: none; overflow: visible; }
+.tv-tavolo div.mr .mr-vendite .mr-offerta-voce { display: none; }
+.tv-tavolo div.mr .mr-vendite .mr-vendite-n { display: inline-grid; place-items: center; order: -1; min-width: 1.9em; height: 1.9em; padding: 0 .3em; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-display) 1.3em/1 var(--font-titoli); }
+/* i premi: il numero e basta finché sono coperti; scoperti, la carta e di chi è */
+.tv-tavolo div.mr .mr-premio:not(.mr-aperto) .mr-piccola, .tv-tavolo div.mr .mr-premio:not(.mr-aperto) .mr-premio-chi { display: none; }
+.tv-tavolo div.mr .mr-premio .mr-u { display: none; }
+.tv-tavolo div.mr .mr-premio b { font-size: 1.5em; }
+/* la scena al centro è la protagonista: la carta torna grande, perché le vendite non le tolgono più posto */
+.tv-tavolo div.mr .mr-centro .mr-media { --fw: 19vh; }
+/* i posti: tessere basse (pedina, nome, sotto gettoni e carte a icona) */
+.tv-tavolo div.mr .mr-giocatori { align-self: center; }
+.tv-tavolo div.mr .mr-conti .conta-parola { display: none; }
+.tv-tavolo div.mr.mr-file .mr-centro .mr-media, .tv-tavolo div.mr.mr-file .mr-centro .mr-grande { --fw: 16vh; }
+.tv-tavolo div.mr.mr-file.mr-f-asta .mr-centro .mr-media, .tv-tavolo div.mr.mr-file.mr-f-asta .mr-centro .mr-grande { --fw: 13vh; }
+.tv-tavolo div.mr:not(.mr-file) .mr-centro .mr-media { --fw: 24vh; }
+.tv-tavolo div.mr:not(.mr-file) .mr-giocatori { font-size: 1.2em; }

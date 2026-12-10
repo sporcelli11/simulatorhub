@@ -152,7 +152,7 @@ export default {
     // sul telefono il tuo posto non è al tavolo (i tuoi gettoni e le tue carte sono nella barra e sotto)
     const seats = Array.from({ length: v.seats }, (_, i) => i).filter((i) => i !== me);
     const doppie = iniziali(st);
-    const sale = v.offers.length ? `<div class="mr-vendite" role="group" aria-label="In vendita tra giocatori">${etichetta('In vendita')}${v.offers.map((o) => offertaHTML(st, o, doppie)).join('')}</div>` : '';
+    const sale = v.offers.length ? `<div class="mr-vendite" role="group" aria-label="In vendita tra giocatori">${etichetta('In vendita')}<b class="mr-vendite-n" aria-hidden="true">${v.offers.length}</b>${v.offers.map((o) => offertaHTML(st, o, doppie)).join('')}</div>` : '';
     const cols = colsFor(seats.length);
     return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : seats.length > cols ? 'mr-tessere' : ''}${v.offers.length >= PARECCHIE_VENDITE ? ' mr-parecchie' : ''}${v.offers.length >= TANTE_VENDITE ? ' mr-tante' : ''}${v.offers.length >= TANTISSIME_VENDITE ? ' mr-tantissime' : ''}${v.offers.length >= FOLLA_VENDITE ? ' mr-folla' : ''}${seats.length > 3 ? ' mr-scorre' : ''}">
       <div class="mr-testa">
@@ -162,7 +162,7 @@ export default {
       <div class="mr-centro">${centre(st)}</div>
       ${sale}
       <div class="mr-giocatori">${seats.map(seat).join('')}</div>
-      <p class="mr-nota">${NOTE}${v.unsold.length ? ` Fuori dal gioco, di nessuno: ${names(v.unsold)}.` : ''}</p>
+      <p class="mr-nota">${NOTE}${v.unsold.length ? `<span class="mr-fuori"> Fuori dal gioco, di nessuno: ${names(v.unsold)}.</span>` : ''}</p>
     </div>`;
   },
 
