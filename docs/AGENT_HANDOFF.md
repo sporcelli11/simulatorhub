@@ -985,4 +985,4 @@ fuori dal repository (il repository è pubblico).
 - Testi: `testi/*.csv` (id, dove, tipo, testo, nuovo, note), `tools/testi/`, `npm run testi:estrai|testi:applica`.
   L'utente scrive nella colonna `nuovo` su GitHub; l'agente lancia `testi:applica`, poi `npm test`.
 - Prove: `npm test` verdi; `e2e:hub`, `e2e:giochi` e `e2e:prova` verdi. Non provato su telefoni e TV veri.
-
+- Pagina privata con le schermate e le scelte sulla monetizzazione (A-E): «Desco · 10 dicembre», https://claude.ai/artifact/MKz1ffB2MAMVJK5ftgeQYb
