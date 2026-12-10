@@ -58,7 +58,7 @@ test('inizio (Home del 09/12, G18): il disegno, la frase che spiega, «Gioca», 
   assert.match(html, /<h2 class="striscia-titolo" id="striscia-t">I più giocati<\/h2>/);
   assert.deepEqual([...html.matchAll(/data-apri="([^"]+)"/g)].map((m) => m[1]), ['briscola', 'scopa', 'burraco', 'scala-40', 'tressette'], 'cinque giochi; senza partite, l\'ordine del catalogo');
   assert.deepEqual(piuGiocati({ tombola: 4, scopa: 9, cucu: 4 }).map((g) => g.id), ['scopa', 'tombola', 'cucu', 'briscola', 'burraco'], 'prima i più giocati su questo dispositivo');
-  assert.match(html, /<a class="bt vetro tutti-giochi" href="#\/gioca" data-nav>[\s\S]*?<span>Tutti i giochi<\/span><\/a>/, 'il pulsante porta alla lista completa');
+  assert.match(html, /<div class="striscia-testa"><h2[^>]*>I più giocati<\/h2>\s*<a class="tutti-giochi" href="#\/gioca" data-nav>Tutti i giochi<svg/, 'il link piccolo accanto al titolo porta alla lista completa');
   assert.ok(html.indexOf('gioca-home') < html.indexOf('Hai un codice?') && html.indexOf('Hai un codice?') < html.indexOf('class="striscia"'), '«Gioca», il codice, poi i giochi');
   const come = menuScreen({ view: 'come' }).html;
   assert.match(come, /class="passi"/, 'tre passi');

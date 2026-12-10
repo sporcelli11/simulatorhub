@@ -640,6 +640,11 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Prossimo passo: prima di accendere gli account `npm run db:migrate` e `SFIDA_SEGRETO`; il tavolo della sfida va
   segnato come tale.
 
+### 2026-12-10 10:30 · thread «Dare ordine alle schermate di Desco» · claude/vibrant-cerf-nvguw5 (passo 50)
+- Fatto: «Tutti i giochi ›» piccolo accanto al titolo, presa della Scopa più breve (0,9 s), conti ai posti icona e numero.
+- Prove: `npm test` verdi; L1 giochi verdi.
+- Prossimo passo: le osservazioni dell'utente sul telefono.
+
 ### 2026-12-10 00:40 · thread «Dare ordine alle schermate di Desco» · claude/vibrant-cerf-nvguw5 (passo 49)
 - Fatto: sistema dell'ordine delle schermate (redesign/15), tavolo prima del «Via!» e altre sei schermate.
 - Prove: `npm test` verdi; L1 tavolo, sigillo, sostituto, ritmo, leghe, giochi e design-check verdi.

@@ -10,6 +10,7 @@ import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, conti, rigaFine, conta, pedina, dettagli, prende, unAttimo, targhetta, valoreFine, squadra, chiFa, chi as chiDi, parolaPrese, chiRiga, vinceChi, smazzataN, siVinceA, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa, facceGruppo } from '../../apps/hub/src/arrivi.js';
 import { cardName, IT_SUITS, rankOf } from '../../packages/engine/src/cards.js';
+import { PAUSA_PRESA, PAUSA_SCOPA } from './rules.js';
 import { preseHTML, PULSANTE_PRESE } from '../../apps/hub/src/prese.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 
@@ -189,7 +190,7 @@ export default {
       if (before.hand) view.hand = before.hand.filter((c) => c !== last.card);
     }
     const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view };
-    return [{ state: shown, ms: last.sweep ? 2200 : 1500 }, { state: next, ms: 0 }];
+    return [{ state: shown, ms: last.sweep ? PAUSA_SCOPA : PAUSA_PRESA }, { state: next, ms: 0 }];
   },
 
   /** I tuoi conti nella barra (09 §4): scope, carte prese e punti tuoi o della tua coppia, quando ci sono (R12). */

@@ -48,6 +48,15 @@ Modello di voce:
 
 ## Voci
 
+### 2026-12-10 10:30 (ora italiana) · thread «Dare ordine alle schermate di Desco» · claude/vibrant-cerf-nvguw5 (passo 50)
+- Fatto: tre ritocchi chiesti dall'utente dal suo Android. Home: «Tutti i giochi ›» link piccolo sulla riga del titolo.
+  Scopa e Scopone: presa in vista 0,9 s, scopa 1,6 s (`PAUSA_PRESA`, `PAUSA_SCOPA` in `games/scopa/rules.js`).
+  Telefono: i conti degli altri ai posti sono icona e numero (`.tel-tavolo .conti-riga .conta-parola` nascosta).
+- Resta: verifica sui telefoni dell'utente.
+- Avvisi: chi cambia i conti ai posti tenga le parole nell'HTML (aria-label e tuoi conti nella barra). Il contrasto del
+  motto in Inizio (4,42 su 4,5) segnalato dal design-check era già così. La personalizzazione del tavolo la segue un
+  altro thread: qui non è stata toccata.
+
 ### 2026-12-10 00:40 · thread «Dare ordine alle schermate di Desco» · claude/vibrant-cerf-nvguw5 (passo 49)
 - Fatto: tavolo prima del «Via!» con tre sezioni con il titolo (Giocatori, Regole, Dove si vede il tavolo) e «Via!» in
   fondo; le regole del sistema in redesign/15, scelte dall'utente.

@@ -69,13 +69,18 @@ header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
   font: 400 .8125rem/1.25rem var(--font-titoli); text-align: center; box-shadow: 0 2px 0 var(--oro-spessore); }
 /* i giochi già in Home: una fila che scorre di lato, l'ultima scheda si vede a metà e dice che ce ne sono altre */
 .striscia { margin: var(--spazio-2) calc(-1 * var(--margine-pagina)) 0; }
-.striscia-titolo { margin: 0 var(--margine-pagina) var(--spazio-2); font: 400 var(--fs-nome-gioco)/1.1 var(--font-titoli); }
+.striscia-testa { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); margin: 0 var(--margine-pagina) var(--spazio-2); }
+.striscia-titolo { margin: 0; font: 400 var(--fs-nome-gioco)/1.1 var(--font-titoli); }
 .striscia-fila { display: flex; gap: var(--spazio-2); overflow-x: auto; padding: .25rem var(--margine-pagina) 1rem; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .striscia-fila::-webkit-scrollbar { display: none; }
 .striscia-fila .gioco { flex: 0 0 9.25rem; scroll-snap-align: start; }
 .striscia-fila .gioco-fascia { height: 5.5rem; }
 .striscia-fila .gioco-livello { display: none; }
-.striscia .tutti-giochi { display: flex; box-sizing: border-box; width: calc(100% - 2 * var(--margine-pagina)); margin: 0 var(--margine-pagina); }
+/* «Tutti i giochi ›»: un link piccolo sulla riga del titolo, a destra (commento del 10/12); il bersaglio resta 44 px */
+.striscia .tutti-giochi { display: inline-flex; align-items: center; gap: .125rem; min-height: var(--bersaglio); padding: 0 0 0 var(--spazio-1); flex: none;
+  color: var(--testo); font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); text-decoration: none; white-space: nowrap; }
+.striscia .tutti-giochi .ico { width: 1.125rem; height: 1.125rem; }
+.striscia .tutti-giochi:hover { text-decoration: underline; }
 .modo-tondo[data-modo="amici"] { background: var(--gioco-verde); }
 a.bt.gioca-home { align-self: stretch; min-height: var(--bersaglio-grande); font-size: var(--fs-pulsante); }
 /* «Hai un codice?»: in basso, cinque caselle incassate e il tasto rosso */
@@ -351,10 +356,9 @@ dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400
 /* la fila dei giochi in Home sugli schermi larghi: va a capo invece di scorrere */
 @media (min-width: 600px) {
   .striscia { margin-left: 0; margin-right: 0; }
-  .striscia-titolo { margin-left: 0; margin-right: 0; }
+  .striscia-testa { margin-left: 0; margin-right: 0; }
   .striscia-fila { flex-wrap: wrap; overflow: visible; padding-left: 0; padding-right: 0; }
   .striscia-fila .gioco { flex: 1 1 8.5rem; }
-  .striscia .tutti-giochi { width: 100%; margin: var(--spazio-2) 0 0; }
 }
 
 /* G14 «Poi» (premi.js): Descoin e classifiche, visibili solo con gli account accesi */

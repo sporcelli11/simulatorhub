@@ -224,7 +224,7 @@ const chiaveConta = (x) => `data-k="conta-${String(x).replace(/[^\w-]+/g, '_')}"
 
 /**
  * Un conto con la sua icona (09 §2.3, «pillola dei conti»; 14 §1): l'icona, il numero e la sua parola («12 prese»,
- * «2 scope», «mano 4»). Icona + solo numero vale soltanto per persone e orologio: qui il numero ha sempre la parola.
+ * «2 scope», «mano 4»). Icona + solo numero vale per persone e orologio, e sul telefono per i conti degli altri ai posti (.tel-tavolo .conti-riga, 10/12): la parola resta nell’HTML e nei tuoi conti.
  * Per chi non la vede c'è etichetta (role="img" con aria-label, testo semplice: «12 carte prese»). ico: un nome di
  * icons.js fra quelli dei valori (CON_VALORE: carte, prese, scopa, punti, gettone, vita, mazzo, giro…). piccola: nei
  * posti degli altri. parola: la parola del conto se non è quella dell'icona (UNITA); prima: la parola va davanti

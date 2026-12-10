@@ -665,7 +665,7 @@ test('scopa: riepilogo R1 — chi ha preso i punti, i pari, «Partita a 11», «
 test('scopa: pausa dopo una presa = il fotogramma della presa sul telefono', () => {
   const members = [{ seat: 0, name: 'Anna' }, { seat: 1, name: 'Bruno' }];
   const prima = state({ hands: [['B3', 'C5'], ['C1', 'S2']], table: ['S3', 'D6'], stock: ['B1', 'B2'] });
-  for (const [mossa, attesa] of [[play('B3', 'S3'), 1500], [play('C5'), 0]]){
+  for (const [mossa, attesa] of [[play('B3', 'S3'), 900], [play('C5'), 0]]){
     const dopo = scopa.apply(prima, 0, mossa);
     assert.equal(scopa.pausa(dopo), attesa);
     const st = (s) => ({ table: { members, phase: 'partita' }, me: { seat: 1 }, view: scopa.view(s, 1), legal: [], status: scopa.status(s) });
@@ -673,14 +673,14 @@ test('scopa: pausa dopo una presa = il fotogramma della presa sul telefono', () 
     assert.equal(f.length > 1 ? f[0].ms : 0, attesa);
   }
   const scopaPiena = scopa.apply(state({ hands: [['B3', 'C5'], ['C1', 'S2']], table: ['S3'], stock: ['B1', 'B2'] }), 0, play('B3', 'S3'));
-  assert.equal(scopa.pausa(scopaPiena), 2200, 'la scopa resta di più');
+  assert.equal(scopa.pausa(scopaPiena), 1600, 'la scopa resta di più');
 });
 
 test('pausa: Scopone e Rubamazzo dicono quanto dura il fotogramma della presa (P2)', async () => {
   const scopone = (await import('../../games/scopone/rules.js')).default;
   const rubamazzo = (await import('../../games/rubamazzo/rules.js')).default;
-  assert.equal(scopone.pausa({ phase: 'play', last: { take: ['D3'], sweep: false } }), 1500);
-  assert.equal(scopone.pausa({ phase: 'play', last: { take: ['D3'], sweep: true } }), 2200);
+  assert.equal(scopone.pausa({ phase: 'play', last: { take: ['D3'], sweep: false } }), 900);
+  assert.equal(scopone.pausa({ phase: 'play', last: { take: ['D3'], sweep: true } }), 1600);
   assert.equal(scopone.pausa({ phase: 'play', last: { take: [] } }), 0);
   assert.equal(rubamazzo.pausa({ phase: 'play', last: { take: [], ruba: 1 } }), 1900);
   assert.equal(rubamazzo.pausa({ phase: 'play', last: { take: ['D3'], ruba: null } }), 1300);

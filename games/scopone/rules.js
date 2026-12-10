@@ -48,7 +48,7 @@
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
-import { captures, scoreDeal, contoPrese, RE_BELLO, napolaOf, OPZIONE_RE_BELLO, OPZIONE_NAPOLA } from '../scopa/rules.js';
+import { captures, scoreDeal, contoPrese, RE_BELLO, napolaOf, OPZIONE_RE_BELLO, OPZIONE_NAPOLA, PAUSA_PRESA, PAUSA_SCOPA } from '../scopa/rules.js';
 
 export { RE_BELLO, napolaOf };
 const ZERO_SEED = '0'.repeat(32);       // serve solo alla firma di createRng: lo stato salvato decide tutto
@@ -207,7 +207,7 @@ export default {
 
   /** Il computer non gioca sopra la presa appena fatta (studio «Dove e contro chi», P2): i ms dei fotogrammi di ui.js. */
   pausa(s){
-    return s.phase === 'play' && s.last?.take?.length ? (s.last.sweep ? 2200 : 1500) : 0;
+    return s.phase === 'play' && s.last?.take?.length ? (s.last.sweep ? PAUSA_SCOPA : PAUSA_PRESA) : 0;
   },
 
   status(s){

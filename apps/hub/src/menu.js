@@ -132,15 +132,15 @@ export const IN_HOME = 5;
 /** «I più giocati» in Home (commento dell'utente del 09/12): prima i giochi più giocati su questo dispositivo (i conti
  *  del cammino), poi l'ordine del catalogo (Classici, poi Natale). Il conto di tutto il sito non c'è ancora: quando il
  *  tavolo conterà le partite per gioco, l'ordine verrà da lì. Un tocco apre «Con gli amici» o «Contro il computer»;
- *  sotto, «Tutti i giochi» verso «Scegli il gioco». */
+ *  accanto al titolo, a destra, il link piccolo «Tutti i giochi ›» verso «Scegli il gioco» (commento del 10/12). */
 export function piuGiocati(conti = {}, n = IN_HOME){
   const list = ['classici', 'natale'].flatMap(giochiDi).filter((g) => g.stato === 'gioca');
   return list.map((g, i) => ({ g, i, n: Number(conti[g.id]) || 0 })).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, n).map((x) => x.g);
 }
 function striscia(){
-  return `<section class="striscia" aria-labelledby="striscia-t"><h2 class="striscia-titolo" id="striscia-t">I più giocati</h2>
-    <div class="striscia-fila">${piuGiocati(leggiCammino(ricordo).giochi).map((g) => tile(g, true)).join('')}</div>
-    <a class="bt vetro tutti-giochi" href="#/gioca" data-nav>${ICON.carte}<span>Tutti i giochi</span></a></section>`;
+  return `<section class="striscia" aria-labelledby="striscia-t"><div class="striscia-testa"><h2 class="striscia-titolo" id="striscia-t">I più giocati</h2>
+    <a class="tutti-giochi" href="#/gioca" data-nav>Tutti i giochi${ICON.avanti}</a></div>
+    <div class="striscia-fila">${piuGiocati(leggiCammino(ricordo).giochi).map((g) => tile(g, true)).join('')}</div></section>`;
 }
 function menuInizio(oggi){
   const torna = ultimoTavolo(oggi.getTime());

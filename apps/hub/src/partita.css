@@ -28,6 +28,11 @@
 .conta.piccola { height: 2rem; padding: 0 .625rem; gap: .3rem; font-size: 1rem; }
 .conta.piccola .ico { width: 1rem; height: 1rem; }
 .conti-riga { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .375rem; }
+/* sul telefono i conti degli altri sono icona e numero (commento dell'utente del 10/12: con le parole erano troppi e ai
+   lati uscivano dallo schermo). Le parole restano nei tuoi conti, nella barra in alto, con le stesse icone nello stesso
+   ordine: lì si imparano. Chi non vede le icone sente il conto intero (aria-label della pillola). */
+.tel-tavolo .conti-riga .conta-parola { display: none; }
+.tel-tavolo .conti-riga .conta.piccola { height: 1.75rem; padding: 0 .5rem; gap: .25rem; }
 /* chi è al tavolo: pedina e nome (Atkinson 700, 15 px) in una riga; il nome si accorcia con i puntini */
 .chi { display: inline-flex; align-items: center; gap: .625rem; max-width: 100%; min-width: 0; }
 .chi-nome { display: inline-flex; align-items: center; gap: .375rem; min-width: 0; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

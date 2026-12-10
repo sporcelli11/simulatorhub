@@ -673,7 +673,7 @@ for (const ritmo of ['normale', 'calmo']){
         await send(table, atts[0], { t: 'mossa', action: presa }, now);
         const st = table.match ? stateFor(table, atts[0], { games }) : null;
         if (st?.view?.phase !== 'play' || st.view.turn !== 1) continue; // la mano finita: niente da guardare
-        const last = st.view.last, attesa = (last.sweep ? 2200 : 1500) + 500;
+        const last = st.view.last, attesa = (last.sweep ? 1600 : 900) + 500;
         if (ritmo === 'normale'){
           assert.equal(table.botAt - now, attesa, 'la presa sul telefono, poi mezzo secondo');
           assert.equal(st.table.aspetta, false);

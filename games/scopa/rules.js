@@ -190,6 +190,12 @@ function finishDeal(s){
   s.phase = top >= s.options.punti && first.length === 1 ? 'over' : 'smazzata';
 }
 
+/** Quanto resta in vista la presa intera prima di andare a chi l'ha fatta (Scopa e Scopone: rules.pausa e ui.frames
+ *  usano gli stessi numeri): 0,9 s, e 1,6 s per la scopa, che ha la sua scena. Prima erano 1,5 s e 2,2 s: sul telefono
+ *  sembrava che il gioco si fermasse (commento dell'utente del 10/12). Il ritmo «calmo» le raddoppia (coda.js). */
+export const PAUSA_PRESA = 900;
+export const PAUSA_SCOPA = 1600;
+
 export default {
   id: 'scopa',
   name: 'Scopa',
@@ -280,7 +286,7 @@ export default {
   /** Studio «Dove e contro chi» (07/12, P2): dopo una presa i telefoni la mostrano 1,5 s (la scopa 2,2 s, ui.js
    *  frames): il computer non gioca sopra la presa di chi ha appena giocato. */
   pausa(s){
-    return s.phase === 'play' && s.last?.take?.length ? (s.last.sweep ? 2200 : 1500) : 0;
+    return s.phase === 'play' && s.last?.take?.length ? (s.last.sweep ? PAUSA_SCOPA : PAUSA_PRESA) : 0;
   },
 
   status(s){

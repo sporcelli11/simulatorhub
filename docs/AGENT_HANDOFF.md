@@ -937,3 +937,14 @@ fuori dal repository (il repository è pubblico).
 - Nello stesso passo, le altre sei schermate della tabella in 15 (foglio Regole, menu «⋯», scheda del gioco, Come
   funziona, Il tuo mazzo, Come ti chiami). `sezioneHTML()` spostata in `dati.js`.
 - Resta: ritocchi a Inizio e catalogo se l'utente li vuole; le schermate della partita restano al thread del tavolo.
+
+### 10/12/2026 · Passo 50 · Ritocchi dal telefono dell'utente (Android 411×891)
+
+- Inizio: «Tutti i giochi ›» è un link piccolo sulla riga di «I più giocati», a destra (`.striscia-testa`), non più il
+  pulsante grande sotto le schede.
+- Scopa e Scopone: la presa resta in vista 0,9 s (scopa 1,6 s) invece di 1,5 s e 2,2 s. Un solo numero per tavolo e
+  telefoni: `PAUSA_PRESA` e `PAUSA_SCOPA` in `games/scopa/rules.js` (rules.pausa e ui.frames). Briscola e Rubamazzo invariati.
+- Conti degli altri ai posti, sul telefono (`.tel-tavolo .conti-riga`): solo icona e numero (scelta fatta qui fra icona
+  e numero e dettagli al tocco dell'avatar: sempre in vista, nessun gesto nuovo). Ai lati uscivano dallo schermo.
+- Prove: `npm test` verdi; L1 giochi verdi; design-check: solo il contrasto del motto in Inizio (4,42, già prima).
+  Pagina prima/dopo «Desco · ritocchi dal telefono». DA VERIFICARE sui telefoni dell'utente.
