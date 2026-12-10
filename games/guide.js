@@ -215,6 +215,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Punti e fine', punti: [
         'A fine mano gli altri contano le carte che hanno in mano: jolly 25, asso 11, figure 10, le altre il loro numero.',
         'Chi arriva a 101 di solito è fuori. Vince l’ultimo rimasto.',
+        'Finito il tallone, il pozzo si rimescola. Se succede due volte di fila e nessuno cala o attacca, alla terza la mano finisce: ognuno conta le carte in mano.',
       ] },
     ],
     carte: 'Valori per aprire: figure 10, asso 1 o 11, le altre il loro numero. Il jolly vale la carta che sostituisce.',

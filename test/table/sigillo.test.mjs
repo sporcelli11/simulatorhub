@@ -99,11 +99,6 @@ async function finoInFondo(table, tels, rnd, { now = 2000 } = {}){
     if (table.phase === 'partita') for (const x of segreti()) assert.ok(!tv.includes(x), 'la TV non riceve il seme né i numeri');
     if (!mosso && table.botAt != null){ now = table.botAt; tick(table, { games, now }); }
     if (++guard >= 5000){
-      // Scala 40, stallo vero (bacheca: «Scala 40: la mano può non finire mai»): tutti con una carta in mano e in tavola
-      // solo tris completi, nessuno può più attaccare né chiudere e il pozzo si rimescola all'infinito. Le fonti tacciono:
-      // finché l'utente non decide come finisce, la prova salta questo caso invece di fallire a caso.
-      const v = stateFor(table, tels[0].att, { games, online: tutti(table) }).view;
-      if (game === 'scala-40' && v.handCounts?.every((n) => n <= 1) && v.melds?.every((m) => m.kind === 'tris' && m.cards.length === 4)) throw Object.assign(new Error('stallo'), { stallo: true });
       assert.fail(`la partita non finisce (${game}, ${guard} giri)`);
     }
   }
@@ -138,8 +133,7 @@ for (const [game, n] of GIOCHI){
     assert.equal(impronta(table.sigillo.seme), imp, 'il tavolo non ha cambiato il numero di partenza dopo l’impronta');
     assert.equal(table.match.seed, semePartita(table.sigillo.seme, table.sigillo.numeri));
     assert.equal(table.sigillo.numeri.length, n);
-    try { await finoInFondo(table, tels, createRng('7'.repeat(32)).next); }
-    catch (e){ if (e.stallo) return ctx.skip('Scala 40 in stallo: regola da decidere (vedi la bacheca)'); throw e; }
+    await finoInFondo(table, tels, createRng('7'.repeat(32)).next);
     assert.equal(table.phase, 'fine');
     for (const [i, t] of tels.entries()){
       const fine = stateFor(table, t.att, { games });

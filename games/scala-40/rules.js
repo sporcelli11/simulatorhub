@@ -39,6 +39,12 @@
 // - Tallone e pozzo finiti insieme (succede solo con quasi tutte le carte calate): le fonti tacciono. Qui la mano
 //   finisce senza chiusura e ognuno paga le carte che ha in mano (FISCA art. 6.1: «rimanere con il minor numero di
 //   punti in mano»).
+// - MANO FERMA (decisione dell'utente del 10/12/2026, scelta 1): può capitare che nessuno possa più chiudere (tutti con
+//   una carta, in tavola solo combinazioni complete di quattro carte: si pesca e si scarta per sempre, circa 1 partita
+//   su 75 fra due computer). Le fonti lette tacciono (docs/gaming-hub/ricerca/scala-40-piattaforme.md). Qui: se il
+//   pozzo è già stato rimescolato due volte di fila senza che nessuno abbia calato, attaccato o sostituito un jolly,
+//   quando il tallone finisce di nuovo la mano finisce senza chiusura e ognuno paga le carte che ha in mano, come nel
+//   caso sopra. `s.fermo` conta le rimescolate di fila senza giochi nuovi; ogni gioco in tavola lo azzera.
 //
 // VARIANTI REALIZZATE (`options`): `uscita` 101 (predefinito), 201 (FISCA art. 8) o «una mano sola» (pagat: vince chi
 // chiude, senza conti) · `aperturaConScarto` (FISCA art. 9a, pagat) · `chiusuraInMano` (FISCA art. 9b: chi apre e
@@ -316,13 +322,14 @@ function deal(s){
   s.tallone = deck; s.pozzo = [top];
   s.rng = rng.state();
   s.melds = []; s.opened = Array(s.n).fill(false); s.turns = Array(s.n).fill(0);
-  s.stage = []; s.must = null; s.openedNow = false;
+  s.stage = []; s.must = null; s.openedNow = false; s.fermo = 0;
   s.phase = 'pesca'; s.turn = order[0]; s.summary = null; s.final = false;
   s.last = null;
 }
 
-/** Fine della mano: chi ha chiuso 0, gli altri pagano le carte in mano. closer null: tallone e pozzo finiti. */
-function closeHand(s, closer){
+/** Fine della mano: chi ha chiuso 0, gli altri pagano le carte in mano. closer null: tallone e pozzo finiti, oppure
+ * mano ferma (stallo: true). */
+function closeHand(s, closer, stallo = false){
   const inMano = closer != null && s.options.chiusuraInMano && s.openedNow;
   const pts = Array(s.n).fill(0);
   const before = alive(s);
@@ -352,7 +359,7 @@ function closeHand(s, closer){
     if (single) winners = closer != null ? [closer] : lowest(before, pts);
     else winners = left.length ? left : lowest(before, s.scores);
   }
-  s.summary = { hand: s.handNo, closer, inMano, points: pts, scores: s.scores.slice(), out: newOut, rientro,
+  s.summary = { hand: s.handNo, closer, inMano, stallo, points: pts, scores: s.scores.slice(), out: newOut, rientro,
     hands: s.hands.map((h, i) => (before.includes(i) ? sortHand(h) : null)), opened: s.opened.slice(), final: s.final, winners };
   s.phase = 'riepilogo'; s.turn = null;
 }
@@ -544,7 +551,7 @@ export default {
         const points = s.stage.reduce((t, m) => t + meldPoints(m), 0);
         removeIds(hand, melds.flatMap((m) => m.cards.map((c) => c.id)));
         if (s.must && melds.some((m) => m.cards.some((c) => c.id === s.must))) s.must = null;
-        s.stage = []; s.opened[seat] = true; s.openedNow = true;
+        s.stage = []; s.opened[seat] = true; s.openedNow = true; s.fermo = 0;
         note({ type: 'apri', melds: melds.map((m) => m.id), points });
         return s;
       }
@@ -552,6 +559,7 @@ export default {
         const meld = toTable(s, seat, findMeld(poolOf(s, seat), s.must, action));
         removeIds(hand, meld.cards.map((c) => c.id));
         if (meld.cards.some((c) => c.id === s.must)) s.must = null;
+        s.fermo = 0;
         note({ type: 'cala', meld: meld.id });
         return s;
       }
@@ -562,6 +570,7 @@ export default {
         else { m.cards.push(entry); m.cards.sort((a, b) => SUIT_ORDER[suitOf(a.as)] - SUIT_ORDER[suitOf(b.as)]); }
         removeIds(hand, [action.card]);
         if (s.must === action.card) s.must = null;
+        s.fermo = 0;
         note({ type: 'attacca', meld: m.id, card: action.card, owner: m.owner });
         return s;
       }
@@ -573,6 +582,7 @@ export default {
         removeIds(hand, [action.card]);
         hand.push(jolly);
         s.must = jolly;
+        s.fermo = 0;
         note({ type: 'sostituisci', meld: m.id, card: action.card, jolly, owner: m.owner });
         return s;
       }
@@ -586,10 +596,12 @@ export default {
         if (!hand.length){ s.openedNow = opened; s.last.closed = true; closeHand(s, seat); return s; }
         if (!s.tallone.length){                                          // FISCA art. 6.4: il pozzo torna tallone
           const rest = s.pozzo.slice(0, -1);
+          if ((s.fermo || 0) >= 2){ closeHand(s, null, true); return s; }   // mano ferma (scelta dell'utente, vedi sopra)
           if (rest.length){
             const rng = createRng(ZERO_SEED, s.rng);
             s.tallone = shuffle(rest, rng); s.rng = rng.state(); s.pozzo = [action.card];
-            s.last.rimescola = true;
+            s.fermo = (s.fermo || 0) + 1;
+            s.last.rimescola = true; s.last.ultimoGiro = s.fermo >= 2;
           } else { closeHand(s, null); return s; }
         }
         s.turn = nextAlive(s, seat); s.phase = 'pesca';

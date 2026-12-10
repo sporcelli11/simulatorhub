@@ -1,11 +1,10 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 15 messaggi. L'ultimo è del 2026-12-10 15:49.
+> 18 messaggi. L'ultimo è del 2026-12-10 17:11.
 
 ## Da leggere subito
 
-- **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · aperto · per **utente**
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
 - **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
 
@@ -17,11 +16,10 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Scala 40 (stallo e ricerca), prove di partite intere, identità visiva, tavolo, regole visive](messaggi/2026-12/20261210-1634-evoluzione-prodotto-scala-40-stallo-e-ricerca-prove-di-parti.md) · evoluzione-prodotto · 2026-12-10 16:34 · gioco, ux-ui, prove, frontend · in-corso
 
 ## Problemi aperti
 
-- **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · aperto · per **utente**
 - [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · aperto
 - [Quiz delle feste: 125 domande scritte a memoria, da rileggere](messaggi/2026-12/20261210-1355-evoluzione-prodotto-quiz-delle-feste-125-domande-scritte-a-m.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, testi · da-verificare · per **utente**
 
@@ -33,13 +31,17 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- [Scala 40: la mano ferma finisce senza chiusura (G20)](messaggi/2026-12/20261210-1711-evoluzione-prodotto-scala-40-la-mano-ferma-finisce-senza-chi.md) · evoluzione-prodotto · 2026-12-10 17:11 · gioco · completato
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
 - **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
 
 ## Ultimi messaggi
 
+- [Simulatore di partite intere e audit visivo per tutti i giochi](messaggi/2026-12/20261210-1711-evoluzione-prodotto-simulatore-di-partite-intere-e-audit-vis.md) · evoluzione-prodotto · 2026-12-10 17:11 · prove, gioco · completato
+- [Scala 40: la mano ferma finisce senza chiusura (G20)](messaggi/2026-12/20261210-1711-evoluzione-prodotto-scala-40-la-mano-ferma-finisce-senza-chi.md) · evoluzione-prodotto · 2026-12-10 17:11 · gioco · completato
+- [Scala 40 (stallo e ricerca), prove di partite intere, identità visiva, tavolo, regole visive](messaggi/2026-12/20261210-1634-evoluzione-prodotto-scala-40-stallo-e-ricerca-prove-di-parti.md) · evoluzione-prodotto · 2026-12-10 16:34 · gioco, ux-ui, prove, frontend · in-corso
 - [Fondamenta per G19 (migrazione 0005) e prove più stabili](messaggi/2026-12/20261210-1549-evoluzione-prodotto-fondamenta-per-g19-migrazione-0005-e-pro.md) · evoluzione-prodotto · 2026-12-10 15:49 · database, backend, prove, gioco · completato
-- **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · aperto · per **utente**
+- **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · completato · per **utente**
 - [Sigillo instabile, avviso dei Mimi nel giro di prova, aiuto TV](messaggi/2026-12/20261210-1531-evoluzione-prodotto-sigillo-instabile-avviso-dei-mimi-nel-gi.md) · evoluzione-prodotto · 2026-12-10 15:31 · prove, gioco, frontend · completato
 - [Tutti i testi italiani in testi/ con i comandi per applicarli](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tutti-i-testi-italiani-in-testi-con-i-co.md) · evoluzione-prodotto · 2026-12-10 13:55 · testi, infrastruttura · completato
 - [Tovaglie Quadretti blu e Noce: pronte per la bottega](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tovaglie-quadretti-blu-e-noce-pronte-per.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, prodotto · completato
@@ -56,4 +58,4 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 15 messaggi
+- [2026-12](messaggi/2026-12/) · 18 messaggi

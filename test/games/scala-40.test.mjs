@@ -806,3 +806,37 @@ test('scala 40: rientro — la partita finisce sempre (a caso e con il computer,
   }
   assert.ok(rientri > 0, 'il rientro è successo davvero');
 });
+
+test('scala 40: mano ferma — dopo due rimescolate di fila senza giochi nuovi, al tallone finito la mano finisce e ognuno paga le sue carte (scelta dell’utente del 10/12/2026)', () => {
+  // tutti con una carta, in tavola solo una combinazione completa: nessuno può attaccare, calare o chiudere
+  const quartetto = [{ id: 'm1', owner: 0, kind: 'tris', rank: 13, cards: [{ id: 'H13#1', as: 'H13' }, { id: 'Q13#1', as: 'Q13' }, { id: 'F13#1', as: 'F13' }, { id: 'P13#1', as: 'P13' }] }];
+  let s = rigged({ seats: 2, hands: [['H2#1'], ['Q9#2']], tallone: ['F5#1', 'P7#1'], pozzo: ['F3#2', 'H6#2'], melds: quartetto, phase: 'pesca', opened: [true, true] });
+  let rimescolate = 0, guard = 0;
+  while (s.phase !== 'riepilogo'){
+    const seat = s.turn;
+    s = act(s, seat, { type: 'pesca', da: 'tallone' });
+    const scarto = game.legal(s, seat).find((a) => a.type === 'scarta');
+    s = act(s, seat, scarto);
+    if (s.last.rimescola){ rimescolate++; assert.equal(!!s.last.ultimoGiro, rimescolate === 2, 'alla seconda si avvisa'); }
+    assert.ok(++guard < 200, 'la mano deve finire');
+  }
+  assert.equal(rimescolate, 2, 'due rimescolate, la terza non c’è');
+  assert.equal(s.summary.closer, null);
+  assert.equal(s.summary.stallo, true);
+  assert.ok(s.summary.points.every((p) => p >= 2), 'ognuno paga la carta che ha');
+  assert.equal(s.summary.points.reduce((a, b) => a + b, 0) > 0, true);
+});
+
+test('scala 40: mano ferma — un gioco calato o attaccato azzera il conto delle rimescolate', () => {
+  const scala = [{ id: 'm1', owner: 0, kind: 'scala', suit: 'H', cards: [{ id: 'H3#1', as: 'H3' }, { id: 'H4#1', as: 'H4' }, { id: 'H5#1', as: 'H5' }] }];
+  let s = rigged({ seats: 2, hands: [['H6#1', 'Q9#1'], ['Q2#2', 'P12#1']], tallone: ['F5#1'], pozzo: ['F3#2'], melds: scala, phase: 'pesca', opened: [true, true] });
+  s.fermo = 2;
+  s = act(s, 0, { type: 'pesca', da: 'tallone' });
+  const attacca = game.legal(s, 0).find((a) => a.type === 'attacca' && a.card === 'H6#1');
+  assert.ok(attacca, 'il 6 di cuori si attacca alla scala');
+  s = act(s, 0, attacca);
+  assert.equal(s.fermo, 0);
+  s = act(s, 0, game.legal(s, 0).find((a) => a.type === 'scarta'));
+  assert.equal(s.phase, 'pesca', 'il tallone è finito ma la mano continua: il pozzo si rimescola');
+  assert.equal(s.fermo, 1);
+});

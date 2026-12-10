@@ -444,3 +444,15 @@ mia esplicita autorizzazione.»
   pubblicità). Sono avvisi per l'utente, non decisioni dell'agente.
 - Verifica dell'architettura e ordine dei lavori: `docs/gaming-hub/08-monetizzazione.md`.
 
+
+## G20 · 10/12/2026 · Scala 40: la mano ferma finisce senza chiusura (decisione dell'utente, scelta 1)
+
+- **Il caso**: può capitare che nessuno possa più chiudere (tutti con una carta, in tavola solo tris completi di
+  quattro carte). Si pesca e si scarta senza fine: fra due computer circa 1 partita su 75.
+- **Le fonti**: FISCA, pagat, Wikipedia e le piattaforme lette dicono solo che il pozzo si rimescola
+  (`docs/gaming-hub/ricerca/scala-40-piattaforme.md` §4).
+- **Decisione**: se il pozzo è stato rimescolato due volte di fila senza che nessuno abbia calato, attaccato o
+  sostituito un jolly, alla terza la mano finisce. Nessuno ha chiuso: ognuno conta le carte in mano.
+- **Dove**: `games/scala-40/rules.js` (`s.fermo`, `summary.stallo`), avviso al tavolo e riga nelle regole
+  (`games/guide.js`). È una scelta di Desco dichiarata, non una regola della tradizione.
+- **Proposte lasciate all'utente** (ricerca §5): limite a 151 punti, coppie in quattro, tempo per la mossa.

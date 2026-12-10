@@ -77,7 +77,7 @@ function lastText(st){
   if (l.type === 'cala') return `${who} ha calato un gioco.`;
   if (l.type === 'attacca') return `${who} ha attaccato ${longName(l.card)}${l.owner !== l.seat ? ` a un gioco di ${esc(nameOf(st, l.owner))}` : ''}.`;
   if (l.type === 'sostituisci') return `${who} ha preso il jolly mettendo ${longName(l.card)}.`;
-  if (l.type === 'scarta') return `${who} ha scartato ${longName(l.card)}.${l.rimescola ? ' Tallone finito: si rimescola il pozzo.' : ''}`;
+  if (l.type === 'scarta') return `${who} ha scartato ${longName(l.card)}.${l.rimescola ? (l.ultimoGiro ? ' Tallone finito: si rimescola il pozzo. Se nessuno cala, al prossimo la mano finisce.' : ' Tallone finito: si rimescola il pozzo.') : ''}`;
   return '';
 }
 
@@ -86,7 +86,7 @@ function tableText(st){
   const v = st.view, s = v.summary;
   if (v.phase === 'pesca' || v.phase === 'gioca') return lastText(st);
   if (!s) return '';
-  let text = s.closer != null ? `${esc(nameOf(st, s.closer))} ha chiuso${s.inMano ? ' in mano: punti doppi' : ''}!` : 'Tallone e pozzo finiti, nessuno ha chiuso: si contano le carte in mano.';
+  let text = s.closer != null ? `${esc(nameOf(st, s.closer))} ha chiuso${s.inMano ? ' in mano: punti doppi' : ''}!` : s.stallo ? 'Mano ferma, nessuno può chiudere: si contano le carte in mano.' : 'Tallone e pozzo finiti, nessuno ha chiuso: si contano le carte in mano.';
   if (s.out.length) text += ` ${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}.`;
   // variante `rientro`: chi ha raggiunto il limite resta, con i punti del più alto tra chi è sotto
   for (const r of s.rientro || []) text += ` ${esc(nameOf(st, r.seat))} rientra a ${r.to}.`;

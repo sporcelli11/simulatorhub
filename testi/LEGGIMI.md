@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **4015 testi** in **63 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **4018 testi** in **63 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -99,7 +99,7 @@ applicati restano al loro posto.
 | [`10-gioco-oca.csv`](10-gioco-oca.csv) | Gioco dell’oca: partita, scelte prima del via, errori di mossa | 44 |
 | [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz delle feste: partita, scelte prima del via, errori di mossa | 514 |
 | [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 44 |
-| [`10-gioco-scala-40.csv`](10-gioco-scala-40.csv) | Scala 40: partita, scelte prima del via, errori di mossa | 120 |
+| [`10-gioco-scala-40.csv`](10-gioco-scala-40.csv) | Scala 40: partita, scelte prima del via, errori di mossa | 122 |
 | [`10-gioco-scopa.csv`](10-gioco-scopa.csv) | Scopa: partita, scelte prima del via, errori di mossa | 65 |
 | [`10-gioco-scopone.csv`](10-gioco-scopone.csv) | Scopone: partita, scelte prima del via, errori di mossa | 71 |
 | [`10-gioco-sette-e-mezzo.csv`](10-gioco-sette-e-mezzo.csv) | Sette e mezzo: partita, scelte prima del via, errori di mossa | 117 |
@@ -118,7 +118,7 @@ applicati restano al loro posto.
 | [`30-regole-oca.csv`](30-regole-oca.csv) | Regole di Gioco dell’oca | 30 |
 | [`30-regole-quiz.csv`](30-regole-quiz.csv) | Regole di Quiz delle feste | 25 |
 | [`30-regole-rubamazzo.csv`](30-regole-rubamazzo.csv) | Regole di Rubamazzo | 31 |
-| [`30-regole-scala-40.csv`](30-regole-scala-40.csv) | Regole di Scala 40 | 39 |
+| [`30-regole-scala-40.csv`](30-regole-scala-40.csv) | Regole di Scala 40 | 40 |
 | [`30-regole-scopa.csv`](30-regole-scopa.csv) | Regole di Scopa | 33 |
 | [`30-regole-scopone.csv`](30-regole-scopone.csv) | Regole di Scopone | 32 |
 | [`30-regole-sette-e-mezzo.csv`](30-regole-sette-e-mezzo.csv) | Regole di Sette e mezzo | 34 |
@@ -143,4 +143,4 @@ applicati restano al loro posto.
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 59 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 4015 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 4018 |

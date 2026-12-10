@@ -45,10 +45,12 @@
 10-gioco-scala-40#ed4ec643,Scala 40 · partita,frase,{1} ha attaccato {2}{3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.owner !== l.seat ? ` a un gioco di ${esc(nameOf(st, l.owner))}` : ''"
 10-gioco-scala-40#a9f8d74f,Scala 40 · partita,frase,a un gioco di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.owner))"
 10-gioco-scala-40#f4f985bc,Scala 40 · partita,frase,{1} ha preso il jolly mettendo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
-10-gioco-scala-40#6f7d566e,Scala 40 · partita,etichetta,{1} ha scartato {2}.{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.rimescola ? ' Tallone finito: si rimescola il pozzo.' : ''"
+10-gioco-scala-40#6f7d566e,Scala 40 · partita,etichetta,{1} ha scartato {2}.{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.rimescola ? (l.ultimoGiro ? ' Tallone finito: si rimescola il pozzo…"
+10-gioco-scala-40#9b36c89c,Scala 40 · partita,frase,"Tallone finito: si rimescola il pozzo. Se nessuno cala, al prossimo la mano finisce.",,
 10-gioco-scala-40#b2430bb4,Scala 40 · partita,frase,Tallone finito: si rimescola il pozzo.,,
 10-gioco-scala-40#63c77f66,Scala 40 · partita,frase,{1} ha chiuso{2}!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer)) · {2} = s.inMano ? ' in mano: punti doppi' : ''"
 10-gioco-scala-40#891d889c,Scala 40 · partita,frase,in mano: punti doppi,,
+10-gioco-scala-40#fe51eee5,Scala 40 · partita,frase,"Mano ferma, nessuno può chiudere: si contano le carte in mano.",,
 10-gioco-scala-40#294e4702,Scala 40 · partita,frase,"Tallone e pozzo finiti, nessuno ha chiuso: si contano le carte in mano.",,
 10-gioco-scala-40#f1bd2548,Scala 40 · partita,etichetta,Escono,,
 10-gioco-scala-40#e5261579,Scala 40 · partita,frase,{1} rientra a {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, r.seat)) · {2} = r.to"
