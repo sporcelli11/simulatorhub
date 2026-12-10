@@ -34,6 +34,7 @@ import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
 import { controllaHTML } from './controlla.js';
 import { sceltaGiocatoreHTML } from './giocatore.js';
 import { REAZIONI, FRASI } from '../../../packages/giocatore/src/reazioni.js';
+import { tovagliaHTML } from './tovaglie.js';
 
 /** La finestra con quell'id (creata la prima volta, in fondo al body). */
 function finestra(id, extra = ''){
@@ -68,10 +69,11 @@ export const codicePostoHTML = (c) => `<div class="voce-posto"><p class="voce-po
 export const improntaHTML = (imp) => `<div class="voce-posto voce-impronta"><p class="voce-posto-riga"><span>Impronta del mazzo</span>${dato({ valore: improntaCorta(imp), voce: [...improntaCorta(imp).replace(' ', '')].join(' '), classe: 'dato-codice' })}</p>
       <p class="nota">A fine partita controlli che il mazzo non è cambiato.</p></div>`;
 
-/** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer), vibra (le prove lo fissano) } → html del menu.
+/** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer), vibra e oggi (le prove li fissano) } → html del menu.
+ *  La tovaglia (tovaglie.js) solo per il capotavola e solo quando c'è da scegliere (nelle feste).
  *  Niente TV fissa (08 R1). «Quando tocca a te» solo dove il telefono sa vibrare (puoVibrare in turno.js: non Safari
  *  su iPhone, DA VERIFICARE SU IPHONE, e non il computer): una scelta che non fa niente non si mostra. */
-export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
+export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = new Date() }){
   const g = gameInfo(st?.table.game);
   const capo = !!st?.me?.capo, partita = st?.table.phase === 'partita';
   const uno = conferma() === 'uno', zitto = silenzioso(), conSuoni = suoni();
@@ -90,6 +92,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
         <div class="pillole" role="radiogroup" aria-label="Reazioni sulla TV">
           <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni !== false}" data-act="reazioni-si" data-val="si">Sì</button>
           <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni === false}" data-act="reazioni-si" data-val="no">No</button></div></fieldset>` : '',
+    capo ? tovagliaHTML(st.table.tovaglia, oggi) : '',
     partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : '',
     st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : '',
     ricollega ? voce('cast', 'tv', 'Ricollega la TV') : '',

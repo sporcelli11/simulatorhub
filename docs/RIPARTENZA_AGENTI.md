@@ -649,3 +649,9 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 - Fatto: sistema dell'ordine delle schermate (redesign/15), tavolo prima del «Via!» e altre sei schermate.
 - Prove: `npm test` verdi; L1 tavolo, sigillo, sostituto, ritmo, leghe, giochi e design-check verdi.
 - Prossimo passo: le osservazioni dell'utente sui telefoni veri.
+
+### 2026-12-10 · thread «Personalizzare il tavolo da gioco» · claude/vibrant-cerf-nvguw5 (passo 52)
+- Fatto: tovaglia del tavolo (Verde, Natale nelle feste), scelta dal capotavola nel menu «⋯».
+- Prove: `npm test` verdi; L1 `e2e:tovaglie` e `hub-tavolo` verdi.
+- Prossimo passo: Quadretti blu e Noce quando c'è la bottega dei Descoin (G14).
+

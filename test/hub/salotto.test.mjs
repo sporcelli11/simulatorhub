@@ -338,7 +338,7 @@ const voci = (html) => [...html.matchAll(/data-act="([a-z-]+)"[^>]*>(?:<svg[\s\S
 test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e solo se la TV manca', () => {
   const st = stato({ tv: 1 });
   st.table.phase = 'partita';
-  assert.deepEqual(voci(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })),
+  assert.deepEqual(voci(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv', oggi: new Date(2026, 5, 1) })),
     ['regole:Regole', 'invita:Invita', 'Reazioni sulla TV', 'interrompi:Interrompi la partita', 'Conferma la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo'], 'prima «Il tavolo», poi «Questo telefono», «Lascia il tavolo» in fondo (redesign/15)');
   // il gioco e il codice una volta sola, nel titolo (le voci non li ripetono); il codice si legge lettera per lettera
   const titolo = menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' }).match(/<h2 id="menu-tavolo-titolo"[\s\S]*?<\/h2>/)[0];
@@ -354,6 +354,20 @@ test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e 
   st.table.phase = 'partita';
   const ospite = stato({ me: 'g2' }); ospite.table.phase = 'partita';
   assert.ok(!/interrompi/.test(menuTavoloHTML({ code: 'ABCDE', st: ospite, modo: 'tv' })), 'Interrompi solo per il capotavola');
+});
+// la tovaglia del tavolo (studio «Le tovaglie di Desco», 10/12/2026): il capotavola la sceglie dal menu, nelle feste
+test('menu «⋯»: la tovaglia (Verde o Natale) la sceglie il capotavola, solo nelle feste', () => {
+  const st = stato({ tv: 1 }); st.table.phase = 'partita'; st.table.tovaglia = 'natale';
+  const dicembre = new Date(2026, 11, 10), epifania = new Date(2027, 0, 6), dopo = new Date(2027, 0, 7);
+  const html = menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv', oggi: dicembre });
+  assert.ok(voci(html).includes('Tovaglia'), 'nella sezione «Il tavolo»');
+  assert.match(html, /aria-checked="false" data-act="tovaglia" data-val="verde">Verde<\/button>/);
+  assert.match(html, /aria-checked="true" data-act="tovaglia" data-val="natale">Natale<\/button>/, 'la scelta in uso è segnata');
+  assert.ok(html.indexOf('Tovaglia') < html.indexOf('Questo telefono'), 'vale per tutto il tavolo, non solo per questo telefono');
+  assert.match(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv', oggi: epifania }), /data-act="tovaglia"/, 'fino all\'Epifania');
+  assert.ok(!/data-act="tovaglia"/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv', oggi: dopo })), 'fuori stagione c\'è solo il verde: niente scelta');
+  const ospite = stato({ me: 'g2' }); ospite.table.phase = 'partita';
+  assert.ok(!/data-act="tovaglia"/.test(menuTavoloHTML({ code: 'ABCDE', st: ospite, modo: 'tv', oggi: dicembre })), 'solo il capotavola');
 });
 test('arrivato a partita iniziata (S17, R11): una sola uscita, «Torna all\'inizio»', () => {
   const st = stato({ me: null }); st.table.phase = 'partita'; st.me = null;

@@ -948,3 +948,18 @@ fuori dal repository (il repository è pubblico).
   e numero e dettagli al tocco dell'avatar: sempre in vista, nessun gesto nuovo). Ai lati uscivano dallo schermo.
 - Prove: `npm test` verdi; L1 giochi verdi; design-check: solo il contrasto del motto in Inizio (4,42, già prima).
   Pagina prima/dopo «Desco · ritocchi dal telefono». DA VERIFICARE sui telefoni dell'utente.
+
+### 10/12/2026 · Passo 52 · Tovaglia di Natale (thread «Personalizzare il tavolo da gioco»)
+
+- Studio con quattro tovaglie su una Scopa vera (Verde, Natale, Quadretti blu, Noce), pagina privata «Le tovaglie di
+  Desco» (https://claude.ai/artifact/5XD5ZwC4uTAz2StrofRM1g). Scelta dell'utente: Natale subito, le altre con la bottega.
+- Il tavolo ha `table.tovaglia` (`{t:'tovaglia'}`, solo il capotavola, anche in partita); lo stato la manda a tutti,
+  TV compresa. Natale c'è dal 1° dicembre al 6 gennaio, poi il tavolo torna verde da solo
+  (`packages/giocatore/src/tovaglie.js`). Il menu «⋯» del capotavola ha «Tovaglia: Verde · Natale» nella sezione
+  «Il tavolo», solo nelle feste. Sullo schermo: `html[data-tovaglia]` (`apps/hub/src/tovaglie.js`), disegno in
+  `apps/hub/src/tovaglie.css` (panno rosso con stelline, ghirlanda in alto, agrifoglio ai lati, tutto dietro e ai bordi).
+- Il verde resta la base: le feste da sole non cambiano i colori (regola di base.css), Natale solo se il tavolo lo sceglie.
+- Prove: `npm test` verdi; L1 `npm run e2e:tovaglie` (capotavola sceglie, TV e altro telefono cambiano, Verde rimette,
+  fuori dal tavolo torna verde). DA VERIFICARE sui telefoni e sulla TV dell'utente; il tavolo disegnato dal telefono
+  per le Samsung vecchie non è stato provato.
+
