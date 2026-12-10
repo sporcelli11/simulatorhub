@@ -1,0 +1,180 @@
+// Nomi, cose, città · interfaccia. Non applica regole: disegna la vista e manda le mosse; le parole le giudica il motore.
+// table(): la lettera grande e chi scrive (TV; sul telefono solo la lettera); nel confronto, una categoria alla volta,
+//   la parola di ognuno con i punti, e la classifica.
+// hand(): sul telefono un campo per categoria, uno sotto l'altro, e «Finito»; nel confronto le parole degli altri: un
+//   tocco segna «non vale» (data-act="segna:<posto>").
+// Testo libero (mosse `libere`, packages/engine/src/match.js). main.js chiama:
+//   campo(st, radice)  quando si lascia un campo (evento change): manda tutte le parole scritte («scrivi»);
+//   act(st, 'finito', sel, radice)  «Finito»: manda le parole dei campi con la chiusura della manche;
+//   dopo(st, radice)   dopo ogni disegno: quando la manche è chiusa da un altro manda subito le parole dei campi
+//                      («consegna»), anche quella che si stava scrivendo.
+// I campi hanno un id con la manche: da un disegno all'altro restano gli stessi (motion.js, morph) e il testo scritto
+// non si perde; alla manche dopo sono campi nuovi, vuoti.
+// SICUREZZA: le parole degli altri passano SEMPRE da esc().
+import { esc } from '../../apps/hub/src/cards.js';
+import { momento, azioni, rigaFine, conta, pedina, chiRiga, valoreFine, targhetta, GUARDI, nomeDi, voceChi } from '../../apps/hub/src/frasi.js';
+import { icona } from '../../apps/hub/src/icone-partita.js';
+import { CATEGORIE, MAX } from './rules.js';
+
+const who = (st, seat) => esc(nomeDi(st, seat));
+const nomeCat = (id) => CATEGORIE[id] || id;
+const puntiTesto = (n) => (n === 1 ? '1 punto' : `${n} punti`);
+const can = (st, type) => (st.legal || []).some((a) => a.type === type);
+/** La conferma di «Stop» (il capotavola ferma la manche): la scelta in corso. */
+const STOP = 'stop';
+
+/** Le parole scritte nei campi, una per categoria; dove il campo non c'è vale quella che il tavolo ha già. */
+function daiCampi(st, radice){
+  const v = st.view, mie = v.mie || [];
+  return v.categorie.map((_, c) => {
+    const el = radice?.querySelector?.(`[data-campo="${c}"]`);
+    return String(el ? el.value : mie[c] || '').slice(0, MAX);
+  });
+}
+
+/** Perché una parola non prende punti, in due parole (il confronto). */
+function statoVoce(v, lettera){
+  if (v.stato === 'vuota') return targhetta('Niente', { tono: 'spento' });
+  if (v.stato === 'iniziale') return targhetta(`Non con ${lettera}`, { tono: 'errore' });
+  if (v.stato === 'annullata') return targhetta('Non vale', { tono: 'errore' });
+  return `<b class="nc-punti">+${v.punti}</b>`;
+}
+const voceStato = (v, lettera) => (v.stato === 'vuota' ? 'niente' : v.stato === 'iniziale' ? `${esc(v.testo)}, non comincia con ${lettera}` : v.stato === 'annullata' ? `${esc(v.testo)}, non vale` : `${esc(v.testo)}, ${puntiTesto(v.punti)}`);
+
+/** La classifica in corsa: i punti delle manche finite più quelli delle categorie già aperte. */
+function classifica(st){
+  const v = st.view;
+  const tot = v.punti.map((p, i) => p + (v.parziali?.[i] || 0));
+  const ordine = tot.map((_, i) => i).sort((a, b) => tot[b] - tot[a] || a - b);
+  return `<ol class="nc-classifica${ordine.length > 10 ? ' nc-due' : ''}" aria-label="Classifica">${ordine.map((i) => `<li aria-label="${who(st, i)}: ${puntiTesto(tot[i])}"><span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span><b>${tot[i]}</b></li>`).join('')}</ol>`;
+}
+
+/** Il tuo ultimo «consegna» mandato: una volta per manche (si rimanda solo se dopo 4 secondi il tavolo non l'ha avuto). */
+let consegnata = { chiave: '', at: 0 };
+
+export default {
+  frames(prev, next){ return [{ state: next, ms: 0 }]; },
+
+  /** Nella barra del telefono: i tuoi punti. */
+  conti(st){
+    const v = st.view, n = v.punti[st.me.seat] + (v.parziali?.[st.me.seat] || 0);
+    return conta('punti', n, puntiTesto(n));
+  },
+
+  /** Sulla TV, accanto al nome del gioco: la manche. */
+  avanza(st){
+    const v = st.view;
+    return [conta('giro', `${v.manche} di ${v.manches}`, `Manche ${v.manche} di ${v.manches}`, { parola: 'manche', prima: true })];
+  },
+
+  /** Sulla TV, la riga in basso. */
+  moment(st){
+    const v = st.view;
+    if (v.phase === 'scrivi') return 'Una parola per categoria';
+    if (v.phase === 'consegna') return v.primo != null ? `Stop! Ha finito ${who(st, v.primo)}` : 'Stop!';
+    return 'Non vale? Toccala sul telefono';
+  },
+
+  table(st){
+    const v = st.view, n = v.categorie.length;
+    const lettera = `<div class="nc-lettera" role="img" aria-label="Lettera ${v.lettera}">${v.lettera}</div>`;
+    if (v.phase === 'confronto'){
+      const c = v.cat, voci = v.confronto[c];
+      const carte = voci.map((x, i) => `<li class="nc-voce nc-${x.stato}" aria-label="${who(st, i)}: ${voceStato(x, v.lettera)}">
+        <span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span>
+        <span class="nc-parola">${esc(x.testo)}</span>
+        <span class="nc-esito">${statoVoce(x, v.lettera)}${x.no.length && x.stato === 'vale' ? `<span class="nc-no">${x.no.length} no</span>` : ''}</span></li>`).join('');
+      return `<div class="nc nc-f-confronto${v.seats <= 4 ? ' nc-pochi' : ''}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}">
+        <div class="nc-testa">${lettera}<h3 class="nc-categoria">${esc(nomeCat(v.categorie[c]))}</h3><span class="nc-passo">${c + 1} di ${n}</span></div>
+        <div class="nc-corpo"><ul class="nc-voci">${carte}</ul>${classifica(st)}</div>
+      </div>`;
+    }
+    // si scrive: la lettera e chi sta scrivendo (quante parole ha già, chi ha finito)
+    const posti = Array.from({ length: v.seats }, (_, i) => {
+      const fatto = v.phase === 'consegna' ? v.consegnato[i] : false;
+      const segno = v.primo === i ? targhetta('Finito', { ico: 'spunta', tono: 'ok' }) : fatto ? targhetta('Fatto', { tono: 'spento' }) : '';
+      return `<li class="nc-posto${v.primo === i ? ' nc-primo' : ''}" aria-label="${who(st, i)}: ${v.scritte[i]} di ${n}"><span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span>
+        <span class="nc-scritte" aria-hidden="true">${v.categorie.map((_, k) => `<i class="${k < v.scritte[i] ? 'nc-si' : ''}"></i>`).join('')}</span>${segno}</li>`;
+    }).join('');
+    return `<div class="nc nc-f-${v.phase}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}">
+      <div class="nc-testa">${lettera}<p class="nc-categorie">${v.categorie.map((id) => `<span>${esc(nomeCat(id))}</span>`).join('')}</p></div>
+      <ul class="nc-posti">${posti}</ul>
+    </div>`;
+  },
+
+  /** sel: 'stop' quando il capotavola sta confermando che ferma la manche. */
+  hand(st, sel){
+    const v = st.view, seat = st.me?.seat;
+    if (seat == null) return momento(GUARDI);
+    const mie = v.mie || [];
+    const campi = (fermi) => `<div class="mano-scorre nc-campi">${v.categorie.map((id, c) => `<label class="nc-campo${v.sbagliate?.[c] ? ' nc-sbagliata' : ''}"><span class="nc-etichetta">${esc(nomeCat(id))}</span>
+      <input id="nc-${v.manche}-${c}" data-campo="${c}" type="text" inputmode="text" maxlength="${MAX}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="${c + 1 < v.categorie.length ? 'next' : 'done'}" placeholder="${v.lettera}…" value="${esc(mie[c] || '')}"${fermi ? ' readonly' : ''}></label>`).join('')}</div>`;
+
+    if (v.phase === 'scrivi'){
+      if (sel === STOP && can(st, 'avanti')){
+        return `${momento('Fermi la manche per tutti?', { turno: true, nastro: false })}${campi(false)}${azioni([
+          '<button class="btn" type="button" data-act="avanti">Ferma</button>',
+          '<button class="btn chiaro" type="button" data-act="annulla">Annulla</button>'])}`;
+      }
+      return `${momento(`Parole con la ${v.lettera}`, { turno: true, nastro: false })}${campi(false)}${azioni([
+        `<button class="btn" type="button" data-act="finito">${icona('spunta')}Finito</button>`,
+        can(st, 'avanti') ? '<button class="btn chiaro nc-btn-stop" type="button" data-act="stop" aria-label="Ferma la manche per tutti">Stop</button>' : ''])}`;
+    }
+    if (v.phase === 'consegna'){
+      const stop = v.primo != null && v.primo !== seat ? `Stop! Ha finito ${who(st, v.primo)}` : v.primo === seat ? 'Hai finito per primo' : 'Stop!';
+      // chi non ha ancora consegnato tiene i campi (fermi): dopo() legge da lì le parole e le manda
+      const corpo = v.consegnato[seat] ? `<ul class="mano-scorre nc-mie">${v.categorie.map((id, c) => `<li><span class="nc-etichetta">${esc(nomeCat(id))}</span><b>${esc(mie[c] || '')}</b></li>`).join('')}</ul>` : campi(true);
+      return `${momento(stop)}${corpo}${azioni([can(st, 'avanti') ? '<button class="btn chiaro" type="button" data-act="avanti" aria-label="Avanti senza aspettare chi manca">Non aspettare</button>' : ''])}`;
+    }
+    // confronto: le parole di tutti in questa categoria; un tocco su quella di un altro la segna «non vale»
+    const c = v.cat, voci = v.confronto[c], ultima = c + 1 >= v.categorie.length;
+    const righe = voci.map((x, i) => {
+      const mossa = (st.legal || []).some((a) => a.type === 'segna' && a.seat === i);
+      const mio = x.no.includes(seat);
+      const dentro = `<span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${i === seat ? 'Tu' : who(st, i)}</span></span><span class="nc-parola">${esc(x.testo)}</span>
+        <span class="nc-esito">${mio && x.stato === 'vale' ? targhetta('Per te no', { tono: 'attenzione' }) : statoVoce(x, v.lettera)}</span>`;
+      return mossa ? `<li><button class="nc-riga nc-${x.stato}${mio ? ' nc-segnata' : ''}" type="button" data-act="segna:${i}" aria-pressed="${mio}" aria-label="${who(st, i)}: ${voceStato(x, v.lettera)}. ${mio ? 'Togli il tuo no' : 'Segna: non vale'}">${dentro}</button></li>`
+        : `<li><div class="nc-riga nc-${x.stato}${i === seat ? ' nc-mia' : ''}">${dentro}</div></li>`;
+    }).join('');
+    const avanti = can(st, 'avanti') ? `<button class="btn" type="button" data-act="avanti">${ultima ? (v.manche >= v.manches ? 'Classifica' : 'Prossima lettera') : 'Avanti'}</button>` : '';
+    return `${momento(`${esc(nomeCat(v.categorie[c]))} con la ${v.lettera}`, { turno: !!avanti, nastro: false })}<ul class="mano-scorre nc-righe" aria-label="Tocca una parola che non vale">${righe}</ul>${azioni([avanti])}`;
+  },
+
+  keep(st, sel){ return sel === STOP && st.view?.phase === 'scrivi' && can(st, 'avanti') ? STOP : null; },
+  tap(){ return { sel: null }; },
+
+  /** Si lascia un campo: le parole scritte vanno al tavolo (restano anche se la pagina si ricarica). */
+  campo(st, radice){
+    if (st?.me?.seat == null || st.view?.phase !== 'scrivi' || !can(st, 'scrivi')) return null;
+    const parole = daiCampi(st, radice);
+    return JSON.stringify(parole) === JSON.stringify(st.view.mie) ? null : { type: 'scrivi', parole };
+  },
+
+  /** Dopo il disegno: la manche è chiusa e non hai consegnato → le parole dei campi partono subito. → [mosse] */
+  dopo(st, radice){
+    const v = st?.view;
+    if (st?.me?.seat == null || st.table?.phase !== 'partita' || v?.phase !== 'consegna' || !can(st, 'consegna')) return [];
+    const chiave = `${st.table.code}:${st.table.played}:${v.manche}`, ora = Date.now();
+    if (consegnata.chiave === chiave && ora - consegnata.at < 4000) return [];
+    consegnata = { chiave, at: ora };
+    return [{ type: 'consegna', parole: daiCampi(st, radice) }];
+  },
+
+  /** data-act → mossa. «stop» chiede conferma (sel), «finito» porta le parole dei campi. */
+  act(st, act, sel, radice){
+    const [type, a] = String(act).split(':');
+    if (type === 'stop') return can(st, 'avanti') ? { sel: STOP } : null;
+    if (type === 'annulla') return { sel: null };
+    if (type === 'finito') return st.view?.phase === 'scrivi' && can(st, 'scrivi') ? { action: { type: 'finito', parole: daiCampi(st, radice) }, sel: null } : null;
+    if (type === 'avanti') return can(st, 'avanti') ? { action: { type: 'avanti' }, sel: null } : null;
+    if (type === 'segna'){ const m = (st.legal || []).find((x) => x.type === 'segna' && x.seat === Number(a)); return m ? { action: m, sel: null } : null; }
+    return null;
+  },
+
+  result(st){
+    const r = st.status.result, me = st.me?.seat;
+    const title = r.draw ? `Pari in testa: ${r.winners.map((s) => who(st, s)).join(', ')}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${who(st, r.winners[0])}`);
+    return `<h2 class="fine-titolo">${title}</h2>
+      <ol class="fine-punti nc-fine${r.ranking.length > 12 ? ' nc-tre' : r.ranking.length > 6 ? ' nc-due' : ''}" aria-label="Classifica">${r.ranking.map((s, k) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${k + 1}°, ${voceChi(st, [s])}: ${puntiTesto(r.punti[s])}"><span class="fine-chi"><span class="nc-pos">${k + 1}°</span>${chiRiga(st, [s])}</span>${valoreFine(r.punti[s])}</li>`).join('')}</ol>`;
+  },
+};

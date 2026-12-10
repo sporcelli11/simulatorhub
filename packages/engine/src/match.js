@@ -17,6 +17,13 @@
 //   apply(stato, posto, mossa) → nuovo stato; lancia RuleError se la mossa non è valida. Non modifica lo stato dato.
 //   view(stato, posto)     → ciò che quel posto può vedere; posto null = il tavolo comune (TV): mai carte private
 //   status(stato)          → { over, turn: posto | null, result? }
+//   libere                 (facoltativo) { tipo: { campo, max, voci? } } mosse con un testo libero (le parole di «Nomi,
+//                          cose, città»): `legal` non le può elencare tutte. Per questi tipi act() non cerca la mossa
+//                          in `legal`: controlla la forma (solo `type` e `campo`; `campo` è un testo lungo al più `max`
+//                          senza caratteri di controllo, oppure, con `voci`, una lista di al più `voci` testi così) e
+//                          poi decide `apply`, che DEVE controllare tutto il resto (turno, fase, contenuto). `legal`
+//                          può elencare una mossa d'esempio di quel tipo, valida così com'è (dice all'interfaccia che
+//                          ora si può scrivere). Il testo resta nel registro: il rigioco lo rifà uguale.
 //   pausa(stato)           (facoltativo) per quanti ms telefoni e TV mostrano ancora l'ultima mossa (i fotogrammi
 //                          dell'interfaccia, ui.frames): il computer aspetta che finisca, più mezzo secondo (table.js)
 import { createRng, isSeed, newSeed } from './rng.js';
@@ -26,6 +33,19 @@ export class RuleError extends Error {
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// caratteri di controllo e separatori di riga: mai in un testo libero
+const CONTROLLO = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+const testoLibero = (x, max) => typeof x === 'string' && x.length <= max && !CONTROLLO.test(x);
+/** La forma di una mossa con testo libero (contratto: `libere`). Non dice se la mossa è valida: lo dice apply. */
+export function formaLibera(action, spec){
+  if (!action || typeof action !== 'object' || Array.isArray(action) || !spec || typeof spec.campo !== 'string' || !(spec.max > 0)) return false;
+  const chiavi = Object.keys(action);
+  if (chiavi.length !== 2 || !chiavi.includes('type') || !chiavi.includes(spec.campo)) return false;
+  const v = action[spec.campo];
+  if (spec.voci == null) return testoLibero(v, spec.max);
+  return Array.isArray(v) && v.length <= spec.voci && v.every((x) => testoLibero(x, spec.max));
+}
 
 export function seatsAllowed(game, n){
   const p = game.players || {};
@@ -94,12 +114,18 @@ export function createMatch(game, { seats, options, seed, saved } = {}){
     status: () => game.status(state),
     view(seat){ if (seat != null) checkSeat(seat); return game.view(state, seat ?? null); },
     legal(seat){ checkSeat(seat); return game.legal(state, seat); },
-    /** Applica una mossa solo se è tra quelle valide. Restituisce lo stato della partita dopo la mossa. */
+    /** Applica una mossa solo se è tra quelle valide (o, per i tipi in `libere`, se ha la forma giusta e apply la accetta). Restituisce lo stato della partita dopo la mossa. */
     act(seat, action){
       checkSeat(seat);
       if (game.status(state).over) throw new RuleError('La partita è finita.', 'finita');
-      const legal = game.legal(state, seat);
-      if (!legal.some((a) => same(a, action))) throw whyNot(game, state, seat, action, legal);
+      const libera = action && typeof action === 'object' && typeof action.type === 'string' && game.libere && Object.hasOwn(game.libere, action.type) ? game.libere[action.type] : null;
+      if (libera){
+        // testo libero: la forma la controlla il motore, il resto apply
+        if (!formaLibera(action, libera)) throw new RuleError('Questo testo non si può mandare.', 'testo');
+      } else {
+        const legal = game.legal(state, seat);
+        if (!legal.some((a) => same(a, action))) throw whyNot(game, state, seat, action, legal);
+      }
       state = game.apply(state, seat, action);
       log.push([seat, action]);
       return game.status(state);

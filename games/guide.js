@@ -699,6 +699,46 @@ export const GUIDE = Object.freeze({
     ],
     fonti: [WP('Quiz')],
   },
+  'nomi-cose-citta': {
+    chiave: 'Una parola che ha scritto anche un altro vale la metà: cerca quella a cui nessuno pensa.',
+    passi: [
+      'Esce una lettera. Scrivi una parola per ogni categoria, tutte con quella lettera.',
+      'Il primo che le ha scritte tutte dice «Finito»: gli altri si fermano e consegnano quello che hanno.',
+      'Si confrontano le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 2 a 20 giocatori, ognuno per sé.',
+        'Si giocano 5 manche con 5 categorie: nomi, cose, città, animali, frutta.',
+        'A ogni manche esce una lettera nuova. Non escono mai H, J, K, Q, W, X, Y, Z.',
+      ] },
+      { titolo: 'La manche', punti: [
+        'Scrivi una parola per categoria. Ogni parola comincia con la lettera uscita.',
+        'Chi le scrive tutte per primo tocca «Finito» e la manche si chiude.',
+        'Gli altri consegnano le parole che hanno già scritto.',
+        'Se nessuno riesce a finire, il capotavola ferma la manche.',
+      ] },
+      { titolo: 'Il confronto', punti: [
+        'Si guarda una categoria alla volta.',
+        'Se una parola non ti convince, toccala: per te non vale.',
+        'La parola è annullata se la tocca più della metà di chi non l’ha scritta. In 2 basta l’altro giocatore.',
+        'Maiuscole e accenti non contano: «Cantù» e «cantu» sono la stessa parola.',
+      ] },
+      { titolo: 'I punti', punti: [
+        '**10 punti** per una parola che hai scritto solo tu.',
+        '**5 punti** se un altro ha scritto la stessa parola.',
+        '**20 punti** se in quella categoria sei l’unico ad avere una parola valida.',
+        'Nessun punto per una parola mancante, annullata o con un’altra iniziale.',
+      ], esempio: {
+        testo: 'Lettera M, categoria frutta. Anna e Bruno scrivono «mela», Carla scrive «mango»: Anna e Bruno prendono 5 punti, Carla 10.',
+      } },
+    ],
+    parole: [
+      ['Manche', 'un giro con una lettera: si scrive, si confronta, si contano i punti.'],
+      ['Finito', 'quello che dice chi ha riempito tutte le categorie: chiude la manche.'],
+    ],
+    fonti: [WP('Nomi,_cose,_città')],
+  },
 });
 
 export const guida = (id) => GUIDE[id] || null;

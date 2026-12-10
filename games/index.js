@@ -20,6 +20,7 @@ import { chooseMove as cucuBot } from './cucu/bot.js';
 import scala40 from './scala-40/rules.js';
 import { chooseMove as scala40Bot } from './scala-40/bot.js';
 import burraco from './burraco/rules.js';
+import nomiCoseCitta from './nomi-cose-citta/rules.js';
 import { chooseMove as burracoBot } from './burraco/bot.js';
 import asino from './asino/rules.js';
 import { chooseMove as asinoBot } from './asino/bot.js';
@@ -46,4 +47,5 @@ export const GAMES = Object.freeze({
   trentuno: { rules: trentuno, bot: trentunoBot },
   oca: { rules: oca, bot: ocaBot },
   quiz: { rules: quiz, bot: quizBot },
+  'nomi-cose-citta': { rules: nomiCoseCitta, bot: null },
 });

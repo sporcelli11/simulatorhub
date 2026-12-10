@@ -48,6 +48,7 @@ export const MAZZI = Object.freeze({
   numeri: '90 numeri',
   figure: 'Figure di Desco',
   domande: 'Domande di Desco',
+  parole: 'Senza carte',
 });
 
 export const CATALOG = Object.freeze([
@@ -115,6 +116,10 @@ export const CATALOG = Object.freeze([
     tagline: 'La domanda sulla TV, la risposta dal telefono. Ogni risposta giusta vale 1 punto.',
     giocatori: 'da 2 a 30', durata: [10, 20], difficolta: 'facile', mazzo: 'domande',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: { segno: '?' } },
+  { id: 'nomi-cose-citta', name: 'Nomi, cose, città', categoria: 'natale', famiglia: 'tutti', ordine: 5, stato: 'gioca', seme: 'C',
+    tagline: 'Esce una lettera: scrivi una parola per categoria prima degli altri.',
+    giocatori: 'da 2 a 20', durata: [15, 30], difficolta: 'facile', mazzo: 'parole',
+    computer: false, emblema: { figure: ['A', 'Z'] } },
   // ---- In arrivo ----
   { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',
     tagline: 'Pesca, cala scale e tris, scarta. Con il mazzo francese.', giocatori: 'da 2 a 6', durata: [20, 30] },
