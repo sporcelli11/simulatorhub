@@ -11,7 +11,7 @@ import { ICON, LOGO } from './icons.js';
 import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, sezioneHTML } from './dati.js';
 import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
-import { regoleHTML, passiHTML } from './regole.js';
+import { regoleHTML, passiHTML, primoEsempioHTML } from './regole.js';
 import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
 import { animaleSVG } from './animali.js';
 import { riquadroCamminoHTML } from './premi.js';
@@ -215,7 +215,7 @@ function menuGioco(id){
       ${datiHTML([giocatori(g, { lunga: true }), ready && durata(g, { lunga: true }), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'dati', tag: 'ul' })}
     </div>
     ${azione}
-    ${ready ? sezioneHTML('come-si-gioca', 'Come si gioca', passiHTML(id), { classe: 'scheda-dettagli',
+    ${ready ? sezioneHTML('come-si-gioca', 'Come si gioca', `${passiHTML(id)}${primoEsempioHTML(id)}`, { classe: 'scheda-dettagli',
       azione: `<a class="btn testo sezione-azione" href="#/gioco/${g.id}/regole" data-nav aria-label="Tutte le regole di ${g.name}">Tutte le regole</a>` }) : ''}
   </main></div>`;
 }

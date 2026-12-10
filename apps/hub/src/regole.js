@@ -194,3 +194,6 @@ export function regoleHTML(id, { pre = 'r', opzioni = null } = {}){
 
 /** I 3 passi di «Come si gioca» (scheda, salotto, TV). */
 export const passiHTML = (id, cls = 'passi') => { const gd = guida(id); return gd ? elenco(gd.passi, 'ol', cls) : ''; };
+
+/** Il primo esempio con le carte della guida del gioco: nella scheda, sotto i 3 passi (G18: far vedere, non spiegare). */
+export const primoEsempioHTML = (id) => esempioHTML((guida(id)?.sezioni || []).find((s) => s.esempio?.carte?.length)?.esempio);
