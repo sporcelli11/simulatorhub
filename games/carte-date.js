@@ -24,6 +24,7 @@ const GIOCHI = {
   burraco: { smazzata: (s) => s.dealNo, mani: (s) => s.hands },
   // Asino: le carte date sono quelle di prima dello scarto delle coppie (s.dealt); poi le mani vere
   asino: { smazzata: () => 1, mani: (s) => (s.moveNo ? s.hands : s.dealt) },
+  trentuno: { smazzata: (s) => s.hand, mani: (s) => s.hands, extra: (s) => ({ tavola: carte(s.pile.slice(0, 1)) }) },
 };
 
 /** In questo gioco il foglio mostra le carte date? */
@@ -34,7 +35,7 @@ export function manoVista(id, view){
   if (!view || view.seat == null) return [];
   if (id === 'sette-e-mezzo') return carte(view.players?.[view.seat]?.cards);
   if (id === 'cucu') return carte([view.card]);
-  if (id === 'scala-40') return carte(view.mano);
+  if (id === 'scala-40' || id === 'trentuno') return carte(view.mano);
   if (!mostraCarte(id)) return [];
   return carte(view.hand);
 }

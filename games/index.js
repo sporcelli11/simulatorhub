@@ -23,6 +23,8 @@ import burraco from './burraco/rules.js';
 import { chooseMove as burracoBot } from './burraco/bot.js';
 import asino from './asino/rules.js';
 import { chooseMove as asinoBot } from './asino/bot.js';
+import trentuno from './trentuno/rules.js';
+import { chooseMove as trentunoBot } from './trentuno/bot.js';
 
 export const GAMES = Object.freeze({
   briscola: { rules: briscola, bot: briscolaBot },
@@ -37,4 +39,5 @@ export const GAMES = Object.freeze({
   'scala-40': { rules: scala40, bot: scala40Bot },
   burraco: { rules: burraco, bot: burracoBot },
   asino: { rules: asino, bot: asinoBot },
+  trentuno: { rules: trentuno, bot: trentunoBot },
 });

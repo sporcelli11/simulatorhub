@@ -411,6 +411,54 @@ export const GUIDE = Object.freeze({
     fonti: [WP('Tombola')],
   },
 
+  trentuno: {
+    chiave: 'Contano solo le carte dello stesso seme: due assi di semi diversi fanno 11, non 22.',
+    passi: [
+      'Hai 3 carte. Il tuo punteggio è la somma delle carte di un solo seme: asso 11, figure 10.',
+      'A turno prendi una carta, dal mazzo o dal pozzo, e ne scarti una. Con 31 mostri le carte: gli altri perdono una vita.',
+      'Al posto di pescare puoi bussare: è l’ultimo giro, poi chi ha il punteggio più basso perde una vita. Vince l’ultimo rimasto.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 2 a 8 giocatori, mazzo da 40 carte.',
+        'Ognuno ha 3 vite e riceve 3 carte coperte.',
+        'Il mazzo va al centro. Accanto si scopre una carta: è il pozzo.',
+      ] },
+      { titolo: 'Il turno', punti: [
+        'Prendi la carta in cima al mazzo o quella in cima al pozzo, poi scarti una carta sul pozzo.',
+        'La carta presa dal pozzo non si scarta nello stesso turno.',
+        'Se dopo lo scarto hai 31, mostri le carte e la mano finisce: tutti gli altri perdono una vita.',
+        'Chi riceve 31 dal mazziere lo mostra subito.',
+      ], esempio: {
+        testo: 'Asso, re e fante di coppe: 31. Asso di denari, asso di bastoni e re di spade: 11.',
+        carte: [{ chi: '31', carte: ['C1', 'C10', 'C8'] }, { chi: '11', carte: ['D1', 'B1', 'S10'] }],
+      } },
+      { titolo: 'Bussare', punti: [
+        'Al tuo turno, al posto di pescare, puoi bussare: tieni le carte che hai.',
+        'Di solito al primo giro non si bussa.',
+        'Gli altri giocano ancora un turno a testa, poi si scoprono le carte.',
+        'Chi ha il punteggio più basso perde una vita. Se sono più d’uno, la perdono tutti.',
+        'Se uno dei più bassi è chi ha bussato, di solito perde la vita lui solo.',
+        'Se nell’ultimo giro un altro fa 31, di solito chi ha bussato non perde la vita.',
+      ] },
+      { titolo: 'Mazzo finito', punti: [
+        'Puoi prendere dal pozzo, bussare o mettere le carte in tavola.',
+        'Con le carte in tavola la mano finisce: il più basso perde una vita.',
+      ] },
+      { titolo: 'Vite e fine', punti: [
+        'Chi resta senza vite esce. Vince l’ultimo rimasto.',
+        'Se tutti quelli rimasti perderebbero l’ultima vita insieme, si rigioca la mano.',
+        'Le vite sono segnalini senza valore.',
+      ] },
+    ],
+    carte: 'Asso 11. Re, cavallo e fante 10. Dal 7 al 2 il loro numero. Si sommano solo le carte dello stesso seme.',
+    parole: [
+      ['Bussare', 'chiudere il giro al posto di pescare: gli altri giocano ancora una volta.'],
+      ['Pozzo', 'le carte scartate, scoperte: si può prendere solo quella in cima.'],
+      ['Mazziere', 'chi dà le carte. Comincia chi viene dopo di lui.'],
+    ],
+    fonti: [WP('Trentuno_(gioco)', 'Trentuno'), PG('draw/scat.html', 'Thirty-One (Scat)')],
+  },
   cucu: {
     chiave: 'Chi ha un re dice «cucù!»: con lui non si scambia.',
     passi: [
