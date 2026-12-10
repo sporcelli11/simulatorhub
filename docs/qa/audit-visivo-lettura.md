@@ -45,3 +45,23 @@ node tools/qa/visivo.mjs --solo-rapporto --rapporto docs/qa/audit-visivo.md   # 
 ```
 
 Le schermate stanno in `tools/e2e/out/qa-<gioco>-<posti>-<momento>-<schermo>.png` e non si committano.
+
+## Secondo giro · 10/12/2026 notte, dopo il tavolo comune (`a71ab93`)
+
+`node tools/qa/visivo.mjs --rapporto docs/qa/audit-visivo.md`: 512 schermate, 139 segnalazioni (erano 182 su 508).
+`npm run qa:partite -- --partite 300`: 5.100 partite su 5.100 sane.
+
+Dei difetti veri del primo giro:
+
+- **Chiusi dal tavolo comune**: posti e centro senza un disegno comune; fila dei posti della Scala 40 che usciva a
+  destra; giochi del Burraco illeggibili sul telefono; nomi delle figure del Mercante tagliati; avversari di Scopa,
+  Tressette e Briscola sparsi attorno al centro in tre e in quattro.
+- **Aperti**: il computer è ancora un telefono allargato; Scala 40 in 6 sul telefono ha calate piccole e l'ultima riga
+  si raggiunge scorrendo; Scopa a 360×640 con 6 o più carte in tavola scorre; «Manda una reazione» esce di lato
+  nella barra della Scopa sul telefono; sulla TV, a fine smazzata, le carte restano sotto il foglio (segnalazione
+  ripetuta, non si vede).
+- **Nuovo, a volte**: Burraco a 360 px, carte in mano con meno di 28 px visibili (`hub-partita` B-2, un giro su tre).
+
+Le schermate lette a occhio in questo giro: Scopa in 4, Burraco in 4, Scala 40 in 6 e Mercante in 3 sul telefono;
+Scopa, Burraco e Tressette sulla TV; Briscola sul computer; Mercante in 8 sulla TV. Le altre le ha misurate solo lo
+strumento. Niente su dispositivi veri. DA VERIFICARE SU IPHONE.

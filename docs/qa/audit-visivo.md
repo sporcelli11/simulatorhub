@@ -1,57 +1,55 @@
 # Audit visivo durante le partite
 
-Fatto il 2026-12-10 con `node tools/qa/visivo.mjs` (dopo la build). 508 schermate: ogni gioco, con pochi e con tanti giocatori, in quattro momenti, su telefono piccolo (360×640), telefono (390×844), computer (1366×768) e TV (1920×1080).
+Fatto il 2026-12-10 con `node tools/qa/visivo.mjs` (dopo la build). 512 schermate: ogni gioco, con pochi e con tanti giocatori, in quattro momenti, su telefono piccolo (360×640), telefono (390×844), computer (1366×768) e TV (1920×1080).
 I controlli sono automatici (testa di `tools/qa/visivo.mjs`): trovano ciò che si misura, non ciò che è brutto. Le schermate restano in `tools/e2e/out/` e non si committano.
 
 Difetti: carte o pulsanti fuori dallo schermo, testi tagliati, cose coperte, errori della pagina. Indizi: scritte che si toccano, da guardare a occhio (spesso sono un’icona accanto al suo nome). La lettura a occhio è in `docs/qa/audit-visivo-lettura.md`.
 
 | Gioco | Posti | Schermate | Difetti | Indizi | Misure fuori soglia |
 |---|---|---|---|---|---|
-| briscola | 2 | 16 | 0 | 6 | 6 |
-| briscola | 4 | 16 | 0 | 6 | 12 |
-| tombola | 2 | 16 | 0 | 34 | 34 |
-| tombola | 8 | 16 | 0 | 36 | 36 |
-| scopa | 2 | 16 | 0 | 2 | 11 |
-| scopa | 4 | 16 | 0 | 22 | 30 |
-| sette-e-mezzo | 3 | 16 | 0 | 17 | 29 |
-| sette-e-mezzo | 8 | 16 | 0 | 32 | 47 |
-| mercante-in-rete | 3 | 16 | 0 | 121 | 152 |
-| mercante-in-rete | 8 | 16 | 0 | 93 | 110 |
-| scopone | 4 | 16 | 0 | 27 | 30 |
-| rubamazzo | 2 | 16 | 0 | 4 | 5 |
-| rubamazzo | 4 | 16 | 0 | 9 | 9 |
-| tressette | 2 | 16 | 0 | 2 | 12 |
-| tressette | 4 | 16 | 0 | 2 | 12 |
+| briscola | 2 | 16 | 0 | 3 | 3 |
+| briscola | 4 | 16 | 0 | 12 | 18 |
+| tombola | 2 | 16 | 0 | 32 | 32 |
+| tombola | 8 | 16 | 0 | 37 | 37 |
+| scopa | 2 | 16 | 2 | 2 | 8 |
+| scopa | 4 | 16 | 0 | 8 | 14 |
+| sette-e-mezzo | 3 | 16 | 0 | 15 | 24 |
+| sette-e-mezzo | 8 | 16 | 0 | 21 | 30 |
+| mercante-in-rete | 3 | 16 | 0 | 119 | 121 |
+| mercante-in-rete | 8 | 12 | 0 | 69 | 70 |
+| scopone | 4 | 16 | 0 | 9 | 12 |
+| rubamazzo | 2 | 16 | 0 | 3 | 3 |
+| rubamazzo | 4 | 16 | 0 | 5 | 5 |
+| tressette | 2 | 16 | 0 | 2 | 5 |
+| tressette | 4 | 16 | 0 | 2 | 5 |
 | cucu | 3 | 16 | 0 | 13 | 19 |
-| cucu | 8 | 12 | 2 | 27 | 30 |
-| scala-40 | 2 | 12 | 0 | 12 | 16 |
-| scala-40 | 6 | 16 | 29 | 31 | 47 |
-| burraco | 2 | 16 | 60 | 26 | 32 |
-| burraco | 4 | 16 | 85 | 45 | 51 |
+| cucu | 8 | 16 | 2 | 45 | 48 |
+| scala-40 | 2 | 16 | 0 | 15 | 21 |
+| scala-40 | 6 | 16 | 0 | 20 | 31 |
+| burraco | 2 | 16 | 54 | 48 | 48 |
+| burraco | 4 | 16 | 75 | 43 | 49 |
 | asino | 3 | 16 | 0 | 4 | 16 |
-| asino | 8 | 16 | 0 | 15 | 27 |
-| trentuno | 3 | 16 | 0 | 12 | 24 |
-| trentuno | 7 | 12 | 6 | 18 | 20 |
-| oca | 2 | 8 | 0 | 13 | 13 |
-| oca | 8 | 16 | 0 | 22 | 31 |
-| quiz | 3 | 16 | 0 | 6 | 6 |
-| quiz | 8 | 16 | 0 | 13 | 13 |
+| asino | 8 | 16 | 0 | 24 | 30 |
+| trentuno | 3 | 16 | 0 | 13 | 19 |
+| trentuno | 7 | 12 | 6 | 16 | 19 |
+| oca | 2 | 8 | 0 | 18 | 18 |
+| oca | 8 | 16 | 0 | 20 | 29 |
+| quiz | 3 | 16 | 0 | 5 | 5 |
+| quiz | 8 | 16 | 0 | 14 | 14 |
 | nomi-cose-citta | 2 | 16 | 0 | 4 | 4 |
-| nomi-cose-citta | 8 | 16 | 0 | 12 | 12 |
+| nomi-cose-citta | 8 | 16 | 0 | 14 | 14 |
 | mimi | 4 | 16 | 0 | 17 | 26 |
-| mimi | 8 | 16 | 0 | 21 | 33 |
+| mimi | 8 | 16 | 0 | 19 | 31 |
 
 ## Difetti, gioco per gioco
+
+### scopa in 2
+
+- **fuori** · «Manda una reazione» (button.tel-menu.tel-reazioni) esce di lato di 37 px · tel360 2-un-terzo, tel390 2-un-terzo
 
 ### cucu in 8
 
 - **fuori** · carta (span.carta.m-napoletano) tutto fuori dallo schermo · tv 4-fine
-
-### scala-40 in 6
-
-- **fuori** · carta (div.carta.m-francese) esce in basso di 34 px · tv 2-un-terzo
-- **fuori** · carta (span.carta.m-francese) esce in basso di 39 px · tel390 3-due-terzi
-- **fuori** · carta (span.carta.m-francese) tutto fuori dallo schermo · tel390 3-due-terzi, pc 3-due-terzi
 
 ### burraco in 2
 
