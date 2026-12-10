@@ -249,6 +249,10 @@ div.bt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minm
 .bt-centro { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; gap: calc(var(--cw) * .5); min-height: 0; }
 /* in due e in tre sul telefono il centro prende tutta la larghezza (ai lati non c'è nessuno) */
 div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
+/* telefono, in tre e in quattro (tavolo.css, .t-fila): i posti stanno in fila in alto e il centro prende tutta la
+   larghezza. Mazzo, briscola e croce delle giocate sono larghi 5,3 carte: con carte da 56 stanno in 320 px */
+.tel-tavolo div.bt.t-fila .bt-centro { --cw: max(56px, min(15.5vw, 9.5vh)); gap: calc(var(--cw) * .3); }
+.tel-tavolo div.bt.t-fila .bt-giocate { height: calc(var(--cw) * 2.7); }
 /* telefono: il posto di fronte sta su una riga (pedina e nome, dorsi, prese), così il contatore del mazzo sotto il
    mazzo resta nello schermo anche a 360×640 (valutazione 16); in due il posto prende tutta la larghezza */
 .tel-tavolo .bt-posto.p-alto { flex-direction: row; flex-wrap: wrap; gap: 4px var(--spazio-2); padding: 0 0 4px; }

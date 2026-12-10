@@ -104,7 +104,7 @@ export default {
       const prese = v.wonCounts[v.teams[seat]];
       // in quattro la coppia è un segno (pallino oro, quadratino azzurro), il nome della coppia sta nell'etichetta
       const team = n === 4 ? squadra(v.teams[seat]) : '';
-      return `<div class="bt-posto p-${where}${turn ? ' turno' : ''}${won ? ' prende' : ''}">
+      return `<div class="t-posto bt-posto p-${where}${turn ? ' turno' : ''}${won ? ' prende' : ''}">
         <span class="bt-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="bt-nome chi-nome">${team}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
         <span class="bt-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
         ${conta('prese', prese, `${prese} ${parolaPrese(prese)}`, { piccola: true, classe: 'bt-prese', parola: parolaPrese(prese) })}
@@ -114,7 +114,7 @@ export default {
     const stock = v.stockCount > 0
       ? `<div class="bt-mazzo">${cardHTML(v.briscola, { extra: 'briscola' })}${v.stockCount > 1 ? backHTML({ extra: 'pila' }) : ''}<div class="bt-sotto">${conta('mazzo', v.stockCount, `${v.stockCount} carte nel mazzo`, { piccola: true, classe: 'bt-conta' })}${semeBriscola(v.briscola)}</div></div>`
       : `<div class="bt-mazzo finito"><span class="bt-conta">Briscola ${cardHTML(v.briscola, { extra: 'mini-faccia' })}</span></div>`;
-    return `<div class="bt n${n}${st.me?.seat != null ? ' da-telefono' : ''}" ${DROP_TAVOLO}>${seats}<div class="bt-centro">${stock}<div class="bt-giocate">${played}</div></div></div>`;
+    return `<div class="bt n${n}${st.me?.seat != null ? ' da-telefono' : ''}${st.me?.seat != null && n > 2 ? ' t-fila' : ''}" ${DROP_TAVOLO}>${seats}<div class="t-centro bt-centro">${stock}<div class="bt-giocate">${played}</div></div></div>`;
   },
 
   hand(st, sel){
