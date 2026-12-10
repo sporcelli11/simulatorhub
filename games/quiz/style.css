@@ -83,3 +83,24 @@ div.qz-btn { cursor: default; box-shadow: none; }
 .qz-btn.qz-errata .qz-lettera { background: var(--crema-50); }
 .momento .qz-esito-su { color: var(--ok); }
 .momento .qz-esito-giu { color: var(--errore); }
+
+/* ---- computer (finestra da 900×560, senza la TV) ----
+   Prima erano i quattro pulsanti del telefono larghi tutto lo schermo sotto una striscia di panno. Ora la domanda è
+   più grande, accanto alle pedine ci sono i nomi (fino a dodici giocatori), le risposte stanno due a due al centro e
+   «Avanti» non è più largo tutto lo schermo. Solo qui: telefono e TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  /* il panno prende l'altezza che resta sopra le risposte, con la domanda al centro */
+  .tel.gioco-quiz:not(.essenziale) .tel-tavolo { flex: 1 1 0; padding-top: var(--spazio-2); padding-bottom: var(--spazio-2); }
+  .tel.gioco-quiz:not(.essenziale) .tel-mano { flex: none; }
+  .tel.gioco-quiz:not(.essenziale) .qz { height: 100%; gap: 14px; }
+  .tel.gioco-quiz:not(.essenziale) .qz-numero { font-size: 1rem; }
+  .tel.gioco-quiz:not(.essenziale) .qz-testo { font-size: max(1.5rem, min(2.75rem, 5.2vh)); max-width: 30em; }
+  .tel.gioco-quiz:not(.essenziale) .qz-posti { font-size: 1rem; gap: 6px 8px; }
+  .tel.gioco-quiz:not(.essenziale) .qz-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
+  .tel.gioco-quiz:not(.essenziale) .qz:not(.qz-tanti) .qz-nome { display: block; }
+  .tel.gioco-quiz:not(.essenziale) .qz:not(.qz-tanti) .qz-posto { padding: 2px 10px 2px 2px; }
+  .tel.gioco-quiz:not(.essenziale) .tel-mano > .qz-mano { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: minmax(4.5rem, auto); gap: 12px 16px;
+    width: 100%; max-width: 68rem; margin: 0 auto; }
+  .tel.gioco-quiz:not(.essenziale) .qz-btn { max-height: none; padding: 8px 16px; font-size: 1.25rem; }
+  .tel.gioco-quiz:not(.essenziale) .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+}

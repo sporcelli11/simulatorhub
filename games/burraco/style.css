@@ -342,3 +342,30 @@
 .tv-tavolo div.bu .bu-mucchio { grid-template-rows: auto; }
 .tv-tavolo div.bu .bu-centro { --cw: 9.6vh; }
 .tv-tavolo div.bu .bu-mucchio > .conta { grid-row: 1 / span 2; align-self: center; }
+/* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
+   Prima era il telefono in orizzontale allargato: giochi calati da 40 px, mano su due file strette al centro, mezzo
+   panno vuoto. Ora il panno è più largo, le due parti sono due colonne alte quanto il panno con il centro in mezzo, le
+   carte calate e quelle del centro crescono con lo schermo e la mano sta in una fila sola, grande. Solo qui: telefono
+   e TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-burraco:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
+  .tel.gioco-burraco:not(.essenziale) .tel-tavolo .bu { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(min-content, 1fr); align-items: stretch; gap: 12px; }
+  .tel.gioco-burraco:not(.essenziale) .tel-tavolo .bu > .bu-centro { grid-row: 1; max-width: 30rem; align-self: start; padding-top: 8px; gap: 8px 22px; --cw: max(56px, min(5.2vw, 9.4vh)); }
+  .tel.gioco-burraco:not(.essenziale) .tel-tavolo .bu > .bu-nostri { grid-row: 1; }
+  .tel.gioco-burraco:not(.essenziale) .tel-tavolo .bu-lato { padding: 10px 12px; gap: 8px; }
+  .tel.gioco-burraco:not(.essenziale) .tel-tavolo .bu-giochi { --cw: max(44px, min(3.6vw, 6.3vh)); }
+  .tel.gioco-burraco:not(.essenziale) .tel-tavolo .bu-mucchio { gap: 6px; font-size: 1rem; }
+  /* la mano in una fila sola: le due file di rowsOf una accanto all'altra, ogni carta mostra più di metà */
+  .tel.gioco-burraco:not(.essenziale) .bu-mano, .tel.gioco-burraco:not(.essenziale) .bu-mano.bu-tante { --cw: max(56px, min(6.6vw, 11.5vh));
+    --passo-m: min(calc(var(--cw) * .62), calc((100vw - 2 * var(--margine-pagina) - 24px - var(--cw) * 1.2) / max(1, var(--nm, 11) - 1)));
+    flex-direction: row; align-items: flex-start; }
+  .tel.gioco-burraco:not(.essenziale) .bu-mano .bu-fila { margin: 0; }
+  .tel.gioco-burraco:not(.essenziale) .bu-mano .bu-fila:first-child { margin-left: auto; }
+  .tel.gioco-burraco:not(.essenziale) .bu-mano .bu-fila:last-child { margin-right: auto; }
+  .tel.gioco-burraco:not(.essenziale) .bu-mano .bu-fila .carta + .carta { margin-left: calc(var(--passo-m) - var(--cw)); }
+  .tel.gioco-burraco:not(.essenziale) .bu-mano .bu-fila .carta.bu-stacco, .tel.gioco-burraco:not(.essenziale) .bu-mano .bu-fila + .bu-fila { margin-top: 0; margin-left: calc(var(--passo-m) - var(--cw) + var(--cw) * .08); }
+}
+@media (min-width: 1200px) and (min-height: 700px) {
+  .tel.gioco-burraco:not(.essenziale) .tel-tavolo .bu-testa .pedina.avatar { width: 2.75rem; height: 2.75rem; font-size: 1.25rem; }
+  .tel.gioco-burraco:not(.essenziale) .tel-tavolo .bu-testa .chi-nome { font-size: 1.0625rem; }
+}

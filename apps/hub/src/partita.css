@@ -322,6 +322,23 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .tel.gioco-tombola .tb-numero { font-size: 2.6rem; }
 /* sul telefono, sotto il numero, solo il premio in palio (.tb-in-palio); i fatti e chi li ha fatti sono sulla TV, i
    tuoi nel momento */
+/* computer (finestra da 900×560, senza la TV): due colonne. A sinistra il panno con il numero uscito e il tabellone dei
+   90 numeri (sul telefono non c'è posto e resta sulla TV), a destra le tue cartelle e «Estrai». Prima il panno era una
+   striscia con il solo numero e il resto dello schermo era vuoto ai lati delle cartelle. Il tabellone è largo quanto
+   lascia l'altezza: nove righe devono stare nel panno. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) > .avviso-rete, .tel.gioco-tombola:not(.essenziale):not(.alla-fine) > .avviso-errore { position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-avviso); margin: 0; }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) > .tel-barra { grid-column: 1 / -1; grid-row: 1; }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) > .tel-tavolo { grid-column: 1; grid-row: 2; width: auto; max-width: none; margin: 12px 8px 14px 24px; overflow-y: auto; }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) > .tel-mano { grid-column: 2; grid-row: 2; justify-content: center; }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) .tb { align-content: center; gap: var(--spazio-2); }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) .tb-tabellone { display: grid; gap: 4px; width: 100%; max-width: calc((100vh - 290px) * 1.11); margin: 0 auto; }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) .tb-n { font-size: max(.875rem, min(1.25rem, 2.4vh)); }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) .tb-numero { font-size: max(2.6rem, min(3.6rem, 7vh)); }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) .tb-in-palio { font-size: 1rem; }
+  .tel.gioco-tombola:not(.essenziale):not(.alla-fine) > .tel-mano > .barra-azioni { width: 100%; max-width: 34rem; margin-left: auto; margin-right: auto; }
+}
 .cartelle { display: grid; gap: var(--spazio-1); margin-top: var(--spazio-1); }
 /* al massimo 34rem: sul computer (1366×768) le caselle quadrate crescevano con la larghezza e la terza riga usciva */
 .cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--crema-50); border-radius: var(--r-2); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); padding: 7px;

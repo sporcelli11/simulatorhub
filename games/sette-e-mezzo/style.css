@@ -222,3 +222,28 @@
 .tv-tavolo div.sm.sm-molti .sm-posto { gap: .3vh 1vw; }
 .tv-tavolo div.sm.sm-molti .sm-nome { font-size: 1em; }
 .tv-tavolo div.sm.sm-molti .sm-posto .pedina.avatar { width: 1.9rem; height: 1.9rem; }
+/* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
+   Prima era la riga del telefono al centro di un panno largo: carte da 64 px e, sotto, la mano in colonna che teneva
+   più di metà schermo. Ora punti e pulsanti dei gettoni stanno accanto alle tue carte (la mano è più bassa), il panno
+   è più largo e le carte del banco e dei posti crescono con l'altezza che resta (--sm-pc); la riga sta a metà
+   altezza del panno. Solo qui: telefono e TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-sette-e-mezzo:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm { --sm-pc: max(64px, min(calc((100vh - 640px) / 1.7), 7vw, 120px)); gap: 14px; }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm.sm-molti { --sm-pc: max(64px, min(calc((100vh - 640px) / 1.7), 5.4vw, 100px)); }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-testa, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-giocatori { margin-top: auto; margin-bottom: auto; --t-spazio: 10px; }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-banco, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm .sm-posto { --cw: var(--sm-pc); padding: 8px 10px; gap: 4px 6px; }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-banco .pedina.avatar, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.05rem; }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-chi .sm-nome { font-size: 1rem; max-width: 7.5rem; }
+  /* la mano: carte, punti e gettoni da puntare in una riga */
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-mano > .mano-scorre { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 28px; }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-mano .sm-gioco, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-mano .sm-totale { margin-bottom: 0; }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mie { --sm-cop: max(64px, min(13.5vh, 150px)); }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mia { --cw: max(56px, min(10vh, 110px)); }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mia.sm-coperta { --cw: var(--sm-cop); }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mazzo { --cw: max(52px, min(9vh, 92px)); align-self: center; }
+  /* il mazzo: un dorso solo con lo spessore disegnato dall'ombra (il secondo dorso, spostato di 4 px, sul computer non serve) */
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mazzo .carta + .carta { display: none; }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mazzo .carta { box-shadow: -3px -3px 0 #FFFDF6, -4px -4px 0 rgba(31, 26, 22, .5), 0 2px 0 rgba(0, 0, 0, .25); }
+  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+}

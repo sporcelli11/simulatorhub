@@ -240,3 +240,31 @@
 .tv-tavolo div.s4 .s4-nome-mazzo, .tv-tavolo div.s4 .s4-mazzo-dati .conta-parola { display: none; }
 .tv-tavolo div.s4 .s4-mazzi { --cw: var(--s4-w); }
 .tv-tavolo div.s4 .s4-lato { justify-content: center; }
+/* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
+   Prima era il telefono allargato: giochi calati da 40 px in una colonna stretta a sinistra, tallone e pozzo piccoli
+   sopra, mano da 72 px. Ora il panno è più largo, i giochi calati stanno a sinistra (da tre giocatori su due colonne)
+   e tallone e pozzo, grandi, a destra come sulla TV; la mano cresce con lo schermo. Solo qui: telefono e TV non
+   cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-scala-40:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4 { gap: 10px; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-centro { flex-direction: row; gap: 18px; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-lato { order: 1; flex-direction: column; justify-content: flex-start; padding: 4px 6px 0; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-mazzi { --cw: max(60px, min(5.4vw, 8.6vh)); gap: 16px; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-mazzo { flex-direction: column; gap: 4px; font-size: 1rem; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-mazzo-dati { align-items: center; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-niente { display: block; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-giochi { --cw: max(44px, min(3.7vw, 6.5vh)); gap: 6px 14px; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-di { width: 5.5em; font-size: 1rem; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-n3 .s4-calate, .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-n4 .s4-calate,
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-n5 .s4-calate, .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-n6 .s4-calate {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: min-content; align-content: start; gap: 8px 20px; }
+  .tel.gioco-scala-40:not(.essenziale) .s4-mano { --cw: max(56px, min(6.6vw, 11.5vh)); }
+  /* l'apertura che si prepara: punti e giochi preparati in una riga sola (uno sotto l'altro, a 1366×768, spingevano
+     la mano sotto lo schermo) */
+  .tel.gioco-scala-40:not(.essenziale) .s4-apertura { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; padding: 6px var(--spazio-2); }
+}
+@media (min-width: 1200px) and (min-height: 700px) {
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-posto { padding: 6px 12px; gap: 4px 10px; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-posto .chi-nome { font-size: 1.0625rem; }
+}
