@@ -19,6 +19,8 @@ import setteEMezzoUI from '../../../games/sette-e-mezzo/ui.js';
 import '../../../games/sette-e-mezzo/style.css';
 import mercanteUI from '../../../games/mercante-in-rete/ui.js';
 import '../../../games/mercante-in-rete/style.css';
+import nomiCoseCittaUI from '../../../games/nomi-cose-citta/ui.js';
+import '../../../games/nomi-cose-citta/style.css';
 import scoponeUI from '../../../games/scopone/ui.js';
 import '../../../games/scopone/style.css';
 import rubamazzoUI from '../../../games/rubamazzo/ui.js';
@@ -61,7 +63,7 @@ import { suona, leggi } from './suoni.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, 'scala-40': scala40UI, burraco: burracoUI, 'nomi-cose-citta': nomiCoseCittaUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste cambia solo le decorazioni (bordo, stellina, nastrino): MAI l'ordine, Classici sempre prima
@@ -225,6 +227,7 @@ function mostra(st){
   turno.mostra(shown, { telefono: route().page === 'telefono', nastro: !!app.querySelector(NASTRO) });
   mostraReazioni(shown, { tv: route().page === 'tv' });
   suoniDelloStato(shown);
+  mosseDopo();
   aggiornaMenuTavolo(ctxTavolo());
   aggiornaFogli(ctxTavolo());
   aggiornaPrese(preseOra());
@@ -496,6 +499,28 @@ function inviaMossa(action){
   conn.send({ t: 'mossa', action });
 }
 
+// ---------- testo libero (mosse `libere` del motore: «Nomi, cose, città») ----------
+/** Il telefono seduto in partita, con l'interfaccia del suo gioco; altrimenti null. */
+const uiSeduto = () => (route().page === 'telefono' && shown?.view && shown.me?.seat != null && shown.table.phase === 'partita' ? UI[shown.table.game] : null);
+/** Dopo ogni disegno il gioco può avere mosse da mandare da solo (ui.dopo: consegnare le parole a manche chiusa). */
+function mosseDopo(){
+  const ui = uiSeduto();
+  if (ui?.dopo) for (const action of ui.dopo(shown, app) || []) inviaMossa(action);
+}
+/** Si lascia un campo di testo del gioco (data-campo): il gioco dice che cosa mandare al tavolo (ui.campo). */
+document.addEventListener('change', (e) => {
+  if (!e.target.matches?.('input[data-campo]') || !app.contains(e.target)) return;
+  const action = uiSeduto()?.campo?.(shown, app);
+  if (action) inviaMossa(action);
+});
+/** «Invio» in un campo del gioco: si passa al campo dopo (sull'ultimo la tastiera si chiude). */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target.matches?.('input[data-campo]')) return;
+  e.preventDefault();
+  const campi = [...app.querySelectorAll('input[data-campo]')], dopo = campi[campi.indexOf(e.target) + 1];
+  if (dopo) dopo.focus(); else e.target.blur();
+});
+
 // ---------- eventi ----------
 document.addEventListener('click', (e) => {
   if (shown && gesti.tocco(e)) return;   // tocco su un punto d'arrivo acceso con le carte alzate
@@ -630,7 +655,7 @@ document.addEventListener('click', (e) => {
   if (act === 'via-bot') return conn.send({ t: 'via-bot', id });
   if (['via', 'ancora', 'salotto'].includes(act)) return conn.send({ t: act });
   // act(stato, nome, scelta) → mossa, oppure { action?, sel } per i giochi che scelgono più carte (es. «Cala»)
-  const res = shown && UI[shown.table.game]?.act?.(shown, act, sel);
+  const res = shown && UI[shown.table.game]?.act?.(shown, act, sel, app);
   if (!res) return;
   const wrapped = typeof res === 'object' && ('sel' in res || 'action' in res) && !res.type;
   const action = wrapped ? res.action : res;

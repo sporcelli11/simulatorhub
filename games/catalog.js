@@ -11,7 +11,7 @@
 //   giocatori  testo («2, 3 o 4»); i numeri veri sono in rules.players
 //   durata     [min, max] minuti: STIME delle ricerche, non misurate (si scrive «circa»)
 //   difficolta 'facile' | 'media' | 'impegnativa'
-//   mazzo      'napoletano' | 'francese2' (due mazzi francesi e 4 jolly) | 'numeri' | 'figure'
+//   mazzo      'napoletano' | 'francese2' (due mazzi francesi e 4 jolly) | 'numeri' | 'figure' | 'parole' (niente carte)
 //   computer   false, oppure { posti: predefiniti contro il computer, scelte: posti possibili }
 //   emblema    carte vere disegnate da cardHTML (codici del motore), oppure { numero } / { figure } / { carte, scritta }
 //   stato      'gioca' = si gioca adesso; 'presto' = in arrivo (regole già studiate in docs/gaming-hub/)
@@ -47,6 +47,7 @@ export const MAZZI = Object.freeze({
   francese2: '2 mazzi francesi e 4 jolly',
   numeri: '90 numeri',
   figure: 'Figure di Desco',
+  parole: 'Senza carte',
 });
 
 export const CATALOG = Object.freeze([
@@ -97,6 +98,10 @@ export const CATALOG = Object.freeze([
     tagline: 'Compri e vendi carte all’asta. I premi vanno a chi ha le carte estratte.',
     giocatori: 'da 3 a 20', durata: [20, 40], difficolta: 'media', mazzo: 'figure',
     computer: false, emblema: { figure: ['abete', 'regalo'] } },
+  { id: 'nomi-cose-citta', name: 'Nomi, cose, città', categoria: 'natale', famiglia: 'tutti', ordine: 5, stato: 'gioca', seme: 'C',
+    tagline: 'Esce una lettera: scrivi una parola per categoria prima degli altri.',
+    giocatori: 'da 2 a 20', durata: [15, 30], difficolta: 'facile', mazzo: 'parole',
+    computer: false, emblema: { figure: ['A', 'Z'] } },
   // ---- In arrivo ----
   { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',
     tagline: 'Pesca, cala scale e tris, scarta. Con il mazzo francese.', giocatori: 'da 2 a 6', durata: [20, 30] },

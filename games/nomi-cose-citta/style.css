@@ -1,0 +1,135 @@
+/* Nomi, cose, città · solo classi .nc-, nella pelle «Sul tavolo» (09). Pedine, conti, momento, targhette e fine sono
+   in partita.css e componenti.css. Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has,
+   color-mix, :is. Nessuna animazione. */
+.nc { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: var(--spazio-2); }
+.nc-testa { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--spazio-3); min-width: 0; }
+/* la lettera: un tondo d'oro, come il numero della Tombola */
+.nc-lettera { flex: none; display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900);
+  font: 400 3.5rem/1 var(--font-titoli); font-synthesis: none; box-shadow: 0 .08em 0 rgba(0, 0, 0, .28); }
+.nc-categorie { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; min-width: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+.nc-categoria { margin: 0; font: 400 var(--fs-6)/1.05 var(--font-titoli); font-synthesis: none; min-width: 0; }
+.nc-passo { flex: none; font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
+.nc-chi { display: inline-flex; align-items: center; gap: .4em; min-width: 0; }
+.nc-chi .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .9em; }
+.nc-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- si scrive: chi c'è e quante parole ha ---- */
+.nc-posti { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: center; gap: var(--spazio-2); }
+.nc-posto { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: var(--spazio-1) var(--spazio-2); border: 2px solid transparent; border-radius: var(--r-2); background: var(--incasso); min-width: 0; }
+.nc-posto .nc-chi { max-width: 100%; }
+.nc-posto.nc-primo { border-color: var(--oro-400); }
+.nc-scritte { display: flex; gap: 5px; }
+.nc-scritte i { width: .7em; height: .7em; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--anello); }
+.nc-scritte i.nc-si { background: var(--oro-400); box-shadow: none; }
+.nc-molti .nc-posti { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--spazio-1); }
+.nc-tanti .nc-posti { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+/* ---- confronto: la parola di ognuno e la classifica ---- */
+.nc-corpo { flex: 1 1 auto; min-height: 0; display: flex; gap: var(--spazio-3); align-items: stretch; }
+.nc-voci { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; gap: var(--spazio-1) var(--spazio-2); }
+.nc-voce { display: flex; flex-direction: column; gap: 2px; padding: var(--spazio-1) var(--spazio-2); border-radius: var(--r-2); background: var(--incasso); min-width: 0; }
+.nc-voce .nc-chi { font-size: var(--fs-2); color: var(--testo-2); }
+.nc-parola { min-height: 1.1em; font: 400 1.5em/1.1 var(--font-titoli); font-synthesis: none; min-width: 0; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.nc-esito { display: flex; align-items: center; gap: .5em; min-height: 1.6em; }
+.nc-punti { font: 400 1.25em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.nc-no { font-size: var(--fs-1); color: var(--errore); white-space: nowrap; }
+.nc-annullata .nc-parola, .nc-iniziale .nc-parola { text-decoration: line-through; color: var(--testo-2); }
+.nc-vuota .nc-parola { color: var(--testo-2); }
+.nc-molti .nc-voci { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nc-tanti .nc-voci { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nc-tanti .nc-voce { padding: 4px var(--spazio-1); }
+.nc-tanti .nc-parola { font-size: 1.15em; }
+.nc-classifica { flex: none; width: 15em; margin: 0; padding: var(--spazio-1) var(--spazio-2); list-style: none; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  border-radius: var(--r-2); background: var(--incasso); }
+.nc-classifica li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-1); min-width: 0; }
+.nc-classifica b { flex: none; font: 400 1.15em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.nc-classifica.nc-due { width: 22em; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 2px var(--spazio-2); font-size: .9em; }
+
+/* ---- TV ---- */
+.tv .nc { gap: 2vh; }
+.tv .nc-lettera { font-size: 22vh; }
+.tv .nc-f-confronto .nc-lettera { font-size: 9vh; }
+.tv .nc-categorie { font-size: 1.3em; flex-direction: column; gap: .3em; color: var(--testo); }
+.tv .nc-categoria { font-size: 7vh; }
+.tv .nc-passo { font-size: 1.2em; }
+.tv .nc-posto { font-size: 1.1em; }
+.tv .nc-voce { font-size: 1.15em; padding: 1.2vh 1.4vw; }
+.tv .nc-parola { font-size: 1.7em; min-height: 1.1em; }
+.tv .nc-pochi .nc-voci { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vh 2vw; }
+.tv .nc-pochi .nc-voce { font-size: 1.5em; }
+.tv .nc-molti .nc-voce { font-size: 1em; padding: .8vh 1vw; }
+/* in tanti: nome e punti sulla prima riga, sotto la parola (fino a due righe); la classifica più stretta */
+.tv .nc-tanti .nc-voce { font-size: .9em; padding: .5vh .7vw; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 2px .4em; }
+.tv .nc-tanti .nc-voce .nc-parola { grid-column: 1 / -1; grid-row: 2; font-size: 1.3em; min-height: 2.2em; }
+.tv .nc-tanti .nc-voce .nc-esito { grid-column: 2; grid-row: 1; min-height: 0; }
+.tv .nc-tanti .nc-voce .nc-no { display: none; }
+.tv .nc-tanti .nc-voce .stato-etichetta { font-size: .8em; }
+.tv .nc-tanti .nc-lettera { font-size: 7vh; }
+.tv .nc-tanti .nc-categoria { font-size: 6vh; }
+.tv .nc-classifica { align-self: center; font-size: 1.15em; padding: 2vh 1.4vw; gap: .8vh; }
+.tv .nc-classifica.nc-due { width: 19em; font-size: .85em; gap: .5vh 1vw; padding: 1.5vh 1vw; }
+.tv .nc-tanti .nc-posto { font-size: .9em; padding: 4px 6px; }
+.tv .nc-tanti .nc-scritte i { width: .55em; height: .55em; }
+
+/* ---- telefono: la lettera sopra, i campi sotto; scorrono solo i campi ---- */
+.tel.gioco-nomi-cose-citta .tel-tavolo { flex: none; min-height: 0; padding-top: var(--spazio-1); padding-bottom: 0; overflow: hidden; }
+.tel.gioco-nomi-cose-citta .tel-mano { flex: 1 1 auto; max-height: none; min-height: 0; }
+.tel.gioco-nomi-cose-citta .tel-mano > .mano-scorre { flex: 1 1 auto; }
+.tel .nc { height: auto; gap: 0; }
+.tel .nc-posti, .tel .nc-corpo, .tel .nc-passo { display: none; }
+.tel .nc-lettera { font-size: 2.5rem; }
+.tel .nc-categorie { display: none; }
+.tel .nc-categoria { font-size: var(--fs-5); }
+.tel .momento { min-height: 2.5rem; }
+
+.nc-campi { display: flex; flex-direction: column; gap: var(--spazio-1); padding: 2px 2px var(--spazio-1); }
+.nc-campo { flex: none; display: flex; align-items: center; gap: var(--spazio-1); min-height: 3.25rem; padding: 0 var(--spazio-2); border-radius: var(--r-2); background: var(--crema-50); color: var(--inchiostro-900);
+  box-shadow: inset 0 0 0 2px transparent; }
+.nc-campo:focus-within { box-shadow: inset 0 0 0 3px var(--oro-400); }
+.nc-etichetta { flex: none; width: 5.4em; font: var(--peso-forte) var(--fs-2)/1.1 var(--font-testi); }
+.nc-campo input { flex: 1 1 auto; min-width: 0; height: 3.25rem; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 400 1.25rem/1.2 var(--font-testi); }
+.nc-campo input::placeholder { color: var(--carta-bordo); opacity: 1; }
+.nc-campo input[readonly] { color: var(--legno-900); }
+.nc-campo.nc-sbagliata { box-shadow: inset 0 0 0 3px var(--rosso-500); }
+.nc-mie { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.nc-mie li { display: flex; align-items: center; gap: var(--spazio-1); min-height: 2.5rem; padding: 0 var(--spazio-2); border-radius: var(--r-2); background: var(--incasso); }
+.nc-mie .nc-etichetta { color: var(--testo-2); }
+.nc-mie b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; }
+
+.nc-righe { margin: 0; padding: 2px; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.nc-riga { box-sizing: border-box; width: 100%; min-height: 3.25rem; display: grid; grid-template-columns: minmax(0, 6.5em) minmax(0, 1fr) auto; align-items: center; gap: var(--spazio-1);
+  padding: 4px var(--spazio-2); border: 0; border-radius: var(--r-2); background: var(--incasso); color: var(--testo); font: inherit; text-align: left; }
+button.nc-riga { cursor: pointer; touch-action: manipulation; box-shadow: inset 0 0 0 2px var(--anello); }
+button.nc-riga:active { background: var(--superficie-bassa); }
+.nc-riga.nc-segnata { box-shadow: inset 0 0 0 3px var(--oro-400); }
+.nc-riga.nc-mia { background: var(--superficie-bassa); }
+.nc-riga .nc-parola { font-size: 1.25rem; }
+.nc-riga .nc-chi { font-size: var(--fs-2); }
+.nc-riga .nc-esito { justify-content: flex-end; }
+.nc-btn-stop { flex: 0 0 5.5rem !important; }
+
+/* ---- fine ---- */
+.nc-pos { flex: none; min-width: 1.8em; font: 400 1em/1 var(--font-titoli); font-synthesis: none; color: var(--testo-2); }
+.tv-fine .nc-fine.nc-due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 2vw; }
+/* in tanti (da 13 a 20) tre colonne e righe più basse: la classifica sta tutta nello schermo della TV */
+.tv-fine .nc-fine.nc-tre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 1.2vw; font-size: .72em; }
+.tv-fine .nc-fine.nc-tre li { min-height: 0; padding-top: .7vh; padding-bottom: .7vh; }
+.tv-fine .nc-fine.nc-tre .fine-parola { display: none; }
+.nc-fine .fine-chi { display: inline-flex; align-items: center; gap: .5em; min-width: 0; }
+
+/* schermo basso: il telefono in orizzontale, o la tastiera aperta dove il browser accorcia la pagina. Una colonna sola,
+   senza la lettera grande (la dice il momento): restano la barra, i campi e «Finito». */
+@media (orientation: landscape) and (max-height: 520px) {
+  .tel.gioco-nomi-cose-citta:not(.alla-fine) { display: flex; }
+  .tel.gioco-nomi-cose-citta:not(.alla-fine) > .tel-tavolo { display: none; }
+  .tel.gioco-nomi-cose-citta:not(.alla-fine) > .tel-mano { justify-content: flex-start; padding-top: var(--spazio-1); }
+  .tel.gioco-nomi-cose-citta .barra-azioni { min-height: 0; }
+}
+
+/* i nomi lunghi nella classifica di fine partita si accorciano con i puntini, non finiscono sotto i punti */
+.nc-fine li { min-width: 0; }
+.nc-fine .fine-chi { flex: 1 1 auto; overflow: hidden; }
+.nc-fine .chi-riga { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.nc-fine .chi-pedine { flex: none; }
+.nc-fine .chi-riga-nomi { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

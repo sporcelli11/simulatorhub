@@ -13,8 +13,8 @@ const UI_ESC = await import('../../apps/hub/src/cards.js');
 const { vincoloBreve } = await import('../../games/burraco/ui.js');
 
 const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
-const SEATS = { briscola: 2, scopa: 2, scopone: 4, rubamazzo: 2, tressette: 2, 'sette-e-mezzo': 3, cucu: 3, 'mercante-in-rete': 3, 'scala-40': 2, burraco: 4, tombola: 2 };
-const OPTS = { tressette: { punti: 21 }, 'scala-40': { uscita: 'una mano sola' }, burraco: { punti: 0 }, 'sette-e-mezzo': { monete: 10 }, 'mercante-in-rete': { monete: 30 }, tombola: { cartelle: 1 } };
+const SEATS = { briscola: 2, scopa: 2, scopone: 4, rubamazzo: 2, tressette: 2, 'sette-e-mezzo': 3, cucu: 3, 'mercante-in-rete': 3, 'scala-40': 2, burraco: 4, tombola: 2, 'nomi-cose-citta': 3 };
+const OPTS = { tressette: { punti: 21 }, 'scala-40': { uscita: 'una mano sola' }, burraco: { punti: 0 }, 'sette-e-mezzo': { monete: 10 }, 'mercante-in-rete': { monete: 30 }, tombola: { cartelle: 1 }, 'nomi-cose-citta': { manche: 3, categorie: 3 } };
 const rng = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 
 /** Lo stato come lo manda il tavolo (stateFor) a chi siede al posto seat (null: la TV). */
