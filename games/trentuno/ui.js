@@ -10,6 +10,7 @@ import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, tuoTurno, prossimaMano, azioni, evento, rigaFine, conta, pedina, toccoCarta, cartaMano, mosseDi, perche, GUARDI, targhetta, valoreFine, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO } from '../../apps/hub/src/arrivi.js';
+import { striscia } from '../../apps/hub/src/striscia.js';
 import { IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -123,25 +124,28 @@ export default {
     const v = st.view, n = v.seats, me = st.me?.seat, s = v.summary;
     const seats = me == null ? Array.from({ length: n }, (_, seat) => seat) : Array.from({ length: n - 1 }, (_, k) => (me + 1 + k) % n);
     const cols = colsFor(seats.length), rows = Math.ceil(seats.length / cols);
+    // tavolo comune: ogni posto è una targa (.t-posto); sul telefono le targhe stanno in una striscia in alto
+    // (a fine mano, con le carte scoperte, le targhe sono più larghe: ne stanno tre)
+    const fila = striscia(seats, me, n, { vista: s ? 3 : 6 });
     const tiles = seats.map((seat) => {
-      const p = v.players[seat];
+      const p = v.players[seat], t = fila.posto(seat);
       const carte = !p.in ? '' : p.cards ? perSemeOrdine(p.cards).map((c) => cardHTML(c)).join('') : Array.from({ length: p.count }, () => backHTML()).join('');
       const lost = s && s.delta[seat] < 0, won = s && ((s.winners || []).includes(seat) || s.chi.includes(seat));
       const cls = ['tr-posto', v.turn === seat ? 'turno' : '', p.out && !(s && p.in) ? 'tr-fuori' : '', lost ? 'tr-perde' : '', won ? 'tr-vince' : '',
         v.knocker === seat && !s ? 'tr-bussa' : '', p.cards ? 'tr-scoperte' : ''].filter(Boolean).join(' ');
-      return `<div class="${cls}">
+      return `<div class="${cls}${t.classe}" style="${t.stile}">
         <div class="tr-dati">
           <span class="tr-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="tr-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${vite(p.lives, v.maxLives, { piccola: true })}
         </div>
-        <div class="tr-carte">${carte}</div>
+        <div class="tr-carte tr-k${p.in ? (p.cards ? p.cards.length : p.count) : 0}">${carte}</div>
         <span class="tr-stato">${p.score != null ? punti(p.score, { piccola: true }) : ''}${badge(st, seat)}${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'tr-mazziere' }) : ''}</span>${v.knocker === seat && !s && v.last?.type === 'bussa' ? evento('Busso!', `tr-${v.hand}-${v.last.n}`) : ''}
       </div>`;
     }).join('');
     const info = s ? summaryText(st) : lastText(st);
-    return `<div class="tr tr-c${cols} tr-r${rows}">
+    return `<div class="tr tr-c${cols} tr-r${rows}${s ? ' tr-aperte' : ''}">
       <div class="tr-testa">${centro(st)}<p class="tr-ultima">${info}</p></div>
-      <div class="tr-giocatori">${tiles}</div>
+      <div class="tr-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>
     </div>`;
   },
 

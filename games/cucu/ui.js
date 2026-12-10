@@ -18,6 +18,7 @@ import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 import { durata } from '../../apps/hub/src/motion.js';
+import { striscia } from '../../apps/hub/src/striscia.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -190,11 +191,14 @@ export default {
   table(st){
     const v = st.view, n = v.seats, me = st.me?.seat, s = v.summary;
     // sul telefono il tuo posto non è al tavolo (la tua carta è nella mano, le tue vite nella barra) e i posti partono
-    // da chi ti segue: il vicino con cui scambi è il primo, in alto a sinistra
+    // da chi ti segue: il vicino con cui scambi è il primo nella pagina e, nella striscia, sta fermo all'estremo destro
     const seats = me == null ? Array.from({ length: n }, (_, seat) => seat) : Array.from({ length: n - 1 }, (_, k) => (me + 1 + k) % n);
     // il posto del vicino è il punto d'arrivo della tua carta quando puoi scambiare
     const vicino = me != null && mossa(st, 'scambio') && v.next != null ? v.next : null;
     const cols = colsFor(seats.length), rows = Math.ceil(seats.length / cols);
+    // tavolo comune: ogni posto è una targa (.t-posto); sul telefono le targhe stanno in una striscia in alto, con i due
+    // vicini fermi agli estremi (quello di destra è il vicino con cui scambi) e la parte di mezzo che scorre
+    const fila = striscia(seats, me, n, { vista: 3 });
     // le carte che si girano adesso (frames): il giro sul posto, ognuna con il suo ritardo
     const ritardi = v.gira?.mano === v.hand ? v.gira.ritardi : {};
     const tiles = seats.map((seat) => {
@@ -202,11 +206,12 @@ export default {
       const card = !p.in ? '<span class="cu-carta-vuota"></span>' : p.card ? (ritardi[seat] != null ? giraCarta(p.card, v.hand, seat, ritardi[seat]) : cardHTML(p.card)) : backHTML();
       const lost = s && !s.replay && s.delta[seat] < 0, won = s && (s.winners || []).includes(seat);
       const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', seat === v.dealer ? 'cu-mazziere' : ''].filter(Boolean).join(' ');
-      return `<div class="${cls}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''}>
+      const t = fila.posto(seat);
+      return `<div class="${cls}${t.classe}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''} style="${t.stile}">
         <div class="cu-carta">${card}</div>
         <div class="cu-dati">
           <span class="cu-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
-          ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione' }) : ''}
+          ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'cu-segno-mazziere' }) : ''}
           ${vite(p.lives, v.maxLives, { piccola: true })}
           <span class="cu-stato">${badge(st, seat)}</span>
         </div>${p.shown && !s ? evento(cavallo(p) ? 'Cavallo!' : 'Cucù!', `cu-${v.hand}-${seat}`) : ''}
@@ -222,7 +227,7 @@ export default {
           <p class="cu-nota">La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. Vite: segnalini senza valore.</p>
         </div>${cut}
       </div>
-      <div class="cu-giocatori">${tiles}</div>
+      <div class="cu-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>
     </div>`;
   },
 

@@ -90,3 +90,49 @@
 .salotto-tavolo > .sezione:nth-of-type(3) { animation-delay: 80ms; }
 .salotto-tavolo > .sezione:nth-of-type(4) { animation-delay: 120ms; }
 @media (prefers-reduced-motion: reduce){ .salotto-tavolo > .sezione { animation: none; } }
+
+/* ---------- 7. La striscia dei posti sul telefono (11 §4.2, §6.4): i giochi con tanti posti ----------
+   Il gioco mette .t-striscia sul contenitore dei suoi posti (.t-posto) e scrive: --t-n, quanti sono; su ogni posto
+   style="order: …" (il giro del tavolo visto da chi guarda: il vicino di sinistra per primo, quello di destra, che
+   gioca dopo di lui, per ultimo); .t-vicino-s e .t-vicino-d sui due vicini; .t-scorre quando i posti sono più di
+   quanti ne stanno (--t-vista, di base 5,4: l'ultima targa resta tagliata a metà, così si capisce che la fila scorre).
+   Le targhe sono tutte larghe uguali. I due vicini restano fermi agli estremi e la parte di mezzo scorre di lato sotto
+   di loro; anche chi è di turno (.turno) e il posto dove si porta una carta ([data-drop]) restano sempre in vista,
+   accanto al vicino. Sul computer c'è posto: le targhe vanno a capo e niente scorre. */
+.tel-tavolo .t-striscia { --t-vista: 5.4; --t-spazio: 5px;
+  --t-w: max(calc((100% - (var(--t-n, 1) - 1) * var(--t-spazio)) / var(--t-n, 1)), calc(100% / var(--t-vista) - var(--t-spazio)));
+  display: flex; flex-wrap: nowrap; align-items: stretch; gap: var(--t-spazio); min-width: 0; overflow-x: auto; overflow-y: hidden;
+  border-radius: 12px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.tel-tavolo .t-striscia::-webkit-scrollbar { display: none; }
+.tel-tavolo .t-striscia > .t-posto { flex: 0 0 var(--t-w); max-width: var(--t-max, 8.5rem); min-width: 0; box-sizing: border-box; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start; gap: 3px; padding: 5px 3px; border-radius: 12px; text-align: center; overflow: visible; }
+.tel-tavolo .t-striscia > .t-vicino-s { margin-left: auto; } .tel-tavolo .t-striscia > .t-vicino-d { margin-right: auto; }
+/* nella targa: pedina, nome corto sotto, i conti come icona e numero, lo stato in piccolo */
+.tel-tavolo .t-striscia > .t-posto .chi { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 2px; min-width: 0; max-width: 100%; }
+.tel-tavolo .t-striscia > .t-posto .chi-nome { display: block; max-width: 100%; font-size: .8125rem; line-height: 1.15; }
+.tel-tavolo .t-striscia > .t-posto .conta-parola { display: none; }
+.tel-tavolo .t-striscia > .t-posto .targhetta { margin: 0; max-width: 100%; font-size: .8125rem; padding: .15em .4em; gap: .25em; }
+/* il segno «Computer» non ci sta: il robot è già nella pedina (resta per chi legge con la voce) */
+.tel-tavolo .t-striscia > .t-posto .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
+/* di turno: l'anello d'oro sta dentro la targa (fuori lo taglierebbe la fila che scorre) */
+.tel-tavolo .t-striscia > .t-posto.turno { box-shadow: inset 0 0 0 3px var(--oro-400); animation: none; }
+/* fermi mentre il resto scorre: fondo pieno, del colore del panno, se no si vedrebbe chi passa sotto */
+.tel-tavolo .t-striscia > .t-posto.turno, .tel-tavolo .t-striscia > .t-posto[data-drop] { position: -webkit-sticky; position: sticky; z-index: 1;
+  left: calc(var(--t-w) + var(--t-spazio)); right: calc(var(--t-w) + var(--t-spazio));
+  background: linear-gradient(rgba(4, 18, 13, .46), rgba(4, 18, 13, .46)), var(--tavolo); }
+.tel-tavolo .t-striscia > .t-posto.t-vicino-s, .tel-tavolo .t-striscia > .t-posto.t-vicino-d { position: -webkit-sticky; position: sticky; z-index: 2; left: 0; right: 0;
+  background: linear-gradient(rgba(4, 18, 13, .3), rgba(4, 18, 13, .3)), var(--tavolo); }
+.tel-tavolo .t-striscia > .t-posto.t-vicino-s.turno, .tel-tavolo .t-striscia > .t-posto.t-vicino-d.turno { background: linear-gradient(rgba(4, 18, 13, .46), rgba(4, 18, 13, .46)), var(--tavolo); }
+/* si capisce che scorre: accanto ai due vicini un'ombra e una freccia verso la parte nascosta */
+.tel-tavolo .t-striscia.t-scorre > .t-vicino-s::before, .tel-tavolo .t-striscia.t-scorre > .t-vicino-d::before { position: absolute; top: 0; bottom: 0; width: 16px;
+  display: flex; align-items: center; justify-content: center; color: var(--oro-200, #f6d488); font: 700 1.125rem/1 var(--font-testi); pointer-events: none; }
+.tel-tavolo .t-striscia.t-scorre > .t-vicino-s::before { content: '\2039'; left: 100%; background: linear-gradient(90deg, rgba(4, 18, 13, .7), rgba(4, 18, 13, 0)); }
+.tel-tavolo .t-striscia.t-scorre > .t-vicino-d::before { content: '\203A'; right: 100%; background: linear-gradient(270deg, rgba(4, 18, 13, .7), rgba(4, 18, 13, 0)); }
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel-tavolo .t-striscia { flex-wrap: wrap; justify-content: center; overflow: visible; gap: 8px; }
+  .tel-tavolo .t-striscia > .t-posto { flex: 0 1 var(--t-pc, 8.5rem); max-width: none; padding: 8px 6px; }
+  .tel-tavolo .t-striscia > .t-posto.t-posto { position: relative; left: auto; right: auto; margin: 0; }
+  .tel-tavolo .t-striscia.t-scorre > .t-vicino-s::before, .tel-tavolo .t-striscia.t-scorre > .t-vicino-d::before { display: none; }
+  .tel-tavolo .t-striscia > .t-posto .chi-nome { font-size: 1rem; }
+  .tel-tavolo .t-striscia > .t-posto .targhetta { font-size: .9375rem; }
+}

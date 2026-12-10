@@ -70,36 +70,6 @@
 .tv-tavolo .cu-c4 .cu-posto, .tv-tavolo .cu-c5 .cu-posto { gap: .5em; }
 .cu-dati .targhetta { margin: 0; max-width: 100%; }
 
-/* ---- telefono: tavolo in piccolo (il tuo posto non c'è: vite e mano nella barra; com'è andata lo dicono i posti) ---- */
-.tel-tavolo .cu { font-size: 1rem; gap: 6px; }
-.tel-tavolo .cu-info { display: none; }
-/* righe alte quanto il contenuto (con «auto» e posti a min-height 0, da 5 giocatori le righe si schiacciavano e i posti
-   finivano uno sotto l'altro): quando non stanno, la griglia scorre */
-.tel-tavolo .cu-giocatori { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important; grid-auto-rows: max-content; gap: 6px; overflow: auto; align-content: start; }
-.tel-tavolo .cu-posto { --cw: 56px; flex-direction: column; gap: 4px; padding: 6px 4px; text-align: center; }
-.tel-tavolo .cu-r1 .cu-posto, .tel-tavolo .cu-r2 .cu-posto { --cw: max(56px, calc(var(--cu-w) * .7)); }
-.tel-tavolo .cu-dati { align-items: center; }
-.tel-tavolo .cu-chi { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
-/* a 360×640 il posto (carta, pedina, nome, mazziere, vite, com'è andata) deve stare nel tavolo senza tagliarsi: pedina
-   un po' più piccola e spazi stretti (la carta della mano scende a 16vh sugli schermi bassi) */
-.tel-tavolo .cu-posto { gap: 3px; padding: 4px; }
-.tel-tavolo .cu-dati { gap: 3px; }
-.tel-tavolo .cu-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
-/* uno o due posti (in due o in tre): i posti si allargano e la carta sta a sinistra di pedina, nome e stati; il posto è
-   alto quanto la carta e a 360×640 non si taglia più */
-.tel-tavolo .cu-c1 .cu-giocatori, .tel-tavolo .cu-c2 .cu-giocatori { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; }
-.tel-tavolo .cu-c1 .cu-posto, .tel-tavolo .cu-c2 .cu-posto { flex-direction: row; align-items: center; text-align: left; gap: 6px; }
-.tel-tavolo .cu-c1 .cu-dati, .tel-tavolo .cu-c2 .cu-dati { align-items: flex-start; }
-.tel-tavolo .cu-c1 .cu-chi, .tel-tavolo .cu-c2 .cu-chi { flex-direction: row; align-items: center; gap: 4px; }
-.tel-tavolo .cu-c1 .cu-chi.con-segno, .tel-tavolo .cu-c2 .cu-chi.con-segno { flex-wrap: wrap; }
-.tel-tavolo .cu-c1 .cu-nome, .tel-tavolo .cu-c2 .cu-nome { text-align: left; }
-.tel-tavolo .cu-nome { white-space: normal; text-align: center; line-height: 1.1; }
-/* in due o tre al telefono (360 px) accanto alla carta restano circa 90 px: le targhette («Mazziere», «Salvo», «−1
-   vita») scendono a 13 px, così stanno nella loro riga senza uscire; sopra e sotto 10 px, così l'anello della pedina
-   non tocca il bordo del posto (revisione del 06/12) */
-.tel-tavolo .cu-c1 .cu-posto, .tel-tavolo .cu-c2 .cu-posto { padding: 10px 4px; gap: 4px; }
-.tel-tavolo .cu-dati .targhetta { font-size: .8125rem; padding: .2em .45em; gap: .25em; white-space: nowrap; }
-.tel-tavolo .cu-taglio { --cw: 56px; }
 
 /* ---- telefono: la propria carta ----
    Nel tuo turno la carta si tocca o si trascina sul posto del vicino (il primo del tavolo); il mazziere ha il mazzo
@@ -122,3 +92,47 @@
 .tel-tavolo .cu-posto.acceso.sotto { outline-offset: -5px; }
 .cu-spiega { text-align: center; font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); color: var(--attenzione-testo); margin: 0 0 var(--spazio-1); }
 .cu-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
+
+/* ---- tavolo comune (apps/hub/src/tavolo.css): ogni posto è una targa (.t-posto) ----
+   TV: la griglia resta, con targhe tutte uguali che riempiono la loro casella. */
+.tv-tavolo .cu-posto.t-posto { align-self: stretch; justify-self: stretch; padding: var(--spazio-1) .75rem; border-radius: var(--r-2); }
+.tv-tavolo .cu-r4 .cu-posto.t-posto { padding: .6vh .8vw; }
+
+/* ---- telefono: in alto la striscia degli altri (tavolo.css §5; il tuo posto non c'è: vite e mano nella barra). Nella
+   targa: la carta (56 px, coperta finché non si gira), sotto la pedina con le vite accanto, il nome, com'è andata; il
+   mazziere è il suo segno. I due vicini sono fermi agli estremi: quello di destra è il vicino con cui scambi, il punto
+   d'arrivo della tua carta. Se non ci stanno tutti (da sei giocatori) la parte di mezzo scorre di lato. La carta
+   presa dal mazzo dal mazziere sta accanto alla striscia. ---- */
+.tel-tavolo .cu { flex-direction: row; align-items: flex-start; font-size: 1rem; gap: 0; }
+.tel-tavolo .cu-info { display: none; }
+.tel-tavolo .cu-testa { order: 2; flex: none; }
+.tel-tavolo .cu-taglio { --cw: 56px; margin-left: 6px; padding: 5px 3px; font-size: .8125rem; }
+.tel-tavolo .cu-giocatori { flex: 1 1 0; --t-vista: 3.9; }
+.tel-tavolo .cu-posto { --cw: 56px; position: relative; }
+.tel-tavolo .cu-dati { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px; }
+.tel-tavolo .cu-chi { display: contents; }
+.tel-tavolo .cu-chi .pedina { order: 1; }
+.tel-tavolo .cu-dati .conta { order: 2; padding: 0 .35rem; gap: 2px; min-width: 0; }
+/* il mazziere: un gettone d'oro con il suo segno sull'angolo della carta (11 §4.3), senza la parola */
+.tel-tavolo .cu-segno-mazziere { position: absolute; z-index: 1; top: 2px; right: 2px; width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 50%; justify-content: center;
+  background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 2px 0 var(--oro-spessore); }
+.tel-tavolo .cu-nome { order: 4; flex: 0 0 100%; }
+.tel-tavolo .cu-chi .segno-posto { order: 5; }
+.tel-tavolo .cu-stato { order: 6; flex: 0 0 100%; min-height: 0; }
+.tel-tavolo .cu-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
+.tel-tavolo .cu-segno-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
+.tel-tavolo .cu-stato .targhetta { white-space: normal; line-height: 1.1; }
+/* in due o in tre (uno o due posti): le targhe sono larghe e la carta un po' più grande */
+.tel-tavolo .cu-c1 .cu-giocatori, .tel-tavolo .cu-c2 .cu-giocatori { --t-max: 9.5rem; }
+.tel-tavolo .cu-c1 .cu-posto, .tel-tavolo .cu-c2 .cu-posto { --cw: 64px; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
+.tel-tavolo .cu-c1 .cu-dati, .tel-tavolo .cu-c2 .cu-dati { flex-direction: column; flex-wrap: nowrap; }
+.tel-tavolo .cu-c1 .cu-chi, .tel-tavolo .cu-c2 .cu-chi { display: flex; }
+.tel-tavolo .cu-c1 .cu-posto .pedina.avatar, .tel-tavolo .cu-c2 .cu-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+.tel-tavolo .cu-c1 .cu-segno-mazziere, .tel-tavolo .cu-c2 .cu-segno-mazziere { right: auto; left: 2px; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel-tavolo .cu { flex-direction: column; align-items: stretch; gap: 8px; }
+  .tel-tavolo .cu-giocatori { flex: none; --t-pc: 8rem; }
+  .tel-tavolo .cu-posto { --cw: 72px; }
+  .tel-tavolo .cu-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+  .tel-tavolo .cu-testa { justify-content: center; }
+}

@@ -113,7 +113,7 @@ export default {
         : `${targhetta(OUTCOME[out][0], { tono: OUTCOME[out][1] })}${pill}`) : stateText(p);
       const bet = free && p.in ? (v.bets[seat] != null ? conta('gettone', v.bets[seat], `${chipsText(v.bets[seat])} in gioco`, { parola: 'in gioco', piccola: true }) : 'sceglie i gettoni') : '';
       // lo stato subito sotto il nome (valutazione 16): sul telefono basso (360×640) sotto le carte finiva tagliato
-      return `<div class="sm-posto${turn ? ' turno' : ''} sm-st-${p.state}${out ? ` sm-es-${out}` : ''}">
+      return `<div class="sm-posto${turn ? ' turno' : ''} sm-st-${p.state}${out ? ` sm-es-${out}` : ''} t-posto">
         ${chi(st, seat)}<span class="sm-stato">${riga(badge, p.in && p.total != null && p.state !== 'gioca' ? puntiMano(p.total, undefined, { piccola: true }) : '')}</span>
         ${gettoni(v, seat, { piccola: true, classe: 'sm-gettoni' })}
         ${free ? `<span class="sm-posta">${bet}</span>` : ''}
@@ -121,9 +121,12 @@ export default {
       </div>`;
     };
     const bankState = sum ? `${delta(sum.deltas[v.banco], 'Il banco ')}${sum.saltato ? targhetta('Senza gettoni') : ''}` : stateText(bank);
-    return `<div class="sm sm-c${colsFor(others.length)} ${others.length > 6 ? 'sm-molti' : ''}">
+    // tavolo comune (tavolo.css): banco e giocatori sono targhe (.t-posto). Sul telefono il banco sta fermo a sinistra e
+    // gli altri in una striscia accanto, nell'ordine in cui giocano (dal primo dopo il banco); le targhe sono larghe
+    // quanto le loro carte e, quando non ci stanno (da tre in su), la striscia scorre di lato (.sm-scorre: la freccia)
+    return `<div class="sm sm-c${colsFor(others.length)} ${others.length > 6 ? 'sm-molti' : ''}${others.length > (v.banco === me ? 3 : 2) ? ' sm-scorre' : ''}${sum ? ' sm-fine-mano' : ''}">
       <div class="sm-testa">
-        ${v.banco === me ? '' : `<div class="sm-banco${v.phase === 'banco' ? ' turno' : ''} sm-st-${bank.state}">
+        ${v.banco === me ? '' : `<div class="sm-banco${v.phase === 'banco' ? ' turno' : ''} sm-st-${bank.state} t-posto">
           ${targhetta('Banco', { tono: 'attenzione', classe: 'sm-etichetta' })}
           ${chi(st, v.banco)}<span class="sm-stato">${riga(bankState, bank.total != null && (sum || v.phase === 'banco') ? puntiMano(bank.total, undefined, { piccola: true }) : '')}</span>
           ${gettoni(v, v.banco, { piccola: true, classe: 'sm-gettoni' })}
@@ -133,7 +136,7 @@ export default {
           <p class="sm-nota">${free ? '' : '1 gettone a mano. '}Gettoni di gioco, senza valore.</p>
         </div>
       </div>
-      <div class="sm-giocatori">${others.map(seatBox).join('')}</div>
+      <div class="sm-giocatori t-striscia" style="--t-n: ${Math.max(others.length, 1)}">${others.map(seatBox).join('')}</div>
     </div>`;
   },
 

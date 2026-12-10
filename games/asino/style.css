@@ -48,28 +48,6 @@
 /* in quattro colonne il segno «Computer» non ci sta accanto al nome: il robot è già nella pedina (resta per la voce) */
 .tv-tavolo .as-c4 .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---- telefono: il tavolo in piccolo (il tuo posto non c'è). Niente ventaglio: il numero delle carte basta; i conti
-   degli altri sono icona e numero (.conti-riga, partita.css). Fino a quattro posti due colonne, poi tre ---- */
-.tel-tavolo .as { font-size: 1rem; gap: 4px; }
-.tel-tavolo .as-testa { display: none; }
-.tel-tavolo .as-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: max-content; gap: 6px; align-content: start; overflow: auto; }
-.tel-tavolo .as-c1 .as-giocatori { grid-template-columns: minmax(0, 1fr) !important; }
-.tel-tavolo .as-tanti .as-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-.tel-tavolo .as-posto { gap: 3px; padding: 5px 4px; }
-.tel-tavolo .as-chi { flex-wrap: nowrap; gap: 4px; }
-.tel-tavolo .as-nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tel-tavolo .as-carte { display: none; }
-.tel-tavolo .as-asino .as-carte { display: flex; --as-cw: 34px; min-height: 0; }
-.tel-tavolo .as-pila { display: none; }
-.tel-tavolo .as-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
-.tel-tavolo .as-conti { gap: 4px; }
-.tel-tavolo .as-tanti .as-conti .conta.piccola { padding: 0 .35rem; }
-/* il segno «Computer» non ci sta accanto al nome: il robot è già nella pedina (resta per il lettore di schermo) */
-.tel-tavolo .as .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* chi pesca ha l'anello d'oro: la targhetta resta solo a chi è salvo e all'asino, al posto dei conti */
-.tel-tavolo .as-stato { min-height: 0; }
-.tel-tavolo .as-posto.turno .as-stato, .tel-tavolo .as-salvo .as-conti { display: none; }
-.tel-tavolo .as-stato .targhetta { font-size: .8125rem; padding: .2em .45em; gap: .25em; white-space: nowrap; }
 
 /* ---- telefono: le carte coperte del vicino (una per posizione) e la tua mano ---- */
 .as-pesca { display: flex; flex-direction: column; align-items: center; gap: var(--spazio-1); margin-bottom: var(--spazio-1); }
@@ -92,3 +70,31 @@
 /* ---- fine ---- */
 .as-fine-carte { margin: 0 0 var(--spazio-1); display: flex; justify-content: center; gap: var(--spazio-3); }
 .as-fine-carta { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+
+/* ---- tavolo comune (apps/hub/src/tavolo.css): ogni posto è una targa (.t-posto) ----
+   TV: la griglia resta, con targhe tutte uguali che riempiono la loro casella. */
+.tv-tavolo .as-posto.t-posto { align-self: stretch; justify-self: stretch; padding: var(--spazio-1) .75rem; border-radius: var(--r-2); }
+.tv-tavolo .as-r2 .as-posto.t-posto { padding: .8vh .6vw; }
+
+/* ---- telefono: in alto la striscia degli altri (tavolo.css §5): pedina, nome corto, quante carte ha in mano e quante
+   coppie ha scartato (icona e numero, .conti-riga); chi è salvo e l'asino hanno la targhetta al posto dei conti. Niente
+   ventaglio di dorsi: il numero basta. I due vicini (quello da cui peschi e quello che pesca da te) sono fermi agli
+   estremi. Sotto la striscia, al centro del panno, l'ultima pesca con la coppia scartata e la carta tolta. ---- */
+.tel-tavolo .as { font-size: 1rem; gap: 6px; }
+.tel-tavolo .as-testa { order: 2; flex: 1 1 auto; min-height: 0; flex-wrap: wrap; align-content: center; gap: 6px var(--spazio-2); }
+.tel-tavolo .as-ultima { flex-wrap: wrap; justify-content: center; font-size: .9375rem; text-align: center; }
+.tel-tavolo .as-coppia-ora .carta.mini-faccia, .tel-tavolo .as-tolta .carta.mini-faccia { --cw: 56px; margin: 0 1px; }
+.tel-tavolo .as-giocatori { flex: none; }
+.tel-tavolo .as-carte { display: none; }
+.tel-tavolo .as-asino .as-carte { display: flex; --as-cw: 56px; min-height: 0; }
+.tel-tavolo .as-giocatori > .as-asino { flex-basis: max(var(--t-w), 4.125rem); }
+.tel-tavolo .as-pila { display: none; }
+.tel-tavolo .as-conti { flex-direction: column; gap: 3px; }
+.tel-tavolo .as-conti .conta.piccola { padding: 0 .4rem; }
+/* chi pesca ha l'anello d'oro: la targhetta resta solo a chi è salvo e all'asino, al posto dei conti */
+.tel-tavolo .as-stato { min-height: 0; }
+.tel-tavolo .as-posto.turno .as-stato, .tel-tavolo .as-salvo .as-conti, .tel-tavolo .as-asino .as-conti { display: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel-tavolo .as-giocatori { --t-pc: 9rem; }
+  .tel-tavolo .as-conti { flex-direction: row; }
+}

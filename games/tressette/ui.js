@@ -183,7 +183,7 @@ export default {
       const pile = lt && lt.winner === seat && v.phase === 'play'
         ? `<span class="ts-pila" role="group" aria-label="Ultima presa">${lt.cards.map((t) => cardHTML(t.card)).join('')}</span>` : '';
       // sul telefono il tuo posto è senza nome (le tue carte sono sotto): restano le tue accuse, la pescata e la presa
-      return `<div class="ts-posto p-${where} ${n === 4 ? `sq-${team}` : ''}${turn ? ' turno' : ''}${wins ? ' prende' : ''}${mine ? ' mio' : ''}">
+      return `<div class="ts-posto p-${where} ${n === 4 ? `sq-${team}` : ''}${turn ? ' turno' : ''}${wins ? ' prende' : ''}${mine ? ' mio' : ' t-posto'}">
         ${mine ? '' : `<span class="ts-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="ts-nome chi-nome">${n === 4 ? segno(team) : ''}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
         <span class="ts-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
         ${st.me && !mine && (n === 2 || team !== v.teams[st.me.seat]) ? conti(pillole(v, team, { piccola: true }), 'ts-posto-conti') : ''}
@@ -205,7 +205,9 @@ export default {
       centre = `<div class="ts-giocate">${played}</div>`;
     }
     const stock = n === 2 ? `<div class="ts-monte">${v.stockCount ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel monte`, { piccola: true }) : targhetta('Monte finito', { ico: 'mazzo', tono: 'attenzione' })}</div>` : '';
-    return `<div class="ts n${n} ${summary ? 'ts-fine' : ''}" ${DROP_TAVOLO}>${score}${seats}<div class="ts-centro">${centre}</div>${stock}</div>`;
+    // tavolo comune (tavolo.css): gli altri sono targhe (.t-posto); sul telefono in quattro stanno in fila in alto
+    // (.t-fila: sinistra, alto, destra) e il centro prende tutta la larghezza
+    return `<div class="ts n${n} ${summary ? 'ts-fine' : ''}${st.me?.seat != null && n === 4 ? ' t-fila' : ''}" ${DROP_TAVOLO}>${score}${seats}<div class="ts-centro t-centro">${centre}</div>${stock}</div>`;
   },
 
   hand(st, sel){

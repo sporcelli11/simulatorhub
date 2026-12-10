@@ -100,25 +100,6 @@
 .tel-tavolo .sm-lungo { display: none; }
 .tel-tavolo .sm-breve { display: inline; }
 
-/* ---- telefono: tavolo in piccolo (il tuo posto non c'è: i tuoi gettoni e la mano sono nella barra) ---- */
-.tel-tavolo .sm { font-size: 1rem; gap: 6px; }
-.tel-tavolo .sm-info { display: none; }
-.tel-tavolo .sm-banco { --cw: 56px; padding: 6px 10px; min-width: 0; }
-.tel-tavolo .sm-posto { --cw: 56px; padding: 6px 4px; }
-/* telefono: pedina e nome su una riga (il posto si abbassa di una pedina). Sugli schermi bassi (360×640), a fine mano,
-   il posto dice esito, gettoni e punti e lascia le carte alla TV e alla tua mano: con le carte usciva dal tavolo */
-.tel-tavolo .sm-posto .sm-chi { flex-direction: row; gap: 6px; }
-.tel-tavolo .sm-posto .sm-chi.con-segno { flex-wrap: wrap; }
-.tel-tavolo .sm-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
-@media (max-height: 700px) {
-  .tel-tavolo .sm-posto[class*="sm-es-"] .sm-carte { display: none; }
-}
-/* carte di 56 px sovrapposte del 70% (resta una striscia di 17 px con l'indice): 4 carte in 107 px; colonne da 120 px */
-.tel-tavolo .sm-giocatori { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); grid-auto-rows: auto; gap: 6px; }
-.tel-tavolo .sm-carte { padding-left: calc(var(--cw) * .7); }
-.tel-tavolo .sm-carte .carta { margin-left: calc(var(--cw) * -.7); }
-.tel-tavolo .sm-chi { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
-.tel-tavolo .sm-nome { white-space: normal; text-align: center; line-height: 1.1; }
 
 /* ---- telefono: la propria mano ----
    Le tue carte (.sm-mie, punto d'arrivo «mano» dei gesti) e, nel tuo turno, il mazzo alla loro destra: lo si trascina
@@ -153,3 +134,74 @@
 /* variante `cambio`: la carta coperta cambiata, piccola accanto alle carte (solo per chi la può vedere) */
 .sm-cambiata { display: inline-flex; align-items: center; gap: .375rem; margin-top: .25rem; }
 .sm-cambiata .carta.mini-faccia { --cw: 2rem; }
+
+/* ---- tavolo comune (apps/hub/src/tavolo.css): banco e giocatori sono targhe (.t-posto) ----
+   TV: la griglia resta, con targhe tutte uguali che riempiono la loro casella; il banco sopra, al centro. */
+.tv-tavolo .sm-posto.t-posto { align-self: stretch; justify-self: stretch; padding: var(--spazio-1); border-radius: var(--r-2); }
+.tv-tavolo .sm-molti .sm-posto.t-posto { padding: .6vh var(--spazio-1); }
+.tv-tavolo .sm-banco.t-posto { align-self: stretch; padding: var(--spazio-1) var(--spazio-2); border-radius: var(--r-3); }
+.tv-tavolo .sm-molti .sm-banco.t-posto { padding: 1vh 2vw; }
+/* da 8 giocatori (.sm-molti, due file di targhe): nella targa a sinistra pedina e nome, i gettoni e lo stato (che a
+   mano finita va a capo: esito, gettoni presi o persi, punti), a destra le carte. In colonna, con tre pillole di
+   stato, le scritte finivano una sull'altra e sopra le carte. */
+.tv-tavolo .sm.sm-molti .sm-posto { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto auto auto 1fr; justify-content: stretch; justify-items: center;
+  align-items: center; gap: .6vh 1vw; }
+.tv-tavolo .sm.sm-molti .sm-posto > * { grid-column: 1; margin: 0; }
+.tv-tavolo .sm.sm-molti .sm-posto > .sm-chi { grid-row: 2; flex-wrap: nowrap; max-width: 100%; }
+.tv-tavolo .sm.sm-molti .sm-posto > .sm-gettoni, .tv-tavolo .sm.sm-molti .sm-posto > .sm-stato:empty + .sm-gettoni { grid-column: 1; grid-row: 3; justify-self: center; }
+.tv-tavolo .sm.sm-molti .sm-posto > .sm-stato { grid-column: 1; grid-row: 4; justify-self: center; min-height: 0; }
+.tv-tavolo .sm.sm-molti .sm-posto > .sm-posta { grid-row: 5; min-height: 0; }
+.tv-tavolo .sm.sm-molti .sm-posto > .sm-carte { grid-column: 2; grid-row: 1 / 7; }
+.tv-tavolo .sm.sm-molti .sm-posto > .sm-cambiata { grid-column: 2; grid-row: 6; }
+.tv-tavolo .sm.sm-molti.sm-c4 .sm-posto { --sm-spazio: calc(((94vw - 3vw) / 4 - 2 * var(--spazio-1) - 8px) * .42); }
+.tv-tavolo .sm.sm-molti.sm-c5 .sm-posto { --sm-spazio: calc(((94vw - 4vw) / 5 - 2 * var(--spazio-1) - 8px) * .42); }
+.tv-tavolo .sm.sm-molti.sm-c6 .sm-posto { --sm-spazio: calc(((94vw - 5vw) / 6 - 2 * var(--spazio-1) - 8px) * .42); }
+
+/* ---- telefono: il tavolo in una riga sola (il tuo posto non c'è: gettoni e mano nella barra). A sinistra, fermo, il
+   banco con l'anello d'oro e la sua etichetta; accanto la striscia degli altri (tavolo.css §5), nell'ordine in cui
+   giocano. Ogni targa: pedina e gettoni su una riga, il nome, lo stato, le carte (56 px, accavallate: resta la
+   striscia di 17 px con l'indice). Le targhe sono larghe quanto le loro carte; quando non ci stanno la striscia scorre
+   di lato (la freccia a destra) e chi è di turno resta sempre in vista. Qui i vicini non contano: si gioca contro il
+   banco. Prima banco e posti stavano uno sotto l'altro e a 360×640 i posti finivano sotto la piega. ---- */
+.tel-tavolo .sm { position: relative; flex-direction: row; align-items: flex-start; font-size: 1rem; gap: 6px; }
+.tel-tavolo .sm-info { display: none; }
+.tel-tavolo .sm-testa { flex: none; gap: 0; }
+.tel-tavolo .sm-giocatori { flex: 1 1 0; min-width: 0; --t-spazio: 6px; }
+.tel-tavolo .sm-banco, .tel-tavolo .sm .sm-posto { --cw: 56px; display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center;
+  align-content: start; gap: 3px 4px; min-width: 5.25rem; padding: 5px 4px; box-sizing: border-box; border-radius: 12px; }
+.tel-tavolo .sm .sm-posto { flex: 0 0 auto; max-width: none; }
+.tel-tavolo .sm-giocatori > .sm-posto:first-child { margin-left: auto; } .tel-tavolo .sm-giocatori > .sm-posto:last-child { margin-right: auto; }
+.tel-tavolo .sm-banco > *, .tel-tavolo .sm .sm-posto > * { grid-column: 1 / -1; margin: 0; }
+.tel-tavolo .sm-chi { display: contents; }
+.tel-tavolo .sm-chi .pedina { order: 1; grid-column: 1; justify-self: end; }
+.tel-tavolo .sm-banco > .sm-gettoni, .tel-tavolo .sm .sm-posto > .sm-gettoni { order: 1; grid-column: 2; justify-self: start; padding: 0 .4rem; gap: 3px; min-width: 0; }
+.tel-tavolo .sm-banco .conta-parola { display: none; }
+.tel-tavolo .sm-chi .sm-nome { order: 2; grid-column: 1 / -1; display: block; max-width: 5.25rem; font-size: .8125rem; line-height: 1.15; }
+.tel-tavolo .sm-chi .segno-posto { order: 2; grid-column: 1 / -1; }
+.tel-tavolo .sm-banco .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
+.tel-tavolo .sm-banco > .sm-stato, .tel-tavolo .sm .sm-posto > .sm-stato { order: 3; min-height: 0; flex-wrap: nowrap; }
+.tel-tavolo .sm-fine-mano .sm-banco > .sm-stato, .tel-tavolo .sm.sm-fine-mano .sm-posto > .sm-stato { flex-wrap: wrap; max-width: 6.5rem; }
+.tel-tavolo .sm-banco .targhetta { font-size: .8125rem; padding: .15em .4em; gap: .25em; }
+.tel-tavolo .sm .sm-posto > .sm-posta { order: 4; min-height: 0; font-size: .8125rem; }
+.tel-tavolo .sm-banco > .sm-carte, .tel-tavolo .sm .sm-posto > .sm-carte { order: 5; padding-left: calc(var(--cw) * .7); }
+.tel-tavolo .sm-carte .carta { margin-left: calc(var(--cw) * -.7); }
+.tel-tavolo .sm .sm-posto > .sm-cambiata { order: 6; }
+.tel-tavolo .sm-banco .pedina.avatar, .tel-tavolo .sm-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
+/* a mano finita, sui telefoni bassi (360×640), la targa dice esito, gettoni e punti e lascia le carte alla TV e alla
+   tua mano: con le carte usciva dal panno */
+@media (max-height: 780px) {
+  .tel-tavolo .sm-fine-mano .sm-carte { display: none; }
+}
+/* chi è di turno resta in vista accanto al banco mentre gli altri scorrono */
+.tel-tavolo .sm-giocatori > .t-posto.turno { left: 0; right: 0; }
+.tel-tavolo .sm.sm-scorre::after { content: '\203A'; position: absolute; z-index: 3; top: 0; right: 0; width: 18px; height: 6rem; display: flex; align-items: center; justify-content: flex-end;
+  color: var(--oro-200); font: 700 1.25rem/1 var(--font-testi); background: linear-gradient(270deg, rgba(4, 18, 13, .75), rgba(4, 18, 13, 0)); pointer-events: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  /* computer: la stessa riga, al centro del panno (il panno è largo e basso); tutti i posti stanno senza scorrere */
+  .tel-tavolo .sm { justify-content: center; gap: 10px; }
+  .tel-tavolo .sm-giocatori { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+  .tel-tavolo .sm-banco, .tel-tavolo .sm .sm-posto { --cw: 64px; min-width: 6.5rem; padding: 6px 8px; }
+  .tel-tavolo .sm .sm-posto { flex: 0 0 auto; }
+  .tel-tavolo .sm-chi .sm-nome { font-size: .9375rem; max-width: 6.5rem; }
+  .tel-tavolo .sm.sm-scorre::after { display: none; }
+}
