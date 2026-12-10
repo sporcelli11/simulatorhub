@@ -17,7 +17,7 @@
   dichiarate nel punto in cui compaiono.
 - **Fonti**: gli audit del tennis in `docs/riferimenti/audit-simulatore-tennis/` (A1 telefono, A2 host e gesti, A5
   evidenze, A6 regole, numeri fisici, API e letteratura). I percorsi `site/js/tennis/…`, `natpf-tennis/…` e `docs/bNN/…`
-  sono del repository separato `sporcellifitp/fitp-simulator`: fonti delle lezioni, non codice importato.
+  sono del repository separato `sporcelli11/fitp-simulator`: fonti delle lezioni, non codice importato.
 
 | Etichetta | Significato |
 |---|---|

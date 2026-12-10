@@ -1,6 +1,6 @@
 // Piattaforma multisport · primitive di movimento (docs/MOTION_CONTROLLER_SPEC.md §6, SPORTS_COMPARISON.md §3).
 // Provenienza: i riferimenti a site/js/tennis/, natpf-tennis/ e docs/bNN/ indicano il simulatore di tennis NATPF
-// (repository separato sporcellifitp/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
+// (repository separato sporcelli11/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
 // Le primitive sono elementi d'INGRESSO (picco di rotazione, pausa, inversione), non colpi: ogni sport le combina nel suo
 // adattatore. Moduli puri, deterministici (stesso ingresso → stesse uscite), tempo dai campioni (mai dall'orologio).
 // Ingresso: SensorFrame (motion-contracts.js) con gyro nel riferimento del dispositivo in °/s.

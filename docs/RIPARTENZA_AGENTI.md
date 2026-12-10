@@ -44,7 +44,7 @@ ultime scelte dell'utente).
 - Mai le parole «soldi», «scommessa», «vincita»: si usano i gettoni.
 - CSS sicuro per le TV (Chromium 94-108). Carte disegnate da zero. Testi in italiano semplice: skill
   `.claude/skills/scrittura-desco/SKILL.md`.
-- Non toccare `sporcellifitp/fitp-simulator`: da lì non si importa codice. `sporcellifitp/super-shot` si legge e basta.
+- Non toccare `sporcelli11/fitp-simulator`: da lì non si importa codice. `sporcelli11/super-shot` si legge e basta.
 - Non dichiarare verificato ciò che non hai provato. Su iPhone scrivi «DA VERIFICARE SU IPHONE».
 - A ogni passo:
   - commit descrittivo in italiano, che finisce con le due righe di firma della sessione;

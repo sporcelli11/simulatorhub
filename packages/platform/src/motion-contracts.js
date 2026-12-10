@@ -1,6 +1,6 @@
 // Piattaforma multisport · contratti tra controller, piattaforma e sport (docs/MOTION_CONTROLLER_SPEC.md §2).
 // Provenienza: i riferimenti a site/js/tennis/, natpf-tennis/ e docs/bNN/ indicano il simulatore di tennis NATPF
-// (repository separato sporcellifitp/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
+// (repository separato sporcelli11/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
 // Modulo puro, versionato. Ogni contratto ha: unità, riferimento, campi facoltativi, comportamento con dato mancante.
 // Prove: test/platform/contracts.test.mjs.
 

@@ -1,6 +1,6 @@
 // Piattaforma multisport · stato della sessione del controller (docs/MULTISPORT_ARCHITECTURE.md §5.2).
 // Provenienza: i riferimenti a site/js/tennis/, natpf-tennis/ e docs/bNN/ indicano il simulatore di tennis NATPF
-// (repository separato sporcellifitp/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
+// (repository separato sporcelli11/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
 // Nel tennis lo stato è distribuito in sei posti (link.L.state, L.phone, fase ph, createPhoneWatch, schede «pronto»,
 // stato del telefono: docs/riferimenti/audit-simulatore-tennis/A3_trasporto_sessione.md §5.1). Qui è UNA macchina a stati esplicita, pura,
 // con il tempo iniettato (nessun timer): chi la usa chiama observe() con i segnali (collegamento, sensori, pagina

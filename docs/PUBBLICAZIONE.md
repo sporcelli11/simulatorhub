@@ -20,7 +20,7 @@ I nomi dei menu possono cambiare leggermente (italiano o inglese).
 1. Crea un account gratuito su Cloudflare (`dash.cloudflare.com`), se non ce l'hai.
 2. Nel pannello: **Compute (Workers)** › **Workers e Pages** › **Crea** › **Importa un repository** (*Import a
    repository*).
-3. Collega GitHub: autorizza l'app di Cloudflare sull'organizzazione `sporcellifitp`, solo per il repository
+3. Collega GitHub: autorizza l'app di Cloudflare sull'organizzazione `sporcelli11`, solo per il repository
    `simulatorhub`.
 4. Scegli `simulatorhub` e imposta:
    - **Nome del progetto**: `simulatorhub` (deve essere uguale al `name` di `wrangler.jsonc`);

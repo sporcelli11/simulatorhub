@@ -79,6 +79,6 @@ Per chi sviluppa (persone o agenti): `CLAUDE.md` e `docs/AGENT_HANDOFF.md`.
 
 ## Rapporto con il simulatore di tennis
 
-SimulatorHub è un progetto **indipendente** dal simulatore di tennis NATPF (`sporcellifitp/fitp-simulator`, prodotto per
+SimulatorHub è un progetto **indipendente** dal simulatore di tennis NATPF (`sporcelli11/fitp-simulator`, prodotto per
 la fiera): non ne importa codice e non lo modifica. Da quel progetto vengono solo lezioni, misure e alcuni campioni veri
 dei sensori, riscritti qui con la provenienza (`docs/MULTISPORT_AUDIT.md`).

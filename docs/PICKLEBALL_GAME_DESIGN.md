@@ -2,7 +2,7 @@
 
 ## 0. Stato del documento
 
-- **Stato: proposta** del 29/11/2026, **riallineata lo stesso giorno a SimulatorHub** (`sporcellifitp/simulatorhub`):
+- **Stato: proposta** del 29/11/2026, **riallineata lo stesso giorno a SimulatorHub** (`sporcelli11/simulatorhub`):
   piattaforma web online, aperta a tutti, multi-gioco, per uso domestico. Si gioca da casa dal browser: il telefono è il
   paddle (`apps/controller/`), lo schermo è il computer con il monitor o la TV in HDMI (`apps/screen/`). Niente
   eseguibili né app native. «PC» = il computer che esegue `apps/screen/`; «schermo» = il suo monitor o la TV.
@@ -14,7 +14,7 @@
 - Legenda: **[U]** fonte ufficiale letta · **[S]** fonte secondaria · **[C]** nostro calcolo · **[M]** misurato nel tennis
   (sessioni vere, con file e riga) · **[IPOTESI]** scelta da verificare · **[DA MISURARE]** valore fissato solo dopo la
   baseline (`PLAYTEST_PROTOCOL.md`) · **[NV]** non verificato sul testo · **L0…L5** livello di validazione (§10.1).
-- Il simulatore di tennis (repository separato `sporcellifitp/fitp-simulator`) è solo fonte di lezioni: i percorsi
+- Il simulatore di tennis (repository separato `sporcelli11/fitp-simulator`) è solo fonte di lezioni: i percorsi
   `site/js/...`, `natpf-tennis/...`, `docs/bNN/...`, `docs/NATPF_*` sono suoi e qui non si importa codice. «Audit A1…A6»
   = `docs/riferimenti/audit-simulatore-tennis/`; sigle come `NI:440` o `NSO:376` = file del tennis abbreviati come in
   quei rapporti (audit A2).

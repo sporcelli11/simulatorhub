@@ -7,7 +7,7 @@ voce dice data, decisione, motivo e conseguenze pratiche.
 
 | # | Decisione | Conseguenze pratiche |
 |---|---|---|
-| D1 | **Progetto separato.** SimulatorHub (`sporcellifitp/simulatorhub`) è il riferimento esclusivo. Il simulatore di tennis della fiera (`sporcellifitp/fitp-simulator`) non si tocca e non si unisce | nessun codice importato dal tennis; il tennis resta una **fonte di lezioni** in sola lettura (`docs/riferimenti/audit-simulatore-tennis/`); dati e idee riprese si riscrivono qui con la provenienza |
+| D1 | **Progetto separato.** SimulatorHub (`sporcelli11/simulatorhub`) è il riferimento esclusivo. Il simulatore di tennis della fiera (`sporcelli11/fitp-simulator`) non si tocca e non si unisce | nessun codice importato dal tennis; il tennis resta una **fonte di lezioni** in sola lettura (`docs/riferimenti/audit-simulatore-tennis/`); dati e idee riprese si riscrivono qui con la provenienza |
 | D2 | **Piattaforma web online, aperta a tutti, multi-gioco, per uso domestico.** Niente eseguibile, niente installazione locale, niente infrastruttura di fiera | due pagine web: lo **schermo** (browser del computer, anche collegato alla TV) e il **controller** (browser dello smartphone); servizio online di segnalazione per collegarle; giochi caricati su richiesta; scelte orientate a prestazioni, compatibilità tra dispositivi, semplicità d'accesso e affidabilità |
 | D3 | **Laccio da polso: obbligatorio come indicazione di sicurezza, mai come blocco tecnico** per il gioco online | avviso chiaro all'inizio della sessione (e prima dei giochi con swing ampi: golf, bowling) con la raccomandazione e il pulsante per continuare; nessuna funzione si disattiva senza laccio; la modalità immersiva del golf resta dietro una **presa d'atto dello spazio libero** (anche questa con «Continua», non un blocco) |
 | D4 | **iPhone**: nessun dispositivo disponibile per le prove | si progetta per iOS secondo specifiche e documentazione ufficiale; ogni punto non verificabile è marcato «DA VERIFICARE SU IPHONE (L4)» in `docs/VALIDAZIONE.md`; ordine degli assi e segni del sensore si rilevano dai dati all'avvio, mai per supposizione |
@@ -217,7 +217,7 @@ Risposte alle pagine private del 05-06/12 (parole dell'utente tra virgolette).
   di `docs/gaming-hub/redesign/11-tavolo-leggibile.md` §9, con queste tre scelte al posto di quelle del documento dove
   differiscono.
 - **Rete**: verificare in Super Shot (che contiene la storia del simulatore NATPF) come il telefono resta collegato e
-  si ricollega da solo, e portare in Desco ciò che manca (con codice nostro: da `sporcellifitp/fitp-simulator` non si
+  si ricollega da solo, e portare in Desco ciò che manca (con codice nostro: da `sporcelli11/fitp-simulator` non si
   importa niente).
 - **Concorrenti**: «Nessun controllo settimanale». Nessuna attività programmata sulle recensioni.
 - **Varianti: quattro scelte** (https://claude.ai/artifact/JFm9H2cG7xwM19MWbvtk5a, 06/12 pomeriggio): «ok» alle

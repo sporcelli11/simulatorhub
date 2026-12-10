@@ -1,6 +1,6 @@
 // Piattaforma multisport · replay dei sensori e confronto con etichette (docs/MOTION_CONTROLLER_SPEC.md §9,
 // Provenienza: i riferimenti a site/js/tennis/, natpf-tennis/ e docs/bNN/ indicano il simulatore di tennis NATPF
-// (repository separato sporcellifitp/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
+// (repository separato sporcelli11/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
 // PLAYTEST_PROTOCOL.md §6). Serve a ritarare senza chiedere a una persona di rifare il gesto: si carica una sequenza di
 // SensorFrame, la si passa a una o più configurazioni e si misurano veri positivi, falsi positivi e falsi negativi contro
 // gli eventi attesi (etichette della prova guidata). Modulo puro e deterministico.

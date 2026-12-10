@@ -12,7 +12,7 @@
   valore di partenza da misurare.
 - **Fonti:** i sei audit del simulatore di tennis in `docs/riferimenti/audit-simulatore-tennis/` (A1 telefono, A2 gioco,
   A3 trasporto, A4 motore e test, A5 evidenze e lezioni, A6 regole, fisica, API), citati come «A6 §A1», «A5 §1 p. 2». I
-  percorsi `fitp:…` sono nel repository separato `sporcellifitp/fitp-simulator`: **fonte delle lezioni, mai codice da
+  percorsi `fitp:…` sono nel repository separato `sporcelli11/fitp-simulator`: **fonte delle lezioni, mai codice da
   importare**. Documenti comuni in `docs/`: `MULTISPORT_ARCHITECTURE.md`, `PLAYTEST_PROTOCOL.md`, `SPORTS_COMPARISON.md`,
   `MULTISPORT_BACKLOG.md` (attività MS-TT-01…07).
 
@@ -643,5 +643,5 @@ La pagina del controller esegue le primitive con il `cfg` ricevuto. Si chiedono 
 
 **Confine.** Il tennis tavolo non scrive in `packages/platform/` e la piattaforma non importa nulla dello sport. Ciò che
 serve a più sport si propone alla piattaforma come primitiva o aiuto generico, con prova e, se cambia un contratto, con
-`MOTION_CONTRACT_VERSION` più alto. Il simulatore di tennis (`sporcellifitp/fitp-simulator`) è un repository separato: i
+`MOTION_CONTRACT_VERSION` più alto. Il simulatore di tennis (`sporcelli11/fitp-simulator`) è un repository separato: i
 suoi moduli si leggono come fonte delle lezioni e non si importano mai.

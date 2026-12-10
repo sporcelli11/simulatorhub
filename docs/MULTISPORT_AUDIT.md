@@ -1,7 +1,7 @@
 # Audit del simulatore di tennis e lezioni · riferimento per SimulatorHub
 
 > **Che cos'è questo documento.** È l'audit, fatto il 29/11/2026 in sola lettura, del simulatore di tennis NATPF
-> (repository **separato** `sporcellifitp/fitp-simulator`, branch `natpf-simulator`): un prodotto per la fiera con
+> (repository **separato** `sporcelli11/fitp-simulator`, branch `natpf-simulator`): un prodotto per la fiera con
 > installer Windows, app Android e LAN dello stand. SimulatorHub **non ne importa codice e non lo modifica** (decisione
 > D1 di `docs/DECISIONI.md`); questo audit resta come **fonte delle lezioni** e dei numeri misurati. Tutti i percorsi
 > di file citati qui (`natpf-tennis/…`, `site/js/…`, `tools/…`, `docs/bNN/…`) sono **percorsi di quel repository**.
@@ -26,8 +26,8 @@ test, A5 evidenze e lezioni, A6 regole e API con le fonti): questo documento ne 
 
 | Voce | Stato verificato |
 |---|---|
-| Directory di lavoro | `/home/user/fitp-simulator`, remoto `origin` = `github.com/sporcellifitp/fitp-simulator` |
-| Repository citato nel prompt | `sergio4/foro-italico-world`. Secondo `CLAUDE.md:3` è stato **trasferito e rinominato** il 10/11/2026 nell'attuale `sporcellifitp/fitp-simulator`. La copia pubblica `sergio4/foro-italico-world` ha gli stessi rami [F: `git ls-remote` dei due remoti] |
+| Directory di lavoro | `/home/user/fitp-simulator`, remoto `origin` = `github.com/sporcelli11/fitp-simulator` |
+| Repository citato nel prompt | `sergio4/foro-italico-world`. Secondo `CLAUDE.md:3` è stato **trasferito e rinominato** il 10/11/2026 nell'attuale `sporcelli11/fitp-simulator`. La copia pubblica `sergio4/foro-italico-world` ha gli stessi rami [F: `git ls-remote` dei due remoti] |
 | Branch `main` | `174dc1e`, 24/09/2026, «Prototipo v0.1 di Foro Italico World»: mondo a blocchi nel browser con la sfida al servizio. **Non contiene il simulatore di tennis con il telefono.** |
 | Branch di sviluppo vero | `natpf-simulator`, `7714fbff` del 29/11/2026, **1.647 commit** dal 24/09 al 29/11 (44 giorni attivi). È l'unico branch su cui lavorano gli agenti del progetto (`CLAUDE.md` §Branch) |
 | Branch di questa sessione | `claude/vibrant-cerf-nvguw5`, ripartito da `natpf-simulator@7714fbff` (avanzamento lineare, `main` è antenato) e pubblicato solo lì. Contiene: commit `f378272d` (base comune `site/js/platform/` e prove) e questi documenti |

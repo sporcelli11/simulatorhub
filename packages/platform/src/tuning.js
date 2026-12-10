@@ -1,6 +1,6 @@
 // Piattaforma multisport · parametri a strati (docs/MULTISPORT_ARCHITECTURE.md §9).
 // Provenienza: i riferimenti a site/js/tennis/, natpf-tennis/ e docs/bNN/ indicano il simulatore di tennis NATPF
-// (repository separato sporcellifitp/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
+// (repository separato sporcelli11/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
 // Oggi nel tennis le soglie sono decine di Object.freeze sparsi più interruttori in localStorage (docs/riferimenti/audit-simulatore-tennis/A2_host_gesti.md §3): per i
 // nuovi sport ogni parametro ha UNO schema (valore di base, limiti, unità) e si risolve da strati con precedenza fissa:
 //   defaults < sport < device < player < player.sports[sportId] < difficulty < session

@@ -193,7 +193,7 @@ git fetch docs/handoff/rami-locali/infra-fondamenta.bundle infra/fondamenta:infr
   nesting, `:has`, `color-mix`, `@container`, `cqw`, `@layer`, proprietà `translate`/`scale`/`rotate` separate, `lh`,
   `text-wrap`, `zoom`, `light-dark()`; `100dvh` solo come ripiego. Ai bersagli dei gesti si animano solo `transform` e
   `opacity`.
-- Il simulatore di tennis (`sporcellifitp/fitp-simulator`) non si tocca.
+- Il simulatore di tennis (`sporcelli11/fitp-simulator`) non si tocca.
 
 ### 0.8 Comandi
 
@@ -233,11 +233,11 @@ semplicità d'accesso, affidabilità.
 ## 2. Origine e stato del repository
 
 - Il progetto è nato il 29/11/2026 come studio «multisport» dentro il simulatore di tennis NATPF
-  (`sporcellifitp/fitp-simulator`, branch `claude/vibrant-cerf-nvguw5` di quel repository, commit da `f378272d` a
+  (`sporcelli11/fitp-simulator`, branch `claude/vibrant-cerf-nvguw5` di quel repository, commit da `f378272d` a
   `8aca56fb`: solo file nuovi, mai uniti). Lo stesso giorno l'utente ha chiesto un **repository dedicato e separato**
   (decisione D1): il lavoro è stato ricopiato qui, reso indipendente e riallineato alla visione web domestica. Il branch
   nel repository del tennis **non si tocca più**; si può cancellare solo se l'utente lo chiede.
-- Repository: `sporcellifitp/simulatorhub`, vuoto alla creazione. Branch di lavoro: `claude/vibrant-cerf-nvguw5` (primo
+- Repository: `sporcelli11/simulatorhub`, vuoto alla creazione. Branch di lavoro: `claude/vibrant-cerf-nvguw5` (primo
   branch, quindi predefinito su GitHub finché non si crea `main`, MS-D-01).
 - Contenuto (sera del 29/11): `packages/platform/src/` (7 moduli puri, compresa la rilevazione degli assi),
   `packages/protocol/`, `packages/net/`, `services/signal/` (abbinamento: logica comune, server Node, Worker e Durable
@@ -609,7 +609,7 @@ fuori dal repository (il repository è pubblico).
   da fare); dopo `npx vite build` verdi `hub-trasmissione`, `hub-rete` e `hub-tavolo`.
 - Passo 18 ter (06/12/2026): **scelte dell'utente registrate** in `docs/DECISIONI.md` G13 (mazzo sigillato, regole,
   varianti regionali, Cucù, computer al posto di chi manca, leghe, piattaforma in prova, tavolo leggibile, rete,
-  niente controllo settimanale). Letto Super Shot (`sporcellifitp/super-shot`, che contiene la storia del simulatore
+  niente controllo settimanale). Letto Super Shot (`sporcelli11/super-shot`, che contiene la storia del simulatore
   NATPF; solo lettura, nessun codice copiato): Desco fa già il grosso (tentativi senza fine, ripresa subito al
   ritorno di rete e pagina, chiave del posto, schermo acceso); mancano sei accorgimenti, in lavorazione sul ramo
   `ci/rete2` (collegamento morto scoperto in circa 10 s invece di 26, controllo in ritardo che non chiude, cambio di

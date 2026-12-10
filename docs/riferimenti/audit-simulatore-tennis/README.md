@@ -1,7 +1,7 @@
 # Audit del simulatore di tennis · rapporti di riferimento
 
 Sei rapporti scritti il 29/11/2026 in **sola lettura** sul simulatore di tennis NATPF, repository separato
-`sporcellifitp/fitp-simulator` (branch `natpf-simulator`, commit `7714fbff`). Tutti i percorsi `file:riga` citati qui
+`sporcelli11/fitp-simulator` (branch `natpf-simulator`, commit `7714fbff`). Tutti i percorsi `file:riga` citati qui
 sono **percorsi di quel repository**, non di SimulatorHub.
 
 SimulatorHub non importa codice dal tennis e non lo modifica (decisione D1 di `docs/DECISIONI.md`): questi rapporti

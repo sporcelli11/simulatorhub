@@ -14,7 +14,7 @@
   MS-P3-02, MS-S-02), `MULTISPORT_RISK_REGISTER.md` (P1, T6, T7). Laccio: decisione D3, raccomandato e **mai
   bloccante**.
 - **Fonti**: audit A1…A6 del 29/11/2026 in `docs/riferimenti/audit-simulatore-tennis/` (il tennis è il repository
-  separato `sporcellifitp/fitp-simulator`, solo fonte di lezioni; B28, B46… sono suoi blocchi di lavoro); *USBC Playing
+  separato `sporcelli11/fitp-simulator`, solo fonte di lezioni; B28, B46… sono suoi blocchi di lavoro); *USBC Playing
   Rules 2026-27* (regole 2, 5, 6) e *USBC Equipment Specifications and Certifications Manual* (11/26).
 - **Segni**: [U] fonte ufficiale letta · [S] secondaria ·
   [NV] non verificato · [C] nostro calcolo · [M] misurato su dati veri del tennis · [D] dichiarato in un suo documento ·

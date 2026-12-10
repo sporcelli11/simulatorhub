@@ -1,6 +1,6 @@
 // Piattaforma multisport · sistemi di coordinate del controller (docs/MOTION_CONTROLLER_SPEC.md §3).
 // Provenienza: i riferimenti a site/js/tennis/, natpf-tennis/ e docs/bNN/ indicano il simulatore di tennis NATPF
-// (repository separato sporcellifitp/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
+// (repository separato sporcelli11/fitp-simulator), citato come fonte delle lezioni: SimulatorHub non ne importa codice.
 // Modulo puro: niente DOM, niente stato globale, si prova con Node; gira uguale sul telefono (apps/controller) e sullo
 // schermo (apps/screen).
 //

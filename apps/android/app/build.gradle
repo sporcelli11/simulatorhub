@@ -18,7 +18,7 @@ android {
     buildConfigField 'String', 'SITO', '"https://simulatorhub.s-porcelli.workers.dev/"'
     buildConfigField 'String', 'CAST_APP_ID', '"6FCB88E9"'
     // «Cerca aggiornamenti»: la Release fissa «desco-android» del repository (pubblico) ha versione.json e Desco.apk
-    buildConfigField 'String', 'AGGIORNAMENTI', '"https://github.com/sporcellifitp/simulatorhub/releases/download/desco-android/"'
+    buildConfigField 'String', 'AGGIORNAMENTI', '"https://github.com/sporcelli11/simulatorhub/releases/download/desco-android/"'
   }
   buildFeatures { buildConfig true }
   // Firma: nessuna chiave nel repository (è pubblico). Con DESCO_KEYSTORE si firma con la chiave di Desco (da creare

@@ -1,5 +1,5 @@
 // Campioni VERI di un telefono Android (Chrome), 28/10/2026, presi dal simulatore di tennis NATPF
-// (repository sporcellifitp/fitp-simulator, file tools/test/session-28-10.data.mjs, commit a4e00b41): profilo della
+// (repository sporcelli11/fitp-simulator, file tools/test/session-28-10.data.mjs, commit a4e00b41): profilo della
 // calibrazione e 5 finestre di campioni grezzi attorno ad alcuni colpi. Riga: [k ms, rα, rβ, rγ (°/s, ordine del sensore:
 // α = x, β = y, γ = z su Chrome Android), ax, ay, az (m/s² senza gravità), gx, gy, gz (con gravità)]. Solo numeri dei
 // sensori: niente video né dati personali. Copiati come dati di prova: SimulatorHub NON importa codice del tennis.

@@ -1,6 +1,8 @@
 # CLAUDE.md · istruzioni permanenti per ogni agente (Desco, repository SimulatorHub)
 
-Repository: `sporcellifitp/simulatorhub`. Dal 03/12/2026 il progetto è un **Gaming Hub** di nome **Desco** (scelto
+Repository: `sporcelli11/simulatorhub` (fino al 10/12/2026 l'utente su GitHub si chiamava `sporcellifitp`: i vecchi
+indirizzi rimandano ai nuovi, ma nei file e nei link si scrive solo `sporcelli11`; i messaggi vecchi della bacheca non si
+riscrivono). Dal 03/12/2026 il progetto è un **Gaming Hub** di nome **Desco** (scelto
 dall'utente il 06/12/2026; prima «Tavolata»):
 giochi di carte e da tavolo tradizionali sul web. **Il telefono è l'area personale del giocatore** (le sue carte, le
 sue mosse), **la TV o il computer è il tavolo condiviso**. Tre modi: insieme nella stessa stanza, a distanza, da soli
@@ -11,7 +13,7 @@ roadmap, ricerche con le fonti).
 
 ## Separazione dal simulatore di tennis
 
-Il simulatore di tennis NATPF (`sporcellifitp/fitp-simulator`) è un progetto separato: **non si modifica, non si
+Il simulatore di tennis NATPF (`sporcelli11/fitp-simulator`) è un progetto separato: **non si modifica, non si
 unisce, non se ne importa codice**.
 
 ## Bacheca degli agenti (obbligatoria)
