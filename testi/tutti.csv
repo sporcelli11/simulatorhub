@@ -1302,7 +1302,8 @@
 10-gioco-cucu#abf1aa4a,Cucù · partita,etichetta,mano,,
 10-gioco-cucu#4ac9ef7f,Cucù · partita,etichetta,Mazziere,,
 10-gioco-cucu#dc2f9504,Cucù · partita,frase,Cavallo!,,
-10-gioco-cucu#6e4ff5e1,Cucù · partita,frase,La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. Vite: segnalini senza valore.,,
+10-gioco-cucu#7765a89c,Cucù · partita,frase,La carta più bassa perde una vita. Il re dice «cucù» e non si scambia.,,
+10-gioco-cucu#660456f1,Cucù · partita,frase,Vite: segnalini senza valore.,,
 10-gioco-cucu#a7f9d760,Cucù · partita,voce per lettore di schermo,Cambia con il mazzo,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-cucu#3cef0c89,Cucù · partita,etichetta,Sei fuori,,compare 4 volte
 10-gioco-cucu#55eadc44,Cucù · partita,frase,Tocca ancora per girarla,,
@@ -2595,7 +2596,7 @@
 10-gioco-scala-40#dae9c2f2,Scala 40 · partita,etichetta,Cala,,
 10-gioco-scala-40#90b2ae8f,Scala 40 · partita,etichetta,Fuori,,
 10-gioco-scala-40#0c7dbbcd,Scala 40 · partita,etichetta,Aperto,,compare 2 volte
-10-gioco-scala-40#4ac9ef7f,Scala 40 · partita,etichetta,Mazziere,,
+10-gioco-scala-40#4ac9ef7f,Scala 40 · partita,etichetta,Mazziere,,compare 2 volte
 10-gioco-scala-40#4f15dd78,Scala 40 · partita,etichetta,{1} in mano,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.handCounts[p]) | compare 2 volte
 10-gioco-scala-40#84e8c09e,Scala 40 · partita,etichetta,{1} <small>pesca</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scala-40#76bb51f3,Scala 40 · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"

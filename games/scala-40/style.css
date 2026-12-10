@@ -224,3 +224,19 @@
   .tel.compatto .tel-barra { padding-top: .25rem; }
   .tel.compatto .tel-mano > .momento { min-height: 2.75rem; }
 }
+
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Sulla TV la fila dei posti è bassa: pedina e nome, poi carte in mano e punti col segno e il numero (senza la parola
+   ripetuta a ogni posto), il mazziere e «aperto» col solo segno. Il posto tolto alla fila va ai giochi in tavola, che
+   ui.js (misuraTV) disegna più grandi. Il racconto dell'ultima mossa non c'è: lo scarto si vede sul pozzo, il turno
+   nella riga sotto il tavolo. `div.s4` vince sulle regole di prima senza riscriverle. */
+.tv-tavolo div.s4 .s4-posto { justify-content: center; align-content: center; gap: 4px 10px; }
+.tv-tavolo div.s4 .s4-posto .conta-parola { display: none; }
+.tv-tavolo div.s4 .s4-posto .conti-riga { flex-wrap: nowrap; }
+.tv-tavolo div.s4 .s4-ruolo > span[aria-hidden], .tv-tavolo div.s4 .s4-stato-aperto > span[aria-hidden] { display: none; }
+.tv-tavolo div.s4 .s4-ruolo .ico, .tv-tavolo div.s4 .s4-stato-aperto .ico { margin: 0; }
+.tv-tavolo div.s4 .s4-nome { font-size: 1.15em; }
+.tv-tavolo div.s4 .s4-ultima { display: none; }
+.tv-tavolo div.s4 .s4-nome-mazzo, .tv-tavolo div.s4 .s4-mazzo-dati .conta-parola { display: none; }
+.tv-tavolo div.s4 .s4-mazzi { --cw: var(--s4-w); }
+.tv-tavolo div.s4 .s4-lato { justify-content: center; }

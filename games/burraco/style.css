@@ -328,3 +328,17 @@
 @media (orientation: portrait) and (min-height: 780px) {
   .tel.compatto .tel-tavolo > .bu { --cwg: 48px; --passo-g: 19.5px; }
 }
+
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Sulla TV restano i giochi in tavola, chi gioca con quante carte, i punti, e le targhette solo per ciò che è successo
+   («Pozzetto preso», «Burraco fatto»: quelle di ciò che manca non si vedono). I conti hanno il segno e il numero, senza
+   la parola; tallone e scarti non hanno il nome scritto (si riconoscono: un dorso, le carte scoperte). Il racconto
+   dell'ultima mossa non c'è: il turno è nella riga sotto il tavolo. `div.bu` vince sulle regole di prima. */
+.tv-tavolo div.bu .bu-stato:not(.bu-fatto) { display: none; }
+.tv-tavolo div.bu .bu-testa .conta-parola { display: none; }
+.tv-tavolo div.bu .bu-nome { font-size: 1.15em; }
+.tv-tavolo div.bu .bu-ultima, .tv-tavolo div.bu .bu-nome-mucchio { display: none; }
+.tv-tavolo div.bu .bu-tallone .conta-parola, .tv-tavolo div.bu .bu-scarti .conta-parola { display: none; }
+.tv-tavolo div.bu .bu-mucchio { grid-template-rows: auto; }
+.tv-tavolo div.bu .bu-centro { --cw: 9.6vh; }
+.tv-tavolo div.bu .bu-mucchio > .conta { grid-row: 1 / span 2; align-self: center; }
