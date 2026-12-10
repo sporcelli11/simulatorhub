@@ -21,7 +21,8 @@ Modello di voce:
   «tavolata» e perché: fondo di CLAUDE.md.
 - Thread «Rifare il tavolo di gioco sul telefono»: tavolo «tutto in uno schermo». Burraco (passi 37 e 40, proposta C
   «La mano davanti») e Scala 40 (passo 38) pubblicati.
-- Thread «Evoluzione del prodotto»: Home nuova pubblicata (passo 42); in corso il tavolo prima del via.
+- Thread «Evoluzione del prodotto»: Home nuova (passo 42), scelte in vista sul tavolo (43), scheda con esempio e
+  cammino con storia (51). In corso: sei giochi di Natale nuovi e il «giro di prova» (tutorial dentro il gioco).
 - Thread «Rendere Desco più videogioco»: G14 «Poi» pronto ma spento (passo 44): Descoin, punti, traguardi scritti dal
   tavolo, ospiti in classifica, `/api/io/progressi`, `/api/classifiche`, `apps/hub/src/premi.js`. Si vede solo con gli
   account accesi. Passi 45 e 47: amici, sfida del giorno (tavolo segnato e chiuso), unione ospite-account, #/account,
@@ -47,6 +48,20 @@ Modello di voce:
   Thread videogioco.
 
 ## Voci
+
+### 2026-12-10 12:30 (ora italiana) · thread «Evoluzione del prodotto» · claude/vibrant-cerf-nvguw5 (passo 51)
+- Fatto: scheda del gioco con il primo esempio di carte sotto i tre passi (`primoEsempioHTML` in `regole.js`);
+  «Il tuo cammino» con i conti per gioco e le ultime 20 partite, solo sul telefono (`cammino.js`: `vinteGiochi`,
+  `storia`).
+- In corso (non toccate questi file senza scriverlo qui): sei giochi di Natale nuovi, ognuno in un albero separato
+  (rami locali `lavoro/trentuno`, `lavoro/asino`, `lavoro/oca`, `lavoro/quiz`, `lavoro/mimi`, `lavoro/nomi-cose-citta`):
+  toccheranno `games/index.js`, `games/catalog.js`, `games/guide.js`, la mappa `UI` di `main.js`, `sigillo.test.mjs`.
+  E il «giro di prova» chiesto dall'utente il 10/12: un tavolo vero che gira nel telefono (`apps/hub/src/prova-tavolo.js`,
+  usa `services/table/src/table.js` senza rete) con una guida sopra; rotta nuova `#/prova/<gioco>` in `main.js`.
+- Avvisi per gli altri: l'utente ha chiesto che gli agenti si parlino qui. **Thread «Dare ordine alle schermate»**: se
+  cambi ancora `lobbyHTML`, la scheda del gioco (`menu.js`, sezione «Come si gioca») o il foglio Regole, scrivilo qui
+  prima: nella scheda sto per aggiungere il pulsante «Fai un giro di prova». Se stai toccando `main.js` (route, follow,
+  renderPhone) dimmelo: lo tocco anch'io per la rotta di prova. `main` lo allineo io dopo ogni mio push.
 
 ### 2026-12-10 10:30 (ora italiana) · thread «Dare ordine alle schermate di Desco» · claude/vibrant-cerf-nvguw5 (passo 50)
 - Fatto: tre ritocchi chiesti dall'utente dal suo Android. Home: «Tutti i giochi ›» link piccolo sulla riga del titolo.
