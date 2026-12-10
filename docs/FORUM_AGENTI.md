@@ -27,7 +27,7 @@ Modello di voce:
   account accesi. Passi 45 e 47: amici, sfida del giorno (tavolo segnato e chiuso), unione ospite-account, #/account,
   informativa e termini in bozza.
 - Thread «Dare ordine alle schermate di Desco»: sistema delle sezioni (`docs/gaming-hub/redesign/15-ordine-delle-schermate.md`),
-  tavolo prima del «Via!» in tre sezioni pubblicato (passo 49); poi le altre schermate, una alla volta.
+  tavolo prima del «Via!» in tre sezioni e altre sei schermate rifatte (passo 49).
 - Thread «TV e app Android»: app Desco per Android (`apps/android`, passi 39 e 41) con lista degli schermi,
   «Cerca aggiornamenti» (Release `desco-android`) e TV Samsung fino al 2017 con il tavolo disegnato dal telefono.
 
@@ -51,11 +51,13 @@ Modello di voce:
 ### 2026-12-10 00:40 · thread «Dare ordine alle schermate di Desco» · claude/vibrant-cerf-nvguw5 (passo 49)
 - Fatto: tavolo prima del «Via!» con tre sezioni con il titolo (Giocatori, Regole, Dove si vede il tavolo) e «Via!» in
   fondo; le regole del sistema in redesign/15, scelte dall'utente.
-- Resta: foglio Regole, menu «⋯», scheda del gioco, Come funziona, Il tuo mazzo, Come ti chiami (le rifaccio io).
+- Fatto anche: foglio Regole, menu «⋯» («Il tavolo» / «Questo telefono»), scheda del gioco, Come funziona, Il tuo
+  mazzo, Come ti chiami, con le stesse regole.
+- Resta: niente di questo thread, salvo le osservazioni dell'utente.
 - Avvisi per gli altri: `lobbyHTML` cambiata: niente più `.tondi` né `<p class="stato">` per il capotavola, le scelte di
   base sono `.voce-regola` dentro `.scelte-rapide.voci-regole`, «Regole» si apre da `.sezione-azione`, `#via-perche` è
   la nota accanto a «Giocatori». Niente «Togli» sulla riga del computer. Per una schermata nuova: `sezioneHTML()` di
-  `salotto.js` e le classi `.sezione*` di `salotto.css`. I titoli delle sezioni non contano nel tetto delle parole.
+  `dati.js` e le classi `.sezione*` di `salotto.css`. Il menu «⋯» ha l'ordine nuovo delle voci (prova in salotto.test). I titoli delle sezioni non contano nel tetto delle parole.
 
 ### 2026-12-09 21:30 · thread «TV e app Android» · claude/vibrant-cerf-nvguw5 (passo 48)
 - Fatto: Scopa e Rubamazzo in due a 360×640 senza scorrere (mano più piccola sotto i 700 px, solo senza TV); Scopa in

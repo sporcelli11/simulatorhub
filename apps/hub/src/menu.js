@@ -8,7 +8,7 @@
 import { CATALOG, SCAFFALI, FAMIGLIE, MAZZI, gameInfo, giochiDi, tintaDi, durataTesto } from '../../../games/catalog.js';
 import { cardHTML, backHTML, deckPickerHTML, esc } from './cards.js';
 import { ICON, LOGO } from './icons.js';
-import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato } from './dati.js';
+import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, sezioneHTML } from './dati.js';
 import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
 import { regoleHTML, passiHTML } from './regole.js';
@@ -197,8 +197,9 @@ function menuCategoria(id){
   return `<div class="pagina categoria" data-categoria="${id}">${testa(scaffaleDi(id).name)}<main class="contenuto">${parte(id, false)}</main></div>`;
 }
 
-/** Scheda del gioco (08 S8): testata, frase, dati, 3 passi, «Regole complete» e un'azione sola, «Gioca», che apre il
- *  foglio «Con gli amici» o «Contro il computer». */
+/** Scheda del gioco (08 S8): testata, frase, dati, un'azione sola, «Gioca», che apre il foglio «Con gli amici» o
+ *  «Contro il computer»; sotto la sezione «Come si gioca» (3 passi) con «Tutte le regole» in alto a destra (ordine
+ *  delle schermate, 09/12: una sola azione principale, le altre sono parole). */
 function menuGioco(id){
   const g = gameInfo(id), ready = g.stato === 'gioca';
   const azione = ready ? `<aside class="modi-pannello" aria-label="Gioca a ${g.name}"><button class="bt" type="button" data-act="scegli-modo" data-id="${g.id}">${ICON.gioca}<span>Gioca</span></button>
@@ -214,8 +215,8 @@ function menuGioco(id){
       ${datiHTML([giocatori(g, { lunga: true }), ready && durata(g, { lunga: true }), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'dati', tag: 'ul' })}
     </div>
     ${azione}
-    ${ready ? `<section class="scheda-dettagli" aria-labelledby="come-si-gioca"><h2 id="come-si-gioca">Come si gioca</h2>${passiHTML(id)}
-        <a class="bt vetro" href="#/gioco/${g.id}/regole" data-nav>${ICON.regole}<span>Regole</span></a></section>` : ''}
+    ${ready ? sezioneHTML('come-si-gioca', 'Come si gioca', passiHTML(id), { classe: 'scheda-dettagli',
+      azione: `<a class="btn testo sezione-azione" href="#/gioco/${g.id}/regole" data-nav aria-label="Tutte le regole di ${g.name}">Tutte le regole</a>` }) : ''}
   </main></div>`;
 }
 
@@ -246,10 +247,11 @@ function menuEntra(){
     ${moduloCodice('Il codice del tavolo')}</main></div>`;
 }
 function menuMazzo(){
+  // ordine delle schermate (09/12): una sezione, «Che carte vedi», con dove vale in alto a destra; la regola dei
+  // giochi francesi come nota in fondo
   return `<div class="pagina mazzo">${testa('Il tuo mazzo')}<main class="contenuto">
-    <p>Vale solo su questo telefono.</p>
-    <div class="scelta-mazzo">${deckPickerHTML()}</div>
-    <p class="nota">Burraco e Scala 40 si giocano sempre con il mazzo francese.</p></main></div>`;
+    ${sezioneHTML('mazzo-carte', 'Che carte vedi', `<div class="scelta-mazzo">${deckPickerHTML()}</div>
+    <p class="nota">Burraco e Scala 40 si giocano sempre con il mazzo francese.</p>`, { nota: 'Solo su questo telefono' })}</main></div>`;
 }
 // Come funziona (scelta D9, passi della Home ripensata del 07/12): tre passi con icone, poi le domande vere (revisione UX del 06/12)
 const PASSI = [
@@ -268,12 +270,14 @@ function menuCome(){
     ['C’è un tempo per il turno?', 'No, pensa quanto vuoi.'],
     ['Si gioca con il denaro?', 'No. Dove si punta, si usano gettoni che non si comprano e non si vincono.'],
   ];
+  // ordine delle schermate (09/12, redesign/15): tre sezioni con il titolo, «Gioca» da solo in fondo
+  const link = (href, ico, testo) => `<a class="voce-link" href="${href}" data-nav>${ICON[ico]}<span>${testo}</span></a>`;
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
-    <ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>
-    <h2>Domande</h2><dl class="parole">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
-    <h2>Altro</h2><p class="altri-link"><a class="link" href="#/cammino" data-nav>${ICON.medaglia}Il tuo cammino</a><a class="link" href="#/mazzo" data-nav>${ICON.carte}Il tuo mazzo</a><a class="link" href="#/giochi" data-nav>${ICON.regole}Tutti i giochi e le regole</a>${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="link" type="button" data-act="aggiornamenti">${ICON.cambia}Cerca aggiornamenti</button>` : ''}</p>
-    <div class="barra-scelte"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a><button class="btn secondario" type="button" data-act="rivedi-aiuti">Rivedi i suggerimenti</button></div>
-    <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.</span></p>
+    ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
+    ${sezioneHTML('come-domande', 'Domande', `<dl class="parole domande">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>`)}
+    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'Il tuo cammino')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
+      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.</span></p>`)}
+    <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>
   </main></div>`;
 }
 

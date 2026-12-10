@@ -934,4 +934,6 @@ fuori dal repository (il repository è pubblico).
   foglio). `sezioneHTML()` esportata per le altre schermate. I titoli delle sezioni non contano nel tetto delle parole.
 - Prove: `npm test` verdi; L1 hub-tavolo, sigillo, sostituto, ritmo, leghe, design-check (salotto e fogli, 4 misure)
   verdi; a 360×640 le tre sezioni e «Via!» stanno nel primo schermo. DA VERIFICARE SU IPHONE e sui telefoni dell'utente.
-- Resta: le altre sei schermate della tabella in 15.
+- Nello stesso passo, le altre sei schermate della tabella in 15 (foglio Regole, menu «⋯», scheda del gioco, Come
+  funziona, Il tuo mazzo, Come ti chiami). `sezioneHTML()` spostata in `dati.js`.
+- Resta: ritocchi a Inizio e catalogo se l'utente li vuole; le schermate della partita restano al thread del tavolo.

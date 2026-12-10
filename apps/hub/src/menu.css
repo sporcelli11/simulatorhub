@@ -151,8 +151,9 @@ ul.dati .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
 .chi-sei { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-2); margin: 0; }
 .modi-pannello .errore { margin: 0; }
 .scheda-dettagli { max-width: var(--larghezza-testo); }
-.scheda-dettagli h2 { margin-top: var(--spazio-2); }
-.scheda-dettagli .bt { margin-top: var(--spazio-3); }
+.scheda-dettagli { margin-top: var(--spazio-2); }
+.scheda-dettagli .passi { margin: .25rem 0 .5rem; }
+
 
 /* contro chi (studio «Dove e contro chi»): due scelte grandi in colonna, icona tonda, nome e una riga; l'ultima volta
    con l'anello oro e il cartellino; quella che il gioco non permette spenta, con il motivo. Il titolo è il gioco. */
@@ -253,9 +254,25 @@ button.modo-scelta:disabled { opacity: .5; cursor: default; background: var(--av
 .nota.con-spunta .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--ok); }
 .scelta-mazzo .mazzo-scelta small { font-size: var(--fs-1); color: var(--inchiostro-600); }
 .scelta-mazzo .indici-scelta button { min-height: var(--bersaglio); }
-.come h2 { margin-top: var(--spazio-4); }
-.come .barra-scelte { margin-top: var(--spazio-4); }
-.come .barra-scelte .bt { width: auto; padding: 0 var(--spazio-3); }
+.come .contenuto { display: flex; flex-direction: column; gap: var(--spazio-2); }
+.come .azione-schermo { padding-top: var(--spazio-2); }
+/* dentro una sezione i passi non hanno il loro riquadro: una riga per passo, divisa da un filo */
+.sezione .passo { padding: 1rem 0 .625rem; border-radius: 0; background: transparent; box-shadow: none; border-top: 1px solid var(--linea); }
+.sezione .passi { gap: 0; }
+.sezione .passi > .passo:first-child { border-top: 0; }
+.sezione .passi .passo-testo b { font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); color: var(--testo); }
+/* le domande: la domanda è una voce (livello 3), la risposta una nota (livello 4) */
+.domande { display: grid; gap: 0; margin: 0; }
+.domande > div { padding: .625rem 0; border-top: 1px solid var(--linea); }
+.domande > div:first-child { border-top: 0; }
+.sezione .domande dt { font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); color: var(--testo); }
+.sezione .domande dd { margin: .25rem 0 0; font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); color: var(--testo-2); }
+/* i collegamenti di una sezione: una riga ciascuno, icona e parola */
+.voci-link { display: grid; }
+.voce-link { display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding: 0; border: 0; border-top: 1px solid var(--linea); background: transparent;
+  color: var(--testo); font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); text-align: left; text-decoration: none; cursor: pointer; }
+.voci-link > .voce-link:first-child { border-top: 0; }
+.voce-link .ico { width: 1.375rem; height: 1.375rem; flex: none; color: var(--oro-400); }
 
 /* ---------- tablet e computer ---------- */
 @media (min-width: 600px) {
@@ -372,3 +389,17 @@ dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400
 .conto-bozza { padding: .5rem .75rem; border-radius: .75rem; background: rgba(242, 179, 61, .15); }
 .sfida-titolo { display: flex; align-items: center; gap: .5rem; }
 .sfida-titolo svg { width: 1.75rem; height: 1.75rem; flex: none; }
+/* ordine delle schermate (09/12, redesign/15): «Il tavolo» e «Questo telefono» come sezioni; ogni voce è una riga
+   divisa da un filo; l'etichetta di una scelta è una nota (livello 4), le pillole sotto sono i valori */
+dialog#menu-tavolo .voci { gap: var(--spazio-2); }
+dialog#menu-tavolo .sezione .voce, dialog#menu-tavolo .sezione .voce-aperta summary { padding: 0; border-radius: 0; }
+dialog#menu-tavolo .sezione > .voce, dialog#menu-tavolo .sezione > .voce-conferma, dialog#menu-tavolo .sezione > .voce-aperta, dialog#menu-tavolo .sezione > .voce-posto { border-top: 1px solid var(--linea); }
+dialog#menu-tavolo .sezione > .sezione-testa + * { border-top: 0; }
+dialog#menu-tavolo .sezione .voce-conferma { margin: 0; padding: .75rem 0; }
+dialog#menu-tavolo .sezione .voce-conferma legend { font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
+dialog#menu-tavolo .sezione .voce-posto { padding: .75rem 0; }
+dialog#menu-tavolo .sezione .voce-aperta .scelta-mazzo { padding: var(--sp-2) 0 var(--sp-3); }
+dialog#menu-tavolo .voci > .voce[data-act="esci"] { justify-content: center; }
+dialog#menu-tavolo .sezione .voce-conferma .nota { margin: .5rem 0 0; font: var(--peso-testo) var(--fs-2)/1.35 var(--font-testi); color: var(--panno-testo-2); text-align: left; }
+dialog#menu-tavolo .sezione { background: var(--incasso); box-shadow: none; color: var(--avorio); }
+dialog#menu-tavolo .sezione-titolo { color: var(--avorio); }

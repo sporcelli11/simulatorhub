@@ -201,3 +201,11 @@ export function eventoHTML({ categoria, frase, at, now = Date.now() }, { tag = '
   const q = Number.isFinite(at) ? `<small class="storia-quando"><span aria-hidden="true">${esc(quando(at, now))}</span>${soloVoce(`${quandoVoce(at, now)}:`)}</small>` : '';
   return `<${tag} class="storia"${c ? ` data-categoria="${categoria}"` : ''}>${c ? `<span class="storia-cat">${ICON[c.ico]}</span>` : ''}${q}<span class="storia-frase">${frase}</span></${tag}>`;
 }
+
+// ---------- sezione ----------
+/** Una sezione della schermata (ordine delle schermate, 09/12): una scheda incassata nel panno con il suo titolo, che
+ *  risponde a una domanda sola (chi gioca, con quali regole, dove si vede). In alto a destra, se serve, un dato breve
+ *  (nota) e una sola azione di testo. id: per aria-labelledby; corpo: l'HTML dentro. */
+export function sezioneHTML(id, titolo, corpo, { nota = '', azione = '', classe = '' } = {}){
+  return `<section class="sezione${classe ? ` ${classe}` : ''}" aria-labelledby="sz-${id}"><div class="sezione-testa"><h2 class="sezione-titolo" id="sz-${id}">${titolo}</h2>${nota ? `<span class="sezione-nota">${nota}</span>` : ''}${azione}</div>${corpo}</section>`;
+}

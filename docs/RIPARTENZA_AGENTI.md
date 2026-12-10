@@ -641,6 +641,6 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
   segnato come tale.
 
 ### 2026-12-10 00:40 · thread «Dare ordine alle schermate di Desco» · claude/vibrant-cerf-nvguw5 (passo 49)
-- Fatto: sistema dell'ordine delle schermate (redesign/15) e tavolo prima del «Via!» in tre sezioni.
+- Fatto: sistema dell'ordine delle schermate (redesign/15), tavolo prima del «Via!» e altre sei schermate.
 - Prove: `npm test` verdi; L1 tavolo, sigillo, sostituto, ritmo, leghe, giochi e design-check verdi.
-- Prossimo passo: le altre schermate della tabella in redesign/15, una alla volta.
+- Prossimo passo: le osservazioni dell'utente sui telefoni veri.

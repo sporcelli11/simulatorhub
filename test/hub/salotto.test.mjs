@@ -237,7 +237,9 @@ test('nomi con un tocco (backlog #15): Nonna, Nonno, Mamma, Papà, Zia, Zio, Osp
   const html = nomeHTML(r, st, gameInfo('briscola'));
   assert.deepEqual([...html.matchAll(/<button class="chip" type="button" data-act="nome-pronto" data-nome="([^"]+)">([^<]+)<\/button>/g)].map((m) => [m[1], m[2]]), NOMI_PRONTI.map((n) => [n, n]));
   assert.match(html, /<div class="nomi-pronti" role="group" aria-label="Nomi pronti">[^]*<\/div>\s*<input name="name"/, 'prima del campo: chi non vuole scrivere tocca un nome');
-  assert.ok(parole(html).length <= 20, `nome: ${parole(html).length} parole`);
+  // i titoli delle sezioni («Chi sei», «Al tavolo») non contano: ordinano, non spiegano (redesign/15)
+  const p = parole(html.replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>/g, ' ')).length;
+  assert.ok(p <= 20, `nome: ${p} parole`);
 });
 
 test('parole del tavolo (09 §2): al massimo 20 su ogni schermata del telefono', () => {
@@ -337,7 +339,7 @@ test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e 
   const st = stato({ tv: 1 });
   st.table.phase = 'partita';
   assert.deepEqual(voci(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' })),
-    ['regole:Regole', 'invita:Invita', 'Conferma la carta', 'Suoni', 'Reazioni sulla TV', 'Il tuo mazzo', 'esci:Lascia il tavolo', 'interrompi:Interrompi la partita']);
+    ['regole:Regole', 'invita:Invita', 'Reazioni sulla TV', 'interrompi:Interrompi la partita', 'Conferma la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo'], 'prima «Il tavolo», poi «Questo telefono», «Lascia il tavolo» in fondo (redesign/15)');
   // il gioco e il codice una volta sola, nel titolo (le voci non li ripetono); il codice si legge lettera per lettera
   const titolo = menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' }).match(/<h2 id="menu-tavolo-titolo"[\s\S]*?<\/h2>/)[0];
   assert.match(titolo, /class="titolo-tavolo"><span class="carta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Briscola<\/span><span class="dato dato-codice"><span aria-hidden="true">ABCDE<\/span>/, 'la carta del gioco (solo per l\'occhio), il nome, il codice');

@@ -13,7 +13,8 @@ import { esc } from './cards.js';
 import { ICON } from './icons.js';
 import { classiche, predefinite, scelteBase } from './regole.js';
 import { cartaGioco } from './menu.js';
-import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo, coloreMembro, dentroPedina } from './dati.js';
+import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo, coloreMembro, dentroPedina, sezioneHTML } from './dati.js';
+export { sezioneHTML };
 import { testoVisibile } from './frasi.js';
 import { miaPedina } from './giocatore.js';
 
@@ -164,12 +165,6 @@ export function doveHTML({ tv = false, tvOk = false } = {}){
   return sezioneHTML('dove', 'Dove si vede il tavolo', `<div class="pillole" role="radiogroup" aria-labelledby="sz-dove">
       <button type="button" class="pillola" role="radio" aria-checked="${!su}" data-act="dove" data-val="telefono">${ICON.telefono}<span>Questo telefono</span></button>
       <button type="button" class="pillola${attesa ? ' da-collegare' : ''}" role="radio" aria-checked="${su}" data-act="dove" data-val="tv">${ICON.tv}<span>${tvOk ? 'TV collegata' : 'TV'}</span>${attesa ? soloVoce(': non collegata, tocca per collegarla') : ''}</button></div>`, { classe: 'dove-tavolo' });
-}
-/** Una sezione della schermata (ordine delle schermate, 09/12): una scheda incassata nel panno con il suo titolo, che
- *  risponde a una domanda sola (chi gioca, con quali regole, dove si vede). In alto a destra, se serve, un dato breve
- *  (nota) e una sola azione di testo. id: per aria-labelledby; corpo: l'HTML dentro. */
-export function sezioneHTML(id, titolo, corpo, { nota = '', azione = '', classe = '' } = {}){
-  return `<section class="sezione${classe ? ` ${classe}` : ''}" aria-labelledby="sz-${id}"><div class="sezione-testa"><h2 class="sezione-titolo" id="sz-${id}">${titolo}</h2>${nota ? `<span class="sezione-nota">${nota}</span>` : ''}${azione}</div>${corpo}</section>`;
 }
 /** Le due coppie viste da chi guarda (backlog 3): «Noi» è la coppia di chi guarda (se non è in una coppia, la prima),
  *  «Loro» l'altra. coppie: st.table.coppie del tavolo (table.js, coppieOf). → { noi: [id, id], loro: [id, id] } */
@@ -336,17 +331,18 @@ function anteprimaTavolo(st, g){
  *  un tocco e ti siedi con quel nome (main.js, data-act="nome-pronto"). */
 export function nomeHTML(r, st, g, { bars = '', apre = false, error = '', animale = null, colore = 0 } = {}){
   const i = st.table.members.findIndex((m) => m.capo), capo = st.table.members[i];
-  // una riga sola (09 §2): chi apre sarà capotavola (la prima volta la frase, con la corona); chi entra vede di chi è il
-  // tavolo, con la sua pedina e il segno «capotavola» (il colore è quello dell'ovale)
-  const frase = apre ? `${ICON.corona}<span>Sarai il capotavola</span>` : capo ? `<span>Al tavolo di</span>${persona({ nome: capo.name, colore: coloreMembro(capo, i), animale: capo.animale, capo: true })}` : 'Le tue carte le vedi solo tu';
+  // una riga sola (09 §2): chi apre sarà capotavola (la prima volta la frase, con la corona); chi entra vede, nella
+  // sezione «Al tavolo», di chi è il tavolo: la sua pedina e il segno «capotavola» (il colore è quello dell'ovale)
+  const frase = apre ? `${ICON.corona}<span>Sarai il capotavola</span>` : capo ? `${persona({ nome: capo.name, colore: coloreMembro(capo, i), animale: capo.animale, capo: true })}` : 'Le tue carte le vedi solo tu';
   return `<div class="salotto pagina-nome">${bars}
     <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
-    <form class="centro-modulo" data-form="nome" novalidate>
-      <h1 class="titolo-schermo">Come ti chiami?</h1><p class="nota con-segni">${frase}</p>${apre ? '' : anteprimaTavolo(st, g)}
-      <div class="nomi-pronti" role="group" aria-label="Nomi pronti">${NOMI_PRONTI.map((n) => `<button class="chip" type="button" data-act="nome-pronto" data-nome="${n}">${n}</button>`).join('')}</div>
+    <form class="centro-modulo modulo-nome" data-form="nome" novalidate>
+      <h1 class="titolo-schermo">Come ti chiami?</h1>
+      ${apre ? `<p class="nota con-segni">${frase}</p>` : sezioneHTML('nome-tavolo', 'Al tavolo', `<p class="nota con-segni">${frase}</p>${anteprimaTavolo(st, g)}`)}
+      ${sezioneHTML('nome-chi', 'Chi sei', `<div class="nomi-pronti" role="group" aria-label="Nomi pronti">${NOMI_PRONTI.map((n) => `<button class="chip" type="button" data-act="nome-pronto" data-nome="${n}">${n}</button>`).join('')}</div>
       <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" aria-label="Il tuo nome" required>
-      ${animale ? `<p class="riga-animale">${miaPedina({ animale, colore })}<button class="btn testo" type="button" data-act="scegli-animale">Cambia animale</button></p>` : ''}
-      <button class="bt" type="submit">${ICON.entra}<span>Siediti</span></button>
+      ${animale ? `<p class="riga-animale">${miaPedina({ animale, colore })}<button class="btn testo" type="button" data-act="scegli-animale">Cambia animale</button></p>` : ''}`)}
+      <div class="azione-schermo"><button class="bt" type="submit">${ICON.entra}<span>Siediti</span></button></div>
       <p class="errore" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</p></form></div>`;
 }
 

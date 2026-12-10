@@ -28,12 +28,18 @@ I titoli delle schede non contano nel tetto delle parole del tavolo (09 §2.5): 
 | Schermata | Problema | Stato |
 | --- | --- | --- |
 | Tavolo prima del «Via!» (capotavola, ospite) | niente sezioni; «11 punti» sembra un pulsante a sé; «Regole» tondo isolato; nomi grandi come titoli | fatto (passo 49) |
-| Foglio «Regole» del tavolo | scegliere e leggere le regole mescolati; tre titoli di misura quasi uguale | da fare |
-| Menu «⋯» del tavolo | cose del tavolo e del telefono insieme, senza titolo di gruppo | da fare |
-| Scheda del gioco | «Regole» grande quasi come «Gioca» | da fare |
-| Come funziona | domande come muro di grassetto; link in fondo sparsi | da fare |
-| Il tuo mazzo | «Numero nell'angolo» in riga con i pulsanti | da fare |
-| Come ti chiami? | chi c'è, nomi pronti, nome e animale centrati senza gruppi | da fare |
+| Foglio «Regole» del tavolo | scegliere e leggere le regole mescolati; tre titoli di misura quasi uguale | fatto (passo 49) |
+| Menu «⋯» del tavolo | cose del tavolo e del telefono insieme, senza titolo di gruppo | fatto (passo 49) |
+| Scheda del gioco | «Regole» grande quasi come «Gioca» | fatto (passo 49) |
+| Come funziona | domande come muro di grassetto; link in fondo sparsi | fatto (passo 49) |
+| Il tuo mazzo | «Numero nell'angolo» in riga con i pulsanti | fatto (passo 49) |
+| Come ti chiami? | chi c'è, nomi pronti, nome e animale centrati senza gruppi | fatto (passo 49) |
 | Inizio, catalogo, categorie | hanno già gli scaffali con il titolo | da ritoccare poco |
+
+Come è stato fatto: foglio Regole con «Le vostre regole» in una sezione (etichette come note, «Altre regole» con la
+freccia); menu «⋯» con «Il tavolo» e «Questo telefono», «Lascia il tavolo» in fondo; scheda del gioco con «Come si
+gioca» in una sezione e «Tutte le regole» come parola; Come funziona con «In tre passi», «Domande», «Altro» e «Gioca»
+in fondo; Il tuo mazzo con «Che carte vedi»; Come ti chiami con «Al tavolo» (chi entra) e «Chi sei», «Siediti» in fondo.
+`sezioneHTML()` sta in `apps/hub/src/dati.js`.
 
 Il tavolo durante la partita resta al lavoro sul tavolo di gioco (thread «Rifare il tavolo di gioco sul telefono»).

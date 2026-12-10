@@ -128,8 +128,6 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .livello-scelta b { font: 400 var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none; }
 .livello-scelta small { font-size: var(--fs-2); color: var(--crema-600); }
 .livello-scelta[aria-checked="true"] { box-shadow: inset 0 0 0 3px var(--oro-400); background: var(--crema-100); }
-.regole-scelte { margin: 0 0 var(--spazio-3); padding-bottom: var(--spazio-2); border-bottom: 2px solid var(--crema-300); }
-.regole-scelte h3 { margin: 0 0 var(--spazio-1); }
 
 .foglio-giochi h3 { font-size: var(--fs-3); margin: var(--sp-4) 0 var(--sp-2); }
 .scelta-gioco { display: grid; gap: var(--sp-2); }
@@ -234,7 +232,9 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 .sezione { display: grid; gap: .25rem; padding: .75rem 1rem .5rem; border-radius: var(--r-3); background: var(--incasso); }
 .sezione-testa { display: flex; align-items: center; gap: .5rem 1rem; min-height: 2.75rem; }
 .sezione-titolo { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; color: var(--avorio); }
-.sezione-nota { flex: none; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--attenzione-testo); }
+.sezione-nota { flex: 0 1 auto; min-width: 0; text-align: right; font: var(--peso-testo) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+/* quanti mancano (o che cosa toccare mentre si scambiano le coppie): è il perché di «Via!» spento, si legge come una voce */
+.sezione-nota #via-perche { font-weight: var(--peso-forte); color: var(--testo); }
 .sezione-azione.btn.testo { flex: none; min-height: 2.75rem; margin: 0 -.5rem 0 0; font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--avorio); }
 /* i giocatori: righe divise da un filo, il nome al livello 3, il ruolo al livello 4 */
 .sezione .elenco-posti { max-height: none; overflow: visible; }
@@ -286,3 +286,37 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 @media (max-width: 380px) {
   .sezione.dove-tavolo .pillola { gap: .375rem; padding: 0 .5rem; }
 }
+/* nei fogli il titolo della sezione resta al livello 2 (dialog.dialogo h2 è il titolo del foglio) */
+dialog.dialogo h2.sezione-titolo { margin: 0; font: 400 var(--fs-4)/1.2 var(--font-titoli); }
+.sezione .nota { margin: .375rem 0 0; font: var(--peso-testo) var(--fs-2)/1.35 var(--font-testi); color: var(--testo-2); text-align: left; }
+/* la sezione nei fogli chiari (dialog.dialogo, crema): fondo crema e filo, testo inchiostro */
+dialog.dialogo .sezione { background: var(--crema-100); box-shadow: inset 0 0 0 1px var(--crema-300); color: var(--inchiostro-900); }
+dialog.dialogo .sezione-titolo { color: var(--inchiostro-900); }
+/* foglio «Regole» del capotavola: le scelte nella sezione (etichetta = nota, pillole = valori), poi il testo da leggere */
+.regole-scelte { margin: 0 0 var(--spazio-3); padding-bottom: 1rem; }
+.regole-scelte .opzioni { display: grid; gap: 0; }
+.regole-scelte .opzione, .regole-scelte .altre-regole, .regole-scelte > fieldset { padding: .75rem 0; border-top: 1px solid var(--linea); }
+.regole-scelte .opzioni > .opzione:first-child { border-top: 0; padding-top: .25rem; }
+.regole-scelte .opzione legend, .regole-scelte > fieldset legend { font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
+.regole-scelte .nota { text-align: left; }
+#foglio-regole .regole-sezione h2 { font: 400 var(--fs-4)/1.2 var(--font-titoli); margin: 0 0 var(--sp-3); }
+.regole-scelte fieldset { border: 0; margin: 0; min-width: 0; }
+.regole-scelte .opzione, .regole-scelte > fieldset, .regole-scelte .altre-regole { border-top: 0; box-shadow: inset 0 1px 0 var(--linea); }
+.regole-scelte .opzioni > .opzione:first-child { box-shadow: none; }
+.regole-scelte .opzione legend, .regole-scelte fieldset legend { float: left; width: 100%; margin-bottom: var(--sp-2); }
+.regole-scelte .opzione .pillole, .regole-scelte fieldset .pillole { clear: both; }
+.regole-scelte .altre-regole summary { justify-content: space-between; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); list-style: none; }
+.regole-scelte .altre-regole summary::-webkit-details-marker { display: none; }
+.regole-scelte .altre-regole summary::after { content: ""; width: .5rem; height: .5rem; margin-right: .375rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.regole-scelte .altre-regole[open] summary::after { transform: rotate(-135deg); }
+/* «Come ti chiami?» (ordine delle schermate, 09/12): «Al tavolo» per chi entra, «Chi sei» per tutti, «Siediti» in fondo */
+.modulo-nome { text-align: left; }
+.modulo-nome .titolo-schermo { text-align: center; }
+.modulo-nome > .nota { text-align: center; }
+.modulo-nome .sezione { gap: .75rem; padding-bottom: 1rem; }
+.modulo-nome .sezione .nota.con-segni { justify-content: flex-start; text-align: left; }
+.modulo-nome .anteprima-tavolo { justify-content: flex-start; }
+.modulo-nome .anteprima-conta { text-align: left; color: var(--testo-2); font-weight: var(--peso-testo); }
+.modulo-nome .nomi-pronti { justify-content: flex-start; }
+.modulo-nome .riga-animale { justify-content: flex-start; }
+.modulo-nome .azione-schermo { padding-top: 0; }

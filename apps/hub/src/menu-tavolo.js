@@ -26,7 +26,7 @@ import { conferma, silenzioso, suoni } from './store.js';
 import { puoVibrare } from './turno.js';
 import { MODI, LIVELLI, cartaGioco, modoDelGioco } from './menu.js';
 import { GAMES } from '../../../games/index.js';
-import { qrSvg, mancano } from './salotto.js';
+import { qrSvg, mancano, sezioneHTML } from './salotto.js';
 import { strisciaTV } from './partita.js';
 import { dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
@@ -80,12 +80,22 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
   const ricollega = modo === 'tv' && st && !(st.table.tv > 0) && st.table.phase !== 'salotto' && !strisciaTV({ code }, st);
   // il titolo dice il gioco e il codice del tavolo, una volta sola: le voci sotto non li ripetono
   const titolo = g ? `${cartaGioco(g)}<span>${esc(g.name)}</span>` : '<span>Tavolo</span>';
-  return `${chiudiX}<h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>
-    <div class="voci">
-      ${g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : ''}
-      ${voce('invita', 'condividi', 'Invita', `data-code="${code}"`)}
-      ${st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : ''}
-      <fieldset class="voce-conferma"><legend>Conferma la carta</legend>
+  // ordine delle schermate (09/12, redesign/15): due sezioni con il titolo, «Il tavolo» (vale per tutti) e «Questo
+  // telefono» (vale solo qui), poi «Lascia il tavolo» da solo in fondo
+  const tavolo = [
+    g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : '',
+    voce('invita', 'condividi', 'Invita', `data-code="${code}"`),
+    st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : '',
+    capo ? `<fieldset class="voce-conferma voce-reazioni"><legend>Reazioni sulla TV</legend>
+        <div class="pillole" role="radiogroup" aria-label="Reazioni sulla TV">
+          <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni !== false}" data-act="reazioni-si" data-val="si">Sì</button>
+          <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni === false}" data-act="reazioni-si" data-val="no">No</button></div></fieldset>` : '',
+    partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : '',
+    st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : '',
+    ricollega ? voce('cast', 'tv', 'Ricollega la TV') : '',
+    capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : '',
+  ].join('');
+  const telefono = `<fieldset class="voce-conferma"><legend>Conferma la carta</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div>
@@ -94,20 +104,16 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare() }){
         <div class="pillole" role="radiogroup" aria-label="Suoni">
           <button type="button" class="pillola" role="radio" aria-checked="${conSuoni}" data-act="suoni" data-val="si">Sì</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!conSuoni}" data-act="suoni" data-val="no">No</button></div></fieldset>
-      ${capo ? `<fieldset class="voce-conferma voce-reazioni"><legend>Reazioni sulla TV</legend>
-        <div class="pillole" role="radiogroup" aria-label="Reazioni sulla TV">
-          <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni !== false}" data-act="reazioni-si" data-val="si">Sì</button>
-          <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni === false}" data-act="reazioni-si" data-val="no">No</button></div></fieldset>` : ''}
       ${vibra ? `<fieldset class="voce-conferma voce-turno"><legend>Quando tocca a te</legend>
         <div class="pillole" role="radiogroup" aria-label="Quando tocca a te">
           <button type="button" class="pillola" role="radio" aria-checked="${!zitto}" data-act="silenzioso" data-val="no">Vibra</button>
           <button type="button" class="pillola" role="radio" aria-checked="${zitto}" data-act="silenzioso" data-val="si">Silenzioso</button></div></fieldset>` : ''}
-      <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>
-      ${partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : ''}
-      ${st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : ''}
+      <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>`;
+  return `${chiudiX}<h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>
+    <div class="voci">
+      ${sezioneHTML('mt-tavolo', 'Il tavolo', tavolo)}
+      ${sezioneHTML('mt-telefono', 'Questo telefono', telefono)}
       ${st?.me ? voce('esci', 'esci', 'Lascia il tavolo') : ''}
-      ${capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : ''}
-      ${ricollega ? voce('cast', 'tv', 'Ricollega la TV') : ''}
     </div>`;
 }
 export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }
@@ -117,8 +123,10 @@ export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu
 // ---------- regole ----------
 /** Le scelte del capotavola in cima al foglio delle regole (08 S13), con il ritmo del tavolo e il computer al posto di chi manca in fondo (backlog 28, G13): si
  *  ridisegnano quando il tavolo cambia. */
-const scelteHTML = (st) => `<section class="regole-scelte" aria-labelledby="regole-scelte-titolo"><h3 id="regole-scelte-titolo">Le vostre regole</h3>
-  ${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? sostitutoHTML(!!st.table.sostituto) : ''}</section>`;
+// ordine delle schermate (09/12, redesign/15): «Le vostre regole» è una sezione con il titolo (si sceglie); sotto, il
+// testo delle regole (si legge), con i suoi titoli alla stessa misura
+const scelteHTML = (st) => sezioneHTML('regole-scelte', 'Le vostre regole',
+  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? sostitutoHTML(!!st.table.sostituto) : ''}`, { classe: 'regole-scelte' });
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
  *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). */
 export function apriRegole(id, opzioni = null, st = null){
