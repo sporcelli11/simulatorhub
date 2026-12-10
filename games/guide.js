@@ -659,6 +659,46 @@ export const GUIDE = Object.freeze({
     ],
     fonti: [WP('Mercante_in_fiera', 'Mercante in fiera')],
   },
+
+  // Il quiz non ha un regolamento di tradizione (la voce di Wikipedia non dà regole): qui c'è quello che fa il motore
+  // (games/quiz/rules.js). Le domande sono scritte da Desco (games/quiz/domande.js).
+  quiz: {
+    chiave: 'Rispondi una volta sola: la risposta non si cambia.',
+    passi: [
+      'La TV mostra una domanda e 4 risposte. Una sola è giusta.',
+      'Ognuno sceglie la risposta dal telefono. Gli altri vedono solo che hai risposto.',
+      'Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 2 a 30 giocatori, ognuno per sé.',
+        'Le domande sono 10, se non si cambia la regola. Parlano di Natale, Capodanno, Epifania, cucina delle feste, inverno e giochi di carte.',
+        'Domande e ordine delle risposte cambiano a ogni partita.',
+      ] },
+      { titolo: 'La domanda', passi: [
+        'La domanda e le 4 risposte compaiono sulla TV e sui telefoni.',
+        'Ognuno tocca la sua risposta. Non si cambia.',
+        'Quando hanno risposto tutti, la risposta giusta si scopre da sola.',
+        'Il capotavola passa alla domanda dopo.',
+      ], punti: [
+        'Non c’è un tempo: se qualcuno tarda, il capotavola chiude la domanda.',
+        'Chi non ha risposto non prende punti.',
+      ] },
+      { titolo: 'I punti', punti: [
+        'Ogni risposta giusta vale 1 punto.',
+        'Rispondere per primi non dà punti in più.',
+        'Una risposta sbagliata non toglie punti.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Dopo l’ultima domanda vince chi ha più punti.',
+        'Se i primi sono pari, vincono insieme.',
+      ] },
+    ],
+    parole: [
+      ['Chiudere la domanda', 'il capotavola scopre la risposta giusta senza aspettare chi manca.'],
+    ],
+    fonti: [WP('Quiz')],
+  },
 });
 
 export const guida = (id) => GUIDE[id] || null;

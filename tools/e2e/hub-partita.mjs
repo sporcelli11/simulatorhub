@@ -35,7 +35,7 @@ const SEME_VISTE = '00000000000000000000000000000005';
 const PUNTI = {
   briscola: ['.bt-nome', '.bt-prese'], scopa: ['.sc-nome', '.sc-punti'], scopone: ['.sn-nome', '.sn-coppia-conti .conta'],
   rubamazzo: ['.rm-nome', '.rm-conta'], tressette: ['.ts-nome, .ts-parte-nome', '.ts-parte b'], 'sette-e-mezzo': ['.sm-nome', '.sm-gettoni'],
-  cucu: ['.cu-nome', '.cu-vite'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'], asino: ['.as-nome', '.as-quante'],
+  cucu: ['.cu-nome', '.cu-vite'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'], asino: ['.as-nome', '.as-quante'], quiz: ['.qz-nome', '.qz-punti'],
   trentuno: ['.tr-nome', '.tr-vite'],
 };
 const GIOCHI = {
@@ -43,6 +43,7 @@ const GIOCHI = {
   'sette-e-mezzo': { n: 3, options: { mani: 10, monete: 10 } }, cucu: { n: 3 }, 'mercante-in-rete': { n: 3, options: { monete: 30 } },
   'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } }, asino: { n: 3 }, oca: { n: 3 },
   trentuno: { n: 3 },
+  quiz: { n: 3 },
 };
 const giochi = Object.keys(GIOCHI).filter((g) => !onlyGames || onlyGames.includes(g));
 // V: altre disposizioni da guardare oltre a quelle di GIOCHI (la Scopa in quattro, a coppie)
@@ -1109,7 +1110,7 @@ async function provaRisultato(){
 // Non contano i nomi dei giocatori e le loro iniziali sulle pedine, i segni accanto al nome («Computer», «Scollegato»:
 // dicono chi siede, come il nome, 09 §2.5), il codice del tavolo, i numeri (hanno la loro icona)
 // con la loro parola («12 carte», «mano 3», «21 di 40 punti»: la parola del numero è parte del dato, 14 §1), il testo per il lettore di
-// schermo (.solo-voce) e ciò che sta dentro le carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
+// schermo (.solo-voce) e ciò che sta dentro le carte; nel Quiz la domanda e le quattro risposte, che sono le sue carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
 const TETTO = { partita: 12, fine: 20 };
 function testiVisibili(){
   const chiuso = (el) => { const d = el.closest('details:not([open])'); return !!d && !el.closest('summary'); };
@@ -1119,7 +1120,7 @@ function testiVisibili(){
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     const el = n.parentElement;
-    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .persona-segno, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola') || !vis(el)) continue;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .persona-segno, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola, .qz-testo, .qz-btn-testo, .qz-lettera') || !vis(el)) continue;
     out.push(t);
   }
   return out.join(' ');

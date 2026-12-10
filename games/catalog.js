@@ -11,9 +11,9 @@
 //   giocatori  testo («2, 3 o 4»); i numeri veri sono in rules.players
 //   durata     [min, max] minuti: STIME delle ricerche, non misurate (si scrive «circa»)
 //   difficolta 'facile' | 'media' | 'impegnativa'
-//   mazzo      'napoletano' | 'francese2' (due mazzi francesi e 4 jolly) | 'numeri' | 'figure'
+//   mazzo      'napoletano' | 'francese2' (due mazzi francesi e 4 jolly) | 'numeri' | 'figure' | 'domande'
 //   computer   false, oppure { posti: predefiniti contro il computer, scelte: posti possibili }
-//   emblema    carte vere disegnate da cardHTML (codici del motore), oppure { numero } / { figure } / { carte, scritta }
+//   emblema    carte vere disegnate da cardHTML (codici del motore), oppure { numero } / { figure } / { carte, scritta } / { segno }
 //   stato      'gioca' = si gioca adesso; 'presto' = in arrivo (regole già studiate in docs/gaming-hub/)
 //   seme       seme del mazzo «moderno» (resta per le pagine che non hanno ancora l'emblema)
 // Nei testi mai parole di denaro: dove la tradizione usa una posta ci sono gettoni senza valore.
@@ -47,6 +47,7 @@ export const MAZZI = Object.freeze({
   francese2: '2 mazzi francesi e 4 jolly',
   numeri: '90 numeri',
   figure: 'Figure di Desco',
+  domande: 'Domande di Desco',
 });
 
 export const CATALOG = Object.freeze([
@@ -109,6 +110,11 @@ export const CATALOG = Object.freeze([
     tagline: 'Due dadi e 63 caselle. Il tabellone sulla TV, i dadi sul telefono.',
     giocatori: 'da 2 a 8', durata: [15, 30], difficolta: 'facile', mazzo: 'dadi',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: { figure: ['dadi', 'dadi'] } },
+  // durata: stima, circa un minuto a domanda (10, 15 o 20 domande); non misurata
+  { id: 'quiz', name: 'Quiz delle feste', categoria: 'natale', famiglia: 'tutti', ordine: 5, stato: 'gioca', seme: 'C',
+    tagline: 'La domanda sulla TV, la risposta dal telefono. Ogni risposta giusta vale 1 punto.',
+    giocatori: 'da 2 a 30', durata: [10, 20], difficolta: 'facile', mazzo: 'domande',
+    computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: { segno: '?' } },
   // ---- In arrivo ----
   { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',
     tagline: 'Pesca, cala scale e tris, scarta. Con il mazzo francese.', giocatori: 'da 2 a 6', durata: [20, 30] },

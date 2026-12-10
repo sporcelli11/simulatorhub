@@ -37,6 +37,8 @@ import burracoUI from '../../../games/burraco/ui.js';
 import '../../../games/burraco/style.css';
 import ocaUI from '../../../games/oca/ui.js';
 import '../../../games/oca/style.css';
+import quizUI from '../../../games/quiz/ui.js';
+import '../../../games/quiz/style.css';
 import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
@@ -70,7 +72,7 @@ import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
 import { PROVE } from '../../../games/prove.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste cambia solo le decorazioni (bordo, stellina, nastrino): MAI l'ordine, Classici sempre prima

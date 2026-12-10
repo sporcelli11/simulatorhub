@@ -1,0 +1,85 @@
+/* Quiz delle feste · solo classi .qz-, nella pelle «Sul tavolo» (09): domanda e risposte incassate nel panno, la
+   lettera su un disco d'oro. Pedine, conti, momento e fine sono in partita.css. Solo token; niente CSS recente (TV
+   ferme a Chromium 94-108): niente nesting, :has, color-mix, :is, inset, aspect-ratio. Nessuna animazione. */
+.qz { height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); text-align: center; }
+.qz-numero { margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+.qz-testo { margin: 0; max-width: 28em; font: 400 var(--fs-5)/1.2 var(--font-titoli); font-synthesis: none; color: var(--testo); }
+
+/* ---- la lettera: un disco d'oro, uguale sulla TV e nei pulsanti ---- */
+.qz-lettera { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900);
+  font: 400 1em/1 var(--font-titoli); font-synthesis: none; }
+
+/* ---- le quattro risposte sul tavolo (TV) ---- */
+.qz-risposte { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 62em; display: grid; grid-template-columns: 1fr 1fr; gap: var(--spazio-1) var(--spazio-2); }
+.qz-r { display: flex; align-items: center; gap: .6em; min-width: 0; padding: .5em .8em; border: var(--bordo-3) solid transparent; border-radius: var(--r-2); background: var(--incasso);
+  font: var(--peso-forte) 1.3em/1.15 var(--font-testi); text-align: left; }
+.qz-r-testo { flex: 1 1 auto; min-width: 0; }
+.qz-r.qz-giusta { border-color: var(--ok); background: var(--verde-950); }
+.qz-r.qz-giusta .qz-lettera { background: var(--ok); }
+.qz-r.qz-spenta { color: var(--testo-2); }
+.qz-r.qz-spenta .qz-lettera { background: var(--crema-300); }
+.qz-quanti { flex: none; display: inline-flex; align-items: center; gap: .25em; font: 400 1em/1 var(--font-numeri); font-synthesis: none; color: var(--testo-2); }
+.qz-giusta .qz-quanti { color: var(--ok); }
+.qz-quanti .ico { width: 1em; height: 1em; }
+
+/* ---- i posti: chi ha risposto, poi la classifica ---- */
+.qz-posti { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em .6em; max-width: 100%; }
+.qz-posto { display: inline-flex; align-items: center; gap: .4em; min-width: 0; padding: .2em .6em .2em .25em; border: var(--bordo-2) solid transparent; border-radius: var(--r-pillola); background: var(--incasso); }
+.qz-posto .pedina.avatar { flex: none; width: 1.8em; height: 1.8em; font-size: .85em; box-shadow: 0 0 0 2px var(--avorio); }
+.qz-nome { max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-forte) 1em/1.2 var(--font-testi); }
+.qz-segno { flex: none; display: grid; place-items: center; width: 1.2em; height: 1.2em; color: var(--ok); }
+.qz-segno .ico { width: 1.2em; height: 1.2em; }
+.qz-aperta .qz-posto { color: var(--testo-2); }
+.qz-aperta .qz-posto.qz-fatto { color: var(--testo); border-color: var(--ok); }
+.qz-punti { flex: none; min-width: 1.2em; font: 400 1.15em/1 var(--font-numeri); font-synthesis: none; text-align: right; color: var(--attenzione-testo); }
+.qz-posto.qz-su { border-color: var(--ok); }
+.qz-posto.qz-io .qz-nome { text-decoration: underline; text-underline-offset: .2em; }
+/* tanti posti (da 13): solo la pedina e il segno o i punti; il nome resta nell'etichetta di ogni posto */
+.qz-tanti .qz-nome { display: none; }
+.qz-tanti .qz-posti { gap: .4em; }
+
+/* ---- TV ---- */
+.tv .qz { font-size: 1.15em; gap: 2.2vh; padding-bottom: 1vh; }
+.tv .qz-numero { display: none; }                       /* è nella barra in alto */
+.tv .qz-testo { font-size: 2.3em; line-height: 1.12; }
+.tv .qz-chiusa .qz-testo { font-size: 1.7em; }
+.tv .qz-tanti .qz-posti { font-size: .9em; }
+
+/* ---- telefono: la domanda in alto, i quattro pulsanti prendono il resto dello schermo ---- */
+.tel.gioco-quiz .tel-tavolo { flex: 0 1 auto; min-height: 0; padding-top: var(--spazio-1); padding-bottom: 0; }
+.tel.gioco-quiz .tel-mano { flex: 1 1 0; max-height: none; min-height: 0; }
+.tel .qz { height: auto; gap: 6px; }
+.tel .qz-risposte { display: none; }                    /* sul telefono le risposte sono i pulsanti */
+.tel .qz-testo { font-size: var(--fs-4); line-height: 1.15; }
+.tel .qz-posti { font-size: .8125rem; gap: 4px; }
+.tel .qz-posto { padding: 1px 6px 1px 1px; }
+.tel .qz-posto .pedina.avatar { width: 1.5rem; height: 1.5rem; font-size: .8125rem; }
+.tel .qz-nome { display: none; }                        /* sul telefono la pedina e il segno; i nomi sono sulla TV e alla fine */
+.tel .qz-aperta .qz-posto { padding-right: 1px; }
+.tel .qz-aperta .qz-posto.qz-fatto { padding-right: 4px; }
+.tel .qz-aperta .qz-posto .qz-segno:empty { display: none; }
+/* i pulsanti non si stringono sotto la loro misura: se lo schermo non basta scorre la domanda sopra, non la mano */
+.tel.gioco-quiz .tel-mano > .qz-mano { flex: 1 0 auto; }
+/* tanti posti sul telefono: a domanda aperta basta «Hanno risposto 18 di 30» nella mano; a domanda chiusa i primi
+   della classifica, due righe (la classifica intera è sulla TV e alla fine) */
+.tel .qz-tanti.qz-aperta .qz-posti { display: none; }
+.tel .qz-tanti.qz-chiusa .qz-posti { max-height: 4rem; overflow: hidden; }
+.qz-mano { display: flex; flex-direction: column; gap: 8px; padding: 0 0 var(--spazio-1); }
+.qz-btn { flex: 1 1 0; min-height: 3rem; max-height: 5rem; display: flex; align-items: center; gap: .75rem; padding: 4px 12px; border: var(--bordo-2) solid var(--linea-forte); border-radius: var(--r-2);
+  background: var(--crema-50); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-3)/1.15 var(--font-testi); text-align: left; box-shadow: 0 4px 0 rgba(0, 0, 0, .3); cursor: pointer;
+  transition: transform var(--dur-rapido) var(--curva-arrivo); }
+button.qz-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.qz-btn:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+.qz-btn-testo { flex: 1 1 auto; min-width: 0; }
+.qz-btn-segno { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; }
+.qz-btn-segno .ico { width: 1.5rem; height: 1.5rem; }
+div.qz-btn { cursor: default; box-shadow: none; }
+.qz-btn.qz-scelta { background: var(--oro-200); border-color: var(--oro-400); }
+.qz-btn.qz-spenta { background: var(--incasso); color: var(--testo-2); border-color: transparent; }
+.qz-btn.qz-spenta .qz-lettera { background: var(--crema-300); }
+.qz-btn.qz-giusta { background: var(--verde-ok-700); color: var(--bianco); border-color: var(--ok); }
+.qz-btn.qz-giusta .qz-lettera { background: var(--crema-50); }
+.qz-btn.qz-errata { background: var(--rosso-errore-700); color: var(--bianco); border-color: var(--errore); }
+.qz-btn.qz-errata .qz-lettera { background: var(--crema-50); }
+.momento .qz-esito-su { color: var(--ok); }
+.momento .qz-esito-giu { color: var(--errore); }
