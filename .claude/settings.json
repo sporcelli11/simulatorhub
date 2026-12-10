@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/agenti/hub.mjs\" leggi 2>/dev/null | head -n 70 || true"
+          }
+        ]
+      }
+    ]
+  }
+}

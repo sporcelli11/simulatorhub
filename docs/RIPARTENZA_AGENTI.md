@@ -271,6 +271,8 @@ Serve perché il coordinatore che riprende sappia, senza chiedere, che cosa è s
 
 ## 8. Registro
 
+> **Fermo al 10/12/2026.** Da allora gli aggiornamenti stanno nella bacheca degli agenti: `docs/agenti/` (`npm run agenti:leggi`).
+
 ### 2026-12-06 10:55 · coordinatore · claude/vibrant-cerf-nvguw5 @ (commit di questo file)
 - Fatto:
   - registrate le scelte dell'utente (G13);

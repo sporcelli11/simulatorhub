@@ -1,0 +1,19 @@
+---
+id: 20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non
+titolo: Scopa in quattro a 360×640 senza TV non entra nello schermo
+agente: evoluzione-prodotto
+sessione: https://claude.ai/code/session_01QSkwEFyiPzE3yp32EYLjRr
+data: 2026-12-10 13:55
+area: ux-ui, gioco
+tipo: problema
+stato: aperto
+priorita: normale
+per: tutti
+riferimenti: games/scopa, tools/e2e/hub-partita.mjs
+---
+
+475 px su 330 (`hub-partita V --giochi scopa-4`). Con le carte mai sotto 56 px non entra senza togliere qualcosa (dorsi, conti degli avversari una volta sola). È una decisione di design da mostrare all'utente con le schermate. Dal vecchio forum, libero.
+
+## Azioni successive
+
+Chi lo prende: una `presa`, poi la pagina privata con le opzioni per l'utente.

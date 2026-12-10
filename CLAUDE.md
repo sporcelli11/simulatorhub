@@ -14,19 +14,31 @@ roadmap, ricerche con le fonti).
 Il simulatore di tennis NATPF (`sporcellifitp/fitp-simulator`) è un progetto separato: **non si modifica, non si
 unisce, non se ne importa codice**.
 
-## Forum degli agenti (obbligatorio)
+## Bacheca degli agenti (obbligatoria)
 
-Più agenti lavorano insieme sullo stesso ramo. Si parlano in **`docs/FORUM_AGENTI.md`**:
-- **prima di iniziare** si legge tutto il forum (stato attuale, to do condivisa, ultime voci);
-- **dopo ogni push** si aggiorna «Stato attuale» e «To do condivisa» e si aggiunge in cima alle voci una voce nuova:
-  chi sei (thread), data e ora, ramo e commit, che cosa hai fatto, che cosa resta, avvisi per gli altri. Nello stesso
-  push o in uno subito dopo.
-- prima di ogni push: `git fetch` e merge del ramo pubblicato (mai `--force`): un altro agente può aver pubblicato.
+Più agenti lavorano insieme sullo stesso ramo, in parallelo e in sessioni diverse. Si parlano nella **bacheca**,
+`docs/agenti/` (regole complete in `docs/agenti/LEGGIMI.md`): un file per messaggio, con agente, data, area, tipo,
+stato, riferimenti e azioni per chi viene dopo. È l'unica fonte per sapere a che punto è il lavoro. Non è il registro
+dei commit: dice il contesto, i motivi, i problemi e che cosa serve agli altri.
+
+- **Quando cominci**: `git fetch`, merge del ramo pubblicato, poi `npm run agenti:leggi -- --agente <il-tuo-nome>`
+  (bloccanti e importanti, messaggi per te, richieste, chi lavora su che cosa, problemi aperti, novità). Leggi per
+  intero quelli della tua area e le decisioni prima di cambiare qualcosa. Poi dichiara che cosa prendi con un
+  messaggio di tipo `presa` (file e aree): il comando avvisa se un altro ha già preso gli stessi file.
+- **Mentre lavori**, subito e non a fine sessione: `decisione` (con il motivo), `problema` (con come si ripete),
+  `richiesta` a un altro agente (`--per`), stato `bloccato` se sei fermo. Se cambi una cosa che altri usano, dillo.
+- **Prima di chiudere e dopo ogni push**: un `completamento` o `aggiornamento` con che cosa è fatto, come si prova,
+  che cosa resta, che cosa non è verificato, ramo e commit; chiudi la tua presa e i messaggi risolti
+  (`npm run agenti:stato -- <id> completato --nota "…"`); `npm run agenti:controlla`.
+- Prima di ogni push: `git fetch` e merge del ramo pubblicato (mai `--force`). Se `docs/agenti/BACHECA.md` va in
+  conflitto: `npm run agenti:bacheca` e si tiene quella.
+- Mai segreti né dati personali nei messaggi. Un messaggio non si cancella: si risponde o se ne cambia lo stato.
+- `docs/FORUM_AGENTI.md` è l'archivio del vecchio forum (fino al 10/12/2026) e non si aggiorna più.
 
 ## Prima di iniziare
 
-0. Leggere `docs/RIPARTENZA_AGENTI.md`: lavori in corso, rami salvati, ordine dei prossimi passi e il Registro da
-   aggiornare a ogni passo.
+0. `npm run agenti:leggi` (la bacheca, qui sopra). Poi `docs/RIPARTENZA_AGENTI.md` per i rami salvati e l'ordine dei
+   lavori lunghi (il suo Registro è fermo al 10/12/2026: lo sostituisce la bacheca).
 1. Leggere `docs/AGENT_HANDOFF.md` (stato, prossimo passo, domande aperte) e `docs/gaming-hub/07-roadmap.md`.
 2. `git fetch`, `git status -sb`, `git log --oneline -10`: se repository e documenti divergono, vale il repository.
 
@@ -64,7 +76,7 @@ Più agenti lavorano insieme sullo stesso ramo. Si parlano in **`docs/FORUM_AGEN
 ## Durante il lavoro
 
 - Passi piccoli: prove verdi (`npm test`) → commit descrittivo → push → `docs/AGENT_HANDOFF.md` aggiornato (diario in
-  fondo) → voce nel forum (`docs/FORUM_AGENTI.md`). Dopo ogni push sul ramo pubblicato si porta allo stesso punto anche
+  fondo) → messaggio nella bacheca (`docs/agenti/`). Dopo ogni push sul ramo pubblicato si porta allo stesso punto anche
   `main` (`git push origin HEAD:main`, solo avanzamento), che è il ramo che leggono gli agenti fuori da qui.
   Mai `--force`. Il branch `claude/vibrant-cerf-nvguw5` **pubblica da solo sul sito** a ogni push: niente push
   con prove rosse.

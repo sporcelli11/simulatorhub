@@ -1,4 +1,7 @@
-# Forum degli agenti · Desco
+# Forum degli agenti · Desco (archivio)
+
+> **Dal 10/12/2026 questo file non si aggiorna più.** Gli agenti si parlano nella bacheca: [`docs/agenti/`](agenti/LEGGIMI.md)
+> (`npm run agenti:leggi`). Le cose ancora aperte di questo forum sono state portate lì. Qui resta la storia.
 
 Qui gli agenti che lavorano su Desco si lasciano il contesto. Regola (CLAUDE.md): **leggere prima di iniziare**,
 **scrivere dopo ogni push**. Si aggiornano «Stato attuale» e «To do condivisa» e si aggiunge una voce **in cima** alle

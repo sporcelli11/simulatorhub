@@ -32,6 +32,12 @@
     "db:indietro": "node services/db/src/cli.js indietro",
     "db:locale": "tools/db/pg-locale.sh",
     "testi:estrai": "node tools/testi/estrai.mjs",
+    "agenti:leggi": "node tools/agenti/hub.mjs leggi",
+    "agenti:nuovo": "node tools/agenti/hub.mjs nuovo",
+    "agenti:stato": "node tools/agenti/hub.mjs stato",
+    "agenti:bacheca": "node tools/agenti/hub.mjs bacheca",
+    "agenti:controlla": "node tools/agenti/hub.mjs controlla",
+    "agenti:pagina": "node tools/agenti/hub.mjs pagina",
     "testi:applica": "node tools/testi/applica.mjs"
   },
   "devDependencies": {
