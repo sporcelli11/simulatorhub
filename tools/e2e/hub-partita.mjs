@@ -40,7 +40,7 @@ const PUNTI = {
 const GIOCHI = {
   briscola: { n: 2 }, scopa: { n: 2 }, scopone: { n: 4 }, rubamazzo: { n: 2 }, tressette: { n: 2, options: { punti: 21 } },
   'sette-e-mezzo': { n: 3, options: { mani: 10, monete: 10 } }, cucu: { n: 3 }, 'mercante-in-rete': { n: 3, options: { monete: 30 } },
-  'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } },
+  'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } }, oca: { n: 3 },
 };
 const giochi = Object.keys(GIOCHI).filter((g) => !onlyGames || onlyGames.includes(g));
 // V: altre disposizioni da guardare oltre a quelle di GIOCHI (la Scopa in quattro, a coppie)

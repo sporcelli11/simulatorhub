@@ -448,6 +448,49 @@ export const GUIDE = Object.freeze({
     fonti: [PG('cuckoo/cuckoo.html', 'Cuckoo (Cucù)'), WP('Cucù_(gioco_di_carte)', 'Cucù')],
   },
 
+  oca: {
+    chiave: 'Alla 63 si arriva con il tiro giusto: i punti in più si fanno all’indietro.',
+    passi: [
+      'Tutte le pedine partono dal via. A turno lanci due dadi e avanzi della somma.',
+      'Se arrivi su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.',
+      'Vince chi arriva per primo alla casella 63.',
+    ],
+    sezioni: [
+      { titolo: 'Il turno', punti: [
+        'Lanci due dadi e avanzi della somma.',
+        'Se arrivi su una casella occupata prendi il posto: l’altra pedina va nella casella da cui sei partito.',
+        'Il primo a lanciare si tira a sorte.',
+      ] },
+      { titolo: 'Le oche', punti: [
+        'Le oche sono alle caselle 5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54 e 59.',
+        'Chi arriva su un’oca avanza ancora dello stesso tiro. Se trova un’altra oca, avanza ancora.',
+        'Dal via, con 6 e 3 vai alla 26 e con 5 e 4 vai alla 53: con le oche arriveresti subito alla 63.',
+      ], esempio: {
+        testo: 'Sei alla 7 e fai 2: arrivi alla 9, un’oca. Avanzi ancora di 2 e ti fermi alla 11.',
+      } },
+      { titolo: 'Le caselle', punti: [
+        '6, il ponte: vai alla 12.',
+        '19, la locanda: salti un turno.',
+        '31, il pozzo, e 52, la prigione: resti fermo finché un altro arriva lì e prende il tuo posto.',
+        '42, il labirinto: torni alla 39.',
+        '58, lo scheletro: torni al via.',
+        'Se siete in due e siete fermi tutti e due, tornate liberi.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Alla 63 si arriva con il tiro giusto.',
+        'Se il tiro è troppo alto, arrivi alla 63 e torni indietro dei punti in più.',
+        'Se tornando indietro trovi un’oca, vai ancora indietro dello stesso tiro.',
+      ], esempio: {
+        testo: 'Sei alla 60 e fai 5: tre passi fino alla 63, poi due indietro. Ti fermi alla 61.',
+      } },
+    ],
+    parole: [
+      ['Via', 'la casella di partenza, prima della 1.'],
+      ['Oca', 'la casella che fa ripetere il tiro.'],
+    ],
+    fonti: [WP('Gioco_dell%27oca', 'Gioco dell’oca')],
+  },
+
   'sette-e-mezzo': {
     chiave: 'Avvicinati a sette e mezzo senza superarlo: se lo superi, sballi e perdi il gettone.',
     passi: [

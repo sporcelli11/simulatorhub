@@ -11,7 +11,7 @@ const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi|paga/i;
 const textsOf = (o) => [o.label, o.help, ...Object.values(o.names || {})];
 
 test('opzioni: negli 11 giochi ogni variante ha domanda, nome di ogni valore, frase e livello', () => {
-  assert.equal(Object.keys(GAMES).length, 11);
+  assert.equal(Object.keys(GAMES).length, 12);
   let count = 0;
   for (const [id, { rules }] of Object.entries(GAMES)){
     for (const [k, o] of Object.entries(rules.options || {})){

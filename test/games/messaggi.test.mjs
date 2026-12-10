@@ -27,7 +27,7 @@ function messagesIn(file, marker){
 
 test('messaggi: ogni RuleError e ogni errore del tavolo è una frase semplice, senza parole di denaro', () => {
   const games = readdirSync(new URL('games/', ROOT), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `games/${d.name}/rules.js`);
-  assert.equal(games.length, 11);
+  assert.equal(games.length, 12);
   const all = [
     ...games.flatMap((f) => messagesIn(f, /RuleError\(/)),
     ...messagesIn('packages/engine/src/match.js', /RuleError\(/),
