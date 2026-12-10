@@ -69,7 +69,7 @@
 /* telefono: la tua coppia e le regole della partita non stanno sul tavolo (i tuoi conti sono nella barra, le regole nel
    foglio «?»); l'altra coppia sotto la tavola; i posti ai lati stretti, con la pedina sopra il nome, che va a capo
    invece di tagliarsi; il compagno in alto su una riga larga quanto il tavolo */
-.tel-tavolo .sn { font-size: 1rem; gap: 4px 6px; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; }
+.tel-tavolo .sn { font-size: 1rem; gap: 4px 6px; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; --lati: calc(7rem + 12px); }
 /* il tavolo cresce con la tavola: quando le carte (mai sotto 56 px) non stanno nell'altezza (360 px con la mano in due
    file o i gruppi della presa aperti), la riga del centro è alta almeno quanto loro e il tavolo del telefono scorre;
    con minmax(0, 1fr) la tavola usciva dalla riga, sopra il compagno in alto e sotto la mano */
@@ -92,7 +92,7 @@
    o più) le carte restano intere e il tavolo del telefono scorre in verticale; dove manca la larghezza vanno a capo */
 .tel-tavolo .sn-centro.sn-gioco { --fila: 3; --righe: 1; --piede: 0px; --file: var(--righe);
   --sn-fuori: calc(278px + .3 * min(var(--cw-mano), 15vh) + 1.7 * min(18.5vw, 118px, 15vh));
-  --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - 7rem - 12px - 2px) / (var(--fila) * 1.12 - .12)),
+  --cw: max(56px, min(96px, calc((100vw - 2 * var(--margine-pagina) - var(--lati) - 2px) / (var(--fila) * 1.12 - .12)),
     calc((100vh - var(--sn-fuori) - var(--piede)) / (var(--file) * 1.82 - .12)))); }
 .tel-tavolo .sn.sn-mano-lunga .sn-centro.sn-gioco { --sn-fuori: calc(286px + .3 * min(var(--cw-mano), 15vh) + 3.4 * min(calc((100vw - 2 * var(--margine-pagina) - 24px) / 5 - .5px), 92px, 10.5vh)); }
 .tel-tavolo .sn-centro.sn-con-mossa { --piede: 16px; --file: calc(var(--righe) + 1); }
@@ -132,3 +132,56 @@
 
 /* sulla TV (radice 30 px a 1920) i testi informativi restano ≥ 28 px: la smazzata e i «+1» della tabella */
 .tv .sn-info, .tv .sn-conti .sn-punto { font-size: max(.8em, .9375rem); }
+
+/* ---------- Tavolo comune (apps/hub/src/tavolo.css; 11-tavolo-leggibile.md §4.2, §4.3, §6.1) ----------
+   Ogni posto è una targa (.t-posto). Sul telefono (.t-fila) i tre stanno in fila in alto (sinistra, compagno, destra) e
+   la tavola prende tutta la larghezza del panno. La targa: pedina e dorsi su una riga, sotto il nome con il segno della
+   coppia accanto (● gialla, ■ azzurra): si legge subito chi gioca con chi. L'altra coppia con i suoi conti resta sotto
+   la tavola. Sul computer i posti restano ai lati. */
+@media (max-width: 899px), (max-height: 559px) {
+  .tel-tavolo .sn.t-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tel:not(.essenziale) .tel-tavolo .sn.t-fila { --lati: 0px; }
+  .tel-tavolo .sn.t-fila > .sn-posto { align-self: stretch; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 3px 5px; padding: 5px 4px; }
+  .tel-tavolo .sn.t-fila > .sn-posto.p-sinistra { grid-area: 1 / 1; }
+  .tel-tavolo .sn.t-fila > .sn-posto.p-alto { grid-area: 1 / 2; }
+  .tel-tavolo .sn.t-fila > .sn-posto.p-destra { grid-area: 1 / 3; }
+  .tel-tavolo .sn.t-fila > .sn-centro { grid-area: 2 / 1 / 3 / -1; }
+  /* pedina e dorsi sulla prima riga, il nome sulla seconda largo quanto la targa: .chi non fa da scatola */
+  .tel-tavolo .sn.t-fila > .sn-posto > .chi { display: contents; }
+  .tel-tavolo .sn.t-fila > .sn-posto .sn-nome { order: 3; flex: 1 0 100%; display: block; max-width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8125rem; line-height: 1.25; }
+  .tel-tavolo .sn.t-fila > .sn-posto .sn-nome .squadra { position: static; margin-right: 5px; }
+  .tel-tavolo .sn.t-fila > .sn-posto .segno-posto { order: 4; }
+  /* accanto alla pedina col robot la parola «Computer» si legge solo con la voce (il robot lo dice già all'occhio,
+     come nel tavolo compatto di partita.css): la targa resta alta come le altre */
+  .tel-tavolo .sn.t-fila > .t-posto .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* fino a dieci dorsi accanto alla pedina: stretti e accavallati, 13 + 9 × 4 = 49 px */
+  .tel-tavolo .sn.t-fila > .sn-posto > .sn-dorsi { order: 2; min-height: 22px; padding-right: 9px; }
+  .tel-tavolo .sn.t-fila > .sn-posto .carta.mini { --cw: 13px; margin-right: -9px; }
+  /* a fine smazzata la tabella dice tutto: nessun posto resta da solo sopra di lei */
+  .tel-tavolo .sn.sn-fine.t-fila > .sn-posto { display: none; }
+}
+/* computer: i posti ai lati larghi quanto serve, la tavola in mezzo */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel-tavolo .sn.t-fila { grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr) minmax(5.5rem, auto); }
+  .tel-tavolo .sn.t-fila > .sn-centro { grid-area: 2 / 2; }
+  .tel-tavolo .sn.sn-fine.t-fila > .sn-centro { grid-column: 1 / 4; }
+  /* il compagno in alto su una riga, con il nome intero */
+  .tel-tavolo .sn.t-fila > .sn-posto.p-alto { grid-column: 2; flex-direction: row; flex-wrap: nowrap; gap: var(--spazio-2); }
+  .tel-tavolo .sn.t-fila > .sn-posto.p-alto > .chi { flex-direction: row; gap: .5rem; }
+  .tel-tavolo .sn.t-fila > .sn-posto { padding: 8px 12px; }
+}
+/* telefono in piedi, in fila: la tavola è larga quanto il panno, quindi fino a 5 carte per fila (58 px a 360, 63 a 390)
+   e mai più di due file fino a 10 carte. --sn-fuori conta la fila dei posti, più alta della riga del compagno di prima
+   (misurato: 22 px in più) */
+@media (max-width: 899px) and (orientation: portrait) {
+  .tel-tavolo .sn.t-fila .sn-centro.sn-k7, .tel-tavolo .sn.t-fila .sn-centro.sn-k8, .tel-tavolo .sn.t-fila .sn-centro.sn-k9,
+  .tel-tavolo .sn.t-fila .sn-centro.sn-k10 { --righe: 2; --fila: 5; }
+  .tel-tavolo .sn.t-fila .sn-centro.sn-k11, .tel-tavolo .sn.t-fila .sn-centro.sn-k12 { --righe: 3; --fila: 5; }
+  .tel:not(.essenziale) .tel-tavolo .sn.t-fila .sn-centro.sn-gioco { --sn-fuori: calc(306px + .3 * min(var(--cw-mano), 15vh) + 1.7 * min(18.5vw, 118px, 15vh)); }
+  .tel:not(.essenziale) .tel-tavolo .sn.t-fila.sn-mano-lunga .sn-centro.sn-gioco { --sn-fuori: calc(314px + .3 * min(var(--cw-mano), 15vh) + 3.4 * min(calc((100vw - 2 * var(--margine-pagina) - 24px) / 5 - .5px), 92px, 10.5vh)); }
+}
+/* telefoni bassi (360×640): due file non entrano nel panno, quattro e cinque carte stanno su una fila sola */
+@media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
+  .tel-tavolo .sn.t-fila .sn-centro.sn-k4, .tel-tavolo .sn.t-fila .sn-centro.sn-k5 { --righe: 1; --fila: 5; }
+  .tel-tavolo .sn.t-fila .sn-centro.sn-k6 { --fila: 5; }
+}

@@ -95,3 +95,65 @@
 @media (max-height: 700px) {
   .tel.gioco-rubamazzo:not(.essenziale) .mano { --cw: min(var(--cw-mano), 12vh); }
 }
+
+/* ---------- Tavolo comune (apps/hub/src/tavolo.css; 11-tavolo-leggibile.md §4.2, §4.3, §6.1) ----------
+   Ogni posto degli altri è una targa (.t-posto). Sul telefono, in tre e in quattro (.t-fila), gli altri stanno in fila
+   in alto, ognuno con il suo mazzetto dentro la targa (la carta in cima resta da 56 px: è il punto d'arrivo del furto,
+   data-drop="p:<posto>"); la tavola prende tutta la larghezza; in basso la carta appena giocata, il tuo mazzetto e il
+   mazzo su una riga. Prima i posti ai lati finivano sotto le carte e fuori dal panno a 360×640.
+   La griglia ha sei colonne: in quattro ogni targa ne prende due, in tre tre. */
+@media (max-width: 899px), (max-height: 559px) {
+  .tel-tavolo .rm.t-fila { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 4px 6px; }
+  .tel-tavolo .rm.t-fila > .t-posto { grid-row: 1; align-self: stretch; display: grid; grid-template-columns: auto auto; grid-template-rows: auto 1fr auto;
+    grid-template-areas: "pedina mazzetto" "dorsi mazzetto" "nome nome"; justify-content: center; align-items: center; justify-items: center; gap: 3px 4px; padding: 3px; }
+  .tel-tavolo .rm.t-fila > .t-posto.p-sinistra { grid-column: 1 / 3; }
+  .tel-tavolo .rm.t-fila > .t-posto.p-alto { grid-column: 3 / 5; }
+  .tel-tavolo .rm.t-fila > .t-posto.p-destra { grid-column: 5 / 7; }
+  .tel-tavolo .rm.n3.t-fila > .t-posto.p-sinistra { grid-column: 1 / 4; }
+  .tel-tavolo .rm.n3.t-fila > .t-posto.p-destra { grid-column: 4 / 7; }
+  /* pedina e dorsi a sinistra, il mazzetto a destra, il nome sotto largo quanto la targa: .chi non fa da scatola */
+  .tel-tavolo .rm.t-fila > .t-posto > .chi { display: contents; }
+  /* pedina da 28 (34 con il filo avorio): con la carta da 56 sta in una targa da 100 px */
+  .tel-tavolo .rm.t-fila > .t-posto .pedina.avatar { grid-area: pedina; align-self: end; width: 1.75rem; height: 1.75rem; font-size: .875rem; }
+  .tel-tavolo .rm.t-fila > .t-posto .rm-nome { grid-area: nome; justify-self: stretch; display: block; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8125rem; line-height: 1.2; }
+  .tel-tavolo .rm.t-fila > .t-posto .segno-posto { grid-column: 1 / -1; }
+  /* accanto alla pedina col robot la parola «Computer» si legge solo con la voce (il robot lo dice già all'occhio,
+     come nel tavolo compatto di partita.css): la targa resta alta come le altre; vale anche in due, dove a 360×640
+     la riga in più spingeva il tuo mazzetto fuori dal panno */
+  .tel-tavolo .rm > .t-posto .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tel-tavolo .rm.t-fila > .t-posto > .rm-dorsi { grid-area: dorsi; align-self: start; min-height: 22px; padding-right: 9px; }
+  .tel-tavolo .rm.t-fila > .t-posto .carta.mini { --cw: 13px; margin-right: -9px; }
+  /* quante carte ha il mazzetto: una pillola piena sul piede della carta in cima (l'indice in alto resta scoperto) */
+  .tel-tavolo .rm.t-fila > .t-posto > .rm-mazzetto { grid-area: mazzetto; position: relative; flex-direction: column; gap: 0; }
+  .tel-tavolo .rm.t-fila > .t-posto .rm-conta { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); height: 1.5rem; padding: 0 .4rem; gap: .2rem; font-size: .9375rem;
+    background: var(--verde-950); box-shadow: 0 0 0 1px rgba(255, 248, 234, .35); z-index: 1; }
+  .tel-tavolo .rm.t-fila > .t-posto .rm-conta .conta-parola { display: none; }
+  /* il centro non fa da scatola: la tavola ha la sua fila, la giocata e il mazzo stanno accanto al tuo mazzetto */
+  .tel-tavolo .rm.t-fila > .rm-centro { display: contents; }
+  .tel-tavolo .rm.t-fila .rm-tavola, .tel-tavolo .rm.t-fila .rm-finito { grid-area: 2 / 1 / 3 / -1; align-self: center; justify-self: center; }
+  .tel-tavolo .rm.t-fila .rm-mossa { grid-area: 3 / 1 / 4 / 3; align-self: center; justify-self: center; gap: 4px; }
+  .tel-tavolo .rm.t-fila .rm-mossa .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; }
+  .tel-tavolo .rm.t-fila > .rm-posto.mio { grid-area: 3 / 3 / 4 / 5; padding: 0; }
+  .tel-tavolo .rm.t-fila .rm-mazzo { grid-area: 3 / 5 / 4 / 7; align-self: center; justify-self: center; }
+  /* fino a cinque carte in una fila senza accavallarsi, larghe quanto il panno permette */
+  .tel-tavolo .rm.t-fila .rm-tavola .carta { --cw: max(56px, min(calc((100vw - 2 * var(--margine-pagina) - 2px) / 5.48), 9vh)); }
+  .tel-tavolo .rm.t-fila .rm-tavola.rm-fitte .carta { --cw: 56px; }
+  .tel-tavolo .rm.t-fila .rm-mossa .carta { --cw: 56px; }
+}
+/* telefoni bassi (360×640), in fila: targhe 120, tavola 95, il tuo mazzetto 95 e gli spazi fanno 318 px; con la mano da
+   10,5vh (67 px, prima 12vh) il panno ne ha 320 e niente scorre */
+@media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
+  .tel.gioco-rubamazzo:not(.essenziale) .mano.rm-mano { --cw: min(var(--cw-mano), 10.5vh); }
+  .tel-tavolo .rm.t-fila .rm-tavola .carta { --cw: 56px; }
+}
+/* computer: i posti restano ai lati e prendono tutta l'altezza del panno (la targa è una colonna: pedina e nome,
+   mazzetto, dorsi), quello in alto sta su una riga; la carta appena giocata e il mazzo stanno accanto alla tavola, non
+   sopra e sotto. Così a 1366×768 tutto sta nel panno: prima i posti ai lati e la tavola uscivano dal bordo in basso */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel-tavolo .rm.t-fila { grid-template-columns: minmax(7rem, auto) minmax(0, 1fr) minmax(7rem, auto); gap: 6px var(--spazio-2); }
+  .tel-tavolo .rm.t-fila > .t-posto.p-sinistra { grid-area: 1 / 1 / 4 / 2; }
+  .tel-tavolo .rm.t-fila > .t-posto.p-destra { grid-area: 1 / 3 / 4 / 4; }
+  .tel-tavolo .rm.t-fila > .t-posto.p-alto { grid-area: 1 / 2; flex-direction: row; gap: var(--spazio-2); padding: 6px 12px; }
+  .tel-tavolo .rm.t-fila > .rm-centro { grid-area: 2 / 2; display: grid; grid-template-columns: auto auto auto; justify-content: center; align-content: center; align-items: center; gap: var(--spazio-2); }
+  .tel-tavolo .rm.t-fila > .rm-posto.mio { grid-area: 3 / 2; padding: 0; }
+}

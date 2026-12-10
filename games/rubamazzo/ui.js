@@ -84,7 +84,7 @@ export default {
       const mark = robbed ? 'rm-rubato' : hint?.ruba === seat ? 'rm-scelta bersaglio' : '';
       const top = pile.top ? cardHTML(pile.top, { extra: `rm-cima ${mark}` }) : '<span class="rm-vuoto" aria-hidden="true"></span>';
       const backs = mine ? '' : `<span class="rm-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
-      return `<div class="rm-posto p-${placeOf(seat, viewer, n)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}${robbed ? ' derubato' : ''}${mine ? ' mio' : ''}" data-k="rm-posto-${seat}">
+      return `<div class="${mine ? '' : 't-posto '}rm-posto p-${placeOf(seat, viewer, n)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}${robbed ? ' derubato' : ''}${mine ? ' mio' : ''}" data-k="rm-posto-${seat}">
         ${mine ? '' : `<span class="rm-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="rm-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>`}
         <div class="rm-mazzetto"${mine ? '' : ` data-drop="${suMazzetto(seat)}"`} role="group" aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta presa', 'carte prese')}">${top}${!mine ? mazzetto(pile.count, '', { piccola: true, classe: 'rm-conta', nascosta: true }) : ''}</div>
         ${backs}</div>`;
@@ -104,7 +104,9 @@ export default {
       const stock = `<span class="rm-mazzo">${v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { piccola: true }) : targhetta('Ultima mano', { tono: 'attenzione' })}</span>`;
       centre = `${move}<div class="rm-tavola${v.table.length > 7 ? ' rm-fitte' : ''}${v.table.length > 5 ? ' rm-molte' : ''}" role="group" aria-label="Carte in tavola">${cards || '<span class="rm-vuota">Tavola vuota</span>'}</div>${stock}`;
     }
-    return `<div class="rm n${n}" ${DROP_TAVOLO}>${seats}<div class="rm-centro">${centre}</div></div>`;
+    // t-fila (tavolo.css): sul telefono, in tre e in quattro, gli altri stanno in fila in alto con il loro mazzetto
+    const fila = st.me?.seat != null && n > 2 ? ' t-fila' : '';
+    return `<div class="rm n${n}${fila}" ${DROP_TAVOLO}>${seats}<div class="t-centro rm-centro">${centre}</div></div>`;
   },
 
   hand(st, sel){

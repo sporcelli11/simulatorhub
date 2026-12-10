@@ -117,7 +117,7 @@ export default {
       const team = v.teams[seat];
       const turn = v.turn === seat, takes = mv?.seat === seat;
       const backs = `<span class="sn-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
-      return `<div class="sn-posto p-${placeOf(seat, viewer)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}" data-k="sn-posto-${seat}">
+      return `<div class="t-posto sn-posto p-${placeOf(seat, viewer)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}" data-k="sn-posto-${seat}">
         <span class="sn-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="sn-nome chi-nome">${squadra(team)}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>${backs}</div>`;
     }).join('');
     // le due coppie negli angoli, sempre, con scope e punti anche a 0 (46)
@@ -145,7 +145,7 @@ export default {
     // sn-fine: a fine smazzata il riepilogo (la tabella aperta, sulla TV anche le prese) prende tutta la larghezza e i
     // posti di lato si tolgono, come nel Tressette (.ts-fine)
     const fine = v.summary && v.phase !== 'play' ? ' sn-fine' : '';
-    return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}${fine}" ${DROP_TAVOLO}>${teams}${seats}<div class="sn-centro${gioco}">${centre}</div>${info}</div>`;
+    return `<div class="sn${(v.hand || []).length > 5 ? ' sn-mano-lunga' : ''}${fine}${st.me?.seat != null ? ' t-fila' : ''}" ${DROP_TAVOLO}>${teams}${seats}<div class="t-centro sn-centro${gioco}">${centre}</div>${info}</div>`;
   },
 
   hand(st, sel){
