@@ -739,6 +739,48 @@ export const GUIDE = Object.freeze({
     ],
     fonti: [WP('Nomi,_cose,_città')],
   },
+  // Mimi: tradizione orale (games/mimi/rules.js dice che cosa è stato riletto e che cosa è una scelta nostra)
+  mimi: {
+    chiave: 'Chi mima non parla e non indica oggetti. La parola la vede solo lui, sul suo telefono.',
+    passi: [
+      'Due squadre: i Gialli e gli Azzurri. A turno uno mima, e solo la sua squadra indovina, a voce.',
+      'Chi mima tocca «Via» e vede la parola. Se la squadra la indovina tocca «Indovinata» e ne arriva un’altra.',
+      'Quando il tempo scade tocca all’altra squadra. Vince la squadra che indovina più parole.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Da 4 a 20 giocatori, in due squadre: i posti si alternano, uno giallo e uno azzurro.',
+        'In 4 il capotavola può cambiare le coppie prima di cominciare.',
+        'Se siete dispari, una squadra ha una persona in più.',
+        'Le parole sono di Desco: animali, mestieri, azioni, sport e giochi, cose di casa, feste.',
+      ] },
+      { titolo: 'Il turno', passi: [
+        'Chi mima tocca «Via»: parte il tempo e sul suo telefono compare la parola.',
+        'Mima senza parlare. La sua squadra dice le parole ad alta voce.',
+        'Parola indovinata: tocca «Indovinata». Vale 1 punto e ne arriva un’altra.',
+        'Parola troppo difficile: tocca «Passo». Niente punto, ne arriva un’altra.',
+        'Quando il tempo scade il turno finisce. La parola rimasta non vale.',
+      ] },
+      { titolo: 'Non vale', punti: [
+        'Parlare, fare versi o muovere le labbra.',
+        'Indicare un oggetto nella stanza.',
+        'Scrivere lettere nell’aria.',
+        'Suggerire, se sei dell’altra squadra.',
+      ] },
+      { titolo: 'Turni e fine', punti: [
+        'Le squadre mimano una volta per una. Dentro la squadra si mima a turno.',
+        'In un giro mimano tutti una volta. Se siete dispari, nella squadra più piccola qualcuno mima una volta in più.',
+        'Finiti i giri vince la squadra con più parole. Si può finire pari.',
+        'Se il telefono di chi mima si spegne, il capotavola chiude il turno.',
+      ] },
+    ],
+    parole: [
+      ['Mimo', 'chi fa indovinare la parola con i gesti, senza parlare.'],
+      ['Passo', 'lasci la parola e ne prendi un’altra, senza punto.'],
+      ['Giro', 'tutti i turni che servono perché ognuno mimi una volta.'],
+    ],
+    fonti: [{ nome: 'Wikipedia in inglese · Charades', url: 'https://en.wikipedia.org/wiki/Charades' }],
+  },
 });
 
 export const guida = (id) => GUIDE[id] || null;

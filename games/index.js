@@ -30,6 +30,7 @@ import oca from './oca/rules.js';
 import { chooseMove as ocaBot } from './oca/bot.js';
 import quiz from './quiz/rules.js';
 import { chooseMove as quizBot } from './quiz/bot.js';
+import mimi from './mimi/rules.js';
 
 export const GAMES = Object.freeze({
   briscola: { rules: briscola, bot: briscolaBot },
@@ -48,4 +49,5 @@ export const GAMES = Object.freeze({
   oca: { rules: oca, bot: ocaBot },
   quiz: { rules: quiz, bot: quizBot },
   'nomi-cose-citta': { rules: nomiCoseCitta, bot: null },
+  mimi: { rules: mimi, bot: null },
 });

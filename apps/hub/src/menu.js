@@ -39,7 +39,7 @@ export function emblemaHTML(g){
   if (e?.numero) return `<span class="emblema emblema-tombola"><span class="tombola-numero">${e.numero}</span><span class="tombola-riga"><i>7</i><i>23</i><i>48</i><i>61</i><i>90</i></span></span>`;
   if (e?.carte) return `<span class="emblema emblema-scritta">${e.carte.map((c) => cardHTML(c, { tag: 'span' })).join('')}<span class="scritta">${esc(e.scritta)}</span></span>`;
   if (e?.segno) return `<span class="emblema emblema-tombola"><span class="tombola-numero">${esc(e.segno)}</span></span>`;   // il Quiz: il punto di domanda sul disco
-  if (e?.figure) return `<span class="emblema emblema-figure">${e.figure.map((f) => `<span class="figura-mini">${{ abete: '🎄', regalo: '🎁', dadi: '🎲' }[f] || (/^[A-Z]$/.test(f) ? f : '🃏')}</span>`).join('')}</span>`;
+  if (e?.figure) return `<span class="emblema emblema-figure">${e.figure.map((f) => `<span class="figura-mini">${{ abete: '🎄', regalo: '🎁', dadi: '🎲', maschere: '🎭', mani: '👐' }[f] || (/^[A-Z]$/.test(f) ? f : '🃏')}</span>`).join('')}</span>`;
   return '';
 }
 
@@ -52,7 +52,7 @@ const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 
 const CARTA_GIOCO = { briscola: 'B1', scopa: 'D7', scopone: 'S7', rubamazzo: 'B10', cucu: 'C5', tressette: 'S1', 'sette-e-mezzo': 'D10',
   burraco: 'J1', 'scala-40': 'P1', asino: 'S9', trentuno: 'C1' };
 /** Senza carte, il segno dell'emblema su una carta piccola: il numero della tombola, la figura del mercante. */
-const SEGNO_GIOCO = { tombola: ['90', 'gm-numero'], 'mercante-in-rete': ['🎁', 'gm-figura'], oca: ['🎲', 'gm-figura'], quiz: ['?', 'gm-numero'], 'nomi-cose-citta': ['A', 'gm-numero'] };
+const SEGNO_GIOCO = { tombola: ['90', 'gm-numero'], 'mercante-in-rete': ['🎁', 'gm-figura'], oca: ['🎲', 'gm-figura'], quiz: ['?', 'gm-numero'], 'nomi-cose-citta': ['A', 'gm-numero'], mimi: ['🎭', 'gm-figura'] };
 /** La carta del gioco, piccola, accanto al suo nome (solo per l'occhio: il nome è scritto). Senza carta, niente. */
 export function cartaGioco(g){
   if (CARTA_GIOCO[g?.id]) return cardHTML(CARTA_GIOCO[g.id], { tag: 'span', extra: 'carta-chip', attrs: 'aria-hidden="true"' });

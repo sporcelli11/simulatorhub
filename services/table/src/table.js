@@ -316,7 +316,7 @@ function scheduleBot(t, games, now, { persona = false } = {}){
  *  partono da retryMs e raddoppiano fino a 64 volte: in tutto circa 7 ore). */
 export const PENDING = Object.freeze({ max: 20, tries: 12, retryMs: 60_000 });
 /** I giochi in cui result.winners dice chi ha vinto per posto o per squadra (view.teams): solo questi entrano nella serata. */
-const SERATA_GIOCHI = new Set(['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'burraco', 'scala-40']);
+const SERATA_GIOCHI = new Set(['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'burraco', 'scala-40', 'mimi']);
 /** La serata (scelta D5, revisione UX del 06/12): quante partite si sono giocate a questo tavolo e quante ne ha vinte ognuno, tra
  *  un gioco e l'altro. Una patta non è la vittoria di nessuno. Solo sul tavolo: non entra in nessuna lega. */
 function registraSerata(t, m){
