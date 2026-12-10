@@ -98,3 +98,5 @@
   .tel-tavolo .as-giocatori { --t-pc: 9rem; }
   .tel-tavolo .as-conti { flex-direction: row; }
 }
+/* la lettera sulla pedina di «Peschi da…» era di 12 px (hub-partita B9: testi almeno 13 px) */
+.as-da .pedina.avatar { font-size: 13px; }

@@ -41,7 +41,7 @@ const PUNTI = {
 const GIOCHI = {
   briscola: { n: 2 }, scopa: { n: 2 }, scopone: { n: 4 }, rubamazzo: { n: 2 }, tressette: { n: 2, options: { punti: 21 } },
   'sette-e-mezzo': { n: 3, options: { mani: 10, monete: 10 } }, cucu: { n: 3 }, 'mercante-in-rete': { n: 3, options: { monete: 30 } },
-  'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } }, asino: { n: 3 }, oca: { n: 3 },
+  'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } }, asino: { n: 3, mosse: 6 }, oca: { n: 3 },
   trentuno: { n: 3 },
   quiz: { n: 3 },
 };
@@ -368,9 +368,15 @@ async function provaFine(game){
 // ---------- una partita a metà: telefono e TV (B-5 frase, B-6, B-7, B-8) ----------
 async function provaMeta(game){
   const cfg = GIOCHI[game];
-  const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 });
+  // se la partita finisce prima di metà (Oca e Asino possono essere corte) si riprova con un altro tavolo, tre volte
+  let T;
+  for (let prova = 1; ; prova++){
+    T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 5 + (prova - 1) * 7 });
+    await T.avanza((t) => t.mosse >= (cfg.mosse || 14) && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    if (T.st.table.phase === 'partita' || prova === 3) break;
+    T.chiudi();
+  }
   try {
-    await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
     for (const vp of TEL.slice(0, 2)){
       const p = await apri(T, { viewport: vp });
       const label = `${game} ${vp.width}×${vp.height}`;
@@ -509,7 +515,7 @@ async function provaBurraco(){
           row.sort((a, b) => a.left - b.left);
           row.forEach((q, j) => {
             const visible = j < row.length - 1 ? row[j + 1].left - q.left : q.width;
-            if (visible < 28) bad.push(`visibile ${Math.round(visible)}`);
+            if (visible < 28) bad.push(`visibile ${Math.round(visible * 10) / 10}`);
             const fuori = q.left < -0.5 || q.right > innerWidth + .5;
             const raggiungibile = scorreDiLato && j > 0 && q.left >= lb.left - .5;
             if (fuori && !raggiungibile) bad.push(`fuori in orizzontale ${Math.round(q.left)}…${Math.round(q.right)}`);
@@ -1139,14 +1145,14 @@ async function contaParole(p, T, game, schermo){
 }
 /** Con i computer al tavolo: «Computer» si vede accanto ai loro nomi (backlog #13) ed è fuori dal conto (09 §2.5). */
 const segniComputer = (p) => p.$$eval('.persona-segno.segno-bot', (els) => els.filter((e) => e.getClientRects().length).length);
-async function provaParole(game, { n = GIOCHI[game].n, computer = 0, mosse = 14 } = {}){
+async function provaParole(game, { n = GIOCHI[game].n, computer = 0, mosse = GIOCHI[game].mosse || 14 } = {}){
   const cfg = GIOCHI[game];
   const nome = computer ? `${game} con ${computer} computer` : game;
   // il conto «in partita» si fa a partita in corso: se finisce prima (nel Sette e mezzo i gettoni possono finire presto)
   // si prova con un altro tavolo, al massimo tre volte
   let T;
   for (let prova = 1; ; prova++){
-    T = await tavolo(game, { n, options: cfg.options, seed: 5, computer });
+    T = await tavolo(game, { n, options: cfg.options, seed: 5 + (prova - 1) * 7, computer });
     await T.avanza((t) => t.mosse >= mosse && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
     if (T.st.table.phase === 'partita' || prova === 3) break;
     T.chiudi();
@@ -1197,7 +1203,7 @@ async function provaVista(game, cfg = GIOCHI[game], gioco = game){
   // seme fisso: la stessa partita a ogni giro, così le schermate prima e dopo una correzione si confrontano
   const T = await tavolo(gioco, { n: cfg.n, options: cfg.options, seed: 5, seme: SEME_VISTE });
   try {
-    await T.avanza((t) => t.mosse >= 14 && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    await T.avanza((t) => t.mosse >= (cfg.mosse || 14) && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
     for (const [stagione, quando] of Object.entries(STAGIONI)){
       for (const [nome, opts] of [['piccolo', { viewport: { width: 360, height: 640 } }], ['tel', { viewport: { width: 390, height: 844 } }], ['p7', { viewport: { width: 412, height: 915 } }], ['pc', { viewport: { width: 1366, height: 768 } }], ['tv', { tv: true }], ['tv-pc', { tv: true, viewport: { width: 1366, height: 768 } }]]){
         const p = await apriIl(T, quando, opts);

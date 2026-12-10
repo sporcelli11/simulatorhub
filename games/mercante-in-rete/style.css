@@ -346,3 +346,13 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 }
 /* la barra delle azioni vuota non tiene il suo posto: è posto in più per le tue carte */
 .tel.gioco-mercante-in-rete .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }
+/* TV, righe basse con nomi lunghi e molti gettoni (prova B-7 in 8): il nome si accorcia con i puntini, i conti restano
+   interi e le figure che non ci stanno non salgono sui conti */
+.tv-tavolo .mr-file:not(.mr-molti) .mr-chi { grid-template-columns: auto minmax(0, auto); }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-chi .mr-nome { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-posto > .mr-conti { flex: none; }
+.tv-tavolo .mr-file:not(.mr-molti) .mr-posto > .mr-minis { overflow: hidden; }
+/* da 10 vendite, con le targhe comuni dei posti (più alte), la terza riga finiva sotto i posti (B-7 in 8 con nomi
+   lunghi): del prezzo restano il gettone e il numero già da qui, e la fila non supera le tre righe */
+.tv-tavolo .mr-tante .mr-vendite .mr-u { display: none; }
+.tv-tavolo .mr-tante .mr-vendite { max-height: calc(3 * 2.5em + 8px); overflow: hidden; }

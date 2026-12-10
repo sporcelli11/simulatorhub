@@ -1127,8 +1127,8 @@
 10-gioco-burraco#8b797797,Burraco · partita,etichetta,Punti,,
 10-gioco-burraco#ffd6108d,Burraco · partita,etichetta,Ultima mano,,
 10-gioco-burraco#b297e9d7,Burraco · partita,etichetta,", pozzetto coperto",,
-10-gioco-burraco#7f230b3f,Burraco · partita,etichetta,Pozzetto preso,,compare 2 volte
-10-gioco-burraco#eef290f8,Burraco · partita,etichetta,Pozzetto da prendere,,
+10-gioco-burraco#7f230b3f,Burraco · partita,etichetta,Pozzetto preso,,compare 3 volte
+10-gioco-burraco#eef290f8,Burraco · partita,etichetta,Pozzetto da prendere,,compare 2 volte
 10-gioco-burraco#af7a2895,Burraco · partita,etichetta,Burraco fatto,,
 10-gioco-burraco#58f5ad00,Burraco · partita,etichetta,Burraco da fare,,
 10-gioco-burraco#e0dd99a0,Burraco · partita,voce per lettore di schermo,Gioco nuovo: porta qui le carte alzate,,"si sente, non si vede: parole intere, niente sigle"
@@ -2580,7 +2580,7 @@
 10-gioco-scala-40#d724e2aa,Scala 40 · partita,etichetta,Prepara,,
 10-gioco-scala-40#dae9c2f2,Scala 40 · partita,etichetta,Cala,,
 10-gioco-scala-40#90b2ae8f,Scala 40 · partita,etichetta,Fuori,,
-10-gioco-scala-40#0c7dbbcd,Scala 40 · partita,etichetta,Aperto,,
+10-gioco-scala-40#0c7dbbcd,Scala 40 · partita,etichetta,Aperto,,compare 2 volte
 10-gioco-scala-40#4ac9ef7f,Scala 40 · partita,etichetta,Mazziere,,
 10-gioco-scala-40#4f15dd78,Scala 40 · partita,etichetta,{1} in mano,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.handCounts[p]) | compare 2 volte
 10-gioco-scala-40#84e8c09e,Scala 40 · partita,etichetta,{1} <small>pesca</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
@@ -2682,6 +2682,8 @@
 10-gioco-scopa#ffd6108d,Scopa · partita,etichetta,Ultima mano,,
 10-gioco-scopa#bca16955,Scopa · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-scopa#2e05c4ec,Scopa · partita,etichetta,Tavola vuota,,
+10-gioco-scopa#32963869,Scopa · partita,etichetta,Coppia azzurra,,
+10-gioco-scopa#b5ff2d27,Scopa · partita,etichetta,Coppia gialla,,
 10-gioco-scopa#a92b5ba8,Scopa · partita,etichetta,Scegli la presa,,compare 2 volte
 10-gioco-scopa#69a983a0,Scopa · partita,voce per lettore di schermo,Prese possibili,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-scopa#4ed4ec51,Scopa · partita,etichetta,Tocca di nuovo,,
