@@ -59,3 +59,17 @@ test('la festa e la pagina: punti, barra, traguardo, «solo su questo telefono»
   assert.match(pagina, /Resta su questo telefono e non entra nelle classifiche/);
   assert.equal((pagina.match(/class="preso"/g) || []).length, 2);
 });
+
+test('il cammino tiene i conti per gioco e le ultime partite, solo su questo telefono (G18)', () => {
+  const r = finto();
+  registra(fine({ vinti: ['g1'] }), r, Date.UTC(2026, 11, 10, 12));
+  const c = leggi(r);
+  assert.equal(c.storia.length, 1);
+  assert.equal(c.storia[0].v, 1);
+  assert.equal(c.vinteGiochi[c.storia[0].g], 1);
+  const pagina = camminoHTML(c);
+  assert.match(pagina, /<h2>I tuoi giochi<\/h2>/);
+  assert.match(pagina, /<h2>Ultime partite<\/h2>/);
+  assert.match(pagina, /<li class="vinta">.*10\/12.*<b>Vinta<\/b>/);
+  assert.doesNotMatch(camminoHTML(leggi(finto())), /Ultime partite/, 'vuoto: niente titoli senza righe');
+});

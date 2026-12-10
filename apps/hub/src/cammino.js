@@ -11,19 +11,22 @@ export const CHIAVE = 'desco.cammino';
 // punti, livelli e traguardi: le stesse regole del server con l'account (packages/giocatore/src/progressi.js)
 export { PUNTI, TRAGUARDI, perLivello, livelloDi };
 
-const vuoto = () => ({ xp: 0, partite: 0, vinte: 0, giochi: {}, traguardi: [], visti: [], ultimo: null });
+const vuoto = () => ({ xp: 0, partite: 0, vinte: 0, giochi: {}, vinteGiochi: {}, storia: [], traguardi: [], visti: [], ultimo: null });
+/** Quante partite restano nella storia di questo telefono. */
+export const STORIA = 20;
 /** I conti salvati (sempre validi, anche se il ricordo è rotto). */
 export function leggi(ricordo){
   const c = ricordo.json(CHIAVE, null);
   if (!c || typeof c !== 'object') return vuoto();
-  return { ...vuoto(), ...c, giochi: c.giochi && typeof c.giochi === 'object' ? c.giochi : {}, traguardi: Array.isArray(c.traguardi) ? c.traguardi : [], visti: Array.isArray(c.visti) ? c.visti : [] };
+  return { ...vuoto(), ...c, giochi: c.giochi && typeof c.giochi === 'object' ? c.giochi : {},
+    vinteGiochi: c.vinteGiochi && typeof c.vinteGiochi === 'object' ? c.vinteGiochi : {}, storia: Array.isArray(c.storia) ? c.storia : [], traguardi: Array.isArray(c.traguardi) ? c.traguardi : [], visti: Array.isArray(c.visti) ? c.visti : [] };
 }
 
 /**
  * A fine partita, una volta sola per partita (codice del tavolo + numero della partita): i punti, il livello prima e
- * dopo, i traguardi nuovi. Solo per chi era seduto. → l'esito (salvato anche come c.ultimo) o null.
+ * dopo, i traguardi nuovi, i conti del gioco e la riga nella storia (le ultime STORIA partite). Solo per chi era seduto. → l'esito (salvato anche come c.ultimo) o null.
  */
-export function registra(st, ricordo){
+export function registra(st, ricordo, ora = Date.now()){
   if (st?.table?.phase !== 'fine' || st.me?.seat == null || !st.table.game) return null;
   const chiave = `${st.table.code}:${st.table.played}`;
   const c = leggi(ricordo);
@@ -37,6 +40,8 @@ export function registra(st, ricordo){
   const prima = livelloDi(c.xp);
   c.xp += guadagno; c.partite++; if (vinto) c.vinte++;
   c.giochi[st.table.game] = (c.giochi[st.table.game] || 0) + 1;
+  if (vinto) c.vinteGiochi[st.table.game] = (c.vinteGiochi[st.table.game] || 0) + 1;
+  c.storia = [{ g: st.table.game, t: ora, v: vinto ? 1 : 0 }, ...c.storia].slice(0, STORIA);
   const bravo = (st.table.members || []).some((m) => m.bot === 'bravo' && m.seat != null);
   const extra = { vinto, bravo, serata: st.table.serata?.partite || 0 };
   const nuovi = traguardiNuovi(c.traguardi, { partite: c.partite, vinte: c.vinte, giochi: Object.keys(c.giochi).length }, extra).map((t) => t.id);
@@ -69,12 +74,16 @@ export function festaHTML(esito){
 /** conto: il riquadro dell'account (premi.js), vuoto con gli account spenti. */
 export function camminoHTML(c, conto = ''){
   const lv = livelloDi(c.xp);
-  const giochi = Object.entries(c.giochi).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${esc(gameInfo(id)?.name || id)} ${n}`).join(' · ');
+  const nome = (id) => esc(gameInfo(id)?.name || id);
+  const giochi = Object.entries(c.giochi).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<tr><th scope="row">${nome(id)}</th><td>${n}</td><td>${c.vinteGiochi[id] || 0}</td></tr>`).join('');
+  const giorno = (t) => { const d = new Date(t); return Number.isFinite(d.getTime()) ? `${d.getDate()}/${d.getMonth() + 1}` : ''; };
+  const storia = c.storia.map((p) => `<li${p.v ? ' class="vinta"' : ''}><span>${nome(p.g)}</span><span class="cammino-giorno">${giorno(p.t)}</span>${p.v ? `<b>Vinta</b>` : ''}</li>`).join('');
   return `<main class="pagina pagina-cammino">
     <header class="barra-pagina"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a><h1>Il tuo cammino</h1></header>
     ${conto}<section class="cammino-testa"><p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="nota">${lv.dentro} punti su ${lv.serve}</p></section>
     <ul class="cammino-conti"><li><b>${c.partite}</b><span>partite</span></li><li><b>${c.vinte}</b><span>vinte</span></li><li><b>${Object.keys(c.giochi).length}</b><span>giochi</span></li></ul>
-    ${giochi ? `<p class="nota">${giochi}</p>` : ''}
+    ${giochi ? `<h2>I tuoi giochi</h2><table class="cammino-giochi"><thead><tr><th scope="col"><span class="solo-voce">Gioco</span></th><th scope="col">Partite</th><th scope="col">Vinte</th></tr></thead><tbody>${giochi}</tbody></table>` : ''}
+    ${storia ? `<h2>Ultime partite</h2><ol class="cammino-storia">${storia}</ol>` : ''}
     <h2>Traguardi</h2>
     <ul class="cammino-traguardi">${TRAGUARDI.map((t) => { const ok = c.traguardi.includes(t.id); return `<li class="${ok ? 'preso' : 'da-prendere'}">${ok ? ICON.medaglia : ''}<span>${esc(t.nome)}</span>${ok ? '' : '<span class="solo-voce">: da prendere</span>'}</li>`; }).join('')}</ul>
     <p class="nota cammino-nota">Resta su questo telefono e non entra nelle classifiche.</p></main>`;

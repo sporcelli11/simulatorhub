@@ -347,6 +347,15 @@ dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400
 .cammino-conti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; text-align: center; }
 .cammino-conti li { display: grid; padding: var(--sp-2); border-radius: var(--r-2); background: var(--superficie); }
 .cammino-conti b { font: var(--peso-display) var(--fs-5)/1.1 var(--font-titoli); }
+.cammino-giochi { width: 100%; border-collapse: collapse; }
+.cammino-giochi th, .cammino-giochi td { padding: var(--sp-2) var(--sp-3); text-align: right; border-bottom: 1px solid var(--linea); }
+.cammino-giochi thead th { font-size: var(--fs-1); color: var(--testo-2); font-weight: var(--peso-forte); }
+.cammino-giochi th[scope="row"] { text-align: left; }
+.cammino-storia { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.cammino-storia li { display: flex; align-items: center; gap: var(--sp-3); min-height: 2.5rem; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-2); background: var(--superficie); }
+.cammino-storia li span:first-child { flex: 1; min-width: 0; }
+.cammino-storia .cammino-giorno { color: var(--testo-2); font-size: var(--fs-1); }
+.cammino-storia b { color: var(--oro-400); }
 .cammino-traguardi { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .cammino-traguardi li { display: flex; align-items: center; gap: var(--sp-2); min-height: 2.75rem; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-2); background: var(--superficie); }
 .cammino-traguardi li.preso { background: var(--oro-400); color: var(--inchiostro-900); font-weight: var(--peso-forte); }
