@@ -1,0 +1,121 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-scala-40#e3fc23fa,Scala 40 · regole del motore,etichetta,una mano sola,,
+10-gioco-scala-40#3ac5baba,Scala 40 · regole del motore,frase,Lo scarto si prende solo se lo usi subito.,,
+10-gioco-scala-40#1caa8283,Scala 40 · regole del motore,frase,Lo scarto si prende solo se apri subito con quello.,,
+10-gioco-scala-40#38284c95,Scala 40 · regole del motore,frase,Lo scarto si prende solo dopo aver aperto.,,
+10-gioco-scala-40#2cae4b0d,Scala 40 · regole del motore,frase,Devi usare subito il jolly: calalo o attaccalo.,,
+10-gioco-scala-40#a453111a,Scala 40 · regole del motore,frase,Devi usare subito la carta del pozzo: calala o attaccala.,,
+10-gioco-scala-40#6146f9c4,Scala 40 · regole del motore,frase,Prima devi aprire con {1} punti{2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = OPENING · {2} = s.options.aperturaSenzaJolly ? ' senza jolly' : ''"
+10-gioco-scala-40#67677712,Scala 40 · regole del motore,etichetta,senza jolly,,
+10-gioco-scala-40#d662ba8b,Scala 40 · regole del motore,frase,Non puoi scartare una carta che si attacca.,,
+10-gioco-scala-40#b6e7ad93,Scala 40 · regole del motore,nome,Scala 40,,
+10-gioco-scala-40#e5c5a05e,Scala 40 · scelte prima del via,opzione (domanda),Si esce a,,domanda breve
+10-gioco-scala-40#991f8a68,Scala 40 · scelte prima del via,opzione (scelta),101 punti,,
+10-gioco-scala-40#6966989e,Scala 40 · scelte prima del via,opzione (scelta),201 punti,,
+10-gioco-scala-40#7c442d49,Scala 40 · scelte prima del via,opzione (scelta),Una mano sola,,compare 2 volte
+10-gioco-scala-40#fe64f078,Scala 40 · scelte prima del via,opzione (spiegazione),"Chi arriva a questi punti è fuori; vince l’ultimo rimasto. Una mano sola: vince chi chiude.",,
+10-gioco-scala-40#8b1a20ad,Scala 40 · scelte prima del via,opzione (domanda),Prendere lo scarto per aprire?,,domanda breve
+10-gioco-scala-40#816c52fd,Scala 40 · scelte prima del via,opzione (scelta),No,,compare 5 volte
+10-gioco-scala-40#13ba2ac2,Scala 40 · scelte prima del via,opzione (scelta),Sì,,compare 5 volte
+10-gioco-scala-40#a1b2f86f,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: chi non ha ancora aperto può prendere l’ultimo scarto, ma solo se apre subito usandolo.",,
+10-gioco-scala-40#81adf8dd,Scala 40 · scelte prima del via,opzione (domanda),Chiusura in mano conta doppio?,,domanda breve
+10-gioco-scala-40#604fa84c,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: se apri e chiudi nello stesso turno, gli altri contano doppio le carte in mano; chi non ha ancora aperto conta 100.",,
+10-gioco-scala-40#d57d21cb,Scala 40 · scelte prima del via,opzione (domanda),Apertura senza jolly?,,domanda breve
+10-gioco-scala-40#ec311103,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: i 40 punti dell’apertura si fanno con giochi senza jolly; i giochi con il jolly si possono calare ma non contano.",,
+10-gioco-scala-40#9561234a,Scala 40 · scelte prima del via,opzione (domanda),Chiusura in mano anche sotto i 40?,,domanda breve
+10-gioco-scala-40#46a3b137,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: se non hai ancora aperto e cali tutte le carte in un turno, scartando l’ultima, chiudi anche con meno di 40 punti.",,
+10-gioco-scala-40#b6c31ca4,Scala 40 · scelte prima del via,opzione (domanda),Chi arriva al limite?,,domanda breve
+10-gioco-scala-40#d011d56d,Scala 40 · scelte prima del via,opzione (scelta),Esce,,compare 2 volte
+10-gioco-scala-40#c2c50293,Scala 40 · scelte prima del via,opzione (scelta),Rientra,,
+10-gioco-scala-40#aff41108,Scala 40 · scelte prima del via,opzione (spiegazione),"Rientra: se dopo la mano restano almeno 2 giocatori sotto il limite, chi lo ha raggiunto resta in gioco con i punti del più alto di loro.",,
+10-gioco-scala-40#da5a768f,Scala 40 · scelte prima del via,opzione (domanda),Chi non ha aperto conta 100?,,domanda breve
+10-gioco-scala-40#e37afa47,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.",,
+10-gioco-scala-40#c1c2b9f9,Scala 40 · regole del motore,errore,La partita è finita.,,
+10-gioco-scala-40#a4018cde,Scala 40 · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-scala-40#52129e22,Scala 40 · regole del motore,errore,Questa mossa ora non si può fare.,,
+10-gioco-scala-40#02d69195,Scala 40 · regole del motore,errore,Questa mossa non esiste nella Scala 40.,,
+10-gioco-scala-40#c6c4b38b,Scala 40 · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-scala-40#f2756dfb,Scala 40 · partita,etichetta,(dopo il re),,
+10-gioco-scala-40#85ba51ae,Scala 40 · partita,etichetta,1 punto,,
+10-gioco-scala-40#686fabed,Scala 40 · partita,etichetta,1 carta,,
+10-gioco-scala-40#8373cc3c,Scala 40 · partita,frase,{1} ha preso dal pozzo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
+10-gioco-scala-40#cd788059,Scala 40 · partita,frase,{1} ha pescato dal tallone.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-scala-40#c57acea3,Scala 40 · partita,frase,{1} ha aperto con {2}!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = points(l.points)"
+10-gioco-scala-40#7498b305,Scala 40 · partita,frase,{1} ha calato un gioco.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-scala-40#ed4ec643,Scala 40 · partita,frase,{1} ha attaccato {2}{3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.owner !== l.seat ? ` a un gioco di ${esc(nameOf(st, l.owner))}` : ''"
+10-gioco-scala-40#a9f8d74f,Scala 40 · partita,frase,a un gioco di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.owner))"
+10-gioco-scala-40#f4f985bc,Scala 40 · partita,frase,{1} ha preso il jolly mettendo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
+10-gioco-scala-40#6f7d566e,Scala 40 · partita,etichetta,{1} ha scartato {2}.{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.rimescola ? ' Tallone finito: si rimescola il pozzo.' : ''"
+10-gioco-scala-40#b2430bb4,Scala 40 · partita,frase,Tallone finito: si rimescola il pozzo.,,
+10-gioco-scala-40#63c77f66,Scala 40 · partita,frase,{1} ha chiuso{2}!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer)) · {2} = s.inMano ? ' in mano: punti doppi' : ''"
+10-gioco-scala-40#891d889c,Scala 40 · partita,frase,in mano: punti doppi,,
+10-gioco-scala-40#294e4702,Scala 40 · partita,frase,"Tallone e pozzo finiti, nessuno ha chiuso: si contano le carte in mano.",,
+10-gioco-scala-40#f1bd2548,Scala 40 · partita,etichetta,Escono,,
+10-gioco-scala-40#e5261579,Scala 40 · partita,frase,{1} rientra a {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, r.seat)) · {2} = r.to"
+10-gioco-scala-40#1a725919,Scala 40 · partita,frase,Vincono {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
+10-gioco-scala-40#c89dff04,Scala 40 · partita,frase,Vince {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
+10-gioco-scala-40#97b35537,Scala 40 · partita,etichetta,nessuna carta,,
+10-gioco-scala-40#dfcf72ea,Scala 40 · partita,etichetta,ha chiuso,,
+10-gioco-scala-40#d1712320,Scala 40 · partita,etichetta,non aveva aperto,,
+10-gioco-scala-40#743952fe,Scala 40 · partita,etichetta,fuori,,
+10-gioco-scala-40#d793b373,Scala 40 · partita,etichetta,rientra,,
+10-gioco-scala-40#b3dad2bb,Scala 40 · partita,etichetta,Chiude,,
+10-gioco-scala-40#648598e4,Scala 40 · partita,etichetta,{1} in questa mano,,Lascia {1}: il programma ci mette un valore. {1} = points(s.points[p])
+10-gioco-scala-40#8db17b09,Scala 40 · partita,titolo,In mano!,,titolo: al massimo 3 parole
+10-gioco-scala-40#ca956c1d,Scala 40 · partita,titolo,Chiusura,,titolo: al massimo 3 parole
+10-gioco-scala-40#36876535,Scala 40 · partita,titolo,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.hand | titolo: al massimo 3 parole
+10-gioco-scala-40#8b797797,Scala 40 · partita,etichetta,Punti,,
+10-gioco-scala-40#6e6a46d8,Scala 40 · partita,etichetta,Carte rimaste,,
+10-gioco-scala-40#faea25a8,Scala 40 · partita,etichetta,Mano,,
+10-gioco-scala-40#c86a0b7c,Scala 40 · partita,etichetta,Totale (si esce a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.limit
+10-gioco-scala-40#63828f9b,Scala 40 · partita,etichetta,Attacca {1}{2}{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = isJolly(a.card) ? 'il jolly come ' : '' · {2} = asName(a.as) · {3} = Number(a.as.slice(1)) === 1 ? ' (prima del 2)' : ''"
+10-gioco-scala-40#133c45b3,Scala 40 · partita,etichetta,il jolly come,,
+10-gioco-scala-40#bdc15417,Scala 40 · partita,etichetta,(prima del 2),,
+10-gioco-scala-40#d724e2aa,Scala 40 · partita,etichetta,Prepara,,
+10-gioco-scala-40#dae9c2f2,Scala 40 · partita,etichetta,Cala,,
+10-gioco-scala-40#90b2ae8f,Scala 40 · partita,etichetta,Fuori,,
+10-gioco-scala-40#0c7dbbcd,Scala 40 · partita,etichetta,Aperto,,
+10-gioco-scala-40#4ac9ef7f,Scala 40 · partita,etichetta,Mazziere,,
+10-gioco-scala-40#4f15dd78,Scala 40 · partita,etichetta,{1} in mano,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.handCounts[p]) | compare 2 volte
+10-gioco-scala-40#84e8c09e,Scala 40 · partita,etichetta,{1} <small>pesca</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-scala-40#76bb51f3,Scala 40 · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-scala-40#2039fcd0,Scala 40 · partita,frase,"Mano {1}, si esce a {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.hand · {2} = v.limit"
+10-gioco-scala-40#abf1aa4a,Scala 40 · partita,etichetta,mano,,
+10-gioco-scala-40#dc5481f9,Scala 40 · partita,etichetta,si esce a,,
+10-gioco-scala-40#41ebd4be,Scala 40 · partita,titolo,Apertura,,titolo: al massimo 3 parole
+10-gioco-scala-40#1cc43551,Scala 40 · partita,etichetta,Nuovo gioco,,
+10-gioco-scala-40#7411d0c1,Scala 40 · partita,etichetta,Prepara l’apertura,,
+10-gioco-scala-40#444d0f78,Scala 40 · partita,voce per lettore di schermo,Giochi calati,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#5b23b0e5,Scala 40 · partita,etichetta,Nessun gioco,,
+10-gioco-scala-40#bf2301da,Scala 40 · partita,etichetta,Tallone,,
+10-gioco-scala-40#8a8c84bd,Scala 40 · partita,etichetta,Pozzo,,
+10-gioco-scala-40#d2a9cb3b,Scala 40 · partita,etichetta,{1} nel tallone,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.talloneCount)
+10-gioco-scala-40#7bcd6874,Scala 40 · partita,voce per lettore di schermo,Pozzo: scarta,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#3cef0c89,Scala 40 · partita,etichetta,Sei fuori,,
+10-gioco-scala-40#509b9634,Scala 40 · partita,etichetta,Ti segni {1},,Lascia {1}: il programma ci mette un valore. {1} = points(mine)
+10-gioco-scala-40#f11ac24c,Scala 40 · partita,frase,Hai vinto!,,
+10-gioco-scala-40#00c54371,Scala 40 · partita,frase,Hai chiuso!,,
+10-gioco-scala-40#7b2dc2fd,Scala 40 · partita,etichetta,Sei fuori{1},,Lascia {1}: il programma ci mette un valore. {1} = segnati
+10-gioco-scala-40#b968a112,Scala 40 · partita,etichetta,Ti segni{1},,Lascia {1}: il programma ci mette un valore. {1} = segnati
+10-gioco-scala-40#e68277a3,Scala 40 · partita,etichetta,Classifica,,
+10-gioco-scala-40#d3fb434e,Scala 40 · partita,etichetta,Dai le carte,,
+10-gioco-scala-40#86c47498,Scala 40 · partita,voce per lettore di schermo,Pesca dal tallone,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#60479d65,Scala 40 · partita,voce per lettore di schermo,Prendi lo scarto: {1},,"Lascia {1}: il programma ci mette un valore. {1} = longName(v.pozzo) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+10-gioco-scala-40#2acb3bcf,Scala 40 · partita,etichetta,di 40,,
+10-gioco-scala-40#2aa83b7b,Scala 40 · partita,etichetta,punti,,
+10-gioco-scala-40#7d061b5b,Scala 40 · partita,voce per lettore di schermo,"{1}: cala i giochi, {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.stagePoints < 40 ? 'Apri e chiudi in mano' : 'Apri' · {2} = points(v.stagePoints) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#a055eae1,Scala 40 · partita,frase,Apri e chiudi in mano,,
+10-gioco-scala-40#fbb92fee,Scala 40 · partita,etichetta,Apri,,
+10-gioco-scala-40#db71171b,Scala 40 · partita,voce per lettore di schermo,Apertura: {1} punti su 40{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.stagePoints · {2} = v.options?.aperturaSenzaJolly ? ', senza jolly' : '' | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#988d918d,Scala 40 · partita,etichetta,", senza jolly",,
+10-gioco-scala-40#dcf963e5,Scala 40 · partita,voce per lettore di schermo,Rimetti in mano: {1},,"Lascia {1}: il programma ci mette un valore. {1} = meldLabel(m) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#23809dd3,Scala 40 · partita,voce per lettore di schermo,Scegli come,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+10-gioco-scala-40#1d57afec,Scala 40 · partita,frase,Servono almeno 3 carte,,
+10-gioco-scala-40#346e1965,Scala 40 · partita,frase,Né scala né tris,,
+10-gioco-scala-40#d1f9f85b,Scala 40 · partita,titolo,Pari: {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, r.winners) | titolo: al massimo 3 parole"
+10-gioco-scala-40#4cd5624d,Scala 40 · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-scala-40#11acc8f7,Scala 40 · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
+10-gioco-scala-40#886cff3c,Scala 40 · partita,etichetta,Vince chi chiude,,
+10-gioco-scala-40#6ba79c12,Scala 40 · partita,frase,Meno punti è meglio,,
+10-gioco-scala-40#d71616b5,Scala 40 · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
+10-gioco-scala-40#93c7131b,Scala 40 · partita,etichetta,una mano,,

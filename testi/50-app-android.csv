@@ -1,0 +1,37 @@
+﻿id,dove,tipo,testo,nuovo,note
+50-app-android#8872a8e3,App Android,avviso,Hai già l'ultima versione (,,
+50-app-android#4b816ed8,App Android,avviso,Non riesco a controllare gli aggiornamenti. Controlla la connessione e riprova.,,
+50-app-android#cb8eee0c,App Android,titolo,Aggiornamento disponibile,,titolo: al massimo 3 parole
+50-app-android#54fc8bee,App Android,etichetta,C'è Desco,,
+50-app-android#6d99ea10,App Android,etichetta,(tu hai la,,
+50-app-android#4ba21144,App Android,pulsante,Aggiorna,,pulsante: al massimo 2 parole
+50-app-android#4a9d94f3,App Android,pulsante,Più tardi,,pulsante: al massimo 2 parole
+50-app-android#16ced00e,App Android,frase,"Per aggiornare, consenti a Desco di installare app: tocca «Consenti», attiva l'interruttore, torna qui e tocca di nuovo «Aggiorna».",,
+50-app-android#262b3b73,App Android,pulsante,Consenti,,pulsante: al massimo 2 parole
+50-app-android#6c3de538,App Android,pulsante,Annulla,,pulsante: al massimo 2 parole | compare 2 volte
+50-app-android#2cf76d59,App Android,frase,Scarico l'aggiornamento…,,
+50-app-android#f124be75,App Android,avviso,Il download non è riuscito. Riprova.,,
+50-app-android#b0a98216,App Android,pulsante,Ok,,pulsante: al massimo 2 parole | compare 3 volte
+50-app-android#52355b39,App Android,avviso,La TV non ha aperto Desco. Riprova.,,
+50-app-android#3489d6c7,App Android,avviso,"Collega il telefono al Wi-Fi di casa, lo stesso della TV.",,
+50-app-android#4aaf8499,App Android,avviso,Il telefono non riesce a parlare con la TV. Riprova.,,
+50-app-android#0fb770a1,App Android,avviso,Sulla TV compare una richiesta: scegli «Consenti» con il telecomando.,,compare 2 volte
+50-app-android#035ace45,App Android,titolo,"Prepara la TV, una volta sola",,titolo: al massimo 3 parole
+50-app-android#87e1cb2b,App Android,frase,1. Sulla TV apri «APPS».,,
+50-app-android#9cf17c88,App Android,frase,2. Con il telecomando premi 1 2 3 4 5.,,
+50-app-android#06088f84,App Android,frase,3. Metti «Developer mode» su On e scrivi questo indirizzo:,,
+50-app-android#07419743,App Android,frase,4. Spegni e riaccendi la TV.,,
+50-app-android#a06e7cfc,App Android,frase,5. Torna qui e tocca di nuovo «Collega la TV».,,
+50-app-android#9dc6d537,App Android,frase,Controlla che la TV sia accesa e riprova.,,
+50-app-android#5756e467,App Android,titolo,Collega la TV,,titolo: al massimo 3 parole
+50-app-android#9a687c8d,App Android,titolo,Collega la TV · cerco…,,titolo: al massimo 3 parole
+50-app-android#33d991a1,App Android,frase,Non c'è.,,
+50-app-android#fb54dfec,App Android,etichetta,Desco,,compare 5 volte
+50-app-android#0e47a0d6,App Android,errore,La TV non ha dato il permesso.,,
+50-app-android#9cdc55c4,App Android,errore,Risposta della TV non capita.,,compare 2 volte
+50-app-android#46493c41,App Android,errore,La TV non risponde.,,compare 3 volte
+50-app-android#df642347,App Android,errore,La TV non apre Desco: serve la modalità sviluppatore (vedi «Prepara la TV»).,,
+50-app-android#59a1a255,App Android,frase,L'app Desco sulla TV non risponde.,,
+50-app-android#2c4b7b7f,App Android,frase,Sulla TV manca l'app Desco.,,
+50-app-android#e3076919,App Android · pagina sulla TV,frase,Desco · apro il tavolo…,,
+50-app-android#746a37a5,App Android · pagina sulla TV,frase,Desco · aspetto il telefono…,,

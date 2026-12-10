@@ -1,0 +1,131 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-burraco#9c085877,Burraco · regole del motore,frase,Per chiudere serve almeno un burraco.,,compare 2 volte
+10-gioco-burraco#9a22de68,Burraco · regole del motore,frase,Nel primo giro non si chiude.,,compare 2 volte
+10-gioco-burraco#e8eb682c,Burraco · regole del motore,frase,Non si chiude scartando una matta.,,compare 2 volte
+10-gioco-burraco#ac9be0af,Burraco · regole del motore,frase,Per chiudere devi tenere una carta da scartare.,,compare 2 volte
+10-gioco-burraco#771c8794,Burraco · regole del motore,frase,Non puoi scartare la carta appena presa dagli scarti.,,compare 3 volte
+10-gioco-burraco#d5b472f4,Burraco · regole del motore,nome,Burraco,,
+10-gioco-burraco#c0df26b8,Burraco · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
+10-gioco-burraco#1d412a40,Burraco · scelte prima del via,opzione (scelta),505 punti,,
+10-gioco-burraco#a145bc9a,Burraco · scelte prima del via,opzione (scelta),1005 punti,,
+10-gioco-burraco#a968da65,Burraco · scelte prima del via,opzione (scelta),1505 punti,,
+10-gioco-burraco#49e2b7cd,Burraco · scelte prima del via,opzione (scelta),2005 punti,,
+10-gioco-burraco#7c442d49,Burraco · scelte prima del via,opzione (scelta),Una mano sola,,
+10-gioco-burraco#4ecd5c4e,Burraco · scelte prima del via,opzione (spiegazione),Una mano sola: partita breve. A 2005: una serata intera.,,
+10-gioco-burraco#4725154f,Burraco · scelte prima del via,opzione (domanda),Quanto valgono i burrachi?,,domanda breve
+10-gioco-burraco#487422f9,Burraco · scelte prima del via,opzione (scelta),"Pulito 200, sporco 100",,
+10-gioco-burraco#f7dae296,Burraco · scelte prima del via,opzione (scelta),"Pulito 200, semipulito 150, sporco 100",,
+10-gioco-burraco#e95b9e08,Burraco · scelte prima del via,opzione (scelta),Anche super burraco 250 e burraco reale 300,,
+10-gioco-burraco#98162562,Burraco · scelte prima del via,opzione (spiegazione),"Pulito: senza matte. Sporco: con una matta. Semipulito: con la matta, ma con almeno sette carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.",,
+10-gioco-burraco#b685ab0c,Burraco · regole del motore,errore,La mano è finita: ora si danno le carte.,,
+10-gioco-burraco#a4018cde,Burraco · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-burraco#4ac7e746,Burraco · regole del motore,errore,Il tallone è finito.,,
+10-gioco-burraco#df4d8192,Burraco · regole del motore,errore,Non ci sono scarti da prendere.,,
+10-gioco-burraco#9afdab93,Burraco · regole del motore,errore,Prima pesca una carta o prendi gli scarti.,,
+10-gioco-burraco#c5399427,Burraco · regole del motore,errore,Non hai in mano tutte queste carte.,,compare 2 volte
+10-gioco-burraco#fa6112fe,Burraco · regole del motore,errore,"Non è un gioco: servono almeno 3 carte in scala dello stesso seme, o dello stesso valore. Al massimo una matta.",,
+10-gioco-burraco#480a63f1,Burraco · regole del motore,errore,Un tris di questo valore c’è già: attacca lì le carte.,,
+10-gioco-burraco#e54c72fd,Burraco · regole del motore,errore,Così non ti resta una carta da scartare.,,compare 2 volte
+10-gioco-burraco#0e62f6c2,Burraco · regole del motore,errore,Puoi attaccare solo ai tuoi giochi o a quelli del compagno.,,
+10-gioco-burraco#f56fea3f,Burraco · regole del motore,errore,Queste carte non si attaccano a quel gioco.,,
+10-gioco-burraco#448181c7,Burraco · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-burraco#ea6c31ad,Burraco · regole del motore,errore,Per chiudere servono un burraco e uno scarto che non sia una matta.,,
+10-gioco-burraco#cf67f3f0,Burraco · regole del motore,errore,Ora non puoi scartare questa carta.,,
+10-gioco-burraco#304382d3,Burraco · regole del motore,errore,Questa mossa non esiste nel Burraco.,,
+10-gioco-burraco#70d3be0a,Burraco · partita,etichetta,Burraco pulito,,
+10-gioco-burraco#0a402691,Burraco · partita,etichetta,Burraco sporco,,
+10-gioco-burraco#bd7b4778,Burraco · partita,etichetta,Burraco semipulito,,
+10-gioco-burraco#688e5f63,Burraco · partita,etichetta,Super burraco,,
+10-gioco-burraco#b050c567,Burraco · partita,etichetta,Burraco reale,,
+10-gioco-burraco#35b4a548,Burraco · partita,frase,Per chiudere serve un burraco,,
+10-gioco-burraco#22f473f6,Burraco · partita,frase,Primo giro: non si chiude,,
+10-gioco-burraco#34ee9888,Burraco · partita,frase,La matta non chiude,,
+10-gioco-burraco#2e3e7cb0,Burraco · partita,frase,Tieni una carta da scartare,,
+10-gioco-burraco#ffc1dc83,Burraco · partita,frase,Non scartare la carta presa,,
+10-gioco-burraco#c6c4b38b,Burraco · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-burraco#e715356f,Burraco · partita,etichetta,Gruppo di {1},,Lascia {1}: il programma ci mette un valore. {1} = RANKS[m.rank]
+10-gioco-burraco#bd076eff,Burraco · partita,etichetta,Scala di {1},,Lascia {1}: il programma ci mette un valore. {1} = SUIT_NAME[m.suit]
+10-gioco-burraco#b0f8e771,Burraco · partita,etichetta,carta,,compare 12 volte
+10-gioco-burraco#fa7b875b,Burraco · partita,etichetta,carte,,compare 12 volte
+10-gioco-burraco#b58222c1,Burraco · partita,frase,{1} va a pozzetto al volo!,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-burraco#60900864,Burraco · partita,frase,{1} va a pozzetto con lo scarto!,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-burraco#60c7bf27,Burraco · partita,frase,{1} chiude!,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-burraco#0972215c,Burraco · partita,frase,{1} ha pescato.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-burraco#837bfbc5,Burraco · partita,frase,{1} ha preso gli scarti: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = count(l.cards.length, 'carta', 'carte')"
+10-gioco-burraco#c568ce63,Burraco · partita,frase,{1} ha calato {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = count(l.cards.length, 'carta', 'carte')"
+10-gioco-burraco#78011087,Burraco · partita,frase,{1} ha attaccato {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = count(l.cards.length, 'carta', 'carte')"
+10-gioco-burraco#17e921f6,Burraco · partita,frase,{1} ha scartato.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-burraco#6ae0025b,Burraco · partita,etichetta,Carte calate,,
+10-gioco-burraco#9b97442c,Burraco · partita,etichetta,Burrachi,,
+10-gioco-burraco#ca956c1d,Burraco · partita,etichetta,Chiusura,,compare 2 volte
+10-gioco-burraco#27877261,Burraco · partita,frase,Carte rimaste in mano,,
+10-gioco-burraco#26492add,Burraco · partita,etichetta,Pozzetto,,compare 2 volte
+10-gioco-burraco#d38925dc,Burraco · partita,etichetta,{1}<small>non preso</small>,,"Lascia {1}: il programma ci mette un valore. {1} = signed(r.pozzetto) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-burraco#7d475f06,Burraco · partita,etichetta,Punti della mano,,
+10-gioco-burraco#aee69a97,Burraco · partita,frase,Partita (si vince a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
+10-gioco-burraco#9dd86599,Burraco · partita,etichetta,Partita,,
+10-gioco-burraco#b702e6f8,Burraco · partita,frase,{1} ha chiuso.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer))"
+10-gioco-burraco#2be94768,Burraco · partita,frase,Il tallone è finito: nessuno ha chiuso.,,
+10-gioco-burraco#05b2c7f2,Burraco · partita,frase,Stallo: tutti hanno solo cambiato la carta degli scarti.,,
+10-gioco-burraco#6b7b3f24,Burraco · partita,frase,Punteggio pari in testa: si gioca un’altra mano.,,
+10-gioco-burraco#baafb818,Burraco · partita,voce per lettore di schermo,{1}: {2} punti nella mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, seatsOf(v, t)) · {2} = signed(s.teams[t].total) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#f569382b,Burraco · partita,etichetta,{1} punti nella mano,,Lascia {1}: il programma ci mette un valore. {1} = signed(s.teams[t].total)
+10-gioco-burraco#f9f76b28,Burraco · partita,etichetta,Fine della mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal
+10-gioco-burraco#abf1aa4a,Burraco · partita,etichetta,mano,,
+10-gioco-burraco#8b797797,Burraco · partita,etichetta,Punti,,
+10-gioco-burraco#ffd6108d,Burraco · partita,etichetta,Ultima mano,,
+10-gioco-burraco#b297e9d7,Burraco · partita,etichetta,", pozzetto coperto",,
+10-gioco-burraco#7f230b3f,Burraco · partita,etichetta,Pozzetto preso,,compare 2 volte
+10-gioco-burraco#eef290f8,Burraco · partita,etichetta,Pozzetto da prendere,,
+10-gioco-burraco#af7a2895,Burraco · partita,etichetta,Burraco fatto,,
+10-gioco-burraco#58f5ad00,Burraco · partita,etichetta,Burraco da fare,,
+10-gioco-burraco#e0dd99a0,Burraco · partita,voce per lettore di schermo,Gioco nuovo: porta qui le carte alzate,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#5b23b0e5,Burraco · partita,etichetta,Nessun gioco,,
+10-gioco-burraco#99279c73,Burraco · partita,voce per lettore di schermo,Giochi di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(teamName(st, team)) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#f4c4ee6e,Burraco · partita,etichetta,punto,,compare 3 volte
+10-gioco-burraco#2aa83b7b,Burraco · partita,etichetta,punti,,compare 3 volte
+10-gioco-burraco#4922d39d,Burraco · partita,etichetta,", in cima {1}",,Lascia {1}: il programma ci mette un valore. {1} = label(v.pile[v.pile.length - 1])
+10-gioco-burraco#ea4e3058,Burraco · partita,etichetta,Ultimo giro,,
+10-gioco-burraco#e71f88e5,Burraco · partita,frase,Ultimo giro: il tallone è finito,,
+10-gioco-burraco#bf2301da,Burraco · partita,etichetta,Tallone,,
+10-gioco-burraco#8182f504,Burraco · partita,etichetta,Tallone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
+10-gioco-burraco#02007674,Burraco · partita,etichetta,Scarti,,
+10-gioco-burraco#634d0c01,Burraco · partita,voce per lettore di schermo,"Monte degli scarti, {1}{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#108fc3bb,Burraco · partita,etichetta,Scarti: {1},,"Lascia {1}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte')"
+10-gioco-burraco#cf1844c7,Burraco · partita,voce per lettore di schermo,Pozzetti da prendere: {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.pozzettiLeft | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#7b45fbd4,Burraco · partita,voce per lettore di schermo,"Tallone, {1}: pesca",,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte') | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#919a9415,Burraco · partita,etichetta,pozzetto,,
+10-gioco-burraco#d4498f63,Burraco · partita,etichetta,pozzetti,,
+10-gioco-burraco#fc338662,Burraco · partita,voce per lettore di schermo,Prendi gli scarti: {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#a7a7ea7c,Burraco · partita,etichetta,Fine della smazzata <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-burraco#fc5bb4c2,Burraco · partita,frase,pesca o prende gli scarti,,
+10-gioco-burraco#62c8c49b,Burraco · partita,frase,{1} {2} punti in questa mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.seats === 4 ? 'Fate' : 'Fai' · {2} = signed(r.total)"
+10-gioco-burraco#3a7f70bd,Burraco · partita,etichetta,Fate,,
+10-gioco-burraco#ffcc1fd7,Burraco · partita,etichetta,Fai,,
+10-gioco-burraco#c486884e,Burraco · partita,etichetta,Mano finita,,
+10-gioco-burraco#d3fb434e,Burraco · partita,pulsante,Dai le carte,,pulsante: al massimo 2 parole
+10-gioco-burraco#a548556b,Burraco · partita,etichetta,Lo vedi dopo {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, partner))"
+10-gioco-burraco#55acb31c,Burraco · partita,etichetta,Cala o attacca,,
+10-gioco-burraco#7d7f3075,Burraco · partita,etichetta,Puoi calare,,
+10-gioco-burraco#387af214,Burraco · partita,etichetta,Attacca o scarta,,
+10-gioco-burraco#1dd82b5a,Burraco · partita,etichetta,Puoi attaccare,,
+10-gioco-burraco#8b215442,Burraco · partita,frase,Scarta e chiudi!,,
+10-gioco-burraco#2e7e7f8b,Burraco · partita,frase,Scarta e prendi il pozzetto,,
+10-gioco-burraco#7b5ede96,Burraco · partita,etichetta,Puoi scartare,,
+10-gioco-burraco#4641a908,Burraco · partita,frase,Ora non si può calare,,
+10-gioco-burraco#1d57afec,Burraco · partita,frase,Servono almeno 3 carte,,
+10-gioco-burraco#346e1965,Burraco · partita,frase,Né scala né tris,,
+10-gioco-burraco#fe766665,Burraco · partita,voce per lettore di schermo,Ordina le carte,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#3a18f77e,Burraco · partita,etichetta,seme,,
+10-gioco-burraco#84984472,Burraco · partita,etichetta,valore,,
+10-gioco-burraco#a0cee124,Burraco · partita,voce per lettore di schermo,Ordina per {1},,"Lascia {1}: il programma ci mette un valore. {1} = o | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#530cec17,Burraco · partita,etichetta,Seme,,
+10-gioco-burraco#36a6d826,Burraco · partita,etichetta,Valore,,
+10-gioco-burraco#c94ffa32,Burraco · partita,voce per lettore di schermo,Abbassa le {1} carte alzate,,"Lascia {1}: il programma ci mette un valore. {1} = cards.length | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#0bc3e169,Burraco · partita,pulsante,Abbassa {1},,Lascia {1}: il programma ci mette un valore. {1} = cards.length | pulsante: al massimo 2 parole
+10-gioco-burraco#4f15dd78,Burraco · partita,etichetta,{1} in mano,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.handCounts[me], 'carta', 'carte')"
+10-gioco-burraco#d052f6b1,Burraco · partita,titolo,Pari,,titolo: al massimo 3 parole
+10-gioco-burraco#3d07f021,Burraco · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
+10-gioco-burraco#4cd5624d,Burraco · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-burraco#f499e33c,Burraco · partita,titolo,Avete perso,,titolo: al massimo 3 parole
+10-gioco-burraco#6d9ba3b1,Burraco · partita,titolo,Hai perso,,titolo: al massimo 3 parole

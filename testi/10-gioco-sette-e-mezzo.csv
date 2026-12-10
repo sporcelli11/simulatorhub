@@ -1,0 +1,118 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-sette-e-mezzo#0b93465b,Sette e mezzo · regole del motore,etichetta,nessuno paga,,
+10-gioco-sette-e-mezzo#35dad645,Sette e mezzo · regole del motore,frase,sette e figura dello stesso seme,,
+10-gioco-sette-e-mezzo#0b2f5da7,Sette e mezzo · regole del motore,frase,prima di vedere la carta,,
+10-gioco-sette-e-mezzo#6f6fb354,Sette e mezzo · regole del motore,etichetta,mezzo punto,,
+10-gioco-sette-e-mezzo#9cd3f7bb,Sette e mezzo · regole del motore,etichetta,solo il 4,,
+10-gioco-sette-e-mezzo#5aea9ec1,Sette e mezzo · regole del motore,frase,il 3 e il 4,,
+10-gioco-sette-e-mezzo#8259995d,Sette e mezzo · regole del motore,nome,Sette e mezzo,,
+10-gioco-sette-e-mezzo#107721ff,Sette e mezzo · scelte prima del via,opzione (domanda),Gettoni a testa,,domanda breve
+10-gioco-sette-e-mezzo#93b2a33d,Sette e mezzo · scelte prima del via,opzione (scelta),10 gettoni,,
+10-gioco-sette-e-mezzo#39622e70,Sette e mezzo · scelte prima del via,opzione (scelta),20 gettoni,,
+10-gioco-sette-e-mezzo#8d0b693b,Sette e mezzo · scelte prima del via,opzione (scelta),50 gettoni,,
+10-gioco-sette-e-mezzo#a180c611,Sette e mezzo · scelte prima del via,opzione (spiegazione),Gettoni di gioco senza valore: ogni mano ne mette in gioco uno. Servono solo per la classifica.,,
+10-gioco-sette-e-mezzo#2fd3d1cb,Sette e mezzo · scelte prima del via,opzione (domanda),Quante mani?,,domanda breve
+10-gioco-sette-e-mezzo#5f0da8dd,Sette e mezzo · scelte prima del via,opzione (scelta),10 mani,,
+10-gioco-sette-e-mezzo#86cde6f1,Sette e mezzo · scelte prima del via,opzione (scelta),20 mani,,
+10-gioco-sette-e-mezzo#36356ff1,Sette e mezzo · scelte prima del via,opzione (scelta),Finché volete,,
+10-gioco-sette-e-mezzo#95099d5a,Sette e mezzo · scelte prima del via,opzione (spiegazione),Finché volete: la partita la chiude il banco o il capotavola dal riepilogo di una mano.,,
+10-gioco-sette-e-mezzo#e6b139e9,Sette e mezzo · scelte prima del via,opzione (domanda),vince il banco,,domanda breve | compare 2 volte
+10-gioco-sette-e-mezzo#42cdfc4a,Sette e mezzo · scelte prima del via,opzione (domanda),A parità con il banco,,domanda breve
+10-gioco-sette-e-mezzo#2e5e9d47,Sette e mezzo · scelte prima del via,opzione (scelta),Vince il banco,,compare 2 volte
+10-gioco-sette-e-mezzo#738c0da6,Sette e mezzo · scelte prima del via,opzione (scelta),Ognuno tiene il suo gettone,,
+10-gioco-sette-e-mezzo#c286273d,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Con gli stessi punti del banco: di solito vince il banco; con l’altra scelta nessuno cede il suo gettone.",,
+10-gioco-sette-e-mezzo#019a9a59,Sette e mezzo · scelte prima del via,opzione (domanda),sette e figura,,domanda breve | compare 2 volte
+10-gioco-sette-e-mezzo#6d9e7d37,Sette e mezzo · scelte prima del via,opzione (domanda),Sette e mezzo reale,,domanda breve
+10-gioco-sette-e-mezzo#9bbf98a2,Sette e mezzo · scelte prima del via,opzione (scelta),Sette e una figura,,
+10-gioco-sette-e-mezzo#62031ae4,Sette e mezzo · scelte prima del via,opzione (scelta),Sette e figura dello stesso seme,,
+10-gioco-sette-e-mezzo#5132df81,Sette e mezzo · scelte prima del via,opzione (spiegazione),Il reale (sette e mezzo con due carte) vale doppio e fa passare il banco a chi lo fa.,,
+10-gioco-sette-e-mezzo#33998c08,Sette e mezzo · scelte prima del via,opzione (domanda),da 1 a 7,,domanda breve | compare 2 volte
+10-gioco-sette-e-mezzo#999f5c04,Sette e mezzo · scelte prima del via,opzione (domanda),La matta da sola vale,,domanda breve
+10-gioco-sette-e-mezzo#09c34dfb,Sette e mezzo · scelte prima del via,opzione (scelta),Da 1 a 7,,
+10-gioco-sette-e-mezzo#b1108bb9,Sette e mezzo · scelte prima del via,opzione (scelta),Mezzo punto,,
+10-gioco-sette-e-mezzo#5373b5b9,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Il re di denari, se è la tua unica carta, vale quanto ti conviene oppure solo mezzo punto.",,
+10-gioco-sette-e-mezzo#6b8b4e9c,Sette e mezzo · scelte prima del via,opzione (domanda),Prima carta 3 o 4: si cambia?,,domanda breve
+10-gioco-sette-e-mezzo#816c52fd,Sette e mezzo · scelte prima del via,opzione (scelta),No,,
+10-gioco-sette-e-mezzo#12cf6671,Sette e mezzo · scelte prima del via,opzione (scelta),Solo il 4,,
+10-gioco-sette-e-mezzo#3ada8904,Sette e mezzo · scelte prima del via,opzione (scelta),Il 3 e il 4,,
+10-gioco-sette-e-mezzo#0528f16c,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Se la tua carta coperta è un 4 (o un 3), al tuo turno, prima di chiedere carta, puoi cambiarla con una del mazzo. Quella che cambi la vede solo il banco, gli altri a fine mano.",,
+10-gioco-sette-e-mezzo#c1c2b9f9,Sette e mezzo · regole del motore,errore,La partita è finita.,,
+10-gioco-sette-e-mezzo#5536ed04,Sette e mezzo · regole del motore,errore,Ora non si mettono gettoni.,,
+10-gioco-sette-e-mezzo#f6bde7e2,Sette e mezzo · regole del motore,errore,In questa mano non metti gettoni.,,
+10-gioco-sette-e-mezzo#15ac759e,Sette e mezzo · regole del motore,errore,Hai già messo i tuoi gettoni.,,
+10-gioco-sette-e-mezzo#fa49e69a,Sette e mezzo · regole del motore,errore,Scegli tra i gettoni proposti.,,
+10-gioco-sette-e-mezzo#aa3aaa38,Sette e mezzo · regole del motore,errore,Ora non puoi cambiare la carta.,,
+10-gioco-sette-e-mezzo#a4018cde,Sette e mezzo · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-sette-e-mezzo#ec6e6240,Sette e mezzo · regole del motore,errore,Il mazzo è finito: non si chiedono altre carte.,,
+10-gioco-sette-e-mezzo#97475cc8,Sette e mezzo · regole del motore,errore,La mano non è ancora finita.,,
+10-gioco-sette-e-mezzo#6c8bf9e9,Sette e mezzo · regole del motore,errore,Le carte della prossima mano le dà il banco.,,
+10-gioco-sette-e-mezzo#aa190ff6,Sette e mezzo · regole del motore,errore,La partita la chiude il banco o chi ha aperto il tavolo.,,
+10-gioco-sette-e-mezzo#52d762f3,Sette e mezzo · regole del motore,errore,Questa mossa non esiste nel Sette e mezzo.,,
+10-gioco-sette-e-mezzo#c6c4b38b,Sette e mezzo · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-sette-e-mezzo#ad8b5e5d,Sette e mezzo · partita,etichetta,1 gettone,,
+10-gioco-sette-e-mezzo#6ff82815,Sette e mezzo · partita,etichetta,{1} e mezzo,,Lascia {1}: il programma ci mette un valore. {1} = whole
+10-gioco-sette-e-mezzo#2aa83b7b,Sette e mezzo · partita,etichetta,punti,,compare 2 volte
+10-gioco-sette-e-mezzo#f4c4ee6e,Sette e mezzo · partita,etichetta,punto,,compare 2 volte
+10-gioco-sette-e-mezzo#3b89a2e8,Sette e mezzo · partita,etichetta,Sta,,
+10-gioco-sette-e-mezzo#02244550,Sette e mezzo · partita,etichetta,Sballato,,compare 3 volte
+10-gioco-sette-e-mezzo#956b51d5,Sette e mezzo · partita,etichetta,Senza gettoni,,compare 2 volte
+10-gioco-sette-e-mezzo#115b8fbb,Sette e mezzo · partita,etichetta,Reale,,compare 2 volte
+10-gioco-sette-e-mezzo#27b7c809,Sette e mezzo · partita,etichetta,Vince,,
+10-gioco-sette-e-mezzo#165ab909,Sette e mezzo · partita,etichetta,Perde,,
+10-gioco-sette-e-mezzo#d052f6b1,Sette e mezzo · partita,etichetta,Pari,,compare 2 volte
+10-gioco-sette-e-mezzo#b66abcef,Sette e mezzo · partita,frase,Sette e mezzo reale!,,
+10-gioco-sette-e-mezzo#1f6bcff5,Sette e mezzo · partita,frase,Sette e mezzo!,,compare 2 volte
+10-gioco-sette-e-mezzo#4eaaa05c,Sette e mezzo · partita,etichetta,Cambiata,,
+10-gioco-sette-e-mezzo#c24fb60d,Sette e mezzo · partita,voce per lettore di schermo,Carta cambiata,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-sette-e-mezzo#cefd7bde,Sette e mezzo · partita,voce per lettore di schermo,Carta dal mazzo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-sette-e-mezzo#72308f92,Sette e mezzo · partita,frase,Si scelgono i gettoni <small>{1} {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.waiting.length === 1 ? 'Manca' : 'Mancano' · {2} = persone(st, v.waiting) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-sette-e-mezzo#d69d1e29,Sette e mezzo · partita,etichetta,Manca,,compare 2 volte
+10-gioco-sette-e-mezzo#060999e9,Sette e mezzo · partita,etichetta,Mancano,,compare 2 volte
+10-gioco-sette-e-mezzo#15926f6c,Sette e mezzo · partita,etichetta,{1} <small>il banco</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.banco) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-sette-e-mezzo#d911eb9e,Sette e mezzo · partita,frase,Mano finita <small>Il banco passa {1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, v.summary.passa))) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-sette-e-mezzo#c486884e,Sette e mezzo · partita,etichetta,Mano finita,,
+10-gioco-sette-e-mezzo#49e45a7c,Sette e mezzo · partita,etichetta,Partita finita,,
+10-gioco-sette-e-mezzo#cf70b76e,Sette e mezzo · partita,etichetta,Mano {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.hand · {2} = v.hands"
+10-gioco-sette-e-mezzo#36876535,Sette e mezzo · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.hand
+10-gioco-sette-e-mezzo#abf1aa4a,Sette e mezzo · partita,etichetta,mano,,compare 2 volte
+10-gioco-sette-e-mezzo#15e10ebb,Sette e mezzo · partita,frase,il reale dà il doppio: {1},,Lascia {1}: il programma ci mette un valore. {1} = chipsText(d)
+10-gioco-sette-e-mezzo#2218fcce,Sette e mezzo · partita,etichetta,Doppio,,
+10-gioco-sette-e-mezzo#ff9d2610,Sette e mezzo · partita,etichetta,{1} in gioco,,Lascia {1}: il programma ci mette un valore. {1} = chipsText(v.bets[seat]) | compare 2 volte
+10-gioco-sette-e-mezzo#ffb04342,Sette e mezzo · partita,etichetta,in gioco,,compare 2 volte
+10-gioco-sette-e-mezzo#257b92b9,Sette e mezzo · partita,etichetta,sceglie i gettoni,,
+10-gioco-sette-e-mezzo#1e076ed3,Sette e mezzo · partita,etichetta,Il banco,,
+10-gioco-sette-e-mezzo#8bbf98fb,Sette e mezzo · partita,frase,"{1}Gettoni di gioco, senza valore.",,Lascia {1}: il programma ci mette un valore. {1} = free ? '' : '1 gettone a mano. '
+10-gioco-sette-e-mezzo#d8e3d19a,Sette e mezzo · partita,etichetta,Banco,,compare 2 volte
+10-gioco-sette-e-mezzo#a115f6f9,Sette e mezzo · partita,frase,1 gettone a mano.,,
+10-gioco-sette-e-mezzo#bba0ee77,Sette e mezzo · partita,etichetta,Gettoni finiti,,
+10-gioco-sette-e-mezzo#ffa90613,Sette e mezzo · partita,etichetta,Coperta,,
+10-gioco-sette-e-mezzo#334aca7c,Sette e mezzo · partita,etichetta,Hai {1},,Lascia {1}: il programma ci mette un valore. {1} = pointsText(p.total)
+10-gioco-sette-e-mezzo#e42cec11,Sette e mezzo · partita,domanda,Quanti gettoni?,,
+10-gioco-sette-e-mezzo#e7707ede,Sette e mezzo · partita,voce per lettore di schermo,Quanti gettoni,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-sette-e-mezzo#475fbfbf,Sette e mezzo · partita,etichetta,Tocca a te,,
+10-gioco-sette-e-mezzo#39a6c7e7,Sette e mezzo · partita,pulsante,Sto,,pulsante: al massimo 2 parole
+10-gioco-sette-e-mezzo#9e5b874d,Sette e mezzo · partita,voce per lettore di schermo,Cambia la carta coperta,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-sette-e-mezzo#68f742ab,Sette e mezzo · partita,pulsante,Cambia,,pulsante: al massimo 2 parole
+10-gioco-sette-e-mezzo#ec6369d3,Sette e mezzo · partita,etichetta,Mazzo finito,,
+10-gioco-sette-e-mezzo#2b666455,Sette e mezzo · partita,etichetta,Hai sballato,,
+10-gioco-sette-e-mezzo#7a05f350,Sette e mezzo · partita,etichetta,Gioca il banco,,
+10-gioco-sette-e-mezzo#f9db43a8,Sette e mezzo · partita,domanda,Chiudi la partita per tutti?,,
+10-gioco-sette-e-mezzo#a3be8a9a,Sette e mezzo · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole | compare 2 volte
+10-gioco-sette-e-mezzo#08ccecb3,Sette e mezzo · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-sette-e-mezzo#4fe66786,Sette e mezzo · partita,etichetta,Prendi,,compare 2 volte
+10-gioco-sette-e-mezzo#5a08977a,Sette e mezzo · partita,etichetta,Dai,,compare 2 volte
+10-gioco-sette-e-mezzo#1c1497fc,Sette e mezzo · partita,etichetta,Perdi,,
+10-gioco-sette-e-mezzo#01a83c46,Sette e mezzo · partita,frase,Il reale dà il doppio,,
+10-gioco-sette-e-mezzo#4cd5624d,Sette e mezzo · partita,etichetta,Hai vinto,,compare 2 volte
+10-gioco-sette-e-mezzo#786cb7aa,Sette e mezzo · partita,frase,Pari con il banco,,
+10-gioco-sette-e-mezzo#3daee671,Sette e mezzo · partita,frase,il banco passa a te,,
+10-gioco-sette-e-mezzo#09eec03f,Sette e mezzo · partita,etichetta,banco senza gettoni,,
+10-gioco-sette-e-mezzo#e68277a3,Sette e mezzo · partita,etichetta,Classifica,,
+10-gioco-sette-e-mezzo#84b86443,Sette e mezzo · partita,etichetta,Prossima mano,,
+10-gioco-sette-e-mezzo#b8e631f5,Sette e mezzo · partita,etichetta,dà le carte {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.banco))"
+10-gioco-sette-e-mezzo#06c2857d,Sette e mezzo · partita,voce per lettore di schermo,Chiudi la partita,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-sette-e-mezzo#626e1d8c,Sette e mezzo · partita,titolo,Pari in testa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, r.winners) | titolo: al massimo 3 parole"
+10-gioco-sette-e-mezzo#11acc8f7,Sette e mezzo · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole | compare 2 volte"
+10-gioco-sette-e-mezzo#d71616b5,Sette e mezzo · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
+10-gioco-sette-e-mezzo#93c7131b,Sette e mezzo · partita,etichetta,una mano,,
+10-gioco-sette-e-mezzo#c29222e9,Sette e mezzo · partita,etichetta,mani,,

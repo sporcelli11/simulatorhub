@@ -1,0 +1,90 @@
+﻿id,dove,tipo,testo,nuovo,note
+04-fine-partita-e-cammino#a0d8946b,Fine partita · il cammino,etichetta,Partita giocata,,
+04-fine-partita-e-cammino#38f7455d,Fine partita · il cammino,etichetta,Vittoria,,
+04-fine-partita-e-cammino#abddd12e,Fine partita · il cammino,etichetta,Gioco nuovo,,
+04-fine-partita-e-cammino#ab991a9a,Fine partita · il cammino,frase,"{1} punti: {2}. Livello {3}, mancano {4} punti. Apri il tuo cammino",,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = esito.guadagno · {2} = esito.voci.map((v) => v.voce.toLowerCase()).join(', ') · {3} = esito.dopo.livello · {4} = esito.dopo.serve - esito.dopo.dentro"
+04-fine-partita-e-cammino#6a9ee052,Fine partita · il cammino,frase,Livello {1}!,,Lascia {1}: il programma ci mette un valore. {1} = esito.dopo.livello
+04-fine-partita-e-cammino#1cd97bc9,Fine partita · il cammino,etichetta,Livello {1},,Lascia {1}: il programma ci mette un valore. {1} = esito.dopo.livello | compare 2 volte
+04-fine-partita-e-cammino#04adeeb1,Fine partita · il cammino,etichetta,Vinta,,
+04-fine-partita-e-cammino#2750c7a5,Fine partita · il cammino,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle"
+04-fine-partita-e-cammino#046b80b7,Fine partita · il cammino,titolo,Il tuo cammino,,titolo: al massimo 3 parole
+04-fine-partita-e-cammino#c38000c9,Fine partita · il cammino,etichetta,{1} punti su {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = lv.dentro · {2} = lv.serve"
+04-fine-partita-e-cammino#39aecb16,Fine partita · il cammino,etichetta,partite,,
+04-fine-partita-e-cammino#d6b8c826,Fine partita · il cammino,etichetta,vinte,,
+04-fine-partita-e-cammino#419c3976,Fine partita · il cammino,etichetta,giochi,,
+04-fine-partita-e-cammino#689daf8e,Fine partita · il cammino,titolo,Traguardi,,titolo: al massimo 3 parole
+04-fine-partita-e-cammino#8fec46fd,Fine partita · il cammino,frase,Resta su questo telefono e non entra nelle classifiche.,,
+04-fine-partita-e-cammino#14834ce5,Fine partita · il cammino,titolo,I tuoi giochi,,titolo: al massimo 3 parole
+04-fine-partita-e-cammino#31669044,Fine partita · il cammino,voce per lettore di schermo,Gioco,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+04-fine-partita-e-cammino#0f343b2b,Fine partita · il cammino,etichetta,Partite,,
+04-fine-partita-e-cammino#5d96345d,Fine partita · il cammino,etichetta,Vinte,,
+04-fine-partita-e-cammino#21cf99a9,Fine partita · il cammino,titolo,Ultime partite,,titolo: al massimo 3 parole
+04-fine-partita-e-cammino#8c7d906c,Fine partita · il cammino,voce per lettore di schermo,: da prendere,,"si sente, non si vede: parole intere, niente sigle"
+04-fine-partita-e-cammino#6538e313,Fine partita · «Controlla la partita»,etichetta,non torna,,
+04-fine-partita-e-cammino#a7b84b86,Fine partita · «Controlla la partita»,etichetta,le cartelle,,
+04-fine-partita-e-cammino#9d5de66d,Fine partita · «Controlla la partita»,etichetta,le figure,,
+04-fine-partita-e-cammino#c6c4b38b,Fine partita · «Controlla la partita»,nome,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = p + 1
+04-fine-partita-e-cammino#2f38c510,Fine partita · «Controlla la partita»,frase,Questo telefono non ha l’impronta del Via!,,
+04-fine-partita-e-cammino#3114e67b,Fine partita · «Controlla la partita»,frase,"{1}, la stessa del Via!",,Lascia {1}: il programma ci mette un valore. {1} = e.impronta.corta
+04-fine-partita-e-cammino#28989297,Fine partita · «Controlla la partita»,frase,"{1}, la stessa vista in partita.",,Lascia {1}: il programma ci mette un valore. {1} = e.impronta.corta
+04-fine-partita-e-cammino#7e18d39e,Fine partita · «Controlla la partita»,frase,Il tuo numero c’è.,,
+04-fine-partita-e-cammino#9d9f9f44,Fine partita · «Controlla la partita»,frase,Il tuo numero è arrivato tardi.,,
+04-fine-partita-e-cammino#d40787cd,Fine partita · «Controlla la partita»,frase,Il tuo numero non c’è.,,
+04-fine-partita-e-cammino#cd3c6fe1,Fine partita · «Controlla la partita»,frase,Il tuo numero non è arrivato in tempo.,,
+04-fine-partita-e-cammino#8b3cf5fe,Fine partita · «Controlla la partita»,frase,Una mossa non torna con il mazzo.,,
+04-fine-partita-e-cammino#8e1dcaa9,Fine partita · «Controlla la partita»,frase,Le carte che hai avuto non tornano.,,
+04-fine-partita-e-cammino#114c43b5,Fine partita · «Controlla la partita»,frase,Le mosse non sono quelle che hai visto.,,
+04-fine-partita-e-cammino#2e36f273,Fine partita · «Controlla la partita»,frase,{1} Le mosse tornano con il mazzo.,,Lascia {1}: il programma ci mette un valore. {1} = tuo
+04-fine-partita-e-cammino#28040ab7,Fine partita · «Controlla la partita»,etichetta,Impronta,,
+04-fine-partita-e-cammino#3833fa00,Fine partita · «Controlla la partita»,etichetta,Carte date,,
+04-fine-partita-e-cammino#fe34e507,Fine partita · «Controlla la partita»,etichetta,Risultato,,
+04-fine-partita-e-cammino#7a9f0197,Fine partita · «Controlla la partita»,frase,Lo stesso del tavolo.,,
+04-fine-partita-e-cammino#b85d2441,Fine partita · «Controlla la partita»,frase,Diverso da quello del tavolo.,,
+04-fine-partita-e-cammino#9f3b75a4,Fine partita · «Controlla la partita»,frase,{1}{2} I computer non aggiungono numeri.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = con.length ? `Hanno aggiunto un numero: ${con.join(', ')}.` : 'Nessun… · {2} = fuori.length ? ` Non hanno risposto in tempo: ${fuori.join(', ')}.` :…"
+04-fine-partita-e-cammino#bc8c7a68,Fine partita · «Controlla la partita»,frase,Hanno aggiunto un numero: {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = con.join(', ')"
+04-fine-partita-e-cammino#d7a3fa43,Fine partita · «Controlla la partita»,frase,Nessun telefono ha aggiunto un numero.,,
+04-fine-partita-e-cammino#70fd7832,Fine partita · «Controlla la partita»,frase,Non hanno risposto in tempo: {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = fuori.join(', ')"
+04-fine-partita-e-cammino#faea25a8,Fine partita · «Controlla la partita»,etichetta,Mano,,
+04-fine-partita-e-cammino#1ba14fa2,Fine partita · «Controlla la partita»,etichetta,Smazzata,,
+04-fine-partita-e-cammino#deb6c858,Fine partita · «Controlla la partita»,titolo,Le carte date,,titolo: al massimo 3 parole
+04-fine-partita-e-cammino#419bf851,Fine partita · «Controlla la partita»,etichetta,In tavola,,
+04-fine-partita-e-cammino#1b9c6239,Fine partita · «Controlla la partita»,etichetta,Briscola,,
+04-fine-partita-e-cammino#12d4dd38,Fine partita · «Controlla la partita»,frase,In {1} qui non vedi {2}: il controllo delle mosse vale lo stesso.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(gameInfo(st.prova.game)?.name || '') · {2} = NON_MOSTRA[st.prova.game] || 'le carte'"
+04-fine-partita-e-cammino#958d73da,Fine partita · «Controlla la partita»,etichetta,le carte,,
+04-fine-partita-e-cammino#2e27096a,Fine partita · «Controlla la partita»,etichetta,Numero di partenza,,
+04-fine-partita-e-cammino#51e95fb1,"Descoin, livello e classifiche",frase,Con l’account ricevi Descoin giocando ed entri nelle classifiche.,,
+04-fine-partita-e-cammino#d74a4f34,"Descoin, livello e classifiche",etichetta,Entra,,
+04-fine-partita-e-cammino#89e269e5,"Descoin, livello e classifiche",etichetta,Sfida di oggi: {1},,Lascia {1}: il programma ci mette un valore. {1} = sf.esito === 'vinto' ? 'vinta' : sf.esito === 'pari' ? 'pari' : 'pers…
+04-fine-partita-e-cammino#7169581c,"Descoin, livello e classifiche",etichetta,vinta,,
+04-fine-partita-e-cammino#c8e3c46f,"Descoin, livello e classifiche",etichetta,pari,,
+04-fine-partita-e-cammino#3a766cb4,"Descoin, livello e classifiche",etichetta,persa,,
+04-fine-partita-e-cammino#a1993a16,"Descoin, livello e classifiche",pulsante,Sfida del giorno: {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(gameInfo(sf.gioco)?.name || sf.gioco) | pulsante: al massimo 2 parole
+04-fine-partita-e-cammino#f3a3cbac,"Descoin, livello e classifiche",voce per lettore di schermo,Con l’account,,"si sente, non si vede: parole intere, niente sigle"
+04-fine-partita-e-cammino#beffcd8f,"Descoin, livello e classifiche",etichetta,<b>{1}</b> Descoin,,"Lascia {1}: il programma ci mette un valore. {1} = p.descoin | Lascia i segni fra < e > come sono (grassetto, a capo)"
+04-fine-partita-e-cammino#72801416,"Descoin, livello e classifiche",etichetta,Livello {1} con l’account,,Lascia {1}: il programma ci mette un valore. {1} = p.livello.livello
+04-fine-partita-e-cammino#4fe7265d,"Descoin, livello e classifiche",etichetta,Classifiche,,compare 3 volte
+04-fine-partita-e-cammino#84258ada,"Descoin, livello e classifiche",etichetta,Bottega: in arrivo,,
+04-fine-partita-e-cammino#85dfa32c,"Descoin, livello e classifiche",etichetta,Account,,
+04-fine-partita-e-cammino#d420aecb,"Descoin, livello e classifiche",etichetta,Hai ricevuto <b>{1}</b> Descoin,,"Lascia {1}: il programma ci mette un valore. {1} = u.descoin | Lascia i segni fra < e > come sono (grassetto, a capo)"
+04-fine-partita-e-cammino#15943292,"Descoin, livello e classifiche",etichetta,Classifica della sfida,,
+04-fine-partita-e-cammino#7195e99d,"Descoin, livello e classifiche",etichetta,Settimana,,
+04-fine-partita-e-cammino#b333e218,"Descoin, livello e classifiche",etichetta,Mese,,
+04-fine-partita-e-cammino#83c96810,"Descoin, livello e classifiche",voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
+04-fine-partita-e-cammino#df402995,"Descoin, livello e classifiche",frase,Le classifiche non si caricano. Riprova tra poco.,,
+04-fine-partita-e-cammino#452a5b78,"Descoin, livello e classifiche",frase,Un momento…,,compare 3 volte
+04-fine-partita-e-cammino#bf53ef33,"Descoin, livello e classifiche",frase,Ancora nessuno: gioca con qualcuno e lo trovi qui.,,
+04-fine-partita-e-cammino#ca0f3fb8,"Descoin, livello e classifiche",frase,Ancora nessuno: in classifica entra chi ha fatto almeno {1} partite.,,Lascia {1}: il programma ci mette un valore. {1} = d.minimo
+04-fine-partita-e-cammino#a3f09453,"Descoin, livello e classifiche",etichetta,<b>{1}</b> su {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = x.vinte · {2} = x.partite | Lascia i segni fra < e > come sono (grassetto, a capo)"
+04-fine-partita-e-cammino#93db7fe2,"Descoin, livello e classifiche",etichetta,ospite,,
+04-fine-partita-e-cammino#17bb83d2,"Descoin, livello e classifiche",frase,Tu e chi ha giocato con te negli ultimi 90 giorni.,,
+04-fine-partita-e-cammino#04f13567,"Descoin, livello e classifiche",frase,"Partite fra persone, almeno {1}.",,Lascia {1}: il programma ci mette un valore. {1} = d.minimo
+04-fine-partita-e-cammino#21e79aa2,"Descoin, livello e classifiche",frase,La sfida del giorno arriva con l’account.,,
+04-fine-partita-e-cammino#107c545b,"Descoin, livello e classifiche",etichetta,Sfida di oggi,,compare 2 volte
+04-fine-partita-e-cammino#3313fc7f,"Descoin, livello e classifiche",frase,La classifica non si carica. Riprova tra poco.,,
+04-fine-partita-e-cammino#f63ecc7f,"Descoin, livello e classifiche",frase,"{1} contro il computer, stesse carte per tutti.",,Lascia {1}: il programma ci mette un valore. {1} = esc(gameInfo(d.gioco)?.name || d.gioco)
+04-fine-partita-e-cammino#d831f56a,"Descoin, livello e classifiche",frase,Ancora nessuno oggi.,,
+04-fine-partita-e-cammino#4d719a01,"Descoin, livello e classifiche",frase,Le classifiche arrivano con l’account.,,
+04-fine-partita-e-cammino#99dc16a9,"Descoin, livello e classifiche",voce per lettore di schermo,Chi,,"si sente, non si vede: parole intere, niente sigle"
+04-fine-partita-e-cammino#148ba18e,"Descoin, livello e classifiche",etichetta,Tutti,,
+04-fine-partita-e-cammino#50349ec1,"Descoin, livello e classifiche",etichetta,Amici,,
+04-fine-partita-e-cammino#b4d82e01,"Descoin, livello e classifiche",voce per lettore di schermo,Periodo,,"si sente, non si vede: parole intere, niente sigle"

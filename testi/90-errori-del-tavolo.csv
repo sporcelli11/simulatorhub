@@ -1,0 +1,59 @@
+﻿id,dove,tipo,testo,nuovo,note
+90-errori-del-tavolo#34bc51ea,Tavolo (server) · errori e nomi,nome del computer,Nonna Ada,,nome di un giocatore finto
+90-errori-del-tavolo#9c934e4f,Tavolo (server) · errori e nomi,nome del computer,Zio Pino,,nome di un giocatore finto
+90-errori-del-tavolo#bf0f8820,Tavolo (server) · errori e nomi,nome del computer,Lella,,nome di un giocatore finto
+90-errori-del-tavolo#66c10f6e,Tavolo (server) · errori e nomi,nome del computer,Tonino,,nome di un giocatore finto
+90-errori-del-tavolo#2c0d557d,Tavolo (server) · errori e nomi,nome del computer,Rosa,,nome di un giocatore finto
+90-errori-del-tavolo#6a031577,Tavolo (server) · errori e nomi,nome del computer,Gigi,,nome di un giocatore finto
+90-errori-del-tavolo#a30dfdbb,Tavolo (server) · errori e nomi,frase,"Nella sfida del giorno gioco, regole e computer sono quelli di tutti. Per un’altra partita torna indietro.",,
+90-errori-del-tavolo#a79570e5,Tavolo (server) · errori e nomi,errore,Un posto lo riprende solo un telefono.,,
+90-errori-del-tavolo#9cd0a45d,Tavolo (server) · errori e nomi,errore,Hai già il tuo posto.,,compare 2 volte
+90-errori-del-tavolo#230e9cca,Tavolo (server) · errori e nomi,errore,Non c’è una partita in corso.,,compare 2 volte
+90-errori-del-tavolo#7613169a,Tavolo (server) · errori e nomi,errore,Chiave non valida.,,compare 2 volte
+90-errori-del-tavolo#c61a9a47,Tavolo (server) · errori e nomi,errore,Troppi codici sbagliati: chiedi al capotavola.,,
+90-errori-del-tavolo#1130285b,Tavolo (server) · errori e nomi,errore,"Codice sbagliato, oppure il posto è ancora collegato.",,
+90-errori-del-tavolo#801cd2b4,Tavolo (server) · errori e nomi,errore,Questo posto è collegato: non si può prendere.,,
+90-errori-del-tavolo#96d13c0f,Tavolo (server) · errori e nomi,errore,Messaggio non valido.,,
+90-errori-del-tavolo#706a2bcc,Tavolo (server) · errori e nomi,errore,Si presentano solo i giocatori.,,
+90-errori-del-tavolo#7625ba4b,Tavolo (server) · errori e nomi,errore,Questo nome non va bene: scegline un altro.,,compare 2 volte
+90-errori-del-tavolo#948c85c8,Tavolo (server) · errori e nomi,errore,Questo tavolo è una sfida del giorno: si gioca da soli.,,
+90-errori-del-tavolo#c9dffb05,Tavolo (server) · errori e nomi,errore,La partita è già iniziata: ti siedi appena finisce.,,
+90-errori-del-tavolo#c683fdf5,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno: ci sono già {1} persone.,,Lascia {1}: il programma ci mette un valore. {1} = TABLE_LIMITS.members
+90-errori-del-tavolo#61c9e402,Tavolo (server) · errori e nomi,errore,Scrivi il tuo nome.,,
+90-errori-del-tavolo#b0119323,Tavolo (server) · errori e nomi,errore,Prima presentati.,,
+90-errori-del-tavolo#4432cb8f,Tavolo (server) · errori e nomi,errore,Sceglie il capotavola.,,
+90-errori-del-tavolo#177a10b8,Tavolo (server) · errori e nomi,errore,C’è una partita in corso.,,compare 11 volte
+90-errori-del-tavolo#1de841d8,Tavolo (server) · errori e nomi,errore,Gioco non disponibile.,,compare 2 volte
+90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 12 volte
+90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
+90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 2 volte
+90-errori-del-tavolo#05e3732d,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è il computer.,,
+90-errori-del-tavolo#46899954,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno.,,
+90-errori-del-tavolo#18ff39fd,Tavolo (server) · errori e nomi,errore,Questo computer non è al tavolo.,,compare 2 volte
+90-errori-del-tavolo#8465f00f,Tavolo (server) · errori e nomi,errore,Livello sconosciuto.,,
+90-errori-del-tavolo#4b796e0a,Tavolo (server) · errori e nomi,errore,Questa persona non è al tavolo.,,compare 2 volte
+90-errori-del-tavolo#68bdf4da,Tavolo (server) · errori e nomi,errore,Scrivi il nome.,,
+90-errori-del-tavolo#7b276a87,Tavolo (server) · errori e nomi,errore,Reazione sconosciuta.,,
+90-errori-del-tavolo#b07c7b14,Tavolo (server) · errori e nomi,errore,Il capotavola ha spento le reazioni.,,
+90-errori-del-tavolo#c8311732,Tavolo (server) · errori e nomi,errore,Dà il via il capotavola.,,
+90-errori-del-tavolo#573a9f0b,Tavolo (server) · errori e nomi,errore,C’è già una partita in corso.,,
+90-errori-del-tavolo#9199c8a5,Tavolo (server) · errori e nomi,errore,Scegli prima un gioco.,,
+90-errori-del-tavolo#0c1f40e7,Tavolo (server) · errori e nomi,errore,Non hai un posto in questa partita.,,compare 2 volte
+90-errori-del-tavolo#221ddc46,Tavolo (server) · errori e nomi,errore,La partita la chiude {1}.,,Lascia {1}: il programma ci mette un valore. {1} = owner.name
+90-errori-del-tavolo#6905cb98,Tavolo (server) · errori e nomi,errore,Le carte le dà {1}.,,Lascia {1}: il programma ci mette un valore. {1} = owner.name
+90-errori-del-tavolo#da559101,Tavolo (server) · errori e nomi,errore,Non c’è niente da aspettare.,,
+90-errori-del-tavolo#b25366da,Tavolo (server) · errori e nomi,errore,Le leghe si giocano al tavolo online.,,
+90-errori-del-tavolo#03cd830b,Tavolo (server) · errori e nomi,errore,Codice della lega non valido.,,
+90-errori-del-tavolo#c82957c1,Tavolo (server) · errori e nomi,errore,La lega non risponde: riprova tra poco.,,
+90-errori-del-tavolo#0a8b88d9,Tavolo (server) · errori e nomi,errore,"Non sei in questa lega, oppure il codice è sbagliato.",,
+90-errori-del-tavolo#14fd369f,Tavolo (server) · errori e nomi,errore,Questa lega è finita.,,
+90-errori-del-tavolo#c9db67f1,Tavolo (server) · errori e nomi,errore,Scegli Aspettiamo o Gioca il computer.,,
+90-errori-del-tavolo#0af56965,Tavolo (server) · errori e nomi,errore,Scegli Normale o Calmo.,,
+90-errori-del-tavolo#8c0f2823,Tavolo (server) · errori e nomi,errore,Le coppie le fa il capotavola.,,
+90-errori-del-tavolo#8f7d5976,Tavolo (server) · errori e nomi,errore,"In questo gioco, con chi è al tavolo, non si gioca a coppie.",,
+90-errori-del-tavolo#9a9e1771,Tavolo (server) · errori e nomi,errore,Ogni coppia ha due persone del tavolo.,,
+90-errori-del-tavolo#5bf1b2ba,Tavolo (server) · errori e nomi,errore,Nessuno chiede più questo posto.,,
+90-errori-del-tavolo#ceb3d492,Tavolo (server) · errori e nomi,errore,Il posto di {1} è di nuovo collegato: resta com’era.,,Lascia {1}: il programma ci mette un valore. {1} = m?.name || 'questa persona'
+90-errori-del-tavolo#8f3fca38,Tavolo (server) · errori e nomi,errore,questa persona,,
+90-errori-del-tavolo#b3daaa55,Tavolo (server) · errori e nomi,errore,Durante la partita il tuo posto resta: puoi rientrare.,,
+90-errori-del-tavolo#338272d1,Tavolo (server) · errori e nomi,errore,Messaggio sconosciuto.,,

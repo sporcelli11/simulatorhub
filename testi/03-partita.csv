@@ -1,0 +1,163 @@
+﻿id,dove,tipo,testo,nuovo,note
+03-partita#a66065ab,Partita · cards,nome,Napoletano,,
+03-partita#f5e41bdc,Partita · cards,frase,"Il mazzo di casa: denari, coppe, spade e bastoni, con fante, cavallo e re.",,
+03-partita#3ea28522,Partita · cards,nome,Moderno,,
+03-partita#36932e2c,Partita · cards,frase,Un seme grande e il numero: si legge bene da lontano.,,
+03-partita#82f7efde,Partita · cards,nome,Francese,,
+03-partita#45ed4224,Partita · cards,frase,"Cuori per coppe, quadri per denari, fiori per bastoni, picche per spade.",,
+03-partita#34aadbd3,Partita · cards,etichetta,Fante,,
+03-partita#42bfcf34,Partita · cards,etichetta,Cavallo,,
+03-partita#e39422d2,Partita · cards,etichetta,Re,,
+03-partita#cf424630,Partita · cards,voce per lettore di schermo,jolly,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#98650f10,Partita · cards,etichetta,Dove serve,,
+03-partita#14d583e4,Partita · cards,etichetta,Sempre,,
+03-partita#afe526a6,Partita · cards,etichetta,Mai,,
+03-partita#cda5e3ca,Partita · cards,voce per lettore di schermo,Scegli il mazzo,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#f610a98f,Partita · cards,voce per lettore di schermo,Numero nell'angolo delle carte napoletane,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#6209383c,Partita · cards,etichetta,Numero nell'angolo,,
+03-partita#0067725f,Partita · numeri e conti,frase,4 giocatori a coppie,,
+03-partita#b5aeba97,Partita · numeri e conti,frase,{1} giocatori (in 4 a coppie),,"Lascia {1}: il programma ci mette un valore. {1} = g.giocatori.replace(/ in coppia$/, '')"
+03-partita#291bd459,Partita · numeri e conti,etichetta,1 giocatore,,
+03-partita#9718597e,Partita · numeri e conti,etichetta,iscritto,,
+03-partita#3cfefad8,Partita · numeri e conti,etichetta,iscritti,,
+03-partita#38516728,Partita · numeri e conti,etichetta,del tavolo,,
+03-partita#eed19e79,Partita · numeri e conti,etichetta,codice {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = di · {2} = [...String(c)].join(' ')"
+03-partita#f4c4ee6e,Partita · numeri e conti,etichetta,punto,,compare 4 volte
+03-partita#2aa83b7b,Partita · numeri e conti,etichetta,punti,,compare 4 volte
+03-partita#eb9d864e,Partita · numeri e conti,etichetta,Ritmo calmo,,
+03-partita#3833b890,Partita · numeri e conti,etichetta,capotavola,,
+03-partita#93db7fe2,Partita · numeri e conti,etichetta,ospite,,
+03-partita#a15a46ba,Partita · numeri e conti,etichetta,computer{1},,Lascia {1}: il programma ci mette un valore. {1} = LIVELLO[p.bot] ? ` ${LIVELLO[p.bot]}` : ''
+03-partita#b8439d38,Partita · numeri e conti,etichetta,scollegato,,
+03-partita#61c9000f,Partita · numeri e conti,etichetta,tocca a te,,
+03-partita#9014563a,Partita · numeri e conti,etichetta,di turno,,
+03-partita#a3da4c63,Partita · numeri e conti,etichetta,tu,,
+03-partita#4b691264,Partita · numeri e conti,etichetta,In corso,,
+03-partita#5e969f9a,Partita · numeri e conti,etichetta,Finita,,
+03-partita#26c7a08e,Partita · numeri e conti,etichetta,Iscrizioni aperte,,
+03-partita#4557a3f7,Partita · numeri e conti,etichetta,Iscrizioni chiuse,,
+03-partita#4d075175,Partita · numeri e conti,etichetta,Conta,,
+03-partita#eae107e1,Partita · numeri e conti,etichetta,Non conta,,
+03-partita#72274688,Partita · numeri e conti,etichetta,Annullata,,
+03-partita#f057dea9,Partita · numeri e conti,etichetta,In arrivo,,
+03-partita#cda19822,Partita · numeri e conti,etichetta,Da giocare,,
+03-partita#d052f6b1,Partita · numeri e conti,etichetta,Pari,,
+03-partita#655eedda,Partita · numeri e conti,etichetta,In attesa,,
+03-partita#0b793615,Partita · numeri e conti,etichetta,Pieno,,
+03-partita#50eb3c87,Partita · numeri e conti,etichetta,Pronti,,
+03-partita#1b28d950,Partita · numeri e conti,etichetta,Seduto,,
+03-partita#eb72a691,Partita · numeri e conti,etichetta,Pronto,,
+03-partita#5d4318e2,Partita · numeri e conti,etichetta,Sta entrando,,
+03-partita#020181e8,Partita · numeri e conti,etichetta,Scollegato,,
+03-partita#b190d61b,Partita · numeri e conti,etichetta,TV collegata,,
+03-partita#70730f18,Partita · numeri e conti,nome,Persone,,
+03-partita#0f343b2b,Partita · numeri e conti,nome,Partite,,
+03-partita#24b3dcff,Partita · numeri e conti,nome,Lega,,compare 2 volte
+03-partita#72e63892,Partita · numeri e conti,nome,persone,,
+03-partita#abbe75ad,"Date, ore e durate",etichetta,circa {1} minuti,,Lascia {1}: il programma ci mette un valore. {1} = a === b || !b ? a : `${a}-${b}`
+03-partita#4abe4efc,"Date, ore e durate",etichetta,"oggi, {1}",,"Lascia {1}: il programma ci mette un valore. {1} = ora(ts, fuso)"
+03-partita#c64ab0ed,"Date, ore e durate",etichetta,oggi alle {1},,"Lascia {1}: il programma ci mette un valore. {1} = ora(ts, fuso)"
+03-partita#b81807cc,"Date, ore e durate",etichetta,"domani, {1}",,"Lascia {1}: il programma ci mette un valore. {1} = ora(ts, fuso)"
+03-partita#d60a2e9d,"Date, ore e durate",etichetta,domani alle {1},,"Lascia {1}: il programma ci mette un valore. {1} = ora(ts, fuso)"
+03-partita#6eccafe0,"Date, ore e durate",etichetta,{1} alle {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = giornoLungo(ts, fuso) · {2} = ora(ts, fuso)"
+03-partita#ece0cae7,"Date, ore e durate",etichetta,inizia {1},,Lascia {1}: il programma ci mette un valore. {1} = q.breve | compare 2 volte
+03-partita#c7f2ba21,"Date, ore e durate",etichetta,alle {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = ora(l.inizio, fuso) · {2} = giornoLungo(l.inizio, fuso)"
+03-partita#cca90c81,"Date, ore e durate",etichetta,fino alle {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = ora(ultimo, fuso) · {2} = giornoLungo(ultimo, fuso)"
+03-partita#c5119afe,"Date, ore e durate",etichetta,fino alle {1},,"Lascia {1}: il programma ci mette un valore. {1} = ora(ultimo, fuso)"
+03-partita#33dda3ba,"Date, ore e durate",etichetta,"fino a domani, {1}",,"Lascia {1}: il programma ci mette un valore. {1} = ora(ultimo, fuso)"
+03-partita#0b426ea7,"Date, ore e durate",etichetta,"fino a {1}, {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = giornoBreve(ultimo, fuso) · {2} = ora(ultimo, fuso)"
+03-partita#6d35ce5a,"Date, ore e durate",etichetta,ultimo giorno,,
+03-partita#09a5bb40,"Date, ore e durate",etichetta,fino a {1},,"Lascia {1}: il programma ci mette un valore. {1} = giornoBreve(ultimo, fuso) | compare 2 volte"
+03-partita#b8b415b8,"Date, ore e durate",etichetta,ultimo giorno: {1},,Lascia {1}: il programma ci mette un valore. {1} = esatta
+03-partita#22872048,"Date, ore e durate",etichetta,giorno,,
+03-partita#aacd348c,"Date, ore e durate",etichetta,giorni,,
+03-partita#e53435e6,"Date, ore e durate",etichetta,minuto,,
+03-partita#61d73c1f,"Date, ore e durate",etichetta,minuti,,
+03-partita#7c309d7a,Partita · frasi comuni a tutti i giochi,frase,Ora non puoi giocarla,,
+03-partita#475fbfbf,Partita · frasi comuni a tutti i giochi,etichetta,Tocca a te,,compare 2 volte
+03-partita#c6c4b38b,Partita · frasi comuni a tutti i giochi,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+03-partita#054e1e66,Partita · frasi comuni a tutti i giochi,etichetta,gioca il computer,,
+03-partita#182cdaaa,Partita · frasi comuni a tutti i giochi,etichetta,(computer),,DA CONTROLLARE: forse non è un testo che si vede
+03-partita#ab4c12a2,Partita · frasi comuni a tutti i giochi,etichetta,Tocca {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(aNome(p.nome)) · {2} = p.bot ? soloVoce(', computer') : ''"
+03-partita#44db0091,Partita · frasi comuni a tutti i giochi,etichetta,", computer",,
+03-partita#4fe66786,Partita · frasi comuni a tutti i giochi,etichetta,Prendi,,
+03-partita#47df5faa,Partita · frasi comuni a tutti i giochi,etichetta,Prende {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
+03-partita#b180651b,Partita · frasi comuni a tutti i giochi,frase,Un attimo…,,
+03-partita#cfed269e,Partita · frasi comuni a tutti i giochi,etichetta,Guardi la partita,,
+03-partita#73e46cd1,Partita · frasi comuni a tutti i giochi,etichetta,il capotavola,,compare 2 volte
+03-partita#a609bf6d,Partita · frasi comuni a tutti i giochi,etichetta,Dà le carte {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
+03-partita#ac5dbca8,Partita · frasi comuni a tutti i giochi,frase,Dà le carte il capotavola,,
+03-partita#1107a9fb,Partita · frasi comuni a tutti i giochi,etichetta,Prossima mano: decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
+03-partita#39f2a27b,Partita · frasi comuni a tutti i giochi,frase,Prossima mano: decide il capotavola,,
+03-partita#cb9202d4,Partita · frasi comuni a tutti i giochi,etichetta,Vincono,,
+03-partita#27b7c809,Partita · frasi comuni a tutti i giochi,etichetta,Vince,,
+03-partita#9c98feae,Partita · frasi comuni a tutti i giochi,etichetta,Noi,,
+03-partita#e71f0cb9,Partita · frasi comuni a tutti i giochi,etichetta,Loro,,
+03-partita#b5ff2d27,Partita · frasi comuni a tutti i giochi,etichetta,Coppia gialla,,compare 2 volte
+03-partita#32963869,Partita · frasi comuni a tutti i giochi,etichetta,Coppia azzurra,,compare 2 volte
+03-partita#b0f8e771,Partita · frasi comuni a tutti i giochi,etichetta,carta,,compare 2 volte
+03-partita#fa7b875b,Partita · frasi comuni a tutti i giochi,etichetta,carte,,compare 2 volte
+03-partita#08ab8c5e,Partita · frasi comuni a tutti i giochi,etichetta,presa,,compare 2 volte
+03-partita#e205428a,Partita · frasi comuni a tutti i giochi,etichetta,prese,,
+03-partita#9b092da3,Partita · frasi comuni a tutti i giochi,etichetta,gettone,,
+03-partita#936f651c,Partita · frasi comuni a tutti i giochi,etichetta,gettoni,,
+03-partita#4f5c3486,Partita · frasi comuni a tutti i giochi,etichetta,vita,,
+03-partita#9907d3c4,Partita · frasi comuni a tutti i giochi,etichetta,vite,,
+03-partita#14655a9b,Partita · frasi comuni a tutti i giochi,etichetta,scopa,,
+03-partita#aacd3103,Partita · frasi comuni a tutti i giochi,etichetta,scope,,
+03-partita#abf1aa4a,Partita · frasi comuni a tutti i giochi,etichetta,mano,,compare 2 volte
+03-partita#c29222e9,Partita · frasi comuni a tutti i giochi,etichetta,mani,,
+03-partita#bd35155d,Partita · frasi comuni a tutti i giochi,etichetta,carta presa,,compare 3 volte
+03-partita#1f0b1e65,Partita · frasi comuni a tutti i giochi,etichetta,carte prese,,compare 4 volte
+03-partita#1c9e7bb1,Partita · frasi comuni a tutti i giochi,pulsante,Altro…,,pulsante: al massimo 2 parole
+03-partita#d3fb434e,Partita · frasi comuni a tutti i giochi,etichetta,Dai le carte,,
+03-partita#12db2942,Partita · frasi comuni a tutti i giochi,etichetta,Fine della smazzata,,
+03-partita#cf70b76e,Partita · frasi comuni a tutti i giochi,etichetta,Mano {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = tot"
+03-partita#36876535,Partita · frasi comuni a tutti i giochi,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = n
+03-partita#d87678dd,Partita · frasi comuni a tutti i giochi,etichetta,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = n
+03-partita#092d200e,Partita · frasi comuni a tutti i giochi,etichetta,smazzata,,
+03-partita#213e6e28,Partita · frasi comuni a tutti i giochi,etichetta,Presa {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = tot"
+03-partita#27945ece,Partita · frasi comuni a tutti i giochi,etichetta,si vince a,,
+03-partita#cb3c2e8e,Partita · telefono,etichetta,TV scollegata,,
+03-partita#ce7112ac,Partita · telefono,pulsante,Ricollega,,pulsante: al massimo 2 parole
+03-partita#e339736d,Partita · telefono,voce per lettore di schermo,Manda una reazione,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#d853370d,Partita · telefono,voce per lettore di schermo,Controlla la partita,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#ac812b18,Partita · telefono,pulsante,Controlla,,pulsante: al massimo 2 parole
+03-partita#2bd57100,Partita · telefono,voce per lettore di schermo,La serata: {1} partite,,"Lascia {1}: il programma ci mette un valore. {1} = s.partite | si sente, non si vede: parole intere, niente sigle"
+03-partita#ec115ae4,Partita · telefono,etichetta,Serata,,
+03-partita#cb752845,Partita · telefono,titolo,{1} partite,,Lascia {1}: il programma ci mette un valore. {1} = s.partite | titolo: al massimo 3 parole
+03-partita#49746dea,Partita · telefono,pulsante,Ancora una,,pulsante: al massimo 2 parole
+03-partita#ebf61490,Partita · telefono,pulsante,Cambia gioco,,pulsante: al massimo 2 parole
+03-partita#0f701479,Partita · telefono,pulsante,Esci,,pulsante: al massimo 2 parole
+03-partita#2035523d,Partita · telefono,pulsante,Ancora una?,,pulsante: al massimo 2 parole
+03-partita#a26b9b74,Partita · telefono,etichetta,Decide,,
+03-partita#67ace399,Partita · telefono,frase,Decide {1} se si gioca ancora,,Lascia {1}: il programma ci mette un valore. {1} = c.nome
+03-partita#0543f9bb,Partita · telefono,etichetta,Decide il capotavola,,
+03-partita#680fbb64,Partita · telefono,frase,Ti siedi alla prossima,,
+03-partita#86de891c,Partita · telefono,etichetta,Ultima presa,,
+03-partita#08ccecb3,Partita · telefono,etichetta,Continua,,
+03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole | compare 2 volte
+03-partita#280600be,Partita · telefono,voce per lettore di schermo,Fine della partita,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+03-partita#b35bced2,Partita · telefono,voce per lettore di schermo,Menu del tavolo {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.code | si sente, non si vede: parole intere, niente sigle"
+03-partita#a1731d73,Partita · telefono,voce per lettore di schermo,Il tavolo,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#e00291a1,Partita · telefono,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#f204afcc,Partita · telefono,voce per lettore di schermo,La partita,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#6a7b17bf,Partita · «Le prese»,pulsante,Le prese,,pulsante: al massimo 2 parole | compare 2 volte
+03-partita#b392a52f,Partita · «Le prese»,etichetta,fanno punto,,
+03-partita#c1ca83f7,Partita · «Le prese»,etichetta,Nessuna carta,,
+03-partita#f015c1f3,Partita · «Le prese»,frase,In tutto {1} carte prese: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c.totale · {2} = tutti"
+03-partita#a03320a4,Partita · «Le prese»,etichetta,In tutto {1} punti: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c.totale · {2} = tutti"
+03-partita#fb54dfec,Partita · turno,etichetta,Desco,,compare 2 volte
+03-partita#b4bcf8ed,Partita · turno,frase,Tocca a te · Desco,,
+03-partita#aa69f9c2,Partita · TV,etichetta,Ancora? Decide,,
+03-partita#8dc77435,Partita · TV,nome,la lega,,
+03-partita#9301a461,Partita · TV,frase,Non conta per la lega {1}: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome · {2} = perche"
+03-partita#a3656778,Partita · TV,etichetta,pari: si rigioca,,
+03-partita#28caee1b,Partita · TV,etichetta,vince il tabellone,,
+03-partita#72cb84e4,Partita · TV,etichetta,passa il turno,,
+03-partita#d297889a,Partita · TV,etichetta,esce dal tabellone,,
+03-partita#eef14abf,Partita · TV,etichetta,{1}{2} {3} di lega,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = p > 0 ? '+' : '' · {2} = p · {3} = p === 1 ? 'punto' : 'punti'"
+03-partita#d1d2df49,Partita · TV,frase,· oltre il limite del giorno,,
+03-partita#28040ab7,Partita · TV,etichetta,Impronta,,
+03-partita#a29bf1d6,Partita · TV,etichetta,impronta del mazzo {1},,"Lascia {1}: il programma ci mette un valore. {1} = [...c.replace(' ', '')].join(' ')"
+03-partita#e9891cde,Partita · TV,etichetta,Tavolo,,

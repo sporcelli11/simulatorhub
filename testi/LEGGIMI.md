@@ -1,0 +1,119 @@
+# I testi di Desco
+
+Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **2550 testi** in **36 file**, uno per
+schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
+
+Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
+nell'app con un comando.
+
+## Come sono fatti i file
+
+Ogni file è una tabella. Ogni riga è un testo.
+
+| Colonna | Che cosa c'è | Si tocca? |
+|---|---|---|
+| `id` | Il codice della riga. Serve a ritrovare il testo nell'app. | No |
+| `dove` | La schermata o il gioco. | No |
+| `tipo` | Pulsante, titolo, frase, avviso, errore, regola, voce per lettore di schermo… | No |
+| `testo` | Il testo di oggi. | No |
+| `nuovo` | **Il tuo testo.** Vuota vuol dire «resta com'è». | **Sì** |
+| `note` | Avvisi per quella riga: segnaposto, lunghezza. | No |
+
+## Come cambiare un testo
+
+Scegli il modo più comodo.
+
+**Su GitHub, senza scaricare niente**
+
+1. Apri il file della schermata (per esempio `01-inizio-e-menu.csv`).
+2. Tocca la matita in alto a destra.
+3. Trova la riga. Le colonne sono separate da virgole: il testo nuovo va fra la penultima e l'ultima virgola della riga.
+4. Se il testo nuovo contiene una virgola, mettilo fra virgolette doppie: `"Prima pesca, poi scarta."`
+5. Tocca «Commit changes».
+
+**Con un foglio di calcolo (più comodo per tanti testi)**
+
+1. Apri il file su GitHub e tocca «Download raw file» (la freccia in giù).
+2. Aprilo con Google Fogli (File → Importa) o con Excel.
+3. Scrivi nella colonna `nuovo`.
+4. Salva come CSV (in Google Fogli: File → Scarica → Valori separati da virgola).
+5. Ricarica il file su GitHub («Add file» → «Upload files») oppure mandalo all'agente in chat.
+
+**In chat**
+
+Scrivi all'agente il testo di oggi e quello che vuoi al suo posto. Vale anche un elenco.
+
+## Che cosa non toccare
+
+- **La colonna `id`** e la colonna `testo`: servono a ritrovare la riga. Se cambiano, la riga viene rifiutata.
+- **I segnaposto `{1}`, `{2}`…**: al loro posto il programma mette un nome o un numero. Per esempio in
+  «Tocca a {1}» il programma scrive «Tocca a Lucia». Nel testo nuovo devono esserci tutti, una volta ciascuno. Puoi
+  spostarli nella frase. La colonna `note` dice che cosa sono.
+- **I segni fra `<` e `>`**, come `<b>` e `</b>` (grassetto): lasciali attorno alle parole giuste.
+- Nelle regole `**parola**` vuol dire grassetto.
+
+## Da sapere
+
+- Lo stesso testo può comparire in più file (per esempio «Indietro»). Ogni file ha la sua riga: se vuoi cambiarlo
+  dappertutto, cambialo in ogni file. Dentro lo stesso file compare una volta sola, e la nota dice quante volte è usato.
+- Le parole dei conti hanno due righe, singolare e plurale: «carta» e «carte», «punto» e «punti».
+- Una riga con la nota «DA CONTROLLARE» forse non è un testo che si vede: nel dubbio lasciala vuota.
+- Il tipo «etichetta» vuol dire poche parole: spesso è un pulsante o un dato. Tienile corte come sono.
+- Alcune frasi sono in pezzi, perché in mezzo c'è un link o un nome: «Ho letto l’» e «informativa» sono due righe.
+- I pulsanti hanno poco spazio: al massimo due parole. I titoli al massimo tre.
+- L'apostrofo giusto è ’ (quello curvo). Se scrivi ' viene corretto da solo.
+
+## Come arrivano nell'app
+
+1. Tu riempi la colonna `nuovo` e lo dici all'agente.
+2. L'agente lancia `npm run testi:applica -- --prova`: vede che cosa cambierebbe, senza toccare niente.
+3. Poi `npm run testi:applica`: i testi entrano nell'app. Le righe che non vanno (un segnaposto mancante, un testo
+   che nel frattempo è cambiato) restano fuori e l'agente ti dice quali e perché.
+4. L'agente controlla che le prove passino e pubblica.
+5. I file di questa cartella si rigenerano: il testo nuovo passa nella colonna `testo` e `nuovo` torna vuota.
+
+Per rigenerare i file dopo che l'app è cambiata: `npm run testi:estrai`. I testi nuovi già scritti e non ancora
+applicati restano al loro posto.
+
+## I file
+
+| File | Che cosa contiene | Righe |
+|---|---|---|
+| [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 108 |
+| [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 182 |
+| [`03-partita.csv`](03-partita.csv) | La partita: frasi comuni a tutti i giochi, conti, TV | 162 |
+| [`04-fine-partita-e-cammino.csv`](04-fine-partita-e-cammino.csv) | Fine partita, «Controlla la partita», cammino, Descoin | 89 |
+| [`05-pagina-delle-regole.csv`](05-pagina-delle-regole.csv) | La pagina delle regole (la cornice, non le regole) | 39 |
+| [`06-leghe.csv`](06-leghe.csv) | Leghe tra amici | 271 |
+| [`07-account.csv`](07-account.csv) | Account | 51 |
+| [`08-tv-e-trasmissione.csv`](08-tv-e-trasmissione.csv) | Collega la TV | 25 |
+| [`10-gioco-briscola.csv`](10-gioco-briscola.csv) | Briscola: partita, scelte prima del via, errori di mossa | 51 |
+| [`10-gioco-burraco.csv`](10-gioco-burraco.csv) | Burraco: partita, scelte prima del via, errori di mossa | 130 |
+| [`10-gioco-cucu.csv`](10-gioco-cucu.csv) | Cucù: partita, scelte prima del via, errori di mossa | 136 |
+| [`10-gioco-mercante-in-rete.csv`](10-gioco-mercante-in-rete.csv) | Mercante in rete: partita, scelte prima del via, errori di mossa | 159 |
+| [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 44 |
+| [`10-gioco-scala-40.csv`](10-gioco-scala-40.csv) | Scala 40: partita, scelte prima del via, errori di mossa | 120 |
+| [`10-gioco-scopa.csv`](10-gioco-scopa.csv) | Scopa: partita, scelte prima del via, errori di mossa | 65 |
+| [`10-gioco-scopone.csv`](10-gioco-scopone.csv) | Scopone: partita, scelte prima del via, errori di mossa | 71 |
+| [`10-gioco-sette-e-mezzo.csv`](10-gioco-sette-e-mezzo.csv) | Sette e mezzo: partita, scelte prima del via, errori di mossa | 117 |
+| [`10-gioco-tombola.csv`](10-gioco-tombola.csv) | Tombola: partita, scelte prima del via, errori di mossa | 49 |
+| [`10-gioco-tressette.csv`](10-gioco-tressette.csv) | Tressette: partita, scelte prima del via, errori di mossa | 88 |
+| [`20-catalogo.csv`](20-catalogo.csv) | Catalogo: nomi dei giochi, frasi brevi, famiglie | 71 |
+| [`30-regole-briscola.csv`](30-regole-briscola.csv) | Regole di Briscola | 32 |
+| [`30-regole-burraco.csv`](30-regole-burraco.csv) | Regole di Burraco | 41 |
+| [`30-regole-comuni.csv`](30-regole-comuni.csv) | Regole: frasi comuni a più giochi | 3 |
+| [`30-regole-cucu.csv`](30-regole-cucu.csv) | Regole di Cucù | 28 |
+| [`30-regole-mercante-in-rete.csv`](30-regole-mercante-in-rete.csv) | Regole di Mercante in rete | 28 |
+| [`30-regole-rubamazzo.csv`](30-regole-rubamazzo.csv) | Regole di Rubamazzo | 31 |
+| [`30-regole-scala-40.csv`](30-regole-scala-40.csv) | Regole di Scala 40 | 39 |
+| [`30-regole-scopa.csv`](30-regole-scopa.csv) | Regole di Scopa | 33 |
+| [`30-regole-scopone.csv`](30-regole-scopone.csv) | Regole di Scopone | 32 |
+| [`30-regole-sette-e-mezzo.csv`](30-regole-sette-e-mezzo.csv) | Regole di Sette e mezzo | 34 |
+| [`30-regole-tombola.csv`](30-regole-tombola.csv) | Regole di Tombola | 32 |
+| [`30-regole-tressette.csv`](30-regole-tressette.csv) | Regole di Tressette | 43 |
+| [`40-giocatore.csv`](40-giocatore.csv) | Giocatore: traguardi, reazioni, frasi pronte | 47 |
+| [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
+| [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
+| [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 58 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 2550 |
