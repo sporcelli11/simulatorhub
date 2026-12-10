@@ -35,13 +35,16 @@ const TANTE_VENDITE = 10;
  *  .mr-tantissime. Uguale a TANTE_VENDITE: con i nomi delle carte, da 10 a 12 vendite su una riga ciascuna arrivavano
  *  ancora ai posti (hub-partita B-7, 1 volta su 4). */
 const TANTISSIME_VENDITE = 10;
+/** Da qui (TV) le vendite sono una folla: del prezzo restano il gettone e il numero (la parola è nell'etichetta), così
+ *  stanno in tre righe e non salgono sopra i posti (audit visivo del 10/12: 25 vendite in otto). */
+const FOLLA_VENDITE = 16;
 const prizeOrd = (v, index) => `${v.prizes.length - index}°<span class="mr-premio-parola"> premio</span>`;
 
 /** Una figura scoperta. */
 export function figHTML(id, { tag = 'div', extra = '', attrs = '' } = {}){
   const f = figura(id);
   if (!f) return '';
-  return `<${tag} class="mr-fig ${extra}" style="background:${f.colore}" data-fig="${f.id}" ${attrs}><span class="mr-emoji" aria-hidden="true">${f.emoji}</span><span class="mr-fig-nome">${f.nome}</span></${tag}>`;
+  return `<${tag} class="mr-fig ${extra}" style="background:${f.colore}" data-fig="${f.id}" ${attrs}><span class="mr-emoji" aria-hidden="true">${f.emoji}</span><span class="mr-fig-nome">${f.nome.replace('’', '’<wbr>')}</span></${tag}>`;
 }
 const backHTML = (extra = '') => `<div class="mr-fig mr-dorso ${extra}" aria-hidden="true"></div>`;
 const figs = (cards, extra = '') => cards.map((c) => figHTML(c, { extra })).join('');
@@ -138,7 +141,7 @@ export default {
       // carte in vendita: valutazione 38, niente numeri nudi accanto alle figure)
       const minis = v.hands[i].map((c) => `<span class="mr-mini ${price(c) != null ? 'mr-vende' : ''}" title="${nomeFigura(c)}">${figura(c).emoji}</span>`).join('');
       const mark = v.lot?.by === i ? 'mr-offre' : lastLost === i ? 'mr-colpito' : '';
-      return `<div class="mr-posto ${mark} ${v.hands[i].length ? '' : 'mr-senza'}">
+      return `<div class="t-posto mr-posto ${mark} ${v.hands[i].length ? '' : 'mr-senza'}">
         <span class="mr-chi chi${conSegno(st, i)}">${pedina(st, i)}<span class="mr-nome chi-nome">${who(st, i)}</span>${segniPosto(st, i)}${i === v.mercante ? targhetta('Mercante', { tono: 'attenzione', classe: 'mr-ruolo' }) : ''}</span>
         <span class="mr-conti conti-riga">${conta('gettone', v.chips[i], coinsText(v.chips[i]), { piccola: true, classe: 'mr-gettoni' })}${v.hands[i].length ? conta('carte', v.hands[i].length, cardsText(v.hands[i].length), { piccola: true, classe: 'mr-conta' }) : ''}</span>
         <span class="mr-minis" role="img" aria-label="Carte di ${who(st, i)}: ${v.hands[i].length ? names(v.hands[i]) : 'nessuna'}">${minis}</span></div>`;
@@ -148,7 +151,7 @@ export default {
     const doppie = iniziali(st);
     const sale = v.offers.length ? `<div class="mr-vendite" role="group" aria-label="In vendita tra giocatori">${etichetta('In vendita')}${v.offers.map((o) => offertaHTML(st, o, doppie)).join('')}</div>` : '';
     const cols = colsFor(seats.length);
-    return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : ''}${v.offers.length >= TANTE_VENDITE ? ' mr-tante' : ''}${v.offers.length >= TANTISSIME_VENDITE ? ' mr-tantissime' : ''}">
+    return `<div class="mr mr-f-${v.phase} mr-c${cols}${seats.length > cols ? ' mr-file' : ''} ${seats.length > 10 ? 'mr-molti' : ''}${v.offers.length >= TANTE_VENDITE ? ' mr-tante' : ''}${v.offers.length >= TANTISSIME_VENDITE ? ' mr-tantissime' : ''}${v.offers.length >= FOLLA_VENDITE ? ' mr-folla' : ''}${seats.length > 3 ? ' mr-scorre' : ''}">
       <div class="mr-testa">
         <div class="mr-monte">${etichetta('In tavola')}<b>${gett(v.pot)}</b></div>
         <div class="mr-premi" role="group" aria-label="Carte premio">${prizesHTML(st)}</div>

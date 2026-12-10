@@ -186,7 +186,7 @@ function sideHTML(st, team, { where, drops = false }){
   const people = seatsOf(v, team).filter((seat) => seat !== me).map((seat) => {
     const turn = v.phase === 'play' && v.turn === seat;
     const covered = v.covered[seat] ? ', pozzetto coperto' : '';
-    return `<span class="bu-chi chi${turn ? ' turno' : ''}${conSegno(st, seat)}">${pedina(st, seat)}<span class="bu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}${conta('carte', v.handCounts[seat], `${count(v.handCounts[seat], 'carta', 'carte')}${covered}`, { piccola: true })}</span>`;
+    return `<span class="t-posto bu-chi chi${turn ? ' turno' : ''}${conSegno(st, seat)}">${pedina(st, seat)}<span class="bu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}${conta('carte', v.handCounts[seat], `${count(v.handCounts[seat], 'carta', 'carte')}${covered}`, { piccola: true })}</span>`;
   }).join('');
   const pz = v.pozzetto[team];
   const fatto = melds.some((m) => m.burraco);
@@ -195,18 +195,18 @@ function sideHTML(st, team, { where, drops = false }){
   // verbo senza oggetto); sul telefono solo il pozzetto preso (il burraco fatto lo dicono l'anello d'oro e il gioco)
   // il pozzetto preso si annuncia una volta per mano (13 §5, livello 2), sulla parte di chi l'ha preso
   const pozzScena = pz ? scena({ livello: 2, titolo: 'Pozzetto', sotto: v.last?.pozzetto && v.teams[v.last.seat] === team && v.last.seat !== me ? nameOf(st, v.last.seat) : '', chiave: `bu-${v.deal}-pozzetto-${team}` }) : '';
-  const pozz = `${pozzScena}${targhetta(pz ? 'Pozzetto preso' : 'Pozzetto da prendere', { ico: 'pozzetto', tono: pz ? 'ok' : 'spento', classe: `bu-stato bu-stato-pozzetto${pz ? ' bu-fatto' : ''}` })}`
+  const pozz = `${pozzScena}${targhetta(pz ? 'Pozzetto preso' : 'Pozzetto da prendere', { ico: 'pozzetto', tono: pz ? 'ok' : 'spento', voce: pz ? 'Pozzetto preso' : 'Pozzetto da prendere', classe: `bu-stato bu-stato-pozzetto${pz ? ' bu-fatto' : ''}` })}`
     + targhetta(fatto ? 'Burraco fatto' : 'Burraco da fare', { ico: 'burraco', tono: fatto ? 'ok' : 'spento', classe: `bu-stato bu-stato-burraco${fatto ? ' bu-fatto' : ''}` });
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
   const nuovo = drops ? `<button type="button" class="bu-nuovo" data-drop="${NUOVO}" aria-label="Gioco nuovo: porta qui le carte alzate">${icona('piu')}</button>` : '';
   const list = melds.length || nuovo
     ? melds.map((m) => meldHTML(m, { drop: drops, recent: m.id === recent, deal: v.deal })).join('') + nuovo
     : '<span class="bu-vuoto">Nessun gioco</span>';
-  // --peso: quanto spazio in altezza chiede la parte sul telefono (colonne, colonne.js): la colonna più lunga
-  const lunga = Math.max(1, ...melds.map((m) => m.cards.length));
-  return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}" style="--peso:${(1.6 + 0.42 * (lunga - 1)).toFixed(2)}" aria-label="Giochi di ${esc(teamName(st, team))}">
-    <header class="bu-testa" data-accanto>${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
-    <div class="bu-giochi" data-colonne>${list}</div></section>`;
+  // tavolo comune (11 §4.6): ogni parte è un'area del panno con la sua testa (chi è, il pozzetto, i punti della coppia)
+  // e sotto i suoi giochi, ognuno un ventaglio; sul telefono l'area scorre dentro di sé (style.css)
+  return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}${melds.length > 11 ? ' bu-pieno' : ''}" aria-label="Giochi di ${esc(teamName(st, team))}">
+    <header class="bu-testa">${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
+    <div class="bu-giochi">${list}</div></section>`;
 }
 
 /** Il centro: tallone, pozzetti, monte degli scarti. Nel tuo turno (telefono) tallone e scarti sono le sorgenti dei
@@ -228,7 +228,7 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   const cls = `bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}`;
   return `<div class="bu-centro">
     ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Tallone, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
-    <div class="bu-mucchio bu-pozzetti" role="group" aria-label="Pozzetti da prendere: ${v.pozzettiLeft}">${backHTML(FR52).repeat(v.pozzettiLeft) || '<span class="bu-posto" aria-hidden="true"></span>'}${contaParola(v.pozzettiLeft, v.pozzettiLeft === 1 ? 'pozzetto' : 'pozzetti', '', { piccola: true, nascosta: true, classe: 'bu-pozzetti-n' })}</div>
+    <div class="bu-mucchio bu-pozzetti" role="group" aria-label="Pozzetti da prendere: ${v.pozzettiLeft}"><span class="bu-pila">${backHTML(FR52).repeat(v.pozzettiLeft) || '<span class="bu-posto" aria-hidden="true"></span>'}</span>${contaParola(v.pozzettiLeft, v.pozzettiLeft === 1 ? 'pozzetto' : 'pozzetti', '', { piccola: true, nascosta: true, classe: 'bu-pozzetti-n' })}</div>
     ${raccogli ? `<button type="button" class="${cls}" data-trascina="${POZZO}" data-act="raccogli" aria-label="Prendi gli scarti: ${count(v.pile.length, 'carta', 'carte')}${cima}">${scarti}</button>`
     : `<div class="${cls}"${scarta ? ` data-drop="${POZZO}"` : ''}>${scarti}</div>`}
     ${lastText(st) ? `<p class="bu-ultima">${lastText(st)}</p>` : ''}
