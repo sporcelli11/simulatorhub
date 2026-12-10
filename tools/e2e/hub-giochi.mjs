@@ -111,10 +111,12 @@ async function runGame(id){
         if (nc && (Math.random() < 0.7 || !buttons.length)){
           // un tocco; il secondo solo se la carta è rimasta «scelta» (doppio tocco)
           const play = await cards.nth(Math.floor(Math.random() * nc)).getAttribute('data-play');
-          await p.locator(`[data-play="${play}"]`).first().click().catch(() => {});
+          // le carte in mano si coprono: si tocca il lato sinistro, che si vede sempre (al centro il tocco finiva sulla
+          // carta accanto e la prova aspettava 30 secondi a carta)
+          await p.locator(`[data-play="${play}"]`).first().click({ position: { x: 7, y: 24 }, timeout: 3000 }).catch(() => {});
           await p.waitForTimeout(60);
           const scelta = p.locator(`[data-play="${play}"].scelta`);
-          if (await scelta.count()) await scelta.first().click().catch(() => {});
+          if (await scelta.count()) await scelta.first().click({ position: { x: 7, y: 24 }, timeout: 3000 }).catch(() => {});
           // più mosse con la stessa carta (10 §4): la carta resta alzata e si tocca uno dei punti d'arrivo accesi
           await p.waitForTimeout(60);
           const accesi = p.locator('.tel [data-drop].acceso');
