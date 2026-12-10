@@ -1,0 +1,137 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-cucu#8a3de9cb,Cucù · regole del motore,etichetta,si rigioca,,
+10-gioco-cucu#a1141b86,Cucù · regole del motore,etichetta,vincono insieme,,
+10-gioco-cucu#f3b8ebff,Cucù · regole del motore,etichetta,da sole,,
+10-gioco-cucu#faab2a82,Cucù · regole del motore,etichetta,ognuno la sua,,
+10-gioco-cucu#404b90de,Cucù · regole del motore,nome,Cucù,,
+10-gioco-cucu#f5375d58,Cucù · scelte prima del via,opzione (domanda),Vite a testa,,domanda breve
+10-gioco-cucu#ea567c20,Cucù · scelte prima del via,opzione (scelta),3 vite,,
+10-gioco-cucu#bfa71eb7,Cucù · scelte prima del via,opzione (scelta),5 vite,,
+10-gioco-cucu#6f208e9f,Cucù · scelte prima del via,opzione (spiegazione),Con 5 vite la partita dura di più. Le vite sono segnalini senza valore.,,
+10-gioco-cucu#a4c549e1,Cucù · scelte prima del via,opzione (domanda),Se il mazziere ha un re,,domanda breve
+10-gioco-cucu#98bd5048,Cucù · scelte prima del via,opzione (scelta),Si gioca lo stesso,,
+10-gioco-cucu#7e8267ed,Cucù · scelte prima del via,opzione (scelta),La mano finisce subito,,
+10-gioco-cucu#d9647a7f,Cucù · scelte prima del via,opzione (spiegazione),Con «La mano finisce subito» il mazziere mostra il re e nessuno scambia la carta.,,
+10-gioco-cucu#3985f443,Cucù · scelte prima del via,opzione (domanda),Asso di denari,,domanda breve
+10-gioco-cucu#b0cf3bc1,Cucù · scelte prima del via,opzione (scelta),Come le altre carte,,compare 2 volte
+10-gioco-cucu#25603252,Cucù · scelte prima del via,opzione (scelta),Fa perdere due vite,,
+10-gioco-cucu#e54edc57,Cucù · scelte prima del via,opzione (spiegazione),Chi resta con l’asso di denari perde due vite invece di una.,,
+10-gioco-cucu#c68671d1,Cucù · scelte prima del via,opzione (domanda),Re di denari,,domanda breve
+10-gioco-cucu#39faf324,Cucù · scelte prima del via,opzione (scelta),Fa riprendere una vita,,
+10-gioco-cucu#a783f07e,Cucù · scelte prima del via,opzione (spiegazione),"Chi finisce la mano con il re di denari riprende una vita, se ne ha perse.",,
+10-gioco-cucu#63e2363d,Cucù · scelte prima del via,opzione (domanda),Il cavallo fa saltare lo scambio?,,domanda breve
+10-gioco-cucu#816c52fd,Cucù · scelte prima del via,opzione (scelta),No,,
+10-gioco-cucu#13ba2ac2,Cucù · scelte prima del via,opzione (scelta),Sì,,
+10-gioco-cucu#dd777d9a,Cucù · scelte prima del via,opzione (spiegazione),"Sì: se chi deve scambiare con te ha un cavallo, lo mostra e scambi con chi viene dopo. Se il cavallo è del mazziere, prendi una carta dal mazzo.",,
+10-gioco-cucu#6ba6f602,Cucù · scelte prima del via,opzione (domanda),Se tutti perdono l’ultima vita insieme,,domanda breve
+10-gioco-cucu#a37adfda,Cucù · scelte prima del via,opzione (scelta),Si rigioca la mano,,compare 2 volte
+10-gioco-cucu#d3df0656,Cucù · scelte prima del via,opzione (scelta),Vincono insieme,,
+10-gioco-cucu#258a00c4,Cucù · scelte prima del via,opzione (spiegazione),"Capita alla fine, quando restano in pochi.",,
+10-gioco-cucu#a174159f,Cucù · scelte prima del via,opzione (domanda),Le carte a fine mano,,domanda breve
+10-gioco-cucu#3a0f0f65,Cucù · scelte prima del via,opzione (scelta),Si girano da sole,,
+10-gioco-cucu#076c27d8,Cucù · scelte prima del via,opzione (scelta),Ognuno gira la sua,,
+10-gioco-cucu#58c446e8,Cucù · scelte prima del via,opzione (spiegazione),"Con «Ognuno gira la sua» giri tu la tua carta. Se qualcuno manca, uno di voi le gira tutte.",,
+10-gioco-cucu#c1c2b9f9,Cucù · regole del motore,errore,La partita è finita.,,
+10-gioco-cucu#97475cc8,Cucù · regole del motore,errore,La mano non è ancora finita.,,
+10-gioco-cucu#9abf43f0,Cucù · regole del motore,errore,Le carte si girano alla fine del giro.,,
+10-gioco-cucu#2b9e4f7d,Cucù · regole del motore,errore,Non hai una carta da girare.,,
+10-gioco-cucu#a4018cde,Cucù · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-cucu#24f35c63,Cucù · regole del motore,errore,Dopo il mazziere non c’è nessuno: puoi cambiare la carta con il mazzo.,,
+10-gioco-cucu#320c5f2d,Cucù · regole del motore,errore,Con il mazzo cambia solo il mazziere.,,
+10-gioco-cucu#7ae855bd,Cucù · regole del motore,errore,Il mazzo è finito.,,
+10-gioco-cucu#61ee9b6b,Cucù · regole del motore,errore,Questa mossa non esiste nel Cucù.,,
+10-gioco-cucu#c6c4b38b,Cucù · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-cucu#1c2a37f5,Cucù · partita,etichetta,il 2,,
+10-gioco-cucu#07d17518,Cucù · partita,etichetta,il 3,,
+10-gioco-cucu#a551d505,Cucù · partita,etichetta,il 4,,
+10-gioco-cucu#9fe2810f,Cucù · partita,etichetta,il 5,,
+10-gioco-cucu#c9d53654,Cucù · partita,etichetta,il 6,,
+10-gioco-cucu#5f5a5e47,Cucù · partita,etichetta,il 7,,
+10-gioco-cucu#b7705d34,Cucù · partita,etichetta,il fante,,
+10-gioco-cucu#0a8d825c,Cucù · partita,etichetta,il cavallo,,
+10-gioco-cucu#74107849,Cucù · partita,etichetta,il re,,compare 2 volte
+10-gioco-cucu#ef0f0c9d,Cucù · partita,etichetta,1 vita,,
+10-gioco-cucu#52c13ea7,Cucù · partita,etichetta,da girare,,
+10-gioco-cucu#d42f4a3a,Cucù · partita,frase,una carta da girare,,
+10-gioco-cucu#a4e48d3e,Cucù · partita,etichetta,{1} carte da girare,,Lascia {1}: il programma ci mette un valore. {1} = n
+10-gioco-cucu#5384a0ce,Cucù · partita,frase,Ognuno gira la sua <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = restano(da.length) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-cucu#43f2195a,Cucù · partita,etichetta,{1} {2} il cavallo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = names(st, l.salti) · {2} = l.salti.length === 1 ? 'ha' : 'hanno'"
+10-gioco-cucu#a3c79248,Cucù · partita,frase,{1}: {2} ha scambiato con {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = cavalli · {2} = who · {3} = esc(nameOf(st, l.to))"
+10-gioco-cucu#7c20208b,Cucù · partita,frase,{1}: {2} ha preso una carta dal mazzo.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = cavalli · {2} = who"
+10-gioco-cucu#c891d730,Cucù · partita,frase,{1}: niente scambio.,,Lascia {1}: il programma ci mette un valore. {1} = cavalli
+10-gioco-cucu#819ac70e,Cucù · partita,frase,{1}. Cucù! {2} ha il re: niente scambio.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = cavalli · {2} = esc(nameOf(st, l.to))"
+10-gioco-cucu#13866f3e,Cucù · partita,frase,{1} tiene la sua carta.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-cucu#75b07adb,Cucù · partita,frase,{1} ha scambiato con {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = esc(nameOf(st, l.to))"
+10-gioco-cucu#8e3ee323,Cucù · partita,frase,Cucù! {1} ha il re: niente scambio.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.to))"
+10-gioco-cucu#cfaf56b7,Cucù · partita,frase,{1} ha cambiato la carta con il mazzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-cucu#1364eb66,Cucù · partita,frase,Dal mazzo è uscito un re: {1} tiene la sua carta.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-cucu#07209c68,Cucù · partita,frase,Il mazziere {1} ha un re: la mano si chiude subito.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-cucu#56f9ab3e,Cucù · partita,frase,tiene o cambia con il mazzo,,
+10-gioco-cucu#73d903ed,Cucù · partita,etichetta,tiene o scambia,,
+10-gioco-cucu#86bbb8ae,Cucù · partita,frase,Si girano le carte,,compare 2 volte
+10-gioco-cucu#280600be,Cucù · partita,etichetta,Fine della partita,,
+10-gioco-cucu#c4abb395,Cucù · partita,frase,Tutti all’ultima vita e pari: si rigioca la mano.,,
+10-gioco-cucu#6503ec82,Cucù · partita,frase,{1}La più bassa è {2}: {3} {4}.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = lastText(st) && st.view.last?.type !== 'tiene' ? `${lastText(st)} ` :… · {2} = RANK[s.low] · {3} = s.losers.length === 1 ? 'perde una vita' : 'perdono una vita' · {4} = names(st, s.losers)"
+10-gioco-cucu#858351e8,Cucù · partita,etichetta,perde una vita,,compare 2 volte
+10-gioco-cucu#4776f4e5,Cucù · partita,etichetta,perdono una vita,,
+10-gioco-cucu#d011d56d,Cucù · partita,etichetta,Esce,,
+10-gioco-cucu#f1bd2548,Cucù · partita,etichetta,Escono,,
+10-gioco-cucu#ddf2c170,Cucù · partita,frase,Vincono insieme {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
+10-gioco-cucu#3dec97ab,Cucù · partita,frase,Vince {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
+10-gioco-cucu#6aab663e,Cucù · partita,etichetta,perde due vite,,
+10-gioco-cucu#d52d2bb5,Cucù · partita,etichetta,+1 vita,,
+10-gioco-cucu#3e7b998a,Cucù · partita,etichetta,guadagna una vita,,
+10-gioco-cucu#8779b017,Cucù · partita,etichetta,Tiene,,compare 2 volte
+10-gioco-cucu#c082ed23,Cucù · partita,etichetta,Scambiato,,
+10-gioco-cucu#db7238ba,Cucù · partita,etichetta,ha scambiato,,
+10-gioco-cucu#c0b0be42,Cucù · partita,etichetta,Niente scambio,,
+10-gioco-cucu#48d15326,Cucù · partita,frase,"ha chiesto lo scambio: cucù, niente scambio",,
+10-gioco-cucu#1678d624,Cucù · partita,etichetta,Dal mazzo,,compare 3 volte
+10-gioco-cucu#cc963787,Cucù · partita,frase,ha cambiato con il mazzo,,
+10-gioco-cucu#4156e2d9,Cucù · partita,frase,re nel mazzo: tiene,,
+10-gioco-cucu#e28e0620,Cucù · partita,frase,il mazziere ha il cavallo: ha preso una carta dal mazzo,,
+10-gioco-cucu#90b2ae8f,Cucù · partita,etichetta,Fuori,,compare 2 volte
+10-gioco-cucu#694798f5,Cucù · partita,etichetta,Si rigioca,,
+10-gioco-cucu#093bdf88,Cucù · partita,etichetta,Vince insieme,,
+10-gioco-cucu#206db924,Cucù · partita,frase,due vite perse: fuori,,
+10-gioco-cucu#27b7c809,Cucù · partita,etichetta,Vince,,
+10-gioco-cucu#d569ac8d,Cucù · partita,etichetta,Salvo,,
+10-gioco-cucu#8d47746b,Cucù · partita,etichetta,Sceglie,,
+10-gioco-cucu#164e026a,Cucù · partita,etichetta,Da girare,,
+10-gioco-cucu#69b21aee,Cucù · partita,frase,deve girare la sua carta,,
+10-gioco-cucu#42bfcf34,Cucù · partita,etichetta,Cavallo,,
+10-gioco-cucu#411ca038,Cucù · partita,frase,ha il cavallo: lo scambio salta,,
+10-gioco-cucu#0ce8b9a2,Cucù · partita,frase,Cucù!,,compare 2 volte
+10-gioco-cucu#e3762de1,Cucù · partita,frase,ha il re: cucù,,
+10-gioco-cucu#36876535,Cucù · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.hand
+10-gioco-cucu#abf1aa4a,Cucù · partita,etichetta,mano,,
+10-gioco-cucu#4ac9ef7f,Cucù · partita,etichetta,Mazziere,,
+10-gioco-cucu#dc2f9504,Cucù · partita,frase,Cavallo!,,
+10-gioco-cucu#6e4ff5e1,Cucù · partita,frase,La carta più bassa perde una vita. Il re dice «cucù» e non si scambia. Vite: segnalini senza valore.,,
+10-gioco-cucu#a7f9d760,Cucù · partita,voce per lettore di schermo,Cambia con il mazzo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-cucu#3cef0c89,Cucù · partita,etichetta,Sei fuori,,compare 4 volte
+10-gioco-cucu#55eadc44,Cucù · partita,frase,Tocca ancora per girarla,,
+10-gioco-cucu#512d3d8e,Cucù · partita,frase,Gira la tua carta,,
+10-gioco-cucu#14eeab16,Cucù · partita,pulsante,Gira tutte,,pulsante: al massimo 2 parole
+10-gioco-cucu#4225afe1,Cucù · partita,frase,Tocca ancora per tenerla,,
+10-gioco-cucu#475fbfbf,Cucù · partita,etichetta,Tocca a te,,
+10-gioco-cucu#07975733,Cucù · partita,etichetta,{1} ha {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nextName · {2} = cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'"
+10-gioco-cucu#7ba971b4,Cucù · partita,frase,il cavallo: lo scambio salta,,
+10-gioco-cucu#9c66b3d7,Cucù · partita,frase,Vincete insieme!,,
+10-gioco-cucu#9de96640,Cucù · partita,etichetta,Perdi{1},,"Lascia {1}: il programma ci mette un valore. {1} = conta('vita', -d, d === -2 ? 'Perdi due vite' : 'Perdi una vita', { t…"
+10-gioco-cucu#bf412128,Cucù · partita,etichetta,Perdi due vite,,
+10-gioco-cucu#8787f2ab,Cucù · partita,etichetta,Perdi una vita,,
+10-gioco-cucu#7b18400c,Cucù · partita,etichetta,Guadagni{1},,"Lascia {1}: il programma ci mette un valore. {1} = conta('vita', 1, 'Guadagni una vita', { tono: 'piu', classe: 'conta-m…"
+10-gioco-cucu#2d08c5e6,Cucù · partita,etichetta,Guadagni una vita,,
+10-gioco-cucu#f11ac24c,Cucù · partita,frase,Hai vinto!,,
+10-gioco-cucu#8b4cc75a,Cucù · partita,etichetta,Sei salvo,,
+10-gioco-cucu#e68277a3,Cucù · partita,etichetta,Classifica,,
+10-gioco-cucu#84b86443,Cucù · partita,etichetta,Prossima mano,,
+10-gioco-cucu#b59f3793,Cucù · partita,titolo,Vincono insieme: {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, r.winners) | titolo: al massimo 3 parole"
+10-gioco-cucu#4cd5624d,Cucù · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-cucu#11acc8f7,Cucù · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
+10-gioco-cucu#ffd6108d,Cucù · partita,titolo,Ultima mano,,titolo: al massimo 3 parole
+10-gioco-cucu#8a3f82a3,Cucù · partita,etichetta,Ultima mano: {1},,"Lascia {1}: il programma ci mette un valore. {1} = ultimi.map((p) => `${nameOf(st, p)} ${RANK[rankOf(s.cards[p])].replac…"
+10-gioco-cucu#f8c8ab8c,Cucù · partita,etichetta,ultima vita,,compare 2 volte
+10-gioco-cucu#d71616b5,Cucù · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
+10-gioco-cucu#93c7131b,Cucù · partita,etichetta,una mano,,

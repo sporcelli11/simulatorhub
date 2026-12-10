@@ -1,0 +1,66 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-scopa#acb765fa,Scopa · regole del motore,domanda,Re bello?,,
+10-gioco-scopa#816c52fd,Scopa · regole del motore,etichetta,No,,compare 2 volte
+10-gioco-scopa#13ba2ac2,Scopa · regole del motore,etichetta,Sì,,compare 2 volte
+10-gioco-scopa#34998156,Scopa · regole del motore,frase,"Sì: chi prende il re di denari fa un punto, come per il settebello.",,
+10-gioco-scopa#df54a5ef,Scopa · regole del motore,domanda,Napola?,,
+10-gioco-scopa#585e2644,Scopa · regole del motore,frase,"Sì: chi prende asso, due e tre di denari fa tanti punti quanto è lunga la fila di denari che parte dall’asso.",,
+10-gioco-scopa#c39ec281,Scopa · regole del motore,nome,Scopa,,compare 2 volte
+10-gioco-scopa#c0df26b8,Scopa · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
+10-gioco-scopa#beac461d,Scopa · scelte prima del via,opzione (scelta),11 punti,,
+10-gioco-scopa#502a47c2,Scopa · scelte prima del via,opzione (scelta),16 punti,,
+10-gioco-scopa#818113b1,Scopa · scelte prima del via,opzione (scelta),21 punti,,
+10-gioco-scopa#a60e35d7,Scopa · scelte prima del via,opzione (spiegazione),"Più punti, partita più lunga.",,
+10-gioco-scopa#d1a9f134,Scopa · scelte prima del via,opzione (domanda),Tre o quattro re in tavola all’inizio?,,domanda breve
+10-gioco-scopa#886b5f0a,Scopa · scelte prima del via,opzione (scelta),Si ridanno le carte,,
+10-gioco-scopa#98bd5048,Scopa · scelte prima del via,opzione (scelta),Si gioca lo stesso,,
+10-gioco-scopa#0bedd9f6,Scopa · scelte prima del via,opzione (spiegazione),"Se tra le quattro carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridà.",,
+10-gioco-scopa#b685ab0c,Scopa · regole del motore,errore,La mano è finita: ora si danno le carte.,,
+10-gioco-scopa#a4018cde,Scopa · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-scopa#448181c7,Scopa · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-scopa#90386c19,Scopa · regole del motore,errore,Con questa carta non puoi prendere così.,,
+10-gioco-scopa#c6c4b38b,Scopa · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-scopa#14655a9b,Scopa · partita,etichetta,scopa,,
+10-gioco-scopa#aacd3103,Scopa · partita,etichetta,scope,,
+10-gioco-scopa#f4c4ee6e,Scopa · partita,etichetta,punto,,compare 4 volte
+10-gioco-scopa#2aa83b7b,Scopa · partita,etichetta,punti,,compare 4 volte
+10-gioco-scopa#14c65146,Scopa · partita,etichetta,con l’asso,,
+10-gioco-scopa#dcfd653e,Scopa · partita,etichetta,con il {1},,Lascia {1}: il programma ci mette un valore. {1} = valore(c)
+10-gioco-scopa#644f0b1c,Scopa · partita,frase,Scopa!,,compare 2 volte
+10-gioco-scopa#b87c61bd,Scopa · partita,frase,Scopa di {1}!,,Lascia {1}: il programma ci mette un valore. {1} = nome
+10-gioco-scopa#20d70749,Scopa · partita,etichetta,Prendi {1},,Lascia {1}: il programma ci mette un valore. {1} = prese | compare 2 volte
+10-gioco-scopa#312be91a,Scopa · partita,titolo,Settebello,,titolo: al massimo 3 parole | compare 3 volte
+10-gioco-scopa#eb136d7b,Scopa · partita,etichetta,Primiera di {1}:,,Lascia {1}: il programma ci mette un valore. {1} = nome
+10-gioco-scopa#8bb68357,Scopa · partita,etichetta,Carte,,compare 2 volte
+10-gioco-scopa#9b0fad24,Scopa · partita,etichetta,Denari,,compare 2 volte
+10-gioco-scopa#d6318833,Scopa · partita,etichetta,Primiera,,compare 2 volte
+10-gioco-scopa#3aed7146,Scopa · partita,etichetta,manca un seme,,
+10-gioco-scopa#dcd952e0,Scopa · partita,etichetta,Re bello,,compare 2 volte
+10-gioco-scopa#d04e6522,Scopa · partita,etichetta,Napola,,
+10-gioco-scopa#b0cc9497,Scopa · partita,etichetta,fino al {1},,Lascia {1}: il programma ci mette un valore. {1} = s.napola[t]
+10-gioco-scopa#4651a34e,Scopa · partita,etichetta,Scope,,
+10-gioco-scopa#cb8371ec,Scopa · partita,etichetta,Ultima smazzata,,
+10-gioco-scopa#27b455ba,Scopa · partita,etichetta,Napola +{1},,Lascia {1}: il programma ci mette un valore. {1} = s.napola[t]
+10-gioco-scopa#50e67f77,Scopa · partita,etichetta,Carte: {1}pari,,"Lascia {1}: il programma ci mette un valore. {1} = due ? `${s.cards[0]} a ${s.cards[1]}, ` : ''"
+10-gioco-scopa#c05fa42c,Scopa · partita,etichetta,Denari: {1}pari,,"Lascia {1}: il programma ci mette un valore. {1} = due ? `${s.coins[0]} a ${s.coins[1]}, ` : ''"
+10-gioco-scopa#91102031,Scopa · partita,etichetta,Primiera: pari,,
+10-gioco-scopa#8366e53a,Scopa · partita,etichetta,Partita a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.target
+10-gioco-scopa#01019561,Scopa · partita,voce per lettore di schermo,{1}: {2} su {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = voceChi(st, parti[t]) · {2} = count(v.scores[t], 'punto', 'punti') · {3} = v.target | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scopa#9418300a,Scopa · partita,frase,L’ultima carta rimasta va,,
+10-gioco-scopa#1f082a54,Scopa · partita,frase,Le {1} carte rimaste vanno,,Lascia {1}: il programma ci mette un valore. {1} = s.rest.cards.length
+10-gioco-scopa#99a1f85c,Scopa · partita,frase,Pari: si gioca un’altra smazzata.,,
+10-gioco-scopa#8f4ce7d9,Scopa · partita,etichetta,Dettagli,,
+10-gioco-scopa#10f09218,Scopa · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
+10-gioco-scopa#b0f8e771,Scopa · partita,etichetta,carta,,
+10-gioco-scopa#fa7b875b,Scopa · partita,etichetta,carte,,
+10-gioco-scopa#ffd6108d,Scopa · partita,etichetta,Ultima mano,,
+10-gioco-scopa#bca16955,Scopa · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scopa#2e05c4ec,Scopa · partita,etichetta,Tavola vuota,,
+10-gioco-scopa#a92b5ba8,Scopa · partita,etichetta,Scegli la presa,,compare 2 volte
+10-gioco-scopa#69a983a0,Scopa · partita,voce per lettore di schermo,Prese possibili,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scopa#4ed4ec51,Scopa · partita,etichetta,Tocca di nuovo,,
+10-gioco-scopa#7c690f19,Scopa · partita,etichetta,Non prendi niente,,
+10-gioco-scopa#3d07f021,Scopa · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
+10-gioco-scopa#4cd5624d,Scopa · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-scopa#f499e33c,Scopa · partita,titolo,Avete perso,,titolo: al massimo 3 parole
+10-gioco-scopa#6d9ba3b1,Scopa · partita,titolo,Hai perso,,titolo: al massimo 3 parole

@@ -1,0 +1,45 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-rubamazzo#cd07c838,Rubamazzo · regole del motore,nome,Rubamazzo,,
+10-gioco-rubamazzo#559db631,Rubamazzo · scelte prima del via,opzione (domanda),Più carte uguali in tavola?,,domanda breve
+10-gioco-rubamazzo#f7e99406,Rubamazzo · scelte prima del via,opzione (scelta),Se ne prende una,,
+10-gioco-rubamazzo#c38ca44a,Rubamazzo · scelte prima del via,opzione (scelta),Si prendono tutte,,
+10-gioco-rubamazzo#6e3ced3b,Rubamazzo · scelte prima del via,opzione (spiegazione),"Se in tavola ci sono due 5 e giochi un 5: ne prendi uno solo, oppure tutti e due.",,
+10-gioco-rubamazzo#266a3676,Rubamazzo · scelte prima del via,opzione (domanda),Si prende per somma?,,domanda breve
+10-gioco-rubamazzo#f858e370,Rubamazzo · scelte prima del via,opzione (scelta),"No, solo carte uguali",,
+10-gioco-rubamazzo#e8026294,Rubamazzo · scelte prima del via,opzione (scelta),"Sì, come a scopa",,
+10-gioco-rubamazzo#109ef962,Rubamazzo · scelte prima del via,opzione (spiegazione),"Sì: prendi dalla tavola anche le carte che sommate fanno il valore della tua, come a scopa. Se c’è la carta uguale, prendi quella. Per rubare un mazzetto serve la carta uguale.",,
+10-gioco-rubamazzo#25ed0f91,Rubamazzo · scelte prima del via,opzione (domanda),Chi deve prendere?,,domanda breve
+10-gioco-rubamazzo#17fc2497,Rubamazzo · scelte prima del via,opzione (scelta),Chi può prendere,,
+10-gioco-rubamazzo#190af221,Rubamazzo · scelte prima del via,opzione (scelta),Solo la carta giocata,,
+10-gioco-rubamazzo#8b5c4514,Rubamazzo · scelte prima del via,opzione (spiegazione),"Chi può prendere: se una tua carta prende dalla tavola, devi fare una presa. Solo la carta giocata: scegli tu la carta; se quella prende dalla tavola, deve prendere.",,
+10-gioco-rubamazzo#a4018cde,Rubamazzo · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-rubamazzo#448181c7,Rubamazzo · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-rubamazzo#90386c19,Rubamazzo · regole del motore,errore,Con questa carta non puoi prendere così.,,
+10-gioco-rubamazzo#c6c4b38b,Rubamazzo · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-rubamazzo#3ac7ae79,Rubamazzo · partita,etichetta,{1} ruba {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat)) · {2} = esc(aNome(nameOf(st, mv.ruba)))"
+10-gioco-rubamazzo#617d891d,Rubamazzo · partita,etichetta,{1} nel tuo mazzetto,,"Lascia {1}: il programma ci mette un valore. {1} = count(n, 'carta presa', 'carte prese')"
+10-gioco-rubamazzo#bd35155d,Rubamazzo · partita,etichetta,carta presa,,compare 3 volte
+10-gioco-rubamazzo#1f0b1e65,Rubamazzo · partita,etichetta,carte prese,,compare 3 volte
+10-gioco-rubamazzo#4f15dd78,Rubamazzo · partita,voce per lettore di schermo,{1} in mano,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.handCounts[seat], 'carta', 'carte') | si sente, non si vede: parole intere, niente sigle"
+10-gioco-rubamazzo#b0f8e771,Rubamazzo · partita,etichetta,carta,,compare 2 volte
+10-gioco-rubamazzo#fa7b875b,Rubamazzo · partita,etichetta,carte,,compare 2 volte
+10-gioco-rubamazzo#2cb0f97e,Rubamazzo · partita,voce per lettore di schermo,Mazzetto di {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, seat)) · {2} = count(pile.count, 'carta presa', 'carte prese') | si sente, non si vede: parole intere, niente sigle"
+10-gioco-rubamazzo#238e7259,Rubamazzo · partita,frase,L’ultima carta in tavola va,,
+10-gioco-rubamazzo#d253fc79,Rubamazzo · partita,frase,Le ultime {1} carte in tavola vanno,,Lascia {1}: il programma ci mette un valore. {1} = rest.cards.length
+10-gioco-rubamazzo#ec6369d3,Rubamazzo · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
+10-gioco-rubamazzo#1b5a2756,Rubamazzo · partita,titolo,Mazzo rubato,,titolo: al massimo 3 parole
+10-gioco-rubamazzo#10f09218,Rubamazzo · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
+10-gioco-rubamazzo#ffd6108d,Rubamazzo · partita,etichetta,Ultima mano,,
+10-gioco-rubamazzo#bca16955,Rubamazzo · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-rubamazzo#2e05c4ec,Rubamazzo · partita,etichetta,Tavola vuota,,
+10-gioco-rubamazzo#69a983a0,Rubamazzo · partita,voce per lettore di schermo,Prese possibili,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-rubamazzo#20d70749,Rubamazzo · partita,voce per lettore di schermo,Prendi {1},,"Lascia {1}: il programma ci mette un valore. {1} = m.take.map(cardName).join(', ') | si sente, non si vede: parole intere, niente sigle"
+10-gioco-rubamazzo#a92b5ba8,Rubamazzo · partita,etichetta,Scegli la presa,,
+10-gioco-rubamazzo#edbded07,Rubamazzo · partita,etichetta,Devi prendere,,
+10-gioco-rubamazzo#7c690f19,Rubamazzo · partita,etichetta,Non prendi niente,,
+10-gioco-rubamazzo#4ed4ec51,Rubamazzo · partita,etichetta,Tocca di nuovo,,
+10-gioco-rubamazzo#4b6ebe55,Rubamazzo · partita,frase,Scegli che cosa prendere,,
+10-gioco-rubamazzo#961fc46b,Rubamazzo · partita,titolo,Patta tra {1},,Lascia {1}: il programma ci mette un valore. {1} = names | titolo: al massimo 3 parole
+10-gioco-rubamazzo#d684fcf9,Rubamazzo · partita,titolo,Patta: siete pari,,titolo: al massimo 3 parole
+10-gioco-rubamazzo#4cd5624d,Rubamazzo · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-rubamazzo#6d9ba3b1,Rubamazzo · partita,titolo,Hai perso,,titolo: al massimo 3 parole

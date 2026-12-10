@@ -1,0 +1,72 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-scopone#dccd7c12,Scopone · regole del motore,nome,Scopone,,
+10-gioco-scopone#69c05f13,Scopone · scelte prima del via,opzione (domanda),Come si danno le carte?,,domanda breve
+10-gioco-scopone#4fe5f20c,Scopone · scelte prima del via,opzione (scelta),"10 a testa, tavola vuota (scopone scientifico)",,
+10-gioco-scopone#ef748738,Scopone · scelte prima del via,opzione (scelta),9 a testa e 4 in tavola,,
+10-gioco-scopone#6cf7ba7d,Scopone · scelte prima del via,opzione (spiegazione),"Con 10 carte la prima mossa non prende niente; con 9 si comincia con quattro carte da prendere.",,
+10-gioco-scopone#c0df26b8,Scopone · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
+10-gioco-scopone#beac461d,Scopone · scelte prima del via,opzione (scelta),11 punti,,
+10-gioco-scopone#502a47c2,Scopone · scelte prima del via,opzione (scelta),16 punti,,
+10-gioco-scopone#818113b1,Scopone · scelte prima del via,opzione (scelta),21 punti,,
+10-gioco-scopone#a60e35d7,Scopone · scelte prima del via,opzione (spiegazione),"Più punti, partita più lunga.",,
+10-gioco-scopone#347832f2,Scopone · scelte prima del via,opzione (domanda),Napoleone?,,domanda breve
+10-gioco-scopone#816c52fd,Scopone · scelte prima del via,opzione (scelta),No,,
+10-gioco-scopone#13ba2ac2,Scopone · scelte prima del via,opzione (scelta),Sì,,
+10-gioco-scopone#e381ab8a,Scopone · scelte prima del via,opzione (spiegazione),Sì: la coppia che prende tutti e dieci i denari vince la partita (si conta a fine smazzata).,,
+10-gioco-scopone#4f4167dc,Scopone · scelte prima del via,opzione (domanda),Le figure nella primiera,,domanda breve
+10-gioco-scopone#c7e58e66,Scopone · scelte prima del via,opzione (scelta),Tutte 10,,
+10-gioco-scopone#4ac6c11a,Scopone · scelte prima del via,opzione (scelta),"Re 10, cavallo 9, fante 8",,
+10-gioco-scopone#8e6a7293,Scopone · scelte prima del via,opzione (spiegazione),Cambia qualcosa solo se in un seme hai preso soltanto figure.,,
+10-gioco-scopone#d0984907,Scopone · scelte prima del via,opzione (domanda),Tre o quattro re in tavola?,,domanda breve
+10-gioco-scopone#886b5f0a,Scopone · scelte prima del via,opzione (scelta),Si ridanno le carte,,
+10-gioco-scopone#98bd5048,Scopone · scelte prima del via,opzione (scelta),Si gioca lo stesso,,
+10-gioco-scopone#15825e99,Scopone · scelte prima del via,opzione (spiegazione),"Vale solo con 9 carte a testa, quando ci sono carte in tavola: con tre o quattro re si rimescola e si ridà.",,
+10-gioco-scopone#36b9e95d,Scopone · regole del motore,errore,Allo Scopone si gioca in 4.,,
+10-gioco-scopone#b685ab0c,Scopone · regole del motore,errore,La mano è finita: ora si danno le carte.,,
+10-gioco-scopone#a4018cde,Scopone · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-scopone#448181c7,Scopone · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-scopone#90386c19,Scopone · regole del motore,errore,Con questa carta non puoi prendere così.,,
+10-gioco-scopone#c6c4b38b,Scopone · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-scopone#b87c61bd,Scopone · partita,frase,Scopa di {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat))"
+10-gioco-scopone#14655a9b,Scopone · partita,etichetta,scopa,,
+10-gioco-scopone#aacd3103,Scopone · partita,etichetta,scope,,
+10-gioco-scopone#f4c4ee6e,Scopone · partita,etichetta,punto,,compare 2 volte
+10-gioco-scopone#2aa83b7b,Scopone · partita,etichetta,punti,,compare 2 volte
+10-gioco-scopone#d04e6522,Scopone · partita,titolo,Napola,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-scopone#8bb68357,Scopone · partita,etichetta,Carte,,
+10-gioco-scopone#9b0fad24,Scopone · partita,etichetta,Denari,,
+10-gioco-scopone#312be91a,Scopone · partita,etichetta,Settebello,,
+10-gioco-scopone#d6318833,Scopone · partita,etichetta,Primiera,,
+10-gioco-scopone#3aed7146,Scopone · partita,etichetta,manca un seme,,
+10-gioco-scopone#dcd952e0,Scopone · partita,etichetta,Re bello,,
+10-gioco-scopone#b0cc9497,Scopone · partita,etichetta,fino al {1},,Lascia {1}: il programma ci mette un valore. {1} = s.napola[t]
+10-gioco-scopone#4651a34e,Scopone · partita,etichetta,Scope,,
+10-gioco-scopone#06fd4967,Scopone · partita,etichetta,Punti della smazzata,,
+10-gioco-scopone#aee69a97,Scopone · partita,etichetta,Partita (si vince a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
+10-gioco-scopone#1d9a21e2,Scopone · partita,frase,"{1} {2}, che ha preso per ultimo.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultim… · {2} = esc(aNome(nameOf(st, s.rest.seat)))"
+10-gioco-scopone#238e7259,Scopone · partita,frase,L’ultima carta in tavola va,,
+10-gioco-scopone#d253fc79,Scopone · partita,frase,Le ultime {1} carte in tavola vanno,,Lascia {1}: il programma ci mette un valore. {1} = s.rest.cards.length
+10-gioco-scopone#8d97a121,Scopone · partita,frase,Napoleone: {1} hanno preso tutti i denari e vincono la partita.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(teamName(st, s.napoleone))"
+10-gioco-scopone#5cd096a0,Scopone · partita,frase,Punteggio pari: si gioca un’altra smazzata.,,
+10-gioco-scopone#d87678dd,Scopone · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
+10-gioco-scopone#8b797797,Scopone · partita,etichetta,Punti,,
+10-gioco-scopone#cb8371ec,Scopone · partita,etichetta,Ultima smazzata,,
+10-gioco-scopone#4f15dd78,Scopone · partita,voce per lettore di schermo,{1} in mano,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.handCounts[seat], 'carta', 'carte') | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scopone#b0f8e771,Scopone · partita,etichetta,carta,,
+10-gioco-scopone#fa7b875b,Scopone · partita,etichetta,carte,,
+10-gioco-scopone#ea029e14,Scopone · partita,voce per lettore di schermo,Coppia {1},,"Lascia {1}: il programma ci mette un valore. {1} = COLORE[t] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scopone#358afbf0,Scopone · partita,etichetta,re bello,,
+10-gioco-scopone#f9b9dfbb,Scopone · partita,etichetta,napola,,
+10-gioco-scopone#31704394,Scopone · partita,etichetta,napoleone,,
+10-gioco-scopone#c4bea173,Scopone · partita,frase,"figure 10, 9, 8 nella primiera",,
+10-gioco-scopone#0b0ea7ef,Scopone · partita,etichetta,Con {1},,"Lascia {1}: il programma ci mette un valore. {1} = extra.join(', ')"
+10-gioco-scopone#bca16955,Scopone · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scopone#2e05c4ec,Scopone · partita,etichetta,Tavola vuota,,
+10-gioco-scopone#a92b5ba8,Scopone · partita,etichetta,Scegli la presa,,compare 2 volte
+10-gioco-scopone#69a983a0,Scopone · partita,voce per lettore di schermo,Prese possibili,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scopone#20d70749,Scopone · partita,voce per lettore di schermo,Prendi {1},,"Lascia {1}: il programma ci mette un valore. {1} = m.take.map(cardName).join(', ') | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scopone#4ed4ec51,Scopone · partita,etichetta,Tocca di nuovo,,
+10-gioco-scopone#7c690f19,Scopone · partita,etichetta,Non prendi niente,,
+10-gioco-scopone#3d07f021,Scopone · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
+10-gioco-scopone#f499e33c,Scopone · partita,titolo,Avete perso,,titolo: al massimo 3 parole
+10-gioco-scopone#fd43e1b7,Scopone · partita,frase,Napoleone: tutti i denari in una smazzata.,,

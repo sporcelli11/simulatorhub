@@ -1,0 +1,89 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-tressette#ebd56c65,Tressette · regole del motore,etichetta,"busso, striscio, volo",,
+10-gioco-tressette#b251ac51,Tressette · regole del motore,etichetta,busso e volo,,
+10-gioco-tressette#fa97f420,Tressette · regole del motore,frase,Devi rispondere a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[suitOf(s.trick[0].card)]
+10-gioco-tressette#75a47bf1,Tressette · regole del motore,nome,Tressette,,
+10-gioco-tressette#c0df26b8,Tressette · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
+10-gioco-tressette#818113b1,Tressette · scelte prima del via,opzione (scelta),21 punti,,
+10-gioco-tressette#9772a364,Tressette · scelte prima del via,opzione (scelta),31 punti,,
+10-gioco-tressette#946c456f,Tressette · scelte prima del via,opzione (scelta),41 punti,,
+10-gioco-tressette#db53ca56,Tressette · scelte prima del via,opzione (spiegazione),A 31 nessuno vince con una sola smazzata.,,
+10-gioco-tressette#c7a07744,Tressette · scelte prima del via,opzione (domanda),Le accuse,,domanda breve
+10-gioco-tressette#f8dd0649,Tressette · scelte prima del via,opzione (scelta),Le segna il gioco,,
+10-gioco-tressette#355d9774,Tressette · scelte prima del via,opzione (scelta),Le dichiari tu,,
+10-gioco-tressette#fc0c36cd,Tressette · scelte prima del via,opzione (scelta),Senza accuse,,
+10-gioco-tressette#6a8661d0,Tressette · scelte prima del via,opzione (spiegazione),"Punti in più per tre assi, tre due, tre tre o la napoletana: alla prima presa e, in 2, con la carta appena pescata. Le segna il gioco: le conta da solo quando giochi la carta. Le dichiari tu: tocca «Accusa» prima di giocare, altrimenti le perdi.",,
+10-gioco-tressette#5544557b,Tressette · scelte prima del via,opzione (domanda),Segnali al compagno,,domanda breve | compare 2 volte
+10-gioco-tressette#e4ba936e,Tressette · scelte prima del via,opzione (scelta),"Busso, striscio e volo",,
+10-gioco-tressette#80df74c6,Tressette · scelte prima del via,opzione (scelta),Busso e volo,,
+10-gioco-tressette#34bd5b32,Tressette · scelte prima del via,opzione (scelta),Nessuno,,
+10-gioco-tressette#fedb1535,Tressette · scelte prima del via,opzione (spiegazione),"Chi apre la mano può dire qualcosa al compagno sulle sue carte. Si vedono sulla TV, come al tavolo dove si dicono ad alta voce.",,
+10-gioco-tressette#5f63bbce,Tressette · scelte prima del via,opzione (domanda),Ci si può chiamare fuori?,,domanda breve
+10-gioco-tressette#816c52fd,Tressette · scelte prima del via,opzione (scelta),No,,
+10-gioco-tressette#5fb7a0c6,Tressette · scelte prima del via,opzione (scelta),"Sì, quando sei di mano",,
+10-gioco-tressette#45e2077d,Tressette · scelte prima del via,opzione (spiegazione),"Quando sei di mano puoi dire che hai i punti per vincere (in 4, la tua coppia): contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.",,
+10-gioco-tressette#b685ab0c,Tressette · regole del motore,errore,La mano è finita: ora si danno le carte.,,
+10-gioco-tressette#a4018cde,Tressette · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-tressette#4a0b49ec,Tressette · regole del motore,errore,In questa partita le accuse non si dichiarano.,,
+10-gioco-tressette#dc74cd5e,Tressette · regole del motore,errore,Questa accusa ora non si può fare.,,
+10-gioco-tressette#21d842c2,Tressette · regole del motore,errore,In questa partita non ci si chiama fuori.,,
+10-gioco-tressette#1b1cfb1e,Tressette · regole del motore,errore,Ti chiami fuori solo quando sei di mano.,,
+10-gioco-tressette#21490b1a,Tressette · regole del motore,errore,Questa mossa non esiste nel Tressette.,,
+10-gioco-tressette#448181c7,Tressette · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-tressette#ae37e7c4,Tressette · regole del motore,errore,"Devi rispondere al seme della prima carta, se ce l’hai.",,
+10-gioco-tressette#a9ff0dd6,Tressette · regole del motore,errore,Questo segnale ora non si può fare.,,
+10-gioco-tressette#c6c4b38b,Tressette · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-tressette#b5ff2d27,Tressette · partita,etichetta,Coppia gialla,,
+10-gioco-tressette#32963869,Tressette · partita,etichetta,Coppia azzurra,,
+10-gioco-tressette#f4c4ee6e,Tressette · partita,etichetta,punto,,compare 3 volte
+10-gioco-tressette#2aa83b7b,Tressette · partita,etichetta,punti,,compare 4 volte
+10-gioco-tressette#08ab8c5e,Tressette · partita,etichetta,presa,,
+10-gioco-tressette#e205428a,Tressette · partita,etichetta,prese,,
+10-gioco-tressette#a576c019,Tressette · partita,etichetta,Busso,,
+10-gioco-tressette#534fd2a4,Tressette · partita,frase,chiedo la più alta,,
+10-gioco-tressette#b657d9b2,Tressette · partita,etichetta,Striscio,,
+10-gioco-tressette#f487ed9c,Tressette · partita,etichetta,ne ho altre,,
+10-gioco-tressette#a07e3a21,Tressette · partita,etichetta,Volo,,
+10-gioco-tressette#f0db1469,Tressette · partita,etichetta,è l’ultima,,
+10-gioco-tressette#97c08737,Tressette · partita,etichetta,Napoletana,,
+10-gioco-tressette#ede4e319,Tressette · partita,etichetta,Quattro,,
+10-gioco-tressette#1094fcec,Tressette · partita,etichetta,Tre,,
+10-gioco-tressette#ab1a7483,Tressette · partita,voce per lettore di schermo,{1}: {2} punti,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(etichetta) · {2} = a.points | si sente, non si vede: parole intere, niente sigle"
+10-gioco-tressette#dc9dbafc,Tressette · partita,etichetta,Napoletana di {1},,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[a.suit]
+10-gioco-tressette#016e5b78,Tressette · partita,etichetta,Quattro {1},,Lascia {1}: il programma ci mette un valore. {1} = PLURAL[a.rank]
+10-gioco-tressette#04f70fce,Tressette · partita,etichetta,Tre {1}: manca {2}{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = PLURAL[a.rank] · {2} = a.rank === 1 ? 'l’' : 'il ' · {3} = missing"
+10-gioco-tressette#aa4be288,Tressette · partita,frase,{1} si chiama fuori con {2} su {3}: {4}.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = nameOf(st, f.seat) · {2} = count(f.points, 'punto', 'punti') · {3} = st.view.target · {4} = f.ok ? 'bastano' : 'non bastano'"
+10-gioco-tressette#a29fbfd1,Tressette · partita,etichetta,non bastano,,
+10-gioco-tressette#86de891c,Tressette · partita,etichetta,Ultima presa,,compare 3 volte
+10-gioco-tressette#7800ce9a,Tressette · partita,frase,Ha fatto l’ultima presa: un punto in più,,
+10-gioco-tressette#314392d2,Tressette · partita,etichetta,Prese,,
+10-gioco-tressette#8bb68357,Tressette · partita,etichetta,Carte,,
+10-gioco-tressette#e5f22602,Tressette · partita,etichetta,Accuse,,compare 2 volte
+10-gioco-tressette#1ba14fa2,Tressette · partita,etichetta,Smazzata,,
+10-gioco-tressette#8d5e796a,Tressette · partita,etichetta,Totale (a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
+10-gioco-tressette#00a86f37,Tressette · partita,frase,{1} Le carte ancora in mano non contano.,,Lascia {1}: il programma ci mette un valore. {1} = esc(fuoriText(st))
+10-gioco-tressette#5cd096a0,Tressette · partita,frase,Punteggio pari: si gioca un’altra smazzata.,,
+10-gioco-tressette#5b7da725,Tressette · partita,frase,"Carte: l’asso vale 1 punto; tre, due e figure un terzo. I terzi che avanzano non contano.",,
+10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
+10-gioco-tressette#8b797797,Tressette · partita,etichetta,Punti,,
+10-gioco-tressette#cb8371ec,Tressette · partita,etichetta,Ultima smazzata,,
+10-gioco-tressette#1d43062d,Tressette · partita,voce per lettore di schermo,Carta pescata da {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, seat)) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-tressette#96f75f60,Tressette · partita,etichetta,{1} nel monte,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
+10-gioco-tressette#b0f8e771,Tressette · partita,etichetta,carta,,
+10-gioco-tressette#fa7b875b,Tressette · partita,etichetta,carte,,
+10-gioco-tressette#9fa5ee97,Tressette · partita,etichetta,Monte finito,,
+10-gioco-tressette#4ed4ec51,Tressette · partita,etichetta,Tocca di nuovo,,
+10-gioco-tressette#c05f7b96,Tressette · partita,frase,{1} <small>Accusa prima di giocare</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tuoTurno() | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-tressette#7449e61b,Tressette · partita,voce per lettore di schermo,Ti chiami fuori?,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tressette#1c28075f,Tressette · partita,frase,Ti chiami fuori? Contano le prese già fatte e le accuse. {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.seats === 4 ? `Se non arrivate a ${v.target}, perdete.` : `Se non a…"
+10-gioco-tressette#10831dd3,Tressette · partita,pulsante,Chiamati fuori,,pulsante: al massimo 2 parole | compare 2 volte
+10-gioco-tressette#6c3de538,Tressette · partita,pulsante,Annulla,,pulsante: al massimo 2 parole
+10-gioco-tressette#58d6ee48,Tressette · partita,frase,"Se non arrivate a {1}, perdete.",,Lascia {1}: il programma ci mette un valore. {1} = v.target
+10-gioco-tressette#3b8aea4a,Tressette · partita,frase,"Se non arrivi a {1}, perdi.",,Lascia {1}: il programma ci mette un valore. {1} = v.target
+10-gioco-tressette#e4ff8aef,Tressette · partita,voce per lettore di schermo,Chiamarsi fuori,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tressette#591bc317,Tressette · partita,voce per lettore di schermo,Chiamati fuori: dici che hai i punti per vincere,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tressette#343ad6d2,Tressette · partita,etichetta,Accusi giocando: {1},,Lascia {1}: il programma ci mette un valore. {1} = accusaText(a)
+10-gioco-tressette#3d07f021,Tressette · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
+10-gioco-tressette#4cd5624d,Tressette · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-tressette#f499e33c,Tressette · partita,titolo,Avete perso,,titolo: al massimo 3 parole
+10-gioco-tressette#6d9ba3b1,Tressette · partita,titolo,Hai perso,,titolo: al massimo 3 parole

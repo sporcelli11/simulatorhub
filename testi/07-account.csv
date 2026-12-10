@@ -1,0 +1,52 @@
+﻿id,dove,tipo,testo,nuovo,note
+07-account#15ebb885,Account,titolo,Informativa,,titolo: al massimo 3 parole
+07-account#f14f3b45,Account,frase,Senza account non ti chiediamo niente: nome e animale restano sul tuo telefono.,,
+07-account#41df3a3d,Account,frase,"Con l’account teniamo: email, nome utente, nome al tavolo, animale, consensi, partite, statistiche, punti, Descoin e traguardi.",,
+07-account#93cbaeda,Account,frase,"Da ospite, se giochi fra persone, teniamo un codice anonimo del telefono, il nome e l’animale scelti e i risultati. Dopo 12 mesi senza giocare li cancelliamo.",,
+07-account#ca2188d0,Account,frase,Non teniamo il tuo indirizzo IP né la posizione. Le password non le leggiamo: teniamo solo un’impronta.,,
+07-account#84dd6d16,Account,frase,Puoi scaricare i tuoi dati e cancellare l’account quando vuoi. Le partite restano senza il tuo nome.,,
+07-account#33ab68ae,Account,frase,I dati stanno in Europa. Niente pubblicità e niente vendita dei dati.,,
+07-account#b7cf918a,Account,titolo,Termini,,titolo: al massimo 3 parole
+07-account#782e8517,Account,frase,L’account è facoltativo e serve almeno 14 anni.,,
+07-account#6d8331ab,Account,frase,"A Desco non si gioca con il denaro. I Descoin si ricevono giocando: non si comprano, non si regalano, non si cambiano in niente.",,
+07-account#0018e9b9,Account,frase,Un account a testa. Chi usa più account o si mette d’accordo per vincere esce dalle classifiche.,,
+07-account#a8b9dd83,Account,frase,Nomi offensivi e comportamenti scorretti portano alla chiusura dell’account.,,
+07-account#66ea7200,Account,frase,"Le regole dei giochi sono quelle tradizionali, scritte nelle pagine delle regole.",,
+07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
+07-account#84add5b2,Account,etichetta,Email,,
+07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole
+07-account#2e6ef0ce,Account,frase,Ti mandiamo un codice di 6 cifre. La prima volta crea l’account.,,
+07-account#a5d1a819,Account,pulsante,Entra con la password,,pulsante: al massimo 2 parole
+07-account#d7319798,Account,etichetta,Codice mandato a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(s.email)
+07-account#d74a4f34,Account,pulsante,Entra,,pulsante: al massimo 2 parole | compare 3 volte
+07-account#2301a0ac,Account,pulsante,Cambia email,,pulsante: al massimo 2 parole
+07-account#ab48e0aa,Account,etichetta,Email o nome utente,,
+07-account#8be3c943,Account,etichetta,Password,,
+07-account#ee5eafe7,Account,pulsante,Entra con un codice,,pulsante: al massimo 2 parole
+07-account#fec0d254,Account,frase,Prima di usare l’account:,,
+07-account#01fddbea,Account,etichetta,Ho letto l’,,
+07-account#b63b8fdf,Account,etichetta,informativa,,
+07-account#88e8328f,Account,etichetta,Accetto i,,
+07-account#2c7c410a,Account,etichetta,termini,,
+07-account#569f5f62,Account,etichetta,Ho almeno 14 anni,,
+07-account#08ccecb3,Account,pulsante,Continua,,pulsante: al massimo 2 parole
+07-account#0f701479,Account,pulsante,Esci,,pulsante: al massimo 2 parole | compare 2 volte
+07-account#fe4b23f6,Account,etichetta,Sei entrato come <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nome) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#730f4745,Account,frase,Bozza: da rivedere con un legale prima che gli account si accendano.,,
+07-account#85dfa32c,Account,etichetta,Account,,compare 4 volte
+07-account#452a5b78,Account,frase,Un momento…,,compare 2 volte
+07-account#0bd5e35b,Account,frase,Gli account arrivano presto. Intanto si gioca senza.,,
+07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 5 volte
+07-account#cb35c82a,Account,errore,"Scrivi un’email, come nome@esempio.it.",,
+07-account#8d707a4f,Account,errore,"Aspetta la verifica qui sopra, poi riprova.",,
+07-account#fead2f70,Account,errore,Troppi codici: riprova tra un’ora.,,
+07-account#bcb9b80d,Account,frase,Il codice non è partito. Riprova.,,
+07-account#999d8808,Account,errore,Il codice ha 6 cifre.,,
+07-account#57883ac7,Account,errore,Troppi tentativi: riprova più tardi.,,
+07-account#592e585d,Account,frase,Codice sbagliato o scaduto.,,
+07-account#45ed7cf8,Account,errore,Scrivi email (o nome utente) e password.,,
+07-account#a1e43d22,Account,errore,"Email, nome utente o password sbagliati.",,
+07-account#8a8a29f2,Account,frase,Prima conferma l’email: entra con un codice.,,
+07-account#17905faa,Account,frase,Non sei entrato. Riprova.,,
+07-account#ed5b1dda,Account,errore,Servono tutte e tre le spunte.,,
+07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,

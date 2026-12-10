@@ -1,0 +1,50 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-tombola#d591f1a5,Tombola · regole del motore,errore,serie di cartelle non generata,,DA CONTROLLARE: forse non è un testo che si vede
+10-gioco-tombola#dac00f2e,Tombola · regole del motore,errore,cartella non disposta,,DA CONTROLLARE: forse non è un testo che si vede
+10-gioco-tombola#1fae6750,Tombola · regole del motore,nome,Tombola,,compare 2 volte
+10-gioco-tombola#d0fd51fb,Tombola · scelte prima del via,opzione (domanda),Cartelle a testa,,domanda breve
+10-gioco-tombola#a372ad9f,Tombola · scelte prima del via,opzione (scelta),1 cartella,,
+10-gioco-tombola#0f283eac,Tombola · scelte prima del via,opzione (scelta),2 cartelle,,
+10-gioco-tombola#b04f12ce,Tombola · scelte prima del via,opzione (scelta),3 cartelle,,
+10-gioco-tombola#c9b1728f,Tombola · scelte prima del via,opzione (scelta),4 cartelle,,
+10-gioco-tombola#b1e2b3c7,Tombola · scelte prima del via,opzione (scelta),6 cartelle,,
+10-gioco-tombola#523fa1ac,Tombola · scelte prima del via,opzione (spiegazione),"Più cartelle, più numeri da seguire. Con 6 hai tutti i 90 numeri.",,
+10-gioco-tombola#65160257,Tombola · scelte prima del via,opzione (domanda),Dopo la tombola,,domanda breve
+10-gioco-tombola#702ecead,Tombola · scelte prima del via,opzione (scelta),Si finisce,,
+10-gioco-tombola#39c5618f,Tombola · scelte prima del via,opzione (scelta),Si continua per il tombolino,,
+10-gioco-tombola#8fb3631b,Tombola · scelte prima del via,opzione (spiegazione),Con il tombolino si gioca ancora per una seconda tombola.,,
+10-gioco-tombola#51cb1b24,Tombola · scelte prima del via,opzione (domanda),Premi sulla stessa riga?,,domanda breve
+10-gioco-tombola#8a8f04ee,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti",,
+10-gioco-tombola#c45eff20,Tombola · scelte prima del via,opzione (scelta),"No, il premio dopo su un’altra riga",,
+10-gioco-tombola#99758aaa,Tombola · scelte prima del via,opzione (spiegazione),No: chi fa un premio su una riga non può fare il premio subito dopo sulla stessa riga di quella cartella.,,
+10-gioco-tombola#c1c2b9f9,Tombola · regole del motore,errore,La partita è finita.,,
+10-gioco-tombola#f2e9e906,Tombola · regole del motore,errore,I numeri li estrae solo chi tiene il banco.,,
+10-gioco-tombola#55a1c64d,Tombola · partita,etichetta,Ambo,,
+10-gioco-tombola#f43c015a,Tombola · partita,etichetta,Terno,,
+10-gioco-tombola#c28cd9b1,Tombola · partita,etichetta,Quaterna,,
+10-gioco-tombola#fdfa613d,Tombola · partita,etichetta,Cinquina,,
+10-gioco-tombola#d5b41c78,Tombola · partita,etichetta,Tombolino,,
+10-gioco-tombola#c6c4b38b,Tombola · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-tombola#135d85cd,Tombola · partita,etichetta,nel sacchetto,,
+10-gioco-tombola#99992e46,Tombola · partita,etichetta,{1} {2} nel sacchetto,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = st.view.left · {2} = st.view.left === 1 ? 'numero' : 'numeri'"
+10-gioco-tombola#53b2ed9f,Tombola · partita,etichetta,numero,,
+10-gioco-tombola#e1aa7bd2,Tombola · partita,etichetta,numeri,,
+10-gioco-tombola#b4da0812,Tombola · partita,voce per lettore di schermo,{1} con {2}: {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = PRIZE_NAMES[p] · {2} = ilNumero(won.number) · {3} = whoVoce(st, won) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+10-gioco-tombola#ff9de36a,Tombola · partita,etichetta,In palio,,
+10-gioco-tombola#7f1873ec,Tombola · partita,etichetta,In palio: {1},,Lascia {1}: il programma ci mette un valore. {1} = PRIZE_NAMES[v.nextPrize].toLowerCase()
+10-gioco-tombola#cbc6497d,Tombola · partita,etichetta,tombola,,
+10-gioco-tombola#3a79f65b,Tombola · partita,etichetta,ne manca 1,,
+10-gioco-tombola#c44cb23f,Tombola · partita,etichetta,ne mancano {1},,Lascia {1}: il programma ci mette un valore. {1} = x.miss
+10-gioco-tombola#985c0873,Tombola · partita,etichetta,{1} numeri nel sacchetto,,Lascia {1}: il programma ci mette un valore. {1} = v.left
+10-gioco-tombola#345008db,Tombola · partita,voce per lettore di schermo,Tabellone: {1} numeri usciti,,"Lascia {1}: il programma ci mette un valore. {1} = v.drawn.length | si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#166c6e48,Tombola · partita,titolo,Premi,,titolo: al massimo 3 parole
+10-gioco-tombola#f3388932,Tombola · partita,titolo,Più vicini alla tombola,,titolo: al massimo 3 parole
+10-gioco-tombola#e6fb7c1b,Tombola · partita,etichetta,Si comincia,,
+10-gioco-tombola#49c3a377,Tombola · partita,etichetta,È uscito {1},,"Lascia {1}: il programma ci mette un valore. {1} = ilNumero(v.last).replace(/\d+$/, '').trim() | compare 2 volte"
+10-gioco-tombola#204f3fec,Tombola · partita,voce per lettore di schermo,Cartella {1}: {2} numeri su 15,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = i + 1 · {2} = hits | si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#65e5f703,Tombola · partita,voce per lettore di schermo,Estrai un numero,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#bf445c27,Tombola · partita,pulsante,Estrai,,pulsante: al massimo 2 parole
+10-gioco-tombola#171744e4,Tombola · partita,etichetta,Estrae {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.banco))"
+10-gioco-tombola#5631d2a3,Tombola · partita,etichetta,Hai fatto {1},,Lascia {1}: il programma ci mette un valore. {1} = fatti
+10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, t)"
+10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,

@@ -1,0 +1,26 @@
+﻿id,dove,tipo,testo,nuovo,note
+08-tv-e-trasmissione#a3be8a9a,Collega la TV,voce per lettore di schermo,Chiudi,,"si sente, non si vede: parole intere, niente sigle"
+08-tv-e-trasmissione#b684b482,Collega la TV,titolo,Trasmetti il tavolo sulla TV,,titolo: al massimo 3 parole
+08-tv-e-trasmissione#a40953d1,Collega la TV,titolo,AirPlay o «Duplica schermo»,,titolo: al massimo 3 parole
+08-tv-e-trasmissione#c681e5d3,Collega la TV,frase,Su questi dispositivi il browser può solo duplicare lo schermo intero.,,
+08-tv-e-trasmissione#97f2142c,Collega la TV,etichetta,iPhone,,
+08-tv-e-trasmissione#530b054b,Collega la TV,frase,Centro di Controllo › Duplica schermo,,
+08-tv-e-trasmissione#1928f95c,Collega la TV,etichetta,Android,,
+08-tv-e-trasmissione#1102ab07,Collega la TV,etichetta,Impostazioni rapide › Trasmetti,,
+08-tv-e-trasmissione#b3150376,Collega la TV,frase,Non trovo TV o Chromecast: devono essere accesi e sulla stessa rete Wi‑Fi di questo dispositivo.,,Contiene uno spazio o un trattino che non va a capo
+08-tv-e-trasmissione#482c6c7a,Collega la TV,titolo,Chromecast o Google TV,,titolo: al massimo 3 parole | compare 2 volte
+08-tv-e-trasmissione#d546de82,Collega la TV,frase,"Chrome su Android non trasmette questa pagina. Sul computer apri questo indirizzo con Chrome, poi ⋮ › Trasmetti e scegli la TV.",,
+08-tv-e-trasmissione#04ccced1,Collega la TV,etichetta,Chrome sul computer,,compare 2 volte
+08-tv-e-trasmissione#7ab7c3b4,Collega la TV,etichetta,il tavolo,,compare 2 volte
+08-tv-e-trasmissione#be1c126f,Collega la TV,frase,le tue carte qui,,compare 2 volte
+08-tv-e-trasmissione#73aeb8be,Collega la TV,frase,La TV mostra il tavolo e le tue carte restano su questo telefono.,,compare 2 volte
+08-tv-e-trasmissione#3eae3a4f,Collega la TV,frase,Tocca «Collega la TV» e scegli la TV.,,
+08-tv-e-trasmissione#008fc59e,Collega la TV,etichetta,Chrome su Android,,
+08-tv-e-trasmissione#34c2759d,Collega la TV,frase,Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.,,
+08-tv-e-trasmissione#08bce2d9,Collega la TV,etichetta,Mac,,
+08-tv-e-trasmissione#5a9d8dc4,Collega la TV,frase,questo schermo sulla TV,,
+08-tv-e-trasmissione#ed04b7f3,Collega la TV,frase,le carte sugli altri telefoni,,
+08-tv-e-trasmissione#d231a770,Collega la TV,frase,"Qui si vede il tavolo, non le carte. Si gioca dai telefoni.",,
+08-tv-e-trasmissione#d8ddc2b5,Collega la TV,pulsante,Prima finisci la partita,,pulsante: al massimo 2 parole
+08-tv-e-trasmissione#f6d827f1,Collega la TV,frase,"Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.",,
+08-tv-e-trasmissione#101ddf4b,Collega la TV,pulsante,Usa questo schermo come tavolo,,pulsante: al massimo 2 parole

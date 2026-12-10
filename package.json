@@ -30,7 +30,9 @@
     "db:giochi": "node services/db/src/cli.js giochi",
     "db:pulizia": "node services/db/src/cli.js pulizia",
     "db:indietro": "node services/db/src/cli.js indietro",
-    "db:locale": "tools/db/pg-locale.sh"
+    "db:locale": "tools/db/pg-locale.sh",
+    "testi:estrai": "node tools/testi/estrai.mjs",
+    "testi:applica": "node tools/testi/applica.mjs"
   },
   "devDependencies": {
     "vite": "8.3.8",
