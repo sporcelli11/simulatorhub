@@ -127,8 +127,8 @@
 @media (max-height: 760px) {
   .tel-tavolo .ts.n4 .ts-dorsi { display: none; }
   .tel-tavolo .ts.n4 .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
-  .tel-tavolo .ts.n4 .ts-posto { padding: 0; gap: 2px 6px; justify-content: flex-start; }
-  .tel-tavolo .ts.n4 .ts-posto.p-alto { grid-column: 1 / -1; flex-wrap: nowrap; justify-content: center; }
+  .tel-tavolo .ts.n4:not(.t-fila) .ts-posto { padding: 0; gap: 2px 6px; justify-content: flex-start; }
+  .tel-tavolo .ts.n4:not(.t-fila) .ts-posto.p-alto { grid-column: 1 / -1; flex-wrap: nowrap; justify-content: center; }
   .tel-tavolo .ts.n4 .ts-posto.p-basso:empty, .tel-tavolo .ts.n4 .ts-posto.p-basso.mio { min-height: 0; padding: 0; }
   .tel-tavolo .ts.n4 .ts-centro { --cw: max(44px, min(13vw, 6.8vh)); }
   .tel-tavolo .ts.n4 .ts-giocate { height: calc(var(--cw) * 2.5); }
@@ -136,6 +136,49 @@
   .tel-tavolo .ts.n4 .ts-giocata.p-alto { transform: translate(0, -28%) rotate(3deg); }
   .tel-tavolo .ts.n4 .ts-pila .carta { --cw: 40px; margin-right: -28px; }
 }
+
+/* ---- tavolo comune sul telefono, in quattro (tavolo.css, .t-fila): gli altri tre sono targhe in fila in alto
+   (sinistra, compagno, destra) e la presa al centro prende tutta la larghezza, con le carte mai sotto 56 px. Prima i
+   due avversari stavano ai lati della presa e a 360 px uscivano dal panno. Nella targa: pedina con il nome sotto e,
+   accanto, i conti della coppia avversaria (una volta sola, sul posto di destra: chi gioca dopo di te); sotto le accuse
+   e l'ultima presa. I dorsi non ci sono: in quattro tutti hanno le carte che hai tu. Il tuo posto (le tue accuse, la
+   tua ultima presa) è una riga sotto la presa. ---- */
+.tel-tavolo .ts.t-fila { grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px 4px; }
+.tel-tavolo .ts.t-fila > .ts-posto.t-posto { flex-wrap: wrap; align-content: flex-start; gap: 3px 5px; padding: 5px 3px; }
+.tel-tavolo .ts.t-fila > .ts-posto.mio { grid-area: 3 / 1 / 4 / -1; flex-direction: row; flex-wrap: wrap; min-height: 0; padding: 0; }
+.tel-tavolo .ts.t-fila .ts-dorsi { display: none; }
+.tel-tavolo .ts.t-fila .ts-posto .ts-nome { white-space: nowrap; display: flex; align-items: center; gap: 3px; max-width: 100%; }
+.tel-tavolo .ts.t-fila .ts-posto-conti { flex-direction: column; gap: 2px; }
+.tel-tavolo .ts.t-fila > .p-sinistra .ts-posto-conti { display: none; }
+.tel-tavolo .ts.t-fila .ts-accuse { flex: 0 0 100%; }
+.tel-tavolo .ts.t-fila .ts-accusa { flex-wrap: wrap; justify-content: center; gap: 0 .3em; max-width: 100%; box-sizing: border-box; font-size: .8125rem; padding-left: .3em; padding-right: .3em; }
+.tel-tavolo .ts.t-fila .ts-pila { flex: none; }
+.tel-tavolo .ts.t-fila .ts-pila .carta { --cw: 40px; margin-right: -28px; }
+.tel-tavolo .ts.t-fila .ts-centro { --cw: max(56px, min(15.5vw, 8.2vh)); }
+.tel-tavolo .ts.t-fila .ts-giocate { height: calc(var(--cw) * 2.5); }
+.tel-tavolo .ts.t-fila .ts-giocata.p-basso { transform: translate(0, 28%) rotate(-2deg); }
+.tel-tavolo .ts.t-fila .ts-giocata.p-alto { transform: translate(0, -28%) rotate(3deg); }
+/* a fine smazzata il conto prende tutto il panno: i nomi e i punti stanno nella tabella */
+.tel-tavolo .ts.t-fila.ts-fine > .ts-posto { display: none; }
+.tel-tavolo .ts.t-fila.ts-fine > .ts-centro { grid-area: 1 / 1 / -1 / -1; }
+@media (min-width: 900px) and (min-height: 560px) {
+  /* computer: i vicini tornano ai lati (tavolo.css); il tuo posto sotto la presa, al centro */
+  .tel-tavolo .ts.t-fila > .ts-posto.mio { grid-area: 3 / 2; justify-content: center; }
+  .tel-tavolo .ts.t-fila > .ts-posto.t-posto { flex-direction: column; flex-wrap: nowrap; align-items: center; }
+  .tel-tavolo .ts.t-fila > .p-sinistra .ts-posto-conti { display: flex; }
+  .tel-tavolo .ts.t-fila .ts-posto-conti { flex-direction: row; }
+  .tel-tavolo .ts.t-fila .ts-centro { --cw: max(72px, min(7vw, 13vh)); }
+  .tel-tavolo .ts.t-fila .t-posto .pedina.avatar { width: 3rem; height: 3rem; font-size: 1.25rem; }
+  .tel-tavolo .ts.t-fila .t-posto .chi-nome { font-size: 1rem; }
+  .tel-tavolo .ts.t-fila .ts-accusa { font-size: .9375rem; }
+}
+
+/* ---- tavolo comune sulla TV: ogni posto è una targa attorno al suo contenuto (tavolo.css, .t-posto) ---- */
+.tv-tavolo .ts-posto.t-posto { gap: 1vh 1.2vw; }
+/* in alto e in basso la targa è bassa: la presa al centro tiene la sua fila (con l'ultima presa accanto al nome la
+   targa è alta 17vh e la carta giocata finiva sopra) */
+.tv-tavolo .ts-posto.t-posto.p-alto, .tv-tavolo .ts-posto.t-posto.p-basso { padding: .4vh 1.2vw; }
+.tv-tavolo .ts.n4 .ts-giocate { height: calc(var(--cw) * 2.45); }
 
 /* TV */
 .tv-tavolo .ts { gap: 1vh 1vw; }

@@ -8,6 +8,7 @@ import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, rigaFine, conta, pedina, GUARDI, targhetta, chiFa, chi as chiDi, chiRiga, segniPosto, conSegno, voceChi, evento, nomeDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { cardName } from '../../packages/engine/src/cards.js';
+import { striscia } from '../../apps/hub/src/striscia.js';
 
 const nome = (st, seat) => esc(nomeDi(st, seat));
 const mini = (c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=');
@@ -60,13 +61,16 @@ export default {
     // sul telefono il tuo posto non è al tavolo; i posti partono da chi gioca dopo di te
     const seats = me == null ? Array.from({ length: n }, (_, seat) => seat) : Array.from({ length: n - 1 }, (_, k) => (me + 1 + k) % n);
     const cols = colsFor(seats.length), rows = Math.ceil(seats.length / cols);
+    // tavolo comune: ogni posto è una targa (.t-posto); sul telefono le targhe stanno in una striscia in alto
+    const fila = striscia(seats, me, n);
     const tiles = seats.map((seat) => {
       const k = v.counts[seat], pp = v.pairs[seat], asino = v.asino?.seat === seat;
       const carte = asino ? cardHTML(v.asino.card, { extra: 'as-asino-carta' })
         : k ? `<span class="as-dorsi" aria-hidden="true">${backHTML({ extra: 'as-dorso' }).repeat(k)}</span>` : '';
       const pila = pp.length ? `<span class="as-pila" aria-hidden="true">${pp.at(-1).map(mini).join('')}</span>` : '';
       const cls = ['as-posto', v.turn === seat ? 'turno' : '', v.from === seat ? 'as-offre' : '', salvo(v, seat) ? 'as-salvo' : '', asino ? 'as-asino' : ''].filter(Boolean).join(' ');
-      return `<div class="${cls}" data-k="as-posto-${seat}">
+      const t = fila.posto(seat);
+      return `<div class="${cls}${t.classe}" style="${t.stile}" data-k="as-posto-${seat}">
         <span class="as-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="as-nome chi-nome">${nome(st, seat)}</span>${segniPosto(st, seat)}</span>
         <div class="as-carte">${carte}${pila}</div>
         <div class="as-conti conti-riga">${k && !asino ? conta('carte', k, `${carteN(k)} in mano`, { piccola: true, classe: 'as-quante' }) : ''}${coppie(pp.length, { piccola: true })}</div>
@@ -76,7 +80,7 @@ export default {
     const tolta = v.removed ? `<span class="as-tolta">${mini(v.removed)}<span>Carta tolta</span></span>` : '';
     return `<div class="as as-c${cols} as-r${rows}${fitti(seats.length) ? ' as-tanti' : ''}">
       <div class="as-testa">${ultima(st)}${tolta}</div>
-      <div class="as-giocatori">${tiles}</div>
+      <div class="as-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>
     </div>`;
   },
 

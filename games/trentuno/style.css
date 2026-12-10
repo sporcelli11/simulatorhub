@@ -43,37 +43,6 @@
 .tv-tavolo .tr-c4 .tr-bussa .tr-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tv-tavolo .tr-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
 
-/* ---- telefono: tavolo in piccolo. Mazzo e pozzo stanno nella mano; le carte coperte degli altri non si disegnano ---- */
-.tel-tavolo .tr { flex-direction: column; font-size: 1rem; gap: 4px; }
-.tel-tavolo .tr-centro { display: none; }
-.tel-tavolo .tr-ultima { min-height: 1.3em; font-size: .9375rem; }
-.tel-tavolo .tr-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 6px; overflow: auto; align-content: start; }
-.tel-tavolo .tr-c1 .tr-giocatori { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-.tel-tavolo .tr-c2 .tr-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tel-tavolo .tr-c3 .tr-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tel-tavolo .tr-posto { --cw: 22px; justify-content: flex-start; gap: 3px; padding: 4px 2px; text-align: center; }
-/* la casella: pedina e vite su una riga (icona e numero, come i conti degli altri negli altri giochi), il nome sotto */
-.tel-tavolo .tr-dati { gap: 2px 6px; }
-.tel-tavolo .tr-chi { display: contents; }
-.tel-tavolo .tr-chi .pedina { order: 1; }
-.tel-tavolo .tr-dati .conta { order: 2; }
-.tel-tavolo .tr-nome { order: 3; flex: 0 0 100%; display: block; white-space: normal; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
-.tel-tavolo .tr-chi .segno-posto { order: 4; }
-.tel-tavolo .tr-posto .conta-parola { display: none; }
-.tel-tavolo .tr-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.125rem; }
-.tel-tavolo .tr-c4 .tr-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: 1rem; }
-.tel-tavolo .tr-c4 .tr-dati { gap: 2px 3px; }
-.tel-tavolo .tr-c4 .tr-posto .conta { padding: 2px 6px; gap: 3px; min-width: 0; }
-.tel-tavolo .tr-posto .targhetta { font-size: .8125rem; padding: .2em .45em; gap: .25em; white-space: nowrap; }
-.tel-tavolo .tr-stato { min-height: 0; }
-.tel-tavolo .tr-carte { display: none; }
-.tel-tavolo .tr-scoperte .tr-carte { display: flex; min-height: 0; }
-/* in quattro colonne la casella è stretta: del mazziere resta l'icona */
-.tel-tavolo .tr-c4 .tr-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* in quattro colonne a fine mano: i punti e chi perde la vita («Salvo» non si scrive) */
-.tel-tavolo .tr-c4 .tr-stato .tono-ok { display: none; }
-/* telefono basso e due righe di posti: a fine mano restano i punti, le carte degli altri si vedono sulla TV */
-@media (max-height: 700px) { .tel-tavolo .tr-r2 .tr-scoperte .tr-carte { display: none; } }
 
 /* ---- telefono: le tue carte grandi; sotto, mazzo e pozzo da toccare, i punti seme per seme, «Bussa» ---- */
 .tr-zona { display: flex; flex-direction: column; align-items: center; gap: var(--spazio-1); padding: 0 4px 4px; }
@@ -105,3 +74,41 @@ button.tr-pesca { cursor: pointer; outline: 3px solid var(--oro-400); outline-of
 .tr-fine-carte { display: inline-flex; gap: 2px; }
 /* sul telefono la fine ha poco posto: l'ultima mano resta sulla TV (le carte si sono già viste a fine mano) */
 .tel .tr-ultima-mano { display: none; }
+
+/* ---- tavolo comune (apps/hub/src/tavolo.css): ogni posto è una targa (.t-posto) ----
+   TV: la griglia resta, con targhe tutte uguali che riempiono la loro casella; chi ha quattro carte (ha pescato e deve
+   scartare) le tiene accavallate, così non escono dalla targa. */
+.tv-tavolo .tr-posto.t-posto { align-self: stretch; justify-self: stretch; padding: var(--spazio-1) .5rem; border-radius: var(--r-2); }
+.tv-tavolo .tr-carte.tr-k4 .carta + .carta { margin-left: calc(var(--cw) * -.3); }
+
+/* ---- telefono: in alto la striscia degli altri (tavolo.css §5): pedina, nome corto, vite; il mazziere è il suo segno,
+   chi ha bussato ha la targhetta. I due vicini sono fermi agli estremi, chi è di turno resta sempre in vista. Sotto,
+   che cosa è appena successo. Mazzo e pozzo stanno nella mano; le carte coperte degli altri non si disegnano ---- */
+.tel-tavolo .tr { flex-direction: column; font-size: 1rem; gap: 6px; }
+.tel-tavolo .tr-centro { display: none; }
+.tel-tavolo .tr-testa { order: 2; flex: 1 1 auto; min-height: 0; justify-content: center; }
+.tel-tavolo .tr-ultima { min-height: 1.3em; font-size: .9375rem; }
+/* fino a sei targhe (in sette) stanno tutte anche a 360 px: niente scorre finché le carte sono coperte */
+.tel-tavolo .tr-giocatori { flex: none; --t-vista: 6; }
+.tel-tavolo .tr-posto { --cw: 56px; }
+.tel-tavolo .tr-dati { flex-direction: column; flex-wrap: nowrap; gap: 3px; }
+.tel-tavolo .tr-posto .conta { padding: 2px 6px; gap: 3px; min-width: 0; }
+.tel-tavolo .tr-stato { min-height: 0; gap: 3px; }
+.tel-tavolo .tr-stato .targhetta { white-space: normal; line-height: 1.1; }
+.tel-tavolo .tr-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
+.tel-tavolo .tr-carte { display: none; }
+/* a fine mano le carte di tutti sono scoperte: targhe più larghe (ne stanno tre e un pezzo, le altre scorrono), le tre
+   carte da 56 px accavallate con l'indice in vista, i punti e le vite perse; «Salvo» non si scrive */
+.tel-tavolo .tr-aperte .tr-giocatori { --t-vista: 3.2; }
+.tel-tavolo .tr-aperte .tr-dati { flex-direction: row; justify-content: center; gap: 4px; }
+.tel-tavolo .tr-aperte .tr-chi { flex-direction: row; gap: 4px; }
+.tel-tavolo .tr-aperte .tr-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
+.tel-tavolo .tr-aperte .tr-posto .conta.tr-vite { display: none; }
+.tel-tavolo .tr-scoperte .tr-carte { display: flex; justify-content: center; gap: 0; width: 100%; min-height: 0; }
+.tel-tavolo .tr-scoperte .tr-carte .carta { flex: none; }
+.tel-tavolo .tr-scoperte .tr-carte .carta + .carta { margin-left: min(4px, calc((100% - var(--cw)) / 2 - var(--cw))); }
+.tel-tavolo .tr-aperte .tr-stato .tono-ok { display: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel-tavolo .tr-giocatori { --t-pc: 9.5rem; }
+  .tel-tavolo .tr-aperte .tr-giocatori { --t-pc: 13rem; }
+}
