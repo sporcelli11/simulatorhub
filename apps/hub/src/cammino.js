@@ -75,9 +75,9 @@ export function festaHTML(esito){
 export function camminoHTML(c, conto = ''){
   const lv = livelloDi(c.xp);
   const nome = (id) => esc(gameInfo(id)?.name || id);
-  const giochi = Object.entries(c.giochi).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<tr><th scope="row">${nome(id)}</th><td>${n}</td><td>${c.vinteGiochi[id] || 0}</td></tr>`).join('');
+  const giochi = Object.entries(c.giochi).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<tr><th scope="row">${nome(id)}</th><td>${n}</td><td>${c.vinteGiochi?.[id] || 0}</td></tr>`).join('');
   const giorno = (t) => { const d = new Date(t); return Number.isFinite(d.getTime()) ? `${d.getDate()}/${d.getMonth() + 1}` : ''; };
-  const storia = c.storia.map((p) => `<li${p.v ? ' class="vinta"' : ''}><span>${nome(p.g)}</span><span class="cammino-giorno">${giorno(p.t)}</span>${p.v ? `<b>Vinta</b>` : ''}</li>`).join('');
+  const storia = (c.storia || []).map((p) => `<li${p.v ? ' class="vinta"' : ''}><span>${nome(p.g)}</span><span class="cammino-giorno">${giorno(p.t)}</span>${p.v ? `<b>Vinta</b>` : ''}</li>`).join('');
   return `<main class="pagina pagina-cammino">
     <header class="barra-pagina"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a><h1>Il tuo cammino</h1></header>
     ${conto}<section class="cammino-testa"><p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="nota">${lv.dentro} punti su ${lv.serve}</p></section>
