@@ -163,7 +163,9 @@ async function provaVistaDelComputer(id, posti, { tutta = false } = {}){
   for (let k = 0; k < (tutta ? 3000 : 400) && table.phase === 'partita' && (tutta || visti.length < 6); k++){
     const s = stateFor(table, atts[0], { games });
     // Anna gioca come il computer (così non gira a vuoto tra «prepara» e «togli» della Scala 40)
-    if (s.legal.length){ await handle(table, atts[0], { t: 'mossa', action: GAMES[id].bot(s.view, s.legal, { level: 'normale', rnd: Math.random }) }, { games, now }); continue; }
+    // nel Quiz Anna non chiude la domanda: aspetta la risposta del computer, come chi gioca davvero
+    const sue = id === 'quiz' ? s.legal.filter((a) => a.type !== 'chiudi') : s.legal;
+    if (sue.length){ await handle(table, atts[0], { t: 'mossa', action: GAMES[id].bot(s.view, sue, { level: 'normale', rnd: Math.random }) }, { games, now }); continue; }
     if (table.botAt == null) break;
     now = table.botAt;
     const prima = structuredClone(table), n = visti.length;

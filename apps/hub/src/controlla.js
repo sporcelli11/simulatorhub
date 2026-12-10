@@ -72,7 +72,7 @@ export function esito(st){
 const riga = (ok, titolo, testo) => `<li class="controllo${ok ? '' : ' no'}">${ok ? ICON.spunta : ICON.chiudi}<span><b>${titolo}</b> ${testo}</span>${soloVoce(ok ? 'fatto' : 'non torna')}</li>`;
 // smazzata o mano, come dice la tradizione di ogni gioco (glossario della skill dei testi)
 const MANO = new Set(['burraco', 'scala-40', 'sette-e-mezzo', 'cucu']);
-const NON_MOSTRA = { tombola: 'le cartelle', 'mercante-in-rete': 'le figure' };
+const NON_MOSTRA = { tombola: 'le cartelle', 'mercante-in-rete': 'le figure', quiz: 'le domande' };
 const faccia = (c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=');
 const fila = (nome, carte) => `<li class="prese-seme"><span class="controllo-chi">${nome}</span><span class="prese-carte">${carte.map(faccia).join('')}</span></li>`;
 
