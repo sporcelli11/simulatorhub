@@ -85,3 +85,23 @@
 .mm-fine-mimi.mm-due { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mm-fine-mimi li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-1); min-width: 0; }
 .mm-fine-n { flex: none; font: 400 var(--fs-3)/1 var(--font-numeri); font-synthesis: none; }
+
+/* ---- computer (finestra da 900×560, senza la TV) ----
+   Prima era la fascia del telefono in cima a uno schermo vuoto. Ora il panno prende l'altezza che resta sopra la mano:
+   le due squadre con i nomi di chi c'è, punti e tempo più grandi, tutto a metà altezza; parola e pulsanti del mimo
+   stanno al centro, non larghi tutto lo schermo. Solo qui: telefono e TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-mimi:not(.essenziale) .tel-tavolo { flex: 1 1 0; overflow-y: auto; }
+  .tel.gioco-mimi:not(.essenziale) .tel-mano { flex: none; max-height: 62%; }
+  .tel.gioco-mimi:not(.essenziale) .mm { height: 100%; align-content: center; gap: var(--spazio-2); }
+  .tel.gioco-mimi:not(.essenziale) .mm-squadra { padding: var(--spazio-2) var(--spazio-1); gap: var(--spazio-1); }
+  .tel.gioco-mimi:not(.essenziale) .mm-membri { display: flex; }
+  .tel.gioco-mimi:not(.essenziale) .mm-membri.mm-tanti { display: grid; }
+  .tel.gioco-mimi:not(.essenziale) .mm-sq-nome { font-size: var(--fs-4); }
+  .tel.gioco-mimi:not(.essenziale) .mm-punti { font-size: max(2.75rem, min(4.5rem, 9vh)); }
+  .tel.gioco-mimi:not(.essenziale) .mm-tempo { font-size: max(2.75rem, min(5rem, 10vh)); }
+  .tel.gioco-mimi:not(.essenziale) .mm-tempo.mm-fermo { font-size: max(1.75rem, min(3rem, 6vh)); }
+  .tel.gioco-mimi:not(.essenziale) .mm-chi-mima { font-size: var(--fs-4); }
+  .tel.gioco-mimi:not(.essenziale) > .tel-mano > * { box-sizing: border-box; width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+  .tel.gioco-mimi:not(.essenziale) .tel-mano .mm-parola { flex: none; min-height: 8rem; }
+}

@@ -133,3 +133,13 @@ button.nc-riga:active { background: var(--superficie-bassa); }
 .nc-fine .chi-riga { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .nc-fine .chi-pedine { flex: none; }
 .nc-fine .chi-riga-nomi { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ---- computer (finestra da 900×560, senza la TV) ----
+   Prima campi, righe e pulsanti erano larghi tutto lo schermo (1300 px): la parola da una parte e l'esito dall'altra.
+   Ora stanno in una colonna al centro, larga al più 48rem; lettera e categoria sono più grandi. Solo qui: telefono e
+   TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-nomi-cose-citta:not(.essenziale) > .tel-mano > * { box-sizing: border-box; width: 100%; max-width: 48rem; margin-left: auto; margin-right: auto; }
+  .tel.gioco-nomi-cose-citta:not(.essenziale) .tel-tavolo { padding-top: var(--spazio-2); padding-bottom: var(--spazio-1); }
+  .tel.gioco-nomi-cose-citta:not(.essenziale) .nc-lettera { font-size: max(2.5rem, min(3.5rem, 7vh)); }
+}
