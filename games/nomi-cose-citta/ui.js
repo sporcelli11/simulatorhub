@@ -42,9 +42,12 @@ function statoVoce(v, lettera){
 const voceStato = (v, lettera) => (v.stato === 'vuota' ? 'niente' : v.stato === 'iniziale' ? `${esc(v.testo)}, non comincia con ${lettera}` : v.stato === 'annullata' ? `${esc(v.testo)}, non vale` : `${esc(v.testo)}, ${puntiTesto(v.punti)}`);
 
 /** La classifica in corsa: i punti delle manche finite più quelli delle categorie già aperte. */
+const totali = (v) => v.punti.map((p, i) => p + (v.parziali?.[i] || 0));
+/** I punti di un posto accanto al suo nome (TV: la classifica a parte ripeteva tutti i nomi). */
+const totale = (tot, i) => `<b class="nc-tot" aria-hidden="true">${tot[i]}</b>`;
 function classifica(st){
   const v = st.view;
-  const tot = v.punti.map((p, i) => p + (v.parziali?.[i] || 0));
+  const tot = totali(v);
   const ordine = tot.map((_, i) => i).sort((a, b) => tot[b] - tot[a] || a - b);
   return `<ol class="nc-classifica${ordine.length > 10 ? ' nc-due' : ''}" aria-label="Classifica">${ordine.map((i) => `<li aria-label="${who(st, i)}: ${puntiTesto(tot[i])}"><span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span><b>${tot[i]}</b></li>`).join('')}</ol>`;
 }
@@ -76,12 +79,12 @@ export default {
   },
 
   table(st){
-    const v = st.view, n = v.categorie.length;
+    const v = st.view, n = v.categorie.length, tot = totali(v);
     const lettera = `<div class="nc-lettera" role="img" aria-label="Lettera ${v.lettera}">${v.lettera}</div>`;
     if (v.phase === 'confronto'){
       const c = v.cat, voci = v.confronto[c];
       const carte = voci.map((x, i) => `<li class="nc-voce nc-${x.stato}" aria-label="${who(st, i)}: ${voceStato(x, v.lettera)}">
-        <span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span>
+        <span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span>${totale(tot, i)}
         <span class="nc-parola">${esc(x.testo)}</span>
         <span class="nc-esito">${statoVoce(x, v.lettera)}${x.no.length && x.stato === 'vale' ? `<span class="nc-no">${x.no.length} no</span>` : ''}</span></li>`).join('');
       return `<div class="nc nc-f-confronto${v.seats <= 4 ? ' nc-pochi' : ''}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}">
@@ -93,7 +96,7 @@ export default {
     const posti = Array.from({ length: v.seats }, (_, i) => {
       const fatto = v.phase === 'consegna' ? v.consegnato[i] : false;
       const segno = v.primo === i ? targhetta('Finito', { ico: 'spunta', tono: 'ok' }) : fatto ? targhetta('Fatto', { tono: 'spento' }) : '';
-      return `<li class="nc-posto${v.primo === i ? ' nc-primo' : ''}" aria-label="${who(st, i)}: ${v.scritte[i]} di ${n}"><span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span>
+      return `<li class="nc-posto${v.primo === i ? ' nc-primo' : ''}" aria-label="${who(st, i)}: ${v.scritte[i]} di ${n}"><span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span>${totale(tot, i)}
         <span class="nc-scritte" aria-hidden="true">${v.categorie.map((_, k) => `<i class="${k < v.scritte[i] ? 'nc-si' : ''}"></i>`).join('')}</span>${segno}</li>`;
     }).join('');
     return `<div class="nc nc-f-${v.phase}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}">

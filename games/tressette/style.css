@@ -218,3 +218,9 @@
 .tel-tavolo .ts-posto .ts-accuse-somma { display: inline-flex; }
 /* telefono basso (360×640) in due con il monte: il contatore del monte usciva di 6 px dal panno (hub-partita B-8) */
 @media (max-height: 700px) { .tel-tavolo .ts-monte .conta { min-height: 2rem; padding: 2px .5rem; } }
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   In alto, per ogni parte, punti e prese col segno e il numero, senza la parola ripetuta; il monte (in due) ha il solo
+   numero. `div.ts` vince sulle regole di prima senza riscriverle. */
+.tv-tavolo div.ts .ts-punteggio .conta-parola, .tv-tavolo div.ts .ts-monte .conta-parola { display: none; }
+.tv-tavolo div.ts .ts-punteggio .conta { font-size: 1.15em; }
+.tv-tavolo div.ts .ts-parte-nome, .tv-tavolo div.ts .ts-nome { font-size: 1.1em; }

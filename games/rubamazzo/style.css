@@ -157,3 +157,9 @@
   .tel-tavolo .rm.t-fila > .rm-centro { grid-area: 2 / 2; display: grid; grid-template-columns: auto auto auto; justify-content: center; align-content: center; align-items: center; gap: var(--spazio-2); }
   .tel-tavolo .rm.t-fila > .rm-posto.mio { grid-area: 3 / 2; padding: 0; }
 }
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Sul mazzetto di ogni posto le carte prese hanno il segno e il numero, senza «carte prese» ripetuto a ogni posto; il
+   mazzo ha il solo numero. Nomi e conti un po' più grandi. `div.rm` vince sulle regole di prima senza riscriverle. */
+.tv-tavolo div.rm .rm-posto .conta-parola, .tv-tavolo div.rm .rm-mazzo .conta-parola { display: none; }
+.tv-tavolo div.rm .rm-posto .conta { font-size: 1.15em; }
+.tv-tavolo div.rm .rm-nome { font-size: 1.15em; }

@@ -292,6 +292,12 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .bt-conti .bt-partita th, .bt-conti .bt-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
 .bt-nota { margin: var(--spazio-1) 0 0; font-size: var(--fs-2); color: var(--testo-2); }
 .tv-tavolo .bt-centro .bt-riepilogo { font-size: 1.25em; padding: 2vh 2vw; }
+/* Briscola sulla TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo»): ai
+   posti le carte prese col segno e il numero, senza «carte prese» ripetuto; il mazzo col solo numero. «Briscola:
+   coppe» resta, una volta. Nomi e conti un po' più grandi */
+.tv-tavolo div.bt .bt-posto .conta-parola, .tv-tavolo div.bt .bt-sotto .conta-parola { display: none; }
+.tv-tavolo div.bt .bt-posto .conta { font-size: 1.15em; }
+.tv-tavolo div.bt .bt-nome { font-size: 1.15em; }
 .mano-compagno .chi { margin-bottom: var(--spazio-1); }
 
 /* ---- tombola (pelle «Sul tavolo», 09): il numero uscito su un disco d'oro, tabellone e premi incassati nel panno ---- */
@@ -313,6 +319,13 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .tb-in-palio { display: none; }
 .tb-con { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; margin-left: 6px; padding: 0 4px; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: 400 .9em/1 var(--font-titoli); }
 .tv .tb-con { font-size: 1em; }   /* sulla TV il numero resta ≥ 28 px */
+/* TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo»): il numero uscito
+   lo dice il disco, senza «È uscito il» sopra («Si comincia», prima del primo numero, resta); a destra il titolo dice
+   «Mancano alla tombola» una volta e ogni riga ha il nome e il solo numero, grande (ui.js) */
+.tv .tb .tb-etichetta { display: none; }
+.tv .tb .tb-etichetta.tb-inizio { display: inline; }
+.tv .tb .tb-vicini b { font: 400 1.25em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.tv .tb .tb-vicini li { align-items: center; }
 /* telefono: il numero e i premi a pillola; tabellone, più vicini e scritte restano sulla TV (il sacchetto è nella barra) */
 .tel.gioco-tombola .tel-tavolo { flex: none; min-height: 0; } .tel.gioco-tombola .tel-mano { flex: 1 1 auto; max-height: none; min-height: 0; }
 .tel.gioco-tombola .tb-tabellone, .tel.gioco-tombola .tb-vicini, .tel.gioco-tombola .tb-lato, .tel.gioco-tombola .tb-etichetta, .tel.gioco-tombola .tb-restano { display: none; }

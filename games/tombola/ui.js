@@ -38,11 +38,11 @@ export default {
     // sul telefono, sotto il numero, solo il premio in palio: una targhetta piatta, senza anello (valutazione 15)
     const inPalio = v.nextPrize ? targhetta(`In palio: ${PRIZE_NAMES[v.nextPrize].toLowerCase()}`, { tono: 'attenzione', classe: 'tb-in-palio' }) : '';
     const close = st.table.members.filter((m) => m.seat != null).map((m) => ({ name: m.name, miss: v.missing[m.seat] })).sort((a, b) => a.miss - b.miss).slice(0, 5)
-      .map((x) => `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss === 1 ? 'ne manca 1' : `ne mancano ${x.miss}`}</b></li>`).join('');
+      .map((x) => `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss}</b></li>`).join('');
     return `<div class="tb">
-      <div class="tb-ultimo"><span class="tb-etichetta">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last ?? '·'}</span><span class="tb-restano">${v.left} numeri nel sacchetto</span>${inPalio}</div>
+      <div class="tb-ultimo"><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last ?? '·'}</span><span class="tb-restano">${v.left} nel sacchetto</span>${inPalio}</div>
       <div class="tb-tabellone" role="img" aria-label="Tabellone: ${v.drawn.length} numeri usciti">${cells}</div>
-      <div class="tb-lato"><h3>Premi</h3><ul class="tb-premi">${prizes}</ul><h3>Più vicini alla tombola</h3><ol class="tb-vicini">${close}</ol></div>
+      <div class="tb-lato"><h3>Premi</h3><ul class="tb-premi">${prizes}</ul><h3>Mancano alla tombola</h3><ol class="tb-vicini">${close}</ol></div>
     </div>`;
   },
 

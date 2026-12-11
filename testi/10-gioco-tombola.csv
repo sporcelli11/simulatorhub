@@ -33,12 +33,10 @@
 10-gioco-tombola#ff9de36a,Tombola · partita,etichetta,In palio,,
 10-gioco-tombola#7f1873ec,Tombola · partita,etichetta,In palio: {1},,Lascia {1}: il programma ci mette un valore. {1} = PRIZE_NAMES[v.nextPrize].toLowerCase()
 10-gioco-tombola#cbc6497d,Tombola · partita,etichetta,tombola,,
-10-gioco-tombola#3a79f65b,Tombola · partita,etichetta,ne manca 1,,
-10-gioco-tombola#c44cb23f,Tombola · partita,etichetta,ne mancano {1},,Lascia {1}: il programma ci mette un valore. {1} = x.miss
-10-gioco-tombola#985c0873,Tombola · partita,etichetta,{1} numeri nel sacchetto,,Lascia {1}: il programma ci mette un valore. {1} = v.left
+10-gioco-tombola#2d19741d,Tombola · partita,etichetta,{1} nel sacchetto,,Lascia {1}: il programma ci mette un valore. {1} = v.left
 10-gioco-tombola#345008db,Tombola · partita,voce per lettore di schermo,Tabellone: {1} numeri usciti,,"Lascia {1}: il programma ci mette un valore. {1} = v.drawn.length | si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#166c6e48,Tombola · partita,titolo,Premi,,titolo: al massimo 3 parole
-10-gioco-tombola#f3388932,Tombola · partita,titolo,Più vicini alla tombola,,titolo: al massimo 3 parole
+10-gioco-tombola#3d33b81a,Tombola · partita,titolo,Mancano alla tombola,,titolo: al massimo 3 parole
 10-gioco-tombola#e6fb7c1b,Tombola · partita,etichetta,Si comincia,,
 10-gioco-tombola#49c3a377,Tombola · partita,etichetta,È uscito {1},,"Lascia {1}: il programma ci mette un valore. {1} = ilNumero(v.last).replace(/\d+$/, '').trim() | compare 2 volte"
 10-gioco-tombola#204f3fec,Tombola · partita,voce per lettore di schermo,Cartella {1}: {2} numeri su 15,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = i + 1 · {2} = hits | si sente, non si vede: parole intere, niente sigle"
