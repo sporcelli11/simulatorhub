@@ -106,7 +106,7 @@
 .tv-fine .fine-figura .anima-una { position: absolute; top: 0; left: 50%; -webkit-transform: translate(-50%, -58%); transform: translate(-50%, -58%); }
 .tv-fine .fine-figura .figurina { width: 4rem; height: 4rem; }
 .tv-fine .fine-figura + .fine-titolo { z-index: 1; }
-.tv-fine.fascia .fine-figura { display: none; }
+.tv-fine.fascia .fine-figura, .tv-fine .fine.due .fine-figura { display: none; }   /* a due colonne la coppa cadrebbe sulla prima riga della classifica */
 .segno-figura .figurina { width: 1.6em; height: 1.6em; }
 html[data-schermo="tv"] .segno-figura .figurina { width: 2.2em; height: 2.2em; }
 /* i dadi del Gioco dell'oca che rotolano a ogni tiro */

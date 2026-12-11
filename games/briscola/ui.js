@@ -14,6 +14,7 @@ const semeBriscola = (card) => {
   return `<span class="bt-seme"><svg class="seme" viewBox="0 0 48 48" aria-hidden="true"><use href="#seme-${s}"/></svg>Briscola: ${IT_SUIT_NAMES[s]}</span>`;
 };
 import { preseHTML, PULSANTE_PRESE } from '../../apps/hub/src/prese.js';
+import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -178,6 +179,6 @@ export default {
     const righe = groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${voce(g.p)}"><span class="fine-chi">${n === 4 ? squadra(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valore(g.p)}</li>`).join('');
     // con più smazzate, sotto, i punti dell'ultima (chiusi sul telefono, aperti sulla TV come le prese)
     const ultima = conSmazzate && v.summary ? dettagli('Ultima smazzata', tabellaHTML(st, { vinte: false })) : '';
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${righe}</ol>${ultima}${st.me ? '' : dettagli('Le prese', preseHTML(st, partiDi(v), { tv: true, coppie: n === 4 }))}`;
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${righe}</ol>${ultima}${st.me ? '' : dettagli('Le prese', preseHTML(st, partiDi(v), { tv: true, coppie: n === 4 }))}`;
   },
 };

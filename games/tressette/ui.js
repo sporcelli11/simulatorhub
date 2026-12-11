@@ -17,6 +17,7 @@ import { STRENGTH } from './rules.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { preseHTML, PULSANTE_PRESE } from '../../apps/hub/src/prese.js';
+import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const PLACES = { 2: ['basso', 'alto'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -316,7 +317,7 @@ export default {
     const title = mine == null ? vinceChi(posti(groups[0].team).map((seat) => nameOf(st, seat))) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : (n === 4 ? 'Avete perso' : 'Hai perso'));
     // chi è una forma sola (14 §2): pedina e nome, la coppia con il suo segno e le pedine sovrapposte. Sulla TV la
     // tabella dell'ultima smazzata, le accuse e le prese stanno sul tavolo, sotto la fascia della fine (tv.js): qui no
-    return `<h2 class="fine-titolo">${title}</h2>${v.fuori ? `<p class="ts-nota ts-fuori-esito">${esc(fuoriText(st))}</p>` : ''}<ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${n === 4 ? segno(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2>${v.fuori ? `<p class="ts-nota ts-fuori-esito">${esc(fuoriText(st))}</p>` : ''}<ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${n === 4 ? segno(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${st.me ? summaryHTML(st, { title: false }) : ''}`;
   },
 };

@@ -13,6 +13,7 @@ import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aNome, rigaFine, conta, pedina, scena, prende, unAttimo, targhetta, valoreFine, chiFa, chi as chiDi, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, inTavola, inGruppo, cartaScelta, gruppiPresa, alzataPresa, facceGruppo } from '../../apps/hub/src/arrivi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
+import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -184,6 +185,6 @@ export default {
     else title = 'Hai perso';
     // chi (pedina e nome) e il numero con l'icona delle prese e «carte prese» (09 §2.3, 14 §1); per chi legge con la
     // voce, la riga dice «Anna: 22 carte prese»
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })} aria-label="${voceChi(st, [x.seat])}: ${count(x.c, 'carta presa', 'carte prese')}"><span class="fine-chi">${chiRiga(st, [x.seat])}</span>${valoreFine(x.c, { ico: 'prese', parola: parolaPrese(x.c) })}</li>`).join('')}</ol>`;
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${rows.map((x) => `<li${rigaFine({ vince: r.winners.includes(x.seat), mio: x.seat === mine })} aria-label="${voceChi(st, [x.seat])}: ${count(x.c, 'carta presa', 'carte prese')}"><span class="fine-chi">${chiRiga(st, [x.seat])}</span>${valoreFine(x.c, { ico: 'prese', parola: parolaPrese(x.c) })}</li>`).join('')}</ol>`;
   },
 };

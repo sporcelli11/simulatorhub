@@ -438,7 +438,7 @@ test('tressette: interfaccia — fotogrammi della presa, riepilogo, fine partita
   const html = ui.result(end);
   assert.ok(/Avete (vinto|perso)/.test(html) && html.includes('Coppia gialla'));
   // chi guarda senza giocare: in quattro vince una coppia, il verbo al plurale (vinceChi)
-  assert.match(ui.result({ ...end, me: null }), /^<h2 class="fine-titolo">Vincono [^<]+ e [^<]+<\/h2>/);
+  assert.match(ui.result({ ...end, me: null }), /<h2 class="fine-titolo">Vincono [^<]+ e [^<]+<\/h2>/);
 });
 
 // Backlog #7 (01-voce-degli-utenti.md §6.1, P02 e P18): a fine smazzata le prese di ogni parte si contano in chiaro, per

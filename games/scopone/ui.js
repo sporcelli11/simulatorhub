@@ -15,6 +15,7 @@ import { PAUSA_PRESA, PAUSA_SCOPA } from '../scopa/rules.js';
 import { preseHTML, PULSANTE_PRESE } from '../../apps/hub/src/prese.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa } from '../../apps/hub/src/arrivi.js';
 import { cardName, rankOf, suitOf } from '../../packages/engine/src/cards.js';
+import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const PLACES = ['basso', 'destra', 'alto', 'sinistra'];
 const placeOf = (seat, viewer) => PLACES[(seat - viewer + 4) % 4];
@@ -218,7 +219,7 @@ export default {
     const title = mine == null ? vinceChi([groups[0].team, groups[0].team + 2].map((s) => nameOf(st, s))) : (r.winners[0] === mine ? 'Avete vinto' : 'Avete perso');
     // sulla TV la tabella dell'ultima smazzata (con il napoleone) e le prese stanno sul tavolo, sotto la fascia della
     // fine (tv.js): qui non si ripetono
-    return `<h2 class="fine-titolo">${title}</h2>${r.napoleone && st.me ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2>${r.napoleone && st.me ? '<p class="sn-nota sn-forte">Napoleone: tutti i denari in una smazzata.</p>' : ''}
       <ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, [g.team, g.team + 2])}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${squadra(g.team)}${chiRiga(st, [g.team, g.team + 2])}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
       ${st.me ? summaryHTML(st, { title: false }) : ''}`;
   },

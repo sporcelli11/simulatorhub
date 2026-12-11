@@ -29,6 +29,7 @@ import { MANO, MAZZO, POZZO, NUOVO, suGioco, sulJolly, variante, leggiChiave, in
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
 import { face, faceOfAs, isJolly, meldPoints, meldsFrom, UNA_MANO } from './rules.js';
+import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const names = (st, seats) => seats.map((s) => esc(nameOf(st, s))).join(', ');
@@ -111,7 +112,7 @@ function summaryHTML(st){
   // in vista chi ha chiuso e i punti di ognuno; la tabella con le carte rimaste nei dettagli (aperti sulla TV)
   const chi = s.hands.map((h, p) => (h ? `<li class="${s.closer === p ? 's4-chiude' : ''}"><span class="chi-nome">${persone(st, [p])}</span>${s.closer === p ? targhetta('Chiude', { ico: 'spunta', tono: 'ok' }) : conta('punti', `+${s.points[p]}`, `${points(s.points[p])} in questa mano`)}</li>` : '')).join('');
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita c'è già la fine (livello 4)
-  const chiude = v.phase === 'riepilogo' && s.closer != null ? scena({ livello: 3, titolo: s.inMano ? 'In mano!' : 'Chiusura', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `s4-${s.hand}-chiusura` }) : '';
+  const chiude = v.phase === 'riepilogo' && s.closer != null ? scena({ livello: 3, titolo: s.inMano ? 'In mano!' : 'Chiusura', figura: 'stelle', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `s4-${s.hand}-chiusura` }) : '';
   return `<div class="s4-riepilogo">${chiude}<h3>Mano ${s.hand}</h3><ul class="s4-smazzata">${chi}</ul>
     ${dettagli('Punti', `<table class="s4-conti"><thead><tr><th></th><th scope="col">Carte rimaste</th><th scope="col">Mano</th>${single ? '' : `<th scope="col">Totale (si esce a ${v.limit})</th>`}</tr></thead><tbody>${rows}</tbody></table>`)}</div>`;
 }
@@ -446,7 +447,7 @@ export default {
     // i punti con la stella e la parola (09 §2.3, 14 §1); per chi legge con la voce, la riga dice «Anna: 12 punti»; le mani
     // giocate a pillola, la regola che conta in parole
     const nota = r.single ? 'Vince chi chiude' : `${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { piccola: true })} <span>Meno punti è meglio</span>`;
-    return `<h2 class="fine-titolo">${title}</h2><p class="s4-fine-nota">${nota}</p>
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><p class="s4-fine-nota">${nota}</p>
       <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${val(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(n(p))}</li>`).join('')}</ol>`;
   },
 };
