@@ -32,6 +32,8 @@ import quiz from './quiz/rules.js';
 import { chooseMove as quizBot } from './quiz/bot.js';
 import mimi from './mimi/rules.js';
 import solitario from './solitario/rules.js';
+import briscolaChiamata from './briscola-chiamata/rules.js';
+import { chooseMove as briscolaChiamataBot } from './briscola-chiamata/bot.js';
 
 export const GAMES = Object.freeze({
   briscola: { rules: briscola, bot: briscolaBot },
@@ -52,4 +54,5 @@ export const GAMES = Object.freeze({
   'nomi-cose-citta': { rules: nomiCoseCitta, bot: null },
   mimi: { rules: mimi, bot: null },
   solitario: { rules: solitario, bot: null },
+  'briscola-chiamata': { rules: briscolaChiamata, bot: briscolaChiamataBot },
 });

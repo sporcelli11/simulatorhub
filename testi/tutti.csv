@@ -1068,6 +1068,64 @@
 10-gioco-briscola#2aa83b7b,Briscola · partita,etichetta,punti,,
 10-gioco-briscola#cb8371ec,Briscola · partita,etichetta,Ultima smazzata,,
 10-gioco-briscola#6a7b17bf,Briscola · partita,etichetta,Le prese,,
+10-gioco-briscola-chiamata#217e7203,Briscola chiamata · regole del motore,nome,Briscola chiamata,,
+10-gioco-briscola-chiamata#66f84031,Briscola chiamata · scelte prima del via,opzione (domanda),Quanti giri?,,domanda breve
+10-gioco-briscola-chiamata#3f4d3e54,Briscola chiamata · scelte prima del via,opzione (scelta),Un giro (5 smazzate),,
+10-gioco-briscola-chiamata#a4ae13f0,Briscola chiamata · scelte prima del via,opzione (scelta),Due giri (10 smazzate),,
+10-gioco-briscola-chiamata#449d200b,Briscola chiamata · scelte prima del via,opzione (scelta),Tre giri (15 smazzate),,
+10-gioco-briscola-chiamata#32585973,Briscola chiamata · scelte prima del via,opzione (spiegazione),In un giro ognuno fa il mazziere una volta. Vince chi alla fine ha più punti.,,
+10-gioco-briscola-chiamata#c1c2b9f9,Briscola chiamata · regole del motore,errore,La partita è finita.,,
+10-gioco-briscola-chiamata#618f87d6,Briscola chiamata · regole del motore,errore,La smazzata è finita: ora si danno le carte.,,
+10-gioco-briscola-chiamata#a4018cde,Briscola chiamata · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-briscola-chiamata#49546b34,Briscola chiamata · regole del motore,errore,"Dopo il due si chiama ancora il due, con più punti.",,
+10-gioco-briscola-chiamata#03d10068,Briscola chiamata · regole del motore,errore,"Devi chiamare una carta più bassa dell’ultima, o passare.",,
+10-gioco-briscola-chiamata#011ffa37,Briscola chiamata · regole del motore,errore,Nell’asta chiami una carta o passi.,,
+10-gioco-briscola-chiamata#5800b7ab,Briscola chiamata · regole del motore,errore,Scegli il seme di briscola.,,
+10-gioco-briscola-chiamata#448181c7,Briscola chiamata · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-briscola-chiamata#f4c4ee6e,Briscola chiamata · partita,etichetta,punto,,compare 2 volte
+10-gioco-briscola-chiamata#2aa83b7b,Briscola chiamata · partita,etichetta,punti,,compare 3 volte
+10-gioco-briscola-chiamata#f7164826,Briscola chiamata · partita,etichetta,Passo,,compare 2 volte
+10-gioco-briscola-chiamata#fd965444,Briscola chiamata · partita,etichetta,ha passato,,
+10-gioco-briscola-chiamata#f39f5da3,Briscola chiamata · partita,etichetta,ha chiamato {1},,Lascia {1}: il programma ci mette un valore. {1} = d.toLowerCase()
+10-gioco-briscola-chiamata#727b377c,Briscola chiamata · partita,etichetta,Chiama,,
+10-gioco-briscola-chiamata#b8f34869,Briscola chiamata · partita,frase,ha vinto l’asta: è il chiamante,,
+10-gioco-briscola-chiamata#58c396a1,Briscola chiamata · partita,etichetta,Compagno,,
+10-gioco-briscola-chiamata#2945eda3,Briscola chiamata · partita,frase,aveva la carta chiamata: è il compagno,,
+10-gioco-briscola-chiamata#ac5f0da8,Briscola chiamata · partita,etichetta,{1} chiama <b>{2}</b>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, o.seat) · {2} = esc(chiamataDetta(o)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-briscola-chiamata#d4ff4ba2,Briscola chiamata · partita,domanda,Asta: chi chiama?,,
+10-gioco-briscola-chiamata#4ecbcbd2,Briscola chiamata · partita,frase,{1} ha chiamato <b>{2}</b>: ora sceglie il seme,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, v.chiamante) · {2} = esc(chiamataDetta({ rank: v.rank, punti: v.obiettivo })) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-briscola-chiamata#c6cc90f5,Briscola chiamata · partita,etichetta,Carta,,
+10-gioco-briscola-chiamata#fb1d1d2c,Briscola chiamata · partita,etichetta,chiamata,,
+10-gioco-briscola-chiamata#3772eb3a,Briscola chiamata · partita,etichetta,Briscola:,,
+10-gioco-briscola-chiamata#599d0943,Briscola chiamata · partita,etichetta,da fare,,
+10-gioco-briscola-chiamata#fbf5967d,Briscola chiamata · partita,etichetta,{1} da solo,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, s.chiamante)"
+10-gioco-briscola-chiamata#49d65630,Briscola chiamata · partita,frase,{1}: <b>{2}</b> punti su {3}. {4}{5}.,,"Lascia {1}, {2}, {3}, {4}, {5}: il programma ci mette un valore. {1} = chi · {2} = s.punti · {3} = s.obiettivo · {4} = s.riuscita ? 'Chiamata riuscita' : 'Chiamata fallita' · {5} = s.cappotto ? ', con cappotto: vale doppio' : '' | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-briscola-chiamata#f9db92fe,Briscola chiamata · partita,etichetta,Chiamata riuscita,,
+10-gioco-briscola-chiamata#82dd44d7,Briscola chiamata · partita,etichetta,Chiamata fallita,,
+10-gioco-briscola-chiamata#70db0099,Briscola chiamata · partita,frase,", con cappotto: vale doppio",,
+10-gioco-briscola-chiamata#25a08850,Briscola chiamata · partita,etichetta,(chiama),,
+10-gioco-briscola-chiamata#ade016ee,Briscola chiamata · partita,etichetta,(compagno),,
+10-gioco-briscola-chiamata#665b5ae2,Briscola chiamata · partita,etichetta,Punti presi,,
+10-gioco-briscola-chiamata#1ba14fa2,Briscola chiamata · partita,etichetta,Smazzata,,
+10-gioco-briscola-chiamata#82c63465,Briscola chiamata · partita,etichetta,Totale,,
+10-gioco-briscola-chiamata#208c3cc1,Briscola chiamata · partita,titolo,Smazzata {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = s.deal · {2} = v.smazzate | titolo: al massimo 3 parole"
+10-gioco-briscola-chiamata#50544799,Briscola chiamata · partita,etichetta,{1} <small>sceglie la briscola</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-briscola-chiamata#51f7299b,Briscola chiamata · partita,etichetta,{1} <small>asta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-briscola-chiamata#429e86f7,Briscola chiamata · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.totali[io]) | compare 2 volte
+10-gioco-briscola-chiamata#b44892b7,Briscola chiamata · partita,etichetta,Tu,,
+10-gioco-briscola-chiamata#e00291a1,Briscola chiamata · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-briscola-chiamata#56075279,Briscola chiamata · partita,voce per lettore di schermo,Seme di briscola,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-briscola-chiamata#dfe45248,Briscola chiamata · partita,frase,Scegli la briscola: chiami {1},,"Lascia {1}: il programma ci mette un valore. {1} = chiamataDetta({ rank: v.rank, punti: v.obiettivo })"
+10-gioco-briscola-chiamata#535eca3b,Briscola chiamata · partita,voce per lettore di schermo,Chiama il due a {1} punti,,"Lascia {1}: il programma ci mette un valore. {1} = a.punti | si sente, non si vede: parole intere, niente sigle"
+10-gioco-briscola-chiamata#ceacc041,Briscola chiamata · partita,pulsante,Due a {1},,Lascia {1}: il programma ci mette un valore. {1} = a.punti | pulsante: al massimo 2 parole
+10-gioco-briscola-chiamata#32dee107,Briscola chiamata · partita,voce per lettore di schermo,Chiama {1},,"Lascia {1}: il programma ci mette un valore. {1} = VALORE[a.rank] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-briscola-chiamata#822820e7,Briscola chiamata · partita,voce per lettore di schermo,Chiamate,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-briscola-chiamata#344f2435,Briscola chiamata · partita,frase,"Tocca a te: più punti, o passi",,
+10-gioco-briscola-chiamata#2186c98f,Briscola chiamata · partita,frase,Tocca a te: chiami o passi,,
+10-gioco-briscola-chiamata#4ed4ec51,Briscola chiamata · partita,etichetta,Tocca di nuovo,,
+10-gioco-briscola-chiamata#d1f9f85b,Briscola chiamata · partita,titolo,Pari: {1},,Lascia {1}: il programma ci mette un valore. {1} = primi.map(esc).join(' e ') | titolo: al massimo 3 parole
+10-gioco-briscola-chiamata#4cd5624d,Briscola chiamata · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-briscola-chiamata#cb8371ec,Briscola chiamata · partita,etichetta,Ultima smazzata,,
 10-gioco-burraco#9c085877,Burraco · regole del motore,frase,Per chiudere serve almeno un burraco.,,compare 2 volte
 10-gioco-burraco#9a22de68,Burraco · regole del motore,frase,Nel primo giro non si chiude.,,compare 2 volte
 10-gioco-burraco#e8eb682c,Burraco · regole del motore,frase,Non si chiude scartando una matta.,,compare 2 volte
@@ -3251,6 +3309,8 @@
 20-catalogo#65a46369,Catalogo · Mimi,nome,Mimi,,
 20-catalogo#338f3ab8,Catalogo · Mimi,frase del gioco,Mimi la parola che vedi sul telefono. La tua squadra indovina a voce.,,
 20-catalogo#6ecc9d9b,Catalogo · Mimi,frase,da 4 a 20,,
+20-catalogo#217e7203,Catalogo · Briscola chiamata,nome,Briscola chiamata,,
+20-catalogo#fbdb14e6,Catalogo · Briscola chiamata,frase del gioco,In cinque. Chi vince l’asta chiama una carta: chi ce l’ha è il suo compagno segreto.,,
 20-catalogo#dbc5874c,Catalogo · Solitario,nome,Solitario,,
 20-catalogo#8da00af2,Catalogo · Solitario,frase del gioco,"Sette colonne di carte da sciogliere. Porti ogni seme sulla sua base, dall’asso al re.",,
 20-catalogo#b9f09bde,Catalogo · ramino,nome,Ramino,,
@@ -3344,6 +3404,63 @@
 30-regole-briscola#c6edf29f,Regole · Briscola,parola del gioco,"asso o tre, le carte che valgono di più.",,
 30-regole-briscola#5ac30593,Regole · Briscola,parola del gioco,Liscio,,
 30-regole-briscola#21416d29,Regole · Briscola,parola del gioco,una carta che vale 0 punti.,,
+30-regole-briscola-chiamata#fea847a1,Regole · Briscola chiamata,regola da ricordare,"Chi ha la carta chiamata è il compagno, e non lo dice.",,
+30-regole-briscola-chiamata#a3ba4060,Regole · Briscola chiamata,riga dell’esempio,"Re chiamato, briscola coppe: chi ha questa carta gioca con te.",,"una riga sola, al massimo 12 parole"
+30-regole-briscola-chiamata#97853a61,Regole · Briscola chiamata,nome nell’esempio,Carta chiamata,,compare 3 volte
+30-regole-briscola-chiamata#59928389,Regole · Briscola chiamata,passo con l’icona,"Si gioca in 5, con 8 carte a testa. Non c’è mazzo.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#7e4b8c45,Regole · Briscola chiamata,passo con l’icona,"Asta: chiami un valore di carta più basso dell’ultimo, o passi.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#0be3c69b,Regole · Briscola chiamata,passo con l’icona,Chi vince l’asta sceglie la briscola: la carta chiamata è di quel seme.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#3e424c75,Regole · Briscola chiamata,passo con l’icona,Chi ha la carta chiamata è il compagno segreto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#d024315f,Regole · Briscola chiamata,passo con l’icona,In due devono fare almeno 61 punti su 120.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#8bb68357,Regole · Briscola chiamata,voce della tabellina,Carte,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#b47040f3,Regole · Briscola chiamata,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#1094fcec,Regole · Briscola chiamata,voce della tabellina,Tre,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#e39422d2,Regole · Briscola chiamata,voce della tabellina,Re,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#42bfcf34,Regole · Briscola chiamata,voce della tabellina,Cavallo,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#34aadbd3,Regole · Briscola chiamata,voce della tabellina,Fante,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#f9db92fe,Regole · Briscola chiamata,voce della tabellina,Chiamata riuscita,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#6efb81d2,Regole · Briscola chiamata,voce della tabellina,Chi ha chiamato,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#8f9f686a,Regole · Briscola chiamata,voce della tabellina,Il compagno,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-briscola-chiamata#ba6f21c4,Regole · Briscola chiamata,voce della tabellina,Gli altri tre,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#4bedbeae,Regole · Briscola chiamata,regola,"Se la chiamata fallisce è il contrario: −2, −1 e +1 a testa.",,regola: circa 20 parole al massimo | DA CONTROLLARE: forse non è un testo che si vede
+30-regole-briscola-chiamata#c9226015,Regole · Briscola chiamata,regola,"In 5, con 8 carte a testa. Nell’asta ognuno chiama un valore di carta più basso dell’ultimo, oppure passa.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#6eacecb2,Regole · Briscola chiamata,regola,"Chi vince l’asta sceglie la briscola. Chi ha la carta chiamata di quel seme è il suo compagno, ma non lo dice.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#6b411eb2,Regole · Briscola chiamata,regola,"Si gioca come a briscola, senza pescare. Chi ha chiamato e il compagno devono fare almeno 61 punti su 120.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#d884b8cc,Regole · Briscola chiamata,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#2272a6ee,Regole · Briscola chiamata,regola,"Si gioca in 5, con il mazzo da 40 carte.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#0b399e9e,Regole · Briscola chiamata,regola,Il mazziere dà 8 carte a testa. Non resta nessun mazzo.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#21009c1c,Regole · Briscola chiamata,regola,"Le carte valgono come nella briscola: asso 11, tre 10, re 4, cavallo 3, fante 2.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#34bb8ba8,Regole · Briscola chiamata,titolo di regola,L’asta,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#da86a039,Regole · Briscola chiamata,regola,"Parla per primo chi sta dopo il mazziere, poi gli altri a turno.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#94983df8,Regole · Briscola chiamata,regola,"Chiami un valore di carta, oppure passi. Chi passa non parla più.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#a36f8e5c,Regole · Briscola chiamata,regola,"Ogni chiamata deve essere più bassa dell’ultima: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#c29c14e9,Regole · Briscola chiamata,regola,"Dopo il due si chiama ancora il due, promettendo più punti: 62, 63 e così via.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#2f255706,Regole · Briscola chiamata,regola,L’asta finisce quando resta uno solo: è lui che ha chiamato.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#f02ca932,Regole · Briscola chiamata,regola,"Se passano tutti, lo stesso mazziere ridà le carte.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#cf2d08d6,Regole · Briscola chiamata,regola,Chi ha chiamato sceglie il seme di briscola.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#fd0125d9,Regole · Briscola chiamata,regola,"La carta chiamata è quella del valore chiamato, in quel seme. Chi ce l’ha è il compagno.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#c0b9fda8,Regole · Briscola chiamata,regola,Il compagno non lo dice: si scopre quando gioca la carta chiamata.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#0a42f663,Regole · Briscola chiamata,regola,Puoi chiamare una carta che hai in mano: allora giochi da solo contro quattro.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#2c18dc01,Regole · Briscola chiamata,regola,Chiami il re e scegli coppe: chi ha il re di coppe gioca con te.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#57307292,Regole · Briscola chiamata,titolo di regola,Il gioco,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#c9994882,Regole · Briscola chiamata,regola,Esce per primo chi sta dopo il mazziere. Poi esce chi ha preso.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#5198527c,Regole · Briscola chiamata,regola,Giochi la carta che vuoi: non devi rispondere al seme.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#9672a3ba,Regole · Briscola chiamata,regola,"Prende la briscola più alta. Senza briscole, la carta più alta del seme d’uscita.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#2ebc56fd,Regole · Briscola chiamata,titolo di regola,I punti,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#0da6e364,Regole · Briscola chiamata,regola,"Chi ha chiamato e il compagno devono fare almeno **61 punti**, o quelli promessi.",,**parola** = grassetto | regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#e4c6e7ab,Regole · Briscola chiamata,regola,"Chiamata riuscita: +2 a chi ha chiamato, +1 al compagno, −1 a ognuno degli altri. Fallita: il contrario.",,regola: circa 20 parole al massimo | DA CONTROLLARE: forse non è un testo che si vede
+30-regole-briscola-chiamata#f5500ea5,Regole · Briscola chiamata,regola,Da solo: +4 a chi ha chiamato e −1 a ognuno degli altri quattro. Fallita: il contrario.,,regola: circa 20 parole al massimo | DA CONTROLLARE: forse non è un testo che si vede
+30-regole-briscola-chiamata#a5fb3ac1,Regole · Briscola chiamata,regola,"Con 71 punti promessi o più tutto vale doppio, da 81 triplo, da 91 quattro volte, da 101 cinque.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#b44c8750,Regole · Briscola chiamata,regola,"Cappotto: se una parte fa tutte le prese, la smazzata vale doppio.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#226d7ec9,Regole · Briscola chiamata,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#aa5101e8,Regole · Briscola chiamata,regola,In un giro ognuno fa il mazziere una volta: 5 smazzate.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#4b5752ec,Regole · Briscola chiamata,regola,Finiti i giri vince chi ha più punti. Si può finire pari.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#ce54a330,Regole · Briscola chiamata,parola del gioco,"la carta del valore chiamato, nel seme di briscola.",,
+30-regole-briscola-chiamata#58c396a1,Regole · Briscola chiamata,parola del gioco,Compagno,,
+30-regole-briscola-chiamata#5adc2b92,Regole · Briscola chiamata,parola del gioco,chi ha la carta chiamata: gioca con chi ha chiamato.,,
+30-regole-briscola-chiamata#07c59175,Regole · Briscola chiamata,parola del gioco,Cappotto,,
+30-regole-briscola-chiamata#9fa74ec4,Regole · Briscola chiamata,parola del gioco,una parte fa tutte e otto le prese.,,
+30-regole-briscola-chiamata#217e7203,Regole · Briscola chiamata,regola,Briscola chiamata,,regola: circa 20 parole al massimo
 30-regole-burraco#c315419c,Regole · Burraco,regola da ricordare,"Per chiudere servono il pozzetto e almeno un burraco, cioè un gioco di almeno 7 carte.",,
 30-regole-burraco#abe386fc,Regole · Burraco,riga dell’esempio,"7 carte in fila senza matte: burraco pulito, 200 punti.",,"una riga sola, al massimo 12 parole"
 30-regole-burraco#d5b472f4,Regole · Burraco,nome nell’esempio,Burraco,,compare 4 volte
@@ -4104,6 +4221,18 @@
 35-prova-comune#51701f4f,Giro di prova · comune,etichetta,la perde,,
 35-prova-comune#b9eb0c80,Giro di prova · comune,frase,Chi ha la figura uguale la perde.,,
 35-prova-comune#0a5255fb,Giro di prova · comune,frase,Alla fine si scoprono le carte premio: chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.,,
+35-prova-comune#23b89862,Giro di prova · comune,frase,Hai chiamato {1}. Chi ce l’ha è il tuo compagno. Non lo dice: lo scopri quando la gioca.,,Lascia {1}: il programma ci mette un valore. {1} = c
+35-prova-comune#ffffe6db,Giro di prova · comune,frase,"{1} ha chiamato {2}. Ce l’hai tu: sei il suo compagno, ma non lo dici.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi · {2} = c"
+35-prova-comune#4516567e,Giro di prova · comune,frase,{1} ha chiamato {2}. Chi ce l’ha è il suo compagno e non lo dice. Tu giochi contro di loro.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi · {2} = c"
+35-prova-comune#0849ff20,Giro di prova · comune,frase,"Si gioca in 5, con 8 carte a testa. Prima c’è l’asta: parli tu per primo.",,
+35-prova-comune#9c4e0e02,Giro di prova · comune,frase,"Chiama l’asso. Chi parla dopo deve chiamare una carta più bassa, o passare.",,
+35-prova-comune#e419cce1,Giro di prova · comune,frase,"Ora parlano gli altri quattro, uno alla volta.",,
+35-prova-comune#4b684f79,Giro di prova · comune,frase,"{1} ha chiamato {2}, più basso del tuo asso. Passa: chi passa non parla più.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, o?.seat)) · {2} = VALE[o?.rank] === 'asso' ? 'l’asso' : `il ${VALE[o?.rank]}`"
+35-prova-comune#22bddbe0,Giro di prova · comune,frase,L’asta va avanti finché resta uno solo. È lui che sceglie la briscola.,,
+35-prova-comune#02072801,Giro di prova · comune,frase,Hanno passato tutti: l’asta è tua. Scegli la briscola: {1}.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[a.suit]
+35-prova-comune#c1269578,Giro di prova · comune,frase,Esci tu. Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-comune#ec4321d1,Giro di prova · comune,frase,"Gli altri rispondono con la carta che vogliono. Prende la briscola più alta, o la carta più alta del seme d’uscita.",,
+35-prova-comune#da13d270,Giro di prova · comune,frase,Chi ha chiamato e il compagno devono fare almeno 61 punti su 120. Agli altri tre basta impedirlo.,,
 35-prova-comune#ce774879,Giro di prova · comune,frase,"È uscita la lettera {1}. Serve una parola per ogni riga, tutte con la {2}.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = st.view.lettera · {2} = st.view.lettera"
 35-prova-comune#90f97238,Giro di prova · comune,frase,"Scrivi un nome nella prima riga, poi tocca fuori.",,
 35-prova-comune#aff9edfb,Giro di prova · comune,etichetta,{1}runo,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lettera

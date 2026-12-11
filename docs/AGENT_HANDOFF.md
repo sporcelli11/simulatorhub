@@ -1385,3 +1385,24 @@ schermate in chat o nel repository.
   caso non chiude mai, con il tallone senza limite; non è un difetto del gioco.
 - Da fare, se l'utente lo vuole: trascinare le carte; «annulla» l'ultima mossa; il foglio «Controlla la partita»
   con le carte date (`games/carte-date.js`); una sfida sullo stesso mazzo.
+
+### Passo 71 · 11/12/2026 · Briscola chiamata (fase 7 chiusa in sviluppo) · agente `audit-ripresa`
+
+- Gioco nuovo `games/briscola-chiamata/` (regole, computer, interfaccia, stile): in 5, 8 carte a testa, asta al
+  ribasso sul valore della carta (asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2; dopo il due si promettono più
+  punti), chi vince sceglie la briscola, chi ha la carta chiamata è il compagno segreto (la vista non lo dice fino
+  a quando la carta esce). Punti di partita +2/+1/−1, scaglioni da 71, da soli, cappotto. Il catalogo ha 19 giochi.
+- Fonte: pagat (riletta con la ricerca sul web, la pagina non si apre da qui). In testa a `rules.js` c'è che cosa
+  la fonte conferma e che cosa è una scelta nostra da far vedere all'utente: se passano tutti lo stesso mazziere
+  ridà le carte; da soli oltre 80 punti promessi il moltiplicatore è quello degli scaglioni; la partita dura 1, 2
+  o 3 giri (opzione `giri`, 5 smazzate a giro); a pari punti si vince insieme.
+- Agganci: `games/index.js`, `catalog.js` (ordine 8, il Solitario passa a 9), `guide.js`, `prove.js` (giro di
+  prova con l'asta vera: regge sia «gli altri chiamano più basso» sia «passano tutti»), `carte-date.js`,
+  `apps/hub/src/main.js`, `menu.js`, `test/table/sigillo.test.mjs`, i conti delle prove (ora 19), le proposte
+  «Siete in 5» (ora Scala 40, Briscola chiamata, Tombola), `tools/qa/visivo.mjs`, `testi/`.
+- Un difetto trovato guardando le schermate e corretto: la riga «carta chiamata, briscola, punti» era un
+  paragrafo con dentro una carta (un blocco), il browser lo chiudeva prima e il centro finiva sopra i posti.
+- Prove: `test/games/briscola-chiamata.test.mjs` (12); `npm test` 1418 su 1418; `tools/qa/visivo.mjs` 16
+  schermate senza difetti (telefono 360 e 390, computer, TV, guardate a occhio); giro di prova su tre schermi;
+  `tools/e2e/hub-giochi.mjs briscola-chiamata` (2 persone e 3 computer, e da soli). Non verificato: cinque
+  persone vere, telefoni e TV veri, iPhone (DA VERIFICARE SU IPHONE).

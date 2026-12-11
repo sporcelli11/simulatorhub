@@ -1021,6 +1021,77 @@ export const GUIDE = Object.freeze({
     ],
     fonti: [{ nome: 'Wikipedia in inglese · Charades', url: 'https://en.wikipedia.org/wiki/Charades' }],
   },
+  // Briscola chiamata: pagat (games/briscola-chiamata/rules.js dice che cosa è confermato e che cosa è una scelta nostra)
+  'briscola-chiamata': {
+    chiave: 'Chi ha la carta chiamata è il compagno, e non lo dice.',
+    esempio: { riga: 'Re chiamato, briscola coppe: chi ha questa carta gioca con te.',
+      carte: [{ chi: 'Carta chiamata', carte: ['C10'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Si gioca in 5, con 8 carte a testa. Non c’è mazzo.' },
+      { ico: 'voce', testo: 'Asta: chiami un valore di carta più basso dell’ultimo, o passi.' },
+      { ico: 'scopri', testo: 'Chi vince l’asta sceglie la briscola: la carta chiamata è di quel seme.' },
+      { ico: 'persone', testo: 'Chi ha la carta chiamata è il compagno segreto.' },
+      { ico: 'traguardo', testo: 'In due devono fare almeno 61 punti su 120.' },
+    ],
+    punti: [{ nome: 'Carte', voci: [
+      { carte: ['B1'], nome: 'Asso', valore: '11' }, { carte: ['B3'], nome: 'Tre', valore: '10' }, { carte: ['B10'], nome: 'Re', valore: '4' },
+      { carte: ['B9'], nome: 'Cavallo', valore: '3' }, { carte: ['B8'], nome: 'Fante', valore: '2' },
+    ] }, { nome: 'Chiamata riuscita', voci: [
+      { nome: 'Chi ha chiamato', valore: '+2' }, { nome: 'Il compagno', valore: '+1' }, { nome: 'Gli altri tre', valore: '−1 a testa' },
+    ] }],
+    puntiNota: 'Se la chiamata fallisce è il contrario: −2, −1 e +1 a testa.',
+    passi: [
+      'In 5, con 8 carte a testa. Nell’asta ognuno chiama un valore di carta più basso dell’ultimo, oppure passa.',
+      'Chi vince l’asta sceglie la briscola. Chi ha la carta chiamata di quel seme è il suo compagno, ma non lo dice.',
+      'Si gioca come a briscola, senza pescare. Chi ha chiamato e il compagno devono fare almeno 61 punti su 120.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Si gioca in 5, con il mazzo da 40 carte.',
+        'Il mazziere dà 8 carte a testa. Non resta nessun mazzo.',
+        'Le carte valgono come nella briscola: asso 11, tre 10, re 4, cavallo 3, fante 2.',
+      ] },
+      { titolo: 'L’asta', punti: [
+        'Parla per primo chi sta dopo il mazziere, poi gli altri a turno.',
+        'Chiami un valore di carta, oppure passi. Chi passa non parla più.',
+        'Ogni chiamata deve essere più bassa dell’ultima: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.',
+        'Dopo il due si chiama ancora il due, promettendo più punti: 62, 63 e così via.',
+        'L’asta finisce quando resta uno solo: è lui che ha chiamato.',
+        'Se passano tutti, lo stesso mazziere ridà le carte.',
+      ] },
+      { titolo: 'Il compagno', punti: [
+        'Chi ha chiamato sceglie il seme di briscola.',
+        'La carta chiamata è quella del valore chiamato, in quel seme. Chi ce l’ha è il compagno.',
+        'Il compagno non lo dice: si scopre quando gioca la carta chiamata.',
+        'Puoi chiamare una carta che hai in mano: allora giochi da solo contro quattro.',
+      ], esempio: {
+        testo: 'Chiami il re e scegli coppe: chi ha il re di coppe gioca con te.',
+        carte: [{ chi: 'Carta chiamata', carte: ['C10'] }],
+      } },
+      { titolo: 'Il gioco', punti: [
+        'Esce per primo chi sta dopo il mazziere. Poi esce chi ha preso.',
+        'Giochi la carta che vuoi: non devi rispondere al seme.',
+        'Prende la briscola più alta. Senza briscole, la carta più alta del seme d’uscita.',
+      ] },
+      { titolo: 'I punti', punti: [
+        'Chi ha chiamato e il compagno devono fare almeno **61 punti**, o quelli promessi.',
+        'Chiamata riuscita: +2 a chi ha chiamato, +1 al compagno, −1 a ognuno degli altri. Fallita: il contrario.',
+        'Da solo: +4 a chi ha chiamato e −1 a ognuno degli altri quattro. Fallita: il contrario.',
+        'Con 71 punti promessi o più tutto vale doppio, da 81 triplo, da 91 quattro volte, da 101 cinque.',
+        'Cappotto: se una parte fa tutte le prese, la smazzata vale doppio.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'In un giro ognuno fa il mazziere una volta: 5 smazzate.',
+        'Finiti i giri vince chi ha più punti. Si può finire pari.',
+      ] },
+    ],
+    parole: [
+      ['Carta chiamata', 'la carta del valore chiamato, nel seme di briscola.'],
+      ['Compagno', 'chi ha la carta chiamata: gioca con chi ha chiamato.'],
+      ['Cappotto', 'una parte fa tutte e otto le prese.'],
+    ],
+    fonti: [PG('aceten/briscola_chiamata.html', 'Briscola chiamata'), WP('Varianti_della_briscola')],
+  },
   // Solitario: il solitario a sette colonne (games/solitario/rules.js dice che cosa è stato riletto sulle fonti)
   solitario: {
     chiave: 'In una colonna vuota va solo un re.',

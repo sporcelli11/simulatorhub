@@ -1,0 +1,58 @@
+﻿id,dove,tipo,testo,nuovo,note
+30-regole-briscola-chiamata#fea847a1,Regole · Briscola chiamata,regola da ricordare,"Chi ha la carta chiamata è il compagno, e non lo dice.",,
+30-regole-briscola-chiamata#a3ba4060,Regole · Briscola chiamata,riga dell’esempio,"Re chiamato, briscola coppe: chi ha questa carta gioca con te.",,"una riga sola, al massimo 12 parole"
+30-regole-briscola-chiamata#97853a61,Regole · Briscola chiamata,nome nell’esempio,Carta chiamata,,compare 3 volte
+30-regole-briscola-chiamata#59928389,Regole · Briscola chiamata,passo con l’icona,"Si gioca in 5, con 8 carte a testa. Non c’è mazzo.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#7e4b8c45,Regole · Briscola chiamata,passo con l’icona,"Asta: chiami un valore di carta più basso dell’ultimo, o passi.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#0be3c69b,Regole · Briscola chiamata,passo con l’icona,Chi vince l’asta sceglie la briscola: la carta chiamata è di quel seme.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#3e424c75,Regole · Briscola chiamata,passo con l’icona,Chi ha la carta chiamata è il compagno segreto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#d024315f,Regole · Briscola chiamata,passo con l’icona,In due devono fare almeno 61 punti su 120.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-briscola-chiamata#8bb68357,Regole · Briscola chiamata,voce della tabellina,Carte,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#b47040f3,Regole · Briscola chiamata,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#1094fcec,Regole · Briscola chiamata,voce della tabellina,Tre,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#e39422d2,Regole · Briscola chiamata,voce della tabellina,Re,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#42bfcf34,Regole · Briscola chiamata,voce della tabellina,Cavallo,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#34aadbd3,Regole · Briscola chiamata,voce della tabellina,Fante,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#f9db92fe,Regole · Briscola chiamata,voce della tabellina,Chiamata riuscita,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#6efb81d2,Regole · Briscola chiamata,voce della tabellina,Chi ha chiamato,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#8f9f686a,Regole · Briscola chiamata,voce della tabellina,Il compagno,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-briscola-chiamata#ba6f21c4,Regole · Briscola chiamata,voce della tabellina,Gli altri tre,,poche parole: sta sotto un disegno piccolo
+30-regole-briscola-chiamata#4bedbeae,Regole · Briscola chiamata,regola,"Se la chiamata fallisce è il contrario: −2, −1 e +1 a testa.",,regola: circa 20 parole al massimo | DA CONTROLLARE: forse non è un testo che si vede
+30-regole-briscola-chiamata#c9226015,Regole · Briscola chiamata,regola,"In 5, con 8 carte a testa. Nell’asta ognuno chiama un valore di carta più basso dell’ultimo, oppure passa.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#6eacecb2,Regole · Briscola chiamata,regola,"Chi vince l’asta sceglie la briscola. Chi ha la carta chiamata di quel seme è il suo compagno, ma non lo dice.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#6b411eb2,Regole · Briscola chiamata,regola,"Si gioca come a briscola, senza pescare. Chi ha chiamato e il compagno devono fare almeno 61 punti su 120.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#d884b8cc,Regole · Briscola chiamata,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#2272a6ee,Regole · Briscola chiamata,regola,"Si gioca in 5, con il mazzo da 40 carte.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#0b399e9e,Regole · Briscola chiamata,regola,Il mazziere dà 8 carte a testa. Non resta nessun mazzo.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#21009c1c,Regole · Briscola chiamata,regola,"Le carte valgono come nella briscola: asso 11, tre 10, re 4, cavallo 3, fante 2.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#34bb8ba8,Regole · Briscola chiamata,titolo di regola,L’asta,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#da86a039,Regole · Briscola chiamata,regola,"Parla per primo chi sta dopo il mazziere, poi gli altri a turno.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#94983df8,Regole · Briscola chiamata,regola,"Chiami un valore di carta, oppure passi. Chi passa non parla più.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#a36f8e5c,Regole · Briscola chiamata,regola,"Ogni chiamata deve essere più bassa dell’ultima: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#c29c14e9,Regole · Briscola chiamata,regola,"Dopo il due si chiama ancora il due, promettendo più punti: 62, 63 e così via.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#2f255706,Regole · Briscola chiamata,regola,L’asta finisce quando resta uno solo: è lui che ha chiamato.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#f02ca932,Regole · Briscola chiamata,regola,"Se passano tutti, lo stesso mazziere ridà le carte.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#cf2d08d6,Regole · Briscola chiamata,regola,Chi ha chiamato sceglie il seme di briscola.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#fd0125d9,Regole · Briscola chiamata,regola,"La carta chiamata è quella del valore chiamato, in quel seme. Chi ce l’ha è il compagno.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#c0b9fda8,Regole · Briscola chiamata,regola,Il compagno non lo dice: si scopre quando gioca la carta chiamata.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#0a42f663,Regole · Briscola chiamata,regola,Puoi chiamare una carta che hai in mano: allora giochi da solo contro quattro.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#2c18dc01,Regole · Briscola chiamata,regola,Chiami il re e scegli coppe: chi ha il re di coppe gioca con te.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#57307292,Regole · Briscola chiamata,titolo di regola,Il gioco,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#c9994882,Regole · Briscola chiamata,regola,Esce per primo chi sta dopo il mazziere. Poi esce chi ha preso.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#5198527c,Regole · Briscola chiamata,regola,Giochi la carta che vuoi: non devi rispondere al seme.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#9672a3ba,Regole · Briscola chiamata,regola,"Prende la briscola più alta. Senza briscole, la carta più alta del seme d’uscita.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#2ebc56fd,Regole · Briscola chiamata,titolo di regola,I punti,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#0da6e364,Regole · Briscola chiamata,regola,"Chi ha chiamato e il compagno devono fare almeno **61 punti**, o quelli promessi.",,**parola** = grassetto | regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#e4c6e7ab,Regole · Briscola chiamata,regola,"Chiamata riuscita: +2 a chi ha chiamato, +1 al compagno, −1 a ognuno degli altri. Fallita: il contrario.",,regola: circa 20 parole al massimo | DA CONTROLLARE: forse non è un testo che si vede
+30-regole-briscola-chiamata#f5500ea5,Regole · Briscola chiamata,regola,Da solo: +4 a chi ha chiamato e −1 a ognuno degli altri quattro. Fallita: il contrario.,,regola: circa 20 parole al massimo | DA CONTROLLARE: forse non è un testo che si vede
+30-regole-briscola-chiamata#a5fb3ac1,Regole · Briscola chiamata,regola,"Con 71 punti promessi o più tutto vale doppio, da 81 triplo, da 91 quattro volte, da 101 cinque.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#b44c8750,Regole · Briscola chiamata,regola,"Cappotto: se una parte fa tutte le prese, la smazzata vale doppio.",,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#226d7ec9,Regole · Briscola chiamata,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-briscola-chiamata#aa5101e8,Regole · Briscola chiamata,regola,In un giro ognuno fa il mazziere una volta: 5 smazzate.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#4b5752ec,Regole · Briscola chiamata,regola,Finiti i giri vince chi ha più punti. Si può finire pari.,,regola: circa 20 parole al massimo
+30-regole-briscola-chiamata#ce54a330,Regole · Briscola chiamata,parola del gioco,"la carta del valore chiamato, nel seme di briscola.",,
+30-regole-briscola-chiamata#58c396a1,Regole · Briscola chiamata,parola del gioco,Compagno,,
+30-regole-briscola-chiamata#5adc2b92,Regole · Briscola chiamata,parola del gioco,chi ha la carta chiamata: gioca con chi ha chiamato.,,
+30-regole-briscola-chiamata#07c59175,Regole · Briscola chiamata,parola del gioco,Cappotto,,
+30-regole-briscola-chiamata#9fa74ec4,Regole · Briscola chiamata,parola del gioco,una parte fa tutte e otto le prese.,,
+30-regole-briscola-chiamata#217e7203,Regole · Briscola chiamata,regola,Briscola chiamata,,regola: circa 20 parole al massimo

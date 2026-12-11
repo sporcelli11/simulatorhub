@@ -130,10 +130,15 @@ export const CATALOG = Object.freeze([
     tagline: 'Mimi la parola che vedi sul telefono. La tua squadra indovina a voce.',
     giocatori: 'da 4 a 20', durata: [15, 40], difficolta: 'facile', mazzo: 'parole',
     computer: false, emblema: { figure: ['maschere', 'mani'] } },
+  // Briscola chiamata (fase 7): durata, un giro di 5 smazzate da 5-8 minuti (stima della ricerca, non misurata)
+  { id: 'briscola-chiamata', name: 'Briscola chiamata', categoria: 'classici', famiglia: 'prese', ordine: 8, stato: 'gioca', seme: 'C',
+    tagline: 'In cinque. Chi vince l’asta chiama una carta: chi ce l’ha è il suo compagno segreto.',
+    giocatori: '5', durata: [30, 45], difficolta: 'impegnativa', mazzo: 'napoletano',
+    computer: { posti: 5, scelte: [5] }, emblema: ['S10', 'S3'] },
   // ---- Da soli (fase 6) ----
   // solo: si gioca in una persona. Il tocco sul gioco apre subito il tavolo, senza chiedere «con chi» e senza codice
   // (come contro il computer: funziona anche senza rete). durata: stima, non misurata.
-  { id: 'solitario', name: 'Solitario', categoria: 'classici', famiglia: 'soli', ordine: 8, stato: 'gioca', seme: 'C',
+  { id: 'solitario', name: 'Solitario', categoria: 'classici', famiglia: 'soli', ordine: 9, stato: 'gioca', seme: 'C',
     tagline: 'Sette colonne di carte da sciogliere. Porti ogni seme sulla sua base, dall’asso al re.',
     giocatori: '1', durata: [10, 15], difficolta: 'media', mazzo: 'francese1',
     computer: false, solo: true, emblema: ['H1', 'P13'] },

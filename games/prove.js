@@ -209,6 +209,42 @@ const asino = {
   ],
 };
 
+// ---- Briscola chiamata: una chiamata, il seme, una carta ----
+/** Il seme da scegliere nel giro: dove ho più carte e non ho la carta chiamata (così c'è un compagno da scoprire). */
+const semeChiamata = (st) => {
+  const mano = st.view.hand || [], r = st.view.rank;
+  const conta = (s) => mano.filter((c) => suitOf(c) === s).length;
+  const m = mosse(st, 'seme').slice().sort((x, y) => mano.includes(`${x.suit}${r}`) - mano.includes(`${y.suit}${r}`) || conta(y.suit) - conta(x.suit));
+  return m[0] || null;
+};
+const diceContratto = (st) => {
+  const v = st.view, chi = nomeDi(st, v.chiamante), c = la(v.chiamata);
+  if (chi === 'tu') return `Hai chiamato ${c}. Chi ce l’ha è il tuo compagno. Non lo dice: lo scopri quando la gioca.`;
+  if ((v.hand || []).includes(v.chiamata)) return `${chi} ha chiamato ${c}. Ce l’hai tu: sei il suo compagno, ma non lo dici.`;
+  return `${chi} ha chiamato ${c}. Chi ce l’ha è il suo compagno e non lo dice. Tu giochi contro di loro.`;
+};
+// Il giro regge due strade: gli altri chiamano più basso (e allora passi), oppure passano tutti (e scegli il seme).
+// I passi con una mossa che non c'è si saltano da soli (apps/hub/src/prova.js).
+const briscolaChiamata = {
+  posti: 5, seme: 'briscola-chiamata-1',
+  passi: [
+    { dice: 'Si gioca in 5, con 8 carte a testa. Prima c’è l’asta: parli tu per primo.', mostra: MANO },
+    { dice: 'Chiama l’asso. Chi parla dopo deve chiamare una carta più bassa, o passare.',
+      mossa: (st) => mosse(st, 'chiama').find((a) => a.rank === 1) || null, mostra: '[data-act="chiama-1"]' },
+    { dice: 'Ora parlano gli altri quattro, uno alla volta.', aspetta: true },
+    { dice: (st) => { const o = st.view.asta?.offerta; return `${Maiuscola(nomeDi(st, o?.seat))} ha chiamato ${VALE[o?.rank] === 'asso' ? 'l’asso' : `il ${VALE[o?.rank]}`}, più basso del tuo asso. Passa: chi passa non parla più.`; },
+      mossa: (st) => (st.view.phase === 'asta' ? mosse(st, 'passo')[0] || null : null) },
+    { dice: 'L’asta va avanti finché resta uno solo. È lui che sceglie la briscola.', aspetta: true },
+    { dice: (st, a) => `Hanno passato tutti: l’asta è tua. Scegli la briscola: ${IT_SUIT_NAMES[a.suit]}.`,
+      mossa: semeChiamata, mostra: (st, a) => `[data-act="seme-${a.suit}"]` },
+    { dice: diceContratto, mostra: '.bc-contratto' },
+    { dice: (st, a) => `Esci tu. Gioca ${la(a.card)}.`,
+      mossa: (st) => mosse(st, 'gioca').slice().sort((x, y) => (suitOf(x.card) === st.view.briscola) - (suitOf(y.card) === st.view.briscola) || (PUNTI_BRISCOLA[rankOf(x.card)] || 0) - (PUNTI_BRISCOLA[rankOf(y.card)] || 0) || rankOf(x.card) - rankOf(y.card))[0] || null },
+    { dice: 'Gli altri rispondono con la carta che vogliono. Prende la briscola più alta, o la carta più alta del seme d’uscita.', aspetta: true },
+    { dice: 'Chi ha chiamato e il compagno devono fare almeno 61 punti su 120. Agli altri tre basta impedirlo.', fine: true },
+  ],
+};
+
 // ---- Solitario: una carta su una colonna, una carta dal tallone ----
 /** Una carta sola che va da una colonna a un'altra, e non ha altre mosse: un tocco la sposta. */
 const spostaUna = (st) => {
@@ -292,5 +328,5 @@ const mimi = {
 
 
 export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
-  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario });
+  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario, 'briscola-chiamata': briscolaChiamata });
 export const haProva = (id) => !!PROVE[id];

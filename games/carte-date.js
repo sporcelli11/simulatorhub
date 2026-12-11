@@ -18,6 +18,8 @@ const GIOCHI = {
   scopone: { smazzata: (s) => s.dealNo, mani: (s) => s.hands, extra: (s) => ({ tavola: carte(s.table) }) },
   rubamazzo: { smazzata: () => 1, mani: (s) => s.hands, extra: (s) => ({ tavola: carte(s.table) }) },
   tressette: { smazzata: (s) => s.dealNo, mani: (s) => s.hands },
+  // manoNo conta anche le smazzate ridate quando passano tutti
+  'briscola-chiamata': { smazzata: (s) => s.manoNo, mani: (s) => s.hands },
   'sette-e-mezzo': { smazzata: (s) => s.hand, mani: (s) => s.hands.map((h) => h?.cards) },
   cucu: { smazzata: (s) => s.hand, mani: (s) => s.cards.map((c) => [c]) },
   'scala-40': { smazzata: (s) => s.handNo, mani: (s) => s.hands },

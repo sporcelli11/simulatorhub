@@ -207,11 +207,11 @@ test('«Siete in 5: giocate a…» (backlog #14): fino a tre giochi che vanno co
     const p = GAMES[x.id].rules.players;
     assert.ok(p.allowed ? p.allowed.includes(5) : p.min <= 5 && 5 <= p.max, `${x.id} si gioca in 5`);
   }
-  assert.deepEqual(giochi.map((x) => x.id), ['scala-40', 'tombola', 'cucu'], 'nell’ordine del catalogo, Classici prima del Natale');
+  assert.deepEqual(giochi.map((x) => x.id), ['scala-40', 'briscola-chiamata', 'tombola'], 'nell’ordine del catalogo, Classici prima del Natale');
   const html = lobbyHTML(r, cinque, gameInfo('briscola'), { modo: 'tv' });
   assert.match(html, /Siete troppi/);
   // i titoli delle sezioni non contano (ordine delle schermate, 09/12): nelle 20 parole ci stanno tutti e tre
-  assert.deepEqual([...html.matchAll(/class="chip chip-proposta" data-act="gioco" data-id="([^"]+)">[^]*?<span>([^<]+)<\/span><\/button>/g)].map((m) => m[1]), ['scala-40', 'tombola', 'cucu'], 'un tocco e il tavolo cambia gioco');
+  assert.deepEqual([...html.matchAll(/class="chip chip-proposta" data-act="gioco" data-id="([^"]+)">[^]*?<span>([^<]+)<\/span><\/button>/g)].map((m) => m[1]), ['scala-40', 'briscola-chiamata', 'tombola'], 'un tocco e il tavolo cambia gioco');
   assert.match(html, /<p class="proposte"><span class="solo-voce">Oppure giocate a<\/span>/);
   assert.ok(!/chip-proposta/.test(lobbyHTML(r, { ...cinque, me: cinque.table.members[1] }, gameInfo('briscola'), { modo: 'tv' })), 'solo il capotavola');
   assert.ok(!/chip-proposta/.test(salotto({ n: 2 }, 'tv')), 'il gioco va: niente proposte');
@@ -282,7 +282,7 @@ test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 2
   // il codice del tavolo in alto non conta (cinque lettere da dire a voce), come i nomi
   assert.equal(paroleTavolo(html, sette), paroleSenzaNomi(html, sette).filter((w) => w !== 'ABCDE').length);
   // in cinque Scala 40 (due parole) sta nelle parole libere
-  assert.deepEqual([...lobbyHTML(r, tavoloDi(5), gameInfo('briscola'), { modo: 'tv' }).matchAll(/chip-proposta" data-act="gioco" data-id="([^"]+)"/g)].map((m) => m[1]), ['scala-40', 'tombola', 'cucu']);
+  assert.deepEqual([...lobbyHTML(r, tavoloDi(5), gameInfo('briscola'), { modo: 'tv' }).matchAll(/chip-proposta" data-act="gioco" data-id="([^"]+)"/g)].map((m) => m[1]), ['scala-40', 'briscola-chiamata', 'tombola']);
   // il conto della pagina è quello della prova: i segni delle persone non contano, «Cambia» sì
   const conSegni = tavoloDi(3, { game: 'scopone', bot: 1, via: 1 });
   const ovale = pedineHTML(conSegni, { posti: 4 });

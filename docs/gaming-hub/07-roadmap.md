@@ -12,7 +12,7 @@ L0 automatiche · L1 browser in sviluppo · L2 telefoni e TV dell'utente · L5 a
 | 4 Party curato | condivisione del link, turno segnalato con vibrazione, computer al posto di chi si alza, conto della serata, regole in un minuto | una serata vera senza aiuto esterno (L5) | da fare |
 | 5 TV | indirizzo breve, prova su TV Samsung/LG e Fire TV, guida; valutazione Cast | tavolo leggibile a 3 metri su tre TV diverse | da fare |
 | 6 Da soli | motore nel browser senza rete, app installabile, solitario | partita senza rete dopo la prima visita | **fatto in sviluppo l'11/12/2026** (passi 69 e 70 di `docs/AGENT_HANDOFF.md`: service worker, tavolo di casa, Solitario); da verificare su telefoni veri e su iPhone |
-| 7 Carte di coppia | Scopone, Tressette con dichiarazioni, Briscola chiamata | regole verificate sulle fonti federali | da fare |
+| 7 Carte di coppia | Scopone, Tressette con dichiarazioni, Briscola chiamata | regole verificate sulle fonti federali | **fatto in sviluppo l'11/12/2026** (Scopone e Tressette con le accuse c'erano già; Briscola chiamata al passo 71 di `docs/AGENT_HANDOFF.md`, regole rilette su pagat, le scelte del motore scritte in `games/briscola-chiamata/rules.js`); da provare in cinque persone vere |
 | 8 Famiglia del ramino | Scala 40, Burraco (mano lunga sul telefono) | prova d'uso della mano da 13 carte su telefoni veri prima di scrivere le regole | da fare |
 | 9 Account e profili | ospite → account, statistiche, storico | parere su dati personali e minorenni; accesso senza password | da fare |
 | 10 Online | stanze con tempo di mossa, abbinamento, abbandoni, segnalazioni | 100 partite simulate senza stati incoerenti; rientro dopo caduta | da fare |

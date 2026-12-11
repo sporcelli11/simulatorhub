@@ -1,0 +1,86 @@
+/* Briscola chiamata · solo classi .bc-. I posti in una fila di targhe in alto (striscia.js), al centro che cosa si
+   gioca (carta chiamata, briscola, punti) e le carte giocate. Pedine, conti, momento e fine sono in partita.css.
+   Solo token; regge i browser delle TV (Chromium 94-108): niente nesting, :has, color-mix. Nessuna animazione. */
+.bc { height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
+.bc-giocatori { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spazio-1); }
+.bc-posto { display: flex; flex-direction: column; align-items: center; gap: .3em; min-width: 0; padding: var(--spazio-1) .4rem; border-radius: var(--r-2); background: var(--incasso); overflow: hidden; }
+.bc-chi { max-width: 100%; min-width: 0; }
+.bc-nome { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-stato { display: inline-flex; justify-content: center; min-height: 1.5em; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
+.bc-stato .targhetta { margin: 0; }
+.bc-conti-posto { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px .4em; max-width: 100%; }
+.bc-posto.turno { box-shadow: inset 0 0 0 3px var(--oro-400); }
+.bc-posto.prende { box-shadow: inset 0 0 0 3px var(--ok); }
+.bc-posto.bc-fuori .bc-nome { color: var(--testo-2); }
+
+.bc-centro { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); }
+.bc-contratto { flex: none; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em 1.1em; text-align: center; font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); color: var(--testo); }
+.bc-voce { display: inline-flex; align-items: center; gap: .35em; }
+.bc-voce b { font: var(--peso-forte) 1.3em/1 var(--font-titoli); }
+.bc-voce .seme { width: 1.5em; height: 1.5em; }
+.bc-voce .carta.mini-faccia { --cw: 40px; margin: 0; }
+.bc-giocate { display: flex; justify-content: center; align-items: flex-start; gap: 6px; min-height: calc(var(--bc-cw) * var(--carta-rapporto, 1.7) + 1.4em); --bc-cw: min(var(--cw), calc((100vw - 2 * var(--margine-pagina) - 24px) / 5)); }
+.bc-giocata { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.bc-giocata .carta { --cw: var(--bc-cw); }
+.bc-di { max-width: calc(var(--bc-cw) + 4px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+.bc-giocata.bc-la-chiamata .carta { box-shadow: 0 0 0 3px var(--oro-400); }
+
+/* nell'asta non ci sono carte giocate: il posto resta alla riga di chi chiama */
+.bc-asta .bc-giocate, .bc-seme .bc-giocate { display: none; }
+.tel-tavolo .bc-voce .carta.mini-faccia { --cw: 30px; }
+.tel-tavolo .bc-contratto { gap: .2em .9em; flex-wrap: nowrap; }
+/* sul telefono la riga sta in una riga sola: restano la carta, il seme e i punti, con una parola ciascuno */
+.tel-tavolo .bc-extra { display: none; }
+.tel-tavolo .bc-giocate { --bc-cw: min(var(--cw), 15vw, 7vh); min-height: 0; }
+.tel-tavolo .bc-centro { gap: var(--spazio-1); }
+.tel-tavolo .bc-voce > span:last-child { display: inline-block; }
+.tel-tavolo .bc-voce > span:last-child::first-letter { text-transform: uppercase; }
+.tel-tavolo .bc-stato { min-height: 1.3em; }
+
+/* il conto della smazzata */
+.bc-riepilogo { width: 100%; max-width: 34rem; margin: 0 auto; }
+.bc-titolo { margin: 0 0 var(--spazio-1); text-align: center; font: var(--peso-forte) 1.15em/1.2 var(--font-titoli); }
+.bc-nota { margin: 0 0 var(--spazio-2); text-align: center; font: 500 var(--fs-etichetta)/1.35 var(--font-testi); }
+.bc-conti { width: 100%; border-collapse: collapse; font: 500 var(--fs-etichetta)/1.3 var(--font-testi); }
+.bc-conti th, .bc-conti td { padding: .3em .4em; text-align: right; border-bottom: 1px solid var(--linea); }
+.bc-conti th[scope="row"] { text-align: left; font-weight: 600; }
+.bc-conti thead th { font-size: var(--fs-2); color: var(--testo-2); font-weight: 600; }
+.bc-piu { color: var(--ok); }
+.bc-meno { color: var(--testo-2); }
+
+/* telefono: l'asta e la scelta del seme, poi la mano su due righe da quattro */
+.bc-scelte { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 var(--spazio-1); }
+.bc-scelte .chip { min-height: var(--bersaglio, 44px); }
+.bc-seme .seme { width: 1.4em; height: 1.4em; margin-right: .3em; vertical-align: middle; }
+.bc-mano.mano { flex-wrap: wrap; gap: 8px 6px; }
+.bc-mano.mano .carta { --cw: min(calc((100vw - 2 * var(--margine-pagina) - 24px) / 4), 11vh, 96px); }
+.bc-mano.bc-ferma { padding-top: 0; }
+.bc-mano.bc-ferma .carta { --cw: min(calc((100vw - 2 * var(--margine-pagina) - 56px) / 8), 8vh, 64px); cursor: default; }
+.bc-mano.bc-ferma.mano { flex-wrap: nowrap; gap: 6px; }
+
+/* schermi larghi: la mano in una riga */
+@media (min-width: 900px) {
+  .bc-mano.mano { flex-wrap: nowrap; }
+  .bc-mano.mano .carta { --cw: min(84px, 13vh); }
+  .bc-mano.bc-ferma .carta { --cw: min(64px, 10vh); }
+  .bc-giocate { --bc-cw: min(var(--cw), 96px); }
+}
+/* telefono in orizzontale: carte più piccole, una riga */
+@media (max-width: 899px) and (orientation: landscape) {
+  .bc-mano.mano { flex-wrap: nowrap; gap: 4px; }
+  .bc-mano.mano .carta { --cw: min(calc((40vw - 40px) / 4), 22vh); }
+  .bc-giocate { --bc-cw: min(11vh, 9vw); }
+}
+
+/* ---- TV ---- */
+.tv-tavolo .bc { gap: 2vh; }
+.tv-tavolo .bc-giocatori { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1vw; }
+.tv-tavolo .bc-posto { padding: 1.2vh .8vw; gap: .8vh; }
+.tv-tavolo .bc-nome { font-size: 1.15em; }
+.tv-tavolo .bc-posto .conta-parola { display: none; }
+.tv-tavolo .bc-conti-posto { flex-wrap: nowrap; }
+.tv-tavolo .bc-contratto { font-size: 1.4em; }
+.tv-tavolo .bc-voce .carta.mini-faccia { --cw: 4.2vw; }
+.tv-tavolo .bc-giocate { --bc-cw: min(8.5vw, 15vh); gap: 1.4vw; }
+.tv-tavolo .bc-di { font-size: 1.1em; max-width: 9vw; }
+.tv-tavolo .bc-riepilogo { max-width: 60vw; font-size: 1.25em; }

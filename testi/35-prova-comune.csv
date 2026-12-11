@@ -37,6 +37,18 @@
 35-prova-comune#51701f4f,Giro di prova · comune,etichetta,la perde,,
 35-prova-comune#b9eb0c80,Giro di prova · comune,frase,Chi ha la figura uguale la perde.,,
 35-prova-comune#0a5255fb,Giro di prova · comune,frase,Alla fine si scoprono le carte premio: chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.,,
+35-prova-comune#23b89862,Giro di prova · comune,frase,Hai chiamato {1}. Chi ce l’ha è il tuo compagno. Non lo dice: lo scopri quando la gioca.,,Lascia {1}: il programma ci mette un valore. {1} = c
+35-prova-comune#ffffe6db,Giro di prova · comune,frase,"{1} ha chiamato {2}. Ce l’hai tu: sei il suo compagno, ma non lo dici.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi · {2} = c"
+35-prova-comune#4516567e,Giro di prova · comune,frase,{1} ha chiamato {2}. Chi ce l’ha è il suo compagno e non lo dice. Tu giochi contro di loro.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi · {2} = c"
+35-prova-comune#0849ff20,Giro di prova · comune,frase,"Si gioca in 5, con 8 carte a testa. Prima c’è l’asta: parli tu per primo.",,
+35-prova-comune#9c4e0e02,Giro di prova · comune,frase,"Chiama l’asso. Chi parla dopo deve chiamare una carta più bassa, o passare.",,
+35-prova-comune#e419cce1,Giro di prova · comune,frase,"Ora parlano gli altri quattro, uno alla volta.",,
+35-prova-comune#4b684f79,Giro di prova · comune,frase,"{1} ha chiamato {2}, più basso del tuo asso. Passa: chi passa non parla più.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, o?.seat)) · {2} = VALE[o?.rank] === 'asso' ? 'l’asso' : `il ${VALE[o?.rank]}`"
+35-prova-comune#22bddbe0,Giro di prova · comune,frase,L’asta va avanti finché resta uno solo. È lui che sceglie la briscola.,,
+35-prova-comune#02072801,Giro di prova · comune,frase,Hanno passato tutti: l’asta è tua. Scegli la briscola: {1}.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[a.suit]
+35-prova-comune#c1269578,Giro di prova · comune,frase,Esci tu. Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-comune#ec4321d1,Giro di prova · comune,frase,"Gli altri rispondono con la carta che vogliono. Prende la briscola più alta, o la carta più alta del seme d’uscita.",,
+35-prova-comune#da13d270,Giro di prova · comune,frase,Chi ha chiamato e il compagno devono fare almeno 61 punti su 120. Agli altri tre basta impedirlo.,,
 35-prova-comune#ce774879,Giro di prova · comune,frase,"È uscita la lettera {1}. Serve una parola per ogni riga, tutte con la {2}.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = st.view.lettera · {2} = st.view.lettera"
 35-prova-comune#90f97238,Giro di prova · comune,frase,"Scrivi un nome nella prima riga, poi tocca fuori.",,
 35-prova-comune#aff9edfb,Giro di prova · comune,etichetta,{1}runo,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lettera
