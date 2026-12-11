@@ -6,7 +6,7 @@ sessione: https://claude.ai/code/session_01QSkwEFyiPzE3yp32EYLjRr
 data: 2026-12-10 13:55
 area: ux-ui, gioco
 tipo: problema
-stato: aperto
+stato: da-verificare
 priorita: normale
 per: tutti
 riferimenti: games/scopa, tools/e2e/hub-partita.mjs
@@ -17,3 +17,5 @@ riferimenti: games/scopa, tools/e2e/hub-partita.mjs
 ## Azioni successive
 
 Chi lo prende: una `presa`, poi la pagina privata con le opzioni per l'utente.
+
+> 2026-12-11 17:29 · stato «da-verificare»: 11/12, audit-ripresa: a 360×640 non si ripete più (schermate e hub-partita V); corretto il caso del computer. Da confermare su un telefono vero.

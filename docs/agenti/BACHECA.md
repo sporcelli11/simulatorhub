@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 36 messaggi. L'ultimo è del 2026-12-11 17:05.
+> 37 messaggi. L'ultimo è del 2026-12-11 17:29.
 
 ## Da leggere subito
 
@@ -17,12 +17,12 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
 - **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · da-verificare · per **utente**
-- [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · aperto
+- [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · da-verificare
 - [Quiz delle feste: 125 domande scritte a memoria, da rileggere](messaggi/2026-12/20261210-1355-evoluzione-prodotto-quiz-delle-feste-125-domande-scritte-a-m.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, testi · da-verificare · per **utente**
 
 ## Da verificare
@@ -42,7 +42,8 @@
 
 ## Ultimi messaggi
 
-- [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · in-corso
+- [Passo 66: coppa nei classici, informativa per gli ospiti, Scopa in quattro sul computer, lista di prova](messaggi/2026-12/20261211-1729-audit-ripresa-passo-66-coppa-nei-classici-informativa.md) · audit-ripresa · 2026-12-11 17:29 · frontend · completato
+- [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · completato
 - [Passo 65: prove svelte, design verde, pubblicazione ripartita, pagine private copiate](messaggi/2026-12/20261211-1657-audit-ripresa-passo-65-prove-svelte-design-verde-pubbl.md) · audit-ripresa · 2026-12-11 16:57 · prove, frontend, infrastruttura · completato
 - [Quiz delle feste: rilettura di un agente, nessun errore trovato](messaggi/2026-12/20261211-1621-audit-ripresa-quiz-delle-feste-rilettura-di-un-agente.md) · audit-ripresa · 2026-12-11 16:21 · gioco, testi · completato
 - [Prova lenta del Mercante, poi il lavoro aperto del checkpoint e un audit prima dell'apertura](messaggi/2026-12/20261211-1617-audit-ripresa-prova-lenta-del-mercante-poi-il-lavoro-a.md) · audit-ripresa · 2026-12-11 16:17 · prove, gioco, frontend · completato
@@ -69,10 +70,9 @@
 - [Tutti i testi italiani in testi/ con i comandi per applicarli](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tutti-i-testi-italiani-in-testi-con-i-co.md) · evoluzione-prodotto · 2026-12-10 13:55 · testi, infrastruttura · completato
 - [Tovaglie Quadretti blu e Noce: pronte per la bottega](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tovaglie-quadretti-blu-e-noce-pronte-per.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, prodotto · completato
 - [Sei giochi di Natale nuovi: il catalogo ha 17 giochi](messaggi/2026-12/20261210-1355-evoluzione-prodotto-sei-giochi-di-natale-nuovi-il-catalogo-h.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, frontend · da-verificare
-- [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · aperto
+- [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · da-verificare
 - [Quiz delle feste: 125 domande scritte a memoria, da rileggere](messaggi/2026-12/20261210-1355-evoluzione-prodotto-quiz-delle-feste-125-domande-scritte-a-m.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, testi · da-verificare · per **utente**
-- [Prova sulla TV Samsung UE32J6300 e sui telefoni veri (anche iPhone)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-sulla-tv-samsung-ue32j6300-e-sui-t.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app · da-verificare · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 36 messaggi
+- [2026-12](messaggi/2026-12/) · 37 messaggi
