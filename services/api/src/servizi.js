@@ -16,7 +16,11 @@ export function creaServizi({ fetch = globalThis.fetch } = {}){
   return async function servizi(c){
     const { db, chiudi: chiudiDb } = creaDb(c.config.db.connectionString, { max: 1 });
     const stato = { consensi: null, eventi: [] };
-    const inSottofondo = c.ctx?.waitUntil ? (p) => c.ctx.waitUntil(p) : undefined;
+    // i lavori in sottofondo (l'email con il codice) usano ancora il database: chiudi() li aspetta prima di chiuderlo.
+    // Senza questa attesa la chiusura, che gira anch'essa in sottofondo, poteva arrivare prima («driver has already
+    // been destroyed») e il codice non partiva: con better-auth 1.7.29, che fa una lettura in più, succedeva sempre.
+    const lavori = [];
+    const inSottofondo = c.ctx?.waitUntil ? (p) => { lavori.push(Promise.resolve(p).catch(() => {})); c.ctx.waitUntil(p); } : undefined;
     let auth = null, sessione, postino = null;
     const s = {
       db, stato, fetch, inSottofondo,
@@ -36,6 +40,7 @@ export function creaServizi({ fetch = globalThis.fetch } = {}){
       evento(kind, userId = null, detail = {}){ stato.eventi.push({ kind, user_id: userId, detail }); },
       async chiudi(){
         try {
+          while (lavori.length) await Promise.all(lavori.splice(0));
           if (stato.eventi.length){
             const ipHash = await improntaIp(c.ip, c.config.auth.segreto);
             for (const e of stato.eventi){

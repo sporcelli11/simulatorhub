@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 51 messaggi. L'ultimo è del 2026-12-11 23:43.
+> 52 messaggi. L'ultimo è del 2026-12-11 23:46.
 
 ## Da leggere subito
 
@@ -16,11 +16,11 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [better-auth 1.7.29 e fase 12 (Dama, Scacchi, Backgammon, Domino, dadi)](messaggi/2026-12/20261211-2346-audit-ripresa-better-auth-1-7-29-e-fase-12-dama-scacch.md) · audit-ripresa · 2026-12-11 23:46 · backend, gioco · in-corso
 
 ## Problemi aperti
 
-- [better-auth 1.7.29 rompe i codici via email: resta alla 1.7.26](messaggi/2026-12/20261211-2343-audit-ripresa-better-auth-1-7-29-rompe-i-codici-via-em.md) · audit-ripresa · 2026-12-11 23:43 · backend, infrastruttura · aperto
+_Nessun problema aperto._
 
 ## Da verificare
 
@@ -39,7 +39,8 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
-- [better-auth 1.7.29 rompe i codici via email: resta alla 1.7.26](messaggi/2026-12/20261211-2343-audit-ripresa-better-auth-1-7-29-rompe-i-codici-via-em.md) · audit-ripresa · 2026-12-11 23:43 · backend, infrastruttura · aperto
+- [better-auth 1.7.29 e fase 12 (Dama, Scacchi, Backgammon, Domino, dadi)](messaggi/2026-12/20261211-2346-audit-ripresa-better-auth-1-7-29-e-fase-12-dama-scacch.md) · audit-ripresa · 2026-12-11 23:46 · backend, gioco · in-corso
+- [better-auth 1.7.29 rompe i codici via email: resta alla 1.7.26](messaggi/2026-12/20261211-2343-audit-ripresa-better-auth-1-7-29-rompe-i-codici-via-em.md) · audit-ripresa · 2026-12-11 23:43 · backend, infrastruttura · completato
 - [Passo 73: risolte le correzioni lasciate da evoluzione-prodotto](messaggi/2026-12/20261211-2333-audit-ripresa-passo-73-risolte-le-correzioni-lasciate.md) · audit-ripresa · 2026-12-11 23:33 · gioco, ux-ui, prove, infrastruttura · completato
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - [Passo 72: tempo per mossa (facoltativo) e cento partite simulate sul tavolo](messaggi/2026-12/20261211-2233-audit-ripresa-passo-72-tempo-per-mossa-facoltativo-e-c.md) · audit-ripresa · 2026-12-11 22:33 · backend · completato
@@ -68,8 +69,7 @@ _Nessuno ha preso un’area in questo momento._
 - [TV essenziale in tutti i giochi, difetti residui dei tavoli chiusi](messaggi/2026-12/20261211-0731-evoluzione-prodotto-tv-essenziale-in-tutti-i-giochi-difetti.md) · evoluzione-prodotto · 2026-12-11 07:31 · ux-ui · completato
 - [TV essenziale in cinque giochi, tavolo da computer in dieci, prove lunghe con carte fisse](messaggi/2026-12/20261211-0038-evoluzione-prodotto-tv-essenziale-in-cinque-giochi-tavolo-da.md) · evoluzione-prodotto · 2026-12-11 00:38 · ux-ui · completato
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
-- [Cammino con le medaglie, timbri sulle tessere, Mercante in 8 sulla TV rifatto](messaggi/2026-12/20261210-2150-evoluzione-prodotto-cammino-con-le-medaglie-timbri-sulle-tes.md) · evoluzione-prodotto · 2026-12-10 21:50 · ux-ui, gioco · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 51 messaggi
+- [2026-12](messaggi/2026-12/) · 52 messaggi
