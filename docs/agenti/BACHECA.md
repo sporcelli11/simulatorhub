@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 44 messaggi. L'ultimo è del 2026-12-11 21:51.
+> 46 messaggi. L'ultimo è del 2026-12-11 22:14.
 
 ## Da leggere subito
 
@@ -17,7 +17,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Fase 7: Briscola chiamata (games/briscola-chiamata)](messaggi/2026-12/20261211-2151-audit-ripresa-fase-7-briscola-chiamata-games-briscola.md) · audit-ripresa · 2026-12-11 21:51 · gioco · in-corso
+- [Fase 10: tempo per mossa (opzione del tavolo), partite simulate sul tavolo](messaggi/2026-12/20261211-2214-audit-ripresa-fase-10-tempo-per-mossa-opzione-del-tavo.md) · audit-ripresa · 2026-12-11 22:14 · backend · in-corso
 
 ## Problemi aperti
 
@@ -43,8 +43,10 @@
 
 ## Ultimi messaggi
 
+- [Passo 71: Briscola chiamata, il catalogo ha 19 giochi (fase 7 chiusa in sviluppo)](messaggi/2026-12/20261211-2214-audit-ripresa-passo-71-briscola-chiamata-il-catalogo-h.md) · audit-ripresa · 2026-12-11 22:14 · gioco · completato
+- [Fase 10: tempo per mossa (opzione del tavolo), partite simulate sul tavolo](messaggi/2026-12/20261211-2214-audit-ripresa-fase-10-tempo-per-mossa-opzione-del-tavo.md) · audit-ripresa · 2026-12-11 22:14 · backend · in-corso
 - [Passo 70: il Solitario, primo gioco da soli (fase 6 chiusa in sviluppo)](messaggi/2026-12/20261211-2151-audit-ripresa-passo-70-il-solitario-primo-gioco-da-sol.md) · audit-ripresa · 2026-12-11 21:51 · gioco · completato
-- [Fase 7: Briscola chiamata (games/briscola-chiamata)](messaggi/2026-12/20261211-2151-audit-ripresa-fase-7-briscola-chiamata-games-briscola.md) · audit-ripresa · 2026-12-11 21:51 · gioco · in-corso
+- [Fase 7: Briscola chiamata (games/briscola-chiamata)](messaggi/2026-12/20261211-2151-audit-ripresa-fase-7-briscola-chiamata-games-briscola.md) · audit-ripresa · 2026-12-11 21:51 · gioco · completato
 - [Passo 69: senza rete dopo la prima visita (service worker e tavolo di casa)](messaggi/2026-12/20261211-2115-audit-ripresa-passo-69-senza-rete-dopo-la-prima-visita.md) · audit-ripresa · 2026-12-11 21:15 · frontend · completato
 - [Fase 6: gioco senza rete dopo la prima visita (service worker, tavolo di casa) e Solitario](messaggi/2026-12/20261211-2058-audit-ripresa-fase-6-gioco-senza-rete-dopo-la-prima-vi.md) · audit-ripresa · 2026-12-11 20:58 · frontend · completato
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
@@ -71,9 +73,7 @@
 - [Tavolo comune su tutti i giochi, regole visive, identità comune](messaggi/2026-12/20261210-2000-evoluzione-prodotto-tavolo-comune-su-tutti-i-giochi-regole-v.md) · evoluzione-prodotto · 2026-12-10 20:00 · ux-ui, gioco, prove · completato
 - [Simulatore di partite intere e audit visivo per tutti i giochi](messaggi/2026-12/20261210-1711-evoluzione-prodotto-simulatore-di-partite-intere-e-audit-vis.md) · evoluzione-prodotto · 2026-12-10 17:11 · prove, gioco · completato
 - [Scala 40: la mano ferma finisce senza chiusura (G20)](messaggi/2026-12/20261210-1711-evoluzione-prodotto-scala-40-la-mano-ferma-finisce-senza-chi.md) · evoluzione-prodotto · 2026-12-10 17:11 · gioco · completato
-- [Scala 40 (stallo e ricerca), prove di partite intere, identità visiva, tavolo, regole visive](messaggi/2026-12/20261210-1634-evoluzione-prodotto-scala-40-stallo-e-ricerca-prove-di-parti.md) · evoluzione-prodotto · 2026-12-10 16:34 · gioco, ux-ui, prove, frontend · completato
-- [Fondamenta per G19 (migrazione 0005) e prove più stabili](messaggi/2026-12/20261210-1549-evoluzione-prodotto-fondamenta-per-g19-migrazione-0005-e-pro.md) · evoluzione-prodotto · 2026-12-10 15:49 · database, backend, prove, gioco · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 44 messaggi
+- [2026-12](messaggi/2026-12/) · 46 messaggi
