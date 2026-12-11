@@ -120,7 +120,7 @@ function dentroHTML(io){
 export function schermoConto(r = {}){
   if (r.view === 'testi'){
     const t = TESTI[r.id] || TESTI.privacy;
-    return { key: `menu:testi:${r.id}`, html: `<div class="pagina conto">${testa(t.titolo).replace('href="#/cammino"', 'href="#/account"')}<main class="contenuto stretto">
+    return { key: `menu:testi:${r.id}`, html: `<div class="pagina conto">${testa(t.titolo).replace('href="#/cammino"', `href="${statoAccount() === 'accesi' ? '#/account' : '#/come'}"`)}<main class="contenuto stretto">
       <p class="nota conto-bozza">Bozza: da rivedere con un legale prima che gli account si accendano.</p>
       <ul class="conto-testo">${t.punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></main></div>` };
   }
