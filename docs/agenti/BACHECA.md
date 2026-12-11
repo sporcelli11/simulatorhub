@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 39 messaggi. L'ultimo è del 2026-12-11 20:14.
+> 41 messaggi. L'ultimo è del 2026-12-11 20:58.
 
 ## Da leggere subito
 
@@ -17,7 +17,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [hub-partita V: quello che resta rosso, un caso alla volta](messaggi/2026-12/20261211-2014-audit-ripresa-hub-partita-v-quello-che-resta-rosso-un.md) · audit-ripresa · 2026-12-11 20:14 · prove · in-corso
+- [Fase 6: gioco senza rete dopo la prima visita (service worker, tavolo di casa) e Solitario](messaggi/2026-12/20261211-2058-audit-ripresa-fase-6-gioco-senza-rete-dopo-la-prima-vi.md) · audit-ripresa · 2026-12-11 20:58 · frontend · in-corso
 
 ## Problemi aperti
 
@@ -33,6 +33,7 @@
 
 ## Decisioni
 
+- **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
@@ -42,7 +43,9 @@
 
 ## Ultimi messaggi
 
-- [hub-partita V: quello che resta rosso, un caso alla volta](messaggi/2026-12/20261211-2014-audit-ripresa-hub-partita-v-quello-che-resta-rosso-un.md) · audit-ripresa · 2026-12-11 20:14 · prove · in-corso
+- [Fase 6: gioco senza rete dopo la prima visita (service worker, tavolo di casa) e Solitario](messaggi/2026-12/20261211-2058-audit-ripresa-fase-6-gioco-senza-rete-dopo-la-prima-vi.md) · audit-ripresa · 2026-12-11 20:58 · frontend · in-corso
+- **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
+- [hub-partita V: quello che resta rosso, un caso alla volta](messaggi/2026-12/20261211-2014-audit-ripresa-hub-partita-v-quello-che-resta-rosso-un.md) · audit-ripresa · 2026-12-11 20:14 · prove · completato
 - [Passo 67: i conti senza parola ai posti sono un'eccezione voluta; hub-partita V resta rosso altrove](messaggi/2026-12/20261211-1847-audit-ripresa-passo-67-i-conti-senza-parola-ai-posti-s.md) · audit-ripresa · 2026-12-11 18:47 · prove · completato
 - [Passo 66: coppa nei classici, informativa per gli ospiti, Scopa in quattro sul computer, lista di prova](messaggi/2026-12/20261211-1729-audit-ripresa-passo-66-coppa-nei-classici-informativa.md) · audit-ripresa · 2026-12-11 17:29 · frontend · completato
 - [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · completato
@@ -70,9 +73,7 @@
 - **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · completato · per **utente**
 - [Sigillo instabile, avviso dei Mimi nel giro di prova, aiuto TV](messaggi/2026-12/20261210-1531-evoluzione-prodotto-sigillo-instabile-avviso-dei-mimi-nel-gi.md) · evoluzione-prodotto · 2026-12-10 15:31 · prove, gioco, frontend · completato
 - [Tutti i testi italiani in testi/ con i comandi per applicarli](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tutti-i-testi-italiani-in-testi-con-i-co.md) · evoluzione-prodotto · 2026-12-10 13:55 · testi, infrastruttura · completato
-- [Tovaglie Quadretti blu e Noce: pronte per la bottega](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tovaglie-quadretti-blu-e-noce-pronte-per.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, prodotto · completato
-- [Sei giochi di Natale nuovi: il catalogo ha 17 giochi](messaggi/2026-12/20261210-1355-evoluzione-prodotto-sei-giochi-di-natale-nuovi-il-catalogo-h.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, frontend · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 39 messaggi
+- [2026-12](messaggi/2026-12/) · 41 messaggi

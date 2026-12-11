@@ -66,7 +66,7 @@
 /* da quattro colonne la casella è stretta: il nome va sotto la pedina e a capo invece di tagliarsi («Nonna Ada»), le
    targhette restano dentro la casella */
 .tv-tavolo .cu-c4 .cu-chi, .tv-tavolo .cu-c5 .cu-chi { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 4px; }
-.tv-tavolo .cu-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+.tv-tavolo .cu-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }   /* 1,1 tagliava 3 px in fondo alle lettere */
 .tv-tavolo .cu-c4 .cu-posto, .tv-tavolo .cu-c5 .cu-posto { gap: .5em; }
 .cu-dati .targhetta { margin: 0; max-width: 100%; }
 

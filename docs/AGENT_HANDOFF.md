@@ -1313,3 +1313,22 @@ schermate in chat o nel repository.
 - Provate più volte oggi: `e2e:giochi` (17 giochi), `e2e:design` (188 pagine), `e2e:prova` (51 giri, in due lanci
   perché dura più di dieci minuti): verdi.
 - iPhone: in questo ambiente c'è solo Chromium, niente WebKit né simulatore iOS. Resta DA VERIFICARE SU IPHONE.
+
+### Passo 68 · 11/12/2026 notte · hub-partita V verde in tutti i giochi (agente `audit-ripresa`)
+
+- Scelta dell'utente dell'11/12: icona e numero senza parola valgono per i conti di tutti i giochi. Eccezione
+  `span.conta` (e `span.mr-gett`) con il motivo in `tools/e2e/lib/da-convertire.mjs`; `test/hub/informazioni.test.mjs`
+  segue la scelta.
+- La misura «il tavolo sta nello schermo» conta solo ciò che si vede uscire in basso (un discendente o il testo): i
+  testi per il lettore di schermo e lo scorrimento che viene da pezzi invisibili non contano più, e dice quale pezzo sfora.
+- Corretti nel disegno: Briscola in due (riquadro delle giocate 2,9 carte), Sette e mezzo a 360×640 (meno aria ai
+  posti), Tressette in due a 360×640 (conti dell'avversario nella prima riga, senza i dorsi), Tressette in quattro a
+  360×640 (dell'ultima presa restano gli indici, giocate più raccolte) e sul computer (ultima presa accanto al nome),
+  nomi di Trentuno e Cucù sulla TV (interlinea 1,2), centro del Mercante sulla TV, nomi dei tasti del Burraco
+  («Scarti, prendili: …», «Seme», «Valore»).
+- Prove: `npm test` 1376 su 1376; `hub-partita V` su tutti i giochi senza voci rosse (l'ultima, il Cucù, rimisurata
+  da sola); `e2e:hub` verde. Viste solo nel browser di prova: DA VERIFICARE sui telefoni e sulle TV veri e SU IPHONE.
+- Mandato dell'utente (11/12 sera): andare avanti da soli fino alla fine del progetto. Ordine scelto, dal più vicino
+  al sito di oggi: fase 6 (senza rete, solitario), fase 7 (Briscola chiamata), fase 10 (tempo di mossa, simulazioni),
+  fase 12 (Dama, Scacchi, Backgammon, Domino, dadi). Restano dell'utente: accendere gli account (fasi 9 e 11), prove su
+  dispositivi veri, legale, segreti, fase 13.
