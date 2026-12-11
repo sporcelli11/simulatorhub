@@ -30,7 +30,23 @@ const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
 /** Una mossa come chiave, con i campi in ordine (le mosse di lascia e di st.legal sono gli stessi oggetti, ma non sempre). */
 const chiave = (a) => JSON.stringify(a, Object.keys(a).sort());
 /** Le chiavi data-drop disegnate sul telefono con la scelta sel (il tavolo riceve sel come in partita.js). */
-const disegnati = (ui, st, sel) => new Set([...(ui.table(st, sel) + ui.hand(st, sel)).matchAll(/data-drop="([^"]*)"/g)].map((m) => m[1]));
+// table() e hand() non hanno stato: lo stesso stato con la stessa scelta dà lo stesso disegno. La prova lo chiede decine
+// di volte per stato (ogni carta, ogni punto d'arrivo), e nel Mercante un disegno pesa 250 kB: si tiene da parte.
+const DISEGNI = new WeakMap();
+function disegno(ui, st, sel){
+  let perStato = DISEGNI.get(st);
+  if (!perStato) DISEGNI.set(st, perStato = new Map());
+  const k = (globalThis.window ? 'uno' : 'due') + JSON.stringify(sel ?? null);   // conConferma cambia il modo dei tocchi
+  let d = perStato.get(k);
+  if (!d){
+    const html = ui.table(st, sel) + ui.hand(st, sel);
+    const tutti = (re) => [...new Set([...html.matchAll(re)].map((m) => m[1]))];
+    d = { html, drop: new Set(tutti(/data-drop="([^"]*)"/g)), play: tutti(/data-play="([^"]*)"/g), trascina: tutti(/data-trascina="([^"]*)"/g) };
+    perStato.set(k, d);
+  }
+  return d;
+}
+const disegnati = (ui, st, sel) => disegno(ui, st, sel).drop;
 const alzate = (ui, sel) => carteDi(ui.alzate ? ui.alzate(sel) : sel);
 
 /** «Un tocco» o «Due tocchi» (frasi.js, conferma(): nel browser senza chiave vale «Un tocco», in node «Due tocchi»). */
@@ -200,8 +216,8 @@ test('scopa e scopone: la carta sulla carta da prendere; se sta in più prese si
 
 /** Le sorgenti disegnate con la scelta sel: carte (data-play) e altre sorgenti (data-trascina). */
 function sorgenti(ui, st, sel){
-  const html = ui.table(st, sel) + ui.hand(st, sel);
-  return { play: [...new Set([...html.matchAll(/data-play="([^"]*)"/g)].map((m) => m[1]))], trascina: [...new Set([...html.matchAll(/data-trascina="([^"]*)"/g)].map((m) => m[1]))], html };
+  const { play, trascina, html } = disegno(ui, st, sel);
+  return { play, trascina, html };
 }
 /** Le carte che partono trascinando la sorgente s con la scelta sel (gesti.js: le alzate a ventaglio, se s è fra loro). */
 function inVolo(ui, st, s, sel){

@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 32 messaggi. L'ultimo è del 2026-12-11 15:54.
+> 33 messaggi. L'ultimo è del 2026-12-11 16:17.
 
 ## Da leggere subito
 
@@ -18,7 +18,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Prova lenta del Mercante, poi il lavoro aperto del checkpoint e un audit prima dell'apertura](messaggi/2026-12/20261211-1617-audit-ripresa-prova-lenta-del-mercante-poi-il-lavoro-a.md) · audit-ripresa · 2026-12-11 16:17 · prove, gioco, frontend · in-corso
 
 ## Problemi aperti
 
@@ -44,6 +44,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Prova lenta del Mercante, poi il lavoro aperto del checkpoint e un audit prima dell'apertura](messaggi/2026-12/20261211-1617-audit-ripresa-prova-lenta-del-mercante-poi-il-lavoro-a.md) · audit-ripresa · 2026-12-11 16:17 · prove, gioco, frontend · in-corso
 - [Audit dell'11/12 alla ripresa: stato dei lavori e due problemi nuovi](messaggi/2026-12/20261211-1554-audit-ripresa-audit-dell-11-12-alla-ripresa-stato-dei.md) · audit-ripresa · 2026-12-11 15:54 · prodotto, infrastruttura · completato
 - **Importante** · [Prove su GitHub rosse da e9f51c2: la prova dei gesti del Mercante supera i 60 secondi](messaggi/2026-12/20261211-1553-audit-ripresa-prove-su-github-rosse-da-e9f51c2-la-prov.md) · audit-ripresa · 2026-12-11 15:53 · prove · aperto
 - **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · da-verificare · per **utente**
@@ -73,8 +74,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Prova del mazzo sigillato instabile su Scala 40 e Cucù (circa 1 volta su 25)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-del-mazzo-sigillato-instabile-su-s.md) · evoluzione-prodotto · 2026-12-10 13:55 · prove, gioco · completato
 - [Prima di accendere gli account: migrazioni 0003, 0004 e 0005 e il segreto SFIDA_SEGRETO](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prima-di-accendere-gli-account-migrazion.md) · evoluzione-prodotto · 2026-12-10 13:55 · database, backend · aperto
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
-- **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 32 messaggi
+- [2026-12](messaggi/2026-12/) · 33 messaggi
