@@ -18,3 +18,5 @@ riferimenti: test/hub/gesti-giochi.test.mjs, games/mercante-in-rete, test/hub/mu
 ## Azioni successive
 
 Chi lo prende: misurare dove va il tempo nel disegno del Mercante (figure ridisegnate a ogni stato?) e renderlo svelto, non alzare il tetto e basta. Poi cercare la causa della prova dei muri sull'Asino.
+
+> 2026-12-11 16:15 · stato «aperto»: Su 6757769 le prove di GitHub sono verdi su tutti e due i rami: la prova resta al limite dei 60 s, il problema non è risolto.

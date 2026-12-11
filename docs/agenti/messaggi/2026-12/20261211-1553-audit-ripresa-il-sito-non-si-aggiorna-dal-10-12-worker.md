@@ -5,7 +5,7 @@ agente: audit-ripresa
 data: 2026-12-11 15:53
 area: infrastruttura
 tipo: problema
-stato: aperto
+stato: da-verificare
 priorita: bloccante
 per: utente
 riferimenti: wrangler.jsonc, docs/PUBBLICAZIONE.md
@@ -18,3 +18,5 @@ Su GitHub il controllo «Workers Builds: simulatorhub» di Cloudflare è rosso s
 ## Azioni successive
 
 Utente: nel pannello di Cloudflare aprire Workers → simulatorhub → Builds, leggere l'errore dell'ultima build e, se serve, ricollegare il repository sporcelli11/simulatorhub (ramo claude/vibrant-cerf-nvguw5). Poi rilanciare la build. Chi lavora: finché è rosso, niente di ciò che si spinge arriva sul sito.
+
+> 2026-12-11 16:15 · stato «da-verificare»: Dopo che l'utente ha ricollegato GitHub, Workers Builds è riuscito su 6757769 (ramo claude/vibrant-cerf-nvguw5): la pubblicazione è ripartita. Resta da aprire il sito e controllare che mostri i passi 55-64 (da questa sessione il sito non si raggiunge).

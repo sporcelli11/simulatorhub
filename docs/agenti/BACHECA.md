@@ -6,7 +6,7 @@
 ## Da leggere subito
 
 - **Importante** · [Prove su GitHub rosse da e9f51c2: la prova dei gesti del Mercante supera i 60 secondi](messaggi/2026-12/20261211-1553-audit-ripresa-prove-su-github-rosse-da-e9f51c2-la-prov.md) · audit-ripresa · 2026-12-11 15:53 · prove · aperto
-- **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · aperto · per **utente**
+- **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · da-verificare · per **utente**
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
 - **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
 
@@ -23,7 +23,7 @@ _Nessuno ha preso un’area in questo momento._
 ## Problemi aperti
 
 - **Importante** · [Prove su GitHub rosse da e9f51c2: la prova dei gesti del Mercante supera i 60 secondi](messaggi/2026-12/20261211-1553-audit-ripresa-prove-su-github-rosse-da-e9f51c2-la-prov.md) · audit-ripresa · 2026-12-11 15:53 · prove · aperto
-- **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · aperto · per **utente**
+- **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · da-verificare · per **utente**
 - [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · aperto
 - [Quiz delle feste: 125 domande scritte a memoria, da rileggere](messaggi/2026-12/20261210-1355-evoluzione-prodotto-quiz-delle-feste-125-domande-scritte-a-m.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, testi · da-verificare · per **utente**
 
@@ -46,7 +46,7 @@ _Nessuno ha preso un’area in questo momento._
 
 - [Audit dell'11/12 alla ripresa: stato dei lavori e due problemi nuovi](messaggi/2026-12/20261211-1554-audit-ripresa-audit-dell-11-12-alla-ripresa-stato-dei.md) · audit-ripresa · 2026-12-11 15:54 · prodotto, infrastruttura · completato
 - **Importante** · [Prove su GitHub rosse da e9f51c2: la prova dei gesti del Mercante supera i 60 secondi](messaggi/2026-12/20261211-1553-audit-ripresa-prove-su-github-rosse-da-e9f51c2-la-prov.md) · audit-ripresa · 2026-12-11 15:53 · prove · aperto
-- **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · aperto · per **utente**
+- **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · da-verificare · per **utente**
 - [Checkpoint 11/12: chi riprende parte da docs/handoff/CHECKPOINT-2026-12-11.md](messaggi/2026-12/20261211-1417-evoluzione-prodotto-checkpoint-11-12-chi-riprende-parte-da-d.md) · evoluzione-prodotto · 2026-12-11 14:17 · documenti · completato
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Mercante: foto vere in prova (da decidere) e classifica finale a 8 sulla TV corretta](messaggi/2026-12/20261211-1139-evoluzione-prodotto-mercante-foto-vere-in-prova-da-decidere.md) · evoluzione-prodotto · 2026-12-11 11:39 · gioco · completato
