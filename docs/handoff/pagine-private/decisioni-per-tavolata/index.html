@@ -1,0 +1,243 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Decisioni per Tavolata</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: tre scelte da fare in fretta, con le prove sotto gli occhi
+   IDEA il tavolo da gioco: ogni decisione è una coppia di opzioni messe una accanto all'altra sul panno
+   PICTURE schermate vere di Tavolata per ogni opzione (disegno marcato dove l'opzione non esiste ancora)
+   COLOUR crema #FAF5EA, inchiostro #1D2320, panno #0F4B3F, vermiglio #B8321F per la proposta, oro #F2B33D
+   TYPE Bricolage Grotesque + Atkinson Hyperlegible Next (i caratteri del progetto)
+   LAYOUT laptop: le due opzioni affiancate per ogni decisione; telefono: una sotto l'altra, la proposta per prima */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAF5EA,#0A3A31);--sup:light-dark(#FFFDF8,#0F4B3F);--bassa:light-dark(#F1E8D6,#072B24);
+--ink:light-dark(#1D2320,#F6F1E4);--ink2:light-dark(#545C57,#BCD2C8);--linea:light-dark(#E3D6BD,rgba(246,241,228,.2));
+--marca:light-dark(#B8321F,#FFB3A3);--panno:#0F4B3F;--oro:#F2B33D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:'Bricolage Grotesque','Trebuchet MS',sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+h2{font-size:clamp(24px,3vw,34px);font-weight:800;margin:6px 0 6px}
+h3{font-size:20px;font-weight:750}
+p{margin:0 0 10px;max-width:68ch}
+.lead{font-size:18px;color:var(--ink2);margin-top:12px}
+.quadretti{height:12px;background-color:#FAF5EA;background-image:linear-gradient(90deg,rgba(184,50,31,.55) 50%,transparent 50%),linear-gradient(rgba(23,96,79,.5) 50%,transparent 50%);background-size:12px 12px}
+.indice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.indice a{display:block;padding:14px 16px;border-radius:14px;background:var(--sup);border:1px solid var(--linea);color:var(--ink);text-decoration:none}
+.indice a b{display:block;font:800 19px/1.2 'Bricolage Grotesque',sans-serif}
+.indice a span{font-size:15px;color:var(--ink2)}
+.indice a em{font-style:normal;color:var(--marca);font-weight:700}
+.dec{border-top:1px solid var(--linea)}
+.num{font:800 15px 'Atkinson Hyperlegible Next',sans-serif;color:var(--ink2)}
+.opz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.op{background:var(--sup);border:2px solid var(--linea);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.op.proposta{border-color:var(--marca);box-shadow:0 4px 0 rgba(184,50,31,.18)}
+.op-testa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.badge{display:inline-block;font:700 13px 'Atkinson Hyperlegible Next',sans-serif;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.badge.p{background:#B8321F;color:#FFFDF8}.badge.a{background:var(--bassa);color:var(--ink)}.badge.d{background:var(--oro);color:#1D2320}
+.schermi{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:10px;align-items:start;background:var(--panno);border-radius:14px;padding:10px}
+.schermi.uno{grid-template-columns:minmax(0,1fr)}
+.schermi img{width:100%;border-radius:8px;display:block;cursor:zoom-in}
+.schermi figcaption{font-size:13px;color:#BCD2C8;margin-top:4px}
+figure{margin:0}
+ul.pc{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+ul.pc li{padding-left:24px;position:relative}
+ul.pc li::before{position:absolute;left:0;top:0;font-weight:800}
+ul.pc li.piu::before{content:"+";color:light-dark(#1E7A48,#8FE0B0)}
+ul.pc li.meno::before{content:"−";color:var(--marca)}
+.fonti{font-size:14px;color:var(--ink2);border-top:1px solid var(--linea);padding-top:10px}
+.altri{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.altri figure{background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:10px}
+.altri img{width:100%;max-height:300px;object-fit:contain;display:block;border-radius:8px;background:var(--bassa);cursor:zoom-in}
+.altri figcaption{font-size:14px;margin-top:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px}
+.tag.v{background:#2E7D4F;color:#FFFDF8}.tag.f{background:var(--oro);color:#1D2320}
+.tempo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;margin-top:4px}
+.barra{height:14px;border-radius:999px;background:var(--bassa);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--panno)}
+.mock{background:#0F4B3F;border-radius:14px;padding:14px;color:#F6F1E4;font-size:14px}
+.mock .tit{font:800 13px 'Atkinson Hyperlegible Next',sans-serif;color:#0A3A31;background:var(--oro);display:inline-block;padding:2px 8px;border-radius:6px;margin-bottom:10px}
+.mock .pan{background:#FFFDF8;color:#1D2320;border-radius:14px;padding:14px}
+.mock .pan h3{font-size:24px;margin-bottom:8px}
+.mock table{width:100%;border-collapse:collapse;font-size:15px}
+.mock td,.mock th{padding:6px 4px;border-bottom:1px solid #E3D6BD;text-align:right}
+.mock th{text-align:left;font-weight:400;color:#545C57}
+.mock td.v{font-weight:800}
+.mock tr.tot td,.mock tr.tot th{font:800 17px 'Bricolage Grotesque',sans-serif;border-bottom:0;color:#1D2320}
+.mock .btnm{margin-top:12px;text-align:center;background:#1D2320;color:#FFFDF8;border-radius:999px;padding:10px;font-weight:700}
+.mock .riga{display:flex;justify-content:space-between;gap:8px;background:rgba(246,241,228,.1);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.mock .riga b{color:var(--oro)}
+.flusso{display:grid;gap:10px;font-size:15px}
+.passi{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.passi span{padding:6px 10px;border-radius:10px;background:var(--bassa);white-space:nowrap}
+.passi span.sito{background:#B8321F;color:#FFFDF8;font-weight:700}
+.passi span.ok{background:#2E7D4F;color:#FFFDF8;font-weight:700}
+.passi i{font-style:normal;color:var(--ink2)}
+.rami{display:grid;gap:6px;padding:10px;border-radius:12px;background:var(--bassa)}
+.rami div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rami b{display:inline-block;min-width:90px}
+.risposta{background:var(--panno);color:#F6F1E4}
+.risposta code{background:rgba(246,241,228,.12);padding:2px 8px;border-radius:6px;font-size:16px}
+.risposta p{color:#BCD2C8}
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px);max-height:92vh}
+dialog::backdrop{background:rgba(10,58,49,.88)}
+dialog img{max-width:100%;max-height:90vh;display:block;border-radius:10px}
+@media(max-width:820px){.indice{grid-template-columns:1fr}.opz{grid-template-columns:1fr}}
+</style>
+
+<div class="quadretti" aria-hidden="true"></div>
+<section class="band"><div class="wrap">
+  <h1>Tre scelte per Tavolata: decise il 04/12/2026</h1>
+  <p class="lead">Hai scelto le tre proposte, con il bordo rosso: Scopone a 10 carte a testa, Briscola al meglio di 3 smazzate, pubblicazione all'unione. Sono registrate in docs/DECISIONI.md (G7). Sotto restano le due possibilità affiancate, con le schermate del gioco.</p>
+  <nav class="indice" aria-label="Le tre decisioni">
+    <a href="#scopone"><b>1. Scopone</b><span>Quante carte a testa all'inizio? Proposta: <em>10, tavola vuota</em></span></a>
+    <a href="#briscola"><b>2. Briscola</b><span>Quanto dura una partita? Proposta: <em>al meglio di 3</em></span></a>
+    <a href="#lavoro"><b>3. Modo di lavorare</b><span>Pubblicare a ogni passo o all'unione? Proposta: <em>all'unione</em></span></a>
+  </nav>
+</div></section>
+
+<section class="band dec" id="scopone"><div class="wrap">
+  <span class="num">Decisione 1 di 3</span>
+  <h2>Scopone: quante carte a testa all'inizio?</h2>
+  <p>Cambia solo la distribuzione: con 10 carte la tavola parte vuota, con 9 ce ne sono 4 scoperte. Le schermate sono di Tavolata, oggi (il gioco ha già tutte e due le forme; la grafica cambierà con il redesign).</p>
+  <div class="opz">
+    <article class="op proposta">
+      <div class="op-testa"><h3>10 a testa, tavola vuota</h3><span class="badge p">Proposta</span><span class="badge a">Com'è oggi</span></div>
+      <div class="schermi">
+        <figure><img src="img/scopone-10-telefono.jpg" alt="Telefono: 10 carte in mano"><figcaption>Il telefono di Anna: 10 carte in mano</figcaption></figure>
+        <figure><img src="img/scopone-10-tv.jpg" alt="TV: tavola vuota, quattro giocatori con 10 carte"><figcaption>La TV: «Tavola vuota», tutti con 10 carte</figcaption></figure>
+      </div>
+      <ul class="pc">
+        <li class="piu">È la forma delle app più usate (WhatWapp, Scopone Più): chi arriva da lì la ritrova.</li>
+        <li class="piu">Tutte le 40 carte sono in mano: più strategia, il primo a giocare non regala una presa facile.</li>
+        <li class="meno">I regolamenti scritti chiamano «classica» l'altra. Il nome scritto per intero lo chiarisce: «10 a testa, tavola vuota (scopone scientifico)».</li>
+      </ul>
+      <p class="fonti">Fonti: app Scopone Più «variante a 4 giocatori e 10 carte» e WhatWapp «Scopone scientifico» (schede degli store, da fonte). Nessuna fonte misura quale forma si gioca di più oggi.</p>
+    </article>
+    <article class="op">
+      <div class="op-testa"><h3>9 a testa, 4 in tavola</h3><span class="badge a">Alternativa</span></div>
+      <div class="schermi">
+        <figure><img src="img/scopone-9-telefono.jpg" alt="Telefono: 9 carte in mano e 4 in tavola"><figcaption>Il telefono di Anna: 9 in mano, 4 scoperte al centro</figcaption></figure>
+        <figure><img src="img/scopone-9-tv.jpg" alt="TV: quattro carte in tavola"><figcaption>La TV: 4 carte in tavola dall'inizio</figcaption></figure>
+      </div>
+      <ul class="pc">
+        <li class="piu">È la forma dei regolamenti: pagat, Wikipedia, Chitarrella (le regole napoletane), le regole di Scopone Più.</li>
+        <li class="piu">Prese subito alla prima mano: partenza più movimentata.</li>
+        <li class="meno">Con tre o quattro re in tavola si ridanno le carte (regola già nel gioco).</li>
+        <li class="meno">Chi gioca nelle app si aspetta 10 carte.</li>
+      </ul>
+      <p class="fonti">Fonti verificate: pagat.com/fishing/scopone, it.wikipedia.org/wiki/Scopone, scoponepiu.it/regole-del-gioco-scopone.</p>
+    </article>
+  </div>
+  <div class="altri">
+    <figure><span class="tag f">[schermata di un'altra app tolta dalla copia: il repository è pubblico]</span><figcaption>WhatWapp: Scopone con 10 carte in mano su due file<span class="tag f">da fonte (store)</span></figcaption></figure>
+  </div>
+  <p style="margin-top:14px">In tutti e due i casi l'altra forma resta una scelta nel salotto, prima della partita. La decisione riguarda solo quella <b>già scelta</b> quando si apre il tavolo.</p>
+</div></section>
+
+<section class="band dec" id="briscola" style="background:var(--bassa)"><div class="wrap">
+  <span class="num">Decisione 2 di 3</span>
+  <h2>Briscola: quanto dura una partita?</h2>
+  <p>Oggi la partita è una smazzata sola: chi fa più di 60 punti vince. Le fonti giocano più smazzate: vince chi ne prende 2 su 3. In tutti e due i casi l'altra durata diventa una scelta nel salotto.</p>
+  <div class="opz">
+    <article class="op proposta">
+      <div class="op-testa"><h3>Al meglio di 3 smazzate</h3><span class="badge p">Proposta</span><span class="badge d">Disegno: non c'è ancora</span></div>
+      <div class="mock" aria-label="Disegno della fine partita al meglio di 3">
+        <span class="tit">Disegno, non è una schermata</span>
+        <div class="riga"><span>Bruno <b>1</b></span><span>Smazzata 3 di 3</span><span>Anna <b>1</b></span></div>
+        <div class="pan">
+          <h3>Bruno vince 2 a 1</h3>
+          <table><tbody>
+            <tr><th>Smazzata 1</th><td class="v">72</td><td>48</td></tr>
+            <tr><th>Smazzata 2</th><td>55</td><td class="v">65</td></tr>
+            <tr><th>Smazzata 3</th><td class="v">68</td><td>52</td></tr>
+            <tr class="tot"><th>Smazzate vinte</th><td>2</td><td>1</td></tr>
+          </tbody></table>
+          <div class="btnm">Un'altra partita</div>
+        </div>
+      </div>
+      <div class="tempo"><span>Durata</span><div class="barra"><i style="width:100%"></i></div><span>circa 20-30 min</span></div>
+      <ul class="pc">
+        <li class="piu">È la regola di 4 fonti su 4 (pagat, Più, Board Game Arena, Wikipedia): «la variante più diffusa», come chiede il brief.</li>
+        <li class="piu">Una mano sfortunata non decide tutto: più giusta, e la serata dura di più.</li>
+        <li class="meno">Più lunga: chi vuole una partita veloce deve sceglierlo nel salotto.</li>
+        <li class="meno">Va costruita: nuova fase tra le smazzate e tabella di fine (dopo l'unione dei pacchetti).</li>
+      </ul>
+    </article>
+    <article class="op">
+      <div class="op-testa"><h3>Una smazzata sola</h3><span class="badge a">Com'è oggi</span></div>
+      <div class="schermi uno" style="grid-template-columns:minmax(0,.55fr);justify-content:center">
+        <figure><img src="img/briscola-oggi-fine.jpg" alt="Tavolata oggi, fine della Briscola: Hai perso, 88 a 32"><figcaption>Tavolata oggi: dopo una smazzata la partita è finita (88 a 32)</figcaption></figure>
+      </div>
+      <div class="tempo"><span>Durata</span><div class="barra"><i style="width:38%"></i></div><span>circa 10 min</span></div>
+      <ul class="pc">
+        <li class="piu">Veloce: si chiude in 10 minuti, buona per una partita al volo.</li>
+        <li class="piu">È già fatta e provata.</li>
+        <li class="meno">Nessuna delle fonti scritte la usa come regola della partita; la usa cardgames.io.</li>
+      </ul>
+    </article>
+  </div>
+  <div class="altri">
+    <figure><span class="tag f">[schermata di un'altra app tolta dalla copia: il repository è pubblico]</span><figcaption>WhatWapp: «Veloce», «a 120», «Vinci 3», con la scelta all'inizio<span class="tag f">da fonte (store)</span></figcaption></figure>
+    <figure><span class="tag f">[schermata di un'altra app tolta dalla copia: il repository è pubblico]</span><figcaption>cardgames.io: una smazzata e fine<span class="tag v">provata</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band dec" id="lavoro"><div class="wrap">
+  <span class="num">Decisione 3 di 3</span>
+  <h2>Modo di lavorare: quando si aggiorna il sito?</h2>
+  <p>Tre agenti lavorano insieme su parti diverse: hub, partita, regole. Il ramo di lavoro pubblica il sito a ogni push. La regola di sempre è «push e diario a ogni passo».</p>
+  <div class="opz">
+    <article class="op proposta">
+      <div class="op-testa"><h3>Rami separati, si pubblica all'unione</h3><span class="badge p">Proposta</span></div>
+      <div class="flusso">
+        <div class="rami">
+          <div><b>Hub</b><span class="passi"><span>passo</span><i>→</i><span>passo</span><i>→</i><span>passo</span></span></div>
+          <div><b>Partita</b><span class="passi"><span>passo</span><i>→</i><span>passo</span><i>→</i><span>passo</span></span></div>
+          <div><b>Regole</b><span class="passi"><span>passo</span><i>→</i><span>passo</span><i>→</i><span>passo</span></span></div>
+        </div>
+        <div class="passi"><i>↓</i><span>unione (regole, hub, partita)</span><i>→</i><span class="ok">tutte le prove verdi</span><i>→</i><span class="sito">sito aggiornato</span></div>
+      </div>
+      <ul class="pc">
+        <li class="piu">Il sito non mostra mai un redesign a metà, per esempio il menu nuovo con la partita vecchia.</li>
+        <li class="piu">I tre agenti non si pestano i piedi sugli stessi file.</li>
+        <li class="meno">Fino all'unione sul sito non vedi niente di nuovo; il diario di consegna si aggiorna all'unione (ogni agente tiene il suo).</li>
+      </ul>
+    </article>
+    <article class="op">
+      <div class="op-testa"><h3>Push a ogni passo, come sempre</h3><span class="badge a">Regola attuale</span></div>
+      <div class="flusso">
+        <div class="passi"><span>passo hub</span><i>→</i><span class="sito">sito</span><i>→</i><span>passo partita</span><i>→</i><span class="sito">sito</span><i>→</i><span>passo regole</span><i>→</i><span class="sito">sito</span><i>→</i><span>…</span></div>
+      </div>
+      <ul class="pc">
+        <li class="piu">Vedi i progressi sul sito subito, passo per passo.</li>
+        <li class="meno">Per giorni il sito può mescolare pezzi nuovi e vecchi: identità diversa tra menu e partita.</li>
+        <li class="meno">Tre agenti sullo stesso ramo pubblico: conflitti e attese, più lavoro e più rischi.</li>
+      </ul>
+    </article>
+  </div>
+</div></section>
+
+<section class="band risposta"><div class="wrap">
+  <h2>Che cosa succede adesso</h2>
+  <p>Scopone: resta a 10, con il nome scritto per intero; «9 a testa e 4 in tavola» si sceglie nel salotto. Briscola: «al meglio di 3» si costruisce subito dopo l'unione dei tre pacchetti; fino ad allora la partita resta di una smazzata. Il sito si aggiorna quando i tre pacchetti sono uniti e tutte le prove sono verdi.</p>
+</div></section>
+<div class="quadretti" aria-hidden="true"></div>
+
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+{
+const dlg=document.getElementById('zoom');
+document.addEventListener('click',e=>{
+  const im=e.target.closest('figure img');
+  if(im){dlg.querySelector('img').src=im.src;dlg.querySelector('img').alt=im.alt;dlg.showModal();return;}
+  if(e.target.closest('#zoom'))dlg.close();
+});
+}
+</script>
+
+</body></html>

@@ -1,0 +1,211 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Anteprima del redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a progress note for the person who asked for the redesign
+   IDEA Tavolata's own table: cream paper with the checkered edge, then the green felt for the game screens
+   PICTURE real phone screenshots, today beside new, at the same size
+   COLOUR crema ground, inchiostro ink, panno green band, vermiglio for "oggi", oro for "nuovo"
+   TYPE Bricolage Grotesque (the app's titles) + Atkinson Hyperlegible Next (the app's text)
+   LAYOUT title and progress rows on top; then pairs of phones in two columns at every width */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAF5EA,#16130E);--ink:light-dark(#1D2320,#F3EEE4);--muted:light-dark(#545C57,#C9C2B4);
+--panel:light-dark(#FFFDF8,#221E17);--rule:light-dark(#E3D6BD,#3A3328);
+--felt:#0F4B3F;--felt-ink:#F4F1E8;--felt-muted:#BCD2C8;
+--red:light-dark(#B8321F,#FF8A73);--gold:#F2B33D;--gold-ink:#1D2320;
+--done:light-dark(#17604F,#6FD3A6);--wip:light-dark(#8A5A00,#F2B33D);--todo:light-dark(#9C8A66,#7A6F5C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.edge{height:10px;background:repeating-linear-gradient(90deg,#7FA89A 0 12px,#D9897A 12px 24px);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);box-sizing:content-box}
+h1,h2,h3{font-family:'Bricolage Grotesque','Trebuchet MS',sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800;max-width:18ch}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+.lead{font-size:clamp(17px,1.8vw,19px);max-width:62ch;margin-top:16px}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
+.top{display:grid;gap:28px}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}}
+.prog{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:20px}
+.pkg{padding-block:12px;border-top:1px solid var(--rule)}
+.pkg:first-of-type{border-top:0;padding-top:0}
+.pkg h3{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pkg h3 span{font:700 14px/1.4 'Atkinson Hyperlegible Next',sans-serif;color:var(--muted)}
+.pkg p{font-size:15px;color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font:700 13px/1 'Atkinson Hyperlegible Next',sans-serif;padding:7px 9px;border-radius:999px;border:2px solid var(--todo);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--done);border-color:var(--done);color:var(--bg)}
+.chip.wip{border-color:var(--wip);color:var(--wip)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid var(--todo)}
+.legend .l-ok{background:var(--done);border-color:var(--done)}.legend .l-wip{border-color:var(--wip)}
+.sec-head{display:grid;gap:8px;margin-bottom:22px;max-width:70ch}
+.pairs{display:grid;gap:40px}
+.pair{display:grid;gap:14px}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.4vw,28px);max-width:760px}
+.phones.solo{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0}
+.tag{display:inline-block;font:700 14px/1 'Atkinson Hyperlegible Next',sans-serif;padding:7px 12px;border-radius:999px;margin-bottom:8px}
+.t-old{background:var(--red);color:var(--bg)}
+.t-new{background:var(--gold);color:var(--gold-ink)}
+.shot{display:block;width:100%;height:auto;border-radius:22px;border:6px solid #1D2320;background:#1D2320;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.empty{aspect-ratio:1082/2202;border-radius:22px;border:2px dashed var(--todo);display:grid;place-items:center;text-align:center;padding:16px;color:var(--muted);font-size:15px}
+.what{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-width:760px}
+.what li{padding-left:22px;position:relative}
+.what li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:3px;background:var(--gold)}
+.felt{background:var(--felt);color:var(--felt-ink)}
+.felt .note,.felt .muted{color:var(--felt-muted)}
+.felt .shot{border-color:#072B24}
+.felt .what li::before{background:var(--gold)}
+.next{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:18px}
+.step{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:14px}
+.step b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:28px;line-height:1;color:var(--red);margin-bottom:6px}
+.callout{margin-top:22px;max-width:760px;border-left:4px solid var(--gold);padding:4px 0 4px 14px}
+</style>
+
+<div class="edge" aria-hidden="true"></div>
+
+<section class="band"><div class="wrap top">
+  <div>
+    <h1>Il rifacimento c'è, ma il sito cambia tutto in una volta</h1>
+    <p class="lead">Sì, la nuova interfaccia è il lavoro principale. Sul sito vedi ancora la versione di prima perché, come hai deciso il 4 dicembre, il nuovo si pubblica in un colpo solo: quando i tre pezzi sono uniti e tutte le prove sono verdi.</p>
+    <p class="lead">Qui sotto ci sono schermate vere del lavoro in corso, ognuna accanto alla stessa pagina di oggi.</p>
+    <p class="note">Schermate prese il 04/12 alle 13:09 su un telefono simulato, dai rami di lavoro non ancora uniti. Possono cambiare prima della pubblicazione.</p>
+  </div>
+  <div class="prog" aria-label="Avanzamento dei tre pezzi">
+    <div class="pkg">
+      <h3>Menu, pagine dei giochi, regole <span>in corso</span></h3>
+      <p>Prima pagina, scheda del gioco, regole, «Contro il computer», menu «⋯» del tavolo.</p>
+      <div class="chips">
+        <span class="chip wip">Classici prima</span><span class="chip wip">Nuova prima pagina</span><span class="chip wip">Dati dei giochi</span><span class="chip wip">Contro il computer</span><span class="chip">Lascia il tavolo</span><span class="chip">Menu «⋯»</span><span class="chip wip">Regole</span><span class="chip">Chi arriva tardi</span><span class="chip">Correzioni</span><span class="chip">Controlli</span>
+      </div>
+    </div>
+    <div class="pkg">
+      <h3>La partita <span>3 passi su 10</span></h3>
+      <p>Lo schermo mentre giochi, sul telefono e sulla TV.</p>
+      <div class="chips">
+        <span class="chip ok">Barra e zone</span><span class="chip ok">Fine partita</span><span class="chip ok">Mano del Burraco</span><span class="chip">Un tocco</span><span class="chip">Carte ferme</span><span class="chip">Di chi è il turno</span><span class="chip">TV leggibile</span><span class="chip">Carte</span><span class="chip">Telefoni piccoli</span><span class="chip">Gettoni</span>
+      </div>
+    </div>
+    <div class="pkg">
+      <h3>Regole e tavolo <span>finito e unito</span></h3>
+      <p>Varianti di base, testi delle opzioni, chi arriva tardi, chi ridà le carte.</p>
+      <div class="chips">
+        <span class="chip ok">Burraco semipulito</span><span class="chip ok">Chi arriva tardi</span><span class="chip ok">Numero giocatori</span><span class="chip ok">Testi opzioni</span><span class="chip ok">Errori chiari</span><span class="chip ok">Ridà il capotavola</span><span class="chip ok">Capotavola via</span><span class="chip ok">Perché non puoi</span><span class="chip wip">Livelli</span><span class="chip ok">Commenti</span>
+      </div>
+    </div>
+    <div class="legend"><span><i class="l-ok"></i>fatto e provato</span><span><i class="l-wip"></i>in corso o già visibile qui sotto</span><span><i></i>da fare</span></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sec-head">
+    <h2>Fuori dalla partita il cambio è netto</h2>
+    <p>Nuova identità: carta color crema con il bordo a quadretti, il logo, i Classici per primi, ogni gioco con i suoi dati.</p>
+  </div>
+  <div class="pairs">
+    <div class="pair">
+      <h3>La prima pagina</h3>
+      <div class="phones">
+        <figure><span class="tag t-old">Oggi</span><img class="shot" src="img/oggi-inizio.png" alt="Prima pagina di oggi: fondo rosso pieno e pulsanti" loading="lazy"></figure>
+        <figure><span class="tag t-new">Nuovo</span><img class="shot" src="img/hub-inizio.png" alt="Nuova prima pagina: catalogo su fondo crema con i Classici per primi" loading="lazy"></figure>
+      </div>
+      <ul class="what">
+        <li>Si apre sul catalogo, non su un pulsante: i giochi si vedono subito, i Classici per primi.</li>
+        <li>«Hai un codice?» in alto per chi entra a un tavolo già aperto.</li>
+      </ul>
+    </div>
+    <div class="pair">
+      <h3>La pagina del gioco</h3>
+      <div class="phones">
+        <figure><span class="tag t-old">Oggi</span><img class="shot" src="img/oggi-scheda.png" alt="Pagina della Briscola di oggi su fondo rosso" loading="lazy"></figure>
+        <figure><span class="tag t-new">Nuovo</span><img class="shot" src="img/hub-scheda.png" alt="Nuova pagina della Briscola con testata, dati e tre modi di gioco" loading="lazy"></figure>
+      </div>
+      <ul class="what">
+        <li>Testata nel colore della famiglia del gioco, con le carte del mazzo.</li>
+        <li>Dati in chiaro: giocatori, durata, difficoltà, mazzo.</li>
+        <li>I tre modi spiegano che cosa serve: TV, solo telefoni, computer.</li>
+      </ul>
+    </div>
+    <div class="pair">
+      <h3>Due pagine che oggi non ci sono</h3>
+      <div class="phones">
+        <figure><span class="tag t-new">Nuovo</span><img class="shot" src="img/hub-regole.png" alt="Pagina delle regole della Briscola, divisa in sezioni" loading="lazy"></figure>
+        <figure><span class="tag t-new">Nuovo</span><img class="shot" src="img/hub-computer.png" alt="Pagina Scopone contro il computer con giocatori, livello e regole" loading="lazy"></figure>
+      </div>
+      <ul class="what">
+        <li>Regole di ogni gioco: in breve, come si gioca, carte, punti, varianti, fonti.</li>
+        <li>Contro il computer: prima scegli quanto è bravo (Facile, Normale, Bravo) e le regole, poi «Inizia». Oggi la partita parte subito, senza scelte.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band felt"><div class="wrap">
+  <div class="sec-head">
+    <h2>In partita, per ora, poco</h2>
+    <p class="muted">È il pezzo più indietro: 3 passi su 10. I cambi già fatti sono piccoli e si notano solo da vicino.</p>
+  </div>
+  <div class="pairs">
+    <div class="pair">
+      <h3>Briscola</h3>
+      <div class="phones">
+        <figure><span class="tag t-old">Oggi</span><img class="shot" src="img/oggi-briscola.png" alt="Briscola in partita oggi" loading="lazy"></figure>
+        <figure><span class="tag t-new">Nuovo</span><img class="shot" src="img/partita-briscola.png" alt="Briscola in partita nella versione nuova" loading="lazy"></figure>
+      </div>
+      <ul class="what">
+        <li>In alto il «⋯» (regole, TV, invita, lascia il tavolo) e il codice del tavolo sotto il nome del gioco.</li>
+        <li>«Tocca a te» in una fascia gialla che si vede da lontano.</li>
+      </ul>
+    </div>
+    <div class="pair">
+      <h3>Scopa</h3>
+      <div class="phones">
+        <figure><span class="tag t-old">Oggi</span><img class="shot" src="img/oggi-scopa.png" alt="Scopa in partita oggi" loading="lazy"></figure>
+        <figure><span class="tag t-new">Nuovo</span><img class="shot" src="img/partita-scopa.png" alt="Scopa in partita nella versione nuova" loading="lazy"></figure>
+      </div>
+    </div>
+    <div class="pair">
+      <h3>Burraco</h3>
+      <div class="phones">
+        <figure><span class="tag t-old">Oggi</span><img class="shot" src="img/oggi-burraco.png" alt="Burraco in partita oggi" loading="lazy"></figure>
+        <figure><span class="tag t-new">Nuovo</span><img class="shot" src="img/partita-burraco.png" alt="Burraco in partita nella versione nuova" loading="lazy"></figure>
+      </div>
+      <ul class="what">
+        <li>La mano resta tutta nello schermo, anche con molte carte.</li>
+        <li>Sotto solo le azioni che puoi fare adesso, niente pulsanti spenti.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">
+    <h3>Che cosa cambia ancora in partita</h3>
+    <ul class="what" style="margin-top:10px">
+      <li>Un tocco per giocare una carta (chi preferisce può scegliere due tocchi).</li>
+      <li>Le carte che non puoi giocare restano ferme e una frase dice perché.</li>
+      <li>Una sola frase, uguale in tutti i giochi, per dire a chi tocca.</li>
+      <li>TV leggibile dal divano: nomi e punteggi più grandi.</li>
+      <li>Numeri delle carte sempre leggibili, anche sul tavolo.</li>
+      <li>Niente scritte una sopra l'altra sui telefoni piccoli.</li>
+      <li>Sette e mezzo: «gettoni» ovunque e «Chiudi la partita» con conferma.</li>
+    </ul>
+    <p class="note" style="margin-top:12px">Regole e tavolo: finito e unito alla base, 448 prove verdi. Resta aperto un punto: nel Burraco il computer «Bravo» non batte abbastanza spesso il «Facile» (53% invece del 55% richiesto). Lo sistemo dopo l'unione.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Quando lo vedi sul sito</h2>
+  <div class="next">
+    <div class="step"><b>1</b>I tre pezzi finiscono i loro passi principali.</div>
+    <div class="step"><b>2</b>Li unisco uno alla volta: regole, poi menu, poi partita. Dopo ognuno, tutte le prove.</div>
+    <div class="step"><b>3</b>Controllo su quattro schermi: telefono piccolo, telefono grande, portatile, TV.</div>
+    <div class="step"><b>4</b>Pubblico: il sito cambia tutto insieme, e ti mando le schermate finali.</div>
+  </div>
+  <p class="note" style="margin-top:16px">Sul telefono vero e sulla TV non è ancora provato. Su iPhone: da verificare.</p>
+</div></section>
+
+</body></html>

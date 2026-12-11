@@ -1,0 +1,373 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Percorso nuovo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: the user's own product, a journey to approve at a glance
+   IDEA Tavolata's table: cream paper with checkered edge for the hub, green felt for the table and the game
+   PICTURE the journey as a row of phones, today above, new below (drawn and marked as drawings)
+   COLOUR crema ground, inchiostro ink, panno green, vermiglio for today, oro for new
+   TYPE Bricolage Grotesque (Tavolata titles) + Atkinson Hyperlegible Next (Tavolata text)
+   LAYOUT title + four figures; the journey strip full width; then map, repetitions, motion demos */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAF5EA,#16130E);--ink:light-dark(#1D2320,#F3EEE4);--muted:light-dark(#545C57,#C9C2B4);
+--panel:light-dark(#FFFDF8,#221E17);--rule:light-dark(#E3D6BD,#3A3328);
+--felt:#0F4B3F;--felt2:#0A3A31;--felt-ink:#F4F1E8;--felt-muted:#BCD2C8;
+--red:light-dark(#B8321F,#FF8A73);--red-solid:#B8321F;--gold:#F2B33D;--gold-ink:#1D2320;--ok:light-dark(#17604F,#6FD3A6);
+--crema:#FAF5EA;--inch:#1D2320;--curva:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+.edge{height:10px;background:repeating-linear-gradient(90deg,#7FA89A 0 12px,#D9897A 12px 24px);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);box-sizing:content-box}
+h1,h2,h3{font-family:'Bricolage Grotesque','Trebuchet MS',sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800;max-width:20ch}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+.lead{font-size:clamp(17px,1.8vw,19px);max-width:64ch;margin-top:14px}
+.note{font-size:14px;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:24px}
+.fig{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:14px 16px}
+.fig b{display:block;font:800 clamp(28px,3.4vw,36px)/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.fig span{font-size:15px;color:var(--muted)}
+.sec{display:grid;gap:8px;margin-bottom:20px;max-width:72ch}
+/* journey */
+.felt{background:var(--felt);color:var(--felt-ink)}
+.felt .note{color:var(--felt-muted)}
+.lane{margin-top:18px}
+.lane-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tag{display:inline-block;font:700 14px/1 'Atkinson Hyperlegible Next',sans-serif;padding:7px 12px;border-radius:999px}
+.t-old{background:var(--red-solid);color:#fff}.t-new{background:var(--gold);color:var(--gold-ink)}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;align-items:flex-start}
+.step{flex:0 0 auto;width:236px;scroll-snap-align:start}
+.step figcaption{font-size:15px;margin-top:8px;color:var(--felt-ink)}
+.step figcaption b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:17px}
+.step figcaption span{color:var(--felt-muted)}
+.arrow{flex:0 0 auto;align-self:center;font:800 26px 'Bricolage Grotesque',sans-serif;color:var(--gold);margin-top:-40px}
+.shot{position:relative;width:236px;aspect-ratio:600/1221;border-radius:20px;border:5px solid #072B24;overflow:hidden;background:#072B24}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--red-solid);color:#fff;border:3px solid #fff;font:800 15px/24px 'Atkinson Hyperlegible Next',sans-serif;text-align:center}
+.sx{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.nav{display:flex;gap:8px}
+.nav button{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;min-height:44px;min-width:44px;border-radius:999px;border:2px solid var(--felt-muted);background:transparent;color:var(--felt-ink);cursor:pointer}
+/* drawn phones */
+.ph{width:236px;aspect-ratio:600/1221;border-radius:20px;border:5px solid #1D2320;overflow:hidden;background:var(--crema);color:var(--inch);position:relative;font-size:13px;line-height:1.3;display:flex;flex-direction:column}
+.ph.g{background:var(--felt);color:var(--felt-ink)}
+.ph .e{height:6px;flex:none;background:repeating-linear-gradient(90deg,#7FA89A 0 8px,#D9897A 8px 16px)}
+.ph .in{padding:10px 11px;display:flex;flex-direction:column;gap:7px;flex:1}
+.ph .ttl{font:800 19px/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+.ph .bar{display:flex;align-items:center;gap:8px;font-weight:700}
+.ph .bar small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.ph .dots{width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center;font-weight:800;flex:none}
+.ph .mode{background:#fff;border:2px solid #E3D6BD;border-radius:12px;padding:7px 9px}
+.ph .mode b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:15px}
+.ph .mode.hi{border-color:var(--red-solid);box-shadow:inset 4px 0 0 var(--red-solid)}
+.ph .code{display:flex;gap:6px;margin-top:auto}
+.ph .code i{flex:1;border:2px solid #9C8A66;border-radius:10px;padding:6px;font-style:normal;letter-spacing:.2em;color:#7A6F5C;text-align:center}
+.ph .btn{border-radius:999px;padding:8px 10px;text-align:center;font-weight:700;background:var(--red-solid);color:#fff}
+.ph .btn.y{background:var(--gold);color:var(--gold-ink)}
+.ph .btn.o{background:transparent;border:2px solid currentColor;color:inherit}
+.ph .chip{display:inline-flex;gap:6px;align-items:center;background:#F1E8D6;border-radius:999px;padding:4px 9px;font-weight:700;align-self:flex-start}
+.ph .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ph .gc{background:#fff;border:1px solid #E3D6BD;border-radius:10px;overflow:hidden}
+.ph .gc div{height:34px}
+.ph .gc p{padding:4px 6px;font-weight:700}
+.ph .gc small{display:block;font-weight:400;color:#545C57}
+.ph .box{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 9px;display:grid;gap:5px}
+.ph .ok{color:#8FE0B0;font-weight:700}
+.ph .row{display:flex;justify-content:space-between;gap:6px;background:rgba(0,0,0,.2);border-radius:8px;padding:5px 8px}
+.ph .tbl{flex:1;display:grid;place-items:center}
+.ph .cards{display:flex;gap:5px;justify-content:center}
+.ph .cd{width:38px;height:61px;border-radius:5px;background:#FFFDF8;border:1px solid #9C8A66;color:#1D2320;font:800 14px 'Bricolage Grotesque',sans-serif;padding:3px 4px;position:relative}
+.ph .cd::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;left:50%;top:55%;margin:-7px;background:var(--s,#B8321F)}
+.ph .hand .cd{width:52px;height:83px}
+.ph .mom{background:var(--gold);color:var(--gold-ink);border-radius:999px;padding:7px;text-align:center;font-weight:700}
+.ph .sheet{margin-top:auto;background:#FFFDF8;color:#1D2320;border-radius:14px 14px 0 0;margin-inline:-11px;margin-bottom:-10px;padding:10px 11px;display:grid;gap:6px}
+.ph .warn{background:#FFE3A3;color:#1D2320;border-radius:10px;padding:6px 8px;display:flex;justify-content:space-between;gap:6px;font-weight:700}
+.ph .warn u{text-decoration:underline}
+.drawn{position:absolute;right:6px;bottom:6px;background:rgba(29,35,32,.82);color:#fff;font-size:13px;padding:2px 7px;border-radius:6px}
+/* map */
+.mapwrap{overflow-x:auto;padding-bottom:8px}
+.map{display:grid;grid-template-columns:repeat(9,minmax(150px,1fr));gap:10px;min-width:1440px}
+.col h3{font-size:16px;padding:8px 10px;border-radius:10px;background:var(--felt);color:var(--felt-ink);margin-bottom:8px}
+.st{border-radius:10px;padding:8px 9px;font-size:14px;line-height:1.3;margin-bottom:6px;border:2px solid transparent}
+.st b{font-size:13px;margin-right:4px}
+.st.fatto{background:light-dark(#E2F1EA,#183A2F);border-color:var(--ok)}
+.st.a2,.st.b2{background:var(--panel);border-color:var(--gold)}
+.st.r2{background:transparent;border:2px dashed var(--rule);color:var(--muted)}
+.st small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.rel{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);margin:8px 0 6px;padding-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted);margin:6px 0 14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:2px solid}
+/* tv */
+.tvrow{display:grid;grid-template-columns:repeat(3,minmax(0,236px));gap:16px}
+.tvlist{display:grid;gap:8px;margin-top:4px}
+.tvlist li{list-style:none;display:flex;gap:10px;align-items:flex-start}
+.tvlist .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--red-solid);color:#fff;font:800 14px/26px 'Atkinson Hyperlegible Next',sans-serif;text-align:center}
+.two{display:grid;gap:28px}
+@media(min-width:960px){.two{grid-template-columns:auto minmax(0,1fr);align-items:start}}
+/* table */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:700}
+td:first-child{font-weight:700;white-space:nowrap}
+/* motion */
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.demo{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:14px;display:grid;gap:10px}
+.demo .sx b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px}
+.stage{position:relative;height:230px;border-radius:12px;background:var(--felt);overflow:hidden;color:var(--felt-ink)}
+.c{position:absolute;width:54px;height:86px;border-radius:6px;background:#FFFDF8;border:1px solid #9C8A66;color:#1D2320;font:800 16px 'Bricolage Grotesque',sans-serif;padding:3px 5px;box-shadow:0 1px 0 rgba(0,0,0,.25);transition:transform var(--d1,120ms) var(--curva)}
+.c i{position:absolute;width:18px;height:18px;border-radius:50%;left:50%;top:56%;margin:-9px}
+.s-c i{background:#B8321F}.s-d i{background:#E2A81F}.s-b i{background:#2E7D4F}.s-s i{background:#1F57C3}
+.c.back{background:repeating-linear-gradient(45deg,#B8321F 0 4px,#FFFDF8 4px 8px)}
+.c.scelta{transform:translateY(-9px)}
+.c.ferma{opacity:.6}
+.pile{position:absolute;right:10px;top:8px;font-size:14px;color:var(--felt-muted)}
+.band2{position:absolute;left:10px;right:10px;bottom:108px;background:var(--gold);color:var(--gold-ink);border-radius:999px;padding:6px 10px;text-align:center;font-weight:700;font-size:15px}
+.evt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:800 34px 'Bricolage Grotesque',sans-serif;color:var(--gold);opacity:0;white-space:nowrap}
+.endp{position:absolute;left:10px;right:10px;bottom:0;background:#FFFDF8;color:#1D2320;border-radius:14px 14px 0 0;padding:10px 12px;display:grid;gap:4px}
+.endp div{display:flex;justify-content:space-between;padding:4px 6px;border-radius:6px;transition:background 200ms}
+.endp .vince{background:#FFE3A3}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ctl button{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--red-solid);color:#fff;cursor:pointer}
+.ctl button:active{transform:scale(.97)}
+.ctl label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.ctl input{width:20px;height:20px}
+.dl{font-size:14px;color:var(--muted)}
+.slow{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:6px 14px;display:inline-flex;margin-bottom:16px}
+.next{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:16px}
+.nx{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:14px}
+.nx b{display:block;font:800 26px/1 'Bricolage Grotesque',sans-serif;color:var(--red);margin-bottom:6px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)": ";color:var(--muted);font-weight:400}.tvrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tvrow .shot{width:100%}.mk{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:13px;line-height:18px}}
+</style>
+
+<div class="edge" aria-hidden="true"></div>
+
+<section class="band"><div class="wrap">
+  <h1>Prima come giocate, poi il gioco</h1>
+  <p class="lead">Ho rifatto il percorso come hai chiesto. Si sceglie il modo all'inizio. Il tavolo resta lo stesso per tutta la serata: tra un gioco e l'altro si cambia solo il gioco. In partita non c'è più il pulsante TV.</p>
+  <p class="lead">Qui sotto il percorso di oggi e quello nuovo, le storie utente sulla mappa, le ripetizioni tolte e il movimento da provare a mano.</p>
+  <div class="figs">
+    <div class="fig"><b>4 → 1</b><span>volte in cui la TV compare al tavolo; in partita 0</span></div>
+    <div class="fig"><b>4 → 3</b><span>tocchi per passare a un altro gioco, con TV e persone che restano</span></div>
+    <div class="fig"><b>13</b><span>ripetizioni trovate nelle schermate e tolte</span></div>
+    <div class="fig"><b>10</b><span>movimenti brevi, nessuno che gira all'infinito</span></div>
+  </div>
+</div></section>
+
+<section class="band felt"><div class="wrap">
+  <div class="sec">
+    <h2>Il percorso con la TV, dall'inizio al secondo gioco</h2>
+    <p class="note">In alto le schermate vere di oggi, dai rami di lavoro. In basso i disegni del percorso nuovo: non sono ancora il gioco. Scorri di lato.</p>
+  </div>
+
+  <div class="lane">
+    <div class="lane-h sx"><span class="tag t-old">Oggi</span><div class="nav"><button type="button" data-s="old" data-d="-1" aria-label="Indietro">‹</button><button type="button" data-s="old" data-d="1" aria-label="Avanti">›</button></div></div>
+    <div class="strip" id="old">
+      <figure class="step"><div class="shot"><img src="img/oggi-inizio.jpg" alt="Inizio di oggi: catalogo dei giochi"></div><figcaption><b>Inizio</b><span>Si parte dai giochi.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="shot"><img src="img/oggi-scheda.jpg" alt="Scheda della Briscola con Come giocate?"></div><figcaption><b>Scheda del gioco</b><span>Qui si sceglie il modo: dopo il gioco.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="shot"><img src="img/oggi-tavolo.jpg" alt="Tavolo con il pulsante TV nella barra e il passo Trasmetti sulla TV"><span class="mk" style="left:63%;top:4%">1</span><span class="mk" style="left:13%;top:37.5%">2</span></div><figcaption><b>Tavolo</b><span>La TV due volte, il gioco ripetuto.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="shot"><img src="img/oggi-partita.jpg" alt="Partita con il pulsante TV in alto a destra"><span class="mk" style="left:76%;top:2.9%">4</span></div><figcaption><b>Partita</b><span>Il pulsante TV resta.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="shot"><img src="img/oggi-fine.jpg" alt="Fine partita con Un'altra partita e Cambia gioco"></div><figcaption><b>Fine</b><span>«Cambia gioco» porta al tavolo, poi si apre un pannello.</span></figcaption></figure>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div class="lane-h sx"><span class="tag t-new">Nuovo</span><div class="nav"><button type="button" data-s="new" data-d="-1" aria-label="Indietro">‹</button><button type="button" data-s="new" data-d="1" aria-label="Avanti">›</button></div></div>
+    <div class="strip" id="new">
+      <figure class="step"><div class="ph"><div class="e"></div><div class="in">
+        <div class="bar">Tavolata</div>
+        <div class="ttl">Come giocate?</div>
+        <div class="mode hi"><b>Con la TV</b>Chromecast o Google TV. Con iPhone si duplica lo schermo.</div>
+        <div class="mode"><b>Ognuno dal suo telefono</b>Nella stessa stanza o a distanza, con un link.</div>
+        <div class="mode"><b>Da solo contro il computer</b>Si comincia subito.</div>
+        <div style="font-weight:700;margin-top:4px">Hai un codice?</div>
+        <div class="code" style="margin-top:0"><i>ABCDE</i><span class="btn">Entra</span></div>
+      </div><span class="drawn">disegno</span></div><figcaption><b>1 · Come giocate?</b><span>Il modo prima di tutto. Chi ha un codice entra da qui.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="ph"><div class="e"></div><div class="in">
+        <span class="chip">Con la TV · <u>Cambia</u></span>
+        <div class="ttl">Che gioco?</div>
+        <div style="font-weight:700">Classici</div>
+        <div class="grid2">
+          <div class="gc"><div style="background:#2F5FAE"></div><p>Briscola<small>2-4 · 10 min</small></p></div>
+          <div class="gc"><div style="background:#B07A10"></div><p>Scopa<small>2-4 · 15 min</small></p></div>
+          <div class="gc"><div style="background:#2F5FAE"></div><p>Tressette<small>2 o 4 · 25 min</small></p></div>
+          <div class="gc"><div style="background:#B07A10"></div><p>Scopone<small>4 · 25 min</small></p></div>
+        </div>
+        <div style="font-weight:700">Giochi di Natale</div>
+      </div><span class="drawn">disegno</span></div><figcaption><b>2 · Un tocco sul gioco</b><span>Solo i giochi adatti al modo. Il tavolo si apre subito.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="ph g"><div class="in">
+        <div class="bar"><span class="dots">‹</span><span>Briscola<small>Tavolo RPSWT</small></span><span class="dots" style="margin-left:auto">⋯</span></div>
+        <div class="box"><b>① Collega la TV</b><span class="btn y">Collega la TV</span><span style="opacity:.85">Le tue carte restano qui.</span></div>
+        <div class="box"><b>② Fai sedere gli altri</b><span style="opacity:.85">Codice e QR sono sulla TV.</span><span class="btn o">Condividi il link</span></div>
+        <div class="row"><span>Anna</span><span>capotavola</span></div>
+        <div class="row"><span>Bruno</span><span>●</span></div>
+        <div style="margin-top:auto">Regole: classiche · <u>Cambia</u></div>
+        <span class="btn">Dai il via</span>
+      </div><span class="drawn">disegno</span></div><figcaption><b>3 · Il tavolo</b><span>La TV una volta sola, qui. Il gioco in una riga.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="ph g"><div class="in">
+        <div class="bar"><span class="dots">⋯</span><span>Briscola<small>Tavolo RPSWT</small></span></div>
+        <div style="text-align:center;font-weight:700">Bruno</div>
+        <div class="tbl"><div class="cards"><span class="cd" style="--s:#2E7D4F">3</span><span class="cd" style="--s:#E2A81F">7</span></div></div>
+        <div class="mom">Tocca a te: scegli una carta</div>
+        <div class="cards hand"><span class="cd" style="--s:#B8321F">1</span><span class="cd" style="--s:#1F57C3">R</span><span class="cd" style="--s:#E2A81F">5</span></div>
+      </div><span class="drawn">disegno</span></div><figcaption><b>4 · La partita</b><span>Nella barra solo «⋯» e il gioco. Niente TV.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="ph g"><div class="in">
+        <div class="bar"><span class="dots">⋯</span><span>Briscola<small>Tavolo RPSWT</small></span></div>
+        <div class="tbl"><div class="cards"><span class="cd" style="--s:#2E7D4F">3</span></div></div>
+        <div class="warn"><span>La TV si è scollegata</span><u>Ricollega</u></div>
+        <div class="mom">Tocca a te: scegli una carta</div>
+        <div class="cards hand"><span class="cd" style="--s:#B8321F">1</span><span class="cd" style="--s:#1F57C3">R</span><span class="cd" style="--s:#E2A81F">5</span></div>
+      </div><span class="drawn">disegno</span></div><figcaption><b>Solo se serve</b><span>La TV compare solo se si scollega, e solo per il capotavola.</span></figcaption></figure>
+      <div class="arrow">›</div>
+      <figure class="step"><div class="ph g"><div class="in">
+        <div class="bar"><span class="dots">⋯</span><span>Briscola<small>Tavolo RPSWT</small></span></div>
+        <div class="tbl"><div style="text-align:center"><div class="ttl" style="font-size:24px">Hai vinto</div><div>89 a 31 · la classifica è sulla TV</div></div></div>
+        <div class="sheet"><b style="font-family:'Bricolage Grotesque',sans-serif;font-size:15px">Cambia gioco · siete 2</b>
+          <div class="row" style="background:#F1E8D6"><span>Scopa</span><span>2-4</span></div>
+          <div class="row" style="background:#F1E8D6"><span>Rubamazzo</span><span>2-4</span></div>
+          <div class="row" style="background:#F1E8D6;opacity:.55"><span>Scopone</span><span>servono 4</span></div>
+          <span class="btn">Un'altra partita</span></div>
+      </div><span class="drawn">disegno</span></div><figcaption><b>5 · Fine e secondo gioco</b><span>«Cambia gioco» → Scopa → «Dai il via». TV e persone restano.</span></figcaption></figure>
+    </div>
+  </div>
+  <p class="note" style="margin-top:6px">Gli altri due modi: <b>ognuno dal suo telefono</b> è lo stesso percorso senza la TV (il passo ① diventa «Invita»). <b>Da solo</b>: «Da solo» → gioco → «Inizia», 3 tocchi; la pagina del gioco ha già avversari, livello e regole.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="tvrow">
+    <div class="shot"><img src="img/oggi-tavolo.jpg" alt="Tavolo di oggi"><span class="mk" style="left:63%;top:4%">1</span><span class="mk" style="left:13%;top:37.5%">2</span></div>
+    <div class="shot"><img src="img/oggi-menu.jpg" alt="Menu del tavolo di oggi con Trasmetti sulla TV"><span class="mk" style="left:9%;top:53%">3</span></div>
+    <div class="shot"><img src="img/oggi-partita.jpg" alt="Partita di oggi con il pulsante TV"><span class="mk" style="left:76%;top:2.9%">4</span></div>
+  </div>
+  <div>
+    <h2>La TV, quattro volte</h2>
+    <ul class="tvlist" style="padding:0;margin:14px 0 0">
+      <li><span class="n">1</span><span>Pulsante «TV» nella barra del tavolo.</span></li>
+      <li><span class="n">2</span><span>Il passo «Trasmetti sulla TV», con il suo pulsante giallo.</span></li>
+      <li><span class="n">3</span><span>«Trasmetti sulla TV» anche nel menu «⋯».</span></li>
+      <li><span class="n">4</span><span>Il pulsante TV durante la partita.</span></li>
+    </ul>
+    <p class="lead" style="font-size:17px">Dopo ne resta una sola: il passo «Collega la TV» al tavolo, che si chiude in «✓ TV collegata» appena la TV c'è. Il server ora dice ai telefoni quante TV sono collegate: questo pezzo è già fatto e provato.</p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sec">
+    <h2>La mappa delle storie</h2>
+    <p>Da sinistra a destra, la serata di chi gioca. Sopra la linea c'è ciò che entra con l'unione del rifacimento, sotto ciò che viene dopo. Ogni storia ha i suoi criteri nel documento 08.</p>
+  </div>
+  <div class="legend"><span><i style="background:light-dark(#E2F1EA,#183A2F);border-color:var(--ok)"></i>già fatto nei rami</span><span><i style="border-color:var(--gold)"></i>da fare ora</span><span><i style="border-style:dashed;border-color:var(--rule)"></i>dopo l'unione</span></div>
+  <div class="mapwrap"><div class="map" id="map"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sec"><h2>Ripetizioni tolte</h2><p>Trovate guardando le schermate di oggi, una per una.</p></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Dove</th><th>Oggi</th><th>Dopo</th></tr></thead><tbody id="rip"></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sec">
+    <h2>Il movimento, da provare</h2>
+    <p>Ogni movimento dice qualcosa: da dove viene una carta, dove va, a chi tocca. Sono tutti brevi e nessuno gira all'infinito. Chi sul telefono ha chiesto meno movimento non li vede, tranne la pausa che mostra la presa.</p>
+  </div>
+  <label class="slow"><span class="ctl"><input type="checkbox" id="lento"> Al rallentatore (quattro volte più lento)</span></label>
+  <div class="demos">
+    <div class="demo"><div class="sx"><b>Carta giocata e presa</b><span class="dl">320 ms · pausa 400 · 480 ms</span></div><div class="stage" id="d1"></div><div class="ctl"><button type="button" data-run="d1">Rivedi</button></div><p class="note">La carta va al tavolo; le carte prese restano ferme un attimo, così si vede che cosa è stato preso, poi vanno a chi prende.</p></div>
+    <div class="demo"><div class="sx"><b>Scopa!</b><span class="dl">150 · 600 · 200 ms</span></div><div class="stage" id="d2"></div><div class="ctl"><button type="button" data-run="d2">Rivedi</button></div><p class="note">Gli eventi del gioco: una scritta sul tavolo per meno di un secondo. Niente coriandoli.</p></div>
+    <div class="demo"><div class="sx"><b>Distribuzione</b><span class="dl">320 ms, ondate di 40 ms</span></div><div class="stage" id="d3"></div><div class="ctl"><button type="button" data-run="d3">Rivedi</button></div><p class="note">Le carte arrivano dal mazzo, una dopo l'altra.</p></div>
+    <div class="demo"><div class="sx"><b>Tocca a te</b><span class="dl">200 ms, un solo impulso</span></div><div class="stage" id="d4"></div><div class="ctl"><button type="button" data-run="d4">Rivedi</button></div><p class="note">La frase cambia e la fascia fa un solo impulso. Oggi la scritta lampeggia per sempre.</p></div>
+    <div class="demo"><div class="sx"><b>Scelta e carta ferma</b><span class="dl">120 · 200 ms</span></div><div class="stage" id="d5"></div><div class="ctl"><span class="note">Tocca le carte: le prime due si alzano, la terza è ferma.</span></div><p class="note">Una carta che non puoi giocare si alza appena e torna giù; la frase dice perché.</p></div>
+    <div class="demo"><div class="sx"><b>Fine partita</b><span class="dl">320 ms, poi 200 ms</span></div><div class="stage" id="d6"></div><div class="ctl"><button type="button" data-run="d6">Rivedi</button></div><p class="note">Il risultato sale dal basso e la riga di chi ha vinto si accende.</p></div>
+  </div>
+  <p class="note" style="margin-top:12px">Sulla TV gli stessi movimenti durano un quarto in più, perché si guardano da lontano. Le prove qui sono schematiche: le carte vere sono quelle napoletane del gioco.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Che cosa succede adesso</h2>
+  <div class="next">
+    <div class="nx"><b>1</b>L'agente del menu rifà l'Inizio, il catalogo per modo, il tavolo e «Cambia gioco».</div>
+    <div class="nx"><b>2</b>L'agente della partita toglie la TV dalla barra, aggiunge l'avviso di TV scollegata e il movimento.</div>
+    <div class="nx"><b>3</b>Unisco i pezzi, rifaccio tutte le prove e ti mostro le schermate vere al posto di questi disegni.</div>
+    <div class="nx"><b>4</b>Poi si pubblica, tutto insieme.</div>
+  </div>
+  <p class="note" style="margin-top:14px">Il documento completo, con le 37 storie e i loro criteri, è nel repository: docs/gaming-hub/redesign/08-storie-e-percorso.md, sul ramo del rifacimento. Su telefono vero, TV vera e iPhone non è ancora provato nulla.</p>
+</div></section>
+
+<script>
+{
+const MAP=[
+ ['Arrivare',[['S1','L’Inizio dice che cosa si può fare','a2'],['S2','Hai un codice?','fatto'],['S3','Torna al tavolo','a2']],[['S31','Ultimo modo già evidenziato']]],
+ ['Scegliere come',[['S4','Tre modi, prima del gioco','a2'],['S5','Che cosa serve, detto prima','a2'],['S6','Da solo: subito, 3 tocchi','a2']],[['S32','Aggiungere la TV tra due partite']]],
+ ['Scegliere il gioco',[['S7','Catalogo del modo','a2'],['S8','Dal catalogo dritti al tavolo','a2'],['S9','Da solo: avversari e livello nella pagina del gioco','a2']],[['S33','Filtro «Quanti siete?»']]],
+ ['Preparare il tavolo',[['S10','Collega la TV, una volta','a2'],['S11','Invita','a2'],['S12','Chi c’è e chi manca','a2'],['S13','Regole in una riga','a2'],['S14','Il secondo gioco salta la preparazione','a2']],[]],
+ ['Entrare (ospite)',[['S15','Entra con codice, link o QR','fatto'],['S16','Il nome una volta sola','a2'],['S17','Arrivato a partita iniziata','fatto']],[]],
+ ['Imparare',[['S18','Tre passi nella scheda','fatto'],['S19','Regole senza perdere il posto','fatto']],[['S34','Suggerimenti alla prima partita']]],
+ ['Giocare',[['S20','Barra senza TV','b2'],['S21','TV scollegata: solo allora','b2'],['S22','Un tocco, carte ferme','fatto'],['S23','A chi tocca, una volta','fatto'],['S24','Le mosse si vedono','b2'],['S25','Eventi del gioco, brevi','b2']],[['S35','Carta che si gira']]],
+ ['Finire e rigiocare',[['S26','Un’altra partita','fatto'],['S27','Cambia gioco, stesso tavolo','a2'],['S28','Il risultato giusto sullo schermo giusto','b2']],[['S36','Briscola al meglio di 3']]],
+ ['Uscire e tornare',[['S29','Lascia il tavolo, con un avviso onesto','fatto'],['S30','Interrompi (capotavola)','fatto']],[['S37','Storico delle serate']]]
+];
+const who={fatto:'fatto',a2:'menu e tavolo',b2:'partita'};
+document.getElementById('map').innerHTML=MAP.map(([h,r1,r2])=>`<div class="col"><h3>${h}</h3>${r1.map(([id,t,s])=>`<div class="st ${s}"><b>${id}</b>${t}<small>${who[s]}</small></div>`).join('')}<div class="rel">dopo l’unione</div>${r2.map(([id,t])=>`<div class="st r2"><b>${id}</b>${t}</div>`).join('')||'<div class="note">—</div>'}</div>`).join('');
+
+const RIP=[
+ ['R1','Tavolo con la TV','La TV quattro volte: barra, passo, menu «⋯», partita','Solo il passo «Collega la TV»; «Ricollega» solo se cade'],
+ ['R2','Scheda e tavolo','Il modo si sceglie nella scheda e il tavolo lo rispiega','Il modo una volta, all’Inizio'],
+ ['R3','Tavolo','Il riquadro del gioco ripete la scheda','Una riga: gioco e regole'],
+ ['R4','Tavolo con la TV','Il codice nella barra, nel testo, nel menu e sulla TV','Piccolo nella barra e in «Invita», grande solo sulla TV'],
+ ['R5','Partita','«tocca a» sotto il nome, nella fascia e nel nome evidenziato','Solo la fascia (già fatto)'],
+ ['R6','Inizio','Motto, «Come funziona» e schede dei modi dicono la stessa cosa','Le tre scelte spiegano da sole'],
+ ['R7','Scheda','Etichetta «Facile» e frase «Facile: si impara in due minuti»','Solo l’etichetta'],
+ ['R8','Inizio e categorie','Lo scaffale «Classici» e poi la pagina «Classici» con le stesse schede','Il catalogo del modo mostra già tutto'],
+ ['R9','Computer e tavolo','«Come ti chiami?» a ogni pagina','Una volta sola, poi «Giochi come Sara · Cambia»'],
+ ['R10','Fine con la TV','Classifica completa sulla TV e sul telefono','TV: classifica. Telefono: il tuo risultato e le azioni'],
+ ['R11','Partita in corso','Freccia indietro e «Torna all’inizio»','Una sola uscita'],
+ ['R12','Partita','«0 carte prese · 0 scope» e «0 punti» fin dalla prima mano','Contatori solo quando valgono, i punti una volta'],
+ ['R13','Scheda e tavolo','La scheda mostra gioco e 3 passi, il tavolo li ripete','Con TV e telefoni, dal catalogo dritti al tavolo']
+];
+document.getElementById('rip').innerHTML=RIP.map(r=>`<tr><td data-l="#">${r[0]}</td><td data-l="Dove">${r[1]}</td><td data-l="Oggi">${r[2]}</td><td data-l="Dopo">${r[3]}</td></tr>`).join('');
+
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById(b.dataset.s);s.scrollBy({left:Number(b.dataset.d)*250,behavior:'smooth'});}));
+
+/* movement demos */
+const K={k:1};const DUR={1:120,2:200,3:320,4:480};const dur=n=>DUR[n]*K.k;const EASE='cubic-bezier(.2,.8,.2,1)';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*K.k));
+document.getElementById('lento').addEventListener('change',e=>{K.k=e.target.checked?4:1;document.documentElement.style.setProperty('--d1',(120*K.k)+'ms');});
+const CW=54,CH=86;
+function card(st,v,s,x,y){const el=document.createElement('div');el.className='c s-'+s;el.innerHTML=`<b>${v}</b><i></i>`;el.style.left=x+'px';el.style.top=y+'px';st.appendChild(el);return el;}
+function back(st,x,y){const el=document.createElement('div');el.className='c back';el.style.left=x+'px';el.style.top=y+'px';st.appendChild(el);return el;}
+function moveTo(el,x,y,d,extra){const x0=el.offsetLeft,y0=el.offsetTop;el.style.left=x+'px';el.style.top=y+'px';const a=[{transform:`translate(${x0-x}px,${y0-y}px)`},{transform:'none'}];if(extra){a[0].opacity=extra[0];a[1].opacity=extra[1];}return el.animate(a,{duration:d,easing:EASE,fill:'both'}).finished;}
+const handXs=(W,n)=>{const g=10,tot=n*CW+(n-1)*g,x0=(W-tot)/2;return Array.from({length:n},(_,i)=>x0+i*(CW+g));};
+const run={};let busy={};
+function setup1(st){st.innerHTML='<div class="pile">Le tue prese: <b>0</b></div>';const W=st.clientWidth,H=st.clientHeight;const ty=26;const t1=card(st,'7','c',W/2-CW-8,ty),t2=card(st,'2','b',W/2+8,ty);const hx=handXs(W,3),hy=H-CH-10;const h=[card(st,'7','d',hx[0],hy),card(st,'3','c',hx[1],hy),card(st,'R','s',hx[2],hy)];return {W,H,t1,t2,h,ty,hy};}
+run.d1=async st=>{const o=setup1(st);await sleep(250);const p=o.h[0];p.style.zIndex=3;const nx=handXs(o.W,2);await Promise.all([moveTo(p,o.W/2-CW-8+16,o.ty+20,dur(3)),moveTo(o.h[1],nx[0],o.hy,dur(2)),moveTo(o.h[2],nx[1],o.hy,dur(2))]);await sleep(400);await Promise.all([moveTo(p,o.W-CW-14,-CH-10,dur(4),[1,0]),moveTo(o.t1,o.W-CW-14,-CH-10,dur(4),[1,0])]);st.querySelector('.pile b').textContent='2';};
+function setup2(st){st.innerHTML='<div class="pile">Scope: <b>0</b></div><div class="evt">Scopa!</div>';const W=st.clientWidth,H=st.clientHeight;const t=card(st,'5','s',W/2-CW/2,26);const hx=handXs(W,2),hy=H-CH-10;const h=[card(st,'5','c',hx[0],hy),card(st,'1','b',hx[1],hy)];return {W,H,t,h,hy};}
+run.d2=async st=>{const o=setup2(st);await sleep(250);const p=o.h[0];p.style.zIndex=3;await Promise.all([moveTo(p,o.W/2-CW/2+16,46,dur(3)),moveTo(o.h[1],o.W/2-CW/2,o.hy,dur(2))]);await sleep(400);await Promise.all([moveTo(p,o.W-CW-14,-CH-10,dur(4),[1,0]),moveTo(o.t,o.W-CW-14,-CH-10,dur(4),[1,0])]);st.querySelector('.pile b').textContent='1';const e=st.querySelector('.evt');await e.animate([{opacity:0,transform:'translateX(-50%) scale(.9)'},{opacity:1,transform:'translateX(-50%) scale(1)'}],{duration:150*K.k,easing:EASE,fill:'forwards'}).finished;await sleep(600);await e.animate([{opacity:1},{opacity:0}],{duration:200*K.k,easing:'ease-in',fill:'forwards'}).finished;};
+function setup3(st){st.innerHTML='';const W=st.clientWidth,H=st.clientHeight;back(st,14,14);return {W,H};}
+run.d3=async st=>{const o=setup3(st);const hx=handXs(o.W,3),hy=o.H-CH-10;const vals=[['1','d'],['4','c'],['C','s']];const ps=vals.map(([v,s],i)=>{const el=card(st,v,s,14,14);el.style.opacity=0;return el;});await sleep(200);await Promise.all(ps.map((el,i)=>new Promise(r=>setTimeout(r,i*40*K.k)).then(()=>{el.style.opacity=1;return moveTo(el,hx[i],hy,dur(3),[0,1]);})));};
+function setup4(st){st.innerHTML='<div class="band2" style="bottom:auto;top:84px">Tocca a Bruno</div>';const W=st.clientWidth,H=st.clientHeight;const hx=handXs(W,3),hy=H-CH-10;card(st,'6','c',hx[0],hy);card(st,'2','d',hx[1],hy);card(st,'F','b',hx[2],hy);return {};}
+run.d4=async st=>{setup4(st);const b=st.querySelector('.band2');await sleep(600);await b.animate([{opacity:1},{opacity:0}],{duration:dur(2)/2,fill:'forwards'}).finished;b.textContent='Tocca a te: scegli una carta';await b.animate([{opacity:0},{opacity:1}],{duration:dur(2)/2,fill:'forwards'}).finished;await b.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:dur(2)*1.5,easing:EASE}).finished;};
+function setup5(st){st.innerHTML='<div class="band2" style="bottom:auto;top:84px">Tocca a te: scegli una carta</div>';const W=st.clientWidth,H=st.clientHeight;const hx=handXs(W,3),hy=H-CH-14;const a=card(st,'3','c',hx[0],hy),b=card(st,'R','c',hx[1],hy),c=card(st,'7','s',hx[2],hy);c.classList.add('ferma');const band=st.querySelector('.band2');[a,b].forEach(el=>el.addEventListener('click',()=>{[a,b].forEach(x=>x!==el&&x.classList.remove('scelta'));el.classList.toggle('scelta');band.textContent='Tocca a te: scegli una carta';}));c.addEventListener('click',()=>{c.animate([{transform:'none'},{transform:'translateY(-4px)'},{transform:'none'}],{duration:dur(2),easing:EASE});band.textContent='Devi rispondere a coppe.';});[a,b,c].forEach(el=>{el.style.cursor='pointer';el.setAttribute('role','button');});}
+function setup6(st){st.innerHTML='<div class="endp"><b style="font-family:Bricolage Grotesque,sans-serif;font-size:18px">Hai vinto</b><div id="w"><span>Anna</span><span>89</span></div><div><span>Bruno</span><span>31</span></div></div>';}
+run.d6=async st=>{setup6(st);const p=st.querySelector('.endp');p.style.opacity=0;await sleep(250);p.style.opacity=1;await p.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:dur(3),easing:EASE}).finished;await sleep(200);p.querySelector('#w').classList.add('vince');};
+const init={d1:setup1,d2:setup2,d3:st=>{setup3(st);const W=st.clientWidth,H=st.clientHeight;const hx=handXs(W,3);[['1','d'],['4','c'],['C','s']].forEach(([v,s],i)=>card(st,v,s,hx[i],H-CH-10));},d4:setup4,d5:setup5,d6:st=>{setup6(st);st.querySelector('#w').classList.add('vince');}};
+const draw=()=>{for(const id in init){if(!busy[id])init[id](document.getElementById(id));}};
+draw();
+const ro=new ResizeObserver(()=>draw());ro.observe(document.querySelector('.demos'));
+document.querySelectorAll('[data-run]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.run;if(busy[id])return;busy[id]=true;try{await run[id](document.getElementById(id));}catch(e){}busy[id]=false;}));
+}
+</script>
+
+</body></html>

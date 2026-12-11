@@ -1,0 +1,16 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-29T18:30:00Z" },
+  "title": "SimulatorHub · concept di design",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 810, "title": "Hub sulla TV" },
+    "Telefono-Avviso.dc.html": { "x": 1520, "y": 0, "w": 390, "h": 844, "title": "Telefono · avviso di sicurezza" },
+    "Telefono-Pronto.dc.html": { "x": 1990, "y": 0, "w": 390, "h": 844, "title": "Telefono · pronto" },
+    "Sistema.dc.html": { "x": 0, "y": 964, "w": 1440, "h": 810, "title": "Sistema visivo" }
+  },
+  "order": ["Main.dc.html", "Telefono-Avviso.dc.html", "Telefono-Pronto.dc.html", "Sistema.dc.html"],
+  "notes": {},
+  "designSystems": []
+}
