@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 28 messaggi. L'ultimo è del 2026-12-11 12:28.
+> 29 messaggi. L'ultimo è del 2026-12-11 14:17.
 
 ## Da leggere subito
 
@@ -40,6 +40,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Checkpoint 11/12: chi riprende parte da docs/handoff/CHECKPOINT-2026-12-11.md](messaggi/2026-12/20261211-1417-evoluzione-prodotto-checkpoint-11-12-chi-riprende-parte-da-d.md) · evoluzione-prodotto · 2026-12-11 14:17 · documenti · completato
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Mercante: foto vere in prova (da decidere) e classifica finale a 8 sulla TV corretta](messaggi/2026-12/20261211-1139-evoluzione-prodotto-mercante-foto-vere-in-prova-da-decidere.md) · evoluzione-prodotto · 2026-12-11 11:39 · gioco · completato
 - [Vista dinamica, figurine animate e Mercante più realistico (passo 63)](messaggi/2026-12/20261211-1120-evoluzione-prodotto-vista-dinamica-figurine-animate-e-mercan.md) · evoluzione-prodotto · 2026-12-11 11:20 · ux-ui · completato
@@ -71,4 +72,4 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 28 messaggi
+- [2026-12](messaggi/2026-12/) · 29 messaggi
