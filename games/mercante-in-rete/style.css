@@ -168,6 +168,12 @@
 /* TV, fine: la classifica in una colonna; da 7 giocatori in due, lette per righe (1° e 2° nella prima riga), con il
    posto scritto (valutazione 32: con column-count l'ordine scendeva per colonne e le righe uscivano dal riquadro) */
 .tv-fine .mr-fine-classifica.mr-due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 2vw; }
+/* nella colonna stretta (premi a destra) nome e gettoni non entravano in una riga: il nome si schiacciava a 0 e i gettoni
+   gli finivano sopra. Ora il nome tiene la sua larghezza e, se serve, i gettoni vanno a capo a destra (11/12/2026) */
+.tv-fine .mr-fine-classifica.mr-due { font-size: .85em; }
+.tv-fine .mr-fine-classifica.mr-due li { flex-wrap: wrap; row-gap: 0; }
+.tv-fine .mr-fine-classifica.mr-due .fine-chi { flex-shrink: 0; max-width: 100%; }
+.tv-fine .mr-fine-classifica.mr-due .fine-valore { margin-left: auto; }
 .mr-fine-classifica .fine-chi { display: inline-flex; align-items: center; gap: .5em; min-width: 0; }
 /* TV, fine: le figure dei premi grandi come sul tavolo; il nome dentro la figura piccola non si legge e si toglie (B7) */
 .tv-fine .mr-piccola { --fw: 7.5vh; }
