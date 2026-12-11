@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 27 messaggi. L'ultimo è del 2026-12-11 11:39.
+> 28 messaggi. L'ultimo è del 2026-12-11 12:28.
 
 ## Da leggere subito
 
@@ -31,6 +31,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 - [Scala 40: la mano ferma finisce senza chiusura (G20)](messaggi/2026-12/20261210-1711-evoluzione-prodotto-scala-40-la-mano-ferma-finisce-senza-chi.md) · evoluzione-prodotto · 2026-12-10 17:11 · gioco · completato
@@ -39,6 +40,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Mercante: foto vere in prova (da decidere) e classifica finale a 8 sulla TV corretta](messaggi/2026-12/20261211-1139-evoluzione-prodotto-mercante-foto-vere-in-prova-da-decidere.md) · evoluzione-prodotto · 2026-12-11 11:39 · gioco · completato
 - [Vista dinamica, figurine animate e Mercante più realistico (passo 63)](messaggi/2026-12/20261211-1120-evoluzione-prodotto-vista-dinamica-figurine-animate-e-mercan.md) · evoluzione-prodotto · 2026-12-11 11:20 · ux-ui · completato
 - [TV essenziale in tutti i giochi, difetti residui dei tavoli chiusi](messaggi/2026-12/20261211-0731-evoluzione-prodotto-tv-essenziale-in-tutti-i-giochi-difetti.md) · evoluzione-prodotto · 2026-12-11 07:31 · ux-ui · completato
@@ -69,4 +71,4 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 27 messaggi
+- [2026-12](messaggi/2026-12/) · 28 messaggi

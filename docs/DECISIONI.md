@@ -456,3 +456,14 @@ mia esplicita autorizzazione.»
 - **Dove**: `games/scala-40/rules.js` (`s.fermo`, `summary.stallo`), avviso al tavolo e riga nelle regole
   (`games/guide.js`). È una scelta di Desco dichiarata, non una regola della tradizione.
 - **Proposte lasciate all'utente** (ricerca §5): limite a 151 punti, coppie in quattro, tempo per la mossa.
+
+
+## G21 · 11/12/2026 · Mercante in fiera: restano le figure disegnate (decisione dell'utente, scelta A)
+
+- **Il caso**: l'utente aveva chiesto carte fotorealistiche. Una prova con 5 foto libere (CC0 o pubblico dominio) in due
+  impaginazioni, B foto nella cornice e C foto su tutta la carta, è stata mostrata nella pagina privata accanto ad A, il
+  disegno di oggi, con i problemi: regola «carte disegnate da zero», 10 figure che sono persone (diritto all'immagine,
+  stereotipi), licenze da controllare, ~2 MB per 40 carte, foto difficili da trovare.
+- **Decisione**: **A**. Restano le 40 figure disegnate da zero del passo 63 (`games/mercante-in-rete/disegni/`). Resta
+  la regola «carte e figure si disegnano da zero»: niente foto sulle carte.
+- La prova (ramo locale `prova/foto-mercante`) non è mai stata pubblicata ed è stata cancellata.
