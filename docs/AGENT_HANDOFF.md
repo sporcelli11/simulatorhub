@@ -1192,7 +1192,15 @@ giochi di Natale), carte del Mercante più realistiche. Motori e regole non tocc
   «Ospite 9»…). `--posti` sceglie quanti giocatori.
 - Restano (c'erano già prima): Sette e mezzo e Cucù a 360×640, il pulsante in fondo («Sto», «Prossima mano») sporge di
   9-23 px; le misure «fuori soglia» dell'audit sono soprattutto scritte piccole sulla TV.
-- Prove: `npm test` verde; build; audit visivo prima/dopo dei giochi di Natale con 4 e 12 giocatori (8 dove il gioco
-  arriva a 8); batteria nel browser (vedi sotto). Non provato: telefoni e TV veri, Chromium 94-108 veri, fluidità delle
-  animazioni su una TV lenta. DA VERIFICARE SU IPHONE.
+- Cucù sulla TV con tanti posti: pedina e nome su una riga, niente posto vuoto disegnato per chi è fuori. Chi è di turno
+  non si ingrandisce più (toccava il bordo del tavolo). Martelletto: la testa si staccava dal manico mentre girava
+  (rotazione annidata con `transform-box: fill-box`): ora ha le coordinate già ruotate.
+- Prove: `npm test` 1376 verdi; audit visivo dei 10 giochi di Natale con 4 e 12 giocatori (8 dove il gioco arriva a 8),
+  difetti da 39 (prima, commit `4f44bf0`) a 4; `hub-giochi` verde due volte, `hub-prova` ed `e2e:hub` verdi (build di
+  `49df810`, dopo sono cambiati solo CSS del Cucù, `fuoco.css` e il disegno del martelletto); `hub-partita` 1803 verdi,
+  0 rossi (build di `422ca09`). Pagina privata «Desco · 10 dicembre» aggiornata con le schermate prima/dopo.
+- Non provato: telefoni e TV veri, Chromium 94-108 veri, fluidità delle animazioni su una TV lenta. DA VERIFICARE SU
+  IPHONE.
+- Prossimo: vista dinamica in altri giochi con tanti posti (Burraco e Scala 40 hanno già classi proprie), figurine
+  anche nei giochi non di Natale, i pulsanti in fondo a 360×640 in Sette e mezzo e Cucù.
 
