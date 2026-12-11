@@ -365,6 +365,21 @@
 .tv-tavolo div.bu .bu-mucchio { grid-template-rows: auto; }
 .tv-tavolo div.bu .bu-centro { --cw: 9.6vh; }
 .tv-tavolo div.bu .bu-mucchio > .conta { grid-row: 1 / span 2; align-self: center; }
+/* TV, una parte con più di otto giochi (.bu-folla sulla radice, ui.js): con giochi lunghi quella parte va su due righe e
+   la seconda restava tagliata, perché le due parti si dividevano il panno a metà. Qui ogni parte prende l'altezza che
+   le serve (e si divide solo quel che avanza); per farci stare due righe il centro e le carte sono un po' più piccoli e
+   il nome del burraco sotto il gioco si toglie (resta l'anello d'oro, come già da dodici giochi). */
+.tv-tavolo div.bu.bu-folla { display: flex; flex-direction: column; }
+.tv-tavolo div.bu.bu-folla > .bu-lato { flex: 1 1 auto; }
+.tv-tavolo div.bu.bu-folla > .bu-centro { flex: none; --cw: 8vh; }
+.tv-tavolo div.bu.bu-folla .bu-giochi { --cw: 6.6vh; }
+.tv-tavolo div.bu.bu-folla .bu-fitto .bu-giochi { --cw: 5.2vh; gap: 1vh 1.2vw; }
+.tv-tavolo div.bu.bu-folla .bu-fitto .bu-tipo { display: none; }
+.tv-tavolo div.bu.bu-folla .bu-lato.bu-fitto { padding-top: .8vh; padding-bottom: .8vh; gap: .6vh; }
+.tv-tavolo div.bu.bu-folla .bu-pieno .bu-giochi { --cw: 4.8vh; gap: .6vh 1.2vw; }
+/* tutte e due le parti fitte: le misure di «.bu-pieno» per entrambe */
+.tv-tavolo div.bu.bu-folla-2 .bu-lato { padding-top: .6vh; padding-bottom: .6vh; gap: .5vh; }
+.tv-tavolo div.bu.bu-folla-2 .bu-giochi, .tv-tavolo div.bu.bu-folla-2 .bu-fitto .bu-giochi { --cw: 4.8vh; gap: .6vh 1.2vw; }
 /* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
    Prima era il telefono in orizzontale allargato: giochi calati da 40 px, mano su due file strette al centro, mezzo
    panno vuoto. Ora il panno è più largo, le due parti sono due colonne alte quanto il panno con il centro in mezzo, le

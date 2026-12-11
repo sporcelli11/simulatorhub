@@ -284,7 +284,9 @@ export default {
     const top = others.map((t) => sideHTML(st, t, { where: 'loro' })).join('');
     const bottom = sideHTML(st, mine, { where: 'nostri', drops: giocate });
     const centre = centreHTML(st, { pesca: myTurn && legal.some((a) => a.type === 'pesca'), raccogli: myTurn && legal.some((a) => a.type === 'raccogli'), scarta: giocate });
-    return `<div class="bu n${v.seats}">${top}${centre}${bottom}</div>`;
+    // una parte con più di otto giochi va su due righe sulla TV: la radice lo dice al CSS (bu-folla, bu-folla-2)
+    const fitte = [0, 1].filter((t) => v.melds.filter((m) => m.team === t).length > 8).length;
+    return `<div class="bu n${v.seats}${fitte ? ' bu-folla' : ''}${fitte > 1 ? ' bu-folla-2' : ''}">${top}${centre}${bottom}</div>`;
   },
 
   hand(st, sel){
