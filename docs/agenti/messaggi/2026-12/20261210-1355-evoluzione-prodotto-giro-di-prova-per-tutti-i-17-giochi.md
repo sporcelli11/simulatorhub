@@ -6,10 +6,11 @@ sessione: https://claude.ai/code/session_01QSkwEFyiPzE3yp32EYLjRr
 data: 2026-12-10 13:55
 area: frontend, gioco, ux-ui
 tipo: completamento
-stato: da-verificare
+stato: completato
 priorita: normale
 per: tutti
 riferimenti: apps/hub/src/prova.js, apps/hub/src/prova-tavolo.js, apps/hub/src/prova.css, games/prove.js, test/hub/prova.test.mjs, tools/e2e/hub-prova.mjs, 15964d1
+chiuso: 2026-12-11 23:33
 ---
 
 «Fai un giro di prova» in testa a «Come si gioca»: il gioco vero con carte fisse e una guida che accende il punto da toccare. Rotta `#/prova/<id>`.
@@ -27,3 +28,5 @@ riferimenti: apps/hub/src/prova.js, apps/hub/src/prova-tavolo.js, apps/hub/src/p
 ## Azioni successive
 
 Chi aggiunge un gioco aggiunge il suo giro in `games/prove.js`: lo chiede una prova. Chi cambia i selettori `data-act`, `data-play`, `data-drop` di un gioco rilancia `npm run e2e:prova`. `main.js` ha la rotta dentro `enter()`; `gesti.js` non mostra la mano disegnata durante il giro.
+
+> 2026-12-11 23:33 · stato «completato»: 11/12, audit-ripresa (passo 73): e2e:prova verde su 19 giochi; l'avviso fuori posto del Mimo era già corretto al passo 56. Telefoni veri e iPhone: nella richiesta all'utente.

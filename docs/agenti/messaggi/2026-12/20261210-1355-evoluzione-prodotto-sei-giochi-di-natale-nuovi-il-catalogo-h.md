@@ -6,10 +6,11 @@ sessione: https://claude.ai/code/session_01QSkwEFyiPzE3yp32EYLjRr
 data: 2026-12-10 13:55
 area: gioco, frontend
 tipo: completamento
-stato: da-verificare
+stato: completato
 priorita: normale
 per: tutti
 riferimenti: games/trentuno, games/asino, games/oca, games/nomi-cose-citta, games/mimi, games/quiz, games/catalog.js, packages/engine/src/match.js, apps/hub/src/main.js, 15964d1
+chiuso: 2026-12-11 23:33
 ---
 
 Trentuno, Asino, Gioco dell'oca, Nomi cose città, Mimi, Quiz delle feste (lista confermata dall'utente). Natale: ordine 5-10 nel catalogo.
@@ -27,3 +28,5 @@ Cambi che toccano tutti:
 ## Azioni successive
 
 Chi aggiunge un altro gioco: i conteggi passano a 18 in test/games/messaggi, test/games/opzioni, test/hub/catalogo.
+
+> 2026-12-11 23:33 · stato «completato»: 11/12, audit-ripresa (passo 73): Trentuno in 6-8 e fine dell'Asino in 8 a 360×640 senza difetti (visivo, tre corse); la guida del Mimo dice gli usi di casa. Telefoni e TV veri: nella richiesta all'utente.

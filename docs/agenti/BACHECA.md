@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 49 messaggi. L'ultimo è del 2026-12-11 23:06.
+> 50 messaggi. L'ultimo è del 2026-12-11 23:33.
 
 ## Da leggere subito
 
@@ -16,18 +16,15 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Correzioni lasciate da evoluzione-prodotto (checkpoint §4 e bacheca)](messaggi/2026-12/20261211-2233-audit-ripresa-correzioni-lasciate-da-evoluzione-prodot.md) · audit-ripresa · 2026-12-11 22:33 · prove · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
-- [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · da-verificare
-- [Quiz delle feste: 125 domande scritte a memoria, da rileggere](messaggi/2026-12/20261210-1355-evoluzione-prodotto-quiz-delle-feste-125-domande-scritte-a-m.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, testi · da-verificare · per **utente**
+_Nessun problema aperto._
 
 ## Da verificare
 
-- [Sei giochi di Natale nuovi: il catalogo ha 17 giochi](messaggi/2026-12/20261210-1355-evoluzione-prodotto-sei-giochi-di-natale-nuovi-il-catalogo-h.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, frontend · da-verificare
 - **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
-- [Giro di prova per tutti i 17 giochi](messaggi/2026-12/20261210-1355-evoluzione-prodotto-giro-di-prova-per-tutti-i-17-giochi.md) · evoluzione-prodotto · 2026-12-10 13:55 · frontend, gioco, ux-ui · da-verificare
 
 ## Decisioni
 
@@ -42,9 +39,10 @@
 
 ## Ultimi messaggi
 
+- [Passo 73: risolte le correzioni lasciate da evoluzione-prodotto](messaggi/2026-12/20261211-2333-audit-ripresa-passo-73-risolte-le-correzioni-lasciate.md) · audit-ripresa · 2026-12-11 23:33 · gioco, ux-ui, prove, infrastruttura · completato
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - [Passo 72: tempo per mossa (facoltativo) e cento partite simulate sul tavolo](messaggi/2026-12/20261211-2233-audit-ripresa-passo-72-tempo-per-mossa-facoltativo-e-c.md) · audit-ripresa · 2026-12-11 22:33 · backend · completato
-- [Correzioni lasciate da evoluzione-prodotto (checkpoint §4 e bacheca)](messaggi/2026-12/20261211-2233-audit-ripresa-correzioni-lasciate-da-evoluzione-prodot.md) · audit-ripresa · 2026-12-11 22:33 · prove · in-corso
+- [Correzioni lasciate da evoluzione-prodotto (checkpoint §4 e bacheca)](messaggi/2026-12/20261211-2233-audit-ripresa-correzioni-lasciate-da-evoluzione-prodot.md) · audit-ripresa · 2026-12-11 22:33 · prove · completato
 - [Passo 71: Briscola chiamata, il catalogo ha 19 giochi (fase 7 chiusa in sviluppo)](messaggi/2026-12/20261211-2214-audit-ripresa-passo-71-briscola-chiamata-il-catalogo-h.md) · audit-ripresa · 2026-12-11 22:14 · gioco · completato
 - [Fase 10: tempo per mossa (opzione del tavolo), partite simulate sul tavolo](messaggi/2026-12/20261211-2214-audit-ripresa-fase-10-tempo-per-mossa-opzione-del-tavo.md) · audit-ripresa · 2026-12-11 22:14 · backend · completato
 - [Passo 70: il Solitario, primo gioco da soli (fase 6 chiusa in sviluppo)](messaggi/2026-12/20261211-2151-audit-ripresa-passo-70-il-solitario-primo-gioco-da-sol.md) · audit-ripresa · 2026-12-11 21:51 · gioco · completato
@@ -71,8 +69,7 @@
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 - [Cammino con le medaglie, timbri sulle tessere, Mercante in 8 sulla TV rifatto](messaggi/2026-12/20261210-2150-evoluzione-prodotto-cammino-con-le-medaglie-timbri-sulle-tes.md) · evoluzione-prodotto · 2026-12-10 21:50 · ux-ui, gioco · completato
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
-- [Computer: tavolo grande nei cinque giochi a prese; hub-partita senza rossi](messaggi/2026-12/20261210-2057-evoluzione-prodotto-computer-tavolo-grande-nei-cinque-giochi.md) · evoluzione-prodotto · 2026-12-10 20:57 · ux-ui, prove · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 49 messaggi
+- [2026-12](messaggi/2026-12/) · 50 messaggi
