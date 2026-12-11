@@ -45,6 +45,8 @@ export const STATICI = Object.freeze({
 /** regola → { schema: motivo }. Restano: non sono difetti. */
 export const ECCEZIONI = Object.freeze({
   'icona e numero nudo': {
+    'span.conta': 'i conti della partita (le pillole di conta(), frasi.js): icona e numero senza la parola valgono in tutti i giochi, scelta dell\u2019utente dell\u201911/12 dopo quella del 10/12 sui posti. La parola resta nell\u2019aria-label',
+    'span.mr-gett': 'i gettoni dei premi del Mercante: icona e numero, stessa scelta dell\u201911/12',
     'span.sc-mazzo': 'il mazzo della Scopa sulla TV: il solo numero, richiesta dell\u2019utente del 10/12 notte («troppe informazioni, troppo testo»); sul telefono ha la parola',
     'conti-riga': 'i conti degli altri ai posti (.conti-riga): icona e numero senza la parola per scelta dell\u2019utente del 10/12 (con le parole erano troppi e ai lati uscivano dallo schermo; sulla TV «troppo testo»). Le parole restano nei tuoi conti, nella barra in alto, e nell\u2019aria-label della pillola',
   },

@@ -112,7 +112,7 @@
 .tv-tavolo .mr-scena > .mr-detto { flex: 1 1 10em; min-width: 10em; }
 .tv-tavolo .mr-centro { min-width: 0; overflow: hidden; }
 .tv-tavolo .mr-detto { align-items: flex-start; text-align: left; }
-.tv-tavolo .mr-detto b { font-size: 2.2em; }
+.tv-tavolo .mr-detto b { font-size: 1.9em; }   /* 2,2em: con «Asta finita» il conto del mazzo usciva dal riquadro di 6 px (hub-partita V dell'11/12) */
 .tv-tavolo .mr-detto > span { font-size: 1.25em; }
 .tv-tavolo .mr-detto .mr-poi, .tv-tavolo .mr-detto .mr-affare { font-size: .95em; }
 .tv-tavolo .mr-giocatori { gap: 1vh .7vw; }

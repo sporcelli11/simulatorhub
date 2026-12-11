@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 38 messaggi. L'ultimo è del 2026-12-11 18:47.
+> 39 messaggi. L'ultimo è del 2026-12-11 20:14.
 
 ## Da leggere subito
 
@@ -17,7 +17,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [hub-partita V: quello che resta rosso, un caso alla volta](messaggi/2026-12/20261211-2014-audit-ripresa-hub-partita-v-quello-che-resta-rosso-un.md) · audit-ripresa · 2026-12-11 20:14 · prove · in-corso
 
 ## Problemi aperti
 
@@ -42,6 +42,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [hub-partita V: quello che resta rosso, un caso alla volta](messaggi/2026-12/20261211-2014-audit-ripresa-hub-partita-v-quello-che-resta-rosso-un.md) · audit-ripresa · 2026-12-11 20:14 · prove · in-corso
 - [Passo 67: i conti senza parola ai posti sono un'eccezione voluta; hub-partita V resta rosso altrove](messaggi/2026-12/20261211-1847-audit-ripresa-passo-67-i-conti-senza-parola-ai-posti-s.md) · audit-ripresa · 2026-12-11 18:47 · prove · completato
 - [Passo 66: coppa nei classici, informativa per gli ospiti, Scopa in quattro sul computer, lista di prova](messaggi/2026-12/20261211-1729-audit-ripresa-passo-66-coppa-nei-classici-informativa.md) · audit-ripresa · 2026-12-11 17:29 · frontend · completato
 - [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · completato
@@ -71,8 +72,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Tutti i testi italiani in testi/ con i comandi per applicarli](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tutti-i-testi-italiani-in-testi-con-i-co.md) · evoluzione-prodotto · 2026-12-10 13:55 · testi, infrastruttura · completato
 - [Tovaglie Quadretti blu e Noce: pronte per la bottega](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tovaglie-quadretti-blu-e-noce-pronte-per.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, prodotto · completato
 - [Sei giochi di Natale nuovi: il catalogo ha 17 giochi](messaggi/2026-12/20261210-1355-evoluzione-prodotto-sei-giochi-di-natale-nuovi-il-catalogo-h.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, frontend · da-verificare
-- [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 38 messaggi
+- [2026-12](messaggi/2026-12/) · 39 messaggi

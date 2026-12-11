@@ -275,6 +275,9 @@ div.bt.n2.da-telefono .bt-mazzo .bt-sotto { flex-direction: row; align-items: ce
 .bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
 div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
+/* in due sul telefono il riquadro delle giocate è alto 2,9 carte invece di 3: a 360×640 e a 1366×768 il tavolo sforava
+   di 3 px e scorreva (hub-partita V dell'11/12). Le due carte ne occupano 2,7 */
+.tel-tavolo div.bt.n2 .bt-giocate { height: calc(var(--cw) * 2.9); }
 .bt-giocata { position: absolute; left: 50%; top: 50%; margin: calc(var(--cw) * -.8) 0 0 calc(var(--cw) * -.5); }
 .bt-giocata.p-basso { transform: translate(0, 34%) rotate(-3deg); } .bt-giocata.p-alto { transform: translate(0, -34%) rotate(4deg); }
 .bt-giocata.p-sinistra { transform: translate(-78%, 0) rotate(-8deg); } .bt-giocata.p-destra { transform: translate(78%, 0) rotate(7deg); }

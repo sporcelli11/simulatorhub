@@ -193,6 +193,10 @@
 @media (max-height: 780px) {
   .tel-tavolo .sm-fine-mano .sm-carte { display: none; }
 }
+/* a 360×640 un posto sballato (targa, punti e due carte) sforava il panno di 4 px: meno aria sopra e sotto */
+@media (max-height: 700px) {
+  .tel-tavolo .sm-banco, .tel-tavolo .sm .sm-posto { padding: 3px 4px; gap: 2px 4px; }
+}
 /* chi è di turno resta in vista accanto al banco mentre gli altri scorrono */
 .tel-tavolo .sm-giocatori > .t-posto.turno { left: 0; right: 0; }
 .tel-tavolo .sm.sm-scorre::after { content: '\203A'; position: absolute; z-index: 3; top: 0; right: 0; width: 18px; height: 6rem; display: flex; align-items: center; justify-content: flex-end;

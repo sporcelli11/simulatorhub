@@ -1196,10 +1196,25 @@ async function apriIl(T, quando, opts){
 function tavoloTagliato(sel){
   const root = document.querySelector(sel);
   if (!root) return [];
-  return [root, ...root.querySelectorAll('*')].filter((e) => {
+  const out = [];
+  for (const e of [root, ...root.querySelectorAll('*')]){
     const cs = getComputedStyle(e);
-    return cs.display !== 'none' && cs.overflowY !== 'visible' && e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 2;
-  }).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${e.scrollHeight} px su ${e.clientHeight}`);
+    if (e.clientHeight <= 1 && e.clientWidth <= 1) continue;   // i testi per il lettore di schermo (.solo-voce e simili): 1 px per costruzione
+    if (cs.display === 'none' || cs.overflowY === 'visible' || e.clientHeight <= 0 || e.scrollHeight <= e.clientHeight + 2) continue;
+    // conta solo se qualcosa che si vede esce davvero in basso: un discendente alto più di 1 px o il testo stesso.
+    // Lo scorrimento che viene da un pezzo invisibile (un testo per il lettore di schermo in fondo a un posto) non taglia niente
+    const r = e.getBoundingClientRect(); let giu = null, max = r.bottom - parseFloat(cs.borderBottomWidth || 0);
+    const fondo = max;
+    for (const c of e.querySelectorAll('*')){
+      const b = c.getBoundingClientRect(); const cc = getComputedStyle(c);
+      if (b.height > 1 && b.width > 1 && cc.visibility !== 'hidden' && cc.clip === 'auto' && b.bottom > max + .5){ max = b.bottom; giu = c; }
+    }
+    const rg = document.createRange(); rg.selectNodeContents(e);
+    const testo = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) ? rg.getBoundingClientRect().bottom : 0;
+    if (!giu && testo <= fondo + 2.5) continue;   // 2,5 px: l'interlinea di un nome su due righe, che non taglia le lettere
+    out.push(`${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${e.scrollHeight} px su ${e.clientHeight}${giu ? ` (in fondo: ${giu.tagName.toLowerCase()}.${[...giu.classList].join('.')}, ${Math.round(max - fondo)} px oltre)` : ` (il testo, ${Math.round(testo - fondo)} px oltre)`}`);
+  }
+  return out;
 }
 async function provaVista(game, cfg = GIOCHI[game], gioco = game){
   // seme fisso: la stessa partita a ogni giro, così le schermate prima e dopo una correzione si confrontano

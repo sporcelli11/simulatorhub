@@ -41,7 +41,7 @@
 /* quattro colonne: accanto a «Ha bussato» del mazziere resta l'icona; a fine mano, con punti e vite, non c'è */
 .tv-tavolo .tr-c4 .tr-scoperte .tr-mazziere { display: none; }
 .tv-tavolo .tr-c4 .tr-bussa .tr-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.tv-tavolo .tr-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+.tv-tavolo .tr-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }   /* 1,1 tagliava 3 px in fondo alle lettere */
 
 
 /* ---- telefono: le tue carte grandi; sotto, mazzo e pozzo da toccare, i punti seme per seme, «Bussa» ---- */

@@ -96,7 +96,7 @@
 10-gioco-burraco#7b45fbd4,Burraco · partita,voce per lettore di schermo,"Tallone, {1}: pesca",,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte') | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#919a9415,Burraco · partita,etichetta,pozzetto,,
 10-gioco-burraco#d4498f63,Burraco · partita,etichetta,pozzetti,,
-10-gioco-burraco#fc338662,Burraco · partita,voce per lettore di schermo,Prendi gli scarti: {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#4a60161b,Burraco · partita,voce per lettore di schermo,"Scarti, prendili: {1}{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#a7a7ea7c,Burraco · partita,etichetta,Fine della smazzata <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-burraco#fc5bb4c2,Burraco · partita,frase,pesca o prende gli scarti,,
 10-gioco-burraco#62c8c49b,Burraco · partita,frase,{1} {2} punti in questa mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.seats === 4 ? 'Fate' : 'Fai' · {2} = signed(r.total)"
@@ -118,7 +118,6 @@
 10-gioco-burraco#fe766665,Burraco · partita,voce per lettore di schermo,Ordina le carte,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#3a18f77e,Burraco · partita,etichetta,seme,,
 10-gioco-burraco#84984472,Burraco · partita,etichetta,valore,,
-10-gioco-burraco#a0cee124,Burraco · partita,voce per lettore di schermo,Ordina per {1},,"Lascia {1}: il programma ci mette un valore. {1} = o | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#530cec17,Burraco · partita,etichetta,Seme,,
 10-gioco-burraco#36a6d826,Burraco · partita,etichetta,Valore,,
 10-gioco-burraco#c94ffa32,Burraco · partita,voce per lettore di schermo,Abbassa le {1} carte alzate,,"Lascia {1}: il programma ci mette un valore. {1} = cards.length | si sente, non si vede: parole intere, niente sigle"

@@ -230,7 +230,7 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   return `<div class="bu-centro">
     ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Tallone, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
     <div class="bu-mucchio bu-pozzetti" role="group" aria-label="Pozzetti da prendere: ${v.pozzettiLeft}"><span class="bu-pila">${backHTML(FR52).repeat(v.pozzettiLeft) || '<span class="bu-posto" aria-hidden="true"></span>'}</span>${contaParola(v.pozzettiLeft, v.pozzettiLeft === 1 ? 'pozzetto' : 'pozzetti', '', { piccola: true, nascosta: true, classe: 'bu-pozzetti-n' })}</div>
-    ${raccogli ? `<button type="button" class="${cls}" data-trascina="${POZZO}" data-act="raccogli" aria-label="Prendi gli scarti: ${count(v.pile.length, 'carta', 'carte')}${cima}">${scarti}</button>`
+    ${raccogli ? `<button type="button" class="${cls}" data-trascina="${POZZO}" data-act="raccogli" aria-label="Scarti, prendili: ${count(v.pile.length, 'carta', 'carte')}${cima}">${scarti}</button>`
     : `<div class="${cls}"${scarta ? ` data-drop="${POZZO}"` : ''}>${scarti}</div>`}
     ${lastText(st) ? `<p class="bu-ultima">${lastText(st)}</p>` : ''}
   </div>`;
@@ -343,7 +343,7 @@ export default {
       })).join('')}</div>`).join(''))(rowsOf(hand, s.o));
     // con due carte alzate o più, al posto del conto delle carte: abbassale tutte (una croce e il numero, senza parole)
     const tools = `<div class="mano-strumenti bu-ordina" role="group" aria-label="Ordina le carte">
-      <span class="bu-scambio">${['seme', 'valore'].map((o) => `<button type="button" class="bu-ord ${s.o === o ? 'attiva' : ''}" data-play="o:${o}" aria-pressed="${s.o === o}" aria-label="Ordina per ${o}"><span>${o === 'seme' ? 'Seme' : 'Valore'}</span></button>`).join('')}</span>
+      <span class="bu-scambio">${['seme', 'valore'].map((o) => `<button type="button" class="bu-ord ${s.o === o ? 'attiva' : ''}" data-play="o:${o}" aria-pressed="${s.o === o}"><span>${o === 'seme' ? 'Seme' : 'Valore'}</span></button>`).join('')}</span>
       ${cards.length >= 2 ? `<button type="button" class="bu-pillola bu-via" data-play="via" aria-label="Abbassa le ${cards.length} carte alzate">${icona('chiudi')}Abbassa ${cards.length}</button>` : conta('carte', v.handCounts[me], `${count(v.handCounts[me], 'carta', 'carte')} in mano`, { piccola: true })}</div>`;
     return `${momento(hint, { turno: go, alto: true })}${tools}
       <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''} ${hand.length > MANO_UNA_FILA ? 'bu-righe' : hand.length === MANO_UNA_FILA ? 'bu-11' : ''}" style="--nm:${v.covered[me] ? Math.min(v.handCounts[me], 11) : hand.length};--nx:${piuLunga}"${pesca ? ` data-drop="${MANO}"` : ''}>${rows}</div>`;
