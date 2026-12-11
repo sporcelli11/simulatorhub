@@ -257,3 +257,36 @@
 }
 /* telefono, in due: la targa in alto ha un po' d'aria attorno a pedina e dorsi */
 .tel-tavolo .sc.n2 > .sc-posto.p-alto { padding: 4px 8px; }
+
+/* ==== blocco «difetti residui» (telefono) · 11/12/2026 ====
+   Telefoni bassi (360×640), senza TV: con sei carte o più in tavola il panno scorreva (402 px su 319 in due, 410 in
+   quattro) e il mazzo finiva sotto il bordo. Le carte restano da 56 px e più (la misura minima delle carte del tavolo):
+   si recupera la riga del piede. Da sei a otto carte la tavola è su due file da cinque e il piede (il mazzo, la presa
+   in mostra) sta nella seconda fila, accanto alle carte, invece che in una riga sua sotto. In due, con quattro e
+   cinque carte, una fila sola da cinque (prima due da tre). Un po' meno aria sopra e sotto il panno. Con nove carte
+   o più la seconda fila è piena, il piede torna sotto e il panno scorre ancora. */
+@media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
+  .tel.gioco-scopa:not(.essenziale) > .tel-tavolo { padding-top: 8px; padding-bottom: 4px; }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-k4, .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-k5 { --righe: 1; --fila: 5; }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6, .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7, .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 {
+    --righe: 2; --fila: 5; --piede: 0px; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: calc(var(--cw) * .12); }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 > .sc-tavola, .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-tavola,
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-tavola { display: contents; }
+  /* il piede prende il posto che resta nella seconda fila: --resto, le carte che ha accanto */
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 > .sc-piede, .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-piede,
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede { flex: 0 1 auto; min-width: 0; box-sizing: border-box; padding-left: 6px; max-width: calc(100% - var(--resto) * var(--cw) * 1.12 - 1px); gap: 6px; }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 { --resto: 1; }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 { --resto: 2; }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 { --resto: 3; }
+  /* accanto a due o tre carte la presa (in mostra, o scritta fino alla giocata dopo) e il conto del mazzo non stanno
+     insieme: il conto aspetta; la frase della presa è più piccola e va su tre righe */
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8.sc-con-mossa > .sc-piede > .sc-mazzo,
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-piede > .sc-presa-riga + .sc-mazzo,
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga + .sc-mazzo { display: none; }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga { font-size: .875rem; }
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga .chi-fa-testo { -webkit-line-clamp: 3; }
+}
+/* telefoni alti, in due: con sei carte in tavola il panno scorreva di 3 px a 390×844 (483 su 480) */
+@media (max-width: 899px) and (min-height: 701px) and (orientation: portrait) {
+  .tel.gioco-scopa:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(300px + 2 * min(var(--cw-mano), 15vh)); }
+}
