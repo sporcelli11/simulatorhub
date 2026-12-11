@@ -9,12 +9,15 @@
 // (docs/gaming-hub/ricerca/proprieta-intellettuale.md §3.4). Decisione dell'utente del 10/12/2026 (docs/DECISIONI.md).
 // I due mazzi della partita (quello dei giocatori e quello del mercante) contengono le stesse 40 figure.
 // colore: tinta della cornice della carta, tra quattro del sistema.
-import g1 from './disegni/gruppo-1.js';
-import g2 from './disegni/gruppo-2.js';
-import g3 from './disegni/gruppo-3.js';
-import g4 from './disegni/gruppo-4.js';
+import g1, * as m1 from './disegni/gruppo-1.js';
+import g2, * as m2 from './disegni/gruppo-2.js';
+import g3, * as m3 from './disegni/gruppo-3.js';
+import g4, * as m4 from './disegni/gruppo-4.js';
+import { SFUMATURE_COMUNI } from './disegni/sfumature.js';
 
 const DISEGNI = { ...g1, ...g2, ...g3, ...g4 };
+/** Le sfumature di tutte le figure (comuni e di gruppo), una volta sola nella pagina: vedi sfumatureNellaPagina(). */
+export const SFUMATURE = SFUMATURE_COMUNI + [m1, m2, m3, m4].map((m) => m.sfumature || '').join('');
 const TINTE = ['#FFC53D', '#F0524B', '#3F7CF0', '#2FA66A'];
 
 const ELENCO = [
@@ -67,4 +70,18 @@ const PER_ID = new Map(FIGURE.map((f) => [f.id, f]));
 export const figura = (id) => PER_ID.get(id) || null;
 export const nomeFigura = (id) => PER_ID.get(id)?.nome || String(id);
 /** Il disegno di una figura, pronto da mettere nella pagina (decorativo: il nome è scritto accanto). */
-export const disegnoFigura = (id, classe = 'mr-dis') => { const f = PER_ID.get(id); return f ? `<svg class="${classe}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${f.disegno}</svg>` : ''; };
+export const disegnoFigura = (id, classe = 'mr-dis') => { sfumatureNellaPagina(); const f = PER_ID.get(id); return f ? `<svg class="${classe}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${f.disegno}</svg>` : ''; };
+
+/**
+ * Le sfumature (luci, ombre, cielo, pelle…) stanno in un solo <svg> nascosto in fondo alla pagina, non dentro ogni
+ * carta: la stessa figura compare più volte e un id ripetuto dentro un elemento con display:none (le carte che la TV
+ * nasconde) non disegnerebbe la sfumatura. Lo strato ha misura zero ma non è display:none. Fuori dal browser non fa niente.
+ */
+let messe = false;
+export function sfumatureNellaPagina(){
+  if (messe || typeof document === 'undefined' || !document.body) return;
+  messe = true;
+  const d = document.createElement('div');
+  d.innerHTML = `<svg class="mr-sfumature" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>${SFUMATURE}</defs></svg>`;
+  document.body.append(d.firstChild);
+}

@@ -18,3 +18,4 @@ Thumbs.db
 .wrangler/
 # copie di lavoro degli agenti (git worktree)
 .claude/worktrees/
+tools/qa/out/
