@@ -145,3 +145,25 @@
   .tel-tavolo .t-striscia > .t-posto .targhetta { font-size: .9375rem; }
 }
 .tel-tavolo .t-striscia > .t-posto.turno::after { display: none; }   /* la fila che scorre taglierebbe l’alone */
+
+/* ---------- 8. Computer, Briscola in quattro: le carte giocate dentro il panno (difetto dell'11/12) ----------
+   Il posto in alto era una colonna (pedina, nome, dorsi: 130 px) e alla riga del centro ne restavano 162 per un mazzetto
+   di carte giocate alto 197: la carta di chi sta in basso toccava la sponda e a 1366×768 il conto del mazzo era
+   tagliato dal bordo. Ora il posto in alto è una riga bassa (pedina, nome, dorsi affiancati), come nella Scopa. Nelle
+   finestre basse (fino a 640 px di altezza) pedina e mazzetto sono un po' più piccoli. Solo qui: telefono e TV non cambiano. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila > .t-posto.p-alto { flex-direction: row; gap: 12px; padding: 6px 14px; }
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila > .t-posto.p-alto .chi { flex-direction: row; align-items: center; gap: 8px; }
+  /* sotto il mazzo il conto e il seme di briscola stanno uno sopra l'altro: in riga finivano sotto le carte giocate */
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila .bt-mazzo .bt-sotto { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
+@media (min-width: 900px) and (min-height: 560px) and (max-height: 640px) {
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila > .t-posto.p-alto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila .bt-centro { --cw: 56px; }
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila .bt-giocate { height: calc(var(--cw) * 2.5); }
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila .bt-mazzo:not(.finito) { align-self: flex-start; }
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila .bt-mazzo .bt-sotto { top: calc(100% + 4px); gap: 0; }
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila .bt-mazzo .bt-sotto .conta.piccola { height: 1.5rem; min-height: 0; }
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila .bt-giocata.p-basso { transform: translate(0, 27%) rotate(-3deg); }
+  .tel.gioco-briscola:not(.essenziale) .tel-tavolo div.bt.t-fila .bt-giocata.p-alto { transform: translate(0, -27%) rotate(4deg); }
+}
