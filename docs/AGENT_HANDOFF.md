@@ -1238,4 +1238,7 @@ giochi di Natale), carte del Mercante più realistiche. Motori e regole non tocc
   private, strumenti), con il collegamento in testa a §0. Controllato: nessuna modifica non salvata, nessuno stash;
   i rami locali fuori da `main` sono `prova/sigillo` (da non unire, nei bundle) e i rami dei gruppi del Mercante, già
   uniti. Nessun codice cambiato.
+- Errore mio: il commit `745daa5` (solo documenti) è partito dopo una corsa di `npm test` con 1 rossa su 1376, perché
+  il comando non si fermava sulle prove rosse. Rilanciate subito: 4 corse verdi di fila, la rossa non si ripete e il suo
+  nome non è stato salvato. Annotata nel checkpoint come prova instabile da trovare.
 

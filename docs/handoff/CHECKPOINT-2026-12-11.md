@@ -15,7 +15,8 @@ riprendere un altro»). Vale il repository: se questo file e il codice non torna
     prova, superata).
   I worktree in `.claude/worktrees/`, `~/wt-*` e nella cartella temporanea sono vecchi e vivono solo in questa
   macchina: si possono ignorare.
-- **Prove**: `npm test` 1376 verdi, 0 rosse (11/12/2026, su `e9f51c2`; `05a8197` cambia solo documenti).
+- **Prove**: `npm test` 1376 verdi, 0 rosse (11/12/2026, quattro corse sul commit `745daa5`). Una corsa precedente sullo
+  stesso codice ha dato 1 rossa che non si è ripetuta: c'è una prova instabile (§4).
 - **Ultimi passi** (diario completo in `docs/AGENT_HANDOFF.md` §10, passi 63 e 64):
   - passo 63: vista dinamica con tanti giocatori (`apps/hub/src/fuoco.js`/`.css`: in Trentuno, Cucù e Asino i posti
     che aspettano nascondono le carte coperte), fine con tanti giocatori in due o tre colonne sulla TV (`colonneFine`),
@@ -63,6 +64,7 @@ poi amici e classifiche. Nel dettaglio:
 | Figurine anche nei giochi non di Natale | da fare | `apps/hub/src/figurine.js` |
 | Pulsante in fondo a 360×640 in Sette e mezzo e Cucù («Sto», «Prossima mano») | sporge di 9-23 px, c'era già prima | `games/sette-e-mezzo`, `games/cucu` |
 | `tools/qa/visivo.mjs` non vede scritte sovrapposte nella stessa riga | da controllare la misura «sopra» | passo 64 |
+| Una prova instabile in `npm test` | 1 rossa su 1376 in una corsa dell'11/12, poi 4 corse verdi di fila; nome non salvato | salvare sempre l'uscita (`npm test > file`) e cercare `not ok` |
 | TV: Cast e alternative, verifica e guida | da fare | roadmap P1 |
 | Profilo, statistiche, storico, trofei e premi ironici | da fare | roadmap P2 |
 | Amici, inviti, classifiche | da fare | roadmap P3, G14 |
