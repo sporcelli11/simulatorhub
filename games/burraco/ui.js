@@ -330,9 +330,11 @@ export default {
     }
     const fresh = new Set(v.fresh || []);
     const chosen = new Set(cards);
+    // --nx: quante carte ha la fila più lunga (lo stile ne ricava la misura delle carte: ognuna mostra almeno 28 px)
+    let piuLunga = 1;
     const rows = v.covered[me]
       ? `<div class="bu-fila">${backHTML(FR52).repeat(Math.min(v.handCounts[me], 11))}</div>`
-      : (({ rows: lines, gaps }) => lines.map((row) => `<div class="bu-fila ${row.length > 6 ? 'bu-stretta' : row.length > 4 ? 'bu-media' : ''}" style="--nr:${row.length}">${row.map((c) => cardHTML(c, {
+      : (({ rows: lines, gaps }) => (piuLunga = Math.max(1, ...lines.map((row) => row.length)), lines).map((row) => `<div class="bu-fila ${row.length > 6 ? 'bu-stretta' : row.length > 4 ? 'bu-media' : ''}" style="--nr:${row.length}">${row.map((c) => cardHTML(c, {
         tag: 'button', extra: `${chosen.has(c) ? 'scelta' : ''} ${fresh.has(c) ? 'bu-nuova' : ''} ${gaps.has(c) ? 'bu-stacco' : ''}`,
         attrs: `type="button" data-play="${c}" aria-pressed="${chosen.has(c)}"`,
       })).join('')}</div>`).join(''))(rowsOf(hand, s.o));
@@ -341,7 +343,7 @@ export default {
       <span class="bu-scambio">${['seme', 'valore'].map((o) => `<button type="button" class="bu-ord ${s.o === o ? 'attiva' : ''}" data-play="o:${o}" aria-pressed="${s.o === o}" aria-label="Ordina per ${o}"><span>${o === 'seme' ? 'Seme' : 'Valore'}</span></button>`).join('')}</span>
       ${cards.length >= 2 ? `<button type="button" class="bu-pillola bu-via" data-play="via" aria-label="Abbassa le ${cards.length} carte alzate">${icona('chiudi')}Abbassa ${cards.length}</button>` : conta('carte', v.handCounts[me], `${count(v.handCounts[me], 'carta', 'carte')} in mano`, { piccola: true })}</div>`;
     return `${momento(hint, { turno: go, alto: true })}${tools}
-      <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''} ${hand.length > MANO_UNA_FILA ? 'bu-righe' : hand.length === MANO_UNA_FILA ? 'bu-11' : ''}" style="--nm:${v.covered[me] ? Math.min(v.handCounts[me], 11) : hand.length}"${pesca ? ` data-drop="${MANO}"` : ''}>${rows}</div>`;
+      <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''} ${hand.length > MANO_UNA_FILA ? 'bu-righe' : hand.length === MANO_UNA_FILA ? 'bu-11' : ''}" style="--nm:${v.covered[me] ? Math.min(v.handCounts[me], 11) : hand.length};--nx:${piuLunga}"${pesca ? ` data-drop="${MANO}"` : ''}>${rows}</div>`;
   },
 
   /** Tocco: una carta (la alza o la abbassa), l'ordine, «via» (abbassa tutte). Non manda mosse: { sel }. */

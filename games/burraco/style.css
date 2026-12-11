@@ -313,6 +313,29 @@
   .tel.compatto .bu-mano.bu-11 .bu-fila { --passo-m: min(calc(var(--cw) * .42), calc((100vw - 24px - var(--cw) * 1.25) / max(1, var(--nr) - 1))); margin: 0; }
   .tel.compatto .bu-mano.bu-11 .bu-fila + .bu-fila { margin: calc(var(--cw) * -.86) 0 0; }
 }
+/* la mano in due file da 12 carte in su (.bu-righe): ogni carta mostra sempre almeno 28 px, la
+   larghezza che un dito tocca senza sbagliare (B-2; prima con 20 carte a 360 px erano 27,6 e con 24 erano 19). --nx
+   (ui.js) è la fila più lunga. Finché si può le carte restano da 70 px; quando la fila si allunga rimpiccioliscono
+   fino a 56 px (la misura minima) e lo stacco tra i gruppi si chiude: così stanno senza scorrere 11 carte per fila a
+   360 px (22 in mano) e 12 a 390 (24 in mano). Oltre, il passo resta di 28 px e la mano scorre di lato dalla prima
+   carta, con una freccia sul bordo destro che lo dice (le carte hanno touch-action: pan-x, gesti.css). */
+@media (orientation: portrait) {
+  .tel.compatto .bu-mano.bu-righe {
+    --libero: calc(100vw - 24px - 28px * (var(--nx, 9) - 1));
+    --cw: max(56px, min(70px, calc(var(--libero) / 1.25)));
+    --stacco: max(0px, min(calc(var(--cw) * .06), calc((var(--libero) - var(--cw)) / 4))); }
+  /* la mano ora taglia ciò che esce in alto: il rientro tiene la carta alzata con il suo anello */
+  .tel.compatto .bu-mano.bu-righe { align-items: flex-start; padding-top: calc(var(--cw) * .16 + 4px); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .tel.compatto .bu-mano.bu-righe::-webkit-scrollbar { display: none; }
+  .tel.compatto .bu-mano.bu-righe .bu-fila { --passo-m: max(28px, min(calc(var(--cw) * .42), calc((100vw - 24px - var(--cw) - 4 * var(--stacco)) / max(1, var(--nr) - 1)))); margin: 0 auto; }
+  .tel.compatto .bu-mano.bu-righe .bu-fila + .bu-fila { margin: calc(var(--cw) * -.86) auto 0; }
+  .tel.compatto .bu-mano.bu-righe .bu-fila .carta.bu-stacco { margin-left: calc(var(--passo-m) - var(--cw) + var(--stacco)); }
+  /* la freccia: larga zero finché la fila più lunga sta nello schermo */
+  .tel.compatto .bu-mano.bu-righe::before { content: '\203A'; order: -1; flex: none; align-self: flex-end; position: -webkit-sticky; position: sticky; right: 0; z-index: 30; box-sizing: border-box;
+    width: max(0px, min(22px, calc((28px * (var(--nx, 9) - 1) + 56px - 100vw + 24px) * 22))); height: calc(var(--cw) * 1.1); margin-bottom: calc(var(--cw) * -1.1); overflow: hidden;
+    display: flex; align-items: center; justify-content: flex-end; color: var(--oro-200, #f6d488); font: 700 1.5rem/1 var(--font-testi);
+    background: linear-gradient(270deg, rgba(4, 18, 13, .88), rgba(4, 18, 13, 0)); pointer-events: none; }
+}
 /* telefoni bassi (640): barra e riga del momento più strette, così i giochi calati hanno più posto */
 @media (orientation: portrait) and (max-height: 700px) {
   .tel.compatto .tel-barra { padding-top: .25rem; }
