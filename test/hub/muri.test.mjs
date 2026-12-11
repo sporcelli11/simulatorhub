@@ -154,7 +154,7 @@ async function tavolo(nomi, gioco){
 /** Anna e posti-1 computer giocano a id; a ogni mossa del computer (tick) si controlla che la vista che riceve sia quella
  *  che riceverebbe un telefono seduto al suo posto e che scelga tra le mosse valide di quel posto. Restituisce le viste
  *  date al computer. tutta: fino alla fine della partita (altrimenti bastano le prime 6 mosse del computer). */
-async function provaVistaDelComputer(id, posti, { tutta = false } = {}){
+async function provaVistaDelComputer(id, posti, { tutta = false, giro = 0 } = {}){
   const visti = [];
   const spia = { ...GAMES, [id]: { ...GAMES[id], bot: (view, legal, opts) => { visti.push({ view, legal }); return GAMES[id].bot(view, legal, opts); } } };
   const { table, atts } = await tavolo(['Anna'], id);
@@ -181,6 +181,9 @@ async function provaVistaDelComputer(id, posti, { tutta = false } = {}){
     const sueMosse = comeTelefono(suo).legal.map((a) => JSON.stringify(a));
     for (const a of v.legal) assert.ok(sueMosse.includes(JSON.stringify(a)), `${id} in ${posti}: ${JSON.stringify(a)} non è una mossa valida del suo posto`);
   }
+  // una partita può finire prima che il computer giochi (Asino in due: ad Anna resta una carta, pesca la gemella ed è
+  // finita): è una partita valida, se ne prova un'altra
+  if (!visti.length && table.phase !== 'partita' && giro < 5) return provaVistaDelComputer(id, posti, { tutta, giro: giro + 1 });
   assert.ok(visti.length > 0, `${id} in ${posti}: il computer ha giocato almeno una volta`);
   if (tutta) assert.notEqual(table.phase, 'partita', `${id} in ${posti}: la partita è arrivata alla fine`);
   return visti;
