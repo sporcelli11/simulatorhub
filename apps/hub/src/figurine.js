@@ -14,7 +14,7 @@ const F = {
     <rect x="12" y="48" width="40" height="7" rx="2" fill="${LEGNO}" stroke="${INK}" stroke-width="2"/>
     <g class="fg-colpo"><path d="M14 46L10 40M32 44V37M50 46L54 40" stroke="${ORO}" stroke-width="3" stroke-linecap="round"/></g>
     <g class="fg-martello"><path d="M27 37L50 9" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M27 37L50 9" stroke="${LEGNO}" stroke-width="3.6" stroke-linecap="round"/>
-    <rect x="15" y="31" width="24" height="12" rx="3" fill="#B97A3F" stroke="${INK}" stroke-width="2" transform="rotate(40 27 37)"/></g>`,
+    <path d="M21.7 24.7L40 40.1L32.3 49.3L14 33.9Z" fill="#B97A3F" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></g>`,
   // Asino: la testa dell'asino che muove le orecchie (chi resta con l'asino)
   asino: `<g class="fg-orecchio-s"><path d="M20 22C14 10 14 4 18 2C24 6 26 14 26 22Z" fill="#9C9AA3" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M20 18C17 11 17 7 19 5C22 8 23 13 23 18Z" fill="#E7B9C2"/></g>
     <g class="fg-orecchio-d"><path d="M44 22C50 10 50 4 46 2C40 6 38 14 38 22Z" fill="#9C9AA3" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M44 18C47 11 47 7 45 5C42 8 41 13 41 18Z" fill="#E7B9C2"/></g>
