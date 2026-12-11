@@ -222,6 +222,25 @@
 .tv-tavolo div.sm.sm-molti .sm-posto { gap: .3vh 1vw; }
 .tv-tavolo div.sm.sm-molti .sm-nome { font-size: 1em; }
 .tv-tavolo div.sm.sm-molti .sm-posto .pedina.avatar { width: 1.9rem; height: 1.9rem; }
+/* difetto dell'11/12: con tre righe a posto (gettoni, «Sballato», punti) le pillole si toccavano (1-3 px) e a mano
+   finita, quando esito, gettoni presi e punti andavano a capo, i gettoni finivano sopra l'esito (la riga dello stato
+   aveva min-height 0 e la griglia la schiacciava). Ora lo stato è una griglia sua: esito e gettoni presi o persi su
+   una riga (il segno del gettone lì non serve: sta sopra, accanto al totale), i punti sotto; la riga non si schiaccia;
+   pillole e pedina un po' più basse perché tra una riga e l'altra restino sempre .8vh, anche con i gettoni in gioco
+   della posta libera (cinque righe). */
+.tv-tavolo div.sm.sm-molti .sm-posto { gap: .8vh 1vw; }
+.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center; gap: .8vh 6px; min-height: auto; }
+.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato:empty { display: none; }
+.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato > :last-child { grid-column: 1 / -1; }
+.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato .sm-breve { display: contents; }
+.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato .conta-piu .ico, .tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato .conta-meno .ico { display: none; }
+.tv-tavolo div.sm.sm-molti .sm-posto .conta.piccola, .tv-tavolo div.sm.sm-molti .sm-posto .targhetta { height: 1.3rem; min-height: 0; box-sizing: border-box; display: inline-flex; align-items: center; margin: 0; }
+.tv-tavolo div.sm.sm-molti .sm-posto .pedina.avatar { width: 1.6rem; height: 1.6rem; }
+/* in 11 e 12 (sei targhe per fila, più strette): esito e gettoni vinti non ci stanno affiancati e finivano sulle carte;
+   qui vanno uno sotto l'altro, con le file un po' più vicine perché la targa li contenga tutti */
+.tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto { gap: .5vh 1vw; }
+.tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto > .sm-stato { grid-template-columns: auto; gap: .5vh 6px; }
+.tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto .conta.piccola, .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto .targhetta { height: 1.2rem; }
 /* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
    Prima era la riga del telefono al centro di un panno largo: carte da 64 px e, sotto, la mano in colonna che teneva
    più di metà schermo. Ora punti e pulsanti dei gettoni stanno accanto alle tue carte (la mano è più bassa), il panno
