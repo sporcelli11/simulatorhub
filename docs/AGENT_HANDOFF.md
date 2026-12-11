@@ -1242,3 +1242,29 @@ giochi di Natale), carte del Mercante più realistiche. Motori e regole non tocc
   il comando non si fermava sulle prove rosse. Rilanciate subito: 4 corse verdi di fila, la rossa non si ripete e il suo
   nome non è stato salvato. Annotata nel checkpoint come prova instabile da trovare.
 
+
+### Passo 65 · 11/12/2026 sera · Ripresa: audit, pubblicazione ripartita, prove svelte, controllo prima dell'apertura
+
+Agente `audit-ripresa` (bacheca, messaggi dell'11/12 dalle 15:53).
+
+- **Pubblicazione**: Workers Builds falliva a ogni push da `4d630d0` (10/12). L'utente ha ricollegato GitHub; da
+  `6757769` la build di Cloudflare riesce di nuovo. Il sito pubblicato non è stato aperto da questa sessione (rete
+  chiusa): da controllare a mano.
+- **Prove**: la prova dei gesti teneva da parte niente e ridisegnava il Mercante (250 kB) decine di volte per stato:
+  ora il disegno di ogni stato si tiene da parte (`test/hub/gesti-giochi.test.mjs`, `disegno()`), da 59 a 5 secondi;
+  `npm test` da 78 a 41 secondi. Prova dei muri: se la partita finisce prima che il computer giochi (Asino in due) se
+  ne prova un'altra; la causa è un'ipotesi, il caso raro non è stato ripetuto.
+- **Prove nel browser** (11/12, su `e9c5acb`): `e2e:hub`, `e2e:giochi`, `e2e:prova` verdi. `e2e:design` aveva 16
+  problemi su 188 pagine, due cause: il motto della Home sotto il contrasto 4,5 (ora `--oro-300`) e due scritte
+  sovrapposte sulla tessera dei Mimi (giocatori: «da 4 a 20»). Ora 188 pagine senza problemi.
+- **Pulsante che sporge a 360×640 in Sette e mezzo e Cucù**: non ripetuto con `tools/qa/visivo.mjs` a 3, 4, 8 e 12
+  posti (0 difetti). Lo strumento guarda quattro momenti della partita: non è una prova che non succeda mai.
+- **Quiz**: 125 domande rilette da un secondo agente, nessun errore trovato (a memoria, senza fonti).
+- **Pagine private**: l'utente ha chiesto di toglierle dall'account. Tre cancellate senza copia per errore
+  dell'agente; quattro copiate in `docs/handoff/pagine-private/` (LEGGIMI lì). I link `claude.ai/artifact/…` di questo
+  file possono non aprirsi più. **Le decisioni dell'utente non si mostrano più in pagine private su questo account**
+  finché non dice altro: schermate nel repository o in chat.
+- **Non fatto**: vista dinamica negli altri giochi, figurine nei giochi non di Natale, guida TV e Cast, profilo e
+  statistiche, amici e classifiche, scelta sulla Scopa in quattro a 360×640, aggiornamenti di Dependabot (PR 1 e 2,
+  nessuna vulnerabilità nota oggi).
+- **Non verificato**: telefoni e TV veri, il sito pubblicato. DA VERIFICARE SU IPHONE.
