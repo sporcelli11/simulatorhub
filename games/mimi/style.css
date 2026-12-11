@@ -105,3 +105,7 @@
   .tel.gioco-mimi:not(.essenziale) > .tel-mano > * { box-sizing: border-box; width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
   .tel.gioco-mimi:not(.essenziale) .tel-mano .mm-parola { flex: none; min-height: 8rem; }
 }
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   In basso a destra la pagina della TV scrive l'impronta del mazzo: il tavolo dei Mimi arrivava fino in fondo al panno
+   e il riquadro degli Azzurri ci finiva sotto. Qui il tavolo si ferma prima. `div.mm` vince sulle regole di prima. */
+.tv-tavolo div.mm { box-sizing: border-box; padding-bottom: 6.5vh; }

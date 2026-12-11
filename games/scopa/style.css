@@ -257,3 +257,21 @@
 }
 /* telefono, in due: la targa in alto ha un po' d'aria attorno a pedina e dorsi */
 .tel-tavolo .sc.n2 > .sc-posto.p-alto { padding: 4px 8px; }
+
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Ai posti i tre conti (scope, carte prese, punti) restano col segno e il numero, senza la parola ripetuta a ogni
+   posto; ai lati stanno su una riga. Il mazzo ha il solo numero. Il racconto dell'ultima presa («Anna prende 2 + 4 con
+   il 6») non c'è: finiva sotto le carte in tavola, e la presa si vede già (carta giocata e pedina a sinistra, carte
+   prese segnate). `div.sc` vince sulle regole di prima senza riscriverle. */
+.tv-tavolo div.sc .sc-posto .conta-parola, .tv-tavolo div.sc .sc-mazzo .conta-parola { display: none; }
+.tv-tavolo div.sc .sc-posto .sc-prese { flex-wrap: nowrap; }
+.tv-tavolo div.sc .sc-posto .sc-prese .conta { font-size: 1.15em; }
+.tv-tavolo div.sc .sc-nome { font-size: 1.15em; }
+.tv-tavolo div.sc .sc-presa-riga { display: none; }
+/* ai lati la riga dei tre conti resta dentro il panno: pillole più strette */
+.tv-tavolo div.sc .sc-posto.p-sinistra .sc-prese .conta, .tv-tavolo div.sc .sc-posto.p-destra .sc-prese .conta { font-size: .95em; padding: 0 .4rem; gap: .25rem; }
+.tv-tavolo div.sc .sc-posto.p-sinistra .sc-prese, .tv-tavolo div.sc .sc-posto.p-destra .sc-prese { gap: .25rem; }
+/* il mazzo sta a destra della tavola, non sotto: con due file di carte (da 6 in su) la tavola finiva sotto la targa in
+   alto e il mazzo sopra quella in basso */
+.tv-tavolo div.sc .sc-centro.sc-gioco { grid-template-columns: auto auto auto; }
+.tv-tavolo div.sc .sc-mazzo { grid-area: 1 / 3 / 3 / 4; align-self: center; margin-left: 2vw; }

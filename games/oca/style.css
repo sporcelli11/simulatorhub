@@ -83,3 +83,17 @@
 .oc-mano-fatto { margin: 0; min-height: 1.3em; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--attenzione-testo); }
 .btn.oc-lancia { width: 100%; min-height: 4rem; font-size: var(--fs-5); }
 .btn.oc-lancia .oc-dis { position: static; width: 2.25rem; height: 2.25rem; }
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   A sinistra restano i dadi, più grandi, e una riga per giocatore con pedina e nome (e «Salta», «Pozzo», «Prigione»
+   se è fermo): il numero della casella non c'è, lo dice la pedina sul tabellone. Da cinque giocatori in su il riquadro
+   del via non c'è: otto pedine grandi su due file ne uscivano. Chi non è ancora partito si vede nell'elenco e la sua
+   pedina compare sul tabellone al primo lancio; l'elenco prende tutta l'altezza. Fino a quattro il via resta com'era.
+   `div.oc` vince sulle regole di prima senza riscriverle. */
+.tv-tavolo div.oc .oc-dove { display: none; }
+.tv-tavolo div.oc .oc-dado { width: 11vh; height: 11vh; }
+.tv-tavolo div.oc .oc-dadi-vuoti .oc-dis { height: 11vh; }
+.tv-tavolo div.oc .oc-posti { gap: .8vh; }
+.tv-tavolo div.oc .oc-posti li { flex-basis: 6.6vh; font-size: 1.15em; }
+.tv-tavolo div.oc.oc-tanti .oc-lato { grid-row: 1 / span 2; }
+.tv-tavolo div.oc.oc-tanti .oc-via { display: none; }
+.tv-tavolo div.oc.oc-tanti .oc-ped.oc-al-via { opacity: 0; }

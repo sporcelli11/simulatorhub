@@ -143,3 +143,37 @@ button.nc-riga:active { background: var(--superficie-bassa); }
   .tel.gioco-nomi-cose-citta:not(.essenziale) .tel-tavolo { padding-top: var(--spazio-2); padding-bottom: var(--spazio-1); }
   .tel.gioco-nomi-cose-citta:not(.essenziale) .nc-lettera { font-size: max(2.5rem, min(3.5rem, 7vh)); }
 }
+
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   I punti di ognuno stanno accanto al suo nome (`.nc-tot`, scritto da ui.js), anche mentre si scrive: la classifica a
+   destra, che ripeteva tutti i nomi, sulla TV non c'è e il suo posto va alle parole, più grandi. Chi non ha scritto
+   niente ha un trattino al posto della targhetta «Niente»; la parola che non vale è barrata, senza la targhetta
+   accanto («Non vale», «Non con E»). Ogni riquadro ha due righe: nome e punti, parola e punti presi.
+   Pochi giocatori stanno al centro, non a sinistra. `div.nc` vince sulle regole di prima senza riscriverle. */
+.nc-tot { flex: none; font: 400 1.15em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.tv-tavolo div.nc .nc-classifica { display: none; }
+.tv-tavolo div.nc .nc-voci { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vh 1.2vw; }
+.tv-tavolo div.nc.nc-pochi .nc-voci { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3vh 2vw; }
+.tv-tavolo div.nc.nc-tanti .nc-voci { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1vh .8vw; }
+.tv-tavolo div.nc .nc-voce { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; gap: .5vh .6em; font-size: 1.3em; padding: 1.6vh 1.2vw; }
+.tv-tavolo div.nc.nc-pochi .nc-voce { font-size: 1.6em; padding: 2.4vh 1.6vw; }
+.tv-tavolo div.nc.nc-molti .nc-voce { font-size: 1.2em; padding: 1.2vh 1vw; }
+.tv-tavolo div.nc.nc-tanti .nc-voce { font-size: 1.05em; padding: .8vh .7vw; }
+.tv-tavolo div.nc .nc-voce .nc-chi { grid-column: 1; grid-row: 1; font-size: 1em; }
+.tv-tavolo div.nc .nc-voce .nc-tot { grid-column: 2; grid-row: 1; justify-self: end; }
+.tv-tavolo div.nc .nc-voce .nc-parola { grid-column: 1; grid-row: 2; font-size: 1.5em; min-height: 1.1em; }
+.tv-tavolo div.nc .nc-voce .nc-esito { grid-column: 2; grid-row: 2; min-height: 0; justify-self: end; }
+.tv-tavolo div.nc .nc-annullata .nc-esito, .tv-tavolo div.nc .nc-iniziale .nc-esito { display: none; }
+.tv-tavolo div.nc .nc-annullata .nc-parola, .tv-tavolo div.nc .nc-iniziale .nc-parola { grid-column: 1 / -1; }
+.tv-tavolo div.nc .nc-vuota .nc-esito { display: none; }
+.tv-tavolo div.nc .nc-vuota .nc-parola::before { content: '\2014'; }
+.tv-tavolo div.nc .nc-posti { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2vh 1.2vw; }
+.tv-tavolo div.nc .nc-posto { box-sizing: border-box; flex: 0 0 23%; flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 1vh .6em; font-size: 1.3em; padding: 1.6vh 1.2vw; }
+.tv-tavolo div.nc.nc-molti .nc-posto { flex-basis: 18.5%; font-size: 1.15em; }
+.tv-tavolo div.nc.nc-tanti .nc-posto { flex-basis: 13%; font-size: 1em; padding: .8vh .6vw; }
+.tv-tavolo div.nc .nc-posto { align-content: flex-start; align-items: center; }
+.tv-tavolo div.nc .nc-posto .nc-chi { flex: 1 1 60%; }
+.tv-tavolo div.nc .nc-posto .nc-scritte { flex: 1 1 50%; justify-content: flex-start; gap: .35em; }
+.tv-tavolo div.nc .nc-posto .nc-scritte i { width: .8em; height: .8em; }
+/* il totale accanto al nome serve solo sulla TV (dove la classifica non c'è): sul telefono resta la classifica */
+.tel-tavolo .nc-tot { display: none; }

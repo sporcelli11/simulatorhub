@@ -144,3 +144,16 @@ button.tr-pesca { cursor: pointer; outline: 3px solid var(--oro-400); outline-of
 @media (min-width: 1200px) and (min-height: 600px) {
   .tel.gioco-trentuno:not(.essenziale) .tel-tavolo .tr-carte { display: flex; justify-content: center; width: 100%; min-height: 0; gap: 0; }
 }
+/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
+   Ai posti le vite hanno il cuore e il numero, senza la parola ripetuta; mazzo e pozzo non hanno il nome sotto (il
+   mazzo è un dorso, il pozzo la carta scoperta) e il mazzo ha il solo numero. Il racconto dell'ultima mossa non c'è:
+   chi ha bussato ha la sua targhetta, il turno è nella riga sotto il tavolo. A fine mano la frase con chi perde la
+   vita resta. Le carte sono più grandi. `div.tr` vince sulle regole di prima senza riscriverle. */
+.tv-tavolo div.tr .conta-parola, .tv-tavolo div.tr .tr-pila-nome { display: none; }
+.tv-tavolo div.tr:not(.tr-aperte) .tr-ultima { display: none; }
+.tv-tavolo div.tr .tr-centro { --cw: min(9.5vw, 18vh); }
+.tv-tavolo div.tr .tr-posto { --cw: min(7vw, 16vh); }
+.tv-tavolo div.tr.tr-r2 .tr-posto { --cw: min(4.8vw, 9vh); }
+.tv-tavolo div.tr.tr-c4 .tr-posto { --cw: min(4.5vw, 9vh); }
+.tv-tavolo div.tr .tr-nome { font-size: 1.15em; }
+.tv-tavolo div.tr .tr-dati .conta { font-size: 1.15em; }
