@@ -60,11 +60,13 @@ const togli = (st, i) => legalOf(st).find((a) => a.type === 'togli' && a.i === i
 const apri = (st) => legalOf(st).find((a) => a.type === 'apri') || null;
 
 /** Un gioco calato: carte sovrapposte; sul jolly la carta che rappresenta. drop: punti d'arrivo dei gesti (il gioco, il jolly). */
-function meldHTML(m, { drop = false, small = false } = {}){
+/** di: il nome di chi l'ha calato, scritto dentro il primo gioco di ognuno; si vede solo sul telefono in verticale, dove
+ *  i giochi di tutti stanno in un'unica fila che va a capo (style.css): così il nome non resta mai solo in fondo a una riga. */
+function meldHTML(m, { drop = false, small = false, di = '' } = {}){
   const cards = m.cards.map((c) => (isJolly(c.id)
     ? `<span class="s4-jolly"${drop ? ` data-drop="${sulJolly(m.id)}"` : ''}>${cardHTML(c.id)}<span class="s4-vale">${shortName(c.as)}</span></span>`
     : cardHTML(c.id))).join('');
-  return `<div class="s4-gioco${small ? ' s4-piccolo' : ''}"${drop ? ` data-drop="${suGioco(m.id)}"` : ''} role="group" aria-label="${meldLabel(m)}">${cards}</div>`;
+  return `<div class="s4-gioco${small ? ' s4-piccolo' : ''}${di ? ' s4-con-nome' : ''}"${drop ? ` data-drop="${suGioco(m.id)}"` : ''} role="group" aria-label="${meldLabel(m)}">${di ? `<span class="s4-di-qui" aria-hidden="true">${esc(di)}</span>` : ''}${cards}</div>`;
 }
 const meldLabel = (m) => `${m.kind === 'scala' ? 'scala' : 'combinazione'}: ${m.cards.map((c) => shortName(c.as)).join(' ')}`;
 
@@ -253,13 +255,13 @@ export default {
     // l'apertura (13 §5, livello 2) si annuncia accanto ai giochi di chi ha aperto
     const apre = (p) => (v.last?.type === 'apri' && v.last.seat === p ? scena({ livello: 2, titolo: 'Apertura', sotto: st.me?.seat === p ? '' : nameOf(st, p), chiave: `s4-${v.hand}-${v.last.n}-apri` }) : '');
     const groups = owners.map((p) => {
-      const giochi = v.melds.filter((m) => m.owner === p).map((m) => meldHTML(m, { drop: mio })).join('')
+      const giochi = v.melds.filter((m) => m.owner === p).map((m, i) => meldHTML(m, { drop: mio, di: i ? '' : nameOf(st, p) })).join('')
         + (mio && p === me ? `<button class="s4-nuovo" type="button" data-drop="${NUOVO}" aria-label="${v.opened[me] ? 'Nuovo gioco' : 'Prepara l’apertura'}">${icona('piu')}</button>` : '');
       return giochi ? `<div class="s4-gruppo">${apre(p)}<span class="s4-di">${esc(nameOf(st, p))}</span><div class="s4-giochi">${giochi}</div></div>` : '';
     }).join('');
     const pozzo = v.pozzo ? cardHTML(v.pozzo) : '<span class="s4-vuoto"></span>';
     const centre = v.summary && (v.phase === 'riepilogo' || v.phase === 'over') ? summaryHTML(st)
-      : `<div class="s4-calate" role="group" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}</div>`;
+      : `<div class="s4-calate" data-scorre role="group" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}</div>`;
     const d = misuraTV(v, owners, Array.from({ length: n }, (_, p) => nameOf(st, p)));
     return `<div class="s4 s4-n${n}${d.col > 1 ? ' s4-col2' : ''}" style="--s4-k:${d.k}">
       <div class="s4-giocatori">${players(st)}</div>

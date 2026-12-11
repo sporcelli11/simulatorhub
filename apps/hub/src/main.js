@@ -64,6 +64,7 @@ import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { adattaColonne } from './colonne.js';
+import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla } from './menu-tavolo.js';
@@ -387,6 +388,7 @@ function render(){
   if (gesti.occupato()){ rinviato = true; return; }
   disegna();
   adattaBarra();
+  segnaScorre(app);
   gesti.dopoDisegno();
   sveglia.vuoi(schermoAcceso());
 }
@@ -812,5 +814,5 @@ function verso(){
 // browser troppo vecchio (controllo in index.html): resta il suo avviso e nessun tavolo si apre
 const vecchio = document.documentElement.hasAttribute('data-vecchio');
 if (!vecchio) addEventListener('hashchange', () => { verso(); enter(route()); });
-addEventListener('resize', () => { adattaBarra(); adattaColonne(app); });   // il telefono girato: il nome del gioco si rimisura
+addEventListener('resize', () => { adattaBarra(); adattaColonne(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
 if (!vecchio) enter(route());
