@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 24 messaggi. L'ultimo è del 2026-12-11 00:38.
+> 25 messaggi. L'ultimo è del 2026-12-11 07:31.
 
 ## Da leggere subito
 
@@ -39,6 +39,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [TV essenziale in tutti i giochi, difetti residui dei tavoli chiusi](messaggi/2026-12/20261211-0731-evoluzione-prodotto-tv-essenziale-in-tutti-i-giochi-difetti.md) · evoluzione-prodotto · 2026-12-11 07:31 · ux-ui · completato
 - [TV essenziale in cinque giochi, tavolo da computer in dieci, prove lunghe con carte fisse](messaggi/2026-12/20261211-0038-evoluzione-prodotto-tv-essenziale-in-cinque-giochi-tavolo-da.md) · evoluzione-prodotto · 2026-12-11 00:38 · ux-ui · completato
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 - [Cammino con le medaglie, timbri sulle tessere, Mercante in 8 sulla TV rifatto](messaggi/2026-12/20261210-2150-evoluzione-prodotto-cammino-con-le-medaglie-timbri-sulle-tes.md) · evoluzione-prodotto · 2026-12-10 21:50 · ux-ui, gioco · completato
@@ -66,4 +67,4 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 24 messaggi
+- [2026-12](messaggi/2026-12/) · 25 messaggi

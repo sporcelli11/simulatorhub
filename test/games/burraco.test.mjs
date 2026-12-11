@@ -612,7 +612,7 @@ test('burraco ui: pulsanti pesca, raccogli, avanti; disegno di tavolo e mano in 
     playOut(m, (legal, seat) => chooseMove(m.view(seat), legal, { rnd }), (mm) => {
       const s = mm.state();
       const tv = ui.table(stOf(mm, null));
-      assert.match(tv, /class="bu n\d"/);
+      assert.match(tv, /class="bu n\d[ "]/);
       for (const c of s.hands.flat()) if (!s.melds.some((x) => x.cards.includes(c))) assert.ok(!tv.includes(`data-card="${c}"`), 'la TV non mostra carte in mano');
       for (let seat = 0; seat < n; seat++){
         const st = stOf(mm, seat);

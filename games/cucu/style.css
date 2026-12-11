@@ -175,3 +175,10 @@
   .tel.gioco-cucu:not(.essenziale) .cu-mazzo .carta { box-shadow: -3px -3px 0 #FFFDF6, -4px -4px 0 rgba(31, 26, 22, .5), 0 2px 0 rgba(0, 0, 0, .25); }
   .tel.gioco-cucu:not(.essenziale) .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
 }
+/* computer in una finestra bassa (da 560 a 640 px): la mano usciva di 13-22 px sotto il bordo. Carte della mano, mazzo
+   e carte dei posti un po' più basse, solo qui. */
+@media (min-width: 900px) and (min-height: 560px) and (max-height: 640px) {
+  .tel.gioco-cucu:not(.essenziale) .cu-mia { --cw: 9.5vh; }
+  .tel.gioco-cucu:not(.essenziale) .cu-mazzo { --cw: 8vh; }
+  .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r1, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r2 { --cu-pc: 60px; }
+}

@@ -104,7 +104,7 @@ async function runGame(id){
         const cards = p.locator('.tel-mano [data-play]:not([aria-disabled="true"]):not([disabled])');
         const buttons = [];
         for (const h of await p.locator('.tel [data-act]:not([disabled])').elementHandles()){
-          if (!NAV.has(await h.getAttribute('data-act'))) buttons.push(h);
+          if (!NAV.has(await h.getAttribute('data-act')) && await h.isVisible()) buttons.push(h);   // un pulsante nascosto non si tocca
         }
         const nc = await cards.count();
         if (!nc && !buttons.length) continue;
@@ -123,7 +123,7 @@ async function runGame(id){
           const na = (await scelta.count()) ? await accesi.count() : 0;
           if (na) await accesi.nth(Math.floor(Math.random() * na)).click().catch(() => {});
         } else {
-          await buttons[Math.floor(Math.random() * buttons.length)].click().catch(() => {});
+          await buttons[Math.floor(Math.random() * buttons.length)].click({ timeout: 3000 }).catch(() => {});
         }
         moves++; did = true;
         if (moves === Math.floor(MOVES / 2)){

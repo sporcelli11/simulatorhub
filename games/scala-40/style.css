@@ -317,3 +317,11 @@
   .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-posto { padding: 6px 12px; gap: 4px 10px; }
   .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-posto .chi-nome { font-size: 1.0625rem; }
 }
+/* computer in una finestra bassa (da 560 a 640 px): la mano usciva di 13 px. Carte della mano più basse, solo qui. */
+@media (min-width: 900px) and (min-height: 560px) and (max-height: 640px) {
+  .tel.gioco-scala-40:not(.essenziale) .s4-mano { --cw: 9vh; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-mazzi { --cw: 7.5vh; gap: 10px; }
+  /* Finestra bassa: il nome e il conto accanto al mazzo, così il conto non esce dal tavolo. */
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-mazzo { flex-direction: row; gap: 6px; }
+  .tel.gioco-scala-40:not(.essenziale) .tel-tavolo .s4-mazzo-dati { align-items: flex-start; }
+}
