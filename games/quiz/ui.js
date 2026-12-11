@@ -6,6 +6,7 @@
 // Tocchi: data-act="rispondi:2", "chiudi", "avanti".
 import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, rigaFine, tuoTurno, valoreFine, chiRiga, voceChi, pedina, nomeDi, computerDi, conta, capoChi, chiFa } from '../../apps/hub/src/frasi.js';
+import { colonneFine } from '../../apps/hub/src/fuoco.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
@@ -127,6 +128,6 @@ export default {
     const max = Math.max(...r.points);
     const titolo = r.draw ? `Primi pari con ${puntiTesto(max)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nomeDi(st, r.winners[0]))}`;
     return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2>
-      <ol class="fine-punti">${classifica(r.points).map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${puntiTesto(r.points[p])}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(r.points[p])}</li>`).join('')}</ol>`;
+      <ol class="fine-punti${colonneFine(classifica(r.points).length)}">${classifica(r.points).map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${puntiTesto(r.points[p])}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(r.points[p])}</li>`).join('')}</ol>`;
   },
 };

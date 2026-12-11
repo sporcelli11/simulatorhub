@@ -143,15 +143,16 @@
 .tv-tavolo .sm-molti .sm-banco.t-posto { padding: 1vh 2vw; }
 /* da 8 giocatori (.sm-molti, due file di targhe): nella targa a sinistra pedina e nome, i gettoni e lo stato (che a
    mano finita va a capo: esito, gettoni presi o persi, punti), a destra le carte. In colonna, con tre pillole di
-   stato, le scritte finivano una sull'altra e sopra le carte. */
-.tv-tavolo .sm.sm-molti .sm-posto { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto auto auto 1fr; justify-content: stretch; justify-items: center;
+   stato, le scritte finivano una sull'altra e sopra le carte. Il nome sta da solo nella prima riga, largo quanto la
+   targa: accanto alle carte di chi è di turno diventava «B…» (audit visivo dell'11/12/2026, 12 giocatori). */
+.tv-tavolo .sm.sm-molti .sm-posto { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto auto auto 1fr; justify-content: stretch; justify-items: center;
   align-items: center; gap: .6vh 1vw; }
 .tv-tavolo .sm.sm-molti .sm-posto > * { grid-column: 1; margin: 0; }
-.tv-tavolo .sm.sm-molti .sm-posto > .sm-chi { grid-row: 2; flex-wrap: nowrap; max-width: 100%; }
+.tv-tavolo .sm.sm-molti .sm-posto > .sm-chi { grid-column: 1 / -1; grid-row: 1; flex-wrap: nowrap; max-width: 100%; }
 .tv-tavolo .sm.sm-molti .sm-posto > .sm-gettoni, .tv-tavolo .sm.sm-molti .sm-posto > .sm-stato:empty + .sm-gettoni { grid-column: 1; grid-row: 3; justify-self: center; }
 .tv-tavolo .sm.sm-molti .sm-posto > .sm-stato { grid-column: 1; grid-row: 4; justify-self: center; min-height: 0; }
 .tv-tavolo .sm.sm-molti .sm-posto > .sm-posta { grid-row: 5; min-height: 0; }
-.tv-tavolo .sm.sm-molti .sm-posto > .sm-carte { grid-column: 2; grid-row: 1 / 7; }
+.tv-tavolo .sm.sm-molti .sm-posto > .sm-carte { grid-column: 2; grid-row: 2 / 7; }
 .tv-tavolo .sm.sm-molti .sm-posto > .sm-cambiata { grid-column: 2; grid-row: 6; }
 .tv-tavolo .sm.sm-molti.sm-c4 .sm-posto { --sm-spazio: calc(((94vw - 3vw) / 4 - 2 * var(--spazio-1) - 8px) * .42); }
 .tv-tavolo .sm.sm-molti.sm-c5 .sm-posto { --sm-spazio: calc(((94vw - 4vw) / 5 - 2 * var(--spazio-1) - 8px) * .42); }

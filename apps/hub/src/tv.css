@@ -100,6 +100,10 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-fine .fine-titolo { max-width: calc(80vw - 7.75rem); }
 .tv-fine .fine.due .fine-titolo { max-width: calc(100% - 1.75rem); }
 .tv-fine .fine-punti { font-size: 1.3em; } .tv-fine .fine-punti li { min-height: 3.25rem; }
+/* con tanti giocatori la classifica va in colonne (colonneFine in fuoco.js): due da 6 righe, tre da 11, lette per righe */
+.tv-fine .fine-punti.fine-due, .tv-fine .fine-punti.fine-tre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.5rem; }
+.tv-fine .fine-punti.fine-tre { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem 1rem; font-size: 1.05em; }
+.tv-fine .fine-punti.fine-due li, .tv-fine .fine-punti.fine-tre li { min-height: 2.75rem; margin: 0; }
 .tv-fine .dettagli > summary { display: none; }
 .tv-fine-nota { display: flex; align-items: center; justify-content: center; gap: .5rem; font: var(--peso-forte) 1rem/1.2 var(--font-testi); color: var(--testo); }
 .tv-fine-nota .ico { width: 1.25em; height: 1.25em; color: var(--oro-400); }

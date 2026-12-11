@@ -10,6 +10,7 @@
 // carte (punto d'arrivo «mano») o lo si tocca. Restano pulsanti le scelte che non sono una carta: gettoni, «Sto», «Chiudi».
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, azioni, aNome, evento, rigaFine, conta, pedina, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { colonneFine } from '../../apps/hub/src/fuoco.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
@@ -246,6 +247,6 @@ export default {
     const title = r.draw ? `Pari in testa: ${names(st, r.winners)}` : (me == null ? `Vince ${esc(nameOf(st, r.winners[0]))}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`));
     // i gettoni con l'icona e la parola (09 §2.3, 14 §1); per chi legge con la voce, la riga dice «Anna: 12 gettoni»
     return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><p class="sm-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { parola: r.hands === 1 ? 'mano' : 'mani', piccola: true })}</p>
-      <ol class="fine-punti">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${voceChi(st, [s])}: ${chipsText(r.chips[s])}"><span class="fine-chi">${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>`;
+      <ol class="fine-punti${colonneFine(r.ranking.length)}">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${voceChi(st, [s])}: ${chipsText(r.chips[s])}"><span class="fine-chi">${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>`;
   },
 };

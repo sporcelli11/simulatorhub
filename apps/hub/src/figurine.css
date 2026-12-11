@@ -99,7 +99,14 @@
 /* accanto a un titolo (la coppa della fine) e dentro un posto (il cuore che si rompe): piccole, mai sopra le carte */
 .fine-figura { display: flex; justify-content: center; margin: 0 0 .2em; }
 .fine-figura .figurina { width: 3.2rem; height: 3.2rem; }
-html[data-schermo="tv"] .fine-figura .figurina { width: 5rem; height: 5rem; }
+/* sulla TV la pagina non scorre: la coppa non prende spazio, spunta da dietro il nastro del titolo (che la copre per un
+   terzo) dentro il margine alto del riquadro. Con la coppa in colonna l'ultima mano del Trentuno usciva dallo schermo
+   (audit visivo dell'11/12/2026) */
+.tv-fine .fine-figura { position: relative; height: 0; margin-bottom: -1.5rem; z-index: 0; }
+.tv-fine .fine-figura .anima-una { position: absolute; top: 0; left: 50%; -webkit-transform: translate(-50%, -58%); transform: translate(-50%, -58%); }
+.tv-fine .fine-figura .figurina { width: 4rem; height: 4rem; }
+.tv-fine .fine-figura + .fine-titolo { z-index: 1; }
+.tv-fine.fascia .fine-figura { display: none; }
 .segno-figura .figurina { width: 1.6em; height: 1.6em; }
 html[data-schermo="tv"] .segno-figura .figurina { width: 2.2em; height: 2.2em; }
 /* i dadi del Gioco dell'oca che rotolano a ogni tiro */

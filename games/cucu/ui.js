@@ -20,7 +20,7 @@ import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 import { durata } from '../../apps/hub/src/motion.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
-import { fuoco } from '../../apps/hub/src/fuoco.js';
+import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -328,6 +328,6 @@ export default {
     const fine = (p) => (r.lives[p] > 0 ? livesText(r.lives[p]) : r.winners.includes(p) ? 'ultima vita' : 'fuori');
     const valore = (p) => (r.lives[p] > 0 ? valoreFine(r.lives[p], { ico: 'vita' }) : r.winners.includes(p) ? `<b class="fine-valore">${icona('vita')}<span class="fine-parola">ultima vita</span></b>` : targhetta('Fuori'));
     return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><p class="cu-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`)}</p>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${fine(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valore(p)}</li>`).join('')}</ol>${last}`;
+      <ol class="fine-punti${colonneFine(r.ranking.length)}">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${fine(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valore(p)}</li>`).join('')}</ol>${last}`;
   },
 };

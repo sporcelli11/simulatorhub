@@ -10,7 +10,7 @@ import { icona } from '../../apps/hub/src/icone-partita.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { figurinaUnaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
-import { fuoco } from '../../apps/hub/src/fuoco.js';
+import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 
 const nome = (st, seat) => esc(nomeDi(st, seat));
 const mini = (c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=');
@@ -124,6 +124,6 @@ export default {
     // l'asino muove le orecchie accanto al titolo: è la parte divertente della fine (figurine.js)
     return `${figuraFine('asino')}<h2 class="fine-titolo">${title}</h2>
       <p class="as-fine-carte"><span class="as-fine-carta">${mini(r.asino)}<span>La carta dell’asino</span></span>${v.removed ? `<span class="as-fine-carta">${mini(v.removed)}<span>Carta tolta</span></span>` : ''}</p>
-      <ol class="fine-punti">${[r.loser, ...r.winners].map(riga).join('')}</ol>`;
+      <ol class="fine-punti${colonneFine(r.winners.length + 1)}">${[r.loser, ...r.winners].map(riga).join('')}</ol>`;
   },
 };

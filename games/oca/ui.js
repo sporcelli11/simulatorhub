@@ -6,6 +6,7 @@
 // (percorso() di rules.js; i tempi sono quelli di rules.pausa), senza animazioni che non finiscono.
 import { esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, azioni, rigaFine, contaParola, pedina, targhetta, chiFa, chi as chiDi, chiRiga, nomeDi, voceChi, GUARDI, evento } from '../../apps/hub/src/frasi.js';
+import { colonneFine } from '../../apps/hub/src/fuoco.js';
 import { durata } from '../../apps/hub/src/motion.js';
 import { unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { ARRIVO, OCHE, CASELLE, percorso, durataMossa } from './rules.js';
@@ -187,6 +188,6 @@ export default {
     const r = st.status.result, me = st.me?.seat, w = r.winners[0];
     const title = me != null && w === me ? 'Hai vinto' : `Vince ${esc(nomeDi(st, w))}`;
     return `${coppaFine()}<h2 class="fine-titolo">${title}</h2>
-      <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: p === w, mio: p === me })} aria-label="${voceChi(st, [p])}: ${r.pos[p] ? `casella ${r.pos[p]}` : 'al via'}"><span class="fine-chi">${chiRiga(st, [p])}</span><b class="fine-valore">${r.pos[p] ? `<span class="fine-parola">casella</span> <span class="fine-n">${r.pos[p]}</span>` : '<span class="fine-parola">al via</span>'}</b></li>`).join('')}</ol>`;
+      <ol class="fine-punti${colonneFine(r.ranking.length)}">${r.ranking.map((p) => `<li${rigaFine({ vince: p === w, mio: p === me })} aria-label="${voceChi(st, [p])}: ${r.pos[p] ? `casella ${r.pos[p]}` : 'al via'}"><span class="fine-chi">${chiRiga(st, [p])}</span><b class="fine-valore">${r.pos[p] ? `<span class="fine-parola">casella</span> <span class="fine-n">${r.pos[p]}</span>` : '<span class="fine-parola">al via</span>'}</b></li>`).join('')}</ol>`;
   },
 };

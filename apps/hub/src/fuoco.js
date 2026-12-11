@@ -34,3 +34,8 @@ export function fuoco(n, { turno = [], vicini = [], fase = 'gioco', soglia = SOG
     apri(seat){ return folla && !t.has(seat) && !vi.has(seat) ? ' tabindex="0"' : ''; },
   };
 }
+
+/** La classifica della fine con tanti giocatori: sulla TV, che non si scorre, va in due colonne da 6 righe e in tre da
+ *  11 (tv.css), così ogni nome resta in vista (audit visivo dell'11/12/2026: il Cucù in 12 ne mostrava 4). Sul
+ *  telefono la fine scorre e resta una colonna. → classe da aggiungere a .fine-punti (con lo spazio davanti) */
+export const colonneFine = (n) => (n > 10 ? ' fine-tre' : n > 5 ? ' fine-due' : '');
