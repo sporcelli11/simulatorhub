@@ -11,6 +11,7 @@ import { momento, tocca, tuoTurno, prossimaMano, azioni, evento, rigaFine, conta
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO } from '../../apps/hub/src/arrivi.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
+import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -139,7 +140,7 @@ export default {
           ${vite(p.lives, v.maxLives, { piccola: true })}
         </div>
         <div class="tr-carte tr-k${p.in ? (p.cards ? p.cards.length : p.count) : 0}">${carte}</div>
-        <span class="tr-stato">${p.score != null ? punti(p.score, { piccola: true }) : ''}${badge(st, seat)}${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'tr-mazziere' }) : ''}</span>${v.knocker === seat && !s && v.last?.type === 'bussa' ? evento('Busso!', `tr-${v.hand}-${v.last.n}`) : ''}
+        <span class="tr-stato">${p.score != null ? punti(p.score, { piccola: true }) : ''}${badge(st, seat)}${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'tr-mazziere' }) : ''}${lost ? figurinaUnaVolta('cuore', `tr-perde-${v.hand}-${seat}`, { classe: 'segno-figura' }) : ''}</span>${s && s.motivo === 'trentuno' && s.chi[0] === seat ? evento('Trentuno!', `tr-31-${v.hand}`, { livello: 3, figura: 'stelle' }) : ''}${v.knocker === seat && !s && v.last?.type === 'bussa' ? evento('Busso!', `tr-${v.hand}-${v.last.n}`, { figura: 'bussa' }) : ''}
       </div>`;
     }).join('');
     const info = s ? summaryText(st) : lastText(st);
@@ -222,7 +223,7 @@ export default {
     const last = ultimi.length ? `<div class="tr-fine-nota tr-ultima-mano"><span class="tr-ultima-titolo">Ultima mano</span>${ultimi.map((p) => `<span class="tr-chi-carte"><span>${esc(nameOf(st, p))}</span><span class="tr-fine-carte" aria-hidden="true">${perSemeOrdine(s.hands[p]).map((c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=')).join('')}</span><b>${s.scores[p]}</b></span>`).join('')}</div>` : '';
     const fine = (p) => (r.lives[p] > 0 ? livesText(r.lives[p]) : 'fuori');
     const valore = (p) => (r.lives[p] > 0 ? valoreFine(r.lives[p], { ico: 'vita' }) : targhetta('Fuori'));
-    return `<h2 class="fine-titolo">${title}</h2><p class="tr-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`)}</p>
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><p class="tr-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`)}</p>
       <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${fine(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valore(p)}</li>`).join('')}</ol>${last}`;
   },
 };

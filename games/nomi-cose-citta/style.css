@@ -177,3 +177,4 @@ button.nc-riga:active { background: var(--superficie-bassa); }
 .tv-tavolo div.nc .nc-posto .nc-scritte i { width: .8em; height: .8em; }
 /* il totale accanto al nome serve solo sulla TV (dove la classifica non c'è): sul telefono resta la classifica */
 .tel-tavolo .nc-tot { display: none; }
+.nc-zero .nc-tot { display: none; }

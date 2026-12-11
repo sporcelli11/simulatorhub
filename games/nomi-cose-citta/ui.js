@@ -12,9 +12,10 @@
 // non si perde; alla manche dopo sono campi nuovi, vuoti.
 // SICUREZZA: le parole degli altri passano SEMPRE da esc().
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, conta, pedina, chiRiga, valoreFine, targhetta, GUARDI, nomeDi, voceChi } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, conta, pedina, chiRiga, valoreFine, targhetta, GUARDI, nomeDi, voceChi, evento } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { CATEGORIE, MAX } from './rules.js';
+import { unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 
 const who = (st, seat) => esc(nomeDi(st, seat));
 const nomeCat = (id) => CATEGORIE[id] || id;
@@ -80,7 +81,9 @@ export default {
 
   table(st){
     const v = st.view, n = v.categorie.length, tot = totali(v);
-    const lettera = `<div class="nc-lettera" role="img" aria-label="Lettera ${v.lettera}">${v.lettera}</div>`;
+    // la lettera nuova salta fuori una volta a ogni manche (figurine.js); allo «Stop!» la mano che ferma
+    const lettera = `<div class="nc-lettera" role="img" aria-label="Lettera ${v.lettera}">${unaVolta(v.lettera, `nc-lettera-${v.manche}`, { classe: 'au-salta' })}</div>`;
+    const stop = v.phase === 'consegna' ? evento('Stop!', `nc-stop-${v.manche}`, { figura: 'stop', sotto: v.primo != null ? nomeDi(st, v.primo) : '' }) : '';
     if (v.phase === 'confronto'){
       const c = v.cat, voci = v.confronto[c];
       const carte = voci.map((x, i) => `<li class="nc-voce nc-${x.stato}" aria-label="${who(st, i)}: ${voceStato(x, v.lettera)}">
@@ -99,8 +102,10 @@ export default {
       return `<li class="nc-posto${v.primo === i ? ' nc-primo' : ''}" aria-label="${who(st, i)}: ${v.scritte[i]} di ${n}"><span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span>${totale(tot, i)}
         <span class="nc-scritte" aria-hidden="true">${v.categorie.map((_, k) => `<i class="${k < v.scritte[i] ? 'nc-si' : ''}"></i>`).join('')}</span>${segno}</li>`;
     }).join('');
-    return `<div class="nc nc-f-${v.phase}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}">
-      <div class="nc-testa">${lettera}<p class="nc-categorie">${v.categorie.map((id) => `<span>${esc(nomeCat(id))}</span>`).join('')}</p></div>
+    // alla prima manche i punti sono tutti zero: accanto ai nomi non dicono niente (vista dinamica)
+    const zero = tot.every((x) => !x) ? ' nc-zero' : '';
+    return `<div class="nc nc-f-${v.phase}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}${zero}">
+      <div class="nc-testa">${lettera}${stop}<p class="nc-categorie">${v.categorie.map((id) => `<span>${esc(nomeCat(id))}</span>`).join('')}</p></div>
       <ul class="nc-posti">${posti}</ul>
     </div>`;
   },
@@ -177,7 +182,7 @@ export default {
   result(st){
     const r = st.status.result, me = st.me?.seat;
     const title = r.draw ? `Pari in testa: ${r.winners.map((s) => who(st, s)).join(', ')}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${who(st, r.winners[0])}`);
-    return `<h2 class="fine-titolo">${title}</h2>
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2>
       <ol class="fine-punti nc-fine${r.ranking.length > 12 ? ' nc-tre' : r.ranking.length > 6 ? ' nc-due' : ''}" aria-label="Classifica">${r.ranking.map((s, k) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${k + 1}°, ${voceChi(st, [s])}: ${puntiTesto(r.punti[s])}"><span class="fine-chi"><span class="nc-pos">${k + 1}°</span>${chiRiga(st, [s])}</span>${valoreFine(r.punti[s])}</li>`).join('')}</ol>`;
   },
 };

@@ -80,11 +80,13 @@ function decide(st, seduto){
 /**
  * S28 · il tuo risultato in una riga, dal risultato del gioco (ui.result): il titolo («Avete perso») nel nastro e, se
  * le righe sono due con punti numerici e una è la tua (li.mio), sotto il nastro i punti con la loro icona e la parola
- * («31 a 89 punti»). HTML sicuro (viene da ui.result). → { titolo, punti } (punti: HTML o '')
+ * («31 a 89 punti»). HTML sicuro (viene da ui.result). → { titolo, punti, figura? } (HTML; punti '' se non ci sono, figura solo se c'è)
  */
 export function rigaRisultato(html){
   const titolo = (html.match(/<h2 class="fine-titolo">([\s\S]*?)<\/h2>/)?.[1] ?? '').trim();
-  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return { titolo, punti: '' };   // il titolo dice già i numeri («Patta: 60 pari», in 3 «Patta: 50 pari»)
+  // la figurina animata sopra il titolo (figurine.js, figuraFine), se il gioco ce l'ha
+  const figura = html.match(/<p class="fine-figura">[\s\S]*?<\/p>/)?.[0] ?? '';
+  if (/\d/.test(titolo.replace(/<[^>]*>/g, ''))) return { titolo, punti: '', ...(figura ? { figura } : {}) };   // il titolo dice già i numeri («Patta: 60 pari», in 3 «Patta: 50 pari»)
   for (const [, lista] of html.matchAll(/<ol class="fine-punti[^"]*">([\s\S]*?)<\/ol>/g)){
     const righe = [...lista.matchAll(/<li(?: class="([^"]*)")?[^>]*>([\s\S]*?)<\/li>/g)].map(([, c = '', x]) => ({
       mio: /\bmio\b/.test(c),
@@ -95,10 +97,10 @@ export function rigaRisultato(html){
     const i = righe.findIndex((x) => x.mio);
     if (i >= 0 && righe.length === 2 && righe.every((x) => /^-?\d+$/.test(x.n))){
       const a = righe[i], b = righe[1 - i];
-      return { titolo, punti: `<p class="fine-segna">${a.ico}<b>${a.n}</b> a <b>${b.n}</b>${a.parola ? ` ${a.n !== '1' ? a.parola : (b.parola || a.parola)}` : ''}</p>` };
+      return { titolo, ...(figura ? { figura } : {}), punti: `<p class="fine-segna">${a.ico}<b>${a.n}</b> a <b>${b.n}</b>${a.parola ? ` ${a.n !== '1' ? a.parola : (b.parola || a.parola)}` : ''}</p>` };
     }
   }
-  return { titolo, punti: '' };
+  return { titolo, punti: '', ...(figura ? { figura } : {}) };
 }
 
 /**
@@ -195,7 +197,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // G14, mazzo sigillato in vista: al «Via!» (la prima volta che si vede la partita) l'etichetta «Mazzo sigillato»
   const sigillo = !over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code, st.table.played) }) : '';
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
-      <div class="tel-fine-corpo fine">${striscia}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${festa}${prese}${esito}</div>
+      <div class="tel-fine-corpo fine">${striscia}${riga.figura || ''}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${festa}${prese}${esito}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : over ? `<section class="tel-fine" aria-label="Fine della partita">
       <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${festa}${prese}${esito}${serataHTML(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>

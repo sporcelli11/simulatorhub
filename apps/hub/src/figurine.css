@@ -1,0 +1,114 @@
+/* Figurine animate degli eventi (figurine.js). Solo transform e opacity, una volta (mai infinite), al più 1,6 s, niente
+   filtri: reggono i browser delle TV (Chromium 94-108). Le parti girano attorno al proprio riquadro (transform-box).
+   Una figurina in .anima-una.vista (già vista: un ridisegno) è ferma; con «meno movimento» tutte sono ferme. */
+.figurina { display: block; width: 1em; height: 1em; overflow: visible; }
+.figurina * { transform-box: fill-box; }
+.scena-figura { display: inline-flex; flex: none; }
+.scena-figura .figurina { width: 1.5em; height: 1.5em; }
+.scena.l3 .scena-figura .figurina { width: 1.7em; height: 1.7em; }
+.anima-una { display: inline-flex; vertical-align: middle; }
+
+@keyframes fg-martello { 0% { transform: rotate(-45deg); } 30% { transform: rotate(4deg); } 42% { transform: rotate(-14deg); } 58% { transform: rotate(3deg); } 100% { transform: rotate(0); } }
+@keyframes fg-colpo { 0%, 30% { opacity: 0; transform: scale(.4); } 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes fg-orecchio-s { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-18deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-12deg); } 80% { transform: rotate(3deg); } }
+@keyframes fg-orecchio-d { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(18deg); } 40% { transform: rotate(-6deg); } 60% { transform: rotate(12deg); } 80% { transform: rotate(-3deg); } }
+@keyframes fg-annuisce { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg) translateY(1px); } 60% { transform: rotate(5deg); } }
+@keyframes fg-uccello { 0%, 25% { transform: translateX(0) scale(.6); opacity: 0; } 45% { transform: translateY(-2px) scale(1.15); opacity: 1; } 60%, 80% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes fg-sportello { 0%, 20% { transform: scaleX(1); } 40%, 100% { transform: scaleX(.12); } }
+@keyframes fg-cuore-s { 0%, 30% { transform: none; } 100% { transform: translate(-5px, 6px) rotate(-14deg); opacity: .75; } }
+@keyframes fg-cuore-d { 0%, 30% { transform: none; } 100% { transform: translate(5px, 8px) rotate(16deg); opacity: .75; } }
+@keyframes fg-bussa { 0% { transform: translateY(-10px); } 18% { transform: translateY(2px); } 34% { transform: translateY(-8px); } 52% { transform: translateY(2px); } 100% { transform: translateY(-3px); } }
+@keyframes fg-onda { 0%, 12% { opacity: 0; transform: scale(.5); } 22% { opacity: 1; transform: scale(1); } 40% { opacity: .2; } 56% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes fg-trema { 0%, 100% { transform: none; } 15% { transform: rotate(-9deg); } 30% { transform: rotate(8deg); } 45% { transform: rotate(-6deg); } 60% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } }
+@keyframes fg-sbuffo { 0% { opacity: 0; transform: scale(.3); } 35% { opacity: .95; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes fg-brilla { 0% { opacity: 0; transform: scale(.2) rotate(-40deg); } 45% { opacity: 1; transform: scale(1.2) rotate(8deg); } 70% { transform: scale(.95) rotate(0); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes fg-pallina { 0% { transform: translateY(18px); opacity: 0; } 40% { transform: translateY(-6px); opacity: 1; } 60% { transform: translateY(1px); } 75% { transform: translateY(-2px); } 100% { transform: none; opacity: 1; } }
+@keyframes fg-salto { 0% { transform: translate(-10px, 0); } 30% { transform: translate(-3px, -12px) rotate(-6deg); } 55% { transform: translate(4px, 0) rotate(0); } 70% { transform: translate(5px, -3px); } 100% { transform: translate(6px, 0); } }
+@keyframes fg-ombra { 0%, 55%, 100% { transform: scaleX(1); } 30% { transform: scaleX(.6); } }
+@keyframes fg-rotola { 0% { transform: translate(-16px, -10px) rotate(-200deg); opacity: 0; } 60% { transform: translate(2px, 0) rotate(12deg); opacity: 1; } 80% { transform: rotate(-4deg); } 100% { transform: none; opacity: 1; } }
+@keyframes fg-sbarre { 0% { transform: translateY(-56px); } 55% { transform: translateY(3px); } 75% { transform: translateY(-2px); } 100% { transform: none; } }
+@keyframes fg-sventola { 0%, 100% { transform: skewY(0) scaleX(1); } 25% { transform: skewY(-5deg) scaleX(.94); } 50% { transform: skewY(4deg) scaleX(1); } 75% { transform: skewY(-3deg) scaleX(.97); } }
+@keyframes fg-disegna { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes fg-no { 0%, 100% { transform: none; } 15% { transform: translateX(-6px) rotate(-6deg); } 35% { transform: translateX(5px) rotate(5deg); } 55% { transform: translateX(-4px) rotate(-3deg); } 75% { transform: translateX(2px); } }
+@keyframes fg-mano { 0% { transform: scale(.4) rotate(-12deg); opacity: 0; } 45% { transform: scale(1.12) rotate(3deg); opacity: 1; } 70% { transform: scale(.97); } 100% { transform: none; opacity: 1; } }
+@keyframes fg-batti-s { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: translateX(4px) rotate(10deg); } 40%, 80% { transform: rotate(-4deg); } }
+@keyframes fg-batti-d { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: translateX(-4px) rotate(-10deg); } 40%, 80% { transform: rotate(4deg); } }
+@keyframes fg-giro { 0%, 20% { transform: rotate(0); } 70% { transform: rotate(190deg); } 85%, 100% { transform: rotate(180deg); } }
+@keyframes fg-riflesso { 0%, 30% { transform: translateX(-4px); opacity: 0; } 50% { opacity: .8; } 100% { transform: translateX(22px); opacity: 0; } }
+@keyframes fg-sale { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 50% { transform: translateY(-3px) scale(1.06); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes fg-incontra-s { 0% { transform: translateX(-10px) rotate(-14deg); } 60% { transform: translateX(2px) rotate(-6deg); } 100% { transform: rotate(-6deg); } }
+@keyframes fg-incontra-d { 0% { transform: translateX(10px) rotate(14deg); } 60% { transform: translateX(-2px) rotate(6deg); } 100% { transform: rotate(6deg); } }
+
+.fg-martelletto .fg-martello { transform-origin: 100% 0; animation: fg-martello 1s cubic-bezier(.3, .7, .3, 1) both; }
+.fg-martelletto .fg-colpo { transform-origin: center; animation: fg-colpo 1s ease-out both; }
+.fg-asino .fg-orecchio-s { transform-origin: 70% 100%; animation: fg-orecchio-s 1.4s ease-in-out both; }
+.fg-asino .fg-orecchio-d { transform-origin: 30% 100%; animation: fg-orecchio-d 1.4s ease-in-out both; }
+.fg-asino .fg-testa { transform-origin: 50% 100%; animation: fg-annuisce 1.4s ease-in-out both; }
+.fg-cucu .fg-uccello { transform-origin: 30% 60%; animation: fg-uccello 1.2s cubic-bezier(.34, 1.4, .64, 1) both; }
+.fg-cucu .fg-sportello { transform-origin: 0 50%; animation: fg-sportello 1.2s ease-out both; }
+.fg-cuore .fg-cuore-s { transform-origin: 100% 100%; animation: fg-cuore-s 1.2s cubic-bezier(.5, 0, .7, 1) both; }
+.fg-cuore .fg-cuore-d { transform-origin: 0 100%; animation: fg-cuore-d 1.2s cubic-bezier(.5, 0, .7, 1) both; }
+.fg-bussa .fg-pugno { animation: fg-bussa 1s ease-in-out both; }
+.fg-bussa .fg-onda, .fg-stop .fg-onda, .fg-applauso .fg-onda { transform-origin: center; animation: fg-onda 1.1s ease-out both; }
+.fg-sballato .fg-carta { transform-origin: 50% 90%; animation: fg-trema .9s ease-in-out both; }
+.fg-sballato .fg-sbuffo { transform-origin: center; animation: fg-sbuffo 1s ease-out .15s both; }
+.fg-sballato .fg-stelline { animation: fg-sbuffo 1s ease-out .25s both; transform-origin: center; }
+.fg-stella { transform-origin: center; animation: fg-brilla .9s cubic-bezier(.34, 1.4, .64, 1) both; }
+.fg-s2 { animation-delay: .2s; }
+.fg-s3 { animation-delay: .35s; }
+.fg-pallina { animation: fg-pallina .8s cubic-bezier(.3, .7, .3, 1) both; }
+.fg-p2 { animation-delay: .15s; }
+.fg-p3 { animation-delay: .3s; }
+.fg-oca .fg-salto { transform-origin: 50% 100%; animation: fg-salto 1.1s ease-in-out both; }
+.fg-oca .fg-ombra, .fg-martelletto .fg-ombra { transform-origin: center; animation: fg-ombra 1.1s ease-in-out both; }
+.fg-dado { transform-origin: center; animation: fg-rotola .9s cubic-bezier(.2, .8, .2, 1) both; }
+.fg-d2 { animation-delay: .12s; }
+.fg-gabbia .fg-sbarre { animation: fg-sbarre .8s cubic-bezier(.5, 0, .5, 1.3) both; }
+.fg-traguardo .fg-bandiera { transform-origin: 0 50%; animation: fg-sventola 1.4s ease-in-out both; }
+.fg-giusto .fg-spunta { stroke-dasharray: 1; animation: fg-disegna .5s ease-out .15s both; }
+.fg-sbagliato .fg-no { transform-origin: center; animation: fg-no .8s ease-in-out both; }
+.fg-stop .fg-mano { transform-origin: 50% 80%; animation: fg-mano .7s cubic-bezier(.34, 1.4, .64, 1) both; }
+.fg-applauso .fg-mano-s { transform-origin: 30% 100%; animation: fg-batti-s 1s ease-in-out both; }
+.fg-applauso .fg-mano-d { transform-origin: 70% 100%; animation: fg-batti-d 1s ease-in-out both; }
+.fg-clessidra .fg-giro { transform-origin: center; animation: fg-giro 1.3s cubic-bezier(.5, 0, .3, 1) both; }
+.fg-coppa { animation: fg-sale .7s cubic-bezier(.34, 1.4, .64, 1) both; }
+.fg-coppa .fg-riflesso { animation: fg-riflesso 1.2s ease-in-out .3s both; }
+.fg-coppia .fg-carta-s { transform-origin: 50% 100%; animation: fg-incontra-s .8s cubic-bezier(.34, 1.4, .64, 1) both; }
+.fg-coppia .fg-carta-d { transform-origin: 50% 100%; animation: fg-incontra-d .8s cubic-bezier(.34, 1.4, .64, 1) both; }
+
+/* già vista (un ridisegno della stessa vista) o «meno movimento»: ferma nella posa finale */
+.anima-una.vista .figurina, .anima-una.vista .figurina * { animation: none; }
+.anima-una.vista .fg-riflesso, .anima-una.vista .fg-colpo, .anima-una.vista .fg-onda, .anima-una.vista .fg-sbuffo { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .figurina, .figurina * { animation: none !important; }
+  .fg-riflesso, .fg-colpo, .fg-onda, .fg-sbuffo, .fg-stelline { opacity: 0; }
+}
+.anima-una.vista .fg-sportello { transform: scaleX(.12); }
+@media (prefers-reduced-motion: reduce) { .fg-sportello { transform: scaleX(.12); } }
+
+/* pezzi di pagina che si animano una volta (figurine.js, unaVolta) */
+@keyframes au-salta { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes au-palla { 0% { transform: translateY(-40%) scale(.6); opacity: 0; } 55% { transform: translateY(4%) scale(1.04); opacity: 1; } 75% { transform: translateY(-2%); } 100% { transform: none; opacity: 1; } }
+@keyframes au-sale { 0% { transform: translateY(.6em); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.anima-una.au-salta { animation: au-salta .6s cubic-bezier(.34, 1.4, .64, 1) both; }
+.anima-una.au-palla { animation: au-palla .7s cubic-bezier(.3, .7, .3, 1) both; }
+.anima-una.au-sale { animation: au-sale .5s cubic-bezier(.2, .8, .2, 1) both; }
+.anima-una.vista { animation: none; }
+@media (prefers-reduced-motion: reduce) { .anima-una { animation: none !important; } }
+
+/* accanto a un titolo (la coppa della fine) e dentro un posto (il cuore che si rompe): piccole, mai sopra le carte */
+.fine-figura { display: flex; justify-content: center; margin: 0 0 .2em; }
+.fine-figura .figurina { width: 3.2rem; height: 3.2rem; }
+html[data-schermo="tv"] .fine-figura .figurina { width: 5rem; height: 5rem; }
+.segno-figura .figurina { width: 1.6em; height: 1.6em; }
+html[data-schermo="tv"] .segno-figura .figurina { width: 2.2em; height: 2.2em; }
+/* i dadi del Gioco dell'oca che rotolano a ogni tiro */
+.anima-una.au-dadi { display: contents; }
+.anima-una.au-dadi > * { animation: fg-rotola .7s cubic-bezier(.2, .8, .2, 1) both; }
+.anima-una.au-dadi > :nth-child(2) { animation-delay: .1s; }
+.anima-una.vista.au-dadi > * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .anima-una.au-dadi > * { animation: none !important; } }
+.qz-fig { margin-right: .25em; }
+.qz-fig .figurina { width: 1.15em; height: 1.15em; }
+.mm-conto { display: flex; align-items: center; justify-content: center; gap: .3em; }
+.mm-fig .figurina { width: 1.6em; height: 1.6em; }

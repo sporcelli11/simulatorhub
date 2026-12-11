@@ -10,6 +10,7 @@
 // carte (punto d'arrivo «mano») o lo si tocca. Restano pulsanti le scelte che non sono una carta: gettoni, «Sto», «Chiudi».
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, azioni, aNome, evento, rigaFine, conta, pedina, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -40,7 +41,9 @@ const delta = (d, chi = '') => (d ? conta('gettone', signed(d), `${chi}${d > 0 ?
 // chi ha sballato: carte spente come le carte ferme (.ferma), non trasparenti (05 P0-7)
 const cardsHTML = (p) => p.cards.map((c) => (c ? cardHTML(c, { extra: p.state === 'sballato' ? 'ferma' : '' }) : backHTML())).join('');
 /** M9: «Sette e mezzo!» sul tavolo quando un posto ci arriva (una volta per mano e posto). */
-const settemezzo = (v, seat) => (v.players[seat]?.state === 'settemezzo' ? evento(v.players[seat].reale ? 'Sette e mezzo reale!' : 'Sette e mezzo!', `sm-${v.hand}-${seat}`, { livello: v.players[seat].reale ? 3 : 2 }) : '');
+const settemezzo = (v, seat) => (v.players[seat]?.state === 'settemezzo' ? evento(v.players[seat].reale ? 'Sette e mezzo reale!' : 'Sette e mezzo!', `sm-${v.hand}-${seat}`, { livello: v.players[seat].reale ? 3 : 2, figura: 'stelle' })
+  // chi sballa: la carta che trema con lo sbuffo (figurine.js), una volta per mano e posto
+  : v.players[seat]?.state === 'sballato' ? evento('Sballato', `sm-sb-${v.hand}-${seat}`, { figura: 'sballato' }) : '');
 /** Stato e punti in una riga: le targhette e i punti, separati da uno spazio. */
 const riga = (...parti) => parti.filter(Boolean).join(' ');
 /** I gettoni di un posto: pillola con l'icona e il numero; il testo intero per chi legge con la voce. */
@@ -242,7 +245,7 @@ export default {
     const r = st.status.result, me = st.me?.seat;
     const title = r.draw ? `Pari in testa: ${names(st, r.winners)}` : (me == null ? `Vince ${esc(nameOf(st, r.winners[0]))}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`));
     // i gettoni con l'icona e la parola (09 §2.3, 14 §1); per chi legge con la voce, la riga dice «Anna: 12 gettoni»
-    return `<h2 class="fine-titolo">${title}</h2><p class="sm-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { parola: r.hands === 1 ? 'mano' : 'mani', piccola: true })}</p>
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><p class="sm-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { parola: r.hands === 1 ? 'mano' : 'mani', piccola: true })}</p>
       <ol class="fine-punti">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${voceChi(st, [s])}: ${chipsText(r.chips[s])}"><span class="fine-chi">${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>`;
   },
 };

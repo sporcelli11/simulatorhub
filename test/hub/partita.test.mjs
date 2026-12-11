@@ -131,7 +131,7 @@ for (const id of Object.keys(SEATS)){
     if (fine.startsWith('class="tv-fine fascia"')){
       // il tavolo mostra il conto dell'ultima smazzata (la tabella e le prese, backlog #7): la fine è una fascia in alto
       // con titolo, classifica e chi decide; la tabella non si ripete nella fascia (ogni dato una volta)
-      assert.match(fine, /^class="tv-fine fascia"><div class="fine"><h2 class="fine-titolo">[^<]+<\/h2>[\s\S]*?<ol class="fine-punti">/);
+      assert.match(fine, /^class="tv-fine fascia"><div class="fine">(?:<p class="fine-figura">[\s\S]*?<\/p>)?<h2 class="fine-titolo">[^<]+<\/h2>[\s\S]*?<ol class="fine-punti">/);
       assert.doesNotMatch(fine, /class="dettagli"|<table/);
       assert.match(fin, /<div class="tv tv-gioco gioco-[a-z-]+ con-fascia">/);
       const tavolo = fin.slice(fin.indexOf('<main class="tv-tavolo">'), fin.indexOf('</main>'));
@@ -143,7 +143,7 @@ for (const id of Object.keys(SEATS)){
       assert.match(fine, /<div class="fine due( con-prese)?"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
       const destra = fine.slice(fine.indexOf('fine-col-dettagli'));
       assert.equal((fine.match(/<details class="dettagli" open>/g) || []).length, (destra.match(/<details class="dettagli" open>/g) || []).length);
-    } else assert.match(fine, /<div class="fine"><h2 class="fine-titolo">/);
+    } else assert.match(fine, /<div class="fine">(?:<p class="fine-figura">[\s\S]*?<\/p>)?<h2 class="fine-titolo">/);
   });
 }
 
@@ -291,7 +291,7 @@ for (const id of Object.keys(SEATS)){
       const st = (code, seat, tv) => { const s = stateFor(id, m, seat, 'fine'); return { ...s, table: { ...s.table, code, tv } }; };
       for (const seat of [0, 1]){
         const corta = phoneGameHTML({ code: 'FINTV' }, st('FINTV', seat, 1), UI[id], null);
-        assert.match(corta, /<section class="tel-fine corta"[^>]*>\s*<div class="tel-fine-corpo fine"><h2 class="fine-titolo">[^<]+<\/h2>(<p class="fine-segna">[^]*?<\/p>)?<\/div>\s*<div class="tel-fine-piede">/, 'una riga (con i punti, se le righe sono due) e le azioni');
+        assert.match(corta, /<section class="tel-fine corta"[^>]*>\s*<div class="tel-fine-corpo fine">(?:<p class="fine-figura">[\s\S]*?<\/p>)?<h2 class="fine-titolo">[^<]+<\/h2>(<p class="fine-segna">[^]*?<\/p>)?<\/div>\s*<div class="tel-fine-piede">/, 'una riga (con i punti, se le righe sono due) e le azioni');
         assert.doesNotMatch(corta.slice(corta.indexOf('<section class="tel-fine')), /fine-punti|<table/, 'niente classifica nella fine del telefono');
         assert.match(corta, /class="tel [^"]*fine-corta/);
         const riga = corta.match(/<h2 class="fine-titolo">([^<]+)<\/h2>/)[1];

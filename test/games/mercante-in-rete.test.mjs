@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import game, { cardsEach, splitPot, RAISES, PRICES, LOT_MAX } from '../../games/mercante-in-rete/rules.js';
-import { FIGURE, FIGURE_IDS, figura } from '../../games/mercante-in-rete/figure.js';
+import { FIGURE, FIGURE_IDS, figura, SFUMATURE } from '../../games/mercante-in-rete/figure.js';
 import ui, { coinsText } from '../../games/mercante-in-rete/ui.js';
 import { createMatch, replay, RuleError, validateGame, seatsAllowed } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
@@ -70,9 +70,15 @@ test('mercante in fiera: 40 figure della tradizione, disegnate da noi, tutte div
   for (const f of FIGURE){
     assert.match(f.id, /^[a-z]+$/);
     assert.ok(f.nome && tinte.includes(f.colore));
-    // il disegno è nostro, in SVG semplice: niente testo, niente riferimenti, niente stili (TV vecchie)
+    // il disegno è nostro, in SVG semplice: niente testo, niente stili, niente filtri (TV vecchie); i soli riferimenti
+    // sono le sfumature della pagina (figure.js, SFUMATURE), che devono esistere
     assert.ok(f.disegno.length > 80, `${f.id}: manca il disegno`);
-    assert.ok(!/<text|<defs|<image|\bid=|style=|url\(|<script|href/.test(f.disegno), `${f.id}: SVG non semplice`);
+    assert.ok(!/<text|<defs|<image|\bid=|style=|<script|href|<filter|filter=|<mask|mask=|<animate/.test(f.disegno), `${f.id}: SVG non semplice`);
+    for (const [, ref] of f.disegno.matchAll(/url\(([^)]*)\)/g)){
+      assert.match(ref, /^#mf-[a-z0-9-]+$/, `${f.id}: riferimento ${ref}`);
+      assert.ok(SFUMATURE.includes(`id="${ref.slice(1)}"`), `${f.id}: manca la sfumatura ${ref}`);
+    }
+    assert.ok(f.disegno.length < 9000, `${f.id}: disegno troppo pesante (${f.disegno.length} caratteri)`);
     assert.equal(figura(f.id), f);
   }
   assert.equal(figura('niente'), null);

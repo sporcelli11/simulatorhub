@@ -8,6 +8,7 @@ import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, rigaFine, tuoTurno, valoreFine, chiRiga, voceChi, pedina, nomeDi, computerDi, conta, capoChi, chiFa } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
+import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 
 export const LETTERE = Object.freeze(['A', 'B', 'C', 'D']);
 const puntiTesto = (n) => (n === 1 ? '1 punto' : `${n} punti`);
@@ -24,11 +25,12 @@ function domandaN(v){
 
 /** Le quattro risposte sul tavolo (la TV): a domanda chiusa la giusta accesa e quanti hanno scelto ognuna. */
 function risposteHTML(v){
+  // la spunta della risposta giusta si disegna una volta, quando la domanda si chiude (figurine.js)
   const chiusa = v.giusta != null;
   return `<ol class="qz-risposte">${v.risposte.map((t, i) => {
     const quanti = chiusa ? v.scelte.filter((r) => r === i).length : 0;
     const voce = chiusa ? `${LETTERE[i]}: ${t}. ${i === v.giusta ? 'Giusta. ' : ''}Scelta da ${quanti}` : `${LETTERE[i]}: ${t}`;
-    return `<li class="qz-r${chiusa ? (i === v.giusta ? ' qz-giusta' : ' qz-spenta') : ''}" aria-label="${esc(voce)}"><span class="qz-lettera" aria-hidden="true">${LETTERE[i]}</span><span class="qz-r-testo" aria-hidden="true">${esc(t)}</span>${chiusa ? `<span class="qz-quanti" aria-hidden="true">${i === v.giusta ? icona('spunta') : ''}${quanti}</span>` : ''}</li>`;
+    return `<li class="qz-r${chiusa ? (i === v.giusta ? ' qz-giusta' : ' qz-spenta') : ''}" aria-label="${esc(voce)}"><span class="qz-lettera" aria-hidden="true">${LETTERE[i]}</span><span class="qz-r-testo" aria-hidden="true">${esc(t)}</span>${chiusa ? `<span class="qz-quanti" aria-hidden="true">${i === v.giusta ? figurinaUnaVolta('giusto', `qz-giusta-${v.numero}`, { classe: 'qz-fig' }) : ''}${quanti}</span>` : ''}</li>`;
   }).join('')}</ol>`;
 }
 
@@ -106,7 +108,8 @@ export default {
       }
     } else {
       const avanti = mossa(st, 'avanti');
-      const esito = mia == null ? 'Non hai risposto' : mia === v.giusta ? `<b class="qz-esito-su">Risposta giusta</b>` : `<b class="qz-esito-giu">Risposta sbagliata</b>`;
+      // la tua risposta: la spunta che si disegna o la croce che scuote la testa, una volta (figurine.js)
+      const esito = mia == null ? 'Non hai risposto' : mia === v.giusta ? `<b class="qz-esito-su">${figurinaUnaVolta('giusto', `qz-mia-${v.numero}`, { classe: 'qz-fig' })}Risposta giusta</b>` : `<b class="qz-esito-giu">${figurinaUnaVolta('sbagliato', `qz-mia-${v.numero}`, { classe: 'qz-fig' })}Risposta sbagliata</b>`;
       frase = avanti ? esito : `${esito} <small>${decide(st)}</small>`;
       if (avanti){ turno = true; btns.push(`<button class="btn" type="button" data-act="avanti">${icona('avanti')}${v.numero === v.tot ? 'Classifica' : 'Avanti'}</button>`); }
     }
@@ -123,7 +126,7 @@ export default {
     const r = st.status.result, me = st.me?.seat;
     const max = Math.max(...r.points);
     const titolo = r.draw ? `Primi pari con ${puntiTesto(max)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nomeDi(st, r.winners[0]))}`;
-    return `<h2 class="fine-titolo">${titolo}</h2>
+    return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2>
       <ol class="fine-punti">${classifica(r.points).map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${puntiTesto(r.points[p])}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(r.points[p])}</li>`).join('')}</ol>`;
   },
 };

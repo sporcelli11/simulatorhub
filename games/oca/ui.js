@@ -5,8 +5,9 @@
 // successo in poche parole e il pulsante grande per lanciare. frames(): la pedina cammina casella per casella
 // (percorso() di rules.js; i tempi sono quelli di rules.pausa), senza animazioni che non finiscono.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, rigaFine, contaParola, pedina, targhetta, chiFa, chi as chiDi, chiRiga, nomeDi, voceChi, GUARDI } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, azioni, rigaFine, contaParola, pedina, targhetta, chiFa, chi as chiDi, chiRiga, nomeDi, voceChi, GUARDI, evento } from '../../apps/hub/src/frasi.js';
 import { durata } from '../../apps/hub/src/motion.js';
+import { unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { ARRIVO, OCHE, CASELLE, percorso, durataMossa } from './rules.js';
 
 export const COLONNE = 9;
@@ -52,7 +53,8 @@ const tipoDi = (n) => CASELLE[n] || (OCHE.includes(n) ? 'oca' : '');
 const PUNTI = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 /** Un dado con la faccia n (da 1 a 6). */
 export const dado = (n) => `<svg class="oc-dado" viewBox="0 0 40 40" role="img" aria-label="${n}"><rect x="2" y="2" width="36" height="36" rx="8" fill="#fffdf8" stroke="#1d2320" stroke-width="2"/>${(PUNTI[n] || []).map((k) => `<circle cx="${10 + (k % 3) * 10}" cy="${10 + Math.floor(k / 3) * 10}" r="3.4" fill="#1d2320"/>`).join('')}</svg>`;
-const dadi = (l) => (l ? `<span class="oc-dadi" data-k="oc-dadi-${l.n}">${dado(l.dadi[0])}${dado(l.dadi[1])}</span>` : `<span class="oc-dadi oc-dadi-vuoti" aria-hidden="true">${DISEGNI.dadi}</span>`);
+// i dadi rotolano una volta a ogni tiro (figurine.js, unaVolta: un ridisegno non li rifà rotolare)
+const dadi = (l) => (l ? `<span class="oc-dadi" data-k="oc-dadi-${l.n}">${unaVolta(`${dado(l.dadi[0])}${dado(l.dadi[1])}`, `oc-tiro-${l.n}`, { classe: 'au-dadi' })}</span>` : `<span class="oc-dadi oc-dadi-vuoti" aria-hidden="true">${DISEGNI.dadi}</span>`);
 
 /** Che cosa è successo con l'ultimo tiro, in poche parole (testo semplice; vuoto mentre la pedina cammina). */
 export function fatto(st){
@@ -78,6 +80,19 @@ function stato(v, seat){
   return targhetta(v.pos[seat] === 31 ? 'Pozzo' : 'Prigione', { tono: 'errore', voce: v.pos[seat] === 31 ? 'nel pozzo: aspetta un altro' : 'in prigione: aspetta un altro' });
 }
 const dove = (c) => (c ? `${c}` : 'via');
+
+/** La scena del tiro, quando la pedina è arrivata (una per tiro, la più importante): l'arrivo con la bandiera, l'oca
+ *  che salta, la gabbia di chi resta fermo. Le parole sono quelle delle caselle (fatto()). */
+function scenaTiro(st){
+  const v = st.view, l = v.last;
+  if (!l || v.cammina != null) return '';
+  const chi = nomeDi(st, l.seat), k = `oc-${l.n}`;
+  if (l.effetto === 'arrivo') return evento('Arrivo!', k, { livello: 3, figura: 'traguardo', sotto: chi });
+  const fermo = { pozzo: 'Pozzo', prigione: 'Prigione', locanda: 'Locanda' }[l.effetto];
+  if (fermo) return evento(fermo, k, { figura: 'gabbia', sotto: chi });
+  if (l.tratti.some((x) => x.tipo === 'oca')) return evento('Oca!', k, { figura: 'oca', sotto: chi });
+  return '';
+}
 
 /** I fotogrammi di una mossa (senza DOM, per le prove): la pedina sulle caselle del percorso, una dopo l'altra, con gli
  *  altri fermi dov'erano; poi lo stato vero. passo: false = niente movimento (meno movimento, o non è la mossa dopo). */
@@ -141,7 +156,7 @@ export default {
     const f = fatto(st);
     return `<div class="oc ${v.seats > 4 ? 'oc-tanti' : 'oc-pochi'}${conTv ? ' oc-con-tv' : ''}">
       <div class="oc-lato">
-        <div class="oc-tiro">${dadi(l)}${chiLancia}<p class="oc-fatto">${esc(f)}</p></div>
+        <div class="oc-tiro">${dadi(l)}${chiLancia}<p class="oc-fatto">${esc(f)}</p>${scenaTiro(st)}</div>
         ${posti(st)}
       </div>
       ${conTv ? '' : tabellone(st)}
@@ -171,7 +186,7 @@ export default {
   result(st){
     const r = st.status.result, me = st.me?.seat, w = r.winners[0];
     const title = me != null && w === me ? 'Hai vinto' : `Vince ${esc(nomeDi(st, w))}`;
-    return `<h2 class="fine-titolo">${title}</h2>
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2>
       <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: p === w, mio: p === me })} aria-label="${voceChi(st, [p])}: ${r.pos[p] ? `casella ${r.pos[p]}` : 'al via'}"><span class="fine-chi">${chiRiga(st, [p])}</span><b class="fine-valore">${r.pos[p] ? `<span class="fine-parola">casella</span> <span class="fine-n">${r.pos[p]}</span>` : '<span class="fine-parola">al via</span>'}</b></li>`).join('')}</ol>`;
   },
 };

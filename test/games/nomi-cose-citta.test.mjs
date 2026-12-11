@@ -380,7 +380,7 @@ test('nomi-cose-citta, interfaccia: un campo per categoria con il limite di cara
   assert.ok(!h.includes('data-act="stop"'), 'solo il capotavola ferma la manche');
   // sul tavolo la lettera, mai un campo
   const t = ui.table(st(m, null));
-  assert.match(t, new RegExp(`aria-label="Lettera ${L}">${L}<`));
+  assert.match(t, new RegExp(`aria-label="Lettera ${L}">(?:<span[^>]*>)?${L}<`));   // la lettera può saltare fuori (figurine.js, unaVolta)
   assert.ok(!t.includes('<input'));
   // lasciare un campo: tutte le parole scritte vanno al tavolo (solo se sono cambiate)
   const scritte = [`${L}nna`, '', `${L}ncona`, '', ''];

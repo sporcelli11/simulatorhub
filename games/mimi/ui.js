@@ -10,6 +10,7 @@ import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, rigaFine, conta, pedina, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, segniPosto, conSegno, nomeDi, scollegatoDi, dettagli } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { tempoDi, mmss, POCO } from './orologio.js';
+import { figurinaUnaVolta, unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 
 /** I nomi delle squadre: 0 i posti pari (il tondo giallo), 1 i dispari (il quadrato azzurro), come le coppie. */
 export const SQUADRE = Object.freeze(['Gialli', 'Azzurri']);
@@ -41,7 +42,11 @@ function squadraHTML(st, team){
 }
 
 /** Le parole di un turno, a pillole (solo quelle indovinate). */
-const pillole = (parole) => (parole.length ? `<span class="mm-parole" role="list">${parole.map((p) => `<span class="mm-pillola" role="listitem">${esc(p)}</span>`).join('')}</span>` : '');
+const pillole = (parole, turno = null) => (parole.length ? `<span class="mm-parole" role="list">${parole.map((p, i) => {
+  const pill = `<span class="mm-pillola" role="listitem">${esc(p)}</span>`;
+  // mentre si mima, la parola appena indovinata salta fuori una volta (figurine.js)
+  return turno == null ? pill : unaVolta(pill, `mm-p-${turno}-${i}`, { classe: 'au-salta' });
+}).join('')}</span>` : '');
 
 /** Il centro: chi mima, il tempo, le parole indovinate nel turno (o quelle del turno appena finito). */
 function centro(st){
@@ -50,11 +55,11 @@ function centro(st){
   const mima = chiFa(chiDi(st, v.mimo), { testo: st.me?.seat === v.mimo ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`, anello: 'turno' });
   if (v.phase === 'mima'){
     return `<div class="mm-centro"><p class="mm-chi-mima">${mima}${segno(v.squadra)}</p>${tempoHTML(st)}
-      <p class="mm-conto">${conta('punti', v.indovinate.length, paroleText(v.indovinate.length), { parola: v.indovinate.length === 1 ? 'parola' : 'parole' })}</p>${pillole(v.indovinate)}</div>`;
+      <p class="mm-conto">${v.indovinate.length ? figurinaUnaVolta('applauso', `mm-ok-${v.turno}-${v.indovinate.length}`, { classe: 'mm-fig' }) : ''}${conta('punti', v.indovinate.length, paroleText(v.indovinate.length), { parola: v.indovinate.length === 1 ? 'parola' : 'parole' })}</p>${pillole(v.indovinate, v.turno)}</div>`;
   }
   // tra un turno e l'altro: «Tempo!» una volta (scena, 13 §5), il turno appena finito e chi mima adesso
   const u = v.ultimo;
-  const tempo = u && !u.saltato ? scena({ livello: 3, titolo: 'Tempo!', sotto: paroleText(u.parole.length), chiave: `mm-tempo-${v.turno}` }) : '';
+  const tempo = u && !u.saltato ? scena({ livello: 3, titolo: 'Tempo!', sotto: paroleText(u.parole.length), chiave: `mm-tempo-${v.turno}`, figura: 'clessidra' }) : '';
   const prima = u && !u.saltato ? `<div class="mm-ultimo"><p class="mm-ultimo-chi">${segno(u.team)}<span>${who(st, u.seat)}: ${paroleText(u.parole.length)}</span></p>${pillole(u.parole)}</div>` : '';
   return `<div class="mm-centro">${tempo}${prima}<p class="mm-chi-mima">${mima}${segno(v.squadra)}</p>${tempoHTML(st)}</div>`;
 }
@@ -119,6 +124,6 @@ export default {
     // chi ha fatto indovinare di più, nei dettagli (chiusi sul telefono, aperti sulla TV)
     const mimi = r.fatte.map((n, s) => ({ n, s })).sort((a, b) => b.n - a.n || a.s - b.s)
       .map(({ n, s }) => `<li aria-label="${who(st, s)}: ${paroleText(n)}"><span class="fine-chi"><span class="chi-riga">${pedina(st, s)}<span>${who(st, s)}</span></span></span><span class="mm-fine-n">${n}</span></li>`).join('');
-    return `<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${righe}</ol>${dettagli('I mimi', `<ol class="mm-fine-mimi${r.fatte.length > 8 ? ' mm-due' : ''}">${mimi}</ol>`)}`;
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${righe}</ol>${dettagli('I mimi', `<ol class="mm-fine-mimi${r.fatte.length > 8 ? ' mm-due' : ''}">${mimi}</ol>`)}`;
   },
 };

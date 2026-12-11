@@ -11,7 +11,8 @@
 //   errore     un errore nella pagina
 // e in più le misure di sempre (tools/e2e/lib/misure.mjs: contrasto, testi piccoli, bersagli sotto 44 px).
 // Le schermate vanno in tools/e2e/out/qa-*.png (non si committano); l'esito in tools/e2e/out/qa-visivo.json e, con
-// --rapporto, in un file Markdown. Uso: node tools/qa/visivo.mjs [--giochi a,b] [--rapporto docs/qa/audit-visivo.md]
+// --rapporto, in un file Markdown. Uso: node tools/qa/visivo.mjs [--giochi a,b] [--posti 4,16] [--rapporto docs/qa/audit-visivo.md]
+// (--posti al posto dei numeri di POSTI, fermati al massimo del gioco)
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { WebSocket } from 'ws';
@@ -192,7 +193,8 @@ async function guarda(T, gioco, n, momento){
 }
 
 for (const gioco of soloRap ? [] : giochi){
-  for (const n of POSTI[gioco] || [GAMES[gioco].rules.players?.min || 2]){
+  const forzati = arg('posti') ? arg('posti').split(',').map(Number).map((n) => Math.min(n, GAMES[gioco].rules.players?.max || n)) : null;
+  for (const n of forzati || POSTI[gioco] || [GAMES[gioco].rules.players?.min || 2]){
     const t0 = Date.now();
     let T;
     try {

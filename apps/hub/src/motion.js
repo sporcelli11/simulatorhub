@@ -39,7 +39,10 @@ function patchAttrs(a, b){
 
 function patch(a, b){
   if (a.nodeType !== 1){ if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  // una figurina già vista (figurine.js) resta ferma: il disegno nuovo non ha la classe «vista», ma è la stessa
+  const vista = !!a.classList?.contains('anima-una') && a.classList.contains('vista') && a.getAttribute('data-anima') === b.getAttribute('data-anima');
   patchAttrs(a, b);
+  if (vista) a.classList.add('vista');
   if (a.tagName === 'TEXTAREA') return;
   patchChildren(a, b);
 }

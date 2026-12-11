@@ -9,6 +9,7 @@ import { momento, tocca, rigaFine, conta, pedina, GUARDI, targhetta, chiFa, chi 
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
+import { figurinaUnaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
 
 const nome = (st, seat) => esc(nomeDi(st, seat));
 const mini = (c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=');
@@ -74,7 +75,7 @@ export default {
         <span class="as-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="as-nome chi-nome">${nome(st, seat)}</span>${segniPosto(st, seat)}</span>
         <div class="as-carte">${carte}${pila}</div>
         <div class="as-conti conti-riga">${k && !asino ? conta('carte', k, `${carteN(k)} in mano`, { piccola: true, classe: 'as-quante' }) : ''}${coppie(pp.length, { piccola: true })}</div>
-        <span class="as-stato">${badge(st, seat)}</span>${l?.pair && l.seat === seat && !v.asino ? evento('Coppia!', `as-${l.n}-${seat}`) : ''}
+        <span class="as-stato">${badge(st, seat)}${asino ? figurinaUnaVolta('asino', `as-asino-${seat}`, { classe: 'segno-figura' }) : ''}</span>${l?.pair && l.seat === seat && !v.asino ? evento('Coppia!', `as-${l.n}-${seat}`, { figura: 'coppia' }) : ''}
       </div>`;
     }).join('');
     const tolta = v.removed ? `<span class="as-tolta">${mini(v.removed)}<span>Carta tolta</span></span>` : '';
@@ -116,7 +117,8 @@ export default {
     const r = st.status.result, me = st.me?.seat, v = st.view;
     const title = me != null && r.loser === me ? 'Sei l’asino' : `L’asino è ${nome(st, r.loser)}`;
     const riga = (p) => `<li${rigaFine({ vince: p !== r.loser, mio: p === me })} aria-label="${voceChi(st, [p])}: ${p === r.loser ? 'asino' : 'salvo'}, ${coppieN(r.pairs[p])}"><span class="fine-chi">${chiRiga(st, [p])}</span>${p === r.loser ? targhetta('Asino', { tono: 'errore' }) : targhetta('Salvo', { ico: 'spunta', tono: 'ok' })}</li>`;
-    return `<h2 class="fine-titolo">${title}</h2>
+    // l'asino muove le orecchie accanto al titolo: è la parte divertente della fine (figurine.js)
+    return `${figuraFine('asino')}<h2 class="fine-titolo">${title}</h2>
       <p class="as-fine-carte"><span class="as-fine-carta">${mini(r.asino)}<span>La carta dell’asino</span></span>${v.removed ? `<span class="as-fine-carta">${mini(v.removed)}<span>Carta tolta</span></span>` : ''}</p>
       <ol class="fine-punti">${[r.loser, ...r.winners].map(riga).join('')}</ol>`;
   },
