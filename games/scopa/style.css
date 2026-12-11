@@ -229,6 +229,14 @@
   .tel-tavolo .sc.t-fila > .sc-posto.p-alto { grid-column: 2; flex-direction: row; flex-wrap: nowrap; gap: var(--spazio-2); }
   .tel-tavolo .sc.t-fila > .sc-posto.p-alto > .chi { max-width: none; flex-direction: row; gap: .5rem; }
   .tel-tavolo .sc.t-fila > .sc-posto { padding: 8px 12px; }
+  /* in tre e in quattro i posti ai lati stringono la tavola (a 1366 px restano circa 650 px): la misura delle carte
+     conta quello spazio, sei carte grandi per fila e da sette in poi otto più piccole (prima la settima andava a capo
+     e usciva dal panno: tavolo 534 px su 398, V scopa-4 pc dell'11/12) */
+  .tel-tavolo .sc.t-fila { --lati: 54vw; }
+  .tel-tavolo .sc.t-fila .sc-centro.sc-gioco { --fila: 6; }
+  .tel-tavolo .sc.t-fila .sc-centro.sc-k7, .tel-tavolo .sc.t-fila .sc-centro.sc-k8, .tel-tavolo .sc.t-fila .sc-centro.sc-k9,
+  .tel-tavolo .sc.t-fila .sc-centro.sc-k10, .tel-tavolo .sc.t-fila .sc-centro.sc-k11, .tel-tavolo .sc.t-fila .sc-centro.sc-k12,
+  .tel-tavolo .sc.t-fila .sc-centro.sc-k13, .tel-tavolo .sc.t-fila .sc-centro.sc-k14, .tel-tavolo .sc.t-fila .sc-centro.sc-k15 { --fila: 8; }
 }
 /* telefono in piedi, in fila: la tavola è larga quanto il panno, quindi fino a 5 carte per fila (58 px a 360, 63 a 390)
    e mai più di due file fino a 10 carte (prima tre file da 7 carte). --sc-fuori conta la fila dei posti (65 px in

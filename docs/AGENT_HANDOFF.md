@@ -1268,3 +1268,33 @@ Agente `audit-ripresa` (bacheca, messaggi dell'11/12 dalle 15:53).
   statistiche, amici e classifiche, scelta sulla Scopa in quattro a 360×640, aggiornamenti di Dependabot (PR 1 e 2,
   nessuna vulnerabilità nota oggi).
 - **Non verificato**: telefoni e TV veri, il sito pubblicato. DA VERIFICARE SU IPHONE.
+
+### Passo 66 · 11/12/2026 sera · backlog del checkpoint (agente `audit-ripresa`)
+
+Fatto:
+- Coppa a fine partita nei sette giochi classici (Briscola, Scopa, Scopone, Rubamazzo, Tressette, Scala 40, Burraco) e
+  stelle sulla chiusura di Scala 40 e Burraco. Sulla TV, nella fine a due colonne, la coppa non si disegna.
+- Informativa e Termini raggiungibili dagli ospiti: due voci in «Come funziona» › «Altro». La freccia indietro torna a
+  «Come funziona» finché gli account sono spenti. I testi restano la bozza da far rivedere a un legale.
+- Scopa in tre e in quattro sul computer: da sette carte in tavola la settima andava a capo e usciva dal panno
+  (tavolo 534 px su 398). Ora la misura delle carte conta i posti ai lati (`games/scopa/style.css`, regola per
+  schermi larghi). Visto a 1366×768; non visto ad altre larghezze.
+- Lista di prova per l'utente su telefoni e TV veri: `docs/qa/prova-su-telefoni-e-tv.md`.
+
+Giudicato, senza cambiare codice:
+- Vista dinamica (`fuoco.js`): c'è già in sei giochi (Trentuno, Cucù, Asino, Sette e mezzo, Oca, Quiz; il checkpoint
+  ne contava tre). Mercante in 12 sul telefono piccolo si legge con la fila dei posti che scorre e non ha un turno
+  da mettere a fuoco; Tombola, Nomi cose città e Mimì non hanno posti a turno. Non serve altrove.
+- Scopa in quattro a 360×640 senza TV: il problema della bacheca (475 px su 330) non si ripete più. Schermate di
+  inizio, un terzo e due terzi dentro lo schermo; `hub-partita V --giochi scopa-4` non lo segnala sul telefono.
+  Restano rosse in quella vista in più le misure «icona e numero nudo» dei conti (fuori dal giro `e2e:hub`).
+- L'aiuto «Trasmetti il tavolo sulla TV» nell'app c'è già (`cast.js`): della voce «TV» della roadmap manca la prova
+  su TV vere, che può fare solo l'utente.
+
+Prove: `npm test` 1376 su 1376; `e2e:hub` verde. Non rilanciati dopo le ultime due modifiche: `e2e:giochi`,
+`e2e:prova`, `e2e:design`.
+
+Non fatto: profilo, statistiche, amici, classifiche (aspettano gli account, che accende l'utente); le due PR di
+Dependabot. Non verificato: telefoni e TV veri, sito pubblicato. DA VERIFICARE SU IPHONE.
+Regola nuova dell'utente (11/12): niente pagine private (artifact) su questo account; le scelte si mostrano con
+schermate in chat o nel repository.
