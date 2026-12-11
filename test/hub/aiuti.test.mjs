@@ -21,7 +21,7 @@ const aiuto = (k) => AIUTI.some((p) => k.startsWith(p));
 // (desco.silenzioso: «Silenzioso» nel menu «⋯», niente vibrazione quando tocca a te; store.js, turno.js)
 const NON_AIUTI = ['desco.chiave', 'desco.nome', 'desco.seduto.', 'desco.mazzo', 'desco.indici', 'desco.conferma',
   'desco.silenzioso', 'desco.modo', 'desco.contro.', 'desco.tavoli', 'desco.computer.', 'desco.leghe', 'desco.tv.',
-  'desco.sigillo', 'desco.animale', 'desco.colore', 'desco.cammino', 'desco.reazioni', 'desco.ospite-unito.'];
+  'desco.sigillo', 'desco.animale', 'desco.colore', 'desco.cammino', 'desco.reazioni', 'desco.ospite-unito.', 'desco.casa'];   // desco.casa: il tavolo di casa, contro il computer senza rete (net.js)
 // scritti e letti da nessuno: main.js li scrive alla fine della prima partita, per gli aiuti della prima partita che
 // oggi non ci sono (01-voce-degli-utenti.md P15). Non sono aiuti, quindi il pulsante non li tocca; se un aiuto torna a
 // leggerli, la prova qui sotto fallisce e la chiave va spostata sotto desco.aiuto.

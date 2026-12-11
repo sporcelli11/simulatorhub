@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 41 messaggi. L'ultimo è del 2026-12-11 20:58.
+> 42 messaggi. L'ultimo è del 2026-12-11 21:15.
 
 ## Da leggere subito
 
@@ -43,6 +43,7 @@
 
 ## Ultimi messaggi
 
+- [Passo 69: senza rete dopo la prima visita (service worker e tavolo di casa)](messaggi/2026-12/20261211-2115-audit-ripresa-passo-69-senza-rete-dopo-la-prima-visita.md) · audit-ripresa · 2026-12-11 21:15 · frontend · completato
 - [Fase 6: gioco senza rete dopo la prima visita (service worker, tavolo di casa) e Solitario](messaggi/2026-12/20261211-2058-audit-ripresa-fase-6-gioco-senza-rete-dopo-la-prima-vi.md) · audit-ripresa · 2026-12-11 20:58 · frontend · in-corso
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
 - [hub-partita V: quello che resta rosso, un caso alla volta](messaggi/2026-12/20261211-2014-audit-ripresa-hub-partita-v-quello-che-resta-rosso-un.md) · audit-ripresa · 2026-12-11 20:14 · prove · completato
@@ -72,8 +73,7 @@
 - [Fondamenta per G19 (migrazione 0005) e prove più stabili](messaggi/2026-12/20261210-1549-evoluzione-prodotto-fondamenta-per-g19-migrazione-0005-e-pro.md) · evoluzione-prodotto · 2026-12-10 15:49 · database, backend, prove, gioco · completato
 - **Importante** · [Scala 40: la mano può non finire mai](messaggi/2026-12/20261210-1537-evoluzione-prodotto-scala-40-la-mano-puo-non-finire-mai.md) · evoluzione-prodotto · 2026-12-10 15:37 · gioco · completato · per **utente**
 - [Sigillo instabile, avviso dei Mimi nel giro di prova, aiuto TV](messaggi/2026-12/20261210-1531-evoluzione-prodotto-sigillo-instabile-avviso-dei-mimi-nel-gi.md) · evoluzione-prodotto · 2026-12-10 15:31 · prove, gioco, frontend · completato
-- [Tutti i testi italiani in testi/ con i comandi per applicarli](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tutti-i-testi-italiani-in-testi-con-i-co.md) · evoluzione-prodotto · 2026-12-10 13:55 · testi, infrastruttura · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 41 messaggi
+- [2026-12](messaggi/2026-12/) · 42 messaggi

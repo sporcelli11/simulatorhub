@@ -2,6 +2,7 @@
 01-inizio-e-menu#191088d0,Chi sei,voce per lettore di schermo,Colore {1},,"Lascia {1}: il programma ci mette un valore. {1} = c | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#c1b71085,Chi sei,voce per lettore di schermo,Il tuo animale,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4bc8181d,Chi sei,voce per lettore di schermo,Il tuo colore,,"si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#c0ac9b5a,Inizio e menu,errore,Senza rete si gioca solo contro il computer.,,
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
 01-inizio-e-menu#a439e3e4,Inizio e menu,titolo,Passi il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
@@ -52,7 +53,7 @@
 01-inizio-e-menu#287c9f97,Inizio e menu,voce per lettore di schermo,Desco: pagina d'inizio,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 3 volte
 01-inizio-e-menu#b7584daa,Inizio e menu,frase,Usa questo schermo come TV,,
-01-inizio-e-menu#b8bf47af,Inizio e menu,voce per lettore di schermo,{1}{2}: torna al tavolo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tg ? `${tg.name} ` : '' · {2} = torna.codice | si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#71b16808,Inizio e menu,voce per lettore di schermo,{1}{2}torna al tavolo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tg ? `${tg.name} ` : '' · {2} = CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : '' | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,
 01-inizio-e-menu#50cba09d,Inizio e menu,etichetta,Come funziona,,compare 2 volte
 01-inizio-e-menu#c7073b6b,Inizio e menu,domanda,Hai un codice?,,

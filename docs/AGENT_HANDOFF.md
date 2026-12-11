@@ -1332,3 +1332,25 @@ schermate in chat o nel repository.
   al sito di oggi: fase 6 (senza rete, solitario), fase 7 (Briscola chiamata), fase 10 (tempo di mossa, simulazioni),
   fase 12 (Dama, Scacchi, Backgammon, Domino, dadi). Restano dell'utente: accendere gli account (fasi 9 e 11), prove su
   dispositivi veri, legale, segreti, fase 13.
+
+### Passo 69 · 11/12/2026 notte · fase 6: senza rete dopo la prima visita (agente `audit-ripresa`)
+
+- **Service worker** (`apps/hub/sw.modello.js` → `dist/sw.js`, scritto dalla build in `vite.config.js`, `swDesco`):
+  alla prima visita mette da parte la pagina dell'hub e i suoi 22 file; la pagina passa prima dalla rete (un sito
+  aggiornato arriva subito) e senza rete da quella messa da parte; `/api/` non si tocca mai. `/sw.js` ha
+  `Cache-Control: no-cache` (`apps/public/_headers`). Si registra da `main.js`, non sul ricevitore Cast.
+- **Tavolo di casa** (`apps/hub/src/net.js`, `connectCasa`): lo stesso tavolo del server (`services/table/src/table.js`)
+  dentro la pagina, con la forma di `connectTable`. `openTable` lo usa solo quando la rete non c'è e si gioca contro il
+  computer (non per la sfida del giorno, non con gli amici: lì l'avviso «Senza rete si gioca solo contro il computer.»).
+  Codice `DASOL` (ha la «O»: non è un codice vero), indirizzo `#/t/DASOL`; il tavolo si salva in `desco.casa` a ogni
+  cambio e una pagina ricaricata riprende la partita. Al tavolo di casa il menu non ha «Invita» e «Torna al tavolo»
+  non mostra il codice. Il risultato non va da nessuna parte (i risultati li scrive solo il server).
+- Prove: `test/hub/casa.test.mjs` (6: partita intera di Briscola, vista senza le carte del computer, ripresa dopo tre
+  ore, tavolo nuovo, ogni gioco con il computer parte); `tools/e2e/hub-casa.mjs` nel giro `e2e:hub` (prima visita,
+  rete staccata, pagina ricaricata, partita, ricarica: stessa mano). `npm test` 1382 su 1382, `e2e:hub` verde.
+- Non verificato: un telefono vero in modalità aereo; Safari (il service worker su iPhone: DA VERIFICARE SU IPHONE);
+  l'app Android; il passaggio da una versione del sito alla successiva con il service worker già installato (provato
+  solo il primo impianto).
+- Fonti in rete: da qui `en.wikipedia.org` e gli altri siti delle regole non si aprono; si può solo cercare (la
+  ricerca restituisce riassunti con l'indirizzo). Per ogni motore nuovo le regole si ricontrollano così e nel file
+  delle regole si scrive che cosa è stato confermato e che cosa no.

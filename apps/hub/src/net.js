@@ -2,6 +2,7 @@
 // «ospite»: una chiave casuale salvata sul telefono lo fa ritrovare al suo posto se la pagina si ricarica.
 // Prove: test/hub/rete.test.mjs (ripresa con orologio finto), tools/e2e/hub-rete.mjs (rete tolta nel browser).
 import { ANIMALI, animaleValido, coloreValido } from '../../../packages/giocatore/src/avatar.js';
+import { createTable, handle, tick, stateFor, presence, wakeAt } from '../../../services/table/src/table.js';
 
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch { return null; } },
@@ -273,5 +274,73 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
      *  saluti dopo (ogni ricollegamento) lo mandano, e il tavolo non rinomina il posto con il nome di prima. */
     nome(n){ myName = n; saveName(n); },
     close: chiudi,
+  };
+}
+
+// ---------- il tavolo di casa: contro il computer senza rete (fase 6 della roadmap) ----------
+/** Il codice del tavolo che gira in questa pagina. Ha la «O», che i codici dei tavoli veri non usano: nessun tavolo in
+ *  rete può chiamarsi così, e chi lo scrive in «Hai un codice?» non entra da nessuna parte. */
+export const CODICE_CASA = 'DASOL';
+const CHIAVE_CASA = 'desco.casa';
+/** La rete non c'è: fetch non è arrivato a nessun server (TypeError), o il browser lo dice. */
+export const senzaRete = (e) => e instanceof TypeError || (typeof navigator !== 'undefined' && navigator.onLine === false);
+/** Butta via il tavolo di casa salvato: la prossima partita comincia da un tavolo nuovo. */
+export const azzeraCasa = (deposito = store) => deposito.set(CHIAVE_CASA, '');
+/**
+ * Il tavolo di casa: lo stesso tavolo del server (services/table/src/table.js) dentro questa pagina, per giocare contro
+ * il computer quando la rete non c'è. Stessa forma di connectTable (send, hello, nome, close), stessi messaggi, stessi
+ * stati: la pagina non sa la differenza. Il tavolo si salva sul dispositivo a ogni cambio, così una pagina ricaricata
+ * riprende la partita. Qui siede una persona sola: niente TV, niente inviti, niente lega, e il risultato non va da
+ * nessuna parte (i risultati che contano li scrive solo il server). Prove: test/hub/casa.test.mjs.
+ * games: GAMES di games/index.js. adesso, deposito, dopo, annulla: per le prove (orologio e archivio finti).
+ */
+export function connectCasa({ games, name, onState, onError, onLink, adesso = Date.now, deposito = store, dopo = setTimeout, annulla = clearTimeout }){
+  let table = null;
+  try { const t = JSON.parse(deposito.get(CHIAVE_CASA) || 'null'); if (t?.v === 1 && t.code === CODICE_CASA) table = t; } catch { /* archivio rovinato: tavolo nuovo */ }
+  if (!table) table = createTable(CODICE_CASA, adesso());
+  const att = { role: 'p' };
+  let closed = false, sveglia = null, coda = Promise.resolve(), myName = name;
+  const online = () => new Set(att.id ? [att.id] : []);
+  const dici = () => {
+    if (closed) return;
+    const st = stateFor(table, att, { games, online: online() });
+    if (st.me) store.set(`desco.seduto.${CODICE_CASA}`, '1');
+    onState?.(st);
+  };
+  const serial = (fn) => (coda = coda.then(fn, fn).catch(() => {}));
+  /** Salva e punta la sveglia alla prossima cosa che il tavolo deve fare da solo (la mossa di un computer, il mazzo). */
+  function salva(){
+    deposito.set(CHIAVE_CASA, JSON.stringify(table));
+    annulla(sveglia); sveglia = null;
+    const w = closed ? null : wakeAt(table, adesso());
+    if (w != null) sveglia = dopo(batti, Math.max(0, w - adesso()));
+  }
+  const batti = () => serial(() => {
+    if (closed) return;
+    const now = adesso();
+    const cambiato = tick(table, { games, now }), mosso = presence(table, online(), now);
+    salva();
+    if (cambiato || mosso) dici();
+  });
+  function send(msg){
+    if (closed) return false;
+    const m = JSON.parse(JSON.stringify(msg));   // come sul filo: solo dati
+    serial(async () => {
+      if (closed) return;
+      const r = await handle(table, att, m, { games, now: adesso(), online: online() });
+      if (!r.ok) onError?.({ t: 'errore', code: r.error, msg: r.msg });
+      const mosso = presence(table, online(), adesso());
+      salva();
+      if (r.changed || mosso) dici();
+    });
+    return true;
+  }
+  onLink?.('ok');
+  if (myName || store.get(`desco.seduto.${CODICE_CASA}`)) send(ciao(myName || '')); else serial(dici);
+  return {
+    send,
+    hello(n){ myName = n; saveName(n); send(ciao(n)); },
+    nome(n){ myName = n; saveName(n); },
+    close(){ closed = true; annulla(sveglia); sveglia = null; },
   };
 }

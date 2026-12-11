@@ -17,6 +17,7 @@
 //     (controlla.js); nel menu «⋯» l'impronta del mazzo, in partita e alla fine.
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
+import { CODICE_CASA } from './net.js';
 import { gameInfo, giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
@@ -86,7 +87,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
   // telefono» (vale solo qui), poi «Lascia il tavolo» da solo in fondo
   const tavolo = [
     g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : '',
-    voce('invita', 'condividi', 'Invita', `data-code="${code}"`),
+    code === CODICE_CASA ? '' : voce('invita', 'condividi', 'Invita', `data-code="${code}"`),   // al tavolo di casa (senza rete) non si invita nessuno
     st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : '',
     capo ? `<fieldset class="voce-conferma voce-reazioni"><legend>Reazioni sulla TV</legend>
         <div class="pillole" role="radiogroup" aria-label="Reazioni sulla TV">

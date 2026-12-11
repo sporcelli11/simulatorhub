@@ -2,10 +2,41 @@
 // (apps/controller → /controller/). Uscita in dist/, servita dal Worker di Cloudflare o dal server di sviluppo.
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+/** I file che servono alla pagina dell'hub: da dist/hub/index.html, seguendo i nomi dei file di dist/assets citati
+ *  dentro script e stili (pezzi caricati dopo, caratteri), più le icone. Le pagine vecchie (/screen/, /controller/)
+ *  restano fuori. → elenco di indirizzi, in ordine. */
+export function fileDellaPagina(dist){
+  const assets = readdirSync(resolve(dist, 'assets'));
+  const visti = new Set();
+  const segui = (testo) => { for (const f of assets) if (!visti.has(f) && testo.includes(f)){ visti.add(f); if (/\.(js|css)$/.test(f)) segui(readFileSync(resolve(dist, 'assets', f), 'utf8')); } };
+  segui(readFileSync(resolve(dist, 'hub/index.html'), 'utf8'));
+  const fissi = ['favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'browser-sintassi.js', 'browser-vecchio.js', 'scena-tel.webp', 'scena-tv.webp'].filter((f) => existsSync(resolve(dist, f)));
+  return ['/', ...[...visti].sort().map((f) => `/assets/${f}`), ...fissi.map((f) => `/${f}`)];
+}
+/** Scrive dist/sw.js dal modello apps/hub/sw.modello.js: la versione è l'impronta dell'elenco e della pagina, così
+ *  cambia a ogni build che cambia qualcosa, e solo allora. */
+function swDesco(){
+  return {
+    name: 'sw-desco',
+    apply: 'build',
+    closeBundle(){
+      const dist = resolve(import.meta.dirname, 'dist');
+      if (!existsSync(resolve(dist, 'hub/index.html'))) return;
+      const file = fileDellaPagina(dist);
+      const modello = readFileSync(resolve(import.meta.dirname, 'apps/hub/sw.modello.js'), 'utf8');
+      const versione = createHash('sha256').update(JSON.stringify(file)).update(readFileSync(resolve(dist, 'hub/index.html'))).update(modello).digest('hex').slice(0, 12);
+      writeFileSync(resolve(dist, 'sw.js'), modello.replace('__VERSIONE__', versione).replace('__FILE__', JSON.stringify(file)));
+    },
+  };
+}
 
 export default defineConfig({
   root: 'apps',
   publicDir: 'public',
+  plugins: [swDesco()],
   build: {
     outDir: '../dist',
     emptyOutDir: true,

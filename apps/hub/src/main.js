@@ -48,7 +48,7 @@ import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
 import { creaCoda, fattoreRitmo } from './coda.js';
 import { avviso } from './avviso.js';   // avviso breve (toast) in basso
-import { connectTable, createTableOnline, savedName, saveName, guestKey, AVVISI_RETE, savedAnimale, saveAnimale, savedColore, saveColore } from './net.js';
+import { connectTable, connectCasa, azzeraCasa, senzaRete, CODICE_CASA, createTableOnline, savedName, saveName, guestKey, AVVISI_RETE, savedAnimale, saveAnimale, savedColore, saveColore } from './net.js';
 import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
 import { registra as registraCammino, festaHTML } from './cammino.js';
@@ -124,6 +124,8 @@ const coda = creaCoda({ uiDi: (st) => UI[st.table.game], fermo: () => gesti.occu
 // ---------- percorso ----------
 const route = () => {
   const h = location.hash.replace(/^#\/?/, '').split('/');
+  // il tavolo di casa (net.js, connectCasa): contro il computer senza rete, dentro questa pagina
+  if (h[0] === 't' && h[1] === CODICE_CASA) return { page: 'telefono', code: CODICE_CASA, casa: true };
   if (h[0] === 't' && CODE_RE.test(h[1] || '')) return { page: 'telefono', code: h[1] };
   if (h[0] === 'tv' && CODE_RE.test(h[1] || '')) return { page: 'tv', code: h[1] };
   // «Che gioco?» dopo «Gioca»; gli indirizzi vecchi per modo (#/modo/tv …) portano qui (Home ripensata del 07/12)
@@ -203,7 +205,13 @@ async function openTable(extra, { schermo = false } = {}){
   if (aprendo) return;
   aprendo = true;
   try {
-    const code = await createTableOnline();
+    let code;
+    try { code = await createTableOnline(); }
+    catch (e){
+      // senza rete, contro il computer, si gioca lo stesso: il tavolo gira in questa pagina (fase 6 della roadmap)
+      if (schermo || extra?.contro !== 'computer' || extra.sfida || !senzaRete(e)) throw senzaRete(e) ? new Error('Senza rete si gioca solo contro il computer.') : e;
+      azzeraCasa(); code = CODICE_CASA;
+    }
     if (schermo) return go(`#/tv/${code}`);
     intent = extra || null;
     memo.set(`desco.modo.${code}`, extra?.modo === 'tv' ? 'tv' : 'telefoni');
@@ -357,7 +365,8 @@ function enter(r){
       esci: () => go(`#/gioco/${r.prova}`), gioca: () => { go(`#/gioco/${r.prova}`); setTimeout(() => scegliModo(r.prova, { scheda: true })); } });
     return render();
   }
-  conn = connectTable({
+  conn = (r.casa ? connectCasa : connectTable)({
+    games: GAMES,
     code: r.code, role: r.page === 'tv' ? 'tv' : 'p', name: r.page === 'tv' ? '' : savedName(),
     onState: follow,
     onError: (e) => {
@@ -816,3 +825,9 @@ const vecchio = document.documentElement.hasAttribute('data-vecchio');
 if (!vecchio) addEventListener('hashchange', () => { verso(); enter(route()); });
 addEventListener('resize', () => { adattaBarra(); adattaColonne(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
 if (!vecchio) enter(route());
+
+// Senza rete dopo la prima visita (fase 6 della roadmap): il service worker (dist/sw.js, dal modello apps/hub/sw.modello.js)
+// tiene la pagina e i suoi file. Non sul ricevitore Cast né dove il browser non lo sa fare (le TV vecchie).
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && !/[?&]ricevitore=/.test(location.search)){
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* niente service worker: il sito funziona come prima */ }); });
+}
