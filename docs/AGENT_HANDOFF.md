@@ -1451,8 +1451,15 @@ Fatto:
   servono al giro di prova e al gioco senza rete).
 - **Mimo**: la guida ora dice che più parole per turno e «Passo» libero sono usi di casa (sezione «Usi di casa»).
 - **Dipendenze** (le due proposte di Dependabot, applicate a mano perché un agente non può unire le PR):
-  better-auth 1.7.29, vite 8.4.1, ws 8.23.1; azioni `checkout` 7.0.1 e `setup-node` 7.1.0 nei flussi `prove` e
-  `database`. Le PR 1 e 2 restano aperte: le può chiudere l'utente.
+  vite 8.4.1, ws 8.23.1; azioni `checkout` 7.0.1 e `setup-node` 7.1.0 nei flussi `prove` e `database` (controlli di
+  GitHub verdi sul commit 494d5a0). **better-auth resta alla 1.7.26**: con la 1.7.29 falliscono 34 prove su 59 di
+  `npm run test:db` (dopo l'iscrizione il codice via email non parte: nella 1.7.29 il codice si emette con
+  `issueOTP` e `createOrFindVerification`, che con la nostra tabella `verifications` torna vuoto). Provata e tolta
+  nello stesso passo; problema aperto in bacheca. La PR 1 è superata, la PR 2 resta aperta per better-auth.
+- **Imparato**: `npm test` non fa girare le prove del database. Prima di toccare better-auth o `services/api`:
+  `npm run db:locale -- avvia` e `TEST_DATABASE_URL=postgres://postgres:sviluppo@127.0.0.1:54329/postgres npm run
+  test:db`. Il build di Cloudflare su un commit che sta solo su `main` risulta fallito; riesce quando lo stesso commit
+  arriva sul ramo pubblicato.
 
 Controllato, senza cambiare codice: Trentuno in 6-8 e fine dell'Asino in 8 a 360×640 (tre corse, 0 difetti); vista
 dinamica e guida TV (già giudicate al passo 66); Burraco: le carte della mano oltre il bordo sul telefono sono la

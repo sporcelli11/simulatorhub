@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 50 messaggi. L'ultimo è del 2026-12-11 23:33.
+> 51 messaggi. L'ultimo è del 2026-12-11 23:43.
 
 ## Da leggere subito
 
@@ -20,7 +20,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
-_Nessun problema aperto._
+- [better-auth 1.7.29 rompe i codici via email: resta alla 1.7.26](messaggi/2026-12/20261211-2343-audit-ripresa-better-auth-1-7-29-rompe-i-codici-via-em.md) · audit-ripresa · 2026-12-11 23:43 · backend, infrastruttura · aperto
 
 ## Da verificare
 
@@ -39,6 +39,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [better-auth 1.7.29 rompe i codici via email: resta alla 1.7.26](messaggi/2026-12/20261211-2343-audit-ripresa-better-auth-1-7-29-rompe-i-codici-via-em.md) · audit-ripresa · 2026-12-11 23:43 · backend, infrastruttura · aperto
 - [Passo 73: risolte le correzioni lasciate da evoluzione-prodotto](messaggi/2026-12/20261211-2333-audit-ripresa-passo-73-risolte-le-correzioni-lasciate.md) · audit-ripresa · 2026-12-11 23:33 · gioco, ux-ui, prove, infrastruttura · completato
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - [Passo 72: tempo per mossa (facoltativo) e cento partite simulate sul tavolo](messaggi/2026-12/20261211-2233-audit-ripresa-passo-72-tempo-per-mossa-facoltativo-e-c.md) · audit-ripresa · 2026-12-11 22:33 · backend · completato
@@ -68,8 +69,7 @@ _Nessun problema aperto._
 - [TV essenziale in cinque giochi, tavolo da computer in dieci, prove lunghe con carte fisse](messaggi/2026-12/20261211-0038-evoluzione-prodotto-tv-essenziale-in-cinque-giochi-tavolo-da.md) · evoluzione-prodotto · 2026-12-11 00:38 · ux-ui · completato
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 - [Cammino con le medaglie, timbri sulle tessere, Mercante in 8 sulla TV rifatto](messaggi/2026-12/20261210-2150-evoluzione-prodotto-cammino-con-le-medaglie-timbri-sulle-tes.md) · evoluzione-prodotto · 2026-12-10 21:50 · ux-ui, gioco · completato
-- [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 50 messaggi
+- [2026-12](messaggi/2026-12/) · 51 messaggi
