@@ -4,6 +4,7 @@
 import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, rigaFine, contaParola, tuoTurno, scena, targhetta, persone, chiFa, voceChi, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
+import { unaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -29,7 +30,7 @@ export default {
       const won = v.prizes.find((x) => x.prize === p);
       // ogni premio si annuncia una volta (13 §5): la tombola di livello 3, gli altri di livello 2; il premio che chiude
       // la partita lo dice già la fine (livello 4)
-      const annuncio = won && st.table.phase !== 'fine' ? scena({ livello: p === 'tombola' ? 3 : 2, titolo: PRIZE_NAMES[p],
+      const annuncio = won && st.table.phase !== 'fine' ? scena({ livello: p === 'tombola' ? 3 : 2, titolo: PRIZE_NAMES[p], figura: p === 'tombola' ? 'coppa' : 'palline',
         sotto: [...new Set(won.winners.map((w) => w.seat))].map((s) => nameOf(st, s)).join(', '), chiave: `tb-${p}-${won.number}` }) : '';
       // la stessa forma delle righe della fine (valutazione 43): il premio, il numero che l'ha fatto nel suo disco, chi
       // l'ha fatto con la pedina; il premio in palio con la sua targhetta
@@ -40,7 +41,7 @@ export default {
     const close = st.table.members.filter((m) => m.seat != null).map((m) => ({ name: m.name, miss: v.missing[m.seat] })).sort((a, b) => a.miss - b.miss).slice(0, 5)
       .map((x) => `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss}</b></li>`).join('');
     return `<div class="tb">
-      <div class="tb-ultimo"><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last ?? '·'}</span><span class="tb-restano">${v.left} nel sacchetto</span>${inPalio}</div>
+      <div class="tb-ultimo"><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span><span class="tb-restano">${v.left} nel sacchetto</span>${inPalio}</div>
       <div class="tb-tabellone" role="img" aria-label="Tabellone: ${v.drawn.length} numeri usciti">${cells}</div>
       <div class="tb-lato"><h3>Premi</h3><ul class="tb-premi">${prizes}</ul><h3>Mancano alla tombola</h3><ol class="tb-vicini">${close}</ol></div>
     </div>`;
@@ -69,6 +70,7 @@ export default {
     const prizes = st.status.result.prizes;
     const t = prizes.find((p) => p.prize === 'tombola');
     // il premio e il numero che l'ha fatto (a pillola), poi chi l'ha fatto
-    return `<h2 class="fine-titolo">${t ? `Tombola di ${who(st, t)}` : 'Sacchetto finito'}</h2><ol class="fine-punti">${prizes.map((p) => `<li${rigaFine({ vince: p.prize === 'tombola', mio: st.me?.seat != null && p.winners.some((w) => w.seat === st.me.seat) })} aria-label="${PRIZE_NAMES[p.prize]} con ${ilNumero(p.number)}: ${whoVoce(st, p)}"><span>${PRIZE_NAMES[p.prize]} <span class="tb-con">${p.number}</span></span><span class="fine-chi">${persone(st, seatsOf(p))}</span></li>`).join('')}</ol>`;
+    // la coppa se qualcuno ha fatto tombola, le palline se il sacchetto è finito prima
+    return `${figuraFine(t ? 'coppa' : 'palline')}<h2 class="fine-titolo">${t ? `Tombola di ${who(st, t)}` : 'Sacchetto finito'}</h2><ol class="fine-punti">${prizes.map((p) => `<li${rigaFine({ vince: p.prize === 'tombola', mio: st.me?.seat != null && p.winners.some((w) => w.seat === st.me.seat) })} aria-label="${PRIZE_NAMES[p.prize]} con ${ilNumero(p.number)}: ${whoVoce(st, p)}"><span>${PRIZE_NAMES[p.prize]} <span class="tb-con">${p.number}</span></span><span class="fine-chi">${persone(st, seatsOf(p))}</span></li>`).join('')}</ol>`;
   },
 };
