@@ -15,7 +15,7 @@
   --avorio: #FFF8EA;            /* testo sul panno, facce delle carte del modo */
   --panno-testo-2: #CFE3DA;     /* etichette e didascalie sul panno: 6:1 (non sul panno alto) */
   --vermiglio-700: #A72D1C; --vermiglio-600: #B8321F; --vermiglio-200: #FFB3A3;
-  --oro-400: #F2B33D; --oro-spessore: #A8700E; --oro-200: #FFE3A3; --oro-800: #8A5A00;
+  --oro-400: #F2B33D; --oro-300: #F5BD55; --oro-spessore: #A8700E; --oro-200: #FFE3A3; --oro-800: #8A5A00;
   --rosso-500: #C8362B; --rosso-spessore: #86211A;   /* «Via!», «Entra» */
   --azzurro-300: #99CCFF; --azzurro-500: #3A7BE0; --azzurro-700: #1F57C3;
   --legno-tavolo: #6B3F22; --legno-filo: #4A2A15;     /* bordo del tavolo ovale */

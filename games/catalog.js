@@ -125,7 +125,7 @@ export const CATALOG = Object.freeze([
   // durata: 2 giri da 60 secondi in 6-10 persone, con i cambi (stima, non misurata)
   { id: 'mimi', name: 'Mimi', categoria: 'natale', famiglia: 'tutti', ordine: 9, stato: 'gioca', seme: 'C',
     tagline: 'Mimi la parola che vedi sul telefono. La tua squadra indovina a voce.',
-    giocatori: 'da 4 a 20, a squadre', durata: [15, 40], difficolta: 'facile', mazzo: 'parole',
+    giocatori: 'da 4 a 20', durata: [15, 40], difficolta: 'facile', mazzo: 'parole',
     computer: false, emblema: { figure: ['maschere', 'mani'] } },
   // ---- In arrivo ----
   { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',

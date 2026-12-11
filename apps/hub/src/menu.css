@@ -58,7 +58,7 @@ header.barra-inizio { flex-wrap: wrap; row-gap: .25rem; }
 .sb-tel { position: absolute; left: 0; bottom: 0; width: 3.75rem; height: 7.2rem; border-radius: .75rem; background: #08241E; box-shadow: 0 5px 0 rgba(0, 0, 0, .25), 0 0 0 2px rgba(0, 0, 0, .2); transform: rotate(-4deg); }
 .scena-benvenuto .sb-tel img { border-radius: .5rem; }
 .nome-benvenuto { margin: 0; font-size: 3.5rem; line-height: 1; }
-.motto { margin: calc(var(--spazio-1) - var(--spazio-3)) 0 0; text-align: center; color: var(--oro-400); font: 400 var(--fs-nome-gioco)/1.25 var(--font-titoli); }
+.motto { margin: calc(var(--spazio-1) - var(--spazio-3)) 0 0; text-align: center; color: var(--oro-300); font: 400 var(--fs-nome-gioco)/1.25 var(--font-titoli); }
 .motto span { display: inline-block; white-space: nowrap; }
 /* chi sei, nella barra: l'animale nel suo colore e il livello in un bollino */
 .tondo.tondo-profilo { position: relative; width: var(--tondo-barra); height: var(--tondo-barra); min-width: 0; max-width: var(--tondo-barra); flex: none; padding: 0; border-radius: 50%; }
