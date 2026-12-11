@@ -12,6 +12,7 @@ import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO } from '../../apps/hub/src/arrivi.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { fuoco } from '../../apps/hub/src/fuoco.js';
 import { IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -128,23 +129,26 @@ export default {
     // tavolo comune: ogni posto è una targa (.t-posto); sul telefono le targhe stanno in una striscia in alto
     // (a fine mano, con le carte scoperte, le targhe sono più larghe: ne stanno tre)
     const fila = striscia(seats, me, n, { vista: s ? 3 : 6 });
+    // vista dinamica (fuoco.js): con tanti posti, chi aspetta non disegna i tre dorsi (le carte sono sempre tre a
+    // testa, non dicono niente); a fine mano le carte scoperte tornano per tutti
+    const fu = fuoco(seats.length, { turno: v.turn, fase: s ? 'risultato' : 'gioco' });
     const tiles = seats.map((seat) => {
       const p = v.players[seat], t = fila.posto(seat);
       const carte = !p.in ? '' : p.cards ? perSemeOrdine(p.cards).map((c) => cardHTML(c)).join('') : Array.from({ length: p.count }, () => backHTML()).join('');
       const lost = s && s.delta[seat] < 0, won = s && ((s.winners || []).includes(seat) || s.chi.includes(seat));
       const cls = ['tr-posto', v.turn === seat ? 'turno' : '', p.out && !(s && p.in) ? 'tr-fuori' : '', lost ? 'tr-perde' : '', won ? 'tr-vince' : '',
         v.knocker === seat && !s ? 'tr-bussa' : '', p.cards ? 'tr-scoperte' : ''].filter(Boolean).join(' ');
-      return `<div class="${cls}${t.classe}" style="${t.stile}">
+      return `<div class="${cls}${t.classe}${fu.posto(seat)}" style="${t.stile}"${fu.apri(seat)}>
         <div class="tr-dati">
           <span class="tr-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="tr-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${vite(p.lives, v.maxLives, { piccola: true })}
         </div>
-        <div class="tr-carte tr-k${p.in ? (p.cards ? p.cards.length : p.count) : 0}">${carte}</div>
+        <div class="tr-carte tr-k${p.in ? (p.cards ? p.cards.length : p.count) : 0}${p.cards ? '' : ' fu-extra'}">${carte}</div>
         <span class="tr-stato">${p.score != null ? punti(p.score, { piccola: true }) : ''}${badge(st, seat)}${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'tr-mazziere' }) : ''}${lost ? figurinaUnaVolta('cuore', `tr-perde-${v.hand}-${seat}`, { classe: 'segno-figura' }) : ''}</span>${s && s.motivo === 'trentuno' && s.chi[0] === seat ? evento('Trentuno!', `tr-31-${v.hand}`, { livello: 3, figura: 'stelle' }) : ''}${v.knocker === seat && !s && v.last?.type === 'bussa' ? evento('Busso!', `tr-${v.hand}-${v.last.n}`, { figura: 'bussa' }) : ''}
       </div>`;
     }).join('');
     const info = s ? summaryText(st) : lastText(st);
-    return `<div class="tr tr-c${cols} tr-r${rows}${s ? ' tr-aperte' : ''}">
+    return `<div class="tr tr-c${cols} tr-r${rows}${s ? ' tr-aperte' : ''}${fu.classe}">
       <div class="tr-testa">${centro(st)}<p class="tr-ultima">${info}</p></div>
       <div class="tr-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>
     </div>`;

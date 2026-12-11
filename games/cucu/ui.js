@@ -20,6 +20,7 @@ import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 import { durata } from '../../apps/hub/src/motion.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { fuoco } from '../../apps/hub/src/fuoco.js';
 import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -202,14 +203,17 @@ export default {
     const fila = striscia(seats, me, n, { vista: 3 });
     // le carte che si girano adesso (frames): il giro sul posto, ognuna con il suo ritardo
     const ritardi = v.gira?.mano === v.hand ? v.gira.ritardi : {};
+    // vista dinamica (fuoco.js): con tanti posti, chi aspetta non disegna il dorso della sua carta coperta (vite e
+    // stato restano); di turno e chi riceve lo scambio si vedono interi; quando le carte si girano, tutte in vista
+    const fu = fuoco(seats.length, { turno: [v.turn, ...daGirare(v)], vicini: v.turn != null ? [v.next] : [], fase: s || Object.keys(ritardi).length ? 'risultato' : 'gioco' });
     const tiles = seats.map((seat) => {
       const p = v.players[seat];
       const card = !p.in ? '<span class="cu-carta-vuota"></span>' : p.card ? (ritardi[seat] != null ? giraCarta(p.card, v.hand, seat, ritardi[seat]) : cardHTML(p.card)) : backHTML();
       const lost = s && !s.replay && s.delta[seat] < 0, won = s && (s.winners || []).includes(seat);
       const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', seat === v.dealer ? 'cu-mazziere' : ''].filter(Boolean).join(' ');
       const t = fila.posto(seat);
-      return `<div class="${cls}${t.classe}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''} style="${t.stile}">
-        <div class="cu-carta">${card}</div>
+      return `<div class="${cls}${t.classe}${fu.posto(seat)}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''} style="${t.stile}"${fu.apri(seat)}>
+        <div class="cu-carta${p.in && !p.card ? ' fu-extra' : ''}">${card}</div>
         <div class="cu-dati">
           <span class="cu-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'cu-segno-mazziere' }) : ''}
@@ -221,7 +225,7 @@ export default {
     const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span class="cu-taglio-nome">Dal mazzo</span></div>` : '';
     const info = s ? summaryText(st) : lastText(st);
     // nella girata la tua carta va sul tavolo (gesti.js): il tavolo intero è il punto d'arrivo
-    return `<div class="cu cu-c${cols} cu-r${rows}"${me != null && mossa(st, 'gira') ? ` ${DROP_TAVOLO}` : ''}>
+    return `<div class="cu cu-c${cols} cu-r${rows}${fu.classe}"${me != null && mossa(st, 'gira') ? ` ${DROP_TAVOLO}` : ''}>
       <div class="cu-testa">
         <div class="cu-info">
           ${info ? `<p class="cu-ultima">${info}</p>` : ''}
