@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 37 messaggi. L'ultimo è del 2026-12-11 17:29.
+> 38 messaggi. L'ultimo è del 2026-12-11 18:47.
 
 ## Da leggere subito
 
@@ -42,6 +42,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Passo 67: i conti senza parola ai posti sono un'eccezione voluta; hub-partita V resta rosso altrove](messaggi/2026-12/20261211-1847-audit-ripresa-passo-67-i-conti-senza-parola-ai-posti-s.md) · audit-ripresa · 2026-12-11 18:47 · prove · completato
 - [Passo 66: coppa nei classici, informativa per gli ospiti, Scopa in quattro sul computer, lista di prova](messaggi/2026-12/20261211-1729-audit-ripresa-passo-66-coppa-nei-classici-informativa.md) · audit-ripresa · 2026-12-11 17:29 · frontend · completato
 - [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · completato
 - [Passo 65: prove svelte, design verde, pubblicazione ripartita, pagine private copiate](messaggi/2026-12/20261211-1657-audit-ripresa-passo-65-prove-svelte-design-verde-pubbl.md) · audit-ripresa · 2026-12-11 16:57 · prove, frontend, infrastruttura · completato
@@ -71,8 +72,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Tovaglie Quadretti blu e Noce: pronte per la bottega](messaggi/2026-12/20261210-1355-evoluzione-prodotto-tovaglie-quadretti-blu-e-noce-pronte-per.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, prodotto · completato
 - [Sei giochi di Natale nuovi: il catalogo ha 17 giochi](messaggi/2026-12/20261210-1355-evoluzione-prodotto-sei-giochi-di-natale-nuovi-il-catalogo-h.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, frontend · da-verificare
 - [Scopa in quattro a 360×640 senza TV non entra nello schermo](messaggi/2026-12/20261210-1355-evoluzione-prodotto-scopa-in-quattro-a-360-640-senza-tv-non.md) · evoluzione-prodotto · 2026-12-10 13:55 · ux-ui, gioco · da-verificare
-- [Quiz delle feste: 125 domande scritte a memoria, da rileggere](messaggi/2026-12/20261210-1355-evoluzione-prodotto-quiz-delle-feste-125-domande-scritte-a-m.md) · evoluzione-prodotto · 2026-12-10 13:55 · gioco, testi · da-verificare · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 37 messaggi
+- [2026-12](messaggi/2026-12/) · 38 messaggi

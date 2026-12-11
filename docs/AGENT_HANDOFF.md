@@ -1298,3 +1298,18 @@ Non fatto: profilo, statistiche, amici, classifiche (aspettano gli account, che 
 Dependabot. Non verificato: telefoni e TV veri, sito pubblicato. DA VERIFICARE SU IPHONE.
 Regola nuova dell'utente (11/12): niente pagine private (artifact) su questo account; le scelte si mostrano con
 schermate in chat o nel repository.
+
+### Passo 67 · 11/12/2026 sera · i conti «icona e numero nudo» (agente `audit-ripresa`)
+
+- La misura «icona e numero nudo» di `hub-partita V` segnava i conti degli altri ai posti. Non è un difetto del
+  disegno: icona e numero senza parola è la scelta dell'utente del 10/12 (telefono: `.conti-riga`; TV: posti e mazzo
+  della Scopa). Era la misura a essere rimasta alla regola di prima. Registrate due eccezioni con il motivo in
+  `tools/e2e/lib/da-convertire.mjs` (`conti-riga`, `span.sc-mazzo`). `hub-partita V --giochi scopa-4` e `scopa`: verdi.
+- `hub-partita V` su tutti i giochi (non fa parte di `e2e:hub`) resta rosso altrove, non toccato: conti senza parola
+  fuori da `.conti-riga` (Burraco `bu-chi`, Scopone `s4-carte` e `s4-mazzo`, Trentuno e Cucù vite, Sette e mezzo,
+  Tressette `ts-punteggio`, Rubamazzo, Briscola in due, premio del Mercante); tavolo fuori di 3-4 px (Briscola pc e
+  piccolo, Asino TV); `span.solo-voce` contato come fuori schermo (Burraco, Cucù); il nome del tasto «Scarti» del
+  Burraco. Da decidere caso per caso se è la misura o il disegno.
+- Provate più volte oggi: `e2e:giochi` (17 giochi), `e2e:design` (188 pagine), `e2e:prova` (51 giri, in due lanci
+  perché dura più di dieci minuti): verdi.
+- iPhone: in questo ambiente c'è solo Chromium, niente WebKit né simulatore iOS. Resta DA VERIFICARE SU IPHONE.

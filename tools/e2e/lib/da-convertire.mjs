@@ -44,6 +44,10 @@ export const STATICI = Object.freeze({
 
 /** regola → { schema: motivo }. Restano: non sono difetti. */
 export const ECCEZIONI = Object.freeze({
+  'icona e numero nudo': {
+    'span.sc-mazzo': 'il mazzo della Scopa sulla TV: il solo numero, richiesta dell\u2019utente del 10/12 notte («troppe informazioni, troppo testo»); sul telefono ha la parola',
+    'conti-riga': 'i conti degli altri ai posti (.conti-riga): icona e numero senza la parola per scelta dell\u2019utente del 10/12 (con le parole erano troppi e ai lati uscivano dallo schermo; sulla TV «troppo testo»). Le parole restano nei tuoi conti, nella barra in alto, e nell\u2019aria-label della pillola',
+  },
   'pallino senza parola': {
     'span.squadra': 'il segno della coppia (● la gialla, ■ l\u2019azzurra) accanto al nome: dice la coppia con la forma, non uno stato',
   },
