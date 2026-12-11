@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 48 messaggi. L'ultimo è del 2026-12-11 22:33.
+> 49 messaggi. L'ultimo è del 2026-12-11 23:06.
 
 ## Da leggere subito
 
@@ -31,6 +31,7 @@
 
 ## Decisioni
 
+- [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
@@ -41,6 +42,7 @@
 
 ## Ultimi messaggi
 
+- [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - [Passo 72: tempo per mossa (facoltativo) e cento partite simulate sul tavolo](messaggi/2026-12/20261211-2233-audit-ripresa-passo-72-tempo-per-mossa-facoltativo-e-c.md) · audit-ripresa · 2026-12-11 22:33 · backend · completato
 - [Correzioni lasciate da evoluzione-prodotto (checkpoint §4 e bacheca)](messaggi/2026-12/20261211-2233-audit-ripresa-correzioni-lasciate-da-evoluzione-prodot.md) · audit-ripresa · 2026-12-11 22:33 · prove · in-corso
 - [Passo 71: Briscola chiamata, il catalogo ha 19 giochi (fase 7 chiusa in sviluppo)](messaggi/2026-12/20261211-2214-audit-ripresa-passo-71-briscola-chiamata-il-catalogo-h.md) · audit-ripresa · 2026-12-11 22:14 · gioco · completato
@@ -70,8 +72,7 @@
 - [Cammino con le medaglie, timbri sulle tessere, Mercante in 8 sulla TV rifatto](messaggi/2026-12/20261210-2150-evoluzione-prodotto-cammino-con-le-medaglie-timbri-sulle-tes.md) · evoluzione-prodotto · 2026-12-10 21:50 · ux-ui, gioco · completato
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 - [Computer: tavolo grande nei cinque giochi a prese; hub-partita senza rossi](messaggi/2026-12/20261210-2057-evoluzione-prodotto-computer-tavolo-grande-nei-cinque-giochi.md) · evoluzione-prodotto · 2026-12-10 20:57 · ux-ui, prove · completato
-- [Tavolo comune su tutti i giochi, regole visive, identità comune](messaggi/2026-12/20261210-2000-evoluzione-prodotto-tavolo-comune-su-tutti-i-giochi-regole-v.md) · evoluzione-prodotto · 2026-12-10 20:00 · ux-ui, gioco, prove · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 48 messaggi
+- [2026-12](messaggi/2026-12/) · 49 messaggi

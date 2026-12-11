@@ -140,14 +140,25 @@ function controlli(){
   }
   // scritte che non entrano nel loro riquadro
   for (const el of document.querySelectorAll('body *')){
-    if (el.children.length || !el.textContent.trim() || el.closest('.carta, svg, .solo-voce') || !vis(el)) continue;
+    if (el.children.length || !el.textContent.trim() || el.closest('.carta, svg, .solo-voce')) continue;
+    // una scritta schiacciata a larghezza zero (il nome nella classifica del Mercante sulla TV, passo 64): vis() la
+    // scartava e non la vedeva nessuno. Vale solo dentro una riga che si vede e non scorre, per un elemento che la
+    // pagina disegna (non display: none, non nascosto apposta)
+    const r0 = el.getBoundingClientRect(), p0 = el.parentElement;
+    if (r0.width < 1 && r0.height >= 1 && p0 && vis(p0) && !el.closest('[hidden], [aria-hidden="true"]') && !scorre(el)){
+      const c0 = getComputedStyle(el);
+      if (c0.display !== 'none' && c0.visibility !== 'hidden' && c0.position !== 'absolute' && c0.position !== 'fixed' && Number(c0.opacity) > 0.05 && parseFloat(c0.fontSize) > 1) out.push({ t: 'schiacciato', d: `«${testo(el)}» (${nome(el)}) ha larghezza zero in ${nome(p0)}` });
+      continue;
+    }
+    if (!vis(el)) continue;
     const cs = getComputedStyle(el);
     if (cs.overflow === 'visible' && cs.textOverflow !== 'ellipsis') continue;
     if (el.scrollWidth > el.clientWidth + 1) out.push({ t: 'tagliato', d: `«${testo(el)}» (${nome(el)}): ${el.scrollWidth} px in ${el.clientWidth}` });
   }
   // carte in mano: quanto si vede di ognuna, e se l'indice è libero
   for (const mano of document.querySelectorAll('.tel-mano')){
-    const carte = [...mano.querySelectorAll('.carta')].filter(vis).map((el) => ({ el, r: el.getBoundingClientRect() }));
+    // i dorsi impilati di un mazzo da cui si pesca (un pulsante: il mazzo del Sette e mezzo) non sono carte della mano
+    const carte = [...mano.querySelectorAll('.carta')].filter((el) => vis(el) && !el.closest('button:not(.carta)')).map((el) => ({ el, r: el.getBoundingClientRect() }));
     const righe = new Map();
     for (const c of carte){ const k = Math.round(c.r.top / 8); if (!righe.has(k)) righe.set(k, []); righe.get(k).push(c); }
     for (const riga of righe.values()){

@@ -197,6 +197,13 @@
 @media (max-height: 700px) {
   .tel-tavolo .sm-banco, .tel-tavolo .sm .sm-posto { padding: 3px 4px; gap: 2px 4px; }
 }
+/* a mano finita, a 360×640, con tanti posti il tavolo è alto e «Prossima mano» usciva in basso di 19 px: la carta
+   coperta torna grande come le altre (non c'è più niente da decidere su quella carta) */
+@media (max-height: 700px) {
+  .sm-riepilogo .sm-mie { --sm-cop: max(56px, min(18vw, 76px, 11vh)); }
+  /* durante il giro, con le carte degli altri sul panno, «Sto» usciva in basso di 9-23 px: la coperta un po' meno grande */
+  .sm-mie { --sm-cop: max(64px, min(22vw, 84px, 11.5vh)); }
+}
 /* chi è di turno resta in vista accanto al banco mentre gli altri scorrono */
 .tel-tavolo .sm-giocatori > .t-posto.turno { left: 0; right: 0; }
 .tel-tavolo .sm.sm-scorre::after { content: '\203A'; position: absolute; z-index: 3; top: 0; right: 0; width: 18px; height: 6rem; display: flex; align-items: center; justify-content: flex-end;

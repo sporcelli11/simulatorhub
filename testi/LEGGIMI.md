@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **4462 testi** in **68 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **4466 testi** in **68 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -91,14 +91,14 @@ applicati restano al loro posto.
 | [`09-altre-schermate.csv`](09-altre-schermate.csv) | Altre schermate | 28 |
 | [`10-gioco-asino.csv`](10-gioco-asino.csv) | Asino: partita, scelte prima del via, errori di mossa | 38 |
 | [`10-gioco-briscola.csv`](10-gioco-briscola.csv) | Briscola: partita, scelte prima del via, errori di mossa | 51 |
-| [`10-gioco-briscola-chiamata.csv`](10-gioco-briscola-chiamata.csv) | Briscola chiamata: partita, scelte prima del via, errori di mossa | 58 |
+| [`10-gioco-briscola-chiamata.csv`](10-gioco-briscola-chiamata.csv) | Briscola chiamata: partita, scelte prima del via, errori di mossa | 59 |
 | [`10-gioco-burraco.csv`](10-gioco-burraco.csv) | Burraco: partita, scelte prima del via, errori di mossa | 129 |
 | [`10-gioco-cucu.csv`](10-gioco-cucu.csv) | Cucù: partita, scelte prima del via, errori di mossa | 137 |
 | [`10-gioco-mercante-in-rete.csv`](10-gioco-mercante-in-rete.csv) | Mercante in fiera: partita, scelte prima del via, errori di mossa | 160 |
 | [`10-gioco-mimi.csv`](10-gioco-mimi.csv) | Mimi: partita, scelte prima del via, errori di mossa | 354 |
 | [`10-gioco-nomi-cose-citta.csv`](10-gioco-nomi-cose-citta.csv) | Nomi, cose, città: partita, scelte prima del via, errori di mossa | 71 |
 | [`10-gioco-oca.csv`](10-gioco-oca.csv) | Gioco dell’oca: partita, scelte prima del via, errori di mossa | 46 |
-| [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz delle feste: partita, scelte prima del via, errori di mossa | 514 |
+| [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz delle feste: partita, scelte prima del via, errori di mossa | 513 |
 | [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 44 |
 | [`10-gioco-scala-40.csv`](10-gioco-scala-40.csv) | Scala 40: partita, scelte prima del via, errori di mossa | 122 |
 | [`10-gioco-scopa.csv`](10-gioco-scopa.csv) | Scopa: partita, scelte prima del via, errori di mossa | 67 |
@@ -116,7 +116,7 @@ applicati restano al loro posto.
 | [`30-regole-comuni.csv`](30-regole-comuni.csv) | Regole: frasi comuni a più giochi | 9 |
 | [`30-regole-cucu.csv`](30-regole-cucu.csv) | Regole di Cucù | 40 |
 | [`30-regole-mercante-in-rete.csv`](30-regole-mercante-in-rete.csv) | Regole di Mercante in fiera | 36 |
-| [`30-regole-mimi.csv`](30-regole-mimi.csv) | Regole di Mimi | 39 |
+| [`30-regole-mimi.csv`](30-regole-mimi.csv) | Regole di Mimi | 43 |
 | [`30-regole-nomi-cose-citta.csv`](30-regole-nomi-cose-citta.csv) | Regole di Nomi, cose, città | 41 |
 | [`30-regole-oca.csv`](30-regole-oca.csv) | Regole di Gioco dell’oca | 51 |
 | [`30-regole-quiz.csv`](30-regole-quiz.csv) | Regole di Quiz delle feste | 30 |
@@ -148,4 +148,4 @@ applicati restano al loro posto.
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 60 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 4462 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 4466 |

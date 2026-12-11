@@ -1097,7 +1097,7 @@
 10-gioco-briscola-chiamata#f39f5da3,Briscola chiamata · partita,etichetta,ha chiamato {1},,Lascia {1}: il programma ci mette un valore. {1} = d.toLowerCase()
 10-gioco-briscola-chiamata#727b377c,Briscola chiamata · partita,etichetta,Chiama,,
 10-gioco-briscola-chiamata#b8f34869,Briscola chiamata · partita,frase,ha vinto l’asta: è il chiamante,,
-10-gioco-briscola-chiamata#58c396a1,Briscola chiamata · partita,etichetta,Compagno,,
+10-gioco-briscola-chiamata#58c396a1,Briscola chiamata · partita,etichetta,Compagno,,compare 2 volte
 10-gioco-briscola-chiamata#2945eda3,Briscola chiamata · partita,frase,aveva la carta chiamata: è il compagno,,
 10-gioco-briscola-chiamata#ac5f0da8,Briscola chiamata · partita,etichetta,{1} chiama <b>{2}</b>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, o.seat) · {2} = esc(chiamataDetta(o)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-briscola-chiamata#d4ff4ba2,Briscola chiamata · partita,domanda,Asta: chi chiama?,,
@@ -1121,6 +1121,7 @@
 10-gioco-briscola-chiamata#51f7299b,Briscola chiamata · partita,etichetta,{1} <small>asta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-briscola-chiamata#429e86f7,Briscola chiamata · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.totali[io]) | compare 2 volte
 10-gioco-briscola-chiamata#b44892b7,Briscola chiamata · partita,etichetta,Tu,,
+10-gioco-briscola-chiamata#f7678785,Briscola chiamata · partita,titolo,Da solo,,titolo: al massimo 3 parole
 10-gioco-briscola-chiamata#e00291a1,Briscola chiamata · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#56075279,Briscola chiamata · partita,voce per lettore di schermo,Seme di briscola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#dfe45248,Briscola chiamata · partita,frase,Scegli la briscola: chiami {1},,"Lascia {1}: il programma ci mette un valore. {1} = chiamataDetta({ rank: v.rank, punti: v.obiettivo })"
@@ -2058,7 +2059,7 @@
 10-gioco-quiz#48f35f8c,Quiz delle feste · domande,domanda,Quanti giorni dopo Natale arriva l’Epifania?,,
 10-gioco-quiz#feac0998,Quiz delle feste · domande,etichetta,Dodici,,compare 3 volte
 10-gioco-quiz#d0df2c35,Quiz delle feste · domande,etichetta,Sette,,compare 6 volte
-10-gioco-quiz#770b1997,Quiz delle feste · domande,etichetta,Dieci,,compare 4 volte
+10-gioco-quiz#770b1997,Quiz delle feste · domande,etichetta,Dieci,,compare 3 volte
 10-gioco-quiz#2356c29e,Quiz delle feste · domande,etichetta,Quindici,,
 10-gioco-quiz#5f08bd54,Quiz delle feste · domande,domanda,Quanti giorni ha dicembre?,,
 10-gioco-quiz#33c13528,Quiz delle feste · domande,domanda,Come si chiama il periodo che prepara al Natale?,,
@@ -2067,7 +2068,7 @@
 10-gioco-quiz#41a40ecd,Quiz delle feste · domande,etichetta,Carnevale,,
 10-gioco-quiz#4ace578c,Quiz delle feste · domande,etichetta,Pentecoste,,
 10-gioco-quiz#7f087bfc,Quiz delle feste · domande,domanda,Quante candele ha la corona dell’Avvento?,,
-10-gioco-quiz#ede4e319,Quiz delle feste · domande,etichetta,Quattro,,compare 7 volte
+10-gioco-quiz#ede4e319,Quiz delle feste · domande,etichetta,Quattro,,compare 8 volte
 10-gioco-quiz#1094fcec,Quiz delle feste · domande,etichetta,Tre,,compare 8 volte
 10-gioco-quiz#6abeb62f,Quiz delle feste · domande,domanda,Come si chiama la grande cena del 31 dicembre?,,
 10-gioco-quiz#2385d1ac,Quiz delle feste · domande,etichetta,Cenone,,
@@ -2133,7 +2134,7 @@
 10-gioco-quiz#abf4785b,Quiz delle feste · domande,etichetta,Santa Lucia,,
 10-gioco-quiz#8e6ab4c4,Quiz delle feste · domande,etichetta,La Befana,,
 10-gioco-quiz#f3de893e,Quiz delle feste · domande,domanda,Quanti sono i Re Magi nella tradizione?,,
-10-gioco-quiz#145caf29,Quiz delle feste · domande,etichetta,Due,,compare 3 volte
+10-gioco-quiz#145caf29,Quiz delle feste · domande,etichetta,Due,,compare 4 volte
 10-gioco-quiz#f2cddffa,Quiz delle feste · domande,domanda,Quale di questi NON è un dono dei Re Magi?,,
 10-gioco-quiz#be278914,Quiz delle feste · domande,etichetta,Argento,,
 10-gioco-quiz#2860c303,Quiz delle feste · domande,etichetta,Oro,,
@@ -2404,9 +2405,9 @@
 10-gioco-quiz#c86266cf,Quiz delle feste · domande,etichetta,Febbraio,,compare 2 volte
 10-gioco-quiz#b5c4a02a,Quiz delle feste · domande,domanda,Qual è il mese più corto dell’anno?,,
 10-gioco-quiz#f1d857cf,Quiz delle feste · domande,domanda,Quante punte ha un cristallo di neve?,,
-10-gioco-quiz#5b093894,Quiz delle feste · domande,etichetta,Sei,,compare 3 volte
+10-gioco-quiz#5b093894,Quiz delle feste · domande,etichetta,Sei,,compare 4 volte
 10-gioco-quiz#16c5db18,Quiz delle feste · domande,etichetta,Cinque,,compare 7 volte
-10-gioco-quiz#bf6fce7e,Quiz delle feste · domande,etichetta,Otto,,compare 4 volte
+10-gioco-quiz#bf6fce7e,Quiz delle feste · domande,etichetta,Otto,,compare 3 volte
 10-gioco-quiz#49e61180,Quiz delle feste · domande,domanda,A quanti gradi centigradi gela l’acqua?,,
 10-gioco-quiz#1b2ef631,Quiz delle feste · domande,etichetta,0 gradi,,
 10-gioco-quiz#25504154,Quiz delle feste · domande,etichetta,10 gradi,,
@@ -2473,8 +2474,7 @@
 10-gioco-quiz#e1fed289,Quiz delle feste · domande,frase,Il re di denari,,
 10-gioco-quiz#838c1bd2,Quiz delle feste · domande,domanda,"Nella Scopa, quante carte riceve ognuno all’inizio?",,
 10-gioco-quiz#ee8748fc,Quiz delle feste · domande,domanda,"Nella Scopa, quante carte si mettono in tavola all’inizio?",,
-10-gioco-quiz#8877f07c,Quiz delle feste · domande,domanda,"Nello Scopone scientifico, quante carte riceve ognuno?",,
-10-gioco-quiz#77155e50,Quiz delle feste · domande,etichetta,Nove,,
+10-gioco-quiz#b82bbaba,Quiz delle feste · domande,domanda,"Nello Scopone, in quanti si gioca?",,
 10-gioco-quiz#f8b0fdeb,Quiz delle feste · domande,domanda,"Nella Briscola, quanti punti vale l’asso?",,
 10-gioco-quiz#b3c73be1,Quiz delle feste · domande,domanda,"Nella Briscola, quanti punti vale il tre?",,
 10-gioco-quiz#aeff8b05,Quiz delle feste · domande,domanda,Quanti punti ci sono in tutto nel mazzo della Briscola?,,
@@ -3646,6 +3646,10 @@
 30-regole-mimi#c3b42276,Regole · Mimi,regola,"In un giro mimano tutti una volta. Se siete dispari, nella squadra più piccola qualcuno mima una volta in più.",,regola: circa 20 parole al massimo
 30-regole-mimi#e8998935,Regole · Mimi,regola,Finiti i giri vince la squadra con più parole. Si può finire pari.,,regola: circa 20 parole al massimo
 30-regole-mimi#22eb2d4f,Regole · Mimi,regola,"Se il telefono di chi mima si spegne, il capotavola chiude il turno.",,regola: circa 20 parole al massimo
+30-regole-mimi#954b5321,Regole · Mimi,titolo di regola,Usi di casa,,titolo: da 1 a 3 parole
+30-regole-mimi#5182522d,Regole · Mimi,regola,Il mimo si gioca a voce e ogni casa ha le sue regole. Qui valgono due usi comuni.,,regola: circa 20 parole al massimo
+30-regole-mimi#c96f2614,Regole · Mimi,regola,"Più parole in un turno: indovinata una, ne arriva subito un’altra.",,regola: circa 20 parole al massimo
+30-regole-mimi#087a6784,Regole · Mimi,regola,"«Passo» quante volte vuoi, senza punto.",,regola: circa 20 parole al massimo
 30-regole-mimi#b03d802b,Regole · Mimi,parola del gioco,Mimo,,
 30-regole-mimi#6d064d01,Regole · Mimi,parola del gioco,"chi fa indovinare la parola con i gesti, senza parlare.",,
 30-regole-mimi#085081ee,Regole · Mimi,parola del gioco,"lasci la parola e ne prendi un’altra, senza punto.",,

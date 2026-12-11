@@ -20,7 +20,7 @@
 10-gioco-briscola-chiamata#f39f5da3,Briscola chiamata · partita,etichetta,ha chiamato {1},,Lascia {1}: il programma ci mette un valore. {1} = d.toLowerCase()
 10-gioco-briscola-chiamata#727b377c,Briscola chiamata · partita,etichetta,Chiama,,
 10-gioco-briscola-chiamata#b8f34869,Briscola chiamata · partita,frase,ha vinto l’asta: è il chiamante,,
-10-gioco-briscola-chiamata#58c396a1,Briscola chiamata · partita,etichetta,Compagno,,
+10-gioco-briscola-chiamata#58c396a1,Briscola chiamata · partita,etichetta,Compagno,,compare 2 volte
 10-gioco-briscola-chiamata#2945eda3,Briscola chiamata · partita,frase,aveva la carta chiamata: è il compagno,,
 10-gioco-briscola-chiamata#ac5f0da8,Briscola chiamata · partita,etichetta,{1} chiama <b>{2}</b>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, o.seat) · {2} = esc(chiamataDetta(o)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-briscola-chiamata#d4ff4ba2,Briscola chiamata · partita,domanda,Asta: chi chiama?,,
@@ -44,6 +44,7 @@
 10-gioco-briscola-chiamata#51f7299b,Briscola chiamata · partita,etichetta,{1} <small>asta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-briscola-chiamata#429e86f7,Briscola chiamata · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.totali[io]) | compare 2 volte
 10-gioco-briscola-chiamata#b44892b7,Briscola chiamata · partita,etichetta,Tu,,
+10-gioco-briscola-chiamata#f7678785,Briscola chiamata · partita,titolo,Da solo,,titolo: al massimo 3 parole
 10-gioco-briscola-chiamata#e00291a1,Briscola chiamata · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#56075279,Briscola chiamata · partita,voce per lettore di schermo,Seme di briscola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#dfe45248,Briscola chiamata · partita,frase,Scegli la briscola: chiami {1},,"Lascia {1}: il programma ci mette un valore. {1} = chiamataDetta({ rank: v.rank, punti: v.obiettivo })"

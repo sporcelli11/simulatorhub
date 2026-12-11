@@ -1013,6 +1013,11 @@ export const GUIDE = Object.freeze({
         'Finiti i giri vince la squadra con più parole. Si può finire pari.',
         'Se il telefono di chi mima si spegne, il capotavola chiude il turno.',
       ] },
+      { titolo: 'Usi di casa', punti: [
+        'Il mimo si gioca a voce e ogni casa ha le sue regole. Qui valgono due usi comuni.',
+        'Più parole in un turno: indovinata una, ne arriva subito un’altra.',
+        '«Passo» quante volte vuoi, senza punto.',
+      ] },
     ],
     parole: [
       ['Mimo', 'chi fa indovinare la parola con i gesti, senza parlare.'],

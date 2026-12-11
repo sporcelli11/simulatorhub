@@ -5,7 +5,7 @@
 // Il compagno non si mostra mai prima che la carta chiamata sia uscita: l'interfaccia legge solo view.socio, che fino
 // ad allora è vuoto. Pulsanti: data-act="passo", "chiama-<valore>", "chiama-2-<punti>", "seme-<seme>", "avanti".
 import { cardHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, valoreFine, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi, dettagli, daLeCarte, fineMano, smazzataN, targhetta, nomeDi, azioni } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, valoreFine, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi, dettagli, daLeCarte, fineMano, smazzataN, targhetta, nomeDi, azioni, scena } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, unica } from '../../apps/hub/src/arrivi.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
@@ -103,9 +103,12 @@ export default {
       </div>`;
     }).join('');
     const giocate = v.trick.map((x) => `<div class="bc-giocata${x.card === v.chiamata ? ' bc-la-chiamata' : ''}">${cardHTML(x.card)}<span class="bc-di">${x.seat === io ? 'Tu' : nome(st, x.seat)}</span></div>`).join('');
+    // la carta chiamata è appena uscita (13 §5, livello 2): si vede chi è il compagno, o che il chiamante gioca da solo
+    const esce = v.socio != null && v.trick.find((x) => x.card === v.chiamata);
+    const svelato = esce ? scena({ livello: 2, titolo: v.socio === v.chiamante ? 'Da solo' : 'Compagno', sotto: io === v.socio ? '' : nomeDi(st, v.socio), figura: v.socio === v.chiamante ? '' : 'coppia', carte: [v.chiamata], chiave: `bc-${v.deal}-compagno` }) : '';
     return `<div class="bc bc-${v.phase}${io != null ? ' da-telefono' : ''}" ${DROP_TAVOLO}>
       <div class="bc-giocatori${fila.classe}" style="${fila.stile}">${posti}</div>
-      <div class="t-centro bc-centro">${contratto(st)}<div class="bc-giocate">${giocate}</div></div>
+      <div class="t-centro bc-centro">${contratto(st)}<div class="bc-giocate">${giocate}</div>${svelato}</div>
     </div>`;
   },
 

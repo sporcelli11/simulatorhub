@@ -26,7 +26,7 @@
 10-gioco-quiz#48f35f8c,Quiz delle feste · domande,domanda,Quanti giorni dopo Natale arriva l’Epifania?,,
 10-gioco-quiz#feac0998,Quiz delle feste · domande,etichetta,Dodici,,compare 3 volte
 10-gioco-quiz#d0df2c35,Quiz delle feste · domande,etichetta,Sette,,compare 6 volte
-10-gioco-quiz#770b1997,Quiz delle feste · domande,etichetta,Dieci,,compare 4 volte
+10-gioco-quiz#770b1997,Quiz delle feste · domande,etichetta,Dieci,,compare 3 volte
 10-gioco-quiz#2356c29e,Quiz delle feste · domande,etichetta,Quindici,,
 10-gioco-quiz#5f08bd54,Quiz delle feste · domande,domanda,Quanti giorni ha dicembre?,,
 10-gioco-quiz#33c13528,Quiz delle feste · domande,domanda,Come si chiama il periodo che prepara al Natale?,,
@@ -35,7 +35,7 @@
 10-gioco-quiz#41a40ecd,Quiz delle feste · domande,etichetta,Carnevale,,
 10-gioco-quiz#4ace578c,Quiz delle feste · domande,etichetta,Pentecoste,,
 10-gioco-quiz#7f087bfc,Quiz delle feste · domande,domanda,Quante candele ha la corona dell’Avvento?,,
-10-gioco-quiz#ede4e319,Quiz delle feste · domande,etichetta,Quattro,,compare 7 volte
+10-gioco-quiz#ede4e319,Quiz delle feste · domande,etichetta,Quattro,,compare 8 volte
 10-gioco-quiz#1094fcec,Quiz delle feste · domande,etichetta,Tre,,compare 8 volte
 10-gioco-quiz#6abeb62f,Quiz delle feste · domande,domanda,Come si chiama la grande cena del 31 dicembre?,,
 10-gioco-quiz#2385d1ac,Quiz delle feste · domande,etichetta,Cenone,,
@@ -101,7 +101,7 @@
 10-gioco-quiz#abf4785b,Quiz delle feste · domande,etichetta,Santa Lucia,,
 10-gioco-quiz#8e6ab4c4,Quiz delle feste · domande,etichetta,La Befana,,
 10-gioco-quiz#f3de893e,Quiz delle feste · domande,domanda,Quanti sono i Re Magi nella tradizione?,,
-10-gioco-quiz#145caf29,Quiz delle feste · domande,etichetta,Due,,compare 3 volte
+10-gioco-quiz#145caf29,Quiz delle feste · domande,etichetta,Due,,compare 4 volte
 10-gioco-quiz#f2cddffa,Quiz delle feste · domande,domanda,Quale di questi NON è un dono dei Re Magi?,,
 10-gioco-quiz#be278914,Quiz delle feste · domande,etichetta,Argento,,
 10-gioco-quiz#2860c303,Quiz delle feste · domande,etichetta,Oro,,
@@ -372,9 +372,9 @@
 10-gioco-quiz#c86266cf,Quiz delle feste · domande,etichetta,Febbraio,,compare 2 volte
 10-gioco-quiz#b5c4a02a,Quiz delle feste · domande,domanda,Qual è il mese più corto dell’anno?,,
 10-gioco-quiz#f1d857cf,Quiz delle feste · domande,domanda,Quante punte ha un cristallo di neve?,,
-10-gioco-quiz#5b093894,Quiz delle feste · domande,etichetta,Sei,,compare 3 volte
+10-gioco-quiz#5b093894,Quiz delle feste · domande,etichetta,Sei,,compare 4 volte
 10-gioco-quiz#16c5db18,Quiz delle feste · domande,etichetta,Cinque,,compare 7 volte
-10-gioco-quiz#bf6fce7e,Quiz delle feste · domande,etichetta,Otto,,compare 4 volte
+10-gioco-quiz#bf6fce7e,Quiz delle feste · domande,etichetta,Otto,,compare 3 volte
 10-gioco-quiz#49e61180,Quiz delle feste · domande,domanda,A quanti gradi centigradi gela l’acqua?,,
 10-gioco-quiz#1b2ef631,Quiz delle feste · domande,etichetta,0 gradi,,
 10-gioco-quiz#25504154,Quiz delle feste · domande,etichetta,10 gradi,,
@@ -441,8 +441,7 @@
 10-gioco-quiz#e1fed289,Quiz delle feste · domande,frase,Il re di denari,,
 10-gioco-quiz#838c1bd2,Quiz delle feste · domande,domanda,"Nella Scopa, quante carte riceve ognuno all’inizio?",,
 10-gioco-quiz#ee8748fc,Quiz delle feste · domande,domanda,"Nella Scopa, quante carte si mettono in tavola all’inizio?",,
-10-gioco-quiz#8877f07c,Quiz delle feste · domande,domanda,"Nello Scopone scientifico, quante carte riceve ognuno?",,
-10-gioco-quiz#77155e50,Quiz delle feste · domande,etichetta,Nove,,
+10-gioco-quiz#b82bbaba,Quiz delle feste · domande,domanda,"Nello Scopone, in quanti si gioca?",,
 10-gioco-quiz#f8b0fdeb,Quiz delle feste · domande,domanda,"Nella Briscola, quanti punti vale l’asso?",,
 10-gioco-quiz#b3c73be1,Quiz delle feste · domande,domanda,"Nella Briscola, quanti punti vale il tre?",,
 10-gioco-quiz#aeff8b05,Quiz delle feste · domande,domanda,Quanti punti ci sono in tutto nel mazzo della Briscola?,,

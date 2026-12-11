@@ -99,7 +99,19 @@ const F = {
   // Asino: due carte uguali che si incontrano («Coppia!»)
   coppia: `<g class="fg-carta-s"><rect x="10" y="14" width="22" height="34" rx="3" fill="${AVORIO}" stroke="${INK}" stroke-width="2"/><path d="M21 24L25 31L21 38L17 31Z" fill="${ROSSO}"/></g>
     <g class="fg-carta-d"><rect x="32" y="14" width="22" height="34" rx="3" fill="${AVORIO}" stroke="${INK}" stroke-width="2"/><path d="M43 24L47 31L43 38L39 31Z" fill="${ROSSO}"/></g>
-    <g class="fg-stella fg-s2"><path d="M32 4L34 9L39 11L34 13L32 18L30 13L25 11L30 9Z" fill="${ORO}"/></g>`,
+    <g class="fg-stella fg-s2"><path d="M32 4L34 9L39 11L34 13L32 18L30 13L25 11L30 9Z" fill="${ORO}"/></g>`,  // Scopa e Scopone: la scopa di saggina che spazza la tavola («Scopa!»)
+  scopa: `<path d="M8 59H56" stroke="${INK}" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+    <g class="fg-sbuffo"><circle cx="12" cy="52" r="4" fill="#D7D2C8"/><circle cx="20" cy="47" r="3" fill="#D7D2C8"/><circle cx="7" cy="45" r="2.5" fill="#D7D2C8"/></g>
+    <g class="fg-spazza"><path d="M32 5V38" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M32 5V38" stroke="${LEGNO}" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M22 42L42 42L47 58L17 58Z" fill="${ORO}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M27 46L25 56M32 46V56M37 46L39 56" stroke="${ORO_S}" stroke-width="2" stroke-linecap="round"/>
+    <rect x="23" y="36" width="18" height="7" rx="2" fill="${ROSSO}" stroke="${INK}" stroke-width="2"/></g>`,
+  // Rubamazzo: il mazzetto che scappa via («Mazzo rubato»)
+  ruba: `<g class="fg-colpo"><path d="M6 24H18M4 34H14M8 44H18" stroke="${ORO}" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="fg-mazzetto"><rect x="22" y="20" width="26" height="36" rx="3" fill="${AVORIO}" stroke="${INK}" stroke-width="2"/>
+    <rect x="25" y="15" width="26" height="36" rx="3" fill="${AVORIO}" stroke="${INK}" stroke-width="2"/>
+    <rect x="28" y="10" width="26" height="36" rx="3" fill="${BLU}" stroke="${INK}" stroke-width="2"/>
+    <rect x="32" y="14" width="18" height="28" rx="2" fill="none" stroke="${AVORIO}" stroke-width="2"/><path d="M41 22L46 28L41 34L36 28Z" fill="${ORO}"/></g>`,
 };
 
 /** I nomi delle figurine che esistono. */

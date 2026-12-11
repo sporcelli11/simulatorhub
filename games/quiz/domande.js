@@ -125,7 +125,7 @@ export const DOMANDE = Object.freeze([
   ['Nella Scopa, quale carta è il settebello?', 'Il sette di denari', 'Il sette di coppe', 'L’asso di denari', 'Il re di denari'],
   ['Nella Scopa, quante carte riceve ognuno all’inizio?', 'Tre', 'Quattro', 'Cinque', 'Dieci'],
   ['Nella Scopa, quante carte si mettono in tavola all’inizio?', 'Quattro', 'Tre', 'Cinque', 'Due'],
-  ['Nello Scopone scientifico, quante carte riceve ognuno?', 'Dieci', 'Nove', 'Otto', 'Tre'],
+  ['Nello Scopone, in quanti si gioca?', 'Quattro', 'Due', 'Tre', 'Sei'],
   ['Nella Briscola, quanti punti vale l’asso?', '11', '10', '4', '3'],
   ['Nella Briscola, quanti punti vale il tre?', '10', '11', '3', '4'],
   ['Quanti punti ci sono in tutto nel mazzo della Briscola?', '120', '100', '90', '61'],

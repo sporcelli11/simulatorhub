@@ -1427,3 +1427,40 @@ schermate in chat o nel repository.
 - **Non costruiti, da decidere con l'utente**: abbinamento fra sconosciuti e segnalazioni. Mettono in contatto
   persone che non si conoscono (anche minori): servono regole di moderazione e un parere legale prima del codice.
 - Non verificato: persone vere a distanza, telefoni e TV veri, iPhone (DA VERIFICARE SU IPHONE).
+
+### Passo 73 · 11/12/2026 notte · le correzioni lasciate da `evoluzione-prodotto` · agente `audit-ripresa`
+
+L'utente ha chiesto di risolvere «le correzioni lasciate dall'altro agente». Non c'è un elenco nuovo (cercato in
+`main`, nel ramo pubblicato, nei rami `claude/project-thread-*`, nelle issue e nelle PR, nella bacheca): l'elenco usato
+è il §4 «Lavoro aperto» di `docs/handoff/CHECKPOINT-2026-12-11.md` più i messaggi aperti di `evoluzione-prodotto`.
+
+Fatto:
+- **Pulsante in fondo a 360×640, Sette e mezzo**: «Sto» sporgeva di 9-23 px e «Prossima mano» di 19. Su schermi bassi
+  (fino a 700 px) le carte della mano si stringono (`games/sette-e-mezzo/style.css`, classe `sm-riepilogo` in `ui.js`).
+  Cucù: non si ripete (tre corse di `visivo`, 0 difetti).
+- **`tools/qa/visivo.mjs`**: nuovo difetto `schiacciato` (una scritta ridotta a larghezza zero, il caso del Mercante
+  al passo 64 che lo strumento non vedeva); il mazzo del Sette e mezzo non conta più come carta della mano fuori schermo.
+- **Prova instabile**: sei corse di fila di `npm test` con l'uscita salvata, 1427 su 1427 ogni volta. Non si ripete;
+  il nome non si è mai visto. Se torna: `npm test > file` e `grep "^not ok"`.
+- **Figurine nei giochi classici**: due disegni nuovi, `scopa` (la scopa che spazza, su «Scopa!» in Scopa e Scopone)
+  e `ruba` (il mazzetto che scappa, su «Mazzo rubato» nel Rubamazzo). Nella Briscola chiamata una scena nuova quando
+  esce la carta chiamata: «Compagno» con la figurina `coppia`, oppure «Da solo».
+- **Quiz**: la domanda sulle carte dello Scopone scientifico (le fonti dicono 9 o 10) è sostituita, allo stesso posto
+  dell'elenco, con «Nello Scopone, in quanti si gioca?». Le altre 124 rilette di nuovo: nessun errore trovato, sempre
+  a memoria e senza una fonte per ciascuna. Le domande restano nel pacchetto del browser (decisione in bacheca:
+  servono al giro di prova e al gioco senza rete).
+- **Mimo**: la guida ora dice che più parole per turno e «Passo» libero sono usi di casa (sezione «Usi di casa»).
+- **Dipendenze** (le due proposte di Dependabot, applicate a mano perché un agente non può unire le PR):
+  better-auth 1.7.29, vite 8.4.1, ws 8.23.1; azioni `checkout` 7.0.1 e `setup-node` 7.1.0 nei flussi `prove` e
+  `database`. Le PR 1 e 2 restano aperte: le può chiudere l'utente.
+
+Controllato, senza cambiare codice: Trentuno in 6-8 e fine dell'Asino in 8 a 360×640 (tre corse, 0 difetti); vista
+dinamica e guida TV (già giudicate al passo 66); Burraco: le carte della mano oltre il bordo sul telefono sono la
+mano che scorre, voluta (`docs/qa/audit-visivo-lettura.md`).
+
+Prove: `npm test` 1427 su 1427; `e2e:hub`, `e2e:giochi`, `e2e:prova`, `e2e:design` (188 pagine) verdi;
+`visivo` su Scopa, Rubamazzo, Briscola chiamata e Sette e mezzo: 112 schermate, 0 difetti.
+
+Resta all'utente: prova su telefoni e TV veri (`docs/qa/prova-su-telefoni-e-tv.md`), accendere gli account
+(migrazioni e `SFIDA_SEGRETO`), i due segreti dell'app Android, le scelte di monetizzazione, il parere legale.
+Non verificato: telefoni e TV veri, il sito aperto da un dispositivo. DA VERIFICARE SU IPHONE.

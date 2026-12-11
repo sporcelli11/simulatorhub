@@ -64,7 +64,7 @@ export function scenePresa(st, mv, base){
   if (!mv) return '';
   const chi = st.me?.seat === mv.seat ? '' : nameOf(st, mv.seat);
   const sette = [mv.card, ...mv.take].includes('D7') && mv.take.length > 0;
-  return (mv.sweep ? scena({ livello: 3, titolo: 'Scopa!', sotto: chi, carte: [mv.card], chiave: `${base}-${mv.n}-scopa` }) : '')
+  return (mv.sweep ? scena({ livello: 3, titolo: 'Scopa!', sotto: chi, figura: 'scopa', carte: [mv.card], chiave: `${base}-${mv.n}-scopa` }) : '')
     + (sette ? scena({ livello: 2, titolo: 'Settebello', sotto: chi, carte: ['D7'], chiave: `${base}-${mv.n}-sette` }) : '');
 }
 

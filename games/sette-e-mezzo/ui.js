@@ -210,7 +210,7 @@ export default {
     }
     // le tue carte sono il punto d'arrivo del mazzo (si accendono quando lo si trascina); il mazzo sta alla loro destra
     return `${momento(hint, { turno: go })}
-      <div class="mano-scorre"><div class="sm-gioco${mazzo ? ' sm-con-mazzo' : ''}"><div class="sm-mie sm-n${nCarte}" data-drop="${MANO}">${cards}</div>${mazzo}</div>${total}${cambiataHTML(p)}${extra}</div>${azioni(btns)}`;
+      <div class="mano-scorre"><div class="sm-gioco${mazzo ? ' sm-con-mazzo' : ''}${v.phase === 'riepilogo' ? ' sm-riepilogo' : ''}"><div class="sm-mie sm-n${nCarte}" data-drop="${MANO}">${cards}</div>${mazzo}</div>${total}${cambiataHTML(p)}${extra}</div>${azioni(btns)}`;
   },
 
   tap(){ return { sel: null }; },
