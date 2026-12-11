@@ -182,3 +182,9 @@
   .tel.gioco-cucu:not(.essenziale) .cu-mazzo { --cw: 8vh; }
   .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r1, .tel.gioco-cucu:not(.essenziale) .tel-tavolo .cu-r2 { --cu-pc: 60px; }
 }
+
+/* vista dinamica (fuoco.js) sulla TV con tanti posti: chi aspetta non ha la carta disegnata (coperta, o il posto vuoto di
+   chi è fuori); tutti mettono pedina e nome su una riga; in colonna, con le vite e lo stato sotto, superava l'altezza del posto
+   e la pedina saliva sul posto di sopra (audit dell'11/12/2026, 12 giocatori) */
+.tv-tavolo .fu-folla .cu-posto .cu-chi { flex-direction: row; align-items: center; gap: .4em; }
+

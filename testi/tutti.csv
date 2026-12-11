@@ -1888,7 +1888,7 @@
 10-gioco-nomi-cose-citta#4d4365b7,"Nomi, cose, città · partita",etichetta,manche,,
 10-gioco-nomi-cose-citta#80163bed,"Nomi, cose, città · partita",frase,Una parola per categoria,,
 10-gioco-nomi-cose-citta#44fe6aaa,"Nomi, cose, città · partita",etichetta,Stop! Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.primo) | compare 2 volte"
-10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",frase,Stop!,,compare 2 volte
+10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",frase,Stop!,,compare 3 volte
 10-gioco-nomi-cose-citta#6d81bcea,"Nomi, cose, città · partita",frase,Non vale? Toccala sul telefono,,
 10-gioco-nomi-cose-citta#949cc861,"Nomi, cose, città · partita",voce per lettore di schermo,Lettera {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.lettera | si sente, non si vede: parole intere, niente sigle"
 10-gioco-nomi-cose-citta#6cfe849b,"Nomi, cose, città · partita",etichetta,{1} no,,Lascia {1}: il programma ci mette un valore. {1} = x.no.length
@@ -1921,10 +1921,10 @@
 10-gioco-oca#a4018cde,Gioco dell’oca · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-oca#3daf0523,Gioco dell’oca · regole del motore,errore,Qui si lanciano solo i dadi.,,
 10-gioco-oca#b79aac94,Gioco dell’oca · partita,etichetta,Ponte,,
-10-gioco-oca#1d084be3,Gioco dell’oca · partita,etichetta,Locanda,,
-10-gioco-oca#8a8c84bd,Gioco dell’oca · partita,etichetta,Pozzo,,compare 2 volte
+10-gioco-oca#1d084be3,Gioco dell’oca · partita,etichetta,Locanda,,compare 2 volte
+10-gioco-oca#8a8c84bd,Gioco dell’oca · partita,etichetta,Pozzo,,compare 3 volte
 10-gioco-oca#cf9953ab,Gioco dell’oca · partita,etichetta,Labirinto,,
-10-gioco-oca#bbe30d4a,Gioco dell’oca · partita,etichetta,Prigione,,compare 2 volte
+10-gioco-oca#bbe30d4a,Gioco dell’oca · partita,etichetta,Prigione,,compare 3 volte
 10-gioco-oca#c0939600,Gioco dell’oca · partita,etichetta,Scheletro,,
 10-gioco-oca#84e7696a,Gioco dell’oca · partita,etichetta,Arrivo,,compare 2 volte
 10-gioco-oca#c62a080b,Gioco dell’oca · partita,etichetta,Dadi,,
@@ -1946,6 +1946,8 @@
 10-gioco-oca#ac085ac2,Gioco dell’oca · partita,frase,alla locanda: salta un turno,,
 10-gioco-oca#4a29fdaa,Gioco dell’oca · partita,frase,nel pozzo: aspetta un altro,,
 10-gioco-oca#9987341e,Gioco dell’oca · partita,frase,in prigione: aspetta un altro,,
+10-gioco-oca#3c8ed806,Gioco dell’oca · partita,frase,Arrivo!,,
+10-gioco-oca#1ea0827c,Gioco dell’oca · partita,frase,Oca!,,
 10-gioco-oca#b5011d7b,Gioco dell’oca · partita,etichetta,al via,,compare 4 volte
 10-gioco-oca#69a7be7d,Gioco dell’oca · partita,etichetta,Via,,
 10-gioco-oca#56565614,Gioco dell’oca · partita,voce per lettore di schermo,Tabellone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(voce) | si sente, non si vede: parole intere, niente sigle"
@@ -2468,8 +2470,8 @@
 10-gioco-quiz#aa550a29,Quiz delle feste · partita,voce per lettore di schermo,Chiudi la domanda,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-quiz#a3be8a9a,Quiz delle feste · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole
 10-gioco-quiz#f8fe307d,Quiz delle feste · partita,etichetta,Non hai risposto,,
-10-gioco-quiz#b2cfc02d,Quiz delle feste · partita,etichetta,Risposta giusta,,
-10-gioco-quiz#f208ef20,Quiz delle feste · partita,etichetta,Risposta sbagliata,,
+10-gioco-quiz#df18c904,Quiz delle feste · partita,etichetta,{1}Risposta giusta,,"Lascia {1}: il programma ci mette un valore. {1} = figurinaUnaVolta('giusto', `qz-mia-${v.numero}`, { classe: 'qz-fig' })"
+10-gioco-quiz#5cc77e2f,Quiz delle feste · partita,etichetta,{1}Risposta sbagliata,,"Lascia {1}: il programma ci mette un valore. {1} = figurinaUnaVolta('sbagliato', `qz-mia-${v.numero}`, { classe: 'qz-fig…"
 10-gioco-quiz#5d6a4e0f,Quiz delle feste · partita,etichetta,Avanti,,
 10-gioco-quiz#0d2a611b,Quiz delle feste · partita,titolo,Primi pari con {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiTesto(max) | titolo: al massimo 3 parole
 10-gioco-quiz#4cd5624d,Quiz delle feste · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
@@ -2833,7 +2835,7 @@
 10-gioco-sette-e-mezzo#2aa83b7b,Sette e mezzo · partita,etichetta,punti,,compare 2 volte
 10-gioco-sette-e-mezzo#f4c4ee6e,Sette e mezzo · partita,etichetta,punto,,compare 2 volte
 10-gioco-sette-e-mezzo#3b89a2e8,Sette e mezzo · partita,etichetta,Sta,,
-10-gioco-sette-e-mezzo#02244550,Sette e mezzo · partita,etichetta,Sballato,,compare 3 volte
+10-gioco-sette-e-mezzo#02244550,Sette e mezzo · partita,etichetta,Sballato,,compare 4 volte
 10-gioco-sette-e-mezzo#956b51d5,Sette e mezzo · partita,etichetta,Senza gettoni,,compare 2 volte
 10-gioco-sette-e-mezzo#115b8fbb,Sette e mezzo · partita,etichetta,Reale,,compare 2 volte
 10-gioco-sette-e-mezzo#27b7c809,Sette e mezzo · partita,etichetta,Vince,,
@@ -3000,7 +3002,7 @@
 10-gioco-trentuno#858351e8,Trentuno · partita,etichetta,perde una vita,,
 10-gioco-trentuno#90b2ae8f,Trentuno · partita,etichetta,Fuori,,compare 2 volte
 10-gioco-trentuno#694798f5,Trentuno · partita,etichetta,Si rigioca,,
-10-gioco-trentuno#2b6faf77,Trentuno · partita,frase,Trentuno!,,compare 2 volte
+10-gioco-trentuno#2b6faf77,Trentuno · partita,frase,Trentuno!,,compare 3 volte
 10-gioco-trentuno#27b7c809,Trentuno · partita,etichetta,Vince,,
 10-gioco-trentuno#d569ac8d,Trentuno · partita,etichetta,Salvo,,
 10-gioco-trentuno#b4b8f76f,Trentuno · partita,etichetta,Ha bussato,,

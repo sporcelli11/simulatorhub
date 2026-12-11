@@ -42,7 +42,7 @@
 10-gioco-nomi-cose-citta#4d4365b7,"Nomi, cose, città · partita",etichetta,manche,,
 10-gioco-nomi-cose-citta#80163bed,"Nomi, cose, città · partita",frase,Una parola per categoria,,
 10-gioco-nomi-cose-citta#44fe6aaa,"Nomi, cose, città · partita",etichetta,Stop! Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.primo) | compare 2 volte"
-10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",frase,Stop!,,compare 2 volte
+10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",frase,Stop!,,compare 3 volte
 10-gioco-nomi-cose-citta#6d81bcea,"Nomi, cose, città · partita",frase,Non vale? Toccala sul telefono,,
 10-gioco-nomi-cose-citta#949cc861,"Nomi, cose, città · partita",voce per lettore di schermo,Lettera {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.lettera | si sente, non si vede: parole intere, niente sigle"
 10-gioco-nomi-cose-citta#6cfe849b,"Nomi, cose, città · partita",etichetta,{1} no,,Lascia {1}: il programma ci mette un valore. {1} = x.no.length

@@ -1,8 +1,8 @@
 /* Vista dinamica (fuoco.js). Con tanti posti, i posti che aspettano (.fu-quieto) perdono le parti secondarie
    (.fu-extra: le carte coperte disegnate, i segni ripetuti); restano pedina, nome e i numeri che servono. Chi è di
-   turno si stacca un poco dagli altri (solo transform: niente scatti nella griglia). Sul telefono un posto quieto
+   turno resta in vista con tutte le sue carte. Sul telefono un posto quieto
    toccato (o con il fuoco della tastiera) si apre e mostra tutto. CSS per le TV (Chromium 94-108): niente :has. */
 .fu-folla .fu-quieto:not(:focus-within):not(:focus) .fu-extra { display: none; }
-.fu-folla .fu-turno { position: relative; z-index: 1; transform: scale(1.05); transition: transform var(--dur-base, .2s) cubic-bezier(.2, .8, .2, 1); }
-.fu-folla .fu-quieto, .fu-folla .fu-vicino { transition: transform var(--dur-base, .2s) cubic-bezier(.2, .8, .2, 1); }
-@media (prefers-reduced-motion: reduce) { .fu-folla .fu-turno, .fu-folla .fu-quieto, .fu-folla .fu-vicino { transition: none; } }
+/* chi è di turno: già l'anello d'oro del posto (tavolo.css); qui sta sopra i vicini. Niente ingrandimento: nella colonna
+   di destra il posto ingrandito toccava il bordo del tavolo (audit dell'11/12/2026) */
+.fu-folla .fu-turno { position: relative; z-index: 1; }

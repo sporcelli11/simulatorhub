@@ -4,10 +4,10 @@
 10-gioco-oca#a4018cde,Gioco dell’oca · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-oca#3daf0523,Gioco dell’oca · regole del motore,errore,Qui si lanciano solo i dadi.,,
 10-gioco-oca#b79aac94,Gioco dell’oca · partita,etichetta,Ponte,,
-10-gioco-oca#1d084be3,Gioco dell’oca · partita,etichetta,Locanda,,
-10-gioco-oca#8a8c84bd,Gioco dell’oca · partita,etichetta,Pozzo,,compare 2 volte
+10-gioco-oca#1d084be3,Gioco dell’oca · partita,etichetta,Locanda,,compare 2 volte
+10-gioco-oca#8a8c84bd,Gioco dell’oca · partita,etichetta,Pozzo,,compare 3 volte
 10-gioco-oca#cf9953ab,Gioco dell’oca · partita,etichetta,Labirinto,,
-10-gioco-oca#bbe30d4a,Gioco dell’oca · partita,etichetta,Prigione,,compare 2 volte
+10-gioco-oca#bbe30d4a,Gioco dell’oca · partita,etichetta,Prigione,,compare 3 volte
 10-gioco-oca#c0939600,Gioco dell’oca · partita,etichetta,Scheletro,,
 10-gioco-oca#84e7696a,Gioco dell’oca · partita,etichetta,Arrivo,,compare 2 volte
 10-gioco-oca#c62a080b,Gioco dell’oca · partita,etichetta,Dadi,,
@@ -29,6 +29,8 @@
 10-gioco-oca#ac085ac2,Gioco dell’oca · partita,frase,alla locanda: salta un turno,,
 10-gioco-oca#4a29fdaa,Gioco dell’oca · partita,frase,nel pozzo: aspetta un altro,,
 10-gioco-oca#9987341e,Gioco dell’oca · partita,frase,in prigione: aspetta un altro,,
+10-gioco-oca#3c8ed806,Gioco dell’oca · partita,frase,Arrivo!,,
+10-gioco-oca#1ea0827c,Gioco dell’oca · partita,frase,Oca!,,
 10-gioco-oca#b5011d7b,Gioco dell’oca · partita,etichetta,al via,,compare 4 volte
 10-gioco-oca#69a7be7d,Gioco dell’oca · partita,etichetta,Via,,
 10-gioco-oca#56565614,Gioco dell’oca · partita,voce per lettore di schermo,Tabellone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(voce) | si sente, non si vede: parole intere, niente sigle"

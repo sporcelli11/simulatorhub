@@ -507,8 +507,8 @@
 10-gioco-quiz#aa550a29,Quiz delle feste · partita,voce per lettore di schermo,Chiudi la domanda,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-quiz#a3be8a9a,Quiz delle feste · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole
 10-gioco-quiz#f8fe307d,Quiz delle feste · partita,etichetta,Non hai risposto,,
-10-gioco-quiz#b2cfc02d,Quiz delle feste · partita,etichetta,Risposta giusta,,
-10-gioco-quiz#f208ef20,Quiz delle feste · partita,etichetta,Risposta sbagliata,,
+10-gioco-quiz#df18c904,Quiz delle feste · partita,etichetta,{1}Risposta giusta,,"Lascia {1}: il programma ci mette un valore. {1} = figurinaUnaVolta('giusto', `qz-mia-${v.numero}`, { classe: 'qz-fig' })"
+10-gioco-quiz#5cc77e2f,Quiz delle feste · partita,etichetta,{1}Risposta sbagliata,,"Lascia {1}: il programma ci mette un valore. {1} = figurinaUnaVolta('sbagliato', `qz-mia-${v.numero}`, { classe: 'qz-fig…"
 10-gioco-quiz#5d6a4e0f,Quiz delle feste · partita,etichetta,Avanti,,
 10-gioco-quiz#0d2a611b,Quiz delle feste · partita,titolo,Primi pari con {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiTesto(max) | titolo: al massimo 3 parole
 10-gioco-quiz#4cd5624d,Quiz delle feste · partita,titolo,Hai vinto,,titolo: al massimo 3 parole

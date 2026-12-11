@@ -213,7 +213,7 @@ export default {
       const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', seat === v.dealer ? 'cu-mazziere' : ''].filter(Boolean).join(' ');
       const t = fila.posto(seat);
       return `<div class="${cls}${t.classe}${fu.posto(seat)}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''} style="${t.stile}"${fu.apri(seat)}>
-        <div class="cu-carta${p.in && !p.card ? ' fu-extra' : ''}">${card}</div>
+        <div class="cu-carta${!p.in || !p.card ? ' fu-extra' : ''}">${card}</div>
         <div class="cu-dati">
           <span class="cu-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'cu-segno-mazziere' }) : ''}
