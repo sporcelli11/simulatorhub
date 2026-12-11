@@ -156,7 +156,8 @@ test('Scala 40: il pozzo è la pila degli scarti e si prende solo la carta in ci
 // ---------- la forma disegnata (10/12/2026): esempio, passi con l'icona, tabellina dei punti ----------
 const parole = (t) => t.trim().split(/\s+/).length;
 const MAZZO_40 = /^[DCSB](10|[1-9])$/, MAZZO_108 = /^([HQFP](1[0-3]|[1-9])|J[12])$/;
-const cartaDi = (id) => (gameInfo(id).mazzo === 'francese2' ? MAZZO_108 : gameInfo(id).mazzo === 'napoletano' ? MAZZO_40 : /^$/);
+const MAZZO_52 = /^[HQFP](1[0-3]|[1-9])$/;
+const cartaDi = (id) => (gameInfo(id).mazzo === 'francese2' ? MAZZO_108 : gameInfo(id).mazzo === 'francese1' ? MAZZO_52 : gameInfo(id).mazzo === 'napoletano' ? MAZZO_40 : /^$/);
 const vociPunti = (id) => (guida(id).punti || []).flatMap((gr) => gr.voci || []);
 const voce = (id, nome) => vociPunti(id).find((v) => v.nome === nome);
 /** Il rango di una carta del mazzo da 108 ('P13' → 13). */
@@ -185,7 +186,7 @@ test('forma disegnata: ogni gioco ha al massimo 5 passi con un’icona sua, e do
   }
   // dove l'esempio non si può disegnare senza inventare, non c'è; dove non ci sono punti, niente tabellina
   assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].esempio).sort(), ['mercante-in-rete', 'mimi', 'quiz']);
-  assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].punti).sort(), ['asino', 'rubamazzo']);
+  assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].punti).sort(), ['asino', 'rubamazzo', 'solitario']);
 });
 
 test('esempi disegnati: quello che dice la riga è quello che fa il motore', () => {

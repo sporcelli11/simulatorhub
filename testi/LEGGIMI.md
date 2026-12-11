@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **4232 testi** in **63 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **4324 testi** in **66 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -81,7 +81,7 @@ applicati restano al loro posto.
 | File | Che cosa contiene | Righe |
 |---|---|---|
 | [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 116 |
-| [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 182 |
+| [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 183 |
 | [`03-partita.csv`](03-partita.csv) | La partita: frasi comuni a tutti i giochi, conti, TV | 162 |
 | [`04-fine-partita-e-cammino.csv`](04-fine-partita-e-cammino.csv) | Fine partita, «Controlla la partita», cammino, Descoin | 100 |
 | [`05-pagina-delle-regole.csv`](05-pagina-delle-regole.csv) | La pagina delle regole (la cornice, non le regole) | 44 |
@@ -103,10 +103,11 @@ applicati restano al loro posto.
 | [`10-gioco-scopa.csv`](10-gioco-scopa.csv) | Scopa: partita, scelte prima del via, errori di mossa | 67 |
 | [`10-gioco-scopone.csv`](10-gioco-scopone.csv) | Scopone: partita, scelte prima del via, errori di mossa | 71 |
 | [`10-gioco-sette-e-mezzo.csv`](10-gioco-sette-e-mezzo.csv) | Sette e mezzo: partita, scelte prima del via, errori di mossa | 117 |
+| [`10-gioco-solitario.csv`](10-gioco-solitario.csv) | Solitario: partita, scelte prima del via, errori di mossa | 44 |
 | [`10-gioco-tombola.csv`](10-gioco-tombola.csv) | Tombola: partita, scelte prima del via, errori di mossa | 47 |
 | [`10-gioco-trentuno.csv`](10-gioco-trentuno.csv) | Trentuno: partita, scelte prima del via, errori di mossa | 92 |
 | [`10-gioco-tressette.csv`](10-gioco-tressette.csv) | Tressette: partita, scelte prima del via, errori di mossa | 90 |
-| [`20-catalogo.csv`](20-catalogo.csv) | Catalogo: nomi dei giochi, frasi brevi, famiglie | 90 |
+| [`20-catalogo.csv`](20-catalogo.csv) | Catalogo: nomi dei giochi, frasi brevi, famiglie | 93 |
 | [`30-regole-asino.csv`](30-regole-asino.csv) | Regole di Asino | 32 |
 | [`30-regole-briscola.csv`](30-regole-briscola.csv) | Regole di Briscola | 46 |
 | [`30-regole-burraco.csv`](30-regole-burraco.csv) | Regole di Burraco | 59 |
@@ -122,6 +123,7 @@ applicati restano al loro posto.
 | [`30-regole-scopa.csv`](30-regole-scopa.csv) | Regole di Scopa | 39 |
 | [`30-regole-scopone.csv`](30-regole-scopone.csv) | Regole di Scopone | 38 |
 | [`30-regole-sette-e-mezzo.csv`](30-regole-sette-e-mezzo.csv) | Regole di Sette e mezzo | 46 |
+| [`30-regole-solitario.csv`](30-regole-solitario.csv) | Regole di Solitario | 39 |
 | [`30-regole-tombola.csv`](30-regole-tombola.csv) | Regole di Tombola | 43 |
 | [`30-regole-trentuno.csv`](30-regole-trentuno.csv) | Regole di Trentuno | 49 |
 | [`30-regole-tressette.csv`](30-regole-tressette.csv) | Regole di Tressette | 53 |
@@ -136,6 +138,7 @@ applicati restano al loro posto.
 | [`35-prova-rubamazzo.csv`](35-prova-rubamazzo.csv) | Giro di prova di Rubamazzo | 10 |
 | [`35-prova-scopa.csv`](35-prova-scopa.csv) | Giro di prova di Scopa | 5 |
 | [`35-prova-scopone.csv`](35-prova-scopone.csv) | Giro di prova di Scopone | 5 |
+| [`35-prova-solitario.csv`](35-prova-solitario.csv) | Giro di prova di Solitario | 5 |
 | [`35-prova-tombola.csv`](35-prova-tombola.csv) | Giro di prova di Tombola | 7 |
 | [`35-prova-trentuno.csv`](35-prova-trentuno.csv) | Giro di prova di Trentuno | 5 |
 | [`35-prova-tressette.csv`](35-prova-tressette.csv) | Giro di prova di Tressette | 8 |
@@ -143,4 +146,4 @@ applicati restano al loro posto.
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 59 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 4232 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 4324 |

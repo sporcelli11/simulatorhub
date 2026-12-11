@@ -1354,3 +1354,34 @@ schermate in chat o nel repository.
 - Fonti in rete: da qui `en.wikipedia.org` e gli altri siti delle regole non si aprono; si può solo cercare (la
   ricerca restituisce riassunti con l'indirizzo). Per ogni motore nuovo le regole si ricontrollano così e nel file
   delle regole si scrive che cosa è stato confermato e che cosa no.
+
+### Passo 70 · 11/12/2026 notte · fase 6: il Solitario (agente `audit-ripresa`)
+
+- **Gioco nuovo, il diciottesimo**: `games/solitario/` (regole, interfaccia, stile), il solitario a sette colonne.
+  Regole rilette l'11/12 dai riassunti della ricerca sul web (le pagine non si aprono da qui): in testa a
+  `rules.js` c'è che cosa è confermato, con le fonti, e che cosa no. Opzioni: gira una carta o tre; tallone passato
+  quante volte si vuole o tre volte. **Niente punteggio** (le fonti ne danno diversi e nessuno è stato riletto per
+  intero): riesce o non riesce, e si dice quante carte sono sulle basi. «Chiudi la partita» (con conferma) è una
+  scelta del motore, non una regola; se non resta nessuna mossa la partita si chiude da sola.
+- **Un gioco da soli nell'hub**: campo nuovo del catalogo `solo: true`. Il tocco sul gioco apre subito il tavolo,
+  senza «con chi» e senza codice da dare (la strada di «contro il computer» con un posto solo: va anche senza rete,
+  sul tavolo di casa). Famiglia nuova «Da soli» nello scaffale dei Classici (che ora dice «Da 1 a 6 giocatori»);
+  mazzo `francese1`. A un tavolo con più persone il Solitario è spento con «Si gioca da soli» e non viene proposto.
+- **Interfaccia**: tutto sul tavolo (tallone, pozzo, basi, sette colonne); un tocco sposta la carta che ha una mossa
+  sola, altrimenti la alza e accende gli arrivi. Niente trascinamento per ora. La TV vede lo stesso tavolo, fermo.
+  A 360 px le carte sono larghe circa 45 px, con l'indice grande: sotto i 56 px delle altre carte in tavola, perché
+  sette colonne non ci stanno altrimenti.
+- **Scelte da far vedere all'utente** (prudenti, si cambiano in una riga): `services/api/src/partite.js` conta una
+  partita con una persona sola come «contro il computer» e non come partita fra persone (niente Descoin da partita
+  fra persone per un solitario); la serata e le classifiche non contano il Solitario.
+- Aggiornati: `games/index.js`, `games/catalog.js`, `games/guide.js`, `games/prove.js` (giro di prova, seme
+  `solitario-4`), `apps/hub/src/main.js`, `menu.js`, `salotto.js`, `componenti.css`, `test/table/sigillo.test.mjs`,
+  i conti «17 giochi» delle prove (ora 18), `tools/qa/visivo.mjs`, `tools/e2e/hub-giochi.mjs` (salta i giochi da
+  soli), `testi/`.
+- Prove: `test/games/solitario.test.mjs` (16, con cento partite intere); `npm test` 1402 su 1402;
+  `tools/e2e/hub-solitario.mjs` nel giro `e2e:hub` (menu, tavolo senza codice, TV, tallone, mosse, chiusura, e lo
+  stesso senza rete); giro di prova su tre schermi. Non verificato: telefoni e TV veri, iPhone (DA VERIFICARE SU
+  IPHONE). `tools/qa/visivo.mjs` sul Solitario segna «la partita non è finita in due minuti»: il suo giocatore a
+  caso non chiude mai, con il tallone senza limite; non è un difetto del gioco.
+- Da fare, se l'utente lo vuole: trascinare le carte; «annulla» l'ultima mossa; il foglio «Controlla la partita»
+  con le carte date (`games/carte-date.js`); una sfida sullo stesso mazzo.

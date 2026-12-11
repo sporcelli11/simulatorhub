@@ -1,6 +1,6 @@
 ﻿id,dove,tipo,testo,nuovo,note
 20-catalogo#64409451,Catalogo · classici,nome,Classici,,
-20-catalogo#1db9bff8,Catalogo · classici,frase,"Da 2 a 6 giocatori, anche a coppie.",,compare 2 volte
+20-catalogo#47b7edeb,Catalogo · classici,frase,"Da 1 a 6 giocatori, anche a coppie.",,compare 2 volte
 20-catalogo#280498e8,Catalogo · natale,nome,Giochi di Natale,,
 20-catalogo#77fe5fd2,Catalogo · natale,frase,Fino a 30 giocatori.,,compare 2 volte
 20-catalogo#f057dea9,Catalogo · presto,nome,In arrivo,,
@@ -15,6 +15,8 @@
 20-catalogo#a2c95155,Catalogo · FAMIGLIE,frase,"Regole in un minuto, fino a 30 persone.",,
 20-catalogo#5dcc6798,Catalogo · FAMIGLIE,nome,Con i gettoni,,
 20-catalogo#8045c473,Catalogo · FAMIGLIE,frase,Si gioca con i gettoni.,,
+20-catalogo#bb8bf162,Catalogo · FAMIGLIE,nome,Da soli,,
+20-catalogo#8d09ad35,Catalogo · FAMIGLIE,frase,Un mazzo e nessun altro al tavolo.,,
 20-catalogo#4419de8c,Catalogo · DIFFICOLTA,nome,Facile,,
 20-catalogo#25b0b700,Catalogo · DIFFICOLTA,frase,Si impara in 2 minuti.,,
 20-catalogo#0c77aeec,Catalogo · DIFFICOLTA,nome,Media,,
@@ -22,6 +24,7 @@
 20-catalogo#5867768b,Catalogo · DIFFICOLTA,nome,Impegnativa,,
 20-catalogo#41ecaa71,Catalogo · DIFFICOLTA,frase,Leggi le regole o fai prima una partita contro il computer.,,
 20-catalogo#b545efb5,Catalogo · MAZZI,etichetta,Mazzo napoletano,,
+20-catalogo#3840476b,Catalogo · MAZZI,etichetta,Mazzo francese,,
 20-catalogo#8d5174da,Catalogo · MAZZI,frase,2 mazzi francesi e 4 jolly,,
 20-catalogo#805ef1a4,Catalogo · MAZZI,etichetta,90 numeri,,
 20-catalogo#29f441d2,Catalogo · MAZZI,etichetta,Due dadi,,
@@ -74,11 +77,11 @@
 20-catalogo#65a46369,Catalogo · Mimi,nome,Mimi,,
 20-catalogo#338f3ab8,Catalogo · Mimi,frase del gioco,Mimi la parola che vedi sul telefono. La tua squadra indovina a voce.,,
 20-catalogo#6ecc9d9b,Catalogo · Mimi,frase,da 4 a 20,,
+20-catalogo#dbc5874c,Catalogo · Solitario,nome,Solitario,,
+20-catalogo#8da00af2,Catalogo · Solitario,frase del gioco,"Sette colonne di carte da sciogliere. Porti ogni seme sulla sua base, dall’asso al re.",,
 20-catalogo#b9f09bde,Catalogo · ramino,nome,Ramino,,
-20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,compare 2 volte
+20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,
 20-catalogo#ad0ac460,Catalogo · ramino,frase del gioco,"Pesca, cala scale e tris, scarta. Con il mazzo francese.",,
-20-catalogo#dbc5874c,Catalogo · solitario,nome,Solitario,,
-20-catalogo#080cc590,Catalogo · solitario,frase del gioco,Il solitario a sette colonne.,,
 20-catalogo#8b67e616,Catalogo · dama,nome,Dama italiana,,
 20-catalogo#0008ab5d,Catalogo · dama,etichetta,Da tavolo,,compare 4 volte
 20-catalogo#aba269f4,Catalogo · dama,frase del gioco,"La damiera sulla TV, le mosse dal telefono.",,

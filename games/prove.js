@@ -209,6 +209,25 @@ const asino = {
   ],
 };
 
+// ---- Solitario: una carta su una colonna, una carta dal tallone ----
+/** Una carta sola che va da una colonna a un'altra, e non ha altre mosse: un tocco la sposta. */
+const spostaUna = (st) => {
+  const m = (st.legal || []).filter((a) => a.type === 'sposta');
+  return m.find((a) => a.da[0] === 'c' && a.a[0] === 'c' && a.n === 1 && m.filter((x) => x.da === a.da && x.n === a.n).length === 1) || null;
+};
+const cimaDi = (st, col) => st.view.cols[Number(col.slice(1))].su.at(-1);
+const solitario = {
+  posti: 1, seme: 'solitario-4',
+  passi: [
+    { dice: 'Sette colonne. In ognuna solo l’ultima carta è scoperta.', mostra: '.so-colonne' },
+    { dice: (st, a) => `Tocca ${la(cimaDi(st, a.da))}: va su ${la(cimaDi(st, a.a))}. Uno in meno, dell’altro colore.`,
+      mossa: spostaUna, mostra: (st, a) => (a ? `[data-play="${a.da}:1"]` : null) },
+    { dice: 'La carta coperta rimasta in cima si scopre. Ora gira una carta dal tallone.', mossa: (st) => mosse(st, 'gira')[0] || null, mostra: '[data-act="gira"]' },
+    { dice: 'Giochi la carta in cima al pozzo. Le basi cominciano dagli assi e salgono fino al re.', mostra: '.so-basi' },
+    { dice: 'In una colonna vuota va solo un re. Il solitario riesce quando le 52 carte sono sulle basi.', fine: true },
+  ],
+};
+
 // ---- Trentuno: un turno ----
 const trentuno = {
   posti: 3, seme: 'trentuno-1',
@@ -273,5 +292,5 @@ const mimi = {
 
 
 export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
-  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi });
+  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario });
 export const haProva = (id) => !!PROVE[id];

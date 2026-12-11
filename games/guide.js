@@ -1021,6 +1021,59 @@ export const GUIDE = Object.freeze({
     ],
     fonti: [{ nome: 'Wikipedia in inglese · Charades', url: 'https://en.wikipedia.org/wiki/Charades' }],
   },
+  // Solitario: il solitario a sette colonne (games/solitario/rules.js dice che cosa è stato riletto sulle fonti)
+  solitario: {
+    chiave: 'In una colonna vuota va solo un re.',
+    esempio: { riga: 'Il 6 di cuori va sul 7 di picche.',
+      carte: [{ chi: 'Sposti', carte: ['H6'] }, { chi: 'Sopra', carte: ['P7'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Sette colonne: in ognuna solo l’ultima carta è scoperta.' },
+      { ico: 'carte', testo: 'Nelle colonne scendi di uno, alternando rosso e nero.' },
+      { ico: 'mazzo', testo: 'Giri le carte del tallone e giochi quella sopra.' },
+      { ico: 'prese', testo: 'Le basi salgono dall’asso al re, seme per seme.' },
+      { ico: 'traguardo', testo: 'Riesce quando tutte le 52 carte sono sulle basi.' },
+    ],
+    passi: [
+      'Sette colonne da 1 a 7 carte, l’ultima di ognuna scoperta. Le altre 24 carte sono il tallone.',
+      'Sposti le carte scoperte: nelle colonne si scende di uno alternando rosso e nero. Dal tallone giri altre carte.',
+      'Porti ogni seme sulla sua base, dall’asso al re. Il solitario riesce quando le basi hanno tutte le 52 carte.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Si gioca da soli, con un mazzo francese da 52 carte.',
+        'Sette colonne: la prima ha 1 carta, la seconda 2, fino alla settima che ne ha 7.',
+        'In ogni colonna solo l’ultima carta è scoperta.',
+        'Le 24 carte rimaste sono il tallone, coperto.',
+      ] },
+      { titolo: 'Le colonne', punti: [
+        'Su una carta scoperta va la carta che vale uno in meno, dell’altro colore: un 6 rosso su un 7 nero.',
+        'Puoi spostare una fila di carte scoperte, tutta o solo la parte di sotto.',
+        'Quando in cima a una colonna resta una carta coperta, si scopre.',
+        'In una colonna vuota va solo un re, anche con la sua fila.',
+      ], esempio: {
+        testo: 'Il 6 di cuori va sul 7 di picche: uno in meno, rosso su nero.',
+        carte: [{ chi: 'Sposti', carte: ['H6'] }, { chi: 'Sopra', carte: ['P7'] }],
+      } },
+      { titolo: 'Il tallone', punti: [
+        'Giri una carta del tallone sul pozzo. Giochi solo la carta in cima al pozzo.',
+        'Finito il tallone, rigiri il pozzo senza mescolare e ricominci.',
+      ] },
+      { titolo: 'Le basi', punti: [
+        'Le basi sono quattro, una per seme. Cominciano dall’asso e salgono fino al re.',
+        'La carta in cima a una base può tornare su una colonna.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Il solitario riesce quando tutte le 52 carte sono sulle basi.',
+        'Non tutte le partite riescono. Se non vedi più mosse, chiudi la partita.',
+      ] },
+    ],
+    parole: [
+      ['Tallone', 'le carte coperte da cui giri.'],
+      ['Pozzo', 'le carte girate dal tallone, scoperte: giochi quella in cima.'],
+      ['Base', 'la pila di un seme, dall’asso al re.'],
+    ],
+    fonti: [{ nome: 'Wikipedia in inglese · Klondike (solitaire)', url: 'https://en.wikipedia.org/wiki/Klondike_(solitaire)' }],
+  },
 });
 
 export const guida = (id) => GUIDE[id] || null;

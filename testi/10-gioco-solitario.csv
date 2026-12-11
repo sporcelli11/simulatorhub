@@ -1,0 +1,45 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-solitario#dbc5874c,Solitario · regole del motore,nome,Solitario,,
+10-gioco-solitario#abf0c110,Solitario · scelte prima del via,opzione (domanda),Quante carte giri dal tallone?,,domanda breve
+10-gioco-solitario#83c75a9e,Solitario · scelte prima del via,opzione (scelta),Una carta,,
+10-gioco-solitario#65a3da4a,Solitario · scelte prima del via,opzione (scelta),Tre carte,,
+10-gioco-solitario#27101bf2,Solitario · scelte prima del via,opzione (spiegazione),Con tre carte giochi solo quella sopra: è più difficile.,,
+10-gioco-solitario#bf576213,Solitario · scelte prima del via,opzione (domanda),Quante volte passi il tallone?,,domanda breve
+10-gioco-solitario#a2100bdf,Solitario · scelte prima del via,opzione (scelta),Quante vuoi,,
+10-gioco-solitario#825079f8,Solitario · scelte prima del via,opzione (scelta),Tre volte,,
+10-gioco-solitario#a294169c,Solitario · scelte prima del via,opzione (spiegazione),"Finito il tallone rigiri il pozzo e ricominci. Con tre volte, dopo il terzo passaggio non si rigira più.",,
+10-gioco-solitario#c1c2b9f9,Solitario · regole del motore,errore,La partita è finita.,,
+10-gioco-solitario#a4018cde,Solitario · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-solitario#0644782e,Solitario · regole del motore,errore,Hai finito i passaggi del tallone.,,
+10-gioco-solitario#4ac7e746,Solitario · regole del motore,errore,Il tallone è finito.,,
+10-gioco-solitario#e75d6727,Solitario · regole del motore,errore,Mossa non valida.,,compare 2 volte
+10-gioco-solitario#2397c4c5,Solitario · regole del motore,errore,Da lì non puoi prendere queste carte.,,
+10-gioco-solitario#45677317,Solitario · regole del motore,errore,"Questa carta non va sulla base: si sale dall’asso al re, seme per seme.",,
+10-gioco-solitario#4987f8da,Solitario · regole del motore,errore,Qui non va: si scende di uno alternando rosso e nero.,,
+10-gioco-solitario#4a3e8f07,Solitario · regole del motore,errore,In una colonna vuota va solo un re.,,
+10-gioco-solitario#2a4b00ea,Solitario · partita,domanda,chiudi?,,
+10-gioco-solitario#686fabed,Solitario · partita,etichetta,1 carta,,
+10-gioco-solitario#c8c5055d,Solitario · partita,voce per lettore di schermo,"base di {1}, vuota",,"Lascia {1}: il programma ci mette un valore. {1} = FR_SUIT_NAMES[x] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#aa264e5e,Solitario · partita,etichetta,"Tallone, {1}: gira",,Lascia {1}: il programma ci mette un valore. {1} = carteN(v.nelTallone)
+10-gioco-solitario#c0bc98f9,Solitario · partita,frase,Tallone finito: rigira il pozzo,,
+10-gioco-solitario#67a5cdce,Solitario · partita,etichetta,Tallone finito,,
+10-gioco-solitario#a4855750,Solitario · partita,voce per lettore di schermo,"colonna {1}, vuota",,"Lascia {1}: il programma ci mette un valore. {1} = i + 1 | si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#7cbd6e66,Solitario · partita,voce per lettore di schermo,colonna {1},,"Lascia {1}: il programma ci mette un valore. {1} = i + 1 | si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#2fde4c43,Solitario · partita,etichetta,coperta,,
+10-gioco-solitario#374c883f,Solitario · partita,etichetta,coperte,,
+10-gioco-solitario#cff2bc18,Solitario · partita,voce per lettore di schermo,Le basi,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#a17d09dc,Solitario · partita,frase,"sulle basi, su 52",,
+10-gioco-solitario#84451ec8,Solitario · partita,etichetta,sulle basi,,compare 2 volte
+10-gioco-solitario#f5f2faf2,Solitario · partita,etichetta,nel tallone,,compare 2 volte
+10-gioco-solitario#cfd0ff60,Solitario · partita,etichetta,Passaggio {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.passaggio · {2} = v.passaggi | compare 2 volte"
+10-gioco-solitario#31f48ced,Solitario · partita,etichetta,passaggio,,compare 2 volte
+10-gioco-solitario#09fa5308,Solitario · partita,domanda,Chiudi la partita senza finirla?,,
+10-gioco-solitario#08ccecb3,Solitario · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-solitario#a3be8a9a,Solitario · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole
+10-gioco-solitario#9bf9f675,Solitario · partita,etichetta,Tocca dove va,,
+10-gioco-solitario#475fbfbf,Solitario · partita,etichetta,Tocca a te,,
+10-gioco-solitario#06c2857d,Solitario · partita,pulsante,Chiudi la partita,,pulsante: al massimo 2 parole
+10-gioco-solitario#56e0ded4,Solitario · partita,titolo,Solitario riuscito,,titolo: al massimo 3 parole
+10-gioco-solitario#44952bf1,Solitario · partita,titolo,Non è riuscito,,titolo: al massimo 3 parole
+10-gioco-solitario#e115800e,Solitario · partita,voce per lettore di schermo,"{1}: {2} sulle basi, su 52",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, [0]) · {2} = carteN(n) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#6078a022,Solitario · partita,etichetta,{1} di 52,,Lascia {1}: il programma ci mette un valore. {1} = n

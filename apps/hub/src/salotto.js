@@ -40,7 +40,7 @@ export function mancano(rules, n){
   if (!rules || seatsAllowed(rules, n)) return '';
   const ok = rules.players.allowed || Array.from({ length: rules.players.max - rules.players.min + 1 }, (_, i) => rules.players.min + i);
   const prossimo = ok.find((k) => k > n);
-  if (prossimo == null) return `Siete troppi: si gioca ${siGioca(rules)}`;
+  if (prossimo == null) return Math.max(...ok) === 1 ? 'Si gioca da soli' : `Siete troppi: si gioca ${siGioca(rules)}`;
   return prossimo - n === 1 ? 'Manca 1 giocatore' : `Mancano ${prossimo - n} giocatori`;
 }
 
@@ -208,7 +208,8 @@ export function giochiPerVoi(st, { max = 3, parole = Infinity } = {}){
   const out = [];
   for (const g of giocabili()){
     if (out.length >= max) break;
-    if (g.id === st.table.game || !GAMES[g.id] || !seatsAllowed(GAMES[g.id].rules, GAMES[g.id].bot ? ms.length : persone)) continue;
+    // un gioco da soli non si propone a un tavolo: chi lo vuole lo sceglie
+    if (g.solo || g.id === st.table.game || !GAMES[g.id] || !seatsAllowed(GAMES[g.id].rules, GAMES[g.id].bot ? ms.length : persone)) continue;
     const w = contaParole(g.name);
     if (w > parole) continue;
     out.push(g); parole -= w;

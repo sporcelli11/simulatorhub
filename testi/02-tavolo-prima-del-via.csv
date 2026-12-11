@@ -64,6 +64,7 @@
 02-tavolo-prima-del-via#68f742ab,Tavolo prima del via · telefono,pulsante,Cambia,,pulsante: al massimo 2 parole | compare 4 volte
 02-tavolo-prima-del-via#94f01716,Tavolo prima del via · telefono,voce per lettore di schermo,Togli {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(m.name) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#9b341f82,Tavolo prima del via · telefono,etichetta,da {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.min · {2} = p.max"
+02-tavolo-prima-del-via#b9333430,Tavolo prima del via · telefono,frase,Si gioca da soli,,
 02-tavolo-prima-del-via#0e8ae7fc,Tavolo prima del via · telefono,frase,Siete troppi: si gioca {1},,Lascia {1}: il programma ci mette un valore. {1} = siGioca(rules)
 02-tavolo-prima-del-via#054d5608,Tavolo prima del via · telefono,etichetta,Manca 1 giocatore,,
 02-tavolo-prima-del-via#4f0351cc,Tavolo prima del via · telefono,etichetta,Mancano {1} giocatori,,Lascia {1}: il programma ci mette un valore. {1} = prossimo - n

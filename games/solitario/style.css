@@ -1,0 +1,52 @@
+/* Solitario · stile. Prefisso .so-. In alto tallone, pozzo e basi; sotto le sette colonne. Tutte le misure seguono
+   --cw: sul telefono sette carte riempiono la larghezza, sulla TV comanda l'altezza (la colonna più lunga ha 19 carte).
+   Regge i browser delle TV (Chromium 94-108): niente nesting, :has, color-mix, container queries. */
+.so { --so-gap: 4px; --cw: min(84px, calc((100vw - 2 * var(--margine-pagina, 12px) - 6 * var(--so-gap)) / 7)); --so-h: calc(var(--cw) * 1.6);
+  --so-su: .27; --so-giu: .1; display: flex; flex-direction: column; gap: calc(var(--cw) * .22); width: calc(7 * var(--cw) + 6 * var(--so-gap)); margin: 0 auto; }
+.so.so-lunga { --so-su: .21; }
+.so .carta { --carta-rapporto: 1.6; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+/* sette colonne strette: l'indice grande (valore e seme, in riga) al posto di quello disegnato nella faccia */
+.so .carta.fr52 .carta-grande { display: flex; flex-direction: row; align-items: center; padding: calc(var(--cw) * .03) calc(var(--cw) * .05); }
+.so .carta.fr52 .carta-grande b { font-size: max(12px, calc(var(--cw) * .36)); }
+.so .carta.fr52 .carta-grande b.dieci { font-size: max(12px, calc(var(--cw) * .32)); }
+.so .carta.fr52 .carta-grande svg { width: calc(var(--cw) * .27); height: calc(var(--cw) * .27); margin: 0 0 0 calc(var(--cw) * .03); }
+.so-alto { display: flex; justify-content: space-between; align-items: flex-start; }
+.so-mazzo, .so-basi { display: flex; gap: var(--so-gap); }
+.so-pila { position: relative; display: flex; width: var(--cw); height: var(--so-h); padding: 0; border: 0; background: none; flex: none; }
+.so-tallone { cursor: default; }
+button.so-tallone { cursor: pointer; }
+.so-vuoto { display: flex; align-items: center; justify-content: center; width: var(--cw); height: var(--so-h); box-sizing: border-box;
+  border: var(--bordo-2, 2px) dashed var(--linea-forte, rgba(255,255,255,.4)); border-radius: calc(var(--cw) * .1); }
+.so-vuoto svg { width: 46%; height: auto; opacity: .45; }
+.so-base-vuota svg { opacity: .3; }
+.so-tocco { display: block; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+/* pozzo: fino a tre carte a ventaglio verso destra; sta sopra lo spazio vuoto accanto al tallone */
+.so-pozzo { width: calc(var(--cw) * 1.7); }
+.so-pozzo .carta + .carta { margin-left: calc(var(--cw) * -.65); }
+.so-pozzo .so-sotto { filter: none; }
+.so-colonne { display: flex; gap: var(--so-gap); align-items: flex-start; }
+.so-col { display: flex; flex-direction: column; width: var(--cw); min-height: var(--so-h); flex: none; border-radius: calc(var(--cw) * .1); }
+.so-col .carta + .carta { margin-top: calc(var(--so-h) * (var(--so-su) - 1)); }
+.so-col .carta.so-giu + .carta { margin-top: calc(var(--so-h) * (var(--so-giu) - 1)); }
+.so .carta.gioca { cursor: pointer; }
+/* la carta alzata non sale (in colonna coprirebbe quella sotto): un bordo acceso, lei e le carte che porta con sé */
+.so .carta.scelta { transform: none; box-shadow: 0 0 0 var(--bordo-3, 3px) var(--attenzione, #E0A100); z-index: auto; }
+.so-col .carta.scelta ~ .carta { box-shadow: 0 0 0 var(--bordo-3, 3px) var(--attenzione, #E0A100); }
+/* dove può andare la carta alzata */
+.so-arrivo { box-shadow: 0 0 0 var(--bordo-3, 3px) var(--ok, #2F8A4E); border-radius: calc(var(--cw) * .1); }
+.so-col.so-arrivo { box-shadow: 0 0 0 var(--bordo-3, 3px) var(--ok, #2F8A4E); }
+.so-rigira { color: inherit; }
+
+/* TV e schermi larghi: comanda l'altezza */
+.tv-tavolo .so { --so-gap: 1vw; --cw: min(8.6vw, 8.4vh); margin-top: 1vh; }
+@media (min-width: 900px) {
+  .tel-tavolo .so { --so-gap: 10px; --cw: min(84px, 9.2vh, calc((100vw - 2 * var(--margine-pagina, 12px) - 60px) / 7)); }
+}
+/* telefono in verticale: il tavolo usa quasi tutta la larghezza (14 px ai lati), così sette carte sono più grandi */
+@media (max-width: 899px) and (orientation: portrait) {
+  .tel-tavolo .so { --so-gap: 3px; --cw: calc((100vw - 28px - 18px) / 7); margin-left: calc(14px - var(--margine-pagina)); margin-right: calc(14px - var(--margine-pagina)); }
+}
+/* telefono in orizzontale: il tavolo è metà schermo e basso */
+@media (max-width: 899px) and (orientation: landscape) {
+  .tel-tavolo .so { --cw: min(calc((58vw - 40px) / 7), 13vh); }
+}

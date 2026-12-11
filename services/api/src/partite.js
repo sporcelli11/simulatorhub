@@ -98,7 +98,8 @@ export async function scriviPartita(db, p, { games, segretoSfida = '' }){
   const impronte = ids.map((u) => p.posti[candidati.indexOf(u)].sessione);
   const bots = p.posti.filter((x) => x?.bot).map((x) => (LIVELLI.has(x.bot) ? x.bot : 'normale'));
   const persone = p.posti.length - bots.length;
-  const computer = bots.length > 0 && persone === 1;
+  // una persona sola al tavolo: contro il computer, oppure un gioco da soli (Solitario). Non è una partita fra persone
+  const computer = persone === 1;
   // sfida del giorno (G14): conta solo se è davvero quella del giorno (gioco, seme, regole classiche, un computer normale)
   const sfida = p.sfida != null && isGiorno(p.sfida) && p.sfida === giornoDi(p.inizio) && p.game === giocoSfida(p.sfida)
     && p.seed === semeSfida(p.sfida, segretoSfida) && persone === 1 && bots.length === 1 && bots[0] === LIVELLO_SFIDA

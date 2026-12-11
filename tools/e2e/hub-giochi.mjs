@@ -48,7 +48,8 @@ async function aggiungiComputer(p, livello){
 }
 
 const wanted = process.argv.slice(2);
-const ids = CATALOG.filter((g) => g.stato === 'gioca' && GAMES[g.id] && (!wanted.length || wanted.includes(g.id))).map((g) => g.id);
+// i giochi da soli (catalogo: solo) hanno la loro prova: tools/e2e/hub-solitario.mjs
+const ids = CATALOG.filter((g) => g.stato === 'gioca' && !g.solo && GAMES[g.id] && (!wanted.length || wanted.includes(g.id))).map((g) => g.id);
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
 let failed = 0;

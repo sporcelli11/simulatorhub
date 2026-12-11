@@ -1,4 +1,4 @@
-// Opzioni delle regole dei 17 giochi (contratto del §9.1 di docs/gaming-hub/redesign/00-direzione-creativa.md): ogni
+// Opzioni delle regole dei 18 giochi (contratto del §9.1 di docs/gaming-hub/redesign/00-direzione-creativa.md): ogni
 // variante ha la domanda (label), il nome di ogni valore (names), che cosa cambia (help), il livello (advanced) e, se
 // serve, quando vale (when). Il motore legge solo default e values. Nei testi nessuna parola di denaro.
 import test from 'node:test';
@@ -10,8 +10,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi|paga/i;
 const textsOf = (o) => [o.label, o.help, ...Object.values(o.names || {})];
 
-test('opzioni: nei 17 giochi ogni variante ha domanda, nome di ogni valore, frase e livello', () => {
-  assert.equal(Object.keys(GAMES).length, 17);
+test('opzioni: nei 18 giochi ogni variante ha domanda, nome di ogni valore, frase e livello', () => {
+  assert.equal(Object.keys(GAMES).length, 18);
   let count = 0;
   for (const [id, { rules }] of Object.entries(GAMES)){
     for (const [k, o] of Object.entries(rules.options || {})){

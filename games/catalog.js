@@ -5,13 +5,14 @@
 //
 // Campi:
 //   categoria  'classici' | 'natale' | 'presto'  (scaffale; I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE, in ogni data)
-//   famiglia   'prese' | 'tavolo' | 'scale' | 'tutti' | 'gettoni'  (sottogruppo dello scaffale; dà la tinta)
+//   famiglia   'prese' | 'tavolo' | 'scale' | 'tutti' | 'gettoni' | 'soli'  (sottogruppo dello scaffale; dà la tinta)
 //   ordine     posto nello scaffale (Classici per notorietà: stima, nessun dato di mercato)
 //   tagline    frase breve di una riga (carta del catalogo, scheda, TV)
 //   giocatori  testo («2, 3 o 4»); i numeri veri sono in rules.players
 //   durata     [min, max] minuti: STIME delle ricerche, non misurate (si scrive «circa»)
 //   difficolta 'facile' | 'media' | 'impegnativa'
 //   mazzo      'napoletano' | 'francese2' (due mazzi francesi e 4 jolly) | 'numeri' | 'figure' | 'domande'
+//   solo       true: il gioco è per una persona sola (Solitario); si apre senza chiedere «con chi»
 //   computer   false, oppure { posti: predefiniti contro il computer, scelte: posti possibili }
 //   emblema    carte vere disegnate da cardHTML (codici del motore), oppure { numero } / { figure } / { carte, scritta } / { segno }
 //   stato      'gioca' = si gioca adesso; 'presto' = in arrivo (regole già studiate in docs/gaming-hub/)
@@ -19,8 +20,8 @@
 // Nei testi mai parole di denaro: dove la tradizione usa una posta ci sono gettoni senza valore.
 
 export const SCAFFALI = Object.freeze([
-  { id: 'classici', name: 'Classici', nota: 'Da 2 a 6 giocatori, anche a coppie.',
-    intro: 'Da 2 a 6 giocatori, anche a coppie.' },
+  { id: 'classici', name: 'Classici', nota: 'Da 1 a 6 giocatori, anche a coppie.',
+    intro: 'Da 1 a 6 giocatori, anche a coppie.' },
   { id: 'natale', name: 'Giochi di Natale', nota: 'Fino a 30 giocatori.',
     intro: 'Fino a 30 giocatori.' },
   { id: 'presto', name: 'In arrivo', nota: 'Presto.' },
@@ -32,6 +33,7 @@ export const FAMIGLIE = Object.freeze({
   scale: { name: 'Scale e combinazioni', nota: 'Peschi, cali scale e tris, scarti. Con il mazzo francese.' },
   tutti: { name: 'Per tutti, anche i bambini', nota: 'Regole in un minuto, fino a 30 persone.' },
   gettoni: { name: 'Con i gettoni', nota: 'Si gioca con i gettoni.' },
+  soli: { name: 'Da soli', nota: 'Un mazzo e nessun altro al tavolo.' },
 });
 
 /** Tinta di famiglia (data-famiglia nel CSS): i giochi di Natale hanno tutti la tovaglia delle feste. */
@@ -44,6 +46,7 @@ export const DIFFICOLTA = Object.freeze({
 });
 export const MAZZI = Object.freeze({
   napoletano: 'Mazzo napoletano',
+  francese1: 'Mazzo francese',
   francese2: '2 mazzi francesi e 4 jolly',
   numeri: '90 numeri',
   dadi: 'Due dadi',
@@ -127,11 +130,16 @@ export const CATALOG = Object.freeze([
     tagline: 'Mimi la parola che vedi sul telefono. La tua squadra indovina a voce.',
     giocatori: 'da 4 a 20', durata: [15, 40], difficolta: 'facile', mazzo: 'parole',
     computer: false, emblema: { figure: ['maschere', 'mani'] } },
+  // ---- Da soli (fase 6) ----
+  // solo: si gioca in una persona. Il tocco sul gioco apre subito il tavolo, senza chiedere «con chi» e senza codice
+  // (come contro il computer: funziona anche senza rete). durata: stima, non misurata.
+  { id: 'solitario', name: 'Solitario', categoria: 'classici', famiglia: 'soli', ordine: 8, stato: 'gioca', seme: 'C',
+    tagline: 'Sette colonne di carte da sciogliere. Porti ogni seme sulla sua base, dall’asso al re.',
+    giocatori: '1', durata: [10, 15], difficolta: 'media', mazzo: 'francese1',
+    computer: false, solo: true, emblema: ['H1', 'P13'] },
   // ---- In arrivo ----
   { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',
     tagline: 'Pesca, cala scale e tris, scarta. Con il mazzo francese.', giocatori: 'da 2 a 6', durata: [20, 30] },
-  { id: 'solitario', name: 'Solitario', categoria: 'presto', gruppo: 'Carte', ordine: 2, stato: 'presto', seme: 'C',
-    tagline: 'Il solitario a sette colonne.', giocatori: '1', durata: [10, 10] },
   { id: 'dama', name: 'Dama italiana', categoria: 'presto', gruppo: 'Da tavolo', ordine: 3, stato: 'presto', seme: 'S',
     tagline: 'La damiera sulla TV, le mosse dal telefono.', giocatori: '2', durata: [20, 20] },
   { id: 'scacchi', name: 'Scacchi', categoria: 'presto', gruppo: 'Da tavolo', ordine: 4, stato: 'presto', seme: 'S',

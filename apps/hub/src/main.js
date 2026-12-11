@@ -43,6 +43,8 @@ import quizUI from '../../../games/quiz/ui.js';
 import '../../../games/quiz/style.css';
 import mimiUI from '../../../games/mimi/ui.js';
 import '../../../games/mimi/style.css';
+import solitarioUI from '../../../games/solitario/ui.js';
+import '../../../games/solitario/style.css';
 import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
@@ -77,7 +79,7 @@ import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
 import { PROVE } from '../../../games/prove.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste cambia solo le decorazioni (bordo, stellina, nastrino): MAI l'ordine, Classici sempre prima
@@ -448,6 +450,8 @@ const controTavolo = (code) => (memo.get(`desco.contro.${code}`) === 'computer' 
  *  volta per questo gioco). */
 function apriContro(id, contro){
   const g = gameInfo(id);
+  // un gioco da soli (catalogo: solo): un posto, niente codice né inviti, come contro il computer (va anche senza rete)
+  if (g?.solo) return openTable({ game: id, contro: 'computer', solo: { posti: 1, livello: 'normale' } });
   if (contro === 'computer' && g?.computer) return openTable({ game: id, contro, solo: { posti: g.computer.posti, livello: livelloComputer(id) } });
   return openTable({ game: id, contro: 'amici' });
 }
@@ -583,7 +587,7 @@ document.addEventListener('click', (e) => {
   const ap = e.target.closest('a[data-apri]');
   if (ap && route().page === 'menu' && !nuova){
     e.preventDefault();
-    return scegliModo(ap.dataset.apri);
+    return gameInfo(ap.dataset.apri)?.solo ? apriContro(ap.dataset.apri, 'computer') : scegliModo(ap.dataset.apri);
   }
   const op = e.target.closest('[data-opt]');
   if (op && !op.disabled) return sceltaRegola(op.dataset.opt, JSON.parse(op.dataset.val));
@@ -599,7 +603,7 @@ document.addEventListener('click', (e) => {
   switch (act){
     case 'filtro': return filtraCatalogo(a);
     case 'schermo-tavolo': return openTable(null, { schermo: true });
-    case 'scegli-modo': return scegliModo(id, { scheda: r.view === 'gioco' });
+    case 'scegli-modo': return gameInfo(id)?.solo ? apriContro(id, 'computer') : scegliModo(id, { scheda: r.view === 'gioco' });
     case 'modo-gioco': {
       // dal foglio «Con gli amici» o «Contro il computer»: si ricorda la scelta per questo gioco e si apre il tavolo
       const m = a.dataset.modo === 'computer' ? 'computer' : 'amici';

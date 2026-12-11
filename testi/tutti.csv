@@ -180,6 +180,7 @@
 02-tavolo-prima-del-via#68f742ab,Tavolo prima del via · telefono,pulsante,Cambia,,pulsante: al massimo 2 parole | compare 4 volte
 02-tavolo-prima-del-via#94f01716,Tavolo prima del via · telefono,voce per lettore di schermo,Togli {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(m.name) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#9b341f82,Tavolo prima del via · telefono,etichetta,da {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.min · {2} = p.max"
+02-tavolo-prima-del-via#b9333430,Tavolo prima del via · telefono,frase,Si gioca da soli,,
 02-tavolo-prima-del-via#0e8ae7fc,Tavolo prima del via · telefono,frase,Siete troppi: si gioca {1},,Lascia {1}: il programma ci mette un valore. {1} = siGioca(rules)
 02-tavolo-prima-del-via#054d5608,Tavolo prima del via · telefono,etichetta,Manca 1 giocatore,,
 02-tavolo-prima-del-via#4f0351cc,Tavolo prima del via · telefono,etichetta,Mancano {1} giocatori,,Lascia {1}: il programma ci mette un valore. {1} = prossimo - n
@@ -2899,6 +2900,50 @@
 10-gioco-sette-e-mezzo#d71616b5,Sette e mezzo · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
 10-gioco-sette-e-mezzo#93c7131b,Sette e mezzo · partita,etichetta,una mano,,
 10-gioco-sette-e-mezzo#c29222e9,Sette e mezzo · partita,etichetta,mani,,
+10-gioco-solitario#dbc5874c,Solitario · regole del motore,nome,Solitario,,
+10-gioco-solitario#abf0c110,Solitario · scelte prima del via,opzione (domanda),Quante carte giri dal tallone?,,domanda breve
+10-gioco-solitario#83c75a9e,Solitario · scelte prima del via,opzione (scelta),Una carta,,
+10-gioco-solitario#65a3da4a,Solitario · scelte prima del via,opzione (scelta),Tre carte,,
+10-gioco-solitario#27101bf2,Solitario · scelte prima del via,opzione (spiegazione),Con tre carte giochi solo quella sopra: è più difficile.,,
+10-gioco-solitario#bf576213,Solitario · scelte prima del via,opzione (domanda),Quante volte passi il tallone?,,domanda breve
+10-gioco-solitario#a2100bdf,Solitario · scelte prima del via,opzione (scelta),Quante vuoi,,
+10-gioco-solitario#825079f8,Solitario · scelte prima del via,opzione (scelta),Tre volte,,
+10-gioco-solitario#a294169c,Solitario · scelte prima del via,opzione (spiegazione),"Finito il tallone rigiri il pozzo e ricominci. Con tre volte, dopo il terzo passaggio non si rigira più.",,
+10-gioco-solitario#c1c2b9f9,Solitario · regole del motore,errore,La partita è finita.,,
+10-gioco-solitario#a4018cde,Solitario · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-solitario#0644782e,Solitario · regole del motore,errore,Hai finito i passaggi del tallone.,,
+10-gioco-solitario#4ac7e746,Solitario · regole del motore,errore,Il tallone è finito.,,
+10-gioco-solitario#e75d6727,Solitario · regole del motore,errore,Mossa non valida.,,compare 2 volte
+10-gioco-solitario#2397c4c5,Solitario · regole del motore,errore,Da lì non puoi prendere queste carte.,,
+10-gioco-solitario#45677317,Solitario · regole del motore,errore,"Questa carta non va sulla base: si sale dall’asso al re, seme per seme.",,
+10-gioco-solitario#4987f8da,Solitario · regole del motore,errore,Qui non va: si scende di uno alternando rosso e nero.,,
+10-gioco-solitario#4a3e8f07,Solitario · regole del motore,errore,In una colonna vuota va solo un re.,,
+10-gioco-solitario#2a4b00ea,Solitario · partita,domanda,chiudi?,,
+10-gioco-solitario#686fabed,Solitario · partita,etichetta,1 carta,,
+10-gioco-solitario#c8c5055d,Solitario · partita,voce per lettore di schermo,"base di {1}, vuota",,"Lascia {1}: il programma ci mette un valore. {1} = FR_SUIT_NAMES[x] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#aa264e5e,Solitario · partita,etichetta,"Tallone, {1}: gira",,Lascia {1}: il programma ci mette un valore. {1} = carteN(v.nelTallone)
+10-gioco-solitario#c0bc98f9,Solitario · partita,frase,Tallone finito: rigira il pozzo,,
+10-gioco-solitario#67a5cdce,Solitario · partita,etichetta,Tallone finito,,
+10-gioco-solitario#a4855750,Solitario · partita,voce per lettore di schermo,"colonna {1}, vuota",,"Lascia {1}: il programma ci mette un valore. {1} = i + 1 | si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#7cbd6e66,Solitario · partita,voce per lettore di schermo,colonna {1},,"Lascia {1}: il programma ci mette un valore. {1} = i + 1 | si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#2fde4c43,Solitario · partita,etichetta,coperta,,
+10-gioco-solitario#374c883f,Solitario · partita,etichetta,coperte,,
+10-gioco-solitario#cff2bc18,Solitario · partita,voce per lettore di schermo,Le basi,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#a17d09dc,Solitario · partita,frase,"sulle basi, su 52",,
+10-gioco-solitario#84451ec8,Solitario · partita,etichetta,sulle basi,,compare 2 volte
+10-gioco-solitario#f5f2faf2,Solitario · partita,etichetta,nel tallone,,compare 2 volte
+10-gioco-solitario#cfd0ff60,Solitario · partita,etichetta,Passaggio {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.passaggio · {2} = v.passaggi | compare 2 volte"
+10-gioco-solitario#31f48ced,Solitario · partita,etichetta,passaggio,,compare 2 volte
+10-gioco-solitario#09fa5308,Solitario · partita,domanda,Chiudi la partita senza finirla?,,
+10-gioco-solitario#08ccecb3,Solitario · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-solitario#a3be8a9a,Solitario · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole
+10-gioco-solitario#9bf9f675,Solitario · partita,etichetta,Tocca dove va,,
+10-gioco-solitario#475fbfbf,Solitario · partita,etichetta,Tocca a te,,
+10-gioco-solitario#06c2857d,Solitario · partita,pulsante,Chiudi la partita,,pulsante: al massimo 2 parole
+10-gioco-solitario#56e0ded4,Solitario · partita,titolo,Solitario riuscito,,titolo: al massimo 3 parole
+10-gioco-solitario#44952bf1,Solitario · partita,titolo,Non è riuscito,,titolo: al massimo 3 parole
+10-gioco-solitario#e115800e,Solitario · partita,voce per lettore di schermo,"{1}: {2} sulle basi, su 52",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, [0]) · {2} = carteN(n) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#6078a022,Solitario · partita,etichetta,{1} di 52,,Lascia {1}: il programma ci mette un valore. {1} = n
 10-gioco-tombola#d591f1a5,Tombola · regole del motore,errore,serie di cartelle non generata,,DA CONTROLLARE: forse non è un testo che si vede
 10-gioco-tombola#dac00f2e,Tombola · regole del motore,errore,cartella non disposta,,DA CONTROLLARE: forse non è un testo che si vede
 10-gioco-tombola#1fae6750,Tombola · regole del motore,nome,Tombola,,compare 2 volte
@@ -3129,7 +3174,7 @@
 10-gioco-tressette#f499e33c,Tressette · partita,titolo,Avete perso,,titolo: al massimo 3 parole
 10-gioco-tressette#6d9ba3b1,Tressette · partita,titolo,Hai perso,,titolo: al massimo 3 parole
 20-catalogo#64409451,Catalogo · classici,nome,Classici,,
-20-catalogo#1db9bff8,Catalogo · classici,frase,"Da 2 a 6 giocatori, anche a coppie.",,compare 2 volte
+20-catalogo#47b7edeb,Catalogo · classici,frase,"Da 1 a 6 giocatori, anche a coppie.",,compare 2 volte
 20-catalogo#280498e8,Catalogo · natale,nome,Giochi di Natale,,
 20-catalogo#77fe5fd2,Catalogo · natale,frase,Fino a 30 giocatori.,,compare 2 volte
 20-catalogo#f057dea9,Catalogo · presto,nome,In arrivo,,
@@ -3144,6 +3189,8 @@
 20-catalogo#a2c95155,Catalogo · FAMIGLIE,frase,"Regole in un minuto, fino a 30 persone.",,
 20-catalogo#5dcc6798,Catalogo · FAMIGLIE,nome,Con i gettoni,,
 20-catalogo#8045c473,Catalogo · FAMIGLIE,frase,Si gioca con i gettoni.,,
+20-catalogo#bb8bf162,Catalogo · FAMIGLIE,nome,Da soli,,
+20-catalogo#8d09ad35,Catalogo · FAMIGLIE,frase,Un mazzo e nessun altro al tavolo.,,
 20-catalogo#4419de8c,Catalogo · DIFFICOLTA,nome,Facile,,
 20-catalogo#25b0b700,Catalogo · DIFFICOLTA,frase,Si impara in 2 minuti.,,
 20-catalogo#0c77aeec,Catalogo · DIFFICOLTA,nome,Media,,
@@ -3151,6 +3198,7 @@
 20-catalogo#5867768b,Catalogo · DIFFICOLTA,nome,Impegnativa,,
 20-catalogo#41ecaa71,Catalogo · DIFFICOLTA,frase,Leggi le regole o fai prima una partita contro il computer.,,
 20-catalogo#b545efb5,Catalogo · MAZZI,etichetta,Mazzo napoletano,,
+20-catalogo#3840476b,Catalogo · MAZZI,etichetta,Mazzo francese,,
 20-catalogo#8d5174da,Catalogo · MAZZI,frase,2 mazzi francesi e 4 jolly,,
 20-catalogo#805ef1a4,Catalogo · MAZZI,etichetta,90 numeri,,
 20-catalogo#29f441d2,Catalogo · MAZZI,etichetta,Due dadi,,
@@ -3203,11 +3251,11 @@
 20-catalogo#65a46369,Catalogo · Mimi,nome,Mimi,,
 20-catalogo#338f3ab8,Catalogo · Mimi,frase del gioco,Mimi la parola che vedi sul telefono. La tua squadra indovina a voce.,,
 20-catalogo#6ecc9d9b,Catalogo · Mimi,frase,da 4 a 20,,
+20-catalogo#dbc5874c,Catalogo · Solitario,nome,Solitario,,
+20-catalogo#8da00af2,Catalogo · Solitario,frase del gioco,"Sette colonne di carte da sciogliere. Porti ogni seme sulla sua base, dall’asso al re.",,
 20-catalogo#b9f09bde,Catalogo · ramino,nome,Ramino,,
-20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,compare 2 volte
+20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,
 20-catalogo#ad0ac460,Catalogo · ramino,frase del gioco,"Pesca, cala scale e tris, scarta. Con il mazzo francese.",,
-20-catalogo#dbc5874c,Catalogo · solitario,nome,Solitario,,
-20-catalogo#080cc590,Catalogo · solitario,frase del gioco,Il solitario a sette colonne.,,
 20-catalogo#8b67e616,Catalogo · dama,nome,Dama italiana,,
 20-catalogo#0008ab5d,Catalogo · dama,etichetta,Da tavolo,,compare 4 volte
 20-catalogo#aba269f4,Catalogo · dama,frase del gioco,"La damiera sulla TV, le mosse dal telefono.",,
@@ -3815,6 +3863,45 @@
 30-regole-sette-e-mezzo#0044d358,Regole · Sette e mezzo,parola del gioco,Matta,,
 30-regole-sette-e-mezzo#1ae107b4,Regole · Sette e mezzo,parola del gioco,"il re di denari, che vale quanto ti conviene.",,
 30-regole-sette-e-mezzo#8259995d,Regole · Sette e mezzo,regola,Sette e mezzo,,regola: circa 20 parole al massimo
+30-regole-solitario#4a3e8f07,Regole · Solitario,regola da ricordare,In una colonna vuota va solo un re.,,
+30-regole-solitario#7d44562d,Regole · Solitario,riga dell’esempio,Il 6 di cuori va sul 7 di picche.,,"una riga sola, al massimo 12 parole"
+30-regole-solitario#c690b580,Regole · Solitario,nome nell’esempio,Sposti,,compare 2 volte
+30-regole-solitario#565b0125,Regole · Solitario,nome nell’esempio,Sopra,,compare 2 volte
+30-regole-solitario#753cd202,Regole · Solitario,passo con l’icona,Sette colonne: in ognuna solo l’ultima carta è scoperta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-solitario#982f5a95,Regole · Solitario,passo con l’icona,"Nelle colonne scendi di uno, alternando rosso e nero.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-solitario#e99e9ec9,Regole · Solitario,passo con l’icona,Giri le carte del tallone e giochi quella sopra.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-solitario#b1817d12,Regole · Solitario,passo con l’icona,"Le basi salgono dall’asso al re, seme per seme.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-solitario#79a41f67,Regole · Solitario,passo con l’icona,Riesce quando tutte le 52 carte sono sulle basi.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-solitario#e5bdffc3,Regole · Solitario,regola,"Sette colonne da 1 a 7 carte, l’ultima di ognuna scoperta. Le altre 24 carte sono il tallone.",,regola: circa 20 parole al massimo
+30-regole-solitario#9eabe6ef,Regole · Solitario,regola,Sposti le carte scoperte: nelle colonne si scende di uno alternando rosso e nero. Dal tallone giri altre carte.,,regola: circa 20 parole al massimo
+30-regole-solitario#e24ba59f,Regole · Solitario,regola,"Porti ogni seme sulla sua base, dall’asso al re. Il solitario riesce quando le basi hanno tutte le 52 carte.",,regola: circa 20 parole al massimo
+30-regole-solitario#d884b8cc,Regole · Solitario,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-solitario#553725a7,Regole · Solitario,regola,"Si gioca da soli, con un mazzo francese da 52 carte.",,regola: circa 20 parole al massimo
+30-regole-solitario#8902bc8f,Regole · Solitario,regola,"Sette colonne: la prima ha 1 carta, la seconda 2, fino alla settima che ne ha 7.",,regola: circa 20 parole al massimo
+30-regole-solitario#2869912a,Regole · Solitario,regola,In ogni colonna solo l’ultima carta è scoperta.,,regola: circa 20 parole al massimo
+30-regole-solitario#084a0ec6,Regole · Solitario,regola,"Le 24 carte rimaste sono il tallone, coperto.",,regola: circa 20 parole al massimo
+30-regole-solitario#fad41d4c,Regole · Solitario,titolo di regola,Le colonne,,titolo: da 1 a 3 parole
+30-regole-solitario#92a9ce34,Regole · Solitario,regola,"Su una carta scoperta va la carta che vale uno in meno, dell’altro colore: un 6 rosso su un 7 nero.",,regola: circa 20 parole al massimo
+30-regole-solitario#51d8de00,Regole · Solitario,regola,"Puoi spostare una fila di carte scoperte, tutta o solo la parte di sotto.",,regola: circa 20 parole al massimo
+30-regole-solitario#64f1a6c6,Regole · Solitario,regola,"Quando in cima a una colonna resta una carta coperta, si scopre.",,regola: circa 20 parole al massimo
+30-regole-solitario#70be7b41,Regole · Solitario,regola,"In una colonna vuota va solo un re, anche con la sua fila.",,regola: circa 20 parole al massimo
+30-regole-solitario#a5624d76,Regole · Solitario,regola,"Il 6 di cuori va sul 7 di picche: uno in meno, rosso su nero.",,regola: circa 20 parole al massimo
+30-regole-solitario#4026c172,Regole · Solitario,titolo di regola,Il tallone,,titolo: da 1 a 3 parole
+30-regole-solitario#976845a6,Regole · Solitario,regola,Giri una carta del tallone sul pozzo. Giochi solo la carta in cima al pozzo.,,regola: circa 20 parole al massimo
+30-regole-solitario#7b064bf1,Regole · Solitario,regola,"Finito il tallone, rigiri il pozzo senza mescolare e ricominci.",,regola: circa 20 parole al massimo
+30-regole-solitario#cff2bc18,Regole · Solitario,titolo di regola,Le basi,,titolo: da 1 a 3 parole
+30-regole-solitario#b8f86748,Regole · Solitario,regola,"Le basi sono quattro, una per seme. Cominciano dall’asso e salgono fino al re.",,regola: circa 20 parole al massimo
+30-regole-solitario#459e4051,Regole · Solitario,regola,La carta in cima a una base può tornare su una colonna.,,regola: circa 20 parole al massimo
+30-regole-solitario#226d7ec9,Regole · Solitario,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-solitario#448e14bd,Regole · Solitario,regola,Il solitario riesce quando tutte le 52 carte sono sulle basi.,,regola: circa 20 parole al massimo
+30-regole-solitario#50d5b247,Regole · Solitario,regola,"Non tutte le partite riescono. Se non vedi più mosse, chiudi la partita.",,regola: circa 20 parole al massimo
+30-regole-solitario#bf2301da,Regole · Solitario,parola del gioco,Tallone,,
+30-regole-solitario#aac6784f,Regole · Solitario,parola del gioco,le carte coperte da cui giri.,,
+30-regole-solitario#8a8c84bd,Regole · Solitario,parola del gioco,Pozzo,,
+30-regole-solitario#56b436f5,Regole · Solitario,parola del gioco,"le carte girate dal tallone, scoperte: giochi quella in cima.",,
+30-regole-solitario#077fe9c5,Regole · Solitario,parola del gioco,Base,,
+30-regole-solitario#fbbb5963,Regole · Solitario,parola del gioco,"la pila di un seme, dall’asso al re.",,
+30-regole-solitario#803e1db4,Regole · Solitario,fonte,Wikipedia in inglese · Klondike (solitaire),,
 30-regole-tombola#274d2a32,Regole · Tombola,regola da ricordare,"Ambo, terno, quaterna e cinquina valgono solo con i numeri sulla stessa riga.",,
 30-regole-tombola#a5b8d169,Regole · Tombola,riga dell’esempio,Due numeri usciti sulla stessa riga: ambo.,,"una riga sola, al massimo 12 parole"
 30-regole-tombola#034b8e56,Regole · Tombola,nome nell’esempio,Una riga della cartella,,
@@ -4062,6 +4149,11 @@
 35-prova-scopone#8de31357,Giro di prova · Scopone,frase,Giocano gli altri tre.,,
 35-prova-scopone#aafb243c,Giro di prova · Scopone,frase,{1} Si prende come nella Scopa: la carta uguale o la somma.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
 35-prova-scopone#cff77163,Giro di prova · Scopone,frase,"A fine smazzata contano carte, denari, settebello, primiera e scope. Vince la coppia che arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
+35-prova-solitario#8f673055,Giro di prova · Solitario,frase,Sette colonne. In ognuna solo l’ultima carta è scoperta.,,
+35-prova-solitario#099c87ac,Giro di prova · Solitario,frase,"Tocca {1}: va su {2}. Uno in meno, dell’altro colore.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(cimaDi(st, a.da)) · {2} = la(cimaDi(st, a.a))"
+35-prova-solitario#d13e2b2a,Giro di prova · Solitario,frase,La carta coperta rimasta in cima si scopre. Ora gira una carta dal tallone.,,
+35-prova-solitario#872b9737,Giro di prova · Solitario,frase,Giochi la carta in cima al pozzo. Le basi cominciano dagli assi e salgono fino al re.,,
+35-prova-solitario#54932246,Giro di prova · Solitario,frase,In una colonna vuota va solo un re. Il solitario riesce quando le 52 carte sono sulle basi.,,
 35-prova-tombola#8637b918,Giro di prova · Tombola,frase,Le tue 2 cartelle. I numeri usciti si segnano da soli.,,
 35-prova-tombola#af89cb16,Giro di prova · Tombola,frase,Tieni tu il banco: estrai un numero.,,
 35-prova-tombola#a595af06,Giro di prova · Tombola,frase,È uscito il {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.last

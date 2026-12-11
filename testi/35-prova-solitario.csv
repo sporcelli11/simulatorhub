@@ -1,0 +1,6 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-solitario#8f673055,Giro di prova · Solitario,frase,Sette colonne. In ognuna solo l’ultima carta è scoperta.,,
+35-prova-solitario#099c87ac,Giro di prova · Solitario,frase,"Tocca {1}: va su {2}. Uno in meno, dell’altro colore.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(cimaDi(st, a.da)) · {2} = la(cimaDi(st, a.a))"
+35-prova-solitario#d13e2b2a,Giro di prova · Solitario,frase,La carta coperta rimasta in cima si scopre. Ora gira una carta dal tallone.,,
+35-prova-solitario#872b9737,Giro di prova · Solitario,frase,Giochi la carta in cima al pozzo. Le basi cominciano dagli assi e salgono fino al re.,,
+35-prova-solitario#54932246,Giro di prova · Solitario,frase,In una colonna vuota va solo un re. Il solitario riesce quando le 52 carte sono sulle basi.,,

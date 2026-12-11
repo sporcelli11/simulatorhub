@@ -318,7 +318,8 @@ test('cambia gioco (S27): il catalogo, prima i giochi che vanno, gli altri spent
   const due = righe(cambiaGiocoHTML({ st: stato({ n: 1 }) }));
   assert.deepEqual(due.find((x) => x.id === 'mercante-in-rete'), { id: 'mercante-in-rete', off: true, testo: 'Mancano 2 giocatori', dati: true }, 'da solo: Mercante in fiera (senza computer) spento con il motivo, con le parole del salotto');
   assert.equal(due.find((x) => x.id === 'tombola').testo, 'con il computer', 'da solo: la Tombola va con il computer (07/12)');
-  assert.ok(due.filter((x) => !x.off).every((x) => gameInfo(x.id).computer), 'da solo vanno i giochi con il computer');
+  assert.ok(due.filter((x) => !x.off).every((x) => gameInfo(x.id).computer || gameInfo(x.id).solo), 'da solo vanno i giochi con il computer e quelli da soli');
+  assert.equal(tv.find((x) => x.id === 'solitario').testo, 'Si gioca da soli', 'in 3 il Solitario è spento con il motivo');
   assert.match(salotto({ played: 1 }, 'telefoni'), /class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="Briscola: cambia gioco"/, 'nel tavolo il chip del gioco apre il foglio');
 });
 

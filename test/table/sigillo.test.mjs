@@ -115,7 +115,7 @@ function vede(t, s){
 
 const GIOCHI = [
   ['briscola', 2], ['scopa', 2], ['tressette', 2], ['burraco', 2], ['tombola', 3], ['cucu', 3], ['sette-e-mezzo', 3],
-  ['scopone', 4], ['rubamazzo', 2], ['scala-40', 2], ['mercante-in-rete', 3], ['asino', 3], ['trentuno', 3], ['oca', 3], ['quiz', 3], ['nomi-cose-citta', 3], ['mimi', 4],
+  ['scopone', 4], ['rubamazzo', 2], ['scala-40', 2], ['mercante-in-rete', 3], ['asino', 3], ['trentuno', 3], ['oca', 3], ['quiz', 3], ['nomi-cose-citta', 3], ['mimi', 4], ['solitario', 1],
 ];
 for (const [game, n] of GIOCHI){
   test(`sigillo: ${game} in ${n}, impronta al via, numeri, prova solo alla fine, il telefono rifà la partita`, async (ctx) => {
@@ -153,7 +153,7 @@ for (const [game, n] of GIOCHI){
     const fine = stateFor(table, tels[0].att, { games });
     const vis = { impronte: tels[0].impronte, risultato: fine.status.result, posto: fine.me.seat };
     assert.equal(controlla(games[game].rules, { ...fine.prova, seme: 'e'.repeat(32) }, vis).impronta.ok, false);
-    const altri = fine.prova.numeri.map((x) => (x.posto === 1 ? { ...x, numero: '9'.repeat(32) } : x));
+    const altri = fine.prova.numeri.map((x) => (x.posto === (n === 1 ? 0 : 1) ? { ...x, numero: '9'.repeat(32) } : x));
     const e2 = controlla(games[game].rules, { ...fine.prova, numeri: altri }, vis);
     // con un altro mazzo le stesse mosse possono restare valide e dare per caso lo stesso vincitore (Cucù in tre: tieni
     // o scambia vanno quasi sempre): allora sono le viste avute dal telefono a non tornare
