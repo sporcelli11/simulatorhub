@@ -103,6 +103,8 @@ async function apriTavolo(gioco, n){
   const tutti = async (f, ms = 8000) => { const t0 = Date.now(); while (!gs.every((g) => g.st && f(g.st))){ if (Date.now() - t0 > ms) throw new Error(`${gioco}: il tavolo non risponde`); await sleep(15); } };
   gs[0].send({ t: 'gioco', game: gioco, options: {} });
   await tutti((s) => s.table.game === gioco);
+  // --tempo 30: con il tempo per mossa acceso (la clessidra con i secondi in partita)
+  if (arg('tempo')){ gs[0].send({ t: 'tempo', tempo: Number(arg('tempo')) }); await tutti((s) => s.table.tempo === Number(arg('tempo'))); }
   gs[0].send({ t: 'via' });
   await tutti((s) => s.table.phase === 'partita' && s.view);
   return T;

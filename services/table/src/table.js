@@ -8,7 +8,7 @@
 //   livello { id, level } (il livello di un computer seduto, nel salotto) ·
 //   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega) ·
 //   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' } · continua {} (con «calmo», dopo una presa); da un
-//   sostituto { si } (computer al posto di chi manca) · da un
+//   sostituto { si } (computer al posto di chi manca) · tempo { tempo: 0 | 30 | 60 } (secondi per mossa) · da un
 //   telefono che non è al tavolo, durante la partita: posto { id, key, name } (chiede il posto scollegato id) · codice
 //   { codice, key } (il codice del posto)
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
@@ -80,6 +80,11 @@ export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, id
  *  dei fotogrammi e il tempo in vista delle scene (apps/hub/src/coda.js, FATTORE_RITMO: la prova controlla che siano
  *  uguali). Nessun tempo per turno: le persone non hanno mai fretta. */
 export const RITMI = Object.freeze({ normale: 1, calmo: 2 });
+/** Il tempo per mossa (fase 10, gioco a distanza): secondi, 0 = senza fretta (di base: in casa nessuno ha fretta). Lo
+ *  sceglie il capotavola prima della partita. Vale solo nei giochi con il computer e solo quando tocca a un posto
+ *  preciso (non nelle fasi in cui giocano tutti insieme): scaduto il tempo il computer fa UNA mossa al posto di chi
+ *  doveva giocare, che resta al suo posto e gioca il turno dopo. Con il ritmo «calmo» il tempo raddoppia. */
+export const TEMPI_MOSSA = Object.freeze([0, 30, 60]);
 const fattoreDi = (t) => RITMI[t.ritmo] || 1;
 /** Un collegamento nuovo con questo ruolo si rifiuta? 'troppe-tv' (il tavolo è già su TABLE_LIMITS.tvs TV), 'troppi'
  *  (già members * 2 + tvs collegamenti) oppure null. ruoli: i ruoli dei collegamenti aperti, senza quelli di cui il nuovo
@@ -111,7 +116,7 @@ export { hashOspite };
 
 export function createTable(code, now = Date.now()){
   return { v: 1, code, phase: 'salotto', members: [], nextId: 1, game: null, options: {}, match: null, seats: [], botAt: null, played: 0,
-    capo: null, away: null, createdAt: now, touchedAt: now, lega: null, uscita: [], esitoLega: null, ritmo: 'normale' };
+    capo: null, away: null, createdAt: now, touchedAt: now, lega: null, uscita: [], esitoLega: null, ritmo: 'normale', tempo: 0 };
 }
 
 const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, TABLE_LIMITS.nameMax);
@@ -247,7 +252,7 @@ export function wakeAt(table, now = Date.now()){
   const sostAt = table.sostAttivo && table.phase === 'partita'
     ? Object.entries(table.assenti || {}).filter(([id]) => !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
     : [];
-  const due = [table.mescola?.fino ?? null, table.botAt, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
+  const due = [table.mescola?.fino ?? null, table.botAt, table.phase === 'partita' ? table.scade?.at ?? null : null, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
   return due.length ? Math.min(...due) : null;
 }
 
@@ -331,8 +336,40 @@ function registraSerata(t, m){
 }
 function afterMove(t, m, games, now, opts = {}){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; registraSerata(t, m); t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
-  else scheduleBot(t, games, now, opts);
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; registraSerata(t, m); t.scade = null; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
+  else { scheduleBot(t, games, now, opts); puntaTempo(t, m, games, now); }
+}
+/** Per il tempo per mossa: le mosse di gioco (non di servizio) del posto di turno, se è una persona che gioca da sé.
+ *  Se nessuno ha una mossa di gioco ma una persona può mandare avanti il tavolo (il riepilogo di una smazzata:
+ *  «avanti», «giratutte»; mai «chiudi», che finisce la partita), quella: { servizio: true }. Così con il tempo acceso
+ *  una partita non resta ferma su un riepilogo che nessuno tocca. → { seat, id, legal, servizio? } o null */
+const AVANTI_DA_SOLO = new Set(['avanti', 'giratutte']);
+function mosseATempo(t, m){
+  const st = m.status();
+  if (st.over) return null;
+  const persona = (seat) => { const id = t.seats[seat], x = t.members.find((y) => y.id === id); return x && !x.bot && !sostituito(t, id) ? id : null; };
+  if (st.turn != null && persona(st.turn)){
+    const legal = m.legal(st.turn).filter((a) => !SERVICE.has(a.type));
+    if (legal.length) return { seat: st.turn, id: persona(st.turn), legal };
+  }
+  // una mossa di gioco di qualcuno (anche di un computer, o in una fase senza turno): non è un riepilogo fermo
+  if (t.seats.some((_, seat) => m.legal(seat).some((a) => !SERVICE.has(a.type)))) return null;
+  for (let seat = 0; seat < t.seats.length; seat++){
+    if (!persona(seat)) continue;
+    const legal = m.legal(seat).filter((a) => AVANTI_DA_SOLO.has(a.type));
+    if (legal.length) return { seat, id: persona(seat), legal: [legal[0]], servizio: true };
+  }
+  return null;
+}
+/** Punta la scadenza della mossa (table.scade: { seat, at }) dopo ogni mossa; la pausa in cui i telefoni mostrano
+ *  ancora la mossa di prima (rules.pausa) non conta. */
+function puntaTempo(t, m, games, now){
+  t.scade = null;
+  if (!t.tempoAttivo || t.phase !== 'partita') return;
+  const x = mosseATempo(t, m);
+  if (!x) return;
+  const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
+  t.scade = { seat: x.seat, at: now + pausa + t.tempoAttivo * 1000 * fattoreDi(t), ...(x.servizio ? { servizio: true } : {}) };
 }
 /** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave (e
  *  sostituito: true se il computer ha giocato al loro posto almeno una volta). */
@@ -448,7 +485,7 @@ async function riprendi(table, att, msg, { online, now }){
 }
 
 /** Messaggi che durante l'attesa dei numeri annullano il via: cambiano chi gioca, a che cosa o con quali regole. */
-const ANNULLANO = new Set(['gioco', 'bot', 'via-bot', 'livello', 'lega', 'sostituto', 'ritmo', 'salotto', 'coppie', 'esci']);
+const ANNULLANO = new Set(['gioco', 'bot', 'via-bot', 'livello', 'lega', 'sostituto', 'ritmo', 'tempo', 'salotto', 'coppie', 'esci']);
 /** Mazzo sigillato: finita l'attesa dei numeri (tutti arrivati, o la sveglia), la partita parte. I posti e il resto
  *  come al «Via!»: chi siede dove, il codice di ogni posto, i posti per il database. */
 function iniziaPartita(table, games, now){
@@ -484,6 +521,8 @@ function iniziaPartita(table, games, now){
   table.richieste = []; table.sbagli = 0;
   table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
   table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Mercante in fiera) si aspetta
+  table.tempoAttivo = g.bot && TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0;   // senza computer nessuno gioca al posto tuo
+  table.scade = null; table.scaduto = null;
   afterMove(table, m, games, now);
 }
 
@@ -703,6 +742,13 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       table.sostituto = msg.si;
       return done();
     }
+    case 'tempo': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      if (!TEMPI_MOSSA.includes(msg.tempo)) return fail('tempo', 'Scegli Senza fretta, 30 secondi o 1 minuto.');
+      table.tempo = msg.tempo;
+      return done();
+    }
     case 'ritmo': {
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
@@ -761,6 +807,22 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
 export function tick(table, { games, now = Date.now(), rnd = Math.random } = {}){
   // mazzo sigillato: finita l'attesa, la partita parte con i numeri arrivati (chi non ha risposto resta fuori)
   if (table.mescola && now >= table.mescola.fino){ iniziaPartita(table, games, now); return true; }
+  // tempo per mossa scaduto: il computer fa una mossa al posto di chi doveva giocare (livello normale)
+  if (table.phase === 'partita' && table.scade && now >= table.scade.at){
+    const m = matchOf(table, games), x = m && mosseATempo(table, m);
+    table.scade = null;
+    if (x){
+      let scelta = null;
+      if (!x.servizio) try { scelta = games[table.game].bot(m.view(x.seat), x.legal, { level: 'normale', rnd }); } catch { /* vale la prima */ }
+      m.act(x.seat, x.legal.some((a) => sameMove(a, scelta)) ? scelta : x.legal[0]);
+      if (!x.servizio){
+        table.scaduto = { id: x.id, n: (table.scaduto?.n || 0) + 1 };
+        if (!(table.sostituitiPartita ||= []).includes(x.id)) table.sostituitiPartita.push(x.id);
+      }
+      afterMove(table, m, games, now);
+      return true;
+    }
+  }
   if (table.botAt == null || now < table.botAt || table.phase !== 'partita') return false;
   const m = matchOf(table, games);
   const bm = botMove(table, m, games);
@@ -780,13 +842,13 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
 /** Ciò che un collegamento può sapere. online: insieme degli id dei giocatori collegati in questo momento;
  *  tvs: quante TV sono collegate (table.tv: il telefono sa se la TV del tavolo c'è, senza un pulsante TV in partita).
  *  entrando: quanti telefoni sono collegati e non hanno ancora detto il nome (table.entrando: «Sta entrando» nel salotto). */
-export function stateFor(table, att, { games, online = new Set(), tvs = 0, entrando = 0 } = {}){
+export function stateFor(table, att, { games, online = new Set(), tvs = 0, entrando = 0, now = Date.now() } = {}){
   const me = memberOf(table, att);
   const capo = capoOf(table);
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', tovaglia: tovagliaDelTavolo(table.tovaglia), reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', tovaglia: tovagliaDelTavolo(table.tovaglia), reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto, tempo: TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       serata: table.serata?.partite > 0 ? { partite: table.serata.partite, voci: table.members.map((m) => ({ id: m.id, n: table.serata.vittorie[m.id] || 0 })) } : null,
@@ -794,6 +856,10 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
   };
+  // tempo per mossa: a chi tocca e quanti millisecondi restano (ogni schermo conta da quando riceve lo stato: gli
+  // orologi dei telefoni non sono quello del tavolo); l'ultima mossa fatta dal computer a tempo scaduto (n le conta)
+  if (table.phase === 'partita' && table.scade) out.table.scade = { seat: table.scade.seat, restano: Math.max(0, table.scade.at - now) };
+  if (table.phase === 'partita' && table.scaduto) out.table.scaduto = table.scaduto;
   // le reazioni ancora da mostrare (G14): il numero n dice alla TV quali ha già visto
   const vive = (table.reazioni || []).filter((x) => x.at >= (table.touchedAt || 0) - REAZIONE_MS);
   if (vive.length) out.table.reazioniOra = vive.map(({ n, id, r }) => ({ n, id, r }));

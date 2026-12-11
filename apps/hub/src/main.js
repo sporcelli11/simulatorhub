@@ -261,7 +261,24 @@ function mostra(st){
   aggiornaFogli(ctxTavolo());
   aggiornaPrese(preseOra());
 }
+// Tempo per mossa: il tavolo dice quanti millisecondi restano; ogni schermo conta da quando riceve lo stato.
+let scadutoVisto = null;
+function segnaTempo(st){
+  if (st.ricevuto == null) st.ricevuto = Date.now();
+  const sc = st.table?.scaduto;
+  const chiave = sc ? `${st.table.code}.${st.table.played}.${sc.n}` : null;
+  if (sc && chiave !== scadutoVisto && sc.id === st.me?.id && scadutoVisto !== null) avviso('Tempo scaduto: ha giocato il computer.');
+  scadutoVisto = chiave ?? '';
+}
+setInterval(() => {
+  for (const e of document.querySelectorAll('.tempo-mossa[data-fine]')){
+    const s = Math.max(0, Math.ceil((Number(e.dataset.fine) - Date.now()) / 1000)), b = e.querySelector('b');
+    if (b && b.textContent !== String(s)) b.textContent = String(s);
+    e.classList.toggle('poco', s <= 10);
+  }
+}, 500);
 function follow(st){
+  segnaTempo(st);
   const r = route();
   if (leaving && leaving === r.code){
     // «Lascia il tavolo» o questo schermo come tavolo: appena il server conferma (non c'è più il proprio posto) si esce
@@ -651,6 +668,8 @@ document.addEventListener('click', (e) => {
       return render();
     // computer al posto di chi manca (G13): lo sceglie il capotavola nel salotto
     case 'sostituto': if (conn && shown?.me?.capo) conn.send({ t: 'sostituto', si: a.dataset.val === 'si' }); return;
+    // il tempo per mossa (fase 10): lo manda il capotavola
+    case 'tempo': if (conn && shown?.me?.capo) conn.send({ t: 'tempo', tempo: Number(a.dataset.val) }); return;
     case 'regole-classiche':
       // le scelte del tavolo che non sono regole (regola: false, regole.js) restano come sono
       if (conn && shown?.me?.capo) conn.send({ t: 'gioco', game: shown.table.game, options: scelteTavolo(GAMES[shown.table.game]?.rules, shown.table.options) });

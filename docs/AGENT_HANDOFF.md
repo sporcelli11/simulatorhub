@@ -1406,3 +1406,24 @@ schermate in chat o nel repository.
   schermate senza difetti (telefono 360 e 390, computer, TV, guardate a occhio); giro di prova su tre schermi;
   `tools/e2e/hub-giochi.mjs briscola-chiamata` (2 persone e 3 computer, e da soli). Non verificato: cinque
   persone vere, telefoni e TV veri, iPhone (DA VERIFICARE SU IPHONE).
+
+### Passo 72 · 11/12/2026 · fase 10: tempo per mossa e cento partite simulate sul tavolo · agente `audit-ripresa`
+
+- **Tempo per mossa**, facoltativo e spento per base (in casa nessuno ha fretta): il capotavola sceglie «Senza
+  fretta», «30 secondi» o «1 minuto» nel foglio delle regole, prima della partita (`table.tempo`, messaggio `tempo`;
+  `TEMPI_MOSSA` in `services/table/src/table.js`). Vale solo nei giochi con il computer e quando tocca a un posto
+  preciso. Scaduto il tempo il computer fa UNA mossa al posto di chi doveva giocare (livello normale), che resta al
+  suo posto; il rapporto per le leghe lo segna come `sostituito`. Con il tempo acceso anche un riepilogo fermo
+  («avanti», «giratutte», mai «chiudi») va avanti da solo. Con il ritmo «calmo» il tempo raddoppia.
+- In partita: la clessidra con i secondi, a cavallo fra tavolo e mano sul telefono (non sposta niente) e nella riga
+  del momento sulla TV; negli ultimi dieci secondi cambia tono; a chi scade arriva l'avviso «Tempo scaduto: ha
+  giocato il computer.». Ogni schermo conta da quando riceve lo stato (`table.scade.restano`).
+- Prove: `test/table/tempo.test.mjs` (7, con cento partite sul tavolo con cadute, rientri e tempi scaduti in tutti i
+  giochi con il computer: 98 arrivano in fondo, le 2 ferme sono la scelta «Aspettiamo» senza tempo),
+  `test/hub/tempo.test.mjs`; `npm test` 1427 su 1427; `e2e:hub` verde; `tools/qa/visivo.mjs --tempo 30` (opzione
+  nuova) su Briscola e Scopa, guardate a occhio.
+- Corretto strada facendo: con tre conti nella barra del telefono (Scopa con le scope) il tondo delle reazioni
+  usciva dallo schermo a 360 e 390 px: sotto i 430 px tre o più conti stanno senza la parola.
+- **Non costruiti, da decidere con l'utente**: abbinamento fra sconosciuti e segnalazioni. Mettono in contatto
+  persone che non si conoscono (anche minori): servono regole di moderazione e un parere legale prima del codice.
+- Non verificato: persone vere a distanza, telefoni e TV veri, iPhone (DA VERIFICARE SU IPHONE).

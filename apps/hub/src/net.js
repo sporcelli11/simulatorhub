@@ -303,7 +303,7 @@ export function connectCasa({ games, name, onState, onError, onLink, adesso = Da
   const online = () => new Set(att.id ? [att.id] : []);
   const dici = () => {
     if (closed) return;
-    const st = stateFor(table, att, { games, online: online() });
+    const st = stateFor(table, att, { games, online: online(), now: adesso() });
     if (st.me) store.set(`desco.seduto.${CODICE_CASA}`, '1');
     onState?.(st);
   };

@@ -15,7 +15,7 @@ L0 automatiche · L1 browser in sviluppo · L2 telefoni e TV dell'utente · L5 a
 | 7 Carte di coppia | Scopone, Tressette con dichiarazioni, Briscola chiamata | regole verificate sulle fonti federali | **fatto in sviluppo l'11/12/2026** (Scopone e Tressette con le accuse c'erano già; Briscola chiamata al passo 71 di `docs/AGENT_HANDOFF.md`, regole rilette su pagat, le scelte del motore scritte in `games/briscola-chiamata/rules.js`); da provare in cinque persone vere |
 | 8 Famiglia del ramino | Scala 40, Burraco (mano lunga sul telefono) | prova d'uso della mano da 13 carte su telefoni veri prima di scrivere le regole | da fare |
 | 9 Account e profili | ospite → account, statistiche, storico | parere su dati personali e minorenni; accesso senza password | da fare |
-| 10 Online | stanze con tempo di mossa, abbinamento, abbandoni, segnalazioni | 100 partite simulate senza stati incoerenti; rientro dopo caduta | da fare |
+| 10 Online | stanze con tempo di mossa, abbinamento, abbandoni, segnalazioni | 100 partite simulate senza stati incoerenti; rientro dopo caduta | **in parte, in sviluppo (11/12/2026, passo 72)**: tempo per mossa facoltativo, computer al posto di chi manca, rientro dopo una caduta, cento partite simulate sul tavolo. **Da decidere con l'utente**: abbinamento fra sconosciuti e segnalazioni (minori, moderazione) |
 | 11 Classifiche e traguardi | classificate, per gioco e tra amici, traguardi sobri | risultati ricontrollabili dal registro | da fare |
 | 12 Tavolo | Dama, Scacchi, Backgammon, Domino, giochi di dadi | anche su un solo schermo | da fare |
 | 13 Senza Internet in casa | programma di casa che fa da tavolo | **DECISIONE** dell'utente | da decidere |

@@ -22,7 +22,7 @@ import { gameInfo, giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
-import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML } from './regole.js';
+import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML, tempoHTML } from './regole.js';
 import { conferma, silenzioso, suoni } from './store.js';
 import { puoVibrare } from './turno.js';
 import { MODI, LIVELLI, cartaGioco, modoDelGioco } from './menu.js';
@@ -130,7 +130,7 @@ export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu
 // ordine delle schermate (09/12, redesign/15): «Le vostre regole» è una sezione con il titolo (si sceglie); sotto, il
 // testo delle regole (si legge), con i suoi titoli alla stessa misura
 const scelteHTML = (st) => sezioneHTML('regole-scelte', 'Le vostre regole',
-  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? sostitutoHTML(!!st.table.sostituto) : ''}`, { classe: 'regole-scelte' });
+  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? `${tempoHTML(st.table.tempo || 0)}${sostitutoHTML(!!st.table.sostituto)}` : ''}`, { classe: 'regole-scelte' });
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
  *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). prova: «Fai un giro di prova» nel foglio
  *  ('nuova': in un'altra scheda, così chi è seduto non lascia il tavolo; false: niente, sulla TV). */

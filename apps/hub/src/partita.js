@@ -180,6 +180,15 @@ export function essenziale(st){
 export const compatto = (st, ui) => st.table.phase !== 'fine' && !!ui.compatto?.(st);
 
 /** Con il ritmo «calmo», dopo una presa il computer aspetta un tocco (studio «Dove e contro chi», P2). */
+/** Tempo per mossa (fase 10): la clessidra con i secondi che restano a chi deve giocare. Il numero lo aggiorna
+ *  main.js ogni mezzo secondo (data-fine: l'ora di questo schermo a cui scade). voce: false sulla TV, dove sta dentro
+ *  la riga del momento (che si legge da sola a ogni cambio). → html o '' */
+export function tempoMossa(st, { voce = true } = {}){
+  const sc = st.table?.scade;
+  if (!sc || st.table.phase !== 'partita') return '';
+  const fine = (st.ricevuto ?? Date.now()) + sc.restano, s = Math.max(0, Math.ceil((fine - Date.now()) / 1000));
+  return `<span class="tempo-mossa${s <= 10 ? ' poco' : ''}" data-fine="${fine}" ${voce ? 'role="timer" aria-label="Secondi per la mossa"' : 'aria-hidden="true"'}>${ICON.clessidra}<b>${s}</b></span>`;
+}
 const PULSANTE_CONTINUA = `<p class="tel-continua"><button class="bt chiaro" type="button" data-act="continua">${ICON.gioca}<span>Continua</span></button></p>`;
 export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '', festa = '' } = {}){
   const g = gameInfo(st.table.game);
@@ -208,7 +217,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
       <span class="tel-gioco">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}
     </header>
-    <section class="tel-tavolo" aria-label="Il tavolo">${sigillo}${ui.table(st, seduto ? sel : null)}</section>
+    <section class="tel-tavolo" aria-label="Il tavolo">${sigillo}${ui.table(st, seduto ? sel : null)}</section>${over || !tempoMossa(st) ? '' : `<div class="tempo-riga">${tempoMossa(st)}</div>`}
     ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`
       : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni">${prese ? PULSANTE_PRESE : ''}</div></section>`}
   </div>`;

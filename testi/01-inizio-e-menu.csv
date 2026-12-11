@@ -3,6 +3,7 @@
 01-inizio-e-menu#c1b71085,Chi sei,voce per lettore di schermo,Il tuo animale,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4bc8181d,Chi sei,voce per lettore di schermo,Il tuo colore,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#c0ac9b5a,Inizio e menu,errore,Senza rete si gioca solo contro il computer.,,
+01-inizio-e-menu#5fc62016,Inizio e menu,avviso,Tempo scaduto: ha giocato il computer.,,
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
 01-inizio-e-menu#a439e3e4,Inizio e menu,titolo,Passi il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole

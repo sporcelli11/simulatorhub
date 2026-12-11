@@ -10,6 +10,7 @@ import { dato, codice, pedinaHTML, persona, stato, soloVoce, coloreMembro } from
 import { PERCHE } from '../../../packages/leghe/src/privata.js';
 import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
 import { scena, chiaveScena } from './scena.js';
+import { tempoMossa } from './partita.js';
 
 /** Sulla TV i dettagli della fine (frasi.js dettagli()) sono aperti: c'è spazio e nessuno li tocca. */
 const aperti = (html) => html.replace(/<details class="dettagli">/g, '<details class="dettagli" open>');
@@ -109,7 +110,7 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}${fascia ? ' con-fascia' : ''}">${bars}${giraHTML()}
     <header class="tv-barra"><span class="marchio">${LOGO}Desco</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}<span class="tv-codice-barra"><span class="tv-codice-parola" aria-hidden="true">Tavolo</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</span></header>
     <main class="tv-tavolo">${!over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code, st.table.played) }) : ''}${tavolo}</main>
-    ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}</span></p>` : ''}
+    ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}${tempoMossa(st, { voce: false })}</span></p>` : ''}
     ${over ? fineTV(aperti(ui.result(st)), `${esito}${ancora(st)}`, { fascia }) : ''}
     ${impronta(st)}${mineLink(r.code)}
   </div>` };

@@ -22,9 +22,9 @@
 90-errori-del-tavolo#61c9e402,Tavolo (server) · errori e nomi,errore,Scrivi il tuo nome.,,
 90-errori-del-tavolo#b0119323,Tavolo (server) · errori e nomi,errore,Prima presentati.,,
 90-errori-del-tavolo#4432cb8f,Tavolo (server) · errori e nomi,errore,Sceglie il capotavola.,,
-90-errori-del-tavolo#177a10b8,Tavolo (server) · errori e nomi,errore,C’è una partita in corso.,,compare 11 volte
+90-errori-del-tavolo#177a10b8,Tavolo (server) · errori e nomi,errore,C’è una partita in corso.,,compare 12 volte
 90-errori-del-tavolo#1de841d8,Tavolo (server) · errori e nomi,errore,Gioco non disponibile.,,compare 2 volte
-90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 13 volte
+90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 14 volte
 90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
 90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 2 volte
 90-errori-del-tavolo#05e3732d,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è il computer.,,
@@ -48,6 +48,7 @@
 90-errori-del-tavolo#0a8b88d9,Tavolo (server) · errori e nomi,errore,"Non sei in questa lega, oppure il codice è sbagliato.",,
 90-errori-del-tavolo#14fd369f,Tavolo (server) · errori e nomi,errore,Questa lega è finita.,,
 90-errori-del-tavolo#c9db67f1,Tavolo (server) · errori e nomi,errore,Scegli Aspettiamo o Gioca il computer.,,
+90-errori-del-tavolo#8e1435d9,Tavolo (server) · errori e nomi,errore,"Scegli Senza fretta, 30 secondi o 1 minuto.",,
 90-errori-del-tavolo#0af56965,Tavolo (server) · errori e nomi,errore,Scegli Normale o Calmo.,,
 90-errori-del-tavolo#d050d10f,Tavolo (server) · errori e nomi,errore,Questa tovaglia oggi non c’è.,,
 90-errori-del-tavolo#8c0f2823,Tavolo (server) · errori e nomi,errore,Le coppie le fa il capotavola.,,

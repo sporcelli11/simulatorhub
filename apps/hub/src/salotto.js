@@ -11,7 +11,7 @@ import { giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
-import { classiche, predefinite, scelteBase } from './regole.js';
+import { classiche, predefinite, scelteBase, TEMPO_NOMI } from './regole.js';
 import { cartaGioco } from './menu.js';
 import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo, coloreMembro, dentroPedina, sezioneHTML } from './dati.js';
 export { sezioneHTML };
@@ -270,7 +270,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
   const voce = (b) => (capo
     ? `<button type="button" class="voce-regola" data-k="sr-${esc(b.k)}" data-opt="${esc(b.k)}" data-val="${esc(JSON.stringify(b.prossimo))}" aria-label="${esc(b.label)} ${esc(b.nome)}. Tocca per cambiare"><span class="voce-etichetta">${esc(b.label)}</span><span class="voce-valore">${esc(b.nome)}</span><span class="voce-segno" aria-hidden="true">${ICON.cambia}</span></button>`
     : `<p class="voce-regola ferma" data-k="sr-${esc(b.k)}"><span class="voce-etichetta">${esc(b.label)}</span><span class="voce-valore">${esc(b.nome)}</span></p>`);
-  const righeRegole = `${base.map(voce).join('')}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}`;
+  const righeRegole = `${base.map(voce).join('')}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}${st.table.tempo && GAMES[st.table.game]?.bot ? `<p class="voce-regola ferma"><span class="voce-etichetta">Tempo per mossa</span><span class="voce-valore">${TEMPO_NOMI[st.table.tempo] || ''}</span></p>` : ''}`;
   const legaBt = capo && (tondoLega || st.table.lega) ? `<button type="button" class="voce-regola" data-act="lega-tavolo"><span class="voce-etichetta">Lega</span><span class="voce-valore">${st.table.lega ? 'Sì' : 'Nessuna'}</span><span class="voce-segno" aria-hidden="true">${ICON.coppa}</span></button>` : '';
   const regole = !g ? '' : sezioneHTML('regole', 'Regole',
     `${righeRegole ? `<div class="scelte-rapide voci-regole" role="group" aria-label="La partita">${righeRegole}</div>` : ''}${lega}${legaBt}`,

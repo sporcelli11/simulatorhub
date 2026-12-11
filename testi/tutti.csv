@@ -3,6 +3,7 @@
 01-inizio-e-menu#c1b71085,Chi sei,voce per lettore di schermo,Il tuo animale,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4bc8181d,Chi sei,voce per lettore di schermo,Il tuo colore,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#c0ac9b5a,Inizio e menu,errore,Senza rete si gioca solo contro il computer.,,
+01-inizio-e-menu#5fc62016,Inizio e menu,avviso,Tempo scaduto: ha giocato il computer.,,
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
 01-inizio-e-menu#a439e3e4,Inizio e menu,titolo,Passi il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
@@ -222,6 +223,7 @@
 02-tavolo-prima-del-via#f2263d78,Tavolo prima del via · telefono,voce per lettore di schermo,{1} {2}. Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(b.label) · {2} = esc(b.nome) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#2b3a4f83,Tavolo prima del via · telefono,etichetta,Ritmo,,
 02-tavolo-prima-del-via#5f363095,Tavolo prima del via · telefono,etichetta,Calmo,,
+02-tavolo-prima-del-via#0245c4e8,Tavolo prima del via · telefono,etichetta,Tempo per mossa,,
 02-tavolo-prima-del-via#24b3dcff,Tavolo prima del via · telefono,etichetta,Lega,,
 02-tavolo-prima-del-via#f048782d,Tavolo prima del via · telefono,etichetta,Nessuna,,
 02-tavolo-prima-del-via#f204afcc,Tavolo prima del via · telefono,voce per lettore di schermo,La partita,,"si sente, non si vede: parole intere, niente sigle"
@@ -434,6 +436,7 @@
 03-partita#0543f9bb,Partita · telefono,etichetta,Decide il capotavola,,
 03-partita#680fbb64,Partita · telefono,frase,Ti siedi alla prossima,,
 03-partita#86de891c,Partita · telefono,etichetta,Ultima presa,,
+03-partita#751069f4,Partita · telefono,voce per lettore di schermo,Secondi per la mossa,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#08ccecb3,Partita · telefono,etichetta,Continua,,
 03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole | compare 2 volte
 03-partita#280600be,Partita · telefono,voce per lettore di schermo,Fine della partita,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
@@ -579,6 +582,11 @@
 05-pagina-delle-regole#2b3a4f83,Pagina delle regole (cornice),titolo,Ritmo,,titolo: al massimo 3 parole | compare 2 volte
 05-pagina-delle-regole#c82c13b2,Pagina delle regole (cornice),etichetta,Normale,,
 05-pagina-delle-regole#5f363095,Pagina delle regole (cornice),etichetta,Calmo,,
+05-pagina-delle-regole#73311e6a,Pagina delle regole (cornice),frase,"Scaduto il tempo, il computer fa la mossa al posto tuo. Poi giochi ancora tu.",,
+05-pagina-delle-regole#c8746d6b,Pagina delle regole (cornice),etichetta,Senza fretta,,
+05-pagina-delle-regole#91768f04,Pagina delle regole (cornice),etichetta,30 secondi,,
+05-pagina-delle-regole#540cd522,Pagina delle regole (cornice),etichetta,1 minuto,,
+05-pagina-delle-regole#0245c4e8,Pagina delle regole (cornice),titolo,Tempo per mossa,,titolo: al massimo 3 parole | compare 2 volte
 05-pagina-delle-regole#75a73e3a,Pagina delle regole (cornice),frase,Chi rientra riprende subito il suo posto.,,
 05-pagina-delle-regole#07789131,Pagina delle regole (cornice),titolo,Se qualcuno si scollega,,titolo: al massimo 3 parole | compare 2 volte
 05-pagina-delle-regole#182442d1,Pagina delle regole (cornice),etichetta,Aspettiamo,,
@@ -4416,9 +4424,9 @@
 90-errori-del-tavolo#61c9e402,Tavolo (server) · errori e nomi,errore,Scrivi il tuo nome.,,
 90-errori-del-tavolo#b0119323,Tavolo (server) · errori e nomi,errore,Prima presentati.,,
 90-errori-del-tavolo#4432cb8f,Tavolo (server) · errori e nomi,errore,Sceglie il capotavola.,,
-90-errori-del-tavolo#177a10b8,Tavolo (server) · errori e nomi,errore,C’è una partita in corso.,,compare 11 volte
+90-errori-del-tavolo#177a10b8,Tavolo (server) · errori e nomi,errore,C’è una partita in corso.,,compare 12 volte
 90-errori-del-tavolo#1de841d8,Tavolo (server) · errori e nomi,errore,Gioco non disponibile.,,compare 2 volte
-90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 13 volte
+90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 14 volte
 90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
 90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 2 volte
 90-errori-del-tavolo#05e3732d,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è il computer.,,
@@ -4442,6 +4450,7 @@
 90-errori-del-tavolo#0a8b88d9,Tavolo (server) · errori e nomi,errore,"Non sei in questa lega, oppure il codice è sbagliato.",,
 90-errori-del-tavolo#14fd369f,Tavolo (server) · errori e nomi,errore,Questa lega è finita.,,
 90-errori-del-tavolo#c9db67f1,Tavolo (server) · errori e nomi,errore,Scegli Aspettiamo o Gioca il computer.,,
+90-errori-del-tavolo#8e1435d9,Tavolo (server) · errori e nomi,errore,"Scegli Senza fretta, 30 secondi o 1 minuto.",,
 90-errori-del-tavolo#0af56965,Tavolo (server) · errori e nomi,errore,Scegli Normale o Calmo.,,
 90-errori-del-tavolo#d050d10f,Tavolo (server) · errori e nomi,errore,Questa tovaglia oggi non c’è.,,
 90-errori-del-tavolo#8c0f2823,Tavolo (server) · errori e nomi,errore,Le coppie le fa il capotavola.,,

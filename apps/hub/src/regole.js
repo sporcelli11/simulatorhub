@@ -116,6 +116,17 @@ export function ritmoHTML(ritmo = 'normale'){
     <p class="nota">${RITMO_NOTA}</p></fieldset>`;
 }
 
+/** Il tempo per mossa (fase 10; services/table/src/table.js, TEMPI_MOSSA): come il ritmo non è una regola del gioco,
+ *  lo sceglie il capotavola prima della partita. Spento per base. data-act="tempo", main.js. */
+export const TEMPO_NOTA = 'Scaduto il tempo, il computer fa la mossa al posto tuo. Poi giochi ancora tu.';
+export const TEMPO_NOMI = Object.freeze({ 0: 'Senza fretta', 30: '30 secondi', 60: '1 minuto' });
+export function tempoHTML(tempo = 0){
+  const pill = (v) => `<button type="button" class="pillola" role="radio" aria-checked="${tempo === v}" data-act="tempo" data-val="${v}"><span>${TEMPO_NOMI[v]}</span>${v === 0 ? DI_SOLITO : ''}</button>`;
+  return `<fieldset class="opzione" data-k="opt-tempo"><legend>Tempo per mossa</legend>
+    <div class="pillole" role="radiogroup" aria-label="Tempo per mossa">${pill(0)}${pill(30)}${pill(60)}</div>
+    ${tempo ? `<p class="nota">${TEMPO_NOTA}</p>` : ''}</fieldset>`;
+}
+
 /** Computer al posto di chi manca (G13; services/table/src/table.js, table.sostituto): come il ritmo non è una regola
  *  del gioco, la sceglie il capotavola prima della partita. Spenta per base («Aspettiamo»). data-act="sostituto",
  *  main.js. */
