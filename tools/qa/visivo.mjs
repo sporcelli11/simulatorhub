@@ -43,7 +43,7 @@ const browser = await pw.chromium.launch();
 const mulberry = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 class Giocatore {
-  constructor(code, i){ this.code = code; this.i = i; this.name = NOMI[i]; this.key = `qa-visivo-${code}-${i}-chiave-lunga`; this.st = null; }
+  constructor(code, i){ this.code = code; this.i = i; this.name = NOMI[i] || `Ospite ${i + 1}`; this.key = `qa-visivo-${code}-${i}-chiave-lunga`; this.st = null; }
   apri(T){
     this.T = T;
     return new Promise((resolve, reject) => {

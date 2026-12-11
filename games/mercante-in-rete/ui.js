@@ -16,6 +16,7 @@ import { momento, azioni, aNome, rigaFine, conta, pedina, dettagli, tuoTurno, sc
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { figura, nomeFigura, disegnoFigura } from './figure.js';
+import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -84,7 +85,7 @@ function centre(st){
       return `<div class="mr-scena mr-asta">${etichetta('In vendita')}<div class="mr-lotto">${figs(v.lot.cards, v.lot.cards.length > 1 ? 'mr-media' : 'mr-grande')}</div>
         <div class="mr-detto">${top}<span class="mr-poi">${v.auctionLeft ? `Poi ne restano ${v.auctionLeft} da vendere` : 'È l’ultima vendita'}</span></div></div>`;
     }
-    const before = last?.type === 'venduta' ? `<div class="mr-lotto">${figs(last.cards, 'mr-media')}</div><b class="mr-venduta">${chiFa(chiDi(st, last.seat), { testo: `${who(st, last.seat)} compra per` })}${gett(last.price)}</b>`
+    const before = last?.type === 'venduta' ? `<div class="mr-lotto">${figs(last.cards, 'mr-media')}</div><b class="mr-venduta">${figurinaUnaVolta('martelletto', `mr-v-${last.cards.join('-')}-${last.price}`, { classe: 'segno-figura' })}${chiFa(chiDi(st, last.seat), { testo: `${who(st, last.seat)} compra per` })}${gett(last.price)}</b>`
       : last?.type === 'invenduta' ? `<div class="mr-lotto">${figs(last.cards, 'mr-media mr-fuori')}</div><b>${last.cards.length === 1 ? 'Nessuno la vuole: resta fuori dal gioco' : 'Nessuno le vuole: restano fuori dal gioco'}</b>` : '';
     return `<div class="mr-scena">${etichetta('Asta')}${before}
       <div class="mr-detto"><span>Il mercante ${boss} sceglie che cosa vendere</span><span class="mr-poi">${cardsText(v.auctionLeft)} da vendere</span></div></div>`;
@@ -108,7 +109,7 @@ function centre(st){
     : (p.index === v.prizes.length - 1 ? `Non è di nessuno: ${coinsText(p.amount)} divisi tra tutti` : `Non è di nessuno: ${coinsText(p.amount)} passano al premio successivo`);
   // il premio vinto si annuncia una volta (13 §5): il primo premio (il più ricco) di livello 3, gli altri di livello 2;
   // l'ultimo, che chiude la partita, lo dice già la fine (livello 4)
-  const annuncio = p.seat != null && st.table.phase !== 'fine' ? scena({ livello: p.index === v.prizes.length - 1 ? 3 : 2, titolo: prizeName(v, p.index),
+  const annuncio = p.seat != null && st.table.phase !== 'fine' ? scena({ livello: p.index === v.prizes.length - 1 ? 3 : 2, titolo: prizeName(v, p.index), figura: p.index === v.prizes.length - 1 ? 'coppa' : 'stelle',
     sotto: st.me?.seat === p.seat ? '' : nameOf(st, p.seat), chiave: `mr-premio-${p.index}` }) : '';
   return `<div class="mr-scena mr-vince">${annuncio}${etichetta(prizeName(v, p.index))}${figHTML(p.card, { extra: 'mr-grande' })}
     <div class="mr-detto"><span class="mr-incassa">${text}</span></div></div>`;
@@ -306,7 +307,7 @@ export default {
     const prizes = r.prizes.slice().reverse().map((p) => `<li aria-label="${count - p.index}° premio, ${nomeFigura(p.card)}: ${p.seat != null ? `${who(st, p.seat)}, ${coinsText(p.amount)}` : 'di nessuno'}"><span>${count - p.index}° ${figHTML(p.card, { tag: 'span', extra: 'mr-piccola' })}</span>${p.seat != null ? `<span class="mr-fine-chi">${persone(st, [p.seat])}${valoreFine(p.amount, { ico: 'gettone' })}</span>` : '<b>di nessuno</b>'}</li>`).join('');
     const split = r.split ? '<p class="mr-fine-nota">Il premio senza padrone è diviso tra tutti</p>' : '';
     // la classifica (09: la riga che conta) prima, senza titoletto (la lista è la classifica); i premi nei dettagli
-    return `<h2 class="fine-titolo">${title}</h2>
+    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2>
       <ol class="fine-punti mr-fine-classifica${r.ranking.length > 6 ? ' mr-due' : ''}" aria-label="Classifica">${r.ranking.map((s, k) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${k + 1}°, ${who(st, s)}: ${coinsText(r.chips[s])}"><span class="fine-chi">${pos(k)}${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>
       ${dettagli('Premi', `<ol class="fine-punti mr-fine-premi">${prizes}</ol>${split}`)}
       <p class="mr-fine-nota mr-solo-tv">${NOTE}</p>`;
