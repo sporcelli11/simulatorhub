@@ -84,7 +84,8 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
   // il titolo dice il gioco e il codice del tavolo, una volta sola: le voci sotto non li ripetono
   const titolo = g ? `${cartaGioco(g)}<span>${esc(g.name)}</span>` : '<span>Tavolo</span>';
   // ordine delle schermate (09/12, redesign/15): due sezioni con il titolo, «Il tavolo» (vale per tutti) e «Questo
-  // telefono» (vale solo qui), poi «Lascia il tavolo» da solo in fondo
+  // telefono» (vale solo qui), poi «Lascia il tavolo» da solo in fondo; in partita, da seduti, le uscite sono due:
+  // «Vai all'inizio» (il posto resta, guardia.js avvisa quando tocca a te) e «Lascia la partita» (si esce davvero)
   const tavolo = [
     g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : '',
     code === CODICE_CASA ? '' : voce('invita', 'condividi', 'Invita', `data-code="${code}"`),   // al tavolo di casa (senza rete) non si invita nessuno
@@ -117,7 +118,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     <div class="voci">
       ${sezioneHTML('mt-tavolo', 'Il tavolo', tavolo)}
       ${sezioneHTML('mt-telefono', 'Questo telefono', telefono)}
-      ${st?.me ? voce('esci', 'esci', 'Lascia il tavolo') : ''}
+      ${!st?.me ? '' : partita && st.me.seat != null ? `${voce('inizio', 'indietro', 'Vai all’inizio')}<p class="nota voce-nota">Resti seduto: ti avvisiamo quando tocca a te.</p>${voce('lascia-partita', 'esci', 'Lascia la partita')}` : voce('esci', 'esci', 'Lascia il tavolo')}
     </div>`;
 }
 export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }

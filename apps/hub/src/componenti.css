@@ -235,8 +235,18 @@ svg.animale { display: block; width: 100%; height: 100%; pointer-events: none; }
   border-left: .375rem solid var(--attenzione); font-size: var(--fs-2); font-weight: var(--peso-forte); margin: 0 0 var(--sp-2); }
 .avviso.errore { border-left-color: var(--errore); color: var(--testo); }
 .avviso.ok { border-left-color: var(--ok); }
-.toast { position: fixed; left: 50%; bottom: calc(var(--sp-5) + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); max-width: calc(100% - 2rem); margin: 0;
+.toast { position: fixed; left: 50%; bottom: calc(var(--sp-5) + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); width: max-content; max-width: calc(100% - 2rem); margin: 0;
   padding: var(--sp-3) var(--sp-5); border-radius: var(--r-pillola); background: var(--inchiostro-900); color: var(--crema-50); font-weight: var(--peso-forte); box-shadow: var(--ombra-2); }
+/* la striscia di chi è seduto in partita e guarda un'altra schermata (guardia.js): in basso, sopra la pagina; quando
+   tocca a lui diventa d'oro. Lo stato a sinistra, «Torna al tavolo» a destra come un pulsante. Sopra l'avviso breve. */
+.torna-tavolo { position: fixed; left: var(--sp-3); right: var(--sp-3); bottom: calc(var(--sp-3) + env(safe-area-inset-bottom)); z-index: var(--z-toast); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  max-width: 28rem; margin: 0 auto; min-height: var(--bersaglio); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border-radius: var(--r-pillola); background: var(--inchiostro-900); color: var(--crema-50); text-decoration: none; box-shadow: var(--ombra-3); }
+.torna-tavolo .torna-stato { min-width: 0; font-weight: var(--peso-forte); }
+.torna-tavolo .torna-vai { flex: none; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pillola); background: var(--crema-50); color: var(--inchiostro-900); font-weight: var(--peso-forte); }
+.torna-tavolo.tocca { background: var(--oro-400); color: var(--inchiostro-900); }
+.torna-tavolo.tocca .torna-stato { font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); }
+.torna-tavolo.tocca .torna-vai { background: var(--inchiostro-900); color: var(--crema-50); }
+.torna-tavolo ~ .toast, .torna-tavolo + .toast { bottom: calc(var(--sp-3) + var(--bersaglio) + var(--sp-5) + env(safe-area-inset-bottom)); }
 .suggerimento { position: relative; display: inline-block; max-width: 18rem; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-1); background: var(--crema-50); color: var(--inchiostro-900);
   font-size: var(--fs-2); box-shadow: var(--ombra-2); z-index: var(--z-suggerimento); }
 .suggerimento::after { content: ""; position: absolute; left: 1.25rem; bottom: -.4rem; border: .4rem solid transparent; border-bottom: 0; border-top-color: var(--crema-50); }

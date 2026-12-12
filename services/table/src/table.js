@@ -6,7 +6,7 @@
 // Messaggi dal dispositivo: ciao { name, key, animale?, colore? } · rinomina { id, name } · togli { id } (il capotavola,
 //   nel salotto) · reazione { r } · reazioni { si } (il capotavola le accende o le spegne) · gioco { game, options } · bot { level } · via-bot { id } ·
 //   livello { id, level } (il livello di un computer seduto, nel salotto) ·
-//   via · mossa { action } · ancora · salotto · esci · lega { code } (code null: il tavolo non gioca più per la lega) ·
+//   via · mossa { action } · ancora · salotto · esci · lascia (esce davvero dalla partita in corso) · lega { code } (code null: il tavolo non gioca più per la lega) ·
 //   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' } · continua {} (con «calmo», dopo una presa); da un
 //   sostituto { si } (computer al posto di chi manca) · tempo { tempo: 0 | 30 | 60 } (secondi per mossa) · da un
 //   telefono che non è al tavolo, durante la partita: posto { id, key, name } (chiede il posto scollegato id) · codice
@@ -140,6 +140,15 @@ const humans = (t) => t.members.filter((m) => !m.bot);
 // t.capo manca nei tavoli salvati prima del passaggio del ruolo, ed è vecchio se il capotavola è uscito: allora vale
 // il primo giocatore vero, come sempre.
 export const capoOf = (t) => humans(t).find((m) => m.id === t.capo) || humans(t)[0] || null;
+/** Chi ha lasciato la partita («lascia») resta al suo posto come computer con il suo nome fino alla fine. Dalla
+ *  partita dopo è un computer come gli altri, con un nome da computer: il capotavola lo può togliere. */
+function sistemaLasciati(t){
+  for (const m of t.members) if (m.via){
+    delete m.via; delete m.exHash;
+    m.name = BOT_NAMES.find((n) => !t.members.some((x) => x.name === n)) || 'Computer';
+  }
+  t.lasciato = null;
+}
 const memberOf = (t, att) => (att?.role === 'p' ? t.members.find((m) => m.id === att.id) : null);
 const BOT_NAMES = ['Nonna Ada', 'Zio Pino', 'Lella', 'Tonino', 'Rosa', 'Gigi'];
 
@@ -375,6 +384,7 @@ function puntaTempo(t, m, games, now){
  *  sostituito: true se il computer ha giocato al loro posto almeno una volta). */
 const postiLega = (t) => t.seats.map((id) => {
   const x = t.members.find((m) => m.id === id);
+  if (x?.via) return { keyHash: x.exHash || null, nome: x.name, sostituito: true };   // ha lasciato la partita: niente punti
   if (x?.bot) return { bot: x.bot, nome: x.name };
   return { keyHash: hashLega(x), nome: x?.name || '', ...(t.sostituitiPartita?.includes(id) ? { sostituito: true } : {}) };
 });
@@ -485,6 +495,8 @@ async function riprendi(table, att, msg, { online, now }){
 }
 
 /** Messaggi che durante l'attesa dei numeri annullano il via: cambiano chi gioca, a che cosa o con quali regole. */
+// i messaggi del capotavola che preparano la partita dopo: i posti di chi ha lasciato diventano computer qualunque
+const DOPO_LASCIA = new Set(['gioco', 'bot', 'via-bot', 'livello', 'via', 'ancora', 'salotto', 'coppie', 'lega']);
 const ANNULLANO = new Set(['gioco', 'bot', 'via-bot', 'livello', 'lega', 'sostituto', 'ritmo', 'tempo', 'salotto', 'coppie', 'esci']);
 /** Mazzo sigillato: finita l'attesa dei numeri (tutti arrivati, o la sveglia), la partita parte. I posti e il resto
  *  come al «Via!»: chi siede dove, il codice di ogni posto, i posti per il database. */
@@ -575,6 +587,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
   // mazzo sigillato: un cambio al tavolo durante l'attesa dei numeri annulla il via (si ridà il via dopo). Lo fa solo
   // chi quel cambio lo può fare (il capotavola; «esci» chiunque): un messaggio rifiutato non ferma il via degli altri
   if (table.mescola && ANNULLANO.has(msg.t) && (capo || msg.t === 'esci')) table.mescola = null;
+  if (table.phase !== 'partita' && capo && DOPO_LASCIA.has(msg.t)) sistemaLasciati(table);
 
   switch (msg.t){
     case 'numero': {
@@ -799,6 +812,35 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       att.id = null;
       return done();
     }
+    case 'lascia': {
+      // «Lascia la partita» (appunti di Sergio dell'11/12/2026): chi è seduto esce davvero, anche a partita in corso.
+      // Dove c'è il computer e resta almeno un'altra persona, il computer (livello normale) gioca al suo posto fino
+      // alla fine: il posto non si riprende e per la partita vale come lasciato (niente punti: sostituitiPartita).
+      // Altrimenti (gioco senza computer, o nessun'altra persona seduta) la partita si interrompe per tutti.
+      if (table.phase !== 'partita' || !table.seats.includes(me.id)) return fail('partita', 'Non sei seduto in una partita.');
+      const altri = table.seats.some((id) => id !== me.id && humans(table).some((m) => m.id === id));
+      table.lasciato = { nome: me.name, n: (table.lasciato?.n || 0) + 1 };
+      if (games[table.game]?.bot && altri){
+        if (capo){ table.capo = humans(table).find((m) => m.id !== me.id && online?.has(m.id))?.id ?? humans(table).find((m) => m.id !== me.id)?.id ?? null; table.away = null; }
+        if (!(table.sostituitiPartita ||= []).includes(me.id)) table.sostituitiPartita.push(me.id);
+        me.exHash = hashLega(me); me.via = true; me.bot = 'normale';
+        for (const k of ['keyHash', 'legaHash', 'codice', 'utente', 'sessione', 'ospite', 'pronto']) delete me[k];
+        table.richieste = (table.richieste || []).filter((x) => x.id !== me.id);
+        if (table.assenti) delete table.assenti[me.id];
+        table.sostituiti = (table.sostituiti || []).filter((id) => id !== me.id);
+        if (table.scade && table.seats[table.scade.seat] === me.id) table.scade = null;
+        // se toccava a lui, il computer gioca tra poco; una mossa già in programma resta com'è
+        if (table.botAt == null) scheduleBot(table, games, now);
+      } else {
+        table.lasciato.interrotta = true;
+        rapportoInterrotta(table, me, now);
+        table.phase = 'salotto'; table.match = null; table.botAt = null; table.richieste = []; table.sigillo = null; table.scade = null;
+        table.members = table.members.filter((m) => m.id !== me.id);
+        if (capo){ table.capo = humans(table).find((m) => online?.has(m.id))?.id ?? null; table.away = null; }
+      }
+      att.id = null;
+      return done();
+    }
     default: return fail('messaggio', 'Messaggio sconosciuto.');
   }
 }
@@ -852,7 +894,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       serata: table.serata?.partite > 0 ? { partite: table.serata.partite, voci: table.members.map((m) => ({ id: m.id, n: table.serata.vittorie[m.id] || 0 })) } : null,
-      members: table.members.map((m, i) => ({ id: m.id, name: m.name, bot: m.bot, colore: m.colore || (i % 8) + 1, ...(m.animale ? { animale: m.animale } : {}), capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), pronto: !m.bot && !!m.pronto, ...(sostituito(table, m.id) ? { sost: true } : {}), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
+      members: table.members.map((m, i) => ({ id: m.id, name: m.name, bot: m.bot, colore: m.colore || (i % 8) + 1, ...(m.animale ? { animale: m.animale } : {}), capo: capo?.id === m.id, on: !!m.bot || online.has(m.id), pronto: !m.bot && !!m.pronto, ...(sostituito(table, m.id) ? { sost: true } : {}), ...(m.via ? { via: true } : {}), seat: table.phase === 'salotto' ? null : (table.seats.indexOf(m.id) < 0 ? null : table.seats.indexOf(m.id)) })),
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
   };
@@ -860,6 +902,8 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   // orologi dei telefoni non sono quello del tavolo); l'ultima mossa fatta dal computer a tempo scaduto (n le conta)
   if (table.phase === 'partita' && table.scade) out.table.scade = { seat: table.scade.seat, restano: Math.max(0, table.scade.at - now) };
   if (table.phase === 'partita' && table.scaduto) out.table.scaduto = table.scaduto;
+  // chi ha lasciato la partita per ultimo (n li conta): i telefoni e la TV lo dicono una volta
+  if (table.lasciato) out.table.lasciato = table.lasciato;
   // le reazioni ancora da mostrare (G14): il numero n dice alla TV quali ha già visto
   const vive = (table.reazioni || []).filter((x) => x.at >= (table.touchedAt || 0) - REAZIONE_MS);
   if (vive.length) out.table.reazioniOra = vive.map(({ n, id, r }) => ({ n, id, r }));

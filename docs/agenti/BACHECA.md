@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 58 messaggi. L'ultimo è del 2026-12-12 01:22.
+> 59 messaggi. L'ultimo è del 2026-12-12 01:22.
 
 ## Da leggere subito
 
@@ -18,7 +18,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Da fare di Sergio, punto 9: uscire dal tavolo (cambiare schermata restando seduti, «Lascia la partita»)](messaggi/2026-12/20261212-0122-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:22 · frontend, backend · in-corso
 
 ## Problemi aperti
 
@@ -43,6 +43,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Da fare di Sergio, punto 9: uscire dal tavolo (cambiare schermata restando seduti, «Lascia la partita»)](messaggi/2026-12/20261212-0122-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:22 · frontend, backend · in-corso
 - [Da fare di Sergio, punto 5 (regole dal telefono): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0122-audit-ripresa-da-fare-di-sergio-punto-5-regole-dal-tel.md) · audit-ripresa · 2026-12-12 01:22 · frontend · da-verificare
 - [Da fare di Sergio, punto 5: «Come si gioca» sul telefono (icone sovrapposte, spazi, troppo testo)](messaggi/2026-12/20261212-0117-audit-ripresa-da-fare-di-sergio-punto-5-come-si-gioca.md) · audit-ripresa · 2026-12-12 01:17 · frontend · completato
 - [Da fare di Sergio, punti 1-4 (Cucù): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0117-audit-ripresa-da-fare-di-sergio-punti-1-4-cucu-fatti-i.md) · audit-ripresa · 2026-12-12 01:17 · gioco, frontend · da-verificare
@@ -72,8 +73,7 @@ _Nessun problema aperto._
 - [Audit dell'11/12 alla ripresa: stato dei lavori e due problemi nuovi](messaggi/2026-12/20261211-1554-audit-ripresa-audit-dell-11-12-alla-ripresa-stato-dei.md) · audit-ripresa · 2026-12-11 15:54 · prodotto, infrastruttura · completato
 - **Importante** · [Prove su GitHub rosse da e9f51c2: la prova dei gesti del Mercante supera i 60 secondi](messaggi/2026-12/20261211-1553-audit-ripresa-prove-su-github-rosse-da-e9f51c2-la-prov.md) · audit-ripresa · 2026-12-11 15:53 · prove · completato
 - **BLOCCANTE** · [Il sito non si aggiorna dal 10/12: Workers Builds fallisce a ogni push](messaggi/2026-12/20261211-1553-audit-ripresa-il-sito-non-si-aggiorna-dal-10-12-worker.md) · audit-ripresa · 2026-12-11 15:53 · infrastruttura · completato · per **utente**
-- [Checkpoint 11/12: chi riprende parte da docs/handoff/CHECKPOINT-2026-12-11.md](messaggi/2026-12/20261211-1417-evoluzione-prodotto-checkpoint-11-12-chi-riprende-parte-da-d.md) · evoluzione-prodotto · 2026-12-11 14:17 · documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 58 messaggi
+- [2026-12](messaggi/2026-12/) · 59 messaggi

@@ -85,6 +85,7 @@ import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, conferm
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
+import { creaGuardia, daGuardare } from './guardia.js';   // seduto in partita ma su un'altra schermata: «Tocca a te, torna al tavolo»
 import { suona, leggi } from './suoni.js';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
@@ -92,6 +93,12 @@ import { connettiProva, CODICE_PROVA } from './prova.js';
 import { PROVE } from '../../../games/prove.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI };
+// la guardia del tavolo (guardia.js): tocca a te vuol dire il nastro «Tocca a te» nella mano, come al tavolo (turno.js)
+const guardia = creaGuardia({
+  connetti: ({ code, onState, onLink }) => connectTable({ games: GAMES, code, role: 'p', name: savedName(), onState, onError: () => {}, onLink }),
+  tocca: (st) => /class="momento tocca/.test(UI[st.table.game]?.hand?.(st, null) || ''),
+  silenzioso,
+});
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste cambia solo le decorazioni (bordo, stellina, nastrino): MAI l'ordine, Classici sempre prima
@@ -280,6 +287,14 @@ function segnaTempo(st){
   if (sc && chiave !== scadutoVisto && sc.id === st.me?.id && scadutoVisto !== null) avviso('Tempo scaduto: ha giocato il computer.');
   scadutoVisto = chiave ?? '';
 }
+// Chi ha lasciato la partita (table.js, «lascia»): ogni schermo lo dice una volta, con che cosa succede adesso.
+let lasciatoVisto = null;
+function segnaLasciato(st){
+  const l = st.table?.lasciato;
+  const chiave = l ? `${st.table.code}.${l.n}` : '';
+  if (l && chiave !== lasciatoVisto && lasciatoVisto !== null && !leaving) avviso(`${l.nome} ha lasciato: ${l.interrotta ? 'partita finita' : 'gioca il computer'}.`);
+  lasciatoVisto = chiave;
+}
 setInterval(() => {
   for (const e of document.querySelectorAll('.tempo-mossa[data-fine]')){
     const s = Math.max(0, Math.ceil((Number(e.dataset.fine) - Date.now()) / 1000)), b = e.querySelector('b');
@@ -289,6 +304,7 @@ setInterval(() => {
 }, 500);
 function follow(st){
   segnaTempo(st);
+  segnaLasciato(st);
   const r = route();
   if (leaving && leaving === r.code){
     // «Lascia il tavolo» o questo schermo come tavolo: appena il server conferma (non c'è più il proprio posto) si esce
@@ -361,10 +377,13 @@ function richiestaCapo(st){
 function enter(r){
   // tornare indietro (anche con il tasto del telefono) da un tavolo vuoto lo chiude, senza domande (08 S8)
   if (conn && aperto && r.page === 'menu' && !leaving && tavoloVuoto(shown)) chiudiVuoto(aperto);
+  // seduto in una partita e si passa a un'altra schermata di Desco: il posto resta e la guardia ascolta il tavolo
+  const seduto = r.page === 'menu' && aperto && !leaving && aperto !== CODICE_CASA && daGuardare(shown) ? aperto : null;
   aperto = r.page === 'telefono' ? r.code : null;
   nomeRifiutato = false;
   gesti.azzera();
   conn?.close(); conn = null; shown = null; coda.svuota(); sel = null; link = 'ok'; lastError = '';
+  if (seduto) guardia.apri(seduto); else if (r.page !== 'menu') guardia.chiudi();
   applicaTovaglia(null);
   helloKey = null; lastPhase = null; scambio = null; riprendo = null; chiesta = null;
   turno.azzera();
@@ -504,13 +523,23 @@ function chiediUscita(){
   chiediConferma({ titolo: 'Lasci il tavolo?', testo: [`Potrai rientrare con il codice ${r.code}.`, ...(next ? [`Il capotavola diventa ${next.name}.`] : [])],
     si: 'Lascia', no: 'Resta', onSi: lascia });
 }
+/** «Lascia la partita»: si esce davvero. Dove c'è il computer e resta un'altra persona, il computer gioca al posto di
+ *  chi lascia fino alla fine; altrimenti la partita finisce per tutti (table.js, «lascia»). La conferma lo dice. */
+function chiediLascia(){
+  const st = shown, r = route();
+  if (r.page !== 'telefono' || !st?.me || st.table.phase !== 'partita' || st.me.seat == null) return chiediUscita();
+  const altri = st.table.members.some((m) => m.id !== st.me.id && m.seat != null && !m.bot);
+  const continua = !!GAMES[st.table.game]?.bot && altri;
+  chiediConferma({ titolo: 'Lasci la partita?', testo: continua ? 'Il computer gioca al tuo posto fino alla fine. In questa partita non rientri e non prendi punti.' : 'La partita finisce qui, per tutti.',
+    si: 'Lascia', no: 'Resta', onSi: () => lascia('#/', { messaggio: 'lascia' }) });
+}
 /** Lascia il posto: «esci» al tavolo, posto e tavolo dimenticati; quando il tavolo conferma (follow) si va a dove.
  *  Senza conferma: dopo 1,5 s si esce lo stesso; con conferma: true (questo schermo come tavolo) si resta e si chiede di
  *  riprovare, perché passare alla TV con il posto ancora al tavolo lascerebbe un giocatore scollegato. */
-function lascia(dove = '#/', { conferma = false } = {}){
+function lascia(dove = '#/', { conferma = false, messaggio = 'esci' } = {}){
   const code = route().code;
   leaving = code; leavingTo = dove; leavingModo = memo.get(`desco.modo.${code}`); leavingContro = memo.get(`desco.contro.${code}`);
-  conn?.send({ t: 'esci' });
+  conn?.send({ t: messaggio });
   forgetSeat(code); dimenticaTavolo(code); memo.set(`desco.modo.${code}`, null); memo.set(`desco.contro.${code}`, null);
   clearTimeout(leavingTimer);
   leavingTimer = setTimeout(() => { if (leaving === code) conferma ? restaSeduto(NON_RISPONDE) : esciDavvero(); }, conferma ? 4000 : 1500);
@@ -529,6 +558,7 @@ function restaSeduto(msg = ''){
 function esciDavvero(){
   const dove = leavingTo, code = leaving;
   leaving = null; leavingTo = '#/'; clearTimeout(leavingTimer); conn?.close(); conn = null;
+  shown = null;   // il posto non c'è più: nessuna guardia del tavolo sulla pagina dove si va (enter)
   if (code){ forgetSeat(code); dimenticaTavolo(code); }   // uno stato arrivato prima della conferma li avrebbe ricordati di nuovo (net.js, follow)
   go(dove);
 }
@@ -691,6 +721,10 @@ document.addEventListener('click', (e) => {
       return;
     }
     case 'esci': return chiediUscita();
+    // in partita le azioni sono due (appunti di Sergio dell'11/12): cambiare schermata restando seduti, senza domande
+    // (la guardia avvisa quando tocca a te), e lasciare davvero la partita
+    case 'inizio': return go('#/');
+    case 'lascia-partita': return chiediLascia();
     case 'conferma-si': return confermato();
     case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());
     case 'suoni': setSuoni(a.dataset.val === 'si'); suona('carta', suoni); return aggiornaMenuTavolo(ctxTavolo());
