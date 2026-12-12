@@ -69,7 +69,7 @@
 .tv-lega-vista { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4em .6em; color: var(--avorio); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
 .tv-lega-vista > .ico { width: 1.2em; height: 1.2em; flex: none; color: var(--oro-400); }
 .tv-passi-lista li::before { content: counter(passo); flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; background: var(--oro-400); color: var(--inchiostro-900);
-  font: var(--peso-display) 1em/1 var(--font-numeri); }
+  font: var(--peso-numeri) 1em/1 var(--font-numeri); }
 /* come sta il tavolo: «Pronti»; quanti mancano, con un tondo tratteggiato per posto e il computer; troppi */
 .tv-stato-tavolo { display: flex; flex-wrap: wrap; align-items: center; gap: .5em .75em; margin: 2vh 0 0; color: var(--testo); font: var(--peso-forte) 1.1em/1.25 var(--font-testi); }
 .tv-stato-tavolo .stato-etichetta { font-size: var(--fs-3); }

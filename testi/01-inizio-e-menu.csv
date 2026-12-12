@@ -90,12 +90,10 @@
 01-inizio-e-menu#49044a17,Inizio e menu,etichetta,Entra al tavolo,,
 01-inizio-e-menu#07a29336,Inizio e menu,frase,Il codice del tavolo,,
 01-inizio-e-menu#20c8e5a2,Inizio e menu,etichetta,Il tuo mazzo,,compare 2 volte
-01-inizio-e-menu#0ff41ab4,Inizio e menu,etichetta,Che carte vedi,,
-01-inizio-e-menu#537cbd54,Inizio e menu,frase,Burraco e Scala 40 si giocano sempre con il mazzo francese.,,
-01-inizio-e-menu#5ed2cfe7,Inizio e menu,frase,Solo su questo telefono,,
+01-inizio-e-menu#0ff41ab4,Inizio e menu,etichetta,Che carte vedi,,compare 2 volte
+01-inizio-e-menu#3b2111f9,Inizio e menu,frase,Vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.,,
 01-inizio-e-menu#97a6ecfa,Inizio e menu,frase,Con gli amici o contro il computer,,
 01-inizio-e-menu#6aeea4c3,Inizio e menu,etichetta,Invita,,
-01-inizio-e-menu#8c7fc79f,Inizio e menu,frase,"Con il QR, il link o il codice.",,
 01-inizio-e-menu#5359b1ef,Inizio e menu,domanda,Chi è il capotavola?,,
 01-inizio-e-menu#785af79a,Inizio e menu,frase,"Chi apre il tavolo: sceglie gioco e regole, dà il via e decide se si gioca ancora. Se lascia il tavolo, il ruolo passa a chi è al tavolo da più tempo.",,
 01-inizio-e-menu#bd5100ed,Inizio e menu,domanda,Ho un iPhone: posso usare la TV?,,

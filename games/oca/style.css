@@ -7,7 +7,7 @@
 .oc { --oc-lato: 2.6; --oc-ped: 52%; height: 100%; min-height: 0; overflow: hidden; box-sizing: border-box; padding: 3px 3px 9px 0; display: grid; grid-template-columns: 2.6fr 9fr; grid-template-rows: 6fr 1fr; }
 .oc-lato { grid-column: 1; grid-row: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1.2vh; padding-right: 1.4vw; }
 .oc-via { grid-column: 1; grid-row: 2; margin-right: 0; border-radius: var(--r-2) 0 0 var(--r-2); background: var(--incasso); position: relative; }
-.oc-via span { position: absolute; left: .5em; top: .2em; font: 400 var(--fs-2)/1 var(--font-titoli); color: var(--testo-2); text-transform: uppercase; letter-spacing: .06em; }
+.oc-via span { position: absolute; left: .5em; top: .2em; font: var(--peso-titolo) var(--fs-2)/1 var(--font-titoli); color: var(--testo-2); text-transform: uppercase; letter-spacing: .06em; }
 .oc-spirale { grid-column: 2; grid-row: 1 / span 2; position: relative; min-height: 0; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(7, 1fr);
   background: var(--verde-950); border-radius: var(--r-1); box-shadow: 0 0 0 3px var(--oro-400), 0 6px 0 3px var(--oro-spessore); }
 
@@ -16,7 +16,7 @@
 .oc-c.oc-d { background: var(--crema-200); }
 .oc-c.mt { border-top: 3px solid var(--verde-950); } .oc-c.mr { border-right: 3px solid var(--verde-950); }
 .oc-c.mb { border-bottom: 3px solid var(--verde-950); } .oc-c.ml { border-left: 3px solid var(--verde-950); }
-.oc-n { position: absolute; left: 7%; top: 5%; font: 400 2.9vh/1 var(--font-titoli); font-synthesis: none; }
+.oc-n { position: absolute; left: 7%; top: 5%; font: var(--peso-titolo) 2.9vh/1 var(--font-titoli); font-synthesis: none; }
 .oc-dis { position: absolute; right: 5%; bottom: 5%; height: 68%; width: auto; }
 .oc-c.oc-oca { background: var(--verde-700); color: var(--avorio); }
 .oc-c.oc-ponte, .oc-c.oc-dadi { background: var(--oro-200); }
@@ -46,7 +46,7 @@
 .oc-posti .pedina.avatar { flex: none; width: 1.35em; height: 1.35em; font-size: 1em; box-shadow: 0 0 0 2px var(--avorio); }
 .oc-nome { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oc-posti .targhetta { flex: none; margin: 0; font-size: 1em; padding-left: .35em; padding-right: .35em; }
-.oc-dove { flex: none; min-width: 1.6em; text-align: right; font: 400 1.15em/1 var(--font-titoli); font-synthesis: none; }
+.oc-dove { flex: none; min-width: 1.6em; text-align: right; font: var(--peso-titolo) 1.15em/1 var(--font-titoli); font-synthesis: none; }
 
 /* ---- telefono ---- */
 .tel .oc { --oc-ped: 54%; padding: 2px; grid-template-columns: 1fr; grid-template-rows: 7fr 1fr; max-height: calc((100vw - 2 * var(--margine-pagina)) * .92); margin: auto 0; }
@@ -77,8 +77,8 @@
 .oc-mano .oc-dado { width: 3.5rem; height: 3.5rem; }
 .oc-mano .oc-dadi-vuoti .oc-dis { height: 3.5rem; }
 .oc-di .pedina.avatar { width: 2rem; height: 2rem; font-size: 1rem; }
-.oc-mano-dove { margin: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; font: 400 var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; }
-.oc-mano-dove b { font-weight: 400; font-size: 1.4em; color: var(--attenzione-testo); }
+.oc-mano-dove { margin: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; }
+.oc-mano-dove b { font-weight: var(--peso-numeri); font-size: 1.4em; color: var(--attenzione-testo); }
 .oc-mano-dove .targhetta { margin: 0; }
 .oc-mano-fatto { margin: 0; min-height: 1.3em; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--attenzione-testo); }
 .btn.oc-lancia { width: 100%; min-height: 4rem; font-size: var(--fs-5); }

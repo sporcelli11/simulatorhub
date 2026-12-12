@@ -5,9 +5,9 @@
 .nc-testa { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--spazio-3); min-width: 0; }
 /* la lettera: un tondo d'oro, come il numero della Tombola */
 .nc-lettera { flex: none; display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900);
-  font: 400 3.5rem/1 var(--font-titoli); font-synthesis: none; box-shadow: 0 .08em 0 rgba(0, 0, 0, .28); }
+  font: var(--peso-titolo) 3.5rem/1 var(--font-titoli); font-synthesis: none; box-shadow: 0 .08em 0 rgba(0, 0, 0, .28); }
 .nc-categorie { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; min-width: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
-.nc-categoria { margin: 0; font: 400 var(--fs-6)/1.05 var(--font-titoli); font-synthesis: none; min-width: 0; }
+.nc-categoria { margin: 0; font: var(--peso-titolo) var(--fs-6)/1.05 var(--font-titoli); font-synthesis: none; min-width: 0; }
 .nc-passo { flex: none; font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
 .nc-chi { display: inline-flex; align-items: center; gap: .4em; min-width: 0; }
 .nc-chi .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .9em; }
@@ -29,10 +29,10 @@
 .nc-voci { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; gap: var(--spazio-1) var(--spazio-2); }
 .nc-voce { display: flex; flex-direction: column; gap: 2px; padding: var(--spazio-1) var(--spazio-2); border-radius: var(--r-2); background: var(--incasso); min-width: 0; }
 .nc-voce .nc-chi { font-size: var(--fs-2); color: var(--testo-2); }
-.nc-parola { min-height: 1.1em; font: 400 1.5em/1.1 var(--font-titoli); font-synthesis: none; min-width: 0; overflow: hidden; overflow-wrap: anywhere;
+.nc-parola { min-height: 1.1em; font: var(--peso-titolo) 1.5em/1.1 var(--font-titoli); font-synthesis: none; min-width: 0; overflow: hidden; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .nc-esito { display: flex; align-items: center; gap: .5em; min-height: 1.6em; }
-.nc-punti { font: 400 1.25em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.nc-punti { font: var(--peso-titolo) 1.25em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
 .nc-no { font-size: var(--fs-1); color: var(--errore); white-space: nowrap; }
 .nc-annullata .nc-parola, .nc-iniziale .nc-parola { text-decoration: line-through; color: var(--testo-2); }
 .nc-vuota .nc-parola { color: var(--testo-2); }
@@ -43,7 +43,7 @@
 .nc-classifica { flex: none; width: 15em; margin: 0; padding: var(--spazio-1) var(--spazio-2); list-style: none; display: flex; flex-direction: column; justify-content: center; gap: 4px;
   border-radius: var(--r-2); background: var(--incasso); }
 .nc-classifica li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-1); min-width: 0; }
-.nc-classifica b { flex: none; font: 400 1.15em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.nc-classifica b { flex: none; font: var(--peso-titolo) 1.15em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
 .nc-classifica.nc-due { width: 22em; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 2px var(--spazio-2); font-size: .9em; }
 
 /* ---- TV ---- */
@@ -95,7 +95,7 @@
 .nc-mie { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .nc-mie li { display: flex; align-items: center; gap: var(--spazio-1); min-height: 2.5rem; padding: 0 var(--spazio-2); border-radius: var(--r-2); background: var(--incasso); }
 .nc-mie .nc-etichetta { color: var(--testo-2); }
-.nc-mie b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; }
+.nc-mie b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; }
 
 .nc-righe { margin: 0; padding: 2px; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .nc-riga { box-sizing: border-box; width: 100%; min-height: 3.25rem; display: grid; grid-template-columns: minmax(0, 6.5em) minmax(0, 1fr) auto; align-items: center; gap: var(--spazio-1);
@@ -110,7 +110,7 @@ button.nc-riga:active { background: var(--superficie-bassa); }
 .nc-btn-stop { flex: 0 0 5.5rem !important; }
 
 /* ---- fine ---- */
-.nc-pos { flex: none; min-width: 1.8em; font: 400 1em/1 var(--font-titoli); font-synthesis: none; color: var(--testo-2); }
+.nc-pos { flex: none; min-width: 1.8em; font: var(--peso-titolo) 1em/1 var(--font-titoli); font-synthesis: none; color: var(--testo-2); }
 .tv-fine .nc-fine.nc-due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 2vw; }
 /* in tanti (da 13 a 20) tre colonne e righe più basse: la classifica sta tutta nello schermo della TV */
 .tv-fine .nc-fine.nc-tre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 1.2vw; font-size: .72em; }
@@ -150,7 +150,7 @@ button.nc-riga:active { background: var(--superficie-bassa); }
    niente ha un trattino al posto della targhetta «Niente»; la parola che non vale è barrata, senza la targhetta
    accanto («Non vale», «Non con E»). Ogni riquadro ha due righe: nome e punti, parola e punti presi.
    Pochi giocatori stanno al centro, non a sinistra. `div.nc` vince sulle regole di prima senza riscriverle. */
-.nc-tot { flex: none; font: 400 1.15em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.nc-tot { flex: none; font: var(--peso-titolo) 1.15em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
 .tv-tavolo div.nc .nc-classifica { display: none; }
 .tv-tavolo div.nc .nc-voci { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vh 1.2vw; }
 .tv-tavolo div.nc.nc-pochi .nc-voci { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3vh 2vw; }

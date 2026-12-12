@@ -23,7 +23,7 @@ html::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 
 body { background: transparent; color: var(--testo); font: var(--peso-testo) 18px/var(--interlinea-testo) var(--font-testi); -webkit-text-size-adjust: 100%;
   font-synthesis: style; }
 body[data-pagina="menu"] { font-size: var(--fs-3); }
-/* titoli in Lilita One: un peso solo (400) e mai grassetto o corsivo finti */
+/* titoli in Parkinsans 800: il peso è nel carattere variabile, mai grassetto o corsivo finti */
 h1, h2, h3 { font-family: var(--font-titoli); font-weight: var(--peso-titolo); font-synthesis: none; line-height: var(--interlinea-stretta); margin: 0 0 .4em; letter-spacing: 0; }
 h1 { font-size: var(--fs-titolo); } h2 { font-size: 1.375rem; } h3 { font-size: 1.0625rem; }
 /* dentro le carte l'indice resta in Bricolage (09 §3.2) */

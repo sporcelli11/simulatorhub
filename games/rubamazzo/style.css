@@ -29,7 +29,7 @@
 .rm-mazzo { display: flex; align-items: center; gap: var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .rm-mossa { display: flex; align-items: center; gap: var(--spazio-2); }
 .rm-finito { display: grid; justify-items: center; gap: var(--spazio-1); text-align: center; }
-.rm-finito-titolo { font: 400 var(--fs-5)/1.1 var(--font-titoli); margin: 0; }
+.rm-finito-titolo { font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); margin: 0; }
 .rm-ultime { margin: 0; }
 
 /* telefono: le tre carte; la scelta (prendere, rubare, lasciare) si fa sui punti d'arrivo accesi del tavolo (gesti.css) */

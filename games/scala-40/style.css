@@ -14,7 +14,7 @@
 .s4-posto { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 12px; border-radius: var(--r-2); background: var(--incasso); }
 /* «Mazziere»: un piccolo nastro d'oro */
 .s4-etichetta, .s4-segno { padding: 2px .625rem; border-radius: .375rem; background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore);
-  font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
+  font: var(--peso-titolo) var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
 .s4-aperto { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
 .s4-aperto.si { color: var(--attenzione-testo); }
 /* di turno: l'anello d'oro attorno al posto (la pedina ha già il suo, da partita.css) */
@@ -25,7 +25,7 @@
 /* centro: giochi calati e mazzi */
 .s4-centro { flex: 1 1 auto; min-height: 0; display: flex; gap: var(--spazio-2); }
 .s4-calate { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--spazio-1); }
-.s4-niente { margin: auto; text-align: center; font: 400 var(--fs-4)/1.2 var(--font-titoli); color: var(--testo-2); }
+.s4-niente { margin: auto; text-align: center; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); color: var(--testo-2); }
 .s4-gruppo { display: flex; align-items: flex-start; gap: var(--spazio-1); }
 .s4-di { flex: none; width: 6.5em; padding-top: 1.4em; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s4-giochi { --cw: calc(var(--s4-w) * var(--s4-k)); flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
@@ -33,7 +33,7 @@
 .s4-gioco > .carta, .s4-gioco > .s4-jolly { margin-left: calc(var(--cw) * -.62); }
 .s4-gioco .carta { box-shadow: -2px 0 0 rgba(0, 0, 0, .12); }
 .s4-jolly { position: relative; flex: none; display: block; line-height: 0; }
-.s4-vale { position: absolute; left: 0; top: calc(var(--cw) * -.3); background: var(--oro-400); color: var(--inchiostro-900); font: 400 max(13px, calc(var(--cw) * .2))/1.2 var(--font-titoli);   /* nei giochi piccoli (s4-piccolo) .2 della carta era 6,8 px: almeno 13 px (B9) */
+.s4-vale { position: absolute; left: 0; top: calc(var(--cw) * -.3); background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-titolo) max(13px, calc(var(--cw) * .2))/1.2 var(--font-titoli);   /* nei giochi piccoli (s4-piccolo) .2 della carta era 6,8 px: almeno 13 px (B9) */
   padding: 0 calc(var(--cw) * .06); border-radius: 6px; white-space: nowrap; }
 .s4-di-qui { display: none; }
 .s4-gioco.acceso, .s4-jolly.acceso { border-radius: calc(var(--cw) * .12); }
@@ -56,12 +56,12 @@
 /* fine della mano: incassata nel panno; in vista chi chiude e i punti, la tabella nei dettagli */
 .s4-riepilogo { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; display: grid; align-content: start; gap: var(--spazio-2); background: var(--incasso);
   border-radius: var(--r-3); padding: var(--spazio-2); }
-.s4-riepilogo h3 { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
+.s4-riepilogo h3 { margin: 0; font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
 .s4-smazzata { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-1); }
 .s4-smazzata li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
 .s4-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
 .s4-conti th, .s4-conti td { padding: 6px 8px; border-bottom: var(--bordo-1) solid var(--linea); text-align: left; vertical-align: middle; }
-.s4-conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); }
+.s4-conti thead th { font: var(--peso-titolo) var(--fs-2) var(--font-titoli); color: var(--testo-2); }
 .s4-conti small { display: block; font-size: max(var(--fs-1), .78em); font-weight: var(--peso-forte); color: var(--testo-2); }
 .s4-resto { line-height: 0; }
 .s4-resto .carta.mini-faccia { --cw: calc(var(--s4-w) * .3); margin: 2px 1px; }
@@ -139,7 +139,7 @@
 
 /* l'apertura che si prepara: i punti (con 40 o più si toccano per aprire) e i giochi preparati (si riprendono) */
 .s4-apertura { background: var(--incasso); border-radius: var(--r-3); padding: var(--spazio-1) var(--spazio-2); display: grid; gap: var(--spazio-1); margin-top: var(--spazio-1); }
-.s4-apertura > p, .s4-apri { margin: 0; display: flex; align-items: center; justify-content: center; gap: .25em; font: 400 var(--fs-4)/1.2 var(--font-titoli); }
+.s4-apertura > p, .s4-apri { margin: 0; display: flex; align-items: center; justify-content: center; gap: .25em; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); }
 .s4-apertura .ico { width: .9em; height: .9em; color: var(--oro-400); }
 .s4-apertura b { color: var(--attenzione-testo); }
 .s4-apri { justify-self: center; min-height: 44px; padding: 4px 16px; border: 0; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900);

@@ -3,11 +3,11 @@
    ferme a Chromium 94-108): niente nesting, :has, color-mix, :is, inset, aspect-ratio. Nessuna animazione. */
 .qz { height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); text-align: center; }
 .qz-numero { margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
-.qz-testo { margin: 0; max-width: 28em; font: 400 var(--fs-5)/1.2 var(--font-titoli); font-synthesis: none; color: var(--testo); }
+.qz-testo { margin: 0; max-width: 28em; font: var(--peso-titolo) var(--fs-5)/1.2 var(--font-titoli); font-synthesis: none; color: var(--testo); }
 
 /* ---- la lettera: un disco d'oro, uguale sulla TV e nei pulsanti ---- */
 .qz-lettera { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900);
-  font: 400 1em/1 var(--font-titoli); font-synthesis: none; }
+  font: var(--peso-titolo) 1em/1 var(--font-titoli); font-synthesis: none; }
 
 /* ---- le quattro risposte sul tavolo (TV) ---- */
 .qz-risposte { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 62em; display: grid; grid-template-columns: 1fr 1fr; gap: var(--spazio-1) var(--spazio-2); }
@@ -18,7 +18,7 @@
 .qz-r.qz-giusta .qz-lettera { background: var(--ok); }
 .qz-r.qz-spenta { color: var(--testo-2); }
 .qz-r.qz-spenta .qz-lettera { background: var(--crema-300); }
-.qz-quanti { flex: none; display: inline-flex; align-items: center; gap: .25em; font: 400 1em/1 var(--font-numeri); font-synthesis: none; color: var(--testo-2); }
+.qz-quanti { flex: none; display: inline-flex; align-items: center; gap: .25em; font: var(--peso-numeri) 1em/1 var(--font-numeri); font-synthesis: none; color: var(--testo-2); }
 .qz-giusta .qz-quanti { color: var(--ok); }
 .qz-quanti .ico { width: 1em; height: 1em; }
 
@@ -31,7 +31,7 @@
 .qz-segno .ico { width: 1.2em; height: 1.2em; }
 .qz-aperta .qz-posto { color: var(--testo-2); }
 .qz-aperta .qz-posto.qz-fatto { color: var(--testo); border-color: var(--ok); }
-.qz-punti { flex: none; min-width: 1.2em; font: 400 1.15em/1 var(--font-numeri); font-synthesis: none; text-align: right; color: var(--attenzione-testo); }
+.qz-punti { flex: none; min-width: 1.2em; font: var(--peso-numeri) 1.15em/1 var(--font-numeri); font-synthesis: none; text-align: right; color: var(--attenzione-testo); }
 .qz-posto.qz-su { border-color: var(--ok); }
 .qz-posto.qz-io .qz-nome { text-decoration: underline; text-underline-offset: .2em; }
 /* tanti posti (da 13): solo la pedina e il segno o i punti; il nome resta nell'etichetta di ogni posto */

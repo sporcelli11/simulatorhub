@@ -34,15 +34,15 @@
 .sn.sn-fine .sn-posto.p-sinistra, .sn.sn-fine .sn-posto.p-destra { display: none; }
 .sn-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); }
 .sn-centro .sn-riepilogo { padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--linea); }
-.sn-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
+.sn-titolo { margin: 0; font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
 .sn-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); color: var(--testo); }
 .sn-conti th, .sn-conti td { padding: var(--sp-1) var(--sp-2); border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
 .sn-conti tbody th { text-align: left; font-weight: var(--peso-forte); }
-.sn-conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); }
+.sn-conti thead th { font: var(--peso-titolo) var(--fs-2) var(--font-titoli); color: var(--testo-2); }
 .sn-conti td.sn-vince { font-weight: var(--peso-forte); color: var(--attenzione-testo); box-shadow: inset 0 -3px 0 var(--oro-400); }
 .sn-punto { font-size: max(var(--fs-1), .8em); font-weight: var(--peso-forte); white-space: nowrap; }
 .sn-conti .sn-somma th, .sn-conti .sn-somma td { font-weight: var(--peso-forte); border-top: var(--bordo-2) solid var(--testo); }
-.sn-conti .sn-partita th, .sn-conti .sn-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
+.sn-conti .sn-partita th, .sn-conti .sn-partita td { font: var(--peso-titolo) var(--fs-4) var(--font-titoli); border-bottom: 0; }
 .sn-nota { margin: 0; font-size: var(--fs-2); color: var(--testo-2); }
 .sn-nota.sn-forte { font-weight: var(--peso-forte); color: var(--testo); }
 

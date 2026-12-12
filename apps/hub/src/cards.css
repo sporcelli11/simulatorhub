@@ -11,7 +11,7 @@ html[data-schermo="tv"] { --indice-min: 26px; }
   font-family: var(--titoli); box-shadow: 0 calc(var(--cw) * .03) calc(var(--cw) * .09) rgba(0,0,0,.2); }
 /* la carta di un gioco senza carte (menu.js, cartaGioco): il numero della tombola o la figura del mercante su una carta
    crema piccola, accanto al nome del gioco (le misure le dà il contenitore, come per le carte vere) */
-.carta.gioco-mini { background: var(--crema-50, #FFF8EA); color: var(--inchiostro-900, #1F1A16); font: 400 calc(var(--cw) * .5)/1 var(--font-titoli, var(--titoli)); font-synthesis: none; }
+.carta.gioco-mini { background: var(--crema-50, #FFF8EA); color: var(--inchiostro-900, #1F1A16); font: var(--peso-titolo) calc(var(--cw) * .5)/1 var(--font-titoli, var(--titoli)); font-synthesis: none; }
 .carta.gioco-mini.gm-figura { font-size: calc(var(--cw) * .62); }
 /* la faccia disegnata (un <svg> con un <use>) riempie la carta */
 .carta .faccia { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -88,7 +88,7 @@ html[data-schermo="tv"] { --indice-min: 26px; }
 
 /* ---- scelta del mazzo ---- */
 .mazzi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.mazzo-scelta { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px 10px; background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-2); font: 700 1rem var(--testi); cursor: pointer; text-align: center; }
+.mazzo-scelta { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px 10px; background: var(--carta); color: var(--inchiostro); border: 2px solid var(--inchiostro); border-radius: var(--r-2); font: 700 .875rem var(--testi); cursor: pointer; text-align: center; }
 .mazzo-scelta small { font-weight: 500; font-size: .78rem; line-height: 1.25; color: var(--grigio); }
 .mazzo-scelta.attivo { outline: 4px solid var(--inchiostro); outline-offset: 2px; background: #FFF6DA; }
 .mazzo-carte { display: flex; --cw: 40px; margin-bottom: 4px; } .mazzo-carte .carta { box-shadow: none; margin: 0 -3px; } .mazzo-carte .carta:nth-child(1) { transform: rotate(-7deg); } .mazzo-carte .carta:nth-child(3) { transform: rotate(7deg); }

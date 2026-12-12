@@ -146,8 +146,8 @@ test('codice del posto nel menu «⋯»: solo sul telefono di chi siede, solo in
   assert.match(sua.me.codice, /^\d{4}$/);
   const menu = menuTavoloHTML({ code: 'ABCDE', st: sua, modo: 'tv' });
   assert.ok(menu.includes(codicePostoHTML(sua.me.codice)));
-  assert.match(menu, new RegExp(`<p class="voce-posto-riga"><span>Codice del posto</span><span class="dato dato-codice"><span aria-hidden="true">${sua.me.codice}</span><span class="solo-voce">${[...sua.me.codice].join(' ')}</span></span></p>`));
-  assert.match(menu, /<p class="nota">Se cambi telefono, con questo codice riprendi il posto\.<\/p>/);
+  assert.match(menu, new RegExp(`<p class="voce-posto-riga"><span>Codice del posto<button class="punto-i"[^>]*><span aria-hidden="true">i</span></button></span><span class="dato dato-codice"><span aria-hidden="true">${sua.me.codice}</span><span class="solo-voce">${[...sua.me.codice].join(' ')}</span></span></p>`));
+  assert.match(menu, /data-info="Se cambi telefono, con questo codice riprendi il posto\."/, 'la spiegazione sta dietro la «i»');
   // il menu di Bruno ha il codice di Bruno, mai quello di Anna; la TV e chi arriva non hanno codici
   const di = vista(table, bruno);
   const suo = menuTavoloHTML({ code: 'ABCDE', st: di, modo: 'tv' });

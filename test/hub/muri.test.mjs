@@ -116,7 +116,8 @@ test('condividere un invito manda il link una volta sola: è già nel testo, non
 
 test('«Come funziona»: il tempo per il turno e il denaro; niente promesse «gratis», «senza pubblicità», «senza account» (non decise)', () => {
   const html = menuScreen({ view: 'come' }).html;
-  const dom = Object.fromEntries([...html.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)].map((m) => [m[1], m[2]]));
+  // le domande sono righe che si aprono (redesign/17): la domanda in vista, la risposta al tocco
+  const dom = Object.fromEntries([...html.matchAll(/<summary><span>([^<]*)<\/span><\/summary><div class="regole-corpo"><p>([^<]*)<\/p>/g)].map((m) => [m[1], m[2]]));
   assert.equal(dom['C’è un tempo per il turno?'], 'No, pensa quanto vuoi.');
   assert.ok(dom['Si gioca con il denaro?'], 'la domanda sul denaro resta');
   assert.equal(dom['Si paga qualcosa?'], undefined, 'la domanda sul prezzo non c’è più');

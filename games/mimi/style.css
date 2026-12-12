@@ -8,9 +8,9 @@
 .mm-squadra { display: flex; flex-direction: column; align-items: center; gap: var(--spazio-1); min-width: 0; padding: var(--spazio-2) var(--spazio-1);
   border: 3px solid transparent; border-radius: var(--r-3); background: var(--incasso); text-align: center; }
 .mm-squadra.mm-di-turno { border-color: var(--oro-400); }
-.mm-sq-nome { display: inline-flex; align-items: center; gap: .4em; font: 400 var(--fs-5)/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
+.mm-sq-nome { display: inline-flex; align-items: center; gap: .4em; font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
 .mm-tu { font: var(--peso-forte) var(--fs-1)/1 var(--font-testi); color: var(--testo-2); padding: .2em .5em; border: 1.5px solid var(--anello); border-radius: var(--r-pillola); }
-.mm-punti { font: 400 4.5rem/1 var(--font-numeri); font-synthesis: none; color: var(--attenzione-testo); }
+.mm-punti { font: var(--peso-numeri) 4.5rem/1 var(--font-numeri); font-synthesis: none; color: var(--attenzione-testo); }
 .mm-membri { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; max-width: 100%; }
 .mm-membri.mm-tanti { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; font-size: .85em; }
 .mm-chi { display: inline-flex; align-items: center; gap: .4em; min-width: 0; max-width: 100%; }
@@ -20,10 +20,10 @@
 /* ---- centro ---- */
 .mm-centro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); min-width: 0; min-height: 0; text-align: center; }
 .mm-centro > p { margin: 0; }
-.mm-chi-mima { display: inline-flex; align-items: center; gap: .5em; font: 400 var(--fs-5)/1.1 var(--font-titoli); font-synthesis: none; }
+.mm-chi-mima { display: inline-flex; align-items: center; gap: .5em; font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); font-synthesis: none; }
 .mm-chi-mima .chi-fa { font: inherit; }
 .mm-tempo { display: inline-flex; align-items: center; justify-content: center; gap: .15em; padding: .1em .35em; border-radius: var(--r-3); background: var(--incasso);
-  font: 400 6.5rem/1 var(--font-numeri); font-synthesis: none; color: var(--testo); font-variant-numeric: tabular-nums; }
+  font: var(--peso-numeri) 6.5rem/1 var(--font-numeri); font-synthesis: none; color: var(--testo); font-variant-numeric: tabular-nums; }
 .mm-tempo .ico { width: .45em; height: .45em; flex: none; color: var(--testo-2); }
 .mm-tempo.mm-fermo { font-size: 3.5rem; color: var(--testo-2); }
 .mm-tempo.mm-poco { color: var(--errore); }
@@ -65,7 +65,7 @@
 .mm-via { width: 100%; min-height: 6rem; font-size: var(--fs-6); }
 .tel-mano .mm-parola { flex: 1 1 auto; min-height: 0; margin: var(--spazio-1) 0; padding: var(--spazio-1) var(--spazio-2); display: flex; align-items: center; justify-content: center; text-align: center;
   border-radius: var(--r-3); background: var(--crema-50); color: var(--inchiostro-900);
-  font: 400 3.5rem/1.05 var(--font-titoli); font-synthesis: none; overflow: hidden; overflow-wrap: anywhere; }
+  font: var(--peso-titolo) 3.5rem/1.05 var(--font-titoli); font-synthesis: none; overflow: hidden; overflow-wrap: anywhere; }
 .tel-mano .mm-parola.mm-media { font-size: 2.75rem; }
 .tel-mano .mm-parola.mm-lunga { font-size: 2.125rem; }
 .mm-pulsanti { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--spazio-1); }
@@ -74,7 +74,7 @@
 /* ---- fine ---- */
 .mm-fine-sq { align-items: center; }
 .mm-fine-nomi { display: flex; flex-direction: column; min-width: 0; text-align: left; }
-.mm-fine-nome { font: 400 var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; }
+.mm-fine-nome { font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; }
 .mm-fine-nomi small { font-size: var(--fs-1); color: var(--testo-2); }
 .mm-fine-mimi { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px var(--spazio-2); }
 /* TV: le due colonne della fine si dividono 1 a 1,3 qualunque cosa contengano: l'elenco dei mimi tiene larga la sua,
@@ -84,7 +84,7 @@
 .tv-fine .mm-fine-mimi.mm-due { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mm-fine-mimi.mm-due { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mm-fine-mimi li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-1); min-width: 0; }
-.mm-fine-n { flex: none; font: 400 var(--fs-3)/1 var(--font-numeri); font-synthesis: none; }
+.mm-fine-n { flex: none; font: var(--peso-numeri) var(--fs-3)/1 var(--font-numeri); font-synthesis: none; }
 
 /* ---- computer (finestra da 900×560, senza la TV) ----
    Prima era la fascia del telefono in cima a uno schermo vuoto. Ora il panno prende l'altezza che resta sopra la mano:

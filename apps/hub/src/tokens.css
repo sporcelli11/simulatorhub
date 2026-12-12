@@ -80,18 +80,19 @@
 
 /* ---------- 6. Tipografia ---------- */
 :root {
-  /* titoli, pulsanti, nomi dei giochi, numeri: Lilita One, un solo peso (400); testi: Atkinson Hyperlegible Next;
-     Bricolage Grotesque solo dentro le carte (indici: base.css lo rimette su .carta) */
-  --font-titoli: 'Lilita One', 'Trebuchet MS', sans-serif;
-  --font-testi: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* un carattere solo, Parkinsans (variabile, pesi 300-800; redesign/17-interfaccia-da-gioco.md §2): 0 senza barra,
+     I, l e 1 diversi tra loro. Titoli, pulsanti e nomi dei giochi a 800, numeri a 700 con le cifre larghe uguali,
+     testi a 400 e 600. Bricolage Grotesque solo dentro le carte (indici: base.css lo rimette su .carta) */
+  --font-titoli: 'Parkinsans Variable', 'Trebuchet MS', system-ui, sans-serif;
+  --font-testi: 'Parkinsans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-numeri: var(--font-titoli);   /* punteggi e contatori */
   --font-carte: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
   /* misure della pelle (09 §3.2, telefono; sulla TV crescono con la radice) */
-  --fs-titolo: 2.125rem;          /* 34: titolo dello schermo */
-  --fs-titolo-piccolo: 1.625rem;  /* 26: titolo accanto al pulsante indietro */
-  --fs-pulsante: 1.4375rem;       /* 23: pulsante grande */
-  --fs-nome-gioco: 1.3125rem;     /* 21: nome del gioco nella scheda */
-  --fs-conta: 1.1875rem;          /* 19: numero nella pillola dei conti */
+  --fs-titolo: 1.9375rem;         /* 31: titolo dello schermo */
+  --fs-titolo-piccolo: 1.5rem;    /* 24: titolo accanto al pulsante indietro */
+  --fs-pulsante: 1.3125rem;       /* 21: pulsante grande */
+  --fs-nome-gioco: 1.1875rem;     /* 19: nome del gioco nella scheda */
+  --fs-conta: 1.125rem;           /* 18: numero nella pillola dei conti */
   --fs-etichetta: .9375rem;       /* 15, 700: etichetta sotto un'icona */
   --fs-stato: 1rem;               /* 16, 700: riga di stato */
   /* scala (telefono e computer con radice 16 px; tra parentesi la TV a 1920 con radice 30 px) */
@@ -104,8 +105,9 @@
   --fs-7: 2.75rem;   /* 44 (83)  titolo della scheda, risultato */
   --fs-8: 4rem;      /* 64 (120) logo grande, codice del tavolo, numero della tombola */
   --interlinea-stretta: 1.1; --interlinea-titoli: 1.15; --interlinea-testo: 1.45;
-  --peso-testo: 400; --peso-forte: 700;
-  --peso-titolo: 400; --peso-display: 400;  /* Lilita One ha un solo peso: niente grassetto finto (base.css) */
+  /* pesi: testo 400 · voce (nomi, valori, etichette) 600 · numeri 700 · titoli, pulsanti e display 800 */
+  --peso-testo: 400; --peso-forte: 600;
+  --peso-titolo: 800; --peso-display: 800; --peso-numeri: 700;
   --spaziatura-maiuscole: .06em;
 }
 html { font-size: 100%; }

@@ -14,7 +14,7 @@
 /* il nome del gioco va a capo fra una parola e l'altra («Mercante / in rete» accanto a due pillole), mai dentro una
    parola; due righe da 1.05 stanno nei 48 px del tondo. Se non sta intero (telefono stretto, tre conti) adattaBarra()
    di partita.js lo toglie alla vista con .non-sta: resta per chi legge con la voce */
-.tel-gioco { flex: 1 1 auto; min-width: 0; font: 400 1.375rem/1.05 var(--font-titoli); font-synthesis: none; overflow: hidden;
+.tel-gioco { flex: 1 1 auto; min-width: 0; font: var(--peso-titolo) 1.375rem/1.05 var(--font-titoli); font-synthesis: none; overflow: hidden;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: normal; }
 .tel-gioco.non-sta { opacity: 0; }
 /* i tuoi conti in alto a destra: pillole icona + numero (.conta di componenti.css) */
@@ -108,7 +108,7 @@
 .tel .barra-azioni .btn, .tel-fine-piede .btn, .tel .altro > summary.btn {
   --fondo: var(--oro-400); --spessore: var(--oro-spessore); --su: var(--inchiostro-900);
   min-height: 3.5rem; padding: 0 .75rem; gap: .5rem; border: 0; border-radius: var(--r-bt); background: var(--fondo); color: var(--su);
-  box-shadow: 0 6px 0 var(--spessore); font: 400 1.1875rem/1.05 var(--font-titoli); font-synthesis: none; text-align: center;
+  box-shadow: 0 6px 0 var(--spessore); font: var(--peso-titolo) 1.1875rem/1.05 var(--font-titoli); font-synthesis: none; text-align: center;
   transition: transform var(--dur-rapido) var(--curva-arrivo); }
 .tel .barra-azioni .btn .ico, .tel-fine-piede .btn .ico { width: 1.375rem; height: 1.375rem; }
 .tel .barra-azioni .btn.chiaro, .tel-fine-piede .btn.chiaro, .tel .altro > summary.btn {
@@ -128,7 +128,7 @@
   border: var(--bordo-2) solid transparent; text-align: center; }
 .posto-nome { display: inline-flex; align-items: center; gap: var(--spazio-1); max-width: 100%; padding: .125rem var(--spazio-1);
   font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.posto-dati { max-width: 100%; font: 400 var(--fs-2)/1.25 var(--font-numeri); color: var(--testo-2); }
+.posto-dati { max-width: 100%; font: var(--peso-numeri) var(--fs-2)/1.25 var(--font-numeri); color: var(--testo-2); }
 .posto.fuori .posto-nome { text-decoration: line-through; color: var(--testo-2); }
 .squadra { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--coppia-a); flex: none; }
 .squadra.b { border-radius: 2px; background: var(--coppia-b); }
@@ -140,10 +140,10 @@
 .conti th, .conti td { padding: var(--spazio-1); border-bottom: var(--bordo-1) solid var(--linea); text-align: right; }
 .conti td { font-family: var(--font-numeri); }
 .conti th[scope="row"], .conti thead th:first-child { text-align: left; }
-.conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); }
+.conti thead th { font: var(--peso-titolo) var(--fs-2) var(--font-titoli); color: var(--testo-2); }
 .conti td.vince { font-weight: var(--peso-display); }
 .conti td.vince::after { content: " +1"; font-size: var(--fs-1); color: var(--attenzione-testo); }
-.conti tr.totale td, .conti tr.totale th { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; border-top: var(--bordo-2) solid var(--testo); }
+.conti tr.totale td, .conti tr.totale th { font: var(--peso-titolo) var(--fs-4) var(--font-titoli); border-bottom: 0; border-top: var(--bordo-2) solid var(--testo); }
 
 /* «Le prese» (prese.js, backlog #7): il conto in chiaro a fine smazzata, nel foglio del telefono e sulla TV. Le facce si
    coprono da destra, così l'indice in alto a sinistra resta in vista; quelle che fanno punto hanno il bordo d'oro, e la
@@ -164,7 +164,7 @@
 .prese-piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 .prese-legenda { display: inline-flex; align-items: center; gap: .6rem; margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
 .prese-segno { flex: none; width: .9em; height: 1.35em; border-radius: 3px; background: var(--carta); box-shadow: 0 0 0 3px var(--oro-400); }
-.prese-somma { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font: 400 var(--fs-conta)/1 var(--font-numeri); font-synthesis: none; }
+.prese-somma { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font: var(--peso-numeri) var(--fs-conta)/1 var(--font-numeri); font-synthesis: none; }
 /* nel foglio (crema) l'oro chiaro non si vede: l'oro scuro, e le pillole sul crema */
 .foglio-prese .carta.mini-faccia.prese-punto, .foglio-prese .prese-segno { box-shadow: 0 0 0 3px var(--oro-800); }
 .foglio-prese .conta, .foglio-prese .stato-etichetta { background: var(--crema-200); }
@@ -192,7 +192,7 @@
 /* dettagli (frasi.js dettagli()): chiusi sotto una parola sul telefono, aperti sulla TV */
 .dettagli { margin: 0; }
 .dettagli > summary { display: inline-flex; align-items: center; gap: .5rem; min-height: var(--bersaglio); padding: 0 var(--spazio-2); border-radius: var(--r-pillola);
-  background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); color: var(--testo); font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none;
+  background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); color: var(--testo); font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); font-synthesis: none;
   cursor: pointer; list-style: none; touch-action: manipulation; }
 .dettagli > summary::-webkit-details-marker { display: none; }
 .dettagli > summary::after { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
@@ -214,7 +214,7 @@
 .tel-fine-piede .btn { flex: 1 1 0; min-width: 0; }
 /* il risultato: un nastro d'oro (come .nastro), le code piegate dietro */
 .fine-titolo { position: relative; align-self: center; max-width: calc(100% - 1.75rem); margin: 0 .875rem; padding: .75rem 1.5rem; border-radius: .375rem;
-  background: var(--oro-400); color: var(--inchiostro-900); font: 400 1.75rem/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
+  background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-titolo) 1.75rem/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
 .fine-titolo::before, .fine-titolo::after { content: ""; position: absolute; top: .375rem; width: .875rem; height: 100%; background: var(--oro-spessore); }
 .fine-titolo::before { left: -.875rem; -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 50%); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 50%); }
 .fine-titolo::after { right: -.875rem; -webkit-clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%); clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%); }
@@ -222,7 +222,7 @@
 .fine-punti li { display: flex; justify-content: space-between; align-items: center; gap: var(--spazio-2); min-height: 3.5rem; padding: .375rem var(--spazio-2);
   border-radius: var(--r-2); background: var(--incasso); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
 .fine-punti li.mio { box-shadow: inset 0 0 0 2px var(--anello); }
-.fine-punti b { flex: none; font: 400 var(--fs-5) var(--font-numeri); font-synthesis: none; }
+.fine-punti b { flex: none; font: var(--peso-numeri) var(--fs-5) var(--font-numeri); font-synthesis: none; }
 .fine h3 { font-size: var(--fs-4); margin: 0 0 var(--spazio-1); }
 /* ---- M10, livello 4 (13 §5): il risultato sale dal basso in --dur-lungo; dopo --dur-base la riga di chi ha vinto
    (.vince) si accende. Solo transform e opacity; con meno movimento i token valgono 0 e tutto è subito al suo posto ---- */
@@ -286,13 +286,13 @@ div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
 div.bt.bt-fine { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .bt-riepilogo { width: 100%; max-width: 46em; max-height: 100%; overflow: auto; display: grid; gap: var(--spazio-2); padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--linea); }
-.bt-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
+.bt-titolo { margin: 0; font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
 .bt-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); color: var(--testo); }
 .bt-conti th, .bt-conti td { padding: var(--sp-1) var(--sp-2); border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
 .bt-conti tbody th { text-align: left; font-weight: var(--peso-forte); }
-.bt-conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); }
+.bt-conti thead th { font: var(--peso-titolo) var(--fs-2) var(--font-titoli); color: var(--testo-2); }
 .bt-conti td.bt-vince { font-weight: var(--peso-forte); color: var(--attenzione-testo); box-shadow: inset 0 -3px 0 var(--oro-400); }
-.bt-conti .bt-partita th, .bt-conti .bt-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
+.bt-conti .bt-partita th, .bt-conti .bt-partita td { font: var(--peso-titolo) var(--fs-4) var(--font-titoli); border-bottom: 0; }
 .bt-nota { margin: var(--spazio-1) 0 0; font-size: var(--fs-2); color: var(--testo-2); }
 .tv-tavolo .bt-centro .bt-riepilogo { font-size: 1.25em; padding: 2vh 2vw; }
 /* Briscola sulla TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo»): ai
@@ -307,27 +307,27 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .tb { height: 100%; display: grid; gap: var(--spazio-2); grid-template-columns: 1fr; align-content: start; }
 .tb-ultimo { display: flex; align-items: center; gap: var(--spazio-2); }
 .tb-numero { display: grid; place-items: center; flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900);
-  box-shadow: 0 6px 0 var(--oro-spessore); font: 400 4.2rem/1 var(--font-titoli); font-synthesis: none; }
-.tb-etichetta { font: 400 var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; }
+  box-shadow: 0 6px 0 var(--oro-spessore); font: var(--peso-titolo) 4.2rem/1 var(--font-titoli); font-synthesis: none; }
+.tb-etichetta { font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; }
 .tb-restano { margin-left: auto; font-size: var(--fs-2); color: var(--testo-2); text-align: right; }
 .tb-tabellone { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
-.tb-n { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; background: var(--incasso); color: var(--testo-2); font: 400 .8rem var(--font-titoli); }
+.tb-n { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; background: var(--incasso); color: var(--testo-2); font: var(--peso-titolo) .8rem var(--font-titoli); }
 .tb-n.uscito { background: var(--crema-50); color: var(--inchiostro-900); } .tb-n.ultimo { background: var(--oro-400); color: var(--inchiostro-900); outline: 2px solid var(--avorio); }
-.tb-lato h3 { margin: var(--spazio-1) 0 6px; font: 400 var(--fs-4)/1.2 var(--font-titoli); }
+.tb-lato h3 { margin: var(--spazio-1) 0 6px; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); }
 .tb-premi, .tb-vicini { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .tb-premi li, .tb-vicini li { display: flex; justify-content: space-between; gap: var(--spazio-1); padding: 6px 12px; border-radius: var(--r-2); background: var(--incasso); }
 .tb-premi li { align-items: center; }
 .tb-premi li > .stato-etichetta { margin: 0; }
 .tb-premi .fine-chi { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; min-width: 0; }
 .tb-in-palio { display: none; }
-.tb-con { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; margin-left: 6px; padding: 0 4px; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: 400 .9em/1 var(--font-titoli); }
+.tb-con { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; margin-left: 6px; padding: 0 4px; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-titolo) .9em/1 var(--font-titoli); }
 .tv .tb-con { font-size: 1em; }   /* sulla TV il numero resta ≥ 28 px */
 /* TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo»): il numero uscito
    lo dice il disco, senza «È uscito il» sopra («Si comincia», prima del primo numero, resta); a destra il titolo dice
    «Mancano alla tombola» una volta e ogni riga ha il nome e il solo numero, grande (ui.js) */
 .tv .tb .tb-etichetta { display: none; }
 .tv .tb .tb-etichetta.tb-inizio { display: inline; }
-.tv .tb .tb-vicini b { font: 400 1.25em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.tv .tb .tb-vicini b { font: var(--peso-titolo) 1.25em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
 .tv .tb .tb-vicini li { align-items: center; }
 /* telefono: il numero e i premi a pillola; tabellone, più vicini e scritte restano sulla TV (il sacchetto è nella barra) */
 .tel.gioco-tombola .tel-tavolo { flex: none; min-height: 0; } .tel.gioco-tombola .tel-mano { flex: 1 1 auto; max-height: none; min-height: 0; }
@@ -359,7 +359,7 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 /* al massimo 34rem: sul computer (1366×768) le caselle quadrate crescevano con la larghezza e la terza riga usciva */
 .cartella { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: var(--crema-50); border-radius: var(--r-2); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); padding: 7px;
   width: 100%; max-width: 34rem; margin-left: auto; margin-right: auto; }
-.cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: 400 1.05rem var(--font-titoli); color: var(--inchiostro-900); }
+.cartella span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; font: var(--peso-titolo) 1.05rem var(--font-titoli); color: var(--inchiostro-900); }
 .cartella .libera { background: var(--crema-200); } .cartella .num { background: var(--crema-50); border: 1.5px solid var(--crema-300); }
 .cartella .segnato { background: var(--oro-400); border-color: var(--oro-spessore); color: var(--inchiostro-900); }   /* inchiostro su oro: 8,6:1 */ .cartella .ora { outline: 3px solid var(--oro-spessore); }
 
@@ -411,7 +411,7 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .fine-chi > .squadra { flex: none; margin-right: .45em; }
 .fine-segna { display: flex; align-items: center; justify-content: center; gap: .4em; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
 .fine-segna .ico { width: 1.25em; height: 1.25em; color: var(--oro-400); }
-.fine-segna b { font: 400 var(--fs-5)/1 var(--font-numeri); font-synthesis: none; }
+.fine-segna b { font: var(--peso-numeri) var(--fs-5)/1 var(--font-numeri); font-synthesis: none; }
 .tel-striscia-stato { display: inline-flex; align-items: center; gap: .4em; }
 .tel-striscia-stato .ico { width: 1.15em; height: 1.15em; color: var(--attenzione-testo); flex: none; }
 .tel-fine-nota .pedina.avatar { flex: none; width: 1.75rem; height: 1.75rem; font-size: .875rem; box-shadow: 0 0 0 2px var(--avorio); }
@@ -446,7 +446,7 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .bt-segna-voce:last-child { align-items: flex-end; text-align: right; }
 .bt-segna-voce .bt-segna-chi { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); color: var(--testo-2); }
 .bt-segna-voce.mia .bt-segna-chi { color: var(--oro-400); }
-.bt-segna-voce b { font: 400 1.75rem/1.1 var(--font-numeri); font-synthesis: none; }
+.bt-segna-voce b { font: var(--peso-numeri) 1.75rem/1.1 var(--font-numeri); font-synthesis: none; }
 .bt-segna-seme { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; }
 .bt-segna-seme .seme { width: 2rem; height: 2rem; }
 /* telefoni bassi (360×640): la striscia occupa meno altezza, così al tavolo restano il mazzo e le sue scritte */
@@ -460,12 +460,12 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 
 /* ---- la serata a fine partita (scelta D5): vittorie di ognuno tra un gioco e l'altro ---- */
 .fine-serata { width: 100%; padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); }
-.fine-serata-titolo { display: flex; align-items: center; gap: .5rem; margin: 0 0 var(--spazio-1); font: 400 var(--fs-pulsante)/1.1 var(--font-titoli); font-synthesis: none; }
+.fine-serata-titolo { display: flex; align-items: center; gap: .5rem; margin: 0 0 var(--spazio-1); font: var(--peso-titolo) var(--fs-pulsante)/1.1 var(--font-titoli); font-synthesis: none; }
 .fine-serata-titolo .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
 .fine-serata-titolo small { margin-left: auto; font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); color: var(--testo-2); }
 .fine-serata-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
 .fine-serata-lista li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spazio-2); font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); }
-.fine-serata-lista b { font: 400 var(--fs-4) var(--font-numeri); font-synthesis: none; color: var(--oro-400); }
+.fine-serata-lista b { font: var(--peso-numeri) var(--fs-4) var(--font-numeri); font-synthesis: none; color: var(--oro-400); }
 /* con «calmo», dopo una presa: «Continua» (studio «Dove e contro chi», P2) */
 /* tempo per mossa (fase 10): la clessidra e i secondi; negli ultimi dieci prende il colore dell'attenzione */
 /* sul telefono sta a cavallo fra il tavolo e la mano, in una riga alta zero: non sposta niente */

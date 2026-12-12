@@ -144,7 +144,8 @@ test('Lega Desco: la frase dice solo ciò che il codice garantisce, senza numeri
   assert.match(html, /href="#\/leghe\/come\/1" data-nav aria-label="Come funzionano le leghe"/, 'il «?» riapre le schermate');
   const blocco = html.match(/<section class="sezione lega-pubblica"[\s\S]*?<\/section>/)[0];
   assert.match(blocco, /data-stato="in-arrivo"/);
-  assert.match(visibile(blocco), /Non ha una data\. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario\./);
+  // la frase sta dietro la «i» accanto a «In arrivo» (redesign/17): si apre al tocco
+  assert.match(blocco, /data-info="Non ha una data\. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario\."/);
   // packages/leghe/src/pubblica.js non è collegato a nessun server: gironi, promozioni e stagioni non si promettono
   assert.ok(!/gironi|promozioni|stagioni|lunedì|\d/.test(visibile(blocco)), visibile(blocco));
 });
@@ -400,7 +401,9 @@ test('modulo «Crea una lega»: giorno e ora di inizio e di fine (campi del brow
   assert.ok(!/serata|settiman|stasera/i.test(testo), 'niente durate a parole');
   assert.deepEqual([...html.matchAll(/name="formula" value="(\w+)"\s*(checked)?\s*(disabled)?/g)].map((m) => [m[1], !!m[2], !!m[3]]),
     [['punti', true, false], ['scontri', false, false], ['eliminazione', false, false], ['arena', false, false]]);
-  assert.match(testo, /Scontri diretti Ognuno contro ognuno, una volta, in un calendario\./);
+  // ogni formato è una tessera: disegno, nome, i numeri in etichette; la frase intera dietro la «i» (redesign/17)
+  assert.match(testo, /Scontri diretti Vinci \+3 Pari \+1 i/);
+  assert.match(html, /data-info="Ognuno contro ognuno, una volta, in un calendario\. 3 punti a chi vince, 1 a testa se finisce pari\."/);
   assert.match(testo, /Arena a tempo/);
   assert.ok(html.includes('data-k="gruppo-punti"'), 'i punti «Vittorie» o «Posizione» solo nella classifica a punti');
 });
@@ -460,13 +463,13 @@ test('pagina degli scontri diretti: «Prepara il calendario» per chi organizza;
   registra(l, partita('briscola', [k(x), k(y)], { points: [70, 50], winners: [0] }), Date.now());
   html = await riapri('SCNTRA', l);
   const testo = visibile(html);
-  assert.match(testo, /Calendario Giornata 1 /);
+  assert.match(testo, /Calendario i Giornata 1 /);
   assert.match(testo, /Giornata 2 In corso/, 'in tre la prima giornata ha una partita sola: è finita');
   assert.match(testo, /Giornata 3/);
   assert.match(testo, /Vince/);
   assert.match(testo, /Riposa/);
   assert.match(testo, /Da giocare/);
-  assert.match(testo, /3 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde\. A pari punti: i punti negli incontri tra chi è pari, poi più vittorie\./);
+  assert.match(html, /data-info="3 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde\. A pari punti: i punti negli incontri tra chi è pari, poi più vittorie\./);
   assert.ok(!/data-act="lega-prepara"/.test(html));
   assert.ok(!html.includes(H('a')), 'mai le impronte');
 });
@@ -475,7 +478,7 @@ test('pagina dell’eliminazione: il tabellone con «Semifinali», «Finale», �
   const l = legaGara('LMNZNE', 'eliminazione');
   prepara(l, { keyHash: H('a'), randomInt: () => 0, now: Date.now() });
   let testo = visibile(await riapri('LMNZNE', l));
-  assert.match(testo, /Tabellone Semifinali In corso/);
+  assert.match(testo, /Tabellone i Semifinali In corso/);
   assert.match(testo, /Passa senza giocare/);
   assert.match(testo, /Finale/);
   assert.match(testo, /Da decidere/);
@@ -502,10 +505,10 @@ test('pagina dell’eliminazione: il tabellone con «Semifinali», «Finale», �
 test('pagina dell’arena: le prossime sfide tra vicini in classifica, la regola dei punti', async () => {
   const l = legaGara('RNTMPA', 'arena', ['b', 'c', 'd']);
   registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), Date.now());
-  const testo = visibile(await riapri('RNTMPA', l));
+  const html = await riapri('RNTMPA', l), testo = visibile(html);
   assert.match(testo, /Prossime sfide/);
   assert.match(testo, /Arena a tempo : chi finisce una partita ne inizia subito un’altra/);
-  assert.match(testo, /2 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde\./);
+  assert.match(html, /data-info="2 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde\./, 'la regola dei punti dietro la «i» della classifica');
   assert.match(testo, /Classifica/);
 });
 

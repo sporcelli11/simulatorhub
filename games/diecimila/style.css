@@ -15,12 +15,12 @@
 .dc-lancio { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--dc-d) / 6); }
 .dc-perso .dc-dado { opacity: .55; }
 .dc-nota { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); text-align: center; }
-.dc-nota b { color: var(--avorio); font: 400 var(--fs-5)/1.2 var(--font-titoli); }
+.dc-nota b { color: var(--avorio); font: var(--peso-titolo) var(--fs-5)/1.2 var(--font-titoli); }
 .dc-parte { display: flex; flex-wrap: wrap; justify-content: center; gap: .6em; }
 .dc-gruppo { display: inline-flex; align-items: center; gap: 3px; padding: .25em .5em; border-radius: var(--r-2); background: var(--incasso); }
 .dc-vale { margin-left: .3em; color: var(--oro-400); font-variant-numeric: tabular-nums; }
 .dc-turno { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); }
-.dc-turno b { color: var(--oro-400); font: 400 var(--fs-6, 2rem)/1 var(--font-titoli); }
+.dc-turno b { color: var(--oro-400); font: var(--peso-titolo) var(--fs-6, 2rem)/1 var(--font-titoli); }
 
 /* il dado */
 .dc-dado { flex: none; box-sizing: border-box; width: var(--dc-d); height: var(--dc-d); display: inline-grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: calc(var(--dc-d) * .14); margin: 0; border: 2px solid var(--inchiostro-900); border-radius: 18%; background: var(--avorio); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); font: inherit; transition: transform var(--dur-1) var(--curva); }

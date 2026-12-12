@@ -308,7 +308,7 @@ try {
   const creaFormato = async (nome, formula) => {
     await anna.goto(`${srv.url}/hub/#/leghe/nuova`);
     await anna.locator('input[name="nomeLega"]').fill(nome);
-    await anna.locator('label.scelta-lega', { hasText: { scontri: 'Scontri diretti', eliminazione: 'Eliminazione', arena: 'Arena a tempo' }[formula] }).click();
+    await anna.locator('label.tessera', { hasText: { scontri: 'Scontri diretti', eliminazione: 'Eliminazione', arena: 'Arena a tempo' }[formula] }).click();
     ok(await anna.locator('[data-k="gruppo-punti"]').isHidden(), `${formula}: i punti «Vittorie» e «Posizione» non c’entrano`);
     await anna.getByRole('button', { name: 'Crea la lega' }).click();
     await anna.locator('.lega-formula').waitFor();

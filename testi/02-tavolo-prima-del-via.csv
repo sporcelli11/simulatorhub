@@ -1,37 +1,36 @@
 ﻿id,dove,tipo,testo,nuovo,note
 02-tavolo-prima-del-via#a3be8a9a,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Chiudi,,"si sente, non si vede: parole intere, niente sigle"
-02-tavolo-prima-del-via#16890ef9,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto,,compare 2 volte
+02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, con questo codice riprendi il posto.', …"
 02-tavolo-prima-del-via#65ad7348,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, con questo codice riprendi il posto.",,
-02-tavolo-prima-del-via#d8551e5e,Tavolo · fogli e menu «⋯»,etichetta,Impronta del mazzo,,
+02-tavolo-prima-del-via#16890ef9,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto,,compare 2 volte
+02-tavolo-prima-del-via#1417b224,Tavolo · fogli e menu «⋯»,etichetta,Impronta del mazzo{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('A fine partita controlli che il mazzo non è cambiato.', { …"
 02-tavolo-prima-del-via#64bb7c54,Tavolo · fogli e menu «⋯»,frase,A fine partita controlli che il mazzo non è cambiato.,,
+02-tavolo-prima-del-via#d8551e5e,Tavolo · fogli e menu «⋯»,etichetta,Impronta del mazzo,,
 02-tavolo-prima-del-via#e9891cde,Tavolo · fogli e menu «⋯»,titolo,Tavolo,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#527ecd6c,Tavolo · fogli e menu «⋯»,etichetta,Regole,,compare 6 volte
 02-tavolo-prima-del-via#6aeea4c3,Tavolo · fogli e menu «⋯»,etichetta,Invita,,compare 4 volte
 02-tavolo-prima-del-via#e339736d,Tavolo · fogli e menu «⋯»,etichetta,Manda una reazione,,
-02-tavolo-prima-del-via#d2f669c6,Tavolo · fogli e menu «⋯»,titolo,Reazioni sulla TV,,titolo: al massimo 3 parole | compare 2 volte
-02-tavolo-prima-del-via#13ba2ac2,Tavolo · fogli e menu «⋯»,pulsante,Sì,,pulsante: al massimo 2 parole | compare 4 volte
-02-tavolo-prima-del-via#816c52fd,Tavolo · fogli e menu «⋯»,pulsante,No,,pulsante: al massimo 2 parole | compare 3 volte
+02-tavolo-prima-del-via#d2f669c6,Tavolo · fogli e menu «⋯»,nome,Reazioni sulla TV,,
 02-tavolo-prima-del-via#5e405946,Tavolo · fogli e menu «⋯»,etichetta,Ricollega la TV,,
 02-tavolo-prima-del-via#2f8b1f79,Tavolo · fogli e menu «⋯»,etichetta,Interrompi la partita,,
-02-tavolo-prima-del-via#3c0621d8,Tavolo · fogli e menu «⋯»,titolo,Conferma la carta,,titolo: al massimo 3 parole | compare 2 volte
+02-tavolo-prima-del-via#3c0621d8,Tavolo · fogli e menu «⋯»,etichetta,Conferma la carta,,compare 3 volte
 02-tavolo-prima-del-via#2a196bfb,Tavolo · fogli e menu «⋯»,pulsante,Un tocco,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#f65b7922,Tavolo · fogli e menu «⋯»,pulsante,Due tocchi,,pulsante: al massimo 2 parole
-02-tavolo-prima-del-via#bbc920bb,Tavolo · fogli e menu «⋯»,titolo,Suoni,,titolo: al massimo 3 parole | compare 2 volte
 02-tavolo-prima-del-via#20c8e5a2,Tavolo · fogli e menu «⋯»,etichetta,Il tuo mazzo,,
-02-tavolo-prima-del-via#024e6548,Tavolo · fogli e menu «⋯»,frase,"Un tocco gioca la carta, quando la mossa è una sola.",,
-02-tavolo-prima-del-via#6b7e5409,Tavolo · fogli e menu «⋯»,frase,"Il primo tocco alza la carta, il secondo la gioca.",,
-02-tavolo-prima-del-via#91fa6cae,Tavolo · fogli e menu «⋯»,titolo,Quando tocca a te,,titolo: al massimo 3 parole | compare 2 volte
-02-tavolo-prima-del-via#145d2093,Tavolo · fogli e menu «⋯»,pulsante,Vibra,,pulsante: al massimo 2 parole
-02-tavolo-prima-del-via#9e59d6f6,Tavolo · fogli e menu «⋯»,pulsante,Silenzioso,,pulsante: al massimo 2 parole
+02-tavolo-prima-del-via#ae0e25b0,Tavolo · fogli e menu «⋯»,frase,"Un tocco gioca la carta, quando la mossa è una sola. Con due tocchi, il primo alza la carta e il secondo la gioca.",,
+02-tavolo-prima-del-via#bbc920bb,Tavolo · fogli e menu «⋯»,nome,Suoni,,
+02-tavolo-prima-del-via#5bc29aed,Tavolo · fogli e menu «⋯»,nome,Vibra al tuo turno,,
 02-tavolo-prima-del-via#a1731d73,Tavolo · fogli e menu «⋯»,etichetta,Il tavolo,,
 02-tavolo-prima-del-via#6e2b47ce,Tavolo · fogli e menu «⋯»,etichetta,Questo telefono,,compare 2 volte
+02-tavolo-prima-del-via#6606349e,Tavolo · fogli e menu «⋯»,etichetta,Vai all’inizio,,compare 2 volte
 02-tavolo-prima-del-via#990b3d95,Tavolo · fogli e menu «⋯»,frase,Resti seduto: ti avvisiamo quando tocca a te.,,
-02-tavolo-prima-del-via#6606349e,Tavolo · fogli e menu «⋯»,etichetta,Vai all’inizio,,
 02-tavolo-prima-del-via#536804a4,Tavolo · fogli e menu «⋯»,etichetta,Lascia la partita,,
 02-tavolo-prima-del-via#00ac6418,Tavolo · fogli e menu «⋯»,etichetta,Lascia il tavolo,,compare 2 volte
 02-tavolo-prima-del-via#56fa4e9f,Tavolo · fogli e menu «⋯»,etichetta,Le vostre regole,,
 02-tavolo-prima-del-via#22c36acf,Tavolo · fogli e menu «⋯»,titolo,Regole · {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name) | titolo: al massimo 3 parole
 02-tavolo-prima-del-via#e432dc0d,Tavolo · fogli e menu «⋯»,etichetta,Torna al tavolo,,compare 3 volte
+02-tavolo-prima-del-via#13ba2ac2,Tavolo · fogli e menu «⋯»,etichetta,Sì,,compare 2 volte
+02-tavolo-prima-del-via#816c52fd,Tavolo · fogli e menu «⋯»,etichetta,No,,
 02-tavolo-prima-del-via#7d5c4494,Tavolo · fogli e menu «⋯»,titolo,Chi sei al tavolo,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#08c41107,Tavolo · fogli e menu «⋯»,etichetta,Il tuo nome,,compare 5 volte
 02-tavolo-prima-del-via#c5965db5,Tavolo · fogli e menu «⋯»,pulsante,Salva,,pulsante: al massimo 2 parole

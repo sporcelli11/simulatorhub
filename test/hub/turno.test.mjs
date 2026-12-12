@@ -263,24 +263,22 @@ test('«Silenzioso» è una chiave sola (desco.silenzioso), di base il telefono 
 
 test('menu «⋯»: «Quando tocca a te» con Vibra e Silenzioso, solo dove il telefono sa vibrare', () => {
   const st = { table: { code: 'ABCDE', game: 'briscola', phase: 'partita', members: [] }, me: { id: 'g1', capo: false, seat: 0 } };
-  const sceltaDi = (html) => [...html.matchAll(/data-act="silenzioso" data-val="(si|no)">([^<]+)</g)].map((m) => `${m[1]}:${m[2]}`);
+  // un interruttore (redesign/17): acceso vibra; il tocco manda il valore opposto a com'è adesso
   const html = menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni', vibra: true });
-  assert.match(html, /<fieldset class="voce-conferma voce-turno"><legend>Quando tocca a te<\/legend>\s*<div class="pillole" role="radiogroup" aria-label="Quando tocca a te">/);
-  assert.deepEqual(sceltaDi(html), ['no:Vibra', 'si:Silenzioso']);
-  assert.match(html, /aria-checked="true" data-act="silenzioso" data-val="no"/, 'di base vibra');
+  assert.match(html, /<div class="riga-scelta voce-turno"><svg class="ico" data-ico="vibra"[\s\S]*?<span class="riga-nome">Vibra al tuo turno<\/span><button type="button" class="interruttore" role="switch" aria-checked="true" aria-label="Vibra al tuo turno" data-act="silenzioso" data-val="si">/, 'di base vibra: il tocco lo fa tacere');
   setSilenzioso(true);
-  try { assert.match(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni', vibra: true }), /aria-checked="true" data-act="silenzioso" data-val="si"/); }
+  try { assert.match(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni', vibra: true }), /role="switch" aria-checked="false" aria-label="Vibra al tuo turno" data-act="silenzioso" data-val="no"/); }
   finally { setSilenzioso(false); }
   // Safari su iPhone e il computer non vibrano: la scelta non c'è (una scelta che non fa niente non si mostra)
-  assert.ok(!/silenzioso|Quando tocca a te/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni', vibra: false })));
+  assert.ok(!/silenzioso|Vibra al tuo turno/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni', vibra: false })));
   // senza vibra il menu chiede a puoVibrare(): navigator.vibrate e matchMedia del browser
   const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator'), mm = globalThis.matchMedia;
   try {
     Object.defineProperty(globalThis, 'navigator', { configurable: true, value: telefono() });
     globalThis.matchMedia = mouse;
-    assert.ok(!/Quando tocca a te/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'computer' })), 'il computer (pointer: fine) non la mostra');
+    assert.ok(!/Vibra al tuo turno/.test(menuTavoloHTML({ code: 'ABCDE', st, modo: 'computer' })), 'il computer (pointer: fine) non la mostra');
     globalThis.matchMedia = dito;
-    assert.match(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni' }), /Quando tocca a te/, 'il telefono Android sì');
+    assert.match(menuTavoloHTML({ code: 'ABCDE', st, modo: 'telefoni' }), /Vibra al tuo turno/, 'il telefono Android sì');
   } finally {
     if (nav) Object.defineProperty(globalThis, 'navigator', nav); else delete globalThis.navigator;
     if (mm) globalThis.matchMedia = mm; else delete globalThis.matchMedia;

@@ -327,15 +327,15 @@ const { livelloHTML } = await import('../../apps/hub/src/menu-tavolo.js');
 test('il computer seduto (studio «Dove e contro chi»): tre livelli con una riga, quello in uso segnato, «Togli»', () => {
   const html = livelloHTML({ id: 'b1', name: 'Nonna Ada', bot: 'bravo' });
   assert.match(html, /<h2 id="foglio-computer-titolo">[\s\S]*?<span>Nonna Ada<\/span><\/h2>/);
-  assert.deepEqual([...html.matchAll(/aria-checked="(true|false)" data-act="bot-livello" data-id="b1" data-val="([a-z]+)"><b>([^<]+)<\/b><small>([^<]+)<\/small>/g)].map((m) => [m[2], m[1], m[3], m[4]]),
+  assert.deepEqual([...html.matchAll(/aria-checked="(true|false)" data-act="bot-livello" data-id="b1" data-val="([a-z]+)" aria-label="[^".]+\. ([^"]+)"><span class="forza" aria-hidden="true">(?:<i(?: class="si")?><\/i>){3}<\/span><b>([^<]+)<\/b>/g)].map((m) => [m[2], m[1], m[4], m[3]]),
     [['facile', 'false', 'Facile', 'Sbaglia spesso.'], ['normale', 'false', 'Normale', 'Gioca bene.'], ['bravo', 'true', 'Bravo', 'Si ricorda le carte uscite.']]);
   assert.match(html, /data-act="via-bot" data-id="b1">[\s\S]*?<span>Togli<\/span>/);
 });
 
 const { menuTavoloHTML } = await import('../../apps/hub/src/menu-tavolo.js');
 const { iniziataHTML } = await import('../../apps/hub/src/salotto.js');
-const voci = (html) => [...html.matchAll(/data-act="([a-z-]+)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span>([^<]*(?:<b>[^<]*<\/b>[^<]*)?)<\/span>|<legend>([^<]+)<\/legend>|<summary>[\s\S]*?<span>([^<]+)<\/span><\/summary>/g)]
-  .map((m) => (m[1] ? `${m[1]}:${m[2].replace(/<\/?b>/g, '')}` : m[3] || m[4]));
+const voci = (html) => [...html.matchAll(/data-act="([a-z-]+)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span>([^<]*(?:<b>[^<]*<\/b>[^<]*)?)<\/span>|<legend>(?:<span>)?([^<]+)(?:<\/span>[\s\S]*?)?<\/legend>|<span class="riga-nome">([^<]+)<\/span>|<summary>[\s\S]*?<span>([^<]+)<\/span><\/summary>/g)]
+  .map((m) => (m[1] ? `${m[1]}:${m[2].replace(/<\/?b>/g, '')}` : m[3] || m[4] || m[5]));
 test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e solo se la TV manca', () => {
   const st = stato({ tv: 1 });
   st.table.phase = 'partita';
@@ -431,7 +431,7 @@ test('ritmo «calmo»: il dato «Ritmo calmo» nella riga di stato, per l\'ospit
   assert.match(conTv, /<span>TV collegata<\/span>/);
   // le pillole del capotavola: due scelte, una sola accesa, «Di solito» su Normale, la nota che dice che cosa cambia
   const p = ritmoHTML('calmo');
-  assert.match(p, /<legend>Ritmo<\/legend>/);
+  assert.match(p, /<legend><span>Ritmo<\/span><button class="punto-i"/);
   assert.match(p, /aria-checked="false" data-act="ritmo" data-val="normale"><span>Normale<\/span>/);
   assert.match(p, /aria-checked="true" data-act="ritmo" data-val="calmo"><span>Calmo<\/span><\/button>/);
   assert.ok(p.includes(RITMO_NOTA));

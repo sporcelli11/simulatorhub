@@ -102,7 +102,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 const INDICI_NOMI = { auto: 'Dove serve', si: 'Sempre', no: 'Mai' };
 /** Scelta del mazzo: tre anteprime da toccare, e per le napoletane il numero piccolo nell'angolo (data-indici). */
 export function deckPickerHTML(){
-  return `<div class="mazzi" role="group" aria-label="Scegli il mazzo">${DECKS.map((x) => `<button type="button" class="mazzo-scelta ${x.id === deck ? 'attivo' : ''}" data-mazzo="${x.id}" aria-pressed="${x.id === deck}">
-    <span class="mazzo-carte" aria-hidden="true">${['D1', 'S10', 'C5'].map((c) => cardHTML(c, { deck: x.id, tag: 'span' })).join('')}</span><b>${x.name}</b><small>${x.note}</small></button>`).join('')}</div>
+  return `<div class="mazzi" role="group" aria-label="Scegli il mazzo">${DECKS.map((x) => `<button type="button" class="mazzo-scelta ${x.id === deck ? 'attivo' : ''}" data-mazzo="${x.id}" aria-pressed="${x.id === deck}" aria-label="${esc(`${x.name}. ${x.note}`)}">
+    <span class="mazzo-carte" aria-hidden="true">${['D1', 'S10', 'C5'].map((c) => cardHTML(c, { deck: x.id, tag: 'span' })).join('')}</span><b>${x.name}</b></button>`).join('')}</div>
     ${deck === 'napoletano' ? `<div class="indici-scelta" role="group" aria-label="Numero nell'angolo delle carte napoletane"><span>Numero nell'angolo</span>${INDICI.map((v) => `<button type="button" data-indici="${v}" aria-pressed="${v === indici}">${INDICI_NOMI[v]}</button>`).join('')}</div>` : ''}`;
 }

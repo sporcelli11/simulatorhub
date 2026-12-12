@@ -25,7 +25,7 @@
 .bu-gioco.bu-burraco { background: var(--incasso); box-shadow: inset 0 0 0 3px var(--oro-400); }
 .bu-gioco.bu-recente { box-shadow: inset 0 0 0 3px var(--anello); }
 .bu-gioco.bu-burraco.bu-recente { box-shadow: inset 0 0 0 3px var(--oro-400), 0 0 0 3px var(--anello); }
-.bu-tipo { padding-left: 4px; font: 400 var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); white-space: nowrap; }
+.bu-tipo { padding-left: 4px; font: var(--peso-titolo) var(--fs-2)/1.2 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); white-space: nowrap; }
 /* il tipo di burraco: scritto sulla TV, un'icona sul telefono (09 §2.5, poche parole) */
 .bu-tipo .ico { display: none; }
 
@@ -49,21 +49,21 @@
 .bu-centro.bu-fine { padding: 0; }
 .bu-riepilogo { width: 100%; max-width: 44em; display: grid; gap: var(--spazio-2); }
 .bu-centro .bu-riepilogo { background: var(--incasso); border-radius: var(--r-3); box-shadow: inset 0 0 0 2px var(--linea); padding: var(--spazio-2); }
-.bu-titolo { margin: 0; font: 400 var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
+.bu-titolo { margin: 0; font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); text-align: center; }
 .bu-smazzata { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spazio-1); }
 .bu-smazzata li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
 .bu-nota { margin: 4px 0; font-size: var(--fs-2); color: var(--testo-2); }
 .bu-conti { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
 .bu-conti th, .bu-conti td { padding: 4px 8px; border-bottom: var(--bordo-1) solid var(--linea); text-align: center; }
 .bu-conti tbody th { text-align: left; font-weight: var(--peso-forte); }
-.bu-conti thead th { font: 400 var(--fs-2) var(--font-titoli); color: var(--testo-2); }
+.bu-conti thead th { font: var(--peso-titolo) var(--fs-2) var(--font-titoli); color: var(--testo-2); }
 .bu-conti td small { display: block; font-size: max(var(--fs-1), .75em); font-weight: var(--peso-forte); color: var(--testo-2); }
 .bu-conti .bu-somma th, .bu-conti .bu-somma td { font-weight: var(--peso-forte); border-top: var(--bordo-2) solid var(--testo); }
-.bu-conti .bu-partita th, .bu-conti .bu-partita td { font: 400 var(--fs-4) var(--font-titoli); border-bottom: 0; }
+.bu-conti .bu-partita th, .bu-conti .bu-partita td { font: var(--peso-titolo) var(--fs-4) var(--font-titoli); border-bottom: 0; }
 
 /* ---- telefono: la mano (momento, ordine, carte che scorrono, barra delle azioni: partita.css) ---- */
 .bu-pillola { min-height: var(--bersaglio); padding: 0 16px; border-radius: var(--r-pillola); border: 0; background: var(--incasso); box-shadow: inset 0 0 0 2px var(--anello); color: var(--avorio);
-  font: 400 var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; cursor: pointer; touch-action: manipulation; }
+  font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; cursor: pointer; touch-action: manipulation; }
 .bu-pillola.attiva { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
 /* abbassa le carte alzate: una croce e quante sono */
 .bu-via { display: inline-flex; align-items: center; gap: 4px; padding: 0 14px 0 10px; }

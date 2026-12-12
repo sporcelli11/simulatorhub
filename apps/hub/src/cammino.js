@@ -4,6 +4,7 @@
 // quanto hai giocato: si sale sempre, non si scende mai. Prove: test/hub/cammino.test.mjs.
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
+import { puntoInfo } from './info.js';
 import { gameInfo } from '../../../games/catalog.js';
 import { PUNTI, TRAGUARDI, perLivello, livelloDi, traguardiNuovi } from '../../../packages/giocatore/src/progressi.js';
 
@@ -122,13 +123,12 @@ export function camminoHTML(c, conto = '', chi = null){
   const presi = TRAGUARDI.filter((t) => c.traguardi.includes(t.id)).length;
   const conto3 = (ico, n, parola) => `<li>${ICON[ico]}<b>${n}</b><span>${parola}</span></li>`;
   return `<main class="pagina pagina-cammino">
-    <header class="barra-pagina"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a><h1>Il tuo cammino</h1></header>
+    <header class="barra-pagina"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a><h1>Il tuo cammino</h1>${puntoInfo('Resta su questo telefono e non entra nelle classifiche.', { di: 'Il tuo cammino' })}</header>
     ${conto}<section class="cammino-testa">${chi?.pedina ? `<span class="cammino-chi">${chi.pedina}${chi.nome ? `<b>${esc(chi.nome)}</b>` : ''}</span>` : ''}
-      <p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="nota">${lv.dentro} punti su ${lv.serve}</p></section>
+      <p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="cammino-punti">${ICON.punti}<b>${lv.dentro}</b><span>/ ${lv.serve}</span><span class="solo-voce">punti su ${lv.serve}</span></p></section>
     <ul class="cammino-conti">${conto3('partita', c.partite, 'partite')}${conto3('coppa', c.vinte, 'vinte')}${conto3('carte', Object.keys(c.giochi).length, 'giochi')}</ul>
     <h2 class="cammino-titolo">Traguardi <span class="cammino-presi">${presi} di ${TRAGUARDI.length}</span></h2>
     <ul class="cammino-traguardi">${TRAGUARDI.map((t, i) => medagliaHTML(t, c, i)).join('')}</ul>
     ${giochi ? `<h2>I tuoi giochi</h2><table class="cammino-giochi"><thead><tr><th scope="col"><span class="solo-voce">Gioco</span></th><th scope="col">Partite</th><th scope="col">Vinte</th></tr></thead><tbody>${giochi}</tbody></table>` : ''}
-    ${storia ? `<h2>Ultime partite</h2><ol class="cammino-storia">${storia}</ol>` : ''}
-    <p class="nota cammino-nota">Resta su questo telefono e non entra nelle classifiche.</p></main>`;
+    ${storia ? `<h2>Ultime partite</h2><ol class="cammino-storia">${storia}</ol>` : ''}</main>`;
 }

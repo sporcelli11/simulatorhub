@@ -36,6 +36,7 @@ import { controllaHTML } from './controlla.js';
 import { sceltaGiocatoreHTML } from './giocatore.js';
 import { REAZIONI, FRASI } from '../../../packages/giocatore/src/reazioni.js';
 import { tovagliaHTML } from './tovaglie.js';
+import { puntoInfo, interruttore } from './info.js';
 
 /** La finestra con quell'id (creata la prima volta, in fondo al body). */
 function finestra(id, extra = ''){
@@ -62,13 +63,11 @@ const voce = (act, icon, testo, extra = '') => `<button type="button" class="voc
 
 /** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
  *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */
-export const codicePostoHTML = (c) => `<div class="voce-posto"><p class="voce-posto-riga"><span>Codice del posto</span>${dato({ valore: c, voce: [...String(c)].join(' '), classe: 'dato-codice' })}</p>
-      <p class="nota">Se cambi telefono, con questo codice riprendi il posto.</p></div>`;
+export const codicePostoHTML = (c) => `<div class="voce-posto"><p class="voce-posto-riga"><span>Codice del posto${puntoInfo('Se cambi telefono, con questo codice riprendi il posto.', { di: 'Codice del posto' })}</span>${dato({ valore: c, voce: [...String(c)].join(' '), classe: 'dato-codice' })}</p></div>`;
 
 /** L'impronta del mazzo (mazzo sigillato, G13): le stesse 8 cifre su ogni telefono e sulla TV, dal «Via!». Le cifre
  *  una per una all'orecchio. */
-export const improntaHTML = (imp) => `<div class="voce-posto voce-impronta"><p class="voce-posto-riga"><span>Impronta del mazzo</span>${dato({ valore: improntaCorta(imp), voce: [...improntaCorta(imp).replace(' ', '')].join(' '), classe: 'dato-codice' })}</p>
-      <p class="nota">A fine partita controlli che il mazzo non è cambiato.</p></div>`;
+export const improntaHTML = (imp) => `<div class="voce-posto voce-impronta"><p class="voce-posto-riga"><span>Impronta del mazzo${puntoInfo('A fine partita controlli che il mazzo non è cambiato.', { di: 'Impronta del mazzo' })}</span>${dato({ valore: improntaCorta(imp), voce: [...improntaCorta(imp).replace(' ', '')].join(' '), classe: 'dato-codice' })}</p></div>`;
 
 /** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer), vibra e oggi (le prove li fissano) } → html del menu.
  *  La tovaglia (tovaglie.js) solo per il capotavola e solo quando c'è da scegliere (nelle feste).
@@ -90,35 +89,25 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : '',
     code === CODICE_CASA ? '' : voce('invita', 'condividi', 'Invita', `data-code="${code}"`),   // al tavolo di casa (senza rete) non si invita nessuno
     st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : '',
-    capo ? `<fieldset class="voce-conferma voce-reazioni"><legend>Reazioni sulla TV</legend>
-        <div class="pillole" role="radiogroup" aria-label="Reazioni sulla TV">
-          <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni !== false}" data-act="reazioni-si" data-val="si">Sì</button>
-          <button type="button" class="pillola" role="radio" aria-checked="${st.table.reazioni === false}" data-act="reazioni-si" data-val="no">No</button></div></fieldset>` : '',
+    capo ? interruttore({ act: 'reazioni-si', acceso: st.table.reazioni !== false, val: st.table.reazioni !== false ? 'no' : 'si', icona: ICON.reazione, nome: 'Reazioni sulla TV', classe: 'voce-reazioni' }) : '',
     capo ? tovagliaHTML(st.table.tovaglia, oggi) : '',
     partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : '',
     st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : '',
     ricollega ? voce('cast', 'tv', 'Ricollega la TV') : '',
     capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : '',
   ].join('');
-  const telefono = `<fieldset class="voce-conferma"><legend>Conferma la carta</legend>
+  const telefono = `<fieldset class="voce-conferma"><legend><span>Conferma la carta</span>${puntoInfo('Un tocco gioca la carta, quando la mossa è una sola. Con due tocchi, il primo alza la carta e il secondo la gioca.', { di: 'Conferma la carta' })}</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
-          <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div>
-        <p class="nota">${uno ? 'Un tocco gioca la carta, quando la mossa è una sola.' : 'Il primo tocco alza la carta, il secondo la gioca.'}</p></fieldset>
-      <fieldset class="voce-conferma voce-suoni"><legend>Suoni</legend>
-        <div class="pillole" role="radiogroup" aria-label="Suoni">
-          <button type="button" class="pillola" role="radio" aria-checked="${conSuoni}" data-act="suoni" data-val="si">Sì</button>
-          <button type="button" class="pillola" role="radio" aria-checked="${!conSuoni}" data-act="suoni" data-val="no">No</button></div></fieldset>
-      ${vibra ? `<fieldset class="voce-conferma voce-turno"><legend>Quando tocca a te</legend>
-        <div class="pillole" role="radiogroup" aria-label="Quando tocca a te">
-          <button type="button" class="pillola" role="radio" aria-checked="${!zitto}" data-act="silenzioso" data-val="no">Vibra</button>
-          <button type="button" class="pillola" role="radio" aria-checked="${zitto}" data-act="silenzioso" data-val="si">Silenzioso</button></div></fieldset>` : ''}
+          <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div></fieldset>
+      ${interruttore({ act: 'suoni', acceso: conSuoni, val: conSuoni ? 'no' : 'si', icona: ICON.suono, nome: 'Suoni', classe: 'voce-suoni' })}
+      ${vibra ? interruttore({ act: 'silenzioso', acceso: !zitto, val: zitto ? 'no' : 'si', icona: ICON.vibra, nome: 'Vibra al tuo turno', classe: 'voce-turno' }) : ''}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>`;
   return `${chiudiX}<h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>
     <div class="voci">
       ${sezioneHTML('mt-tavolo', 'Il tavolo', tavolo)}
       ${sezioneHTML('mt-telefono', 'Questo telefono', telefono)}
-      ${!st?.me ? '' : partita && st.me.seat != null ? `${voce('inizio', 'indietro', 'Vai all’inizio')}<p class="nota voce-nota">Resti seduto: ti avvisiamo quando tocca a te.</p>${voce('lascia-partita', 'esci', 'Lascia la partita')}` : voce('esci', 'esci', 'Lascia il tavolo')}
+      ${!st?.me ? '' : partita && st.me.seat != null ? `<div class="voce-con-i">${voce('inizio', 'indietro', 'Vai all’inizio')}${puntoInfo('Resti seduto: ti avvisiamo quando tocca a te.', { di: 'Vai all’inizio' })}</div>${voce('lascia-partita', 'esci', 'Lascia la partita')}` : voce('esci', 'esci', 'Lascia il tavolo')}
     </div>`;
 }
 export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }
@@ -289,7 +278,7 @@ export function apriInvita(code){
  *  «Togli». Il livello cambia subito al tavolo; il foglio resta aperto. m: il computer al tavolo. */
 export function livelloHTML(m){
   return `${chiudiX}<h2 id="foglio-computer-titolo">${ICON.bot}<span>${esc(m.name)}</span></h2>
-    <div class="livelli" role="radiogroup" aria-label="Livello">${LIVELLI.map((l) => `<button type="button" class="livello-scelta" role="radio" aria-checked="${m.bot === l.id}" data-act="bot-livello" data-id="${m.id}" data-val="${l.id}"><b>${l.name}</b><small>${l.nota}</small></button>`).join('')}</div>
+    <div class="livelli" role="radiogroup" aria-label="Livello">${LIVELLI.map((l, i) => `<button type="button" class="livello-scelta" role="radio" aria-checked="${m.bot === l.id}" data-act="bot-livello" data-id="${m.id}" data-val="${l.id}" aria-label="${esc(`${l.name}. ${l.nota}`)}"><span class="forza" aria-hidden="true">${[0, 1, 2].map((n) => `<i${n <= i ? ' class="si"' : ''}></i>`).join('')}</span><b>${l.name}</b></button>`).join('')}</div>
     <div class="barra-scelte"><button type="button" class="bt vetro" data-act="via-bot" data-id="${m.id}">${ICON.chiudi}<span>Togli</span></button>
       <form method="dialog"><button class="bt"><span>Fatto</span></button></form></div>`;
 }

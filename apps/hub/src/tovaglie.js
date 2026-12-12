@@ -2,6 +2,7 @@
 // (table.tovaglia) e qui diventa html[data-tovaglia], che tovaglie.css disegna. Il verde è il tavolo di base: niente
 // attributo. Fuori da un tavolo (menu) la tovaglia si toglie.
 import { TOVAGLIE, NOMI_TOVAGLIE, tovaglieDiOggi } from '../../../packages/giocatore/src/tovaglie.js';
+import { puntoInfo } from './info.js';
 
 /** id della tovaglia ('verde', 'natale'…) o null → attributo sulla radice. */
 export function applicaTovaglia(id){
@@ -17,7 +18,6 @@ export function tovagliaHTML(scelta = 'verde', oggi = new Date()){
   const ci = tovaglieDiOggi(oggi);
   if (ci.length < 2) return '';
   const pill = (id) => `<button type="button" class="pillola" role="radio" aria-checked="${scelta === id}" data-act="tovaglia" data-val="${id}">${NOMI_TOVAGLIE[id]}</button>`;
-  return `<fieldset class="voce-conferma voce-tovaglia"><legend>Tovaglia</legend>
-        <div class="pillole" role="radiogroup" aria-label="Tovaglia">${ci.map(pill).join('')}</div>
-        <p class="nota">La vedono tutti, anche sulla TV.</p></fieldset>`;
+  return `<fieldset class="voce-conferma voce-tovaglia"><legend><span>Tovaglia</span>${puntoInfo('La vedono tutti, anche sulla TV.', { di: 'Tovaglia' })}</legend>
+        <div class="pillole" role="radiogroup" aria-label="Tovaglia">${ci.map(pill).join('')}</div></fieldset>`;
 }

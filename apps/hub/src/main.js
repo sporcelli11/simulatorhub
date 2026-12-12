@@ -5,9 +5,9 @@ import './chiavi.js';   // per primo: le scelte salvate passano da desco.* a des
 // menu.js (fuori dal tavolo), salotto.js (nome, attesa e salotto sul telefono), partita.js (telefono in partita),
 // tv.js (la TV), menu-tavolo.js (fogli sopra il tavolo: «⋯», regole, conferme), cast.js (trasmissione).
 // Le carte in cards.js, il movimento in motion.js. Rotte e percorsi: docs/gaming-hub/redesign/00-direzione-creativa.md §5.
-import '@fontsource/lilita-one';
+import '@fontsource-variable/parkinsans';
 import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/atkinson-hyperlegible-next';
+import { installaInfo } from './info.js';
 import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
@@ -94,6 +94,7 @@ import { PROVE } from '../../../games/prove.js';
 
 const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI };
 // la guardia del tavolo (guardia.js): tocca a te vuol dire il nastro «Tocca a te» nella mano, come al tavolo (turno.js)
+installaInfo();
 const guardia = creaGuardia({
   connetti: ({ code, onState, onLink }) => connectTable({ games: GAMES, code, role: 'p', name: savedName(), onState, onError: () => {}, onLink }),
   tocca: (st) => /class="momento tocca/.test(UI[st.table.game]?.hand?.(st, null) || ''),
@@ -379,7 +380,7 @@ function enter(r){
   // tornare indietro (anche con il tasto del telefono) da un tavolo vuoto lo chiude, senza domande (08 S8)
   if (conn && aperto && r.page === 'menu' && !leaving && tavoloVuoto(shown)) chiudiVuoto(aperto);
   // seduto in una partita e si passa a un'altra schermata di Desco: il posto resta e la guardia ascolta il tavolo
-  const seduto = r.page === 'menu' && aperto && !leaving && aperto !== CODICE_CASA && daGuardare(shown) ? aperto : null;
+  const seduto = r.page === 'menu' && aperto && !leaving && aperto !== CODICE_CASA && aperto !== CODICE_PROVA && daGuardare(shown) ? aperto : null;   // non il tavolo di casa né il giro di prova: vivono su questo telefono
   aperto = r.page === 'telefono' ? r.code : null;
   nomeRifiutato = false;
   gesti.azzera();

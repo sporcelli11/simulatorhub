@@ -102,6 +102,17 @@ const DISEGNI = {
   scopri: '<rect x="9" y="7" width="10" height="14" rx="2"/><path d="M5 14.5A8 8 0 0 1 12.5 3.2"/><path d="M9.6 1.6 12.7 3.2 11 6.2"/>',
   // dire una cosa al tavolo: il fumetto
   voce: '<path d="M4 4.5h16v11.5h-8.5L7 20v-4H4z"/><path d="M8.5 8.7h7M8.5 11.8h4.5"/>',
+  // ---- interfaccia da gioco (12/12/2026, redesign/17): le scelte si riconoscono dal disegno, non dalla frase ----
+  // i suoni di questo telefono: l'altoparlante con le onde
+  suono: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.5a8 8 0 0 1 0 11"/>',
+  // la vibrazione quando tocca a te: il telefono che trema
+  vibra: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8.5v7M1.8 10.5v3M19.5 8.5v7M22.2 10.5v3"/>',
+  // i formati di una lega: classifica (il podio), scontri diretti (due frecce che si vanno incontro), eliminazione
+  // (il tabellone), arena a tempo (il lampo)
+  podio: '<path d="M2.5 20.5h19M9 20.5V6.5h6v14M3.5 20.5v-9H9M15 14.5h5.5v6"/>',
+  scontro: '<path d="M2.5 8h8M7.5 4.5 11 8l-3.5 3.5"/><path d="M21.5 16h-8M16.5 12.5 13 16l3.5 3.5"/>',
+  tabellone: '<path d="M3 5h5v5H3M8 7.5h4v9H8M3 14h5v5H3M12 12h4.5"/><circle cx="19" cy="12" r="2.5"/>',
+  lampo: '<path d="M13.5 2.5 5 13.5h6l-1 8L19 10h-6.2z"/>',
 };
 
 export const ICON = Object.freeze(Object.fromEntries(Object.entries(DISEGNI).map(([k, d]) => [k, ico(d, k)])));
@@ -164,11 +175,17 @@ export const SIGNIFICATI = Object.freeze({
   partita: 'una partita giocata (storico della lega)',
   ritmo: 'il ritmo del tavolo: normale o calmo',
   scarta: 'scartare una carta',
-  cala: '<rect x="2.5" y="4.5" width="8" height="11.5" rx="1.6"/><path d="M13.5 4.5h1a1.6 1.6 0 0 1 1.6 1.6V16h-2.6"/><path d="M19 4.5h1a1.6 1.6 0 0 1 1.6 1.6V16H19"/><path d="M2.5 20h19"/>',
+  cala: 'calare un gioco sul tavolo',
   scambia: 'scambiare, vendere o comprare una carta con un altro giocatore',
   dado: 'lanciare i dadi',
   scopri: 'scoprire quello che era coperto: le carte, la risposta giusta, le parole scritte',
   voce: 'dire una cosa al tavolo: bussare, «Finito», l’asta, indovinare a voce',
+  suono: 'i suoni di questo telefono',
+  vibra: 'la vibrazione quando tocca a te',
+  podio: 'la classifica: chi è davanti',
+  scontro: 'uno contro uno: gli scontri diretti di una lega',
+  tabellone: 'l’eliminazione: il tabellone di una lega',
+  lampo: 'l’arena a tempo: una partita dopo l’altra',
 });
 
 /**

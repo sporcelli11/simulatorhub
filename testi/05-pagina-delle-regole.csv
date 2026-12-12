@@ -15,16 +15,16 @@
 05-pagina-delle-regole#5c69fd39,Pagina delle regole (cornice),titolo,Altre regole ({1}),,Lascia {1}: il programma ci mette un valore. {1} = adv.length | titolo: al massimo 3 parole
 05-pagina-delle-regole#0e246bf1,Pagina delle regole (cornice),pulsante,Torna alle regole classiche,,pulsante: al massimo 2 parole
 05-pagina-delle-regole#9aa35876,Pagina delle regole (cornice),frase,"Calmo: il computer aspetta il doppio, prese e annunci restano in vista il doppio.",,
-05-pagina-delle-regole#2b3a4f83,Pagina delle regole (cornice),titolo,Ritmo,,titolo: al massimo 3 parole | compare 2 volte
+05-pagina-delle-regole#2b3a4f83,Pagina delle regole (cornice),etichetta,Ritmo,,compare 3 volte
 05-pagina-delle-regole#c82c13b2,Pagina delle regole (cornice),etichetta,Normale,,
 05-pagina-delle-regole#5f363095,Pagina delle regole (cornice),etichetta,Calmo,,
 05-pagina-delle-regole#73311e6a,Pagina delle regole (cornice),frase,"Scaduto il tempo, il computer fa la mossa al posto tuo. Poi giochi ancora tu.",,
 05-pagina-delle-regole#c8746d6b,Pagina delle regole (cornice),etichetta,Senza fretta,,
 05-pagina-delle-regole#91768f04,Pagina delle regole (cornice),etichetta,30 secondi,,
 05-pagina-delle-regole#540cd522,Pagina delle regole (cornice),etichetta,1 minuto,,
-05-pagina-delle-regole#0245c4e8,Pagina delle regole (cornice),titolo,Tempo per mossa,,titolo: al massimo 3 parole | compare 2 volte
+05-pagina-delle-regole#0245c4e8,Pagina delle regole (cornice),etichetta,Tempo per mossa,,compare 3 volte
 05-pagina-delle-regole#75a73e3a,Pagina delle regole (cornice),frase,Chi rientra riprende subito il suo posto.,,
-05-pagina-delle-regole#07789131,Pagina delle regole (cornice),titolo,Se qualcuno si scollega,,titolo: al massimo 3 parole | compare 2 volte
+05-pagina-delle-regole#07789131,Pagina delle regole (cornice),frase,Se qualcuno si scollega,,compare 3 volte
 05-pagina-delle-regole#182442d1,Pagina delle regole (cornice),etichetta,Aspettiamo,,
 05-pagina-delle-regole#4c7e00d3,Pagina delle regole (cornice),frase,Gioca il computer dopo 1 minuto,,
 05-pagina-delle-regole#62558fb7,Pagina delle regole (cornice),frase,Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi fare tu.,,

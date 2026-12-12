@@ -42,5 +42,5 @@ button.bg-punta, button.bg-barra, button.bg-fuori { cursor: pointer; -webkit-tap
 .bg-p1 { grid-area: 1 / 1; } .bg-p3 { grid-area: 1 / 3; } .bg-p4 { grid-area: 2 / 1; } .bg-p5 { grid-area: 2 / 2; }
 .bg-p6 { grid-area: 2 / 3; } .bg-p7 { grid-area: 3 / 1; } .bg-p9 { grid-area: 3 / 3; }
 .bg-nota { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); }
-.bg-nota b { color: var(--oro-400); font: 400 var(--fs-5)/1.2 var(--font-titoli); }
+.bg-nota b { color: var(--oro-400); font: var(--peso-titolo) var(--fs-5)/1.2 var(--font-titoli); }
 .bg-colore { display: flex; align-items: center; justify-content: center; gap: .5em; margin: .3em 0; font-size: var(--fs-2); color: var(--testo-2); }

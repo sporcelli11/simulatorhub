@@ -10,12 +10,12 @@
 .do-posto .chi-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .do-conti { display: flex; gap: .4em; }
 .do-scoperte { display: flex; flex-wrap: wrap; gap: 3px; --do-w: 4.6vh; }
-.do-chiuso { font: 400 var(--fs-3)/1.2 var(--font-titoli); color: var(--oro-400); }
+.do-chiuso { font: var(--peso-titolo) var(--fs-3)/1.2 var(--font-titoli); color: var(--oro-400); }
 .do-centro { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; }
 .do-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5vh; max-width: 100%; }
 .do-fila.do-m { --do-w: 7.4vh; } .do-fila.do-s { --do-w: 6vh; } .do-fila.do-xs { --do-w: 5vh; }
 .do-vuota, .do-nota, .do-esito { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); display: flex; align-items: center; gap: .8em; }
-.do-esito { color: var(--avorio); font: 400 var(--fs-5)/1.2 var(--font-titoli); }
+.do-esito { color: var(--avorio); font: var(--peso-titolo) var(--fs-5)/1.2 var(--font-titoli); }
 .do-esito b { color: var(--oro-400); font-weight: inherit; }
 
 /* la tessera */

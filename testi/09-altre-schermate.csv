@@ -2,6 +2,8 @@
 09-altre-schermate#475fbfbf,Altro · guardia,etichetta,Tocca a te,,compare 2 volte
 09-altre-schermate#ace4488a,Altro · guardia,etichetta,Partita in corso,,
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
+09-altre-schermate#9e67d322,Altro · info,etichetta,Spiega: {1},,Lascia {1}: il programma ci mette un valore. {1} = di
+09-altre-schermate#85c0cbda,Altro · info,etichetta,Spiega,,
 09-altre-schermate#b44892b7,Altro · prova-tavolo,nome,Tu,,compare 2 volte
 09-altre-schermate#636e6cf3,Altro · prova-tavolo,errore,giro di prova: {1},,Lascia {1}: il programma ci mette un valore. {1} = msg.t | DA CONTROLLARE: forse non è un testo che si vede
 09-altre-schermate#34bc51ea,Altro · prova-tavolo,etichetta,Nonna Ada,,
@@ -27,5 +29,5 @@
 09-altre-schermate#78269bfb,Altro · prova,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.i + 1 · {2} = p.n"
 09-altre-schermate#3aff263a,Altro · prova,voce per lettore di schermo,Ricomincia il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#e99fbe4d,Altro · prova,voce per lettore di schermo,Chiudi il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
-09-altre-schermate#53848d73,Altro · tovaglie,titolo,Tovaglia,,titolo: al massimo 3 parole | compare 2 volte
+09-altre-schermate#53848d73,Altro · tovaglie,etichetta,Tovaglia,,compare 3 volte
 09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,

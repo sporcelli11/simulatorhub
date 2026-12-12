@@ -11,7 +11,8 @@ import { ICON, LOGO } from './icons.js';
 import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, sezioneHTML } from './dati.js';
 import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
-import { regoleHTML, comeSiGiocaHTML, provaInvitoHTML } from './regole.js';
+import { regoleHTML, comeSiGiocaHTML, provaInvitoHTML, apribile } from './regole.js';
+import { puntoInfo } from './info.js';
 import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
 import { animaleSVG } from './animali.js';
 import { riquadroCamminoHTML } from './premi.js';
@@ -204,10 +205,10 @@ function menuCatalogo(oggi){
 function menuCategoria(id){
   const famiglie = (cat) => {
     const list = giochiDi(cat);
-    return [...new Set(list.map((g) => g.famiglia))].map((f) => `<section class="famiglia" aria-labelledby="fam-${f}"><h2 id="fam-${f}">${FAMIGLIE[f].name}</h2><p class="nota">${FAMIGLIE[f].nota}</p>
+    return [...new Set(list.map((g) => g.famiglia))].map((f) => `<section class="famiglia" aria-labelledby="fam-${f}"><h2 id="fam-${f}"><span>${FAMIGLIE[f].name}</span>${puntoInfo(FAMIGLIE[f].nota, { di: FAMIGLIE[f].name })}</h2>
       <div class="griglia">${list.filter((g) => g.famiglia === f).map((g) => tile(g)).join('')}</div></section>`).join('');
   };
-  const parte = (cat, titolo) => { const s = scaffaleDi(cat); return `${titolo ? `<h2 class="titolo-scaffale">${s.name}</h2>` : ''}<p class="intro">${s.intro}</p>${famiglie(cat)}
+  const parte = (cat, titolo) => { const s = scaffaleDi(cat); return `${titolo ? `<h2 class="titolo-scaffale">${s.name}</h2>` : ''}${famiglie(cat)}
     ${cat === 'classici' ? `<p class="nota presto-riga">${stato('in-arrivo')}<span>Ramino</span></p>` : ''}${s.piede ? `<p class="nota">${s.piede}</p>` : ''}`; };
   if (!id) return `<div class="pagina categoria">${testa('Tutti i giochi')}<main class="contenuto">${SCAFFALI_PRONTI.map((c) => parte(c, true)).join('')}${presto()}</main></div>`;
   return `<div class="pagina categoria" data-categoria="${id}">${testa(scaffaleDi(id).name)}<main class="contenuto">${parte(id, false)}</main></div>`;
@@ -228,7 +229,7 @@ function menuGioco(id){
       <div class="scheda-fascia" aria-hidden="true">${mazzettoHTML(g)}</div>
       <h1>${g.name}</h1>
       <p class="scheda-frase">${esc(g.tagline)}</p>
-      ${datiHTML([giocatori(g, { lunga: true }), ready && durata(g, { lunga: true }), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'dati', tag: 'ul' })}
+      ${datiHTML([giocatori(g), ready && durata(g), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'dati dati-etichette', tag: 'ul' })}
     </div>
     ${azione}
     ${ready ? sezioneHTML('come-si-gioca', 'Come si gioca', `${comeSiGiocaHTML(id)}${provaInvito(id)}`, { classe: 'scheda-dettagli',
@@ -267,13 +268,13 @@ function menuMazzo(){
   // giochi francesi come nota in fondo
   return `<div class="pagina mazzo">${testa('Il tuo mazzo')}<main class="contenuto">
     ${sezioneHTML('mazzo-carte', 'Che carte vedi', `<div class="scelta-mazzo">${deckPickerHTML()}</div>
-    <p class="nota">Burraco e Scala 40 si giocano sempre con il mazzo francese.</p>`, { nota: 'Solo su questo telefono' })}</main></div>`;
+    `, { nota: puntoInfo('Vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.', { di: 'Che carte vedi' }) })}</main></div>`;
 }
 // Come funziona (scelta D9, passi della Home ripensata del 07/12): tre passi con icone, poi le domande vere (revisione UX del 06/12)
 const PASSI = [
   ['carte', 'Scegli il gioco', ''],
   ['persone', 'Con gli amici o contro il computer', ''],
-  ['condividi', 'Invita', 'Con il QR, il link o il codice.'],
+  ['condividi', 'Invita', ''],
 ];
 function menuCome(){
   const dom = [
@@ -290,7 +291,7 @@ function menuCome(){
   const link = (href, ico, testo) => `<a class="voce-link" href="${href}" data-nav>${ICON[ico]}<span>${testo}</span></a>`;
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
     ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
-    ${sezioneHTML('come-domande', 'Domande', `<dl class="parole domande">${dom.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>`)}
+    ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
     ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'Il tuo cammino')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${link('#/testi/privacy', 'occhio', 'Informativa sui dati')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
       <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>

@@ -299,8 +299,9 @@ test('menu: «Torna al tavolo» comincia con la parola che si vede; la scheda le
   assert.match(html, /<span class="nastrino" role="img" aria-label="È tempo di feste"><svg class="ico" data-ico="feste"/);
   assert.match(html, /aria-label="Briscola: 2, 3 o 4 giocatori, circa 20-30 minuti"[\s\S]*?<span class="dati-riga gioco-dati" aria-hidden="true">/);
   const scheda = menuScreen({ view: 'gioco', id: 'briscola' }).html;
-  assert.match(scheda, /<ul class="dati-riga dati"><li><span class="dato"><svg class="ico" data-ico="persone"[^>]*>.*?<\/svg><span>2, 3 o 4 giocatori<\/span>/);
-  assert.match(scheda, /<span>circa 20-30 minuti<\/span>/);
+  // i dati della scheda sono etichette corte (redesign/17): «2-4» e «20-30'» per l'occhio, la frase intera al lettore di schermo
+  assert.match(scheda, /<ul class="dati-riga dati dati-etichette"><li><span class="dato"><svg class="ico" data-ico="persone"[^>]*>.*?<\/svg><span aria-hidden="true">2-4<\/span><span class="solo-voce">2, 3 o 4 giocatori<\/span>/);
+  assert.match(scheda, /<span class="solo-voce">circa 20-30 minuti<\/span>/);
   assert.match(scheda, /data-ico="carte"[^>]*>.*?<\/svg><span>Mazzo napoletano<\/span>/);
 });
 

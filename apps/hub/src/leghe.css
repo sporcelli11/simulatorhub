@@ -16,11 +16,11 @@
 .lega-voce-coppa { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900); }
 .lega-voce-coppa .ico { width: 1.5rem; height: 1.5rem; }
 .lega-voce-testo { display: grid; flex: 1 1 auto; min-width: 0; gap: .125rem; }
-.lega-voce-testo b { font: 400 var(--fs-4)/1.1 var(--font-titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lega-voce-testo b { font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lega-voce-testo .dati-riga { gap: .125rem .875rem; }
 /* «fino a domani, 23:00», «inizia sab 12 dic, 21:15»: nell'elenco a 360 px il dato più lungo va a capo invece di uscire */
 .lega-voce-testo .dato { white-space: normal; }
-.lega-voce .lega-voce-codice { flex: none; font: 400 var(--fs-3)/1 var(--font-titoli); letter-spacing: .08em; color: var(--attenzione-testo); }
+.lega-voce .lega-voce-codice { flex: none; font: var(--peso-titolo) var(--fs-3)/1 var(--font-titoli); letter-spacing: .08em; color: var(--attenzione-testo); }
 .codice-lega { margin-top: 0; }
 .codice-lega .casella { width: 2.25rem; }
 
@@ -54,7 +54,7 @@
 .scelta-lega .carta { --cw: 1.375rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
 .scelta-lega > span.con-carta > .ico { width: 1.25rem; height: 1.25rem; }
 .scelta-lega small { font-weight: var(--peso-testo); font-size: var(--fs-2); }
-.scelta-lega b { font: 400 var(--fs-3)/1.1 var(--font-titoli); }
+.scelta-lega b { font: var(--peso-titolo) var(--fs-3)/1.1 var(--font-titoli); }
 .scelta-lega input:checked + span { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
 .scelta-lega input:focus-visible + span { outline: 3px solid var(--fuoco); outline-offset: 2px; }
 .scelta-lega input:disabled + span { color: var(--testo-2); box-shadow: inset 0 0 0 2px var(--linea); cursor: default; opacity: .55; }
@@ -98,14 +98,14 @@
 .classifica-lega li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; grid-template-areas: "pos nome punti" "pos dati punti"; align-items: center; column-gap: .75rem;
   min-height: 3.5rem; padding: .375rem .875rem .375rem .5rem; border-radius: var(--r-2, .75rem); background: var(--incasso); }
 .classifica-lega li.io { box-shadow: inset 0 0 0 2px var(--oro-400); }
-.cl-pos { grid-area: pos; position: relative; display: grid; place-items: center; height: 2.5rem; font: 400 var(--fs-4)/1 var(--font-numeri); color: var(--testo-2); }
+.cl-pos { grid-area: pos; position: relative; display: grid; place-items: center; height: 2.5rem; font: var(--peso-numeri) var(--fs-4)/1 var(--font-numeri); color: var(--testo-2); }
 .classifica-lega li.primo .cl-pos { color: var(--attenzione-testo); }
 /* la persona (pedina, nome, «tu»); sotto vinte e partite; a destra i punti con la loro parola */
 .cl-nome { grid-area: nome; flex-wrap: nowrap; }
-.classifica-lega .persona-nome { font: 400 var(--fs-4)/1.1 var(--font-titoli); }
+.classifica-lega .persona-nome { font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); }
 .cl-dati { grid-area: dati; gap: 0 .75rem; padding-left: calc(2.75rem + .5rem); }   /* sotto il nome, non sotto la pedina (2,75rem, partita.css) */
 .cl-punti { grid-area: punti; display: grid; justify-items: center; color: var(--testo); }
-.cl-punti b { font: 400 var(--fs-5)/1 var(--font-numeri); }
+.cl-punti b { font: var(--peso-numeri) var(--fs-5)/1 var(--font-numeri); }
 .cl-punti small { font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); color: var(--testo-2); }
 .classifica-lega li.io .cl-punti b { color: var(--attenzione-testo); }
 /* vinte e partite separate dal punto, come nelle altre righe di dati («1 vinta · 1 partita») */
@@ -116,7 +116,7 @@
    più di 270 px), il QR va sotto; sugli schermi più stretti di 360 px il codice si rimpicciolisce con la larghezza e,
    come ultima difesa, va a capo invece di uscire di lato. */
 .lega-invito .invito-riga { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
-.codice-grande { min-width: 0; max-width: 100%; margin: 0; font: 400 var(--fs-7)/1 var(--font-titoli); font-size: min(var(--fs-7), 12.5vw); letter-spacing: .1em;
+.codice-grande { min-width: 0; max-width: 100%; margin: 0; font: var(--peso-titolo) var(--fs-7)/1 var(--font-titoli); font-size: min(var(--fs-7), 12.5vw); letter-spacing: .1em;
   overflow-wrap: anywhere; color: var(--attenzione-testo); }
 .qr-lega { flex: none; width: 6.5rem; height: 6.5rem; padding: .375rem; border-radius: .5rem; background: var(--bianco); }
 .qr-lega svg { display: block; width: 100%; height: 100%; }
@@ -127,7 +127,7 @@
 .partite-lega li.annullata { opacity: .62; }
 .partite-lega li.annullata .lp-righe { text-decoration: line-through; }
 .lp-testa { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; }
-.lp-testa b { font: 400 var(--fs-3)/1.1 var(--font-titoli); }
+.lp-testa b { font: var(--peso-titolo) var(--fs-3)/1.1 var(--font-titoli); }
 .lp-testa .dato-quando { margin-left: auto; font-size: var(--fs-2); color: var(--testo-2); }
 .lp-righe { display: flex; flex-wrap: wrap; gap: .25rem .875rem; font-size: var(--fs-2); }
 .lp-righe .io { font-weight: var(--peso-forte); }
@@ -139,7 +139,7 @@
 .albo-lega { list-style: none; margin: 0; padding: 0; display: grid; gap: .375rem; }
 .albo-lega li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .125rem .75rem; padding: .625rem .875rem; border-radius: var(--r-2, .75rem); background: var(--incasso); }
 .albo-quando { grid-column: 1 / -1; font-size: var(--fs-1); color: var(--testo-2); text-transform: capitalize; }
-.albo-lega b { font: 400 var(--fs-4)/1.1 var(--font-titoli); color: var(--attenzione-testo); }
+.albo-lega b { font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); color: var(--attenzione-testo); }
 .albo-lega .dati-riga { align-self: center; justify-content: flex-end; gap: 0 .75rem; }
 
 .lega-admin { padding: var(--spazio-2); border-radius: var(--r-2, .75rem); box-shadow: inset 0 0 0 2px var(--linea); }
@@ -154,7 +154,7 @@
 /* il formato della gara, il calendario degli scontri diretti, il tabellone, le sfide dell'arena */
 .lega-formula { margin: 0; }
 .lega-formula b { color: var(--avorio); }
-.giornata summary { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; font: 400 var(--fs-3)/1.2 var(--font-titoli); }
+.giornata summary { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; font: var(--peso-titolo) var(--fs-3)/1.2 var(--font-titoli); }
 .incontri { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .375rem; }
 .incontro { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; margin: 0; padding: .5rem .75rem; border-radius: var(--r-2, .75rem); background: var(--incasso); }
 .incontro.io { box-shadow: inset 0 0 0 2px var(--oro-400); }
@@ -204,14 +204,14 @@
 .spiega-salta { color: var(--avorio); }
 .spiega-disegno { align-self: center; display: flex; align-items: center; justify-content: center; width: 6rem; height: 6rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900); border: 3px solid var(--inchiostro-900); box-shadow: 0 6px 0 var(--inchiostro-900); }
 .spiega-disegno .ico { width: 3rem; height: 3rem; }
-.leghe-spiega .spiega-titolo { margin: var(--sp-3) 0 0; text-align: center; font: 400 1.875rem/1.1 var(--font-titoli); color: var(--avorio); }
+.leghe-spiega .spiega-titolo { margin: var(--sp-3) 0 0; text-align: center; font: var(--peso-titolo) 1.875rem/1.1 var(--font-titoli); color: var(--avorio); }
 .spiega-frase { margin: 0; text-align: center; font: var(--peso-testo) var(--fs-3)/1.4 var(--font-testi); color: var(--testo); }
 .spiega-schede { list-style: none; margin: var(--sp-2) 0 0; padding: .25rem 1rem; display: grid; border-radius: var(--r-3); background: var(--incasso); }
 .spiega-scheda { display: flex; align-items: center; gap: .875rem; padding: .75rem 0; border-top: 1px solid var(--linea); }
 .spiega-scheda:first-child { border-top: 0; }
 .spiega-ico { flex: none; display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: rgba(255, 248, 234, .1); color: var(--oro-400); }
 .spiega-ico .ico { width: 1.5rem; height: 1.5rem; }
-.spiega-ico b { font: var(--peso-display) var(--fs-4)/1 var(--font-numeri); }
+.spiega-ico b { font: var(--peso-numeri) var(--fs-4)/1 var(--font-numeri); }
 .spiega-testo { display: grid; gap: .125rem; min-width: 0; }
 .spiega-testo b { font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); color: var(--testo); }
 .spiega-testo span { font: var(--peso-testo) var(--fs-2)/1.35 var(--font-testi); color: var(--testo-2); }
@@ -229,14 +229,14 @@
 .leghe-invito-ico { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900); }
 .leghe-invito-ico .ico { width: 1.625rem; height: 1.625rem; }
 .leghe-invito-testo { flex: 1 1 auto; display: grid; gap: .125rem; min-width: 0; }
-.leghe-invito-testo b { font: 400 var(--fs-4)/1.2 var(--font-titoli); color: var(--avorio); }
+.leghe-invito-testo b { font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); color: var(--avorio); }
 .leghe-invito-testo span { font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
 .leghe-invito > .ico { flex: none; width: 1.5rem; height: 1.5rem; color: var(--oro-400); }
 /* ---------- la pagina di una lega e «Crea una lega» in ordine (punto 8 degli appunti dell'11/12, redesign/15) ----------
    Ogni domanda è una scheda incassata nel panno con il suo titolo (Lilita 20); dentro, le righe non hanno un fondo
    loro: le divide un filo. Le voci in grassetto (17), le note chiare e piccole (15). Chi guarda resta segnato d'oro. */
 .lega .lega-sezione, .lega-nuova .gruppo-lega { padding: .875rem 1rem 1rem; border-radius: var(--r-3); background: var(--incasso); }
-.lega .lega-sezione > h2, .lega .lega-sezione h2 { font: 400 var(--fs-4)/1.2 var(--font-titoli); color: var(--avorio); }
+.lega .lega-sezione > h2, .lega .lega-sezione h2 { font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); color: var(--avorio); }
 .lega .lega-sezione .nota, .lega-nuova .gruppo-lega .nota { font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); color: var(--testo-2); text-align: left; }
 .lega .classifica-lega, .lega .partite-lega { gap: 0; }
 .lega .classifica-lega li, .lega .partite-lega li { border-radius: 0; background: transparent; padding-left: 0; padding-right: 0; border-top: 1px solid var(--linea); }
@@ -246,5 +246,5 @@
 .lega .classifica-lega .persona-nome { font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
 .lega .lega-chiusura { font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); color: var(--testo-2); text-align: center; }
 .lega-nuova .gruppo-lega { display: grid; }
-.lega-nuova .gruppo-lega legend { float: left; width: 100%; margin: 0 0 .25rem; font: 400 var(--fs-4)/1.2 var(--font-titoli); color: var(--avorio); }
+.lega-nuova .gruppo-lega legend { float: left; width: 100%; margin: 0 0 .25rem; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); color: var(--avorio); }
 .lega-nuova .gruppo-lega legend + * { clear: both; }

@@ -17,35 +17,32 @@
 06-leghe#f9b03a90,Leghe,voce per lettore di schermo,Apri la lega,,"si sente, non si vede: parole intere, niente sigle"
 06-leghe#43090ad3,Leghe,frase,"Non ha una data. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario.",,
 06-leghe#f9ce5430,Leghe,titolo,Che cos’è,,titolo: al massimo 3 parole
-06-leghe#0174a713,Leghe,frase,"Una classifica solo vostra: tu, i tuoi amici e le partite che giocate insieme.",,
+06-leghe#fbb5378e,Leghe,frase,Una classifica solo vostra.,,
 06-leghe#f67e7b9b,Leghe,etichetta,Tra amici,,
-06-leghe#57b573b7,Leghe,frase,"Si entra con un codice, senza account. Fino a {1} persone.",,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.membri
+06-leghe#7fe72fcc,Leghe,frase,"Con un codice, senza account. Fino a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.membri
 06-leghe#24cf5e9c,Leghe,etichetta,I vostri giochi,,
-06-leghe#ce1016f7,Leghe,frase,"Li sceglie chi crea la lega: Briscola, Scopa, Burraco e gli altri.",,
+06-leghe#02084c8f,Leghe,frase,Li sceglie chi crea la lega.,,
 06-leghe#7cb56918,Leghe,frase,Una sera o tre mesi,,
-06-leghe#811ba095,Leghe,frase,Decidete voi quando comincia e quando finisce.,,
+06-leghe#1a60feac,Leghe,frase,Inizio e fine li decidete voi.,,
 06-leghe#50cba09d,Leghe,titolo,Come funziona,,titolo: al massimo 3 parole
-06-leghe#2c318b3c,Leghe,frase,"Tre passi, poi si gioca come sempre.",,
 06-leghe#d0e4adb2,Leghe,etichetta,Crea la lega,,compare 2 volte
-06-leghe#cfd30f5b,Leghe,frase,"Scegli i giochi, il formato, l’inizio e la fine.",,
+06-leghe#5044fe1b,Leghe,frase,"Giochi, formato, inizio e fine.",,
 06-leghe#c1a3b92f,Leghe,etichetta,Manda il codice,,
 06-leghe#6e92265d,Leghe,frase,Gli amici entrano con un nome.,,
 06-leghe#1e4dac45,Leghe,frase,Giocate per la lega,,
-06-leghe#c9beef5c,Leghe,frase,Dalla pagina della lega si apre il suo tavolo: a fine partita arrivano i punti.,,
+06-leghe#f864f11b,Leghe,frase,A fine partita arrivano i punti.,,
 06-leghe#ea8ee6a6,Leghe,titolo,Che cosa ci fai,,titolo: al massimo 3 parole
-06-leghe#12c22920,Leghe,frase,Scegli come si gareggia. La classifica si aggiorna a ogni partita.,,
-06-leghe#87e964a2,Leghe,frase,Ogni partita dà punti. Vince chi ne ha di più alla fine.,,
-06-leghe#8fd84ec9,Leghe,frase,"Ognuno contro ognuno, una volta, con un calendario.",,
+06-leghe#68031d53,Leghe,frase,Vince chi fa più punti.,,
+06-leghe#ee6dac7c,Leghe,frase,"Ognuno contro ognuno, una volta.",,
 06-leghe#f3e02a7b,Leghe,frase,"Chi perde esce, fino alla finale.",,
-06-leghe#cafb5b36,Leghe,frase,"Una partita dopo l’altra, finché scade il tempo.",,
+06-leghe#a5693cb1,Leghe,frase,Una partita dopo l’altra.,,
 06-leghe#1dd97386,Leghe,titolo,Perché entrare,,titolo: al massimo 3 parole
-06-leghe#6ec1db4d,Leghe,frase,"Con una lega le vostre partite fanno classifica, sera dopo sera.",,
 06-leghe#12c53c2d,Leghe,etichetta,Ogni partita conta,,
-06-leghe#999c3c66,Leghe,frase,Le partite tra voi danno punti di lega.,,
+06-leghe#a6ed25f1,Leghe,frase,Dà punti di lega.,,
 06-leghe#a15a08f2,Leghe,etichetta,L’albo d’oro,,
 06-leghe#6592b207,Leghe,frase,Chi vince la lega resta scritto.,,
 06-leghe#7406ba98,Leghe,etichetta,Solo per gioco,,
-06-leghe#d0d4d955,Leghe,frase,Mai denaro e mai premi: la classifica e basta.,,
+06-leghe#46fd9db3,Leghe,frase,Mai denaro e mai premi.,,
 06-leghe#2ad4a49f,Leghe,voce per lettore di schermo,Schermata {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = k · {2} = tot | si sente, non si vede: parole intere, niente sigle"
 06-leghe#42805b15,Leghe,pulsante,Salta,,pulsante: al massimo 2 parole
 06-leghe#387c6e22,Leghe,etichetta,Crea una lega,,compare 3 volte
@@ -60,6 +57,7 @@
 06-leghe#7d29120a,Leghe,etichetta,Guarda come funziona,,
 06-leghe#0b40ca6e,Leghe,domanda,Hai il codice?,,
 06-leghe#8c4cb671,Leghe,etichetta,Codice della lega,,
+06-leghe#e31e4ba6,Leghe,etichetta,Lega Desco{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo(LEGA_PUBBLICA, { di: 'Lega Desco' })"
 06-leghe#2aea47af,Leghe,etichetta,Lega Desco,,
 06-leghe#c810e106,Leghe,etichetta,Le regole,,
 06-leghe#a08ad54f,Leghe,titolo,Leggi le 4 regole,,titolo: al massimo 3 parole
@@ -75,16 +73,24 @@
 06-leghe#c6b6702f,Leghe,etichetta,Ora{1},,Lascia {1}: il programma ci mette un valore. {1} = soloVoce(di)
 06-leghe#2a050b31,Leghe,etichetta,Inizio,,
 06-leghe#226d7ec9,Leghe,etichetta,Fine,,
+06-leghe#d31f2da1,Leghe,etichetta,Somma i punti,,
+06-leghe#38631b63,Leghe,etichetta,Vinci +3,,compare 2 volte
+06-leghe#a6a7558d,Leghe,etichetta,Pari +1,,compare 3 volte
+06-leghe#56bcbb1d,Leghe,etichetta,Chi perde esce,,
+06-leghe#2e80a460,Leghe,etichetta,Vinci +2,,
+06-leghe#ac0daf20,Leghe,etichetta,Altri 0,,
+06-leghe#12bf2456,Leghe,etichetta,Ultimo +1,,
+06-leghe#589bf4c4,Leghe,etichetta,Ogni posto +1,,
 06-leghe#107aead9,Leghe,frase,"Sempre aperta, senza fine",,
 06-leghe#774b9895,Leghe,etichetta,Nome della lega,,
 06-leghe#1b6db394,Leghe,testo nel campo vuoto,La briscola del giovedì,,
 06-leghe#08c41107,Leghe,etichetta,Il tuo nome,,compare 3 volte
 06-leghe#abb4ac22,Leghe,titolo,Quando si gioca,,titolo: al massimo 3 parole
-06-leghe#94bb3412,Leghe,titolo,Giochi che contano,,titolo: al massimo 3 parole
-06-leghe#f1a3777c,Leghe,frase,I giochi di Natale contano solo in una lega di {1} ore al massimo.,,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.serataMax / 3600e3 | compare 2 volte
-06-leghe#c25b742e,Leghe,titolo,Formato,,titolo: al massimo 3 parole
-06-leghe#e8c6e59b,Leghe,frase,"Scontri diretti, eliminazione e arena vogliono una fine; l’arena dura al massimo {1} ore.",,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.serataMax / 3600e3
+06-leghe#94bb3412,Leghe,etichetta,Giochi che contano,,compare 2 volte
+06-leghe#c25b742e,Leghe,etichetta,Formato,,compare 2 volte
 06-leghe#8b797797,Leghe,titolo,Punti,,titolo: al massimo 3 parole
+06-leghe#f1a3777c,Leghe,frase,I giochi di Natale contano solo in una lega di {1} ore al massimo.,,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.serataMax / 3600e3 | compare 2 volte
+06-leghe#e8c6e59b,Leghe,frase,"Scontri diretti, eliminazione e arena vogliono una fine; l’arena dura al massimo {1} ore.",,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.serataMax / 3600e3
 06-leghe#74dbca40,Leghe,frase,Apro la lega…,,
 06-leghe#24b3dcff,Leghe,etichetta,Lega,,compare 3 volte
 06-leghe#385b9e4d,Leghe,etichetta,Lega non trovata,,
@@ -99,22 +105,26 @@
 06-leghe#e4453e40,Leghe,etichetta,partita,,compare 2 volte
 06-leghe#39aecb16,Leghe,etichetta,partite,,compare 2 volte
 06-leghe#2e6f68c3,Leghe,etichetta,nessuna partita,,
-06-leghe#e68277a3,Leghe,titolo,Classifica,,titolo: al massimo 3 parole | compare 2 volte
+06-leghe#765065c4,Leghe,titolo,Classifica{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo(regolaClassifica(l), { di: 'Classifica' }) | titolo: al massimo 3 parole"
+06-leghe#e68277a3,Leghe,etichetta,Classifica,,compare 2 volte
 06-leghe#66a19aa7,Leghe,frase,"3 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde. A pari punti: i punti negli incontri tra chi è pari, poi più vittorie.",,
 06-leghe#e8a0b691,Leghe,frase,"2 punti a chi vince, 1 a testa se finisce pari, 0 a chi perde. A pari punti: più vittorie, poi meno partite giocate.",,
 06-leghe#57e8d494,Leghe,frase,"{1} A pari punti: più vittorie, poi meno partite giocate.",,Lascia {1}: il programma ci mette un valore. {1} = esc(FORMATI[l.formato]?.spiega || '')
 06-leghe#a7f4fcc6,Leghe,titolo,Giornata {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = i + 1 · {2} = i === g.corrente ? ` ${stato('in-corso')}` : '' | titolo: al massimo 3 parole"
-06-leghe#df824e6b,Leghe,titolo,Calendario,,titolo: al massimo 3 parole | compare 2 volte
+06-leghe#5aea4c0e,Leghe,titolo,Calendario{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Conta la partita a due tra chi si incontra nel calendario,… | titolo: al massimo 3 parole"
 06-leghe#d81377ba,Leghe,frase,"Conta la partita a due tra chi si incontra nel calendario, in qualsiasi giornata.",,
+06-leghe#df824e6b,Leghe,etichetta,Calendario,,compare 2 volte
 06-leghe#88b521ad,Leghe,etichetta,Da decidere,,
 06-leghe#e73052d0,Leghe,etichetta,passa senza giocare,,
 06-leghe#f0e96a1c,Leghe,etichetta,{1}: si rigioca,,Lascia {1}: il programma ci mette un valore. {1} = x.pari === 1 ? 'finita pari una volta' : `finita pari ${x.pari} volte`
 06-leghe#c22891b9,Leghe,frase,finita pari una volta,,
 06-leghe#7c6fe366,Leghe,etichetta,finita pari {1} volte,,Lascia {1}: il programma ci mette un valore. {1} = x.pari
-06-leghe#87a9c823,Leghe,titolo,Tabellone,,titolo: al massimo 3 parole | compare 2 volte
+06-leghe#b3291c10,Leghe,titolo,Tabellone{1},,Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Conta la partita a due tra chi si incontra nel tabellone. … | titolo: al massimo 3 parole
 06-leghe#f1183de6,Leghe,frase,Conta la partita a due tra chi si incontra nel tabellone. Se finisce pari si rigioca.,,
-06-leghe#fd915332,Leghe,titolo,Prossime sfide,,titolo: al massimo 3 parole
+06-leghe#87a9c823,Leghe,etichetta,Tabellone,,compare 2 volte
+06-leghe#71a4092c,Leghe,titolo,Prossime sfide{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Chi finisce una partita ne inizia subito un’altra, contro … | titolo: al massimo 3 parole"
 06-leghe#d456e246,Leghe,frase,"Chi finisce una partita ne inizia subito un’altra, contro chi gli è vicino in classifica.",,
+06-leghe#fd915332,Leghe,etichetta,Prossime sfide,,
 06-leghe#5e793db6,Leghe,etichetta,il calendario,,compare 4 volte
 06-leghe#8e86caf2,Leghe,etichetta,il tabellone,,compare 4 volte
 06-leghe#5386662e,Leghe,frase,"{1}{2} lo prepara chi organizza, quando ci siete tutti.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = cosa[0].toUpperCase() · {2} = cosa.slice(1)"
@@ -134,9 +144,10 @@
 06-leghe#21cf99a9,Leghe,titolo,Ultime partite,,titolo: al massimo 3 parole
 06-leghe#2a1513b5,Leghe,etichetta,Edizione {1},,Lascia {1}: il programma ci mette un valore. {1} = a.edizione
 06-leghe#ff585585,Leghe,etichetta,Albo d’oro,,
-06-leghe#6aeea4c3,Leghe,titolo,Invita,,titolo: al massimo 3 parole
-06-leghe#908a8660,Leghe,frase,Chi ha il codice entra con un nome. Niente account.,,
+06-leghe#bf5ad4e4,Leghe,titolo,Invita{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Chi ha il codice entra con un nome. Niente account.', { di… | titolo: al massimo 3 parole"
 06-leghe#741be3a1,Leghe,etichetta,Manda il link,,
+06-leghe#908a8660,Leghe,frase,Chi ha il codice entra con un nome. Niente account.,,
+06-leghe#6aeea4c3,Leghe,etichetta,Invita,,
 06-leghe#8801f05d,Leghe,etichetta,Codice della lega: {1},,Lascia {1}: il programma ci mette un valore. {1} = [...l.code].join(' ')
 06-leghe#ff4aa1c7,Leghe,frase,ha creato la lega,,
 06-leghe#46aeced7,Leghe,etichetta,entra nella lega,,

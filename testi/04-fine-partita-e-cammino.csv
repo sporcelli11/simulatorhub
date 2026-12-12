@@ -37,8 +37,8 @@
 04-fine-partita-e-cammino#d2db3505,Fine partita · il cammino,etichetta,Vale,,
 04-fine-partita-e-cammino#04adeeb1,Fine partita · il cammino,etichetta,Vinta,,
 04-fine-partita-e-cammino#2750c7a5,Fine partita · il cammino,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle"
-04-fine-partita-e-cammino#046b80b7,Fine partita · il cammino,titolo,Il tuo cammino,,titolo: al massimo 3 parole
-04-fine-partita-e-cammino#c38000c9,Fine partita · il cammino,etichetta,{1} punti su {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = lv.dentro · {2} = lv.serve"
+04-fine-partita-e-cammino#046b80b7,Fine partita · il cammino,titolo,Il tuo cammino,,titolo: al massimo 3 parole | compare 2 volte
+04-fine-partita-e-cammino#6d35a0a7,Fine partita · il cammino,voce per lettore di schermo,punti su {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv.serve | si sente, non si vede: parole intere, niente sigle"
 04-fine-partita-e-cammino#689daf8e,Fine partita · il cammino,titolo,Traguardi,,titolo: al massimo 3 parole
 04-fine-partita-e-cammino#8fec46fd,Fine partita · il cammino,frase,Resta su questo telefono e non entra nelle classifiche.,,
 04-fine-partita-e-cammino#14834ce5,Fine partita · il cammino,titolo,I tuoi giochi,,titolo: al massimo 3 parole

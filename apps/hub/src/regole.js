@@ -12,6 +12,7 @@ import { haProva } from '../../../games/prove.js';
 import { cardName } from '../../../packages/engine/src/cards.js';
 import { cardHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
+import { puntoInfo } from './info.js';
 import { datiHTML, giocatori, durata } from './dati.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -93,9 +94,9 @@ export function opzioniHTML(rules, options, { seats = null } = {}){
   const base = all.filter((x) => !x.o.advanced && x.ok), adv = all.filter((x) => x.o.advanced);
   const group = ({ k, o, ok }) => {
     const cur = options?.[k] === undefined ? o.default : options[k];
-    return `<fieldset class="opzione ${ok ? '' : 'spenta'}" data-k="opt-${k}"><legend>${esc(optLabel(o, k))}</legend>
+    return `<fieldset class="opzione ${ok ? '' : 'spenta'}" data-k="opt-${k}"><legend><span>${esc(optLabel(o, k))}</span>${puntoInfo(o.help, { di: optLabel(o, k) })}</legend>
       <div class="pillole" role="radiogroup" aria-label="${esc(optLabel(o, k))}">${o.values.map((v) => `<button type="button" class="pillola" role="radio" aria-checked="${same(cur, v)}" data-opt="${esc(k)}" data-val="${esc(JSON.stringify(v))}" ${ok ? '' : 'disabled'}>${cartaSeme(o, v)}<span>${esc(optName(o, v))}</span>${same(v, o.default) ? DI_SOLITO : ''}</button>`).join('')}</div>
-      ${o.help ? `<p class="nota">${esc(o.help)}</p>` : ''}${ok ? '' : `<p class="nota">${esc(soloSe(rules, o, seats, options))}</p>`}</fieldset>`;
+      ${ok ? '' : `<p class="nota">${esc(soloSe(rules, o, seats, options))}</p>`}</fieldset>`;
   };
   if (!all.length) return '<p class="nota">Nessuna variante da scegliere.</p>';
   return `<div class="opzioni">${base.map(group).join('')}
@@ -111,9 +112,8 @@ export const RITMO_NOTA = 'Calmo: il computer aspetta il doppio, prese e annunci
 /** Le pillole del ritmo, per il capotavola nel foglio delle regole (data-act="ritmo", main.js). */
 export function ritmoHTML(ritmo = 'normale'){
   const pill = (v, nome) => `<button type="button" class="pillola" role="radio" aria-checked="${ritmo === v}" data-act="ritmo" data-val="${v}"><span>${nome}</span>${v === 'normale' ? DI_SOLITO : ''}</button>`;
-  return `<fieldset class="opzione" data-k="opt-ritmo"><legend>Ritmo</legend>
-    <div class="pillole" role="radiogroup" aria-label="Ritmo">${pill('normale', 'Normale')}${pill('calmo', 'Calmo')}</div>
-    <p class="nota">${RITMO_NOTA}</p></fieldset>`;
+  return `<fieldset class="opzione" data-k="opt-ritmo"><legend><span>Ritmo</span>${puntoInfo(RITMO_NOTA, { di: 'Ritmo' })}</legend>
+    <div class="pillole" role="radiogroup" aria-label="Ritmo">${pill('normale', 'Normale')}${pill('calmo', 'Calmo')}</div></fieldset>`;
 }
 
 /** Il tempo per mossa (fase 10; services/table/src/table.js, TEMPI_MOSSA): come il ritmo non è una regola del gioco,
@@ -122,9 +122,8 @@ export const TEMPO_NOTA = 'Scaduto il tempo, il computer fa la mossa al posto tu
 export const TEMPO_NOMI = Object.freeze({ 0: 'Senza fretta', 30: '30 secondi', 60: '1 minuto' });
 export function tempoHTML(tempo = 0){
   const pill = (v) => `<button type="button" class="pillola" role="radio" aria-checked="${tempo === v}" data-act="tempo" data-val="${v}"><span>${TEMPO_NOMI[v]}</span>${v === 0 ? DI_SOLITO : ''}</button>`;
-  return `<fieldset class="opzione" data-k="opt-tempo"><legend>Tempo per mossa</legend>
-    <div class="pillole" role="radiogroup" aria-label="Tempo per mossa">${pill(0)}${pill(30)}${pill(60)}</div>
-    ${tempo ? `<p class="nota">${TEMPO_NOTA}</p>` : ''}</fieldset>`;
+  return `<fieldset class="opzione" data-k="opt-tempo"><legend><span>Tempo per mossa</span>${puntoInfo(TEMPO_NOTA, { di: 'Tempo per mossa' })}</legend>
+    <div class="pillole" role="radiogroup" aria-label="Tempo per mossa">${pill(0)}${pill(30)}${pill(60)}</div></fieldset>`;
 }
 
 /** Computer al posto di chi manca (G13; services/table/src/table.js, table.sostituto): come il ritmo non è una regola
@@ -133,9 +132,8 @@ export function tempoHTML(tempo = 0){
 export const SOSTITUTO_NOTA = 'Chi rientra riprende subito il suo posto.';
 export function sostitutoHTML(si = false){
   const pill = (v, nome) => `<button type="button" class="pillola" role="radio" aria-checked="${si === v}" data-act="sostituto" data-val="${v ? 'si' : 'no'}"><span>${nome}</span>${v ? '' : DI_SOLITO}</button>`;
-  return `<fieldset class="opzione" data-k="opt-sostituto"><legend>Se qualcuno si scollega</legend>
-    <div class="pillole" role="radiogroup" aria-label="Se qualcuno si scollega">${pill(false, 'Aspettiamo')}${pill(true, 'Gioca il computer dopo 1 minuto')}</div>
-    ${si ? `<p class="nota">${SOSTITUTO_NOTA}</p>` : ''}</fieldset>`;
+  return `<fieldset class="opzione" data-k="opt-sostituto"><legend><span>Se qualcuno si scollega</span>${puntoInfo(SOSTITUTO_NOTA, { di: 'Se qualcuno si scollega' })}</legend>
+    <div class="pillole" role="radiogroup" aria-label="Se qualcuno si scollega">${pill(false, 'Aspettiamo')}${pill(true, 'Gioca il computer dopo 1 minuto')}</div></fieldset>`;
 }
 
 // le carte in ordine di forza o di valore, disegnate con il mazzo scelto (solo dove aiuta)
@@ -202,7 +200,7 @@ function puntiHTML(gd){
 export const provaInvitoHTML = (id, { nuova = false } = {}) => (haProva(id) ? `<p class="prova-invito"><a class="bt primario" href="#/prova/${id}" ${nuova ? 'target="_blank" rel="noopener"' : 'data-nav'}>${ICON.gioca}<span>Fai un giro di prova</span></a></p>` : '');
 
 /** Una sezione che si apre (chiusa all'inizio): il titolo è il pulsante. */
-const apribile = (k, titolo, corpo, classe = '') => `<details class="regole-apri${classe ? ` ${classe}` : ''}" id="${k}" data-k="${k}"><summary><span>${esc(titolo)}</span></summary><div class="regole-corpo">${corpo}</div></details>`;
+export const apribile = (k, titolo, corpo, classe = '') => `<details class="regole-apri${classe ? ` ${classe}` : ''}" id="${k}" data-k="${k}"><summary><span>${esc(titolo)}</span></summary><div class="regole-corpo">${corpo}</div></details>`;
 
 /**
  * Le regole di un gioco, sempre nello stesso ordine, dal più importante: in una riga (tre dati e la frase del

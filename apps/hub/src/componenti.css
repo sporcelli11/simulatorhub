@@ -32,7 +32,7 @@
 button.bt, a.bt, label.bt { --fondo: var(--oro-400); --spessore: var(--oro-spessore); --su: var(--inchiostro-900);
   display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; height: auto; min-height: var(--pulsante-grande); padding: 0 var(--spazio-3);
   border: 0; border-radius: var(--r-bt); background: var(--fondo); color: var(--su); box-shadow: 0 6px 0 var(--spessore);
-  font: 400 var(--fs-pulsante)/1.05 var(--font-titoli); font-synthesis: none; text-align: center; text-decoration: none;
+  font: var(--peso-titolo) var(--fs-pulsante)/1.05 var(--font-titoli); font-synthesis: none; text-align: center; text-decoration: none;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-rapido) var(--curva-arrivo); }
 .bt .ico { width: 1.625rem; height: 1.625rem; flex: none; }
@@ -63,19 +63,19 @@ button.bt:disabled, .bt[aria-disabled="true"] { --fondo: var(--incasso); --su: v
 /* chip: scelta corta sul panno (filo d'oro, Lilita 18) */
 .chip { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: var(--bersaglio); min-height: var(--bersaglio); padding: 0 .875rem; border: 0; border-radius: var(--r-pillola);
   background: var(--incasso); box-shadow: inset 0 0 0 2px var(--oro-400); color: var(--oro-400);
-  font: 400 1.125rem/1 var(--font-titoli); font-synthesis: none; text-decoration: none; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+  font: var(--peso-titolo) 1.125rem/1 var(--font-titoli); font-synthesis: none; text-decoration: none; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .chip .ico { width: 1.25rem; height: 1.25rem; }
 .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--oro-400); color: var(--inchiostro-900); }
 
 /* conta: pillola dei conti (punti, carte, gettoni), 40 px, numero in Lilita 19 e icona d'oro */
 .conta { display: inline-flex; align-items: center; gap: .375rem; height: 2.5rem; padding: 0 .75rem; border-radius: var(--r-pillola);
-  background: rgba(0, 0, 0, .25); color: var(--testo); font: 400 var(--fs-conta)/1 var(--font-numeri); font-synthesis: none; white-space: nowrap; }
+  background: rgba(0, 0, 0, .25); color: var(--testo); font: var(--peso-numeri) var(--fs-conta)/1 var(--font-numeri); font-synthesis: none; white-space: nowrap; }
 .conta .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
 
 /* nastro: chi ha vinto, «Tocca a te». Le code stanno fuori dal nastro (niente z-index negativi: restano visibili sopra
    qualunque fondo) e scendono di 6 px, come piegate dietro */
 .nastro { position: relative; display: inline-block; margin: 0 .875rem; padding: .75rem 1.875rem; border-radius: .375rem;
-  background: var(--oro-400); color: var(--inchiostro-900); font: 400 1.375rem/1 var(--font-titoli); font-synthesis: none; text-align: center; }
+  background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-titolo) 1.375rem/1 var(--font-titoli); font-synthesis: none; text-align: center; }
 .nastro::before, .nastro::after { content: ""; position: absolute; top: .375rem; width: .875rem; height: 100%; background: var(--oro-spessore); }
 .nastro::before { left: -.875rem; -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 50%); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 50%); }
 .nastro::after { right: -.875rem; -webkit-clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%); clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%); }
@@ -111,7 +111,7 @@ button.bt:disabled, .bt[aria-disabled="true"] { --fondo: var(--incasso); --su: v
 @media (hover: hover) { .gioco:hover { transform: translateY(-2px); } }
 .gioco-fascia { display: flex; align-items: flex-end; justify-content: center; height: 6.5rem; background: var(--tinta-gioco); overflow: hidden; }
 .gioco-fascia .emblema { align-self: center; }
-.gioco-nome { font: 400 var(--fs-nome-gioco)/1.1 var(--font-titoli); font-synthesis: none; padding: .75rem .75rem .375rem; }
+.gioco-nome { font: var(--peso-titolo) var(--fs-nome-gioco)/1.1 var(--font-titoli); font-synthesis: none; padding: .75rem .75rem .375rem; }
 /* i dati della scheda: la fila di dati.js (.dati-riga, più sotto) con le misure della scheda (selettori doppi: la
    regola comune viene dopo nel file) */
 .dati-riga.gioco-dati { flex-wrap: nowrap; gap: .75rem; margin: auto 0 0; padding: 0 .75rem .875rem; white-space: nowrap;
@@ -133,7 +133,7 @@ button.bt:disabled, .bt[aria-disabled="true"] { --fondo: var(--incasso); --su: v
 .emblema .em-dorso { transform: rotate(84deg) translateX(10%); margin-left: calc(var(--cw) * -.1); }
 .emblema-tombola { flex-direction: column; gap: var(--sp-1); }
 .tombola-numero { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--crema-50); color: var(--feste-800);
-  font: var(--peso-display) 1.3rem/1 var(--font-numeri); box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .3); }
+  font: var(--peso-numeri) 1.3rem/1 var(--font-numeri); box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .3); }
 .tombola-riga { display: flex; gap: 2px; background: var(--crema-50); padding: 2px; border-radius: 3px; }
 .tombola-riga i { font: normal var(--peso-forte) .8125rem/1 var(--font-numeri); color: var(--inchiostro-900); width: 1.6rem; text-align: center; padding: 2px 0; background: var(--oro-200); border-radius: 2px; }
 .emblema-scritta { position: relative; }
@@ -164,7 +164,7 @@ dialog.dialogo.chiude { animation: scende var(--dur-base) var(--curva-uscita) fo
 dialog.dialogo.chiude::backdrop { animation: schiarisce var(--dur-base) var(--curva-uscita) forwards; }
 @keyframes schiarisce { to { opacity: 0; } }
 @keyframes scende { to { opacity: 0; transform: translateY(1rem); } }
-dialog.dialogo h2 { font: 400 var(--fs-titolo-piccolo)/1.1 var(--font-titoli); margin: 0 var(--sp-7) var(--spazio-2) 0; }
+dialog.dialogo h2 { font: var(--peso-titolo) var(--fs-titolo-piccolo)/1.1 var(--font-titoli); margin: 0 var(--sp-7) var(--spazio-2) 0; }
 /* nei fogli chiari: il vetro, le pillole e i chip su crema */
 dialog.dialogo .bt.vetro { --fondo: var(--crema-200); --spessore: var(--crema-300); --su: var(--inchiostro-900); box-shadow: 0 6px 0 var(--spessore); }
 dialog.dialogo .bt.vetro:active { box-shadow: 0 2px 0 var(--spessore); }
@@ -257,7 +257,7 @@ svg.animale { display: block; width: 100%; height: 100%; pointer-events: none; }
 .passi { list-style: none; counter-reset: passo; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-3); }
 .passi li { counter-increment: passo; position: relative; padding-left: 2.75rem; min-height: 2.25rem; }
 .passi li::before { content: counter(passo); position: absolute; left: 0; top: -.1rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900);
-  display: grid; place-items: center; font: var(--peso-display) var(--fs-3)/1 var(--font-numeri); }
+  display: grid; place-items: center; font: var(--peso-numeri) var(--fs-3)/1 var(--font-numeri); }
 .parole { margin: 0; display: grid; gap: var(--sp-2); }
 .parole dt { font-weight: var(--peso-display); font-family: var(--font-titoli); }
 .parole dd { margin: 0; color: var(--testo-2); }
@@ -276,7 +276,7 @@ svg.animale { display: block; width: 100%; height: 100%; pointer-events: none; }
 .dati-riga > li { display: inline-flex; margin: 0; }
 .dato { display: inline-flex; align-items: center; gap: .3em; min-width: 0; white-space: nowrap; cursor: default; }
 .dato .ico { width: 1.15em; height: 1.15em; flex: none; color: var(--oro-400); }
-.dato-codice { color: var(--attenzione-testo); font-family: var(--font-numeri); font-weight: 400; font-synthesis: none; letter-spacing: .12em; }
+.dato-codice { color: var(--attenzione-testo); font-family: var(--font-numeri); font-weight: var(--peso-numeri); font-synthesis: none; letter-spacing: .12em; }
 /* il ritmo del tavolo (dati.js, ritmoTavolo): un dato senza icona, nel colore dei dati, staccato dalla frase accanto */
 .dato-ritmo { color: var(--testo-2); }
 /* (c) stato: un rettangolo piatto (i chip sono pillole con il filo d'oro), una parola o due, colore fisso per tono */
