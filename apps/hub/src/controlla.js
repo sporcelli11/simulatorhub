@@ -102,7 +102,7 @@ export function controllaHTML(st, { e, racc }){
   const date = mostraCarte(st.prova.game) && racc.date.length ? `<section class="controllo-carte" aria-labelledby="controllo-carte-titolo"><h3 id="controllo-carte-titolo">Le carte date</h3>
     ${racc.date.map((d, i) => `<details class="dettagli"${i ? '' : ' open'}><summary>${parola} ${i + 1}</summary><ul class="prese-semi">
       ${d.posti.map((h, p) => (h.length ? fila(nome(p), h) : '')).join('')}${d.tavola?.length ? fila('In tavola', d.tavola) : ''}${d.briscola?.length ? fila('Briscola', d.briscola) : ''}</ul></details>`).join('')}</section>`
-    : `<p class="nota">In ${esc(gameInfo(st.prova.game)?.name || '')} qui non vedi ${NON_MOSTRA[st.prova.game] || 'le carte'}: il controllo delle mosse vale lo stesso.</p>`;
+    : `<p class="nota">In ${esc(gameInfo(st.prova.game)?.name || '')} non vedrai ${NON_MOSTRA[st.prova.game] || 'le carte'}, ma il controllo delle mosse funziona comunque.</p>`;
   const numero = st.prova.seme.match(/.{8}/g).join(' ');
   return `<ul class="controlli">${righe}</ul>${chi}${date}
     <p class="controllo-numero"><span>Numero di partenza</span><span class="dato-codice">${numero}</span></p>`;

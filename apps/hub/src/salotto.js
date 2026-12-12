@@ -277,7 +277,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
     { nota: cambiate ? 'cambiate' : '', azione: `<button class="btn testo sezione-azione" type="button" data-act="${capo ? 'regole-tavolo' : 'regole'}" aria-label="Tutte le regole">Tutte</button>` });
   const giocatori = (nota, dopo = '') => sezioneHTML('giocatori', 'Giocatori', `${elenco}${dopo}`, { nota, classe: 'sezione-tavolo' });
   if (!capo){
-    const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `Il via lo dà ${esc(nomeCapo)}` : `${esc(nomeCapo)} prepara il tavolo`;
+    const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `${esc(nomeCapo)} dà il via alla partita.` : `${esc(nomeCapo)} prepara il tavolo`;
     const prontoBt = g && ok ? `<button class="bt pronto-bt" type="button" data-act="pronto" data-val="${pronto ? 'no' : 'si'}" aria-pressed="${pronto}">${ICON.spunta}<span>Sono pronto</span></button>` : '';
     return `<div class="salotto salotto-tavolo">${bars}${testa(r, g, false)}
       ${giocatori(manca)}
@@ -292,7 +292,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', 
   if (st.table.sfida){
     return `<div class="salotto salotto-tavolo salotto-sfida">${bars}${testa(r, g, true, { codice: false })}
       <h1 class="titolo-schermo sfida-titolo">${ICON.medaglia}<span>Sfida del giorno</span></h1>
-      <p class="stato" role="status">Stesse carte per tutti. Conta la prima di oggi.</p>
+      <p class="stato" role="status">Tutti ricevono le stesse carte. Per la classifica conta solo la prima partita di oggi.</p>
       ${dove}
       <div class="tondi">${tondo('regole', 'regole', 'Regole')}</div>
       <button class="bt rosso via-bt" type="button" data-act="via">${ICON.gioca}<span>Via!</span></button>
@@ -334,7 +334,7 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '', animal
   const i = st.table.members.findIndex((m) => m.capo), capo = st.table.members[i];
   // una riga sola (09 §2): chi apre sarà capotavola (la prima volta la frase, con la corona); chi entra vede, nella
   // sezione «Al tavolo», di chi è il tavolo: la sua pedina e il segno «capotavola» (il colore è quello dell'ovale)
-  const frase = apre ? `${ICON.corona}<span>Sarai il capotavola</span>` : capo ? `${persona({ nome: capo.name, colore: coloreMembro(capo, i), animale: capo.animale, capo: true })}` : 'Le tue carte le vedi solo tu';
+  const frase = apre ? `${ICON.corona}<span>Sarai il capotavola</span>` : capo ? `${persona({ nome: capo.name, colore: coloreMembro(capo, i), animale: capo.animale, capo: true })}` : 'Solo tu puoi vedere le tue carte.';
   return `<div class="salotto pagina-nome">${bars}
     <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
     <form class="centro-modulo modulo-nome" data-form="nome" novalidate>
@@ -372,7 +372,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '', attesa = false } 
   return `<div class="salotto pagina-attesa">${bars}
     ${g ? `<header class="salotto-testa"><span class="barra-vuoto"></span>${chipGioco(g, false)}<span class="barra-vuoto"></span></header>` : ''}
     <div class="centro-modulo"><h1 class="titolo-schermo">Partita in corso</h1>
-      <p class="nota con-segni">${ICON.clessidra}<span>Ti siedi alla prossima: tieni aperta la pagina</span></p>
+      <p class="nota con-segni">${ICON.clessidra}<span>Ti unirai alla prossima partita. Tieni aperta questa pagina.</span></p>
       ${riprendiHTML(st, postiDaRiprendere(st), attesa)}
       ${nome ? `<p class="nota chi-sei"><span class="chi-sei-parola">Entri come</span>${persona({ nome, colore: st.table.members.length + 1, io: true })}<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button></p>` : `<form class="modulo-nome" data-form="nome" novalidate><label class="campo"><span>Intanto scrivi il tuo nome</span>
         <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" required></label><button class="bt" type="submit">${ICON.entra}<span>Aspetto qui</span></button><p class="errore" role="alert" hidden></p></form>`}
@@ -384,13 +384,13 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '', attesa = false } 
 export function aspettaHTML(r, st, g, { bars = '' } = {}){
   return `<div class="salotto pagina-attesa">${bars}${testa(r, g, false)}
     <section class="ovale" aria-label="Al tavolo: ${st.table.members.length}">${pedineHTML(st, { posti: Math.min(st.table.members.length, 8) })}</section>
-    <p class="stato" role="status">${ICON.clessidra}<span>Ti siedi alla prossima partita</span></p>
+    <p class="stato" role="status">${ICON.clessidra}<span>Ti unirai alla prossima partita.</span></p>
     ${g ? `<div class="tondi">${tondo('regole', 'regole', 'Regole')}</div>` : ''}</div>`;
 }
 
 /** Tavolo non trovato (04 §3.16): solo dopo un 404 vero del tavolo (net.js). Sulla TV niente «Riscrivi il codice»,
  *  che porta a sedersi come giocatore: si torna all'inizio. Il codice come dato, letto lettera per lettera. */
 export const goneHTML = (code, { tv = false } = {}) => `<div class="salotto pagina-attesa"><div class="centro-modulo"><h1 class="titolo-schermo">Tavolo non trovato</h1>
-  <p class="nota">Nessun tavolo ha il codice ${dato({ valore: code, voce: [...String(code)].join(' '), classe: 'dato-codice' })}</p>
+  <p class="nota">Non c’è nessun tavolo con il codice ${dato({ valore: code, voce: [...String(code)].join(' '), classe: 'dato-codice' })}.</p>
   ${tv ? `<a class="bt" href="#/">${ICON.indietro}<span>Torna all’inizio</span></a>` : `<a class="bt" href="#/entra">${ICON.entra}<span>Riscrivi il codice</span></a><a class="btn testo" href="#/">Torna all’inizio</a>`}</div></div>`;
 

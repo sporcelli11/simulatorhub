@@ -65,7 +65,7 @@ test('il codice del tavolo di casa non è un codice di tavolo', () => {
 
 test('senzaRete: un fetch che non arriva a nessun server, non un errore del server', () => {
   assert.equal(senzaRete(new TypeError('Failed to fetch')), true);
-  assert.equal(senzaRete(new Error('Non riesco ad aprire un tavolo. Riprova tra poco.')), false);
+  assert.equal(senzaRete(new Error('Non riesco ad aprire il tavolo. Riprova tra poco.')), false);
 });
 
 test('una Briscola contro il computer arriva in fondo senza rete, e la vista non ha le carte del computer', async () => {

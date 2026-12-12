@@ -346,7 +346,7 @@ test('tavolo: le carte le ridà il capotavola; se è scollegato il primo collega
   assert.equal(table.botAt, null, 'il computer non ridà le carte al posto delle persone');
   const r = await handle(table, bruno, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: both });
   assert.equal(r.error, 'capotavola');
-  assert.equal(r.msg, 'Le carte le dà Anna.');
+  assert.equal(r.msg, 'Anna deve distribuire le carte.');
   assert.equal(table.match.state.phase, 'smazzata', 'la mano non riparte');
   // la TV e chi non è seduto non hanno mosse
   assert.deepEqual(stateFor(table, { role: 'tv' }, { games, online: both }).legal, []);
@@ -354,7 +354,7 @@ test('tavolo: le carte le ridà il capotavola; se è scollegato il primo collega
   const onlyBruno = new Set([bruno.id]);
   assert.deepEqual(stateFor(table, bruno, { games, online: onlyBruno }).legal, [{ type: 'avanti' }]);
   assert.deepEqual(stateFor(table, anna, { games, online: onlyBruno }).legal, []);
-  assert.equal((await handle(table, anna, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: onlyBruno })).msg, 'Le carte le dà Bruno.');
+  assert.equal((await handle(table, anna, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: onlyBruno })).msg, 'Bruno deve distribuire le carte.');
   // nessuno collegato (o chi ospita non lo dice): resta il capotavola
   assert.deepEqual(stateFor(table, anna, { games }).legal, [{ type: 'avanti' }]);
   assert.deepEqual(stateFor(table, bruno, { games }).legal, []);
@@ -378,7 +378,7 @@ test('tavolo: Sette e mezzo, le carte le dà il banco anche se è il computer; c
   S.banco = 1;
   assert.deepEqual(stateFor(table, bruno, { games, online: all }).legal, [{ type: 'avanti' }]);
   assert.deepEqual(stateFor(table, anna, { games, online: all }).legal, [{ type: 'chiudi' }]);
-  assert.equal((await handle(table, bruno, { t: 'mossa', action: { type: 'chiudi' } }, { games, now, online: all })).msg, 'La partita la chiude Anna.');
+  assert.equal((await handle(table, bruno, { t: 'mossa', action: { type: 'chiudi' } }, { games, now, online: all })).msg, 'Anna deve chiudere la partita.');
   // banco al computer: prima di questa correzione il tavolo si fermava (al capotavola restava solo «chiudi»)
   S.banco = 2;
   table.botAt = now;
@@ -464,7 +464,7 @@ test('tavolo: in partita il capotavola che non torna passa il ruolo, e con il ru
   // Anna rientra: ora le carte le dà Bruno, che è il capotavola
   assert.deepEqual(stateFor(table, anna, { games, online: both }).legal, []);
   assert.deepEqual(stateFor(table, bruno, { games, online: both }).legal, [{ type: 'avanti' }]);
-  assert.equal((await handle(table, anna, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: both })).msg, 'Le carte le dà Bruno.');
+  assert.equal((await handle(table, anna, { t: 'mossa', action: { type: 'avanti' } }, { games, now, online: both })).msg, 'Bruno deve distribuire le carte.');
 });
 
 test('tavolo: «Usa questo schermo come tavolo» (esci prima della TV): il ruolo passa subito a chi è collegato, il posto non resta (#4)', async () => {
@@ -524,7 +524,7 @@ test('tavolo: via e «esci» quasi insieme, il via arriva prima: il posto resta 
   assert.notEqual(s.me.seat, null);
   const r = await handle(table, bruno, { t: 'esci' }, { games, now: 2100, online: on });
   assert.equal(r.error, 'iniziata');
-  assert.equal(r.msg, 'Durante la partita il tuo posto resta: puoi rientrare.');
+  assert.equal(r.msg, 'Il tuo posto resta riservato per tutta la partita: puoi rientrare quando vuoi.');
   assert.equal(r.changed, false);
   assert.ok(bruno.id, 'il collegamento di Bruno resta legato al suo posto');
   assert.deepEqual(table.members.map((m) => m.name), ['Carla', 'Bruno']);

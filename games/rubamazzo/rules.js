@@ -119,7 +119,7 @@ export default {
     // decisione dell'utente G13: «No, solo carte uguali» di base (le fonti più sicure, non le più numerose)
     somma: { default: false, values: [false, true], advanced: false,
       label: 'Si prende per somma?', names: { false: 'No, solo carte uguali', true: 'Sì, come a scopa' },
-      help: 'Sì: prendi dalla tavola anche le carte che sommate fanno il valore della tua, come a scopa. Se c’è la carta uguale, prendi quella. Per rubare un mazzetto serve la carta uguale.' },
+      help: 'Sì: puoi prendere anche più carte che, sommate, raggiungono il valore della tua, come a Scopa. Se c’è una carta dello stesso valore, prendi quella. Per rubare un mazzetto, invece, serve una carta uguale a quella in cima.' },
     obbligo: { default: 'chi', values: ['chi', 'carta'], advanced: true,
       label: 'Chi deve prendere?', names: { chi: 'Chi può prendere', carta: 'Solo la carta giocata' },
       help: 'Chi può prendere: se una tua carta prende dalla tavola, devi fare una presa. Solo la carta giocata: scegli tu la carta; se quella prende dalla tavola, deve prendere.' },

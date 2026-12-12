@@ -42,13 +42,13 @@ test('estrazione: trova i testi noti di menu, regole, opzioni ed errori del tavo
   // label, names e help di una option di rules.js
   assert.equal(riga(dati, 'Quante smazzate?', '10-gioco-briscola').tipo, 'opzione (domanda)');
   assert.equal(riga(dati, 'Al meglio di 3', '10-gioco-briscola').tipo, 'opzione (scelta)');
-  assert.match(riga(dati, 'In tre si gioca con 39 carte, così ognuno ne ha lo stesso numero. Cambia solo quale carta resta fuori.').tipo, /spiegazione/);
+  assert.match(riga(dati, 'In tre si gioca con 39 carte, così tutti ricevono lo stesso numero di carte. Cambia solo quale carta viene tolta dal mazzo.').tipo, /spiegazione/);
   // un messaggio di RuleError e un errore di table.js
   assert.equal(riga(dati, 'Non è il tuo turno.', '10-gioco-briscola').tipo, 'errore');
   assert.equal(riga(dati, 'Hai già il tuo posto.', '90-').tipo, 'errore');
   // catalogo, pagina HTML, voce per il lettore di schermo, app Android
-  assert.equal(riga(dati, 'Tre carte in mano. La briscola batte gli altri semi.').tipo, 'frase del gioco');
-  assert.equal(riga(dati, 'Per giocare serve JavaScript attivo.').occ[0].file, 'apps/hub/index.html');
+  assert.equal(riga(dati, 'Ogni giocatore ha 3 carte. La briscola batte le carte degli altri semi.').tipo, 'frase del gioco');
+  assert.equal(riga(dati, 'Per giocare devi attivare JavaScript nel browser.').occ[0].file, 'apps/hub/index.html');
   assert.equal(riga(dati, 'Carte prese', '10-gioco-briscola').tipo, 'voce per lettore di schermo');
   assert.ok(riga(dati, 'Collega la TV', '50-'));
 });
@@ -224,10 +224,10 @@ test('applica: segnaposto spostati sì; nei template, negli attributi, nelle reg
     const prima = impronte(dir);
     const r = applica({ radice: dir, files: [csv(dir, [
       conNuovo(riga(dati, '{1} carte nel mazzo', '10-gioco-briscola'), 'Nel mazzo: {1} carte'),
-      conNuovo(riga(dati, 'Il tuo cammino: livello {1}'), 'Livello {1} del tuo "cammino"'),
+      conNuovo(riga(dati, 'I tuoi progressi: livello {1}'), 'Livello {1} del tuo "cammino"'),
       conNuovo(riga(dati, 'Non devi rispondere al seme: puoi giocare la carta che vuoi.'), 'Gioca la carta che vuoi.'),
       conNuovo(riga(dati, 'Per chiudere serve almeno un burraco.', '10-gioco-burraco'), 'Senza burraco non chiudi.'),
-      conNuovo(riga(dati, 'Per giocare serve JavaScript attivo.'), 'Attiva JavaScript per giocare.'),
+      conNuovo(riga(dati, 'Per giocare devi attivare JavaScript nel browser.'), 'Attiva JavaScript per giocare.'),
     ])] });
     assert.equal(r.saltati.length, 0, JSON.stringify(r.saltati));
     assert.equal(r.applicati.length, 5);

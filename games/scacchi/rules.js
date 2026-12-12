@@ -433,7 +433,7 @@ function apply(stato, posto, mossa){
       return s;
     case 'patta': {
       const motivo = pattaDisponibile(s);
-      if (!motivo || !uguali(mossa, { type: 'patta' })) throw new RuleError('Adesso non puoi chiedere la patta: serve la stessa posizione per la terza volta o 50 mosse senza prese e senza mosse di pedone.');
+      if (!motivo || !uguali(mossa, { type: 'patta' })) throw new RuleError('Non puoi chiedere la patta adesso. Puoi farlo solo se la stessa posizione si è ripetuta tre volte oppure se sono state giocate 50 mosse senza prese né mosse di pedone.');
       chiudi(s, motivo, null, { richiesta: posto });
       return s;
     }

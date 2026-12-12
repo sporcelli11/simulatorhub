@@ -2,15 +2,15 @@
 01-inizio-e-menu#191088d0,Chi sei,voce per lettore di schermo,Colore {1},,"Lascia {1}: il programma ci mette un valore. {1} = c | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#c1b71085,Chi sei,voce per lettore di schermo,Il tuo animale,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4bc8181d,Chi sei,voce per lettore di schermo,Il tuo colore,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#c0ac9b5a,Inizio e menu,errore,Senza rete si gioca solo contro il computer.,,
-01-inizio-e-menu#5fc62016,Inizio e menu,avviso,Tempo scaduto: ha giocato il computer.,,
+01-inizio-e-menu#dda66744,Inizio e menu,errore,Senza connessione puoi giocare solo contro il computer.,,
+01-inizio-e-menu#fd058dce,Inizio e menu,avviso,Il tempo è scaduto: il computer ha fatto la tua mossa.,,
 01-inizio-e-menu#433dde75,Inizio e menu,avviso,{1} ha lasciato: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.nome · {2} = l.interrotta ? 'partita finita' : 'gioca il computer'"
 01-inizio-e-menu#ef1cc4bc,Inizio e menu,avviso,partita finita,,
 01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
-01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
-01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
+01-inizio-e-menu#f7696805,Inizio e menu,frase,Il posto resta assegnato all’altro telefono.,,
+01-inizio-e-menu#d64d9cc2,Inizio e menu,frase,Sul nuovo telefono c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
 01-inizio-e-menu#a439e3e4,Inizio e menu,titolo,Passi il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
-01-inizio-e-menu#7d4a6212,Inizio e menu,frase,Le carte di {1} vanno lì. Il telefono di prima non apre più il posto.,,Lascia {1}: il programma ci mette un valore. {1} = m.name
+01-inizio-e-menu#389e4cdd,Inizio e menu,frase,Le carte di {1} passeranno al nuovo telefono. Da quello vecchio non potrai più accedere al tavolo.,,Lascia {1}: il programma ci mette un valore. {1} = m.name
 01-inizio-e-menu#2e1ea0cd,Inizio e menu,etichetta,Passa il posto,,
 01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,
 01-inizio-e-menu#b44892b7,Inizio e menu,nome,Tu,,
@@ -19,29 +19,29 @@
 01-inizio-e-menu#4a0065e3,Inizio e menu,frase,Collegamento…,,
 01-inizio-e-menu#35e33f9d,Inizio e menu,frase,Ti siedi al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = savedName().replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
 01-inizio-e-menu#0e3a2db0,Inizio e menu,titolo,Esci dalla partita?,,titolo: al massimo 3 parole
-01-inizio-e-menu#a579354f,Inizio e menu,frase,"Il tuo posto resta e, quando tocca a te, gli altri ti aspettano. Rientri con il codice {1} o dalla pagina d’inizio.",,Lascia {1}: il programma ci mette un valore. {1} = r.code
+01-inizio-e-menu#98db4dd0,Inizio e menu,frase,"Il tuo posto al tavolo resta riservato. Quando arriva il tuo turno, gli altri ti aspettano. Puoi rientrare con il codice {1} o dalla pagina iniziale.",,Lascia {1}: il programma ci mette un valore. {1} = r.code
 01-inizio-e-menu#0f701479,Inizio e menu,etichetta,Esci,,
 01-inizio-e-menu#f6e0318b,Inizio e menu,etichetta,Resta,,compare 3 volte
 01-inizio-e-menu#f679ccc1,Inizio e menu,titolo,Lasci il tavolo?,,titolo: al massimo 3 parole
-01-inizio-e-menu#832f6d18,Inizio e menu,frase,Potrai rientrare con il codice {1}.,,Lascia {1}: il programma ci mette un valore. {1} = r.code
-01-inizio-e-menu#39189f11,Inizio e menu,frase,Il capotavola diventa {1}.,,Lascia {1}: il programma ci mette un valore. {1} = next.name
+01-inizio-e-menu#9cd19332,Inizio e menu,frase,Puoi tornare alla partita inserendo il codice {1}.,,Lascia {1}: il programma ci mette un valore. {1} = r.code
+01-inizio-e-menu#872caf35,Inizio e menu,frase,{1} prende il posto del capotavola.,,Lascia {1}: il programma ci mette un valore. {1} = next.name
 01-inizio-e-menu#ee7493ce,Inizio e menu,etichetta,Lascia,,compare 2 volte
 01-inizio-e-menu#a8098096,Inizio e menu,titolo,Lasci la partita?,,titolo: al massimo 3 parole
-01-inizio-e-menu#2b2c8749,Inizio e menu,frase,Il computer gioca al tuo posto fino alla fine. In questa partita non rientri e non prendi punti.,,
-01-inizio-e-menu#b7833ac9,Inizio e menu,frase,"La partita finisce qui, per tutti.",,
+01-inizio-e-menu#17ae80ac,Inizio e menu,frase,"Se lasci la partita, il computer continuerà a giocare al posto tuo fino alla fine. Non potrai rientrare e non riceverai punti.",,
+01-inizio-e-menu#c63a6299,Inizio e menu,frase,La partita termina per tutti.,,
 01-inizio-e-menu#c7c009e2,Inizio e menu,etichetta,lascia,,
 01-inizio-e-menu#c75e7e5e,Inizio e menu,etichetta,esci,,
 01-inizio-e-menu#a1e16026,Inizio e menu,frase,Connessione persa. Riprova tra poco.,,
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
-01-inizio-e-menu#c3c97df5,Inizio e menu,avviso,Il codice è {1}: scrivilo su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = location.host"
+01-inizio-e-menu#aa16fbee,Inizio e menu,avviso,Inserisci il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = location.host"
 01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole
 01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,
 01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,
-01-inizio-e-menu#9001ae5d,Inizio e menu,errore,Nei codici non c’è la lettera O: forse è una Q?,,
-01-inizio-e-menu#0e1f4e2a,Inizio e menu,errore,Nei codici non c’è la lettera I: forse è una J o una L?,,
-01-inizio-e-menu#27baec77,Inizio e menu,errore,"Il codice ha cinque lettere, come ABCDE.",,
+01-inizio-e-menu#4062e16c,Inizio e menu,errore,Il codice non contiene la lettera O. Forse hai inserito una Q?,,
+01-inizio-e-menu#483c3201,Inizio e menu,errore,Il codice non contiene la lettera I. Forse hai inserito una J o una L?,,
+01-inizio-e-menu#73c35ada,Inizio e menu,errore,"Il codice deve contenere cinque lettere, per esempio ABCDE.",,
 01-inizio-e-menu#61c9e402,Inizio e menu,errore,Scrivi il tuo nome.,,compare 2 volte
-01-inizio-e-menu#24549bca,Inizio e menu,errore,Il codice del posto ha 4 cifre.,,
+01-inizio-e-menu#b57ba87a,Inizio e menu,errore,Il codice del posto deve contenere 4 cifre.,,
 01-inizio-e-menu#83c96810,Inizio e menu,etichetta,Indietro,,
 01-inizio-e-menu#55f9e89b,Inizio e menu,nome,Con gli amici,,
 01-inizio-e-menu#d81c901b,Inizio e menu,etichetta,Qui o lontani,,
@@ -57,7 +57,7 @@
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
-01-inizio-e-menu#1188aac4,Inizio e menu,voce per lettore di schermo,Il tuo cammino: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#9e26e074,Inizio e menu,voce per lettore di schermo,I tuoi progressi: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
 01-inizio-e-menu#287c9f97,Inizio e menu,voce per lettore di schermo,Desco: pagina d'inizio,,"si sente, non si vede: parole intere, niente sigle"
@@ -74,7 +74,7 @@
 01-inizio-e-menu#29321141,Inizio e menu,etichetta,In tanti,,
 01-inizio-e-menu#7153f16c,Inizio e menu,etichetta,Veloci,,
 01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#c41dfc60,Inizio e menu,frase,Nessun gioco così.,,
+01-inizio-e-menu#4cebdba0,Inizio e menu,frase,Non ci sono giochi con questi filtri.,,
 01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,compare 2 volte
 01-inizio-e-menu#b9f09bde,Inizio e menu,etichetta,Ramino,,
 01-inizio-e-menu#a91fc0cd,Inizio e menu,voce per lettore di schermo,Gioca a {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
@@ -86,40 +86,40 @@
 01-inizio-e-menu#c82c13b2,Inizio e menu,nome,Normale,,
 01-inizio-e-menu#e589303c,Inizio e menu,frase,Gioca bene.,,
 01-inizio-e-menu#f8b83dde,Inizio e menu,nome,Bravo,,
-01-inizio-e-menu#6c5409ba,Inizio e menu,frase,Si ricorda le carte uscite.,,
+01-inizio-e-menu#7ce6ef2a,Inizio e menu,frase,Tiene a mente le carte già uscite.,,
 01-inizio-e-menu#49044a17,Inizio e menu,etichetta,Entra al tavolo,,
 01-inizio-e-menu#07a29336,Inizio e menu,frase,Il codice del tavolo,,
 01-inizio-e-menu#20c8e5a2,Inizio e menu,etichetta,Il tuo mazzo,,compare 2 volte
 01-inizio-e-menu#0ff41ab4,Inizio e menu,etichetta,Che carte vedi,,compare 2 volte
-01-inizio-e-menu#3b2111f9,Inizio e menu,frase,Vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.,,
+01-inizio-e-menu#449670c3,Inizio e menu,frase,Questa scelta vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.,,
 01-inizio-e-menu#97a6ecfa,Inizio e menu,frase,Con gli amici o contro il computer,,
 01-inizio-e-menu#6aeea4c3,Inizio e menu,etichetta,Invita,,
 01-inizio-e-menu#5359b1ef,Inizio e menu,domanda,Chi è il capotavola?,,
-01-inizio-e-menu#785af79a,Inizio e menu,frase,"Chi apre il tavolo: sceglie gioco e regole, dà il via e decide se si gioca ancora. Se lascia il tavolo, il ruolo passa a chi è al tavolo da più tempo.",,
+01-inizio-e-menu#6bda8531,Inizio e menu,frase,"Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se se ne va, il ruolo passa a chi è al tavolo da più tempo.",,
 01-inizio-e-menu#bd5100ed,Inizio e menu,domanda,Ho un iPhone: posso usare la TV?,,
-01-inizio-e-menu#7a83f9d5,Inizio e menu,frase,"Sì, con AirPlay: la TV mostra lo schermo dell’iPhone, gli altri giocano dai loro telefoni.",,
-01-inizio-e-menu#3c5f7f03,Inizio e menu,frase,La TV non compare nell’elenco,,
-01-inizio-e-menu#93cb2026,Inizio e menu,frase,TV e telefono devono essere sulla stessa rete Wi‑Fi. Con Chrome su Android va meglio.,,Contiene uno spazio o un trattino che non va a capo
-01-inizio-e-menu#1fc3e05e,Inizio e menu,frase,Qualcuno è uscito durante la partita,,
-01-inizio-e-menu#855da57e,Inizio e menu,frase,Il suo posto resta: può rientrare con il codice.,,
-01-inizio-e-menu#68899ed3,Inizio e menu,domanda,C’è un tempo per il turno?,,
-01-inizio-e-menu#20c8ed35,Inizio e menu,frase,"No, pensa quanto vuoi.",,
+01-inizio-e-menu#4b7a31eb,Inizio e menu,frase,"Sì. Con AirPlay puoi mostrare sulla TV lo schermo dell’iPhone; gli altri giocatori usano i propri telefoni.",,
+01-inizio-e-menu#3696dea0,Inizio e menu,frase,La TV non compare nell’elenco.,,
+01-inizio-e-menu#6fd9e493,Inizio e menu,frase,Collega la TV e il telefono alla stessa rete Wi‑Fi. La connessione funziona meglio con Chrome su Android.,,Contiene uno spazio o un trattino che non va a capo
+01-inizio-e-menu#f0020004,Inizio e menu,frase,Un giocatore si è scollegato durante la partita.,,
+01-inizio-e-menu#e875a487,Inizio e menu,frase,Il giocatore mantiene il proprio posto e può rientrare usando il codice.,,
+01-inizio-e-menu#d72cc9fb,Inizio e menu,domanda,C’è un limite di tempo per ogni turno?,,
+01-inizio-e-menu#165aeb7e,Inizio e menu,frase,"No, prenditi tutto il tempo che ti serve.",,
 01-inizio-e-menu#6ae55ce0,Inizio e menu,domanda,Si gioca con il denaro?,,
-01-inizio-e-menu#19c29a45,Inizio e menu,frase,"No. Dove si punta, si usano gettoni che non si comprano e non si vincono.",,
+01-inizio-e-menu#2c81b736,Inizio e menu,frase,No. Anche nei giochi con puntate si usano solo gettoni senza valore: non puoi comprarli né vincerli.,,
 01-inizio-e-menu#99ebdeb5,Inizio e menu,etichetta,In tre passi,,
 01-inizio-e-menu#f4467cd1,Inizio e menu,etichetta,Domande,,
 01-inizio-e-menu#ef204ead,Inizio e menu,etichetta,Altro,,
 01-inizio-e-menu#b9e834bc,Inizio e menu,etichetta,Rivedi i suggerimenti,,
-01-inizio-e-menu#2d85e575,Inizio e menu,frase,Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.,,
-01-inizio-e-menu#046b80b7,Inizio e menu,etichetta,Il tuo cammino,,
+01-inizio-e-menu#297d7624,Inizio e menu,frase,Fatto. Alla prossima partita ti mostreremo di nuovo come trascinare le carte.,,
+01-inizio-e-menu#651f0f8d,Inizio e menu,etichetta,I tuoi progressi,,
 01-inizio-e-menu#998e7d67,Inizio e menu,frase,Tutti i giochi e le regole,,
 01-inizio-e-menu#08bcb7c1,Inizio e menu,etichetta,Informativa sui dati,,
 01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,
 01-inizio-e-menu#84b836b8,Inizio e menu,etichetta,Cerca aggiornamenti,,
 01-inizio-e-menu#a22ce9ca,Inizio · pagina e anteprima del link,descrizione della pagina,"Il telefono è la tua mano, la TV è il tavolo.",,
-01-inizio-e-menu#7adb10ab,Inizio · pagina e anteprima del link,descrizione della pagina,"Briscola, scopa, tombola e altri giochi italiani, dal browser. Con gli amici, anche sulla TV, o contro il computer.",,
-01-inizio-e-menu#34a81e42,Inizio · pagina e anteprima del link,frase,Per giocare serve JavaScript attivo.,,
+01-inizio-e-menu#a890e141,Inizio · pagina e anteprima del link,descrizione della pagina,"Briscola, scopa, tombola e tanti altri giochi italiani, direttamente dal browser. Gioca con gli amici, anche sulla TV, oppure contro il computer.",,
+01-inizio-e-menu#b753bde7,Inizio · pagina e anteprima del link,frase,Per giocare devi attivare JavaScript nel browser.,,
 01-inizio-e-menu#34eae83f,Avviso per i browser vecchi,titolo,Browser troppo vecchio,,titolo: al massimo 3 parole
-01-inizio-e-menu#ad08b7b4,Avviso per i browser vecchi,frase,"Desco non funziona con il browser di questa TV. Aggiorna il software della TV, oppure giocate dai telefoni: il tavolo si vede anche lì.",,
-01-inizio-e-menu#391524eb,Avviso per i browser vecchi,frase,"Desco non funziona con questo browser. Aggiornalo, oppure apri la pagina con un altro browser aggiornato: Chrome, Firefox, Safari o Edge.",,
-01-inizio-e-menu#51be8689,Inizio · nome e descrizione dell’app,frase,"I giochi di carte e da tavolo di sempre. Il telefono è la tua mano, la TV è il tavolo.",,
+01-inizio-e-menu#b6a7f369,Avviso per i browser vecchi,frase,Desco non funziona con il browser di questa TV. Aggiorna il software della TV oppure continua a giocare dai telefoni: puoi vedere il tavolo anche lì.,,
+01-inizio-e-menu#bc55c0d7,Avviso per i browser vecchi,frase,"Desco non funziona con questo browser. Aggiornalo oppure apri Desco con un browser più recente, come Chrome, Firefox, Safari o Edge.",,
+01-inizio-e-menu#057a32f8,Inizio · nome e descrizione dell’app,frase,I giochi di carte e da tavolo di sempre. Usa il telefono per le tue carte e la TV per vedere il tavolo.,,

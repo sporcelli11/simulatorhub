@@ -17,7 +17,7 @@ test('account spenti: niente riquadro, niente riga a fine partita, le classifich
   assert.equal(descoinFineHTML(fine), '');
   assert.match(schermoPremi({ view: 'classifiche' }).html, /arrivano con l’account/);
   // il cammino resta quello del telefono
-  assert.match(camminoHTML({ xp: 0, partite: 0, vinte: 0, giochi: {}, traguardi: [] }, riquadroCamminoHTML()), /Resta su questo telefono/);
+  assert.match(camminoHTML({ xp: 0, partite: 0, vinte: 0, giochi: {}, traguardi: [] }, riquadroCamminoHTML()), /restano su questo telefono/);
 });
 
 test('account accesi, non entrato: l’invito; entrato: Descoin e livello del server, link alle classifiche', () => {

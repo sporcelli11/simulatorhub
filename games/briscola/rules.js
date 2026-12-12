@@ -125,23 +125,23 @@ export default {
     // Una smazzata o più (vedi in testa): al meglio di 3 è la scelta dell'utente del 06/12 (G13).
     partita: { default: 3, values: [1, 3, 5], advanced: false,
       label: 'Quante smazzate?', names: { 1: 'Una smazzata', 3: 'Al meglio di 3', 5: 'Al meglio di 5' },
-      help: 'Al meglio di 3 vince chi vince 2 smazzate, al meglio di 5 chi ne vince 3. Con 60 pari la smazzata non va a nessuno.' },
+      help: 'Al meglio delle 3 smazzate vince chi ne conquista 2; al meglio delle 5, chi ne conquista 3. Con 60 punti a testa, la smazzata non viene assegnata.' },
     // In tre, primi pari a fine smazzata (vedi in testa): spareggio con le fonti, oppure pari tra loro.
     primiPari: { default: 'spareggio', values: ['spareggio', 'pari'], advanced: true, when: { seats: [3] },
       label: 'In tre: se i primi sono pari?', names: { spareggio: 'Si gioca un’altra smazzata', pari: 'Pari tra i primi' },
-      help: 'Un’altra smazzata: quella pari non va a nessuno e si gioca ancora in tre. Pari tra i primi: la smazzata va a tutti i primi.' },
+      help: 'Se la smazzata finisce in parità, non viene assegnata e si gioca un’altra mano. Se due o più giocatori arrivano primi a pari punti, la smazzata viene assegnata a tutti loro.' },
     // In tre si gioca con 39 carte: per tradizione si toglie un due; quale cambia da tavolo a tavolo (WP: «il 2 di coppe
     // o fiori»; pagat: si toglie un 2. docs/gaming-hub/redesign/02-benchmark-regole.md §3.1).
     dueTolto: { default: 'C', values: ['D', 'C', 'S', 'B'], advanced: true, when: { seats: [3] },
       label: 'In tre: quale due si toglie?',
       names: { D: 'Il due di denari', C: 'Il due di coppe', S: 'Il due di spade', B: 'Il due di bastoni' },
-      help: 'In tre si gioca con 39 carte, così ognuno ne ha lo stesso numero. Cambia solo quale carta resta fuori.' },
+      help: 'In tre si gioca con 39 carte, così tutti ricevono lo stesso numero di carte. Cambia solo quale carta viene tolta dal mazzo.' },
     // In quattro, all'ultima mano (mazzo finito) i compagni si mostrano le carte: uso diffuso, non universale (Briscola
     // Più: «i compagni si scambiano le carte per qualche istante»; WP: secondo gli usi, silenzio oppure scambio; 02 §3.1).
     carteDelCompagno: { default: true, values: [true, false], advanced: true, when: { seats: [4] },
       label: 'In quattro: all’ultima mano vedi le carte del compagno?',
       names: { true: 'Sì', false: 'No' },
-      help: 'Sì: finito il mazzo vedi le carte del compagno e potete giocare d’accordo. No: ognuno vede solo le sue.' },
+      help: 'Sì: quando finisce il mazzo puoi vedere le carte del compagno e decidere con lui come giocare. No: ognuno vede soltanto le proprie.' },
   },
 
   setup({ seats, options, rng }){

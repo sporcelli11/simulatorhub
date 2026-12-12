@@ -98,7 +98,7 @@ export function opzioniHTML(rules, options, { seats = null } = {}){
       <div class="pillole" role="radiogroup" aria-label="${esc(optLabel(o, k))}">${o.values.map((v) => `<button type="button" class="pillola" role="radio" aria-checked="${same(cur, v)}" data-opt="${esc(k)}" data-val="${esc(JSON.stringify(v))}" ${ok ? '' : 'disabled'}>${cartaSeme(o, v)}<span>${esc(optName(o, v))}</span>${same(v, o.default) ? DI_SOLITO : ''}</button>`).join('')}</div>
       ${ok ? '' : `<p class="nota">${esc(soloSe(rules, o, seats, options))}</p>`}</fieldset>`;
   };
-  if (!all.length) return '<p class="nota">Nessuna variante da scegliere.</p>';
+  if (!all.length) return '<p class="nota">Non ci sono varianti tra cui scegliere.</p>';
   return `<div class="opzioni">${base.map(group).join('')}
     ${adv.length ? `<details class="altre-regole" data-k="altre-regole"><summary>Altre regole (${adv.length})</summary>${adv.map(group).join('')}</details>` : ''}
     ${classiche(rules, options) ? '' : '<button class="btn testo" type="button" data-act="regole-classiche">Torna alle regole classiche</button>'}</div>`;
@@ -108,7 +108,7 @@ export function opzioniHTML(rules, options, { seats = null } = {}){
  *  non nelle options) ma si sceglie insieme alle regole, prima della partita, con le stesse pillole. «Calmo» raddoppia
  *  le attese del computer (services/table/src/table.js, RITMI), le pause delle prese e il tempo in vista delle scene
  *  (coda.js, scena.js). */
-export const RITMO_NOTA = 'Calmo: il computer aspetta il doppio, prese e annunci restano in vista il doppio.';
+export const RITMO_NOTA = 'Con il ritmo calmo, il computer aspetta il doppio del tempo e prese e annunci restano visibili più a lungo.';
 /** Le pillole del ritmo, per il capotavola nel foglio delle regole (data-act="ritmo", main.js). */
 export function ritmoHTML(ritmo = 'normale'){
   const pill = (v, nome) => `<button type="button" class="pillola" role="radio" aria-checked="${ritmo === v}" data-act="ritmo" data-val="${v}"><span>${nome}</span>${v === 'normale' ? DI_SOLITO : ''}</button>`;
@@ -118,7 +118,7 @@ export function ritmoHTML(ritmo = 'normale'){
 
 /** Il tempo per mossa (fase 10; services/table/src/table.js, TEMPI_MOSSA): come il ritmo non è una regola del gioco,
  *  lo sceglie il capotavola prima della partita. Spento per base. data-act="tempo", main.js. */
-export const TEMPO_NOTA = 'Scaduto il tempo, il computer fa la mossa al posto tuo. Poi giochi ancora tu.';
+export const TEMPO_NOTA = 'Se il tempo scade, il computer fa una mossa al posto tuo. Al turno successivo potrai giocare di nuovo.';
 export const TEMPO_NOMI = Object.freeze({ 0: 'Senza fretta', 30: '30 secondi', 60: '1 minuto' });
 export function tempoHTML(tempo = 0){
   const pill = (v) => `<button type="button" class="pillola" role="radio" aria-checked="${tempo === v}" data-act="tempo" data-val="${v}"><span>${TEMPO_NOMI[v]}</span>${v === 0 ? DI_SOLITO : ''}</button>`;
@@ -129,11 +129,11 @@ export function tempoHTML(tempo = 0){
 /** Computer al posto di chi manca (G13; services/table/src/table.js, table.sostituto): come il ritmo non è una regola
  *  del gioco, la sceglie il capotavola prima della partita. Spenta per base («Aspettiamo»). data-act="sostituto",
  *  main.js. */
-export const SOSTITUTO_NOTA = 'Chi rientra riprende subito il suo posto.';
+export const SOSTITUTO_NOTA = 'Chi si ricollega torna subito al proprio posto.';
 export function sostitutoHTML(si = false){
   const pill = (v, nome) => `<button type="button" class="pillola" role="radio" aria-checked="${si === v}" data-act="sostituto" data-val="${v ? 'si' : 'no'}"><span>${nome}</span>${v ? '' : DI_SOLITO}</button>`;
   return `<fieldset class="opzione" data-k="opt-sostituto"><legend><span>Se qualcuno si scollega</span>${puntoInfo(SOSTITUTO_NOTA, { di: 'Se qualcuno si scollega' })}</legend>
-    <div class="pillole" role="radiogroup" aria-label="Se qualcuno si scollega">${pill(false, 'Aspettiamo')}${pill(true, 'Gioca il computer dopo 1 minuto')}</div></fieldset>`;
+    <div class="pillole" role="radiogroup" aria-label="Se qualcuno si scollega">${pill(false, 'Aspettiamo')}${pill(true, 'Dopo un minuto, il computer gioca al posto tuo.')}</div></fieldset>`;
 }
 
 // le carte in ordine di forza o di valore, disegnate con il mazzo scelto (solo dove aiuta)
@@ -152,7 +152,7 @@ const FILA = {
  *  test/hub/muri.test.mjs, anche nella Briscola in quattro). Non «solo le sue carte»: nella Briscola in quattro, finito il
  *  mazzo, i compagni vedono le carte l'uno dell'altro (carteDelCompagno, Sì di solito), e così anche il computer
  *  compagno. Scritta qui una volta per tutti i giochi, nella pagina delle regole e nel foglio al tavolo. */
-export const RIGA_COMPUTER = 'Il computer vede solo quello che vedresti tu al suo posto e gioca le mosse che puoi fare tu.';
+export const RIGA_COMPUTER = 'Il computer ha le stesse informazioni che avresti tu e può scegliere solo le mosse consentite dalle regole.';
 
 /** Testo di una regola: sicuro, con «**parola**» in grassetto (si usa poco: la cosa che non si deve perdere). */
 const forte = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -230,9 +230,9 @@ export function regoleHTML(id, { pre = 'r', opzioni = null, prova = true, frase 
   // in vista le varianti di base e quelle cambiate al tavolo; le altre si aprono
   const vista = opts.filter(([k, o]) => !o.advanced || !same(inUso(k, o), o.default)), altre = opts.filter((x) => !vista.includes(x));
   const regoleV = !opts.length ? '<p class="nota">Nessuna variante: si gioca così.</p>'
-    : `<p class="nota">${opzioni ? (classiche(rules, opzioni) ? 'In questa partita si gioca con le regole classiche.' : 'Le regole di questa partita:') : 'Il capotavola può cambiarle prima del via.'}</p>
+    : `<p class="nota">${opzioni ? (classiche(rules, opzioni) ? 'In questa partita si usano le regole classiche.' : 'Le regole di questa partita:') : 'Il capotavola può cambiarle prima del via.'}</p>
       ${elencoVarianti(vista)}${altre.length ? apribile(`${pre}-altre`, `Altre varianti (${altre.length})`, elencoVarianti(altre)) : ''}`;
-  const varianti = `${regoleV}${tavolo.length ? `<p class="nota">Scelte del tavolo, che non cambiano le regole:</p>${elencoVarianti(tavolo)}` : ''}`;
+  const varianti = `${regoleV}${tavolo.length ? `<p class="nota">Le scelte del tavolo non modificano le regole:</p>${elencoVarianti(tavolo)}` : ''}`;
   const blocco = (k, titolo, corpo, classe = '') => `
     <section class="regole-blocco${classe ? ` ${classe}` : ''}" id="${pre}-${k}" data-k="${pre}-${k}"><h2>${esc(titolo)}</h2>${corpo}</section>`;
   const punti = puntiHTML(gd);

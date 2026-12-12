@@ -63,11 +63,11 @@ const voce = (act, icon, testo, extra = '') => `<button type="button" class="voc
 
 /** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
  *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */
-export const codicePostoHTML = (c) => `<div class="voce-posto"><p class="voce-posto-riga"><span>Codice del posto${puntoInfo('Se cambi telefono, con questo codice riprendi il posto.', { di: 'Codice del posto' })}</span>${dato({ valore: c, voce: [...String(c)].join(' '), classe: 'dato-codice' })}</p></div>`;
+export const codicePostoHTML = (c) => `<div class="voce-posto"><p class="voce-posto-riga"><span>Codice del posto${puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.', { di: 'Codice del posto' })}</span>${dato({ valore: c, voce: [...String(c)].join(' '), classe: 'dato-codice' })}</p></div>`;
 
 /** L'impronta del mazzo (mazzo sigillato, G13): le stesse 8 cifre su ogni telefono e sulla TV, dal «Via!». Le cifre
  *  una per una all'orecchio. */
-export const improntaHTML = (imp) => `<div class="voce-posto voce-impronta"><p class="voce-posto-riga"><span>Impronta del mazzo${puntoInfo('A fine partita controlli che il mazzo non è cambiato.', { di: 'Impronta del mazzo' })}</span>${dato({ valore: improntaCorta(imp), voce: [...improntaCorta(imp).replace(' ', '')].join(' '), classe: 'dato-codice' })}</p></div>`;
+export const improntaHTML = (imp) => `<div class="voce-posto voce-impronta"><p class="voce-posto-riga"><span>Impronta del mazzo${puntoInfo('A fine partita puoi controllare che il mazzo sia rimasto lo stesso.', { di: 'Impronta del mazzo' })}</span>${dato({ valore: improntaCorta(imp), voce: [...improntaCorta(imp).replace(' ', '')].join(' '), classe: 'dato-codice' })}</p></div>`;
 
 /** ctx: { code, st (vista del tavolo), modo (tv · telefoni · computer), vibra e oggi (le prove li fissano) } → html del menu.
  *  La tovaglia (tovaglie.js) solo per il capotavola e solo quando c'è da scegliere (nelle feste).
@@ -96,7 +96,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     ricollega ? voce('cast', 'tv', 'Ricollega la TV') : '',
     capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : '',
   ].join('');
-  const telefono = `<fieldset class="voce-conferma"><legend><span>Conferma la carta</span>${puntoInfo('Un tocco gioca la carta, quando la mossa è una sola. Con due tocchi, il primo alza la carta e il secondo la gioca.', { di: 'Conferma la carta' })}</legend>
+  const telefono = `<fieldset class="voce-conferma"><legend><span>Conferma la carta</span>${puntoInfo('Con un tocco giochi la carta, se hai una sola mossa possibile. Con due tocchi, prima selezioni la carta e poi la giochi.', { di: 'Conferma la carta' })}</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div></fieldset>
@@ -107,7 +107,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     <div class="voci">
       ${sezioneHTML('mt-tavolo', 'Il tavolo', tavolo)}
       ${sezioneHTML('mt-telefono', 'Questo telefono', telefono)}
-      ${!st?.me ? '' : partita && st.me.seat != null ? `<div class="voce-con-i">${voce('inizio', 'indietro', 'Vai all’inizio')}${puntoInfo('Resti seduto: ti avvisiamo quando tocca a te.', { di: 'Vai all’inizio' })}</div>${voce('lascia-partita', 'esci', 'Lascia la partita')}` : voce('esci', 'esci', 'Lascia il tavolo')}
+      ${!st?.me ? '' : partita && st.me.seat != null ? `<div class="voce-con-i">${voce('inizio', 'indietro', 'Vai all’inizio')}${puntoInfo('Il tuo posto resta al tavolo: ti avvisiamo quando arriva il tuo turno.', { di: 'Vai all’inizio' })}</div>${voce('lascia-partita', 'esci', 'Lascia la partita')}` : voce('esci', 'esci', 'Lascia il tavolo')}
     </div>`;
 }
 export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }
@@ -263,7 +263,7 @@ export function apriCambiaGioco(ctx){
 export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Invita</h2>
     <section class="invita-parte" aria-labelledby="invita-qui"><h3 id="invita-qui">Chi è qui</h3>
       <div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
-      <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(location.host)}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}, su ${location.host}`)}</p></div></section>
+      <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(location.host)}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}. Apri ${location.host} per entrare.`)}</p></div></section>
     <section class="invita-parte" aria-labelledby="invita-lontano"><h3 id="invita-lontano">Chi è lontano</h3>
       <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
 /** Il messaggio che parte con «Manda il link» (main.js, condividi): chi aspetta, il gioco, il link e il codice per chi
@@ -296,7 +296,7 @@ export function apriControlla(st, calcola){
   if (!st?.prova) return;
   const d = finestra('foglio-controlla', 'foglio-controlla');
   let corpo;
-  try { corpo = controllaHTML(st, calcola()); } catch { corpo = '<p class="nota">Questa partita non si riesce a controllare.</p>'; }
+  try { corpo = controllaHTML(st, calcola()); } catch { corpo = '<p class="nota">Non è possibile verificare questa partita.</p>'; }
   d.innerHTML = `${chiudiX}<h2 id="foglio-controlla-titolo">Controlla la partita</h2>${corpo}
     <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
   d.dataset.impronta = st.table.impronta || '';

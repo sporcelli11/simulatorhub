@@ -36,7 +36,7 @@ test('messaggi: ogni RuleError e ogni errore del tavolo è una frase semplice, s
   assert.ok(all.length >= 110, `messaggi trovati: ${all.length}`);
   for (const { where, text } of all){
     assert.doesNotMatch(text, DENARO, `${where}: parola di denaro in «${text}»`);
-    assert.match(text, /^[A-ZÀÈÉÌÒÙ«]/, `${where}: comincia con la maiuscola: «${text}»`);
+    assert.match(text, /^(?:[A-ZÀÈÉÌÒÙ«]|\$\{)/, `${where}: comincia con la maiuscola: «${text}»`);
     assert.match(text, /[.!?]$/, `${where}: finisce con il punto: «${text}»`);
   }
 });

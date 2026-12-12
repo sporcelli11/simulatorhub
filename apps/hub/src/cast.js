@@ -162,23 +162,23 @@ export function castHelp(code, why = ''){
   const android = suAndroid() && !conSdk();
   d.innerHTML = `<form method="dialog" class="foglio-chiudi"><button class="btn icona" aria-label="Chiudi">${ICON.chiudi}</button></form>
     <h2 id="aiuto-tv-titolo">Trasmetti il tavolo sulla TV</h2>
-    ${why === 'nessuna' ? '<p class="avviso errore">Non trovo TV o Chromecast: devono essere accesi e sulla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
+    ${why === 'nessuna' ? '<p class="avviso errore">Non trovo TV o Chromecast. Assicurati che siano accesi e collegati alla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
     ${android ? `<div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
       ${dispositivi(['Chrome sul computer'])}
-      <p>Chrome su Android non trasmette questa pagina. Sul computer apri questo indirizzo con Chrome, poi ⋮ › Trasmetti e scegli la TV.</p>
+      <p>Chrome su Android non può trasmettere questa pagina. Sul computer, apri questo indirizzo con Chrome, seleziona ⋮ > Trasmetti e scegli la TV.</p>
       ${code ? `<p class="indirizzo-tv"><code>${tvUrl(code).replace(/^https?:\/\//, '')}</code></p>` : ''}
-      ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo e le tue carte restano su questo telefono.')}</div>`
+      ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo, mentre le tue carte restano sul telefono.')}</div>`
     : `<div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
       ${dispositivi(conSdk() ? ['Chrome su Android'] : ['Chrome sul computer'])}
       <p>Tocca «Collega la TV» e scegli la TV.</p>
-      ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo e le tue carte restano su questo telefono.')}
-      ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.</p>'}</div>`}
+      ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo, mentre le tue carte restano sul telefono.')}
+      ${castSupported() ? '' : '<p class="nota">Questo browser non permette di trasmettere una singola pagina. Apri il tavolo con Chrome.</p>'}</div>`}
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
       ${dispositivi(android ? ['Android', 'iPhone', 'iPad'] : ['iPhone', 'iPad', 'Mac'])}
       <p>Su questi dispositivi il browser può solo duplicare lo schermo intero.</p>
-      ${schema([['specchio', 'questo schermo sulla TV'], ['carte', 'le carte sugli altri telefoni']], 'Qui si vede il tavolo, non le carte. Si gioca dai telefoni.')}
+      ${schema([['specchio', 'questo schermo sulla TV'], ['carte', 'le carte sugli altri telefoni']], 'Su questo schermo vedi il tavolo, non le carte. Per giocare, usa i telefoni.')}
       ${code && here.page !== 'tv' ? (here.inPartita
-        ? '<button class="btn secondario" type="button" disabled aria-describedby="specchio-perche">Prima finisci la partita</button><p class="nota" id="specchio-perche">Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.</p>'
+        ? '<button class="btn secondario" type="button" disabled aria-describedby="specchio-perche">Prima finisci la partita</button><p class="nota" id="specchio-perche">Hai già un posto in questa partita. Quando finisce, puoi usare questo schermo come tavolo.</p>'
         : `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>`) : ''}
       <ul class="nota percorsi-tv"><li><span class="dispositivo">iPhone</span>Centro di Controllo › Duplica schermo</li><li><span class="dispositivo">Android</span>Impostazioni rapide › Trasmetti</li></ul></div>`;
   if (!d.open) d.showModal();

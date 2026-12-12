@@ -140,7 +140,7 @@ test('arbitro: chi viene riammesso rispetta i limiti di chi entra (50 persone, n
   errore(() => riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 }), 'nome-preso');
   // il nome non si cambia da nessuna parte per chi è tolto: il messaggio dice solo di aspettare che torni libero
   assert.throws(() => riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 }),
-    { message: 'Nella lega c’è già qualcuno che si chiama Bruno: potrà rientrare quando quel nome sarà di nuovo libero.' });
+    { message: 'Nella lega c’è già un giocatore che usa il nome Bruno. Potrà rientrare quando quel nome sarà di nuovo disponibile.' });
   assert.equal(vista(l, H('b'), T0).tolto, true, 'resta tolto');
   esci(l, { keyHash: H('d'), now: T0 });
   riammetti(l, { keyHash: H('a'), id: 'm2', now: T0 });

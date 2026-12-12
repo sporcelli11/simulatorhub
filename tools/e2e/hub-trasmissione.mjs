@@ -214,7 +214,7 @@ try {
   await dario.click('[data-act="via"]');
   await elena.waitForFunction(() => window.__stato?.table.phase === 'partita');
   await elena.evaluate(() => window.__lascia());
-  await elena.locator('.avviso-errore', { hasText: 'Durante la partita il tuo posto resta' }).waitFor();
+  await elena.locator('.avviso-errore', { hasText: 'Il tuo posto resta riservato per tutta la partita' }).waitFor();
   await elena.waitForTimeout(2000);   // oltre gli 1,5 s dopo cui «Lascia il tavolo» esce anche senza conferma
   assert.match(elena.url(), new RegExp(`#/t/${codeD}$`), 'il via prima dell\'«esci»: il telefono resta al suo posto');
   assert.equal(await elena.locator('#aiuto-tv[open] button[disabled]', { hasText: 'Prima finisci la partita' }).count(), 1);
@@ -270,7 +270,7 @@ try {
   assert.ok(qr && qr.width > 150 && qr.y >= 0 && qr.y + qr.height <= 1080, `il QR si vede subito, intero: ${JSON.stringify(qr)}`);
   assert.equal(await schermo.locator('.tv-seduti .membri li').count(), 0, 'lo schermo non si siede: nessun nome, nessun posto');
   assert.equal(await schermo.locator('.tv-mie').count(), 0);
-  assert.match(await schermo.textContent('.tv-gioco'), /Il primo che entra è il capotavola e sceglie il gioco/);
+  assert.match(await schermo.textContent('.tv-gioco'), /Chi entra per primo diventa capotavola e sceglie il gioco./);
   assert.deepEqual(await ricordi(schermo, codeS), { seduto: null, tavoli: [] }, 'il tavolo non si ricorda come un posto di questo schermo');
   await schermo.screenshot({ path: `${OUT}tx-06-schermo-tavolo.png` });
   // un telefono inquadra il QR (l'indirizzo del QR è joinUrl: #/t/CODICE), scrive il nome ed è il capotavola

@@ -430,7 +430,7 @@ export async function consegnaLeghe(table, leghe){
   return changed;
 }
 /** Al tavolo della sfida del giorno (G14) non si cambiano gioco, regole e computer: la sfida è uguale per tutti. */
-const SFIDA_FERMA = 'Nella sfida del giorno gioco, regole e computer sono quelli di tutti. Per un’altra partita torna indietro.';
+const SFIDA_FERMA = 'Nella sfida del giorno, tutti giocano con lo stesso gioco, le stesse regole e lo stesso computer. Per iniziare un’altra partita, torna indietro.';
 /** La sfida del giorno è ancora quella (G14): lo stesso giorno, il suo gioco con le regole classiche, una persona e un
  *  solo computer «normale». Un cambio al tavolo dopo «sfida» la fa decadere al via. */
 function sfidaValida(t, games, now){
@@ -465,7 +465,7 @@ export const newMatchId = () => globalThis.crypto.randomUUID().replaceAll('-', '
  * dice al telefono se è in attesa, confermata o no.
  */
 async function riprendi(table, att, msg, { online, now }){
-  if (att.role !== 'p') return fail('ruolo', 'Un posto lo riprende solo un telefono.');
+  if (att.role !== 'p') return fail('ruolo', 'Un posto può essere recuperato da un solo telefono.');
   if (memberOf(table, att)) return fail('posto', 'Hai già il tuo posto.');
   if (table.phase !== 'partita') return fail('ferma', 'Non c’è una partita in corso.');
   if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'Chiave non valida.');
@@ -480,14 +480,14 @@ async function riprendi(table, att, msg, { online, now }){
     const m = typeof msg.codice === 'string' && /^\d{4}$/.test(msg.codice) ? table.members.find((x) => x.codice === msg.codice) : null;
     if (!postoLibero(table, m, online)){
       table.sbagli = (table.sbagli || 0) + 1;
-      return fail('codice', 'Codice sbagliato, oppure il posto è ancora collegato.');
+      return fail('codice', 'Il codice non è corretto oppure il posto è ancora collegato a un altro telefono.');
     }
     passaPosto(table, m, keyHash);
     att.id = m.id; delete att.chiede;
     return done();
   }
   const m = table.members.find((x) => x.id === msg.id);
-  if (!postoLibero(table, m, online)) return fail('posto', 'Questo posto è collegato: non si può prendere.');
+  if (!postoLibero(table, m, online)) return fail('posto', 'Questo posto è già collegato a un telefono: non puoi occuparlo.');
   // una richiesta per posto e una per telefono: la nuova prende il posto di quella di prima
   table.richieste = [...(table.richieste || []).filter((r) => r.id !== m.id && r.keyHash !== keyHash), { id: m.id, keyHash, nome: cleanName(msg.name), at: now }];
   att.chiede = { id: m.id, keyHash };
@@ -544,7 +544,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
   if (!msg || typeof msg !== 'object') return fail('messaggio', 'Messaggio non valido.');
   table.touchedAt = now;
   if (msg.t === 'ciao'){
-    if (att.role !== 'p') return fail('ruolo', 'Si presentano solo i giocatori.');
+    if (att.role !== 'p') return fail('ruolo', 'Solo i giocatori possono presentarsi al tavolo.');
     if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'Chiave non valida.');
     const keyHash = await hashKey(msg.key);
     let me = table.members.find((m) => m.keyHash === keyHash);
@@ -555,7 +555,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.sfida) return fail('sfida', 'Questo tavolo è una sfida del giorno: si gioca da soli.');
       // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
       if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
-      if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} persone.`);
+      if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} giocatori.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null, colore: coloreLibero(table.members.map((x) => x.colore), coloreValido(msg.colore)) };
       // il telefono di prima di un posto passato (passaPosto) torna come persona nuova: per la lega è lui, non il posto
@@ -696,7 +696,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     case 'via':
     case 'ancora': {
-      if (!capo) return fail('capotavola', 'Dà il via il capotavola.');
+      if (!capo) return fail('capotavola', 'Solo il capotavola può avviare la partita.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è già una partita in corso.');
       const g = games[table.game];
       if (!g) return fail('gioco', 'Scegli prima un gioco.');
@@ -721,7 +721,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (seat < 0) return fail('posto', 'Non hai un posto in questa partita.');
       const m = matchOf(table, games);
       const owner = serviceOwner(table, m, seat, msg.action?.type, online);
-      if (owner) return fail('capotavola', msg.action.type === 'chiudi' ? `La partita la chiude ${owner.name}.` : `Le carte le dà ${owner.name}.`);
+      if (owner) return fail('capotavola', msg.action.type === 'chiudi' ? `${owner.name} deve chiudere la partita.` : `${owner.name} deve distribuire le carte.`);
       try { m.act(seat, msg.action); } catch (e){ if (e instanceof RuleError) return fail(e.code, e.message); throw e; }
       afterMove(table, m, games, now, { persona: true });
       return done();
@@ -799,12 +799,12 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       const m = table.members.find((x) => x.id === r.id);
       if (msg.si !== true) return done();
       // il posto è tornato collegato nel frattempo: resta alla chiave di prima (la richiesta è caduta, lo stato lo dice)
-      if (!postoLibero(table, m, online)) return { ...fail('posto', `Il posto di ${m?.name || 'questa persona'} è di nuovo collegato: resta com’era.`), changed: true };
+      if (!postoLibero(table, m, online)) return { ...fail('posto', `Il posto di ${m?.name || 'questa persona'} è di nuovo collegato. La partita è rimasta com’era.`), changed: true };
       passaPosto(table, m, r.keyHash);
       return done();
     }
     case 'esci': {
-      if (table.phase === 'partita' && table.seats.includes(me.id)) return fail('iniziata', 'Durante la partita il tuo posto resta: puoi rientrare.');
+      if (table.phase === 'partita' && table.seats.includes(me.id)) return fail('iniziata', 'Il tuo posto resta riservato per tutta la partita: puoi rientrare quando vuoi.');
       table.members = table.members.filter((m) => m.id !== me.id);
       // il capotavola che se ne va (anche per fare del suo schermo il tavolo) passa subito il ruolo al primo giocatore
       // vero collegato: nessuno aspetta capoAwayMs. Senza nessuno collegato vale il primo giocatore vero (capoOf).

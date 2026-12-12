@@ -6,7 +6,7 @@
 10-gioco-cucu#404b90de,Cucù · regole del motore,nome,Cucù,,
 10-gioco-cucu#f5375d58,Cucù · scelte prima del via,opzione (domanda),Vite a testa,,domanda breve
 10-gioco-cucu#ef0f0c9d,Cucù · scelte prima del via,opzione (scelta),1 vita,,compare 2 volte
-10-gioco-cucu#9b9080b8,Cucù · scelte prima del via,opzione (spiegazione),Con più vite la partita dura di più. Con 1 vita chi perde una mano è subito fuori. Le vite sono segnalini senza valore.,,
+10-gioco-cucu#c5fcb2ad,Cucù · scelte prima del via,opzione (spiegazione),"Con più vite la partita dura più a lungo. Con una sola vita, chi perde una mano è subito eliminato. Le vite sono segnalini senza valore.",,
 10-gioco-cucu#a4c549e1,Cucù · scelte prima del via,opzione (domanda),Se il mazziere ha un re,,domanda breve
 10-gioco-cucu#98bd5048,Cucù · scelte prima del via,opzione (scelta),Si gioca lo stesso,,
 10-gioco-cucu#7e8267ed,Cucù · scelte prima del via,opzione (scelta),La mano finisce subito,,
@@ -21,7 +21,7 @@
 10-gioco-cucu#63e2363d,Cucù · scelte prima del via,opzione (domanda),Il cavallo fa saltare lo scambio?,,domanda breve
 10-gioco-cucu#816c52fd,Cucù · scelte prima del via,opzione (scelta),No,,
 10-gioco-cucu#13ba2ac2,Cucù · scelte prima del via,opzione (scelta),Sì,,
-10-gioco-cucu#dd777d9a,Cucù · scelte prima del via,opzione (spiegazione),"Sì: se chi deve scambiare con te ha un cavallo, lo mostra e scambi con chi viene dopo. Se il cavallo è del mazziere, prendi una carta dal mazzo.",,
+10-gioco-cucu#b7742e56,Cucù · scelte prima del via,opzione (spiegazione),"Sì: se il giocatore con cui dovresti scambiare ha un cavallo, lo mostra e lo scambio passa al giocatore successivo. Se il cavallo è del mazziere, peschi una carta dal mazzo.",,
 10-gioco-cucu#6ba6f602,Cucù · scelte prima del via,opzione (domanda),Se tutti perdono l’ultima vita insieme,,domanda breve
 10-gioco-cucu#a37adfda,Cucù · scelte prima del via,opzione (scelta),Si rigioca la mano,,compare 2 volte
 10-gioco-cucu#d3df0656,Cucù · scelte prima del via,opzione (scelta),Vincono insieme,,
@@ -29,7 +29,7 @@
 10-gioco-cucu#a174159f,Cucù · scelte prima del via,opzione (domanda),Le carte a fine mano,,domanda breve
 10-gioco-cucu#3a0f0f65,Cucù · scelte prima del via,opzione (scelta),Si girano da sole,,
 10-gioco-cucu#076c27d8,Cucù · scelte prima del via,opzione (scelta),Ognuno gira la sua,,
-10-gioco-cucu#58c446e8,Cucù · scelte prima del via,opzione (spiegazione),"Con «Ognuno gira la sua» giri tu la tua carta. Se qualcuno manca, uno di voi le gira tutte.",,
+10-gioco-cucu#90c69f2c,Cucù · scelte prima del via,opzione (spiegazione),"Con «Ognuno gira la sua», giri tu la tua carta. Se qualcuno è assente, uno degli altri gira tutte le carte.",,
 10-gioco-cucu#c1c2b9f9,Cucù · regole del motore,errore,La partita è finita.,,
 10-gioco-cucu#97475cc8,Cucù · regole del motore,errore,La mano non è ancora finita.,,
 10-gioco-cucu#9abf43f0,Cucù · regole del motore,errore,Le carte si girano alla fine del giro.,,

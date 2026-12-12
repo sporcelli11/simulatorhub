@@ -19,15 +19,15 @@
 10-gioco-scala-40#13ba2ac2,Scala 40 · scelte prima del via,opzione (scelta),Sì,,compare 5 volte
 10-gioco-scala-40#a1b2f86f,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: chi non ha ancora aperto può prendere l’ultimo scarto, ma solo se apre subito usandolo.",,
 10-gioco-scala-40#81adf8dd,Scala 40 · scelte prima del via,opzione (domanda),Chiusura in mano conta doppio?,,domanda breve
-10-gioco-scala-40#604fa84c,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: se apri e chiudi nello stesso turno, gli altri contano doppio le carte in mano; chi non ha ancora aperto conta 100.",,
+10-gioco-scala-40#5b57b8cd,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: se apri e chiudi nello stesso turno, gli altri raddoppiano i punti delle carte rimaste in mano. Chi non ha ancora aperto conta 100 punti.",,
 10-gioco-scala-40#d57d21cb,Scala 40 · scelte prima del via,opzione (domanda),Apertura senza jolly?,,domanda breve
-10-gioco-scala-40#ec311103,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: i 40 punti dell’apertura si fanno con giochi senza jolly; i giochi con il jolly si possono calare ma non contano.",,
+10-gioco-scala-40#97ef0156,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: per raggiungere i 40 punti dell’apertura puoi usare solo giochi senza jolly. Puoi calare anche giochi con il jolly, ma non valgono per l’apertura.",,
 10-gioco-scala-40#9561234a,Scala 40 · scelte prima del via,opzione (domanda),Chiusura in mano anche sotto i 40?,,domanda breve
-10-gioco-scala-40#46a3b137,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: se non hai ancora aperto e cali tutte le carte in un turno, scartando l’ultima, chiudi anche con meno di 40 punti.",,
+10-gioco-scala-40#44cf47ce,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: puoi chiudere anche senza aver aperto, se nello stesso turno cali tutte le carte e scarti l’ultima, anche con meno di 40 punti.",,
 10-gioco-scala-40#b6c31ca4,Scala 40 · scelte prima del via,opzione (domanda),Chi arriva al limite?,,domanda breve
 10-gioco-scala-40#d011d56d,Scala 40 · scelte prima del via,opzione (scelta),Esce,,compare 2 volte
 10-gioco-scala-40#c2c50293,Scala 40 · scelte prima del via,opzione (scelta),Rientra,,
-10-gioco-scala-40#aff41108,Scala 40 · scelte prima del via,opzione (spiegazione),"Rientra: se dopo la mano restano almeno 2 giocatori sotto il limite, chi lo ha raggiunto resta in gioco con i punti del più alto di loro.",,
+10-gioco-scala-40#04934ef3,Scala 40 · scelte prima del via,opzione (spiegazione),"Rientri in gioco se, dopo la mano, restano almeno 2 giocatori sotto il limite. Riparti con il punteggio più alto tra i loro.",,
 10-gioco-scala-40#da5a768f,Scala 40 · scelte prima del via,opzione (domanda),Chi non ha aperto conta 100?,,domanda breve
 10-gioco-scala-40#e37afa47,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.",,
 10-gioco-scala-40#c1c2b9f9,Scala 40 · regole del motore,errore,La partita è finita.,,
@@ -45,8 +45,8 @@
 10-gioco-scala-40#ed4ec643,Scala 40 · partita,frase,{1} ha attaccato {2}{3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.owner !== l.seat ? ` a un gioco di ${esc(nameOf(st, l.owner))}` : ''"
 10-gioco-scala-40#a9f8d74f,Scala 40 · partita,frase,a un gioco di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.owner))"
 10-gioco-scala-40#f4f985bc,Scala 40 · partita,frase,{1} ha preso il jolly mettendo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
-10-gioco-scala-40#6f7d566e,Scala 40 · partita,etichetta,{1} ha scartato {2}.{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.rimescola ? (l.ultimoGiro ? ' Tallone finito: si rimescola il pozzo…"
-10-gioco-scala-40#9b36c89c,Scala 40 · partita,frase,"Tallone finito: si rimescola il pozzo. Se nessuno cala, al prossimo la mano finisce.",,
+10-gioco-scala-40#6f7d566e,Scala 40 · partita,etichetta,{1} ha scartato {2}.{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.rimescola ? (l.ultimoGiro ? ' Il tallone è finito: il gioco rimesco…"
+10-gioco-scala-40#a6d5803f,Scala 40 · partita,frase,"Il tallone è finito: il gioco rimescola gli scarti per formare un nuovo mazzo. Se nessuno cala carte, la mano termina al turno successivo.",,
 10-gioco-scala-40#b2430bb4,Scala 40 · partita,frase,Tallone finito: si rimescola il pozzo.,,
 10-gioco-scala-40#63c77f66,Scala 40 · partita,frase,{1} ha chiuso{2}!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer)) · {2} = s.inMano ? ' in mano: punti doppi' : ''"
 10-gioco-scala-40#891d889c,Scala 40 · partita,frase,in mano: punti doppi,,

@@ -91,7 +91,7 @@ export default {
       help: 'Il tempo che ha il mimo per far indovinare più parole che può.' },
     giri: { default: 2, values: GIRI.slice(), advanced: false,
       label: 'Quanti giri?', names: { 1: '1 giro', 2: '2 giri', 3: '3 giri' },
-      help: 'In un giro mimano tutti una volta. Se le squadre non sono pari, nella più piccola qualcuno mima una volta in più.' },
+      help: 'In ogni giro tutti mimano una volta. Se le squadre hanno numeri diversi, qualcuno della squadra più piccola mima una volta in più.' },
     parole: { default: TUTTE, values: [TUTTE, PICCOLI], advanced: true,
       label: 'Quali parole?', names: { [TUTTE]: 'Tutte', [PICCOLI]: 'Per i più piccoli' },
       help: 'Per i più piccoli: solo animali, azioni e cose di casa.' },

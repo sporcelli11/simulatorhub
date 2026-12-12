@@ -4,7 +4,7 @@
 10-gioco-backgammon#43e0193b,Backgammon · scelte prima del via,opzione (scelta),Una partita,,
 10-gioco-backgammon#ea5dd830,Backgammon · scelte prima del via,opzione (scelta),Ai 3 punti,,
 10-gioco-backgammon#5ac1b3db,Backgammon · scelte prima del via,opzione (scelta),Ai 5 punti,,
-10-gioco-backgammon#2f745e19,Backgammon · scelte prima del via,opzione (spiegazione),"Una partita vale 1 punto. Vale 2 se chi perde non ha tolto nessuna pedina (gammon), 3 se ne ha ancora una sulla barra o nella casa di chi vince (backgammon). Si gioca senza il dado del raddoppio.",,
+10-gioco-backgammon#c7aa6333,Backgammon · scelte prima del via,opzione (spiegazione),Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon). Si gioca senza il dado del raddoppio.,,
 10-gioco-backgammon#c1c2b9f9,Backgammon · regole del motore,errore,La partita è finita.,,
 10-gioco-backgammon#8b939f46,Backgammon · regole del motore,errore,Questo posto non c’è al tavolo.,,
 10-gioco-backgammon#382d94f2,Backgammon · regole del motore,errore,La partita è finita: ora si rimettono le pedine al via.,,

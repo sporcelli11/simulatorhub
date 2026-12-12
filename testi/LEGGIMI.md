@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **5051 testi** in **83 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **5050 testi** in **83 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -127,7 +127,7 @@ applicati restano al loro posto.
 | [`30-regole-mercante-in-rete.csv`](30-regole-mercante-in-rete.csv) | Regole di Mercante in fiera | 36 |
 | [`30-regole-mimi.csv`](30-regole-mimi.csv) | Regole di Mimi | 43 |
 | [`30-regole-nomi-cose-citta.csv`](30-regole-nomi-cose-citta.csv) | Regole di Nomi, cose, città | 41 |
-| [`30-regole-oca.csv`](30-regole-oca.csv) | Regole di Gioco dell’oca | 51 |
+| [`30-regole-oca.csv`](30-regole-oca.csv) | Regole di Gioco dell’oca | 50 |
 | [`30-regole-quiz.csv`](30-regole-quiz.csv) | Regole di Quiz delle feste | 30 |
 | [`30-regole-rubamazzo.csv`](30-regole-rubamazzo.csv) | Regole di Rubamazzo | 37 |
 | [`30-regole-scacchi.csv`](30-regole-scacchi.csv) | Regole di Scacchi | 37 |
@@ -163,4 +163,4 @@ applicati restano al loro posto.
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 61 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 5051 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 5050 |

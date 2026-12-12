@@ -41,7 +41,7 @@ function segno(){
 
 export async function createTableOnline(){
   const r = await fetch('/api/tavoli', { method: 'POST' });
-  if (!r.ok) throw new Error('Non riesco ad aprire un tavolo. Riprova tra poco.');
+  if (!r.ok) throw new Error('Non riesco ad aprire il tavolo. Riprova tra poco.');
   return (await r.json()).code;
 }
 
@@ -65,10 +65,10 @@ export const attesaRipresa = (n) => Math.min(RIPRESA.massimoMs, RIPRESA.primaMs 
 /** Le barre del collegamento (main.js, linkBar), una per stato di onLink: ognuna dice solo ciò che net.js sa.
  *  4 è TABLE_LIMITS.tvs (services/table/src/table.js; la prova in test/hub/rete.test.mjs controlla che siano uguali). */
 export const AVVISI_RETE = Object.freeze({
-  attesa: 'Sei senza rete: riprendo appena torna',     // nessuna risposta dal sito: la rete non c'è (o non ancora)
-  'non-risponde': 'Connessione persa. Collegamento…', // il sito risponde e il tavolo c'è, ma il collegamento non si apre
-  'troppe-tv': 'Ci sono già 4 TV: spegnine una',       // il tavolo rifiuta la quinta TV (429 'troppe-tv')
-  troppi: 'Il tavolo è pieno: riprovo tra poco',       // il tavolo rifiuta un collegamento in più (429 'troppi')
+  attesa: 'Connessione assente. Riprovo appena torna disponibile.',     // nessuna risposta dal sito: la rete non c'è (o non ancora)
+  'non-risponde': 'Connessione persa. Mi sto ricollegando…', // il sito risponde e il tavolo c'è, ma il collegamento non si apre
+  'troppe-tv': 'Hai già collegato 4 TV. Scollegane una per collegarne un’altra.',       // il tavolo rifiuta la quinta TV (429 'troppe-tv')
+  troppi: 'Il tavolo è pieno. Riprovo tra poco.',       // il tavolo rifiuta un collegamento in più (429 'troppi')
 });
 
 /**

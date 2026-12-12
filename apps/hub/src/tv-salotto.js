@@ -21,7 +21,7 @@ export const mineLink = (code) => (!isReceiver && seated(code) ? `<a class="tv-m
 
 /** Lo schermo stretto in verticale: un elemento vero (non un ::before, che i lettori di schermo possono saltare),
  *  acceso solo dal CSS (trasmissione.css). La TV, larga, è come deve diventare lo schermo. */
-export const giraHTML = () => `<div class="tv-gira">${ICON.tv}<p>Gira lo schermo in orizzontale</p></div>`;
+export const giraHTML = () => `<div class="tv-gira">${ICON.tv}<p>Ruota lo schermo in orizzontale.</p></div>`;
 
 /** Una persona al tavolo: la pedina nel colore d'arrivo (lo stesso del telefono e della partita), il nome e i segni
  *  con la parola: capotavola, computer e livello, scollegato. */
@@ -47,7 +47,7 @@ const libero = () => `<span class="tv-libero">${ICON.piu}</span>`;
 function statoTavolo(id, rules, n){
   if (!rules) return '';
   const max = rules.players.allowed ? Math.max(...rules.players.allowed) : rules.players.max;
-  if (seatsAllowed(rules, n)) return `<p class="tv-stato-tavolo">${stato('pronti', { voce: `${n} al tavolo su ${max} posti: si può cominciare` })}</p>`;
+  if (seatsAllowed(rules, n)) return `<p class="tv-stato-tavolo">${stato('pronti', { voce: `Al tavolo ci sono ${n} giocatori su ${max} posti disponibili: possiamo iniziare.` })}</p>`;
   const t = mancanoTesto(rules, n);
   if (n > max) return `<p class="tv-stato-tavolo tv-troppi">${ICON.persone}<span aria-hidden="true">Siete troppi</span>${soloVoce(t)}</p>`;
   const ok = rules.players.allowed || Array.from({ length: max - rules.players.min + 1 }, (_, i) => rules.players.min + i);
@@ -61,7 +61,7 @@ function legaTV(st, g){
   const l = st.table.lega;
   if (!l) return '';
   const nome = esc(l.nome);
-  const voce = !g ? `Si gioca per la lega ${l.nome}` : l.conta ? `Partita della lega ${l.nome}` : `${g.name} non conta per la lega ${l.nome}`;
+  const voce = !g ? `Questa partita vale per la lega ${l.nome}.` : l.conta ? `Partita della lega ${l.nome}` : `${g.name} non assegna punti alla lega ${l.nome}.`;
   return `<p class="tv-lega"><span class="tv-lega-vista" aria-hidden="true">${ICON.coppa}<span>${nome}</span>${g && !l.conta ? stato('non-conta') : ''}</span>${soloVoce(voce)}</p>`;
 }
 
@@ -72,10 +72,10 @@ function legaTV(st, g){
 function passi(capo, iCapo){
   const host = esc(location.host);
   const via = capo
-    ? `${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} dà il via dal telefono`)}`
-    : `${ICON.corona}<span aria-hidden="true">Il capotavola dà il via</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
+    ? `${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} avvia la partita dal proprio telefono.`)}`
+    : `${ICON.corona}<span aria-hidden="true">Il capotavola avvia la partita.</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
   return `<ol class="tv-passi tv-passi-lista">
-          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il QR<small>oppure apri <b>${host}</b> e scrivi il codice</small></span>${soloVoce(`Inquadra il QR, oppure apri ${location.host} e scrivi il codice`)}</li>
+          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il codice QR<small>oppure apri <b>${host}</b> e inserisci il codice</small></span>${soloVoce(`Inquadra il codice QR oppure apri ${location.host} e inserisci il codice.`)}</li>
           <li><span class="tv-posto-nuovo" aria-hidden="true">${ICON.matita}</span><span>Scrivi il tuo nome</span></li>
           <li>${via}</li></ol>`;
 }
@@ -92,7 +92,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
   // senza gioco: chi lo sceglie (il capotavola; se non c'è ancora nessuno, il primo che entra)
   const sceglie = capo
     ? `<p class="tv-gioco">${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span><b>${esc(capo.name)}</b> sceglie il gioco</span></p>`
-    : `<p class="tv-gioco">${ICON.corona}<span>Il primo che entra è il capotavola e sceglie il gioco</span></p>`;
+    : `<p class="tv-gioco">${ICON.corona}<span>Chi entra per primo diventa capotavola e sceglie il gioco.</span></p>`;
   return `<div class="tv tv-salotto">${bars}${giraHTML()}
       <div class="tv-invito">
         <p class="marchio">${LOGO}Desco</p>
@@ -104,8 +104,8 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
       <div class="tv-seduti">${fascia}${legaTV(st, g)}
         <h2>Al tavolo</h2>${coppieTV(st) || `<ul class="membri tv-membri">${ms.map(seduto).join('')}${entrando(st.table.entrando)}</ul>`}
         ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}${rt ? `<p class="tv-stato-tavolo tv-ritmo">${dato(rt)}</p>` : ''}</div>
-      ${isReceiver ? '' : `<div class="tv-trasmetti"><div class="tv-trasmetti-cosa"><p>${ICON.specchio}<span><b>Questo schermo è il tavolo:</b> duplicalo sulla TV</span></p>
-        <p class="tv-promessa">${ICON.carte}<span>Le carte restano sui telefoni</span>${soloVoce(': qui non si vedono le carte di nessuno.')}</p></div>
+      ${isReceiver ? '' : `<div class="tv-trasmetti"><div class="tv-trasmetti-cosa"><p>${ICON.specchio}<span><b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.</span></p>
+        <p class="tv-promessa">${ICON.carte}<span>Ogni giocatore vede le proprie carte sul telefono.</span>${soloVoce('Su questo schermo non si vedono le carte dei giocatori.')}</p></div>
         <button class="btn chiaro" type="button" data-act="come-tv">${ICON.aiuto}<span>Come si fa</span></button>
         ${document.documentElement.requestFullscreen ? `<button class="btn chiaro" type="button" data-act="pieno">${ICON['schermo-intero']}<span>Schermo intero</span></button>` : ''}${mineLink(r.code)}</div>`}
     </div>`;

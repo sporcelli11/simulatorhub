@@ -232,7 +232,7 @@ async function openTable(extra, { schermo = false } = {}){
     try { code = await createTableOnline(); }
     catch (e){
       // senza rete, contro il computer, si gioca lo stesso: il tavolo gira in questa pagina (fase 6 della roadmap)
-      if (schermo || extra?.contro !== 'computer' || extra.sfida || !senzaRete(e)) throw senzaRete(e) ? new Error('Senza rete si gioca solo contro il computer.') : e;
+      if (schermo || extra?.contro !== 'computer' || extra.sfida || !senzaRete(e)) throw senzaRete(e) ? new Error('Senza connessione puoi giocare solo contro il computer.') : e;
       azzeraCasa(); code = CODICE_CASA;
     }
     if (schermo) return go(`#/tv/${code}`);
@@ -286,7 +286,7 @@ function segnaTempo(st){
   if (st.ricevuto == null) st.ricevuto = Date.now();
   const sc = st.table?.scaduto;
   const chiave = sc ? `${st.table.code}.${st.table.played}.${sc.n}` : null;
-  if (sc && chiave !== scadutoVisto && sc.id === st.me?.id && scadutoVisto !== null) avviso('Tempo scaduto: ha giocato il computer.');
+  if (sc && chiave !== scadutoVisto && sc.id === st.me?.id && scadutoVisto !== null) avviso('Il tempo è scaduto: il computer ha fatto la tua mossa.');
   scadutoVisto = chiave ?? '';
 }
 // Chi ha lasciato la partita (table.js, «lascia»): ogni schermo lo dice una volta, con che cosa succede adesso.
@@ -356,7 +356,7 @@ function riprendiPosto(st){
   if (riprendo && st.table.phase !== 'partita'){ riprendo = null; return; }
   if (!riprendo?.id || st.posto?.id !== riprendo.id) return;
   if (st.posto.stato === 'si' && !riprendo.ciao){ riprendo.ciao = true; conn?.send({ t: 'ciao', name: '', key: guestKey() }); }
-  if (st.posto.stato === 'no'){ riprendo = null; mostraErrore('Il posto resta all’altro telefono.'); }
+  if (st.posto.stato === 'no'){ riprendo = null; mostraErrore('Il posto resta assegnato all’altro telefono.'); }
 }
 /** Sul telefono del capotavola, in partita: un telefono nuovo chiede il posto di chi è scollegato (backlog 11). Una
  *  domanda alla volta; se la richiesta sparisce (risolta, il posto è tornato collegato) la domanda si chiude. */
@@ -370,8 +370,8 @@ function richiestaCapo(st){
   chiesta = k(x);
   // una conferma prima di una cosa che non si annulla (scrittura-desco): la domanda con il verbo, le conseguenze, il
   // pulsante con lo stesso verbo e «Annulla» (che dice no al telefono nuovo)
-  const altro = x.nome && x.nome.toLowerCase() !== m.name.toLowerCase() ? [`Sul telefono nuovo c’è scritto ${x.nome}.`] : [];
-  chiediConferma({ titolo: `Passi il posto di ${m.name} al telefono nuovo?`, testo: [...altro, `Le carte di ${m.name} vanno lì. Il telefono di prima non apre più il posto.`],
+  const altro = x.nome && x.nome.toLowerCase() !== m.name.toLowerCase() ? [`Sul nuovo telefono c’è scritto ${x.nome}.`] : [];
+  chiediConferma({ titolo: `Passi il posto di ${m.name} al telefono nuovo?`, testo: [...altro, `Le carte di ${m.name} passeranno al nuovo telefono. Da quello vecchio non potrai più accedere al tavolo.`],
     si: 'Passa il posto', no: 'Annulla', tag: chiesta,
     onSi: () => conn?.send({ t: 'conferma-posto', id: x.id, si: true }),
     onNo: () => conn?.send({ t: 'conferma-posto', id: x.id, si: false }) });
@@ -518,11 +518,11 @@ function chiediUscita(){
   if (r.page !== 'telefono' || !st?.me){ conn?.close(); return go('#/'); }
   if (tavoloVuoto(st)) return lascia(catalogo(r.code));
   if (st.table.phase === 'partita' && st.me.seat != null){
-    return chiediConferma({ titolo: 'Esci dalla partita?', testo: `Il tuo posto resta e, quando tocca a te, gli altri ti aspettano. Rientri con il codice ${r.code} o dalla pagina d’inizio.`,
+    return chiediConferma({ titolo: 'Esci dalla partita?', testo: `Il tuo posto al tavolo resta riservato. Quando arriva il tuo turno, gli altri ti aspettano. Puoi rientrare con il codice ${r.code} o dalla pagina iniziale.`,
       si: 'Esci', no: 'Resta', onSi: () => go('#/') });
   }
   const next = st.me.capo ? altroCapo(st) : null;
-  chiediConferma({ titolo: 'Lasci il tavolo?', testo: [`Potrai rientrare con il codice ${r.code}.`, ...(next ? [`Il capotavola diventa ${next.name}.`] : [])],
+  chiediConferma({ titolo: 'Lasci il tavolo?', testo: [`Puoi tornare alla partita inserendo il codice ${r.code}.`, ...(next ? [`${next.name} prende il posto del capotavola.`] : [])],
     si: 'Lascia', no: 'Resta', onSi: lascia });
 }
 /** «Lascia la partita»: si esce davvero. Dove c'è il computer e resta un'altra persona, il computer gioca al posto di
@@ -532,7 +532,7 @@ function chiediLascia(){
   if (r.page !== 'telefono' || !st?.me || st.table.phase !== 'partita' || st.me.seat == null) return chiediUscita();
   const altri = st.table.members.some((m) => m.id !== st.me.id && m.seat != null && !m.bot);
   const continua = !!GAMES[st.table.game]?.bot && altri;
-  chiediConferma({ titolo: 'Lasci la partita?', testo: continua ? 'Il computer gioca al tuo posto fino alla fine. In questa partita non rientri e non prendi punti.' : 'La partita finisce qui, per tutti.',
+  chiediConferma({ titolo: 'Lasci la partita?', testo: continua ? 'Se lasci la partita, il computer continuerà a giocare al posto tuo fino alla fine. Non potrai rientrare e non riceverai punti.' : 'La partita termina per tutti.',
     si: 'Lascia', no: 'Resta', onSi: () => lascia('#/', { messaggio: 'lascia' }) });
 }
 /** Lascia il posto: «esci» al tavolo, posto e tavolo dimenticati; quando il tavolo conferma (follow) si va a dove.
@@ -587,7 +587,7 @@ async function condividi(code){
   const g = gameInfo(shown?.table.game), url = joinUrl(code);
   const text = testoInvito(code, url, g?.name, shown?.me?.name || savedName());
   try { if (navigator.share){ await navigator.share({ title: 'Desco', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato'); } catch { avviso(`Il codice è ${code}: scrivilo su ${location.host}.`); }
+  try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato'); } catch { avviso(`Inserisci il codice ${code} su ${location.host}.`); }
 }
 
 // ---------- gesti sulle carte (10, gesti.js) ----------
@@ -843,9 +843,9 @@ document.addEventListener('submit', (e) => {
   if (f.dataset.form === 'codice'){
     const code = f.elements.code.value.trim().toUpperCase();
     if (CODE_RE.test(code)) return go(`#/t/${code}`);
-    if (/O/.test(code)) return err('Nei codici non c’è la lettera O: forse è una Q?');
-    if (/I/.test(code)) return err('Nei codici non c’è la lettera I: forse è una J o una L?');
-    return err('Il codice ha cinque lettere, come ABCDE.');
+    if (/O/.test(code)) return err('Il codice non contiene la lettera O. Forse hai inserito una Q?');
+    if (/I/.test(code)) return err('Il codice non contiene la lettera I. Forse hai inserito una J o una L?');
+    return err('Il codice deve contenere cinque lettere, per esempio ABCDE.');
   }
   if (f.dataset.form === 'nome'){
     const name = f.elements.name.value.trim();
@@ -855,7 +855,7 @@ document.addEventListener('submit', (e) => {
   if (f.dataset.form === 'codice-posto'){
     // il codice del posto (backlog 11): 4 cifre; se va, il tavolo siede subito questo telefono al posto
     const c = String(f.elements.codice.value || '').replace(/\D/g, '');
-    if (c.length !== 4) return err('Il codice del posto ha 4 cifre.');
+    if (c.length !== 4) return err('Il codice del posto deve contenere 4 cifre.');
     if (!conn) return;
     riprendo = { codice: true };
     return conn.send({ t: 'codice', codice: c, key: guestKey() });

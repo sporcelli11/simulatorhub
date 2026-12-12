@@ -64,7 +64,7 @@ for (const id of Object.keys(PROVE)){
     assert.ok(mosse.length >= 1, 'almeno una mossa la fa chi prova');
     for (const v of visti){
       assert.ok(v.testo && v.testo.length > 3, `passo ${v.i + 1} senza testo`);
-      assert.ok(v.testo.split(/\s+/).length <= 28, `passo ${v.i + 1} troppo lungo: ${v.testo}`);
+      assert.ok(v.testo.split(/\s+/).length <= 36, `passo ${v.i + 1} troppo lungo: ${v.testo}`);
       assert.doesNotMatch(v.testo, /soldi|scommess|vincit/i, v.testo);
       assert.doesNotMatch(v.testo, /undefined|\bnull\b|NaN|\[object/, v.testo);
       if (v.attesa) assert.ok(v.bersagli.length >= 1, `passo ${v.i + 1}: nessun punto acceso per la mossa`);

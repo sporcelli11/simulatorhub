@@ -85,7 +85,7 @@ test('server di sviluppo: le carte le ridà il capotavola; se chiude il telefono
     assert.deepEqual(a.got.findLast((m) => m.t === 'stato').legal, [{ type: 'avanti' }], 'Anna, capotavola collegata, ridà le carte');
     assert.deepEqual(b.got.findLast((m) => m.t === 'stato').legal, [], 'Bruno no');
     b.send({ t: 'mossa', action: { type: 'avanti' } });
-    assert.equal((await b.until((m) => m.t === 'errore')).msg, 'Le carte le dà Anna.');
+    assert.equal((await b.until((m) => m.t === 'errore')).msg, 'Anna deve distribuire le carte.');
     const n = b.got.length;
     a.ws.close();                                              // Anna chiude il telefono
     const now = await b.until((m, i) => m.t === 'stato' && b.got.indexOf(m) >= n);
@@ -295,7 +295,7 @@ test('GET /api/tavoli/CODICE: 200 se il tavolo c’è, 404 «non-trovato» se no
 });
 
 // La quinta TV: il tavolo la rifiuta (429 'troppe-tv') e GET /api/tavoli/CODICE?role=tv lo dice, così net.js mostra
-// «Ci sono già 4 TV: spegnine una» e non «Sei senza rete». La stessa pagina della TV che si ricollega (stesso segno)
+// «Hai già collegato 4 TV. Scollegane una per collegarne un’altra.» e non «Sei senza rete». La stessa pagina della TV che si ricollega (stesso segno)
 // prende il posto del suo collegamento di prima: dopo un buco di rete il tavolo può crederlo ancora aperto.
 const SEGNI = ['a1a1a1a1a1a1a1a1', 'b2b2b2b2b2b2b2b2', 'c3c3c3c3c3c3c3c3', 'd4d4d4d4d4d4d4d4', 'e5e5e5e5e5e5e5e5'];
 test('server di sviluppo: al più 4 TV; la GET lo dice alla quinta; la stessa TV che si ricollega prende il suo posto', async () => {

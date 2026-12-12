@@ -81,20 +81,20 @@ test('Briscola: vince chi ha più punti; in 2 e in 4 vuol dire più di 60, in 3 
   assert.deepEqual(briscola.status(s4).result, { points: [56, 64], winners: [1], draw: false });
 
   for (const f of voci('briscola').filter((x) => /\b60\b|\b61\b/.test(x))){
-    if (/più di 60|60 a 60/.test(f)) assert.match(f, /^In 2 e in 4\b/, `«${f}»: la soglia di 60 vale solo in 2 e in 4`);
+    if (/supera 60|60 pari/.test(f)) assert.match(f, /^In 2 o 4\b/, `«${f}»: la soglia di 60 vale solo in 2 e in 4`);
     else assert.match(f, /^In 3\b/, `«${f}»`);
   }
   assert.ok(!/60/.test(gameInfo('briscola').tagline), 'la frase del catalogo vale anche in 3: niente soglia di 60');
   const tutte = frasi('briscola');
   assert.ok(tutte.includes('Vince la smazzata chi ha più punti.'));
-  assert.ok(tutte.some((f) => /^In 3 ognuno conta i suoi: vince chi ne ha di più, anche meno di 61\./.test(f)));
+  assert.ok(tutte.some((f) => /^In 3, vince chi fa più punti, anche sotto 61\./.test(f)));
   // le regole classiche sono le scelte di base del motore: al meglio di 3, in 3 un'altra smazzata se i primi sono pari,
   // 60 a 60 che non dà la smazzata a nessuno (varianti-regionali.md §4, decisione G13)
   assert.equal(briscola.options.partita.default, 3);
   assert.ok(tutte.includes('Di solito si gioca al meglio di 3: vince la partita chi vince 2 smazzate.'));
   assert.equal(briscola.options.primiPari.default, 'spareggio');
-  assert.ok(tutte.includes('Se i primi sono pari, si gioca un’altra smazzata tra tutti e tre.'));
-  assert.ok(tutte.includes('Con 60 a 60 la smazzata non va a nessuno.'));
+  assert.ok(tutte.includes('Se i primi sono pari, si rigioca.'));
+  assert.ok(tutte.includes('In 4 conta la coppia; con 60 pari, nessuno vince.'));
   assert.ok(!tutte.some((f) => /è patta/.test(f)), 'con le regole classiche la briscola non finisce patta');
 });
 
@@ -123,7 +123,7 @@ test('Tressette: le accuse si fanno alla prima presa; in 2 si riaprono dopo ogni
 
   const testo = sezione('tressette', 'Le accuse').punti.join(' ');
   assert.match(testo, /In 4 si fanno solo alla prima presa\./);
-  assert.match(testo, /In 2 si fanno alla prima presa\. Poi, dopo ogni pesca, valgono solo le accuse con la carta appena pescata\./);
+  assert.match(testo, /In 2, fai le accuse alla prima presa\. Dopo ogni pesca, valgono solo quelle con la carta appena pescata\./);
   for (const f of frasi('tressette').filter((t) => /prima presa/.test(t) && /accus|Si fanno/i.test(t))) assert.match(f, /^In [24]\b/, `«${f}»: dire in quanti`);
   const help = tressette.options.accuse.help;
   assert.match(help, /in 2, con la carta appena pescata/, 'anche la spiegazione dell’opzione dice la pesca in 2');

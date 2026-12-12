@@ -80,7 +80,7 @@ function lastText(st){
   if (l.type === 'cala') return `${who} ha calato un gioco.`;
   if (l.type === 'attacca') return `${who} ha attaccato ${longName(l.card)}${l.owner !== l.seat ? ` a un gioco di ${esc(nameOf(st, l.owner))}` : ''}.`;
   if (l.type === 'sostituisci') return `${who} ha preso il jolly mettendo ${longName(l.card)}.`;
-  if (l.type === 'scarta') return `${who} ha scartato ${longName(l.card)}.${l.rimescola ? (l.ultimoGiro ? ' Tallone finito: si rimescola il pozzo. Se nessuno cala, al prossimo la mano finisce.' : ' Tallone finito: si rimescola il pozzo.') : ''}`;
+  if (l.type === 'scarta') return `${who} ha scartato ${longName(l.card)}.${l.rimescola ? (l.ultimoGiro ? ' Il tallone è finito: il gioco rimescola gli scarti per formare un nuovo mazzo. Se nessuno cala carte, la mano termina al turno successivo.' : ' Tallone finito: si rimescola il pozzo.') : ''}`;
   return '';
 }
 

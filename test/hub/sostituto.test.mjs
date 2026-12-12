@@ -8,11 +8,11 @@ test('sostituto: due pillole, «Aspettiamo» scelta per base, la nota solo quand
   const spento = sostitutoHTML();
   assert.match(spento, /aria-checked="true" data-act="sostituto" data-val="no"/);
   assert.match(spento, /Se qualcuno si scollega/);
-  assert.match(spento, /Gioca il computer dopo 1 minuto/);
+  assert.match(spento, /Dopo un minuto, il computer gioca al posto tuo./);
   assert.doesNotMatch(spento, /class="nota"/);
   const acceso = sostitutoHTML(true);
   assert.match(acceso, /aria-checked="true" data-act="sostituto" data-val="si"/);
-  assert.match(acceso, /riprende subito il suo posto/);
+  assert.match(acceso, /torna subito al proprio posto/);
 });
 
 test('sostituto: sul posto «Gioca il computer», con la parola sempre scritta; altrimenti «Scollegato»', () => {

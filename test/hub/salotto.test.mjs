@@ -53,7 +53,7 @@ test('con gli amici: il codice piccolo in alto, ogni posto vuoto con «Invita» 
   const { invitaHTML } = await import('../../apps/hub/src/menu-tavolo.js');
   const foglio = invitaHTML('ABCDE');
   assert.match(foglio, /<h3 id="invita-qui">Chi è qui<\/h3>[\s\S]*?invita-qr[\s\S]*?class="invita-codice"><b aria-hidden="true">ABCDE<\/b>/, 'per chi è qui il QR e il codice grande');
-  assert.match(foglio, /<span class="solo-voce">Codice del tavolo: A B C D E, su [^<]*<\/span>/, 'il lettore di schermo legge il codice lettera per lettera');
+  assert.match(foglio, /<span class="solo-voce">Codice del tavolo: A B C D E\. Apri [^<]* per entrare\.<\/span>/, 'il lettore di schermo legge il codice lettera per lettera');
   assert.match(foglio, /<h3 id="invita-lontano">Chi è lontano<\/h3>[\s\S]*?data-act="condividi" data-code="ABCDE">[\s\S]*?<span>Manda il link<\/span>/, '«A distanza» è il link');
 });
 
@@ -112,7 +112,7 @@ test('ospite: il gioco, chi c\'è, una riga di stato, le regole da leggere; nien
   assert.ok(!/data-act="(bot|foglio-computer|dove)"/.test(html));
   assert.ok(!/data-act="cambia-gioco"/.test(html), 'il gioco lo cambia il capotavola');
   assert.ok(!/class="tondo[^"]*" [^>]*data-act="invita"/.test(html) && /class="pedina-tondo" data-act="invita"/.test(html), 'chi non è capotavola invita dal «+» del posto vuoto, non da un tondo in più');
-  assert.match(html, /role="status">Il via lo dà Anna</);
+  assert.match(html, /role="status">Anna dà il via alla partita\.</);
   assert.match(html, /data-act="regole"/);
   assert.match(html, /data-act="menu-tavolo"/);
 });
@@ -328,7 +328,7 @@ test('il computer seduto (studio «Dove e contro chi»): tre livelli con una rig
   const html = livelloHTML({ id: 'b1', name: 'Nonna Ada', bot: 'bravo' });
   assert.match(html, /<h2 id="foglio-computer-titolo">[\s\S]*?<span>Nonna Ada<\/span><\/h2>/);
   assert.deepEqual([...html.matchAll(/aria-checked="(true|false)" data-act="bot-livello" data-id="b1" data-val="([a-z]+)" aria-label="[^".]+\. ([^"]+)"><span class="forza" aria-hidden="true">(?:<i(?: class="si")?><\/i>){3}<\/span><b>([^<]+)<\/b>/g)].map((m) => [m[2], m[1], m[4], m[3]]),
-    [['facile', 'false', 'Facile', 'Sbaglia spesso.'], ['normale', 'false', 'Normale', 'Gioca bene.'], ['bravo', 'true', 'Bravo', 'Si ricorda le carte uscite.']]);
+    [['facile', 'false', 'Facile', 'Sbaglia spesso.'], ['normale', 'false', 'Normale', 'Gioca bene.'], ['bravo', 'true', 'Bravo', 'Tiene a mente le carte già uscite.']]);
   assert.match(html, /data-act="via-bot" data-id="b1">[\s\S]*?<span>Togli<\/span>/);
 });
 

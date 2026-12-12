@@ -93,7 +93,7 @@ const testa = (titolo) => `<header class="barra"><a class="tondo tondo-barra" hr
 function righeHTML(d, amici = false){
   if (d === 'errore') return '<p class="nota">Le classifiche non si caricano. Riprova tra poco.</p>';
   if (!d) return '<p class="nota">Un momento…</p>';
-  if (!d.righe.length) return amici ? '<p class="nota">Ancora nessuno: gioca con qualcuno e lo trovi qui.</p>' : `<p class="nota">Ancora nessuno: in classifica entra chi ha fatto almeno ${d.minimo} partite.</p>`;
+  if (!d.righe.length) return amici ? '<p class="nota">Non c’è ancora nessuno. Gioca con qualcuno e lo troverai qui.</p>' : `<p class="nota">Ancora nessuno: in classifica entra chi ha fatto almeno ${d.minimo} partite.</p>`;
   return `<ol class="classifica">${d.righe.map((x) => `<li${x.io ? ' class="io"' : ''}><span class="classifica-posto">${x.posto}</span>${x.animale ? animaleSVG(x.animale, { classe: 'animale classifica-animale' }) : '<span class="classifica-animale"></span>'}<span class="classifica-nome">${esc(x.nome)}${x.ospite ? ' <span class="nota">ospite</span>' : ''}</span><span class="classifica-vinte"><b>${x.vinte}</b> su ${x.partite}</span></li>`).join('')}</ol>
     <p class="nota">${amici ? 'Tu e chi ha giocato con te negli ultimi 90 giorni.' : `Partite fra persone, almeno ${d.minimo}.`}</p>`;
 }
@@ -102,7 +102,7 @@ const ESITI = { vinto: 'vinta', perso: 'persa', pari: 'pari' };
 /** #/sfida: la classifica della sfida di oggi. */
 function schermoSfida(){
   const key = 'menu:sfida';
-  if (account() !== 'accesi') return { key, html: `<div class="pagina classifiche">${testa('Sfida di oggi')}<main class="contenuto stretto"><p class="nota">La sfida del giorno arriva con l’account.</p></main></div>` };
+  if (account() !== 'accesi') return { key, html: `<div class="pagina classifiche">${testa('Sfida di oggi')}<main class="contenuto stretto"><p class="nota">La sfida del giorno è disponibile quando accedi con un account.</p></main></div>` };
   if (!stato.classifiche.has('sfida')) leggi('c:sfida', '/api/sfida', (d) => { stato.classifiche.set('sfida', d === 'fuori' ? 'errore' : d); });
   const d = stato.classifiche.get('sfida');
   const corpo = d === 'errore' ? '<p class="nota">La classifica non si carica. Riprova tra poco.</p>' : !d ? '<p class="nota">Un momento…</p>'

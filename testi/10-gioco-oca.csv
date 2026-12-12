@@ -16,11 +16,11 @@
 10-gioco-oca#f8c132c8,Gioco dell’oca · partita,frase,{1} oche: ancora {2} ogni volta,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = oche · {2} = t"
 10-gioco-oca#978ab858,Gioco dell’oca · partita,etichetta,Oca: ancora {1},,Lascia {1}: il programma ci mette un valore. {1} = t
 10-gioco-oca#b264eeb8,Gioco dell’oca · partita,etichetta,Troppo: torna indietro,,
-10-gioco-oca#02afa6f7,Gioco dell’oca · partita,etichetta,Ponte: alla 12,,
+10-gioco-oca#8c7d638e,Gioco dell’oca · partita,frase,Ponte: vai alla casella n. 12,,
 10-gioco-oca#83ea220a,Gioco dell’oca · partita,frase,Locanda: salta un turno,,
 10-gioco-oca#470ce1c9,Gioco dell’oca · partita,etichetta,Pozzo: aspetta,,
 10-gioco-oca#f36cbb29,Gioco dell’oca · partita,etichetta,Prigione: aspetta,,
-10-gioco-oca#9788303e,Gioco dell’oca · partita,frase,Labirinto: torna alla 39,,
+10-gioco-oca#e2e37558,Gioco dell’oca · partita,frase,Labirinto: torna alla casella n. 39,,
 10-gioco-oca#23f5bb87,Gioco dell’oca · partita,etichetta,Scheletro: da capo,,
 10-gioco-oca#5b1b5912,Gioco dell’oca · partita,etichetta,va alla {1},,Lascia {1}: il programma ci mette un valore. {1} = l.scambio.a
 10-gioco-oca#bd7f9818,Gioco dell’oca · partita,etichetta,torna al via,,

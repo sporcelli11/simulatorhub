@@ -1,17 +1,17 @@
 ﻿id,dove,tipo,testo,nuovo,note
 07-account#15ebb885,Account,titolo,Informativa,,titolo: al massimo 3 parole
-07-account#f14f3b45,Account,frase,Senza account non ti chiediamo niente: nome e animale restano sul tuo telefono.,,
-07-account#41df3a3d,Account,frase,"Con l’account teniamo: email, nome utente, nome al tavolo, animale, consensi, partite, statistiche, punti, Descoin e traguardi.",,
-07-account#93cbaeda,Account,frase,"Da ospite, se giochi fra persone, teniamo un codice anonimo del telefono, il nome e l’animale scelti e i risultati. Dopo 12 mesi senza giocare li cancelliamo.",,
-07-account#ca2188d0,Account,frase,Non teniamo il tuo indirizzo IP né la posizione. Le password non le leggiamo: teniamo solo un’impronta.,,
-07-account#84dd6d16,Account,frase,Puoi scaricare i tuoi dati e cancellare l’account quando vuoi. Le partite restano senza il tuo nome.,,
+07-account#2f8c3d11,Account,frase,"Senza account, il nome e l’animale che scegli restano salvati solo sul tuo telefono.",,
+07-account#d62b4210,Account,frase,"Con l’account conserviamo il tuo indirizzo email, il nome utente, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.",,
+07-account#35798dc9,Account,frase,"Se giochi come ospite con altre persone, conserviamo un codice anonimo del telefono, il nome e l’animale che hai scelto e i risultati. Dopo 12 mesi senza giocare, cancelliamo questi dati.",,
+07-account#0864770d,Account,frase,"Non conserviamo il tuo indirizzo IP né la tua posizione. Della password conserviamo solo un’impronta, non la password in chiaro.",,
+07-account#72ca9d06,Account,frase,"Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.",,
 07-account#5f480ffd,Account,frase,I dati stanno in Europa. Non li vendiamo.,,
 07-account#b7cf918a,Account,titolo,Termini,,titolo: al massimo 3 parole
 07-account#782e8517,Account,frase,L’account è facoltativo e serve almeno 14 anni.,,
-07-account#6a1e10a6,Account,frase,A Desco non si gioca con il denaro. I Descoin si ricevono giocando e non si cambiano in denaro.,,
-07-account#0018e9b9,Account,frase,Un account a testa. Chi usa più account o si mette d’accordo per vincere esce dalle classifiche.,,
-07-account#a8b9dd83,Account,frase,Nomi offensivi e comportamenti scorretti portano alla chiusura dell’account.,,
-07-account#66ea7200,Account,frase,"Le regole dei giochi sono quelle tradizionali, scritte nelle pagine delle regole.",,
+07-account#4b01416c,Account,frase,Su Desco non si gioca con denaro reale. I Descoin si ottengono giocando e non possono essere convertiti in denaro.,,
+07-account#6c00e6f5,Account,frase,Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.,,
+07-account#f1d8b95a,Account,frase,"Se usi nomi offensivi o tieni comportamenti scorretti, possiamo chiudere il tuo account.",,
+07-account#335db32f,Account,frase,Le pagine delle regole spiegano le regole tradizionali dei giochi.,,
 07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
 07-account#84add5b2,Account,etichetta,Email,,
 07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole

@@ -280,7 +280,7 @@ export default {
   options: {
     punti: { default: 1, values: [1, 3, 5], advanced: false,
       label: 'A quanti punti?', names: { 1: 'Una partita', 3: 'Ai 3 punti', 5: 'Ai 5 punti' },
-      help: 'Una partita vale 1 punto. Vale 2 se chi perde non ha tolto nessuna pedina (gammon), 3 se ne ha ancora una sulla barra o nella casa di chi vince (backgammon). Si gioca senza il dado del raddoppio.' },
+      help: 'Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon). Si gioca senza il dado del raddoppio.' },
   },
 
   setup({ options, rng }){

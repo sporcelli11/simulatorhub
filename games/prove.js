@@ -27,7 +27,7 @@ const briscola = {
       mossa: (st) => mosse(st, 'gioca').slice().sort((x, y) => (suitOf(x.card) === suitOf(st.view.briscola)) - (suitOf(y.card) === suitOf(st.view.briscola)) || (PUNTI_BRISCOLA[rankOf(x.card)] || 0) - (PUNTI_BRISCOLA[rankOf(y.card)] || 0) || rankOf(x.card) - rankOf(y.card))[0] || null },
     { dice: (st) => `${primo(st)} risponde con la carta che vuole.`, aspetta: true },
     { dice: (st) => { const t = st.view.lastTrick; if (!t) return 'La presa è finita.'; const chi = nomeDi(st, t.winner); const pt = t.cards.reduce((s, c) => s + (PUNTI_BRISCOLA[rankOf(c.card || c)] || 0), 0); return `${chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`}: ${pt} punti. Chi prende pesca e gioca per primo.`; }, mostra: '.tel-conti' },
-    { dice: 'Si va avanti così fino all’ultima carta. Vince chi fa più di 60 punti su 120.', fine: true },
+    { dice: 'Continuate a giocare una carta a testa fino a esaurire il mazzo. Vince chi totalizza più di 60 punti su 120.', fine: true },
   ],
 };
 
@@ -54,12 +54,12 @@ const scopa = {
   posti: 2, seme: 'scopa-2',
   passi: [
     { dice: 'In tavola ci sono 4 carte scoperte.', mostra: '.sc-tavola' },
-    { dice: 'Le tue 3 carte. Con una carta prendi quella uguale, o più carte che sommate fanno il suo valore.', mostra: MANO },
+    { dice: 'Hai 3 carte. Giocane una per prendere una carta dello stesso valore oppure più carte la cui somma corrisponde al valore della tua carta.', mostra: MANO },
     { dice: dicePresa, mossa: presaOCarta },
     { dice: (st) => `Ora gioca ${primo(st)}.`, aspetta: true },
     { dice: (st) => `${diceUltima(st)} Chi svuota la tavola fa scopa: 1 punto.`, mostra: '.sc-tavola' },
     { dice: dicePresa, mossa: presaOCarta },
-    { dice: (st) => `Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a ${st.view.target}.`, fine: true },
+    { dice: (st) => `Quando finisce il mazzo, si contano le carte, i denari, il settebello, la primiera e le scope. Vince chi raggiunge ${st.view.target}.`, fine: true },
   ],
 };
 const scopone = {
@@ -71,7 +71,7 @@ const scopone = {
     { dice: 'Giocano gli altri tre.', aspetta: true },
     { dice: (st) => `${diceUltima(st)} Si prende come nella Scopa: la carta uguale o la somma.`, mostra: '.sn-tavola' },
     { dice: dicePresa, mossa: presaOCarta },
-    { dice: (st) => `A fine smazzata contano carte, denari, settebello, primiera e scope. Vince la coppia che arriva a ${st.view.target}.`, fine: true },
+    { dice: (st) => `Alla fine della smazzata, le coppie contano carte, denari, settebello, primiera e scope. Vince la coppia che raggiunge ${st.view.target}.`, fine: true },
   ],
 };
 const rubamazzo = {
@@ -81,7 +81,7 @@ const rubamazzo = {
     { dice: 'Le tue 3 carte. Prendi solo la carta di pari valore.', mostra: MANO },
     { dice: (st, a) => (a.take?.length ? `Con ${la(a.card)} prendi ${elenco(a.take)}.` : `Non hai carte uguali a quelle in tavola: lascia ${la(a.card)}.`), mossa: presaOCarta },
     { dice: (st) => `Ora gioca ${primo(st)}.`, aspetta: true },
-    { dice: (st) => { const l = st.view.last, chi = l ? nomeDi(st, l.seat) : ''; return l?.stolen ? `${Maiuscola(chi)} ti ha rubato il mazzetto: aveva una carta uguale a quella in cima.` : 'Le carte prese vanno nel mazzetto, scoperte. Chi ha una carta uguale a quella in cima te lo ruba.'; }, mostra: '.rm-posto.p-alto' },
+    { dice: (st) => { const l = st.view.last, chi = l ? nomeDi(st, l.seat) : ''; return l?.stolen ? `${Maiuscola(chi)} ti ha rubato il mazzetto: aveva una carta uguale a quella in cima.` : 'Metti le carte che prendi nel tuo mazzetto, lasciandole scoperte. Se hai una carta dello stesso valore di quella in cima al mazzetto di un avversario, puoi rubarglielo.'; }, mostra: '.rm-posto.p-alto' },
     { dice: (st, a) => (a.ruba != null ? `Hai una carta uguale a quella in cima al mazzetto di ${nomeDi(st, a.ruba)}: rubalo.` : a.take?.length ? `Con ${la(a.card)} prendi ${elenco(a.take)}.` : `Lascia in tavola ${la(a.card)}.`),
       mossa: (st) => mosse(st, 'gioca').find((a) => a.ruba != null) || presaOCarta(st) },
     { dice: 'Finite le carte vince chi ne ha di più nel mazzetto.', fine: true },
@@ -94,13 +94,13 @@ const tressette = {
   posti: 4, seme: 'tressette-1',
   passi: [
     { dice: (st) => `Giochi in coppia con ${nomeDi(st, 2)}, seduto di fronte.`, mostra: '.ts-posto.p-alto' },
-    { dice: 'Hai 10 carte. Non c’è briscola. Dalla più forte: tre, due, asso, re, cavallo, fante, poi 7, 6, 5, 4.', mostra: MANO },
+    { dice: 'Hai 10 carte. Non c’è briscola. Le carte, dalla più forte alla più debole, sono: tre, due, asso, re, cavallo, fante, 7, 6, 5 e 4.', mostra: MANO },
     { dice: (st, a) => `Apri tu la presa. Gioca ${la(a.card)}.`,
       // la carta più forte del seme più lungo, senza segnale: si impara chi prende
       mossa: (st) => { const m = mosse(st, 'gioca').filter((a) => !a.segnale); const forza = (c) => [0, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7][rankOf(c)]; const lungo = (c) => m.filter((x) => suitOf(x.card) === suitOf(c)).length; return m.slice().sort((x, y) => lungo(y.card) - lungo(x.card) || forza(y.card) - forza(x.card))[0] || null; } },
-    { dice: 'Gli altri devono rispondere al seme. Chi non ce l’ha gioca quello che vuole, ma non prende.', aspetta: true },
+    { dice: 'Gli altri devono giocare una carta dello stesso seme, se ce l’hanno. Chi non ha quel seme può giocare qualsiasi carta, ma non vince la presa.', aspetta: true },
     { dice: (st) => { const t = st.view.lastTrick; const chi = t ? nomeDi(st, t.winner) : ''; return `${t ? `${chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`}: la carta più alta del seme giocato per primo. ` : ''}${PUNTI_TRESSETTE}`; }, mostra: '.tel-conti' },
-    { dice: (st) => `Contano anche l’ultima presa e le accuse. Vince la coppia che arriva a ${st.view.target}.`, fine: true },
+    { dice: (st) => `Per il punteggio contano anche l’ultima presa e le accuse. Vince la coppia che raggiunge ${st.view.target}.`, fine: true },
   ],
 };
 
@@ -113,7 +113,7 @@ const cucu = {
       mossa: (st) => mosse(st, rankOf(st.view.card) <= 4 ? 'scambio' : 'tengo')[0] || mosse(st, 'tengo')[0] || null,
       // i due pulsanti del turno: «Cambio» (con chi viene dopo) e «Sto»
       mostra: (st, a) => (a?.type === 'scambio' ? '[data-act="scambio"]' : '[data-act="tengo"]') },
-    { dice: 'Gli altri tengono o scambiano con chi viene dopo. Chi ha un re dice «cucù!» e non scambia.', aspetta: true },
+    { dice: 'Gli altri giocatori possono tenere la propria carta oppure scambiarla con quella del giocatore successivo. Chi ha un re dice «cucù!» e blocca lo scambio.', aspetta: true },
     { dice: (st) => { const s = st.view.summary; if (!s) return 'Si scoprono le carte.'; const chi = s.losers.map((p) => nomeDi(st, p)); return `Carte scoperte. La più bassa è di ${chi.join(' e ')}: ${chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? 'perdono' : 'perde'} una vita.`; }, mostra: '.cu-giocatori' },
     { dice: 'Chi resta senza vite esce. Vince l’ultimo rimasto.', fine: true },
   ],
@@ -125,15 +125,15 @@ const numero = (x) => String(x).replace('.5', ' e mezzo').replace(/^0 e mezzo$/,
 const setteEMezzo = {
   posti: 4, seme: 'sette-e-mezzo-3',
   passi: [
-    { dice: 'Sei il banco: gli altri giocano prima, tu per ultimo. Ognuno ha messo in gioco un gettone.', mostra: '.sm-giocatori' },
-    { dice: 'Asso 1, dal 2 al 7 il loro numero, le figure mezzo punto. Oltre sette e mezzo sballi.', aspetta: true },
+    { dice: 'Tu tieni il banco: gli altri giocano prima di te e tu giochi per ultimo. Ogni giocatore ha già messo in gioco un gettone.', mostra: '.sm-giocatori' },
+    { dice: 'L’asso vale 1 punto, le carte dal 2 al 7 valgono il loro numero e le figure mezzo punto. Se superi sette e mezzo, sballi.', aspetta: true },
     { dice: (st, a) => (a.type === 'carta' ? `Tocca a te. Hai ${numero(totale(st))}: è poco, chiedi una carta.` : `Hai ${numero(totale(st))}: fermati.`),
       mossa: (st) => mosse(st, totale(st) <= 4.5 ? 'carta' : 'sto')[0] || null },
     { dice: (st, a) => (a.type === 'carta' ? `Ora hai ${numero(totale(st))}: chiedi ancora.` : `Ora hai ${numero(totale(st))}: fermati.`),
       mossa: (st) => (st.view.phase === 'banco' ? mosse(st, totale(st) <= 4.5 ? 'carta' : 'sto')[0] || null : null) },
     { dice: (st, a) => `Hai ${numero(totale(st))}: fermati.`, mossa: (st) => (st.view.phase === 'banco' ? mosse(st, 'sto')[0] || null : null) },
     { dice: (st) => { const t = totale(st); return `${t > 7.5 ? 'Hai sballato: dai un gettone a chi è rimasto in gioco.' : `Hai ${numero(t)}.`} Chi ha più punti del banco riceve un gettone, gli altri lo cedono.`; }, mostra: '.sm-giocatori' },
-    { dice: 'I gettoni non valgono niente: servono a contare. Dopo 10 mani vince chi ne ha di più.', fine: true },
+    { dice: 'I gettoni non hanno valore: servono solo a tenere il conto. Dopo 10 mani vince chi ne ha di più.', fine: true },
   ],
 };
 
@@ -146,7 +146,7 @@ const tombola = {
     { dice: (st) => `È uscito il ${st.view.last}.`, mostra: '.tb-ultimo' },
     { dice: 'Estrai ancora.', mossa: (st) => mosse(st, 'estrai')[0] || null },
     { dice: 'E ancora.', mossa: (st) => mosse(st, 'estrai')[0] || null },
-    { dice: 'I premi, in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella.', mostra: '.tb-premi' },
+    { dice: 'I premi si assegnano in quest’ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutti i numeri della cartella.', mostra: '.tb-premi' },
     { dice: 'Ogni premio va al primo che lo fa.', fine: true },
   ],
 };
@@ -162,7 +162,7 @@ const scala40 = {
       // la carta più alta che non sta in nessun gioco possibile
       mossa: (st) => { const sc = mosse(st, 'scarta'); const usate = new Set(mosse(st, 'prepara').flatMap((a) => a.cards)); return sc.filter((a) => !usate.has(a.card) && suitOf(a.card) !== 'J').sort((x, y) => rankOf(y.card.split('#')[0]) - rankOf(x.card.split('#')[0]))[0] || sc[0] || null; } },
     { dice: 'Giocano gli altri: pescano, calano se possono, scartano.', aspetta: true },
-    { dice: 'Chi scarta l’ultima carta chiude. Gli altri contano le carte rimaste in mano: a 101 punti sei fuori.', fine: true },
+    { dice: 'Chi scarta l’ultima carta chiude la mano. Gli altri sommano i punti delle carte rimaste in mano: chi raggiunge 101 punti viene eliminato.', fine: true },
   ],
 };
 
@@ -173,12 +173,12 @@ const burraco = {
   passi: [
     { dice: (st) => `Giochi in coppia con ${nomeDi(st, 2)}. Hai 11 carte; da parte ci sono 2 pozzetti.`, mostra: '.tel-mano' },
     { dice: 'Ogni turno comincia pescando. Pesca dal tallone.', mossa: (st) => mosse(st, 'pesca')[0] || null },
-    { dice: (st, a) => `Hai tre carte di fila dello stesso seme: è una scala. Toccale una per una, poi cala.`,
+    { dice: (st, a) => `Hai 3 carte consecutive dello stesso seme: formano una scala. Selezionale una alla volta, poi calale sul tavolo.`,
       mossa: (st) => mosse(st, 'cala').filter((a) => a.cards.length === 3 && naturale(a))[0] || null },
     { dice: (st, a) => `Il turno finisce con uno scarto. Tocca ${la(a.card)}, poi gli scarti.`,
       mossa: (st) => { const sc = mosse(st, 'scarta'); return sc.filter((a) => suitOf(a.card) !== 'J' && rankOf(a.card.split('#')[0]) !== 2).sort((x, y) => rankOf(y.card.split('#')[0]) - rankOf(x.card.split('#')[0]))[0] || sc[0] || null; } },
     { dice: 'Giocano gli altri tre.', aspetta: true },
-    { dice: (st) => `Un gioco di almeno 7 carte è un burraco. Per chiudere servono il pozzetto e almeno un burraco. Si gioca fino a ${st.view.target}.`, fine: true },
+    { dice: (st) => `Un gioco di almeno 7 carte si chiama burraco. Per chiudere devi aver preso il pozzetto e realizzato almeno un burraco. La partita si gioca fino a ${st.view.target} punti.`, fine: true },
   ],
 };
 
@@ -194,7 +194,7 @@ const mercante = {
     { dice: (st) => `${Maiuscola(nomeDi(st, st.view.lot?.by))} offre ${st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`}: aggiudica la carta.`, mossa: (st) => mosse(st, 'aggiudica')[0] || null },
     { dice: 'Ora scopri una carta del tuo mazzo.', mossa: (st) => mosse(st, 'estrai')[0] || null },
     { dice: (st) => { const l = st.view.last; return l?.type === 'estratta' ? `È uscita la figura «${l.card}». ${l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.seat))} ${nomeDi(st, l.seat) === 'tu' ? 'la perdi' : 'la perde'}.`}` : 'Chi ha la figura uguale la perde.'; }, mostra: '.tel-tavolo' },
-    { dice: 'Alla fine si scoprono le carte premio: chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.', fine: true },
+    { dice: 'Alla fine si scoprono le carte premio. Chi possiede la carta dello stesso valore prende i gettoni. Vince chi ne raccoglie di più.', fine: true },
   ],
 };
 
@@ -219,9 +219,9 @@ const semeChiamata = (st) => {
 };
 const diceContratto = (st) => {
   const v = st.view, chi = nomeDi(st, v.chiamante), c = la(v.chiamata);
-  if (chi === 'tu') return `Hai chiamato ${c}. Chi ce l’ha è il tuo compagno. Non lo dice: lo scopri quando la gioca.`;
+  if (chi === 'tu') return `Hai chiamato ${c}. Il giocatore che ha quella carta è il tuo compagno, ma non si rivela: lo riconoscerai quando giocherà la carta.`;
   if ((v.hand || []).includes(v.chiamata)) return `${chi} ha chiamato ${c}. Ce l’hai tu: sei il suo compagno, ma non lo dici.`;
-  return `${chi} ha chiamato ${c}. Chi ce l’ha è il suo compagno e non lo dice. Tu giochi contro di loro.`;
+  return `${chi} ha chiamato ${c}. Chi ha quella carta è il suo compagno segreto. Tu giochi contro di loro.`;
 };
 // Il giro regge due strade: gli altri chiamano più basso (e allora passi), oppure passano tutti (e scegli il seme).
 // I passi con una mossa che non c'è si saltano da soli (apps/hub/src/prova.js).
@@ -229,10 +229,10 @@ const briscolaChiamata = {
   posti: 5, seme: 'briscola-chiamata-1',
   passi: [
     { dice: 'Si gioca in 5, con 8 carte a testa. Prima c’è l’asta: parli tu per primo.', mostra: MANO },
-    { dice: 'Chiama l’asso. Chi parla dopo deve chiamare una carta più bassa, o passare.',
+    { dice: 'Chiama l’asso. Il giocatore successivo deve chiamare una carta di valore più basso oppure passare.',
       mossa: (st) => mosse(st, 'chiama').find((a) => a.rank === 1) || null, mostra: '[data-act="chiama-1"]' },
     { dice: 'Ora parlano gli altri quattro, uno alla volta.', aspetta: true },
-    { dice: (st) => { const o = st.view.asta?.offerta; return `${Maiuscola(nomeDi(st, o?.seat))} ha chiamato ${VALE[o?.rank] === 'asso' ? 'l’asso' : `il ${VALE[o?.rank]}`}, più basso del tuo asso. Passa: chi passa non parla più.`; },
+    { dice: (st) => { const o = st.view.asta?.offerta; return `${Maiuscola(nomeDi(st, o?.seat))} ha chiamato ${VALE[o?.rank] === 'asso' ? 'l’asso' : `il ${VALE[o?.rank]}`}, un valore più basso del tuo asso. Puoi passare: dopo aver passato, non potrai più fare un’offerta.`; },
       mossa: (st) => (st.view.phase === 'asta' ? mosse(st, 'passo')[0] || null : null) },
     { dice: 'L’asta va avanti finché resta uno solo. È lui che sceglie la briscola.', aspetta: true },
     { dice: (st, a) => `Hanno passato tutti: l’asta è tua. Scegli la briscola: ${IT_SUIT_NAMES[a.suit]}.`,
@@ -240,8 +240,8 @@ const briscolaChiamata = {
     { dice: diceContratto, mostra: '.bc-contratto' },
     { dice: (st, a) => `Esci tu. Gioca ${la(a.card)}.`,
       mossa: (st) => mosse(st, 'gioca').slice().sort((x, y) => (suitOf(x.card) === st.view.briscola) - (suitOf(y.card) === st.view.briscola) || (PUNTI_BRISCOLA[rankOf(x.card)] || 0) - (PUNTI_BRISCOLA[rankOf(y.card)] || 0) || rankOf(x.card) - rankOf(y.card))[0] || null },
-    { dice: 'Gli altri rispondono con la carta che vogliono. Prende la briscola più alta, o la carta più alta del seme d’uscita.', aspetta: true },
-    { dice: 'Chi ha chiamato e il compagno devono fare almeno 61 punti su 120. Agli altri tre basta impedirlo.', fine: true },
+    { dice: 'La presa va alla briscola più alta o, se non escono briscole, alla carta più alta del seme giocato per primo.', aspetta: true },
+    { dice: 'Chi ha vinto l’asta e il suo compagno devono totalizzare almeno 61 punti su 120. Gli altri tre cercano di impedirglielo.', fine: true },
   ],
 };
 
@@ -258,9 +258,9 @@ const solitario = {
     { dice: 'Sette colonne. In ognuna solo l’ultima carta è scoperta.', mostra: '.so-colonne' },
     { dice: (st, a) => `Tocca ${la(cimaDi(st, a.da))}: va su ${la(cimaDi(st, a.a))}. Uno in meno, dell’altro colore.`,
       mossa: spostaUna, mostra: (st, a) => (a ? `[data-play="${a.da}:1"]` : null) },
-    { dice: 'La carta coperta rimasta in cima si scopre. Ora gira una carta dal tallone.', mossa: (st) => mosse(st, 'gira')[0] || null, mostra: '[data-act="gira"]' },
-    { dice: 'Giochi la carta in cima al pozzo. Le basi cominciano dagli assi e salgono fino al re.', mostra: '.so-basi' },
-    { dice: 'In una colonna vuota va solo un re. Il solitario riesce quando le 52 carte sono sulle basi.', fine: true },
+    { dice: 'Scopri la carta coperta rimasta in cima alla colonna. Poi gira una carta dal tallone.', mossa: (st) => mosse(st, 'gira')[0] || null, mostra: '[data-act="gira"]' },
+    { dice: 'Puoi giocare solo la carta in cima al pozzo. Completa le basi partendo dagli assi e salendo fino ai re.', mostra: '.so-basi' },
+    { dice: 'In una colonna vuota puoi mettere solo un re. Completi il solitario quando tutte le 52 carte sono sulle basi.', fine: true },
   ],
 };
 
@@ -272,7 +272,7 @@ const trentuno = {
     { dice: 'Prendi una carta: dal mazzo o dal pozzo. Pesca dal mazzo.', mossa: (st) => (st.legal || []).find((a) => a.type === 'pesca' && a.da === 'mazzo') || null, mostra: '[data-act="mazzo"]' },
     { dice: (st, a) => `Ora ne scarti una. Tocca ${la(a.card)}, poi il pozzo.`, mossa: (st) => mosse(st, 'scarta')[0] || null },
     { dice: 'Giocano gli altri.', aspetta: true },
-    { dice: 'Dal secondo giro puoi bussare al posto di pescare: è l’ultimo giro. Chi ha il punteggio più basso perde una vita.', fine: true },
+    { dice: 'Dal secondo giro puoi bussare invece di pescare: sarà l’ultimo giro. Poi chi ha il punteggio più basso perde una vita.', fine: true },
   ],
 };
 
@@ -280,10 +280,10 @@ const trentuno = {
 const oca = {
   posti: 3, seme: 'oca-1',
   passi: [
-    { dice: 'Tutte le pedine partono dal via. Vince chi arriva per primo alla casella 63.' },
+    { dice: 'Tutte le pedine partono dal via. Vince chi raggiunge per primo la casella n. 63.' },
     { dice: 'Tocca a te: lancia i due dadi.', mossa: (st) => mosse(st, 'lancia')[0] || null, mostra: '[data-act="lancia"]' },
     { dice: (st) => `Sei alla casella ${st.view.pos[st.me.seat]}. Ora lanciano gli altri.`, aspetta: true },
-    { dice: 'Su un’oca avanzi ancora dello stesso tiro. Le altre caselle disegnate ti spostano o ti fermano.', fine: true },
+    { dice: 'Se arrivi su un’oca, avanzi ancora dello stesso tiro. Le altre caselle speciali ti fanno avanzare, tornare indietro o fermarti.', fine: true },
   ],
 };
 
@@ -295,7 +295,7 @@ const quiz = {
     { dice: 'Scegli una risposta. Non si cambia.', mossa: (st) => mosse(st, 'rispondi').find((a) => st.view.risposte[a.r] === 'Charles Dickens') || mosse(st, 'rispondi')[0] || null,
       mostra: (st, a) => `[data-act="rispondi:${a?.r}"]` },
     { dice: 'Gli altri vedono solo che hai risposto. Ora rispondono loro.', aspetta: (st) => st.view.phase !== 'domanda' },
-    { dice: 'Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.', fine: true },
+    { dice: 'Quando tutti hanno risposto, il gioco mostra la risposta corretta. Ogni risposta giusta vale 1 punto. Vince chi totalizza più punti.', fine: true },
   ],
 };
 
@@ -307,8 +307,8 @@ const nomiCoseCitta = {
     { dice: (st) => `È uscita la lettera ${st.view.lettera}. Serve una parola per ogni riga, tutte con la ${st.view.lettera}.` },
     { dice: 'Scrivi un nome nella prima riga, poi tocca fuori.', mossa: (st) => mosse(st, 'scrivi')[0] || null, va: (a) => a.type === 'scrivi' && a.parole.some((x) => x),
       esempio: (st) => ({ type: 'scrivi', parole: [`${st.view.lettera}runo`, '', '', '', ''] }), mostra: 'input[data-campo="0"]' },
-    { dice: 'Il primo che le ha scritte tutte tocca «Finito»: gli altri si fermano e consegnano.', mostra: '[data-act="finito"]' },
-    { dice: 'Poi si confrontano le parole. Una parola scritta anche da un altro vale la metà.', fine: true },
+    { dice: 'Il primo a completare tutte le parole tocca «Finito»: gli altri si fermano e consegnano.', mostra: '[data-act="finito"]' },
+    { dice: 'Poi confrontate le parole: se più giocatori hanno scritto la stessa parola, ognuno riceve metà dei punti.', fine: true },
   ],
 };
 
@@ -330,11 +330,11 @@ const mimi = {
 const dama = {
   posti: 2, seme: 'dama-1',
   passi: [
-    { dice: 'Dodici pedine a testa, sulle caselle scure. Hai il Bianco e muovi per primo.', mostra: '.dm-damiera' },
-    { dice: 'Tocca una pedina, poi la casella dove va. La pedina muove in avanti, di una casella.', mossa: (st) => mosse(st, 'muovi')[0] || null,
+    { dice: 'Ogni giocatore ha 12 pedine sulle caselle scure. Tu giochi con il Bianco e muovi per primo.', mostra: '.dm-damiera' },
+    { dice: 'Tocca una pedina, poi seleziona la casella in cui vuoi spostarla. La pedina avanza di una casella.', mossa: (st) => mosse(st, 'muovi')[0] || null,
       mostra: (st, a) => (a ? [`[data-play="${a.path[0]}"]`, `[data-play="${a.path[1]}"]`] : null) },
     { dice: 'Ora muove l’altro.', aspetta: true },
-    { dice: 'Se puoi prendere, devi prendere: salti il pezzo e lo togli. La pedina che arriva in fondo diventa dama.', fine: true },
+    { dice: 'Se puoi catturare una pedina avversaria, devi farlo: saltala e rimuovila dalla scacchiera. Quando una pedina raggiunge il fondo, diventa dama.', fine: true },
   ],
 };
 
@@ -346,10 +346,10 @@ const domino = {
   passi: [
     { dice: 'Le tue 7 tessere. Le altre stanno coperte nel mucchio.', mostra: '.do-mano' },
     { dice: 'Cominci tu: tocca una tessera per metterla in tavola.', mossa: tesseraPesante, mostra: (st, a) => (a ? `[data-play="${a.tessera}"]` : null) },
-    { dice: (st) => `Ora gioca ${primo(st)}: attacca una tessera con un numero uguale a un estremo della fila.`, aspetta: true },
+    { dice: (st) => `Ora tocca a ${primo(st)}: aggiungi una tessera con un numero uguale a uno dei due estremi della fila.`, aspetta: true },
     { dice: 'Tocca una tessera che si attacca alla fila.', mossa: (st) => { const m = mosse(st, 'gioca'); return m.filter((a) => m.filter((b) => b.tessera === a.tessera).length === 1).sort((x, y) => pesoTessera(y.tessera) - pesoTessera(x.tessera))[0] || null; },
       mostra: (st, a) => (a ? `[data-play="${a.tessera}"]` : null) },
-    { dice: 'Se non hai la tessera giusta peschi dal mucchio. Chi finisce le tessere segna i punti rimasti in mano agli altri.', fine: true },
+    { dice: 'Se non hai la tessera giusta, peschi dal mucchio. Chi finisce le tessere segna i punti rimasti in mano agli altri.', fine: true },
   ],
 };
 
@@ -361,7 +361,7 @@ const scacchi = {
     { dice: 'Tocca il pedone davanti al re, poi la casa due passi più avanti. Alla sua prima mossa il pedone può fare due passi.',
       mossa: (st) => mosse(st, 'muovi').find((a) => a.da === 'e2' && a.a === 'e4') || null, mostra: ['[data-play="e2"]', '[data-play="e4"]'] },
     { dice: 'Ora muove l’altro.', aspetta: true },
-    { dice: 'Tocca un pezzo per vedere dove può andare. Vinci quando il re dell’altro è sotto scacco e non può più salvarsi: scacco matto.', fine: true },
+    { dice: 'Tocca un pezzo per vedere in quali caselle può muoversi. Vinci quando metti il re avversario sotto scacco e non gli lasci mosse per salvarsi: è scacco matto.', fine: true },
   ],
 };
 
@@ -382,12 +382,12 @@ const diecimila = {
 const backgammon = {
   posti: 2, seme: 'backgammon-1',
   passi: [
-    { dice: 'Quindici pedine a testa. Le tue vanno verso la tua casa, in basso a destra; quelle dell’altro nel verso opposto.', mostra: '.bg-tavola' },
-    { dice: 'Si lancia un dado a testa: chi fa di più comincia, con quei due dadi. Tocca «Lancia».', mossa: (st) => mosse(st, 'lancia')[0] || null },
+    { dice: 'Hai 15 pedine. Le tue si muovono verso la tua casa, in basso a destra; quelle dell’avversario nella direzione opposta.', mostra: '.bg-tavola' },
+    { dice: 'Ogni giocatore lancia un dado: chi ottiene il numero più alto comincia e usa entrambi i risultati. Tocca «Lancia».', mossa: (st) => mosse(st, 'lancia')[0] || null },
     { dice: 'Ora tocca all’altro.', aspetta: true },
-    { dice: 'Tocca a te. Se ci sono i dadi, tocca una pedina accesa: avanza di quanti punti dice un dado. Se no, tocca «Lancia».',
+    { dice: 'È il tuo turno. Se hai già lanciato i dadi, tocca una pedina evidenziata e muovila del numero di caselle indicato. Altrimenti tocca «Lancia».',
       mossa: (st) => mosse(st, 'lancia')[0] || null },
-    { dice: 'Due pedine insieme chiudono la punta. Una pedina sola si può colpire: torna sulla barra. Vince chi fa uscire per primo tutte le pedine.', fine: true },
+    { dice: 'Due pedine sulla stessa punta la chiudono. Una pedina sola può essere colpita e finisce sulla barra. Vince chi porta fuori per primo tutte le proprie pedine.', fine: true },
   ],
 };
 

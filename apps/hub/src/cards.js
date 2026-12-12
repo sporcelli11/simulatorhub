@@ -24,8 +24,8 @@ export function installCardSymbols(){
 
 // ---------- mazzi: ognuno sceglie sul proprio schermo come vedere le carte (resta salvato sul dispositivo) ----------
 export const DECKS = [
-  { id: 'napoletano', name: 'Napoletano', note: 'Il mazzo di casa: denari, coppe, spade e bastoni, con fante, cavallo e re.' },
-  { id: 'moderno', name: 'Moderno', note: 'Un seme grande e il numero: si legge bene da lontano.' },
+  { id: 'napoletano', name: 'Napoletano', note: 'Il mazzo italiano ha quattro semi: denari, coppe, spade e bastoni. Le figure sono il fante, il cavallo e il re.' },
+  { id: 'moderno', name: 'Moderno', note: 'Il seme è grande e il valore della carta è ben visibile: così puoi leggerla anche da lontano.' },
   { id: 'francese', name: 'Francese', note: 'Cuori per coppe, quadri per denari, fiori per bastoni, picche per spade.' },
 ];
 const KEY = 'desco.mazzo', KEY_INDICI = 'desco.indici';

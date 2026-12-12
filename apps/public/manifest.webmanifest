@@ -1,7 +1,7 @@
 {
   "name": "Desco",
   "short_name": "Desco",
-  "description": "I giochi di carte e da tavolo di sempre. Il telefono è la tua mano, la TV è il tavolo.",
+  "description": "I giochi di carte e da tavolo di sempre. Usa il telefono per le tue carte e la TV per vedere il tavolo.",
   "lang": "it",
   "start_url": "/",
   "display": "standalone",

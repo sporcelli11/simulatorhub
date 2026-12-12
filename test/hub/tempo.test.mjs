@@ -15,7 +15,7 @@ test('tempo: tre pillole, «Senza fretta» scelta per base, la nota solo quando 
   assert.doesNotMatch(spento, /class="nota"/);
   const acceso = tempoHTML(30);
   assert.match(acceso, /aria-checked="true" data-act="tempo" data-val="30"/);
-  assert.match(acceso, /il computer fa la mossa al posto tuo/);
+  assert.match(acceso, /il computer fa una mossa al posto tuo/);
 });
 
 test('tempo: in partita la clessidra con i secondi che restano, solo se il tavolo dice una scadenza', () => {

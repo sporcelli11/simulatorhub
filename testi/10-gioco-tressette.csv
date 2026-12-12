@@ -64,7 +64,7 @@
 10-gioco-tressette#8d5e796a,Tressette · partita,etichetta,Totale (a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-tressette#00a86f37,Tressette · partita,frase,{1} Le carte ancora in mano non contano.,,Lascia {1}: il programma ci mette un valore. {1} = esc(fuoriText(st))
 10-gioco-tressette#5cd096a0,Tressette · partita,frase,Punteggio pari: si gioca un’altra smazzata.,,
-10-gioco-tressette#5b7da725,Tressette · partita,frase,"Carte: l’asso vale 1 punto; tre, due e figure un terzo. I terzi che avanzano non contano.",,
+10-gioco-tressette#d4679183,Tressette · partita,frase,"Valore delle carte: l’asso vale 1 punto; il tre, il due e le figure valgono un terzo di punto ciascuno. I terzi che avanzano non si contano.",,
 10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
 10-gioco-tressette#8b797797,Tressette · partita,etichetta,Punti,,
 10-gioco-tressette#cb8371ec,Tressette · partita,etichetta,Ultima smazzata,,

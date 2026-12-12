@@ -48,7 +48,7 @@ test('inizio (Home del 09/12, G18): il disegno, la frase che spiega, «Gioca», 
   assert.equal(MOTTO, 'Il tuo tavolo da gioco.', 'il motto dell\'utente (09/12)');
   assert.deepEqual([...html.matchAll(/<span class="(sb-tv|sb-pc|sb-tel)">/g)].map((m) => m[1]), ['sb-tv', 'sb-pc', 'sb-tel'], 'tre schermi diversi: TV, portatile, telefono');
   for (const f of ['scena-tv.webp', 'scena-tel.webp']){ assert.ok(html.includes(`src="/${f}"`), f); assert.ok(readFileSync(new URL(`../../apps/public/${f}`, import.meta.url)).length < 40000, `${f}: una schermata vera, leggera`); }
-  assert.match(html, /class="tondo tondo-barra tondo-profilo" href="#\/cammino" aria-label="Il tuo cammino: livello 1"/, 'chi sei, in alto');
+  assert.match(html, /class="tondo tondo-barra tondo-profilo" href="#\/cammino" aria-label="I tuoi progressi: livello 1"/, 'chi sei, in alto');
   assert.match(html, /class="scena-benvenuto" aria-hidden="true"/, 'il disegno della serata');
   assert.ok(!/modi-icone|data-modo=/.test(html), 'niente icone dei modi (studio «Dove e contro chi»)');
   assert.match(html, /class="bt gioca-home" href="#\/gioca"[^>]*>[\s\S]*?<span>Gioca<\/span>/);
@@ -206,15 +206,15 @@ test('scelte del tavolo che non sono regole (regola: false): il Cucù con «Ognu
   // il foglio delle regole al tavolo: classiche, e la scelta del tavolo a parte, dopo le regole
   const testo = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   const foglio = testo(regoleHTML('cucu', { opzioni: { girata: ognuno } }));
-  assert.match(foglio, /In questa partita si gioca con le regole classiche\./);
+  assert.match(foglio, /In questa partita si usano le regole classiche\./);
   assert.ok(!/Le regole di questa partita/.test(foglio));
-  const iTavolo = foglio.indexOf('Scelte del tavolo, che non cambiano le regole:');
+  const iTavolo = foglio.indexOf('Le scelte del tavolo non modificano le regole:');
   assert.ok(iTavolo > foglio.indexOf('Vite a testa: 3 vite'), 'dopo le regole');
   assert.ok(foglio.indexOf('Le carte a fine mano: Ognuno gira la sua') > iTavolo, 'la scelta in uso, a parte');
   assert.match(testo(regoleHTML('cucu', { opzioni: { girata: ognuno, vite: 5 } })), /Le regole di questa partita:/);
   // la pagina delle regole fuori dal tavolo: anche lì a parte, con tutti e due i valori
   const pagina = testo(regoleHTML('cucu'));
-  assert.ok(pagina.indexOf('Le carte a fine mano: Si girano da sole di solito') > pagina.indexOf('Scelte del tavolo, che non cambiano le regole:'));
+  assert.ok(pagina.indexOf('Le carte a fine mano: Si girano da sole di solito') > pagina.indexOf('Le scelte del tavolo non modificano le regole:'));
   assert.match(pagina, /Si girano da sole di solito · Ognuno gira la sua/, 'al tocco, tutti e due i valori');
 });
 

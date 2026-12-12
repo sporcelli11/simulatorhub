@@ -40,7 +40,7 @@ const istante = (x) => (x == null ? undefined : typeof x === 'number' ? x : NaN)
  *  CREA_SOLO_CON_ACCOUNT). */
 export async function crea(code, body, now = Date.now(), { soloConAccount = CREA_SOLO_CON_ACCOUNT, account = null } = {}){
   if (!body || !chiaveValida(body.key)) return sbaglio(400, 'chiave', 'Chiave non valida.');
-  if (soloConAccount && !account) return sbaglio(403, 'account', 'Per creare una lega serve l’account. Per entrare in una lega basta il codice.');
+  if (soloConAccount && !account) return sbaglio(403, 'account', 'Per creare una lega devi avere un account. Per unirti a una lega, invece, ti basta il codice.');
   try {
     const keyHash = await hashKey(body.key);
     const lega = creaLega({ code, nome: body.nomeLega, giochi: body.giochi, durata: body.durata ?? undefined, inizio: istante(body.inizio), fine: istante(body.fine),

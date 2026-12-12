@@ -1,5 +1,5 @@
 // Prova nel browser (L1): computer al posto di chi manca (G13, voce 6 passo 2). Anna (capotavola) sceglie la Briscola
-// e nel foglio delle regole «Se qualcuno si scollega: Gioca il computer dopo 1 minuto». Bruno si scollega (la sua
+// e nel foglio delle regole «Se qualcuno si scollega: Dopo un minuto, il computer gioca al posto tuo.». Bruno si scollega (la sua
 // pagina va altrove): dopo 60 s la TV e il telefono di Anna scrivono «Gioca il computer» accanto a Papà e la partita va
 // avanti da sola ai turni di Bruno. Bruno torna con lo stesso telefono: riprende il posto e l'etichetta sparisce.
 // Uso: npx vite build && node tools/e2e/hub-sostituto.mjs (dura poco più di un minuto e mezzo).
@@ -49,7 +49,7 @@ try {
   await bruno.goto(url); await bruno.click('[data-act="nome-pronto"][data-nome="Papà"]');
   await tv.waitForFunction(() => document.querySelectorAll('.tv-seduti .membri li').length === 2);
 
-  step('Anna sceglie la Briscola e «Gioca il computer dopo 1 minuto»; «Aspettiamo» è la scelta di base');
+  step('Anna sceglie la Briscola e «Dopo un minuto, il computer gioca al posto tuo.»; «Aspettiamo» è la scelta di base');
   await anna.click('.salotto [data-act="cambia-gioco"]'); await anna.waitForSelector('#foglio-giochi[open] [data-act="gioco"][data-id="briscola"]');
   await anna.click('#foglio-giochi [data-act="gioco"][data-id="briscola"]');
   await anna.waitForSelector('.salotto [data-act="regole-tavolo"]');

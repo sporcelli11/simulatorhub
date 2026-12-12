@@ -11,7 +11,7 @@
 10-gioco-scacchi#52129e22,Scacchi · regole del motore,frase,Questa mossa ora non si può fare.,,
 10-gioco-scacchi#c1c2b9f9,Scacchi · regole del motore,errore,La partita è finita.,,
 10-gioco-scacchi#a4018cde,Scacchi · regole del motore,errore,Non è il tuo turno.,,
-10-gioco-scacchi#797ed1cf,Scacchi · regole del motore,errore,Adesso non puoi chiedere la patta: serve la stessa posizione per la terza volta o 50 mosse senza prese e senza mosse di pedone.,,
+10-gioco-scacchi#96e079eb,Scacchi · regole del motore,errore,Non puoi chiedere la patta adesso. Puoi farlo solo se la stessa posizione si è ripetuta tre volte oppure se sono state giocate 50 mosse senza prese né mosse di pedone.,,
 10-gioco-scacchi#05ec3cff,Scacchi · regole del motore,errore,C’è già un’offerta di patta.,,
 10-gioco-scacchi#afa18591,Scacchi · regole del motore,errore,Hai già offerto la patta da poco: puoi rifarlo dopo {1} mosse.,,Lascia {1}: il programma ci mette un valore. {1} = MOSSE_TRA_OFFERTE
 10-gioco-scacchi#ec863e2a,Scacchi · regole del motore,errore,Non c’è un’offerta di patta da accettare.,,

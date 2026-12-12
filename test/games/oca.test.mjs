@@ -241,7 +241,7 @@ test('oca, interfaccia: i fotogrammi fanno camminare solo chi ha lanciato, casel
 test('oca, interfaccia: che cosa è successo, in poche parole', () => {
   const con = (s) => ({ table: { members: NOMI.slice(0, 2).map((name, seat) => ({ name, seat })) }, view: oca.view(s, null) });
   assert.equal(fatto(con(gioca(stato({ pos: [7, 1], dadi: [1, 1] }), 0))), 'Oca: ancora 2');
-  assert.equal(fatto(con(gioca(stato({ pos: [2, 1], dadi: [1, 3] }), 0))), 'Ponte: alla 12');
+  assert.equal(fatto(con(gioca(stato({ pos: [2, 1], dadi: [1, 3] }), 0))), 'Ponte: vai alla casella n. 12');
   assert.equal(fatto(con(gioca(stato({ pos: [0, 1], dadi: [3, 6] }), 0))), '6 e 3: alla 26');
   assert.equal(fatto(con(gioca(stato({ pos: [60, 1], dadi: [3, 2] }), 0))), 'Troppo: torna indietro');
   assert.equal(fatto(con(gioca(stato({ pos: [10, 13], dadi: [1, 2] }), 0))), 'Bruno va alla 10');

@@ -164,7 +164,7 @@ export function capoChi(st){
  *  del pulsante «Dai le carte»), la pedina e «Dà le carte Anna». HTML sicuro. */
 export function daLeCarte(st){
   const p = capoChi(st);
-  return p ? chiFa(p, { ico: 'mazziere', testo: `Dà le carte ${esc(p.nome)}` }) : 'Dà le carte il capotavola';
+  return p ? chiFa(p, { ico: 'mazziere', testo: `Dà le carte ${esc(p.nome)}` }) : 'Il capotavola distribuisce le carte.';
 }
 
 /** A fine mano, chi fa partire la prossima (il capotavola, che ha il pulsante «Prossima mano»): la corona di chi decide,
@@ -172,7 +172,7 @@ export function daLeCarte(st){
  *  (che ha la sua targhetta): per questo niente icona del mazziere. HTML sicuro. */
 export function prossimaMano(st){
   const p = capoChi(st);
-  return p ? chiFa(p, { ico: 'corona', testo: `Prossima mano: decide ${esc(p.nome)}` }) : 'Prossima mano: decide il capotavola';
+  return p ? chiFa(p, { ico: 'corona', testo: `Prossima mano: decide ${esc(p.nome)}` }) : 'Per la prossima mano decide il capotavola.';
 }
 
 /** «Vince Anna», «Vincono Bruno e Dario»: il verbo al plurale quando chi vince sono due o più. nomi: testo semplice

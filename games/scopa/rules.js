@@ -148,7 +148,7 @@ export const OPZIONE_RE_BELLO = Object.freeze({ default: false, values: [false, 
   help: 'Sì: chi prende il re di denari fa un punto, come per il settebello.' });
 export const OPZIONE_NAPOLA = Object.freeze({ default: false, values: [false, true], advanced: true,
   label: 'Napola?', names: { false: 'No', true: 'Sì' },
-  help: 'Sì: chi prende asso, due e tre di denari fa tanti punti quanto è lunga la fila di denari che parte dall’asso.' });
+  help: 'Sì. Chi prende l’asso, il due e il tre di denari ottiene tanti punti quanti sono i denari nella fila che parte dall’asso.' });
 
 function dealHands(s){
   const first = (s.dealer + 1) % s.n;

@@ -102,7 +102,7 @@ test('a un browser vecchio mostra l\'avviso, segna la pagina e lascia fermo main
   const r = gira(finestra({ senza: ['at'] }));
   assert.equal(r.attributi['data-vecchio'], 'at');
   assert.match(r.app.innerHTML, /<h1[^>]*>Browser troppo vecchio<\/h1>/);
-  assert.match(r.app.innerHTML, /Aggiornalo, oppure apri la pagina con un altro browser aggiornato: Chrome, Firefox, Safari o Edge\./);
+  assert.match(r.app.innerHTML, /Aggiornalo oppure apri Desco con un browser più recente, come Chrome, Firefox, Safari o Edge\./);
   assert.match(r.app.innerHTML, /role="alert"/);
   assert.doesNotMatch(r.app.innerHTML, /var\(--/, 'niente proprietà personalizzate: il browser vecchio non le legge');
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
@@ -114,7 +114,7 @@ test('sulla pagina della TV l\'avviso parla della TV e dei telefoni', () => {
   const r = gira(finestra({ senza: ['moduli', 'sintassi', 'at', 'websocket', 'css'], hash: '#/tv/ABCDE' }));
   assert.equal(r.attributi['data-vecchio'], 'moduli sintassi at websocket css');
   assert.match(r.app.innerHTML, /il browser di questa TV/);
-  assert.match(r.app.innerHTML, /giocate dai telefoni/);
+  assert.match(r.app.innerHTML, /continua a giocare dai telefoni/);
 });
 
 test('i testi dell\'avviso: brevi, senza parole tecniche né di denaro', () => {

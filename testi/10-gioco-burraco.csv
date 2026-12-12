@@ -23,13 +23,13 @@
 10-gioco-burraco#df4d8192,Burraco · regole del motore,errore,Non ci sono scarti da prendere.,,
 10-gioco-burraco#9afdab93,Burraco · regole del motore,errore,Prima pesca una carta o prendi gli scarti.,,
 10-gioco-burraco#c5399427,Burraco · regole del motore,errore,Non hai in mano tutte queste carte.,,compare 2 volte
-10-gioco-burraco#fa6112fe,Burraco · regole del motore,errore,"Non è un gioco: servono almeno 3 carte in scala dello stesso seme, o dello stesso valore. Al massimo una matta.",,
-10-gioco-burraco#480a63f1,Burraco · regole del motore,errore,Un tris di questo valore c’è già: attacca lì le carte.,,
+10-gioco-burraco#095bf0e9,Burraco · regole del motore,errore,Questa combinazione non è valida: servono almeno 3 carte consecutive dello stesso seme oppure 3 carte dello stesso valore. Puoi usare al massimo una matta.,,
+10-gioco-burraco#2a5bc9ca,Burraco · regole del motore,errore,C’è già un tris di questo valore: aggiungi le carte a quello.,,
 10-gioco-burraco#e54c72fd,Burraco · regole del motore,errore,Così non ti resta una carta da scartare.,,compare 2 volte
-10-gioco-burraco#0e62f6c2,Burraco · regole del motore,errore,Puoi attaccare solo ai tuoi giochi o a quelli del compagno.,,
+10-gioco-burraco#e60e3424,Burraco · regole del motore,errore,Puoi aggiungere carte solo ai tuoi giochi o a quelli del tuo compagno.,,
 10-gioco-burraco#f56fea3f,Burraco · regole del motore,errore,Queste carte non si attaccano a quel gioco.,,
 10-gioco-burraco#448181c7,Burraco · regole del motore,errore,Non hai questa carta in mano.,,
-10-gioco-burraco#ea6c31ad,Burraco · regole del motore,errore,Per chiudere servono un burraco e uno scarto che non sia una matta.,,
+10-gioco-burraco#3e40cccd,Burraco · regole del motore,errore,Per chiudere devi avere un burraco e scartare una carta che non sia una matta.,,
 10-gioco-burraco#cf67f3f0,Burraco · regole del motore,errore,Ora non puoi scartare questa carta.,,
 10-gioco-burraco#304382d3,Burraco · regole del motore,errore,Questa mossa non esiste nel Burraco.,,
 10-gioco-burraco#70d3be0a,Burraco · partita,etichetta,Burraco pulito,,

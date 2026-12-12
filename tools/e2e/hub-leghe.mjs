@@ -80,7 +80,7 @@ try {
   const domani = new Date(Date.parse(`${giorno}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
   await anna.locator('input[name="fineGiorno"]').fill(giorno);
   await anna.locator('input[name="fineOra"]').fill(oraInizio);
-  ok(/La fine viene prima dell’inizio/.test(await nota()), `fine uguale all’inizio: ${await nota()}`);
+  ok(/La data di fine è precedente a quella di inizio/.test(await nota()), `fine uguale all’inizio: ${await nota()}`);
   await anna.locator('input[name="fineGiorno"]').fill(domani);
   ok(await nota() === 'Dura 1 giorno.', `fine domani alla stessa ora: ${await nota()}`);
   ok(await anna.locator('input[name="giochi"][value="tombola"]').isDisabled(), 'in un giorno i giochi di Natale non contano');
@@ -168,7 +168,7 @@ try {
   // la Lega Desco (backlog 31): «In arrivo» e le condizioni, senza gironi, promozioni, stagioni né date
   // le condizioni stanno dietro la «i» del titolo (17-interfaccia-da-gioco.md): si leggono dal fumetto
   const pubblica = `${(await anna.locator('.lega-pubblica').innerText()).replace(/\s+/g, ' ')} ${await anna.locator('.lega-pubblica [data-info]').getAttribute('data-info')}`;
-  ok(/In arrivo/.test(pubblica) && /Non ha una data\./.test(pubblica), `Lega Desco: ${pubblica}`);
+  ok(/In arrivo/.test(pubblica) && /Non c’è ancora una data\./.test(pubblica), `Lega Desco: ${pubblica}`);
   ok(!/gironi|promozioni|stagioni|\d/.test(pubblica), `Lega Desco senza numeri promessi: ${pubblica}`);
 
   // 6. la TV del tavolo a fine partita (valutazione 54): una forma sola con il telefono, «+3 punti di lega» con la
@@ -210,7 +210,7 @@ try {
   await anna.locator('#menu-tavolo[open] [data-act="interrompi"]').click();
   await anna.locator('#conferma[open]').waitFor();
   const conferma = (await anna.locator('#conferma').innerText()).replace(/\s+/g, ' ');
-  ok(/La partita finisce per tutti e non conta per la lega: nel suo storico resta scritto che l’hai interrotta\./.test(conferma) && !/tornate al tavolo/.test(conferma), `la conferma dice la conseguenza in una riga: ${conferma}`);
+  ok(/La partita termina per tutti e non vale per la lega\. Nel tuo storico risulterà come interrotta\./.test(conferma) && !/tornate al tavolo/.test(conferma), `la conferma dice la conseguenza in una riga: ${conferma}`);
   await foto(anna, '8b-interrompi');
   await anna.locator('#conferma [data-act="conferma-si"]').click();
   await anna.locator('.salotto').waitFor();
@@ -414,7 +414,7 @@ try {
   await anna.locator('.lega-sfide').waitFor();
   const sfide = (await anna.locator('.lega-sfide').innerText()).replace(/\s+/g, ' ');
   ok(/Prossime sfide/.test(sfide) && (await anna.locator('.lega-sfide .incontro').count()) === 2, `le sfide dell’arena: ${sfide}`);
-  ok(/2 punti a chi vince/.test(await anna.locator('#cl-t [data-info]').getAttribute('data-info')), 'la regola dei punti dell’arena');
+  ok(/Vittoria: 2 punti/.test(await anna.locator('#cl-t [data-info]').getAttribute('data-info')), 'la regola dei punti dell’arena');
   await foto(anna, '14-arena-lega');
   anna.errori.push(...elio.errori);
 

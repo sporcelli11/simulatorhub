@@ -583,8 +583,8 @@ export default {
       const cards = action.cards;
       if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Non hai in mano tutte queste carte.');
       const info = meldInfo(cards);
-      if (!info) throw new RuleError('Non è un gioco: servono almeno 3 carte in scala dello stesso seme, o dello stesso valore. Al massimo una matta.');
-      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('Un tris di questo valore c’è già: attacca lì le carte.');
+      if (!info) throw new RuleError('Questa combinazione non è valida: servono almeno 3 carte consecutive dello stesso seme oppure 3 carte dello stesso valore. Puoi usare al massimo una matta.');
+      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('C’è già un tris di questo valore: aggiungi le carte a quello.');
       if (!afterOk(state, seat, cards, null)) throw new RuleError('Così non ti resta una carta da scartare.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], cards);
@@ -598,7 +598,7 @@ export default {
     }
     if (type === 'attacca'){
       const meld = state.melds.find((m) => m.id === action.meld);
-      if (!meld || meld.team !== team) throw new RuleError('Puoi attaccare solo ai tuoi giochi o a quelli del compagno.');
+      if (!meld || meld.team !== team) throw new RuleError('Puoi aggiungere carte solo ai tuoi giochi o a quelli del tuo compagno.');
       const cards = action.cards;
       if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Non hai in mano tutte queste carte.');
       const d = describe(meld.kind, [...meld.cards, ...cards]);
@@ -616,7 +616,7 @@ export default {
       const card = action.card;
       if (typeof card !== 'string' || !hand.includes(card)) throw new RuleError('Non hai questa carta in mano.');
       if (card === state.blocked) throw new RuleError('Non puoi scartare la carta appena presa dagli scarti.');
-      if (!discardOk(state, seat, card)) throw new RuleError(pozzettoTaken(state, team) ? 'Per chiudere servono un burraco e uno scarto che non sia una matta.' : 'Ora non puoi scartare questa carta.');
+      if (!discardOk(state, seat, card)) throw new RuleError(pozzettoTaken(state, team) ? 'Per chiudere devi avere un burraco e scartare una carta che non sia una matta.' : 'Ora non puoi scartare questa carta.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], [card]);
       s.pile.push(card);

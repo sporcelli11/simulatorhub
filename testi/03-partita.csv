@@ -1,8 +1,8 @@
 ﻿id,dove,tipo,testo,nuovo,note
 03-partita#a66065ab,Partita · cards,nome,Napoletano,,
-03-partita#f5e41bdc,Partita · cards,frase,"Il mazzo di casa: denari, coppe, spade e bastoni, con fante, cavallo e re.",,
+03-partita#76345c90,Partita · cards,frase,"Il mazzo italiano ha quattro semi: denari, coppe, spade e bastoni. Le figure sono il fante, il cavallo e il re.",,
 03-partita#3ea28522,Partita · cards,nome,Moderno,,
-03-partita#36932e2c,Partita · cards,frase,Un seme grande e il numero: si legge bene da lontano.,,
+03-partita#2a58df4d,Partita · cards,frase,Il seme è grande e il valore della carta è ben visibile: così puoi leggerla anche da lontano.,,
 03-partita#82f7efde,Partita · cards,nome,Francese,,
 03-partita#45ed4224,Partita · cards,frase,"Cuori per coppe, quadri per denari, fiori per bastoni, picche per spade.",,
 03-partita#34aadbd3,Partita · cards,etichetta,Fante,,
@@ -86,9 +86,9 @@
 03-partita#cfed269e,Partita · frasi comuni a tutti i giochi,etichetta,Guardi la partita,,
 03-partita#73e46cd1,Partita · frasi comuni a tutti i giochi,etichetta,il capotavola,,compare 2 volte
 03-partita#a609bf6d,Partita · frasi comuni a tutti i giochi,etichetta,Dà le carte {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
-03-partita#ac5dbca8,Partita · frasi comuni a tutti i giochi,frase,Dà le carte il capotavola,,
+03-partita#a42395db,Partita · frasi comuni a tutti i giochi,frase,Il capotavola distribuisce le carte.,,
 03-partita#1107a9fb,Partita · frasi comuni a tutti i giochi,etichetta,Prossima mano: decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
-03-partita#39f2a27b,Partita · frasi comuni a tutti i giochi,frase,Prossima mano: decide il capotavola,,
+03-partita#979bd617,Partita · frasi comuni a tutti i giochi,frase,Per la prossima mano decide il capotavola.,,
 03-partita#cb9202d4,Partita · frasi comuni a tutti i giochi,etichetta,Vincono,,
 03-partita#27b7c809,Partita · frasi comuni a tutti i giochi,etichetta,Vince,,
 03-partita#9c98feae,Partita · frasi comuni a tutti i giochi,etichetta,Noi,,
@@ -131,9 +131,9 @@
 03-partita#0f701479,Partita · telefono,pulsante,Esci,,pulsante: al massimo 2 parole
 03-partita#2035523d,Partita · telefono,pulsante,Ancora una?,,pulsante: al massimo 2 parole
 03-partita#a26b9b74,Partita · telefono,etichetta,Decide,,
-03-partita#67ace399,Partita · telefono,frase,Decide {1} se si gioca ancora,,Lascia {1}: il programma ci mette un valore. {1} = c.nome
+03-partita#d1a9b241,Partita · telefono,frase,{1} decide se continuare a giocare.,,Lascia {1}: il programma ci mette un valore. {1} = c.nome
 03-partita#0543f9bb,Partita · telefono,etichetta,Decide il capotavola,,
-03-partita#680fbb64,Partita · telefono,frase,Ti siedi alla prossima,,
+03-partita#1a5449a7,Partita · telefono,frase,Entri alla prossima mano.,,
 03-partita#86de891c,Partita · telefono,etichetta,Ultima presa,,
 03-partita#751069f4,Partita · telefono,voce per lettore di schermo,Secondi per la mossa,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#08ccecb3,Partita · telefono,etichetta,Continua,,

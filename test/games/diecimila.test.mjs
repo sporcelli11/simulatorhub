@@ -99,7 +99,7 @@ test('diecimila: il turno: lanciare, mettere da parte, rilanciare i rimasti, fer
   assert.deepEqual(diecimila.legal(s, 0), [tieni(0, 1), tieni(0), tieni(1)]);
   assert.throws(() => diecimila.apply(s, 0, LANCIA), /metti da parte/);
   assert.throws(() => diecimila.apply(s, 0, FERMATI), /metti da parte/);
-  assert.throws(() => diecimila.apply(s, 0, tieni(2)), /fanno punti/);
+  assert.throws(() => diecimila.apply(s, 0, tieni(2)), /danno punti/);
   assert.throws(() => diecimila.apply(s, 0, tieni(1, 0)), RuleError);
   assert.throws(() => diecimila.apply(s, 0, tieni(0, 0)), RuleError);
   assert.throws(() => diecimila.apply(s, 0, tieni(9)), RuleError);

@@ -90,7 +90,7 @@ for (const id of Object.keys(SEATS)){
     const ospite = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 1, 'fine'), UI[id], null);
     assert.match(ospite, /data-act="reazione" data-r="ancora"><svg[^]*?<\/svg>Ancora una\?<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/, 'G14: chi non decide chiede «Ancora una?» al tavolo');
     // chi decide: la corona, «Decide», la pedina e il nome del capotavola scritti; al lettore di schermo la frase intera
-    assert.match(ospite, /class="tel-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span aria-hidden="true">Decide<\/span><span class="pedina avatar g1" aria-hidden="true">A<\/span><span aria-hidden="true">Anna<\/span><span class="solo-voce">Decide Anna se si gioca ancora<\/span><\/p>/, 'chi decide: la corona e il nome del capotavola');
+    assert.match(ospite, /class="tel-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span aria-hidden="true">Decide<\/span><span class="pedina avatar g1" aria-hidden="true">A<\/span><span aria-hidden="true">Anna<\/span><span class="solo-voce">Anna decide se continuare a giocare\.<\/span><\/p>/, 'chi decide: la corona e il nome del capotavola');
     assert.doesNotMatch(ospite, /data-act="ancora"/);
   });
 
@@ -104,7 +104,7 @@ for (const id of Object.keys(SEATS)){
     const end = play(id);
     const fin = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(end, 'fine'), UI[id], null);
     assert.match(fin, /data-r="ancora"><svg[^]*?<\/svg>Ancora una\?<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci/);
-    assert.match(fin, /Ti siedi alla prossima/);
+    assert.match(fin, /Entri alla prossima mano./);
   });
 
   test(`${id}: la TV disegna il tavolo e la fine, mai una mano`, () => {

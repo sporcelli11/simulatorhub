@@ -16,19 +16,19 @@ export const VISTE_CONTO = new Set(['account', 'testi']);
  *  «2026-12-bozza» finché non lo sono. Il contenuto viene da docs/piattaforma/07-dati-personali.md. */
 export const TESTI = Object.freeze({
   privacy: { titolo: 'Informativa', punti: [
-    'Senza account non ti chiediamo niente: nome e animale restano sul tuo telefono.',
-    'Con l’account teniamo: email, nome utente, nome al tavolo, animale, consensi, partite, statistiche, punti, Descoin e traguardi.',
-    'Da ospite, se giochi fra persone, teniamo un codice anonimo del telefono, il nome e l’animale scelti e i risultati. Dopo 12 mesi senza giocare li cancelliamo.',
-    'Non teniamo il tuo indirizzo IP né la posizione. Le password non le leggiamo: teniamo solo un’impronta.',
-    'Puoi scaricare i tuoi dati e cancellare l’account quando vuoi. Le partite restano senza il tuo nome.',
+    'Senza account, il nome e l’animale che scegli restano salvati solo sul tuo telefono.',
+    'Con l’account conserviamo il tuo indirizzo email, il nome utente, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.',
+    'Se giochi come ospite con altre persone, conserviamo un codice anonimo del telefono, il nome e l’animale che hai scelto e i risultati. Dopo 12 mesi senza giocare, cancelliamo questi dati.',
+    'Non conserviamo il tuo indirizzo IP né la tua posizione. Della password conserviamo solo un’impronta, non la password in chiaro.',
+    'Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.',
     'I dati stanno in Europa. Non li vendiamo.',
   ] },
   termini: { titolo: 'Termini', punti: [
     'L’account è facoltativo e serve almeno 14 anni.',
-    'A Desco non si gioca con il denaro. I Descoin si ricevono giocando e non si cambiano in denaro.',
-    'Un account a testa. Chi usa più account o si mette d’accordo per vincere esce dalle classifiche.',
-    'Nomi offensivi e comportamenti scorretti portano alla chiusura dell’account.',
-    'Le regole dei giochi sono quelle tradizionali, scritte nelle pagine delle regole.',
+    'Su Desco non si gioca con denaro reale. I Descoin si ottengono giocando e non possono essere convertiti in denaro.',
+    'Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.',
+    'Se usi nomi offensivi o tieni comportamenti scorretti, possiamo chiudere il tuo account.',
+    'Le pagine delle regole spiegano le regole tradizionali dei giochi.',
   ] },
 });
 

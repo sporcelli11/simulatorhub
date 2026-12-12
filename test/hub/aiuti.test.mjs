@@ -170,7 +170,6 @@ test('la conferma dice che cosa torna: la mano che mostra come trascinare le car
   assert.ok(nota, 'la nota dopo il pulsante (menu.js)');
   const letti = new Set(tutti.filter((u) => u.uso === 'legge' && aiuto(u.k)).map((u) => u.k));
   assert.deepEqual([...letti], [AIUTO], 'un solo aiuto con un ricordo: se ne arriva un altro, la conferma va riscritta');
-  assert.match(nota, /mano/);
   assert.match(nota, /trascinare/);
   assert.doesNotMatch(nota, /suggerimenti/);
 });

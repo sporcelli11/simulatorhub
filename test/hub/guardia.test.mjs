@@ -52,7 +52,7 @@ test('menu del tavolo: in partita da seduti due uscite, «Vai all’inizio» e �
   const membri = [{ id: 'a', name: 'Anna', seat: 0, capo: true, on: true }, { id: 'b', name: 'Bruno', seat: 1, on: true }];
   const partita = menuTavoloHTML({ code: 'ABCDE', modo: 'telefoni', vibra: false, st: { me: { id: 'b', seat: 1 }, table: { phase: 'partita', game: 'scopa', members: membri } } });
   assert.match(partita, /data-act="inizio"[^>]*>[^]*?<span>Vai all’inizio<\/span>/);
-  assert.match(partita, /Resti seduto: ti avvisiamo quando tocca a te\./);
+  assert.match(partita, /Il tuo posto resta al tavolo: ti avvisiamo quando arriva il tuo turno\./);
   assert.match(partita, /data-act="lascia-partita"[^>]*>[^]*?<span>Lascia la partita<\/span>/);
   assert.doesNotMatch(partita, /data-act="esci"/);
   const salotto = menuTavoloHTML({ code: 'ABCDE', modo: 'telefoni', vibra: false, st: { me: { id: 'b', seat: null }, table: { phase: 'salotto', game: 'scopa', members: membri } } });

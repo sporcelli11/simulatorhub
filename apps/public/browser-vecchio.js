@@ -32,7 +32,7 @@ function browserMancano(w){
     + 'padding:1.5em;font:1.25em/1.5 sans-serif;color:#1D2320;background:#FAF5EA;border-radius:.5em">'
     + '<h1 style="margin:0 0 .5em;font-size:1.6em">Browser troppo vecchio</h1>'
     + (tv
-      ? '<p>Desco non funziona con il browser di questa TV. Aggiorna il software della TV, oppure giocate dai telefoni: il tavolo si vede anche lì.</p>'
-      : '<p>Desco non funziona con questo browser. Aggiornalo, oppure apri la pagina con un altro browser aggiornato: Chrome, Firefox, Safari o Edge.</p>')
+      ? '<p>Desco non funziona con il browser di questa TV. Aggiorna il software della TV oppure continua a giocare dai telefoni: puoi vedere il tavolo anche lì.</p>'
+      : '<p>Desco non funziona con questo browser. Aggiornalo oppure apri Desco con un browser più recente, come Chrome, Firefox, Safari o Edge.</p>')
     + '</div></div>';
 })(window);

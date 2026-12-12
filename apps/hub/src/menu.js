@@ -136,7 +136,7 @@ function tondoProfilo(){
   const animale = ricordo.get('desco.animale'), colore = Number(ricordo.get('desco.colore')) || 1;
   const lv = livelloDi(leggiCammino(ricordo).xp).livello;
   const dentro = animale && animaleSVG(animale) ? `<span class="profilo-pedina g${((colore - 1) % 8) + 1}">${animaleSVG(animale)}</span>` : `<span class="tondo-ico">${ICON.medaglia}</span>`;
-  return `<a class="tondo tondo-barra tondo-profilo" href="#/cammino" aria-label="Il tuo cammino: livello ${lv}" data-nav>${dentro}<b class="profilo-livello" aria-hidden="true">${lv}</b></a>`;
+  return `<a class="tondo tondo-barra tondo-profilo" href="#/cammino" aria-label="I tuoi progressi: livello ${lv}" data-nav>${dentro}<b class="profilo-livello" aria-hidden="true">${lv}</b></a>`;
 }
 /** Chi sei nella pagina del cammino: la pedina con il tuo animale (se l'hai scelto) e il nome di questo telefono. */
 function chiSono(){
@@ -196,7 +196,7 @@ function menuCatalogo(oggi){
   <main class="contenuto">
     <div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([f, t], i) => `<button type="button" class="chip" data-act="filtro" data-f="${f}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
     ${SCAFFALI_PRONTI.map((c) => scaffale(c, feste)).join('\n    ')}
-    <p class="nota filtro-vuoto" role="status" hidden>Nessun gioco così.</p>
+    <p class="nota filtro-vuoto" role="status" hidden>Non ci sono giochi con questi filtri.</p>
     <p class="altri-giochi"><a class="link" href="#/giochi" data-nav>Tutti i giochi</a></p>
   </main></div>`;
 }
@@ -250,7 +250,7 @@ function menuRegole(id){
 export const LIVELLI = [
   { id: 'facile', name: 'Facile', nota: 'Sbaglia spesso.' },
   { id: 'normale', name: 'Normale', nota: 'Gioca bene.' },
-  { id: 'bravo', name: 'Bravo', nota: 'Si ricorda le carte uscite.' },
+  { id: 'bravo', name: 'Bravo', nota: 'Tiene a mente le carte già uscite.' },
 ];
 /** Il livello dell'ultima volta contro il computer in questo gioco (desco.computer.<id>), «normale» la prima volta. */
 export function livelloComputer(id){
@@ -268,7 +268,7 @@ function menuMazzo(){
   // giochi francesi come nota in fondo
   return `<div class="pagina mazzo">${testa('Il tuo mazzo')}<main class="contenuto">
     ${sezioneHTML('mazzo-carte', 'Che carte vedi', `<div class="scelta-mazzo">${deckPickerHTML()}</div>
-    `, { nota: puntoInfo('Vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.', { di: 'Che carte vedi' }) })}</main></div>`;
+    `, { nota: puntoInfo('Questa scelta vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.', { di: 'Che carte vedi' }) })}</main></div>`;
 }
 // Come funziona (scelta D9, passi della Home ripensata del 07/12): tre passi con icone, poi le domande vere (revisione UX del 06/12)
 const PASSI = [
@@ -278,22 +278,22 @@ const PASSI = [
 ];
 function menuCome(){
   const dom = [
-    ['Chi è il capotavola?', 'Chi apre il tavolo: sceglie gioco e regole, dà il via e decide se si gioca ancora. Se lascia il tavolo, il ruolo passa a chi è al tavolo da più tempo.'],
-    ['Ho un iPhone: posso usare la TV?', 'Sì, con AirPlay: la TV mostra lo schermo dell’iPhone, gli altri giocano dai loro telefoni.'],
-    ['La TV non compare nell’elenco', 'TV e telefono devono essere sulla stessa rete Wi‑Fi. Con Chrome su Android va meglio.'],
-    ['Qualcuno è uscito durante la partita', 'Il suo posto resta: può rientrare con il codice.'],
+    ['Chi è il capotavola?', 'Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se se ne va, il ruolo passa a chi è al tavolo da più tempo.'],
+    ['Ho un iPhone: posso usare la TV?', 'Sì. Con AirPlay puoi mostrare sulla TV lo schermo dell’iPhone; gli altri giocatori usano i propri telefoni.'],
+    ['La TV non compare nell’elenco.', 'Collega la TV e il telefono alla stessa rete Wi‑Fi. La connessione funziona meglio con Chrome su Android.'],
+    ['Un giocatore si è scollegato durante la partita.', 'Il giocatore mantiene il proprio posto e può rientrare usando il codice.'],
     // vere nel codice (test/hub/muri.test.mjs): il tavolo non ha sveglie sul turno di una persona (table.js, wakeAt) e
     // il capotavola toglie solo i computer (via-bot)
-    ['C’è un tempo per il turno?', 'No, pensa quanto vuoi.'],
-    ['Si gioca con il denaro?', 'No. Dove si punta, si usano gettoni che non si comprano e non si vincono.'],
+    ['C’è un limite di tempo per ogni turno?', 'No, prenditi tutto il tempo che ti serve.'],
+    ['Si gioca con il denaro?', 'No. Anche nei giochi con puntate si usano solo gettoni senza valore: non puoi comprarli né vincerli.'],
   ];
   // ordine delle schermate (09/12, redesign/15): tre sezioni con il titolo, «Gioca» da solo in fondo
   const link = (href, ico, testo) => `<a class="voce-link" href="${href}" data-nav>${ICON[ico]}<span>${testo}</span></a>`;
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
     ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
     ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
-    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'Il tuo cammino')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${link('#/testi/privacy', 'occhio', 'Informativa sui dati')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
-      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto: alla prossima partita torna la mano che mostra come trascinare le carte.</span></p>`)}
+    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${link('#/testi/privacy', 'occhio', 'Informativa sui dati')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
+      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita ti mostreremo di nuovo come trascinare le carte.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>
   </main></div>`;
 }

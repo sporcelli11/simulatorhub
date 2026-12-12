@@ -1611,3 +1611,30 @@ arrivo» usciva di 4 px (titolo di sezione più stretto sotto i 23rem, `controll
 largo («WWWWWW») andava a capo (`.codice-grande` da 12,5vw a 10,5vw). Dopo la correzione: `npm test` 1538, leghe a
 412 e a 360 px verdi; gli altri giri non rilanciati (il cambio tocca solo le leghe e i titoli di sezione sul
 telefono stretto). La prova delle leghe ora dice quale elemento esce di lato.
+
+### Passo 78 · 12/12/2026 · i testi riscritti da Sergio · agente `audit-ripresa`
+
+Sergio ha mandato il file dei testi riveduto (358 righe cambiate su 5051). Messe nella colonna `nuovo` dei CSV e
+portate nell'app con `npm run testi:applica`: 357 applicate, nessuna rifiutata. Scelte fatte, da far vedere a lui:
+
+- **Tre lasciate com'erano**: la spiegazione dell'opzione del Rubamazzo (il testo nuovo toglieva la descrizione di uno
+  dei due valori, «Chi può prendere»); «Siete troppi: si gioca…» (la frase lunga faceva sparire dal tavolo le proposte
+  «giocate a…», che entrano solo nelle 20 parole); «Le classifiche arrivano con l’account» (il testo nuovo diceva
+  «Accedi con un account», ma gli account sono spenti).
+- **Sei ritoccate**: Scopa nel catalogo («Il totale deve essere 11» era un errore: è «Vince chi arriva a 11»);
+  «{gioco} non assegna punti alla lega {lega}» (con «La partita» davanti al nome del gioco non tornava); «Sul nuovo
+  telefono c’è scritto {nome}»; «Il posto di {nome} è di nuovo collegato. La partita è rimasta com’era.» (il nome può
+  essere «questa persona»); Briscola chiamata «tutto vale doppio…» al posto di «la posta raddoppia» (niente parole che
+  fanno pensare a una posta); «Wi‑Fi» con il trattino che non va a capo.
+- **Da rivedere con Sergio** (applicate come le ha scritte): alcune regole hanno perso un dettaglio che resta solo in
+  altri punti o nel motore (Domino: «le altre restano coperte: sono il mucchio»; Sette e mezzo: la matta «vale quanto
+  ti conviene»; Tombola: il capotavola «tiene il banco»; Cucù: il cambio del mazziere nel passo breve); Mercante in
+  rete «la carta dello stesso valore» (prima «la figura uguale»); Trentuno «Hai 3 carte dello stesso seme»; «cammino»
+  è diventato «I tuoi progressi»; molte righe sono più lunghe e chiudono con il punto.
+- **Tetti alzati nelle prove**: passo del giro di prova da 28 a 36 parole; barra della rete da 8 a 12 parole; i
+  messaggi del tavolo possono cominciare con il nome di chi deve fare la cosa.
+
+Prove ed e2e allineati ai testi nuovi (una quarantina di confronti). Verificato: `npm test` 1538; nel browser
+`e2e:hub` otto su otto, `hub-partita` completo, `e2e:design` 188 pagine, `e2e:giochi` 23 giochi, `e2e:prova` 72
+passaggi, `hub-leghe` a 412 e a 360 px. Non verificato: le schermate non sono state riguardate a occhio una per una
+con i testi lunghi; telefoni e TV veri; iPhone.

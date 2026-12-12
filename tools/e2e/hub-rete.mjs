@@ -5,7 +5,7 @@
 // collegamento, e la rete torna senza avvisare). La barra «Sei senza rete» compare, «Tavolo non trovato» mai; Bruno
 // intanto gioca. Torna la rete: telefono e TV riprendono lo stesso posto e la partita va avanti fino alla fine. Poi lo
 // schermo acceso (navigator.wakeLock finto, che registra le richieste); la TV che si ricollega prende il posto del suo
-// collegamento di prima; la quinta TV legge «Ci sono già 4 TV: spegnine una» (mai «Sei senza rete») ed entra quando
+// collegamento di prima; la quinta TV legge «Hai già collegato 4 TV. Scollegane una per collegarne un’altra.» (mai «Sei senza rete») ed entra quando
 // una TV si spegne; un codice che non esiste: lì sì, «Tavolo non trovato», sul telefono e sulla TV.
 // Telefono sempre collegato (idee da Super Shot, 01-voce-degli-utenti.md §6.1): la strada del telefono di Bruno muore
 // senza avvisare (routeWebSocket: il socket resta aperto e nessun messaggio passa) e il battito se ne accorge entro
@@ -31,7 +31,7 @@ await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
 const errors = [];
-const BARRA = 'Sei senza rete: riprendo appena torna';
+const BARRA = 'Connessione assente. Riprovo appena torna disponibile.';
 const SENZA_RETE_MS = 10000;
 
 // navigator.wakeLock finto: registra le richieste; la pagina «nascosta» si comanda con window.__nascosta
@@ -332,8 +332,8 @@ try {
   await tv.waitForFunction(() => window.__blocchiAttivi() === 1, null, { timeout: 1000, polling: 20 });
   console.log(`  blocco ripreso ${Date.now() - tTocco} ms dopo il tocco`);
 
-  step('quattro TV sul tavolo; la quinta legge «Ci sono già 4 TV: spegnine una», mai «Sei senza rete», ed entra quando una si spegne');
-  const QUATTRO = 'Ci sono già 4 TV: spegnine una';
+  step('quattro TV sul tavolo; la quinta legge «Hai già collegato 4 TV. Scollegane una per collegarne un’altra.», mai «Sei senza rete», ed entra quando una si spegne');
+  const QUATTRO = 'Hai già collegato 4 TV. Scollegane una per collegarne un’altra.';
   const altre = [];
   for (let i = 2; i <= 4; i++){
     const p = await page({ viewport: { width: 960, height: 540 } }, `tv${i}`);

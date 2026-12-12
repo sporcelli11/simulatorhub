@@ -66,7 +66,7 @@ export function fatto(st){
   const oche = l.tratti.filter((x) => x.tipo === 'oca').length;
   if (oche) parti.push(oche > 1 ? `${oche} oche: ancora ${t} ogni volta` : `Oca: ancora ${t}`);
   if (l.tratti.some((x) => x.giro)) parti.push('Troppo: torna indietro');
-  const E = { ponte: 'Ponte: alla 12', locanda: 'Locanda: salta un turno', pozzo: 'Pozzo: aspetta', prigione: 'Prigione: aspetta', labirinto: 'Labirinto: torna alla 39', scheletro: 'Scheletro: da capo', arrivo: 'Arrivo' };
+  const E = { ponte: 'Ponte: vai alla casella n. 12', locanda: 'Locanda: salta un turno', pozzo: 'Pozzo: aspetta', prigione: 'Prigione: aspetta', labirinto: 'Labirinto: torna alla casella n. 39', scheletro: 'Scheletro: da capo', arrivo: 'Arrivo' };
   if (l.effetto) parti.push(E[l.effetto]);
   if (l.scambio) parti.push(`${nomeDi(st, l.scambio.seat)} ${l.scambio.a ? `va alla ${l.scambio.a}` : 'torna al via'}`);
   if (l.liberi) parti.push('Tutti fermi: liberi tutti');

@@ -188,7 +188,7 @@ export default {
   options: {
     vite: { default: 3, values: VITE_SCELTE, advanced: false,
       label: 'Vite a testa', names: Object.fromEntries(VITE_SCELTE.map((n) => [n, n === 1 ? '1 vita' : `${n} vite`])),
-      help: 'Con più vite la partita dura di più. Con 1 vita chi perde una mano è subito fuori. Le vite sono segnalini senza valore.' },
+      help: 'Con più vite la partita dura più a lungo. Con una sola vita, chi perde una mano è subito eliminato. Le vite sono segnalini senza valore.' },
     mazziereRe: { default: false, values: [false, true], advanced: true,
       label: 'Se il mazziere ha un re', names: { false: 'Si gioca lo stesso', true: 'La mano finisce subito' },
       help: 'Con «La mano finisce subito» il mazziere mostra il re e nessuno scambia la carta.' },
@@ -200,14 +200,14 @@ export default {
       help: 'Chi finisce la mano con il re di denari riprende una vita, se ne ha perse.' },
     ponte: { default: false, values: [false, true], advanced: true,
       label: 'Il cavallo fa saltare lo scambio?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: se chi deve scambiare con te ha un cavallo, lo mostra e scambi con chi viene dopo. Se il cavallo è del mazziere, prendi una carta dal mazzo.' },
+      help: 'Sì: se il giocatore con cui dovresti scambiare ha un cavallo, lo mostra e lo scambio passa al giocatore successivo. Se il cavallo è del mazziere, peschi una carta dal mazzo.' },
     ultimaParita: { default: OPT.rigioca, values: [OPT.rigioca, OPT.insieme], advanced: true,
       label: 'Se tutti perdono l’ultima vita insieme', names: { [OPT.rigioca]: 'Si rigioca la mano', [OPT.insieme]: 'Vincono insieme' },
       help: 'Capita alla fine, quando restano in pochi.' },
     // non è una regola (vedi in testa): sta tra le scelte di base, non in «Altre regole», e regola: false
     girata: { default: GIRATA.sole, values: [GIRATA.sole, GIRATA.ognuno], advanced: false, regola: false,
       label: 'Le carte a fine mano', names: { [GIRATA.sole]: 'Si girano da sole', [GIRATA.ognuno]: 'Ognuno gira la sua' },
-      help: 'Con «Ognuno gira la sua» giri tu la tua carta. Se qualcuno manca, uno di voi le gira tutte.' },
+      help: 'Con «Ognuno gira la sua», giri tu la tua carta. Se qualcuno è assente, uno degli altri gira tutte le carte.' },
   },
 
   setup({ seats, options, rng }){

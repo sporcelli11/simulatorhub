@@ -6,14 +6,14 @@
 10-gioco-diecimila#120115c0,Diecimila · scelte prima del via,opzione (domanda),Quali combinazioni fanno punti?,,domanda breve
 10-gioco-diecimila#d0b4eedd,Diecimila · scelte prima del via,opzione (scelta),"Solo 1, 5 e tris (di solito)",,
 10-gioco-diecimila#9f8a8901,Diecimila · scelte prima del via,opzione (scelta),"Anche scala, tre coppie e quattro uguali",,
-10-gioco-diecimila#6531ebae,Diecimila · scelte prima del via,opzione (spiegazione),"Di solito: ogni 1 vale 100, ogni 5 vale 50, tre dadi uguali cento volte il numero (tre 1 valgono 1000). Con le altre combinazioni: la scala da 1 a 6 e le tre coppie valgono 1500; quattro dadi uguali valgono il doppio del tris, cinque quattro volte, sei otto volte.",,
+10-gioco-diecimila#857637ab,Diecimila · scelte prima del via,opzione (spiegazione),"Di solito, ogni 1 vale 100 punti e ogni 5 ne vale 50. Tre dadi uguali valgono 100 volte il numero (tre 1 valgono 1.000). La scala da 1 a 6 e le tre coppie valgono 1.500; quattro dadi uguali valgono il doppio del tris, cinque il quadruplo e sei otto volte il tris.",,
 10-gioco-diecimila#9d1b8115,Diecimila · scelte prima del via,opzione (domanda),Quanti punti servono per entrare?,,domanda breve
 10-gioco-diecimila#97cbdc9b,Diecimila · scelte prima del via,opzione (scelta),Nessuno (di solito),,
-10-gioco-diecimila#a727594b,Diecimila · scelte prima del via,opzione (spiegazione),"I primi punti li segni solo se in un turno ne fai almeno questi. Finché non entri, dopo aver messo da parte i dadi puoi solo rilanciare.",,
+10-gioco-diecimila#2e8c198a,Diecimila · scelte prima del via,opzione (spiegazione),"Per segnare i primi punti devi raggiungere questa soglia in un solo turno. Finché non ci riesci, dopo aver messo da parte i dadi puoi solo rilanciare.",,
 10-gioco-diecimila#3b2eb6d0,Diecimila · scelte prima del via,opzione (domanda),Ultimo turno per gli altri?,,domanda breve
 10-gioco-diecimila#5a272127,Diecimila · scelte prima del via,opzione (scelta),No: vince il primo che arriva (di solito),,
 10-gioco-diecimila#88ccd8f6,Diecimila · scelte prima del via,opzione (scelta),Sì: un turno a testa per superarlo,,
-10-gioco-diecimila#3f2b0fed,Diecimila · scelte prima del via,opzione (spiegazione),"Quando uno arriva al traguardo, gli altri giocano ancora un turno a testa. Poi vince chi ha più punti.",,
+10-gioco-diecimila#956dda9b,Diecimila · scelte prima del via,opzione (spiegazione),"Quando un giocatore raggiunge il punteggio finale, gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.",,
 10-gioco-diecimila#c1c2b9f9,Diecimila · regole del motore,errore,La partita è finita.,,
 10-gioco-diecimila#a4018cde,Diecimila · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-diecimila#0b2d76a0,Diecimila · regole del motore,errore,Questa mossa non c’è nel gioco.,,compare 3 volte
@@ -21,7 +21,7 @@
 10-gioco-diecimila#d129a350,Diecimila · regole del motore,errore,Prima lancia i dadi.,,compare 2 volte
 10-gioco-diecimila#94844c9c,Diecimila · regole del motore,errore,Hai già messo da parte i dadi: rilancia o fermati.,,
 10-gioco-diecimila#5f3502c5,Diecimila · regole del motore,errore,Scegli i dadi da mettere da parte tra quelli del lancio.,,
-10-gioco-diecimila#aea263ea,Diecimila · regole del motore,errore,"Puoi mettere da parte solo dadi che fanno punti: gli 1, i 5 e le combinazioni.",,
+10-gioco-diecimila#b61fe911,Diecimila · regole del motore,errore,"Puoi mettere da parte solo i dadi che danno punti: gli 1, i 5 e le combinazioni.",,
 10-gioco-diecimila#8b619421,Diecimila · regole del motore,errore,Tra due dadi uguali metti da parte quello più a sinistra.,,
 10-gioco-diecimila#cc459614,Diecimila · regole del motore,errore,Per entrare servono {1} punti in un turno: ne hai {2}. Rilancia.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = soglia · {2} = s.puntiTurno"
 10-gioco-diecimila#85ba51ae,Diecimila · partita,etichetta,1 punto,,

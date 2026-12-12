@@ -7,20 +7,20 @@
 08-tv-e-trasmissione#530b054b,Collega la TV,frase,Centro di Controllo › Duplica schermo,,
 08-tv-e-trasmissione#1928f95c,Collega la TV,etichetta,Android,,
 08-tv-e-trasmissione#1102ab07,Collega la TV,etichetta,Impostazioni rapide › Trasmetti,,
-08-tv-e-trasmissione#b3150376,Collega la TV,frase,Non trovo TV o Chromecast: devono essere accesi e sulla stessa rete Wi‑Fi di questo dispositivo.,,Contiene uno spazio o un trattino che non va a capo
+08-tv-e-trasmissione#06995d3b,Collega la TV,frase,Non trovo TV o Chromecast. Assicurati che siano accesi e collegati alla stessa rete Wi‑Fi di questo dispositivo.,,Contiene uno spazio o un trattino che non va a capo
 08-tv-e-trasmissione#482c6c7a,Collega la TV,titolo,Chromecast o Google TV,,titolo: al massimo 3 parole | compare 2 volte
-08-tv-e-trasmissione#d546de82,Collega la TV,frase,"Chrome su Android non trasmette questa pagina. Sul computer apri questo indirizzo con Chrome, poi ⋮ › Trasmetti e scegli la TV.",,
+08-tv-e-trasmissione#f3857e98,Collega la TV,frase,"Chrome su Android non può trasmettere questa pagina. Sul computer, apri questo indirizzo con Chrome, seleziona ⋮ > Trasmetti e scegli la TV.",,
 08-tv-e-trasmissione#04ccced1,Collega la TV,etichetta,Chrome sul computer,,compare 2 volte
 08-tv-e-trasmissione#7ab7c3b4,Collega la TV,etichetta,il tavolo,,compare 2 volte
 08-tv-e-trasmissione#be1c126f,Collega la TV,frase,le tue carte qui,,compare 2 volte
-08-tv-e-trasmissione#73aeb8be,Collega la TV,frase,La TV mostra il tavolo e le tue carte restano su questo telefono.,,compare 2 volte
+08-tv-e-trasmissione#79a858d0,Collega la TV,frase,"La TV mostra il tavolo, mentre le tue carte restano sul telefono.",,compare 2 volte
 08-tv-e-trasmissione#3eae3a4f,Collega la TV,frase,Tocca «Collega la TV» e scegli la TV.,,
 08-tv-e-trasmissione#008fc59e,Collega la TV,etichetta,Chrome su Android,,
-08-tv-e-trasmissione#34c2759d,Collega la TV,frase,Questo browser non sa trasmettere una pagina: apri il tavolo con Chrome.,,
+08-tv-e-trasmissione#daf177f1,Collega la TV,frase,Questo browser non permette di trasmettere una singola pagina. Apri il tavolo con Chrome.,,
 08-tv-e-trasmissione#08bce2d9,Collega la TV,etichetta,Mac,,
 08-tv-e-trasmissione#5a9d8dc4,Collega la TV,frase,questo schermo sulla TV,,
 08-tv-e-trasmissione#ed04b7f3,Collega la TV,frase,le carte sugli altri telefoni,,
-08-tv-e-trasmissione#d231a770,Collega la TV,frase,"Qui si vede il tavolo, non le carte. Si gioca dai telefoni.",,
+08-tv-e-trasmissione#662f0964,Collega la TV,frase,"Su questo schermo vedi il tavolo, non le carte. Per giocare, usa i telefoni.",,
 08-tv-e-trasmissione#d8ddc2b5,Collega la TV,pulsante,Prima finisci la partita,,pulsante: al massimo 2 parole
-08-tv-e-trasmissione#f6d827f1,Collega la TV,frase,"Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.",,
+08-tv-e-trasmissione#f3b6ab47,Collega la TV,frase,"Hai già un posto in questa partita. Quando finisce, puoi usare questo schermo come tavolo.",,
 08-tv-e-trasmissione#101ddf4b,Collega la TV,pulsante,Usa questo schermo come tavolo,,pulsante: al massimo 2 parole

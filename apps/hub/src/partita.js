@@ -73,8 +73,8 @@ export function finePiede(st){
  *  aspetta di sedersi ha la clessidra (una sola idea per icona). */
 function decide(st, seduto){
   const c = capoChi(st);
-  const chi = c ? `<span aria-hidden="true">Decide</span>${pedinaHTML({ nome: c.nome, colore: c.colore, animale: c.animale })}<span aria-hidden="true">${esc(c.nome)}</span>${soloVoce(`Decide ${c.nome} se si gioca ancora`)}` : '<span>Decide il capotavola</span>';
-  return `<p class="tel-fine-nota">${seduto ? ICON.corona : ICON.clessidra}${seduto ? chi : '<span>Ti siedi alla prossima</span>'}</p>`;
+  const chi = c ? `<span aria-hidden="true">Decide</span>${pedinaHTML({ nome: c.nome, colore: c.colore, animale: c.animale })}<span aria-hidden="true">${esc(c.nome)}</span>${soloVoce(`${c.nome} decide se continuare a giocare.`)}` : '<span>Decide il capotavola</span>';
+  return `<p class="tel-fine-nota">${seduto ? ICON.corona : ICON.clessidra}${seduto ? chi : '<span>Entri alla prossima mano.</span>'}</p>`;
 }
 
 /**
