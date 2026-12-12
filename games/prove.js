@@ -326,7 +326,71 @@ const mimi = {
   ],
 };
 
+// ---- Dama: una mossa ----
+const dama = {
+  posti: 2, seme: 'dama-1',
+  passi: [
+    { dice: 'Dodici pedine a testa, sulle caselle scure. Hai il Bianco e muovi per primo.', mostra: '.dm-damiera' },
+    { dice: 'Tocca una pedina, poi la casella dove va. La pedina muove in avanti, di una casella.', mossa: (st) => mosse(st, 'muovi')[0] || null,
+      mostra: (st, a) => (a ? [`[data-play="${a.path[0]}"]`, `[data-play="${a.path[1]}"]`] : null) },
+    { dice: 'Ora muove l’altro.', aspetta: true },
+    { dice: 'Se puoi prendere, devi prendere: salti il pezzo e lo togli. La pedina che arriva in fondo diventa dama.', fine: true },
+  ],
+};
+
+// ---- Domino: due tessere ----
+const pesoTessera = (t) => String(t).split('-').reduce((n, x) => n + Number(x), 0);
+const tesseraPesante = (st) => mosse(st, 'gioca').slice().sort((x, y) => pesoTessera(y.tessera) - pesoTessera(x.tessera))[0] || null;
+const domino = {
+  posti: 2, seme: 'domino-3',
+  passi: [
+    { dice: 'Le tue 7 tessere. Le altre stanno coperte nel mucchio.', mostra: '.do-mano' },
+    { dice: 'Cominci tu: tocca una tessera per metterla in tavola.', mossa: tesseraPesante, mostra: (st, a) => (a ? `[data-play="${a.tessera}"]` : null) },
+    { dice: (st) => `Ora gioca ${primo(st)}: attacca una tessera con un numero uguale a un estremo della fila.`, aspetta: true },
+    { dice: 'Tocca una tessera che si attacca alla fila.', mossa: (st) => { const m = mosse(st, 'gioca'); return m.filter((a) => m.filter((b) => b.tessera === a.tessera).length === 1).sort((x, y) => pesoTessera(y.tessera) - pesoTessera(x.tessera))[0] || null; },
+      mostra: (st, a) => (a ? `[data-play="${a.tessera}"]` : null) },
+    { dice: 'Se non hai la tessera giusta peschi dal mucchio. Chi finisce le tessere segna i punti rimasti in mano agli altri.', fine: true },
+  ],
+};
+
+// ---- Scacchi: la prima mossa ----
+const scacchi = {
+  posti: 2, seme: 'scacchi-1',
+  passi: [
+    { dice: 'Sedici pezzi a testa. Hai il Bianco e muovi per primo.', mostra: '.sk-scacchiera' },
+    { dice: 'Tocca il pedone davanti al re, poi la casa due passi più avanti. Alla sua prima mossa il pedone può fare due passi.',
+      mossa: (st) => mosse(st, 'muovi').find((a) => a.da === 'e2' && a.a === 'e4') || null, mostra: ['[data-play="e2"]', '[data-play="e4"]'] },
+    { dice: 'Ora muove l’altro.', aspetta: true },
+    { dice: 'Tocca un pezzo per vedere dove può andare. Vinci quando il re dell’altro è sotto scacco e non può più salvarsi: scacco matto.', fine: true },
+  ],
+};
+
+// ---- Diecimila: un lancio ----
+const diecimila = {
+  posti: 2, seme: 'diecimila-3',
+  passi: [
+    { dice: 'Sei dadi. Tocca «Lancia».', mossa: (st) => mosse(st, 'lancia')[0] || null },
+    { dice: 'Ogni 1 vale 100, ogni 5 vale 50, tre dadi uguali cento volte il numero. Tocca i dadi che fanno punti, poi «Tieni».',
+      mossa: (st) => { const m = (st.view.mosse || []).slice().sort((x, y) => y.punti - x.punti || y.dadi.length - x.dadi.length)[0]; return m ? mosse(st, 'tieni').find((a) => a.dadi.join() === m.dadi.join()) || null : null; },
+      mostra: (st, a) => (a ? [...a.dadi.map((i) => `[data-play="${i}"]`), '[data-act="tieni"]'] : null) },
+    { dice: (st) => `Hai ${st.view.puntiTurno} punti nel turno. Se rilanci i dadi rimasti e non fai punti, li perdi tutti. Tocca «Mi fermo» per segnarli.`, mossa: (st) => mosse(st, 'fermati')[0] || null },
+    { dice: 'Ora lancia l’altro. Vince chi arriva per primo a 10 000 punti.', fine: true },
+  ],
+};
+
+// ---- Backgammon: il lancio d'apertura e una mossa ----
+const backgammon = {
+  posti: 2, seme: 'backgammon-1',
+  passi: [
+    { dice: 'Quindici pedine a testa. Le tue vanno verso la tua casa, in basso a destra; quelle dell’altro nel verso opposto.', mostra: '.bg-tavola' },
+    { dice: 'Si lancia un dado a testa: chi fa di più comincia, con quei due dadi. Tocca «Lancia».', mossa: (st) => mosse(st, 'lancia')[0] || null },
+    { dice: 'Ora tocca all’altro.', aspetta: true },
+    { dice: 'Tocca a te. Se ci sono i dadi, tocca una pedina accesa: avanza di quanti punti dice un dado. Se no, tocca «Lancia».',
+      mossa: (st) => mosse(st, 'lancia')[0] || null },
+    { dice: 'Due pedine insieme chiudono la punta. Una pedina sola si può colpire: torna sulla barra. Vince chi fa uscire per primo tutte le pedine.', fine: true },
+  ],
+};
 
 export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
-  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario, 'briscola-chiamata': briscolaChiamata });
+  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario, 'briscola-chiamata': briscolaChiamata, dama, scacchi, backgammon, domino, diecimila });
 export const haProva = (id) => !!PROVE[id];

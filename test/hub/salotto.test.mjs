@@ -308,7 +308,7 @@ test('cambia gioco (S27): il catalogo, prima i giochi che vanno, gli altri spent
   assert.ok(primoSpento < 0 || tv.slice(primoSpento).every((x) => x.off), 'gli spenti stanno in fondo');
   for (const gruppo of [tv.filter((x) => !x.off), tv.filter((x) => x.off)]){
     const cat = gruppo.map((x) => gameInfo(x.id).categoria);
-    assert.ok(cat.indexOf('natale') < 0 || cat.slice(cat.indexOf('natale')).every((c) => c === 'natale'), 'Classici prima del Natale');
+    assert.ok(cat.indexOf('natale') < 0 || cat.slice(cat.indexOf('natale')).every((c) => c !== 'classici'), 'Classici prima del Natale e dei giochi da tavolo');
   }
   assert.equal(tv.find((x) => x.id === 'scopone').testo, 'con il computer', 'in 3 a Scopone: il computer prende il posto');
   assert.match(cambiaGiocoHTML({ st }), /data-id="scopone" >[\s\S]*?<span class="gioco-riga-nota"><svg[^>]*data-ico="bot"/, '«con il computer» con l\'icona del computer');

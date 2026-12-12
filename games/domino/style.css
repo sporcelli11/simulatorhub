@@ -1,0 +1,45 @@
+/* Domino · solo classi .do-. Una tessera è una pillola con due metà e i puntini in una griglia 3×3; la misura viene da
+   --do-w (larghezza della tessera sdraiata). I doppi stanno in piedi nella fila. Niente CSS recente (TV Chromium
+   94-108), solo token per i colori, nessuna animazione. */
+.do { --do-w: 9vh; height: 100%; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 1.4vh; padding: 4px; overflow: hidden; }
+.do-posti { flex: none; display: flex; justify-content: center; gap: 1.2vw; flex-wrap: wrap; }
+.do-posto { display: flex; flex-direction: column; gap: .2em; padding: .35em .7em; border-radius: var(--r-2); background: var(--incasso); min-width: 0; }
+.do-posto.turno { box-shadow: 0 0 0 3px var(--anello); }
+.do-posto.prende { box-shadow: 0 0 0 3px var(--oro-400); }
+.do-posto .chi { display: flex; align-items: center; gap: .4em; min-width: 0; }
+.do-posto .chi-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.do-conti { display: flex; gap: .4em; }
+.do-scoperte { display: flex; flex-wrap: wrap; gap: 3px; --do-w: 4.6vh; }
+.do-chiuso { font: 400 var(--fs-3)/1.2 var(--font-titoli); color: var(--oro-400); }
+.do-centro { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; }
+.do-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5vh; max-width: 100%; }
+.do-fila.do-m { --do-w: 7.4vh; } .do-fila.do-s { --do-w: 6vh; } .do-fila.do-xs { --do-w: 5vh; }
+.do-vuota, .do-nota, .do-esito { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); display: flex; align-items: center; gap: .8em; }
+.do-esito { color: var(--avorio); font: 400 var(--fs-5)/1.2 var(--font-titoli); }
+.do-esito b { color: var(--oro-400); font-weight: inherit; }
+
+/* la tessera */
+.do-t { flex: none; box-sizing: border-box; width: var(--do-w); height: calc(var(--do-w) / 2); display: inline-flex; align-items: stretch; padding: 0; margin: 0; border: 2px solid var(--inchiostro-900); border-radius: calc(var(--do-w) / 10); background: var(--avorio); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); font: inherit; }
+.do-meta { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 9%; box-sizing: border-box; }
+.do-riga { flex: none; width: 2px; margin: 10% 0; background: var(--inchiostro-900); }
+.do-p { width: 72%; height: 72%; margin: auto; border-radius: 50%; background: var(--inchiostro-900); }
+.do-p1 { grid-area: 1 / 1; } .do-p3 { grid-area: 1 / 3; } .do-p4 { grid-area: 2 / 1; } .do-p5 { grid-area: 2 / 2; }
+.do-p6 { grid-area: 2 / 3; } .do-p7 { grid-area: 3 / 1; } .do-p9 { grid-area: 3 / 3; }
+.do-fila .do-doppio { width: calc(var(--do-w) / 2); height: var(--do-w); flex-direction: column; }
+.do-fila .do-doppio .do-riga { width: auto; height: 2px; margin: 0 10%; }
+.do-ultima { box-shadow: 0 0 0 3px var(--oro-400), 0 2px 0 rgba(0, 0, 0, .3); }
+.do-mini { border-width: 1px; }
+
+/* telefono: i posti stretti, la fila più piccola; in mano tessere in piedi, grandi da toccare */
+.tel-tavolo .do { --do-w: 11vw; gap: 6px; }
+.tel-tavolo .do-fila.do-m { --do-w: 9.4vw; } .tel-tavolo .do-fila.do-s { --do-w: 8vw; } .tel-tavolo .do-fila.do-xs { --do-w: 6.6vw; }
+.tel-tavolo .do-posti { gap: 5px; }
+.tel-tavolo .do-posto { padding: .25em .5em; font-size: var(--fs-2); }
+.tel-tavolo .do-tanti .do-posto .conta-parola { display: none; }
+.tel-tavolo .do-scoperte { --do-w: 6.4vw; }
+.do-mano { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 4px; }
+.do-mia { --do-w: min(27vw, 15vh); width: calc(var(--do-w) / 2); height: var(--do-w); flex-direction: column; cursor: pointer; opacity: .6; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-1) var(--curva); }
+.do-mia .do-riga { width: auto; height: 2px; margin: 0 10%; }
+.do-mia.gioca { opacity: 1; box-shadow: 0 0 0 3px var(--anello), 0 3px 0 rgba(0, 0, 0, .3); }
+.do-mia.scelta { transform: translateY(-8px); }
+@media (prefers-reduced-motion: reduce) { .do-mia { transition: none; } }

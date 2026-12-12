@@ -1026,6 +1026,243 @@ export const GUIDE = Object.freeze({
     ],
     fonti: [{ nome: 'Wikipedia in inglese · Charades', url: 'https://en.wikipedia.org/wiki/Charades' }],
   },
+  // Dama italiana (games/dama/rules.js dice che cosa è stato riletto e che cosa no)
+  dama: {
+    chiave: 'Se puoi prendere, devi prendere. E la pedina non prende la dama.',
+    breve: [
+      { ico: 'persone', testo: 'In due: uno con il Bianco, uno con il Nero.' },
+      { ico: 'gioca', testo: 'Muove per primo il Bianco.' },
+      { ico: 'avanti', testo: 'La pedina va in avanti, di una casella.' },
+      { ico: 'spunta', testo: 'Prendi saltando il pezzo vicino.' },
+      { ico: 'traguardo', testo: 'Vince chi prende tutto o blocca l’altro.' },
+    ],
+    passi: [
+      'Ognuno ha 12 pedine sulle caselle scure. Muove per primo il Bianco.',
+      'A turno muovi un pezzo in diagonale, di una casella. Se puoi prendere, devi prendere.',
+      'Vince chi prende tutti i pezzi dell’altro o lo lascia senza mosse.',
+    ],
+    sezioni: [
+      { titolo: 'I pezzi', punti: [
+        'La pedina muove in diagonale, solo in avanti, di una casella.',
+        'La pedina che arriva sull’ultima riga diventa dama.',
+        'La dama muove in diagonale di una casella, avanti e indietro.',
+      ] },
+      { titolo: 'La presa', punti: [
+        'Prendi saltando un pezzo dell’altro che ti sta vicino, se la casella dietro è libera.',
+        'Dalla casella dove arrivi continui a prendere finché puoi.',
+        'La pedina prende solo in avanti e non prende la dama.',
+        'La dama prende in tutte le direzioni.',
+      ] },
+      { titolo: 'Quale presa', passi: [
+        'Devi prendere il maggior numero di pezzi.',
+        'A parità, devi prendere con la dama.',
+        'A parità, devi prendere più dame.',
+        'A parità, la presa dove incontri prima una dama.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Perde chi resta senza pezzi o non può più muovere.',
+        'È patta se siete d’accordo, se la stessa posizione torna tre volte, o dopo 40 mosse a testa senza prese e senza muovere pedine.',
+      ] },
+    ],
+    parole: [
+      ['Pedina', 'il pezzo semplice: va solo in avanti.'],
+      ['Dama', 'la pedina arrivata in fondo: va anche indietro.'],
+      ['Patta', 'la partita finisce pari.'],
+    ],
+    fonti: [{ nome: 'Wikipedia in inglese · Italian draughts', url: 'https://en.wikipedia.org/wiki/Italian_draughts' }],
+  },
+  // Scacchi: regole FIDE (games/scacchi/rules.js dice che cosa è stato riletto e che cosa no)
+  scacchi: {
+    chiave: 'Non puoi mai lasciare il tuo re sotto scacco.',
+    breve: [
+      { ico: 'persone', testo: 'In due: uno con il Bianco, uno con il Nero.' },
+      { ico: 'gioca', testo: 'Muove per primo il Bianco, poi una mossa a testa.' },
+      { ico: 'spunta', testo: 'Prendi andando sulla casa di un pezzo dell’altro.' },
+      { ico: 'corona', testo: 'Scacco: il re è attaccato e si deve salvare.' },
+      { ico: 'traguardo', testo: 'Vince chi dà scacco matto.' },
+    ],
+    passi: [
+      'Ognuno ha 16 pezzi: re, donna, 2 torri, 2 alfieri, 2 cavalli e 8 pedoni. Muove per primo il Bianco.',
+      'A turno muovi un pezzo. Se arrivi su una casa con un pezzo dell’altro, lo prendi. Se il tuo re è sotto scacco, devi toglierlo dallo scacco.',
+      'Vinci con lo scacco matto: il re dell’altro è sotto scacco e nessuna mossa lo salva.',
+    ],
+    sezioni: [
+      { titolo: 'I pezzi', punti: [
+        'Il re muove di una casa, in ogni direzione.',
+        'La donna muove in riga, in colonna e in diagonale, di quante case vuole.',
+        'La torre muove in riga e in colonna. L’alfiere muove in diagonale.',
+        'Il cavallo muove a «L»: due case in un verso e una di lato. È l’unico che salta gli altri pezzi.',
+        'Il pedone avanza di una casa. Alla sua prima mossa può avanzare di due. Prende solo in diagonale, in avanti.',
+      ] },
+      { titolo: 'Mosse speciali', punti: [
+        'Promozione: il pedone che arriva in fondo diventa donna, torre, alfiere o cavallo. Scegli tu.',
+        'Arrocco: il re va di due case verso una torre e la torre lo scavalca. Solo se re e torre non hanno mai mosso e tra loro non c’è niente.',
+        'Non puoi arroccare se il re è sotto scacco, o se passa o arriva su una casa attaccata.',
+        'Presa al varco: un pedone avanza di due case e finisce accanto a un tuo pedone. Puoi prenderlo come se avesse fatto un passo solo, ma solo subito.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Scacco matto: vince chi lo dà. Vince anche chi resta quando l’altro abbandona.',
+        'Stallo: chi deve muovere non ha mosse e non è sotto scacco. È patta.',
+        'È patta anche se siete d’accordo, o se nessuno ha più i pezzi per dare matto.',
+        'Puoi chiedere la patta se la stessa posizione torna per la terza volta, o dopo 50 mosse a testa senza prese e senza mosse di pedone.',
+      ] },
+    ],
+    parole: [
+      ['Scacco', 'il re è attaccato.'],
+      ['Scacco matto', 'il re è attaccato e non si può salvare.'],
+      ['Patta', 'la partita finisce pari.'],
+      ['Stallo', 'nessuna mossa possibile, senza scacco: patta.'],
+      ['Arrocco', 'la mossa che sposta insieme re e torre.'],
+    ],
+    fonti: [{ nome: 'FIDE · Laws of Chess', url: 'https://handbook.fide.com/chapter/E012023' },
+      { nome: 'Wikipedia · Regole degli scacchi', url: 'https://it.wikipedia.org/wiki/Regole_degli_scacchi' }],
+  },
+  // Backgammon (games/backgammon/rules.js dice che cosa è stato riletto e che cosa no)
+  backgammon: {
+    chiave: 'Una pedina sola si può colpire. Due pedine insieme sono al sicuro.',
+    breve: [
+      { ico: 'persone', testo: 'In due, 15 pedine a testa.' },
+      { ico: 'dado', testo: 'Lanci due dadi e muovi le pedine verso casa.' },
+      { ico: 'ferma', testo: 'Non entri dove l’altro ha due pedine o più.' },
+      { ico: 'spunta', testo: 'Colpisci la pedina sola: torna sulla barra.' },
+      { ico: 'traguardo', testo: 'Vince chi fa uscire tutte le pedine.' },
+    ],
+    punti: [{ voci: [
+      { ico: 'punti', nome: 'Partita semplice', valore: '1' }, { ico: 'punti', nome: 'Gammon', valore: '2' }, { ico: 'punti', nome: 'Backgammon', valore: '3' },
+    ] }],
+    passi: [
+      'Il tavoliere ha 24 punte. I due muovono in versi opposti, ognuno verso la sua casa: le ultime 6 punte.',
+      'A turno lanci due dadi. Ogni dado muove una pedina di quei passi.',
+      'Quando tutte le tue pedine sono in casa cominci a farle uscire. Vince chi le fa uscire tutte e 15 per primo.',
+    ],
+    sezioni: [
+      { titolo: 'Muovere', punti: [
+        'Per cominciare si lancia un dado a testa. Chi fa di più muove per primo, con quei due numeri.',
+        'Puoi usare tutti e due i dadi sulla stessa pedina.',
+        'Puoi arrivare su una punta vuota, su una tua, o su una con una sola pedina dell’altro.',
+        'Una punta con due o più pedine dell’altro è chiusa.',
+        'Con un doppio muovi quattro volte quel numero.',
+        'Devi usare tutti e due i dadi, se puoi. Se puoi usarne solo uno, deve essere il più alto.',
+        'Se non puoi muovere, passi.',
+      ] },
+      { titolo: 'Colpire', punti: [
+        'Se arrivi su una pedina sola dell’altro, la colpisci: va sulla barra.',
+        'Chi ha pedine sulla barra deve prima farle rientrare, nella casa dell’altro.',
+        'Rientri sulla punta che dice il dado, se non è chiusa.',
+      ] },
+      { titolo: 'Uscire', punti: [
+        'Fai uscire una pedina dalla punta che dice il dado.',
+        'Se su quella punta non ne hai, muovi una pedina da una punta più alta.',
+        'Se non ne hai nemmeno più in alto, fai uscire la pedina più lontana.',
+      ] },
+      { titolo: 'I punti', punti: [
+        'Partita semplice: 1 punto.',
+        'Gammon: l’altro non ha fatto uscire nessuna pedina. Vale 2 punti.',
+        'Backgammon: in più l’altro ha una pedina sulla barra o nella tua casa. Vale 3 punti.',
+      ] },
+    ],
+    parole: [
+      ['Punta', 'uno dei 24 triangoli del tavoliere.'],
+      ['Casa', 'le ultime 6 punte del tuo percorso.'],
+      ['Barra', 'la striscia in mezzo: lì aspettano le pedine colpite.'],
+      ['Passi', 'quanti punti di dado ti mancano per far uscire tutto.'],
+    ],
+    fonti: [{ nome: 'Backgammon Galore · Rules of Backgammon', url: 'https://www.bkgm.com/rules.html' },
+      { nome: 'Wikipedia in inglese · Backgammon', url: 'https://en.wikipedia.org/wiki/Backgammon' }],
+  },
+  // Domino: pagat (games/domino/rules.js dice che cosa è stato riletto e che cosa è una scelta nostra)
+  domino: {
+    chiave: 'Attacchi solo una tessera con il numero uguale a un estremo della fila.',
+    breve: [
+      { ico: 'persone', testo: 'Da 2 a 4, ognuno per sé.' },
+      { ico: 'mazziere', testo: '7 tessere a testa in due, 5 in tre o in quattro.' },
+      { ico: 'gioca', testo: 'A turno attacchi una tessera a un estremo della fila.' },
+      { ico: 'mazzo', testo: 'Se non puoi, peschi dal mucchio.' },
+      { ico: 'traguardo', testo: 'Chi finisce le tessere segna i punti degli altri.' },
+    ],
+    punti: [{ voci: [
+      { ico: 'punti', nome: 'Ogni tessera rimasta', valore: 'i suoi numeri' },
+    ] }],
+    puntiNota: 'La tessera 6 e 4 vale 10 punti per chi vince la mano.',
+    passi: [
+      'In due prendi 7 tessere, in tre o in quattro 5. Le altre restano coperte: sono il mucchio.',
+      'A turno attacchi una tessera a uno dei due estremi della fila, numero contro numero. Se non puoi, peschi dal mucchio.',
+      'La mano finisce quando uno gioca l’ultima tessera, o quando nessuno può più giocare. Si contano i punti e si dà un’altra mano.',
+    ],
+    sezioni: [
+      { titolo: 'Il turno', punti: [
+        'Chi comincia la mano mette in tavola una tessera.',
+        'Se non puoi giocare peschi finché trovi una tessera buona. Le ultime 2 del mucchio non si pescano: allora passi.',
+        'La tessera si attacca con il numero uguale a quello dell’estremo.',
+        'Puoi pescare anche se hai una tessera buona.',
+        'Chi comincia la mano gioca la tessera che vuole.',
+      ] },
+      { titolo: 'I punti', punti: [
+        'Ogni tessera vale la somma dei suoi due numeri.',
+        'Chi gioca l’ultima tessera segna i punti rimasti in mano agli altri.',
+        'A gioco bloccato vince la mano chi ha meno punti in mano: segna i punti degli altri meno i suoi.',
+        'Se i punti più bassi sono pari, non segna nessuno.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Vince chi arriva per primo ai punti scelti dal tavolo (di solito 100).',
+        'La mano dopo la comincia il giocatore seguente.',
+      ] },
+    ],
+    parole: [
+      ['Tessera', 'il pezzo del domino, con due numeri da 0 a 6.'],
+      ['Doppio', 'la tessera con due numeri uguali.'],
+      ['Mucchio', 'le tessere coperte da cui si pesca.'],
+      ['Gioco bloccato', 'nessuno può più attaccare una tessera.'],
+    ],
+    fonti: [
+      { nome: 'pagat · Draw Dominoes', url: 'https://www.pagat.com/domino/line/draw.html' },
+      { nome: 'pagat · Block Dominoes', url: 'https://www.pagat.com/domino/line/block.html' },
+    ],
+  },
+  // Diecimila (games/diecimila/rules.js dice che cosa è stato riletto e che cosa no)
+  diecimila: {
+    chiave: 'Un lancio senza punti ti fa perdere tutti i punti del turno.',
+    breve: [
+      { ico: 'persone', testo: 'Da 2 a 8, ognuno per sé.' },
+      { ico: 'dado', testo: 'Lanci sei dadi.' },
+      { ico: 'spunta', testo: 'Tieni i dadi che fanno punti: 1, 5 e tris.' },
+      { ico: 'ferma', testo: 'Ti fermi e segni, o rilanci gli altri dadi.' },
+      { ico: 'traguardo', testo: 'Vince chi arriva a 10 000.' },
+    ],
+    punti: [{ voci: [
+      { ico: 'dado', nome: 'Ogni 1', valore: '100' }, { ico: 'dado', nome: 'Ogni 5', valore: '50' },
+      { ico: 'dado', nome: 'Tre 1', valore: '1000' }, { ico: 'dado', nome: 'Tre dadi uguali', valore: '×100' },
+    ] }],
+    puntiNota: 'Tre 4 valgono 400, tre 6 valgono 600.',
+    passi: [
+      'Al tuo turno lanci sei dadi e metti da parte almeno un dado che fa punti.',
+      'Scegli: ti fermi e segni i punti del turno, o rilanci i dadi rimasti. Se un lancio non fa punti, perdi i punti del turno.',
+      'Vince chi arriva per primo a 10 000 punti.',
+    ],
+    sezioni: [
+      { titolo: 'I punti', punti: [
+        'Ogni 1 vale 100. Ogni 5 vale 50.',
+        'Tre dadi uguali nello stesso lancio valgono cento volte il numero: tre 4 valgono 400.',
+        'Tre 1 valgono 1000.',
+        'Gli altri dadi da soli non valgono niente.',
+      ] },
+      { titolo: 'Il turno', punti: [
+        'Dopo ogni lancio devi mettere da parte almeno un dado a punti.',
+        'I dadi messi da parte non si rilanciano.',
+        'Mano piena: se tutti e sei i dadi hanno fatto punti, li rilanci tutti e sei e i punti del turno restano.',
+        'I dadi fanno tris solo dentro lo stesso lancio.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Vince chi si ferma con 10 000 punti o più.',
+      ] },
+    ],
+    parole: [
+      ['Tris', 'tre dadi uguali nello stesso lancio.'],
+      ['Mano piena', 'tutti e sei i dadi a punti: si rilanciano tutti.'],
+      ['Traguardo', 'i punti che servono per vincere.'],
+    ],
+    fonti: [{ nome: 'Wikipedia in inglese · Dice 10000', url: 'https://en.wikipedia.org/wiki/Dice_10000' }],
+  },
   // Briscola chiamata: pagat (games/briscola-chiamata/rules.js dice che cosa è confermato e che cosa è una scelta nostra)
   'briscola-chiamata': {
     chiave: 'Chi ha la carta chiamata è il compagno, e non lo dice.',

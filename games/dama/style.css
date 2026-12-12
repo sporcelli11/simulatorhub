@@ -1,0 +1,33 @@
+/* Dama · solo classi .dm-. La damiera è una griglia 8×8 quadrata: il lato (--dm-lato) viene dallo schermo, perché le
+   TV (Chromium 94-108) non hanno aspect-ratio né unità del contenitore. Solo token per i colori. Niente animazioni:
+   una transizione sola sul pezzo scelto. */
+.dm { --dm-lato: min(64vh, 48vw); height: 100%; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; padding: 4px; }
+.tel-tavolo .dm { --dm-lato: min(90vw, 42vh); gap: 4px; }
+.dm-damiera { width: var(--dm-lato); height: var(--dm-lato); flex: none; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border-radius: var(--r-1); overflow: hidden; box-shadow: 0 0 0 3px var(--oro-400), var(--ombra-2); }
+.dm-c { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; display: flex; align-items: center; justify-content: center; font: inherit; }
+.dm-chiara { background: var(--crema-50); }
+.dm-scura { background: var(--legno-900); }
+button.dm-c { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dm-ultima { box-shadow: inset 0 0 0 3px var(--oro-400); }
+.dm-parte .dm-p { box-shadow: 0 0 0 3px var(--anello), 0 3px 0 rgba(0, 0, 0, .35); }
+.dm-scelta { box-shadow: inset 0 0 0 4px var(--anello); }
+.dm-scelta .dm-p { transform: scale(1.08); }
+.dm-arrivo::after { content: ''; width: 34%; height: 34%; border-radius: 50%; background: var(--anello); opacity: .9; }
+.dm-arrivo .dm-p + *, .dm-arrivo .dm-p { opacity: .55; }
+
+/* i pezzi: un disco, la dama con la corona */
+.dm-p { width: 78%; height: 78%; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid var(--inchiostro-900); box-shadow: 0 3px 0 rgba(0, 0, 0, .35); transition: transform var(--dur-1) var(--curva); }
+.dm-b { background: var(--avorio); color: var(--inchiostro-900); }
+.dm-n { background: var(--inchiostro-900); color: var(--oro-400); border-color: var(--crema-50); }
+.dm-corona { width: 62%; height: 62%; }
+.dm-segno { width: 1.3em; height: 1.3em; flex: none; box-shadow: none; }
+
+/* i due giocatori, sopra e sotto la damiera */
+.dm-chi { width: var(--dm-lato); box-sizing: border-box; display: flex; align-items: center; gap: .6em; padding: .25em .6em; border-radius: var(--r-2); background: var(--incasso); flex: none; height: 2.5em; }
+.dm-chi .pedina.avatar { flex: none; width: 1.9em; height: 1.9em; font-size: .95em; box-shadow: 0 0 0 2px var(--avorio); }
+.dm-chi .chi { display: flex; align-items: center; gap: .4em; min-width: 0; flex: 1 1 auto; }
+.dm-chi .chi-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-chi.turno { box-shadow: 0 0 0 3px var(--anello); }
+.dm-colore { display: flex; align-items: center; justify-content: center; gap: .5em; margin: .3em 0; font-size: var(--fs-2); color: var(--testo-2); }
+.fine-nota { margin: 0 0 .6em; text-align: center; color: var(--testo-2); }
+@media (prefers-reduced-motion: reduce) { .dm-p { transition: none; } }

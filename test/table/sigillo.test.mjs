@@ -113,9 +113,10 @@ function vede(t, s){
   if (x.viste.at(-1) !== h) x.viste.push(h);
 }
 
+const SENZA_SORTE = ['dama', 'scacchi'];
 const GIOCHI = [
   ['briscola', 2], ['scopa', 2], ['tressette', 2], ['burraco', 2], ['tombola', 3], ['cucu', 3], ['sette-e-mezzo', 3],
-  ['scopone', 4], ['rubamazzo', 2], ['scala-40', 2], ['mercante-in-rete', 3], ['asino', 3], ['trentuno', 3], ['oca', 3], ['quiz', 3], ['nomi-cose-citta', 3], ['mimi', 4], ['solitario', 1], ['briscola-chiamata', 5],
+  ['scopone', 4], ['rubamazzo', 2], ['scala-40', 2], ['mercante-in-rete', 3], ['asino', 3], ['trentuno', 3], ['oca', 3], ['quiz', 3], ['nomi-cose-citta', 3], ['mimi', 4], ['solitario', 1], ['briscola-chiamata', 5], ['dama', 2], ['scacchi', 2], ['backgammon', 2], ['domino', 3], ['diecimila', 3],
 ];
 for (const [game, n] of GIOCHI){
   test(`sigillo: ${game} in ${n}, impronta al via, numeri, prova solo alla fine, il telefono rifà la partita`, async (ctx) => {
@@ -157,7 +158,8 @@ for (const [game, n] of GIOCHI){
     const e2 = controlla(games[game].rules, { ...fine.prova, numeri: altri }, vis);
     // con un altro mazzo le stesse mosse possono restare valide e dare per caso lo stesso vincitore (Cucù in tre: tieni
     // o scambia vanno quasi sempre): allora sono le viste avute dal telefono a non tornare
-    assert.ok(!e2.carte.ok || !e2.risultato.ok || e2.viste?.ok === false, `un mazzo diverso non rifà la stessa partita: ${JSON.stringify(e2)}`);
+    // la Dama non ha sorte (niente mazzo né dadi): con un altro numero la partita è la stessa, e va bene così
+    if (!SENZA_SORTE.includes(game)) assert.ok(!e2.carte.ok || !e2.risultato.ok || e2.viste?.ok === false, `un mazzo diverso non rifà la stessa partita: ${JSON.stringify(e2)}`);
     const senzaMio = controlla(games[game].rules, { ...fine.prova, numeri: fine.prova.numeri.filter((x) => x.posto !== fine.me.seat) }, vis);
     assert.equal(senzaMio.numero.ok, false, 'il tavolo non può togliere il mio numero senza che lo veda');
   });

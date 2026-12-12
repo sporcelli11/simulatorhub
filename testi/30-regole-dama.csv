@@ -1,0 +1,34 @@
+﻿id,dove,tipo,testo,nuovo,note
+30-regole-dama#bf4fb072,Regole · Dama,regola da ricordare,"Se puoi prendere, devi prendere. E la pedina non prende la dama.",,
+30-regole-dama#f776f553,Regole · Dama,passo con l’icona,"In due: uno con il Bianco, uno con il Nero.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#9305978f,Regole · Dama,passo con l’icona,Muove per primo il Bianco.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#c96b4f64,Regole · Dama,passo con l’icona,"La pedina va in avanti, di una casella.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#98f99c32,Regole · Dama,passo con l’icona,Prendi saltando il pezzo vicino.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#0ced9045,Regole · Dama,passo con l’icona,Vince chi prende tutto o blocca l’altro.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#e7ed5978,Regole · Dama,regola,Ognuno ha 12 pedine sulle caselle scure. Muove per primo il Bianco.,,regola: circa 20 parole al massimo
+30-regole-dama#0f5c50f0,Regole · Dama,regola,"A turno muovi un pezzo in diagonale, di una casella. Se puoi prendere, devi prendere.",,regola: circa 20 parole al massimo
+30-regole-dama#842cdadc,Regole · Dama,regola,Vince chi prende tutti i pezzi dell’altro o lo lascia senza mosse.,,regola: circa 20 parole al massimo
+30-regole-dama#4a4f34ca,Regole · Dama,titolo di regola,I pezzi,,titolo: da 1 a 3 parole
+30-regole-dama#7cbb7a30,Regole · Dama,regola,"La pedina muove in diagonale, solo in avanti, di una casella.",,regola: circa 20 parole al massimo
+30-regole-dama#327e3fe3,Regole · Dama,regola,La pedina che arriva sull’ultima riga diventa dama.,,regola: circa 20 parole al massimo
+30-regole-dama#c1336a1d,Regole · Dama,regola,"La dama muove in diagonale di una casella, avanti e indietro.",,regola: circa 20 parole al massimo
+30-regole-dama#027dac4a,Regole · Dama,titolo di regola,La presa,,titolo: da 1 a 3 parole
+30-regole-dama#f48c3ebb,Regole · Dama,regola,"Prendi saltando un pezzo dell’altro che ti sta vicino, se la casella dietro è libera.",,regola: circa 20 parole al massimo
+30-regole-dama#a87ac758,Regole · Dama,regola,Dalla casella dove arrivi continui a prendere finché puoi.,,regola: circa 20 parole al massimo
+30-regole-dama#2ccf48e3,Regole · Dama,regola,La pedina prende solo in avanti e non prende la dama.,,regola: circa 20 parole al massimo
+30-regole-dama#f7f19488,Regole · Dama,regola,La dama prende in tutte le direzioni.,,regola: circa 20 parole al massimo
+30-regole-dama#712bc82c,Regole · Dama,titolo di regola,Quale presa,,titolo: da 1 a 3 parole
+30-regole-dama#3ac21d7f,Regole · Dama,regola,Devi prendere il maggior numero di pezzi.,,regola: circa 20 parole al massimo
+30-regole-dama#e0908334,Regole · Dama,regola,"A parità, devi prendere con la dama.",,regola: circa 20 parole al massimo
+30-regole-dama#1e566ab0,Regole · Dama,regola,"A parità, devi prendere più dame.",,regola: circa 20 parole al massimo
+30-regole-dama#77fb7051,Regole · Dama,regola,"A parità, la presa dove incontri prima una dama.",,regola: circa 20 parole al massimo
+30-regole-dama#226d7ec9,Regole · Dama,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-dama#89af6cd7,Regole · Dama,regola,Perde chi resta senza pezzi o non può più muovere.,,regola: circa 20 parole al massimo
+30-regole-dama#4fe0c718,Regole · Dama,regola,"È patta se siete d’accordo, se la stessa posizione torna tre volte, o dopo 40 mosse a testa senza prese e senza muovere pedine.",,regola: circa 20 parole al massimo
+30-regole-dama#6818f7d4,Regole · Dama,parola del gioco,Pedina,,
+30-regole-dama#1c1de51d,Regole · Dama,parola del gioco,il pezzo semplice: va solo in avanti.,,
+30-regole-dama#95b39d80,Regole · Dama,parola del gioco,Dama,,
+30-regole-dama#03a91910,Regole · Dama,parola del gioco,la pedina arrivata in fondo: va anche indietro.,,
+30-regole-dama#347149bb,Regole · Dama,parola del gioco,Patta,,
+30-regole-dama#a448348d,Regole · Dama,parola del gioco,la partita finisce pari.,,
+30-regole-dama#e6dcf7f8,Regole · Dama,fonte,Wikipedia in inglese · Italian draughts,,

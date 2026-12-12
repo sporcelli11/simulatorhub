@@ -102,7 +102,8 @@ async function runGame(id){
       for (const p of players){
         const next = p.locator('[data-act="avanti"]');
         if (await next.count()){ await next.first().click().catch(() => {}); did = true; continue; }
-        const cards = p.locator('.tel-mano [data-play]:not([aria-disabled="true"]):not([disabled])');
+        // le carte in mano; nei giochi da tavolo (Dama, Scacchi, Backgammon) si toccano le caselle del tavolo che hanno una mossa
+        const cards = p.locator('.tel-mano [data-play]:not([aria-disabled="true"]):not([disabled]), .tel-tavolo button[data-play]:not([tabindex="-1"])');
         const buttons = [];
         for (const h of await p.locator('.tel [data-act]:not([disabled])').elementHandles()){
           if (!NAV.has(await h.getAttribute('data-act')) && await h.isVisible()) buttons.push(h);   // un pulsante nascosto non si tocca

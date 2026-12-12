@@ -1,0 +1,64 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-domino#ed0bf98f,Domino · regole del motore,nome,Domino,,compare 3 volte
+10-gioco-domino#fdf97ebf,Domino · scelte prima del via,opzione (domanda),Chi non può giocare…,,domanda breve
+10-gioco-domino#f2301307,Domino · scelte prima del via,opzione (scelta),Pesca dal mucchio,,
+10-gioco-domino#748a24b5,Domino · scelte prima del via,opzione (scelta),Passa (gioco a blocco),,
+10-gioco-domino#07e2eb89,Domino · scelte prima del via,opzione (spiegazione),"Con la pesca chi non ha la tessera giusta ne prende dal mucchio finché può giocare; le ultime due restano coperte. A blocco il mucchio non si tocca: chi non può giocare passa.",,
+10-gioco-domino#2b44303e,Domino · scelte prima del via,opzione (domanda),A quanti punti si vince?,,domanda breve
+10-gioco-domino#b30064b4,Domino · scelte prima del via,opzione (scelta),50 punti,,
+10-gioco-domino#bbe0e940,Domino · scelte prima del via,opzione (scelta),61 punti,,
+10-gioco-domino#a99d2977,Domino · scelte prima del via,opzione (scelta),100 punti,,
+10-gioco-domino#4f50e922,Domino · scelte prima del via,opzione (scelta),150 punti,,
+10-gioco-domino#27ea8898,Domino · scelte prima del via,opzione (spiegazione),Chi vince una mano segna i punti delle tessere rimaste agli altri. La tradizione dice 100 in due e 61 in tre o in quattro.,,
+10-gioco-domino#fb4cc33f,Domino · scelte prima del via,opzione (domanda),Chi comincia la prima mano?,,domanda breve
+10-gioco-domino#79888530,Domino · scelte prima del via,opzione (scelta),Si tira a sorte,,
+10-gioco-domino#14865d2f,Domino · scelte prima del via,opzione (scelta),Chi ha il doppio più alto,,
+10-gioco-domino#b7f88e76,Domino · scelte prima del via,opzione (spiegazione),A sorte chi comincia gioca la tessera che vuole. Con il doppio più alto comincia chi ce l’ha e gioca quello. Dalla seconda mano comincia il giocatore dopo.,,
+10-gioco-domino#c1c2b9f9,Domino · regole del motore,errore,La partita è finita.,,
+10-gioco-domino#8023902b,Domino · regole del motore,errore,La mano è finita: ora si danno le tessere.,,
+10-gioco-domino#a4018cde,Domino · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-domino#cc0d1c9e,Domino · regole del motore,errore,Questa tessera non è tra le tue.,,
+10-gioco-domino#e1d8989b,Domino · regole del motore,errore,Si comincia con il doppio più alto.,,
+10-gioco-domino#139bd75f,Domino · regole del motore,errore,Scegli da che parte attaccare la tessera.,,
+10-gioco-domino#02c9792f,Domino · regole del motore,errore,Questa tessera va dall’altra parte.,,
+10-gioco-domino#bf5be6be,Domino · regole del motore,errore,Questa tessera non attacca: serve un numero uguale a uno dei due estremi.,,
+10-gioco-domino#7ec0adad,Domino · regole del motore,errore,In questo gioco non si pesca: chi non può giocare passa.,,
+10-gioco-domino#07ea3548,Domino · regole del motore,errore,Chi comincia gioca una tessera: non si pesca.,,
+10-gioco-domino#49a9f9ab,Domino · regole del motore,errore,Le ultime due tessere del mucchio non si pescano.,,
+10-gioco-domino#fdf76bfd,Domino · regole del motore,errore,Non puoi passare: gioca una tessera o pesca.,,
+10-gioco-domino#6597c8c5,Domino · regole del motore,errore,Non puoi passare: hai una tessera che attacca.,,
+10-gioco-domino#54e70dd0,Domino · regole del motore,errore,Questa mossa non c’è nel domino.,,
+10-gioco-domino#43da0548,Domino · partita,etichetta,1 tessera,,
+10-gioco-domino#85ba51ae,Domino · partita,etichetta,1 punto,,
+10-gioco-domino#c4ab2850,Domino · partita,etichetta,Hai passato,,
+10-gioco-domino#7d4b31c6,Domino · partita,etichetta,Hai pescato,,
+10-gioco-domino#b7e4e485,Domino · partita,etichetta,nel mucchio,,compare 2 volte
+10-gioco-domino#2e4cac32,Domino · partita,etichetta,{1} nel mucchio,,Lascia {1}: il programma ci mette un valore. {1} = tess(v.mucchio) | compare 2 volte
+10-gioco-domino#36876535,Domino · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.smazzata
+10-gioco-domino#abf1aa4a,Domino · partita,etichetta,mano,,
+10-gioco-domino#e3cf20f1,Domino · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.obiettivo
+10-gioco-domino#4f15dd78,Domino · partita,etichetta,{1} in mano,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(e.conti[seat])
+10-gioco-domino#506b8d73,Domino · partita,etichetta,in mano,,
+10-gioco-domino#d13d9e06,Domino · partita,etichetta,tessera,,
+10-gioco-domino#e1ea1133,Domino · partita,etichetta,tessere,,
+10-gioco-domino#429e86f7,Domino · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.punti[seat])
+10-gioco-domino#2ea7424a,Domino · partita,frase,La prima tessera apre la fila,,
+10-gioco-domino#a14eddce,Domino · partita,etichetta,Pari: nessuno segna,,
+10-gioco-domino#b41d13c3,Domino · partita,etichetta,Gioco bloccato,,
+10-gioco-domino#a104eb5f,Domino · partita,etichetta,prendi,,
+10-gioco-domino#6feaf4fc,Domino · partita,etichetta,{1} prende,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, e.chi))"
+10-gioco-domino#a86cf31e,Domino · partita,voce per lettore di schermo,La fila,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-domino#d5ce41a7,Domino · partita,etichetta,Stai guardando,,
+10-gioco-domino#d2a802c3,Domino · partita,etichetta,Fine della mano,,
+10-gioco-domino#84b86443,Domino · partita,pulsante,Prossima mano,,pulsante: al massimo 2 parole
+10-gioco-domino#e9b4e67b,Domino · partita,domanda,Da che parte?,,
+10-gioco-domino#475fbfbf,Domino · partita,etichetta,Tocca a te,,
+10-gioco-domino#19a09770,Domino · partita,frase,Non puoi giocare: pesca,,
+10-gioco-domino#27c79c39,Domino · partita,etichetta,Non puoi giocare,,
+10-gioco-domino#6daa55c8,Domino · partita,pulsante,A sinistra,,pulsante: al massimo 2 parole
+10-gioco-domino#3f1a3431,Domino · partita,pulsante,A destra,,pulsante: al massimo 2 parole
+10-gioco-domino#f7164826,Domino · partita,pulsante,Passo,,pulsante: al massimo 2 parole
+10-gioco-domino#4b3b6977,Domino · partita,pulsante,Pesca,,pulsante: al massimo 2 parole
+10-gioco-domino#c54ac78a,Domino · partita,voce per lettore di schermo,Le tue tessere,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-domino#4cd5624d,Domino · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-domino#11acc8f7,Domino · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"

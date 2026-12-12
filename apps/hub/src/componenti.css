@@ -103,6 +103,8 @@ button.bt:disabled, .bt[aria-disabled="true"] { --fondo: var(--incasso); --su: v
 [data-famiglia="scale"] { --tinta-gioco: var(--gioco-verde); }
 [data-famiglia="soli"] { --tinta-gioco: var(--gioco-verde); }
 [data-famiglia="natale"] { --tinta-gioco: var(--gioco-rosso); }
+[data-famiglia="tavoliere"] { --tinta-gioco: var(--gioco-viola); }
+[data-famiglia="tessere"] { --tinta-gioco: var(--gioco-petrolio); }
 .gioco { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-bt); overflow: hidden;
   background: rgba(0, 0, 0, .24); color: var(--testo); text-decoration: none; transition: transform var(--dur-rapido) var(--curva-arrivo); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .gioco:active { transform: scale(.96); }

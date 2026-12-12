@@ -17,7 +17,7 @@ L0 automatiche · L1 browser in sviluppo · L2 telefoni e TV dell'utente · L5 a
 | 9 Account e profili | ospite → account, statistiche, storico | parere su dati personali e minorenni; accesso senza password | da fare |
 | 10 Online | stanze con tempo di mossa, abbinamento, abbandoni, segnalazioni | 100 partite simulate senza stati incoerenti; rientro dopo caduta | **in parte, in sviluppo (11/12/2026, passo 72)**: tempo per mossa facoltativo, computer al posto di chi manca, rientro dopo una caduta, cento partite simulate sul tavolo. **Da decidere con l'utente**: abbinamento fra sconosciuti e segnalazioni (minori, moderazione) |
 | 11 Classifiche e traguardi | classificate, per gioco e tra amici, traguardi sobri | risultati ricontrollabili dal registro | da fare |
-| 12 Tavolo | Dama, Scacchi, Backgammon, Domino, giochi di dadi | anche su un solo schermo | da fare |
+| 12 Tavolo | Dama, Scacchi, Backgammon, Domino, giochi di dadi | anche su un solo schermo | **in sviluppo (11/12/2026, L0-L1)**: Dama italiana, Scacchi, Backgammon (senza dado del raddoppio), Domino (con la pesca e a blocco), Diecimila. Regole da rileggere sulle fonti (le intestazioni dei `rules.js` dicono che cosa manca); non provati su telefoni e TV veri |
 | 13 Senza Internet in casa | programma di casa che fa da tavolo | **DECISIONE** dell'utente | da decidere |
 
 Il più piccolo insieme che dimostra il valore è la somma delle fasi 0-2: **c'è già**, manca la prova con telefoni e

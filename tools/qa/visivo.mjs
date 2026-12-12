@@ -28,7 +28,7 @@ mkdirSync(OUT, { recursive: true });
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? null : process.argv[i + 1]; };
 // per ogni gioco: i posti da provare (pochi e tanti: il tavolo pieno è quello che rompe le pagine)
 const POSTI = { briscola: [2, 4], scopa: [2, 4], scopone: [4], rubamazzo: [2, 4], tressette: [2, 4], 'sette-e-mezzo': [3, 8], cucu: [3, 8], 'mercante-in-rete': [3, 8],
-  'scala-40': [2, 6], burraco: [2, 4], tombola: [2, 8], asino: [3, 8], trentuno: [3, 7], oca: [2, 8], quiz: [3, 8], 'nomi-cose-citta': [2, 8], mimi: [4, 8], solitario: [1], 'briscola-chiamata': [5] };
+  'scala-40': [2, 6], burraco: [2, 4], tombola: [2, 8], asino: [3, 8], trentuno: [3, 7], oca: [2, 8], quiz: [3, 8], 'nomi-cose-citta': [2, 8], mimi: [4, 8], solitario: [1], 'briscola-chiamata': [5], dama: [2], scacchi: [2], backgammon: [2], domino: [2, 4], diecimila: [2, 8] };
 const giochi = (arg('giochi') ? arg('giochi').split(',') : Object.keys(GAMES));
 const SCHERMI = [
   { nome: 'tel360', viewport: { width: 360, height: 640 }, tocco: true, scala: 2 },

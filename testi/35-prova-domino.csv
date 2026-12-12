@@ -1,0 +1,6 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-domino#0ffc853d,Giro di prova · Domino,frase,Le tue 7 tessere. Le altre stanno coperte nel mucchio.,,
+35-prova-domino#cda2284b,Giro di prova · Domino,frase,Cominci tu: tocca una tessera per metterla in tavola.,,
+35-prova-domino#a2b84686,Giro di prova · Domino,frase,Ora gioca {1}: attacca una tessera con un numero uguale a un estremo della fila.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-domino#48b9d274,Giro di prova · Domino,frase,Tocca una tessera che si attacca alla fila.,,
+35-prova-domino#28627ed6,Giro di prova · Domino,frase,Se non hai la tessera giusta peschi dal mucchio. Chi finisce le tessere segna i punti rimasti in mano agli altri.,,

@@ -1,0 +1,53 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-diecimila#c3f614ea,Diecimila · regole del motore,nome,Diecimila,,
+10-gioco-diecimila#f1654102,Diecimila · scelte prima del via,opzione (domanda),A quanti punti si arriva?,,domanda breve
+10-gioco-diecimila#84586fd2,Diecimila · scelte prima del via,opzione (scelta),10 000 (di solito),,
+10-gioco-diecimila#c1065733,Diecimila · scelte prima del via,opzione (spiegazione),Vince chi arriva per primo a questi punti. Con 5000 la partita dura la metà.,,
+10-gioco-diecimila#120115c0,Diecimila · scelte prima del via,opzione (domanda),Quali combinazioni fanno punti?,,domanda breve
+10-gioco-diecimila#d0b4eedd,Diecimila · scelte prima del via,opzione (scelta),"Solo 1, 5 e tris (di solito)",,
+10-gioco-diecimila#9f8a8901,Diecimila · scelte prima del via,opzione (scelta),"Anche scala, tre coppie e quattro uguali",,
+10-gioco-diecimila#6531ebae,Diecimila · scelte prima del via,opzione (spiegazione),"Di solito: ogni 1 vale 100, ogni 5 vale 50, tre dadi uguali cento volte il numero (tre 1 valgono 1000). Con le altre combinazioni: la scala da 1 a 6 e le tre coppie valgono 1500; quattro dadi uguali valgono il doppio del tris, cinque quattro volte, sei otto volte.",,
+10-gioco-diecimila#9d1b8115,Diecimila · scelte prima del via,opzione (domanda),Quanti punti servono per entrare?,,domanda breve
+10-gioco-diecimila#97cbdc9b,Diecimila · scelte prima del via,opzione (scelta),Nessuno (di solito),,
+10-gioco-diecimila#a727594b,Diecimila · scelte prima del via,opzione (spiegazione),"I primi punti li segni solo se in un turno ne fai almeno questi. Finché non entri, dopo aver messo da parte i dadi puoi solo rilanciare.",,
+10-gioco-diecimila#3b2eb6d0,Diecimila · scelte prima del via,opzione (domanda),Ultimo turno per gli altri?,,domanda breve
+10-gioco-diecimila#5a272127,Diecimila · scelte prima del via,opzione (scelta),No: vince il primo che arriva (di solito),,
+10-gioco-diecimila#88ccd8f6,Diecimila · scelte prima del via,opzione (scelta),Sì: un turno a testa per superarlo,,
+10-gioco-diecimila#3f2b0fed,Diecimila · scelte prima del via,opzione (spiegazione),"Quando uno arriva al traguardo, gli altri giocano ancora un turno a testa. Poi vince chi ha più punti.",,
+10-gioco-diecimila#c1c2b9f9,Diecimila · regole del motore,errore,La partita è finita.,,
+10-gioco-diecimila#a4018cde,Diecimila · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-diecimila#0b2d76a0,Diecimila · regole del motore,errore,Questa mossa non c’è nel gioco.,,compare 3 volte
+10-gioco-diecimila#be59203d,Diecimila · regole del motore,errore,Prima metti da parte almeno un dado che fa punti.,,compare 2 volte
+10-gioco-diecimila#d129a350,Diecimila · regole del motore,errore,Prima lancia i dadi.,,compare 2 volte
+10-gioco-diecimila#94844c9c,Diecimila · regole del motore,errore,Hai già messo da parte i dadi: rilancia o fermati.,,
+10-gioco-diecimila#5f3502c5,Diecimila · regole del motore,errore,Scegli i dadi da mettere da parte tra quelli del lancio.,,
+10-gioco-diecimila#aea263ea,Diecimila · regole del motore,errore,"Puoi mettere da parte solo dadi che fanno punti: gli 1, i 5 e le combinazioni.",,
+10-gioco-diecimila#8b619421,Diecimila · regole del motore,errore,Tra due dadi uguali metti da parte quello più a sinistra.,,
+10-gioco-diecimila#cc459614,Diecimila · regole del motore,errore,Per entrare servono {1} punti in un turno: ne hai {2}. Rilancia.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = soglia · {2} = s.puntiTurno"
+10-gioco-diecimila#85ba51ae,Diecimila · partita,etichetta,1 punto,,
+10-gioco-diecimila#aca3f403,Diecimila · partita,etichetta,<b>Niente punti</b>{1},,"Lascia {1}: il programma ci mette un valore. {1} = l.persi ? ` · ${esc(nomeDi(st, l.seat))} perde ${l.persi}` : '' | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-diecimila#dc40f948,Diecimila · partita,etichetta,· {1} perde {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat)) · {2} = l.persi"
+10-gioco-diecimila#b1e555d7,Diecimila · partita,etichetta,<b>+{1}</b> · {2} si ferma,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.punti · {2} = esc(nomeDi(st, l.seat)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-diecimila#8b9a2913,Diecimila · partita,frase,Sei dadi da lanciare,,
+10-gioco-diecimila#cd779837,Diecimila · partita,etichetta,{1} dadi da lanciare,,Lascia {1}: il programma ci mette un valore. {1} = v.daLanciare
+10-gioco-diecimila#34a48d44,Diecimila · partita,frase,<b>Mano piena</b> · si rilanciano tutti e sei,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-diecimila#9c48c887,Diecimila · partita,voce per lettore di schermo,Dadi messi da parte,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-diecimila#e3cf20f1,Diecimila · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.traguardo
+10-gioco-diecimila#d4470756,Diecimila · partita,etichetta,ultimo giro,,
+10-gioco-diecimila#a25abcda,Diecimila · partita,voce per lettore di schermo,{1} in questo turno,,"Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.puntiTurno) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-diecimila#64be596b,Diecimila · partita,etichetta,nel turno,,
+10-gioco-diecimila#d5ce41a7,Diecimila · partita,etichetta,Stai guardando,,
+10-gioco-diecimila#475fbfbf,Diecimila · partita,etichetta,Tocca a te,,
+10-gioco-diecimila#3da07577,Diecimila · partita,pulsante,Lancia,,pulsante: al massimo 2 parole
+10-gioco-diecimila#a551404b,Diecimila · partita,frase,Tocca i dadi da tenere,,
+10-gioco-diecimila#21eff121,Diecimila · partita,etichetta,Fanno {1},,Lascia {1}: il programma ci mette un valore. {1} = s.punti
+10-gioco-diecimila#c1830d8f,Diecimila · partita,frase,Così non fanno punti,,
+10-gioco-diecimila#99a0424a,Diecimila · partita,voce per lettore di schermo,I dadi del lancio,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-diecimila#d38275f8,Diecimila · partita,pulsante,Tieni,,pulsante: al massimo 2 parole
+10-gioco-diecimila#2589a4dc,Diecimila · partita,etichetta,Per entrare servono {1},,Lascia {1}: il programma ci mette un valore. {1} = v.servono
+10-gioco-diecimila#adf080c3,Diecimila · partita,etichetta,{1} nel turno,,Lascia {1}: il programma ci mette un valore. {1} = v.puntiTurno
+10-gioco-diecimila#e27063f3,Diecimila · partita,pulsante,Mi fermo,,pulsante: al massimo 2 parole
+10-gioco-diecimila#e11338e0,Diecimila · partita,pulsante,Rilancia,,pulsante: al massimo 2 parole
+10-gioco-diecimila#d052f6b1,Diecimila · partita,titolo,Pari,,titolo: al massimo 3 parole
+10-gioco-diecimila#4cd5624d,Diecimila · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-diecimila#11acc8f7,Diecimila · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, r.winners[0])) | titolo: al massimo 3 parole"

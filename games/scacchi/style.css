@@ -1,0 +1,38 @@
+/* Scacchi · solo classi .sk-. La scacchiera è una griglia 8×8 quadrata: il lato (--sk-lato) viene dallo schermo, perché
+   le TV (Chromium 94-108) non hanno aspect-ratio né unità del contenitore. Solo token per i colori. I pezzi sono
+   sagome disegnate da zero. Una transizione sola, sul pezzo scelto. */
+.sk { --sk-lato: min(64vh, 48vw); height: 100%; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; padding: 4px; }
+.tel-tavolo .sk { --sk-lato: min(90vw, 42vh); gap: 4px; }
+.sk-scacchiera { width: var(--sk-lato); height: var(--sk-lato); flex: none; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border-radius: var(--r-1); overflow: hidden; box-shadow: 0 0 0 3px var(--oro-400), var(--ombra-2); }
+.sk-c { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; display: flex; align-items: center; justify-content: center; font: inherit; }
+.sk-chiara { background: var(--crema-50); }
+.sk-scura { background: var(--legno-800); }
+button.sk-c { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sk-ultima { box-shadow: inset 0 0 0 3px var(--oro-400); }
+.sk-scacco { box-shadow: inset 0 0 0 4px var(--rosso-500); }
+.sk-scelta { box-shadow: inset 0 0 0 4px var(--anello); }
+.sk-scelta .sk-p { transform: scale(1.1); }
+.sk-arrivo::after { content: ''; position: absolute; left: 33%; top: 33%; width: 34%; height: 34%; border-radius: 50%; background: var(--anello); opacity: .9; }
+.sk-arrivo.sk-presa { box-shadow: inset 0 0 0 4px var(--anello); }
+.sk-arrivo.sk-presa::after { display: none; }
+
+/* i pezzi */
+.sk-p { width: 84%; height: 84%; stroke-width: 1.2; stroke-linejoin: round; transition: transform var(--dur-1) var(--curva); }
+.sk-b { fill: var(--avorio); stroke: var(--inchiostro-900); }
+.sk-n { fill: var(--inchiostro-900); stroke: var(--crema-50); }
+.sk-segno { width: 1.5em; height: 1.5em; flex: none; }
+
+/* i due giocatori, sopra e sotto la scacchiera */
+.sk-chi { width: var(--sk-lato); box-sizing: border-box; display: flex; align-items: center; gap: .5em; padding: .25em .6em; border-radius: var(--r-2); background: var(--incasso); flex: none; height: 2.5em; }
+.sk-chi .pedina.avatar { flex: none; width: 1.9em; height: 1.9em; font-size: .95em; box-shadow: 0 0 0 2px var(--avorio); }
+.sk-chi .chi { display: flex; align-items: center; gap: .4em; min-width: 0; flex: 1 1 auto; }
+.sk-chi .chi-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-chi.turno { box-shadow: 0 0 0 3px var(--anello); }
+.sk-scritta { flex: none; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--panno-testo-2); }
+.sk-presi { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; overflow: hidden; height: 1.3em; }
+.sk-presi .sk-p { width: 1.1em; height: 1.1em; flex: none; margin-left: -.3em; }
+.sk-presi .sk-p:first-child { margin-left: 0; }
+.sk-colore { display: flex; align-items: center; justify-content: center; gap: .5em; margin: .3em 0; font-size: var(--fs-2); color: var(--testo-2); }
+.sk-promo { padding: .2em .5em; }
+.sk-promo .sk-p { width: 2em; height: 2em; }
+@media (prefers-reduced-motion: reduce) { .sk-p { transition: none; } }

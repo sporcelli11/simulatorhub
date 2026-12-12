@@ -1,0 +1,5 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-diecimila#02ad48f1,Giro di prova · Diecimila,frase,Sei dadi. Tocca «Lancia».,,
+35-prova-diecimila#8cd68489,Giro di prova · Diecimila,frase,"Ogni 1 vale 100, ogni 5 vale 50, tre dadi uguali cento volte il numero. Tocca i dadi che fanno punti, poi «Tieni».",,
+35-prova-diecimila#eb84b40c,Giro di prova · Diecimila,frase,"Hai {1} punti nel turno. Se rilanci i dadi rimasti e non fai punti, li perdi tutti. Tocca «Mi fermo» per segnarli.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.puntiTurno
+35-prova-diecimila#4262477f,Giro di prova · Diecimila,frase,Ora lancia l’altro. Vince chi arriva per primo a 10 000 punti.,,

@@ -32,6 +32,16 @@ import quiz from './quiz/rules.js';
 import { chooseMove as quizBot } from './quiz/bot.js';
 import mimi from './mimi/rules.js';
 import solitario from './solitario/rules.js';
+import dama from './dama/rules.js';
+import { chooseMove as damaBot } from './dama/bot.js';
+import scacchi from './scacchi/rules.js';
+import { chooseMove as scacchiBot } from './scacchi/bot.js';
+import backgammon from './backgammon/rules.js';
+import { chooseMove as backgammonBot } from './backgammon/bot.js';
+import domino from './domino/rules.js';
+import diecimila from './diecimila/rules.js';
+import { chooseMove as diecimilaBot } from './diecimila/bot.js';
+import { chooseMove as dominoBot } from './domino/bot.js';
 import briscolaChiamata from './briscola-chiamata/rules.js';
 import { chooseMove as briscolaChiamataBot } from './briscola-chiamata/bot.js';
 
@@ -54,5 +64,10 @@ export const GAMES = Object.freeze({
   'nomi-cose-citta': { rules: nomiCoseCitta, bot: null },
   mimi: { rules: mimi, bot: null },
   solitario: { rules: solitario, bot: null },
+  dama: { rules: dama, bot: damaBot },
+  scacchi: { rules: scacchi, bot: scacchiBot },
+  backgammon: { rules: backgammon, bot: backgammonBot },
+  domino: { rules: domino, bot: dominoBot },
+  diecimila: { rules: diecimila, bot: diecimilaBot },
   'briscola-chiamata': { rules: briscolaChiamata, bot: briscolaChiamataBot },
 });

@@ -91,12 +91,12 @@ test('inizio sul telefono: sopra i giochi al massimo 25 parole; «Usa come tavol
   assert.equal(w.includes('Gratis'), false, 'nessuna promessa «Gratis» sotto il marchio');
 });
 
-test('«Scegli il gioco»: tutti i 19 giochi pronti, nessuno sparisce; il tocco apre il foglio «Come giocate a …?» (data-apri)', () => {
+test('«Scegli il gioco»: tutti i 24 giochi pronti, nessuno sparisce; il tocco apre il foglio «Come giocate a …?» (data-apri)', () => {
   const html = menuScreen({ view: 'gioca' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
   const ids = [...html.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(ids.length, 19);
+  assert.equal(ids.length, 24);
   assert.ok(ids.includes('tombola') && ids.includes('mercante-in-rete'));
-  assert.equal((html.match(/data-apri="/g) || []).length, 19);
+  assert.equal((html.match(/data-apri="/g) || []).length, 24);
   assert.ok(!/chip-modo/.test(html), 'niente chip del modo');
   assert.match(html, /<h1 class="barra-titolo">Scegli il gioco<\/h1>/);
 });
@@ -132,8 +132,8 @@ test('ogni gioco del catalogo ha i campi nuovi; chi si gioca ha un motore e la g
       assert.ok(seatsAllowed(GAMES[g.id].rules, g.computer.posti), `${g.id}: ${g.computer.posti} posti ammessi`);
     }
   }
-  assert.equal(giocabili().length, 19);
-  assert.equal(Object.keys(GUIDE).length, 19);
+  assert.equal(giocabili().length, 24);
+  assert.equal(Object.keys(GUIDE).length, 24);
   assert.equal(gameInfo('scopone').computer.posti, 4);
   assert.equal(gameInfo('cucu').computer.posti, 5);
 });

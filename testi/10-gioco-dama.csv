@@ -1,0 +1,46 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-dama#95b39d80,Dama · regole del motore,nome,Dama,,
+10-gioco-dama#c1c2b9f9,Dama · regole del motore,errore,La partita è finita.,,
+10-gioco-dama#06eb61b0,Dama · regole del motore,errore,Nessuno ha offerto la patta.,,
+10-gioco-dama#4e2a74be,Dama · regole del motore,errore,Non tocca a te.,,
+10-gioco-dama#0ef47ef0,Dama · regole del motore,errore,Hai già offerto la patta da poco.,,
+10-gioco-dama#e75d6727,Dama · regole del motore,errore,Mossa non valida.,,
+10-gioco-dama#a5ff501b,Dama · regole del motore,errore,Devi prendere: la presa è obbligatoria.,,
+10-gioco-dama#08835a97,Dama · regole del motore,errore,Questa mossa non si può fare.,,
+10-gioco-dama#469b9ec4,Dama · partita,domanda,abbandona?,,
+10-gioco-dama#56db31e1,Dama · partita,etichetta,pedina bianca,,
+10-gioco-dama#ed4a73f5,Dama · partita,etichetta,dama bianca,,
+10-gioco-dama#a8677478,Dama · partita,etichetta,pedina nera,,
+10-gioco-dama#915b2cdf,Dama · partita,etichetta,dama nera,,
+10-gioco-dama#7cbd0f4c,Dama · partita,etichetta,Bianco,,
+10-gioco-dama#0352447e,Dama · partita,etichetta,Nero,,
+10-gioco-dama#c7cf2006,Dama · partita,frase,Ha preso tutti i pezzi,,
+10-gioco-dama#feeeb20a,Dama · partita,frase,L’altro non può più muovere,,
+10-gioco-dama#06147150,Dama · partita,etichetta,L’altro ha abbandonato,,
+10-gioco-dama#6e4a6ce0,Dama · partita,etichetta,Patta d’accordo,,
+10-gioco-dama#f8a23875,Dama · partita,frase,La stessa posizione tre volte,,
+10-gioco-dama#ce715e34,Dama · partita,frase,40 mosse senza prese,,
+10-gioco-dama#77a2fe18,Dama · partita,etichetta,pezzo preso,,
+10-gioco-dama#eaf86a1e,Dama · partita,etichetta,pezzi presi,,
+10-gioco-dama#8cb2965d,Dama · partita,etichetta,preso,,compare 2 volte
+10-gioco-dama#9a9a03dd,Dama · partita,etichetta,presi,,compare 3 volte
+10-gioco-dama#ee8e83ce,Dama · partita,etichetta,Offre patta,,
+10-gioco-dama#8fb6e4ed,Dama · partita,etichetta,", vuota",,
+10-gioco-dama#5f3ac87d,Dama · partita,etichetta,: muovi qui,,
+10-gioco-dama#5d8f7d38,Dama · partita,voce per lettore di schermo,Damiera,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-dama#58f1d7d9,Dama · partita,etichetta,{1} pezzi presi,,Lascia {1}: il programma ci mette un valore. {1} = v.presi[io]
+10-gioco-dama#d5ce41a7,Dama · partita,etichetta,Stai guardando,,
+10-gioco-dama#c34d2f75,Dama · partita,domanda,Abbandoni la partita?,,
+10-gioco-dama#08ccecb3,Dama · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-dama#1aa0061b,Dama · partita,pulsante,Abbandona,,pulsante: al massimo 2 parole | compare 2 volte
+10-gioco-dama#7d4e7482,Dama · partita,etichetta,{1} offre la patta,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.offerta)"
+10-gioco-dama#9bf9f675,Dama · partita,etichetta,Tocca dove va,,
+10-gioco-dama#edbded07,Dama · partita,etichetta,Devi prendere,,
+10-gioco-dama#475fbfbf,Dama · partita,etichetta,Tocca a te,,
+10-gioco-dama#eaa8ba95,Dama · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
+10-gioco-dama#694548fa,Dama · partita,pulsante,Accetta patta,,pulsante: al massimo 2 parole
+10-gioco-dama#7c134eba,Dama · partita,pulsante,Offri patta,,pulsante: al massimo 2 parole
+10-gioco-dama#347149bb,Dama · partita,titolo,Patta,,titolo: al massimo 3 parole
+10-gioco-dama#4cd5624d,Dama · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-dama#11acc8f7,Dama · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
+10-gioco-dama#a1343666,Dama · partita,voce per lettore di schermo,{1}: {2} pezzi presi,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, [p]) · {2} = st.view.presi[p] | si sente, non si vede: parole intere, niente sigle"

@@ -1,0 +1,37 @@
+﻿id,dove,tipo,testo,nuovo,note
+30-regole-domino#39739252,Regole · Domino,regola da ricordare,Attacchi solo una tessera con il numero uguale a un estremo della fila.,,
+30-regole-domino#5843a569,Regole · Domino,passo con l’icona,"Da 2 a 4, ognuno per sé.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#102cac72,Regole · Domino,passo con l’icona,"7 tessere a testa in due, 5 in tre o in quattro.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#cfc09f2b,Regole · Domino,passo con l’icona,A turno attacchi una tessera a un estremo della fila.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#03a033b1,Regole · Domino,passo con l’icona,"Se non puoi, peschi dal mucchio.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#cb93c09e,Regole · Domino,passo con l’icona,Chi finisce le tessere segna i punti degli altri.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#6e094fc4,Regole · Domino,voce della tabellina,Ogni tessera rimasta,,poche parole: sta sotto un disegno piccolo
+30-regole-domino#759803cb,Regole · Domino,valore nella tabellina,i suoi numeri,,
+30-regole-domino#bc7d20ea,Regole · Domino,regola,La tessera 6 e 4 vale 10 punti per chi vince la mano.,,regola: circa 20 parole al massimo
+30-regole-domino#345adb30,Regole · Domino,regola,"In due prendi 7 tessere, in tre o in quattro 5. Le altre restano coperte: sono il mucchio.",,regola: circa 20 parole al massimo
+30-regole-domino#6587be17,Regole · Domino,regola,"A turno attacchi una tessera a uno dei due estremi della fila, numero contro numero. Se non puoi, peschi dal mucchio.",,regola: circa 20 parole al massimo
+30-regole-domino#a3856f83,Regole · Domino,regola,"La mano finisce quando uno gioca l’ultima tessera, o quando nessuno può più giocare. Si contano i punti e si dà un’altra mano.",,regola: circa 20 parole al massimo
+30-regole-domino#cfff5a54,Regole · Domino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-domino#ee1928a6,Regole · Domino,regola,Chi comincia la mano mette in tavola una tessera.,,regola: circa 20 parole al massimo
+30-regole-domino#48ca8960,Regole · Domino,regola,Se non puoi giocare peschi finché trovi una tessera buona. Le ultime 2 del mucchio non si pescano: allora passi.,,regola: circa 20 parole al massimo
+30-regole-domino#4bcece31,Regole · Domino,regola,La tessera si attacca con il numero uguale a quello dell’estremo.,,regola: circa 20 parole al massimo
+30-regole-domino#ab1be5b6,Regole · Domino,regola,Puoi pescare anche se hai una tessera buona.,,regola: circa 20 parole al massimo
+30-regole-domino#0be23c64,Regole · Domino,regola,Chi comincia la mano gioca la tessera che vuole.,,regola: circa 20 parole al massimo
+30-regole-domino#2ebc56fd,Regole · Domino,titolo di regola,I punti,,titolo: da 1 a 3 parole
+30-regole-domino#7e60c02e,Regole · Domino,regola,Ogni tessera vale la somma dei suoi due numeri.,,regola: circa 20 parole al massimo
+30-regole-domino#30ddaf82,Regole · Domino,regola,Chi gioca l’ultima tessera segna i punti rimasti in mano agli altri.,,regola: circa 20 parole al massimo
+30-regole-domino#b91d0af6,Regole · Domino,regola,A gioco bloccato vince la mano chi ha meno punti in mano: segna i punti degli altri meno i suoi.,,regola: circa 20 parole al massimo
+30-regole-domino#c66c6206,Regole · Domino,regola,"Se i punti più bassi sono pari, non segna nessuno.",,regola: circa 20 parole al massimo
+30-regole-domino#226d7ec9,Regole · Domino,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-domino#393c0bc5,Regole · Domino,regola,Vince chi arriva per primo ai punti scelti dal tavolo (di solito 100).,,regola: circa 20 parole al massimo
+30-regole-domino#26ba9f82,Regole · Domino,regola,La mano dopo la comincia il giocatore seguente.,,regola: circa 20 parole al massimo
+30-regole-domino#c4e1b746,Regole · Domino,parola del gioco,Tessera,,
+30-regole-domino#11061981,Regole · Domino,parola del gioco,"il pezzo del domino, con due numeri da 0 a 6.",,
+30-regole-domino#2218fcce,Regole · Domino,parola del gioco,Doppio,,
+30-regole-domino#b45bddb9,Regole · Domino,parola del gioco,la tessera con due numeri uguali.,,
+30-regole-domino#f235f9ad,Regole · Domino,parola del gioco,Mucchio,,
+30-regole-domino#03fe6f2c,Regole · Domino,parola del gioco,le tessere coperte da cui si pesca.,,
+30-regole-domino#b41d13c3,Regole · Domino,parola del gioco,Gioco bloccato,,
+30-regole-domino#f4593b5e,Regole · Domino,parola del gioco,nessuno può più attaccare una tessera.,,
+30-regole-domino#1266b7a1,Regole · Domino,fonte,pagat · Draw Dominoes,,
+30-regole-domino#19ea02f6,Regole · Domino,fonte,pagat · Block Dominoes,,

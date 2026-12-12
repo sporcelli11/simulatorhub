@@ -5,7 +5,7 @@
 // «Entra con un codice», «Il tuo mazzo», «Come funziona». Solo HTML: gli eventi sono in main.js. I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE, in ogni data (richiesta dell'utente, 04/12/2026): la
 // stagione delle feste cambia solo le decorazioni (stellina sul logo e accanto a «Natale»).
 // Testi (09 §2): un'azione = icona + una o due parole, i numeri con l'icona, niente paragrafi sugli schermi.
-import { CATALOG, SCAFFALI, FAMIGLIE, MAZZI, gameInfo, giochiDi, tintaDi, durataTesto } from '../../../games/catalog.js';
+import { CATALOG, SCAFFALI, SCAFFALI_PRONTI, FAMIGLIE, MAZZI, gameInfo, giochiDi, tintaDi, durataTesto } from '../../../games/catalog.js';
 import { cardHTML, backHTML, deckPickerHTML, esc } from './cards.js';
 import { ICON, LOGO } from './icons.js';
 import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, sezioneHTML } from './dati.js';
@@ -40,7 +40,7 @@ export function emblemaHTML(g){
   if (e?.numero) return `<span class="emblema emblema-tombola"><span class="tombola-numero">${e.numero}</span><span class="tombola-riga"><i>7</i><i>23</i><i>48</i><i>61</i><i>90</i></span></span>`;
   if (e?.carte) return `<span class="emblema emblema-scritta">${e.carte.map((c) => cardHTML(c, { tag: 'span' })).join('')}<span class="scritta">${esc(e.scritta)}</span></span>`;
   if (e?.segno) return `<span class="emblema emblema-tombola"><span class="tombola-numero">${esc(e.segno)}</span></span>`;   // il Quiz: il punto di domanda sul disco
-  if (e?.figure) return `<span class="emblema emblema-figure">${e.figure.map((f) => `<span class="figura-mini">${{ abete: '🎄', regalo: '🎁', dadi: '🎲', maschere: '🎭', mani: '👐' }[f] || (/^[A-Z]$/.test(f) ? f : '🃏')}</span>`).join('')}</span>`;
+  if (e?.figure) return `<span class="emblema emblema-figure">${e.figure.map((f) => `<span class="figura-mini">${{ abete: '🎄', regalo: '🎁', dadi: '🎲', nera: '⚫', bianca: '⚪', cavallo: '♞', torre: '♜', maschere: '🎭', mani: '👐' }[f] || (/^[A-Z]$/.test(f) ? f : '🃏')}</span>`).join('')}</span>`;
   return '';
 }
 
@@ -53,7 +53,7 @@ const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 
 const CARTA_GIOCO = { briscola: 'B1', scopa: 'D7', scopone: 'S7', rubamazzo: 'B10', cucu: 'C5', tressette: 'S1', 'sette-e-mezzo': 'D10',
   burraco: 'J1', 'scala-40': 'P1', asino: 'S9', trentuno: 'C1', solitario: 'H1', 'briscola-chiamata': 'S10' };
 /** Senza carte, il segno dell'emblema su una carta piccola: il numero della tombola, la figura del mercante. */
-const SEGNO_GIOCO = { tombola: ['90', 'gm-numero'], 'mercante-in-rete': ['🎁', 'gm-figura'], oca: ['🎲', 'gm-figura'], quiz: ['?', 'gm-numero'], 'nomi-cose-citta': ['A', 'gm-numero'], mimi: ['🎭', 'gm-figura'] };
+const SEGNO_GIOCO = { tombola: ['90', 'gm-numero'], 'mercante-in-rete': ['🎁', 'gm-figura'], oca: ['🎲', 'gm-figura'], quiz: ['?', 'gm-numero'], 'nomi-cose-citta': ['A', 'gm-numero'], mimi: ['🎭', 'gm-figura'], dama: ['⚫', 'gm-figura'], scacchi: ['♞', 'gm-figura'], backgammon: ['⚪', 'gm-figura'], domino: ['6·6', 'gm-numero'], diecimila: ['🎲', 'gm-figura'] };
 /** La carta del gioco, piccola, accanto al suo nome (solo per l'occhio: il nome è scritto). Senza carta, niente. */
 export function cartaGioco(g){
   if (CARTA_GIOCO[g?.id]) return cardHTML(CARTA_GIOCO[g.id], { tag: 'span', extra: 'carta-chip', attrs: 'aria-hidden="true"' });
@@ -96,7 +96,7 @@ function tile(g, apre = false){
   </a>`;
 }
 const scaffaleDi = (id) => SCAFFALI.find((s) => s.id === id);
-const BREVE = { classici: 'Classici', natale: 'Natale' };
+const BREVE = { classici: 'Classici', tavolo: 'Da tavolo', natale: 'Natale' };
 /** Uno scaffale del catalogo: tutti i giochi pronti della categoria (nessuno sparisce: il modo si sceglie dopo). Nelle
  *  feste una stellina d'oro accanto a «Natale» (solo decorazione: l'ordine non cambia). */
 function scaffale(id, feste){
@@ -151,7 +151,7 @@ export const IN_HOME = 5;
  *  tavolo conterà le partite per gioco, l'ordine verrà da lì. Un tocco apre «Con gli amici» o «Contro il computer»;
  *  accanto al titolo, a destra, il link piccolo «Tutti i giochi ›» verso «Scegli il gioco» (commento del 10/12). */
 export function piuGiocati(conti = {}, n = IN_HOME){
-  const list = ['classici', 'natale'].flatMap(giochiDi).filter((g) => g.stato === 'gioca');
+  const list = SCAFFALI_PRONTI.flatMap(giochiDi).filter((g) => g.stato === 'gioca');
   return list.map((g, i) => ({ g, i, n: Number(conti[g.id]) || 0 })).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, n).map((x) => x.g);
 }
 function striscia(){
@@ -194,8 +194,7 @@ function menuCatalogo(oggi){
   return `<div class="pagina catalogo">${testa('Scegli il gioco', '#/', 'h1')}
   <main class="contenuto">
     <div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([f, t], i) => `<button type="button" class="chip" data-act="filtro" data-f="${f}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
-    ${scaffale('classici', feste)}
-    ${scaffale('natale', feste)}
+    ${SCAFFALI_PRONTI.map((c) => scaffale(c, feste)).join('\n    ')}
     <p class="nota filtro-vuoto" role="status" hidden>Nessun gioco così.</p>
     <p class="altri-giochi"><a class="link" href="#/giochi" data-nav>Tutti i giochi</a></p>
   </main></div>`;
@@ -210,7 +209,7 @@ function menuCategoria(id){
   };
   const parte = (cat, titolo) => { const s = scaffaleDi(cat); return `${titolo ? `<h2 class="titolo-scaffale">${s.name}</h2>` : ''}<p class="intro">${s.intro}</p>${famiglie(cat)}
     ${cat === 'classici' ? `<p class="nota presto-riga">${stato('in-arrivo')}<span>Ramino</span></p>` : ''}${s.piede ? `<p class="nota">${s.piede}</p>` : ''}`; };
-  if (!id) return `<div class="pagina categoria">${testa('Tutti i giochi')}<main class="contenuto">${parte('classici', true)}${parte('natale', true)}${presto()}</main></div>`;
+  if (!id) return `<div class="pagina categoria">${testa('Tutti i giochi')}<main class="contenuto">${SCAFFALI_PRONTI.map((c) => parte(c, true)).join('')}${presto()}</main></div>`;
   return `<div class="pagina categoria" data-categoria="${id}">${testa(scaffaleDi(id).name)}<main class="contenuto">${parte(id, false)}</main></div>`;
 }
 
@@ -308,5 +307,5 @@ export function menuScreen(r, { oggi = new Date() } = {}){
 }
 
 /** Tutti i giochi che si giocano, per il foglio «Cambia gioco»: prima i Classici, poi Natale. */
-export const elencoGiochi = () => ['classici', 'natale'].map((c) => ({ s: scaffaleDi(c), list: giochiDi(c).filter((g) => g.stato === 'gioca') }));
+export const elencoGiochi = () => SCAFFALI_PRONTI.map((c) => ({ s: scaffaleDi(c), list: giochiDi(c).filter((g) => g.stato === 'gioca') }));
 export { CATALOG };

@@ -1,0 +1,476 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import backgammon, { destinazione, mosseValide, sequenze, pip, valoreVittoria, propria, VIA, PEDINE, LANCIO_MS, MOSSA_MS } from '../../games/backgammon/rules.js';
+import { chooseMove, voto } from '../../games/backgammon/bot.js';
+import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
+import { createRng } from '../../packages/engine/src/rng.js';
+
+const seedOf = (k) => (k * 2654435761 % 4294967296).toString(16).padStart(32, '0');
+const LANCIA = { type: 'lancia' }, PASSA = { type: 'passa' }, AVANTI = { type: 'avanti' };
+const muovi = (da, dado) => ({ type: 'muovi', da, dado });
+
+/**
+ * Uno stato fatto a mano. p0 e p1: { punta: quante } con i numeri comuni delle punte (1-24 visti dal posto 0).
+ * Le pedine che mancano per arrivare a 15 sono già uscite, se `fuori` non è dato.
+ */
+function stato({ p0 = {}, p1 = {}, barra = [0, 0], fuori, turn = 0, resto = [], phase = 'mossa', punti = 1, dadi = '123456', punteggio = [0, 0] }){
+  const punte = Array.from({ length: 24 }, () => ({ posto: null, n: 0 }));
+  const conta = [barra[0], barra[1]];
+  [p0, p1].forEach((mappa, posto) => {
+    for (const [punta, n] of Object.entries(mappa)){
+      assert.equal(punte[punta - 1].n, 0, 'due colori sulla stessa punta');
+      punte[punta - 1] = { posto, n }; conta[posto] += n;
+    }
+  });
+  return {
+    n: 2, options: { punti }, dadi: Array.isArray(dadi) ? dadi.join('') : dadi, i: 0, partita: 1, punteggio, storia: [], last: null,
+    punte, barra: barra.slice(), fuori: fuori || [PEDINE - conta[0], PEDINE - conta[1]],
+    phase, turn, lancio: resto.length ? [resto[0], resto[resto.length - 1]] : null, resto: resto.slice(), mosse: [],
+    apertura: { lanci: [null, null], pari: 0 }, esito: null,
+  };
+}
+const ordina = (mosse) => mosse.map((m) => JSON.stringify(m)).sort();
+const uguali = (a, b, msg) => assert.deepEqual(ordina(a), ordina(b), msg);
+const pedine = (s, posto) => s.punte.reduce((t, p) => t + (p.posto === posto ? p.n : 0), 0) + s.barra[posto] + s.fuori[posto];
+/** Una partita nuova con i dadi decisi da chi prova. */
+function conDadi(dadi, options = {}){
+  const s = backgammon.setup({ seats: 2, options: { punti: 1, ...options }, rng: createRng(seedOf(1)) });
+  return { ...s, dadi: dadi.join('') };
+}
+
+test('backgammon: disposizione iniziale (2 sulla 24, 5 sulla 13, 3 sulla 8, 5 sulla 6 per ognuno), 167 pip a testa', () => {
+  const s = backgammon.setup({ seats: 2, options: { punti: 1 }, rng: createRng(seedOf(7)) });
+  assert.equal(s.phase, 'apertura');
+  const di = (punta) => s.punte[punta - 1];
+  assert.deepEqual([di(24), di(13), di(8), di(6)], [{ posto: 0, n: 2 }, { posto: 0, n: 5 }, { posto: 0, n: 3 }, { posto: 0, n: 5 }]);
+  assert.deepEqual([di(1), di(12), di(17), di(19)], [{ posto: 1, n: 2 }, { posto: 1, n: 5 }, { posto: 1, n: 3 }, { posto: 1, n: 5 }]);
+  // il posto 1 è lo specchio del posto 0: la sua punta «propria» q è la 25 − q
+  for (const [punta, n] of VIA[0]) assert.deepEqual(di(25 - punta), { posto: 1, n });
+  assert.equal(s.punte.filter((p) => p.n).length, 8);
+  assert.equal(pedine(s, 0), 15); assert.equal(pedine(s, 1), 15);
+  assert.deepEqual([pip(s, 0), pip(s, 1)], [167, 167]);
+  assert.deepEqual(s.barra, [0, 0]); assert.deepEqual(s.fuori, [0, 0]);
+  assert.match(s.dadi, /^[1-6]{1000,}$/);
+  assert.equal(propria(1, 1), 24); assert.equal(propria(0, 6), 6);
+});
+
+test('backgammon: lancio d’apertura, un dado a testa; pari si rilancia; il più alto comincia e gioca quei due dadi', () => {
+  let s = conDadi([3, 3, 2, 5, 6, 6]);
+  assert.deepEqual(backgammon.legal(s, 0), [LANCIA]); assert.deepEqual(backgammon.legal(s, 1), []);
+  s = backgammon.apply(s, 0, LANCIA);
+  assert.deepEqual(s.apertura.lanci, [3, null]); assert.equal(s.turn, 1);
+  assert.deepEqual(backgammon.legal(s, 0), []);
+  s = backgammon.apply(s, 1, LANCIA);
+  assert.equal(s.phase, 'apertura', 'pari: si rilancia'); assert.equal(s.turn, 0);
+  assert.deepEqual(s.apertura, { lanci: [null, null], pari: 1 }); assert.deepEqual(s.last.pari, [3, 3]);
+  s = backgammon.apply(backgammon.apply(s, 0, LANCIA), 1, LANCIA);
+  assert.equal(s.phase, 'mossa'); assert.equal(s.turn, 1, 'il 5 batte il 2');
+  assert.deepEqual(s.lancio, [2, 5]); assert.deepEqual(s.resto, [2, 5]); assert.equal(s.last.comincia, 1);
+  assert.deepEqual(backgammon.legal(s, 0), []);
+  // il posto 1 muove in senso crescente: 1 → 3 con il 2, 12 → 17 con il 5
+  const valide = backgammon.legal(s, 1);
+  assert.ok(valide.some((m) => m.da === 1 && m.dado === 2)); assert.ok(valide.some((m) => m.da === 12 && m.dado === 5));
+  assert.ok(!valide.some((m) => m.da === 1 && m.dado === 5), 'la 6 è chiusa dalle cinque pedine dell’altro');
+  s = backgammon.apply(s, 1, muovi(12, 5));
+  assert.deepEqual(s.last, { type: 'muovi', posto: 1, da: 12, a: 17, dado: 5, colpita: false });
+  assert.deepEqual(s.resto, [2]); assert.equal(s.turn, 1);
+  s = backgammon.apply(s, 1, muovi(1, 2));
+  assert.equal(s.turn, 0, 'usati i due dadi il turno passa da solo'); assert.equal(s.phase, 'lancio'); assert.deepEqual(s.resto, []);
+  // poi si lanciano due dadi: 6 e 6, quattro mosse
+  s = backgammon.apply(s, 0, LANCIA);
+  assert.deepEqual(s.lancio, [6, 6]); assert.deepEqual(s.resto, [6, 6, 6, 6]);
+  // con il posto 0 più alto comincia lui
+  let t = conDadi([6, 1]);
+  t = backgammon.apply(backgammon.apply(t, 0, LANCIA), 1, LANCIA);
+  assert.equal(t.turn, 0); assert.deepEqual(t.resto, [6, 1]);
+});
+
+test('backgammon: sensi opposti, punta chiusa con due pedine, pedina sola colpita e mandata sulla barra', () => {
+  let s = stato({ p0: { 13: 2, 8: 1 }, p1: { 10: 2, 7: 1, 5: 1 }, resto: [3, 1] });
+  // 13 − 3 = 10 chiusa; 8 − 3 = 5 colpisce; 8 − 1 = 7 colpisce; 13 − 1 = 12 libera
+  uguali(backgammon.legal(s, 0), [muovi(13, 1), muovi(8, 3), muovi(8, 1)]);
+  const prima = structuredClone(s);
+  const t = backgammon.apply(s, 0, muovi(8, 3));
+  assert.deepEqual(s, prima, 'apply non modifica lo stato dato');
+  assert.deepEqual(t.last, { type: 'muovi', posto: 0, da: 8, a: 5, dado: 3, colpita: true });
+  assert.deepEqual(t.punte[4], { posto: 0, n: 1 }); assert.deepEqual(t.punte[7], { posto: null, n: 0 });
+  assert.deepEqual(t.barra, [0, 1]);
+  assert.equal(pedine(t, 0), 15); assert.equal(pedine(t, 1), 15);
+  assert.deepEqual(t.mosse, [{ da: 8, a: 5, dado: 3, colpita: true }]);
+  // il posto 1 va in senso crescente
+  s = stato({ p0: { 20: 2, 15: 1 }, p1: { 12: 1 }, turn: 1, resto: [3] });
+  uguali(backgammon.legal(s, 1), [muovi(12, 3)]);
+  assert.equal(backgammon.apply(s, 1, muovi(12, 3)).barra[0], 1);
+  assert.equal(destinazione(0, 13, 3), 10); assert.equal(destinazione(1, 12, 3), 15);
+  assert.equal(destinazione(0, 'barra', 2), 23); assert.equal(destinazione(1, 'barra', 2), 2);
+  assert.equal(destinazione(0, 3, 3), 'fuori'); assert.equal(destinazione(0, 2, 6), 'fuori'); assert.equal(destinazione(1, 22, 3), 'fuori');
+});
+
+test('backgammon: dalla barra si rientra prima di ogni altra mossa, nella casa dell’altro, solo su una punta aperta', () => {
+  // posto 0: il dado d fa rientrare sulla 25 − d. La 22 (dado 3) è chiusa, la 20 (dado 5) ha una pedina sola
+  let s = stato({ p0: { 13: 3, 6: 3 }, p1: { 22: 2, 20: 1 }, barra: [1, 0], resto: [3, 5] });
+  uguali(backgammon.legal(s, 0), [muovi('barra', 5)]);
+  assert.throws(() => backgammon.apply(s, 0, muovi(13, 5)), (e) => e instanceof RuleError && /barra/.test(e.message));
+  assert.throws(() => backgammon.apply(s, 0, muovi('barra', 3)), RuleError);
+  s = backgammon.apply(s, 0, muovi('barra', 5));
+  assert.deepEqual(s.last, { type: 'muovi', posto: 0, da: 'barra', a: 20, dado: 5, colpita: true });
+  assert.deepEqual(s.barra, [0, 1]);
+  assert.ok(backgammon.legal(s, 0).every((m) => m.dado === 3 && m.da !== 'barra'));
+  // due pedine sulla barra e un solo dado che entra: si gioca quello e poi si passa (l'altra pedina resta sulla barra)
+  s = stato({ p0: { 13: 3 }, p1: { 22: 2 }, barra: [2, 0], resto: [3, 5] });
+  uguali(backgammon.legal(s, 0), [muovi('barra', 5)]);
+  s = backgammon.apply(s, 0, muovi('barra', 5));
+  assert.deepEqual(backgammon.legal(s, 0), [PASSA]);
+  assert.throws(() => backgammon.apply(s, 0, muovi(13, 3)), RuleError);
+  s = backgammon.apply(s, 0, PASSA);
+  assert.deepEqual(s.last, { type: 'passa', posto: 0, dadi: [3] }); assert.equal(s.turn, 1); assert.equal(s.phase, 'lancio');
+  // tutte e due le punte chiuse: solo «passa»
+  s = stato({ p0: { 13: 3 }, p1: { 22: 2, 20: 2 }, barra: [1, 0], resto: [3, 5] });
+  assert.deepEqual(backgammon.legal(s, 0), [PASSA]);
+  // il posto 1 rientra sulla punta del dado (1-6)
+  s = stato({ p0: { 4: 2, 2: 1 }, p1: { 12: 2 }, barra: [0, 1], turn: 1, resto: [4, 2] });
+  uguali(backgammon.legal(s, 1), [muovi('barra', 2)]);
+  assert.equal(backgammon.apply(s, 1, muovi('barra', 2)).last.a, 2);
+  // «passa» non vale se si può muovere
+  s = stato({ p0: { 13: 3 }, p1: {}, resto: [3, 5] });
+  assert.throws(() => backgammon.apply(s, 0, PASSA), RuleError);
+});
+
+test('backgammon: obbligo di usare tutti e due i dadi; se uno solo, il più alto; se il più alto non si può, l’altro', () => {
+  // una pedina sola sulla 10, dadi 5 e 4, la 5 è chiusa: prima il 4 (10 → 6), poi il 5 (6 → 1). Il 5 subito no (chiusa)
+  let s = stato({ p0: { 10: 1 }, p1: { 5: 2 }, resto: [5, 4] });
+  uguali(backgammon.legal(s, 0), [muovi(10, 4)]);
+  // due pedine: il 6 dalla 13 va, ma poi l'1 non si potrebbe più giocare; l'1 prima e il 6 dopo sì
+  // 13 → 7 con il 6 lascia la 8 e la 7: 8 − 1 = 7 va. Costruiamo il caso vero: giocare un dado blocca l'altro.
+  // pedine sulla 7 e sulla 3; dadi 6 e 4; chiuse la 1 (7 − 6) e... la 3 − 4 esce solo con tutte in casa.
+  // 7 → 3 con il 4 porta tutte in casa, poi il 6 toglie una pedina dalla 3 (dado più alto): due dadi.
+  // 3 «fuori» con il 4 subito non si può (la 7 non è in casa); il 6 dalla 7 va sulla 1, poi il 4 toglie la 3: due dadi.
+  s = stato({ p0: { 7: 1, 3: 1 }, p1: {}, resto: [6, 4] });
+  uguali(backgammon.legal(s, 0), [muovi(7, 6), muovi(7, 4)]);
+  // un dado solo giocabile, ognuno dei due da solo sì: tocca al più alto.
+  // pedine sulla 9 e sulla 3, dadi 6 e 2, la 1 chiusa. 9 → 3 (6) poi il 2 no (3 − 2 = 1 chiusa, non si esce con il 2
+  // dalla 3); 9 → 7 (2) poi il 6 no (7 − 6 = 1 chiusa; la 3 non esce perché la 7 è fuori casa).
+  s = stato({ p0: { 9: 1, 3: 1 }, p1: { 1: 2 }, resto: [6, 2] });
+  uguali(backgammon.legal(s, 0), [muovi(9, 6)]);
+  assert.throws(() => backgammon.apply(s, 0, muovi(9, 2)), (e) => e instanceof RuleError && /più alto/.test(e.message));
+  s = backgammon.apply(s, 0, muovi(9, 6));
+  assert.deepEqual(backgammon.legal(s, 0), [PASSA], 'il 2 non si può più giocare');
+  // lo stesso con i dadi scritti nell'altro ordine
+  uguali(backgammon.legal(stato({ p0: { 9: 1, 3: 1 }, p1: { 1: 2 }, resto: [2, 6] }), 0), [muovi(9, 6)]);
+  // il più alto non si può giocare per niente: si gioca il più basso
+  s = stato({ p0: { 10: 1 }, p1: { 4: 2, 1: 2 }, resto: [6, 3] });
+  uguali(backgammon.legal(s, 0), [muovi(10, 3)]);
+  s = backgammon.apply(s, 0, muovi(10, 3));
+  assert.deepEqual(backgammon.legal(s, 0), [PASSA]);
+  // una mossa che impedirebbe di usare l'altro dado non è offerta: sulla 12 e sulla 8, dadi 4 e 3, chiuse 5, 4 e 1.
+  // 12 → 8 (4) poi 8 → 5 no, 8 − 3 = 5 chiusa per tutte e due: un dado solo. 12 → 9 (3) poi 9 → 5 no, 8 → 4 no: uno.
+  // 8 → 4 no. 8 → 5 no. Quindi un dado solo, tutti e due possibili: il 4.
+  s = stato({ p0: { 12: 1, 8: 1 }, p1: { 5: 2, 4: 2, 1: 2 }, resto: [4, 3] });
+  uguali(backgammon.legal(s, 0), [muovi(12, 4)]);
+  // qui invece 12 → 9 (3) e poi 9 → 5 (4) con la 5 aperta: due dadi, e il 4 dalla 12 poi il 3 dalla 8 (8 → 5)
+  s = stato({ p0: { 12: 1, 8: 1 }, p1: { 4: 2, 1: 2 }, resto: [4, 3] });
+  uguali(backgammon.legal(s, 0), [muovi(12, 4), muovi(12, 3), muovi(8, 3)]);
+  // tutte le sequenze del computer usano due dadi
+  assert.ok(sequenze(s, 0).every((q) => q.mosse.length === 2));
+});
+
+test('backgammon: i doppi si giocano quattro volte, o quante più volte si può', () => {
+  let s = conDadi([6, 1, 3, 3, 2, 2]);
+  s = backgammon.apply(backgammon.apply(s, 0, LANCIA), 1, LANCIA);
+  s = backgammon.apply(backgammon.apply(s, 0, muovi(13, 6)), 0, muovi(8, 1));
+  s = backgammon.apply(s, 1, LANCIA);
+  assert.deepEqual(s.lancio, [3, 3]); assert.deepEqual(s.resto, [3, 3, 3, 3]);
+  for (let k = 0; k < 4; k++){
+    assert.equal(s.turn, 1); assert.equal(s.resto.length, 4 - k);
+    s = backgammon.apply(s, 1, backgammon.legal(s, 1)[0]);
+  }
+  assert.equal(s.turn, 0); assert.equal(s.phase, 'lancio');
+  assert.equal(pip(s, 1), 167 - 12);
+  // solo due dei quattro: una pedina sulla 10, la 1 chiusa: 10 → 7 → 4, poi 4 − 3 = 1 chiusa
+  s = stato({ p0: { 10: 1 }, p1: { 1: 2 }, resto: [3, 3, 3, 3] });
+  s = backgammon.apply(backgammon.apply(s, 0, muovi(10, 3)), 0, muovi(7, 3));
+  assert.deepEqual(s.resto, [3, 3]); assert.deepEqual(backgammon.legal(s, 0), [PASSA]);
+  // con un doppio non si offre una mossa che fa giocare meno dadi: sulla 9 e sulla 6, doppio 3, chiusa la 3.
+  // 9 → 6, poi 6 → 3 no: un dado solo in ogni caso
+  s = stato({ p0: { 9: 1, 6: 1 }, p1: { 3: 2 }, resto: [3, 3, 3, 3] });
+  uguali(backgammon.legal(s, 0), [muovi(9, 3)]);
+});
+
+test('backgammon: uscita solo con tutte le pedine in casa; dado esatto; dado più alto solo dalla punta più alta', () => {
+  // una pedina fuori casa: non si esce
+  let s = stato({ p0: { 7: 1, 4: 2 }, p1: {}, resto: [4] });
+  uguali(backgammon.legal(s, 0), [muovi(7, 4)]);
+  assert.throws(() => backgammon.apply(s, 0, muovi(4, 4)), (e) => e instanceof RuleError && /tutte in casa/.test(e.message));
+  // una pedina sulla barra: non si esce
+  s = stato({ p0: { 4: 2 }, p1: {}, barra: [1, 0], resto: [4] });
+  uguali(backgammon.legal(s, 0), [muovi('barra', 4)]);
+  // dado esatto: esce dalla 4, oppure si muove dentro casa (la 6 → 2). Togliere non è un obbligo
+  s = stato({ p0: { 6: 1, 4: 1, 2: 1 }, p1: {}, resto: [4] });
+  uguali(backgammon.legal(s, 0), [muovi(6, 4), muovi(4, 4)]);
+  let t = backgammon.apply(s, 0, muovi(4, 4));
+  assert.equal(t.last.a, 'fuori'); assert.equal(t.fuori[0], 13);
+  // dado più alto del necessario: esce solo la pedina della punta più alta occupata
+  s = stato({ p0: { 4: 1, 2: 1 }, p1: {}, resto: [6] });
+  uguali(backgammon.legal(s, 0), [muovi(4, 6)]);
+  assert.throws(() => backgammon.apply(s, 0, muovi(2, 6)), (e) => e instanceof RuleError && /più lontana/.test(e.message));
+  // dado più basso della punta più alta: si muove, non si toglie una pedina più bassa
+  s = stato({ p0: { 4: 1, 2: 1 }, p1: {}, resto: [3] });
+  uguali(backgammon.legal(s, 0), [muovi(4, 3)]);
+  // …e se quella mossa è chiusa, con quel dado non si fa niente (la 2 non esce con il 3 finché c'è la 4)
+  s = stato({ p0: { 4: 1, 2: 1 }, p1: { 1: 2 }, resto: [3] });
+  assert.deepEqual(backgammon.legal(s, 0), [PASSA]);
+  // il posto 1 esce dalla sua casa (19-24): la 21 è la sua punta 4
+  s = stato({ p0: {}, p1: { 21: 1, 23: 1 }, turn: 1, resto: [4, 6] });
+  uguali(backgammon.legal(s, 1), [muovi(21, 4), muovi(21, 6)]);
+  t = backgammon.apply(s, 1, muovi(21, 6));
+  assert.equal(t.last.a, 'fuori');
+  uguali(backgammon.legal(t, 1), [muovi(23, 4)]);
+  // 6 e 1 con pedine sulla 5 e sulla 1 (tutte in casa): i due dadi tolgono due pedine in qualunque ordine
+  s = stato({ p0: { 5: 1, 1: 1 }, p1: { 24: 1 }, resto: [6, 1] });
+  uguali(backgammon.legal(s, 0), [muovi(5, 6), muovi(5, 1), muovi(1, 1)]);
+});
+
+test('backgammon: fine partita semplice (1), gammon (2), backgammon (3)', () => {
+  const fine = (p1, extra = {}) => backgammon.apply(stato({ p0: { 1: 1 }, p1, resto: [1], ...extra }), 0, muovi(1, 1));
+  // semplice: chi perde ha già tolto almeno una pedina
+  let s = fine({ 20: 14 });
+  assert.equal(s.phase, 'over'); assert.deepEqual(s.esito, { vincitore: 0, valore: 1, tipo: 'semplice' });
+  assert.deepEqual(backgammon.status(s), { over: true, turn: null, result: { points: [1, 0], winners: [0], draw: false, tipo: 'semplice', valore: 1, partite: 1, storia: [{ partita: 1, vincitore: 0, valore: 1, tipo: 'semplice' }] } });
+  assert.deepEqual(backgammon.legal(s, 0), []); assert.deepEqual(backgammon.legal(s, 1), []);
+  assert.throws(() => backgammon.apply(s, 1, LANCIA), RuleError);
+  // gammon: nessuna pedina tolta, nessuna sulla barra né nella casa di chi vince (1-6 per il posto 0)
+  s = fine({ 20: 10, 7: 5 });
+  assert.equal(s.esito.tipo, 'gammon'); assert.deepEqual(s.punteggio, [2, 0]);
+  // backgammon: una pedina ancora nella casa di chi vince
+  s = fine({ 20: 14, 6: 1 });
+  assert.equal(s.esito.tipo, 'backgammon'); assert.deepEqual(s.punteggio, [3, 0]);
+  // backgammon: una pedina sulla barra
+  s = fine({ 20: 14 }, { barra: [0, 1] });
+  assert.equal(s.esito.tipo, 'backgammon');
+  // vince il posto 1: la sua casa sono le punte 19-24
+  const fine1 = (p0, barra = [0, 0]) => backgammon.apply(stato({ p0, p1: { 24: 1 }, turn: 1, resto: [3], barra }), 1, muovi(24, 3));
+  assert.equal(fine1({ 3: 14 }).esito.tipo, 'semplice');
+  assert.equal(fine1({ 3: 15 }).esito.tipo, 'gammon');
+  assert.equal(fine1({ 18: 15 }).esito.tipo, 'gammon');
+  assert.equal(fine1({ 3: 14, 19: 1 }).esito.tipo, 'backgammon');
+  assert.equal(fine1({ 3: 14 }, [1, 0]).esito.tipo, 'backgammon');
+  assert.deepEqual(fine1({ 3: 15 }).punteggio, [0, 2]);
+  assert.equal(valoreVittoria(stato({ p0: {}, p1: { 12: 15 } }), 0), 2);
+  // l'ultima pedina esce a metà dei dadi: la partita finisce lì
+  s = backgammon.apply(stato({ p0: { 1: 1 }, p1: { 20: 14 }, resto: [1, 1, 1, 1] }), 0, muovi(1, 1));
+  assert.equal(s.phase, 'over'); assert.deepEqual(s.resto, []);
+});
+
+test('backgammon: incontro a punti; tra una partita e l’altra «avanti» (di chiunque) rimette le pedine al via', () => {
+  let s = backgammon.apply(stato({ p0: { 1: 1 }, p1: { 20: 14 }, resto: [1], punti: 3, dadi: [4, 2, 5, 5] }), 0, muovi(1, 1));
+  assert.equal(s.phase, 'riepilogo'); assert.deepEqual(s.punteggio, [1, 0]);
+  assert.deepEqual(backgammon.status(s), { over: false, turn: 0 });
+  assert.deepEqual(backgammon.legal(s, 0), [AVANTI]); assert.deepEqual(backgammon.legal(s, 1), [AVANTI]);
+  assert.throws(() => backgammon.apply(s, 0, LANCIA), RuleError);
+  const v = backgammon.view(s, 1);
+  assert.equal(v.phase, 'riepilogo'); assert.deepEqual(v.esito, { vincitore: 0, valore: 1, tipo: 'semplice' }); assert.equal(v.punti, 3);
+  s = backgammon.apply(s, 1, AVANTI);
+  assert.equal(s.phase, 'apertura'); assert.equal(s.partita, 2); assert.equal(s.esito, null); assert.deepEqual(s.punteggio, [1, 0]);
+  assert.deepEqual([pip(s, 0), pip(s, 1)], [167, 167]); assert.deepEqual(s.fuori, [0, 0]);
+  s = backgammon.apply(backgammon.apply(s, 0, LANCIA), 1, LANCIA);
+  assert.equal(s.turn, 0); assert.deepEqual(s.resto, [4, 2]);
+  // la seconda partita: un gammon del posto 0 porta a 3 e chiude l'incontro
+  let t = stato({ p0: { 1: 1 }, p1: { 20: 15 }, resto: [1], punti: 3, punteggio: [1, 0] });
+  t = backgammon.apply(t, 0, muovi(1, 1));
+  assert.equal(t.phase, 'over'); assert.deepEqual(t.punteggio, [3, 0]);
+  assert.deepEqual(backgammon.status(t).result.winners, [0]); assert.equal(backgammon.status(t).result.tipo, 'gammon');
+  // ai 5 punti un backgammon da 2 pari non basta al posto 1? 2 + 3 = 5: basta
+  t = backgammon.apply(stato({ p0: { 20: 15 }, p1: { 24: 1 }, turn: 1, resto: [1], punti: 5, punteggio: [2, 2] }), 1, muovi(24, 1));
+  assert.equal(t.phase, 'over'); assert.deepEqual(backgammon.status(t).result.points, [2, 5]);
+  t = backgammon.apply(stato({ p0: { 3: 14 }, p1: { 24: 1 }, turn: 1, resto: [1], punti: 5, punteggio: [2, 2] }), 1, muovi(24, 1));
+  assert.equal(t.phase, 'riepilogo'); assert.deepEqual(t.punteggio, [2, 3]);
+  // le opzioni
+  assert.deepEqual(backgammon.options.punti.values, [1, 3, 5]); assert.equal(backgammon.options.punti.default, 1);
+  assert.throws(() => createMatch(backgammon, { seats: 2, options: { punti: 7 }, seed: seedOf(1) }));
+  assert.throws(() => createMatch(backgammon, { seats: 3, seed: seedOf(1) }), RuleError);
+});
+
+test('backgammon: la vista ha tutto per disegnare e mai i dadi futuri; apply rifiuta le mosse fuori da legal', () => {
+  const m = createMatch(backgammon, { seats: 2, seed: seedOf(3) });
+  const controlla = () => {
+    for (const posto of [null, 0, 1]){
+      const v = m.view(posto);
+      assert.deepEqual(Object.keys(v).sort(), ['apertura', 'barra', 'dadi', 'esito', 'fuori', 'last', 'mosse', 'partita', 'phase', 'pip', 'punteggio', 'punte', 'punti', 'resto', 'seats', 'storia', 'turn', ...(posto == null ? [] : ['seat'])].sort());
+      assert.ok(v.dadi === null || v.dadi.length === 2, 'solo i due dadi lanciati');
+      assert.ok(v.resto.length <= 4);
+      assert.equal(v.punte.length, 24);
+      v.punte.forEach((p, i) => { assert.equal(p.punta, i + 1); assert.deepEqual(Object.keys(p), ['punta', 'posto', 'n']); });
+      // nessuna lista lunga di numeri (il sacchetto dei dadi) da nessuna parte nella vista
+      JSON.stringify(v, (k, x) => { if (Array.isArray(x) && x.length > 24) assert.fail(`lista troppo lunga in ${k}`); return x; });
+      const prossimi = m.state().dadi.slice(m.state().i, m.state().i + 12);
+      assert.ok(!JSON.stringify(v).includes(prossimi) && !JSON.stringify(v).includes([...prossimi].join(',')), 'i prossimi dadi non sono nella vista');
+      JSON.stringify(v, (k, x) => { if (typeof x === 'string' && x.length > 12) assert.fail(`testo troppo lungo in ${k}`); return x; });
+      const { seat, ...comune } = v;
+      const { seat: _, ...tv } = m.view(null);
+      assert.deepEqual(comune, tv, 'tutti vedono lo stesso tavolo');
+    }
+  };
+  controlla();
+  assert.throws(() => m.act(1, LANCIA), RuleError, 'in apertura lancia prima il posto 0');
+  assert.throws(() => m.act(0, muovi(24, 1)), RuleError);
+  m.act(0, LANCIA); controlla();
+  assert.deepEqual(m.view(null).apertura.lanci[1], null);
+  while (m.state().phase === 'apertura'){ const t = m.status().turn; m.act(t, LANCIA); controlla(); }
+  const t = m.status().turn, v = m.view(t);
+  assert.equal(v.phase, 'mossa'); assert.deepEqual(v.dadi.slice().sort(), v.resto.slice().sort()); assert.deepEqual(v.pip, [167, 167]);
+  assert.throws(() => m.act(1 - t, m.legal(t)[0]), RuleError);
+  assert.throws(() => m.act(t, LANCIA), RuleError);
+  assert.throws(() => m.act(t, PASSA), RuleError);
+  assert.throws(() => m.act(t, muovi(t === 0 ? 24 : 1, 7)), RuleError);
+  assert.throws(() => m.act(t, { ...m.legal(t)[0], altro: 1 }), RuleError);
+  const prima = structuredClone(m.state());
+  for (const cattiva of [null, {}, { type: 'muovi' }, muovi(0, v.resto[0]), muovi(25, v.resto[0]), muovi('barra', v.resto[0]), muovi(t === 0 ? 1 : 24, v.resto[0]), { type: 'avanti' }]){
+    assert.throws(() => backgammon.apply(m.state(), t, cattiva), RuleError, JSON.stringify(cattiva));
+  }
+  assert.deepEqual(m.state(), prima);
+  m.act(t, m.legal(t)[0]); controlla();
+  assert.equal(m.view(null).last.type, 'muovi');
+  // pausa: i dadi e la mossa restano un momento sullo schermo
+  assert.equal(backgammon.pausa(m.state()), MOSSA_MS);
+  assert.equal(backgammon.pausa(backgammon.apply(conDadi([1, 2]), 0, LANCIA)), LANCIO_MS);
+  assert.equal(backgammon.pausa(conDadi([1, 2])), 0);
+});
+
+// ── un secondo conto, scritto in un altro modo, per controllare `legal` su posizioni vere ──
+/** Tutte le sequenze possibili (senza nessun obbligo), a forza bruta, sullo stato vero. → liste di mosse */
+function tutteLeSequenze(s, posto, resto){
+  const out = [[]];
+  const dir = posto === 0 ? -1 : 1;
+  const inCasa = (x) => (posto === 0 ? x <= 6 : x >= 19);
+  for (const d of new Set(resto)){
+    const partenze = s.barra[posto] ? ['barra'] : s.punte.flatMap((p, i) => (p.n && p.posto === posto ? [i + 1] : []));
+    for (const da of partenze){
+      const x = da === 'barra' ? (posto === 0 ? 25 : 0) : da, y = x + dir * d;
+      let ok;
+      if (y >= 1 && y <= 24){ const p = s.punte[y - 1]; ok = !(p.posto === 1 - posto && p.n >= 2); }
+      else {
+        const mie = s.punte.flatMap((p, i) => (p.n && p.posto === posto ? [i + 1] : []));
+        ok = !s.barra[posto] && mie.every(inCasa);
+        if (ok && y !== 0 && y !== 25) ok = mie.every((z) => (posto === 0 ? z <= x : z >= x));
+      }
+      if (!ok) continue;
+      const t = { punte: s.punte.map((p) => ({ ...p })), barra: s.barra.slice(), fuori: s.fuori.slice() };
+      if (da === 'barra') t.barra[posto]--; else { t.punte[da - 1].n--; if (!t.punte[da - 1].n) t.punte[da - 1].posto = null; }
+      if (y >= 1 && y <= 24){
+        const p = t.punte[y - 1];
+        if (p.n && p.posto !== posto){ p.n = 0; t.barra[1 - posto]++; }
+        p.posto = posto; p.n++;
+      } else t.fuori[posto]++;
+      const r = resto.slice(); r.splice(r.indexOf(d), 1);
+      for (const coda of tutteLeSequenze(t, posto, r)) out.push([muovi(da, d), ...coda]);
+    }
+  }
+  return out;
+}
+function primeMosseAttese(s, posto){
+  const tutte = tutteLeSequenze(s, posto, s.resto);
+  const max = Math.max(...tutte.map((q) => q.length));
+  if (!max) return [];
+  let buone = tutte.filter((q) => q.length === max);
+  if (max === 1 && s.resto.length === 2 && s.resto[0] !== s.resto[1]){
+    const alto = Math.max(...s.resto);
+    if (buone.some((q) => q[0].dado === alto)) buone = buone.filter((q) => q[0].dado === alto);
+  }
+  return [...new Set(buone.map((q) => JSON.stringify(q[0])))].map((x) => JSON.parse(x));
+}
+
+test('backgammon: 200 partite intere computer contro computer, tutti i livelli; legal come il conto a forza bruta; si rifanno dal registro', () => {
+  const LIVELLI = ['facile', 'normale', 'bravo'];
+  const tipi = { semplice: 0, gammon: 0, backgammon: 0 };
+  let mosse = 0, passi = 0, primi = [0, 0], lento = 0, confronti = 0;
+  for (let k = 1; k <= 200; k++){
+    const seed = seedOf(k), punti = [1, 1, 3, 5][k % 4], options = { punti };
+    const livelli = [LIVELLI[k % 3], LIVELLI[Math.floor(k / 3) % 3]];
+    const rnd = createRng(seedOf(k + 1000)).next;
+    const m = createMatch(backgammon, { seats: 2, options, seed });
+    let cominciato = false;
+    for (let i = 0; !m.status().over; i++){
+      assert.ok(i < 6000 * punti, `partita ${k}: non finisce`);
+      const s = m.state();
+      let t = s.turn;
+      if (s.phase === 'riepilogo'){ t = i % 2; assert.deepEqual(m.legal(1 - t), [AVANTI]); cominciato = false; }
+      else assert.deepEqual(m.legal(1 - t), [], 'chi non è di turno non ha mosse');
+      const valide = m.legal(t);
+      assert.ok(valide.length > 0, 'chi è di turno ha sempre una mossa');
+      if (s.phase === 'mossa'){
+        if (!cominciato){ primi[t]++; cominciato = true; }
+        const muove = valide.filter((x) => x.type === 'muovi');
+        assert.ok(muove.length === valide.length || (valide.length === 1 && valide[0].type === 'passa'));
+        if (k <= 20 || s.resto.length < 3){ uguali(muove, primeMosseAttese(s, t), `partita ${k}, mossa ${i}`); confronti++; }
+        // le sequenze del computer cominciano con mosse valide (posizioni finali uguali compaiono una volta sola)
+        if (k % 5 === 0){
+          const seq = sequenze(m.view(t), t), prime = ordina(muove);
+          assert.equal(seq.length > 0, muove.length > 0);
+          for (const q of seq) assert.ok(prime.includes(JSON.stringify(q.mosse[0])));
+          assert.equal(new Set(seq.map((q) => q.mosse.length)).size <= 1, true, 'tutte usano lo stesso numero di dadi');
+          for (const q of seq) assert.equal(q.punte.reduce((a, p) => a + (p.posto === t ? p.n : 0), 0) + q.barra[t] + q.fuori[t], 15);
+        }
+        for (const x of muove) assert.ok(s.resto.includes(x.dado));
+        if (valide[0].type === 'passa') passi++;
+      }
+      const t0 = performance.now();
+      const scelta = chooseMove(m.view(t), valide, { level: livelli[t], rnd });
+      lento = Math.max(lento, performance.now() - t0);
+      assert.ok(valide.some((x) => JSON.stringify(x) === JSON.stringify(scelta)), 'il computer sceglie una mossa valida');
+      const pipPrima = pip(s, t);
+      m.act(t, scelta);
+      mosse++;
+      const d = m.state();
+      assert.equal(pedine(d, 0), 15); assert.equal(pedine(d, 1), 15);
+      assert.ok(d.punte.every((p) => (p.n === 0) === (p.posto === null) && p.n >= 0));
+      if (scelta.type === 'muovi') assert.equal(pip(d, t), pipPrima - (d.last.a === 'fuori' ? propria(t, scelta.da) : scelta.dado), 'una mossa toglie i pip del dado');
+      assert.ok(!JSON.stringify(m.view(null)).includes(d.dadi.slice(d.i, d.i + 16)), 'i dadi futuri non sono nella vista');
+    }
+    const st = m.status(), r = st.result, fin = m.state();
+    assert.equal(st.turn, null); assert.equal(r.winners.length, 1); assert.equal(r.draw, false);
+    const w = r.winners[0];
+    assert.equal(fin.fuori[w], 15, 'chi vince ha tolto tutte le pedine');
+    assert.ok(r.points[w] >= punti && r.points[1 - w] < punti);
+    assert.deepEqual(r.points, [0, 1].map((p) => r.storia.reduce((a, x) => a + (x.vincitore === p ? x.valore : 0), 0)));
+    assert.equal(r.storia.length, r.partite);
+    for (const x of r.storia){ assert.equal(x.tipo, ['semplice', 'gammon', 'backgammon'][x.valore - 1]); tipi[x.tipo]++; }
+    assert.equal(r.tipo, r.storia.at(-1).tipo);
+    assert.equal(r.tipo === 'semplice', fin.fuori[1 - w] > 0);
+    assert.deepEqual(replay(backgammon, { seats: 2, options, seed, log: m.log() }).state(), fin);
+  }
+  assert.ok(primi[0] > 60 && primi[1] > 60, `chi comincia lo decide il lancio d’apertura: ${primi}`);
+  assert.ok(tipi.semplice > 100 && tipi.gammon > 0, JSON.stringify(tipi));
+  assert.ok(passi > 0 && confronti > 3000);
+  assert.ok(lento < 300, `la mossa più lenta del computer: ${Math.round(lento)} ms`);
+  assert.ok(mosse > 20000);
+});
+
+test('backgammon: il computer normale e bravo battono quello facile; il voto preferisce colpire e non lasciare pedine sole', () => {
+  const vinte = { normale: 0, bravo: 0 };
+  for (const forte of ['normale', 'bravo']){
+    for (let k = 1; k <= 30; k++){
+      const m = createMatch(backgammon, { seats: 2, seed: seedOf(k + 500) });
+      const rnd = createRng(seedOf(k + 900)).next, posto = k % 2;
+      while (!m.status().over){
+        const t = m.status().turn;
+        m.act(t, chooseMove(m.view(t), m.legal(t), { level: t === posto ? forte : 'facile', rnd }));
+      }
+      if (m.status().result.winners[0] === posto) vinte[forte]++;
+    }
+  }
+  assert.ok(vinte.normale >= 20 && vinte.bravo >= 20, JSON.stringify(vinte));
+  // 6-1 d'apertura: il computer fa la punta 7 (13 → 7, 8 → 7) invece di lasciare pedine sole
+  let s = conDadi([6, 1]);
+  s = backgammon.apply(backgammon.apply(s, 0, LANCIA), 1, LANCIA);
+  for (const level of ['normale', 'bravo']){
+    let t = s;
+    while (t.turn === 0 && t.phase === 'mossa') t = backgammon.apply(t, 0, chooseMove(backgammon.view(t, 0), backgammon.legal(t, 0), { level, rnd: () => 0.5 }));
+    assert.deepEqual(t.punte[6], { posto: 0, n: 2 }, `${level}: fa la punta 7`);
+  }
+  // una posizione con una pedina sola vale meno della stessa con la punta fatta
+  const fatta = stato({ p0: { 13: 4, 8: 2, 6: 5, 7: 2, 24: 2 }, p1: { 1: 2, 12: 5, 17: 3, 19: 5 } });
+  const sola = stato({ p0: { 13: 4, 8: 3, 6: 5, 7: 1, 24: 2 }, p1: { 1: 2, 12: 5, 17: 3, 19: 5 } });
+  for (const level of ['normale', 'bravo']) assert.ok(voto(fatta, 0, level) > voto(sola, 0, level));
+  assert.equal(chooseMove(backgammon.view(s, 1), [], {}), null);
+  assert.deepEqual(chooseMove(backgammon.view(conDadi([1, 2]), 0), [LANCIA], {}), LANCIA);
+});

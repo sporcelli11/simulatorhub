@@ -45,6 +45,7 @@
 01-inizio-e-menu#62b0fe49,Inizio e menu,etichetta,volte,,
 01-inizio-e-menu#999851f1,Inizio e menu,etichetta,Già giocato,,
 01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,
+01-inizio-e-menu#0008ab5d,Inizio e menu,etichetta,Da tavolo,,
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
@@ -1025,6 +1026,68 @@
 10-gioco-asino#9fac0ced,Asino · partita,titolo,Sei l’asino,,titolo: al massimo 3 parole
 10-gioco-asino#c32b9526,Asino · partita,etichetta,asino,,
 10-gioco-asino#7af5c96b,Asino · partita,etichetta,salvo,,
+10-gioco-backgammon#b1f8ca33,Backgammon · regole del motore,nome,Backgammon,,
+10-gioco-backgammon#53afa037,Backgammon · scelte prima del via,opzione (domanda),A quanti punti?,,domanda breve
+10-gioco-backgammon#43e0193b,Backgammon · scelte prima del via,opzione (scelta),Una partita,,
+10-gioco-backgammon#ea5dd830,Backgammon · scelte prima del via,opzione (scelta),Ai 3 punti,,
+10-gioco-backgammon#5ac1b3db,Backgammon · scelte prima del via,opzione (scelta),Ai 5 punti,,
+10-gioco-backgammon#2f745e19,Backgammon · scelte prima del via,opzione (spiegazione),"Una partita vale 1 punto. Vale 2 se chi perde non ha tolto nessuna pedina (gammon), 3 se ne ha ancora una sulla barra o nella casa di chi vince (backgammon). Si gioca senza il dado del raddoppio.",,
+10-gioco-backgammon#c1c2b9f9,Backgammon · regole del motore,errore,La partita è finita.,,
+10-gioco-backgammon#8b939f46,Backgammon · regole del motore,errore,Questo posto non c’è al tavolo.,,
+10-gioco-backgammon#382d94f2,Backgammon · regole del motore,errore,La partita è finita: ora si rimettono le pedine al via.,,
+10-gioco-backgammon#a4018cde,Backgammon · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-backgammon#c6fc39bd,Backgammon · regole del motore,errore,Si comincia lanciando un dado a testa.,,
+10-gioco-backgammon#d66dd1cb,Backgammon · regole del motore,errore,Prima si lanciano i dadi.,,
+10-gioco-backgammon#6028a173,Backgammon · regole del motore,errore,"Puoi ancora muovere: i dadi si usano tutti, se si può.",,
+10-gioco-backgammon#3b565533,Backgammon · regole del motore,errore,Ora si muove una pedina.,,
+10-gioco-backgammon#12c0f0df,Backgammon · regole del motore,errore,Questo dado non c’è tra quelli da giocare.,,
+10-gioco-backgammon#505dc556,Backgammon · regole del motore,errore,Questa punta non c’è.,,
+10-gioco-backgammon#808a82ae,Backgammon · regole del motore,frase,Non hai pedine sulla barra.,,
+10-gioco-backgammon#0a6e766c,Backgammon · regole del motore,frase,Su questa punta non c’è una tua pedina.,,
+10-gioco-backgammon#743f5042,Backgammon · regole del motore,frase,Prima devi far rientrare la pedina che è sulla barra.,,
+10-gioco-backgammon#c1c717e9,Backgammon · regole del motore,frase,Quella punta è chiusa: ci sono due o più pedine dell’altro.,,
+10-gioco-backgammon#958c4104,Backgammon · regole del motore,frase,Puoi togliere le pedine solo quando sono tutte in casa.,,
+10-gioco-backgammon#078d7e80,Backgammon · regole del motore,frase,Con un dado più alto si toglie solo la pedina più lontana.,,
+10-gioco-backgammon#28fbda31,Backgammon · regole del motore,frase,Puoi giocare un dado solo: tocca al più alto.,,
+10-gioco-backgammon#482349a6,Backgammon · regole del motore,frase,"Così non potresti usare tutti i dadi: se si può, vanno giocati tutti.",,
+10-gioco-backgammon#7cbd0f4c,Backgammon · partita,etichetta,Bianco,,
+10-gioco-backgammon#0352447e,Backgammon · partita,etichetta,Nero,,
+10-gioco-backgammon#65da118c,Backgammon · partita,etichetta,Partita semplice,,
+10-gioco-backgammon#ea2bc24b,Backgammon · partita,etichetta,Gammon: vale doppio,,
+10-gioco-backgammon#398a0af9,Backgammon · partita,etichetta,Backgammon: vale triplo,,
+10-gioco-backgammon#85ba51ae,Backgammon · partita,etichetta,1 punto,,
+10-gioco-backgammon#fc742c23,Backgammon · partita,voce per lettore di schermo,Mancano {1} passi,,"Lascia {1}: il programma ci mette un valore. {1} = v.pip[seat] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-backgammon#5f3ac87d,Backgammon · partita,etichetta,: muovi qui,,
+10-gioco-backgammon#4882a85d,Backgammon · partita,etichetta,Punta {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = p.n ? `, ${p.n} ${p.n === 1 ? 'pedina' : 'pedine'} del ${COLORE[p.pos…"
+10-gioco-backgammon#a8d24e31,Backgammon · partita,etichetta,", {1} {2} del {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = p.n · {2} = p.n === 1 ? 'pedina' : 'pedine' · {3} = COLORE[p.posto]"
+10-gioco-backgammon#23fdb21f,Backgammon · partita,etichetta,pedina,,compare 2 volte
+10-gioco-backgammon#65fa6ab8,Backgammon · partita,etichetta,pedine,,compare 2 volte
+10-gioco-backgammon#8fb6e4ed,Backgammon · partita,etichetta,", vuota",,
+10-gioco-backgammon#2221cec6,Backgammon · partita,voce per lettore di schermo,Barra del {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = COLORE[chi] · {2} = v.barra[chi] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-backgammon#6acf42bd,Backgammon · partita,etichetta,La tua barra: {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.barra[chi] · {2} = v.barra[chi] === 1 ? 'pedina' : 'pedine'"
+10-gioco-backgammon#6b4a3a03,Backgammon · partita,voce per lettore di schermo,Pedine uscite del {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = COLORE[chi] · {2} = v.fuori[chi] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-backgammon#656ed431,Backgammon · partita,etichetta,Pedine uscite: {1},,Lascia {1}: il programma ci mette un valore. {1} = v.fuori[chi]
+10-gioco-backgammon#6fb6e1fa,Backgammon · partita,voce per lettore di schermo,Tavoliere,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-backgammon#11acc8f7,Backgammon · partita,etichetta,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, v.esito.vincitore)) | compare 2 volte"
+10-gioco-backgammon#9c9a32e4,Backgammon · partita,etichetta,Ti mancano {1} passi,,Lascia {1}: il programma ci mette un valore. {1} = v.pip[io]
+10-gioco-backgammon#c1c12f6b,Backgammon · partita,etichetta,passi,,
+10-gioco-backgammon#bbf95652,Backgammon · partita,etichetta,Partita {1},,Lascia {1}: il programma ci mette un valore. {1} = v.partita
+10-gioco-backgammon#e4453e40,Backgammon · partita,etichetta,partita,,
+10-gioco-backgammon#e3cf20f1,Backgammon · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.punti
+10-gioco-backgammon#f52f6b83,Backgammon · partita,etichetta,Pari: si rilancia,,
+10-gioco-backgammon#d5ce41a7,Backgammon · partita,etichetta,Stai guardando,,
+10-gioco-backgammon#eaa8ba95,Backgammon · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
+10-gioco-backgammon#85542469,Backgammon · partita,etichetta,Hai vinto: {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiN(e.valore)
+10-gioco-backgammon#5d6a4e0f,Backgammon · partita,pulsante,Avanti,,pulsante: al massimo 2 parole
+10-gioco-backgammon#3f4e1fbd,Backgammon · partita,frase,Lancia: chi fa di più comincia,,
+10-gioco-backgammon#475fbfbf,Backgammon · partita,etichetta,Tocca a te,,
+10-gioco-backgammon#3da07577,Backgammon · partita,pulsante,Lancia,,pulsante: al massimo 2 parole
+10-gioco-backgammon#2b89a4e1,Backgammon · partita,etichetta,Non puoi muovere,,
+10-gioco-backgammon#f7164826,Backgammon · partita,pulsante,Passo,,pulsante: al massimo 2 parole
+10-gioco-backgammon#9bf9f675,Backgammon · partita,etichetta,Tocca dove va,,
+10-gioco-backgammon#1c926bda,Backgammon · partita,etichetta,Rientra dalla barra,,
+10-gioco-backgammon#f4e61931,Backgammon · partita,etichetta,Tocca una pedina,,
+10-gioco-backgammon#4cd5624d,Backgammon · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-briscola#1b9c6239,Briscola · regole del motore,nome,Briscola,,compare 2 volte
 10-gioco-briscola#79853725,Briscola · scelte prima del via,opzione (domanda),Quante smazzate?,,domanda breve
 10-gioco-briscola#61dfb0b4,Briscola · scelte prima del via,opzione (scelta),Una smazzata,,
@@ -1401,6 +1464,166 @@
 10-gioco-cucu#f8c8ab8c,Cucù · partita,etichetta,ultima vita,,compare 2 volte
 10-gioco-cucu#d71616b5,Cucù · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
 10-gioco-cucu#93c7131b,Cucù · partita,etichetta,una mano,,
+10-gioco-dama#95b39d80,Dama · regole del motore,nome,Dama,,
+10-gioco-dama#c1c2b9f9,Dama · regole del motore,errore,La partita è finita.,,
+10-gioco-dama#06eb61b0,Dama · regole del motore,errore,Nessuno ha offerto la patta.,,
+10-gioco-dama#4e2a74be,Dama · regole del motore,errore,Non tocca a te.,,
+10-gioco-dama#0ef47ef0,Dama · regole del motore,errore,Hai già offerto la patta da poco.,,
+10-gioco-dama#e75d6727,Dama · regole del motore,errore,Mossa non valida.,,
+10-gioco-dama#a5ff501b,Dama · regole del motore,errore,Devi prendere: la presa è obbligatoria.,,
+10-gioco-dama#08835a97,Dama · regole del motore,errore,Questa mossa non si può fare.,,
+10-gioco-dama#469b9ec4,Dama · partita,domanda,abbandona?,,
+10-gioco-dama#56db31e1,Dama · partita,etichetta,pedina bianca,,
+10-gioco-dama#ed4a73f5,Dama · partita,etichetta,dama bianca,,
+10-gioco-dama#a8677478,Dama · partita,etichetta,pedina nera,,
+10-gioco-dama#915b2cdf,Dama · partita,etichetta,dama nera,,
+10-gioco-dama#7cbd0f4c,Dama · partita,etichetta,Bianco,,
+10-gioco-dama#0352447e,Dama · partita,etichetta,Nero,,
+10-gioco-dama#c7cf2006,Dama · partita,frase,Ha preso tutti i pezzi,,
+10-gioco-dama#feeeb20a,Dama · partita,frase,L’altro non può più muovere,,
+10-gioco-dama#06147150,Dama · partita,etichetta,L’altro ha abbandonato,,
+10-gioco-dama#6e4a6ce0,Dama · partita,etichetta,Patta d’accordo,,
+10-gioco-dama#f8a23875,Dama · partita,frase,La stessa posizione tre volte,,
+10-gioco-dama#ce715e34,Dama · partita,frase,40 mosse senza prese,,
+10-gioco-dama#77a2fe18,Dama · partita,etichetta,pezzo preso,,
+10-gioco-dama#eaf86a1e,Dama · partita,etichetta,pezzi presi,,
+10-gioco-dama#8cb2965d,Dama · partita,etichetta,preso,,compare 2 volte
+10-gioco-dama#9a9a03dd,Dama · partita,etichetta,presi,,compare 3 volte
+10-gioco-dama#ee8e83ce,Dama · partita,etichetta,Offre patta,,
+10-gioco-dama#8fb6e4ed,Dama · partita,etichetta,", vuota",,
+10-gioco-dama#5f3ac87d,Dama · partita,etichetta,: muovi qui,,
+10-gioco-dama#5d8f7d38,Dama · partita,voce per lettore di schermo,Damiera,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-dama#58f1d7d9,Dama · partita,etichetta,{1} pezzi presi,,Lascia {1}: il programma ci mette un valore. {1} = v.presi[io]
+10-gioco-dama#d5ce41a7,Dama · partita,etichetta,Stai guardando,,
+10-gioco-dama#c34d2f75,Dama · partita,domanda,Abbandoni la partita?,,
+10-gioco-dama#08ccecb3,Dama · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-dama#1aa0061b,Dama · partita,pulsante,Abbandona,,pulsante: al massimo 2 parole | compare 2 volte
+10-gioco-dama#7d4e7482,Dama · partita,etichetta,{1} offre la patta,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.offerta)"
+10-gioco-dama#9bf9f675,Dama · partita,etichetta,Tocca dove va,,
+10-gioco-dama#edbded07,Dama · partita,etichetta,Devi prendere,,
+10-gioco-dama#475fbfbf,Dama · partita,etichetta,Tocca a te,,
+10-gioco-dama#eaa8ba95,Dama · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
+10-gioco-dama#694548fa,Dama · partita,pulsante,Accetta patta,,pulsante: al massimo 2 parole
+10-gioco-dama#7c134eba,Dama · partita,pulsante,Offri patta,,pulsante: al massimo 2 parole
+10-gioco-dama#347149bb,Dama · partita,titolo,Patta,,titolo: al massimo 3 parole
+10-gioco-dama#4cd5624d,Dama · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-dama#11acc8f7,Dama · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
+10-gioco-dama#a1343666,Dama · partita,voce per lettore di schermo,{1}: {2} pezzi presi,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, [p]) · {2} = st.view.presi[p] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-diecimila#c3f614ea,Diecimila · regole del motore,nome,Diecimila,,
+10-gioco-diecimila#f1654102,Diecimila · scelte prima del via,opzione (domanda),A quanti punti si arriva?,,domanda breve
+10-gioco-diecimila#84586fd2,Diecimila · scelte prima del via,opzione (scelta),10 000 (di solito),,
+10-gioco-diecimila#c1065733,Diecimila · scelte prima del via,opzione (spiegazione),Vince chi arriva per primo a questi punti. Con 5000 la partita dura la metà.,,
+10-gioco-diecimila#120115c0,Diecimila · scelte prima del via,opzione (domanda),Quali combinazioni fanno punti?,,domanda breve
+10-gioco-diecimila#d0b4eedd,Diecimila · scelte prima del via,opzione (scelta),"Solo 1, 5 e tris (di solito)",,
+10-gioco-diecimila#9f8a8901,Diecimila · scelte prima del via,opzione (scelta),"Anche scala, tre coppie e quattro uguali",,
+10-gioco-diecimila#6531ebae,Diecimila · scelte prima del via,opzione (spiegazione),"Di solito: ogni 1 vale 100, ogni 5 vale 50, tre dadi uguali cento volte il numero (tre 1 valgono 1000). Con le altre combinazioni: la scala da 1 a 6 e le tre coppie valgono 1500; quattro dadi uguali valgono il doppio del tris, cinque quattro volte, sei otto volte.",,
+10-gioco-diecimila#9d1b8115,Diecimila · scelte prima del via,opzione (domanda),Quanti punti servono per entrare?,,domanda breve
+10-gioco-diecimila#97cbdc9b,Diecimila · scelte prima del via,opzione (scelta),Nessuno (di solito),,
+10-gioco-diecimila#a727594b,Diecimila · scelte prima del via,opzione (spiegazione),"I primi punti li segni solo se in un turno ne fai almeno questi. Finché non entri, dopo aver messo da parte i dadi puoi solo rilanciare.",,
+10-gioco-diecimila#3b2eb6d0,Diecimila · scelte prima del via,opzione (domanda),Ultimo turno per gli altri?,,domanda breve
+10-gioco-diecimila#5a272127,Diecimila · scelte prima del via,opzione (scelta),No: vince il primo che arriva (di solito),,
+10-gioco-diecimila#88ccd8f6,Diecimila · scelte prima del via,opzione (scelta),Sì: un turno a testa per superarlo,,
+10-gioco-diecimila#3f2b0fed,Diecimila · scelte prima del via,opzione (spiegazione),"Quando uno arriva al traguardo, gli altri giocano ancora un turno a testa. Poi vince chi ha più punti.",,
+10-gioco-diecimila#c1c2b9f9,Diecimila · regole del motore,errore,La partita è finita.,,
+10-gioco-diecimila#a4018cde,Diecimila · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-diecimila#0b2d76a0,Diecimila · regole del motore,errore,Questa mossa non c’è nel gioco.,,compare 3 volte
+10-gioco-diecimila#be59203d,Diecimila · regole del motore,errore,Prima metti da parte almeno un dado che fa punti.,,compare 2 volte
+10-gioco-diecimila#d129a350,Diecimila · regole del motore,errore,Prima lancia i dadi.,,compare 2 volte
+10-gioco-diecimila#94844c9c,Diecimila · regole del motore,errore,Hai già messo da parte i dadi: rilancia o fermati.,,
+10-gioco-diecimila#5f3502c5,Diecimila · regole del motore,errore,Scegli i dadi da mettere da parte tra quelli del lancio.,,
+10-gioco-diecimila#aea263ea,Diecimila · regole del motore,errore,"Puoi mettere da parte solo dadi che fanno punti: gli 1, i 5 e le combinazioni.",,
+10-gioco-diecimila#8b619421,Diecimila · regole del motore,errore,Tra due dadi uguali metti da parte quello più a sinistra.,,
+10-gioco-diecimila#cc459614,Diecimila · regole del motore,errore,Per entrare servono {1} punti in un turno: ne hai {2}. Rilancia.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = soglia · {2} = s.puntiTurno"
+10-gioco-diecimila#85ba51ae,Diecimila · partita,etichetta,1 punto,,
+10-gioco-diecimila#aca3f403,Diecimila · partita,etichetta,<b>Niente punti</b>{1},,"Lascia {1}: il programma ci mette un valore. {1} = l.persi ? ` · ${esc(nomeDi(st, l.seat))} perde ${l.persi}` : '' | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-diecimila#dc40f948,Diecimila · partita,etichetta,· {1} perde {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat)) · {2} = l.persi"
+10-gioco-diecimila#b1e555d7,Diecimila · partita,etichetta,<b>+{1}</b> · {2} si ferma,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.punti · {2} = esc(nomeDi(st, l.seat)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-diecimila#8b9a2913,Diecimila · partita,frase,Sei dadi da lanciare,,
+10-gioco-diecimila#cd779837,Diecimila · partita,etichetta,{1} dadi da lanciare,,Lascia {1}: il programma ci mette un valore. {1} = v.daLanciare
+10-gioco-diecimila#34a48d44,Diecimila · partita,frase,<b>Mano piena</b> · si rilanciano tutti e sei,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-diecimila#9c48c887,Diecimila · partita,voce per lettore di schermo,Dadi messi da parte,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-diecimila#e3cf20f1,Diecimila · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.traguardo
+10-gioco-diecimila#d4470756,Diecimila · partita,etichetta,ultimo giro,,
+10-gioco-diecimila#a25abcda,Diecimila · partita,voce per lettore di schermo,{1} in questo turno,,"Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.puntiTurno) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-diecimila#64be596b,Diecimila · partita,etichetta,nel turno,,
+10-gioco-diecimila#d5ce41a7,Diecimila · partita,etichetta,Stai guardando,,
+10-gioco-diecimila#475fbfbf,Diecimila · partita,etichetta,Tocca a te,,
+10-gioco-diecimila#3da07577,Diecimila · partita,pulsante,Lancia,,pulsante: al massimo 2 parole
+10-gioco-diecimila#a551404b,Diecimila · partita,frase,Tocca i dadi da tenere,,
+10-gioco-diecimila#21eff121,Diecimila · partita,etichetta,Fanno {1},,Lascia {1}: il programma ci mette un valore. {1} = s.punti
+10-gioco-diecimila#c1830d8f,Diecimila · partita,frase,Così non fanno punti,,
+10-gioco-diecimila#99a0424a,Diecimila · partita,voce per lettore di schermo,I dadi del lancio,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-diecimila#d38275f8,Diecimila · partita,pulsante,Tieni,,pulsante: al massimo 2 parole
+10-gioco-diecimila#2589a4dc,Diecimila · partita,etichetta,Per entrare servono {1},,Lascia {1}: il programma ci mette un valore. {1} = v.servono
+10-gioco-diecimila#adf080c3,Diecimila · partita,etichetta,{1} nel turno,,Lascia {1}: il programma ci mette un valore. {1} = v.puntiTurno
+10-gioco-diecimila#e27063f3,Diecimila · partita,pulsante,Mi fermo,,pulsante: al massimo 2 parole
+10-gioco-diecimila#e11338e0,Diecimila · partita,pulsante,Rilancia,,pulsante: al massimo 2 parole
+10-gioco-diecimila#d052f6b1,Diecimila · partita,titolo,Pari,,titolo: al massimo 3 parole
+10-gioco-diecimila#4cd5624d,Diecimila · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-diecimila#11acc8f7,Diecimila · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, r.winners[0])) | titolo: al massimo 3 parole"
+10-gioco-domino#ed0bf98f,Domino · regole del motore,nome,Domino,,compare 3 volte
+10-gioco-domino#fdf97ebf,Domino · scelte prima del via,opzione (domanda),Chi non può giocare…,,domanda breve
+10-gioco-domino#f2301307,Domino · scelte prima del via,opzione (scelta),Pesca dal mucchio,,
+10-gioco-domino#748a24b5,Domino · scelte prima del via,opzione (scelta),Passa (gioco a blocco),,
+10-gioco-domino#07e2eb89,Domino · scelte prima del via,opzione (spiegazione),"Con la pesca chi non ha la tessera giusta ne prende dal mucchio finché può giocare; le ultime due restano coperte. A blocco il mucchio non si tocca: chi non può giocare passa.",,
+10-gioco-domino#2b44303e,Domino · scelte prima del via,opzione (domanda),A quanti punti si vince?,,domanda breve
+10-gioco-domino#b30064b4,Domino · scelte prima del via,opzione (scelta),50 punti,,
+10-gioco-domino#bbe0e940,Domino · scelte prima del via,opzione (scelta),61 punti,,
+10-gioco-domino#a99d2977,Domino · scelte prima del via,opzione (scelta),100 punti,,
+10-gioco-domino#4f50e922,Domino · scelte prima del via,opzione (scelta),150 punti,,
+10-gioco-domino#27ea8898,Domino · scelte prima del via,opzione (spiegazione),Chi vince una mano segna i punti delle tessere rimaste agli altri. La tradizione dice 100 in due e 61 in tre o in quattro.,,
+10-gioco-domino#fb4cc33f,Domino · scelte prima del via,opzione (domanda),Chi comincia la prima mano?,,domanda breve
+10-gioco-domino#79888530,Domino · scelte prima del via,opzione (scelta),Si tira a sorte,,
+10-gioco-domino#14865d2f,Domino · scelte prima del via,opzione (scelta),Chi ha il doppio più alto,,
+10-gioco-domino#b7f88e76,Domino · scelte prima del via,opzione (spiegazione),A sorte chi comincia gioca la tessera che vuole. Con il doppio più alto comincia chi ce l’ha e gioca quello. Dalla seconda mano comincia il giocatore dopo.,,
+10-gioco-domino#c1c2b9f9,Domino · regole del motore,errore,La partita è finita.,,
+10-gioco-domino#8023902b,Domino · regole del motore,errore,La mano è finita: ora si danno le tessere.,,
+10-gioco-domino#a4018cde,Domino · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-domino#cc0d1c9e,Domino · regole del motore,errore,Questa tessera non è tra le tue.,,
+10-gioco-domino#e1d8989b,Domino · regole del motore,errore,Si comincia con il doppio più alto.,,
+10-gioco-domino#139bd75f,Domino · regole del motore,errore,Scegli da che parte attaccare la tessera.,,
+10-gioco-domino#02c9792f,Domino · regole del motore,errore,Questa tessera va dall’altra parte.,,
+10-gioco-domino#bf5be6be,Domino · regole del motore,errore,Questa tessera non attacca: serve un numero uguale a uno dei due estremi.,,
+10-gioco-domino#7ec0adad,Domino · regole del motore,errore,In questo gioco non si pesca: chi non può giocare passa.,,
+10-gioco-domino#07ea3548,Domino · regole del motore,errore,Chi comincia gioca una tessera: non si pesca.,,
+10-gioco-domino#49a9f9ab,Domino · regole del motore,errore,Le ultime due tessere del mucchio non si pescano.,,
+10-gioco-domino#fdf76bfd,Domino · regole del motore,errore,Non puoi passare: gioca una tessera o pesca.,,
+10-gioco-domino#6597c8c5,Domino · regole del motore,errore,Non puoi passare: hai una tessera che attacca.,,
+10-gioco-domino#54e70dd0,Domino · regole del motore,errore,Questa mossa non c’è nel domino.,,
+10-gioco-domino#43da0548,Domino · partita,etichetta,1 tessera,,
+10-gioco-domino#85ba51ae,Domino · partita,etichetta,1 punto,,
+10-gioco-domino#c4ab2850,Domino · partita,etichetta,Hai passato,,
+10-gioco-domino#7d4b31c6,Domino · partita,etichetta,Hai pescato,,
+10-gioco-domino#b7e4e485,Domino · partita,etichetta,nel mucchio,,compare 2 volte
+10-gioco-domino#2e4cac32,Domino · partita,etichetta,{1} nel mucchio,,Lascia {1}: il programma ci mette un valore. {1} = tess(v.mucchio) | compare 2 volte
+10-gioco-domino#36876535,Domino · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.smazzata
+10-gioco-domino#abf1aa4a,Domino · partita,etichetta,mano,,
+10-gioco-domino#e3cf20f1,Domino · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.obiettivo
+10-gioco-domino#4f15dd78,Domino · partita,etichetta,{1} in mano,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(e.conti[seat])
+10-gioco-domino#506b8d73,Domino · partita,etichetta,in mano,,
+10-gioco-domino#d13d9e06,Domino · partita,etichetta,tessera,,
+10-gioco-domino#e1ea1133,Domino · partita,etichetta,tessere,,
+10-gioco-domino#429e86f7,Domino · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.punti[seat])
+10-gioco-domino#2ea7424a,Domino · partita,frase,La prima tessera apre la fila,,
+10-gioco-domino#a14eddce,Domino · partita,etichetta,Pari: nessuno segna,,
+10-gioco-domino#b41d13c3,Domino · partita,etichetta,Gioco bloccato,,
+10-gioco-domino#a104eb5f,Domino · partita,etichetta,prendi,,
+10-gioco-domino#6feaf4fc,Domino · partita,etichetta,{1} prende,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, e.chi))"
+10-gioco-domino#a86cf31e,Domino · partita,voce per lettore di schermo,La fila,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-domino#d5ce41a7,Domino · partita,etichetta,Stai guardando,,
+10-gioco-domino#d2a802c3,Domino · partita,etichetta,Fine della mano,,
+10-gioco-domino#84b86443,Domino · partita,pulsante,Prossima mano,,pulsante: al massimo 2 parole
+10-gioco-domino#e9b4e67b,Domino · partita,domanda,Da che parte?,,
+10-gioco-domino#475fbfbf,Domino · partita,etichetta,Tocca a te,,
+10-gioco-domino#19a09770,Domino · partita,frase,Non puoi giocare: pesca,,
+10-gioco-domino#27c79c39,Domino · partita,etichetta,Non puoi giocare,,
+10-gioco-domino#6daa55c8,Domino · partita,pulsante,A sinistra,,pulsante: al massimo 2 parole
+10-gioco-domino#3f1a3431,Domino · partita,pulsante,A destra,,pulsante: al massimo 2 parole
+10-gioco-domino#f7164826,Domino · partita,pulsante,Passo,,pulsante: al massimo 2 parole
+10-gioco-domino#4b3b6977,Domino · partita,pulsante,Pesca,,pulsante: al massimo 2 parole
+10-gioco-domino#c54ac78a,Domino · partita,voce per lettore di schermo,Le tue tessere,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-domino#4cd5624d,Domino · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-domino#11acc8f7,Domino · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
 10-gioco-mercante-in-rete#b8a09ee7,Mercante in fiera · figure,etichetta,Lo Struzzo,,
 10-gioco-mercante-in-rete#a70b1631,Mercante in fiera · figure,etichetta,Il Fenicottero,,
 10-gioco-mercante-in-rete#863163c6,Mercante in fiera · figure,etichetta,Il Cigno,,
@@ -2589,6 +2812,61 @@
 10-gioco-rubamazzo#d684fcf9,Rubamazzo · partita,titolo,Patta: siete pari,,titolo: al massimo 3 parole
 10-gioco-rubamazzo#4cd5624d,Rubamazzo · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-rubamazzo#6d9ba3b1,Rubamazzo · partita,titolo,Hai perso,,titolo: al massimo 3 parole
+10-gioco-scacchi#200de70c,Scacchi · regole del motore,frase,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,,
+10-gioco-scacchi#44e7cc9a,Scacchi · regole del motore,errore,FEN non valida,,compare 2 volte | DA CONTROLLARE: forse non è un testo che si vede
+10-gioco-scacchi#f5cb7478,Scacchi · regole del motore,frase,Questa mossa non si capisce.,,compare 4 volte
+10-gioco-scacchi#6c4b33d3,Scacchi · regole del motore,frase,In quella casa non c’è un tuo pezzo.,,
+10-gioco-scacchi#9a56fbdf,Scacchi · regole del motore,frase,Adesso non puoi arroccare.,,
+10-gioco-scacchi#eff6d92c,Scacchi · regole del motore,frase,Questo pezzo non può andare lì.,,
+10-gioco-scacchi#c819ec64,Scacchi · regole del motore,frase,Il tuo re è sotto scacco: devi difenderlo.,,
+10-gioco-scacchi#3f852482,Scacchi · regole del motore,frase,Così il tuo re resterebbe sotto scacco.,,
+10-gioco-scacchi#1d95eaec,Scacchi · regole del motore,frase,"Scegli il pezzo per la promozione: donna, torre, alfiere o cavallo.",,
+10-gioco-scacchi#52129e22,Scacchi · regole del motore,frase,Questa mossa ora non si può fare.,,
+10-gioco-scacchi#c1c2b9f9,Scacchi · regole del motore,errore,La partita è finita.,,
+10-gioco-scacchi#a4018cde,Scacchi · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-scacchi#797ed1cf,Scacchi · regole del motore,errore,Adesso non puoi chiedere la patta: serve la stessa posizione per la terza volta o 50 mosse senza prese e senza mosse di pedone.,,
+10-gioco-scacchi#05ec3cff,Scacchi · regole del motore,errore,C’è già un’offerta di patta.,,
+10-gioco-scacchi#afa18591,Scacchi · regole del motore,errore,Hai già offerto la patta da poco: puoi rifarlo dopo {1} mosse.,,Lascia {1}: il programma ci mette un valore. {1} = MOSSE_TRA_OFFERTE
+10-gioco-scacchi#ec863e2a,Scacchi · regole del motore,errore,Non c’è un’offerta di patta da accettare.,,
+10-gioco-scacchi#86fb3a92,Scacchi · regole del motore,nome,Scacchi,,
+10-gioco-scacchi#469b9ec4,Scacchi · partita,domanda,abbandona?,,
+10-gioco-scacchi#7cbd0f4c,Scacchi · partita,etichetta,Bianco,,
+10-gioco-scacchi#0352447e,Scacchi · partita,etichetta,Nero,,
+10-gioco-scacchi#61ca28b2,Scacchi · partita,etichetta,Scacco matto,,
+10-gioco-scacchi#06147150,Scacchi · partita,etichetta,L’altro ha abbandonato,,
+10-gioco-scacchi#9224a434,Scacchi · partita,frase,Stallo: chi deve muovere non ha mosse,,
+10-gioco-scacchi#e896e49c,Scacchi · partita,frase,Nessuno può più dare matto,,
+10-gioco-scacchi#6e4a6ce0,Scacchi · partita,etichetta,Patta d’accordo,,
+10-gioco-scacchi#f8a23875,Scacchi · partita,frase,La stessa posizione tre volte,,
+10-gioco-scacchi#4dccced3,Scacchi · partita,frase,50 mosse senza prese e senza pedoni,,
+10-gioco-scacchi#121a6409,Scacchi · partita,voce per lettore di schermo,Ultima mossa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(v.last.scritta) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scacchi#ee8e83ce,Scacchi · partita,etichetta,Offre patta,,
+10-gioco-scacchi#77a2fe18,Scacchi · partita,etichetta,pezzo preso,,
+10-gioco-scacchi#eaf86a1e,Scacchi · partita,etichetta,pezzi presi,,
+10-gioco-scacchi#8fb6e4ed,Scacchi · partita,etichetta,", vuota",,
+10-gioco-scacchi#01d830b1,Scacchi · partita,etichetta,", sotto scacco",,
+10-gioco-scacchi#5f3ac87d,Scacchi · partita,etichetta,: muovi qui,,
+10-gioco-scacchi#fb844f25,Scacchi · partita,voce per lettore di schermo,Scacchiera,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scacchi#d5ce41a7,Scacchi · partita,etichetta,Stai guardando,,
+10-gioco-scacchi#c34d2f75,Scacchi · partita,domanda,Abbandoni la partita?,,
+10-gioco-scacchi#08ccecb3,Scacchi · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-scacchi#1aa0061b,Scacchi · partita,pulsante,Abbandona,,pulsante: al massimo 2 parole | compare 2 volte
+10-gioco-scacchi#6a968f23,Scacchi · partita,domanda,Che pezzo diventa?,,
+10-gioco-scacchi#6c3de538,Scacchi · partita,pulsante,Annulla,,pulsante: al massimo 2 parole
+10-gioco-scacchi#7d4e7482,Scacchi · partita,etichetta,{1} offre la patta,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.offerta)"
+10-gioco-scacchi#9bf9f675,Scacchi · partita,etichetta,Tocca dove va,,
+10-gioco-scacchi#22171cd8,Scacchi · partita,etichetta,Sei sotto scacco,,
+10-gioco-scacchi#475fbfbf,Scacchi · partita,etichetta,Tocca a te,,
+10-gioco-scacchi#eaa8ba95,Scacchi · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
+10-gioco-scacchi#694548fa,Scacchi · partita,pulsante,Accetta patta,,pulsante: al massimo 2 parole
+10-gioco-scacchi#ff8133ba,Scacchi · partita,pulsante,Chiedi patta,,pulsante: al massimo 2 parole
+10-gioco-scacchi#7c134eba,Scacchi · partita,pulsante,Offri patta,,pulsante: al massimo 2 parole
+10-gioco-scacchi#347149bb,Scacchi · partita,titolo,Patta,,titolo: al massimo 3 parole
+10-gioco-scacchi#4cd5624d,Scacchi · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-scacchi#11acc8f7,Scacchi · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
+10-gioco-scacchi#6f6fb354,Scacchi · partita,etichetta,mezzo punto,,
+10-gioco-scacchi#f4c4ee6e,Scacchi · partita,etichetta,punto,,
+10-gioco-scacchi#2aa83b7b,Scacchi · partita,etichetta,punti,,
 10-gioco-scala-40#e3fc23fa,Scala 40 · regole del motore,etichetta,una mano sola,,
 10-gioco-scala-40#3ac5baba,Scala 40 · regole del motore,frase,Lo scarto si prende solo se lo usi subito.,,
 10-gioco-scala-40#1caa8283,Scala 40 · regole del motore,frase,Lo scarto si prende solo se apri subito con quello.,,
@@ -3243,6 +3521,8 @@
 20-catalogo#47b7edeb,Catalogo · classici,frase,"Da 1 a 6 giocatori, anche a coppie.",,compare 2 volte
 20-catalogo#280498e8,Catalogo · natale,nome,Giochi di Natale,,
 20-catalogo#77fe5fd2,Catalogo · natale,frase,Fino a 30 giocatori.,,compare 2 volte
+20-catalogo#0008ab5d,Catalogo · tavolo,nome,Da tavolo,,
+20-catalogo#14cf91e7,Catalogo · tavolo,frase,"Pedine, tessere e dadi.",,compare 2 volte
 20-catalogo#f057dea9,Catalogo · presto,nome,In arrivo,,
 20-catalogo#bf4079f6,Catalogo · presto,frase,Presto.,,
 20-catalogo#caea1c8e,Catalogo · FAMIGLIE,nome,Giochi a prese,,
@@ -3257,6 +3537,10 @@
 20-catalogo#8045c473,Catalogo · FAMIGLIE,frase,Si gioca con i gettoni.,,
 20-catalogo#bb8bf162,Catalogo · FAMIGLIE,nome,Da soli,,
 20-catalogo#8d09ad35,Catalogo · FAMIGLIE,frase,Un mazzo e nessun altro al tavolo.,,
+20-catalogo#c3a8a37a,Catalogo · FAMIGLIE,nome,Sul tavoliere,,
+20-catalogo#4faea69c,Catalogo · FAMIGLIE,frase,Si muovono i pezzi: niente è nascosto.,,
+20-catalogo#e9323b08,Catalogo · FAMIGLIE,nome,Tessere e dadi,,
+20-catalogo#6fc08ed6,Catalogo · FAMIGLIE,frase,Tessere da accostare e dadi da lanciare.,,
 20-catalogo#4419de8c,Catalogo · DIFFICOLTA,nome,Facile,,
 20-catalogo#25b0b700,Catalogo · DIFFICOLTA,frase,Si impara in 2 minuti.,,
 20-catalogo#0c77aeec,Catalogo · DIFFICOLTA,nome,Media,,
@@ -3272,6 +3556,11 @@
 20-catalogo#789577ef,Catalogo · MAZZI,etichetta,Domande di Desco,,
 20-catalogo#79cf7a74,Catalogo · MAZZI,etichetta,Senza carte,,
 20-catalogo#c693ff3a,Catalogo · MAZZI,frase,300 parole di Desco,,
+20-catalogo#c9d07395,Catalogo · MAZZI,frase,Damiera e 24 pedine,,
+20-catalogo#2377db63,Catalogo · MAZZI,frase,Scacchiera e 32 pezzi,,
+20-catalogo#ff950add,Catalogo · MAZZI,frase,"Tavoliere, 30 pedine e 2 dadi",,
+20-catalogo#597604d0,Catalogo · MAZZI,etichetta,28 tessere,,
+20-catalogo#ba6e1bd7,Catalogo · MAZZI,etichetta,Sei dadi,,
 20-catalogo#1b9c6239,Catalogo · Briscola,nome,Briscola,,
 20-catalogo#ae78ac1b,Catalogo · Briscola,frase del gioco,Tre carte in mano. La briscola batte gli altri semi.,,
 20-catalogo#c39ec281,Catalogo · Scopa,nome,Scopa,,
@@ -3304,7 +3593,7 @@
 20-catalogo#9c193b27,Catalogo · Mercante in fiera,frase del gioco,Compri e vendi carte all’asta. I premi vanno a chi ha le carte estratte.,,
 20-catalogo#3f30724e,Catalogo · Asino,nome,Asino,,
 20-catalogo#2b36674a,Catalogo · Asino,frase del gioco,Scarta le coppie e pesca una carta coperta dal vicino. Chi resta con la carta spaiata è l’asino.,,
-20-catalogo#dcb08a4c,Catalogo · Asino,frase,da 2 a 8,,compare 3 volte
+20-catalogo#dcb08a4c,Catalogo · Asino,frase,da 2 a 8,,compare 4 volte
 20-catalogo#2aa36347,Catalogo · Trentuno,nome,Trentuno,,
 20-catalogo#fc3e8503,Catalogo · Trentuno,frase del gioco,Tre carte dello stesso seme per arrivare a 31. Chi bussa chiude il giro: il più basso perde una vita.,,
 20-catalogo#f0c7c036,Catalogo · Gioco dell’oca,nome,Gioco dell’oca,,
@@ -3321,18 +3610,19 @@
 20-catalogo#fbdb14e6,Catalogo · Briscola chiamata,frase del gioco,In cinque. Chi vince l’asta chiama una carta: chi ce l’ha è il suo compagno segreto.,,
 20-catalogo#dbc5874c,Catalogo · Solitario,nome,Solitario,,
 20-catalogo#8da00af2,Catalogo · Solitario,frase del gioco,"Sette colonne di carte da sciogliere. Porti ogni seme sulla sua base, dall’asso al re.",,
+20-catalogo#95b39d80,Catalogo · Dama,nome,Dama,,
+20-catalogo#dcfd4b0b,Catalogo · Dama,frase del gioco,"La dama italiana: 12 pedine a testa. Se puoi prendere, devi prendere.",,
+20-catalogo#86fb3a92,Catalogo · Scacchi,nome,Scacchi,,
+20-catalogo#fd7c8e72,Catalogo · Scacchi,frase del gioco,"La scacchiera grande sulla TV, ognuno muove dal suo telefono. Vince chi dà scacco matto.",,
+20-catalogo#ed0bf98f,Catalogo · Domino,nome,Domino,,
+20-catalogo#fa7f7969,Catalogo · Domino,frase del gioco,"Attacchi una tessera alla fila, numero con numero. La fila sulla TV, le tue tessere sul telefono.",,
+20-catalogo#b1f8ca33,Catalogo · Backgammon,nome,Backgammon,,
+20-catalogo#de10b0a6,Catalogo · Backgammon,frase del gioco,Due dadi e 15 pedine: portale a casa e falle uscire prima dell’altro.,,
+20-catalogo#c3f614ea,Catalogo · Diecimila,nome,Diecimila,,
+20-catalogo#1c2f5f6b,Catalogo · Diecimila,frase del gioco,Sei dadi: tieni quelli che fanno punti e decidi se rilanciare. Un lancio a vuoto e perdi il turno.,,
 20-catalogo#b9f09bde,Catalogo · ramino,nome,Ramino,,
 20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,
 20-catalogo#ad0ac460,Catalogo · ramino,frase del gioco,"Pesca, cala scale e tris, scarta. Con il mazzo francese.",,
-20-catalogo#8b67e616,Catalogo · dama,nome,Dama italiana,,
-20-catalogo#0008ab5d,Catalogo · dama,etichetta,Da tavolo,,compare 4 volte
-20-catalogo#aba269f4,Catalogo · dama,frase del gioco,"La damiera sulla TV, le mosse dal telefono.",,
-20-catalogo#86fb3a92,Catalogo · scacchi,nome,Scacchi,,
-20-catalogo#316263ef,Catalogo · scacchi,frase del gioco,"La scacchiera grande sulla TV, ognuno muove dal suo telefono.",,
-20-catalogo#b1f8ca33,Catalogo · backgammon,nome,Backgammon,,
-20-catalogo#f77250a5,Catalogo · backgammon,frase del gioco,Dadi e pedine: porta fuori le tue prima dell’avversario.,,
-20-catalogo#ed0bf98f,Catalogo · domino,nome,Domino,,
-20-catalogo#a7a0265d,Catalogo · domino,frase del gioco,"Le tessere in mano sul telefono, la fila sul tavolo.",,
 20-catalogo#abbe75ad,Catalogo · durataTesto,etichetta,circa {1} minuti,,Lascia {1}: il programma ci mette un valore. {1} = n
 30-regole-asino#60abfdc6,Regole · Asino,regola da ricordare,"La carta del vicino si pesca coperta: non la scegli, la trovi.",,
 30-regole-asino#b9ee9b72,Regole · Asino,riga dell’esempio,Scarti i due sette. Restano il re e il 4.,,"una riga sola, al massimo 12 parole"
@@ -3366,6 +3656,48 @@
 30-regole-asino#bfe92e88,Regole · Asino,parola del gioco,"due carte dello stesso valore, di qualunque seme.",,
 30-regole-asino#d569ac8d,Regole · Asino,parola del gioco,Salvo,,
 30-regole-asino#3fb63e96,Regole · Asino,parola del gioco,chi ha finito le carte.,,
+30-regole-backgammon#46eca8ec,Regole · Backgammon,regola da ricordare,Una pedina sola si può colpire. Due pedine insieme sono al sicuro.,,
+30-regole-backgammon#2b9d4bf2,Regole · Backgammon,passo con l’icona,"In due, 15 pedine a testa.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-backgammon#c91c3ccd,Regole · Backgammon,passo con l’icona,Lanci due dadi e muovi le pedine verso casa.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-backgammon#1444f1f2,Regole · Backgammon,passo con l’icona,Non entri dove l’altro ha due pedine o più.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-backgammon#923d6155,Regole · Backgammon,passo con l’icona,Colpisci la pedina sola: torna sulla barra.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-backgammon#93e7c254,Regole · Backgammon,passo con l’icona,Vince chi fa uscire tutte le pedine.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-backgammon#65da118c,Regole · Backgammon,voce della tabellina,Partita semplice,,poche parole: sta sotto un disegno piccolo
+30-regole-backgammon#89057814,Regole · Backgammon,voce della tabellina,Gammon,,poche parole: sta sotto un disegno piccolo
+30-regole-backgammon#b1f8ca33,Regole · Backgammon,voce della tabellina,Backgammon,,poche parole: sta sotto un disegno piccolo
+30-regole-backgammon#3a563bb9,Regole · Backgammon,regola,"Il tavoliere ha 24 punte. I due muovono in versi opposti, ognuno verso la sua casa: le ultime 6 punte.",,regola: circa 20 parole al massimo
+30-regole-backgammon#bf83c8bb,Regole · Backgammon,regola,A turno lanci due dadi. Ogni dado muove una pedina di quei passi.,,regola: circa 20 parole al massimo
+30-regole-backgammon#56f0f0a8,Regole · Backgammon,regola,Quando tutte le tue pedine sono in casa cominci a farle uscire. Vince chi le fa uscire tutte e 15 per primo.,,regola: circa 20 parole al massimo
+30-regole-backgammon#5ab41434,Regole · Backgammon,titolo di regola,Muovere,,titolo: da 1 a 3 parole
+30-regole-backgammon#f4534a59,Regole · Backgammon,regola,"Per cominciare si lancia un dado a testa. Chi fa di più muove per primo, con quei due numeri.",,regola: circa 20 parole al massimo
+30-regole-backgammon#9d0560c1,Regole · Backgammon,regola,Puoi usare tutti e due i dadi sulla stessa pedina.,,regola: circa 20 parole al massimo
+30-regole-backgammon#5dfd83d9,Regole · Backgammon,regola,"Puoi arrivare su una punta vuota, su una tua, o su una con una sola pedina dell’altro.",,regola: circa 20 parole al massimo
+30-regole-backgammon#871d2f23,Regole · Backgammon,regola,Una punta con due o più pedine dell’altro è chiusa.,,regola: circa 20 parole al massimo
+30-regole-backgammon#4c2c8c23,Regole · Backgammon,regola,Con un doppio muovi quattro volte quel numero.,,regola: circa 20 parole al massimo
+30-regole-backgammon#9650ef5a,Regole · Backgammon,regola,"Devi usare tutti e due i dadi, se puoi. Se puoi usarne solo uno, deve essere il più alto.",,regola: circa 20 parole al massimo
+30-regole-backgammon#36720a59,Regole · Backgammon,regola,"Se non puoi muovere, passi.",,regola: circa 20 parole al massimo
+30-regole-backgammon#d0ff5765,Regole · Backgammon,titolo di regola,Colpire,,titolo: da 1 a 3 parole
+30-regole-backgammon#636adde4,Regole · Backgammon,regola,"Se arrivi su una pedina sola dell’altro, la colpisci: va sulla barra.",,regola: circa 20 parole al massimo
+30-regole-backgammon#e62ec8ad,Regole · Backgammon,regola,"Chi ha pedine sulla barra deve prima farle rientrare, nella casa dell’altro.",,regola: circa 20 parole al massimo
+30-regole-backgammon#2817c2bc,Regole · Backgammon,regola,"Rientri sulla punta che dice il dado, se non è chiusa.",,regola: circa 20 parole al massimo
+30-regole-backgammon#f2079f3f,Regole · Backgammon,titolo di regola,Uscire,,titolo: da 1 a 3 parole
+30-regole-backgammon#ff2f4f92,Regole · Backgammon,regola,Fai uscire una pedina dalla punta che dice il dado.,,regola: circa 20 parole al massimo
+30-regole-backgammon#57d9e621,Regole · Backgammon,regola,"Se su quella punta non ne hai, muovi una pedina da una punta più alta.",,regola: circa 20 parole al massimo
+30-regole-backgammon#5056b5f5,Regole · Backgammon,regola,"Se non ne hai nemmeno più in alto, fai uscire la pedina più lontana.",,regola: circa 20 parole al massimo
+30-regole-backgammon#2ebc56fd,Regole · Backgammon,titolo di regola,I punti,,titolo: da 1 a 3 parole
+30-regole-backgammon#3832dd10,Regole · Backgammon,regola,Partita semplice: 1 punto.,,regola: circa 20 parole al massimo
+30-regole-backgammon#1371c20b,Regole · Backgammon,regola,Gammon: l’altro non ha fatto uscire nessuna pedina. Vale 2 punti.,,regola: circa 20 parole al massimo
+30-regole-backgammon#c83a6eaa,Regole · Backgammon,regola,Backgammon: in più l’altro ha una pedina sulla barra o nella tua casa. Vale 3 punti.,,regola: circa 20 parole al massimo
+30-regole-backgammon#2596648e,Regole · Backgammon,parola del gioco,Punta,,
+30-regole-backgammon#fe1867e0,Regole · Backgammon,parola del gioco,uno dei 24 triangoli del tavoliere.,,
+30-regole-backgammon#9ea949c3,Regole · Backgammon,parola del gioco,Casa,,
+30-regole-backgammon#3db99fa7,Regole · Backgammon,parola del gioco,le ultime 6 punte del tuo percorso.,,
+30-regole-backgammon#0c93167a,Regole · Backgammon,parola del gioco,Barra,,
+30-regole-backgammon#f073cfde,Regole · Backgammon,parola del gioco,la striscia in mezzo: lì aspettano le pedine colpite.,,
+30-regole-backgammon#13e5eae6,Regole · Backgammon,parola del gioco,Passi,,
+30-regole-backgammon#79374af5,Regole · Backgammon,parola del gioco,quanti punti di dado ti mancano per far uscire tutto.,,
+30-regole-backgammon#dc1ceda5,Regole · Backgammon,fonte,Backgammon Galore · Rules of Backgammon,,
+30-regole-backgammon#f47e15f8,Regole · Backgammon,fonte,Wikipedia in inglese · Backgammon,,
 30-regole-briscola#4a628068,Regole · Briscola,regola da ricordare,Non devi rispondere al seme: puoi giocare la carta che vuoi.,,
 30-regole-briscola#492cfb2f,Regole · Briscola,riga dell’esempio,Briscola bastoni: il due batte l’asso di coppe.,,"una riga sola, al massimo 12 parole"
 30-regole-briscola#1b9c6239,Regole · Briscola,nome nell’esempio,Briscola,,compare 4 volte
@@ -3577,6 +3909,108 @@
 30-regole-cucu#4ac9ef7f,Regole · Cucù,parola del gioco,Mazziere,,
 30-regole-cucu#4d01ec50,Regole · Cucù,parola del gioco,chi dà le carte e gioca per ultimo.,,
 30-regole-cucu#bcdd9058,Regole · Cucù,regola,Cuckoo (Cucù),,regola: circa 20 parole al massimo
+30-regole-dama#bf4fb072,Regole · Dama,regola da ricordare,"Se puoi prendere, devi prendere. E la pedina non prende la dama.",,
+30-regole-dama#f776f553,Regole · Dama,passo con l’icona,"In due: uno con il Bianco, uno con il Nero.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#9305978f,Regole · Dama,passo con l’icona,Muove per primo il Bianco.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#c96b4f64,Regole · Dama,passo con l’icona,"La pedina va in avanti, di una casella.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#98f99c32,Regole · Dama,passo con l’icona,Prendi saltando il pezzo vicino.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#0ced9045,Regole · Dama,passo con l’icona,Vince chi prende tutto o blocca l’altro.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-dama#e7ed5978,Regole · Dama,regola,Ognuno ha 12 pedine sulle caselle scure. Muove per primo il Bianco.,,regola: circa 20 parole al massimo
+30-regole-dama#0f5c50f0,Regole · Dama,regola,"A turno muovi un pezzo in diagonale, di una casella. Se puoi prendere, devi prendere.",,regola: circa 20 parole al massimo
+30-regole-dama#842cdadc,Regole · Dama,regola,Vince chi prende tutti i pezzi dell’altro o lo lascia senza mosse.,,regola: circa 20 parole al massimo
+30-regole-dama#4a4f34ca,Regole · Dama,titolo di regola,I pezzi,,titolo: da 1 a 3 parole
+30-regole-dama#7cbb7a30,Regole · Dama,regola,"La pedina muove in diagonale, solo in avanti, di una casella.",,regola: circa 20 parole al massimo
+30-regole-dama#327e3fe3,Regole · Dama,regola,La pedina che arriva sull’ultima riga diventa dama.,,regola: circa 20 parole al massimo
+30-regole-dama#c1336a1d,Regole · Dama,regola,"La dama muove in diagonale di una casella, avanti e indietro.",,regola: circa 20 parole al massimo
+30-regole-dama#027dac4a,Regole · Dama,titolo di regola,La presa,,titolo: da 1 a 3 parole
+30-regole-dama#f48c3ebb,Regole · Dama,regola,"Prendi saltando un pezzo dell’altro che ti sta vicino, se la casella dietro è libera.",,regola: circa 20 parole al massimo
+30-regole-dama#a87ac758,Regole · Dama,regola,Dalla casella dove arrivi continui a prendere finché puoi.,,regola: circa 20 parole al massimo
+30-regole-dama#2ccf48e3,Regole · Dama,regola,La pedina prende solo in avanti e non prende la dama.,,regola: circa 20 parole al massimo
+30-regole-dama#f7f19488,Regole · Dama,regola,La dama prende in tutte le direzioni.,,regola: circa 20 parole al massimo
+30-regole-dama#712bc82c,Regole · Dama,titolo di regola,Quale presa,,titolo: da 1 a 3 parole
+30-regole-dama#3ac21d7f,Regole · Dama,regola,Devi prendere il maggior numero di pezzi.,,regola: circa 20 parole al massimo
+30-regole-dama#e0908334,Regole · Dama,regola,"A parità, devi prendere con la dama.",,regola: circa 20 parole al massimo
+30-regole-dama#1e566ab0,Regole · Dama,regola,"A parità, devi prendere più dame.",,regola: circa 20 parole al massimo
+30-regole-dama#77fb7051,Regole · Dama,regola,"A parità, la presa dove incontri prima una dama.",,regola: circa 20 parole al massimo
+30-regole-dama#226d7ec9,Regole · Dama,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-dama#89af6cd7,Regole · Dama,regola,Perde chi resta senza pezzi o non può più muovere.,,regola: circa 20 parole al massimo
+30-regole-dama#4fe0c718,Regole · Dama,regola,"È patta se siete d’accordo, se la stessa posizione torna tre volte, o dopo 40 mosse a testa senza prese e senza muovere pedine.",,regola: circa 20 parole al massimo
+30-regole-dama#6818f7d4,Regole · Dama,parola del gioco,Pedina,,
+30-regole-dama#1c1de51d,Regole · Dama,parola del gioco,il pezzo semplice: va solo in avanti.,,
+30-regole-dama#95b39d80,Regole · Dama,parola del gioco,Dama,,
+30-regole-dama#03a91910,Regole · Dama,parola del gioco,la pedina arrivata in fondo: va anche indietro.,,
+30-regole-dama#347149bb,Regole · Dama,parola del gioco,Patta,,
+30-regole-dama#a448348d,Regole · Dama,parola del gioco,la partita finisce pari.,,
+30-regole-dama#e6dcf7f8,Regole · Dama,fonte,Wikipedia in inglese · Italian draughts,,
+30-regole-diecimila#ca6883a7,Regole · Diecimila,regola da ricordare,Un lancio senza punti ti fa perdere tutti i punti del turno.,,
+30-regole-diecimila#ddb0e404,Regole · Diecimila,passo con l’icona,"Da 2 a 8, ognuno per sé.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-diecimila#96a10341,Regole · Diecimila,passo con l’icona,Lanci sei dadi.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-diecimila#f4e6138d,Regole · Diecimila,passo con l’icona,"Tieni i dadi che fanno punti: 1, 5 e tris.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-diecimila#994e6097,Regole · Diecimila,passo con l’icona,"Ti fermi e segni, o rilanci gli altri dadi.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-diecimila#5604649b,Regole · Diecimila,passo con l’icona,Vince chi arriva a 10 000.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-diecimila#f2d32030,Regole · Diecimila,voce della tabellina,Ogni 1,,poche parole: sta sotto un disegno piccolo
+30-regole-diecimila#a555aa86,Regole · Diecimila,voce della tabellina,Ogni 5,,poche parole: sta sotto un disegno piccolo
+30-regole-diecimila#bd2e77c2,Regole · Diecimila,voce della tabellina,Tre 1,,poche parole: sta sotto un disegno piccolo
+30-regole-diecimila#1d973f5c,Regole · Diecimila,voce della tabellina,Tre dadi uguali,,poche parole: sta sotto un disegno piccolo
+30-regole-diecimila#914a00f3,Regole · Diecimila,regola,"Tre 4 valgono 400, tre 6 valgono 600.",,regola: circa 20 parole al massimo
+30-regole-diecimila#7f681d4a,Regole · Diecimila,regola,Al tuo turno lanci sei dadi e metti da parte almeno un dado che fa punti.,,regola: circa 20 parole al massimo
+30-regole-diecimila#35b1fad4,Regole · Diecimila,regola,"Scegli: ti fermi e segni i punti del turno, o rilanci i dadi rimasti. Se un lancio non fa punti, perdi i punti del turno.",,regola: circa 20 parole al massimo
+30-regole-diecimila#d458fb4d,Regole · Diecimila,regola,Vince chi arriva per primo a 10 000 punti.,,regola: circa 20 parole al massimo
+30-regole-diecimila#2ebc56fd,Regole · Diecimila,titolo di regola,I punti,,titolo: da 1 a 3 parole
+30-regole-diecimila#30575235,Regole · Diecimila,regola,Ogni 1 vale 100. Ogni 5 vale 50.,,regola: circa 20 parole al massimo
+30-regole-diecimila#8c948abc,Regole · Diecimila,regola,Tre dadi uguali nello stesso lancio valgono cento volte il numero: tre 4 valgono 400.,,regola: circa 20 parole al massimo
+30-regole-diecimila#c824e617,Regole · Diecimila,regola,Tre 1 valgono 1000.,,regola: circa 20 parole al massimo
+30-regole-diecimila#68c9b4a0,Regole · Diecimila,regola,Gli altri dadi da soli non valgono niente.,,regola: circa 20 parole al massimo
+30-regole-diecimila#cfff5a54,Regole · Diecimila,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-diecimila#5ba0a15c,Regole · Diecimila,regola,Dopo ogni lancio devi mettere da parte almeno un dado a punti.,,regola: circa 20 parole al massimo
+30-regole-diecimila#a90f9e09,Regole · Diecimila,regola,I dadi messi da parte non si rilanciano.,,regola: circa 20 parole al massimo
+30-regole-diecimila#7aa807f4,Regole · Diecimila,regola,"Mano piena: se tutti e sei i dadi hanno fatto punti, li rilanci tutti e sei e i punti del turno restano.",,regola: circa 20 parole al massimo
+30-regole-diecimila#9bb67416,Regole · Diecimila,regola,I dadi fanno tris solo dentro lo stesso lancio.,,regola: circa 20 parole al massimo
+30-regole-diecimila#226d7ec9,Regole · Diecimila,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-diecimila#4cb4ed4e,Regole · Diecimila,regola,Vince chi si ferma con 10 000 punti o più.,,regola: circa 20 parole al massimo
+30-regole-diecimila#afa413e0,Regole · Diecimila,parola del gioco,Tris,,
+30-regole-diecimila#ffede215,Regole · Diecimila,parola del gioco,tre dadi uguali nello stesso lancio.,,
+30-regole-diecimila#0bead7ee,Regole · Diecimila,parola del gioco,Mano piena,,
+30-regole-diecimila#0ef35975,Regole · Diecimila,parola del gioco,tutti e sei i dadi a punti: si rilanciano tutti.,,
+30-regole-diecimila#61848ad0,Regole · Diecimila,parola del gioco,Traguardo,,
+30-regole-diecimila#cf5b8c1d,Regole · Diecimila,parola del gioco,i punti che servono per vincere.,,
+30-regole-diecimila#2efd5199,Regole · Diecimila,fonte,Wikipedia in inglese · Dice 10000,,
+30-regole-domino#39739252,Regole · Domino,regola da ricordare,Attacchi solo una tessera con il numero uguale a un estremo della fila.,,
+30-regole-domino#5843a569,Regole · Domino,passo con l’icona,"Da 2 a 4, ognuno per sé.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#102cac72,Regole · Domino,passo con l’icona,"7 tessere a testa in due, 5 in tre o in quattro.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#cfc09f2b,Regole · Domino,passo con l’icona,A turno attacchi una tessera a un estremo della fila.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#03a033b1,Regole · Domino,passo con l’icona,"Se non puoi, peschi dal mucchio.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#cb93c09e,Regole · Domino,passo con l’icona,Chi finisce le tessere segna i punti degli altri.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#6e094fc4,Regole · Domino,voce della tabellina,Ogni tessera rimasta,,poche parole: sta sotto un disegno piccolo
+30-regole-domino#759803cb,Regole · Domino,valore nella tabellina,i suoi numeri,,
+30-regole-domino#bc7d20ea,Regole · Domino,regola,La tessera 6 e 4 vale 10 punti per chi vince la mano.,,regola: circa 20 parole al massimo
+30-regole-domino#345adb30,Regole · Domino,regola,"In due prendi 7 tessere, in tre o in quattro 5. Le altre restano coperte: sono il mucchio.",,regola: circa 20 parole al massimo
+30-regole-domino#6587be17,Regole · Domino,regola,"A turno attacchi una tessera a uno dei due estremi della fila, numero contro numero. Se non puoi, peschi dal mucchio.",,regola: circa 20 parole al massimo
+30-regole-domino#a3856f83,Regole · Domino,regola,"La mano finisce quando uno gioca l’ultima tessera, o quando nessuno può più giocare. Si contano i punti e si dà un’altra mano.",,regola: circa 20 parole al massimo
+30-regole-domino#cfff5a54,Regole · Domino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-domino#ee1928a6,Regole · Domino,regola,Chi comincia la mano mette in tavola una tessera.,,regola: circa 20 parole al massimo
+30-regole-domino#48ca8960,Regole · Domino,regola,Se non puoi giocare peschi finché trovi una tessera buona. Le ultime 2 del mucchio non si pescano: allora passi.,,regola: circa 20 parole al massimo
+30-regole-domino#4bcece31,Regole · Domino,regola,La tessera si attacca con il numero uguale a quello dell’estremo.,,regola: circa 20 parole al massimo
+30-regole-domino#ab1be5b6,Regole · Domino,regola,Puoi pescare anche se hai una tessera buona.,,regola: circa 20 parole al massimo
+30-regole-domino#0be23c64,Regole · Domino,regola,Chi comincia la mano gioca la tessera che vuole.,,regola: circa 20 parole al massimo
+30-regole-domino#2ebc56fd,Regole · Domino,titolo di regola,I punti,,titolo: da 1 a 3 parole
+30-regole-domino#7e60c02e,Regole · Domino,regola,Ogni tessera vale la somma dei suoi due numeri.,,regola: circa 20 parole al massimo
+30-regole-domino#30ddaf82,Regole · Domino,regola,Chi gioca l’ultima tessera segna i punti rimasti in mano agli altri.,,regola: circa 20 parole al massimo
+30-regole-domino#b91d0af6,Regole · Domino,regola,A gioco bloccato vince la mano chi ha meno punti in mano: segna i punti degli altri meno i suoi.,,regola: circa 20 parole al massimo
+30-regole-domino#c66c6206,Regole · Domino,regola,"Se i punti più bassi sono pari, non segna nessuno.",,regola: circa 20 parole al massimo
+30-regole-domino#226d7ec9,Regole · Domino,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-domino#393c0bc5,Regole · Domino,regola,Vince chi arriva per primo ai punti scelti dal tavolo (di solito 100).,,regola: circa 20 parole al massimo
+30-regole-domino#26ba9f82,Regole · Domino,regola,La mano dopo la comincia il giocatore seguente.,,regola: circa 20 parole al massimo
+30-regole-domino#c4e1b746,Regole · Domino,parola del gioco,Tessera,,
+30-regole-domino#11061981,Regole · Domino,parola del gioco,"il pezzo del domino, con due numeri da 0 a 6.",,
+30-regole-domino#2218fcce,Regole · Domino,parola del gioco,Doppio,,
+30-regole-domino#b45bddb9,Regole · Domino,parola del gioco,la tessera con due numeri uguali.,,
+30-regole-domino#f235f9ad,Regole · Domino,parola del gioco,Mucchio,,
+30-regole-domino#03fe6f2c,Regole · Domino,parola del gioco,le tessere coperte da cui si pesca.,,
+30-regole-domino#b41d13c3,Regole · Domino,parola del gioco,Gioco bloccato,,
+30-regole-domino#f4593b5e,Regole · Domino,parola del gioco,nessuno può più attaccare una tessera.,,
+30-regole-domino#1266b7a1,Regole · Domino,fonte,pagat · Draw Dominoes,,
+30-regole-domino#19ea02f6,Regole · Domino,fonte,pagat · Block Dominoes,,
 30-regole-mercante-in-rete#b8ed2c38,Regole · Mercante in fiera,regola da ricordare,"Quando il mercante scopre una figura, chi ha la gemella la perde. Le carte che restano alla fine prendono i premi.",,
 30-regole-mercante-in-rete#570f5c31,Regole · Mercante in fiera,passo con l’icona,Ricevi carte figura e gettoni. Una parte dei gettoni va nei premi.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-mercante-in-rete#6ecc9193,Regole · Mercante in fiera,passo con l’icona,Il mercante mette all’asta le carte avanzate.,,"passo in vista: una riga, al massimo 13 parole"
@@ -3815,6 +4249,43 @@
 30-regole-rubamazzo#5279b8ef,Regole · Rubamazzo,parola del gioco,prendere tutto il mazzetto di un altro con la carta uguale alla sua cima.,,
 30-regole-rubamazzo#0e387d44,Regole · Rubamazzo,regola,Stealing Bundles (Rubamazzo),,regola: circa 20 parole al massimo
 30-regole-rubamazzo#efad71cf,Regole · Rubamazzo,regola,Rubamazzetto,,regola: circa 20 parole al massimo
+30-regole-scacchi#c357015a,Regole · Scacchi,regola da ricordare,Non puoi mai lasciare il tuo re sotto scacco.,,
+30-regole-scacchi#f776f553,Regole · Scacchi,passo con l’icona,"In due: uno con il Bianco, uno con il Nero.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#42d43dfd,Regole · Scacchi,passo con l’icona,"Muove per primo il Bianco, poi una mossa a testa.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#c34e9277,Regole · Scacchi,passo con l’icona,Prendi andando sulla casa di un pezzo dell’altro.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#e1d48ccb,Regole · Scacchi,passo con l’icona,Scacco: il re è attaccato e si deve salvare.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#ff4e7b72,Regole · Scacchi,passo con l’icona,Vince chi dà scacco matto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#3bdfd742,Regole · Scacchi,regola,"Ognuno ha 16 pezzi: re, donna, 2 torri, 2 alfieri, 2 cavalli e 8 pedoni. Muove per primo il Bianco.",,regola: circa 20 parole al massimo
+30-regole-scacchi#afaa0336,Regole · Scacchi,regola,"A turno muovi un pezzo. Se arrivi su una casa con un pezzo dell’altro, lo prendi. Se il tuo re è sotto scacco, devi toglierlo dallo scacco.",,regola: circa 20 parole al massimo
+30-regole-scacchi#bc23b3c2,Regole · Scacchi,regola,Vinci con lo scacco matto: il re dell’altro è sotto scacco e nessuna mossa lo salva.,,regola: circa 20 parole al massimo
+30-regole-scacchi#4a4f34ca,Regole · Scacchi,titolo di regola,I pezzi,,titolo: da 1 a 3 parole
+30-regole-scacchi#ee3556fa,Regole · Scacchi,regola,"Il re muove di una casa, in ogni direzione.",,regola: circa 20 parole al massimo
+30-regole-scacchi#1b4b09b0,Regole · Scacchi,regola,"La donna muove in riga, in colonna e in diagonale, di quante case vuole.",,regola: circa 20 parole al massimo
+30-regole-scacchi#747604de,Regole · Scacchi,regola,La torre muove in riga e in colonna. L’alfiere muove in diagonale.,,regola: circa 20 parole al massimo
+30-regole-scacchi#efd7455c,Regole · Scacchi,regola,Il cavallo muove a «L»: due case in un verso e una di lato. È l’unico che salta gli altri pezzi.,,regola: circa 20 parole al massimo
+30-regole-scacchi#c76c84d4,Regole · Scacchi,regola,"Il pedone avanza di una casa. Alla sua prima mossa può avanzare di due. Prende solo in diagonale, in avanti.",,regola: circa 20 parole al massimo
+30-regole-scacchi#8505bd5d,Regole · Scacchi,titolo di regola,Mosse speciali,,titolo: da 1 a 3 parole
+30-regole-scacchi#ebbe1f36,Regole · Scacchi,regola,"Promozione: il pedone che arriva in fondo diventa donna, torre, alfiere o cavallo. Scegli tu.",,regola: circa 20 parole al massimo
+30-regole-scacchi#a07b81b4,Regole · Scacchi,regola,Arrocco: il re va di due case verso una torre e la torre lo scavalca. Solo se re e torre non hanno mai mosso e tra loro non c’è niente.,,regola: circa 20 parole al massimo
+30-regole-scacchi#7899beb8,Regole · Scacchi,regola,"Non puoi arroccare se il re è sotto scacco, o se passa o arriva su una casa attaccata.",,regola: circa 20 parole al massimo
+30-regole-scacchi#77cbac70,Regole · Scacchi,regola,"Presa al varco: un pedone avanza di due case e finisce accanto a un tuo pedone. Puoi prenderlo come se avesse fatto un passo solo, ma solo subito.",,regola: circa 20 parole al massimo
+30-regole-scacchi#226d7ec9,Regole · Scacchi,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-scacchi#51e903b1,Regole · Scacchi,regola,Scacco matto: vince chi lo dà. Vince anche chi resta quando l’altro abbandona.,,regola: circa 20 parole al massimo
+30-regole-scacchi#713cc1b6,Regole · Scacchi,regola,Stallo: chi deve muovere non ha mosse e non è sotto scacco. È patta.,,regola: circa 20 parole al massimo
+30-regole-scacchi#6b209f2a,Regole · Scacchi,regola,"È patta anche se siete d’accordo, o se nessuno ha più i pezzi per dare matto.",,regola: circa 20 parole al massimo
+30-regole-scacchi#a74af99b,Regole · Scacchi,regola,"Puoi chiedere la patta se la stessa posizione torna per la terza volta, o dopo 50 mosse a testa senza prese e senza mosse di pedone.",,regola: circa 20 parole al massimo
+30-regole-scacchi#2ce9a5b4,Regole · Scacchi,parola del gioco,Scacco,,
+30-regole-scacchi#f2c211d7,Regole · Scacchi,parola del gioco,il re è attaccato.,,
+30-regole-scacchi#61ca28b2,Regole · Scacchi,parola del gioco,Scacco matto,,
+30-regole-scacchi#56a33a5b,Regole · Scacchi,parola del gioco,il re è attaccato e non si può salvare.,,
+30-regole-scacchi#347149bb,Regole · Scacchi,parola del gioco,Patta,,
+30-regole-scacchi#a448348d,Regole · Scacchi,parola del gioco,la partita finisce pari.,,
+30-regole-scacchi#6d9b2905,Regole · Scacchi,parola del gioco,Stallo,,
+30-regole-scacchi#ce907940,Regole · Scacchi,parola del gioco,"nessuna mossa possibile, senza scacco: patta.",,
+30-regole-scacchi#1fc029c8,Regole · Scacchi,parola del gioco,Arrocco,,
+30-regole-scacchi#3780fe2a,Regole · Scacchi,parola del gioco,la mossa che sposta insieme re e torre.,,
+30-regole-scacchi#75fb784e,Regole · Scacchi,fonte,FIDE · Laws of Chess,,
+30-regole-scacchi#3f9873f8,Regole · Scacchi,fonte,Wikipedia · Regole degli scacchi,,
 30-regole-scala-40#c6bc5c3d,Regole · Scala 40,regola da ricordare,La prima volta che cali devi aprire: giochi che valgono almeno 40 punti.,,
 30-regole-scala-40#c6a6e7d2,Regole · Scala 40,riga dell’esempio,30 + 18 fa 48: puoi aprire.,,"una riga sola, al massimo 12 parole"
 30-regole-scala-40#afa413e0,Regole · Scala 40,nome nell’esempio,Tris,,compare 2 volte
@@ -4180,6 +4651,11 @@
 35-prova-asino#0e91ffa2,Giro di prova · Asino,frase,"Pesca una carta coperta da {1}. Se fa coppia con una delle tue, la scarti.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.from)"
 35-prova-asino#ffeb253e,Giro di prova · Asino,frase,"Ora gli altri pescano, uno dopo l’altro.",,
 35-prova-asino#fa8c6fc5,Giro di prova · Asino,frase,"Chi finisce le carte è salvo. Chi resta con l’ultima, quella senza gemella, è l’asino.",,
+35-prova-backgammon#7403f65a,Giro di prova · Backgammon,frase,"Quindici pedine a testa. Le tue vanno verso la tua casa, in basso a destra; quelle dell’altro nel verso opposto.",,
+35-prova-backgammon#a86cf067,Giro di prova · Backgammon,frase,"Si lancia un dado a testa: chi fa di più comincia, con quei due dadi. Tocca «Lancia».",,
+35-prova-backgammon#30cf8c0f,Giro di prova · Backgammon,frase,Ora tocca all’altro.,,
+35-prova-backgammon#4c6edab7,Giro di prova · Backgammon,frase,"Tocca a te. Se ci sono i dadi, tocca una pedina accesa: avanza di quanti punti dice un dado. Se no, tocca «Lancia».",,
+35-prova-backgammon#ae8dd753,Giro di prova · Backgammon,frase,Due pedine insieme chiudono la punta. Una pedina sola si può colpire: torna sulla barra. Vince chi fa uscire per primo tutte le pedine.,,
 35-prova-briscola#33b7f602,Giro di prova · Briscola,frase,La carta sotto il mazzo dice la briscola: {1}. Batte gli altri semi.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[suitOf(st.view.briscola)]
 35-prova-briscola#21d2f178,Giro di prova · Briscola,frase,Le tue 3 carte. Ne giochi una per volta.,,
 35-prova-briscola#37a455b8,Giro di prova · Briscola,frase,Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
@@ -4257,6 +4733,19 @@
 35-prova-cucu#b71a2c6e,Giro di prova · Cucù,frase,Si scoprono le carte.,,
 35-prova-cucu#39172031,Giro di prova · Cucù,frase,Carte scoperte. La più bassa è di {1}: {2} una vita.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi.join(' e ') · {2} = chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? '…"
 35-prova-cucu#3f12603c,Giro di prova · Cucù,frase,Chi resta senza vite esce. Vince l’ultimo rimasto.,,
+35-prova-dama#d6460ff8,Giro di prova · Dama,frase,"Dodici pedine a testa, sulle caselle scure. Hai il Bianco e muovi per primo.",,
+35-prova-dama#5d085c44,Giro di prova · Dama,frase,"Tocca una pedina, poi la casella dove va. La pedina muove in avanti, di una casella.",,
+35-prova-dama#8fd706f1,Giro di prova · Dama,frase,Ora muove l’altro.,,
+35-prova-dama#318d29bf,Giro di prova · Dama,frase,"Se puoi prendere, devi prendere: salti il pezzo e lo togli. La pedina che arriva in fondo diventa dama.",,
+35-prova-diecimila#02ad48f1,Giro di prova · Diecimila,frase,Sei dadi. Tocca «Lancia».,,
+35-prova-diecimila#8cd68489,Giro di prova · Diecimila,frase,"Ogni 1 vale 100, ogni 5 vale 50, tre dadi uguali cento volte il numero. Tocca i dadi che fanno punti, poi «Tieni».",,
+35-prova-diecimila#eb84b40c,Giro di prova · Diecimila,frase,"Hai {1} punti nel turno. Se rilanci i dadi rimasti e non fai punti, li perdi tutti. Tocca «Mi fermo» per segnarli.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.puntiTurno
+35-prova-diecimila#4262477f,Giro di prova · Diecimila,frase,Ora lancia l’altro. Vince chi arriva per primo a 10 000 punti.,,
+35-prova-domino#0ffc853d,Giro di prova · Domino,frase,Le tue 7 tessere. Le altre stanno coperte nel mucchio.,,
+35-prova-domino#cda2284b,Giro di prova · Domino,frase,Cominci tu: tocca una tessera per metterla in tavola.,,
+35-prova-domino#a2b84686,Giro di prova · Domino,frase,Ora gioca {1}: attacca una tessera con un numero uguale a un estremo della fila.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-domino#48b9d274,Giro di prova · Domino,frase,Tocca una tessera che si attacca alla fila.,,
+35-prova-domino#28627ed6,Giro di prova · Domino,frase,Se non hai la tessera giusta peschi dal mucchio. Chi finisce le tessere segna i punti rimasti in mano agli altri.,,
 35-prova-mimi#5b238285,Giro di prova · Mimi,frase,"Due squadre. Tocca a te mimare: indovina solo la tua squadra, a voce.",,
 35-prova-mimi#d756106b,Giro di prova · Mimi,frase,Tocca «Via»: parte il tempo e vedi la parola.,,
 35-prova-mimi#b7a586ff,Giro di prova · Mimi,frase,Mimala senza parlare. La squadra l’ha detta: tocca «Indovinata».,,
@@ -4280,6 +4769,10 @@
 35-prova-rubamazzo#e1e311dd,Giro di prova · Rubamazzo,frase,Hai una carta uguale a quella in cima al mazzetto di {1}: rubalo.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, a.ruba)"
 35-prova-rubamazzo#8569fd5c,Giro di prova · Rubamazzo,frase,Lascia in tavola {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-rubamazzo#03d7bf29,Giro di prova · Rubamazzo,frase,Finite le carte vince chi ne ha di più nel mazzetto.,,
+35-prova-scacchi#1eef97fd,Giro di prova · Scacchi,frase,Sedici pezzi a testa. Hai il Bianco e muovi per primo.,,
+35-prova-scacchi#a46b2cb2,Giro di prova · Scacchi,frase,"Tocca il pedone davanti al re, poi la casa due passi più avanti. Alla sua prima mossa il pedone può fare due passi.",,
+35-prova-scacchi#8fd706f1,Giro di prova · Scacchi,frase,Ora muove l’altro.,,
+35-prova-scacchi#9550d533,Giro di prova · Scacchi,frase,Tocca un pezzo per vedere dove può andare. Vinci quando il re dell’altro è sotto scacco e non può più salvarsi: scacco matto.,,
 35-prova-scopa#6d4fed18,Giro di prova · Scopa,frase,In tavola ci sono 4 carte scoperte.,,
 35-prova-scopa#a7ac32bc,Giro di prova · Scopa,frase,"Le tue 3 carte. Con una carta prendi quella uguale, o più carte che sommate fanno il suo valore.",,
 35-prova-scopa#535ed8f5,Giro di prova · Scopa,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)

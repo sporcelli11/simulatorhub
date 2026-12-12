@@ -47,6 +47,16 @@ import solitarioUI from '../../../games/solitario/ui.js';
 import '../../../games/solitario/style.css';
 import briscolaChiamataUI from '../../../games/briscola-chiamata/ui.js';
 import '../../../games/briscola-chiamata/style.css';
+import damaUI from '../../../games/dama/ui.js';
+import '../../../games/dama/style.css';
+import scacchiUI from '../../../games/scacchi/ui.js';
+import '../../../games/scacchi/style.css';
+import diecimilaUI from '../../../games/diecimila/ui.js';
+import '../../../games/diecimila/style.css';
+import backgammonUI from '../../../games/backgammon/ui.js';
+import '../../../games/backgammon/style.css';
+import dominoUI from '../../../games/domino/ui.js';
+import '../../../games/domino/style.css';
 import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
@@ -81,7 +91,7 @@ import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
 import { PROVE } from '../../../games/prove.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI };
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste cambia solo le decorazioni (bordo, stellina, nastrino): MAI l'ordine, Classici sempre prima
@@ -136,7 +146,7 @@ const route = () => {
   // «Fai un giro di prova» (prova.js): il gioco vero su un tavolo che vive solo in questa pagina
   if (h[0] === 'prova' && PROVE[h[1]] && GAMES[h[1]]) return { page: 'telefono', code: CODICE_PROVA, prova: h[1] };
   if (h[0] === 'gioca' || h[0] === 'modo') return { page: 'menu', view: 'gioca' };
-  if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', cat: ['classici', 'natale'].includes(h[1]) ? h[1] : null };
+  if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', cat: ['classici', 'tavolo', 'natale'].includes(h[1]) ? h[1] : null };
   if (h[0] === 'gioco' && gameInfo(h[1])){
     const g = gameInfo(h[1]);
     if (h[2] === 'regole' && GAMES[h[1]]) return { page: 'menu', view: 'regole', id: h[1] };

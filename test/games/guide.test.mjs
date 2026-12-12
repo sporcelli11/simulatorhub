@@ -185,8 +185,8 @@ test('forma disegnata: ogni gioco ha al massimo 5 passi con un’icona sua, e do
     }
   }
   // dove l'esempio non si può disegnare senza inventare, non c'è; dove non ci sono punti, niente tabellina
-  assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].esempio).sort(), ['mercante-in-rete', 'mimi', 'quiz']);
-  assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].punti).sort(), ['asino', 'rubamazzo', 'solitario']);
+  assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].esempio).sort(), ['backgammon', 'dama', 'diecimila', 'domino', 'mercante-in-rete', 'mimi', 'quiz', 'scacchi']);
+  assert.deepEqual(Object.keys(GUIDE).filter((id) => !GUIDE[id].punti).sort(), ['asino', 'dama', 'rubamazzo', 'scacchi', 'solitario']);
 });
 
 test('esempi disegnati: quello che dice la riga è quello che fa il motore', () => {

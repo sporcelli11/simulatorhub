@@ -1,0 +1,56 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-scacchi#200de70c,Scacchi · regole del motore,frase,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,,
+10-gioco-scacchi#44e7cc9a,Scacchi · regole del motore,errore,FEN non valida,,compare 2 volte | DA CONTROLLARE: forse non è un testo che si vede
+10-gioco-scacchi#f5cb7478,Scacchi · regole del motore,frase,Questa mossa non si capisce.,,compare 4 volte
+10-gioco-scacchi#6c4b33d3,Scacchi · regole del motore,frase,In quella casa non c’è un tuo pezzo.,,
+10-gioco-scacchi#9a56fbdf,Scacchi · regole del motore,frase,Adesso non puoi arroccare.,,
+10-gioco-scacchi#eff6d92c,Scacchi · regole del motore,frase,Questo pezzo non può andare lì.,,
+10-gioco-scacchi#c819ec64,Scacchi · regole del motore,frase,Il tuo re è sotto scacco: devi difenderlo.,,
+10-gioco-scacchi#3f852482,Scacchi · regole del motore,frase,Così il tuo re resterebbe sotto scacco.,,
+10-gioco-scacchi#1d95eaec,Scacchi · regole del motore,frase,"Scegli il pezzo per la promozione: donna, torre, alfiere o cavallo.",,
+10-gioco-scacchi#52129e22,Scacchi · regole del motore,frase,Questa mossa ora non si può fare.,,
+10-gioco-scacchi#c1c2b9f9,Scacchi · regole del motore,errore,La partita è finita.,,
+10-gioco-scacchi#a4018cde,Scacchi · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-scacchi#797ed1cf,Scacchi · regole del motore,errore,Adesso non puoi chiedere la patta: serve la stessa posizione per la terza volta o 50 mosse senza prese e senza mosse di pedone.,,
+10-gioco-scacchi#05ec3cff,Scacchi · regole del motore,errore,C’è già un’offerta di patta.,,
+10-gioco-scacchi#afa18591,Scacchi · regole del motore,errore,Hai già offerto la patta da poco: puoi rifarlo dopo {1} mosse.,,Lascia {1}: il programma ci mette un valore. {1} = MOSSE_TRA_OFFERTE
+10-gioco-scacchi#ec863e2a,Scacchi · regole del motore,errore,Non c’è un’offerta di patta da accettare.,,
+10-gioco-scacchi#86fb3a92,Scacchi · regole del motore,nome,Scacchi,,
+10-gioco-scacchi#469b9ec4,Scacchi · partita,domanda,abbandona?,,
+10-gioco-scacchi#7cbd0f4c,Scacchi · partita,etichetta,Bianco,,
+10-gioco-scacchi#0352447e,Scacchi · partita,etichetta,Nero,,
+10-gioco-scacchi#61ca28b2,Scacchi · partita,etichetta,Scacco matto,,
+10-gioco-scacchi#06147150,Scacchi · partita,etichetta,L’altro ha abbandonato,,
+10-gioco-scacchi#9224a434,Scacchi · partita,frase,Stallo: chi deve muovere non ha mosse,,
+10-gioco-scacchi#e896e49c,Scacchi · partita,frase,Nessuno può più dare matto,,
+10-gioco-scacchi#6e4a6ce0,Scacchi · partita,etichetta,Patta d’accordo,,
+10-gioco-scacchi#f8a23875,Scacchi · partita,frase,La stessa posizione tre volte,,
+10-gioco-scacchi#4dccced3,Scacchi · partita,frase,50 mosse senza prese e senza pedoni,,
+10-gioco-scacchi#121a6409,Scacchi · partita,voce per lettore di schermo,Ultima mossa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(v.last.scritta) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scacchi#ee8e83ce,Scacchi · partita,etichetta,Offre patta,,
+10-gioco-scacchi#77a2fe18,Scacchi · partita,etichetta,pezzo preso,,
+10-gioco-scacchi#eaf86a1e,Scacchi · partita,etichetta,pezzi presi,,
+10-gioco-scacchi#8fb6e4ed,Scacchi · partita,etichetta,", vuota",,
+10-gioco-scacchi#01d830b1,Scacchi · partita,etichetta,", sotto scacco",,
+10-gioco-scacchi#5f3ac87d,Scacchi · partita,etichetta,: muovi qui,,
+10-gioco-scacchi#fb844f25,Scacchi · partita,voce per lettore di schermo,Scacchiera,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scacchi#d5ce41a7,Scacchi · partita,etichetta,Stai guardando,,
+10-gioco-scacchi#c34d2f75,Scacchi · partita,domanda,Abbandoni la partita?,,
+10-gioco-scacchi#08ccecb3,Scacchi · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-scacchi#1aa0061b,Scacchi · partita,pulsante,Abbandona,,pulsante: al massimo 2 parole | compare 2 volte
+10-gioco-scacchi#6a968f23,Scacchi · partita,domanda,Che pezzo diventa?,,
+10-gioco-scacchi#6c3de538,Scacchi · partita,pulsante,Annulla,,pulsante: al massimo 2 parole
+10-gioco-scacchi#7d4e7482,Scacchi · partita,etichetta,{1} offre la patta,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.offerta)"
+10-gioco-scacchi#9bf9f675,Scacchi · partita,etichetta,Tocca dove va,,
+10-gioco-scacchi#22171cd8,Scacchi · partita,etichetta,Sei sotto scacco,,
+10-gioco-scacchi#475fbfbf,Scacchi · partita,etichetta,Tocca a te,,
+10-gioco-scacchi#eaa8ba95,Scacchi · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
+10-gioco-scacchi#694548fa,Scacchi · partita,pulsante,Accetta patta,,pulsante: al massimo 2 parole
+10-gioco-scacchi#ff8133ba,Scacchi · partita,pulsante,Chiedi patta,,pulsante: al massimo 2 parole
+10-gioco-scacchi#7c134eba,Scacchi · partita,pulsante,Offri patta,,pulsante: al massimo 2 parole
+10-gioco-scacchi#347149bb,Scacchi · partita,titolo,Patta,,titolo: al massimo 3 parole
+10-gioco-scacchi#4cd5624d,Scacchi · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-scacchi#11acc8f7,Scacchi · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
+10-gioco-scacchi#6f6fb354,Scacchi · partita,etichetta,mezzo punto,,
+10-gioco-scacchi#f4c4ee6e,Scacchi · partita,etichetta,punto,,
+10-gioco-scacchi#2aa83b7b,Scacchi · partita,etichetta,punti,,

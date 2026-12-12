@@ -24,6 +24,8 @@ export const SCAFFALI = Object.freeze([
     intro: 'Da 1 a 6 giocatori, anche a coppie.' },
   { id: 'natale', name: 'Giochi di Natale', nota: 'Fino a 30 giocatori.',
     intro: 'Fino a 30 giocatori.' },
+  { id: 'tavolo', name: 'Da tavolo', nota: 'Pedine, tessere e dadi.',
+    intro: 'Pedine, tessere e dadi.' },
   { id: 'presto', name: 'In arrivo', nota: 'Presto.' },
 ]);
 
@@ -34,6 +36,8 @@ export const FAMIGLIE = Object.freeze({
   tutti: { name: 'Per tutti, anche i bambini', nota: 'Regole in un minuto, fino a 30 persone.' },
   gettoni: { name: 'Con i gettoni', nota: 'Si gioca con i gettoni.' },
   soli: { name: 'Da soli', nota: 'Un mazzo e nessun altro al tavolo.' },
+  tavoliere: { name: 'Sul tavoliere', nota: 'Si muovono i pezzi: niente è nascosto.' },
+  tessere: { name: 'Tessere e dadi', nota: 'Tessere da accostare e dadi da lanciare.' },
 });
 
 /** Tinta di famiglia (data-famiglia nel CSS): i giochi di Natale hanno tutti la tovaglia delle feste. */
@@ -54,6 +58,11 @@ export const MAZZI = Object.freeze({
   domande: 'Domande di Desco',
   senza: 'Senza carte',
   parole: '300 parole di Desco',
+  damiera: 'Damiera e 24 pedine',
+  scacchiera: 'Scacchiera e 32 pezzi',
+  tavoliere: 'Tavoliere, 30 pedine e 2 dadi',
+  tessere: '28 tessere',
+  seidadi: 'Sei dadi',
 });
 
 export const CATALOG = Object.freeze([
@@ -142,17 +151,30 @@ export const CATALOG = Object.freeze([
     tagline: 'Sette colonne di carte da sciogliere. Porti ogni seme sulla sua base, dall’asso al re.',
     giocatori: '1', durata: [10, 15], difficolta: 'media', mazzo: 'francese1',
     computer: false, solo: true, emblema: ['H1', 'P13'] },
+  // ---- Da tavolo (fase 12) ----
+  { id: 'dama', name: 'Dama', categoria: 'tavolo', famiglia: 'tavoliere', ordine: 1, stato: 'gioca', seme: 'S',
+    tagline: 'La dama italiana: 12 pedine a testa. Se puoi prendere, devi prendere.',
+    giocatori: '2', durata: [10, 30], difficolta: 'media', mazzo: 'damiera',
+    computer: { posti: 2, scelte: [2] }, emblema: { figure: ['nera', 'bianca'] } },
+  { id: 'scacchi', name: 'Scacchi', categoria: 'tavolo', famiglia: 'tavoliere', ordine: 2, stato: 'gioca', seme: 'S',
+    tagline: 'La scacchiera grande sulla TV, ognuno muove dal suo telefono. Vince chi dà scacco matto.',
+    giocatori: '2', durata: [20, 60], difficolta: 'impegnativa', mazzo: 'scacchiera',
+    computer: { posti: 2, scelte: [2] }, emblema: { figure: ['cavallo', 'torre'] } },
+  { id: 'domino', name: 'Domino', categoria: 'tavolo', famiglia: 'tessere', ordine: 3, stato: 'gioca', seme: 'D',
+    tagline: 'Attacchi una tessera alla fila, numero con numero. La fila sulla TV, le tue tessere sul telefono.',
+    giocatori: 'da 2 a 4', durata: [10, 20], difficolta: 'facile', mazzo: 'tessere',
+    computer: { posti: 2, scelte: [2, 3, 4] }, emblema: { segno: '6·6' } },
+  { id: 'backgammon', name: 'Backgammon', categoria: 'tavolo', famiglia: 'tavoliere', ordine: 4, stato: 'gioca', seme: 'D',
+    tagline: 'Due dadi e 15 pedine: portale a casa e falle uscire prima dell’altro.',
+    giocatori: '2', durata: [10, 30], difficolta: 'media', mazzo: 'tavoliere',
+    computer: { posti: 2, scelte: [2] }, emblema: { figure: ['dadi', 'bianca'] } },
+  { id: 'diecimila', name: 'Diecimila', categoria: 'tavolo', famiglia: 'tessere', ordine: 5, stato: 'gioca', seme: 'D',
+    tagline: 'Sei dadi: tieni quelli che fanno punti e decidi se rilanciare. Un lancio a vuoto e perdi il turno.',
+    giocatori: 'da 2 a 8', durata: [15, 30], difficolta: 'facile', mazzo: 'seidadi',
+    computer: { posti: 3, scelte: [2, 3, 4] }, emblema: { segno: '10k' } },
   // ---- In arrivo ----
   { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',
     tagline: 'Pesca, cala scale e tris, scarta. Con il mazzo francese.', giocatori: 'da 2 a 6', durata: [20, 30] },
-  { id: 'dama', name: 'Dama italiana', categoria: 'presto', gruppo: 'Da tavolo', ordine: 3, stato: 'presto', seme: 'S',
-    tagline: 'La damiera sulla TV, le mosse dal telefono.', giocatori: '2', durata: [20, 20] },
-  { id: 'scacchi', name: 'Scacchi', categoria: 'presto', gruppo: 'Da tavolo', ordine: 4, stato: 'presto', seme: 'S',
-    tagline: 'La scacchiera grande sulla TV, ognuno muove dal suo telefono.', giocatori: '2', durata: [30, 30] },
-  { id: 'backgammon', name: 'Backgammon', categoria: 'presto', gruppo: 'Da tavolo', ordine: 5, stato: 'presto', seme: 'D',
-    tagline: 'Dadi e pedine: porta fuori le tue prima dell’avversario.', giocatori: '2', durata: [20, 20] },
-  { id: 'domino', name: 'Domino', categoria: 'presto', gruppo: 'Da tavolo', ordine: 6, stato: 'presto', seme: 'B',
-    tagline: 'Le tessere in mano sul telefono, la fila sul tavolo.', giocatori: 'da 2 a 4', durata: [15, 15] },
 ]);
 
 export const gameInfo = (id) => CATALOG.find((g) => g.id === id) || null;
@@ -161,7 +183,9 @@ export const gameInfo = (id) => CATALOG.find((g) => g.id === id) || null;
 export const giochiDi = (categoria) => CATALOG.filter((g) => g.categoria === categoria).sort((a, b) => a.ordine - b.ordine);
 
 /** Tutti i giochi che si giocano, Classici prima e Natale dopo (l'ordine di ogni elenco dell'hub). */
-export const giocabili = () => ['classici', 'natale'].flatMap(giochiDi).filter((g) => g.stato === 'gioca');
+/** Gli scaffali dei giochi che si giocano, nell'ordine del menu. */
+export const SCAFFALI_PRONTI = Object.freeze(['classici', 'natale', 'tavolo']);
+export const giocabili = () => SCAFFALI_PRONTI.flatMap(giochiDi).filter((g) => g.stato === 'gioca');
 
 /** «10 min», «15-25 min» (carta del catalogo) oppure «circa 15-25 minuti» (scheda). */
 export function durataTesto(g, lunga = false){

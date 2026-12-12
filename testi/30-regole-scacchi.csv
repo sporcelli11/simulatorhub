@@ -1,0 +1,38 @@
+﻿id,dove,tipo,testo,nuovo,note
+30-regole-scacchi#c357015a,Regole · Scacchi,regola da ricordare,Non puoi mai lasciare il tuo re sotto scacco.,,
+30-regole-scacchi#f776f553,Regole · Scacchi,passo con l’icona,"In due: uno con il Bianco, uno con il Nero.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#42d43dfd,Regole · Scacchi,passo con l’icona,"Muove per primo il Bianco, poi una mossa a testa.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#c34e9277,Regole · Scacchi,passo con l’icona,Prendi andando sulla casa di un pezzo dell’altro.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#e1d48ccb,Regole · Scacchi,passo con l’icona,Scacco: il re è attaccato e si deve salvare.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#ff4e7b72,Regole · Scacchi,passo con l’icona,Vince chi dà scacco matto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scacchi#3bdfd742,Regole · Scacchi,regola,"Ognuno ha 16 pezzi: re, donna, 2 torri, 2 alfieri, 2 cavalli e 8 pedoni. Muove per primo il Bianco.",,regola: circa 20 parole al massimo
+30-regole-scacchi#afaa0336,Regole · Scacchi,regola,"A turno muovi un pezzo. Se arrivi su una casa con un pezzo dell’altro, lo prendi. Se il tuo re è sotto scacco, devi toglierlo dallo scacco.",,regola: circa 20 parole al massimo
+30-regole-scacchi#bc23b3c2,Regole · Scacchi,regola,Vinci con lo scacco matto: il re dell’altro è sotto scacco e nessuna mossa lo salva.,,regola: circa 20 parole al massimo
+30-regole-scacchi#4a4f34ca,Regole · Scacchi,titolo di regola,I pezzi,,titolo: da 1 a 3 parole
+30-regole-scacchi#ee3556fa,Regole · Scacchi,regola,"Il re muove di una casa, in ogni direzione.",,regola: circa 20 parole al massimo
+30-regole-scacchi#1b4b09b0,Regole · Scacchi,regola,"La donna muove in riga, in colonna e in diagonale, di quante case vuole.",,regola: circa 20 parole al massimo
+30-regole-scacchi#747604de,Regole · Scacchi,regola,La torre muove in riga e in colonna. L’alfiere muove in diagonale.,,regola: circa 20 parole al massimo
+30-regole-scacchi#efd7455c,Regole · Scacchi,regola,Il cavallo muove a «L»: due case in un verso e una di lato. È l’unico che salta gli altri pezzi.,,regola: circa 20 parole al massimo
+30-regole-scacchi#c76c84d4,Regole · Scacchi,regola,"Il pedone avanza di una casa. Alla sua prima mossa può avanzare di due. Prende solo in diagonale, in avanti.",,regola: circa 20 parole al massimo
+30-regole-scacchi#8505bd5d,Regole · Scacchi,titolo di regola,Mosse speciali,,titolo: da 1 a 3 parole
+30-regole-scacchi#ebbe1f36,Regole · Scacchi,regola,"Promozione: il pedone che arriva in fondo diventa donna, torre, alfiere o cavallo. Scegli tu.",,regola: circa 20 parole al massimo
+30-regole-scacchi#a07b81b4,Regole · Scacchi,regola,Arrocco: il re va di due case verso una torre e la torre lo scavalca. Solo se re e torre non hanno mai mosso e tra loro non c’è niente.,,regola: circa 20 parole al massimo
+30-regole-scacchi#7899beb8,Regole · Scacchi,regola,"Non puoi arroccare se il re è sotto scacco, o se passa o arriva su una casa attaccata.",,regola: circa 20 parole al massimo
+30-regole-scacchi#77cbac70,Regole · Scacchi,regola,"Presa al varco: un pedone avanza di due case e finisce accanto a un tuo pedone. Puoi prenderlo come se avesse fatto un passo solo, ma solo subito.",,regola: circa 20 parole al massimo
+30-regole-scacchi#226d7ec9,Regole · Scacchi,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-scacchi#51e903b1,Regole · Scacchi,regola,Scacco matto: vince chi lo dà. Vince anche chi resta quando l’altro abbandona.,,regola: circa 20 parole al massimo
+30-regole-scacchi#713cc1b6,Regole · Scacchi,regola,Stallo: chi deve muovere non ha mosse e non è sotto scacco. È patta.,,regola: circa 20 parole al massimo
+30-regole-scacchi#6b209f2a,Regole · Scacchi,regola,"È patta anche se siete d’accordo, o se nessuno ha più i pezzi per dare matto.",,regola: circa 20 parole al massimo
+30-regole-scacchi#a74af99b,Regole · Scacchi,regola,"Puoi chiedere la patta se la stessa posizione torna per la terza volta, o dopo 50 mosse a testa senza prese e senza mosse di pedone.",,regola: circa 20 parole al massimo
+30-regole-scacchi#2ce9a5b4,Regole · Scacchi,parola del gioco,Scacco,,
+30-regole-scacchi#f2c211d7,Regole · Scacchi,parola del gioco,il re è attaccato.,,
+30-regole-scacchi#61ca28b2,Regole · Scacchi,parola del gioco,Scacco matto,,
+30-regole-scacchi#56a33a5b,Regole · Scacchi,parola del gioco,il re è attaccato e non si può salvare.,,
+30-regole-scacchi#347149bb,Regole · Scacchi,parola del gioco,Patta,,
+30-regole-scacchi#a448348d,Regole · Scacchi,parola del gioco,la partita finisce pari.,,
+30-regole-scacchi#6d9b2905,Regole · Scacchi,parola del gioco,Stallo,,
+30-regole-scacchi#ce907940,Regole · Scacchi,parola del gioco,"nessuna mossa possibile, senza scacco: patta.",,
+30-regole-scacchi#1fc029c8,Regole · Scacchi,parola del gioco,Arrocco,,
+30-regole-scacchi#3780fe2a,Regole · Scacchi,parola del gioco,la mossa che sposta insieme re e torre.,,
+30-regole-scacchi#75fb784e,Regole · Scacchi,fonte,FIDE · Laws of Chess,,
+30-regole-scacchi#3f9873f8,Regole · Scacchi,fonte,Wikipedia · Regole degli scacchi,,

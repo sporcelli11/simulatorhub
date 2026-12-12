@@ -1471,3 +1471,44 @@ Prove: `npm test` 1427 su 1427; `e2e:hub`, `e2e:giochi`, `e2e:prova`, `e2e:desig
 Resta all'utente: prova su telefoni e TV veri (`docs/qa/prova-su-telefoni-e-tv.md`), accendere gli account
 (migrazioni e `SFIDA_SEGRETO`), i due segreti dell'app Android, le scelte di monetizzazione, il parere legale.
 Non verificato: telefoni e TV veri, il sito aperto da un dispositivo. DA VERIFICARE SU IPHONE.
+
+### Passo 74 · 11/12/2026 notte · better-auth 1.7.29 e fase 12 (giochi da tavolo) · agente `audit-ripresa`
+
+**better-auth 1.7.29.** L'aggiornamento faceva fallire 34 prove su 59 del database (il codice via email non partiva).
+Causa: `chiudi()` di `services/api/src/servizi.js` chiudeva il database della richiesta mentre l'invio del codice, che
+better-auth fa in sottofondo, stava ancora leggendo («driver has already been destroyed»); la 1.7.29 fa una lettura in
+più e perdeva sempre la corsa. Ora `chiudi()` aspetta i lavori in sottofondo prima di chiudere. `npm run test:db`
+59 su 59 con la 1.7.29; controlli di GitHub verdi su `d3a5de5`.
+
+**Fase 12: cinque giochi da tavolo, il catalogo ha 24 giochi.** Scaffale nuovo «Da tavolo» (dopo Natale; l'ordine
+degli scaffali è `SCAFFALI_PRONTI` in `games/catalog.js`, che ora usano anche menu e `giocabili()`), famiglie
+`tavoliere` e `tessere`.
+- **Dama italiana** (`games/dama/`): damiera 8×8, presa obbligatoria con la gerarchia italiana, la pedina non prende
+  la dama, patta per accordo, tre ripetizioni, 40 mosse. Computer con ricerca alfa-beta.
+- **Scacchi** (`games/scacchi/`): tutte le mosse (arrocco, presa al varco, promozione a scelta), matto, stallo,
+  patte. La generazione delle mosse torna con i conteggi noti (20, 400, 8902; «Kiwipete» 48, 2039). Pezzi disegnati
+  da zero (sagome in `ui.js`).
+- **Backgammon** (`games/backgammon/`): 24 punte, barra, uscita, obbligo dei dadi, gammon e backgammon, incontro a
+  1, 3 o 5 punti. Senza dado del raddoppio (dichiarato).
+- **Domino** (`games/domino/`): con la pesca (predefinito) o a blocco, da 2 a 4, a 50, 61, 100 o 150 punti.
+- **Diecimila** (`games/diecimila/`): sei dadi, 1 e 5 e tris; opzioni per le combinazioni ricche, la soglia
+  d'entrata, l'ultimo giro. Il nome è quello tradizionale italiano, non un marchio.
+Ogni gioco ha motore, computer, prove, interfaccia, guida, giro di prova, riga nel sigillo. Dama e Scacchi non hanno
+sorte: `SENZA_SORTE` in `test/table/sigillo.test.mjs` li esenta dalla prova «un mazzo diverso non rifà la partita».
+
+**Regole e fonti (non fingere).** Da questo ambiente Wikipedia, pagat, bkgm e FIDE non si aprono: funziona solo la
+ricerca sul web, che dà riassunti. Quindi: Dama riletta dai riassunti (regolamento FID non riletto: le 40 mosse sono
+a memoria); Scacchi scritti a memoria dagli articoli FIDE (i conteggi delle mosse li confermano, il testo no);
+Backgammon a memoria, con i tre punti dubbi confermati dai riassunti di bkgm; Domino dai riassunti di pagat (il
+predefinito «con la pesca» e i 100 punti per tutti sono scelte nostre); Diecimila: il profilo di base è confermato
+dai riassunti, i valori delle combinazioni ricche sono uno dei profili diffusi. Ogni `rules.js` lo dichiara in testa.
+**Prima di dire «verificato» qualcuno deve aprire le pagine.**
+
+Provato: `npm test` 1527 su 1528 (una in sospeso da prima, 0 rosse); `visivo` sui cinque giochi (telefono 360 e 390,
+TV, computer): 0 difetti; `e2e:prova`, `e2e:giochi`, `e2e:hub` (uscita 0) e `e2e:design` (188 pagine) verdi.
+`tools/e2e/hub-giochi.mjs` ora tocca anche le caselle del tavolo (prima il Backgammon si fermava: la prova cercava
+solo carte in mano e pulsanti).
+Non verificato: telefoni e TV veri, il sito aperto da un dispositivo, persone vere. DA VERIFICARE SU IPHONE.
+Sulla TV Samsung vera vanno guardati i triangoli del Backgammon (`clip-path`) e le griglie dei dadi.
+
+Prossimo: i dieci punti «da fare» di Sergio nella bacheca (`coordinatore-progetto`, 11/12), uno alla volta.
