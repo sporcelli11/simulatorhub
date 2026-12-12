@@ -73,3 +73,28 @@ test('il cammino tiene i conti per gioco e le ultime partite, solo su questo tel
   assert.match(pagina, /<li class="vinta">.*10\/12.*<b>Vinta<\/b>/);
   assert.doesNotMatch(camminoHTML(leggi(finto())), /Ultime partite/, 'vuoto: niente titoli senza righe');
 });
+
+test('traguardi: ognuno con la sua icona anche prima di prenderlo, e un foglio che dice come si prende e quanto è raro (appunti dell’11/12)', async () => {
+  const { MEDAGLIE, RARITA, traguardoHTML, TRAGUARDI } = await import('../../apps/hub/src/cammino.js');
+  const { ICON } = await import('../../apps/hub/src/icons.js');
+  assert.deepEqual(Object.keys(MEDAGLIE).sort(), TRAGUARDI.map((t) => t.id).sort(), 'una medaglia per ogni traguardo');
+  const icone = Object.values(MEDAGLIE).map((m) => m.ico);
+  assert.equal(new Set(icone).size, icone.length, 'icone tutte diverse');
+  for (const [id, m] of Object.entries(MEDAGLIE)){
+    assert.ok(ICON[m.ico], `${id}: l'icona esiste`);
+    assert.notEqual(m.ico, 'lucchetto');
+    assert.ok(m.come && m.come.split(/\s+/).length <= 12, `${id}: come si prende, in una frase`);
+    assert.ok(RARITA[m.rarita], `${id}: rarità nota`);
+  }
+  const vuoto = { xp: 0, partite: 4, vinte: 0, giochi: { briscola: 4 }, traguardi: ['prima-partita'] };
+  const pagina = camminoHTML(vuoto);
+  assert.doesNotMatch(pagina.slice(pagina.indexOf('cammino-traguardi')), /data-ico="lucchetto"/, 'niente lucchetto sui traguardi');
+  assert.equal((pagina.match(/data-act="traguardo"/g) || []).length, TRAGUARDI.length);
+  const da = traguardoHTML('partite-10', vuoto);
+  assert.match(da, /<h2 id="foglio-traguardo-titolo">10 partite<\/h2><p class="traguardo-stato">4 di 10<\/p>/);
+  assert.match(da, /<dt>Come si prende<\/dt><dd>Finisci 10 partite\.<\/dd>/);
+  assert.match(da, /<dt>Rarità<\/dt><dd>Comune<\/dd>/);
+  assert.match(da, /<dt>Vale<\/dt><dd>100 punti<\/dd>/);
+  assert.match(traguardoHTML('prima-partita', vuoto), /class="traguardo-stato">Preso</);
+  assert.equal(traguardoHTML('non-esiste', vuoto), '');
+});

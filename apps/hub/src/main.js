@@ -65,7 +65,7 @@ import { avviso } from './avviso.js';   // avviso breve (toast) in basso
 import { connectTable, connectCasa, azzeraCasa, senzaRete, CODICE_CASA, createTableOnline, savedName, saveName, guestKey, AVVISI_RETE, savedAnimale, saveAnimale, savedColore, saveColore } from './net.js';
 import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
-import { registra as registraCammino, festaHTML } from './cammino.js';
+import { registra as registraCammino, festaHTML, traguardoHTML, leggi as leggiCammino } from './cammino.js';
 import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno } from './premi.js';
 import { VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto } from './conto.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
@@ -81,7 +81,7 @@ import { adattaColonne } from './colonne.js';
 import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
@@ -723,6 +723,7 @@ document.addEventListener('click', (e) => {
     case 'esci': return chiediUscita();
     // in partita le azioni sono due (appunti di Sergio dell'11/12): cambiare schermata restando seduti, senza domande
     // (la guardia avvisa quando tocca a te), e lasciare davvero la partita
+    case 'traguardo': return apriTraguardo(traguardoHTML(id, leggiCammino(ricordo)));   // «Il tuo cammino»: che cos'è, come si prende
     case 'inizio': return go('#/');
     case 'lascia-partita': return chiediLascia();
     case 'conferma-si': return confermato();

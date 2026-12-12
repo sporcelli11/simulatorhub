@@ -5,19 +5,36 @@
 04-fine-partita-e-cammino#ab991a9a,Fine partita · il cammino,frase,"{1} punti: {2}. Livello {3}, mancano {4} punti. Apri il tuo cammino",,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = esito.guadagno · {2} = esito.voci.map((v) => v.voce.toLowerCase()).join(', ') · {3} = esito.dopo.livello · {4} = esito.dopo.serve - esito.dopo.dentro"
 04-fine-partita-e-cammino#6a9ee052,Fine partita · il cammino,frase,Livello {1}!,,Lascia {1}: il programma ci mette un valore. {1} = esito.dopo.livello
 04-fine-partita-e-cammino#1cd97bc9,Fine partita · il cammino,etichetta,Livello {1},,Lascia {1}: il programma ci mette un valore. {1} = esito.dopo.livello | compare 2 volte
+04-fine-partita-e-cammino#95fe5bd4,Fine partita · il cammino,etichetta,Comune,,
+04-fine-partita-e-cammino#851816ac,Fine partita · il cammino,etichetta,Raro,,
+04-fine-partita-e-cammino#2d0d013a,Fine partita · il cammino,etichetta,Molto raro,,
 04-fine-partita-e-cammino#6de96376,Fine partita · il cammino,etichetta,Prima partita,,
+04-fine-partita-e-cammino#21bd36f3,Fine partita · il cammino,frase,"Finisci una partita, a qualsiasi gioco.",,
 04-fine-partita-e-cammino#dec6b8a9,Fine partita · il cammino,etichetta,Prima vittoria,,
+04-fine-partita-e-cammino#0700cfab,Fine partita · il cammino,frase,Vinci una partita.,,
 04-fine-partita-e-cammino#a6c64935,Fine partita · il cammino,etichetta,10 partite,,
+04-fine-partita-e-cammino#4257e04c,Fine partita · il cammino,frase,Finisci 10 partite.,,
 04-fine-partita-e-cammino#1b95644f,Fine partita · il cammino,etichetta,50 partite,,
+04-fine-partita-e-cammino#08b9c286,Fine partita · il cammino,frase,Finisci 50 partite.,,
 04-fine-partita-e-cammino#fdcd7365,Fine partita · il cammino,etichetta,10 vittorie,,
+04-fine-partita-e-cammino#928781b5,Fine partita · il cammino,frase,Vinci 10 partite.,,
 04-fine-partita-e-cammino#8f8791e2,Fine partita · il cammino,etichetta,3 giochi,,
+04-fine-partita-e-cammino#a33cda47,Fine partita · il cammino,frase,Finisci una partita a 3 giochi diversi.,,
 04-fine-partita-e-cammino#e80c9c5a,Fine partita · il cammino,etichetta,6 giochi,,
+04-fine-partita-e-cammino#43608852,Fine partita · il cammino,frase,Finisci una partita a 6 giochi diversi.,,
 04-fine-partita-e-cammino#ff30fbf0,Fine partita · il cammino,etichetta,Una serata,,
+04-fine-partita-e-cammino#469cc61c,Fine partita · il cammino,frase,"Gioca 3 partite allo stesso tavolo, una dopo l’altra.",,
 04-fine-partita-e-cammino#576c23fd,Fine partita · il cammino,etichetta,Computer bravo,,
+04-fine-partita-e-cammino#4eb90512,Fine partita · il cammino,frase,Vinci contro il computer «bravo».,,
 04-fine-partita-e-cammino#78269bfb,Fine partita · il cammino,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = fatto · {2} = m.su | compare 2 volte"
 04-fine-partita-e-cammino#4b9d4714,Fine partita · il cammino,etichetta,: preso,,
 04-fine-partita-e-cammino#0a73489f,Fine partita · il cammino,etichetta,": da prendere, {1} di {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = fatto · {2} = m.su"
 04-fine-partita-e-cammino#8c7d906c,Fine partita · il cammino,etichetta,: da prendere,,
+04-fine-partita-e-cammino#58b1c569,Fine partita · il cammino,etichetta,Preso,,
+04-fine-partita-e-cammino#fd03812b,Fine partita · il cammino,etichetta,Da prendere,,
+04-fine-partita-e-cammino#205990b7,Fine partita · il cammino,etichetta,Come si prende,,
+04-fine-partita-e-cammino#b5ed81dd,Fine partita · il cammino,etichetta,Rarità,,
+04-fine-partita-e-cammino#d2db3505,Fine partita · il cammino,etichetta,Vale,,
 04-fine-partita-e-cammino#04adeeb1,Fine partita · il cammino,etichetta,Vinta,,
 04-fine-partita-e-cammino#2750c7a5,Fine partita · il cammino,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle"
 04-fine-partita-e-cammino#046b80b7,Fine partita · il cammino,titolo,Il tuo cammino,,titolo: al massimo 3 parole

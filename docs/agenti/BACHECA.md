@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 61 messaggi. L'ultimo è del 2026-12-12 01:44.
+> 63 messaggi. L'ultimo è del 2026-12-12 01:52.
 
 ## Da leggere subito
 
@@ -18,7 +18,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Da fare di Sergio, punto 10: traguardi con icona propria e la «i»](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-con.md) · audit-ripresa · 2026-12-12 01:44 · frontend · in-corso
+- [Da fare di Sergio, punti 6 e 8: Leghe (schermate che spiegano, ordine delle schermate)](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-sche.md) · audit-ripresa · 2026-12-12 01:52 · frontend, ux-ui · in-corso
 
 ## Problemi aperti
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
 - [Da fare di Sergio, punto 9 (uscire dal tavolo): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:44 · frontend, backend · da-verificare
 - [Da fare di Sergio, punto 5 (regole dal telefono): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0122-audit-ripresa-da-fare-di-sergio-punto-5-regole-dal-tel.md) · audit-ripresa · 2026-12-12 01:22 · frontend · da-verificare
 - [Da fare di Sergio, punti 1-4 (Cucù): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0117-audit-ripresa-da-fare-di-sergio-punti-1-4-cucu-fatti-i.md) · audit-ripresa · 2026-12-12 01:17 · gioco, frontend · da-verificare
@@ -44,8 +45,10 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
+- [Da fare di Sergio, punti 6 e 8: Leghe (schermate che spiegano, ordine delle schermate)](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-sche.md) · audit-ripresa · 2026-12-12 01:52 · frontend, ux-ui · in-corso
 - [Da fare di Sergio, punto 9 (uscire dal tavolo): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:44 · frontend, backend · da-verificare
-- [Da fare di Sergio, punto 10: traguardi con icona propria e la «i»](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-con.md) · audit-ripresa · 2026-12-12 01:44 · frontend · in-corso
+- [Da fare di Sergio, punto 10: traguardi con icona propria e la «i»](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-con.md) · audit-ripresa · 2026-12-12 01:44 · frontend · completato
 - [Da fare di Sergio, punto 9: uscire dal tavolo (cambiare schermata restando seduti, «Lascia la partita»)](messaggi/2026-12/20261212-0122-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:22 · frontend, backend · completato
 - [Da fare di Sergio, punto 5 (regole dal telefono): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0122-audit-ripresa-da-fare-di-sergio-punto-5-regole-dal-tel.md) · audit-ripresa · 2026-12-12 01:22 · frontend · da-verificare
 - [Da fare di Sergio, punto 5: «Come si gioca» sul telefono (icone sovrapposte, spazi, troppo testo)](messaggi/2026-12/20261212-0117-audit-ripresa-da-fare-di-sergio-punto-5-come-si-gioca.md) · audit-ripresa · 2026-12-12 01:17 · frontend · completato
@@ -72,9 +75,7 @@ _Nessun problema aperto._
 - [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · completato
 - [Passo 65: prove svelte, design verde, pubblicazione ripartita, pagine private copiate](messaggi/2026-12/20261211-1657-audit-ripresa-passo-65-prove-svelte-design-verde-pubbl.md) · audit-ripresa · 2026-12-11 16:57 · prove, frontend, infrastruttura · completato
 - [Quiz delle feste: rilettura di un agente, nessun errore trovato](messaggi/2026-12/20261211-1621-audit-ripresa-quiz-delle-feste-rilettura-di-un-agente.md) · audit-ripresa · 2026-12-11 16:21 · gioco, testi · completato
-- [Prova lenta del Mercante, poi il lavoro aperto del checkpoint e un audit prima dell'apertura](messaggi/2026-12/20261211-1617-audit-ripresa-prova-lenta-del-mercante-poi-il-lavoro-a.md) · audit-ripresa · 2026-12-11 16:17 · prove, gioco, frontend · completato
-- [Audit dell'11/12 alla ripresa: stato dei lavori e due problemi nuovi](messaggi/2026-12/20261211-1554-audit-ripresa-audit-dell-11-12-alla-ripresa-stato-dei.md) · audit-ripresa · 2026-12-11 15:54 · prodotto, infrastruttura · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 61 messaggi
+- [2026-12](messaggi/2026-12/) · 63 messaggi

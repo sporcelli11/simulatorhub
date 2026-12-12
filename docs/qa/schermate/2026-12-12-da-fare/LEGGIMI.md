@@ -36,3 +36,13 @@ In partita, nel menu «⋯», le uscite sono due.
 - `uscita-4-gli-altri-lo-leggono.png`: gli altri leggono chi ha lasciato; il suo posto è del computer.
 
 Dopo una ricarica della pagina d'inizio la striscia non c'è (resta il chip con il codice del tavolo in alto).
+
+## Traguardi (punto 10)
+
+- `traguardi-1-icone-proprie.png`: ogni traguardo ha la sua icona anche prima di prenderlo (spenta), niente lucchetto;
+  la «i» nell'angolo dice che si tocca.
+- `traguardi-2-foglio-da-prendere.png` e `traguardi-3-foglio-preso.png`: il foglio dice come si prende, quanto è raro
+  e quanti punti vale.
+
+La rarità («Comune», «Raro», «Molto raro») è una fascia decisa da noi su quanto è lungo arrivarci, non una
+statistica: i conti degli ospiti restano sul telefono e il server non sa quanti hanno preso un traguardo.
