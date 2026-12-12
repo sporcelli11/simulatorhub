@@ -13,7 +13,7 @@ import { gameInfo } from '../../../games/catalog.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
 import { meseLungo, scadenza as scadenzaDi, inizioLega, fusoLocale, campiDa, istanteDa, quartoInCorso, quantoDura } from './formati.js';
-import { dato, datiHTML, codice, soloVoce, iscritti, scadenzaLega, inizioLegaDato, quandoDato, punti, stato, persona, segnoPersona, eventoHTML, CATEGORIA_STORICO_LEGA } from './dati.js';
+import { dato, datiHTML, sezioneHTML, codice, soloVoce, iscritti, scadenzaLega, inizioLegaDato, quandoDato, punti, stato, persona, segnoPersona, eventoHTML, CATEGORIA_STORICO_LEGA } from './dati.js';
 import { ricordo } from './store.js';
 import { guestKey, savedName, saveName } from './net.js';
 import { qrSvg } from './salotto.js';
@@ -24,7 +24,7 @@ import { FORMATI } from '../../../packages/leghe/src/punti.js';
 import { FORMULE, BYE, nomeTurno } from '../../../packages/leghe/src/formule.js';
 import { GIOCHI_ABILITA, GIOCHI_SERATA, isCodiceLega, LEGA_LIMITI, CALENDARIO, sorteAmmessi, PERCHE } from '../../../packages/leghe/src/privata.js';
 
-export const VISTE_LEGHE = new Set(['leghe', 'lega-nuova', 'lega']);
+export const VISTE_LEGHE = new Set(['leghe', 'leghe-come', 'lega-nuova', 'lega']);
 export const CODICE_LEGA_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 
 // ---------- richieste ----------
@@ -141,6 +141,59 @@ const moduloCodice = (etichetta) => `<form class="codice codice-lega" data-form=
  *  l'abbinamento, che non ci sono: niente numeri promessi e niente data. Prima di aprirla va scritto il piano contro gli
  *  account doppi e gli accordi tra avversari (01-voce-degli-utenti.md, raccomandazioni). */
 export const LEGA_PUBBLICA = 'Non ha una data. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario.';
+// ---------- le schermate che spiegano le leghe (appunti di Sergio dell'11/12/2026, punto 6) ----------
+// Quattro schermate, una domanda l'una: che cos'è una lega, come funziona, che cosa ci si fa, perché entrarci. Ognuna
+// ha un disegno (l'icona grande), un titolo, una frase e tre o quattro schede con una voce e una nota (ordine delle
+// schermate, redesign/15: una sola azione principale in fondo). Si vedono al primo tocco su «Leghe» di chi non ha
+// ancora una lega (desco.leghe.spiegate lo ricorda) e si riaprono dal «?» in alto. I fatti vengono dai limiti e dai
+// formati veri (packages/leghe): niente promesse.
+const SPIEGATE = 'desco.leghe.spiegate';
+export const SPIEGA_LEGHE = Object.freeze([
+  { ico: 'coppa', titolo: 'Che cos’è', frase: 'Una classifica solo vostra: tu, i tuoi amici e le partite che giocate insieme.', schede: [
+    ['persone', 'Tra amici', `Si entra con un codice, senza account. Fino a ${LEGA_LIMITI.membri} persone.`],
+    ['carte', 'I vostri giochi', 'Li sceglie chi crea la lega: Briscola, Scopa, Burraco e gli altri.'],
+    ['calendario', 'Una sera o tre mesi', 'Decidete voi quando comincia e quando finisce.'],
+  ] },
+  { ico: 'gioca', titolo: 'Come funziona', frase: 'Tre passi, poi si gioca come sempre.', numeri: true, schede: [
+    ['piu', 'Crea la lega', 'Scegli i giochi, il formato, l’inizio e la fine.'],
+    ['condividi', 'Manda il codice', 'Gli amici entrano con un nome.'],
+    ['partita', 'Giocate per la lega', 'Dalla pagina della lega si apre il suo tavolo: a fine partita arrivano i punti.'],
+  ] },
+  { ico: 'traguardo', titolo: 'Che cosa ci fai', frase: 'Scegli come si gareggia. La classifica si aggiorna a ogni partita.', schede: [
+    ['punti', FORMULE.punti.nome, 'Ogni partita dà punti. Vince chi ne ha di più alla fine.'],
+    ['scambia', FORMULE.scontri.nome, 'Ognuno contro ognuno, una volta, con un calendario.'],
+    ['corona', FORMULE.eliminazione.nome, 'Chi perde esce, fino alla finale.'],
+    ['orologio', FORMULE.arena.nome, 'Una partita dopo l’altra, finché scade il tempo.'],
+  ] },
+  { ico: 'medaglia', titolo: 'Perché entrare', frase: 'Con una lega le vostre partite fanno classifica, sera dopo sera.', schede: [
+    ['partita', 'Ogni partita conta', 'Le partite tra voi danno punti di lega.'],
+    ['coppa', 'L’albo d’oro', 'Chi vince la lega resta scritto.'],
+    ['spunta', 'Solo per gioco', 'Mai denaro e mai premi: la classifica e basta.'],
+  ] },
+]);
+/** Una schermata che spiega (n da 1 a 4): i pallini dicono a che punto sei; «Avanti» è l'azione principale, «Salta»
+ *  una parola in alto. L'ultima porta a creare una lega o a scrivere un codice. */
+export function spiegaLegheHTML(n = 1){
+  const tot = SPIEGA_LEGHE.length, k = Math.min(tot, Math.max(1, n)), x = SPIEGA_LEGHE[k - 1], ultima = k === tot;
+  const scheda = ([ico, voce, nota], i) => `<li class="spiega-scheda"><span class="spiega-ico" aria-hidden="true">${x.numeri ? `<b>${i + 1}</b>` : ICON[ico] || ''}</span><span class="spiega-testo"><b>${esc(voce)}</b><span>${esc(nota)}</span></span></li>`;
+  const pallini = `<p class="spiega-pallini" role="img" aria-label="Schermata ${k} di ${tot}">${SPIEGA_LEGHE.map((_, i) => `<i${i === k - 1 ? ' class="qui"' : ''}></i>`).join('')}</p>`;
+  const salta = ultima ? '' : '<button class="btn testo spiega-salta" type="button" data-act="lega-spiegata" data-dove="#/leghe">Salta</button>';
+  const azioni = ultima
+    ? `<button class="bt" type="button" data-act="lega-spiegata" data-dove="#/leghe/nuova">${ICON.piu}<span>Crea una lega</span></button><button class="bt vetro" type="button" data-act="lega-spiegata" data-dove="#/leghe">${ICON.entra}<span>Ho un codice</span></button>`
+    : `<a class="bt" href="#/leghe/come/${k + 1}" data-nav>${ICON.avanti}<span>Avanti</span></a>`;
+  return `<div class="pagina leghe leghe-spiega">${testa('Leghe', k > 1 ? `#/leghe/come/${k - 1}` : '#/', salta)}
+  <main class="contenuto stretto">
+    <div class="spiega-disegno" aria-hidden="true">${ICON[x.ico] || ICON.coppa}</div>
+    <h2 class="spiega-titolo">${esc(x.titolo)}</h2>
+    <p class="spiega-frase">${esc(x.frase)}</p>
+    <ul class="spiega-schede">${x.schede.map(scheda).join('')}</ul>
+    ${pallini}
+    <div class="azione-schermo">${azioni}</div>
+  </main></div>`;
+}
+/** Le schermate sono già state viste (o saltate) su questo telefono? */
+const spiegate = () => !!ricordo.get(SPIEGATE);
+
 function legheHTML(){
   const mie = mieLeghe();
   // ogni voce: il nome, poi gli stessi dati nello stesso ordine (posizione, iscritti, fino a quando o «Finita»), il codice
@@ -152,29 +205,23 @@ function legheHTML(){
     <span class="lega-voce-testo"><b>${esc(x.nome)}</b><span class="dati-riga">${pos}${dato(iscritti(x.n || 1))}${fine}</span></span>
     ${dato({ ...codice(x.code, { di: 'della lega' }), classe: 'dato-codice lega-voce-codice' })}</a></li>`;
   };
-  return `<div class="pagina leghe">${testa('Leghe', '#/')}
+  // ordine delle schermate (redesign/15): una scheda per domanda (le tue leghe, entrare con un codice, la Lega Desco,
+  // le regole), poche parole in vista, una sola azione principale in fondo. Il «?» in alto riapre le schermate che spiegano.
+  const aiuto = `<a class="tondo tondo-barra" href="#/leghe/come/1" data-nav aria-label="Come funzionano le leghe"><span class="tondo-ico">${ICON.aiuto}</span></a>`;
+  return `<div class="pagina leghe">${testa('Leghe', '#/', aiuto)}
   <main class="contenuto stretto">
-    <p class="intro">Una classifica solo vostra, con le partite giocate al tavolo della lega.</p>
-    ${mie.length ? `<h2 class="leghe-titolo">Le tue leghe</h2><ul class="leghe-elenco">${mie.map(voce).join('')}</ul>` : ''}
-    <a class="bt" href="#/leghe/nuova" data-nav>${ICON.piu}<span>Crea una lega</span></a>
-    ${moduloCodice('Hai il codice di una lega?')}
-    <section class="lega-pubblica" aria-labelledby="lega-pubblica-t">
-      <h2 id="lega-pubblica-t">${ICON.coppa}<span>Lega Desco</span></h2>${stato('in-arrivo')}
-      <p>${LEGA_PUBBLICA}</p>
-    </section>
-    <details class="leghe-come dettagli"><summary>Come funziona</summary>
-      <ol class="passi-lega">
-        <li><b>Crea la lega</b>: scegli giorno e ora di inizio e di fine, i giochi e il formato.</li>
-        <li><b>Manda il codice</b> agli amici: entrano con un nome, senza account.</li>
-        <li><b>Giocate al tavolo della lega</b>: dalla pagina della lega tocca «Gioca per la lega».</li>
-      </ol>
+    ${mie.length ? sezioneHTML('leghe-mie', 'Le tue leghe', `<ul class="leghe-elenco">${mie.map(voce).join('')}</ul>`, { nota: String(mie.length) })
+      : `<a class="leghe-invito" href="#/leghe/come/1" data-nav><span class="leghe-invito-ico" aria-hidden="true">${ICON.coppa}</span><span class="leghe-invito-testo"><b>Una classifica solo vostra</b><span>Guarda come funziona</span></span>${ICON.avanti}</a>`}
+    ${sezioneHTML('leghe-entra', 'Hai il codice?', moduloCodice('Codice della lega'))}
+    ${sezioneHTML('leghe-desco', 'Lega Desco', `<p class="nota">${LEGA_PUBBLICA}</p>`, { nota: stato('in-arrivo'), classe: 'lega-pubblica' })}
+    ${sezioneHTML('leghe-regole', 'Le regole', `<details class="leghe-come dettagli"><summary>Leggi le 4 regole</summary>
       <ul class="regole-lega">
         <li>Conta la partita con almeno due persone della lega, una contro l’altra. Il computer e gli ospiti possono sedersi, ma non prendono punti.</li>
         <li>In un giorno danno punti al massimo ${LEGA_LIMITI.alGiorno} partite a testa: le altre valgono 0.</li>
         <li>Chi organizza può annullare una partita o togliere qualcuno. Ogni intervento resta scritto nella lega.</li>
         <li>Mai denaro e mai premi: solo la classifica e l’albo d’oro.</li>
-      </ul>
-    </details>
+      </ul></details>`)}
+    <div class="azione-schermo"><a class="bt" href="#/leghe/nuova" data-nav>${ICON.piu}<span>Crea una lega</span></a></div>
   </main></div>`;
 }
 
@@ -485,6 +532,9 @@ const linkLega = (code) => `${location.origin}${location.pathname}#/lega/${code}
 /** La schermata di una rotta delle leghe. rid: come ridisegnare quando arrivano i dati. → { key, html } */
 export function schermoLeghe(r, { rid } = {}){
   if (rid) ridisegna = rid;
+  if (r.view === 'leghe-come') return { key: `menu:leghe-come:${r.passo}`, html: spiegaLegheHTML(r.passo) };
+  // il primo tocco su «Leghe» di chi non ha ancora una lega: prima le schermate che spiegano
+  if (r.view === 'leghe' && !mieLeghe().length && !spiegate()) return { key: 'menu:leghe-come:1', html: spiegaLegheHTML(1) };
   if (r.view === 'leghe') return { key: 'menu:leghe', html: legheHTML() };
   if (r.view === 'lega-nuova') return { key: 'fermo:lega-nuova', html: nuovaHTML() };
   const c = cache.get(r.code);
@@ -515,6 +565,8 @@ export function azioneLeghe(act, el, c){
   const r = c.route();
   const code = el.dataset.code || r.code;
   switch (act){
+    // le schermate che spiegano sono state viste o saltate: non tornano da sole (si riaprono dal «?»)
+    case 'lega-spiegata': ricordo.set(SPIEGATE, '1'); c.go(el.dataset.dove === '#/leghe/nuova' ? '#/leghe/nuova' : '#/leghe'); if (c.route().view === 'leghe') ridisegna(); return true;
     case 'lega-ricarica': cache.delete(code); carica(code, { forza: true }); ridisegna(); return true;
     case 'lega-condividi': condividiLega(code); return true;
     case 'lega-gioca': {

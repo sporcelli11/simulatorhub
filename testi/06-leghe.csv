@@ -16,22 +16,57 @@
 06-leghe#a46e5540,Leghe,voce per lettore di schermo,"Codice della lega, sei caratteri",,"si sente, non si vede: parole intere, niente sigle"
 06-leghe#f9b03a90,Leghe,voce per lettore di schermo,Apri la lega,,"si sente, non si vede: parole intere, niente sigle"
 06-leghe#43090ad3,Leghe,frase,"Non ha una data. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario.",,
+06-leghe#f9ce5430,Leghe,titolo,Che cos’è,,titolo: al massimo 3 parole
+06-leghe#0174a713,Leghe,frase,"Una classifica solo vostra: tu, i tuoi amici e le partite che giocate insieme.",,
+06-leghe#f67e7b9b,Leghe,etichetta,Tra amici,,
+06-leghe#57b573b7,Leghe,frase,"Si entra con un codice, senza account. Fino a {1} persone.",,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.membri
+06-leghe#24cf5e9c,Leghe,etichetta,I vostri giochi,,
+06-leghe#ce1016f7,Leghe,frase,"Li sceglie chi crea la lega: Briscola, Scopa, Burraco e gli altri.",,
+06-leghe#7cb56918,Leghe,frase,Una sera o tre mesi,,
+06-leghe#811ba095,Leghe,frase,Decidete voi quando comincia e quando finisce.,,
+06-leghe#50cba09d,Leghe,titolo,Come funziona,,titolo: al massimo 3 parole
+06-leghe#2c318b3c,Leghe,frase,"Tre passi, poi si gioca come sempre.",,
+06-leghe#d0e4adb2,Leghe,etichetta,Crea la lega,,compare 2 volte
+06-leghe#cfd30f5b,Leghe,frase,"Scegli i giochi, il formato, l’inizio e la fine.",,
+06-leghe#c1a3b92f,Leghe,etichetta,Manda il codice,,
+06-leghe#6e92265d,Leghe,frase,Gli amici entrano con un nome.,,
+06-leghe#1e4dac45,Leghe,frase,Giocate per la lega,,
+06-leghe#c9beef5c,Leghe,frase,Dalla pagina della lega si apre il suo tavolo: a fine partita arrivano i punti.,,
+06-leghe#ea8ee6a6,Leghe,titolo,Che cosa ci fai,,titolo: al massimo 3 parole
+06-leghe#12c22920,Leghe,frase,Scegli come si gareggia. La classifica si aggiorna a ogni partita.,,
+06-leghe#87e964a2,Leghe,frase,Ogni partita dà punti. Vince chi ne ha di più alla fine.,,
+06-leghe#8fd84ec9,Leghe,frase,"Ognuno contro ognuno, una volta, con un calendario.",,
+06-leghe#f3e02a7b,Leghe,frase,"Chi perde esce, fino alla finale.",,
+06-leghe#cafb5b36,Leghe,frase,"Una partita dopo l’altra, finché scade il tempo.",,
+06-leghe#1dd97386,Leghe,titolo,Perché entrare,,titolo: al massimo 3 parole
+06-leghe#6ec1db4d,Leghe,frase,"Con una lega le vostre partite fanno classifica, sera dopo sera.",,
+06-leghe#12c53c2d,Leghe,etichetta,Ogni partita conta,,
+06-leghe#999c3c66,Leghe,frase,Le partite tra voi danno punti di lega.,,
+06-leghe#a15a08f2,Leghe,etichetta,L’albo d’oro,,
+06-leghe#6592b207,Leghe,frase,Chi vince la lega resta scritto.,,
+06-leghe#7406ba98,Leghe,etichetta,Solo per gioco,,
+06-leghe#d0d4d955,Leghe,frase,Mai denaro e mai premi: la classifica e basta.,,
+06-leghe#2ad4a49f,Leghe,voce per lettore di schermo,Schermata {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = k · {2} = tot | si sente, non si vede: parole intere, niente sigle"
+06-leghe#42805b15,Leghe,pulsante,Salta,,pulsante: al massimo 2 parole
+06-leghe#387c6e22,Leghe,etichetta,Crea una lega,,compare 3 volte
+06-leghe#3dddf52f,Leghe,etichetta,Ho un codice,,
+06-leghe#5d6a4e0f,Leghe,etichetta,Avanti,,
+06-leghe#8a6eb42b,Leghe,etichetta,Leghe,,compare 2 volte
 06-leghe#7c882db1,Leghe,etichetta,{1}° in classifica,,Lascia {1}: il programma ci mette un valore. {1} = x.pos
 06-leghe#90847914,Leghe,etichetta,posizione {1} in classifica,,Lascia {1}: il programma ci mette un valore. {1} = x.pos
-06-leghe#ec76c044,Leghe,frase,"Una classifica solo vostra, con le partite giocate al tavolo della lega.",,
-06-leghe#387c6e22,Leghe,etichetta,Crea una lega,,compare 2 volte
+06-leghe#ff4ec392,Leghe,voce per lettore di schermo,Come funzionano le leghe,,"si sente, non si vede: parole intere, niente sigle"
+06-leghe#0399b2d6,Leghe,etichetta,Le tue leghe,,
+06-leghe#a2e03611,Leghe,frase,Una classifica solo vostra,,
+06-leghe#7d29120a,Leghe,etichetta,Guarda come funziona,,
+06-leghe#0b40ca6e,Leghe,domanda,Hai il codice?,,
+06-leghe#8c4cb671,Leghe,etichetta,Codice della lega,,
 06-leghe#2aea47af,Leghe,etichetta,Lega Desco,,
-06-leghe#50cba09d,Leghe,titolo,Come funziona,,titolo: al massimo 3 parole
-06-leghe#e56f20d1,Leghe,frase,"<b>Crea la lega</b>: scegli giorno e ora di inizio e di fine, i giochi e il formato.",,"Lascia i segni fra < e > come sono (grassetto, a capo)"
-06-leghe#245ee723,Leghe,frase,"<b>Manda il codice</b> agli amici: entrano con un nome, senza account.",,"Lascia i segni fra < e > come sono (grassetto, a capo)"
-06-leghe#24d942a4,Leghe,frase,<b>Giocate al tavolo della lega</b>: dalla pagina della lega tocca «Gioca per la lega».,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+06-leghe#c810e106,Leghe,etichetta,Le regole,,
+06-leghe#a08ad54f,Leghe,titolo,Leggi le 4 regole,,titolo: al massimo 3 parole
 06-leghe#6daf7c44,Leghe,frase,"Conta la partita con almeno due persone della lega, una contro l’altra. Il computer e gli ospiti possono sedersi, ma non prendono punti.",,
 06-leghe#252aece0,Leghe,frase,In un giorno danno punti al massimo {1} partite a testa: le altre valgono 0.,,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.alGiorno
 06-leghe#0f28175f,Leghe,frase,Chi organizza può annullare una partita o togliere qualcuno. Ogni intervento resta scritto nella lega.,,
 06-leghe#65c6d007,Leghe,frase,Mai denaro e mai premi: solo la classifica e l’albo d’oro.,,
-06-leghe#8a6eb42b,Leghe,etichetta,Leghe,,
-06-leghe#0399b2d6,Leghe,titolo,Le tue leghe,,titolo: al massimo 3 parole
-06-leghe#618564f3,Leghe,domanda,Hai il codice di una lega?,,
 06-leghe#c6b1638e,Leghe,frase,"Una classifica al mese, che va nell’albo d’oro.",,
 06-leghe#5cc58575,Leghe,frase,Scegli giorno e ora di inizio e di fine.,,compare 2 volte
 06-leghe#04be3d9b,Leghe,frase,La fine viene prima dell’inizio: controlla giorni e ore.,,compare 2 volte
@@ -50,7 +85,6 @@
 06-leghe#c25b742e,Leghe,titolo,Formato,,titolo: al massimo 3 parole
 06-leghe#e8c6e59b,Leghe,frase,"Scontri diretti, eliminazione e arena vogliono una fine; l’arena dura al massimo {1} ore.",,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.serataMax / 3600e3
 06-leghe#8b797797,Leghe,titolo,Punti,,titolo: al massimo 3 parole
-06-leghe#d0e4adb2,Leghe,etichetta,Crea la lega,,
 06-leghe#74dbca40,Leghe,frase,Apro la lega…,,
 06-leghe#24b3dcff,Leghe,etichetta,Lega,,compare 3 volte
 06-leghe#385b9e4d,Leghe,etichetta,Lega non trovata,,

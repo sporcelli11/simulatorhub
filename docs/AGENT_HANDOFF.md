@@ -1512,3 +1512,32 @@ Non verificato: telefoni e TV veri, il sito aperto da un dispositivo, persone ve
 Sulla TV Samsung vera vanno guardati i triangoli del Backgammon (`clip-path`) e le griglie dei dadi.
 
 Prossimo: i dieci punti «da fare» di Sergio nella bacheca (`coordinatore-progetto`, 11/12), uno alla volta.
+
+### Passo 75 · 12/12/2026 · il «da fare» di Sergio dell'11/12 (punti 1-6, 8, 9, 10) · agente `audit-ripresa`
+
+Richiesta in bacheca del `coordinatore-progetto` (10 appunti di Sergio dopo aver giocato sul telefono). Fatti in
+sviluppo tutti tranne il 7 (stagioni delle leghe: «da tenere per dopo»). Schermate per Sergio in
+`docs/qa/schermate/2026-12-12-da-fare/` (con `LEGGIMI.md`).
+
+- **1-4 Cucù**: pulsanti «Sto» e «Cambio» (mazziere «Sto» e «Pesco»), riga del giro con chi ti dà la carta e a chi la
+  dai, il computer aspetta 1,5 s o 2,6 s dopo ogni mossa (`rules.pausa`), a fine mano il telefono dice chi ha la carta
+  più bassa, vite da 1 a 10 (zero no: si sarebbe fuori prima di giocare).
+- **5 Regole al tavolo**: il foglio ha una testata ferma (`.foglio-testa`), la «X» non passa più sopra il testo; nel
+  foglio al tavolo non c'è la frase del gioco. Durante la partita non esiste un «?» in alto: le regole stanno in «⋯».
+- **9 Uscire dal tavolo**: in partita il menu ha «Vai all'inizio» (posto e collegamento restano, `guardia.js` mostra
+  la striscia «Partita in corso» / «Tocca a te · Torna al tavolo») e «Lascia la partita» (messaggio `lascia` di
+  `table.js`: il computer gioca al posto di chi lascia; senza computer o senza altre persone la partita si interrompe).
+- **10 Traguardi**: ogni medaglia con la sua icona anche da prendere, pulsante con la «i» e foglio con come si prende,
+  rarità (una fascia nostra, non una statistica) e punti.
+- **6 e 8 Leghe**: quattro schermate che spiegano (`#/leghe/come/1..4`, al primo tocco senza leghe;
+  `desco.leghe.spiegate`), pagina «Leghe», pagina di una lega e «Crea una lega» a schede.
+
+Prove: `npm test` 1538 verdi; nel browser `hub-uscita` (nuova, dentro `e2e:hub`), `hub-leghe`, `hub-giochi` per Cucù e
+Scopa, giro di prova del Cucù. `e2e:hub` completo: verde tutto il resto; `hub-uscita` era fallita una volta dentro la
+corsa completa per un tocco automatico sulla Scopa, ora usa la Briscola (8 su 8 da sola) e la corsa completa non è
+stata rilanciata. Non rilanciati dopo questi cambi: `e2e:design`, `e2e:giochi` e `e2e:prova` completi, `LARGO=360` delle
+leghe. Non verificato: telefoni veri, TV, iPhone, lettore di schermo.
+
+Da chiedere a Sergio: se vuole un «?» sempre in vista durante la partita; se le fasce di rarità vanno bene; se i
+tempi nuovi del Cucù sono giusti; se la striscia «Torna al tavolo» deve tornare anche dopo una ricarica della pagina.
+

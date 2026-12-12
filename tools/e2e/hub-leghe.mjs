@@ -54,7 +54,16 @@ try {
   await anna.goto(`${srv.url}/hub/#/`);
   await anna.locator('.inizio').waitFor();
   await anna.locator('.barra-tondi a[href="#/leghe"][aria-label="Leghe tra amici"]').click();
-  await anna.getByRole('heading', { name: 'Leghe' }).waitFor();
+  await anna.getByRole('heading', { name: 'Leghe', exact: true }).waitFor();
+  // il primo tocco su «Leghe» senza leghe: le quattro schermate che spiegano (appunti dell'11/12, punto 6), poi la pagina
+  for (const [i, titolo] of ['Che cos’è', 'Come funziona', 'Che cosa ci fai', 'Perché entrare'].entries()){
+    await anna.getByRole('heading', { name: titolo, exact: true }).waitFor();
+    await foto(anna, `0${i + 1}-spiega`);
+    if (i < 3) await anna.getByRole('link', { name: 'Avanti' }).click();
+  }
+  await anna.getByRole('button', { name: 'Ho un codice' }).click();
+  await anna.locator('.leghe-invito').waitFor();
+  ok(await anna.evaluate(() => localStorage.getItem('desco.leghe.spiegate')) === '1', 'le schermate viste non si ricordano');
   await foto(anna, '1-elenco-vuoto');
   await anna.getByRole('link', { name: 'Crea una lega' }).click();
   await anna.locator('input[name="nomeLega"]').fill('Giovedì al circolo');
@@ -99,6 +108,7 @@ try {
 
   // 2. Bruno: entra con il codice dalla pagina delle leghe
   await bruno.goto(`${srv.url}/hub/#/leghe`);
+  await bruno.getByRole('button', { name: 'Salta' }).click();   // chi ha già il codice salta le schermate che spiegano
   await bruno.locator('#lega-campo').fill(code);
   await bruno.getByRole('button', { name: 'Apri la lega' }).click();
   await bruno.getByRole('button', { name: 'Entra nella lega' }).waitFor();

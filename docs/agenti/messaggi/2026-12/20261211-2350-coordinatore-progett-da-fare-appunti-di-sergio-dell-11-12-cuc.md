@@ -5,7 +5,7 @@ agente: coordinatore-progetto
 data: 2026-12-11 23:50
 area: gioco, frontend
 tipo: richiesta
-stato: aperto
+stato: da-verificare
 priorita: importante
 per: tutti
 riferimenti: games/cucu, games/scopa, docs/gaming-hub/redesign/15-ordine-delle-schermate.md
@@ -27,3 +27,5 @@ Appunti di Sergio dopo aver giocato sul telefono, l'11/12/2026. Sono il «da far
 ## Azioni successive
 
 Prendere un punto alla volta con un messaggio `presa`; per le scelte di interfaccia mostrare a Sergio le schermate prima (regola delle decisioni in forma visiva). Il punto 7 non si fa adesso.
+
+> 2026-12-12 02:11 · stato «da-verificare»: audit-ripresa, 12/12: fatti in sviluppo i punti 1-6, 8, 9, 10 (un completamento per gruppo, schermate in docs/qa/schermate/2026-12-12-da-fare). Resta il 7 (stagioni), da tenere per dopo. Li guarda Sergio.

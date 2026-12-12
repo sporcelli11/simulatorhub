@@ -46,3 +46,17 @@ Dopo una ricarica della pagina d'inizio la striscia non c'è (resta il chip con 
 
 La rarità («Comune», «Raro», «Molto raro») è una fascia decisa da noi su quanto è lungo arrivarci, non una
 statistica: i conti degli ospiti restano sul telefono e il server non sa quanti hanno preso un traguardo.
+
+## Leghe (punti 6 e 8; il 7, le stagioni, non è fatto)
+
+Al primo tocco su «Leghe», chi non ha ancora una lega vede quattro schermate (si saltano con «Salta», si riaprono
+dal «?» in alto):
+
+- `leghe-1-che-cos-e.png`, `leghe-2-come-funziona.png`, `leghe-3-che-cosa-ci-fai.png`, `leghe-4-perche-entrare.png`.
+
+Poi le pagine, rimesse in ordine secondo `docs/gaming-hub/redesign/15-ordine-delle-schermate.md` (una scheda con il
+titolo per ogni domanda, voci in grassetto e note piccole, una sola azione principale in fondo):
+
+- `leghe-5-pagina-senza-leghe.png` e `leghe-6-pagina-con-leghe.png`: la pagina «Leghe».
+- `leghe-7-pagina-di-una-lega.png`: classifica, invito e ultime partite in schede; le righe divise da un filo.
+- `leghe-8-crea-una-lega.png`: «Crea una lega» con una scheda per ogni scelta.

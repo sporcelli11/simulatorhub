@@ -127,8 +127,22 @@ test('«Interrompi la partita?»: una riga sulle conseguenze; «resta scritto» 
 });
 
 test('Lega Desco: la frase dice solo ciò che il codice garantisce, senza numeri promessi né data', () => {
+  // il primo tocco su «Leghe» senza leghe mostra le schermate che spiegano (appunti dell'11/12, punto 6); viste quelle, la pagina
+  // (le prove di prima hanno già ricordato delle leghe: per questa parte si mettono via)
+  const ricordate = ricordo.get('desco.leghe');
+  ricordo.set('desco.leghe', null); ricordo.set('desco.leghe.spiegate', null);
+  const prima = schermoLeghe({ view: 'leghe' }, {}).html;
+  ricordo.set('desco.leghe', ricordate);
+  assert.match(prima, /class="pagina leghe leghe-spiega"/);
+  assert.match(visibile(prima), /Che cos’è/);
+  assert.ok(!/soldi|scommess|vincit|gratis/i.test([1, 2, 3, 4].map((n) => visibile(schermoLeghe({ view: 'leghe-come', passo: n }, {}).html)).join(' ')));
+  for (const [n, titolo] of [[1, 'Che cos’è'], [2, 'Come funziona'], [3, 'Che cosa ci fai'], [4, 'Perché entrare']]) assert.match(schermoLeghe({ view: 'leghe-come', passo: n }, {}).html, new RegExp(`<h2 class="spiega-titolo">${titolo}</h2>`));
+  assert.match(schermoLeghe({ view: 'leghe-come', passo: 4 }, {}).html, /data-act="lega-spiegata" data-dove="#\/leghe\/nuova"[^]*data-act="lega-spiegata" data-dove="#\/leghe"/);
+  assert.doesNotMatch(schermoLeghe({ view: 'leghe' }, {}).html, /leghe-spiega/, 'chi ha già una lega va dritto alla pagina');
+  ricordo.set('desco.leghe.spiegate', '1');
   const html = schermoLeghe({ view: 'leghe' }, {}).html;
-  const blocco = html.match(/<section class="lega-pubblica"[\s\S]*?<\/section>/)[0];
+  assert.match(html, /href="#\/leghe\/come\/1" data-nav aria-label="Come funzionano le leghe"/, 'il «?» riapre le schermate');
+  const blocco = html.match(/<section class="sezione lega-pubblica"[\s\S]*?<\/section>/)[0];
   assert.match(blocco, /data-stato="in-arrivo"/);
   assert.match(visibile(blocco), /Non ha una data\. Prima servono l’account, che resterà facoltativo, e regole contro chi gioca con due nomi o si accorda con l’avversario\./);
   // packages/leghe/src/pubblica.js non è collegato a nessun server: gironi, promozioni e stagioni non si promettono
