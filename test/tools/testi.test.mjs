@@ -47,7 +47,7 @@ test('estrazione: trova i testi noti di menu, regole, opzioni ed errori del tavo
   assert.equal(riga(dati, 'Non è il tuo turno.', '10-gioco-briscola').tipo, 'errore');
   assert.equal(riga(dati, 'Hai già il tuo posto.', '90-').tipo, 'errore');
   // catalogo, pagina HTML, voce per il lettore di schermo, app Android
-  assert.equal(riga(dati, 'Hai 3 carte in mano. La briscola batte tutti gli altri semi.').tipo, 'frase del gioco');
+  assert.equal(riga(dati, 'Ognuno ha 3 carte in mano. La briscola batte tutti gli altri semi.').tipo, 'frase del gioco');
   assert.equal(riga(dati, 'Per giocare devi attivare JavaScript nel browser.').occ[0].file, 'apps/hub/index.html');
   assert.equal(riga(dati, 'Carte prese', '10-gioco-briscola').tipo, 'voce per lettore di schermo');
   assert.ok(riga(dati, 'Collega la TV', '50-'));

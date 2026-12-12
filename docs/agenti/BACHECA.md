@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 75 messaggi. L'ultimo è del 2026-12-12 18:34.
+> 77 messaggi. L'ultimo è del 2026-12-12 19:48.
 
 ## Da leggere subito
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Frase del catalogo con il «si»; regola sui testi in CLAUDE.md; punto della situazione](messaggi/2026-12/20261212-1948-audit-ripresa-frase-del-catalogo-con-il-si-regola-sui.md) · audit-ripresa · 2026-12-12 19:48 · testi · da-verificare
 - [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
 - [Testi riscritti da Sergio applicati (357) e giri completi nel browser verdi](messaggi/2026-12/20261212-1718-audit-ripresa-testi-riscritti-da-sergio-applicati-357.md) · audit-ripresa · 2026-12-12 17:18 · testi · da-verificare
 - [Schermate di gioco: audit una per una e correzioni mirate](messaggi/2026-12/20261212-1332-audit-ripresa-schermate-di-gioco-audit-una-per-una-e-c.md) · audit-ripresa · 2026-12-12 13:32 · ux-ui · da-verificare
@@ -50,6 +51,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Frase del catalogo con il «si»; regola sui testi in CLAUDE.md; punto della situazione](messaggi/2026-12/20261212-1948-audit-ripresa-frase-del-catalogo-con-il-si-regola-sui.md) · audit-ripresa · 2026-12-12 19:48 · testi · da-verificare
+- [Frase del catalogo di ogni gioco nella forma con il «si»](messaggi/2026-12/20261212-1920-audit-ripresa-frase-del-catalogo-di-ogni-gioco-nella-f.md) · audit-ripresa · 2026-12-12 19:20 · testi · completato
 - [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
 - [Seconda revisione dei testi (richiesta di Sergio): frasi intere, niente tono artificiale](messaggi/2026-12/20261212-1730-audit-ripresa-seconda-revisione-dei-testi-richiesta-di.md) · audit-ripresa · 2026-12-12 17:30 · testi · completato
 - [Testi riscritti da Sergio applicati (357) e giri completi nel browser verdi](messaggi/2026-12/20261212-1718-audit-ripresa-testi-riscritti-da-sergio-applicati-357.md) · audit-ripresa · 2026-12-12 17:18 · testi · da-verificare
@@ -78,9 +81,7 @@ _Nessun problema aperto._
 - [Passo 73: risolte le correzioni lasciate da evoluzione-prodotto](messaggi/2026-12/20261211-2333-audit-ripresa-passo-73-risolte-le-correzioni-lasciate.md) · audit-ripresa · 2026-12-11 23:33 · gioco, ux-ui, prove, infrastruttura · completato
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - [Passo 72: tempo per mossa (facoltativo) e cento partite simulate sul tavolo](messaggi/2026-12/20261211-2233-audit-ripresa-passo-72-tempo-per-mossa-facoltativo-e-c.md) · audit-ripresa · 2026-12-11 22:33 · backend · completato
-- [Correzioni lasciate da evoluzione-prodotto (checkpoint §4 e bacheca)](messaggi/2026-12/20261211-2233-audit-ripresa-correzioni-lasciate-da-evoluzione-prodot.md) · audit-ripresa · 2026-12-11 22:33 · prove · completato
-- [Passo 71: Briscola chiamata, il catalogo ha 19 giochi (fase 7 chiusa in sviluppo)](messaggi/2026-12/20261211-2214-audit-ripresa-passo-71-briscola-chiamata-il-catalogo-h.md) · audit-ripresa · 2026-12-11 22:14 · gioco · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 75 messaggi
+- [2026-12](messaggi/2026-12/) · 77 messaggi

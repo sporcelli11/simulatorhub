@@ -72,6 +72,13 @@ dei commit: dice il contesto, i motivi, i problemi e che cosa serve agli altri.
   classifiche saranno accese (G14) il server terrà dell'ospite solo un codice anonimo, il nome e i risultati, e li
   cancellerà dopo 12 mesi senza giocare. L'account è **facoltativo** (G10): dai 14 anni, solo email, nome utente, nome
   visibile, statistiche e consensi; risultati, statistiche e Descoin li scrive solo il server (il tavolo), mai il client.
+- **Testi scritti come li scrive una persona** (richiesta dell'utente del 12/12/2026): frasi intere con soggetto,
+  verbo, complemento e articoli, parole che si dicono a voce. Regole dei giochi e frase del catalogo con «si» o un
+  ruolo («Si danno 3 carte a testa», «Ognuno ha 3 carte»); il «tu» nel resto dell'app, negli esempi e nei giri di
+  prova. Nelle leghe non si parla di denaro, monete o premi, nemmeno per negarlo. Prima di scrivere o cambiare un
+  testo visibile si usa la skill `scrittura-desco`; fonti in `docs/gaming-hub/ricerca/scrittura-italiana.md`.
+- **Dopo ogni lavoro si aggiorna la conoscenza del progetto** senza aspettare che l'utente lo chieda: diario in
+  `docs/AGENT_HANDOFF.md`, la regola nel documento o nella skill che la contiene, messaggio in bacheca.
 - Testi in italiano semplice; documenti in italiano. Niente dipendenze pesanti. Il CSS dell'hub deve reggere i
   browser delle TV (Chromium 94-108): niente nesting, `:has`, `color-mix`.
 

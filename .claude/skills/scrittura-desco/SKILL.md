@@ -138,6 +138,10 @@ un italiano non userebbe a voce. Da allora vale questo, prima di ogni altra rego
   mazziere dà le carte», «Chi prende pesca per primo»), come nelle regole scritte dagli italiani; il «tu» resta negli
   esempi con una scena e nel resto dell'app. Fonti e citazioni: `docs/gaming-hub/ricerca/scrittura-italiana.md`.
   «Distribuire», «avversario», «ciascuno» sono italiano normale e si possono usare.
+- **Anche la frase del gioco nel catalogo** (`tagline` in `games/catalog.js`, che si legge nella scheda e in testa
+  alle regole) ha la forma delle regole: «Si prendono le carte in tavola…», «Ognuno ha 3 carte in mano», non «Prendi»,
+  «Hai». Così nella stessa pagina c'è una voce sola. La pagina delle regole in vista deve restare sotto le 220 parole
+  (prova in `test/hub/catalogo.test.mjs`): una frase più lunga può far fallire Burraco o Scala 40.
 
 ## La voce di Desco
 
