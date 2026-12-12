@@ -1,5 +1,5 @@
 // Prova nel browser delle due uscite dalla partita (appunti di Sergio dell'11/12/2026, punto 9), L1.
-// Anna e Bruno giocano a Scopa da due telefoni.
+// Anna e Bruno giocano a Briscola da due telefoni (una carta si gioca con un tocco: nella Scopa la presa a volte chiede una scelta).
 //   1. Chi non è di turno tocca «⋯» e «Vai all'inizio»: è sulla pagina d'inizio, il posto resta, la striscia dice
 //      «Partita in corso». L'altro gioca una carta: la striscia diventa «Tocca a te» e il titolo della pagina cambia.
 //      Un tocco sulla striscia riporta al tavolo, con le carte in mano.
@@ -21,12 +21,22 @@ const telefono = async (nome) => {
 };
 const shot = (p, nome) => p.screenshot({ path: `${OUT}uscita-${nome}.png` });
 const diTurno = (p) => p.locator('.tel-mano .momento.tocca').count().then((n) => n > 0);
-const gioca = async (p) => { const c = p.locator('.tel-mano [data-play]:not([disabled])').first(); await c.click(); await p.waitForTimeout(350); if (await diTurno(p)) await c.click().catch(() => {}); };
+/** Gioca una mossa: tocca le carte (e le scelte che la Scopa chiede dopo, quando le prese possibili sono due) finché
+ *  il turno passa. Se dopo sei tocchi tocca ancora a lui, lo dice. */
+const gioca = async (p) => {
+  for (let i = 0; i < 6 && await diTurno(p); i++){
+    const c = p.locator('.tel-mano [data-play]:not([disabled]), .tel-tavolo [data-play]:not([disabled]), .tel-mano [data-act]:not([disabled])');
+    const n = await c.count(); if (!n) break;
+    await c.nth(i % n).click({ timeout: 2000 }).catch(() => {});
+    await p.waitForTimeout(450);
+  }
+  if (await diTurno(p)) throw new Error('la mossa non è partita');
+};
 let esito = 0;
 try {
   const anna = await telefono('Anna'), bruno = await telefono('Bruno');
   await anna.goto(`${srv.url}/#/gioca`);
-  await anna.click('[data-apri="scopa"]'); await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
+  await anna.click('[data-apri="briscola"]'); await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await anna.fill('input[name="name"]', 'Anna'); await anna.click('[data-form="nome"] button[type="submit"]');
   await anna.waitForSelector('.salotto [data-act="via"]');
   const code = new URL(anna.url()).hash.match(/^#\/t\/([A-Z]{5})$/)[1];

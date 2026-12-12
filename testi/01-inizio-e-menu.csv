@@ -4,6 +4,9 @@
 01-inizio-e-menu#4bc8181d,Chi sei,voce per lettore di schermo,Il tuo colore,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#c0ac9b5a,Inizio e menu,errore,Senza rete si gioca solo contro il computer.,,
 01-inizio-e-menu#5fc62016,Inizio e menu,avviso,Tempo scaduto: ha giocato il computer.,,
+01-inizio-e-menu#433dde75,Inizio e menu,avviso,{1} ha lasciato: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.nome · {2} = l.interrotta ? 'partita finita' : 'gioca il computer'"
+01-inizio-e-menu#ef1cc4bc,Inizio e menu,avviso,partita finita,,
+01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
 01-inizio-e-menu#a439e3e4,Inizio e menu,titolo,Passi il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
@@ -18,11 +21,16 @@
 01-inizio-e-menu#0e3a2db0,Inizio e menu,titolo,Esci dalla partita?,,titolo: al massimo 3 parole
 01-inizio-e-menu#a579354f,Inizio e menu,frase,"Il tuo posto resta e, quando tocca a te, gli altri ti aspettano. Rientri con il codice {1} o dalla pagina d’inizio.",,Lascia {1}: il programma ci mette un valore. {1} = r.code
 01-inizio-e-menu#0f701479,Inizio e menu,etichetta,Esci,,
-01-inizio-e-menu#f6e0318b,Inizio e menu,etichetta,Resta,,compare 2 volte
+01-inizio-e-menu#f6e0318b,Inizio e menu,etichetta,Resta,,compare 3 volte
 01-inizio-e-menu#f679ccc1,Inizio e menu,titolo,Lasci il tavolo?,,titolo: al massimo 3 parole
 01-inizio-e-menu#832f6d18,Inizio e menu,frase,Potrai rientrare con il codice {1}.,,Lascia {1}: il programma ci mette un valore. {1} = r.code
 01-inizio-e-menu#39189f11,Inizio e menu,frase,Il capotavola diventa {1}.,,Lascia {1}: il programma ci mette un valore. {1} = next.name
-01-inizio-e-menu#ee7493ce,Inizio e menu,etichetta,Lascia,,
+01-inizio-e-menu#ee7493ce,Inizio e menu,etichetta,Lascia,,compare 2 volte
+01-inizio-e-menu#a8098096,Inizio e menu,titolo,Lasci la partita?,,titolo: al massimo 3 parole
+01-inizio-e-menu#2b2c8749,Inizio e menu,frase,Il computer gioca al tuo posto fino alla fine. In questa partita non rientri e non prendi punti.,,
+01-inizio-e-menu#b7833ac9,Inizio e menu,frase,"La partita finisce qui, per tutti.",,
+01-inizio-e-menu#c7c009e2,Inizio e menu,etichetta,lascia,,
+01-inizio-e-menu#c75e7e5e,Inizio e menu,etichetta,esci,,
 01-inizio-e-menu#a1e16026,Inizio e menu,frase,Connessione persa. Riprova tra poco.,,
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
 01-inizio-e-menu#c3c97df5,Inizio e menu,avviso,Il codice è {1}: scrivilo su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = location.host"

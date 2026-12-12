@@ -4,6 +4,9 @@
 01-inizio-e-menu#4bc8181d,Chi sei,voce per lettore di schermo,Il tuo colore,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#c0ac9b5a,Inizio e menu,errore,Senza rete si gioca solo contro il computer.,,
 01-inizio-e-menu#5fc62016,Inizio e menu,avviso,Tempo scaduto: ha giocato il computer.,,
+01-inizio-e-menu#433dde75,Inizio e menu,avviso,{1} ha lasciato: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.nome · {2} = l.interrotta ? 'partita finita' : 'gioca il computer'"
+01-inizio-e-menu#ef1cc4bc,Inizio e menu,avviso,partita finita,,
+01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
 01-inizio-e-menu#a439e3e4,Inizio e menu,titolo,Passi il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
@@ -18,11 +21,16 @@
 01-inizio-e-menu#0e3a2db0,Inizio e menu,titolo,Esci dalla partita?,,titolo: al massimo 3 parole
 01-inizio-e-menu#a579354f,Inizio e menu,frase,"Il tuo posto resta e, quando tocca a te, gli altri ti aspettano. Rientri con il codice {1} o dalla pagina d’inizio.",,Lascia {1}: il programma ci mette un valore. {1} = r.code
 01-inizio-e-menu#0f701479,Inizio e menu,etichetta,Esci,,
-01-inizio-e-menu#f6e0318b,Inizio e menu,etichetta,Resta,,compare 2 volte
+01-inizio-e-menu#f6e0318b,Inizio e menu,etichetta,Resta,,compare 3 volte
 01-inizio-e-menu#f679ccc1,Inizio e menu,titolo,Lasci il tavolo?,,titolo: al massimo 3 parole
 01-inizio-e-menu#832f6d18,Inizio e menu,frase,Potrai rientrare con il codice {1}.,,Lascia {1}: il programma ci mette un valore. {1} = r.code
 01-inizio-e-menu#39189f11,Inizio e menu,frase,Il capotavola diventa {1}.,,Lascia {1}: il programma ci mette un valore. {1} = next.name
-01-inizio-e-menu#ee7493ce,Inizio e menu,etichetta,Lascia,,
+01-inizio-e-menu#ee7493ce,Inizio e menu,etichetta,Lascia,,compare 2 volte
+01-inizio-e-menu#a8098096,Inizio e menu,titolo,Lasci la partita?,,titolo: al massimo 3 parole
+01-inizio-e-menu#2b2c8749,Inizio e menu,frase,Il computer gioca al tuo posto fino alla fine. In questa partita non rientri e non prendi punti.,,
+01-inizio-e-menu#b7833ac9,Inizio e menu,frase,"La partita finisce qui, per tutti.",,
+01-inizio-e-menu#c7c009e2,Inizio e menu,etichetta,lascia,,
+01-inizio-e-menu#c75e7e5e,Inizio e menu,etichetta,esci,,
 01-inizio-e-menu#a1e16026,Inizio e menu,frase,Connessione persa. Riprova tra poco.,,
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
 01-inizio-e-menu#c3c97df5,Inizio e menu,avviso,Il codice è {1}: scrivilo su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = location.host"
@@ -143,6 +151,9 @@
 02-tavolo-prima-del-via#9e59d6f6,Tavolo · fogli e menu «⋯»,pulsante,Silenzioso,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#a1731d73,Tavolo · fogli e menu «⋯»,etichetta,Il tavolo,,
 02-tavolo-prima-del-via#6e2b47ce,Tavolo · fogli e menu «⋯»,etichetta,Questo telefono,,compare 2 volte
+02-tavolo-prima-del-via#990b3d95,Tavolo · fogli e menu «⋯»,frase,Resti seduto: ti avvisiamo quando tocca a te.,,
+02-tavolo-prima-del-via#6606349e,Tavolo · fogli e menu «⋯»,etichetta,Vai all’inizio,,
+02-tavolo-prima-del-via#536804a4,Tavolo · fogli e menu «⋯»,etichetta,Lascia la partita,,
 02-tavolo-prima-del-via#00ac6418,Tavolo · fogli e menu «⋯»,etichetta,Lascia il tavolo,,compare 2 volte
 02-tavolo-prima-del-via#56fa4e9f,Tavolo · fogli e menu «⋯»,etichetta,Le vostre regole,,
 02-tavolo-prima-del-via#22c36acf,Tavolo · fogli e menu «⋯»,titolo,Regole · {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name) | titolo: al massimo 3 parole
@@ -960,6 +971,9 @@
 08-tv-e-trasmissione#d8ddc2b5,Collega la TV,pulsante,Prima finisci la partita,,pulsante: al massimo 2 parole
 08-tv-e-trasmissione#f6d827f1,Collega la TV,frase,"Hai un posto in questa partita: quando finisce, questo schermo può fare da tavolo.",,
 08-tv-e-trasmissione#101ddf4b,Collega la TV,pulsante,Usa questo schermo come tavolo,,pulsante: al massimo 2 parole
+09-altre-schermate#475fbfbf,Altro · guardia,etichetta,Tocca a te,,compare 2 volte
+09-altre-schermate#ace4488a,Altro · guardia,etichetta,Partita in corso,,
+09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
 09-altre-schermate#b44892b7,Altro · prova-tavolo,nome,Tu,,compare 2 volte
 09-altre-schermate#636e6cf3,Altro · prova-tavolo,errore,giro di prova: {1},,Lascia {1}: il programma ci mette un valore. {1} = msg.t | DA CONTROLLARE: forse non è un testo che si vede
 09-altre-schermate#34bc51ea,Altro · prova-tavolo,etichetta,Nonna Ada,,
@@ -981,7 +995,6 @@
 09-altre-schermate#5d6a4e0f,Altro · prova,pulsante,Avanti,,pulsante: al massimo 2 parole
 09-altre-schermate#63d903ad,Altro · prova,frase,Aspetta…,,
 09-altre-schermate#059ec215,Altro · prova,etichetta,Tocca 2 volte,,
-09-altre-schermate#475fbfbf,Altro · prova,etichetta,Tocca a te,,
 09-altre-schermate#f7164826,Altro · prova,voce per lettore di schermo,Passo,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#78269bfb,Altro · prova,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.i + 1 · {2} = p.n"
 09-altre-schermate#3aff263a,Altro · prova,voce per lettore di schermo,Ricomincia il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
@@ -4914,6 +4927,7 @@
 51-app-tv-samsung#e1174758,App per la TV Samsung,etichetta,Desco TV,,
 51-app-tv-samsung#fb54dfec,App per la TV Samsung,titolo,Desco,,titolo: al massimo 3 parole | compare 3 volte
 51-app-tv-samsung#de774a8b,App per la TV Samsung,frase,Sul telefono tocca «Collega la TV» e scegli questa TV.,,
+90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 3 volte
 90-errori-del-tavolo#34bc51ea,Tavolo (server) · errori e nomi,nome del computer,Nonna Ada,,nome di un giocatore finto
 90-errori-del-tavolo#9c934e4f,Tavolo (server) · errori e nomi,nome del computer,Zio Pino,,nome di un giocatore finto
 90-errori-del-tavolo#bf0f8820,Tavolo (server) · errori e nomi,nome del computer,Lella,,nome di un giocatore finto
@@ -4941,7 +4955,6 @@
 90-errori-del-tavolo#1de841d8,Tavolo (server) · errori e nomi,errore,Gioco non disponibile.,,compare 2 volte
 90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 14 volte
 90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
-90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 2 volte
 90-errori-del-tavolo#05e3732d,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è il computer.,,
 90-errori-del-tavolo#46899954,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno.,,
 90-errori-del-tavolo#18ff39fd,Tavolo (server) · errori e nomi,errore,Questo computer non è al tavolo.,,compare 2 volte
@@ -4973,4 +4986,5 @@
 90-errori-del-tavolo#ceb3d492,Tavolo (server) · errori e nomi,errore,Il posto di {1} è di nuovo collegato: resta com’era.,,Lascia {1}: il programma ci mette un valore. {1} = m?.name || 'questa persona'
 90-errori-del-tavolo#8f3fca38,Tavolo (server) · errori e nomi,errore,questa persona,,
 90-errori-del-tavolo#b3daaa55,Tavolo (server) · errori e nomi,errore,Durante la partita il tuo posto resta: puoi rientrare.,,
+90-errori-del-tavolo#e6f1c8bb,Tavolo (server) · errori e nomi,errore,Non sei seduto in una partita.,,
 90-errori-del-tavolo#338272d1,Tavolo (server) · errori e nomi,errore,Messaggio sconosciuto.,,

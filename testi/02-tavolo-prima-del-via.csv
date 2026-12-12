@@ -25,6 +25,9 @@
 02-tavolo-prima-del-via#9e59d6f6,Tavolo · fogli e menu «⋯»,pulsante,Silenzioso,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#a1731d73,Tavolo · fogli e menu «⋯»,etichetta,Il tavolo,,
 02-tavolo-prima-del-via#6e2b47ce,Tavolo · fogli e menu «⋯»,etichetta,Questo telefono,,compare 2 volte
+02-tavolo-prima-del-via#990b3d95,Tavolo · fogli e menu «⋯»,frase,Resti seduto: ti avvisiamo quando tocca a te.,,
+02-tavolo-prima-del-via#6606349e,Tavolo · fogli e menu «⋯»,etichetta,Vai all’inizio,,
+02-tavolo-prima-del-via#536804a4,Tavolo · fogli e menu «⋯»,etichetta,Lascia la partita,,
 02-tavolo-prima-del-via#00ac6418,Tavolo · fogli e menu «⋯»,etichetta,Lascia il tavolo,,compare 2 volte
 02-tavolo-prima-del-via#56fa4e9f,Tavolo · fogli e menu «⋯»,etichetta,Le vostre regole,,
 02-tavolo-prima-del-via#22c36acf,Tavolo · fogli e menu «⋯»,titolo,Regole · {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name) | titolo: al massimo 3 parole

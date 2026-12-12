@@ -1,4 +1,5 @@
 ﻿id,dove,tipo,testo,nuovo,note
+90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 3 volte
 90-errori-del-tavolo#34bc51ea,Tavolo (server) · errori e nomi,nome del computer,Nonna Ada,,nome di un giocatore finto
 90-errori-del-tavolo#9c934e4f,Tavolo (server) · errori e nomi,nome del computer,Zio Pino,,nome di un giocatore finto
 90-errori-del-tavolo#bf0f8820,Tavolo (server) · errori e nomi,nome del computer,Lella,,nome di un giocatore finto
@@ -26,7 +27,6 @@
 90-errori-del-tavolo#1de841d8,Tavolo (server) · errori e nomi,errore,Gioco non disponibile.,,compare 2 volte
 90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 14 volte
 90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
-90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 2 volte
 90-errori-del-tavolo#05e3732d,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è il computer.,,
 90-errori-del-tavolo#46899954,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno.,,
 90-errori-del-tavolo#18ff39fd,Tavolo (server) · errori e nomi,errore,Questo computer non è al tavolo.,,compare 2 volte
@@ -58,4 +58,5 @@
 90-errori-del-tavolo#ceb3d492,Tavolo (server) · errori e nomi,errore,Il posto di {1} è di nuovo collegato: resta com’era.,,Lascia {1}: il programma ci mette un valore. {1} = m?.name || 'questa persona'
 90-errori-del-tavolo#8f3fca38,Tavolo (server) · errori e nomi,errore,questa persona,,
 90-errori-del-tavolo#b3daaa55,Tavolo (server) · errori e nomi,errore,Durante la partita il tuo posto resta: puoi rientrare.,,
+90-errori-del-tavolo#e6f1c8bb,Tavolo (server) · errori e nomi,errore,Non sei seduto in una partita.,,
 90-errori-del-tavolo#338272d1,Tavolo (server) · errori e nomi,errore,Messaggio sconosciuto.,,

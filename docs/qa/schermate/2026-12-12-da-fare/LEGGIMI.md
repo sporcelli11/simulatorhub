@@ -23,3 +23,16 @@ Il foglio che si apre è quello delle schermate qui sotto (telefono 360×640).
   il testo e sopra le tessere dei punti. Tolta la frase del gioco in cima (chi legge sta già giocando).
 - `scopa-regole-2-punti-mentre-scorri.png`: scorrendo, il contenuto passa sotto la testata; nelle tessere dei punti
   il nome non tocca più le carte.
+
+## Uscire dal tavolo (punto 9)
+
+In partita, nel menu «⋯», le uscite sono due.
+
+- `uscita-1-menu-due-uscite.png`: «Vai all'inizio» (resti seduto) e «Lascia la partita» (esci davvero).
+- `uscita-2-tocca-a-te-torna-al-tavolo.png`: sei su un'altra schermata e tocca a te: la striscia d'oro «Tocca a te ·
+  Torna al tavolo». Quando non tocca a te la striscia è scura e dice «Partita in corso».
+- `uscita-3-lasci-la-partita.png`: la conferma dice che cosa succede. Se restano altre persone e il gioco ha il
+  computer, il computer gioca al tuo posto fino alla fine; altrimenti la partita finisce per tutti.
+- `uscita-4-gli-altri-lo-leggono.png`: gli altri leggono chi ha lasciato; il suo posto è del computer.
+
+Dopo una ricarica della pagina d'inizio la striscia non c'è (resta il chip con il codice del tavolo in alto).
