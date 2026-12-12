@@ -16,3 +16,5 @@ riferimenti: docs/AGENT_HANDOFF.md Passo 78; testi/
 ## Azioni successive
 
 Chi cambia un testo: i confronti esatti stanno in test/ e tools/e2e. Sergio: rivedere le regole che hanno perso un dettaglio (elenco nel Passo 78).
+
+> 2026-12-12 17:18 · stato «da-verificare»: Pubblicato: ramo main e claude/vibrant-cerf-nvguw5, commit 62e5c9f.
