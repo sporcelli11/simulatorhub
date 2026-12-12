@@ -1699,12 +1699,20 @@ e il forum agentico, questo sempre come best practice».
 1. **Sergio guarda** quello che è «da verificare» in bacheca: i dieci punti dell'11/12 (Cucù, regole dal telefono,
    leghe, uscita, traguardi), le schermate di gioco, i testi nuovi. Prova sulla TV Samsung UE32J6300 e sui telefoni.
 2. **Testi**: i giri di prova e il resto dell'app danno del tu per scelta; se Sergio trova altre frasi storte si
-   correggono in `testi/`. Le due righe legali dell'account aspettano un legale. A 360 px il pulsante «TV» copre
-   «Questo telefono» nel tavolo del capotavola (visto il 12/12, non corretto, non si sa da quando).
+   correggono in `testi/`. Le due righe legali dell'account aspettano un legale. Il taglio di «Questo telefono» a 360 px è corretto (passo 81).
 3. **Leghe, punto 7**: le stagioni, tenute per dopo da Sergio.
 4. **Account e classifiche** (roadmap 9 e 11): prima servono le migrazioni 0003-0005, il segreto `SFIDA_SEGRETO` e un
    parere su dati personali e minorenni.
 5. **App Android**: mancano i due segreti su GitHub (li mette Sergio).
 6. **Monetizzazione** (G19): che cosa accendere e quando lo decide Sergio; ciò che muove denaro vero passa da un legale.
 7. **Roadmap** 4 (party curato, da provare in una serata vera) e 5 (TV: indirizzo breve, prove su più TV).
+
+### Passo 81 · 12/12/2026 · tavolo del capotavola a 360 px · agente `audit-ripresa`
+
+Su un telefono largo 360 px, nel tavolo del capotavola, «Questo telefono» era tagliato dal bordo della pillola e
+«Computer» diventava «Compu…»: le due pillole di ogni riga erano larghe uguali. Ora la larghezza segue il testo
+(`flex: 1 1 auto` in `apps/hub/src/salotto.css`, per `.sezione.dove-tavolo .pillola` e `.posto-vuoto-scelte .bt`).
+Prove: `npm test` 1538 verdi, `design-check` 188 pagine, `hub-tavolo` verde; schermata prima e dopo guardata a 360 e
+412 px. Non verificato su un telefono vero. Resta, visto e non toccato: a 360 px il nome del gioco nel chip in alto si
+accorcia («Bris…») quando accanto c'è il codice del tavolo.
 

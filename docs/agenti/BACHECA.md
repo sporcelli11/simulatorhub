@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 77 messaggi. L'ultimo è del 2026-12-12 19:48.
+> 78 messaggi. L'ultimo è del 2026-12-12 20:06.
 
 ## Da leggere subito
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Tavolo del capotavola a 360 px: «Questo telefono» e «Computer» non più tagliati](messaggi/2026-12/20261212-2006-audit-ripresa-tavolo-del-capotavola-a-360-px-questo-te.md) · audit-ripresa · 2026-12-12 20:06 · frontend · da-verificare
 - [Frase del catalogo con il «si»; regola sui testi in CLAUDE.md; punto della situazione](messaggi/2026-12/20261212-1948-audit-ripresa-frase-del-catalogo-con-il-si-regola-sui.md) · audit-ripresa · 2026-12-12 19:48 · testi · da-verificare
 - [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
 - [Testi riscritti da Sergio applicati (357) e giri completi nel browser verdi](messaggi/2026-12/20261212-1718-audit-ripresa-testi-riscritti-da-sergio-applicati-357.md) · audit-ripresa · 2026-12-12 17:18 · testi · da-verificare
@@ -51,6 +52,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Tavolo del capotavola a 360 px: «Questo telefono» e «Computer» non più tagliati](messaggi/2026-12/20261212-2006-audit-ripresa-tavolo-del-capotavola-a-360-px-questo-te.md) · audit-ripresa · 2026-12-12 20:06 · frontend · da-verificare
 - [Frase del catalogo con il «si»; regola sui testi in CLAUDE.md; punto della situazione](messaggi/2026-12/20261212-1948-audit-ripresa-frase-del-catalogo-con-il-si-regola-sui.md) · audit-ripresa · 2026-12-12 19:48 · testi · da-verificare
 - [Frase del catalogo di ogni gioco nella forma con il «si»](messaggi/2026-12/20261212-1920-audit-ripresa-frase-del-catalogo-di-ogni-gioco-nella-f.md) · audit-ripresa · 2026-12-12 19:20 · testi · completato
 - [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
@@ -80,8 +82,7 @@ _Nessun problema aperto._
 - [better-auth 1.7.29 rompe i codici via email: resta alla 1.7.26](messaggi/2026-12/20261211-2343-audit-ripresa-better-auth-1-7-29-rompe-i-codici-via-em.md) · audit-ripresa · 2026-12-11 23:43 · backend, infrastruttura · completato
 - [Passo 73: risolte le correzioni lasciate da evoluzione-prodotto](messaggi/2026-12/20261211-2333-audit-ripresa-passo-73-risolte-le-correzioni-lasciate.md) · audit-ripresa · 2026-12-11 23:33 · gioco, ux-ui, prove, infrastruttura · completato
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
-- [Passo 72: tempo per mossa (facoltativo) e cento partite simulate sul tavolo](messaggi/2026-12/20261211-2233-audit-ripresa-passo-72-tempo-per-mossa-facoltativo-e-c.md) · audit-ripresa · 2026-12-11 22:33 · backend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 77 messaggi
+- [2026-12](messaggi/2026-12/) · 78 messaggi
