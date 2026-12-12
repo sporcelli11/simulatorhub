@@ -157,3 +157,5 @@ button.tr-pesca { cursor: pointer; outline: 3px solid var(--oro-400); outline-of
 .tv-tavolo div.tr.tr-c4 .tr-posto { --cw: min(4.5vw, 9vh); }
 .tv-tavolo div.tr .tr-nome { font-size: 1.15em; }
 .tv-tavolo div.tr .tr-dati .conta { font-size: 1.15em; }
+/* sul telefono stretto con tanti posti il nome non si taglia («Franco» usciva di 3 px con il carattere nuovo) */
+@media (max-width: 23rem) { .tel-tavolo .tr-posto .tr-nome.chi-nome { font-size: var(--fs-1); letter-spacing: -.045em; } }

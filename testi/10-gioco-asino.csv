@@ -21,7 +21,7 @@
 10-gioco-asino#d569ac8d,Asino · partita,etichetta,Salvo,,compare 2 volte
 10-gioco-asino#4b3b6977,Asino · partita,etichetta,Pesca,,
 10-gioco-asino#61536fdc,Asino · partita,etichetta,L’asino è {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.asino.seat) | compare 2 volte"
-10-gioco-asino#f3a9bfef,Asino · partita,etichetta,{1} pesca da {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, l.seat) · {2} = nome(st, l.from)"
+10-gioco-asino#deed9187,Asino · partita,etichetta,{1} pesca da,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, l.seat)"
 10-gioco-asino#11abd3a8,Asino · partita,voce per lettore di schermo,coppia: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(l.pair.map(cardName).join(' e ')) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#b714fef1,Asino · partita,etichetta,{1} <small>pesca da {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tocca(st, v.turn) · {2} = nome(st, v.from) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-asino#506b8d73,Asino · partita,etichetta,in mano,,compare 2 volte

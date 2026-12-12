@@ -1581,3 +1581,25 @@ dopo quest'ultima correzione**, come `LARGO=360` delle leghe. Le prove nel brows
 Tre regressioni del carattere nuovo trovate dalle prove e corrette: tabelle della fine sulla TV che sforavano di
 circa 78 px (Scopone, Briscola in tre), 27 «testi sovrapposti» per la scatola alta del carattere, la pagina di
 attesa della TV che usciva in basso (titolo su due righe).
+
+### Passo 77 · 12/12/2026 · schermate di gioco, una per una · agente `audit-ripresa`
+
+Richiesta di Sergio: ridisegnare le schermate di gioco una per una. Audit su 661 schermate (`tools/qa/visivo.mjs`,
+tutti i giochi, quattro momenti, quattro schermi). Esito: le schermate di gioco avevano già un sistema solo
+(`frasi.js`, tetto di 12 parole); nessuna da rifare da capo. Tabella gioco per gioco in
+`docs/gaming-hub/redesign/17-interfaccia-da-gioco.md` §8.
+
+Cambi: la mossa appena fatta si dice con la pedina di chi l'ha fatta (`chiFa`) in Asino, Trentuno, Domino e
+Diecimila; nel Mercante i nomi dentro le figure usano il carattere delle carte (non si tagliano più); nomi lunghi
+dei giochi un punto più piccoli nella barra (`.tel-gioco.lungo`); «Cambia gioco» dentro lo schermo a fine partita
+fino a 424 px; nome del Trentuno intero in 7 su 360 px. Provato e tolto: il nastro nell'asta della Briscola
+chiamata (a 360 px le carte uscivano dallo schermo).
+
+Per Sergio, che vuole riscrivere i testi: gli ho dato tutti i 5051 testi in un JSON (campo `nuovo` da riempire);
+quando lo rimanda va riportato nei CSV di `testi/` e poi `npm run testi:applica`.
+
+Prove del Passo 77: `npm test` 1538 verdi. Nel browser: `hub-partita` completo (rosse solo quattro voci
+sull'iniziale da 12 px dentro le pedine nuove, corrette e riprovate con `B9 --giochi asino,trentuno,domino,diecimila`:
+110 verdi), `e2e:design` 188 pagine, `e2e:giochi` 23 giochi; giro di prova dei cinque giochi toccati; audit visivo
+di Briscola chiamata e Trentuno (0 difetti). **Non rilanciati dopo l'ultima correzione del CSS**: `hub-partita`
+completo, `e2e:design`, `e2e:giochi`, `e2e:prova` completo, `e2e:hub`. Non verificato: telefoni e TV veri, iPhone.

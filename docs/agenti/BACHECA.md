@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 68 messaggi. L'ultimo è del 2026-12-12 12:39.
+> 70 messaggi. L'ultimo è del 2026-12-12 13:32.
 
 ## Da leggere subito
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Schermate di gioco: audit una per una e correzioni mirate](messaggi/2026-12/20261212-1332-audit-ripresa-schermate-di-gioco-audit-una-per-una-e-c.md) · audit-ripresa · 2026-12-12 13:32 · ux-ui · da-verificare
 - [Interfaccia da gioco: carattere Parkinsans, testo dietro la «i», interruttori e tessere](messaggi/2026-12/20261212-1239-audit-ripresa-interfaccia-da-gioco-carattere-parkinsan.md) · audit-ripresa · 2026-12-12 12:39 · ux-ui · da-verificare
 - [Da fare di Sergio, punti 6 e 8 (Leghe): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0211-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-fatt.md) · audit-ripresa · 2026-12-12 02:11 · frontend, ux-ui · da-verificare
 - [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
@@ -47,6 +48,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Schermate di gioco: audit una per una e correzioni mirate](messaggi/2026-12/20261212-1332-audit-ripresa-schermate-di-gioco-audit-una-per-una-e-c.md) · audit-ripresa · 2026-12-12 13:32 · ux-ui · da-verificare
+- [Schermate di gioco ridisegnate una per una (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1243-audit-ripresa-schermate-di-gioco-ridisegnate-una-per-u.md) · audit-ripresa · 2026-12-12 12:43 · ux-ui · completato
 - [Rilancio di e2e:design, e2e:giochi ed e2e:prova: esito](messaggi/2026-12/20261212-1239-audit-ripresa-rilancio-di-e2e-design-e2e-giochi-ed-e2e.md) · audit-ripresa · 2026-12-12 12:39 · prove · completato
 - [Interfaccia da gioco: carattere Parkinsans, testo dietro la «i», interruttori e tessere](messaggi/2026-12/20261212-1239-audit-ripresa-interfaccia-da-gioco-carattere-parkinsan.md) · audit-ripresa · 2026-12-12 12:39 · ux-ui · da-verificare
 - [Interfaccia da gioco: meno testo, carattere nuovo, design system (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1111-audit-ripresa-interfaccia-da-gioco-meno-testo-caratter.md) · audit-ripresa · 2026-12-12 11:11 · ux-ui, frontend, testi · completato
@@ -75,9 +78,7 @@ _Nessun problema aperto._
 - [Fase 7: Briscola chiamata (games/briscola-chiamata)](messaggi/2026-12/20261211-2151-audit-ripresa-fase-7-briscola-chiamata-games-briscola.md) · audit-ripresa · 2026-12-11 21:51 · gioco · completato
 - [Passo 69: senza rete dopo la prima visita (service worker e tavolo di casa)](messaggi/2026-12/20261211-2115-audit-ripresa-passo-69-senza-rete-dopo-la-prima-visita.md) · audit-ripresa · 2026-12-11 21:15 · frontend · completato
 - [Fase 6: gioco senza rete dopo la prima visita (service worker, tavolo di casa) e Solitario](messaggi/2026-12/20261211-2058-audit-ripresa-fase-6-gioco-senza-rete-dopo-la-prima-vi.md) · audit-ripresa · 2026-12-11 20:58 · frontend · completato
-- **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
-- [hub-partita V: quello che resta rosso, un caso alla volta](messaggi/2026-12/20261211-2014-audit-ripresa-hub-partita-v-quello-che-resta-rosso-un.md) · audit-ripresa · 2026-12-11 20:14 · prove · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 68 messaggi
+- [2026-12](messaggi/2026-12/) · 70 messaggi

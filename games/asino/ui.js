@@ -39,9 +39,10 @@ function badge(st, seat){
 /** Che cosa è appena successo (solo sulla TV): chi ha pescato da chi e, se c'è, la coppia scartata. */
 function ultima(st){
   const v = st.view, l = v.last;
-  if (v.asino) return `<p class="as-ultima">L’asino è ${nome(st, v.asino.seat)}</p>`;
+  if (v.asino) return `<p class="as-ultima">${chiFa(chiDi(st, v.asino.seat), { testo: `L’asino è ${nome(st, v.asino.seat)}` })}</p>`;
   if (!l) return '';
-  return `<p class="as-ultima">${nome(st, l.seat)} pesca da ${nome(st, l.from)}${l.pair ? `<span class="as-coppia-ora" role="img" aria-label="coppia: ${esc(l.pair.map(cardName).join(' e '))}">${l.pair.map(mini).join('')}</span>` : ''}</p>`;
+  // chi pesca e da chi, con le pedine: si riconosce a colpo d'occhio (17-interfaccia-da-gioco.md §8)
+  return `<p class="as-ultima">${chiFa(chiDi(st, l.seat), { testo: `${nome(st, l.seat)} pesca da` })}${chiFa(chiDi(st, l.from))}${l.pair ? `<span class="as-coppia-ora" role="img" aria-label="coppia: ${esc(l.pair.map(cardName).join(' e '))}">${l.pair.map(mini).join('')}</span>` : ''}</p>`;
 }
 
 export default {

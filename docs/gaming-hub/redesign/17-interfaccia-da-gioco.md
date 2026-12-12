@@ -190,3 +190,34 @@ di una lega (`SEGNI_FORMULA`, `SEGNI_FORMATO` in `leghe.js`; le frasi restano in
   con il carattere nuovo.
 - Le pagine dell'account e delle classifiche sono spente e hanno poche parole: non toccate.
 - «Tutte le regole» di un gioco resta una pagina da leggere: è il posto giusto per le frasi.
+
+## 8. Le schermate di gioco, una per una (12/12/2026)
+
+Richiesta di Sergio: ridisegnare le schermate di gioco una per una. Audit fatto su 661 schermate
+(`tools/qa/visivo.mjs`: ogni gioco in quattro momenti, su telefono piccolo, telefono, computer e TV) con il carattere
+nuovo. **Esito onesto**: le schermate di gioco usavano già un sistema solo (nastro «Tocca a te», pedine, conti a
+etichetta, tetto di 12 parole per schermo, `apps/hub/src/frasi.js`); non c'era una schermata da rifare da capo.
+Quello che mancava erano le frasi «nude» rimaste in mezzo al tavolo e alcuni danni del carattere più largo.
+
+Regola nuova per tutti i giochi: **una mossa appena fatta si dice con la pedina di chi l'ha fatta** (`chiFa` di
+`frasi.js`), mai con una frase sola: «(pedina) Anna pesca da (pedina) Carla».
+
+| Gioco | Stato all'audit | Che cosa è cambiato |
+|---|---|---|
+| Briscola, Scopa, Scopone, Rubamazzo, Tressette | già a icone e conti; nessuna frase fissa | fine partita: «Cambia gioco» non tocca più il bordo (vale per tutti i giochi) |
+| Briscola chiamata | l'asta dice «Tocca a te: chiami o passi» senza nastro | lasciata così: con il nastro le carte escono dal telefono da 360 px (provato) |
+| Sette e mezzo | pulito | niente |
+| Cucù | 21 parole nel turno | «Cambio» e «Pesco» spiegati dietro la «i» della riga del giro; «Bruno sta.» |
+| Mercante in fiera | nomi delle figure tagliati («Il Rinoceronte») | i nomi dentro le figure usano il carattere delle carte, più stretto |
+| Asino | «Anna pesca da Carla» come frase | pedine di chi pesca e di chi dà |
+| Trentuno | «Anna scarta.» come frase; nome tagliato in 7 a 360 px | pedina di chi ha mosso; nome più piccolo sul telefono stretto |
+| Domino | «Bruno pesca» come frase | pedina di chi ha mosso |
+| Diecimila | «+1100 · Bruno si ferma» | il numero grande e la pedina di chi si ferma |
+| Quiz, Nomi cose città | il nome del gioco andava su due righe nella barra | nomi lunghi un punto più piccoli (vale per tutti) |
+| Scala 40, Burraco, Tombola, Oca, Mimì, Solitario, Dama, Scacchi, Backgammon | puliti | niente |
+
+Lasciato di proposito: nel Burraco e nella Scala 40 «Tocca a te» è una pillola piccola e non il nastro, perché la
+mano ha tante carte e l'altezza serve a quelle. Nel Burraco l'audit segna le carte «fuori in basso»: è la mano che
+scorre, com'era prima.
+
+**Non verificato**: telefoni e TV veri, iPhone.

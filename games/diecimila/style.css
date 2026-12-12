@@ -14,7 +14,7 @@
 .dc-centro { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh; }
 .dc-lancio { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--dc-d) / 6); }
 .dc-perso .dc-dado { opacity: .55; }
-.dc-nota { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); text-align: center; }
+.dc-nota { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); text-align: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .6em; }
 .dc-nota b { color: var(--avorio); font: var(--peso-titolo) var(--fs-5)/1.2 var(--font-titoli); }
 .dc-parte { display: flex; flex-wrap: wrap; justify-content: center; gap: .6em; }
 .dc-gruppo { display: inline-flex; align-items: center; gap: 3px; padding: .25em .5em; border-radius: var(--r-2); background: var(--incasso); }

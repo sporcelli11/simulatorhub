@@ -316,6 +316,9 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
    parole, prende tutta la larghezza della figura e resta di 13 px, il minimo dei testi sul telefono (la parola più
    lunga, «Campanella», a 13 px è larga 65,5 px: sta nelle figure da 74 px in su, cioè al centro, nel banco e in mano
    da 360 px di schermo) */
+/* il nome sta dentro la carta: come gli indici usa il carattere delle carte, più stretto di quello dell'interfaccia
+   («Il Rinoceronte» e «Il Moschettiere» con Parkinsans uscivano dalla figura) */
+.mr-fig-nome { font-family: var(--font-carte); }
 .tel .mr-fig-nome { font-size: var(--fs-1); line-height: 1.08; letter-spacing: -.15px; margin: 0 calc(var(--fw) * -.035); max-width: none; padding: 0 .08em; }
 
 /* ---- gettoni con la parola (14 §1: icona + numero solo per persone e minuti) ---- */

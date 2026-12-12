@@ -3,7 +3,7 @@
 // turno. hand(): «Lancia»; dopo il lancio i dadi si toccano (data-play = posto del dado nel lancio) e «Tieni» li mette
 // da parte se fanno punti; poi «Rilancia» o «Mi fermo».
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, conta, rigaFine, chiRiga, voceChi, pedina, nomeDi, segniPosto, conSegno, valoreFine } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, azioni, conta, rigaFine, chiRiga, voceChi, pedina, nomeDi, segniPosto, conSegno, valoreFine, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const PUNTINI = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
@@ -29,10 +29,10 @@ function centro(st){
   const v = st.view, l = v.last;
   if (l?.tipo === 'perso' && !v.lancio){
     return `<div class="dc-lancio dc-perso" data-k="dc-l-${l.n}">${l.dadi.map((n) => dadoHTML(n)).join('')}</div>
-      <p class="dc-nota"><b>Niente punti</b>${l.persi ? ` · ${esc(nomeDi(st, l.seat))} perde ${l.persi}` : ''}</p>`;
+      <p class="dc-nota"><b>Niente punti</b>${l.persi ? chiFa(chiDi(st, l.seat), { testo: `${esc(nomeDi(st, l.seat))} perde ${l.persi}` }) : ''}</p>`;
   }
   if (l?.tipo === 'fermati' && !v.lancio){
-    return `<p class="dc-nota"><b>+${l.punti}</b> · ${esc(nomeDi(st, l.seat))} si ferma</p>`;
+    return `<p class="dc-nota"><b>+${l.punti}</b>${chiFa(chiDi(st, l.seat), { testo: `${esc(nomeDi(st, l.seat))} si ferma` })}</p>`;
   }
   if (!v.lancio) return `<p class="dc-nota">${v.daLanciare === 6 ? 'Sei dadi da lanciare' : `${v.daLanciare} dadi da lanciare`}</p>`;
   const presi = new Set(v.presi || []);

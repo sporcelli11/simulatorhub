@@ -17,6 +17,8 @@
 .tel-gioco { flex: 1 1 auto; min-width: 0; font: var(--peso-titolo) 1.375rem/1.05 var(--font-titoli); font-synthesis: none; overflow: hidden;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: normal; }
 .tel-gioco.non-sta { opacity: 0; }
+/* i nomi lunghi («Quiz delle feste», «Nomi, cose, città») un punto più piccoli: stanno accanto ai conti */
+.tel-gioco.lungo { font-size: 1.125rem; }
 /* i tuoi conti in alto a destra: pillole icona + numero (.conta di componenti.css) */
 .tel-conti { flex: none; display: flex; gap: var(--spazio-1); }
 /* sui telefoni stretti le pillole della barra sono un po' più strette, così il nome del gioco ci sta più spesso */
@@ -372,6 +374,8 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .chi-fa { display: inline-flex; align-items: center; gap: .4em; max-width: 100%; vertical-align: middle; }
 .chi-fa > .ico { width: 1.1em; height: 1.1em; flex: none; color: var(--oro-400); }
 .chi-fa .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .8em; box-shadow: 0 0 0 2px var(--avorio); }
+/* la pedina dentro la riga dell'ultima mossa (Asino, Trentuno, Domino, Diecimila): l'iniziale mai sotto i 13 px */
+.as-ultima .chi-fa .pedina.avatar, .tr-ultima .chi-fa .pedina.avatar, .do-nota .chi-fa .pedina.avatar, .dc-nota .chi-fa .pedina.avatar { font-size: max(.8em, 13px); }
 .chi-fa .pedina.avatar.turno, .chi-fa .pedina.avatar.prende { box-shadow: 0 0 0 2px var(--oro-400), 0 0 0 4px rgba(242, 179, 61, .35); }
 .chi-fa-testo { min-width: 0; }
 .chi-fa + .chi-fa, .chi-fa + .conta { margin-left: .4em; }
@@ -515,7 +519,7 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .tel-fine-piede .btn.ancora-una { flex: 1.6; font-size: var(--fs-4); }
 /* carattere più largo (redesign/17): «Cambia gioco» resta su una riga anche sui telefoni stretti */
 .tel-fine-piede .btn { white-space: nowrap; }
-@media (max-width: 24rem) { .tel-fine-piede .btn { font-size: var(--fs-2); padding-left: .625rem; padding-right: .625rem; } .tel-fine-piede .btn.chiaro .ico { display: none; } .tel-fine-piede .btn.ancora-una { flex: 1.2; font-size: var(--fs-3); } }
+@media (max-width: 26.5rem) { .tel-fine-piede .btn { font-size: var(--fs-2); padding-left: .625rem; padding-right: .625rem; } .tel-fine-piede .btn.chiaro .ico { display: none; } .tel-fine-piede .btn.ancora-una { flex: 1.2; font-size: var(--fs-3); } }
 .controlla-evidente { border-color: var(--oro-400); color: var(--oro-200, var(--oro-400)); }
 
 /* Telefono essenziale con la TV (ridondanze, scelta A dell'08/12; partita.js, essenziale): con la TV collegata, nei

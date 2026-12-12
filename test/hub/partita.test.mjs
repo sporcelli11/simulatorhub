@@ -49,7 +49,7 @@ for (const id of Object.keys(SEATS)){
     // la barra ha «⋯», il nome del gioco e i tuoi conti (09 §4): il codice sta nel menu «⋯»; «Come giocate» si sceglie
     // prima, in partita niente pulsante TV
     const barra = html.match(/<header class="tel-barra">[\s\S]*?<\/header>/)[0];
-    assert.match(barra, /<span class="tel-gioco">[^<]+<\/span>/);
+    assert.match(barra, /<span class="tel-gioco(?: lungo)?">[^<]+<\/span>/);
     assert.doesNotMatch(barra, /<small>|>Tavolo|ABCDE</, 'niente codice scritto nella barra');
     assert.match(barra, /aria-label="Menu del tavolo ABCDE"/);
     assert.doesNotMatch(html, /tel-tv|data-act="(cast|ferma-tv)"/);

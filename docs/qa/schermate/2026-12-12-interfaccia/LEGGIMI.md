@@ -15,5 +15,7 @@ il testo ridotto. Che cosa è cambiato e perché: `docs/gaming-hub/redesign/17-i
 | `mazzo.png` | «Il tuo mazzo»: le carte parlano da sole |
 | `leghe.png`, `categoria.png`, `scheda.png`, `cammino.png` | note dietro la «i», dati in etichette |
 | `inizio.png`, `tavolo.png` | stesse schermate, carattere nuovo |
+| `giochi-prima-asino-trentuno.png`, `giochi-prima-chiamata-domino-diecimila.png` | giochi prima: la mossa appena fatta è una frase |
+| `giochi-dopo-asino-trentuno-domino-diecimila-mercante-fine.png` | giochi dopo: pedina di chi ha mosso, nomi del Mercante interi, fine partita con i pulsanti dentro lo schermo |
 
 Non verificato: telefoni veri, TV vera, iPhone.

@@ -7,7 +7,7 @@
 // tue carte (data-drop="mano"); scartare = tocco sulla carta (data-play), o la carta trascinata sul pozzo
 // (data-drop="pozzo"). data-act: mazzo · pozzo · bussa · basta · avanti.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, tuoTurno, prossimaMano, azioni, evento, rigaFine, conta, pedina, toccoCarta, cartaMano, mosseDi, perche, GUARDI, targhetta, valoreFine, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, tuoTurno, prossimaMano, azioni, evento, rigaFine, conta, pedina, toccoCarta, cartaMano, mosseDi, perche, GUARDI, targhetta, valoreFine, chiRiga, manoN, segniPosto, conSegno, voceChi, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO } from '../../apps/hub/src/arrivi.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
@@ -147,7 +147,9 @@ export default {
         <span class="tr-stato">${p.score != null ? punti(p.score, { piccola: true }) : ''}${badge(st, seat)}${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'tr-mazziere' }) : ''}${lost ? figurinaUnaVolta('cuore', `tr-perde-${v.hand}-${seat}`, { classe: 'segno-figura' }) : ''}</span>${s && s.motivo === 'trentuno' && s.chi[0] === seat ? evento('Trentuno!', `tr-31-${v.hand}`, { livello: 3, figura: 'stelle' }) : ''}${v.knocker === seat && !s && v.last?.type === 'bussa' ? evento('Busso!', `tr-${v.hand}-${v.last.n}`, { figura: 'bussa' }) : ''}
       </div>`;
     }).join('');
-    const info = s ? summaryText(st) : lastText(st);
+    // l'ultima mossa con la pedina di chi l'ha fatta (17-interfaccia-da-gioco.md §8); «Mazzo finito» non è di nessuno
+    const ul = v.last;
+    const info = s ? summaryText(st) : ul && ul.type !== 'basta' && lastText(st) ? chiFa(chiDi(st, ul.seat), { testo: lastText(st).replace(/\.$/, '') }) : lastText(st);
     return `<div class="tr tr-c${cols} tr-r${rows}${s ? ' tr-aperte' : ''}${fu.classe}">
       <div class="tr-testa">${centro(st)}<p class="tr-ultima">${info}</p></div>
       <div class="tr-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>

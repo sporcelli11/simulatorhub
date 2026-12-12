@@ -3,7 +3,7 @@
 // mani scoperte di tutti con i punti rimasti. hand(): le proprie tessere (data-play = la tessera): un tocco la gioca;
 // se va su tutti e due gli estremi si alza e due pulsanti chiedono da che parte. «Pesca», «Passo», «Prossima mano».
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, conta, contaParola, rigaFine, chiRiga, voceChi, pedina, nomeDi, segniPosto, conSegno, valoreFine, prossimaMano } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, azioni, conta, contaParola, rigaFine, chiRiga, voceChi, pedina, nomeDi, segniPosto, conSegno, valoreFine, prossimaMano, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 // dove stanno i puntini di una metà (griglia 3×3, caselle 1-9)
@@ -24,8 +24,9 @@ function fatto(st){
   const l = st.view.last;
   if (!l) return '';
   const io = st.me?.seat === l.seat, chi = esc(nomeDi(st, l.seat));
-  if (l.type === 'passa') return io ? 'Hai passato' : `${chi} passa`;
-  if (l.type === 'pesca') return io ? 'Hai pescato' : `${chi} pesca`;
+  const con = (t) => chiFa(chiDi(st, l.seat), { testo: t });
+  if (l.type === 'passa') return con(io ? 'Hai passato' : `${chi} passa`);
+  if (l.type === 'pesca') return con(io ? 'Hai pescato' : `${chi} pesca`);
   return '';
 }
 

@@ -25,9 +25,9 @@
 10-gioco-diecimila#8b619421,Diecimila · regole del motore,errore,Tra due dadi uguali metti da parte quello più a sinistra.,,
 10-gioco-diecimila#cc459614,Diecimila · regole del motore,errore,Per entrare servono {1} punti in un turno: ne hai {2}. Rilancia.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = soglia · {2} = s.puntiTurno"
 10-gioco-diecimila#85ba51ae,Diecimila · partita,etichetta,1 punto,,
-10-gioco-diecimila#aca3f403,Diecimila · partita,etichetta,<b>Niente punti</b>{1},,"Lascia {1}: il programma ci mette un valore. {1} = l.persi ? ` · ${esc(nomeDi(st, l.seat))} perde ${l.persi}` : '' | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-diecimila#dc40f948,Diecimila · partita,etichetta,· {1} perde {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat)) · {2} = l.persi"
-10-gioco-diecimila#b1e555d7,Diecimila · partita,etichetta,<b>+{1}</b> · {2} si ferma,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.punti · {2} = esc(nomeDi(st, l.seat)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-diecimila#aca3f403,Diecimila · partita,etichetta,<b>Niente punti</b>{1},,"Lascia {1}: il programma ci mette un valore. {1} = l.persi ? chiFa(chiDi(st, l.seat), { testo: `${esc(nomeDi(st, l.seat)… | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-diecimila#f4af9343,Diecimila · partita,etichetta,{1} perde {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat)) · {2} = l.persi"
+10-gioco-diecimila#b8f73dfa,Diecimila · partita,etichetta,{1} si ferma,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat))"
 10-gioco-diecimila#8b9a2913,Diecimila · partita,frase,Sei dadi da lanciare,,
 10-gioco-diecimila#cd779837,Diecimila · partita,etichetta,{1} dadi da lanciare,,Lascia {1}: il programma ci mette un valore. {1} = v.daLanciare
 10-gioco-diecimila#34a48d44,Diecimila · partita,frase,<b>Mano piena</b> · si rilanciano tutti e sei,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
