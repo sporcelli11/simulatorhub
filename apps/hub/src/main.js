@@ -5,7 +5,7 @@ import './chiavi.js';   // per primo: le scelte salvate passano da desco.* a des
 // menu.js (fuori dal tavolo), salotto.js (nome, attesa e salotto sul telefono), partita.js (telefono in partita),
 // tv.js (la TV), menu-tavolo.js (fogli sopra il tavolo: «⋯», regole, conferme), cast.js (trasmissione).
 // Le carte in cards.js, il movimento in motion.js. Rotte e percorsi: docs/gaming-hub/redesign/00-direzione-creativa.md §5.
-import '@fontsource-variable/parkinsans';
+import './carattere.css';
 import '@fontsource-variable/bricolage-grotesque';
 import { installaInfo } from './info.js';
 import './cards.css';

@@ -26,7 +26,7 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 /* fra le colonne 4vw, fra il salotto e la striscia del computer 3vh: con 4vw anche in verticale (77 px a 1920) e il
    primo passo su tre righe la striscia usciva in basso (revisione del 06/12) */
 .tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 3vh 4vw; align-items: center; padding: 5vh 5vw; }
-.tv-salotto h1 { font-size: 3.6em; } .tv-passi { font-size: 1.15em; max-width: 22ch; }
+.tv-salotto h1 { font-size: 2.8em; } .tv-passi { font-size: 1.15em; max-width: 25ch; }
 .tv-codice { font: 800 6.2em/1.15 var(--titoli); letter-spacing: .06em; margin: .12em 0 .1em; color: var(--denari); }
 .tv-qr { background: var(--carta); border-radius: var(--r-3); padding: 1.2vw; } .tv-qr svg { display: block; width: 100%; height: auto; }
 /* TV in attesa: nella fascia del gioco persone e minuti come nelle schede del catalogo (la fila di dati.js, icona +
@@ -162,6 +162,14 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-tavolo .con-prese > .sc-titolo, .tv-tavolo .con-prese > .sn-titolo, .tv-tavolo .con-prese > .ts-titolo, .tv-tavolo .con-prese > .bt-titolo { display: none; }
 .tv-tavolo .con-prese > .prese { grid-column: 2; grid-row: 1 / span 4; }
 .tv-tavolo .con-prese table th, .tv-tavolo .con-prese table td { padding-top: .1rem; padding-bottom: .1rem; }
+/* il carattere nuovo è più largo: le voci delle righe restano su una riga e le righe sono più basse, così il
+   conto entra nella TV senza scorrere */
+.tv-tavolo .con-prese table { line-height: 1.2; }
+.tv-tavolo .con-prese table th[scope="row"] { white-space: nowrap; }
+.tv-tavolo .con-prese .prese-chi { line-height: 1.1; }
+.tv-fine .con-prese table { line-height: 1.2; }
+.tv-fine .con-prese table th, .tv-fine .con-prese table td { padding-top: .2rem; padding-bottom: .2rem; }
+.tv-fine .con-prese table th[scope="row"], .tv-fine .con-prese table thead th { white-space: nowrap; }
 .prese-tv { gap: .5rem; font-size: 1rem; }
 .prese-tv .prese-titolo { margin: 0; font: var(--peso-titolo) 1.1rem/1.1 var(--font-titoli); font-synthesis: none; }
 .prese-tv .prese-parte { gap: .25rem; }

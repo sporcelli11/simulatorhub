@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 65 messaggi. L'ultimo è del 2026-12-12 02:22.
+> 68 messaggi. L'ultimo è del 2026-12-12 12:39.
 
 ## Da leggere subito
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Interfaccia da gioco: carattere Parkinsans, testo dietro la «i», interruttori e tessere](messaggi/2026-12/20261212-1239-audit-ripresa-interfaccia-da-gioco-carattere-parkinsan.md) · audit-ripresa · 2026-12-12 12:39 · ux-ui · da-verificare
 - [Da fare di Sergio, punti 6 e 8 (Leghe): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0211-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-fatt.md) · audit-ripresa · 2026-12-12 02:11 · frontend, ux-ui · da-verificare
 - [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
 - [Da fare di Sergio, punto 9 (uscire dal tavolo): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:44 · frontend, backend · da-verificare
@@ -46,6 +47,9 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Rilancio di e2e:design, e2e:giochi ed e2e:prova: esito](messaggi/2026-12/20261212-1239-audit-ripresa-rilancio-di-e2e-design-e2e-giochi-ed-e2e.md) · audit-ripresa · 2026-12-12 12:39 · prove · completato
+- [Interfaccia da gioco: carattere Parkinsans, testo dietro la «i», interruttori e tessere](messaggi/2026-12/20261212-1239-audit-ripresa-interfaccia-da-gioco-carattere-parkinsan.md) · audit-ripresa · 2026-12-12 12:39 · ux-ui · da-verificare
+- [Interfaccia da gioco: meno testo, carattere nuovo, design system (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1111-audit-ripresa-interfaccia-da-gioco-meno-testo-caratter.md) · audit-ripresa · 2026-12-12 11:11 · ux-ui, frontend, testi · completato
 - [e2e:hub completo verde dopo i punti del «da fare» (con hub-uscita)](messaggi/2026-12/20261212-0222-audit-ripresa-e2e-hub-completo-verde-dopo-i-punti-del.md) · audit-ripresa · 2026-12-12 02:22 · prove · completato
 - [Da fare di Sergio, punti 6 e 8 (Leghe): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0211-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-fatt.md) · audit-ripresa · 2026-12-12 02:11 · frontend, ux-ui · da-verificare
 - [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
@@ -73,10 +77,7 @@ _Nessun problema aperto._
 - [Fase 6: gioco senza rete dopo la prima visita (service worker, tavolo di casa) e Solitario](messaggi/2026-12/20261211-2058-audit-ripresa-fase-6-gioco-senza-rete-dopo-la-prima-vi.md) · audit-ripresa · 2026-12-11 20:58 · frontend · completato
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
 - [hub-partita V: quello che resta rosso, un caso alla volta](messaggi/2026-12/20261211-2014-audit-ripresa-hub-partita-v-quello-che-resta-rosso-un.md) · audit-ripresa · 2026-12-11 20:14 · prove · completato
-- [Passo 67: i conti senza parola ai posti sono un'eccezione voluta; hub-partita V resta rosso altrove](messaggi/2026-12/20261211-1847-audit-ripresa-passo-67-i-conti-senza-parola-ai-posti-s.md) · audit-ripresa · 2026-12-11 18:47 · prove · completato
-- [Passo 66: coppa nei classici, informativa per gli ospiti, Scopa in quattro sul computer, lista di prova](messaggi/2026-12/20261211-1729-audit-ripresa-passo-66-coppa-nei-classici-informativa.md) · audit-ripresa · 2026-12-11 17:29 · frontend · completato
-- [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 65 messaggi
+- [2026-12](messaggi/2026-12/) · 68 messaggi

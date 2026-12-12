@@ -92,6 +92,9 @@
 .tel-tavolo .cu-posto.acceso.sotto { outline-offset: -5px; }
 /* il giro visto dal tuo posto: chi ti dà la carta, tu, a chi la dai */
 .cu-giro { display: flex; align-items: center; justify-content: center; gap: .4em; margin: 0 0 var(--spazio-1); font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); color: var(--testo-2); }
+/* la riga del giro con la «i» che spiega «Cambio» o «Pesco» (a un tocco, non una frase fissa) */
+.cu-giro-riga { display: flex; align-items: center; justify-content: center; gap: .1em; margin: 0 0 var(--spazio-1); }
+.cu-giro-riga .cu-giro { margin: 0; min-width: 0; }
 .cu-giro-chi { display: inline-flex; align-items: center; gap: .3em; min-width: 0; padding: .15em .55em .15em .2em; border-radius: var(--r-pillola); background: var(--incasso); }
 .cu-giro-chi .pedina.avatar { flex: none; width: 1.5em; height: 1.5em; font-size: .8em; }
 .cu-giro-nome { display: inline-flex; align-items: center; gap: .25em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6.5em; }

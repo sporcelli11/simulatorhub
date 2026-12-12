@@ -1541,3 +1541,43 @@ leghe. Non verificato: telefoni veri, TV, iPhone, lettore di schermo.
 Da chiedere a Sergio: se vuole un «?» sempre in vista durante la partita; se le fasce di rarità vanno bene; se i
 tempi nuovi del Cucù sono giusti; se la striscia «Torna al tavolo» deve tornare anche dopo una ricarica della pagina.
 
+
+### Passo 76 · 12/12/2026 · interfaccia da gioco: meno testo, carattere nuovo, design system · agente `audit-ripresa`
+
+Richiesta di Sergio del 12/12 (con la schermata di «Crea una lega» piena di paragrafi): meno testo in tutta l'app,
+tipografia nuova con lo zero senza barra, un linguaggio visivo solo. Tutto in
+`docs/gaming-hub/redesign/17-interfaccia-da-gioco.md` (audit, scelta del carattere, sistema, componenti, regole per
+le schermate nuove, che cosa resta); prima e dopo in `docs/qa/schermate/2026-12-12-interfaccia/`.
+
+- **Carattere**: Parkinsans variabile al posto di Lilita One e Atkinson (0 pulito, I, l e 1 distinti, pesi 300-800).
+  Facce in `apps/hub/src/carattere.css` con la scatola abbassata (`ascent-override` 94%, `descent-override` 24%):
+  quella originale, alta 1,40, faceva toccare le righe e sforare le tabelle della TV. Pesi e misure solo dai token
+  (`tokens.css` §6: `--peso-testo` 400, `--peso-forte` 600, `--peso-numeri` 700, `--peso-titolo` 800).
+- **Testo dietro la «i»**: `apps/hub/src/info.js` (`puntoInfo`, fumetto che si apre al tocco e si chiude da solo) e
+  `controlli.css`. Le spiegazioni di opzioni, regole del tavolo, leghe, mazzi, cammino stanno lì; in vista restano
+  titolo, valore e icona. Nessuna informazione di gioco è stata tolta: è a un tocco.
+- **Interruttori** (`interruttore`) per sì/no: Suoni, Reazioni sulla TV, «Vibra al tuo turno».
+- **Tessere** con icona e segni («Vinci +3», «Pari +1») per formula e punti di «Crea una lega»; forza del computer a
+  tre barre; domande frequenti che si aprono; dati della scheda del gioco a etichette.
+- **Parole in vista** su 25 schermate fuori dalla partita: da 1846 a 1360 (`tools/qa/parole.mjs`).
+- **Difetto corretto**: uscendo da un giro di prova la guardia del tavolo cercava il tavolo `PROVA` (404); era nato
+  con il punto 9 del Passo 75 e teneva rosso tutto `e2e:prova`.
+
+Che cosa resta (scritto anche nel §7 del documento 17): le interfacce dei singoli giochi (`games/*/ui.js`) hanno
+preso carattere e pesi ma non sono state ridisegnate una per una; pagine dell'account e delle classifiche; i testi
+prima di iscriversi a una lega.
+
+Non verificato: telefoni veri, TV vera, **DA VERIFICARE SU IPHONE** (Safari, per quanto ne so, non applica gli
+`*-override` del carattere), lettore di schermo sul fumetto della «i».
+
+Prove del Passo 76: `npm test` 1538 verdi. Nel browser, sulla versione pubblicata: `e2e:hub` (otto prove su otto),
+`hub-leghe` a 412 px, `hub-sostituto`, `e2e:prova` (72 passaggi), `e2e:design` (188 pagine), `e2e:giochi` (23
+giochi). `hub-partita` completo: verde tranne il tetto di parole del turno del Cucù (21 contro 12), poi corretto
+(la frase «Pesco: cambi la carta con il mazzo» è dietro la «i» della riga del giro, le mosse degli altri con il verbo
+dei pulsanti: «Bruno sta.») e rilanciato solo per il Cucù (`P --giochi cucu`, verde): **non rilanciato per intero
+dopo quest'ultima correzione**, come `LARGO=360` delle leghe. Le prove nel browser hanno seguito il markup nuovo
+(interruttori, «i»): `hub-tavolo`, `hub-leghe`, `hub-partita`.
+
+Tre regressioni del carattere nuovo trovate dalle prove e corrette: tabelle della fine sulla TV che sforavano di
+circa 78 px (Scopone, Briscola in tre), 27 «testi sovrapposti» per la scatola alta del carattere, la pagina di
+attesa della TV che usciva in basso (titolo su due righe).

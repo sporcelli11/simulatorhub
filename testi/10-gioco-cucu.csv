@@ -69,6 +69,7 @@
 10-gioco-cucu#88e41a31,Cucù · partita,frase,Tieni la tua carta.,,
 10-gioco-cucu#6b700c64,Cucù · partita,frase,Cucù! Hai il re: {1} non scambia.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.seat))"
 10-gioco-cucu#d3e222b8,Cucù · partita,frase,Hai cambiato la carta con il mazzo.,,
+10-gioco-cucu#c6613ff9,Cucù · partita,frase,{1} pesca dal mazzo.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.seat))"
 10-gioco-cucu#60630340,Cucù · partita,frase,Dal mazzo è uscito un re: tieni la tua carta.,,
 10-gioco-cucu#c4abb395,Cucù · partita,frase,Tutti all’ultima vita e pari: si rigioca la mano.,,compare 2 volte
 10-gioco-cucu#8c836ac5,Cucù · partita,frase,La carta più bassa è {1}: ce l’{2} {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = RANK[s.low] · {2} = verbo · {3} = elenco"
@@ -126,8 +127,8 @@
 10-gioco-cucu#512d3d8e,Cucù · partita,frase,Gira la tua carta,,
 10-gioco-cucu#14eeab16,Cucù · partita,pulsante,Gira tutte,,pulsante: al massimo 2 parole
 10-gioco-cucu#39a6c7e7,Cucù · partita,pulsante,Sto,,pulsante: al massimo 2 parole
-10-gioco-cucu#602c3c51,Cucù · partita,pulsante,Cambio,,pulsante: al massimo 2 parole
-10-gioco-cucu#ac5cc37f,Cucù · partita,pulsante,Pesco,,pulsante: al massimo 2 parole
+10-gioco-cucu#602c3c51,Cucù · partita,pulsante,Cambio,,pulsante: al massimo 2 parole | compare 2 volte
+10-gioco-cucu#ac5cc37f,Cucù · partita,pulsante,Pesco,,pulsante: al massimo 2 parole | compare 2 volte
 10-gioco-cucu#4225afe1,Cucù · partita,frase,Tocca ancora per tenerla,,
 10-gioco-cucu#475fbfbf,Cucù · partita,etichetta,Tocca a te,,
 10-gioco-cucu#07975733,Cucù · partita,etichetta,{1} ha {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nextName · {2} = cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'"

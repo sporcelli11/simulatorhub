@@ -164,7 +164,8 @@ try {
   await anna.locator('.lega-voce').first().waitFor();
   await foto(anna, '8-elenco');
   // la Lega Desco (backlog 31): «In arrivo» e le condizioni, senza gironi, promozioni, stagioni né date
-  const pubblica = (await anna.locator('.lega-pubblica').innerText()).replace(/\s+/g, ' ');
+  // le condizioni stanno dietro la «i» del titolo (17-interfaccia-da-gioco.md): si leggono dal fumetto
+  const pubblica = `${(await anna.locator('.lega-pubblica').innerText()).replace(/\s+/g, ' ')} ${await anna.locator('.lega-pubblica [data-info]').getAttribute('data-info')}`;
   ok(/In arrivo/.test(pubblica) && /Non ha una data\./.test(pubblica), `Lega Desco: ${pubblica}`);
   ok(!/gironi|promozioni|stagioni|\d/.test(pubblica), `Lega Desco senza numeri promessi: ${pubblica}`);
 
@@ -411,7 +412,7 @@ try {
   await anna.locator('.lega-sfide').waitFor();
   const sfide = (await anna.locator('.lega-sfide').innerText()).replace(/\s+/g, ' ');
   ok(/Prossime sfide/.test(sfide) && (await anna.locator('.lega-sfide .incontro').count()) === 2, `le sfide dell’arena: ${sfide}`);
-  ok(/2 punti a chi vince/.test(await anna.locator('.classifica-lega + .nota').innerText()), 'la regola dei punti dell’arena');
+  ok(/2 punti a chi vince/.test(await anna.locator('#cl-t [data-info]').getAttribute('data-info')), 'la regola dei punti dell’arena');
   await foto(anna, '14-arena-lega');
   anna.errori.push(...elio.errori);
 

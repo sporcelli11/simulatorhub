@@ -1,0 +1,27 @@
+/* Il carattere di Desco: Parkinsans variabile (pesi 300-800), dal pacchetto @fontsource-variable/parkinsans.
+   Le facce si dichiarano qui, e non con il foglio del pacchetto, per dare al carattere una scatola più bassa:
+   quella originale è alta 1,40 volte il corpo (il vecchio carattere dei titoli 1,14) e con le interlinee strette
+   delle schermate di gioco le righe si toccavano. Con 94% sopra e 24% sotto la riga di base la scatola è 1,18 e le
+   maiuscole stanno a metà altezza nei pulsanti. (redesign/17-interfaccia-da-gioco.md §2) */
+@font-face {
+  font-family: 'Parkinsans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url(../../../node_modules/@fontsource-variable/parkinsans/files/parkinsans-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Parkinsans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url(../../../node_modules/@fontsource-variable/parkinsans/files/parkinsans-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}

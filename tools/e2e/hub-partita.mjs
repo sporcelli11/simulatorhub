@@ -1128,7 +1128,7 @@ function testiVisibili(){
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     const el = n.parentElement;
-    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .persona-segno, .solo-voce, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola, .qz-testo, .qz-btn-testo, .qz-lettera') || !vis(el)) continue;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .persona-segno, .solo-voce, .punto-i, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola, .qz-testo, .qz-btn-testo, .qz-lettera') || !vis(el)) continue;
     out.push(t);
   }
   return out.join(' ');
@@ -1155,7 +1155,9 @@ async function provaParole(game, { n = GIOCHI[game].n, computer = 0, mosse = GIO
   let T;
   for (let prova = 1; ; prova++){
     T = await tavolo(game, { n, options: cfg.options, seed: 5 + (prova - 1) * 7, computer });
-    await T.avanza((t) => t.mosse >= mosse && t.st.legal.length > 0 && t.st.table.phase === 'partita', { ms: 60000 });
+    // «tocca a te» si conta durante un turno, non sul riepilogo di fine mano (che ha la sua spiegazione: nel Cucù chi
+    // perde la vita e perché, richiesta dell'11/12)
+    await T.avanza((t) => t.mosse >= mosse && t.st.legal.length > 0 && t.st.table.phase === 'partita' && !t.st.view?.summary, { ms: 60000 });
     if (T.st.table.phase === 'partita' || prova === 3) break;
     T.chiudi();
   }

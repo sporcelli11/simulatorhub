@@ -19,6 +19,7 @@ import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, contaParola, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
+import { puntoInfo } from '../../apps/hub/src/info.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 import { durata } from '../../apps/hub/src/motion.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
@@ -117,9 +118,11 @@ function fattoPerMe(st, seat){
   if (!l || l.salti?.length) return lastText(st);
   const io = l.seat === seat, altro = l.to != null ? esc(nameOf(st, l.to)) : '';
   if (l.type === 'scambia') return io ? `Hai scambiato con ${altro}.` : l.to === seat ? `${esc(nameOf(st, l.seat))} ha scambiato con te: hai una carta nuova.` : lastText(st);
-  if (l.type === 'tiene' && io) return 'Tieni la tua carta.';
+  // sul telefono le mosse degli altri con il verbo dei pulsanti («Sto», «Cambio», «Pesco»): una riga corta
+  // (17-interfaccia-da-gioco.md); la TV tiene la frase intera di lastText
+  if (l.type === 'tiene') return io ? 'Tieni la tua carta.' : `${esc(nameOf(st, l.seat))} sta.`;
   if (l.type === 'cucu' && l.to === seat) return `Cucù! Hai il re: ${esc(nameOf(st, l.seat))} non scambia.`;
-  if (l.type === 'mazzo' && io) return 'Hai cambiato la carta con il mazzo.';
+  if (l.type === 'mazzo') return io ? 'Hai cambiato la carta con il mazzo.' : `${esc(nameOf(st, l.seat))} pesca dal mazzo.`;
   if (l.type === 'mazzo-re' && io) return 'Dal mazzo è uscito un re: tieni la tua carta.';
   return lastText(st);
 }
@@ -287,7 +290,7 @@ export default {
     const mazzo = mia && seat === v.dealer && can(st, 'mazzo')
       ? `<button class="cu-mazzo" type="button" data-trascina="${MAZZO}" data-drop="${MAZZO}" data-act="mazzo" aria-label="Cambia con il mazzo">${backHTML({ extra: 'pila' })}${backHTML()}</button>` : '';
     const mine = `<div class="cu-gioco${v.phase === 'giro' || s ? ' cu-con-righe' : ''}"><div class="cu-mia"${mazzo ? ` data-drop="${MIA}"` : ''}>${carta}</div>${mazzo}</div>`;
-    let hint = '', spiega = '', go = false, giro = '', fatto = '';
+    let hint = '', spiega = '', go = false, giro = '', giroInfo = '', fatto = '';
     const btns = [];
     if (v.phase === 'girata'){
       if (!p.in) hint = 'Sei fuori';
@@ -313,8 +316,8 @@ export default {
         const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
         if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${chiFa(chiDi(st, v.next), { testo: `${nextName} ha ${cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'}` })}</p>`;
-        else if (can(st, 'scambio') && nextName) spiega = `<p class="cu-spiega cu-spiega-piana">Cambio: dai la carta a ${nextName} e prendi la sua.</p>`;
-        else if (can(st, 'mazzo')) spiega = '<p class="cu-spiega cu-spiega-piana">Pesco: cambi la carta con il mazzo.</p>';
+        else if (can(st, 'scambio') && nextName) giroInfo = puntoInfo(`Cambio: dai la carta a ${nextName} e prendi la sua.`, { di: 'Cambio' });
+        else if (can(st, 'mazzo')) giroInfo = puntoInfo('Pesco: cambi la carta con il mazzo.', { di: 'Pesco' });
       } else hint = tocca(st, v.turn);
     } else if (s){
       // chi perde la vita e perché, a parole (richiesta dell'11/12: «non si capisce chi paga»)
@@ -331,7 +334,7 @@ export default {
       if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : 'Prossima mano'}</button>`); }
       else if (!s.final) hint += ` <small>${prossimaMano(st)}</small>`;
     }
-    return `${momento(hint, { turno: go })}${giro}<div class="mano-scorre">${mine}${fatto}${spiega}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go })}${giro && giroInfo ? `<div class="cu-giro-riga">${giro}${giroInfo}</div>` : giro}<div class="mano-scorre">${mine}${fatto}${spiega}</div>${azioni(btns)}`;
   },
 
   /** La carta alzata resta alzata finché ci puoi fare qualcosa e la carta è la tua (le mosse del Cucù non hanno carta). */

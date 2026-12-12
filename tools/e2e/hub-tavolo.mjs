@@ -187,8 +187,8 @@ try {
   step('menu «⋯» del tavolo: il foglio delle regole ha le sezioni (A-6)');
   await anna.click('.salotto-testa [data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]'); await shot(anna, '04c-menu-tavolo');
   // «Quando tocca a te»: Vibra di base; sull'iPhone (niente navigator.vibrate) la scelta non c'è
-  assert.equal(await anna.getAttribute('#menu-tavolo [data-act="silenzioso"][data-val="no"]', 'aria-checked'), 'true', 'di base il telefono vibra');
-  assert.equal((await anna.textContent('#menu-tavolo .voce-turno legend')).trim(), 'Quando tocca a te');
+  assert.equal(await anna.getAttribute('#menu-tavolo .interruttore[data-act="silenzioso"]', 'aria-checked'), 'true', 'di base il telefono vibra (interruttore acceso)');
+  assert.equal((await anna.textContent('#menu-tavolo .voce-turno .riga-nome')).trim(), 'Vibra al tuo turno');
   await bruno.click('.salotto-testa [data-act="menu-tavolo"]'); await bruno.waitForSelector('#menu-tavolo[open]');
   assert.equal(await bruno.locator('#menu-tavolo [data-act="silenzioso"]').count(), 0, 'iPhone: niente «Silenzioso», non vibrerebbe comunque');
   await bruno.keyboard.press('Escape'); await bruno.waitForFunction(() => !document.querySelector('dialog[open]'));
@@ -273,8 +273,8 @@ try {
       const prima = await avvisi(anna);
       assert.equal(prima.vibra, prima.entrate, 'fin qui una vibrazione per ogni «Tocca a te»');
       await anna.click('.tel-menu[data-act="menu-tavolo"]'); await anna.waitForSelector('#menu-tavolo[open]');
-      await anna.click('#menu-tavolo [data-act="silenzioso"][data-val="si"]');
-      await anna.waitForSelector('#menu-tavolo[open] [data-act="silenzioso"][data-val="si"][aria-checked="true"]');
+      await anna.click('#menu-tavolo .interruttore[data-act="silenzioso"]');
+      await anna.waitForSelector('#menu-tavolo[open] .interruttore[data-act="silenzioso"][aria-checked="false"]');
       await shot(anna, '06a-silenzioso');
       assert.equal(await anna.evaluate(() => localStorage.getItem('desco.silenzioso')), '1');
       await anna.keyboard.press('Escape'); await anna.waitForFunction(() => !document.querySelector('dialog[open]'));

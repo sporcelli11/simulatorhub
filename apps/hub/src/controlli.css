@@ -57,3 +57,11 @@ dialog#menu-tavolo .sezione > .riga-scelta { border-top: 1px solid var(--linea);
 .tessera input:focus-visible + .tessera-faccia { outline: var(--bordo-3) solid var(--fuoco); outline-offset: 2px; }
 .tessera input:disabled + .tessera-faccia { opacity: .45; cursor: default; box-shadow: inset 0 0 0 var(--bordo-2) var(--linea); }
 @keyframes tessera-scelta { 0% { transform: scale(.96); } 60% { transform: scale(1.02); } 100% { transform: none; } }
+
+/* ---------- riscontro al tocco (redesign/17 §3) ----------
+   Ogni cosa che si tocca risponde subito: si stringe di poco mentre il dito è giù. I pulsanti grandi (.bt) e le
+   schede dei giochi hanno già il loro (lo spessore che si accorcia, la scheda che si stringe). */
+.pillola, .chip, .voce, .livello-scelta, .mazzo-scelta, .scelta-lega > span { transition: transform var(--dur-rapido) var(--curva-arrivo); }
+.pillola:active, .chip:active, .livello-scelta:active, .mazzo-scelta:active, .scelta-lega:active > span { transform: scale(.95); }
+.voce:active { transform: scale(.98); }
+.pillola:disabled:active, .chip:disabled:active { transform: none; }

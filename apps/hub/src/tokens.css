@@ -92,7 +92,7 @@
   --fs-titolo-piccolo: 1.5rem;    /* 24: titolo accanto al pulsante indietro */
   --fs-pulsante: 1.3125rem;       /* 21: pulsante grande */
   --fs-nome-gioco: 1.1875rem;     /* 19: nome del gioco nella scheda */
-  --fs-conta: 1.125rem;           /* 18: numero nella pillola dei conti */
+  --fs-conta: 1.1875rem;          /* 19: numero nella pillola dei conti */
   --fs-etichetta: .9375rem;       /* 15, 700: etichetta sotto un'icona */
   --fs-stato: 1rem;               /* 16, 700: riga di stato */
   /* scala (telefono e computer con radice 16 px; tra parentesi la TV a 1920 con radice 30 px) */
