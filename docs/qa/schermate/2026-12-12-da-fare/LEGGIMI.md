@@ -13,3 +13,13 @@ Non sono una prova su un telefono vero.
 
 Tempi: dopo ogni mossa del giro il computer aspetta 1,5 secondi (2,6 dopo uno scambio o un «cucù») prima di giocare.
 Vite: da 1 a 10, a scelta del tavolo (3 di solito). Zero non c'è: con zero vite si sarebbe fuori prima di giocare.
+
+## Regole al tavolo, dal telefono (punto 5)
+
+Nel codice non c'è un «?» in alto a destra durante la partita: le regole si aprono dal menu «⋯», voce «Regole».
+Il foglio che si apre è quello delle schermate qui sotto (telefono 360×640).
+
+- `scopa-regole-1-testata-ferma.png`: titolo e chiusura stanno in una testata ferma; prima la «X» galleggiava sopra
+  il testo e sopra le tessere dei punti. Tolta la frase del gioco in cima (chi legge sta già giocando).
+- `scopa-regole-2-punti-mentre-scorri.png`: scorrendo, il contenuto passa sotto la testata; nelle tessere dei punti
+  il nome non tocca più le carte.

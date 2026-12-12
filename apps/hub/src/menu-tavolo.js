@@ -140,7 +140,8 @@ export function apriRegole(id, opzioni = null, st = null, { prova = 'nuova' } = 
   const d = finestra('foglio-regole', 'foglio-regole');
   const scelte = st?.me?.capo && st.table.phase === 'salotto' && st.table.game === id;
   d.dataset.gioco = id;
-  d.innerHTML = `${chiudiX}<h2 id="foglio-regole-titolo">Regole · ${esc(g.name)}</h2>${scelte ? scelteHTML(st) : ''}${regoleHTML(id, { pre: 'f', opzioni, prova })}
+  // la testata resta ferma in cima mentre il foglio scorre: titolo a sinistra, chiusura a destra, niente sopra il testo
+  d.innerHTML = `<header class="foglio-testa"><h2 id="foglio-regole-titolo">Regole · ${esc(g.name)}</h2>${chiudiX}</header>${scelte ? scelteHTML(st) : ''}${regoleHTML(id, { pre: 'f', opzioni, prova, frase: false })}
     <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
   apri(d);
   d.scrollTop = 0;

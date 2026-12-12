@@ -212,9 +212,10 @@ const apribile = (k, titolo, corpo, classe = '') => `<details class="regole-apri
  * «Fonti». In vista restano poche parole; nessun fatto si perde, sta nelle sezioni che si aprono.
  * pre: prefisso degli id (pagina e foglio non si confondono); opzioni: le varianti in uso al tavolo (null fuori dal
  * tavolo: si mostra quella di base, segnata «di solito»); prova: false toglie «Fai un giro di prova» (la TV), 'nuova'
- * lo apre in un'altra scheda (chi è seduto a un tavolo).
+ * lo apre in un'altra scheda (chi è seduto a un tavolo); frase: false toglie la frase del gioco (nel foglio al tavolo,
+ * dove chi legge sta già giocando: meno testo in vista).
  */
-export function regoleHTML(id, { pre = 'r', opzioni = null, prova = true } = {}){
+export function regoleHTML(id, { pre = 'r', opzioni = null, prova = true, frase = true } = {}){
   const g = gameInfo(id), gd = guida(id), rules = GAMES[id]?.rules;
   if (!g || !gd) return '<p>Regole non trovate.</p>';
   const all = Object.entries(rules?.options || {});
@@ -245,7 +246,7 @@ export function regoleHTML(id, { pre = 'r', opzioni = null, prova = true } = {})
   ].join('');
   return `<div class="regole">
     <header class="regole-testa" id="${pre}-riga" data-k="${pre}-riga">${datiHTML([giocatori(g), durata(g), MAZZI[g.mazzo] && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'regole-dati', tag: 'ul' })}
-      <p class="regole-frase">${esc(g.tagline)}</p></header>${blocco('ricorda', 'Da ricordare', ricordaHTML(gd), 'regole-ricorda')}${blocco('come', 'Come si gioca', `${breveHTML(gd)}${prova ? provaInvitoHTML(id, { nuova: prova === 'nuova' }) : ''}
+      ${frase ? `<p class="regole-frase">${esc(g.tagline)}</p>` : ''}</header>${blocco('ricorda', 'Da ricordare', ricordaHTML(gd), 'regole-ricorda')}${blocco('come', 'Come si gioca', `${breveHTML(gd)}${prova ? provaInvitoHTML(id, { nuova: prova === 'nuova' }) : ''}
       ${GAMES[id]?.bot ? `<p class="regole-computer">${ICON.bot}<span>${RIGA_COMPUTER}</span></p>` : ''}`)}${punti ? blocco('punti', gd.puntiTitolo || 'I punti', punti) : ''}${blocco('tutte', 'Tutte le regole', tutte)}${blocco('varianti', 'Varianti', varianti)}
     <section class="regole-blocco regole-fine" id="${pre}-altro" data-k="${pre}-altro">${apribile(`${pre}-parole`, 'Parole del gioco', `<dl class="parole">${gd.parole.map(([p, d]) => `<div><dt>${esc(p)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`)}${apribile(`${pre}-fonti`, 'Fonti', `<p class="nota">Abbiamo controllato le regole su queste fonti.</p><ul class="fonti">${gd.fonti.map((f) => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></li>`).join('')}</ul>`)}</section>
   </div>`;
