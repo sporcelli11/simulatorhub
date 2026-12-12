@@ -1534,8 +1534,8 @@ sviluppo tutti tranne il 7 (stagioni delle leghe: «da tenere per dopo»). Scher
 
 Prove: `npm test` 1538 verdi; nel browser `hub-uscita` (nuova, dentro `e2e:hub`), `hub-leghe`, `hub-giochi` per Cucù e
 Scopa, giro di prova del Cucù. `e2e:hub` completo: verde tutto il resto; `hub-uscita` era fallita una volta dentro la
-corsa completa per un tocco automatico sulla Scopa, ora usa la Briscola (8 su 8 da sola) e la corsa completa non è
-stata rilanciata. Non rilanciati dopo questi cambi: `e2e:design`, `e2e:giochi` e `e2e:prova` completi, `LARGO=360` delle
+corsa completa per un tocco automatico sulla Scopa, ora usa la Briscola (8 su 8 da sola); la corsa completa,
+rilanciata al commit 1955ea5, è verde. Non rilanciati dopo questi cambi: `e2e:design`, `e2e:giochi` e `e2e:prova` completi, `LARGO=360` delle
 leghe. Non verificato: telefoni veri, TV, iPhone, lettore di schermo.
 
 Da chiedere a Sergio: se vuole un «?» sempre in vista durante la partita; se le fasce di rarità vanno bene; se i

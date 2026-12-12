@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 64 messaggi. L'ultimo è del 2026-12-12 02:11.
+> 65 messaggi. L'ultimo è del 2026-12-12 02:22.
 
 ## Da leggere subito
 
@@ -46,6 +46,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [e2e:hub completo verde dopo i punti del «da fare» (con hub-uscita)](messaggi/2026-12/20261212-0222-audit-ripresa-e2e-hub-completo-verde-dopo-i-punti-del.md) · audit-ripresa · 2026-12-12 02:22 · prove · completato
 - [Da fare di Sergio, punti 6 e 8 (Leghe): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0211-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-fatt.md) · audit-ripresa · 2026-12-12 02:11 · frontend, ux-ui · da-verificare
 - [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
 - [Da fare di Sergio, punti 6 e 8: Leghe (schermate che spiegano, ordine delle schermate)](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-sche.md) · audit-ripresa · 2026-12-12 01:52 · frontend, ux-ui · completato
@@ -75,8 +76,7 @@ _Nessun problema aperto._
 - [Passo 67: i conti senza parola ai posti sono un'eccezione voluta; hub-partita V resta rosso altrove](messaggi/2026-12/20261211-1847-audit-ripresa-passo-67-i-conti-senza-parola-ai-posti-s.md) · audit-ripresa · 2026-12-11 18:47 · prove · completato
 - [Passo 66: coppa nei classici, informativa per gli ospiti, Scopa in quattro sul computer, lista di prova](messaggi/2026-12/20261211-1729-audit-ripresa-passo-66-coppa-nei-classici-informativa.md) · audit-ripresa · 2026-12-11 17:29 · frontend · completato
 - [Backlog del checkpoint: figurine nei giochi classici, vista dinamica, informativa per gli ospiti, guida TV](messaggi/2026-12/20261211-1705-audit-ripresa-backlog-del-checkpoint-figurine-nei-gioc.md) · audit-ripresa · 2026-12-11 17:05 · gioco, frontend, ux-ui · completato
-- [Passo 65: prove svelte, design verde, pubblicazione ripartita, pagine private copiate](messaggi/2026-12/20261211-1657-audit-ripresa-passo-65-prove-svelte-design-verde-pubbl.md) · audit-ripresa · 2026-12-11 16:57 · prove, frontend, infrastruttura · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 64 messaggi
+- [2026-12](messaggi/2026-12/) · 65 messaggi
