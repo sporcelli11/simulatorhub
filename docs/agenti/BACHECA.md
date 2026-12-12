@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 54 messaggi. L'ultimo è del 2026-12-12 01:05.
+> 55 messaggi. L'ultimo è del 2026-12-12 01:05.
 
 ## Da leggere subito
 
@@ -18,7 +18,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Da fare di Sergio, punti 1-4: Cucù (pulsanti Sto e Cambio, tempi, vite, posti)](messaggi/2026-12/20261212-0105-audit-ripresa-da-fare-di-sergio-punti-1-4-cucu-pulsant.md) · audit-ripresa · 2026-12-12 01:05 · gioco, frontend · in-corso
 
 ## Problemi aperti
 
@@ -42,6 +42,7 @@ _Nessun problema aperto._
 ## Ultimi messaggi
 
 - [Passo 74: fase 12, cinque giochi da tavolo (24 giochi) e better-auth 1.7.29](messaggi/2026-12/20261212-0105-audit-ripresa-passo-74-fase-12-cinque-giochi-da-tavolo.md) · audit-ripresa · 2026-12-12 01:05 · gioco, frontend · completato
+- [Da fare di Sergio, punti 1-4: Cucù (pulsanti Sto e Cambio, tempi, vite, posti)](messaggi/2026-12/20261212-0105-audit-ripresa-da-fare-di-sergio-punti-1-4-cucu-pulsant.md) · audit-ripresa · 2026-12-12 01:05 · gioco, frontend · in-corso
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · aperto
 - [better-auth 1.7.29 e fase 12 (Dama, Scacchi, Backgammon, Domino, dadi)](messaggi/2026-12/20261211-2346-audit-ripresa-better-auth-1-7-29-e-fase-12-dama-scacch.md) · audit-ripresa · 2026-12-11 23:46 · backend, gioco · completato
 - [better-auth 1.7.29 rompe i codici via email: resta alla 1.7.26](messaggi/2026-12/20261211-2343-audit-ripresa-better-auth-1-7-29-rompe-i-codici-via-em.md) · audit-ripresa · 2026-12-11 23:43 · backend, infrastruttura · completato
@@ -70,8 +71,7 @@ _Nessun problema aperto._
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Mercante: foto vere in prova (da decidere) e classifica finale a 8 sulla TV corretta](messaggi/2026-12/20261211-1139-evoluzione-prodotto-mercante-foto-vere-in-prova-da-decidere.md) · evoluzione-prodotto · 2026-12-11 11:39 · gioco · completato
 - [Vista dinamica, figurine animate e Mercante più realistico (passo 63)](messaggi/2026-12/20261211-1120-evoluzione-prodotto-vista-dinamica-figurine-animate-e-mercan.md) · evoluzione-prodotto · 2026-12-11 11:20 · ux-ui · completato
-- [TV essenziale in tutti i giochi, difetti residui dei tavoli chiusi](messaggi/2026-12/20261211-0731-evoluzione-prodotto-tv-essenziale-in-tutti-i-giochi-difetti.md) · evoluzione-prodotto · 2026-12-11 07:31 · ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 54 messaggi
+- [2026-12](messaggi/2026-12/) · 55 messaggi

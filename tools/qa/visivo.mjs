@@ -12,7 +12,8 @@
 // e in più le misure di sempre (tools/e2e/lib/misure.mjs: contrasto, testi piccoli, bersagli sotto 44 px).
 // Le schermate vanno in tools/e2e/out/qa-*.png (non si committano); l'esito in tools/e2e/out/qa-visivo.json e, con
 // --rapporto, in un file Markdown. Uso: node tools/qa/visivo.mjs [--giochi a,b] [--posti 4,16] [--rapporto docs/qa/audit-visivo.md]
-// (--posti al posto dei numeri di POSTI, fermati al massimo del gioco)
+// (--posti al posto dei numeri di POSTI, fermati al massimo del gioco; --opzioni '{"vite":1}' le varianti;
+// --quando "st.view.summary" una schermata sola quando l'espressione diventa vera)
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { WebSocket } from 'ws';
@@ -101,7 +102,7 @@ async function apriTavolo(gioco, n){
   const T = new Tavolo(gioco, gs); T.code = code;
   for (const g of gs) await g.apri(T);
   const tutti = async (f, ms = 8000) => { const t0 = Date.now(); while (!gs.every((g) => g.st && f(g.st))){ if (Date.now() - t0 > ms) throw new Error(`${gioco}: il tavolo non risponde`); await sleep(15); } };
-  gs[0].send({ t: 'gioco', game: gioco, options: {} });
+  gs[0].send({ t: 'gioco', game: gioco, options: arg('opzioni') ? JSON.parse(arg('opzioni')) : {} });
   await tutti((s) => s.table.game === gioco);
   // --tempo 30: con il tempo per mossa acceso (la clessidra con i secondi in partita)
   if (arg('tempo')){ gs[0].send({ t: 'tempo', tempo: Number(arg('tempo')) }); await tutti((s) => s.table.tempo === Number(arg('tempo'))); }
@@ -216,6 +217,12 @@ for (const gioco of soloRap ? [] : giochi){
       const lunga = Math.max(8, Math.round(prova.mosse / Math.max(1, prova.partite)));
       T = await apriTavolo(gioco, n);
       await guarda(T, gioco, n, '1-inizio');
+      // --quando "st.view.summary": una schermata sola, nel momento che serve (st è lo stato del posto di Anna)
+      if (arg('quando')){
+        const quando = new Function('st', `try { return !!(${arg('quando')}); } catch { return false; }`);
+        if (await T.finche(() => quando(T.st)) && T.st.table.phase === 'partita') await guarda(T, gioco, n, '5-quando');
+        T.chiudi(); console.log(`${gioco} in ${n}: fermato a «${arg('quando')}»`); continue;
+      }
       await T.finche(() => T.mosse >= Math.round(lunga * 0.33)); if (T.st.table.phase === 'partita') await guarda(T, gioco, n, '2-un-terzo');
       await T.finche(() => T.mosse >= Math.round(lunga * 0.66)); if (T.st.table.phase === 'partita') await guarda(T, gioco, n, '3-due-terzi');
       const finita = await T.finche(() => false, 120000);

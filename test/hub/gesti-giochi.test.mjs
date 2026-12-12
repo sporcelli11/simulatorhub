@@ -375,7 +375,8 @@ test('cucù: la carta sul posto del vicino scambia, un tocco la alza e il second
     // il mazziere: il mazzo sulla sua carta, o la carta sul mazzo; toccando, il mazzo (o la carta alzata, poi il mazzo)
     return { trascina: [{ trascina: 'mazzo', su: 'mia' }], tocca: [{ act: 'mazzo' }] };
   };
-  const vietati = [/data-act="(tengo|scambio)"/, />Tengo<|Scambio con|svg>Dal mazzo/];   // «Dal mazzo» resta sotto la carta tagliata
+  // dall'11/12/2026 i pulsanti «Sto», «Cambio» e «Pesco» ci sono (richiesta dell'utente): i gesti restano tutti
+  const vietati = [/>Tengo<|Scambio con|svg>Dal mazzo/];   // «Dal mazzo» resta sotto la carta tagliata
   for (const seats of [3, 6]){
     const r = partitaG3('cucu', cucu, { seats, options: { vite: 3 }, seme: seats, gesto: (a) => a.type !== 'avanti', piano, vietati });
     assert.ok(r.stati > 10 && r.trascinate > 0, JSON.stringify(r));

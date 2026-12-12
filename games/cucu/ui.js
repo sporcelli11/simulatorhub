@@ -3,11 +3,14 @@
 // lontano), le vite a pillola, chi tocca, i re mostrati, la scoperta finale (pelle «Sul tavolo», 09). Sul telefono il
 // tuo posto non c'è: le tue vite e la mano sono nella barra (conti), la tua carta nella mano. hand(): la propria carta
 // e due pulsanti grandi, senza frasi di spiegazione (stanno nelle regole). Le vite sono segnalini senza alcun valore.
-// Gesti (10 §4): niente pulsanti «Tengo», «Scambio», «Dal mazzo». La tua carta si trascina **sul posto del vicino** per
-// scambiarla (punto d'arrivo posto:<n> nel tavolo); un tocco la alza e accende il vicino, un secondo tocco la tiene. Il
-// mazziere trascina il mazzo sulla sua carta (punto d'arrivo «mia»), o la carta sul mazzo, o tocca il mazzo.
-// Valori di data-act: mazzo (il mazzo), avanti, giratutte («Gira tutte»); tengo, scambio e gira restano per la tastiera e
-// le prove. Scelta: la tua carta.
+// Al tuo turno ci sono due pulsanti chiari: «Sto» e «Cambio» (per il mazziere «Sto» e «Pesco»), con una riga che dice
+// con chi cambi; sopra, la riga del giro dice da chi ricevi e a chi dai («Elena › Tu › Bruno»). Fino all'11/12/2026 i
+// pulsanti non c'erano (10 §4, solo gesti): l'utente, giocando, non capiva come stare o cambiare. I gesti restano: la
+// tua carta si trascina **sul posto del vicino** per scambiarla (punto d'arrivo posto:<n> nel tavolo); un tocco la alza
+// e accende il vicino, un secondo tocco la tiene. Il mazziere trascina il mazzo sulla sua carta (punto d'arrivo «mia»),
+// o la carta sul mazzo, o tocca il mazzo.
+// Valori di data-act: tengo («Sto»), scambio («Cambio»), mazzo («Pesco» e il mazzo), avanti, giratutte («Gira tutte»);
+// gira resta per la tastiera e le prove. Scelta: la tua carta.
 // Fine della mano (opzione `girata` di rules.js, 13 §10 n. 5 e §11): le carte che si scoprono fanno un giro vero sul
 // posto (rotateY), una dopo l'altra in ordine di gioco (giroCarte, frames). Con «Ognuno gira la sua» c'è la fase
 // 'girata': la tua carta si tocca o si trascina sul tavolo (punto d'arrivo «tavolo», anche il lancio in alto) e si
@@ -108,6 +111,30 @@ function lastText(st){
   return '';
 }
 
+/** L'ultima mossa detta a chi guarda il suo telefono: «con te», «hai» al posto del proprio nome. */
+function fattoPerMe(st, seat){
+  const l = st.view.last;
+  if (!l || l.salti?.length) return lastText(st);
+  const io = l.seat === seat, altro = l.to != null ? esc(nameOf(st, l.to)) : '';
+  if (l.type === 'scambia') return io ? `Hai scambiato con ${altro}.` : l.to === seat ? `${esc(nameOf(st, l.seat))} ha scambiato con te: hai una carta nuova.` : lastText(st);
+  if (l.type === 'tiene' && io) return 'Tieni la tua carta.';
+  if (l.type === 'cucu' && l.to === seat) return `Cucù! Hai il re: ${esc(nameOf(st, l.seat))} non scambia.`;
+  if (l.type === 'mazzo' && io) return 'Hai cambiato la carta con il mazzo.';
+  if (l.type === 'mazzo-re' && io) return 'Dal mazzo è uscito un re: tieni la tua carta.';
+  return lastText(st);
+}
+
+/** La fine della mano detta a chi guarda il suo telefono: qual è la carta più bassa e di chi («tu» al posto del nome). */
+function fineManoPerMe(st, seat){
+  const s = st.view.summary;
+  if (s.replay) return 'Tutti all’ultima vita e pari: si rigioca la mano.';
+  const chi = s.losers.filter((p) => p !== seat).map((p) => esc(nameOf(st, p)));
+  if (s.losers.includes(seat)) chi.push('tu');
+  const elenco = chi.length > 1 ? `${chi.slice(0, -1).join(', ')} e ${chi[chi.length - 1]}` : chi[0];
+  const io = s.losers.includes(seat), verbo = io ? (chi.length > 1 ? 'avete' : 'hai') : chi.length > 1 ? 'hanno' : 'ha';
+  return `La carta più bassa è ${RANK[s.low]}: ce l’${verbo} ${elenco}.`;
+}
+
 /** Il momento della TV (tv.js): di chi è il turno; a fine mano chi fa partire la prossima (la corona di chi decide:
  *  il mazziere della mano dopo ha la sua targhetta al posto). */
 function moment(st){
@@ -159,6 +186,18 @@ function badge(st, seat){
   if (p.shown) return targhetta('Cucù!', { tono: 'attenzione', voce: 'ha il re: cucù' });
   const m = MOSSA[p.act];
   return m ? targhetta(m[0], { voce: m[1] || '' }) : '';
+}
+
+/** Il giro visto dal tuo posto (richiesta dell'11/12: «dove sei seduto e con chi scambi»): chi gioca prima di te e può
+ *  darti la sua carta, tu, e chi viene dopo, a cui dai la tua. Il mazziere è l'ultimo: dopo di lui c'è il mazzo. */
+function giroRiga(st, seat){
+  const v = st.view, ordine = v.order || [], i = ordine.indexOf(seat);
+  if (i < 0) return '';
+  const prima = i > 0 ? ordine[i - 1] : null, dopo = i < ordine.length - 1 ? ordine[i + 1] : null;
+  const uno = (p) => `<span class="cu-giro-chi">${pedina(st, p)}<span class="cu-giro-nome">${esc(nameOf(st, p))}</span></span>`;
+  const freccia = '<span class="cu-giro-poi" aria-hidden="true">›</span>';
+  const voce = `${prima != null ? `Prima di te gioca ${nameOf(st, prima)}. ` : 'Giochi per primo. '}${dopo != null ? `Dopo di te ${nameOf(st, dopo)}.` : 'Sei il mazziere: giochi per ultimo, dopo di te c’è il mazzo.'}`;
+  return `<p class="cu-giro" role="img" aria-label="${esc(voce)}">${prima != null ? `${uno(prima)}${freccia}` : ''}<span class="cu-giro-chi cu-giro-tu"><span class="cu-giro-nome">Tu</span></span>${freccia}${dopo != null ? uno(dopo) : `<span class="cu-giro-chi"><span class="cu-giro-nome">${icona('mazzo')} Mazzo</span></span>`}</p>`;
 }
 
 export default {
@@ -247,8 +286,8 @@ export default {
     // il mazzo del mazziere: si trascina sulla sua carta (che allora si accende) o si tocca; è anche il punto d'arrivo della carta
     const mazzo = mia && seat === v.dealer && can(st, 'mazzo')
       ? `<button class="cu-mazzo" type="button" data-trascina="${MAZZO}" data-drop="${MAZZO}" data-act="mazzo" aria-label="Cambia con il mazzo">${backHTML({ extra: 'pila' })}${backHTML()}</button>` : '';
-    const mine = `<div class="cu-gioco"><div class="cu-mia"${mazzo ? ` data-drop="${MIA}"` : ''}>${carta}</div>${mazzo}</div>`;
-    let hint = '', spiega = '', go = false;
+    const mine = `<div class="cu-gioco${v.phase === 'giro' || s ? ' cu-con-righe' : ''}"><div class="cu-mia"${mazzo ? ` data-drop="${MIA}"` : ''}>${carta}</div>${mazzo}</div>`;
+    let hint = '', spiega = '', go = false, giro = '', fatto = '';
     const btns = [];
     if (v.phase === 'girata'){
       if (!p.in) hint = 'Sei fuori';
@@ -260,16 +299,26 @@ export default {
     } else if (v.phase === 'scoperta' && !s){
       hint = 'Si girano le carte';   // le carte si stanno girando (frames): il riepilogo arriva con l'ultima
     } else if (v.phase === 'giro'){
+      if (p.in) giro = giroRiga(st, seat);
+      // che cosa è appena successo, anche sul telefono (il tavolo in piccolo non ha la frase)
+      if (fattoPerMe(st, seat)) fatto = `<p class="cu-fatto">${fattoPerMe(st, seat)}</p>`;
       if (!p.in) hint = 'Sei fuori';
       else if (can(st, 'tengo')){
         go = true;
+        btns.push('<button class="btn" type="button" data-act="tengo">Sto</button>');
+        if (can(st, 'scambio')) btns.push('<button class="btn" type="button" data-act="scambio">Cambio</button>');
+        else if (can(st, 'mazzo')) btns.push('<button class="btn" type="button" data-act="mazzo">Pesco</button>');
         // alzata: il secondo tocco la tiene (con «Un tocco» anche quando tenerla è l'unica mossa: la tiene subito)
         hint = alzata ? 'Tocca ancora per tenerla' : 'Tocca a te';
         const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
         if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${chiFa(chiDi(st, v.next), { testo: `${nextName} ha ${cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'}` })}</p>`;
+        else if (can(st, 'scambio') && nextName) spiega = `<p class="cu-spiega cu-spiega-piana">Cambio: dai la carta a ${nextName} e prendi la sua.</p>`;
+        else if (can(st, 'mazzo')) spiega = '<p class="cu-spiega cu-spiega-piana">Pesco: cambi la carta con il mazzo.</p>';
       } else hint = tocca(st, v.turn);
     } else if (s){
+      // chi perde la vita e perché, a parole (richiesta dell'11/12: «non si capisce chi paga»)
+      fatto = `<p class="cu-fatto">${fineManoPerMe(st, seat)}</p>`;
       const d = s.delta[seat];
       if (s.replay) hint = 'Si rigioca la mano';
       else if (s.together && s.winners.includes(seat)) hint = 'Vincete insieme!';
@@ -282,7 +331,7 @@ export default {
       if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : 'Prossima mano'}</button>`); }
       else if (!s.final) hint += ` <small>${prossimaMano(st)}</small>`;
     }
-    return `${momento(hint, { turno: go })}<div class="mano-scorre">${mine}${spiega}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go })}${giro}<div class="mano-scorre">${mine}${fatto}${spiega}</div>${azioni(btns)}`;
   },
 
   /** La carta alzata resta alzata finché ci puoi fare qualcosa e la carta è la tua (le mosse del Cucù non hanno carta). */

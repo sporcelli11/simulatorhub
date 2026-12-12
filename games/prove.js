@@ -109,10 +109,10 @@ const cucu = {
   posti: 5, seme: 'cucu-1',
   passi: [
     { dice: 'Hai una carta sola, coperta per gli altri. Il re è la più alta, l’asso la più bassa.', mostra: '.tel-mano' },
-    { dice: (st, a) => (a.type === 'scambio' ? `${Maiuscola(VALE[rankOf(st.view.card)] === 'asso' ? 'l’asso' : `il ${VALE[rankOf(st.view.card)]}`)} è basso: scambialo con ${nomeDi(st, st.view.next)}. Tocca la carta, poi il suo posto.` : `${Maiuscola(`il ${VALE[rankOf(st.view.card)]}`)} è alto: tienilo.`),
+    { dice: (st, a) => { const c = VALE[rankOf(st.view.card)], carta = Maiuscola(c === 'asso' ? 'l’asso' : `il ${c}`); return a.type === 'scambio' ? `${carta} è basso: tocca «Cambio». Dai la carta a ${nomeDi(st, st.view.next)} e prendi la sua.` : `${carta} è alto: tocca «Sto» e lo tieni.`; },
       mossa: (st) => mosse(st, rankOf(st.view.card) <= 4 ? 'scambio' : 'tengo')[0] || mosse(st, 'tengo')[0] || null,
-      // nel Cucù la mossa si fa sulla propria carta: portata sul posto del vicino (scambio) o toccata due volte (tengo)
-      mostra: (st, a) => (a?.type === 'scambio' ? [`[data-play="${st.view.card}"]`, `[data-drop="posto:${st.view.next}"]`] : [`[data-play="${st.view.card}"]`, `[data-play="${st.view.card}"]`]) },
+      // i due pulsanti del turno: «Cambio» (con chi viene dopo) e «Sto»
+      mostra: (st, a) => (a?.type === 'scambio' ? '[data-act="scambio"]' : '[data-act="tengo"]') },
     { dice: 'Gli altri tengono o scambiano con chi viene dopo. Chi ha un re dice «cucù!» e non scambia.', aspetta: true },
     { dice: (st) => { const s = st.view.summary; if (!s) return 'Si scoprono le carte.'; const chi = s.losers.map((p) => nomeDi(st, p)); return `Carte scoperte. La più bassa è di ${chi.join(' e ')}: ${chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? 'perdono' : 'perde'} una vita.`; }, mostra: '.cu-giocatori' },
     { dice: 'Chi resta senza vite esce. Vince l’ultimo rimasto.', fine: true },

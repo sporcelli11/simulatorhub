@@ -1,7 +1,7 @@
 ﻿id,dove,tipo,testo,nuovo,note
 35-prova-cucu#ea651e79,Giro di prova · Cucù,frase,"Hai una carta sola, coperta per gli altri. Il re è la più alta, l’asso la più bassa.",,
-35-prova-cucu#1a46ae4e,Giro di prova · Cucù,frase,"{1} è basso: scambialo con {2}. Tocca la carta, poi il suo posto.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(VALE[rankOf(st.view.card)] === 'asso' ? 'l’asso' : `il ${VA… · {2} = nomeDi(st, st.view.next)"
-35-prova-cucu#e2ffccfa,Giro di prova · Cucù,frase,{1} è alto: tienilo.,,Lascia {1}: il programma ci mette un valore. {1} = Maiuscola(`il ${VALE[rankOf(st.view.card)]}`)
+35-prova-cucu#675632f9,Giro di prova · Cucù,frase,è basso: tocca «Cambio». Dai la carta a {1} e prendi la sua.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.next)"
+35-prova-cucu#cc1310a0,Giro di prova · Cucù,frase,è alto: tocca «Sto» e lo tieni.,,
 35-prova-cucu#d7c4f40a,Giro di prova · Cucù,frase,Gli altri tengono o scambiano con chi viene dopo. Chi ha un re dice «cucù!» e non scambia.,,
 35-prova-cucu#b71a2c6e,Giro di prova · Cucù,frase,Si scoprono le carte.,,
 35-prova-cucu#39172031,Giro di prova · Cucù,frase,Carte scoperte. La più bassa è di {1}: {2} una vita.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi.join(' e ') · {2} = chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? '…"

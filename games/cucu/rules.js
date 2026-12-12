@@ -49,7 +49,10 @@
 // girano l'interfaccia mostra quelle, senza doverle prendere dalla vista precedente.
 //
 // VARIANTI REALIZZATE (tutte da Wikipedia, «Situazioni limite e varianti»):
-// - `vite`: 3 (predefinito) o 5. Le vite sono segnalini senza alcun valore: niente piatto, niente denaro.
+// - `vite`: da 1 a 10, 3 è il predefinito (richiesta dell'utente dell'11/12/2026: «vite impostabili a piacere»; le
+//   fonti dicono che il numero si decide prima di cominciare). Zero non c'è: con zero vite si sarebbe fuori prima di
+//   giocare; con 1 vita chi perde una mano è subito fuori. Le vite sono segnalini senza alcun valore: niente piatto,
+//   niente denaro.
 // - `mazziereRe`: se il mazziere ha un re, la mano si chiude subito senza scambi (il re si mostra).
 // - `assoDenari`: l'asso di denari fa perdere due vite invece di una.
 // - `dieciDenari`: chi a fine mano ha il re di denari (il «dieci di denari») guadagna una vita, se non ne ha già il
@@ -172,14 +175,20 @@ function next(s, seat){
   else fineGiro(s);
 }
 
+/** Le vite che il tavolo può scegliere. */
+const VITE_SCELTE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Per quanto resta in vista l'ultima mossa del giro prima che giochi il computer (rules.pausa). */
+export const PAUSA_TIENE = 1500;
+export const PAUSA_SCAMBIO = 2600;
+
 export default {
   id: 'cucu',
   name: 'Cucù',
   players: { min: 3, max: 20 },
   options: {
-    vite: { default: 3, values: [3, 5], advanced: false,
-      label: 'Vite a testa', names: { 3: '3 vite', 5: '5 vite' },
-      help: 'Con 5 vite la partita dura di più. Le vite sono segnalini senza valore.' },
+    vite: { default: 3, values: VITE_SCELTE, advanced: false,
+      label: 'Vite a testa', names: Object.fromEntries(VITE_SCELTE.map((n) => [n, n === 1 ? '1 vita' : `${n} vite`])),
+      help: 'Con più vite la partita dura di più. Con 1 vita chi perde una mano è subito fuori. Le vite sono segnalini senza valore.' },
     mazziereRe: { default: false, values: [false, true], advanced: true,
       label: 'Se il mazziere ha un re', names: { false: 'Si gioca lo stesso', true: 'La mano finisce subito' },
       help: 'Con «La mano finisce subito» il mazziere mostra il re e nessuno scambia la carta.' },
@@ -314,6 +323,13 @@ export default {
       v.blind = blind && s.cards[seat] != null;
     }
     return v;
+  },
+
+/** Dopo una mossa del giro telefoni e TV la mostrano prima che giochi il computer (commento dell'utente dell'11/12:
+   *  «tutto troppo veloce»): più a lungo quando una carta cambia di mano o esce un re. */
+  pausa(s){
+    if (s.phase !== 'giro' || !s.last) return 0;
+    return s.last.type === 'tiene' ? PAUSA_TIENE : PAUSA_SCAMBIO;
   },
 
   status(s){

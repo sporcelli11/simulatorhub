@@ -55,7 +55,10 @@ test('cucù: distribuzione, una carta a testa, mazziere ultimo, comincia il post
   assert.deepEqual(createMatch(game, { seats: 5, seed: SEED, options: { vite: 5 } }).state().lives, Array(5).fill(5));
   assert.throws(() => createMatch(game, { seats: 2, seed: SEED }), RuleError);
   assert.throws(() => createMatch(game, { seats: 21, seed: SEED }), RuleError);
-  assert.throws(() => createMatch(game, { seats: 4, seed: SEED, options: { vite: 4 } }), RuleError);
+  // vite da 1 a 10 (11/12/2026); zero non c'è
+  assert.deepEqual(createMatch(game, { seats: 4, seed: SEED, options: { vite: 1 } }).state().lives, Array(4).fill(1));
+  assert.deepEqual(createMatch(game, { seats: 4, seed: SEED, options: { vite: 10 } }).state().lives, Array(4).fill(10));
+  for (const vite of [0, 11, 2.5]) assert.throws(() => createMatch(game, { seats: 4, seed: SEED, options: { vite } }), RuleError);
 });
 
 test('cucù: mosse valide, solo a chi tocca; il mazziere cambia con il mazzo', () => {
@@ -468,9 +471,15 @@ test('cucù: interfaccia — TV senza carte coperte, telefono con la propria, pu
   assert.ok(ui.hand(stFor(m, 2)).includes(`data-card="${st.cards[2]}"`), 'il telefono mostra la propria carta');
   assert.ok(!ui.hand(stFor(m, 5)).includes(`data-card="${st.cards[5]}"`), 'il mazziere non la vede ancora');
   const h0 = ui.hand(stFor(m, 0));
-  // 10 §4: niente pulsanti «Tengo» e «Scambio»: la carta si tocca e si trascina sul posto del vicino
+  // dall'11/12/2026 (richiesta dell'utente): due pulsanti chiari, «Sto» e «Cambio», con una riga che dice con chi si
+  // cambia e la riga del giro (da chi ricevi, a chi dai). La carta si tocca e si trascina ancora (10 §4).
   assert.ok(h0.includes(`data-play="${st.cards[0]}"`), 'la propria carta si tocca e si trascina');
-  assert.ok(!/data-act="(tengo|scambio)"/.test(h0));
+  assert.match(h0, /data-act="tengo">Sto</);
+  assert.match(h0, /data-act="scambio">Cambio</);
+  assert.match(h0, /Cambio: dai la carta a .+ e prendi la sua\./);
+  assert.match(h0, /class="cu-giro"/, 'la riga del giro: tu e chi viene dopo');
+  assert.ok(!/data-act="(tengo|scambio|mazzo)"/.test(ui.hand(stFor(m, 1))), 'chi non è di turno non ha pulsanti');
+  assert.match(ui.hand(stFor(m, 1)), /class="cu-giro"/, 'la riga del giro c’è anche quando aspetti');
   assert.match(ui.table(stFor(m, 0)), /data-drop="posto:1"/, 'il posto del vicino è il punto d\'arrivo dello scambio');
   assert.deepEqual(ui.act(stFor(m, 0), 'scambio'), { type: 'scambio' });
   assert.equal(ui.act(stFor(m, 1), 'scambio'), null, 'non è il suo turno');
@@ -479,11 +488,15 @@ test('cucù: interfaccia — TV senza carte coperte, telefono con la propria, pu
   assert.deepEqual(ui.frames(null, stFor(m, null)).map((f) => f.ms), [0]);
   for (const p of [0, 1, 2, 3, 4]) m.act(p, { type: 'tengo' });
   assert.match(ui.hand(stFor(m, 5)), /data-act="mazzo"/);
+  assert.match(ui.hand(stFor(m, 5)), /data-act="tengo">Sto</);
+  assert.match(ui.hand(stFor(m, 5)), /data-act="mazzo">Pesco</, 'il mazziere ha «Sto» e «Pesco»');
+  assert.match(ui.hand(stFor(m, 5)), /Mazzo<\/span><\/span><\/p>/, 'dopo il mazziere c’è il mazzo');
   assert.ok(ui.hand(stFor(m, 5)).includes(`data-card="${st.cards[5]}"`), 'al suo turno il mazziere vede la carta');
   m.act(5, { type: 'tengo' });
   const open = ui.table(stFor(m, null));
   for (const c of st.cards) assert.ok(open.includes(`data-card="${c}"`), 'alla scoperta la TV mostra tutte le carte');
   assert.match(ui.hand(stFor(m, 3)), /data-act="avanti"/);
+  assert.match(ui.hand(stFor(m, 3)), /La carta più bassa è .+: ce l’(ha|hai|hanno|avete) /, 'a fine mano il telefono dice chi ha la più bassa');
   assert.deepEqual(ui.act(stFor(m, 3), 'avanti'), { type: 'avanti' });
 });
 
@@ -904,4 +917,15 @@ test('cucù ponte: il computer gioca solo mosse valide, scambia oltre un cavallo
     }
   }
   assert.ok(ponti > 0, 'il cavallo ha fatto saltare qualche scambio');
+});
+
+test('cucù: con 1 vita chi perde la prima mano è fuori; la pausa lascia vedere ogni mossa del giro', () => {
+  const m = createMatch(game, { seats: 3, seed: SEED, options: { vite: 1 } });
+  assert.equal(game.pausa(m.state()), 0, 'prima della prima mossa niente pausa');
+  m.act(m.status().turn, { type: 'tengo' });
+  assert.ok(game.pausa(m.state()) >= 1000, 'dopo «tengo» la mossa resta in vista');
+  while (m.view(0).phase === 'giro') m.act(m.status().turn, { type: 'tengo' });
+  const v = m.view(0);
+  assert.ok(v.summary.out.length >= 1, 'chi perde l’unica vita esce');
+  assert.equal(game.pausa(m.state()), 0, 'a mano chiusa niente pausa: si aspetta «Prossima mano»');
 });
