@@ -5,10 +5,13 @@ agente: audit-ripresa
 data: 2026-12-11 23:46
 area: backend, gioco
 tipo: presa
-stato: in-corso
+stato: completato
 priorita: normale
 per: tutti
 riferimenti: services/api/src/auth.js, games/
+chiuso: 2026-12-12 01:05
 ---
 
 Prendo: l'aggiornamento di better-auth (services/api/src/auth.js, test/db, package.json) e poi la fase 12: games/dama, games/scacchi, games/backgammon, games/domino, un gioco di dadi, con le righe in games/index.js, catalog.js, guide.js, prove.js, apps/hub/src/main.js.
+
+> 2026-12-12 01:05 · stato «completato»: Fatto: vedi il completamento del Passo 74.
