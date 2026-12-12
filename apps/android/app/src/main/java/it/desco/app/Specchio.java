@@ -79,7 +79,7 @@ public final class Specchio {
       String via = percorso(prima);
       if ("/".equals(via) || "/index.html".equals(via)) rispondi(out, 200, "text/html; charset=utf-8", pagina);
       else if ("/quadro.jpg".equals(via)) rispondi(out, 200, "image/jpeg", aspetta(10_000));
-      else rispondi(out, 404, "text/plain; charset=utf-8", "Non c'è.".getBytes(StandardCharsets.UTF_8));
+      else rispondi(out, 404, "text/plain; charset=utf-8", "Non c’è.".getBytes(StandardCharsets.UTF_8));
     } catch (Exception e) {
       // la TV ha chiuso: chiederà di nuovo
     }

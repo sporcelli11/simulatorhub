@@ -17,7 +17,7 @@
 10-gioco-trentuno#ad5d2908,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è il più basso alla pari,,domanda breve
 10-gioco-trentuno#13001dc6,Trentuno · scelte prima del via,opzione (scelta),Perde lui solo,,
 10-gioco-trentuno#e127c7e4,Trentuno · scelte prima del via,opzione (scelta),Perdono gli altri,,
-10-gioco-trentuno#a9df56e7,Trentuno · scelte prima del via,opzione (spiegazione),"Vale quando chi ha bussato e un altro hanno lo stesso punteggio, il più basso.",,
+10-gioco-trentuno#de97bf06,Trentuno · scelte prima del via,opzione (spiegazione),"Vale quando chi ha bussato e un altro hanno gli stessi punti, e sono i più bassi.",,
 10-gioco-trentuno#54b1b59b,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è il più basso da solo,,domanda breve
 10-gioco-trentuno#0ae6a912,Trentuno · scelte prima del via,opzione (scelta),Perde una vita,,
 10-gioco-trentuno#34c951c3,Trentuno · scelte prima del via,opzione (scelta),Perde due vite,,
@@ -30,9 +30,9 @@
 10-gioco-trentuno#290906c0,Trentuno · regole del motore,errore,Il pozzo è vuoto.,,
 10-gioco-trentuno#084de55f,Trentuno · regole del motore,errore,Si pesca dal mazzo o dal pozzo.,,
 10-gioco-trentuno#0cc2c233,Trentuno · regole del motore,errore,"Prima pesca una carta, dal mazzo o dal pozzo.",,
-10-gioco-trentuno#6fcc3d81,Trentuno · regole del motore,errore,Questa carta non è nella tua mano.,,
+10-gioco-trentuno#448181c7,Trentuno · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-trentuno#83313507,Trentuno · regole del motore,errore,La carta presa dal pozzo non si scarta subito.,,compare 2 volte
-10-gioco-trentuno#d7566f8f,Trentuno · regole del motore,errore,Si bussa al posto di pescare.,,
+10-gioco-trentuno#6ff3a36a,Trentuno · regole del motore,errore,Si bussa invece di pescare.,,
 10-gioco-trentuno#5c233e1a,Trentuno · regole del motore,errore,Qualcuno ha già bussato: è l’ultimo giro.,,
 10-gioco-trentuno#9bf13f2d,Trentuno · regole del motore,errore,Al primo giro non si bussa.,,compare 2 volte
 10-gioco-trentuno#f1f1da1b,Trentuno · regole del motore,errore,Il mazzo non è finito: pesca una carta.,,
@@ -42,7 +42,7 @@
 10-gioco-trentuno#b345015f,Trentuno · partita,frase,{1} prende dal pozzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-trentuno#c6613ff9,Trentuno · partita,frase,{1} pesca dal mazzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-trentuno#d462de24,Trentuno · partita,frase,{1} bussa: ultimo giro.,,Lascia {1}: il programma ci mette un valore. {1} = who
-10-gioco-trentuno#0ca962bf,Trentuno · partita,frase,Mazzo finito: carte in tavola.,,
+10-gioco-trentuno#616cdf20,Trentuno · partita,frase,Il mazzo è finito: giù le carte.,,
 10-gioco-trentuno#6e6d30fc,Trentuno · partita,frase,Tutti pari all’ultima vita: si rigioca.,,
 10-gioco-trentuno#11534d95,Trentuno · partita,frase,Trentuno di {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.chi)"
 10-gioco-trentuno#1037ad3e,Trentuno · partita,frase,"Il più basso: {1}, {2} punti.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = names(st, s.losers) · {2} = s.low"

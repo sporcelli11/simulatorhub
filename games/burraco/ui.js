@@ -167,7 +167,7 @@ function summaryHTML(st, { title = true } = {}){
   ].filter(Boolean).join('');
   const why = s.reason === 'chiusura' ? `${esc(nameOf(st, s.closer))} ha chiuso.` : s.reason === 'tallone' ? 'Il tallone è finito: nessuno ha chiuso.' : 'Stallo: tutti hanno solo cambiato la carta degli scarti.';
   const top = Math.max(...v.scores);
-  const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">Punteggio pari in testa: si gioca un’altra mano.</p>' : '';
+  const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">I primi sono pari: si gioca un’altra mano.</p>' : '';
   // in vista i punti della mano di ognuno; il conto voce per voce nei dettagli (aperti sulla TV)
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita (fase 'over') c'è già il
   // pannello della fine (livello 4): nessuna scena sopra

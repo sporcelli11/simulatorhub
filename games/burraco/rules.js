@@ -513,11 +513,11 @@ export default {
     punti: { default: 1005, values: [505, 1005, 1505, 2005, 0], advanced: false,
       label: 'Si gioca fino a',
       names: { 505: '505 punti', 1005: '1005 punti', 1505: '1505 punti', 2005: '2005 punti', 0: 'Una mano sola' },
-      help: 'Una mano sola: partita breve. A 2005: una serata intera.' },
+      help: 'Una mano sola è una partita breve. A 2005 punti ci vuole una serata.' },
     premi: { default: 'semipulito', values: ['base', 'semipulito', 'completi'], advanced: true,
       label: 'Quanto valgono i burrachi?',
       names: { base: 'Pulito 200, sporco 100', semipulito: 'Pulito 200, semipulito 150, sporco 100', completi: 'Anche super burraco 250 e burraco reale 300' },
-      help: 'Pulito: senza matte. Sporco: con una matta. Semipulito: con la matta, ma con almeno sette carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.' },
+      help: 'Il burraco pulito è senza matte, quello sporco ha una matta. Il semipulito ha la matta, ma anche almeno 7 carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.' },
   },
 
   setup({ seats, options, rng }){
@@ -583,8 +583,8 @@ export default {
       const cards = action.cards;
       if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Non hai in mano tutte queste carte.');
       const info = meldInfo(cards);
-      if (!info) throw new RuleError('Questa combinazione non è valida: servono almeno 3 carte consecutive dello stesso seme oppure 3 carte dello stesso valore. Puoi usare al massimo una matta.');
-      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('C’è già un tris di questo valore: aggiungi le carte a quello.');
+      if (!info) throw new RuleError('Non vale. Servono almeno 3 carte di fila dello stesso seme o 3 dello stesso valore, con una matta al massimo.');
+      if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('C’è già un tris di questo valore: attacca le carte a quello.');
       if (!afterOk(state, seat, cards, null)) throw new RuleError('Così non ti resta una carta da scartare.');
       const s = structuredClone(state);
       s.hands[seat] = removeCards(s.hands[seat], cards);
@@ -598,7 +598,7 @@ export default {
     }
     if (type === 'attacca'){
       const meld = state.melds.find((m) => m.id === action.meld);
-      if (!meld || meld.team !== team) throw new RuleError('Puoi aggiungere carte solo ai tuoi giochi o a quelli del tuo compagno.');
+      if (!meld || meld.team !== team) throw new RuleError('Puoi attaccare carte solo ai tuoi giochi o a quelli del compagno.');
       const cards = action.cards;
       if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Non hai in mano tutte queste carte.');
       const d = describe(meld.kind, [...meld.cards, ...cards]);

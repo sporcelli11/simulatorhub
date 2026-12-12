@@ -7,15 +7,15 @@
 07-account#72ca9d06,Account,frase,"Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.",,
 07-account#5f480ffd,Account,frase,I dati stanno in Europa. Non li vendiamo.,,
 07-account#b7cf918a,Account,titolo,Termini,,titolo: al massimo 3 parole
-07-account#782e8517,Account,frase,L’account è facoltativo e serve almeno 14 anni.,,
+07-account#f5e928f5,Account,frase,L’account è facoltativo. Servono almeno 14 anni.,,
 07-account#4b01416c,Account,frase,Su Desco non si gioca con denaro reale. I Descoin si ottengono giocando e non possono essere convertiti in denaro.,,
 07-account#6c00e6f5,Account,frase,Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.,,
-07-account#f1d8b95a,Account,frase,"Se usi nomi offensivi o tieni comportamenti scorretti, possiamo chiudere il tuo account.",,
+07-account#7124bcf0,Account,frase,"Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.",,
 07-account#335db32f,Account,frase,Le pagine delle regole spiegano le regole tradizionali dei giochi.,,
 07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
 07-account#84add5b2,Account,etichetta,Email,,
 07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole
-07-account#2e6ef0ce,Account,frase,Ti mandiamo un codice di 6 cifre. La prima volta crea l’account.,,
+07-account#86f97804,Account,frase,Ti mandiamo un codice di 6 cifre. La prima volta crea anche l’account.,,
 07-account#a5d1a819,Account,pulsante,Entra con la password,,pulsante: al massimo 2 parole
 07-account#d7319798,Account,etichetta,Codice mandato a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(s.email)
 07-account#d74a4f34,Account,pulsante,Entra,,pulsante: al massimo 2 parole | compare 3 volte
@@ -44,7 +44,7 @@
 07-account#999d8808,Account,errore,Il codice ha 6 cifre.,,
 07-account#57883ac7,Account,errore,Troppi tentativi: riprova più tardi.,,
 07-account#592e585d,Account,frase,Codice sbagliato o scaduto.,,
-07-account#45ed7cf8,Account,errore,Scrivi email (o nome utente) e password.,,
+07-account#fb3558a6,Account,errore,Scrivi l’email (o il nome utente) e la password.,,
 07-account#a1e43d22,Account,errore,"Email, nome utente o password sbagliati.",,
 07-account#8a8a29f2,Account,frase,Prima conferma l’email: entra con un codice.,,
 07-account#17905faa,Account,frase,Non sei entrato. Riprova.,,

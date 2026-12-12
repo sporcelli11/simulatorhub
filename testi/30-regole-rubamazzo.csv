@@ -1,29 +1,29 @@
 ﻿id,dove,tipo,testo,nuovo,note
-30-regole-rubamazzo#5474872c,Regole · Rubamazzo,regola da ricordare,"Qui non si prende per somma: solo la carta di pari valore. Se puoi prendere dalla tavola, devi fare una presa.",,
+30-regole-rubamazzo#069b25d5,Regole · Rubamazzo,regola da ricordare,"Qui non si prende per somma, solo la carta uguale. Se si può prendere dalla tavola, si deve fare una presa.",,
 30-regole-rubamazzo#c0e1a551,Regole · Rubamazzo,riga dell’esempio,Prendi il 5. Il 2 e il 3 restano.,,"una riga sola, al massimo 12 parole"
 30-regole-rubamazzo#2a821d85,Regole · Rubamazzo,nome nell’esempio,Giochi,,compare 3 volte
 30-regole-rubamazzo#419bf851,Regole · Rubamazzo,nome nell’esempio,In tavola,,compare 2 volte
-30-regole-rubamazzo#406dbae3,Regole · Rubamazzo,passo con l’icona,"3 carte a testa, 4 scoperte in tavola.",,"passo in vista: una riga, al massimo 13 parole"
-30-regole-rubamazzo#6bfaeff9,Regole · Rubamazzo,passo con l’icona,Giochi una carta e prendi dalla tavola quella di pari valore.,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-rubamazzo#06ca4e0d,Regole · Rubamazzo,passo con l’icona,"Oppure rubi un mazzetto, se in cima c’è una carta uguale.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-rubamazzo#784dfe34,Regole · Rubamazzo,passo con l’icona,Si danno 3 carte a testa e 4 scoperte in tavola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-rubamazzo#8353ca8f,Regole · Rubamazzo,passo con l’icona,Si gioca una carta e si prende dalla tavola quella uguale.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-rubamazzo#899fa123,Regole · Rubamazzo,passo con l’icona,"Oppure si ruba un mazzetto, se in cima c’è una carta uguale.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-rubamazzo#aabfe431,Regole · Rubamazzo,passo con l’icona,"Finite le carte in mano, se ne danno altre 3.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-rubamazzo#9c41ccb1,Regole · Rubamazzo,passo con l’icona,Alla fine vince chi ha più carte.,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-rubamazzo#db6465ff,Regole · Rubamazzo,regola,"Hai 3 carte; 4 sono scoperte in tavola. Quando finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
-30-regole-rubamazzo#34dc5bc0,Regole · Rubamazzo,regola,"Giochi una carta: prendi dalla tavola quella di pari valore, oppure rubi il mazzetto di un altro se in cima c’è una carta uguale alla tua.",,regola: circa 20 parole al massimo
+30-regole-rubamazzo#779bab04,Regole · Rubamazzo,regola,"Si danno 3 carte a testa e 4 scoperte in tavola. Finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
+30-regole-rubamazzo#119cfb80,Regole · Rubamazzo,regola,"Si gioca una carta e si prende dalla tavola quella uguale. Oppure si ruba il mazzetto di un altro, se in cima c’è una carta uguale.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#a7a66cab,Regole · Rubamazzo,regola,"Finite le carte, quelle rimaste in tavola vanno a chi ha preso per ultimo. Vince chi ha più carte.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#d884b8cc,Regole · Rubamazzo,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
-30-regole-rubamazzo#71674482,Regole · Rubamazzo,regola,"Da 2 a 4 giocatori, ognuno per sé. Mazzo da 40 carte.",,regola: circa 20 parole al massimo
+30-regole-rubamazzo#9b153e91,Regole · Rubamazzo,regola,"Possono giocare da 2 a 4 persone, ognuno per sé. Si usa il mazzo da 40 carte.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#51261a91,Regole · Rubamazzo,regola,Ognuno riceve 3 carte e 4 vanno scoperte in tavola.,,regola: circa 20 parole al massimo
 30-regole-rubamazzo#c6be9494,Regole · Rubamazzo,regola,"Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#205990b7,Regole · Rubamazzo,titolo di regola,Come si prende,,titolo: da 1 a 3 parole
-30-regole-rubamazzo#9ba81a89,Regole · Rubamazzo,regola,Prendi dalla tavola una carta di pari valore. Di solito non si prende per somma.,,regola: circa 20 parole al massimo
-30-regole-rubamazzo#47cf6c0c,Regole · Rubamazzo,regola,"Se puoi prendere dalla tavola, devi fare una presa: dalla tavola oppure rubando un mazzetto.",,regola: circa 20 parole al massimo
-30-regole-rubamazzo#61273295,Regole · Rubamazzo,regola,"Le carte che prendi formano il tuo mazzetto, con la carta giocata scoperta in cima.",,regola: circa 20 parole al massimo
+30-regole-rubamazzo#62907248,Regole · Rubamazzo,regola,Si prende dalla tavola una carta uguale a quella giocata. Di solito non si prende per somma.,,regola: circa 20 parole al massimo
+30-regole-rubamazzo#4fae167c,Regole · Rubamazzo,regola,"Se si può prendere dalla tavola, si deve fare una presa: dalla tavola oppure rubando un mazzetto.",,regola: circa 20 parole al massimo
+30-regole-rubamazzo#4a745989,Regole · Rubamazzo,regola,"Le carte prese formano il mazzetto del giocatore, con la carta giocata scoperta in cima.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#12b22801,Regole · Rubamazzo,regola,Di ogni mazzetto si vede solo la carta in cima.,,regola: circa 20 parole al massimo
 30-regole-rubamazzo#2c327d8e,Regole · Rubamazzo,regola,"Giochi un 5. In tavola c’è un 5: lo prendi. Il 2 e il 3 restano, anche se insieme fanno 5.",,regola: circa 20 parole al massimo
 30-regole-rubamazzo#39170433,Regole · Rubamazzo,titolo di regola,Rubare,,titolo: da 1 a 3 parole | compare 2 volte
-30-regole-rubamazzo#b7968b5e,Regole · Rubamazzo,regola,"Se la tua carta è uguale a quella in cima al mazzetto di un avversario, puoi rubargli tutto il mazzetto.",,regola: circa 20 parole al massimo
-30-regole-rubamazzo#2703e192,Regole · Rubamazzo,regola,"Rubare non è mai obbligatorio. Se nessuna tua carta prende dalla tavola, puoi lasciare in tavola quella che vuoi.",,regola: circa 20 parole al massimo
+30-regole-rubamazzo#3538890e,Regole · Rubamazzo,regola,Chi gioca una carta uguale a quella in cima al mazzetto di un avversario può rubargli tutto il mazzetto.,,regola: circa 20 parole al massimo
+30-regole-rubamazzo#936c2d81,Regole · Rubamazzo,regola,Rubare non è mai obbligatorio. Chi non ha carte che prendono dalla tavola può lasciare in tavola quella che vuole.,,regola: circa 20 parole al massimo
 30-regole-rubamazzo#912fe001,Regole · Rubamazzo,regola,In cima al mazzetto di Bruno c’è un re. Giochi un re: prendi tutto il mazzetto di Bruno.,,regola: circa 20 parole al massimo
 30-regole-rubamazzo#8ed1a4fb,Regole · Rubamazzo,nome nell’esempio,Bruno,,
 30-regole-rubamazzo#c1ead2e6,Regole · Rubamazzo,titolo di regola,Chi vince,,titolo: da 1 a 3 parole

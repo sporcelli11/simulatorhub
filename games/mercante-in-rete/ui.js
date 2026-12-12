@@ -23,7 +23,7 @@ const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
 const who = (st, seat) => esc(nameOf(st, seat));
 export const coinsText = (n) => (n === 1 ? '1 gettone' : `${n} gettoni`);
 const cardsText = (n) => (n === 1 ? '1 carta' : `${n} carte`);
-const NOTE = 'Gettoni di gioco, senza valore.';
+const NOTE = 'Sono gettoni di gioco, senza valore.';
 // fino a 6 posti una fila sola: in due file (6 posti in quattro colonne) i posti salivano sopra premi e asta (valutazione 31)
 const colsFor = (n) => (n <= 6 ? n : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 14 ? 7 : n <= 16 ? 8 : n <= 18 ? 9 : 10);
 /** Nome del premio: il più ricco è il primo. index 0 = il più piccolo. */
@@ -106,7 +106,7 @@ function centre(st){
   const open = v.prizes.map((p, index) => ({ ...p, index })).filter((p) => p.open);
   const p = open[open.length - 1];
   const text = p.seat != null ? `${chiFa(chiDi(st, p.seat), { testo: `${who(st, p.seat)} incassa` })}${gett(p.amount)}`
-    : (p.index === v.prizes.length - 1 ? `Non è di nessuno: ${coinsText(p.amount)} divisi tra tutti` : `Non è di nessuno: ${coinsText(p.amount)} passano al premio successivo`);
+    : (p.index === v.prizes.length - 1 ? `Non è di nessuno: ${coinsText(p.amount)} divisi tra tutti` : `Non è di nessuno: ${coinsText(p.amount)} passano al prossimo premio`);
   // il premio vinto si annuncia una volta (13 §5): il primo premio (il più ricco) di livello 3, gli altri di livello 2;
   // l'ultimo, che chiude la partita, lo dice già la fine (livello 4)
   const annuncio = p.seat != null && st.table.phase !== 'fine' ? scena({ livello: p.index === v.prizes.length - 1 ? 3 : 2, titolo: prizeName(v, p.index), figura: p.index === v.prizes.length - 1 ? 'coppa' : 'stelle',
@@ -305,7 +305,7 @@ export default {
     const pos = (k) => `<span class="mr-pos">${k + 1}°</span>`;
     // i premi: l'ordinale, la figura (con il suo nome), chi l'ha presa (pedina e nome) e i gettoni con la parola
     const prizes = r.prizes.slice().reverse().map((p) => `<li aria-label="${count - p.index}° premio, ${nomeFigura(p.card)}: ${p.seat != null ? `${who(st, p.seat)}, ${coinsText(p.amount)}` : 'di nessuno'}"><span>${count - p.index}° ${figHTML(p.card, { tag: 'span', extra: 'mr-piccola' })}</span>${p.seat != null ? `<span class="mr-fine-chi">${persone(st, [p.seat])}${valoreFine(p.amount, { ico: 'gettone' })}</span>` : '<b>di nessuno</b>'}</li>`).join('');
-    const split = r.split ? '<p class="mr-fine-nota">Il premio senza padrone è diviso tra tutti</p>' : '';
+    const split = r.split ? '<p class="mr-fine-nota">Il premio senza padrone si divide tra tutti</p>' : '';
     // la classifica (09: la riga che conta) prima, senza titoletto (la lista è la classifica); i premi nei dettagli
     return `${coppaFine()}<h2 class="fine-titolo">${title}</h2>
       <ol class="fine-punti mr-fine-classifica${r.ranking.length > 6 ? ' mr-due' : ''}" aria-label="Classifica">${r.ranking.map((s, k) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${k + 1}°, ${who(st, s)}: ${coinsText(r.chips[s])}"><span class="fine-chi">${pos(k)}${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>

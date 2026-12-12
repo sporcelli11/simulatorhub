@@ -62,11 +62,11 @@ const barra = (lv, classe = '') => `<span class="cammino-barra${classe}" aria-hi
 export function festaHTML(esito){
   if (!esito) return '';
   const sale = esito.dopo.livello > esito.prima.livello;
-  const voce = `${esito.guadagno} punti: ${esito.voci.map((v) => v.voce.toLowerCase()).join(', ')}. Sei al livello ${esito.dopo.livello} e ti mancano ${esito.dopo.serve - esito.dopo.dentro} punti per passare al livello successivo. Vedi i tuoi progressi.`;
+  const voce = `${esito.guadagno} punti: ${esito.voci.map((v) => v.voce.toLowerCase()).join(', ')}. Sei al livello ${esito.dopo.livello} e ti mancano ${esito.dopo.serve - esito.dopo.dentro} punti per il prossimo livello. Vedi i tuoi progressi.`;
   const nuovo = esito.nuovi[0];
   // il nome comincia dal testo che si vede (il traguardo nuovo; punti e livello sono nascosti al lettore di schermo)
   return `<a class="festa" href="#/cammino" data-nav aria-label="${esc(nuovo ? `${nomeTraguardo(nuovo)}. ${voce}` : voce)}">
-    <span class="festa-riga" aria-hidden="true"><b class="festa-punti">+${esito.guadagno}</b><span class="festa-livello">${sale ? `Livello ${esito.dopo.livello}!` : `Livello ${esito.dopo.livello}`}</span></span>
+    <span class="festa-riga" aria-hidden="true"><b class="festa-punti">+${esito.guadagno}</b><span class="festa-livello">${sale ? `Livello ${esito.dopo.livello}` : `Livello ${esito.dopo.livello}`}</span></span>
     ${barra(esito.dopo)}
     ${nuovo ? `<span class="festa-traguardo"><span class="medaglia" aria-hidden="true">${ICON[MEDAGLIE[nuovo]?.ico] || ICON.medaglia}</span><span>${esc(nomeTraguardo(nuovo))}</span></span>` : ''}</a>`;
 }
@@ -78,13 +78,13 @@ export function festaHTML(esito){
  *  non sa quanti l'hanno preso. Il nome intero resta quello di TRAGUARDI (lo legge il lettore di schermo). */
 export const RARITA = Object.freeze({ comune: 'Comune', raro: 'Raro', 'molto-raro': 'Molto raro' });
 export const MEDAGLIE = Object.freeze({
-  'prima-partita': { ico: 'gioca', corto: 'Prima partita', come: 'Completa una partita, con qualsiasi gioco.', rarita: 'comune' },
+  'prima-partita': { ico: 'gioca', corto: 'Prima partita', come: 'Finisci una partita, a qualsiasi gioco.', rarita: 'comune' },
   'prima-vittoria': { ico: 'coppa', corto: 'Prima vittoria', come: 'Vinci una partita.', rarita: 'comune' },
-  'partite-10': { ico: 'partita', corto: '10 partite', come: 'Completa 10 partite.', rarita: 'comune', conta: (c) => c.partite, su: 10 },
-  'partite-50': { ico: 'medaglia', corto: '50 partite', come: 'Completa 50 partite.', rarita: 'molto-raro', conta: (c) => c.partite, su: 50 },
+  'partite-10': { ico: 'partita', corto: '10 partite', come: 'Finisci 10 partite.', rarita: 'comune', conta: (c) => c.partite, su: 10 },
+  'partite-50': { ico: 'medaglia', corto: '50 partite', come: 'Finisci 50 partite.', rarita: 'molto-raro', conta: (c) => c.partite, su: 50 },
   'vinte-10': { ico: 'corona', corto: '10 vittorie', come: 'Vinci 10 partite.', rarita: 'raro', conta: (c) => c.vinte, su: 10 },
-  'giochi-3': { ico: 'carte', corto: '3 giochi', come: 'Completa una partita con 3 giochi diversi.', rarita: 'comune', conta: (c) => Object.keys(c.giochi).length, su: 3 },
-  'giochi-6': { ico: 'mazzo', corto: '6 giochi', come: 'Completa una partita con 6 giochi diversi.', rarita: 'raro', conta: (c) => Object.keys(c.giochi).length, su: 6 },
+  'giochi-3': { ico: 'carte', corto: '3 giochi', come: 'Finisci una partita a 3 giochi diversi.', rarita: 'comune', conta: (c) => Object.keys(c.giochi).length, su: 3 },
+  'giochi-6': { ico: 'mazzo', corto: '6 giochi', come: 'Finisci una partita a 6 giochi diversi.', rarita: 'raro', conta: (c) => Object.keys(c.giochi).length, su: 6 },
   serata: { ico: 'feste', corto: 'Una serata', come: 'Gioca 3 partite di fila allo stesso tavolo.', rarita: 'raro' },
   'computer-bravo': { ico: 'bot', corto: 'Computer bravo', come: 'Batti il computer al livello «Bravo».', rarita: 'raro' },
 });
@@ -123,7 +123,7 @@ export function camminoHTML(c, conto = '', chi = null){
   const presi = TRAGUARDI.filter((t) => c.traguardi.includes(t.id)).length;
   const conto3 = (ico, n, parola) => `<li>${ICON[ico]}<b>${n}</b><span>${parola}</span></li>`;
   return `<main class="pagina pagina-cammino">
-    <header class="barra-pagina"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a><h1>I tuoi progressi</h1>${puntoInfo('I risultati restano su questo telefono e non vengono inseriti nelle classifiche.', { di: 'I tuoi progressi' })}</header>
+    <header class="barra-pagina"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a><h1>I tuoi progressi</h1>${puntoInfo('I risultati restano su questo telefono e non entrano nelle classifiche.', { di: 'I tuoi progressi' })}</header>
     ${conto}<section class="cammino-testa">${chi?.pedina ? `<span class="cammino-chi">${chi.pedina}${chi.nome ? `<b>${esc(chi.nome)}</b>` : ''}</span>` : ''}
       <p class="cammino-livello">Livello ${lv.livello}</p>${barra(lv, ' grande')}<p class="cammino-punti">${ICON.punti}<b>${lv.dentro}</b><span>/ ${lv.serve}</span><span class="solo-voce">punti su ${lv.serve}</span></p></section>
     <ul class="cammino-conti">${conto3('partita', c.partite, 'partite')}${conto3('coppa', c.vinte, 'vinte')}${conto3('carte', Object.keys(c.giochi).length, 'giochi')}</ul>

@@ -22,13 +22,13 @@
 10-gioco-nomi-cose-citta#8b939f46,"Nomi, cose, città · regole del motore",errore,Questo posto non c’è al tavolo.,,
 10-gioco-nomi-cose-citta#fed7461c,"Nomi, cose, città · regole del motore",errore,La manche è chiusa: ora non si scrive.,,
 10-gioco-nomi-cose-citta#e4b5f7a0,"Nomi, cose, città · regole del motore",errore,Prima scrivi una parola per ogni categoria.,,
-10-gioco-nomi-cose-citta#d734d708,"Nomi, cose, città · regole del motore",errore,Ogni parola comincia con la lettera {1}.,,Lascia {1}: il programma ci mette un valore. {1} = s.lettere[s.manche]
+10-gioco-nomi-cose-citta#3bad1cdc,"Nomi, cose, città · regole del motore",errore,Ogni parola deve cominciare con la lettera {1}.,,Lascia {1}: il programma ci mette un valore. {1} = s.lettere[s.manche]
 10-gioco-nomi-cose-citta#d51306da,"Nomi, cose, città · regole del motore",errore,Ora non si consegna.,,
 10-gioco-nomi-cose-citta#bfce42bd,"Nomi, cose, città · regole del motore",errore,Hai già consegnato.,,
 10-gioco-nomi-cose-citta#4ecba27a,"Nomi, cose, città · regole del motore",errore,Le parole si giudicano nel confronto.,,
-10-gioco-nomi-cose-citta#3f0c2a0c,"Nomi, cose, città · regole del motore",errore,Questa categoria non è in esame.,,
+10-gioco-nomi-cose-citta#8df3f916,"Nomi, cose, città · regole del motore",errore,Ora si guarda un’altra categoria.,,
 10-gioco-nomi-cose-citta#4daab88c,"Nomi, cose, città · regole del motore",errore,Puoi segnare solo le parole degli altri.,,
-10-gioco-nomi-cose-citta#5fdc6796,"Nomi, cose, città · regole del motore",errore,Questa parola non conta già.,,
+10-gioco-nomi-cose-citta#ad528047,"Nomi, cose, città · regole del motore",errore,Questa parola non vale già.,,
 10-gioco-nomi-cose-citta#b8423788,"Nomi, cose, città · regole del motore",errore,Hai scritto la stessa parola.,,
 10-gioco-nomi-cose-citta#8a57b966,"Nomi, cose, città · regole del motore",errore,"Questa mossa non esiste in Nomi, cose, città.",,
 10-gioco-nomi-cose-citta#85ba51ae,"Nomi, cose, città · partita",etichetta,1 punto,,

@@ -40,7 +40,7 @@ test('le date scelte: inizio e fine istanti, la fine dopo l’inizio, l’inizio
   assert.ok(controllaDate({ durata: 'calendario', inizio: T0, fine: T0 + 92 * GIORNO, now }));
   assert.ok(controllaDate({ durata: 'calendario', inizio: now - 59 * MIN, fine: T0 + ORA, now }), 'chi compila con calma alle 21:10 la serata delle 21');
   // i messaggi si capiscono senza sapere che cos'è un istante
-  assert.throws(() => controllaDate({ durata: 'calendario', inizio: T0, fine: T0 - ORA, now }), /La data di fine è precedente a quella di inizio: controlla di aver inserito le date correttamente\./);
+  assert.throws(() => controllaDate({ durata: 'calendario', inizio: T0, fine: T0 - ORA, now }), /La fine viene prima dell’inizio: controlla i giorni e le ore\./);
   assert.throws(() => controllaDate({ durata: 'calendario', inizio: T0, fine: T0 + 93 * GIORNO, now }), /al massimo 92 giorni/);
 });
 
@@ -249,7 +249,7 @@ test('creare senza account, come oggi; l’interruttore per il futuro «crea sol
   const no = await crea('AB23CD', corpo, T0, { soloConAccount: true });
   assert.equal(no.status, 403);
   assert.equal(no.data.error, 'account');
-  assert.match(no.data.msg, /Per creare una lega devi avere un account\. Per unirti a una lega, invece, ti basta il codice\./);
+  assert.match(no.data.msg, /Per creare una lega serve l’account\. Per entrare basta il codice\./);
   assert.equal((await crea('AB23CD', corpo, T0, { soloConAccount: true, account: { id: 'u1' } })).status, 201);
   // entrare resta per tutti, anche con l'interruttore acceso: non passa da crea()
   const l = (await crea('AB23CD', corpo, T0)).lega;

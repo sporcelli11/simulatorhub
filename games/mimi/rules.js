@@ -88,13 +88,13 @@ export default {
     // varianti di casa (tradizione orale, nessuna fonte scritta: vedi in testa)
     tempo: { default: 60, values: TEMPI.slice(), advanced: false,
       label: 'Quanto dura un turno?', names: { 45: '45 secondi', 60: '60 secondi', 90: '90 secondi' },
-      help: 'Il tempo che ha il mimo per far indovinare più parole che può.' },
+      help: 'È il tempo che ha chi mima per far indovinare più parole che può.' },
     giri: { default: 2, values: GIRI.slice(), advanced: false,
       label: 'Quanti giri?', names: { 1: '1 giro', 2: '2 giri', 3: '3 giri' },
-      help: 'In ogni giro tutti mimano una volta. Se le squadre hanno numeri diversi, qualcuno della squadra più piccola mima una volta in più.' },
+      help: 'In ogni giro tutti mimano una volta. Se una squadra ha meno giocatori, qualcuno dei suoi mima una volta in più.' },
     parole: { default: TUTTE, values: [TUTTE, PICCOLI], advanced: true,
       label: 'Quali parole?', names: { [TUTTE]: 'Tutte', [PICCOLI]: 'Per i più piccoli' },
-      help: 'Per i più piccoli: solo animali, azioni e cose di casa.' },
+      help: 'Con «Per i più piccoli» escono solo animali, azioni e cose di casa.' },
   },
 
   setup({ seats, options, rng }){

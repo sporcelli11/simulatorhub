@@ -510,7 +510,7 @@ test('rete: il telefono in più su un tavolo pieno di collegamenti legge «Il ta
 
 test('rete: i testi delle barre sono brevi e dicono il limite vero delle TV', () => {
   assert.deepEqual(Object.keys(AVVISI_RETE).sort(), ['attesa', 'non-risponde', 'troppe-tv', 'troppi']);
-  assert.equal(AVVISI_RETE.attesa, 'Connessione assente. Riprovo appena torna disponibile.');
+  assert.equal(AVVISI_RETE.attesa, 'Non c’è connessione. Riprovo appena torna.');
   assert.ok(AVVISI_RETE['troppe-tv'].includes(` ${TABLE_LIMITS.tvs} TV`), `il numero è TABLE_LIMITS.tvs: ${AVVISI_RETE['troppe-tv']}`);
   for (const testo of Object.values(AVVISI_RETE)){
     assert.ok(testo.split(/\s+/).length <= 12, `una riga breve: ${testo}`);

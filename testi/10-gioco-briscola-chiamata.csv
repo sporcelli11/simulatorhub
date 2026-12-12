@@ -52,7 +52,7 @@
 10-gioco-briscola-chiamata#ceacc041,Briscola chiamata · partita,pulsante,Due a {1},,Lascia {1}: il programma ci mette un valore. {1} = a.punti | pulsante: al massimo 2 parole
 10-gioco-briscola-chiamata#32dee107,Briscola chiamata · partita,voce per lettore di schermo,Chiama {1},,"Lascia {1}: il programma ci mette un valore. {1} = VALORE[a.rank] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#822820e7,Briscola chiamata · partita,voce per lettore di schermo,Chiamate,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-briscola-chiamata#344f2435,Briscola chiamata · partita,frase,"Tocca a te: più punti, o passi",,
+10-gioco-briscola-chiamata#8d0871d8,Briscola chiamata · partita,frase,Tocca a te: alzi i punti o passi,,
 10-gioco-briscola-chiamata#2186c98f,Briscola chiamata · partita,frase,Tocca a te: chiami o passi,,
 10-gioco-briscola-chiamata#4ed4ec51,Briscola chiamata · partita,etichetta,Tocca di nuovo,,
 10-gioco-briscola-chiamata#d1f9f85b,Briscola chiamata · partita,titolo,Pari: {1},,Lascia {1}: il programma ci mette un valore. {1} = primi.map(esc).join(' e ') | titolo: al massimo 3 parole

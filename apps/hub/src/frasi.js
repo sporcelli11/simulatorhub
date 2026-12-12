@@ -164,7 +164,7 @@ export function capoChi(st){
  *  del pulsante «Dai le carte»), la pedina e «Dà le carte Anna». HTML sicuro. */
 export function daLeCarte(st){
   const p = capoChi(st);
-  return p ? chiFa(p, { ico: 'mazziere', testo: `Dà le carte ${esc(p.nome)}` }) : 'Il capotavola distribuisce le carte.';
+  return p ? chiFa(p, { ico: 'mazziere', testo: `Dà le carte ${esc(p.nome)}` }) : 'Il capotavola dà le carte.';
 }
 
 /** A fine mano, chi fa partire la prossima (il capotavola, che ha il pulsante «Prossima mano»): la corona di chi decide,

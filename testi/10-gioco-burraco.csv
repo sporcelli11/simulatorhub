@@ -11,22 +11,22 @@
 10-gioco-burraco#a968da65,Burraco · scelte prima del via,opzione (scelta),1505 punti,,
 10-gioco-burraco#49e2b7cd,Burraco · scelte prima del via,opzione (scelta),2005 punti,,
 10-gioco-burraco#7c442d49,Burraco · scelte prima del via,opzione (scelta),Una mano sola,,
-10-gioco-burraco#4ecd5c4e,Burraco · scelte prima del via,opzione (spiegazione),Una mano sola: partita breve. A 2005: una serata intera.,,
+10-gioco-burraco#0fe29015,Burraco · scelte prima del via,opzione (spiegazione),Una mano sola è una partita breve. A 2005 punti ci vuole una serata.,,
 10-gioco-burraco#4725154f,Burraco · scelte prima del via,opzione (domanda),Quanto valgono i burrachi?,,domanda breve
 10-gioco-burraco#487422f9,Burraco · scelte prima del via,opzione (scelta),"Pulito 200, sporco 100",,
 10-gioco-burraco#f7dae296,Burraco · scelte prima del via,opzione (scelta),"Pulito 200, semipulito 150, sporco 100",,
 10-gioco-burraco#e95b9e08,Burraco · scelte prima del via,opzione (scelta),Anche super burraco 250 e burraco reale 300,,
-10-gioco-burraco#98162562,Burraco · scelte prima del via,opzione (spiegazione),"Pulito: senza matte. Sporco: con una matta. Semipulito: con la matta, ma con almeno sette carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.",,
+10-gioco-burraco#ec05be11,Burraco · scelte prima del via,opzione (spiegazione),"Il burraco pulito è senza matte, quello sporco ha una matta. Il semipulito ha la matta, ma anche almeno 7 carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.",,
 10-gioco-burraco#b685ab0c,Burraco · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-burraco#a4018cde,Burraco · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-burraco#4ac7e746,Burraco · regole del motore,errore,Il tallone è finito.,,
 10-gioco-burraco#df4d8192,Burraco · regole del motore,errore,Non ci sono scarti da prendere.,,
 10-gioco-burraco#9afdab93,Burraco · regole del motore,errore,Prima pesca una carta o prendi gli scarti.,,
 10-gioco-burraco#c5399427,Burraco · regole del motore,errore,Non hai in mano tutte queste carte.,,compare 2 volte
-10-gioco-burraco#095bf0e9,Burraco · regole del motore,errore,Questa combinazione non è valida: servono almeno 3 carte consecutive dello stesso seme oppure 3 carte dello stesso valore. Puoi usare al massimo una matta.,,
-10-gioco-burraco#2a5bc9ca,Burraco · regole del motore,errore,C’è già un tris di questo valore: aggiungi le carte a quello.,,
+10-gioco-burraco#168da40b,Burraco · regole del motore,errore,"Non vale. Servono almeno 3 carte di fila dello stesso seme o 3 dello stesso valore, con una matta al massimo.",,
+10-gioco-burraco#f5520afc,Burraco · regole del motore,errore,C’è già un tris di questo valore: attacca le carte a quello.,,
 10-gioco-burraco#e54c72fd,Burraco · regole del motore,errore,Così non ti resta una carta da scartare.,,compare 2 volte
-10-gioco-burraco#e60e3424,Burraco · regole del motore,errore,Puoi aggiungere carte solo ai tuoi giochi o a quelli del tuo compagno.,,
+10-gioco-burraco#4b5e3a86,Burraco · regole del motore,errore,Puoi attaccare carte solo ai tuoi giochi o a quelli del compagno.,,
 10-gioco-burraco#f56fea3f,Burraco · regole del motore,errore,Queste carte non si attaccano a quel gioco.,,
 10-gioco-burraco#448181c7,Burraco · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-burraco#3e40cccd,Burraco · regole del motore,errore,Per chiudere devi avere un burraco e scartare una carta che non sia una matta.,,
@@ -67,7 +67,7 @@
 10-gioco-burraco#b702e6f8,Burraco · partita,frase,{1} ha chiuso.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer))"
 10-gioco-burraco#2be94768,Burraco · partita,frase,Il tallone è finito: nessuno ha chiuso.,,
 10-gioco-burraco#05b2c7f2,Burraco · partita,frase,Stallo: tutti hanno solo cambiato la carta degli scarti.,,
-10-gioco-burraco#6b7b3f24,Burraco · partita,frase,Punteggio pari in testa: si gioca un’altra mano.,,
+10-gioco-burraco#74ec83fd,Burraco · partita,frase,I primi sono pari: si gioca un’altra mano.,,
 10-gioco-burraco#baafb818,Burraco · partita,voce per lettore di schermo,{1}: {2} punti nella mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, seatsOf(v, t)) · {2} = signed(s.teams[t].total) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#f569382b,Burraco · partita,etichetta,{1} punti nella mano,,Lascia {1}: il programma ci mette un valore. {1} = signed(s.teams[t].total)
 10-gioco-burraco#f9f76b28,Burraco · partita,etichetta,Fine della mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal

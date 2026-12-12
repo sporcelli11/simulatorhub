@@ -47,7 +47,7 @@ const libero = () => `<span class="tv-libero">${ICON.piu}</span>`;
 function statoTavolo(id, rules, n){
   if (!rules) return '';
   const max = rules.players.allowed ? Math.max(...rules.players.allowed) : rules.players.max;
-  if (seatsAllowed(rules, n)) return `<p class="tv-stato-tavolo">${stato('pronti', { voce: `Al tavolo ci sono ${n} giocatori su ${max} posti disponibili: possiamo iniziare.` })}</p>`;
+  if (seatsAllowed(rules, n)) return `<p class="tv-stato-tavolo">${stato('pronti', { voce: `Al tavolo ci sono ${n} giocatori su ${max} posti: si può cominciare.` })}</p>`;
   const t = mancanoTesto(rules, n);
   if (n > max) return `<p class="tv-stato-tavolo tv-troppi">${ICON.persone}<span aria-hidden="true">Siete troppi</span>${soloVoce(t)}</p>`;
   const ok = rules.players.allowed || Array.from({ length: max - rules.players.min + 1 }, (_, i) => rules.players.min + i);
@@ -61,7 +61,7 @@ function legaTV(st, g){
   const l = st.table.lega;
   if (!l) return '';
   const nome = esc(l.nome);
-  const voce = !g ? `Questa partita vale per la lega ${l.nome}.` : l.conta ? `Partita della lega ${l.nome}` : `${g.name} non assegna punti alla lega ${l.nome}.`;
+  const voce = !g ? `Questa partita vale per la lega ${l.nome}.` : l.conta ? `Partita della lega ${l.nome}` : `${g.name} non dà punti per la lega ${l.nome}.`;
   return `<p class="tv-lega"><span class="tv-lega-vista" aria-hidden="true">${ICON.coppa}<span>${nome}</span>${g && !l.conta ? stato('non-conta') : ''}</span>${soloVoce(voce)}</p>`;
 }
 
@@ -72,10 +72,10 @@ function legaTV(st, g){
 function passi(capo, iCapo){
   const host = esc(location.host);
   const via = capo
-    ? `${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} avvia la partita dal proprio telefono.`)}`
-    : `${ICON.corona}<span aria-hidden="true">Il capotavola avvia la partita.</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
+    ? `${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} dà il via dal suo telefono.`)}`
+    : `${ICON.corona}<span aria-hidden="true">Il capotavola dà il via.</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
   return `<ol class="tv-passi tv-passi-lista">
-          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il codice QR<small>oppure apri <b>${host}</b> e inserisci il codice</small></span>${soloVoce(`Inquadra il codice QR oppure apri ${location.host} e inserisci il codice.`)}</li>
+          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il codice QR<small>oppure apri <b>${host}</b> e scrivi il codice</small></span>${soloVoce(`Inquadra il codice QR oppure apri ${location.host} e scrivi il codice.`)}</li>
           <li><span class="tv-posto-nuovo" aria-hidden="true">${ICON.matita}</span><span>Scrivi il tuo nome</span></li>
           <li>${via}</li></ol>`;
 }
@@ -105,7 +105,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
         <h2>Al tavolo</h2>${coppieTV(st) || `<ul class="membri tv-membri">${ms.map(seduto).join('')}${entrando(st.table.entrando)}</ul>`}
         ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}${rt ? `<p class="tv-stato-tavolo tv-ritmo">${dato(rt)}</p>` : ''}</div>
       ${isReceiver ? '' : `<div class="tv-trasmetti"><div class="tv-trasmetti-cosa"><p>${ICON.specchio}<span><b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.</span></p>
-        <p class="tv-promessa">${ICON.carte}<span>Ogni giocatore vede le proprie carte sul telefono.</span>${soloVoce('Su questo schermo non si vedono le carte dei giocatori.')}</p></div>
+        <p class="tv-promessa">${ICON.carte}<span>Ognuno vede le sue carte sul telefono.</span>${soloVoce('Su questo schermo non si vedono le carte dei giocatori.')}</p></div>
         <button class="btn chiaro" type="button" data-act="come-tv">${ICON.aiuto}<span>Come si fa</span></button>
         ${document.documentElement.requestFullscreen ? `<button class="btn chiaro" type="button" data-act="pieno">${ICON['schermo-intero']}<span>Schermo intero</span></button>` : ''}${mineLink(r.code)}</div>`}
     </div>`;

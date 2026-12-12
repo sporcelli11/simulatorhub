@@ -3,15 +3,15 @@
 10-gioco-rubamazzo#559db631,Rubamazzo · scelte prima del via,opzione (domanda),Più carte uguali in tavola?,,domanda breve
 10-gioco-rubamazzo#f7e99406,Rubamazzo · scelte prima del via,opzione (scelta),Se ne prende una,,
 10-gioco-rubamazzo#c38ca44a,Rubamazzo · scelte prima del via,opzione (scelta),Si prendono tutte,,
-10-gioco-rubamazzo#6e3ced3b,Rubamazzo · scelte prima del via,opzione (spiegazione),"Se in tavola ci sono due 5 e giochi un 5: ne prendi uno solo, oppure tutti e due.",,
+10-gioco-rubamazzo#de15b1d4,Rubamazzo · scelte prima del via,opzione (spiegazione),"Se in tavola ci sono due cinque e giochi un cinque, ne prendi uno solo oppure tutti e due.",,
 10-gioco-rubamazzo#266a3676,Rubamazzo · scelte prima del via,opzione (domanda),Si prende per somma?,,domanda breve
 10-gioco-rubamazzo#f858e370,Rubamazzo · scelte prima del via,opzione (scelta),"No, solo carte uguali",,
-10-gioco-rubamazzo#e8026294,Rubamazzo · scelte prima del via,opzione (scelta),"Sì, come a scopa",,
-10-gioco-rubamazzo#302c424a,Rubamazzo · scelte prima del via,opzione (spiegazione),"Sì: puoi prendere anche più carte che, sommate, raggiungono il valore della tua, come a Scopa. Se c’è una carta dello stesso valore, prendi quella. Per rubare un mazzetto, invece, serve una carta uguale a quella in cima.",,
+10-gioco-rubamazzo#6a982ce6,Rubamazzo · scelte prima del via,opzione (scelta),"Sì, come a Scopa",,
+10-gioco-rubamazzo#7b858879,Rubamazzo · scelte prima del via,opzione (spiegazione),"Sì: puoi prendere anche più carte che insieme fanno il numero della tua, come a Scopa. Se in tavola c’è una carta uguale, prendi quella. Per rubare un mazzetto serve invece una carta uguale a quella in cima.",,
 10-gioco-rubamazzo#25ed0f91,Rubamazzo · scelte prima del via,opzione (domanda),Chi deve prendere?,,domanda breve
 10-gioco-rubamazzo#17fc2497,Rubamazzo · scelte prima del via,opzione (scelta),Chi può prendere,,
 10-gioco-rubamazzo#190af221,Rubamazzo · scelte prima del via,opzione (scelta),Solo la carta giocata,,
-10-gioco-rubamazzo#8b5c4514,Rubamazzo · scelte prima del via,opzione (spiegazione),"Chi può prendere: se una tua carta prende dalla tavola, devi fare una presa. Solo la carta giocata: scegli tu la carta; se quella prende dalla tavola, deve prendere.",,
+10-gioco-rubamazzo#19db1e36,Rubamazzo · scelte prima del via,opzione (spiegazione),"Con «Chi può prendere», se hai una carta che prende dalla tavola devi fare una presa. Con «Solo la carta giocata» giochi la carta che vuoi, ma se quella può prendere deve prendere.",,
 10-gioco-rubamazzo#a4018cde,Rubamazzo · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-rubamazzo#448181c7,Rubamazzo · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-rubamazzo#90386c19,Rubamazzo · regole del motore,errore,Con questa carta non puoi prendere così.,,

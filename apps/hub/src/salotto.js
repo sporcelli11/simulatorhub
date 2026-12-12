@@ -325,7 +325,7 @@ function anteprimaTavolo(st, g){
   const posti = g && GAMES[g.id] ? postiTavolo(GAMES[g.id].rules, ms.length) : 0;
   const mostra = ms.slice(0, 6);
   const vuoti = posti ? Math.max(0, Math.min(posti, 6) - mostra.length) : 0;
-  return `<ul class="anteprima-tavolo" aria-label="Chi c'è già al tavolo">${mostra.map((m, i) => `<li class="pedina-tondo g${coloreMembro(m, i)}${m.bot ? ' bot' : ''}"${m.bot || m.animale ? '' : ` data-i="${esc((m.name[0] || '?').toUpperCase())}"`} role="img" aria-label="${esc(m.name)}">${m.bot || m.animale ? dentroPedina(m) : ''}</li>`).join('')}${Array.from({ length: vuoti }, () => '<li class="pedina-tondo vuota" aria-hidden="true"></li>').join('')}</ul>${posti ? `<p class="anteprima-conta">${ms.length} su ${posti} posti</p>` : ''}`;
+  return `<ul class="anteprima-tavolo" aria-label="Chi c’è già al tavolo">${mostra.map((m, i) => `<li class="pedina-tondo g${coloreMembro(m, i)}${m.bot ? ' bot' : ''}"${m.bot || m.animale ? '' : ` data-i="${esc((m.name[0] || '?').toUpperCase())}"`} role="img" aria-label="${esc(m.name)}">${m.bot || m.animale ? dentroPedina(m) : ''}</li>`).join('')}${Array.from({ length: vuoti }, () => '<li class="pedina-tondo vuota" aria-hidden="true"></li>').join('')}</ul>${posti ? `<p class="anteprima-conta">${ms.length} su ${posti} posti</p>` : ''}`;
 }
 
 /** Nome (04 §3.7): chi apre il tavolo e chi entra. g: il gioco (scelto o in arrivo). Sopra il campo i nomi pronti:
@@ -334,7 +334,7 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '', animal
   const i = st.table.members.findIndex((m) => m.capo), capo = st.table.members[i];
   // una riga sola (09 §2): chi apre sarà capotavola (la prima volta la frase, con la corona); chi entra vede, nella
   // sezione «Al tavolo», di chi è il tavolo: la sua pedina e il segno «capotavola» (il colore è quello dell'ovale)
-  const frase = apre ? `${ICON.corona}<span>Sarai il capotavola</span>` : capo ? `${persona({ nome: capo.name, colore: coloreMembro(capo, i), animale: capo.animale, capo: true })}` : 'Solo tu puoi vedere le tue carte.';
+  const frase = apre ? `${ICON.corona}<span>Sarai il capotavola</span>` : capo ? `${persona({ nome: capo.name, colore: coloreMembro(capo, i), animale: capo.animale, capo: true })}` : 'Le tue carte le vedi solo tu.';
   return `<div class="salotto pagina-nome">${bars}
     <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
     <form class="centro-modulo modulo-nome" data-form="nome" novalidate>
@@ -372,7 +372,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '', attesa = false } 
   return `<div class="salotto pagina-attesa">${bars}
     ${g ? `<header class="salotto-testa"><span class="barra-vuoto"></span>${chipGioco(g, false)}<span class="barra-vuoto"></span></header>` : ''}
     <div class="centro-modulo"><h1 class="titolo-schermo">Partita in corso</h1>
-      <p class="nota con-segni">${ICON.clessidra}<span>Ti unirai alla prossima partita. Tieni aperta questa pagina.</span></p>
+      <p class="nota con-segni">${ICON.clessidra}<span>Entri alla prossima partita. Tieni aperta questa pagina.</span></p>
       ${riprendiHTML(st, postiDaRiprendere(st), attesa)}
       ${nome ? `<p class="nota chi-sei"><span class="chi-sei-parola">Entri come</span>${persona({ nome, colore: st.table.members.length + 1, io: true })}<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button></p>` : `<form class="modulo-nome" data-form="nome" novalidate><label class="campo"><span>Intanto scrivi il tuo nome</span>
         <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" required></label><button class="bt" type="submit">${ICON.entra}<span>Aspetto qui</span></button><p class="errore" role="alert" hidden></p></form>`}
@@ -384,7 +384,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '', attesa = false } 
 export function aspettaHTML(r, st, g, { bars = '' } = {}){
   return `<div class="salotto pagina-attesa">${bars}${testa(r, g, false)}
     <section class="ovale" aria-label="Al tavolo: ${st.table.members.length}">${pedineHTML(st, { posti: Math.min(st.table.members.length, 8) })}</section>
-    <p class="stato" role="status">${ICON.clessidra}<span>Ti unirai alla prossima partita.</span></p>
+    <p class="stato" role="status">${ICON.clessidra}<span>Entri alla prossima partita.</span></p>
     ${g ? `<div class="tondi">${tondo('regole', 'regole', 'Regole')}</div>` : ''}</div>`;
 }
 

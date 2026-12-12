@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **5050 testi** in **83 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **5044 testi** in **83 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -83,7 +83,7 @@ applicati restano al loro posto.
 | [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 124 |
 | [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 186 |
 | [`03-partita.csv`](03-partita.csv) | La partita: frasi comuni a tutti i giochi, conti, TV | 163 |
-| [`04-fine-partita-e-cammino.csv`](04-fine-partita-e-cammino.csv) | Fine partita, «Controlla la partita», cammino, Descoin | 117 |
+| [`04-fine-partita-e-cammino.csv`](04-fine-partita-e-cammino.csv) | Fine partita, «Controlla la partita», cammino, Descoin | 116 |
 | [`05-pagina-delle-regole.csv`](05-pagina-delle-regole.csv) | La pagina delle regole (la cornice, non le regole) | 49 |
 | [`06-leghe.csv`](06-leghe.csv) | Leghe tra amici | 316 |
 | [`07-account.csv`](07-account.csv) | Account | 51 |
@@ -118,9 +118,9 @@ applicati restano al loro posto.
 | [`30-regole-backgammon.csv`](30-regole-backgammon.csv) | Regole di Backgammon | 42 |
 | [`30-regole-briscola.csv`](30-regole-briscola.csv) | Regole di Briscola | 46 |
 | [`30-regole-briscola-chiamata.csv`](30-regole-briscola-chiamata.csv) | Regole di Briscola chiamata | 57 |
-| [`30-regole-burraco.csv`](30-regole-burraco.csv) | Regole di Burraco | 59 |
+| [`30-regole-burraco.csv`](30-regole-burraco.csv) | Regole di Burraco | 58 |
 | [`30-regole-comuni.csv`](30-regole-comuni.csv) | Regole: frasi comuni a più giochi | 9 |
-| [`30-regole-cucu.csv`](30-regole-cucu.csv) | Regole di Cucù | 40 |
+| [`30-regole-cucu.csv`](30-regole-cucu.csv) | Regole di Cucù | 39 |
 | [`30-regole-dama.csv`](30-regole-dama.csv) | Regole di Dama | 33 |
 | [`30-regole-diecimila.csv`](30-regole-diecimila.csv) | Regole di Diecimila | 33 |
 | [`30-regole-domino.csv`](30-regole-domino.csv) | Regole di Domino | 36 |
@@ -131,14 +131,14 @@ applicati restano al loro posto.
 | [`30-regole-quiz.csv`](30-regole-quiz.csv) | Regole di Quiz delle feste | 30 |
 | [`30-regole-rubamazzo.csv`](30-regole-rubamazzo.csv) | Regole di Rubamazzo | 37 |
 | [`30-regole-scacchi.csv`](30-regole-scacchi.csv) | Regole di Scacchi | 37 |
-| [`30-regole-scala-40.csv`](30-regole-scala-40.csv) | Regole di Scala 40 | 54 |
+| [`30-regole-scala-40.csv`](30-regole-scala-40.csv) | Regole di Scala 40 | 53 |
 | [`30-regole-scopa.csv`](30-regole-scopa.csv) | Regole di Scopa | 39 |
 | [`30-regole-scopone.csv`](30-regole-scopone.csv) | Regole di Scopone | 38 |
 | [`30-regole-sette-e-mezzo.csv`](30-regole-sette-e-mezzo.csv) | Regole di Sette e mezzo | 46 |
 | [`30-regole-solitario.csv`](30-regole-solitario.csv) | Regole di Solitario | 39 |
 | [`30-regole-tombola.csv`](30-regole-tombola.csv) | Regole di Tombola | 43 |
-| [`30-regole-trentuno.csv`](30-regole-trentuno.csv) | Regole di Trentuno | 49 |
-| [`30-regole-tressette.csv`](30-regole-tressette.csv) | Regole di Tressette | 53 |
+| [`30-regole-trentuno.csv`](30-regole-trentuno.csv) | Regole di Trentuno | 48 |
+| [`30-regole-tressette.csv`](30-regole-tressette.csv) | Regole di Tressette | 52 |
 | [`35-prova-asino.csv`](35-prova-asino.csv) | Giro di prova di Asino | 4 |
 | [`35-prova-backgammon.csv`](35-prova-backgammon.csv) | Giro di prova di Backgammon | 5 |
 | [`35-prova-briscola.csv`](35-prova-briscola.csv) | Giro di prova di Briscola | 9 |
@@ -163,4 +163,4 @@ applicati restano al loro posto.
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 61 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 5050 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 5044 |

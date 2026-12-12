@@ -96,13 +96,13 @@ export function controllaDate({ durata, inizio, fine, now = Date.now() }){
   if (durata === 'calendario' || (durata === 'sempre' && inizio != null)){
     if (!Number.isFinite(inizio)) no('inizio', 'Scegli giorno e ora di inizio.');
     inizio = Math.round(inizio);
-    if (inizio < now - CALENDARIO.ritardoMax) no('inizio-passato', 'La data scelta è già passata. Scegli un giorno e un’ora futuri.');
+    if (inizio < now - CALENDARIO.ritardoMax) no('inizio-passato', 'L’inizio è già passato: scegli un giorno e un’ora che devono ancora venire.');
     if (inizio > now + CALENDARIO.anticipoMax) no('inizio-lontano', `L’inizio è troppo lontano: al massimo fra ${CALENDARIO.anticipoMax / GIORNO} giorni.`);
   }
   if (durata === 'calendario'){
     if (!Number.isFinite(fine)) no('fine', 'Scegli giorno e ora di fine.');
     fine = Math.round(fine);
-    if (fine <= inizio) no('fine-prima', 'La data di fine è precedente a quella di inizio: controlla di aver inserito le date correttamente.');
+    if (fine <= inizio) no('fine-prima', 'La fine viene prima dell’inizio: controlla i giorni e le ore.');
     if (fine <= now) no('fine-passata', 'La fine è già passata: scegli un giorno e un’ora che devono ancora venire.');
     if (fine - inizio < CALENDARIO.durataMin) no('corta', 'La lega dura troppo poco: almeno mezz’ora.');
     if (fine - inizio > CALENDARIO.durataMax) no('lunga', `La lega dura troppo: al massimo ${CALENDARIO.durataMax / GIORNO} giorni.`);
@@ -275,7 +275,7 @@ export function riammetti(lega, { keyHash, id, now = Date.now() }){
   const m = lega.membri.find((x) => x.id === id && x.tolto);
   if (!m) no('membro', 'Questa persona non è stata tolta.');
   postoLibero(lega);
-  nomeLibero(lega, m.nome, m, `Nella lega c’è già un giocatore che usa il nome ${m.nome}. Potrà rientrare quando quel nome sarà di nuovo disponibile.`);
+  nomeLibero(lega, m.nome, m, `Nella lega c’è già qualcuno che si chiama ${m.nome}. Può rientrare quando quel nome torna libero.`);
   m.tolto = false; m.via = false;
   nota(lega, io.id, 'riammetti', m.nome, now);
 }
@@ -329,7 +329,7 @@ export function nuovaEdizione(lega, { keyHash, inizio, fine, now = Date.now() })
     const lunga = lega.lunghezza ?? lega.fine - lega.inizio;
     date = controllaDate({ durata: 'calendario', ...(inizio != null || fine != null ? { inizio, fine } : { inizio: now, fine: now + lunga }), now });
     controllaFormula(formulaDi(lega), 'calendario', date.inizio, date.fine);
-    if (lega.giochi.some((g) => GIOCHI_SERATA.includes(g)) && !sorteAmmessi({ durata: 'calendario', ...date })) no('lunga', `Le partite dei giochi di Natale valgono solo nelle leghe che durano al massimo ${CALENDARIO.serataMax / 3600e3} ore.`);
+    if (lega.giochi.some((g) => GIOCHI_SERATA.includes(g)) && !sorteAmmessi({ durata: 'calendario', ...date })) no('lunga', `I giochi di Natale contano solo nelle leghe che durano al massimo ${CALENDARIO.serataMax / 3600e3} ore.`);
   } else date = controllaDate({ durata: lega.durata, now });
   lega.edizione++; lega.contate = 0; lega.stato = 'in-corso'; lega.inizio = date.inizio; lega.fine = date.fine; lega.ultima = now;
   if (lega.gara !== undefined) lega.gara = null;

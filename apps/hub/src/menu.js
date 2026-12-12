@@ -164,7 +164,7 @@ function menuInizio(oggi){
   const torna = ultimoTavolo(oggi.getTime());
   const tg = torna && gameInfo(torna.gioco);
   return `<div class="pagina inizio">
-  <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d'inizio"><span class="marchio-tondo">${LOGO}</span></a>
+  <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d’inizio"><span class="marchio-tondo">${LOGO}</span></a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : ''}torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}${CODE_VERO.test(torna.codice) ? `<b>${torna.codice}</b>` : ''}</a>` : ''}
     <span class="barra-tondi">${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo benvenuto">
@@ -279,9 +279,9 @@ const PASSI = [
 function menuCome(){
   const dom = [
     ['Chi è il capotavola?', 'Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se se ne va, il ruolo passa a chi è al tavolo da più tempo.'],
-    ['Ho un iPhone: posso usare la TV?', 'Sì. Con AirPlay puoi mostrare sulla TV lo schermo dell’iPhone; gli altri giocatori usano i propri telefoni.'],
-    ['La TV non compare nell’elenco.', 'Collega la TV e il telefono alla stessa rete Wi‑Fi. La connessione funziona meglio con Chrome su Android.'],
-    ['Un giocatore si è scollegato durante la partita.', 'Il giocatore mantiene il proprio posto e può rientrare usando il codice.'],
+    ['Ho un iPhone: posso usare la TV?', 'Sì. Con AirPlay mandi sulla TV lo schermo dell’iPhone. Gli altri giocano dai loro telefoni.'],
+    ['La TV non compare nell’elenco', 'Collega la TV e il telefono alla stessa rete Wi‑Fi. Il collegamento va meglio con Chrome su Android.'],
+    ['Qualcuno si è scollegato durante la partita', 'Il posto resta suo e può rientrare con il codice.'],
     // vere nel codice (test/hub/muri.test.mjs): il tavolo non ha sveglie sul turno di una persona (table.js, wakeAt) e
     // il capotavola toglie solo i computer (via-bot)
     ['C’è un limite di tempo per ogni turno?', 'No, prenditi tutto il tempo che ti serve.'],
@@ -293,7 +293,7 @@ function menuCome(){
     ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
     ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
     ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${link('#/testi/privacy', 'occhio', 'Informativa sui dati')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
-      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita ti mostreremo di nuovo come trascinare le carte.</span></p>`)}
+      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>
   </main></div>`;
 }

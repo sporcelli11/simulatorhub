@@ -4,17 +4,17 @@
 10-gioco-scopa#13ba2ac2,Scopa · regole del motore,etichetta,Sì,,compare 2 volte
 10-gioco-scopa#34998156,Scopa · regole del motore,frase,"Sì: chi prende il re di denari fa un punto, come per il settebello.",,
 10-gioco-scopa#df54a5ef,Scopa · regole del motore,domanda,Napola?,,
-10-gioco-scopa#29cb0f58,Scopa · regole del motore,frase,"Sì. Chi prende l’asso, il due e il tre di denari ottiene tanti punti quanti sono i denari nella fila che parte dall’asso.",,
+10-gioco-scopa#20255696,Scopa · regole del motore,frase,"Sì: chi prende l’asso, il due e il tre di denari fa un punto per ogni carta di denari in fila a partire dall’asso.",,
 10-gioco-scopa#c39ec281,Scopa · regole del motore,nome,Scopa,,compare 2 volte
 10-gioco-scopa#c0df26b8,Scopa · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
 10-gioco-scopa#beac461d,Scopa · scelte prima del via,opzione (scelta),11 punti,,
 10-gioco-scopa#502a47c2,Scopa · scelte prima del via,opzione (scelta),16 punti,,
 10-gioco-scopa#818113b1,Scopa · scelte prima del via,opzione (scelta),21 punti,,
-10-gioco-scopa#a60e35d7,Scopa · scelte prima del via,opzione (spiegazione),"Più punti, partita più lunga.",,
+10-gioco-scopa#c7bfbeec,Scopa · scelte prima del via,opzione (spiegazione),Con più punti si gioca più a lungo.,,
 10-gioco-scopa#d1a9f134,Scopa · scelte prima del via,opzione (domanda),Tre o quattro re in tavola all’inizio?,,domanda breve
 10-gioco-scopa#886b5f0a,Scopa · scelte prima del via,opzione (scelta),Si ridanno le carte,,
 10-gioco-scopa#98bd5048,Scopa · scelte prima del via,opzione (scelta),Si gioca lo stesso,,
-10-gioco-scopa#0bedd9f6,Scopa · scelte prima del via,opzione (spiegazione),"Se tra le quattro carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridà.",,
+10-gioco-scopa#1ab5d2a2,Scopa · scelte prima del via,opzione (spiegazione),"Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.",,
 10-gioco-scopa#b685ab0c,Scopa · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-scopa#a4018cde,Scopa · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-scopa#448181c7,Scopa · regole del motore,errore,Non hai questa carta in mano.,,

@@ -112,6 +112,33 @@ Restano le parole entrate nell'uso comune e più chiare dell'alternativa: «link
 - **Elenchi con etichetta e due punti in grassetto a ogni voce** quando l'etichetta non aggiunge niente.
 - **Emoji e frecce decorative** nei titoli e negli elenchi.
 
+## Frasi intere, parole che si dicono (richiesta di Sergio del 12/12/2026)
+
+Sergio ha letto i testi e li ha trovati «artefatti»: articoli mancanti, parole da manuale tradotto, costruzioni che
+un italiano non userebbe a voce. Da allora vale questo, prima di ogni altra regola di stile:
+
+- **Soggetto, verbo, complemento, con gli articoli.** Mai stile telegrafico nelle frasi.
+  - No: «Carta coperta, gettone a testa. Asso 1, dal 2 al 7 valore nominale, figure mezzo punto.»
+  - Sì: «Ognuno riceve una carta coperta e mette un gettone. L’asso vale 1, le carte dal 2 al 7 valgono il loro
+    numero, le figure mezzo punto.»
+- **Le parole che si dicono al tavolo**, non quelle dei manuali: «fare», «arrivare a» (non «totalizzare»,
+  «realizzare», «ottenere», «raggiungere»); «toccare», «scegliere» (non «selezionare»); «scrivere» (non «inserire»);
+  «da solo» (non «automaticamente»); «se» (non «in caso di»); «dopo», «prima» (non «successivo», «precedente»);
+  «avere» (non «possedere»); «il suo», «ognuno» (non «il proprio», «ciascun giocatore»); «il loro numero» (non
+  «valore nominale»); «dare il via» (non «avviare la partita»).
+- **Presente, forma attiva**: niente «verrà», «potrai», «riceverai», «viene assegnato»; «prendi 3 punti», «il posto
+  resta tuo».
+- **Il punto finale** va sulle frasi; non va su pulsanti, etichette, titoli, domande-titolo e righe di stato.
+- **I fatti non si tagliano per accorciare**: una regola più corta che perde «almeno», «a testa» o un'eccezione è
+  sbagliata.
+- **Nelle leghe non si parla di denaro, monete o premi**, nemmeno per negarlo («Mai denaro e mai premi» non si
+  scrive): si parla della classifica e dell'albo d'oro.
+
+- **Nelle regole dei giochi il soggetto è «si» o un ruolo con l'articolo** («Si danno 3 carte a testa», «Il
+  mazziere dà le carte», «Chi prende pesca per primo»), come nelle regole scritte dagli italiani; il «tu» resta negli
+  esempi con una scena e nel resto dell'app. Fonti e citazioni: `docs/gaming-hub/ricerca/scrittura-italiana.md`.
+  «Distribuire», «avversario», «ciascuno» sono italiano normale e si possono usare.
+
 ## La voce di Desco
 
 - **Tu, informale.** Mai il lei, mai l'impersonale quando l'azione è di chi legge («Si sceglie il mazzo» → «Scegli
@@ -196,7 +223,7 @@ Quando riscrivi, la sostanza resta identica: cambia la forma.
   3. sezioni con un **titolo di una-tre parole che dice l'argomento** («Le carte», «Il turno», «Chi prende», «I
      punti», «Fine», «In quattro»): niente titoli a effetto;
   4. varianti, parole del gioco, fonti.
-- **Un punto = una regola**, al massimo una ventina di parole. Le condizioni con «se»: «Se puoi prendere, devi
+- **Un punto = una regola**, al massimo una ventina di parole. Le condizioni con «se»: «Se si può prendere, si deve
   prendere». Le eccezioni subito dopo la regola, non tre punti più in basso.
 - **Sequenze in elenco numerato**, regole parallele in elenco puntato, mai un paragrafo lungo.
 - **Esempi pratici** dove la regola si capisce meglio vedendola: prese per somma, primiera, sballare, il pozzetto.

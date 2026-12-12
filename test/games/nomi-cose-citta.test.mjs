@@ -95,7 +95,7 @@ test('nomi-cose-citta: scrivere tiene le parole pulite; «finito» vuole tutte l
   assert.deepEqual(m.view(1).sbagliate, [true, false, false, false, false]);
   const no = (seat, a, msg) => assert.throws(() => m.act(seat, a), (e) => e instanceof RuleError && (!msg || e.message === msg), JSON.stringify(a));
   no(1, { type: 'finito', parole: [`${L}a`, `${L}b`, `${L}c`, `${L}d`, ''] }, 'Prima scrivi una parola per ogni categoria.');
-  no(1, { type: 'finito', parole: [`${L}a`, `${L}b`, `${L}c`, `${L}d`, `${altra}e`] }, `Ogni parola comincia con la lettera ${L}.`);
+  no(1, { type: 'finito', parole: [`${L}a`, `${L}b`, `${L}c`, `${L}d`, `${altra}e`] }, `Ogni parola deve cominciare con la lettera ${L}.`);
   no(1, { type: 'finito', parole: [`${L}a`, `${L}b`, `${L}c`, `${L}d`, '!!!'] }, 'Prima scrivi una parola per ogni categoria.');
   no(1, { type: 'scrivi', parole: ['a', 'b'] }, 'Serve una parola per ogni categoria.');
   no(1, { type: 'scrivi', parole: ['a', 'b', 'c', 'd', 'e', 'f'] }, 'Serve una parola per ogni categoria.');

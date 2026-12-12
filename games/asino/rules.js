@@ -94,7 +94,7 @@ export default {
     carta: { default: CARTA.caso, values: [CARTA.caso, CARTA.vecia, CARTA.gatto, CARTA.ciuccio], advanced: false,
       label: 'La carta dell’asino',
       names: { [CARTA.caso]: 'Una a caso', [CARTA.vecia]: 'Fante di spade', [CARTA.gatto]: 'Tre di bastoni', [CARTA.ciuccio]: 'Un cavallo' },
-      help: 'Una a caso: nessuno sa qual è. Fante di spade è la «vecia» del Veneto, tre di bastoni il «gatto mammone», un cavallo il «ciuccio».' },
+      help: 'Con «Una a caso» nessuno sa qual è l’asino. Il fante di spade è la «vecia» del Veneto, il tre di bastoni è il «gatto mammone», il cavallo è il «ciuccio».' },
   },
 
   setup({ seats, options, rng }){

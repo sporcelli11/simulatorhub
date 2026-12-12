@@ -37,7 +37,7 @@ function lastText(st){
   if (l.type === 'pesca') return l.da === 'pozzo' ? `${who} prende dal pozzo.` : `${who} pesca dal mazzo.`;
   if (l.type === 'scarta') return `${who} scarta.`;
   if (l.type === 'bussa') return `${who} bussa: ultimo giro.`;
-  if (l.type === 'basta') return 'Mazzo finito: carte in tavola.';
+  if (l.type === 'basta') return 'Il mazzo è finito: giù le carte.';
   return '';
 }
 

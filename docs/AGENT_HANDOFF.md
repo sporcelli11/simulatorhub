@@ -1638,3 +1638,38 @@ Prove ed e2e allineati ai testi nuovi (una quarantina di confronti). Verificato:
 `e2e:hub` otto su otto, `hub-partita` completo, `e2e:design` 188 pagine, `e2e:giochi` 23 giochi, `e2e:prova` 72
 passaggi, `hub-leghe` a 412 e a 360 px. Non verificato: le schermate non sono state riguardate a occhio una per una
 con i testi lunghi; telefoni e TV veri; iPhone.
+
+### Passo 79 · 12/12/2026 · seconda revisione dei testi · agente `audit-ripresa`
+
+Sergio ha riletto i testi applicati al Passo 78 e li ha trovati artefatti: articoli mancanti, parole da manuale,
+frasi che un italiano non direbbe. Richiesta: struttura di soggetto, predicato e complemento, tono di una persona; nelle
+leghe nessun riferimento a denaro o monete. Fatto così:
+
+- **Regole di scrittura** nuove in testa alla skill `scrittura-desco` (sezione «Frasi intere, parole che si dicono»).
+- **500 testi riscritti** in sette gruppi (app e menu 67, leghe/errori/catalogo 82, giochi 82, regole 208, giri di
+  prova 61), ognuno riletto contro la versione precedente per i fatti; applicati con `testi:applica`, nessuno
+  rifiutato. Le regole hanno ripreso i dettagli persi al Passo 78 (Domino: il mucchio; Cucù: il cambio del mazziere;
+  Backgammon: le 15 pedine; Sette e mezzo: la matta; Tombola: il banco; Dama: «a testa»; Diecimila: «perdi i punti
+  del turno», non «tutto»). Nell'Oca «alla 63», non «casella n. 63».
+- **Leghe**: tolte «Mai denaro e mai premi» e «Niente denaro né premi»; ora «Conta solo la classifica».
+- **Non toccate**: le due righe delle condizioni d'uso dell'account (bozza legale), le domande del quiz, le etichette
+  già corte.
+- **Corretti a mano dopo le prove**: formato «Posizione» delle leghe («L’ultimo posto vale 1 punto», perché con i
+  pari nessuno prende 1); «Interrompi la partita?» nomina la lega una volta sola; primiera di nuovo con «Primiera:»
+  in testa; arrocco entro le 30 parole.
+- Tetto dei passi di prova riportato a 28 parole.
+
+**Ricerca su testi italiani veri** (richiesta di Sergio, con Apify perché la rete della sessione blocca quei siti):
+letti Wikipedia in italiano (Briscola, Scopa, Sette e mezzo, Tombola, Tressette), Designers Italia (Linguaggio,
+Microtesti), le domande frequenti di IO e l'assistenza di Satispay. Citazioni e schemi in
+`docs/gaming-hub/ricerca/scrittura-italiana.md`. **Non letto** nessun regolamento di federazione o di produttore
+(dalnegro ha solo un indice di PDF, il codice di gara della FIBUR non è stato aperto).
+
+**Secondo passaggio sulle regole** («prendi esempio dalle fonti»): 203 righe di `30-regole-*` portate alla forma dei
+regolamenti veri: soggetto «si» o un ruolo con l'articolo («Si danno 3 carte a testa», «Chi resta senza vite esce»,
+«Ognuno ha 10 carte») al posto del «tu»; il «tu» resta negli esempi, nei giri di prova e nel resto dell'app.
+L'obbligo di presa è «Se si può prendere, si deve prendere». Corrette a mano le righe che cambiavano senso o suonavano
+rigide (Cucù: è chi viene dopo ad avere il re; presa al varco; matta del Sette e mezzo «vale quanto conviene a chi ce
+l'ha»). Regola da ricordare del Rubamazzo accorciata a 21 parole. Prove 1538 verdi; giri nel browser rifatti tutti
+dopo il secondo passaggio (esito nel messaggio di completamento in bacheca). Non verificato: telefoni e TV veri,
+iPhone; le schermate non sono state riguardate una per una dopo questa revisione.

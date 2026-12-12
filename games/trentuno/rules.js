@@ -157,7 +157,7 @@ export default {
       help: 'Con «Sì», se un altro fa 31 nell’ultimo giro chi ha bussato non perde la vita.' },
     pariBussata: { default: PARI.bussa, values: [PARI.bussa, PARI.altri], advanced: true,
       label: 'Chi ha bussato è il più basso alla pari', names: { [PARI.bussa]: 'Perde lui solo', [PARI.altri]: 'Perdono gli altri' },
-      help: 'Vale quando chi ha bussato e un altro hanno lo stesso punteggio, il più basso.' },
+      help: 'Vale quando chi ha bussato e un altro hanno gli stessi punti, e sono i più bassi.' },
     bussataBassa: { default: 1, values: [1, 2], advanced: true,
       label: 'Chi ha bussato è il più basso da solo', names: { 1: 'Perde una vita', 2: 'Perde due vite' },
       help: 'Con «Perde due vite» bussare con poco è un rischio.' },
@@ -217,7 +217,7 @@ export default {
     if (type === 'scarta'){
       if (s.phase !== 'scarta') throw new RuleError('Prima pesca una carta, dal mazzo o dal pozzo.');
       const i = s.hands[seat].indexOf(action.card);
-      if (i < 0) throw new RuleError('Questa carta non è nella tua mano.');
+      if (i < 0) throw new RuleError('Non hai questa carta in mano.');
       if (action.card === s.presa) throw new RuleError('La carta presa dal pozzo non si scarta subito.');
       s.hands[seat].splice(i, 1);
       s.pile.push(action.card);
@@ -228,7 +228,7 @@ export default {
       return s;
     }
     if (type === 'bussa'){
-      if (s.phase !== 'pesca') throw new RuleError('Si bussa al posto di pescare.');
+      if (s.phase !== 'pesca') throw new RuleError('Si bussa invece di pescare.');
       if (s.knocker != null) throw new RuleError('Qualcuno ha già bussato: è l’ultimo giro.');
       if (!puoBussare(s, seat)) throw new RuleError('Al primo giro non si bussa.');
       s.knocker = seat; s.turni[seat]++;

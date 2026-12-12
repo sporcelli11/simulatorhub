@@ -214,7 +214,7 @@ try {
   await dario.click('[data-act="via"]');
   await elena.waitForFunction(() => window.__stato?.table.phase === 'partita');
   await elena.evaluate(() => window.__lascia());
-  await elena.locator('.avviso-errore', { hasText: 'Il tuo posto resta riservato per tutta la partita' }).waitFor();
+  await elena.locator('.avviso-errore', { hasText: 'Il posto resta tuo per tutta la partita' }).waitFor();
   await elena.waitForTimeout(2000);   // oltre gli 1,5 s dopo cui «Lascia il tavolo» esce anche senza conferma
   assert.match(elena.url(), new RegExp(`#/t/${codeD}$`), 'il via prima dell\'«esci»: il telefono resta al suo posto');
   assert.equal(await elena.locator('#aiuto-tv[open] button[disabled]', { hasText: 'Prima finisci la partita' }).count(), 1);

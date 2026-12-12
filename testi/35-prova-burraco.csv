@@ -1,7 +1,7 @@
 ﻿id,dove,tipo,testo,nuovo,note
-35-prova-burraco#2c562d60,Giro di prova · Burraco,frase,"Giochi in coppia con {1}. Hai 11 carte; da parte ci sono 2 pozzetti.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
+35-prova-burraco#a92f230d,Giro di prova · Burraco,frase,Giochi in coppia con {1}. Hai 11 carte e da parte ci sono 2 pozzetti.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, 2)"
 35-prova-burraco#4a48a0ce,Giro di prova · Burraco,frase,Ogni turno comincia pescando. Pesca dal tallone.,,
-35-prova-burraco#8fcccbb6,Giro di prova · Burraco,frase,"Hai 3 carte consecutive dello stesso seme: formano una scala. Selezionale una alla volta, poi calale sul tavolo.",,
+35-prova-burraco#21440042,Giro di prova · Burraco,frase,"Hai 3 carte di fila dello stesso seme: è una scala. Toccale una alla volta, poi cala.",,
 35-prova-burraco#120edbbb,Giro di prova · Burraco,frase,"Il turno finisce con uno scarto. Tocca {1}, poi gli scarti.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-burraco#8de31357,Giro di prova · Burraco,frase,Giocano gli altri tre.,,
-35-prova-burraco#0cdb4178,Giro di prova · Burraco,frase,Un gioco di almeno 7 carte si chiama burraco. Per chiudere devi aver preso il pozzetto e realizzato almeno un burraco. La partita si gioca fino a {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
+35-prova-burraco#6f04595a,Giro di prova · Burraco,frase,Un gioco di almeno 7 carte è un burraco. Per chiudere devi aver preso il pozzetto e fatto almeno un burraco. Si gioca fino a {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target

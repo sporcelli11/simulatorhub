@@ -148,7 +148,7 @@ export const OPZIONE_RE_BELLO = Object.freeze({ default: false, values: [false, 
   help: 'Sì: chi prende il re di denari fa un punto, come per il settebello.' });
 export const OPZIONE_NAPOLA = Object.freeze({ default: false, values: [false, true], advanced: true,
   label: 'Napola?', names: { false: 'No', true: 'Sì' },
-  help: 'Sì. Chi prende l’asso, il due e il tre di denari ottiene tanti punti quanti sono i denari nella fila che parte dall’asso.' });
+  help: 'Sì: chi prende l’asso, il due e il tre di denari fa un punto per ogni carta di denari in fila a partire dall’asso.' });
 
 function dealHands(s){
   const first = (s.dealer + 1) % s.n;
@@ -203,10 +203,10 @@ export default {
   options: {
     punti: { default: 11, values: [11, 16, 21], advanced: false,
       label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
-      help: 'Più punti, partita più lunga.' },
+      help: 'Con più punti si gioca più a lungo.' },
     treRe: { default: true, values: [true, false], advanced: true,
       label: 'Tre o quattro re in tavola all’inizio?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
-      help: 'Se tra le quattro carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridà.' },
+      help: 'Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.' },
     // le stesse dello Scopone (vedi in testa): la regola è la stessa, e lo Scopone le importa da qui
     reBello: OPZIONE_RE_BELLO,
     napola: OPZIONE_NAPOLA,

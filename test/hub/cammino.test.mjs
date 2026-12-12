@@ -49,14 +49,14 @@ test('la festa e la pagina: punti, barra, traguardo, «solo su questo telefono»
   const r = finto();
   const html = festaHTML(registra(fine({ vinti: ['g1'] }), r));
   assert.match(html, /<b class="festa-punti">\+120<\/b>/);
-  assert.match(html, /Livello 2!/);
+  assert.match(html, /Livello 2</);
   assert.match(html, /<span>Prima partita<\/span>/, 'il primo traguardo nuovo');
   assert.doesNotMatch(html, /Prima vittoria/, 'uno solo: il tetto di parole della fine');
   assert.match(html, /<a class="festa" href="#\/cammino" data-nav aria-label="Prima partita\. 120 punti: partita giocata, vittoria, gioco nuovo\. Sei al livello 2/);   // il nome comincia dal testo visibile (il traguardo)
   assert.equal(festaHTML(null), '');
   const pagina = camminoHTML(leggi(r));
   assert.match(pagina, /Livello 2/);
-  assert.match(pagina, /I risultati restano su questo telefono e non vengono inseriti nelle classifiche/);
+  assert.match(pagina, /I risultati restano su questo telefono e non entrano nelle classifiche/);
   assert.equal((pagina.match(/class="preso"/g) || []).length, 2);
 });
 
@@ -92,7 +92,7 @@ test('traguardi: ognuno con la sua icona anche prima di prenderlo, e un foglio c
   assert.equal((pagina.match(/data-act="traguardo"/g) || []).length, TRAGUARDI.length);
   const da = traguardoHTML('partite-10', vuoto);
   assert.match(da, /<h2 id="foglio-traguardo-titolo">10 partite<\/h2><p class="traguardo-stato">4 di 10<\/p>/);
-  assert.match(da, /<dt>Come si prende<\/dt><dd>Completa 10 partite\.<\/dd>/);
+  assert.match(da, /<dt>Come si prende<\/dt><dd>Finisci 10 partite\.<\/dd>/);
   assert.match(da, /<dt>Rarità<\/dt><dd>Comune<\/dd>/);
   assert.match(da, /<dt>Vale<\/dt><dd>100 punti<\/dd>/);
   assert.match(traguardoHTML('prima-partita', vuoto), /class="traguardo-stato">Preso</);

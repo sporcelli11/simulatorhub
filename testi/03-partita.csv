@@ -2,9 +2,9 @@
 03-partita#a66065ab,Partita · cards,nome,Napoletano,,
 03-partita#76345c90,Partita · cards,frase,"Il mazzo italiano ha quattro semi: denari, coppe, spade e bastoni. Le figure sono il fante, il cavallo e il re.",,
 03-partita#3ea28522,Partita · cards,nome,Moderno,,
-03-partita#2a58df4d,Partita · cards,frase,Il seme è grande e il valore della carta è ben visibile: così puoi leggerla anche da lontano.,,
+03-partita#bf0359b1,Partita · cards,frase,Il seme è grande e il numero si vede bene: leggi la carta anche da lontano.,,
 03-partita#82f7efde,Partita · cards,nome,Francese,,
-03-partita#45ed4224,Partita · cards,frase,"Cuori per coppe, quadri per denari, fiori per bastoni, picche per spade.",,
+03-partita#5f013fb9,Partita · cards,frase,"I cuori sono le coppe, i quadri i denari, i fiori i bastoni, le picche le spade.",,
 03-partita#34aadbd3,Partita · cards,etichetta,Fante,,
 03-partita#42bfcf34,Partita · cards,etichetta,Cavallo,,
 03-partita#e39422d2,Partita · cards,etichetta,Re,,
@@ -13,7 +13,7 @@
 03-partita#14d583e4,Partita · cards,etichetta,Sempre,,
 03-partita#afe526a6,Partita · cards,etichetta,Mai,,
 03-partita#cda5e3ca,Partita · cards,voce per lettore di schermo,Scegli il mazzo,,"si sente, non si vede: parole intere, niente sigle"
-03-partita#f610a98f,Partita · cards,voce per lettore di schermo,Numero nell'angolo delle carte napoletane,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#b7c1f402,Partita · cards,voce per lettore di schermo,Numero nell’angolo delle carte napoletane,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#6209383c,Partita · cards,etichetta,Numero nell'angolo,,
 03-partita#0067725f,Partita · numeri e conti,frase,4 giocatori a coppie,,
 03-partita#b5aeba97,Partita · numeri e conti,frase,{1} giocatori (in 4 a coppie),,"Lascia {1}: il programma ci mette un valore. {1} = g.giocatori.replace(/ in coppia$/, '')"
@@ -86,7 +86,7 @@
 03-partita#cfed269e,Partita · frasi comuni a tutti i giochi,etichetta,Guardi la partita,,
 03-partita#73e46cd1,Partita · frasi comuni a tutti i giochi,etichetta,il capotavola,,compare 2 volte
 03-partita#a609bf6d,Partita · frasi comuni a tutti i giochi,etichetta,Dà le carte {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
-03-partita#a42395db,Partita · frasi comuni a tutti i giochi,frase,Il capotavola distribuisce le carte.,,
+03-partita#05876cbc,Partita · frasi comuni a tutti i giochi,frase,Il capotavola dà le carte.,,
 03-partita#1107a9fb,Partita · frasi comuni a tutti i giochi,etichetta,Prossima mano: decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
 03-partita#979bd617,Partita · frasi comuni a tutti i giochi,frase,Per la prossima mano decide il capotavola.,,
 03-partita#cb9202d4,Partita · frasi comuni a tutti i giochi,etichetta,Vincono,,

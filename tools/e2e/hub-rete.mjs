@@ -31,7 +31,7 @@ await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
 const browser = await chromium.launch();
 const errors = [];
-const BARRA = 'Connessione assente. Riprovo appena torna disponibile.';
+const BARRA = 'Non c’è connessione. Riprovo appena torna.';
 const SENZA_RETE_MS = 10000;
 
 // navigator.wakeLock finto: registra le richieste; la pagina «nascosta» si comanda con window.__nascosta

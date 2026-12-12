@@ -7,11 +7,11 @@
 10-gioco-scacchi#eff6d92c,Scacchi · regole del motore,frase,Questo pezzo non può andare lì.,,
 10-gioco-scacchi#c819ec64,Scacchi · regole del motore,frase,Il tuo re è sotto scacco: devi difenderlo.,,
 10-gioco-scacchi#3f852482,Scacchi · regole del motore,frase,Così il tuo re resterebbe sotto scacco.,,
-10-gioco-scacchi#1d95eaec,Scacchi · regole del motore,frase,"Scegli il pezzo per la promozione: donna, torre, alfiere o cavallo.",,
+10-gioco-scacchi#0ffb1740,Scacchi · regole del motore,frase,"Scegli che pezzo diventa il pedone: donna, torre, alfiere o cavallo.",,
 10-gioco-scacchi#52129e22,Scacchi · regole del motore,frase,Questa mossa ora non si può fare.,,
 10-gioco-scacchi#c1c2b9f9,Scacchi · regole del motore,errore,La partita è finita.,,
 10-gioco-scacchi#a4018cde,Scacchi · regole del motore,errore,Non è il tuo turno.,,
-10-gioco-scacchi#96e079eb,Scacchi · regole del motore,errore,Non puoi chiedere la patta adesso. Puoi farlo solo se la stessa posizione si è ripetuta tre volte oppure se sono state giocate 50 mosse senza prese né mosse di pedone.,,
+10-gioco-scacchi#a7e42aee,Scacchi · regole del motore,errore,"Ora non puoi chiedere la patta. La chiedi solo se la stessa posizione è tornata tre volte, o dopo 50 mosse senza prese e senza muovere pedoni.",,
 10-gioco-scacchi#05ec3cff,Scacchi · regole del motore,errore,C’è già un’offerta di patta.,,
 10-gioco-scacchi#afa18591,Scacchi · regole del motore,errore,Hai già offerto la patta da poco: puoi rifarlo dopo {1} mosse.,,Lascia {1}: il programma ci mette un valore. {1} = MOSSE_TRA_OFFERTE
 10-gioco-scacchi#ec863e2a,Scacchi · regole del motore,errore,Non c’è un’offerta di patta da accettare.,,
@@ -25,7 +25,7 @@
 10-gioco-scacchi#e896e49c,Scacchi · partita,frase,Nessuno può più dare matto,,
 10-gioco-scacchi#6e4a6ce0,Scacchi · partita,etichetta,Patta d’accordo,,
 10-gioco-scacchi#f8a23875,Scacchi · partita,frase,La stessa posizione tre volte,,
-10-gioco-scacchi#4dccced3,Scacchi · partita,frase,50 mosse senza prese e senza pedoni,,
+10-gioco-scacchi#ef8c3e14,Scacchi · partita,frase,50 mosse senza prese e senza muovere pedoni,,
 10-gioco-scacchi#121a6409,Scacchi · partita,voce per lettore di schermo,Ultima mossa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(v.last.scritta) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scacchi#ee8e83ce,Scacchi · partita,etichetta,Offre patta,,
 10-gioco-scacchi#77a2fe18,Scacchi · partita,etichetta,pezzo preso,,

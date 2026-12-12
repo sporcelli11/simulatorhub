@@ -12,22 +12,22 @@
 10-gioco-tressette#f8dd0649,Tressette · scelte prima del via,opzione (scelta),Le segna il gioco,,
 10-gioco-tressette#355d9774,Tressette · scelte prima del via,opzione (scelta),Le dichiari tu,,
 10-gioco-tressette#fc0c36cd,Tressette · scelte prima del via,opzione (scelta),Senza accuse,,
-10-gioco-tressette#6a8661d0,Tressette · scelte prima del via,opzione (spiegazione),"Punti in più per tre assi, tre due, tre tre o la napoletana: alla prima presa e, in 2, con la carta appena pescata. Le segna il gioco: le conta da solo quando giochi la carta. Le dichiari tu: tocca «Accusa» prima di giocare, altrimenti le perdi.",,
+10-gioco-tressette#3f49921d,Tressette · scelte prima del via,opzione (spiegazione),"Le accuse danno punti in più a chi ha tre assi, tre due, tre tre o la napoletana. Si fanno alla prima presa e, in 2, con la carta appena pescata. Con «Le segna il gioco» le conta il gioco quando giochi la carta. Con «Le dichiari tu» tocchi «Accusa» prima di giocare, altrimenti le perdi.",,
 10-gioco-tressette#5544557b,Tressette · scelte prima del via,opzione (domanda),Segnali al compagno,,domanda breve | compare 2 volte
 10-gioco-tressette#e4ba936e,Tressette · scelte prima del via,opzione (scelta),"Busso, striscio e volo",,
 10-gioco-tressette#80df74c6,Tressette · scelte prima del via,opzione (scelta),Busso e volo,,
 10-gioco-tressette#34bd5b32,Tressette · scelte prima del via,opzione (scelta),Nessuno,,
-10-gioco-tressette#fedb1535,Tressette · scelte prima del via,opzione (spiegazione),"Chi apre la mano può dire qualcosa al compagno sulle sue carte. Si vedono sulla TV, come al tavolo dove si dicono ad alta voce.",,
+10-gioco-tressette#b5bdf862,Tressette · scelte prima del via,opzione (spiegazione),"Chi apre la mano può dire al compagno qualcosa sulle sue carte. I segnali si vedono sulla TV, come al tavolo, dove si dicono ad alta voce.",,
 10-gioco-tressette#5f63bbce,Tressette · scelte prima del via,opzione (domanda),Ci si può chiamare fuori?,,domanda breve
 10-gioco-tressette#816c52fd,Tressette · scelte prima del via,opzione (scelta),No,,
 10-gioco-tressette#5fb7a0c6,Tressette · scelte prima del via,opzione (scelta),"Sì, quando sei di mano",,
-10-gioco-tressette#45e2077d,Tressette · scelte prima del via,opzione (spiegazione),"Quando sei di mano puoi dire che hai i punti per vincere (in 4, la tua coppia): contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.",,
+10-gioco-tressette#5e31a1b8,Tressette · scelte prima del via,opzione (spiegazione),"Quando sei di mano puoi dire che hai già i punti per vincere (in 4, che li ha la tua coppia). Contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.",,
 10-gioco-tressette#b685ab0c,Tressette · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-tressette#a4018cde,Tressette · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-tressette#4a0b49ec,Tressette · regole del motore,errore,In questa partita le accuse non si dichiarano.,,
 10-gioco-tressette#dc74cd5e,Tressette · regole del motore,errore,Questa accusa ora non si può fare.,,
 10-gioco-tressette#21d842c2,Tressette · regole del motore,errore,In questa partita non ci si chiama fuori.,,
-10-gioco-tressette#1b1cfb1e,Tressette · regole del motore,errore,Ti chiami fuori solo quando sei di mano.,,
+10-gioco-tressette#e806f5f8,Tressette · regole del motore,errore,Puoi chiamarti fuori solo quando sei di mano.,,
 10-gioco-tressette#21490b1a,Tressette · regole del motore,errore,Questa mossa non esiste nel Tressette.,,
 10-gioco-tressette#448181c7,Tressette · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-tressette#ae37e7c4,Tressette · regole del motore,errore,"Devi rispondere al seme della prima carta, se ce l’hai.",,
@@ -64,7 +64,7 @@
 10-gioco-tressette#8d5e796a,Tressette · partita,etichetta,Totale (a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-tressette#00a86f37,Tressette · partita,frase,{1} Le carte ancora in mano non contano.,,Lascia {1}: il programma ci mette un valore. {1} = esc(fuoriText(st))
 10-gioco-tressette#5cd096a0,Tressette · partita,frase,Punteggio pari: si gioca un’altra smazzata.,,
-10-gioco-tressette#d4679183,Tressette · partita,frase,"Valore delle carte: l’asso vale 1 punto; il tre, il due e le figure valgono un terzo di punto ciascuno. I terzi che avanzano non si contano.",,
+10-gioco-tressette#bbeca57f,Tressette · partita,frase,"L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo di punto l’uno. I terzi che avanzano non si contano.",,
 10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
 10-gioco-tressette#8b797797,Tressette · partita,etichetta,Punti,,
 10-gioco-tressette#cb8371ec,Tressette · partita,etichetta,Ultima smazzata,,

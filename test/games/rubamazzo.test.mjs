@@ -329,10 +329,10 @@ test('rubamazzo: interfaccia — tocchi, gesti (prendi, ruba, lascia: punti d\'a
 
 // ---------- «Si prende per somma?» e «Chi deve prendere?» (decisione G13; varianti-regionali.md §2.5 e §4.1) ----------
 
-test('rubamazzo: «Si prende per somma?», di base no; con «Sì, come a scopa» la carta uguale ha la precedenza e si ruba solo con la carta uguale', () => {
+test('rubamazzo: «Si prende per somma?», di base no; con «Sì, come a Scopa» la carta uguale ha la precedenza e si ruba solo con la carta uguale', () => {
   const o = rubamazzo.options.somma;
   assert.equal(o.default, false, 'decisione dell’utente: solo carte uguali');
-  assert.deepEqual(o.names, { false: 'No, solo carte uguali', true: 'Sì, come a scopa' });
+  assert.deepEqual(o.names, { false: 'No, solo carte uguali', true: 'Sì, come a Scopa' });
   const mosse = (options, hands, table, piles) => movesFor(state({ options, hands, table, ...(piles ? { piles } : {}) }), 0);
   // il 5 con 2 e 3 in tavola: senza somma non prende (e si cala), con la somma prende i due
   assert.deepEqual(mosse({}, [['D5'], ['C1']], ['B2', 'S3']), [lascia('D5')]);

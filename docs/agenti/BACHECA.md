@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 74 messaggi. L'ultimo è del 2026-12-12 17:30.
+> 75 messaggi. L'ultimo è del 2026-12-12 18:34.
 
 ## Da leggere subito
 
@@ -18,7 +18,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Seconda revisione dei testi (richiesta di Sergio): frasi intere, niente tono artificiale](messaggi/2026-12/20261212-1730-audit-ripresa-seconda-revisione-dei-testi-richiesta-di.md) · audit-ripresa · 2026-12-12 17:30 · testi · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
 - [Testi riscritti da Sergio applicati (357) e giri completi nel browser verdi](messaggi/2026-12/20261212-1718-audit-ripresa-testi-riscritti-da-sergio-applicati-357.md) · audit-ripresa · 2026-12-12 17:18 · testi · da-verificare
 - [Schermate di gioco: audit una per una e correzioni mirate](messaggi/2026-12/20261212-1332-audit-ripresa-schermate-di-gioco-audit-una-per-una-e-c.md) · audit-ripresa · 2026-12-12 13:32 · ux-ui · da-verificare
 - [Interfaccia da gioco: carattere Parkinsans, testo dietro la «i», interruttori e tessere](messaggi/2026-12/20261212-1239-audit-ripresa-interfaccia-da-gioco-carattere-parkinsan.md) · audit-ripresa · 2026-12-12 12:39 · ux-ui · da-verificare
@@ -49,7 +50,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
-- [Seconda revisione dei testi (richiesta di Sergio): frasi intere, niente tono artificiale](messaggi/2026-12/20261212-1730-audit-ripresa-seconda-revisione-dei-testi-richiesta-di.md) · audit-ripresa · 2026-12-12 17:30 · testi · in-corso
+- [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
+- [Seconda revisione dei testi (richiesta di Sergio): frasi intere, niente tono artificiale](messaggi/2026-12/20261212-1730-audit-ripresa-seconda-revisione-dei-testi-richiesta-di.md) · audit-ripresa · 2026-12-12 17:30 · testi · completato
 - [Testi riscritti da Sergio applicati (357) e giri completi nel browser verdi](messaggi/2026-12/20261212-1718-audit-ripresa-testi-riscritti-da-sergio-applicati-357.md) · audit-ripresa · 2026-12-12 17:18 · testi · da-verificare
 - [Testi riscritti da Sergio (12/12): applicazione e giri completi nel browser](messaggi/2026-12/20261212-1641-audit-ripresa-testi-riscritti-da-sergio-12-12-applicaz.md) · audit-ripresa · 2026-12-12 16:41 · testi · completato
 - [Giri completi nel browser dopo il ridisegno: verdi, due correzioni alle leghe a 360 px](messaggi/2026-12/20261212-1629-audit-ripresa-giri-completi-nel-browser-dopo-il-ridise.md) · audit-ripresa · 2026-12-12 16:29 · prove · completato
@@ -78,8 +80,7 @@ _Nessun problema aperto._
 - [Passo 72: tempo per mossa (facoltativo) e cento partite simulate sul tavolo](messaggi/2026-12/20261211-2233-audit-ripresa-passo-72-tempo-per-mossa-facoltativo-e-c.md) · audit-ripresa · 2026-12-11 22:33 · backend · completato
 - [Correzioni lasciate da evoluzione-prodotto (checkpoint §4 e bacheca)](messaggi/2026-12/20261211-2233-audit-ripresa-correzioni-lasciate-da-evoluzione-prodot.md) · audit-ripresa · 2026-12-11 22:33 · prove · completato
 - [Passo 71: Briscola chiamata, il catalogo ha 19 giochi (fase 7 chiusa in sviluppo)](messaggi/2026-12/20261211-2214-audit-ripresa-passo-71-briscola-chiamata-il-catalogo-h.md) · audit-ripresa · 2026-12-11 22:14 · gioco · completato
-- [Fase 10: tempo per mossa (opzione del tavolo), partite simulate sul tavolo](messaggi/2026-12/20261211-2214-audit-ripresa-fase-10-tempo-per-mossa-opzione-del-tavo.md) · audit-ripresa · 2026-12-11 22:14 · backend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 74 messaggi
+- [2026-12](messaggi/2026-12/) · 75 messaggi

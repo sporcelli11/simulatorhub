@@ -96,7 +96,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     ricollega ? voce('cast', 'tv', 'Ricollega la TV') : '',
     capo && partita ? voce('interrompi', 'ferma', 'Interrompi la partita') : '',
   ].join('');
-  const telefono = `<fieldset class="voce-conferma"><legend><span>Conferma la carta</span>${puntoInfo('Con un tocco giochi la carta, se hai una sola mossa possibile. Con due tocchi, prima selezioni la carta e poi la giochi.', { di: 'Conferma la carta' })}</legend>
+  const telefono = `<fieldset class="voce-conferma"><legend><span>Conferma la carta</span>${puntoInfo('Con un tocco giochi la carta, se hai una sola mossa possibile. Con due tocchi prima scegli la carta e poi la giochi.', { di: 'Conferma la carta' })}</legend>
         <div class="pillole" role="radiogroup" aria-label="Conferma la carta">
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div></fieldset>
@@ -107,7 +107,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     <div class="voci">
       ${sezioneHTML('mt-tavolo', 'Il tavolo', tavolo)}
       ${sezioneHTML('mt-telefono', 'Questo telefono', telefono)}
-      ${!st?.me ? '' : partita && st.me.seat != null ? `<div class="voce-con-i">${voce('inizio', 'indietro', 'Vai all’inizio')}${puntoInfo('Il tuo posto resta al tavolo: ti avvisiamo quando arriva il tuo turno.', { di: 'Vai all’inizio' })}</div>${voce('lascia-partita', 'esci', 'Lascia la partita')}` : voce('esci', 'esci', 'Lascia il tavolo')}
+      ${!st?.me ? '' : partita && st.me.seat != null ? `<div class="voce-con-i">${voce('inizio', 'indietro', 'Vai all’inizio')}${puntoInfo('Il posto resta tuo. Ti avvisiamo quando tocca a te.', { di: 'Vai all’inizio' })}</div>${voce('lascia-partita', 'esci', 'Lascia la partita')}` : voce('esci', 'esci', 'Lascia il tavolo')}
     </div>`;
 }
 export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }
@@ -296,7 +296,7 @@ export function apriControlla(st, calcola){
   if (!st?.prova) return;
   const d = finestra('foglio-controlla', 'foglio-controlla');
   let corpo;
-  try { corpo = controllaHTML(st, calcola()); } catch { corpo = '<p class="nota">Non è possibile verificare questa partita.</p>'; }
+  try { corpo = controllaHTML(st, calcola()); } catch { corpo = '<p class="nota">Questa partita non si può controllare.</p>'; }
   d.innerHTML = `${chiudiX}<h2 id="foglio-controlla-titolo">Controlla la partita</h2>${corpo}
     <form method="dialog" class="foglio-piede"><button class="bt vetro">${ICON.indietro}<span>Torna al tavolo</span></button></form>`;
   d.dataset.impronta = st.table.impronta || '';

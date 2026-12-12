@@ -113,7 +113,7 @@ test('una partita interrotta resta nello storico come frase, con il nome di chi 
 test('«Interrompi la partita?»: una riga sulle conseguenze; «resta scritto» solo dove la lega lo scrive davvero', () => {
   const lega = (extra) => ({ table: { game: 'briscola', lega: { code: 'NUSAAA', nome: 'Giovedì', giochi: ['briscola'], conta: true, fine: T0 + 3600e3, ...extra } } });
   assert.equal(INTERROMPI, 'La partita finisce per tutti e tornate al tavolo.');
-  assert.equal(INTERROMPI_LEGA, 'La partita termina per tutti e non vale per la lega. Nel tuo storico risulterà come interrotta.');
+  assert.equal(INTERROMPI_LEGA, 'La partita finisce per tutti e non conta per la lega. Nello storico resta scritto che l’hai interrotta.');
   assert.equal(testoInterrompi(lega(), T0), INTERROMPI_LEGA, 'partita di lega, lega in corso');
   // la lega è finita mentre il tavolo giocava (una «serata» oltre le 24 ore): registra() risponde «finita» e non scrive
   assert.equal(testoInterrompi(lega(), T0 + 3600e3), INTERROMPI);
@@ -145,7 +145,7 @@ test('Lega Desco: la frase dice solo ciò che il codice garantisce, senza numeri
   const blocco = html.match(/<section class="sezione lega-pubblica"[\s\S]*?<\/section>/)[0];
   assert.match(blocco, /data-stato="in-arrivo"/);
   // la frase sta dietro la «i» accanto a «In arrivo» (redesign/17): si apre al tocco
-  assert.match(blocco, /data-info="Non c’è ancora una data\. Prima dobbiamo introdurre gli account, che resteranno facoltativi, e alcune regole per evitare che qualcuno giochi con più nomi o si accordi con l’avversario\."/);
+  assert.match(blocco, /data-info="Non c’è ancora una data\. Prima servono gli account, che restano facoltativi, e le regole contro chi gioca con più nomi o si accorda con l’avversario\."/);
   // packages/leghe/src/pubblica.js non è collegato a nessun server: gironi, promozioni e stagioni non si promettono
   assert.ok(!/gironi|promozioni|stagioni|lunedì|\d/.test(visibile(blocco)), visibile(blocco));
 });
@@ -254,7 +254,7 @@ test('uscire: la conferma promette il rientro solo quando entra() lo permette', 
     finita: testoEsci({ ...base, stato: 'finita' }),
   };
   for (const t of Object.values(testi)) assert.match(t, /^Sparisci dalla classifica\./);
-  assert.match(testi.aperta, /finché la lega è attiva e le iscrizioni sono aperte/);
+  assert.match(testi.aperta, /finché la lega è in corso e le iscrizioni sono aperte/);
   assert.match(testi.sempre, /finché le iscrizioni sono aperte/);
   assert.match(testi.sempre, /fino alla fine del mese/, 'nella lega sempre aperta i punti ripartono ogni mese');
   assert.ok(!/ritrovi/.test(testi.chiusa) && /chiuse/.test(testi.chiusa), testi.chiusa);
@@ -339,7 +339,7 @@ test('formato «Posizione»: la spiegazione vale anche con i pari (competizione:
   const t = FORMATI.posizione.spiega;
   assert.ok(!/L’ultimo prende 1/.test(t), t);
   assert.match(t, /pari/);
-  assert.match(t, /più alta/);
+  assert.match(t, /più alto/);
   // «Vittorie»: chi è pari ma non primo prende 0, non 1
   const pz2 = piazzamenti({ points: [10, 5, 5, 5] }, 4);
   assert.deepEqual(pz2.posti.map((r) => puntiPartita(r, pz2.lati, 'vittorie')), [3, 0, 0, 0]);
@@ -362,9 +362,9 @@ test('formato «Vittorie»: la spiegazione dice ciò che fanno puntiPartita ed e
   const t = FORMATI.vittorie.spiega;
   assert.ok(!/da solo/.test(t), `la coppia che vince prende 3 a testa: ${t}`);
   assert.ok(!/vinc\w* a pari/.test(t), `il pari non è una vittoria: ${t}`);
-  assert.match(t, /^Chi vince riceve 3 punti\. /);
-  assert.match(t, /parità al primo posto, ogni giocatore a pari merito riceve 1 punto/);
-  assert.match(t, /gli altri non ricevono punti\.$/);
+  assert.match(t, /^Chi vince prende 3 punti\. /);
+  assert.match(t, /pari al primo posto, prendono 1 punto a testa/);
+  assert.match(t, /Gli altri prendono 0 punti\.$/);
 });
 
 test('invito a 360 px: la riga va a capo e il codice non esce dallo schermo (CSS per le TV)', async () => {
@@ -397,13 +397,13 @@ test('modulo «Crea una lega»: giorno e ora di inizio e di fine (campi del brow
     assert.match(html, new RegExp(`<span class="riga-data-nome" aria-hidden="true">${k}</span>`));
   }
   const testo = visibile(html);
-  assert.match(testo, /Quando si gioca Inizio Giorno Ora Fine Giorno Ora Senza scadenza. Dura 3 ore\./);
+  assert.match(testo, /Quando si gioca Inizio Giorno Ora Fine Giorno Ora Senza scadenza Dura 3 ore\./);
   assert.ok(!/serata|settiman|stasera/i.test(testo), 'niente durate a parole');
   assert.deepEqual([...html.matchAll(/name="formula" value="(\w+)"\s*(checked)?\s*(disabled)?/g)].map((m) => [m[1], !!m[2], !!m[3]]),
     [['punti', true, false], ['scontri', false, false], ['eliminazione', false, false], ['arena', false, false]]);
   // ogni formato è una tessera: disegno, nome, i numeri in etichette; la frase intera dietro la «i» (redesign/17)
   assert.match(testo, /Scontri diretti Vinci \+3 Pari \+1 i/);
-  assert.match(html, /data-info="Ogni giocatore affronta tutti gli altri una volta\. Vittoria: 3 punti; pareggio: 1 punto a testa\."/);
+  assert.match(html, /data-info="Ognuno gioca una volta contro tutti gli altri\. Chi vince prende 3 punti\. Se finisce pari, 1 punto a testa\."/);
   assert.match(testo, /Arena a tempo/);
   assert.ok(html.includes('data-k="gruppo-punti"'), 'i punti «Vittorie» o «Posizione» solo nella classifica a punti');
 });
@@ -415,9 +415,9 @@ test('modulo: le scelte che le date permettono e la riga della durata (le stesse
   assert.deepEqual(permessiModulo({ sempre: true, inizio: t, fine: NaN }), { sorte: false, formule: { punti: true, scontri: false, eliminazione: false, arena: false } });
   assert.equal(notaDurata({ inizio: t, fine: t + 2.5 * ORA_MS }), 'Dura 2 ore e 30 minuti.');
   assert.equal(notaDurata({ inizio: t, fine: t + 7 * GIORNO_MS }), 'Dura 7 giorni.');
-  assert.equal(notaDurata({ inizio: t, fine: t - ORA_MS }), 'La data di fine è precedente a quella di inizio: controlla di aver inserito le date correttamente.');
+  assert.equal(notaDurata({ inizio: t, fine: t - ORA_MS }), 'La fine viene prima dell’inizio: controlla i giorni e le ore.');
   assert.equal(notaDurata({ inizio: NaN, fine: t }), 'Scegli giorno e ora di inizio e di fine.');
-  assert.equal(notaDurata({ sempre: true }), 'Ogni mese si crea una classifica, che entra nell’albo d’oro.');
+  assert.equal(notaDurata({ sempre: true }), 'Ogni mese si fa una classifica, che poi entra nell’albo d’oro.');
 });
 
 test('pagina della lega: prima dell’inizio «inizia …» all’ora di chi guarda, la chiusura con «dalle … fino alle …»; dopo la fine «Finita»', async () => {
@@ -455,7 +455,7 @@ test('pagina degli scontri diretti: «Prepara il calendario» per chi organizza;
   let html = await riapri('SCNTRA', l);
   assert.match(html, /data-act="lega-prepara"/);
   assert.match(visibile(html), /Prepara il calendario/);
-  assert.match(visibile(html), /Scontri diretti : ogni giocatore affronta tutti gli altri una volta/);
+  assert.match(visibile(html), /Scontri diretti : ognuno gioca una volta contro tutti gli altri/);
   assert.match(visibile(await riapri('SCNTRA', l, 'b')), /Il calendario lo prepara chi organizza, quando ci siete tutti\./);
   prepara(l, { keyHash: H('a'), now: Date.now() });
   const [x, y] = [l.gara.giornate[0].find((i) => i.b).a, l.gara.giornate[0].find((i) => i.b).b];
@@ -469,7 +469,7 @@ test('pagina degli scontri diretti: «Prepara il calendario» per chi organizza;
   assert.match(testo, /Vince/);
   assert.match(testo, /Riposa/);
   assert.match(testo, /Da giocare/);
-  assert.match(html, /data-info="Vittoria: 3 punti\. Pareggio: 1 punto a testa\. Sconfitta: 0 punti\. In caso di parità in classifica, contano prima i punti negli scontri diretti, poi il numero di vittorie\./);
+  assert.match(html, /data-info="Chi vince prende 3 punti, chi perde 0\. Se finisce pari, 1 punto a testa\. A pari punti in classifica contano prima i punti negli scontri diretti, poi le vittorie\./);
   assert.ok(!/data-act="lega-prepara"/.test(html));
   assert.ok(!html.includes(H('a')), 'mai le impronte');
 });
@@ -507,8 +507,8 @@ test('pagina dell’arena: le prossime sfide tra vicini in classifica, la regola
   registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), Date.now());
   const html = await riapri('RNTMPA', l), testo = visibile(html);
   assert.match(testo, /Prossime sfide/);
-  assert.match(testo, /Arena a tempo : dopo ogni partita, giochi subito un’altra sfida/);
-  assert.match(html, /data-info="Vittoria: 2 punti\. Pareggio: 1 punto a testa\. Sconfitta: 0 punti\./, 'la regola dei punti dietro la «i» della classifica');
+  assert.match(testo, /Arena a tempo : appena finisci una partita ne inizi un’altra/);
+  assert.match(html, /data-info="Chi vince prende 2 punti, chi perde 0\. Se finisce pari, 1 punto a testa\./, 'la regola dei punti dietro la «i» della classifica');
   assert.match(testo, /Classifica/);
 });
 

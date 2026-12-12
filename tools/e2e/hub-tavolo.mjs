@@ -313,8 +313,8 @@ try {
   assert.ok(points.reduce((a, b) => a + b, 0) <= 3, `al più 3 smazzate (${points})`);
   assert.ok((await tv.$$eval('.fine-punti .fine-valore', (els) => els.map((e) => e.textContent.trim()))).every((t) => /(^|\s)\d+ smazzat[ae]$/.test(t)), 'accanto al numero la parola «smazzate»');
   await shot(tv, '08-fine-tv'); await anna.waitForSelector('.tel-fine'); await shot(anna, '09-fine-telefono');
-  // chi aspetta entra al tavolo già alla fine, senza posto: «Ti unirai alla prossima partita.»
-  await carla.waitForFunction(() => /Ti unirai alla prossima partita./.test(document.body.textContent), null, { timeout: 3000 });
+  // chi aspetta entra al tavolo già alla fine, senza posto: «Entri alla prossima partita.»
+  await carla.waitForFunction(() => /Entri alla prossima partita./.test(document.body.textContent), null, { timeout: 3000 });
   await shot(carla, '09b-aspetta-di-sedersi');
 
   step('rientro: Bruno ricarica la pagina e ritrova il suo posto');
@@ -434,7 +434,7 @@ try {
   assert.deepEqual(await aiuti(), ['desco.aiuto.trascina', 'desco.giocato.briscola', 'desco.intro'], 'aiuti già visti');
   await solo.evaluate(() => { location.hash = '#/come'; });
   await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');
-  assert.match(await solo.textContent('[data-k="aiuti-ok"]'), /ti mostreremo di nuovo come trascinare le carte/);
+  assert.match(await solo.textContent('[data-k="aiuti-ok"]'), /rivedi come si trascinano le carte/);
   assert.deepEqual(await aiuti(), ['desco.giocato.briscola', 'desco.intro'], 'si dimentica solo la mano; i ricordi della prima partita restano');
   await nuovaPartita();
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
@@ -654,7 +654,7 @@ try {
   assert.match(await papa2.textContent('.riprendi [role="status"]'), /In attesa\s*Decide Mamma/);
   await mamma.waitForSelector('#conferma[open]', { timeout: 5000 });
   assert.equal((await mamma.textContent('#conferma-titolo')).trim(), 'Passi il posto di Papà al telefono nuovo?');
-  assert.match(await mamma.textContent('#conferma'), /Sul nuovo telefono c’è scritto Luca\.\s*Le carte di Papà passeranno al nuovo telefono\. Da quello vecchio non potrai più accedere al tavolo\./);
+  assert.match(await mamma.textContent('#conferma'), /Sul telefono nuovo c’è scritto Luca\.\s*Le carte di Papà passano al telefono nuovo\. Da quello vecchio non entri più al tavolo\./);
   assert.deepEqual(await testi(mamma, '#conferma button'), ['Passa il posto', 'Annulla'], 'il pulsante con il verbo della domanda');
   await shot(papa2, '16g-in-attesa'); await shot(mamma, '16h-conferma-capotavola');
   await mamma.click('#conferma [data-act="conferma-si"]');

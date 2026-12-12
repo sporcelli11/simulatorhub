@@ -165,7 +165,7 @@ export default {
       const p = parole(s, action);
       if (type === 'finito'){
         if (p.some((x) => !x)) throw new RuleError('Prima scrivi una parola per ogni categoria.');
-        if (!completa(s, p)) throw new RuleError(`Ogni parola comincia con la lettera ${s.lettere[s.manche]}.`);
+        if (!completa(s, p)) throw new RuleError(`Ogni parola deve cominciare con la lettera ${s.lettere[s.manche]}.`);
       }
       s.parole[seat] = p;
       if (type === 'finito'){
@@ -191,11 +191,11 @@ export default {
     }
     if (type === 'segna'){
       if (s.phase !== 'confronto') throw new RuleError('Le parole si giudicano nel confronto.', 'turno');
-      if (action.cat !== s.cat) throw new RuleError('Questa categoria non è in esame.');
+      if (action.cat !== s.cat) throw new RuleError('Ora si guarda un’altra categoria.');
       const altro = action.seat;
       if (!Number.isInteger(altro) || altro < 0 || altro >= s.n || altro === seat) throw new RuleError('Puoi segnare solo le parole degli altri.');
       const testo = s.parole[altro][s.cat], key = chiave(testo);
-      if (!testo || !comincia(testo, s.lettere[s.manche])) throw new RuleError('Questa parola non conta già.');
+      if (!testo || !comincia(testo, s.lettere[s.manche])) throw new RuleError('Questa parola non vale già.');
       if (key === chiave(s.parole[seat][s.cat])) throw new RuleError('Hai scritto la stessa parola.');
       const chi = segni(s, s.cat, key);
       s.no[s.cat][key] = chi.includes(seat) ? chi.filter((x) => x !== seat) : [...chi, seat].sort((a, b) => a - b);

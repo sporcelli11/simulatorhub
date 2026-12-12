@@ -13,9 +13,9 @@
 
 export const FORMULE = Object.freeze({
   punti: { nome: 'Classifica a punti', spiega: 'Ogni partita dà punti: vince chi ne ha di più alla fine.' },
-  scontri: { nome: 'Scontri diretti', spiega: 'Ogni giocatore affronta tutti gli altri una volta. Vittoria: 3 punti; pareggio: 1 punto a testa.' },
-  eliminazione: { nome: 'Eliminazione', spiega: 'Chi perde viene eliminato e si procede fino alla finale. Gli abbinamenti sono sorteggiati; in caso di pareggio, la partita si rigioca.' },
-  arena: { nome: 'Arena a tempo', spiega: 'Dopo ogni partita, giochi subito un’altra sfida contro il giocatore che ti è più vicino in classifica. Chi vince ottiene 2 punti; in caso di pareggio, ogni giocatore ne ottiene 1.' },
+  scontri: { nome: 'Scontri diretti', spiega: 'Ognuno gioca una volta contro tutti gli altri. Chi vince prende 3 punti. Se finisce pari, 1 punto a testa.' },
+  eliminazione: { nome: 'Eliminazione', spiega: 'Chi perde esce e si va avanti fino alla finale. Il tabellone si sorteggia. Se una partita finisce pari, si rigioca.' },
+  arena: { nome: 'Arena a tempo', spiega: 'Appena finisci una partita ne inizi un’altra, contro chi ti è più vicino in classifica. Chi vince prende 2 punti. Se finisce pari, 1 punto a testa.' },
 });
 
 export const FORMULA_LIMITI = Object.freeze({

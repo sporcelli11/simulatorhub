@@ -177,7 +177,7 @@ export default {
       s.offerta = seat; s.offerte[seat] = s.n;
       return s;
     }
-    if (action?.type !== 'muovi' || !Array.isArray(action.path)) throw new RuleError('Mossa non valida.');
+    if (action?.type !== 'muovi' || !Array.isArray(action.path)) throw new RuleError('Questa mossa non vale.');
     const tutte = mosse(s.board, seat);
     const m = tutte.find((x) => uguali(x.path, action.path));
     if (!m){

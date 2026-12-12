@@ -127,7 +127,7 @@ test('«Come funziona»: il tempo per il turno e il denaro; niente promesse «gr
 test('regole: nei giochi con il computer una riga dice che vede solo quello che vedresti tu al suo posto; nella pagina e nel foglio, una volta', () => {
   // non «solo le sue carte»: nella Briscola in quattro, finito il mazzo, il computer compagno vede le carte del compagno
   // (carteDelCompagno, Sì di solito), come una persona al suo posto; la prova della verità è più in basso
-  assert.equal(RIGA_COMPUTER, 'Il computer ha le stesse informazioni che avresti tu e può scegliere solo le mosse consentite dalle regole.');
+  assert.equal(RIGA_COMPUTER, 'Il computer vede solo quello che vedresti tu e fa solo le mosse che le regole permettono.');
   for (const id of Object.keys(GAMES)){
     for (const html of [regoleHTML(id, { pre: 'pr' }), regoleHTML(id, { pre: 'f', opzioni: predefinite(GAMES[id].rules) })]){
       const n = vista(html).split(RIGA_COMPUTER).length - 1;
@@ -135,7 +135,7 @@ test('regole: nei giochi con il computer una riga dice che vede solo quello che 
         assert.equal(n, 1, `${id}: una volta`);
         // nella sezione «Come si gioca», sotto i passi, con l'icona del computer accanto (icons.js: bot, un giocatore del computer)
         const breve = html.slice(html.indexOf('-come"'), html.indexOf('</section>', html.indexOf('-come"')));
-        assert.match(breve, /<p class="regole-computer"><svg[^>]*data-ico="bot"[\s\S]*?<\/svg><span>Il computer ha le stesse informazioni che avresti tu e può scegliere solo le mosse consentite dalle regole\.<\/span><\/p>/, id);
+        assert.match(breve, /<p class="regole-computer"><svg[^>]*data-ico="bot"[\s\S]*?<\/svg><span>Il computer vede solo quello che vedresti tu e fa solo le mosse che le regole permettono\.<\/span><\/p>/, id);
       } else assert.equal(n, 0, `${id}: senza computer la riga non c'è`);
     }
   }

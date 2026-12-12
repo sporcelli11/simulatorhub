@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
   /** TV Samsung fino al 2017: il telefono disegna il tavolo e la TV apre la pagina del telefono. */
   private void apriVecchia(Schermi.Schermo s, String tavolo) {
     String ipTel = Specchio.indirizzoLocale();
-    if (ipTel == null) { avviso("Collega il telefono al Wi-Fi di casa, lo stesso della TV."); return; }
+    if (ipTel == null) { avviso("Collega il telefono al Wi‑Fi di casa, lo stesso della TV."); return; }
     int porta;
     try { porta = specchio.accendi(); } catch (java.io.IOException e) { avviso("Il telefono non riesce a parlare con la TV. Riprova."); return; }
     String pagina = "http://" + ipTel + ":" + porta + "/";

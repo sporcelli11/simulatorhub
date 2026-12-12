@@ -25,8 +25,8 @@ export function installCardSymbols(){
 // ---------- mazzi: ognuno sceglie sul proprio schermo come vedere le carte (resta salvato sul dispositivo) ----------
 export const DECKS = [
   { id: 'napoletano', name: 'Napoletano', note: 'Il mazzo italiano ha quattro semi: denari, coppe, spade e bastoni. Le figure sono il fante, il cavallo e il re.' },
-  { id: 'moderno', name: 'Moderno', note: 'Il seme è grande e il valore della carta è ben visibile: così puoi leggerla anche da lontano.' },
-  { id: 'francese', name: 'Francese', note: 'Cuori per coppe, quadri per denari, fiori per bastoni, picche per spade.' },
+  { id: 'moderno', name: 'Moderno', note: 'Il seme è grande e il numero si vede bene: leggi la carta anche da lontano.' },
+  { id: 'francese', name: 'Francese', note: 'I cuori sono le coppe, i quadri i denari, i fiori i bastoni, le picche le spade.' },
 ];
 const KEY = 'desco.mazzo', KEY_INDICI = 'desco.indici';
 let deck = 'napoletano';
@@ -104,5 +104,5 @@ const INDICI_NOMI = { auto: 'Dove serve', si: 'Sempre', no: 'Mai' };
 export function deckPickerHTML(){
   return `<div class="mazzi" role="group" aria-label="Scegli il mazzo">${DECKS.map((x) => `<button type="button" class="mazzo-scelta ${x.id === deck ? 'attivo' : ''}" data-mazzo="${x.id}" aria-pressed="${x.id === deck}" aria-label="${esc(`${x.name}. ${x.note}`)}">
     <span class="mazzo-carte" aria-hidden="true">${['D1', 'S10', 'C5'].map((c) => cardHTML(c, { deck: x.id, tag: 'span' })).join('')}</span><b>${x.name}</b></button>`).join('')}</div>
-    ${deck === 'napoletano' ? `<div class="indici-scelta" role="group" aria-label="Numero nell'angolo delle carte napoletane"><span>Numero nell'angolo</span>${INDICI.map((v) => `<button type="button" data-indici="${v}" aria-pressed="${v === indici}">${INDICI_NOMI[v]}</button>`).join('')}</div>` : ''}`;
+    ${deck === 'napoletano' ? `<div class="indici-scelta" role="group" aria-label="Numero nell’angolo delle carte napoletane"><span>Numero nell'angolo</span>${INDICI.map((v) => `<button type="button" data-indici="${v}" aria-pressed="${v === indici}">${INDICI_NOMI[v]}</button>`).join('')}</div>` : ''}`;
 }

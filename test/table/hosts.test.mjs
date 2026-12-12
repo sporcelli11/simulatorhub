@@ -85,7 +85,7 @@ test('server di sviluppo: le carte le ridà il capotavola; se chiude il telefono
     assert.deepEqual(a.got.findLast((m) => m.t === 'stato').legal, [{ type: 'avanti' }], 'Anna, capotavola collegata, ridà le carte');
     assert.deepEqual(b.got.findLast((m) => m.t === 'stato').legal, [], 'Bruno no');
     b.send({ t: 'mossa', action: { type: 'avanti' } });
-    assert.equal((await b.until((m) => m.t === 'errore')).msg, 'Anna deve distribuire le carte.');
+    assert.equal((await b.until((m) => m.t === 'errore')).msg, 'Anna deve dare le carte.');
     const n = b.got.length;
     a.ws.close();                                              // Anna chiude il telefono
     const now = await b.until((m, i) => m.t === 'stato' && b.got.indexOf(m) >= n);

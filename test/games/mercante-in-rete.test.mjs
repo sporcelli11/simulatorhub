@@ -513,7 +513,7 @@ test('mercante in fiera: l’interfaccia disegna tutta la partita, senza carte c
     assert.ok(!/undefined|NaN|\[object|null/.test(all), 'testi incompleti');
     assert.ok(!/denaro|soldi|euro|scommess|vincit|azzardo|monet|puntat|in fiera/i.test(all.replace(/<[^>]*>/g, ' ')), 'solo gettoni di gioco nel testo (PL-B, B10; le classi sono .mr-gettoni), nome nostro');
     assert.ok(!all.includes('<b>Lella') && all.includes('&lt;b&gt;Lella'), 'i nomi sono protetti');
-    assert.match(all, /Gettoni di gioco, senza valore/);
+    assert.match(all, /gettoni di gioco, senza valore/);
     for (const word of ['In tavola', 'In vendita', 'Estratta', 'Estrai la prossima', 'Scopri il 1° premio', 'Classifica', 'mercante']) assert.ok(all.includes(word), `manca «${word}»`);
   }
 });

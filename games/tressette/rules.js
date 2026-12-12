@@ -255,15 +255,15 @@ export default {
     accuse: { default: ACCUSE.obbligatorie, values: [ACCUSE.obbligatorie, ACCUSE.facoltative, ACCUSE.no], advanced: false,
       label: 'Le accuse',
       names: { [ACCUSE.obbligatorie]: 'Le segna il gioco', [ACCUSE.facoltative]: 'Le dichiari tu', [ACCUSE.no]: 'Senza accuse' },
-      help: 'Punti in più per tre assi, tre due, tre tre o la napoletana: alla prima presa e, in 2, con la carta appena pescata. Le segna il gioco: le conta da solo quando giochi la carta. Le dichiari tu: tocca «Accusa» prima di giocare, altrimenti le perdi.' },
+      help: 'Le accuse danno punti in più a chi ha tre assi, tre due, tre tre o la napoletana. Si fanno alla prima presa e, in 2, con la carta appena pescata. Con «Le segna il gioco» le conta il gioco quando giochi la carta. Con «Le dichiari tu» tocchi «Accusa» prima di giocare, altrimenti le perdi.' },
     segnali: { default: SEGNALI.tutti, values: [SEGNALI.tutti, SEGNALI.senzaStriscio, SEGNALI.nessuno], advanced: true, when: { seats: [4] },
       label: 'Segnali al compagno',
       names: { [SEGNALI.tutti]: 'Busso, striscio e volo', [SEGNALI.senzaStriscio]: 'Busso e volo', [SEGNALI.nessuno]: 'Nessuno' },
-      help: 'Chi apre la mano può dire qualcosa al compagno sulle sue carte. Si vedono sulla TV, come al tavolo dove si dicono ad alta voce.' },
+      help: 'Chi apre la mano può dire al compagno qualcosa sulle sue carte. I segnali si vedono sulla TV, come al tavolo, dove si dicono ad alta voce.' },
     fuori: { default: FUORI.no, values: [FUORI.no, FUORI.mano], advanced: true,
       label: 'Ci si può chiamare fuori?',
       names: { [FUORI.no]: 'No', [FUORI.mano]: 'Sì, quando sei di mano' },
-      help: 'Quando sei di mano puoi dire che hai i punti per vincere (in 4, la tua coppia): contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.' },
+      help: 'Quando sei di mano puoi dire che hai già i punti per vincere (in 4, che li ha la tua coppia). Contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.' },
   },
 
   setup({ seats, options, rng }){
@@ -307,7 +307,7 @@ export default {
     }
     if (action?.type === 'fuori'){
       if (state.options.fuori !== FUORI.mano) throw new RuleError('In questa partita non ci si chiama fuori.');
-      if (state.trick.length) throw new RuleError('Ti chiami fuori solo quando sei di mano.');
+      if (state.trick.length) throw new RuleError('Puoi chiamarti fuori solo quando sei di mano.');
       const s = structuredClone(state);
       chiamaFuori(s, seat);
       return s;

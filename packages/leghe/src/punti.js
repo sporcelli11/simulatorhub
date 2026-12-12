@@ -55,8 +55,8 @@ export function esitoDi(rank, ranksLati){
  *             4, 3, 3, 1; in Tombola chi non fa tombola è secondo: in cinque 5 e 4 agli altri)
  */
 export const FORMATI = Object.freeze({
-  vittorie: { nome: 'Vittorie', spiega: 'Chi vince riceve 3 punti. In caso di parità al primo posto, ogni giocatore a pari merito riceve 1 punto; gli altri non ricevono punti.' },
-  posizione: { nome: 'Posizione', spiega: 'L’ultimo in classifica prende 1 punto. Ogni posizione più in alto vale un punto in più. In caso di parità, tutti ricevono i punti della posizione più alta.' },
+  vittorie: { nome: 'Vittorie', spiega: 'Chi vince prende 3 punti. Se più giocatori finiscono pari al primo posto, prendono 1 punto a testa. Gli altri prendono 0 punti.' },
+  posizione: { nome: 'Posizione', spiega: 'L’ultimo posto vale 1 punto. Ogni posto più su vale 1 punto in più. Chi finisce pari prende i punti del posto più alto.' },
 });
 
 export function puntiPartita(rank, ranksLati, formato = 'vittorie'){

@@ -159,13 +159,13 @@ export default {
       help: 'Vince chi arriva per primo a questi punti. Con 5000 la partita dura la metà.' },
     combinazioni: { default: 'base', values: ['base', 'ricche'], label: 'Quali combinazioni fanno punti?', advanced: false,
       names: { base: 'Solo 1, 5 e tris (di solito)', ricche: 'Anche scala, tre coppie e quattro uguali' },
-      help: 'Di solito, ogni 1 vale 100 punti e ogni 5 ne vale 50. Tre dadi uguali valgono 100 volte il numero (tre 1 valgono 1.000). La scala da 1 a 6 e le tre coppie valgono 1.500; quattro dadi uguali valgono il doppio del tris, cinque il quadruplo e sei otto volte il tris.' },
+      help: 'Di solito ogni 1 vale 100 punti e ogni 5 ne vale 50. Tre dadi uguali valgono 100 volte il numero (tre 1 valgono 1.000). La scala da 1 a 6 e le tre coppie valgono 1.500. Quattro dadi uguali valgono il doppio del tris, cinque il quadruplo e sei otto volte il tris.' },
     entrata: { default: 0, values: [0, 350, 500, 1000], label: 'Quanti punti servono per entrare?', advanced: true,
       names: { 0: 'Nessuno (di solito)', 350: '350', 500: '500', 1000: '1000' },
-      help: 'Per segnare i primi punti devi raggiungere questa soglia in un solo turno. Finché non ci riesci, dopo aver messo da parte i dadi puoi solo rilanciare.' },
+      help: 'Per segnare i primi punti devi arrivare a questi punti in un solo turno. Finché non ci riesci, dopo aver messo da parte i dadi puoi solo rilanciare.' },
     ultimoGiro: { default: 'no', values: ['no', 'si'], label: 'Ultimo turno per gli altri?', advanced: true,
       names: { no: 'No: vince il primo che arriva (di solito)', si: 'Sì: un turno a testa per superarlo' },
-      help: 'Quando un giocatore raggiunge il punteggio finale, gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.' },
+      help: 'Quando uno arriva ai punti della partita, gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.' },
   },
 
   setup({ seats, options, rng }){
@@ -220,7 +220,7 @@ export default {
       if (Object.keys(action).length !== 2 || !Array.isArray(ind) || !ind.length || ind.some((i, k) => !Number.isInteger(i) || i < 0 || i >= s.lancio.length || (k && i <= ind[k - 1])))
         throw new RuleError('Scegli i dadi da mettere da parte tra quelli del lancio.');
       const valori = ind.map((i) => s.lancio[i]), punti = puntiDi(valori, s.options);
-      if (!punti) throw new RuleError('Puoi mettere da parte solo i dadi che danno punti: gli 1, i 5 e le combinazioni.');
+      if (!punti) throw new RuleError('Puoi mettere da parte solo i dadi che fanno punti: gli 1, i 5 e le combinazioni.');
       if (inOrdine(s.lancio, ind).some((x, k) => x !== ind[k])) throw new RuleError('Tra due dadi uguali metti da parte quello più a sinistra.');
       const rimasti = s.lancio.length - ind.length, manoPiena = rimasti === 0;
       s.presi = ind.slice();

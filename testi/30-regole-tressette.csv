@@ -1,10 +1,10 @@
 ﻿id,dove,tipo,testo,nuovo,note
-30-regole-tressette#127853b6,Regole · Tressette,regola da ricordare,"Devi rispondere al seme. Se non ce l’hai, giochi quello che vuoi, ma non prendi.",,
+30-regole-tressette#06e990df,Regole · Tressette,regola da ricordare,"Si deve rispondere al seme. Chi non ce l’ha gioca la carta che vuole, ma non prende.",,
 30-regole-tressette#4ae0ab24,Regole · Tressette,riga dell’esempio,Non hai spade: il tre di coppe non prende.,,"una riga sola, al massimo 12 parole"
 30-regole-tressette#0dc3c11c,Regole · Tressette,nome nell’esempio,Anna,,compare 2 volte
 30-regole-tressette#b44892b7,Regole · Tressette,nome nell’esempio,Tu,,compare 2 volte
-30-regole-tressette#8a6126aa,Regole · Tressette,passo con l’icona,Hai 10 carte. Non c’è briscola.,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-tressette#4a65390a,Regole · Tressette,passo con l’icona,"Rispondi al seme, se ce l’hai.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tressette#d9dbd785,Regole · Tressette,passo con l’icona,Ognuno ha 10 carte. Non c’è briscola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-tressette#33eea6c8,Regole · Tressette,passo con l’icona,Chi ha il seme deve rispondere.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
 30-regole-tressette#53ea434b,Regole · Tressette,passo con l’icona,Prende la carta più alta del primo seme.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-tressette#aa861be6,Regole · Tressette,passo con l’icona,"In 2, dopo ogni presa si pesca dal monte.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-tressette#4f054120,Regole · Tressette,passo con l’icona,Vince chi arriva a 31.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
@@ -15,33 +15,32 @@
 30-regole-tressette#97c08737,Regole · Tressette,voce della tabellina,Napoletana,,poche parole: sta sotto un disegno piccolo | compare 2 volte
 30-regole-tressette#3edd4068,Regole · Tressette,voce della tabellina,"Tre assi, tre due o tre tre",,poche parole: sta sotto un disegno piccolo
 30-regole-tressette#059db667,Regole · Tressette,voce della tabellina,Tutti e quattro,,poche parole: sta sotto un disegno piccolo
-30-regole-tressette#df78b9c3,Regole · Tressette,regola,Ogni giocatore ha 10 carte. Non c’è briscola: vince la presa la carta più alta del seme giocato per primo.,,regola: circa 20 parole al massimo
-30-regole-tressette#31dba31a,Regole · Tressette,regola,"Rispondi al seme, se puoi. Altrimenti giochi qualsiasi carta senza fare presa. In 2 si pesca dopo ogni presa.",,regola: circa 20 parole al massimo
-30-regole-tressette#156a4a96,Regole · Tressette,regola,"Contano assi, tre, due, figure, ultima presa e accuse. Vince chi raggiunge 31 punti.",,regola: circa 20 parole al massimo
+30-regole-tressette#2e644021,Regole · Tressette,regola,Ognuno ha 10 carte. Non c’è briscola: prende la carta più alta del seme giocato per primo.,,regola: circa 20 parole al massimo
+30-regole-tressette#8941a4ed,Regole · Tressette,regola,"Si deve rispondere al seme. Chi non ce l’ha gioca la carta che vuole, ma non prende. In 2 si pesca dal monte dopo ogni presa.",,regola: circa 20 parole al massimo
+30-regole-tressette#23c60197,Regole · Tressette,regola,"Contano assi, tre, due, figure e l’ultima presa, più le accuse. Vince chi arriva a 31.",,regola: circa 20 parole al massimo
 30-regole-tressette#d884b8cc,Regole · Tressette,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
-30-regole-tressette#9bb2104a,Regole · Tressette,regola,Mazzo da 40 carte.,,regola: circa 20 parole al massimo
+30-regole-tressette#b8d37467,Regole · Tressette,regola,Si usa il mazzo da 40 carte.,,regola: circa 20 parole al massimo
 30-regole-tressette#51eeaf75,Regole · Tressette,regola,"In 4 si gioca a coppie fisse, con 10 carte a testa.",,regola: circa 20 parole al massimo
-30-regole-tressette#87530ef3,Regole · Tressette,regola,In 2 si hanno 10 carte a testa e un monte: dopo ogni presa si pesca.,,regola: circa 20 parole al massimo
-30-regole-tressette#90cd602b,Regole · Tressette,regola,Comincia chi è dopo il mazziere.,,regola: circa 20 parole al massimo
+30-regole-tressette#7c363bfd,Regole · Tressette,regola,In 2 ognuno ha 10 carte e c’è un monte: dopo ogni presa si pesca.,,regola: circa 20 parole al massimo
+30-regole-tressette#bdcb4f4d,Regole · Tressette,regola,Comincia chi viene dopo il mazziere.,,regola: circa 20 parole al massimo
 30-regole-tressette#dcea6779,Regole · Tressette,titolo di regola,Chi prende,,titolo: da 1 a 3 parole
 30-regole-tressette#cd1c00ad,Regole · Tressette,regola,Non c’è briscola.,,regola: circa 20 parole al massimo
 30-regole-tressette#2d253845,Regole · Tressette,regola,Prende la carta più alta del seme giocato per primo.,,regola: circa 20 parole al massimo
-30-regole-tressette#b9741127,Regole · Tressette,regola,"Devi rispondere al seme, se ce l’hai.",,regola: circa 20 parole al massimo
-30-regole-tressette#c7aac15d,Regole · Tressette,regola,"Se non ce l’hai, giochi la carta che vuoi, ma non prendi.",,regola: circa 20 parole al massimo
-30-regole-tressette#c1324528,Regole · Tressette,regola,"Anna gioca il 5 di spade. Senza spade, giochi il tre di coppe, ma non fai presa.",,regola: circa 20 parole al massimo
+30-regole-tressette#e162b38b,Regole · Tressette,regola,"Chi non ce l’ha gioca la carta che vuole, ma non prende.",,regola: circa 20 parole al massimo
+30-regole-tressette#dbf2cb2a,Regole · Tressette,regola,"Anna gioca il 5 di spade. Tu non hai spade e giochi il tre di coppe: non prendi, anche se il tre è la carta più forte.",,regola: circa 20 parole al massimo
 30-regole-tressette#264b39bc,Regole · Tressette,regola,"Danno punti in più. Si fanno al proprio turno, prima di giocare la carta.",,regola: circa 20 parole al massimo
 30-regole-tressette#6481b792,Regole · Tressette,regola,In 4 si fanno solo alla prima presa.,,regola: circa 20 parole al massimo
-30-regole-tressette#e2c58360,Regole · Tressette,regola,"In 2, fai le accuse alla prima presa. Dopo ogni pesca, valgono solo quelle con la carta appena pescata.",,regola: circa 20 parole al massimo
-30-regole-tressette#4318fff6,Regole · Tressette,regola,"Tre assi, tre due o tre tre: 3 punti. Tutti e quattro: 4 punti.",,regola: circa 20 parole al massimo
-30-regole-tressette#140148d4,Regole · Tressette,regola,"Napoletana (asso, due e tre dello stesso seme): 3 punti.",,regola: circa 20 parole al massimo
+30-regole-tressette#d30a8c68,Regole · Tressette,regola,"In 2 si fanno alla prima presa. Poi, dopo ogni pesca, valgono solo le accuse con la carta appena pescata.",,regola: circa 20 parole al massimo
+30-regole-tressette#b413b6c7,Regole · Tressette,regola,"Tre assi, tre due o tre tre valgono 3 punti. Tutti e quattro valgono 4 punti.",,regola: circa 20 parole al massimo
+30-regole-tressette#70af7fcf,Regole · Tressette,regola,"La napoletana (asso, due e tre dello stesso seme) vale 3 punti.",,regola: circa 20 parole al massimo
 30-regole-tressette#47cbcc06,Regole · Tressette,regola,Di solito le segna il tavolo da solo.,,regola: circa 20 parole al massimo
 30-regole-tressette#a3fb62d3,Regole · Tressette,titolo di regola,In quattro,,titolo: da 1 a 3 parole
 30-regole-tressette#f6ec2ff9,Regole · Tressette,regola,Si gioca a coppie fisse.,,regola: circa 20 parole al massimo
-30-regole-tressette#cd75831e,Regole · Tressette,regola,"Chi apre la presa può fare un segnale al compagno: busso, striscio o volo.",,regola: circa 20 parole al massimo
+30-regole-tressette#275484f7,Regole · Tressette,regola,"Chi gioca per primo in una presa può fare un segnale al compagno: busso, striscio o volo.",,regola: circa 20 parole al massimo
 30-regole-tressette#b6213418,Regole · Tressette,titolo di regola,Punti e fine,,titolo: da 1 a 3 parole
-30-regole-tressette#546d99c7,Regole · Tressette,regola,"L’asso vale 1 punto; tre, due, re, cavallo e fante valgono un terzo ciascuno.",,regola: circa 20 parole al massimo
+30-regole-tressette#b4935d2c,Regole · Tressette,regola,"L’asso vale 1 punto. Tre, due, re, cavallo e fante valgono un terzo di punto ciascuno.",,regola: circa 20 parole al massimo
 30-regole-tressette#eb535ed9,Regole · Tressette,regola,L’ultima presa vale 1 punto.,,regola: circa 20 parole al massimo
-30-regole-tressette#71efcb75,Regole · Tressette,regola,"Ogni smazzata vale 11 punti. I terzi avanzati non contano: con 5 e 2/3, segni 5.",,regola: circa 20 parole al massimo
+30-regole-tressette#ad5ce5db,Regole · Tressette,regola,In una smazzata ci sono 11 punti: i terzi che avanzano non si contano. Con 5 punti e 2/3 se ne contano 5.,,regola: circa 20 parole al massimo
 30-regole-tressette#dc0f530f,Regole · Tressette,regola,Di solito si gioca fino in fondo: non ci si chiama fuori prima.,,regola: circa 20 parole al massimo
 30-regole-tressette#0e2f272d,Regole · Tressette,regola,"Dalla più forte: tre, due, asso, re, cavallo, fante, 7, 6, 5, 4.",,regola: circa 20 parole al massimo
 30-regole-tressette#a576c019,Regole · Tressette,parola del gioco,Busso,,

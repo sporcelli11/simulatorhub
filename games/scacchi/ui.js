@@ -30,7 +30,7 @@ const ha = (st, tipo) => (st?.legal || []).some((a) => a.type === tipo);
 const scelta = (sel) => (sel && typeof sel === 'object' && sel.da ? sel : null);
 
 const MOTIVO = { matto: 'Scacco matto', abbandono: 'L’altro ha abbandonato', stallo: 'Stallo: chi deve muovere non ha mosse', materiale: 'Nessuno può più dare matto',
-  accordo: 'Patta d’accordo', ripetizione: 'La stessa posizione tre volte', '50-mosse': '50 mosse senza prese e senza pedoni' };
+  accordo: 'Patta d’accordo', ripetizione: 'La stessa posizione tre volte', '50-mosse': '50 mosse senza prese e senza muovere pedoni' };
 
 function giocatore(st, seat){
   const v = st.view, turno = v.turn === seat, col = v.colori[seat];

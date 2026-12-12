@@ -3,7 +3,7 @@
 10-gioco-domino#fdf97ebf,Domino · scelte prima del via,opzione (domanda),Chi non può giocare…,,domanda breve
 10-gioco-domino#f2301307,Domino · scelte prima del via,opzione (scelta),Pesca dal mucchio,,
 10-gioco-domino#748a24b5,Domino · scelte prima del via,opzione (scelta),Passa (gioco a blocco),,
-10-gioco-domino#66c068d0,Domino · scelte prima del via,opzione (spiegazione),"Con la regola della pesca, chi non ha la tessera giusta pesca dal mucchio finché può giocare; le ultime due tessere restano coperte. Nella variante a blocco non si pesca: chi non può giocare passa.",,
+10-gioco-domino#a20015df,Domino · scelte prima del via,opzione (spiegazione),"Con «Pesca dal mucchio», chi non può giocare pesca finché non trova una tessera che attacca. Le ultime due tessere restano coperte. Nel gioco a blocco non si pesca: chi non può giocare passa.",,
 10-gioco-domino#2b44303e,Domino · scelte prima del via,opzione (domanda),A quanti punti si vince?,,domanda breve
 10-gioco-domino#b30064b4,Domino · scelte prima del via,opzione (scelta),50 punti,,
 10-gioco-domino#bbe0e940,Domino · scelte prima del via,opzione (scelta),61 punti,,
@@ -13,7 +13,7 @@
 10-gioco-domino#fb4cc33f,Domino · scelte prima del via,opzione (domanda),Chi comincia la prima mano?,,domanda breve
 10-gioco-domino#79888530,Domino · scelte prima del via,opzione (scelta),Si tira a sorte,,
 10-gioco-domino#14865d2f,Domino · scelte prima del via,opzione (scelta),Chi ha il doppio più alto,,
-10-gioco-domino#04877e3c,Domino · scelte prima del via,opzione (spiegazione),"Si decide a sorte chi comincia: può giocare qualsiasi tessera. Se invece parte chi ha il doppio più alto, deve giocare proprio quel doppio. Dalla mano successiva comincia il giocatore seguente.",,
+10-gioco-domino#05542541,Domino · scelte prima del via,opzione (spiegazione),"Se si tira a sorte, chi comincia gioca la tessera che vuole. Se comincia chi ha il doppio più alto, deve giocare quel doppio. Dalla mano dopo comincia il giocatore seguente.",,
 10-gioco-domino#c1c2b9f9,Domino · regole del motore,errore,La partita è finita.,,
 10-gioco-domino#8023902b,Domino · regole del motore,errore,La mano è finita: ora si danno le tessere.,,
 10-gioco-domino#a4018cde,Domino · regole del motore,errore,Non è il tuo turno.,,

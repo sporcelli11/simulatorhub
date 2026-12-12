@@ -131,7 +131,7 @@ export default {
       const chips = scelte.map((a) => (a.punti != null
         ? `<button class="chip bc-chiama" type="button" data-act="chiama-2-${a.punti}" aria-label="Chiama il due a ${a.punti} punti">Due a ${a.punti}</button>`
         : `<button class="chip bc-chiama" type="button" data-act="chiama-${a.rank}" aria-label="Chiama ${VALORE[a.rank]}">${Maiuscola(VALORE[a.rank])}</button>`)).join('');
-      return `${momento(base ? 'Tocca a te: più punti, o passi' : 'Tocca a te: chiami o passi', { turno: true, nastro: false })}<div class="bc-scelte" role="group" aria-label="Chiamate">${chips}</div>${azioni([`<button class="btn chiaro" type="button" data-act="passo">Passo</button>`])}${carte}`;
+      return `${momento(base ? 'Tocca a te: alzi i punti o passi' : 'Tocca a te: chiami o passi', { turno: true, nastro: false })}<div class="bc-scelte" role="group" aria-label="Chiamate">${chips}</div>${azioni([`<button class="btn chiaro" type="button" data-act="passo">Passo</button>`])}${carte}`;
     }
     const cards = mano.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, sel) })).join('');
     const scelta = mio && sel && mano.includes(sel) ? mosseDi(st, sel) : null;

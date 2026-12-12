@@ -10,32 +10,32 @@
 10-gioco-sette-e-mezzo#93b2a33d,Sette e mezzo · scelte prima del via,opzione (scelta),10 gettoni,,
 10-gioco-sette-e-mezzo#39622e70,Sette e mezzo · scelte prima del via,opzione (scelta),20 gettoni,,
 10-gioco-sette-e-mezzo#8d0b693b,Sette e mezzo · scelte prima del via,opzione (scelta),50 gettoni,,
-10-gioco-sette-e-mezzo#a180c611,Sette e mezzo · scelte prima del via,opzione (spiegazione),Gettoni di gioco senza valore: ogni mano ne mette in gioco uno. Servono solo per la classifica.,,
+10-gioco-sette-e-mezzo#17c94667,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Sono gettoni di gioco, senza valore: a ogni mano ne metti uno. Servono solo per la classifica.",,
 10-gioco-sette-e-mezzo#2fd3d1cb,Sette e mezzo · scelte prima del via,opzione (domanda),Quante mani?,,domanda breve
 10-gioco-sette-e-mezzo#5f0da8dd,Sette e mezzo · scelte prima del via,opzione (scelta),10 mani,,
 10-gioco-sette-e-mezzo#86cde6f1,Sette e mezzo · scelte prima del via,opzione (scelta),20 mani,,
 10-gioco-sette-e-mezzo#36356ff1,Sette e mezzo · scelte prima del via,opzione (scelta),Finché volete,,
-10-gioco-sette-e-mezzo#95099d5a,Sette e mezzo · scelte prima del via,opzione (spiegazione),Finché volete: la partita la chiude il banco o il capotavola dal riepilogo di una mano.,,
+10-gioco-sette-e-mezzo#e81d30ab,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Con «Finché volete» la partita la chiude il banco o il capotavola, dal riepilogo di una mano.",,
 10-gioco-sette-e-mezzo#e6b139e9,Sette e mezzo · scelte prima del via,opzione (domanda),vince il banco,,domanda breve | compare 2 volte
 10-gioco-sette-e-mezzo#42cdfc4a,Sette e mezzo · scelte prima del via,opzione (domanda),A parità con il banco,,domanda breve
 10-gioco-sette-e-mezzo#2e5e9d47,Sette e mezzo · scelte prima del via,opzione (scelta),Vince il banco,,compare 2 volte
 10-gioco-sette-e-mezzo#738c0da6,Sette e mezzo · scelte prima del via,opzione (scelta),Ognuno tiene il suo gettone,,
-10-gioco-sette-e-mezzo#c286273d,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Con gli stessi punti del banco: di solito vince il banco; con l’altra scelta nessuno cede il suo gettone.",,
+10-gioco-sette-e-mezzo#e980e25b,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Se fai gli stessi punti del banco, di solito vince il banco. Con l’altra scelta ognuno tiene il suo gettone.",,
 10-gioco-sette-e-mezzo#019a9a59,Sette e mezzo · scelte prima del via,opzione (domanda),sette e figura,,domanda breve | compare 2 volte
 10-gioco-sette-e-mezzo#6d9e7d37,Sette e mezzo · scelte prima del via,opzione (domanda),Sette e mezzo reale,,domanda breve
 10-gioco-sette-e-mezzo#9bbf98a2,Sette e mezzo · scelte prima del via,opzione (scelta),Sette e una figura,,
 10-gioco-sette-e-mezzo#62031ae4,Sette e mezzo · scelte prima del via,opzione (scelta),Sette e figura dello stesso seme,,
-10-gioco-sette-e-mezzo#5132df81,Sette e mezzo · scelte prima del via,opzione (spiegazione),Il reale (sette e mezzo con due carte) vale doppio e fa passare il banco a chi lo fa.,,
+10-gioco-sette-e-mezzo#d7487930,Sette e mezzo · scelte prima del via,opzione (spiegazione),Il reale è un sette e mezzo fatto con due carte: vale doppio e chi lo fa prende il banco.,,
 10-gioco-sette-e-mezzo#33998c08,Sette e mezzo · scelte prima del via,opzione (domanda),da 1 a 7,,domanda breve | compare 2 volte
 10-gioco-sette-e-mezzo#999f5c04,Sette e mezzo · scelte prima del via,opzione (domanda),La matta da sola vale,,domanda breve
 10-gioco-sette-e-mezzo#09c34dfb,Sette e mezzo · scelte prima del via,opzione (scelta),Da 1 a 7,,
 10-gioco-sette-e-mezzo#b1108bb9,Sette e mezzo · scelte prima del via,opzione (scelta),Mezzo punto,,
-10-gioco-sette-e-mezzo#5373b5b9,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Il re di denari, se è la tua unica carta, vale quanto ti conviene oppure solo mezzo punto.",,
+10-gioco-sette-e-mezzo#78540a9f,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Se il re di denari è la tua unica carta, può valere quanto ti conviene oppure solo mezzo punto.",,
 10-gioco-sette-e-mezzo#6b8b4e9c,Sette e mezzo · scelte prima del via,opzione (domanda),Prima carta 3 o 4: si cambia?,,domanda breve
 10-gioco-sette-e-mezzo#816c52fd,Sette e mezzo · scelte prima del via,opzione (scelta),No,,
 10-gioco-sette-e-mezzo#12cf6671,Sette e mezzo · scelte prima del via,opzione (scelta),Solo il 4,,
 10-gioco-sette-e-mezzo#3ada8904,Sette e mezzo · scelte prima del via,opzione (scelta),Il 3 e il 4,,
-10-gioco-sette-e-mezzo#0528f16c,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Se la tua carta coperta è un 4 (o un 3), al tuo turno, prima di chiedere carta, puoi cambiarla con una del mazzo. Quella che cambi la vede solo il banco, gli altri a fine mano.",,
+10-gioco-sette-e-mezzo#20ed25ed,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Se la tua carta coperta è un quattro (o un tre), al tuo turno puoi cambiarla con una del mazzo, prima di chiedere carta. La carta che cambi la vede solo il banco, gli altri la vedono a fine mano.",,
 10-gioco-sette-e-mezzo#c1c2b9f9,Sette e mezzo · regole del motore,errore,La partita è finita.,,
 10-gioco-sette-e-mezzo#5536ed04,Sette e mezzo · regole del motore,errore,Ora non si mettono gettoni.,,
 10-gioco-sette-e-mezzo#f6bde7e2,Sette e mezzo · regole del motore,errore,In questa mano non metti gettoni.,,
@@ -46,7 +46,7 @@
 10-gioco-sette-e-mezzo#ec6e6240,Sette e mezzo · regole del motore,errore,Il mazzo è finito: non si chiedono altre carte.,,
 10-gioco-sette-e-mezzo#97475cc8,Sette e mezzo · regole del motore,errore,La mano non è ancora finita.,,
 10-gioco-sette-e-mezzo#6c8bf9e9,Sette e mezzo · regole del motore,errore,Le carte della prossima mano le dà il banco.,,
-10-gioco-sette-e-mezzo#aa190ff6,Sette e mezzo · regole del motore,errore,La partita la chiude il banco o chi ha aperto il tavolo.,,
+10-gioco-sette-e-mezzo#ef7b8e0b,Sette e mezzo · regole del motore,errore,La partita la chiude il banco o il capotavola.,,
 10-gioco-sette-e-mezzo#52d762f3,Sette e mezzo · regole del motore,errore,Questa mossa non esiste nel Sette e mezzo.,,
 10-gioco-sette-e-mezzo#c6c4b38b,Sette e mezzo · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-sette-e-mezzo#ad8b5e5d,Sette e mezzo · partita,etichetta,1 gettone,,

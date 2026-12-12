@@ -198,22 +198,22 @@ export default {
     // La chiave interna resta `monete` (stati salvati e prove); nei testi sono «gettoni» (CLAUDE.md: mai denaro).
     monete: { default: 20, values: [10, 20, 50], advanced: false,
       label: 'Gettoni a testa', names: { 10: '10 gettoni', 20: '20 gettoni', 50: '50 gettoni' },
-      help: 'Gettoni di gioco senza valore: ogni mano ne mette in gioco uno. Servono solo per la classifica.' },
+      help: 'Sono gettoni di gioco, senza valore: a ogni mano ne metti uno. Servono solo per la classifica.' },
     mani: { default: 10, values: [10, 20, 0], advanced: false,
       label: 'Quante mani?', names: { 10: '10 mani', 20: '20 mani', 0: 'Finché volete' },
-      help: 'Finché volete: la partita la chiude il banco o il capotavola dal riepilogo di una mano.' },
+      help: 'Con «Finché volete» la partita la chiude il banco o il capotavola, dal riepilogo di una mano.' },
     pari: { default: 'vince il banco', values: ['vince il banco', OPT.pariRimborso], advanced: true,
       label: 'A parità con il banco', names: { 'vince il banco': 'Vince il banco', [OPT.pariRimborso]: 'Ognuno tiene il suo gettone' },
-      help: 'Con gli stessi punti del banco: di solito vince il banco; con l’altra scelta nessuno cede il suo gettone.' },
+      help: 'Se fai gli stessi punti del banco, di solito vince il banco. Con l’altra scelta ognuno tiene il suo gettone.' },
     reale: { default: 'sette e figura', values: ['sette e figura', OPT.stessoSeme], advanced: true,
       label: 'Sette e mezzo reale', names: { 'sette e figura': 'Sette e una figura', [OPT.stessoSeme]: 'Sette e figura dello stesso seme' },
-      help: 'Il reale (sette e mezzo con due carte) vale doppio e fa passare il banco a chi lo fa.' },
+      help: 'Il reale è un sette e mezzo fatto con due carte: vale doppio e chi lo fa prende il banco.' },
     mattaDaSola: { default: 'da 1 a 7', values: ['da 1 a 7', OPT.mattaMezzo], advanced: true,
       label: 'La matta da sola vale', names: { 'da 1 a 7': 'Da 1 a 7', [OPT.mattaMezzo]: 'Mezzo punto' },
-      help: 'Il re di denari, se è la tua unica carta, vale quanto ti conviene oppure solo mezzo punto.' },
+      help: 'Se il re di denari è la tua unica carta, può valere quanto ti conviene oppure solo mezzo punto.' },
     cambio: { default: CAMBIO.no, values: [CAMBIO.no, CAMBIO.quattro, CAMBIO.treQuattro], advanced: true,
       label: 'Prima carta 3 o 4: si cambia?', names: { [CAMBIO.no]: 'No', [CAMBIO.quattro]: 'Solo il 4', [CAMBIO.treQuattro]: 'Il 3 e il 4' },
-      help: 'Se la tua carta coperta è un 4 (o un 3), al tuo turno, prima di chiedere carta, puoi cambiarla con una del mazzo. Quella che cambi la vede solo il banco, gli altri a fine mano.' },
+      help: 'Se la tua carta coperta è un quattro (o un tre), al tuo turno puoi cambiarla con una del mazzo, prima di chiedere carta. La carta che cambi la vede solo il banco, gli altri la vedono a fine mano.' },
   },
 
   setup({ seats, options, rng }){
@@ -285,7 +285,7 @@ export default {
     if (type === 'avanti' || type === 'chiudi'){
       if (s.phase !== 'riepilogo') throw new RuleError('La mano non è ancora finita.', 'turno');
       if (type === 'avanti' && seat !== s.banco) throw new RuleError('Le carte della prossima mano le dà il banco.', 'turno');
-      if (type === 'chiudi' && seat !== s.banco && seat !== 0) throw new RuleError('La partita la chiude il banco o chi ha aperto il tavolo.', 'turno');
+      if (type === 'chiudi' && seat !== s.banco && seat !== 0) throw new RuleError('La partita la chiude il banco o il capotavola.', 'turno');
       if (type === 'chiudi' || lastHand(s)){ s.phase = 'over'; s.turn = null; return s; }
       let b = s.summary.passa ?? s.banco;
       while (s.chips[b] <= 0) b = (b + 1) % s.n;                        // banco senza monete: passa al primo che ne ha

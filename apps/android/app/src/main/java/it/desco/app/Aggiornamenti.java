@@ -65,7 +65,7 @@ public final class Aggiornamenti {
   private void scarica() {
     if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
       new AlertDialog.Builder(act)
-          .setMessage("Per aggiornare, consenti a Desco di installare app: tocca «Consenti», attiva l'interruttore, torna qui e tocca di nuovo «Aggiorna».")
+          .setMessage("Per aggiornare, Desco deve poter installare app. Tocca «Consenti», accendi l’interruttore, torna qui e tocca di nuovo «Aggiorna».")
           .setPositiveButton("Consenti", (d, i) -> act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.getPackageName()))))
           .setNegativeButton("Annulla", null)
           .show();

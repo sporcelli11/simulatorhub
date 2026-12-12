@@ -417,7 +417,7 @@ function perche(s, p, mossa){
   const lasciato = reLasciato(p);
   disfa(p, quasi[0], u);
   if (lasciato) return s.scacco ? 'Il tuo re è sotto scacco: devi difenderlo.' : 'Così il tuo re resterebbe sotto scacco.';
-  if (mPromo(quasi[0])) return 'Scegli il pezzo per la promozione: donna, torre, alfiere o cavallo.';
+  if (mPromo(quasi[0])) return 'Scegli che pezzo diventa il pedone: donna, torre, alfiere o cavallo.';
   return 'Questa mossa ora non si può fare.';
 }
 
@@ -433,7 +433,7 @@ function apply(stato, posto, mossa){
       return s;
     case 'patta': {
       const motivo = pattaDisponibile(s);
-      if (!motivo || !uguali(mossa, { type: 'patta' })) throw new RuleError('Non puoi chiedere la patta adesso. Puoi farlo solo se la stessa posizione si è ripetuta tre volte oppure se sono state giocate 50 mosse senza prese né mosse di pedone.');
+      if (!motivo || !uguali(mossa, { type: 'patta' })) throw new RuleError('Ora non puoi chiedere la patta. La chiedi solo se la stessa posizione è tornata tre volte, o dopo 50 mosse senza prese e senza muovere pedoni.');
       chiudi(s, motivo, null, { richiesta: posto });
       return s;
     }

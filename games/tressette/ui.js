@@ -122,7 +122,7 @@ function summaryHTML(st, { title = true } = {}){
   const fuori = v.fuori ? `<p class="ts-nota ts-fuori-esito">${esc(fuoriText(st))} Le carte ancora in mano non contano.</p>` : '';
   const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-    ${accuseFine(st)}${fuori}<p class="ts-nota">Valore delle carte: l’asso vale 1 punto; il tre, il due e le figure valgono un terzo di punto ciascuno. I terzi che avanzano non si contano.</p>${tie}`;
+    ${accuseFine(st)}${fuori}<p class="ts-nota">L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo di punto l’uno. I terzi che avanzano non si contano.</p>${tie}`;
   const prese = title && !st.me && v.phase !== 'play' ? preseHTML(st, partiDi(v), { tv: true, coppie: v.seats === 4, fanno: 'contano' }) : '';
   return `<div class="ts-riepilogo${prese ? ' con-prese' : ''}">${title ? `<h3 class="ts-titolo">Smazzata ${s.deal}</h3>` : ''}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella, { aperta: title })}${prese}</div>`;
 }

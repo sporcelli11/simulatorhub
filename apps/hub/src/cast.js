@@ -162,17 +162,17 @@ export function castHelp(code, why = ''){
   const android = suAndroid() && !conSdk();
   d.innerHTML = `<form method="dialog" class="foglio-chiudi"><button class="btn icona" aria-label="Chiudi">${ICON.chiudi}</button></form>
     <h2 id="aiuto-tv-titolo">Trasmetti il tavolo sulla TV</h2>
-    ${why === 'nessuna' ? '<p class="avviso errore">Non trovo TV o Chromecast. Assicurati che siano accesi e collegati alla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
+    ${why === 'nessuna' ? '<p class="avviso errore">Non trovo TV o Chromecast. Controlla che siano accesi e sulla stessa rete Wi‑Fi di questo dispositivo.</p>' : ''}
     ${android ? `<div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
       ${dispositivi(['Chrome sul computer'])}
-      <p>Chrome su Android non può trasmettere questa pagina. Sul computer, apri questo indirizzo con Chrome, seleziona ⋮ > Trasmetti e scegli la TV.</p>
+      <p>Chrome su Android non può trasmettere questa pagina. Sul computer apri questo indirizzo con Chrome, scegli ⋮ › Trasmetti e poi la TV.</p>
       ${code ? `<p class="indirizzo-tv"><code>${tvUrl(code).replace(/^https?:\/\//, '')}</code></p>` : ''}
       ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo, mentre le tue carte restano sul telefono.')}</div>`
     : `<div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
       ${dispositivi(conSdk() ? ['Chrome su Android'] : ['Chrome sul computer'])}
       <p>Tocca «Collega la TV» e scegli la TV.</p>
       ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo, mentre le tue carte restano sul telefono.')}
-      ${castSupported() ? '' : '<p class="nota">Questo browser non permette di trasmettere una singola pagina. Apri il tavolo con Chrome.</p>'}</div>`}
+      ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina sola. Apri il tavolo con Chrome.</p>'}</div>`}
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>
       ${dispositivi(android ? ['Android', 'iPhone', 'iPad'] : ['iPhone', 'iPad', 'Mac'])}
       <p>Su questi dispositivi il browser può solo duplicare lo schermo intero.</p>

@@ -208,13 +208,13 @@ test('scelte del tavolo che non sono regole (regola: false): il Cucù con «Ognu
   const foglio = testo(regoleHTML('cucu', { opzioni: { girata: ognuno } }));
   assert.match(foglio, /In questa partita si usano le regole classiche\./);
   assert.ok(!/Le regole di questa partita/.test(foglio));
-  const iTavolo = foglio.indexOf('Le scelte del tavolo non modificano le regole:');
+  const iTavolo = foglio.indexOf('Le scelte del tavolo non cambiano le regole:');
   assert.ok(iTavolo > foglio.indexOf('Vite a testa: 3 vite'), 'dopo le regole');
   assert.ok(foglio.indexOf('Le carte a fine mano: Ognuno gira la sua') > iTavolo, 'la scelta in uso, a parte');
   assert.match(testo(regoleHTML('cucu', { opzioni: { girata: ognuno, vite: 5 } })), /Le regole di questa partita:/);
   // la pagina delle regole fuori dal tavolo: anche lì a parte, con tutti e due i valori
   const pagina = testo(regoleHTML('cucu'));
-  assert.ok(pagina.indexOf('Le carte a fine mano: Si girano da sole di solito') > pagina.indexOf('Le scelte del tavolo non modificano le regole:'));
+  assert.ok(pagina.indexOf('Le carte a fine mano: Si girano da sole di solito') > pagina.indexOf('Le scelte del tavolo non cambiano le regole:'));
   assert.match(pagina, /Si girano da sole di solito · Ognuno gira la sua/, 'al tocco, tutti e due i valori');
 });
 

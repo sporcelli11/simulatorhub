@@ -157,13 +157,13 @@ export default {
   options: {
     gioco: { default: 'pesca', values: ['pesca', 'blocco'], advanced: false,
       label: 'Chi non può giocare…', names: { pesca: 'Pesca dal mucchio', blocco: 'Passa (gioco a blocco)' },
-      help: 'Con la regola della pesca, chi non ha la tessera giusta pesca dal mucchio finché può giocare; le ultime due tessere restano coperte. Nella variante a blocco non si pesca: chi non può giocare passa.' },
+      help: 'Con «Pesca dal mucchio», chi non può giocare pesca finché non trova una tessera che attacca. Le ultime due tessere restano coperte. Nel gioco a blocco non si pesca: chi non può giocare passa.' },
     punti: { default: 100, values: [50, 61, 100, 150], advanced: false,
       label: 'A quanti punti si vince?', names: { 50: '50 punti', 61: '61 punti', 100: '100 punti', 150: '150 punti' },
       help: 'Chi vince la mano segna i punti delle tessere rimaste agli altri. Di solito si gioca fino a 100 punti in due e a 61 in tre o quattro.' },
     apertura: { default: 'sorte', values: ['sorte', 'doppio'], advanced: true,
       label: 'Chi comincia la prima mano?', names: { sorte: 'Si tira a sorte', doppio: 'Chi ha il doppio più alto' },
-      help: 'Si decide a sorte chi comincia: può giocare qualsiasi tessera. Se invece parte chi ha il doppio più alto, deve giocare proprio quel doppio. Dalla mano successiva comincia il giocatore seguente.' },
+      help: 'Se si tira a sorte, chi comincia gioca la tessera che vuole. Se comincia chi ha il doppio più alto, deve giocare quel doppio. Dalla mano dopo comincia il giocatore seguente.' },
   },
 
   setup({ seats, options, rng }){

@@ -433,6 +433,6 @@ function perche(s, posto, da, d){
   if (t < 1 && !tutteInCasa(w.a)) return 'Puoi togliere le pedine solo quando sono tutte in casa.';
   if (t < 0 && !puo(w, q, d)) return 'Con un dado più alto si toglie solo la pedina più lontana.';
   const altri = s.resto.filter((x) => x !== d);
-  if (altri.length && massimo(w, s.resto) === 1) return 'Puoi giocare un dado solo: tocca al più alto.';
-  return 'Così non potresti usare tutti i dadi: se si può, vanno giocati tutti.';
+  if (altri.length && massimo(w, s.resto) === 1) return 'Puoi giocare un solo dado: devi usare il più alto.';
+  return 'Così non usi tutti i dadi. Se si può, vanno giocati tutti.';
 }

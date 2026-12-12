@@ -3,11 +3,11 @@
 10-gioco-solitario#abf0c110,Solitario · scelte prima del via,opzione (domanda),Quante carte giri dal tallone?,,domanda breve
 10-gioco-solitario#83c75a9e,Solitario · scelte prima del via,opzione (scelta),Una carta,,
 10-gioco-solitario#65a3da4a,Solitario · scelte prima del via,opzione (scelta),Tre carte,,
-10-gioco-solitario#27101bf2,Solitario · scelte prima del via,opzione (spiegazione),Con tre carte giochi solo quella sopra: è più difficile.,,
+10-gioco-solitario#3386fec9,Solitario · scelte prima del via,opzione (spiegazione),"Se ne giri tre, giochi solo quella sopra: è più difficile.",,
 10-gioco-solitario#bf576213,Solitario · scelte prima del via,opzione (domanda),Quante volte passi il tallone?,,domanda breve
 10-gioco-solitario#a2100bdf,Solitario · scelte prima del via,opzione (scelta),Quante vuoi,,
 10-gioco-solitario#825079f8,Solitario · scelte prima del via,opzione (scelta),Tre volte,,
-10-gioco-solitario#a294169c,Solitario · scelte prima del via,opzione (spiegazione),"Finito il tallone rigiri il pozzo e ricominci. Con tre volte, dopo il terzo passaggio non si rigira più.",,
+10-gioco-solitario#7b975b53,Solitario · scelte prima del via,opzione (spiegazione),"Quando il tallone finisce, rigiri il pozzo e ricominci. Con «Tre volte», dopo il terzo passaggio non lo rigiri più.",,
 10-gioco-solitario#c1c2b9f9,Solitario · regole del motore,errore,La partita è finita.,,
 10-gioco-solitario#a4018cde,Solitario · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-solitario#0644782e,Solitario · regole del motore,errore,Hai finito i passaggi del tallone.,,

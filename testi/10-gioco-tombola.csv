@@ -8,7 +8,7 @@
 10-gioco-tombola#b04f12ce,Tombola · scelte prima del via,opzione (scelta),3 cartelle,,
 10-gioco-tombola#c9b1728f,Tombola · scelte prima del via,opzione (scelta),4 cartelle,,
 10-gioco-tombola#b1e2b3c7,Tombola · scelte prima del via,opzione (scelta),6 cartelle,,
-10-gioco-tombola#523fa1ac,Tombola · scelte prima del via,opzione (spiegazione),"Più cartelle, più numeri da seguire. Con 6 hai tutti i 90 numeri.",,
+10-gioco-tombola#42b5d3a7,Tombola · scelte prima del via,opzione (spiegazione),Con più cartelle hai più numeri da seguire. Con 6 hai tutti i 90 numeri.,,
 10-gioco-tombola#65160257,Tombola · scelte prima del via,opzione (domanda),Dopo la tombola,,domanda breve
 10-gioco-tombola#702ecead,Tombola · scelte prima del via,opzione (scelta),Si finisce,,
 10-gioco-tombola#39c5618f,Tombola · scelte prima del via,opzione (scelta),Si continua per il tombolino,,
@@ -16,7 +16,7 @@
 10-gioco-tombola#51cb1b24,Tombola · scelte prima del via,opzione (domanda),Premi sulla stessa riga?,,domanda breve
 10-gioco-tombola#8a8f04ee,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti",,
 10-gioco-tombola#c45eff20,Tombola · scelte prima del via,opzione (scelta),"No, il premio dopo su un’altra riga",,
-10-gioco-tombola#99758aaa,Tombola · scelte prima del via,opzione (spiegazione),No: chi fa un premio su una riga non può fare il premio subito dopo sulla stessa riga di quella cartella.,,
+10-gioco-tombola#c1cac8c6,Tombola · scelte prima del via,opzione (spiegazione),"No: se fai un premio su una riga, il premio dopo non puoi farlo sulla stessa riga di quella cartella.",,
 10-gioco-tombola#c1c2b9f9,Tombola · regole del motore,errore,La partita è finita.,,
 10-gioco-tombola#f2e9e906,Tombola · regole del motore,errore,I numeri li estrae solo chi tiene il banco.,,
 10-gioco-tombola#55a1c64d,Tombola · partita,etichetta,Ambo,,

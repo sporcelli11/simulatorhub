@@ -113,7 +113,7 @@ export default {
     // Quante cartelle: «La Tombola!» da una a tre [da fonte], Wikipedia numero variabile (02-benchmark-regole.md §3.8).
     cartelle: { default: 2, values: [1, 2, 3, 4, 6], advanced: false,
       label: 'Cartelle a testa', names: { 1: '1 cartella', 2: '2 cartelle', 3: '3 cartelle', 4: '4 cartelle', 6: '6 cartelle' },
-      help: 'Più cartelle, più numeri da seguire. Con 6 hai tutti i 90 numeri.' },
+      help: 'Con più cartelle hai più numeri da seguire. Con 6 hai tutti i 90 numeri.' },
     // Tradizione diffusa: dopo la tombola si continua per una seconda tombola più piccola, il «tombolino» («La Tombola!»:
     // facoltativo [da fonte], 02 §3.8).
     tombolino: { default: false, values: [false, true], advanced: false,
@@ -121,7 +121,7 @@ export default {
       help: 'Con il tombolino si gioca ancora per una seconda tombola.' },
     stessaRiga: { default: true, values: [true, false], advanced: true,
       label: 'Premi sulla stessa riga?', names: { true: 'Sì, tutti', false: 'No, il premio dopo su un’altra riga' },
-      help: 'No: chi fa un premio su una riga non può fare il premio subito dopo sulla stessa riga di quella cartella.' },
+      help: 'No: se fai un premio su una riga, il premio dopo non puoi farlo sulla stessa riga di quella cartella.' },
   },
 
   setup({ seats, options, rng }){

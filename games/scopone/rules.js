@@ -126,10 +126,10 @@ export default {
     carte: { default: 10, values: [10, 9], advanced: false,
       label: 'Come si danno le carte?',
       names: { 10: '10 a testa, tavola vuota (scopone scientifico)', 9: '9 a testa e 4 in tavola' },
-      help: 'Con 10 carte la prima mossa non prende niente; con 9 si comincia con quattro carte da prendere.' },
+      help: 'Con 10 carte chi gioca per primo non può prendere niente. Con 9 si comincia con 4 carte in tavola.' },
     punti: { default: 11, values: [11, 16, 21], advanced: false,
       label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
-      help: 'Più punti, partita più lunga.' },
+      help: 'Con più punti si gioca più a lungo.' },
     // re bello e napola: le stesse opzioni della Scopa (games/scopa/rules.js), dove sta anche il conto
     reBello: OPZIONE_RE_BELLO,
     napola: OPZIONE_NAPOLA,
@@ -141,7 +141,7 @@ export default {
       help: 'Cambia qualcosa solo se in un seme hai preso soltanto figure.' },
     treRe: { default: true, values: [true, false], advanced: true, when: { options: { carte: 9 } },
       label: 'Tre o quattro re in tavola?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
-      help: 'Vale solo con 9 carte a testa, quando ci sono carte in tavola: con tre o quattro re si rimescola e si ridà.' },
+      help: 'Vale solo con 9 carte a testa, quando ci sono carte in tavola: con tre o quattro re si rimescola e si ridanno le carte.' },
   },
 
   setup({ seats, options, rng }){

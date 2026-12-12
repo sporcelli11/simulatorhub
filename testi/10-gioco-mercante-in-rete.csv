@@ -42,16 +42,16 @@
 10-gioco-mercante-in-rete#03840cd3,Mercante in fiera · scelte prima del via,opzione (scelta),30 gettoni,,
 10-gioco-mercante-in-rete#8d0b693b,Mercante in fiera · scelte prima del via,opzione (scelta),50 gettoni,,
 10-gioco-mercante-in-rete#09344cc3,Mercante in fiera · scelte prima del via,opzione (scelta),100 gettoni,,
-10-gioco-mercante-in-rete#f2995dc1,Mercante in fiera · scelte prima del via,opzione (spiegazione),Gettoni di gioco senza valore: servono per l’asta e per la classifica.,,
+10-gioco-mercante-in-rete#71e8d486,Mercante in fiera · scelte prima del via,opzione (spiegazione),Sono gettoni di gioco senza valore. Servono per l’asta e per la classifica.,,
 10-gioco-mercante-in-rete#a3c1ee14,Mercante in fiera · scelte prima del via,opzione (domanda),Gettoni che ognuno mette nei premi,,domanda breve
 10-gioco-mercante-in-rete#7a9f8867,Mercante in fiera · scelte prima del via,opzione (scelta),5 gettoni,,
 10-gioco-mercante-in-rete#93b2a33d,Mercante in fiera · scelte prima del via,opzione (scelta),10 gettoni,,
-10-gioco-mercante-in-rete#1ec4796d,Mercante in fiera · scelte prima del via,opzione (spiegazione),"All’inizio ognuno mette questi gettoni nei premi; le aste li fanno crescere.",,
+10-gioco-mercante-in-rete#af513310,Mercante in fiera · scelte prima del via,opzione (spiegazione),All’inizio ognuno mette questi gettoni nei premi. Poi le aste li fanno crescere.,,
 10-gioco-mercante-in-rete#e9d10fe1,Mercante in fiera · scelte prima del via,opzione (domanda),Quante carte premio?,,domanda breve
 10-gioco-mercante-in-rete#8f756289,Mercante in fiera · scelte prima del via,opzione (scelta),3 premi,,
 10-gioco-mercante-in-rete#a752b3b6,Mercante in fiera · scelte prima del via,opzione (scelta),4 premi,,
 10-gioco-mercante-in-rete#14ac8ecc,Mercante in fiera · scelte prima del via,opzione (scelta),5 premi,,
-10-gioco-mercante-in-rete#da63da87,Mercante in fiera · scelte prima del via,opzione (spiegazione),"Più premi: più persone prendono qualcosa, ma ogni premio è più piccolo.",,
+10-gioco-mercante-in-rete#571186fd,Mercante in fiera · scelte prima del via,opzione (spiegazione),"Con più premi più persone prendono qualcosa, ma ogni premio è più piccolo.",,
 10-gioco-mercante-in-rete#69c05f13,Mercante in fiera · scelte prima del via,opzione (domanda),Come si danno le carte?,,domanda breve
 10-gioco-mercante-in-rete#a59cc3ac,Mercante in fiera · scelte prima del via,opzione (scelta),"In parti uguali, con l’asta",,
 10-gioco-mercante-in-rete#2c754581,Mercante in fiera · scelte prima del via,opzione (scelta),"Il più possibile, anche senza asta",,
@@ -80,7 +80,7 @@
 10-gioco-mercante-in-rete#c6c4b38b,Mercante in fiera · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-mercante-in-rete#ad8b5e5d,Mercante in fiera · partita,etichetta,1 gettone,,
 10-gioco-mercante-in-rete#686fabed,Mercante in fiera · partita,etichetta,1 carta,,
-10-gioco-mercante-in-rete#a1e18842,Mercante in fiera · partita,frase,"Gettoni di gioco, senza valore.",,
+10-gioco-mercante-in-rete#905f965d,Mercante in fiera · partita,frase,"Sono gettoni di gioco, senza valore.",,
 10-gioco-mercante-in-rete#37406bfe,Mercante in fiera · partita,etichetta,{1}° premio,,Lascia {1}: il programma ci mette un valore. {1} = v.prizes.length - index
 10-gioco-mercante-in-rete#a4a8d2d5,Mercante in fiera · partita,etichetta,premio,,
 10-gioco-mercante-in-rete#9b092da3,Mercante in fiera · partita,etichetta,gettone,,
@@ -109,7 +109,7 @@
 10-gioco-mercante-in-rete#65e68bb9,Mercante in fiera · partita,frase,Non era di nessuno,,
 10-gioco-mercante-in-rete#57d46695,Mercante in fiera · partita,etichetta,{1} incassa,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, p.seat)"
 10-gioco-mercante-in-rete#9a880078,Mercante in fiera · partita,frase,Non è di nessuno: {1} divisi tra tutti,,Lascia {1}: il programma ci mette un valore. {1} = coinsText(p.amount)
-10-gioco-mercante-in-rete#c4142d95,Mercante in fiera · partita,frase,Non è di nessuno: {1} passano al premio successivo,,Lascia {1}: il programma ci mette un valore. {1} = coinsText(p.amount)
+10-gioco-mercante-in-rete#5d85293b,Mercante in fiera · partita,frase,Non è di nessuno: {1} passano al prossimo premio,,Lascia {1}: il programma ci mette un valore. {1} = coinsText(p.amount)
 10-gioco-mercante-in-rete#908b7717,Mercante in fiera · partita,etichetta,di nessuno,,compare 3 volte
 10-gioco-mercante-in-rete#e79c9cab,Mercante in fiera · partita,etichetta,per ora,,
 10-gioco-mercante-in-rete#ff9d2610,Mercante in fiera · partita,etichetta,{1} in gioco,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(n)
@@ -156,6 +156,6 @@
 10-gioco-mercante-in-rete#4cd5624d,Mercante in fiera · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-mercante-in-rete#11acc8f7,Mercante in fiera · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, r.winners[0]) | titolo: al massimo 3 parole"
 10-gioco-mercante-in-rete#4348a164,Mercante in fiera · partita,voce per lettore di schermo,"{1}° premio, {2}: {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = count - p.index · {2} = nomeFigura(p.card) · {3} = p.seat != null ? `${who(st, p.seat)}, ${coinsText(p.amount)}` : 'di n… | si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#cd9a13e1,Mercante in fiera · partita,frase,Il premio senza padrone è diviso tra tutti,,
+10-gioco-mercante-in-rete#b4b7cc20,Mercante in fiera · partita,frase,Il premio senza padrone si divide tra tutti,,
 10-gioco-mercante-in-rete#e68277a3,Mercante in fiera · partita,voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#166c6e48,Mercante in fiera · partita,etichetta,Premi,,

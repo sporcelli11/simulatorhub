@@ -24,10 +24,10 @@ export const TESTI = Object.freeze({
     'I dati stanno in Europa. Non li vendiamo.',
   ] },
   termini: { titolo: 'Termini', punti: [
-    'L’account è facoltativo e serve almeno 14 anni.',
+    'L’account è facoltativo. Servono almeno 14 anni.',
     'Su Desco non si gioca con denaro reale. I Descoin si ottengono giocando e non possono essere convertiti in denaro.',
     'Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.',
-    'Se usi nomi offensivi o tieni comportamenti scorretti, possiamo chiudere il tuo account.',
+    'Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.',
     'Le pagine delle regole spiegano le regole tradizionali dei giochi.',
   ] },
 });
@@ -81,7 +81,7 @@ function moduloEmail(){
     <input id="conto-email" name="email" type="email" autocomplete="email" inputmode="email" required value="${esc(s.email)}">
     ${chiaveTurnstile() ? '<div class="conto-umano"></div>' : ''}
     ${errore}<button class="btn" type="submit">Mandami il codice</button></form>
-    <p class="nota">Ti mandiamo un codice di 6 cifre. La prima volta crea l’account.</p>
+    <p class="nota">Ti mandiamo un codice di 6 cifre. La prima volta crea anche l’account.</p>
     <p class="altri-link"><button class="link" type="button" data-act="conto-password">Entra con la password</button></p>`;
 }
 function moduloCodice(){
@@ -199,7 +199,7 @@ export function moduloConto(f, err){
   }
   if (tipo === 'conto-password'){
     const chi = f.elements.chi.value.trim(), password = f.elements.password.value;
-    if (!chi || !password){ fine(); err('Scrivi email (o nome utente) e password.'); return true; }
+    if (!chi || !password){ fine(); err('Scrivi l’email (o il nome utente) e la password.'); return true; }
     const email = chi.includes('@');
     chiama(email ? '/api/auth/sign-in/email' : '/api/auth/sign-in/username', email ? { email: chi.toLowerCase(), password } : { username: chi, password }).then((r) => {
       fine();

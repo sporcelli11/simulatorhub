@@ -6,25 +6,25 @@
 35-prova-comune#05e5e5b7,Giro di prova · comune,frase,Tocca di nuovo a te.,,
 35-prova-comune#7283fb7a,Giro di prova · comune,frase,{1} {2} preso {3} con {4}.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = Maiuscola(chi) · {2} = chi === 'tu' ? 'hai' : 'ha' · {3} = elenco(l.take) · {4} = la(l.card)"
 35-prova-comune#58d86975,Giro di prova · comune,frase,{1} {2} lasciato in tavola {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = Maiuscola(chi) · {2} = chi === 'tu' ? 'hai' : 'ha' · {3} = la(l.card)"
-35-prova-comune#32e6b757,Giro di prova · comune,frase,"Asso 1 punto; tre, due e figure un terzo.",,
+35-prova-comune#4aa708c0,Giro di prova · comune,frase,"L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo.",,
 35-prova-comune#2681be41,Giro di prova · comune,etichetta,e mezzo,,
-35-prova-comune#079e531b,Giro di prova · comune,frase,Tu tieni il banco: gli altri giocano prima di te e tu giochi per ultimo. Ogni giocatore ha già messo in gioco un gettone.,,
+35-prova-comune#c0af1a16,Giro di prova · comune,frase,Tu tieni il banco: gli altri giocano prima e tu per ultimo. Ognuno ha già messo in gioco un gettone.,,
 35-prova-comune#61491550,Giro di prova · comune,frase,"L’asso vale 1 punto, le carte dal 2 al 7 valgono il loro numero e le figure mezzo punto. Se superi sette e mezzo, sballi.",,
 35-prova-comune#028adcd6,Giro di prova · comune,frase,"Tocca a te. Hai {1}: è poco, chiedi una carta.",,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
 35-prova-comune#5beed6cd,Giro di prova · comune,frase,Hai {1}: fermati.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st)) | compare 2 volte
 35-prova-comune#0c9c80ec,Giro di prova · comune,frase,Ora hai {1}: chiedi ancora.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
 35-prova-comune#81708ece,Giro di prova · comune,frase,Ora hai {1}: fermati.,,Lascia {1}: il programma ci mette un valore. {1} = numero(totale(st))
-35-prova-comune#9f794b61,Giro di prova · comune,frase,"{1} Chi ha più punti del banco riceve un gettone, gli altri lo cedono.",,Lascia {1}: il programma ci mette un valore. {1} = t > 7.5 ? 'Hai sballato: dai un gettone a chi è rimasto in gioco.' : …
+35-prova-comune#8bed1543,Giro di prova · comune,frase,"{1} Chi ha più punti del banco prende un gettone, gli altri lo danno.",,Lascia {1}: il programma ci mette un valore. {1} = t > 7.5 ? 'Hai sballato: dai un gettone a chi è rimasto in gioco.' : …
 35-prova-comune#e1c3fe47,Giro di prova · comune,frase,Hai sballato: dai un gettone a chi è rimasto in gioco.,,
 35-prova-comune#bde6aaae,Giro di prova · comune,frase,Hai {1}.,,Lascia {1}: il programma ci mette un valore. {1} = numero(t)
 35-prova-comune#d5b6ef33,Giro di prova · comune,frase,I gettoni non hanno valore: servono solo a tenere il conto. Dopo 10 mani vince chi ne ha di più.,,
 35-prova-comune#48141b56,Giro di prova · comune,frase,Hai 13 carte. Devi fare scale dello stesso seme e tris.,,
 35-prova-comune#4a48a0ce,Giro di prova · comune,frase,Ogni turno comincia pescando. Pesca dal tallone.,,
-35-prova-comune#c6bc5c3d,Giro di prova · comune,frase,La prima volta che cali devi aprire: giochi che valgono almeno 40 punti.,,
+35-prova-comune#f13d3052,Giro di prova · comune,frase,La prima volta che cali devi aprire con giochi che valgono almeno 40 punti.,,
 35-prova-comune#f32c27c3,Giro di prova · comune,frase,"Il turno finisce con uno scarto. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-comune#6a3eb993,Giro di prova · comune,frase,"Giocano gli altri: pescano, calano se possono, scartano.",,
-35-prova-comune#fe4c6853,Giro di prova · comune,frase,Chi scarta l’ultima carta chiude la mano. Gli altri sommano i punti delle carte rimaste in mano: chi raggiunge 101 punti viene eliminato.,,
-35-prova-comune#22002cb6,Giro di prova · comune,frase,Le tue figure. Qui tutti vedono le figure di tutti.,,
+35-prova-comune#d777e770,Giro di prova · comune,frase,Chi scarta l’ultima carta chiude la mano. Gli altri contano i punti delle carte rimaste in mano: chi arriva a 101 punti è fuori.,,
+35-prova-comune#7d75adef,Giro di prova · comune,frase,Queste sono le tue figure. Qui tutti vedono le figure di tutti.,,
 35-prova-comune#cfe7fb0a,Giro di prova · comune,frase,Sei il mercante. Metti all’asta la carta avanzata.,,
 35-prova-comune#75540410,Giro di prova · comune,frase,Gli altri offrono gettoni.,,
 35-prova-comune#e80ec93b,Giro di prova · comune,frase,{1} offre {2}: aggiudica la carta.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, st.view.lot?.by)) · {2} = st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`"
@@ -36,21 +36,21 @@
 35-prova-comune#a31dacd4,Giro di prova · comune,etichetta,la perdi,,
 35-prova-comune#51701f4f,Giro di prova · comune,etichetta,la perde,,
 35-prova-comune#b9eb0c80,Giro di prova · comune,frase,Chi ha la figura uguale la perde.,,
-35-prova-comune#3b10a89f,Giro di prova · comune,frase,Alla fine si scoprono le carte premio. Chi possiede la carta dello stesso valore prende i gettoni. Vince chi ne raccoglie di più.,,
-35-prova-comune#0e38e9b4,Giro di prova · comune,frase,"Hai chiamato {1}. Il giocatore che ha quella carta è il tuo compagno, ma non si rivela: lo riconoscerai quando giocherà la carta.",,Lascia {1}: il programma ci mette un valore. {1} = c
+35-prova-comune#680f3132,Giro di prova · comune,frase,Alla fine si scoprono le carte premio. Chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.,,
+35-prova-comune#867836bc,Giro di prova · comune,frase,"Hai chiamato {1}. Chi ha quella carta è il tuo compagno, ma non lo dice: lo scopri quando la gioca.",,Lascia {1}: il programma ci mette un valore. {1} = c
 35-prova-comune#ffffe6db,Giro di prova · comune,frase,"{1} ha chiamato {2}. Ce l’hai tu: sei il suo compagno, ma non lo dici.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi · {2} = c"
 35-prova-comune#cf1131d7,Giro di prova · comune,frase,{1} ha chiamato {2}. Chi ha quella carta è il suo compagno segreto. Tu giochi contro di loro.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi · {2} = c"
 35-prova-comune#0849ff20,Giro di prova · comune,frase,"Si gioca in 5, con 8 carte a testa. Prima c’è l’asta: parli tu per primo.",,
-35-prova-comune#aaeb5d37,Giro di prova · comune,frase,Chiama l’asso. Il giocatore successivo deve chiamare una carta di valore più basso oppure passare.,,
+35-prova-comune#da4d542d,Giro di prova · comune,frase,"Chiama l’asso. Chi parla dopo di te deve chiamare una carta più bassa, oppure passare.",,
 35-prova-comune#e419cce1,Giro di prova · comune,frase,"Ora parlano gli altri quattro, uno alla volta.",,
-35-prova-comune#7513dd7b,Giro di prova · comune,frase,"{1} ha chiamato {2}, un valore più basso del tuo asso. Puoi passare: dopo aver passato, non potrai più fare un’offerta.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, o?.seat)) · {2} = VALE[o?.rank] === 'asso' ? 'l’asso' : `il ${VALE[o?.rank]}`"
+35-prova-comune#1de3f17d,Giro di prova · comune,frase,"{1} ha chiamato {2}, che è più basso del tuo asso. Puoi passare, ma chi passa non parla più.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, o?.seat)) · {2} = VALE[o?.rank] === 'asso' ? 'l’asso' : `il ${VALE[o?.rank]}`"
 35-prova-comune#22bddbe0,Giro di prova · comune,frase,L’asta va avanti finché resta uno solo. È lui che sceglie la briscola.,,
 35-prova-comune#02072801,Giro di prova · comune,frase,Hanno passato tutti: l’asta è tua. Scegli la briscola: {1}.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[a.suit]
 35-prova-comune#c1269578,Giro di prova · comune,frase,Esci tu. Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
-35-prova-comune#b81f3858,Giro di prova · comune,frase,"La presa va alla briscola più alta o, se non escono briscole, alla carta più alta del seme giocato per primo.",,
-35-prova-comune#18becca1,Giro di prova · comune,frase,Chi ha vinto l’asta e il suo compagno devono totalizzare almeno 61 punti su 120. Gli altri tre cercano di impedirglielo.,,
+35-prova-comune#9fc83051,Giro di prova · comune,frase,"Prende la briscola più alta. Se non escono briscole, prende la carta più alta del seme giocato per primo.",,
+35-prova-comune#ba420c51,Giro di prova · comune,frase,Chi ha vinto l’asta e il suo compagno devono fare almeno 61 punti su 120. Gli altri tre cercano di impedirlo.,,
 35-prova-comune#ce774879,Giro di prova · comune,frase,"È uscita la lettera {1}. Serve una parola per ogni riga, tutte con la {2}.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = st.view.lettera · {2} = st.view.lettera"
 35-prova-comune#90f97238,Giro di prova · comune,frase,"Scrivi un nome nella prima riga, poi tocca fuori.",,
 35-prova-comune#aff9edfb,Giro di prova · comune,etichetta,{1}runo,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lettera
-35-prova-comune#7bde558e,Giro di prova · comune,frase,Il primo a completare tutte le parole tocca «Finito»: gli altri si fermano e consegnano.,,
-35-prova-comune#45154e1a,Giro di prova · comune,frase,"Poi confrontate le parole: se più giocatori hanno scritto la stessa parola, ognuno riceve metà dei punti.",,
+35-prova-comune#cbaa4490,Giro di prova · comune,frase,Il primo che le ha scritte tutte tocca «Finito»: gli altri si fermano e consegnano.,,
+35-prova-comune#c8725455,Giro di prova · comune,frase,"Poi confrontate le parole. Se più giocatori hanno scritto la stessa parola, ognuno prende metà dei punti.",,

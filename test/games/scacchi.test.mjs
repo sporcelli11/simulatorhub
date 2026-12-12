@@ -191,7 +191,7 @@ test('scacchi: arrocco corto e lungo, con tutte le condizioni', () => {
 test('scacchi: promozione a donna, torre, alfiere o cavallo: quattro mosse distinte', () => {
   const s = statoDaFen('8/P7/8/8/8/8/8/k6K w - - 0 1');
   assert.deepEqual(mosseDa(s, 'a7'), PROMOZIONI.map((p) => ({ type: 'muovi', da: 'a7', a: 'a8', promo: p })));
-  rifiuta(s, 0, M('a7a8'), /promozione/);
+  rifiuta(s, 0, M('a7a8'), /che pezzo diventa il pedone/);
   rifiuta(s, 0, { type: 'muovi', da: 'a7', a: 'a8', promo: 'R' });
   rifiuta(s, 0, { type: 'muovi', da: 'a7', a: 'a8', promo: 'P' });
   const attesa = { D: ['BD', 'a8=D+'], T: ['BT', 'a8=T+'], A: ['BA', 'a8=A'], C: ['BC', 'a8=C'] };

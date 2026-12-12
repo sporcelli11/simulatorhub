@@ -94,10 +94,10 @@ export default {
   options: {
     gira: { default: 1, values: [1, 3], advanced: false,
       label: 'Quante carte giri dal tallone?', names: { 1: 'Una carta', 3: 'Tre carte' },
-      help: 'Con tre carte giochi solo quella sopra: è più difficile.' },
+      help: 'Se ne giri tre, giochi solo quella sopra: è più difficile.' },
     passaggi: { default: 0, values: [0, 3], advanced: true,
       label: 'Quante volte passi il tallone?', names: { 0: 'Quante vuoi', 3: 'Tre volte' },
-      help: 'Finito il tallone rigiri il pozzo e ricominci. Con tre volte, dopo il terzo passaggio non si rigira più.' },
+      help: 'Quando il tallone finisce, rigiri il pozzo e ricominci. Con «Tre volte», dopo il terzo passaggio non lo rigiri più.' },
   },
 
   setup({ options, rng }){
