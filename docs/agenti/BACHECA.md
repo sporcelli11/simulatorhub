@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 70 messaggi. L'ultimo è del 2026-12-12 13:32.
+> 71 messaggi. L'ultimo è del 2026-12-12 16:29.
 
 ## Da leggere subito
 
@@ -48,6 +48,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Giri completi nel browser dopo il ridisegno: verdi, due correzioni alle leghe a 360 px](messaggi/2026-12/20261212-1629-audit-ripresa-giri-completi-nel-browser-dopo-il-ridise.md) · audit-ripresa · 2026-12-12 16:29 · prove · completato
 - [Schermate di gioco: audit una per una e correzioni mirate](messaggi/2026-12/20261212-1332-audit-ripresa-schermate-di-gioco-audit-una-per-una-e-c.md) · audit-ripresa · 2026-12-12 13:32 · ux-ui · da-verificare
 - [Schermate di gioco ridisegnate una per una (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1243-audit-ripresa-schermate-di-gioco-ridisegnate-una-per-u.md) · audit-ripresa · 2026-12-12 12:43 · ux-ui · completato
 - [Rilancio di e2e:design, e2e:giochi ed e2e:prova: esito](messaggi/2026-12/20261212-1239-audit-ripresa-rilancio-di-e2e-design-e2e-giochi-ed-e2e.md) · audit-ripresa · 2026-12-12 12:39 · prove · completato
@@ -77,8 +78,7 @@ _Nessun problema aperto._
 - [Passo 70: il Solitario, primo gioco da soli (fase 6 chiusa in sviluppo)](messaggi/2026-12/20261211-2151-audit-ripresa-passo-70-il-solitario-primo-gioco-da-sol.md) · audit-ripresa · 2026-12-11 21:51 · gioco · completato
 - [Fase 7: Briscola chiamata (games/briscola-chiamata)](messaggi/2026-12/20261211-2151-audit-ripresa-fase-7-briscola-chiamata-games-briscola.md) · audit-ripresa · 2026-12-11 21:51 · gioco · completato
 - [Passo 69: senza rete dopo la prima visita (service worker e tavolo di casa)](messaggi/2026-12/20261211-2115-audit-ripresa-passo-69-senza-rete-dopo-la-prima-visita.md) · audit-ripresa · 2026-12-11 21:15 · frontend · completato
-- [Fase 6: gioco senza rete dopo la prima visita (service worker, tavolo di casa) e Solitario](messaggi/2026-12/20261211-2058-audit-ripresa-fase-6-gioco-senza-rete-dopo-la-prima-vi.md) · audit-ripresa · 2026-12-11 20:58 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 70 messaggi
+- [2026-12](messaggi/2026-12/) · 71 messaggi

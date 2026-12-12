@@ -1603,3 +1603,11 @@ sull'iniziale da 12 px dentro le pedine nuove, corrette e riprovate con `B9 --gi
 110 verdi), `e2e:design` 188 pagine, `e2e:giochi` 23 giochi; giro di prova dei cinque giochi toccati; audit visivo
 di Briscola chiamata e Trentuno (0 difetti). **Non rilanciati dopo l'ultima correzione del CSS**: `hub-partita`
 completo, `e2e:design`, `e2e:giochi`, `e2e:prova` completo, `e2e:hub`. Non verificato: telefoni e TV veri, iPhone.
+
+Giri completi rilanciati al commit 36999eb (richiesta di Sergio): `e2e:hub` otto su otto, `hub-partita` completo
+senza voci rosse, `e2e:design` 188 pagine, `e2e:giochi` 23 giochi, `e2e:prova` 72 passaggi, `hub-leghe` a 412 px:
+tutti verdi. `LARGO=360` delle leghe era rosso per due danni del carattere più largo, corretti: «Lega Desco · In
+arrivo» usciva di 4 px (titolo di sezione più stretto sotto i 23rem, `controlli.css`) e il codice della lega più
+largo («WWWWWW») andava a capo (`.codice-grande` da 12,5vw a 10,5vw). Dopo la correzione: `npm test` 1538, leghe a
+412 e a 360 px verdi; gli altri giri non rilanciati (il cambio tocca solo le leghe e i titoli di sezione sul
+telefono stretto). La prova delle leghe ora dice quale elemento esce di lato.

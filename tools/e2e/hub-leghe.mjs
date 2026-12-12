@@ -44,7 +44,9 @@ try {
   const foto = async (p, nome) => {
     await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming?.().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
     const largo = await p.evaluate(() => document.documentElement.scrollWidth);
-    ok(largo <= LARGO, `${nome}: la pagina esce di lato (${largo} px su ${LARGO})`);
+    // chi esce: gli elementi più profondi che passano il bordo destro (per trovare subito il colpevole)
+    const chi = largo <= LARGO ? '' : await p.evaluate((L) => [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > L + .5 && ![...e.children].some((c) => c.getBoundingClientRect().right > L + .5)).slice(0, 4).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${Math.round(e.getBoundingClientRect().right)}`).join(', '), LARGO);
+    ok(largo <= LARGO, `${nome}: la pagina esce di lato (${largo} px su ${LARGO}: ${chi})`);
     return p.screenshot({ path: `${OUT}leghe-${nome}-${LARGO}.png`, fullPage: true });
   };
   const anna = await telefono('a'.repeat(32)), bruno = await telefono('b'.repeat(32));

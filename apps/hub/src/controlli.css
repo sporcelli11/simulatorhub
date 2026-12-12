@@ -65,3 +65,10 @@ dialog#menu-tavolo .sezione > .riga-scelta { border-top: 1px solid var(--linea);
 .pillola:active, .chip:active, .livello-scelta:active, .mazzo-scelta:active, .scelta-lega:active > span { transform: scale(.95); }
 .voce:active { transform: scale(.98); }
 .pillola:disabled:active, .chip:disabled:active { transform: none; }
+
+/* telefono stretto: titolo della sezione, «i» ed etichetta di stato stanno su una riga («Lega Desco · In arrivo»
+   usciva di 4 px a 360) */
+@media (max-width: 23rem) {
+  .sezione-testa { gap: .5rem; }
+  .sezione-titolo .punto-i { margin-left: -.375rem; margin-right: -.375rem; }
+}
