@@ -2,7 +2,8 @@
 // simulano gli apparecchi veri (come procurarsi i motori: docs/qa/prova-su-telefoni-e-tv.md, «Simulare iPhone e TV»):
 // - WEBKIT=<percorso di pw_run.sh>: i telefoni girano in WebKit, il motore di Safari (su iPhone ogni browser usa
 //   WebKit), con lo schermo, la densità, il tocco e la firma di un iPhone 13. Un contesto è «di un telefono» se ha
-//   isMobile o hasTouch, oppure è largo meno di 700 px.
+//   isMobile o hasTouch, oppure è largo meno di 700 px. Un contesto con `android: true` (le prove che vogliono Chrome su
+//   Android: il Cast, l'app per Android) resta nel Chromium di base.
 // - TV_CHROMIUM=<percorso di chrome>: la TV (un contesto largo almeno 1600 px, non di un telefono) gira in un Chromium
 //   vecchio, per esempio il 94, il più vecchio delle TV Samsung che disegnano Desco da sole (CLAUDE.md: 94-108).
 // - TV_SCHERMO=1280x720: la TV è grande 1280×720 invece di 1920×1080 (le TV HD, e l'immagine che il telefono disegna per
@@ -33,7 +34,10 @@ export async function avvia(pw, launch = {}){
   const [w, h] = (process.env.TV_SCHERMO || '').split('x').map(Number);
   const aperti = [base, web, tv].filter(Boolean);
   const browser = {
-    async newContext(opts = {}){
+    async newContext({ android = false, ...opts } = {}){
+      // android: un telefono che è Android per forza (Chrome con il Cast, l'app Desco per Android, Samsung Internet):
+      // resta nel Chromium di base con la sua firma anche con WEBKIT
+      if (android) return base.newContext(opts);
       if (web && diTelefono(opts)) return web.newContext(comeIphone(pw, opts));
       if (diTv(opts)){
         const o = w && h ? { ...opts, viewport: { width: w, height: h } } : opts;
@@ -47,4 +51,15 @@ export async function avvia(pw, launch = {}){
   };
   if (web || tv || (w && h)) console.log(`motori: ${browser.descrizione}`);
   return browser;
+}
+
+/**
+ * Toglie la rete a un telefono nelle prove «senza rete» (dopo la prima visita, con il service worker). In Chromium si
+ * spegne la rete del contesto (setOffline). In WebKit lo spegnimento di Playwright ferma anche la pagina che darebbe il
+ * service worker («WebKit encountered an internal error»), mentre con il server spento davvero la pagina si riapre
+ * (provato il 13/12/2026): lì si spegne il server (srv di startDevServer). Solo quando il server non serve più.
+ */
+export async function senzaRete(ctx, srv){
+  if (ctx.browser()?.browserType().name() === 'webkit') await Promise.race([srv.close(), new Promise((r) => setTimeout(r, 3000))]);
+  else await ctx.setOffline(true);
 }

@@ -296,7 +296,7 @@ try {
 
   console.log('· Chrome su Android: il Cast SDK con il ricevitore «Desco» (6FCB88E9) e il codice del tavolo sul canale');
   {
-    const gino = await page({ ...devices['Pixel 7'] }, 'Gino', FAKE_SENDER);
+    const gino = await page({ ...devices['Pixel 7'], android: true }, 'Gino', FAKE_SENDER);
     // il Cast SDK finto: requestSession «si collega» subito e ricorda i messaggi
     await gino.route('https://www.gstatic.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: `
       window.__cast = { opzioni: null, messaggi: [] };
@@ -320,7 +320,7 @@ try {
   console.log('· app Desco per Android: «TV» chiede all\'app la lista degli schermi (ponte DescoApp) e la risposta «collegata» la segna');
   {
     const APP = () => { window.DescoApp = { collegaTv(c){ window.__chiesto = c; setTimeout(() => window.__descoTv({ stato: 'collegata', codice: c, nome: '[TV] Prova' }), 50); }, scollegaTv(){ window.__scollegata = true; }, versione: () => '0.1.0' }; };
-    const ugo = await page({ ...devices['Pixel 7'] }, 'Ugo', APP);
+    const ugo = await page({ ...devices['Pixel 7'], android: true }, 'Ugo', APP);
     const c = await apriConTv(ugo, 'briscola', 'Ugo');
     await ugo.click('.salotto [data-act="dove"][data-val="tv"]');
     await ugo.waitForFunction(() => window.__chiesto);
@@ -330,7 +330,7 @@ try {
 
   console.log('· Android senza Cast (Samsung Internet): il foglio dà l\'indirizzo da aprire sul computer');
   {
-    const lia = await page({ ...devices['Pixel 7'] }, 'Lia');
+    const lia = await page({ ...devices['Pixel 7'], android: true }, 'Lia');
     await lia.route('https://www.gstatic.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: 'setTimeout(() => window.__onGCastApiAvailable(false));' }));
     const c = await apriConTv(lia, 'scopa', 'Lia');
     await lia.click('.salotto [data-act="dove"][data-val="tv"]');

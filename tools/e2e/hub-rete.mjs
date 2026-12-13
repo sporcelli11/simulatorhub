@@ -98,6 +98,16 @@ const galleria = () => {
     const b = document.querySelector('.avviso-rete')?.textContent.trim(); if (b && window.__barre.at(-1) !== b) window.__barre.push(b);
   }).observe(document, { childList: true, subtree: true, characterData: true });
 };
+/** La rete di un contesto, da spegnere e riaccendere. In Chromium basta setOffline. In WebKit (WEBKIT, lib/motori.mjs)
+ *  setOffline ferma le pagine e le GET ma non i WebSocket: il telefono «senza rete» si ricollegava al tavolo in un
+ *  attimo (visto il 13/12/2026). Lì, finché la rete manca, i collegamenti nuovi al tavolo si chiudono appena aperti
+ *  (routeWebSocket), come succede su un telefono vero senza rete. Da chiamare prima di aprire la pagina. */
+async function rete(ctx){
+  if (ctx.browser()?.browserType().name() !== 'webkit') return { spegni: () => ctx.setOffline(true), accendi: () => ctx.setOffline(false) };
+  let spenta = false;
+  await ctx.routeWebSocket((u) => /\/api\/tavoli\/[A-Z]{5}\/ws$/.test(u.pathname), (ws) => { if (spenta) ws.close({ code: 4000, reason: 'senza rete' }); else ws.connectToServer(); });
+  return { spegni: async () => { spenta = true; await ctx.setOffline(true); }, accendi: async () => { spenta = false; await ctx.setOffline(false); } };
+}
 const page = async (opts, label, prepara) => {
   const ctx = await browser.newContext(opts);
   await ctx.addInitScript(sveglia);
@@ -128,9 +138,12 @@ const nonTrovato = (p) => p.evaluate(() => /Tavolo non trovato/.test(document.bo
 const hash = (p) => new URL(p.url()).hash;
 try {
   const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'tv');
-  const anna = await page({ ...devices['Pixel 7'] }, 'anna');
+  let reteAnna = null;
+  const anna = await page({ ...devices['Pixel 7'] }, 'anna', async (ctx) => { reteAnna = await rete(ctx); });
   let stradaBruno = null;
-  const bruno = await page({ ...devices['Pixel 7'] }, 'bruno', async (ctx) => { stradaBruno = await strada(ctx); });
+  // senza service worker: in WebKit (WEBKIT, lib/motori.mjs) le GET di una pagina che il service worker controlla
+  // sfuggono a ctx.route, e la GET al tavolo della strada morta arrivava al tavolo (visto il 13/12/2026)
+  const bruno = await page({ ...devices['Pixel 7'], serviceWorkers: 'block' }, 'bruno', async (ctx) => { stradaBruno = await strada(ctx); });
 
   step('Anna apre una briscola, la TV si collega, Bruno entra con il codice');
   await anna.goto(`${srv.url}/#/gioca`); await anna.click('[data-apri="briscola"]'); await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
@@ -176,11 +189,11 @@ try {
   assert.ok(toccaA('Bruno'), 'la rete cade quando tocca a Bruno');
 
   step(`buco di rete per ${SENZA_RETE_MS / 1000} s: la TV perde il Wi-Fi, il telefono di Anna entra in una galleria`);
-  const annaCtx = anna.context(), tvCtx = tv.context();
+  const tvCtx = tv.context();
   const segnoTV = [...tavolo.conns].map((c) => c.att.schermo).find(Boolean);
   assert.match(segnoTV || '', /^[0-9a-f]{16}$/, 'la TV manda il segno della pagina');
   await anna.evaluate(() => { window.__galleria = true; });
-  await annaCtx.setOffline(true); await tvCtx.setOffline(true);
+  await reteAnna.spegni(); await tvCtx.setOffline(true);
   // la rete chiude il collegamento di Anna (come un'antenna persa o un NAT che scade): al telefono arriva la chiusura
   for (const c of tavolo.conns) if (c.att.id === idDi('Anna')) c.ws.terminate();
   const tGiu = Date.now();
@@ -222,7 +235,7 @@ try {
   assert.ok(ricordati.includes(code), 'il tavolo resta tra gli ultimi aperti (niente dimenticaTavolo)');
 
   step('torna la rete: telefono e TV riprendono lo stesso tavolo');
-  await annaCtx.setOffline(false); await tvCtx.setOffline(false);
+  await reteAnna.accendi(); await tvCtx.setOffline(false);
   const t1 = Date.now();
   const rientro = (p) => p.waitForFunction(() => !document.querySelector('.avviso-rete'), null, { timeout: 10000, polling: 20 }).then(() => Date.now() - t1);
   const [rientroAnna, rientroTV] = await Promise.all([rientro(anna), rientro(tv)]);

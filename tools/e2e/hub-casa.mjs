@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
-import { avvia } from './lib/motori.mjs';
+import { avvia, senzaRete } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
@@ -26,7 +26,7 @@ try {
   const tenuti = await p.evaluate(async () => { const ks = await caches.keys(); const c = await caches.open(ks.find((k) => k.startsWith('desco-'))); return (await c.keys()).length; });
   check('i file della pagina sono da parte', tenuti >= 15, `${tenuti} file`);
 
-  await ctx.setOffline(true);
+  await senzaRete(ctx, srv);   // in WebKit si spegne il server (lib/motori.mjs)
   await p.reload();
   await p.waitForSelector('.gioca-home', { timeout: 15000 });
   check('senza rete la pagina si riapre', true);

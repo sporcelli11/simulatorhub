@@ -5,7 +5,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
-import { avvia } from './lib/motori.mjs';
+import { avvia, senzaRete } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
@@ -99,7 +99,7 @@ try {
   await p.goto(srv.url);
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await p.waitForFunction(() => navigator.serviceWorker.controller != null, null, { timeout: 15000 });
-  await ctx.setOffline(true);
+  await senzaRete(ctx, srv);   // in WebKit si spegne il server (lib/motori.mjs)
   await p.reload();
   await p.waitForSelector('.gioca-home', { timeout: 15000 });
   const casa = await apri(p);
