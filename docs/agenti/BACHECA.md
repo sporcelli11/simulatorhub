@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 83 messaggi. L'ultimo è del 2026-12-13 11:02.
+> 84 messaggi. L'ultimo è del 2026-12-13 15:18.
 
 ## Da leggere subito
 
@@ -18,7 +18,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Difetti rimasti delle schermate e regia visiva del tavolo su TV e computer, gioco per gioco](messaggi/2026-12/20261213-1102-audit-ripresa-difetti-rimasti-delle-schermate-e-regia.md) · audit-ripresa · 2026-12-13 11:02 · ux-ui · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Regia del tavolo su TV e computer per i 24 giochi, e gli ultimi difetti delle schermate](messaggi/2026-12/20261213-1518-audit-ripresa-regia-del-tavolo-su-tv-e-computer-per-i.md) · audit-ripresa · 2026-12-13 15:18 · ux-ui, gioco · da-verificare
 - [Spazi e posizioni, secondo giro: figura di fine partita sulla TV, guida del giro di prova, Scala 40 e Cucù](messaggi/2026-12/20261213-0441-audit-ripresa-spazi-e-posizioni-secondo-giro-figura-di.md) · audit-ripresa · 2026-12-13 04:41 · ux-ui · da-verificare
 - [Spazi, punteggiatura e posizioni: primo giro di correzioni su telefoni, computer e TV](messaggi/2026-12/20261213-0411-audit-ripresa-spazi-punteggiatura-e-posizioni-primo-gi.md) · audit-ripresa · 2026-12-13 04:11 · ux-ui · da-verificare
 - [Barra del tavolo: il nome del gioco non si taglia più, va a capo su due righe](messaggi/2026-12/20261213-0226-audit-ripresa-barra-del-tavolo-il-nome-del-gioco-non-s.md) · audit-ripresa · 2026-12-13 02:26 · frontend · da-verificare
@@ -55,7 +56,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
-- [Difetti rimasti delle schermate e regia visiva del tavolo su TV e computer, gioco per gioco](messaggi/2026-12/20261213-1102-audit-ripresa-difetti-rimasti-delle-schermate-e-regia.md) · audit-ripresa · 2026-12-13 11:02 · ux-ui · in-corso
+- [Regia del tavolo su TV e computer per i 24 giochi, e gli ultimi difetti delle schermate](messaggi/2026-12/20261213-1518-audit-ripresa-regia-del-tavolo-su-tv-e-computer-per-i.md) · audit-ripresa · 2026-12-13 15:18 · ux-ui, gioco · da-verificare
+- [Difetti rimasti delle schermate e regia visiva del tavolo su TV e computer, gioco per gioco](messaggi/2026-12/20261213-1102-audit-ripresa-difetti-rimasti-delle-schermate-e-regia.md) · audit-ripresa · 2026-12-13 11:02 · ux-ui · completato
 - [Spazi e posizioni, secondo giro: figura di fine partita sulla TV, guida del giro di prova, Scala 40 e Cucù](messaggi/2026-12/20261213-0441-audit-ripresa-spazi-e-posizioni-secondo-giro-figura-di.md) · audit-ripresa · 2026-12-13 04:41 · ux-ui · da-verificare
 - [Spazi, punteggiatura e posizioni: primo giro di correzioni su telefoni, computer e TV](messaggi/2026-12/20261213-0411-audit-ripresa-spazi-punteggiatura-e-posizioni-primo-gi.md) · audit-ripresa · 2026-12-13 04:11 · ux-ui · da-verificare
 - [Controllo di spazi, punteggiatura e posizione degli elementi su tutte le schermate e i formati](messaggi/2026-12/20261213-0226-audit-ripresa-controllo-di-spazi-punteggiatura-e-posiz.md) · audit-ripresa · 2026-12-13 02:26 · frontend · completato
@@ -84,8 +86,7 @@ _Nessun problema aperto._
 - [Da fare di Sergio, punto 5: «Come si gioca» sul telefono (icone sovrapposte, spazi, troppo testo)](messaggi/2026-12/20261212-0117-audit-ripresa-da-fare-di-sergio-punto-5-come-si-gioca.md) · audit-ripresa · 2026-12-12 01:17 · frontend · completato
 - [Da fare di Sergio, punti 1-4 (Cucù): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0117-audit-ripresa-da-fare-di-sergio-punti-1-4-cucu-fatti-i.md) · audit-ripresa · 2026-12-12 01:17 · gioco, frontend · da-verificare
 - [Passo 74: fase 12, cinque giochi da tavolo (24 giochi) e better-auth 1.7.29](messaggi/2026-12/20261212-0105-audit-ripresa-passo-74-fase-12-cinque-giochi-da-tavolo.md) · audit-ripresa · 2026-12-12 01:05 · gioco, frontend · completato
-- [Da fare di Sergio, punti 1-4: Cucù (pulsanti Sto e Cambio, tempi, vite, posti)](messaggi/2026-12/20261212-0105-audit-ripresa-da-fare-di-sergio-punti-1-4-cucu-pulsant.md) · audit-ripresa · 2026-12-12 01:05 · gioco, frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 83 messaggi
+- [2026-12](messaggi/2026-12/) · 84 messaggi
