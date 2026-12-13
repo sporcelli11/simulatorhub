@@ -36,6 +36,13 @@
 .tel-tavolo .do-posti { gap: 5px; }
 .tel-tavolo .do-posto { padding: .25em .5em; font-size: var(--fs-2); }
 .tel-tavolo .do-tanti .do-posto .conta-parola { display: none; }
+/* in tre o quattro sul telefono: i posti due per riga, senza la parola «Computer» (lo dice già la faccia), così la fila
+   delle tessere ha il suo spazio e non finisce sopra un posto; se proprio non basta, il tavolo scorre */
+.tel-tavolo .do { height: auto; min-height: 100%; overflow: visible; }
+.tel-tavolo .do-tanti .do-posti { display: grid; grid-template-columns: 1fr 1fr; }
+.tel-tavolo .do-tanti .do-posto { align-items: center; }
+.tel-tavolo .do-tanti .do-posto .chi { max-width: 100%; }
+.tel-tavolo .do-tanti .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
 .tel-tavolo .do-scoperte { --do-w: 6.4vw; }
 .do-mano { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 4px; }
 .do-mia { --do-w: min(27vw, 15vh); width: calc(var(--do-w) / 2); height: var(--do-w); flex-direction: column; cursor: pointer; opacity: .6; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-1) var(--curva); }

@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **5044 testi** in **83 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **5051 testi** in **83 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -89,7 +89,7 @@ applicati restano al loro posto.
 | [`07-account.csv`](07-account.csv) | Account | 51 |
 | [`08-tv-e-trasmissione.csv`](08-tv-e-trasmissione.csv) | Collega la TV | 25 |
 | [`09-altre-schermate.csv`](09-altre-schermate.csv) | Altre schermate | 32 |
-| [`10-gioco-asino.csv`](10-gioco-asino.csv) | Asino: partita, scelte prima del via, errori di mossa | 38 |
+| [`10-gioco-asino.csv`](10-gioco-asino.csv) | Asino: partita, scelte prima del via, errori di mossa | 39 |
 | [`10-gioco-backgammon.csv`](10-gioco-backgammon.csv) | Backgammon: partita, scelte prima del via, errori di mossa | 62 |
 | [`10-gioco-briscola.csv`](10-gioco-briscola.csv) | Briscola: partita, scelte prima del via, errori di mossa | 51 |
 | [`10-gioco-briscola-chiamata.csv`](10-gioco-briscola-chiamata.csv) | Briscola chiamata: partita, scelte prima del via, errori di mossa | 59 |
@@ -103,7 +103,7 @@ applicati restano al loro posto.
 | [`10-gioco-nomi-cose-citta.csv`](10-gioco-nomi-cose-citta.csv) | Nomi, cose, città: partita, scelte prima del via, errori di mossa | 71 |
 | [`10-gioco-oca.csv`](10-gioco-oca.csv) | Gioco dell’oca: partita, scelte prima del via, errori di mossa | 46 |
 | [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz delle feste: partita, scelte prima del via, errori di mossa | 513 |
-| [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 44 |
+| [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 45 |
 | [`10-gioco-scacchi.csv`](10-gioco-scacchi.csv) | Scacchi: partita, scelte prima del via, errori di mossa | 55 |
 | [`10-gioco-scala-40.csv`](10-gioco-scala-40.csv) | Scala 40: partita, scelte prima del via, errori di mossa | 122 |
 | [`10-gioco-scopa.csv`](10-gioco-scopa.csv) | Scopa: partita, scelte prima del via, errori di mossa | 67 |
@@ -111,7 +111,7 @@ applicati restano al loro posto.
 | [`10-gioco-sette-e-mezzo.csv`](10-gioco-sette-e-mezzo.csv) | Sette e mezzo: partita, scelte prima del via, errori di mossa | 117 |
 | [`10-gioco-solitario.csv`](10-gioco-solitario.csv) | Solitario: partita, scelte prima del via, errori di mossa | 44 |
 | [`10-gioco-tombola.csv`](10-gioco-tombola.csv) | Tombola: partita, scelte prima del via, errori di mossa | 47 |
-| [`10-gioco-trentuno.csv`](10-gioco-trentuno.csv) | Trentuno: partita, scelte prima del via, errori di mossa | 92 |
+| [`10-gioco-trentuno.csv`](10-gioco-trentuno.csv) | Trentuno: partita, scelte prima del via, errori di mossa | 96 |
 | [`10-gioco-tressette.csv`](10-gioco-tressette.csv) | Tressette: partita, scelte prima del via, errori di mossa | 90 |
 | [`20-catalogo.csv`](20-catalogo.csv) | Catalogo: nomi dei giochi, frasi brevi, famiglie | 107 |
 | [`30-regole-asino.csv`](30-regole-asino.csv) | Regole di Asino | 32 |
@@ -156,11 +156,11 @@ applicati restano al loro posto.
 | [`35-prova-scopa.csv`](35-prova-scopa.csv) | Giro di prova di Scopa | 5 |
 | [`35-prova-scopone.csv`](35-prova-scopone.csv) | Giro di prova di Scopone | 5 |
 | [`35-prova-solitario.csv`](35-prova-solitario.csv) | Giro di prova di Solitario | 5 |
-| [`35-prova-tombola.csv`](35-prova-tombola.csv) | Giro di prova di Tombola | 7 |
+| [`35-prova-tombola.csv`](35-prova-tombola.csv) | Giro di prova di Tombola | 8 |
 | [`35-prova-trentuno.csv`](35-prova-trentuno.csv) | Giro di prova di Trentuno | 5 |
 | [`35-prova-tressette.csv`](35-prova-tressette.csv) | Giro di prova di Tressette | 8 |
 | [`40-giocatore.csv`](40-giocatore.csv) | Giocatore: traguardi, reazioni, frasi pronte | 49 |
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 61 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 5044 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 5051 |

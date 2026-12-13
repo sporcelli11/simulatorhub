@@ -273,7 +273,8 @@ div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
    nel centro e sotto il mazzo il numero delle carte e il seme stanno su una riga sola, così restano nella parte del
    tavolo che si vede (prima «20 carte» usciva in basso e «Briscola: coppe» finiva sotto il nastro «Tocca a te») */
 div.bt.n2.da-telefono .bt-mazzo { align-self: flex-start; }
-div.bt.n2.da-telefono .bt-mazzo .bt-sotto { flex-direction: row; align-items: center; gap: .75rem; }
+/* in colonna («34 carte» sopra, «Briscola: bastoni» sotto): in riga la scritta finiva sotto la carta giocata */
+div.bt.n2.da-telefono .bt-mazzo .bt-sotto { flex-direction: column; align-items: flex-start; gap: .25rem; }
 .bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
 div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
@@ -541,8 +542,11 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 /* le carte in tavola: la misura più grande che sta senza i posti (niente lati, niente riga in alto) */
 .tel.essenziale .tel-tavolo .bt-centro { --cw: max(64px, min(22vw, 11vh)); flex-direction: column; gap: var(--spazio-2); }
 /* Briscola: le carte giocate in mezzo, il mazzo con la briscola sotto, più piccolo (accanto uscivano a sinistra) */
-.tel.essenziale .tel-tavolo .bt-giocate { order: -1; }
-.tel.essenziale .tel-tavolo div.bt .bt-mazzo { --cw: 56px; margin-bottom: 1.75rem; align-self: center; }
+/* alto 2,75 carte (le carte ne occupano 2,7): con 3 il mazzo e la scritta «Briscola: …» uscivano dal bordo basso del tavolo */
+.tel.essenziale .tel-tavolo .bt-giocate { order: -1; height: calc(var(--cw) * 2.75); }
+/* la scritta «Briscola: …» sta accanto al mazzo, non sotto: sotto usciva dal bordo basso del tavolo quando è corto */
+.tel.essenziale .tel-tavolo div.bt .bt-mazzo { --cw: 56px; margin-right: 7.5rem; align-self: center; }
+.tel.essenziale .tel-tavolo div.bt .bt-mazzo .bt-sotto { left: calc(100% + .5rem); top: 50%; transform: translateY(-50%); }
 .tel.essenziale .tel-tavolo .ts-centro { --cw: max(64px, min(20vw, 11vh)); }
 .tel.essenziale .tel-tavolo .sc { --lati: 0px; }
 .tel.essenziale .tel-tavolo .sc-centro.sc-gioco, .tel.essenziale .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(190px + 2 * min(var(--cw-mano), 19vh)); }

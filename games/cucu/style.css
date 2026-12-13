@@ -66,8 +66,13 @@
 /* da quattro colonne la casella è stretta: il nome va sotto la pedina e a capo invece di tagliarsi («Nonna Ada»), le
    targhette restano dentro la casella */
 .tv-tavolo .cu-c4 .cu-chi, .tv-tavolo .cu-c5 .cu-chi { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 4px; }
-.tv-tavolo .cu-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }   /* 1,1 tagliava 3 px in fondo alle lettere */
+.tv-tavolo .cu-nome { white-space: normal; overflow-wrap: break-word; line-height: 1.2; }   /* 1,1 tagliava 3 px in fondo alle lettere */
 .tv-tavolo .cu-c4 .cu-posto, .tv-tavolo .cu-c5 .cu-posto { gap: .5em; }
+/* con 4 o 5 colonne la carta non prende più di metà del posto: accanto restano nome, vite e stato per intero
+   (prima «Brun/o», «Mazzier», «Compu») */
+.tv-tavolo .cu-c4 .cu-posto { --cw: min(calc(var(--cu-w) * var(--cu-k)), 8.5vw); }
+.tv-tavolo .cu-c5 .cu-posto { --cw: min(calc(var(--cu-w) * var(--cu-k)), 6.5vw); }
+.tv-tavolo .cu-c4 .cu-chi, .tv-tavolo .cu-c5 .cu-chi { min-width: 0; flex: 1 1 auto; }
 .cu-dati .targhetta { margin: 0; max-width: 100%; }
 
 

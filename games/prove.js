@@ -26,7 +26,7 @@ const briscola = {
       // la carta che vale meno e non è briscola: si impara a non sprecare i carichi
       mossa: (st) => mosse(st, 'gioca').slice().sort((x, y) => (suitOf(x.card) === suitOf(st.view.briscola)) - (suitOf(y.card) === suitOf(st.view.briscola)) || (PUNTI_BRISCOLA[rankOf(x.card)] || 0) - (PUNTI_BRISCOLA[rankOf(y.card)] || 0) || rankOf(x.card) - rankOf(y.card))[0] || null },
     { dice: (st) => `${primo(st)} risponde con la carta che vuole.`, aspetta: true },
-    { dice: (st) => { const t = st.view.lastTrick; if (!t) return 'La presa è finita.'; const chi = nomeDi(st, t.winner); const pt = t.cards.reduce((s, c) => s + (PUNTI_BRISCOLA[rankOf(c.card || c)] || 0), 0); return `${chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`}: ${pt} punti. Chi prende pesca e gioca per primo.`; }, mostra: '.tel-conti' },
+    { dice: (st) => { const t = st.view.lastTrick; if (!t) return 'La presa è finita.'; const chi = nomeDi(st, t.winner); const pt = t.cards.reduce((s, c) => s + (PUNTI_BRISCOLA[rankOf(c.card || c)] || 0), 0); return `${chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`}: ${t.cards.length} carte che valgono ${pt} punti. Chi prende pesca e gioca per primo.`; }, mostra: '.tel-conti' },
     { dice: 'Si va avanti così fino all’ultima carta. Vince chi fa più di 60 punti su 120.', fine: true },
   ],
 };
@@ -143,7 +143,7 @@ const tombola = {
   passi: [
     { dice: 'Hai 2 cartelle. I numeri usciti si segnano da soli.', mostra: '.cartelle' },
     { dice: 'Tieni tu il banco: estrai un numero.', mossa: (st) => mosse(st, 'estrai')[0] || null },
-    { dice: (st) => `È uscito il ${st.view.last}.`, mostra: '.tb-ultimo' },
+    { dice: (st) => `È uscito ${[1, 8, 11].includes(st.view.last) || (st.view.last >= 80 && st.view.last <= 89) ? 'l’' : 'il '}${st.view.last}.`, mostra: '.tb-ultimo' },
     { dice: 'Estrai ancora.', mossa: (st) => mosse(st, 'estrai')[0] || null },
     { dice: 'E ancora.', mossa: (st) => mosse(st, 'estrai')[0] || null },
     { dice: 'I premi vanno in quest’ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutti i numeri della cartella.', mostra: '.tb-premi' },

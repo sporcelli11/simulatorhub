@@ -299,7 +299,7 @@ test('rubamazzo: interfaccia — tocchi, gesti (prendi, ruba, lascia: punti d\'a
   assert.deepEqual(fr[0].state.view.piles, st.view.piles, 'nel fotogramma i mazzetti sono quelli di prima');
   const shown = ui.table(fr[0].state);
   assert.ok(shown.includes('rm-rubato') && shown.includes('rm-furto'));
-  assert.ok(ui.moment(fr[0].state).includes('ruba a Lella'), 'il momento dice chi ruba a chi');
+  assert.ok(ui.moment(fr[0].state).match(/(ruba|Rubi) a Lella/), 'il momento dice chi ruba a chi');
   const took = rubamazzo.apply(s0, 0, take('D9', 'S9'));
   const fr2 = ui.frames(st, { ...st, view: rubamazzo.view(took, 0) });
   assert.equal(fr2.length, 2);

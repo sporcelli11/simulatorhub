@@ -48,7 +48,7 @@ const prizeOrd = (v, index) => `${v.prizes.length - index}°<span class="mr-prem
 export function figHTML(id, { tag = 'div', extra = '', attrs = '' } = {}){
   const f = figura(id);
   if (!f) return '';
-  return `<${tag} class="mr-fig ${extra}" style="border-color:${f.colore}" data-fig="${f.id}" ${attrs}>${disegnoFigura(f.id)}<span class="mr-fig-nome">${f.nome.replace('’', '’<wbr>')}</span></${tag}>`;
+  return `<${tag} class="mr-fig ${extra}" style="border-color:${f.colore}" data-fig="${f.id}" ${attrs}>${disegnoFigura(f.id)}<span class="mr-fig-nome${f.nome.split(/[ ’]/).some((w) => w.length >= 11) ? ' mr-lungo' : ''}">${f.nome.replace('’', '’<wbr>')}</span></${tag}>`;
 }
 const backHTML = (extra = '') => `<div class="mr-fig mr-dorso ${extra}" aria-hidden="true"></div>`;
 const figs = (cards, extra = '') => cards.map((c) => figHTML(c, { extra })).join('');

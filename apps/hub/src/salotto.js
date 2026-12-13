@@ -337,7 +337,7 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '', animal
   const frase = apre ? `${ICON.corona}<span>Sarai il capotavola</span>` : capo ? `${persona({ nome: capo.name, colore: coloreMembro(capo, i), animale: capo.animale, capo: true })}` : 'Le tue carte le vedi solo tu.';
   return `<div class="salotto pagina-nome">${bars}
     <header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a>${g ? chipGioco(g, false) : ''}</header>
-    <form class="centro-modulo modulo-nome" data-form="nome" novalidate>
+    <form class="centro-modulo modulo-nome${apre ? '' : ' con-tavolo'}" data-form="nome" novalidate>
       <h1 class="titolo-schermo">Come ti chiami?</h1>
       ${apre ? `<p class="nota con-segni">${frase}</p>` : sezioneHTML('nome-tavolo', 'Al tavolo', `<p class="nota con-segni">${frase}</p>${anteprimaTavolo(st, g)}`)}
       ${sezioneHTML('nome-chi', 'Chi sei', `<div class="nomi-pronti" role="group" aria-label="Nomi pronti">${NOMI_PRONTI.map((n) => `<button class="chip" type="button" data-act="nome-pronto" data-nome="${n}">${n}</button>`).join('')}</div>

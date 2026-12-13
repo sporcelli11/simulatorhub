@@ -225,6 +225,10 @@
 .tel-tavolo .mr-scorre .mr-posto:last-child { margin-right: 0; }
 /* le figure al centro del tavolo: larghe quanto serve al nome intero su due righe, e basse */
 .tel-tavolo .mr-centro .mr-fig { --fw: 74px; height: calc(var(--fw) * 1.12); }
+/* sulle figure piccole del telefono il nome usa il carattere dei testi, più stretto: «Moschettiere», «Giapponesina» e
+   «Fenicottero» con il carattere dei titoli uscivano dalla carta */
+/* la carta al centro è più larga che alta: i nomi lunghi («Il Fenicottero», «La Giapponesina») ci stanno interi */
+.tel-tavolo .mr-centro .mr-fig { width: 100px; }
 .tel-tavolo .mr-centro .mr-fig .mr-dis { width: calc(var(--fw) * .54); height: calc(var(--fw) * .54); }
 .tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; background: var(--verde-950); }
 .tel-tavolo .mr-premio { gap: 2px; padding: 4px 8px; }
@@ -320,6 +324,8 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
    («Il Rinoceronte» e «Il Moschettiere» con Parkinsans uscivano dalla figura) */
 .mr-fig-nome { font-family: var(--font-carte); }
 .tel .mr-fig-nome { font-size: var(--fs-1); line-height: 1.08; letter-spacing: -.15px; margin: 0 calc(var(--fw) * -.035); max-width: none; padding: 0 .08em; }
+/* una parola di undici lettere o più («Giapponesina», «Moschettiere») entra nella carta solo un po' più stretta (il carattere resta da 13 px) */
+.tel .mr-fig-nome.mr-lungo { letter-spacing: -.3px; -webkit-transform: scaleX(.88); transform: scaleX(.88); }
 
 /* ---- gettoni con la parola (14 §1: icona + numero solo per persone e minuti) ---- */
 .mr-gett { display: inline-flex; align-items: center; gap: .2em; white-space: nowrap; }

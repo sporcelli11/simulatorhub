@@ -25,7 +25,9 @@ html[data-schermo="tv"] .centro { max-width: none; align-items: center; gap: 1re
 html[data-schermo="tv"] .centro > p { margin: 0; }
 /* fra le colonne 4vw, fra il salotto e la striscia del computer 3vh: con 4vw anche in verticale (77 px a 1920) e il
    primo passo su tre righe la striscia usciva in basso (revisione del 06/12) */
-.tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 3vh 4vw; align-items: center; padding: 5vh 5vw; }
+/* 13/12: sopra 3,5vh e sotto 5vh, fra salotto e striscia 2vh: con le coppie o il titolo su due righe l'ultima riga
+   della striscia («Ognuno vede le sue carte sul telefono.») finiva attaccata al bordo basso o tagliata */
+.tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 2vh 4vw; align-items: center; padding: 3.5vh 5vw 5vh; }
 .tv-salotto h1 { font-size: 2.8em; } .tv-passi { font-size: 1.15em; max-width: 25ch; }
 .tv-codice { font: 800 6.2em/1.15 var(--titoli); letter-spacing: .06em; margin: .12em 0 .1em; color: var(--denari); }
 .tv-qr { background: var(--carta); border-radius: var(--r-3); padding: 1.2vw; } .tv-qr svg { display: block; width: 100%; height: auto; }
@@ -203,7 +205,7 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* trasmissione: lo schermo che si manda sulla TV (telefono, tablet o computer) */
-.tv-trasmetti { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2vw; border-top: 2px solid rgba(253,253,251,.25); padding-top: 2vh; }
+.tv-trasmetti { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2vw; border-top: 2px solid rgba(253,253,251,.25); padding-top: 1.5vh; }
 .tv-trasmetti p { margin: 0; } .tv-trasmetti .btn { background: transparent; color: var(--carta); border-color: rgba(253,253,251,.55); min-height: 44px; font-size: var(--fs-2); }
 .passi-tv div { display: block; } .passi-tv dt { font-weight: 800; }
 /* schermo stretto in verticale: «Gira lo schermo» copre la pagina (giraHTML di tv-salotto.js, un elemento vero e non

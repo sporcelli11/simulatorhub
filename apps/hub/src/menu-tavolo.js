@@ -103,7 +103,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
       ${interruttore({ act: 'suoni', acceso: conSuoni, val: conSuoni ? 'no' : 'si', icona: ICON.suono, nome: 'Suoni', classe: 'voce-suoni' })}
       ${vibra ? interruttore({ act: 'silenzioso', acceso: !zitto, val: zitto ? 'no' : 'si', icona: ICON.vibra, nome: 'Vibra al tuo turno', classe: 'voce-turno' }) : ''}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>`;
-  return `${chiudiX}<h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>
+  return `<header class="foglio-testa"><h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>${chiudiX}</header>
     <div class="voci">
       ${sezioneHTML('mt-tavolo', 'Il tavolo', tavolo)}
       ${sezioneHTML('mt-telefono', 'Questo telefono', telefono)}

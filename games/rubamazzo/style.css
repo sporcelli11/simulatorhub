@@ -144,6 +144,8 @@
    10,5vh (67 px, prima 12vh) il panno ne ha 320 e niente scorre */
 @media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
   .tel.gioco-rubamazzo:not(.essenziale) .mano.rm-mano { --cw: min(var(--cw-mano), 10.5vh); }
+  /* anche con la TV collegata: la mano da 19vh toglieva al panno la riga in basso (giocata, il tuo mazzetto, mazzo) */
+  .tel.essenziale.gioco-rubamazzo .mano.rm-mano { --cw: min(var(--cw-mano), 12vh); }
   .tel-tavolo .rm.t-fila .rm-tavola .carta { --cw: 56px; }
 }
 /* computer: i posti restano ai lati e prendono tutta l'altezza del panno (la targa è una colonna: pedina e nome,

@@ -111,6 +111,9 @@
 .classifica-lega li.io .cl-punti b { color: var(--attenzione-testo); }
 /* vinte e partite separate dal punto, come nelle altre righe di dati («1 vinta · 1 partita») */
 .dati-riga.con-punti { gap: .375rem .375rem; }
+/* «1 vinta · 1 partita» resta su una riga: a 360 px andava a capo con il punto in testa alla seconda riga */
+.cl-dati.con-punti { flex-wrap: nowrap; white-space: nowrap; }
+@media (max-width: 23rem) { .cl-dati.con-punti { font-size: var(--fs-1); padding-left: calc(2.75rem + .25rem); } }
 .dati-riga.con-punti > * + *::before { content: "·"; margin-right: .375rem; color: var(--testo-2); }
 
 /* il codice lo scrivono gli altri: resta grande e intero. Se accanto non c'è posto per il QR (WWWWWW a 44 px è largo
@@ -249,3 +252,14 @@
 .lega-nuova .gruppo-lega { display: grid; }
 .lega-nuova .gruppo-lega legend { float: left; width: 100%; margin: 0 0 .25rem; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); color: var(--avorio); }
 .lega-nuova .gruppo-lega legend + * { clear: both; }
+
+/* telefoni stretti (360 px): la nota «In arrivo» resta intera accanto al titolo; nell'elenco il codice della lega va
+   sotto il nome, così nome e date hanno tutta la riga; le sei caselle del codice e la freccia entrano nella scheda */
+.lega-pubblica .sezione-nota { flex: none; }
+@media (max-width: 23rem) {
+  .lega-voce { flex-wrap: wrap; row-gap: .25rem; }
+  .lega-voce .lega-voce-testo { flex-basis: calc(100% - 2.75rem - .875rem); }
+  .lega-voce .lega-voce-codice { margin-left: calc(2.75rem + .875rem); }
+  .codice-lega .casella { width: 2rem; }
+  .codice-lega .caselle { gap: .375rem; }
+}

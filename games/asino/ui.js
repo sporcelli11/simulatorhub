@@ -42,7 +42,7 @@ function ultima(st){
   if (v.asino) return `<p class="as-ultima">${chiFa(chiDi(st, v.asino.seat), { testo: `L’asino è ${nome(st, v.asino.seat)}` })}</p>`;
   if (!l) return '';
   // chi pesca e da chi, con le pedine: si riconosce a colpo d'occhio (17-interfaccia-da-gioco.md §8)
-  return `<p class="as-ultima">${chiFa(chiDi(st, l.seat), { testo: `${nome(st, l.seat)} pesca da` })}${chiFa(chiDi(st, l.from))}${l.pair ? `<span class="as-coppia-ora" role="img" aria-label="coppia: ${esc(l.pair.map(cardName).join(' e '))}">${l.pair.map(mini).join('')}</span>` : ''}</p>`;
+  return `<p class="as-ultima">${chiFa(chiDi(st, l.seat), { testo: st.me?.seat === l.seat ? 'Peschi da' : `${nome(st, l.seat)} pesca da` })}${chiFa(chiDi(st, l.from))}${l.pair ? `<span class="as-coppia-ora" role="img" aria-label="coppia: ${esc(l.pair.map(cardName).join(' e '))}">${l.pair.map(mini).join('')}</span>` : ''}</p>`;
 }
 
 export default {

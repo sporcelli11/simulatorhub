@@ -133,7 +133,7 @@ export const SOSTITUTO_NOTA = 'Chi si ricollega torna subito al suo posto.';
 export function sostitutoHTML(si = false){
   const pill = (v, nome) => `<button type="button" class="pillola" role="radio" aria-checked="${si === v}" data-act="sostituto" data-val="${v ? 'si' : 'no'}"><span>${nome}</span>${v ? '' : DI_SOLITO}</button>`;
   return `<fieldset class="opzione" data-k="opt-sostituto"><legend><span>Se qualcuno si scollega</span>${puntoInfo(SOSTITUTO_NOTA, { di: 'Se qualcuno si scollega' })}</legend>
-    <div class="pillole" role="radiogroup" aria-label="Se qualcuno si scollega">${pill(false, 'Aspettiamo')}${pill(true, 'Dopo un minuto, il computer gioca al posto tuo.')}</div></fieldset>`;
+    <div class="pillole" role="radiogroup" aria-label="Se qualcuno si scollega">${pill(false, 'Aspettiamo')}${pill(true, 'Dopo un minuto gioca il computer')}</div></fieldset>`;
 }
 
 // le carte in ordine di forza o di valore, disegnate con il mazzo scelto (solo dove aiuta)

@@ -16,7 +16,8 @@
 10-gioco-rubamazzo#448181c7,Rubamazzo · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-rubamazzo#90386c19,Rubamazzo · regole del motore,errore,Con questa carta non puoi prendere così.,,
 10-gioco-rubamazzo#c6c4b38b,Rubamazzo · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
-10-gioco-rubamazzo#3ac7ae79,Rubamazzo · partita,etichetta,{1} ruba {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat)) · {2} = esc(aNome(nameOf(st, mv.ruba)))"
+10-gioco-rubamazzo#45609e14,Rubamazzo · partita,etichetta,Rubi,,
+10-gioco-rubamazzo#245053a6,Rubamazzo · partita,etichetta,{1} ruba,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat))"
 10-gioco-rubamazzo#617d891d,Rubamazzo · partita,etichetta,{1} nel tuo mazzetto,,"Lascia {1}: il programma ci mette un valore. {1} = count(n, 'carta presa', 'carte prese')"
 10-gioco-rubamazzo#bd35155d,Rubamazzo · partita,etichetta,carta presa,,compare 3 volte
 10-gioco-rubamazzo#1f0b1e65,Rubamazzo · partita,etichetta,carte prese,,compare 3 volte

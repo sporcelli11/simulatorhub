@@ -34,6 +34,12 @@ function lastText(st){
   const l = st.view.last;
   if (!l) return '';
   const who = esc(nameOf(st, l.seat));
+  // a chi ha fatto la mossa si dà del tu («Peschi dal mazzo.», non «Tu pesca»)
+  if (st.me?.seat === l.seat){
+    if (l.type === 'pesca') return l.da === 'pozzo' ? 'Prendi dal pozzo.' : 'Peschi dal mazzo.';
+    if (l.type === 'scarta') return 'Scarti.';
+    if (l.type === 'bussa') return 'Bussi: ultimo giro.';
+  }
   if (l.type === 'pesca') return l.da === 'pozzo' ? `${who} prende dal pozzo.` : `${who} pesca dal mazzo.`;
   if (l.type === 'scarta') return `${who} scarta.`;
   if (l.type === 'bussa') return `${who} bussa: ultimo giro.`;

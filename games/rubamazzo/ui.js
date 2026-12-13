@@ -30,7 +30,7 @@ const gruppiServono = (moves) => moves.some((m) => m.take.some((c) => moves.filt
 const faces = (cards) => facceGruppo(cards.map((c) => cardHTML(c, { tag: 'span', extra: 'mini-faccia' })).join(''));
 
 /** Chi ha appena preso o rubato, in poche parole (il momento del telefono e della TV): la sua pedina e la frase. */
-const mossa = (st, mv) => (mv.ruba != null ? chiFa(chiDi(st, mv.seat), { testo: `${esc(nameOf(st, mv.seat))} ruba ${esc(aNome(nameOf(st, mv.ruba)))}`, anello: 'prende' }) : prende(st, mv.seat));
+const mossa = (st, mv) => (mv.ruba != null ? chiFa(chiDi(st, mv.seat), { testo: `${st.me?.seat === mv.seat ? 'Rubi' : `${esc(nameOf(st, mv.seat))} ruba`} ${esc(aNome(nameOf(st, mv.ruba)))}`, anello: 'prende' }) : prende(st, mv.seat));
 /** Le carte del mazzetto: l'icona delle prese con il numero e «carte prese» (la parola «carte» da sola, sotto i
  *  dorsi, si leggeva come le carte in mano). Anche nella barra del telefono
  *  «carte prese»: «prese» da sole sono le mani vinte (revisione del 06/12). */

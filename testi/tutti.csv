@@ -615,7 +615,7 @@
 05-pagina-delle-regole#0585afa3,Pagina delle regole (cornice),frase,Chi si ricollega torna subito al suo posto.,,
 05-pagina-delle-regole#07789131,Pagina delle regole (cornice),frase,Se qualcuno si scollega,,compare 3 volte
 05-pagina-delle-regole#182442d1,Pagina delle regole (cornice),etichetta,Aspettiamo,,
-05-pagina-delle-regole#8be34a5b,Pagina delle regole (cornice),frase,"Dopo un minuto, il computer gioca al posto tuo.",,
+05-pagina-delle-regole#a3c68f24,Pagina delle regole (cornice),frase,Dopo un minuto gioca il computer,,
 05-pagina-delle-regole#d7d0b937,Pagina delle regole (cornice),frase,Il computer vede solo quello che vedresti tu e fa solo le mosse che le regole permettono.,,
 05-pagina-delle-regole#aaded9e5,Pagina delle regole (cornice),etichetta,Esempio,,
 05-pagina-delle-regole#774a8c07,Pagina delle regole (cornice),frase,Fai un giro di prova,,
@@ -1083,6 +1083,7 @@
 10-gioco-asino#d569ac8d,Asino · partita,etichetta,Salvo,,compare 2 volte
 10-gioco-asino#4b3b6977,Asino · partita,etichetta,Pesca,,
 10-gioco-asino#61536fdc,Asino · partita,etichetta,L’asino è {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.asino.seat) | compare 2 volte"
+10-gioco-asino#ad39b619,Asino · partita,etichetta,Peschi da,,
 10-gioco-asino#deed9187,Asino · partita,etichetta,{1} pesca da,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, l.seat)"
 10-gioco-asino#11abd3a8,Asino · partita,voce per lettore di schermo,coppia: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(l.pair.map(cardName).join(' e ')) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#b714fef1,Asino · partita,etichetta,{1} <small>pesca da {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tocca(st, v.turn) · {2} = nome(st, v.from) | Lascia i segni fra < e > come sono (grassetto, a capo)"
@@ -2875,7 +2876,8 @@
 10-gioco-rubamazzo#448181c7,Rubamazzo · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-rubamazzo#90386c19,Rubamazzo · regole del motore,errore,Con questa carta non puoi prendere così.,,
 10-gioco-rubamazzo#c6c4b38b,Rubamazzo · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
-10-gioco-rubamazzo#3ac7ae79,Rubamazzo · partita,etichetta,{1} ruba {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat)) · {2} = esc(aNome(nameOf(st, mv.ruba)))"
+10-gioco-rubamazzo#45609e14,Rubamazzo · partita,etichetta,Rubi,,
+10-gioco-rubamazzo#245053a6,Rubamazzo · partita,etichetta,{1} ruba,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat))"
 10-gioco-rubamazzo#617d891d,Rubamazzo · partita,etichetta,{1} nel tuo mazzetto,,"Lascia {1}: il programma ci mette un valore. {1} = count(n, 'carta presa', 'carte prese')"
 10-gioco-rubamazzo#bd35155d,Rubamazzo · partita,etichetta,carta presa,,compare 3 volte
 10-gioco-rubamazzo#1f0b1e65,Rubamazzo · partita,etichetta,carte prese,,compare 3 volte
@@ -3465,6 +3467,10 @@
 10-gioco-trentuno#22be7f70,Trentuno · regole del motore,errore,Questa mossa non esiste nel Trentuno.,,
 10-gioco-trentuno#c6c4b38b,Trentuno · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-trentuno#ef0f0c9d,Trentuno · partita,etichetta,1 vita,,
+10-gioco-trentuno#8bb9ebf7,Trentuno · partita,frase,Prendi dal pozzo.,,
+10-gioco-trentuno#c0f658e9,Trentuno · partita,frase,Peschi dal mazzo.,,
+10-gioco-trentuno#bae122a6,Trentuno · partita,frase,Scarti.,,
+10-gioco-trentuno#771a1a24,Trentuno · partita,frase,Bussi: ultimo giro.,,
 10-gioco-trentuno#b345015f,Trentuno · partita,frase,{1} prende dal pozzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-trentuno#c6613ff9,Trentuno · partita,frase,{1} pesca dal mazzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-trentuno#d462de24,Trentuno · partita,frase,{1} bussa: ultimo giro.,,Lascia {1}: il programma ci mette un valore. {1} = who
@@ -4745,7 +4751,7 @@
 35-prova-briscola#37a455b8,Giro di prova · Briscola,frase,Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-briscola#1de29e7f,Giro di prova · Briscola,frase,{1} risponde con la carta che vuole.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
 35-prova-briscola#19299469,Giro di prova · Briscola,frase,La presa è finita.,,
-35-prova-briscola#90da091e,Giro di prova · Briscola,frase,{1}: {2} punti. Chi prende pesca e gioca per primo.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}` · {2} = pt"
+35-prova-briscola#6178b5bd,Giro di prova · Briscola,frase,{1}: {2} carte che valgono {3} punti. Chi prende pesca e gioca per primo.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}` · {2} = t.cards.length · {3} = pt"
 35-prova-briscola#3acd05a9,Giro di prova · Briscola,etichetta,Hai preso tu,,
 35-prova-briscola#e60e1e71,Giro di prova · Briscola,etichetta,Ha preso {1},,Lascia {1}: il programma ci mette un valore. {1} = chi
 35-prova-briscola#f928cc3c,Giro di prova · Briscola,frase,Si va avanti così fino all’ultima carta. Vince chi fa più di 60 punti su 120.,,
@@ -4874,7 +4880,8 @@
 35-prova-solitario#335ab663,Giro di prova · Solitario,frase,In una colonna vuota puoi mettere solo un re. Il solitario riesce quando tutte le 52 carte sono sulle basi.,,
 35-prova-tombola#bd6d8c90,Giro di prova · Tombola,frase,Hai 2 cartelle. I numeri usciti si segnano da soli.,,
 35-prova-tombola#af89cb16,Giro di prova · Tombola,frase,Tieni tu il banco: estrai un numero.,,
-35-prova-tombola#a595af06,Giro di prova · Tombola,frase,È uscito il {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.last
+35-prova-tombola#b7a37ae9,Giro di prova · Tombola,frase,È uscito {1}{2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = [1, 8, 11].includes(st.view.last) || (st.view.last >= 80 && st.view.l… · {2} = st.view.last"
+35-prova-tombola#53c1d6af,Giro di prova · Tombola,etichetta,il,,
 35-prova-tombola#cf37912b,Giro di prova · Tombola,frase,Estrai ancora.,,
 35-prova-tombola#8ee6c87c,Giro di prova · Tombola,frase,E ancora.,,
 35-prova-tombola#b3767853,Giro di prova · Tombola,frase,"I premi vanno in quest’ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutti i numeri della cartella.",,

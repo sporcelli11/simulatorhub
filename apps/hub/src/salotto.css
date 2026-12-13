@@ -94,6 +94,8 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 /* nome, partita in corso, attesa, tavolo non trovato */
 .centro-modulo { display: flex; flex-direction: column; align-items: stretch; gap: var(--spazio-2); padding: var(--spazio-3) 0; text-align: center; }
 .pagina-nome .centro-modulo, .pagina-attesa .centro-modulo { min-height: 60vh; justify-content: center; }
+/* schermi grandi: il blocco sta a metà altezza, non nel terzo alto */
+@media (min-width: 900px) { .pagina-attesa .centro-modulo { min-height: calc(100vh - 12rem); } }
 .centro-modulo input { text-align: center; }
 .modulo-nome { display: grid; gap: var(--spazio-2); text-align: left; }
 .salotto .campo { display: grid; gap: var(--spazio-1); font-weight: var(--peso-forte); margin: 0; }
@@ -121,6 +123,8 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .foglio-invita .invita-codice span { font-weight: 700; color: var(--inchiostro-700); }
 .foglio-invita .invita-parte + .invita-parte { margin-top: var(--spazio-2); padding-top: var(--spazio-2); border-top: 2px solid var(--crema-300); }
 .foglio-invita .invita-parte h3 { margin: 0; text-align: center; }
+/* «Chi è lontano» ha sotto lo stesso spazio di «Chi è qui» (prima toccava «Manda il link») */
+.foglio-invita .invita-parte h3 + .bt { margin-top: var(--spazio-2); }
 /* il computer seduto: tre livelli, il nome grande e una riga sotto, quello in uso con l'anello */
 #foglio-computer-titolo { display: flex; align-items: center; gap: .5rem; }
 #foglio-computer-titolo .ico { width: 1.5rem; height: 1.5rem; }
@@ -332,3 +336,10 @@ dialog.dialogo .sezione-titolo { color: var(--inchiostro-900); }
 /* telefoni stretti: il gioco e il codice stanno nella barra senza toccarsi (carattere più largo, redesign/17 §2) */
 @media (max-width: 23rem) { .salotto-testa .chip-gioco { padding: 0 .625rem 0 .375rem; gap: .375rem; font-size: var(--fs-2); } .salotto-testa .testa-codice { font-size: var(--fs-2); }
   .salotto-testa { gap: .375rem; } .salotto-testa .dato-codice { font-size: var(--fs-1); letter-spacing: .06em; } }
+/* «Come ti chiami?» per chi entra, su uno schermo largo e basso (computer 1366×768): «Al tavolo» e «Chi sei» una
+   accanto all'altra, così «Siediti» sta nel primo schermo (prima cominciava a 770 px su 768) */
+@media (min-width: 900px) and (max-height: 900px) {
+  .salotto.pagina-nome { max-width: 60rem; }
+  .pagina-nome .modulo-nome.con-tavolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; min-height: 0; }
+  .pagina-nome .modulo-nome.con-tavolo > .titolo-schermo, .pagina-nome .modulo-nome.con-tavolo > .azione-schermo, .pagina-nome .modulo-nome.con-tavolo > .errore { grid-column: 1 / -1; }
+}

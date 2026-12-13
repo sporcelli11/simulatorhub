@@ -39,6 +39,10 @@
 10-gioco-trentuno#22be7f70,Trentuno · regole del motore,errore,Questa mossa non esiste nel Trentuno.,,
 10-gioco-trentuno#c6c4b38b,Trentuno · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-trentuno#ef0f0c9d,Trentuno · partita,etichetta,1 vita,,
+10-gioco-trentuno#8bb9ebf7,Trentuno · partita,frase,Prendi dal pozzo.,,
+10-gioco-trentuno#c0f658e9,Trentuno · partita,frase,Peschi dal mazzo.,,
+10-gioco-trentuno#bae122a6,Trentuno · partita,frase,Scarti.,,
+10-gioco-trentuno#771a1a24,Trentuno · partita,frase,Bussi: ultimo giro.,,
 10-gioco-trentuno#b345015f,Trentuno · partita,frase,{1} prende dal pozzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-trentuno#c6613ff9,Trentuno · partita,frase,{1} pesca dal mazzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-trentuno#d462de24,Trentuno · partita,frase,{1} bussa: ultimo giro.,,Lascia {1}: il programma ci mette un valore. {1} = who

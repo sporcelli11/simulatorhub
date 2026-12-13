@@ -310,3 +310,6 @@ svg.animale { display: block; width: 100%; height: 100%; pointer-events: none; }
 .storia-cat { display: inline-flex; align-self: center; color: var(--oro-400); }
 .storia-cat .ico { width: 1.15em; height: 1.15em; }
 .storia-quando { color: var(--testo-2); font-size: var(--fs-2); font-weight: var(--peso-forte); white-space: nowrap; }
+
+/* telefoni stretti (360 px): «Backgammon» arrivava al bordo della scheda */
+@media (max-width: 23rem) { .gioco-nome { font-size: calc(var(--fs-nome-gioco) * .92); padding-left: .625rem; padding-right: .5rem; } }

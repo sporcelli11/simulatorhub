@@ -1726,3 +1726,41 @@ Prove: `npm test` 1538 verdi; `design-check` 188 pagine, `hub-tavolo`, `hub-casa
 barre di sei giochi a 360 px e di tre a 412 px. Non verificato su un telefono vero. Visto e non indagato: sul telefono
 dell'ospite, con «Nomi, cose, città», la pagina del tavolo parte scorsa di qualche pixel (c'era già prima).
 
+
+### Passo 83 · 13/12/2026 · spazi, punteggiatura e posizioni su tutte le schermate (primo giro) · agente `audit-ripresa`
+
+Richiesta dell'utente: sistemare spazi, virgole e posizione degli elementi su tutte le schermate e i formati.
+Metodo: `design-check` ora segnala anche i testi tagliati (`tools/e2e/lib/misure.mjs`); sette agenti hanno guardato una
+per una circa 490 schermate dei giri nel browser e hanno scritto 199 difetti in
+`docs/qa/2026-12-13-revisione-schermate.json` (16 gravi, 68 medi, 115 lievi). Corretti in questo passo:
+
+- **Frasi sul tavolo**: «Tu pesca da…», «Tu ruba a…», «Tu scarta» diventano «Peschi da…», «Rubi a…», «Scarti.»
+  (`games/asino/ui.js`, `games/rubamazzo/ui.js`, `games/trentuno/ui.js`); nel giro di prova della Tombola «l’89» e non
+  «il 89»; in quello della Briscola il passo dice quante carte hai preso e quanto valgono, perché il segnapunti in alto
+  conta le carte (`games/prove.js`). La scelta «Dopo un minuto gioca il computer» non è più una frase con il punto
+  dentro una pastiglia (`apps/hub/src/regole.js`).
+- **Briscola sul telefono**: «Briscola: coppe» sta accanto al mazzo e non viene più tagliata dal bordo del tavolo né
+  coperta dalle carte giocate (`apps/hub/src/partita.css`).
+- **Domino sul telefono in tre o quattro**: posti due per riga, senza la parola «Computer»; la fila delle tessere non
+  finisce più sopra un posto (`games/domino/style.css`).
+- **Rubamazzo sul telefono con la TV**: mano più piccola sui telefoni bassi, così la riga in basso resta nel tavolo.
+- **Mercante in fiera**: i nomi lunghi («Il Fenicottero», «La Giapponesina») stanno nella carta (`mr-lungo`, carta al
+  centro più larga). **Cucù sulla TV** in quattro colonne: i nomi non vanno più a capo lettera per lettera.
+- **Leghe a 360 px**: «In arrivo» resta nella scheda, il codice della lega va sotto il nome, le sei caselle e la freccia
+  entrano; la riga «0 vinte · 1 partita» non si spezza. **Fine partita di lega**: il riquadro della lega viene subito
+  dopo il risultato (prima finiva sotto la barra dei pulsanti).
+- **Menu del tavolo**: titolo e X restano in cima su una fascia piena; la X non copre più il codice del posto.
+- **Pagine a 360 px**: domande di «Come funziona» con aria sopra e sotto, carte d'esempio dei mazzi dentro la casella,
+  «Backgammon» dentro la scheda, la prima scheda dei «più giocati» parte dal margine, l'intestazione dell'inizio resta
+  su una riga anche con il tavolo aperto.
+- **Schermi grandi**: a 1366×768 «Siediti» si vede senza scorrere (modulo del nome su due colonne); nella schermata
+  d'attesa della TV l'ultima riga non tocca più il bordo; «Tavolo non trovato» sta a metà altezza; nel foglio «Invita»
+  c'è spazio fra «Chi è lontano» e il pulsante.
+
+Che cosa resta dei 199 difetti (non corretti in questo passo): il riquadro del giro di prova che copre ciò di cui
+parla (Burraco, Asino, Tombola, Sette e mezzo, Mercante, Scopone, Tressette, Trentuno sul computer); gli avvisi che
+passano sopra il contenuto («Coppia!», «Ambo», «Oca!», il fumetto delle reazioni); la figura di fine partita mezza
+nascosta dal nastro sulla TV; Scala 40 sul telefono (contorno degli scarti, posti impaginati in modo diverso); Cucù nel
+giro di prova; Tressette sul telefono (posti di altezze diverse); Backgammon e solitario sulla TV; le pagine larghe
+(regole, scheda, inizio) che usano una colonna stretta; il riquadro «Frutta» di Nomi, cose, città vicino a «Finito».
+Non verificato: telefoni e TV veri, iPhone (DA VERIFICARE SU IPHONE).
